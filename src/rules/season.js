@@ -1,0 +1,290 @@
+// Ending a season: the harvest, the flood, building work and unrest.
+import { factionAsks } from "../events/audiences.js";
+import { drawChildScene } from "../events/child-scenes.js";
+import { drawEvent } from "../events/events.js";
+import { lettersArrive } from "../events/journeys.js";
+import { clamp } from "../lib/maths.js";
+import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
+import { adviceRemembered } from "./advisers.js";
+import { askWhatToBuild } from "./building.js";
+import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
+import { citiesPassSeason } from "./cities.js";
+import { healthPasses } from "./doctor.js";
+import { FACTIONS } from "./factions.js";
+import { births } from "./family.js";
+import { askWhoGoesHungry } from "./hunger.js";
+import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
+import { inventionsCome } from "./learning.js";
+import { spiesInFamily } from "./marriage.js";
+import { pleaseCity } from "./moods.js";
+import { randInt, random } from "./random.js";
+import { reignEnds } from "./reign.js";
+import { riverPasses, wetQuays } from "./river.js";
+import { sicknessPasses } from "./sickness.js";
+import { state } from "./state.js";
+import { godsPassSeason } from "./temples.js";
+import { caravansReturn } from "./trade.js";
+import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
+import { FIELDS, fitWorkers, forecastHarvest, grainEaten, stoneFrom, wineFrom, workRate } from "./work.js";
+import { CITIES } from "../text/cities.js";
+import { PLOT_CLUES } from "../text/gossip.js";
+import { BUILDINGS, FLOOD_TEXT } from "../text/places.js";
+
+export function rollFlood() {
+  const roll = random() + (state.blessed ? 0.06 : 0) - (state.shadow ? 0.06 : 0);
+  return roll < 0.27 ? "low" : roll < 0.66 ? "fair" : roll < 0.9 ? "good" : "over";
+}
+
+export function passSeason() {
+  adviceRemembered();
+  const where = state.at;
+  const flooding = state.season === 0;
+  state.last[state.season] = {
+    ...where,
+  };
+  const eaten = grainEaten();
+  state.stone += stoneFrom(where.quarry);
+  if (!state.nomine) {
+    state.gold += where.mine;
+  }
+  state.nomine = 0;
+  if (where.old && state.old > 0) {
+    const stoneMoved = Math.min(state.old, where.old * 2);
+    state.old -= stoneMoved;
+    state.stone += stoneMoved;
+    recordDeed("strip");
+    shiftLoyalty("priests", -3 * where.old);
+    if (state.old <= 0) {
+      note("The old king’s temple is gone. There is a flat place where it was.", "bad");
+    }
+  }
+  if (state.site && where.site) {
+    const work = Math.min(
+      where.site * (flooding ? 1.5 : 0.9) * workRate("site"),
+      state.stone,
+      state.site.c - state.site.p,
+    );
+    state.stone = Math.round((state.stone - work) * 10) / 10;
+    state.site.p += work;
+    if (state.site.p >= state.site.c - 0.01) {
+      const finished = {
+        type: state.site.type,
+        at: state.site.at,
+        king: state.king.n,
+        r: state.reign,
+        cut: 0,
+      };
+      const isMonument = MONUMENTS.includes(finished.type);
+      {
+        const site = SITE_BY_ID[finished.at];
+        const proud = state.cities.reduce(
+          (soFar, city, index) =>
+            !city.dead && Math.abs(CITIES[index].x - site.x) < Math.abs(CITIES[soFar].x - site.x)
+              ? index
+              : soFar,
+          1,
+        );
+        pleaseCity(proud, isMonument ? 9 : 12);
+        if (finished.type === "fort") {
+          shiftLoyalty("army", 12);
+        }
+        if (finished.type === "quay") {
+          shiftLoyalty("gov", 9);
+        }
+      }
+      state.built.push(finished);
+      state.site = null;
+      note(BUILDINGS[finished.type].n + " stands finished, with your name on it.", "good");
+      if (finished.type === "temple") {
+        shiftLoyalty("priests", 18);
+      }
+      if (isMonument) {
+        FACTIONS.forEach((faction) => shiftLoyalty(faction, 3));
+        oathProgress("build");
+      }
+      state.wantBuild = 1;
+    } else {
+      if (state.stone < 0.5) {
+        note("The builders ran out of stone and sat down in the shade.");
+      }
+    }
+  }
+  state.dyke = clamp(state.dyke + where.canals * 0.07, 0, 1);
+  if (where.canals > 2) {
+    shiftLoyalty("gov", 2);
+  }
+  state.training = clamp(state.training + where.barracks * 0.05 - (where.barracks ? 0 : 0.04), 0, 1);
+  shiftLoyalty("army", where.barracks ? 1.2 : -1);
+  if (state.season === 1) {
+    for (const field of [...FIELDS, "vines"]) {
+      state.planted[field] = where[field];
+    }
+  }
+  if (state.season === 2) {
+    const wineMade = wineFrom(Math.min(where.vines, state.planted.vines || 0));
+    if (wineMade) {
+      state.wine += wineMade;
+      note("The vineyards gave " + wineMade + " jars of wine.", "good");
+    }
+  }
+  state.grain -= eaten;
+  if (state.season === 2) {
+    const harvest = forecastHarvest();
+    state.lastYield = harvest;
+    state.grain += harvest;
+    note("The harvest came to " + harvest + ".", harvest >= 58 ? "good" : harvest < 38 ? "bad" : "");
+    state.planted = {};
+  }
+  state.grain = Math.round(state.grain);
+  let stoneUsed = 0;
+  if (state.grain < 0) {
+    stoneUsed = -state.grain;
+    state.grain = 0;
+  }
+  state.stand = null;
+  state.out = 0;
+  state.nights = Math.max(0, state.nights - 0.45);
+  if (state.away && --state.away.t <= 0) {
+    battleOfKush();
+  }
+  citiesPassSeason(stoneUsed);
+  godsPassSeason();
+  caravansReturn();
+  inventionsCome();
+  for (const faction of FACTIONS) {
+    const faction2 = state.fac[faction];
+    faction2.seen++;
+    shiftLoyalty(faction, -2.35 * faction2.amb - (faction2.seen > 4 ? 1.8 : 0));
+    if (faction2.L < 42) {
+      faction2.plot +=
+        (42 - faction2.L) * 0.34 * faction2.amb +
+        random() * 5 +
+        (FACTIONS.filter((faction3) => state.fac[faction3].plot > 25).length > 1 ? 2 : 0);
+    } else {
+      faction2.plot = Math.max(0, faction2.plot - 5);
+    }
+    const unrest = faction2.plot > 66 ? 2 : faction2.plot > 30 ? 1 : 0;
+    if (unrest > faction2.clue) {
+      faction2.clue = unrest;
+      note(PLOT_CLUES[faction][unrest - 1], "odd");
+    }
+    if (faction2.plot < 12) {
+      faction2.clue = 0;
+    }
+    if (faction2.seen === 6) {
+      queueScene(factionAsks(faction));
+    }
+  }
+  state.turn++;
+  state.season++;
+  state.king.left--;
+  if (state.season > 2) {
+    state.season = 0;
+    state.year++;
+    state.king.age++;
+    state.kin.forEach((relative) => relative.age++);
+    state.kids.forEach((child) => {
+      if (child.at !== "dead") {
+        child.age++;
+        child.fav = clamp(child.fav + randInt(-5, 7), 0, 100);
+      }
+    });
+    state.flood = state.next;
+    state.next = rollFlood();
+    const floodText = FLOOD_TEXT[state.flood];
+    note(
+      floodText[0] + " " + floodText[1],
+      state.flood === "low" || state.flood === "over" ? "bad" : state.flood === "good" ? "good" : "",
+    );
+    if (state.flood === "over") {
+      state.dyke *= state.know.canal ? 0.85 : 0.6;
+    }
+    state.dyke *= state.know.canal ? 0.9 : 0.75;
+    state.reading = null;
+    state.pop = state.grain > 52 && state.people < 20 && random() < 0.62;
+  }
+  if (state.season === 2) {
+    const total = state.cities.reduce((soFar, city) => soFar + city.folk, 0) / state.cities.length;
+    state.guests = clamp(Math.round(1 + state.host + (total - 50) * 0.04 + random() * 1.4 - 0.4), 0, 4);
+    if (state.guests) {
+      state.fresh = state.guests;
+      note(state.guests + "00 people came up from the coast to work the harvest.");
+    }
+  } else {
+    if (state.guests) {
+      state.guests = 0;
+      note("The harvest workers took their pay in bread and beer, and went home.");
+    }
+  }
+  if (state.pop && state.season === 1) {
+    state.pop = 0;
+    state.people++;
+    note("Families are growing. There are more hands in the Two Lands.", "good");
+  }
+  state.barge = state.away && state.away.king ? 0 : 1;
+  state.aud = state.audM = state.away && state.away.king ? 0 : audiencesNow();
+  state.seen = {};
+  fitWorkers();
+  if (stoneUsed) {
+    askWhoGoesHungry(stoneUsed);
+  }
+  if (state.season === 2) {
+    const quays = wetQuays();
+    if (quays) {
+      state.gold += quays;
+      note("The quays brought in " + quays + " gold.");
+    }
+  }
+  riverPasses(state.last[(state.season + 2) % 3].canals || 0);
+  if (
+    state.wantBuild ||
+    (!state.site && !(state.rest > state.turn) && !state.q.some((scene) => scene.kind === "build"))
+  ) {
+    state.wantBuild = 0;
+    state.rest = 0;
+    if (state.reign === 1 || state.turn > 0) {
+      askWhatToBuild();
+    }
+  }
+  const faction = FACTIONS.filter((faction2) => state.fac[faction2].plot >= 100).sort(
+    (faction2, otherFaction) => state.fac[otherFaction].plot - state.fac[faction2].plot,
+  )[0];
+  if (faction && !(state.away && state.away.king && random() < 0.4)) {
+    palaceAttack(faction);
+  } else if (state.king.left <= 0) {
+    reignEnds(state.away && state.away.king ? "war" : state.king.ill ? "ill" : "age");
+  } else if (!state.away || !state.away.king) {
+    seasonHappenings();
+  } else {
+    letterFromHome();
+  }
+  changeOfHeart();
+  return state;
+}
+
+export function audiencesNow() {
+  const king = state.king;
+  return clamp(
+    3 +
+      (king.age < 40 && !king.ill && king.tr[1] <= 1 ? 1 : 0) -
+      (king.ill ? 1 : 0) -
+      (state.grief > 1 ? 1 : 0) -
+      (state.tired ? 1 : 0) -
+      (king.wine === "drink" && (state.wine < 1 || king.drying) ? 1 : 0) -
+      (king.age > 60 ? 1 : 0),
+    2,
+    4,
+  );
+}
+
+function seasonHappenings() {
+  wineAndVineyards();
+  births();
+  healthPasses();
+  spiesInFamily();
+  lettersArrive();
+  sicknessPasses();
+  if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
+    drawEvent();
+  }
+}

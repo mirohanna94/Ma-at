@@ -1,0 +1,68 @@
+// Obelisks, column halls and pylons for building temples from.
+import { ConeGeometry, CylinderGeometry } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { BLUE, RED, SANDSTONE } from "./palette.js";
+import { box, cylinder, paint, placeShape } from "./shapes.js";
+
+export function pylon(size = 1) {
+  const tower = (x) => [
+    placeShape(paint(new CylinderGeometry(0.62, 0.86, 1.9, 4, 1), "#ecd2a0"), x, 0.95, 0, 0, Math.PI / 4),
+    box(1, 0.12, 0.9, BLUE, x, 1.88, 0),
+    box(0.09, 1.5, 0.05, RED, x - 0.25, 0.5, 0.62),
+    box(0.09, 1.5, 0.05, BLUE, x + 0.25, 0.5, 0.62),
+  ];
+  const shape = mergeGeometries([
+    ...tower(-0.95),
+    ...tower(0.95),
+    box(1, 1, 0.55, "#e2c38c"),
+    box(0.5, 0.75, 0.6, "#5a3a22", 0, 0, 0.02),
+    cylinder(0.04, 0.03, 2.6, "#7a4a26", -1.55, 0, 0.75, 6),
+    cylinder(0.04, 0.03, 2.6, "#7a4a26", 1.55, 0, 0.75, 6),
+    box(0.5, 0.16, 0.03, RED, -1.3, 2.4, 0.75),
+    box(0.5, 0.16, 0.03, BLUE, 1.8, 2.4, 0.75),
+  ]);
+  shape.scale(size, size, size);
+  return shape;
+}
+
+export function obelisk(height, colour = "#d98a6a") {
+  return mergeGeometries([
+    placeShape(
+      paint(new CylinderGeometry(height * 0.05, height * 0.08, height, 4), colour),
+      0,
+      height / 2,
+      0,
+      0,
+      Math.PI / 4,
+    ),
+    placeShape(
+      paint(new ConeGeometry(height * 0.052, height * 0.1, 4), "#ffd45e"),
+      0,
+      height * 1.05,
+      0,
+      0,
+      Math.PI / 4,
+    ),
+    box(height * 0.2, height * 0.05, height * 0.2, SANDSTONE),
+  ]);
+}
+
+export function columnHall(columns, depth) {
+  return mergeGeometries([
+    box(columns * 0.5 + 0.3, 0.1, depth, SANDSTONE),
+    ...[...Array(columns * 2)].map((item, index) =>
+      cylinder(
+        0.13,
+        0.1,
+        0.95,
+        index % 2 ? "#e8cf9e" : "#dfbf86",
+        ((index % columns) - columns / 2 + 0.5) * 0.5,
+        0.1,
+        (index < columns ? -1 : 1) * depth * 0.36,
+        8,
+      ),
+    ),
+    box(columns * 0.5 + 0.2, 0.14, depth * 0.95, "#ecd2a0", 0, 1.05, 0),
+    box(columns * 0.5 + 0.24, 0.05, depth * 0.97, BLUE, 0, 1.19, 0),
+  ]);
+}

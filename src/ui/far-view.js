@@ -1,0 +1,34 @@
+// What you see zoomed all the way out.
+import { byId } from "../lib/dom.js";
+import { farness } from "../movement/camera.js";
+import { state } from "../rules/state.js";
+import { workersAtHome } from "../rules/work.js";
+
+export let farView = false;
+
+export function refreshFarView() {
+  const hidden = state && !byId("hud").hidden && byId("placeb").hidden && farness() > 0.35;
+  if (
+    hidden === farView ||
+    ((farView = hidden),
+    byId("tags").classList.toggle("far", hidden),
+    byId("hud").classList.toggle("far", hidden),
+    (byId("realm").hidden = !hidden),
+    !hidden)
+  ) {
+    return;
+  }
+  byId("info").hidden = true;
+  const citiesAlive = state.cities.filter((city) => !city.dead).length;
+  const countOf = (types) => state.built.filter((building) => types.includes(building.type)).length;
+  const statues = state.cities.filter((city) => city.statue).length;
+  const phrase = (number, one, many) => (number ? [number + " " + (number === 1 ? one : many)] : []);
+  byId("rs").textContent = [
+    ...phrase(citiesAlive, "city", "cities"),
+    (workersAtHome() * 100).toLocaleString("en") + " people",
+    ...phrase(countOf(["pyramid", "temple", "obelisks"]), "monument", "monuments"),
+    ...phrase(statues, "golden god", "golden gods"),
+    ...phrase(countOf(["fort"]), "fort", "forts"),
+    ...phrase(countOf(["quay"]), "quay", "quays"),
+  ].join(" · ");
+}

@@ -1,0 +1,46 @@
+// Finds a person from their id ("kid2", "noble3", "priest" and so on).
+import { state } from "./state.js";
+import { priestOf } from "./temples.js";
+
+export function findPerson(who) {
+  if (who.startsWith("holy")) {
+    return priestOf(+who.slice(4));
+  }
+  if (who.startsWith("kin")) {
+    const key = who.slice(3);
+    const relative =
+      state.kin.find((relative2) => String(relative2.id) === key) ||
+      state.kids.find((child) => String(child.id) === key);
+    return relative
+      ? {
+          n: relative.n,
+          r: "Your " + (relative.rel || (relative.f ? "daughter" : "son")),
+          look: {
+            hat: relative.f ? "girl" : "short",
+            skin: relative.f ? "#c08a55" : "#a8683c",
+            dark: "#8f5630",
+            robe: "#f3ead3",
+            young: relative.age < 20,
+          },
+        }
+      : null;
+  }
+  return who === "doctor"
+    ? {
+        n: state.doc.n,
+        r: "The palace doctor",
+        look: state.doc.look,
+      }
+    : who === "trader"
+      ? {
+          n: "Ahiram",
+          r: "Leader of the caravans",
+          look: {
+            hat: "libyan",
+            skin: "#b5774a",
+            dark: "#94603a",
+            robe: "#8c5a2a",
+          },
+        }
+      : null;
+}

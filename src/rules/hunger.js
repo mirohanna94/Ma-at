@@ -1,0 +1,87 @@
+// What happens when the grain runs out.
+import { clamp } from "../lib/maths.js";
+import { queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
+import { cheerEveryone } from "./moods.js";
+import { state } from "./state.js";
+import { fitWorkers } from "./work.js";
+
+export function askWhoGoesHungry(missing) {
+  state.famR = state.reign;
+  state.king.fed = 0;
+  queueScene({
+    who: "vizier",
+    mood: "afraid",
+    text:
+      "The stores are swept clean, my king, and we are short by " +
+      missing +
+      ". Behold, cattle are left straying; there is none gathering them together. Somebody has to go without. Tell me who.",
+    opts: [
+      {
+        t: "The villages.",
+        sub: "Costs " + Math.max(1, Math.round(missing / 9)) + "00 people",
+        f: () => {
+          recordDeed("hunger");
+          cheerEveryone(-8);
+          state.people = Math.max(
+            6,
+            (state.away ? state.away.n : 0) + 3,
+            state.people - Math.max(1, Math.round(missing / 9)),
+          );
+          fitWorkers();
+          shiftLoyalty("gov", -10);
+          return {
+            mood: "hurt",
+            text: "I will not write down how many. You should know that I could.",
+          };
+        },
+      },
+      {
+        t: "The priests. Take it from the gods’ tables.",
+        f: () => {
+          recordDeed("tables");
+          shiftLoyalty("priests", -24);
+          return {
+            mood: "afraid",
+            text: "They sealed the doors behind us when we left. I heard them do it.",
+          };
+        },
+      },
+      {
+        t: "The soldiers and the builders.",
+        sub: state.site ? "The monument loses 2 stone of work" : "",
+        f: () => {
+          shiftLoyalty("army", -20);
+          state.training = clamp(state.training - 0.25, 0, 1);
+          if (state.site) {
+            state.site.p = Math.max(0, state.site.p - 2);
+          }
+          return {
+            mood: "calm",
+            text: "The builders have put down their tools and gone to sit behind the temple. They say they will wait.",
+          };
+        },
+      },
+      ...(state.gold >= 4
+        ? [
+            {
+              t: "Nobody. Buy grain from the coast.",
+              sub: "Costs 4 gold",
+              f: () => {
+                state.gold -= 4;
+                recordDeed("bought", 1);
+                state.king.fed = 1;
+                state.fedSave = 1;
+                return {
+                  mood: "pleased",
+                  text: "Ships from Byblos, by the full moon. They robbed us, of course. But the ovens are lit.",
+                };
+              },
+            },
+          ]
+        : []),
+    ],
+  });
+  if (state.king.oath === "giver") {
+    state.king.brk = 1;
+  }
+}

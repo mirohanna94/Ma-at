@@ -1,0 +1,77 @@
+// Where everything is: the river's course, cities, building sites and workplaces.
+import { Vector3 } from "three";
+import { SITE_BY_ID } from "./sites.js";
+import { CITIES } from "../text/cities.js";
+
+const NILE_STRETCH = 2.2;
+export const GIZA_SHIFT = stretchX(-12.2) + 12.2;
+export const EAST_EDGE = 108;
+export const RIVER_END = stretchX(27);
+
+export const CITY_SPOTS = CITIES.map((place) => ({
+  ...place,
+  x: stretchX(place.x),
+}));
+
+const SITE_X = {
+  saqqara: 0.4 + GIZA_SHIFT,
+  sphinx: -1.2 + GIZA_SHIFT,
+  abyhill: 59.1,
+  west: 64,
+  edfhill: 72,
+  qwst: 60.6,
+  qele: 74.8,
+  qbub: stretchX(-17.2) - 1.6,
+  qher: stretchX(3.6) - 1.5,
+};
+
+export const SITE_SPOTS = Object.fromEntries(
+  Object.entries(SITE_BY_ID).map(([siteId, spot]) => [
+    siteId,
+    {
+      ...spot,
+      x: SITE_X[siteId] ?? stretchX(spot.x),
+    },
+  ]),
+);
+
+export const PALACE_X = -5.2;
+export const VIEW_MIN_X = -23;
+export const VIEW_MAX_X = RIVER_END - 1;
+
+export const WORK_SPOTS = {
+  delta: [-14, 3.6],
+  middle: [35.5, 3.1],
+  thebes: [59.7, 3.1],
+  canals: [18.6, 3.7],
+  site: [12, -5.6],
+  old: [-8.4 + GIZA_SHIFT, -4.1],
+  barracks: [2.2, 4.9],
+  quarry: [82, 4.6],
+  ovens: [27, 5],
+  vines: [10.8, 4.5],
+  mine: [49, 7],
+};
+
+export const PALACE_QUAY_X = stretchX(-16.6);
+
+export function vec(x, y, z) {
+  return new Vector3(x, y, z);
+}
+
+export function riverZ(x) {
+  return 1.5 * Math.sin(x * 0.21 + 0.4) + 0.8 * Math.sin(x * 0.093 + 1.2);
+}
+
+export function stretchX(x) {
+  return -25 + (x + 25) * NILE_STRETCH;
+}
+
+export function unstretchX(x) {
+  return -25 + (x + 25) / NILE_STRETCH;
+}
+
+export function workSpot(place) {
+  const [spotX, spotZ] = WORK_SPOTS[place];
+  return vec(spotX, 0, riverZ(spotX) + spotZ);
+}

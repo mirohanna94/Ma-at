@@ -1,0 +1,115 @@
+// Words for the workplaces, seasons, floods and buildings. "cap" is how many hands a place can hold.
+
+export const WORKPLACES = {
+  delta: {
+    n: "Delta fields",
+    t: "The widest, blackest land in Egypt. People here in planting and harvest become bread.",
+    field: 1,
+    cap: 6,
+  },
+  middle: {
+    n: "Middle fields",
+    t: "A thin green ribbon under the cliffs. The governor counts every sack, and says so.",
+    field: 1,
+    cap: 4,
+  },
+  thebes: {
+    n: "Theban fields",
+    t: "Good land, in the shadow of Amun’s temple.",
+    field: 1,
+    cap: 4,
+  },
+  canals: {
+    n: "The canals",
+    t: "Dig here and the next bad flood hurts less, too low or too high.",
+    cap: 6,
+  },
+  site: {
+    n: "Your monument",
+    t: "Hauling and setting stone. Quickest while the river is high.",
+    cap: 9,
+  },
+  quarry: {
+    n: "Aswan quarry",
+    t: "Red granite, a long way south. In the flood the boats bring back twice as much.",
+    cap: 9,
+  },
+  old: {
+    n: "The old king’s temple",
+    t: "Cut stone, already here, laid by a king fifteen hundred years ago. Twice as quick as the quarry.",
+    cap: 4,
+  },
+  ovens: {
+    n: "Bread and beer",
+    t: "The big ovens and the brewery. The loaves and the beer start as the same grain, and everyone in Egypt is paid in both. When the ovens are lit, people work better everywhere. Each hundred here uses 2 grain a season.",
+    cap: 3,
+  },
+  vines: {
+    n: "The vineyards",
+    t: "Royal wine from the Delta. It’s land and hands that could have been bread. Plant and pick, like the fields. Wine buys feasts, gods and foreigners.",
+    cap: 3,
+  },
+  mine: {
+    n: "The gold mine",
+    t: "Out in the eastern desert. No water, no shade, and all the gold there is. Every hundred here eats an extra grain, because it all has to be carried in.",
+    cap: 2,
+  },
+  barracks: {
+    n: "The barracks",
+    t: "Men who drill and eat and do not farm. They win wars, and they guard doors.",
+    cap: 8,
+  },
+};
+
+export const SEASONS = [
+  {
+    n: "Flood",
+    s: "The river covers the fields. Hands are free.",
+  },
+  {
+    n: "Planting",
+    s: "The water drops. Whoever is in the fields now becomes the harvest.",
+  },
+  {
+    n: "Harvest",
+    s: "Bring it in. Everyone knows you are rich.",
+  },
+];
+
+export const FLOOD_TEXT = {
+  low: [
+    "The river came up short.",
+    "The water never reached the outer fields. The measuring steps at Aswan are dry.",
+  ],
+  fair: ["A fair flood.", "The river came when it should and stopped where it should."],
+  good: ["A great flood.", "Black mud, thick and deep. Old men are laughing."],
+  over: ["The river came too high.", "It took houses, dykes and seed corn with it."],
+};
+
+export const BUILDINGS = {
+  pyramid: {
+    n: "A pyramid",
+    t: "Nobody has built one in Egypt for centuries.",
+    c: 26,
+  },
+  temple: {
+    n: "A temple for Amun",
+    t: "The priests will be very pleased.",
+    c: 19,
+  },
+  obelisks: {
+    n: "A pair of obelisks",
+    t: "Quick, and everyone can read them.",
+    c: 10,
+  },
+  fort: {
+    n: "A fort",
+    t: "The army fights better for every fort you hold.",
+    c: 13,
+  },
+  quay: {
+    n: "A quay",
+    t: "Brings 1 gold every harvest, and caravans come home safer.",
+    c: 8,
+  },
+};

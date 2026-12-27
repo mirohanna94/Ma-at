@@ -1,0 +1,84 @@
+// Makes the map match the state of the game: buildings, ruins, digging.
+import { channels } from "./channels.js";
+import { cityModels, ruins } from "./city-models.js";
+import { monumentGroup, monumentModel, monumentsShown, setMonumentsShown } from "./monuments.js";
+import { oldTempleStones } from "./old-temple.js";
+import { granaries } from "./palace.js";
+import { siteSpot } from "./spots.js";
+import { riverZ, SITE_SPOTS, WORK_SPOTS } from "../map/geography.js";
+import { puffAt } from "../movement/dust.js";
+import { state } from "../rules/state.js";
+
+export let diggingCity = null;
+const CANAL_HOME = [...WORK_SPOTS.canals];
+export let buildingSpot = siteSpot("sphinx");
+
+export function showState(freshStart) {
+  const game = state;
+  const builtNow =
+    game.built.map((building) => building.type + building.at).join() +
+    "|" +
+    (game.site ? game.site.type + game.site.at + Math.round(game.site.p * 4) : "");
+  if (builtNow !== monumentsShown) {
+    for (setMonumentsShown(builtNow); monumentGroup.children.length;) {
+      monumentGroup.remove(monumentGroup.children[0]);
+    }
+    game.built
+      .map((building) => [building.type, 1, building.at])
+      .concat(game.site ? [[game.site.type, game.site.p / game.site.c, game.site.at]] : [])
+      .forEach(([type, done, siteId]) => {
+        const [spotX, spotZ] = siteSpot(siteId);
+        const model = monumentModel(type, done);
+        if (type === "quay" && SITE_SPOTS[siteId].s > 0 && SITE_SPOTS[siteId].d !== "ch") {
+          model.rotation.y = Math.PI;
+        }
+        if (type === "quay" && SITE_SPOTS[siteId].d === "ch") {
+          model.scale.setScalar(0.8);
+        }
+        model.position.set(spotX, 0, spotZ);
+        monumentGroup.add(model);
+      });
+    if (game.site) {
+      buildingSpot = siteSpot(game.site.at);
+      WORK_SPOTS.site[0] = buildingSpot[0] + (SITE_SPOTS[game.site.at].k.includes("quay") ? 0.2 : 1.2);
+      WORK_SPOTS.site[1] = buildingSpot[1] - riverZ(WORK_SPOTS.site[0]) + 0.9;
+    }
+  }
+  const digging = game.river && game.river.dig ? game.river.i : null;
+  if (digging !== diggingCity) {
+    diggingCity = digging;
+    if (digging == null) {
+      WORK_SPOTS.canals[0] = CANAL_HOME[0];
+      WORK_SPOTS.canals[1] = CANAL_HOME[1];
+    } else {
+      WORK_SPOTS.canals[0] = channels[digging].x;
+      WORK_SPOTS.canals[1] = channels[digging].z - riverZ(channels[digging].x);
+    }
+  }
+  game.cities.forEach((city, index) => {
+    const model = cityModels[index];
+    const where = city.at || "home";
+    if (model.now !== where) {
+      const firstTime = model.now === undefined;
+      model.now = where;
+      if (city.at) {
+        [model.x, model.z] = siteSpot(city.at);
+      } else {
+        model.x = model.x0;
+        model.z = model.z0;
+      }
+      model.o.position.set(model.x, 0.04, model.z);
+      model.rise = firstTime ? 0 : -1.9;
+      if (!firstTime) {
+        puffAt(model.x, model.z);
+      }
+    }
+    model.o.visible = !city.dead;
+    if (ruins[index]) {
+      ruins[index].o.visible = !!(city.dead || city.at);
+      ruins[index].god.visible = !!city.left;
+    }
+  });
+  oldTempleStones.forEach((stone, index) => (stone.visible = index < game.old));
+  granaries.forEach((granary, index) => (granary.visible = game.grain > index * 9));
+}

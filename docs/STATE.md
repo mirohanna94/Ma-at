@@ -1,0 +1,94 @@
+# The saved game
+
+`src/rules/state.js` holds the state of the game. Everything in it is saved, so its names can't change without losing
+people's games. Many are short. This is what they mean.
+
+## The land
+
+| Name                              | Meaning                                                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------------------- |
+| `reign`, `year`, `season`, `turn` | Which king, the year of the house, 0 flood / 1 planting / 2 harvest, and seasons played      |
+| `grain`, `stone`, `gold`, `wine`  | What is in store                                                                             |
+| `people`, `guests`, `host`        | Hands, in hundreds; harvest workers from the coast; how welcoming Egypt has been to them     |
+| `at`                              | How many hands are at each workplace                                                         |
+| `last`                            | Where everyone worked in the last flood, planting and harvest                                |
+| `planted`                         | Hands that worked each field at planting                                                     |
+| `put`, `advice`, `plan0`, `heed`  | The turn the workers were last placed, whose plan was followed, what it was, and how it went |
+| `flood`, `next`                   | This year's flood and the next one: `low`, `fair`, `good`, `over`                            |
+| `dyke`, `training`                | State of the canals and of the army, 0 to 1                                                  |
+| `old`                             | Stone left in the old king's temple                                                          |
+| `built`, `site`                   | Finished buildings, and the one being built (`type`, `at`, `p` done of `c`)                  |
+| `river`                           | The city whose water is failing, if any                                                      |
+| `sick`, `know`, `study`           | The plague, what the scholars have found, and what they are working on                       |
+| `caravan`                         | The caravan that is out                                                                      |
+
+## The court
+
+| Name                               | Meaning                                                                                                                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `king`                             | The king (see people below)                                                                                                                                                                      |
+| `fac`                              | The factions: `priests`, `army`, `gov`, `family`. `L` loyalty 0 to 100, `plot` how far a plot has come (100 is an attack), `amb` ambition, `clue` clues given, `seen` seasons since you saw them |
+| `pers`                             | How `honest` and `greed`y each official is, 0 to 1                                                                                                                                               |
+| `court`                            | Officials who replaced the first ones                                                                                                                                                            |
+| `doc`, `scribe`, `consort`, `wife` | The doctor, the scribe, the queen or husband                                                                                                                                                     |
+| `kids`, `heir`, `kin`              | The children, which child is the heir, and other relatives                                                                                                                                       |
+| `aud`, `audM`, `seen`              | Audiences left this season, how many there were, and who has been seen                                                                                                                           |
+| `candor`                           | How safe people feel telling the king the truth                                                                                                                                                  |
+| `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                       |
+
+## War
+
+| Name                      | Meaning                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| `foe`, `foeAt`, `foeSeen` | How strong the enemy is, the turn it was decided, and whether you have a true report |
+| `away`                    | The army on the march: `n` hands, `t` seasons left, `king` if the king leads         |
+| `tactic`                  | Whether the army has a plan for the next battle                                      |
+
+## The record
+
+| Name                | Meaning                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------- |
+| `q`                 | Scenes waiting to be shown. The game is only saved when this is empty              |
+| `log`               | Everything written down: `t` text, `k` kind, `r` reign, `y` year, `s` season       |
+| `deeds`             | What will be weighed against the king's heart: `k` which confession, `good` or not |
+| `ends`, `gone`      | How each reign ended, and people who have died                                     |
+| `evN`, `TK`, `said` | Which events, talks and lines have already been used                               |
+| `used`              | Names already taken                                                                |
+| `blessed`, `shadow` | Whether the last king passed the scales                                            |
+
+## People
+
+`king`, each of `kids` and each of `kin` share these.
+
+| Name                             | Meaning                                                                                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `n`, `f`, `age`                  | Name, 1 if female, age                                                                                                                        |
+| `tr`                             | Five traits, 0 to 3. **0** brave to timid, **1** gentle to harsh, **2** devout to doubting, **3** generous to grasping, **4** open to guarded |
+| `love`, `fav`                    | A child's love for the king, and their standing at court, 0 to 100                                                                            |
+| `at`                             | A child: `home`, `journey`, `fields`, `dead` and so on                                                                                        |
+| `book`                           | What the scribe has written about them                                                                                                        |
+| `nick`                           | Nickname                                                                                                                                      |
+| `wine`                           | How they are with wine: `drink`, `hate` or nothing                                                                                            |
+| `teeth`, `scar`, `likes`, `duty` | Things that marked them, and that come back later                                                                                             |
+| `left`, `ill`, `oath`, `met`     | King only: seasons to live, illness, the oath, and whether it was kept                                                                        |
+
+## Cities
+
+`cities[i]` goes with `CITIES[i]` in `src/text/cities.js`.
+
+| Name                            | Meaning                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------- |
+| `bond`                          | The noble's bond with the king, 0 to 100                                      |
+| `folk`                          | How content the people are                                                    |
+| `you`                           | What the people think of the king                                             |
+| `god`                           | How pleased the city's god is                                                 |
+| `stage`, `hot`, `calm`          | Unrest: 0 quiet, 1 restless, 2 riot. `calm` is seasons of quiet left          |
+| `spoil`                         | How far the noble has got used to gifts                                       |
+| `hold`, `feasts`, `statue`      | Whether the noble is keeping back tax, feasts given, and a statue of the king |
+| `water`, `dry`, `dead`, `moved` | A city whose river is leaving                                                 |
+
+## Words used in scenes
+
+An event or scene has `id`, `w` (how likely), `max` (how often per reign), `ok` (whether it can happen now) and `run`.
+What it gives back has `who`, `mood`, `text` and `opts`. Each option has `t` (what the player reads), `sub` (the small
+print), `ok` and `f` (what happens, which gives back the answer).

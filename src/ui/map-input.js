@@ -1,0 +1,279 @@
+// Touch, mouse and keyboard on the map: moving people, panning, turning and zooming.
+import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
+import { byId } from "../lib/dom.js";
+import { PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
+import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
+import { groundAt } from "../movement/picking.js";
+import { state } from "../rules/state.js";
+import { sound } from "../sound/music.js";
+import { CITIES } from "../text/cities.js";
+import { WORKPLACES } from "../text/places.js";
+import { showBuildingInfo, showCityInfo, showPlaceInfo, showRuinInfo } from "./map-info.js";
+import { cityTags, placeTags } from "./map-tags.js";
+import { busy } from "./session.js";
+
+export let drag = null;
+const pointers = new Map();
+let pinchGap = 0;
+let turning = null;
+let pinchTurn = null;
+export let cityDragged = 0;
+
+function placeNear(x, y, reach = 2.6) {
+  const ground = groundAt(x, y);
+  if (!ground) {
+    return null;
+  }
+  let nearest = null;
+  let nearestGap = reach;
+  for (const place in WORK_SPOTS) {
+    if (placeTags[place].hidden) {
+      continue;
+    }
+    const spot = workSpot(place);
+    const halfWidth = WORKPLACES[place].field ? 3.2 : 1.7;
+    const gapX = Math.max(0, Math.abs(ground.x - spot.x) - (WORKPLACES[place].field ? halfWidth : 0.6));
+    const gapZ = WORKPLACES[place].field
+      ? Math.max(0, Math.abs(ground.z - riverZ(ground.x)) - 3.6)
+      : Math.abs(ground.z - spot.z) * 0.8;
+    const distance = Math.hypot(gapX, gapZ);
+    if (distance < nearestGap) {
+      nearestGap = distance;
+      nearest = place;
+    }
+  }
+  return nearest;
+}
+
+function pointerDown(event, place) {
+  sound.start();
+  if (event.button === 2 || event.button === 1 || (event.button === 0 && event.altKey)) {
+    turning = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    };
+    byId("info").hidden = true;
+    byId("c").classList.add("turning");
+    return;
+  }
+  const choosing = !byId("placeb").hidden;
+  if (!(busy && !choosing)) {
+    byId("mpop").hidden = true;
+    pointers.set(event.pointerId, [event.clientX, event.clientY]);
+    if (pointers.size > 1) {
+      drag = null;
+      pinchGap = 0;
+      pinchTurn = null;
+      return;
+    }
+    byId("info").hidden = true;
+    drag = {
+      x: event.clientX,
+      y: event.clientY,
+    };
+  }
+}
+
+function pointerMove(event) {
+  if (turning && turning.id === event.pointerId) {
+    turnView(-(event.clientX - turning.x) * 0.0062, (event.clientY - turning.y) * 0.0045);
+    turning.x = event.clientX;
+    turning.y = event.clientY;
+    return;
+  }
+  const last = pointers.get(event.pointerId);
+  if (!last) {
+    return;
+  }
+  const dx = event.clientX - last[0];
+  const dy = event.clientY - last[1];
+  pointers.set(event.pointerId, [event.clientX, event.clientY]);
+  if (pointers.size === 2) {
+    const [first, second] = [...pointers.values()];
+    const distance = Math.hypot(first[0] - second[0], first[1] - second[1]);
+    const angle = Math.atan2(second[1] - first[1], second[0] - first[0]);
+    const midX = (first[1] + second[1]) / 2;
+    if (pinchGap) {
+      zoomView(pinchGap / distance);
+    }
+    if (pinchGap && pinchTurn) {
+      let turnedBy = angle - pinchTurn[0];
+      if (turnedBy > Math.PI) {
+        turnedBy -= 2 * Math.PI;
+      }
+      if (turnedBy < -Math.PI) {
+        turnedBy += 2 * Math.PI;
+      }
+      turnView(turnedBy, (midX - pinchTurn[1]) * 0.0045);
+    }
+    pinchGap = distance;
+    pinchTurn = [angle, midX];
+    return;
+  }
+  if (!drag) {
+    return;
+  }
+  if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 7) {
+    drag.pan = 1;
+  }
+  if (drag.pan) {
+    panView(dx, dy);
+  }
+}
+
+function pointerUp(event) {
+  if (turning && turning.id === event.pointerId) {
+    turning = null;
+    byId("c").classList.remove("turning");
+    return;
+  }
+  if (!pointers.delete(event.pointerId)) {
+    return;
+  }
+  pinchGap = 0;
+  if (drag) {
+    if (!drag.pan && !drag.city && event.type === "pointerup" && !busy) {
+      const ground = groundAt(event.clientX, event.clientY);
+      const placeIndex =
+        ground && !drag.k
+          ? CITIES.findIndex((place, index) => {
+              const spot = citySpot(index);
+              return (
+                !state.cities[index].dead &&
+                Math.abs(ground.x - spot.x) < 1.9 &&
+                Math.abs(ground.z - spot.z) < 1.4
+              );
+            })
+          : -1;
+      const buildingIndex =
+        ground && !drag.k && placeIndex < 0
+          ? state.built.findIndex((building) => {
+              const [spotX, spotZ] = siteSpot(building.at);
+              return Math.abs(ground.x - spotX) < 1.25 && ground.z - spotZ < 1.2 && ground.z - spotZ > -1.9;
+            })
+          : -1;
+      const placeIndex2 =
+        ground && !drag.k && placeIndex < 0 && buildingIndex < 0
+          ? CITIES.findIndex((place, index) => {
+              const spot = oldCitySpot(index);
+              return (
+                state.cities[index].dead &&
+                Math.abs(ground.x - spot.x) < 1.9 &&
+                Math.abs(ground.z - spot.z) < 1.4
+              );
+            })
+          : -1;
+      if (placeIndex2 >= 0) {
+        showRuinInfo(placeIndex2, event.clientX, event.clientY);
+      } else if (buildingIndex >= 0) {
+        showBuildingInfo(state.built[buildingIndex], buildingIndex, event.clientX, event.clientY);
+      } else if (placeIndex >= 0) {
+        showCityInfo(placeIndex, event.clientX, event.clientY);
+      } else {
+        const from = drag.k || placeNear(event.clientX, event.clientY, 0.5);
+        if (from) {
+          showPlaceInfo(from, event.clientX, event.clientY);
+        }
+      }
+    }
+    drag = null;
+  }
+}
+
+export function setUpMapInput() {
+  byId("c").addEventListener("pointerdown", (event) => {
+    byId("c").setPointerCapture(event.pointerId);
+    pointerDown(event, null);
+  });
+  for (const place in placeTags) {
+    placeTags[place].addEventListener("pointerdown", (event) => {
+      placeTags[place].setPointerCapture(event.pointerId);
+      pointerDown(event, place);
+    });
+  }
+  for (const tag of cityTags) {
+    tag.addEventListener("pointerdown", (event) => {
+      tag.setPointerCapture(event.pointerId);
+      cityDragged = 0;
+      pointerDown(event, null);
+      if (drag) {
+        drag.k = null;
+        drag.city = 1;
+      }
+    });
+    tag.addEventListener("pointermove", (event) => {
+      pointerMove(event);
+      if ((drag && drag.pan) || pointers.size > 1) {
+        cityDragged = 1;
+      }
+    });
+    tag.addEventListener("contextmenu", (event) => event.preventDefault());
+  }
+  for (const target of [byId("c"), ...Object.values(placeTags), ...cityTags]) {
+    if (!cityTags.includes(target)) {
+      target.addEventListener("pointermove", pointerMove);
+    }
+    target.addEventListener("pointerup", pointerUp);
+    target.addEventListener("pointercancel", pointerUp);
+  }
+  byId("c").addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey) {
+        panView(-(event.deltaX || event.deltaY), 0);
+      } else {
+        zoomView(Math.exp(event.deltaY * 0.0011));
+      }
+    },
+    {
+      passive: false,
+    },
+  );
+  byId("c").addEventListener("contextmenu", (event) => event.preventDefault());
+  for (const place in placeTags) {
+    placeTags[place].addEventListener("contextmenu", (event) => event.preventDefault());
+  }
+  byId("rback").onclick = () => {
+    sound.sfx("page");
+    backToPalace(PALACE_X);
+  };
+  byId("turn").onclick = () => {
+    sound.sfx("page");
+    levelView();
+  };
+  addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+    if (key === "q") {
+      turnView(-0.26);
+    }
+    if (key === "e") {
+      turnView(0.26);
+    }
+    if (key === "r") {
+      turnView(0, 0.12);
+    }
+    if (key === "f") {
+      turnView(0, -0.12);
+    }
+    if (event.key === "ArrowUp") {
+      panView(0, 60);
+    }
+    if (event.key === "ArrowDown") {
+      panView(0, -60);
+    }
+    if (event.key === "ArrowLeft") {
+      panView(80, 0);
+    }
+    if (event.key === "ArrowRight") {
+      panView(-80, 0);
+    }
+    if (!byId("dlg").hidden && /^[1-9]$/.test(event.key)) {
+      const element = byId("opts").children[+event.key - 1];
+      if (element) {
+        element.click();
+      }
+    }
+  });
+}

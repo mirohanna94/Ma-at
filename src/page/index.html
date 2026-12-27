@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Ma’at: Generations</title>
+<link rel="apple-touch-icon" href="https://mirohanna94.github.io/miro/maat/maat-180.png">
+<link rel="icon" type="image/png" href="https://mirohanna94.github.io/miro/maat/maat-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="build" content="%BUILD_TIME%">
+<meta name="description" content="You are the pharaoh. Feed your people, keep your oath, raise somebody to follow you.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Miro">
+<meta property="og:title" content="Ma’at: Generations">
+<meta property="og:description" content="You are the pharaoh. Feed your people, keep your oath, raise somebody to follow you.">
+<meta property="og:url" content="https://mirohanna94.github.io/miro/maat/">
+<meta property="og:image" content="https://mirohanna94.github.io/miro/maat/og.png?v=3">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The goddess Ma’at, wings spread, before the pyramids and a setting sun">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mirohanna94.github.io/miro/maat/og.png?v=3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ma’at">
+<meta name="claude:search" content="Ma'at: Generations, a turn-based game about ruling ancient Egypt from 1070 BC, one generation after another. Move people along the Nile through flood, planting and harvest, deal with nine cities and their gods, raise the child who follows you, fight battles on the senet board, and have your heart weighed when you die.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ecdab0">
+<style>%STYLE%</style></head>
+<body>
+<canvas id="c" aria-label="The Nile from the Delta to Aswan"></canvas>
+<div id="tags"></div>
+<div id="hud" hidden><div id="top"><div id="who" class="wall"><span id="kf"></span><div><span id="kname"></span><div id="when"></div><div id="oath"></div></div></div><div id="res" class="wall"></div></div>
+<div id="news" role="log"></div>
+<button id="more" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
+<div id="mpop" class="wall" hidden><button id="bookb" type="button">The scribe’s book</button><button id="mus" type="button">Turn music off</button><button id="towall" type="button">Main menu</button></div>
+<div id="foot"><div id="bar" class="wall"><p id="cl" aria-live="polite"></p><div id="steps"><button id="s1" type="button">Workers<small></small></button><button id="s2" type="button">Court<small></small></button><button id="s3" type="button">Cities<small></small></button><button id="go" type="button">End season</button></div></div></div>
+<div id="sailc" class="wall" role="status" hidden><b id="sailn"></b><span id="sailh"></span></div>
+<div id="court" class="wall sheet" hidden><div class="sh"><h3>Who will you see?</h3><button class="x" type="button">Close</button></div><p class="sub" id="cs"></p><div id="people"></div><button id="night" type="button">Slip out of the palace tonight</button></div>
+<div id="work" class="wall sheet" hidden><div class="sh"><h3>Where will everyone work?</h3><button class="x" type="button">Close</button></div><p class="sub">Tap someone to hear their plan. You have the last word.</p><div id="adv"></div><p id="asay"></p><div id="rows"></div><div class="wf"><button id="same" type="button"></button><span id="wleft"></span><button id="wok" type="button">So be it</button></div></div></div>
+<div id="info" class="wall" hidden></div>
+<div id="tip" hidden></div>
+<div id="dlg" hidden><div id="card" class="wall" role="dialog" aria-live="polite"><div class="band"></div><div id="in"><div id="pic"></div><div id="say"><div id="nm"></div></div><p id="txt"></p><div id="opts"></div></div></div></div>
+<button id="turn" type="button" hidden aria-label="Turn the view back"><svg id="ndl" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-14 5 0H-5Z" fill="#a3341c"/><path d="M0 14 5 0H-5Z" fill="#6a5030"/></svg><span>Turn back</span></button>
+<div id="realm" class="wall" hidden><div id="rt">Your Egypt, from the sea to Kush</div><div id="rs"></div><button class="lk" id="rback" type="button">Back to the palace</button></div>
+<div id="marks"></div>
+<div id="placeb" class="wall" hidden><h3 id="ph"></h3><div id="pk"></div><div id="pl"></div><div id="pd"></div><div class="r"><button class="lk" id="pback" type="button">Back</button><button class="big" id="pgo" type="button"></button></div></div>
+<div id="book" hidden><div class="wall" id="bw"><div class="band"></div><div id="bh"><h2>The book of the court</h2><button class="lk" id="bshut" type="button">Close</button></div><div id="bl"></div></div></div>
+<div id="war" hidden><canvas id="wc" aria-label="The senet board"></canvas><div id="wnote"></div><div id="whint"></div><div id="wpanel" class="wall"><div id="wpf"></div><div><div id="wnm"></div><div id="wline" aria-live="polite"></div><div id="wbtns"></div></div></div></div>
+<div id="hall" hidden><div id="gods" aria-hidden="true"></div><div id="hw"></div></div>
+<div id="endc" hidden></div>
+<div id="title" class="old"><div id="frz" class="cv" aria-hidden="true"></div>
+<div class="gcol cv" id="c1" aria-hidden="true"></div><div class="gcol cv" id="c2" aria-hidden="true"></div><div class="gcol cv" id="c3" aria-hidden="true"></div><div class="gcol cv" id="c4" aria-hidden="true"></div>
+<h1 aria-label="Ma’at: Generations"><span class="a cut" id="t1" aria-hidden="true"></span><span class="b cut" id="t2" aria-hidden="true"></span></h1>
+<div id="maat" role="img" aria-label="Ma’at kneeling, her wings spread, an ostrich feather on her head"></div>
+<nav><button class="ring first" id="carry" type="button" hidden></button><button class="ring" id="begin" type="button"></button><div id="fresh" hidden><button class="ring" id="renew" type="button"></button><span id="bld" role="status"></span></div></nav></div>
+<div id="intro" hidden><div class="t wall"><div class="band"></div><div class="p"><p>1070 BC. The last Ramesses is dead. The priests hold the south, the Libyans hold the spears, and the pyramids are already fifteen hundred years old.</p><p>You are the pharaoh. Feed your people, keep your oath, raise somebody to follow you. When you die, your heart goes on the scale, and then you are whoever comes next. Your place is saved as you go.</p><button class="big" id="rise" type="button">Begin</button></div><div class="band"></div></div></div>
+<script type="module">%SCRIPT%</script>
+</body></html>

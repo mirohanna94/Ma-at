@@ -1,0 +1,258 @@
+// The small windows about a city, a ruin, a building or a workplace.
+import { drawFace } from "../art/faces.js";
+import { citySpot, oldCitySpot } from "../art/spots.js";
+import { visitCity } from "../events/city-visits.js";
+import { byId, make } from "../lib/dom.js";
+import { BUILDING_COSTS, SITE_BY_ID } from "../map/sites.js";
+import { screenHeight, screenWidth } from "../movement/camera.js";
+import { pullDown } from "../rules/building.js";
+import { siteHasWater } from "../rules/river.js";
+import { standWith } from "../rules/stand.js";
+import { state } from "../rules/state.js";
+import { workRate } from "../rules/work.js";
+import { sound } from "../sound/music.js";
+import { CITIES } from "../text/cities.js";
+import { BUILDINGS, WORKPLACES } from "../text/places.js";
+import { showDialog } from "./dialog.js";
+import { refreshHud } from "./hud.js";
+import { personFor } from "./people.js";
+import { sailTo } from "./sailing.js";
+import { busy } from "./session.js";
+import { runQueue } from "./turn.js";
+import { openWorkers } from "./workers-sheet.js";
+
+export function showCityInfo(index, x, y) {
+  const place = CITIES[index];
+  const city = state.cities[index];
+  if (city.dead) {
+    return showRuinInfo(index, x, y);
+  }
+  const person = personFor("noble" + index);
+  const infoEl = byId("info");
+  const box = make("div", "tw");
+  box.innerHTML = drawFace(person.look, "calm");
+  const box2 = make("div");
+  box2.append(
+    make("h3", "", place.n),
+    make("div", "", person.n + (city.noble.plain ? ", chosen by the crowd" : "")),
+  );
+  box.append(box2);
+  const button = make(
+    "button",
+    "goto",
+    state.barge
+      ? "Sail there"
+      : state.away && state.away.king
+        ? "You are at war"
+        : "Your boat has sailed this season",
+  );
+  button.type = "button";
+  button.disabled = !state.barge;
+  button.onclick = () => {
+    infoEl.hidden = true;
+    sound.sfx("drop");
+    sailTo(citySpot(index), () => visitCity(index), index);
+  };
+  infoEl.replaceChildren(
+    box,
+    make("div", "", place.t),
+    ...(city.moved
+      ? [
+          make(
+            "div",
+            "ill",
+            "It was moved here in the " +
+              ["", "first", "second", "third", "fourth"][city.moved.r] +
+              " reign, when the river left it.",
+          ),
+        ]
+      : []),
+    ...(city.dug ? [make("div", "ill", "Its water runs in a canal named after " + city.dug.k + ".")] : []),
+    ...(state.river && state.river.i === index
+      ? [
+          make(
+            "div",
+            "ill",
+            state.river.dig ? "The river is leaving. They’re digging it out." : "The river is leaving.",
+          ),
+        ]
+      : []),
+    button,
+  );
+  placePopup(infoEl, x, y);
+}
+
+export function showRuinInfo(index, x, y) {
+  const place = CITIES[index];
+  const city = state.cities[index];
+  const infoEl = byId("info");
+  const button = make(
+    "button",
+    "goto",
+    state.barge
+      ? "Sail there anyway"
+      : state.away && state.away.king
+        ? "You are at war"
+        : "Your boat has sailed this season",
+  );
+  button.type = "button";
+  button.disabled = !state.barge;
+  button.onclick = () => {
+    infoEl.hidden = true;
+    sailTo(oldCitySpot(index), () => visitCity(index), index, 1);
+  };
+  infoEl.replaceChildren(
+    make("h3", "", "Where " + place.n + " was"),
+    make(
+      "div",
+      "",
+      "The river left in the " +
+        ["", "first", "second", "third", "fourth"][city.dead.r] +
+        " reign, and after that everybody else did.",
+    ),
+    button,
+  );
+  placePopup(infoEl, x, y);
+}
+
+export function showBuildingInfo(building, index, x, y) {
+  const site = SITE_BY_ID[building.at];
+  const infoEl = byId("info");
+  const kind = BUILDINGS[building.type];
+  const stoneBack = Math.round(
+    (BUILDING_COSTS[building.type].c +
+      (building.type === "obelisks" ? Math.round((25 - site.x) / 6) : 0) +
+      (site.more || 0)) *
+      0.45,
+  );
+  const button = make("button", "goto", "Pull it down for the stone");
+  button.type = "button";
+  button.append(make("small", "", "Brings " + stoneBack + " stone"));
+  let refused = 0;
+  button.onclick = () => {
+    if (!busy) {
+      if (!refused) {
+        refused = 1;
+        button.firstChild.textContent = "Yes. Pull it down";
+        return;
+      }
+      infoEl.hidden = true;
+      pullDown(index);
+      sound.sfx("heavy");
+      refreshHud();
+    }
+  };
+  infoEl.replaceChildren(
+    make("h3", "", kind.n),
+    make(
+      "div",
+      "",
+      site.n +
+        ". " +
+        (building.cut
+          ? "It has " + building.king + "’s name on it, over somebody else’s."
+          : building.r === state.reign
+            ? "You built it."
+            : "Built by " +
+              building.king +
+              ", in the " +
+              ["", "first", "second", "third", "fourth"][building.r] +
+              " reign."),
+    ),
+    ...(building.type === "quay"
+      ? [
+          make(
+            "div",
+            siteHasWater(building.at) ? "" : "ill",
+            siteHasWater(building.at)
+              ? "Brings 1 gold every harvest."
+              : "It’s standing in sand. The nearest water is a good walk away.",
+          ),
+        ]
+      : building.type === "fort"
+        ? [make("div", "", "The army fights better for it.")]
+        : []),
+    button,
+  );
+  placePopup(infoEl, x, y);
+}
+
+export function showPlaceInfo(place, x, y) {
+  const workplace = WORKPLACES[place];
+  const infoEl = byId("info");
+  infoEl.replaceChildren(
+    make("h3", "", workplace.n),
+    make("div", "", workplace.t),
+    make(
+      "div",
+      "",
+      state.at[place] +
+        " hundred here, room for " +
+        workplace.cap +
+        "." +
+        (place === "old" ? " About " + state.old + " stone left." : ""),
+    ),
+  );
+  if (!(state.away && state.away.king)) {
+    const box = make("div", "r");
+    const button = make("button", "", "Change who works where");
+    button.type = "button";
+    button.onclick = () => {
+      infoEl.hidden = true;
+      openWorkers();
+    };
+    box.append(button);
+    infoEl.append(box);
+    if (state.at[place]) {
+      const button2 = make(
+        "button",
+        "goto",
+        state.stand === place
+          ? "You stood with them today"
+          : state.aud
+            ? "Go and stand with them"
+            : "No time left this season",
+      );
+      button2.type = "button";
+      button2.disabled = !!state.stand || !state.aud || busy;
+      if (!state.stand && state.aud) {
+        button2.append(make("small", "", "Uses one audience"));
+      }
+      button2.onclick = () => {
+        infoEl.hidden = true;
+        sound.sfx("drop");
+        const line = standWith(place);
+        if (line) {
+          showDialog(line).then(runQueue);
+        }
+      };
+      infoEl.append(button2);
+    }
+  }
+  if (state.sick && state.at[place] && state.sick.eff < 1 && workRate(place) < 1) {
+    infoEl.insertBefore(
+      make(
+        "div",
+        "ill",
+        "With " +
+          state.sick.n +
+          " about, they’re doing " +
+          Math.round(workRate(place) * 100) +
+          "% of a day’s work.",
+      ),
+      infoEl.children[3] || null,
+    );
+  }
+  placePopup(infoEl, x, y);
+}
+
+function placePopup(popup, x, y) {
+  byId("tip").hidden = true;
+  popup.hidden = false;
+  const bounds = popup.getBoundingClientRect();
+  popup.style.left = Math.max(8, Math.min(screenWidth - bounds.width - 8, x - bounds.width / 2)) + "px";
+  popup.style.top =
+    (y - bounds.height - 22 > 84
+      ? y - bounds.height - 22
+      : Math.min(screenHeight - bounds.height - 10, y + 26)) + "px";
+}

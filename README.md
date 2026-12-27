@@ -1,9 +1,71 @@
 # Ma'at: Generations
 
-A turn-based game where you rule Egypt from 1070 BC.
+A turn-based game about ruling Egypt from 1070 BC, one generation after another. It runs in a web page.
 
-- `index.html` is the whole game in one compiled file.
-- `editor/` is the script editor page.
-- Play it: https://mirohanna94.github.io/miro/maat/
+Play it: https://mirohanna94.github.io/miro/maat/
 
-The live game is still served from the `maat/` folder of the `miro` repository. This repository was copied from that folder, with its history. The page's icon and share-picture links still point there.
+## Changing the game
+
+You need Node 20 or newer.
+
+```
+npm install        once
+npm run dev        play your copy at http://localhost:8080 and see changes as you save files
+npm test           play 25 whole games without a screen, to catch crashes
+npm run build      make dist/, the finished game
+```
+
+The live game is served from the `maat/` folder of the miro repository. To update it, build, then copy everything in
+`dist/` over that folder.
+
+## Where things are
+
+| To change                     | Look in         | It holds                                                                               |
+| ----------------------------- | --------------- | -------------------------------------------------------------------------------------- |
+| Words, names, cities, oaths   | `src/text/`     | Text and lists, almost no logic                                                        |
+| What can happen to the player | `src/events/`   | Events, scenes with the children, audiences, city visits, journeys, going out at night |
+| How the game works            | `src/rules/`    | Workers, seasons, factions, family, war, the river, the end of a reign                 |
+| Where places are              | `src/map/`      | The river, cities, building sites and workplaces                                       |
+| How the map looks             | `src/art/`      | The 3D models, colours, water, fields and faces                                        |
+| How things move               | `src/movement/` | People walking, boats, the barge, the camera                                           |
+| Buttons and screens           | `src/ui/`       | The top bar, dialogs, sheets, title wall, the weighing of the heart                    |
+| Senet and battles             | `src/senet/`    | The board, its rules and the opponent                                                  |
+| Music and sounds              | `src/sound/`    | Tunes, instruments and small sounds                                                    |
+| The page itself               | `src/page/`     | The page, its styles, fonts and pictures                                               |
+
+The first line of every file says what it is for.
+
+`src/art/build-world.js` lists everything on the map in the order it is built. `src/movement/frame.js` lists everything
+that moves. `src/main.js` starts it all.
+
+## Working on several things at once
+
+These areas can be worked on at the same time, each on its own branch:
+
+- **Movement:** `src/movement/`, and `src/art/people-models.js`
+- **Workers and war:** `src/rules/work.js`, `src/rules/war.js`, `src/rules/battle.js`
+- **Events and words:** `src/events/`, `src/text/`
+- **How people react:** `src/rules/` files for factions, family, cities, king and moods
+- **Art:** `src/art/`, `src/page/images/`
+
+`src/rules/state.js` and `src/rules/season.js` are the two files most areas meet in. Keep changes there small.
+
+`src/text/`, `src/events/`, `src/rules/` and `src/map/` never use the screen, the 3D map or sound. That is what lets the
+tests play whole games in seconds, so keep it that way.
+
+## Rules that protect saved games
+
+- Never rename a field in the saved game, an event `id`, or a city, site or workplace key. [docs/STATE.md](docs/STATE.md)
+  explains the short names.
+- Never change the save name in `src/ui/saves.js`.
+- A new field needs a fallback, because older saves will not have it: `state.newThing || 0`.
+
+## Checking that nothing changed
+
+After moving code around, play the old and new builds side by side with the same dice and the same clicks:
+
+```
+node tools/compare.mjs old.html dist/index.html
+```
+
+It compares the page, the saved game, the dice, the sounds and pictures of the screen, and stops at the first difference.

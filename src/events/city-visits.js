@@ -1,0 +1,607 @@
+// What happens when the king sails to a city.
+import { clamp } from "../lib/maths.js";
+import { callBattle } from "../rules/battle.js";
+import { note, queueScene, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
+import {
+  addBond,
+  addFolk,
+  addTrust,
+  canPay,
+  cityRevolts,
+  costText,
+  feedCity,
+  gainText,
+  hatesKing,
+  moodLevel,
+  payOrGain,
+  replaceNoble,
+} from "../rules/cities.js";
+import { arrangeMatch, kinInCity } from "../rules/kin.js";
+import { inTheirNames } from "../rules/people-names.js";
+import { pick } from "../rules/random.js";
+import { visitRuins } from "../rules/river.js";
+import { state } from "../rules/state.js";
+import { godOf, visitTemple } from "../rules/temples.js";
+import { fitWorkers } from "../rules/work.js";
+import { CITIES, CITY_LINES } from "../text/cities.js";
+import { COURT } from "../text/people.js";
+
+export function visitCity(cityIndex) {
+  if (state.barge <= 0) {
+    return null;
+  }
+  state.barge = 0;
+  const city = state.cities[cityIndex];
+  const place = CITIES[cityIndex];
+  const noble = city.noble;
+  const nobleWho = "noble" + cityIndex;
+  const ending = {};
+  city.seen = state.turn;
+  addBond(city, 3);
+  if (city.dead) {
+    return visitRuins(cityIndex);
+  }
+  if (city.stage === 2) {
+    return angryCrowd(cityIndex);
+  }
+  const level = () => moodLevel(city.bond);
+  const fromNoble = (mood, text, extra) => ({
+    who: "noble" + cityIndex,
+    mood,
+    text,
+    opts: choices(),
+    ...extra,
+  });
+  const fromSomeone = (mood, text, extra) => ({
+    who: extra || "noble" + cityIndex,
+    mood,
+    text,
+    opts: [
+      {
+        t: "Back to the boat.",
+        f: () => null,
+      },
+    ],
+  });
+  function choices() {
+    const parts = [];
+    if (!ending.ppl) {
+      parts.push({
+        t: "How are your people?",
+        f: () => {
+          ending.ppl = 1;
+          return noble.plain || noble.honest > 0.72
+            ? fromNoble(
+                city.folk > 50 ? "calm" : "hurt",
+                CITY_LINES.honest[city.folk > 50 ? 0 : city.folk > 34 ? 1 : 2],
+              )
+            : fromNoble("pleased", noble.fine || place.noble.fine || place.fine);
+        },
+      });
+    }
+    if (!ending.mkt) {
+      parts.push({
+        t: "I’ll walk through the market and ask them.",
+        f: () => {
+          ending.mkt = 1;
+          const level = moodLevel(city.folk);
+          const replies = noble.plain
+            ? [
+                "We picked them ourselves, so we’ve no one to complain about. It’s awful.",
+                "It’s early yet. We’re watching.",
+                "We threw one out. We remember how.",
+              ][level]
+            : city.nob2
+              ? [
+                  "The new one stops and talks. We’ll see.",
+                  "The new one is all right. The bread is the same size.",
+                  "New sandals, same foot.",
+                ][level]
+              : place.folk[level];
+          return fromNoble(level ? (level > 1 ? "angry" : "calm") : "pleased", replies, {
+            who: "folk",
+          });
+        },
+      });
+    }
+    parts.push({
+      t:
+        "Take me to " + (cityIndex === 4 ? "the God’s Wife of Amun" : godOf(cityIndex).g + "’s temple") + ".",
+      f: () => visitTemple(cityIndex),
+    });
+    if (!ending.kin) {
+      const family = kinInCity(cityIndex);
+      if (family) {
+        parts.push({
+          t: "Where’s " + family.x.n + "?",
+          f: () => {
+            ending.kin = 1;
+            return fromNoble("calm", family.l, {
+              who: "kin" + family.x.id,
+            });
+          },
+        });
+      }
+    }
+    const case2 = place.case;
+    if (
+      !city.used["case" + (state.reign % 2) + (state.reign > 2 ? "b" : "")] &&
+      !noble.plain &&
+      (state.reign < 2 || !city.used.case1b) &&
+      !city.caseDone
+    ) {
+      parts.push({
+        t: "What needs deciding here?",
+        f: () => {
+          city.caseDone = 1;
+          return {
+            who: nobleWho,
+            mood: "calm",
+            text: case2.t,
+            opts: case2.a.map(([label, bondChange, folkChange, replyText]) => ({
+              t: label,
+              f: () => {
+                addBond(city, bondChange);
+                addFolk(city, folkChange);
+                addTrust(city, folkChange * 0.7);
+                if (folkChange > 10) {
+                  recordDeed("just", 1);
+                }
+                if (folkChange < -9) {
+                  recordDeed("deaf");
+                }
+                return fromSomeone(bondChange < -5 ? "hurt" : bondChange > 5 ? "pleased" : "calm", replyText);
+              },
+            })),
+          };
+        },
+      });
+    }
+    if (state.gold >= 3) {
+      parts.push({
+        t: "I brought you a gift.",
+        sub: costText({
+          gold: 3,
+        }),
+        f: () => {
+          state.gold -= 3;
+          addBond(city, 20);
+          addFolk(city, -7 - noble.greed * 7);
+          addTrust(city, -3);
+          city.spoil += 1;
+          state.cities.forEach((city2, index) => index !== cityIndex && addBond(city2, -2.5));
+          return fromSomeone("pleased", pick(CITY_LINES.gift));
+        },
+      });
+    }
+    if (state.grain >= 8) {
+      parts.push({
+        t: "Open my stores to the people here.",
+        sub: costText({
+          grain: 8,
+        }),
+        f: () => {
+          feedCity(city, 8);
+          return fromSomeone("pleased", pick(CITY_LINES.open));
+        },
+      });
+    }
+    if (state.wine >= 3) {
+      parts.push({
+        t: "Tonight, the whole city drinks.",
+        sub: costText({
+          wine: 3,
+        }),
+        f: () => {
+          state.wine -= 3;
+          city.feasts = (city.feasts || 0) + 1;
+          state.king.cups = (state.king.cups || 0) + 1;
+          addFolk(city, 17);
+          addTrust(city, 13);
+          addBond(city, 6);
+          city.god = clamp(city.god + 5, 0, 100);
+          return fromSomeone(
+            "pleased",
+            pick([
+              "There’s a man asleep in the fountain, and he’s smiling. That’s for you, that is.",
+              "They made up a song. It’s got your name in it. The rest of it’s not very respectful.",
+            ]),
+          );
+        },
+      });
+    }
+    if (!city.kin && city.bond > 30 && state.cities.length) {
+      parts.push({
+        t: "A marriage between our houses.",
+        f: () => arrangeMatch(cityIndex, fromSomeone),
+      });
+    }
+    if (city.hold && ending.mkt) {
+      parts.push({
+        t: "Where’s the rest of my tax?",
+        f: () => {
+          city.hold = 0;
+          state[place.gives] += place.amt;
+          addBond(city, -8);
+          addTrust(city, 3);
+          return fromSomeone(
+            "hurt",
+            "Ah. That. It turns out that it was here the whole time. Isn’t that funny?",
+          );
+        },
+      });
+    }
+    if (canPay(place.deal.cost) && city.used.deal !== state.year && !hatesKing(city)) {
+      parts.push({
+        t: place.deal.t,
+        sub: costText(place.deal.cost) + ". " + gainText(place.deal.get),
+        f: () => {
+          city.used.deal = state.year;
+          payOrGain(place.deal.cost, -1);
+          payOrGain(place.deal.get, 1);
+          addBond(city, 6);
+          if (place.deal.get.grain) {
+            addFolk(city, -8);
+          }
+          return fromSomeone("pleased", place.deal.say);
+        },
+      });
+    }
+    parts.push({
+      t: "About this year’s tax.",
+      f: () => ({
+        who: nobleWho,
+        mood: "calm",
+        text: "I’m listening.",
+        opts: [
+          {
+            t: "No tax here this year.",
+            sub: "Costs " + place.amt + " " + place.gives + " at harvest",
+            f: () => {
+              city.free = 1;
+              addFolk(city, 13);
+              addTrust(city, 12);
+              addBond(city, 5);
+              recordDeed("gave", 1);
+              return fromSomeone("pleased", pick(CITY_LINES.light));
+            },
+          },
+          {
+            t: "I need more from you, now.",
+            sub: "Brings 9 grain",
+            f: () => {
+              state.grain += 9;
+              addFolk(city, -15);
+              addTrust(city, -12);
+              addBond(city, -3);
+              recordDeed("greed");
+              return fromSomeone("hurt", pick(CITY_LINES.heavy));
+            },
+          },
+          {
+            t: "Leave it as it is.",
+            f: () => fromNoble("calm", "As it is, then."),
+          },
+        ],
+      }),
+    });
+    if (!noble.plain) {
+      parts.push({
+        t: "Come to court with me.",
+        f: () => inviteToCourt(cityIndex, fromSomeone),
+      });
+    }
+    return parts;
+  }
+  return {
+    who: nobleWho,
+    mood: ["pleased", "calm", "hurt"][level()],
+    text: noble.plain
+      ? ["You came. Mind the fish.", "You came. Let’s talk standing up.", "You’ve got some nerve."][level()]
+      : city.nob2
+        ? ["My king. You remembered.", "My king. I’m still learning where everything is.", "My king."][
+            level()
+          ]
+        : place.hi[level()],
+    opts: choices(),
+  };
+}
+
+function inviteToCourt(cityIndex, answer) {
+  const city = state.cities[cityIndex];
+  const noble = city.noble;
+  if (city.bond < 46) {
+    return answer("hurt", CITY_LINES.no);
+  }
+  const posts = noble.f ? ["vizier"] : ["priest", "general", "governor", "vizier"];
+  return {
+    who: "noble" + cityIndex,
+    mood: "pleased",
+    text: noble.f
+      ? "To court? As vizier, I hope. I’m not carrying anyone’s cushions."
+      : pick(CITY_LINES.come),
+    opts: [
+      ...posts.map((item) => ({
+        t: {
+          priest: "High priest of Amun.",
+          general: "Commander of the army.",
+          governor: "Governor of the middle lands.",
+          vizier: "My vizier.",
+        }[item],
+        sub: "Takes " + inTheirNames(COURT[item].n) + "’s place",
+        f: () => giveCourtPost(cityIndex, item),
+      })),
+      {
+        t: "Nobody’s. Forget I asked.",
+        f: () => answer("hurt", "Forgotten."),
+      },
+    ],
+  };
+}
+
+function giveCourtPost(cityIndex, post) {
+  const city = state.cities[cityIndex];
+  const place = CITIES[cityIndex];
+  const noble = city.noble;
+  const faction2 = COURT[post].f;
+  const postInfo = {
+    n: inTheirNames(COURT[post].n).replace(/^(.)/, "$1⁠"),
+    look: state.court[post] && state.court[post].look,
+    w: post,
+  };
+  const folk = city.folk;
+  const faction = faction2 && state.fac[faction2];
+  const plot = faction2 ? faction.plot : 0;
+  return {
+    who: post,
+    mood: "hurt",
+    text: CITY_LINES.out[post],
+    opts: [
+      {
+        t: "Go and run " + place.n + " for me.",
+        sub: "He takes the city",
+        f: () => appoint("city"),
+      },
+      {
+        t: "Go home. You’re finished here.",
+        f: () => appoint("home"),
+      },
+    ],
+  };
+  function appoint(fate) {
+    state.court[post] = {
+      n: noble.n,
+      look: noble.look,
+      from: place.n,
+      f: noble.f,
+    };
+    if (faction2) {
+      faction.L = clamp(38 + city.bond * 0.42 - (fate === "home" ? 6 : 0), 20, 90);
+      faction.amb = +(0.55 + noble.greed * 0.7).toFixed(2);
+      faction.plot = fate === "home" && plot > 40 ? plot * 0.4 : 0;
+      faction.clue = 0;
+      faction.exposed = 0;
+      faction.seen = 0;
+    }
+    state.seen[post] = 0;
+    city.noble =
+      fate === "city"
+        ? {
+            n: postInfo.n,
+            r: "Governor of " + place.n + ", lately of the court",
+            greed: 0.5,
+            honest: 0.4,
+            look: postInfo.look || null,
+            w: post,
+          }
+        : {
+            n: place.noble.heir === noble.n ? place.noble.rebel : place.noble.heir,
+            r: "Governor of " + place.n,
+            greed: clamp(noble.greed * 0.6, 0, 1),
+            honest: 0.55,
+            look: {
+              ...noble.look,
+              robe: "#c9a227",
+            },
+          };
+    city.nob2 = 1;
+    city.bond = fate === "city" ? 30 : 52;
+    city.folk = folk < 42 ? 64 : folk > 60 ? 46 : 55;
+    city.spoil = 0;
+    city.stage = 0;
+    city.hot = 0;
+    if (noble.f) {
+      city.noble.look = {
+        hat: "wig",
+        skin: "#b0703f",
+        robe: "#b5432b",
+      };
+    }
+    if (fate === "home") {
+      shiftLoyalty("gov", -4);
+    }
+    note(
+      noble.n +
+        " of " +
+        place.n +
+        " is now your " +
+        {
+          priest: "high priest",
+          general: "commander",
+          governor: "governor",
+          vizier: "vizier",
+        }[post] +
+        ".",
+      "odd",
+    );
+    return {
+      who: "folk",
+      mood: folk < 42 ? "pleased" : folk > 60 ? "hurt" : "calm",
+      text:
+        folk < 42
+          ? "You took " +
+            (noble.f ? "her" : "him") +
+            " away? You did that? For us? Well. Good luck with " +
+            (noble.f ? "her" : "him") +
+            "."
+          : folk > 60
+            ? "We liked that one. Couldn’t you have taken a bad one?"
+            : "Another one, then. We’ll learn the name.",
+      opts: [
+        {
+          t: "Back to the boat.",
+          f: () => null,
+        },
+      ],
+    };
+  }
+}
+
+function angryCrowd(cityIndex) {
+  const city = state.cities[cityIndex];
+  const place = CITIES[cityIndex];
+  const noble = city.noble;
+  const scene = (mood, text, who) => ({
+    who: who || "folk",
+    mood,
+    text,
+    opts: [
+      {
+        t: "Back to the boat.",
+        f: () => null,
+      },
+    ],
+  });
+  return {
+    who: "folk",
+    mood: "angry",
+    text: CITY_LINES.gate + noble.n + CITY_LINES.gate2.replace("him", noble.f ? "her" : "him"),
+    opts: [
+      ...(state.at.barracks >= 2
+        ? [
+            {
+              t: noble.n + " stays. Clear the gate.",
+              sub: "This will be a battle, with the soldiers in the barracks",
+              f: () => {
+                callBattle({
+                  foe: city.hot > 2 ? 3 : city.hot > 1 ? 2 : 1,
+                  place: place.n,
+                  text:
+                    "They’ve pulled carts across the gate at " +
+                    place.n +
+                    ". Some of them have got spears. Most of them have got hoes.",
+                  done: (won) => {
+                    if (!won) {
+                      state.at.barracks = Math.max(0, state.at.barracks - 1);
+                      state.people = Math.max(6, state.people - 1);
+                      fitWorkers();
+                      recordDeed("crush");
+                      shiftLoyalty("army", -12);
+                      note("Your soldiers were thrown back from the gate at " + place.n + ".", "bad");
+                      cityRevolts(cityIndex);
+                      return;
+                    }
+                    const choices = options();
+                    queueScene(choices);
+                  },
+                });
+                return null;
+                function options() {
+                  recordDeed("crush");
+                  addBond(city, 22);
+                  city.folk = 34;
+                  addTrust(city, -30);
+                  city.calm = 3;
+                  city.stage = 0;
+                  city.hot = 0;
+                  city.spoil += 0.5;
+                  state.cities.forEach((city2, index) => index !== cityIndex && addTrust(city2, -5));
+                  note("Soldiers cleared the gate at " + place.n + ".", "bad");
+                  return scene("afraid", CITY_LINES.crush, "noble" + cityIndex);
+                }
+              },
+            },
+          ]
+        : []),
+      ...(!noble.plain && !city.nob2
+        ? [
+            {
+              t: place.noble.heir + ", the heir, will rule here instead.",
+              f: () => {
+                const leader = noble.f;
+                city.noble = {
+                  n: place.noble.heir,
+                  r: "Governor of " + place.n,
+                  greed: noble.greed * 0.6,
+                  honest: 0.55,
+                  look: {
+                    ...(leader
+                      ? {
+                          hat: "wig",
+                          skin: "#b0703f",
+                        }
+                      : noble.look),
+                    robe: "#c9a227",
+                  },
+                };
+                city.nob2 = 1;
+                city.folk = 57;
+                city.bond = 44;
+                city.spoil = 0;
+                city.stage = 0;
+                city.hot = 0;
+                city.calm = 2;
+                addTrust(city, 6);
+                note(place.noble.heir + " took his place at " + place.n + ".");
+                return scene(
+                  "calm",
+                  leader ? CITY_LINES.heir.replace("father", "mother") : CITY_LINES.heir,
+                  "noble" + cityIndex,
+                );
+              },
+            },
+          ]
+        : []),
+      {
+        t: "Then choose somebody, and I’ll put my seal on it.",
+        f: () => {
+          replaceNoble(cityIndex, 1);
+          city.bond = 66;
+          city.you = 72;
+          city.spoil = 0;
+          state.cities.forEach(
+            (city2, index) => index !== cityIndex && !city2.noble.plain && addBond(city2, -7),
+          );
+          shiftLoyalty("gov", -7);
+          note(city.noble.n + " rules " + place.n + " now. The crowd chose, and you agreed.", "odd");
+          return scene("pleased", CITY_LINES.rebel, "noble" + cityIndex);
+        },
+      },
+      ...(state.grain >= 10
+        ? [
+            {
+              t: "Nobody goes anywhere. Bring bread.",
+              sub: costText({
+                grain: 10,
+              }),
+              f: () => {
+                feedCity(city, 10);
+                city.stage = 1;
+                city.hot = 0;
+                return scene("calm", CITY_LINES.fed, "noble" + cityIndex);
+              },
+            },
+          ]
+        : []),
+      {
+        t: "Turn the boat around.",
+        f: () => {
+          addTrust(city, -10);
+          addFolk(city, -4);
+          recordDeed("deaf");
+          return null;
+        },
+      },
+    ],
+  };
+}

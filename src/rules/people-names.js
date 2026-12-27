@@ -1,0 +1,56 @@
+// Choosing names nobody else has, and putting the right names into a line of text.
+import { pick } from "./random.js";
+import { state } from "./state.js";
+import { COURT } from "../text/people.js";
+
+const COURT_SPARE_NAMES = {
+  priest: ["Menkheperre", "Pinedjem", "Smendes", "Iuwelot", "Harkhebi"],
+  general: ["Osorkon", "Takelot", "Namlot", "Pashedbast", "Tefnakht"],
+  governor: ["Ankhefen", "Peftjau", "Montuemhat", "Ibi", "Harwa the elder"],
+  vizier: ["Nespakashuty", "Pamiu", "Hor", "Djedkhons"],
+  eyes: ["Kheti", "Ruiu", "Tjay the quiet", "Mery"],
+  scribe: ["Ankhu"],
+};
+
+export function pickName(names) {
+  const names2 = names.filter((name) => !state.used.includes(name));
+  const choice = pick(names2.length ? names2 : names);
+  state.used.push(choice);
+  return choice;
+}
+
+export function pickCourtName(post) {
+  const free = COURT_SPARE_NAMES[post].filter((item) => !state.used.includes(item));
+  const choice = pick(free.length ? free : COURT_SPARE_NAMES[post]);
+  state.used.push(choice);
+  return choice;
+}
+
+export function inTheirNames(text) {
+  if (!text) {
+    return text;
+  }
+  for (const post in state.court) {
+    text = text.replaceAll(COURT[post].n, state.court[post].n);
+  }
+  if (state.reign > 1) {
+    text = text.replaceAll("Merytamun", state.consort);
+    if (state.king.f) {
+      text = text
+        .replace(/\b([Ff])ather\b(?! of the orphan| expected| and mother)/g, (match, initial) =>
+          initial === "F" ? "Mother" : "mother",
+        )
+        .replaceAll("There he is.", "There she is.")
+        .replaceAll("as a wife", "as a husband")
+        .replaceAll("as a queen", "as a prince")
+        .replaceAll(", your wife", ", your husband")
+        .replaceAll("She said to tell you that she is asking", "He said to tell you that he is asking")
+        .replaceAll("then that she is asking", "then that he is asking");
+    }
+  }
+  return text;
+}
+
+export function nameOfPost(post) {
+  return inTheirNames(COURT[post] ? COURT[post].n : post);
+}

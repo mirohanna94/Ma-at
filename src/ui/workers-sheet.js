@@ -1,0 +1,138 @@
+// The sheet for sharing out the workers.
+import { drawFace } from "../art/faces.js";
+import { byId, make } from "../lib/dom.js";
+import { followAdvice, planFrom } from "../rules/advisers.js";
+import { state } from "../rules/state.js";
+import { fitWorkers, workersAtHome, workResult } from "../rules/work.js";
+import { sound } from "../sound/music.js";
+import { BUILDINGS, WORKPLACES } from "../text/places.js";
+import { refreshHud, yieldText } from "./hud.js";
+import { personFor, say, TITLES } from "./people.js";
+import { saveGame } from "./saves.js";
+import { busy } from "./session.js";
+import { openSheet } from "./sheets.js";
+
+export function openWorkers() {
+  sound.start();
+  sound.sfx("page");
+  openSheet("work");
+  byId("adv").replaceChildren(
+    ...["vizier", "priest", "general", "governor"].map((item, index) => {
+      const person = personFor(item);
+      const button = make("button");
+      button.type = "button";
+      button.dataset.w = item;
+      button.style.setProperty("--i", index);
+      button.innerHTML = drawFace(person.look, "calm");
+      button.append(person.n, make("small", "", TITLES[item]));
+      button.onclick = () => {
+        sound.sfx("pick");
+        const plan = followAdvice(item);
+        refreshHud();
+        refreshWorkers(plan.text);
+      };
+      return button;
+    }),
+  );
+  refreshWorkers(state.advice ? planFrom(state.advice).text : "These are your own orders.");
+}
+
+export function refreshWorkers(text) {
+  const advice = state.advice;
+  if (text != null) {
+    byId("asay").textContent = text ? say(text) : "The same as last time.";
+  }
+  for (const element of byId("adv").children) {
+    element.classList.toggle("on", element.dataset.w === advice);
+  }
+  let total = 0;
+  for (const place in state.at) {
+    total += state.at[place];
+  }
+  const idle = workersAtHome() - total;
+  byId("wleft").textContent =
+    idle > 0 ? idle + "00 people are waiting" : "Everyone has a place. Take from one to add to another.";
+  byId("wleft").classList.toggle("on", idle > 0);
+  const places = Object.keys(WORKPLACES).filter(
+    (place) =>
+      !(place === "site" && !state.site) &&
+      !(place === "old" && state.old <= 0) &&
+      !(state.season === 0 && (WORKPLACES[place].field || place === "vines")) &&
+      !(place === "vines" && state.dry),
+  );
+  byId("rows").replaceChildren(
+    ...places.map((place) => {
+      const workplace = WORKPLACES[place];
+      const place2 = state.at[place];
+      const row = make("div", "row");
+      const label = make(
+        "span",
+        "",
+        place === "site"
+          ? BUILDINGS[state.site.type].n
+              .replace(/^A(n| pair of)? /, "")
+              .replace(/^./, (letter) => letter.toUpperCase())
+          : workplace.n,
+      );
+      const result = workResult(place, place2);
+      const result2 = workResult(place, 1);
+      const hint = make(
+        "em",
+        (place2 && result.v) || (!place2 && result2.v) ? "" : "no",
+        place2
+          ? yieldText(result) || "Nothing yet"
+          : result2.v
+            ? yieldText({
+                ...result2,
+                t: "",
+              }) + " for each hundred"
+            : "",
+      );
+      label.append(hint);
+      if (!place2) {
+        hint.className = "no";
+      }
+      const button = make("button", "", "−");
+      const button2 = make("button", "", "+");
+      button.type = button2.type = "button";
+      button.setAttribute("aria-label", "Fewer at " + workplace.n);
+      button2.setAttribute("aria-label", "More at " + workplace.n);
+      button.disabled = !place2;
+      button2.disabled = idle <= 0 || place2 >= workplace.cap;
+      button.onclick = () => {
+        state.at[place]--;
+        workersChanged();
+      };
+      button2.onclick = () => {
+        state.at[place]++;
+        workersChanged();
+      };
+      row.append(label, button, make("b", "", place2), button2);
+      return row;
+    }),
+  );
+}
+
+function workersChanged() {
+  sound.sfx("pick");
+  const scrollTop = byId("work").scrollTop;
+  refreshHud();
+  refreshWorkers(null);
+  byId("work").scrollTop = scrollTop;
+}
+
+export function setUpWorkersSheet() {
+  byId("s1").onclick = () => {
+    if (!busy) {
+      openWorkers();
+    }
+  };
+  byId("wok").onclick = () => {
+    fitWorkers();
+    state.put = state.turn;
+    sound.sfx("drop");
+    openSheet(null);
+    refreshHud();
+    saveGame();
+  };
+}

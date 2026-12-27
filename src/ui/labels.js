@@ -1,0 +1,66 @@
+// Keeps the labels in the right place over the map.
+import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
+import { byId } from "../lib/dom.js";
+import { workSpot } from "../map/geography.js";
+import { SITE_BY_ID } from "../map/sites.js";
+import { screenHeight, screenWidth, view } from "../movement/camera.js";
+import { screenAt } from "../movement/picking.js";
+import { state } from "../rules/state.js";
+import { CITIES } from "../text/cities.js";
+import { WORKPLACES } from "../text/places.js";
+import { siteMarks } from "./choose-site.js";
+import { farView, refreshFarView } from "./far-view.js";
+import { cityTags, placeTags } from "./map-tags.js";
+
+export function positionLabels() {
+  refreshFarView();
+  {
+    const turn = view.az;
+    const turned = Math.abs(Math.sin(turn / 2)) > 0.03 || Math.abs(view.el - 0.72) > 0.05;
+    byId("turn").hidden = !turned || farView;
+    byId("ndl").style.transform = `rotate(${turn}rad)`;
+  }
+  for (const mark of siteMarks) {
+    const [markX, markZ] = siteSpot(mark.id);
+    const [isVisible, onScreen] = screenAt(
+      {
+        x: markX,
+        y: 0,
+        z: markZ,
+      },
+      0.5,
+    );
+    mark.e.style.transform = `translate(-50%,-50%) translate(${isVisible}px,${onScreen}px)`;
+    mark.e.style.visibility = onScreen < 60 ? "hidden" : "";
+  }
+  CITIES.forEach((place, index) => {
+    const city = state && state.cities[index];
+    const spot = city && city.dead ? oldCitySpot(index) : citySpot(index);
+    const below = city && city.at ? SITE_BY_ID[city.at].s < 0 : place.s < 0;
+    const [onScreen, onScreen2] = screenAt(spot, below ? 1.9 : -0.1);
+    const tag = cityTags[index];
+    const crowded = farView && screenWidth < 1e3;
+    const upright = screenHeight > screenWidth;
+    tag.style.transform =
+      crowded && upright
+        ? `translate(${below ? "-100%" : "0"},-50%) translate(${onScreen + (below ? -9 : 9)}px,${onScreen2}px)`
+        : `translate(-50%,-50%) translate(${onScreen}px,${onScreen2 + (below ? 0 : 34) - (crowded && index === 3 ? 27 : 0)}px)`;
+    tag.style.visibility =
+      onScreen < -60 || onScreen > screenWidth + 60 || onScreen2 < 70 || onScreen2 > screenHeight - 60
+        ? "hidden"
+        : "";
+  });
+  for (const place in placeTags) {
+    if (placeTags[place].hidden) {
+      continue;
+    }
+    const spot = workSpot(place);
+    const [onScreen, top] = screenAt(spot, WORKPLACES[place].field ? -0.3 : place === "old" ? -0.9 : 1.5);
+    const halfWidth = placeTags[place].offsetWidth / 2;
+    placeTags[place].style.transform = `translate(-50%,-50%) translate(${onScreen}px,${top}px)`;
+    placeTags[place].style.visibility =
+      onScreen < -halfWidth || onScreen > screenWidth + halfWidth || top < 70 || top > screenHeight - 60
+        ? "hidden"
+        : "";
+  }
+}

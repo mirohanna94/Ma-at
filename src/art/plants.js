@@ -1,0 +1,81 @@
+// Palms, reeds and tufts of grass.
+import { addCopies, material, models, paintedMaterial } from "./shapes.js";
+import { TAU } from "../lib/maths.js";
+import { EAST_EDGE, GIZA_SHIFT, RIVER_END, riverZ } from "../map/geography.js";
+import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { scatter } from "../map/scatter.js";
+
+const palmSpots = [[], [], []];
+
+export function plantPalmsAndReeds() {
+  for (let x = -22; x < RIVER_END; x += 0.95) {
+    for (const side of [-1, 1]) {
+      if (scatter() < 0.55) {
+        const away = fieldEdge(x) + 0.25 + scatter() * 0.8;
+        palmSpots[Math.floor(scatter() * 3)].push([
+          x + scatter() * 0.5,
+          0.05,
+          riverZ(x) + side * away,
+          0.75 + scatter() * 0.45,
+          scatter() * TAU,
+        ]);
+      }
+    }
+  }
+  ["palmA", "palmB", "palmC"].forEach((item, index) =>
+    addCopies(
+      models[item],
+      paintedMaterial,
+      palmSpots[index].filter((item2) => !(item2[0] > 9.2 && item2[0] < 14.6 && item2[2] < riverZ(item2[0]))),
+    ),
+  );
+  {
+    const parts = [];
+    const tuftSpots = [[], [], []];
+    for (let x = -25; x < RIVER_END + 2; x += 0.55) {
+      for (const side of [-1, 1]) {
+        if (scatter() < 0.35) {
+          parts.push([
+            x,
+            0,
+            riverZ(x) + side * (riverHalfWidth(x) + 0.28),
+            0.5 + scatter() * 0.35,
+            scatter() * 6,
+          ]);
+        }
+      }
+    }
+    addCopies(
+      models.grass,
+      material("#ffffff", {
+        vertexColors: true,
+      }),
+      parts,
+      false,
+    );
+    for (let i = 0; i < 70; i++) {
+      const x = 0 + scatter() * (EAST_EDGE - 4);
+      const side = scatter() < 0.5 ? -1 : 1;
+      const away = 6.5 + scatter() * 7;
+      const spot = [x, 0.1, riverZ(x) + side * away, 0.5 + scatter() * 1.1, scatter() * 6];
+      if (
+        Math.hypot(x + 5.5 - GIZA_SHIFT, spot[2] - riverZ(-11 + GIZA_SHIFT) + 6.5) > 3.6 &&
+        !(Math.abs(x + 7 - GIZA_SHIFT) < 9 && spot[2] < riverZ(x) && spot[2] < riverZ(-11 + GIZA_SHIFT) - 7)
+      ) {
+        tuftSpots[i % 3].push(spot);
+      }
+    }
+    for (let i = 0; i < 26; i++) {
+      tuftSpots[i % 3].push([
+        RIVER_END - 1 + scatter() * 7,
+        -0.1,
+        riverZ(RIVER_END + 2) + (scatter() - 0.5) * 3.4,
+        0.4 + scatter() * 0.5,
+        scatter() * 6,
+      ]);
+    }
+    ["rockA", "rockB", "rockC"].forEach((item, index) =>
+      addCopies(models[item], paintedMaterial, tuftSpots[index]),
+    );
+  }
+}

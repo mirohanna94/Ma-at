@@ -1,0 +1,293 @@
+// The bar at the top, the numbers on the map and the hint for what to do next.
+import { drawFace } from "../art/faces.js";
+import { showState } from "../art/show-state.js";
+import { visit } from "../events/audiences.js";
+import { byId, make } from "../lib/dom.js";
+import { heldPeople } from "../movement/people.js";
+import { hatesKing } from "../rules/cities.js";
+import { FACTION_LEADER } from "../rules/factions.js";
+import { DIG_NEEDED } from "../rules/river.js";
+import { state } from "../rules/state.js";
+import { forecastHarvest, grainEaten, workResult } from "../rules/work.js";
+import { sound } from "../sound/music.js";
+import { CITIES } from "../text/cities.js";
+import { OATHS } from "../text/oaths.js";
+import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
+import { showDialog } from "./dialog.js";
+import { drag } from "./map-input.js";
+import { cityTags, placeTags } from "./map-tags.js";
+import { newsSeen, setNewsSeen } from "./news.js";
+import { courtOrder, kingLook, personFor, TITLES } from "./people.js";
+import { busy } from "./session.js";
+import { openSheet } from "./sheets.js";
+import { runQueue } from "./turn.js";
+
+export const YIELD_GLYPHS = {
+  grain: "𓇢",
+  stone: "𓊌",
+  gold: "𓋞",
+  wine: "𓇭",
+};
+
+export function refreshHud() {
+  const king = state.king;
+  const seasonInfo = SEASONS[state.season];
+  byId("kf").innerHTML = drawFace(kingLook(), state.king.ill || state.grain < 12 ? "hurt" : "calm");
+  byId("kname").textContent = king.n;
+  byId("when").textContent = seasonInfo.n + ", year " + (state.year - king.start + 1);
+  const oath = OATHS[king.oath];
+  byId("oath").textContent = oath
+    ? (king.met ? "Oath kept: " : "Oath: ") +
+      oath.s +
+      (oath.need > 1 && !king.met ? " (" + king.done + " of " + oath.need + ")" : "")
+    : "";
+  const eaten = grainEaten();
+  byId("res").replaceChildren(
+    ...[
+      [
+        "Grain",
+        state.grain,
+        "→ " + Math.max(0, state.grain - eaten + (state.season === 2 ? forecastHarvest() : 0)),
+        state.grain - eaten + (state.season === 2 ? forecastHarvest() : 0) < 8,
+      ],
+      ["Stone", Math.floor(state.stone)],
+      ["Gold", state.gold],
+      ["Wine", state.wine],
+      [
+        "Hands",
+        state.people,
+        state.guests ? state.people + "00 + " + state.guests + "00" : state.people + "00",
+      ],
+    ].map(([label, value, hint, low]) => {
+      const box = make("div", low ? "low" : "");
+      const paragraph = make("p");
+      paragraph.append(
+        make(
+          "i",
+          "hg",
+          {
+            Grain: "𓇢",
+            Stone: "𓊌",
+            Gold: "𓋞",
+            Wine: "𓇭",
+            Hands: "𓀀",
+          }[label],
+        ),
+        make("b", "", label === "Hands" ? hint : value),
+      );
+      box.append(
+        paragraph,
+        make("span", "", label === "Grain" ? "Grain " + hint : label === "Hands" ? "People" : label),
+      );
+      return box;
+    }),
+  );
+  const away = state.away && state.away.king;
+  refreshNextStep();
+  byId("cs").textContent = state.aud
+    ? "You have time for " +
+      [0, "one", "two", "three", "four", "five"][state.aud] +
+      (state.aud > 1 ? " people" : " person") +
+      " this season."
+    : "There’s no time left this season.";
+  const scrollLeft = byId("people").scrollLeft;
+  byId("people").replaceChildren(
+    ...courtOrder().map((item, index) => {
+      const person = personFor(item);
+      const button = make("button", "pp" + (state.owe && FACTION_LEADER[state.owe] === item ? " ask" : ""));
+      button.type = "button";
+      button.style.setProperty("--i", index);
+      button.innerHTML = drawFace(
+        person.look,
+        state.owe && FACTION_LEADER[state.owe] === item ? "hurt" : "calm",
+      );
+      button.append(
+        item.startsWith("kid") ? person.n : item === "queen" && state.king.f ? "Husband" : TITLES[item],
+      );
+      button.title = person.n + (person.r ? ", " + person.r : "");
+      if (item.startsWith("kid") && state.heir === +item.slice(3)) {
+        button.classList.add("heir");
+      }
+      button.disabled = !state.aud || !!state.seen[item];
+      if (item === "doctor" && state.king.ill && !button.disabled) {
+        button.classList.add("ask");
+      }
+      button.onclick = () => {
+        if (busy) {
+          return;
+        }
+        sound.sfx("page");
+        openSheet(null);
+        const before = visit(item);
+        if (before) {
+          showDialog(before).then(runQueue);
+        }
+      };
+      return button;
+    }),
+  );
+  byId("people").scrollLeft = scrollLeft;
+  const lastPlan = state.last[state.season];
+  byId("same").textContent = "As last " + seasonInfo.n.toLowerCase();
+  byId("same").hidden = !!away || !lastPlan || state.turn < 3;
+  byId("night").hidden = !!away;
+  byId("night").disabled = !!state.out;
+  for (const place in WORKPLACES) {
+    const placeKey = placeTags[place];
+    const place2 = state.at[place];
+    const workplace = WORKPLACES[place];
+    placeKey.hidden =
+      (place === "old" && state.old <= 0 && !place2) || (place === "site" && !state.site && !place2);
+    placeKey.firstChild.textContent = place2;
+    placeKey._n.textContent =
+      place === "site" && state.site
+        ? BUILDINGS[state.site.type].n
+            .replace(/^A(n| pair of)? /, "")
+            .replace(/^./, (letter) => letter.toUpperCase()) +
+          ", " +
+          Math.floor((state.site.p / state.site.c) * 100) +
+          "%"
+        : place === "canals" && state.river && state.river.dig
+          ? "Digging at " +
+            CITIES[state.river.i].n +
+            ", " +
+            Math.min(100, Math.round((state.river.work / DIG_NEEDED) * 100)) +
+            "%"
+          : workplace.n;
+    placeKey.classList.toggle("zero", !place2);
+    refreshPlaceTag(place);
+  }
+  CITIES.forEach((place, index) => {
+    const city = state.cities[index];
+    cityTags[index].textContent = city.dead ? "Ruins of " + place.n : place.n;
+    cityTags[index].classList.toggle("dead", !!city.dead);
+    cityTags[index].classList.toggle("dry", !!(state.river && state.river.i === index));
+    cityTags[index].classList.toggle("hot", city.stage === 2);
+    cityTags[index].classList.toggle("hate", hatesKing(city));
+  });
+  const news = state.log.length - newsSeen;
+  if (news > 0) {
+    setNewsSeen(state.log.length);
+    state.log
+      .slice(0, Math.min(4, news))
+      .reverse()
+      .forEach((entry) => {
+        const paragraph = make("p", entry.k, entry.t);
+        byId("news").append(paragraph);
+        setTimeout(() => paragraph.remove(), 9e3 + entry.t.length * 45);
+      });
+    while (byId("news").children.length > 2) {
+      byId("news").firstChild.remove();
+    }
+  }
+  sound.mode(state.away && state.away.king ? "war" : ["flood", "planting", "harvest"][state.season]);
+  showState();
+}
+
+export function yieldText(result) {
+  return result.v
+    ? "+" + result.v + (result.u === "%" ? "% " : " " + result.u + (result.t ? " " : "")) + result.t
+    : result.t === "No stone" || /^(Under|Bare)/.test(result.t)
+      ? result.t.replace(/, no work/, "")
+      : "";
+}
+
+function refreshPlaceTag(place) {
+  const placeKey = placeTags[place];
+  const place2 = state.at[place];
+  const carrying = heldPeople.on && drag;
+  placeKey.classList.remove("gain", "bad");
+  let text = "";
+  if (carrying && place !== drag.from) {
+    const room = WORKPLACES[place].cap - place2;
+    const hands = Math.min(drag.n, room);
+    if (hands <= 0) {
+      text = "Full";
+    } else {
+      const result = workResult(place, place2);
+      const result2 = workResult(place, place2 + hands);
+      const change = result2.v - result.v;
+      text =
+        change > 0
+          ? yieldText({
+              ...result2,
+              v: change,
+            })
+          : result2.t === "No stone" || result2.t.startsWith("Under")
+            ? result2.t
+            : "No gain";
+      if (change > 0) {
+        placeKey.classList.add("gain");
+      }
+    }
+  } else {
+    const result = workResult(place, place2);
+    if (place2) {
+      text = yieldText(result) || "Nothing";
+    } else {
+      const result2 = workResult(place, 1);
+      text = result2.v
+        ? yieldText({
+            ...result2,
+            t: result2.t === "at harvest" ? "" : result2.t,
+          }) + " each"
+        : /^(Under|Bare)/.test(result2.t)
+          ? result2.t.replace(/, no work/, "")
+          : "";
+    }
+    if (place2 && !result.v) {
+      placeKey.classList.add("bad");
+    }
+  }
+  placeKey._y.textContent = text;
+}
+
+function refreshNextStep() {
+  const away = state.away && state.away.king;
+  const season = state.season;
+  const aud = state.aud;
+  const barge = state.barge && !away;
+  const ill = state.king.ill && aud && !state.seen.doctor;
+  const next = away
+    ? "go"
+    : state.put !== state.turn && !ill
+      ? "s1"
+      : aud
+        ? "s2"
+        : barge && state.sailed !== state.turn
+          ? "s3"
+          : "go";
+  byId("cl").textContent = away
+    ? "You’re at war in the south."
+    : ill
+      ? "You’re ill. The doctor is waiting to see you."
+      : next === "s1"
+        ? [
+            "The fields are under water, so everyone’s free to build. Where should they go?",
+            "The water has dropped. Whoever is in the fields now becomes the harvest.",
+            "The harvest is standing. Decide who brings it in.",
+          ][season]
+        : next === "s2"
+          ? state.turn === 0
+            ? "Now see your people. You have time for three before the season ends."
+            : state.turn === 3
+              ? "Somebody’s always waiting to see you. After dark, you can slip out and hear what they don’t say."
+              : "You have time to see " +
+                ["", "one more person", "two more people", "three people", "four people", "five people"][
+                  aud
+                ] +
+                "."
+          : next === "s3"
+            ? state.turn === 5
+              ? "Your boat is ready. Every city has its own god, and a temple where they keep count."
+              : "Your boat is ready. It can reach one city this season."
+            : "Nothing else is waiting for you. Let the season pass.";
+  for (const buttonId of ["s1", "s2", "s3", "go"]) {
+    byId(buttonId).classList.toggle("next", buttonId === next);
+  }
+  const advice = state.advice && personFor(state.advice);
+  byId("s1").lastChild.textContent = state.put === state.turn ? "Placed" : "Not decided";
+  byId("s2").lastChild.textContent = aud ? aud + " left" : "No time left";
+  byId("s3").lastChild.textContent = barge ? "Boat ready" : "Boat has sailed";
+  byId("s1").disabled = byId("s2").disabled = !!away;
+}

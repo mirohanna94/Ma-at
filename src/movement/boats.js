@@ -1,0 +1,119 @@
+// The river boats, the army's boats and the king's barge.
+import { addMesh, box, models, paintedMaterial } from "../art/shapes.js";
+import { citySpot, oldCitySpot } from "../art/spots.js";
+import { clamp } from "../lib/maths.js";
+import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
+import { createBarge } from "./barge.js";
+import { viewGoal } from "./camera.js";
+import { followingBarge } from "./voyage.js";
+import { state } from "../rules/state.js";
+
+export let barge;
+let riverBoats;
+let boatCargo;
+let armyBoats;
+
+export function animateRiverBoats(seconds, time) {
+  const game = state;
+  const season = game.season;
+  riverBoats.forEach((boat, index) => {
+    const userData = boat.userData;
+    userData.x += userData.v * seconds;
+    if (userData.x > RIVER_END - 2) {
+      userData.x = RIVER_END - 2;
+      userData.v = -userData.v;
+    }
+    if (userData.x < -26) {
+      userData.x = -26;
+      userData.v = -userData.v;
+    }
+    const nearBarge = Math.max(0, 1 - Math.abs(userData.x - barge.st.x) / 3.2);
+    const acrossRiver =
+      riverZ(userData.x) + userData.d + nearBarge * ((barge.st.d > 0 ? -0.75 : 0.75) - userData.d);
+    const slope = riverZ(userData.x + 0.1) - riverZ(userData.x);
+    boat.position.set(
+      userData.x,
+      (season === 0 ? 0.02 : -0.1) + Math.sin(time * 1.5 + index) * 0.02 + (index % 3 === 2 ? 0 : 0.02),
+      acrossRiver,
+    );
+    boat.rotation.y = Math.atan2(userData.v > 0 ? 1 : -1, (userData.v > 0 ? 1 : -1) * slope * 10);
+    if (boatCargo[index]) {
+      boatCargo[index].visible = game.at.quarry > index && userData.v < 0;
+    }
+  });
+}
+
+export function animateBarge(seconds) {
+  const game = state;
+  const season = game.season;
+  barge.frame(seconds, season === 0 ? 0.02 : -0.1);
+  const atHome = game.port == null;
+  const spot = atHome ? null : game.portOld ? oldCitySpot(game.port) : citySpot(game.port);
+  if (barge.placed) {
+    if (atHome && !barge.moving && Math.abs(barge.st.x - PALACE_QUAY_X) > 1) {
+      barge.sailTo(PALACE_QUAY_X, -1, 9);
+    }
+  } else if (atHome) {
+    barge.snap(PALACE_QUAY_X, -1);
+  } else {
+    barge.snap(spot.x, spot.z > riverZ(spot.x) ? 1 : -1);
+  }
+  if (followingBarge) {
+    viewGoal.x = clamp(barge.st.x + (barge.st.v || 0) / 6 + barge.st.dir * 0.6, VIEW_MIN_X, VIEW_MAX_X);
+    viewGoal.z = 0;
+  }
+}
+
+export function animateArmyBoats(seconds, time) {
+  const game = state;
+  const away = game.away;
+  armyBoats.forEach((boat, index) => {
+    boat.visible = !!away;
+    if (away) {
+      if (boat.userData.x == null) {
+        boat.userData.x = 6 + index * 1.4;
+      }
+      boat.userData.x = Math.min(RIVER_END + 3 + index * 0.3, boat.userData.x + seconds * 5);
+      const lag = boat.userData.x;
+      boat.position.set(
+        lag,
+        -0.05 + Math.sin(time * 1.7 + index) * 0.02,
+        riverZ(lag) + (index % 2 ? 0.3 : -0.3),
+      );
+      boat.rotation.y = Math.PI / 2;
+      boat.visible = lag < RIVER_END;
+    } else {
+      boat.userData.x = null;
+    }
+  });
+}
+
+export function buildBoats() {
+  barge = createBarge({
+    home: {
+      x: PALACE_QUAY_X,
+      side: -1,
+    },
+  });
+  riverBoats = [...Array(6)].map((item, index) => {
+    const mesh = addMesh(index % 3 === 2 ? models.canoe : models.boat, paintedMaterial);
+    mesh.scale.setScalar(index % 3 === 2 ? 0.75 : 0.34);
+    mesh.userData = {
+      x: -20 + index * 20,
+      v: (index % 2 ? 1 : -1) * (0.5 + index * 0.07),
+      d: index % 2 ? 0.38 : -0.38,
+    };
+    return mesh;
+  });
+  boatCargo = riverBoats.map((boat, index) =>
+    index % 3 === 2
+      ? null
+      : addMesh(box(1.1, 0.7, 1.4, "#c9735a", 0, 0.6, 0), paintedMaterial, 0, 0, 0, 0, boat),
+  );
+  armyBoats = [...Array(5)].map(() => {
+    const mesh = addMesh(models.boat, paintedMaterial);
+    mesh.scale.setScalar(0.36);
+    mesh.visible = false;
+    return mesh;
+  });
+}

@@ -1,0 +1,52 @@
+// Starts the game: builds the map, connects the buttons, then draws a frame over and over.
+import { buildWorld } from "./art/build-world.js";
+import { watchWindowSize } from "./movement/camera.js";
+import { drawFrame } from "./movement/frame.js";
+import { newGame } from "./rules/new-game.js";
+import { hushWhenHidden } from "./sound/music.js";
+import { positionLabels } from "./ui/labels.js";
+import { setUpMapInput } from "./ui/map-input.js";
+import { buildMapTags } from "./ui/map-tags.js";
+import { setUpMenu, setUpNightButton } from "./ui/menu.js";
+import { setUpRefresh } from "./ui/refresh-button.js";
+import { setUpBook } from "./ui/scribe-book.js";
+import { setUpSheets } from "./ui/sheets.js";
+import { setUpStart } from "./ui/start-game.js";
+import { setUpTitle, titleOpen } from "./ui/title-wall.js";
+import { senetTable, setUpTurnButtons } from "./ui/turn.js";
+import { setUpWorkersSheet } from "./ui/workers-sheet.js";
+
+let framesDrawn = 0;
+let lastFrame = 0;
+
+function loop(now) {
+  if (senetTable && senetTable.open) {
+    lastFrame = now;
+    requestAnimationFrame(loop);
+    return;
+  }
+  const seconds = Math.min(0.05, (now - lastFrame) / 1e3 || 0.016);
+  lastFrame = now;
+  if (!titleOpen || (framesDrawn = framesDrawn + 1) < 5) {
+    drawFrame(seconds);
+    positionLabels();
+  }
+  requestAnimationFrame(loop);
+}
+
+buildWorld();
+newGame();
+setUpTurnButtons();
+setUpMenu();
+buildMapTags();
+setUpMapInput();
+setUpSheets();
+setUpWorkersSheet();
+setUpBook();
+setUpNightButton();
+setUpTitle();
+setUpStart();
+hushWhenHidden();
+watchWindowSize();
+setUpRefresh();
+requestAnimationFrame(loop);

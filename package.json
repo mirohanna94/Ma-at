@@ -1,0 +1,21 @@
+{
+  "name": "maat-generations",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "test": "node --test",
+    "format": "prettier --write \"src/**/*.{js,css}\" \"tests/**/*.js\" build.mjs"
+  },
+  "prettier": {
+    "printWidth": 110
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3"
+  }
+}

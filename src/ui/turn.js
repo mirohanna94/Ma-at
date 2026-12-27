@@ -1,0 +1,174 @@
+// The End season button, and running the scenes that wait their turn.
+import { byId, make } from "../lib/dom.js";
+import { PALACE_X } from "../map/geography.js";
+import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { followAdvice } from "../rules/advisers.js";
+import { passSeason } from "../rules/season.js";
+import { state } from "../rules/state.js";
+import { workersAtHome, workResult } from "../rules/work.js";
+import { createSenetTable } from "../senet/table.js";
+import { sound } from "../sound/music.js";
+import { WORKPLACES } from "../text/places.js";
+import { chooseSite } from "./choose-site.js";
+import { showDialog } from "./dialog.js";
+import { refreshHud, YIELD_GLYPHS } from "./hud.js";
+import { placeTags } from "./map-tags.js";
+import { personFor } from "./people.js";
+import { endReign } from "./reign-end.js";
+import { saveGame } from "./saves.js";
+import { busy, setBusy } from "./session.js";
+import { openSheet } from "./sheets.js";
+import { refreshWorkers } from "./workers-sheet.js";
+
+export let senetTable = null;
+
+async function playBattle(scene) {
+  await showDialog({
+    ...scene,
+    opts: [
+      {
+        t: scene.practice ? "Sit down and play." : "Sound the horns.",
+        f: () => null,
+      },
+    ],
+  });
+  setBusy(true);
+  senetTable = senetTable || createSenetTable();
+  if (window.maat) {
+    window.maat.table = senetTable;
+  }
+  sound.mode(scene.practice ? "hall" : "war");
+  byId("hud").hidden = true;
+  byId("tags").hidden = true;
+  const person = personFor(scene.who);
+  const won = await senetTable.play(scene.cfg, {
+    n: person.n + (scene.practice ? "" : ", " + (person.r || "").toLowerCase()),
+    look: person.look,
+  });
+  byId("hud").hidden = false;
+  byId("tags").hidden = false;
+  scene.done(won);
+  refreshHud();
+}
+
+export async function runQueue() {
+  for (setBusy(true); state.q.length;) {
+    const next = state.q.shift();
+    if (next.kind === "battle") {
+      await playBattle(next);
+      continue;
+    }
+    if (next.kind === "place") {
+      await chooseSite(next);
+      continue;
+    }
+    if (next.kind === "end") {
+      await endReign();
+      continue;
+    }
+    if (next.kind === "crown" && state.reign === 1 && !state.king.oath) {
+      viewGoal.x = PALACE_X;
+    }
+    await showDialog(next);
+  }
+  setBusy(false);
+  if (state.put !== state.turn && state.advice === "vizier" && !(state.away && state.away.king)) {
+    followAdvice("vizier");
+  }
+  refreshHud();
+  saveGame();
+}
+
+export function setUpTurnButtons() {
+  byId("go").onclick = () => {
+    if (busy) {
+      return;
+    }
+    openSheet(null);
+    setBusy(true);
+    byId("info").hidden = true;
+    byId("tip").hidden = true;
+    sound.sfx("pass");
+    let resultIndex = 0;
+    Object.keys(placeTags)
+      .filter((place) => state.at[place] && !placeTags[place].hidden)
+      .map((place) => [place, workResult(place)])
+      .filter(([, result]) => result.v && result.t !== "at harvest")
+      .forEach(([place, gain]) => {
+        const bounds = placeTags[place].getBoundingClientRect();
+        const hidden = placeTags[place].style.visibility === "hidden";
+        const float = make("div", "float");
+        float.append(
+          gain.u === "%" ? "" : make("i", "hg", YIELD_GLYPHS[gain.u]),
+          "+" + gain.v + (gain.u === "%" ? "%" : ""),
+        );
+        float.style.left =
+          (hidden ? screenWidth / 2 + (resultIndex - 2) * 70 : bounds.x + bounds.width / 2) + "px";
+        float.style.top = (hidden ? screenHeight * 0.4 : bounds.y) + "px";
+        float.style.animationDelay = resultIndex * 0.13 + "s";
+        document.body.append(float);
+        setTimeout(() => sound.sfx("pick"), resultIndex * 130);
+        setTimeout(() => float.remove(), 1500 + resultIndex * 130);
+        resultIndex++;
+      });
+    const before = [state.grain, Math.floor(state.stone), state.gold];
+    setTimeout(
+      () => {
+        passSeason();
+        state.port = null;
+        if (!(state.away && state.away.king)) {
+          followAdvice("vizier");
+        }
+        refreshHud();
+        [...byId("res").children].slice(0, 3).forEach((element, index) => {
+          const after = [state.grain, Math.floor(state.stone), state.gold][index];
+          if (after !== before[index]) {
+            element.classList.add(after > before[index] ? "up" : "dn");
+          }
+        });
+        setTimeout(runQueue, state.q.length ? 700 : 250);
+      },
+      resultIndex ? 620 + resultIndex * 130 : 120,
+    );
+  };
+  byId("same").onclick = () => {
+    if (busy) {
+      return;
+    }
+    const before = state.last[state.season];
+    if (!before) {
+      return;
+    }
+    for (const place in state.at) {
+      state.at[place] = 0;
+    }
+    let hands = workersAtHome();
+    for (const key in before) {
+      let count = Math.min(hands, before[key], WORKPLACES[key].cap);
+      if ((key === "old" && state.old <= 0) || (key === "site" && !state.site)) {
+        count = 0;
+      }
+      state.at[key] = count;
+      hands -= count;
+    }
+    for (const place of [
+      "delta",
+      "thebes",
+      "middle",
+      "canals",
+      "quarry",
+      "barracks",
+      "ovens",
+      "mine",
+      "vines",
+    ]) {
+      const more = Math.min(hands, WORKPLACES[place].cap - state.at[place]);
+      state.at[place] += more;
+      hands -= more;
+    }
+    state.advice = null;
+    sound.sfx("drop");
+    refreshHud();
+    refreshWorkers("");
+  };
+}

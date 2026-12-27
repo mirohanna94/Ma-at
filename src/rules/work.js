@@ -1,0 +1,163 @@
+// Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
+import { clamp } from "../lib/maths.js";
+import { state } from "./state.js";
+import { WORKPLACES } from "../text/places.js";
+
+export const FIELDS = ["delta", "middle", "thebes"];
+
+export function workersAtHome() {
+  return state.people + state.guests - (state.away ? state.away.n : 0);
+}
+
+export function kindOfWork(place) {
+  return FIELDS.includes(place) || place === "canals" || place === "vines"
+    ? "fields"
+    : place === "barracks"
+      ? "army"
+      : place === "ovens"
+        ? ""
+        : "build";
+}
+
+export function workRate(place) {
+  return (
+    (0.92 + 0.08 * Math.min(3, place === "ovens" ? 0 : state.at.ovens || 0) + (state.know.sieve ? 0.05 : 0)) *
+    (state.sick && (state.sick.g === "all" || state.sick.g === kindOfWork(place)) ? state.sick.eff : 1) *
+    (state.stand === place ? 1.2 : 1)
+  );
+}
+
+export function fitWorkers() {
+  let spare = 0;
+  for (const place in state.at) {
+    spare += state.at[place];
+  }
+  while (spare > workersAtHome()) {
+    const order = [
+      "canals",
+      "quarry",
+      "site",
+      "old",
+      "mine",
+      "vines",
+      "ovens",
+      "barracks",
+      "thebes",
+      "middle",
+      "delta",
+    ].find((item) => state.at[item] > 0);
+    state.at[order]--;
+    spare--;
+  }
+  while (spare < workersAtHome()) {
+    const field = FIELDS.find((field2) => state.at[field2] < WORKPLACES[field2].cap) || "canals";
+    state.at[field]++;
+    spare++;
+  }
+}
+
+export function grainEaten() {
+  const share = state.season === 0 ? 0.5 : 1;
+  const where = state.at;
+  return Math.round(
+    workersAtHome() +
+      (where.site + where.quarry + where.canals + where.old + where.barracks) * share +
+      (state.away ? state.away.n * 2 : 0) +
+      (state.at.ovens || 0) * 2 +
+      (state.at.mine || 0),
+  );
+}
+
+export function floodYield() {
+  return {
+    low: 0.5 + 0.3 * state.dyke,
+    fair: 1,
+    good: 1.24,
+    over: 0.66 + 0.32 * state.dyke,
+  }[state.flood];
+}
+
+export function forecastHarvest() {
+  const planted = state.planted;
+  return FIELDS.reduce(
+    (soFar, field) =>
+      soFar +
+      Math.round(
+        floodYield() *
+          workRate(field) *
+          ((planted[field] || 0) * 3.15 + Math.min(state.at[field], planted[field] || 0) * 2.45),
+      ),
+    0,
+  );
+}
+
+export function workResult(place, hands = state.at[place]) {
+  const flooding = state.season === 0;
+  const result = (value, unit, text) => ({
+    v: value,
+    u: unit,
+    t: text,
+  });
+  if (FIELDS.includes(place)) {
+    if (flooding) {
+      return result(0, "", "Underwater, no work");
+    }
+    const yield2 = floodYield() * workRate(place);
+    const planted = state.planted[place] || 0;
+    return state.season === 1
+      ? result(Math.round(yield2 * hands * 5.6), "grain", "at harvest")
+      : result(Math.round(yield2 * (planted * 3.15 + Math.min(hands, planted) * 2.45)), "grain", "");
+  }
+  if (place === "ovens") {
+    return result(Math.min(3, hands) * 8, "%", "work everywhere");
+  }
+  if (place === "vines") {
+    return state.dry
+      ? result(0, "", "Bare. Closed by you")
+      : flooding
+        ? result(0, "", "Bare vines, no work")
+        : state.season === 1
+          ? result(wineFrom(hands), "wine", "at harvest")
+          : result(wineFrom(Math.min(hands, state.planted.vines || 0)), "wine", "");
+  }
+  if (place === "mine") {
+    return result(state.nomine ? 0 : hands, "gold", "");
+  }
+  if (place === "quarry") {
+    return result(stoneFrom(hands), "stone", "");
+  }
+  if (place === "old") {
+    return result(Math.min(state.old, hands * 2), "stone", "");
+  }
+  if (place === "site") {
+    if (!state.site) {
+      return result(0, "", "");
+    }
+    const stoneReady = state.stone + stoneFrom(state.at.quarry) + Math.min(state.old, state.at.old * 2);
+    const workDone = Math.min(
+      hands * (flooding ? 1.5 : 0.9) * workRate("site"),
+      stoneReady,
+      state.site.c - state.site.p,
+    );
+    return result(
+      Math.round((workDone / state.site.c) * 100),
+      "%",
+      hands && stoneReady < 0.5 ? "No stone" : "built",
+    );
+  }
+  return place === "canals"
+    ? result(Math.round((clamp(state.dyke + hands * 0.07, 0, 1) - state.dyke) * 100), "%", "flood walls")
+    : result(
+        Math.round((clamp(state.training + hands * 0.05, 0, 1) - state.training) * 100),
+        "%",
+        "training",
+      );
+}
+
+export function stoneFrom(hands) {
+  return Math.round(hands * (state.season === 0 ? 2 : 1) * workRate("quarry"));
+}
+
+export function wineFrom(hands) {
+  return Math.round(hands * (state.know.press ? 3 : 2) * workRate("vines"));
+}
