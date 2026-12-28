@@ -10,7 +10,7 @@ import { CITIES } from "../text/cities.js";
 import { CAUGHT, NOTHING_NEW, PLACES, SCHEMES, SECOND_VISIT, SUSPECTS, TRAITS, WRONG } from "./plots-text.js";
 import { draw, matterStore, speaker, stranger, words } from "./tools.js";
 
-const STARTS = 0.12; // the chance in a month that a plot begins somewhere
+const STARTS = 0.06; // the chance in a month that a plot begins somewhere: less than one a year, so that peace is usual
 const AT_ONCE = 2;
 const LASTS = [4, 9]; // months before it goes off
 const HEARD_OF = 0.6; // how often a rumour of it reaches the court

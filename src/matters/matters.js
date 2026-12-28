@@ -9,11 +9,13 @@ import { state } from "../rules/state.js";
 import { favour } from "./favour.js";
 import { plotsPassMonth } from "./plots.js";
 import { quarrel } from "./quarrel.js";
+import { short } from "./short.js";
 import { SMALL_THINGS } from "./small-things.js";
 import { thief } from "./thief.js";
+import { will } from "./will.js";
 import { draw, fill, matterStore, months, roll, speaker, stranger, words } from "./tools.js";
 
-const MADE = { thief, quarrel, favour };
+const MADE = { thief, quarrel, favour, short, will };
 const SMALL_WEIGHT = 4;
 const SEEN_LATELY = 0.25; // how likely a kind is, compared with usual, when it has just been
 const COMES_BACK = { withChoice: 0.8, without: 0.5 }; // how often a decision is heard of again

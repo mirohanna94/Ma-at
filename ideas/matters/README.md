@@ -1,6 +1,6 @@
 # Matters
 
-**Status:** asked for by Yousef, 2026-12-28. The first four kinds, and the plots, are written and tested, and wait for a verdict.
+**Status:** asked for by Yousef, 2026-12-28. The first six kinds, and the plots, are written and tested, and wait for a verdict.
 
 People bring matters to the pharaoh, at court and in the cities. There should be no end of them, or of how they turn out:
 plots, but also plenty of peacetime, and sometimes just "this one's stealing, get rid of him".
@@ -19,12 +19,14 @@ So the same thief can end in a stall by the river, five children at your gate, o
 
 ## Kinds so far
 
-| Kind      | Where            | File                          |
-| --------- | ---------------- | ----------------------------- |
-| A thief   | Court and cities | `src/matters/thief.js`        |
-| A quarrel | Court and cities | `src/matters/quarrel.js`      |
-| A favour  | Court            | `src/matters/favour.js`       |
-| Peacetime | Court            | `src/matters/small-things.js` |
+| Kind        | Where            | File                          |
+| ----------- | ---------------- | ----------------------------- |
+| A thief     | Court and cities | `src/matters/thief.js`        |
+| A quarrel   | Court and cities | `src/matters/quarrel.js`      |
+| A favour    | Court            | `src/matters/favour.js`       |
+| Short sacks | Court and cities | `src/matters/short.js`        |
+| A will      | Court and cities | `src/matters/will.js`         |
+| Peacetime   | Court            | `src/matters/small-things.js` |
 
 Mixing keeps one kind fresh for a while, but a player notices the shape in the end. What makes it feel endless is more
 kinds, so that is the next job: more kinds from [events from history](../events-from-history/).
@@ -59,4 +61,8 @@ Rules: `src/matters/matters.js`. The month at court and the city stays call it.
 - Fat of lion, hippopotamus, crocodile, cat, snake and goat for baldness is from the Ebers Papyrus, about 1550 BC.
 - Neighbours swearing before a god, and quarrels over donkeys and walls that last for years, are in the records of the
   tomb builders' village. A scribe checking a delivery and finding the measure wrong is in a letter of about 1080 BC.
+- A delivery that came up short because the measuring jar was too big, and a crew who admitted taking three big sacks, are
+  in letters of about 1080 BC. Naunakhte really left three of her children nothing, for not caring for her.
+- The cat and the goose fat, the draftsman nobody asked for a beer, and the wife who was blind in one eye for twenty years
+  come from letters and a story ([events from history](../events-from-history/), 26, 20 and 54). The endings are invented.
 - Everything else, all the dialogue included, is invented.
