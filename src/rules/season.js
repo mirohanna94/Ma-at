@@ -21,6 +21,7 @@ import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { inventionsCome } from "./learning.js";
 import { spiesInFamily } from "./marriage.js";
 import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
+import { medjayPassSeason } from "./medjay.js";
 import { pleaseCity } from "./moods.js";
 import { randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
@@ -287,6 +288,7 @@ function seasonHappenings() {
   spiesInFamily();
   lettersArrive();
   sicknessPasses();
+  medjayPassSeason();
   catPassesSeason();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();

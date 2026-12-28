@@ -83,5 +83,8 @@ export function inTheirNames(text) {
 }
 
 export function nameOfPost(post) {
+  if (post === "medjay" && state.medjay) {
+    return state.medjay.n;
+  }
   return inTheirNames(COURT[post] ? COURT[post].n : post);
 }

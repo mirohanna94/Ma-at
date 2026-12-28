@@ -41,6 +41,16 @@ pharaoh can put off a judgment until the morning and hear what their partner wou
 decides how it goes, and taking or ignoring the advice is remembered. The partner can also be sent a matter to settle. Only
 the theft has advice so far. The code is in `src/rules/evening-talk.js` and `src/text/evening-talk.js`.
 
+### The chief of the Medjay (built, waiting for a verdict)
+
+Yousef decided that the game says Medjay, not police or guards, and that their chief introduces them by coming to court
+without living there. He lives across the river from Thebes, near the royal tombs, and comes once a year in the season after
+the flood. The first time you can ask him who the Medjay are. Later he brings grain that never came, footprints below the
+tombs, or two of his own men who spoke against you, which is the case in the real letter above. Leave his men hungry and one
+of them may be among the tomb robbers. While he's at court he can be sent to settle a matter. The first chief is Sermontu, a
+real one from the letters. Records stop using the word soon after our game begins, but we keep it. The code is in
+`src/rules/medjay.js` and `src/text/medjay.js`.
+
 ## A stay in a city (built, waiting for a verdict)
 
 - A month is about three weeks there. Each week you pick one place: the leader's house, the market, the temple, the quay,

@@ -2,6 +2,7 @@
 import { handBy, headline, leaveIt, mattersFor, mattersPassMonth, openMatter } from "../matters/matters.js";
 import { queueScene } from "./chronicle.js";
 import { withEvening } from "./evening-talk.js";
+import { medjayIsHere } from "./medjay.js";
 import { nameOfPost } from "./people-names.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
@@ -13,6 +14,7 @@ const HELPERS = {
   general: "Your commander",
   governor: "Your governor",
   queen: "At home, and she hears everything",
+  medjay: "Chief of the Medjay, until the season turns",
 };
 
 // What a city wants from the pharaoh besides what its leader says. Everything there is settled in person.
@@ -75,7 +77,9 @@ function chooseMatter(matters) {
 }
 
 function chooseHelper(matter) {
-  const helpers = Object.keys(HELPERS).filter((post) => !(post === "general" && state.away));
+  const helpers = Object.keys(HELPERS).filter(
+    (post) => !(post === "general" && state.away) && !(post === "medjay" && !medjayIsHere()),
+  );
   return {
     kind: "helper",
     who: "vizier",
