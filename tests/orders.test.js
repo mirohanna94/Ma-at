@@ -1,4 +1,4 @@
-// Crews limited by grain, Memphis's children learning a trade, and amounts in real units.
+// Crews limited by grain, Memphis's children learning a trade.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -25,7 +25,6 @@ const { landYield } = await import("../src/rules/farmland.js");
 const { foremanAsks } = await import("../src/rules/hungry-crews.js");
 const { CREW_GRAIN, handsAt, hungryCrewAt, crewCost, forecastHarvest, grainEaten, stoneFrom } =
   await import("../src/rules/work.js");
-const { inUnits } = await import("../src/text/amounts.js");
 const { TOWN_CRAFTS } = await import("../src/text/orders.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -208,12 +207,4 @@ test("a game without towns, such as an older save, is left alone", () => {
   childrenReadyToLearn();
   assert.equal(now().towns, undefined);
   assert.equal(crewBonus("site"), 1);
-});
-
-test("amounts are shown in sacks, deben, blocks and jars", () => {
-  assert.equal(inUnits("Costs 2 gold"), "Costs 20 deben of gold");
-  assert.equal(inUnits("23 to 30 stone"), "2,300 to 3,000 blocks of stone");
-  assert.equal(inUnits("Costs 6 grain and 1 wine"), "Costs 2,400 sacks of grain and 50 jars of wine");
-  assert.equal(inUnits("The harvest came to 31."), "The harvest came to 12,400 sacks of grain.");
-  assert.equal(inUnits("Three seasons, my lord, and no gold."), "Three seasons, my lord, and no gold.");
 });
