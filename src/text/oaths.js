@@ -103,6 +103,11 @@ export const CONFESSIONS = {
     m: "They were still knocking when you sent the diggers to the other gallery.",
     w: 1.5,
   },
+  thirst: {
+    d: "I have not let anyone go thirsty for my gain.",
+    m: "You knew how much water there was, and you sent them anyway.",
+    w: 1.4,
+  },
   worked: {
     d: "I have not made any man work beyond his strength.",
     m: "They were sick, and you sent them back to the fields.",

@@ -17,6 +17,7 @@ import {
   payOrGain,
   replaceNoble,
 } from "../rules/cities.js";
+import { peopleDie, someDead } from "../rules/deaths.js";
 import { arrangeMatch, kinInCity } from "../rules/kin.js";
 import { inTheirNames } from "../rules/people-names.js";
 import { pick } from "../rules/random.js";
@@ -596,9 +597,7 @@ function angryCrowd(cityIndex) {
                     ", and they’re standing behind them. A few have spears. Most of them have brought the hoes that they were working with this morning.",
                   done: (won) => {
                     if (!won) {
-                      state.at.barracks = Math.max(0, state.at.barracks - 1);
-                      state.people = Math.max(6, state.people - 1);
-                      fitWorkers();
+                      peopleDie(someDead(60, 140), "barracks");
                       recordDeed("crush");
                       shiftLoyalty("army", -12);
                       note("Your soldiers were thrown back from the gate at " + place.n + ".", "bad");
