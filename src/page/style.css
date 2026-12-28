@@ -1188,6 +1188,56 @@ h1 {
   border: 4px solid #c9912a;
   border-radius: 3px;
 }
+/* Behind each person: a night sky for the royal family, and a painted wall with a border of blocks for the rest. */
+#pic[data-ground] {
+  --border: repeating-linear-gradient(
+    90deg,
+    #17120f 0 2px,
+    #b5432b 2px 12px,
+    #17120f 12px 14px,
+    #e9d9b0 14px 20px,
+    #17120f 20px 22px,
+    #2f7f78 22px 32px,
+    #17120f 32px 34px,
+    #e9d9b0 34px 40px
+  );
+  padding-top: 20px;
+  background:
+    linear-gradient(#17120f, #17120f) 0 9px / 100% 2px no-repeat,
+    var(--border) 0 0 / 40px 9px repeat-x,
+    var(--ground);
+}
+#pic[data-ground="royal"] {
+  padding-top: 12px;
+  background: #24407c var(--stars);
+}
+#pic[data-ground="gold"] {
+  --ground: #d6a344;
+}
+#pic[data-ground="red"] {
+  --ground: #a8472f;
+}
+#pic[data-ground="green"] {
+  --ground: #6d9a7c;
+}
+#pic[data-ground="teal"] {
+  --ground: #3f8583;
+}
+#pic[data-ground="dusk"] {
+  --ground: #86707c;
+}
+#pic[data-ground="reed"] {
+  --ground: #a9ab74;
+}
+#pic[data-ground="clay"] {
+  --ground: #cf9468;
+}
+#pic[data-ground="lime"] {
+  --ground: #ddd2b6;
+}
+#pic[data-ground="rose"] {
+  --ground: #d8aa94;
+}
 #suns i,
 #suns i.used {
   width: 15px;
@@ -1279,6 +1329,43 @@ h1 {
   pointer-events: none;
   white-space: nowrap;
   z-index: 5;
+}
+.land {
+  position: fixed;
+  left: 0;
+  top: 0;
+  max-width: min(250px, 62vw);
+  padding: 7px 13px 8px;
+  border-radius: 12px;
+  background: #fbf0d3f2;
+  box-shadow: 0 3px 12px #4a2d1a55;
+  color: #3a2412;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  z-index: 1;
+  animation: landnews 0.5s ease-out both;
+}
+.land::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-top-color: #fbf0d3f2;
+}
+.land.bad {
+  color: #8f2c17;
+}
+@keyframes landnews {
+  from {
+    opacity: 0;
+    margin-top: 12px;
+  }
 }
 .float .hg {
   margin-right: 4px;

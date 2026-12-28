@@ -9,12 +9,12 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [How people feel](how-people-feel/)         | Each person remembers what you did, and reacts in their own way                       | Approved, being built. Each person's cares and lines are waiting for approval |
 | [Tomb paintings](tomb-paintings/)           | Real tomb scenes, carved into the game's wall, on dialogue screens                    | In the game: `src/text/walls.js`, `src/ui/wall-picture.js`, `public/walls/`   |
 | [Temple walls](temple-walls/)               | You commission a painting for a temple, and it tells the truth or a lie               | Idea approved. The mock-up is waiting for a verdict                           |
-| [Signs of your reign](signs-of-your-reign/) | Farms, grain bins, the mine and villages show what you did                            | Idea approved. The mock-up is waiting for a verdict                           |
+| [Signs of your reign](signs-of-your-reign/) | Farms, grain bins, the mine and villages show what you did                            | Built across the whole map: `src/rules/land.js`. Waiting for a yes            |
 | [Orders and travel](orders-and-travel/)     | You give orders to groups, and the river decides when they arrive                     | Orders to groups approved. The rest is proposed                               |
 | [War game](war-game/)                       | Battles on a field grown out of the senet board, with spies                           | Direction approved. The rough version is waiting for a verdict                |
 | [Events from history](events-from-history/) | 63 real situations from Egyptian writings, 8 written out                              | Proposed                                                                      |
-| [Matters](matters/)                         | What people bring to court and to you in the cities, with no end of them              | The theft is rebuilt and waits for a verdict; the rest follow it              |
-| [How people speak](how-people-speak/)       | The voice for all dialogue, what to read for tone, and what still has to be rewritten | Asked for. The theft is done                                                  |
+| [Matters](matters/)                         | What people bring to court and to you in the cities, with no end of them              | The theft is approved, and the rest are being rewritten like it               |
+| [How people speak](how-people-speak/)       | The voice for all dialogue, what to read for tone, and what still has to be rewritten | Approved, and being carried through the game                                  |
 | [Serious workers](serious-workers/)         | People on the map look and work like those in the tomb paintings                      | In the game: `src/art/people-models.js`, `src/movement/poses.js`              |
 | [Mehen](mehen/)                             | The snake game, playable                                                              | Set aside                                                                     |
 
@@ -28,6 +28,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
   only. A meeting goes on after a check, and doesn't end with one choice. See [How people speak](how-people-speak/).
 - The people who patrol the desert and watch over the tombs and stores are the Medjay, never police. Their leader comes to
   court but doesn't live there, and that's how the player first hears of them.
+- Blue with stars, behind a portrait, belongs to the royal family. Everybody else has a painted wall in another colour.
 - The player's wife and children mostly use neither word, so it means something when one of them does.
 - Somebody who is turning against the player quietly stops saying "Pharaoh". Nothing on screen points it out. This one is
   not built yet.
@@ -53,7 +54,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 
 - Do enemies march on your cities every few years, or is war only what you start?
 - Can you win back a city you lost?
-- How fast should a farm grow into a village? The mock-up takes six years.
+- How fast should a farm grow into a village? It takes four and a half years of work now.
 - Which piece goes into the game first?
 
 ## Adding or changing an idea

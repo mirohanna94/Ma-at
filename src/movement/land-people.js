@@ -1,0 +1,118 @@
+// The people who live on the land: farmers at their farms and townsfolk in the streets round the cities.
+// Only the ones near the middle of the view are drawn, because there can be far too many to draw at once.
+import { cityModels } from "../art/city-models.js";
+import { groundHeight } from "../art/ground.js";
+import { farmsLived } from "../art/living-land.js";
+import { stamp } from "../art/shapes.js";
+import { riverZ } from "../map/geography.js";
+import { unevenness } from "../map/land-spots.js";
+import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { landMemory } from "../rules/land.js";
+import { state } from "../rules/state.js";
+import { view } from "./camera.js";
+import { hairOf, PERSON_SIZE } from "./people.js";
+import { jobPose, walkPose } from "./poses.js";
+import { drawPerson, roomForMore } from "./skeleton.js";
+
+const SIZE = PERSON_SIZE * 0.86;
+const WORK = [
+  ["sit", "grind"],
+  ["hoe", "hoe"],
+  ["sickle", "sickle"],
+];
+const TOO_FAR_TO_SEE = 62;
+
+const inView = (x) => view.d < TOO_FAR_TO_SEE && Math.abs(x - view.x) < view.d * 0.42 + 2;
+
+let lift = 0.03;
+
+function drawAt(x, z, turn, pose, number) {
+  stamp.position.set(x, groundHeight(x, z) + lift, z);
+  stamp.rotation.set(0, turn, 0);
+  stamp.scale.setScalar(SIZE * (0.94 + unevenness(number, 1) * 0.1));
+  stamp.updateMatrix();
+  drawPerson(stamp.matrix, pose, hairOf(number));
+}
+
+function drawWalker(fromX, fromZ, toX, toZ, time, number, load) {
+  const phase = time * 0.32 + number * 2.3;
+  const travelled = (Math.sin(phase) + 1) / 2;
+  const forward = Math.cos(phase);
+  const length = Math.hypot(toX - fromX, toZ - fromZ);
+  const turn = Math.atan2((toX - fromX) * Math.sign(forward), (toZ - fromZ) * Math.sign(forward));
+  const pose = walkPose(
+    (Math.sign(forward) * travelled * length) / (0.093 * SIZE),
+    Math.min(1, Math.abs(forward) * 2.5),
+    forward > 0 ? load : undefined,
+    time + number,
+  );
+  drawAt(fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled, turn, pose, number);
+}
+
+export function animateFarmers(time) {
+  farmsLived.forEach((farm, index) => {
+    if (!roomForMore() || !inView(farm.x)) {
+      return;
+    }
+    const { x, z, side, row } = farm;
+    const number = index * 3 + 40;
+    lift = row < 0 && !state.season ? 0.13 : 0.03;
+    const [first, second] = WORK[state.season];
+    if (state.season && row <= 0) {
+      // Out in the black land between the house and the river.
+      const workX = x - 0.4 + unevenness(x, 1) * 0.8;
+      const workZ =
+        riverZ(workX) + side * (riverHalfWidth(workX) + 0.9 + unevenness(x, 2) * (fieldEdge(workX) - 2.3));
+      drawAt(workX, workZ, side > 0 ? 2.6 : 0.5, jobPose(first, time * 3 + number), number);
+      if (farm.size >= 1) {
+        const load = state.season === 1 ? "seedBag" : "sheaf";
+        drawWalker(workX + 0.5, workZ, x + 0.3, z - side * 0.55, time, number + 1, load);
+      }
+    } else {
+      drawAt(
+        x - 0.3,
+        z - side * 0.62,
+        0.4,
+        jobPose(state.season ? first : second, time * 3 + number),
+        number,
+      );
+      if (farm.size >= 2) {
+        drawWalker(x - 0.8, z - side * 0.6, x + 0.9, z - side * 0.66, time, number + 1, "basket");
+      }
+    }
+  });
+}
+
+export function animateTownsfolk(time) {
+  const { cities } = landMemory();
+  lift = 0.03;
+  state.cities.forEach((city, index) => {
+    const { x, z } = cityModels[index];
+    if (city.dead || city.stage === 2 || x === undefined || !inView(x)) {
+      return;
+    }
+    // On the west bank the gate opens on the fields, which are under water in the flood.
+    const doorstep = z < riverZ(x) && !state.season ? 1.62 : 2.6;
+    const people = Math.min(14, 3 + Math.floor(cities[index].size / 3));
+    for (let i = 0; i < people && roomForMore(); i++) {
+      const number = index * 31 + i;
+      const load = [undefined, "basket", "breadBasket", undefined, "carriedStone"][number % 5];
+      const ahead = Math.min(doorstep, 1.6 + (i % 3) * 0.12);
+      if (i % 3 === 0) {
+        // In and out of the gate.
+        drawWalker(
+          x + (i % 2 ? 0.12 : -0.12),
+          z + 0.9,
+          x + (i % 2 ? 0.3 : -0.3),
+          z + doorstep,
+          time,
+          number,
+          load,
+        );
+      } else {
+        const reach = 1.4 + unevenness(number, 2) * 2.4;
+        drawWalker(x - reach, z + ahead, x + reach * 0.8, z + ahead + 0.1, time * 0.7, number, load);
+      }
+    }
+  });
+}

@@ -1,9 +1,9 @@
 // Makes the map match the state of the game: buildings, ruins, digging.
 import { channels } from "./channels.js";
 import { cityModels, ruins } from "./city-models.js";
+import { showLand } from "./living-land.js";
 import { monumentGroup, monumentModel, monumentsShown, setMonumentsShown } from "./monuments.js";
 import { oldTempleStones } from "./old-temple.js";
-import { granaries } from "./palace.js";
 import { siteSpot } from "./spots.js";
 import { riverZ, SITE_SPOTS, WORK_SPOTS } from "../map/geography.js";
 import { puffAt } from "../movement/dust.js";
@@ -80,5 +80,5 @@ export function showState(freshStart) {
     }
   });
   oldTempleStones.forEach((stone, index) => (stone.visible = index < game.old));
-  granaries.forEach((granary, index) => (granary.visible = game.grain > index * 9));
+  showLand();
 }

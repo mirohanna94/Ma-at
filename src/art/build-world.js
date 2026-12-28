@@ -3,9 +3,10 @@ import { buildChannels } from "./channels.js";
 import { buildCities } from "./city-models.js";
 import { buildFields } from "./fields.js";
 import { buildDesertEdge, buildGround } from "./ground.js";
+import { buildLivingLand } from "./living-land.js";
 import { makeRoomForMonuments } from "./monuments.js";
 import { buildOldTemple } from "./old-temple.js";
-import { buildGranaries, buildPalace, buildPalaceQuay } from "./palace.js";
+import { buildPalace, buildPalaceQuay } from "./palace.js";
 import { buildPeople } from "./people-models.js";
 import { plantPalmsAndReeds } from "./plants.js";
 import { buildPyramids } from "./pyramids.js";
@@ -33,11 +34,11 @@ export function buildWorld() {
   buildPalace();
   buildThebesTemple();
   buildCities();
-  buildGranaries();
   buildWorkplaces();
   makeRoomForMonuments();
   buildPeople();
   buildDust();
   buildPalaceQuay();
   buildBoats();
+  buildLivingLand();
 }
