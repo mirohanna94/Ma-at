@@ -79,6 +79,19 @@ The accuser can be punished on a guess, right or wrong. In the theft you tell th
 answer. In the quarrel the loser can be made to pay, in the boat it's whoever filled the sacks, and in the will all of it can
 go to the one who was left out.
 
+## Going deeper
+
+Yousef, 2026-12-28: "this level of depth is the rule not the exception. Even deeper we must go." So a new kind of matter
+should have all of this, and not only questions and a judgement.
+
+- **Go and look** (`looking.js`, words in `looking-text.js`): the store, the lane, the boat, the mother's house, or a morning
+  at the new job. There's time for two of the three things there. What you find fits the truth, and never proves it.
+- **Tell them that you've been.** Somebody with something to hide owns up, or holds on, depending on their sliders.
+- **Ask the one who was wronged what they want** (`pleading.js`, words in `pleading-text.js`). Somebody gentle asks you to be
+  kind, somebody harsh wants a beating, and somebody grasping has brought a list.
+- **Hear the one you've punished, alone.** Then hold firm, make it lighter, or take a bribe from somebody grasping. The
+  punished may have told the truth all along. What you did then is what comes back months later, in place of the judgement.
+
 ## Adding to it
 
 - **A quiet visit:** add one to `small-things.js`. It's a few lines and nothing else needs to change.

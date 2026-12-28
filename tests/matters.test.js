@@ -245,8 +245,8 @@ test("the other matters can be asked about to the end, and their advice can be f
         let asked = 0;
         while (scene) {
           checkScene(scene);
-          if (scene.opts.some((option) => option.way === "home")) {
-            scene = scene.opts[round % scene.opts.length].f(); // at the temple, before the oath
+          if (!scene.opts.some((option) => option.way === "judge")) {
+            scene = scene.opts[round % scene.opts.length].f(); // at the temple, or out looking
             continue;
           }
           const advice = matters.adviceFrom(matter, "queen");
@@ -366,10 +366,15 @@ function theftWith(truth, accused, caller = accused) {
   matter.truth = truth;
   return { matter, scene: choose(matters.openMatter(matter), "hear") };
 }
+// Some choices sit behind "I have something to ask her".
+const everyOption = ({ opts }) =>
+  opts.flatMap((option) =>
+    option.way === "more" ? option.f().opts.filter(({ way }) => way !== "else") : option,
+  );
 function choose(scene, ...names) {
   for (const name of names) {
     checkScene(scene);
-    const option = scene.opts.find(({ way }) => way === name);
+    const option = everyOption(scene).find(({ way }) => way === name);
     assert.ok(option, `no ${name} among ${scene.opts.map(({ way }) => way)}`);
     scene = option.f();
   }
@@ -407,7 +412,7 @@ test("an honest person who fears the god shakes, and nothing is given away by it
 
 test("the accuser can be made to swear as well, once the accused has", () => {
   const { matter, scene } = theftWith("framed", { devout: 1, brave: 1 }, { devout: VERY_DEVOUT, brave: 1 });
-  assert.equal(scene.opts.filter(({ way }) => way === "swear").length, 1);
+  assert.equal(everyOption(scene).filter(({ way }) => way === "swear").length, 1);
   const sworn = choose(scene, "swear", "go");
   choose(sworn, "swear", "go");
   assert.equal(matter.learned.culprit, "caller");
