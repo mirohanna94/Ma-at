@@ -93,6 +93,12 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
 - Farming gives a smaller good as well as grain, and each farming area has its own, so where you farm is a real decision
   (Yousef's idea, and he likes it). Proposed: honey in the Delta, garlic, onions and herbs in the middle of Egypt, flax around
   Thebes. A bad flood makes everything smaller. No separate order to plant more: you send more farmers there.
+- The scribes' guild finds things out, and you choose what it works on (Yousef's idea): making wine last longer, more grain, or
+  cheaper smithing, for example. Proposed:
+  - One subject at a time, for about a year, using extra papyrus.
+  - Wine: resin in the jars keeps it from turning to vinegar. Smithing: a better furnace burns less acacia. Grain: drier stores
+    lose less to mice and damp. Physicians: a book of cures, so fewer people die.
+  - What they find lasts as long as the scribes' guild does. If it falls apart, the writings are lost one at a time.
 - Honey, being talked through: for wounds, gifts to temples, sweet things at court, and wax for casting statues.
 - What the first four give back. Builders finish sooner and waste less stone. Artists make temples richer, and people love you
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
