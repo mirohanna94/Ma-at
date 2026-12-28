@@ -4,6 +4,8 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 
 ## Where each idea stands
 
+| [Choosing officials](choosing-officials/) | When a place at court is empty, three people from different towns ask for it, and you choose | In the game: `src/rules/successors.js`, `src/text/successors.js` |
+
 | Idea                                            | What it is                                                                                                | Status                                                                                             |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | [How people feel](how-people-feel/)             | Each person remembers what you did, and reacts in their own way                                           | Approved, being built. Each person's cares and lines are waiting for approval                      |
