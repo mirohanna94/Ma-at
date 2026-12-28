@@ -2,6 +2,7 @@
 // They are drawn afresh in every frame, so that they can move, grow and be used up.
 import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { dogShape } from "./animal-models.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
 import { cone, dome } from "./round-shapes.js";
@@ -13,7 +14,7 @@ const PALE_WOOD = "#b98a55";
 const MUD = "#b98650";
 const WET_MUD = "#7d5a36";
 const BLACK_LAND = "#5d4327";
-const CLAY = "#b5634c";
+const CLAY = "#9e6450";
 const LIMEWASH = "#f1e6cd";
 const LINEN = "#f3ead6";
 const REED = "#b98a4e";
@@ -278,17 +279,7 @@ const BUILDERS = {
       ...legs("#b37a44", 0.17, 0.075, 0.022, 0.014),
     ],
   },
-  dog: {
-    parts: () => [
-      box(0.16, 0.06, 0.05, "#a8703c", 0, 0.1, 0),
-      box(0.06, 0.05, 0.045, "#a8703c", 0.11, 0.15, 0),
-      box(0.05, 0.03, 0.03, "#8a5a2e", 0.155, 0.15, 0),
-      box(0.016, 0.04, 0.01, "#8a5a2e", 0.095, 0.19, 0.015),
-      box(0.016, 0.04, 0.01, "#8a5a2e", 0.095, 0.19, -0.015),
-      placeShape(box(0.015, 0.09, 0.015, "#8a5a2e"), -0.09, 0.17, 0, 0, 0, 0.5),
-      ...legs("#8a5a2e", 0.1, 0.06, 0.018, 0.016),
-    ],
-  },
+  dog: { parts: () => [dogShape()] },
   ibis: {
     parts: () => [
       dome(0.055, 0.06, "#ffffff", 0, 0.1, 0, 6),

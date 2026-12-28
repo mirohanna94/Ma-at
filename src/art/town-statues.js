@@ -2,10 +2,11 @@
 import { Color } from "three";
 import { unpackFigure } from "./gods.js";
 import { material } from "./shapes.js";
+import { wearDown } from "./worn.js";
 import { TOWN_STATUES_MODEL } from "../assets/town-statues-model.js";
 
-const LIMESTONE = "#f1dfb9";
-const RED_GRANITE = "#d58f74";
+const LIMESTONE = "#e6d3ab";
+const RED_GRANITE = "#b57e68";
 const DARK_GRANITE = "#77706c";
 
 const statue = (name, stone, knockedOver = false) => ({
@@ -17,7 +18,8 @@ const statue = (name, stone, knockedOver = false) => ({
     }
     return [shape];
   },
-  look: () => material(stone, { vertexColors: true, flatShading: false, roughness: 0.62 }),
+  look: () =>
+    wearDown(material(stone, { vertexColors: true, flatShading: false, roughness: 0.7 }), { strength: 0.8 }),
 });
 
 export const TOWN_STATUE_BUILDERS = {

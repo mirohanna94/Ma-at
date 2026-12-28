@@ -2,7 +2,7 @@
 import { Color, ConeGeometry, CylinderGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LIMESTONE, SANDSTONE } from "./palette.js";
-import { addMesh, box, material, paint, paintedMaterial, placeShape } from "./shapes.js";
+import { addMesh, box, material, paint, builtMaterial, placeShape } from "./shapes.js";
 import { GIZA_SHIFT, riverZ } from "../map/geography.js";
 
 export const goldLook = material("#ffc23a", {
@@ -85,7 +85,7 @@ export function goldTip(height, width) {
 
 function addPyramid(height, width, x, z, baseColour, baseRows) {
   x += GIZA_SHIFT;
-  addMesh(smoothPyramid(height, width, baseColour, baseRows), paintedMaterial, x, 0.05, z, 0.02);
+  addMesh(smoothPyramid(height, width, baseColour, baseRows), builtMaterial, x, 0.05, z, 0.02);
   addMesh(goldTip(height, width), goldLook, x, 0.05, z, 0.02);
 }
 
@@ -96,7 +96,7 @@ export function buildPyramids() {
   for (let i = 0; i < 3; i++) {
     addMesh(
       steppedPyramid(0.5, 0.75, SANDSTONE, 5),
-      paintedMaterial,
+      builtMaterial,
       -3.7 + GIZA_SHIFT + i * 0.95,
       0.05,
       GIZA_Z - 9.2,

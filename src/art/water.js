@@ -48,7 +48,7 @@ export function addRiverStrip(near, far, height, look, fromX = -30, toX = 97, st
 
 export function waterMaterial() {
   const look = new MeshStandardMaterial({
-    color: "#3f9fae",
+    color: "#46909a",
     roughness: 0.45,
     metalness: 0.1,
     transparent: true,
@@ -71,7 +71,9 @@ vW=position;`,
       shader.fragmentShader.replace(
         "#include <color_fragment>",
         `#include <color_fragment>
-float a=sin(vW.x*2.2+vW.z*3.+t*1.3)*sin(vW.x*.9-vW.z*4.2+t*.8);diffuseColor.rgb+=smoothstep(.95,.99,a)*vec3(.22,.24,.22)+a*.006;`,
+float a=sin(vW.x*1.3+vW.z*11.+t*1.1+sin(vW.x*2.1)*.8)*sin(vW.x*1.9-vW.z*7.3+t*.7);
+float b=sin(vW.x*.42+vW.z*1.3+t*.12)*sin(vW.x*.23-vW.z*.9);
+diffuseColor.rgb*=1.+b*.09;diffuseColor.rgb+=smoothstep(.72,1.,a)*vec3(.07,.085,.08)+a*.012;`,
       );
   };
   return look;

@@ -3,6 +3,7 @@ import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshStandardM
 import { tint } from "./seasons.js";
 import { material } from "./shapes.js";
 import { world } from "./stage.js";
+import { wearDown } from "./worn.js";
 import { floodWater, waterMaterial } from "./water.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
@@ -24,7 +25,7 @@ export function animateChannels(seconds) {
     channel.wat.visible = channel.lv > 0.03 && showBeds;
     channel.wat.material.opacity = 0.94 * clamp(channel.lv * 2.2, 0, 1);
     channel.wat.material.color
-      .set("#46a6b4")
+      .set("#4c949c")
       .lerp(tint.set("#7f8f4a"), clamp(1.1 - channel.lv * 1.6, 0, 0.8));
     channel.dead.material.opacity = clamp(1 - channel.lv * 1.5, 0, 0.96);
     channel.dead.visible = channel.dead.material.opacity > 0.02;
@@ -79,15 +80,13 @@ export function buildChannels() {
     const water2 = channelStrip(
       () => 0.4,
       0.1,
-      material("#a8804c", {
-        side: DoubleSide,
-      }),
+      wearDown(material("#a8804c", { side: DoubleSide })),
       spot.x - 3.3,
       spot.x + 3.3,
       middleAt,
     );
     const water = waterMaterial();
-    water.color.set("#46a6b4");
+    water.color.set("#4c949c");
     const dead = channelStrip(() => 0.32, 0.112, water, spot.x - 3.25, spot.x + 3.25, middleAt);
     dead.renderOrder = 1;
     channels[cityIndex] = {

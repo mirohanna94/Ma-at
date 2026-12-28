@@ -2,6 +2,7 @@
 // Each thing has a name that stays the same from season to season, so that src/art/living-land.js can tell
 // what is new, what changed and what is gone.
 import { cityModels } from "./city-models.js";
+import { groundHeight } from "./ground.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
 import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
@@ -269,7 +270,7 @@ function markCities(land) {
       for (let i = 0; i < boats; i++) {
         // The middle is left clear for the city's landing.
         const boatX = model.x + [-1.8, -1, 1, 1.8, 2.6][i];
-        const boatZ = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.12);
+        const boatZ = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.3);
         mark(
           name + "boat" + i,
           i % 2 ? "canoe" : "boat",
@@ -277,7 +278,8 @@ function markCities(land) {
           boatZ,
           i % 2 ? 0.62 : 0.2,
           1.5 + i * 0.1,
-          -0.12,
+          // Afloat, whatever the river bed does under it.
+          (state.season === 0 ? 0.03 : -0.08) - groundHeight(boatX, boatZ),
         );
       }
     }

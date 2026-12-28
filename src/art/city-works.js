@@ -1,7 +1,7 @@
 // What a city builds for itself outside its old walls: a school, a library, a granary, a masons' yard, a barracks,
 // an archery range and a fire tower for the boats, and the new wall round it all. src/rules/city-growth.js decides when.
 // Each one fits on a piece of ground 1.24 wide and 1.1 deep, and faces forwards.
-import { CylinderGeometry } from "three";
+import { Color, CylinderGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
   ball,
@@ -11,16 +11,18 @@ import {
   cornice,
   GOLD,
   GREEN,
-  grounded,
   jar,
   LIMEWASH,
   mast,
   palm,
   sloping,
 } from "./city-parts.js";
-import { BLUE, RED, SANDSTONE } from "./palette.js";
-import { box, cylinder, material, paint, placeShape } from "./shapes.js";
+import { BLUE, RED, ROOF, SANDSTONE } from "./palette.js";
+import { aged } from "./worn.js";
+import { box, builtMaterial, cylinder, material, paint, placeShape } from "./shapes.js";
 
+const CUT = "#a58a63";
+const SAND = "#e8c68f";
 const MUD = "#d6ab70";
 const PALE_MUD = "#e3c48f";
 const DARK_MUD = "#b98a55";
@@ -28,7 +30,9 @@ const FLOOR = "#ddb981";
 const DARK = "#3d2719";
 const SKIN = "#9c4f2c";
 const PAPYRUS = "#efe2b4";
-const COPPER = "#c8743c";
+const COPPER = "#a8643c";
+const MAT = "#b99a62";
+const MAT_EDGE = "#8f7040";
 const FLAME = "#ff9a2e";
 const HIDES = ["#f1e6cd", "#8a5230", "#d9b98a", "#5a3a28"];
 
@@ -37,7 +41,27 @@ const pair = (make) => [-1, 1].flatMap(make);
 const post = (x, z, height, thick = 0.022, y = 0) => box(thick, height, thick, CEDAR, x, y, z);
 
 // The yard that everything stands on. It goes down into the ground, because the land isn't level.
-const yard = (colour = FLOOR, width = 1.22, depth = 1.08) => box(width, 0.2, depth, colour, 0, -0.17, 0);
+// Its edge is trodden out unevenly into the sand.
+function yard(colour = FLOOR, width = 1.22, depth = 1.08) {
+  const shape = paint(new CylinderGeometry(0.86, 1, 0.2, 28, 1), colour);
+  const place = shape.attributes.position;
+  const colours = shape.attributes.color;
+  const sand = new Color(SAND);
+  for (let i = 0; i < place.count; i++) {
+    const angle = Math.atan2(place.getZ(i), place.getX(i));
+    const far = Math.hypot(place.getX(i), place.getZ(i));
+    // Between a circle and a square, and never quite either.
+    const square = 1 / Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle)));
+    const uneven = 0.97 + 0.05 * Math.sin(angle * 5 + 1) + 0.03 * Math.sin(angle * 9);
+    const out = far * (1 + (square - 1) * 0.72) * uneven;
+    place.setX(i, Math.cos(angle) * out * width * 0.56);
+    place.setZ(i, Math.sin(angle) * out * depth * 0.56);
+    if (far > 0.5) {
+      colours.setXYZ(i, sand.r, sand.g, sand.b);
+    }
+  }
+  return placeShape(shape, 0, -0.07, 0);
+}
 
 // A low wall round a yard, open in the middle of the front.
 function yardWall(height, colour, top = colour, width = 1.2, depth = 1.06, opening = 0.3) {
@@ -56,22 +80,53 @@ function yardWall(height, colour, top = colour, width = 1.2, depth = 1.06, openi
   ];
 }
 
-// Somebody sitting on the ground, small and simple, as they are seen from a boat.
-const sitter = (x, z, size = 1, cloth = LIMEWASH) => [
-  box(0.085 * size, 0.035 * size, 0.08 * size, cloth, x, 0.03, z),
-  box(0.055 * size, 0.075 * size, 0.04 * size, SKIN, x, 0.06, z - 0.015 * size),
-  ball(0.027 * size, SKIN, x, 0.03 + 0.135 * size, z - 0.01 * size),
-  ball(0.028 * size, "#1c1410", x, 0.03 + 0.143 * size, z - 0.017 * size),
-];
+// Somebody sitting cross-legged on the ground with the hands in the lap, as scribes and pupils were carved.
+const sitter = (x, z, size = 1, cloth = LIMEWASH) => {
+  const at = (shape) => placeShape(shape.scale(size, size, size), x, 0.03, z);
+  const arm = (side) =>
+    placeShape(
+      cylinder(0.009, 0.012, 0.075, SKIN, 0, 0, 0, 5),
+      side * 0.038,
+      0.035,
+      0.026,
+      -0.5,
+      0,
+      side * -0.12,
+    );
+  return [
+    at(ball(0.058, cloth, 0, 0.018, 0.012, 1.15, 0.42, 0.85)),
+    at(ball(0.019, SKIN, -0.056, 0.014, 0.024, 1.3, 0.8, 1)),
+    at(ball(0.019, SKIN, 0.056, 0.014, 0.024, 1.3, 0.8, 1)),
+    at(cylinder(0.026, 0.037, 0.075, SKIN, 0, 0.028, -0.008, 8)),
+    at(cylinder(0.011, 0.01, 0.02, SKIN, 0, 0.1, -0.006, 6)),
+    at(ball(0.021, SKIN, 0, 0.133, -0.001, 0.92, 1.15, 1)),
+    at(ball(0.0235, "#1c1410", 0, 0.139, -0.007, 1, 1.1, 1)),
+    at(arm(-1)),
+    at(arm(1)),
+  ];
+};
 
 const roll = (x, y, z, long, turn = 0) =>
   placeShape(cylinder(0.022, 0.022, long, PAPYRUS, 0, -long / 2, 0, 7), x, y, z, 0, turn, Math.PI / 2);
 
-const awning = (x, z, width, depth, height, stripe) => [
-  box(width, 0.016, depth, "#ead9ae", x, height, z),
-  ...count(3, (i) => box(width * 0.12, 0.02, depth + 0.006, stripe, x + (i - 1) * width * 0.32, height, z)),
+// A mat of reeds on four poles, sagging a little in the middle.
+const awning = (x, z, width, depth, height) => [
+  ...pair((side) =>
+    placeShape(
+      box(width / 2 + 0.01, 0.014, depth, MAT),
+      x + (side * width) / 4,
+      height + 0.002,
+      z,
+      0,
+      0,
+      side * 0.07,
+    ),
+  ),
+  ...count(4, (i) =>
+    box(width + 0.03, 0.016, 0.012, MAT_EDGE, x, height + 0.006, z + (i / 3 - 0.5) * depth * 0.92),
+  ),
   ...pair((sideX) =>
-    pair((sideZ) => [post(x + sideX * (width / 2 - 0.02), z + sideZ * (depth / 2 - 0.02), height)]),
+    pair((sideZ) => [post(x + sideX * (width / 2 - 0.02), z + sideZ * (depth / 2 - 0.02), height + 0.02)]),
   ),
 ];
 
@@ -88,10 +143,10 @@ function library() {
     box(1.12, 0.07, 0.86, "#e8d2a2", 0, 0, -0.08),
     sloping(1.02, 0.5, 0.52, 0.015, LIMEWASH, 0, 0.07, -0.22),
     box(0.44, 0.16, 0.34, LIMEWASH, 0, 0.6, -0.24),
-    ...cornice(0.44, 0.34, GOLD, 0, 0.76, -0.24, 0.05),
+    ...cornice(0.44, 0.34, LIMEWASH, 0, 0.76, -0.24, 0.05),
     ...count(4, (i) => box(0.05, 0.07, 0.012, DARK, -0.15 + i * 0.1, 0.65, -0.066)),
     box(1.04, 0.05, 0.26, LIMEWASH, 0, 0.5, 0.14),
-    ...cornice(1.06, 0.8, BLUE, 0, 0.55, -0.08, 0.07),
+    ...cornice(1.06, 0.8, "#e0c592", 0, 0.55, -0.08, 0.07),
     ...count(6, (i) => column((i - 2.5) * 0.185, 0.07, 0.22, 0.43, 0.024)),
     box(0.2, 0.36, 0.02, GOLD, 0, 0.07, face + 0.07),
     box(0.14, 0.32, 0.03, DARK, 0, 0.07, face + 0.07),
@@ -130,17 +185,12 @@ function school() {
     sloping(1.06, 0.36, 0.3, 0.012, LIMEWASH, 0, 0, -0.35),
     box(1.08, 0.05, 0.32, PALE_MUD, 0, 0.35, -0.35),
     ...pair((side) => doorway(side * 0.3, -0.195, 0.12, 0.22, BLUE)),
-    // The alphabet of the school: signs painted on its wall.
-    ...count(4, (i) =>
-      box(0.035, 0.06, 0.012, [RED, BLUE, "#1c1410", GREEN][i], -0.105 + i * 0.07, 0.17, -0.196),
-    ),
+    // The painted line that ran along the foot of house walls.
     box(0.3, 0.012, 0.014, RED, 0, 0.14, -0.196),
-    ...awning(-0.27, 0.0, 0.5, 0.3, 0.33, BLUE),
+    ...awning(-0.27, 0.0, 0.5, 0.3, 0.33),
     // The teacher sits on a stool with a stick.
     box(0.1, 0.09, 0.09, CEDAR, 0.3, 0.03, -0.06),
-    box(0.075, 0.12, 0.05, LIMEWASH, 0.3, 0.12, -0.06),
-    ball(0.036, SKIN, 0.3, 0.275, -0.055),
-    ball(0.038, "#1c1410", 0.3, 0.287, -0.066),
+    ...sitter(0.3, -0.05, 1.35).map((shape) => shape.translate(0, 0.085, 0)),
     placeShape(box(0.01, 0.26, 0.01, CEDAR), 0.37, 0.16, 0.0, 0.5),
     ...count(9, (i) => {
       const x = -0.4 + (i % 5) * 0.2 + (i > 4 ? 0.1 : 0);
@@ -213,12 +263,13 @@ function masonsYard() {
     ...count(2, (i) => box(0.6, 0.02, 0.08, CEDAR, -0.28, 0.32 + i * 0.3, -0.17)),
     // The sledge that will take him to the boats, with its ropes.
     box(0.17, 0.035, 0.5, CEDAR, 0.4, 0.02, 0.18),
-    sloping(0.15, 0.24, 0.24, 0.012, "#d99a7c", 0.4, 0.055, 0.05),
-    box(0.13, 0.18, 0.09, "#d08a6e", 0.4, 0.29, -0.01),
-    ball(0.055, "#d08a6e", 0.4, 0.51, 0.01, 1, 1.1, 1),
-    sloping(0.17, 0.12, 0.08, 0.03, "#d99a7c", 0.4, 0.44, -0.03),
+    // Still boxed in stone up to the waist, with the shoulders and head roughed out.
+    sloping(0.16, 0.25, 0.24, 0.012, "#b98a72", 0.4, 0.055, 0.05),
+    sloping(0.14, 0.13, 0.1, -0.012, "#b07f68", 0.4, 0.3, -0.01),
+    ball(0.045, "#b07f68", 0.4, 0.475, 0.006, 0.95, 1.2, 1),
+    sloping(0.15, 0.15, 0.075, 0.035, "#b98a72", 0.4, 0.4, -0.035),
     ...pair((side) => box(0.006, 0.006, 0.18, PAPYRUS, 0.4 + side * 0.05, 0.04, 0.5)),
-    ...awning(0.38, -0.36, 0.38, 0.28, 0.32, RED),
+    ...awning(0.38, -0.36, 0.38, 0.28, 0.32),
     box(0.26, 0.03, 0.12, CEDAR, 0.38, 0.1, -0.38),
     ...count(3, (i) => box(0.02, 0.02, 0.1, COPPER, 0.3 + i * 0.07, 0.13, -0.38)),
     ...sitter(0.12, 0.4, 1.15),
@@ -248,7 +299,7 @@ function cityBarracks() {
         ball(0.045, HIDES[(i + (side > 0 ? 1 : 0)) % 4], side * (0.26 + i * 0.125), 0.18, 0.54, 1, 1, 0.22),
       ]),
     ),
-    // A rack of spears, and two posts for sword practice.
+    // A rack of spears, and two posts bound with rope for practice.
     post(0.16, 0.06, 0.26),
     post(0.5, 0.06, 0.26),
     box(0.36, 0.02, 0.02, CEDAR, 0.33, 0.24, 0.06),
@@ -257,8 +308,8 @@ function cityBarracks() {
       cone(0.02, 0.07, COPPER, 0.18 + i * 0.05, 0.46, 0.08, 4),
     ]),
     ...count(2, (i) => [
-      post(-0.36 + i * 0.26, 0.16, 0.3, 0.045),
-      box(0.17, 0.03, 0.03, CEDAR, -0.36 + i * 0.26, 0.2, 0.16),
+      cylinder(0.026, 0.03, 0.3, CEDAR, -0.36 + i * 0.26, 0.02, 0.16, 7),
+      cylinder(0.034, 0.034, 0.1, "#c0a56c", -0.36 + i * 0.26, 0.15, 0.16, 8),
     ]),
     jar(0.5, 0.03, 0.4, 1.2),
   ];
@@ -298,7 +349,7 @@ function archeryRange() {
     sloping(1.16, 0.3, 0.16, 0.05, "#c08d55", 0, 0, -0.46),
     ...count(3, (i) => target(-0.38 + i * 0.38, 0.14 + (i % 2) * 0.05)),
     ...count(4, (i) => box(0.014, 0.01, 0.62, LIMEWASH, -0.57 + i * 0.38, 0.025, 0.02)),
-    ...awning(-0.32, 0.4, 0.46, 0.24, 0.34, RED),
+    ...awning(-0.32, 0.4, 0.46, 0.24, 0.34),
     // Bows hung up, and arrows in jars.
     post(0.14, 0.42, 0.34),
     post(0.52, 0.42, 0.34),
@@ -317,7 +368,7 @@ function archeryRange() {
       ),
     ),
     ...count(2, (i) => [
-      cylinder(0.05, 0.05, 0.12, "#b5634c", -0.42 + i * 0.18, 0.03, 0.4, 8),
+      cylinder(0.05, 0.05, 0.12, "#9e6450", -0.42 + i * 0.18, 0.03, 0.4, 8),
       ...count(4, (arrow) =>
         box(0.009, 0.14, 0.009, CEDAR, -0.44 + i * 0.18 + arrow * 0.014, 0.12, 0.39 + (arrow % 2) * 0.02),
       ),
@@ -343,9 +394,9 @@ function fireTower() {
     sloping(0.72, 0.62, 0.72, 0.045, MUD, 0, 0, -0.04),
     ...cornice(0.62, 0.62, LIMEWASH, 0, 0.62, -0.04, 0.06),
     sloping(0.5, 0.56, 0.5, 0.035, PALE_MUD, 0, 0.68, -0.04),
-    ...cornice(0.42, 0.42, BLUE, 0, 1.24, -0.04, 0.05),
+    ...cornice(0.42, 0.42, PALE_MUD, 0, 1.24, -0.04, 0.05),
     sloping(0.3, 0.3, 0.3, 0.02, LIMEWASH, 0, 1.3, -0.04),
-    ...cornice(0.28, 0.28, RED, 0, 1.6, -0.04, 0.045),
+    ...cornice(0.28, 0.28, LIMEWASH, 0, 1.6, -0.04, 0.045),
     ...doorway(0, 0.32, 0.13, 0.26),
     ...count(2, (i) => box(0.06, 0.1, 0.02, DARK, 0, 0.84 + i * 0.58, [0.195, 0.1][i])),
     // Stairs up the side.
@@ -368,9 +419,9 @@ function fireTower() {
 
 // The flame is its own thing, because it shines.
 const towerFire = () => [
-  cone(0.1, 0.24, FLAME, 0, 1.72, -0.04, 6),
-  cone(0.06, 0.2, "#ffd76a", 0.045, 1.72, 0.0, 5),
-  cone(0.05, 0.16, "#ff7a1f", -0.055, 1.72, -0.07, 5),
+  cone(0.055, 0.15, FLAME, 0, 1.71, -0.04, 7),
+  cone(0.032, 0.11, "#ffd76a", 0.03, 1.71, -0.01, 6),
+  cone(0.034, 0.1, "#ff7a1f", -0.035, 1.71, -0.06, 6),
 ];
 
 // A stone with a round top, where a city writes down something it is proud of.
@@ -379,13 +430,28 @@ function namingStone() {
     box(0.6, 0.14, 0.4, SANDSTONE, 0, -0.06, 0),
     box(0.36, 0.52, 0.09, "#efe0c2", 0, 0.08, 0),
     placeShape(cylinder(0.18, 0.18, 0.09, "#efe0c2", 0, -0.045, 0, 14), 0, 0.6, 0, Math.PI / 2),
-    ball(0.045, GOLD, 0, 0.64, 0.045, 1, 1, 0.3),
-    ...pair((side) => placeShape(box(0.13, 0.025, 0.012, BLUE), side * 0.09, 0.64, 0.048, 0, 0, side * 0.12)),
-    ...pair((side) => [
-      box(0.05, 0.13, 0.012, RED, side * 0.08, 0.42, 0.048),
-      ball(0.018, SKIN, side * 0.08, 0.57, 0.048, 1, 1, 0.4),
-    ]),
-    ...count(5, (i) => box(0.28, 0.012, 0.012, i % 2 ? "#8a6a45" : "#6b4a35", 0, 0.14 + i * 0.05, 0.046)),
+    // Cut into the stone: a winged sun, a row of people bringing gifts to a god, and the text.
+    ball(0.016, CUT, 0, 0.7, 0.042, 1, 1, 0.3),
+    box(0.2, 0.012, 0.006, CUT, 0, 0.694, 0.044),
+    box(0.13, 0.009, 0.006, CUT, 0, 0.681, 0.044),
+    ...count(5, (i) => {
+      const x = -0.116 + i * 0.058;
+      return [
+        placeShape(box(0.009, 0.066, 0.006, CUT), x + 0.009, 0.492, 0.045, 0, 0, 0.16),
+        placeShape(box(0.009, 0.066, 0.006, CUT), x - 0.009, 0.492, 0.045, 0, 0, -0.16),
+        sloping(0.02, 0.058, 0.006, -0.004, CUT, x, 0.52, 0.045),
+        ball(0.0095, CUT, x, 0.592, 0.045, 1, 1.2, 0.3),
+        placeShape(box(0.03, 0.007, 0.006, CUT), x + 0.02, 0.56, 0.045, 0, 0, 0.3),
+      ];
+    }),
+    box(0.29, 0.007, 0.006, CUT, 0, 0.445, 0.045),
+    ...count(6, (i) =>
+      count(9, (k) =>
+        (i * 5 + k * 3) % 7
+          ? box(0.018, 0.012 + ((i + k) % 3) * 0.006, 0.006, CUT, -0.124 + k * 0.031, 0.14 + i * 0.048, 0.045)
+          : [],
+      ),
+    ),
   ];
 }
 
@@ -402,7 +468,7 @@ function pool() {
     box(0.62, 0.05, 0.46, LIMEWASH, 0, 0, 0.05),
     box(0.52, 0.055, 0.36, "#3f9a97", 0, 0, 0.05),
     ...count(5, (i) =>
-      cylinder(0.035, 0.035, 0.006, "#5f8f3e", -0.18 + i * 0.09, 0.056, 0.02 + (i % 2) * 0.1, 7),
+      cylinder(0.035, 0.035, 0.006, "#5f7340", -0.18 + i * 0.09, 0.056, 0.02 + (i % 2) * 0.1, 7),
     ),
     ...count(2, (i) => cone(0.022, 0.04, "#e9a7b8", -0.09 + i * 0.18, 0.06, 0.12 - i * 0.1, 6)),
     palm(-0.46, -0.3, 0.6, "palmA", 1),
@@ -411,7 +477,7 @@ function pool() {
     ...count(6, (i) =>
       ball(
         0.07,
-        i % 2 ? "#5f8f3e" : "#7aa04c",
+        i % 2 ? "#5f7340" : "#7a8a4e",
         -0.45 + (i % 3) * 0.07,
         0.05,
         0.28 + Math.floor(i / 3) * 0.14,
@@ -450,7 +516,7 @@ const wallRuin = () => [
   ...count(4, (i) => box(0.09, 0.05, 0.07, MUD, -0.25 + i * 0.17, -0.02, 0.15 + (i % 2) * 0.06, i)),
 ];
 
-const standing = (make) => () => [grounded(mergeGeometries(make()))];
+const standing = (make) => ({ parts: () => [aged(mergeGeometries(make()))], look: () => builtMaterial });
 
 // In the form that src/art/land-models.js builds from.
 export const CITY_WORK_BUILDERS = {

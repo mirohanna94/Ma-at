@@ -100,6 +100,23 @@ Statues, all measured from photographs that the Metropolitan Museum marks public
 Code: `src/rules/city-growth.js` decides, `src/map/city-lots.js` has the ground, `src/art/city-works.js` and
 `src/art/town-statues.js` the models, `src/text/city-growth.js` the words. `tools/statues/town_statues.py` makes the statues.
 
+## More serious models
+
+Yousef asked on 2026-12-28 for the models to look more serious. What made them look like toys: big slabs of bright blue
+and orange, perfectly flat colour, ruler-straight blocks, mint-green palms, and a sailing boat that looked like a modern
+yacht. The Meketre models in New York (Met 20.3.11 and 20.3.9, both public domain) show the opposite: one or two earth
+colours, uneven plaster, and paint only on doors and people.
+
+![Before and now](before-and-now.jpg)
+
+- **Worn surfaces:** `src/art/worn.js` gives everything mottled plaster, runs down the walls, faint rows of brick, flaked
+  blue paint, slightly crooked walls, and shadow in the corners. New buildings go through `aged()` and use `builtMaterial`.
+- **Calmer colours:** `src/art/palette.js`. Roofs are mud, and colour is only on edges and columns. Awnings are reed mats.
+- **New models:** date palms (`palm-model.js`), wooden Nile boats after the ones from Meketre's tomb and papyrus boats
+  (`boat-models.js`), cattle, goats, donkeys, horses and dogs (`animal-models.js`), and layered rock (`rock-model.js`).
+- **Cost:** the game draws about a fifth more triangles, and opened about a second later on a slow computer without a
+  graphics card. It hasn't been tried on a real phone.
+
 ## The rest
 
 The cities, their wealth and their trades are in the game. No verdict on the ranking yet.
