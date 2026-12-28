@@ -24,6 +24,9 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - Grain shouldn't be the punishing part. These people eat already, and specialists eat only a little more. What the food really
   costs is that the children study and don't farm. The other resources are what should hurt.
 - An average player should be able to run three or four guilds.
+- The price for scribes in the table below is agreed, and other guilds work the same way with goods of their own.
+- In a year when you don't make enough, you can give a guild whatever you have. That keeps it going, but it doesn't thrive. If
+  you let it down again the next year, it starts to fall apart: a gradual death.
 - How much grain a guild costs depends on the guild.
 
 ## How it would fit the game as it is
@@ -33,7 +36,7 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - Grain, gold, stone, wine and copper are goods in the game. Papyrus, linen, acacia and
   cedar are being built on other branches. Honey and jars don't exist. Weapons exist only as arms for the army.
 
-## What a guild costs (first numbers, not reviewed)
+## What a guild costs (scribes agreed, the rest first numbers)
 
 Every guild costs the same three things, and then its own goods:
 
@@ -68,14 +71,15 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
 
 - Learning a trade takes two years.
 - Both workforces are at full strength for about a year and a half, and the old one is gone two or three years later.
-- A guild that goes without has a bad season, and then its people start to leave.
+- One full year of supplies makes a struggling guild thrive again. Once it's falling apart, that stops the loss, but the people
+  who left are only replaced by teaching new children.
+- What the first four give back. Builders finish sooner and waste less stone. Artists make temples richer, and people love you
+  for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
 - The last old master can teach another city. After that the skill is gone from Egypt.
 - Keepers of the dead bury the people who served you, and build your tomb. Sickness can spread by boat.
 - Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
 
 ## To settle, one at a time
 
-1. Are the first numbers about right? Scribes are the example.
-2. What happens when a guild isn't paid for?
-3. Which cities start with a guild?
-4. What does each guild need, and what does it give back?
+1. What each guild needs and gives back, a few at a time. Asked first: builders, artists, smiths and soldiers.
+2. Which cities start with a guild?
