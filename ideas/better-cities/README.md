@@ -36,7 +36,26 @@ that covers all nine.
 Wealth sets how high the walls, gate, houses and temple are, how many houses are limewashed, and how much paint and gold
 there is. It doesn't change during a game. The houses outside the walls already grow and shrink with the city.
 
+## What each city is known for
+
+**Asked for by Yousef:** "maybe specialist cities can reflect that in their city design?" The trades are the ones that each
+city's children already learn during a stay (`src/text/lessons.js`).
+
+| City          | Trade                    | Its quarter                                              | On the roofs    |
+| ------------- | ------------------------ | -------------------------------------------------------- | --------------- |
+| Bubastis      | Wine                     | Rows of vines, a treading vat, jars                      | Vines on frames |
+| Memphis       | Masons                   | A gate half built, with its scaffold and ramp            |                 |
+| Herakleopolis | Canals                   | A canal through the town, a bridge, buckets on poles     |                 |
+| Hermopolis    | Papyrus and scribes      | A papyrus pool, a scribes' hall with scrolls             | Papyrus sheets  |
+| Thebes        | Tomb painters            | A painted practice wall, pots of colour, a gilded shrine |                 |
+| Sais          | Weavers                  | Looms, dye vats, long cloths                             | Dyed cloth      |
+| Abydos        | Name stones for the dead | Rows of name stones and small white chapels              |                 |
+| Edfu          | Copper                   | Furnaces, ingots, spears                                 | Copper ingots   |
+| Elephantine   | Granite                  | A quarry with an obelisk still lying in it               |                 |
+
+If a city can learn another trade one day, its quarter could change with it. That is not built.
+
 **Waiting for a verdict.**
 
 Code: `src/art/city-parts.js` has walls, houses and columns. `src/art/city-buildings.js` puts each city together, and
-`CITY_LOOKS` in it holds the wealth. Each city is one mesh of 5,500 to 14,000 triangles.
+`CITY_LOOKS` in it holds the wealth. `src/art/city-trades.js` has the trades. Each city is one mesh.

@@ -113,7 +113,9 @@ export function animateTownsfolk(time) {
         );
       } else {
         const reach = 1.4 + unevenness(number, 2) * 2.4;
-        drawWalker(x - reach, z + ahead, x + reach * 0.8, z + ahead + 0.1, time * 0.7, number, load);
+        // In the flood there is no room to go round the god, so they turn back before him.
+        const far = city.statue && !roundStatue ? 0.7 : reach * 0.8;
+        drawWalker(x - reach, z + ahead, x + far, z + ahead + 0.1, time * 0.7, number, load);
       }
     }
   });

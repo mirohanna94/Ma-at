@@ -104,7 +104,7 @@ function shade(x, y, z, width, depth, cloth) {
 }
 
 // Cloth from the dyers, hung out on a roof.
-function washing(x, y, z, width, colours) {
+export function washing(x, y, z, width, colours) {
   const parts = [box(width, 0.012, 0.012, CEDAR, x, y + 0.24, z)];
   for (const side of [-1, 1]) {
     parts.push(box(0.016, 0.25, 0.016, CEDAR, x + (side * width) / 2, y, z));
@@ -120,7 +120,8 @@ const STOREY = 0.29;
 
 // A town house: narrow and tall, because room inside the walls was short, with its life up on the roof.
 // `fine` is how well off the owner is, from 0 to 1. `luck(step)` gives the same number from 0 to 1 every time.
-export function townHouse({ x, z, width, depth, storeys, wall, fine, luck, dyed }) {
+// `trade` puts something from the city's own work on the roof.
+export function townHouse({ x, z, width, depth, storeys, wall, fine, luck, trade }) {
   const parts = [];
   const front = z + depth / 2;
   let y = 0;
@@ -161,8 +162,8 @@ export function townHouse({ x, z, width, depth, storeys, wall, fine, luck, dyed 
       );
       const roof = y + 0.04;
       const choice = luck(6);
-      if (dyed) {
-        parts.push(...washing(middle, roof, z, wide * 0.85, dyed));
+      if (trade) {
+        parts.push(...trade(middle, roof, z, wide, depth, luck));
       } else if (choice < 0.3) {
         for (const side of wide > 0.3 ? [-1, 1] : [1]) {
           parts.push(

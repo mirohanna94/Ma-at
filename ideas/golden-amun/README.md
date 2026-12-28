@@ -30,8 +30,26 @@ heir's own men could do it. Rules: `src/rules/statue-damage.js`. It works for th
 your cities rarely, and with a warning first. A city lost to them has its god hacked, which `src/rules/statue-damage.js` can
 do once invasions are built.
 
-**Proposed next:** the other eight golden gods are still blocks. Each could follow a real statue in the same way.
+## The other eight
 
-Code: `src/art/amun.js`, placed by `src/art/city-models.js`. The model is `src/assets/amun-model.js`, made by
-`tools/statues/amun.py`. He appears when the player gives Thebes a statue, and loses his head to an heir or a crowd.
+Yousef asked for more, so all nine gods are now modelled.
+
+![Eight gods beside the real ones](eight-gods.jpg)
+
+| City          | God      | The real statue                                                                                                        |
+| ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Bubastis      | Bastet   | [Bronze cat](https://www.metmuseum.org/art/collection/search/544118), 332-30 BC                                        |
+| Memphis       | Ptah     | [Lapis lazuli Ptah](https://www.metmuseum.org/art/collection/search/549169), about 945-600 BC                          |
+| Abydos        | Osiris   | [Wooden Osiris](https://www.metmuseum.org/art/collection/search/925594), 945-721 BC                                    |
+| Hermopolis    | Thoth    | [Faience Thoth](https://www.metmuseum.org/art/collection/search/544092), 332-30 BC                                     |
+| Edfu          | Horus    | [Bronze falcon](https://www.metmuseum.org/art/collection/search/570717), 664-30 BC                                     |
+| Elephantine   | Khnum    | [Seated ram god](https://www.metmuseum.org/art/collection/search/552738), 664-525 BC. The museum thinks he may be Amun |
+| Sais          | Neith    | Not measured yet. To be checked against a [bronze Neith](https://clevelandart.org/art/1942.775)                        |
+| Herakleopolis | Heryshef | Put together from the others. One gold Heryshef is known from his temple, but no free photograph was found             |
+
+The six from the Metropolitan Museum are marked public domain. Put back or added: Osiris's side plumes, Horus's cobra and
+feathers, the flat horns and the cobra of Khnum, and Bastet's collar.
+
+Code: `src/art/gods.js`, placed by `src/art/city-models.js`. The model is `src/assets/amun-model.js`, made by
+`tools/statues/amun.py`, and the others are in `src/assets/gods-model.js`, made by `tools/statues/gods.py`. He appears when the player gives Thebes a statue, and loses his head to an heir or a crowd.
 People now walk round the statue in front of a city, and not over its plinth.

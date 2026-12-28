@@ -1,8 +1,8 @@
 // The city models: houses, temples, statues, flags, ruins, riots and smoke.
 import { Group, IcosahedronGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { amunLook, amunShapes, brokenStoneLook } from "./amun.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
+import { brokenStoneLook, godShapes, goldenLook } from "./gods.js";
 import { SANDSTONE } from "./palette.js";
 import { addMesh, box, cylinder, material, paint, paintedMaterial, placeShape, stamp } from "./shapes.js";
 import { world } from "./stage.js";
@@ -183,106 +183,22 @@ export function buildCities() {
       mesh3.visible = false;
       return mesh3;
     });
-    const look3 = material("#eebc3e", {
-      metalness: 0.35,
-      roughness: 0.4,
-      emissive: "#5a3a00",
-      emissiveIntensity: 0.35,
-    });
-    const cityId = spot.id;
-    const statueParts = {
-      bub: [
-        box(0.2, 0.18, 0.18, "#fff", 0, 0.86, 0),
-        box(0.1, 0.08, 0.1, "#fff", 0, 0.87, 0.12),
-        box(0.06, 0.13, 0.04, "#fff", -0.07, 1.03, 0),
-        box(0.06, 0.13, 0.04, "#fff", 0.07, 1.03, 0),
-        cylinder(0.03, 0.03, 0.3, "#fff", 0.27, 0.55, 0.14, 6),
-        box(0.12, 0.16, 0.04, "#fff", 0.27, 0.85, 0.14),
-      ],
-      mem: [
-        box(0.18, 0.2, 0.17, "#fff", 0, 0.86, 0),
-        cylinder(0.1, 0.08, 0.07, "#fff", 0, 1.05, -0.01, 8),
-        box(0.05, 0.13, 0.05, "#fff", 0, 0.76, 0.1),
-        cylinder(0.025, 0.025, 1, "#fff", 0, 0.2, 0.2, 6),
-        box(0.14, 0.05, 0.05, "#fff", 0, 1.18, 0.2),
-      ],
-      her: [
-        box(0.17, 0.17, 0.2, "#fff", 0, 0.86, 0.02),
-        box(0.1, 0.1, 0.12, "#fff", 0, 0.86, 0.15),
-        box(0.05, 0.17, 0.12, "#fff", -0.13, 0.84, 0),
-        box(0.05, 0.17, 0.12, "#fff", 0.13, 0.84, 0),
-        box(0.05, 0.3, 0.04, "#fff", -0.06, 1.03, 0),
-        box(0.05, 0.3, 0.04, "#fff", 0.06, 1.03, 0),
-        placeShape(paint(new SphereGeometry(0.09, 10, 8), "#fff"), 0, 1.12, 0.02),
-      ],
-      hrm: [
-        box(0.14, 0.16, 0.14, "#fff", 0, 0.86, 0),
-        box(0.05, 0.05, 0.16, "#fff", 0, 0.92, 0.13),
-        box(0.04, 0.12, 0.04, "#fff", 0, 0.8, 0.22),
-        placeShape(paint(new SphereGeometry(0.1, 10, 8), "#fff"), 0, 1.14, 0),
-        box(0.3, 0.04, 0.05, "#fff", 0, 1.03, 0),
-        box(0.2, 0.26, 0.03, "#fff", 0.16, 0.45, 0.17),
-      ],
-      sai: [
-        box(0.16, 0.17, 0.15, "#fff", 0, 0.86, 0),
-        cylinder(0.1, 0.12, 0.12, "#fff", 0, 1.02, 0, 8),
-        box(0.08, 0.3, 0.05, "#fff", 0, 1.12, -0.08),
-        placeShape(box(0.04, 0.62, 0.03, "#fff"), 0, 0.5, 0.17, 0, 0, 0.7),
-        placeShape(box(0.04, 0.62, 0.03, "#fff"), 0, 0.5, 0.19, 0, 0, -0.7),
-      ],
-      abd: [
-        box(0.16, 0.17, 0.15, "#fff", 0, 0.86, 0),
-        cylinder(0.1, 0.05, 0.36, "#fff", 0, 1.02, 0, 8),
-        placeShape(paint(new SphereGeometry(0.06, 8, 6), "#fff"), 0, 1.42, 0),
-        box(0.05, 0.26, 0.05, "#fff", -0.16, 1.03, 0),
-        box(0.05, 0.26, 0.05, "#fff", 0.16, 1.03, 0),
-        placeShape(box(0.04, 0.4, 0.03, "#fff"), 0, 0.52, 0.15, 0, 0, 0.6),
-        placeShape(box(0.04, 0.4, 0.03, "#fff"), 0, 0.52, 0.17, 0, 0, -0.6),
-      ],
-      edf: [
-        box(0.19, 0.18, 0.18, "#fff", 0, 0.86, 0),
-        box(0.06, 0.06, 0.1, "#fff", 0, 0.9, 0.12),
-        cylinder(0.1, 0.11, 0.12, "#fff", 0, 1.03, 0, 8),
-        cylinder(0.07, 0.03, 0.24, "#fff", 0, 1.13, 0, 8),
-        box(0.08, 0.42, 0.24, "#fff", -0.28, 0.42, -0.12),
-        box(0.08, 0.42, 0.24, "#fff", 0.28, 0.42, -0.12),
-      ],
-      ele: [
-        box(0.17, 0.17, 0.2, "#fff", 0, 0.86, 0.02),
-        box(0.1, 0.1, 0.12, "#fff", 0, 0.86, 0.15),
-        box(0.28, 0.05, 0.05, "#fff", -0.2, 1, 0),
-        box(0.28, 0.05, 0.05, "#fff", 0.2, 1, 0),
-        box(0.05, 0.05, 0.14, "#fff", -0.33, 1, 0.06),
-        box(0.05, 0.05, 0.14, "#fff", 0.33, 1, 0.06),
-        cylinder(0.12, 0.15, 0.2, "#fff", 0, 0.4, 0.22, 9),
-      ],
-    }[cityId];
     const group2 = new Group();
     group2.position.set(1.25, 0, HALF_DEPTH + 0.55);
     group2.scale.setScalar(1.25);
     group.add(group2);
-    addMesh(box(0.62, 0.2, 0.5, SANDSTONE), paintedMaterial, 0, 0, 0, 0, group2);
-    // Amun of Thebes is modelled on a real statue. The other gods are still made of simple blocks.
-    const real = cityId === "wst" ? amunShapes() : null;
-    const statueLook = real ? amunLook() : look3;
-    const bodyShape =
-      real?.body ??
-      mergeGeometries([
-        box(0.13, 0.4, 0.16, "#fff", -0.1, 0.2, 0.02),
-        box(0.13, 0.4, 0.16, "#fff", 0.1, 0.2, 0.02),
-        box(0.36, 0.3, 0.2, "#fff", 0, 0.56, 0),
-        box(0.08, 0.32, 0.1, "#fff", -0.23, 0.52, 0.03),
-        box(0.08, 0.32, 0.1, "#fff", 0.23, 0.52, 0.03),
-      ]);
-    addMesh(bodyShape, statueLook, 0, 0, 0, 0, group2);
-    const mesh4 = addMesh(real?.head ?? mergeGeometries(statueParts), statueLook, 0, 0, 0, 0, group2);
-    // What only shows once somebody has hacked his head off: the raw stone, and the pieces at his feet.
+    const god = godShapes(spot.id);
+    const plinthDepth = Math.max(0.5, god.depth + 0.06);
+    // A long god, like the cat, has a plinth that reaches further out from the wall.
+    group2.position.z += ((plinthDepth - 0.5) / 2) * 1.25;
+    addMesh(box(0.62, 0.2, plinthDepth, SANDSTONE), paintedMaterial, 0, 0, 0, 0, group2);
+    addMesh(god.body, goldenLook, 0, 0, 0, 0, group2);
+    const mesh4 = addMesh(god.head, goldenLook, 0, 0, 0, 0, group2);
+    // What only shows once somebody has hacked the head off: the raw stone, and the pieces at the god's feet.
     const damage = new Group();
     group2.add(damage);
     addMesh(brokenPieces(), paintedMaterial, 0, 0, 0, 0, damage);
-    if (real) {
-      addMesh(real.neck, brokenStoneLook(), 0, 0, 0, 0, damage);
-    }
+    addMesh(god.neck, brokenStoneLook, 0, 0, 0, 0, damage);
     group2.visible = false;
     return {
       o: group,

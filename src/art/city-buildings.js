@@ -19,6 +19,7 @@ import {
   sloping,
   townHouse,
 } from "./city-parts.js";
+import { tradeQuarter, tradeRoof } from "./city-trades.js";
 import { BLUE, RED, SANDSTONE } from "./palette.js";
 import { box, cylinder, placeShape } from "./shapes.js";
 import { unevenness } from "../map/land-spots.js";
@@ -450,20 +451,14 @@ const OWN_THINGS = {
   mem: () => [
     ...pair((side) => seatedPharaoh(side * 0.36, 0.42, 0.62, "#d99a7c")),
     ...[0, 1, 2].map((i) => box(0.15, 0.1, 0.12, "#f7efdc", 1.22 + (i % 2) * 0.17, i > 1 ? 0.1 : 0, 0.8)),
-    ...pair((side) => [
-      sloping(0.13, 0.22, 0.13, 0.025, "#a8653f", -1.35 + side * 0.12, 0, 0.82),
-      box(0.05, 0.012, 0.05, "#ff9a3c", -1.35 + side * 0.12, 0.22, 0.82),
-    ]),
   ],
   her: () => [
-    ...pair((side) => [
-      ...ramSphinx(side * 0.26, 0.36, 0.7),
-      palm(side * 0.72, -0.8, 0.6, "palmB", side),
-      ...silo(side * 1.5, 0.78, 0.9),
-    ]),
+    ...pair((side) => [...ramSphinx(side * 0.26, 0.36, 0.7), palm(side * 0.72, -0.8, 0.6, "palmB", side)]),
+    ...silo(1.5, 0.78, 0.9),
   ],
   hrm: () => [
-    ...pair((side) => [...baboon(side * 0.36, 0.36, 0.72), palm(side * 1.5, 0.76, 0.6, "palmA", side)]),
+    ...pair((side) => [...baboon(side * 0.36, 0.36, 0.72)]),
+    palm(1.5, 0.76, 0.6, "palmA", 1),
     // The black pillar of the scribes: a pen case set on end, with its two cakes of ink.
     box(0.1, 0.62, 0.05, "#2b211c", 0.78, 0, 0.72),
     ball(0.028, RED, 0.76, 0.52, 0.748, 1, 1, 0.4),
@@ -474,16 +469,10 @@ const OWN_THINGS = {
       ...obelisk(side * 0.36, 0.36, 1.5),
       ...ramSphinx(side * 0.2, 0.56, 0.5),
       ...ramSphinx(side * 0.2, 0.84, 0.5),
-      palm(side * 0.86, 0.32, 0.6, "palmB", side),
     ]),
+    palm(0.86, 0.32, 0.6, "palmB", 1),
   ],
   sai: () => [
-    ...pair((side) => [
-      cylinder(0.07, 0.09, 0.09, "#b5634c", side * 0.42, 0, 0.3, 9),
-      cylinder(0.065, 0.065, 0.02, side > 0 ? "#6a3f8f" : BLUE, side * 0.42, 0.08, 0.3, 9),
-      cylinder(0.07, 0.09, 0.09, "#b5634c", side * 0.42, 0, 0.48, 9),
-      cylinder(0.065, 0.065, 0.02, side > 0 ? RED : "#e0ab35", side * 0.42, 0.08, 0.48, 9),
-    ]),
     // The shield and crossed arrows of Neith.
     box(0.05, 0.5, 0.05, "#7a4a26", 0, 0, 0.18),
     ball(0.13, "#8a5a9c", 0, 0.6, 0.18, 0.8, 1.2, 0.3),
@@ -511,15 +500,8 @@ const OWN_THINGS = {
       box(0.3, 0.3 - i * 0.055, 0.075, i % 2 ? GRANITE : "#cb7a60", -0.72, 0, -0.05 + i * 0.075),
     ),
     palm(0.7, 0.3, 0.6, "palmB"),
-    palm(-1.45, 0.75, 0.56, "palmA", 2),
   ],
 };
-
-const DYES = [
-  ["#8a5a9c", "#f3e9d3", "#b5432b"],
-  ["#2a5ea8", "#e0ab35", "#8a5a9c"],
-  ["#f3e9d3", "#8a5a9c"],
-];
 
 // Streets of houses: a back row, a middle row and a low front row, packed in on both sides of the temple.
 function streets(cityId, { wealth, houses }, seed) {
@@ -532,6 +514,10 @@ function streets(cityId, { wealth, houses }, seed) {
   ];
   rows.forEach((row, rowIndex) => {
     for (const side of [-1, 1]) {
+      // One side of the town, in front of the back row, belongs to the city's trade.
+      if (side < 0 && rowIndex > 0) {
+        continue;
+      }
       let at = row.from;
       for (let i = 0; at < 1.36; i++) {
         const luck = (step) => unevenness(seed + rowIndex * 3.1 + side * 7.7 + i * 1.9, step * 0.37 + 0.11);
@@ -550,7 +536,7 @@ function streets(cityId, { wealth, houses }, seed) {
             wall: houses[Math.floor(luck(12) ** (0.55 + wealth * 0.18) * houses.length)],
             fine,
             luck,
-            dyed: cityId === "sai" && luck(13) > 0.3 ? DYES[Math.floor(luck(14) * DYES.length)] : null,
+            trade: tradeRoof(cityId, luck),
           }),
         );
         at += width + (luck(15) > 0.75 ? 0.07 : 0);
@@ -570,6 +556,7 @@ export function cityShape(cityId, seed) {
       ...(cityId === "abd" ? terracedTemple(look) : greatTemple(look)),
       ...streets(cityId, look, seed),
       ...OWN_THINGS[cityId](),
+      ...tradeQuarter(cityId),
       jar(0.5, 0, 0.82),
       jar(0.58, 0, 0.84, 0.8),
       jar(-0.52, 0, 0.83, 0.9),
