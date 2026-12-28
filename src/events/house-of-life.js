@@ -302,7 +302,7 @@ function move(index) {
   if (old === ABYDOS) {
     comeBackLater("scrolls-missed", [3, 5], {
       id,
-      guest: newGuest("Priest of Osiris, from Abdju", { f: 0 }),
+      guest: newGuest("Priest of Osiris, from Abydos", { f: 0 }),
     });
   }
   return says("hurt", MOVING.gone);
@@ -310,10 +310,10 @@ function move(index) {
 
 function bringHome() {
   moveBooks(ABYDOS);
-  doDeed("You sent the sacred scrolls home to Abdju", { gods: 2, old: 2 });
+  doDeed("You sent the sacred scrolls home to Abydos", { gods: 2, old: 2 });
   addBond(from(), 12);
   addTrust(from(), 14);
-  note("The sacred scrolls went home to Abdju.", "good");
+  note("The sacred scrolls went home to Abydos.", "good");
 }
 
 const takeHome = () => ({

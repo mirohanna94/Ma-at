@@ -172,7 +172,7 @@ test("moving the scrolls is a scandal, is heard of for months, and can be undone
 
 test("news about the scrolls stops once they are home", () => {
   choose(choose(visitHouseOfLife(ABYDOS, null), "safer somewhere else"), CITIES[MEMPHIS].n);
-  choose(visitHouseOfLife(ABYDOS, null), "back to Abdju");
+  choose(visitHouseOfLife(ABYDOS, null), "back to Abydos");
   assert.deepEqual(months(10), []);
   assert.equal(books().at, ABYDOS);
 });
