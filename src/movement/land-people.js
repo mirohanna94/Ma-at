@@ -1,5 +1,5 @@
 // The people who live on the land: farmers at their farms and townsfolk in the streets round the cities.
-// Only the ones near the middle of the view are drawn, because there can be far too many to draw at once.
+// Only the ones in view are drawn.
 import { cityModels, dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
@@ -9,7 +9,7 @@ import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
-import { view } from "./camera.js";
+import { reachOfView, view } from "./camera.js";
 import { hairOf, PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
@@ -20,9 +20,7 @@ const WORK = [
   ["hoe", "hoe"],
   ["sickle", "sickle"],
 ];
-const TOO_FAR_TO_SEE = 62;
-
-export const inView = (x) => view.d < TOO_FAR_TO_SEE && Math.abs(x - view.x) < view.d * 0.42 + 2;
+export const inView = (x) => Math.abs(x - view.x) < reachOfView() + 2;
 
 let lift = 0.03;
 

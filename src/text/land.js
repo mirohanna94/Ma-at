@@ -59,7 +59,30 @@ const LEFT_ALONE = {
   barracks: "The camp is empty",
 };
 
+// What happens far out in the desert, by what stands there.
+const DESERT_SETTLED = {
+  wells: "Somebody has dug a well far out in the desert",
+  oasis: "Families have gone out to live at a spring in the western desert",
+  medjay: "The Medjay are watching the desert tracks again",
+  traders: "Traders from the south have pitched their tents at the edge of Egypt",
+};
+const DESERT_GROWN = {
+  wells: "There are gardens now where there was only a well",
+  oasis: "The western oasis is green from end to end",
+  medjay: "The Medjay have built a watchtower far out in the desert",
+  traders: "The traders from the south hold a market every month",
+};
+const DESERT_LEFT = {
+  wells: "Sand has filled a well far out in the desert",
+  oasis: "The families at the oasis have come back to the river",
+  medjay: "Nobody is watching the desert tracks",
+  traders: "The traders from the south have gone home",
+};
+
 export const LAND_NEWS = {
+  desertSettled: (kind) => DESERT_SETTLED[kind],
+  desertGrown: (kind) => DESERT_GROWN[kind],
+  desertLeft: (kind) => DESERT_LEFT[kind],
   farm: (land) => "A new farm in " + land,
   farms: (land, number) => count(number) + " new farms in " + land,
   village: (land) => "A farm has become a village in " + land,

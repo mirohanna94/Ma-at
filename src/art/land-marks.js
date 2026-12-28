@@ -2,9 +2,18 @@
 // Each thing has a name that stays the same from season to season, so that src/art/living-land.js can tell
 // what is new, what changed and what is gone.
 import { cityModels } from "./city-models.js";
+import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
 import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
+import {
+  alongTrack,
+  DESERT_PLACES,
+  MINE_DEPOT,
+  MINE_FAR_WELL,
+  MINE_TRACK,
+  MINE_WELL,
+} from "../map/desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
@@ -353,18 +362,40 @@ function markMine(land) {
       i,
     );
   }
-  // The gold road, from the hills down to the boats.
-  const stops = Math.ceil((workSpot("mine").z - riverZ(x) - riverHalfWidth(x) - 0.6) / 1.9);
-  for (let i = 0; i < stops; i++) {
-    mark(
-      "goldRoad" + i,
-      "road",
-      x - 0.9,
-      riverZ(x) + riverHalfWidth(x) + 1.1 + i * 1.9,
-      1,
-      Math.PI / 2,
-      0.05,
-    );
+  markMineTrack(size, idle > 5);
+}
+
+// The gold road from the hills down to the boats, with a well below the mine and another half way.
+function markMineTrack(size, leftAlone) {
+  alongTrack(MINE_TRACK, 1.05).forEach(({ x, z, dx, dz }, i) =>
+    mark("goldRoad" + i, "roadShort", x, z, 1, -Math.atan2(dz, dx), 0.05),
+  );
+  alongTrack(MINE_TRACK, 2.6).forEach(({ x, z, dx, dz }, i) => {
+    const length = Math.hypot(dx, dz);
+    mark("goldCairn" + i, "cairn", x - (dz / length) * 0.42, z + (dx / length) * 0.42, 1, i);
+  });
+  const { x, z } = MINE_WELL;
+  if (leftAlone) {
+    mark("mineWell", "drift", x, z, 1);
+    mark("mineFarWell", "drift", MINE_FAR_WELL.x, MINE_FAR_WELL.z, 1);
+    return;
+  }
+  mark("mineWell", "well", x, z, 1.15);
+  mark("mineFarWell", "well", MINE_FAR_WELL.x, MINE_FAR_WELL.z);
+  mark("mineFarJars", "waterStore", MINE_FAR_WELL.x - 0.8, MINE_FAR_WELL.z + 0.3);
+  mark("mineWellTent", "tent", x + 1.5, z - 0.5, 0.9, 0.4);
+  if (size > 1) {
+    mark("mineWellTree", "acacia", x + 1.1, z + 0.9, 1, 1);
+    mark("mineJars", "waterStore", MINE_DEPOT.x + 0.9, MINE_DEPOT.z + 0.2);
+    mark("mineDepot", "stoneHut", MINE_DEPOT.x + 1.6, MINE_DEPOT.z - 0.4, 1.3, 0.2);
+  }
+  if (size > 2) {
+    mark("mineWellTree2", "acacia", x - 0.4, z - 1.3, 0.85, 3);
+    mark("mineWellHut", "stoneHut", x + 2.2, z + 0.4, 1.15, 0.5);
+  }
+  if (size > 3) {
+    const mine = workSpot("mine");
+    mark("mineTower", "tower", mine.x - 3.9, mine.z - 2.9, 0.95);
   }
 }
 
@@ -551,6 +582,7 @@ export function landMarks() {
   markSettlements(mark);
   markQuarry();
   markMine(land);
+  markDesert(mark);
   markVines(land);
   markOvens();
   markBarracks();
@@ -577,6 +609,9 @@ export function newsSpot([type, id, index]) {
   if (type === "town") {
     const [x, z] = siteSpot(id);
     return { x, z };
+  }
+  if (type === "desert") {
+    return { x: DESERT_PLACES[id].x, z: DESERT_PLACES[id].z };
   }
   if (type === "settlement") {
     return { x: SETTLEMENT_SPOTS[id].x, z: SETTLEMENT_SPOTS[id].z };

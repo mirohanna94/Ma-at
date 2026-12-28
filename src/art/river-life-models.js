@@ -313,6 +313,40 @@ const BUILDERS = {
     ],
     flat: true,
   },
+  vulture: {
+    parts: () => [
+      box(0.2, 0.04, 0.06, "#4a3527"),
+      box(0.05, 0.03, 0.03, "#d8b9a0", 0.12, 0.01, 0),
+      ...[-1, 1].flatMap((side) => [
+        placeShape(box(0.11, 0.012, 0.24, "#5a4030"), 0, 0.045, side * 0.14, side * -0.15),
+        placeShape(box(0.08, 0.012, 0.12, "#2a1d16"), -0.02, 0.075, side * 0.31, side * -0.2),
+      ]),
+    ],
+    flat: true,
+  },
+  // The god's own boat, covered in gold, with a cabin in the middle that hides the statue.
+  shrineBoat: {
+    parts: () => [
+      box(1.3, 0.13, 0.32, "#f0b93a", 0, 0, 0),
+      box(1.1, 0.03, 0.26, PALE_WOOD, 0, 0.12, 0),
+      ...[-1, 1].flatMap((end) => [
+        placeShape(box(0.42, 0.1, 0.22, "#f0b93a"), end * 0.76, 0.15, 0, 0, 0, end * 0.5),
+        placeShape(box(0.3, 0.08, 0.13, "#e0a62c"), end * 0.96, 0.35, 0, 0, 0, end * 1.15),
+        // A ram's head at each end, for Amun.
+        box(0.13, 0.12, 0.12, "#f0b93a", end * 1.03, 0.5, 0),
+        box(0.09, 0.06, 0.08, "#f0b93a", end * 1.13, 0.5, 0),
+        box(0.05, 0.13, 0.18, BLUE, end * 0.99, 0.46, 0),
+      ]),
+      box(0.46, 0.34, 0.24, LINEN, 0, 0.14, 0),
+      box(0.56, 0.05, 0.3, BLUE, 0, 0.48, 0),
+      box(0.5, 0.05, 0.24, "#f0b93a", 0, 0.53, 0),
+      ...[-0.25, 0.25].map((x) => box(0.035, 0.36, 0.27, RED, x, 0.13, 0)),
+      ...[-0.5, 0.5].flatMap((x) => [
+        box(0.02, 0.62, 0.02, WOOD, x, 0.12, 0),
+        box(0.13, 0.17, 0.015, RED, x + 0.075, 0.55, 0),
+      ]),
+    ],
+  },
 };
 
 // Things that src/art/land-models.js has already made.

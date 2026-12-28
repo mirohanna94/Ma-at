@@ -1,10 +1,12 @@
 // Models for the barracks, quarry, ovens, vineyard, mine and canals.
-import { IcosahedronGeometry, PlaneGeometry, SphereGeometry } from "three";
+import { CylinderGeometry, IcosahedronGeometry, PlaneGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RED } from "./palette.js";
 import { addMesh, box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
 import { waterMaterial } from "./water.js";
 import { TAU } from "../lib/maths.js";
+import { unevenness } from "../map/land-spots.js";
+import { groundHeight } from "./ground.js";
 import { workSpot } from "../map/geography.js";
 import { scatter } from "../map/scatter.js";
 import { state } from "../rules/state.js";
@@ -12,6 +14,41 @@ import { state } from "../rules/state.js";
 const ovenSmoke = [];
 let canalFrame;
 let canalWater;
+
+// Red cliffs on both sides of the dry valley that the gold road comes down, worn into steps by the wind.
+// Each: along, away, how wide and how high.
+const GOLD_HILLS = [
+  [-7, 0.2, 2, 2.1],
+  [-5.6, -2.4, 1.4, 1.4],
+  [-6.6, -4.6, 1.5, 1.1],
+  [6, -1.6, 1.9, 2.3],
+  [7.9, 0.8, 1.7, 1.5],
+  [5, -4.2, 1.2, 1.3],
+  [6.4, -6.4, 1.3, 0.8],
+  [-7.6, 2.8, 1.1, 0.8],
+];
+const HILL_COLOURS = ["#a8583a", "#bb6d48", "#c98258"];
+function goldHills(spot) {
+  return GOLD_HILLS.flatMap(([along, away, width, height], i) => {
+    const foot = groundHeight(spot.x + along, spot.z + away) - 0.1;
+    return [0, 1, 2].map((step) => {
+      const across = width * (1 - step * 0.24) * (0.92 + unevenness(i, step) * 0.16);
+      const shape = paint(
+        new CylinderGeometry(across * 0.78, across, height * 0.36, 7),
+        HILL_COLOURS[(i + step) % 3],
+      );
+      return placeShape(
+        shape.scale(1.2, 1, 0.85),
+        along + (unevenness(step, i) - 0.5) * 0.3 * step,
+        foot + height * (0.18 + step * 0.34),
+        away - step * 0.12,
+        0,
+        unevenness(i, step + 5) * 6,
+        0,
+      );
+    });
+  });
+}
 
 export function animateOvenSmoke(time) {
   const game = state;
@@ -127,7 +164,7 @@ export function buildWorkplaces() {
   }
   {
     const spot = workSpot("mine");
-    const parts = [];
+    const parts = goldHills(spot);
     for (let i = 0; i < 11; i++) {
       parts.push(
         placeShape(

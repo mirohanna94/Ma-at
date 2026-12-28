@@ -45,6 +45,9 @@ are how many ditches were dug and still carry water. `crafts` and `towns` hold `
 workplace and building site. `cities` holds how many houses stand outside the walls (`size`), the `most` there ever were,
 and the site the city had moved to (`at`). `news` is what changed last season.
 
+`land.desert` is how far the desert has come to life (`src/rules/desert.js`): `alive` now and `most` ever, from 0 to 30,
+shared out over the places in `src/map/desert-spots.js` in that order. Older games get one from how Egypt is doing.
+
 `land.settlements` holds the towns that come up by themselves (`src/rules/settlements.js`), by name. `size` is how many houses
 are lived in, `most` the most there ever were, `idle` the seasons since the last family left, and `landmark` is 1 once the
 thing it is known for is finished. These may be missing: `built`, what the pharaoh told them to build, `cheer`, the turn

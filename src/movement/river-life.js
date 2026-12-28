@@ -6,6 +6,9 @@ import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
 import { animateCaravans } from "./caravans.js";
 import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
+import { animateDesertPlaces } from "./desert-life.js";
+import { animateFestivals } from "./festivals.js";
+import { animateSky } from "./sky.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
 import { passRiverTime } from "./river-clock.js";
@@ -49,6 +52,9 @@ export function animateRiverLife(seconds, time) {
   animateCaravans(seconds, time);
   animatePastures(time, busy, keptClear);
   animateRoad(time, busy);
-  animateDesert(time);
+  animateDesert(time, keptClear);
+  animateDesertPlaces(time, keptClear);
+  animateFestivals(time, keptClear);
+  animateSky(time);
   finishThings();
 }
