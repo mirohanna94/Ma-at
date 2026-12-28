@@ -10,6 +10,9 @@ const WRONGED = {
   thief: { framed: ["accused", "caller"], spite: ["accused", "caller"], miscount: ["accused", "caller"] },
   quarrel: { caller: ["caller", "other"], other: ["other", "caller"] },
   will: { lied: ["left", "heir"], forged: ["left", "heir"] },
+  oracle: { paid: ["caller", "owner"] },
+  husband: { himself: ["caller", "wife"], stranger: ["wife", "caller"] },
+  runaway: { beaten: ["runner", "caller"], saw: ["runner", "caller"], stole: ["caller", "runner"] },
 };
 
 // The judgements that punish somebody: who, the truths in which they had earned it, and what less would be.
@@ -60,6 +63,33 @@ const PUNISHES = {
       who: "heir",
       earned: ["lied", "forged"],
       less: "Then you may choose something of hers to keep.",
+    },
+  },
+  oracle: {
+    pays: { who: "caller", earned: ["did"], less: "Then pay half of it, and I’ll pay the rest." },
+    ownerPays: {
+      who: "owner",
+      earned: ["paid"],
+      less: "Then pay half of it, and tell them all you’re sorry.",
+    },
+  },
+  husband: {
+    away: {
+      who: "caller",
+      earned: ["stranger", "friend"],
+      less: "Then you may stay in the town, as long as you leave her alone.",
+    },
+  },
+  runaway: {
+    back: {
+      who: "runner",
+      earned: ["stole"],
+      less: "Then go back until the harvest, and after that you’re free.",
+    },
+    pays: {
+      who: "caller",
+      earned: ["beaten", "saw"],
+      less: "Then pay half of it, and be kinder to the rest.",
     },
   },
 };

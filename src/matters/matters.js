@@ -13,16 +13,19 @@ import { adviceOn, askOn } from "./asking.js";
 import { bringBack, rememberHearing } from "./familiar.js";
 import { favour } from "./favour.js";
 import { plotsPassMonth } from "./plots.js";
+import { husband } from "./husband.js";
 import { oathEcho } from "./oath.js";
+import { oracle } from "./oracle.js";
 import { pleaDeed, pleaEcho, pleaOptions } from "./pleading.js";
 import { quarrel } from "./quarrel.js";
+import { runaway } from "./runaway.js";
 import { short } from "./short.js";
 import { SMALL_THINGS } from "./small-things.js";
 import { thief } from "./thief.js";
 import { will } from "./will.js";
 import { draw, fill, matterStore, months, roll, speaker, stranger, words } from "./tools.js";
 
-const MADE = { thief, quarrel, favour, short, will };
+const MADE = { thief, quarrel, favour, short, will, oracle, husband, runaway };
 const SMALL_WEIGHT = 4;
 const SEEN_LATELY = 0.25; // how likely a kind is, compared with usual, when it has just been
 const STILL_KNOWN = 12; // settled matters whose people the game remembers

@@ -30,17 +30,25 @@ Yousef wants decisions to be heard of again 1, 3 and 9 months later, more than o
 
 ## Kinds so far
 
-| Kind        | Where            | File                          |
-| ----------- | ---------------- | ----------------------------- |
-| A thief     | Court and cities | `src/matters/thief.js`        |
-| A quarrel   | Court and cities | `src/matters/quarrel.js`      |
-| A favour    | Court            | `src/matters/favour.js`       |
-| Short sacks | Court and cities | `src/matters/short.js`        |
-| A will      | Court and cities | `src/matters/will.js`         |
-| Peacetime   | Court            | `src/matters/small-things.js` |
+| Kind             | Where            | File                          |
+| ---------------- | ---------------- | ----------------------------- |
+| A thief          | Court and cities | `src/matters/thief.js`        |
+| A quarrel        | Court and cities | `src/matters/quarrel.js`      |
+| A favour         | Court            | `src/matters/favour.js`       |
+| Short sacks      | Court and cities | `src/matters/short.js`        |
+| A will           | Court and cities | `src/matters/will.js`         |
+| The god's answer | Court and cities | `src/matters/oracle.js`       |
+| A husband home   | Court and cities | `src/matters/husband.js`      |
+| A runaway        | Court and cities | `src/matters/runaway.js`      |
+| Peacetime        | Court            | `src/matters/small-things.js` |
 
 Mixing keeps one kind fresh for a while, but a player notices the shape in the end. What makes it feel endless is more
 kinds, so that is the next job: more kinds from [events from history](../events-from-history/).
+
+The three newest each ask something different, so that they don't feel like another theft. In the god's answer it's the god
+who accuses somebody, and he may have been bribed, or tripped. In the husband's return the question is who somebody is. With
+the runaway, everybody knows who did it, and the question is why. What there is to see is in `looking-places.js`, and what
+comes later still is in `afterwards-more.js`.
 
 ## Plots in the cities
 
@@ -132,4 +140,8 @@ Rules: `src/matters/matters.js`. The month at court and the city stays call it.
   in letters of about 1080 BC. Naunakhte really left three of her children nothing, for not caring for her.
 - The cat and the goose fat, the draftsman nobody asked for a beer, and the wife who was blind in one eye for twenty years
   come from letters and a story ([events from history](../events-from-history/), 26, 20 and 54). The endings are invented.
+- The god carried on men's shoulders, who came forward for yes and went back for no, is from the tomb builders' village. A man
+  whom one god had named as a thief went on to others and still denied it. A priest was once charged with bending the answers.
+- Officers followed two people who had run away past the last fort, and reported on the tracks in a letter.
+- The husband who comes home and isn't known is invented. That a wife could own her house and marry again is real.
 - Everything else, all the dialogue included, is invented.
