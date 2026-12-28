@@ -1,6 +1,7 @@
 # Copper, gold and specialists
 
 ![The copper mine](copper-mine.jpg)
+![The boat with copper for Edfu](copper-boat.jpg)
 ![The specialists' part of the workers' wall](specialists.jpg)
 
 ## Asked for
