@@ -6,7 +6,7 @@ The people on the map were toys with big heads. This makes them look like the wo
 
 **Asked for:** more serious-looking workers.
 
-**Proposed, built on a branch and waiting for a verdict:**
+**Approved, and in the game:**
 
 - Real proportions, with knees and elbows that bend. Red-brown skin, white linen kilts, and cropped, bobbed or shaved
   hair, or a linen headcloth.
