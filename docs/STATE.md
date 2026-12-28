@@ -45,6 +45,12 @@ are how many ditches were dug and still carry water. `crafts` and `towns` hold `
 workplace and building site. `cities` holds how many houses stand outside the walls (`size`), the `most` there ever were,
 and the site the city had moved to (`at`). `news` is what changed last season.
 
+`land.settlements` holds the towns that come up by themselves (`src/rules/settlements.js`), by name. `size` is how many houses
+are lived in, `most` the most there ever were, `idle` the seasons since the last family left, and `landmark` is 1 once the
+thing it is known for is finished. These may be missing: `built`, what the pharaoh told them to build, `cheer`, the turn
+they last got something from the pharaoh, and `heard`, the visits already made. `sinceSettled` counts the seasons since a new
+town appeared, and `visited` is the turn somebody last came to court. All of it is missing in older saves.
+
 ## Growing up
 
 `childhood` is there only while the player is still the pharaoh's son (`src/rules/childhood.js`). It is never saved, and the
@@ -108,6 +114,12 @@ month it comes `at`, the `reign` and the `facts` it needs, and `guests` holds pe
 
 People are named by faction (`priests`), `folk`, `city3` (its leader) or `kid12` (the child's `id`, not its place in
 the list).
+
+`king.edfu` is the night the pharaoh and the great wife asked Hathor for a child (`src/events/hathor.js`), once a reign: `lost` the
+id of the child who had died, `heart` how things stood between them (`loves`, `apart`, `turned`, `plotting`, `enough`), `boat`,
+`crown` and `gift` what the pharaoh did, `heard` what he did about the prayer he overheard, `secret` which one it was, `child` 1 if
+there will be one, `born` its id, `sent` 1 once a promised statue has gone, and `guest` the priestess. `king.edfuAsked` is the turn
+she last asked to go, and `king.edfuCold` is 1 if she won't. `kids[].diedTurn` is the turn a child died. All may be missing.
 
 ## War
 
