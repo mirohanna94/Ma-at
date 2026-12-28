@@ -1,8 +1,10 @@
 // The small models that show what people have done to the land: houses, farms, stores, animals and ruins.
 import { ConeGeometry, IcosahedronGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { CITY_WORK_BUILDERS } from "./city-works.js";
 import { BLUE, RED } from "./palette.js";
 import { box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
+import { TOWN_STATUE_BUILDERS } from "./town-statues.js";
 import { waterMaterial } from "./water.js";
 import { TAU } from "../lib/maths.js";
 
@@ -365,13 +367,15 @@ const NO_SHADOW = [
   "drift",
   "goat",
   "platform",
+  "towerFire",
 ];
 
 export const landKinds = {};
 
 export function buildLandModels() {
-  for (const kind in BUILDERS) {
-    const builder = BUILDERS[kind];
+  const builders = { ...BUILDERS, ...CITY_WORK_BUILDERS, ...TOWN_STATUE_BUILDERS };
+  for (const kind in builders) {
+    const builder = builders[kind];
     const parts = builder.copy ? null : (builder.parts ?? builder)();
     landKinds[kind] = {
       shape: builder.copy ? models[builder.copy] : parts.length > 1 ? mergeGeometries(parts) : parts[0],

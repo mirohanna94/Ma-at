@@ -90,9 +90,13 @@ for (const field in FARM_LANDS) {
 }
 DITCH_SPOTS.sort((one, other) => one.far - other.far);
 
+// The piece of land that was kept free for a city or a building site, so that its own things may stand on it.
+export const reservedAround = (x, z) =>
+  reserved.find((area) => Math.abs(area[0] - x) < 0.1 && Math.abs(area[1] - z) < 2);
+
 // Streets of houses around a walled place, filling from the walls outwards.
 export function houseSpots(middleX, middleZ, side, wallX, wallZ, reach) {
-  const own = reserved.find((area) => Math.abs(area[0] - middleX) < 0.1 && Math.abs(area[1] - middleZ) < 2);
+  const own = reservedAround(middleX, middleZ);
   const spots = [];
   for (let column = -7; column <= 7; column++) {
     for (let row = -6; row <= 6; row++) {

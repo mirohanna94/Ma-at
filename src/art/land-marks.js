@@ -3,6 +3,7 @@
 // what is new, what changed and what is gone.
 import { cityModels } from "./city-models.js";
 import { siteSpot } from "./spots.js";
+import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
 import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
@@ -187,6 +188,43 @@ function markDitches(land) {
 
 const citySpots = {};
 
+// How big each thing is drawn, where it isn't 1.
+const STATUE_SIZE = {
+  pharaoh: 1.5,
+  kneelingPharaoh: 1.45,
+  sphinx: 1.05,
+  lionGoddess: 1.35,
+  scribeStatue: 1.4,
+};
+
+// What a city has put up for itself outside its walls. Gives back what houses have to make way for.
+function markCityWorks(name, lots, memory, city) {
+  const taken = [];
+  for (const { kind, list, place, fallen } of memory.works ?? []) {
+    const lot = lots[list][place];
+    if (!lot || city.dead) {
+      continue;
+    }
+    const { x, z } = lot;
+    const drawn = kind === "pharaoh" ? (fallen ? "fallenPharaoh" : "seatedPharaoh") : kind;
+    const onPlinth = STATUE_SIZE[kind] && !fallen;
+    if (STATUE_SIZE[kind]) {
+      mark(name + "plinth" + place, "statuePlinth", x, z);
+    }
+    mark(name + list + place, drawn, x, z, STATUE_SIZE[kind] ?? 1, 0, onPlinth ? 0.12 : 0);
+    if (kind === "fireTower") {
+      mark(name + "fire", "towerFire", x, z);
+    }
+    const room = list === "buildings" ? [LOT_WIDTH + 0.28, LOT_DEPTH + 0.28] : [0.5, 0.55];
+    taken.push((spot) => Math.abs(spot.x - x) < room[0] && Math.abs(spot.z - z) < room[1]);
+  }
+  lots.wall.slice(0, memory.wall ?? 0).forEach((piece, i) => {
+    mark(name + "wall" + i, city.dead ? "cityWallRuin" : piece.kind, piece.x, piece.z, 1, piece.turn);
+    taken.push((spot) => Math.abs(spot.x - piece.x) < 0.42 && Math.abs(spot.z - piece.z) < 0.42);
+  });
+  return taken;
+}
+
 function markCities(land) {
   state.cities.forEach((city, index) => {
     const memory = land.cities[index];
@@ -200,12 +238,17 @@ function markCities(land) {
     const name = "city" + key + ".";
     const size = Math.round(memory.size);
     const most = Math.round(memory.most);
-    spots.slice(0, Math.max(size, most)).forEach(({ x, z, chance }, i) => {
-      const lived = i < size;
+    const taken = markCityWorks(name, cityLots(index, city.at), memory, city);
+    const open = spots.filter((spot) => !taken.some((spaces) => spaces(spot)));
+    open.slice(0, Math.max(size, most)).forEach((spot) => {
+      const { x, z, chance } = spot;
+      const i = spots.indexOf(spot);
+      const order = open.indexOf(spot);
+      const lived = order < size;
       const rich = city.folk > 62;
       const special = lived && i % 9 === 8 ? (i % 2 ? "stall" : "shrine") : null;
       const kind = !lived
-        ? i - size < 4 && !city.dead
+        ? order - size < 4 && !city.dead
           ? "houseEmpty"
           : "ruin"
         : (special ?? (rich && chance > 0.7 ? "houseWhite" : COMMON_HOUSES[Math.floor(chance * 4)]));
@@ -248,14 +291,19 @@ function markCamps() {
     }
     const side = city.at ? SITE_SPOTS[city.at].s : model.s;
     const far = onTheWay && !guests && !city.held;
+    // Tents go outside whatever the city has built beyond its walls.
+    const built = landMemory().cities[index]?.works?.length || landMemory().cities[index]?.wall;
     const tents = city.held ? 12 : far ? 9 : 6;
     for (let i = 0; i < tents; i++) {
       const chance = unevenness(index + i, 7);
       // Those who hold a city camp all along its back wall. The others keep to one side.
       const x =
-        model.x + (city.held ? -3 + (i % 6) * 1.2 : far ? -2 + (i % 5) : 2.9 + (i % 3) * 0.8) + chance * 0.3;
+        model.x +
+        (city.held ? -3 + (i % 6) * 1.2 : far ? -2 + (i % 5) : (built ? 4.2 : 2.9) + (i % 3) * 0.8) +
+        chance * 0.3;
       const row = Math.floor(i / (city.held ? 6 : far ? 5 : 3));
-      const z = model.z + side * ((far ? 5.6 : city.held ? 2.5 : 1.1) + row * 0.85 + chance * 0.25);
+      const z =
+        model.z + side * ((far ? 5.6 : city.held ? (built ? 3.9 : 2.5) : 1.1) + row * 0.85 + chance * 0.25);
       mark("camp" + index + "." + i, "woolTent", x, z, 0.95 + chance * 0.3, chance * 6);
       if (!guests && i % 3 === 0) {
         mark("campSpears" + index + "." + i, "spears", x + 0.5, z + 0.1, 0.9, chance * 6);

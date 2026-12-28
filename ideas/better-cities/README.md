@@ -55,7 +55,54 @@ city's children already learn during a stay (`src/text/lessons.js`).
 
 If a city can learn another trade one day, its quarter could change with it. That is not built.
 
-**Waiting for a verdict.**
+## What cities build by themselves
+
+**Asked for by Yousef on 2026-12-28:** more statues "as additional flavor for other parts of cities", models for
+"libraries, lighthouses, schools, granaries, masonries, barracks, archery ranges", and "they build statues on their own in
+cities sometimes, extend their borders". Built, and waiting for a verdict.
+
+![Hermopolis, Bubastis and Herakleopolis after about thirteen years](cities-grown.jpg)
+
+![The new models](new-models.jpg)
+
+- A city with houses outside its walls and people who are content puts up something of its own about every five seasons. Which
+  thing comes next depends on the city and on what happened: a hungry year makes people want a granary, a well-trained army or
+  an enemy who took the city makes them want a barracks. Hermopolis wants books, Edfu soldiers, Memphis masons.
+- The House of Life, where books were kept, comes after a school, and the archery range after a barracks.
+- Statues stand beside the gate. A city that loves the pharaoh puts one up of them without being asked. If it comes to
+  hate them, it pulls the statue down and leaves it lying there. It leaves earlier pharaohs in peace.
+- At fifteen houses a city starts a second, wider wall, two pieces a season. Houses that are in the way move further out. Memphis
+  has the river and the pyramids on both sides and no room for one.
+- An unhappy, rioting or captured city builds nothing. None of this changes the numbers of the game.
+
+`node tools/cities-over-time.mjs 30 45` plays 30 games with random answers. After five seasons a city has one thing of its own,
+after fifteen about three, after thirty about six or seven, and the second wall is finished after five to eight years. Statues of
+the pharaoh are rare there, about one a game, because random answers seldom make a city love anybody.
+
+| Model                          | After                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| Granary                        | The long stores with rounded roofs behind the temple of Ramesses II in Thebes                           |
+| Archery range                  | Copper slabs shaped like a stretched hide, the target in carvings of Amenhotep II                       |
+| House of Life                  | The real name for the place where temple books were copied. How it looks here is a guess                |
+| Fire tower                     | **A stretch.** The first lighthouse we know of, at Alexandria, is about 800 years younger than the game |
+| School, barracks, masons' yard | Everyday mud-brick buildings. Nothing in particular                                                     |
+
+Statues, all measured from photographs that the Metropolitan Museum marks public domain:
+
+| Statue              | Real one                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| Pharaoh on a throne | [Seated Statue of Hatshepsut](https://www.metmuseum.org/art/collection/search/544450), limestone, 29.3.2 |
+| Sphinx              | [Sphinx of Hatshepsut](https://www.metmuseum.org/art/collection/search/544442), granite, 31.3.166        |
+| Sakhmet             | [Statue of the Goddess Sakhmet](https://www.metmuseum.org/art/collection/search/544484), 15.8.2          |
+| Scribe              | [Haremhab as a Scribe of the King](https://www.metmuseum.org/art/collection/search/544692), 23.10.1      |
+| Kneeling pharaoh    | [Large Kneeling Statue of Hatshepsut](https://www.metmuseum.org/art/collection/search/544449), 29.3.1    |
+
+Code: `src/rules/city-growth.js` decides, `src/map/city-lots.js` has the ground, `src/art/city-works.js` and
+`src/art/town-statues.js` the models, `src/text/city-growth.js` the words. `tools/statues/town_statues.py` makes the statues.
+
+## The rest
+
+The cities, their wealth and their trades are in the game. No verdict on the ranking yet.
 
 Code: `src/art/city-parts.js` has walls, houses and columns. `src/art/city-buildings.js` puts each city together, and
 `CITY_LOOKS` in it holds the wealth. `src/art/city-trades.js` has the trades. Each city is one mesh.

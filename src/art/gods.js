@@ -12,10 +12,9 @@ const IN_THE_FOLDS = new Color("#6b3a10");
 // Amun's feet are far apart, so his middle is a little in front of his standing leg.
 const MODELS = { ...GODS_MODEL, wst: { ...AMUN_MODEL, size: 0.078, middle: 1.75 } };
 
-// The body, the head, and the broken neck that shows once the head is gone. The feet are on top of the plinth, and
-// `depth` is how much room they need there.
-export function godShapes(cityId) {
-  const model = MODELS[cityId];
+// Unpacks a figure made by tools/statues, standing with its feet at `floor`. `folds` is the colour of the dirt in them.
+// `part(from, to)` gives some of its triangles, and `depth` is how much room the feet need.
+export function unpackFigure(model, floor, folds) {
   const packed = new Uint16Array(decodeBytes(model.p).buffer);
   const normals = new Int8Array(decodeBytes(model.n).buffer);
   const shades = decodeBytes(model.c);
@@ -27,9 +26,9 @@ export function godShapes(cityId) {
   // The whole map is drawn mirrored, so they are turned the other way round here. Then each thing is in the right hand.
   for (let i = 0; i < packed.length; i += 3) {
     const [x, y, z] = [0, 1, 2].map((axis) => packed[i + axis] * model.s + model.lo[axis]);
-    positions.set([-x * model.size, PLINTH_TOP + y * model.size, (z - model.middle) * model.size], i);
+    positions.set([-x * model.size, floor + y * model.size, (z - model.middle) * model.size], i);
     normals[i] = -normals[i];
-    colour.lerpColors(IN_THE_FOLDS, CLEAN, shades[i / 3] / 255).toArray(colours, i);
+    colour.lerpColors(folds, CLEAN, shades[i / 3] / 255).toArray(colours, i);
     if (y < 1) {
       depth = Math.max(depth, 2 * Math.abs(positions[i + 2]));
     }
@@ -45,6 +44,13 @@ export function godShapes(cityId) {
     shape.setIndex(new BufferAttribute(corners.slice(from, to), 1));
     return shape;
   };
+  return { part, depth };
+}
+
+// The body, the head, and the broken neck that shows once the head is gone. The feet are on top of the plinth.
+export function godShapes(cityId) {
+  const model = MODELS[cityId];
+  const { part, depth } = unpackFigure(model, PLINTH_TOP, IN_THE_FOLDS);
   return { body: part(0, model.broken), neck: part(model.broken, model.head), head: part(model.head), depth };
 }
 
