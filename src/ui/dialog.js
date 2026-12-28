@@ -8,6 +8,7 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
+import { meetIn, pageLink } from "./sebayt.js";
 import { setBusy } from "./session.js";
 import { leaveRoom, readyRoom } from "./palace-room.js";
 import { readyWall } from "./wall-picture.js";
@@ -123,6 +124,7 @@ async function fillDialog(scene) {
       return button;
     }),
   );
+  pageLink(byId("opts"), meetIn(byId("txt").textContent, scene.who, scene.story));
   byId("card").scrollTop = 0;
   if (["angry", "hurt", "afraid"].includes(scene.mood)) {
     sound.sfx("heavy");

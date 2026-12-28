@@ -3517,13 +3517,15 @@ canvas.signs {
   );
 }
 #intro.bigstone,
-#endc.bigstone {
+#endc.bigstone,
+#sebayt.bigstone {
   background:
     radial-gradient(ellipse 75% 62% at 50% 42%, #ffd9860d 0, #7a3c1238 45%, #3d1a08c0 115%),
     #d8b077 var(--wall) 50% 0/820px;
 }
 #intro.bigstone .t,
 #endc.bigstone .t,
+#sebayt.bigstone .t,
 #mpop.bigstone {
   isolation: isolate;
   background: none !important;
@@ -3739,6 +3741,122 @@ canvas.signs {
   .bigstone button::after {
     animation: none !important;
     opacity: 0.35 !important;
+  }
+}
+
+/* the Sebayt: the book about the real Egypt (src/ui/sebayt.js) */
+#sebayt {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: calc(18px + var(--st)) 18px 18px;
+}
+#sebayt[hidden] {
+  display: none;
+}
+#sebayt.bigstone .t {
+  max-width: 800px;
+}
+#sebayt .p {
+  padding: 10px 44px 14px;
+}
+#sebayt h2 {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 34px;
+  line-height: 1.15;
+  text-align: center;
+}
+#sebayt h3 {
+  margin: 20px 0 6px;
+  color: #8c2a14;
+  font-size: 20px;
+  text-shadow: 0 1px 0 #fff0cba0;
+}
+#sebayt p {
+  font-size: 19px;
+  line-height: 1.45;
+}
+#sebayt .about {
+  text-align: center;
+}
+#sebayt .carved {
+  width: 100%;
+  margin: 6px 0 0;
+}
+#sebayt section {
+  margin-top: 14px;
+  padding-left: 16px;
+  border-left: 5px solid #1f6b58;
+}
+#sebayt section h3 {
+  margin: 0 0 2px;
+  color: #14503f;
+}
+#sebayt section.guess {
+  border-left: 5px dashed #1c5486;
+}
+#sebayt section.guess h3 {
+  color: #17466f;
+}
+#sebayt section.made {
+  border-left: 5px dotted #a3341c;
+}
+#sebayt section.made h3 {
+  color: #8c2a14;
+}
+#sebayt .from {
+  margin-top: 18px;
+  font-size: 16px;
+}
+#sebayt .from a {
+  color: #17466f;
+}
+#sebayt .pages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 12px;
+}
+#sebayt.bigstone .pages button.page {
+  width: 100%;
+  padding: 9px 16px;
+  font-size: 18px;
+}
+#sebayt.bigstone .pages button.page:not(.new)::after {
+  animation: none;
+}
+#sebayt.bigstone .pages button.new {
+  color: #17466f;
+}
+#insebayt {
+  grid-column: 1 / -1;
+  justify-self: end;
+  margin-top: 6px;
+  padding: 8px 6px;
+  border: 0;
+  background: none;
+  color: #17466f;
+  font-size: 16px;
+  text-align: right;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  #sebayt {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  #sebayt .p {
+    padding: 4px 20px 10px;
+  }
+  #sebayt h2 {
+    font-size: 28px;
+  }
+  #sebayt .pages {
+    grid-template-columns: 1fr;
   }
 }
 
