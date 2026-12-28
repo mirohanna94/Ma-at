@@ -4470,12 +4470,16 @@ canvas.signs {
   object-position: 50% 40%;
   animation: whole-wall 45s ease-in-out infinite alternate;
 }
+/* the calf runs towards the right, and the left of its wall has lost its paint */
+.room.children img {
+  animation-direction: alternate-reverse;
+}
 @keyframes whole-wall {
   to {
     transform: translateX(calc(100vw - 100%));
   }
 }
-.room:is(.throne, .kitchen)::before {
+.room:is(.throne, .children, .kitchen)::before {
   background: radial-gradient(ellipse 85% 100% at 50% 35%, #fff6e4 0, #ffe4b8 50%, #c99a68 85%, #85593a 100%);
 }
 /* daylight */
