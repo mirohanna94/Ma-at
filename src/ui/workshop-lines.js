@@ -1,4 +1,4 @@
-// What the stones say about specialists: crews who refine gold, make weapons or papyrus, weave, or cut acacia in their own
+// What the stones say about specialists: crews who refine gold, make weapons or papyrus, weave, cut acacia or carve stone in their own
 // city. They stay there until the pharaoh takes them out, so they are kept apart from the season's orders.
 import { byId, make } from "../lib/dom.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
@@ -37,6 +37,8 @@ import {
 import { papyrusMade, papyrusOnTheWay, seasonsOfPapyrus } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { countCellar, JARS, sendWineTo, WHO_DRINKS, wineGoesTo } from "../rules/wine.js";
+import { blockOf, carvedNext, carveNext, seasonsLeft, WHAT_TO_CARVE } from "../rules/statues.js";
+import { STATUE_SHOP } from "../text/statues.js";
 import { nameOfLot, WINE_SHOP } from "../text/wine.js";
 import { isShop, SHOPS, shopSkill } from "../rules/workshops.js";
 import { amountOf, unitOf } from "../text/amounts.js";
@@ -81,6 +83,9 @@ function linesOf(shop) {
   }
   if (shop === "wood") {
     return acaciaLines();
+  }
+  if (shop === "statues") {
+    return statueLines();
   }
   const metal = SHOPS[shop];
   const crews = crewsOf(shop);
@@ -181,6 +186,30 @@ function acaciaLines() {
   ];
 }
 
+// The stone that each crew has in its yard, and how long until it's a statue.
+function statueLines() {
+  const line = (text, kind = "") => make("small", kind, text);
+  const crews = crewsOf("statues");
+  if (!crews.length) {
+    return [line(STATUE_SHOP.empty)];
+  }
+  return [
+    ...crews.map((crew) => {
+      const block = blockOf(crew);
+      if (!block) {
+        return line(STATUE_SHOP.begins[carvedNext()], "gain");
+      }
+      const seasons = seasonsLeft(crew, block);
+      const words = seasons === 1 ? STATUE_SHOP.lastOne : STATUE_SHOP.left;
+      return line(fill(words, { what: STATUE_SHOP.going[block.what], seasons }), "gain");
+    }),
+    ...(state.stone < 0.5 ? [line(STATUE_SHOP.noStone, "cost")] : []),
+  ];
+}
+
+const whatToCarveNext = () =>
+  carvedChoice(STATUE_SHOP.what, WHAT_TO_CARVE, STATUE_SHOP.makes, carvedNext, carveNext);
+
 // What the way of cutting does to a wood, said while there is still time to change it.
 function howLong(city) {
   const line = (text, kind) => make("small", kind, text);
@@ -197,6 +226,7 @@ const choicesNow = () => [
   ...(!state.dry && (crewsOf("vines").length || state.cellar) ? [whatTheJarsSay(), whoTheWineIsFor()] : []),
   ...(crewsOf("looms").length ? [whoTheLinenIsFor()] : []),
   ...(crewsOf("wood").length ? [howTheWoodsAreCut()] : []),
+  ...(crewsOf("statues").length ? [whatToCarveNext()] : []),
   ...((state.acacia || furnacesBurnIt()) && [...crewsOf("refine"), ...crewsOf("smithy")].length
     ? [whatTheFurnacesBurn()]
     : []),

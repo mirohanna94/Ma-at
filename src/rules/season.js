@@ -46,6 +46,7 @@ import { feluccasPassSeason } from "./feluccas-season.js";
 import { linenPassesSeason } from "./linen-season.js";
 import { JARS, pressWine } from "./wine.js";
 import { winePassesSeason } from "./wine-season.js";
+import { statuesPassSeason } from "./statues-season.js";
 import { WINE_NOTES } from "../text/wine.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
@@ -360,6 +361,7 @@ export function passSeason() {
     linenPassesSeason();
     winePassesSeason();
     acaciaPassesSeason();
+    statuesPassSeason();
     feluccasPassSeason();
   }
   changeOfHeart();

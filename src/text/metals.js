@@ -5,6 +5,7 @@ export const SHOP_WORK = {
   scrolls: "Make papyrus",
   looms: "Weave linen",
   wood: "Cut and plant acacia",
+  statues: "Carve statues",
 };
 
 // Said on the stones about people who work at one trade in their own city.
@@ -60,6 +61,11 @@ export const CRAFT_SKILL = {
     other: "They’re still learning to cut acacia, and it takes them a week to get through one tree.",
     good: "They know how to bring a tree down where they want it.",
     best: "Nobody in Egypt cuts acacia better.",
+  },
+  statues: {
+    other: "They’re still learning to carve, so they go slowly and leave the hands until last.",
+    good: "They know how to carve a good statue.",
+    best: "Nobody in Egypt carves better.",
   },
 };
 export const CRAFTSMEN = { refine: "goldsmiths", smithy: "coppersmiths" };
@@ -185,4 +191,5 @@ export const CITY_WORKS = {
   scrolls: "Some of its people make papyrus for your scribes.",
   looms: "Some of its people weave linen for the palace.",
   wood: "Some of its people cut and plant acacia.",
+  statues: "Some of its people carve statues.",
 };

@@ -7,7 +7,7 @@ import { riverZ } from "../../map/geography.js";
 import { fieldEdge } from "../../map/river-shape.js";
 import { crewsInShops } from "../../rules/city-crews.js";
 import { metalIn } from "../../rules/metals.js";
-import { SHOPS } from "../../rules/workshops.js";
+import { METAL_SHOPS as SHOPS } from "../../rules/workshops.js";
 import { smokeOf } from "../desert-life.js";
 import { workAt } from "../river-clock.js";
 import { landShows, peopleShow } from "../river-people.js";
@@ -15,7 +15,7 @@ import { inMonth, put, worker } from "./job-tools.js";
 
 export function animateMetalShops(time) {
   const shopsAt = {};
-  for (const crew of crewsInShops()) {
+  for (const crew of crewsInShops().filter(({ place }) => SHOPS[place])) {
     const model = cityModels[crew.city];
     if (model.x === undefined || !landShows(model.x)) {
       continue;

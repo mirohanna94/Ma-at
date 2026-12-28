@@ -8,6 +8,7 @@ import { dogShape } from "./animal-models.js";
 import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
+import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { cone, dome } from "./round-shapes.js";
@@ -50,6 +51,7 @@ const keel = () => [
 const BUILDERS = {
   ...PAPYRUS_BUILDERS,
   ...LINEN_BUILDERS,
+  ...CARVING_BUILDERS,
   ...ACACIA_BUILDERS,
   ...ANGRY_CITY_MODELS,
   ...JOB_MODELS,
@@ -373,6 +375,9 @@ const BORROWED = [
   "stall",
   "wineJar",
   "graniteBlock",
+  "seatedPharaoh",
+  "sphinx",
+  "namingStone",
 ];
 
 const pools = {};

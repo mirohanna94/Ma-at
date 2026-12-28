@@ -1,13 +1,15 @@
 // At the end of a season the view glides to what changed most on the land, with a few words standing over it.
 // Then the view goes back, and the words stay on the map for a little while.
+import { cityModels } from "../art/city-models.js";
 import { newsSpot } from "../art/land-marks.js";
 import { groundHeight } from "../art/ground.js";
-import { growAsBargePasses } from "../art/living-land.js";
+import { growAsBargePasses, showLand } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
 import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { carversYard } from "../movement/statue-carvers.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
 import { farView } from "./far-view.js";
@@ -109,18 +111,29 @@ function untilTapped(time) {
   });
 }
 
-// When somebody comes about a wood or a grove, the view goes there first, and again when they have been answered.
+// When somebody comes about a wood, a grove or a statue, the view goes there first, and again when they have been answered.
 const FIRST_LOOK = 2200;
 const LAST_LOOK = 2600;
+const CLOSE_LOOK = 14;
+const FAR_LOOK = 5200; // the other end of Egypt takes a while to come into view
+
+const spotOf = ({ carvers, grove, wood }) =>
+  carvers !== undefined ? carversYard(carvers) : grove === undefined ? woodSpot(wood) : groveSpot(grove);
 
 export async function lookWhere(look) {
   if (!look || farView || window.__fast) {
     return () => {};
   }
-  const goBack = glideTo(look.grove === undefined ? woodSpot(look.wood) : groveSpot(look.grove));
+  const goBack = glideTo(spotOf(look));
   await untilTapped(FIRST_LOOK);
   return async () => {
-    await untilTapped(LAST_LOOK);
+    showLand();
+    // A finished statue has been sent somewhere else.
+    if (look.sentTo !== undefined) {
+      glideTo(cityModels[look.sentTo]);
+      viewGoal.d = Math.min(viewGoal.d, CLOSE_LOOK);
+    }
+    await untilTapped(look.sentTo === undefined ? LAST_LOOK : FAR_LOOK);
     await goBack();
   };
 }

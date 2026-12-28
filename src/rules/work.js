@@ -35,6 +35,7 @@ export const CREW_GRAIN = {
   scrolls: 2,
   looms: 2,
   wood: 2,
+  statues: 2,
 };
 
 // What one more crew would eat there. Everything is carried out to the gold mine, so each crew there costs more.

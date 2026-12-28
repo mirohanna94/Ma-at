@@ -208,6 +208,34 @@ export const PAGES = [
     from: [wiki("Deben_(unit)", "Deben")],
   },
   {
+    id: "carvers",
+    part: "people",
+    t: "How was a statue made, and whose face did it have?",
+    opens: /\b(carvers?|sphinx|chisels?|statue of you)\b/i,
+    real: "Carvers drew on every side of a block and worked inwards from each side. Soft stone such as limestone was cut with copper and bronze chisels. Hard stone was pounded with harder stones and rubbed with sand. Most pharaohs were shown young and strong, but Senusret III, more than 700 years before this game, was shown with heavy eyes and hollow cheeks. Later pharaohs often put their own names on older statues. Ramesses II did it more than anybody, and sometimes the old name can still be seen underneath. Artists also drew on flakes of stone, and one of those drawings shows a pharaoh who hasn’t shaved.",
+    guess:
+      "Nobody knows why Senusret III looks so tired. It may show his age, or it may be a way of showing that he watched over people. The unshaven pharaoh is often explained as somebody in mourning, and not as a joke.",
+    made: "The master, the boy who draws and everybody who comes to talk about a statue are ours. We’ve found no record of a carver telling a pharaoh about a crack, and none of a stone in the road with the names of poor people who couldn’t pay for one. People who could pay did put up stones with their names, so that somebody would say them.",
+    from: [
+      {
+        t: "Reading tool marks on Egyptian stone sculpture, Museo Egizio, Turin",
+        u: "https://rivista.museoegizio.it/article/reading-tool-marks-on-egyptian-stone-sculpture/",
+      },
+      {
+        t: "Metropolitan Museum of Art, the face of Senusret III",
+        u: "https://www.metmuseum.org/art/collection/search/544184",
+      },
+      {
+        t: "Peter Brand, Usurpation of Monuments, UCLA Encyclopedia of Egyptology",
+        u: "https://journalpub.escholarship.org/nelc_uee/article/3996/galley/2572/download",
+      },
+      {
+        t: "A pharaoh with a stubbled beard, Walters Art Museum 32.1",
+        u: "https://egypt-museum.com/king-with-a-stubbled-beard",
+      },
+    ],
+  },
+  {
     id: "wine",
     part: "people",
     t: "What was written on a jar of wine?",
