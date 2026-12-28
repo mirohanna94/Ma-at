@@ -3,11 +3,11 @@ import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
-import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { fieldEdge } from "../map/river-shape.js";
 import { CAMPS, PASTURES } from "../map/river-life-spots.js";
 import { landIsFree } from "./river-yards.js";
+import { roadZ } from "./road.js";
+import { desertShare } from "../rules/desert.js";
 import {
   drawAtWork,
   drawCarrier,
@@ -25,7 +25,7 @@ const MOST_TRAVELLERS = 44;
 const throughPalace = (x, side) => side < 0 && x > -13.5 && x < -0.5;
 
 function roadSpot(x, side, across = 0) {
-  return [x, riverZ(x) + side * (fieldEdge(x) + 1.02 + across)];
+  return [x, roadZ(x, side) + side * across];
 }
 
 const COMPANIES = [
@@ -79,7 +79,7 @@ export function animateRoad(time, busy) {
     let member = 0;
     COMPANIES[i % COMPANIES.length]((along, kind, options = {}, across = 0) => {
       const [x, z] = roadSpot(middle + along * ahead, side, across + ahead * 0.06);
-      const slope = riverZ(x + 0.5) - riverZ(x - 0.5) + side * (fieldEdge(x + 0.5) - fieldEdge(x - 0.5));
+      const slope = roadZ(x + 0.5, side) - roadZ(x - 0.5, side);
       if (kind === "person") {
         const turn = Math.atan2(ahead, slope * ahead);
         drawWalking(x, z, turn, walked + along, 2000 + i * 6 + member, options);
@@ -92,11 +92,11 @@ export function animateRoad(time, busy) {
   }
 }
 
-const ground = (name, x, z, turn = 0, size = 1, lift = 0) =>
+export const ground = (name, x, z, turn = 0, size = 1, lift = 0) =>
   putThing(name, x, groundHeight(x, z) + lift, z, turn, size);
 
 // Animals that take a few steps, stop, and take a few more.
-function wander(kind, spot, i, time, reach, size = 1) {
+export function wander(kind, spot, i, time, reach, size = 1) {
   const slow = time * 0.05 + i * 2.1;
   const x = spot.x + Math.sin(slow * 1.3 + i) * reach + (unevenness(i, spot.x) - 0.5) * reach;
   const z = spot.z + Math.cos(slow + i * 3) * reach * 0.6 + (unevenness(spot.x, i) - 0.5) * reach * 0.7;
@@ -196,9 +196,11 @@ function well(spot, number, time) {
 
 const DESERT_LIFE = [herders, gazelles, patrol, well, gazelles];
 
-export function animateDesert(time) {
+// Gazelles are always there. How many people live out here depends on how far the desert has come to life.
+export function animateDesert(time, keptClear) {
   CAMPS.forEach((spot, index) => {
-    if (peopleShow(spot.x, 3)) {
+    const wild = DESERT_LIFE[index % DESERT_LIFE.length] === gazelles;
+    if (peopleShow(spot.x, 3) && (wild || (spot.chance < 0.3 + desertShare() * 0.8 && !keptClear(spot)))) {
       DESERT_LIFE[index % DESERT_LIFE.length](spot, 2600 + index * 6, time + spot.chance * TAU);
     }
   });

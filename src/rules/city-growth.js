@@ -91,6 +91,20 @@ function judgeStatues(index, home, report) {
   }
 }
 
+// People who can't stand the pharaoh stop working. The map shows them sitting in the road: src/movement/angry-city.js.
+function judgeWork(index, home, report) {
+  const city = state.cities[index];
+  if (city.dead || city.held) {
+    delete home.toolsDown;
+  } else if (!home.toolsDown && hatesKing(city)) {
+    home.toolsDown = 1;
+    report("toolsDown", ["city", index], 14, index);
+  } else if (home.toolsDown && !hatesKing(city)) {
+    delete home.toolsDown;
+    report("backToWork", ["city", index], 12, index);
+  }
+}
+
 function buildSomething(index, home, report) {
   const lots = cityLots(index, home.at);
   const has = (kind) =>
@@ -139,6 +153,7 @@ export function cityBuildsForItself(index, home, report) {
   const city = state.cities[index];
   home.works ??= [];
   judgeStatues(index, home, report);
+  judgeWork(index, home, report);
   if (city.held) {
     home.fell = state.turn;
   }

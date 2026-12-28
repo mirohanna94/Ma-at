@@ -1,5 +1,13 @@
 // Where farms, ditches and the houses outside a city's walls can stand, nearest and best first.
-import { CITY_SPOTS, GIZA_SHIFT, riverZ, SITE_SPOTS, stretchX, WORK_SPOTS } from "./geography.js";
+import {
+  CITY_SPOTS,
+  GIZA_SHIFT,
+  riverZ,
+  SITE_SPOTS,
+  stretchX,
+  VALLEY_MOUTH,
+  WORK_SPOTS,
+} from "./geography.js";
 import { fieldEdge } from "./river-shape.js";
 
 export const FARM_WIDTH = 1.95;
@@ -26,6 +34,8 @@ for (const place in WORK_ROOM) {
   const [x, away] = WORK_SPOTS[place];
   reserve(x, Math.sign(away), Math.abs(away) + (place === "old" ? 0 : 1.2), WORK_ROOM[place], 4);
 }
+// The track to the gold mine. Farms have always kept clear of it, and moving this would move farms in saved games.
+reserve(VALLEY_MOUTH[0], 1, VALLEY_MOUTH[1] + 1.2, 4.8, 4);
 reserve(WORK_SPOTS.quarry[0] + 1.6, 1, 6, 4.9, 4.2);
 // The palace and its stores, the temple at Thebes, and the pyramids at Giza.
 reserve(stretchX(-16.6) - 1, -1, 6, 7, 3.4);

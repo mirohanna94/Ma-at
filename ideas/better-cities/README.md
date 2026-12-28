@@ -100,6 +100,26 @@ Statues, all measured from photographs that the Metropolitan Museum marks public
 Code: `src/rules/city-growth.js` decides, `src/map/city-lots.js` has the ground, `src/art/city-works.js` and
 `src/art/town-statues.js` the models, `src/text/city-growth.js` the words. `tools/statues/town_statues.py` makes the statues.
 
+## A city that hates you stops work
+
+**Asked for by Yousef on 2026-12-28:** in a city that hated the pharaoh, people were "just kind of standing in the doorway", and
+it wasn't clear what that meant. Built, and waiting for a verdict.
+
+![Edfu has stopped work](stopped-work.jpg)
+
+- People sit down in the road in front of the gate with folded arms, behind a heap of tools and empty baskets, and somebody
+  speaks to them. When the royal barge goes by they turn their backs on it.
+- Others throw mud at the fallen statue of the pharaoh. Where there was no statue, they pull down the poles from beside the gate.
+- One family after another leaves along the river with everything it owns on a donkey. The city sends no donkeys to your boats.
+- The map says so in words when it starts and when it ends, and so does the note that opens when you tap the city's name.
+- The idea is old: in year 29 of Ramesses III, the men who cut the royal tombs weren't given their grain, stopped work and sat
+  down at the temples ([the strikes at Deir el-Medina](https://en.wikipedia.org/wiki/Deir_el-Medina_strikes)). The mud, the poles
+  and the heap of tools are our own.
+- The road along the river now bends round the cities, because travellers used to walk through walls and buildings.
+- None of this changes the numbers of the game. A city in open revolt still has its own crowd, with smoke.
+
+Code: `src/movement/angry-city.js`, `src/art/angry-city-models.js`, `refusesToWork` in `src/rules/cities.js`.
+
 ## More serious models
 
 Yousef asked on 2026-12-28 for the models to look more serious. What made them look like toys: big slabs of bright blue

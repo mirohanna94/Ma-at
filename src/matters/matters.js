@@ -5,8 +5,10 @@ import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { queueScene } from "../rules/chronicle.js";
+import { newForemenStart, quarrelsPassMonth } from "../rules/quarrels.js";
 import { laterPassesMonth, storyBegins, storyGoesOn } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
+import { metalsAreMissed, metalsMove } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { AFTERWARDS } from "./afterwards.js";
 import { adviceOn, askOn } from "./asking.js";
@@ -436,9 +438,15 @@ function somethingComesBack() {
 // Call once a month. At most one thing is heard of in a month, so old matters don't crowd out new ones.
 export function mattersPassMonth() {
   matterStore().month++;
+  newForemenStart();
+  metalsMove();
   // One thing comes back in a month. Matters and everything else take turns at going first, so neither waits for ever.
   const matterFirst = matterStore().month % 2;
-  const spoken = invasionPassesMonth() || (matterFirst && somethingComesBack());
+  const spoken =
+    invasionPassesMonth() ||
+    quarrelsPassMonth() ||
+    metalsAreMissed() ||
+    (matterFirst && somethingComesBack());
   plotsPassMonth(laterPassesMonth(spoken) || (!matterFirst && somethingComesBack()));
 }
 

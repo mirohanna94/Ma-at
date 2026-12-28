@@ -30,6 +30,11 @@ export function hatesKing(city) {
   return city.bond < 22 || city.you < 22;
 }
 
+// These sit down in front of their gate: src/movement/angry-city.js. A city in open revolt has another crowd.
+export function refusesToWork(city) {
+  return !city.dead && !city.held && city.stage !== 2 && hatesKing(city);
+}
+
 export function costText(cost) {
   return (
     "Costs " +

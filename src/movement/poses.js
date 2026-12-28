@@ -198,6 +198,53 @@ const jobs = {
     handA.set(0.02, 0.17, 0.1);
     handB.set(-0.02, 0.185, 0.105);
   },
+  // Sits with folded arms and won't get up.
+  sitFolded(time) {
+    jobs.sit(time);
+    pose.bend = 0.08 + Math.sin(time * 0.35) * 0.015;
+    pose.nod = -0.05;
+    pose.twist = Math.sin(time * 0.17) * 0.12;
+    handA.set(0.07, 0.3, 0.1);
+    handB.set(-0.07, 0.33, 0.11);
+  },
+  // Sits, shakes their head, and waves somebody away.
+  refuse(time) {
+    const wave = smooth(Math.sin(time * 0.4) * 2 - 0.6);
+    jobs.sitFolded(time);
+    pose.twist = Math.sin(time * 2.2) * 0.2 * wave;
+    handB.set(
+      lerp(-0.07, 0.2, wave),
+      lerp(0.33, 0.5 + Math.sin(time * 2.2) * 0.05, wave),
+      lerp(0.11, 0.2, wave),
+    );
+  },
+  // Speaks to a crowd with one arm up, and now and then both.
+  speak(time) {
+    const both = smooth(Math.sin(time * 0.45) * 2);
+    const beat = Math.sin(time * 1.6) * 0.04;
+    brace(0.04);
+    pose.nod = -0.12;
+    pose.twist = Math.sin(time * 0.5) * 0.15;
+    handA.set(-0.17, lerp(0.42, 0.76, both) + beat, 0.12);
+    handB.set(0.17, 0.78 - beat, 0.1);
+  },
+  // Picks mud up off the ground and throws it, once for every full turn of `time`. It leaves the hand at 0.45.
+  throwMud(time) {
+    const share = (((time / (Math.PI * 2)) % 1) + 1) % 1;
+    const down = smooth(share / 0.12) * (1 - smooth((share - 0.18) / 0.14));
+    const back = smooth((share - 0.2) / 0.16) * (1 - smooth((share - 0.4) / 0.06));
+    const thrown = smooth((share - 0.4) / 0.06) * (1 - smooth((share - 0.5) / 0.14));
+    brace(0.08);
+    pose.hip.y = lerp(0.36, 0.27, down);
+    pose.bend = lerp(0.05, 1, down) + thrown * 0.35 - back * 0.12;
+    pose.twist = back * -0.45 + thrown * 0.4;
+    handA.set(-0.13, lerp(0.38, 0.45, back), 0.08 + back * 0.12);
+    handB.set(
+      0.12 + back * 0.05,
+      lerp(0.36, 0.07, down) + back * 0.4 + thrown * 0.3,
+      0.06 + down * 0.2 - back * 0.16 + thrown * 0.24,
+    );
+  },
   drill(time) {
     // At attention, then two thrusts together, then back.
     const share = (time / 9) % 1;

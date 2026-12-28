@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../src/map/city-lots.js";
+import { refusesToWork } from "../src/rules/cities.js";
 import { cityBuildsForItself } from "../src/rules/city-growth.js";
 import { landMemory, landPassesSeason } from "../src/rules/land.js";
 import { newGame } from "../src/rules/new-game.js";
@@ -82,6 +83,17 @@ test("a city that loves the pharaoh puts up a statue, and pulls it down if that 
   state.reign++;
   goodYears(HERMOPOLIS, 1, 10);
   assert.equal(statue.fallen, 0, "the pharaohs before you are left in peace");
+});
+
+test("a city that hates the pharaoh stops work, says so once, and goes back when that ends", () => {
+  goodYears(HERMOPOLIS, 3, 10);
+  const stopped = news.filter((line) => line.includes("put down their tools"));
+  assert.deepEqual(stopped, ["The people of Hermopolis hate you, and have put down their tools"]);
+  assert.ok(refusesToWork(state.cities[HERMOPOLIS]));
+  goodYears(HERMOPOLIS, 2, 50);
+  assert.equal(news.filter((line) => line.includes("back to work")).length, 1);
+  assert.ok(!refusesToWork(state.cities[HERMOPOLIS]));
+  assert.ok(!refusesToWork({ you: 5, bond: 50, stage: 2 }), "a revolt has its own crowd");
 });
 
 test("a game saved before cities built anything goes on", () => {

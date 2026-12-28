@@ -1,5 +1,5 @@
 // The people who live on the land: farmers at their farms and townsfolk in the streets round the cities.
-// Only the ones near the middle of the view are drawn, because there can be far too many to draw at once.
+// Only the ones in view are drawn.
 import { cityModels, dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
@@ -8,9 +8,10 @@ import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
+import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
-import { view } from "./camera.js";
+import { reachOfView, view } from "./camera.js";
 import { hairOf, PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
@@ -21,14 +22,12 @@ const WORK = [
   ["hoe", "hoe"],
   ["sickle", "sickle"],
 ];
-const TOO_FAR_TO_SEE = 62;
-
-export const inView = (x) => view.d < TOO_FAR_TO_SEE && Math.abs(x - view.x) < view.d * 0.42 + 2;
+export const inView = (x) => Math.abs(x - view.x) < reachOfView() + 2;
 
 let lift = 0.03;
 
-export function drawAt(x, z, turn, pose, number) {
-  stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)), z);
+export function drawAt(x, z, turn, pose, number, raised = 0) {
+  stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)) + raised, z);
   stamp.rotation.set(0, turn, 0);
   stamp.scale.setScalar(SIZE * (0.94 + unevenness(number, 1) * 0.1));
   stamp.updateMatrix();
@@ -89,7 +88,8 @@ export function animateTownsfolk(time) {
   lift = 0.03;
   state.cities.forEach((city, index) => {
     const { x, z } = cityModels[index];
-    if (city.dead || city.held || city.stage === 2 || x === undefined || !inView(x)) {
+    // The people of a city that hates the pharaoh are drawn by angry-city.js.
+    if (city.dead || city.held || city.stage === 2 || hatesKing(city) || x === undefined || !inView(x)) {
       return;
     }
     // On the west bank the gate opens on the fields, which are under water in the flood, or on a side channel.

@@ -2,6 +2,7 @@
 // yards beyond the fields, and camps in the desert.
 import { CITY_SPOTS, GIZA_SHIFT, riverZ, SITE_SPOTS, WORK_SPOTS } from "./geography.js";
 import { RIVERSIDE_CITIES } from "./sites.js";
+import { DESERT_PLACES, MINE_FAR_WELL, MINE_WELL } from "./desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
 import { fieldEdge, riverHalfWidth } from "./river-shape.js";
 
@@ -134,12 +135,14 @@ for (const side of [-1, 1]) {
 
 // Out in the desert, beyond the last row of farms.
 export const CAMPS = [];
+const nearSettled = (x, z) =>
+  [...DESERT_PLACES, MINE_WELL, MINE_FAR_WELL].some((place) => Math.hypot(place.x - x, place.z - z) < 5);
 const besideGiza = (x, side) => side < 0 && Math.abs(x + 7 - GIZA_SHIFT) < 12;
 for (const side of [-1, 1]) {
   for (let x = -18; x < 94; x += 0.5) {
     const z = riverZ(x) + side * (fieldEdge(x) + 10.8 + unevenness(side, Math.round(x)) * 1.2);
     const alone = CAMPS.every((camp) => Math.hypot(camp.x - x, camp.z - z) > 6.8);
-    if (alone && !besideGiza(x, side) && Math.abs(z) < 17 && freeLand(x, z, 1.7, 1.3)) {
+    if (alone && !besideGiza(x, side) && !nearSettled(x, z) && Math.abs(z) < 17 && freeLand(x, z, 1.7, 1.3)) {
       CAMPS.push({ x, z, side, chance: unevenness(x, z) });
     }
   }

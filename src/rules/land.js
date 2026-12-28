@@ -2,6 +2,7 @@
 // Nothing here changes the numbers of the game: it only decides what the map shows (src/art/living-land.js).
 import { clamp } from "../lib/maths.js";
 import { cityBuildsForItself } from "./city-growth.js";
+import { desertPassesSeason } from "./desert.js";
 import { settlementsPassSeason } from "./settlements.js";
 import { state } from "./state.js";
 import { FIELD_LANDS, LAND_NEWS } from "../text/land.js";
@@ -17,7 +18,7 @@ const FARM_GROWTH = [1, 2, 3, 5, 9, 16];
 export const VILLAGE = 5;
 // How many working seasons a farm is left alone before it goes to weeds, is shut up, falls in, and is gone.
 const FARM_DECAY = [1, 3, 6, 14];
-const CRAFTS = ["quarry", "mine", "vines", "ovens", "barracks"];
+const CRAFTS = ["quarry", "mine", "copper", "vines", "ovens", "barracks"];
 const CRAFT_GROWTH = [1, 4, 9, 18, 32, 52];
 
 const BAD_NEWS = [
@@ -29,8 +30,10 @@ const BAD_NEWS = [
   "masonsGone",
   "cityShrinks",
   "pharaohFallen",
+  "toolsDown",
   "townFades",
   "townEmpty",
+  "desertLeft",
 ];
 
 const countPassed = (steps, value) => steps.filter((step) => value >= step).length;
@@ -73,6 +76,9 @@ export function landMemory() {
       rememberWork(state.last[season] || state.at, season);
     }
     state.land.news = [];
+  }
+  for (const place of CRAFTS) {
+    state.land.crafts[place] ??= { work: 0, idle: 0 }; // older saves have no copper mine
   }
   return state.land;
 }
@@ -283,6 +289,7 @@ function rememberWork(where, season) {
   townsPassSeason(where, report);
   citiesPassSeason(report);
   settlementsPassSeason(MOST_FARMS, report);
+  desertPassesSeason(report);
   state.land.news = news.sort((one, other) => other.w - one.w).slice(0, 6);
 }
 

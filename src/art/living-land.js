@@ -29,12 +29,16 @@ let shownKey = "";
 // Every kind of thing is drawn in stretches of the river, so that stretches out of sight cost nothing.
 const STRETCH = 18;
 
-function poolFor(kind, x) {
+// Beyond this the desert is drawn separately, on each side.
+const FAR_FROM_RIVER = 18;
+
+function poolFor(kind, x, z) {
   const stretch = Math.floor(x / STRETCH);
-  const name = kind + stretch;
+  const far = Math.abs(z) > FAR_FROM_RIVER ? Math.sign(z) : 0;
+  const name = kind + stretch + (far ? (far > 0 ? "east" : "west") : "");
   if (!pools[name]) {
     const middle = (stretch + 0.5) * STRETCH;
-    const around = new Sphere(new Vector3(middle, 0, riverZ(middle)), 21);
+    const around = new Sphere(new Vector3(middle, 0, far ? far * 24 : riverZ(middle)), 21);
     pools[name] = { mesh: null, members: [], room: 0, kind, around };
     makeRoom(pools[name], 16);
   }
@@ -84,7 +88,7 @@ function restingHeight({ kind, x, z, size }) {
 }
 
 function add(mark, wait) {
-  const pool = poolFor(mark.kind, mark.x);
+  const pool = poolFor(mark.kind, mark.x, mark.z);
   if (pool.members.length === pool.room) {
     makeRoom(pool, pool.room * 2);
   }

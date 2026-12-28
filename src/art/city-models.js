@@ -1,11 +1,12 @@
 // The city models: houses, temples, statues, flags, ruins, riots and smoke.
-import { Color, Group, IcosahedronGeometry, SphereGeometry } from "three";
+import { BufferGeometry, Color, Group, IcosahedronGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
 import { brokenStoneLook, godShapes, goldenLook } from "./gods.js";
 import { SANDSTONE } from "./palette.js";
 import { addMesh, box, cylinder, material, paint, builtMaterial, placeShape, stamp } from "./shapes.js";
 import { world } from "./stage.js";
+import { homeOfGod } from "../gods/faith.js";
 import { lerp, TAU } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
@@ -35,6 +36,7 @@ export function animateCities(seconds, time) {
       }
       model.flag.visible = !city.held && !hatesKing(city);
       if (city.statue) {
+        standGod(model, homeOfGod(index));
         if (!model.st0.visible) {
           model.st0.visible = true;
           if (frameCount > 30) {
@@ -104,6 +106,26 @@ function brokenPieces() {
     );
   }
   return mergeGeometries(pieces);
+}
+
+// Puts a city's god on the plinth. A city can turn to another god, who comes from another city.
+function standGod(model, home) {
+  if (model.god === home) {
+    return;
+  }
+  model.god = home;
+  const god = godShapes(CITY_SPOTS[home].id);
+  const plinthDepth = Math.max(0.5, god.depth + 0.06);
+  const put = (mesh, shape) => {
+    mesh.geometry.dispose();
+    mesh.geometry = shape;
+  };
+  // A long god, like the cat, has a plinth that reaches further out from the wall.
+  model.st0.position.z = HALF_DEPTH + 0.55 + ((plinthDepth - 0.5) / 2) * 1.25;
+  put(model.plinth, box(0.62, 0.2, plinthDepth, SANDSTONE));
+  put(model.body, god.body);
+  put(model.head, god.head);
+  put(model.neck, god.neck);
 }
 
 export const DOCK_TOP = 0.2;
@@ -196,20 +218,17 @@ export function buildCities() {
     group2.position.set(1.25, 0, HALF_DEPTH + 0.55);
     group2.scale.setScalar(1.25);
     group.add(group2);
-    const god = godShapes(spot.id);
-    const plinthDepth = Math.max(0.5, god.depth + 0.06);
-    // A long god, like the cat, has a plinth that reaches further out from the wall.
-    group2.position.z += ((plinthDepth - 0.5) / 2) * 1.25;
-    addMesh(box(0.62, 0.2, plinthDepth, SANDSTONE), builtMaterial, 0, 0, 0, 0, group2);
-    addMesh(god.body, goldenLook, 0, 0, 0, 0, group2);
-    const mesh4 = addMesh(god.head, goldenLook, 0, 0, 0, 0, group2);
+    // The shapes are filled in by standGod.
+    const plinth = addMesh(new BufferGeometry(), builtMaterial, 0, 0, 0, 0, group2);
+    const body = addMesh(new BufferGeometry(), goldenLook, 0, 0, 0, 0, group2);
+    const head = addMesh(new BufferGeometry(), goldenLook, 0, 0, 0, 0, group2);
     // What only shows once somebody has hacked the head off: the raw stone, and the pieces at the god's feet.
     const damage = new Group();
     group2.add(damage);
     addMesh(brokenPieces(), builtMaterial, 0, 0, 0, 0, damage);
-    addMesh(god.neck, brokenStoneLook, 0, 0, 0, 0, damage);
+    const neck = addMesh(new BufferGeometry(), brokenStoneLook, 0, 0, 0, 0, damage);
     group2.visible = false;
-    return {
+    const model = {
       o: group,
       dock: buildDock(),
       x,
@@ -221,11 +240,16 @@ export function buildCities() {
       smoke,
       hot: 0,
       st0: group2,
-      head: mesh4,
+      plinth,
+      body,
+      head,
+      neck,
       damage,
       up: 0,
       wall: white,
     };
+    standGod(model, index);
+    return model;
   });
   for (const cityIndex of RIVERSIDE_CITIES) {
     const model = cityModels[cityIndex];
