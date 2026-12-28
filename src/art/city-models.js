@@ -1,6 +1,7 @@
 // The city models: houses, temples, statues, flags, ruins, riots and smoke.
 import { ConeGeometry, Group, IcosahedronGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { amunLook, amunShapes } from "./amun.js";
 import { BLUE, RED, SANDSTONE } from "./palette.js";
 import { addMesh, box, cylinder, material, paint, paintedMaterial, placeShape, stamp } from "./shapes.js";
 import { world } from "./stage.js";
@@ -309,13 +310,6 @@ export function buildCities() {
         box(0.3, 0.04, 0.05, "#fff", 0, 1.03, 0),
         box(0.2, 0.26, 0.03, "#fff", 0.16, 0.45, 0.17),
       ],
-      wst: [
-        box(0.16, 0.16, 0.15, "#fff", 0, 0.86, 0),
-        box(0.2, 0.06, 0.18, "#fff", 0, 1.02, 0),
-        box(0.09, 0.5, 0.05, "#fff", -0.055, 1.08, 0),
-        box(0.09, 0.5, 0.05, "#fff", 0.055, 1.08, 0),
-        box(0.05, 0.12, 0.05, "#fff", 0, 0.75, 0.09),
-      ],
       sai: [
         box(0.16, 0.17, 0.15, "#fff", 0, 0.86, 0),
         cylinder(0.1, 0.12, 0.12, "#fff", 0, 1.02, 0, 8),
@@ -355,22 +349,20 @@ export function buildCities() {
     group2.scale.setScalar(1.25);
     group.add(group2);
     addMesh(box(0.62, 0.2, 0.5, SANDSTONE), paintedMaterial, 0, 0, 0, 0, group2);
-    const mesh3 = addMesh(
+    // Amun of Thebes is modelled on a real statue. The other gods are still made of simple blocks.
+    const real = cityId === "wst" ? amunShapes() : null;
+    const statueLook = real ? amunLook() : look3;
+    const bodyShape =
+      real?.body ??
       mergeGeometries([
         box(0.13, 0.4, 0.16, "#fff", -0.1, 0.2, 0.02),
         box(0.13, 0.4, 0.16, "#fff", 0.1, 0.2, 0.02),
         box(0.36, 0.3, 0.2, "#fff", 0, 0.56, 0),
         box(0.08, 0.32, 0.1, "#fff", -0.23, 0.52, 0.03),
         box(0.08, 0.32, 0.1, "#fff", 0.23, 0.52, 0.03),
-      ]),
-      look3,
-      0,
-      0,
-      0,
-      0,
-      group2,
-    );
-    const mesh4 = addMesh(mergeGeometries(statueParts), look3, 0, 0, 0, 0, group2);
+      ]);
+    addMesh(bodyShape, statueLook, 0, 0, 0, 0, group2);
+    const mesh4 = addMesh(real?.head ?? mergeGeometries(statueParts), statueLook, 0, 0, 0, 0, group2);
     group2.visible = false;
     return {
       o: group,

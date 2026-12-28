@@ -93,11 +93,13 @@ export function animateTownsfolk(time) {
     }
     // On the west bank the gate opens on the fields, which are under water in the flood.
     const doorstep = z < riverZ(x) && !state.season ? 1.62 : 2.6;
+    // Nobody walks over the feet of a golden god.
+    const roundStatue = city.statue && doorstep > 2 ? 0.55 : 0;
     const people = Math.min(14, 3 + Math.floor(cities[index].size / 3));
     for (let i = 0; i < people && roomForMore(); i++) {
       const number = index * 31 + i;
       const load = [undefined, "basket", "breadBasket", undefined, "carriedStone"][number % 5];
-      const ahead = Math.min(doorstep, 1.6 + (i % 3) * 0.12);
+      const ahead = Math.min(doorstep, 1.6 + (i % 3) * 0.12) + roundStatue;
       if (i % 3 === 0) {
         // In and out of the gate.
         drawWalker(
