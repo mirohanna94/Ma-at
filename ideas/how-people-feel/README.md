@@ -60,6 +60,17 @@ a timid one asks if you will die too, a guarded one says there are lessons. What
 be strong, changes who they grow up to be. Built in the pull request
 (`src/rules/cat.js`, `src/text/cat.js`). A cat that gives away a poisoned supper was considered and dropped.
 
+## What your pharaoh would say
+
+Yousef's idea, 2026-12-28: the lines you can choose depend on who your pharaoh is, and your choices make them who they
+are. The first version is in the pull request (`src/rules/nature.js`), and so far only the cat's death uses it.
+
+- A pharaoh already had five hidden traits. Now what you do moves them. Two acts of mercy make them a step gentler, and
+  robbing the gods wears their faith away. A season in the temple brings some back.
+- Almost every pharaoh believes in the afterlife completely. Only one who has lost their faith can say "Nobody knows what
+  comes after", or "The high priests would tell you that Onion's in the Field of Reeds".
+- Still to do: go through the other scenes and write lines for each kind of pharaoh.
+
 ## Still to do
 
 - Yousef has not yet approved the pull request, or the lines each kind of person says.

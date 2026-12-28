@@ -1,6 +1,7 @@
 // The palace cat: a child brings it home, it gets into things, it grows old and is buried.
 import { note, queueScene } from "./chronicle.js";
 import { addLove, shiftTraits, writeInBook } from "./family.js";
+import { kingIsHarsh, kingsFaith, pullKing } from "./nature.js";
 import { pick, randInt, random } from "./random.js";
 import { state } from "./state.js";
 import {
@@ -9,7 +10,7 @@ import {
   CAT_IN_KITCHEN,
   CAT_NAMES,
   CAT_STAYS,
-  DEATH_ANSWERS,
+  COMFORT,
   DISHES,
   FOLLOWED_ME,
   GRIEF,
@@ -18,6 +19,8 @@ import {
   LOVES,
   NO_CAT,
   SERVANTS_DO_IT,
+  STRONG,
+  TRUTH,
   WHERE,
 } from "../text/cat.js";
 
@@ -88,24 +91,36 @@ function griefOf({ tr: [fear, harshness, doubt, , guard] }) {
               : "gentle";
 }
 
+// The three things this king would say. What he chooses also pulls on who he is.
+function kingsAnswers() {
+  const faith = kingsFaith();
+  return {
+    truth: { ...TRUTH[faith], pull: [0, 0, { faithful: -0.5, unsure: 0, doubting: 0.5 }[faith], 0, -0.5] },
+    comfort: { ...COMFORT[faith], pull: [0, -0.5] },
+    strong: kingIsHarsh() ? { ...STRONG.harsh, pull: [0, 0.5] } : { ...STRONG.gentle, pull: [0, 0] },
+  };
+}
+
 // What the king says about death stays with the child.
 function childGrieves(cat, child, buries) {
-  const grief = GRIEF[griefOf(child)];
+  const nature = griefOf(child);
+  const grief = GRIEF[nature];
   queueScene({
     who: "kid" + state.kids.indexOf(child),
     mood: "hurt",
     text: fill(grief.q, cat),
-    opts: Object.keys(DEATH_ANSWERS).map((kind) => ({
-      t: fill(DEATH_ANSWERS[kind], cat),
+    opts: Object.entries(kingsAnswers()).map(([kind, { say, replies = {}, pull }]) => ({
+      t: fill(say, cat),
       f: () => {
-        const { r: reply, tr: changes, love, book } = grief[kind];
-        shiftTraits(child, ...changes);
-        addLove(child, love);
-        writeInBook(child, book);
-        const mood = love > 0 ? "calm" : "hurt";
+        const answer = { ...grief[kind], ...replies[nature] };
+        pullKing(pull);
+        shiftTraits(child, ...answer.tr);
+        addLove(child, answer.love);
+        writeInBook(child, answer.book);
+        const mood = answer.love > 0 ? "calm" : "hurt";
         return buries
-          ? { mood, text: fill(reply + " ... " + WHERE, cat), opts: burials(cat, child) }
-          : { mood, text: fill(reply, cat) };
+          ? { mood, text: fill(answer.r + " ... " + WHERE, cat), opts: burials(cat, child) }
+          : { mood, text: fill(answer.r, cat) };
       },
     })),
   });
