@@ -3,6 +3,7 @@ import { seenByPrince } from "./as-a-child.js";
 import { ask, enough } from "./asking.js";
 import { hearLater } from "./hear-later.js";
 import { childrenAtHome } from "./events.js";
+import { edfuOptions, refusesAnother, tooSoonForAnother } from "./hathor.js";
 import { sendOnJourney } from "./journeys.js";
 import { clamp } from "../lib/maths.js";
 import { heldCity, marching } from "../invasion/enemies.js";
@@ -585,6 +586,9 @@ export function visit(who) {
             {
               t: "We could have another child.",
               f: () => {
+                if (tooSoonForAnother()) {
+                  return refusesAnother();
+                }
                 state.TK.baby = 1;
                 if (random() < (state.king.age > 46 ? 0.45 : 0.75)) {
                   state.due = state.turn + 3;
@@ -601,6 +605,7 @@ export function visit(who) {
             },
           ]
         : []),
+      ...edfuOptions(),
       {
         t: "Is there anyone in this house I should fear?",
         f: () =>
