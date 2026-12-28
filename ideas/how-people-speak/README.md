@@ -64,10 +64,10 @@ Take the manner and never the sentences, since most of the modern translations a
 
 ## Where the rewrite stands
 
-| Scenes                                                                      | Where                                                                                                                   |
-| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Every matter, the quiet visits and the plots                                | Done, `src/matters/`                                                                                                    |
-| Feelings, staff, taster, cat, children, family, marriage                    | Done in [PR 11](https://github.com/mirohanna94/Ma-at/pull/11)                                                           |
-| The doctor, the river, temples, trade, war, advisers, what you leave behind | Done in [PR 12](https://github.com/mirohanna94/Ma-at/pull/12)                                                           |
-| Audiences and the court                                                     | Being done: `src/events/audiences.js`, `court-events.js`, `night.js`, `journeys.js`, `src/text/gossip.js`, `stories.js` |
-| City visits and what cities say                                             | Being done with the deeper cities                                                                                       |
+| Scenes                                                                      | Where                                                                                                                                        |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every matter, the quiet visits and the plots                                | Done, `src/matters/`                                                                                                                         |
+| Feelings, staff, taster, cat, children, family, marriage                    | Done in [PR 11](https://github.com/mirohanna94/Ma-at/pull/11)                                                                                |
+| The doctor, the river, temples, trade, war, advisers, what you leave behind | Done in [PR 12](https://github.com/mirohanna94/Ma-at/pull/12)                                                                                |
+| Audiences and the court                                                     | Done, with questions that go on: `src/events/audiences.js`, `court-events.js`, `night.js`, `journeys.js`, `src/text/gossip.js`, `stories.js` |
+| City visits and what cities say                                             | Being done with the deeper cities                                                                                                            |

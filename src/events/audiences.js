@@ -1,4 +1,5 @@
 // What happens when you call an official or a child in to talk.
+import { ask, enough } from "./asking.js";
 import { childrenAtHome } from "./events.js";
 import { sendOnJourney } from "./journeys.js";
 import { clamp } from "../lib/maths.js";
@@ -9,6 +10,7 @@ import { visitDoctor } from "../rules/doctor.js";
 import { FACTION_LEADER, FACTIONS } from "../rules/factions.js";
 import { heirsAlive } from "../rules/family.js";
 import { everyone, followPerson, loyaltyShown, remarkFrom, spyFindings } from "../rules/feelings.js";
+import { cheerEveryone } from "../rules/moods.js";
 import { nameHeir, talkWithChild, whoIsFavoured } from "../rules/heirs.js";
 import { closeVineyards, oathProgress } from "../rules/king.js";
 import { studyMenu } from "../rules/learning.js";
@@ -23,7 +25,7 @@ import { visitTrader } from "../rules/trade.js";
 import { enemyStrength, warCouncil } from "../rules/war.js";
 import { forecastHarvest, grainEaten } from "../rules/work.js";
 import { CITIES } from "../text/cities.js";
-import { GOSSIP } from "../text/gossip.js";
+import { GOSSIP, HOW_THEY_KNOW } from "../text/gossip.js";
 import { COURT, FACTION_NAMES, GREETINGS } from "../text/people.js";
 import { SCRIBE_STORIES } from "../text/stories.js";
 
@@ -35,12 +37,14 @@ export function factionAsks(faction) {
     mood: "calm",
     text:
       official.n +
-      " has asked to see you, and asked again. " +
+      " has asked to see you, my lord, and this is the second time this season. " +
       {
-        priests: "He says the god is asking, too.",
-        army: "He asked politely. He is not a polite man.",
-        gov: "He has been sitting outside for eleven days. He brought a cushion.",
-        family: "She said to tell you that she is asking as a wife, and then that she is asking as a queen.",
+        priests:
+          "He told me that he was asking on behalf of the god as well, and I didn’t know what to answer to that.",
+        army: "He was very polite about it, which isn’t like him, and I’ve been uneasy about it since he left.",
+        gov: "He’s been sitting outside my door for eleven days, and he’s brought a cushion with him, so I don’t think that he means to go home.",
+        family:
+          "She said to tell you that she is asking as a wife, and if that wasn’t enough, then that she is asking as a queen.",
       }[faction],
     opts: [
       {
@@ -77,7 +81,26 @@ function courtGossip(who, about) {
   const liar = ownFaction
     ? ownFaction === about || (state.fac[ownFaction].L < 34 && nature.honest < 0.75)
     : random() > 0.62 + nature.honest * 0.35 + state.candor * 0.25;
-  return GOSSIP[about][liar ? (ownFaction === about ? 0 : clamp(2 - level, 0, 2)) : level];
+  return {
+    mood: "calm",
+    text: GOSSIP[about][liar ? (ownFaction === about ? 0 : clamp(2 - level, 0, 2)) : level],
+    // Somebody who made it up has less to say about where they heard it.
+    opts: [
+      ask("How do you come to know that?", pick(HOW_THEY_KNOW[liar ? "liar" : "honest"]), {
+        mood: liar ? "afraid" : "calm",
+        opts: [
+          ask(
+            "And what would you do about it?",
+            level && !liar
+              ? "I wouldn’t accuse anybody yet, because if you’re wrong they’ll all be frightened, and frightened people talk to each other. I’d ask Senu to watch for a week or two, and I’d be a little kinder than usual in the meantime."
+              : "Nothing at all for the moment. I’d only remember who told you, and see whether it turned out to be true.",
+          ),
+          enough(),
+        ],
+      }),
+      enough("Thank you. I’ll keep it in mind."),
+    ],
+  };
 }
 
 export function visit(who) {
@@ -129,7 +152,24 @@ export function visit(who) {
           oathProgress("offer");
           return {
             mood: "pleased",
-            text: "Bread, beer, geese, cloth. The smoke went straight up. That’s good. It doesn’t always.",
+            text: "We laid out the bread and the beer, Pharaoh, and the geese, and four lengths of good cloth, and when we lit the fire the smoke went straight up. I’ve seen it lie along the ground like a dog that doesn’t want to be called, so I was glad.",
+            opts: [
+              ask(
+                "What becomes of the food afterwards?",
+                "The god takes what he wants of it, which is the part that can’t be seen, and then the priests eat the rest, and their families after them, and then it goes out of the back door to whoever is standing there. I’ve known people who were shocked to hear it. I think that he’d be more shocked if we threw it away.",
+                {
+                  opts: [
+                    ask(
+                      "See that the back door gets the larger part this time.",
+                      "The younger priests won’t be pleased, Pharaoh, but they’re supposed to be hungry before a festival, so it’ll do some of them good. I’ll stand at the door myself.",
+                      { does: () => cheerEveryone(1) },
+                    ),
+                    enough("That seems a good arrangement."),
+                  ],
+                },
+              ),
+              enough("I’m glad that he was pleased."),
+            ],
           };
         },
       },
@@ -143,11 +183,24 @@ export function visit(who) {
           return {
             mood: "calm",
             text: {
-              low: "The steps at Aswan are cold and the ibis left early. It will be a thin year. Store what you can, and fill the god’s tables while there is something to fill them with.",
-              fair: "The river is asleep and breathing evenly. Expect what your father expected.",
-              good: "She will come up smiling, Pharaoh. Tell your men to build bigger bins.",
-              over: "I have seen the marks, and I don’t like them. She is coming up angry. Mend your dykes.",
+              low: "I’m told that the steps at Aswan are cold, Pharaoh, and that the ibis have left earlier than they should. I believe that the river will be low, and that it’ll be a thin year. I’d store whatever you can, and I’d fill the god’s tables while there’s still something to fill them with.",
+              fair: "Everything looks as it did in most of your father’s years, Pharaoh. I’ve read the marks twice, because I was hoping for something more interesting to tell you. You may expect a fair flood and an ordinary harvest, and I’d be grateful for it.",
+              good: "I haven’t seen the signs so good since I was a boy, Pharaoh. I believe that the river will come up gently and stay for as long as it’s wanted, and I’d tell your people now to build more bins than they think they’ll need.",
+              over: "I’ve seen the marks, Pharaoh, and I don’t like them. When it begins this early, it usually means that the river will come too high, and in my grandfather’s time it took whole villages. I’d have every dyke mended before anything else is done.",
             }[next],
+            opts: [
+              ask(
+                "How sure are you?",
+                angry
+                  ? "I’m as sure as the god allows me to be. He’s been rather quiet with us lately. I believe that it’s because he hasn’t felt himself to be much in your thoughts."
+                  : "There are three of us who read the marks, Pharaoh, and we write down what we think before we talk to each other. This year all three said the same. We’ve all three been wrong before, and that was a bad year, and I still pray about it.",
+              ),
+              ask(
+                "What do you look for, when you read them?",
+                "Chiefly I look at the marks on the stair at Aswan, Pharaoh, and at what was written beside them in other years, as far back as anybody has written it. Then there are the birds, and the colour of the water. People like to hear about the birds, but it’s mostly the stair.",
+              ),
+              enough(),
+            ],
           };
         },
       },
@@ -162,16 +215,24 @@ export function visit(who) {
           recordDeed("prayed", 1);
           return {
             mood: "pleased",
-            text: "Take off your sandals, then. In here you’re nobody’s pharaoh. Most of them cry on the second day.",
+            text: "Then you’ll need to take off your sandals, and I’ll have a room swept for you. You’ll get up in the dark and wash in cold water with the rest of us, and nobody will bow to you, because they’ll be looking at him. I should tell you that people often weep on the second day. They’re not usually able to say what it’s about.",
+            opts: [
+              ask(
+                "Did you, when you first came?",
+                "I was nine years old, Pharaoh, and my mother had left me at the gate with a loaf. I cried on the first day and on the second one, and on the third they let me carry the lamp in, and I saw his face. I’ve been carrying it in ever since, one way or another.",
+              ),
+              ask(
+                "What should I say to him?",
+                "Most people begin by telling him what they’d like, Pharaoh, and he’s used to that. But when it’s been quiet for long enough, you’ll find that you’ve begun to tell him what you’ve done. I’d stay until then.",
+              ),
+              enough("Show me the room."),
+            ],
           };
         },
       },
       {
         t: "Tell me about the commander.",
-        f: () => ({
-          mood: "calm",
-          text: courtGossip("priest", "army"),
-        }),
+        f: () => courtGossip("priest", "army"),
       },
     ];
   }
@@ -196,7 +257,29 @@ export function visit(who) {
           state.king.tr[0] = clamp(state.king.tr[0] - 1, 0, 3);
           return {
             mood: "pleased",
-            text: "You were terrible with the bow. They loved it. They’ll follow a pharaoh who misses and tries again.",
+            text: "I’ll be honest with you, Pharaoh, because there were four hundred witnesses. You were terrible with the bow. But you stayed out in the sun until you’d hit the thing, and you carried your own water, and I heard them telling the ones who’d been on guard about it. They’ll follow somebody who misses and goes on trying.",
+            opts: [
+              ask(
+                "Which of them should I remember?",
+                "There’s a boy from Hardai called Pentu, who lent you his arm guard and didn’t say that it was the only one he had. His arm’s in a bad way now. He’s asked me not to mention it, and I’ve told him that I wouldn’t.",
+                {
+                  opts: [
+                    ask(
+                      "Give it back to him, and have him sit with me at supper.",
+                      "He’ll be sick with fright, Pharaoh, and he’ll be telling it to his grandchildren. I’ll make sure that he’s washed. By tomorrow they’ll all be lending you things.",
+                      { mood: "pleased", does: () => shiftLoyalty("army", 3) },
+                    ),
+                    enough("Then I’ll pretend that I don’t know."),
+                  ],
+                },
+              ),
+              ask(
+                "How do I get better with the bow?",
+                "You hold your breath when you let go of it, Pharaoh, as if you were afraid of being told off. Shoot forty every morning and think about your breakfast. That’s what my father told me, and he never hit anything either, but he looked very well.",
+                { mood: "pleased" },
+              ),
+              enough("I’m going to go and lie down."),
+            ],
           };
         },
       },
@@ -209,16 +292,27 @@ export function visit(who) {
           shiftLoyalty("army", 19);
           return {
             mood: "pleased",
-            text: "They’ll be wearing it by tonight, every bit of it, all at once.",
+            text: "They’ll be wearing it by tonight, Pharaoh, all of it at once, and they’ll go and stand wherever they’re most likely to be seen. I’m grateful to you. They’ve been watching the priests go about in new linen, and it’s been making them thoughtful.",
+            opts: [
+              ask(
+                "And what about the men under them?",
+                "They’ll have a drink out of it, Pharaoh, if they’ve a decent captain. Most of them don’t expect gold. They’d like to be paid on the day when they were told that they’d be paid, and to be told the truth when they won’t be.",
+              ),
+              ask(
+                "Is there a captain who shouldn’t have had any?",
+                state.fac.army.plot > 22
+                  ? "I’d rather not say anything against my own captains. They’re all very loyal. I’d have told you if there was one who wasn’t, and I haven’t told you, so there can’t be."
+                  : "There’s one who’ll lose it at dice before morning, Pharaoh, and I gave him the smallest piece. He’s the best of them in a fight, and I’ve never understood why the two should go together.",
+                { mood: state.fac.army.plot > 22 ? "afraid" : "calm" },
+              ),
+              enough("Let them enjoy it."),
+            ],
           };
         },
       },
       {
         t: "What do you hear about the governors?",
-        f: () => ({
-          mood: "calm",
-          text: courtGossip("general", "gov"),
-        }),
+        f: () => courtGossip("general", "gov"),
       },
     ];
   }
@@ -237,8 +331,25 @@ export function visit(who) {
           return {
             mood: poorFlood ? "angry" : "hurt",
             text: poorFlood
-              ? "From this year, great lord? This one? I’ll have to take it off their tables with my own hands."
-              : "You will have it. I’ll explain it to them somehow.",
+              ? "You’re asking for it this year, great lord, after such a flood? They’ve put aside what they need for seed, and nothing else. If I’m to bring you more, then I’ll have to go into their houses and take it off the table, and I’ll have to look at them while I do it."
+              : "You’ll have it, great lord. I’ll go round to them myself, because it’s worse when it comes in a letter. They’ll want to know what it’s for, and I’d be glad to be able to tell them something.",
+            opts: [
+              ask(
+                "Tell them that it’s for the storehouse, against a bad year.",
+                "That’s a reason that they can understand, great lord, because they do the same thing themselves with a jar under the bed. They’ll ask whether they’ll be given it back when the bad year comes. I’ll tell them that you’ve said so.",
+                { does: () => shiftLoyalty("gov", 2) },
+              ),
+              ask(
+                "Take it from those who have the most.",
+                "Those are the ones who’ll have me to dinner afterwards, great lord, and tell me about it for the whole evening. But you’re right that they won’t miss it. I’ll start with my own cousin.",
+                { does: () => cheerEveryone(1) },
+              ),
+              ask(
+                "They don’t need a reason.",
+                "No, great lord. They’ll make one up for themselves, then, and somebody will send me a copy of it.",
+                { mood: "hurt", does: () => cheerEveryone(-2) },
+              ),
+            ],
           };
         },
       },
@@ -252,7 +363,22 @@ export function visit(who) {
           recordDeed("gave", 1);
           return {
             mood: "pleased",
-            text: "The pharaoh does not need to say that twice.",
+            text: "That’s very generous, great lord. I’d come here with a speech about how hard it’s been for us, and you’ve left me with nothing to complain of. I hardly know what to do with my hands.",
+            opts: [
+              ask(
+                "Give me the speech anyway.",
+                "It began with the locusts, great lord, and it went on to the state of the road at Hardai, and there was a part in the middle about an old man and his ox that I was rather proud of. The ox was true. The old man was my father-in-law, and he’s quite well off.",
+                { mood: "pleased", does: () => shiftLoyalty("gov", 2) },
+              ),
+              ask(
+                "How much of it will reach the villages?",
+                state.pers.governor.honest < 0.45
+                  ? "All of it, great lord, or very nearly all. There are costs, of course. Somebody has to carry it, and somebody has to write down that it was carried."
+                  : "I’d like to say all of it, great lord, and I’ll say most. Some of my own people have large families and quick fingers. If you’d send a scribe with me to count, then I could blame him for it, and more would get there.",
+                { mood: state.pers.governor.honest < 0.45 ? "afraid" : "calm" },
+              ),
+              enough("Then go home and enjoy it."),
+            ],
           };
         },
       },
@@ -263,16 +389,35 @@ export function visit(who) {
           state.dyke = clamp(state.dyke + 0.12, 0, 1);
           return {
             mood: "calm",
-            text: "Nobody asks that. Rope, great lord. Rope and buckets, and for someone to look at the sluice at Hardai before it goes.",
+            text: "I don’t remember being asked that before, great lord. They need rope, and they need buckets, because they’ve been mending both with grass. And I’d be easier in my mind if somebody who understood such things would look at the sluice at Hardai, since there are three villages underneath it.",
+            opts: [
+              ask(
+                "I’ll have somebody look at it. What happens if it goes?",
+                "It went once in my grandmother’s time, great lord, at night. She was put on a roof with a goat, and she was there for two days, and she couldn’t bear the smell of goat for the rest of her life. She lost two brothers. That’s how I know which sluice it is.",
+                { does: () => (state.dyke = clamp(state.dyke + 0.03, 0, 1)) },
+              ),
+              ask(
+                "Why has nobody told me before now?",
+                "I did write, great lord. I believe that it was put into a letter about something else, and that it came after the greetings and the part about the festival. We’re taught to put the bad news near the end, where it’ll give the least offence, and I’m afraid that people stop reading.",
+                {
+                  opts: [
+                    ask(
+                      "From now on, put it at the beginning.",
+                      "Before the greetings, great lord? I’ll have to explain that to my scribe. He’ll think that I’ve quarrelled with you.",
+                      { mood: "pleased", does: () => shiftLoyalty("gov", 2) },
+                    ),
+                    enough("I’ll try to read to the end."),
+                  ],
+                },
+              ),
+              enough("They’ll have the rope."),
+            ],
           };
         },
       },
       {
         t: "Tell me about Thebes.",
-        f: () => ({
-          mood: "calm",
-          text: courtGossip("governor", "priests"),
-        }),
+        f: () => courtGossip("governor", "priests"),
       },
     ];
   }
@@ -282,7 +427,8 @@ export function visit(who) {
     const heirs = heirsAlive();
     const heirName = state.heir == null ? "" : state.kids[state.heir].n;
     if (!children.length && !children2.length) {
-      answer.text = "It’s very quiet in here, isn’t it? You can hear the ducks.";
+      answer.text =
+        "It’s very quiet in here now, isn’t it? I used to long for it to be quiet, and now I leave the shutters open so that I can hear the ducks.";
     }
     answer.opts = [
       ...(children.length
@@ -293,8 +439,9 @@ export function visit(who) {
                 mood: "pleased",
                 text:
                   children.length > 1
-                    ? "All of you in one room? I’ll hide the good cups. Who do you want to sit by?"
-                    : children[0].n + " has been waiting outside the door this whole time. Come in, then.",
+                    ? "All of you in one room? I’ll put the good cups away first, and then I’ll go and tell them, because they won’t believe it if it comes from a servant. Whom would you like to sit beside?"
+                    : children[0].n +
+                      " has been outside that door since you came in, breathing very loudly so that we’d notice. Shall I say that you’ve got time?",
                 opts: children.map((child) => ({
                   t: child.n + ".",
                   sub: (child.f ? "Daughter" : "Son") + ", " + child.age,
@@ -319,8 +466,10 @@ export function visit(who) {
               f: () => ({
                 mood: "calm",
                 text: heirName
-                  ? "You said " + heirName + ". In front of everyone. Have you changed your mind?"
-                  : "You haven’t said a name yet. People have noticed. The children have noticed.",
+                  ? "You’ve already said that it would be " +
+                    heirName +
+                    ", and you said it in front of everybody, and the others have been trying ever since not to look as if they minded. Have you changed your mind?"
+                  : "You haven’t given anybody a name yet, and people have begun to ask me about it when they think that they’re being clever. The children have noticed as well. They’ve grown very polite to each other, and I don’t like it.",
                 opts: [
                   ...heirs
                     .filter((item) => state.heir !== state.kids.indexOf(item))
@@ -353,7 +502,7 @@ export function visit(who) {
               t: "One of them should go and see the country.",
               f: () => ({
                 mood: "afraid",
-                text: "I knew you’d say that one day. Which one? You know that you can’t see them when they’re out there. And if something happens to you while they’re gone, they’re a long way from the chair.",
+                text: "I knew that you’d say so one day, and I’ve been hoping that it would be next year. Which of them were you thinking of? You do know that you won’t be able to see them for as long as they’re gone. And if something were to happen to you in the meantime, they’d be a very long way from the chair.",
                 opts: [
                   ...children
                     .filter((child) => child.age >= 13)
@@ -380,7 +529,33 @@ export function visit(who) {
           shiftLoyalty("family", 14);
           return {
             mood: "pleased",
-            text: "You used to be funny, you know. There it is. I knew it was in there.",
+            text: "You haven’t sat down in here without wanting something for longer than I like to count. Put your feet up. You used to make me laugh so much that people would knock on the wall, do you remember that? You’d never have thought then that somebody would write down everything that you said.",
+            opts: [
+              ask(
+                "What did I use to say?",
+                "You did the old high priest falling asleep during his own prayer. You did it at your father’s table, with the high priest sitting there, and your father had to pretend that he’d swallowed a bone. Go on, do it now. There’s nobody here but me.",
+                {
+                  mood: "pleased",
+                  opts: [
+                    ask(
+                      "Do it.",
+                      "There, that’s it exactly, with the lip. Oh, I’ve missed that. I was beginning to think that they’d carved over it.",
+                      { mood: "pleased", does: () => shiftLoyalty("family", 2) },
+                    ),
+                    ask(
+                      "I don’t think that I remember how.",
+                      "Then we’ll sit here until you do. I’m in no hurry, and I’ve told them all that you’re asleep.",
+                    ),
+                  ],
+                },
+              ),
+              ask(
+                "Are you happy here?",
+                "I’m asked whether I’m well, and whether I’m pleased, and whether I’ve everything that I need, and I believe that you’re the first person in a year to ask me that. I’m happy tonight. I’d have to think about the others.",
+                { does: () => shiftLoyalty("family", 2) },
+              ),
+              enough("Don’t say anything for a while."),
+            ],
           };
         },
       },
@@ -398,8 +573,8 @@ export function visit(who) {
                   mood: "pleased",
                   text:
                     state.king.age > 46
-                      ? "At our age? They’ll say the god did it. ... All right. Yes. Why not?"
-                      : "Another one? You’ve seen the ones we’ve got. ... Yes. All right. Yes.",
+                      ? "At our age? They’ll say that the god had a hand in it, and I’ll have to keep a straight face for nine months. But I’ve been thinking about it as well, if you want to know. Yes. Let’s see what happens."
+                      : "Another one? You’ve met the ones that we’ve got, and you’re asking me for more of them. I was only saying to the nurse this morning that the house was too quiet, and she gave me a very strange look. Yes, I’d like that.",
                 };
               },
             },
@@ -407,21 +582,30 @@ export function visit(who) {
         : []),
       {
         t: "Is there anyone in this house I should fear?",
-        f: () => ({
-          mood: state.fac.family.L < 36 ? "calm" : "afraid",
-          text:
-            state.fac.family.L < 36
-              ? "In this house? What a thing to ask me."
-              : courtGossip("vizier", "family"),
-        }),
+        f: () =>
+          state.fac.family.L < 36
+            ? {
+                mood: "calm",
+                text: "In this house? I don’t know what’s made you ask me that, or why you’d think that I’d be the one to tell you. You might begin by asking yourself when you last sat down to supper with us.",
+                opts: [
+                  ask(
+                    "You’re right. I’ll come tonight.",
+                    "Then come, and don’t send somebody at the last minute to say that you’ve been kept. I’ll tell them that there’ll be one more, and I won’t tell them who, in case.",
+                    { does: () => shiftLoyalty("family", 6) },
+                  ),
+                  ask("That isn’t an answer.", "No, it isn’t. I noticed that as well.", {
+                    mood: "hurt",
+                    does: () => shiftLoyalty("family", -3),
+                  }),
+                ],
+              }
+            : { ...courtGossip("vizier", "family"), mood: "afraid" },
       },
     ];
   }
   if (who === "vizier") {
-    answer.text = "Pharaoh. I have the accounts, and I have the other accounts.";
-    if (state.season !== 2) {
-      state.season === 1;
-    }
+    answer.text =
+      "I’ve brought the accounts with me, my lord, and I’ve also brought the ones that I keep for myself, which aren’t so tidy, but which I believe. Where would you like to begin?";
     const eaten = grainEaten();
     answer.opts = [
       {
@@ -432,16 +616,31 @@ export function visit(who) {
           return {
             mood: spare < 10 ? "afraid" : "calm",
             text:
-              "We hold " +
+              "We have " +
               state.grain +
-              " and we eat " +
+              " in the storehouse, my lord, and we’ll eat " +
               eaten +
-              " this season as you have them placed. " +
+              " of it this season, with the people working where you’ve put them. " +
               (state.season === 2
-                ? "I expect about " + harvest + " to come in."
+                ? "I expect that the harvest will bring in about " +
+                  harvest +
+                  ", although I’d never say so in front of a farmer."
                 : spare < eaten
-                  ? "After that I start counting mice."
-                  : "After that we still have a roof full."),
+                  ? "I’ve worked out what happens after that, and I didn’t sleep very well last night."
+                  : "We’ll still have a good deal left at the end of it, and I must say that I like walking past the door."),
+            opts: [
+              ask(
+                "What would you do, if it were left to you?",
+                spare < 10
+                  ? "I’d send more people to the fields today, my lord, and I’d ask at the harbour what they want for a boatload of wheat, before they hear that we need it. They’re quick at hearing. The price goes up when they see me coming with my list."
+                  : "I’d keep a season’s worth put by, and I’d spend what was left over on something that people could see, my lord. They like to know that there’s grain in there, but it’s hard to be fond of a storehouse.",
+              ),
+              ask(
+                "How sure are you of the count?",
+                "I counted it myself, my lord, with my own stick, and I had the doors shut while I did it. I used to take other people’s word for it. Then one year I leaned on a sack of wheat, and it was sand.",
+              ),
+              enough(),
+            ],
           };
         },
       },
@@ -454,7 +653,7 @@ export function visit(who) {
                 closeVineyards(0);
                 return {
                   mood: "pleased",
-                  text: "I’ll send word. They’ll be planting before you’ve finished the sentence.",
+                  text: "I’ll send word to them today, my lord, although I believe that they’ll know before my letter gets there. There was a gardener listening at the window, and I saw him begin to run.",
                 };
               },
             },
@@ -468,7 +667,7 @@ export function visit(who) {
                   closeVineyards(1);
                   return {
                     mood: "afraid",
-                    text: "All of them? It’ll be quiet at the harbour, Pharaoh. For about a week.",
+                    text: "You mean all of them, my lord? Then I’ll see to it. I ought to say that it’ll be very quiet at the harbour for about a week, and that after that people will have found out how to make it at home, and it’ll be worse, and nobody will be paying us for it.",
                   };
                 },
               },
@@ -483,7 +682,7 @@ export function visit(who) {
           state.scarab = 1;
           return {
             mood: "calm",
-            text: "Green stone, with the spell on the belly. I won’t ask what it’s for. People usually know.",
+            text: "I’ll have it cut from green stone, my lord, with the spell on the underside, where it’ll lie against the heart and ask it not to speak against you. The man who makes them has never asked anybody what it was for. He says that he can tell a good deal from how they ask what it costs.",
           };
         },
       },
@@ -499,7 +698,7 @@ export function visit(who) {
           return {
             mood: "calm",
             text:
-              "If I may say it quietly: " +
+              "Since there’s nobody else in the room, my lord, I’ll tell you what I’ve been thinking about. " +
               GOSSIP[faction][state.fac[faction].plot > 40 ? 2 : state.fac[faction].L < 45 ? 1 : 0],
           };
         },
@@ -512,7 +711,28 @@ export function visit(who) {
           recordDeed("just", 1);
           return {
             mood: "pleased",
-            text: "I’ll weigh the weights. You would be surprised how often nobody has.",
+            text: "I’ll go round them all, my lord, and I’ll begin by weighing the weights. People check the grain, and they check each other, and hardly anybody thinks to check the stone on the other side of the scale. I found one once that had been hollowed out and filled with wax.",
+            opts: [
+              ask(
+                "Whose was it?",
+                "It belonged to a man whom everybody praised for his honesty, my lord. There was to be a feast for him. I was very young, and I didn’t know whether to say anything before the meat or after it, and in the end I said it during, and nobody has been keen to sit beside me at a feast since.",
+              ),
+              ask(
+                "What should be done with those who cheat?",
+                "I’d have the false weight hung over their own door, my lord, where their neighbours can see it. It costs nothing, and nobody is hurt, and I’ve known a man to move to another city because of it.",
+                {
+                  opts: [
+                    ask(
+                      "Do that, then.",
+                      "I’ll have some hooks made, my lord. I hope that we shan’t need very many of them.",
+                      { does: () => cheerEveryone(1) },
+                    ),
+                    enough("Let me think about it."),
+                  ],
+                },
+              ),
+              enough("Let me know what you find."),
+            ],
           };
         },
       },
@@ -523,8 +743,8 @@ export function visit(who) {
     const factions = FACTIONS.filter((faction) => state.fac[faction].exposed);
     answer.mood = "calm";
     answer.text = factions.length
-      ? "I have a name, and I have where they sleep. You only have to nod."
-      : "Nobody saw me come in. Where should I look?";
+      ? "I know who it is now, Pharaoh, and I know where they sleep and who sits outside the door. I haven’t done anything about it, because I wanted to hear from you first what you’d like done."
+      : "I came in through the kitchens, Pharaoh, and as far as I know nobody saw me but the cat. I’ve nothing new to tell you yet, so I’d like to know where you want me to look.";
     answer.opts = [
       ...factions.map((faction) => ({
         t:
@@ -541,19 +761,21 @@ export function visit(who) {
               mood: "afraid",
               text: {
                 priests:
-                  "There’s bronze under the temple floor, and it isn’t for bells. Padiamun has a list of who gets which province after you.",
-                army: "Yuput has asked three captains what they would do if the pharaoh fell ill. Two of them said the right thing. The third one got a new horse.",
-                gov: "The governors have sworn something to each other on a jar of beer and a dead goose. It was about you, and it was not a toast.",
-                family: "There’s a cup, Pharaoh. It looks just like yours. It has been practising on dogs.",
+                  "There’s a store of bronze under the temple floor, Pharaoh, and I had a look at it while they were singing. It’s been made into axes. Padiamun also has a list, which I’ve read, of who’s to be given which province, and it begins with the words “after the burial”. I looked to see whose burial it was, and it’s yours.",
+                army: "I’ve been following Yuput, Pharaoh. In the past month he’s sat down with three of his captains, one at a time, and asked each of them what he’d do if you were to fall ill. Two of them said that they’d send for the doctor. The third said that it would depend on who was giving the orders by then, and a week later somebody gave him a horse.",
+                gov: "The governors met at an inn, Pharaoh, and told the landlord that they’d come for the fishing. They hadn’t brought any lines. I was the one who carried in the goose, and I saw them put their hands on the table, one on top of another, and swear that whatever happened to you, none of them would ask the others about it.",
+                family:
+                  "I’ve found a cup in the women’s house, Pharaoh, which has been made to look exactly like yours, down to the chip in the rim. Two of the dogs in that courtyard have died since the new moon, and I don’t believe that it was the heat. Somebody in there has been trying to find out how much it takes.",
               }[faction],
+              opts: whatToDo(faction),
             };
           }
           return {
             mood: "calm",
             text:
               faction2.L < 42
-                ? "No knives. But I listened for a week and heard no one say anything kind about you."
-                : "I sat in the dark for nine nights and learned who snores. There’s nothing there.",
+                ? "I listened for a week, Pharaoh, and I don’t believe that anybody there means to do you any harm. But I ought to tell you that in all that time I didn’t hear one of them say a kind thing about you. I kept hoping that I would, so that I’d have something to bring you."
+                : "I’ve sat in the dark for nine nights, Pharaoh, and I can tell you who snores, and who gets up to eat, and who’s in love with the wrong person. None of it’s about you. I believe that you can leave them alone, and I’d be glad to sleep in a bed again.",
           };
         },
       })),
@@ -569,16 +791,16 @@ export function visit(who) {
                   ? {
                       mood: "calm",
                       text:
-                        "I make them a " +
+                        "I’d say that they were about a " +
                         clamp(state.foe + pick([-1, 1]), 1, 5) +
-                        ". More or less. My man didn’t get as close as I’d have liked.",
+                        ", Pharaoh. I’d like to be surer of it than I am, because the man whom I sent didn’t get as close as I’d asked him to, and he didn’t want to talk about why.",
                     }
                   : {
                       mood: "calm",
                       text:
                         "They’re a " +
                         state.foe +
-                        ". My man’s cooking for them now, so if it comes to a fight, you’ll know what they’re about to do before they do it.",
+                        ", Pharaoh, and I’m sure of it, because my man has been taken on there as a cook, and he knows how many bowls he fills. If it should come to a fight, then he’ll hear what they mean to do at breakfast, and you’ll know of it before they’ve done it.",
                     };
               },
             },
@@ -588,7 +810,7 @@ export function visit(who) {
         t: "Find out where someone really stands.",
         f: () => ({
           mood: "calm",
-          text: "Give me a name. I’ll be their shadow for a week.",
+          text: "Give me a name, Pharaoh, and I’ll go wherever they go for a week. People are careful about what they say to you, but they’re not nearly so careful about whom they have supper with.",
           opts: [
             {
               t: "Somebody at court.",
@@ -610,7 +832,7 @@ export function visit(who) {
         t: "Go and listen in one of the cities.",
         f: () => ({
           mood: "calm",
-          text: "Which one? I have a cousin in most of them.",
+          text: "Which of them would you like, Pharaoh? I have a cousin in most of the cities, or at least I have somebody there whom I call one.",
           opts: state.cities
             .map((city, index) =>
               city.dead
@@ -627,7 +849,7 @@ export function visit(who) {
         t: "Seize someone anyway.",
         f: () => ({
           mood: "calm",
-          text: "Say who. I won’t ask why.",
+          text: "You’ve only to say who it is, Pharaoh, and I won’t ask you for the reason. I’ll only say that if we take somebody and find nothing, then everybody else at court will lie awake that night wondering when it’ll be them.",
           opts: FACTIONS.map((faction) => ({
             t: faction === "family" ? "Somebody in my own house." : COURT[FACTION_LEADER[faction]].n + ".",
             f: () => seize(faction),
@@ -661,6 +883,7 @@ export function visit(who) {
         f: () => ({
           mood: "pleased",
           text: story.h,
+          opts: [ask("How do you know that it happened that way?", story.how), enough("I’ll remember it.")],
         }),
       },
       ...childrenAtHome()
@@ -677,8 +900,9 @@ export function visit(who) {
               text:
                 child.tr[4] < 2
                   ? (child.f ? "She" : "He") +
-                    " asked me what happened next. They never ask me what happened next!"
-                  : (child.f ? "She" : "He") + " fell asleep. But near the end.",
+                    " listened to the whole of it, Pharaoh, and then asked me what happened next. I’ve been telling these stories for twenty years, and nobody has ever asked me that. I had to go and look it up."
+                  : (child.f ? "She" : "He") +
+                    " fell asleep, Pharaoh. But it was quite near to the end, and I’d like to think that some of it went in.",
             };
           },
         })),
@@ -692,7 +916,7 @@ export function visit(who) {
             mood: "pleased",
             practice: 1,
             wall: "senet-fresh",
-            text: "Ah. I was hoping you’d say that. House rules, the ones my father taught me. Two pieces each, and we start halfway, because you’re busy.",
+            text: "I was hoping that you’d ask me, Pharaoh. I’ve got the board here under the accounts. We’ll play the way that my father taught me, with two pieces each, and we’ll begin halfway along, because I know that you’re busy and I’m not good at stopping.",
             cfg: {
               practice: 1,
               lead: 0,
@@ -708,8 +932,8 @@ export function visit(who) {
                 who: "scribe",
                 mood: won ? "hurt" : "pleased",
                 text: won
-                  ? "Well. You’ve been practising. Yuput should see that. He plays like a man falling down stairs."
-                  : "I win. Don’t look like that. You’ll remember it better.",
+                  ? "You’ve been practising without telling me, Pharaoh. I wish that Yuput had been here to see it. He plays as though he were running down a flight of stairs, and I’ve often thought that somebody ought to show him that one can also stand still."
+                  : "I’m afraid that I’ve won, Pharaoh. I did think about letting you have it, and then I thought that you’d know. My father never once let me win, and I remember every one of those games, and hardly any of his advice.",
                 opts: [
                   {
                     t: "Again, next season.",
@@ -741,7 +965,7 @@ function whoToFollow(fits) {
         : COURT[FACTION_LEADER[key]].n;
   return {
     mood: "calm",
-    text: "Which one?",
+    text: "Then tell me which one, Pharaoh, and I’ll begin tonight.",
     opts: everyone()
       .filter(fits)
       .map((key) => ({
@@ -766,7 +990,7 @@ function seize(faction) {
       place: "the commander’s camp",
       text:
         inTheirNames("Yuput") +
-        "’s own men won’t give him up. The ones who are still yours are waiting behind the granary. If we go now, it’s a fight, but it’s our fight.",
+        "’s own men won’t give him up to us, Pharaoh. But there are some who are still yours, and they’re waiting behind the granary with their faces covered. If we go now, then there’ll be a fight, and we’ll have been the ones to choose the hour. If we wait until morning, then he will.",
       done: (won) => {
         faction2.exposed = 0;
         if (won) {
@@ -780,7 +1004,7 @@ function seize(faction) {
           queueScene({
             who: "general",
             mood: "hurt",
-            text: "You came yourself. I didn’t think you’d come yourself. ... What happens to my men?",
+            text: "I didn’t think that you’d come yourself. I’d told them that you wouldn’t, and I believe that’s when I began to lose. I know what happens to me now. I’d like to ask you what’s going to happen to my men, because most of them were only doing as I said.",
             opts: [
               {
                 t: "Nothing. They go home.",
@@ -789,7 +1013,7 @@ function seize(faction) {
                   shiftLoyalty("army", 10);
                   return {
                     mood: "hurt",
-                    text: "Then I’m still your commander, if you’ll have one who lost.",
+                    text: "Then I’ve been wrong about you for a long time, and I don’t know what one does about that. I’m still your commander, if you’ll have one who lost. I can promise you that I’ll never again tell anybody what you won’t do.",
                   };
                 },
               },
@@ -822,7 +1046,7 @@ function seize(faction) {
     note("You broke a plot before it broke you.", "good");
     return {
       mood: "calm",
-      text: "It’s done. They didn’t even pretend to be surprised.",
+      text: "It’s been done, Pharaoh. I’d expected them to shout, or to say that there’d been a mistake, and they only asked whether they might put on their sandals. I believe that they’d been waiting for us every night for weeks, and that they’ll sleep better now.",
     };
   }
   recordDeed("false");
@@ -831,6 +1055,39 @@ function seize(faction) {
   FACTIONS.filter((faction3) => faction3 !== faction).forEach((faction3) => shiftLoyalty(faction3, -9));
   return {
     mood: "hurt",
-    text: "We looked, Pharaoh. We looked everywhere, and we took up the floor. There was nothing. They had to be let go, in front of everyone.",
+    text: "We searched everywhere, Pharaoh, and we took up the floor, and we found nothing at all, because I don’t believe that there was ever anything to find. We’ve had to let them go. A great many people were standing in the street by that time, and they all saw us putting the floor back.",
   };
+}
+
+// Senu has found a plot. You can act at once, wait, or let them know that you know.
+function whatToDo(faction) {
+  const plotters = state.fac[faction];
+  const who = faction === "family" ? "whoever it is" : COURT[FACTION_LEADER[faction]].n;
+  return [
+    ask(
+      "How many people know about this?",
+      plotters.plot > 45
+        ? "Too many, Pharaoh. I’ve counted nine who’ve been told something, and when nine people know a thing, one of them always becomes frightened and does it early. I wouldn’t leave it for another season."
+        : "There are three or four of them so far, and they aren’t sure of each other yet, Pharaoh. They keep finding reasons to put it off. I believe that some of them would be relieved if it were to stop.",
+      {
+        opts: [
+          { t: "Then seize them now.", f: () => seize(faction) },
+          ask(
+            "Let them find out that I know.",
+            "I can do that, Pharaoh. I’ll leave something of mine on the table where they meet, and nothing else will be touched. Some of them won’t come back after that. The ones who do will know that they’re being watched, and they won’t forgive you for it.",
+            {
+              does: () => {
+                plotters.plot = Math.max(12, plotters.plot - 18);
+                plotters.exposed = 0;
+                plotters.L = clamp(plotters.L - 5, 0, 100);
+              },
+            },
+          ),
+          enough("Keep watching. I want to know who else there is."),
+        ],
+      },
+    ),
+    { t: "Seize " + who + " tonight.", f: () => seize(faction) },
+    enough("Say nothing to anybody for now."),
+  ];
 }

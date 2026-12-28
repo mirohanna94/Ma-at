@@ -57,24 +57,46 @@ export const FACTION_NAMES = {
 
 export const GREETINGS = {
   priest: [
-    ["The god is pleased today, and so am I. Speak, Pharaoh."],
-    ["Life, health, strength. The god listens. So do I."],
-    ["The pharaoh honours us. It has been some time since the pharaoh honoured us."],
+    [
+      "The god has been pleased with us lately, Pharaoh, and I’ve been sleeping well, and I put the two things together. I’m glad that you’ve come. What can I do for you?",
+    ],
+    [
+      "Life, prosperity and health to you, Pharaoh. I’ve just come from the morning service, so you’ll forgive my wet feet. I’m listening.",
+    ],
+    [
+      "It’s an honour to be sent for. It’s been some time since we were last honoured in that way, and the god has asked after you, and I’ve had to tell him that you were busy.",
+    ],
   ],
   general: [
-    ["The men shouted your name at the drill this morning. Nobody told them to."],
-    ["Son of Re. The men are fed. For now."],
-    ["You sent for me. I was beginning to think you had forgotten the way to the barracks."],
+    [
+      "The men shouted your name at the drill this morning, Pharaoh, and I hadn’t told them to. I pretended to be cross about it, because it spoiled the line. What do you need from us?",
+    ],
+    [
+      "The men have been fed, Pharaoh, and they’ve been paid, and nobody has hit anybody since yesterday. I don’t often get to say all three at once.",
+    ],
+    [
+      "You sent for me, so I’ve come. I’d begun to think that you’d forgotten the way to the barracks. The men have started a wager about it, and I’m sorry to say that I’ve put something on it myself.",
+    ],
   ],
   governor: [
-    ["The canals run clean and the scribes are bored. That is how I like it."],
-    ["Great lord. The middle lands send their respect, and some onions."],
-    ["Great lord. We do our best with what is left to us."],
+    [
+      "The canals are clear, great lord, and my scribes have so little to do that they’ve taken up fishing. I wish that I could always come to you with news like that.",
+    ],
+    [
+      "The middle lands send you their respect, great lord, and they’ve also sent you some onions, which are outside with my boatman. I hope that I find you well.",
+    ],
+    [
+      "I’ve come as you asked, great lord. We’re doing the best that we can with what’s been left to us. I had a longer answer ready, but I thought that I’d wait and see what you wanted first.",
+    ],
   ],
   queen: [
-    ["Sit. Take that thing off your head before it takes your head off."],
-    ["You look tired. Sit down and be nobody for a moment."],
-    ["So you do remember where I live."],
+    [
+      "Come and sit down, and take that thing off your head before it takes your head off. I’ve sent everybody away, and there’s some of the duck left.",
+    ],
+    [
+      "You look tired. Sit down for a while, and don’t be anybody in particular. Whatever it is will still be there when you get up.",
+    ],
+    ["So you do remember where I live. I’d been wondering whether I ought to send you a map."],
   ],
 };
 
