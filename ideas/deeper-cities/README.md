@@ -32,6 +32,15 @@ Three audiences in a season never read right. An Egyptian season was four months
 the workers or in a city. At court two matters are waiting: you settle one, and choose who handles the other or leave it.
 The matters are in [Matters](../matters/). The code is in `src/rules/time.js` and `src/rules/court-month.js`.
 
+### Talking it over at home (built, waiting for a verdict)
+
+Yousef suggested that the pharaoh's wife could give her opinion on matters, and then asked whether there's a precedent for
+it during court. We found none for a public hearing. In private there is: around 1080 BC a general wrote to three people,
+Nodjmet among them, to have [two Medjay investigated](https://papyrus-stories.com/2022/08/23/death-by-nile/). So the
+pharaoh can put off a judgment until the morning and hear what their partner would do that evening. How warm the partner is
+decides how it goes, and taking or ignoring the advice is remembered. The partner can also be sent a matter to settle. Only
+the theft has advice so far. The code is in `src/rules/evening-talk.js` and `src/text/evening-talk.js`.
+
 ## A stay in a city (built, waiting for a verdict)
 
 - A month is about three weeks there. Each week you pick one place: the leader's house, the market, the temple, the quay,

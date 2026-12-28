@@ -1,6 +1,7 @@
 // A month at court: two matters are waiting, the pharaoh settles one, and somebody else can take the other.
 import { handBy, headline, leaveIt, mattersFor, mattersPassMonth, openMatter } from "../matters/matters.js";
 import { queueScene } from "./chronicle.js";
+import { withEvening } from "./evening-talk.js";
 import { nameOfPost } from "./people-names.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
@@ -58,7 +59,7 @@ function chooseMatter(matters) {
         t: headline(matter),
         f: () => {
           matters.filter((other) => other !== matter).forEach((other) => queueScene(chooseHelper(other)));
-          return openMatter(matter);
+          return withEvening(matter, openMatter(matter));
         },
       })),
       {

@@ -8,7 +8,8 @@ export function goTo(scene, words) {
       return option.f();
     }
     scene = (
-      scene.opts.find((item) => /The children stayed|Go on|That’s all|I hear you/.test(item.t)) || scene.opts[0]
+      scene.opts.find((item) => /The children stayed|Go on|That’s all|I hear you/.test(item.t)) ||
+      scene.opts[0]
     ).f();
   }
   throw new Error("Never came to: " + words);
