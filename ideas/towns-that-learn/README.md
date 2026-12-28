@@ -1,0 +1,104 @@
+# Towns that learn
+
+**Status:** being discussed. Nothing here is built. Two parts are already liked: skilled people, and a town shaping what
+its next workers become.
+
+## The problem
+
+Sending workers around doesn't feel satisfying. We played 200 games for each row, up to 24 seasons, where only the placing of
+workers differed (`node tools/does-placing-matter.mjs`). Scenes were answered at random.
+
+| Who decides where people go                 | Grain at the end | Gold | Buildings | Opinion | Hundreds moved, compared with a year ago |
+| ------------------------------------------- | ---------------- | ---- | --------- | ------- | ---------------------------------------- |
+| Always the vizier                           | 99               | 27   | 1.8       | 53      | 0.9                                      |
+| Always the governor                         | 97               | 20   | 1.1       | 54      | 0.8                                      |
+| Always the priest                           | 45               | 20   | 3.2       | 48      | 1.5                                      |
+| Always the general                          | 12               | 14   | 0.5       | 25      | 0.1                                      |
+| Vizier, but the best fields for each flood  | 100              | 27   | 1.9       | 54      | 1.0                                      |
+| Vizier, but the worst fields for each flood | 96               | 27   | 1.8       | 53      | 1.0                                      |
+
+- **Choosing a farming area barely matters.** The worst choice every year costs 4 grain in about five years. The three areas
+  together hold 1,400 people, and that is how many you start with, so at planting they all fill up.
+- **The answer is nearly the same every year.** Following one adviser, only about 100 of 1,400 people go somewhere else than
+  they did a year before.
+- **What does matter is what kind of country you run,** such as listening to the general or to the priest. That is one big
+  choice, spread over many small buttons.
+
+So making people take time to travel would add waiting to a choice that doesn't matter. It isn't recommended.
+
+## How other games handle it
+
+- **Old World.** Its designer wrote that in Civilization it is "usually obvious" which land to work, and that moving citizens
+  takes the most time for the least benefit. In his game you train a citizen into a specialist once, for good.
+  ([Designer notes 6](https://www.designer-notes.com/old-world-designer-notes-6-citizens-and-specialists/))
+- **Six Ages.** You never place farmers. They are always busy. You start one big venture a year and choose who leads it.
+  ([Manual](https://sixages.com/manual/desktop/Manual-StormAge.html))
+- **Against the Storm.** Different peoples are better at different work, so who you have changes your plan.
+  ([Wiki](https://wiki.hoodedhorse.com/Against_the_Storm/Specialization))
+- **Frostpunk 2.** You no longer place one building at a time. What you keep choosing makes a group of people stronger.
+  ([Interview](https://store.epicgames.com/news/frostpunk-2-exclusive-interview-leave-your-fingerprint-on-a-frozen-world))
+- **The makers of Egypt: Old Kingdom** built their games on placing workers. For their next one they plan named people
+  instead of "abstract workers".
+  ([Their blog](https://clarusvictoria.com/en-US/blog/almost-ten-years-of-search))
+
+They have one thing in common: ordinary work runs by itself, and the player makes fewer choices that last longer.
+
+## Three directions
+
+1. **Towns become something (recommended).** Work runs by itself. Once a year you choose what one town's children learn. They
+   grow up, and the town is known for it.
+2. **Crews with a leader.** A few crews with a named foreman. You give each one a job, and they stay on it until it's done.
+3. **One great work a year.** The advisers each argue for one, such as a canal, a temple or a war. You pick, and everyone else farms.
+
+They fit together later: the foreman in 2 can come from the town in 1.
+
+## Direction 1, played through
+
+1. **Flood, year 2.** The boats are up and the fields are under water. The vizier says that Memphis has sixty children old
+   enough to learn. You choose stone, boats or fields. You choose stone.
+2. **The price.** Memphis sends less grain for two years, because the older people are teaching. You can shorten that by
+   sending a master from Elephantine, and then Elephantine's own work is worse for a year.
+3. **Seasons go by.** You don't place anyone. On the map, a mason's yard appears at Memphis, with small figures at the blocks.
+4. **Flood, year 4.** They come of age. Memphis now has masons, your temple rises half as fast again, and the farms around
+   Memphis have fewer people, for good.
+5. **Year 6.** The commander wants men for Kush, and Memphis is the nearest town. If you send the masons, you are stronger now.
+   If they die, there is nobody left to teach the next children.
+6. **Your heir** inherits a country of masons, sailors or farmers, because of what you chose.
+
+What goes away is the list of plus and minus buttons every season. An "all hands" order stays for a crisis: summoning the
+masses, or sending people to the gold mine.
+
+To decide: do you choose what a town teaches, or does it grow out of the work you give it? The suggestion is both. It grows
+out of the work by itself, and once a year you can turn one town in a new direction.
+
+Good to know: reigns in the test games lasted about five years, so children have to grow up in about two years for a
+pharaoh to see it. Today it is four.
+
+## Real units
+
+Bare numbers such as "gold 1" make the economy feel strange. This only changes what is shown. Saved games and rules keep
+their numbers.
+
+| Kept in the save | Shown as   | Example                                                            |
+| ---------------- | ---------- | ------------------------------------------------------------------ |
+| 1 grain          | 400 sacks  | 100 people eat 400 sacks a season, which is one sack a month each  |
+| 1 gold           | 10 deben   | 100 people at the mine bring 10 deben a season, nearly a kilogram  |
+| 1 stone          | 100 blocks | 100 people at the quarry cut 100 blocks a season, 200 in the flood |
+| 1 wine           | 50 jars    | 100 people in the vineyards make 100 jars                          |
+
+A new game would open with 20,800 sacks, 50 deben, 600 blocks and 100 jars.
+
+- **Sacks.** The sack (khar) held about 77 litres. A workman at Deir el-Medina was paid 4 sacks of wheat and 1½ of barley a
+  month, and the wheat alone could feed
+  [four or five adults](https://egmasterclass.org/blog/what-the-egyptians-ate-in-numbers). So a sack a month each is about right.
+- **Deben.** One deben was [about 91 grams](https://www.ucl.ac.uk/museums-static/digitalegypt//weights/weight.html).
+- **Is so little gold right?** Yes. [Klemm and others](https://personal.utdallas.edu/~rjstern/egypt/PDFs/CE%20Desert/KlemmAU.JAES01.pdf)
+  estimate about 7 tonnes from Egypt's desert in all of pharaonic times. Over 2,000 years, that averages about 40 deben a year.
+  200 people in the game bring 60. So 100 deben for each hundred people, our first guess, was too much.
+- **Buying grain.** A sack cost [about 2 deben of copper](https://encyclopedia.com/history/news-wires-white-papers-and-books/prices-commodities),
+  silver was worth 60 to 100 times as much as copper, and gold
+  [twice as much as silver](https://journalpub.escholarship.org/nelc_uee/article/3952/galley/2528/download). So 1 deben of gold
+  bought 60 to 100 sacks. The grain ships in the game sell up to 120. Close, and a little generous.
+- **Blocks and jars** are our own guess. We found no good source for how much a hundred people made.
+
+About 75 lines in the game also say an amount in words, such as "four gold", and would need the same change.
