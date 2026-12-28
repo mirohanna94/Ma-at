@@ -25,6 +25,7 @@ one example, a farming town whose children learn to be scribes. No code uses it,
   costs is that the children study and don't farm. The other resources are what should hurt.
 - An average player should be able to run three or four guilds.
 - Builders need food as well as stone, because it's heavy work. Artists need gold, linen and stone.
+- Boatmen are agreed, with only a little linen. Merchants are agreed. Keepers of the dead are agreed, but need more depth.
 - The price for scribes in the table below is agreed, and other guilds work the same way with goods of their own.
 - In a year when you don't make enough, you can give a guild whatever you have. That keeps it going, but it doesn't thrive. If
   you let it down again the next year, it starts to fall apart: a gradual death.
@@ -53,7 +54,7 @@ Every guild costs the same three things, and then its own goods:
 | Artists             | 50 more deben of gold, 20 bolts of linen, 200 blocks | 20 deben, 10 bolts, 100 blocks              |
 | Smiths              | 40 bars of copper, 20 logs of acacia                 | 20 bars, 10 logs                            |
 | Soldiers            | Weapons for 200 men                                  | Weapons for 50 men                          |
-| Boatmen             | 30 logs, 200 rolls, 20 bolts of linen                | 10 logs, 10 bolts                           |
+| Boatmen             | 30 logs, 200 rolls, 5 bolts of linen                 | 10 logs, 2 bolts                            |
 | Merchants           | 60 bolts of linen, or 200 jars of wine               | 20 bolts, or 50 jars                        |
 | Keepers of the dead | 60 bolts of linen                                    | 30 bolts                                    |
 | Physicians          | 200 jars of wine                                     | 50 jars                                     |
@@ -75,6 +76,12 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
 - One full year of supplies makes a struggling guild thrive again. Once it's falling apart, that stops the loss, but the people
   who left are only replaced by teaching new children.
 - Other heavy work could need more food too: miners, canal men and soldiers.
+- Keepers of the dead, in more depth:
+  - Devout people feel closer to you when the dead are buried well, and doubting people hardly care. Priests warm to you too.
+  - Your legacy grows, because they keep up the offerings at your father's tomb and later at yours.
+  - It never changes how devout somebody is, except for children who grow up in that city, who lean devout.
+  - If you let them down, bodies go unwrapped, families are angry, and some keepers start robbing the tombs they guard.
+  - If their city turns to another god, the new priest may want his own people to bury the dead, and you choose.
 - What the first four give back. Builders finish sooner and waste less stone. Artists make temples richer, and people love you
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
 - The last old master can teach another city. After that the skill is gone from Egypt.
