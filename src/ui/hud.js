@@ -13,9 +13,10 @@ import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/wor
 import { sound } from "../sound/music.js";
 import { amountOf, COIL, hundredsOfSacks, inUnits, unitOf } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
-import { NUMBERS } from "../text/childhood.js";
+import { inWords } from "../text/childhood.js";
 import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
+import { carvedPerson, carveNames, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
 import { drag } from "./map-input.js";
 import { cityTags, placeTags } from "./map-tags.js";
@@ -95,27 +96,43 @@ export function refreshHud() {
   const away = state.away && state.away.king;
   refreshNextStep();
   byId("cs").textContent = monthsLeft()
-    ? "Each person takes a month at court. You have " + countMonths(monthsLeft()) + " left this season."
+    ? "Each person takes a month at court. You have " +
+      countMonths(monthsLeft()) +
+      " left this season." +
+      (courtOrder().some((who) => state.seen[who])
+        ? " Whoever you’ve already seen has lost their paint."
+        : "")
     : "There’s no time left this season.";
   const scrollLeft = byId("people").scrollLeft;
+  const onTheWall = [];
   byId("people").replaceChildren(
-    ...courtOrder().map((item, index) => {
+    ...inRegisters(courtOrder(), (item, index) => {
       const person = personFor(item);
       const button = make("button", "pp" + (state.owe && FACTION_LEADER[state.owe] === item ? " ask" : ""));
       button.type = "button";
       button.style.setProperty("--i", index);
-      button.innerHTML = drawFace(
-        person.look,
-        state.owe && FACTION_LEADER[state.owe] === item ? "hurt" : "calm",
-      );
-      button.append(
-        item.startsWith("kid") ? person.n : item === "queen" && state.king.f ? "Husband" : TITLES[item],
-      );
+      button.disabled = !monthsLeft() || !!state.seen[item];
+      const label = item.startsWith("kid")
+        ? person.n
+        : item === "queen" && state.king.f
+          ? "Husband"
+          : TITLES[item];
+      const carved = carvedPerson(item, label, button.disabled);
+      if (carved) {
+        button.append(...carved.parts);
+        onTheWall.push(carved);
+      } else {
+        // Without the pictures, the faces still work.
+        button.innerHTML = drawFace(
+          person.look,
+          state.owe && FACTION_LEADER[state.owe] === item ? "hurt" : "calm",
+        );
+        button.append(label);
+      }
       button.title = person.n + (person.r ? ", " + person.r : "");
       if (item.startsWith("kid") && state.heir === +item.slice(3)) {
         button.classList.add("heir");
       }
-      button.disabled = !monthsLeft() || !!state.seen[item];
       if (item === "doctor" && state.king.ill && !button.disabled) {
         button.classList.add("ask");
       }
@@ -136,6 +153,7 @@ export function refreshHud() {
     }),
   );
   byId("people").scrollLeft = scrollLeft;
+  carveNames(onTheWall);
   const lastPlan = state.last[state.season];
   byId("same").textContent = "As last " + seasonInfo.n.toLowerCase();
   byId("same").hidden = !!away || !lastPlan || state.turn < 3;
@@ -269,7 +287,7 @@ function showLesson() {
   byId("steps").classList.toggle("learning", !!childhood);
   if (childhood) {
     byId("kname").textContent = childhood.n;
-    byId("when").textContent = SEASONS[state.season].n + ", you’re " + NUMBERS[childhood.age];
+    byId("when").textContent = SEASONS[state.season].n + ", you’re " + inWords(childhood.age);
   }
 }
 

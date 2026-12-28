@@ -32,8 +32,6 @@ export const AGES = {
   },
 };
 
-export const NUMBERS = { 7: "seven", 10: "ten", 13: "thirteen", 15: "fifteen", 17: "seventeen" };
-
 // The line above the buttons while a lesson waits for the player.
 export const HINTS = {
   workers: "Open Workers, and hear what your father’s advisers would do.",
@@ -164,15 +162,41 @@ export const FATHER_AT_SENET = {
   five: ["That’s a five, and you don’t see many of those."],
 };
 
+const WORDS =
+  "no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(
+    " ",
+  );
+export const inWords = (number) =>
+  number < 20 ? WORDS[number] : "twenty" + (number > 20 ? "-" + WORDS[number - 20] : "");
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+
+// The page after the game of senet. His father lives on for a while, and nobody can say for how long.
+export function yearsGoBy(years) {
+  return {
+    title: years === 1 ? "A year later" : `${capital(inWords(years))} years later`,
+    text:
+      years === 1
+        ? "Your father did see one more flood from the roof, with a servant on each side to hold him up. You played senet on most evenings after that, and he complained about the doctor through every game. Then the cough came back with the cold weather."
+        : years < 6
+          ? `Your father got up again, although the doctor hadn’t expected it, and he saw ${inWords(years)} more floods from the roof. He came down to the hall when he could, and when he couldn’t, you sat in the chair for him. The board stayed beside his bed, and by the end you were winning more often than he was.`
+          : `Your father got up again that spring, and he outlived the doctor who had told him to rest. He ruled for another ${inWords(years)} years, with you beside him in the hall, and in the evenings he still got the board out. After a while people stopped asking when it would be your turn, and so did you.`,
+  };
+}
+
+const ageOf = (child) => (child.age ? `who’s ${inWords(child.age)}` : "who was born this year");
+
 // The page between his father's death and his own coronation.
-export function accession({ consort, kids }, afterChildhood) {
-  const [older, baby] = kids;
-  return [
-    (afterChildhood
-      ? "1070 BC. Your father died in the night. The board is still on the bed, with the pieces where you left them. "
-      : "1070 BC. The last Ramesses is dead, and he was your father. ") +
-      "The priests hold the south, the Libyans hold the spears, and you’re the pharaoh.",
-    `You’ve been married to ${consort} for three years. You have a ${older.f ? "daughter" : "son"}, ${older.n}, who’s two, and a ${baby.f ? "girl" : "boy"} called ${baby.n}, who was born this year.`,
-    "Feed your people, keep your oath, and raise somebody to follow you. When you die, your heart goes on the scale, and then you are whoever comes next. Your place is saved as you go.",
-  ];
+export function accession({ king, consort, kids }, afterChildhood) {
+  const [older, younger] = kids;
+  return {
+    title: `You’re ${inWords(king.age)}`,
+    text: [
+      (afterChildhood
+        ? "1070 BC. Your father died in the night. The board is still beside the bed, with the pieces where the two of you left them. "
+        : "1070 BC. The last Ramesses is dead, and he was your father. ") +
+        "The priests hold the south, the Libyans hold the spears, and you’re the pharaoh.",
+      `You’ve been married to ${consort} for ${inWords(king.age - AGES.city.age)} years. You have a ${older.f ? "daughter" : "son"}, ${older.n}, ${ageOf(older)}, and a ${younger.f ? "girl" : "boy"} called ${younger.n}, ${ageOf(younger)}.`,
+      "Feed your people, keep your oath, and raise somebody to follow you. When you die, your heart goes on the scale, and then you are whoever comes next. Your place is saved as you go.",
+    ],
+  };
 }

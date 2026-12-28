@@ -1,20 +1,21 @@
-// The colour painted behind each person in a dialog. Blue is kept for the royal family. The colours are in style.css.
+// What each person's face is carved into: bare stone, or a wall somebody painted. Blue paint is kept for the royal family.
+// The stones and the paints are in style.css.
 
 const COURT_GROUNDS = {
   queen: "royal",
-  priest: "gold",
-  general: "red",
-  governor: "green",
+  priest: "alabaster",
+  general: "redgranite",
+  governor: "greenstone",
   vizier: "teal",
-  eyes: "dusk",
-  scribe: "reed",
+  eyes: "greygranite",
+  scribe: "sandstone",
   doctor: "rose",
-  trader: "clay",
+  trader: "blocks",
 };
-const CITY_GROUNDS = ["green", "teal", "clay", "gold", "red"];
-const COMMON_GROUNDS = ["lime", "clay", "reed", "rose", "green"];
+const CITY_GROUNDS = ["greenstone", "teal", "sandstone", "gold", "redgranite", "blocks"];
+const COMMON_GROUNDS = ["limestone", "clay", "blocks", "reed", "sandstone", "rose", "green"];
 
-// Ordinary people keep the same colour for as long as they are known, because it comes from their name.
+// Ordinary people keep the same stone for as long as they are known, because it comes from their name.
 const fromName = (name) => [...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
 
 export function groundFor(who, name = "") {
@@ -25,7 +26,12 @@ export function groundFor(who, name = "") {
     return CITY_GROUNDS[+who.slice(5) % CITY_GROUNDS.length];
   }
   if (who.startsWith("holy")) {
-    return who === "holy4" ? "royal" : "gold"; // the God's Wife at Thebes comes from the royal family
+    return who === "holy4" ? "royal" : "alabaster"; // the God's Wife at Thebes comes from the royal family
   }
   return COURT_GROUNDS[who] || COMMON_GROUNDS[fromName(name) % COMMON_GROUNDS.length];
+}
+
+// Which part of the stone is behind somebody, from 0 to 1, so that no two people share the same cracks.
+export function pieceOfStone(name, turn = 0) {
+  return ((fromName(name) * 0.618034 + turn * 0.381966) % 1).toFixed(3);
 }

@@ -1,5 +1,5 @@
-// How the first reign goes when the pharaoh is crowned at eighteen with small children, next to an older pharaoh with
-// children of ten and seven, as it was before.   node tools/first-reign.mjs [games]
+// How the first reign goes when the pharaoh is crowned at eighteen to twenty-nine, next to an older pharaoh with children
+// of ten and seven, as it was before.   node tools/first-reign.mjs [games]
 let dice = 1;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 const { newGame } = await import("../src/rules/new-game.js");
@@ -21,7 +21,7 @@ function play(seed, start) {
   dice = seed * 7919;
   newGame();
   start(stateModule.state);
-  const seen = { seasons: 0, childScenes: 0, babyTalk: 0 };
+  const seen = { crowned: stateModule.state.king.age, seasons: 0, childScenes: 0, babyTalk: 0 };
   followAdvice("vizier");
   for (;;) {
     const state = stateModule.state;
@@ -78,17 +78,22 @@ const crownedLater = (state) => {
   state.kids[0].age = 10 + Math.floor(Math.random() * 4);
   state.kids[1].age = 6 + Math.floor(Math.random() * 4);
 };
-const shortReign = (state) => (state.king.left = 14 + Math.floor(Math.random() * 8));
 
-for (const [name, start] of [
-  ["Before: crowned at about 39", crownedLater],
-  ["Crowned at 18, a reign as short as the others", shortReign],
-  ["Crowned at 18, a longer reign (the game now)", () => {}],
+const now = Array.from({ length: games }, (unused, index) => play(index + 1, () => {}));
+const crownedAt = (from, to) => now.filter((game) => game.crowned >= from && game.crowned <= to);
+for (const [name, results] of [
+  [
+    "Before: crowned at about 39",
+    Array.from({ length: games }, (unused, index) => play(index + 1, crownedLater)),
+  ],
+  ["The game now, crowned at 18 to 29", now],
+  ["  of those, crowned at 18 to 21", crownedAt(18, 21)],
+  ["  of those, crowned at 22 to 25", crownedAt(22, 25)],
+  ["  of those, crowned at 26 to 29", crownedAt(26, 29)],
 ]) {
-  const results = Array.from({ length: games }, (unused, index) => play(index + 1, start));
-  const mean = (key) => (results.reduce((sum, item) => sum + item[key], 0) / games).toFixed(1);
-  const share = (test) => Math.round((results.filter(test).length / games) * 100) + "%";
-  console.log(name);
+  const mean = (key) => (results.reduce((sum, item) => sum + item[key], 0) / results.length).toFixed(1);
+  const share = (test) => Math.round((results.filter(test).length / results.length) * 100) + "%";
+  console.log(`${name} (${results.length} games)`);
   console.log(
     `  seasons ${mean("seasons")}, years ${mean("died")}, scenes a child starts ${mean("childScenes")}, visits to a child under five ${mean("babyTalk")}`,
   );

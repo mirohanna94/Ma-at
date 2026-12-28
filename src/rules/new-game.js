@@ -15,12 +15,15 @@ import { rollFlood } from "./season.js";
 import { freshState, setState, state } from "./state.js";
 import { ROYAL_NAMES } from "../text/people.js";
 
-// He is crowned at eighteen, so his children are small. He rules for longer than those who come after him, who are
-// crowned later in life, so that the children are old enough to know before he dies.
-const CROWNED_AT = 18;
-const SEASONS_TO_LIVE = [24, 32];
+// His father lives on for one to twelve years after the last lesson, so he is crowned at eighteen to twenty-nine. The
+// younger he is, the smaller his children are and the longer he rules, so that he gets to know them before he dies.
+export const LAST_LESSON_AT = 17;
+export const YEARS_TO_WAIT = [1, 12];
+const FIRST_CHILD_AT = 16;
+const SEASONS_TO_LIVE = [24, 32]; // when he is crowned at eighteen, and one fewer for each year after that
 
 function setUpReign(saved, childhood) {
+  const crownedAt = LAST_LESSON_AT + randInt(...YEARS_TO_WAIT);
   if (!saved) {
     for (const who of ["vizier", "eyes", "priest", "general", "governor", "queen"]) {
       state.pers[who] = rollNature();
@@ -37,10 +40,10 @@ function setUpReign(saved, childhood) {
     childhood?.name || pickName(ROYAL_NAMES.k),
     false,
     childhood?.traits || rollTraits(),
-    CROWNED_AT,
+    crownedAt,
     "heir",
   );
-  state.king.left = randInt(...SEASONS_TO_LIVE);
+  state.king.left = randInt(...SEASONS_TO_LIVE) - (crownedAt - LAST_LESSON_AT - 1);
   state.king.knows = childhood?.knows;
   resetFactions();
   if (saved) {
@@ -63,9 +66,10 @@ function setUpReign(saved, childhood) {
       }
     }
   } else {
+    const oldest = crownedAt - FIRST_CHILD_AT;
     state.kids = [
-      newRoyalChild(state.king.tr, 2, random() < 0.4),
-      newRoyalChild(state.king.tr, 0, random() < 0.6),
+      newRoyalChild(state.king.tr, oldest, random() < 0.4),
+      newRoyalChild(state.king.tr, Math.max(0, oldest - randInt(2, 5)), random() < 0.6),
     ];
     addCousins(3);
     state.at.delta = 5;

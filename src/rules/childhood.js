@@ -8,7 +8,7 @@ import { rollTraits } from "./random.js";
 import { state } from "./state.js";
 import { FATHER, MOTHER } from "../text/childhood.js";
 
-const YEARS_BEFORE = 11; // he is seven at the start and eighteen when he is crowned
+const FIRST_LESSON_AT = 7;
 
 export function beginChildhood() {
   newGame();
@@ -25,7 +25,7 @@ export function beginChildhood() {
     at: Object.fromEntries(Object.keys(state.at).map((place) => [place, 0])), // everybody is waiting to be told
     childhood: {
       n: name,
-      age: 18 - YEARS_BEFORE,
+      age: FIRST_LESSON_AT,
       lean: [0, 0, 0, 0, 0],
       knows: {},
       shown: [],

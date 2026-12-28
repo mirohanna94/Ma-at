@@ -8,7 +8,7 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 const { CHILDHOOD_COURT, firstVisit, leftWaiting } = await import("../src/events/as-a-child.js");
 const { visit } = await import("../src/events/audiences.js");
 const { beginChildhood, childhoodPerson, grownUp, growTo } = await import("../src/rules/childhood.js");
-const { newGame } = await import("../src/rules/new-game.js");
+const { LAST_LESSON_AT, newGame, YEARS_TO_WAIT } = await import("../src/rules/new-game.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
 const { savedGame } = await import("../src/rules/saving.js");
 const { followAdvice } = await import("../src/rules/advisers.js");
@@ -16,7 +16,7 @@ const { passSeason } = await import("../src/rules/season.js");
 const { canSailTo } = await import("../src/rules/time.js");
 const { talkWithChild } = await import("../src/rules/heirs.js");
 const { createCoach } = await import("../src/senet/coach.js");
-const { accession, SENET_LESSONS } = await import("../src/text/childhood.js");
+const { accession, SENET_LESSONS, yearsGoBy } = await import("../src/text/childhood.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -100,25 +100,42 @@ test("he can sail to Memphis only, and every way through it ends at home", () =>
   assert.equal(now().childhood.knows.mem, 1);
 });
 
-test("the reign begins with his name, his nature and small children", () => {
+test("the reign begins with his name and his nature", () => {
   const { n: name } = now().childhood;
   now().childhood.lean = [-3, 0, 0, 0, 2];
   now().childhood.knows = { mem: 1 };
   growTo(17);
   const grown = grownUp();
   newGame(null, grown);
-  const { king, kids, childhood, year } = now();
+  const { king, childhood, year } = now();
   assert.equal(king.n, name);
-  assert.equal(king.age, 18);
   assert.equal(year, 1);
   assert.equal(childhood, undefined);
   assert.deepEqual(king.tr, grown.traits);
-  assert.deepEqual(
-    kids.map((child) => child.age),
-    [2, 0],
-  );
   assert.ok(now().q.some((scene) => scene.kind === "crown"));
-  accession(now(), true).forEach((line) => assert.doesNotMatch(line, /undefined/));
+});
+
+test("his father lives on for a different number of years each game, and the children fit his age", () => {
+  const waited = new Set();
+  for (let game = 0; game < 300; game++) {
+    newGame();
+    const { king, kids } = now();
+    const years = king.age - LAST_LESSON_AT;
+    waited.add(years);
+    assert.equal(king.age - kids[0].age, 16);
+    assert.ok(kids[1].age >= 0 && kids[1].age <= kids[0].age - 2);
+    assert.ok(king.left >= 13, "he rules for " + king.left);
+    for (const grewUp of [true, false]) {
+      const { title, text } = accession(now(), grewUp);
+      [title, ...text].forEach((line) => assert.doesNotMatch(line, /undefined|\d(?!\d* BC|\d)/));
+    }
+    assert.doesNotMatch(Object.values(yearsGoBy(years)).join(), /undefined/);
+  }
+  const [fewest, most] = YEARS_TO_WAIT;
+  assert.deepEqual(
+    [...waited].sort((a, b) => a - b),
+    Array.from({ length: most - fewest + 1 }, (unused, index) => fewest + index),
+  );
 });
 
 test("visits to a small child don't repeat until the rest has been heard", () => {

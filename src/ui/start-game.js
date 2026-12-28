@@ -2,10 +2,10 @@
 import { skyLight, sunLight } from "../art/stage.js";
 import { byId, make } from "../lib/dom.js";
 import { followAdvice } from "../rules/advisers.js";
-import { newGame } from "../rules/new-game.js";
+import { LAST_LESSON_AT, newGame } from "../rules/new-game.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
-import { accession } from "../text/childhood.js";
+import { accession, yearsGoBy } from "../text/childhood.js";
 import { playChildhood } from "./childhood.js";
 import { refreshHud } from "./hud.js";
 import { setNewsSeen } from "./news.js";
@@ -35,7 +35,12 @@ export async function startGame(childhood) {
   byId("news").replaceChildren();
   skyLight.intensity = 1.75;
   sunLight.intensity = 2.3;
-  await showPage("You’re eighteen", accession(state, !!childhood), "Take the crown", null, "abydos-fresh");
+  if (childhood) {
+    const { title, text } = yearsGoBy(state.king.age - LAST_LESSON_AT);
+    await showPage(title, [text], "Go on", null, "vineyard-fresh");
+  }
+  const { title, text } = accession(state, !!childhood);
+  await showPage(title, text, "Take the crown", null, "abydos-fresh");
   byId("hud").hidden = false;
   byId("tags").hidden = false;
   refreshHud();
