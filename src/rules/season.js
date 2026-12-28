@@ -4,6 +4,7 @@ import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
 import { settlementsSendSomebody } from "../events/settlement-visitors.js";
 import { drawEvent } from "../events/events.js";
+import { edfuPassesSeason } from "../events/hathor.js";
 import { lettersArrive } from "../events/journeys.js";
 import { invasionPassesSeason } from "../invasion/march.js";
 import { clamp } from "../lib/maths.js";
@@ -329,6 +330,7 @@ export function passSeason() {
 function seasonHappenings() {
   wineAndVineyards();
   births();
+  edfuPassesSeason();
   healthPasses();
   spiesInFamily();
   lettersArrive();
