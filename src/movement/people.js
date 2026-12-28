@@ -1,17 +1,15 @@
 // Where the people stand and how they walk to work.
-import { Matrix4 } from "three";
 import { channels } from "../art/channels.js";
-import { bodies, loads, MOST_PEOPLE, TOOL_FOR_PLACE, tools } from "../art/people-models.js";
 import { stamp } from "../art/shapes.js";
 import { buildingSpot, diggingCity } from "../art/show-state.js";
 import { lerp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { state } from "../rules/state.js";
+import { jobPose, walkPose } from "./poses.js";
+import { drawPerson, finishPeople, roomForMore, startPeople } from "./skeleton.js";
 
 export const PERSON_SIZE = 1.18;
-const toolMatrix = new Matrix4();
-const toolWorldMatrix = new Matrix4();
 const walkers = [];
 
 export const heldPeople = {
@@ -21,11 +19,38 @@ export const heldPeople = {
   n: 0,
 };
 
-export const crowd = {
-  bodies: 0,
-  loads: 0,
-  tools: {},
+// What the three people of each group do at a workplace: a job done on the spot,
+// or { carries } for somebody who walks back and forth with a load.
+const STONE_WORK = ["chisel", "maul", { carries: "carriedStone" }];
+const SOWING = ["hoe", "hoe", { carries: "seedBag" }];
+const HARVEST = ["sickle", "sickle", { carries: "sheaf" }];
+const FIELD_WORK = [["sit", "sit", "sit"], SOWING, HARVEST];
+
+const WORK_AT_PLACE = {
+  canals: ["hoe", "hoe", { carries: "basket" }],
+  ovens: ["grind", "grind", { carries: "breadBasket" }],
+  vines: ["pick", "pick", { carries: "fruitBasket" }],
+  mine: ["chisel", "maul", { carries: "basket" }],
+  site: STONE_WORK,
+  quarry: STONE_WORK,
+  old: STONE_WORK,
+  barracks: ["drill", "drill", "drill"],
 };
+
+const TOOL_ON_THE_ROAD = { hoe: "hoe", maul: "maul", chisel: "mallet", sickle: "sickle", drill: "spear" };
+
+const HAIR_STYLES = ["shortHair", "bobbedHair", null, "shortHair", "headcloth", "bobbedHair", "shortHair"];
+
+const PACE_LENGTH = 0.42;
+const STRIDE = 0.093;
+
+export function hairOf(number) {
+  return HAIR_STYLES[(number * 5 + Math.floor(number / 7)) % HAIR_STYLES.length];
+}
+
+function workOf(place, member, season) {
+  return (WORK_AT_PLACE[place] || FIELD_WORK[season])[member];
+}
 
 function standingSpot(place, group, member) {
   const spot = workSpot(place);
@@ -43,15 +68,18 @@ function standingSpot(place, group, member) {
       x + nudgeX,
       riverZ(x + nudgeX) + side * offset + nudgeZ,
       (member - 1) * 0.55 + (group % 2 ? 0.35 : -0.35),
-      flooding,
     ];
   }
+  // Two people work on one stone from either side, and the third carries behind them.
+  const stoneX = [-0.38, 0.41, 0.02][member] + Math.sin(group * 5) * 0.05;
+  const stoneZ = [0, 0, 0.36][member] + Math.cos(group * 3) * 0.05;
+  const stoneTurn = member ? -Math.PI / 2 : Math.PI / 2;
   if (place === "site") {
     const [siteX, siteZ] = buildingSpot;
     return [
-      siteX + 1.75 + Math.floor(group / 3) * 0.85 + nudgeX,
-      siteZ - 0.2 + (group % 3) * 0.85 + nudgeZ,
-      -1.6,
+      siteX + 1.9 + Math.floor(group / 3) * 1.1 + stoneX,
+      siteZ - 0.2 + (group % 3) * 0.85 + stoneZ,
+      stoneTurn,
     ];
   }
   if (place === "barracks") {
@@ -62,7 +90,7 @@ function standingSpot(place, group, member) {
     ];
   }
   if (place === "old") {
-    return [spot.x - 1.2 + group * 0.9 + nudgeX, spot.z + 0.95 + nudgeZ, 0.5 * (member - 1)];
+    return [spot.x - 1.2 + group * 1.05 + stoneX, spot.z + 0.95 + stoneZ, stoneTurn];
   }
   if (place === "ovens") {
     return [spot.x - 1 + group * 0.85 + nudgeX, spot.z + 1.45 + nudgeZ, Math.PI + (member - 1) * 0.4];
@@ -72,16 +100,16 @@ function standingSpot(place, group, member) {
   }
   if (place === "mine") {
     return [
-      spot.x - 0.6 + (group % 4) * 1.1 + nudgeX,
-      spot.z + 0.25 + Math.floor(group / 4) * 0.9 + nudgeZ,
-      Math.PI + (member - 1) * 0.4,
+      spot.x - 0.6 + (group % 4) * 1.1 + stoneX,
+      spot.z + 0.25 + Math.floor(group / 4) * 0.9 + stoneZ,
+      stoneTurn,
     ];
   }
   if (place === "quarry") {
     return [
-      spot.x - 1.5 + (group % 5) * 0.95 + nudgeX,
-      spot.z - 0.15 + Math.floor(group / 5) * 0.8 + nudgeZ,
-      0,
+      spot.x - 1.5 + (group % 5) * 1.05 + stoneX,
+      spot.z - 0.15 + Math.floor(group / 5) * 0.8 + stoneZ,
+      stoneTurn,
     ];
   }
   if (place === "canals" && diggingCity != null) {
@@ -104,11 +132,7 @@ function standingSpot(place, group, member) {
 }
 
 export function startCrowd() {
-  crowd.bodies = 0;
-  crowd.loads = 0;
-  for (const key in tools) {
-    crowd.tools[key] = 0;
-  }
+  startPeople();
 }
 
 export function animateWalkers(seconds, time) {
@@ -124,7 +148,7 @@ export function animateWalkers(seconds, time) {
             x: null,
           });
         walkerCount++;
-        const [goalX, goalZ, goalTurn, sitting] = standingSpot(place, i, j);
+        const [goalX, goalZ, goalTurn] = standingSpot(place, i, j);
         if (walker.x == null) {
           walker.x = goalX;
           walker.z = goalZ;
@@ -149,48 +173,35 @@ export function animateWalkers(seconds, time) {
         }
         walker.h = Math.max(0, (walker.h || 0) - seconds * 4.5);
         const walking = distance > 0.12;
-        const swing = time * (walking ? 13 : 3.4) + walkerCount * 1.7;
         const wading = Math.abs(walker.z - riverZ(walker.x)) < riverHalfWidth(walker.x) + 0.2;
-        const facing = walking ? Math.atan2(dx, dz) : goalTurn;
-        let height =
-          0.07 + walker.h + (walking ? Math.abs(Math.sin(swing)) * 0.09 : 0) - (wading && walking ? 0.14 : 0);
-        let lean = walking ? 0.14 : 0;
-        let toolSwing = walking ? Math.sin(swing) * 0.6 : 0;
-        let squash = 1;
-        if (!walking && sitting) {
-          height -= 0.13;
-          lean = -0.22;
-          squash = 0.97 + Math.sin(time * 1.6 + walkerCount) * 0.02;
-        } else if (!walking) {
-          const beat = Math.max(0, Math.sin(place === "barracks" ? time * 3 : swing));
-          toolSwing = place === "barracks" ? -beat * 1.1 : -1.9 + beat * 2.2;
-          lean = place === "barracks" ? 0 : 0.08 + beat * 0.2;
-          squash = 1 - beat * 0.05;
+        const work = workOf(place, j, season);
+        const beat = time * 3 + walkerCount * 1.7;
+        let x = walker.x;
+        let facing = goalTurn;
+        let pose;
+        if (walking) {
+          facing = Math.atan2(dx, dz);
+          pose = walkPose(time * 13 + walkerCount * 1.7, 1, work.carries || TOOL_ON_THE_ROAD[work]);
+        } else if (work.carries) {
+          const pace = time * 0.75 + walkerCount * 1.7;
+          const speed = Math.cos(pace);
+          const travelled = Math.sin(pace) * PACE_LENGTH;
+          x += travelled;
+          facing = Math.PI * 0.5 * Math.tanh(speed * 4);
+          pose = walkPose(
+            (Math.sign(speed) * travelled) / (STRIDE * PERSON_SIZE),
+            Math.min(1, Math.abs(speed) * 2.5),
+            work.carries,
+            beat,
+          );
+        } else {
+          pose = jobPose(work, place === "barracks" ? time : beat);
         }
-        stamp.position.set(walker.x, height, walker.z);
+        stamp.position.set(x, 0.07 + walker.h - (wading && walking ? 0.14 : 0), walker.z);
         stamp.rotation.set(0, facing, 0);
-        stamp.rotateX(lean);
-        stamp.scale.set(PERSON_SIZE * (2 - squash), PERSON_SIZE * squash, PERSON_SIZE * (2 - squash));
+        stamp.scale.setScalar(PERSON_SIZE * (0.96 + 0.08 * ((walkerCount * 0.37) % 1)));
         stamp.updateMatrix();
-        bodies.setMatrixAt(crowd.bodies++, stamp.matrix);
-        if (!sitting) {
-          const toolChoice = TOOL_FOR_PLACE[place];
-          const toolName = Array.isArray(toolChoice) ? toolChoice[season] : toolChoice;
-          toolMatrix.makeRotationX(
-            place === "barracks" ? toolSwing * 0.35 : place === "canals" ? toolSwing * 0.3 : toolSwing * 0.5,
-          );
-          toolMatrix.setPosition(0.15, 0.42, 0.02);
-          tools[toolName].setMatrixAt(
-            crowd.tools[toolName]++,
-            toolWorldMatrix.multiplyMatrices(stamp.matrix, toolMatrix),
-          );
-        }
-        if ((place === "site" || place === "old" || place === "quarry") && j === 2) {
-          loads.setMatrixAt(crowd.loads++, stamp.matrix);
-        }
-        if (crowd.bodies >= MOST_PEOPLE) {
-          break;
-        }
+        drawPerson(stamp.matrix, pose, place === "barracks" ? "bobbedHair" : hairOf(walkerCount));
       }
     }
   }
@@ -200,7 +211,7 @@ export function animateWalkers(seconds, time) {
 
 export function animateHeldPeople(time) {
   if (heldPeople.on) {
-    for (let i = 0; i < heldPeople.n * 3 && crowd.bodies < MOST_PEOPLE; i++) {
+    for (let i = 0; i < heldPeople.n * 3 && roomForMore(); i++) {
       const angle = i * 2.4;
       const radius = 0.19 * Math.sqrt(i);
       stamp.position.set(
@@ -211,17 +222,11 @@ export function animateHeldPeople(time) {
       stamp.rotation.set(0, Math.sin(time * 3 + i) * 0.6, Math.sin(time * 10 + i) * 0.22);
       stamp.scale.setScalar(PERSON_SIZE);
       stamp.updateMatrix();
-      bodies.setMatrixAt(crowd.bodies++, stamp.matrix);
+      drawPerson(stamp.matrix, jobPose("stand", time), hairOf(i));
     }
   }
 }
 
 export function finishCrowd() {
-  bodies.count = crowd.bodies;
-  loads.count = crowd.loads;
-  for (const key in tools) {
-    tools[key].count = crowd.tools[key];
-    tools[key].instanceMatrix.needsUpdate = true;
-  }
-  bodies.instanceMatrix.needsUpdate = loads.instanceMatrix.needsUpdate = true;
+  finishPeople();
 }
