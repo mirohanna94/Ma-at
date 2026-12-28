@@ -22,6 +22,7 @@ import { pick } from "../rules/random.js";
 import { visitRuins } from "../rules/river.js";
 import { state } from "../rules/state.js";
 import { godOf, visitTemple } from "../rules/temples.js";
+import { loyaltyShown } from "../rules/feelings.js";
 import { fitWorkers } from "../rules/work.js";
 import { CITIES, CITY_LINES } from "../text/cities.js";
 import { COURT } from "../text/people.js";
@@ -44,7 +45,7 @@ export function visitCity(cityIndex) {
   if (city.stage === 2) {
     return angryCrowd(cityIndex);
   }
-  const level = () => moodLevel(city.bond);
+  const level = () => moodLevel(loyaltyShown("city" + cityIndex));
   const fromNoble = (mood, text, extra) => ({
     who: "noble" + cityIndex,
     mood,

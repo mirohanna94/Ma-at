@@ -12,6 +12,7 @@ import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
 import { FACTIONS } from "./factions.js";
 import { births } from "./family.js";
+import { feelingsPassSeason } from "./feelings.js";
 import { askWhoGoesHungry } from "./hunger.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { inventionsCome } from "./learning.js";
@@ -148,6 +149,7 @@ export function passSeason() {
     battleOfKush();
   }
   citiesPassSeason(stoneUsed);
+  feelingsPassSeason();
   godsPassSeason();
   caravansReturn();
   inventionsCome();

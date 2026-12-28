@@ -8,6 +8,7 @@ import { spyReport } from "../rules/cities.js";
 import { visitDoctor } from "../rules/doctor.js";
 import { FACTION_LEADER, FACTIONS } from "../rules/factions.js";
 import { heirsAlive } from "../rules/family.js";
+import { everyone, followPerson, loyaltyShown, remarkFrom, spyFindings } from "../rules/feelings.js";
 import { nameHeir, talkWithChild, whoIsFavoured } from "../rules/heirs.js";
 import { closeVineyards, oathProgress } from "../rules/king.js";
 import { studyMenu } from "../rules/learning.js";
@@ -104,11 +105,14 @@ export function visit(who) {
   if (who === "trader") {
     return visitTrader();
   }
-  const manner = official.f ? (state.fac[official.f].L > 62 ? 0 : state.fac[official.f].L > 40 ? 1 : 2) : 1;
+  // Their face, which isn’t always the truth, and whatever is still on their mind.
+  const shown = official.f ? loyaltyShown(official.f) : 50;
+  const manner = shown > 62 ? 0 : shown > 40 ? 1 : 2;
+  const remark = official.f ? remarkFrom(official.f) : null;
   const answer = {
     who,
-    mood: ["pleased", "calm", "hurt"][manner],
-    text: official.f ? pick(GREETINGS[who][manner]) : "",
+    mood: remark ? (remark.glad ? "pleased" : "hurt") : ["pleased", "calm", "hurt"][manner],
+    text: remark ? remark.text : official.f ? pick(GREETINGS[who][manner]) : "",
     opts: [],
   };
   if (who === "priest") {
@@ -579,6 +583,28 @@ export function visit(who) {
           ]
         : []),
       {
+        t: "Find out where someone really stands.",
+        f: () => ({
+          mood: "calm",
+          text: "Give me a name. I’ll be their shadow for a week.",
+          opts: [
+            {
+              t: "Somebody at court.",
+              f: () => whoToFollow((key) => FACTIONS.includes(key)),
+            },
+            {
+              t: "One of the city leaders.",
+              f: () => whoToFollow((key) => key.startsWith("city")),
+            },
+            {
+              t: "One of my children.",
+              ok: () => everyone().some((key) => key.startsWith("kid")),
+              f: () => whoToFollow((key) => key.startsWith("kid")),
+            },
+          ],
+        }),
+      },
+      {
         t: "Go and listen in one of the cities.",
         f: () => ({
           mood: "calm",
@@ -698,6 +724,29 @@ export function visit(who) {
   }
   answer.opts = answer.opts.filter((option) => !option.ok || option.ok());
   return answer;
+}
+
+function whoToFollow(fits) {
+  const nameOf = (key) =>
+    key.startsWith("city")
+      ? state.cities[+key.slice(4)].noble.n + ", " + CITIES[+key.slice(4)].n
+      : key.startsWith("kid")
+        ? state.kids.find((child) => "kid" + child.id === key).n
+        : COURT[FACTION_LEADER[key]].n;
+  return {
+    mood: "calm",
+    text: "Which one?",
+    opts: everyone()
+      .filter(fits)
+      .map((key) => ({
+        t: nameOf(key) + ".",
+        f: () => ({
+          mood: "calm",
+          text: followPerson(key),
+          standing: spyFindings(),
+        }),
+      })),
+  };
 }
 
 function seize(faction) {

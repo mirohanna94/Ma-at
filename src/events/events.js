@@ -5,6 +5,7 @@ import { clamp } from "../lib/maths.js";
 import { MONUMENTS } from "../map/sites.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { writeInBook } from "../rules/family.js";
+import { doDeed } from "../rules/feelings.js";
 import { oathProgress } from "../rules/king.js";
 import { randInt, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
@@ -119,8 +120,11 @@ const EVENTS = [
             t: "Try them all, the priest first.",
             sub: "Brings back 2 gold",
             f: () => {
-              shiftLoyalty("priests", -16);
-              shiftLoyalty("gov", 6);
+              doDeed(
+                "You put a priest on trial for robbing tombs",
+                { justice: 3, truth: 1, gods: -2 },
+                { to: { priests: -6 } },
+              );
               recordDeed("just", 1);
               state.gold += 2;
               return {
@@ -132,7 +136,11 @@ const EVENTS = [
           {
             t: "Punish the stonecutters. Leave the temple out of it.",
             f: () => {
-              shiftLoyalty("priests", 9);
+              doDeed(
+                "You punished the stonecutters and let the priest go",
+                { justice: -2, truth: -2, gods: 1 },
+                { to: { priests: 4 } },
+              );
               recordDeed("robbers");
               return {
                 mood: "hurt",
@@ -147,6 +155,7 @@ const EVENTS = [
               state.gold += 4;
               recordDeed("robbers");
               recordDeed("greed");
+              doDeed("You kept the gold from the robbed tombs", { justice: -2, truth: -2, gods: -1 });
               return {
                 mood: "afraid",
                 text: "It is still warm, my king.",
@@ -174,8 +183,11 @@ const EVENTS = [
             f: () => {
               state.people += 1;
               fitWorkers();
-              shiftLoyalty("army", 12);
-              shiftLoyalty("gov", -9);
+              doDeed(
+                "You gave the Libyan families land",
+                { mercy: 2, bread: 1, soldiers: 1, wealth: -2 },
+                { to: { army: 5 } },
+              );
               state.fac.army.amb = Math.min(1.6, state.fac.army.amb + 0.12);
               return {
                 mood: "pleased",
@@ -188,7 +200,7 @@ const EVENTS = [
             sub: "Costs 6 grain",
             f: () => {
               state.grain = Math.max(0, state.grain - 6);
-              shiftLoyalty("army", 2);
+              doDeed("You fed the Libyan families", { bread: 1, mercy: 1 });
               recordDeed("fed", 1);
               return {
                 mood: "calm",
@@ -199,8 +211,11 @@ const EVENTS = [
           {
             t: "Send them back to the desert.",
             f: () => {
-              shiftLoyalty("army", -15);
-              shiftLoyalty("gov", 6);
+              doDeed(
+                "You sent the Libyan families back to the desert",
+                { mercy: -3, soldiers: -1, wealth: 1, old: 1 },
+                { to: { army: -10 } },
+              );
               recordDeed("hunger");
               return {
                 mood: "angry",
@@ -448,7 +463,7 @@ const EVENTS = [
                 }
               });
               recordDeed("name");
-              shiftLoyalty("family", -12);
+              doDeed("You cut the old king’s name out of the stone", { kin: -2, old: -2, truth: -1 });
               if (state.king.oath === "builder") {
                 oathProgress("build");
               }
@@ -462,7 +477,7 @@ const EVENTS = [
             t: "Leave him his name.",
             f: () => {
               recordDeed("left", 1);
-              shiftLoyalty("family", 10);
+              doDeed("You left the old king his name", { kin: 2, old: 1 });
               return {
                 mood: "pleased",
                 text: "I’ll tell them to go and have their lunch.",

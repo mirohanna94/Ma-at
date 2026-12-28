@@ -2,6 +2,7 @@
 import { clamp } from "../lib/maths.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { addLove, answer, writeInBook } from "../rules/family.js";
+import { doDeed } from "../rules/feelings.js";
 import { cheerEveryone, clearHeir } from "../rules/moods.js";
 import { pick, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
@@ -27,7 +28,7 @@ export const MORE_EVENTS = [
             state.people++;
             fitWorkers();
             state.host += 0.5;
-            cheerEveryone(-1);
+            doDeed("You let the harvest workers stay", { mercy: 1, bread: 1, old: -1 });
             return answer("pleased", "I’ll tell her. She does a thing with figs.");
           },
         },
@@ -45,6 +46,11 @@ export const MORE_EVENTS = [
             state.grain += 5;
             state.host -= 1.2;
             recordDeed("greed");
+            doDeed("You sent the harvest workers off without their pay", {
+              justice: -2,
+              mercy: -1,
+              wealth: 1,
+            });
             return answer("hurt", "They’ll tell everyone they know, great lord. They know the whole coast.");
           },
         },
@@ -66,7 +72,7 @@ export const MORE_EVENTS = [
           sub: "Costs 5 grain",
           f: () => {
             state.grain = Math.max(0, state.grain - 5);
-            cheerEveryone(5);
+            doDeed("You got the builders their beer the same night", { bread: 2, justice: 1 });
             return answer("pleased", "Then we’ll pull by tomorrow. Not tonight. Tonight we’re busy.");
           },
         },
@@ -76,14 +82,18 @@ export const MORE_EVENTS = [
           ok: () => state.wine >= 2,
           f: () => {
             state.wine -= 2;
-            cheerEveryone(8);
+            doDeed(
+              "You gave the builders the palace wine",
+              { bread: 2, justice: 1, old: -1 },
+              { to: { folk: 3 } },
+            );
             return answer("pleased", "Wine? What’s it like? Is it like beer?");
           },
         },
         {
           t: "Back to work.",
           f: () => {
-            cheerEveryone(-6);
+            doDeed("You sent thirsty men back to the ropes", { bread: -1, justice: -2, wealth: 1 });
             if (state.site) {
               state.site.p = Math.max(0, state.site.p - 2);
             }
@@ -110,7 +120,7 @@ export const MORE_EVENTS = [
           f: () => {
             state.gold -= 2;
             state.cities[1].god = clamp(state.cities[1].god + 28, 0, 100);
-            shiftLoyalty("priests", 9);
+            doDeed("You found the new Apis bull and buried the old one like a king", { gods: 2 });
             return answer(
               "pleased",
               "We found him. He’s got the white mark on his head. He kicked the high priest of Ptah, and everyone wept.",
@@ -122,6 +132,17 @@ export const MORE_EVENTS = [
           f: () => {
             state.cities[1].god = clamp(state.cities[1].god - 22, 0, 100);
             recordDeed("lie");
+            doDeed(
+              "You found the new Apis bull",
+              { gods: 1 },
+              {
+                lie: {
+                  witnesses: ["priests"],
+                  tags: { truth: -2, gods: -2 },
+                  found: "Found out that the Apis bull was a calf with paint on it",
+                },
+              },
+            );
             return answer("hurt", "One of them had a spot, more or less. We painted the rest.");
           },
         },
@@ -141,8 +162,11 @@ export const MORE_EVENTS = [
         {
           t: "Go out and stand with them until it’s over.",
           f: () => {
-            cheerEveryone(6);
-            shiftLoyalty("priests", -2);
+            doDeed(
+              "You stood with everyone when the sun went out",
+              { justice: 2, old: -1 },
+              { to: { folk: 3 } },
+            );
             return answer(
               "pleased",
               "You didn’t say anything. That was what did it, I think. You just looked up, the same as they did.",
@@ -166,7 +190,7 @@ export const MORE_EVENTS = [
         {
           t: "Ask the priests what it means.",
           f: () => {
-            shiftLoyalty("priests", 10);
+            doDeed("You asked the priests about the dark sun", { gods: 1, old: 1 });
             state.cities.forEach((city) => (city.god = clamp(city.god - 4, 0, 100)));
             return answer(
               "calm",
@@ -321,8 +345,11 @@ export const MORE_EVENTS = [
         {
           t: "Bring him here and have him read it to me.",
           f: () => {
-            cheerEveryone(5);
-            shiftLoyalty("gov", -3);
+            doDeed(
+              "You laughed at the poem about the mouse",
+              { mercy: 2, justice: 1, old: -1 },
+              { to: { folk: 2 } },
+            );
             return answer(
               "pleased",
               "He read it with his eyes closed. When you laughed at the cheese part, he opened one of them.",
@@ -332,7 +359,7 @@ export const MORE_EVENTS = [
         {
           t: "Find him, and break his pens.",
           f: () => {
-            cheerEveryone(-6);
+            doDeed("You broke a poet’s pens", { mercy: -2, justice: -2 });
             recordDeed("scorn");
             return answer("hurt", "It’s done. There’s a second poem now. The mouse is smaller in this one.");
           },
@@ -359,7 +386,7 @@ export const MORE_EVENTS = [
           sub: "No gold from the mine this season",
           f: () => {
             state.nomine = 1;
-            cheerEveryone(6);
+            doDeed("You dug for the men and not for the gold", { mercy: 3, justice: 2, wealth: -1 });
             recordDeed("dug", 1);
             return answer(
               "pleased",
@@ -372,7 +399,11 @@ export const MORE_EVENTS = [
           sub: "Brings 3 gold",
           f: () => {
             state.gold += 3;
-            cheerEveryone(-9);
+            doDeed(
+              "You dug for the gold while the men were still knocking",
+              { mercy: -3, justice: -2, wealth: 1 },
+              { to: { folk: -3 } },
+            );
             recordDeed("gold");
             return answer("hurt", "The knocking stopped on the second day.");
           },

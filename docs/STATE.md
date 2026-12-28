@@ -36,6 +36,20 @@ people's games. Many are short. This is what they mean.
 | `candor`                           | How safe people feel telling the king the truth                                                                                                                                                  |
 | `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                       |
 
+## Feelings
+
+`feel` is missing in saves made before it existed, and is emptied when a new reign begins. Loyalty itself is still in
+`fac[..].L`, `cities[i].bond`, `folk` and `you`, and a child's `love`. The rules are in `src/rules/feelings.js`.
+
+| Name    | Meaning                                                                                                                                                                  |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `mem`   | What each person remembers: `t` turn, `text` what the king did, `v` how much it still counts, `first` how much it did at first, `why` the thing they cared about, `told` |
+| `lies`  | The king's lies: `knows` who knows the truth, `tags` how they take it, `found` how it is remembered once it is out                                                       |
+| `spied` | Who the spy has followed: `t` when, `at` roughly how loyal, 0 to 100                                                                                                     |
+
+People are named by faction (`priests`), `folk`, `city3` (its leader) or `kid12` (the child's `id`, not its place in
+the list).
+
 ## War
 
 | Name                      | Meaning                                                                              |
@@ -90,5 +104,6 @@ people's games. Many are short. This is what they mean.
 ## Words used in scenes
 
 An event or scene has `id`, `w` (how likely), `max` (how often per reign), `ok` (whether it can happen now) and `run`.
-What it gives back has `who`, `mood`, `text` and `opts`. Each option has `t` (what the player reads), `sub` (the small
+Use `doDeed` from `src/rules/feelings.js` in `f` to have everyone react to a choice and remember it. What it gives back
+has `who`, `mood`, `text` and `opts`. Each option has `t` (what the player reads), `sub` (the small
 print), `ok` and `f` (what happens, which gives back the answer).

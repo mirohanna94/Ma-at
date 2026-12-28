@@ -2908,3 +2908,50 @@ body::after {
 #hud.sailing #turn {
   display: none !important;
 }
+
+/* the spy's report */
+#standing {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  grid-column: 1/-1;
+  max-height: 38vh;
+  overflow: auto;
+}
+#standing li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 10px;
+  align-items: center;
+  padding: 3px 0;
+  line-height: 1.15;
+}
+#standing .old {
+  opacity: 0.6;
+}
+#standing .head .face {
+  width: 44px;
+  height: 46px;
+  display: block;
+}
+#standing small {
+  display: block;
+  font-size: 15px;
+  color: var(--dim);
+}
+#standing .line {
+  height: 12px;
+  margin-right: 14px;
+  position: relative;
+  background: linear-gradient(90deg, #a3341c, #d98d5f 30%, #e9d9a8 50%, #7fb09a 68%, #17695f);
+}
+#standing .line i {
+  position: absolute;
+  top: -4px;
+  height: 20px;
+  width: 18%;
+  margin-left: -9%;
+  border-radius: 9px;
+  background: #2b1d10b0;
+  filter: blur(3px);
+}

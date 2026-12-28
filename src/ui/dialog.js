@@ -20,6 +20,31 @@ export function showDialog(scene) {
   });
 }
 
+// What the spy has found out: roughly where each person stands, coldest first.
+function drawStanding(found) {
+  document.querySelectorAll("#standing").forEach((old) => old.remove());
+  if (!found || !found.length) {
+    return [];
+  }
+  const list = make("ul");
+  list.id = "standing";
+  for (const { who, at, place, old } of found) {
+    const person = personFor(who);
+    const row = make("li", old ? "old" : "");
+    const face = make("span", "head");
+    face.innerHTML = drawFace(person.look, "calm");
+    const name = make("span", "", person.n);
+    name.append(make("small", "", place + (old ? ", last he heard" : "")));
+    const line = make("span", "line");
+    const smudge = make("i");
+    smudge.style.left = at + "%";
+    line.append(smudge);
+    row.append(face, name, line);
+    list.append(row);
+  }
+  return [list];
+}
+
 function fillDialog(scene) {
   speaker = scene.who;
   const person = personFor(scene.who) || personFor("vizier");
@@ -28,6 +53,7 @@ function fillDialog(scene) {
   byId("nm").append(make("small", "", person.r + (person.nick ? ", “" + person.nick + "”" : "")));
   byId("txt").textContent = scene.kind === "crown" ? scene.text : say(scene.text);
   byId("txt").style.fontStyle = scene.letter ? "italic" : "";
+  byId("txt").after(...drawStanding(scene.standing));
   const options =
     scene.opts && scene.opts.length
       ? scene.opts

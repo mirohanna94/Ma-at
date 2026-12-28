@@ -6,6 +6,7 @@ import { askWhatToBuild } from "./building.js";
 import { queueScene, shiftLoyalty } from "./chronicle.js";
 import { doctorOnTrial, newDoctor } from "./doctor.js";
 import { FACTION_LEADER, FACTIONS, REIGNS, resetFactions } from "./factions.js";
+import { clearFeelings } from "./feelings.js";
 import { childDies, heirsAlive, newChild, newRoyalChild, writeInBook } from "./family.js";
 import { addCousins } from "./kin.js";
 import { askForOath, makeKing } from "./king.js";
@@ -238,6 +239,7 @@ function distantHeir() {
 }
 
 function beginReign(from, past) {
+  clearFeelings();
   state.cities.forEach((city, index) => {
     city.bond = city.bond * 0.55 + 22;
     city.you = city.you * 0.55 + 24;
