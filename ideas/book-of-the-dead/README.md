@@ -53,8 +53,11 @@ verdict.
   where the scrolls are. The words are in `src/text/house-of-life.js` and `src/text/coming-forth.js`.
 - The part you look at for longest pulls on the pharaoh a little, and what you then say about it pulls more. Two or three
   readings change a slider by a step. A pharaoh who has stopped believing only doubts more. (Claude's choice)
+- The child says one line and gets one answer, and then it is over. They come in the first time a pharaoh reads, and after
+  that about three times in ten. The first version had them ask questions about the pictures, and it was too much:
+  "everybody's going to hate the kid".
 - A child who reads with you, or who stays to watch, leans towards the gods. One who is sent away leans the other way and
-  loves you less. Telling a child that it isn't true makes them doubt. Months later they may bring you a scroll of their own.
+  loves you less. Months later they may bring you a scroll of their own.
 - A scroll of your own costs 3 gold, takes four months and has up to four parts, besides the scales. One gap was forgotten.
   Leave it empty, and a child may write their own name in it. (Claude's choice)
 - Moving the scrolls to Hermopolis, Thebes, Memphis or Bubastis makes Abydos bitter for years, and pleases the city that

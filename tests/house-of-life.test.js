@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { beforeEach, test } from "node:test";
 import { visitCity } from "../src/events/city-visits.js";
 import { visitHouseOfLife } from "../src/events/house-of-life.js";
-import { childWhileReading } from "../src/events/reading-with-a-child.js";
+import { childWhileReading, interrupted } from "../src/events/reading-with-a-child.js";
 import { matterStore } from "../src/matters/tools.js";
 import { ABYDOS, books, booksAreIn, ownScroll, scrollAtTheEnd } from "../src/rules/books.js";
 import { newChild } from "../src/rules/family.js";
@@ -14,7 +14,7 @@ import { findPerson } from "../src/rules/people-lookup.js";
 import { state } from "../src/rules/state.js";
 import { CITIES } from "../src/text/cities.js";
 import { PASSAGES, PARTS, SCROLL_PICTURES } from "../src/text/coming-forth.js";
-import { CHILD_ASKS, KEEPER, OWN } from "../src/text/house-of-life.js";
+import { KEEPER, OWN } from "../src/text/house-of-life.js";
 import { signsFor } from "../src/text/name-signs.js";
 import { CHILD_NAMES, ROYAL_NAMES } from "../src/text/people.js";
 import { goTo } from "./stay-helper.js";
@@ -93,35 +93,49 @@ test("somebody who rolls it up at once isn’t changed", () => {
   assert.equal(JSON.stringify(state.king.tr), before);
 });
 
-test("a child interrupts after a while, and going with them closes the scroll", () => {
+test("a child interrupts after a while, with one line and one answer", () => {
   const company = childWhileReading(child);
-  assert.equal(company.speaks("judges", 2), null);
-  const love = child.love;
-  assert.ok(choose(company.speaks("scales", 3), "Come on, then").leave);
+  assert.equal(company.speaks(2), null);
+  const { love } = child;
+  const { opts, text } = company.speaks(3);
+  assert.ok(text.split(" ").length < 20, "it should be over quickly");
+  assert.equal(opts.length, 3);
+  const come = opts.find(({ leave }) => leave);
+  assert.match(come.t, /Come on, then/);
+  opts.forEach((option) => assert.equal(option.f(), undefined, "nothing more is said"));
   assert.ok(child.love > love);
-  assert.equal(childWhileReading(null).speaks("scales", 9), null);
+  assert.equal(company.speaks(9, true), null, "once is enough");
+  assert.equal(childWhileReading(null).speaks(9), null);
 });
 
-test("reading with a child brings questions, makes them more devout, and comes back months later", () => {
+test("somebody who has read before is left alone most of the time", () => {
+  state.king.read = 1;
+  interrupted.again = 0;
+  assert.equal(childWhileReading(child).speaks(9, true), null);
+  interrupted.again = 1;
+  assert.ok(childWhileReading(child).speaks(9, true));
+});
+
+test("reading with a child makes them more devout, and comes back months later", () => {
   for (let count = 0; count < 2; count++) {
     const company = childWhileReading(child);
-    choose(company.speaks("judges", 3), "read it with me");
+    choose(company.speaks(3), "read it with me");
     assert.equal(company.sits(), "kid0");
-    for (const key of ["scales", "mummy", "fire"]) {
-      company.speaks(key, 4).opts[0].f();
-    }
-    assert.equal(company.speaks("swallow", 5), null, "three questions are enough");
     company.closed();
   }
-  assert.equal(child.tr[2], 0);
+  assert.equal(child.tr[2], 1);
   assert.ok(months(4).some(({ text }) => /broken pot/.test(text)));
 });
 
-test("a child who is told no sulks or stays, depending on who they are", () => {
-  const told = () => choose(childWhileReading(child).speaks("judges", 3), "Not now").text;
-  assert.match(told(), /on my own/);
+test("a child who is told no goes or stays, depending on who they are", () => {
+  const told = () => {
+    const company = childWhileReading(child);
+    choose(company.speaks(3), "Not now");
+    return company.sits();
+  };
+  assert.equal(told(), null);
   child.tr[2] = 0;
-  assert.match(told(), /pictures from this side/);
+  assert.equal(told(), "kid0");
 });
 
 function order() {
@@ -185,7 +199,6 @@ test("every part has its picture and its words, in order from right to left", ()
   );
   const keys = PASSAGES.map(({ key }) => key);
   keys.forEach((key) => assert.ok(KEEPER.noticed[key], key));
-  Object.keys(CHILD_ASKS).forEach((key) => assert.ok(keys.includes(key), key));
   Object.values(PARTS).forEach(({ as }) => assert.ok(keys.includes(as), as));
   assert.deepEqual([...Object.keys(OWN.parts), "scales"].sort(), Object.keys(PARTS).sort());
   for (const name of [...SCROLL_PICTURES, ...Object.keys(PARTS).map((key) => "part-" + key)]) {

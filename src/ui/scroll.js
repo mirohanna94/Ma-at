@@ -206,31 +206,25 @@ export async function openScroll(options) {
       const said = make("div");
       said.append(make("b", "", person.n), make("p", "", say(scene.text)));
       const answers = make("div", "answers");
-      const go = () => {
+      const go = (leaving) => {
         talking = false;
         title.hidden = words.hidden = close.hidden = false;
         talk.hidden = true;
         page.classList.remove("talking");
         sitBeside();
-        if (scene.leave) {
+        if (leaving) {
           finish();
         } else {
           band.focus({ preventScroll: true });
         }
       };
-      for (const option of scene.opts || [
-        { t: scene.leave ? "Go with " + person.n + "." : "Go on reading.", f: () => null },
-      ]) {
+      for (const option of scene.opts) {
         const button = make("button", "", say(option.t));
         button.type = "button";
         button.onclick = () => {
           sound.sfx("page");
-          const next = option.f();
-          if (next) {
-            speak(next);
-          } else {
-            go();
-          }
+          option.f();
+          go(option.leave);
         };
         answers.append(button);
       }
@@ -268,7 +262,7 @@ export async function openScroll(options) {
         const times = Object.values(lookedAt);
         const looked = times.filter((time) => time >= GLANCE).length;
         const aWhile = times.reduce((sum, time) => sum + time, 0) >= A_WHILE;
-        const scene = options.meanwhile?.(key, looked, aWhile);
+        const scene = options.meanwhile?.(looked, aWhile);
         if (scene) {
           sound.sfx("pick");
           speak(scene);
