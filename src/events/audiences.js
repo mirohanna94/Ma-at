@@ -1,4 +1,5 @@
 // What happens when you call an official or a child in to talk.
+import { seenByPrince } from "./as-a-child.js";
 import { ask, enough } from "./asking.js";
 import { hearLater } from "./hear-later.js";
 import { childrenAtHome } from "./events.js";
@@ -111,6 +112,10 @@ export function visit(who) {
     return null;
   }
   spendMonth();
+  if (state.childhood) {
+    state.seen[who] = 1;
+    return seenByPrince(who);
+  }
   mattersPassMonth();
   monthAtCourt();
   state.seen[who] = 1;

@@ -18,7 +18,7 @@ const COMMON_GROUNDS = ["lime", "clay", "reed", "rose", "green"];
 const fromName = (name) => [...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
 
 export function groundFor(who, name = "") {
-  if (who.startsWith("kid") || who.startsWith("kin") || who === "king") {
+  if (who.startsWith("kid") || who.startsWith("kin") || who === "king" || who === "father") {
     return "royal";
   }
   if (who.startsWith("noble")) {

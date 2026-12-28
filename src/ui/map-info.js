@@ -1,6 +1,7 @@
 // The small windows about a city, a ruin, a building or a workplace.
 import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
+import { firstVisit } from "../events/as-a-child.js";
 import { visitCity } from "../events/city-visits.js";
 import { byId, make } from "../lib/dom.js";
 import { SITE_BY_ID } from "../map/sites.js";
@@ -32,13 +33,15 @@ import { openWorkers } from "./workers-sheet.js";
 let popupsAsked = 0;
 
 function whyNoBoat(cityIndex) {
-  return state.away && state.away.king
-    ? "You are at war"
-    : seenThisSeason(cityIndex)
-      ? "You’ve been here this season"
-      : monthsLeft()
-        ? "You’re resting this season"
-        : "No time left this season";
+  return state.childhood
+    ? "Your father isn’t going there today"
+    : state.away && state.away.king
+      ? "You are at war"
+      : seenThisSeason(cityIndex)
+        ? "You’ve been here this season"
+        : monthsLeft()
+          ? "You’re resting this season"
+          : "No time left this season";
 }
 
 export function showCityInfo(index, x, y) {
@@ -66,7 +69,7 @@ export function showCityInfo(index, x, y) {
   button.onclick = () => {
     infoEl.hidden = true;
     sound.sfx("drop");
-    sailTo(citySpot(index), () => visitCity(index), index);
+    sailTo(citySpot(index), () => (state.childhood ? firstVisit() : visitCity(index)), index);
   };
   infoEl.replaceChildren(
     box,

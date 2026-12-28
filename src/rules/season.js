@@ -13,6 +13,7 @@ import { catPassesSeason } from "./cat.js";
 import { crewsPassSeason } from "./crews.js";
 import { childrenGrowUp } from "./deaths.js";
 import { deathsThisYear } from "./characters.js";
+import { keepSeasonQuiet } from "./childhood.js";
 import { childrenPassSeason } from "./children.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
@@ -283,6 +284,10 @@ export function passSeason() {
       state.gold += quays;
       note("The quays brought in " + quays + " gold.");
     }
+  }
+  if (state.childhood) {
+    keepSeasonQuiet();
+    return state;
   }
   riverPasses(state.last[(state.season + 2) % 3].canals || 0);
   if (

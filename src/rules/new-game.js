@@ -1,4 +1,5 @@
 // Setting up a new game.
+import { citiesRemember } from "../events/city-stay.js";
 import { SITE_BY_ID, SITES } from "../map/sites.js";
 import { askWhatToBuild } from "./building.js";
 import { rollNature } from "./characters.js";
@@ -14,7 +15,12 @@ import { rollFlood } from "./season.js";
 import { freshState, setState, state } from "./state.js";
 import { ROYAL_NAMES } from "../text/people.js";
 
-function setUpReign(saved) {
+// He is crowned at eighteen, so his children are small. He rules for longer than those who come after him, who are
+// crowned later in life, so that the children are old enough to know before he dies.
+const CROWNED_AT = 18;
+const SEASONS_TO_LIVE = [24, 32];
+
+function setUpReign(saved, childhood) {
   if (!saved) {
     for (const who of ["vizier", "eyes", "priest", "general", "governor", "queen"]) {
       state.pers[who] = rollNature();
@@ -27,7 +33,15 @@ function setUpReign(saved) {
       since: 1,
     };
   }
-  state.king = makeKing(pickName(ROYAL_NAMES.k), false, rollTraits(), randInt(34, 44), "heir");
+  state.king = makeKing(
+    childhood?.name || pickName(ROYAL_NAMES.k),
+    false,
+    childhood?.traits || rollTraits(),
+    CROWNED_AT,
+    "heir",
+  );
+  state.king.left = randInt(...SEASONS_TO_LIVE);
+  state.king.knows = childhood?.knows;
   resetFactions();
   if (saved) {
     for (const key in state) {
@@ -50,8 +64,8 @@ function setUpReign(saved) {
     }
   } else {
     state.kids = [
-      newRoyalChild(state.king.tr, randInt(10, 13), random() < 0.4),
-      newRoyalChild(state.king.tr, randInt(6, 9), random() < 0.6),
+      newRoyalChild(state.king.tr, 2, random() < 0.4),
+      newRoyalChild(state.king.tr, 0, random() < 0.6),
     ];
     addCousins(3);
     state.at.delta = 5;
@@ -60,6 +74,7 @@ function setUpReign(saved) {
     state.at.ovens = 1;
     state.next = rollFlood();
     state.flood = "fair";
+    citiesRemember(state.king);
     askForOath();
     askWhatToBuild();
     const jobs = {
@@ -92,7 +107,8 @@ function setUpReign(saved) {
   }
 }
 
-export function newGame(saved) {
+// `childhood` is { name, traits, knows }, if the player grew up first (childhood.js).
+export function newGame(saved, childhood) {
   setState(freshState());
-  setUpReign(saved);
+  setUpReign(saved, childhood);
 }

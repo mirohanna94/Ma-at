@@ -5,10 +5,13 @@ import { followAdvice } from "../rules/advisers.js";
 import { newGame } from "../rules/new-game.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
+import { accession } from "../text/childhood.js";
+import { playChildhood } from "./childhood.js";
 import { refreshHud } from "./hud.js";
 import { setNewsSeen } from "./news.js";
 import { loadGame } from "./saves.js";
 import { setBusy } from "./session.js";
+import { showPage } from "./story-page.js";
 import { glyphText, leaveTitle } from "./title-wall.js";
 import { runQueue } from "./turn.js";
 
@@ -22,13 +25,17 @@ function resumeGame(saved) {
   refreshHud();
 }
 
-export function startGame() {
-  newGame();
+// `childhood` is who the pharaoh was as a child, if the player played it.
+export async function startGame(childhood) {
+  byId("hud").hidden = true;
+  byId("tags").hidden = true;
+  newGame(null, childhood);
   followAdvice("vizier");
   setNewsSeen(0);
   byId("news").replaceChildren();
   skyLight.intensity = 1.75;
   sunLight.intensity = 2.3;
+  await showPage("You’re eighteen", accession(state, !!childhood), "Take the crown", null, "abydos-fresh");
   byId("hud").hidden = false;
   byId("tags").hidden = false;
   refreshHud();
@@ -43,6 +50,11 @@ export function setUpStart() {
     byId("intro").hidden = false;
   };
   byId("rise").onclick = () => {
+    sound.sfx("page");
+    byId("intro").hidden = true;
+    playChildhood().then(startGame);
+  };
+  byId("grown").onclick = () => {
     sound.sfx("page");
     byId("intro").hidden = true;
     startGame();

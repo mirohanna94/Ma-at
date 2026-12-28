@@ -3200,3 +3200,34 @@ body::after {
     display: block;
   }
 }
+/* Growing up: only what the pharaoh's son has learned about is on the screen. */
+#res.only-grain > div:not(:first-child) {
+  display: none;
+}
+#intro .lk,
+#endc .big + .lk {
+  display: block;
+  margin: 14px 0 0;
+  padding: 8px 14px;
+  font-size: 17px;
+}
+#intro .lk {
+  margin: 14px auto 0;
+}
+#steps.learning {
+  display: flex;
+  justify-content: center;
+}
+#steps.learning button {
+  flex: 0 1 180px;
+}
+.city.wanted {
+  animation: wanted 1.6s ease-in-out infinite;
+}
+@keyframes wanted {
+  50% {
+    box-shadow:
+      0 0 0 3px var(--red),
+      0 0 0 8px #a3341c40;
+  }
+}

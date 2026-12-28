@@ -1,6 +1,7 @@
 // Checks that a child can bring a cat home, that it gets into things, and that it is buried.
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
+import { growChildren } from "./older-children.js";
 
 let dice = 1;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
@@ -21,6 +22,7 @@ function untilAScene() {
 beforeEach(() => {
   dice = 7919;
   newGame();
+  growChildren(now());
   now().gold = 10;
 });
 
