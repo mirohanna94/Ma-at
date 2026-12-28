@@ -11,6 +11,7 @@ import {
   crewCost,
   crewsEat,
   FIELDS,
+  farmersAway,
   forecastHarvest,
   grainEaten,
   workRate,
@@ -19,8 +20,8 @@ import {
 import { ADVISER_LINES, CREWS_WENT_HOME, ESTIMATES, NO_BUILDERS } from "../text/orders.js";
 import { WORKPLACES } from "../text/places.js";
 
-export const CREW_PLACES = ["site", "quarry", "canals", "barracks", "mine"];
-const MOST_CREWS = { site: 3, quarry: 3, canals: 2, barracks: 3, mine: 5 };
+export const CREW_PLACES = ["site", "quarry", "old", "canals", "vines", "barracks", "mine"];
+const MOST_CREWS = { site: 3, quarry: 3, old: 2, canals: 2, vines: 1, barracks: 3, mine: 5 };
 
 // What farmers do in the season when their fields are under water, in hundreds. The rest stay at home.
 const FLOOD_WORK = [
@@ -41,12 +42,17 @@ const ADVISERS_WANT = {
 export const crewsAt = (place) => (state.hire && state.hire[place]) || 0;
 export const crewsHired = () => CREW_PLACES.reduce((sum, place) => sum + crewsAt(place), 0);
 
-export const crewPlacesNow = () => CREW_PLACES.filter((place) => place !== "site" || state.site);
+const canWorkAt = {
+  site: () => !!state.site,
+  old: () => state.old > 0,
+  vines: () => state.season > 0 && !state.dry,
+};
+export const crewPlacesNow = () => CREW_PLACES.filter((place) => !canWorkAt[place] || canWorkAt[place]());
 
 // Everybody's place: the farmers do ordinary work, and the crews go where they were sent.
 export function placeEveryone() {
   const at = Object.fromEntries(Object.keys(state.at).map((place) => [place, 0]));
-  let hands = state.people + state.guests - (state.away ? state.away.n : 0);
+  let hands = state.people + state.guests - farmersAway();
   const send = (place, wanted) => {
     const going = Math.max(0, Math.min(hands, wanted, roomFor(place) - at[place]));
     at[place] += going;
@@ -97,11 +103,8 @@ export function spareGrain() {
 
 // The crews of last season carry on, as far as there is grain to feed them.
 export function crewsCarryOn() {
-  const hire = { ...state.hire };
-  if (!state.site) {
-    hire.site = 0;
-  }
-  sendCrews(hire);
+  const placesNow = crewPlacesNow();
+  sendCrews(Object.fromEntries(placesNow.map((place) => [place, crewsAt(place)])));
   let sentHome = 0;
   for (const place of [...CREW_PLACES].reverse()) {
     while (spareGrain() < 0 && crewsAt(place)) {
@@ -137,7 +140,13 @@ export function followOrdersFrom(adviser) {
 
 export function adviserSays(adviser) {
   const lines = ADVISER_LINES[adviser];
-  return !crewsHired() ? lines.none : lines[adviser === "vizier" && isGreedy(adviser) ? "greedy" : "crews"];
+  if (!crewsHired()) {
+    return lines.none;
+  }
+  if (lines.greedy && isGreedy(adviser) && crewsAt("mine")) {
+    return lines.greedy;
+  }
+  return (!state.site && lines.notBuilding) || lines.crews;
 }
 
 // What a place brings with the crews it has now, and who gets hurt.

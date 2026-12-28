@@ -4,6 +4,7 @@
 import { clamp } from "../lib/maths.js";
 import { makeKing } from "./king.js";
 import { newGame } from "./new-game.js";
+import { placeEveryone } from "./orders.js";
 import { rollTraits } from "./random.js";
 import { state } from "./state.js";
 import { FATHER, MOTHER } from "../text/childhood.js";
@@ -22,7 +23,7 @@ export function beginChildhood() {
     aud: 0,
     audM: 0,
     barge: 0,
-    at: Object.fromEntries(Object.keys(state.at).map((place) => [place, 0])), // everybody is waiting to be told
+    hire: {}, // the crews are waiting to be told
     childhood: {
       n: name,
       age: FIRST_LESSON_AT,
@@ -34,6 +35,7 @@ export function beginChildhood() {
     },
   });
   state.king = { ...makeKing(FATHER, false, [1, 1, 1, 1, 1], 46, "heir"), left: 999 };
+  placeEveryone();
 }
 
 // What the new reign needs to know about the boy.

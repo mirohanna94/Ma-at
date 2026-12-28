@@ -53,6 +53,8 @@ export const TALKS_TO = {
 // What the four at court say the next time you see them: when they were pleased, and when they weren't.
 export const REMARKS = {
   priests: {
+    wavering:
+      "The god’s words were cut into the wall once and nobody has had to cut them again. I wish I could tell the younger priests that your orders are the same, Pharaoh.",
     gods: [
       "The smoke went straight up this morning when we burned the offering, and I thought at once of what you had done. The god has been listening to you.",
       "We’ve counted what is missing from the god’s table, Pharaoh, and then I had it counted again in case I had wronged you. It’s still missing.",
@@ -69,6 +71,8 @@ export const REMARKS = {
       "When I heard what you had done I went in and thanked the god for it, out loud, so that everybody in the hall would hear why.",
   },
   army: {
+    wavering:
+      "I’ve had men march out in the morning and march back by noon because the orders had changed, Pharaoh. They do it, but they’ve started to laugh about it, and I don’t like what comes after laughing.",
     soldiers: [
       "The men heard what you did, because news like that gets round a camp by nightfall, and they stood a bit straighter at the drill this morning.",
       "I told the men what you had decided. I didn’t tell them how you said it, because I have to lead them afterwards.",
@@ -85,6 +89,8 @@ export const REMARKS = {
       "I had to hear about that from a boy who waters the horses. If you had told me yourself, I would have helped you with it.",
   },
   gov: {
+    wavering:
+      "My scribes have written out the lists of workers so many times this year that they leave the names blank now, great lord, and wait to see whether you meant it.",
     wealth: [
       "That’s how I like a thing to be done, with everything counted once, and counted by me.",
       "We do our best with what has been left to us, great lord, though there’s a good deal less of it than there was last year.",
@@ -120,6 +126,8 @@ export const REMARKS = {
 
 // For anything a job has no words of its own for.
 export const ANYONE_SAYS = {
+  wavering:
+    "Everybody at home has been asking me what your orders are, Pharaoh, and I’ve stopped answering, because by the time I had told them it was something else.",
   bread: [
     "There were people who ate because of you, Pharaoh. I passed them on my way here, and they were sitting in the shade with bread in their hands.",
     "There were people who went without, Pharaoh, and I had to walk past them on my way here. One of them asked me whether you knew.",

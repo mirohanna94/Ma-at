@@ -33,6 +33,7 @@ import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
 import { desertTakesItsShare, mineGold } from "./mine.js";
 import { pleaseCity } from "./moods.js";
+import { ordersPassSeason } from "./changed-orders.js";
 import { plotPace, plottersPassSeason, readyToStrike } from "./plotters.js";
 import { populationPassYear, townspeopleGoHome } from "./population.js";
 import { randInt, random } from "./random.js";
@@ -195,6 +196,7 @@ export function passSeason() {
   citiesPassSeason(stoneUsed);
   masonsPassSeason();
   feelingsPassSeason();
+  ordersPassSeason();
   crewsPassSeason(state.last[state.season]);
   desertTakesItsShare(state.last[state.season].mine);
   townspeopleGoHome();

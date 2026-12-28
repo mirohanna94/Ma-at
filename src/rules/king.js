@@ -5,7 +5,7 @@ import { FACTIONS } from "./factions.js";
 import { cheerEveryone } from "./moods.js";
 import { randInt, random } from "./random.js";
 import { state } from "./state.js";
-import { fitWorkers } from "./work.js";
+import { crewsLeave, fitWorkers } from "./work.js";
 import { CITIES } from "../text/cities.js";
 import { OATHS } from "../text/oaths.js";
 
@@ -98,6 +98,7 @@ export function closeVineyards(closed) {
     cheerEveryone(-3);
     shiftLoyalty("gov", -5);
     state.at.vines = 0;
+    crewsLeave("vines");
     fitWorkers();
     note("The vineyards are closed. No wine is made in Egypt now.", "odd");
   } else {

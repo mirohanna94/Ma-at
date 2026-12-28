@@ -18,7 +18,7 @@ import { reignEnds } from "./reign.js";
 import { helpAtTheDoor } from "./staff.js";
 import { state } from "./state.js";
 import { spendWholeSeason } from "./time.js";
-import { fitWorkers } from "./work.js";
+import { crewsLeave, fitWorkers } from "./work.js";
 import { COURT, FACTION_NAMES } from "../text/people.js";
 
 export function enemyStrength() {
@@ -98,6 +98,7 @@ function marchOut(kingLeads, regent) {
   const levy = state.levy ? crewMarches(state.levy) : null;
   state.away = {
     n: state.at.barracks + (levy ? 1 : 0),
+    crews: (state.hire && state.hire.barracks) || 0,
     t: 2,
     king: kingLeads,
     reg: regent,
@@ -109,6 +110,7 @@ function marchOut(kingLeads, regent) {
   };
   state.levy = null;
   state.at.barracks = 0;
+  crewsLeave("barracks");
   if (kingLeads) {
     spendWholeSeason();
   }
@@ -298,6 +300,9 @@ function armyReturns(army, won) {
   const king = army.king;
   state.away = null;
   state.foeAt = -9;
+  if (army.crews) {
+    state.hire = { ...state.hire, barracks: Math.min(3, (state.hire.barracks || 0) + army.crews) };
+  }
   state.at.barracks = Math.min(8, army.n);
   fitWorkers();
   const dead = peopleDie(won ? someDead(10, 60) : someDead(50, Math.max(150, army.n * 50)), "barracks");

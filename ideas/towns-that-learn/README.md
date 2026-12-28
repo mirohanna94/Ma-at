@@ -136,7 +136,17 @@ seasons, and the vizier 0.8. A player who takes more risk can feed more. The sce
 The costs, and what happens to a hungry crew, are our own numbers. Only the 5% was asked for.
 
 In the test copy: crews for building, stone, canals, soldiers and gold; Memphis's children learning to be masons, boatmen or
-farmers; a yard, boats or grain bins at Memphis; and real units. Crews can't be sent to the vineyards or the old temple yet.
+farmers; a yard, boats or grain bins at Memphis; and real units.
+A crew can also tend the vineyards, for 8 coils, in the planting and harvest seasons, and take stone from the old temple, for 12,
+until it's gone. Hired soldiers who march to Kush leave the farms at full strength, and are soldiers again when they come home.
+The crews are on the carved workers' menu from [Menus in stone](../menus-in-stone/), so the two go into the game together.
+The childhood lesson about workers explains that the towns eat first and the crews get what's left.
+
+### Being talked through before crews go in
+
+A crew here comes from nowhere: it's 200 people with a job. The wish is for crews that come from a city, such as a Theban crew
+or an Edfu crew, and differ by what that city is good at. The suggestion, not settled, is that each has its own foreman and its
+own opinion of the pharaoh, and that its deaths are felt at home. How to raise an army waits for this too.
 
 ### Two more examples
 

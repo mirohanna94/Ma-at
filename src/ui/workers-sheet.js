@@ -2,6 +2,15 @@
 import { drawFace } from "../art/faces.js";
 import { byId, make } from "../lib/dom.js";
 import {
+  changingOrders,
+  giveOrders,
+  goodReason,
+  letOrdersStand,
+  ordersGiven,
+  patienceLost,
+  startChanging,
+} from "../rules/changed-orders.js";
+import {
   adviserSays,
   canAddCrew,
   changeCrews,
@@ -15,19 +24,34 @@ import {
 } from "../rules/orders.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
-import { crewCost, hungryCrewAt, MOST_TOWNSPEOPLE } from "../rules/work.js";
+import {
+  crewCost,
+  hungryCrewAt,
+  MOST_TOWNSPEOPLE,
+  shortHandedPlace,
+  shortHandedText,
+} from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { COIL, hundredsOfSacks, inUnits } from "../text/amounts.js";
-import { CREW_WORK } from "../text/orders.js";
+import { CARVED, CHANGING, CREW_WORK, NEW_BUILDING } from "../text/orders.js";
 import { BUILDINGS } from "../text/places.js";
-import { refreshHud, yieldText } from "./hud.js";
+import { carveWords, engraveOnly, makeStone } from "./big-stone.js";
+import { standingFigure } from "./court-wall.js";
 import { playerDid } from "./lesson-steps.js";
+import { refreshHud, yieldText } from "./hud.js";
 import { personFor, say, TITLES } from "./people.js";
 import { saveGame } from "./saves.js";
 import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
+import { readyCourt } from "./wall-picture.js";
+
+const RED = [150, 40, 20];
+const TIME_TO_READ = 2600; // the carved numbers stay in view this long before the menu closes
+let closing = 0;
 
 export function openWorkers() {
+  clearTimeout(closing);
+  byId("work").classList.remove("settling");
   sound.start();
   sound.sfx("page");
   openSheet("work");
@@ -38,16 +62,48 @@ export function openWorkers() {
       button.type = "button";
       button.dataset.w = item;
       button.style.setProperty("--i", index);
-      button.innerHTML = drawFace(person.look, "calm");
-      button.append(person.n, make("small", "", TITLES[item]));
+      const figure = standingFigure(item, "work");
+      if (figure) {
+        button.append(figure);
+      } else {
+        button.innerHTML = drawFace(person.look, "calm");
+      }
+      button.append(make("span", "pick", person.n), make("small", "", TITLES[item]));
       button.onclick = () => {
+        sound.sfx("pick");
         followOrdersFrom(item);
-        orderChanged();
+        refreshHud();
+        refreshWorkers(adviserSays(item));
       };
       return button;
     }),
   );
-  refreshOrders();
+  refreshWorkers(
+    ordersGiven() ? CARVED : state.advice ? adviserSays(state.advice) : "These are your own orders.",
+  );
+}
+
+export function refreshWorkers(text) {
+  const advice = state.advice;
+  const carved = ordersGiven();
+  refreshButtons(carved);
+  if (text != null) {
+    byId("asay").textContent = text ? say(text) : "The same as last time.";
+  }
+  for (const element of byId("adv").children) {
+    element.setAttribute("aria-pressed", String(element.dataset.w === advice));
+    element.disabled = carved;
+  }
+  engraveOnly(byId("adv").querySelectorAll(".pick"), (name) => name.parentNode.dataset.w === advice);
+  refreshPopulation();
+  refreshSpareGrain(carved);
+  byId("rows").replaceChildren(...crewPlacesNow().map((place) => crewRow(place, carved)));
+  if (carved) {
+    [...byId("rows").children].forEach((row, index) => {
+      row.style.setProperty("--i", index);
+      carveWords(row.querySelector("b"), { rgb: RED, keep: 1.2, fat: 0.03, lit: 1 });
+    });
+  }
 }
 
 function workName(place) {
@@ -68,18 +124,29 @@ function workDetails(place) {
   if (hungryCrewAt(place)) {
     lines.push(["cost", "A hungry crew, a quarter less"]);
   }
+  if (place === shortHandedPlace()) {
+    lines.push(["cost", shortHandedText()]);
+  }
   if (cost) {
     lines.push(["cost", inUnits(cost)]);
   }
   return lines;
 }
 
-function crewRow(place) {
+function crewRow(place, carved) {
   const row = make("div", "row");
   const name = make("span", "", workName(place));
   const price = make("em", "no");
   price.append(...coils(crewCost(place)), crewsAt(place) ? " for one more crew" : " a season");
-  name.append(price, ...workDetails(place).map(([kind, text]) => make("em", kind, text)));
+  if (!carved) {
+    name.append(price); // what one more would cost only matters while there's still a choice
+  }
+  name.append(...workDetails(place).map(([kind, text]) => make("em", kind, text)));
+  if (carved) {
+    row.classList.toggle("nobody", !crewsAt(place));
+    row.append(name, make("b", "", String(crewsAt(place))));
+    return row;
+  }
   const step = (sign, change, label, allowed) => {
     const button = make("button", "", sign);
     button.type = "button";
@@ -87,7 +154,7 @@ function crewRow(place) {
     button.setAttribute("aria-label", `${label}: ${workName(place)}`);
     button.onclick = () => {
       changeCrews(place, change);
-      orderChanged();
+      workersChanged();
     };
     return button;
   };
@@ -104,9 +171,10 @@ function crewRow(place) {
 const coils = (grain) => [hundredsOfSacks(grain) + " ", make("i", "hg", COIL)];
 
 // How much grain is spare once everybody has been fed until the next harvest.
-function refreshSpareGrain() {
+function refreshSpareGrain(carved) {
   const spare = spareGrain();
   const element = byId("spare");
+  element.hidden = carved && spare >= 0;
   element.classList.toggle("ill", spare < 0);
   element.replaceChildren(
     ...(spare < 0
@@ -117,16 +185,16 @@ function refreshSpareGrain() {
   );
 }
 
-function refreshOrders() {
-  for (const element of byId("adv").children) {
-    element.classList.toggle("on", element.dataset.w === state.advice);
-  }
-  byId("asay").textContent = state.advice
-    ? say(adviserSays(state.advice))
-    : "Tap somebody to hear what they would do, or choose for yourself.";
-  refreshPopulation();
-  refreshSpareGrain();
-  byId("rows").replaceChildren(...crewPlacesNow().map(crewRow));
+// Before the orders are given, once they are carved, and while they are being changed.
+function refreshButtons(carved) {
+  const changing = changingOrders();
+  byId("work").classList.toggle("given", carved);
+  byId("wtitle").textContent = carved ? "Your orders this season" : "Which crews will you feed?";
+  byId("wsub").hidden = carved;
+  byId("callup").hidden = carved && !state.called;
+  byId("think").textContent = changing ? "Let them stand" : "I am still weighing this";
+  byId("think").hidden = byId("wok").hidden = carved;
+  byId("change").hidden = !carved;
 }
 
 // Who these people are, and the button to call up more of them for one season.
@@ -140,39 +208,82 @@ function refreshPopulation() {
   fewer.hidden = !called;
   byId("called").textContent = called
     ? `${called}00 summoned from the masses for this season. They’re disgruntled, and so is everyone they left at home.`
-    : "From the masses, for one season. They won’t want to come, and they’ll work like it.";
+    : ordersGiven()
+      ? ""
+      : "From the masses, for one season. They won’t want to come, and they’ll work like it.";
   more.onclick = () => {
     callUpTownspeople(1);
     placeEveryone();
-    orderChanged();
+    workersChanged();
   };
   fewer.onclick = () => {
     callUpTownspeople(-1);
     placeEveryone();
-    orderChanged();
+    workersChanged();
   };
 }
 
-function orderChanged() {
+function workersChanged() {
   sound.sfx("pick");
   const scrollTop = byId("work").scrollTop;
   refreshHud();
-  refreshOrders();
+  refreshWorkers(null);
   byId("work").scrollTop = scrollTop;
 }
 
 export function setUpWorkersSheet() {
-  byId("s1").onclick = () => {
+  makeStone(byId("work"), "#wok, #think, #change");
+  byId("s1").onclick = async () => {
+    sound.start();
+    // The menu opens with the advisers already standing in it.
+    await readyCourt();
     if (!busy) {
       openWorkers();
     }
   };
   byId("wok").onclick = () => {
-    state.put = state.turn;
+    giveOrders();
     sound.sfx("drop");
+    refreshHud();
+    refreshWorkers(CARVED);
+    saveGame();
+    // The plus and minus signs are gone and the numbers are cut, so let the pharaoh see it.
+    const sheet = byId("work");
+    sheet.classList.add("settling");
+    byId("rows").scrollIntoView({ block: "center" });
+    clearTimeout(closing);
+    if (state.childhood) {
+      // His father is waiting to talk about it.
+      setTimeout(
+        () => {
+          openSheet(null);
+          playerDid("workers");
+        },
+        window.__fast ? 5 : TIME_TO_READ,
+      );
+      return;
+    }
+    closing = setTimeout(
+      () => {
+        if (sheet.classList.contains("settling") && !sheet.hidden) {
+          openSheet(null);
+          refreshHud();
+        }
+        sheet.classList.remove("settling");
+      },
+      window.__fast ? 5 : TIME_TO_READ,
+    );
+  };
+  byId("think").onclick = () => {
+    letOrdersStand();
     openSheet(null);
     refreshHud();
     saveGame();
-    playerDid("workers");
+  };
+  byId("change").onclick = () => {
+    const words = goodReason() ? NEW_BUILDING : CHANGING[patienceLost()];
+    startChanging();
+    refreshWorkers(words);
+    byId("work").scrollTop = 0;
   };
 }

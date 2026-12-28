@@ -20,6 +20,9 @@ const moreGrain = (place) => Math.ceil(CREW_GRAIN[place] / 2);
 
 // At most one crew asks in a season, so that the court isn't full of foremen.
 export function crewsAskForMore() {
+  if (state.childhood) {
+    return;
+  }
   const asking = CREW_PLACES.flatMap((place) => Array(crewsAt(place)).fill(place)).find(
     () => random() < CHANCE_OF_ASKING,
   );

@@ -2,7 +2,7 @@
 import { crewLosesPeople } from "./crews.js";
 import { randInt } from "./random.js";
 import { state } from "./state.js";
-import { fitWorkers, headcount } from "./work.js";
+import { farmersAway, fitWorkers, headcount } from "./work.js";
 
 const GROWN_UP = 10; // people a season
 
@@ -14,7 +14,7 @@ export function someDead(least, most) {
 // The dead come out of one hundred, which does less work until there is nobody left in it. `place` is where they worked,
 // if that is known. Returns how many really died: the country never drops below 600.
 export function peopleDie(dead, place = null) {
-  const fewest = Math.max(6, (state.away ? state.away.n : 0) + 3);
+  const fewest = Math.max(6, farmersAway() + 3);
   const before = headcount();
   const alive = Math.max(Math.min(before, fewest * 100), before - dead);
   const lost = state.people - Math.ceil(alive / 100);

@@ -11,7 +11,7 @@ import { WORKPLACES } from "../text/places.js";
 // costs come from the harvests: see
 // ideas/towns-that-learn/README.md and tools/crews-and-grain.mjs.
 export const CREW_HUNDREDS = 2;
-export const CREW_GRAIN = { canals: 2, barracks: 3, quarry: 4, site: 5, mine: 4 };
+export const CREW_GRAIN = { canals: 2, vines: 2, old: 3, barracks: 3, quarry: 4, site: 5, mine: 4 };
 
 // What one more crew would eat there. Everything is carried out to the gold mine, so each crew there costs more.
 export function crewCost(place) {
@@ -80,14 +80,18 @@ export function shortHandedText() {
   return `One hundred here is ${state.short} people short, and does ${state.short}% less`;
 }
 
+// Crews who marched with the army are fed and paid as soldiers, and aren't missing from the farms. See marchOut in war.js.
+export const farmersAway = () => (state.away ? state.away.n - (state.away.crews || 0) * CREW_HUNDREDS : 0);
+
+// A crew's work has ended there, or only `most` of them may stay.
+export function crewsLeave(place, most = 0) {
+  if (state.hire && state.hire[place] > most) {
+    state.hire[place] = most;
+  }
+}
+
 export function workersAtHome() {
-  return (
-    state.people +
-    state.guests +
-    (state.called || 0) +
-    crews() * CREW_HUNDREDS -
-    (state.away ? state.away.n : 0)
-  );
+  return state.people + state.guests + (state.called || 0) + crews() * CREW_HUNDREDS - farmersAway();
 }
 
 export function kindOfWork(place) {
@@ -132,7 +136,7 @@ export function fitWorkers() {
     spare--;
   }
   // Where the pharaoh hires crews, farmers with nothing to do stay at home.
-  while (!state.towns && spare < workersAtHome()) {
+  while (!state.hire && spare < workersAtHome()) {
     const field = FIELDS.find((field2) => state.at[field2] < WORKPLACES[field2].cap) || "canals";
     state.at[field]++;
     spare++;
@@ -144,7 +148,9 @@ export function grainEaten() {
   const where = state.at;
   const hired = crews() * CREW_HUNDREDS;
   const atMine = ((state.hire && state.hire.mine) || 0) * CREW_HUNDREDS;
-  const hardWork = where.site + where.quarry + where.canals + where.old + where.barracks - (hired - atMine);
+  const atVines = ((state.hire && state.hire.vines) || 0) * CREW_HUNDREDS;
+  const hardWork =
+    where.site + where.quarry + where.canals + where.old + where.barracks - (hired - atMine - atVines);
   return Math.round(
     workersAtHome() -
       hired +

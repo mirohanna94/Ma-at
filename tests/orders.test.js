@@ -8,6 +8,7 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 const { newGame } = await import("../src/rules/new-game.js");
 const {
   changeCrews,
+  crewPlacesNow,
   crewsAt,
   crewsCarryOn,
   crewsHired,
@@ -26,6 +27,8 @@ const { foremanAsks } = await import("../src/rules/hungry-crews.js");
 const { CREW_GRAIN, handsAt, hungryCrewAt, crewCost, forecastHarvest, grainEaten, stoneFrom } =
   await import("../src/rules/work.js");
 const { TOWN_CRAFTS } = await import("../src/text/orders.js");
+const { closeVineyards } = await import("../src/rules/king.js");
+const { crewsLeave, workersAtHome } = await import("../src/rules/work.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -207,4 +210,41 @@ test("a game without towns, such as an older save, is left alone", () => {
   childrenReadyToLearn();
   assert.equal(now().towns, undefined);
   assert.equal(crewBonus("site"), 1);
+});
+
+test("the vineyards take a crew only while the vines grow and wine is allowed", () => {
+  newGame();
+  now().hire = {};
+  now().season = 0;
+  assert.ok(!crewPlacesNow().includes("vines"));
+  now().season = 1;
+  changeCrews("vines", 1);
+  assert.equal(now().at.vines, 2);
+  closeVineyards(true);
+  assert.equal(crewsAt("vines"), 0);
+  assert.ok(!crewPlacesNow().includes("vines"));
+});
+
+test("a crew leaves the old temple once there is no stone left in it", () => {
+  newGame();
+  now().hire = {};
+  now().grain = 200;
+  now().old = 10;
+  changeCrews("old", 1);
+  assert.equal(now().at.old, 2);
+  now().old = 0;
+  crewsCarryOn();
+  assert.equal(crewsAt("old"), 0);
+});
+
+test("hired soldiers who march aren't missing from the farms", () => {
+  newGame();
+  now().hire = {};
+  placeEveryone();
+  const farmers = workersAtHome();
+  changeCrews("barracks", 2);
+  const soldiers = now().at.barracks;
+  now().away = { n: soldiers, crews: 2, t: 2 };
+  crewsLeave("barracks");
+  assert.equal(workersAtHome(), farmers - (soldiers - 4));
 });
