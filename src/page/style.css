@@ -39,6 +39,7 @@ body {
   color: var(--ink);
   font:
     400 17px/1.38 Caudex,
+    Glyph,
     Georgia,
     serif;
   -webkit-user-select: none;
