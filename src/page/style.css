@@ -2977,3 +2977,102 @@ body::after {
   background: #2b1d10b0;
   filter: blur(3px);
 }
+
+/* the flag on lines that need review, and the list of them (src/ui/review-flags.js) */
+#card > .band,
+#endc .band {
+  position: relative;
+}
+.flag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 78px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0 5px 0 5px;
+  background: #ecdab0;
+  color: #5a3a18;
+  font-size: 15px;
+  line-height: 1;
+}
+/* easier to hit with a thumb than it looks */
+.flag::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -12px -10px;
+}
+.flag svg {
+  width: 14px;
+  height: 14px;
+}
+.flag[aria-pressed="true"] {
+  background: #a3341c;
+  color: #fbeecb;
+}
+#work > .flag {
+  position: relative;
+  border-radius: 5px;
+  margin: 4px 0 6px auto;
+  background: #e0c993;
+}
+#work > .flag[aria-pressed="true"] {
+  background: #a3341c;
+}
+#hall > .flag {
+  position: fixed;
+  top: env(safe-area-inset-top);
+}
+#flagged {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #2b1706a8;
+}
+#flagged > .wall {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  max-height: 94vh;
+  border-radius: 5px;
+}
+#flagged .fh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px 8px;
+}
+#flagged h2 {
+  color: var(--gold);
+  font-size: 26px;
+  line-height: 1.1;
+}
+#fll {
+  overflow: auto;
+  padding: 0 20px 18px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.fl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 0;
+  border-top: 1px solid #b9975a80;
+}
+.fl p {
+  margin: 2px 0 0;
+  white-space: pre-line;
+}
+.fl small {
+  color: var(--dim);
+}
