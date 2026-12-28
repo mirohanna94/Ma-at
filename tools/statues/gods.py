@@ -1,6 +1,6 @@
 """Sculpts the other eight golden gods after real ones, and packs them for the game.
 
-The first six were measured off a museum's photographs, which it marks as free to use:
+The first seven were measured off a museum's photographs, which it marks as free to use:
 
     Bastet of Bubastis        a bronze cat, 332-30 BC, Met 56.16.1
     Ptah of Memphis           a lapis lazuli Ptah, about 945-600 BC, Met 2007.24
@@ -8,12 +8,9 @@ The first six were measured off a museum's photographs, which it marks as free t
     Thoth of Hermopolis       a faience Thoth, 332-30 BC, Met 26.7.860
     Horus of Edfu             a bronze falcon, 664-30 BC, Met 04.2.456
     Khnum of Elephantine      a seated ram god, 664-525 BC, Met 30.8.256
-
-Two were not measured, and follow how the god is usually shown:
-
-    Neith of Sais             to be checked against a bronze Neith, 305-30 BC, Cleveland 1942.775, which is free to use
-    Heryshef of Herakleopolis Amun's body, the head of the Khnum and the crown of the Osiris. A gold Heryshef was found in
-                              his own temple (740-725 BC, Boston 06.2408), but no free photograph of it was found
+    Neith of Sais             a bronze Neith, 305-30 BC, Cleveland 1942.775
+    Heryshef of Herakleopolis not measured: Amun's body, the head of the Khnum and the crown of the Osiris. A gold one was
+                              found in his own temple (740-725 BC, Boston 06.2408), but no free photograph of it was found
 
 x is the god's left, y is up and z is forwards. Each god is about 20 units tall. What has broken off is put back.
 
@@ -470,12 +467,12 @@ def neith(clay):
     # A long, close dress down to the ankles, with her left foot forward.
     clay.lathe(
         [
-            [1.1, 0.0, 0.95, -1.0, 1.5],
-            [2.4, 0.0, 0.98, -1.05, 1.42],
-            [4.2, 0.0, 1.15, -1.1, 1.3],
-            [5.6, 0.0, 1.2, -1.0, 1.2],
-            [7.2, 0.0, 1.45, -1.05, 1.05],
-            [8.6, 0.0, 1.55, -1.15, 0.9],
+            [1.1, 0.0, 1.0, -1.0, 2.5],
+            [2.4, 0.0, 1.05, -0.98, 2.2],
+            [4.2, 0.0, 1.18, -0.98, 1.8],
+            [5.6, 0.0, 1.3, -1.0, 1.5],
+            [7.2, 0.0, 1.5, -1.25, 1.2],
+            [8.4, 0.0, 1.55, -1.35, 1.05],
             [10.0, 0.0, 1.12, -0.75, 0.78],
             [10.9, 0.0, 1.08, -0.72, 0.8],
             [12.0, 0.0, 1.28, -0.85, 0.85],
@@ -485,37 +482,37 @@ def neith(clay):
         ],
         power=2.15,
     )
-    for side, z in ((-1, -0.45), (1, 0.75)):
-        clay.rod([(side * 0.42, 1.5, z), (side * 0.42, 0.55, z)], [0.4, 0.32], 0.15)
+    for side, z in ((-1, -0.55), (1, 2.0)):
+        clay.rod([(side * 0.42, 1.5, z * 0.7), (side * 0.42, 0.55, z)], [0.4, 0.32], 0.15)
         clay.rod([(side * 0.42, 0.45, z - 0.1), (side * 0.44, 0.24, z + 1.55)], [0.36, 0.24], 0.15, flat=(0.95, 1, 1))
         for toe in range(5):
             across = side * (0.2 + toe * 0.13)
             clay.rod([(across, 0.22, z + 1.35), (across, 0.13, z + 1.95 - toe * 0.1)], [0.11, 0.09], 0.03)
-        clay.ball((side * 0.4, 5.6, z * 0.4 + 0.45), (0.5, 0.9, 0.45), 0.7)
+        clay.ball((side * 0.4, 5.6, z * 0.3 + 0.75), (0.5, 0.9, 0.5), 0.7)
     for side in BOTH:
         clay.ball((side * 0.62, 12.35, 0.72), (0.48, 0.5, 0.36), 0.35)
         clay.ball((side * 0.55, 8.7, -0.75), (0.7, 0.8, 0.55), 0.45)
         clay.ball((side * 1.55, 13.0, -0.12), (0.42, 0.46, 0.46), 0.4)
     clay.rod([(0, 13.6, -0.1), (0, 15.0, 0.04)], [0.52, 0.47], 0.4)
-    # Her right arm hangs, and her left is held out with a papyrus staff in the hand.
+    # Her right arm hangs, and her left is held out. The staff that was in that hand is gone, and is put back.
     clay.rod([(-1.62, 12.95, -0.12), (-1.75, 11.0, -0.02), (-1.7, 9.9, 0.1), (-1.65, 8.0, 0.35)], [0.36, 0.29, 0.28, 0.2], 0.2, bend=True)
     clay.rod([(-1.65, 7.95, 0.36), (-1.65, 7.3, 0.45)], [0.24, 0.27], 0.1, flat=(1.2, 1, 0.8))
     for finger in range(4):
         clay.rod([(-1.82, 7.4, 0.16 + finger * 0.18), (-1.55, 7.05, 0.16 + finger * 0.18)], 0.1, 0.04)
-    clay.rod([(1.62, 12.95, -0.12), (1.78, 11.4, 0.0), (1.72, 10.5, 0.25), (1.6, 10.9, 1.4), (1.5, 11.2, 2.45)], [0.36, 0.31, 0.3, 0.27, 0.19], 0.15, bend=True)
-    clay.ball((1.48, 11.3, 2.8), (0.28, 0.32, 0.32), 0.12)
+    clay.rod([(1.62, 12.95, -0.12), (1.78, 11.4, 0.0), (1.74, 10.2, 0.45), (1.6, 9.0, 1.9), (1.5, 8.25, 3.2)], [0.36, 0.31, 0.3, 0.27, 0.19], 0.15, bend=True)
+    clay.ball((1.48, 8.15, 3.55), (0.28, 0.32, 0.32), 0.12)
     for finger in range(4):
-        level = 11.52 - finger * 0.16
-        clay.rod([(1.7, level, 2.85), (1.5, level, 3.12), (1.27, level, 2.85)], 0.09, 0.03)
-    clay.rod([(1.48, 0.05, 2.85), (1.48, 12.2, 2.85)], 0.12, 0.03)
-    clay.rod([(1.48, 12.0, 2.85), (1.48, 12.6, 2.85), (1.48, 13.1, 2.85)], [0.13, 0.24, 0.42], 0.05)
+        level = 8.37 - finger * 0.16
+        clay.rod([(1.7, level, 3.6), (1.5, level, 3.87), (1.27, level, 3.6)], 0.09, 0.03)
+    clay.rod([(1.48, 0.05, 3.6), (1.48, 12.2, 3.6)], 0.12, 0.03)
+    clay.rod([(1.48, 12.0, 3.6), (1.48, 12.6, 3.6), (1.48, 13.1, 3.6)], [0.13, 0.24, 0.42], 0.05)
     clay.press((-1.7, 11.6, -0.6), (1.7, 14.3, 1.3), lambda x, y, z: collar_rings(y + 0.2 * x * x, 13.75) * 0.45 * smooth_step(0, 0.3, z))
-    clay.press((-1.6, 1.0, -1.4), (1.6, 1.5, 1.8), lambda x, y, z: 0.05 * smooth_step(0.12, 0.08, np.abs(y - 1.22)))
+    clay.press((-1.6, 1.0, -1.4), (1.6, 1.5, 2.6), lambda x, y, z: 0.05 * smooth_step(0.12, 0.08, np.abs(y - 1.22)))
     mans_face(clay, 15.55, 0.93, 0.0)
     # The red crown of the north: flat in front, tall behind, with its long curl.
-    clay.lathe([[15.55, 0, 0.82, -1.05, 0.62], [16.1, 0, 0.92, -1.2, 0.95], [17.4, 0, 1.18, -1.45, 1.2]], 0.03)
-    clay.rod([(0, 16.6, -1.05), (0, 18.6, -1.35), (0, 20.2, -1.6)], [0.42, 0.34, 0.27], 0.12, flat=(0.75, 1, 1.1))
-    clay.rod([(0, 17.2, -0.7), (0, 18.4, 0.3), (0, 19.2, 1.0), (0, 19.55, 1.6), (0, 19.2, 1.95), (0, 18.85, 1.65), (0, 19.05, 1.4)], [0.13, 0.12, 0.11, 0.11, 0.1, 0.09, 0.07], 0.03, bend=True)
+    clay.lathe([[15.55, 0, 0.82, -1.05, 0.62], [16.1, 0, 0.92, -1.2, 0.95], [17.7, 0, 1.4, -1.75, 1.25]], 0.03)
+    clay.rod([(0, 15.8, -0.8), (0, 18.2, -1.7), (0, 20.2, -2.35)], [0.42, 0.34, 0.27], 0.12, flat=(0.75, 1, 1.1))
+    clay.rod([(0, 17.4, -1.0), (0, 18.4, 0.2), (0, 19.2, 1.0), (0, 19.55, 1.6), (0, 19.2, 1.95), (0, 18.85, 1.65), (0, 19.05, 1.4)], [0.13, 0.12, 0.11, 0.11, 0.1, 0.09, 0.07], 0.03, bend=True)
 
 
 # Each god: how to shape it, the box it fits in, then where the neck is: x, height, z, how wide and how it slopes to the
@@ -525,7 +522,7 @@ GODS = {
     "mem": dict(make=ptah, low=(-4.0, -0.1, -2.7), high=(4.0, 20.6, 3.4), neck=(16.2, 0.0, 1.3), size=0.076, middle=0.2),
     "her": dict(make=heryshef, low=(-3.1, -0.1, -2.3), high=(3.1, 22.3, 5.2), neck=(14.5, 0.0, 1.9), size=0.077, middle=1.75),
     "hrm": dict(make=thoth, low=(-2.9, -0.1, -2.2), high=(2.9, 18.0, 5.7), neck=(14.7, 0.0, 1.9), size=0.086, middle=1.75),
-    "sai": dict(make=neith, low=(-2.5, -0.1, -2.3), high=(2.5, 21.0, 3.7), neck=(14.5, 0.0, 1.0), size=0.08, middle=0.6),
+    "sai": dict(make=neith, low=(-2.5, -0.1, -2.9), high=(2.5, 21.0, 4.8), neck=(14.5, 0.0, 1.0), size=0.08, middle=1.5),
     "abd": dict(make=osiris, low=(-4.0, -0.1, -2.9), high=(4.0, 23.4, 3.0), neck=(15.75, 0.0, 1.2), size=0.071, middle=0.2),
     "edf": dict(make=horus, low=(-3.4, -0.1, -9.2), high=(3.4, 20.8, 4.6), neck=(11.2, 1.0, 2.1), size=0.064, middle=-3.1),
     "ele": dict(make=khnum, low=(-3.5, -0.1, -2.6), high=(3.5, 20.7, 6.0), neck=(12.2, 0.0, 1.9), size=0.077, middle=1.4),

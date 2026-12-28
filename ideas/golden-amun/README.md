@@ -44,11 +44,11 @@ Yousef asked for more, so all nine gods are now modelled.
 | Hermopolis    | Thoth    | [Faience Thoth](https://www.metmuseum.org/art/collection/search/544092), 332-30 BC                                     |
 | Edfu          | Horus    | [Bronze falcon](https://www.metmuseum.org/art/collection/search/570717), 664-30 BC                                     |
 | Elephantine   | Khnum    | [Seated ram god](https://www.metmuseum.org/art/collection/search/552738), 664-525 BC. The museum thinks he may be Amun |
-| Sais          | Neith    | Not measured yet. To be checked against a [bronze Neith](https://clevelandart.org/art/1942.775)                        |
+| Sais          | Neith    | [Bronze Neith](https://clevelandart.org/art/1942.775), 305-30 BC, Cleveland Museum of Art                              |
 | Herakleopolis | Heryshef | Put together from the others. One gold Heryshef is known from his temple, but no free photograph was found             |
 
-The six from the Metropolitan Museum are marked public domain. Put back or added: Osiris's side plumes, Horus's cobra and
-feathers, the flat horns and the cobra of Khnum, and Bastet's collar.
+The Metropolitan Museum marks its six public domain, and Cleveland marks Neith CC0. Put back or added: Osiris's side plumes, Horus's cobra and
+feathers, Neith's staff, the flat horns and the cobra of Khnum, and Bastet's collar.
 
 Code: `src/art/gods.js`, placed by `src/art/city-models.js`. The model is `src/assets/amun-model.js`, made by
 `tools/statues/amun.py`, and the others are in `src/assets/gods-model.js`, made by `tools/statues/gods.py`. He appears when the player gives Thebes a statue, and loses his head to an heir or a crowd.

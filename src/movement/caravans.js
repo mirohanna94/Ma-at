@@ -8,12 +8,14 @@ import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { atLanding } from "../map/river-life-spots.js";
+import { hatesKing } from "../rules/cities.js";
 import { desertShare, desertStage } from "../rules/desert.js";
 import { landMemory } from "../rules/land.js";
 import { crewsAt } from "../rules/city-crews.js";
 import { LANDINGS } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { monthHasTurned, workAt } from "./river-clock.js";
+import { roadZ } from "./road.js";
 import { drawAtWork, drawWalking, landShows, peopleShow, standingHeight, waterTop } from "./river-people.js";
 
 const PACE = 0.75;
@@ -32,13 +34,15 @@ const mineDonkeys = () => Math.min(MOST_DONKEYS, state.at.mine || 0);
 function cityDonkeys(index) {
   const city = state.cities[index];
   const size = landMemory().cities[index]?.size ?? 0;
-  // A city that an enemy holds sends the pharaoh nothing.
-  return city.dead || city.held ? 0 : clamp(1 + Math.floor(size / 13), 1, MOST_DONKEYS - 1);
+  // A city that an enemy holds, or that hates the pharaoh, sends nothing.
+  return city.dead || city.held || hatesKing(city)
+    ? 0
+    : clamp(1 + Math.floor(size / 13), 1, MOST_DONKEYS - 1);
 }
 
 export function pathFrom(start, side, landingX) {
   const [startX] = start[start.length - 1];
-  const roadAt = (x) => [x, riverZ(x) + side * (fieldEdge(x) + 1.02)];
+  const roadAt = (x) => [x, roadZ(x, side)];
   const points = [...start];
   const steps = Math.max(1, Math.round(Math.abs(landingX - startX) / 0.8));
   for (let i = 0; i <= steps; i++) {

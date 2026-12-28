@@ -12,14 +12,17 @@ import {
   Object3D,
   SRGBColorSpace,
 } from "three";
+import { reedBoat, woodenBoat } from "./boat-models.js";
 import { paint } from "./paint.js";
+import { palmShape } from "./palm-model.js";
 import { cedarBoat, cedarBoatRowing, cedarBoatTiedUp, felucca, feluccaTiedUp } from "./sailing-boats.js";
 import { world } from "./stage.js";
+import { wearDown } from "./worn.js";
 import { MODELS } from "../assets/models.js";
 
-export const paintedMaterial = material("#ffffff", {
-  vertexColors: true,
-});
+export const paintedMaterial = wearDown(material("#ffffff", { vertexColors: true }), { strength: 0.6 });
+// For whatever is built of brick, plaster and stone.
+export const builtMaterial = wearDown(material("#ffffff", { vertexColors: true }), { walls: true });
 
 export { paint };
 export const models = {};
@@ -93,8 +96,10 @@ export function loadModels() {
     const colour = new Color();
     for (let i = 0; i < colours.length; i += 3) {
       colour.setRGB(colours[i] / 255, colours[i + 1] / 255, colours[i + 2] / 255, SRGBColorSpace);
-      if (key.startsWith("palm") && colour.g > colour.r) {
-        colour.setRGB(colour.r * 0.75 + 0.03, colour.g * 0.72, colour.b * 0.35);
+      if (key === "grass" || key === "lily" || (key.startsWith("wheat") && colour.g > colour.r)) {
+        // Reeds, lily leaves and young corn, in the dull green of river plants.
+        const light = (colour.r + colour.g + colour.b) / 3;
+        colour.setRGB(light * 0.55, light * 0.62, light * 0.24);
       }
       if (key === "tent") {
         const shade = 0.35 + (colour.r + colour.g + colour.b) * 0.22;
@@ -117,4 +122,9 @@ export function loadModels() {
     cedarBoatTiedUp: cedarBoatTiedUp(),
     cedarBoatRowing: cedarBoatRowing(),
   });
+  models.palmA = palmShape(1.12, 0.1, 1);
+  models.palmB = palmShape(0.84, -0.07, 2);
+  models.palmC = palmShape(1.05, 0.2, 3);
+  models.boat = woodenBoat();
+  models.canoe = reedBoat();
 }

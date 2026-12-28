@@ -3,7 +3,7 @@ import { Group } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RED } from "./palette.js";
 import { goldLook, goldTip, smoothPyramid } from "./pyramids.js";
-import { addMesh, box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
+import { addMesh, box, cylinder, builtMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 import { columnHall, obelisk, pylon } from "./temple-parts.js";
 import { clamp } from "../lib/maths.js";
@@ -44,13 +44,13 @@ export function monumentModel(type, progress, site) {
       parts.push(box(0.5, 0.1, 2.6, "#b98a4e", 1.5, 0, 0.2, 0, -0.18));
     }
     if (parts.length) {
-      addMesh(mergeGeometries(parts), paintedMaterial, 0, 0.05, 0, 0, group);
+      addMesh(mergeGeometries(parts), builtMaterial, 0, 0.05, 0, 0, group);
     }
   }
   if (type === "temple") {
     const tower = pylon(0.8);
-    const mesh = addMesh(tower, paintedMaterial, 0, 0.05, 0.5, 0, group);
-    const mesh2 = addMesh(columnHall(4, 1.4), paintedMaterial, 0, 0.05, -0.6, 0, group);
+    const mesh = addMesh(tower, builtMaterial, 0, 0.05, 0.5, 0, group);
+    const mesh2 = addMesh(columnHall(4, 1.4), builtMaterial, 0, 0.05, -0.6, 0, group);
     if (progress < 1) {
       mesh.scale.y = Math.max(0.05, progress);
       mesh2.visible = progress > 0.35;
@@ -59,7 +59,7 @@ export function monumentModel(type, progress, site) {
   }
   if (type === "obelisks") {
     for (const side of [-1, 1]) {
-      const mesh = addMesh(obelisk(2), paintedMaterial, side * 0.5, 0.05, 0, 0, group);
+      const mesh = addMesh(obelisk(2), builtMaterial, side * 0.5, 0.05, 0, 0, group);
       if (progress < 1) {
         mesh.rotation.z = (1 - progress) * 1.35 * side;
         mesh.position.y = 0.12;
@@ -90,7 +90,7 @@ export function monumentModel(type, progress, site) {
       cylinder(0.03, 0.025, 1.1, "#7a4a26", 0.85, 1, 0.75, 6),
       box(0.4, 0.24, 0.03, RED, 1.07, 1.82, 0.75),
     );
-    const mesh = addMesh(mergeGeometries(parts), paintedMaterial, 0, 0.04, 0, 0, group);
+    const mesh = addMesh(mergeGeometries(parts), builtMaterial, 0, 0.04, 0, 0, group);
     mesh.scale.y = Math.max(0.06, progress);
   }
   if (type === "quay") {
@@ -103,15 +103,15 @@ export function monumentModel(type, progress, site) {
     }
     if (progress >= 1) {
       parts.push(
-        box(0.28, 0.24, 0.26, "#c9735a", -0.7, 0.2, -0.1),
+        box(0.28, 0.24, 0.26, "#ad7460", -0.7, 0.2, -0.1),
         box(0.24, 0.2, 0.24, "#d6a066", -0.4, 0.2, -0.18),
-        cylinder(0.09, 0.12, 0.26, "#b5634c", -0.05, 0.2, -0.16, 8),
+        cylinder(0.09, 0.12, 0.26, "#9e6450", -0.05, 0.2, -0.16, 8),
         cylinder(0.09, 0.12, 0.26, "#c9795a", 0.18, 0.2, -0.1, 8),
         cylinder(0.03, 0.03, 0.95, "#7a4a26", 0.75, 0.2, 0.1, 6),
         placeShape(box(0.05, 0.05, 0.8, "#7a4a26"), 0.75, 1.1, 0.35, 0.25),
       );
     }
-    const mesh = addMesh(mergeGeometries(parts), paintedMaterial, 0, 0.02, 0, 0, group);
+    const mesh = addMesh(mergeGeometries(parts), builtMaterial, 0, 0.02, 0, 0, group);
     mesh.scale.x = Math.max(0.15, progress);
   }
   return group;

@@ -364,7 +364,7 @@ function animateSmoke(time) {
 }
 
 // Farms grow the same crops at the same pace as the fields, one stretch of the river at a time.
-const WATERED_COLOURS = ["#8f9a52", "#7fa04c", "#d9b75c"];
+const WATERED_COLOURS = ["#8f9a52", "#748a48", "#cfae5e"];
 const wateredGoal = new Color();
 
 function growFarmCrops(seconds) {

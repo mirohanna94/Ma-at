@@ -3,11 +3,10 @@ import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
-import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { fieldEdge } from "../map/river-shape.js";
 import { CAMPS, PASTURES } from "../map/river-life-spots.js";
 import { landIsFree } from "./river-yards.js";
+import { roadZ } from "./road.js";
 import { desertShare } from "../rules/desert.js";
 import {
   drawAtWork,
@@ -26,7 +25,7 @@ const MOST_TRAVELLERS = 44;
 const throughPalace = (x, side) => side < 0 && x > -13.5 && x < -0.5;
 
 function roadSpot(x, side, across = 0) {
-  return [x, riverZ(x) + side * (fieldEdge(x) + 1.02 + across)];
+  return [x, roadZ(x, side) + side * across];
 }
 
 const COMPANIES = [
@@ -80,7 +79,7 @@ export function animateRoad(time, busy) {
     let member = 0;
     COMPANIES[i % COMPANIES.length]((along, kind, options = {}, across = 0) => {
       const [x, z] = roadSpot(middle + along * ahead, side, across + ahead * 0.06);
-      const slope = riverZ(x + 0.5) - riverZ(x - 0.5) + side * (fieldEdge(x + 0.5) - fieldEdge(x - 0.5));
+      const slope = roadZ(x + 0.5, side) - roadZ(x - 0.5, side);
       if (kind === "person") {
         const turn = Math.atan2(ahead, slope * ahead);
         drawWalking(x, z, turn, walked + along, 2000 + i * 6 + member, options);

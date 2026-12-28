@@ -426,6 +426,27 @@ export const PAGES = [
     ],
   },
   {
+    id: "sacred-crocodile",
+    part: "gods",
+    t: "The crocodile in the god’s lake",
+    opens: /the god’s lake/i,
+    real: "Sobek was the crocodile god of Shedet, and he was already very old when this game begins. About six hundred years after that, a Greek named Herodotus wrote that people in this part of Egypt kept a tame crocodile. They put glass and gold in its ears and bracelets on its front feet, and when it died they embalmed it. Another Greek, named Strabo, came about four hundred years after him, and he watched the priests open the crocodile’s mouth and put in cake, meat and honeyed wine.",
+    guess:
+      "We haven’t found any proof that a live crocodile wore gold at Shedet as early as your time. The god was there, so we guessed that the crocodile might have been too.",
+    made: "The priest, the woman who feeds him, and whatever happened to the bracelet.",
+    from: [
+      { t: "Herodotus, “Histories”, book 2, chapter 69", u: "https://lexundria.com/hdt/2.69/mcly" },
+      {
+        t: "Strabo on the animal gods of Egypt",
+        u: "https://www.philipharland.com/Blog/2024/09/egyptians-strabo-on-animal-gods-and-accompanying-rites-early-first-century-ce/",
+      },
+      {
+        t: "American Research Center in Egypt, “The Rise of Sobek”",
+        u: "https://arce.org/resource/rise-sobek-middle-kingdom/",
+      },
+    ],
+  },
+  {
     id: "weighing",
     part: "gods",
     t: "The weighing of the heart",
