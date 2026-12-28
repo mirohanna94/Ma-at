@@ -3253,9 +3253,9 @@ body::after {
 }
 @media (max-width: 760px) {
   #res {
-    flex: none;
+    flex: 0 1 auto;
     max-width: 214px;
-    gap: 3px 8px;
+    gap: 3px 7px;
     padding: 7px 8px;
   }
 }

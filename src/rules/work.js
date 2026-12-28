@@ -7,10 +7,22 @@ import { state } from "./state.js";
 import { stoneByBoat, stoneNeeded } from "./towns.js";
 import { WORKPLACES } from "../text/places.js";
 
-// A crew is 200 people, fed and paid from the royal store. The price comes from the harvests: see
+// A crew is 200 people, fed and paid from the royal store. Harder and more skilled work costs more grain a season. The
+// costs come from the harvests: see
 // ideas/towns-that-learn/README.md and tools/crews-and-grain.mjs.
 export const CREW_HUNDREDS = 2;
-export const CREW_GRAIN = 4;
+export const CREW_GRAIN = { canals: 2, barracks: 3, quarry: 4, site: 5, mine: 4 };
+
+// What one more crew would eat there. Everything is carried out to the gold mine, so each crew there costs more.
+export function crewCost(place) {
+  const there = state.at.mine || 0;
+  return CREW_GRAIN[place] + (place === "mine" ? mineGrain(there + CREW_HUNDREDS) - mineGrain(there) : 0);
+}
+
+export const crewsEat = () =>
+  Object.entries(state.hire || {}).reduce((sum, [place, count]) => sum + count * CREW_GRAIN[place], 0) +
+  mineGrain(state.at.mine || 0);
+
 const crews = () => Object.values(state.hire || {}).reduce((sum, count) => sum + count, 0);
 
 export const FIELDS = ["delta", "middle", "thebes"];
@@ -28,12 +40,24 @@ export function shortHandedPlace() {
   return state.at[state.shortAt] ? state.shortAt : busiestPlace();
 }
 
+// A crew that asked for more food this season and didn't get it.
+export const HUNGRY_CREW_LESS = 25; // in a hundred
+export const hungryCrewAt = (place) =>
+  !!(
+    state.hungryCrew &&
+    state.hungryCrew.place === place &&
+    state.hungryCrew.turn === state.turn &&
+    state.hire &&
+    state.hire[place]
+  );
+
 // How many hundreds a place really has working. If 10 of a hundred are dead, that hundred does 10% less.
 export function handsAt(place) {
   const hands = state.at[place] || 0;
   const missing =
     (place === shortHandedPlace() ? state.short : 0) +
-    (place === busiestPlace() ? Math.min(hands, state.called || 0) * TOWNSPEOPLE_LESS : 0);
+    (place === busiestPlace() ? Math.min(hands, state.called || 0) * TOWNSPEOPLE_LESS : 0) +
+    (hungryCrewAt(place) ? CREW_HUNDREDS * HUNGRY_CREW_LESS : 0);
   return Math.max(0, Math.round(hands * 100 - missing) / 100);
 }
 
@@ -124,11 +148,10 @@ export function grainEaten() {
   return Math.round(
     workersAtHome() -
       hired +
-      crews() * CREW_GRAIN +
+      crewsEat() +
       Math.max(0, hardWork) * share +
       (state.away ? state.away.n * 2 : 0) +
-      (state.at.ovens || 0) * 2 +
-      mineGrain(state.at.mine || 0),
+      (state.at.ovens || 0) * 2,
   );
 }
 

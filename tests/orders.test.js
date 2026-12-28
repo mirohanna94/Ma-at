@@ -8,6 +8,7 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 const { newGame } = await import("../src/rules/new-game.js");
 const {
   changeCrews,
+  crewsAt,
   crewsCarryOn,
   crewsHired,
   estimateText,
@@ -21,7 +22,9 @@ const { beginTowns, townLevel, townsPassSeason, childrenReadyToLearn } =
 const { teachChildren } = await import("../src/rules/teachers.js");
 const { crewBonus, crewComesHome } = await import("../src/rules/crews.js");
 const { landYield } = await import("../src/rules/farmland.js");
-const { CREW_GRAIN, forecastHarvest, grainEaten, stoneFrom } = await import("../src/rules/work.js");
+const { foremanAsks } = await import("../src/rules/hungry-crews.js");
+const { CREW_GRAIN, handsAt, hungryCrewAt, crewCost, forecastHarvest, grainEaten, stoneFrom } =
+  await import("../src/rules/work.js");
 const { inUnits } = await import("../src/text/amounts.js");
 const { TOWN_CRAFTS } = await import("../src/text/orders.js");
 const stateModule = await import("../src/rules/state.js");
@@ -43,12 +46,26 @@ function learn(craft, seasons = 6) {
   }
 }
 
-test("a quiet year feeds no crews after a weak flood, two after a normal one and three after a great one", () => {
-  const crewsAllYear = {};
+test("harder work costs more, and each crew at the gold mine costs more than the last", () => {
+  newGame();
+  beginTowns();
+  now().hire = {};
+  placeEveryone();
+  const costs = ["canals", "barracks", "quarry", "site", "mine"].map(crewCost);
+  assert.deepEqual(costs, [2, 3, 4, 5, 6]);
+  const eaten = grainEaten();
+  changeCrews("mine", 1);
+  assert.equal(grainEaten(), eaten + 6);
+  assert.ok(crewCost("mine") > 6);
+});
+
+test("a normal flood feeds a building and a smaller job all year, and a great one feeds four jobs", () => {
+  const left = {};
   for (const flood of ["low", "fair", "good"]) {
     newGame();
     beginTowns();
     now().flood = flood;
+    now().hire = {};
     let eaten = 0;
     for (const season of [0, 1, 2]) {
       now().season = season;
@@ -58,9 +75,12 @@ test("a quiet year feeds no crews after a weak flood, two after a normal one and
         now().planted = { delta: now().at.delta, middle: now().at.middle, thebes: now().at.thebes };
       }
     }
-    crewsAllYear[flood] = Math.max(0, Math.floor((forecastHarvest() - eaten) / (3 * CREW_GRAIN)));
+    left[flood] = (forecastHarvest() - eaten) / 3;
   }
-  assert.deepEqual(crewsAllYear, { low: 0, fair: 2, good: 3 });
+  const { canals, barracks, quarry, site } = CREW_GRAIN;
+  assert.ok(left.low < canals);
+  assert.ok(left.fair >= site + barracks && left.fair < site + quarry + canals);
+  assert.ok(left.good >= site + quarry + barracks + canals);
 });
 
 test("a crew costs grain, and leaves the farmers where they were", () => {
@@ -76,10 +96,33 @@ test("a crew costs grain, and leaves the farmers where they were", () => {
     for (const place of ["quarry", "barracks"]) {
       changeCrews(place, 1);
     }
-    assert.equal(grainEaten(), eaten + 2 * CREW_GRAIN);
+    assert.equal(grainEaten(), eaten + CREW_GRAIN.quarry + CREW_GRAIN.barracks);
     assert.equal(now().at.quarry, before.quarry + 2);
     assert.equal(now().at.delta, before.delta);
   }
+});
+
+test("a crew that runs out of food can be fed, left hungry or sent home", () => {
+  const ask = (index) => {
+    newGame();
+    beginTowns();
+    now().hire = {};
+    now().season = 1;
+    changeCrews("quarry", 1);
+    return foremanAsks("quarry").opts[index].f();
+  };
+  ask(0);
+  assert.equal(now().grain, 50);
+  assert.equal(hungryCrewAt("quarry"), false);
+
+  ask(1);
+  assert.equal(now().grain, 52);
+  assert.equal(handsAt("quarry"), now().at.quarry - 0.5);
+  now().turn++;
+  assert.equal(handsAt("quarry"), now().at.quarry);
+
+  ask(2);
+  assert.equal(crewsAt("quarry"), 0);
 });
 
 test("crews go home when there isn't grain for them, and advisers never ask for too many", () => {

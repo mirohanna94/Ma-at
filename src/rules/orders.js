@@ -7,8 +7,9 @@ import { landYield } from "./farmland.js";
 import { mineCost } from "./mine.js";
 import { state } from "./state.js";
 import {
-  CREW_GRAIN,
   CREW_HUNDREDS,
+  crewCost,
+  crewsEat,
   FIELDS,
   forecastHarvest,
   grainEaten,
@@ -87,14 +88,12 @@ export const canAddCrew = (place) => crewsAt(place) < MOST_CREWS[place];
 
 // Grain that nobody will need before the next harvest is in, after the crews already chosen. Below 0, somebody goes hungry.
 export function spareGrain() {
-  const crews = crewsHired() * CREW_GRAIN;
+  const crews = crewsEat();
   const everyone = grainEaten() - crews;
   const seasonsToFeed = [2, 1, 3][state.season]; // until the harvest that is growing now, or the one after it
   const coming = state.season === 2 ? forecastHarvest() : 0;
   return state.grain + coming - everyone * seasonsToFeed - crews;
 }
-
-export const crewsToSpare = () => Math.max(0, Math.floor(spareGrain() / CREW_GRAIN));
 
 // The crews of last season carry on, as far as there is grain to feed them.
 export function crewsCarryOn() {
@@ -124,9 +123,11 @@ export function followOrdersFrom(adviser) {
   const wants =
     adviser === "vizier" && isGreedy(adviser) ? ["mine", "site", "quarry"] : ADVISERS_WANT[adviser];
   const seasonsAhead = [2, 1, 3][state.season];
-  const crews = Math.min(wants.length, Math.floor(spareGrain() / CREW_GRAIN / seasonsAhead));
-  for (const place of wants.slice(0, Math.max(0, crews))) {
-    if (crewPlacesNow().includes(place) && canAddCrew(place)) {
+  let budget = spareGrain() / seasonsAhead;
+  for (const place of wants) {
+    const cost = crewCost(place);
+    if (cost <= budget && crewPlacesNow().includes(place) && canAddCrew(place)) {
+      budget -= cost;
       sendCrews({ ...state.hire, [place]: crewsAt(place) + 1 });
     }
   }

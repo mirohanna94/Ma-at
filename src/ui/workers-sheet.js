@@ -8,7 +8,6 @@ import {
   crewPlacesNow,
   crewResult,
   crewsAt,
-  crewsToSpare,
   estimateText,
   followOrdersFrom,
   placeEveryone,
@@ -16,9 +15,9 @@ import {
 } from "../rules/orders.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
-import { MOST_TOWNSPEOPLE } from "../rules/work.js";
+import { crewCost, hungryCrewAt, MOST_TOWNSPEOPLE } from "../rules/work.js";
 import { sound } from "../sound/music.js";
-import { amountOf, inUnits } from "../text/amounts.js";
+import { COIL, hundredsOfSacks, inUnits } from "../text/amounts.js";
 import { CREW_WORK } from "../text/orders.js";
 import { BUILDINGS } from "../text/places.js";
 import { refreshHud, yieldText } from "./hud.js";
@@ -65,6 +64,9 @@ function workDetails(place) {
   if (crew) {
     lines.push(["", crew]);
   }
+  if (hungryCrewAt(place)) {
+    lines.push(["cost", "A hungry crew, a quarter less"]);
+  }
   if (cost) {
     lines.push(["cost", inUnits(cost)]);
   }
@@ -74,7 +76,9 @@ function workDetails(place) {
 function crewRow(place) {
   const row = make("div", "row");
   const name = make("span", "", workName(place));
-  name.append(...workDetails(place).map(([kind, text]) => make("em", kind, text)));
+  const price = make("em", "no");
+  price.append(...coils(crewCost(place)), crewsAt(place) ? " for one more crew" : " a season");
+  name.append(price, ...workDetails(place).map(([kind, text]) => make("em", kind, text)));
   const step = (sign, change, label, allowed) => {
     const button = make("button", "", sign);
     button.type = "button";
@@ -95,18 +99,21 @@ function crewRow(place) {
   return row;
 }
 
+// Grain is shown in hundreds of sacks, with a coil of rope for each hundred, as in the top corner.
+const coils = (grain) => [hundredsOfSacks(grain) + " ", make("i", "hg", COIL)];
+
 // How much grain is spare once everybody has been fed until the next harvest.
 function refreshSpareGrain() {
   const spare = spareGrain();
-  const more = crewsToSpare();
   const element = byId("spare");
   element.classList.toggle("ill", spare < 0);
-  element.textContent =
-    spare < 0
-      ? `The towns will run about ${amountOf("grain", -spare)} sacks short before the next harvest.`
-      : `Once the towns have eaten, there’s grain for ${
-          more ? (more === 1 ? "1 more crew" : `${more} more crews`) : "no more crews"
-        } this season.`;
+  element.replaceChildren(
+    ...(spare < 0
+      ? ["The towns will run ", ...coils(-spare), " short before the next harvest."]
+      : spare > 0
+        ? ["Once the towns have eaten, you have ", ...coils(spare), " to spend on more crews."]
+        : ["Once the towns have eaten, there’s nothing left for more crews."]),
+  );
 }
 
 function refreshOrders() {

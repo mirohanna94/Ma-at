@@ -3,6 +3,7 @@ import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { crewsAskForMore } from "../rules/hungry-crews.js";
 import { crewsCarryOn, followOrdersFrom } from "../rules/orders.js";
 import { passSeason } from "../rules/season.js";
 import { state } from "../rules/state.js";
@@ -133,6 +134,7 @@ export function setUpTurnButtons() {
         state.port = null;
         if (!(state.away && state.away.king)) {
           crewsCarryOn();
+          crewsAskForMore();
         }
         const sailing = abroad && !(state.away && state.away.king);
         if (sailing) {

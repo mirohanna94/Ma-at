@@ -106,22 +106,34 @@ This answers a worry that the first years would be empty and then move in long c
 The towns eat first. What is left over feeds crews, and a crew stays at its work until you send it home. A building takes
 several years. You are never told how many, but the overseer will guess, and a second crew makes it quicker.
 
-**A crew is 200 people and costs 4 grain a season, which is shown as 1,600 sacks.** They eat twice what a farmer eats. The price
-comes from the harvests at the start of a game, in a year when nothing else happens (`node tools/crews-and-grain.mjs`):
+**Harder work costs more grain.** A crew is 200 people. The top corner counts grain in coils, and one coil 𓍢 is a hundred sacks.
+The costs come from the harvests at the start of a game, in a year when nothing else happens
+(`node tools/crews-and-grain.mjs`):
 
-| Flood         | Harvest | The towns eat | Left over | Crews it feeds all year |
-| ------------- | ------- | ------------- | --------- | ----------------------- |
-| Weak          | 43      | 50            | -7        | None                    |
-| Normal        | 76      | 50            | 26        | 2.2                     |
-| Great         | 95      | 50            | 45        | 3.8                     |
-| Much too high | 47      | 50            | -3        | None                    |
+| Work            | A crew eats, each season | Why                                                        |
+| --------------- | ------------------------ | ---------------------------------------------------------- |
+| Mend the canals | 8 𓍢                      | Digging close to home                                      |
+| Train soldiers  | 12 𓍢                     | They only drill                                            |
+| Bring stone     | 16 𓍢                     | Heavy work, far away                                       |
+| Build           | 20 𓍢                     | Skilled people, who expect to be paid for it               |
+| Dig for gold    | 24 𓍢 for the first crew  | Food and water are carried out. The second crew costs 36 𓍢 |
 
-At 5 grain a crew, a normal flood feeds only 1.7, so 4 is the price that fits two in a normal year.
+| Flood         | Left over each season once the towns have eaten | What that feeds                      |
+| ------------- | ----------------------------------------------- | ------------------------------------ |
+| Weak          | Nothing, and 9 𓍢 short                          | No crews, unless you use the stores  |
+| Normal        | 35 𓍢                                            | A building and one smaller job       |
+| Great         | 60 𓍢                                            | Building, stone, soldiers and canals |
+| Much too high | Nothing, and 4 𓍢 short                          | No crews, unless you use the stores  |
 
-In 200 whole games for each adviser, the advisers ran fewer crews than that: about 0.8 in the harvest season after a normal
-flood and 1.8 after a great one. They keep grain back for the year ahead, and events use up some of the rest. A player who
-takes more risk can feed more. Following the priest finished 1.5 buildings in about 14 seasons, and the vizier 1.0. In all of
-these games the scenes were answered at random.
+**Now and then a crew runs out.** Each crew has a 5% chance each season of finishing its food early. Its foreman comes to court,
+and you can ask what happened to it. You can send half as much again, make them manage, which means a quarter less work that
+season, or send them home. This came up about once a reign in test games (`src/rules/hungry-crews.js`).
+
+In 200 whole games for each adviser, the advisers kept grain back, and events used some of it up. After a normal flood they fed
+0.7 to 1.6 crews in the harvest season, and after a great one 1.5 to 2.7. The priest finished 1.4 buildings in about 14
+seasons, and the vizier 0.8. A player who takes more risk can feed more. The scenes in these games were answered at random.
+
+The costs, and what happens to a hungry crew, are our own numbers. Only the 5% was asked for.
 
 In the test copy: crews for building, stone, canals, soldiers and gold; Memphis's children learning to be masons, boatmen or
 farmers; a yard, boats or grain bins at Memphis; and real units. Crews can't be sent to the vineyards or the old temple yet.
