@@ -18,17 +18,18 @@ verdict. Which places there are, the layout and the words are Claude's picks.
 - Tap the palace on the map, or "Walk through the palace" on the court wall.
 - Looking round takes no time. Sitting with your wife or with a child takes a month, as it does at court.
 
-| Place        | Its wall                                                                                                                       | What you can do there                    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
-| The court    | [Amenhotep III and Queen Tiye on their thrones](https://www.metmuseum.org/art/collection/search/548566), from the tomb of Anen | Go on to the court                       |
-| Your rooms   | [Ceiling from the palace of Amenhotep III](https://www.metmuseum.org/art/collection/search/566618) at Malqata                  | Talk to the barber, or slip out at night |
-| Her rooms    | [The Green Room](https://www.metmuseum.org/art/collection/search/548565) of the North Palace at Amarna                         | See [her rooms](../her-room/)            |
-| The children | [A calf in the marsh](https://www.metmuseum.org/art/collection/search/566620), also from the palace of Amenhotep III           | Sit with one of them                     |
-| Kitchens     | [Bakers preparing dough](https://www.metmuseum.org/art/collection/search/544622), from the tomb of the vizier Rekhmire         | Talk to the cook                         |
-| Garden       | [A walled garden with a pool](https://www.metmuseum.org/art/collection/search/544601), from the tomb of Nakhtmin               | Nothing yet                              |
+| Place        | Its wall                                                                                                               | What you can do there                    |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| The court    | [Amenhotep III and his mother in a kiosk](https://www.metmuseum.org/art/collection/search/557768)                      | Go on to the court                       |
+| Your rooms   | [Ceiling from the palace of Amenhotep III](https://www.metmuseum.org/art/collection/search/566618) at Malqata          | Talk to the barber, or slip out at night |
+| Her rooms    | [The Green Room](https://www.metmuseum.org/art/collection/search/548565) of the North Palace at Amarna                 | See [her rooms](../her-room/)            |
+| The children | [A calf in the marsh](https://www.metmuseum.org/art/collection/search/566620), also from the palace of Amenhotep III   | Sit with one of them                     |
+| Kitchens     | [Bakers preparing dough](https://www.metmuseum.org/art/collection/search/544622), from the tomb of the vizier Rekhmire | Talk to the cook                         |
+| Garden       | [A man raising water beside a pool](https://www.metmuseum.org/art/collection/search/557816), from the tomb of Ipuy     | Nothing yet                              |
 
 Three of the walls come from real palaces. No painted throne hall, kitchen or garden wall from a palace was found that is
-free to use, so those three come from tombs. All are painted copies marked Public Domain (CC0) by the Met.
+free to use, so those three come from tombs. All are painted copies marked Public Domain (CC0) by the Met, restored to look newly painted. What was redrawn is
+listed in `tools/palace-room/README.md`.
 
 The model has a hall with columns in the middle, the pharaoh's rooms behind the throne and the family along the side,
 like the palace at Malqata. It isn't a copy of its plan. The kitchens and the garden are placed by guess. A phone held

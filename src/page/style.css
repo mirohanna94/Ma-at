@@ -4471,9 +4471,15 @@ canvas.signs {
   object-position: 50% 40%;
   animation: whole-wall 45s ease-in-out infinite alternate;
 }
-/* the calf runs towards the right, and the left of its wall has lost its paint */
+/* on a phone these start part of the way along, where the pharaoh, the gardener and the calf's head are */
+.room.throne img {
+  animation-delay: -16s;
+}
+.room.garden img {
+  animation-delay: -22s;
+}
 .room.children img {
-  animation-direction: alternate-reverse;
+  animation-delay: -30s;
 }
 @keyframes whole-wall {
   to {
