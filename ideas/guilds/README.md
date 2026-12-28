@@ -110,6 +110,8 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
 - The game begins with three guilds: soldiers at Edfu (Yousef's), builders at Memphis and keepers of the dead at Thebes. The other
   cities have none.
+- Miners from a guild are much better at it than ordinary people, enough that you feel it (Yousef's). Proposed: about twice the
+  gold and copper from the same number of people, with about half as many deaths.
 - The last old master can teach another city. After that the skill is gone from Egypt.
 - Keepers of the dead bury the people who served you, and build your tomb. Sickness can spread by boat.
 - Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
