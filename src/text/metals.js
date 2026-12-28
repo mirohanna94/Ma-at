@@ -18,7 +18,15 @@ export const SHOPS = {
   nothing: "No {metal} is on its way to them",
   armed: "You have {quality} weapons for {men} men",
 };
-export const WHEN = ["there any day", "there in a month", "there in two months"];
+export const WHEN = [
+  "there any day",
+  "there in a month",
+  "there in two months",
+  "there in three months",
+  "there in four months",
+  "there in about a season",
+  "there in more than a season",
+];
 export const QUALITY = [
   [0.5, "rough"],
   [0.85, "good"],

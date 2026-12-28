@@ -3,6 +3,7 @@
 //
 // Raw gold that nobody refines comes straight to the palace, as it always has. Copper that nobody works waits at the river.
 import { CITY_SPOTS } from "../map/geography.js";
+import { boatsPassMonth, carryAway, comesInTime } from "./boats.js";
 import { COPPER_TRACK, MINE_TRACK } from "../map/desert-spots.js";
 import { note, queueScene, recordDeed, shiftBond } from "./chronicle.js";
 import { cityName, crewsOf, FULL_CREW } from "./city-crews.js";
@@ -30,7 +31,6 @@ const landing = (track) => track[track.length - 1][0];
 export const LANDINGS = { gold: landing(MINE_TRACK), copper: landing(COPPER_TRACK) };
 const SHOP_FOR = Object.fromEntries(Object.entries(SHOPS).map(([shop, metal]) => [metal, shop]));
 
-const FAR = 30; // along the map. Further than this takes two months
 const CAN_WORK = { gold: 6, copper: 4 }; // what a full crew can work in a season
 const REFINED = { other: 1.15, good: 1.6, best: 2 }; // what raw gold becomes worth
 const SHARPNESS = { other: 0.35, good: 0.7, best: 1 };
@@ -67,11 +67,13 @@ const workersOf = (metal) => crewsOf(SHOP_FOR[metal]).filter((crew) => standing(
 
 export const qualityOf = (q) => QUALITY.find(([below]) => q < below)[1];
 
-// What a crew will make this season of the metal that will have reached it.
-export function shopMakes(crew) {
+// What a crew will make this season of the metal that will have reached it. Once the season is over, nothing more comes.
+export function shopMakes(crew, seasonIsOver) {
   const metal = SHOPS[crew.place];
   const coming = look()
-    .loads.filter((load) => load.metal === metal && load.to === crew.city)
+    .loads.filter(
+      (load) => !seasonIsOver && load.metal === metal && load.to === crew.city && comesInTime(load),
+    )
     .reduce((sum, load) => sum + load.n, 0);
   const shared = (metalIn(crew.city, metal) + coming) / sameShop(crew);
   const used = Math.min(shared, (CAN_WORK[metal] * crew.men) / FULL_CREW);
@@ -98,9 +100,18 @@ export function weaponsAfterBattle(won) {
   }
 }
 
+// By boat, or by donkey if there's no boat (boats.js). Returns how much was too much to carry.
 function sendLoad(metal, amount, to, from = LANDINGS[metal]) {
-  const months = Math.abs(CITY_SPOTS[to].x - from) > FAR ? 2 : 1;
-  metals().loads.push({ id: ++metals().id, metal, n: round(amount), to, from, months, of: months });
+  const { left, months, ...carried } = carryAway(metal, round(amount), from, to);
+  metals().loads.push({ id: ++metals().id, metal, to, from, months, of: months, ...carried });
+  return round(left);
+}
+
+// For metal that comes to a city by itself, such as what divers have brought up. If nobody works it any more, it goes on
+// from there as anything else would.
+export function receive(metal, amount, city) {
+  const store = (metals().store[city] ??= { gold: 0, copper: 0 });
+  store[metal] = round((store[metal] || 0) + amount);
 }
 
 // Shares metal out among the crews who can work it. Returns what is left over.
@@ -169,6 +180,7 @@ export function metalsMove() {
   if (!state.metals) {
     return;
   }
+  state.metals.loads = boatsPassMonth(state.metals.loads);
   for (const load of state.metals.loads) {
     load.months--;
     if (load.months <= 0) {
@@ -214,12 +226,12 @@ export function metalsPassSeason(dug) {
   sendOnWhatIsLeft(store);
   const gold = share("gold", dug.gold).each;
   for (const city in gold) {
-    sendLoad("gold", gold[city], +city);
+    bringGold(sendLoad("gold", gold[city], +city)); // what the donkeys can’t carry comes to the palace as it was dug
   }
   const copper = share("copper", dug.copper + metals().heap);
   metals().heap = round(copper.left);
   for (const city in copper.each) {
-    sendLoad("copper", copper.each[city], +city);
+    metals().heap = round(metals().heap + sendLoad("copper", copper.each[city], +city));
   }
   if (metals().guard && metals().loads.length) {
     state.grain = Math.max(0, state.grain - WAGES);
@@ -230,7 +242,7 @@ export function metalsPassSeason(dug) {
 }
 
 function workMetal(crew, shop, metal, store, arms) {
-  const { used, made, skill } = shopMakes(crew);
+  const { used, made, skill } = shopMakes(crew, true);
   if (used < 0.1) {
     return; // nothing to practise on
   }
@@ -275,7 +287,7 @@ function sendOnWhatIsLeft(store) {
       const { each, left } = share("copper", here.copper);
       here.copper = round(left);
       for (const goal in each) {
-        sendLoad("copper", each[goal], +goal, CITY_SPOTS[city].x);
+        here.copper = round(here.copper + sendLoad("copper", each[goal], +goal, CITY_SPOTS[city].x));
       }
     }
   }

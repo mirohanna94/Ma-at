@@ -13,7 +13,13 @@ const CARAVAN_GOODS = {
   stone: [6, "stone"],
   gold: [3, "gold"],
   wine: [3, "wine"],
+  linen: [2, "linen"],
+  cedar: [3, "cedar"],
 };
+
+// Wenamun’s prince at Byblos kept him waiting, and wanted to be paid first.
+const FOR_CEDAR =
+  "Then it’s Byblos, Pharaoh, and I’ll have to sit on that beach again. They fell the trees in the winter and float them down to us tied together like rafts, and no prince there has ever hurried because an Egyptian asked him to. But there’s nothing else that you can build a good boat from.";
 
 function whoBoughtRope(faction) {
   return answer(
@@ -52,7 +58,7 @@ export function visitTrader() {
         text: "Life and health to you, Pharaoh. I’ve got forty donkeys in the yard who’ve done nothing for a month except eat, so I’d like to get them on the road. What have you got more of than you need?",
         opts: [
           ...Object.keys(CARAVAN_GOODS)
-            .filter((item) => state[item] >= CARAVAN_GOODS[item][0])
+            .filter((item) => item !== "cedar" && state[item] >= CARAVAN_GOODS[item][0])
             .map((item) => ({
               t:
                 item === "gold"
@@ -82,7 +88,9 @@ export function visitTrader() {
                       };
                       return answer(
                         "pleased",
-                        "Then we’ll load tonight and leave while it’s still cool. I’ve told my wife where everything is, as I always do, and she’s told me not to be so gloomy about it.",
+                        item2 === "cedar"
+                          ? FOR_CEDAR
+                          : "Then we’ll load tonight and leave while it’s still cool. I’ve told my wife where everything is, as I always do, and she’s told me not to be so gloomy about it.",
                       );
                     },
                   })),
@@ -171,7 +179,7 @@ export function caravansReturn() {
   }
   const trouble = chance > 0.82;
   const brought = caravan.n + (trouble ? Math.ceil(caravan.n * 0.6) : 0);
-  state[caravan.k] += brought;
+  state[caravan.k] = (state[caravan.k] || 0) + brought;
   note("The caravan came home with " + brought + " " + caravan.k + ".", "good");
   if (trouble && !state.know.sieve && random() < 0.5) {
     state.know.sieve = 1;

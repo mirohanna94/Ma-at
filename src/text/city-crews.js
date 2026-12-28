@@ -106,7 +106,7 @@ export const CREW_TRADES = {
       best: [],
       good: ["quarry"],
       weaves: 1,
-      home: { gold: 0.1 },
+      home: { linen: 0.5 },
       homeNote: "At home they weave linen, and they sell most of it after the harvest",
       find: {
         gives: { gold: 1 },
