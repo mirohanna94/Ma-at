@@ -3,6 +3,8 @@
 // thief-text.js. What anybody says depends on what is true and on what kind of person they are.
 import { pick } from "../rules/random.js";
 import { nature, sideOf } from "./asking.js";
+import { familiarQuestions, reminder } from "./familiar.js";
+import { HEARD_AGAIN } from "./familiar-text.js";
 import { lookQuestions } from "./looking.js";
 import { oathQuestions, wordsIfSworn } from "./oath.js";
 import { wishQuestions } from "./pleading.js";
@@ -40,9 +42,13 @@ const QUESTIONS = {
     when: ({ counted, culprit }) => !counted && !culprit,
     ask(matter, tell) {
       const how = manner(matter.people.accused);
+      const again = matter.familiar && matter.familiar.again;
       const answer = () => {
         if (matter.truth === "hungry") {
           nowKnown(matter);
+        }
+        if (again) {
+          return tell("accused", "hear.again", HEARD_AGAIN[heartOf(matter)], "afraid");
         }
         return tell(
           "accused",
@@ -52,7 +58,7 @@ const QUESTIONS = {
         );
       };
       // Some people wait to be asked, and an honest one can look guilty while they do.
-      return matter.people.accused.open
+      return matter.people.accused.open || again
         ? answer()
         : {
             ...tell("vizier", "silent." + how, say.SILENT[how]),
@@ -201,6 +207,7 @@ export const thief = {
     const oath = (role) =>
       oathQuestions(thief, matter, role, { tell, plain: table.tell, cameOut: () => cameOut(role) });
     const next = () => [
+      ...familiarQuestions(thief, matter, { tell, plain: table.tell, cameOut }),
       ...questionsLeft(matter).map((name) => ({
         name,
         t: typeof QUESTIONS[name].t === "function" ? QUESTIONS[name].t(learned(matter)) : QUESTIONS[name].t,
@@ -242,7 +249,7 @@ export const thief = {
         ...(culprit && culprit !== "accused" ? ["turn"] : []),
         ...(culprit === "caller" ? ["callerPays"] : []),
       ];
-      const sworn = culprit ? null : wordsIfSworn(matter, "accused");
+      const sworn = culprit ? null : wordsIfSworn(matter, "accused") || reminder(matter);
       return {
         ...table.tell(
           "vizier",
