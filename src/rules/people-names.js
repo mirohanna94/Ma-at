@@ -68,7 +68,7 @@ export function inTheirNames(text) {
     text = text.replaceAll("Merytamun", state.consort);
     if (state.king.f) {
       text = text
-        .replace(/\b([Ff])ather\b(?! of the orphan| expected| and mother)/g, (match, initial) =>
+        .replace(/\b([Ff])ather\b(?! of the orphan| expected| and mother| before you)/g, (match, initial) =>
           initial === "F" ? "Mother" : "mother",
         )
         .replaceAll("There he is.", "There she is.")

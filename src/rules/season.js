@@ -16,6 +16,7 @@ import { passUnspentMonths } from "./court-month.js";
 import { FACTIONS } from "./factions.js";
 import { births } from "./family.js";
 import { feelingsPassSeason } from "./feelings.js";
+import { grownChildrenPassSeason } from "./grown-children.js";
 import { askWhoGoesHungry } from "./hunger.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { inventionsCome } from "./learning.js";
@@ -289,6 +290,7 @@ function seasonHappenings() {
   lettersArrive();
   sicknessPasses();
   medjayPassSeason();
+  grownChildrenPassSeason();
   catPassesSeason();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();

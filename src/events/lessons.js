@@ -2,6 +2,8 @@
 import { clamp } from "../lib/maths.js";
 import { addTrust } from "../rules/cities.js";
 import { writeInBook } from "../rules/family.js";
+import { breadWithAChild } from "../rules/grown-children.js";
+import { teachChildren } from "../rules/teachers.js";
 import { state } from "../rules/state.js";
 import { CITIES } from "../text/cities.js";
 import {
@@ -17,14 +19,6 @@ import {
   WHERE,
 } from "../text/lessons.js";
 
-// The pharaoh spent a week with the children. `kind` is "trade" or "scribes". What it does to them when they grow up
-// belongs here, and nowhere else.
-function teachChildren(cityIndex, kind) {
-  const city = state.cities[cityIndex];
-  city.taught = city.taught || { trade: 0, scribes: 0 };
-  city.taught[kind]++;
-}
-
 export function visitLessons(cityIndex, child) {
   const place = CITIES[cityIndex];
   const city = state.cities[cityIndex];
@@ -35,6 +29,11 @@ export function visitLessons(cityIndex, child) {
     text: WHERE.text,
     opts: ["trade", "scribes"].map((kind) => ({ t: WHERE[kind], f: () => lesson(kind) })),
   };
+
+  function thenBread(scene) {
+    const bread = breadWithAChild(cityIndex);
+    return bread ? { ...scene, opts: [{ t: "Go on.", f: () => bread }] } : scene;
+  }
 
   function lesson(kind) {
     const teacher = kind === "trade" ? TRADES[place.id] : SCHOOL;
@@ -50,7 +49,7 @@ export function visitLessons(cityIndex, child) {
       f: () => {
         teachChildren(cityIndex, kind);
         addTrust(city, 4);
-        return says(STAYED[kind], null, "pleased");
+        return thenBread(says(STAYED[kind], null, "pleased"));
       },
     };
     const join = child && {
@@ -60,7 +59,7 @@ export function visitLessons(cityIndex, child) {
         addTrust(city, 3);
         child.love = clamp(child.love + 4, 0, 100);
         writeInBook(child, JOINED_BOOK[kind].replace("{city}", place.n));
-        return { who: "kid" + state.kids.indexOf(child), mood: "pleased", text: JOINED[kind] };
+        return thenBread({ who: "kid" + state.kids.indexOf(child), mood: "pleased", text: JOINED[kind] });
       },
     };
     const answers = [stay, ...(join ? [join] : []), { t: GOODBYE, f: () => null }];

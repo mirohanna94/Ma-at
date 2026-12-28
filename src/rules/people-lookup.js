@@ -1,4 +1,5 @@
 // Finds a person from their id ("kid2", "noble3", "priest" and so on).
+import { grownPerson } from "./grown-children.js";
 import { medjayPerson } from "./medjay.js";
 import { state } from "./state.js";
 import { servantPerson } from "./staff.js";
@@ -15,6 +16,9 @@ export function findPerson(who) {
   }
   if (who.startsWith("staff")) {
     return servantPerson(who);
+  }
+  if (who.startsWith("grown")) {
+    return grownPerson(who);
   }
   if (who.startsWith("teacher")) {
     return teacherPerson(who);

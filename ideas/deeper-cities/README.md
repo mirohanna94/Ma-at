@@ -63,6 +63,9 @@ real one from the letters. Records stop using the word soon after our game begin
   temple's House of Life copied and kept sacred books, and isn't called a school in the
   [sources we read](https://www.ucl.ac.uk/museums-static/digitalegypt//museum/houseoflifesources.html), so we don't use the
   name. Each week is counted in `taught`. What it changes when they grow up comes with the workforce idea.
+- On the last day there you can share your bread with one child. Years later that child comes to court as a successful
+  trader, on the way home, with tribute for you or for whoever rules after you. Yousef wrote the speech. The code is in
+  `src/rules/grown-children.js`.
 - In the back streets, somebody who works for the leader tells you what the leader really thinks of you.
 - Now and then there is a plot. People in each place tell you one thing they noticed, and one of them may be lying. You
   can name one of four people, and naming the wrong one costs you.
