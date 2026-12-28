@@ -6,6 +6,7 @@ import { nameOfPost } from "../rules/people-names.js";
 import { queueScene } from "../rules/chronicle.js";
 import { pick, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
+import { adviceOn, askOn } from "./asking.js";
 import { favour } from "./favour.js";
 import { plotsPassMonth } from "./plots.js";
 import { quarrel } from "./quarrel.js";
@@ -175,21 +176,10 @@ function settle(matter, way) {
   };
 }
 
-function settleChoices(matter) {
-  const { ways } = MADE[matter.kind];
-  return Object.keys(ways)
-    .filter((way) => !ways[way].hidden)
-    .map((way) => ({
-      t: fill(matter, ways[way].t),
-      sub: costLine(ways[way].cost),
-      ok: () => afford(ways[way].cost),
-      f: () => settle(matter, way),
-    }));
-}
-
-// Some kinds are heard out question by question, for as long as the pharaoh likes. The kind says what can be asked.
+// Heard out question by question, for as long as the pharaoh likes. The kind says what can be asked.
 function hearing(matter) {
-  const { ways, hearing: hear } = MADE[matter.kind];
+  const { ways, hearing: ownHearing } = MADE[matter.kind];
+  const hear = ownHearing || ((asked, table) => askOn(MADE[matter.kind], asked, table));
   const named = (scene) =>
     scene && {
       ...scene,
@@ -223,17 +213,6 @@ function hearing(matter) {
   );
 }
 
-function lookInto(matter, name) {
-  const look = MADE[matter.kind].looks[name];
-  const seen = look.as(matter.truth);
-  return {
-    who: voice(matter, look.who),
-    mood: forTruth(look.mood, seen) || "calm",
-    text: words(matter, name + "." + seen, look.text[seen]),
-    opts: settleChoices(matter),
-  };
-}
-
 function openSmallThing(matter) {
   const thing = smallThing(matter);
   const who = voice(matter, thing.who || "caller");
@@ -241,38 +220,30 @@ function openSmallThing(matter) {
     who,
     mood: thing.mood || "calm",
     text: thing.text,
-    opts: thing.opts.map((option, index) => ({
-      t: option.t,
-      f: () => {
-        apply(matter, option);
-        comeBackLater(matter, index, option.echo);
-        return { who, mood: option.mood || "calm", text: option.text };
-      },
-    })),
+    opts: smallChoices(matter, who, thing.opts, (option, index) => comeBackLater(matter, index, option.echo)),
   };
 }
 
-// The pharaoh hears it: first what they say, then one chance to find out more, then the decision.
+// An answer may bring more to say, for as long as it has choices of its own.
+function smallChoices(matter, who, options, chosen = () => {}) {
+  return options.map((option, index) => ({
+    t: option.t,
+    f: () => {
+      apply(matter, option);
+      chosen(option, index);
+      return {
+        who,
+        mood: option.mood || "calm",
+        text: option.text,
+        ...(option.opts ? { opts: smallChoices(matter, who, option.opts) } : {}),
+      };
+    },
+  }));
+}
+
+// The pharaoh hears it: first what they say, then as many questions as they like, then the decision.
 export function openMatter(matter) {
-  if (matter.kind === "small") {
-    return openSmallThing(matter);
-  }
-  if (MADE[matter.kind].hearing) {
-    return hearing(matter);
-  }
-  const { open, looks } = MADE[matter.kind];
-  return {
-    who: voice(matter, open.who),
-    mood: open.mood || "calm",
-    text: matter.text,
-    opts: [
-      ...Object.keys(looks).map((name) => ({
-        t: fill(matter, looks[name].t),
-        f: () => lookInto(matter, name),
-      })),
-      ...settleChoices(matter),
-    ],
-  };
+  return matter.kind === "small" ? openSmallThing(matter) : hearing(matter);
 }
 
 function wayOf(matter, post) {
@@ -296,8 +267,8 @@ export function handBy(matter, post) {
       who: post,
       mood: "calm",
       text: words(matter, "report", [
-        "I saw to it, Pharaoh. You’d have enjoyed it.",
-        "It’s done, Pharaoh. It was nothing, really. It was rather nice.",
+        "I saw to that visitor for you, Pharaoh. There was nothing to decide, really, but we talked for a while, and I was sorry that you’d missed it.",
+        "It was only a small matter, Pharaoh, and it’s been dealt with. I came in expecting trouble, and I’ve been in a good temper ever since.",
       ]),
     };
   }
@@ -318,11 +289,12 @@ export function handBy(matter, post) {
 
 // What somebody at court would do about it, or null if they've nothing to say. `way` names the choice they'd make.
 export function adviceFrom(matter, post) {
-  const { advice } = MADE[matter.kind] || {};
-  if (!advice || !state.pers[post]) {
+  const kind = MADE[matter.kind];
+  if (!kind || !kind.advice || !state.pers[post]) {
     return null;
   }
-  const { key, way, text } = advice(matter, state.pers[post].kind);
+  const nature = state.pers[post].kind;
+  const { key, way, text } = kind.asks ? adviceOn(kind, matter, nature) : kind.advice(matter, nature);
   return { who: post, mood: "calm", way, text: words(matter, key, text) };
 }
 

@@ -1,7 +1,8 @@
 // "This one's stealing." Somebody accuses somebody of taking something from the stores, and it's for the pharaoh to find
 // out whether it's so. Every answer leaves more to ask, until the pharaoh gives judgement. The words are in
 // thief-text.js. What anybody says depends on what is true and on what kind of person they are.
-import { pick, random } from "../rules/random.js";
+import { pick } from "../rules/random.js";
+import { learned, nature, sideOf } from "./asking.js";
 import * as say from "./thief-text.js";
 import { draw, stranger } from "./tools.js";
 
@@ -15,15 +16,11 @@ const GUILTY = {
   spite: "nobody",
 };
 
-const nature = () => ({ brave: random() < 0.5 ? 1 : 0, open: random() < 0.5 ? 1 : 0 });
 const manner = ({ brave, open }) => (open ? (brave ? "argues" : "babbles") : brave ? "stands" : "looksDown");
 const isShort = (matter) => SHORT.includes(matter.truth);
 
 // A guilty person has their own words, and everybody innocent shares the same ones.
 const heartOf = (matter) => (["greedy", "hungry"].includes(matter.truth) ? matter.truth : "innocent");
-
-// What the pharaoh has asked and found out so far, kept with the matter.
-const learned = (matter) => (matter.learned = matter.learned || {});
 
 function nowKnown(matter, more = {}) {
   Object.assign(
@@ -156,9 +153,6 @@ QUESTIONS.last = {
     tell(LAST_WORDS[learned(matter).culprit].who, "last." + matter.truth, say.LAST[matter.truth], "afraid"),
 };
 
-const HARSH = ["soldier", "oldfashioned"];
-const SLY = ["slimy", "climber"];
-
 const questionsLeft = (matter) =>
   Object.keys(QUESTIONS).filter((name) => !learned(matter)[name] && QUESTIONS[name].when(learned(matter)));
 
@@ -266,7 +260,7 @@ export const thief = {
   advice(matter, kind) {
     const { culprit, hungry, counted } = learned(matter);
     const stage = hungry ? "hungry" : culprit || counted || "nothing";
-    const side = HARSH.includes(kind) ? "harsh" : SLY.includes(kind) ? "sly" : "kind";
+    const side = sideOf(kind);
     const [way, text] = say.ADVICE[stage][side];
     return { key: "advice." + stage + side, way, text };
   },
