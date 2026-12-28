@@ -93,6 +93,28 @@ test("a week with the children is remembered, with or without a royal child", ()
   assert.deepEqual(state.cities[2].taught, { trade: 0, scribes: 1 });
 });
 
+test("a city’s leader has three different problems, at most one a year", () => {
+  state.kids = [];
+  const heard = new Set();
+  for (let year = 1; year <= 4; year++) {
+    state.q = [];
+    state.year = year;
+    state.turn += 3;
+    state.aud = 4;
+    const house = goTo(visitCity(4), "The leader’s house");
+    const ask = house.opts.find((option) => option.t === "What needs deciding here?");
+    assert.equal(!!ask, year < 4);
+    if (ask) {
+      const problem = ask.f();
+      heard.add(problem.text);
+      assert.equal(problem.opts.length, 5);
+      const again = goTo(problem.opts[2].f(), "Go on");
+      assert.ok(!again || !again.opts.some((option) => option.t === "What needs deciding here?"));
+    }
+  }
+  assert.equal(heard.size, 3);
+});
+
 test("a city is warmer to a pharaoh who loved it as a child", () => {
   const abydos = state.cities[6];
   const before = abydos.bond;

@@ -31,10 +31,28 @@ import { forgetPerson, loyaltyShown } from "../rules/feelings.js";
 import { askForMasonsOption } from "../rules/masons.js";
 import { fitWorkers } from "../rules/work.js";
 import { CITIES, CITY_LINES } from "../text/cities.js";
+import { CITY_PROBLEMS } from "../text/city-problems.js";
 import { NOBLE_CARES } from "../text/feelings.js";
 import { REMEMBERS_CHILD } from "../text/city-stays.js";
 import { COURT } from "../text/people.js";
 import { playThen, stayInCity } from "./city-stay.js";
+
+// Which of a city's problems have been brought to the pharaoh. Older saves only know about the first.
+const solvedIn = (city) => city.solved || (city.caseDone ? [0] : []);
+
+// One that hasn't come up before, at most once a year. The first pharaoh to ask hears the city's best known one.
+function nextProblem(cityIndex) {
+  const city = state.cities[cityIndex];
+  const place = CITIES[cityIndex];
+  const solved = solvedIn(city);
+  if (city.solvedYear === state.year) {
+    return null;
+  }
+  const left = [place.case, ...CITY_PROBLEMS[place.id]]
+    .map((problem, id) => ({ ...problem, id }))
+    .filter(({ id }) => !solved.includes(id));
+  return left[solved.length ? state.turn % left.length : 0] || null;
+}
 
 export function visitCity(cityIndex) {
   if (!canSailTo(cityIndex)) {
@@ -112,18 +130,14 @@ export function visitCity(cityIndex) {
         });
       }
     }
-    const case2 = place.case;
-    if (
-      !city.used["case" + (state.reign % 2) + (state.reign > 2 ? "b" : "")] &&
-      !noble.plain &&
-      (state.reign < 2 || !city.used.case1b) &&
-      !city.caseDone
-    ) {
+    const problem = nextProblem(cityIndex);
+    if (problem && !noble.plain) {
       add("house", {
         t: "What needs deciding here?",
         f: () => {
-          city.caseDone = 1;
-          const judgements = case2.a.map(([label, bondChange, folkChange, replyText]) => ({
+          city.solved = [...solvedIn(city), problem.id];
+          city.solvedYear = state.year;
+          const judgements = problem.a.map(([label, bondChange, folkChange, replyText]) => ({
             t: label,
             f: () => {
               addBond(city, bondChange);
@@ -139,8 +153,8 @@ export function visitCity(cityIndex) {
             },
           }));
           return askAround(
-            { who: nobleWho, text: case2.t },
-            case2.ask.map(([t, text]) => ({ t, text })),
+            { who: nobleWho, text: problem.t },
+            problem.ask.map(([t, text]) => ({ t, text })),
             () => judgements,
           );
         },

@@ -14,6 +14,8 @@ beforeEach(() => {
 });
 
 function comes() {
+  state.kids[0].at = "home";
+  state.kids[0].age = 8;
   state.q = [];
   state.turn += 3;
   state.season = 1;
@@ -29,7 +31,13 @@ test("he introduces himself on the first visit, and only comes after the flood",
   const scene = comes();
   assert.match(scene.text, /chief of the Medjay/);
   assert.ok(medjayIsHere());
-  assert.match(scene.opts[0].f().text, /We were a people once/);
+  const goodbye = scene.opts.at(-1).f();
+  const asks = goodbye.opts[0].f();
+  assert.match(asks.who, /^kid/);
+  const answers = asks.opts[0].f();
+  assert.equal(answers.who, "queen");
+  assert.match(answers.text, /chief of the Medjay/);
+  assert.match(answers.opts[0].f().text, /if I hid/);
   state.turn++;
   assert.equal(medjayIsHere(), false);
 });

@@ -11,10 +11,6 @@ export const NEW_CHIEF =
 
 export const QUESTIONS = [
   {
-    t: "Who are the Medjay?",
-    text: "We were a people once, Pharaoh, out in the desert to the south, and we could follow a goat across bare rock. Your fathers hired us as scouts, and then as guards, and after that nobody else would do for the work. These days half of my men were born in Thebes and couldn’t find a goat in a kitchen, but if they walk the desert paths and keep the thieves out of the tombs, then they’re Medjay.",
-  },
-  {
     t: "You should live here, at the palace.",
     text: "You’re kind to offer it, Pharaoh, but there’s nobody buried at the palace. My house is across the river from Thebes, on the side where the sun goes down, and from the roof I can see who goes up into the valley and who comes back. If I lived here, then I’d be guarding your dinner.",
   },
@@ -86,4 +82,20 @@ export const TWO_MEN = {
     "They’ll be ashamed when I tell them, Pharaoh, and I’ll make sure that they stay ashamed for a good long time. I’d rather have them like that than afraid.",
   keeper: "The man at the beer house swore a false oath. Bring him in for that.",
   kept: "With pleasure, Pharaoh. I’ve tasted that beer.",
+};
+
+// The pharaoh knows who the Medjay are, so a child asks about the stranger and the pharaoh's partner explains.
+export const WHO_WAS_THAT = {
+  asks: "Who was that strange man in the hall? He had sand in his hair, and he looked at all the doors before he looked at anybody’s face. I don’t think that he blinked the whole time.",
+  answers:
+    "He’s the chief of the Medjay, and you’re not to follow him about. They were a people from the southern desert once, and they could track a goat across bare rock. Nowadays half of them are born in Thebes, but they still walk the desert paths at night, and they keep thieves away from the tombs. Your grandparents are lying up there, so I’m always glad to see him, sand and all.",
+  wonders: "Could he find me, if I hid?",
+  yes: {
+    t: "He’d find you before supper.",
+    text: "Then I’m going to hide somewhere really good, and I won’t tell anybody that I’m doing it. Except for you. And you can tell him, but only if it’s supper.",
+  },
+  no: {
+    t: "Leave the man alone. He’s here to work.",
+    text: "I only wanted to know. ... I wasn’t going to do it today.",
+  },
 };

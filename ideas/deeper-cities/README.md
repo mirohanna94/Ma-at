@@ -45,7 +45,8 @@ the theft has advice so far. The code is in `src/rules/evening-talk.js` and `src
 
 Yousef decided that the game says Medjay, not police or guards, and that their chief introduces them by coming to court
 without living there. He lives across the river from Thebes, near the royal tombs, and comes once a year in the season after
-the flood. The first time you can ask him who the Medjay are. Later he brings grain that never came, footprints below the
+the flood. The pharaoh already knows who the Medjay are, so after the first visit a
+child asks who that strange man was, and the pharaoh's wife explains. Later he brings grain that never came, footprints below the
 tombs, or two of his own men who spoke against you, which is the case in the real letter above. Leave his men hungry and one
 of them may be among the tomb robbers. While he's at court he can be sent to settle a matter. The first chief is Sermontu, a
 real one from the letters. Records stop using the word soon after our game begins, but we keep it. The code is in
@@ -57,7 +58,8 @@ real one from the letters. Records stop using the word soon after our game begin
   where the children learn, or the back streets after dark in a borrowed cloak. You can stay another month.
 - One child can come. They love or hate a city because of their own nature, and it goes in their book. If they rule one
   day, the city remembers, and is warmer or colder to them.
-- Each leader has one thing for you to decide, and you can ask two questions about it first.
+- Each leader has three things for you to decide, a different one each year, and you can ask two questions about each
+  first. The code is in `src/text/cities.js` and `src/text/city-problems.js`.
 - You can spend a week where the children learn, which was Yousef's idea. Most children learned their parents' work beside
   them, and each city has its own: masons at Memphis, weavers at Sais, granite cutters at Elephantine. A few boys went to a
   [school beside a temple](https://repository.uwtsd.ac.uk/566/1/Education%2C%20Pharaonic%20Egypt.pdf) to become scribes. The

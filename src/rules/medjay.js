@@ -12,6 +12,7 @@ import {
   TRACKS,
   TWO_MEN,
   WELCOME,
+  WHO_WAS_THAT,
 } from "../text/medjay.js";
 import { askAround } from "./ask-around.js";
 import { rollNature } from "./characters.js";
@@ -69,10 +70,39 @@ function introduction(text) {
       t: WELCOME,
       f: () => {
         pleased(5);
-        return says(pick(GOODBYE));
+        return says(pick(GOODBYE), [{ t: "Go on.", f: whoWasThat }]);
       },
     },
   ]);
+}
+
+// Afterwards one of the children wants to know who he was.
+function whoWasThat() {
+  const child = state.kids.find((item) => item.at === "home" && item.age >= 5 && item.age <= 13);
+  if (!child) {
+    return null;
+  }
+  const kid = "kid" + state.kids.indexOf(child);
+  const reply = ({ t, text }, love, mood) => ({
+    t,
+    f: () => {
+      child.love = clamp(child.love + love, 0, 100);
+      return { who: kid, mood, text };
+    },
+  });
+  const wonders = () => ({
+    who: kid,
+    mood: "calm",
+    text: WHO_WAS_THAT.wonders,
+    opts: [reply(WHO_WAS_THAT.yes, 4, "pleased"), reply(WHO_WAS_THAT.no, -2, "hurt")],
+  });
+  const answers = () => ({
+    who: "queen",
+    mood: "calm",
+    text: WHO_WAS_THAT.answers,
+    opts: [{ t: "Go on.", f: wonders }],
+  });
+  return { who: kid, mood: "calm", text: WHO_WAS_THAT.asks, opts: [{ t: "Go on.", f: answers }] };
 }
 
 function payIsLate() {
