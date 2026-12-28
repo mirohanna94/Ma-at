@@ -62,7 +62,8 @@ const ENTER = {
       PALACE.children[home.length > 1 ? "text" : "one"],
       awake.map(({ child, index }) => ({
         t: "Sit with " + child.n + ".",
-        sub: (child.f ? "Your daughter" : "Your son") + ", " + (child.age || "still a baby") + ". Takes a month",
+        sub:
+          (child.f ? "Your daughter" : "Your son") + ", " + (child.age || "still a baby") + ". Takes a month",
         f: () => ({ ...visit("kid" + index), unseen: false }),
       })),
     );

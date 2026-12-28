@@ -19,6 +19,8 @@ numbers are Claude's picks.
 - After seeing a 3D room with her sitting in it (2026-12-28): she looks weird, and so does random furniture. The painted walls
   alone should feel like enough of a space, with ordinary conversations. Furniture, figures and special graphics wait for
   human artists. She isn't praying every time you come.
+- The walls should look full, as if new, and not like museum finds (2026-12-28). Gaps are filled from what survives on the
+  same wall. Old temples stay worn.
 
 ## Built
 
@@ -30,8 +32,8 @@ numbers are Claude's picks.
 - The doctor guesses boy or girl with barley and emmer, as in a medical papyrus about 3,500 years old. In the game it's
   a coin toss. A 1963 trial also found that it can't tell boy from girl, though the grain did
   often sprout for women who were pregnant.
-- Outside her door you see a painted wall from one palace, and her room is a painted wall from another. Nothing is drawn on
-  them. Lamplight moves a little, the long wall drifts by very slowly, and when the lamp goes out it's moonlight.
+- Outside her door you see a painted wall from one palace, and her room is a painted wall from another, both restored.
+  Lamplight moves a little, the long wall drifts by very slowly, and when the lamp goes out it's moonlight.
 - You see her room by itself for a moment before the conversation comes up.
 - She always prays the first time in a reign, then on about a third of evenings, and on more than half when something
   weighs on her. You hear her, and don't see her.
