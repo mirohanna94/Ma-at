@@ -163,7 +163,7 @@ test("moving the scrolls is a scandal, is heard of for months, and can be undone
   assert.ok(abydos.bond < before);
   assert.match(visitHouseOfLife(ABYDOS, null).text, /labels/);
   assert.match(visitHouseOfLife(THEBES, null).text, /lamps/);
-  const scenes = months(10);
+  const scenes = months(11); // the last news takes at most two months and then nine
   assert.equal(scenes.length, 3);
   scenes.forEach(({ text }) => assert.doesNotMatch(text, /\{/));
   choose(scenes[1], "going home");
@@ -173,7 +173,7 @@ test("moving the scrolls is a scandal, is heard of for months, and can be undone
 test("news about the scrolls stops once they are home", () => {
   choose(choose(visitHouseOfLife(ABYDOS, null), "safer somewhere else"), CITIES[MEMPHIS].n);
   choose(visitHouseOfLife(ABYDOS, null), "back to Abydos");
-  assert.deepEqual(months(10), []);
+  assert.deepEqual(months(11), []);
   assert.equal(books().at, ABYDOS);
 });
 
