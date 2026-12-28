@@ -14,6 +14,7 @@ function gameWithTemple(reign, more) {
   state.stone = 0;
   state.deeds = [];
   state.fac.family.L = 50;
+  state.pers.queen = { honest: 1, greed: 0, kind: "homebody" };
   return state.built[0];
 }
 

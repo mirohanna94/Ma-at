@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { CITIES } from "../src/text/cities.js";
 import { BUILDINGS } from "../src/text/places.js";
-import { buildingWall, templeWall } from "../src/text/walls.js";
+import { buildingWall, everyWall, templeWall } from "../src/text/walls.js";
 
 const exists = (name) => assert.ok(existsSync(`public/walls/${name}.webp`), `no picture for ${name}`);
 
@@ -26,4 +26,9 @@ test("every temple, building and scene has its wall", () => {
       }
     }
   }
+});
+
+test("every wall picture is loaded early", () => {
+  const pictures = readdirSync("public/walls").map((file) => file.replace(".webp", ""));
+  assert.deepEqual(everyWall().sort(), pictures.sort());
 });

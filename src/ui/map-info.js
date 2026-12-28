@@ -21,8 +21,11 @@ import { personFor } from "./people.js";
 import { sailTo } from "./sailing.js";
 import { busy } from "./session.js";
 import { runQueue } from "./turn.js";
-import { wallPicture } from "./wall-picture.js";
+import { readyWall } from "./wall-picture.js";
 import { openWorkers } from "./workers-sheet.js";
+
+// Counts the small windows, so that one still waiting for its picture doesn't open over a newer one.
+let popupsAsked = 0;
 
 export function showCityInfo(index, x, y) {
   const place = CITIES[index];
@@ -118,12 +121,17 @@ export function showRuinInfo(index, x, y) {
   placePopup(infoEl, x, y);
 }
 
-export function showBuildingInfo(building, index, x, y) {
+export async function showBuildingInfo(building, index, x, y) {
+  const asked = ++popupsAsked;
+  const picture = await readyWall(buildingWall(building, state.reign));
+  if (busy || asked !== popupsAsked) {
+    return; // the player has moved on to something else
+  }
   const site = SITE_BY_ID[building.at];
   const infoEl = byId("info");
   const kind = BUILDINGS[building.type];
   infoEl.replaceChildren(
-    wallPicture(buildingWall(building, state.reign)),
+    ...(picture ? [picture] : []),
     make("h3", "", kind.n),
     make(
       "div",
@@ -281,6 +289,7 @@ export function showPlaceInfo(place, x, y) {
 }
 
 function placePopup(popup, x, y) {
+  popupsAsked++;
   byId("tip").hidden = true;
   popup.hidden = false;
   const bounds = popup.getBoundingClientRect();

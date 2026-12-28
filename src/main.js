@@ -13,6 +13,7 @@ import { setUpBook } from "./ui/scribe-book.js";
 import { setUpSheets } from "./ui/sheets.js";
 import { setUpStart } from "./ui/start-game.js";
 import { setUpTitle, titleOpen } from "./ui/title-wall.js";
+import { loadWallsEarly } from "./ui/wall-picture.js";
 import { senetTable, setUpTurnButtons } from "./ui/turn.js";
 import { setUpWorkersSheet } from "./ui/workers-sheet.js";
 
@@ -50,3 +51,5 @@ hushWhenHidden();
 watchWindowSize();
 setUpRefresh();
 requestAnimationFrame(loop);
+// Only once the game itself is up, so that the pictures never hold it back.
+addEventListener("load", loadWallsEarly);

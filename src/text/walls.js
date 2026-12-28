@@ -22,6 +22,9 @@ const BUILDING_WALLS = {
   quay: "fishermen",
 };
 
+// Walls that belong to one scene each.
+const SCENE_WALLS = ["masons-fresh", "heart-old", "vineyard-fresh", "senet-fresh"];
+
 // How a wall looks after 0, 1, 2 and 3 or more reigns.
 const AGES = ["fresh", "worn1", "worn2", "old"];
 
@@ -29,11 +32,11 @@ export function templeWall(cityId) {
   return TEMPLE_WALLS[cityId];
 }
 
-// How far a building's paintings have faded: 0 is bright, 3 is nearly gone. Restoring them starts the count again.
 // What a later king has carved over the first scene: himself, with a god who likes him.
 const CARVED_OVER = { pyramid: "horus" };
 const carvedOver = (type) => CARVED_OVER[type] || "hathor";
 
+// How far a building's paintings have faded: 0 is bright, 3 is nearly gone. Restoring them starts the count again.
 export function wallFading(building, reign) {
   const { restored, over, r } = building;
   const painted = Math.max(r, restored ? restored.r : 0, over ? over.r : 0);
@@ -50,4 +53,18 @@ export function buildingWall(building, reign) {
     return first + "-over-" + (fading ? "worn2" : "fresh");
   }
   return first + "-" + AGES[fading];
+}
+
+// Every picture in public/walls/, in the order the player is likely to need them.
+export function everyWall() {
+  const firsts = Object.values(BUILDING_WALLS);
+  return [
+    ...new Set([
+      ...Object.values(TEMPLE_WALLS),
+      ...SCENE_WALLS,
+      ...[...AGES, "hacked", "over-fresh", "over-worn2"].flatMap((look) =>
+        firsts.map((first) => first + "-" + look),
+      ),
+    ]),
+  ];
 }

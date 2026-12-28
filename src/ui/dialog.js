@@ -5,7 +5,7 @@ import { sound } from "../sound/music.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
 import { setBusy } from "./session.js";
-import { wallPicture } from "./wall-picture.js";
+import { readyWall } from "./wall-picture.js";
 
 let speaker;
 let closeDialog;
@@ -15,7 +15,6 @@ export function showDialog(scene) {
   setBusy(true);
   byId("info").hidden = true;
   byId("tip").hidden = true;
-  byId("dlg").hidden = false;
   return new Promise((done) => {
     closeDialog = done;
     fillDialog(scene);
@@ -47,9 +46,18 @@ function drawStanding(found) {
   return [list];
 }
 
-function fillDialog(scene) {
+async function fillDialog(scene) {
+  if (scene.wall !== wallShown) {
+    // Nothing on the page changes until the new wall can be drawn with it.
+    const picture = scene.wall ? await readyWall(scene.wall) : null;
+    byId("card").querySelector(".carved")?.remove();
+    if (picture) {
+      byId("in").before(picture);
+    }
+    wallShown = picture ? scene.wall : undefined;
+  }
   speaker = scene.who;
-  showWall(scene.wall);
+  byId("dlg").hidden = false;
   const person = personFor(scene.who) || personFor("vizier");
   byId("pic").innerHTML = drawFace(person.look, scene.mood);
   byId("nm").textContent = person.n;
@@ -77,6 +85,9 @@ function fillDialog(scene) {
           button.append(make("small", "", option.sub));
         }
         button.onclick = () => {
+          byId("opts")
+            .querySelectorAll("button")
+            .forEach((other) => (other.disabled = true));
           sound.sfx("page");
           const answer = option.f();
           refreshHud();
@@ -97,18 +108,5 @@ function fillDialog(scene) {
   byId("card").scrollTop = 0;
   if (["angry", "hurt", "afraid"].includes(scene.mood)) {
     sound.sfx("heavy");
-  }
-}
-
-// The wall stays up while the talk goes on, and is only drawn again when it changes.
-function showWall(name) {
-  const old = byId("card").querySelector(".carved");
-  if (old && name === wallShown) {
-    return;
-  }
-  old?.remove();
-  wallShown = name;
-  if (name) {
-    byId("in").before(wallPicture(name));
   }
 }
