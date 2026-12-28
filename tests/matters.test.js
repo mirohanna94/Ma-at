@@ -14,10 +14,13 @@ const { quarrel } = await import("../src/matters/quarrel.js");
 const { favour } = await import("../src/matters/favour.js");
 const { short } = await import("../src/matters/short.js");
 const { will } = await import("../src/matters/will.js");
+const { oracle } = await import("../src/matters/oracle.js");
+const { husband } = await import("../src/matters/husband.js");
+const { runaway } = await import("../src/matters/runaway.js");
 const { AFTERWARDS } = await import("../src/matters/afterwards.js");
 const { SMALL_THINGS } = await import("../src/matters/small-things.js");
 const stateModule = await import("../src/rules/state.js");
-const KINDS = [thief, quarrel, favour, short, will];
+const KINDS = [thief, quarrel, favour, short, will, oracle, husband, runaway];
 const now = () => stateModule.state;
 
 beforeEach(() => {
@@ -122,7 +125,7 @@ test("a city that is gone brings no matters, and old saves have none waiting", (
 
 test("somebody greedy says the thief is gone, and it comes out", () => {
   let told = 0;
-  for (let count = 0; count < 40; count++) {
+  for (let count = 0; count < 80; count++) {
     now().pers.governor.kind = "slimy";
     const matter = matters.mattersFor("court", 2).find((item) => item.kind === "thief");
     if (!matter) {

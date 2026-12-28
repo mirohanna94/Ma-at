@@ -6,7 +6,11 @@
 
 export const BACK = "I’ve seen enough. We’ll go back.";
 
+import { PLACES } from "./looking-places.js";
+
 export const LOOKS = {
+  ...PLACES,
+
   thief: {
     t: "I’ll go and look at {store} for myself.",
     who: "vizier",
