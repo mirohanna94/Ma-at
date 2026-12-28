@@ -324,6 +324,10 @@ const toolShapes = {
     cylinder(0.011, 0.011, 0.29, WOOD, 0, -0.09, 0, 6),
     placeShape(paint(new DodecahedronGeometry(0.047), "#6a625b"), 0, 0.22, 0),
   ]),
+  axe: mergeGeometries([
+    cylinder(0.01, 0.01, 0.36, WOOD, 0, -0.09, 0, 6),
+    box(0.016, 0.09, 0.085, COPPER, 0, 0.19, 0.045),
+  ]),
   mallet: mergeGeometries([
     cylinder(0.01, 0.01, 0.09, WOOD, 0, -0.03, 0, 6),
     cylinder(0.024, 0.036, 0.09, "#8d6236", 0, 0.05, 0, 9),

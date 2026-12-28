@@ -133,7 +133,7 @@ colours, uneven plaster, and paint only on doors and people.
   blue paint, slightly crooked walls, and shadow in the corners. New buildings go through `aged()` and use `builtMaterial`.
 - **Calmer colours:** `src/art/palette.js`. Roofs are mud, and colour is only on edges and columns. Awnings are reed mats.
 - **New models:** date palms (`palm-model.js`), wooden Nile boats after the ones from Meketre's tomb and papyrus boats
-  (`boat-models.js`), cattle, goats, donkeys, horses and dogs (`animal-models.js`), and layered rock (`rock-model.js`).
+  (replaced since by the feluccas, cedar boats and reed boats in `sailing-boats.js`), cattle, goats, donkeys, horses and dogs (`animal-models.js`), and layered rock (`rock-model.js`).
 - **Cost:** the game draws about a fifth more triangles, and opened about a second later on a slow computer without a
   graphics card. It hasn't been tried on a real phone.
 

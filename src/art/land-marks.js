@@ -1,8 +1,10 @@
 // Turns what the land remembers into a list of things standing on it.
 // Each thing has a name that stays the same from season to season, so that src/art/living-land.js can tell
 // what is new, what changed and what is gone.
+import { WOODS, woodSpot } from "../map/wood-spots.js";
 import { cityModels } from "./city-models.js";
 import { groundHeight } from "./ground.js";
+import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
@@ -286,7 +288,7 @@ function markCities(land) {
         const boatZ = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.3);
         mark(
           name + "boat" + i,
-          i % 2 ? "canoe" : "boat",
+          i % 2 ? "canoe" : "feluccaTiedUp",
           boatX,
           boatZ,
           i % 2 ? 0.62 : 0.2,
@@ -612,7 +614,7 @@ function markMemphisYard() {
     } else if (craft === "boats") {
       const boatX = model.x + 5 - i * 0.55;
       const water = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.35 - (i % 2) * 0.45);
-      mark(name, i % 3 ? "canoe" : "boat", boatX, water, i % 3 ? 0.8 : 0.42, 1.5 + i * 0.1, -0.12);
+      mark(name, i % 3 ? "canoe" : "cedarBoatTiedUp", boatX, water, i % 3 ? 0.8 : 0.42, 1.5 + i * 0.1, -0.12);
     } else {
       mark(name, i % 3 ? "grainHeap" : "bin", x, z, i % 3 ? 0.9 : 1.1, i);
     }
@@ -699,6 +701,7 @@ export function landMarks() {
   markMine(land, "mine");
   markMine(land, "copper");
   markDesert(mark);
+  markWoods(mark);
   markVines(land);
   markOvens();
   markBarracks();
@@ -725,6 +728,12 @@ export function newsSpot([type, id, index]) {
   if (type === "town") {
     const [x, z] = siteSpot(id);
     return { x, z };
+  }
+  if (type === "wood") {
+    return woodSpot(id);
+  }
+  if (type === "banks") {
+    return WOODS[id][WOODS[id].length - 1];
   }
   if (type === "desert") {
     return { x: DESERT_PLACES[id].x, z: DESERT_PLACES[id].z };

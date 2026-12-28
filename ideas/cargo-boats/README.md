@@ -1,0 +1,115 @@
+# Cargo boats and donkeys
+
+![Feluccas, and cedar boats sailing south, rowing north and tied up at Memphis](cedar-boats-and-feluccas.jpg)
+
+Before the new boats:
+
+![A wreck, boats tied up at Memphis, and donkeys on the road](on-the-map.jpg)
+
+## Asked for
+
+- Things should take resources, now that there are more of them: linen, and cedar that you have to trade for.
+- A boat takes about a month to carry goods from town to town. Without cedar for boats, goods still move, but by donkey, and
+  that takes about a season.
+- Feluccas instead of the orange sailboats, and cargo on big cedar wood boats.
+- Something like papyrus can move by felucca, and the player shouldn't have to worry about that kind of transport.
+- So a boat sinking is a real event that you have to deal with, and you can still do everything without one.
+
+## What is built
+
+- **Boats.** You begin with your father's one old cedar boat. She takes metal first, one load of up to 30 bars at a time.
+- **Feluccas** carry the rest, and what doesn't fit goes by donkey. See below.
+- **Donkeys** walk the river road for a season, so the city can only start work in the season after.
+- **Building one** takes 20 beams of cedar, 20 bolts of linen and a season. The caravan fetches cedar from Byblos, for
+  whatever you send. The weavers of Sais send linen for as long as they are at home.
+- **Sinking.** The vizier brings the news. You decide about the cargo (divers, or not), the families, and the captain. The
+  truth is fixed when she sinks: an unknown sandbank, an old boat nobody mended, or a captain who sailed after dark. A guarded
+  captain lies about the last. His men, an oath and the divers can each tell you something, and none of it is certain.
+- **Afterwards**, one to nine months later: what the divers found, the captain's wife, the brother of a drowned man, a captain
+  who sails at night again, poles that mark the sandbanks, a man who mends nets, the widows. A captain who sails at night
+  makes other boats likelier to sink until he's stopped, and the poles make it less likely.
+- **The boats** are in `src/art/sailing-boats.js`. Feluccas are all the small boats on the river, and also carry the soldiers
+  and what the donkeys bring to the landings. The big cedar boats are the pharaoh's, and the quarry's when it sends stone.
+  Fishermen and ferries use reed boats. Going south the cedar boats sail with the north wind. Going north the sail is rolled up and the crew row.
+- **On the map:** donkeys with their load, boats tied up at Memphis, the boatyard, the wreck, and the divers beside it.
+
+## Feluccas and the headman of the river
+
+![Feluccas tied up at Memphis](feluccas-at-memphis.jpg)
+
+Asked for:
+
+- Without cedar boats Egypt relies on feluccas. There can be enough of them for fishing and for carrying.
+- Hiring the fishermen is a good idea, but not town by town. Gold can bring more feluccas.
+- About five at a time, from 3 or 4 acacia, 2 papyrus and 1 linen.
+- They sink with wear and tear unless they're maintained, and mending them is a decision. The headman tells you if he likes
+  you, asks rudely if he's gruff, says nothing and lets you drown, or loves you and uses his own material, and then you should
+  find out somehow.
+
+Built, with every number at the top of `src/rules/feluccas.js` so that it's easy to change. None of these has been reviewed:
+
+- There are 20. The fishermen need 10. Each of the others carries 3 bars, 3 logs, 60 rolls or 6 bolts a season, and one cedar
+  boat carries as much as ten.
+- 10 deben hires the fishermen's boats too, for one season. The people eat a little more grain. Season after season they mind.
+- 20 deben given to the headman is three more feluccas, and he likes you a little better.
+- They're sound for a year after mending (10 logs and 5 bolts for 20 feluccas, or 10 deben). After one more season they begin to
+  sink, one at a time and more each season, with what's on board, and people drown.
+- One headman speaks for the whole river. What he thinks of the pharaoh is a hidden number that follows what the people think,
+  what you decide, and what you say to him. Gruff or kind is his nature, and says nothing about that number.
+- If he keeps quiet, there's a clue first: a child who saw a boy with a bucket, or wet papyrus. The feluccas also lie lower in
+  the water on the map, and the wall stops saying that they were mended this year. Nothing says it outright.
+- If you have him beaten for his tone, he stops telling you, until you say that you were wrong.
+- After a drowning he can say why he kept quiet, and you can listen to him, replace him or punish him.
+- Months later: a fish from a crew who'd been sitting on a rotten plank, his daughter, the headman you replaced, his new roof.
+
+`node tools/feluccas-over-time.mjs 100` plays reigns with papyrus, linen, acacia and gold all being made:
+
+| 300 reigns                | Feluccas, on average | By cedar boat | By felucca | By donkey | Drownings heard of in a reign |
+| ------------------------- | -------------------- | ------------- | ---------- | --------- | ----------------------------- |
+| Mends when asked          | 22                   | 13%           | 65%        | 22%       | none                          |
+| Never mends               | 16                   | 13%           | 40%        | 47%       | 2.8                           |
+| Mends, and builds as well | 30                   | 13%           | 77%        | 11%       | none                          |
+
+The headman asks about 3.4 times in a reign, because the boats need it every year. He mends them himself in about one reign in
+nine, since his love is hard to win. He only falls silent with a pharaoh who refuses him or is disliked.
+
+## Loading a boat, being tried out
+
+[packing/index.html](packing/index.html) is a trial that isn't connected to the game.
+
+- Asked for: goods have to fit on the boat, a bigger boat holds more, and running out of room is a reason to build another.
+  She packs herself, and the player is asked only when something has to stay behind.
+- Asked for: linen and papyrus are ruined in a sinking. Gold and stone can be brought up, at a loss and with danger to divers.
+- Agreed: a square stands for weight, so stone is big, copper is middling, and gold and linen are small until there's a lot.
+- Asked for: goods by donkey have no puzzle, and only take long.
+- Dropped: a boat that tips over when the stone is all on one side.
+- Made up for the trial: the sizes, a boat with 30 squares and a bigger one with 50, stone waiting on the quay because donkeys
+  can't take it, and one more thing brought up on every dive, with more danger each time.
+
+## Claude's choice, not reviewed
+
+- A loaded boat has about 2 chances in 100 of sinking each month, more in the flood and more as it ages. After one has sunk,
+  none can for six seasons.
+- Nobody plans a route. Boats go first, and donkeys take the rest.
+- Raw gold for the palace, grain, stone and wine still arrive by themselves.
+
+## What the test games showed
+
+`node tools/boats-over-time.mjs` plays 300 reigns in each way.
+
+- A boat is lost in about half of all reigns, and almost never two.
+- These games were played before the feluccas, with two boats at the start and light goods moving by themselves.
+- With donkeys only, the army had weapons for about 160 men on average, and 230 with boats. Only the longer journey does
+  that. Donkeys once had a limit of 3 (30 bars) for a load, and it never applied: in 6,172 loads none was over 2. The limit
+  is gone, since donkeys should only take longer, and the numbers stayed exactly the same.
+- So today's loads are tiny, and a boat would never be full. Choosing what to leave behind needs heavier goods, such as stone
+  for buildings, before it means anything in the game.
+- Replacing a lost boat made little difference within the same reign. It matters for the next pharaoh, and when more goods
+  have to travel.
+
+## Real, and made up
+
+See the page “Boats, donkeys and wood” in `src/text/sebayt.js`. The main thing: ordinary cargo boats were built from Egyptian
+acacia, so needing cedar is a rule of the game and not history. The felucca's slanted sail is also too early: the first signs
+of it anywhere are from about the 2nd century AD ([Lateen](https://en.wikipedia.org/wiki/Lateen)). They were asked for,
+and the Sebayt says so. The cedar boats have the wide square sail of the time.

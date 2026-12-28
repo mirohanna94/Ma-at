@@ -15,6 +15,7 @@ import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
 import { agendasPassSeason } from "./agendas.js";
+import { boatsPassSeason } from "./boats.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catPassesSeason } from "./cat.js";
@@ -40,6 +41,10 @@ import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
 import { desertTakesItsShare, mineGold } from "./mine.js";
 import { copperPassSeason, goldForThePalace, metalsPassSeason, mineCopper } from "./metals.js";
+import { acaciaPassesSeason } from "./acacia-season.js";
+import { feluccasPassSeason } from "./feluccas-season.js";
+import { linenPassesSeason } from "./linen-season.js";
+import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
 import { ordersPassSeason } from "./changed-orders.js";
@@ -346,7 +351,12 @@ export function passSeason() {
     letterFromHome();
   }
   if (!state.over) {
+    boatsPassSeason();
     metalsPassSeason(dugNow);
+    papyrusPassesSeason();
+    linenPassesSeason();
+    acaciaPassesSeason();
+    feluccasPassSeason();
   }
   changeOfHeart();
   return state;

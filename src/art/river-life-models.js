@@ -2,11 +2,15 @@
 // They are drawn afresh in every frame, so that they can move, grow and be used up.
 import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
 import { dogShape } from "./animal-models.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
+import { LINEN_BUILDERS } from "./linen-models.js";
+import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { cone, dome } from "./round-shapes.js";
+import { oar } from "./sailing-boats.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 
@@ -43,6 +47,9 @@ const keel = () => [
 
 // Every entry: the parts of the model, and whether it throws a shadow.
 const BUILDERS = {
+  ...PAPYRUS_BUILDERS,
+  ...LINEN_BUILDERS,
+  ...ACACIA_BUILDERS,
   ...ANGRY_CITY_MODELS,
   // One pass of the plough, a unit long.
   furrow: { parts: () => [box(1, 0.05, 0.046, BLACK_LAND, 0, 0, 0)], flat: true },
@@ -117,6 +124,7 @@ const BUILDERS = {
   copperBar: {
     parts: () => [box(0.13, 0.045, 0.07, "#c4633a"), box(0.09, 0.02, 0.05, "#e08a55", 0, 0.045, 0)],
   },
+  oar: { parts: () => [oar()] },
   goldBar: { parts: () => [box(0.1, 0.04, 0.05, "#e8b53a"), box(0.07, 0.02, 0.035, "#ffe07a", 0, 0.04, 0)] },
   chaff: { parts: () => [box(0.022, 0.012, 0.012, "#f5dc91")], flat: true },
   sledge: {
@@ -347,7 +355,21 @@ const BUILDERS = {
 };
 
 // Things that src/art/land-models.js has already made.
-const BORROWED = ["cow", "goat", "donkey", "boat", "canoe", "smoke", "wheatGreen", "wheatRipe", "stall"];
+const BORROWED = [
+  "cow",
+  "goat",
+  "donkey",
+  "felucca",
+  "feluccaTiedUp",
+  "cedarBoat",
+  "cedarBoatTiedUp",
+  "cedarBoatRowing",
+  "canoe",
+  "smoke",
+  "wheatGreen",
+  "wheatRipe",
+  "stall",
+];
 
 const pools = {};
 const place = new Object3D();

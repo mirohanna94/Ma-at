@@ -16,7 +16,7 @@ import { showDialog } from "./dialog.js";
 import { shareOutHunger } from "./hunger-wall.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
 import { playerDid } from "./lesson-steps.js";
-import { clearLandNews, lookAtLand, watchLandFromBarge } from "./land-news.js";
+import { clearLandNews, lookAtLand, lookWhere, watchLandFromBarge } from "./land-news.js";
 import { placeTags } from "./map-tags.js";
 import { personFor } from "./people.js";
 import { endReign } from "./reign-end.js";
@@ -86,7 +86,9 @@ export async function runQueue() {
     if (next.kind === "crown" && state.reign === 1 && !state.king.oath) {
       viewGoal.x = PALACE_X;
     }
+    const lookAgain = await lookWhere(next.look);
     await showDialog(next);
+    await lookAgain();
   }
   setBusy(false);
   if (state.put !== state.turn && !(state.away && state.away.king)) {
