@@ -56,6 +56,11 @@ export const WORKPLACES = {
     cap: Infinity,
     safe: 2,
   },
+  copper: {
+    n: "The copper mine",
+    t: "In the eastern hills, four days from the river on the way to the Red Sea. The copper is melted beside the mine, and the bars go by donkey and by boat to the people who make your weapons.",
+    cap: 4,
+  },
   barracks: {
     n: "The barracks",
     t: "Men who drill and eat and do not farm. They win wars, and they guard doors.",

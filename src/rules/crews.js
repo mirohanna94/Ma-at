@@ -2,6 +2,7 @@
 // children. It fades when the people are sent elsewhere, and it is lost when they die.
 import { note, queueScene, shiftLoyalty } from "./chronicle.js";
 import { state } from "./state.js";
+import { masonsAtHome, masonsHomeFromWar, townLevel } from "./towns.js";
 import { CREW_LEVELS, CREW_LINES, CREW_NAMES } from "../text/crews.js";
 
 const MOST_PRACTICE = 9;
@@ -16,7 +17,8 @@ function crewAt(place) {
 }
 
 // The master masons of Memphis are an elite crew for as long as they are lent to a building.
-const mastersHere = (place) => place === "site" && !!(state.site && state.site.masons);
+// So are Memphis's own children once they have grown up as masons.
+const mastersHere = (place) => place === "site" && (!!(state.site && state.site.masons) || masonsAtHome());
 
 // 0 for beginners, then practiced, skilled and elite.
 export function crewLevel(place) {
@@ -28,12 +30,12 @@ export function crewLevel(place) {
 }
 
 export function crewBonus(place) {
-  return BONUS[crewLevel(place)];
+  return BONUS[crewLevel(place)] + (place === "site" && masonsAtHome() && townLevel("masons") > 1 ? 0.25 : 0);
 }
 
 export function crewText(place) {
   const level = crewLevel(place);
-  return level ? `${CREW_LEVELS[level]}, ${Math.round((BONUS[level] - 1) * 100)}% more` : "";
+  return level ? `${CREW_LEVELS[level]}, ${Math.round((crewBonus(place) - 1) * 100)}% more` : "";
 }
 
 function setPractice(place, practice, changes = {}) {
@@ -56,8 +58,8 @@ export function crewsPassSeason(worked) {
     const crew = crewAt(place);
     const hands = worked[place] || 0;
     if (hands) {
-      // Newcomers know nothing, so they bring the average down.
-      const known = hands > crew.hands ? (crew.practice * crew.hands) / hands : crew.practice;
+      // Newcomers know nothing, so they bring the average down. People sent by a big order only carry and haul.
+      const known = hands > crew.hands && !state.towns ? (crew.practice * crew.hands) / hands : crew.practice;
       setPractice(place, known + (mastersHere(place) ? 2 : 1), {
         hands: Math.max(hands, crew.hands - 1), // those sent away remember for a while
         turn: state.turn,
@@ -126,6 +128,7 @@ export function crewMarches(place) {
 
 // `lived` is the part of the army that came home, from 0 to 1.
 export function crewComesHome(levy, lived) {
+  masonsHomeFromWar(levy.place, lived);
   const { practice } = crewAt(levy.place);
   setPractice(levy.place, practice + (levy.practice - Math.min(levy.practice, practice)) * lived);
   queueScene({

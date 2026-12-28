@@ -3,14 +3,14 @@ import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
-import { followAdvice, roomFor } from "../rules/advisers.js";
+import { crewsAskForMore } from "../rules/hungry-crews.js";
+import { crewsCarryOn, followOrdersFrom } from "../rules/orders.js";
 import { passSeason } from "../rules/season.js";
 import { state } from "../rules/state.js";
-import { workersAtHome, workResult } from "../rules/work.js";
+import { workResult } from "../rules/work.js";
 import { createSenetTable } from "../senet/table.js";
 import { sound } from "../sound/music.js";
 import { amountOf, COIL, hundredsOfSacks } from "../text/amounts.js";
-import { WORKPLACES } from "../text/places.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
@@ -23,7 +23,6 @@ import { sailHome, sailInScene } from "./sailing.js";
 import { saveGame } from "./saves.js";
 import { busy, setBusy } from "./session.js";
 import { openSheet } from "./sheets.js";
-import { refreshWorkers } from "./workers-sheet.js";
 
 export let senetTable = null;
 
@@ -85,8 +84,13 @@ export async function runQueue() {
     await showDialog(next);
   }
   setBusy(false);
-  if (state.put !== state.turn && state.advice === "vizier" && !(state.away && state.away.king)) {
-    followAdvice("vizier");
+  if (state.put !== state.turn && !(state.away && state.away.king)) {
+    // On the first day the vizier has already sent out crews, once it's known what will be built.
+    if (state.turn === 0) {
+      followOrdersFrom("vizier");
+    } else {
+      crewsCarryOn();
+    }
   }
   refreshHud();
   saveGame();
@@ -108,7 +112,7 @@ export function setUpTurnButtons() {
     Object.keys(placeTags)
       .filter((place) => state.at[place] && !placeTags[place].hidden)
       .map((place) => [place, workResult(place)])
-      .filter(([, result]) => result.v && result.t !== "at harvest")
+      .filter(([, result]) => result.v && result.t !== "at harvest" && result.t !== "built")
       .forEach(([place, gain]) => {
         const bounds = placeTags[place].getBoundingClientRect();
         const hidden = placeTags[place].style.visibility === "hidden";
@@ -139,7 +143,8 @@ export function setUpTurnButtons() {
         const abroad = state.port != null;
         state.port = null;
         if (!(state.away && state.away.king)) {
-          followAdvice("vizier");
+          crewsCarryOn();
+          crewsAskForMore();
         }
         const sailing = abroad && !(state.away && state.away.king);
         if (sailing) {
@@ -161,45 +166,5 @@ export function setUpTurnButtons() {
       },
       resultIndex ? 620 + resultIndex * 130 : 120,
     );
-  };
-  byId("same").onclick = () => {
-    if (busy) {
-      return;
-    }
-    const before = state.last[state.season];
-    if (!before) {
-      return;
-    }
-    for (const place in state.at) {
-      state.at[place] = 0;
-    }
-    let hands = workersAtHome();
-    for (const key in before) {
-      let count = Math.min(hands, before[key], WORKPLACES[key].cap);
-      if ((key === "old" && state.old <= 0) || (key === "site" && !state.site)) {
-        count = 0;
-      }
-      state.at[key] = count;
-      hands -= count;
-    }
-    for (const place of [
-      "delta",
-      "thebes",
-      "middle",
-      "canals",
-      "quarry",
-      "barracks",
-      "ovens",
-      "mine",
-      "vines",
-    ]) {
-      const more = Math.max(0, Math.min(hands, roomFor(place) - state.at[place]));
-      state.at[place] += more;
-      hands -= more;
-    }
-    state.advice = null;
-    sound.sfx("drop");
-    refreshHud();
-    refreshWorkers("");
   };
 }

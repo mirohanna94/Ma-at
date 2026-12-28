@@ -44,7 +44,11 @@ export const PAGES = [
     guess:
       "We haven’t found an Egyptian word that means encyclopedia. Most books called a sebayt were about how to live well, but Amenope’s list is the nearest thing to an encyclopedia that we know of from the pharaoh’s own time, so we borrowed his word. Egyptologists say it “seb-ah-eet”, but the Egyptians didn’t write their vowels, so that is only a custom. Christian Egyptians did write vowels, and by their time the word was sbo.",
     made: "Amenope didn’t explain his entries, and he didn’t mark any of them as invented. That part is ours.",
-    from: [wiki("Onomasticon_of_Amenope", "Onomasticon of Amenope"), wiki("Sebayt"), { t: "Wiktionary, “sebayt”", u: "https://en.wiktionary.org/wiki/sb%EA%9C%A3yt" }],
+    from: [
+      wiki("Onomasticon_of_Amenope", "Onomasticon of Amenope"),
+      wiki("Sebayt"),
+      { t: "Wiktionary, “sebayt”", u: "https://en.wiktionary.org/wiki/sb%EA%9C%A3yt" },
+    ],
   },
   {
     id: "father",

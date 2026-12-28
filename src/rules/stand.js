@@ -39,6 +39,8 @@ export function standWith(place) {
       "Bread and beer, Pharaoh. That’s Egypt. The rest of it’s just somewhere to put the bread and beer. Try this one.",
     vines:
       "You tread it like this. No, you’ve got to mean it. Now you’ll have purple feet for a week, like the rest of us.",
+    copper:
+      "Stand on this side of the fire, Pharaoh, or it’ll have your eyebrows. There. That’s it running out now. It looks like the sun going down, doesn’t it? I’ve seen it every day for a year, and I still stop.",
     mine: "Nobody comes out here. Nobody. The last pharaoh who came out here did it as a statue.",
   }[place];
   if (disaster) {
@@ -53,7 +55,7 @@ export function standWith(place) {
     catchIllness(
       ["canals", "delta", "middle", "thebes"].includes(place)
         ? "worm"
-        : place === "site" || place === "quarry" || place === "mine"
+        : place === "site" || place === "quarry" || place === "mine" || place === "copper"
           ? "cough"
           : "fever",
     );

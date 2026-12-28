@@ -6,7 +6,7 @@ import { floodWater } from "../art/water.js";
 import { unevenness } from "../map/land-spots.js";
 import { state } from "../rules/state.js";
 import { facingBarge, watchAmount, watchingPose } from "./barge-watchers.js";
-import { view } from "./camera.js";
+import { reachOfView, view } from "./camera.js";
 import { turnBetween } from "./noticing.js";
 import { hairOf, PERSON_SIZE } from "./people.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
@@ -16,11 +16,6 @@ const SIZE = PERSON_SIZE * 0.86;
 const CHILD_SIZE = 0.74;
 const CHILD_HEAD = 1.32;
 const STRIDE = 0.093;
-const TOO_FAR_TO_SEE = 62;
-// From high up, with half of Egypt in view, a slow phone has enough to do with fewer people.
-const HIGH_UP = 46;
-const MOST_FROM_HIGH_UP = 340;
-const room = () => roomForMore(view.d > HIGH_UP ? MOST_FROM_HIGH_UP : undefined);
 
 const watchers = {};
 let secondsNow = 0;
@@ -29,9 +24,8 @@ export function startRiverPeople(seconds) {
   secondsNow = seconds;
 }
 
-export const peopleShow = (x, margin = 2) =>
-  view.d < TOO_FAR_TO_SEE && Math.abs(x - view.x) < view.d * 0.42 + margin;
-// Things on the ground can still be seen from further away than people can.
+export const peopleShow = (x, margin = 2) => Math.abs(x - view.x) < reachOfView() + margin;
+// Things on the ground are drawn a little beyond the edge of the view.
 export const landShows = (x) => Math.abs(x - view.x) < view.d * 0.62 + 5;
 
 export function standingHeight(x, z) {
@@ -51,7 +45,7 @@ function draw(x, y, z, turn, pose, number, child) {
 
 // Somebody who works, sits or stands in one place. `beat` is where they are in the movement of their work.
 export function drawAtWork(x, z, turn, job, number, beat, { y = standingHeight(x, z), child = false } = {}) {
-  if (!room()) {
+  if (!roomForMore()) {
     return;
   }
   const watcher = (watchers[number] ??= { x, z });
@@ -84,7 +78,7 @@ export function drawWalking(
   number,
   { load, amount = 1, child = false, y = standingHeight(x, z), beat = walked * 6 } = {},
 ) {
-  if (room()) {
+  if (roomForMore()) {
     const size = child ? CHILD_SIZE : SIZE;
     draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child);
   }

@@ -1,10 +1,52 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
 import { clamp } from "../lib/maths.js";
+import {
+  crewsAt,
+  crewsCount,
+  crewsDifference,
+  crewsWorking,
+  handsInTheFields,
+  hasCrews,
+  MARCHING,
+} from "./city-crews.js";
 import { crewBonus } from "./crews.js";
 import { landYield } from "./farmland.js";
 import { mineGold, mineGrain } from "./mine.js";
+import { mineCopper } from "./metals.js";
 import { state } from "./state.js";
+import { stoneByBoat, stoneNeeded } from "./towns.js";
 import { WORKPLACES } from "../text/places.js";
+
+// A crew is 200 people, fed and paid from the royal store. Harder and more skilled work costs more grain a season. The
+// costs come from the harvests: see
+// ideas/towns-that-learn/README.md and tools/crews-and-grain.mjs.
+export const CREW_HUNDREDS = 2;
+export const CREW_GRAIN = {
+  canals: 2,
+  vines: 2,
+  old: 3,
+  barracks: 3,
+  quarry: 4,
+  site: 5,
+  mine: 4,
+  copper: 5,
+  refine: 2,
+  smithy: 2,
+};
+
+// What one more crew would eat there. Everything is carried out to the gold mine, so each crew there costs more.
+export function crewCost(place) {
+  const there = state.at.mine || 0;
+  return CREW_GRAIN[place] + (place === "mine" ? mineGrain(there + CREW_HUNDREDS) - mineGrain(there) : 0);
+}
+
+// Papyrus makers write down who ate what, so less of it goes missing wherever they are.
+export const crewsEat = () =>
+  Object.keys(CREW_GRAIN).reduce(
+    (sum, place) => sum + crewsAt(place) * CREW_GRAIN[place] - (crewsCount(place) ? COUNTED : 0),
+    0,
+  ) + mineGrain(state.at.mine || 0);
+const COUNTED = 2;
 
 export const FIELDS = ["delta", "middle", "thebes"];
 
@@ -26,7 +68,8 @@ export function handsAt(place) {
   const hands = state.at[place] || 0;
   const missing =
     (place === shortHandedPlace() ? state.short : 0) +
-    (place === busiestPlace() ? Math.min(hands, state.called || 0) * TOWNSPEOPLE_LESS : 0);
+    (place === busiestPlace() ? Math.min(hands, state.called || 0) * TOWNSPEOPLE_LESS : 0) -
+    crewsDifference(place) * CREW_HUNDREDS * 100;
   return Math.max(0, Math.round(hands * 100 - missing) / 100);
 }
 
@@ -49,8 +92,13 @@ export function shortHandedText() {
   return `One hundred here is ${state.short} people short, and does ${state.short}% less`;
 }
 
+// Crews who marched with the army aren't missing from the farms. See marchOut in war.js.
+export const farmersAway = () => (state.away ? state.away.n - crewsAt(MARCHING) * CREW_HUNDREDS : 0);
+
 export function workersAtHome() {
-  return state.people + state.guests + (state.called || 0) - (state.away ? state.away.n : 0);
+  return (
+    state.people + state.guests + (state.called || 0) + crewsWorking().length * CREW_HUNDREDS - farmersAway()
+  );
 }
 
 export function kindOfWork(place) {
@@ -84,6 +132,7 @@ export function fitWorkers() {
       "site",
       "old",
       "mine",
+      "copper",
       "vines",
       "ovens",
       "barracks",
@@ -94,7 +143,8 @@ export function fitWorkers() {
     state.at[order]--;
     spare--;
   }
-  while (spare < workersAtHome()) {
+  // Where the pharaoh hires crews, farmers with nothing to do stay at home.
+  while (!hasCrews() && spare < workersAtHome()) {
     const field = FIELDS.find((field2) => state.at[field2] < WORKPLACES[field2].cap) || "canals";
     state.at[field]++;
     spare++;
@@ -104,12 +154,24 @@ export function fitWorkers() {
 export function grainEaten() {
   const share = state.season === 0 ? 0.5 : 1;
   const where = state.at;
+  const hired = crewsWorking().length * CREW_HUNDREDS;
+  const atMine = crewsAt("mine") * CREW_HUNDREDS;
+  const atVines = crewsAt("vines") * CREW_HUNDREDS;
+  const atCopper = crewsAt("copper") * CREW_HUNDREDS;
+  const hardWork =
+    where.site +
+    where.quarry +
+    where.canals +
+    where.old +
+    where.barracks -
+    (hired - atMine - atVines - atCopper);
   return Math.round(
-    workersAtHome() +
-      (where.site + where.quarry + where.canals + where.old + where.barracks) * share +
+    workersAtHome() -
+      hired +
+      crewsEat() +
+      Math.max(0, hardWork) * share +
       (state.away ? state.away.n * 2 : 0) +
-      (state.at.ovens || 0) * 2 +
-      mineGrain(state.at.mine || 0),
+      (state.at.ovens || 0) * 2,
   );
 }
 
@@ -131,6 +193,7 @@ export function harvestByField() {
       floodYield() *
         landYield(field) *
         workRate(field) *
+        handsInTheFields() *
         (planted * 3.15 + Math.min(handsAt(field), planted) * 2.45),
     );
   }
@@ -152,7 +215,7 @@ export function workResult(place, hands = handsAt(place)) {
     if (flooding) {
       return result(0, "", "Underwater, no work");
     }
-    const yield2 = floodYield() * landYield(place) * workRate(place);
+    const yield2 = floodYield() * landYield(place) * workRate(place) * handsInTheFields();
     const planted = state.planted[place] || 0;
     return state.season === 1
       ? result(Math.round(yield2 * hands * 5.6), "grain", "at harvest")
@@ -173,6 +236,9 @@ export function workResult(place, hands = handsAt(place)) {
   if (place === "mine") {
     return result(state.nomine ? 0 : Math.round(mineGold(hands) * 10) / 10, "gold", "");
   }
+  if (place === "copper") {
+    return result(mineCopper(hands), "copper", "");
+  }
   if (place === "quarry") {
     return result(stoneFrom(hands), "stone", "");
   }
@@ -186,7 +252,7 @@ export function workResult(place, hands = handsAt(place)) {
     const stoneReady = state.stone + stoneFrom(handsAt("quarry")) + Math.min(state.old, handsAt("old") * 2);
     const workDone = Math.min(
       hands * (flooding ? 1.5 : 0.9) * workRate("site"),
-      stoneReady,
+      stoneReady / stoneNeeded(),
       state.site.c - state.site.p,
     );
     return result(
@@ -205,7 +271,7 @@ export function workResult(place, hands = handsAt(place)) {
 }
 
 export function stoneFrom(hands) {
-  return Math.round(hands * (state.season === 0 ? 2 : 1) * workRate("quarry"));
+  return Math.round(hands * (state.season === 0 ? 2 : 1) * workRate("quarry") * stoneByBoat());
 }
 
 export function wineFrom(hands) {

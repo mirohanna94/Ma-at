@@ -3,6 +3,7 @@ import { ConeGeometry, IcosahedronGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { BLUE, RED } from "./palette.js";
 import { ball, cone, dome } from "./round-shapes.js";
+import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
 import { box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
 import { waterMaterial } from "./water.js";
@@ -89,6 +90,7 @@ export const watered = material("#8f9a52");
 // Each entry: the parts of the model, and what it is made of when that is not plain painted clay.
 const BUILDERS = {
   ...SETTLEMENT_MODELS,
+  ...DESERT_MODELS,
   hut: () => [
     cylinder(0.2, 0.23, 0.2, "#c9a24e", 0, -0.02, 0, 8),
     cone(0.29, 0.24, STRAW, 0, 0.18, 0, 8),
@@ -338,6 +340,7 @@ const BUILDERS = {
 
 const NO_SHADOW = [
   ...SETTLEMENT_FLAT,
+  ...DESERT_FLAT,
   "road",
   "yard",
   "mound",

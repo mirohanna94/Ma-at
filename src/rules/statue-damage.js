@@ -3,8 +3,8 @@
 import { clamp } from "../lib/maths.js";
 import { note } from "./chronicle.js";
 import { state } from "./state.js";
+import { godOf } from "./temples.js";
 import { CITIES } from "../text/cities.js";
-import { CITY_GODS } from "../text/gods.js";
 import { STATUE_LINES } from "../text/statue-damage.js";
 
 export const hasWholeStatue = (city) => !!city.statue && !city.statue.cut;
@@ -30,12 +30,12 @@ function takeHead(cityIndex, who, words) {
   city.statue.cut = 1;
   city.statue[who] = 1;
   city.god = clamp(city.god - 18, 0, 100);
-  note(words(CITY_GODS[CITIES[cityIndex].id], CITIES[cityIndex].n), "bad");
+  note(words(godOf(cityIndex), CITIES[cityIndex].n), "bad");
   return true;
 }
 
 // What the pharaoh can ask the crowd's new leader about it.
 export function askAboutStatue(cityIndex) {
-  const god = CITY_GODS[CITIES[cityIndex].id];
+  const god = godOf(cityIndex);
   return { t: STATUE_LINES.question(god), mood: "calm", text: STATUE_LINES.answer(god) };
 }

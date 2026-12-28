@@ -37,7 +37,8 @@ export const BONES = {
   neckHeight: 0.258,
 };
 
-export const MOST_PEOPLE = 430;
+export const MOST_PEOPLE = 430; // joint by joint
+export const MOST_FAR_PEOPLE = 3000;
 
 const smoothMaterial = material("#ffffff", { vertexColors: true, flatShading: false });
 const facetedMaterial = material("#ffffff", { vertexColors: true });
@@ -376,6 +377,21 @@ const FACETED_TOOLS = ["maul", "carriedStone", "workedStone", "hoe"];
 
 export const parts = {};
 export const tools = {};
+export let farPeople;
+
+// One whole person in a few plain shapes, in the middle of a step.
+function farPersonShape() {
+  return mergeGeometries([
+    placeShape(box(0.05, 0.36, 0.055, SKIN), -0.04, 0, 0.07, -0.19),
+    placeShape(box(0.05, 0.36, 0.055, SKIN), 0.04, 0, -0.07, 0.19),
+    cylinder(0.085, 0.1, 0.2, LINEN, 0, 0.2, 0, 6),
+    box(0.17, 0.2, 0.1, SKIN, 0, 0.38, 0),
+    placeShape(box(0.045, 0.25, 0.05, SKIN), -0.11, 0.33, 0.03, -0.25),
+    placeShape(box(0.045, 0.25, 0.05, SKIN), 0.11, 0.33, 0.03, -0.25),
+    box(0.095, 0.1, 0.1, SKIN, 0, 0.59, 0.01),
+    box(0.12, 0.065, 0.12, HAIR, 0, 0.66, -0.015),
+  ]);
+}
 
 function addPeopleCopies(shape, look, copiesEach) {
   const copies = new InstancedMesh(shape, look, MOST_PEOPLE * copiesEach);
@@ -387,6 +403,11 @@ function addPeopleCopies(shape, look, copiesEach) {
 }
 
 export function buildPeople() {
+  farPeople = new InstancedMesh(farPersonShape(), facetedMaterial, MOST_FAR_PEOPLE);
+  farPeople.castShadow = true;
+  farPeople.frustumCulled = false;
+  farPeople.count = 0;
+  world.add(farPeople);
   const colour = new Color();
   for (const name in partShapes) {
     const each = PART_COPIES[name] || 1;

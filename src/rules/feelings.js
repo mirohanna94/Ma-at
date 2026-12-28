@@ -167,8 +167,9 @@ function remember(key, text, change, why, lie) {
 // The king did something. `did` is how people will remember it: "You cut the villages' bread".
 //   tags   what it helped or hurt, from -3 to 3
 //   to     extra feeling aimed at someone: { army: 8 }
+//   why    what they will say bothered them, if it isn't one of the things they care about
 //   lie    if it was a lie: { witnesses: ["priests"], tags: what those who know feel, found: how it is remembered later }
-export function doDeed(did, tags, { to = {}, lie } = {}) {
+export function doDeed(did, tags, { to = {}, lie, why: reason } = {}) {
   const id = lie ? feelings().lies.length + 1 : 0;
   if (tags.gods) {
     pullFaith((lie ? lie.tags.gods || 0 : tags.gods) * -0.5);
@@ -180,7 +181,7 @@ export function doDeed(did, tags, { to = {}, lie } = {}) {
     if (all) {
       const before = loyaltyOf(key);
       shift(key, all);
-      remember(key, did, all, all * change > 0 ? why : null, lie && !knows ? id : 0);
+      remember(key, did, all, reason || (all * change > 0 ? why : null), lie && !knows ? id : 0);
       if (lie && !knows) {
         // What to take back if the lie comes out. Someone already devoted can't have gained much.
         lie.gained = lie.gained || {};
