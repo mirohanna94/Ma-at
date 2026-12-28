@@ -80,7 +80,7 @@ export function stayInCity(cityIndex, greeting, scenes) {
             return null;
           },
         })),
-        { t: "I came alone.", f: () => null },
+        { t: "The children stayed at home.", f: () => null },
       ],
     };
   }

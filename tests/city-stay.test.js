@@ -72,7 +72,7 @@ test("the game remembers who is aboard, until the next voyage", () => {
   assert.equal(childAboard(), null);
   goTo(visitCity(6), child.n + " came with me");
   assert.equal(childAboard(), child);
-  goTo(visitCity(2), "I came alone");
+  goTo(visitCity(2), "The children stayed");
   assert.equal(childAboard(), null);
 });
 
@@ -86,7 +86,7 @@ test("a city is warmer to a pharaoh who loved it as a child", () => {
 
 test("you can only name somebody once you’ve heard something, and naming the right one ends the plot", () => {
   const plot = startPlot(6);
-  let scene = goTo(visitCity(6), "I came alone").opts[0].f();
+  let scene = goTo(visitCity(6), "The children stayed").opts[0].f();
   assert.doesNotMatch(titles(scene), /who’s behind it/);
   scene = goTo(scene, "quay").opts.at(-1).f();
   scene = goTo(scene, "who’s behind it");
