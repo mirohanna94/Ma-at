@@ -23,8 +23,25 @@ Being tried out, not in the published game yet. The rules are in `src/rules/mine
 | 600                | 6             | 16                   | 100             |
 
 - Advisers never suggest more than 200. Going past that is always your own choice.
-- In 300 test games for each plan, 12 seasons long, keeping 600 at the mine left about the same gold as keeping 200
-  there (45 against 43), with no grain, less than half the people, and a country that had turned against its pharaoh.
+
+### What the test games showed
+
+300 games for each row, up to 12 seasons long, averages. Run them again with `node tools/gold-rush.mjs` after changing any
+number that touches gold, grain or people, and update this table.
+
+| People at the mine | Gold dug up | Spent on grain ships | Other gold | Gold at the end | People at the end | Games over by then |
+| ------------------ | ----------- | -------------------- | ---------- | --------------- | ----------------- | ------------------ |
+| 0                  | 0           | 0                    | 16         | 20              | 1,580             | 30%                |
+| 200                | 23          | 0.5                  | 15         | 43              | 1,560             | 34%                |
+| 400                | 41          | 10                   | 10         | 46              | 1,060             | 62%                |
+| 600                | 59          | 24                   | 6          | 45              | 640               | 66%                |
+| 1,000              | 67          | 31                   | 4          | 44              | 600               | 71%                |
+
+- Every game starts with 5 gold. A gold rush earns almost nothing extra, because the gold goes on food.
+- This only holds for a player who always buys grain. One who lets the villages go hungry would keep more gold.
+- Weak spot: grain ships cost 4 gold however much food is missing, and the country never drops below 600 people. A player who
+  has shrunk to 600 can keep them all digging and pay for grain. Proposed fix, waiting for a yes: ships cost more the more
+  food is missing.
 
 ## Proposed: workers
 
