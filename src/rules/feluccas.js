@@ -46,6 +46,14 @@ const carrying = (turn) => {
   const { n } = feluccas();
   return hiredNow(turn) ? n : Math.max(0, n - FISHING);
 };
+// How many of the fishermen are out on the water, from 0 to 1. While their boats carry goods, or once the boats are gone,
+// nobody fishes. Only looks, so that drawing the map never starts the count or throws dice.
+export function shareFishing() {
+  if (!state.feluccas) {
+    return 1;
+  }
+  return hiredNow(state.turn) ? 0 : Math.min(1, state.feluccas.n / FISHING);
+}
 export const spareFeluccas = () => Math.max(0, feluccas().n - FISHING);
 
 // Goods set off when a season has ended, so what was hired this season carries them at the start of the next.
