@@ -4,6 +4,7 @@
 import { faithOf } from "../gods/faith.js";
 import { clamp } from "../lib/maths.js";
 import { newHolder } from "./characters.js";
+import { chooseSuccessor } from "./successors.js";
 import { note, queueScene, shiftLoyalty } from "./chronicle.js";
 import { doDeed } from "./feelings.js";
 import { cheerEveryone } from "./moods.js";
@@ -133,8 +134,8 @@ function askToGo(priest) {
               f: () => {
                 newHolder("priest");
                 doDeed("You let the high priest go home in peace", { mercy: 1, justice: 1 });
-                note("The high priest asked to go home, and you let him. Padiamun has his place now.", "odd");
-                return null;
+                note("The high priest asked to go home, and you let him.", "odd");
+                return chooseSuccessor("priest");
               },
             },
           ],

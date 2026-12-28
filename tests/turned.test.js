@@ -152,7 +152,7 @@ test("putting a caught thief to death isn't a false charge", () => {
   priestWhoTurned(THIEF);
   turnedPriestActs();
   watchPriests();
-  choose(choose(choose(sendAwayOption("priest").f(), "done nothing wrong"), "put to death"), "next one");
+  choose(choose(choose(sendAwayOption("priest").f(), "done nothing wrong"), "put to death"), "decided");
   assert.ok(!now().deeds.some((deed) => deed.k === "false"));
   assert.ok(!now().pers.priest.caught);
 });
