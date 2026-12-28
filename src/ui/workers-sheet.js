@@ -20,6 +20,7 @@ import { CARVED, CHANGING, NEW_BUILDING } from "../text/orders.js";
 import { engraveOnly, makeStone } from "./big-stone.js";
 import { standingFigure } from "./court-wall.js";
 import { playerDid } from "./lesson-steps.js";
+import { showBoats } from "./boats-band.js";
 import { putDown, setUpWall, showWall } from "./banner-wall.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say, TITLES } from "./people.js";
@@ -81,6 +82,7 @@ export function refreshWorkers(text) {
   refreshPopulation();
   refreshSpareGrain(carved);
   showWall(carved);
+  showBoats();
 }
 
 // Grain is shown in hundreds of sacks, with a coil of rope for each hundred, as in the top corner.

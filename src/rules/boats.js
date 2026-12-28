@@ -2,7 +2,7 @@
 // Boats are built from cedar and linen, and now and then one sinks. What people say about that is in src/events/boats.js.
 //
 // metals.js asks carryAway() for every load that sets off, and passes each month's loads through boatsPassMonth().
-import { CITY_SPOTS } from "../map/geography.js";
+import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
 import { note } from "./chronicle.js";
 import { pick, randInt, random } from "./random.js";
 import { state } from "./state.js";
@@ -11,7 +11,7 @@ import { BOAT_NAMES, BOAT_NOTES } from "../text/boats.js";
 import { CITIES } from "../text/cities.js";
 
 export const TO_BUILD = { cedar: 4, linen: 2 };
-export const DONKEYS_CARRY = 3; // of any one thing, for one city, in a season. That's about half of what a crew works
+export const DONKEYS_CARRY = { gold: 3, copper: 3 }; // for one city, in a season. That's about half of what a crew works
 const FAR = 30; // along the map. Further than this takes a month longer
 const FIRST_BOATS = [4, 15]; // how many seasons old the first two are
 
@@ -23,6 +23,10 @@ const MARKED = 0.6; // and with poles in the river to show where the sandbanks a
 const PEACE = 6; // seasons after one has sunk before another can
 
 const CREW = 12;
+
+// A load goes to a city, or to the palace.
+export const goalX = (to) => (to === "palace" ? PALACE_QUAY_X : CITY_SPOTS[to].x);
+export const goalName = (to) => CITIES[to]?.n ?? "the palace";
 
 // Missing in games saved before there were boats to count, and until something is first carried.
 export function fleet() {
@@ -51,7 +55,7 @@ export const freeBoats = () => fleet().boats.filter((boat) => !loadOf(boat));
 
 // Who takes this amount, how many months they need, and how much of it has to stay behind.
 export function carryAway(thing, amount, from, to) {
-  const far = Math.abs(CITY_SPOTS[to].x - from) > FAR ? 1 : 0;
+  const far = Math.abs(goalX(to) - from) > FAR ? 1 : 0;
   const [boat] = freeBoats();
   if (boat) {
     return { by: "boat", boat: boat.id, n: amount, left: 0, months: 1 + far };
@@ -59,11 +63,11 @@ export function carryAway(thing, amount, from, to) {
   if (fleet().walked !== state.turn) {
     // It is said once, and not again while the donkeys go on walking.
     if (!(state.turn - fleet().walked <= 1)) {
-      note(BOAT_NOTES.donkeys.replace("{thing}", thing).replace("{city}", CITIES[to].n));
+      note(BOAT_NOTES.donkeys.replace("{thing}", thing).replace("{city}", goalName(to)));
     }
     fleet().walked = state.turn;
   }
-  const n = Math.min(amount, DONKEYS_CARRY);
+  const n = Math.min(amount, DONKEYS_CARRY[thing] ?? amount);
   return { by: "donkey", n, left: amount - n, months: MONTHS + 1 + far, turn: state.turn };
 }
 
@@ -108,7 +112,7 @@ export function chanceOfSinking(boat) {
 }
 
 export const whereIs = ({ from, to, of, months }) =>
-  from + (CITY_SPOTS[to].x - from) * Math.min(0.95, (of - months + 0.5) / of);
+  from + (goalX(to) - from) * Math.min(0.95, (of - months + 0.5) / of);
 
 const nearestCity = (x) =>
   CITY_SPOTS.reduce(
@@ -135,6 +139,7 @@ function sink(load, boat) {
     thing: load.metal,
     lost: load.n,
     to: load.to,
+    home: load.to in CITIES ? load.to : nearestCity(load.from), // where her crew live
     near: nearestCity(x),
     dead: randInt(2, 7),
     crew: CREW,

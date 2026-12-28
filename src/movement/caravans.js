@@ -36,7 +36,7 @@ function cityDonkeys(index) {
   return city.dead || city.held ? 0 : clamp(1 + Math.floor(size / 13), 1, MOST_DONKEYS - 1);
 }
 
-function pathFrom(start, side, landingX) {
+export function pathFrom(start, side, landingX) {
   const [startX] = start[start.length - 1];
   const roadAt = (x) => [x, riverZ(x) + side * (fieldEdge(x) + 1.02)];
   const points = [...start];
@@ -47,7 +47,7 @@ function pathFrom(start, side, landingX) {
   return points;
 }
 
-function measured(points) {
+export function measured(points) {
   const marks = [0];
   for (let i = 1; i < points.length; i++) {
     marks.push(marks[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
@@ -55,7 +55,7 @@ function measured(points) {
   return { points, marks, length: marks[marks.length - 1] };
 }
 
-function onPath({ points, marks }, walked) {
+export function onPath({ points, marks }, walked) {
   let i = 1;
   while (i < points.length - 1 && marks[i] < walked) {
     i++;
@@ -160,7 +160,7 @@ function drawBoat(caravan, sailed, loaded) {
   }
 }
 
-function drawDonkey(at, back, walked, moving) {
+export function drawDonkey(at, back, walked, moving) {
   const way = back ? -1 : 1;
   const step = moving ? Math.abs(Math.sin(walked * 9)) * 0.014 : 0;
   putThing("donkey", at.x, standingHeight(at.x, at.z) + step, at.z, -Math.atan2(at.dz * way, at.dx * way), 1);

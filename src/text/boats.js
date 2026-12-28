@@ -45,7 +45,7 @@ export const SUNK = {
     {
       t: "Who were the men who drowned?",
       mood: "hurt",
-      text: "They were all from {to}, Pharaoh, as boat crews usually are, because a captain takes the people he knows. Two of them were a father and his son. I have the names here, and I asked for them to be written down before the goods were.",
+      text: "They were all from {home}, Pharaoh, as boat crews usually are, because a captain takes the people he knows. Two of them were a father and his son. I have the names here, and I asked for them to be written down before the goods were.",
     },
     {
       t: "What does it mean for {to}?",
@@ -60,11 +60,11 @@ export const SUNK = {
   left: "I’ll tell them, Pharaoh. The fishermen will go down for it by themselves, of course, once nobody’s looking, but at least nobody will have sent them. That leaves the families of the {dead} who drowned.",
   onlyFamilies: "What should I say to the families of the drowned?",
   onlyFamiliesSaid:
-    "I’d hoped that you’d ask, Pharaoh, because they’ve been asking me. There are {dead} households in {to} with nobody to feed them, and it’s a long time until the harvest.",
+    "I’d hoped that you’d ask, Pharaoh, because they’ve been asking me. There are {dead} households in {home} with nobody to feed them, and it’s a long time until the harvest.",
   feed: "Feed their families for a year.",
   fed: "They’ll have it before the week is out, Pharaoh, and I’ll send it by road. I don’t think that they’d want to see a boat just now. The captain is outside. He lived, and he’s been standing by the door since this morning.",
   words: "Tell them that I grieve with them.",
-  said: "I’ll go to {to} and say it myself, Pharaoh, so that it doesn’t come from a messenger. They’ll thank me for it. Then they’ll ask what they’re going to eat, and I’ll have to think of something. The captain is outside, too. He lived, and he’s been standing by the door since this morning.",
+  said: "I’ll go to {home} and say it myself, Pharaoh, so that it doesn’t come from a messenger. They’ll thank me for it. Then they’ll ask what they’re going to eat, and I’ll have to think of something. The captain is outside, too. He lived, and he’s been standing by the door since this morning.",
   nothing: "The river takes people. They knew that.",
   silence:
     "They did know it, Pharaoh. I’ll leave out that you said it. The captain is outside. He lived, and he’s been standing by the door since this morning.",
@@ -111,7 +111,7 @@ export const CAPTAIN = {
     lived: {
       t: "How is it that you’re alive?",
       mood: "hurt",
-      text: "I can swim, Pharaoh, and most of them couldn’t. I went back in three times and brought out two. I’m told that people in {to} have been counting it the other way, by how many I didn’t bring. I do that as well.",
+      text: "I can swim, Pharaoh, and most of them couldn’t. I went back in three times and brought out two. I’m told that people in {home} have been counting it the other way, by how many I didn’t bring. I do that as well.",
     },
     swear: {
       t: "Would you swear to that before Maat?",
@@ -124,13 +124,13 @@ export const CAPTAIN = {
   },
   trust: "It was the river. You’ll sail for me again.",
   trusted:
-    "I didn’t expect that, Pharaoh. I’d given my good sandals to my brother before I came. I’ll go to {to} first, to the houses of the men, and after that I’ll go wherever you send me.",
+    "I didn’t expect that, Pharaoh. I’d given my good sandals to my brother before I came. I’ll go to {home} first, to the houses of the men, and after that I’ll go wherever you send me.",
   dismiss: "You won’t take a boat out for me again.",
   dismissed:
     "No, Pharaoh. I don’t think that I’d have found it easy to get into one. I know somebody who needs a man to mend nets.",
   punish: "You’ll cut stone until you’ve paid for what you lost.",
   punished:
-    "How long is that, Pharaoh? ... No, I see. I’d only ask that somebody tells my wife, and that it isn’t one of the families from {to} who does it.",
+    "How long is that, Pharaoh? ... No, I see. I’d only ask that somebody tells my wife, and that it isn’t one of the families from {home} who does it.",
   mend: "Have my other boats looked at before they sail again.",
   mended:
     "Thank you, Pharaoh. Look under the floor, where the planks meet, because that’s where nobody looks. I don’t know what you’re going to do with me, but I’ll be able to think about that instead of about the others.",
@@ -148,7 +148,7 @@ export const DIVERS = {
     "All her lamps were out on the front of the boat, Pharaoh, with their wicks burnt down. People only hang them there after dark. And she’s nowhere near the deep part, where anybody would steer who could see it.",
   wrongly: "So the captain told me the truth, and I sent him to cut stone.",
   letGo:
-    "I’ll send for him today, Pharaoh. It’s only been a month. He’ll have learned what the dust does to your chest, but he’ll come home, and I’ll have it read aloud in {to} that it wasn’t his fault.",
+    "I’ll send for him today, Pharaoh. It’s only been a month. He’ll have learned what the dust does to your chest, but he’ll come home, and I’ll have it read aloud in {home} that it wasn’t his fault.",
   lied: "So he lied to my face. Take his boat away from him.",
   removed:
     "It’s done, Pharaoh. I asked him about the lamps, and he sat down on the floor. I think that he’d been waiting for somebody to say it.",
@@ -222,7 +222,7 @@ export const LATER = {
     kept: "I’ll make the little ones shirts out of them, Pharaoh. They’ll say that they’re wearing the palace, and nobody will believe them.",
   },
   unfed: {
-    open: "I’m having trouble finding men for the boats at {to}, Pharaoh. They say that the {boat} went down with {dead} of their neighbours on board, and that nobody from the palace so much as carried a sack to the widows. They’ll sail for a merchant. They won’t sail for you.",
+    open: "I’m having trouble finding men for the boats at {home}, Pharaoh. They say that the {boat} went down with {dead} of their neighbours on board, and that nobody from the palace so much as carried a sack to the widows. They’ll sail for a merchant. They won’t sail for you.",
     pay: "Then carry it to them now, and say that it’s late.",
     paid: "I’ll say exactly that, Pharaoh. It’s a strange thing to be sent to say, and I believe that it’ll work better than anything clever would.",
     refuse: "Offer the men more, and they’ll come.",

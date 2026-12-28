@@ -7,6 +7,7 @@ import { clamp } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ, workSpot } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { crewsInShops } from "../rules/city-crews.js";
+import { sankWith } from "../rules/boats.js";
 import { copperFound, loadsOnTheRiver, metalIn } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { SHOPS } from "../rules/workshops.js";
@@ -81,11 +82,16 @@ export function animateMetals(seconds, time) {
   }
   const found = copperFound();
   showCopperMine(found);
-  const loads = loadsOnTheRiver();
+  // What goes by donkey is in donkey-trains.js.
+  const loads = loadsOnTheRiver().filter((load) => load.by !== "donkey");
   loads.forEach(follow);
   hulls.forEach((hull) => (hull.visible = false));
   let number = 0;
   for (const [id, boat] of boats) {
+    if (sankWith(id)) {
+      boats.delete(id); // only the wreck is left, and boatyard.js draws it
+      continue;
+    }
     if (!loads.some((load) => load.id === id)) {
       boat.wants = boat.goal; // it has arrived, and only has to be seen to
       if (Math.abs(boat.goal - boat.x) < 0.05) {

@@ -3,7 +3,7 @@
 // What really happened is decided when she sinks (src/rules/boats.js). It may have been the river, an old boat that nobody
 // mended, or a captain who sailed after dark, and he may lie about the last. His men and the divers know more than he says.
 import { note, shiftBond } from "../rules/chronicle.js";
-import { boatsKnown, fleet } from "../rules/boats.js";
+import { boatsKnown, fleet, goalName } from "../rules/boats.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, comeBackSurely, newGuest, onLater } from "../rules/later.js";
 import { receive } from "../rules/metals.js";
@@ -21,16 +21,18 @@ const DIVING = 1;
 const PAYS_THE_WIFE = 1; // gold
 const POLES = 2; // grain
 
+const CITY = ["home", "near"];
+
 const has = (thing, amount) => () => state[thing] >= amount;
 const costs = (thing, amount) => ({ sub: `Costs ${amount} ${thing}`, ok: has(thing, amount) });
 
 const words = (facts) => (text) =>
   text.replace(/\{(\w+)\}/g, (whole, name) =>
-    name === "to" || name === "near" ? CITIES[facts[name]].n : (facts[name] ?? whole),
+    name === "to" ? goalName(facts.to) : CITY.includes(name) ? CITIES[facts[name]].n : (facts[name] ?? whole),
   );
 
-const folkFeel = ({ to }, change) => {
-  const city = state.cities[to];
+const folkFeel = ({ home }, change) => {
+  const city = state.cities[home];
   city.folk = Math.max(0, Math.min(100, city.folk + change));
 };
 const standing = (city) => !state.cities[city].dead && !state.cities[city].held;
@@ -68,7 +70,7 @@ export function boatHasSunk(facts) {
       ...costs("grain", FEEDING),
       f: () => {
         state.grain -= FEEDING;
-        shiftBond(facts.to, 4);
+        shiftBond(facts.home, 4);
         folkFeel(facts, 6);
         doDeed("You fed the families of the men who drowned with the " + facts.boat, { bread: 2, kin: 1 });
         comeBackLater("boat-families-fed", [3, 5], facts);
@@ -86,7 +88,7 @@ export function boatHasSunk(facts) {
     {
       t: SUNK.nothing,
       f: () => {
-        shiftBond(facts.to, -5);
+        shiftBond(facts.home, -5);
         doDeed("You had nothing to say to the families of the men who drowned", { mercy: -2, bread: -1 });
         comeBackLater("boat-families-unfed", [2, 4], facts);
         return vizier("hurt", SUNK.silence, captainWaits());
@@ -97,7 +99,7 @@ export function boatHasSunk(facts) {
     who: "vizier",
     mood: "hurt",
     text: say(heavy ? SUNK.open : SUNK.ruined),
-    asks: SUNK.asks.map((ask) => ({ ...ask, t: say(ask.t), text: say(ask.text) })),
+    asks: SUNK.asks.slice(0, heavy ? 2 : 1).map((ask) => ({ ...ask, t: say(ask.t), text: say(ask.text) })),
     opts: heavy
       ? [
           {
@@ -407,7 +409,7 @@ onLater({
   },
 
   "boat-families-fed": (facts) => {
-    if (!standing(facts.to)) {
+    if (!standing(facts.home)) {
       return null;
     }
     const lines = LATER.fed;
@@ -417,12 +419,12 @@ onLater({
       mood: "pleased",
       text: words(facts)(lines.open),
       asks: [{ t: lines.son, mood: "hurt", text: lines.boat }],
-      opts: answers(who, facts, [[lines.keep, lines.kept, () => shiftBond(facts.to, 2)]]),
+      opts: answers(who, facts, [[lines.keep, lines.kept, () => shiftBond(facts.home, 2)]]),
     });
   },
 
   "boat-families-unfed": (facts) => {
-    if (!standing(facts.to)) {
+    if (!standing(facts.home)) {
       return null;
     }
     const lines = LATER.unfed;

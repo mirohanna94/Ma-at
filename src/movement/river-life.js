@@ -4,7 +4,9 @@ import { cityModels } from "../art/city-models.js";
 import { finishThings, startThings } from "../art/river-life-models.js";
 import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
+import { animateBoatyard } from "./boatyard.js";
 import { animateCaravans } from "./caravans.js";
+import { animateDonkeyTrains } from "./donkey-trains.js";
 import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { animateDesertPlaces } from "./desert-life.js";
 import { animateFestivals } from "./festivals.js";
@@ -56,6 +58,8 @@ export function animateRiverLife(seconds, time) {
   animateDesert(time, keptClear);
   animateDesertPlaces(time, keptClear);
   animateMetals(seconds, time);
+  animateDonkeyTrains(seconds, time);
+  animateBoatyard(time);
   animateFestivals(time, keptClear);
   animateSky(time);
   finishThings();
