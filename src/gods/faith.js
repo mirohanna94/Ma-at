@@ -50,6 +50,20 @@ export function kindness(priest) {
   return (1.5 - grasping) * 0.5 + (1.5 - harsh) * 0.35 + (1.5 - guarded) * 0.15;
 }
 
+// How much two cities' temples dislike each other, from 0 to 1. A lavish priest and one who gives everything away look down
+// on each other, it's worse if either of them is harsh, and worst if one is winning over the other's city. Two temples of
+// the same god have nothing to quarrel about.
+export function templesDislike(one, other) {
+  if (one === other || homeOfGod(one) === homeOfGod(other)) {
+    return 0;
+  }
+  const priests = [templePriest(one), templePriest(other)];
+  const apart = Math.abs(kindness(priests[0]) - kindness(priests[1])) / 3;
+  const harsh = priests.filter((priest) => is(priest, "harsh")).length * 0.12;
+  const winning = faithOf(one).came?.from === other || faithOf(other).came?.from === one ? 0.35 : 0;
+  return clamp(apart + harsh + winning, 0, 1);
+}
+
 // Where a following ends up if nothing changes: half of it is the priest, and half of it is what the pharaoh gives.
 function settlesAt(cityIndex) {
   const city = state.cities[cityIndex];
