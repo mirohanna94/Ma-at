@@ -10,7 +10,8 @@ plots, but also plenty of peacetime, and sometimes just "this one's stealing, ge
 1. **Who and what** are drawn from lists: who came, who it's about, what it's about.
 2. **The truth** is decided in secret. The thief may be greedy, or feeding somebody, or innocent. The person who came to
    tell you may be the thief. The game never says so outright.
-3. **You can find out more once**, by asking somebody or having it checked. People lie, and checks can be wrong.
+3. **You can go on finding out more.** So far only the theft works this way: each answer opens the next question, and what
+   people say depends on the truth and on what they're like. The other kinds still give one chance, and will be rebuilt.
 4. **You decide**, or hand it to one of your officials, or leave it. An official settles it the way their own nature
    likes, and a greedy one may lie to you about what they did.
 5. **It comes back**, often months later, depending on what you decided and what was true.
@@ -50,7 +51,7 @@ The rules are in `src/matters/plots.js`, and the words in `plots-text.js`. A new
 ## Adding to it
 
 - **A quiet visit:** add one to `small-things.js`. It's a few lines and nothing else needs to change.
-- **A kind:** copy `quarrel.js`, and add it to `MADE` in `matters.js`. The tests check that every line has the names it
+- **A kind:** follow `thief.js` (its words are in `thief-text.js`), and add it to `MADE` in `matters.js`. The tests check that every line has the names it
   needs, and that every way of settling it has an ending for every truth.
 - `{thief}` is a name, `{he:thief}` is "he" or "she", and `{goods}` is one of the parts.
 
