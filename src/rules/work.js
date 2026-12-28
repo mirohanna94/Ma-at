@@ -12,6 +12,7 @@ import {
 import { crewBonus } from "./crews.js";
 import { landYield } from "./farmland.js";
 import { mineGold, mineGrain } from "./mine.js";
+import { toolsHelp } from "./copper-goods.js";
 import { mineCopper } from "./metals.js";
 import { state } from "./state.js";
 import { stoneByBoat, stoneNeeded } from "./towns.js";
@@ -32,6 +33,7 @@ export const CREW_GRAIN = {
   copper: 5,
   refine: 2,
   smithy: 2,
+  crafts: 2,
   scrolls: 2,
   looms: 2,
   wood: 2,
@@ -120,7 +122,8 @@ export function workRate(place) {
     (0.92 + 0.08 * Math.min(3, place === "ovens" ? 0 : handsAt("ovens")) + (state.know.sieve ? 0.05 : 0)) *
     (state.sick && (state.sick.g === "all" || state.sick.g === kindOfWork(place)) ? state.sick.eff : 1) *
     (state.stand === place ? 1.2 : 1) *
-    crewBonus(place)
+    crewBonus(place) *
+    toolsHelp(place)
   );
 }
 

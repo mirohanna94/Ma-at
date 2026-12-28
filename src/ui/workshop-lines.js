@@ -38,6 +38,8 @@ import { papyrusMade, papyrusOnTheWay, seasonsOfPapyrus } from "../rules/papyrus
 import { state } from "../rules/state.js";
 import { countCellar, JARS, sendWineTo, WHO_DRINKS, wineGoesTo } from "../rules/wine.js";
 import { blockOf, carvedNext, carveNext, seasonsLeft, WHAT_TO_CARVE } from "../rules/statues.js";
+import { copperMakes, makeFromCopper, toolsAddNow, WHAT_COPPER_MAKES } from "../rules/copper-goods.js";
+import { GOODS_SHOP } from "../text/copper-goods.js";
 import { STATUE_SHOP } from "../text/statues.js";
 import { nameOfLot, WINE_SHOP } from "../text/wine.js";
 import { isShop, SHOPS, shopSkill } from "../rules/workshops.js";
@@ -55,7 +57,7 @@ const inBars = (metal, amount) => `${amountOf(metal, amount)} ${unitOf(metal)} o
 export const shopsNow = () =>
   state.childhood
     ? []
-    : Object.keys(SHOPS).filter((shop) => shop !== "smithy" || copperFound() || crewsOf(shop).length);
+    : Object.keys(SHOPS).filter((shop) => SHOPS[shop] !== "copper" || copperFound() || crewsOf(shop).length);
 
 let afterChoice = () => {};
 
@@ -96,7 +98,9 @@ function linesOf(shop) {
       line(
         metal === "copper" && copperWaiting()
           ? fill(WORDS.waiting, { things: inBars(metal, copperWaiting()) })
-          : WORDS[shop + "Empty"],
+          : shop === "crafts"
+            ? GOODS_SHOP.empty
+            : WORDS[shop + "Empty"],
       ),
     );
   }
@@ -119,8 +123,23 @@ function linesOf(shop) {
   const made = shopWillMake(shop);
   if (made) {
     lines.push(
-      line(metal === "gold" ? `+${inBars(metal, made)}` : `+weapons for ${inHundreds(made)} men`, "gain"),
+      line(
+        shop === "crafts"
+          ? fill(GOODS_SHOP.gain[copperMakes()], { things: inBars(metal, made) })
+          : metal === "gold"
+            ? `+${inBars(metal, made)}`
+            : `+weapons for ${inHundreds(made)} men`,
+        "gain",
+      ),
     );
+  }
+  if (shop === "crafts") {
+    if (crews.length && crewsOf("smithy").length) {
+      lines.push(line(GOODS_SHOP.share));
+    }
+    if (toolsAddNow()) {
+      lines.push(line(fill(GOODS_SHOP.tools, { more: toolsAddNow() })));
+    }
   }
   const { men, q } = weapons();
   if (shop === "smithy" && men >= 1) {
@@ -227,10 +246,14 @@ const choicesNow = () => [
   ...(crewsOf("looms").length ? [whoTheLinenIsFor()] : []),
   ...(crewsOf("wood").length ? [howTheWoodsAreCut()] : []),
   ...(crewsOf("statues").length ? [whatToCarveNext()] : []),
-  ...((state.acacia || furnacesBurnIt()) && [...crewsOf("refine"), ...crewsOf("smithy")].length
+  ...(crewsOf("crafts").length ? [whatCopperIsFor()] : []),
+  ...((state.acacia || furnacesBurnIt()) && ["refine", "smithy", "crafts"].flatMap(crewsOf).length
     ? [whatTheFurnacesBurn()]
     : []),
 ];
+
+const whatCopperIsFor = () =>
+  carvedChoice(GOODS_SHOP.what, WHAT_COPPER_MAKES, GOODS_SHOP.makes, copperMakes, makeFromCopper);
 
 const whoTheWineIsFor = () =>
   carvedChoice(WINE_SHOP.whoFor, WHO_DRINKS, WINE_SHOP.goes, wineGoesTo, sendWineTo);

@@ -236,6 +236,28 @@ export const PAGES = [
     ],
   },
   {
+    id: "coppersmiths",
+    part: "people",
+    t: "What did coppersmiths make, and did their hands really look like that?",
+    opens: /\b(coppersmiths?|mirrors?|razors?|claws of (a|the) crocodile)\b/i,
+    real: "The words that the smith’s son copies out are real. They come from a text that we call the Satire of the Trades, in which a father takes his son to school and makes fun of every trade but the scribe’s. The coppersmith has fingers like the claws of a crocodile, and he stinks more than fish eggs. Mirrors were made of copper mixed with a little tin or arsenic, and some had the goddess Hathor on the handle. Stolen copper is real too. In the years just before this game, people robbed tombs and temples at Thebes, and much of the copper went to ordinary people who sold things. Some of the thieves had cut tombs for a living, and a few were coppersmiths.",
+    guess:
+      "Nobody knows whether the Satire of the Trades was meant to be funny, or how a real coppersmith felt about it. Most copper was melted and used again, so much less of it is left than there once was.",
+    made: "The master, Tameri, Pasen and everybody else who comes to talk about copper are ours. We’ve found no record of a pharaoh who took people’s bowls to make spears, or of a mirror beside a well. A foreman called Paneb was accused of stealing work tools, but the scribe who weighs the chisels every evening is our idea.",
+    from: [
+      {
+        t: "The Satire of the Trades, World History Encyclopedia",
+        u: "https://www.worldhistory.org/article/1074/the-satire-of-the-trades",
+      },
+      { t: "Mirror of Hatnefer, found in her coffin", u: "https://egypt-museum.com/mirror-of-hatnefer/" },
+      {
+        t: "Nigel Strudwick’s talk on Egyptian tomb robbery, written up by Tales from the Two Lands",
+        u: "https://writeups.talesfromthetwolands.org/2016/04/22/the-mechanisms-and-practice-of-egyptian-tomb-robbery-a-view-from-ancient-thebes-nigel-strudwick-eeg-meeting-talk/",
+      },
+      wiki("Paneb", "Paneb"),
+    ],
+  },
+  {
     id: "wine",
     part: "people",
     t: "What was written on a jar of wine?",

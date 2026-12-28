@@ -3,6 +3,7 @@
 // says which city it's for, and from then on it stands there on the map (city-growth.js). What happens as a season ends is in
 // statues-season.js.
 import { putUpStatue } from "./city-growth.js";
+import { toolsHelp } from "./copper-goods.js";
 import { FULL_CREW } from "./city-crews.js";
 import { landMemory } from "./land.js";
 import { state } from "./state.js";
@@ -29,7 +30,8 @@ export function carveNext(what) {
 export const blockOf = (crew) => state.carving?.blocks[crew.id];
 export const shareInASeason = (crew, block) => carvesInASeason(crew) / WORK[block.what];
 export const shareDone = (block) => Math.min(1, block.done / WORK[block.what]);
-export const carvesInASeason = (crew) => (CARVED[shopSkill(crew, "statues")] * crew.men) / FULL_CREW;
+export const carvesInASeason = (crew) =>
+  (CARVED[shopSkill(crew, "statues")] * toolsHelp("statues") * crew.men) / FULL_CREW;
 export const seasonsLeft = (crew, block) =>
   Math.max(1, Math.ceil((WORK[block.what] - block.done) / carvesInASeason(crew) - 0.01));
 

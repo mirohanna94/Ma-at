@@ -13,6 +13,9 @@ const SAND = "#d9b67c";
 const GRANITE = "#b0705a";
 const CLAY = "#9e6450";
 const ROPE = "#cdb380";
+const COPPER = "#c9743f";
+const DARK_COPPER = "#8f4a28";
+const BRIGHT_COPPER = "#e08e55";
 const CHARCOAL = "#2c241f";
 
 const lump = (size, colour, x, y, z, turn = 0) =>
@@ -438,6 +441,48 @@ export const JOB_MODELS = {
         box(0.035, 0.8, 0.035, WOOD, x, 0, -0.6),
       ]),
       placeShape(box(1.7, 0.03, 0.42, "#c4a468"), 0, 0.82, -0.42, 0.12),
+    ],
+  },
+  // What copper becomes when it isn't weapons.
+  bowlsAndMirrors: {
+    parts: () => [
+      box(0.72, 0.02, 0.5, "#c9ab6b", 0, 0, 0.05),
+      box(0.66, 0.03, 0.03, WOOD, 0, 0.26, -0.16),
+      ...[-0.31, 0.31].map((x) => box(0.03, 0.28, 0.03, WOOD, x, 0, -0.16)),
+      ...[-0.2, 0, 0.2].flatMap((x) => [
+        placeShape(cylinder(0.085, 0.085, 0.014, COPPER, 0, 0, 0, 14), x, 0.27, -0.09, 1.25),
+        placeShape(box(0.022, 0.15, 0.022, DARK_COPPER), x, 0.03, -0.02, -0.32),
+      ]),
+      ...[-0.22, -0.02, 0.19].flatMap((x, i) => [
+        cylinder(0.085, 0.045, 0.06, COPPER, x, 0.02, 0.17, 12),
+        cylinder(0.07, 0.07, 0.006, DARK_COPPER, x, 0.077, 0.17, 12),
+        ...(i === 1 ? [cylinder(0.08, 0.04, 0.05, BRIGHT_COPPER, x, 0.08, 0.17, 12)] : []),
+      ]),
+    ],
+  },
+  copperTools: {
+    parts: () => [
+      box(0.74, 0.03, 0.03, WOOD, 0, 0.3, 0),
+      ...[-0.35, 0.35].map((x) => box(0.03, 0.32, 0.03, WOOD, x)),
+      ...[-0.26, -0.17, -0.08].flatMap((x) => [
+        placeShape(box(0.035, 0.22, 0.02, COPPER), x, 0.02, 0.12, -0.35),
+        placeShape(box(0.045, 0.13, 0.045, PALE_WOOD), x, 0.22, 0.045, -0.35),
+      ]),
+      // An adze, and a saw with its handle.
+      placeShape(box(0.025, 0.46, 0.025, PALE_WOOD), 0.06, 0, 0.15, -0.35),
+      placeShape(box(0.07, 0.03, 0.16, COPPER), 0.06, 0.4, 0.06, 0.35),
+      placeShape(box(0.075, 0.36, 0.012, BRIGHT_COPPER), 0.22, 0.02, 0.14, -0.35),
+      placeShape(box(0.05, 0.13, 0.04, PALE_WOOD), 0.22, 0.35, 0.02, -0.35),
+    ],
+  },
+  templeDoor: {
+    parts: () => [
+      placeShape(box(0.44, 0.92, 0.045, DARK_COPPER), 0, 0, 0.1, -0.14),
+      ...[0.06, 0.34, 0.62].map((y) =>
+        placeShape(box(0.36, 0.22, 0.03, COPPER), 0, y, 0.125 - y * 0.14, -0.14),
+      ),
+      placeShape(cylinder(0.075, 0.075, 0.02, "#e8b04a", 0, 0, 0, 14), 0, 0.73, 0.045, 1.43),
+      box(0.05, 0.8, 0.05, WOOD, 0, 0, -0.14),
     ],
   },
   spearHeads: {

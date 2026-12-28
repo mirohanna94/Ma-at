@@ -2,6 +2,7 @@
 export const SHOP_WORK = {
   refine: "Refine gold",
   smithy: "Make weapons",
+  crafts: "Make copper goods",
   scrolls: "Make papyrus",
   looms: "Weave linen",
   wood: "Cut and plant acacia",
@@ -14,7 +15,7 @@ export const SHOPS = {
   refineEmpty:
     "Nobody refines the gold from your mine, so it comes to the palace just as it was dug, and it’s worth less.",
   smithyEmpty: "Copper goes by boat to the city whose people you put here.",
-  waiting: "{things} is waiting at the river, because nobody makes weapons.",
+  waiting: "{things} is waiting at the river, because nobody works it.",
   coming: "{things} on the way to {city}, {when}",
   there: "{things} has reached {city}",
   nothing: "No {metal} is on its way to them",
@@ -47,6 +48,11 @@ export const CRAFT_SKILL = {
     good: "They know how to make good weapons.",
     best: "Nobody in Egypt makes better weapons.",
   },
+  crafts: {
+    other: "They’re still learning to work copper, and their bowls leak.",
+    good: "They know how to make good things out of copper.",
+    best: "Nobody in Egypt makes better things out of copper.",
+  },
   scrolls: {
     other: "They’re still learning to make papyrus, so a lot of it tears.",
     good: "They know how to make good papyrus.",
@@ -68,7 +74,7 @@ export const CRAFT_SKILL = {
     best: "Nobody in Egypt carves better.",
   },
 };
-export const CRAFTSMEN = { refine: "goldsmiths", smithy: "coppersmiths" };
+export const CRAFTSMEN = { refine: "goldsmiths", smithy: "coppersmiths", crafts: "coppersmiths" };
 
 export const METAL_NOTES = {
   refined:
@@ -188,6 +194,7 @@ export const ARMED = [
 export const CITY_WORKS = {
   refine: "Some of its people refine the gold from your mine.",
   smithy: "Some of its people make weapons for your army.",
+  crafts: "Some of its people make bowls, tools and mirrors out of copper.",
   scrolls: "Some of its people make papyrus for your scribes.",
   looms: "Some of its people weave linen for the palace.",
   wood: "Some of its people cut and plant acacia.",

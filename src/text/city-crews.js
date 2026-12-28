@@ -33,7 +33,7 @@ export const CREW_TRADES = {
     {
       n: "goldsmiths",
       best: ["refine"],
-      good: ["smithy"],
+      good: ["smithy", "crafts"],
       home: { gold: 0.3 },
       homeNote: "At home they make rings and collars to sell",
       find: {
@@ -132,7 +132,7 @@ export const CREW_TRADES = {
   edf: [
     {
       n: "coppersmiths",
-      best: ["barracks", "smithy"],
+      best: ["barracks", "smithy", "crafts"],
       good: ["mine", "copper", "refine", "wood"],
       home: { gold: 0.2 },
       homeNote: "At home they dig in the hills east of the town, where there’s a little gold",
@@ -140,7 +140,7 @@ export const CREW_TRADES = {
         gives: { gold: 2 },
         text: "Two brothers from Edfu found a small vein of gold a day’s walk from the town. It didn’t last long, and they’ve sent you {things}.",
       },
-      note: "Best at making weapons, and best as soldiers, because they bring their own spears",
+      note: "Best at making weapons and anything else out of copper, and best as soldiers, because they bring their own spears",
     },
   ],
   ele: [
@@ -186,6 +186,8 @@ export const FOREMAN_SAYS = {
       "They’re {trade}, Pharaoh, and you want them to melt gold. We’ll be careful with it. I can’t promise that none of it will go up with the smoke, at least until they’ve learned what they’re looking at.",
     smithy:
       "We’ll build a fire and see what comes out of it, Pharaoh. My people are {trade}, so I wouldn’t like to stand behind the first spear that they make. Give them a few years, and it may be different.",
+    crafts:
+      "A bowl, Pharaoh? We can try. My people are {trade}, and I’ve only ever bought a bowl. I expect that the first ones will hold soup if you’re quick about it. I’m only glad that nobody has to fight with them.",
     scrolls:
       "They’re {trade}, Pharaoh, and none of us has ever made papyrus. I’m told that the reeds have to be cut green and pressed the same day, so we’ll try it. I’d ask your scribes to be patient with us, because the first sheets are going to have holes in them.",
     looms:

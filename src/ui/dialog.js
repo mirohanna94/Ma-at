@@ -104,6 +104,10 @@ async function fillDialog(scene) {
           },
         ];
   const choices = options.filter((option) => !option.ok || option.ok());
+  if (!choices.length) {
+    // Every answer costs something that the pharaoh hasn't got, and without a button the game would stop here.
+    choices.push({ t: "I have nothing to give.", f: () => null });
+  }
   byId("opts").replaceChildren(
     ...choices.map((option) => {
       const button = make("button");

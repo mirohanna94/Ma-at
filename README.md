@@ -57,7 +57,7 @@ that moves. `src/main.js` starts it all.
 These areas can be worked on at the same time, each on its own branch:
 
 - **Movement:** `src/movement/`, and `src/art/people-models.js`
-- **Workers and war:** `src/rules/work.js`, `src/rules/crews.js`, `src/rules/city-crews.js`, `src/rules/metals.js`, `src/rules/boats.js`, `src/rules/workshops.js`, `src/rules/papyrus.js`, `src/rules/linen.js`, `src/rules/acacia.js`, `src/rules/wine.js`, `src/rules/statues.js`, `src/rules/quarrels.js`, `src/rules/agendas.js`, `src/rules/deaths.js`, `src/rules/war.js`, `src/rules/battle.js`
+- **Workers and war:** `src/rules/work.js`, `src/rules/crews.js`, `src/rules/city-crews.js`, `src/rules/metals.js`, `src/rules/boats.js`, `src/rules/workshops.js`, `src/rules/papyrus.js`, `src/rules/linen.js`, `src/rules/acacia.js`, `src/rules/wine.js`, `src/rules/statues.js`, `src/rules/copper-goods.js`, `src/rules/quarrels.js`, `src/rules/agendas.js`, `src/rules/deaths.js`, `src/rules/war.js`, `src/rules/battle.js`
 - **Events and words:** `src/events/`, `src/text/`
 - **How people react:** `src/rules/` files for factions, family, cities, king and moods
 - **Art:** `src/art/`, `src/page/images/`
