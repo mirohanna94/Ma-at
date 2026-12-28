@@ -1,7 +1,7 @@
 # What loyalty changes
 
-**Status:** proposed. A first version, for the high priest only, is built on the branch `claude/project-thread-ba92uf` for
-Yousef to try. It isn't in the game.
+**Status:** sliders for everybody are approved. The first version of them, and of the high priest, is on the branch
+`claude/project-thread-ba92uf` for Yousef to try. Neither is in the game.
 
 [How people feel](../how-people-feel/) covers what moves somebody up or down the scale. This is about what they do once
 they are there. The scale itself stays behind the scenes.
@@ -19,24 +19,50 @@ Read from the code of pull request 1:
 - **City leaders:** the colder they are, the less they send at harvest: all of it, 60% or 20% (`src/rules/cities.js`).
 - **Palace staff:** fond ones warn of a plot, cold ones look away (`src/rules/staff.js`).
 
-## Proposed: who you are decides what you do
+## Sliders for everybody
 
-The scale says how somebody feels. Their character says what they do about it. For example, a high priest goes cold:
+**Approved by Yousef, 2026-12-28:** everybody has the five sliders that the pharaoh and the family already had, with four
+notches each. There is no middle notch, so everybody leans one way.
 
-- **Slimy:** keeps smiling, and takes 1 or 2 gold a season from what you send the god. Small signs show it. The spy can
-  find the gold, and then you take it back in public, take it back quietly, or let him keep it so that he owes you.
-- **Devout or old-fashioned:** once a year, at the festival, tells the crowd that the god has turned away from you. Every
-  city trusts you less, Thebes most. You can fill the god's tables, carry the god's boat yourself, or let him talk.
-- **Climber, and every other kind:** plots to take the crown, as everybody at court does today.
+| Notch 0  | Notch 3  | What it makes them care about, from one end to the other |
+| -------- | -------- | -------------------------------------------------------- |
+| Brave    | Timid    | Soldiers, or their own family                            |
+| Gentle   | Harsh    | Mercy, or the old ways                                   |
+| Devout   | Doubting | The gods, or a little less of them                       |
+| Generous | Grasping | Bread for the poor, or gold. Also sets how greedy        |
+| Open     | Guarded  | Truth and justice, or neither. Also sets how honest      |
 
-The player only sees the signs, and has to work out which kind of person they are dealing with. A priest who steals or
-preaches doesn't plot. The rules are in `src/rules/turned.js` and the words in `src/text/turned.js`.
+The eight kinds (slimy, devout and so on) are now only nicknames. Somebody gets the one that fits their sliders best, and
+it chooses what they say when you first meet them. The rules are in `src/rules/sliders.js`. The doctor, the scribe and the
+palace staff don't have sliders yet.
 
-In 300 test games with a priest kept cold for nine seasons, a thief left the king with 6 gold where others had 20, and a
-devout priest brought the cities' trust down from about 53 to 36 of 100.
+## Writing for 1,024 mixes
+
+Nobody writes for a mix. Every moment has a plain line that anybody could say, and a few lines for the ends of the sliders
+that matter there. `lineFor` picks the one that person is furthest along:
+
+    lineFor(priest, { any: "...", devout: "...", timid: "..." })
+
+## Built to try: a high priest who turns against you
+
+Each of these depends on a different part of him, so he can do more than one:
+
+- **Grasping: steals** 1 or 2 gold at a time. Small signs show it. The spy can find the gold, and then you take it back in
+  public, take it back quietly, or let him keep it so that he owes you.
+- **Devout, and not too timid: preaches** at the festival once a year that the god has turned away from you. Every city
+  trusts you less, Thebes most, and more so if he's harsh. You can fill the god's tables, carry the god's boat yourself, or
+  let him talk.
+- **Brave, and harsh or very grasping: plots** to take the crown.
+- **None of these: asks to go home.** You can let him, ask him to stay and tell you when you're wrong, or refuse.
+
+The player only sees the signs, and has to work out what kind of person he is. The rules are in `src/rules/turned.js` and
+the words in `src/text/turned.js`.
+
+In 800 test reigns of random choices on each version, reigns lasted about as long (17.4 seasons, 17.0 before), and there
+were 39 attacks on the palace where there had been 85, because most priests now do something else.
 
 ## Not decided
 
-- What the kind, fair, soldierly and home-loving ones do. Plotting to kill the king doesn't suit them well.
+- Whether the palace should be attacked as often as before.
 - The commander, the governor and the queen, who all still plot.
 - What somebody does for you when they love you.
