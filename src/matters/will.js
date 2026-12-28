@@ -142,6 +142,20 @@ export const will = {
     },
   },
 
+  oaths: {
+    heir: {
+      when: ({ hear }) => hear,
+      lies: ["lied", "forged"],
+      claim: "the will is our mother’s own, and that I’ve kept nothing back about it",
+      punishedBy: ["turned", "split"],
+      owns: {
+        lied: "It’s her will, but she only made it because of me. {left} came to the house every week, and I sent {him:left} away from the door, and I told her that nobody had been.",
+        forged:
+          "She never made a will. I wrote it myself, on the night after she died, and I put the neighbours’ marks on it because I was afraid that there’d be a quarrel.",
+      },
+    },
+  },
+
   judge: {
     unsure: [
       "The will says what it says, my lord, and it’s an old right that a mother may leave her things as she pleases. But they’ve come to you because they’d like it to be looked at by somebody who isn’t in the family.",
@@ -270,7 +284,7 @@ export const will = {
     },
     turned: {
       t: "All of it goes to {left}.",
-      when: ({ known }, truth) => known && ["lied", "forged"].includes(truth),
+      when: ({ known }, truth) => !known || ["lied", "forged"].includes(truth),
       did: "You gave the {estate} to {left}, and nothing to {heir}",
       tags: { justice: 2, mercy: -1, truth: 1 },
       reply: {
@@ -373,6 +387,26 @@ export const will = {
       },
     },
     turned: {
+      neglected: {
+        months: [2, 7],
+        who: "witness",
+        mood: "hurt",
+        text: "I lived next door to {left} and {heir}’s mother, my lord. It was {heir} who carried her and washed her for two years, and you’ve given it all to the one who never came. I’m not asking for anything. I only wanted you to have heard it from somebody who saw it.",
+        opts: [
+          {
+            t: "Then I was wrong. It goes back to {heir}.",
+            did: "You gave {heir} back what {his:heir} mother had left {him:heir}",
+            tags: { justice: 2, truth: 1, kin: 1 },
+            text: "I’ll go to the brickyard and tell {him:heir}, my lord. I’ve been taking {him:heir} soup there. I know which hut it is.",
+          },
+          {
+            t: "Somebody should have told me then.",
+            did: "You wouldn’t change your mind about a mother’s {estate}",
+            tags: { justice: -2 },
+            text: "Yes, my lord, somebody should have. I was outside in the yard the whole day, and I kept thinking that I’d be called.",
+          },
+        ],
+      },
       any: {
         months: [3, 8],
         who: "left",
