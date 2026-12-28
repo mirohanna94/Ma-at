@@ -12,6 +12,7 @@ import { setUpRefresh } from "./ui/refresh-button.js";
 import { setUpReviewFlags } from "./ui/review-flags.js";
 import { setUpBook } from "./ui/scribe-book.js";
 import { setUpSheets } from "./ui/sheets.js";
+import { scrollIsOpen } from "./ui/scroll.js";
 import { setUpStart } from "./ui/start-game.js";
 import { setUpTitle, titleOpen } from "./ui/title-wall.js";
 import { loadWallsEarly } from "./ui/wall-picture.js";
@@ -22,7 +23,7 @@ let framesDrawn = 0;
 let lastFrame = 0;
 
 function loop(now) {
-  if (senetTable && senetTable.open) {
+  if ((senetTable && senetTable.open) || scrollIsOpen()) {
     lastFrame = now;
     requestAnimationFrame(loop);
     return;

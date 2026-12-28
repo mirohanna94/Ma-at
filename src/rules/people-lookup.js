@@ -1,4 +1,5 @@
 // Finds a person from their id ("kid2", "noble3", "priest" and so on).
+import { keeperPerson } from "./books.js";
 import { grownPerson } from "./grown-children.js";
 import { guestPerson } from "./later.js";
 import { medjayPerson } from "./medjay.js";
@@ -14,6 +15,9 @@ export function findPerson(who) {
   }
   if (who === "chief") {
     return state.invasion ? state.invasion.chief : null;
+  }
+  if (who === "keeper") {
+    return keeperPerson();
   }
   if (who === "medjay") {
     return medjayPerson();
