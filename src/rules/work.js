@@ -23,7 +23,8 @@ export function workRate(place) {
   return (
     (0.92 + 0.08 * Math.min(3, place === "ovens" ? 0 : state.at.ovens || 0) + (state.know.sieve ? 0.05 : 0)) *
     (state.sick && (state.sick.g === "all" || state.sick.g === kindOfWork(place)) ? state.sick.eff : 1) *
-    (state.stand === place ? 1.2 : 1)
+    (state.stand === place ? 1.2 : 1) *
+    (place === "site" && state.site && state.site.masons ? 1.5 : 1)
   );
 }
 

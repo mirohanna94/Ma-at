@@ -22,6 +22,8 @@ const HOMEWARD = 0.14;
 const SHORTEST_TRIP = 6;
 const SLOWEST = 0.36;
 
+const palaceQuay = () => ({ x: PALACE_QUAY_X, z: riverZ(PALACE_QUAY_X) - 1 });
+
 export function sailTo(spot, arrive, cityIndex, ruined) {
   const eastward = spot.x > barge.st.x;
   state.port = cityIndex;
@@ -45,29 +47,40 @@ export function sailTo(spot, arrive, cityIndex, ruined) {
   );
 }
 
+// Court is held at the palace, so a pharaoh who is in a city goes home first. No season turns, so it is a quick trip.
+export function fromThePalace(then) {
+  if (state.port == null) {
+    then();
+    return;
+  }
+  state.port = null;
+  sail(palaceQuay(), "Home to the palace", "A new month begins. Tap to skip.", comeAshore, then);
+}
+
 export function sailHome(then) {
   const fromX = barge.st.x;
   startSeasonTurn();
   const seconds = sail(
-    {
-      x: PALACE_QUAY_X,
-      z: riverZ(PALACE_QUAY_X) - 1,
-    },
+    palaceQuay(),
     "Home to the palace",
     SEASONS[state.season].n + " begins. Tap to skip.",
     () => {
       endSeasonTurn();
       hideFamilyTalk();
-      // They are home now, and nobody is on board until the next trip.
-      if ("aboard" in state) {
-        state.aboard = null;
-      }
-      backToPalace(PALACE_X);
+      comeAshore();
     },
     then,
     clamp((SHORTEST_TRIP - 2.6) / Math.abs(PALACE_QUAY_X - fromX), HOMEWARD, SLOWEST),
   );
   startFamilyTalk(fromX, PALACE_QUAY_X, seconds);
+}
+
+// They are home now, and nobody is on board until the next trip.
+function comeAshore() {
+  if ("aboard" in state) {
+    state.aboard = null;
+  }
+  backToPalace(PALACE_X);
 }
 
 function sail(spot, title, hint, lookAround, then, slowness) {

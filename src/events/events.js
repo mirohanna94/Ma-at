@@ -404,7 +404,7 @@ const EVENTS = [
         opts: [
           {
             t: "Then I’ll rest.",
-            sub: "One audience this season, and no sailing",
+            sub: "One month at court this season, and no sailing",
             f: () => {
               state.aud = 1;
               state.barge = 0;
