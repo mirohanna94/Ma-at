@@ -4,8 +4,8 @@ import { barge } from "./boats.js";
 
 export let followingBarge = false;
 
-export function startVoyage(spot) {
-  const seconds = barge.sailTo(spot.x, spot.z > riverZ(spot.x) ? 1 : -1);
+export function startVoyage(spot, slowness) {
+  const seconds = barge.sailTo(spot.x, spot.z > riverZ(spot.x) ? 1 : -1, null, slowness);
   followingBarge = seconds > 0;
   return seconds;
 }

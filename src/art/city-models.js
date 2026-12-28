@@ -6,7 +6,7 @@ import { addMesh, box, cylinder, material, paint, paintedMaterial, placeShape, s
 import { world } from "./stage.js";
 import { lerp, TAU } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { fieldEdge } from "../map/river-shape.js";
+import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { frameCount } from "../movement/frame.js";
@@ -74,6 +74,50 @@ export function animateCities(seconds, time) {
       }
     });
   }
+}
+
+export const DOCK_TOP = 0.2;
+
+// A stone way from the city wall down to the water. It is one unit long, and stretched to fit.
+function buildDock() {
+  const dock = new Group();
+  addMesh(box(0.72, 0.17, 1, "#e6cb95", 0, 0, 0.5), paintedMaterial, 0, 0, 0, 0, dock);
+  addMesh(
+    mergeGeometries([
+      box(1.35, 0.17, 0.42, "#dcbb84", 0, 0.002, 0.13),
+      box(0.12, 0.38, 0.12, "#dcbb84", -0.62, 0.1, 0.02),
+      box(0.12, 0.38, 0.12, "#dcbb84", 0.62, 0.1, 0.02),
+    ]),
+    paintedMaterial,
+    0,
+    0,
+    0,
+    0,
+    dock,
+  );
+  world.add(dock);
+  return dock;
+}
+
+// Puts a city's dock where the city is now, reaching from the river to its wall.
+export function placeDock(model) {
+  const middle = riverZ(model.x);
+  const side = model.z > middle ? 1 : -1;
+  const water = riverHalfWidth(model.x) - 0.12;
+  model.dock.position.set(model.x, 0.03, middle + side * water);
+  model.dock.rotation.y = side > 0 ? 0 : Math.PI;
+  model.dock.children[0].scale.z = Math.max(0.5, Math.abs(model.z - middle) - 1.15 - water);
+}
+
+// How high somebody stands on a city's dock at this place, or 0 where there is no dock.
+export function dockHeight(x, z) {
+  const model = cityModels.find((city) => city.dock.visible && Math.abs(city.x - x) < 0.42);
+  if (!model) {
+    return 0;
+  }
+  const middle = riverZ(model.x);
+  const away = (z - middle) * (model.z > middle ? 1 : -1);
+  return away > 0 && away < Math.abs(model.z - middle) - 1.1 ? DOCK_TOP : 0;
 }
 
 export function buildCities() {
@@ -330,6 +374,7 @@ export function buildCities() {
     group2.visible = false;
     return {
       o: group,
+      dock: buildDock(),
       x,
       z,
       x0: x,
