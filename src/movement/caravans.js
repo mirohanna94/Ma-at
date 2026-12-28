@@ -3,13 +3,15 @@
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
-import { DESERT_PLACES, MINE_TRACK, wayToFields } from "../map/desert-spots.js";
+import { COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "../map/desert-spots.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { atLanding } from "../map/river-life-spots.js";
 import { desertShare, desertStage } from "../rules/desert.js";
 import { landMemory } from "../rules/land.js";
+import { crewsAt } from "../rules/city-crews.js";
+import { LANDINGS } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { monthHasTurned, workAt } from "./river-clock.js";
 import { drawAtWork, drawWalking, landShows, peopleShow, standingHeight, waterTop } from "./river-people.js";
@@ -24,6 +26,7 @@ const MOST_TRADERS = 5;
 let caravans = [];
 
 // How many hundreds dig at the mine decides how much gold there is to fetch. A mine that yields less sends fewer.
+const copperDonkeys = () => Math.min(MOST_DONKEYS, state.at.copper || 0);
 const mineDonkeys = () => Math.min(MOST_DONKEYS, state.at.mine || 0);
 
 function cityDonkeys(index) {
@@ -102,6 +105,8 @@ function sendCaravans() {
   caravans = [];
   // Down the whole of the gold road to the river.
   const wayOut = MINE_TRACK.slice(0, -1);
+  // Refiners get their gold by a boat of their own, in metal-boats.js, and so does all of the copper.
+  setOut("copper", COPPER_TRACK.slice(0, -1), 1, LANDINGS.copper, copperDonkeys(), "copper");
   setOut("mine", wayOut, 1, MINE_TRACK[MINE_TRACK.length - 1][0], mineDonkeys(), "gold");
   state.cities.forEach((city, index) => {
     const { x, z } = cityModels[index];
@@ -162,14 +167,14 @@ function drawDonkey(at, back, walked, moving) {
 }
 
 function animateCaravan(caravan, time) {
-  const { length, donkeys, number, age, landingX } = caravan;
+  const { length, donkeys, number, age, landingX, load } = caravan;
   const line = donkeys * BETWEEN_DONKEYS + 0.5;
   const [startX] = caravan.points[0];
   const there = (length + line) / PACE;
   const back = age > there + LOADING;
   const home = (age - there - LOADING) * PACE;
   const loaded = clamp((age - there) / LOADING, 0, 1);
-  if (landingX !== undefined) {
+  if (landingX !== undefined && load !== "copper" && !(load === "gold" && crewsAt("refine"))) {
     drawBoat(caravan, Math.max(0, age - there - LOADING), loaded);
   }
   if (!peopleShow(landingX ?? startX, 9)) {

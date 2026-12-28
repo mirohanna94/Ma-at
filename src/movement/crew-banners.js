@@ -10,6 +10,7 @@ import { riverHalfWidth } from "../map/river-shape.js";
 import { ordersGiven } from "../rules/changed-orders.js";
 import { MARCHING } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
+import { isShop } from "../rules/workshops.js";
 import { CITIES } from "../text/cities.js";
 import { EMBLEMS } from "../text/city-crews.js";
 
@@ -31,7 +32,8 @@ export function crewsOnTheMap() {
   }
   for (const crew of crews) {
     const known = onTheMap.get(crew.id);
-    const place = crew.place === MARCHING ? null : crew.place;
+    // Specialists work in their own city, so they never set out.
+    const place = crew.place === MARCHING || isShop(crew.place) ? null : crew.place;
     if (!known) {
       if (place && (fresh || ordersGiven())) {
         onTheMap.set(crew.id, { crew, place, walkers: [], arrived: fresh });

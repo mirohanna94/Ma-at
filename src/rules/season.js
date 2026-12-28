@@ -36,6 +36,7 @@ import { spiesInFamily } from "./marriage.js";
 import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
 import { desertTakesItsShare, mineGold } from "./mine.js";
+import { copperPassSeason, goldForThePalace, metalsPassSeason, mineCopper } from "./metals.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
 import { ordersPassSeason } from "./changed-orders.js";
@@ -85,9 +86,11 @@ export function passSeason() {
   const working = Object.fromEntries(Object.keys(where).map((place) => [place, handsAt(place)]));
   const eaten = grainEaten();
   state.stone += stoneFrom(working.quarry);
+  const dugNow = { gold: 0, copper: mineCopper(working.copper || 0) };
   if (!state.nomine) {
-    // Part of a gold is kept back until it makes a whole one.
-    const dug = Math.round((mineGold(working.mine) + (state.dust || 0)) * 100) / 100;
+    dugNow.gold = mineGold(working.mine);
+    // Part of a gold is kept back until it makes a whole one. What the refiners can take goes to them by boat.
+    const dug = Math.round((goldForThePalace(dugNow.gold) + (state.dust || 0)) * 100) / 100;
     state.gold += Math.floor(dug);
     state.dust = dug % 1;
   }
@@ -338,6 +341,9 @@ export function passSeason() {
   } else {
     letterFromHome();
   }
+  if (!state.over) {
+    metalsPassSeason(dugNow);
+  }
   changeOfHeart();
   return state;
 }
@@ -351,6 +357,7 @@ function seasonHappenings() {
   lettersArrive();
   sicknessPasses();
   medjayPassSeason();
+  copperPassSeason();
   grownChildrenPassSeason();
   catPassesSeason();
   faithIsAsked();

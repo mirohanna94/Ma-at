@@ -22,6 +22,7 @@ import {
 import { crewPlacesNow, crewResult, estimateText, harvestBecauseOfHome, sendCrew } from "../rules/orders.js";
 import { quarrelAt } from "../rules/quarrels.js";
 import { state } from "../rules/state.js";
+import { isShop } from "../rules/workshops.js";
 import { crewCost, shortHandedPlace, shortHandedText } from "../rules/work.js";
 import { homeOfGod } from "../gods/faith.js";
 import { sound } from "../sound/music.js";
@@ -38,9 +39,11 @@ import {
   SHORT_OF_PEOPLE,
 } from "../text/city-crews.js";
 import { CREW_WORK } from "../text/orders.js";
+import { SHOP_WORK } from "../text/metals.js";
 import { BUILDINGS } from "../text/places.js";
 import { carveText } from "./carving.js";
 import { yieldText } from "./hud.js";
+import { craftText, shopLines, showWorkshops } from "./workshop-band.js";
 import { coils } from "./workers-sheet.js";
 
 const RED = [150, 40, 20];
@@ -51,7 +54,9 @@ let picked = null; // the crew whose banner is in the pharaoh's hand
 let afterMove = () => {};
 
 const nameOf = (place) =>
-  place === "site" ? "Build " + BUILDINGS[state.site.type].n.replace(/^A/, "a") : CREW_WORK[place];
+  place === "site"
+    ? "Build " + BUILDINGS[state.site.type].n.replace(/^A/, "a")
+    : (CREW_WORK[place] ?? SHOP_WORK[place]);
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
 
 export function putDown() {
@@ -68,9 +73,10 @@ export function showWall(carved) {
   byId("pockets").replaceChildren(
     ...crewPlacesNow().map((place) => pocket(place, banners(crewsOf(place)), carved)),
   );
+  showWorkshops((shop) => pocket(shop, banners(crewsOf(shop)), carved), carved);
   showField(carved);
   if (carved) {
-    for (const emblem of byId("pockets").querySelectorAll(".emblem")) {
+    for (const emblem of byId("work").querySelectorAll(".pocket .emblem")) {
       carveText(emblem, { rgb: RED, keep: 1.2, fat: 0.02, lit: 1, mid: true });
     }
   }
@@ -113,6 +119,9 @@ function pocket(place, banners, carved) {
 
 // What you'd see of it: the work itself, how good the people are, and who dies.
 function whatComesOfIt(place) {
+  if (isShop(place)) {
+    return shopLines(place);
+  }
   if (!crewsAt(place)) {
     return [];
   }
@@ -198,6 +207,7 @@ function aboutCrew(crew) {
       things: inWords(paysFromHome(crew)),
     }),
     fill(OPINIONS.find(([below]) => crew.love < below)[1], { n: crew.foreman.n }),
+    craftText(crew),
     missing ? fill(SHORT_OF_PEOPLE, { dead: missing }) : "",
     PICK_A_PLACE,
   ]

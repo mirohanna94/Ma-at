@@ -8,6 +8,9 @@ import { siteSpot } from "./spots.js";
 import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import {
   alongTrack,
+  COPPER_DEPOT,
+  COPPER_TRACK,
+  COPPER_WELL,
   DESERT_PLACES,
   MINE_DEPOT,
   MINE_FAR_WELL,
@@ -336,26 +339,26 @@ const SHAFTS = [
   [-2.6, 2.3],
 ];
 
-function markMine(land) {
-  const size = craftSize("mine");
-  const { idle } = land.crafts.mine;
-  const { x, z } = workSpot("mine");
+function markMine(land, place) {
+  const size = craftSize(place);
+  const { idle } = land.crafts[place];
+  const { x, z } = workSpot(place);
   if (!size) {
     return;
   }
   SHAFTS.slice(0, size).forEach(([along, away], i) => {
-    mark("shaft" + i, "shaft", x + along, z + away, 0.95 + unevenness(i, 2) * 0.3, 0);
-    mark("spoil" + i, "spoil", x + along + 0.75, z + away + 0.75, 0.7 + size * 0.09, i);
+    mark(place + "shaft" + i, "shaft", x + along, z + away, 0.95 + unevenness(i, 2) * 0.3, 0);
+    mark(place + "spoil" + i, "spoil", x + along + 0.75, z + away + 0.75, 0.7 + size * 0.09, i);
     if (idle > 5) {
-      mark("mineSand" + i, "drift", x + along, z + away + 0.45, 1, i);
+      mark(place + "mineSand" + i, "drift", x + along, z + away + 0.45, 1, i);
     } else {
-      mark("ore" + i, "ore", x + along - 0.45, z + away + 0.6, 1, i);
+      mark(place + "ore" + i, "ore", x + along - 0.45, z + away + 0.6, 1, i);
     }
   });
   for (let i = 0; i < size * 3; i++) {
     const hutX = x - 1.4 + (i % 6) * 0.62 + unevenness(i, 7) * 0.25;
     mark(
-      "mineHut" + i,
+      place + "mineHut" + i,
       idle > 8 ? "ruin" : "stoneHut",
       hutX,
       z + 2.6 + Math.floor(i / 6) * 0.68,
@@ -363,7 +366,31 @@ function markMine(land) {
       i,
     );
   }
-  markMineTrack(size, idle > 5);
+  if (place === "mine") {
+    markMineTrack(size, idle > 5);
+  } else {
+    markCopperTrack(size, idle > 5);
+  }
+}
+
+// The way from the copper mine to the river, and the herders' well beside it.
+function markCopperTrack(size, leftAlone) {
+  alongTrack(COPPER_TRACK, 1.05).forEach(({ x, z, dx, dz }, i) =>
+    mark("copperRoad" + i, "roadShort", x, z, 1, -Math.atan2(dz, dx), 0.05),
+  );
+  alongTrack(COPPER_TRACK, 3).forEach(({ x, z, dx, dz }, i) => {
+    const length = Math.hypot(dx, dz);
+    mark("copperCairn" + i, "cairn", x - (dz / length) * 0.42, z + (dx / length) * 0.42, 1, i);
+  });
+  const { x, z } = COPPER_WELL;
+  mark("copperWell", leftAlone ? "drift" : "well", x, z);
+  if (!leftAlone) {
+    mark("copperTent", "tent", x - 1.4, z + 0.3, 0.9, 0.7);
+    mark("copperJars", "waterStore", COPPER_DEPOT.x + 0.9, COPPER_DEPOT.z + 0.2);
+    if (size > 1) {
+      mark("copperDepot", "stoneHut", COPPER_DEPOT.x + 1.5, COPPER_DEPOT.z - 0.3, 1.2, 0.2);
+    }
+  }
 }
 
 // The gold road from the hills down to the boats, with a well below the mine and another half way.
@@ -619,7 +646,8 @@ export function landMarks() {
   markMemphisYard();
   markSettlements(mark);
   markQuarry();
-  markMine(land);
+  markMine(land, "mine");
+  markMine(land, "copper");
   markDesert(mark);
   markVines(land);
   markOvens();

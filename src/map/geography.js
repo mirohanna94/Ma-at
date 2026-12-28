@@ -51,6 +51,7 @@ export const WORK_SPOTS = {
   ovens: [27, 5],
   vines: [10.8, 4.5],
   mine: [49, 21.6],
+  copper: [17.5, 21.6],
 };
 
 // Where the track from the gold mine comes out of the hills. Loads and water are left here on their way in and out.

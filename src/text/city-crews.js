@@ -30,6 +30,18 @@ export const CREW_TRADES = {
       },
       note: "Best at building",
     },
+    {
+      n: "goldsmiths",
+      best: ["refine"],
+      good: ["smithy"],
+      home: { gold: 0.3 },
+      homeNote: "At home they make rings and collars to sell",
+      find: {
+        gives: { gold: 1 },
+        text: "The goldsmiths of Memphis have swept their floors, as they do every few years, and burned the dust to see what was in it. They’ve sent you {things}.",
+      },
+      note: "Best at refining gold",
+    },
   ],
   her: [
     {
@@ -65,7 +77,7 @@ export const CREW_TRADES = {
     {
       n: "tomb painters",
       best: [],
-      good: ["site"],
+      good: ["site", "refine"],
       paints: 1,
       home: { gold: 0.3 },
       homeNote: "At home they paint coffins for the rich",
@@ -73,7 +85,7 @@ export const CREW_TRADES = {
         gives: { gold: 1 },
         text: "A rich widow in Thebes wanted her whole tomb painted before she died, and she paid for it. The painters have sent you {things} in tax.",
       },
-      note: "What they help to build is loved more",
+      note: "What they help to build is loved more, and they know how to handle gold",
     },
     {
       n: "archers",
@@ -120,15 +132,15 @@ export const CREW_TRADES = {
   edf: [
     {
       n: "coppersmiths",
-      best: ["barracks"],
-      good: ["mine"],
+      best: ["barracks", "smithy"],
+      good: ["mine", "copper", "refine"],
       home: { gold: 0.2 },
       homeNote: "At home they dig in the hills east of the town, where there’s a little gold",
       find: {
         gives: { gold: 2 },
         text: "Two brothers from Edfu found a small vein of gold a day’s walk from the town. It didn’t last long, and they’ve sent you {things}.",
       },
-      note: "They bring their own spears",
+      note: "Best at making weapons, and best as soldiers, because they bring their own spears",
     },
   ],
   ele: [
@@ -168,6 +180,12 @@ export const FOREMAN_SAYS = {
       "I like wine as much as anybody, Pharaoh, but I’ve never cut a vine in my life, and neither have they. You’re sending {trade} into a vineyard, and I’m a little sorry for the vineyard.",
     barracks:
       "They’re {trade}, Pharaoh. I’ll tell them to stand up straight, and the commander can shout at them, but I’d be lying if I said that they frightened me.",
+    copper:
+      "I don’t know anything about copper, Pharaoh, except that it’s heavy and that somebody else has always dug it up. They’re {trade}. I’ll ask the herders to show us how to stay alive out there, and we’ll learn the rest.",
+    refine:
+      "They’re {trade}, Pharaoh, and you want them to melt gold. We’ll be careful with it. I can’t promise that none of it will go up with the smoke, at least until they’ve learned what they’re looking at.",
+    smithy:
+      "We’ll build a fire and see what comes out of it, Pharaoh. My people are {trade}, so I wouldn’t like to stand behind the first spear that they make. Give them a few years, and it may be different.",
     mine: "My people have never lived without the river beside them, Pharaoh. They’re {trade}. They’ll go, because you’ve asked them to, but I’d like you to know what it is that you’ve asked.",
   },
   unhappy:

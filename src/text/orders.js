@@ -7,6 +7,7 @@ export const CREW_WORK = {
   vines: "Tend the vineyards",
   barracks: "Train soldiers",
   mine: "Dig for gold",
+  copper: "Dig for copper",
 };
 
 export const CREWS_WENT_HOME = [

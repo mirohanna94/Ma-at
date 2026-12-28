@@ -54,6 +54,22 @@ export const MINE_TRACK = [
   [mine.x - 2.3, mouthZ - 2.4],
 ];
 
+// The copper mine is found later, in the hills on the way to the Red Sea. Its track keeps clear of the farms.
+const copper = workSpot("copper");
+const copperLanding = 15.8;
+export const COPPER_WELL = { x: copper.x + 1.5, z: copper.z - 5 };
+export const COPPER_DEPOT = { x: copperLanding, z: riverZ(copperLanding) + 7 };
+export const COPPER_TRACK = [
+  [copper.x - 1.8, copper.z - 1.8],
+  [copper.x - 1.2, copper.z - 3.4],
+  [copper.x + 0.4, copper.z - 5],
+  [copper.x - 0.2, copper.z - 7],
+  [copper.x - 1.4, copper.z - 9],
+  [copperLanding, copper.z - 11],
+  [copperLanding, COPPER_DEPOT.z - 0.4],
+  [copperLanding, COPPER_DEPOT.z - 1.6],
+];
+
 // Points along a line of points, evenly spaced, each with the way ahead.
 export function alongTrack(points, apart) {
   const found = [];

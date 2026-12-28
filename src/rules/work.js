@@ -12,6 +12,7 @@ import {
 import { crewBonus } from "./crews.js";
 import { landYield } from "./farmland.js";
 import { mineGold, mineGrain } from "./mine.js";
+import { mineCopper } from "./metals.js";
 import { state } from "./state.js";
 import { stoneByBoat, stoneNeeded } from "./towns.js";
 import { WORKPLACES } from "../text/places.js";
@@ -20,7 +21,18 @@ import { WORKPLACES } from "../text/places.js";
 // costs come from the harvests: see
 // ideas/towns-that-learn/README.md and tools/crews-and-grain.mjs.
 export const CREW_HUNDREDS = 2;
-export const CREW_GRAIN = { canals: 2, vines: 2, old: 3, barracks: 3, quarry: 4, site: 5, mine: 4 };
+export const CREW_GRAIN = {
+  canals: 2,
+  vines: 2,
+  old: 3,
+  barracks: 3,
+  quarry: 4,
+  site: 5,
+  mine: 4,
+  copper: 5,
+  refine: 2,
+  smithy: 2,
+};
 
 // What one more crew would eat there. Everything is carried out to the gold mine, so each crew there costs more.
 export function crewCost(place) {
@@ -120,6 +132,7 @@ export function fitWorkers() {
       "site",
       "old",
       "mine",
+      "copper",
       "vines",
       "ovens",
       "barracks",
@@ -144,8 +157,14 @@ export function grainEaten() {
   const hired = crewsWorking().length * CREW_HUNDREDS;
   const atMine = crewsAt("mine") * CREW_HUNDREDS;
   const atVines = crewsAt("vines") * CREW_HUNDREDS;
+  const atCopper = crewsAt("copper") * CREW_HUNDREDS;
   const hardWork =
-    where.site + where.quarry + where.canals + where.old + where.barracks - (hired - atMine - atVines);
+    where.site +
+    where.quarry +
+    where.canals +
+    where.old +
+    where.barracks -
+    (hired - atMine - atVines - atCopper);
   return Math.round(
     workersAtHome() -
       hired +
@@ -216,6 +235,9 @@ export function workResult(place, hands = handsAt(place)) {
   }
   if (place === "mine") {
     return result(state.nomine ? 0 : Math.round(mineGold(hands) * 10) / 10, "gold", "");
+  }
+  if (place === "copper") {
+    return result(mineCopper(hands), "copper", "");
   }
   if (place === "quarry") {
     return result(stoneFrom(hands), "stone", "");

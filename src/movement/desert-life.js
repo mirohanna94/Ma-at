@@ -19,7 +19,7 @@ function fire(x, z, time) {
 }
 
 // From high up the people can't be made out, but the smoke of their fires still can.
-function smokeOf(x, z, time, size) {
+export function smokeOf(x, z, time, size) {
   for (let i = 0; i < 3; i++) {
     const rise = (time * 0.12 + i / 3) % 1;
     const swell = (0.4 + rise * 1.3) * (rise > 0.7 ? (1 - rise) / 0.3 : 1) * size;

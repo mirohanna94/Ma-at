@@ -1,6 +1,7 @@
 // How strong the army is, and calling a battle.
 import { clamp } from "../lib/maths.js";
 import { queueScene } from "./chronicle.js";
+import { weaponsAfterBattle, weaponsHelp } from "./metals.js";
 import { state } from "./state.js";
 import { godOf } from "./temples.js";
 import { handsAt } from "./work.js";
@@ -11,6 +12,7 @@ export function armyStrength(men = handsAt("barracks")) {
       men * 0.45 +
         state.training * 2.2 +
         (state.know.bow ? 0.6 : 0) +
+        weaponsHelp(men) +
         Math.min(1.2, state.built.filter((building) => building.type === "fort").length * 0.6) +
         (state.fac.army.L > 66 ? 0.6 : 0) * (state.sick && state.sick.g === "army" ? 0.5 : 1) -
         (state.sick && state.sick.g === "army" ? 0.8 : 0),
@@ -82,6 +84,9 @@ export function callBattle(battle) {
     text: battle.text + " They’re a " + battle.foe + " and we’re a " + strength + ". " + parts.join(" "),
     cfg: summary,
     done: (won) => {
+      if (battle.place !== "the palace") {
+        weaponsAfterBattle(won);
+      }
       battle.done(won);
     },
   });

@@ -111,6 +111,10 @@ const BUILDERS = {
   sack: {
     parts: () => [dome(0.075, 0.13, "#dccfa8", 0, 0, 0, 7), box(0.03, 0.03, 0.03, "#dccfa8", 0, 0.12, 0)],
   },
+  copperBar: {
+    parts: () => [box(0.13, 0.045, 0.07, "#c4633a"), box(0.09, 0.02, 0.05, "#e08a55", 0, 0.045, 0)],
+  },
+  goldBar: { parts: () => [box(0.1, 0.04, 0.05, "#e8b53a"), box(0.07, 0.02, 0.035, "#ffe07a", 0, 0.04, 0)] },
   chaff: { parts: () => [box(0.022, 0.012, 0.012, "#f5dc91")], flat: true },
   sledge: {
     parts: () => [

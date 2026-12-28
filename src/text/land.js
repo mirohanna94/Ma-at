@@ -27,6 +27,14 @@ const MINE = [
   "The gold hills are full of holes",
   "There’s a whole town at the mine",
 ];
+const COPPER = [
+  "Smoke is going up from the green hills",
+  "The copper miners have built huts",
+  "A second furnace at the copper mine",
+  "The track to the copper mine is worn flat",
+  "The green hills are full of holes",
+  "There’s a whole town at the copper mine",
+];
 const VINES = [
   "The first vines are in",
   "The vineyard has a new row",
@@ -54,6 +62,7 @@ const BARRACKS = [
 const LEFT_ALONE = {
   quarry: "Sand is blowing into the quarry",
   mine: "Nobody has swept the sand from the mine",
+  copper: "The furnaces at the copper mine are cold",
   vines: "The vines are going wild",
   ovens: "The ovens are cold",
   barracks: "The camp is empty",
@@ -98,6 +107,7 @@ export const LAND_NEWS = {
   silted: () => "A ditch has filled with sand",
   quarry: (size) => QUARRY[size - 1],
   mine: (size) => MINE[size - 1],
+  copper: (size) => COPPER[size - 1],
   vines: (size) => VINES[size - 1],
   ovens: (size) => OVENS[size - 1],
   barracks: (size) => BARRACKS[size - 1],

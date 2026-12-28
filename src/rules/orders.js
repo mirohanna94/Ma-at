@@ -6,6 +6,7 @@ import {
   cityCrews,
   crewsAt,
   crewsAtHome,
+  crewsInShops,
   crewsOf,
   crewsWorking,
   crewWorth,
@@ -14,6 +15,7 @@ import {
 } from "./city-crews.js";
 import { crewText } from "./crews.js";
 import { landYield } from "./farmland.js";
+import { copperFound } from "./metals.js";
 import { mineCost } from "./mine.js";
 import { state } from "./state.js";
 import {
@@ -30,7 +32,7 @@ import {
 import { ADVISER_LINES, CREWS_WENT_HOME, ESTIMATES, NO_BUILDERS } from "../text/orders.js";
 import { WORKPLACES } from "../text/places.js";
 
-export const CREW_PLACES = ["site", "quarry", "old", "canals", "vines", "barracks", "mine"];
+export const CREW_PLACES = ["site", "quarry", "old", "canals", "vines", "barracks", "mine", "copper"];
 
 // What farmers do in the season when their fields are under water, in hundreds. The rest stay at home.
 const FLOOD_WORK = [
@@ -54,6 +56,7 @@ const canWorkAt = {
   site: () => !!state.site,
   old: () => state.old > 0,
   vines: () => state.season > 0 && !state.dry,
+  copper: copperFound,
 };
 export const crewPlacesNow = () => CREW_PLACES.filter((place) => !canWorkAt[place] || canWorkAt[place]());
 
@@ -79,7 +82,7 @@ export function placeEveryone() {
     send("quarry", 2);
   }
   for (const place of CREW_PLACES) {
-    at[place] += crewsAt(place) * CREW_HUNDREDS;
+    at[place] = (at[place] || 0) + crewsAt(place) * CREW_HUNDREDS;
   }
   // People summoned from the masses go wherever the most hands are wanted.
   at[crewsAt("site") ? "site" : "quarry"] += state.called || 0;
@@ -131,6 +134,13 @@ export function crewsCarryOn() {
   for (const place of [...CREW_PLACES].reverse()) {
     while (spareGrain() < 0 && crewsAt(place)) {
       changeCrews(place, -1);
+      sentHome++;
+    }
+  }
+  // Specialists are the last to go hungry.
+  for (const crew of crewsInShops()) {
+    if (spareGrain() < 0) {
+      crew.place = null;
       sentHome++;
     }
   }

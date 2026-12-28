@@ -8,6 +8,7 @@ import { heldPeople } from "../movement/people.js";
 import { hatesKing } from "../rules/cities.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
+import { copperFound } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
 import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/work.js";
@@ -159,10 +160,12 @@ export function refreshHud() {
   byId("night").disabled = !!state.out;
   for (const place in WORKPLACES) {
     const placeKey = placeTags[place];
-    const place2 = state.at[place];
+    const place2 = state.at[place] || 0;
     const workplace = WORKPLACES[place];
     placeKey.hidden =
-      (place === "old" && state.old <= 0 && !place2) || (place === "site" && !state.site && !place2);
+      (place === "old" && state.old <= 0 && !place2) ||
+      (place === "site" && !state.site && !place2) ||
+      (place === "copper" && !copperFound() && !place2);
     placeKey.firstChild.textContent = place2;
     placeKey._n.textContent =
       place === "site" && state.site
@@ -222,7 +225,7 @@ export function yieldText(result) {
 
 function refreshPlaceTag(place) {
   const placeKey = placeTags[place];
-  const place2 = state.at[place];
+  const place2 = state.at[place] || 0;
   const carrying = heldPeople.on && drag;
   placeKey.classList.remove("gain", "bad");
   let text = "";

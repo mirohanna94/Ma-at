@@ -10,6 +10,8 @@ export const HUNGRY_CREWS = {
     "We’re halfway along the big canal, Pharaoh, and we’ve run out of bread. I thought that we’d planned it carefully, but people who dig in mud all day come back hungrier than I’d allowed for.",
   barracks:
     "The soldiers have finished their grain, Pharaoh. They’ve said nothing to me about it, because they think that it’s part of the training, but I’ve seen how slowly they pick up their shields in the afternoon.",
+  copper:
+    "The food at the copper mine will be gone in a few days, Pharaoh. The herders have sold us some goats, and I was glad of them, but I don’t think that they’ve got as many goats as we have people.",
   mine: "I’ve walked in from the gold mine, Pharaoh, with four days of desert behind me, to tell you that the food’s nearly gone. There’s nothing out there that anybody can eat, so if you don’t send any, we won’t have any.",
 };
 

@@ -48,6 +48,7 @@ const WORK_AT_PLACE = {
   canals: ["hoe", "hoe", { carries: "basket" }],
   ovens: ["grind", "grind", { carries: "breadBasket" }],
   vines: ["pick", "pick", { carries: "fruitBasket" }],
+  copper: ["chisel", "maul", { carries: "basket" }],
   mine: ["chisel", "maul", { carries: "basket" }],
   site: STONE_WORK,
   quarry: STONE_WORK,
@@ -119,7 +120,7 @@ function standingSpot(place, group, member) {
   if (place === "vines") {
     return [spot.x - 0.8 + group * 0.8 + nudgeX, spot.z + 1.75 + nudgeZ * 0.6, Math.PI + (member - 1) * 0.5];
   }
-  if (place === "mine") {
+  if (place === "mine" || place === "copper") {
     return [
       spot.x - 0.6 + (group % 4) * 1.1 + stoneX,
       spot.z + 0.25 + Math.floor(group / 4) * 0.9 + stoneZ,

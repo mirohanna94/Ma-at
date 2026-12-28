@@ -10,6 +10,7 @@ import { FACTION_LEADER, FACTIONS } from "./factions.js";
 import { askForCrew, crewComesHome, crewMarches, crewWorthTaking } from "./crews.js";
 import { peopleDie, someDead } from "./deaths.js";
 import { oathProgress } from "./king.js";
+import { commanderOnWeapons } from "./metals.js";
 import { cheerEveryone } from "./moods.js";
 import { inTheirNames } from "./people-names.js";
 import { plottersOnTheNight } from "./plotters.js";
@@ -52,7 +53,9 @@ export function warCouncil() {
     text:
       "There’s gold in Kush, Pharaoh, and there isn’t a wall around it. With the men that we have in the barracks, I’d call us a " +
       strength +
-      " out of five. " +
+      " out of five." +
+      commanderOnWeapons() +
+      " " +
       (state.foeSeen
         ? "Senu sent somebody to count them, and they’re a " + foe + "."
         : "I’d say that they’re a " +

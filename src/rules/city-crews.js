@@ -5,6 +5,7 @@ import { landMemory } from "./land.js";
 import { random, rollTraits } from "./random.js";
 import { state } from "./state.js";
 import { stranger } from "../matters/tools.js";
+import { forgetALittle, isShop, shopSkill, skillDies } from "./workshops.js";
 import { CITIES } from "../text/cities.js";
 import { CREW_NOTES, CREW_TRADES } from "../text/city-crews.js";
 
@@ -101,10 +102,16 @@ export const hasCrews = () => !!state.cityCrews;
 export const crewById = (id) => all().find((crew) => crew.id === id);
 export const crewsOf = (place) => all().filter((crew) => crew.place === place);
 export const crewsAt = (place) => crewsOf(place).length;
-export const crewsWorking = () => all().filter((crew) => crew.place && crew.place !== MARCHING);
+// Crews on an order. Specialists in their own city aren’t among them: nobody places those again each season.
+export const crewsWorking = () =>
+  all().filter((crew) => crew.place && crew.place !== MARCHING && !isShop(crew.place));
+export const crewsInShops = () => all().filter((crew) => isShop(crew.place));
 export const crewsAtHome = () => all().filter((crew) => !crew.place && standing(crew.city));
 
 export function skillAt(crew, place) {
+  if (isShop(place)) {
+    return shopSkill(crew, place);
+  }
   const { best, good } = tradeOf(crew);
   return best.includes(place) ? "best" : good.includes(place) ? "good" : "other";
 }
@@ -180,7 +187,7 @@ export function crewWorth(crew, place = crew.place) {
     (0.85 + crew.love * 0.003) *
     (crew.men / FULL_CREW) *
     (crew.hungry === state.turn ? HUNGRY : 1) *
-    (fighting ? QUARREL[quarrel.step] : 1)
+    (fighting ? (QUARREL[quarrel.step] ?? QUARREL.at(-1)) : 1)
   );
 }
 
@@ -224,6 +231,7 @@ export function crewsLosePeople(place, dead) {
   there.forEach((crew, index) => {
     const share = Math.min(crew.men, Math.round(left / (there.length - index)));
     left -= share;
+    skillDies(crew, share / crew.men);
     crew.men -= share;
     crewsFeel(crew, -Math.min(15, share * 0.2));
     byCity[crew.city] = (byCity[crew.city] || 0) + share;
@@ -254,11 +262,13 @@ export function cityCrewsPassSeason() {
     if (!standing(crew.city)) {
       crew.place = crew.place === MARCHING ? MARCHING : null;
     }
-    if (!crew.place) {
+    forgetALittle(crew);
+    // Specialists are at home too, although they aren’t in the fields.
+    if (!crew.place || isShop(crew.place)) {
       crew.out = 0;
       crew.men = Math.min(FULL_CREW, crew.men + 10); // sons take their fathers' places
       crewsFeel(crew, (state.cities[crew.city].bond - crew.love) * 0.12);
-      if (state.season === 2 && tradeOf(crew).weaves && standing(crew.city)) {
+      if (state.season === 2 && !crew.place && tradeOf(crew).weaves && standing(crew.city)) {
         state.gold += 3;
         note(lines(CREW_NOTES.linen, { city: cityName(crew), gold: 3 }), "good");
       }
