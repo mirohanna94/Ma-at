@@ -4,6 +4,7 @@ import { byId, make } from "../lib/dom.js";
 import { finishReign, reignVerdict, succession } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
+import { inScribesWords } from "../text/scribe-words.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { weighHeart } from "./judgement.js";
@@ -55,6 +56,8 @@ export async function endReign() {
         : "Nothing stands with your name on it.",
     ],
     "Go to the hall",
+    null,
+    "abydos-fresh",
   );
   const [weight, passed] = await weighHeart(verdict);
   const ending = finishReign(verdict, weight, passed);
@@ -174,7 +177,7 @@ export async function endReign() {
         state.gold +
         " gold" +
         (state.site && state.site.p > 0 ? ", and something half built." : ".") +
-        " The old pharaoh was buried with half of the gold, because that’s the custom.",
+        " The old pharaoh was buried with half of the gold, as is customary.",
     ],
     "Sit down",
   );
@@ -215,7 +218,13 @@ function showWholeStory() {
       .reverse()
       .filter((entry) => entry.k)
       .forEach((entry) =>
-        list.append(make("li", entry.k === "good" ? "good" : entry.k === "bad" ? "bad" : "", entry.t)),
+        list.append(
+          make(
+            "li",
+            entry.k === "good" ? "good" : entry.k === "bad" ? "bad" : "",
+            inScribesWords(entry.t, state.gone.find((one) => one.king && one.r === entry.r)?.f),
+          ),
+        ),
       );
     box4.append(list);
     box2.append(make("p", "", "What the scribes wrote down:"), box4);
@@ -251,7 +260,7 @@ function showScribePage() {
   const storyLines = [
     ...lines,
     ...book.filter((item) => item.r === forebear.r && !lines.includes(item)).slice(-(7 - lines.length)),
-  ].map((item) => item.t);
+  ].map((item) => inScribesWords(item.t, forebear.f));
   const ending = state.ends[state.ends.length - 1];
   const verdictLine =
     like > 0.6
