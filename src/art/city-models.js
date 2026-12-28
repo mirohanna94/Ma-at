@@ -2,7 +2,6 @@
 import { ConeGeometry, Group, IcosahedronGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { BLUE, RED, SANDSTONE } from "./palette.js";
-import { bodies, MOST_PEOPLE } from "./people-models.js";
 import { addMesh, box, cylinder, material, paint, paintedMaterial, placeShape, stamp } from "./shapes.js";
 import { world } from "./stage.js";
 import { lerp, TAU } from "../lib/maths.js";
@@ -11,7 +10,9 @@ import { fieldEdge } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { frameCount } from "../movement/frame.js";
-import { crowd, PERSON_SIZE } from "../movement/people.js";
+import { hairOf, PERSON_SIZE } from "../movement/people.js";
+import { jobPose } from "../movement/poses.js";
+import { drawPerson } from "../movement/skeleton.js";
 import { hatesKing } from "../rules/cities.js";
 import { state } from "../rules/state.js";
 
@@ -59,16 +60,16 @@ export function animateCities(seconds, time) {
         puff.rotation.y = index2 + time * 0.3;
       });
       if (rioting) {
-        for (let i = 0; i < 16 && crowd.bodies < MOST_PEOPLE; i++) {
+        for (let i = 0; i < 16; i++) {
           stamp.position.set(
             model.x - 1 + (i % 6) * 0.4 + (i % 2) * 0.1,
-            0.08 + Math.max(0, Math.sin(time * 7 + i * 1.9)) * 0.14,
+            0.08,
             model.z + 1.45 + Math.floor(i / 6) * 0.38,
           );
           stamp.rotation.set(0, Math.sin(i * 2.3) * 0.9, 0);
           stamp.scale.setScalar(PERSON_SIZE * 0.95);
           stamp.updateMatrix();
-          bodies.setMatrixAt(crowd.bodies++, stamp.matrix);
+          drawPerson(stamp.matrix, jobPose("protest", time + i * 1.9), hairOf(i));
         }
       }
     });

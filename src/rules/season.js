@@ -16,6 +16,7 @@ import { FACTIONS } from "./factions.js";
 import { births } from "./family.js";
 import { feelingsPassSeason } from "./feelings.js";
 import { askWhoGoesHungry } from "./hunger.js";
+import { landPassesSeason } from "./land.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { inventionsCome } from "./learning.js";
 import { spiesInFamily } from "./marriage.js";
@@ -183,6 +184,7 @@ export function passSeason() {
       queueScene(factionAsks(faction));
     }
   }
+  landPassesSeason(where);
   state.turn++;
   state.season++;
   state.king.left--;
