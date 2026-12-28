@@ -129,6 +129,12 @@ A story waiting in `later` can hold a second person in `facts.otherGuest`.
 People are named by faction (`priests`), `folk`, `city3` (its leader) or `kid12` (the child's `id`, not its place in
 the list).
 
+`king.edfu` is the night the pharaoh and the great wife asked Hathor for a child (`src/events/hathor.js`), once a reign: `lost` the
+id of the child who had died, `heart` how things stood between them (`loves`, `apart`, `turned`, `plotting`, `enough`), `boat`,
+`crown` and `gift` what the pharaoh did, `heard` what he did about the prayer he overheard, `secret` which one it was, `child` 1 if
+there will be one, `born` its id, `sent` 1 once a promised statue has gone, and `guest` the priestess. `king.edfuAsked` is the turn
+she last asked to go, and `king.edfuCold` is 1 if she won't. `kids[].diedTurn` is the turn a child died. All may be missing.
+
 ## War
 
 | Name                                        | Meaning                                                                                                                                                                             |
