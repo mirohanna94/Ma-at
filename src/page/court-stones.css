@@ -914,6 +914,7 @@
 }
 #field .stand {
   display: flex;
+  overflow-x: auto;
 }
 #field .plot {
   flex: 1 0 76px;
