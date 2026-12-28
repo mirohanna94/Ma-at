@@ -112,6 +112,7 @@ const EVENTS = [
     run() {
       return {
         who: "vizier",
+        wall: "heart-old",
         mood: "afraid",
         text: "They have been inside the royal tombs at Thebes, my king. They burned a coffin to get at the gold leaf. We have the stonecutters who did it. We also have the name of the man who bought it, and he is a priest of Amun.",
         opts: [

@@ -8,6 +8,7 @@ import { randInt, random } from "./random.js";
 import { state } from "./state.js";
 import { CITIES } from "../text/cities.js";
 import { CITY_GODS, PRIESTS } from "../text/gods.js";
+import { templeWall } from "../text/walls.js";
 
 export function godOf(cityIndex) {
   return CITY_GODS[CITIES[cityIndex].id];
@@ -219,6 +220,7 @@ export function visitTemple(cityIndex) {
   });
   return {
     who: priestWho,
+    wall: templeWall(place.id),
     mood: ["pleased", "calm", "hurt"][level],
     text: isThebes
       ? state.wife

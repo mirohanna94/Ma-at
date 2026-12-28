@@ -13,12 +13,14 @@ import { workRate } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
+import { buildingWall } from "../text/walls.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { personFor } from "./people.js";
 import { sailTo } from "./sailing.js";
 import { busy } from "./session.js";
 import { runQueue } from "./turn.js";
+import { wallPicture } from "./wall-picture.js";
 import { openWorkers } from "./workers-sheet.js";
 
 export function showCityInfo(index, x, y) {
@@ -143,6 +145,7 @@ export function showBuildingInfo(building, index, x, y) {
     }
   };
   infoEl.replaceChildren(
+    wallPicture(buildingWall(building, state.reign)),
     make("h3", "", kind.n),
     make(
       "div",

@@ -11,6 +11,7 @@ export function askWhatToBuild() {
     queueScene({
       kind: "build",
       who: "vizier",
+      wall: "masons-fresh",
       mood: "calm",
       text: state.built.length
         ? "The builders have finished their beer and they’re looking at me. What’s next, my king?"

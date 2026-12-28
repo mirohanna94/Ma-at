@@ -663,6 +663,7 @@ export function visit(who) {
             who: "scribe",
             mood: "pleased",
             practice: 1,
+            wall: "senet-fresh",
             text: "Ah. I was hoping you’d say that. House rules, the ones my father taught me. Two pieces each, and we start halfway, because you’re busy.",
             cfg: {
               practice: 1,

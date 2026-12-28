@@ -2908,3 +2908,25 @@ body::after {
 #hud.sailing #turn {
   display: none !important;
 }
+
+/* carved walls above a scene. The pictures have bare stone at both ends, so a low screen trims stone, not people */
+.carved {
+  display: block;
+  width: 100%;
+  height: min(30vh, 315px, calc((100vw - 28px) / 2.6));
+  object-fit: cover;
+  background: #d8b077;
+}
+#card .carved {
+  border-bottom: 3px solid #c9912a;
+}
+#info .carved {
+  height: 104px;
+  margin-bottom: 9px;
+  border-radius: 3px;
+}
+@media (max-height: 480px) {
+  #card .carved {
+    display: none;
+  }
+}

@@ -387,6 +387,7 @@ export const MORE_EVENTS = [
     ok: () => state.wine >= 3 && state.king.wine !== "hate" && state.king.wine !== "sober",
     run: () => ({
       who: "queen",
+      wall: "vineyard-fresh",
       mood: "pleased",
       text: "There are jars down there with your grandfather’s name on them, and nobody’s allowed to touch them. I’d like to touch them. The whole city could touch them. When did anyone last dance here?",
       opts: [

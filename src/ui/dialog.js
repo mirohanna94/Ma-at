@@ -5,9 +5,11 @@ import { sound } from "../sound/music.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
 import { setBusy } from "./session.js";
+import { wallPicture } from "./wall-picture.js";
 
 let speaker;
 let closeDialog;
+let wallShown;
 
 export function showDialog(scene) {
   setBusy(true);
@@ -22,6 +24,7 @@ export function showDialog(scene) {
 
 function fillDialog(scene) {
   speaker = scene.who;
+  showWall(scene.wall);
   const person = personFor(scene.who) || personFor("vizier");
   byId("pic").innerHTML = drawFace(person.look, scene.mood);
   byId("nm").textContent = person.n;
@@ -54,6 +57,7 @@ function fillDialog(scene) {
           if (answer && answer.text) {
             fillDialog({
               who: scene.who,
+              wall: scene.wall,
               ...answer,
             });
           } else {
@@ -67,5 +71,18 @@ function fillDialog(scene) {
   byId("card").scrollTop = 0;
   if (["angry", "hurt", "afraid"].includes(scene.mood)) {
     sound.sfx("heavy");
+  }
+}
+
+// The wall stays up while the talk goes on, and is only drawn again when it changes.
+function showWall(name) {
+  const old = byId("card").querySelector(".carved");
+  if (old && name === wallShown) {
+    return;
+  }
+  old?.remove();
+  wallShown = name;
+  if (name) {
+    byId("in").before(wallPicture(name));
   }
 }

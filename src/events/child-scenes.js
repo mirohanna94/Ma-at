@@ -556,6 +556,7 @@ const CHILD_SCENES = [
     w: 1,
     ok: (child) => child.age >= 8,
     run: (child) => ({
+      wall: "hathor-fresh",
       mood: "afraid",
       text: "They showed me your tomb today. They’re already painting it. There’s a picture of you with no face yet.",
       opts: [
@@ -595,6 +596,7 @@ const CHILD_SCENES = [
     w: 1.1,
     ok: (child) => child.age >= 7 && child.age < 16,
     run: (child) => ({
+      wall: "fishermen-fresh",
       mood: "calm",
       text: "I’ve got a friend. His name’s Bek and he lives under the big boat at the harbour. He can hold his breath longer than anybody. The steward says he’s got to go.",
       opts: [

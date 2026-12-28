@@ -20,18 +20,19 @@ The live game is served from the `maat/` folder of the miro repository. To updat
 
 ## Where things are
 
-| To change                     | Look in         | It holds                                                                               |
-| ----------------------------- | --------------- | -------------------------------------------------------------------------------------- |
-| Words, names, cities, oaths   | `src/text/`     | Text and lists, almost no logic                                                        |
-| What can happen to the player | `src/events/`   | Events, scenes with the children, audiences, city visits, journeys, going out at night |
-| How the game works            | `src/rules/`    | Workers, seasons, factions, family, war, the river, the end of a reign                 |
-| Where places are              | `src/map/`      | The river, cities, building sites and workplaces                                       |
-| How the map looks             | `src/art/`      | The 3D models, colours, water, fields and faces                                        |
-| How things move               | `src/movement/` | People walking, boats, the barge, the camera                                           |
-| Buttons and screens           | `src/ui/`       | The top bar, dialogs, sheets, title wall, the weighing of the heart                    |
-| Senet and battles             | `src/senet/`    | The board, its rules and the opponent                                                  |
-| Music and sounds              | `src/sound/`    | Tunes, instruments and small sounds                                                    |
-| The page itself               | `src/page/`     | The page, its styles, fonts and pictures                                               |
+| To change                     | Look in             | It holds                                                                               |
+| ----------------------------- | ------------------- | -------------------------------------------------------------------------------------- |
+| Words, names, cities, oaths   | `src/text/`         | Text and lists, almost no logic                                                        |
+| What can happen to the player | `src/events/`       | Events, scenes with the children, audiences, city visits, journeys, going out at night |
+| How the game works            | `src/rules/`        | Workers, seasons, factions, family, war, the river, the end of a reign                 |
+| Where places are              | `src/map/`          | The river, cities, building sites and workplaces                                       |
+| How the map looks             | `src/art/`          | The 3D models, colours, water, fields and faces                                        |
+| How things move               | `src/movement/`     | People walking, boats, the barge, the camera                                           |
+| Buttons and screens           | `src/ui/`           | The top bar, dialogs, sheets, title wall, the weighing of the heart                    |
+| Senet and battles             | `src/senet/`        | The board, its rules and the opponent                                                  |
+| Music and sounds              | `src/sound/`        | Tunes, instruments and small sounds                                                    |
+| The page itself               | `src/page/`         | The page, its styles, fonts and pictures                                               |
+| Carved wall pictures          | `src/text/walls.js` | Which wall shows where. Pictures in `public/walls/`, made by `tools/carve-walls/`      |
 
 The first line of every file says what it is for.
 
