@@ -12,6 +12,9 @@ export function findPerson(who) {
   if (who.startsWith("holy")) {
     return priestOf(+who.slice(4));
   }
+  if (who === "chief") {
+    return state.invasion ? state.invasion.chief : null;
+  }
   if (who === "medjay") {
     return medjayPerson();
   }

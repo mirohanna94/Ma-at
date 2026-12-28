@@ -300,6 +300,17 @@ const BUILDERS = {
     ),
   ],
   tent: { copy: "tent", look: () => PAINTED },
+  // Low tents of dark wool, for the people who come out of the desert.
+  woolTent: () => [
+    cone(0.34, 0.27, "#4d3a2f", 0, 0, 0, 5),
+    cone(0.2, 0.2, "#6b4a3a", 0.26, 0, 0.1, 4),
+    box(0.02, 0.36, 0.02, WOOD, 0, 0, 0),
+    box(0.12, 0.2, 0.02, "#241a15", 0, 0, 0.27),
+  ],
+  spears: () =>
+    [-0.16, -0.05, 0.06, 0.17].map((x, i) =>
+      box(0.02, 0.5 + (i % 2) * 0.06, 0.02, WOOD, x, 0, (i % 2) * 0.06),
+    ),
   longHouse: () => [
     ...house(1.5, 0.36, 0.52, PALE_MUD, 0, 0, { stairs: false }),
     ...[0.15, 0.5].map((x) => box(0.11, 0.2, 0.02, DOOR, x, 0, 0.265)),
