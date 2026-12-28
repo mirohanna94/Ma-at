@@ -33,7 +33,7 @@ serves that branch at the address above. So only merge into `main` what is ready
 | How the map looks             | `src/art/`              | The 3D models, colours, water, fields and faces                                        |
 | How things move               | `src/movement/`         | People walking, boats, the barge, the camera                                           |
 | Growing up, and the lessons   | `src/text/childhood.js` | What your father teaches you. The lessons run in `src/ui/childhood.js`                 |
-| A random reign                | `src/rules/random-reign.js`| Starting in the middle of a reign. The game plays the years before it by itself        |
+| A random reign                | `src/rules/random-reign.js` | Starting in the middle of a reign. The game plays the years before it by itself        |
 | Buttons and screens           | `src/ui/`               | The top bar, dialogs, sheets, title wall, the weighing of the heart                    |
 | Senet and battles             | `src/senet/`            | The board, its rules and the opponent                                                  |
 | Enemies who march on Egypt    | `src/invasion/`         | The warning, the talks, the battle, and a city that is lost                            |
