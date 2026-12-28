@@ -9,7 +9,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [How people feel](how-people-feel/)         | Each person remembers what you did, and reacts in their own way         | Approved, being built. Each person's cares and lines are waiting for approval |
 | [Tomb paintings](tomb-paintings/)           | Real tomb scenes, carved into the game's wall, on dialogue screens      | In the game: `src/text/walls.js`, `src/ui/wall-picture.js`, `public/walls/`   |
 | [Temple walls](temple-walls/)               | You commission a painting for a temple, and it tells the truth or a lie | Idea approved. The mock-up is waiting for a verdict                           |
-| [Signs of your reign](signs-of-your-reign/) | Farms, grain bins, the mine and villages show what you did              | Idea approved. The mock-up is waiting for a verdict                           |
+| [Signs of your reign](signs-of-your-reign/) | Farms, grain bins, the mine and villages show what you did              | Built across the whole map: `src/rules/land.js`. Waiting for a yes            |
 | [Orders and travel](orders-and-travel/)     | You give orders to groups, and the river decides when they arrive       | Orders to groups and the gold mine approved. Rest proposed                    |
 | [War game](war-game/)                       | Battles on a field grown out of the senet board, with spies             | Direction approved. The rough version is waiting for a verdict                |
 | [Events from history](events-from-history/) | 63 real situations from Egyptian writings, 8 written out                | Proposed                                                                      |
@@ -41,7 +41,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 
 - Do enemies march on your cities every few years, or is war only what you start?
 - Can you win back a city you lost?
-- How fast should a farm grow into a village? The mock-up takes six years.
+- How fast should a farm grow into a village? It takes four and a half years of work now.
 - Which piece goes into the game first?
 
 ## Adding or changing an idea

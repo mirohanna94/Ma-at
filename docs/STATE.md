@@ -20,14 +20,22 @@ people's games. Many are short. This is what they mean.
 | `built`, `site`                   | Finished buildings, and the one being built (`type`, `at`, `p` done of `c`)                  |
 | `river`                           | The city whose water is failing, if any                                                      |
 | `sick`, `know`, `study`           | The plague, what the scholars have found, and what they are working on                       |
+| `land`                            | What the land remembers, see below. Missing in older saves                                   |
 | `caravan`                         | The caravan that is out                                                                      |
-| `thirst`                          | People dead at the gold mine who don't make up a whole hundred yet. Missing in older saves   |
+| `short`                           | How many people the short-handed hundred has lost, 0 to 99. Missing in older saves           |
+| `dust`                            | Part of a gold from the mine, kept until it makes a whole one. Missing in older saves        |
 
 A building in `built` has `type`, `at`, `king` and `r` (whose name is on it, and the reign it was built in). These may be
 missing: `cut` if the name on it replaced another, `over` if a later king carved a scene over the first, `restored` if
 its paintings were, and `hacked` if the faces and gold were hacked off. The last three hold `k` which king and `r` in
 which reign. A reign in `ends` also keeps `priests`, their loyalty when it ended, and `king.toldOff` is set once people
 have spoken up about an earlier king's building.
+
+`land` only decides what the map shows (`src/rules/land.js`). `farms` holds `age`, the seasons each farm was worked, and
+`idle`, the seasons since, in the order of `src/map/land-spots.js`, so that order can't change either. `ditches` and `wet`
+are how many ditches were dug and still carry water. `crafts` and `towns` hold `work` done and seasons `idle` for each
+workplace and building site. `cities` holds how many houses stand outside the walls (`size`), the `most` there ever were,
+and the site the city had moved to (`at`). `news` is what changed last season.
 
 ## The court
 

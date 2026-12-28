@@ -4,7 +4,7 @@ import { byId, make } from "../lib/dom.js";
 import { followAdvice, planFrom } from "../rules/advisers.js";
 import { mineCost } from "../rules/mine.js";
 import { state } from "../rules/state.js";
-import { fitWorkers, workersAtHome, workResult } from "../rules/work.js";
+import { fitWorkers, shortHandedPlace, shortHandedText, workersAtHome, workResult } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { refreshHud, yieldText } from "./hud.js";
@@ -75,7 +75,7 @@ export function refreshWorkers(text) {
               .replace(/^./, (letter) => letter.toUpperCase())
           : workplace.n,
       );
-      const result = workResult(place, place2);
+      const result = workResult(place);
       const result2 = workResult(place, 1);
       const hint = make(
         "em",
@@ -93,6 +93,9 @@ export function refreshWorkers(text) {
       const cost = place === "mine" && mineCost(place2);
       if (cost) {
         label.append(make("em", "cost", cost));
+      }
+      if (place === shortHandedPlace()) {
+        label.append(make("em", "cost", shortHandedText()));
       }
       if (!place2) {
         hint.className = "no";

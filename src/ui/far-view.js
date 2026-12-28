@@ -1,6 +1,7 @@
 // What you see zoomed all the way out.
 import { byId } from "../lib/dom.js";
 import { farness } from "../movement/camera.js";
+import { countFarms } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { workersAtHome } from "../rules/work.js";
 
@@ -22,10 +23,13 @@ export function refreshFarView() {
   const citiesAlive = state.cities.filter((city) => !city.dead).length;
   const countOf = (types) => state.built.filter((building) => types.includes(building.type)).length;
   const statues = state.cities.filter((city) => city.statue).length;
+  const { farms, villages } = countFarms();
   const phrase = (number, one, many) => (number ? [number + " " + (number === 1 ? one : many)] : []);
   byId("rs").textContent = [
     ...phrase(citiesAlive, "city", "cities"),
     (workersAtHome() * 100).toLocaleString("en") + " people",
+    ...phrase(farms, "farm", "farms"),
+    ...phrase(villages, "village", "villages"),
     ...phrase(countOf(["pyramid", "temple", "obelisks"]), "monument", "monuments"),
     ...phrase(statues, "golden god", "golden gods"),
     ...phrase(countOf(["fort"]), "fort", "forts"),

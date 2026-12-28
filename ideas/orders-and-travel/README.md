@@ -27,6 +27,10 @@ Being tried out, not in the published game yet. The rules are in `src/rules/mine
 Decided: a gold rush pays. Going for broke should leave you with more gold even after buying food. The price is the dead
 and a country that hates you, not an empty treasury. So each hundred past the first two brings 2 gold, not 1.
 
+Decided: every death counts at once, in proportion. If 10 people of a hundred die, that hundred does 10% less work. At 100
+dead it is gone. This doesn't make the mine any deadlier. The dead all come out of the same hundred, which goes back to the
+mine if anybody is there, and otherwise joins the busiest place. The Workers sheet says so in red.
+
 Decided: grain ships cost more the more food is missing. Up to 12 grain costs 4 gold, then 1 more gold for every 3 grain
 past that (`src/rules/hunger.js`).
 
@@ -39,16 +43,25 @@ number that touches gold, grain or people, and update this table. The people's o
 | ----------- | ----------- | -------------------- | ---------- | --------------- | -------------- | ----------------- | ------- | ------------------ |
 | 0           | 0           | 0                    | 16         | 20              | 0              | 1,580             | 54      | 30%                |
 | 200         | 23          | 0.5                  | 15         | 43              | 0              | 1,560             | 53      | 34%                |
-| 400         | 62          | 12                   | 10         | 64              | 310            | 1,060             | 21      | 62%                |
+| 400         | 53          | 12                   | 10         | 56              | 310            | 1,010             | 21      | 62%                |
 | 600         | 99          | 41                   | 6          | 69              | 990            | 640               | 7       | 66%                |
-| 1,000       | 115         | 69                   | 3          | 53              | 1,590          | 600               | 5       | 71%                |
+| 1,000       | 113         | 69                   | 3          | 51              | 1,590          | 600               | 5       | 71%                |
 
 Every game starts with 5 gold. The simulated player always buys grain. Earlier tries, gold at the end for 200, 600 and
 1,000 people:
 
 - 1 gold for every hundred, ships at a flat 4 gold: 43, 45, 44. A gold rush earned nothing extra.
 - 1 gold for every hundred, dearer ships: 43, 29, 13. Too punishing: the gold rush left you broke.
-- 2 gold for each hundred past the first two, dearer ships: 43, 69, 53. The one we kept.
+- 2 gold for each hundred past the first two, dearer ships: 43, 69, 53. The one we kept. (51 now that a hundred with dead in it does less.)
+
+## Open question: workers who specialize
+
+Should work units specialize? The catch: people have lifespans, so a skilled unit would have to
+grow old and die.
+
+Suggested answer, not approved: the skill belongs to the place, not to the unit. A place gets better the longer people keep
+working there, because parents teach their children, as the tomb builders at Deir el-Medina did. It fades when you send them
+elsewhere or they die. Nobody has to follow the age of each unit.
 
 ## Proposed: workers
 

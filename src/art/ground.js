@@ -16,6 +16,42 @@ import { EAST_EDGE, GIZA_SHIFT, riverZ, unstretchX } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 
+// How high the land is at a point, river bed and dunes included.
+export function groundHeight(x, z) {
+  const gap = Math.abs(z - riverZ(x));
+  const gizaKeep =
+    clamp(1 - Math.max(0, Math.abs(x + 7 - GIZA_SHIFT) - 8.5) / 3, 0, 1) * (z < riverZ(x) && z > -17 ? 1 : 0);
+  const dunes = clamp((gap - 8.5) / 5, 0, 1) * (1 - gizaKeep);
+  const ripple = Math.sin(x * 1.3 + z * 0.7) * 0.12 + Math.sin(x * 0.45 - z * 0.9) * 0.22;
+  let y =
+    gap < riverHalfWidth(x) + 0.25
+      ? -0.5
+      : clamp((gap - riverHalfWidth(x) - 0.25) * 0.5, 0, 1) * 0.06 +
+        (gap > fieldEdge(x) + 1 ? ripple * 0.35 + 0.05 : 0);
+  if (unstretchX(x) > -16) {
+    y +=
+      dunes *
+      dunes *
+      (z > riverZ(x) ? 0.3 : 1) *
+      (1.7 + 1.5 * Math.sin(x * 0.8 + Math.sign(z)) * Math.sin(x * 0.31 + 2) + ripple);
+  }
+  {
+    const coast = -24.5 + Math.sin(z * 0.55) * 1.1 + Math.sin(z * 0.23 + 1) * 1.6 - Math.abs(z) * 0.1;
+    if (x < coast) {
+      y = Math.min(y, -0.02 - (coast - x) * 0.14);
+    }
+  }
+  {
+    const endFade = clamp((Math.abs(z) - 18) / 4.5, 0, 1);
+    const eastFade = clamp((x - EAST_EDGE + 7) / 6, 0, 1);
+    const keep = 1 - Math.max(endFade * endFade * (3 - 2 * endFade), eastFade);
+    if (x > -26) {
+      y = y > 0 ? y * keep : y;
+    }
+  }
+  return y;
+}
+
 export function buildGround() {
   const shape = new PlaneGeometry(EAST_EDGE + 46, 46, Math.round((EAST_EDGE + 46) * 1.9), 88);
   shape.rotateX(-Math.PI / 2);
@@ -24,39 +60,7 @@ export function buildGround() {
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i);
     const z = position.getZ(i);
-    const gap = Math.abs(z - riverZ(x));
-    const gizaKeep =
-      clamp(1 - Math.max(0, Math.abs(x + 7 - GIZA_SHIFT) - 8.5) / 3, 0, 1) *
-      (z < riverZ(x) && z > -17 ? 1 : 0);
-    const dunes = clamp((gap - 8.5) / 5, 0, 1) * (1 - gizaKeep);
-    const ripple = Math.sin(x * 1.3 + z * 0.7) * 0.12 + Math.sin(x * 0.45 - z * 0.9) * 0.22;
-    let y =
-      gap < riverHalfWidth(x) + 0.25
-        ? -0.5
-        : clamp((gap - riverHalfWidth(x) - 0.25) * 0.5, 0, 1) * 0.06 +
-          (gap > fieldEdge(x) + 1 ? ripple * 0.35 + 0.05 : 0);
-    if (unstretchX(x) > -16) {
-      y +=
-        dunes *
-        dunes *
-        (z > riverZ(x) ? 0.3 : 1) *
-        (1.7 + 1.5 * Math.sin(x * 0.8 + Math.sign(z)) * Math.sin(x * 0.31 + 2) + ripple);
-    }
-    {
-      const coast = -24.5 + Math.sin(z * 0.55) * 1.1 + Math.sin(z * 0.23 + 1) * 1.6 - Math.abs(z) * 0.1;
-      if (x < coast) {
-        y = Math.min(y, -0.02 - (coast - x) * 0.14);
-      }
-    }
-    {
-      const endFade = clamp((Math.abs(z) - 18) / 4.5, 0, 1);
-      const eastFade = clamp((x - EAST_EDGE + 7) / 6, 0, 1);
-      const keep = 1 - Math.max(endFade * endFade * (3 - 2 * endFade), eastFade);
-      if (x > -26) {
-        y = y > 0 ? y * keep : y;
-      }
-    }
-    position.setY(i, y);
+    position.setY(i, groundHeight(x, z));
   }
   const flat = shape.toNonIndexed();
   flat.computeVertexNormals();

@@ -10,10 +10,12 @@ import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
 import { siteMarks } from "./choose-site.js";
 import { farView, refreshFarView } from "./far-view.js";
+import { positionLandNews } from "./land-news.js";
 import { cityTags, placeTags } from "./map-tags.js";
 
 export function positionLabels() {
   refreshFarView();
+  positionLandNews();
   {
     const turn = view.az;
     const turned = Math.abs(Math.sin(turn / 2)) > 0.03 || Math.abs(view.el - 0.72) > 0.05;

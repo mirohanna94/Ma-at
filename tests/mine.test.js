@@ -10,7 +10,8 @@ const { mineCost, mineDeaths, mineGold, mineGrain, desertTakesItsShare } =
   await import("../src/rules/mine.js");
 const { grainShipsPrice } = await import("../src/rules/hunger.js");
 const { planFrom } = await import("../src/rules/advisers.js");
-const { grainEaten } = await import("../src/rules/work.js");
+const { grainEaten, handsAt, headcount, workResult } = await import("../src/rules/work.js");
+const { passSeason } = await import("../src/rules/season.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -43,23 +44,62 @@ test("the food is really eaten", () => {
   assert.equal(grainEaten() - before, 16);
 });
 
-test("the dead add up until a hundred are gone, and home hears about it once a reign", () => {
+test("every death makes a hundred do less until it is gone, and home hears about it once a reign", () => {
   newGame();
   now().q = [];
   const people = now().people;
   const contentment = now().cities[0].you;
+  const counts = [];
   for (let season = 0; season < 4; season++) {
-    now().at = { ...now().at, delta: 5, middle: 4, thebes: 0, canals: 0, ovens: 1, mine: 4 };
+    now().at = { ...now().at, delta: 4, middle: 4, thebes: 0, canals: 0, ovens: 0, mine: 4 };
     desertTakesItsShare(4);
+    counts.push([people - now().people, people * 100 - headcount()]);
   }
-  assert.equal(now().people, people - 1);
-  assert.equal(now().thirst, 20);
+  assert.deepEqual(counts, [
+    [0, 30],
+    [0, 60],
+    [0, 90],
+    [1, 120],
+  ]);
   assert.equal(now().q.length, 1);
   assert.ok(now().cities[0].you < contentment);
   assert.ok(now().deeds.some((deed) => deed.k === "thirst"));
   for (const option of now().q[0].opts) {
     assert.ok(option.f().text);
   }
+});
+
+test("ten dead in a hundred means ten percent less work from it", () => {
+  newGame();
+  now().season = 0;
+  now().at = { ...now().at, delta: 7, middle: 4, thebes: 0, canals: 0, ovens: 0, quarry: 1, mine: 2 };
+  now().short = 10;
+  assert.equal(handsAt("mine"), 1.9);
+  assert.equal(workResult("mine").v, 1.9);
+  assert.equal(handsAt("delta"), 7);
+  now().at.mine = 0;
+  assert.equal(handsAt("delta"), 6.9);
+});
+
+test("part of a gold is never lost", () => {
+  newGame();
+  now().q = [];
+  now().short = 50;
+  const before = now().gold;
+  for (let season = 0; season < 2; season++) {
+    now().at = { ...now().at, delta: 5, middle: 4, thebes: 3, canals: 0, ovens: 0, quarry: 0, mine: 2 };
+    now().season = 0;
+    passSeason();
+  }
+  assert.equal(now().gold - before, 3);
+});
+
+test("the country never drops below six hundred", () => {
+  newGame();
+  now().people = 7;
+  now().short = 40;
+  desertTakesItsShare(5);
+  assert.equal(headcount(), 600);
 });
 
 test("bringing them back is always offered, and last time's plan won't send them out again", () => {

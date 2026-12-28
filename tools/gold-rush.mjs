@@ -9,6 +9,7 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 const { newGame } = await import("../src/rules/new-game.js");
 const { passSeason } = await import("../src/rules/season.js");
 const { mineDeaths, mineGold } = await import("../src/rules/mine.js");
+const { handsAt, headcount } = await import("../src/rules/work.js");
 const { followAdvice } = await import("../src/rules/advisers.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -97,7 +98,7 @@ for (const hundreds of HUNDREDS_AT_MINE) {
       followAdvice("vizier");
       now().advice = null;
       sendToMine(hundreds);
-      const mined = mineGold(now().at.mine);
+      const mined = mineGold(handsAt("mine"));
       total.died += mineDeaths(now().at.mine);
       const before = now().gold;
       passSeason();
@@ -106,7 +107,7 @@ for (const hundreds of HUNDREDS_AT_MINE) {
       over = answerScenes(total);
     }
     total.end += now().gold;
-    total.people += now().people * 100;
+    total.people += headcount();
     const cities = now().cities;
     total.opinion += cities.reduce((sum, city) => sum + city.you, 0) / cities.length; // 0 hates the pharaoh, 100 loves
     total.over += over ? 100 : 0; // a percentage once averaged

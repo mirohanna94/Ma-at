@@ -3,7 +3,7 @@
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
-import { fitWorkers } from "./work.js";
+import { fitWorkers, headcount } from "./work.js";
 import { WORKPLACES } from "../text/places.js";
 
 const SAFE = WORKPLACES.mine.safe;
@@ -45,12 +45,12 @@ export function desertTakesItsShare(hands) {
   });
   recordDeed("thirst");
 
-  // People are counted in hundreds, so the dead add up until a hundred are gone.
-  const dead = (state.thirst || 0) + deaths;
-  state.thirst = dead % 100;
+  // The dead all come out of one hundred, which does less and less work until there is nobody left in it.
   const fewest = Math.max(6, (state.away ? state.away.n : 0) + 3);
-  const lost = Math.min(Math.floor(dead / 100), Math.max(0, state.people - fewest));
+  const alive = Math.max(fewest * 100, headcount() - deaths);
+  const lost = state.people - Math.ceil(alive / 100);
   state.people -= lost;
+  state.short = state.people * 100 - alive;
   state.at.mine = Math.max(0, state.at.mine - lost);
   fitWorkers();
 

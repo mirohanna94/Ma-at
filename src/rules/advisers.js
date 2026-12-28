@@ -43,7 +43,10 @@ export function planFrom(who) {
       : who === "priest"
         ? ["thebes", "vines", "delta", "middle"]
         : ["delta", "thebes", "middle"]) {
-      y(place, Math.max(0, (state.planted[place] || 0) - (who === "general" && place === "middle" ? 2 : 0)));
+      y(
+        place,
+        Math.max(0, Math.ceil(state.planted[place] || 0) - (who === "general" && place === "middle" ? 2 : 0)),
+      );
     }
   }
   if (season === 1 && state.grain < 40) {
