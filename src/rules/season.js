@@ -8,6 +8,7 @@ import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
+import { catPassesSeason } from "./cat.js";
 import { deathsThisYear } from "./characters.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
@@ -294,6 +295,7 @@ function seasonHappenings() {
   spiesInFamily();
   lettersArrive();
   sicknessPasses();
+  catPassesSeason();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }
