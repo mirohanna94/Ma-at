@@ -1,9 +1,18 @@
 // How the wife, the children and the priests take it when the king turns on an earlier king's building.
-import { queueScene } from "./chronicle.js";
+import { queueScene, shiftLoyalty } from "./chronicle.js";
 import { addLove, shiftTraits } from "./family.js";
 import { doDeed, loyaltyOf } from "./feelings.js";
+import { comeBackLater } from "./later.js";
 import { state } from "./state.js";
-import { CHILD_ASKS, CHILD_HEARS, PRIEST_SAYS, PRIEST_TELLS, WIFE_SAYS, WIFE_TELLS } from "../text/legacy.js";
+import {
+  CHILD_ASKS,
+  CHILD_HEARS,
+  PRIEST_SAYS,
+  PRIEST_TELLS,
+  PRIEST_THANKS,
+  WIFE_SAYS,
+  WIFE_TELLS,
+} from "../text/legacy.js";
 
 const FRAUGHT = 40; // priests this cold at the end of a reign still hold it against that king
 const DISHONEST = 0.4;
@@ -58,13 +67,13 @@ function theySpeak(name, aim, grudge, ambitious) {
   }
   state.king.toldOff = 1;
   const say = (line) => line.replaceAll("{name}", name);
-  const listen = (who, mood, line, [question, reply]) =>
+  const listen = (who, mood, line, [question, reply], answers = []) =>
     queueScene({
       who,
       mood,
       text: say(line),
       asks: [{ t: say(question), mood, text: say(reply) }],
-      opts: [{ t: "I’ve heard you.", f: () => null }],
+      opts: [...answers, { t: "I’ve heard you.", f: () => null }],
     });
 
   const hiding = (state.pers.priest || { honest: 1 }).honest < DISHONEST;
@@ -73,6 +82,7 @@ function theySpeak(name, aim, grudge, ambitious) {
     grudge ? "pleased" : hiding ? "calm" : "angry",
     PRIEST_SAYS[grudge ? "grudge" : hiding ? "hiding" : "angry"],
     PRIEST_TELLS[grudge ? "grudge" : hiding ? "hiding" : "angry"],
+    grudge || hiding ? [] : [leaveOnePlace(name)],
   );
   listen(
     "queen",
@@ -81,6 +91,17 @@ function theySpeak(name, aim, grudge, ambitious) {
     WIFE_TELLS[ambitious ? "ambitious" : "uneasy"],
   );
   childAsks(say);
+}
+
+function leaveOnePlace(name) {
+  return {
+    t: "Leave one place where the name can still be read.",
+    f: () => {
+      shiftLoyalty("priests", 4);
+      comeBackLater("one-place-to-read-it", 3, { name });
+      return { mood: "calm", text: PRIEST_THANKS };
+    },
+  };
 }
 
 function natureOf({ tr: [, harshness, doubt] }) {

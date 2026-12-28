@@ -1,4 +1,5 @@
 // The river drying up or moving away from a city, digging it out, and moving the city.
+import { comeBackLater } from "./later.js";
 import { clamp } from "../lib/maths.js";
 import { RIVERSIDE_CITIES, SITE_BY_ID, SITES } from "../map/sites.js";
 import { note, queueScene, recordDeed, shiftBond, shiftLoyalty } from "./chronicle.js";
@@ -434,6 +435,8 @@ function moveCity(siteId) {
   const river = state.river;
   const city = dryCity();
   const cityName = dryCityName();
+  const took = river.god ? "god" : river.tools ? "tools" : "people";
+  comeBackLater("new-city-three-months", 3, { city: river.i, took });
   city.at = siteId;
   city.water = 0;
   city.stage = 0;
@@ -546,6 +549,7 @@ function abandonCity(how) {
         t: "Hang it in the hall, where I’ll have to see it.",
         f: () => {
           recordDeed("heard", 1);
+          comeBackLater("may-i-borrow-the-key", 9, { city: cityIndex });
           return answer(
             "calm",
             "I’ll hang it beside the lamp, Pharaoh, where the light falls on it in the evening. People will ask you what it opens.",
@@ -610,6 +614,8 @@ export function visitRuins(cityIndex) {
     t: "Come back with me.",
     f: () => {
       recordDeed("mercy", 1);
+      city.empty = 1;
+      comeBackLater("last-one-at-the-palace", 1, { city: cityIndex });
       return answer(
         "pleased",
         "With you, to the palace? I wouldn’t know what to do all day in a place where the roof doesn’t need mending. Do you keep a dog? I had one here until the winter, and I’ve found that I go on talking to it.",
@@ -654,6 +660,14 @@ export function visitRuins(cityIndex) {
         );
       },
     });
+  }
+  if (city.empty) {
+    return {
+      who: "scribe",
+      mood: "calm",
+      text: "There’s nobody left to greet us here, Pharaoh, since the old man came away with you. He asked me to look at his roof if we ever passed, and it’s still up. I don’t think that anything else is.",
+      opts: [...parts, leave],
+    };
   }
   parts.push(
     {

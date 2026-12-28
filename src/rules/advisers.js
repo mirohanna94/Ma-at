@@ -1,4 +1,5 @@
 // Following an adviser's plan for the season, and how good the advice was.
+import { comeBackLater } from "./later.js";
 import { queueScene, shiftLoyalty } from "./chronicle.js";
 import { FACTION_OF } from "./factions.js";
 import { nameOfPost } from "./people-names.js";
@@ -166,6 +167,7 @@ export function adviceRemembered() {
             shiftLoyalty(y[rival], 6);
             shiftLoyalty(y[advice], -3);
             state.heed = null;
+            comeBackLater("did-you-listen", 5, { rival });
             return {
               mood: "pleased",
               text: "That’s all that I came for. I may not be right either, but I’d like to be wrong in front of you once in a while, and not only at home.",

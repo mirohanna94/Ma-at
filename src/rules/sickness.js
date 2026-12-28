@@ -1,4 +1,5 @@
 // Plagues in the land.
+import { comeBackLater } from "./later.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { answer } from "./family.js";
 import { cheerEveryone } from "./moods.js";
@@ -105,6 +106,7 @@ export function sicknessPasses() {
         {
           t: "They’ll have to work through it.",
           f: () => {
+            comeBackLater("foreman-counts-his-men", 1, { sickness: state.sick.n });
             cheerEveryone(-4);
             state.sick.left++;
             if (choice === "all" || random() < 0.4) {

@@ -41,6 +41,10 @@ export const PRIEST_TELLS = {
   ],
 };
 
+// When you agree to leave the name somewhere.
+export const PRIEST_THANKS =
+  "Then I know what to say tomorrow morning, Pharaoh, and I didn’t know it when I came in. I’ll choose the place myself, and I’ll choose one that won’t trouble you.";
+
 export const PRIEST_SAYS = {
   grudge:
     "{name} shut our storerooms, Pharaoh, and walked across the god’s floor in sandals, and there are old priests here who still talk about it. We’ll say the prayers for that wall, because we have to, but nobody will be sorry to see it changed.",

@@ -1,4 +1,5 @@
 // Caravans and what they bring home.
+import { comeBackLater } from "./later.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { FACTIONS } from "./factions.js";
 import { answer } from "./family.js";
@@ -146,11 +147,13 @@ export function caravansReturn() {
       opts: [
         {
           t: "You came back. That’ll do.",
-          f: () =>
-            answer(
+          f: () => {
+            comeBackLater(robbed ? "one-of-the-robbers" : "mother-of-the-boy", robbed ? 3 : 1);
+            return answer(
               "calm",
               "I’ve been working out what to say to you all the way home, and none of it was as kind as that. I’ll tell the men that you said it. Two of them wouldn’t come in with me.",
-            ),
+            );
+          },
         },
         {
           t: "Then what use are you?",
@@ -189,6 +192,8 @@ export function caravansReturn() {
           f: () => {
             note("The bakers have a finer sieve. There’s less sand in the bread.", "good");
             shiftLoyalty("priests", -3);
+            comeBackLater("sand-in-the-bread", 3);
+            comeBackLater("beer-in-byblos", 9);
             return answer(
               "pleased",
               "I’ll take it to them now, while they’re still working. The priests won’t like it, because the god’s bread has always been made in the old way, and they’ll want to know who gave a woman from Byblos permission to improve it.",

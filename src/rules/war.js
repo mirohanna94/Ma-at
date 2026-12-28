@@ -1,4 +1,5 @@
 // Raids, marching out, and the army coming home.
+import { comeBackLater } from "./later.js";
 import { clamp } from "../lib/maths.js";
 import { armyStrength, callBattle } from "./battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
@@ -312,8 +313,9 @@ function armyReturns(army, won) {
         ? [
             {
               t: "Who fought best?",
+              does: () => comeBackLater("the-baker", 1),
               mood: "calm",
-              text: "There’s a baker from Bubastis who’d never held a spear before this year. When the line broke on the left, he stood in the gap and shouted at the others until they came back, and I don’t think that he knew any of their names. He hasn’t told anybody about it. I’d be glad if you sent for him.",
+              text: "There’s a baker from Bubastis who’d never held a spear before this year. When the line broke on the left, he stood in the gap and shouted at the others until they came back, and I don’t think that he knew any of their names. He hasn’t told anybody about it. I’ll send him to you.",
             },
           ]
         : [
@@ -357,6 +359,7 @@ function armyReturns(army, won) {
           t: "Say their names to me.",
           f: () => {
             recordDeed("names", 1);
+            comeBackLater("a-sister-came", 3);
             shiftLoyalty("army", 9);
             return {
               mood: "hurt",
@@ -368,6 +371,7 @@ function armyReturns(army, won) {
           t: "Carve it on the wall as a victory.",
           f: () => {
             recordDeed("lie");
+            comeBackLater("somebody-reads-the-wall", [1, 2]);
             oathProgress("war");
             shiftLoyalty("army", -6);
             return {
@@ -448,6 +452,7 @@ function attackDecided(faction, won) {
           f: () => {
             recordDeed("mercy", 1);
             faction2.amb = 0.85;
+            comeBackLater("letter-from-the-sent-away", 9);
             faction2.L = 46;
             return {
               mood: "calm",

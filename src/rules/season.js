@@ -1,6 +1,7 @@
 // Ending a season: the harvest, the flood, building work and unrest.
 import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
+import "../events/coming-back.js"; // the scenes that come back months later
 import { drawEvent } from "../events/events.js";
 import { lettersArrive } from "../events/journeys.js";
 import { clamp } from "../lib/maths.js";

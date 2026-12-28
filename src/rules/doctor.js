@@ -1,4 +1,5 @@
 // The doctor: honest or not, cures and trials.
+import { comeBackLater } from "./later.js";
 import { clamp } from "../lib/maths.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { eachFaction } from "./factions.js";
@@ -74,6 +75,7 @@ export function healthPasses() {
             t: "It’ll pass.",
             f: () => {
               shiftLoyalty("family", -3);
+              comeBackLater("it-will-pass", 1);
               return answer(
                 "hurt",
                 "Your father said the same thing, and we all believed it, because we wanted to.",
@@ -121,6 +123,7 @@ export function healthPasses() {
             t: "Thank you for telling me.",
             f: () => {
               state.candor += 0.08;
+              comeBackLater("doctor-listens-again", 1, { doctor: state.doc.n });
               state.doc.honest = clamp(state.doc.honest + 0.1, 0, 1);
               return answer(
                 "calm",
@@ -132,6 +135,7 @@ export function healthPasses() {
             t: "Say that to anyone else and you’ll lose your head.",
             f: () => {
               state.candor -= 0.12;
+              comeBackLater("doctor-says-nothing", 3, { doctor: state.doc.n });
               state.doc.honest = clamp(state.doc.honest - 0.3, 0, 1);
               return answer(
                 "afraid",
@@ -367,6 +371,7 @@ export function doctorOnTrial() {
               newDoctor();
               state.doc.honest = clamp(state.doc.honest - 0.35, 0, 1);
               state.doc.bold *= 0.4;
+              comeBackLater("no-page-for-it", 3);
               note(doctorName + " was put to death. " + state.doc.n + " is the palace doctor now.", "bad");
               eachFaction((faction) => shiftLoyalty(faction, 4));
               return answer(
@@ -381,6 +386,7 @@ export function doctorOnTrial() {
             f: () => {
               recordDeed("mercy", 1);
               doc.spared = 1;
+              comeBackLater("the-pupil", 9, { doctor: doc.n });
               doc.skill = clamp(doc.skill + 0.12, 0, 1);
               state.life = (state.life || 0) + 1;
               honestyRipples(1);
@@ -402,6 +408,7 @@ export function doctorOnTrial() {
               const doctorName = doc.n;
               newDoctor();
               honestyRipples(0.3);
+              comeBackLater("letter-from-byblos", 9, { doctor: doctorName });
               note(doctorName + " left on a ship. " + state.doc.n + " is the palace doctor now.");
               return answer(
                 "hurt",
