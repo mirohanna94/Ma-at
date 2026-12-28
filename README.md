@@ -36,6 +36,7 @@ serves that branch at the address above. So only merge into `main` what is ready
 | Buttons and screens           | `src/ui/`               | The top bar, dialogs, sheets, title wall, the weighing of the heart                    |
 | Senet and battles             | `src/senet/`            | The board, its rules and the opponent                                                  |
 | Enemies who march on Egypt    | `src/invasion/`         | The warning, the talks, the battle, and a city that is lost                            |
+| The Book of the Dead          | `src/ui/scroll.js`      | The papyrus you unroll. Its scenes are in `src/events/house-of-life.js`                |
 | Music and sounds              | `src/sound/`            | Tunes, instruments and small sounds                                                    |
 | The page itself               | `src/page/`             | The page, its styles, fonts and pictures                                               |
 | What is real and what isn’t   | `src/text/sebayt.js`    | The pages of the Sebayt, the book about the real Egypt. Shown by `src/ui/sebayt.js`    |
