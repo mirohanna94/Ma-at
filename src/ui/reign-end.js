@@ -114,7 +114,7 @@ export async function endReign() {
     : king.from === "kin"
       ? "There was nobody left at home to sit in the chair, so they went and found you. You are " +
         king.n +
-        ", the old king’s " +
+        ", the old pharaoh’s " +
         (king.f ? "niece" : "nephew") +
         ". You were asleep when they knocked."
       : king.from === "took" && state.sibN
@@ -125,7 +125,7 @@ export async function endReign() {
           [
             "You were the child in the corner of the room, and you remember every single thing that was ever said to you.",
             "They put the crown on you and it was still warm. You didn’t say so to anyone.",
-            "You keep turning round when somebody says “my king.”",
+            "You keep turning round when somebody says “Pharaoh.”",
           ][state.reign % 3];
   const ordinal = state.skipN
     ? [
@@ -165,7 +165,7 @@ export async function endReign() {
         : "",
       (state.shadow
         ? "There is a shadow on this house. "
-        : "The old king is well thought of, where he is. ") +
+        : "The old pharaoh is well thought of, where he is. ") +
         "You inherit " +
         state.grain +
         " grain, " +
@@ -174,7 +174,7 @@ export async function endReign() {
         state.gold +
         " gold" +
         (state.site && state.site.p > 0 ? ", and something half built." : ".") +
-        " The old king was buried with half of the gold, because that’s the custom.",
+        " The old pharaoh was buried with half of the gold, because that’s the custom.",
     ],
     "Sit down",
   );

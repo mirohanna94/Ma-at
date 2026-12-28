@@ -507,10 +507,10 @@ export function createSenetTable() {
     wet: ["We lost men in the river. The rest are swimming back."],
     wetme: ["Look at that. Their chariots are in the water."],
     off: ["Some of theirs got past us."],
-    offyou: ["We’re through! One company’s inside their camp.", "They’re over the wall, my king."],
+    offyou: ["We’re through! One company’s inside their camp.", "They’re over the wall, Pharaoh."],
     three: ["They’ve locked their shields. We can’t get by."],
     stuck: ["Nobody can move. We’re pinned."],
-    stuckme: ["They’re pinned. Now, my king."],
+    stuckme: ["They’re pinned. Now, Pharaoh."],
     five: ["Everybody forward!"],
   };
   const WAR_MOODS = {
@@ -805,7 +805,7 @@ export function createSenetTable() {
             const chosen = await new Promise((done) => {
               choosing = done;
               showPanel(
-                lastLine || (isBattle ? "Your order, my king." : "Your throw."),
+                lastLine || (isBattle ? "Your order, Pharaoh." : "Your throw."),
                 lastLine ? sayLine.m : "calm",
                 [["Throw the sticks", () => done(1), "main"], ...extraButtons()],
               );
@@ -962,7 +962,7 @@ export function createSenetTable() {
               ? "It’s over. They’ve put their knives down. Stay behind me until we’ve counted them."
               : "It’s over. They’ve thrown down their shields."
             : battle.place === "the palace"
-              ? "My king, there are too many. I’m sorry. Get behind me anyway."
+              ? "Pharaoh, there are too many. I’m sorry. Get behind me anyway."
               : "We’ve lost the field. We have to go, now."
           : won
             ? "That’s everyone home."

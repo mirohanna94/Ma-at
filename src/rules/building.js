@@ -14,8 +14,8 @@ export function askWhatToBuild() {
       wall: "masons-fresh",
       mood: "calm",
       text: state.built.length
-        ? "The builders have finished their beer and they’re looking at me. What’s next, my king?"
-        : "The ropes are cut and the builders are waiting, my king. What will you build?",
+        ? "The builders have finished their beer and they’re looking at me. What’s next, Pharaoh?"
+        : "The ropes are cut and the builders are waiting, Pharaoh. What will you build?",
       opts: [
         ...kinds.map(([type, kind]) => {
           const costs = freeSites(type).map((site) => buildingCost(type, site));

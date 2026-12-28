@@ -205,10 +205,10 @@ function distantHeir() {
     baby,
     "A " +
       relative.rel +
-      " of the last king. Nobody was paying attention to " +
+      " of the last pharaoh. Nobody was paying attention to " +
       (relative.f ? "her" : "him") +
       ".",
-    "A " + relative.rel + " of the last king. I was paying attention, I’d like that noted.",
+    "A " + relative.rel + " of the last pharaoh. I was paying attention, I’d like that noted.",
   );
   state.kids.push(baby);
   state.sibN = "";

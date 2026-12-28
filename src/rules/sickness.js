@@ -9,7 +9,7 @@ import { fitWorkers } from "./work.js";
 const PLAGUES = {
   fields: [
     "the river sickness",
-    "The farmers are pissing blood, my king. It’s in the shallow water, and they stand in it all day. They’re still working. They’re just doing it slowly.",
+    "The farmers are pissing blood, Pharaoh. It’s in the shallow water, and they stand in it all day. They’re still working. They’re just doing it slowly.",
   ],
   build: [
     "the stone cough",
@@ -98,7 +98,7 @@ export function sicknessPasses() {
               note("A hundred people died of " + state.sick.n + ".", "bad");
             }
             recordDeed("worked");
-            return answer("hurt", "Yes, my king. I’ll tell them you said so. I won’t say how you said it.");
+            return answer("hurt", "Yes, Pharaoh. I’ll tell them you said so. I won’t say how you said it.");
           },
         },
       ].filter((item) => !item.ok || item.ok()),

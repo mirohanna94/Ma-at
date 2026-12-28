@@ -23,7 +23,7 @@ export function standWith(place) {
   const accident = chance < 0.05 + (state.sick && state.sick.g === kindOfWork(place) ? 0.22 : 0.05);
   const lines = {
     delta:
-      "You’re holding it wrong, my king. It’s a hoe, it isn’t going to bite you. There. There! That’s it!",
+      "You’re holding it wrong, Pharaoh. It’s a hoe, it isn’t going to bite you. There. There! That’s it!",
     middle:
       "Every one of us has been told off by the governor today. Would you mind standing just here, where he can see you?",
     thebes: "My mother won’t believe this. She’s right there, and she won’t believe it.",
@@ -31,19 +31,19 @@ export function standWith(place) {
     site: "We’ve cut your name about nine hundred times. It’s good to put a face to it.",
     quarry: "Pull when I shout. Not before. PULL!",
     old: "My grandfather’s grandfather could have built this. It feels wrong, taking it down. You feel it too, don’t you?",
-    barracks: "The king carried a shield, all day. Did you see that? All day.",
+    barracks: "The pharaoh carried a shield, all day. Did you see that? All day.",
     ovens:
-      "Bread and beer, my king. That’s Egypt. The rest of it’s just somewhere to put the bread and beer. Try this one.",
+      "Bread and beer, Pharaoh. That’s Egypt. The rest of it’s just somewhere to put the bread and beer. Try this one.",
     vines:
       "You tread it like this. No, you’ve got to mean it. Now you’ll have purple feet for a week, like the rest of us.",
-    mine: "Nobody comes out here. Nobody. The last king who came out here did it as a statue.",
+    mine: "Nobody comes out here. Nobody. The last pharaoh who came out here did it as a statue.",
   }[place];
   if (disaster) {
     catchIllness("wound");
     return {
       who: z ? "general" : "folk",
       mood: "afraid",
-      text: "Get it off him! Lift, LIFT! ... It’s only the arm, my king. It’s only the arm. Keep looking at me.",
+      text: "Get it off him! Lift, LIFT! ... It’s only the arm, Pharaoh. It’s only the arm. Keep looking at me.",
     };
   }
   if (accident) {

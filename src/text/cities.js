@@ -26,7 +26,7 @@ export const CITIES = [
     },
     hi: [
       "There he is! Sit, eat, tell me what you need. No, eat first.",
-      "My king. The cats are fat and so am I. All is well.",
+      "Pharaoh. The cats are fat and so am I. All is well.",
       "You came yourself. You must want something.",
     ],
     fine: "My people? They adore me. Ask anyone who works for me.",
@@ -82,8 +82,8 @@ export const CITIES = [
       rebel: "Ipuy",
     },
     hi: [
-      "My king. Come and see what they’re carving. I haven’t shown anyone else.",
-      "My king. Mind the dust.",
+      "Pharaoh. Come and see what they’re carving. I haven’t shown anyone else.",
+      "Pharaoh. Mind the dust.",
       "We were not told you were coming. We are never told.",
     ],
     fine: "The workshops are busy. Busy people are happy people. I’m sure I read that somewhere.",
@@ -109,7 +109,7 @@ export const CITIES = [
           "Give them what they ask. Shoes as well.",
           -9,
           15,
-          "Shoes. Very well. I will write down that it was the king who said shoes.",
+          "Shoes. Very well. I will write down that it was the pharaoh who said shoes.",
         ],
         ["The rest day, yes. The beer, no.", 2, 4, "They’ll grumble. But they’ll grumble while working."],
         [
@@ -147,7 +147,7 @@ export const CITIES = [
     },
     hi: [
       "Good, it’s you. I was about to write you a letter, and I’m much ruder in letters.",
-      "My king. You’ve come at counting time. You can carry a basket.",
+      "Pharaoh. You’ve come at counting time. You can carry a basket.",
       "I hope you had a pleasant journey through my gate. It can be shut, you know.",
     ],
     fine: "They complain to my face. I’d only worry if they stopped.",
@@ -206,9 +206,9 @@ export const CITIES = [
       rebel: "Pentu",
     },
     hi: [
-      "My king! I have been keeping a list of things to tell you. It has sections.",
-      "Ah. My king. Let me move these scrolls. No, not that one, that one is asleep.",
-      "My king. I have written down how long it has been.",
+      "Pharaoh! I have been keeping a list of things to tell you. It has sections.",
+      "Ah. Pharaoh. Let me move these scrolls. No, not that one, that one is asleep.",
+      "Pharaoh. I have written down how long it has been.",
     ],
     fine: "My people are well.",
     folk: [
@@ -217,7 +217,7 @@ export const CITIES = [
       "He gave away the seed corn to a man with a sad story. Then there was no seed corn. That’s the sad story now.",
     ],
     deal: {
-      t: "Copy the old king lists for me, and I’ll fill your bins.",
+      t: "Copy the old lists of pharaohs for me, and I’ll fill your bins.",
       cost: {
         grain: 6,
       },
@@ -269,11 +269,11 @@ export const CITIES = [
       rebel: "Khnumhotep",
     },
     hi: [
-      "My king! They’re sweeping the road for you now. Walk slowly.",
-      "Welcome to Thebes, my king. The priests send their love. I’m supposed to say that.",
-      "You’re a long way from home, my king.",
+      "Pharaoh! They’re sweeping the road for you now. Walk slowly.",
+      "Welcome to Thebes, Pharaoh. The priests send their love. I’m supposed to say that.",
+      "You’re a long way from home, Pharaoh.",
     ],
-    fine: "All quiet, my king. That noise is a festival.",
+    fine: "All quiet, Pharaoh. That noise is a festival.",
     folk: [
       "He fights with the priests for us. He loses, but he fights.",
       "He’s the priests’ man on some days and ours on others. We check which day it is.",
@@ -322,8 +322,8 @@ export const CITIES = [
       rebel: "Padineith",
     },
     hi: [
-      "My king! I was just saying nice things about you. Ask anyone. Ask him, he works for me.",
-      "My king. We’re loyal here. We say it every morning.",
+      "Pharaoh! I was just saying nice things about you. Ask anyone. Ask him, he works for me.",
+      "Pharaoh. We’re loyal here. We say it every morning.",
       "Is it that time already? You’ll find that everything’s in order. Give me an hour.",
     ],
     fine: "Happy? They’re delirious.",
@@ -380,9 +380,9 @@ export const CITIES = [
       rebel: "Tjay",
     },
     hi: [
-      "My king. You’re early. I mean that in the best way.",
-      "My king. We’ve kept a place for you. There’s no hurry.",
-      "My king. The dead don’t mind waiting. I do, a little.",
+      "Pharaoh. You’re early. I mean that in the best way.",
+      "Pharaoh. We’ve kept a place for you. There’s no hurry.",
+      "Pharaoh. The dead don’t mind waiting. I do, a little.",
     ],
     fine: "The living are well. The others don’t complain.",
     folk: [
@@ -401,7 +401,7 @@ export const CITIES = [
       say: "They’ll buy anything with a beetle on it.",
     },
     case: {
-      t: "A family’s been living in a king’s tomb. It’s a very old king. Nobody knows his name any more. They keep it clean, and they leave him a bit of bread every night. The law says death.",
+      t: "A family’s been living in a pharaoh’s tomb. It’s a very old pharaoh. Nobody knows his name any more. They keep it clean, and they leave him a bit of bread every night. The law says death.",
       a: [
         [
           "Let them stay, as his keepers. Pay them.",
@@ -438,11 +438,11 @@ export const CITIES = [
       rebel: "Bek",
     },
     hi: [
-      "My king! The falcon circled twice this morning. That’s you. Twice!",
-      "My king. We stand ready. For what? Anything.",
-      "My king. We’ve been standing ready for a long time.",
+      "Pharaoh! The falcon circled twice this morning. That’s you. Twice!",
+      "Pharaoh. We stand ready. For what? Anything.",
+      "Pharaoh. We’ve been standing ready for a long time.",
     ],
-    fine: "Fighting fit, my king. All of them. Even the old ones.",
+    fine: "Fighting fit, Pharaoh. All of them. Even the old ones.",
     folk: [
       "He shouts, and then he helps you lift it. I’ll take that.",
       "He makes us march at the festival. My knees are sixty.",
@@ -459,7 +459,7 @@ export const CITIES = [
       say: "You’ll have it. Best stone on the river. Don’t tell Memphis I said so. Actually, tell them.",
     },
     case: {
-      t: "Two boys drew the falcon with a duck’s feet, on the temple wall, very large. The priests want their hands. I’ve got to say, my king, it’s a really good drawing.",
+      t: "Two boys drew the falcon with a duck’s feet, on the temple wall, very large. The priests want their hands. I’ve got to say, Pharaoh, it’s a really good drawing.",
       a: [
         [
           "Make them clean it, and then teach them to paint.",
@@ -477,7 +477,7 @@ export const CITIES = [
           "Give the priests what they want.",
           -4,
           -17,
-          "They’re nine and eleven, my king. I’ll … yes. I heard you.",
+          "They’re nine and eleven, Pharaoh. I’ll … yes. I heard you.",
         ],
       ],
     },
@@ -506,9 +506,9 @@ export const CITIES = [
       rebel: "Aniba",
     },
     hi: [
-      "My king. You came all the way to the end. Most of them stop at Thebes and wave.",
-      "My king. The river’s behaving. It’s the people who’ve got moods.",
-      "My king. We thought you’d forgotten that there was a south past the south.",
+      "Pharaoh. You came all the way to the end. Most of them stop at Thebes and wave.",
+      "Pharaoh. The river’s behaving. It’s the people who’ve got moods.",
+      "Pharaoh. We thought you’d forgotten that there was a south past the south.",
     ],
     fine: "My people are from everywhere, so they disagree about everything. It’s healthy.",
     folk: [
@@ -550,13 +550,13 @@ export const CITIES = [
 export const CITY_LINES = {
   honest: [
     "They’re content. I checked, because I didn’t believe it either.",
-    "Not happy, my king. It’s me they’re unhappy with, before you ask.",
+    "Not happy, Pharaoh. It’s me they’re unhappy with, before you ask.",
     "They hate me. I can hear them from here at night. I thought you should have it from me first.",
   ],
   gift: [
     "For me? You spoil me. Keep going.",
     "Your gold came up the street in an open chest. I made sure they all saw it.",
-    "Everyone will know who the king’s friend is now.",
+    "Everyone will know who the pharaoh’s friend is now.",
   ],
   open: [
     "Word went down the street ahead of the carts. For thou art the father of the orphan, somebody shouted. I think she was drunk, but she meant it.",
@@ -609,6 +609,6 @@ export const CITY_LINES = {
     general: "You’ll want your helmet back, then. The men gave me this one.",
     governor: "I see. May I keep the cushion?",
     vizier:
-      "Then these are the accounts, my king. And these are the other accounts. I would read those first.",
+      "Then these are the accounts, Pharaoh. And these are the other accounts. I would read those first.",
   },
 };

@@ -38,8 +38,8 @@ export function askAboutForebear(building) {
     wall: wall(),
     mood: "calm",
     text: building.hacked
-      ? "There was a king here, my king. You can still see the shape of one. What should we do with it?"
-      : building.king + " had this carved to last for ever. It’s yours to look after now, my king. Or not.",
+      ? "There was somebody here, Pharaoh. You can still see the shape of them. What should we do with it?"
+      : building.king + " had this carved to last for ever. It’s yours to look after now, Pharaoh. Or not.",
     opts: [
       {
         t: building.hacked ? "Carve it again, name and all." : "Restore the paintings.",
@@ -60,7 +60,7 @@ export function askAboutForebear(building) {
             mood: "pleased",
             wall: wall(),
             text: wasHacked
-              ? "The name was still in the old rolls, my king. " +
+              ? "The name was still in the old rolls, Pharaoh. " +
                 building.king +
                 ". The faces are a guess, but they’re a kind guess."
               : "We only painted where there was paint before. It looks the way it did when " +
@@ -83,13 +83,13 @@ export function askAboutForebear(building) {
           if (MONUMENTS.includes(building.type)) {
             oathProgress("build");
           }
-          note(kind + " has a new king on its walls.", "odd");
+          note(kind + " has a new pharaoh on its walls.", "odd");
           forebearDefaced(before, "legacy", { temple, did: "You carved yourself over " + before });
           return {
             mood: "calm",
             wall: wall(),
             text:
-              "It’s a good likeness, my king. They filled the old lines with plaster. In the evening, when the light comes in sideways, you can still see " +
+              "It’s a good likeness, Pharaoh. They filled the old lines with plaster. In the evening, when the light comes in sideways, you can still see " +
               before +
               " underneath.",
           };
@@ -111,7 +111,7 @@ export function askAboutForebear(building) {
           return {
             mood: "afraid",
             wall: wall(),
-            text: "They started with the eyes, my king, so that nobody could watch them do the rest. If nobody can say the name, there’s nobody there to feed. That’s how the dead die.",
+            text: "They started with the eyes, Pharaoh, so that nobody could watch them do the rest. If nobody can say the name, there’s nobody there to feed. That’s how the dead die.",
           };
         },
       },

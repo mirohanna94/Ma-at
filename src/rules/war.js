@@ -39,7 +39,7 @@ export function warCouncil() {
       (state.foeSeen
         ? "Senu’s man counted them: they’re a " + foe + "."
         : "I’d call them a " + foe + ". I haven’t sent anyone to count.") +
-      " Who leads, my king? You or me?",
+      " Who leads, Pharaoh? You or me?",
     opts: [
       {
         t: "You do, Yuput.",
@@ -125,7 +125,7 @@ function askWhoRules() {
   state.q.unshift({
     who: "vizier",
     mood: "calm",
-    text: "Then somebody must sit in that chair while you are gone, my king. It should not be empty. Chairs do not stay empty.",
+    text: "Then somebody must sit in that chair while you are gone, Pharaoh. It should not be empty. Chairs do not stay empty.",
     opts: choices,
   });
 }
@@ -180,8 +180,8 @@ export function letterFromHome() {
       mood: kind ? "afraid" : "pleased",
       letter: 1,
       text: kind
-        ? "To my father the king, in the south. All is well! Everything is very well here. We had a feast because everyone looked sad. Please do not ask the vizier about the granary. Come home soon."
-        : "To my father the king, in the south. I sat in the chair all day and my feet did not touch the floor. I listened to eleven people. Nine of them were lying. Come home soon.",
+        ? "To my father the pharaoh, in the south. All is well! Everything is very well here. We had a feast because everyone looked sad. Please do not ask the vizier about the granary. Come home soon."
+        : "To my father the pharaoh, in the south. I sat in the chair all day and my feet did not touch the floor. I listened to eleven people. Nine of them were lying. Come home soon.",
       opts: [
         {
           t: "Fold the letter away.",
@@ -197,7 +197,7 @@ export function letterFromHome() {
       text:
         reg === "queen"
           ? "Your governors have become very charming since you left. I have told them all no, in different words. The children ask for you. Eat something."
-          : "My king, disaster. The scribes disagree with each other, a crocodile is in the garden pool, and the governors want a word. Otherwise things are as you left them.",
+          : "Pharaoh, disaster. The scribes disagree with each other, a crocodile is in the garden pool, and the governors want a word. Otherwise things are as you left them.",
       opts: [
         {
           t: "Fold the letter away.",
@@ -221,8 +221,8 @@ export function battleOfKush() {
     self: king,
     place: "Kush",
     text: king
-      ? "This is it, my king. That’s their camp, across the wadi."
-      : "A runner’s here from Kush, my king. They’ve met them at the wadi, and they need your orders.",
+      ? "This is it, Pharaoh. That’s their camp, across the wadi."
+      : "A runner’s here from Kush, Pharaoh. They’ve met them at the wadi, and they need your orders.",
     done: (won) => armyReturns(away, won),
   });
 }
@@ -257,7 +257,7 @@ function armyReturns(army, won) {
       who: "general",
       mood: "pleased",
       text: king
-        ? "They sang your name all the way up the river, my king. Even the ones who cannot sing. Mostly those."
+        ? "They sang your name all the way up the river, Pharaoh. Even the ones who cannot sing. Mostly those."
         : "It’s done. Seven chests of gold, and they never got near us. The men carried me off the boat on a shield. I told them to put me down.",
       opts: [
         {
@@ -279,7 +279,7 @@ function armyReturns(army, won) {
       mood: "hurt",
       text:
         (king
-          ? "We got you out, my king. That is the best I can say of it. "
+          ? "We got you out, Pharaoh. That is the best I can say of it. "
           : "I have no good way to say it. ") +
         "They knew the ground and we didn’t. We left " +
         amount +
@@ -331,7 +331,7 @@ export function palaceAttack(faction) {
     place: "the palace",
     who: "eyes",
     text:
-      "Wake up, my king. Don’t light the lamp. They’re in the corridor, and it’s " +
+      "Wake up, Pharaoh. Don’t light the lamp. They’re in the corridor, and it’s " +
       FACTION_NAMES[faction] +
       ". I’ve got the guards from the east door.",
     done: (won) => attackDecided(faction, won),

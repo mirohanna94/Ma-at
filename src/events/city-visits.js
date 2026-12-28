@@ -303,7 +303,7 @@ export function visitCity(cityIndex) {
     text: noble.plain
       ? ["You came. Mind the fish.", "You came. Let’s talk standing up.", "You’ve got some nerve."][level()]
       : city.nob2
-        ? ["My king. You remembered.", "My king. I’m still learning where everything is.", "My king."][
+        ? ["Pharaoh. You remembered.", "Pharaoh. I’m still learning where everything is.", "Pharaoh."][
             level()
           ]
         : place.hi[level()],

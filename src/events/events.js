@@ -116,7 +116,7 @@ const EVENTS = [
         who: "vizier",
         wall: "heart-old",
         mood: "afraid",
-        text: "They have been inside the royal tombs at Thebes, my king. They burned a coffin to get at the gold leaf. We have the stonecutters who did it. We also have the name of the man who bought it, and he is a priest of Amun.",
+        text: "They have been inside the royal tombs at Thebes, Pharaoh. They burned a coffin to get at the gold leaf. We have the stonecutters who did it. We also have the name of the man who bought it, and he is a priest of Amun.",
         opts: [
           {
             t: "Try them all, the priest first.",
@@ -146,7 +146,7 @@ const EVENTS = [
               recordDeed("robbers");
               return {
                 mood: "hurt",
-                text: "Yes, my king. Shall I burn the other page?",
+                text: "Yes, Pharaoh. Shall I burn the other page?",
               };
             },
           },
@@ -160,7 +160,7 @@ const EVENTS = [
               doDeed("You kept the gold from the robbed tombs", { justice: -2, truth: -2, gods: -1 });
               return {
                 mood: "afraid",
-                text: "It is still warm, my king.",
+                text: "It is still warm, Pharaoh.",
               };
             },
           },
@@ -238,7 +238,7 @@ const EVENTS = [
       return {
         who: "scribe",
         mood: "hurt",
-        text: "Your envoy is back from Byblos, my king, without the cedar. They robbed him on the way there. When he arrived, the prince told him to go home, every single day, for twenty-nine days. He says they asked him who Egypt was.",
+        text: "Your envoy is back from Byblos, Pharaoh, without the cedar. They robbed him on the way there. When he arrived, the prince told him to go home, every single day, for twenty-nine days. He says they asked him who Egypt was.",
         opts: [
           {
             t: "Send gold this time.",
@@ -293,7 +293,7 @@ const EVENTS = [
         text:
           "Locusts, great lord. The sky went brown at noon and we lost " +
           amount +
-          " measures before we got the fires lit. The villages are looking at each other. They want to know if the king will stand with them or send a scribe.",
+          " measures before we got the fires lit. The villages are looking at each other. They want to know if the pharaoh will stand with them or send a scribe.",
         opts: [
           {
             t: "Open the royal stores to them.",
@@ -350,7 +350,7 @@ const EVENTS = [
         text:
           "The god has noticed " +
           child.n +
-          ", my king. Give " +
+          ", Pharaoh. Give " +
           (child.f ? "her" : "him") +
           " to the temple for a year. " +
           (child.f ? "She" : "He") +
@@ -446,7 +446,7 @@ const EVENTS = [
         who: "scribe",
         mood: "afraid",
         text:
-          "The masons are asking, my king. The name of " +
+          "The masons are asking, Pharaoh. The name of " +
           state.ends[state.reign - 2].king +
           " is on everything. They have their chisels with them. They would like to know whose name should be there.",
         opts: [

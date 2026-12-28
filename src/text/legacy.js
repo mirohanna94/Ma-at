@@ -15,10 +15,10 @@ export const WIFE_SAYS = {
 
 export const PRIEST_SAYS = {
   grudge:
-    "{name} shut our storerooms, and stood on our floor in sandals. We’ll say the prayers, my king. We won’t say them loudly.",
+    "{name} shut our storerooms, and stood on our floor in sandals. We’ll say the prayers, Pharaoh. We won’t say them loudly.",
   angry:
-    "We’ve fed {name} every morning, my king. We’ve said the name and put out the bread. Whose name do I say tomorrow?",
-  hiding: "What clean work, my king. I’m sure that {name} would understand.",
+    "We’ve fed {name} every morning, Pharaoh. We’ve said the name and put out the bread. Whose name do I say tomorrow?",
+  hiding: "What clean work, Pharaoh. I’m sure that {name} would understand.",
 };
 
 export const CHILD_ASKS = {

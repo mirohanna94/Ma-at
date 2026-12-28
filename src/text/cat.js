@@ -161,9 +161,9 @@ export const GRIEF = {
 };
 
 export const DEATH_ANSWERS = {
-  truth: "Everything dies. Even kings. Nobody knows what comes after.",
+  truth: "Everything dies. Even pharaohs. Nobody knows what comes after.",
   comfort: "{cat}’s in the Field of Reeds, chasing ducks.",
-  strong: "Be strong. A king’s child doesn’t cry over a cat.",
+  strong: "Be strong. A pharaoh’s child doesn’t cry over a cat.",
 };
 
 export const WHERE = "Where do we put {cat}?";

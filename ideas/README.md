@@ -17,6 +17,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 
 ## Decided for the whole game
 
+- In the game, say pharaoh, not king. People address the player as "Pharaoh". Foreign kings stay kings.
 - You play only as the pharaoh. Orders go to groups of people, and nobody is moved one by one.
 - Workers are never dragged around the map. Advisers bring plans, and you follow one or give your own order.
 - The main screen stays calm and simple.
