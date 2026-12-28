@@ -17,8 +17,8 @@ export const TOO_SOON = ({ lost }) => ({
 });
 
 export const SHE_ASKS = {
-  text: "The woman who does my hair has a sister who had no children for nine years. They went up to Edfu together and sat with Hathor for a night, and now there’s a boy who bites people. I’m not saying that I believe it. I’d like to go, and I’d like you to come with me, and not send somebody.",
-  sail: "Then we’ll sail to Edfu.",
+  text: "The woman who does my hair has a sister who had no children for nine years. They went up to Djeba together and sat with Hathor for a night, and now there’s a boy who bites people. I’m not saying that I believe it. I’d like to go, and I’d like you to come with me, and not send somebody.",
+  sail: "Then we’ll sail to Djeba.",
   sails:
     "But you’ve got the governors coming. I’d thought of all the things that you’d say, and I had an answer ready for each of them, and now I don’t need any of them.",
   sure: "Are you sure that you want another?",
@@ -30,10 +30,10 @@ export const SHE_ASKS = {
 };
 
 export const YOU_ASK = {
-  t: "Let’s sail to Edfu, and ask Hathor for a child.",
+  t: "Let’s sail to Djeba, and ask Hathor for a child.",
   grieving:
     "Both of us? I’d thought of going, and I’d thought that I’d have to go by myself, and that people would look at me on the quay and know what it was for. If you’re there, they’ll look at you instead. Yes. Let’s go before you’re told that you can’t.",
-  any: "All the way to Edfu, to ask for something that we might manage at home? No, don’t take it back. I’d like to go. You’ve never once gone anywhere with me that didn’t have a governor standing at the end of it.",
+  any: "All the way to Djeba, to ask for something that we might manage at home? No, don’t take it back. I’d like to go. You’ve never once gone anywhere with me that didn’t have a governor standing at the end of it.",
 };
 
 // ---- On the boat
@@ -71,7 +71,7 @@ export const BOAT = {
 // ---- At the door
 
 export const DOOR = {
-  title: "Keeps Hathor’s door at Edfu",
+  title: "Keeps Hathor’s door at Djeba",
   text: "Mind the step, Pharaoh, it’s worn in the middle. They come at night, mostly, so that the neighbours won’t know what they’re asking for. Those are ears, carved all round the door there. People have them made so that she’ll be sure to hear. You can speak as quietly as you like.",
   crown:
     "Will you leave the crown out here? I don’t want to go in there with the pharaoh. She must have people like that asking her for things all day.",
@@ -227,7 +227,7 @@ export const NOT_ANOTHER = {
 
 export const HEIR_ASKS = {
   open: ({ named }) =>
-    `They’re saying in the kitchens that you went to Edfu to ask for another ${named ? "son" : "child"}. Is it because of me? I’d rather that you told me than that the cook did.`,
+    `They’re saying in the kitchens that you went to Djeba to ask for another ${named ? "son" : "child"}. Is it because of me? I’d rather that you told me than that the cook did.`,
   grown:
     "I hope that you had a good journey, Father. I heard the governors in your place, since nobody was here. I believe that I did it quite well.",
   young:
@@ -247,9 +247,9 @@ export const HEIR_ASKS = {
 
 export const STATUE = {
   letter:
-    "To the pharaoh, from the one who keeps Hathor’s door at Edfu. We’ve swept the place where she’s to stand, and we’ve gone on sweeping it. People ask me what it’s for. I’ve told them that it’s for a promise.",
+    "To the pharaoh, from the one who keeps Hathor’s door at Djeba. We’ve swept the place where she’s to stand, and we’ve gone on sweeping it. People ask me what it’s for. I’ve told them that it’s for a promise.",
   again:
-    "To the pharaoh, from the one who keeps Hathor’s door at Edfu. We’re still sweeping. A woman who’d walked here from Elkab knelt down in front of the empty place last week and asked it for a daughter. I didn’t like to tell her that there was nobody there. I thought that you’d want to know.",
+    "To the pharaoh, from the one who keeps Hathor’s door at Djeba. We’re still sweeping. A woman who’d walked here from Nekheb knelt down in front of the empty place last week and asked it for a daughter. I didn’t like to tell her that there was nobody there. I thought that you’d want to know.",
   send: "Send the statue.",
   sent: "I’ll have her on a boat before the month is out, my lord, wrapped in straw, and I’ll send a man who can’t swim to look after her, because he’ll take the most care.",
   soon: "Write that she’s on her way.",
@@ -261,7 +261,7 @@ export const STATUE = {
 };
 
 export const DID_YOU_SEND_IT = {
-  text: "Did you ever send it? The statue, to Edfu.",
+  text: "Did you ever send it? The statue, to Djeba.",
   no: "No.",
   noHeard:
     "I don’t think that it’s because of that. I want you to know that I don’t think so. I’m only going to need you to leave me alone tonight.",
@@ -271,7 +271,7 @@ export const DID_YOU_SEND_IT = {
 };
 
 export const LIE_FOUND = {
-  text: "I’ve had a letter from the old woman at Edfu. She was sorry to hear about the baby, and she asked me, very politely, whether I knew when the statue was coming. You told me that you’d sent it.",
+  text: "I’ve had a letter from the old woman at Djeba. She was sorry to hear about the baby, and she asked me, very politely, whether I knew when the statue was coming. You told me that you’d sent it.",
   why: "I didn’t want you to think that it was my fault.",
   whyHeard:
     "I didn’t think so. I’d never have thought so. Now I’ve got to think about the other things that you’ve told me so that I wouldn’t be unhappy.",
@@ -287,12 +287,12 @@ export const BABY = ({ baby, lost }) =>
   }`;
 
 export const BABY_LETTER =
-  "To the pharaoh, from the one who keeps Hathor’s door at Edfu. We hear that there’s a child. I won’t say that it was us. There were eleven others who asked in the same week, and I’ve had good news from four.";
+  "To the pharaoh, from the one who keeps Hathor’s door at Djeba. We hear that there’s a child. I won’t say that it was us. There were eleven others who asked in the same week, and I’ve had good news from four.";
 
 export const NO_BABY = ({ lost }) =>
   lost
     ? `It’s been a year. I’m not going to ask you to go again. I’m not sorry that we went, though. I’d been carrying ${lost.him} about by myself, and I put ${lost.him} down there for a while, and you were the one who was with me.`
-    : "It’s been a year since Edfu. I’m not going to ask you to go again. I’m not sorry that we went, though. I think about the boat more than I think about the rest of it.";
+    : "It’s been a year since Djeba. I’m not going to ask you to go again. I’m not sorry that we went, though. I think about the boat more than I think about the rest of it.";
 export const NO_BABY_ANSWERS = {
   again: "We could go again anyway.",
   againHeard:
@@ -304,7 +304,7 @@ export const NO_BABY_ANSWERS = {
 
 export const SHE_KNOWS = {
   text: ({ crown }) =>
-    `The old woman at Edfu has written to me. She says that you came back for your ${crown ? "crown" : "cloak"} that night, and that you stood at the door for a long time. You’ve been very kind to me since then. I’ve been wondering which it was, whether you were kind, or whether you’d heard me.`,
+    `The old woman at Djeba has written to me. She says that you came back for your ${crown ? "crown" : "cloak"} that night, and that you stood at the door for a long time. You’ve been very kind to me since then. I’ve been wondering which it was, whether you were kind, or whether you’d heard me.`,
   heard: "I heard you.",
   only: ({ crown }) => `I only came back for the ${crown ? "crown" : "cloak"}.`,
   onlyHeard: "Then you’re just kind. I’ll try to get used to it.",
@@ -316,7 +316,7 @@ export const SHE_KNOWS = {
 };
 
 export const SHE_IS_WATCHED = {
-  text: "There’s a new girl who dusts my room. She’s dusted it twice a day since we came back from Edfu, and she’s never once looked at the dust. You were at the door that night, weren’t you? You might have come in.",
+  text: "There’s a new girl who dusts my room. She’s dusted it twice a day since we came back from Djeba, and she’s never once looked at the dust. You were at the door that night, weren’t you? You might have come in.",
   yes: "I was. I was afraid of what you’d do.",
   yesHeard:
     "So was I. That’s why I was asking. I told her because I thought that she was the only one who wouldn’t send somebody to dust.",

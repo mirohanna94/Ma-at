@@ -341,7 +341,7 @@ function armyReturns(army, won) {
               t: "Who fought best?",
               does: () => comeBackLater("the-baker", 1),
               mood: "calm",
-              text: "There’s a baker from Bubastis who’d never held a spear before this year. When the line broke on the left, he stood in the gap and shouted at the others until they came back, and I don’t think that he knew any of their names. He hasn’t told anybody about it. I’ll send him to you.",
+              text: "There’s a baker from Per-Bast who’d never held a spear before this year. When the line broke on the left, he stood in the gap and shouted at the others until they came back, and I don’t think that he knew any of their names. He hasn’t told anybody about it. I’ll send him to you.",
             },
           ]
         : [

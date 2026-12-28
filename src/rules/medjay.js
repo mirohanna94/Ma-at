@@ -48,7 +48,7 @@ function chief() {
 
 export function medjayPerson() {
   const { n, look } = chief();
-  return { n, r: "Chief of the Medjay at Thebes", look };
+  return { n, r: "Chief of the Medjay at Waset", look };
 }
 
 export const medjayIsHere = () => !!state.medjay && state.medjay.here === state.turn;
@@ -117,7 +117,7 @@ function payIsLate() {
         f: () => {
           state.grain -= PAY_GRAIN;
           pleased(18);
-          doDeed("You sent grain to the Medjay at Thebes", { bread: 1, justice: 1 });
+          doDeed("You sent grain to the Medjay at Waset", { bread: 1, justice: 1 });
           return farewell(PAY.sent, "pleased");
         },
       },
@@ -125,7 +125,7 @@ function payIsLate() {
         t: PAY.temple,
         f: () => {
           pleased(12);
-          doDeed("You made the temple at Thebes feed the Medjay", { gods: -1, justice: 1 });
+          doDeed("You made the temple at Waset feed the Medjay", { gods: -1, justice: 1 });
           return farewell(PAY.templed, "pleased");
         },
       },

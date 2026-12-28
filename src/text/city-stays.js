@@ -36,7 +36,7 @@ export const SCRIBE_SAYS = {
 
 // The boatmen at each quay, by city id.
 export const QUAY_SAYS = {
-  bub: "It’s wine that comes in here, and it’s empty jars that go out. The one thing we don’t load is cats. A man tried to take six of them to Memphis last year, and the cats were all back here by the evening, and he had to go home in somebody else’s boat.",
+  bub: "It’s wine that comes in here, and it’s empty jars that go out. The one thing we don’t load is cats. A man tried to take six of them to Men-nefer last year, and the cats were all back here by the evening, and he had to go home in somebody else’s boat.",
   mem: "It’s stone here, Pharaoh, and it always has been. My father loaded stone on this same quay, and he was a tall man when he began, and my mother used to say that we’d measure him again when he stopped.",
   her: "Everybody who’s on the river has to stop here, Pharaoh, whether they want to or not, because of the gate. I’ve seen the rudest men in Egypt tie up at this post, and look at that gate, and ask me how my children are.",
   hrm: "They load the new papyrus here for the whole of Egypt, Pharaoh, and ten years later I see it all come home again, covered in writing. I can’t read, so I couldn’t tell you whether it was worth the journey.",

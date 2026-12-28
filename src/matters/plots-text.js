@@ -24,7 +24,7 @@ export const SCHEMES = {
       "I bought a cup in the lane last week, Pharaoh, and I was pleased with it until my nephew read me what was on it. It asks whoever finds it to say a prayer for the man that it was buried with. I’ve been saying one every night, and I don’t dare to drink out of it.",
     ],
     own: "I went in to see whether it was true what they say about the gold, Pharaoh, and it was. I spoke to them each time before I touched anything. I said that I was sorry. I know that it doesn’t help, but I’d like you to know that I said it.",
-    why: "I have a daughter who can’t walk, Pharaoh, and there’s a doctor in Memphis who said that he could help her, and he couldn’t. By that time I owed so much that I went back for a second one, and after that I’m afraid that it was only for the gold.",
+    why: "I have a daughter who can’t walk, Pharaoh, and there’s a doctor in Men-nefer who said that he could help her, and he couldn’t. By that time I owed so much that I went back for a second one, and after that I’m afraid that it was only for the gold.",
     helped:
       "A mason, Pharaoh, who had worked on those tombs and knew where the doors were. He wouldn’t come inside with me. He’d sit out on the hill with his back to it, and when I came out he’d be singing, so as not to hear.",
     off: "They’ve broken into eleven tombs at {city}, my lord, and whoever did it was in a hurry, and didn’t put anything back. The families have been up on the hill all night with lamps. They’re trying to work out which of the bones belong to whom.",

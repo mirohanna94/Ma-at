@@ -160,7 +160,7 @@ test("two crews finish a building sooner than one, and nobody is told a number",
   assert.doesNotMatch(estimateText(), /\d/);
 });
 
-test("Memphis's children grow up in two years, and faster if the pharaoh visits them", () => {
+test("Men-nefer's children grow up in two years, and faster if the pharaoh visits them", () => {
   newGame();
   beginTowns();
   const people = now().people;

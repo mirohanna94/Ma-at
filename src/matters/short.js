@@ -46,7 +46,7 @@ export const short = {
           "I signed for {sent}, my lord, and I stood there while every one of them was carried aboard. Nobody has touched them since. I’ve lain awake on the deck for three nights trying to think how it could have happened, and I have no more idea than you have.",
         ],
         crew: [
-          "I’d hoped to speak to you about that before anybody counted, my lord. It’s nine days on the river, and there are nine men to feed. We were told that there’d be rations for us at Asyut, and when we came to Asyut there weren’t any.",
+          "I’d hoped to speak to you about that before anybody counted, my lord. It’s nine days on the river, and there are nine men to feed. We were told that there’d be rations for us at Zawty, and when we came to Zawty there weren’t any.",
         ],
         captain: [
           "It’s the river, my lord. {Load} shrinks when it’s near the water. Everybody who works on boats will tell you the same. If somebody has been saying something else about me, then I’d like to know who it was, and what they said.",
@@ -105,7 +105,7 @@ export const short = {
             "You sent for me about the {load}, my lord, and I’ve brought my own jar with me, because I thought it might be that. Your vizier has just set the two of them side by side, and he’s gone very red. I filled {sent} sacks, and {sent} sacks are what you have.",
           ],
           crew: [
-            "You sent for me about the {load}, my lord. I filled every sack that’s in the letter. But I also wrote to Asyut to say that there’d be rations for the crew, and I learned on my way here that the letter never reached them. They’ll have had nothing to eat but what they were carrying.",
+            "You sent for me about the {load}, my lord. I filled every sack that’s in the letter. But I also wrote to Zawty to say that there’d be rations for the crew, and I learned on my way here that the letter never reached them. They’ll have had nothing to eat but what they were carrying.",
           ],
           captain: [
             "You sent for me about the {load}, my lord. I filled {sent} sacks, and there were four people watching. On my way down I stopped at a village where I’d never seen {load} for sale before, and they had plenty of it, in sacks with my own knots on them. They said that they’d had it from {captain}.",
@@ -126,7 +126,7 @@ export const short = {
           "Only that there were two boats before mine, my lord. One of those captains sold a sail to pay you back for what was never missing. I’d like somebody to go and tell him so.",
         ],
         crew: [
-          "I’d do it again, my lord, and I think that it’s better to tell you that than to say I wouldn’t. A boat that comes in light has at least come in. If they’d stopped rowing at Asyut, you’d have had none of it.",
+          "I’d do it again, my lord, and I think that it’s better to tell you that than to say I wouldn’t. A boat that comes in light has at least come in. If they’d stopped rowing at Zawty, you’d have had none of it.",
         ],
         captain: [
           "I have a debt in that village, and I’ve been paying it for two years with whatever I had aboard. It never grows any smaller. I’d nearly persuaded myself that it wasn’t stealing, since I always meant to stop.",
@@ -370,7 +370,7 @@ export const short = {
       crew: {
         months: [2, 6],
         who: "vizier",
-        text: "I can’t find anybody to row for us this month, my lord. They’ve all heard about {captain}, and what they heard is that a captain was beaten for feeding a crew. The {load} is lying in heaps on the bank at Asyut, and the birds have found it.",
+        text: "I can’t find anybody to row for us this month, my lord. They’ve all heard about {captain}, and what they heard is that a captain was beaten for feeding a crew. The {load} is lying in heaps on the bank at Zawty, and the birds have found it.",
       },
       captain: {
         months: [3, 8],
@@ -434,7 +434,7 @@ export const short = {
       crew: {
         months: [2, 6],
         who: "vizier",
-        text: "{captain}’s boat came in this morning, my lord, and it was two sacks short, and there was a sherd tied to the mast that said so. It said that they’d been hungry at Asyut again, and that they were sorry. All nine of them had put their marks on it.",
+        text: "{captain}’s boat came in this morning, my lord, and it was two sacks short, and there was a sherd tied to the mast that said so. It said that they’d been hungry at Zawty again, and that they were sorry. All nine of them had put their marks on it.",
       },
       captain: {
         months: [2, 7],
@@ -496,7 +496,7 @@ export const short = {
         months: [2, 6],
         who: "captain",
         mood: "afraid",
-        text: "I let you send {sender} away over the {load}, my lord, and it wasn’t {his:sender} doing. We ate it. There were no rations for us at Asyut, and I had nine men to feed, and I told them to open the sacks. I ought to have said so when I was standing here the last time.",
+        text: "I let you send {sender} away over the {load}, my lord, and it wasn’t {his:sender} doing. We ate it. There were no rations for us at Zawty, and I had nine men to feed, and I told them to open the sacks. I ought to have said so when I was standing here the last time.",
       },
       captain: {
         months: [3, 8],

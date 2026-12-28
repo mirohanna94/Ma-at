@@ -63,7 +63,7 @@ test("gold goes by boat to the refiners, and comes back worth more", () => {
   assert.equal(metals.metalIn(EDFU, "gold"), 6);
   metals.metalsPassSeason({ gold: 0, copper: 0 });
   assert.equal(now().gold + now().dust, 9.6);
-  assert.match(notes(), /Edfu has refined gold/);
+  assert.match(notes(), /Djeba has refined gold/);
 });
 
 test("the further city takes two months, and gold whose refiners have left isn't lost", () => {
@@ -108,7 +108,7 @@ test("anybody can do it, but it takes years to be good at it, and the dead take 
     skills.push(shopSkill(crew, "refine"));
   }
   assert.deepEqual([skills[2], skills[5], skills[10]], ["other", "good", "best"]);
-  assert.match(notes(), /Hermopolis has become known for its goldsmiths/);
+  assert.match(notes(), /Khemenu has become known for its goldsmiths/);
   crewsLosePeople("refine", 150);
   assert.equal(shopSkill(crew, "refine"), "other");
 });
@@ -163,7 +163,7 @@ test("a city that hates the pharaoh helps itself, and angry herders do too", () 
   }
   assert.equal(now().metals.news.thief, THEBES);
   assert.equal(metals.metalsAreMissed(), true);
-  assert.match(now().q[0].text, /Thebes/);
+  assert.match(now().q[0].text, /Waset/);
   now().cities[THEBES].bond = 60;
   now().metals.herders = "angry";
   now().metals.quiet = 0;

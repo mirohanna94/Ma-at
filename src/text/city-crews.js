@@ -12,7 +12,7 @@ export const CREW_TRADES = {
       homeNote: "At home they press their own wine",
       find: {
         gives: { wine: 1 },
-        text: "A family in Bubastis has planted old vines behind the temple, and the first pressing was better than anybody expected. They’ve sent you {things}.",
+        text: "A family in Per-Bast has planted old vines behind the temple, and the first pressing was better than anybody expected. They’ve sent you {things}.",
       },
       note: "Best in the vineyards",
     },
@@ -26,7 +26,7 @@ export const CREW_TRADES = {
       homeNote: "At home they carve bowls and tables to sell",
       find: {
         gives: { stone: 2 },
-        text: "The masons of Memphis have found good limestone under their own rubbish heap. They’ve sent you {things}.",
+        text: "The masons of Men-nefer have found good limestone under their own rubbish heap. They’ve sent you {things}.",
       },
       note: "Best at building",
     },
@@ -38,7 +38,7 @@ export const CREW_TRADES = {
       homeNote: "At home they make rings and collars to sell",
       find: {
         gives: { gold: 1 },
-        text: "The goldsmiths of Memphis have swept their floors, as they do every few years, and burned the dust to see what was in it. They’ve sent you {things}.",
+        text: "The goldsmiths of Men-nefer have swept their floors, as they do every few years, and burned the dust to see what was in it. They’ve sent you {things}.",
       },
       note: "Best at refining gold",
     },
@@ -53,7 +53,7 @@ export const CREW_TRADES = {
         "They have some of the widest farmland in Egypt, so at home they grow something in every season",
       find: {
         gives: { grain: 3 },
-        text: "The people of Herakleopolis have drained a piece of marsh by themselves and sown it. They’ve sent you {things} from it.",
+        text: "The people of Henen-nesut have drained a piece of marsh by themselves and sown it. They’ve sent you {things} from it.",
       },
       note: "Best on the canals",
     },
@@ -68,7 +68,7 @@ export const CREW_TRADES = {
       homeNote: "At home they farm good black land, which gives them something in every season",
       find: {
         gives: { gold: 1 },
-        text: "A captain from the coast bought every roll of papyrus that Hermopolis had. The town has sent you {things} as your part of it.",
+        text: "A captain from the coast bought every roll of papyrus that Khemenu had. The town has sent you {things} as your part of it.",
       },
       note: "They write down who ate what, so any job they join needs less grain",
     },
@@ -83,7 +83,7 @@ export const CREW_TRADES = {
       homeNote: "At home they paint coffins for the rich",
       find: {
         gives: { gold: 1 },
-        text: "A rich widow in Thebes wanted her whole tomb painted before she died, and she paid for it. The painters have sent you {things} in tax.",
+        text: "A rich widow in Waset wanted her whole tomb painted before she died, and she paid for it. The painters have sent you {things} in tax.",
       },
       note: "What they help to build is loved more, and they know how to handle gold",
     },
@@ -95,7 +95,7 @@ export const CREW_TRADES = {
       homeNote: "At home they farm a little and hunt at the edge of the desert",
       find: {
         gives: { grain: 2 },
-        text: "The archers of Thebes have had a good month of hunting in the desert. They’ve sent you meat worth {things}.",
+        text: "The archers of Waset have had a good month of hunting in the desert. They’ve sent you meat worth {things}.",
       },
       note: "Best as soldiers",
     },
@@ -110,7 +110,7 @@ export const CREW_TRADES = {
       homeNote: "At home they weave linen, and they sell most of it after the harvest",
       find: {
         gives: { gold: 1 },
-        text: "The weavers of Sais sold a sail to a ship from Byblos, and they’ve sent you {things} as your part of it.",
+        text: "The weavers of Zau sold a sail to a ship from Byblos, and they’ve sent you {things} as your part of it.",
       },
       note: "Quick hands, and used to long days",
     },
@@ -124,7 +124,7 @@ export const CREW_TRADES = {
       homeNote: "At home they work the temple’s fields",
       find: {
         gives: { stone: 2 },
-        text: "A wall that nobody remembers has come out of the sand at Abydos, with nothing written on it. The carvers have sent you {things} from it.",
+        text: "A wall that nobody remembers has come out of the sand at Abdju, with nothing written on it. The carvers have sent you {things} from it.",
       },
       note: "Best at taking an old wall apart",
     },
@@ -138,7 +138,7 @@ export const CREW_TRADES = {
       homeNote: "At home they dig in the hills east of the town, where there’s a little gold",
       find: {
         gives: { gold: 2 },
-        text: "Two brothers from Edfu found a small vein of gold a day’s walk from the town. It didn’t last long, and they’ve sent you {things}.",
+        text: "Two brothers from Djeba found a small vein of gold a day’s walk from the town. It didn’t last long, and they’ve sent you {things}.",
       },
       note: "Best at making weapons, and best as soldiers, because they bring their own spears",
     },
@@ -152,7 +152,7 @@ export const CREW_TRADES = {
       homeNote: "At home they cut stone from the rocks beside the town",
       find: {
         gives: { stone: 3 },
-        text: "The river has washed the sand off a shelf of granite beside Elephantine. The cutters have sent you {things} from it.",
+        text: "The river has washed the sand off a shelf of granite beside Abu. The cutters have sent you {things} from it.",
       },
       note: "Best at the quarry",
     },
@@ -202,7 +202,7 @@ export const CREW_NOTES = {
   tribute: "{cities} sent more than its tax, as a tribute, because people there love you.",
   tributes: "{cities} sent more than their tax, as a tribute, because people there love you.",
   linen: "The weavers of {city} sold their linen for {gold} gold.",
-  painted: "People have come from three cities away to look at what the painters of Thebes did there.",
+  painted: "People have come from three cities away to look at what the painters of Waset did there.",
   homesick:
     "The crew from {city} has been away for more than a year, and its foreman asks when they can see their children.",
 };

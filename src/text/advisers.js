@@ -16,7 +16,7 @@ export const ADVICE_LINES = {
   priest: [
     [
       "I’d put them to building, Pharaoh. The river covers the fields for a whole season every year, and I’ve always believed that the gods meant us to do something with the time.",
-      "I’d plant Amun’s land at Thebes first, Pharaoh, and then everybody else’s. It’s always been done in that order, and we’ve always been fed.",
+      "I’d plant Amun’s land at Waset first, Pharaoh, and then everybody else’s. It’s always been done in that order, and we’ve always been fed.",
       "I’d begin with the god’s fields, because the birds have found them already. I’ve had boys out there with sticks since sunrise, but they can’t be everywhere.",
     ],
     [

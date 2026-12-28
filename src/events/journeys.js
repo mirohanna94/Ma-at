@@ -94,14 +94,14 @@ const LETTERS = [
     id: "abydos",
     k: (child) =>
       hasTrait(child, 2)
-        ? "Father. I’m at Abydos, and they’ve shown me the wall with the names of all the pharaohs on it. There are seventy-six of them. The priest read them aloud to me, and it took so long that the lamp had to be filled. At the end there’s some stone with nothing on it yet. I put my hand there. I don’t know why I’m telling you that, but I wanted you to know."
-        : "Father. We’re at Abydos, where there’s a very long wall with the names of seventy-six pharaohs on it. The priest read all of them to me. I asked him what each of them had died of, because he’d left that out, and he said that it was time to shut the door.",
+        ? "Father. I’m at Abdju, and they’ve shown me the wall with the names of all the pharaohs on it. There are seventy-six of them. The priest read them aloud to me, and it took so long that the lamp had to be filled. At the end there’s some stone with nothing on it yet. I put my hand there. I don’t know why I’m telling you that, but I wanted you to know."
+        : "Father. We’re at Abdju, where there’s a very long wall with the names of seventy-six pharaohs on it. The priest read all of them to me. I asked him what each of them had died of, because he’d left that out, and he said that it was time to shut the door.",
     e: (child) =>
       "Pharaoh. " +
       (hasTrait(child, 2)
         ? HeShe(child) +
           " has been inside the temple for nine days, and I’ve had to send food in. The priests tell me that there’s been no trouble, and that they’ve never had anybody of that age who asked to be left alone with the names."
-        : "The priests at Abydos have asked me, very politely, how long we were thinking of staying. I believe that it’s about the questions. I’ve told them that we’ll be gone in the morning."),
+        : "The priests at Abdju have asked me, very politely, how long we were thinking of staying. I believe that it’s about the questions. I’ve told them that we’ll be gone in the morning."),
     a: (child) => [
       [
         "Put your hand on it again, for me.",

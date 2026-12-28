@@ -37,7 +37,7 @@ export const HOW_THEY_KNOW = {
 
 export const PLOT_CLUES = {
   priests: [
-    "An acolyte at Thebes was seen melting down temple bronze.",
+    "An acolyte at Waset was seen melting down temple bronze.",
     "The oracle of Amun was asked a question last night. The priests won’t say what it was.",
   ],
   army: [

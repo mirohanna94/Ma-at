@@ -127,7 +127,7 @@ export const CITY_PROBLEMS = {
           "Every stone goes back.",
           6,
           -10,
-          "They’re carrying it all up the hill again, Pharaoh, and there are goats everywhere. I never knew that there were so many goats in Memphis.",
+          "They’re carrying it all up the hill again, Pharaoh, and there are goats everywhere. I never knew that there were so many goats in Men-nefer.",
         ],
         [
           "It’s good stone. Send me some of it.",
@@ -140,7 +140,7 @@ export const CITY_PROBLEMS = {
   ],
   her: [
     {
-      t: "A ship is lying at my gate, Pharaoh, and it has been there for five days. The captain says that he’s carrying wine for the priests at Thebes. I had one jar opened, and there were spearheads in it. The priests have now written to me to ask why their wine is late.",
+      t: "A ship is lying at my gate, Pharaoh, and it has been there for five days. The captain says that he’s carrying wine for the priests at Waset. I had one jar opened, and there were spearheads in it. The priests have now written to me to ask why their wine is late.",
       ask: [
         [
           "What does the captain say about the spears?",
@@ -517,7 +517,7 @@ export const CITY_PROBLEMS = {
       ask: [
         [
           "Is he serious?",
-          "He was so serious that he’d put on the head to tell me about it. He says that the children in his street throw things at him all year, and that his own daughter cried and told him that he ought to stop being wicked. He sells onions, Pharaoh. He’s the gentlest man in Edfu.",
+          "He was so serious that he’d put on the head to tell me about it. He says that the children in his street throw things at him all year, and that his own daughter cried and told him that he ought to stop being wicked. He sells onions, Pharaoh. He’s the gentlest man in Djeba.",
         ],
         [
           "What would happen if he did win?",

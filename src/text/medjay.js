@@ -4,7 +4,7 @@ export const FIRST_CHIEF = "Sermontu";
 export const MEDJAY_NAMES = ["Nehesy", "Montumose", "Nebsemen", "Anhotep", "Tjauti", "Penre"];
 
 export const FIRST_MEETING =
-  "I’m {name}, Pharaoh, the chief of the Medjay at Thebes. I’ve come down the river to put my face in front of yours, because I think that you should know who it is that walks around your fathers’ tombs at night.";
+  "I’m {name}, Pharaoh, the chief of the Medjay at Waset. I’ve come down the river to put my face in front of yours, because I think that you should know who it is that walks around your fathers’ tombs at night.";
 
 export const NEW_CHIEF =
   "You were expecting {old}, Pharaoh, and I’m sorry to be the one who tells you. {old} died in the hot months, and the men chose me to come in his place. I’m {name}. I walked behind him for eleven years, so I know the paths.";
@@ -12,7 +12,7 @@ export const NEW_CHIEF =
 export const QUESTIONS = [
   {
     t: "You should live here, at the palace.",
-    text: "You’re kind to offer it, Pharaoh, but there’s nobody buried at the palace. My house is across the river from Thebes, on the side where the sun goes down, and from the roof I can see who goes up into the valley and who comes back. If I lived here, then I’d be guarding your dinner.",
+    text: "You’re kind to offer it, Pharaoh, but there’s nobody buried at the palace. My house is across the river from Waset, on the side where the sun goes down, and from the roof I can see who goes up into the valley and who comes back. If I lived here, then I’d be guarding your dinner.",
   },
   {
     t: "What do you need from me?",
@@ -28,13 +28,13 @@ export const GOODBYE = [
 ];
 
 export const PAY = {
-  open: "The grain for my men comes from the stores at Thebes, Pharaoh, and it hasn’t come since the river went down. I went and asked for it, and the scribe told me that it had been sent. So I asked him who had carried it, and he told me to come back tomorrow, and he has told me that every day for a month.",
+  open: "The grain for my men comes from the stores at Waset, Pharaoh, and it hasn’t come since the river went down. I went and asked for it, and the scribe told me that it had been sent. So I asked him who had carried it, and he told me to come back tomorrow, and he has told me that every day for a month.",
   ask: "What have your men been living on?",
   answer:
     "On their wives, for the most part, who sell bread and cloth in the market. Two of them have begun to hire themselves out at night to carry things, and I haven’t asked them what they carry, because I’m afraid that they’d tell me.",
   send: "Send them grain from my own stores.",
   sent: "I’ll go back with the boat myself, Pharaoh, and I’ll sit on the sacks. The men will be glad of the bread, but they’ll be gladder that somebody asked.",
-  temple: "The temple at Thebes has grain. Let it feed the men who guard it.",
+  temple: "The temple at Waset has grain. Let it feed the men who guard it.",
   templed:
     "I’ll take them your order, Pharaoh, and I’ll take six men with me when I do. The priests will say that the grain belongs to the god. I’ve always found that the god is quicker to give it up than they are.",
   wait: "They’ll have to wait for the harvest.",
@@ -58,11 +58,11 @@ export const TRACKS = {
     "It can be closed in a night, Pharaoh, and nobody will hear of it from me. But six people have been inside it and got away, and I don’t think that they’ll keep it to themselves.",
   feed: "Pay your men what they’re owed, and he can guard that tomb for the rest of his life.",
   fed: "You’d let him go back up there? ... I’ll tell him, Pharaoh. I think that he’ll stand at that door until he falls over, and I’ll be a little afraid of anybody who tries to get past him.",
-  robbed: "They’re saying at Thebes that a royal tomb was opened, and that the pharaoh wanted it kept quiet.",
+  robbed: "They’re saying at Waset that a royal tomb was opened, and that the pharaoh wanted it kept quiet.",
 };
 
 export const TWO_MEN = {
-  open: "I have a thing to tell you that I’d sooner not say, Pharaoh. Two of my Medjay were drinking at Thebes on a feast day, and it has been reported to me that they said things against you. I could have settled it at home, but it was your name they used, so I thought that you should be the one to hear it.",
+  open: "I have a thing to tell you that I’d sooner not say, Pharaoh. Two of my Medjay were drinking at Waset on a feast day, and it has been reported to me that they said things against you. I could have settled it at home, but it was your name they used, so I thought that you should be the one to hear it.",
   what: "What did they say?",
   words:
     "They’re supposed to have said that Egypt had a pharaoh when their fathers were young, and that now it has somebody who lives in the pharaoh’s house. I’m sorry, Pharaoh. You did ask me.",
@@ -88,7 +88,7 @@ export const TWO_MEN = {
 export const WHO_WAS_THAT = {
   asks: "Who was that strange man in the hall? He had sand in his hair, and he looked at all the doors before he looked at anybody’s face. I don’t think that he blinked the whole time.",
   answers:
-    "He’s the chief of the Medjay, and you’re not to follow him about. They were a people from the southern desert once, and they could track a goat across bare rock. Nowadays half of them are born in Thebes, but they still walk the desert paths at night, and they keep thieves away from the tombs. Your grandparents are lying up there, so I’m always glad to see him, sand and all.",
+    "He’s the chief of the Medjay, and you’re not to follow him about. They were a people from the southern desert once, and they could track a goat across bare rock. Nowadays half of them are born in Waset, but they still walk the desert paths at night, and they keep thieves away from the tombs. Your grandparents are lying up there, so I’m always glad to see him, sand and all.",
   wonders: "Could he find me, if I hid?",
   yes: {
     t: "He’d find you before supper.",

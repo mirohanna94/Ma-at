@@ -80,12 +80,12 @@ export function townsPassSeason() {
   if (state.season === 2) {
     if (town.learning) {
       state.grain = Math.max(0, state.grain - GRAIN_WHILE_LEARNING);
-      note(`Memphis kept back ${GRAIN_WHILE_LEARNING} grain, because so many people there are teaching.`);
+      note(`Men-nefer kept back ${GRAIN_WHILE_LEARNING} grain, because so many people there are teaching.`);
     }
     if (townLevel("boats")) {
       const traded = 1 + town.level;
       state.gold += traded;
-      note(`The boatmen of Memphis came home from trading with ${traded} gold.`, "good");
+      note(`The boatmen of Men-nefer came home from trading with ${traded} gold.`, "good");
     }
   }
   if (state.turn === 2) {

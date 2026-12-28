@@ -230,7 +230,7 @@ export function spiesInFamily() {
             HeShe2 +
             " writes them at night when the house is asleep, and the boy who carries them goes to " +
             {
-              priests: "Thebes",
+              priests: "Waset",
               army: "the barracks",
               gov: "the governors",
             }[choice] +

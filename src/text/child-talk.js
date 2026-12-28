@@ -207,7 +207,7 @@ export const CHILD_TALK = [
       sibling.n +
       " says " +
       (sibling.f ? "she" : "he") +
-      " is going to be pharaoh, and that I’ll be sent to Thebes to have my head shaved. Is that true?",
+      " is going to be pharaoh, and that I’ll be sent to Waset to have my head shaved. Is that true?",
     a: [
       {
         t: "I haven’t decided yet. Show me who you are.",
@@ -249,7 +249,7 @@ export const CHILD_TALK = [
           ),
       },
       {
-        t: "There are worse things that could happen to you than Thebes.",
+        t: "There are worse things that could happen to you than Waset.",
         e: (child) =>
           low(child, 2)
             ? reply(

@@ -148,7 +148,7 @@ onLater({
   "bull-boy": () => ({
     who: "priest",
     mood: "calm",
-    text: "I have to speak to you about the new Apis, Pharaoh. He won’t eat. We’ve given him everything, and he stands with his face to the wall. He’s been like this for nine days. The priests at Memphis have prayed over him, and one of them has been kicked. Then I remembered the widow’s boy who used to look after him. I haven’t suggested it to anybody, because I don’t know what the rule is for it.",
+    text: "I have to speak to you about the new Apis, Pharaoh. He won’t eat. We’ve given him everything, and he stands with his face to the wall. He’s been like this for nine days. The priests at Men-nefer have prayed over him, and one of them has been kicked. Then I remembered the widow’s boy who used to look after him. I haven’t suggested it to anybody, because I don’t know what the rule is for it.",
     opts: [
       ask(
         "Fetch the boy.",
@@ -192,7 +192,7 @@ onLater({
   "bull-rain": () => ({
     who: "priest",
     mood: "afraid",
-    text: "It rained at Memphis yesterday, Pharaoh. It hasn’t rained there for three years. The bull was out in the yard, and there were people at the gate, and I saw the white mark on his forehead begin to run down his nose. We got a blanket over him. I told them that he was weeping for Egypt, and they went down on their knees. I’ve never felt so ashamed in my life, and it’s made him very popular.",
+    text: "It rained at Men-nefer yesterday, Pharaoh. It hasn’t rained there for three years. The bull was out in the yard, and there were people at the gate, and I saw the white mark on his forehead begin to run down his nose. We got a blanket over him. I told them that he was weeping for Egypt, and they went down on their knees. I’ve never felt so ashamed in my life, and it’s made him very popular.",
     opts: [
       ask(
         "Tell them the truth, and let’s look for the real one.",
@@ -208,7 +208,7 @@ onLater({
       ),
       ask(
         "Find a better kind of paint.",
-        "There’s a man at Sais who does ships, Pharaoh. I’ll say that it’s for a ship. I only wish that the animal wouldn’t look at me while it’s being done. He’s a very gentle creature. I don’t think that he knows what he’s supposed to be.",
+        "There’s a man at Zau who does ships, Pharaoh. I’ll say that it’s for a ship. I only wish that the animal wouldn’t look at me while it’s being done. He’s a very gentle creature. I don’t think that he knows what he’s supposed to be.",
         {
           mood: "hurt",
           does: () => {
@@ -222,7 +222,7 @@ onLater({
   "bull-real": () => ({
     who: "priest",
     mood: "pleased",
-    text: "We’ve found the real Apis, Pharaoh. We’d never have done it without what you owned up to, because after that everybody in Egypt went out to look at their own cows. He was four miles from Memphis. The woman who owned him had noticed the marks a year ago, and she’d said nothing, because she’d heard that we already had one and she didn’t like to be a nuisance.",
+    text: "We’ve found the real Apis, Pharaoh. We’d never have done it without what you owned up to, because after that everybody in Egypt went out to look at their own cows. He was four miles from Men-nefer. The woman who owned him had noticed the marks a year ago, and she’d said nothing, because she’d heard that we already had one and she didn’t like to be a nuisance.",
     opts: [
       ask(
         "And what’s become of the painted one?",
@@ -318,7 +318,7 @@ onLater({
   "ghost-rope": () =>
     vizier(
       "calm",
-      "Some rope has come for you, my lord. It’s from that man at Sais who said that he was your brother, and it’s the best that I’ve ever handled. He’s sent a letter with it. He writes that his boat has come in, and that he’s taken a wife, and that he hopes your knee is better, and then at the bottom he’s crossed out “your brother” and written his own name. I could still read it.",
+      "Some rope has come for you, my lord. It’s from that man at Zau who said that he was your brother, and it’s the best that I’ve ever handled. He’s sent a letter with it. He writes that his boat has come in, and that he’s taken a wife, and that he hopes your knee is better, and then at the bottom he’s crossed out “your brother” and written his own name. I could still read it.",
       [
         ask(
           "Write back, and ask after his wife.",

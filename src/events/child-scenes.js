@@ -1004,7 +1004,7 @@ const CHILD_SCENES = [
             },
           },
           {
-            t: "Take " + himHer(child) + " to the temple at Abydos.",
+            t: "Take " + himHer(child) + " to the temple at Abdju.",
             f: () => {
               if (random() < 0.66) {
                 shiftTraits(child, 0, 0, -1);

@@ -715,7 +715,7 @@ export const AFTERWARDS = {
     months: [1, 3],
     who: "sailor",
     mood: "afraid",
-    text: "I used to be on {captain}’s boat, Pharaoh. The others have sent me, because I’m the smallest, and they thought that you’d be least likely to hit me. We’ll row for you again. We’ve talked about it. We only want somebody to promise that there’ll be food at Asyut, and we want it written on the side of the granary there, high up, where nobody can rub it out.",
+    text: "I used to be on {captain}’s boat, Pharaoh. The others have sent me, because I’m the smallest, and they thought that you’d be least likely to hit me. We’ll row for you again. We’ve talked about it. We only want somebody to promise that there’ll be food at Zawty, and we want it written on the side of the granary there, high up, where nobody can rub it out.",
     opts: [
       {
         t: "It’ll be written, and I’ll see that it’s true.",
@@ -1276,7 +1276,7 @@ export const AFTERWARDS = {
   "small.steps.0.0": {
     months: [2, 5],
     who: "vizier",
-    text: "The fourth step has been put back to its old height, my lord, and nobody has fallen since. But there was a man here from Memphis, a builder, who measured it, and told me that it wasn’t a mistake at all. It was made like that on purpose, he says, so that anybody who came up in the dark and didn’t know the house would trip and make a noise. I’ve been walking over a guard dog for thirty years.",
+    text: "The fourth step has been put back to its old height, my lord, and nobody has fallen since. But there was a man here from Men-nefer, a builder, who measured it, and told me that it wasn’t a mistake at all. It was made like that on purpose, he says, so that anybody who came up in the dark and didn’t know the house would trip and make a noise. I’ve been walking over a guard dog for thirty years.",
   },
   "small.steps.0.1": {
     months: [1, 3],

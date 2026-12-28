@@ -221,9 +221,9 @@ export function visitTemple(cityIndex) {
               child,
               "Adopted by the God’s Wife of Amun, to follow her one day.",
               "Adopted by the God’s Wife of Amun. She’ll be more powerful than any of her brothers, and I think that she’s worked that out.",
-              "Sent to Thebes. The corridors are quieter.",
+              "Sent to Waset. The corridors are quieter.",
             );
-            note(child.n + " went to Thebes, to become God’s Wife of Amun one day.", "odd");
+            note(child.n + " went to Waset, to become God’s Wife of Amun one day.", "odd");
             return {
               who: "kid" + state.kids.indexOf(child),
               mood: wantsTemple ? "calm" : "hurt",

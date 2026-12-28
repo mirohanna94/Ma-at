@@ -17,8 +17,8 @@ test("the scribe says his or her, not your", () => {
   assert.equal(inScribesWords("Your oath is kept.", 1), "Her oath is kept.");
   assert.equal(his("You broke a plot before it broke you."), "He broke a plot before it broke him.");
   assert.equal(
-    his("Any rules Sais now. The crowd chose, and you agreed."),
-    "Any rules Sais now. The crowd chose, and he agreed.",
+    his("Any rules Zau now. The crowd chose, and you agreed."),
+    "Any rules Zau now. The crowd chose, and he agreed.",
   );
   assert.equal(his("Any eats your food before you do now."), "Any eats his food before he does now.");
   assert.equal(inScribesWords("They’ve named the canal after you.", 1), "They’ve named the canal after her.");

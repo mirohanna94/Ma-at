@@ -710,7 +710,7 @@ onLater({
   }),
 
   "the-baker": () => {
-    const baker = newGuest("A baker from Bubastis", { f: 0 });
+    const baker = newGuest("A baker from Per-Bast", { f: 0 });
     return {
       who: baker,
       mood: "afraid",

@@ -8,21 +8,21 @@ export const CREW_LINES = {
   quarry: {
     better: [
       "",
-      "The quarry crew at Aswan has found its rhythm. Fewer blocks crack.",
-      "The quarry crew at Aswan can hear where a stone will split. They bring much more of it.",
-      "Nobody alive cuts stone like the crew at Aswan. Their children play at it.",
+      "The quarry crew at Swenet has found its rhythm. Fewer blocks crack.",
+      "The quarry crew at Swenet can hear where a stone will split. They bring much more of it.",
+      "Nobody alive cuts stone like the crew at Swenet. Their children play at it.",
     ],
     worse: [
-      "Nobody at Aswan remembers how the old crew cut stone.",
-      "Most of the skill at the Aswan quarry has gone.",
-      "The quarry crew at Aswan isn’t what it was.",
+      "Nobody at Swenet remembers how the old crew cut stone.",
+      "Most of the skill at the Swenet quarry has gone.",
+      "The quarry crew at Swenet isn’t what it was.",
     ],
     wanted:
-      "Before we count spears, Pharaoh. That crew at Aswan. They swing a hammer from sunrise to dark, and they do what they’re told the first time. I want a hundred of them.",
+      "Before we count spears, Pharaoh. That crew at Swenet. They swing a hammer from sunrise to dark, and they do what they’re told the first time. I want a hundred of them.",
     keep: "No. They stay with the stone.",
-    home: "Your stonecutters are back at Aswan. One of them told me my wall was crooked. We were being shot at from it.",
+    home: "Your stonecutters are back at Swenet. One of them told me my wall was crooked. We were being shot at from it.",
     fewer:
-      "Some of your stonecutters aren’t coming back to Aswan. The old one who listened to the rock was at the front. I didn’t know which one he was until they told me.",
+      "Some of your stonecutters aren’t coming back to Swenet. The old one who listened to the rock was at the front. I didn’t know which one he was until they told me.",
   },
   site: {
     better: [

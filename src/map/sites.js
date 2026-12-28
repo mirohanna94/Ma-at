@@ -11,7 +11,7 @@ export const BUILDING_COSTS = {
   },
   obelisks: {
     c: 10,
-    what: "High ground that boats can see. They come from Aswan, so the further north they go, the more it costs.",
+    what: "High ground that boats can see. They come from Swenet, so the further north they go, the more it costs.",
   },
   fort: {
     c: 13,
@@ -30,7 +30,7 @@ export const BUILDING_COSTS = {
 export const SITES = [
   {
     id: "saqqara",
-    n: "Saqqara",
+    n: "The hill of Sokar",
     x: 0.4,
     s: -1,
     d: 8.3,
@@ -50,7 +50,7 @@ export const SITES = [
   },
   {
     id: "abyhill",
-    n: "The hill behind Abydos",
+    n: "The hill behind Abdju",
     x: 12.9,
     s: -1,
     d: 8.1,
@@ -60,7 +60,7 @@ export const SITES = [
   },
   {
     id: "west",
-    n: "The western hills, across from Thebes",
+    n: "The western hills, across from Waset",
     x: 16.5,
     s: -1,
     d: 8,
@@ -70,7 +70,7 @@ export const SITES = [
   },
   {
     id: "edfhill",
-    n: "The red cliff south of Edfu",
+    n: "The red cliff south of Djeba",
     x: 20.9,
     s: -1,
     d: 6.9,
@@ -130,7 +130,7 @@ export const SITES = [
   },
   {
     id: "qtan",
-    n: "The palace landing, at Tanis",
+    n: "The palace landing, at Djanet",
     x: -15.6,
     s: -1,
     d: 1.75,
@@ -140,7 +140,7 @@ export const SITES = [
   },
   {
     id: "qmem",
-    n: "The landing at Memphis",
+    n: "The landing at Men-nefer",
     x: -10.3,
     s: -1,
     d: 1.5,
@@ -160,17 +160,17 @@ export const SITES = [
   },
   {
     id: "qwst",
-    n: "The landing at Thebes",
+    n: "The landing at Waset",
     x: 15,
     s: 1,
     d: 1.5,
     k: ["quay"],
     more: 0,
-    t: "Karnak’s boats could stop using the mud.",
+    t: "Amun’s boats could stop using the mud.",
   },
   {
     id: "qele",
-    n: "The landing at Elephantine",
+    n: "The landing at Abu",
     x: 19.2,
     s: 1,
     d: 1.5,
@@ -180,7 +180,7 @@ export const SITES = [
   },
   {
     id: "qbub",
-    n: "The landing at Bubastis",
+    n: "The landing at Per-Bast",
     x: -18.8,
     s: 1,
     d: "ch",
@@ -191,7 +191,7 @@ export const SITES = [
   },
   {
     id: "qher",
-    n: "The landing at Herakleopolis",
+    n: "The landing at Henen-nesut",
     x: 2.1,
     s: -1,
     d: "ch",

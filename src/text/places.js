@@ -15,7 +15,7 @@ export const WORKPLACES = {
     cap: 4,
   },
   thebes: {
-    n: "Theban fields",
+    n: "Fields of Waset",
     t: "Narrow land in the shadow of Amun’s temple. The river comes here first, so a weak flood hurts it least.",
     field: 1,
     cap: 4,
@@ -31,7 +31,7 @@ export const WORKPLACES = {
     cap: 9,
   },
   quarry: {
-    n: "Aswan quarry",
+    n: "Swenet quarry",
     t: "Red granite, a long way south. In the flood the boats bring back twice as much.",
     cap: 9,
   },
@@ -86,7 +86,7 @@ export const SEASONS = [
 export const FLOOD_TEXT = {
   low: [
     "The river came up short.",
-    "The water never reached the outer fields. The measuring steps at Aswan are dry.",
+    "The water never reached the outer fields. The measuring steps at Swenet are dry.",
   ],
   fair: ["A fair flood.", "The river came when it should and stopped where it should."],
   good: ["A great flood.", "Black mud, thick and deep. Old men are laughing."],

@@ -211,7 +211,7 @@ test("temples dislike each other for their priests, for a city being won over, a
   assert.equal(dislike(), 0);
 });
 
-test("Amun is never pushed out of Thebes", () => {
+test("Amun is never pushed out of Waset", () => {
   for (let season = 0; season < 400; season++) {
     faithRules.faithPassSeason();
     assert.equal(faithRules.faithOf(faithRules.THEBES).came, null);
@@ -222,7 +222,7 @@ test("asking in a temple tells you who is winning people over, and lets you answ
   begin([1, 3, 1, 3, 3]);
   const scene = pickFrom(visitTemple(SAIS), "Do many people");
   check(scene);
-  assert.match(scene.text, /Edfu/);
+  assert.match(scene.text, /Djeba/);
   const promise = pickFrom(scene, "What do they promise");
   check(promise);
   pickFrom(promise, "sent home");

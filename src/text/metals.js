@@ -82,7 +82,7 @@ export const REPORT = {
   open: "The people who went with the herder are back, Pharaoh, and it’s true. The whole hill is green with copper. The only water is the well that he told you about, and his wife’s people were sitting beside it when ours arrived. They were very polite. They’d like to know what’s going to happen to their well.",
   what: {
     t: "What would we do with the copper?",
-    text: "It’s melted there, beside the mine, Pharaoh, because nobody wants to carry a hill across a desert. Then the bars go to the river on donkeys, and by boat to whichever city you’ve chosen to make weapons. Any town can beat out a spear. Edfu’s people were raised to it, and the army would feel the difference.",
+    text: "It’s melted there, beside the mine, Pharaoh, because nobody wants to carry a hill across a desert. Then the bars go to the river on donkeys, and by boat to whichever city you’ve chosen to make weapons. Any town can beat out a spear. Djeba’s people were raised to it, and the army would feel the difference.",
   },
   risk: {
     t: "What if we just use the well?",

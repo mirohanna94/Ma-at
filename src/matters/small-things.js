@@ -332,7 +332,7 @@ export const SMALL_THINGS = [
     id: "song",
     who: "vizier",
     title: "The vizier, about a song",
-    text: "There’s a song about you going round, my lord. The washermen sing it at the river, and I heard two of our own cooks singing it this morning until they saw me. It has eleven verses, and I’m sorry to say that they’re mostly about your ears. I didn’t think that you should be the only person in Thebes who hadn’t heard of it.",
+    text: "There’s a song about you going round, my lord. The washermen sing it at the river, and I heard two of our own cooks singing it this morning until they saw me. It has eleven verses, and I’m sorry to say that they’re mostly about your ears. I didn’t think that you should be the only person in Waset who hadn’t heard of it.",
     opts: [
       {
         t: "I’d like to hear it. Sing it to me.",

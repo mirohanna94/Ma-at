@@ -91,7 +91,7 @@ function turnTheCrowd(priest) {
         },
       },
       {
-        t: "I’ll go to Thebes and carry the god’s boat myself.",
+        t: "I’ll go to Waset and carry the god’s boat myself.",
         sub: "Takes a month. It’s a heavy boat",
         ok: () => state.aud > 0,
         f: () => {

@@ -43,7 +43,7 @@ test("there is no staying on when the season is used up", () => {
   assert.throws(() => goTo(scene, "another month"));
 });
 
-test("a timid child hates Abydos and a brave one loves it, and it stays with them", () => {
+test("a timid child hates Abdju and a brave one loves it, and it stays with them", () => {
   for (const [bravery, feeling] of [
     [3, -1],
     [0, 1],

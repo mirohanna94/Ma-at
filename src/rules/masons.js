@@ -32,12 +32,12 @@ export function askForMasonsOption(cityIndex) {
   const who = "noble" + MEMPHIS;
   return {
     t: "Lend me your master masons for " + buildingName() + ".",
-    sub: "It rises half as fast again. Memphis does without them until it’s done",
+    sub: "It rises half as fast again. Men-nefer does without them until it’s done",
     f: () => {
       const willing = memphis().bond > 40 && memphis().folk > 34;
       if (willing) {
         state.site.masons = 1;
-        note("The master masons of Memphis have gone to work on " + buildingName() + ".", "good");
+        note("The master masons of Men-nefer have gone to work on " + buildingName() + ".", "good");
       } else {
         state.site.refused = state.turn;
       }
@@ -72,12 +72,12 @@ export function masonsPassSeason() {
 export function masonsGoHome(building) {
   if (state.site.forced) {
     building.grudge = 1;
-    note("The masons went home to Memphis. None of them has said a word about the building.", "bad");
+    note("The masons went home to Men-nefer. None of them has said a word about the building.", "bad");
     return;
   }
   addBond(memphis(), 6);
   addFolk(memphis(), 8);
-  note("The masons went home to Memphis, and told everyone which parts were theirs.", "good");
+  note("The masons went home to Men-nefer, and told everyone which parts were theirs.", "good");
 }
 
 function masonsWalkOff() {
@@ -125,6 +125,6 @@ function masonsWalkOff() {
 
   function leave() {
     state.site.masons = 0;
-    note("The master masons put down their chisels and went home to Memphis.", "bad");
+    note("The master masons put down their chisels and went home to Men-nefer.", "bad");
   }
 }
