@@ -93,26 +93,35 @@ test("a week with the children is remembered, with or without a royal child", ()
   assert.deepEqual(state.cities[2].taught, { trade: 0, scribes: 1 });
 });
 
-test("a city’s leader has three different problems, at most one a year", () => {
+const ASK = "What needs deciding here?";
+
+function problemIn(cityIndex, year) {
+  state.q = [];
+  state.year = year;
+  state.turn += 3;
+  state.aud = 4;
+  state.cities[cityIndex].folk = 60;
+  return goTo(visitCity(cityIndex), "The leader’s house").opts.find((option) => option.t === ASK);
+}
+
+test("a city brings its own three problems first, one a year, and then others that never repeat", () => {
   state.kids = [];
-  const heard = new Set();
-  for (let year = 1; year <= 4; year++) {
-    state.q = [];
-    state.year = year;
-    state.turn += 3;
-    state.aud = 4;
-    const house = goTo(visitCity(4), "The leader’s house");
-    const ask = house.opts.find((option) => option.t === "What needs deciding here?");
-    assert.equal(!!ask, year < 4);
-    if (ask) {
-      const problem = ask.f();
-      heard.add(problem.text);
-      assert.equal(problem.opts.length, 5);
-      const again = goTo(problem.opts[2].f(), "Go on");
-      assert.ok(!again || !again.opts.some((option) => option.t === "What needs deciding here?"));
-    }
+  const heard = [];
+  for (let year = 1; year <= 11; year++) {
+    const problem = problemIn(4, year).f();
+    assert.equal(problem.opts.length, 5);
+    assert.doesNotMatch(problem.text, /[{}]/);
+    heard.push(problem.text);
+    const after = goTo(problem.opts[2].f(), "Go on");
+    assert.ok(!after || !after.opts.some((option) => option.t === ASK), "two in one year");
   }
-  assert.equal(heard.size, 3);
+  assert.equal(new Set(heard).size, 11);
+  assert.equal(problemIn(4, 12), undefined);
+  // The general ones have all been used up in Thebes, so another city only has its own.
+  for (let year = 12; year <= 14; year++) {
+    problemIn(5, year).f();
+  }
+  assert.equal(problemIn(5, 15), undefined);
 });
 
 test("a city is warmer to a pharaoh who loved it as a child", () => {

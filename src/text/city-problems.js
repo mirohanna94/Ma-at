@@ -615,3 +615,272 @@ export const CITY_PROBLEMS = {
     },
   ],
 };
+
+// These could happen anywhere. A city brings them once it has none of its own left, and each comes up once a game.
+// {city} is where you are.
+export const ANY_CITY = [
+  {
+    t: "We have a physician here, Pharaoh, and last winter he had a man in his house with a fever. The man died. Now the family say that he did it on purpose, because he had quarrelled with them about a wall. The physician says that he did everything that’s in the book, and that the book was wrong.",
+    ask: [
+      [
+        "What did the book tell him to do?",
+        "It said to give honey and beer, and to say certain words over him four times. The physician admits that he only said them three times, because the man had asked him to stop. He hasn’t been able to sleep for thinking about the fourth.",
+      ],
+      [
+        "Has he lost others?",
+        "He has lost some and he has saved a good many, Pharaoh. He saved the brother of the man who’s accusing him, two years ago, in the same bed. I did mention it to the family. They said that this was how they knew that he could have done it if he’d wanted to.",
+      ],
+    ],
+    a: [
+      [
+        "He did what he could. Let him go back to work.",
+        5,
+        8,
+        "There were three people waiting at his door when he got home, Pharaoh, and one of them was the brother. He has begun to write a new page for the book.",
+      ],
+      [
+        "He can look after the widow and her children for a year.",
+        3,
+        6,
+        "He’d been doing it already, Pharaoh. He had only been afraid to say so, in case it looked as if he was guilty.",
+      ],
+      [
+        "He may not treat anybody again.",
+        -4,
+        -12,
+        "He has shut his door, Pharaoh. They’ve been leaving their sick on the step at night all the same, and I hear that somebody has been going out to them in the dark.",
+      ],
+    ],
+  },
+  {
+    t: "There’s a well in the middle of {city} that both ends of the city have always used, Pharaoh, and it’s failing. There’s enough in it for one end or for the other. They’ve begun to come at night to fill every jar they own, and in the morning there’s only mud. Yesterday two women fought over what was left, and they’re sisters.",
+    ask: [
+      [
+        "Can another one be dug?",
+        "There’s an old man who says that he knows where the water is. He walks about with his eyes shut until his feet are cold. He has found two wells like that in his life, and also my cellar, which didn’t need finding.",
+      ],
+      [
+        "Which end needs it more?",
+        "The one end is poorer, and the other has the potters, who’d have to stop work without it. I’ve tried putting the two of them on a scale, Pharaoh, and I find that the scale mostly tells me which of them I had dinner with last.",
+      ],
+    ],
+    a: [
+      [
+        "Lock it at night, and share it by the jar. Dig where the old man says.",
+        5,
+        13,
+        "He was right, Pharaoh, although we had to go down so far that he’d begun to doubt it himself. The sisters carried the first jar home between them.",
+      ],
+      [
+        "The potters can bring theirs from the river.",
+        -3,
+        5,
+        "They’re doing it, Pharaoh, and they’re complaining at every step. But they’ve made themselves some very good jars for it.",
+      ],
+      [
+        "Whoever pays for the rope gets the water.",
+        4,
+        -14,
+        "It was paid for within the hour, Pharaoh. There’s a boy who stands beside the well now, and he watches the others drink. I have to go past there to get home.",
+      ],
+    ],
+  },
+  {
+    t: "A man came back to {city} last month, Pharaoh, after eleven years. Everybody had thought that he was dead. He’d been taken on the road and sold, and he walked home. His wife has been married to somebody else for six years, and they have a little boy. All three of them are sitting in my hall, and they’re being so polite to each other that I can’t bear it.",
+    ask: [
+      [
+        "What does the wife want?",
+        "She said that she’d mourned for him properly, and that she’d meant it. Then she said that she didn’t know how to stop being married to either of them. She asked me whether there was a rule. I looked, Pharaoh, and there isn’t one that would help her.",
+      ],
+      [
+        "What does he want?",
+        "He told me that he’d thought about the door of that house on every day of the eleven years. When he got there, it had been painted, and there was a small boy sitting in front of it who asked him if he was lost. He says that the boy gave him some water.",
+      ],
+    ],
+    a: [
+      [
+        "Let her choose, and give the other one a house nearby.",
+        3,
+        12,
+        "She has chosen to stay where she is, Pharaoh. But he’s living across the street, and the boy goes over every evening to be told about the road. The two men have begun to mend the roof together.",
+      ],
+      [
+        "The first marriage stands.",
+        4,
+        -6,
+        "She has gone back to him, Pharaoh. She took down the new door and hung the old one. The boy goes from the one house to the other, and he carries his own cup.",
+      ],
+      [
+        "He has been dead for eleven years. He should stay so.",
+        0,
+        -10,
+        "He took it very quietly, Pharaoh. He asked whether he could sit in front of the house for one more evening, and in the morning he’d gone. He had left the boy his sandals.",
+      ],
+    ],
+  },
+  {
+    t: "They’ve caught a boy who was stealing from the graves outside {city}, Pharaoh. He’s ten. He didn’t take any gold, because there isn’t any there. He took the food that people leave out for their dead, and he took it every night, and he has told us that he always said thank you.",
+    ask: [
+      [
+        "Where are his parents?",
+        "They’re in one of the graves, Pharaoh. That was how he knew about the bread. The first time that he took any, it was some that he’d brought there himself.",
+      ],
+      [
+        "Who has complained about him?",
+        "It was only one family. The rest of them had noticed, and I think that some had begun to leave a little more. One old woman has told me that her husband never had much of an appetite, and that she’d been so pleased to see the plate empty.",
+      ],
+    ],
+    a: [
+      [
+        "He’ll keep the graves, and eat what’s left there by right.",
+        4,
+        14,
+        "He sweeps them every morning, Pharaoh, and he knows everybody’s name. The old woman has started to ask him whether her husband liked the figs.",
+      ],
+      [
+        "Find a family that will take him.",
+        5,
+        9,
+        "I had four of them at my door by the evening, Pharaoh. He asked each of them what they usually had for supper, and then he took a long time to make up his mind.",
+      ],
+      [
+        "He’s a thief. Punish him like one.",
+        -6,
+        -15,
+        "It has been done, Pharaoh. Nobody has left any bread out there since then. They say that they don’t like to, now.",
+      ],
+    ],
+  },
+  {
+    t: "Two brothers have inherited one boat, Pharaoh. The one wants to sell it, and the other wants to fish from it. They couldn’t agree, so last night the first one sawed it in half. He has brought me his half. It’s in my courtyard, and he’d like you to know that he took the smaller piece.",
+    ask: [
+      [
+        "What had their father wanted?",
+        "He told them on the last day that they should share it, and he was a man who didn’t explain himself. I believe that he was thinking about the fishing. He’d fished from it with his own brother for thirty years, and the two of them never spoke a word to each other the whole time.",
+      ],
+      [
+        "What does the other brother say?",
+        "He hasn’t said anything. He got into his half this morning, Pharaoh, and he pushed off from the bank, and we all watched him. He went further than I’d have thought.",
+      ],
+    ],
+    a: [
+      [
+        "They’ll mend it together, and neither of them eats until it floats.",
+        4,
+        11,
+        "It leaks, Pharaoh, and so one of them has to fish while the other one bails. They shout at each other from morning until night. Their mother says that it’s the first time they’ve talked for years.",
+      ],
+      [
+        "The one who sawed it pays his brother for a new one.",
+        4,
+        6,
+        "He’s paying it off in fish, which he has to buy from his brother. I had to have it explained to me twice, Pharaoh, but they both seem to be content.",
+      ],
+      [
+        "Each of them has his half. The matter is closed.",
+        -2,
+        -4,
+        "Then I’ll have it taken out of my courtyard. It’s become quite useful, though, Pharaoh. The hens have been laying in it.",
+      ],
+    ],
+  },
+  {
+    t: "A stranger came to {city} and cured eleven people of the shaking sickness, Pharaoh, and he wouldn’t take any payment. Now they won’t listen to anybody else. The temple is empty in the mornings, and yesterday I gave an order, and a man asked me what the healer thought of it.",
+    ask: [
+      [
+        "How does he cure them?",
+        "He sits down beside them and asks them what they’re afraid of, and then he listens to the answer, and it can take him all night. That’s everything that he does. The temple physicians watched him do it, and they came away saying that anybody could have done that.",
+      ],
+      [
+        "Does he speak against me?",
+        "He doesn’t speak about you at all. I sent a man to listen to him for ten days, Pharaoh, and I had a full report. The man isn’t coming back to work for me. He says that he feels a great deal better.",
+      ],
+    ],
+    a: [
+      [
+        "Ask him to teach the temple’s physicians.",
+        3,
+        12,
+        "They went to him very stiffly, Pharaoh, and they sat in a row. He asked the oldest one what he was afraid of. I’m told that they were there until it was light.",
+      ],
+      [
+        "Thank him, and ask him to go on to the next city.",
+        6,
+        1,
+        "He has gone, Pharaoh, and half of the city walked with him as far as the bend. I’d thought that he might be angry about it, but he asked me how I’d been sleeping.",
+      ],
+      [
+        "Lock him up. People should listen to their leaders.",
+        2,
+        -15,
+        "We’ve locked him up, Pharaoh. The guard came to me this morning in tears, and said that he’d been afraid of his father all his life, and gave me back the key.",
+      ],
+    ],
+  },
+  {
+    t: "There’s an old custom in {city}, Pharaoh, that anybody who holds on to the door of the temple can’t be touched. A man has been holding on to it for nine days. He owes money to nearly everybody. People have been bringing him his meals, and most of them are the same people that he owes the money to.",
+    ask: [
+      [
+        "Why are they feeding him?",
+        "They say that if he dies, they’ll never be paid. But I’ve been down there to look, Pharaoh, and they stay and talk to him. He’s very good company. I think that this may be how he came to owe so much of it in the first place.",
+      ],
+      [
+        "How did he lose it all?",
+        "He lent it. He’d borrow from one man in the morning, and by the evening he’d have given it to the next one who had a sad face. I’ve added it up, and he has kept nothing for himself except for a hat.",
+      ],
+    ],
+    a: [
+      [
+        "Whoever he lent to must pay back whoever he owes.",
+        6,
+        12,
+        "It turned out to be the same people, Pharaoh, all the way round. They worked it out among themselves on the temple steps, and at the end of it nobody owed anybody anything except for the hat.",
+      ],
+      [
+        "He’ll work it off, a day for each of them.",
+        5,
+        6,
+        "They’re quarrelling over who’s to have him first, Pharaoh. He has already been asked to two weddings.",
+      ],
+      [
+        "A door is only a door. Take him off it.",
+        -5,
+        -13,
+        "It took four men to open his hands. The priests are washing the door, Pharaoh, and I’ve noticed that people have begun to walk on the other side of the street from it.",
+      ],
+    ],
+  },
+  {
+    t: "Somebody in {city} has been writing songs about me, Pharaoh, and they’re very good. That’s what I can’t forgive. I hear children singing them under my window. I found out this morning who it is, and it’s the woman who has been teaching my own household to sing for the last three years.",
+    ask: [
+      [
+        "What do the songs say?",
+        "There’s one about how I walk, and there’s one about the time that I fell off the platform at the harvest feast. The new one asks where the grain went in the spring. ... I was going to ask you to look past that one.",
+      ],
+      [
+        "Where did the grain go in the spring?",
+        "It was moved, Pharaoh. It was moved into my storehouse, to keep it dry, and then it was forgotten there. I had truly forgotten it. I remembered it when I heard the second verse.",
+      ],
+    ],
+    a: [
+      [
+        "Give back the grain, and let her sing.",
+        -4,
+        15,
+        "They came and fetched it this morning, Pharaoh, and they were singing. There’s a third verse now. I come out of it a good deal better than I’d expected, although I still fall off the platform.",
+      ],
+      [
+        "Ask her for one about something else.",
+        4,
+        2,
+        "She has written one about you, Pharaoh. I don’t think that it would be right for me to sing it to you. It’s very good.",
+      ],
+      [
+        "No more songs.",
+        8,
+        -13,
+        "It’s quiet under my window now. They hum, Pharaoh. They look straight at me and they hum, and I can’t have a person arrested for humming, because I’ve asked.",
+      ],
+    ],
+  },
+];

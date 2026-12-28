@@ -31,7 +31,7 @@ import { forgetPerson, loyaltyShown } from "../rules/feelings.js";
 import { askForMasonsOption } from "../rules/masons.js";
 import { fitWorkers } from "../rules/work.js";
 import { CITIES, CITY_LINES } from "../text/cities.js";
-import { CITY_PROBLEMS } from "../text/city-problems.js";
+import { ANY_CITY, CITY_PROBLEMS } from "../text/city-problems.js";
 import { NOBLE_CARES } from "../text/feelings.js";
 import { REMEMBERS_CHILD } from "../text/city-stays.js";
 import { COURT } from "../text/people.js";
@@ -40,18 +40,28 @@ import { playThen, stayInCity } from "./city-stay.js";
 // Which of a city's problems have been brought to the pharaoh. Older saves only know about the first.
 const solvedIn = (city) => city.solved || (city.caseDone ? [0] : []);
 
-// One that hasn't come up before, at most once a year. The first pharaoh to ask hears the city's best known one.
+// One that hasn't come up before, at most once a year. The city's best known one is first, then the rest of its own, and
+// after those the ones that could happen anywhere, which are "any0" and so on.
 function nextProblem(cityIndex) {
   const city = state.cities[cityIndex];
   const place = CITIES[cityIndex];
-  const solved = solvedIn(city);
   if (city.solvedYear === state.year) {
     return null;
   }
-  const left = [place.case, ...CITY_PROBLEMS[place.id]]
+  const solved = solvedIn(city);
+  const own = [place.case, ...CITY_PROBLEMS[place.id]]
     .map((problem, id) => ({ ...problem, id }))
     .filter(({ id }) => !solved.includes(id));
-  return left[solved.length ? state.turn % left.length : 0] || null;
+  if (own.length) {
+    return own[solved.length ? state.turn % own.length : 0];
+  }
+  const solvedAnywhere = state.cities.flatMap(solvedIn);
+  const left = ANY_CITY.map((problem, index) => ({
+    ...problem,
+    id: "any" + index,
+    t: problem.t.replaceAll("{city}", place.n),
+  })).filter(({ id }) => !solvedAnywhere.includes(id));
+  return left[(state.turn + cityIndex) % left.length] || null;
 }
 
 export function visitCity(cityIndex) {
