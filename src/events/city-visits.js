@@ -40,6 +40,7 @@ export function visitCity(cityIndex) {
     return null;
   }
   spendMonth();
+  state.aboard = null;
   mattersPassMonth();
   const city = state.cities[cityIndex];
   const place = CITIES[cityIndex];

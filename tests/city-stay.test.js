@@ -1,7 +1,7 @@
 // A stay in a city: three places a month, a child along, a plot to uncover, and a place that remembers.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { citiesRemember } from "../src/events/city-stay.js";
+import { childAboard, citiesRemember } from "../src/events/city-stay.js";
 import { visitCity } from "../src/events/city-visits.js";
 import { startPlot } from "../src/matters/plots.js";
 import { plotIn } from "../src/matters/matters.js";
@@ -61,6 +61,19 @@ test("a timid child hates Abydos and a brave one loves it, and it stays with the
     assert.equal(child.knows.abd, feeling);
     assert.ok(child.love > love || love === 100);
   }
+});
+
+test("the game remembers who is aboard, until the next voyage", () => {
+  newGame();
+  state.aud = 4;
+  const child = newChild(null, 8, 1);
+  child.at = "home";
+  state.kids = [child];
+  assert.equal(childAboard(), null);
+  goTo(visitCity(6), child.n + " came with me");
+  assert.equal(childAboard(), child);
+  goTo(visitCity(2), "I came alone");
+  assert.equal(childAboard(), null);
 });
 
 test("a city is warmer to a pharaoh who loved it as a child", () => {

@@ -22,6 +22,11 @@ import { childrenAtHome } from "./events.js";
 const WEEKS = 3;
 const OLD_ENOUGH = 5;
 
+// The child who came along on the last voyage, if one did and they are still at home.
+export function childAboard() {
+  return childrenAtHome().find((child) => child.id === state.aboard) || null;
+}
+
 // Plays a scene to its end, whatever the player picks, and then carries on with the stay.
 export function playThen(scene, next) {
   if (!scene) {
@@ -71,6 +76,7 @@ export function stayInCity(cityIndex, greeting, scenes) {
           sub: (item.f ? "Daughter" : "Son") + ", " + item.age,
           f: () => {
             child = item;
+            state.aboard = item.id;
             return null;
           },
         })),
