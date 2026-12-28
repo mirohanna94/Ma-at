@@ -4,7 +4,7 @@ Asked for by Yousef on 28 December 2026: "Are mines going _deep_ into desert?" a
 during a successful reign". Later that day, about people vanishing when the map is zoomed out: they should stay visible,
 or fade if they really must go.
 
-Not in the game yet: a test copy came first. The places, their order and all the numbers are Claude's pick.
+In the game since 2026-12-28. The places, their order and all the numbers are Claude's pick.
 
 ![The desert in a good reign](desert-good.jpg) ![The same desert after a bad one](desert-bad.jpg)
 
