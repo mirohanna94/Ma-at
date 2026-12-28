@@ -3269,12 +3269,9 @@ body::after {
 #intro .lk,
 #endc .big + .lk {
   display: block;
-  margin: 14px 0 0;
+  margin: 14px auto 0;
   padding: 8px 14px;
   font-size: 17px;
-}
-#intro .lk {
-  margin: 14px auto 0;
 }
 #steps.learning {
   display: flex;
@@ -3474,5 +3471,257 @@ canvas.signs {
     max-width: 214px;
     gap: 3px 7px;
     padding: 7px 8px;
+  }
+}
+
+/* the big stone: a menu is one block of stone lying on the wall. Its options lie on top of it, and the one that is chosen
+   is engraved (src/ui/big-stone.js) */
+.bigstone {
+  --chipped: polygon(
+    0 14px,
+    9px 5px,
+    22px 0,
+    31% 2px,
+    33% 0,
+    68% 0,
+    70% 4px,
+    73% 1px,
+    calc(100% - 26px) 0,
+    calc(100% - 8px) 8px,
+    100% 24px,
+    100% 38%,
+    calc(100% - 4px) 40%,
+    100% 43%,
+    100% calc(100% - 30px),
+    calc(100% - 7px) calc(100% - 9px),
+    calc(100% - 24px) 100%,
+    62% 100%,
+    60% calc(100% - 4px),
+    56% 100%,
+    18px 100%,
+    5px calc(100% - 7px),
+    0 calc(100% - 22px),
+    0 66%,
+    4px 63%,
+    0 60%
+  );
+}
+#intro.bigstone,
+#endc.bigstone {
+  background:
+    radial-gradient(ellipse 75% 62% at 50% 42%, #ffd9860d 0, #7a3c1238 45%, #3d1a08c0 115%),
+    #d8b077 var(--wall) 50% 0/820px;
+}
+#intro.bigstone .t,
+#endc.bigstone .t,
+#mpop.bigstone {
+  isolation: isolate;
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: #38200c;
+  filter: drop-shadow(0 3px 2px #2b140680) drop-shadow(0 14px 22px #2b1406a0);
+}
+.bigstone .t {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: visible !important;
+}
+#intro.bigstone .t {
+  max-width: 840px;
+}
+/* a lit edge at the top left and a dark one at the bottom right, and then the face of the stone */
+.bigstone .t::before,
+.bigstone .t::after,
+#mpop.bigstone::before,
+#mpop.bigstone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: var(--chipped);
+  background: linear-gradient(150deg, #fff0cd 8%, #d9af78 45%, #7d4c22 92%);
+}
+.bigstone .t::after,
+#mpop.bigstone::after {
+  inset: 4px 5px 6px 4px;
+  z-index: -1;
+  background:
+    linear-gradient(150deg, #fbe0ad99, #f0cb9173 45%, #cf985c80),
+    #f0c78b url("./images/stone-grain.webp") 0 0/420px;
+  background-blend-mode: normal, multiply;
+}
+/* a line of signs is cut along the top and the bottom: life, stability and power */
+.bigstone .t .band {
+  height: 44px;
+  padding: 0 26px;
+  overflow: hidden;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.bigstone .t .band::before {
+  content: "𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀";
+  display: block;
+  height: 44px;
+  overflow: hidden;
+  color: #a06a34;
+  font: 22px/44px Glyph;
+  letter-spacing: 11px;
+  text-align: center;
+  text-shadow:
+    0 -1px 0 #4f2a0c,
+    0 1px 0 #fff0cb;
+  white-space: nowrap;
+}
+/* small words are cut with a light edge below them */
+.bigstone p,
+.bigstone li {
+  color: #38200c;
+  text-shadow: 0 1px 0 #ffeec4b0;
+}
+#intro.bigstone .p {
+  padding: 22px 44px 26px;
+}
+#intro.bigstone p {
+  font-size: 21px;
+  line-height: 1.5;
+}
+.bigstone .t .carved {
+  width: calc(100% - 12px);
+  margin-left: 6px;
+  margin-right: 6px;
+}
+#endc.bigstone h2 {
+  margin-bottom: 10px;
+}
+.carvedwords {
+  color: transparent !important;
+  text-shadow: none !important;
+}
+.carvedwords > span {
+  position: relative;
+  display: inline-block;
+}
+/* an option that isn't chosen is only painted on the stone, inside a thin royal ring, and a light passes over it */
+.bigstone .t .p button:not(.flag),
+#mpop.bigstone button {
+  position: relative;
+  display: block;
+  width: fit-content;
+  padding: 13px 38px;
+  border: 0;
+  border-radius: 30px;
+  background: none;
+  color: #8c2a14;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 0 #fff0cba0;
+  box-shadow:
+    inset 0 0 0 2px #9a622699,
+    0 1px 0 #fff0cb90;
+  transition:
+    transform 0.18s,
+    opacity 0.3s;
+}
+.bigstone .t .p button.big:not(.flag) {
+  margin: 22px auto 6px !important;
+}
+.bigstone .t .p button.lk {
+  margin: 14px auto 0;
+  padding: 10px 26px;
+  font-size: 18px;
+  border-radius: 30px !important;
+}
+.bigstone .t .p button:not(.flag)::after,
+#mpop.bigstone button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 18px #ffe9a8,
+    0 0 14px 1px #ffe08ab0;
+  opacity: 0;
+  animation: glimmer 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.bigstone .t .p button.lk::after {
+  animation-delay: 1.7s;
+}
+@keyframes glimmer {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+.bigstone .t .p button:not(.flag):hover,
+#mpop.bigstone button:hover {
+  background-color: #fff0cb66;
+}
+.bigstone button:focus-visible {
+  outline: 3px solid #1f5a86;
+  outline-offset: 5px;
+}
+/* the chosen one is cut in, and the others stop shining */
+.bigstone .t .p button.engraved:not(.flag),
+#mpop.bigstone button.engraved {
+  background: none;
+  box-shadow: none;
+  transform: translateY(2px);
+}
+.bigstone button.engraved::after,
+.bigstone.chosen button::after {
+  animation: none !important;
+}
+.bigstone.chosen button:not(.engraved, .flag) {
+  opacity: 0.55;
+}
+.bigstone .label {
+  position: relative;
+  z-index: 1;
+}
+#mpop.bigstone {
+  width: 240px;
+  gap: 11px;
+  padding: 20px 20px 22px;
+}
+#mpop.bigstone button {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 18px;
+}
+#mpop.bigstone button:nth-child(2)::after {
+  animation-delay: 0.6s;
+}
+#mpop.bigstone button:nth-child(3)::after {
+  animation-delay: 1.2s;
+}
+#mpop.bigstone button:nth-child(4)::after {
+  animation-delay: 1.8s;
+}
+@media (max-width: 760px) {
+  #intro.bigstone,
+  #endc.bigstone {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  #intro.bigstone .p {
+    padding: 6px 20px 10px;
+  }
+  #intro.bigstone p {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bigstone button::after {
+    animation: none !important;
+    opacity: 0.35 !important;
   }
 }
