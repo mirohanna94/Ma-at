@@ -1,4 +1,4 @@
-// The golden Amun at Thebes, after a real gold statue of about 945-712 BC. tools/statues/amun.py makes the model.
+// The golden Amun at Thebes, after a real gold statue of about 945-721 BC. tools/statues/amun.py makes the model.
 import { BufferAttribute, BufferGeometry, Color } from "three";
 import { decodeBytes, material } from "./shapes.js";
 import { AMUN_MODEL } from "../assets/amun-model.js";

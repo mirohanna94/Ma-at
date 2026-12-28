@@ -1,6 +1,6 @@
 """Sculpts the golden Amun of Thebes after a real statue, and packs it for the game.
 
-The real one: Statuette of Amun, gold, about 945-712 BC, Metropolitan Museum of Art 26.7.1412, public domain.
+The real one: Statuette of Amun, gold, about 945-721 BC, Metropolitan Museum of Art 26.7.1412, public domain.
 https://www.metmuseum.org/art/collection/search/544874
 
 Every measurement below was read off the museum's front, back and side photographs. One unit is one centimetre of the
