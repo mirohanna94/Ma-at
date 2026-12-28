@@ -1,0 +1,94 @@
+import sys,numpy as np,cv2
+from scipy import ndimage as nd
+wall0=cv2.imread('/tmp/w/emb/82203.webp').astype(np.float32)/255
+print('wall',wall0.shape)
+def load(path,W,box=None):
+    im=cv2.imread(path)
+    if box: h,w=im.shape[:2];im=im[int(box[1]*h):int(box[3]*h),int(box[0]*w):int(box[2]*w)]
+    return cv2.resize(im,(W,round(im.shape[0]*W/im.shape[1])),interpolation=cv2.INTER_AREA)
+def carve(im,out,tol=17,line=9,pad=90,scale=1.0,seedpts=None,bg=None,ages=('fresh','old')):
+    h,w=im.shape[:2]
+    sm=cv2.bilateralFilter(im,9,28,7);sm=cv2.bilateralFilter(sm,9,24,7)
+    lab=cv2.cvtColor(sm.astype(np.float32)/255,cv2.COLOR_BGR2LAB)
+    if bg is None:
+        b=np.concatenate([lab[8:40].reshape(-1,3),lab[:,8:30].reshape(-1,3),lab[:,-30:-8].reshape(-1,3)]);bg=np.median(b,0)
+    dist=np.sqrt((((lab-bg)*np.array([.75,1.5,1.5]))**2).sum(2))
+    near=(dist<tol)
+    lb,n=nd.label(near)
+    # wall = every plaster-coloured patch joined to the border or simply big
+    edge=np.unique(np.concatenate([lb[0],lb[-1],lb[:,0],lb[:,-1]]))
+    keep=np.isin(lb,edge[edge>0])
+    for x,y in (seedpts or []):
+        q=lb[y-3:y+4,x-3:x+4];q=q[q>0]
+        if q.size: keep|=lb==np.bincount(q).argmax()
+        else: print('seed missed',x,y)
+    fig=~keep
+    lb,n=nd.label(fig);sz=np.bincount(lb.ravel());ok=sz>(w*w*.0004);ok[0]=False
+    fig=ok[lb]
+    fig=cv2.medianBlur(fig.astype(np.uint8)*255,7)>127
+    # thin drawn lines, inside figures and out
+    g=lab[:,:,0]
+    k=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(line,line))
+    bh=cv2.morphologyEx(g,cv2.MORPH_CLOSE,k)-g
+    th=cv2.morphologyEx(g,cv2.MORPH_OPEN,k);th=g-th
+    ln=np.clip((np.maximum(bh,.8*th*fig)-6)/16,0,1)
+    a=ln>.25;lb,n=nd.label(a,np.ones((3,3)));sz=np.bincount(lb.ravel());ok=sz>70;ok[0]=False;ln*=nd.binary_dilation(ok[lb],iterations=2)
+    P=pad;pd=lambda x,v=0:cv2.copyMakeBorder(x.astype(np.float32),P,P,P,P,cv2.BORDER_CONSTANT,value=v)
+    fig=pd(fig);ln=pd(ln);col=cv2.copyMakeBorder(sm,P,P,P,P,cv2.BORDER_REPLICATE).astype(np.float32)/255
+    H,W=fig.shape
+    # borders between flat colours inside a figure also get cut
+    e=sum(np.hypot(cv2.Sobel(c,cv2.CV_32F,1,0),cv2.Sobel(c,cv2.CV_32F,0,1)) for c in cv2.split(cv2.GaussianBlur(cv2.cvtColor(col,cv2.COLOR_BGR2LAB),(0,0),1.6)))
+    inner=cv2.erode(fig,np.ones((7,7)))
+    cut=np.clip((e-38)/70,0,1)*inner
+    din=cv2.distanceTransform((fig>.5).astype(np.uint8),cv2.DIST_L2,5);do=cv2.distanceTransform((fig<=.5).astype(np.uint8),cv2.DIST_L2,5)
+    ht=np.zeros((H,W),np.float32)
+    ht=np.where(fig>.5,-9+8.4*(1-np.exp(-din/15)),-1.5*np.exp(-do/2.2))
+    lines=cv2.GaussianBlur(np.maximum(ln,cut*.8),(0,0),1.1)
+    ht=cv2.GaussianBlur(ht.astype(np.float32),(0,0),1.5)-5.0*np.clip(lines*1.3,0,1)
+    # soft body modelling from the painter's own light and dark
+    # stone from the game, scaled like the menu
+    s=scale;t=cv2.resize(wall0,None,fx=s,fy=s,interpolation=cv2.INTER_CUBIC);t=np.tile(t,(H//t.shape[0]+1,W//t.shape[1]+1,1))[:H,:W]
+    tl=cv2.cvtColor(t.astype(np.float32),cv2.COLOR_BGR2GRAY);tx=tl-cv2.GaussianBlur(tl,(0,0),12)
+    r=np.random.default_rng(4);N=sum(cv2.resize(r.random((H//q+2,W//q+2)).astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC)*v for q,v in((60,.4),(18,.3),(6,.2),(2,.1)))
+    ht+=(N-.5)*2.2*(fig*.6+.1)
+    gx=cv2.Sobel(ht,cv2.CV_32F,1,0,ksize=3)/8;gy=cv2.Sobel(ht,cv2.CV_32F,0,1,ksize=3)/8
+    L=np.array([-.45,-.62,.64]);L/=np.linalg.norm(L);z=1/np.sqrt(gx*gx+gy*gy+1)
+    lam=(-gx*L[0]-gy*L[1]+L[2])*z;sh=lam/L[2]
+    # cast shadow: march toward the light
+    sd=np.zeros_like(ht)
+    for i in range(1,15):
+        M=np.float32([[1,0,i*.6],[0,1,i*.8]]);up=cv2.warpAffine(ht,M,(W,H),borderMode=cv2.BORDER_REPLICATE);sd=np.maximum(sd,up-ht-i*.62)
+    sd=cv2.GaussianBlur(np.clip(sd/3.5,0,1),(0,0),1.1)
+    ao=np.clip((cv2.GaussianBlur(ht,(0,0),7)-ht)/9,0,1)
+    light=np.clip(sh,.38,1.5)*(1-.36*sd)*(1-.3*ao)
+    li=light[...,None]
+    warm=np.array([.86,.95,1.03],np.float32)
+    def lit(a):
+        d=np.clip(1-li,0,1);x=a*li;x=x*(1-d*(1-warm*.95));return x
+    p0=col;hsv=cv2.cvtColor(p0.astype(np.float32),cv2.COLOR_BGR2HSV);hsv[...,1]=np.clip(hsv[...,1]*1.25,0,1);p0=cv2.cvtColor(hsv,cv2.COLOR_HSV2BGR)
+    stone=t/t.reshape(-1,3).mean(0);ed=1-np.exp(-din/3.0)
+    lnp=ln*(1-fig)
+    def paint(p,al): 
+        al=cv2.GaussianBlur(al.astype(np.float32),(0,0),.7)[...,None];return t*(1-al)+p*al
+    res={'bare':lit(t*(1-.06*fig[...,None]))}
+    # new: whole coat, clean white, lines redrawn over it
+    f=np.clip(p0*np.array([.93,.97,1.0])*1.08,0,1)*(.8+.2*stone)
+    res['fresh']=lit(paint(f,np.maximum(fig*(.75+.25*ed)*.97,lnp*.85)))
+    # old: mostly gone, faded, stained and cracked
+    big=cv2.resize(r.random((H//170+3,W//170+3)).astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC)
+    w=np.clip((N*.75+big*.42+tx*2.2-.60)/.12,0,1)
+    g3=cv2.cvtColor(p0.astype(np.float32),cv2.COLOR_BGR2GRAY)[...,None]
+    o=(p0*.62+g3*.2+t*.18)*np.array([.80,.90,.97])*(.35+.65*stone)
+    old=paint(o,np.maximum(fig*w*(.2+.8*ed)*.78,lnp*w*.3))
+    grime=np.clip((big*.6+N*.5-.42)*1.6,0,1)[...,None]
+    top=np.linspace(1,0,H)[:,None,None]**2
+    old=old*(1-np.array([.42,.33,.26])*grime*.55)*(1-.22*top)
+    res['old']=lit(old)*np.array([.93,.95,.96])
+    for nme,x in res.items(): cv2.imwrite(f'/tmp/w/{out}-{nme}.png',(np.clip(x,0,1)*255).astype(np.uint8))
+    cv2.imwrite(f'/tmp/w/{out}-mask.png',np.clip(fig*140+lines*115,0,255).astype(np.uint8))
+if __name__=='__main__':
+    F='/tmp/w/full/'
+    carve(load(F+'571901.jpg',1500,(.03,.05,.97,.93)),'masons',seedpts=[(700,40),(380,40),(270,420),(385,420),(1125,100),(1130,220),(380,700),(350,700),(708,262),(705,250),(740,335),(602,440),(1165,425),(400,155),(838,205),(1078,180)])
+    carve(load('/tmp/w/s2/548357.jpg',1300,(.03,.13,.97,.945)),'hathor')
+    carve(load(F+'557797.jpg',1900,(.05,.05,.96,.53)),'barque')
+    carve(load(F+'548355.jpg',1300,(.02,.03,.98,.95)),'nefertari')

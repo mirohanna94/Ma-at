@@ -11,11 +11,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ma’at Editor">
-<link rel="icon" type="image/png" href="../../miro-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="../../miro-180.png">
+<link rel="icon" type="image/png" href="../maat-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../maat-180.png">
 <style>
 /* Same world as Root: a monochrome CRT terminal, green or amber. Still tiles, two across. */
-@font-face{font-family:"VT323";src:url("../../vt323.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"VT323";src:url("vt323.woff2") format("woff2");font-display:swap}
 :root{color-scheme:dark;--fg:#4dff88;--dim:#23a352;--bg:#031207;
   --tint:color-mix(in srgb,var(--fg) 13%,transparent);--mono:"VT323",ui-monospace,Menlo,Consolas,monospace}
 :root[data-crt="amber"]{--fg:#ffb83d;--dim:#a8741d;--bg:#130b02}
@@ -488,7 +488,7 @@ const PROJECTS=[
   {name:"People",icon:"person",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#people",blurb:"Who everyone is, and what they like and hate."},
   {name:"Real lines",icon:"quote",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#sources",blurb:"The old writings the words come from."},
   {name:"To put in the game",icon:"pencil",url:"https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK#changes",blurb:"Lines you have changed that aren’t in the game yet."},
-  {name:"Play the game",icon:"pyramid",url:"https://mirohanna94.github.io/miro/maat/",blurb:"The live game."}
+  {name:"Play the game",icon:"pyramid",url:"../",blurb:"The live game."}
 ];
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -589,7 +589,7 @@ function setSound(on){soundOn=on;$("snd").textContent=on?"[mute]":"[muted]";$("s
   try{localStorage.setItem("miro.sound",on?"on":"off")}catch(e){}}
 setSound(soundOn);
 $("snd").addEventListener("click",()=>{setSound(!soundOn);if(soundOn){SFX.on();humStart()}else humStop()});
-$("back").addEventListener("click",()=>{SFX.key();location.href="../../"});
+$("back").addEventListener("click",()=>{SFX.key();location.href="../"});
 
 </script>
 </body>
