@@ -61,9 +61,9 @@ function childBringsCat() {
     text: fill(FOLLOWED_ME, cat),
     opts: [
       { t: cat.n + " can stay.", f: keep(8, CAT_STAYS) },
-      { t: "In the kitchen. Not on my bed.", f: keep(5, CAT_IN_KITCHEN) },
+      { t: "It can live in the kitchen, but I don’t want it on my bed.", f: keep(5, CAT_IN_KITCHEN) },
       {
-        t: "No. Take it back to the harbour.",
+        t: "No. You’ll have to take it back to the harbour.",
         f: () => {
           addLove(child, -7);
           return say("hurt", NO_CAT);
@@ -142,7 +142,7 @@ function burials(cat, child) {
         return bury(5, BURIED_LIKE_A_PRINCE);
       },
     },
-    { t: "By the garden wall. We’ll dig, you and me.", f: () => bury(5, BURIED_BY_WALL) },
+    { t: "By the garden wall, and we’ll dig it together, you and I.", f: () => bury(5, BURIED_BY_WALL) },
     { t: "The servants will see to it.", f: () => bury(-4, SERVANTS_DO_IT) },
   ];
 }

@@ -90,7 +90,7 @@ function worriedAboutHome(job) {
         },
       },
       {
-        t: "You’re here to work.",
+        t: "I need you to think about your work while you’re here.",
         f: () => {
           servant.L = clamp(servant.L - 12, 0, 100);
           return { mood: "hurt", text: TOLD_TO_WORK };
@@ -109,7 +109,7 @@ function warnTheKing(job, faction) {
     text: STAFF[job].warns.replace("{faction}", FACTION_NAMES[faction]),
     opts: [
       {
-        t: "I won’t forget this.",
+        t: "I won’t forget that you came to me with this.",
         f: () => {
           servant.L = clamp(servant.L + 5, 0, 100);
           return { mood: "calm", text: THANKS.replace("{family}", STAFF[job].family) };

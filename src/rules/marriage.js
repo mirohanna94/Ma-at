@@ -34,7 +34,7 @@ export function childInLove(child) {
     mood: "pleased",
     letter: 1,
     text:
-      "Father. I’ve met somebody. " +
+      "Father, there’s something I have to tell you, because I’ve met somebody. " +
       HeShe2 +
       (child.f, "’s") +
       " called " +
@@ -42,18 +42,18 @@ export function childInLove(child) {
       ". " +
       (pretty
         ? HeShe2 +
-          " sells rope. " +
+          " sells rope at the harbour. " +
           HeShe2 +
-          " told me I tie knots like a prince, and it wasn’t a compliment. "
+          " told me that I tie knots like a prince, and it took me two days to understand that it wasn’t meant kindly. "
         : HeShe2 +
           " is from one of the old families at " +
           CITIES[x.city].n +
           ", and " +
           (child.f ? "he" : "she") +
-          " hates parties as much as I do. ") +
+          " can’t bear parties any more than I can, so we met outside one. ") +
       "I want to marry " +
       himHer +
-      ". I know what you’re going to say, so please say it slowly.",
+      ". I think I know what you’re going to say, so I’d ask you to think about it for a moment before you say it.",
     opts: marriageChoices(child, x, himHer),
   });
 }
@@ -88,36 +88,36 @@ function marriageChoices(child, match, them) {
         return {
           who: whoIs(child),
           mood: "pleased",
-          text: "You said yes? You said yes on the first page?",
+          text: "You’re saying yes? I had prepared a whole argument, and I’d got as far as asking you to sit down.",
         };
       },
     },
     {
-      t: "No. You’ll marry where the kingdom needs you.",
+      t: "No. You’ll marry where the kingdom needs you to.",
       f: () => refuseMatch(child, match),
     },
     {
-      t: "Find out who " + heShe + " is first.",
+      t: "Before I answer, find out who " + heShe + " is.",
       f: () => {
         const warned = match.plant ? random() < 0.3 + state.pers.eyes.honest * 0.6 : 0;
         return {
           who: "eyes",
           mood: warned ? "afraid" : "calm",
           text: warned
-            ? "I went to " +
+            ? "I went down to " +
               them +
-              " and I bought some rope. " +
+              ", and I bought some rope so that I’d have a reason to stay. " +
               (child.f ? "He" : "She") +
-              " has very clean hands. I followed " +
+              " has very clean hands for that work, so when it got dark I followed " +
               them +
-              " home, and home is a house that belongs to " +
+              " home, and home turned out to be a house that belongs to " +
               pick(["the governors", "the priests", "the commander’s brother"]) +
               "."
-            : "I asked the neighbours. " +
+            : "I asked the neighbours, and then I asked the people who don’t get on with the neighbours. " +
               (child.f ? "He" : "She") +
-              " owes nobody money, and sings when " +
+              " owes nobody any money, and sings when " +
               heShe +
-              " works. That’s all there is. Or that’s all they’d tell me.",
+              " works. I couldn’t find anything else, and if there is something, then they’ve agreed among themselves not to tell me.",
           opts: [
             {
               t: "Then let them marry.",
@@ -132,7 +132,7 @@ function marriageChoices(child, match, them) {
               },
             },
             {
-              t: "Then no.",
+              t: "Then the answer is no.",
               f: () => {
                 if (warned) {
                   addLove(child, -6);
@@ -143,11 +143,11 @@ function marriageChoices(child, match, them) {
                     who: whoIs(child),
                     mood: "hurt",
                     text:
-                      "You’re sure? You’re sure it’s the same " +
+                      "Are you sure that it’s the same " +
                       match.n +
-                      "? ... I told " +
+                      "? Could they have followed somebody else? ... I told " +
                       them +
-                      " about the granary keys. I thought it was funny.",
+                      " about the granary keys. I told it as a funny story, and I remember now that nobody laughed.",
                   };
                 }
                 return refuseMatch(child, match);
@@ -190,9 +190,9 @@ function refuseMatch(child, match) {
       who: whoIs(child),
       mood: "hurt",
       text:
-        "I understand. I do. I’ll tell " +
+        "I understand why you’re asking it, and I’ll do it. I’ll tell " +
         (child.f ? "him" : "her") +
-        " myself. Give me a week before you talk to me about anyone else.",
+        " myself, because it ought to come from me. But I’d ask you to give me a while before you talk to me about marrying anyone else.",
     };
   }
   addLove(child, -17);
@@ -206,7 +206,7 @@ function refuseMatch(child, match) {
   return {
     who: whoIs(child),
     mood: "angry",
-    text: "Then don’t bring me anyone else. I mean it. Not one.",
+    text: "Then I won’t bring anyone else home to you, because I don’t mean to go through this again, and I won’t marry anybody that you choose for me either.",
   };
 }
 
@@ -226,20 +226,20 @@ export function spiesInFamily() {
             child.spouse.n +
             " writes letters, Pharaoh. " +
             HeShe2 +
-            " writes them at night, and they go to " +
+            " writes them at night when the house is asleep, and the boy who carries them goes to " +
             {
               priests: "Thebes",
               army: "the barracks",
               gov: "the governors",
             }[choice] +
-            ". I’ve read three. They know which door you sleep behind. " +
+            ". I’ve opened three of them and closed them up again. They describe the palace, and one of them says which door you sleep behind. " +
             child.n +
-            " doesn’t know. I’m fairly sure " +
+            " knows nothing about it, as far as I can tell, because when I asked about the letters " +
             (child.f ? "she" : "he") +
-            " doesn’t know.",
+            " only laughed and said that they were poems.",
           opts: [
             {
-              t: "Tell " + child.n + ". " + HeShe(child) + " should decide.",
+              t: "Tell " + child.n + ". " + HeShe(child) + " should be the one to decide.",
               f: () => {
                 shiftTraits(child, 0, -1, 0, 1, -1);
                 addLove(child, 6);
@@ -256,18 +256,18 @@ export function spiesInFamily() {
                   text:
                     "I asked " +
                     x +
-                    " if it was true, and " +
+                    " whether it was true, and " +
                     (child.f ? "he" : "she") +
-                    " asked me how I wanted " +
+                    " only asked me what answer I would like " +
                     x +
-                    " to answer. Can you send " +
+                    " to give. I don’t want anybody to be hurt. Could you send " +
                     x +
-                    " somewhere far away? Not hurt. Just far.",
+                    " somewhere so far away that I won’t hear the name again?",
                 };
               },
             },
             {
-              t: "Seize " + x + " tonight.",
+              t: "Have " + x + " seized tonight.",
               f: () => {
                 addLove(child, -20);
                 shiftTraits(child, 0, 1, 0, 1, 1);
@@ -278,17 +278,27 @@ export function spiesInFamily() {
                   who: whoIs(child),
                   mood: "angry",
                   text:
-                    "Where is " + (child.f ? "he" : "she") + "? Where is " + (child.f ? "he" : "she") + "?!",
+                    "They came into the house while we were asleep. Where is " +
+                    (child.f ? "he" : "she") +
+                    "? I’ve asked everybody, and they all look at the floor. Is " +
+                    (child.f ? "he" : "she") +
+                    " still alive?",
                 };
               },
             },
             {
-              t: "Say nothing. Let’s choose what " + (child.f ? "he" : "she") + " reads.",
+              t:
+                "Say nothing about it, and from now on we’ll choose what " +
+                (child.f ? "he" : "she") +
+                " gets to read.",
               f: () => {
                 state.fac[choice].exposed = 1;
                 state.fac[choice].plot = Math.max(0, state.fac[choice].plot - 30);
                 recordDeed("lie");
-                return answer("pleased", "Oh, I like that. I’ll write something about the wrong door.");
+                return answer(
+                  "pleased",
+                  "I like that very much, Pharaoh. I’ll begin with a letter about which door you sleep behind, and I’ll have the wrong one swept and guarded so that they believe it.",
+                );
               },
             },
           ],

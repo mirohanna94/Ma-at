@@ -140,8 +140,10 @@ function meet(post) {
   return {
     who: post,
     mood: "calm",
-    text: kind ? CHARACTERS[kind].hello : "Pharaoh. I’ll try to be worth the bread.",
-    opts: [{ t: "We’ll see.", f: () => null }],
+    text: kind
+      ? CHARACTERS[kind].hello
+      : "I’ve come as I was asked to, Pharaoh, and I’ll do my best to be worth my bread.",
+    opts: [{ t: "I’ll judge you by your work.", f: () => null }],
   };
 }
 
@@ -192,7 +194,7 @@ export function deathsThisYear() {
       ", waiting to be looked at.",
     opts: [
       {
-        t: "Bury " + name + " well. Then send the new one in.",
+        t: "Bury " + name + " as an official should be buried, and then send the new one in.",
         sub: "Costs 1 gold",
         ok: () => state.gold >= 1,
         f: () => {
@@ -202,7 +204,7 @@ export function deathsThisYear() {
         },
       },
       {
-        t: "Send the new one in.",
+        t: "Send the new one in to me.",
         f: () => meet(post),
       },
     ],
@@ -255,23 +257,23 @@ function sendAway({ name, fate, guilty, last, replace, next }) {
 
 const choicesOfFate = (send, stay) => [
   {
-    t: "You’re dismissed. Go home.",
+    t: "You’re dismissed. You may go home.",
     sub: "They stay in Egypt, and so do their friends",
     f: () => send("dismiss"),
   },
-  { t: "Leave Egypt, and don’t come back.", f: () => send("exile") },
-  { t: "Take this one away and end it.", sub: "Death", f: () => send("execute") },
-  { t: "Nothing. Go back to work.", f: stay },
+  { t: "You’re to leave Egypt, and you won’t come back to it.", f: () => send("exile") },
+  { t: "Take this one away to be put to death.", sub: "Death", f: () => send("execute") },
+  { t: "I’ve changed my mind. Go back to your work.", f: stay },
 ];
 
 // Offered whenever the king talks to somebody who holds a job at court.
 export function sendAwayOption(post) {
   const name = post === "doctor" ? state.doc.n : nameOfPost(post);
   return {
-    t: "I want somebody else in your place.",
+    t: "I want somebody else to have your place.",
     f: () => ({
       mood: "afraid",
-      text: "In my place, Pharaoh? And where would I be?",
+      text: "You want somebody else to have it, Pharaoh? Is there something that I’ve done, or has somebody been speaking to you about me? And what would become of me?",
       opts: choicesOfFate(
         (fate) =>
           sendAway({
@@ -289,7 +291,10 @@ export function sendAwayOption(post) {
             },
             next: () => meet(post),
           }),
-        () => ({ mood: "hurt", text: "Yes, Pharaoh. ... Yes. Thank you." }),
+        () => ({
+          mood: "hurt",
+          text: "Yes, Pharaoh. I’ll go back to it now. I’d be grateful if nobody heard that we had spoken about this.",
+        }),
       ),
     }),
   };
@@ -305,7 +310,7 @@ export function sendNobleAwayOption(cityIndex) {
     f: () => ({
       who,
       mood: "afraid",
-      text: "Somebody else, Pharaoh? I live here.",
+      text: "I was born in this house, Pharaoh, and my father led these people before me. What have I done? And where would you have me go?",
       opts: choicesOfFate(
         (fate) => ({
           who,
@@ -313,7 +318,7 @@ export function sendNobleAwayOption(cityIndex) {
             name,
             fate,
             guilty: false,
-            last: "Who’s next in line?",
+            last: "Who comes after you?",
             replace: () => {
               // A city that was unhappy with its leader is glad to see them go.
               const change = city.folk < 45 ? 12 : -8;
@@ -327,15 +332,15 @@ export function sendNobleAwayOption(cityIndex) {
               who,
               mood: "calm",
               text: CHARACTERS[city.noble.kind].hello,
-              opts: [{ t: "Back to the boat.", f: () => null }],
+              opts: [{ t: "Go back to the boat.", f: () => null }],
             }),
           }),
         }),
         () => ({
           who,
           mood: "hurt",
-          text: "Yes, Pharaoh. ... Yes. Thank you.",
-          opts: [{ t: "Back to the boat.", f: () => null }],
+          text: "Yes, Pharaoh. I won’t forget that you changed your mind. I’d be grateful if the people here didn’t hear of it.",
+          opts: [{ t: "Go back to the boat.", f: () => null }],
         }),
       ),
     }),

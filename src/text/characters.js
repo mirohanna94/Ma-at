@@ -8,52 +8,57 @@ export const CHARACTERS = {
     cares: { gods: 3, old: 1, truth: 1 },
     honest: [0.5, 1],
     greed: [0, 0.4],
-    hello: "I asked the god if I should come, Pharaoh. He said yes. He was very clear about the sandals.",
+    hello:
+      "I asked the god whether I should come to you, Pharaoh, and he said that I should. I’ll ask him again whenever you give me something hard to do, so I hope you won’t mind if I’m sometimes a day late with an answer.",
   },
   slimy: {
     cares: { wealth: 3, truth: -1, justice: -1 },
     honest: [0, 0.3],
     greed: [0.7, 1],
-    hello: "Pharaoh! What a room. Is that real gold? I only ask because I’ve always admired gold. And you.",
+    hello:
+      "I’ve never stood in such a beautiful room, Pharaoh. My father told me that the doors here were covered with real gold, and I said that he was making it up. I want you to know that whatever you need from me, I’m sure that we can come to an arrangement.",
   },
   soldier: {
     cares: { soldiers: 3, truth: 1, justice: 1 },
     honest: [0.4, 0.9],
     greed: [0.2, 0.7],
-    hello: "I’ve been in four battles, Pharaoh, and one of them went well. Where do you want me to stand?",
+    hello:
+      "I’ve been in four battles, Pharaoh, and we only won one of them, so I know a good deal about what goes wrong. If you tell me where I’m to stand and who I answer to, I’ll begin today.",
   },
   kind: {
     cares: { mercy: 3, bread: 2 },
     honest: [0.5, 1],
     greed: [0, 0.4],
     hello:
-      "There’s a boy at your gate with no shoes, Pharaoh. I gave him mine. So I apologise about my feet.",
+      "There was a boy at your gate with no shoes, Pharaoh, and the stones there are hot by noon, so I gave him mine. I’m sorry to come before you with bare feet. I’d meant to arrive looking better than this.",
   },
   oldfashioned: {
     cares: { old: 3, gods: 1, justice: -1 },
     honest: [0.4, 0.9],
     greed: [0.3, 0.7],
     hello:
-      "My family has done this work for nine generations, Pharaoh. I’ll do it the way the first one did.",
+      "My family has done this work for nine generations, Pharaoh, and each of us was taught it by the one before. I mean to do it as I was shown, and if you’d like it done differently, I’d ask you to tell me why.",
   },
   fair: {
     cares: { justice: 3, truth: 2 },
     honest: [0.7, 1],
     greed: [0, 0.3],
     hello:
-      "I should tell you now that I’ll say no to you sometimes, Pharaoh. I thought you’d like to have it early.",
+      "I should tell you before I begin that there will be days when I say no to you, Pharaoh. I lost my last post for it. I thought that you ought to know that now, while it’s still easy to choose somebody else.",
   },
   climber: {
     cares: { wealth: 2, soldiers: 1, old: -1 },
     honest: [0.1, 0.5],
     greed: [0.6, 1],
-    hello: "Thank you, Pharaoh. It’s a good job. What’s the next one up?",
+    hello:
+      "I’m grateful for this, Pharaoh, and you’ll find that I work hard. I started out carrying ink for a man who carried ink, so I know how to wait, but I’d be lying if I told you that I meant to stop here.",
   },
   homebody: {
     cares: { kin: 3, bread: 1, mercy: 1 },
     honest: [0.4, 0.9],
     greed: [0.3, 0.7],
-    hello: "I have seven children, Pharaoh. I’ve come to work here for the quiet.",
+    hello:
+      "I have seven children, Pharaoh, and my wife’s mother lives with us as well. I’ll work late whenever you ask me to, but if one of them is ill I’ll have to go home, and I’d rather that you heard it from me now.",
   },
 };
 
@@ -67,38 +72,41 @@ export const JOB_CARES = {
 
 // What the spy adds about the thing someone cares about most.
 export const AFTER = {
-  bread: "Give the hungry a loaf, and you’ve bought that one for a year.",
-  gods: "Prays when nobody’s watching. I was watching.",
-  truth: "Can’t stand a lie. Even a small one, about the soup.",
-  justice: "Keeps a list of who was treated badly, and by whom.",
-  mercy: "Cries at executions. At other people’s, too.",
-  soldiers: "Talks to soldiers like family, and to family like soldiers.",
-  wealth: "It’s gold with that one. The rest is conversation.",
-  old: "Wants everything done the way it was done before the pyramids.",
-  kin: "It’s family first there. Then more family.",
+  bread:
+    "What that one can’t bear is to see people go hungry. If you give bread to the poor, you’ll have a friend there for a year.",
+  gods: "That one prays at night when there’s nobody there to be impressed by it, so I take it to be real.",
+  truth:
+    "That one can’t bear to be lied to, even about small things, and remembers each time that it happens.",
+  justice:
+    "That one keeps an account of who has been treated unjustly and by whom, so I’d be careful to be seen to be fair.",
+  mercy: "That one can’t watch anybody being punished, and goes home early on the days when it’s done.",
+  soldiers: "That one spends the evenings with the soldiers, and knows most of them by their fathers’ names.",
+  wealth: "That one cares about gold a good deal more than anything that was said to me about duty.",
+  old: "That one wants everything to be done as it was in the grandfathers’ time, and takes any change as an insult to them.",
+  kin: "That one thinks about family before anything else, so whatever you do to one of them, you do to all of them.",
 };
 
 // What people say when they are sent away.
 export const PARTING = {
   dismiss: [
-    "Dismissed. I see. May I finish my lunch?",
-    "I’ll go, Pharaoh. I’m taking the chair. It was my chair.",
-    "You’ll miss me in about a month. I’d just like that written down.",
+    "I see. I had some letters from the Delta to show you today, and I suppose that somebody else will have to answer them now. Who should I give them to?",
+    "Then I’ll go, Pharaoh. I’d like to take my chair with me, if you’ll allow it, because I brought it here from my father’s house and it isn’t on the palace list.",
+    "I’ll go, since you order it. But I’d ask you to have it written down that I left everything in order, because whoever comes after me will certainly tell you that I didn’t.",
   ],
   exile: [
-    "Out of Egypt? But everything’s in Egypt.",
-    "How far is far enough, Pharaoh? Is Byblos far enough? I get seasick.",
-    "I’ll write to you. You don’t have to answer.",
+    "Out of Egypt? I’m not young, Pharaoh, and if I die among strangers, who will bury me properly and say the words over me? I’d ask you to think about that, even if you don’t change your mind.",
+    "How far away do I have to go, Pharaoh? I have a cousin in Byblos who trades in cedar, and he might take me in, if he hasn’t heard about this before I get there.",
+    "I’ll go. I would like to write to you now and then to tell you that I’m alive, and you needn’t answer. I only want somebody in Egypt to know where I am.",
   ],
   execute: [
-    "Oh. ... Will somebody feed my cat?",
-    "Would it help if I was sorry, Pharaoh? I can be very sorry.",
-    "Then say my name when it’s done. Out loud, please. You know why.",
+    "Then will you see that somebody feeds my cat? She won’t come to strangers, so they’ll have to leave the food by the door and go away again.",
+    "If I’ve done something wrong, Pharaoh, then tell me what it was, and I’ll swear before any god you choose that I’ll never do it again. I have children who are expecting me at supper.",
+    "Then I ask one thing of you. When it’s done, have somebody say my name aloud, so that I’m not lost altogether.",
   ],
 };
 
 export const DEATHS = [
-  " went to bed after supper, Pharaoh, and didn’t get up. It was a good supper, I’m told.",
-  " died this morning, Pharaoh. There was time to complain about the pillow, and then there wasn’t.",
-  " is gone, Pharaoh. It was the cough. We’d all stopped hearing it, and then we did.",
+  " went to bed after supper last night, Pharaoh, and seemed quite well, and asked to be woken early. When the servant went in at dawn, there was nobody to wake.",
+  " died this morning, Pharaoh. We had all been sent for in the night, so the family was there, and it was peaceful at the end.",
+  " died in the night, Pharaoh. We’d heard that cough all winter, until we stopped noticing it, and I’m ashamed to say that nobody sent for the doctor.",
 ];

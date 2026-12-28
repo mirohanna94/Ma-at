@@ -51,18 +51,18 @@ test("people grow old and die during a reign, and not all together", () => {
 });
 
 for (const post of ["priest", "general", "governor", "vizier", "eyes", "scribe", "doctor"]) {
-  for (const words of ["dismissed", "Leave Egypt", "end it"]) {
+  for (const words of ["dismissed", "leave Egypt", "put to death"]) {
     test(`the ${post} can be replaced: ${words}`, () => {
       const nameNow = () => (post === "doctor" ? now().doc.n : nameOfPost(post));
       const before = nameNow();
       const deaths = now().deeds.filter((deed) => deed.k === "kill").length;
       now().aud = 3;
-      const ask = choose(visit(post), "somebody else in your place");
+      const ask = choose(visit(post), "somebody else to have your place");
       const next = choose(choose(ask, words), "next one");
       assert.notEqual(nameNow(), before);
       assert.ok(next.text);
       const killed = now().deeds.filter((deed) => deed.k === "kill").length - deaths;
-      assert.equal(killed, words === "end it" ? 1 : 0);
+      assert.equal(killed, words === "put to death" ? 1 : 0);
     });
   }
 }
@@ -77,7 +77,7 @@ test("whoever comes next doesn't remember what the last one did", () => {
 test("the leader of a city can be replaced", () => {
   const before = now().cities[3].noble.n;
   const ask = characters.sendNobleAwayOption(3).f();
-  choose(choose(ask, "Leave Egypt"), "next in line");
+  choose(choose(ask, "leave Egypt"), "comes after you");
   assert.notEqual(now().cities[3].noble.n, before);
 });
 

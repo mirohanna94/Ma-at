@@ -74,7 +74,7 @@ test("only a pharaoh who has lost his faith says that nobody knows what comes af
       .q[0].opts.map((option) => option.t)
       .join(" ");
   };
-  assert.match(answersWithDoubtAt(3), /Nobody knows.*The high priests would tell you/);
-  assert.doesNotMatch(answersWithDoubtAt(0), /Nobody knows/);
+  assert.match(answersWithDoubtAt(3), /nobody knows.*The high priests would tell you/);
+  assert.doesNotMatch(answersWithDoubtAt(0), /nobody knows/);
   assert.match(answersWithDoubtAt(0), /Osiris/);
 });
