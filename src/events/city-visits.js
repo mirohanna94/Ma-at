@@ -51,7 +51,8 @@ function problemsAnywhere(cityIndex) {
   })).filter(({ id }) => !(state.reign - heard[id] < REIGNS_APART));
 }
 
-// At most one a year. About two in five could happen anywhere, and the rest belong to the city and come up only once.
+// At most one a year. A city’s own come up once, and only one in each reign, so that they last for generations. The
+// others could happen anywhere.
 // The choice goes by the turn, so that it stays the same however often it is asked for during a visit.
 function nextProblem(cityIndex) {
   const city = state.cities[cityIndex];
@@ -62,7 +63,7 @@ function nextProblem(cityIndex) {
   const solved = solvedIn(city);
   const own = [place.case, ...CITY_PROBLEMS[place.id]]
     .map((problem, id) => ({ ...problem, id }))
-    .filter(({ id }) => !solved.includes(id));
+    .filter(({ id }) => !solved.includes(id) && city.solvedReign !== state.reign);
   const anywhere = problemsAnywhere(cityIndex);
   const dice = state.turn * 7 + cityIndex * 3;
   const from = !own.length || (anywhere.length && dice % 5 < 2) ? anywhere : own;
@@ -73,6 +74,7 @@ function rememberProblem(city, { id }) {
   city.solvedYear = state.year;
   if (typeof id === "number") {
     city.solved = [...solvedIn(city), id];
+    city.solvedReign = state.reign;
   } else {
     state.heardAnywhere = { ...state.heardAnywhere, [id]: state.reign };
   }

@@ -104,25 +104,28 @@ function problemIn(cityIndex, year) {
   return goTo(visitCity(cityIndex), "The leader’s house").opts.find((option) => option.t === ASK);
 }
 
-test("a city mixes its own problems with ones that could happen anywhere, one a year", () => {
+test("a city brings one of its own problems in each reign, and ones that could happen anywhere", () => {
   state.kids = [];
-  const heard = [];
-  for (let year = 1; year <= 11; year++) {
+  const own = () => state.cities[4].solved?.length || 0;
+  const anywhere = () => Object.keys(state.heardAnywhere || {}).length;
+  for (let year = 1; year <= 9; year++) {
     const problem = problemIn(4, year).f();
     assert.equal(problem.opts.length, 5);
     assert.doesNotMatch(problem.text, /[{}]/);
-    heard.push(state.cities[4].solved?.length || 0);
+    assert.equal(own() + anywhere(), year);
+    assert.ok(own() <= 1);
     const after = goTo(problem.opts[2].f(), "Go on");
     assert.ok(!after || !after.opts.some((option) => option.t === ASK), "two in one year");
   }
-  assert.equal(state.cities[4].solved.length, 3);
-  assert.equal(Object.keys(state.heardAnywhere).length, 8);
-  assert.ok(heard.indexOf(3) > 2, "some general ones come before the city’s own run out");
+  assert.equal(anywhere(), 8);
+  assert.equal(problemIn(4, 10), undefined);
+  // The next reign has another of the city's own, and the others come back after three.
+  state.reign = 2;
+  problemIn(4, 11).f();
+  assert.equal(own(), 2);
   assert.equal(problemIn(4, 12), undefined);
-  state.reign += 2;
-  assert.equal(problemIn(4, 13), undefined);
-  state.reign += 1;
-  assert.ok(problemIn(4, 14));
+  state.reign = 4;
+  assert.ok(problemIn(4, 13));
 });
 
 test("a city is warmer to a pharaoh who loved it as a child", () => {

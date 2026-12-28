@@ -128,19 +128,19 @@ the list).
 
 `cities[i]` goes with `CITIES[i]` in `src/text/cities.js`.
 
-| Name                            | Meaning                                                                       |
-| ------------------------------- | ----------------------------------------------------------------------------- |
-| `noble`                         | The leader: `n` name, and `honest`, `greed`, `kind` and `age` as in `pers`    |
-| `bond`                          | The noble's bond with the king, 0 to 100                                      |
-| `folk`                          | How content the people are                                                    |
-| `you`                           | What the people think of the king                                             |
-| `god`                           | How pleased the city's god is                                                 |
-| `stage`, `hot`, `calm`          | Unrest: 0 quiet, 1 restless, 2 riot. `calm` is seasons of quiet left          |
-| `spoil`                         | How far the noble has got used to gifts                                       |
-| `taught`                        | Weeks spent with its children: `trade`, `scribes`                             |
-| `solved`, `solvedYear`          | Which of its problems you have heard, and when                                |
-| `hold`, `feasts`, `statue`      | Whether the noble is keeping back tax, feasts given, and a statue of the king |
-| `water`, `dry`, `dead`, `moved` | A city whose river is leaving                                                 |
+| Name                                  | Meaning                                                                                              |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `noble`                               | The leader: `n` name, and `honest`, `greed`, `kind` and `age` as in `pers`                           |
+| `bond`                                | The noble's bond with the king, 0 to 100                                                             |
+| `folk`                                | How content the people are                                                                           |
+| `you`                                 | What the people think of the king                                                                    |
+| `god`                                 | How pleased the city's god is                                                                        |
+| `stage`, `hot`, `calm`                | Unrest: 0 quiet, 1 restless, 2 riot. `calm` is seasons of quiet left                                 |
+| `spoil`                               | How far the noble has got used to gifts                                                              |
+| `taught`                              | Weeks spent with its children: `trade`, `scribes`                                                    |
+| `solved`, `solvedYear`, `solvedReign` | Which of its problems you have heard, the year of the last one, and the reign of the last of its own |
+| `hold`, `feasts`, `statue`            | Whether the noble is keeping back tax, feasts given, and a statue of the king                        |
+| `water`, `dry`, `dead`, `moved`       | A city whose river is leaving                                                                        |
 
 ## Words used in scenes
 

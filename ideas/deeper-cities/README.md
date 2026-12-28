@@ -59,7 +59,7 @@ real one from the letters. Records stop using the word soon after our game begin
 - One child can come. They love or hate a city because of their own nature, and it goes in their book. If they rule one
   day, the city remembers, and is warmer or colder to them.
 - A leader has something new for you to decide each year, and you can ask two questions about it first. Each city has three
-  of its own, which come up once. Mixed in with them are eight that could happen in any city, and each of those then stays
+  of its own, which come up once, and only one in each reign. Mixed in with them are eight that could happen in any city, and each of those then stays
   away for three reigns. The code is in `src/text/cities.js` and `src/text/city-problems.js`.
 - You can spend a week where the children learn, which was Yousef's idea. Most children learned their parents' work beside
   them, and each city has its own: masons at Memphis, weavers at Sais, granite cutters at Elephantine. A few boys went to a
@@ -89,3 +89,8 @@ The code is in `src/events/city-stay.js` and `src/text/city-stays.js`.
 | Thebes        | Gold and priests                | Its god can name your heir in front of everyone |
 | Edfu          | Proud falcon people             | Your bravest soldiers                           |
 | Elephantine   | The island at the edge of Egypt | Knows the flood before anyone                   |
+
+## Questions for later
+
+- Are there enough problems that could happen in any city? There are eight, and a city visited every year can run out of
+  them. Yousef chose to wait with writing more, and to limit a city's own to one in each reign for now.
