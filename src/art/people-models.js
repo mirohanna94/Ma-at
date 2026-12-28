@@ -37,7 +37,7 @@ export const BONES = {
   neckHeight: 0.258,
 };
 
-export const MOST_PEOPLE = 330;
+export const MOST_PEOPLE = 430;
 
 const smoothMaterial = material("#ffffff", { vertexColors: true, flatShading: false });
 const facetedMaterial = material("#ffffff", { vertexColors: true });
@@ -348,6 +348,18 @@ const toolShapes = {
   ]),
   sheaf: sheafShape(),
   carriedStone: box(0.13, 0.1, 0.21, STONE, 0, 0, 0),
+  waterYoke: mergeGeometries([
+    placeShape(cylinder(0.009, 0.009, 0.5, WOOD, 0, -0.25, 0, 5), 0, 0, 0, 0, 0, Math.PI / 2),
+    ...[-0.23, 0.23].flatMap((x) => [
+      cylinder(0.003, 0.003, 0.16, "#cdb380", x, -0.16, 0, 4),
+      ball(0.048, 0.062, 0.048, "#b5634c", x, -0.2, 0, 7, 5),
+      cylinder(0.026, 0.022, 0.03, "#c77a55", x, -0.15, 0, 7),
+    ]),
+  ]),
+  plank: box(0.055, 0.022, 0.72, "#b98a55", 0, 0, 0),
+  stick: cylinder(0.007, 0.008, 0.66, WOOD, 0, -0.38, 0, 5),
+  winnowFan: box(0.07, 0.17, 0.02, "#8d6236", 0, 0.02, 0),
+  scroll: box(0.13, 0.008, 0.09, "#efe0b4", 0, 0, 0),
   // Things that stay on the ground in front of the person using them.
   workedStone: mergeGeometries([
     box(0.28, 0.2, 0.2, STONE, 0, 0, 0),

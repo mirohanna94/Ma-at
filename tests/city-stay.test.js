@@ -11,12 +11,14 @@ import { findPerson as personFor } from "../src/rules/people-lookup.js";
 import { state } from "../src/rules/state.js";
 import { monthsLeft } from "../src/rules/time.js";
 import { CITIES } from "../src/text/cities.js";
+import { growChildren } from "./older-children.js";
 import { goTo } from "./stay-helper.js";
 
 const titles = (scene) => scene.opts.map((option) => option.t).join(" ");
 
 beforeEach(() => {
   newGame();
+  growChildren(state);
   state.q = [];
   state.aud = 4;
 });

@@ -778,6 +778,27 @@ h1 {
     0 0 5px #f3cf93,
     0 0 2px #f3cf93;
 }
+.settlement {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 1px 8px 2px;
+  border-radius: 9px;
+  color: #4a2d1a;
+  background: #f6dfadd9;
+}
+.settlement.small {
+  background: #f6dfad8c;
+}
+#tags.far .settlement {
+  font-size: 12px;
+  padding: 0 6px 1px;
+}
 .city.hate {
   color: #a32a16;
 }
@@ -3260,6 +3281,34 @@ body::after {
 @media (max-width: 760px) {
   #judges {
     display: block;
+  }
+}
+/* Growing up: only what the pharaoh's son has learned about is on the screen. */
+#res.only-grain > div:not(:first-child) {
+  display: none;
+}
+#intro .lk,
+#endc .big + .lk {
+  display: block;
+  margin: 14px auto 0;
+  padding: 8px 14px;
+  font-size: 17px;
+}
+#steps.learning {
+  display: flex;
+  justify-content: center;
+}
+#steps.learning button {
+  flex: 0 1 180px;
+}
+.city.wanted {
+  animation: wanted 1.6s ease-in-out infinite;
+}
+@keyframes wanted {
+  50% {
+    box-shadow:
+      0 0 0 3px var(--red),
+      0 0 0 8px #a3341c40;
   }
 }
 

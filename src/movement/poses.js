@@ -86,7 +86,7 @@ function kneel() {
   kneeB.set(0.25, -0.2, 1);
 }
 
-const onShoulder = ["carriedStone", "sheaf", "basket", "fruitBasket", "breadBasket"];
+const onShoulder = ["waterYoke", "plank", "carriedStone", "sheaf", "basket", "fruitBasket", "breadBasket"];
 
 function carry(load) {
   if (load === "sheaf") {
@@ -95,6 +95,14 @@ function carry(load) {
   } else if (load === "carriedStone") {
     hold(load, 0.125, 0.603, 0.0);
     handB.set(0.195, 0.65, 0.07);
+  } else if (load === "waterYoke") {
+    // A pole across the shoulders with a jar at each end.
+    hold(load, 0, 0.605, -0.035);
+    handA.set(-0.15, 0.6, 0.0);
+    handB.set(0.15, 0.6, 0.0);
+  } else if (load === "plank") {
+    hold(load, 0.11, 0.62, 0);
+    handB.set(0.13, 0.62, 0.11);
   } else {
     // Baskets ride on the head, steadied with one hand.
     hold(load, 0, 0.742, 0.0);
@@ -206,6 +214,71 @@ const jobs = {
     handA.set(lerp(-0.13, -0.08, ready), lerp(0.36, 0.37, ready), lerp(0.08, 0.17, ready));
     hold("shield", handA.x, handA.y + 0.02, handA.z + 0.025);
   },
+  // Beats linen on a stone at the water's edge, then wrings it out.
+  wash(time) {
+    const down = strike(time * 1.2);
+    kneel();
+    pose.bend = lerp(0.35, 0.8, down);
+    pose.nod = -0.1;
+    handA.set(-0.04, lerp(0.42, 0.09, down), lerp(0.16, 0.27, down));
+    handB.set(0.05, lerp(0.44, 0.09, down), lerp(0.16, 0.28, down));
+  },
+  // Presses mud into a mould and lifts it off again.
+  mould(time) {
+    const press = (1 + Math.sin(time * 0.9)) / 2;
+    kneel();
+    pose.bend = lerp(0.55, 0.78, press);
+    pose.nod = -0.12;
+    handA.set(-0.07, lerp(0.2, 0.07, press), 0.25);
+    handB.set(0.07, lerp(0.2, 0.07, press), 0.25);
+  },
+  // Throws grain up, so that the wind takes the chaff.
+  winnow(time) {
+    const lift = strike(time + Math.PI);
+    brace(0.07);
+    pose.hip.y = 0.36;
+    pose.bend = lerp(0.75, -0.02, lift);
+    pose.nod = lerp(-0.1, -0.3, lift);
+    handA.set(-0.08, lerp(0.17, 0.74, lift), lerp(0.24, 0.17, lift));
+    handB.set(0.08, lerp(0.17, 0.74, lift), lerp(0.24, 0.17, lift));
+    hold("winnowFan", handA.x, handA.y, handA.z, 0.1, lerp(-0.5, 0.9, lift), 0.6);
+    hold("winnowFan", handB.x, handB.y, handB.z, -0.1, lerp(-0.5, 0.9, lift), 0.6);
+  },
+  // Pulls the thin end of the shaduf down to the water and lets the weight bring it up.
+  shaduf(time) {
+    const down = (1 + Math.sin(time * 0.5)) / 2;
+    brace(0.06);
+    pose.bend = lerp(0, 0.6, down);
+    pose.nod = -0.1;
+    handA.set(-0.03, lerp(0.72, 0.2, down), 0.2);
+    handB.set(0.03, lerp(0.63, 0.12, down), 0.2);
+  },
+  // Throws a net, and pulls it in hand over hand.
+  cast(time) {
+    const share = (((time / 14) % 1) + 1) % 1;
+    const thrown = smooth(share / 0.1) * (1 - smooth((share - 0.2) / 0.15));
+    const pull = Math.sin(time * 1.6) * 0.08 * (share > 0.35 ? 1 : 0);
+    brace(0.07);
+    pose.bend = lerp(0.35, 0.1, thrown);
+    pose.twist = lerp(0.35, -0.3, thrown);
+    handA.set(-0.08, lerp(0.38, 0.62, thrown), 0.18 + pull);
+    handB.set(0.08, lerp(0.38, 0.66, thrown), 0.18 - pull);
+  },
+  // Sits with crossed legs and writes on the roll in their lap.
+  write(time) {
+    jobs.sit(time);
+    pose.bend = 0.2;
+    pose.nod = 0.25;
+    handA.set(-0.06, 0.13, 0.13);
+    handB.set(0.03 + Math.sin(time * 1.7) * 0.03, 0.16, 0.14);
+    hold("scroll", 0, 0.115, 0.13);
+  },
+  // Talks with their hands.
+  talk(time) {
+    pose.nod = Math.sin(time * 0.7) * 0.08;
+    pose.twist = Math.sin(time * 0.3) * 0.15;
+    handB.set(0.13, 0.42 + Math.max(0, Math.sin(time * 0.8)) * 0.14, 0.13);
+  },
   watch() {},
   shadeEyes() {
     pose.nod = -0.08;
@@ -249,6 +322,20 @@ export function walkPose(phase, amount, tool, time = 0) {
     hold("seedBag", -0.075, 0.4, 0.075);
     handA.set(-0.1, 0.4, 0.09);
     handB.set(lerp(-0.02, 0.22, cast), lerp(0.43, 0.5, cast), lerp(0.13, 0.17, cast));
+  } else if (tool === "plough") {
+    // Leans on the handles behind the cows.
+    pose.bend = 0.42;
+    handA.set(-0.06, 0.33, 0.2);
+    handB.set(0.06, 0.33, 0.2);
+  } else if (tool === "haul") {
+    // Leans into a rope over the shoulder.
+    pose.bend = 0.62;
+    pose.nod = -0.35;
+    handA.set(-0.05, 0.5, 0.2);
+    handB.set(0.04, 0.44, 0.13);
+  } else if (tool === "stick") {
+    handB.set(0.15, 0.4, 0.09 + Math.sin(phase) * 0.03);
+    hold("stick", 0.15, 0.4, handB.z, 0, 1, 0.2);
   } else if (tool === "spear") {
     handB.set(0.15, 0.42, 0.07);
     hold("spear", 0.15, 0.42, 0.07, 0, 1, 0.12);

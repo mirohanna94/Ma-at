@@ -14,11 +14,12 @@ import { WORKPLACES } from "../text/places.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
+import { playerDid } from "./lesson-steps.js";
 import { clearLandNews, lookAtLand, watchLandFromBarge } from "./land-news.js";
 import { placeTags } from "./map-tags.js";
 import { personFor } from "./people.js";
 import { endReign } from "./reign-end.js";
-import { sailHome } from "./sailing.js";
+import { sailHome, sailInScene } from "./sailing.js";
 import { saveGame } from "./saves.js";
 import { busy, setBusy } from "./session.js";
 import { openSheet } from "./sheets.js";
@@ -26,12 +27,12 @@ import { refreshWorkers } from "./workers-sheet.js";
 
 export let senetTable = null;
 
-async function playBattle(scene) {
+export async function playBattle(scene) {
   await showDialog({
     ...scene,
     opts: [
       {
-        t: scene.practice ? "Sit down and play." : "Sound the horns.",
+        t: scene.go || (scene.practice ? "Sit down and play." : "Sound the horns."),
         f: () => null,
       },
     ],
@@ -66,6 +67,14 @@ export async function runQueue() {
       await chooseSite(next);
       continue;
     }
+    if (next.kind === "sail") {
+      if (next.reign === state.reign) {
+        await sailInScene(next.city);
+        setBusy(true);
+        await showDialog(next.arrive());
+      }
+      continue;
+    }
     if (next.kind === "end") {
       await endReign();
       continue;
@@ -81,6 +90,7 @@ export async function runQueue() {
   }
   refreshHud();
   saveGame();
+  playerDid(state.childhood?.next === "go" ? "season" : "visit");
 }
 
 export function setUpTurnButtons() {

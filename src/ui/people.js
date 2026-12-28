@@ -1,5 +1,7 @@
 // How each person looks and what they are called on screen.
 import { COURT_LOOKS } from "../art/faces.js";
+import { CHILDHOOD_COURT } from "../events/as-a-child.js";
+import { childhoodPerson } from "../rules/childhood.js";
 import { findPerson } from "../rules/people-lookup.js";
 import { inTheirNames } from "../rules/people-names.js";
 import { state } from "../rules/state.js";
@@ -28,6 +30,9 @@ export function childLook(child) {
 }
 
 export function kingLook() {
+  if (state.childhood) {
+    return childLook({ age: state.childhood.age });
+  }
   return {
     hat: state.king.f ? "crownf" : "nemes",
     skin: state.king.from === "took" && state.newHouse === "army" ? "#c98e5e" : "#a8683c",
@@ -41,7 +46,7 @@ export function say(text) {
 }
 
 export function personFor(who) {
-  const person = findPerson(who);
+  const person = childhoodPerson(who) || findPerson(who);
   if (person) {
     return person;
   }
@@ -111,6 +116,9 @@ export function personFor(who) {
 }
 
 export function courtOrder() {
+  if (state.childhood) {
+    return CHILDHOOD_COURT;
+  }
   return [
     "priest",
     "general",
