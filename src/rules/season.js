@@ -2,6 +2,7 @@
 import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
+import { settlementsSendSomebody } from "../events/settlement-visitors.js";
 import { drawEvent } from "../events/events.js";
 import { lettersArrive } from "../events/journeys.js";
 import { invasionPassesSeason } from "../invasion/march.js";
@@ -14,6 +15,7 @@ import { catPassesSeason } from "./cat.js";
 import { crewsPassSeason } from "./crews.js";
 import { childrenGrowUp } from "./deaths.js";
 import { deathsThisYear } from "./characters.js";
+import { keepSeasonQuiet } from "./childhood.js";
 import { childrenPassSeason } from "./children.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
@@ -291,6 +293,10 @@ export function passSeason() {
       note("The quays brought in " + quays + " gold.");
     }
   }
+  if (state.childhood) {
+    keepSeasonQuiet();
+    return state;
+  }
   riverPasses(state.last[(state.season + 2) % 3].canals || 0);
   if (
     state.wantBuild ||
@@ -330,6 +336,7 @@ function seasonHappenings() {
   medjayPassSeason();
   grownChildrenPassSeason();
   catPassesSeason();
+  settlementsSendSomebody();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }

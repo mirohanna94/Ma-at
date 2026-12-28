@@ -76,7 +76,7 @@ export function askForOath() {
     mood: "calm",
     text:
       (state.reign === 1
-        ? "The last Ramesses is in his tomb and the Two Lands are yours, or half of them are. "
+        ? "Your father is in his tomb, and nobody after him will be called Ramesses. The Two Lands are yours, or half of them are. "
         : "The old pharaoh is in the west. ") +
       "The crowns are on your head, " +
       king.n +

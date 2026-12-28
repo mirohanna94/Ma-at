@@ -1,6 +1,7 @@
 // What the map says has changed on the land at the end of a season.
 import { CITIES } from "./cities.js";
 import { CITY_GROWTH_NEWS } from "./city-growth.js";
+import { SETTLEMENT_NEWS } from "./settlements.js";
 
 export const FIELD_LANDS = {
   delta: "the Delta",
@@ -86,4 +87,6 @@ export const LAND_NEWS = {
     (size < 20 ? " has spilled past its walls" : size < 32 ? " has new streets" : " is a great city now"),
   cityShrinks: (index) => "People are leaving " + CITIES[index].n,
   ...CITY_GROWTH_NEWS,
+  townLandmark: (words) => words,
+  ...SETTLEMENT_NEWS,
 };

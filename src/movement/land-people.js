@@ -23,11 +23,11 @@ const WORK = [
 ];
 const TOO_FAR_TO_SEE = 62;
 
-const inView = (x) => view.d < TOO_FAR_TO_SEE && Math.abs(x - view.x) < view.d * 0.42 + 2;
+export const inView = (x) => view.d < TOO_FAR_TO_SEE && Math.abs(x - view.x) < view.d * 0.42 + 2;
 
 let lift = 0.03;
 
-function drawAt(x, z, turn, pose, number) {
+export function drawAt(x, z, turn, pose, number) {
   stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)), z);
   stamp.rotation.set(0, turn, 0);
   stamp.scale.setScalar(SIZE * (0.94 + unevenness(number, 1) * 0.1));
@@ -35,7 +35,7 @@ function drawAt(x, z, turn, pose, number) {
   drawPerson(stamp.matrix, pose, hairOf(number));
 }
 
-function drawWalker(fromX, fromZ, toX, toZ, time, number, load) {
+export function drawWalker(fromX, fromZ, toX, toZ, time, number, load) {
   const phase = time * 0.32 + number * 2.3;
   const travelled = (Math.sin(phase) + 1) / 2;
   const forward = Math.cos(phase);

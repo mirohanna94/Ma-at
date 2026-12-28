@@ -2,6 +2,7 @@
 // Nothing here changes the numbers of the game: it only decides what the map shows (src/art/living-land.js).
 import { clamp } from "../lib/maths.js";
 import { cityBuildsForItself } from "./city-growth.js";
+import { settlementsPassSeason } from "./settlements.js";
 import { state } from "./state.js";
 import { FIELD_LANDS, LAND_NEWS } from "../text/land.js";
 import { WORKPLACES } from "../text/places.js";
@@ -28,6 +29,8 @@ const BAD_NEWS = [
   "masonsGone",
   "cityShrinks",
   "pharaohFallen",
+  "townFades",
+  "townEmpty",
 ];
 
 const countPassed = (steps, value) => steps.filter((step) => value >= step).length;
@@ -279,6 +282,7 @@ function rememberWork(where, season) {
   craftsPassSeason(where, report);
   townsPassSeason(where, report);
   citiesPassSeason(report);
+  settlementsPassSeason(MOST_FARMS, report);
   state.land.news = news.sort((one, other) => other.w - one.w).slice(0, 6);
 }
 

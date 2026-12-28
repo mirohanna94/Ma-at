@@ -19,6 +19,7 @@ import { sound } from "../sound/music.js";
 import { inUnits } from "../text/amounts.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { refreshHud, yieldText } from "./hud.js";
+import { playerDid } from "./lesson-steps.js";
 import { personFor, say, TITLES } from "./people.js";
 import { saveGame } from "./saves.js";
 import { busy } from "./session.js";
@@ -184,5 +185,6 @@ export function setUpWorkersSheet() {
     openSheet(null);
     refreshHud();
     saveGame();
+    playerDid("workers");
   };
 }
