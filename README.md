@@ -28,6 +28,7 @@ serves that branch at the address above. So only merge into `main` what is ready
 | Words, names, cities, oaths   | `src/text/`             | Text and lists, almost no logic                                                        |
 | What can happen to the player | `src/events/`           | Events, scenes with the children, audiences, city visits, journeys, going out at night |
 | How the game works            | `src/rules/`            | Workers, seasons, factions, family, war, the river, the end of a reign                 |
+| Gods, priests and faith       | `src/gods/`             | How cities keep or lose their god, and the long scenes about it                        |
 | Where places are              | `src/map/`              | The river, cities, building sites and workplaces                                       |
 | How the map looks             | `src/art/`              | The 3D models, colours, water, fields and faces                                        |
 | How things move               | `src/movement/`         | People walking, boats, the barge, the camera                                           |
