@@ -84,6 +84,19 @@ month it comes `at`, the `reign` and the `facts` it needs, and `guests` holds pe
 | `recent` | The last two kinds that came up                                                                                                                                                                                                                                                                |
 | `plots`  | Plots in the cities: `place` which city, `scheme`, `culprit`, `suspects`, `looks` what can be noticed, `saw` and `liar` for the witnesses, `visits`, `left` months before it goes off, `over` how it ended                                                                                     |
 
+## Gods
+
+`faith` is missing in older saves, and is made when it's first needed. The rules are in `src/gods/faith.js`.
+
+| Name            | Meaning                                                                                                                                                                                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cities[]`      | One for each city: `god` the number of the city its god comes from, `tr` its priest's sliders, `follow` how many hold to the god (0 to 100), `n` and `hat` a priest who replaced the first, `turned` the turn it last changed its god, `shares` a god who shares the temple |
+| `cities[].came` | People from another temple, if there are any: `from` which city, `share` how many they've won over, `told` how many signs the log has given                                                                                                                                 |
+| `statue`        | The broken statue: `way` it was settled, `king` and `reign` whose name was put on it, and the facts of that scene                                                                                                                                                           |
+| `quiet`         | The turn before which no other scene about a god comes up. `asked` and `accused` are the turns of the last two kinds                                                                                                                                                        |
+
+A story waiting in `later` can hold a second person in `facts.otherGuest`.
+
 ## Feelings
 
 `feel` is missing in saves made before it existed, and is emptied when a new reign begins. Loyalty itself is still in

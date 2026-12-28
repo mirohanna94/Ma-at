@@ -1,4 +1,6 @@
 // The gods of the cities, their priests and temple visits.
+import { askWhoComes } from "../gods/temple-talk.js";
+import { godFrom, homeOfGod, templeWasGiven } from "../gods/faith.js";
 import { clamp } from "../lib/maths.js";
 import { note, shiftLoyalty } from "./chronicle.js";
 import { answer, writeInBook } from "./family.js";
@@ -7,11 +9,11 @@ import { cheerEveryone, clearHeir, pleaseCity } from "./moods.js";
 import { randInt, random } from "./random.js";
 import { state } from "./state.js";
 import { CITIES } from "../text/cities.js";
-import { CITY_GODS, PRIESTS } from "../text/gods.js";
+import { PRIESTS } from "../text/gods.js";
 import { templeWall } from "../text/walls.js";
 
 export function godOf(cityIndex) {
-  return CITY_GODS[CITIES[cityIndex].id];
+  return godFrom(homeOfGod(cityIndex));
 }
 
 export function angriestCity() {
@@ -24,13 +26,13 @@ export function angriestCity() {
 
 export function priestOf(cityIndex) {
   const place = CITIES[cityIndex];
-  const city = state.cities[cityIndex];
   if (cityIndex === 4 && state.wife) {
     return state.wife;
   }
-  const priest = PRIESTS[place.id];
+  const newcomer = state.faith?.cities[cityIndex];
+  const priest = newcomer?.n ? newcomer : { ...PRIESTS[place.id] };
   return {
-    n: city.holy || priest.n,
+    n: priest.n,
     r: cityIndex === 4 ? "God’s Wife of Amun" : "For " + godOf(cityIndex).g + ", at " + place.n,
     look: {
       hat: priest.hat,
@@ -101,6 +103,7 @@ export function visitTemple(cityIndex) {
     city.god = clamp(city.god + x, 0, 100);
     city.fed = state.turn;
     city.given = amount;
+    templeWasGiven(cityIndex, amount);
     oathProgress("offer");
     pleaseCity(cityIndex, x * 0.35);
     if (isThebes) {
@@ -271,6 +274,7 @@ export function visitTemple(cityIndex) {
         ),
     });
   }
+  parts.push(askWhoComes(cityIndex));
   parts.push({
     t: "Back to the boat.",
     f: () => null,

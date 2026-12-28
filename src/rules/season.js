@@ -4,6 +4,8 @@ import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
 import { drawEvent } from "../events/events.js";
 import { lettersArrive } from "../events/journeys.js";
+import { faithPassSeason } from "../gods/faith.js";
+import { faithIsAsked } from "../gods/scenes.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
@@ -199,6 +201,7 @@ export function passSeason() {
   staffPassSeason();
   turnedPriestActs();
   godsPassSeason();
+  faithPassSeason();
   caravansReturn();
   inventionsCome();
   for (const faction of FACTIONS) {
@@ -326,6 +329,7 @@ function seasonHappenings() {
   medjayPassSeason();
   grownChildrenPassSeason();
   catPassesSeason();
+  faithIsAsked();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }
