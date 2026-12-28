@@ -24,6 +24,7 @@ export function showPage(title, paragraphs, button, verdict) {
             names: "You had every name of the dead read out to you.",
             humble: "You built with what you had.",
             left: "You left a dead man his name.",
+            restored: "You gave your forebears’ walls their colours back.",
             gave: "You let the governors keep more than you had to.",
             prayed: "You sat on the temple floor and were nobody’s king.",
             dug: "You dug for the men, and not for the gold.",

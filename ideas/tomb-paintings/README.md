@@ -14,6 +14,11 @@ source page, licence and suggested use of each one. All come from the Metropolit
 - Scenes look etched into the game's own wall, by editing the real picture.
 - New walls have full, fresh colour. Worn walls belong to old temples, seen when visiting other cities.
 - A wall the player builds fades a little with each heir.
+- You can pay the scribes to restore the faded paintings on your forebears' buildings. It costs 2 gold after one reign, 3
+  after two and 4 after that (`src/rules/forebears.js`).
+- Or you can turn on them: cut out the name and carve yours, hack out the faces and the name for the gold, or pull the
+  building down for the stone. Each one brings something now, costs you with the family, and is weighed against your heart.
+  A later king can pay 5 gold to carve a hacked wall again. The idea is approved, the prices and words are a first try.
 
 `carved/` holds the first samples: `new-and-old-wall.jpg`, `old-temple-wall-thebes.jpg` and `masons-in-dialogue.jpg`.
 They were replaced by the pictures in `public/walls/`.

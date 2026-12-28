@@ -22,6 +22,9 @@ people's games. Many are short. This is what they mean.
 | `sick`, `know`, `study`           | The plague, what the scholars have found, and what they are working on                       |
 | `caravan`                         | The caravan that is out                                                                      |
 
+A building in `built` has `type`, `at`, `king` and `r` (who built it, in which reign), `cut` if the name on it was cut out
+and replaced, `restored` if its paintings were, and `hacked` if the faces and name were hacked out (`k` which king, `r` in which reign).
+
 ## The court
 
 | Name                               | Meaning                                                                                                                                                                                          |

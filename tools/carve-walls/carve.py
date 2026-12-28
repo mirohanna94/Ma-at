@@ -12,6 +12,33 @@ def load(path,W,box=None):
     im=cv2.imread(path)
     if box: h,w=im.shape[:2];im=im[int(box[1]*h):int(box[3]*h),int(box[0]*w):int(box[2]*w)]
     return cv2.resize(im,(W,round(im.shape[0]*W/im.shape[1])),interpolation=cv2.INTER_AREA)
+def hacked(ht,fig,N,big,res,stone):
+    # A later king's men went over the figures with chisels. The outline is left, and scraps of the old paint.
+    H,W=fig.shape;r=np.random.default_rng(7)
+    # the faces and names, up high, went first
+    high=.3*np.clip(1.5-2.2*np.linspace(0,1,H),0,1)[:,None]
+    m=np.clip((cv2.erode(fig,np.ones((5,5)))-.5)*2,0,1)*np.clip((.66+high-(N*.45+big*.55))/.06,0,1)
+    m=cv2.GaussianBlur(m.astype(np.float32),(0,0),2)
+    pits=np.zeros((H,W),np.float32)
+    ys,xs=np.nonzero(m>.3)
+    if len(ys)==0:return res['worn2']
+    n=len(ys)//150
+    for i in r.integers(0,len(ys),n):
+        # short blows, most of them slanting the same way
+        a=np.deg2rad(r.normal(58,16));q=r.uniform(9,22);d=r.uniform(.45,1)
+        x,y=int(xs[i]),int(ys[i]);x2,y2=int(x+np.cos(a)*q),int(y+np.sin(a)*q)
+        layer=pits[max(0,y-30):y+50,max(0,x-40):x+50]
+        o=(max(0,x-40),max(0,y-30));b=np.zeros_like(layer)
+        cv2.line(b,(x-o[0],y-o[1]),(x2-o[0],y2-o[1]),d,int(r.integers(4,9)),cv2.LINE_AA)
+        np.maximum(layer,b,out=layer)
+    pits=cv2.GaussianBlur(pits,(0,0),1.3)
+    h2=-8-7*pits+(N-.5)*6
+    gx=cv2.Sobel(h2.astype(np.float32),cv2.CV_32F,1,0,ksize=3)/8;gy=cv2.Sobel(h2.astype(np.float32),cv2.CV_32F,0,1,ksize=3)/8
+    L=np.array([-.45,-.62,.64]);L/=np.linalg.norm(L)
+    sh=np.clip((-gx*L[0]-gy*L[1]+L[2])/np.sqrt(gx*gx+gy*gy+1)/L[2],.45,1.45)
+    # fresh-cut stone is paler than the weathered face
+    raw=stone*np.array([1.04,1.05,1.05])*sh[...,None]*(1-.12*pits[...,None])
+    return res['worn2']*(1-m[...,None])+raw*m[...,None]
 def carve(im,out,tol=17,line=9,pad=90,scale=1.0,seedpts=None,bg=None,padx=None,padb=None,auto=0.0,only=None):
     h,w=im.shape[:2]
     sm=cv2.bilateralFilter(im,9,28,7);sm=cv2.bilateralFilter(sm,9,24,7)
@@ -95,6 +122,7 @@ def carve(im,out,tol=17,line=9,pad=90,scale=1.0,seedpts=None,bg=None,padx=None,p
         x=paint(o,np.maximum(fig*w*((.75-.5*A)+(.25+.5*A)*ed)*(.97-.17*A),lnp*w*(.85-.5*A)))
         x=x*(1-np.array([.42,.33,.26])*grime*.55*A)*(1-.22*top*A)
         res[nme]=lit(x)*(1-np.array([.07,.05,.04])*A)
+    if not only or 'hacked' in only:res['hacked']=hacked(ht,fig,N,big,res,t)
     for nme,x in res.items():
       if not only or nme in only: cv2.imwrite(f'{out}-{nme}.png',(np.clip(x,0,1)*255).astype(np.uint8))
     0 and cv2.imwrite(f'{out}-mask.png',np.clip(fig*140+lines*115,0,255).astype(np.uint8))

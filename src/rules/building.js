@@ -75,12 +75,17 @@ function askWhereToBuild(type) {
   state.q.unshift(state.q.pop());
 }
 
+// Under half of the stone comes back.
+export function stoneFrom(building) {
+  return Math.round(buildingCost(building.type, SITE_BY_ID[building.at]) * 0.45);
+}
+
 export function pullDown(index) {
   const building = state.built[index];
   if (!building) {
     return 0;
   }
-  const stoneBack = Math.round(buildingCost(building.type, SITE_BY_ID[building.at]) * 0.45);
+  const stoneBack = stoneFrom(building);
   state.built.splice(index, 1);
   state.stone += stoneBack;
   recordDeed("strip");

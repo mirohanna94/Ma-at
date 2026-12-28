@@ -3,9 +3,10 @@ import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
 import { visitCity } from "../events/city-visits.js";
 import { byId, make } from "../lib/dom.js";
-import { BUILDING_COSTS, SITE_BY_ID } from "../map/sites.js";
+import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
-import { pullDown } from "../rules/building.js";
+import { pullDown, stoneFrom } from "../rules/building.js";
+import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { siteHasWater } from "../rules/river.js";
 import { standWith } from "../rules/stand.js";
 import { state } from "../rules/state.js";
@@ -13,7 +14,7 @@ import { workRate } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
-import { buildingWall } from "../text/walls.js";
+import { buildingWall, wallFading } from "../text/walls.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { personFor } from "./people.js";
@@ -121,29 +122,6 @@ export function showBuildingInfo(building, index, x, y) {
   const site = SITE_BY_ID[building.at];
   const infoEl = byId("info");
   const kind = BUILDINGS[building.type];
-  const stoneBack = Math.round(
-    (BUILDING_COSTS[building.type].c +
-      (building.type === "obelisks" ? Math.round((25 - site.x) / 6) : 0) +
-      (site.more || 0)) *
-      0.45,
-  );
-  const button = make("button", "goto", "Pull it down for the stone");
-  button.type = "button";
-  button.append(make("small", "", "Brings " + stoneBack + " stone"));
-  let refused = 0;
-  button.onclick = () => {
-    if (!busy) {
-      if (!refused) {
-        refused = 1;
-        button.firstChild.textContent = "Yes. Pull it down";
-        return;
-      }
-      infoEl.hidden = true;
-      pullDown(index);
-      sound.sfx("heavy");
-      refreshHud();
-    }
-  };
   infoEl.replaceChildren(
     wallPicture(buildingWall(building, state.reign)),
     make("h3", "", kind.n),
@@ -152,13 +130,12 @@ export function showBuildingInfo(building, index, x, y) {
       "",
       site.n +
         ". " +
-        (building.cut
+        (building.cut && !building.hacked
           ? "It has " + building.king + "’s name on it, over somebody else’s."
           : building.r === state.reign
             ? "You built it."
-            : "Built by " +
-              building.king +
-              ", in the " +
+            : (building.hacked ? "Built" : "Built by " + building.king + ",") +
+              " in the " +
               ["", "first", "second", "third", "fourth"][building.r] +
               " reign."),
     ),
@@ -175,9 +152,57 @@ export function showBuildingInfo(building, index, x, y) {
       : building.type === "fort"
         ? [make("div", "", "The army fights better for it.")]
         : []),
-    button,
+    ...wallHistory(building),
+    buildingButton(building, index),
   );
   placePopup(infoEl, x, y);
+}
+
+// Your own buildings can only be pulled down. For a forebear's, the scribe asks what you want done.
+function buildingButton(building, index) {
+  if (isForebears(building)) {
+    const button = make("button", "goto", "Decide what happens to it");
+    button.type = "button";
+    button.onclick = () => {
+      if (!busy) {
+        byId("info").hidden = true;
+        sound.sfx("page");
+        showDialog(askAboutForebear(building)).then(runQueue);
+      }
+    };
+    return button;
+  }
+  const button = make("button", "goto", "Pull it down for the stone");
+  button.type = "button";
+  button.append(make("small", "", "Brings " + stoneFrom(building) + " stone"));
+  let refused = 0;
+  button.onclick = () => {
+    if (!busy) {
+      if (!refused) {
+        refused = 1;
+        button.firstChild.textContent = "Yes. Pull it down";
+        return;
+      }
+      byId("info").hidden = true;
+      pullDown(index);
+      sound.sfx("heavy");
+      refreshHud();
+    }
+  };
+  return button;
+}
+
+// What has been done to the walls since they were painted.
+function wallHistory(building) {
+  if (building.hacked) {
+    return [
+      make("div", "ill", "The faces and the name are gone. " + building.hacked.k + " had them hacked out."),
+    ];
+  }
+  if (wallFading(building, state.reign)) {
+    return [make("div", "", "Its paintings are fading.")];
+  }
+  return building.restored ? [make("div", "", building.restored.k + " had its paintings restored.")] : [];
 }
 
 export function showPlaceInfo(place, x, y) {

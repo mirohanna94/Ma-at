@@ -76,7 +76,7 @@ def make(job):
     out = os.path.join(folder, name)
     carve.carve(scene, out, tol=tolerance, pad=top, padb=spare - top, padx=(CW - scene_width) // 2,
                 scale=2.0, line=11, **options)
-    for age in ("bare", "fresh", "worn1", "worn2", "old"):
+    for age in ("bare", "fresh", "worn1", "worn2", "old", "hacked"):
         big = cv2.imread(f"{out}-{age}.png")
         os.remove(f"{out}-{age}.png")
         cv2.imwrite(f"{out}-{age}.webp", cv2.resize(big, (CW // 2, CH // 2), interpolation=cv2.INTER_AREA),

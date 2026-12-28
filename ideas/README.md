@@ -29,6 +29,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
   personality takes over.
 - Art starts from real pictures that are free to use, edited to fit. Avoid art made by AI.
 - Newly made walls have full, fresh colour. Old temples are worn, and your own walls fade with each heir.
+  You can pay the scribes to restore them, or deface them: take the name, hack out the faces, or use the stone.
 - Ordinary senet is for playing at home with the children. War gets a game of its own.
 - No camels, and nothing on screen that hints how many reigns the game lasts.
 

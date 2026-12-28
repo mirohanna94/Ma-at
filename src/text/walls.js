@@ -29,7 +29,13 @@ export function templeWall(cityId) {
   return TEMPLE_WALLS[cityId];
 }
 
+// How far a building's paintings have faded: 0 is bright, 3 is nearly gone. Restoring them starts the count again.
+export function wallFading(building, reign) {
+  const painted = building.restored ? building.restored.r : building.r;
+  return Math.max(0, Math.min(AGES.length - 1, reign - painted));
+}
+
 export function buildingWall(building, reign) {
-  const age = Math.max(0, Math.min(AGES.length - 1, reign - building.r));
-  return BUILDING_WALLS[building.type] + "-" + AGES[age];
+  const look = building.hacked ? "hacked" : AGES[wallFading(building, reign)];
+  return BUILDING_WALLS[building.type] + "-" + look;
 }
