@@ -1,5 +1,6 @@
 // What happens when you call an official or a child in to talk.
 import { ask, enough } from "./asking.js";
+import { hearLater } from "./hear-later.js";
 import { childrenAtHome } from "./events.js";
 import { sendOnJourney } from "./journeys.js";
 import { clamp } from "../lib/maths.js";
@@ -154,6 +155,7 @@ export function visit(who) {
           shiftLoyalty("priests", 15);
           state.cities[4].god = clamp(state.cities[4].god + 6, 0, 100);
           oathProgress("offer");
+          hearLater("table-door", [1, 3]);
           return {
             mood: "pleased",
             text: "We laid out the bread and the beer, Pharaoh, and the geese, and four lengths of good cloth, and when we lit the fire the smoke went straight up. I’ve seen it lie along the ground like a dog that doesn’t want to be called, so I was glad.",
@@ -259,6 +261,7 @@ export function visit(who) {
           state.training = clamp(state.training + 0.18, 0, 1);
           shiftLoyalty("army", 13);
           state.king.tr[0] = clamp(state.king.tr[0] - 1, 0, 3);
+          hearLater("pentu-arm", [1, 3]);
           return {
             mood: "pleased",
             text: "I’ll be honest with you, Pharaoh, because there were four hundred witnesses. You were terrible with the bow. But you stayed out in the sun until you’d hit the thing, and you carried your own water, and I heard them telling the ones who’d been on guard about it. They’ll follow somebody who misses and goes on trying.",
@@ -332,6 +335,7 @@ export function visit(who) {
           if (poorFlood) {
             recordDeed("greed");
           }
+          hearLater("grain-asked", [2, 4]);
           return {
             mood: poorFlood ? "angry" : "hurt",
             text: poorFlood
@@ -391,6 +395,7 @@ export function visit(who) {
         f: () => {
           shiftLoyalty("gov", 8);
           state.dyke = clamp(state.dyke + 0.12, 0, 1);
+          hearLater("sluice-night", [3, 6]);
           return {
             mood: "calm",
             text: "I don’t remember being asked that before, great lord. They need rope, and they need buckets, because they’ve been mending both with grass. And I’d be easier in my mind if somebody who understood such things would look at the sluice at Hardai, since there are three villages underneath it.",
@@ -531,6 +536,7 @@ export function visit(who) {
         t: "Sit with me. No crowns.",
         f: () => {
           shiftLoyalty("family", 14);
+          hearLater("queen-heron", [1, 3]);
           return {
             mood: "pleased",
             text: "You haven’t sat down in here without wanting something for longer than I like to count. Put your feet up. You used to make me laugh so much that people would knock on the wall, do you remember that? You’d never have thought then that somebody would write down everything that you said.",
@@ -713,6 +719,7 @@ export function visit(who) {
           shiftLoyalty("gov", 5);
           shiftLoyalty("family", 3);
           recordDeed("just", 1);
+          hearLater("weights-found", [1, 3]);
           return {
             mood: "pleased",
             text: "I’ll go round them all, my lord, and I’ll begin by weighing the weights. People check the grain, and they check each other, and hardly anybody thinks to check the stone on the other side of the scale. I found one once that had been hollowed out and filled with wax.",
@@ -983,6 +990,9 @@ function whoToFollow(fits) {
   };
 }
 
+const plotterName = (faction) =>
+  faction === "family" ? "somebody in your own house" : COURT[FACTION_LEADER[faction]].n;
+
 function seize(faction) {
   const faction2 = state.fac[faction];
   const worthIt = faction2.plot > 22;
@@ -1048,6 +1058,7 @@ function seize(faction) {
     faction2.L = 50;
     FACTIONS.filter((faction3) => faction3 !== faction).forEach((faction3) => shiftLoyalty(faction3, 3));
     note("You broke a plot before it broke you.", "good");
+    hearLater("seized-right", [1, 3], { name: plotterName(faction) });
     return {
       mood: "calm",
       text: "It’s been done, Pharaoh. I’d expected them to shout, or to say that there’d been a mistake, and they only asked whether they might put on their sandals. I believe that they’d been waiting for us every night for weeks, and that they’ll sleep better now.",
@@ -1057,6 +1068,9 @@ function seize(faction) {
   faction2.L = clamp(faction2.L - 24, 0, 100);
   faction2.amb = Math.min(1.6, faction2.amb + 0.25);
   FACTIONS.filter((faction3) => faction3 !== faction).forEach((faction3) => shiftLoyalty(faction3, -9));
+  hearLater("seized-wrong", [1, 2], {
+    house: faction === "family" ? "in your own house" : "at " + plotterName(faction) + "’s house",
+  });
   return {
     mood: "hurt",
     text: "We searched everywhere, Pharaoh, and we took up the floor, and we found nothing at all, because I don’t believe that there was ever anything to find. We’ve had to let them go. A great many people were standing in the street by that time, and they all saw us putting the floor back.",
@@ -1084,6 +1098,7 @@ function whatToDo(faction) {
                 plotters.plot = Math.max(12, plotters.plot - 18);
                 plotters.exposed = 0;
                 plotters.L = clamp(plotters.L - 5, 0, 100);
+                hearLater("warned-plotters", [1, 2], { name: plotterName(faction) });
               },
             },
           ),

@@ -1,6 +1,7 @@
 // Plots in the cities. Somebody is up to something, and four people could be behind it. Each witness noticed one thing
 // about whoever it was, and one witness may be lying. Left alone, the plot goes off.
 import { newNoble } from "../rules/characters.js";
+import { hearLater, keepFace } from "../events/hear-later.js";
 import { queueScene } from "../rules/chronicle.js";
 import { clamp } from "../lib/maths.js";
 import { doDeed } from "../rules/feelings.js";
@@ -191,6 +192,15 @@ function changeCity(cityIndex, change) {
   }
 }
 
+// What is remembered of the plot when somebody comes back about it, and who comes.
+const factsOf = (plot) => ({
+  city: plot.place,
+  place: plot.parts.city,
+  culprit: nameOf(plot, plot.culprit),
+});
+const faceOf = (plot, role) =>
+  keepFace(role === "leader" ? { ...state.cities[plot.place].noble } : plot.people[role]);
+
 // The plot, with somebody in it who can be named in what is said.
 const naming = (plot, word, role) => ({ ...plot, parts: { ...plot.parts, [word]: nameOf(plot, role) } });
 
@@ -204,6 +214,13 @@ function settleCaught(plot, choice) {
   changeCity(plot.place, city);
   doDeed(fill(named, did), tags);
   plot.over = choice;
+  if (choice === "trial") {
+    hearLater("plot-mother", [1, 3], factsOf(plot));
+  } else if (choice === "leave") {
+    hearLater("plot-byblos", [4, 8], { ...factsOf(plot), guest: faceOf(plot, plot.culprit) });
+  } else {
+    hearLater("plot-deal", [2, 5], factsOf(plot));
+  }
   if (plot.culprit === "leader" && !keeps) {
     // The city needs somebody new, but the one leaving still has the last word.
     const last = {
@@ -231,11 +248,15 @@ export function accuse(plot, role) {
       who,
       mood: "hurt",
       text: words(plot, "wrong", WRONG),
-      opts: Object.values(AFTER_WRONG).map(({ t, did, tags, city, text }) => ({
+      opts: Object.entries(AFTER_WRONG).map(([choice, { t, did, tags, city, text }]) => ({
         t,
         f: () => {
           doDeed(fill(named, did), tags);
           changeCity(plot.place, city);
+          hearLater(choice === "sorry" ? "plot-sorry" : "plot-watched", [2, 5], {
+            ...factsOf(plot),
+            guest: faceOf(plot, role),
+          });
           return { who, mood: "hurt", text };
         },
       })),
@@ -289,22 +310,29 @@ function goOff(plot) {
       ((plot.accused || []).length
         ? " It was " + name + " who did it, and it wasn’t anybody that we’d accused."
         : " Everybody there says that it was " + name + " who did it."),
-    opts: Object.values(TOO_LATE).map(({ t, sub = "", cost: price = {}, did, tags, city: change, text }) => ({
-      t: fill(named, t),
-      sub,
-      ok: () => Object.keys(price).every((key) => state[key] >= price[key]),
-      f: () => {
-        for (const key in price) {
-          state[key] -= price[key];
-        }
-        doDeed(fill(named, did), tags);
-        changeCity(plot.place, change);
-        if (did === TOO_LATE.seize.did && plot.culprit === "leader" && !state.cities[plot.place].dead) {
-          newNoble(plot.place);
-        }
-        return { who: "vizier", mood: "calm", text: fill(named, text) };
-      },
-    })),
+    opts: Object.entries(TOO_LATE).map(
+      ([choice, { t, sub = "", cost: price = {}, did, tags, city: change, text }]) => ({
+        t: fill(named, t),
+        sub,
+        ok: () => Object.keys(price).every((key) => state[key] >= price[key]),
+        f: () => {
+          for (const key in price) {
+            state[key] -= price[key];
+          }
+          doDeed(fill(named, did), tags);
+          changeCity(plot.place, change);
+          if (choice === "seize") {
+            hearLater("plot-mother", [1, 3], factsOf(plot));
+          } else if (plot.culprit !== "leader") {
+            hearLater(choice === "mend" ? "plot-mended" : "plot-nothing", [2, 5], factsOf(plot));
+          }
+          if (choice === "seize" && plot.culprit === "leader" && !state.cities[plot.place].dead) {
+            newNoble(plot.place);
+          }
+          return { who: "vizier", mood: "calm", text: fill(named, text) };
+        },
+      }),
+    ),
   });
 }
 

@@ -1,5 +1,6 @@
 // More events, mostly at court. They join the same draw as events.js.
 import { ask, enough } from "./asking.js";
+import { hearLater } from "./hear-later.js";
 import { clamp } from "../lib/maths.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { addLove, answer, writeInBook } from "../rules/family.js";
@@ -30,6 +31,7 @@ export const MORE_EVENTS = [
             fitWorkers();
             state.host += 0.5;
             doDeed("You let the harvest workers stay", { mercy: 1, bread: 1, old: -1 });
+            hearLater("stay-bakery", [1, 3]);
             return answer(
               "pleased",
               "I’ll go and tell her myself, great lord. She’d packed everything already, and I noticed that she’d left the oven until last, and that it was still warm.",
@@ -77,6 +79,7 @@ export const MORE_EVENTS = [
               mercy: -1,
               wealth: 1,
             });
+            hearLater("stay-unpaid", [8, 11]);
             return answer(
               "hurt",
               "I’ll do it, great lord, but they worked for that, and they were good at it. They’ll go home and tell everybody what happened to them here, and they’ve cousins in every harbour from here to Byblos. I don’t know whom we’ll ask next year.",
@@ -102,6 +105,7 @@ export const MORE_EVENTS = [
           f: () => {
             state.grain = Math.max(0, state.grain - 5);
             doDeed("You got the builders their beer the same night", { bread: 2, justice: 1 });
+            hearLater("beer-wall", [2, 4]);
             return answer(
               "pleased",
               "Then we’ll be back at the ropes in the morning, Pharaoh, as soon as it’s light. I’d ask you not to come and look at us before then. They’ve been waiting for eighteen days, and I don’t think that it’ll be a quiet night.",
@@ -138,6 +142,7 @@ export const MORE_EVENTS = [
               { bread: 2, justice: 1, old: -1 },
               { to: { folk: 3 } },
             );
+            hearLater("beer-wall", [2, 4]);
             return answer(
               "pleased",
               "Out of the palace, Pharaoh? None of us has ever had it. My uncle did once, at a burial, and he talked about it until it was his own turn. Is it stronger than beer? I’m only asking so that I can tell them how much to be careful.",
@@ -151,6 +156,7 @@ export const MORE_EVENTS = [
             if (state.site) {
               state.site.p = Math.max(0, state.site.p - 2);
             }
+            hearLater("beer-crooked", [2, 4]);
             return answer(
               "angry",
               "We’ll go back, Pharaoh, because you’ve told us to, and because we’ve got families. But you’ll find that the stone moves very slowly. It isn’t that we’ll be trying to be slow. It’s that nobody will be singing.",
@@ -198,6 +204,7 @@ export const MORE_EVENTS = [
             state.gold -= 2;
             state.cities[1].god = clamp(state.cities[1].god + 28, 0, 100);
             doDeed("You found the new Apis bull and buried the old one like a pharaoh", { gods: 2 });
+            hearLater("bull-boy", [1, 3]);
             return answer(
               "pleased",
               "We’ve found him, Pharaoh, on a farm with one wall, near Sais. He has the white mark on his forehead, and the mark on his back, and the double hairs in his tail. He kicked the high priest of Ptah in front of forty people, and they all wept for joy, and so did the high priest, although I think that was the kick.",
@@ -246,6 +253,7 @@ export const MORE_EVENTS = [
                 },
               },
             );
+            hearLater("bull-rain", [1, 3]);
             return answer(
               "hurt",
               "We’ve found one that has a white spot, Pharaoh, more or less, and it’s more or less in the right place. The rest of the marks were put on last night with a brush. I held the lamp. I’d ask you to pray that it doesn’t rain before the procession, and I’m not quite sure who one ought to pray to about that.",
@@ -273,6 +281,7 @@ export const MORE_EVENTS = [
               { justice: 2, old: -1 },
               { to: { folk: 3 } },
             );
+            hearLater("dark-sleeve", [1, 3]);
             return answer(
               "pleased",
               "I was watching from the steps, my lord. You didn’t say anything to them at all, and I believe that it was the right thing. You stood there and looked up, just as they were doing, and a woman beside you took hold of your sleeve without seeing whose it was. She was still holding it when the light came back.",
@@ -299,6 +308,7 @@ export const MORE_EVENTS = [
             recordDeed("lie");
             const honest = random() < 0.6;
             cheerEveryone(honest ? 4 : -6);
+            hearLater("dark-order", [1, 3]);
             return answer(
               honest ? "calm" : "afraid",
               honest
@@ -351,6 +361,7 @@ export const MORE_EVENTS = [
               );
             }
             recordDeed("mercy", 1);
+            hearLater("ghost-rope", [3, 6]);
             return answer(
               "calm",
               "He isn’t your brother, my lord. He sells rope at Sais, and he had the dog’s name from a cousin of the nurse’s. You asked him only one thing, which was what the river had been like that day, and he couldn’t go on with it. He wept, and you had them bring him a plate of goose. I haven’t written that part down.",
@@ -382,6 +393,7 @@ export const MORE_EVENTS = [
           f: () => {
             recordDeed("kill");
             shiftLoyalty("gov", -4);
+            hearLater("ghost-nurse", [1, 3]);
             return answer(
               "hurt",
               "It’s been dealt with, my lord. I wasn’t there. I’m told that he said the dog’s name again at the end, and called to it, as though it were somewhere behind the men. I don’t know why I’m telling you. I thought that one of us ought to have to remember it besides them.",
@@ -481,6 +493,7 @@ export const MORE_EVENTS = [
             f: () => {
               state.gold += 4;
               recordDeed("lie");
+              hearLater("babylon-letter", [4, 7]);
               return answer(
                 "pleased",
                 "I know which one you mean, Pharaoh, and I believe that she’ll do it very well. I had a word with her about it. She asked me how much the real one would have been given for clothes, and whether they’d expect her to be able to sing, and then she told me her price.",
@@ -528,6 +541,7 @@ export const MORE_EVENTS = [
               { mercy: 2, justice: 1, old: -1 },
               { to: { folk: 2 } },
             );
+            hearLater("poem-ending", [2, 4]);
             return answer(
               "pleased",
               "He read it to you with his eyes shut, Pharaoh, and he was so pale that I’d put a stool behind him. When you laughed, at the part about the cheese, he opened one of them. I don’t believe that he’d ever heard anybody laugh at it who wasn’t drunk.",
@@ -565,6 +579,7 @@ export const MORE_EVENTS = [
           f: () => {
             doDeed("You broke a poet’s pens", { mercy: -2, justice: -2 });
             recordDeed("scorn");
+            hearLater("poem-third", [1, 3]);
             return answer(
               "hurt",
               "We’ve done it, Pharaoh. He asked whether he might keep one of the pieces, and I didn’t see the harm. There’s a second poem already, and it was going round before he’d got home, so I don’t think that he can have written it. The mouse is a good deal smaller in this one.",
@@ -599,6 +614,7 @@ export const MORE_EVENTS = [
             state.nomine = 1;
             doDeed("You dug for the men and not for the gold", { mercy: 3, justice: 2, wealth: -1 });
             recordDeed("dug", 1);
+            hearLater("mine-nine", [1, 2]);
             return answer(
               "pleased",
               "We got nine of them, Pharaoh. It took four days. They’d been singing in the dark, each of them a line in turn, so that they’d know who was still there, and when somebody missed his line the next man would sing it for him. We could hear it getting shorter while we dug.",
@@ -650,6 +666,7 @@ export const MORE_EVENTS = [
               { to: { folk: -3 } },
             );
             recordDeed("gold");
+            hearLater("mine-hands", [3, 6]);
             return answer("hurt", "The knocking stopped on the second day.", {
               opts: [
                 ask(
@@ -686,6 +703,7 @@ export const MORE_EVENTS = [
             cheerEveryone(9);
             shiftLoyalty("family", 8);
             shiftLoyalty("gov", 4);
+            hearLater("wine-new", [2, 5]);
             return answer(
               "pleased",
               "There were people dancing in the road as far as the harbour. And I want you to know that I saw the vizier dance. He put his papers down first, very carefully, and weighed them with a stone, and then he danced, with his arms out, like a heron. I’m going to remember it whenever I’m unhappy.",
@@ -759,6 +777,7 @@ export const MORE_EVENTS = [
               state.grain -= 6;
               state.wine--;
               state.cities[choice].god = clamp(state.cities[choice].god + 20, 0, 100);
+              hearLater("rival-others", [1, 3]);
               return answer(
                 "pleased",
                 "We didn’t come here to ask for anything, Pharaoh. We did say that to each other on the way. But since you’ve offered, we’ll take it, and we’re grateful, and one of us did bring a rope for the cattle, in case there should be any.",
@@ -817,6 +836,7 @@ export const MORE_EVENTS = [
             cheerEveryone(6);
             shiftLoyalty("priests", -9);
             recordDeed("heard", 1);
+            hearLater("croc-mother", [1, 3]);
             return answer(
               "hurt",
               "We did it this morning, Pharaoh. It took nine of us. I’ve given her the earring, and she won’t wear it, but she’s put it away with his things. She asked me to say thank you. I don’t think that either of us feels the way that we’d thought we would.",
@@ -853,6 +873,7 @@ export const MORE_EVENTS = [
             cheerEveryone(-6);
             shiftLoyalty("priests", 6);
             recordDeed("deaf");
+            hearLater("croc-again", [1, 3]);
             return answer("angry", "So did Ini.");
           },
         },
@@ -874,6 +895,7 @@ export const MORE_EVENTS = [
           f: () => {
             shiftLoyalty("army", 9);
             recordDeed("fed", 1);
+            hearLater("veteran-room", [1, 3]);
             return answer(
               "pleased",
               "For as long as I live? I only came to ask about some bread, Pharaoh. I’ll try not to be a trouble to anybody. It sounds like a very big room, this one. I’ve been trying to work out from the echo where the walls are, and I keep getting it wrong.",
@@ -924,6 +946,7 @@ export const MORE_EVENTS = [
           f: () => {
             shiftLoyalty("army", -9);
             recordDeed("scorn");
+            hearLater("veteran-door", [2, 4]);
             return answer(
               "hurt",
               "I suppose that a good many of us did. I hadn’t thought of it in that way. I’m sorry to have taken up your time, Pharaoh. If somebody would turn me round to face the door, then I can manage it from there.",
@@ -988,6 +1011,7 @@ export const MORE_EVENTS = [
             f: () => {
               state.gold -= 2;
               recordDeed("mercy", 1);
+              hearLater("figs-dice", [2, 5]);
               return answer(
                 "pleased",
                 "I won’t say who it’s from, Pharaoh. I’ll say that I won it, and I’ll be told that nobody wins at dice against me and then gives me money, and we’ll both look at the sea for a bit. But I’ll see that it’s taken.",
@@ -1041,6 +1065,7 @@ export const MORE_EVENTS = [
             state.stone--;
             cheerEveryone(6);
             recordDeed("just", 1);
+            hearLater("loaf-women", [2, 4]);
             return answer(
               "pleased",
               "It’s been carved up, Pharaoh, and they’re calling it the pharaoh’s loaf already. There’s a line outside the bakers’ of people who only want to hold one. They sent the first to me for the records. I hadn’t anywhere to file it, so it’s on my table, holding down the letters from Sais.",
@@ -1088,6 +1113,7 @@ export const MORE_EVENTS = [
           f: () => {
             cheerEveryone(-5);
             recordDeed("scorn");
+            hearLater("loaf-half", [1, 3]);
             return answer(
               "hurt",
               "I don’t think that it’s only bread, Pharaoh, if you’ll forgive me. It’s what they’re paid in. When a man has pulled stone for you all day, it’s ten of those that he’s given for it, and if they weigh half, then you’ve paid him for the morning. I’m paid in it too. I hadn’t liked to bring that up.",

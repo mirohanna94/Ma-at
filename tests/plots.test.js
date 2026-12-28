@@ -130,6 +130,7 @@ test("when it is too late, there is still something to answer", () => {
   for (let count = 0; count < 45; count++) {
     now().q = [];
     now().gold = 5;
+    now().later = undefined; // so that nobody else speaks first
     const plot = startPlot(count % 9);
     plot.left = 1;
     mattersPassMonth();

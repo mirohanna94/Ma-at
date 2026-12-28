@@ -18,6 +18,15 @@ plots, but also plenty of peacetime, and sometimes just "this one's stealing, ge
 
 So the same thief can end in a stall by the river, five children at your gate, or a floor nobody had looked under.
 
+## How it comes back
+
+Yousef wants decisions to be heard of again 1, 3 and 9 months later, more than once, and to depend on what was answered.
+
+- The first time is the `echoes` of each kind. The second, third and later times are in `src/matters/afterwards.js`, by the path that led there: `thief.sack.hungry.0.1` is a theft, sent away, taken for the hungry, then the first answer, then the second. `then` stands for a time when nothing was asked. Each has its own `months`.
+- Court events, audiences, nights out and plots use `hearLater("name", [1, 3], facts)`, and the stories are in `src/events/later-events.js`. A story can ask for the next one. Each is told once in a game.
+- One person comes back in a month at most. Matters and the rest take turns at going first, so neither waits for ever.
+- To add one, write the scene and ask for it from the choice it follows. The tests say so if a path leads nowhere or a story is never asked for.
+
 ## Kinds so far
 
 | Kind        | Where            | File                          |

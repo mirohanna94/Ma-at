@@ -1,5 +1,6 @@
 // Going out at night in disguise.
 import { ask, enough } from "./asking.js";
+import { hearLater } from "./hear-later.js";
 import { recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { catchIllness } from "../rules/doctor.js";
 import { FACTION_LEADER, FACTIONS } from "../rules/factions.js";
@@ -68,6 +69,7 @@ function nightWalk() {
       }
       state.king.left -= 2;
       state.king.hurt = 1;
+      hearLater("night-thief", [1, 3]);
       return {
         who: "eyes",
         mood: "afraid",
@@ -114,6 +116,7 @@ function nightWalk() {
                     state.grain -= 4;
                     cheerEveryone(3);
                     recordDeed("fed", 1);
+                    hearLater("night-street", [2, 4]);
                   },
                 },
               ),
@@ -307,6 +310,7 @@ function nightChoices(place) {
         shiftLoyalty("family", 2);
         cheerEveryone(1.5);
         recordDeed("sat", 1);
+        hearLater("night-stool", [1, 3]);
         return answer(
           "pleased",
           "You’re good company, do you know that? Most people who come in here want to tell me what they’d do if they were the pharaoh. You’ve been sitting there for an hour, and you haven’t told me once.",
