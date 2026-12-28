@@ -1,9 +1,23 @@
 // Draws one person from a pose: where the hips, hands and feet are. Elbows and knees follow from that.
+// From high up, and when there are more people than a phone can draw joint by joint, the rest are small whole figures.
+// Nobody is left out, so nobody disappears when the player zooms out.
 import { Matrix4, Vector3 } from "three";
-import { BONES, MOST_PEOPLE, parts, tools } from "../art/people-models.js";
+import { BONES, farPeople, MOST_FAR_PEOPLE, MOST_PEOPLE, parts, tools } from "../art/people-models.js";
+import { clamp } from "../lib/maths.js";
+import { view } from "./camera.js";
 
 const counts = {};
 let peopleDrawn = 0;
+let farDrawn = 0;
+let mostInFull = MOST_PEOPLE;
+let farSize = 1;
+
+// Between these heights fewer and fewer people are drawn joint by joint, a few at a time.
+const CLOSE = 40;
+const HIGH_UP = 78;
+// From higher still, people are drawn larger than they are, so that they can still be made out.
+const GROW_UNTIL = 190;
+const LARGEST = 1.6;
 
 const across = new Vector3();
 const along = new Vector3();
@@ -21,6 +35,9 @@ const result = new Matrix4();
 
 export function startPeople() {
   peopleDrawn = 0;
+  farDrawn = 0;
+  mostInFull = Math.round(MOST_PEOPLE * clamp((HIGH_UP - view.d) / (HIGH_UP - CLOSE), 0, 1));
+  farSize = 1 + (LARGEST - 1) * clamp((view.d - HIGH_UP) / (GROW_UNTIL - HIGH_UP), 0, 1);
   for (const name in parts) {
     counts[name] = 0;
   }
@@ -29,11 +46,11 @@ export function startPeople() {
   }
 }
 
-export function roomForMore(most = MOST_PEOPLE) {
-  return peopleDrawn < most;
-}
+export const roomForMore = () => peopleDrawn < mostInFull || farDrawn < MOST_FAR_PEOPLE;
 
 export function finishPeople() {
+  farPeople.count = farDrawn;
+  farPeople.instanceMatrix.needsUpdate = true;
   for (const group of [parts, tools]) {
     for (const name in group) {
       group[name].count = counts[name];
@@ -87,11 +104,24 @@ function drawLimb(person, upper, lower, sideways) {
 }
 
 export function drawThing(person, { name, at, direction }) {
-  put(tools, name, person, pointAlong(at, direction, 1));
+  if (counts[name] < MOST_PEOPLE) {
+    put(tools, name, person, pointAlong(at, direction, 1));
+  }
+}
+
+function drawFromFar(person, { bend: lean, seated, hip }, headSize) {
+  if (farDrawn === MOST_FAR_PEOPLE) {
+    return;
+  }
+  const size = farSize * (headSize > 1 ? 1.05 : 1);
+  place.makeRotationX(lean * 0.7);
+  place.multiply(result.makeScale(size, size * (seated ? 0.62 : clamp(hip.y / 0.35, 0.7, 1)), size));
+  farPeople.setMatrixAt(farDrawn++, result.multiplyMatrices(person, place));
 }
 
 export function drawPerson(person, pose, hair, headSize = 1) {
-  if (!roomForMore()) {
+  if (peopleDrawn >= mostInFull) {
+    drawFromFar(person, pose, headSize);
     return;
   }
   peopleDrawn++;
