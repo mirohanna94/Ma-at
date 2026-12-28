@@ -31,6 +31,8 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 - Art starts from real pictures that are free to use, edited to fit. Avoid art made by AI.
 - Newly made walls have full, fresh colour. Old temples are worn, and your own walls fade with each heir.
   You can pay the scribes to restore them, carve yourself over them, or loot them for gold and stone.
+- Each season has time for its audiences and then one more thing: another audience or a trip by boat, never both.
+  When the season ends, the barge brings the pharaoh home.
 - Ordinary senet is for playing at home with the children. War gets a game of its own.
 - No camels, and nothing on screen that hints how many reigns the game lasts.
 

@@ -8,6 +8,7 @@ import { hatesKing } from "../rules/cities.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
 import { state } from "../rules/state.js";
+import { audiencesLeft, boatReady, lastAudience } from "../rules/time.js";
 import { forecastHarvest, grainEaten, workResult } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
@@ -84,12 +85,14 @@ export function refreshHud() {
   );
   const away = state.away && state.away.king;
   refreshNextStep();
-  byId("cs").textContent = state.aud
-    ? "You have time for " +
-      [0, "one", "two", "three", "four", "five"][state.aud] +
-      (state.aud > 1 ? " people" : " person") +
-      " this season."
-    : "There’s no time left this season.";
+  byId("cs").textContent = lastAudience()
+    ? "You have time for one more person if you don’t sail this season."
+    : state.aud
+      ? "You have time for " +
+        [0, "one", "two", "three", "four", "five"][state.aud] +
+        (state.aud > 1 ? " people" : " person") +
+        (boatReady() ? ". After that, see one more or sail to a city." : " this season.")
+      : "There’s no time left this season.";
   const scrollLeft = byId("people").scrollLeft;
   byId("people").replaceChildren(
     ...courtOrder().map((item, index) => {
@@ -108,7 +111,7 @@ export function refreshHud() {
       if (item.startsWith("kid") && state.heir === +item.slice(3)) {
         button.classList.add("heir");
       }
-      button.disabled = !state.aud || !!state.seen[item];
+      button.disabled = !audiencesLeft() || !!state.seen[item];
       if (item === "doctor" && state.king.ill && !button.disabled) {
         button.classList.add("ask");
       }
@@ -246,8 +249,9 @@ function refreshNextStep() {
   const away = state.away && state.away.king;
   const season = state.season;
   const aud = state.aud;
-  const barge = state.barge && !away;
-  const ill = state.king.ill && aud && !state.seen.doctor;
+  const barge = boatReady();
+  const either = lastAudience();
+  const ill = state.king.ill && audiencesLeft() && !state.seen.doctor;
   const next = away
     ? "go"
     : state.put !== state.turn && !ill
@@ -269,7 +273,9 @@ function refreshNextStep() {
           ][season]
         : next === "s2"
           ? state.turn === 0
-            ? "Now see your people. You have time for three before the season ends."
+            ? "Now see your people. You have time for " +
+              ["", "one", "two", "three", "four", "five"][aud] +
+              ", and then for one more or a trip by boat."
             : state.turn === 3
               ? "Somebody’s always waiting to see you. After dark, you can slip out and hear what they don’t say."
               : "You have time to see " +
@@ -279,15 +285,23 @@ function refreshNextStep() {
                 "."
           : next === "s3"
             ? state.turn === 5
-              ? "Your boat is ready. Every city has its own god, and a temple where they keep count."
-              : "Your boat is ready. It can reach one city this season."
-            : "Nothing else is waiting for you. Let the season pass.";
+              ? "See one more person, or sail. Every city has its own god, and a temple where they keep count."
+              : "You have time for one more thing. See somebody else, or sail to a city."
+            : either
+              ? "You can still see one more person or sail to a city, or let the season pass."
+              : "Nothing else is waiting for you. Let the season pass.";
   for (const buttonId of ["s1", "s2", "s3", "go"]) {
-    byId(buttonId).classList.toggle("next", buttonId === next);
+    byId(buttonId).classList.toggle("next", buttonId === next || (buttonId === "s2" && next === "s3"));
   }
   const advice = state.advice && personFor(state.advice);
   byId("s1").lastChild.textContent = state.put === state.turn ? "Placed" : "Not decided";
-  byId("s2").lastChild.textContent = aud ? aud + " left" : "No time left";
-  byId("s3").lastChild.textContent = barge ? "Boat ready" : "Boat has sailed";
+  byId("s2").lastChild.textContent = aud ? aud + " left" : either ? "One more" : "No time left";
+  byId("s3").lastChild.textContent = away
+    ? "You’re at war"
+    : barge
+      ? "Boat ready"
+      : state.port == null
+        ? "Boat stays home"
+        : "Boat has sailed";
   byId("s1").disabled = byId("s2").disabled = !!away;
 }

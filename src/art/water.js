@@ -103,6 +103,9 @@ export function buildWater() {
     waterMaterial(),
   );
   floodWater.material.opacity = 0;
+  // Drawn over the river, and never hiding it, so the river stays blue while the flood drains away.
+  floodWater.material.depthWrite = false;
+  floodWater.renderOrder = 1;
   sea = addMesh(new PlaneGeometry(1400, 2600).rotateX(-Math.PI / 2), waterMaterial(), -725, -0.1, 0);
   sea.castShadow = false;
 }
