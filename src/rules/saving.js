@@ -2,5 +2,5 @@
 import { state } from "./state.js";
 
 export function savedGame() {
-  return state.q.length || state.over ? null : JSON.stringify(state);
+  return state.q.length || state.over || state.childhood ? null : JSON.stringify(state);
 }

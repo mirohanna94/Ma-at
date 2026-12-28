@@ -3,12 +3,14 @@ import { byId, make } from "../lib/dom.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
+import { SETTLEMENTS } from "../text/settlements.js";
 import { showCityInfo } from "./map-info.js";
 import { cityDragged } from "./map-input.js";
 import { busy } from "./session.js";
 
 export const placeTags = {};
 export let cityTags;
+export const settlementTags = {};
 
 export function buildMapTags() {
   for (const place in WORKPLACES) {
@@ -39,5 +41,11 @@ export function buildMapTags() {
     };
     return button;
   });
+  // These towns have a name on the map, but nothing happens when you tap them.
+  for (const id in SETTLEMENTS) {
+    settlementTags[id] = make("div", "settlement", SETTLEMENTS[id].n);
+    settlementTags[id].hidden = true;
+    byId("tags").append(settlementTags[id]);
+  }
   byId("tags").hidden = true;
 }

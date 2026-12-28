@@ -14,6 +14,7 @@ import { WORKPLACES } from "../text/places.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
+import { playerDid } from "./lesson-steps.js";
 import { clearLandNews, lookAtLand, watchLandFromBarge } from "./land-news.js";
 import { placeTags } from "./map-tags.js";
 import { personFor } from "./people.js";
@@ -26,12 +27,12 @@ import { refreshWorkers } from "./workers-sheet.js";
 
 export let senetTable = null;
 
-async function playBattle(scene) {
+export async function playBattle(scene) {
   await showDialog({
     ...scene,
     opts: [
       {
-        t: scene.practice ? "Sit down and play." : "Sound the horns.",
+        t: scene.go || (scene.practice ? "Sit down and play." : "Sound the horns."),
         f: () => null,
       },
     ],
@@ -81,6 +82,7 @@ export async function runQueue() {
   }
   refreshHud();
   saveGame();
+  playerDid(state.childhood?.next === "go" ? "season" : "visit");
 }
 
 export function setUpTurnButtons() {

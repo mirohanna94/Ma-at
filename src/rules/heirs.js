@@ -7,6 +7,7 @@ import { goOn } from "./follow-ups.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
 import { CHILD_TALK } from "../text/child-talk.js";
+import { SMALL_CHILDREN } from "../text/small-children.js";
 
 export function nameHeir(child) {
   const hadHeir = state.heir != null;
@@ -88,6 +89,33 @@ export function whoIsFavoured(children) {
   };
 }
 
+// Too small for a conversation. What they say doesn't come round again until the rest has been heard.
+function smallChild(index) {
+  const child = state.kids[index];
+  const fits = SMALL_CHILDREN.filter(({ from, to }) => child.age >= from && child.age <= to);
+  const key = (visit) => "small-" + visit.id + child.id;
+  let left = fits.filter((visit) => !state.TK[key(visit)]);
+  if (!left.length) {
+    fits.forEach((visit) => delete state.TK[key(visit)]);
+    left = fits;
+  }
+  const chosen = pick(left);
+  state.TK[key(chosen)] = 1;
+  return {
+    who: chosen.parent ? "queen" : childWho(index),
+    mood: "pleased",
+    text: chosen.text(child),
+    opts: chosen.a.map((item) => ({
+      t: item.t(child),
+      f: () => {
+        addLove(child, item.love);
+        shiftLoyalty("family", item.love > 5 ? 5 : 2);
+        return { mood: item.mood, text: item.text(child) };
+      },
+    })),
+  };
+}
+
 export function talkWithChild(index) {
   const child = state.kids[index];
   const child2 = state.kids.filter((child3) => child3 !== child && child3.at === "home")[0] || {
@@ -104,34 +132,7 @@ export function talkWithChild(index) {
       (talk.id !== "brother" || child2.id),
   );
   if (child.age < 5) {
-    return {
-      who: childWho(index),
-      mood: "pleased",
-      text: "Up! Up! ... Hat!",
-      opts: [
-        {
-          t: "Give " + (child.f ? "her" : "him") + " the hat.",
-          f: () => {
-            addLove(child, 8);
-            shiftLoyalty("family", 5);
-            return {
-              mood: "pleased",
-              text: "Pharaoh!",
-            };
-          },
-        },
-        {
-          t: "That’s a crown, and it isn’t a hat.",
-          f: () => {
-            addLove(child, 2);
-            return {
-              mood: "hurt",
-              text: "Hat.",
-            };
-          },
-        },
-      ],
-    };
+    return smallChild(index);
   }
   if (!talks.length) {
     talks = CHILD_TALK.filter((talk) => !talk.when && !talk.young && (talk.id !== "brother" || child2.id));

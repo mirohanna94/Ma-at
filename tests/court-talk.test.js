@@ -16,7 +16,7 @@ const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
 function start(seed) {
-  dice = seed * 7919;
+  dice = (seed * 7919 * 48271) % 2147483647; // far enough apart that the games differ
   newGame();
   Object.assign(now(), { q: [], grain: 60, gold: 20, wine: 9, stone: 20, people: 30 });
   now().kids.forEach((child) => (child.age = Math.max(child.age, 14)));

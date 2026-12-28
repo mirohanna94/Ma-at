@@ -524,9 +524,10 @@ export function createSenetTable() {
     stuck: "angry",
     stuckme: "pleased",
   };
+  let lines = SCRIBE_LINES;
   let lastLine = "";
   const sayLine = (kind, mood) => {
-    lastLine = pickOne((isWar ? WAR_LINES : SCRIBE_LINES)[kind]);
+    lastLine = pickOne((isWar ? WAR_LINES : lines)[kind]);
     sayLine.m = isWar ? WAR_MOODS[kind] || "calm" : mood || "calm";
   };
   async function throwAnimated(side, sticks) {
@@ -744,6 +745,7 @@ export function createSenetTable() {
     instant = 0;
     part("war").hidden = false;
     opponent = rival;
+    lines = battle.lines || SCRIBE_LINES;
     busyMoving = true;
     choices = [];
     hovered = null;
@@ -805,7 +807,9 @@ export function createSenetTable() {
             const chosen = await new Promise((done) => {
               choosing = done;
               showPanel(
-                lastLine || (isBattle ? "Your order, Pharaoh." : "Your throw."),
+                battle.coach?.throwing(match) ||
+                  lastLine ||
+                  (isBattle ? "Your order, Pharaoh." : "Your throw."),
                 lastLine ? sayLine.m : "calm",
                 [["Throw the sticks", () => done(1), "main"], ...extraButtons()],
               );
@@ -864,9 +868,10 @@ export function createSenetTable() {
                 (again ? ". Then you go again" : ""),
             );
             showPanel(
-              "That’s a " +
-                NUMBER_WORDS[count] +
-                (isBattle ? ". Who do we send?" : ". Which one are you moving?"),
+              battle.coach?.choosing(moves, count) ||
+                "That’s a " +
+                  NUMBER_WORDS[count] +
+                  (isBattle ? ". Who do we send?" : ". Which one are you moving?"),
               count === 5 ? "pleased" : "calm",
               isBattle ? extraButtons() : [],
             );
