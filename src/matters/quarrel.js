@@ -9,27 +9,23 @@ const THINGS = [
     detail: "I raised it from a foal, and it still comes to my door in the evening when it’s let go",
   },
   {
-    thing: "fig tree",
-    detail:
-      "It leans over the wall towards {other}, but the roots are in my garden, and I’m the one who waters it",
+    thing: "loom",
+    detail: "My mother wove on it, and there’s a groove in the beam where her thumb used to go",
   },
   {
     thing: "cooking pot",
     detail: "There’s a crack near the handle that my sister mended with pitch, and anybody can see the mark",
   },
   { thing: "boat", detail: "I painted the eyes on the front of it myself, the summer that my son was born" },
-  {
-    thing: "goose",
-    detail: "I’d had it since it was the size of my hand, and it was the only one left from that year",
-  },
+  { thing: "plough", detail: "I cut the handle to fit my own hand, and it doesn’t fit anybody else’s" },
   {
     thing: "ladder",
     detail: "My father cut the wood for it, and he fell off it, and we kept it all the same",
   },
   {
-    thing: "strip of field",
+    thing: "copper cauldron",
     detail:
-      "The stone that marks the edge has moved since the flood, and I’ve never known a stone to walk uphill",
+      "My grandfather had it from the army, and there’s a dent in it that he used to tell stories about",
   },
   { thing: "bed", detail: "I was born in it, and I’d hoped to die in it, although not soon" },
   {
@@ -90,7 +86,7 @@ export const quarrel = {
         ],
         other: [
           "{caller} sold it to me six years ago, when {he:caller} needed barley, and I gave {him:caller} a fair price for it. {He:caller} was sorry about it at the time, and I understood that. But now {he:caller} has told people it was stolen, and I can’t forgive that part.",
-          "It’s mine, my lord, and {caller} knows that it is, because {he:caller} helped me to carry it home on the day I paid for it. I gave {him:caller} supper afterwards.",
+          "It’s mine, my lord, and {caller} knows that it is, because {he:caller} helped me to bring it home on the day I paid for it. I gave {him:caller} supper afterwards.",
         ],
         both: [
           "We bought it together, my lord, when we were young and neither of us could pay for it alone. Did {caller} not tell you that we were friends? I’d have thought that {he:caller} would at least have told you that.",
@@ -125,13 +121,13 @@ export const quarrel = {
       shows: true,
       text: {
         caller: [
-          "I remember it very well, my lord. It was {caller}’s, and {caller}’s father’s before that. {other} borrowed it in the bad year, and we all saw it carried across the lane. I’ve been waiting to be asked, because nobody likes an old person who speaks up without it.",
+          "I remember it very well, my lord. It was {caller}’s, and {caller}’s father’s before that. {other} borrowed it in the bad year, and we all saw it go across the lane. I’ve been waiting to be asked, because nobody likes an old person who speaks up without it.",
         ],
         other: [
           "{caller} sold it, my lord. I was sitting on my step that day, as I am on most days. There was barley counted out on a mat, and they shook hands on it. I think that {caller} has wanted it back for so long that the selling has gone out of {his:caller} mind.",
         ],
         both: [
-          "They bought it between the two of them, my lord, and they were so proud that they walked it up and down the lane. Nobody could have told you then which of them owned it. I don’t think that this is about the {thing} at all.",
+          "They bought it between the two of them, my lord, and they were so proud of it that they called us all out to look. Nobody could have told you then which of them owned it. I don’t think that this is about the {thing} at all.",
         ],
         nobody: [
           "That’s old Khuy’s {thing}, my lord. He had a daughter, who went away to be married in the Delta. When he died, these two went in to tidy his house, and I noticed that it was very tidy afterwards. Nobody has written to the daughter, as far as I know.",
@@ -165,7 +161,7 @@ export const quarrel = {
       when: ({ known }) => known,
       text: {
         caller: [
-          "I’ll give it back, my lord, if you tell me to. I’ve had it for so long that I’d stopped thinking of it as borrowed. I ought to have carried it back across the lane myself, before {he:caller} had to come and ask.",
+          "I’ll give it back, my lord, if you tell me to. I’ve had it for so long that I’d stopped thinking of it as borrowed. I ought to have brought it back across the lane myself, before {he:caller} had to come and ask.",
         ],
         other: [
           "I don’t want {him:caller} punished, my lord. {He:caller} had a hard year, and sold a thing that {he:caller} loved, to somebody who lives where {he:caller} can see it every day. I might have thought of that.",
@@ -391,7 +387,7 @@ export const quarrel = {
         months: [3, 9],
         who: "caller",
         mood: "hurt",
-        text: "I’ve come about the {thing}, my lord, that you gave to {other}. It’s broken now, and {he:other} has thrown it out into the lane. I brought it in and mended it as well as I could. I’m not asking you for anything. It was my father’s, and I wanted to say so once more to somebody.",
+        text: "I’ve come about the {thing}, my lord, that you gave to {other}. It hasn’t been looked after, and yesterday {he:other} put it out in the lane for anybody to take. I brought it in, and I’ve done what I can for it. I’m not asking you for anything. It was my father’s, and I wanted to say so once more to somebody.",
       },
       other: {
         months: [3, 9],
@@ -411,8 +407,8 @@ export const quarrel = {
         text: "You gave me the {thing}, my lord, and I should have told you then that it belonged to a man named Khuy, who’s dead. I’ve dreamed of him four nights out of the last seven. He asks after it very politely. I’d be glad if you’d tell me what to do with it.",
         opts: [
           {
-            t: "Put it in his tomb, and say that you’re sorry.",
-            did: "You had a dead man’s {thing} put in his tomb",
+            t: "Give it to his tomb, and say that you’re sorry.",
+            did: "You had a dead man’s {thing} given to his tomb",
             tags: { gods: 2, justice: 1 },
             text: "I’ll do it tomorrow, my lord, and I’ll take {caller} with me, because {he:caller} hasn’t been sleeping either.",
           },
