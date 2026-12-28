@@ -2,6 +2,7 @@
 import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
+import { settlementsSendSomebody } from "../events/settlement-visitors.js";
 import { drawEvent } from "../events/events.js";
 import { lettersArrive } from "../events/journeys.js";
 import { faithPassSeason } from "../gods/faith.js";
@@ -351,6 +352,7 @@ function seasonHappenings() {
   grownChildrenPassSeason();
   catPassesSeason();
   faithIsAsked();
+  settlementsSendSomebody();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }

@@ -1,0 +1,381 @@
+// The small things people use, make and leave behind along the river, and the animals that live there.
+// They are drawn afresh in every frame, so that they can move, grow and be used up.
+import { InstancedMesh, Object3D } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { landKinds } from "./land-models.js";
+import { BLUE, RED } from "./palette.js";
+import { cone, dome } from "./round-shapes.js";
+import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
+import { world } from "./stage.js";
+
+const WOOD = "#7a4a26";
+const PALE_WOOD = "#b98a55";
+const MUD = "#b98650";
+const WET_MUD = "#7d5a36";
+const BLACK_LAND = "#5d4327";
+const CLAY = "#b5634c";
+const LIMEWASH = "#f1e6cd";
+const LINEN = "#f3ead6";
+const REED = "#b98a4e";
+const GRAIN = "#ecc569";
+
+const legs = (colour, length, spreadX, spreadZ, thickness = 0.018) =>
+  [-1, 1].flatMap((sideX) =>
+    [-1, 1].map((sideZ) => box(thickness, length, thickness, colour, sideX * spreadX, 0, sideZ * spreadZ)),
+  );
+
+// The ribs of a boat, longest in the middle.
+const ribs = (height) =>
+  [-0.36, -0.18, 0, 0.18, 0.36].flatMap((z) => {
+    const reach = 0.17 * (1 - Math.abs(z) * 1.2);
+    return [-1, 1].map((side) =>
+      placeShape(box(0.025, height, 0.03, PALE_WOOD), side * reach, 0.1, z, 0, 0, side * -0.35),
+    );
+  });
+const keel = () => [
+  box(0.06, 0.06, 1.1, WOOD, 0, 0.06, 0),
+  placeShape(box(0.05, 0.26, 0.05, WOOD), 0, 0.09, 0.55, 0.5),
+  placeShape(box(0.05, 0.26, 0.05, WOOD), 0, 0.09, -0.55, -0.5),
+  ...[-0.35, 0.35].map((z) => box(0.34, 0.07, 0.08, "#8d6236", 0, 0, z)),
+];
+
+// Every entry: the parts of the model, and whether it throws a shadow.
+const BUILDERS = {
+  // One pass of the plough, a unit long.
+  furrow: { parts: () => [box(1, 0.05, 0.046, BLACK_LAND, 0, 0, 0)], flat: true },
+  stubble: {
+    parts: () =>
+      [0, 1, 2, 3, 4].map((i) => box(0.02, 0.07, 0.02, "#d9b45f", (i % 3) * 0.08 - 0.08, 0, (i % 2) * 0.09)),
+    flat: true,
+  },
+  sheaf: {
+    parts: () => [
+      cylinder(0.035, 0.08, 0.19, "#e6bd62", 0, 0, 0, 6),
+      cylinder(0.046, 0.046, 0.03, RED, 0, 0.07, 0, 6),
+    ],
+  },
+  plough: {
+    parts: () => [
+      placeShape(box(0.5, 0.022, 0.022, WOOD), 0.14, 0.14, 0, 0, 0, 0.12),
+      placeShape(box(0.03, 0.34, 0.03, WOOD), -0.18, 0.18, 0, 0, 0, 0.45),
+      placeShape(box(0.17, 0.03, 0.04, PALE_WOOD), -0.1, 0.02, 0, 0, 0, -0.25),
+      box(0.024, 0.024, 0.34, WOOD, 0.4, 0.25, 0),
+    ],
+  },
+  brick: { parts: () => [box(0.13, 0.05, 0.075, MUD)], flat: true },
+  wetBrick: { parts: () => [box(0.13, 0.05, 0.075, WET_MUD)], flat: true },
+  brickStack: {
+    parts: () => [
+      box(0.42, 0.1, 0.24, MUD),
+      box(0.4, 0.1, 0.22, "#c2925a", 0, 0.1, 0),
+      box(0.3, 0.09, 0.22, MUD, -0.04, 0.2, 0),
+    ],
+  },
+  mudPit: {
+    parts: () => [
+      cylinder(0.4, 0.36, 0.05, "#a07848", 0, 0, 0, 10),
+      cylinder(0.29, 0.29, 0.02, WET_MUD, 0, 0.045, 0, 10),
+    ],
+    flat: true,
+  },
+  storeroom: {
+    parts: () => [
+      box(0.86, 0.5, 0.06, MUD, 0, 0, -0.29),
+      box(0.06, 0.5, 0.6, "#c2925a", -0.4),
+      box(0.06, 0.5, 0.6, "#c2925a", 0.4),
+      box(0.3, 0.5, 0.06, MUD, -0.28, 0, 0.29),
+      box(0.3, 0.5, 0.06, MUD, 0.28, 0, 0.29),
+    ],
+  },
+  storeroomRoof: {
+    parts: () => [
+      box(0.94, 0.05, 0.72, "#c79a5f"),
+      ...[-0.3, -0.1, 0.1, 0.3].map((x) => box(0.04, 0.04, 0.8, WOOD, x, -0.03, 0)),
+    ],
+  },
+  scaffold: {
+    parts: () => [
+      ...[-0.5, 0.5].map((x) => box(0.025, 0.72, 0.025, PALE_WOOD, x, 0, 0.42)),
+      box(1.1, 0.025, 0.12, PALE_WOOD, 0, 0.34, 0.42),
+      placeShape(box(0.025, 0.6, 0.025, PALE_WOOD), 0.36, 0.26, 0.52, 0.35),
+    ],
+  },
+  threshingFloor: {
+    parts: () => [
+      cylinder(0.82, 0.78, 0.05, "#cfa568", 0, 0, 0, 16),
+      cylinder(0.7, 0.7, 0.03, "#e3bd64", 0, 0.04, 0, 16),
+    ],
+    flat: true,
+  },
+  grainHeap: { parts: () => [cone(0.4, 0.34, GRAIN, 0, 0, 0, 10)] },
+  sack: {
+    parts: () => [dome(0.075, 0.13, "#dccfa8", 0, 0, 0, 7), box(0.03, 0.03, 0.03, "#dccfa8", 0, 0.12, 0)],
+  },
+  chaff: { parts: () => [box(0.022, 0.012, 0.012, "#f5dc91")], flat: true },
+  sledge: {
+    parts: () => [
+      box(0.5, 0.06, 0.05, WOOD, 0, 0, 0.14),
+      box(0.5, 0.06, 0.05, WOOD, 0, 0, -0.14),
+      ...[-0.16, 0.16].map((x) => box(0.05, 0.04, 0.34, WOOD, x, 0.05, 0)),
+      box(0.42, 0.27, 0.3, "#e2cda3", 0, 0.09, 0),
+      box(0.44, 0.012, 0.32, "#f0e0ba", 0, 0.36, 0),
+      box(0.03, 0.29, 0.32, "#c9ab74", -0.1, 0.09, 0),
+      box(0.03, 0.29, 0.32, "#c9ab74", 0.1, 0.09, 0),
+    ],
+  },
+  carvedBlock: {
+    parts: () => [box(0.46, 0.27, 0.3, "#e2cda3"), box(0.47, 0.012, 0.31, "#f0e0ba", 0, 0.27, 0)],
+  },
+  rope: { parts: () => [box(1, 0.012, 0.012, "#cdb380")], flat: true },
+  wetTrack: { parts: () => [box(1, 0.03, 0.42, "#a37b4b")], flat: true },
+  keel: { parts: keel },
+  ribs: { parts: () => [...keel(), ...ribs(0.28)] },
+  hull: {
+    parts: () => [
+      ...keel(),
+      ...ribs(0.3),
+      ...[-1, 1].flatMap((side) =>
+        [0, 1, 2].map((row) =>
+          box(0.025, 0.075, 0.92 - row * -0.05, PALE_WOOD, side * (0.13 + row * 0.03), 0.09 + row * 0.08, 0),
+        ),
+      ),
+    ],
+  },
+  planks: {
+    parts: () =>
+      [0, 1, 2, 3, 4].map((i) =>
+        box(
+          0.62,
+          0.03,
+          0.07,
+          i % 2 ? PALE_WOOD : "#a87a48",
+          (i % 2) * 0.03,
+          Math.floor(i / 3) * 0.032,
+          (i % 3) * 0.08,
+        ),
+      ),
+  },
+  kiln: {
+    parts: () => [
+      cylinder(0.27, 0.19, 0.44, "#c08a55", 0, 0, 0, 10),
+      cylinder(0.14, 0.14, 0.02, "#2a1a10", 0, 0.43, 0, 10),
+      box(0.14, 0.13, 0.06, "#2a1a10", 0, 0, 0.24),
+    ],
+  },
+  pot: {
+    parts: () => [
+      cylinder(0.03, 0.055, 0.1, CLAY, 0, 0, 0, 7),
+      cylinder(0.055, 0.028, 0.05, CLAY, 0, 0.1, 0, 7),
+      cylinder(0.03, 0.042, 0.02, "#d08a68", 0, 0.15, 0, 7),
+    ],
+  },
+  linenDrying: {
+    parts: () => [
+      ...[-0.42, 0.42].map((x) => box(0.022, 0.5, 0.022, WOOD, x)),
+      box(0.86, 0.012, 0.012, "#cdb380", 0, 0.47, 0),
+      box(0.3, 0.32, 0.012, LINEN, -0.23, 0.15, 0),
+      box(0.36, 0.24, 0.012, "#e6dabd", 0.18, 0.23, 0),
+    ],
+  },
+  linenPile: { parts: () => [dome(0.1, 0.08, LINEN, 0, 0, 0, 7)], flat: true },
+  shadufPost: {
+    parts: () => [
+      placeShape(box(0.05, 0.66, 0.05, WOOD), -0.1, 0.31, 0, 0, 0, -0.06),
+      placeShape(box(0.05, 0.66, 0.05, WOOD), 0.1, 0.31, 0, 0, 0, 0.06),
+      box(0.3, 0.035, 0.035, WOOD, 0, 0.6, 0),
+    ],
+  },
+  // Lies along z and turns about its middle: the clay weight behind, the thin end in front.
+  shadufPole: {
+    parts: () => [
+      box(0.03, 0.03, 1.25, PALE_WOOD, 0, 0, 0.2),
+      box(0.12, 0.12, 0.13, "#a5733f", 0, -0.05, -0.4),
+    ],
+  },
+  shadufBucket: {
+    parts: () => [
+      cylinder(0.04, 0.06, 0.09, "#8a5a34", 0, 0, 0, 8),
+      box(0.008, 0.42, 0.008, "#cdb380", 0, 0.09, 0),
+    ],
+  },
+  net: {
+    parts: () => [
+      ...[0, 1, 2, 3, 4].map((i) => box(0.05, 0.04, 0.05, "#d9b06a", 0, 0, -0.5 + i * 0.25)),
+      box(0.012, 0.012, 1.04, "#e8dcc0", 0, 0.01, 0),
+    ],
+    flat: true,
+  },
+  fish: {
+    parts: () => [
+      placeShape(box(0.12, 0.05, 0.026, "#c6d3d6"), 0, 0, 0),
+      placeShape(box(0.045, 0.06, 0.014, "#93a9b0"), -0.075, 0, 0, 0, 0, 0.5),
+    ],
+    flat: true,
+  },
+  raft: {
+    parts: () => [
+      box(0.62, 0.09, 1.5, WOOD, 0, -0.02, 0),
+      box(0.66, 0.05, 0.1, PALE_WOOD, 0, 0.07, 0.68),
+      box(0.66, 0.05, 0.1, PALE_WOOD, 0, 0.07, -0.68),
+    ],
+  },
+  stoneOnRaft: {
+    parts: () => [box(0.3, 0.27, 0.42, "#e2cda3"), box(0.32, 0.012, 0.44, "#f0e0ba", 0, 0.27, 0)],
+  },
+  gangplank: { parts: () => [box(0.14, 0.025, 0.72, PALE_WOOD)] },
+  marketMat: {
+    parts: () => [
+      box(0.5, 0.02, 0.32, REED),
+      box(0.06, 0.022, 0.32, RED, -0.2),
+      box(0.06, 0.022, 0.32, BLUE, 0.2),
+      dome(0.07, 0.07, "#7f9a45", -0.09, 0.02, 0.05, 7),
+      dome(0.07, 0.07, "#d8842f", 0.07, 0.02, 0.05, 7),
+      dome(0.06, 0.05, "#9c3f5c", 0, 0.02, -0.08, 7),
+    ],
+  },
+  camp: {
+    parts: () => [
+      // A herder's tent of goat hair on poles, open at the front.
+      placeShape(box(0.95, 0.025, 0.52, "#5a4030"), 0, 0.4, -0.2, 0.5),
+      placeShape(box(0.95, 0.025, 0.4, "#7a5a40"), 0, 0.46, 0.2, -0.25),
+      ...[-0.42, 0, 0.42].map((x) => box(0.022, 0.52, 0.022, WOOD, x)),
+      ...[-0.42, 0.42].map((x) => box(0.022, 0.4, 0.022, WOOD, x, 0, 0.38)),
+      box(0.6, 0.025, 0.3, "#9c4a34", 0, 0, 0.05),
+    ],
+  },
+  campFire: {
+    parts: () => [
+      ...[0, 1, 2, 3, 4, 5].map((i) =>
+        box(0.06, 0.045, 0.06, "#8d8072", Math.cos(i * 1.05) * 0.12, 0, Math.sin(i * 1.05) * 0.12),
+      ),
+      cone(0.06, 0.13, "#ff9a3a", 0, 0.01, 0, 5),
+    ],
+    flat: true,
+  },
+  well: {
+    parts: () => [
+      cylinder(0.27, 0.24, 0.15, "#c9ab74", 0, 0, 0, 10),
+      cylinder(0.17, 0.17, 0.02, "#2f5e66", 0, 0.14, 0, 10),
+      box(0.03, 0.5, 0.03, WOOD, 0.22),
+      placeShape(box(0.5, 0.03, 0.03, WOOD), 0.05, 0.5, 0, 0, 0, 0.18),
+    ],
+  },
+  // Tall jars half buried in the sand, as the patrols left them along the desert tracks.
+  waterStore: {
+    parts: () =>
+      [0, 1, 2, 3, 4].map((i) =>
+        cylinder(0.05, 0.08, 0.24, CLAY, (i % 3) * 0.17 - 0.17, -0.04, Math.floor(i / 3) * 0.16, 7),
+      ),
+  },
+  gazelle: {
+    parts: () => [
+      box(0.19, 0.08, 0.07, "#c98d52", 0, 0.16, 0),
+      box(0.17, 0.03, 0.074, LIMEWASH, 0, 0.145, 0),
+      placeShape(box(0.035, 0.13, 0.035, "#c98d52"), 0.1, 0.27, 0, 0, 0, -0.3),
+      box(0.08, 0.045, 0.04, "#c98d52", 0.145, 0.31, 0),
+      placeShape(box(0.012, 0.11, 0.012, "#2a1a10"), 0.12, 0.4, 0.015, 0, 0, 0.35),
+      placeShape(box(0.012, 0.11, 0.012, "#2a1a10"), 0.12, 0.4, -0.015, 0, 0, 0.35),
+      ...legs("#b37a44", 0.17, 0.075, 0.022, 0.014),
+    ],
+  },
+  dog: {
+    parts: () => [
+      box(0.16, 0.06, 0.05, "#a8703c", 0, 0.1, 0),
+      box(0.06, 0.05, 0.045, "#a8703c", 0.11, 0.15, 0),
+      box(0.05, 0.03, 0.03, "#8a5a2e", 0.155, 0.15, 0),
+      box(0.016, 0.04, 0.01, "#8a5a2e", 0.095, 0.19, 0.015),
+      box(0.016, 0.04, 0.01, "#8a5a2e", 0.095, 0.19, -0.015),
+      placeShape(box(0.015, 0.09, 0.015, "#8a5a2e"), -0.09, 0.17, 0, 0, 0, 0.5),
+      ...legs("#8a5a2e", 0.1, 0.06, 0.018, 0.016),
+    ],
+  },
+  ibis: {
+    parts: () => [
+      dome(0.055, 0.06, "#ffffff", 0, 0.1, 0, 6),
+      box(0.07, 0.03, 0.03, "#1d1a1a", -0.05, 0.1, 0),
+      placeShape(box(0.016, 0.09, 0.016, "#1d1a1a"), 0.05, 0.18, 0, 0, 0, -0.2),
+      box(0.03, 0.026, 0.024, "#1d1a1a", 0.065, 0.215, 0),
+      placeShape(box(0.06, 0.009, 0.009, "#1d1a1a"), 0.1, 0.205, 0, 0, 0, -0.6),
+      box(0.009, 0.11, 0.009, "#1d1a1a", 0, 0, 0.015),
+      box(0.009, 0.11, 0.009, "#1d1a1a", 0, 0, -0.015),
+    ],
+    flat: true,
+  },
+  // One wing each side. The bird beats them by being drawn taller and flatter in turn.
+  ibisFlying: {
+    parts: () => [
+      box(0.14, 0.035, 0.04, "#ffffff"),
+      box(0.09, 0.014, 0.014, "#1d1a1a", 0.11, 0.01, 0),
+      ...[-1, 1].flatMap((side) => [
+        placeShape(box(0.08, 0.01, 0.15, "#ffffff"), 0, 0.055, side * 0.085, side * -0.5),
+        placeShape(box(0.06, 0.01, 0.05, "#1d1a1a"), -0.01, 0.115, side * 0.17, side * -0.5),
+      ]),
+    ],
+    flat: true,
+  },
+};
+
+// Things that src/art/land-models.js has already made.
+const BORROWED = ["cow", "goat", "donkey", "boat", "canoe", "smoke", "wheatGreen", "wheatRipe", "stall"];
+
+const pools = {};
+const place = new Object3D();
+
+function makePool(name, room) {
+  const borrowed = BORROWED.includes(name) ? landKinds[name] : null;
+  const shape = borrowed ? borrowed.shape : (pools[name]?.shape ?? mergeGeometries(BUILDERS[name].parts()));
+  const look = borrowed ? borrowed.look : paintedMaterial;
+  const mesh = new InstancedMesh(shape, look, room);
+  mesh.castShadow = borrowed ? borrowed.castShadow : !BUILDERS[name].flat;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  mesh.count = 0;
+  const old = pools[name];
+  if (old) {
+    mesh.instanceMatrix.array.set(old.mesh.instanceMatrix.array);
+    world.remove(old.mesh);
+    old.mesh.dispose();
+  }
+  pools[name] = { mesh, shape, room, count: old?.count ?? 0 };
+  world.add(mesh);
+}
+
+export function buildRiverLife() {
+  for (const name of [...Object.keys(BUILDERS), ...BORROWED]) {
+    makePool(name, 32);
+  }
+}
+
+export function startThings() {
+  for (const name in pools) {
+    pools[name].count = 0;
+  }
+}
+
+export function finishThings() {
+  for (const name in pools) {
+    const { mesh, count } = pools[name];
+    if (count || mesh.count) {
+      mesh.count = count;
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    mesh.visible = count > 0;
+  }
+}
+
+// Size is one number, or how long, how high and how wide.
+export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0) {
+  if (pools[name].count === pools[name].room) {
+    makePool(name, pools[name].room * 2);
+  }
+  const pool = pools[name];
+  place.position.set(x, y, z);
+  place.rotation.set(tilt, turn, 0, "YXZ");
+  if (typeof size === "number") {
+    place.scale.setScalar(size);
+  } else {
+    place.scale.set(...size);
+  }
+  place.updateMatrix();
+  pool.mesh.setMatrixAt(pool.count++, place.matrix);
+}

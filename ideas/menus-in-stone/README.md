@@ -14,7 +14,7 @@ without getting in the way.
 
 The code is in `src/ui/big-stone.js`. `makeStone` turns any box with buttons in it into a stone.
 
-## The workers' menu, on a branch and waiting for a verdict
+## The workers' menu with numbers, replaced before it went in
 
 - It is one stone. The four advisers stand on a line as they do on the wall of the court, and the name of the one whose
   plan you follow is engraved.
@@ -38,6 +38,22 @@ How changing your mind works (`src/rules/changed-orders.js`). These numbers are 
 - The next pharaoh starts with a clean name.
 
 `orders-carved.jpg` shows the menu just after "So be it".
+
+## The numbers are kept for other menus
+
+Decided on 2026-12-28: workers are no longer placed by number. Each city's crew is a banner that you move, so the menu above
+won't go into the game with its plus and minus signs. The look is kept for anything else that needs it, in
+`src/ui/stone-amounts.js`: rows with an amount, and a `carve` that removes the signs and cuts the numbers.
+`amounts-example.jpg` shows it with a made-up question (`tools/stone-amounts/example.js`).
+
+Nothing else in the game asks for an amount today. Every other price or gift is one fixed choice in a conversation. These
+would fit if they ever become a matter of how much, and none of them has been approved:
+
+- A hungry year (`src/rules/hunger.js`): today one group goes hungry. Sharing the missing grain out between the villages,
+  the gods' tables, the soldiers and the palace is the best fit, because there is one total and everybody minds.
+- A caravan (`src/rules/trade.js`): how much of each thing to load.
+- A gift to a god (`src/rules/temples.js`), or paying an enemy to go home (`src/invasion/talks.js`): how much to offer. These
+  are talks with a person, so fixed offers may read better.
 
 ## Next
 

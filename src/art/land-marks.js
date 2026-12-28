@@ -2,10 +2,13 @@
 // Each thing has a name that stays the same from season to season, so that src/art/living-land.js can tell
 // what is new, what changed and what is gone.
 import { cityModels } from "./city-models.js";
+import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
 import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { plotOf } from "../map/river-life-spots.js";
+import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { state } from "../rules/state.js";
@@ -34,7 +37,7 @@ const FARM_HOUSES = [
 ];
 const COMMON_HOUSES = ["houseLow", "houseAwning", "houseLow", "houseTall"];
 
-function markFarm(name, spot, age, idle) {
+function markFarm(name, spot, age, idle, hasPlot) {
   const { x, z, side, row } = spot;
   const size = farmSize(age);
   const decay = farmDecay(idle);
@@ -100,7 +103,8 @@ function markFarm(name, spot, age, idle) {
     for (let i = 0; i < 8; i++) {
       const cropX = x + ((i % 4) - 1.5) * 0.46;
       const cropZ = riverZ(cropX) + side * (riverHalfWidth(cropX) + 0.62 + (Math.floor(i / 4) + 0.2) * 0.52);
-      if (row === 0 && !plantedAlready(x)) {
+      // While a strip is worked, src/movement/river-fields.js shows it furrow by furrow.
+      if (row === 0 && !plantedAlready(x) && !(hasPlot && !decay)) {
         markCrop(name + "crop" + i, cropX, cropZ, decay, unevenness(i, x), 0.62);
       }
     }
@@ -129,8 +133,8 @@ function markFarms(land) {
     const { age, idle } = land.farms[field];
     age.forEach((seasons, index) => {
       const spot = FARM_SPOTS[field][index];
-      if (spot) {
-        markFarm(field + index + ".", spot, seasons, idle[index]);
+      if (spot && !townStandsOn(spot.x, spot.z)) {
+        markFarm(field + index + ".", spot, seasons, idle[index], Boolean(plotOf(field, index)));
         if (idle[index] < 6 && spot.row <= 0) {
           const roadZ = riverZ(spot.x) + spot.side * (fieldEdge(spot.x) + 1.02);
           mark("road" + field + index, "road", spot.x, roadZ, 1, roadTurn(spot.x));
@@ -582,6 +586,7 @@ export function landMarks() {
   markDitches(land);
   markCities(land);
   markMemphisYard();
+  markSettlements(mark);
   markQuarry();
   markMine(land);
   markVines(land);
@@ -610,6 +615,9 @@ export function newsSpot([type, id, index]) {
   if (type === "town") {
     const [x, z] = siteSpot(id);
     return { x, z };
+  }
+  if (type === "settlement") {
+    return { x: SETTLEMENT_SPOTS[id].x, z: SETTLEMENT_SPOTS[id].z };
   }
   return { x: cityModels[id].x, z: cityModels[id].z };
 }
