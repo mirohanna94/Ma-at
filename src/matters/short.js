@@ -5,8 +5,8 @@ import { draw, stranger } from "./tools.js";
 const LOADS = [
   { load: "barley", sent: "a hundred and sixty-two", came: "a hundred and forty-six" },
   { load: "wheat", sent: "eighty", came: "seventy-two and a half" },
-  { load: "dates", sent: "sixty", came: "forty-one" },
-  { load: "beans", sent: "two hundred", came: "a hundred and seventy" },
+  { load: "emmer", sent: "sixty", came: "forty-one" },
+  { load: "dried fish", sent: "two hundred", came: "a hundred and seventy" },
   { load: "salt", sent: "fifty", came: "thirty-eight" },
 ];
 
