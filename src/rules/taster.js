@@ -77,7 +77,7 @@ export function tasterPassesSeason() {
     text: OFFER,
     opts: [
       { t: "Hire them.", sub: "Costs " + PRICE + " gold. People won’t like it", f: hireTaster },
-      { t: "I’ll eat what I like.", f: () => ({ mood: "hurt", text: "Then chew slowly, my king." }) },
+      { t: "I’ll eat what I like.", f: () => ({ mood: "hurt", text: "Then chew slowly, Pharaoh." }) },
     ],
   });
 }

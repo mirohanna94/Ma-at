@@ -39,7 +39,7 @@ function nightWalk() {
     mood: "afraid",
     text:
       state.nights > 3
-        ? "Again, my king? They’re starting to talk about the tall stranger who asks questions and tips too well."
+        ? "Again, Pharaoh? They’re starting to talk about the tall stranger who asks questions and tips too well."
         : pick([
             "This cloak belonged to a man who sold eels. I’m sorry about that. Where are we going?",
             "Take off the rings. The other one too. Walk as if your feet hurt.",
@@ -131,7 +131,7 @@ function overheard(place) {
         return {
           priests:
             "My cousin rows for the temple. He says they’re moving bronze, at night, and it isn’t cups.",
-          army: "The soldiers don’t sing the king’s song any more. They hum it. You can’t get flogged for humming.",
+          army: "The soldiers don’t sing the pharaoh’s song any more. They hum it. You can’t get flogged for humming.",
           gov: "Three governors ate goose together in that room there. When I brought the bread in, they all talked about fishing.",
           family:
             "My sister washes sheets at the palace. She says somebody up there keeps two cups that look the same.",
@@ -158,7 +158,7 @@ function overheard(place) {
       () =>
         "The tax boat from " +
         CITIES[cityIndex].n +
-        " rides high in the water. An empty boat rides high. The leader there says the king’s too soft to count.",
+        " rides high in the water. An empty boat rides high. The leader there says the pharaoh’s too soft to count.",
     ]);
   }
   const child = state.kids.find((child2) => child2.spouse && child2.spouse.plant && !child2.spouse.done);
@@ -199,7 +199,7 @@ function overheard(place) {
             : choice.n +
               "? Never heard anyone say a word about " +
               (choice.f ? "her" : "him") +
-              ". That’s not good, is it, for a king’s child?";
+              ". That’s not good, is it, for a pharaoh’s child?";
       },
     ]);
   }
@@ -209,7 +209,7 @@ function overheard(place) {
       () =>
         state.at.ovens
           ? "There’s beer for the builders again. You’d be surprised how much straighter a wall goes up."
-          : "There’s nobody in the big ovens. The builders are eating it dry and cold. A man can’t pull a stone on dry bread. Someone should tell the king that. Ha!",
+          : "There’s nobody in the big ovens. The builders are eating it dry and cold. A man can’t pull a stone on dry bread. Someone should tell the pharaoh that. Ha!",
     ]);
   }
   let left = parts.reduce((soFar, item) => soFar + item[0], 0) * random();
@@ -241,7 +241,7 @@ function nightChoices(place) {
           text: rumour.t,
           opts: [
             {
-              t: "What do they say about the king?",
+              t: "What do they say about the pharaoh?",
               f: () => whatTheyThink(),
             },
             {
@@ -278,7 +278,7 @@ function whatTheyThink() {
         ? "Her? She’s eaten, hasn’t she? Tonight? Then that’s all I need to know about her."
         : "Him? He’s eaten, hasn’t he? Tonight? Then that’s all I need to know about him."
       : angry < 54
-        ? "I don’t think about him much. That’s the best thing you can say about a king."
+        ? "I don’t think about him much. That’s the best thing you can say about a pharaoh."
         : king.teeth
           ? king.f
             ? "She’s all right. She’s got the teeth. She ate what we ate, once, and she never hid it."

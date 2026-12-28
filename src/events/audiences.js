@@ -18,6 +18,7 @@ import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { tasterOptions } from "../rules/taster.js";
+import { audiencesLeft, spendWholeSeason, useAudience } from "../rules/time.js";
 import { visitTrader } from "../rules/trade.js";
 import { watchTurnedPriest } from "../rules/turned.js";
 import { enemyStrength, warCouncil } from "../rules/war.js";
@@ -81,15 +82,12 @@ function courtGossip(who, about) {
 }
 
 export function visit(who) {
-  if (state.aud <= 0 || state.seen[who] || (who.startsWith("kid") && !state.kids[+who.slice(3)])) {
+  if (audiencesLeft() <= 0 || state.seen[who] || (who.startsWith("kid") && !state.kids[+who.slice(3)])) {
     return null;
   }
-  state.aud--;
+  useAudience();
   state.seen[who] = 1;
   const official = COURT[who] || {};
-  if (who !== "queen") {
-    state.aud = state.aud;
-  }
   if (official.f) {
     const faction = state.fac[official.f];
     faction.seen = 0;
@@ -148,7 +146,7 @@ export function visit(who) {
             text: {
               low: "The steps at Aswan are cold and the ibis left early. It will be a thin year. Store what you can, and fill the god’s tables while there is something to fill them with.",
               fair: "The river is asleep and breathing evenly. Expect what your father expected.",
-              good: "She will come up smiling, my king. Tell your men to build bigger bins.",
+              good: "She will come up smiling, Pharaoh. Tell your men to build bigger bins.",
               over: "I have seen the marks, and I don’t like them. She is coming up angry. Mend your dykes.",
             }[next],
           };
@@ -158,14 +156,14 @@ export function visit(who) {
         t: "I want to spend the season here, with the god.",
         sub: "All your time this season",
         f: () => {
-          state.aud = 0;
+          spendWholeSeason();
           state.temple++;
           shiftLoyalty("priests", 16);
           state.king.left += 1;
           recordDeed("prayed", 1);
           return {
             mood: "pleased",
-            text: "Take off your sandals, then. In here you’re nobody’s king. Most of them cry on the second day.",
+            text: "Take off your sandals, then. In here you’re nobody’s pharaoh. Most of them cry on the second day.",
           };
         },
       },
@@ -193,13 +191,13 @@ export function visit(who) {
         t: "I’ll train with the men this season.",
         sub: "All your time this season",
         f: () => {
-          state.aud = 0;
+          spendWholeSeason();
           state.training = clamp(state.training + 0.18, 0, 1);
           shiftLoyalty("army", 13);
           state.king.tr[0] = clamp(state.king.tr[0] - 1, 0, 3);
           return {
             mood: "pleased",
-            text: "You were terrible with the bow. They loved it. They’ll follow a king who misses and tries again.",
+            text: "You were terrible with the bow. They loved it. They’ll follow a pharaoh who misses and tries again.",
           };
         },
       },
@@ -255,7 +253,7 @@ export function visit(who) {
           recordDeed("gave", 1);
           return {
             mood: "pleased",
-            text: "The king does not need to say that twice.",
+            text: "The pharaoh does not need to say that twice.",
           };
         },
       },
@@ -421,7 +419,7 @@ export function visit(who) {
     ];
   }
   if (who === "vizier") {
-    answer.text = "My king. I have the accounts, and I have the other accounts.";
+    answer.text = "Pharaoh. I have the accounts, and I have the other accounts.";
     if (state.season !== 2) {
       state.season === 1;
     }
@@ -471,7 +469,7 @@ export function visit(who) {
                   closeVineyards(1);
                   return {
                     mood: "afraid",
-                    text: "All of them? It’ll be quiet at the harbour, my king. For about a week.",
+                    text: "All of them? It’ll be quiet at the harbour, Pharaoh. For about a week.",
                   };
                 },
               },
@@ -545,9 +543,9 @@ export function visit(who) {
               text: {
                 priests:
                   "There’s bronze under the temple floor, and it isn’t for bells. Padiamun has a list of who gets which province after you.",
-                army: "Yuput has asked three captains what they would do if the king fell ill. Two of them said the right thing. The third one got a new horse.",
+                army: "Yuput has asked three captains what they would do if the pharaoh fell ill. Two of them said the right thing. The third one got a new horse.",
                 gov: "The governors have sworn something to each other on a jar of beer and a dead goose. It was about you, and it was not a toast.",
-                family: "There’s a cup, my king. It looks just like yours. It has been practising on dogs.",
+                family: "There’s a cup, Pharaoh. It looks just like yours. It has been practising on dogs.",
               }[faction],
             };
           }
@@ -698,6 +696,7 @@ export function visit(who) {
             who: "scribe",
             mood: "pleased",
             practice: 1,
+            wall: "senet-fresh",
             text: "Ah. I was hoping you’d say that. House rules, the ones my father taught me. Two pieces each, and we start halfway, because you’re busy.",
             cfg: {
               practice: 1,
@@ -837,6 +836,6 @@ function seize(faction) {
   FACTIONS.filter((faction3) => faction3 !== faction).forEach((faction3) => shiftLoyalty(faction3, -9));
   return {
     mood: "hurt",
-    text: "We looked, my king. We looked everywhere, and we took up the floor. There was nothing. They had to be let go, in front of everyone.",
+    text: "We looked, Pharaoh. We looked everywhere, and we took up the floor. There was nothing. They had to be let go, in front of everyone.",
   };
 }

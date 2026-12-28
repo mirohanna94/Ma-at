@@ -12,7 +12,7 @@ export function askWhoGoesHungry(missing) {
     who: "vizier",
     mood: "afraid",
     text:
-      "The stores are swept clean, my king, and we are short by " +
+      "The stores are swept clean, Pharaoh, and we are short by " +
       missing +
       ". Behold, cattle are left straying; there is none gathering them together. Somebody has to go without. Tell me who.",
     opts: [

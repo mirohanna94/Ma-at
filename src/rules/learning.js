@@ -82,7 +82,7 @@ export function studyMenu() {
               t: "Let them be.",
               f: () => {
                 state.study = null;
-                return answer("pleased", "You’re a wise king. The beetle man will cry.");
+                return answer("pleased", "You’re a wise pharaoh. The beetle man will cry.");
               },
             },
           ],

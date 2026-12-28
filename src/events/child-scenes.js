@@ -102,7 +102,7 @@ const CHILD_SCENES = [
           },
         },
         {
-          t: "When you’re king you can close them yourself.",
+          t: "When you’re pharaoh you can close them yourself.",
           f: () => {
             addLove(child, -4);
             shiftTraits(child, -1);
@@ -137,7 +137,7 @@ const CHILD_SCENES = [
               writeInBook(
                 child,
                 "Was drinking at night. Stopped.",
-                "Was drinking at night. The king sat on the floor by the bed for nineteen nights. I held the lamp for two of them.",
+                "Was drinking at night. The pharaoh sat on the floor by the bed for nineteen nights. I held the lamp for two of them.",
               );
               return answer("hurt", "You snore, you know. ... Don’t stop coming.");
             }
@@ -365,7 +365,7 @@ const CHILD_SCENES = [
               child,
               "Went to a servant’s burial and stood at the front.",
               0,
-              "Went to a servant’s burial and stood at the front, where a king’s child doesn’t stand.",
+              "Went to a servant’s burial and stood at the front, where a pharaoh’s child doesn’t stand.",
             );
             return answer("calm", "Can I choose what we put in with her?");
           },
@@ -497,7 +497,7 @@ const CHILD_SCENES = [
             },
           },
           {
-            t: "You’re a king’s child. Wash your hands.",
+            t: "You’re a pharaoh’s child. Wash your hands.",
             f: () => {
               shiftTraits(child, 0, 1, 0, 1, 1);
               addLove(child, -10);
@@ -556,6 +556,7 @@ const CHILD_SCENES = [
     w: 1,
     ok: (child) => child.age >= 8,
     run: (child) => ({
+      wall: "hathor-fresh",
       mood: "afraid",
       text: "They showed me your tomb today. They’re already painting it. There’s a picture of you with no face yet.",
       opts: [
@@ -595,6 +596,7 @@ const CHILD_SCENES = [
     w: 1.1,
     ok: (child) => child.age >= 7 && child.age < 16,
     run: (child) => ({
+      wall: "fishermen-fresh",
       mood: "calm",
       text: "I’ve got a friend. His name’s Bek and he lives under the big boat at the harbour. He can hold his breath longer than anybody. The steward says he’s got to go.",
       opts: [
@@ -609,8 +611,8 @@ const CHILD_SCENES = [
             writeInBook(
               child,
               "Keeps company with a harbour boy.",
-              "Brought a harbour boy to the king’s table, and showed him which bowl was for washing before he drank it.",
-              "Brought a harbour boy to the king’s table. Two spoons are missing.",
+              "Brought a harbour boy to the pharaoh’s table, and showed him which bowl was for washing before he drank it.",
+              "Brought a harbour boy to the pharaoh’s table. Two spoons are missing.",
             );
             return answer("pleased", "He’s never had goose. He’s going to be sick.");
           },
@@ -663,9 +665,9 @@ const CHILD_SCENES = [
             addLove(child, clever ? -9 : 2);
             writeInBook(
               child,
-              "Has seen a man die by the king’s word.",
+              "Has seen a man die by the pharaoh’s word.",
               0,
-              "Has seen a man die by the king’s word, and asked about it at dinner.",
+              "Has seen a man die by the pharaoh’s word, and asked about it at dinner.",
             );
             return answer(
               clever ? "hurt" : "calm",
@@ -929,7 +931,7 @@ const CHILD_SCENES = [
             (child.work || "farmers") +
             ". I was tired every night and I knew why.",
           house:
-            "I don’t want to be king. I want to find out why people die of things. There are books in the House of Life that nobody’s opened since Khufu.",
+            "I don’t want to be pharaoh. I want to find out why people die of things. There are books in the House of Life that nobody’s opened since Khufu.",
           away: "I don’t want it. I’ve watched what it does to you. Let somebody else have it.",
         }[about],
         opts: [
@@ -957,10 +959,10 @@ const CHILD_SCENES = [
               recordDeed("mercy", 1);
               writeInBook(
                 child,
-                "Gave up the throne and went to " + x + ". The king allowed it.",
+                "Gave up the throne and went to " + x + ". The pharaoh allowed it.",
                 "Gave up the throne and went to " +
                   x +
-                  ", smiling. I’ve copied out a great many kings. I never copied out one who smiled like that.",
+                  ", smiling. I’ve copied out a great many pharaohs. I never copied out one who smiled like that.",
                 "Gave up the throne and went to " + x + ". It was not much of a loss to the throne.",
               );
               return answer("pleased", "You’re not angry? I had a whole speech.");

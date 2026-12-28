@@ -87,7 +87,7 @@ export function arrangeMatch(cityIndex, answerNoble) {
     text:
       relatives.length + children.length
         ? "A wedding! For " + heir + "? Well, now. Who did you have in mind?"
-        : "I’d love to, my king, but you’ve run out of relatives.",
+        : "I’d love to, Pharaoh, but you’ve run out of relatives.",
     opts: choices,
   };
 }
@@ -102,10 +102,10 @@ function marryChildTo(child, cityIndex, match, answerNoble) {
     city.bond = clamp(city.bond - 9, 0, 100);
     writeInBook(
       child,
-      "Refused to marry into " + place.n + ". To the king’s face, and to theirs.",
+      "Refused to marry into " + place.n + ". To the pharaoh’s face, and to theirs.",
       "Refused to marry into " +
         place.n +
-        ". The king had said no to " +
+        ". The pharaoh had said no to " +
         (child.f ? "her" : "him") +
         " " +
         ["once", "twice", "three times", "four times"][Math.min(3, child.no - 1)] +

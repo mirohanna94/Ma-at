@@ -52,6 +52,7 @@ test("two children who are unlike each other take the death differently, and are
   timid.tr = [2, 0, 1, 1, 1];
   doubting.tr = [1, 0, 2, 1, 1];
   timid.age = doubting.age = 8;
+  now().king.tr[1] = 3;
   untilAScene();
   const scenes = now().q;
   assert.equal(scenes.length, 2);
@@ -59,4 +60,21 @@ test("two children who are unlike each other take the death differently, and are
   const { opts } = scenes.find((scene) => scene.who === "kid0");
   assert.doesNotMatch(opts[2].f().text, /\{/);
   assert.equal(timid.tr[0], 3);
+});
+
+test("only a pharaoh who has lost his faith says that nobody knows what comes after", () => {
+  untilAScene().opts[0].f();
+  const cat = now().cat;
+  const answersWithDoubtAt = (doubt) => {
+    now().cat = { ...cat, age: cat.last };
+    now().q = [];
+    now().king.tr[2] = doubt;
+    catPassesSeason();
+    return now()
+      .q[0].opts.map((option) => option.t)
+      .join(" ");
+  };
+  assert.match(answersWithDoubtAt(3), /Nobody knows.*The high priests would tell you/);
+  assert.doesNotMatch(answersWithDoubtAt(0), /Nobody knows/);
+  assert.match(answersWithDoubtAt(0), /Osiris/);
 });

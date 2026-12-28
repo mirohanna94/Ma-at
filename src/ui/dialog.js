@@ -5,15 +5,16 @@ import { sound } from "../sound/music.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
 import { setBusy } from "./session.js";
+import { readyWall } from "./wall-picture.js";
 
 let speaker;
 let closeDialog;
+let wallShown;
 
 export function showDialog(scene) {
   setBusy(true);
   byId("info").hidden = true;
   byId("tip").hidden = true;
-  byId("dlg").hidden = false;
   return new Promise((done) => {
     closeDialog = done;
     fillDialog(scene);
@@ -45,8 +46,18 @@ function drawStanding(found) {
   return [list];
 }
 
-function fillDialog(scene) {
+async function fillDialog(scene) {
+  if (scene.wall !== wallShown) {
+    // Nothing on the page changes until the new wall can be drawn with it.
+    const picture = scene.wall ? await readyWall(scene.wall) : null;
+    byId("card").querySelector(".carved")?.remove();
+    if (picture) {
+      byId("in").before(picture);
+    }
+    wallShown = picture ? scene.wall : undefined;
+  }
   speaker = scene.who;
+  byId("dlg").hidden = false;
   const person = personFor(scene.who) || personFor("vizier");
   byId("pic").innerHTML = drawFace(person.look, scene.mood);
   byId("nm").textContent = person.n;
@@ -74,12 +85,16 @@ function fillDialog(scene) {
           button.append(make("small", "", option.sub));
         }
         button.onclick = () => {
+          byId("opts")
+            .querySelectorAll("button")
+            .forEach((other) => (other.disabled = true));
           sound.sfx("page");
           const answer = option.f();
           refreshHud();
           if (answer && answer.text) {
             fillDialog({
               who: scene.who,
+              wall: scene.wall,
               ...answer,
             });
           } else {

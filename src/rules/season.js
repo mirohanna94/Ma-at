@@ -61,7 +61,7 @@ export function passSeason() {
     recordDeed("strip");
     shiftLoyalty("priests", -3 * where.old);
     if (state.old <= 0) {
-      note("The old king’s temple is gone. There is a flat place where it was.", "bad");
+      note("The old pharaoh’s temple is gone. There is a flat place where it was.", "bad");
     }
   }
   if (state.site && where.site) {

@@ -81,7 +81,7 @@ function marriageChoices(child, match, them) {
             match.n +
             " for love, " +
             (match.com
-              ? "and a rope-seller sat down at the king’s table and passed the salt."
+              ? "and a rope-seller sat down at the pharaoh’s table and passed the salt."
               : "and it shows."),
           "Married " + match.n + (match.com ? ", who sold rope. The governors were told at breakfast." : "."),
         );
@@ -181,10 +181,10 @@ function refuseMatch(child, match) {
     giveNickname(child, "who put the kingdom first");
     writeInBook(
       child,
-      "Gave up " + match.n + " because the king asked it.",
+      "Gave up " + match.n + " because the pharaoh asked it.",
       "Gave up " +
         match.n +
-        " because the king asked. Has never said the name since. I have written it here so that somebody has.",
+        " because the pharaoh asked. Has never said the name since. I have written it here so that somebody has.",
     );
     return {
       who: whoIs(child),
@@ -224,7 +224,7 @@ export function spiesInFamily() {
           mood: "afraid",
           text:
             child.spouse.n +
-            " writes letters, my king. " +
+            " writes letters, Pharaoh. " +
             HeShe2 +
             " writes them at night, and they go to " +
             {
