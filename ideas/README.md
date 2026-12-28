@@ -14,6 +14,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [War game](war-game/)                       | Battles on a field grown out of the senet board, with spies             | Direction approved. The rough version is waiting for a verdict                |
 | [Deeper cities](deeper-cities/)             | Each city has one thing no other can give you, and you can lose it      | Direction approved. Memphis can be tried on a branch, the rest is proposed    |
 | [Events from history](events-from-history/) | 63 real situations from Egyptian writings, 8 written out                | Proposed                                                                      |
+| [Serious workers](serious-workers/)         | People on the map look and work like those in the tomb paintings        | In the game: `src/art/people-models.js`, `src/movement/poses.js`              |
 | [Mehen](mehen/)                             | The snake game, playable                                                | Set aside                                                                     |
 
 ## Decided for the whole game
