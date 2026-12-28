@@ -52,6 +52,11 @@ have spoken up about an earlier king's building.
 are how many ditches were dug and still carry water. `crafts` and `towns` hold `work` done and seasons `idle` for each
 workplace and building site. `cities` holds how many houses stand outside the walls (`size`), the `most` there ever were,
 and the site the city had moved to (`at`). `news` is what changed last season.
+A city's own building is in `cities[]` too, all of it missing in older saves (`src/rules/city-growth.js`): `works` is what it
+put up, each with its `kind` and its place, as `list` (`buildings` or `statues`) and `place`, a number in `cityLots()` in
+`src/map/city-lots.js`, so the order there can't change. A statue of the pharaoh also has `king`, `reign` and `fallen` (1 once
+the city pulled it down). `wall` is how many pieces of the new wall stand, `rested` the seasons since the city last built, and
+`fell` the last turn an enemy held it. `toolsDown` is 1 while its people refuse to work for a pharaoh they hate.
 
 `land.desert` is how far the desert has come to life (`src/rules/desert.js`): `alive` now and `most` ever, from 0 to 30,
 shared out over the places in `src/map/desert-spots.js` in that order. Older games get one from how Egypt is doing.
@@ -192,6 +197,7 @@ the gate was opened, `traitor` if the city fell that way, `tried` the last turn 
 | `wine`                           | How they are with wine: `drink`, `hate` or nothing                                                                                            |
 | `teeth`, `scar`, `likes`, `duty` | Things that marked them, and that come back later                                                                                             |
 | `left`, `ill`, `oath`, `met`     | King only: seasons to live, illness, the oath, and whether it was kept                                                                        |
+| `wentHungry`                     | King only: 1 once the palace gave some of its own grain in a hungry year. Missing in older saves                                              |
 | `knows`                          | Cities they went to as a child: 1 if they loved it, -1 if they hated it (`src/events/city-stay.js`)                                           |
 | `lean`                           | King only: how far what he has done pulls each of his five traits. At 2 the trait moves a step (`src/rules/nature.js`)                        |
 

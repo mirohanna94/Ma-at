@@ -1,6 +1,8 @@
 // The colours shared by buildings, and a few shared shapes.
 
-export const LIMESTONE = "#f0dcb4";
-export const SANDSTONE = "#dcc090";
-export const BLUE = "#2a5ea8";
-export const RED = "#b5432b";
+export const LIMESTONE = "#e8d5af";
+export const SANDSTONE = "#d3b888";
+export const BLUE = "#41698a";
+export const RED = "#98482f";
+// Flat roofs were mud over palm logs, whatever the walls were made of.
+export const ROOF = "#c4a071";

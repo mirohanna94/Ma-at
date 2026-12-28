@@ -1,6 +1,7 @@
 # Choosing who takes an empty place at court
 
-Yousef's idea, 2026-12-28. Built in `src/rules/successors.js` and `src/text/successors.js`. Waiting for a verdict.
+Yousef's idea, 2026-12-28. Built in `src/rules/successors.js` and `src/text/successors.js`. In the game since
+2026-12-28, after his yes.
 
 ## Asked for by Yousef
 
@@ -10,7 +11,7 @@ Yousef's idea, 2026-12-28. Built in `src/rules/successors.js` and `src/text/succ
   can guess at their sliders.
 - You can say that none of them will do.
 
-## How it was built, not reviewed yet
+## How it was built, added by Claude
 
 - The vizier brings the three. If it's the vizier's own place, the spy does.
 - The line is always true, but it only gives away one slider out of five. It never names the trait.

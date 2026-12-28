@@ -2,7 +2,7 @@
 import { Group } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LIMESTONE, SANDSTONE } from "./palette.js";
-import { addMesh, box, cylinder, paintedMaterial } from "./shapes.js";
+import { addMesh, box, cylinder, builtMaterial } from "./shapes.js";
 import { world } from "./stage.js";
 import { workSpot } from "../map/geography.js";
 
@@ -24,7 +24,7 @@ export function buildOldTemple() {
         box(0.36, 0.12, 0.36, SANDSTONE, 0, 0.95, 0),
         ...(i % 2 ? [] : [box(1, 0.16, 0.34, LIMESTONE, 0.3, 1.07, 0)]),
       ]),
-      paintedMaterial,
+      builtMaterial,
       -1.35 + column * 0.46,
       0,
       -0.45 + row * 0.85,
@@ -33,5 +33,5 @@ export function buildOldTemple() {
     );
     oldTempleStones.push(mesh);
   }
-  addMesh(box(3.6, 0.08, 1.7, SANDSTONE), paintedMaterial, 0, -0.03, 0, 0, oldTemple);
+  addMesh(box(3.6, 0.08, 1.7, SANDSTONE), builtMaterial, 0, -0.03, 0, 0, oldTemple);
 }

@@ -1,7 +1,7 @@
 // What each city is known for, built into it: a working quarter inside the walls, and signs of the trade on the roofs.
 // The trades are the ones that its children learn in src/text/lessons.js.
 import { ball, CEDAR, column, cone, GOLD, GREEN, jar, LIMEWASH, sloping, washing } from "./city-parts.js";
-import { BLUE, RED } from "./palette.js";
+import { BLUE, RED, ROOF } from "./palette.js";
 import { box, cylinder, placeShape } from "./shapes.js";
 
 // The quarter fills this much of the ground, on the side of the gate where no god stands.
@@ -11,12 +11,12 @@ const BACK = -0.34;
 const FRONT = 0.92;
 const MIDDLE = (LEFT + RIGHT) / 2;
 
-const VINE = "#5f8f3e";
+const VINE = "#5f7340";
 const GRAPES = "#5a2a6b";
 const PAPYRUS = "#efe2b4";
 const COPPER = "#c8743c";
 const EMBERS = "#ff8a2c";
-const GRANITE = ["#c9735a", "#b5634c", "#a5604b"];
+const GRANITE = ["#ad7460", "#9e6450", "#94604f"];
 const WATER = "#3f9a97";
 const FLAX = "#d9c98a";
 const DYES = ["#8a5a9c", LIMEWASH, RED, BLUE, "#e0ab35"];
@@ -165,7 +165,8 @@ const QUARTERS = {
     }),
     ...count(3, (i) => sheets(-1.0, 0.03 + (i % 2) * 0.02, 0.36 + i * 0.23, 0.3, 0.2)),
     box(0.72, 0.4, 0.26, LIMEWASH, MIDDLE, 0, -0.18),
-    box(0.78, 0.05, 0.4, BLUE, MIDDLE, 0.4, -0.12),
+    box(0.78, 0.05, 0.4, ROOF, MIDDLE, 0.4, -0.12),
+    box(0.785, 0.02, 0.405, BLUE, MIDDLE, 0.4, -0.12),
     ...count(5, (i) => column(MIDDLE + (i - 2) * 0.165, 0, 0.04, 0.4, 0.02)),
     ...count(3, (i) =>
       placeShape(
@@ -199,7 +200,7 @@ const QUARTERS = {
       const x = -1.5 + (i % 5) * 0.13;
       const z = 0.12 + Math.floor(i / 5) * 0.16;
       return [
-        cylinder(0.05, 0.036, 0.06, "#b5634c", x, 0.03, z, 8),
+        cylinder(0.05, 0.036, 0.06, "#9e6450", x, 0.03, z, 8),
         cylinder(
           0.042,
           0.042,
@@ -236,7 +237,7 @@ const QUARTERS = {
       const x = -1.5 + (i % 3) * 0.23;
       const z = 0.08 + Math.floor(i / 3) * 0.22;
       return [
-        cylinder(0.095, 0.075, 0.12, "#b5634c", x, 0, z, 10),
+        cylinder(0.095, 0.075, 0.12, "#9e6450", x, 0, z, 10),
         cylinder(0.082, 0.082, 0.02, ["#6a3f8f", BLUE, RED, "#e0ab35", GREEN, "#8a2f5a"][i], x, 0.11, z, 10),
       ];
     }),
