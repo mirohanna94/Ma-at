@@ -134,26 +134,6 @@ export const quarrel = {
         ],
       },
     },
-    swear: {
-      t: "Then let them both swear to it before the god.",
-      who: "priest",
-      shows: ["caller", "other"],
-      when: ({ hear }) => hear,
-      text: {
-        caller: [
-          "I took them both before the god, Pharaoh. {caller} swore without any trouble. {other} got as far as the god’s name, and then said that {he:other} would like to think about it for a day or two, and went home.",
-        ],
-        other: [
-          "I took them both before the god, Pharaoh. {other} swore to it at once. {caller} asked me what happens to people who swear by mistake, and I told {him:caller}, and after that {he:caller} didn’t want to go on.",
-        ],
-        both: [
-          "They’ve both sworn, Pharaoh, and I’ve been watching people swear for thirty years, and I believe that they both meant it. I can’t tell you what to make of that. The god gave no sign that either of them was lying.",
-        ],
-        nobody: [
-          "Neither of them would swear, Pharaoh. They’d been shouting at each other all the way to the temple, and when I asked for the oath they went quiet, and stood closer together than they had before.",
-        ],
-      },
-    },
     last: {
       t: "Now that I’ve heard all that, what do the two of you say?",
       who: "other",
@@ -172,6 +152,35 @@ export const quarrel = {
         nobody: [
           "We did mean to write to his daughter, my lord. Each of us thought that the other had done it, and then it was too late to do it without having to explain ourselves.",
         ],
+      },
+    },
+  },
+
+  oaths: {
+    other: {
+      when: ({ hear }) => hear,
+      lies: ["caller", "nobody"],
+      unclear: "both", // half of it is theirs
+      claim: "the {thing} is mine, and that it came to me honestly",
+      punishedBy: ["caller", "otherPays"],
+      owns: {
+        caller:
+          "It’s {caller}’s. {He:caller} lent it to me in the year of the bad flood, when we had nothing, and I’ve let {him:caller} be called a liar for asking for it back.",
+        nobody:
+          "It isn’t mine, and it isn’t {caller}’s. It was old Khuy’s, who lived across from us, and we took it out of his house after he died. He has a daughter in the Delta, and neither of us ever wrote to her.",
+      },
+    },
+    caller: {
+      when: ({ oaths = {} }) => oaths.other && oaths.other.sworn,
+      lies: ["other", "nobody"],
+      unclear: "both",
+      claim: "the {thing} is mine, and that I never sold it to anybody",
+      punishedBy: ["other", "callerPays"],
+      owns: {
+        other:
+          "I did sell it. It was six years ago, and we had no barley, and {other} paid me fairly for it. I’ve wanted it back every day since then, and I’d begun to tell it to myself another way.",
+        nobody:
+          "It was never ours. It belonged to old Khuy, who died, and we went in to tidy his house, {other} and I. He has a daughter in the Delta, and nobody has told her what became of his things.",
       },
     },
   },
@@ -289,6 +298,40 @@ export const quarrel = {
         ],
       },
     },
+    callerPays: {
+      t: "It’s {other}’s, and {caller} will pay {him:other} for bringing a false complaint.",
+      did: "You made {caller} pay for a false complaint about a {thing}",
+      tags: { justice: 2, truth: 1, mercy: -1 },
+      reply: {
+        who: "caller",
+        mood: "hurt",
+        text: {
+          other: [
+            "I haven’t got much to pay with, my lord, or I’d never have had to sell it. I’ll take {him:other} some of our barley at the harvest. I suppose that it’s the same barley, in the end, going back over the same wall.",
+          ],
+          any: [
+            "I came here to ask for what was mine, my lord, and I’m going home without it, and I owe {him:other} for the asking. The village judges only told us to settle it between ourselves. I wish that I’d listened to them.",
+          ],
+        },
+      },
+    },
+    otherPays: {
+      t: "It’s {caller}’s, and {other} will pay {him:caller} for having kept it.",
+      did: "You made {other} pay for keeping {caller}’s {thing}",
+      tags: { justice: 2, truth: 1, mercy: -1 },
+      reply: {
+        who: "other",
+        mood: "hurt",
+        text: {
+          caller: [
+            "I’ll pay it, my lord. I knew whose it was. I think that I’d have given it back years ago if {he:caller} had only shouted at me, but {he:caller} was always so polite about it.",
+          ],
+          any: [
+            "I’m to give it up, and then I’m to pay {him:caller} for the years that I had it. I’ve told you what I know, my lord, and I can’t make you believe it. I’ll carry it across to {him:caller} tonight.",
+          ],
+        },
+      },
+    },
     share: {
       t: "You’ll share it, month by month.",
       style: "kind",
@@ -344,6 +387,97 @@ export const quarrel = {
   },
 
   echoes: {
+    callerPays: {
+      caller: {
+        months: [2, 7],
+        who: "elder",
+        mood: "hurt",
+        text: "I live across the lane from {caller} and {other}, my lord. I’ve waited for somebody to ask me about that {thing}, and nobody has, so I’ve come by myself. It was always {caller}’s. {He:caller} only lent it, and now {he:caller} is paying {other} for having asked.",
+        opts: [
+          {
+            t: "Then I’ll put it right. {caller} will have it back, and everything that was paid.",
+            did: "You put right what you’d done to {caller}",
+            tags: { justice: 2, truth: 2 },
+            text: "I’ll tell them both, my lord, if you’ll let me be the one to do it. I’m slow on my feet, but I’d like to see their faces.",
+          },
+          {
+            t: "You should have spoken when it was being judged.",
+            did: "You wouldn’t hear an old neighbour who knew the truth",
+            tags: { justice: -2, truth: -1 },
+            text: "Nobody sent for me, my lord. I’m old, and I sit on a step, and people forget that I can hear them. But I’ve said it now, and it isn’t mine to carry any more.",
+          },
+        ],
+      },
+      other: {
+        months: [3, 9],
+        who: "other",
+        mood: "calm",
+        text: "{caller} came with the barley that you told {him:caller} to pay me, my lord, and {he:caller} had measured it very exactly. I gave {him:caller} half of it back when nobody was looking. {He:caller} has four people to feed, and I hadn’t come to you to make {him:caller} hungry.",
+      },
+      both: {
+        months: [3, 9],
+        who: "vizier",
+        text: "I’ve learned that the {thing} which you gave to {other} was bought by the two of them together, my lord, when they were young. {caller} has finished paying for a false complaint that was half true. I’m told that {he:caller} crosses the lane now when {other} comes out.",
+      },
+      nobody: {
+        months: [3, 9],
+        who: "vizier",
+        text: "A woman has come from the Delta about the {thing} that you gave to {other}, my lord. It was her father’s, and his name was Khuy. {caller} brought her here, and I must say that {he:caller} looked very happy while she was telling me about it.",
+      },
+    },
+    otherPays: {
+      caller: {
+        months: [3, 9],
+        who: "caller",
+        mood: "calm",
+        text: "I have my {thing} back, my lord, and {other} has paid me what you said. {He:other} left it by the door each time and went away before I could open it. I’ve decided to say that it’s all paid, although there’s a little still to come, because I’d like {him:other} to knock.",
+      },
+      other: {
+        months: [2, 7],
+        who: "other",
+        mood: "hurt",
+        text: "I’ve paid {caller} for keeping the {thing}, my lord, and now I’ve found the sherd that we wrote the sale on. It has {his:caller} mark on it, and the day, and how much barley I gave. So I’ve bought it twice over, and it’s still standing in {his:caller} yard.",
+        opts: [
+          {
+            t: "Take it home, and {caller} will pay you back.",
+            did: "You put a mistake right for {other}",
+            tags: { justice: 2, truth: 2 },
+            text: "Thank you, my lord. I’ll keep the sherd on the wall, where people can read it, and I’ll try not to stand beside it when {he:caller} goes past.",
+          },
+          {
+            t: "I gave my judgement, and it stands.",
+            did: "You wouldn’t change your mind about {other}’s {thing}",
+            tags: { justice: -2, truth: -1 },
+            text: "Then I don’t know what one is supposed to keep a sherd for, my lord. I was always told to get it in writing.",
+          },
+        ],
+      },
+      both: {
+        months: [3, 9],
+        who: "elder",
+        text: "I live across the lane from the two who came to you about a {thing}, my lord. They bought it together, when they were such friends that you never saw the one without the other. {other} has paid what you asked. I thought that somebody ought to tell you that {he:other} had already paid for half of it once.",
+      },
+      nobody: {
+        months: [3, 9],
+        who: "caller",
+        mood: "afraid",
+        text: "I’ve been taking {other}’s payments for the {thing}, my lord, and I can’t go on with it. It was never mine. It belonged to a man named Khuy, who died, and {other} knows that as well as I do. {He:other} pays me on the day, and neither of us says a word about it.",
+        opts: [
+          {
+            t: "Then you’ll both take it to his family, with everything that was paid.",
+            did: "You sent a dead man’s {thing} back to his family",
+            tags: { justice: 2, kin: 1 },
+            text: "He has a daughter in the Delta, my lord. I’ll go and tell {other} to pack. I think that {he:other}’ll be as glad of it as I am.",
+          },
+          {
+            t: "Give {other} the payments back, and say no more about it.",
+            did: "You told two neighbours to keep a dead man’s {thing} quiet",
+            tags: { truth: -2, justice: -1 },
+            text: "Yes, my lord. I’ll put them by {his:other} door at night. {He:other}’ll know who it was.",
+          },
+        ],
+      },
+    },
     caller: {
       caller: {
         months: [3, 9],

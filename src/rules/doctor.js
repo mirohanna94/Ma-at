@@ -206,6 +206,8 @@ export function visitDoctor() {
       eyes: "I’ll put green paint around them, with a little bat’s blood in it. I don’t like that part any more than you do, but I’ve never dared to leave it out to see what would happen.",
       wound:
         "I’ll bind fresh meat on it for the first day, and honey and lint every day after that. It’s the oldest page we have, and the soldiers swear by it.",
+      poison:
+        "You’re to drink milk, and then more milk, and eat nothing that you haven’t seen somebody else eat first. The book has nine cures for poison, and I’ve noticed that whoever wrote it doesn’t say which of them worked.",
     }[ill.k];
     const cured = random() < 0.35 + doc.skill * 0.5;
     if (ill.told == null) {

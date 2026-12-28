@@ -138,6 +138,18 @@ export const short = {
     },
   },
 
+  oaths: {
+    captain: {
+      when: ({ hear }) => hear,
+      lies: ["captain"],
+      claim: "I sold none of the {load}, and that I’ve told you all that I know of it",
+      punishedBy: ["whip", "replace"],
+      owns: {
+        any: "I sold it. There’s a village on the fourth night, and I owe money there, and I’ve been paying them out of whatever I had aboard. I sent the crew ashore first, so that none of them would have to know.",
+      },
+    },
+  },
+
   judge: {
     unsure: [
       "We know that it’s short, my lord, and we know who brought it. The letter has {captain}’s mark on it, so in law it’s for {him:captain} to make good, whatever became of it. But you’re not bound to leave it there.",
@@ -292,7 +304,7 @@ export const short = {
     },
     sender: {
       t: "Put somebody honest in {sender}’s place.",
-      when: ({ known }, truth) => known && truth === "sender",
+      when: ({ hear, known }, truth) => (known ? truth === "sender" : hear),
       did: "You dismissed {sender}, who had filled the sacks light",
       tags: { justice: 2, mercy: -1 },
       reply: {
@@ -460,6 +472,37 @@ export const short = {
       },
     },
     sender: {
+      measure: {
+        months: [2, 6],
+        who: "vizier",
+        mood: "hurt",
+        text: "The new person fills the sacks to the very top, my lord, and every boat still comes in light, so I had our jar set beside the one from the temple. Ours is too large. There was never anything missing, and {sender} lost that place because of a jar in our own storehouse.",
+        opts: [
+          {
+            t: "Break the jar, and bring {sender} back.",
+            did: "You brought {sender} back, and broke a false measure",
+            tags: { truth: 3, justice: 2 },
+            text: "I’ll go upriver myself, my lord. I wrote the letter that sent {him:sender} away, and it was a very well-written letter, and I’d like to say that to {him:sender} as well.",
+          },
+          {
+            t: "Break the jar. {sender} has other work by now.",
+            did: "You hid the truth about a measuring jar",
+            tags: { truth: -2, justice: -2 },
+            text: "I don’t know that {he:sender} has, my lord. But I’ll break the jar.",
+          },
+        ],
+      },
+      crew: {
+        months: [2, 6],
+        who: "captain",
+        mood: "afraid",
+        text: "I let you send {sender} away over the {load}, my lord, and it wasn’t {his:sender} doing. We ate it. There were no rations for us at Asyut, and I had nine men to feed, and I told them to open the sacks. I ought to have said so when I was standing here the last time.",
+      },
+      captain: {
+        months: [3, 8],
+        who: "vizier",
+        text: "We’ve somebody new filling the sacks, my lord, and {captain}’s boat came in light again. So I went back to look at the letters. {sender} had written to me twice, before you ever heard about it, to ask why {captain} always stops at the same village. I’m afraid that I hadn’t read them.",
+      },
       any: {
         months: [3, 8],
         who: "captain",

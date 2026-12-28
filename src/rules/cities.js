@@ -1,6 +1,6 @@
 // The cities: their folk, their bond with the king, giving, revolts and spies.
 import { clamp } from "../lib/maths.js";
-import { rollNature } from "./characters.js";
+import { rollNature } from "./sliders.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { peopleDie, someDead } from "./deaths.js";
 import { FACTIONS } from "./factions.js";

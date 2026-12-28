@@ -25,4 +25,8 @@ export const KING_ILLNESSES = {
     n: "the wound",
     s: "It’s open again, and it’s come through the bandage. I sat up with you when they brought you home, so please don’t tell me that you fell.",
   },
+  poison: {
+    n: "what was in the fig",
+    s: "You haven’t kept anything down since you woke up, and your hands shake when you think that nobody’s looking. I’ve been cooking for you myself, and I’ll go on doing it until I know who sent that basket.",
+  },
 };

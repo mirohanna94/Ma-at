@@ -85,6 +85,9 @@ export function matterStore() {
   return state.matters;
 }
 
+// What has been asked in a matter, and found out.
+export const learned = (matter) => (matter.learned = matter.learned || {});
+
 const lastNames = []; // so that two people in one matter never share a name
 
 function newName(names) {

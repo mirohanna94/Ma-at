@@ -15,7 +15,7 @@ import {
   WHO_WAS_THAT,
 } from "../text/medjay.js";
 import { askAround } from "./ask-around.js";
-import { rollNature } from "./characters.js";
+import { rollNature } from "./sliders.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { takeName } from "./family.js";
 import { doDeed } from "./feelings.js";
