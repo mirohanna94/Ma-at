@@ -150,7 +150,7 @@ const CHILD_SCENES = [
       opts: [
         {
           t: "Then I’ll sit up with you tonight, and tomorrow night as well.",
-          sub: "You’ll have one audience fewer next season",
+          sub: "You’ll have one month fewer next season",
           f: () => {
             state.tired = 1;
             addLove(child, 15);
