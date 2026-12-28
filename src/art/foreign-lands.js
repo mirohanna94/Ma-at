@@ -217,7 +217,12 @@ function buildLibya() {
     for (let i = 0; i < camp.tents * 2; i++) {
       const angle = between(0, 6.28);
       const far = between(3.4, 6.5);
-      put(i % 3 ? "goat" : "cow", camp.x + Math.cos(angle) * far, camp.z + Math.sin(angle) * far, between(0, 6));
+      put(
+        i % 3 ? "goat" : "cow",
+        camp.x + Math.cos(angle) * far,
+        camp.z + Math.sin(angle) * far,
+        between(0, 6),
+      );
     }
   }
   for (let i = 0; i < 150; i++) {
