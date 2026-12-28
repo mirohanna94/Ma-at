@@ -12,7 +12,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Signs of your reign](signs-of-your-reign/) | Farms, grain bins, the mine and villages show what you did              | Idea approved. The mock-up is waiting for a verdict                           |
 | [Orders and travel](orders-and-travel/)     | You give orders to groups, and the river decides when they arrive       | Orders to groups approved. The rest is proposed                               |
 | [War game](war-game/)                       | Battles on a field grown out of the senet board, with spies             | Direction approved. The rough version is waiting for a verdict                |
-| [Deeper cities](deeper-cities/)             | Each city has one thing no other can give you, and you can lose it      | Proposed. Memphis can be tried on a branch                                    |
+| [Deeper cities](deeper-cities/)             | Each city has one thing no other can give you, and you can lose it      | Direction approved. Memphis can be tried on a branch, the rest is proposed    |
 | [Events from history](events-from-history/) | 63 real situations from Egyptian writings, 8 written out                | Proposed                                                                      |
 | [Mehen](mehen/)                             | The snake game, playable                                                | Set aside                                                                     |
 

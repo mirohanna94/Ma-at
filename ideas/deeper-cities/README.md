@@ -3,7 +3,8 @@
 Each city has one thing no other city can give you. You have to go there and ask. While you have it, the city does
 without it. If the city turns against you, you can lose it.
 
-**Status: proposed.** Memphis is built on a branch so it can be tried. Nothing else here is approved.
+**Status:** the direction is approved: one special thing per city, and much more depth. The details below are proposed.
+Memphis is built on a branch so it can be tried.
 
 ## Why
 
@@ -20,8 +21,30 @@ wine, tax, a trade. Losing one costs a little tax at harvest, so it hardly matte
 
 The numbers are a first guess. The code is in `src/rules/masons.js` and `src/text/masons.js`.
 
-## The other cities (ideas only, not built)
+## Cities become what you make them (proposed backbone)
 
-- **Herakleopolis** holds the gate on the river. It can close it to an enemy, or to you.
-- **Sais** weaves and listens. It hears about plots before your spy does.
-- **Elephantine** measures the river first, so it can tell you what flood is coming.
+A city grows or fades over generations with what you do there, and the heir inherits it. Later: cities are jealous of each
+other, and the leader, the priests and the people of a city each tell you their own side.
+
+## A stay in a city (proposed)
+
+A stay has a morning, an afternoon and a night. You pick one place for each: the market, the workshops, the temple, the
+leader's table, the river, or the back streets in disguise after dark. What you skip goes on without you, and what you find
+early can open something later.
+
+You bring one or two of your family. Each child reacts from their own nature, and the city remembers them if they rule.
+In Abydos a timid son can't sleep, while a doubting daughter asks the priest awkward questions and loves it.
+
+## What only each city gives (proposed, apart from Memphis none is built)
+
+| City          | What it's like                  | What only it can give                           |
+| ------------- | ------------------------------- | ----------------------------------------------- |
+| Bubastis      | Cats, wine and a wild festival  | Cheers up all of Egypt                          |
+| Sais          | Weavers who hear everything     | Warns you of plots                              |
+| Memphis       | Dust and hammers                | Lends its master masons                         |
+| Herakleopolis | The gate on the river           | Can shut out an enemy, or you                   |
+| Hermopolis    | Scribes and scrolls             | Finds old secrets, including your family's      |
+| Abydos        | The dead                        | Lets you ask your forefathers for a blessing    |
+| Thebes        | Gold and priests                | Its god can name your heir in front of everyone |
+| Edfu          | Proud falcon people             | Your bravest soldiers                           |
+| Elephantine   | The island at the edge of Egypt | Knows the flood before anyone                   |
