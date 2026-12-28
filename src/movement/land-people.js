@@ -88,7 +88,7 @@ export function animateTownsfolk(time) {
   lift = 0.03;
   state.cities.forEach((city, index) => {
     const { x, z } = cityModels[index];
-    if (city.dead || city.stage === 2 || x === undefined || !inView(x)) {
+    if (city.dead || city.held || city.stage === 2 || x === undefined || !inView(x)) {
       return;
     }
     // On the west bank the gate opens on the fields, which are under water in the flood.

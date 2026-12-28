@@ -54,7 +54,10 @@ export function riverPasses(canalWorkers) {
     if (state.turn > 7 && state.turn - (state.lastRiver ?? -3) > 14 && random() < 0.05) {
       const cityIndexs = RIVERSIDE_CITIES.filter(
         (cityIndex) =>
-          !state.cities[cityIndex].dead && !state.cities[cityIndex].at && !state.cities[cityIndex].dug,
+          !state.cities[cityIndex].dead &&
+          !state.cities[cityIndex].held &&
+          !state.cities[cityIndex].at &&
+          !state.cities[cityIndex].dug,
       );
       if (cityIndexs.length) {
         state.river = {

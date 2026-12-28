@@ -5,6 +5,8 @@ const his = (god) => (god.f ? "her" : "his");
 export const STATUE_LINES = {
   note: (god, city) =>
     "The crowd at " + city + " hacked the head off the golden " + god.g + " that you gave them.",
+  enemyNote: (god, city, foe) =>
+    foe[0].toUpperCase() + foe.slice(1) + " hacked the head off the golden " + god.g + " at " + city + ".",
   question: (god) => "What happened to " + god.g + "?",
   answer: (god) =>
     "They went at " +

@@ -44,7 +44,7 @@ export function childrenGoHungry(cityIndexes) {
 export function childrenPassSeason(hungry) {
   state.cities.forEach((city, index) => {
     const place = TRADE_PLACES[CITIES[index].id];
-    if (!place || city.dead) {
+    if (!place || city.dead || city.held) {
       return;
     }
     const season = (hungry ? -2 : 0) + (city.folk < 36 ? -1 : city.folk > 58 ? 1 : 0);
