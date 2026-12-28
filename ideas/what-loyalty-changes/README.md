@@ -1,7 +1,7 @@
 # What loyalty changes
 
 **Status:** sliders for everybody are approved. The first version of them, and of the high priest, is on the branch
-`claude/project-thread-ba92uf` for Yousef to try. Neither is in the game.
+`claude/project-thread-ba92uf` for Yousef to try, with more dangerous plotters. None of it is in the game.
 
 [How people feel](../how-people-feel/) covers what moves somebody up or down the scale. This is about what they do once
 they are there. The scale itself stays behind the scenes.
@@ -61,8 +61,33 @@ the words in `src/text/turned.js`.
 In 800 test reigns of random choices on each version, reigns lasted about as long (17.4 seasons, 17.0 before), and there
 were 39 attacks on the palace where there had been 85, because most priests now do something else.
 
+## Built to try: more dangerous plotters
+
+**Asked for by Yousef, 2026-12-28:** plotters should be more dangerous. A plot used to be a hidden count that ended in one
+night. Now whoever leads it prepares, and each thing they do leaves a sign:
+
+- **They find friends** among those at court who are unhappy, who then come with them on the night. Win the friends back and
+  they stay at home.
+- **They buy the guard at your door.** The spy can tell you, once he has found the plot, and then the guard goes.
+- **They try to kill you early**, once in each plot. The timid send poisoned figs, the harsh and the very brave send a man
+  with a bow, and the rest saw through the rail of the barge. A little under half of these hurt you, and then you need the
+  doctor. Afterwards you can question people, bring the Medjay to your door for a year, or say that it was an accident and
+  see who is surprised. Somebody guarded leaves nothing that points to them.
+- **The bold don't wait.** Brave plotters strike before everything is ready.
+
+The rules are in `src/rules/plotters.js` and the words in `src/text/plotters.js`.
+
+What 800 test reigns of random choices showed, against the game as it was at 59b1ca6:
+
+| Pharaoh                     | Early tries, before and now | Attacks on the palace | Reigns ended by a plot |
+| --------------------------- | --------------------------- | --------------------- | ---------------------- |
+| Sees two people each season | 0, about 110                | 57, 78                | 23, 33                 |
+| Never sees anybody          | 0, about 1,000              | 1,161, 1,219          | 492, 443               |
+
+The last number falls because more of them die of their wounds first (170 by illness before, 304 now). Seeing people is
+still what keeps you alive, because it is what keeps loyalty above the point where a plot grows.
+
 ## Not decided
 
-- Whether the palace should be attacked as often as before.
 - The commander, the governor and the queen, who all still plot.
 - What somebody does for you when they love you.

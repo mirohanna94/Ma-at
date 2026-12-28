@@ -31,6 +31,7 @@ import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
 import { desertTakesItsShare, mineGold } from "./mine.js";
 import { pleaseCity } from "./moods.js";
+import { plotPace, plottersPassSeason, readyToStrike } from "./plotters.js";
 import { populationPassYear, townspeopleGoHome } from "./population.js";
 import { randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
@@ -206,7 +207,7 @@ export function passSeason() {
     shiftLoyalty(faction, -2.35 * faction2.amb - (faction2.seen > 4 ? 1.8 : 0));
     if (faction2.L < TURNED && willPlot(faction)) {
       faction2.plot +=
-        (TURNED - faction2.L) * 0.34 * faction2.amb +
+        (TURNED - faction2.L) * 0.34 * faction2.amb * plotPace(faction) +
         random() * 5 +
         (FACTIONS.filter((faction3) => state.fac[faction3].plot > 25).length > 1 ? 2 : 0);
     } else {
@@ -224,6 +225,7 @@ export function passSeason() {
       queueScene(factionAsks(faction));
     }
   }
+  plottersPassSeason();
   landPassesSeason(where);
   state.turn++;
   state.season++;
@@ -297,7 +299,7 @@ export function passSeason() {
       askWhatToBuild();
     }
   }
-  const faction = FACTIONS.filter((faction2) => state.fac[faction2].plot >= 100).sort(
+  const faction = FACTIONS.filter(readyToStrike).sort(
     (faction2, otherFaction) => state.fac[otherFaction].plot - state.fac[faction2].plot,
   )[0];
   if (faction && !(state.away && state.away.king && random() < 0.4) && !tasterDiesInstead(faction)) {
