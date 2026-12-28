@@ -24,6 +24,7 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - Grain shouldn't be the punishing part. These people eat already, and specialists eat only a little more. What the food really
   costs is that the children study and don't farm. The other resources are what should hurt.
 - An average player should be able to run three or four guilds.
+- Builders need food as well as stone, because it's heavy work.
 - The price for scribes in the table below is agreed, and other guilds work the same way with goods of their own.
 - In a year when you don't make enough, you can give a guild whatever you have. That keeps it going, but it doesn't thrive. If
   you let it down again the next year, it starts to fall apart: a gradual death.
@@ -45,21 +46,21 @@ Every guild costs the same three things, and then its own goods:
 - A smaller harvest in the two years that the children learn, as if one crew were away at sowing and at cutting. That's 4%, or
   about 900 sacks a year.
 
-| Guild               | Goods to start                               | Goods each year      |
-| ------------------- | -------------------------------------------- | -------------------- |
-| Scribes             | 400 rolls of papyrus                         | 300 rolls            |
-| Builders            | 1,000 blocks                                 | 300 blocks           |
-| Artists             | 50 more deben of gold                        | 20 deben             |
-| Smiths              | 40 bars of copper, 20 logs of acacia         | 20 bars, 10 logs     |
-| Soldiers            | Weapons for 200 men                          | Weapons for 50 men   |
-| Boatmen             | 30 logs, 200 rolls, 20 bolts of linen        | 10 logs, 10 bolts    |
-| Merchants           | 60 bolts of linen, or 200 jars of wine       | 20 bolts, or 50 jars |
-| Keepers of the dead | 60 bolts of linen                            | 30 bolts             |
-| Physicians          | 200 jars of wine                             | 50 jars              |
-| Winemakers          | 20 logs, for frames and the press            | 10 logs              |
-| Canal men           | 20 logs                                      | 10 logs              |
-| Papyrus makers      | Nothing more                                 | Nothing more         |
-| Miners              | Open: bread and water that donkeys carry out | Open                 |
+| Guild               | Goods to start                               | Goods each year                             |
+| ------------------- | -------------------------------------------- | ------------------------------------------- |
+| Scribes             | 400 rolls of papyrus                         | 300 rolls                                   |
+| Builders            | 1,000 blocks                                 | 300 blocks, and 1,600 sacks in place of 400 |
+| Artists             | 50 more deben of gold                        | 20 deben                                    |
+| Smiths              | 40 bars of copper, 20 logs of acacia         | 20 bars, 10 logs                            |
+| Soldiers            | Weapons for 200 men                          | Weapons for 50 men                          |
+| Boatmen             | 30 logs, 200 rolls, 20 bolts of linen        | 10 logs, 10 bolts                           |
+| Merchants           | 60 bolts of linen, or 200 jars of wine       | 20 bolts, or 50 jars                        |
+| Keepers of the dead | 60 bolts of linen                            | 30 bolts                                    |
+| Physicians          | 200 jars of wine                             | 50 jars                                     |
+| Winemakers          | 20 logs, for frames and the press            | 10 logs                                     |
+| Canal men           | 20 logs                                      | 10 logs                                     |
+| Papyrus makers      | Nothing more                                 | Nothing more                                |
+| Miners              | Open: bread and water that donkeys carry out | Open                                        |
 
 The sizes come from what one good crew makes in a season on the branches: 280 rolls of papyrus, 20 bolts of linen or 30 logs.
 Whether an average player can keep three or four has to be tested with whole games before anybody relies on it.
@@ -73,6 +74,7 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
 - Both workforces are at full strength for about a year and a half, and the old one is gone two or three years later.
 - One full year of supplies makes a struggling guild thrive again. Once it's falling apart, that stops the loss, but the people
   who left are only replaced by teaching new children.
+- Other heavy work could need more food too: miners, canal men and soldiers.
 - What the first four give back. Builders finish sooner and waste less stone. Artists make temples richer, and people love you
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
 - The last old master can teach another city. After that the skill is gone from Egypt.
@@ -81,5 +83,6 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
 
 ## To settle, one at a time
 
-1. What each guild needs and gives back, a few at a time. Asked first: builders, artists, smiths and soldiers.
+1. What each guild needs and gives back, a few at a time. Asked so far: builders, artists, smiths and soldiers,
+   then boatmen, merchants, keepers of the dead and physicians.
 2. Which cities start with a guild?
