@@ -1,21 +1,36 @@
 // Saving to and loading from the browser. Never change the save name, or saved games are lost.
 import { savedGame } from "../rules/saving.js";
+import { state } from "../rules/state.js";
 
-export const SAVE_KEY = "maat-kings-1";
+const SAVE_KEY = "maat-kings-1";
+// A game that began from a random reign is kept beside the player's own, and never in its place.
+const RANDOM_SAVE_KEY = "maat-random-1";
+
+const keyNow = () => (state.sampled ? RANDOM_SAVE_KEY : SAVE_KEY);
 
 export function saveGame() {
   try {
     const saved = savedGame();
     if (saved) {
-      localStorage.setItem(SAVE_KEY, saved);
+      localStorage.setItem(keyNow(), saved);
     }
   } catch {}
 }
 
-export function loadGame() {
+function load(key) {
   try {
-    return JSON.parse(localStorage.getItem(SAVE_KEY));
+    return JSON.parse(localStorage.getItem(key));
   } catch {
     return null;
   }
+}
+
+export const loadGame = () => load(SAVE_KEY);
+export const loadRandomGame = () => load(RANDOM_SAVE_KEY);
+
+// Once the last reign is over.
+export function forgetGame() {
+  try {
+    localStorage.removeItem(keyNow());
+  } catch {}
 }
