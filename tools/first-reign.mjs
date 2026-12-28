@@ -89,6 +89,10 @@ for (const [name, start] of [
   const mean = (key) => (results.reduce((sum, item) => sum + item[key], 0) / games).toFixed(1);
   const share = (test) => Math.round((results.filter(test).length / games) * 100) + "%";
   console.log(name);
-  console.log(`  seasons ${mean("seasons")}, years ${mean("died")}, scenes a child starts ${mean("childScenes")}, visits to a child under five ${mean("babyTalk")}`);
-  console.log(`  oldest heir at the end ${mean("oldest")}, needed a regent ${share((r) => r.regent)}, throne lost to another house ${share((r) => r.house)}, died of old age or illness ${share((r) => ["age", "ill"].includes(r.how))}`);
+  console.log(
+    `  seasons ${mean("seasons")}, years ${mean("died")}, scenes a child starts ${mean("childScenes")}, visits to a child under five ${mean("babyTalk")}`,
+  );
+  console.log(
+    `  oldest heir at the end ${mean("oldest")}, needed a regent ${share((r) => r.regent)}, throne lost to another house ${share((r) => r.house)}, died of old age or illness ${share((r) => ["age", "ill"].includes(r.how))}`,
+  );
 }

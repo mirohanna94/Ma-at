@@ -112,10 +112,8 @@ async function onTheRoof() {
     ],
   });
   reveal("grain");
-  // The count of grain gets a coil of rope beside it in a newer top corner. He only explains it if it's there.
-  const coil = !!document.querySelector("#res .coil");
   await fatherSays({
-    text: words.grain(coil),
+    text: words.grain,
     asks: [
       { t: words.whatIfEmpty, mood: "hurt", text: words.empty },
       { t: words.otherSigns, text: words.signs, does: () => reveal("stores") },

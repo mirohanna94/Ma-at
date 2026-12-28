@@ -3231,3 +3231,55 @@ body::after {
       0 0 0 8px #a3341c40;
   }
 }
+/* The top corner shows only signs and numbers. The words come up under a mouse, or after a tap. */
+#res {
+  position: relative;
+  align-items: center;
+}
+#res div {
+  cursor: help;
+  outline: none;
+}
+#res .coil {
+  margin: 0 0 0 4px;
+}
+#res span {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 7px);
+  right: 0;
+  width: max-content;
+  max-width: min(300px, 80vw);
+  padding: 8px 13px 9px;
+  border-radius: 5px;
+  background: var(--night) var(--pap);
+  background-size: 460px;
+  background-blend-mode: multiply;
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 2px 6px #3a220a40;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: left;
+  pointer-events: none;
+  visibility: hidden;
+}
+#res div:focus span,
+#res div:hover span {
+  visibility: visible;
+}
+#res:hover div:focus:not(:hover) span {
+  visibility: hidden;
+}
+#top:has(#res div:hover, #res div:focus) {
+  z-index: 6;
+}
+@media (max-width: 760px) {
+  #res {
+    flex: 0 1 auto;
+    max-width: 214px;
+    gap: 3px 7px;
+    padding: 7px 8px;
+  }
+}

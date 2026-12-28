@@ -16,7 +16,3 @@ export function playerDid(what) {
     done();
   }
 }
-
-export function stopWaiting() {
-  waiting = null;
-}

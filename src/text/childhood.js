@@ -43,6 +43,7 @@ export const HINTS = {
   court: "Open Court, and send for somebody. You have two months, and each person takes one.",
   courtAgain: "You have one month left. Open Court again, and choose who else you’ll see.",
   city: "Open Cities, tap Memphis on the river, and sail there with your father.",
+  memphis: "Tap Memphis, and sail there with your father",
 };
 
 // `lean` is how an answer pulls on who the boy becomes: brave, gentle, devout, generous, open. Minus is more of it.
@@ -57,16 +58,14 @@ export const ON_THE_ROOF = {
   answer:
     "It comes up like this every year, and nobody can plant while it’s here. When it goes down again it leaves black mud behind it, and everything that we eat grows out of that mud.",
   whatDoWeEat: "What do people eat while the fields are under water?",
-  // `coil` is true once the count of grain on screen has the coil of rope beside it.
-  grain: (coil) =>
-    "They eat what’s in the store. Look up in the corner, where the scribes keep the count for me. The ear of grain is the one to watch, because all of us eat from it in every season, and it’s only filled once a year, at the harvest." +
-    (coil ? " The little coil of rope beside it means a hundred sacks." : ""),
+  grain:
+    "They eat what’s in the store. Look up in the corner, where the scribes keep the count for me. The ear of grain is the one to watch, because all of us eat from it in every season, and it’s only filled once a year, at the harvest. Each of those little coils of rope means a hundred sacks.",
   whatIfEmpty: "What happens if it runs out?",
   empty:
     "Then somebody goes hungry, and I have to say who it will be. It has happened to me twice. I can still tell you the names of the villages.",
   otherSigns: "What are the other signs for?",
   signs:
-    "There’s stone for building, and gold for buying what we can’t make ourselves, and wine for the feasts. The last one is the people who’ve been called up to work for me. A pharaoh can run short of any of those and still sleep at night.",
+    "There’s stone for building, and gold for buying what we can’t make ourselves, and wine for the feasts. The last one is the people who’ve been called up to work for me. If you forget which is which, touch the sign and it will tell you.",
   done: "I’ll watch the grain.",
 };
 
@@ -85,9 +84,9 @@ export const THE_WORKERS = {
   harvest:
     "There it is, and it’s a better colour than last year’s. This is the only season when the store gets fuller instead of emptier. Everything that we eat until this time next year has to come in now.",
   more: (before, after) =>
-    `The count stood at ${before} when we started, and now it’s at ${after}. That’s a whole year in which nobody had to come and stand at the gate. People won’t thank you for it, because they won’t know that it could have gone another way, but I noticed.`,
+    `We had ${before} coils in the store when we started, and now we have ${after}. That’s a whole year in which nobody had to come and stand at the gate. People won’t thank you for it, because they won’t know that it could have gone another way, but I noticed.`,
   less: (before, after) =>
-    `The count stood at ${before} when we started, and now it’s at ${after}. Everybody has eaten, so it isn’t a bad year. But if we did the same thing again for a few years, you can see where it would end, and that’s why I count it.`,
+    `We had ${before} coils in the store when we started, and now we have ${after}. Everybody has eaten, so it isn’t a bad year. But if we did the same thing again for a few years, you can see where it would end, and that’s why I count it.`,
   done: "Can I do it again next year?",
 };
 
@@ -116,8 +115,8 @@ export const THE_CITY = {
 export const THE_BOARD = {
   ask: "The doctor says that I’m to rest, and I’ve rested until I’m sick of it. Sit down there, where I can see you. My father taught me this game when he was ill, and I never understood why he picked that moment, and now I do. We’ll have two pieces each, and start halfway along, because I get tired.",
   go: "Sit down and play.",
-  won: "That’s all of yours home. I wasn’t being kind to you either, I was trying to stop you. I beat my own father twice, and I’ve remembered both of those evenings better than most of what I did afterwards.",
-  lost: "That’s all of mine home. I thought about letting you have it, but you’d have known, and then you’d never have been sure of me again. You were closer than you think.",
+  won: "I wasn’t being kind to you, you know. I was trying to stop you. I beat my own father twice, and I’ve remembered both of those evenings better than most of what I did afterwards.",
+  lost: "I thought about letting you have it, but you’d have known, and then you’d never have been sure of me again. You were closer than you think.",
   stopped:
     "You’re right, it’s late, and I was losing track of whose turn it was. It doesn’t matter who was ahead. I only wanted you to know how it goes.",
   lastSquare: "What’s the last square?",
