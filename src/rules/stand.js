@@ -4,14 +4,14 @@ import { catchIllness } from "./doctor.js";
 import { cheerEveryone } from "./moods.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
-import { audiencesLeft, useAudience } from "./time.js";
+import { monthsLeft, spendMonth } from "./time.js";
 import { kindOfWork } from "./work.js";
 
 export function standWith(place) {
-  if (audiencesLeft() <= 0 || state.stand) {
+  if (monthsLeft() <= 0 || state.stand) {
     return null;
   }
-  useAudience();
+  spendMonth();
   state.stand = place;
   cheerEveryone(2.5);
   const z = place === "barracks";

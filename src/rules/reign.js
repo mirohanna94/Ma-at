@@ -15,7 +15,7 @@ import { cheerEveryone } from "./moods.js";
 import { inTheirNames, pickName } from "./people-names.js";
 import { pick, randInt, random, rollTraits } from "./random.js";
 import { newScribe, scribeAges } from "./scribe.js";
-import { audiencesNow } from "./season.js";
+import { monthsNextSeason } from "./time.js";
 import { staffChangeWithReign } from "./staff.js";
 import { state } from "./state.js";
 import { fitWorkers } from "./work.js";
@@ -246,7 +246,7 @@ function beginReign(from, past) {
   state.scarab = 0;
   state.temple = 0;
   state.asked = 0;
-  state.aud = state.audM = audiencesNow();
+  state.aud = state.audM = monthsNextSeason();
   state.seen = {};
   state.glory = 0;
   state.TK = {};

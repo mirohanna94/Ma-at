@@ -10,7 +10,8 @@ import { workRate } from "../src/rules/work.js";
 
 const memphis = () => state.cities[MEMPHIS];
 const askFor = (city = MEMPHIS) => {
-  state.barge = 1;
+  Object.assign(state, { barge: 1, aud: 4 });
+  state.cities[city].seen = null;
   return visitCity(city).opts.find((option) => option.t.includes("master masons"));
 };
 const choose = (words) =>

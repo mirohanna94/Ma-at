@@ -36,14 +36,24 @@ export function sailTo(spot, arrive, cityIndex, ruined) {
   );
 }
 
-export function sailHome(then) {
+// Court is held at the palace, so a pharaoh who is in a city goes home first.
+export function fromThePalace(then) {
+  if (state.port == null) {
+    then();
+    return;
+  }
+  state.port = null;
+  sailHome(then, "A new month begins. Tap to skip.");
+}
+
+export function sailHome(then, hint = SEASONS[state.season].n + " begins. Tap to skip.") {
   sail(
     {
       x: PALACE_QUAY_X,
       z: riverZ(PALACE_QUAY_X) - 1,
     },
     "Home to the palace",
-    SEASONS[state.season].n + " begins. Tap to skip.",
+    hint,
     () => {
       backToPalace(PALACE_X);
     },

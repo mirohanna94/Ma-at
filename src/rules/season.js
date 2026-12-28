@@ -29,6 +29,7 @@ import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
+import { monthsNextSeason } from "./time.js";
 import { caravansReturn } from "./trade.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
 import { FIELDS, fitWorkers, forecastHarvest, grainEaten, stoneFrom, wineFrom, workRate } from "./work.js";
@@ -236,7 +237,7 @@ export function passSeason() {
     note("Families are growing. There are more hands in the Two Lands.", "good");
   }
   state.barge = state.away && state.away.king ? 0 : 1;
-  state.aud = state.audM = state.away && state.away.king ? 0 : audiencesNow();
+  state.aud = state.audM = state.away && state.away.king ? 0 : monthsNextSeason();
   state.seen = {};
   fitWorkers();
   if (stoneUsed) {
@@ -274,21 +275,6 @@ export function passSeason() {
   }
   changeOfHeart();
   return state;
-}
-
-export function audiencesNow() {
-  const king = state.king;
-  return clamp(
-    3 +
-      (king.age < 40 && !king.ill && king.tr[1] <= 1 ? 1 : 0) -
-      (king.ill ? 1 : 0) -
-      (state.grief > 1 ? 1 : 0) -
-      (state.tired ? 1 : 0) -
-      (king.wine === "drink" && (state.wine < 1 || king.drying) ? 1 : 0) -
-      (king.age > 60 ? 1 : 0),
-    2,
-    4,
-  );
 }
 
 function seasonHappenings() {

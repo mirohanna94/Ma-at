@@ -22,6 +22,7 @@ import { pick } from "../rules/random.js";
 import { visitRuins } from "../rules/river.js";
 import { state } from "../rules/state.js";
 import { godOf, visitTemple } from "../rules/temples.js";
+import { canSailTo, spendMonth } from "../rules/time.js";
 import { rollNature, sendNobleAwayOption } from "../rules/characters.js";
 import { forgetPerson, loyaltyShown } from "../rules/feelings.js";
 import { askForMasonsOption } from "../rules/masons.js";
@@ -31,10 +32,10 @@ import { NOBLE_CARES } from "../text/feelings.js";
 import { COURT } from "../text/people.js";
 
 export function visitCity(cityIndex) {
-  if (state.barge <= 0) {
+  if (!canSailTo(cityIndex)) {
     return null;
   }
-  state.barge = 0;
+  spendMonth();
   const city = state.cities[cityIndex];
   const place = CITIES[cityIndex];
   const noble = city.noble;

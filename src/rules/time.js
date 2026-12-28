@@ -1,31 +1,53 @@
-// The pharaoh's time in a season. The last of it goes to one more audience or a trip by boat, never both.
+// The pharaoh's time. A season is four months, and each one is spent at court, with the workers or in a city.
+import { clamp } from "../lib/maths.js";
 import { state } from "./state.js";
+
+export const MONTHS = 4;
 
 const atWar = () => !!(state.away && state.away.king);
 
-// Whether the choice between the boat and one more audience is still open.
+export function monthsLeft() {
+  return atWar() ? 0 : state.aud;
+}
+
+// Which month of the season it is, from 1 to 4.
+export function monthNow() {
+  return clamp(MONTHS + 1 - state.aud, 1, MONTHS);
+}
+
+// A resting pharaoh stays at home, even with time to spare.
 export function boatReady() {
-  return state.barge > 0 && !atWar();
+  return state.barge > 0 && monthsLeft() > 0;
 }
 
-export function audiencesLeft() {
-  return atWar() ? 0 : state.aud + (boatReady() ? 1 : 0);
+export function seenThisSeason(cityIndex) {
+  return state.cities[cityIndex].seen === state.turn;
 }
 
-// Whether the next audience is the one that keeps the boat at its dock.
-export function lastAudience() {
-  return state.aud <= 0 && boatReady();
+export function canSailTo(cityIndex) {
+  return boatReady() && !seenThisSeason(cityIndex);
 }
 
-export function useAudience() {
-  if (state.aud > 0) {
-    state.aud--;
-  } else {
-    state.barge = 0;
-  }
+export function spendMonth() {
+  state.aud = Math.max(0, state.aud - 1);
 }
 
 export function spendWholeSeason() {
   state.aud = 0;
-  state.barge = 0;
+  state.q = state.q.filter((scene) => scene.kind !== "matters");
+}
+
+// How many months of the coming season the pharaoh is fit to use.
+export function monthsNextSeason() {
+  const king = state.king;
+  return clamp(
+    MONTHS -
+      (king.ill ? 1 : 0) -
+      (state.grief > 1 ? 1 : 0) -
+      (state.tired ? 1 : 0) -
+      (king.wine === "drink" && (state.wine < 1 || king.drying) ? 1 : 0) -
+      (king.age > 60 ? 1 : 0),
+    2,
+    MONTHS,
+  );
 }
