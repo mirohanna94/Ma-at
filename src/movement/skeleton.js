@@ -29,8 +29,8 @@ export function startPeople() {
   }
 }
 
-export function roomForMore() {
-  return peopleDrawn < MOST_PEOPLE;
+export function roomForMore(most = MOST_PEOPLE) {
+  return peopleDrawn < most;
 }
 
 export function finishPeople() {

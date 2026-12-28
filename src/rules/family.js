@@ -1,5 +1,6 @@
 // The royal children: traits, love, favour and what they do.
 import { clamp } from "../lib/maths.js";
+import { askWhetherItWasSent, bornAfterEdfu } from "./after-edfu.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { clearHeir } from "./moods.js";
 import { heShe, HeShe, himHer } from "./pronouns.js";
@@ -169,6 +170,7 @@ export function refusedWish(child, book, wish) {
 export function childDies(child, cause) {
   child.at = "dead";
   child.died = state.year;
+  child.diedTurn = state.turn;
   clearHeir(child);
   shiftLoyalty("family", -8);
   state.grief = 3;
@@ -212,11 +214,12 @@ export function births() {
         who: "queen",
         mood: "pleased",
         text:
+          bornAfterEdfu(baby) ||
           "Come here and look. " +
-          (baby.f ? "She" : "He") +
-          " has got your ears, and I’m sorry about that, but the rest is perfect. The name is " +
-          baby.n +
-          ". I’ve already told everybody, so I’m afraid that you can’t change it.",
+            (baby.f ? "She" : "He") +
+            " has got your ears, and I’m sorry about that, but the rest is perfect. The name is " +
+            baby.n +
+            ". I’ve already told everybody, so I’m afraid that you can’t change it.",
         opts: [
           {
             t: "Hello, " + baby.n + ".",
@@ -252,6 +255,7 @@ export function births() {
           },
         ],
       });
+      askWhetherItWasSent();
     }
   }
 }
