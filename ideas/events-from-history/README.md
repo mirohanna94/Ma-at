@@ -40,7 +40,7 @@ Three rules would keep it from feeling like a machine:
 
 ## Eight events, written out
 
-All the dialogue here is invented. In the game’s own words the player is “Pharaoh” or “the pharaoh”, never “king”; foreign kings stay kings. Each event says what it rests on, how it can be recast, and how it comes back.
+All the dialogue here is invented. The wording rules are in [the ideas index](../README.md). Each event says what it rests on, how it can be recast, and how it comes back.
 
 ### The ones you sent away
 

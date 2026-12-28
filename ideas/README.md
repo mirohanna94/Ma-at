@@ -17,7 +17,13 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 
 ## Decided for the whole game
 
-- In the game, say pharaoh, not king. People address the player as "Pharaoh". Foreign kings stay kings.
+- In the game, say pharaoh, not king. People address the player as "Pharaoh", with "my lord" now and then so it doesn't
+  get stiff. Otherwise it's "the pharaoh", for earlier rulers too. Foreign rulers stay kings.
+- The one exception is set formal titles, kept rare: "King of Upper and Lower Egypt" at the coronation, or "Amun, King of
+  the Gods".
+- The player's wife and children mostly use neither word, so it means something when one of them does.
+- Somebody who is turning against the player quietly stops saying "Pharaoh". Nothing on screen points it out. This one is
+  not built yet.
 - You play only as the pharaoh. Orders go to groups of people, and nobody is moved one by one.
 - Workers are never dragged around the map. Advisers bring plans, and you follow one or give your own order.
 - The main screen stays calm and simple.
