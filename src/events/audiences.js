@@ -19,6 +19,7 @@ import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { tasterOptions } from "../rules/taster.js";
 import { visitTrader } from "../rules/trade.js";
+import { watchTurnedPriest } from "../rules/turned.js";
 import { enemyStrength, warCouncil } from "../rules/war.js";
 import { forecastHarvest, grainEaten } from "../rules/work.js";
 import { CITIES } from "../text/cities.js";
@@ -549,6 +550,10 @@ export function visit(who) {
                 family: "There’s a cup, my king. It looks just like yours. It has been practising on dogs.",
               }[faction],
             };
+          }
+          const found = faction === "priests" && watchTurnedPriest();
+          if (found) {
+            return found;
           }
           return {
             mood: "calm",

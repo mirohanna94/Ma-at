@@ -27,6 +27,7 @@ import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
+import { TURNED, turnedPriestActs, wayOfTurning } from "./turned.js";
 import { caravansReturn } from "./trade.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
 import { FIELDS, fitWorkers, forecastHarvest, grainEaten, stoneFrom, wineFrom, workRate } from "./work.js";
@@ -155,6 +156,7 @@ export function passSeason() {
   feelingsPassSeason();
   tasterPassesSeason();
   staffPassSeason();
+  turnedPriestActs();
   godsPassSeason();
   caravansReturn();
   inventionsCome();
@@ -162,9 +164,9 @@ export function passSeason() {
     const faction2 = state.fac[faction];
     faction2.seen++;
     shiftLoyalty(faction, -2.35 * faction2.amb - (faction2.seen > 4 ? 1.8 : 0));
-    if (faction2.L < 42) {
+    if (faction2.L < TURNED && wayOfTurning(faction) === "plots") {
       faction2.plot +=
-        (42 - faction2.L) * 0.34 * faction2.amb +
+        (TURNED - faction2.L) * 0.34 * faction2.amb +
         random() * 5 +
         (FACTIONS.filter((faction3) => state.fac[faction3].plot > 25).length > 1 ? 2 : 0);
     } else {

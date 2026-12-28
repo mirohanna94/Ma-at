@@ -211,7 +211,7 @@ export function deathsThisYear() {
 
 function guiltyOf(post) {
   const faction = FACTION_OF[post];
-  return Boolean(faction && state.fac[faction].plot > 22);
+  return Boolean((faction && state.fac[faction].plot > 22) || (state.pers[post] || {}).caught);
 }
 
 const FATES = {
