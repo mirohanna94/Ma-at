@@ -37,6 +37,11 @@ export function spendWholeSeason() {
   state.q = state.q.filter((scene) => scene.kind !== "matters");
 }
 
+// How many months of this season have been used. Games start without a record of how many there were.
+export function monthsSpent() {
+  return clamp((state.audM ?? MONTHS) - state.aud, 0, MONTHS);
+}
+
 // How many months of the coming season the pharaoh is fit to use.
 export function monthsNextSeason() {
   const king = state.king;

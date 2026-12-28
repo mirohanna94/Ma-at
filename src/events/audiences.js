@@ -13,6 +13,8 @@ import { nameHeir, talkWithChild, whoIsFavoured } from "../rules/heirs.js";
 import { closeVineyards, oathProgress } from "../rules/king.js";
 import { studyMenu } from "../rules/learning.js";
 import { newHolder, sendAwayOption } from "../rules/characters.js";
+import { monthAtCourt } from "../rules/court-month.js";
+import { mattersPassMonth } from "../matters/matters.js";
 import { inTheirNames } from "../rules/people-names.js";
 import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
@@ -85,6 +87,8 @@ export function visit(who) {
     return null;
   }
   spendMonth();
+  mattersPassMonth();
+  monthAtCourt();
   state.seen[who] = 1;
   const official = COURT[who] || {};
   if (official.f) {

@@ -36,32 +36,32 @@ Three rules would keep it from feeling like a machine:
 
 - A situation is used once in a reign. If it returns, it returns as an echo.
 - The cast comes from people the player has already met whenever possible.
-- A long quarrel can outlive a king. The heir inherits it with the chair.
+- A long quarrel can outlive a pharaoh. The heir inherits it with the chair.
 
 ## Eight events, written out
 
-All the dialogue here is invented. Each event says what it rests on, how it can be recast, and how it comes back.
+All the dialogue here is invented. The wording rules are in [the ideas index](../README.md). Each event says what it rests on, how it can be recast, and how it comes back.
 
 ### The ones you sent away
 
-**Old Ankhu:** There are people in the oasis, my king. The king before you sent them there. They’ve written every year. This year the handwriting is different.
+**Old Ankhu:** There are people in the oasis, Pharaoh. The pharaoh before you sent them there. They’ve written every year. This year the handwriting is different.
 
 | You say                      | The answer                                                                                   | What follows                                       |
 | ---------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | Bring them home.             | “Some of them were children when they went. They’ll need to be told which house was theirs.” | Whoever lives in those houses now comes to see you |
 | Ask the god.                 | “Padiamun will be delighted. He has wanted to be asked for some time.”                       | The priests decide, and everyone knows it          |
-| They were sent for a reason. | “Yes, my king. Nobody remembers it, but there was one.”                                      | Next year there’s no letter                        |
+| They were sent for a reason. | “Yes, Pharaoh. Nobody remembers it, but there was one.”                                      | Next year there’s no letter                        |
 
 **Rests on:** the [Banishment Stela](https://collections.louvre.fr/en/ark:/53355/cl010029360), where the god Amun approves a pardon for men exiled to the oases. **Recast:** if you spared a plotter by sending them away, it is that person’s child who writes. **Echo:** one of them never unpacks.
 
 ### Somebody else’s name
 
-**Khaemope:** Your coffin is ready, my king. It’s very good work. If you turn it to the light, you can see that it was very good work for somebody else first.
+**Khaemope:** Your coffin is ready, Pharaoh. It’s very good work. If you turn it to the light, you can see that it was very good work for somebody else first.
 
 | You say              | The answer                                                                        | What follows                                   |
 | -------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Whose was it?        | “A king’s. We’ve put him in a plainer one. He hasn’t complained.”                 | You learn the name, and can have it read aloud |
-| Give it back to him. | “Then we’ll need wood, my king. There isn’t any. That’s rather how this started.” | Costs gold, for timber from the coast          |
+| Whose was it?        | “A pharaoh’s. We’ve put him in a plainer one. He hasn’t complained.”              | You learn the name, and can have it read aloud |
+| Give it back to him. | “Then we’ll need wood, Pharaoh. There isn’t any. That’s rather how this started.” | Costs gold, for timber from the coast          |
 | Paint it thicker.    | “Three coats. After that it’s between you and him.”                               | It comes up when your heart is weighed         |
 
 **Rests on:** [reused royal coffins](https://www.mdpi.com/2076-0752/14/3/57) at Thebes, and King Psusennes, buried in a [sarcophagus made for Merenptah](https://en.wikipedia.org/wiki/Psusennes_I). **Recast:** it is for your wife, or a child who died young. **Echo:** your heir is shown a coffin with your name under the paint.
@@ -74,13 +74,13 @@ All the dialogue here is invented. Each event says what it rests on, how it can 
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | Pay him double, today. | “He’s paying. He’s crying. The other one’s crying as well. I don’t think either of them has any plans for tomorrow.” | It ends, and they are seen eating together |
 | I’ll pay it myself.    | “They’ve refused, great lord. Both of them. It was never about the fat.”                                             | The case goes on                           |
-| Come back next year.   | “That’s what your father said. They thought it was fair.”                                                            | The next king gets it                      |
+| Come back next year.   | “That’s what your father said. They thought it was fair.”                                                            | The next pharaoh gets it                   |
 
 **Rests on:** [an ostracon in Chicago](https://www.repository.cam.ac.uk/handle/1810/271612) recording a debt settled after eighteen years of court cases. **Recast:** the debtor is now the richer man, or one of them has died. **Echo:** the number of years goes up each time.
 
 ### That field isn’t mine
 
-**A letter from Heqaib:** My king, your collector says I owe grain on a field. I went to look at it. It’s an island, it belongs to other people, and they’ve paid you. I stood on it. Your collector has not.
+**A letter from Heqaib:** Pharaoh, your collector says I owe grain on a field. I went to look at it. It’s an island, it belongs to other people, and they’ve paid you. I stood on it. Your collector has not.
 
 | You say                            | The answer                                                                  | What follows                             |
 | ---------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------- |
@@ -121,7 +121,7 @@ All the dialogue here is invented. Each event says what it rests on, how it can 
 | You say                    | The answer                                            | What follows                                                          |
 | -------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------- |
 | Ask again, with other men. | “He leaned back so fast that somebody lost a sandal.” | The steward goes, and Padiamun is insulted                            |
-| The god has spoken.        | “He has, my king. He’s got a Theban accent.”          | The steward stays, and the grain gets lighter                         |
+| The god has spoken.        | “He has, Pharaoh. He’s got a Theban accent.”          | The steward stays, and the grain gets lighter                         |
 | Let me carry a corner.     | “You? ... Then everybody will be watching your feet.” | You decide what the god says, and you’ll have to swear about it later |
 
 **Rests on:** the [Turin Indictment](https://collezionepapiri.museoegizio.it/en-GB/document/430), where a priest is charged with manipulating the oracle. The cousins and the leaning are invented. **Recast:** the question is about your heir. **Echo:** people begin asking the god about you.
@@ -163,7 +163,7 @@ These 18 come from about 1130 BC to the end of the dynasty that starts in 1070 B
 | 13. The small coffin            | A God’s Wife was buried with her monkey, long taken for a baby ([Maatkare](https://egypt-museum.com/mummy-of-maatkare-mutemhat/))                                                                                                            | Written out above                                                                      |
 | 14. The gazelle                 | The wife of a high priest was buried with her gazelle, in a coffin made to its shape ([pet burials](https://ancientegyptonline.co.uk/petmummy/))                                                                                             | Wood is short, and somebody has ordered a very odd coffin                              |
 | 15. Somebody else’s name        | Royal coffins were stripped, repainted and given to new owners ([study](https://www.mdpi.com/2076-0752/14/3/57))                                                                                                                             | Written out above                                                                      |
-| 16. Beside the king             | The general Wendjebauendjed was buried inside a king’s tomb, though he wasn’t royal ([his tomb](https://en.wikipedia.org/wiki/Wendjebauendjed))                                                                                              | Yuput asks to lie next to you. Your wife had plans for that side                       |
+| 16. Beside the pharaoh          | The general Wendjebauendjed was buried inside a king’s tomb, though he wasn’t royal ([his tomb](https://en.wikipedia.org/wiki/Wendjebauendjed))                                                                                              | Yuput asks to lie next to you. Your wife had plans for that side                       |
 | 17. The desert escort           | A high priest hired one desert people to guard the gold workers from another, and paid in clothes, bread, axes and animals ([letters, c. 1129–1111 BC](https://papyrus-stories.com/2021/10/08/nomads-mercenaries-and-goldmines/))            | The best guards you can hire robbed you last year. They’re very well informed          |
 | 18. A letter to a coffin        | Butehamun wrote to his dead wife through her coffin, asking it to pass on a message ([ostracon, Louvre](https://egypt-museum.com/butehamuns-letter-to-ikhtay/))                                                                              | A leader has stopped working. He’s waiting for an answer, and he’s about to remarry    |
 
@@ -212,22 +212,22 @@ Most of these come from Deir el-Medina, the village of the royal tomb builders, 
 
 ### Temples, records and the border
 
-| Situation                  | What’s documented                                                                                                                                                                                                 | What the event could be                                                                    |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 33. Five thousand sacks    | A boat captain stole about 5,000 sacks of temple grain over almost ten years ([Turin Indictment, c. 1150 BC](https://collezionepapiri.museoegizio.it/en-GB/document/430))                                         | It took ten years because he gave some to everybody. You’re on the list                    |
-| 34. The missing page       | A priest opened a temple chest and took one document out ([same papyrus](https://elephantine.smb.museum/objects/object.php?o=308422))                                                                             | Nobody can say what was on it. One person is certain there was never a page                |
-| 35. The god said yes       | The same priest was accused of manipulating the oracle ([same papyrus](https://collezionepapiri.museoegizio.it/en-GB/document/430))                                                                               | Written out above                                                                          |
-| 36. The bull that was sold | He was also accused of selling sacred bulls ([same papyrus](https://elephantine.smb.museum/objects/object.php?o=308422))                                                                                          | The buyer’s family had a wedding. They’d like to know if they’re cursed                    |
-| 37. The year we don’t name | A letter dates a death to “year nine of the Rebel”, so as not to name the king ([P. Berlin 3040](https://papyrus-stories.com/2024/07/03/we-dont-talk-about-akhenaten/))                                           | An old man’s papers use a king’s name you had cut out. Without it he can’t prove his age   |
-| 38. Tracks in the sand     | Border patrols reported who came, who left, and tracks in the desert ([Semna dispatches, c. 1850 BC](https://artsandculture.google.com/asset/the-semna-dispatches/JgE0U8k5eOVQJQ))                                | The patrol followed the tracks for four days. They were small, and they went in a circle   |
-| 39. The dead servant       | Heni asked his dead father for protection from a dead man’s servant who haunted his dreams ([letter to the dead, before 2000 BC](https://scholarlypublications.universiteitleiden.nl/access/item%3A3766124/view)) | A leader dreams of somebody he had punished. He wants you to sign something, for the ghost |
-| 40. She stays in the house | A widow reminded her dead husband that he had told her to keep living in their house ([letter to the dead, before 1900 BC](https://scholarlypublications.universiteitleiden.nl/access/item%3A3766124/view))       | His brother has the door off. She has what he said, and nobody else heard it               |
+| Situation                  | What’s documented                                                                                                                                                                                                 | What the event could be                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 33. Five thousand sacks    | A boat captain stole about 5,000 sacks of temple grain over almost ten years ([Turin Indictment, c. 1150 BC](https://collezionepapiri.museoegizio.it/en-GB/document/430))                                         | It took ten years because he gave some to everybody. You’re on the list                     |
+| 34. The missing page       | A priest opened a temple chest and took one document out ([same papyrus](https://elephantine.smb.museum/objects/object.php?o=308422))                                                                             | Nobody can say what was on it. One person is certain there was never a page                 |
+| 35. The god said yes       | The same priest was accused of manipulating the oracle ([same papyrus](https://collezionepapiri.museoegizio.it/en-GB/document/430))                                                                               | Written out above                                                                           |
+| 36. The bull that was sold | He was also accused of selling sacred bulls ([same papyrus](https://elephantine.smb.museum/objects/object.php?o=308422))                                                                                          | The buyer’s family had a wedding. They’d like to know if they’re cursed                     |
+| 37. The year we don’t name | A letter dates a death to “year nine of the Rebel”, so as not to name the king ([P. Berlin 3040](https://papyrus-stories.com/2024/07/03/we-dont-talk-about-akhenaten/))                                           | An old man’s papers use a pharaoh’s name you had cut out. Without it he can’t prove his age |
+| 38. Tracks in the sand     | Border patrols reported who came, who left, and tracks in the desert ([Semna dispatches, c. 1850 BC](https://artsandculture.google.com/asset/the-semna-dispatches/JgE0U8k5eOVQJQ))                                | The patrol followed the tracks for four days. They were small, and they went in a circle    |
+| 39. The dead servant       | Heni asked his dead father for protection from a dead man’s servant who haunted his dreams ([letter to the dead, before 2000 BC](https://scholarlypublications.universiteitleiden.nl/access/item%3A3766124/view)) | A leader dreams of somebody he had punished. He wants you to sign something, for the ghost  |
+| 40. She stays in the house | A widow reminded her dead husband that he had told her to keep living in their house ([letter to the dead, before 1900 BC](https://scholarlypublications.universiteitleiden.nl/access/item%3A3766124/view))       | His brother has the door off. She has what he said, and nobody else heard it                |
 
 ### From stories and teachings
 
 | Situation                     | What’s documented                                                                                                                                                                                           | What the event could be                                                          |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 41. The ghost with no roof    | A high priest promises a ghost a new tomb. The ghost doubts he’ll do it ([Khonsuemheb and the Ghost](https://en.wikipedia.org/wiki/Khonsuemheb_and_the_Ghost))                                              | He’s been promised a roof by four kings. He tells you their names, in order      |
+| 41. The ghost with no roof    | A high priest promises a ghost a new tomb. The ghost doubts he’ll do it ([Khonsuemheb and the Ghost](https://en.wikipedia.org/wiki/Khonsuemheb_and_the_Ghost))                                              | He’s been promised a roof by four pharaohs. He tells you their names, in order   |
 | 42. Crocodile, snake or dog   | A prince is fated to die by one of the three, is shut away by his father, and wants a dog ([Doomed Prince](https://pages.ucsd.edu/~dkjordan/arch/egypt/Petrie/PetrieTale8.html))                            | A priest says it about your child. The child has already named the dog           |
 | 43. Whose son are you?        | Truth’s son finds his blinded father keeping a door ([the tale](https://en.wikipedia.org/wiki/The_Blinding_of_Truth_by_Falsehood))                                                                          | Written out above                                                                |
 | 44. The son who argues        | A father’s book of advice ends with his son disagreeing. The surviving copy is from after 1070 BC ([Teaching of Any](https://en.wikipedia.org/wiki/Instruction_of_Any))                                     | Your child has corrected the advice you left, in the margin, neatly              |

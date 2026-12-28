@@ -19,6 +19,8 @@ import {
 import { arrangeMatch, kinInCity } from "../rules/kin.js";
 import { inTheirNames } from "../rules/people-names.js";
 import { pick } from "../rules/random.js";
+import { monthInCity } from "../rules/court-month.js";
+import { mattersPassMonth } from "../matters/matters.js";
 import { visitRuins } from "../rules/river.js";
 import { state } from "../rules/state.js";
 import { godOf, visitTemple } from "../rules/temples.js";
@@ -36,6 +38,7 @@ export function visitCity(cityIndex) {
     return null;
   }
   spendMonth();
+  mattersPassMonth();
   const city = state.cities[cityIndex];
   const place = CITIES[cityIndex];
   const noble = city.noble;
@@ -49,6 +52,7 @@ export function visitCity(cityIndex) {
   if (city.stage === 2) {
     return angryCrowd(cityIndex);
   }
+  monthInCity(cityIndex);
   const level = () => moodLevel(loyaltyShown("city" + cityIndex));
   const fromNoble = (mood, text, extra) => ({
     who: "noble" + cityIndex,

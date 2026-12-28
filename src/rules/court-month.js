@@ -1,8 +1,9 @@
 // A month at court: two matters are waiting, the pharaoh settles one, and somebody else can take the other.
-import { handBy, headline, leaveIt, mattersFor, openMatter } from "../matters/matters.js";
+import { handBy, headline, leaveIt, mattersFor, mattersPassMonth, openMatter } from "../matters/matters.js";
 import { queueScene } from "./chronicle.js";
 import { nameOfPost } from "./people-names.js";
 import { state } from "./state.js";
+import { MONTHS } from "./time.js";
 
 // Who can be sent to settle something in the pharaoh's name.
 const HELPERS = {
@@ -12,6 +13,29 @@ const HELPERS = {
   governor: "Your governor",
   queen: "At home, and she hears everything",
 };
+
+// What a city wants from the pharaoh besides what its leader says. Everything there is settled in person.
+export function monthInCity(cityIndex) {
+  mattersFor(cityIndex, 1).forEach((matter) =>
+    queueScene({
+      kind: "matters",
+      who: "noble" + cityIndex,
+      mood: "calm",
+      text: "Before you go, Pharaoh. They’ve been waiting outside for you since the boat came in.",
+      opts: [
+        { t: headline(matter) + ".", f: () => openMatter(matter) },
+        { t: "I have to get back to the boat.", f: () => leaveIt(matter) || null },
+      ],
+    }),
+  );
+}
+
+// The months nobody asked anything of the pharaoh still pass, and old matters come back in them.
+export function passUnspentMonths(spent) {
+  for (let month = spent; month < MONTHS; month++) {
+    mattersPassMonth();
+  }
+}
 
 export function monthAtCourt() {
   const matters = mattersFor("court", 2);

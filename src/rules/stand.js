@@ -1,4 +1,5 @@
 // Standing with the workers for a day.
+import { mattersPassMonth } from "../matters/matters.js";
 import { shiftLoyalty } from "./chronicle.js";
 import { catchIllness } from "./doctor.js";
 import { cheerEveryone } from "./moods.js";
@@ -12,6 +13,7 @@ export function standWith(place) {
     return null;
   }
   spendMonth();
+  mattersPassMonth();
   state.stand = place;
   cheerEveryone(2.5);
   const z = place === "barracks";

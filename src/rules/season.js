@@ -12,6 +12,7 @@ import { catPassesSeason } from "./cat.js";
 import { deathsThisYear } from "./characters.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
+import { passUnspentMonths } from "./court-month.js";
 import { FACTIONS } from "./factions.js";
 import { births } from "./family.js";
 import { feelingsPassSeason } from "./feelings.js";
@@ -29,7 +30,7 @@ import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
-import { monthsNextSeason } from "./time.js";
+import { monthsNextSeason, monthsSpent } from "./time.js";
 import { caravansReturn } from "./trade.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
 import { FIELDS, fitWorkers, forecastHarvest, grainEaten, stoneFrom, wineFrom, workRate } from "./work.js";
@@ -44,6 +45,7 @@ export function rollFlood() {
 
 export function passSeason() {
   adviceRemembered();
+  const spent = monthsSpent();
   const where = state.at;
   const flooding = state.season === 0;
   state.last[state.season] = {
@@ -270,6 +272,7 @@ export function passSeason() {
     reignEnds(state.away && state.away.king ? "war" : state.king.ill ? "ill" : "age");
   } else if (!state.away || !state.away.king) {
     seasonHappenings();
+    passUnspentMonths(spent);
   } else {
     letterFromHome();
   }

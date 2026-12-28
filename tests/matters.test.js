@@ -1,0 +1,138 @@
+// Checks the matters people bring to court: every line can be said, decisions come back, and saves survive.
+import { beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+
+let dice = 1;
+Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
+
+const { newGame } = await import("../src/rules/new-game.js");
+const { findPerson } = await import("../src/rules/people-lookup.js");
+const matters = await import("../src/matters/matters.js");
+const { fill, stranger } = await import("../src/matters/tools.js");
+const { thief } = await import("../src/matters/thief.js");
+const { quarrel } = await import("../src/matters/quarrel.js");
+const { favour } = await import("../src/matters/favour.js");
+const { SMALL_THINGS } = await import("../src/matters/small-things.js");
+const stateModule = await import("../src/rules/state.js");
+const now = () => stateModule.state;
+
+beforeEach(() => {
+  dice = 7919;
+  newGame();
+  now().q = [];
+  now().grain = 50;
+});
+
+function checkScene(scene) {
+  assert.ok(scene.who && scene.mood && scene.text, "a scene needs somebody, a mood and words");
+  assert.doesNotMatch(scene.text, /[{}]|undefined/);
+  if (scene.who.startsWith("caller")) {
+    assert.ok(findPerson(scene.who).n, "nobody called " + scene.who);
+  }
+  for (const option of scene.opts || []) {
+    assert.doesNotMatch(option.t, /[{}]|undefined/);
+  }
+}
+
+function answer(scene) {
+  while (scene) {
+    checkScene(scene);
+    const options = (scene.opts || []).filter((option) => !option.ok || option.ok());
+    scene = options.length ? options[Math.floor(Math.random() * options.length)].f() : null;
+  }
+}
+
+test("every line has the names and things it needs", () => {
+  const linesIn = (value) =>
+    typeof value === "string"
+      ? [value]
+      : value && typeof value === "object"
+        ? Object.values(value).flatMap(linesIn)
+        : [];
+  for (const kind of [thief, quarrel, favour]) {
+    for (let count = 0; count < 60; count++) {
+      const { people, parts } = kind.make();
+      const matter = { kind: kind.id, people, parts: { post: "vizier", ...parts, handler: "Khaemope" } };
+      for (const line of linesIn(kind)) {
+        assert.doesNotMatch(fill(matter, line), /[{}]|undefined/);
+      }
+    }
+  }
+});
+
+test("each way of settling something says what comes of it, whatever was true", () => {
+  for (const kind of [thief, quarrel, favour]) {
+    const truths = Object.keys(kind.make().truth);
+    for (const way in kind.ways) {
+      const echoes = kind.echoes[way];
+      assert.ok(echoes, `${kind.id}: ${way} never comes back`);
+      for (const truth of truths) {
+        assert.ok(truth in echoes || echoes.any, `${kind.id}: ${way} when ${truth}`);
+      }
+      assert.ok(kind.reports[kind.ways[way].reports || way], `${kind.id}: nobody can report ${way}`);
+    }
+  }
+});
+
+test("hundreds of matters can be heard, handed on or left, and saved in between", () => {
+  let cameBack = 0;
+  for (let month = 0; month < 400; month++) {
+    const place = month % 3 ? "court" : month % 9;
+    const [first, second] = matters.mattersFor(place, 2);
+    assert.ok(first && second && first.kind !== second.kind);
+    for (const matter of [first, second]) {
+      const names = Object.values(matter.people).map((person) => person.n);
+      assert.equal(new Set(names).size, names.length, "two people with one name");
+      assert.doesNotMatch(matters.headline(matter), /[{}]|undefined|\.$/);
+    }
+    answer(matters.openMatter(first));
+    if (month % 4) {
+      checkScene(matters.handBy(second, ["vizier", "priest", "general", "governor", "queen"][month % 5]));
+    } else {
+      matters.leaveIt(second);
+    }
+    now().matters = JSON.parse(JSON.stringify(now().matters));
+    matters.mattersPassMonth();
+    assert.ok(now().q.length <= 1);
+    while (now().q.length) {
+      cameBack++;
+      answer(now().q.shift());
+    }
+    now().grain = Math.max(now().grain, 5);
+  }
+  assert.ok(cameBack > 150, "only " + cameBack + " came back");
+  assert.ok(now().matters.known.length < 60, now().matters.known.length + " matters kept");
+});
+
+test("a city that is gone brings no matters, and old saves have none waiting", () => {
+  now().cities[2].dead = 1;
+  assert.deepEqual(matters.mattersFor(2, 2), []);
+  delete now().matters;
+  matters.mattersPassMonth();
+  assert.equal(now().q.length, 0);
+});
+
+test("somebody greedy says the thief is gone, and it comes out", () => {
+  let told = 0;
+  for (let count = 0; count < 40; count++) {
+    now().pers.governor.kind = "slimy";
+    const matter = matters.mattersFor("court", 2).find((item) => item.kind === "thief");
+    if (!matter) {
+      continue;
+    }
+    assert.match(matters.handBy(matter, "governor").text, /gone|doesn’t work/);
+    for (let month = 0; month < 8; month++) {
+      matters.mattersPassMonth();
+    }
+    told += now().q.filter((scene) => scene.text.includes("gets a share")).length;
+    now().q = [];
+  }
+  assert.ok(told > 3);
+});
+
+test("small things have callers with a name", () => {
+  for (const thing of SMALL_THINGS) {
+    assert.ok(thing.who || stranger(thing.caller).n);
+    assert.doesNotMatch(thing.title, /\.$/);
+  }
+});
