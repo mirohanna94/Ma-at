@@ -46,6 +46,18 @@ have spoken up about an earlier king's building.
 | `candor`                           | How safe people feel telling the king the truth                                                                                                                                                                                                  |
 | `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                                                                       |
 
+## Matters
+
+`matters` holds what people bring to the pharaoh, and is missing in older saves. The rules are in `src/matters/`.
+
+| Name     | Meaning                                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------------------------- |
+| `month`  | Months counted so far, and `id`, the number of the last matter                                             |
+| `known`  | Matters whose people are remembered: `kind`, `place`, `people`, `parts`, the secret `truth`, and `settled` |
+| `due`    | Decisions that will come back: `id` of the matter, the `way` it was settled, `at` which month, `reign`     |
+| `bags`   | Which lines have been used, so that none repeats too soon                                                  |
+| `recent` | The last two kinds that came up                                                                            |
+
 ## Feelings
 
 `feel` is missing in saves made before it existed, and is emptied when a new reign begins. Loyalty itself is still in

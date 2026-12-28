@@ -2,6 +2,7 @@
 import { state } from "./state.js";
 import { servantPerson } from "./staff.js";
 import { priestOf } from "./temples.js";
+import { callerPerson } from "../matters/tools.js";
 
 export function findPerson(who) {
   if (who.startsWith("holy")) {
@@ -9,6 +10,9 @@ export function findPerson(who) {
   }
   if (who.startsWith("staff")) {
     return servantPerson(who);
+  }
+  if (who.startsWith("caller")) {
+    return callerPerson(who);
   }
   if (who.startsWith("kin")) {
     const key = who.slice(3);
