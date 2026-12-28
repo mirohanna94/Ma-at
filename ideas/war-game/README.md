@@ -33,3 +33,5 @@ you are betrayed, 87% when the enemy is fooled, and 0% playing at random.
 
 - The spy is random. Who betrays you should depend on [how people feel](../how-people-feel/).
 - Companies that come back late or not at all should affect [orders and travel](../orders-and-travel/).
+
+[Open the page online](https://claude.ai/artifact/NpLg9UU8caVAtiT4a7MzkM) (private)

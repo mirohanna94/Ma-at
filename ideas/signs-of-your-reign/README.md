@@ -21,3 +21,5 @@ draws it, and `reign.js` is the sample.
 - Labels at the end of each season say what changed.
 
 The food and harvest numbers are placeholders.
+
+[Open the page online](https://claude.ai/artifact/K91hvKCaVVGrJTnyECCQZA) (private)

@@ -26,3 +26,5 @@ Noto Sans Egyptian Hieroglyphs font as `hiero.ttf`; neither is stored here.
 ## Before release
 
 Have the hieroglyphs checked, and see the note about rights in [Tomb paintings](../tomb-paintings/).
+
+[Open the page online](https://claude.ai/artifact/KhqaCQu9VYWJqQLJRpj72H) (private)

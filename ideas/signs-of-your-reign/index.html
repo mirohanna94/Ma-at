@@ -77,7 +77,7 @@ h2{font-size:20px;line-height:1.2;color:var(--red)}
   </div>
 </div>
 <div id="load">Drawing the Nile…</div>
-<script src="three.min.js"></script><script src="rules.js"></script><script src="reign.js"></script><script src="land.js"></script>
+<script src="three.min.js"></script><script src="models.js"></script><script src="rules.js"></script><script src="reign.js"></script><script src="land.js"></script>
 <script>{
 const $ = id => document.getElementById(id), R = Rules, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const SPAN = 30, PACE = 1900;
@@ -196,7 +196,7 @@ addEventListener("keydown", e => { if (/INPUT|BUTTON/.test(e.target.tagName)) re
 const fit = () => land.size(innerWidth, innerHeight);
 async function start(saved) {
   try {
-    land = Land(cv, await (await fetch("models.json")).json(), R);
+    land = Land(cv, window.MODELS, R);
   } catch (e) { $("load").textContent = "This needs a browser that can draw in 3D. Try another browser or device."; console.error(e); return; }
   if (saved && saved.edits) { edits = saved.edits; reach(saved.k | 0); k = saved.k | 0; }
   fit(); land.home(); Object.assign(land.view, land.goal); addEventListener("resize", () => { const was = land.narrow(); fit(); if (was !== land.narrow()) land.home(); });

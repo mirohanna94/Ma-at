@@ -56,3 +56,5 @@ not historical ones, for the longest trip, Tanis to Elephantine:
 - How often should an enemy come? The suggestion is every three or four years.
 - Can you win back a lost city? On the test map you can.
 - Should some cities become soldier cities that train every flood?
+
+[Open the page online](https://claude.ai/artifact/2QUXLTpBnDFkBxegtK813c) (private)
