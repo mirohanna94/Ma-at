@@ -13,7 +13,7 @@ When the royal barge sails, people along the river notice.
 - Workers put their work down and turn to follow it. A few shade their eyes or wave. Soldiers stand at attention.
 - Children don't come out in a city that hates the pharaoh or is rioting. This is one more way to see how a city feels.
 
-It needs the [serious workers](../serious-workers/), because the older figures can't lift an arm.
+It uses the [serious workers](../serious-workers/).
 
 **Proposed:** each pharaoh names their barge. Real ones had names, such as Sneferu's "Praise of the Two Lands" and
 Amenhotep III's "Shining Sun-disc".
