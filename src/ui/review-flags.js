@@ -14,6 +14,7 @@ const FLAG =
 const WINDOWS = [
   { box: "card", spot: ".band", who: "#nm", text: "#txt", choices: "#opts button" },
   { box: "endc", spot: ".band", who: "h2", text: ".p p, li", choices: "button.big" },
+  { box: "beside", spot: null, after: "#beopts", who: "#bename", text: "#besays", choices: "#beopts button" },
   { box: "hall", spot: null, who: null, text: "#claim, #mem", choices: "#hopts button" },
   { box: "wpanel", spot: null, who: "#wnm", text: "#wline", choices: "#wbtns button" },
   { box: "work", spot: null, after: "#asay", who: "#adv .on", text: "#asay", choices: null },

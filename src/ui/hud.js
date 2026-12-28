@@ -305,9 +305,12 @@ function showLesson() {
   byId("res").hidden = !!shown && !shown.includes("grain");
   byId("res").classList.toggle("only-grain", !!shown && !shown.includes("stores"));
   STEPS.forEach((step) => (byId(step).hidden = !!shown && !shown.includes(step)));
-  byId("foot").hidden = !!childhood && !childhood.hint;
+  byId("res").classList.toggle("look-at-grain", childhood?.pointAt === "grain");
+  byId("foot").hidden = !!childhood && !childhood.talking;
+  byId("beside").hidden = !childhood;
+  byId("cl").hidden = !!childhood;
+  byId("steps").hidden = !!childhood && !childhood.next;
   byId("bookb").hidden = !!childhood;
-  byId("callup").hidden = !!childhood;
   byId("steps").classList.toggle("learning", !!childhood);
   if (childhood) {
     byId("kname").textContent = childhood.n;
@@ -317,8 +320,7 @@ function showLesson() {
 
 function refreshNextStep() {
   if (state.childhood) {
-    const { hint, next } = state.childhood;
-    byId("cl").textContent = hint;
+    const { next } = state.childhood;
     for (const step of STEPS) {
       byId(step).classList.toggle("next", step === next);
       // The workers can be moved again while a season is on.

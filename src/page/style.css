@@ -3330,6 +3330,126 @@ body::after {
 #steps.learning button {
   flex: 0 1 180px;
 }
+/* somebody who stands beside the player and talks, while Egypt stays in view */
+#beside {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+#beside[hidden] {
+  display: none;
+}
+#beface .face {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#beside .r {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+#bename {
+  font-size: 15px;
+  color: var(--gold);
+}
+#bename small {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--dim);
+}
+#skip {
+  flex: none;
+  font-size: 14px;
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+#besays {
+  margin: 2px 0 0;
+  font-size: 18px;
+  line-height: 1.38;
+  animation: familyTalk 0.5s ease-out;
+}
+#beopts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+#beopts:empty {
+  display: none;
+}
+#beopts button {
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: 5px;
+  background: var(--deep);
+  color: var(--ink);
+  font-size: 16px;
+  text-align: left;
+}
+#steps.learning {
+  margin-top: 11px;
+}
+#res.look-at-grain > div:first-child {
+  animation: wanted 1.6s ease-in-out 4;
+}
+/* the years going by */
+#years {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: 0 20px 12vh;
+  text-align: center;
+  background: radial-gradient(ellipse 70% 50% at 50% 44%, #f3e3bcd9, #f3e3bc00);
+  animation: familyTalk 0.6s ease-out;
+  transition: opacity 0.45s;
+}
+#years[hidden] {
+  display: none;
+}
+#years.going {
+  opacity: 0;
+}
+#years h2 {
+  margin: 0;
+  font-size: clamp(38px, 7vw, 64px);
+  line-height: 1.1;
+}
+#years p {
+  margin: 10px auto 0;
+  max-width: 30em;
+  font-size: 20px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+@media (max-width: 760px) {
+  #beside {
+    grid-template-columns: 58px 1fr;
+    gap: 10px;
+  }
+  #besays {
+    font-size: 16.5px;
+  }
+  #bename small {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  #bar:has(#beside:not([hidden])) {
+    display: block;
+  }
+  #beside {
+    grid-template-columns: 48px 1fr;
+  }
+  #besays {
+    font-size: 15.5px;
+    line-height: 1.3;
+  }
+}
 .city.wanted {
   animation: wanted 1.6s ease-in-out infinite;
 }

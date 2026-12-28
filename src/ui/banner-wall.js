@@ -283,12 +283,12 @@ function whatHeSays(crew, place, index) {
 function moveTo(crew, place) {
   picked = null;
   if ((crew.place || "") === place) {
-    afterMove(aboutCrew(crew).replace(PICK_A_PLACE, "").trim());
+    afterMove(aboutCrew(crew).replace(PICK_A_PLACE, "").trim(), place || "home");
     return;
   }
   sendCrew(crew, place || null);
   sound.sfx("drop");
-  afterMove(whatHeSays(crew, place, state.turn + crew.id));
+  afterMove(whatHeSays(crew, place, state.turn + crew.id), place || "home");
 }
 
 const crewOfButton = (button) => cityCrews().find((crew) => crew.id === +button.dataset.crew);
@@ -298,7 +298,7 @@ const placeUnder = (x, y) => {
 };
 const stoneAside = (x, y) => document.elementFromPoint(x, y)?.closest(".stele.aside")?.dataset.stone;
 
-// `changed` is told what to say each time something has moved.
+// `changed` is told what to say each time something has moved, and where to: "picked", "home" or a workplace.
 export function setUpWall(changed) {
   afterMove = changed;
   const wall = byId("work");
@@ -339,7 +339,7 @@ export function setUpWall(changed) {
       const crew = crewOfButton(button);
       if (crew.place !== MARCHING) {
         picked = crew;
-        changed(aboutCrew(crew));
+        changed(aboutCrew(crew), "picked");
       }
     } else if (picked && place) {
       moveTo(picked, place.dataset.place);

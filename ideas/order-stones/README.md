@@ -1,6 +1,6 @@
 # Orders on stones or scrolls
 
-**Status:** built, and waiting for a yes before it goes into the game that everybody plays. The mock-up it came from is
+**Status:** in the game since 2026-12-28, with Yousef's yes. The mock-up it came from is
 `zoom.html`, `zoom.js` and `zoom.css`.
 
 Decided: you can look at one stone, two, or all four. Whoever has an agenda stands behind the stone they want, at every

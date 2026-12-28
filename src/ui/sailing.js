@@ -75,7 +75,6 @@ export function sailHome(then) {
     SEASONS[state.season].n + " begins. Tap to skip.",
     () => {
       endSeasonTurn();
-      hideFamilyTalk();
       comeAshore();
     },
     then,
@@ -112,6 +111,7 @@ function sail(spot, title, hint, lookAround, then, slowness) {
     if (!skipped) {
       skipped = 1;
       clearTimeout(timer);
+      hideFamilyTalk();
       removeEventListener("pointerdown", skip, true);
       endVoyage(spot);
       viewGoal.d = zoomBefore;
