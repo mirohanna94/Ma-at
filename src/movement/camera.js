@@ -1,7 +1,8 @@
 // Moving, turning and zooming the view.
+import { groundHeight } from "../art/ground.js";
 import { camera, renderer, stage, sunLight } from "../art/stage.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
-import { PALACE_X, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
+import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, VIEW_MIN_X, VIEW_WEST } from "../map/geography.js";
 
 export const view = {
   x: PALACE_X,
@@ -39,8 +40,8 @@ export function panView(right, down) {
   viewGoal.x = clamp(viewGoal.x - dx, VIEW_MIN_X, VIEW_MAX_X);
   viewGoal.z = clamp(
     viewGoal.z + dz - (riverZ(viewGoal.x) - riverZ(startX)) * 0.6 * Math.abs(sinTurn),
-    -13,
-    14,
+    VIEW_WEST,
+    VIEW_EAST,
   );
 }
 
@@ -62,7 +63,7 @@ function isPortrait() {
 function farthestZoom() {
   return isPortrait()
     ? Math.max(120, 66 / (Math.tan((14 * Math.PI) / 180) * 0.8))
-    : Math.min(260, 62 / ((Math.tan((14 * Math.PI) / 180) * screenWidth) / screenHeight));
+    : Math.min(260, 74 / ((Math.tan((14 * Math.PI) / 180) * screenWidth) / screenHeight));
 }
 
 function farZoomStart() {
@@ -85,7 +86,7 @@ export function zoomView(factor) {
     }
     const eased = amount * amount * (3 - 2 * amount);
     viewGoal.x = lerp(viewBeforeFar.x, 33, eased);
-    viewGoal.z = lerp(viewBeforeFar.z, isPortrait() ? 0 : 0.6, eased);
+    viewGoal.z = lerp(viewBeforeFar.z, isPortrait() ? 0 : 5, eased);
     viewGoal.el = lerp(viewBeforeFar.el, isPortrait() ? 1.02 : 0.92, eased);
     if (isPortrait()) {
       viewGoal.az = lerp(
@@ -135,11 +136,11 @@ export function moveCamera(seconds) {
   }
   const lookZ = riverZ(view.x) * 0.6 + view.z;
   const flat = Math.cos(view.el) * view.d;
-  camera.position.set(
-    -view.x + Math.sin(view.az) * flat,
-    Math.sin(view.el) * view.d,
-    lookZ + Math.cos(view.az) * flat,
-  );
+  const cameraX = view.x - Math.sin(view.az) * flat;
+  const cameraZ = lookZ + Math.cos(view.az) * flat;
+  // Over the hills, and never inside one.
+  const height = Math.max(Math.sin(view.el) * view.d, groundHeight(cameraX, cameraZ) + 2.5);
+  camera.position.set(-cameraX, height, cameraZ);
   camera.lookAt(-view.x, 0, lookZ);
   const zoomScale = Math.max(1, view.d / 40);
   stage.fog.near = view.d * 1.3 + 14;

@@ -16,6 +16,7 @@ const PLACES = {
   ombos: [72.2, 1, 6.4],
 };
 const REACH = 3.1;
+const WIDER = { mendes: 3.6 }; // an arm of the river takes some of its ground
 // No more than these are ever dug (MOST_DITCHES in src/rules/land.js).
 export const DITCHES_MINDED = 10;
 const ditches = DITCH_SPOTS.slice(0, DITCHES_MINDED);
@@ -35,7 +36,7 @@ const inLake = (x, z, room) => Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.reach +
 export const SETTLEMENT_SPOTS = Object.fromEntries(
   Object.entries(PLACES).map(([id, [x, side, away]]) => {
     const z = riverZ(x) + side * (fieldEdge(x) + away);
-    const houses = houseSpots(x, z, side, TEMPLE_HALF_WIDTH, TEMPLE_HALF_DEPTH, REACH).filter(
+    const houses = houseSpots(x, z, side, TEMPLE_HALF_WIDTH, TEMPLE_HALF_DEPTH, WIDER[id] ?? REACH).filter(
       (house) =>
         !inLake(house.x, house.z, 0.5) &&
         !ditches.some((ditch) => ditch.side === side && Math.abs(ditch.x - house.x) < 0.6),

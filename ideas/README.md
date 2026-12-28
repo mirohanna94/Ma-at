@@ -45,6 +45,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Background music](music/)                      | Six more Coptic hymns that blend into each other in a shuffle                                                                      | In the game: `src/sound/cairo-hymns.js`, `src/sound/playlist.js`                                    |
 | [Choosing officials](choosing-officials/)       | When a place at court is empty, three people from different towns ask for it, and you choose                                       | In the game: `src/rules/successors.js`, `src/text/successors.js`                                    |
 | [Her rooms](her-room/)                          | You hear your wife pray from outside her door, then go in, talk, and perhaps stay                                                  | In the game: `src/events/her-room.js`, `src/ui/palace-room.js`                                      |
+| [Map of Egypt](map-of-egypt/)                   | The real shape of the land: the Delta, the Fayum, the Red Sea, hills in the east, sand and oases in the west                       | Asked for. Built on a branch, waiting for a verdict                                                 |
 | [Palace walk](palace-walk/)                     | See the whole palace from above, tap a place, and stand in front of its real painted wall                                          | In the game: `src/ui/palace.js`, `src/events/palace.js`                                             |
 
 ## Decided for the whole game

@@ -3,9 +3,10 @@
 // valleys where trees may come up by themselves one day. This says where each tree stands. The trees nearest the city come first, because they're the first to be cut.
 import { alongTrack, COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "./desert-spots.js";
 import { CITY_SPOTS, EAST_EDGE, riverZ, VIEW_MIN_X } from "./geography.js";
-import { DITCH_SPOTS, FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
+import { DITCH_SPOTS, FIRST_FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
 import { fieldEdge } from "./river-shape.js";
 import { DITCHES_MINDED, SETTLEMENT_SPOTS } from "./settlement-spots.js";
+import { isDry, toDryLand } from "./waters.js";
 
 export const WILD_TREES = 48; // as many as a wood can ever have. Each stands for about ten real ones.
 export const AT_THE_START = 32; // the rest is bare ground on the far side, for the wood to spread into
@@ -26,7 +27,7 @@ const CITY_ROOM = 4.9; // for the houses outside the walls
 const GROVE_COLUMNS = 4;
 const GROVE_APART = 1.1;
 
-const farms = Object.entries(FARMS_MINDED).flatMap(([field, most]) => FARM_SPOTS[field].slice(0, most));
+const farms = Object.entries(FARMS_MINDED).flatMap(([field, most]) => FIRST_FARM_SPOTS[field].slice(0, most));
 const ditches = DITCH_SPOTS.slice(0, DITCHES_MINDED);
 const tracks = [MINE_TRACK, COPPER_TRACK, ...DESERT_PLACES.map((place) => wayToFields(place))].flatMap(
   (track) => alongTrack(track, 0.6),
@@ -139,6 +140,21 @@ function valleyWood([middleX, side, away]) {
   });
 }
 VALLEYS.forEach((valley, i) => (WOODS["valley" + i] = valleyWood(valley)));
+// The arms of the river were drawn later, so the trees that stood there have moved to their banks.
+for (const wood in WOODS) {
+  WOODS[wood].forEach((tree, i, trees) => {
+    if (isDry(tree.x, tree.z, 0.35)) {
+      return;
+    }
+    // The nearest place on the bank where no other tree stands.
+    const others = trees.filter((other) => other !== tree);
+    const places = [...Array(150).keys()].map((n) => {
+      const far = 0.2 * Math.sqrt(n);
+      return toDryLand({ ...tree, x: tree.x + Math.cos(n * 2.4) * far, z: tree.z + Math.sin(n * 2.4) * far });
+    });
+    trees[i] = places.find(({ x, z }) => clearOf(others, x, z, 0.62));
+  });
+}
 export const VALLEY_IDS = VALLEYS.map((valley, i) => "valley" + i);
 // The city that people name when they say where a valley is.
 export const cityNear = (id) =>

@@ -4,7 +4,8 @@ import { CITY_SPOTS, unstretchX } from "./geography.js";
 
 export function riverHalfWidth(x) {
   const at = unstretchX(x);
-  return at < -15 ? 1.15 + (-15 - at) * 0.33 : 1.15;
+  // Only a little wider towards the sea, because the river has split into its arms by then (waters.js).
+  return at < -15 ? 1.15 + (-15 - at) * 0.1 + clamp((-23.5 - x) / 4, 0, 1) * 1.6 : 1.15;
 }
 
 export function fieldEdge(x) {

@@ -1,6 +1,7 @@
 // How the flood, the grass and the crops change through the year.
 import { Color } from "three";
 import { crops, cropSpots, grassLooks } from "./fields.js";
+import { flooded } from "./ground.js";
 import { stamp } from "./shapes.js";
 import { floodWater } from "./water.js";
 import { lerp } from "../lib/maths.js";
@@ -32,6 +33,7 @@ export function animateFlood(seconds, time) {
     season === 0 ? 0.9 : 0,
     seconds * 1.6 * seasonPace(),
   );
+  flooded.value = floodWater.material.opacity;
   floodWater.visible = floodWater.material.opacity > 0.02;
   floodWater.position.y = lerp(
     floodWater.position.y,

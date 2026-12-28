@@ -38,6 +38,9 @@ export const SITE_SPOTS = Object.fromEntries(
 export const PALACE_X = -5.2;
 export const VIEW_MIN_X = -23;
 export const VIEW_MAX_X = RIVER_END - 1;
+// How far the view can go to each side: past the oases in the west, and over the Red Sea in the east.
+export const VIEW_WEST = -54;
+export const VIEW_EAST = 40;
 
 export const WORK_SPOTS = {
   delta: [-14, 3.6],
