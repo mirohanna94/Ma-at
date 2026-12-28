@@ -11,6 +11,7 @@ import { AFTERWARDS } from "./afterwards.js";
 import { adviceOn, askOn } from "./asking.js";
 import { favour } from "./favour.js";
 import { plotsPassMonth } from "./plots.js";
+import { oathEcho } from "./oath.js";
 import { quarrel } from "./quarrel.js";
 import { short } from "./short.js";
 import { SMALL_THINGS } from "./small-things.js";
@@ -156,6 +157,10 @@ function echoOf(matter, way) {
   if (matter.kind === "small") {
     return way === "left" ? null : smallThing(matter).opts[way].echo;
   }
+  const oath = oathEcho(MADE[matter.kind], matter, way);
+  if (oath) {
+    return oath;
+  }
   const echoes = MADE[matter.kind].echoes[way] || {};
   return matter.truth in echoes ? echoes[matter.truth] : echoes.any;
 }
@@ -164,6 +169,10 @@ function echoOf(matter, way) {
 function pathOf(matter, way) {
   if (matter.kind === "small") {
     return "small." + matter.parts.thing + "." + way;
+  }
+  const oath = oathEcho(MADE[matter.kind], matter, way);
+  if (oath) {
+    return oath.path;
   }
   const known = matter.truth in (MADE[matter.kind].echoes[way] || {});
   return [matter.kind, way, known ? matter.truth : "any"].join(".");

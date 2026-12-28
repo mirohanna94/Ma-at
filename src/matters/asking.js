@@ -1,20 +1,24 @@
 // Hears out a matter whose kind lists what can be asked in `asks`. Each answer may open new questions, and the hearing
 // goes on until the pharaoh gives judgement. The theft has rules of its own, in thief.js.
-import { random } from "../rules/random.js";
+import { rollTraits } from "../rules/random.js";
+import { oathQuestions, wordsIfSworn } from "./oath.js";
+import { learned } from "./tools.js";
 
 const HARSH = ["soldier", "oldfashioned"];
 const SLY = ["slimy", "climber"];
 
-export const nature = () => ({ brave: random() < 0.5 ? 1 : 0, open: random() < 0.5 ? 1 : 0 });
+// Who somebody is: the same five sliders as everybody else, from 0 to 3, in the order brave to timid, gentle to harsh,
+// devout to doubting, generous to grasping, open to guarded.
+export function nature() {
+  const tr = rollTraits();
+  return { tr, brave: tr[0] < 2 ? 1 : 0, open: tr[4] < 2 ? 1 : 0 };
+}
 export const sideOf = (kind) => (HARSH.includes(kind) ? "harsh" : SLY.includes(kind) ? "sly" : "kind");
-
-// What has been asked and found out. `known` is set once the truth has come out.
-export const learned = (matter) => (matter.learned = matter.learned || {});
 
 const byTruth = (value, truth) =>
   value && typeof value === "object" && !Array.isArray(value) ? value[truth] || value.any : value;
 
-// How far things have come, for the words before a judgement and for advice.
+// How far things have come (`known` is set once the truth has come out), for the words before a judgement and for advice.
 const stageOf = (matter) => (learned(matter).known ? matter.truth : "unsure");
 
 export function askOn(kind, matter, table) {
@@ -48,14 +52,32 @@ export function askOn(kind, matter, table) {
       return answer(name, asks[name], asks[name].text);
     },
   });
+  // Only what can still be learned by it: once the truth is out, nobody has to swear.
+  const oaths = () =>
+    Object.keys(known.known ? {} : kind.oaths || {})
+      .filter((role) => kind.oaths[role].when(known))
+      .flatMap((role) =>
+        oathQuestions(kind, matter, role, {
+          tell: (...line) => ({ ...table.tell(...line), opts: next() }),
+          plain: table.tell,
+          cameOut: () => (known.known = 1),
+        }),
+      );
+  const swornTo = () =>
+    !known.known && Object.keys(kind.oaths || {}).map((role) => wordsIfSworn(matter, role));
   const decide = () => ({
-    ...table.tell("vizier", "judge." + stageOf(matter), judge[stageOf(matter)] || judge.any),
+    ...table.tell(
+      "vizier",
+      "judge." + stageOf(matter),
+      (swornTo() || []).find(Boolean) || judge[stageOf(matter)] || judge.any,
+    ),
     opts: Object.keys(ways)
       .filter((way) => !ways[way].hidden && (!ways[way].when || ways[way].when(known, matter.truth)))
       .map((way) => ({ way, f: () => table.settle(way) })),
   });
   const next = () => [
     ...Object.keys(asks).filter(isOpen).map(put),
+    ...oaths(),
     { name: "judge", t: "I’m ready to decide.", f: decide },
   ];
 

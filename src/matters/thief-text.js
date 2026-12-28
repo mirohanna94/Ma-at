@@ -545,6 +545,63 @@ export const TURNED = {
   ],
 };
 
+// Told that they took it themselves. Those who are only mistaken say the same as those who are right.
+export const BLAMED = {
+  owns: [
+    "I knew that you’d come to it, my lord, from the way that you were looking at me. Yes. I have the only key, and I’ve been carrying it home under my cloak since the flood. {accused} never touched any of it.",
+  ],
+  framed: [
+    "Me, my lord? I’m the one who told you that it was going. Would a thief walk all the way to the palace and ask you to look into it? I might have expected {accused} to say such a thing, but I didn’t expect to hear it from you.",
+  ],
+  spite: [
+    "I’ve never taken so much as a crumb out of {store}, my lord, and you may search my house for as long as you like. If I’ve been too quick to speak about {accused}, then that’s another matter, and I’d sooner be asked about it by itself.",
+  ],
+  honest: [
+    "I came here because I thought that somebody ought to tell you, my lord. I could have kept quiet, and then it would have been your loss and not mine. Have my house searched, if that’s what you think of me. You’ll find one good pot and a goose.",
+    "Then I don’t understand what I should have done, my lord. If I’d said nothing, you’d have asked me at the next count why I’d hidden it from you, and now that I’ve told you about it, you say that it was me.",
+  ],
+};
+
+export const BACK = [
+  "As you wish, my lord. I’ll ask them all to stay where they are. {caller} may want some water first, and I think that {accused} would too.",
+];
+
+export const CALLER_PAYS = {
+  framed: [
+    "I’ll pay it, my lord. I’d carried that key for so long that it had worn a hole in my belt. I don’t know who’ll believe that I gave it up because I was tired, but that’s what I’ll have to say at home.",
+  ],
+  any: [
+    "I’m to pay for it, my lord, when I’m the one who came to tell you that it was going? Here’s the key. I hope that whoever has it next will know better than to count anything.",
+  ],
+};
+
+// What each of them would swear to, when it would be a lie, and what they say if they can’t go through with it.
+export const OATHS = {
+  accused: {
+    lies: ["greedy", "hungry"],
+    claim: "I took none of the {goods} from {store}",
+    punishedBy: ["sack", "payback"],
+    owns: {
+      hungry: "I took it, my lord. {Use}.",
+      any: "It was me who took the {goods}. I could stand in your hall and tell you that I hadn’t, my lord, and I could have gone on saying so until the lamps went out, but I can’t say it to him.",
+    },
+    adds: {
+      truth: "other",
+      text: "But I ask you not to make me swear that I don’t know who did.",
+    },
+  },
+  caller: {
+    lies: ["framed", "spite"],
+    claim: "what I told the pharaoh about {accused} is the truth as I know it",
+    punishedBy: ["turn", "callerPays"],
+    owns: {
+      framed:
+        "It isn’t true about {accused}. I have the key, and I took the {goods} myself, and I’ve let people spit at {him:accused} in the street for it.",
+      any: "I don’t believe that anything was ever taken. {admits}",
+    },
+  },
+};
+
 export const LEFT = {
   short: [
     "If that’s your judgement, then I’ll open the door tomorrow as I always do. But by tonight they’ll all have heard that nothing happens to people who take things, and I’m the one who’ll have to stand there and watch them learn it.",
@@ -809,6 +866,51 @@ export const ECHOES = {
       months: [3, 8],
       who: "vizier",
       text: "It’s been quiet at {store} since you sent {caller} away, my lord. Three other people have come to me to tell me what {he:caller} used to say about them, and I wish that they’d come before.",
+    },
+  },
+  callerPays: {
+    framed: {
+      months: [3, 8],
+      who: "accused",
+      mood: "calm",
+      text: "You let {caller} pay for the {goods}, my lord, and {he:caller} pays a little at every new moon, and I’m the one who has to write it down. For the first two months {he:caller} wouldn’t look at me. Last month {he:caller} asked me how my mother was.",
+    },
+    greedy: {
+      months: [3, 7],
+      who: "caller",
+      mood: "hurt",
+      text: "I’ve finished paying for the {goods}, my lord, and I never had any of it. {accused} has bought a second donkey. I’m not asking you for the key back. I only wanted to see whether you’d look at me while I told you.",
+      opts: [
+        {
+          t: "I was wrong. Take the key, and take back what you paid.",
+          cost: { grain: 1 },
+          did: "You gave {caller} back the key, and what {he:caller} had paid",
+          tags: { justice: 2, truth: 2 },
+          text: "I’d been so sure that you’d send me home, my lord, that I told them not to wait for me with supper. I’ll go by {store} on the way, and I’ll count what’s left.",
+        },
+        {
+          t: "It’s settled, and I won’t open it again.",
+          did: "You wouldn’t hear {caller}, who had paid for another’s theft",
+          tags: { justice: -2, truth: -1 },
+          text: "Then it’s settled, my lord. I’ll know another time that it’s cheaper to be robbed than to tell you about it.",
+        },
+      ],
+    },
+    miscount: {
+      months: [2, 6],
+      who: "vizier",
+      text: "The new keeper has counted the {goods} at {store}, my lord, and there’s too much of it, by just as much as you made {caller} pay. {caller} had been reading the measure wrongly. {He:caller} has been paying us for what we never lost.",
+    },
+    spite: {
+      months: [3, 8],
+      who: "accused",
+      mood: "calm",
+      text: "I hold the key now that {caller} used to hold, my lord. Nothing was ever missing, and I think that you knew it. {He:caller} still tells people things about me, but it’s harder to be believed when everybody knows what you’ve paid.",
+    },
+    any: {
+      months: [2, 6],
+      who: "vizier",
+      text: "We’re still losing {goods}, my lord, although {caller} gave up the key and has paid for all that was missing. I’ve asked the new keeper why nobody told me about it, and I was told that they’d all seen what happens to the person who does.",
     },
   },
   bribe: {
