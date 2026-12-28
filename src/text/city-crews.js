@@ -1,7 +1,7 @@
 // The crews that each city sends: what they are best at, and what their foremen say when the pharaoh gives them a job.
 
 // `best` is the work they were raised to, and `good` is close to it. `n` is what the people are called. `home` is what
-// they send the palace each season that they're left at home, and `homeNote` says so. `find` is what they come across by themselves now and then.
+// they send the palace each season that they're left at home, and `homeNote` says how they live there. `find` is what they come across by themselves now and then.
 export const CREW_TRADES = {
   bub: [
     {
@@ -9,7 +9,7 @@ export const CREW_TRADES = {
       best: ["vines"],
       good: ["canals"],
       home: { wine: 0.5 },
-      homeNote: "At home they press a little wine for you",
+      homeNote: "At home they press their own wine",
       find: {
         gives: { wine: 1 },
         text: "A family in Bubastis has planted old vines behind the temple, and the first pressing was better than anybody expected. They’ve sent you {things}.",
@@ -23,7 +23,7 @@ export const CREW_TRADES = {
       best: ["site"],
       good: ["quarry", "old"],
       home: { gold: 0.2 },
-      homeNote: "At home they carve bowls and tables, and pay you some tax in gold",
+      homeNote: "At home they carve bowls and tables to sell",
       find: {
         gives: { stone: 2 },
         text: "The masons of Memphis have found good limestone under their own rubbish heap. They’ve sent you {things}.",
@@ -37,7 +37,8 @@ export const CREW_TRADES = {
       best: ["canals"],
       good: ["vines"],
       home: { grain: 1 },
-      homeNote: "They have the widest farmland in Egypt, so at home they send you grain in every season",
+      homeNote:
+        "They have some of the widest farmland in Egypt, so at home they grow something in every season",
       find: {
         gives: { grain: 3 },
         text: "The people of Herakleopolis have drained a piece of marsh by themselves and sown it. They’ve sent you {things} from it.",
@@ -52,7 +53,7 @@ export const CREW_TRADES = {
       good: [],
       counts: 1,
       home: { grain: 0.75 },
-      homeNote: "At home they farm good black land, and send you grain in every season",
+      homeNote: "At home they farm good black land, which gives them something in every season",
       find: {
         gives: { gold: 1 },
         text: "A captain from the coast bought every roll of papyrus that Hermopolis had. The town has sent you {things} as your part of it.",
@@ -67,7 +68,7 @@ export const CREW_TRADES = {
       good: ["site"],
       paints: 1,
       home: { gold: 0.3 },
-      homeNote: "At home they paint coffins for the rich, and pay you tax in gold",
+      homeNote: "At home they paint coffins for the rich",
       find: {
         gives: { gold: 1 },
         text: "A rich widow in Thebes wanted her whole tomb painted before she died, and she paid for it. The painters have sent you {things} in tax.",
@@ -79,7 +80,7 @@ export const CREW_TRADES = {
       best: ["barracks"],
       good: [],
       home: { grain: 0.25 },
-      homeNote: "At home they hunt at the edge of the desert, and send you some of the meat",
+      homeNote: "At home they farm a little and hunt at the edge of the desert",
       find: {
         gives: { grain: 2 },
         text: "The archers of Thebes have had a good month of hunting in the desert. They’ve sent you meat worth {things}.",
@@ -94,7 +95,7 @@ export const CREW_TRADES = {
       good: ["quarry"],
       weaves: 1,
       home: { gold: 0.1 },
-      homeNote: "At home they weave linen, which brings in gold, most of it after the harvest",
+      homeNote: "At home they weave linen, and they sell most of it after the harvest",
       find: {
         gives: { gold: 1 },
         text: "The weavers of Sais sold a sail to a ship from Byblos, and they’ve sent you {things} as your part of it.",
@@ -108,7 +109,7 @@ export const CREW_TRADES = {
       best: ["old"],
       good: ["site"],
       home: { grain: 0.5 },
-      homeNote: "At home they work the temple’s fields, and send you a little grain",
+      homeNote: "At home they work the temple’s fields",
       find: {
         gives: { stone: 2 },
         text: "A wall that nobody remembers has come out of the sand at Abydos, with nothing written on it. The carvers have sent you {things} from it.",
@@ -136,7 +137,7 @@ export const CREW_TRADES = {
       best: ["quarry"],
       good: ["old"],
       home: { stone: 0.5 },
-      homeNote: "At home they cut a few blocks for you from the rocks beside the town",
+      homeNote: "At home they cut stone from the rocks beside the town",
       find: {
         gives: { stone: 3 },
         text: "The river has washed the sand off a shelf of granite beside Elephantine. The cutters have sent you {things} from it.",
@@ -179,7 +180,9 @@ export const CREW_NOTES = {
   shrunk:
     "{city} has lost so many people that it can’t send as many crews. One of its banners has been taken down.",
   dead: "{dead} of the dead belonged to {city}. The crew’s banner came home ahead of them, so the city knew before anybody told it.",
-  home: "The people you left at home sent in {things}.",
+  tax: "The people who stayed at home have paid their taxes. They came to {things}.",
+  tribute: "{cities} sent more than its tax, as a tribute, because people there love you.",
+  tributes: "{cities} sent more than their tax, as a tribute, because people there love you.",
   linen: "The weavers of {city} sold their linen for {gold} gold.",
   painted: "People have come from three cities away to look at what the painters of Thebes did there.",
   homesick:
@@ -208,7 +211,14 @@ export const OPINIONS = [
 export const SHORT_OF_PEOPLE = "They’re short of people, because {dead} have died and not been replaced.";
 export const FIELD = {
   title: "At home",
-  each: "Each season they send you {things}.",
+  tax: "The people who stay work for themselves, and they pay you tax on what they make. This season it comes to {things}.",
+  tribute: "{cities} is sending more than its tax, as a tribute, because people there love you.",
+  tributes: "{cities} are sending more than their tax, as a tribute, because people there love you.",
   empty: "There’s nobody left at home, so nothing comes in from there.",
 };
 export const PICK_A_PLACE = "Now choose where they go.";
+
+// Said about one crew, after how they live at home.
+export const PAYS_TAX = "{home}, and they pay you {things} in tax each season.";
+export const PAYS_TRIBUTE =
+  "{home}. Their tax would be less, but people there love you, so they send you {things} each season as a tribute.";

@@ -160,6 +160,8 @@ What was asked for:
 - People left at home are worth something, because there's never enough food to send everybody. They bring in a little, always
   less than on an order, and what it is depends on what the city is good at. A city with a lot of farmland sends grain even
   out of season, and some find a bit of land to mine nearby.
+- What they send is explained as tax, or as a tribute when it's a city that really loves the pharaoh. Nothing should arrive
+  without saying why.
 - The places for the jobs are plain wall, not hollows. The first version had hollows, and they looked like empty bubbles.
 - A bigger city has more crews, and a starving one loses a crew. Extra grain never makes a city grow faster.
 
@@ -175,6 +177,7 @@ What we chose ourselves, and nobody has ruled on:
 - At home, each season: Herakleopolis 4 𓍢 of grain, Hermopolis 3, Abydos 2, the archers 1. The tomb painters 3 deben of
   gold, Memphis and Edfu 2, Sais 1 and its linen after the harvest. Bubastis 25 jars of wine, Elephantine 50 blocks. A crew
   at the mine digs 20 deben, so the ten together at home bring in less gold than one crew sent for it.
+- A city counts as loving the pharaoh from a bond of 75, and then it sends half as much again.
 - Each crew at home has a 4% chance each season of finding something of its own, such as a small vein of gold, and at most one
   does. In 60 games for each adviser, a reign of about 14 seasons ended with 7 to 11 more gold than before this.
 - Sitting at both fires costs a month at court. Whoever you send away thinks that you took the other side.

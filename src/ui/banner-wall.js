@@ -5,13 +5,17 @@
 import { byId, make } from "../lib/dom.js";
 import {
   cityCrews,
+  citiesSendingTribute,
   cityName,
   crewsAt,
   crewsOf,
   FULL_CREW,
   hungryCrewAt,
+  inAList,
   madeAtHome,
   MARCHING,
+  paysFromHome,
+  sendsTribute,
   skillAt,
   tradeOf,
 } from "../rules/city-crews.js";
@@ -23,7 +27,16 @@ import { homeOfGod } from "../gods/faith.js";
 import { sound } from "../sound/music.js";
 import { amountOf, inUnits, unitOf } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
-import { EMBLEMS, FIELD, FOREMAN_SAYS, OPINIONS, PICK_A_PLACE, SHORT_OF_PEOPLE } from "../text/city-crews.js";
+import {
+  EMBLEMS,
+  FIELD,
+  FOREMAN_SAYS,
+  OPINIONS,
+  PAYS_TAX,
+  PAYS_TRIBUTE,
+  PICK_A_PLACE,
+  SHORT_OF_PEOPLE,
+} from "../text/city-crews.js";
 import { CREW_WORK } from "../text/orders.js";
 import { BUILDINGS } from "../text/places.js";
 import { carveText } from "./carving.js";
@@ -139,8 +152,14 @@ function showField(carved) {
   const words = make("p", "", "");
   words.append(make("b", "", FIELD.title), ". ");
   if (atHome.length) {
-    const [before, after] = FIELD.each.split("{things}");
-    words.append(before, ...homeAmounts(), after);
+    const [before, after] = FIELD.tax.split("{things}");
+    words.append(before, ...homeAmounts(madeAtHome()), after);
+    const cities = citiesSendingTribute();
+    if (cities.length) {
+      words.append(
+        " " + fill(FIELD[cities.length > 1 ? "tributes" : "tribute"], { cities: inAList(cities) }),
+      );
+    }
     const harvest = harvestBecauseOfHome();
     if (harvest) {
       words.append(" The harvest will be ", ...coils(harvest), " bigger because they’re there.");
@@ -152,8 +171,8 @@ function showField(carved) {
 }
 
 // "8 𓍢 of grain, 6 deben of gold and 25 jars of wine"
-function homeAmounts() {
-  const made = Object.entries(madeAtHome()).filter(([, amount]) => amount > 0);
+function homeAmounts(things) {
+  const made = Object.entries(things).filter(([, amount]) => amount > 0);
   return made.flatMap(([thing, amount], index) => [
     index ? (index === made.length - 1 ? " and " : ", ") : "",
     ...(thing === "grain" ? coils(amount) : [amountOf(thing, amount) + " " + unitOf(thing)]),
@@ -161,12 +180,23 @@ function homeAmounts() {
   ]);
 }
 
+const inWords = (things) =>
+  inAList(
+    Object.entries(things).map(
+      ([thing, amount]) => `${amountOf(thing, amount)} ${unitOf(thing)} of ${thing}`,
+    ),
+  );
+
 // Who they are, in the words of somebody at court. The pharaoh never sees a number for what they think.
 function aboutCrew(crew) {
   const { n, note, homeNote } = tradeOf(crew);
   const missing = Math.round((FULL_CREW - crew.men) / 10) * 10;
   return [
-    `The ${n} of ${cityName(crew)}. ${note}. ${homeNote}.`,
+    `The ${n} of ${cityName(crew)}. ${note}.`,
+    fill(sendsTribute(crew) ? PAYS_TRIBUTE : PAYS_TAX, {
+      home: homeNote,
+      things: inWords(paysFromHome(crew)),
+    }),
     fill(OPINIONS.find(([below]) => crew.love < below)[1], { n: crew.foreman.n }),
     missing ? fill(SHORT_OF_PEOPLE, { dead: missing }) : "",
     PICK_A_PLACE,

@@ -20,6 +20,8 @@ const QUARREL = [1, 0.85, 0.7, 0.6]; // by how far the quarrel has gone, see qua
 const HARVEST_LOST = 0.02; // for each crew away while the fields are sown, and again while they are cut
 const MOST_LOST = 0.6;
 const LONG_AWAY = 4; // seasons
+const LOVES = 75; // how fond a city is of the pharaoh before its tax becomes a tribute
+const TRIBUTE = 1.5; // times its tax
 const FINDS_SOMETHING = 0.04; // for each crew at home, each season
 
 // "wine", "wine and stone", "wine, stone and gold"
@@ -107,14 +109,25 @@ export function skillAt(crew, place) {
   return best.includes(place) ? "best" : good.includes(place) ? "good" : "other";
 }
 
+// A city that loves the pharaoh sends more than it owes.
+export const sendsTribute = (crew) => state.cities[crew.city].bond >= LOVES;
+export const citiesSendingTribute = () => [...new Set(crewsAtHome().filter(sendsTribute).map(cityName))];
+
+// The tax that one crew pays in a season at home, or the tribute.
+export function paysFromHome(crew) {
+  const { home } = tradeOf(crew);
+  const share = (crew.men / FULL_CREW) * (sendsTribute(crew) ? TRIBUTE : 1);
+  return Object.fromEntries(Object.entries(home).map(([thing, amount]) => [thing, amount * share]));
+}
+
 // What the crews at home send the palace each season. It depends on the city: grain where there is a lot of farmland, and
 // otherwise wine, stone or some tax in gold. It's far less than they'd bring in on an order, but it costs nothing.
 export function madeAtHome() {
   const made = { grain: 0, gold: 0, stone: 0, wine: 0 };
   for (const crew of crewsAtHome()) {
-    const { home } = tradeOf(crew);
-    for (const thing in home) {
-      made[thing] += (home[thing] * crew.men) / FULL_CREW;
+    const theirs = paysFromHome(crew);
+    for (const thing in theirs) {
+      made[thing] += theirs[thing];
     }
   }
   return made;
@@ -135,7 +148,11 @@ function homeSendsIn() {
     }
   }
   if (things.length) {
-    note(lines(CREW_NOTES.home, { things: inAList(things) }), "good");
+    const cities = citiesSendingTribute();
+    const extra = cities.length
+      ? " " + lines(CREW_NOTES[cities.length > 1 ? "tributes" : "tribute"], { cities: inAList(cities) })
+      : "";
+    note(lines(CREW_NOTES.tax, { things: inAList(things) }) + extra, "good");
   }
 }
 

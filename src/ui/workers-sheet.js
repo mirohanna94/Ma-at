@@ -84,7 +84,7 @@ export function refreshWorkers(text) {
 }
 
 // Grain is shown in hundreds of sacks, with a coil of rope for each hundred, as in the top corner.
-export const coils = (grain) => [hundredsOfSacks(grain) + " ", make("i", "hg", COIL)];
+export const coils = (grain) => [hundredsOfSacks(grain) + "\u00a0", make("i", "hg", COIL)];
 
 // How much grain is spare once everybody has been fed until the next harvest.
 function refreshSpareGrain(carved) {

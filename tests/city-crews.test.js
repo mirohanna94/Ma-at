@@ -221,6 +221,7 @@ test("every way through a quarrel can be played", () => {
 
 test("people left at home send in what their city is good for, and nothing once they have gone", () => {
   start();
+  now().cities.forEach((city) => (city.bond = 50));
   const home = crewRules.madeAtHome();
   assert.ok(home.grain > 0 && home.gold > 0 && home.stone > 0 && home.wine > 0);
   sendCrew(crewFrom(HERAKLEOPOLIS), "canals");
@@ -241,4 +242,20 @@ test("every trade has something to do at home, and something to find", () => {
     assert.match(find.text, /\{things\}/);
     assert.ok(Object.keys(find.gives).every((thing) => typeof now()[thing] === "number"));
   }
+});
+
+test("a city that loves the pharaoh sends a tribute, which is more than its tax", () => {
+  start();
+  const crew = crewFrom(EDFU);
+  now().cities.forEach((city) => (city.bond = 50));
+  const tax = crewRules.paysFromHome(crew).gold;
+  now().cities[EDFU].bond = 80;
+  assert.ok(crewRules.paysFromHome(crew).gold > tax);
+  assert.deepEqual(crewRules.citiesSendingTribute(), ["Edfu"]);
+  cityCrewsPassSeason();
+  const words = now()
+    .log.map(({ t }) => t)
+    .join(" ");
+  assert.match(words, /paid their taxes/);
+  assert.match(words, /Edfu sent more than its tax, as a tribute/);
 });
