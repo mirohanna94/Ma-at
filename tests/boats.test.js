@@ -55,23 +55,23 @@ test("light things go by felucca and never take a boat, even when there is none"
   assert.equal(boats.fleet().walked, undefined, "and nobody is told about donkeys");
 });
 
-test("without a boat donkeys take a season, carry less, and nothing is lost", () => {
+test("without a boat donkeys take a season, and nothing is lost", () => {
   boats.fleet().boats = [];
   sendCrew(crewFrom(EDFU), "refine");
   dig(6);
   const [load] = metals.loadsOnTheRiver();
-  assert.deepEqual([load.by, load.n, load.months], ["donkey", 3, 5]);
-  assert.equal(now().gold, 3, "the rest comes to the palace as it was dug");
+  assert.deepEqual([load.by, load.n, load.months], ["donkey", 6, 5]);
+  assert.equal(now().gold, 0, "they carry all of it");
   assert.equal(metals.shopMakes(crewFrom(EDFU)).used, 0, "it isn't promised for this season");
   months(4);
   now().turn++;
   dig(0);
-  assert.equal(now().gold, 3, "not worked yet");
-  assert.equal(metals.shopMakes(crewFrom(EDFU)).used, 3);
+  assert.equal(now().gold, 0, "not worked yet");
+  assert.equal(metals.shopMakes(crewFrom(EDFU)).used, 6);
   months(4);
   now().turn++;
   dig(0);
-  assert.ok(Math.abs(now().gold + now().dust - 7.8) < 0.01);
+  assert.ok(Math.abs(now().gold + now().dust - 9.6) < 0.01);
   assert.equal(now().log.filter(({ t }) => /donkeys are taking/.test(t)).length, 1);
 });
 

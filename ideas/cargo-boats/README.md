@@ -34,10 +34,22 @@ Before the new boats:
   Going south they sail with the north wind. Going north the sail is rolled up and the crew row.
 - **On the map:** donkeys with their load, boats tied up at Memphis, the boatyard, the wreck, and the divers beside it.
 
+## Loading a boat, being tried out
+
+[packing/index.html](packing/index.html) is a trial that isn't connected to the game.
+
+- Asked for: goods have to fit on the boat, a bigger boat holds more, and running out of room is a reason to build another.
+  She packs herself, and the player is asked only when something has to stay behind.
+- Asked for: linen and papyrus are ruined in a sinking. Gold and stone can be brought up, at a loss and with danger to divers.
+- Agreed: a square stands for weight, so stone is big, copper is middling, and gold and linen are small until there's a lot.
+- Asked for: goods by donkey have no puzzle, and only take long.
+- Dropped: a boat that tips over when the stone is all on one side.
+- Still open: how much goes by felucca, and whether the player has a say in it.
+- Made up for the trial: the sizes, a boat with 30 squares and a bigger one with 50, stone waiting on the quay because donkeys
+  can't take it, and one more thing brought up on every dive, with more danger each time.
+
 ## Claude's choice, not reviewed
 
-- Donkeys carry at most 30 deben of gold or 30 bars of copper to a city in a season, about half of what a crew can work. If they
-  were only slower, a boat would hardly ever be worth its cedar: once the first load is through, just as much arrives.
 - A loaded boat has about 2 chances in 100 of sinking each month, more in the flood and more as it ages. After one has sunk,
   none can for six seasons.
 - Nobody plans a route. Boats go first, and donkeys take the rest.
@@ -48,8 +60,11 @@ Before the new boats:
 `node tools/boats-over-time.mjs` plays 300 reigns in each way.
 
 - A boat is lost in about half of all reigns, and almost never two.
-- With donkeys only, the army had weapons for about 160 men on average, and 230 with boats. Gold hardly changed, because gold
-  that the donkeys can't take goes to the palace unrefined.
+- With donkeys only, the army had weapons for about 160 men on average, and 230 with boats. Only the longer journey does
+  that. Donkeys once had a limit of 3 (30 bars) for a load, and it never applied: in 6,172 loads none was over 2. The limit
+  is gone, since donkeys should only take longer, and the numbers stayed exactly the same.
+- So today's loads are tiny, and a boat would never be full. Choosing what to leave behind needs heavier goods, such as stone
+  for buildings, before it means anything in the game.
 - Replacing a lost boat made little difference within the same reign. It matters for the next pharaoh, and when more goods
   have to travel.
 
