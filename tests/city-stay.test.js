@@ -104,24 +104,25 @@ function problemIn(cityIndex, year) {
   return goTo(visitCity(cityIndex), "The leader’s house").opts.find((option) => option.t === ASK);
 }
 
-test("a city brings its own three problems first, one a year, and then others that never repeat", () => {
+test("a city mixes its own problems with ones that could happen anywhere, one a year", () => {
   state.kids = [];
   const heard = [];
   for (let year = 1; year <= 11; year++) {
     const problem = problemIn(4, year).f();
     assert.equal(problem.opts.length, 5);
     assert.doesNotMatch(problem.text, /[{}]/);
-    heard.push(problem.text);
+    heard.push(state.cities[4].solved?.length || 0);
     const after = goTo(problem.opts[2].f(), "Go on");
     assert.ok(!after || !after.opts.some((option) => option.t === ASK), "two in one year");
   }
-  assert.equal(new Set(heard).size, 11);
+  assert.equal(state.cities[4].solved.length, 3);
+  assert.equal(Object.keys(state.heardAnywhere).length, 8);
+  assert.ok(heard.indexOf(3) > 2, "some general ones come before the city’s own run out");
   assert.equal(problemIn(4, 12), undefined);
-  // The general ones have all been used up in Thebes, so another city only has its own.
-  for (let year = 12; year <= 14; year++) {
-    problemIn(5, year).f();
-  }
-  assert.equal(problemIn(5, 15), undefined);
+  state.reign += 2;
+  assert.equal(problemIn(4, 13), undefined);
+  state.reign += 1;
+  assert.ok(problemIn(4, 14));
 });
 
 test("a city is warmer to a pharaoh who loved it as a child", () => {

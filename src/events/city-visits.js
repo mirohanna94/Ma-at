@@ -40,8 +40,19 @@ import { playThen, stayInCity } from "./city-stay.js";
 // Which of a city's problems have been brought to the pharaoh. Older saves only know about the first.
 const solvedIn = (city) => city.solved || (city.caseDone ? [0] : []);
 
-// One that hasn't come up before, at most once a year. The city's best known one is first, then the rest of its own, and
-// after those the ones that could happen anywhere, which are "any0" and so on.
+const REIGNS_APART = 3; // how long before a problem that could happen anywhere may come back
+
+function problemsAnywhere(cityIndex) {
+  const heard = state.heardAnywhere || {};
+  return ANY_CITY.map((problem, index) => ({
+    ...problem,
+    id: "any" + index,
+    t: problem.t.replaceAll("{city}", CITIES[cityIndex].n),
+  })).filter(({ id }) => !(state.reign - heard[id] < REIGNS_APART));
+}
+
+// At most one a year. About two in five could happen anywhere, and the rest belong to the city and come up only once.
+// The choice goes by the turn, so that it stays the same however often it is asked for during a visit.
 function nextProblem(cityIndex) {
   const city = state.cities[cityIndex];
   const place = CITIES[cityIndex];
@@ -52,16 +63,19 @@ function nextProblem(cityIndex) {
   const own = [place.case, ...CITY_PROBLEMS[place.id]]
     .map((problem, id) => ({ ...problem, id }))
     .filter(({ id }) => !solved.includes(id));
-  if (own.length) {
-    return own[solved.length ? state.turn % own.length : 0];
+  const anywhere = problemsAnywhere(cityIndex);
+  const dice = state.turn * 7 + cityIndex * 3;
+  const from = !own.length || (anywhere.length && dice % 5 < 2) ? anywhere : own;
+  return from[dice % from.length] || null;
+}
+
+function rememberProblem(city, { id }) {
+  city.solvedYear = state.year;
+  if (typeof id === "number") {
+    city.solved = [...solvedIn(city), id];
+  } else {
+    state.heardAnywhere = { ...state.heardAnywhere, [id]: state.reign };
   }
-  const solvedAnywhere = state.cities.flatMap(solvedIn);
-  const left = ANY_CITY.map((problem, index) => ({
-    ...problem,
-    id: "any" + index,
-    t: problem.t.replaceAll("{city}", place.n),
-  })).filter(({ id }) => !solvedAnywhere.includes(id));
-  return left[(state.turn + cityIndex) % left.length] || null;
 }
 
 export function visitCity(cityIndex) {
@@ -145,8 +159,7 @@ export function visitCity(cityIndex) {
       add("house", {
         t: "What needs deciding here?",
         f: () => {
-          city.solved = [...solvedIn(city), problem.id];
-          city.solvedYear = state.year;
+          rememberProblem(city, problem);
           const judgements = problem.a.map(([label, bondChange, folkChange, replyText]) => ({
             t: label,
             f: () => {

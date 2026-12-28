@@ -58,9 +58,9 @@ real one from the letters. Records stop using the word soon after our game begin
   where the children learn, or the back streets after dark in a borrowed cloak. You can stay another month.
 - One child can come. They love or hate a city because of their own nature, and it goes in their book. If they rule one
   day, the city remembers, and is warmer or colder to them.
-- Each leader has three things for you to decide, a different one each year. After those come eight that could
-  happen in any city, each once in a game. You can ask two questions about each
-  first. The code is in `src/text/cities.js` and `src/text/city-problems.js`.
+- A leader has something new for you to decide each year, and you can ask two questions about it first. Each city has three
+  of its own, which come up once. Mixed in with them are eight that could happen in any city, and each of those then stays
+  away for three reigns. The code is in `src/text/cities.js` and `src/text/city-problems.js`.
 - You can spend a week where the children learn, which was Yousef's idea. Most children learned their parents' work beside
   them, and each city has its own: masons at Memphis, weavers at Sais, granite cutters at Elephantine. A few boys went to a
   [school beside a temple](https://repository.uwtsd.ac.uk/566/1/Education%2C%20Pharaonic%20Egypt.pdf) to become scribes. The

@@ -1,5 +1,5 @@
 // More things that a city's leader can't decide alone. Each city has these besides the `case` in cities.js, and they
-// come in any order, at most one a year. The leader may be anybody by then, so nothing here is about their own family.
+// come in any order, at most one a year, and only once. The leader may be anybody by then, so nothing here is about their own family.
 // An answer is [what you say, how the leader takes it, how the people take it, what the leader says].
 export const CITY_PROBLEMS = {
   bub: [
@@ -616,7 +616,7 @@ export const CITY_PROBLEMS = {
   ],
 };
 
-// These could happen anywhere. A city brings them once it has none of its own left, and each comes up once a game.
+// These could happen anywhere, and come up among a city’s own. Each one then stays away for a few reigns.
 // {city} is where you are.
 export const ANY_CITY = [
   {
