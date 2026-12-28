@@ -93,6 +93,7 @@ function setUpReign(saved, childhood) {
       ovens: 0,
       vines: 0,
       mine: 0,
+      copper: 0,
     };
     state.last[0] = {
       ...jobs,

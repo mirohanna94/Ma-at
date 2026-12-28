@@ -40,8 +40,8 @@ function heightOf(who) {
 }
 
 // Keeps each drawing, so the wall never blinks when the numbers on the screen change.
-function drawing(who, name, className) {
-  const key = who + " " + name;
+function drawing(who, name, className, menu = "court") {
+  const key = [menu, who, name].join(" ");
   if (!drawings.has(key)) {
     const picture = courtPicture(name);
     if (!picture) {
@@ -72,6 +72,17 @@ export function carvedPerson(who, label, seen) {
   const name = make("span", "carvedname", label);
   parts.push(name);
   return { parts, name, colour: who === "queen" || isChild(who) ? BLUE : RED };
+}
+
+// Just the figure, standing on a line in another menu.
+export function standingFigure(who, menu) {
+  const figure = drawing(who, figureName(who), "figure", menu);
+  if (!figure) {
+    return null;
+  }
+  const niche = make("span", "niche");
+  niche.append(figure);
+  return niche;
 }
 
 // The rows of the wall: those who govern first, then those who serve the palace, and the family last.

@@ -1,10 +1,12 @@
 // Models for the barracks, quarry, ovens, vineyard, mine and canals.
-import { IcosahedronGeometry, PlaneGeometry, SphereGeometry } from "three";
+import { CylinderGeometry, IcosahedronGeometry, PlaneGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RED } from "./palette.js";
 import { addMesh, box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
 import { waterMaterial } from "./water.js";
 import { TAU } from "../lib/maths.js";
+import { unevenness } from "../map/land-spots.js";
+import { groundHeight } from "./ground.js";
 import { workSpot } from "../map/geography.js";
 import { scatter } from "../map/scatter.js";
 import { state } from "../rules/state.js";
@@ -12,6 +14,48 @@ import { state } from "../rules/state.js";
 const ovenSmoke = [];
 let canalFrame;
 let canalWater;
+let copperMine;
+
+// Red cliffs on both sides of the dry valley that the gold road comes down, worn into steps by the wind.
+// Each: along, away, how wide and how high.
+const GOLD_HILLS = [
+  [-7, 0.2, 2, 2.1],
+  [-5.6, -2.4, 1.4, 1.4],
+  [-6.6, -4.6, 1.5, 1.1],
+  [6, -1.6, 1.9, 2.3],
+  [7.9, 0.8, 1.7, 1.5],
+  [5, -4.2, 1.2, 1.3],
+  [6.4, -6.4, 1.3, 0.8],
+  [-7.6, 2.8, 1.1, 0.8],
+];
+const HILL_COLOURS = ["#a8583a", "#bb6d48", "#c98258"];
+const GREEN_HILLS = ["#a4694a", "#6f8f6a", "#b98258"]; // streaked with copper
+function goldHills(spot, colours = HILL_COLOURS) {
+  return GOLD_HILLS.flatMap(([along, away, width, height], i) => {
+    const foot = groundHeight(spot.x + along, spot.z + away) - 0.1;
+    return [0, 1, 2].map((step) => {
+      const across = width * (1 - step * 0.24) * (0.92 + unevenness(i, step) * 0.16);
+      const shape = paint(
+        new CylinderGeometry(across * 0.78, across, height * 0.36, 7),
+        colours[(i + step) % 3],
+      );
+      return placeShape(
+        shape.scale(1.2, 1, 0.85),
+        along + (unevenness(step, i) - 0.5) * 0.3 * step,
+        foot + height * (0.18 + step * 0.34),
+        away - step * 0.12,
+        0,
+        unevenness(i, step + 5) * 6,
+        0,
+      );
+    });
+  });
+}
+
+// The hills are always there. The mine is only there once somebody has found the copper.
+export const showCopperMine = (found) => {
+  copperMine.visible = found;
+};
 
 export function animateOvenSmoke(time) {
   const game = state;
@@ -127,7 +171,7 @@ export function buildWorkplaces() {
   }
   {
     const spot = workSpot("mine");
-    const parts = [];
+    const parts = goldHills(spot);
     for (let i = 0; i < 11; i++) {
       parts.push(
         placeShape(
@@ -151,6 +195,31 @@ export function buildWorkplaces() {
       box(0.16, 0.1, 0.16, "#ffd45e", 0.98, 0.14, -0.02),
     );
     addMesh(mergeGeometries(parts), paintedMaterial, spot.x, 0.02, spot.z);
+  }
+  {
+    const spot = workSpot("copper");
+    addMesh(mergeGeometries(goldHills(spot, GREEN_HILLS)), paintedMaterial, spot.x, 0.02, spot.z);
+    const rock = (x, y, z, size, colour) =>
+      placeShape(paint(new IcosahedronGeometry(size, 0), colour), x, y, z, x, z, 0);
+    const parts = [
+      ...[0, 1, 2, 3, 4, 5].map((i) => rock((i - 2.5) * 0.66, 0.25, -1, 0.72, i % 2 ? "#a4694a" : "#7d9670")),
+      ...[0, 1, 2, 3].map((i) => rock((i - 1.5) * 0.7, 0.95, -1.3, 0.62, i % 2 ? "#6f8f6a" : "#b07450")),
+      box(0.62, 0.72, 0.3, "#1c1008", 0, 0, -0.5),
+      box(0.1, 0.8, 0.12, "#7a4a26", -0.36, 0, -0.32),
+      box(0.1, 0.8, 0.12, "#7a4a26", 0.36, 0, -0.32),
+      box(0.9, 0.1, 0.14, "#7a4a26", 0, 0.8, -0.32),
+    ];
+    // The furnaces, with bars cooling beside them.
+    for (const x of [-1.9, -2.6]) {
+      parts.push(
+        cylinder(0.2, 0.3, 0.5, "#8a5030", x, 0, 0.1, 8),
+        cylinder(0.13, 0.13, 0.03, "#ff9a3c", x, 0.49, 0.1, 8),
+        box(0.22, 0.06, 0.12, "#c4633a", x + 0.1, 0, 0.6),
+        box(0.22, 0.06, 0.12, "#d9774a", x + 0.1, 0.06, 0.62),
+      );
+    }
+    copperMine = addMesh(mergeGeometries(parts), paintedMaterial, spot.x, 0.02, spot.z);
+    copperMine.visible = false;
   }
   canalFrame = addMesh(
     mergeGeometries([

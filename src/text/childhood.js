@@ -68,7 +68,7 @@ export const ON_THE_ROOF = {
 };
 
 export const THE_WORKERS = {
-  ask: "All of those people have been called up to work for me, and with the fields under water they’re free to dig or to build. My advisers will each tell you where they’d send them. You can do what one of them says, or decide for yourself. I’d like to see what you do with them this season.",
+  ask: "The farmers know their own work, so you can leave them to it. What they can’t do by themselves is dig a canal or cut stone, and for that I send out crews, and I have to feed them. The towns eat first and the crews get what’s left, so when the flood has been poor, less gets built. My advisers will each tell you where they’d send a crew. You can do what one of them says, or decide for yourself. I’d like to see what you do with them this season.",
   whatIfWrong: "What if I get it wrong?",
   wrong:
     "Then we’ll have less of something next year, and you’ll know why, which is more than most people can say. I’ve sent them to the wrong place more often than I’d like you to tell your mother.",

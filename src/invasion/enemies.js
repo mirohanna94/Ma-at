@@ -4,9 +4,9 @@ import { peopleDie } from "../rules/deaths.js";
 import { pick, randInt, random } from "../rules/random.js";
 import { rollNature } from "../rules/sliders.js";
 import { state } from "../rules/state.js";
+import { godOf } from "../rules/temples.js";
 import { clamp } from "../lib/maths.js";
 import { CITIES } from "../text/cities.js";
-import { CITY_GODS } from "../text/gods.js";
 import { COURT } from "../text/people.js";
 
 // `cities` says how likely each city is, and `why` how likely each reason is. A grudge only comes from something you did.
@@ -191,7 +191,7 @@ export function fill(text, more = {}) {
     road: enemy.road,
     city: CITIES[city].n,
     chief: chief.n,
-    god: CITY_GODS[CITIES[city].id].g,
+    god: godOf(city).g,
     leader: noble.n,
     he: her ? "she" : "he",
     him: her ? "her" : "him",
