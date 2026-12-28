@@ -26,12 +26,18 @@ export const CHILD_TALK = [
         t: "I hear it too. Let’s go and listen to it together.",
         e: (child) =>
           low(child, 0)
-            ? reply("Do you mean now, in the dark? Can we take the boat?", "pleased", [0, 0, 0, 0, -1], 10)
-            : reply(
-                "It isn’t nearly so loud when you’re here. Have you always been able to hear it?",
-                "pleased",
-                [-1, 0, 0, 0, -1],
-                12,
+            ? goesOn(
+                "riverBoat",
+                reply("Do you mean now, in the dark? Can we take the boat?", "pleased", [0, 0, 0, 0, -1], 10),
+              )
+            : goesOn(
+                "riverAlways",
+                reply(
+                  "It isn’t nearly so loud when you’re here. Have you always been able to hear it?",
+                  "pleased",
+                  [-1, 0, 0, 0, -1],
+                  12,
+                ),
               ),
       },
       {
@@ -44,11 +50,14 @@ export const CHILD_TALK = [
                 [0, 0, -1, 0, 0],
                 3,
               )
-            : reply(
-                "I’ve tried that, but he never answers, so I don’t know if he’s listening.",
-                "calm",
-                [0, 0, 1, 0, 0],
-                -2,
+            : goesOn(
+                "noAnswer",
+                reply(
+                  "I’ve tried that, but he never answers, so I don’t know if he’s listening.",
+                  "calm",
+                  [0, 0, 1, 0, 0],
+                  -2,
+                ),
               ),
       },
     ],
@@ -66,28 +75,37 @@ export const CHILD_TALK = [
         t: "Go to him in front of the others, and tell him that you were wrong.",
         e: (child) =>
           low(child, 1)
-            ? reply(
-                "With everybody watching? ... All right. But I’d like to do it now, before I think about it.",
-                "afraid",
-                [0, -1, 0, 0, -1],
-                2,
+            ? goesOn(
+                "stableSorry",
+                reply(
+                  "With everybody watching? ... All right. But I’d like to do it now, before I think about it.",
+                  "afraid",
+                  [0, -1, 0, 0, -1],
+                  2,
+                ),
               )
-            : reply(
-                "I won’t do that. He’s only a stable boy, and he started it!",
-                "angry",
-                [0, 1, 0, 0, 1],
-                -8,
+            : goesOn(
+                "stableRefused",
+                reply(
+                  "I won’t do that. He’s only a stable boy, and he started it!",
+                  "angry",
+                  [0, 1, 0, 0, 1],
+                  -8,
+                ),
               ),
       },
       {
         t: "Good. Nobody should laugh at a pharaoh’s child.",
         e: (child) =>
           low(child, 1)
-            ? reply(
-                "I thought that it would make me feel better, but he cried, and it didn’t.",
-                "hurt",
-                [0, 1, 0, 1, 0],
-                -2,
+            ? goesOn(
+                "stableCried",
+                reply(
+                  "I thought that it would make me feel better, but he cried, and it didn’t.",
+                  "hurt",
+                  [0, 1, 0, 1, 0],
+                  -2,
+                ),
               )
             : reply(
                 "He won’t do it again, and neither will the others, because they all saw it.",
@@ -99,13 +117,16 @@ export const CHILD_TALK = [
       {
         t: "Then learn to read so well that nobody can laugh at you.",
         e: (child) =>
-          reply(
-            low(child, 4)
-              ? "Would you teach me? I’d rather that it was you, because the tutor sighs when I get to a hard word."
-              : "I would, but the tutor makes everything sound like a list of onions.",
-            low(child, 4) ? "pleased" : "calm",
-            [0, -1, 0, 0, low(child, 4) ? -1 : 0],
-            low(child, 4) ? 8 : 0,
+          goesOn(
+            low(child, 4) && "teachMe",
+            reply(
+              low(child, 4)
+                ? "Would you teach me? I’d rather that it was you, because the tutor sighs when I get to a hard word."
+                : "I would, but the tutor makes everything sound like a list of onions.",
+              low(child, 4) ? "pleased" : "calm",
+              [0, -1, 0, 0, low(child, 4) ? -1 : 0],
+              low(child, 4) ? 8 : 0,
+            ),
           ),
       },
     ],
@@ -122,11 +143,14 @@ export const CHILD_TALK = [
         t: "I gave bread to the hungry when I was your age, and you should do it too.",
         e: (child) =>
           low(child, 3)
-            ? reply(
-                "Then I’m going to tell the steward that the pharaoh said so, and I’m going to tell him tonight.",
-                "pleased",
-                [0, 0, 0, -1, 0],
-                8,
+            ? goesOn(
+                "gateSteward",
+                reply(
+                  "Then I’m going to tell the steward that the pharaoh said so, and I’m going to tell him tonight.",
+                  "pleased",
+                  [0, 0, 0, -1, 0],
+                  8,
+                ),
               )
             : reply(
                 "Do you mean all of them, every day? That would be an enormous amount of bread.",
@@ -139,11 +163,14 @@ export const CHILD_TALK = [
         t: "If you feed one of them today, there will be a hundred tomorrow.",
         e: (child) =>
           low(child, 3)
-            ? reply(
-                "Then tomorrow we should feed a hundred. We had goose tonight, and nobody finished it.",
-                "angry",
-                [0, 0, 0, 0, 1],
-                -7,
+            ? goesOn(
+                "gateHundred",
+                reply(
+                  "Then tomorrow we should feed a hundred. We had goose tonight, and nobody finished it.",
+                  "angry",
+                  [0, 0, 0, 0, 1],
+                  -7,
+                ),
               )
             : reply(
                 "That’s what I thought too, but I didn’t like to say it in front of her.",
@@ -156,11 +183,14 @@ export const CHILD_TALK = [
         t: "What do you think a pharaoh should do?",
         e: (child) =>
           low(child, 4)
-            ? reply(
-                "I think that he should store more in the good years, so that nobody has to come and stand at the gate in the bad ones.",
-                "calm",
-                [0, -1, 0, -1, -1],
-                9,
+            ? goesOn(
+                "storeMore",
+                reply(
+                  "I think that he should store more in the good years, so that nobody has to come and stand at the gate in the bad ones.",
+                  "calm",
+                  [0, -1, 0, -1, -1],
+                  9,
+                ),
               )
             : reply(
                 "But you’re the pharaoh. If you don’t know, then why would I?",
@@ -192,24 +222,30 @@ export const CHILD_TALK = [
                   fam: -3,
                 },
               )
-            : reply(
-                "But what happens if I show you who I am, and it isn’t enough?",
-                "afraid",
-                [1, 0, 0, 0, 0],
-                -3,
+            : goesOn(
+                "siblingEnough",
+                reply(
+                  "But what happens if I show you who I am, and it isn’t enough?",
+                  "afraid",
+                  [1, 0, 0, 0, 0],
+                  -3,
+                ),
               ),
       },
       {
         t: "Nobody is going to send you anywhere.",
         e: (child) =>
-          reply(
-            "Would you swear to it? Not because I don’t believe you. I’d only like to be able to say that you swore.",
-            "calm",
-            [0, -1, 0, 0, 0],
-            8,
-            {
-              promise: 1,
-            },
+          goesOn(
+            "siblingSwear",
+            reply(
+              "Would you swear to it? Not because I don’t believe you. I’d only like to be able to say that you swore.",
+              "calm",
+              [0, -1, 0, 0, 0],
+              8,
+              {
+                promise: 1,
+              },
+            ),
           ),
       },
       {
@@ -225,15 +261,18 @@ export const CHILD_TALK = [
                   fam: -4,
                 },
               )
-            : reply(
-                "So it’s true, then. I wish that you’d told me before somebody else did.",
-                "hurt",
-                [0, 1, 0, 0, 1],
-                -13,
-                {
-                  fam: -7,
-                  scorn: 1,
-                },
+            : goesOn(
+                "siblingTrue",
+                reply(
+                  "So it’s true, then. I wish that you’d told me before somebody else did.",
+                  "hurt",
+                  [0, 1, 0, 0, 1],
+                  -13,
+                  {
+                    fam: -7,
+                    scorn: 1,
+                  },
+                ),
               ),
       },
     ],
@@ -249,17 +288,20 @@ export const CHILD_TALK = [
       {
         t: "Give him back his donkeys, and give him the steward’s donkeys as well.",
         e: (child) =>
-          reply(
-            low(child, 3)
-              ? "Can I be the one who takes them to him? I know which ones are his, because they come when he calls them."
-              : "You’d give him all of them, only because of a mouthful of barley?",
-            low(child, 3) ? "pleased" : "calm",
-            [0, 0, 0, -1, 0],
-            low(child, 3) ? 8 : 1,
-            {
-              gov: -2,
-              good: "heard",
-            },
+          goesOn(
+            low(child, 3) ? "donkeysHome" : "donkeysAll",
+            reply(
+              low(child, 3)
+                ? "Can I be the one who takes them to him? I know which ones are his, because they come when he calls them."
+                : "You’d give him all of them, only because of a mouthful of barley?",
+              low(child, 3) ? "pleased" : "calm",
+              [0, 0, 0, -1, 0],
+              low(child, 3) ? 8 : 1,
+              {
+                gov: -2,
+                good: "heard",
+              },
+            ),
           ),
       },
       {
@@ -282,16 +324,19 @@ export const CHILD_TALK = [
       {
         t: "The steward is useful to me, and the farmer isn’t.",
         e: (child) =>
-          reply(
-            low(child, 3)
-              ? "But if he can’t ask you, then who is he supposed to ask?"
-              : "I hadn’t thought of it like that, but I suppose it makes sense.",
-            low(child, 3) ? "hurt" : "calm",
-            [0, 0, 0, 1, 1],
-            low(child, 3) ? -8 : 2,
-            {
-              lie: 0,
-            },
+          goesOn(
+            low(child, 3) && "whoToAsk",
+            reply(
+              low(child, 3)
+                ? "But if he can’t ask you, then who is he supposed to ask?"
+                : "I hadn’t thought of it like that, but I suppose it makes sense.",
+              low(child, 3) ? "hurt" : "calm",
+              [0, 0, 0, 1, 1],
+              low(child, 3) ? -8 : 2,
+              {
+                lie: 0,
+              },
+            ),
           ),
       },
     ],
@@ -307,11 +352,14 @@ export const CHILD_TALK = [
       {
         t: "You said his name just now, and that’s what they were built for.",
         e: (child) =>
-          reply(
-            "Khufu. Khufu. Khufu. ... Do you think that three is enough, or should I do it every day?",
-            "pleased",
-            [0, 0, -1, 0, -1],
-            8,
+          goesOn(
+            "khufuName",
+            reply(
+              "Khufu. Khufu. Khufu. ... Do you think that three is enough, or should I do it every day?",
+              "pleased",
+              [0, 0, -1, 0, -1],
+              8,
+            ),
           ),
       },
       {
@@ -352,25 +400,31 @@ export const CHILD_TALK = [
         t: "Then go and drill with them, and sleep where they sleep.",
         e: (child) =>
           low(child, 0)
-            ? reply(
-                "Can I go tonight? I’ve already packed, in case you said yes.",
-                "pleased",
-                [-1, 0, 0, 0, 0],
-                8,
-                {
-                  army: 4,
-                  fav: 5,
-                },
+            ? goesOn(
+                "spearPacked",
+                reply(
+                  "Can I go tonight? I’ve already packed, in case you said yes.",
+                  "pleased",
+                  [-1, 0, 0, 0, 0],
+                  8,
+                  {
+                    army: 4,
+                    fav: 5,
+                  },
+                ),
               )
-            : reply(
-                "I’ll go, if the pharaoh orders me to.",
-                "afraid",
-                [child.tr[4] < 2 ? -1 : 1, 0, 0, 0, 0],
-                -7,
-                {
-                  army: 2,
-                  fav: 2,
-                },
+            : goesOn(
+                "spearOrdered",
+                reply(
+                  "I’ll go, if the pharaoh orders me to.",
+                  "afraid",
+                  [child.tr[4] < 2 ? -1 : 1, 0, 0, 0, 0],
+                  -7,
+                  {
+                    army: 2,
+                    fav: 2,
+                  },
+                ),
               ),
       },
       {
@@ -411,28 +465,34 @@ export const CHILD_TALK = [
       {
         t: "I know about it. I made that choice, and if I’d had a better one I would tell you.",
         e: (child) =>
-          reply(
-            low(child, 4)
-              ? "Thank you for telling me. I was afraid that you’d say it was nobody’s fault."
-              : "Was it you? Everybody has been telling me that it was the river.",
-            "calm",
-            [0, -1, 0, 0, -1],
-            6,
+          goesOn(
+            low(child, 4) ? "hungerFault" : "hungerChoice",
+            reply(
+              low(child, 4)
+                ? "Thank you for telling me. I was afraid that you’d say it was nobody’s fault."
+                : "Was it you? Everybody has been telling me that it was the river.",
+              "calm",
+              [0, -1, 0, 0, -1],
+              6,
+            ),
           ),
       },
       {
         t: "It was the river that did that, and it wasn’t me.",
         e: (child) =>
-          reply(
-            low(child, 4)
-              ? "But the cook says that there was grain here in the palace the whole time. Somebody isn’t telling me the truth."
-              : "I told them that it was the river, but I don’t think that they believed me.",
-            low(child, 4) ? "hurt" : "calm",
-            [0, 0, 0, 0, low(child, 4) ? 1 : 0],
-            low(child, 4) ? -9 : 2,
-            {
-              lie: 1,
-            },
+          goesOn(
+            low(child, 4) && "hungerGrain",
+            reply(
+              low(child, 4)
+                ? "But the cook says that there was grain here in the palace the whole time. Somebody isn’t telling me the truth."
+                : "I told them that it was the river, but I don’t think that they believed me.",
+              low(child, 4) ? "hurt" : "calm",
+              [0, 0, 0, 0, low(child, 4) ? 1 : 0],
+              low(child, 4) ? -9 : 2,
+              {
+                lie: 1,
+              },
+            ),
           ),
       },
       {
@@ -453,26 +513,32 @@ export const CHILD_TALK = [
       {
         t: "Then we’ll go back to the marsh, you and I, in one boat.",
         e: (child) =>
-          reply(
-            low(child, 4)
-              ? "My legs start to shake when I even think about it. But if you’re in the boat as well, then I’ll go."
-              : "I’m not going back there, and you can’t make me.",
-            low(child, 4) ? "afraid" : "angry",
-            [low(child, 4) ? -2 : 0, 0, 0, 0, 0],
-            low(child, 4) ? 12 : -3,
-            {
-              heal: low(child, 4),
-            },
+          goesOn(
+            !low(child, 4) && "marshRefused",
+            reply(
+              low(child, 4)
+                ? "My legs start to shake when I even think about it. But if you’re in the boat as well, then I’ll go."
+                : "I’m not going back there, and you can’t make me.",
+              low(child, 4) ? "afraid" : "angry",
+              [low(child, 4) ? -2 : 0, 0, 0, 0, 0],
+              low(child, 4) ? 12 : -3,
+              {
+                heal: low(child, 4),
+              },
+            ),
           ),
       },
       {
         t: "You lived through it, and most men don’t.",
         e: (child) =>
-          reply(
-            "But most men didn’t scream, and I did, and everybody heard it.",
-            "hurt",
-            [-1, 0, 0, 0, 0],
-            6,
+          goesOn(
+            "marshScream",
+            reply(
+              "But most men didn’t scream, and I did, and everybody heard it.",
+              "hurt",
+              [-1, 0, 0, 0, 0],
+              6,
+            ),
           ),
       },
       {
@@ -498,25 +564,31 @@ export const CHILD_TALK = [
       {
         t: "Be slow to trust people. A pharaoh has a great many friends until the day when he needs one.",
         e: (child) =>
-          reply(
-            low(child, 1)
-              ? "That sounds lonely. Is that how it’s been for you, all this time?"
-              : "Then who should I start with? I’d like you to tell me their names.",
-            low(child, 1) ? "hurt" : "calm",
-            [0, low(child, 1) ? 0 : 1, 0, 1, 0],
-            3,
+          goesOn(
+            low(child, 1) ? "lonely" : "whoseNames",
+            reply(
+              low(child, 1)
+                ? "That sounds lonely. Is that how it’s been for you, all this time?"
+                : "Then who should I start with? I’d like you to tell me their names.",
+              low(child, 1) ? "hurt" : "calm",
+              [0, low(child, 1) ? 0 : 1, 0, 1, 0],
+              3,
+            ),
           ),
       },
       {
         t: "Listen to people. Those who can listen are the ones the gods love.",
         e: (child) =>
-          reply(
-            low(child, 4)
-              ? "I’m listening now, if there’s anything else that you want to tell me."
-              : "You’ve told me that every year since I could walk, so I think that I must have been listening.",
-            low(child, 4) ? "pleased" : "calm",
-            [0, -1, -1, 0, -1],
-            6,
+          goesOn(
+            low(child, 4) && "stillListening",
+            reply(
+              low(child, 4)
+                ? "I’m listening now, if there’s anything else that you want to tell me."
+                : "You’ve told me that every year since I could walk, so I think that I must have been listening.",
+              low(child, 4) ? "pleased" : "calm",
+              [0, -1, -1, 0, -1],
+              6,
+            ),
           ),
       },
       {
@@ -542,11 +614,14 @@ export const CHILD_TALK = [
       {
         t: "Sing it to me, and don’t leave out the part about my nose.",
         e: (child) =>
-          reply(
-            "That’s the first time that anybody has let me get all the way to the end.",
-            "pleased",
-            [-1, -1, 0, 0, 0],
-            13,
+          goesOn(
+            "songEnd",
+            reply(
+              "That’s the first time that anybody has let me get all the way to the end.",
+              "pleased",
+              [-1, -1, 0, 0, 0],
+              13,
+            ),
           ),
       },
       {
@@ -562,24 +637,30 @@ export const CHILD_TALK = [
                   fav: 6,
                 },
               )
-            : reply(
-                "To all of them, at the same time? I thought that I’d only be singing it to you.",
-                "afraid",
-                [1, 0, 0, 0, 0],
-                -2,
-                {
-                  fav: 3,
-                },
+            : goesOn(
+                "songOnlyYou",
+                reply(
+                  "To all of them, at the same time? I thought that I’d only be singing it to you.",
+                  "afraid",
+                  [1, 0, 0, 0, 0],
+                  -2,
+                  {
+                    fav: 3,
+                  },
+                ),
               ),
       },
       {
         t: "I have three governors waiting to see me.",
         e: (child) =>
-          reply(
-            "It isn’t a long song. I could have sung it to you while you were telling me that.",
-            "hurt",
-            [0, 0, 0, 0, 1],
-            -10,
+          goesOn(
+            "songShort",
+            reply(
+              "It isn’t a long song. I could have sung it to you while you were telling me that.",
+              "hurt",
+              [0, 0, 0, 0, 1],
+              -10,
+            ),
           ),
       },
     ],
@@ -603,13 +684,16 @@ export const CHILD_TALK = [
       {
         t: "He carried you because he was fond of you. That’s true, and so is the rest of it.",
         e: (child) =>
-          reply(
-            low(child, 4)
-              ? "I think that’s worse. I’d rather that he’d been pretending the whole time."
-              : "They can’t both be true, because if he was fond of me, he wouldn’t have done it.",
-            "hurt",
-            [0, -1, 0, 0, -1],
-            7,
+          goesOn(
+            low(child, 4) ? "traitorWorse" : "traitorBoth",
+            reply(
+              low(child, 4)
+                ? "I think that’s worse. I’d rather that he’d been pretending the whole time."
+                : "They can’t both be true, because if he was fond of me, he wouldn’t have done it.",
+              "hurt",
+              [0, -1, 0, 0, -1],
+              7,
+            ),
           ),
       },
       {
@@ -625,6 +709,11 @@ export const CHILD_TALK = [
     ],
   },
 ];
+
+// `next` names what you can say after that, from follow-ups.js.
+function goesOn(next, answer) {
+  return { ...answer, next };
+}
 
 function reply(say, mood, traits, love = 0, extra) {
   return {

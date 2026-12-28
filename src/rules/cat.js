@@ -1,6 +1,7 @@
 // The palace cat: a child brings it home, it gets into things, it grows old and is buried.
 import { note, queueScene } from "./chronicle.js";
 import { addLove, shiftTraits, writeInBook } from "./family.js";
+import { goOn } from "./follow-ups.js";
 import { kingIsHarsh, kingsFaith, pullKing } from "./nature.js";
 import { pick, randInt, random } from "./random.js";
 import { state } from "./state.js";
@@ -9,6 +10,7 @@ import {
   BURIED_LIKE_A_PRINCE,
   CAT_IN_KITCHEN,
   CAT_NAMES,
+  CAT_SENT_BACK,
   CAT_STAYS,
   COMFORT,
   DISHES,
@@ -65,8 +67,19 @@ function childBringsCat() {
       {
         t: "No. You’ll have to take it back to the harbour.",
         f: () => {
-          addLove(child, -7);
-          return say("hurt", NO_CAT);
+          return {
+            ...say("hurt", NO_CAT),
+            opts: [
+              { t: "Then you’ve given your word, and it can stay.", f: keep(6, CAT_STAYS) },
+              {
+                t: "Then you’ll have to go and explain it to the cat.",
+                f: () => {
+                  addLove(child, -7);
+                  return say("hurt", CAT_SENT_BACK);
+                },
+              },
+            ],
+          };
         },
       },
     ],
@@ -118,9 +131,14 @@ function childGrieves(cat, child, buries) {
         addLove(child, answer.love);
         writeInBook(child, answer.book);
         const mood = answer.love > 0 ? "calm" : "hurt";
-        return buries
-          ? { mood, text: fill(answer.r + " ... " + WHERE, cat), opts: burials(cat, child) }
-          : { mood, text: fill(answer.r, cat) };
+        // Where to bury the cat comes last, after everything else has been said.
+        const finish = (scene, isLast) =>
+          isLast && buries
+            ? { ...scene, text: fill(scene.text + " ... " + WHERE, cat), opts: burials(cat, child) }
+            : { ...scene, text: fill(scene.text, cat) };
+        return answer.next
+          ? finish({ mood, text: answer.r, opts: goOn(child, answer.next, finish) }, false)
+          : finish({ mood, text: answer.r }, true);
       },
     })),
   });

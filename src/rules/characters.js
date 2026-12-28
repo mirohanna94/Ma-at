@@ -8,7 +8,16 @@ import { nameOfPost, pickCourtName } from "./people-names.js";
 import { pick, randInt, random } from "./random.js";
 import { newScribe } from "./scribe.js";
 import { state } from "./state.js";
-import { CHARACTERS, DEATHS, PARTING } from "../text/characters.js";
+import {
+  ACCUSED,
+  CHARACTERS,
+  CLEARED,
+  DEATHS,
+  HOUSE_SEARCHED,
+  PARDONED,
+  PARTING,
+  WHAT_NOW,
+} from "../text/characters.js";
 import { CITIES } from "../text/cities.js";
 
 export const COURT_LOOKS_BY_POST = {
@@ -135,14 +144,26 @@ export function newNoble(cityIndex) {
   forgetPerson("city" + cityIndex);
 }
 
+// You can ask somebody new about what they've just told you.
+function firstMeeting(kind, goodbye) {
+  const { hello, question, reply } = CHARACTERS[kind];
+  const leave = { t: goodbye, f: () => null };
+  return {
+    mood: "calm",
+    text: hello,
+    opts: [{ t: question, f: () => ({ mood: "calm", text: reply, opts: [leave] }) }, leave],
+  };
+}
+
 function meet(post) {
   const kind = state.pers[post] && state.pers[post].kind;
+  if (kind) {
+    return { who: post, ...firstMeeting(kind, "I’ll judge you by your work.") };
+  }
   return {
     who: post,
     mood: "calm",
-    text: kind
-      ? CHARACTERS[kind].hello
-      : "I’ve come as I was asked to, Pharaoh, and I’ll do my best to be worth my bread.",
+    text: "I’ve come as I was asked to, Pharaoh, and I’ll do my best to be worth my bread.",
     opts: [{ t: "I’ll judge you by your work.", f: () => null }],
   };
 }
@@ -266,36 +287,105 @@ const choicesOfFate = (send, stay) => [
   { t: "I’ve changed my mind. Go back to your work.", f: stay },
 ];
 
+const FAIRLY_HONEST = 0.5;
+const LETTERS_FOUND = 0.65; // how often a search finds what a plotter has hidden
+
+function searchHouse(guilty, faction, fates) {
+  if (guilty && random() < LETTERS_FOUND) {
+    faction.exposed = 1;
+    return { mood: "afraid", text: HOUSE_SEARCHED.found, opts: fates };
+  }
+  doDeed("You had somebody’s house turned out into the street", { justice: -1 });
+  const [dismiss, exile, execute] = fates;
+  return {
+    mood: "hurt",
+    text: HOUSE_SEARCHED.foundNothing,
+    opts: [
+      {
+        t: "Go home. I was wrong to doubt you.",
+        f: () => {
+          doDeed("You admitted that you had been wrong", { truth: 1, justice: 1 });
+          return { mood: "hurt", text: CLEARED };
+        },
+      },
+      dismiss,
+      exile,
+      execute,
+    ],
+  };
+}
+
+// They can be asked straight out. Honest people who are plotting admit it, and the others don't.
+function accuse(post, fates) {
+  const guilty = guiltyOf(post);
+  const faction = state.fac[FACTION_OF[post]];
+  // The scribe keeps no record of being honest, and is.
+  const { honest } = (post === "doctor" ? state.doc : state.pers[post]) || { honest: 1 };
+  const isHonest = honest >= FAIRLY_HONEST;
+  const decide = {
+    t: "I’ve heard enough.",
+    f: () => ({ mood: "afraid", text: WHAT_NOW, opts: fates }),
+  };
+  if (guilty && isHonest) {
+    return {
+      mood: "hurt",
+      text: ACCUSED.guiltyHonest,
+      opts: [
+        {
+          t: "Tell me who they are, and you can keep your place.",
+          f: () => {
+            faction.plot *= 0.4;
+            doDeed("You forgave somebody who told you the truth", { mercy: 2, truth: 1 });
+            return { mood: "afraid", text: PARDONED };
+          },
+        },
+        decide,
+      ],
+    };
+  }
+  return {
+    mood: guilty ? "calm" : "afraid",
+    text: ACCUSED[guilty ? "guiltyLiar" : isHonest ? "innocentHonest" : "innocentLiar"],
+    opts: [{ t: "Have the house searched.", f: () => searchHouse(guilty, faction, fates) }, decide],
+  };
+}
+
 // Offered whenever the king talks to somebody who holds a job at court.
 export function sendAwayOption(post) {
   const name = post === "doctor" ? state.doc.n : nameOfPost(post);
+  const send = (fate) =>
+    sendAway({
+      name,
+      fate,
+      guilty: guiltyOf(post),
+      last: "Send in the next one.",
+      replace: () => {
+        const faction = state.fac[FACTION_OF[post]];
+        const plot = faction ? faction.plot : 0;
+        newHolder(post);
+        if (faction) {
+          faction.plot = Math.min(60, plot * 0.4 * FATES[fate].plotLeft);
+        }
+      },
+      next: () => meet(post),
+    });
+  const stay = () => ({
+    mood: "hurt",
+    text: "Yes, Pharaoh. I’ll go back to it now. I’d be grateful if nobody heard that we had spoken about this.",
+  });
+  const fates = choicesOfFate(send, stay);
   return {
     t: "I want somebody else to have your place.",
     f: () => ({
       mood: "afraid",
-      text: "You want somebody else to have it, Pharaoh? Is there something that I’ve done, or has somebody been speaking to you about me? And what would become of me?",
-      opts: choicesOfFate(
-        (fate) =>
-          sendAway({
-            name,
-            fate,
-            guilty: guiltyOf(post),
-            last: "Send in the next one.",
-            replace: () => {
-              const faction = state.fac[FACTION_OF[post]];
-              const plot = faction ? faction.plot : 0;
-              newHolder(post);
-              if (faction) {
-                faction.plot = Math.min(60, plot * 0.4 * FATES[fate].plotLeft);
-              }
-            },
-            next: () => meet(post),
-          }),
-        () => ({
-          mood: "hurt",
-          text: "Yes, Pharaoh. I’ll go back to it now. I’d be grateful if nobody heard that we had spoken about this.",
-        }),
-      ),
+      text: "You want somebody else to have it, Pharaoh? Is there something that I’ve done, or has somebody been speaking to you about me?",
+      opts: [
+        { t: "I’ve heard that you’re working against me.", f: () => accuse(post, fates) },
+        {
+          t: "You’ve done nothing wrong. I’ve decided on it, that’s all.",
+          f: () => ({ mood: "hurt", text: WHAT_NOW, opts: fates }),
+        },
+      ],
     }),
   };
 }
@@ -330,9 +420,7 @@ export function sendNobleAwayOption(cityIndex) {
             },
             next: () => ({
               who,
-              mood: "calm",
-              text: CHARACTERS[city.noble.kind].hello,
-              opts: [{ t: "Go back to the boat.", f: () => null }],
+              ...firstMeeting(city.noble.kind, "Go back to the boat."),
             }),
           }),
         }),

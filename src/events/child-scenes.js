@@ -15,6 +15,7 @@ import {
   whoIs,
   writeInBook,
 } from "../rules/family.js";
+import { goOn } from "../rules/follow-ups.js";
 import { closeVineyards } from "../rules/king.js";
 import { cheerEveryone, clearHeir } from "../rules/moods.js";
 import { heShe, HeShe, himHer, hisHer } from "../rules/pronouns.js";
@@ -49,6 +50,7 @@ const CHILD_SCENES = [
             return answer(
               "calm",
               "He cried when he saw the wood that we’d put out for him. Could the girl stay in my room for now? She won’t let go of the sandals.",
+              { opts: goOn(child, "bowmakersGirl") },
             );
           },
         },
@@ -64,7 +66,11 @@ const CHILD_SCENES = [
               "Will not have wine at the table, and won’t say why. I know why.",
               "Will not have wine at the table. The rest of us have to drink quickly.",
             );
-            return answer("hurt", "But it’s ours. We make it, and it’s got your name on the jars. I looked.");
+            return answer(
+              "hurt",
+              "But it’s ours. We make it, and it’s got your name on the jars. I looked.",
+              { opts: goOn(child, "nameOnTheJars") },
+            );
           },
         },
         {
@@ -99,6 +105,7 @@ const CHILD_SCENES = [
             return answer(
               "afraid",
               "You’re really going to do it? I’d brought four more reasons, and I’d put the best one last.",
+              { opts: goOn(child, "vineyardReasons") },
             );
           },
         },
@@ -157,6 +164,7 @@ const CHILD_SCENES = [
               return answer(
                 "hurt",
                 "You snore, you know. I lay there listening to you, and it was morning before I’d thought about the cellar. Will you come again tonight?",
+                { opts: goOn(child, "nightWatch") },
               );
             }
             child.wine = "drink";
@@ -185,6 +193,7 @@ const CHILD_SCENES = [
             return answer(
               "angry",
               "You can have them. But you ought to know that I’ve got other ways of getting it.",
+              { opts: goOn(child, "otherWays") },
             );
           },
         },
@@ -225,7 +234,9 @@ const CHILD_SCENES = [
               "Put the cup down.",
               "Put the cup down. I’ve recorded eleven battles in this book, and this was harder.",
             );
-            return answer("hurt", "Did you really? I was afraid of that too. It’ll be forty-one tomorrow.");
+            return answer("hurt", "Did you really? I was afraid of that too. It’ll be forty-one tomorrow.", {
+              opts: goOn(child, "fortyOne"),
+            });
           },
         },
         {
@@ -236,7 +247,9 @@ const CHILD_SCENES = [
             if (random() < 0.4) {
               child.wine = "sober";
             }
-            return answer("hurt", "All right. Then I’ll come back when it’s a year.");
+            return answer("hurt", "All right. Then I’ll come back when it’s a year.", {
+              opts: goOn(child, "untilAYear"),
+            });
           },
         },
       ],
@@ -268,10 +281,13 @@ const CHILD_SCENES = [
               return answer(
                 "pleased",
                 "Can we go before the sun comes up? That’s when they bring him his breakfast, and I’d like to be there for it.",
+                { opts: goOn(child, "godsBreakfast") },
               );
             }
             shiftTraits(child, -1, 0, -1);
-            return answer("afraid", "Will you go in first, and tell me if it’s still there?");
+            return answer("afraid", "Will you go in first, and tell me if it’s still there?", {
+              opts: goOn(child, "somethingBreathing"),
+            });
           },
         },
         {
@@ -284,6 +300,7 @@ const CHILD_SCENES = [
               hasTrait(child, 2)
                 ? "But I want to. I promised him that I’d come back."
                 : "I’m glad, because it smelled of old geese as well.",
+              hasTrait(child, 2) && { opts: goOn(child, "promisedTheGod") },
             );
           },
         },
@@ -322,6 +339,7 @@ const CHILD_SCENES = [
               hasTrait(child, 0)
                 ? "Could we go on sleeping out here, even after it stops?"
                 : "But what do we do if the ground does it out here as well?",
+              !hasTrait(child, 0) && { opts: goOn(child, "shakingOutside") },
             );
           },
         },
@@ -330,7 +348,9 @@ const CHILD_SCENES = [
           f: () => {
             if (hasTrait(child, 2)) {
               addLove(child, 4);
-              return answer("calm", "What was he laughing at? Was it something that we did?");
+              return answer("calm", "What was he laughing at? Was it something that we did?", {
+                opts: goOn(child, "gebLaughing"),
+              });
             }
             shiftTraits(child, 1);
             child.quake = 1;
@@ -391,6 +411,7 @@ const CHILD_SCENES = [
             return answer(
               "hurt",
               "I only know the first half of it, because I always fell asleep before the end. Now nobody knows the rest.",
+              { opts: goOn(child, "nursesSong") },
             );
           },
         },
@@ -408,6 +429,7 @@ const CHILD_SCENES = [
             return answer(
               "calm",
               "Could I be the one who chooses what we put in with her? I know what she liked. Nobody else ever asked her.",
+              { opts: goOn(child, "nursesThings") },
             );
           },
         },
@@ -417,7 +439,9 @@ const CHILD_SCENES = [
             addLove(child, -14);
             shiftTraits(child, 0, 1, 0, 1, 1);
             recordDeed("scorn");
-            return answer("hurt", "She wasn’t old. She was thirty-four.");
+            return answer("hurt", "She wasn’t old. She was thirty-four.", {
+              opts: goOn(child, "nurseWasYoung"),
+            });
           },
         },
       ],
@@ -452,7 +476,9 @@ const CHILD_SCENES = [
             addLove(child, -4);
             shiftLoyalty("family", -7);
             shiftTraits(child, 1);
-            return answer("afraid", "But then who’s in there with her? She doesn’t like to be by herself.");
+            return answer("afraid", "But then who’s in there with her? She doesn’t like to be by herself.", {
+              opts: goOn(child, "whoIsWithMother"),
+            });
           },
         },
         {
@@ -475,6 +501,7 @@ const CHILD_SCENES = [
               brave
                 ? "I asked him how the heat gets into a person, and he put down his bag and said that in twenty years nobody had asked him that. We talked until supper."
                 : "I asked him, but he told the answer to the wall behind me, as if he hoped that I wouldn’t notice.",
+              !brave && { opts: goOn(child, "toldTheWall") },
             );
           },
         },
@@ -526,6 +553,7 @@ const CHILD_SCENES = [
               return answer(
                 "pleased",
                 "Look at my tooth! No, look at it properly. I broke it on their bread, and when I spat it out they all cheered. The oldest one opened his mouth to show me his, and he told me that I was one of them now.",
+                { opts: goOn(child, "brokenTooth") },
               );
             },
           },
@@ -539,6 +567,7 @@ const CHILD_SCENES = [
                 hasTrait(child, 4)
                   ? "All right. Can I choose which day it is?"
                   : "They don’t get to choose which days they go, so it won’t be the same.",
+                hasTrait(child, 4) && { opts: goOn(child, "oneDayAWeek") },
               );
             },
           },
@@ -581,6 +610,7 @@ const CHILD_SCENES = [
             return answer(
               "calm",
               "He says that if you want to know how a city is, you should go and stand by the bakery in the morning and listen to them talking.",
+              { opts: goOn(child, "outsideTheBakery") },
             );
           },
         },
@@ -623,6 +653,7 @@ const CHILD_SCENES = [
             return answer(
               "calm",
               "The one where you’re out fishing, with all of us in the boat. But we’ve never been fishing. Could we go once, so that it’s true?",
+              { opts: goOn(child, "fishingTrip") },
             );
           },
         },
@@ -635,6 +666,7 @@ const CHILD_SCENES = [
               hasTrait(child, 0)
                 ? "Then I want mine to be near yours, but not so near that I’d have to hear you talking all night."
                 : "But I don’t want to have one.",
+              !hasTrait(child, 0) && { opts: goOn(child, "noTomb") },
             );
           },
         },
@@ -646,6 +678,7 @@ const CHILD_SCENES = [
             return answer(
               "hurt",
               "I only wanted to see where you were going to be, so that I’d know where to come.",
+              { opts: goOn(child, "whereToCome") },
             );
           },
         },
@@ -678,6 +711,7 @@ const CHILD_SCENES = [
             return answer(
               "pleased",
               "He’s never had goose before, and he’s eaten nearly a whole one. I think that he’s going to be sick, but he’s very happy.",
+              { opts: goOn(child, "harbourSupper") },
             );
           },
         },
@@ -689,6 +723,7 @@ const CHILD_SCENES = [
             return answer(
               hasTrait(child, 4) ? "calm" : "hurt",
               "I asked him, and he said that he’d been wondering the same thing about me.",
+              { opts: goOn(child, "whatDoYouWant") },
             );
           },
         },
@@ -724,7 +759,9 @@ const CHILD_SCENES = [
           f: () => {
             addLove(child, 10);
             shiftTraits(child, 0, -1, 0, -1, -1);
-            return answer("hurt", "Did he really do it, the thing that you said he did? Are you sure?");
+            return answer("hurt", "Did he really do it, the thing that you said he did? Are you sure?", {
+              opts: goOn(child, "wasHeGuilty"),
+            });
           },
         },
         {
@@ -779,7 +816,9 @@ const CHILD_SCENES = [
               "Hides bread, and gives it away when " + heShe(child) + " thinks nobody is counting.",
               "Hides bread. There are mice.",
             );
-            return answer("afraid", "Then it can’t do any harm if I keep it there, can it?");
+            return answer("afraid", "Then it can’t do any harm if I keep it there, can it?", {
+              opts: goOn(child, "hiddenBread"),
+            });
           },
         },
         {
@@ -805,6 +844,7 @@ const CHILD_SCENES = [
             return answer(
               "calm",
               "And what do we do if we come here one day, and it only reaches up to this line?",
+              { opts: goOn(child, "lineOnTheWall") },
             );
           },
         },
@@ -823,6 +863,7 @@ const CHILD_SCENES = [
             return answer(
               "calm",
               "I do pray. I prayed all last night, and then I fell asleep before I’d got to the end. If it stops again, will that be the reason?",
+              { opts: goOn(child, "prayedForBread") },
             );
           },
         },
@@ -850,6 +891,7 @@ const CHILD_SCENES = [
               return answer(
                 "hurt",
                 "It isn’t funny any more, because you have to be at supper for it to work.",
+                { opts: goOn(child, "funnyAtSupper") },
               );
             },
           },
@@ -862,6 +904,7 @@ const CHILD_SCENES = [
               return answer(
                 x ? "calm" : "angry",
                 x ? "Which other things am I good at?" : "What are they? You can’t think of one, can you?",
+                x && { opts: goOn(child, "goodAtWhat") },
               );
             },
           },
@@ -1062,6 +1105,7 @@ const CHILD_SCENES = [
               return answer(
                 "pleased",
                 "You’re not angry with me? I lay awake all night so that I’d have an answer for everything you might say, and now I don’t need any of them.",
+                { opts: goOn(child, "blessingGiven") },
               );
             },
           },
@@ -1107,7 +1151,9 @@ const CHILD_SCENES = [
             shiftTraits(child, 0, -1, 0, 0, -1);
             addFavour(child, 4);
             addLove(child, -2);
-            return answer("hurt", "All by myself? With my head feeling like this?");
+            return answer("hurt", "All by myself? With my head feeling like this?", {
+              opts: goOn(child, "ambassadorAlone"),
+            });
           },
         },
         {

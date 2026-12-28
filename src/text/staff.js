@@ -17,6 +17,10 @@ export const STAFF = {
     ],
     worried:
       "I’m sorry about the soup, Pharaoh. My sister lives in {city}, and she writes to me that they’ve begun to eat the grain that they were keeping to plant. I’ve been thinking about it all day, and I let the pot burn. What will they put in the ground, if they eat it now?",
+    story:
+      "She’s older than I am, Pharaoh, and she brought me up, so I always thought that she’d know what to do about anything. This is the first time that she’s ever asked me. I don’t want anything from you. It helps to have said it.",
+    stranger:
+      "I would, Pharaoh. He had good sandals, and he walked straight past the bread without looking at it, so he hadn’t come because he was hungry. I’d know the sandals before I’d know the face.",
     warns:
       "Somebody I don’t know came into my kitchen last night, Pharaoh, and asked me which cup was yours. I said that I couldn’t remember, and when he left I went after him in the dark with my shoes in my hand. He went in at a door that belongs to {faction}, and they were expecting him.",
   },
@@ -35,6 +39,10 @@ export const STAFF = {
     ],
     worried:
       "If you’d hold still for me, Pharaoh. I had a letter from my brother in {city}, and he says that people there spit on the ground when they hear your name. He asked me how I can stand here every morning and do this for you, and I haven’t written back to him yet, because I don’t know what to say.",
+    story:
+      "We learned to shave people together, Pharaoh, on our uncles, and he was always better at it than I was. It ought to have been him standing here. I think that’s why he minds so much what people say about you, because he’d have been proud of it.",
+    stranger:
+      "I’ve shaved him, Pharaoh, so I’d know him in the dark. He has a scar under his chin that he always tells me to be careful of, and he’s never once asked me what my name is.",
     warns:
       "Please don’t turn your head, Pharaoh, because there’s somebody behind you in the passage. I shave other people in this palace besides you, and they talk over my head as though I were a chair. It’s {faction}, and from what I heard this morning, they don’t mean to wait much longer.",
   },
@@ -53,6 +61,10 @@ export const STAFF = {
     ],
     worried:
       "I don’t like to leave the door to speak to you, Pharaoh, but there’s nobody else that I can ask. My mother lives in {city}, and she’s seventy. Every month she has a letter written to me about what the neighbours have done, and now two months have gone by and nothing has come. Have you heard how things are there?",
+    story:
+      "She can’t write, Pharaoh, so she has to pay somebody to do it for her, and he leaves out whatever he thinks is boring. She found out about it, and now she makes him read it all back to her. That’s why I can’t believe that she’d just forget.",
+    stranger:
+      "Yes, Pharaoh. I’ve opened this door to him a hundred times, and he’s always been polite to me. That’s what I keep thinking about, because he was just as polite when he asked me to do this.",
     warns:
       "Somebody gave me this gold ring today, Pharaoh, and asked me to forget to bolt the door tonight. I took it, because I thought that if I refused, they’d only go and ask somebody else. I know the man by sight, and he serves {faction}. I’d like you to have the ring, because I don’t want it in my house.",
   },
@@ -64,6 +76,21 @@ export const CITY_HELPED =
   "I only meant to ask about my own family, Pharaoh, and you’ve fed the whole of {city}. When they hear that it was me who spoke to you, I don’t think that I’ll ever pay for a drink there again.";
 export const TOLD_TO_WORK =
   "Yes, Pharaoh. I shouldn’t have troubled you with it. It was only that you were here, and I’d been wanting to tell somebody.";
+
+// What the letters from home say, if you ask. It depends on what is wrong there.
+export const LETTERS_SAY = {
+  greedyLeader:
+    "They say that the leader’s own storehouse is full, Pharaoh, and that there’s a man at the door to stop people from looking. I haven’t seen it myself. But three different people have written the same thing to me, and they aren’t people who agree with each other.",
+  angryWithYou:
+    "They have enough to eat, for the most part. It’s you that they’re angry with, Pharaoh, and I’m sorry to be the one who has to say it. They think that you only remember {city} when there’s something that you want from it.",
+  hungry:
+    "It’s mostly about bread, Pharaoh. The people who still have some are hiding it from the people who don’t, so neighbours who have known each other all their lives have stopped going to each other’s houses. I’ve never heard of that happening there before.",
+};
+
+export const WATCHES_FOR_HIM =
+  "Then I’ll go on just as usual, Pharaoh, and if he comes back I’ll send you word that the bread is burnt. I’d only ask you not to tell anybody else about it, because I don’t know who his friends are here.";
+export const KEEPS_AWAY =
+  "I’ve worked in this palace for a long time, Pharaoh, and I don’t think that anybody has ever told me to be careful before. I’ll keep away from him. But I’ll keep my ears open, because I can’t very well shut them.";
 
 export const THANKS =
   "I didn’t do it for a reward, Pharaoh. My {family} wrote to me that things are better at home than they’ve been for years, and I thought about who would come after you if they killed you.";

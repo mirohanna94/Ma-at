@@ -11,6 +11,8 @@ export const CAT_STAYS =
 export const CAT_IN_KITCHEN =
   "But that’s where all the food is! {cat}, listen to me, you’re going to live in the kitchen with the food!";
 export const NO_CAT = "But I already promised it that it could stay, and it believed me.";
+export const CAT_SENT_BACK =
+  "I did. It walked with me as far as the gate, and then it sat down and watched me go back in without it.";
 
 // Small sights around the palace.
 export const LOVES = [
@@ -31,7 +33,7 @@ export const JUST_A_CAT = [
 
 // How each kind of child takes the death. q: what they say. The three answers are the truth, a comfort, and being told to
 // be strong: r is what they say back, tr how it changes them (see docs/STATE.md), love how they feel about it, and book
-// what the scribe writes.
+// what the scribe writes. next names what you can say after that, from follow-ups.js.
 export const GRIEF = {
   doubting: {
     q: "The priest told me that {cat} is in the Field of Reeds. I asked him if he’d ever been there, and he said no, so I asked him if he knew anybody who had been there and come back. He told me to go and find my tutor.",
@@ -81,6 +83,7 @@ export const GRIEF = {
       r: "I know that. ... Could I sit here with you for a while? You don’t have to say anything.",
       tr: [0, 0, 0, 0, -1],
       love: 9,
+      next: "catSittingTogether",
       book: "Said nothing about the cat, and sat with the pharaoh until dark.",
     },
     comfort: {
@@ -123,6 +126,7 @@ export const GRIEF = {
       r: "But if it was nobody’s fault, then who am I supposed to be angry with? It’s a stupid way to arrange things.",
       tr: [0, -1],
       love: 5,
+      next: "catNobodysFault",
       book: "Wanted somebody punished for the cat, and learned that there was nobody.",
     },
     comfort: {
@@ -156,6 +160,7 @@ export const GRIEF = {
       r: "I’ll try. ... Did you manage to stop, when it was your father?",
       tr: [0, 0, 0, 0, 1],
       love: -7,
+      next: "catFathersDeath",
       book: "Was told not to cry over the cat, and stopped where people could see.",
     },
   },
@@ -188,6 +193,7 @@ export const TRUTH = {
         r: "What do you think about on the days when you’re not certain? You can tell me, and I won’t say anything to the priest.",
         tr: [0, 0, 0, 0, -1],
         love: 9,
+        next: "catUncertainDays",
         book: "Heard that the pharaoh isn’t always sure about the gods, and kept it secret.",
       },
       devout: {
@@ -222,6 +228,7 @@ export const COMFORT = {
         r: "And would they be right about it? You can just say yes, if you want to.",
         tr: [0],
         love: 2,
+        next: "catPriestsRight",
         book: "Asked if the priests were right about the dead, and noticed how long the pharaoh took to answer.",
       },
     },

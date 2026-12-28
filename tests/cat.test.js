@@ -34,14 +34,17 @@ test("a cat comes home, lives there, and is buried like a prince", () => {
   assert.equal(now().cat, null);
   const books = child.book.length;
   const { love } = child;
-  scene.opts[0].f().opts[0].f();
+  let next = scene.opts[0].f();
+  while (next.opts) {
+    next = next.opts[0].f();
+  }
   assert.equal(now().gold, 8);
   assert.notEqual(child.love, love);
   assert.equal(child.book.length, books + 1);
 });
 
 test("a child who is told no doesn't ask again this reign", () => {
-  untilAScene().opts[2].f();
+  untilAScene().opts[2].f().opts[1].f();
   assert.ok(!now().cat);
   assert.equal(untilAScene(), undefined);
 });

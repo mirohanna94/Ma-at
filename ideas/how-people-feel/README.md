@@ -71,6 +71,17 @@ are. The first version is in the game (`src/rules/nature.js`), and so far only t
   comes after", or "The high priests would tell you that Onion's in the Field of Reeds".
 - Still to do: go through the other scenes and write lines for each kind of pharaoh.
 
+## Talks that go on
+
+Yousef's idea, 2026-12-28: talks shouldn't end after one choice, and what people do should depend on the truth and on who
+they are. On a branch, waiting for a yes.
+
+- When a child asks you something back, you can answer (`src/text/follow-ups.js`, run by `src/rules/follow-ups.js`).
+- Tell somebody that they're working against you, and an honest plotter admits it, a liar has a dozen friends ready to
+  swear, and somebody innocent asks you to search the house. A search can come back empty.
+- Ask a worried servant what else the family writes, and you hear what is really wrong in their city.
+- Ask somebody new at court about what they've just told you, before you judge them.
+
 ## Still to do
 
 - Most events still change loyalty by hand. Only nine, and the scene where the grain runs out, use the new reactions.

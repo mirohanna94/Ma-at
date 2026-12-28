@@ -58,7 +58,8 @@ for (const post of ["priest", "general", "governor", "vizier", "eyes", "scribe",
       const deaths = now().deeds.filter((deed) => deed.k === "kill").length;
       now().aud = 3;
       const ask = choose(visit(post), "somebody else to have your place");
-      const next = choose(choose(ask, words), "next one");
+      const fates = choose(ask, "nothing wrong");
+      const next = choose(choose(fates, words), "next one");
       assert.notEqual(nameNow(), before);
       assert.ok(next.text);
       const killed = now().deeds.filter((deed) => deed.k === "kill").length - deaths;
@@ -125,4 +126,37 @@ test("the vizier only finds a taster once there are signs of a plot, and people 
   const before = feelings.loyaltyOf("army");
   taster.tasterPassesSeason();
   assert.ok(feelings.loyaltyOf("army") < before);
+});
+
+const accuse = (post, { plot, honest }) => {
+  now().fac.priests.plot = plot;
+  now().pers[post].honest = honest;
+  return choose(characters.sendAwayOption(post).f(), "working against me");
+};
+
+test("somebody honest who is plotting admits it, and can be forgiven", () => {
+  const scene = accuse("priest", { plot: 60, honest: 0.9 });
+  assert.match(scene.text, /won’t lie to you/);
+  const { n: name } = now().court.priest || { n: nameOfPost("priest") };
+  choose(scene, "keep your place");
+  assert.equal(nameOfPost("priest"), name);
+  assert.ok(now().fac.priests.plot < 30);
+});
+
+test("a search never finds letters in the house of somebody innocent", () => {
+  for (let count = 0; count < 20; count++) {
+    const scene = choose(accuse("priest", { plot: 0, honest: 0.9 }), "searched");
+    assert.match(scene.text, /found nothing/);
+    assert.equal(scene.opts.length, 4);
+  }
+});
+
+test("a liar who is plotting denies it, and a search often finds the letters", () => {
+  let found = 0;
+  for (let count = 0; count < 20; count++) {
+    const scene = accuse("priest", { plot: 60, honest: 0.1 });
+    assert.match(scene.text, /a dozen friends/);
+    found += /aren’t mine/.test(choose(scene, "searched").text) ? 1 : 0;
+  }
+  assert.ok(found > 5 && found < 20);
 });

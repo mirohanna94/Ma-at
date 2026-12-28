@@ -9,13 +9,20 @@ import { isCold, isWarm, kitchenKilled } from "./staff.js";
 import { state } from "./state.js";
 import { FACTION_NAMES } from "../text/people.js";
 import {
+  BACK_TO_WORK,
+  BOY_KILLED,
+  BOY_PUNISHED,
+  BOY_SENT_HOME,
   DEAD_AT_TABLE,
   HIRED,
   KITCHEN_KILLED,
   KITCHEN_SILENT,
   KITCHEN_TALKS,
   LET_GO,
+  NOBODY_CAME_IN,
   OFFER,
+  SOMEBODY_CAME_IN,
+  TAKES_THE_RISK,
   TASTER_BURIED,
   TASTER_NAMES,
 } from "../text/taster.js";
@@ -23,6 +30,7 @@ import {
 const PRICE = 2;
 const WORRYING = 1; // how clear the signs of a plot must be before anyone suggests a taster
 const ALARMING = 2;
+const REMEMBERS = 0.35; // how often asking again brings back somebody who came into the kitchen
 
 const signsOfPlot = () =>
   Math.max(...FACTIONS.map((faction) => (state.fac[faction].exposed ? ALARMING : state.fac[faction].clue)));
@@ -77,7 +85,7 @@ export function tasterPassesSeason() {
     text: OFFER,
     opts: [
       { t: "Hire them.", sub: "Costs " + PRICE + " gold. People won’t like it", f: hireTaster },
-      { t: "I’ll eat what I like.", f: () => ({ mood: "hurt", text: "Then chew slowly, Pharaoh." }) },
+      { t: "I’ll eat what I like.", f: () => ({ mood: "hurt", text: TAKES_THE_RISK }) },
     ],
   });
 }
@@ -87,6 +95,49 @@ function whoTheyBlame(guilty) {
   return state.pers.eyes.honest < 0.4 && random() < 0.5
     ? pick(FACTIONS.filter((faction) => faction !== guilty))
     : guilty;
+}
+
+function whatAboutTheBoy() {
+  const sendHome = {
+    t: "Let the boy go home. It wasn’t his fault.",
+    f: () => {
+      doDeed("You sent the kitchen boy home to his mother", { mercy: 1 });
+      return { mood: "calm", text: BOY_SENT_HOME };
+    },
+  };
+  const kill = {
+    t: "I still want it. He took the ring.",
+    f: () => {
+      recordDeed("kill");
+      doDeed("You had the kitchen boy put to death", { mercy: -3, justice: -2 });
+      note("A boy of nine from the kitchen was put to death.", "bad");
+      return { mood: "hurt", text: BOY_KILLED };
+    },
+  };
+  return [
+    sendHome,
+    {
+      t: "He took the ring, so he’ll die for it.",
+      f: () => ({ mood: "hurt", text: BOY_PUNISHED, opts: [sendHome, kill] }),
+    },
+  ];
+}
+
+function askAgain(guilty) {
+  return [
+    {
+      t: "Ask them who else has been in that kitchen.",
+      f: () => {
+        if (random() < REMEMBERS) {
+          const blamed = whoTheyBlame(guilty);
+          state.fac[blamed].exposed = 1;
+          return { mood: "afraid", text: SOMEBODY_CAME_IN.replace("{faction}", FACTION_NAMES[blamed]) };
+        }
+        return { mood: "hurt", text: NOBODY_CAME_IN };
+      },
+    },
+    { t: "Then let them go back to their work.", f: () => ({ mood: "hurt", text: BACK_TO_WORK }) },
+  ];
 }
 
 // The plotters try the king's food. True if a taster died of it instead. Soldiers don't bother with poison.
@@ -125,11 +176,15 @@ export function tasterDiesInstead(faction) {
           doDeed("You questioned the kitchen and let them live", { justice: 1 });
           // A cook who has heard bad news from home doesn’t remember much.
           if (random() < (isCold("cook") ? 0.7 : isWarm("cook") ? 0.15 : 0.4)) {
-            return { mood: "hurt", text: KITCHEN_SILENT };
+            return { mood: "hurt", text: KITCHEN_SILENT, opts: askAgain(faction) };
           }
           const blamed = whoTheyBlame(faction);
           state.fac[blamed].exposed = 1;
-          return { mood: "afraid", text: KITCHEN_TALKS.replace("{faction}", FACTION_NAMES[blamed]) };
+          return {
+            mood: "afraid",
+            text: KITCHEN_TALKS.replace("{faction}", FACTION_NAMES[blamed]),
+            opts: whatAboutTheBoy(),
+          };
         },
       },
       {

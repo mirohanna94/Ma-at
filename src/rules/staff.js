@@ -9,13 +9,23 @@ import { pick, random } from "./random.js";
 import { state } from "./state.js";
 import { CITIES } from "../text/cities.js";
 import { FACTION_NAMES } from "../text/people.js";
-import { CITY_HELPED, FAMILY_HELPED, STAFF, THANKS, TOLD_TO_WORK } from "../text/staff.js";
+import {
+  CITY_HELPED,
+  FAMILY_HELPED,
+  KEEPS_AWAY,
+  LETTERS_SAY,
+  STAFF,
+  THANKS,
+  TOLD_TO_WORK,
+  WATCHES_FOR_HIM,
+} from "../text/staff.js";
 
 const COLD = 36;
 const WARM = 62;
 const NEWS = 0.3; // how much of the way they move each season towards what people at home feel
 const FAMILY_BREAD = 3;
 const CITY_BREAD = 10;
+const WATCHED = 8; // how far a plot is set back when a servant watches for the plotters
 
 const livingCities = () => state.cities.map((city, index) => (city.dead ? -1 : index)).filter((i) => i >= 0);
 
@@ -59,42 +69,72 @@ export const isWarm = (job) => staff()[job].L > WARM;
 
 const fill = (text, { n, home }) => text.replaceAll("{name}", n).replaceAll("{city}", CITIES[home].n);
 
+// What is really wrong in the city where they come from.
+function lettersSay({ folk, you, noble }) {
+  return noble.greed > 0.5 ? "greedyLeader" : you < folk ? "angryWithYou" : "hungry";
+}
+
 function worriedAboutHome(job) {
   const servant = staff()[job];
   const { home } = servant;
   servant.asked = state.turn;
+  const likesYouMore = (change) => (servant.L = clamp(servant.L + change, 0, 100));
+  const answers = [
+    {
+      t: "Send bread to your " + STAFF[job].family + ".",
+      sub: "Costs " + FAMILY_BREAD + " grain",
+      ok: () => state.grain >= FAMILY_BREAD,
+      f: () => {
+        state.grain -= FAMILY_BREAD;
+        likesYouMore(25);
+        return { mood: "pleased", text: FAMILY_HELPED };
+      },
+    },
+    {
+      t: "Send bread to all of " + CITIES[home].n + ".",
+      sub: "Costs " + CITY_BREAD + " grain",
+      ok: () => state.grain >= CITY_BREAD,
+      f: () => {
+        state.grain -= CITY_BREAD;
+        pleaseCity(home, 24);
+        likesYouMore(30);
+        return { mood: "pleased", text: fill(CITY_HELPED, servant) };
+      },
+    },
+    {
+      t: "I need you to think about your work.",
+      f: () => {
+        likesYouMore(-12);
+        return {
+          mood: "hurt",
+          text: TOLD_TO_WORK,
+          opts: [
+            {
+              t: "Wait. I was too quick with you. Tell me about your " + STAFF[job].family + ".",
+              f: () => {
+                likesYouMore(17);
+                return { mood: "calm", text: STAFF[job].story };
+              },
+            },
+            { t: "You may go.", f: () => null },
+          ],
+        };
+      },
+    },
+  ];
   queueScene({
     who: "staff" + job,
     mood: "hurt",
     text: fill(STAFF[job].worried, servant),
     opts: [
+      ...answers,
       {
-        t: "Send bread to your " + STAFF[job].family + ".",
-        sub: "Costs " + FAMILY_BREAD + " grain",
-        ok: () => state.grain >= FAMILY_BREAD,
-        f: () => {
-          state.grain -= FAMILY_BREAD;
-          servant.L = clamp(servant.L + 25, 0, 100);
-          return { mood: "pleased", text: FAMILY_HELPED };
-        },
-      },
-      {
-        t: "Send bread to all of " + CITIES[home].n + ".",
-        sub: "Costs " + CITY_BREAD + " grain",
-        ok: () => state.grain >= CITY_BREAD,
-        f: () => {
-          state.grain -= CITY_BREAD;
-          pleaseCity(home, 24);
-          servant.L = clamp(servant.L + 30, 0, 100);
-          return { mood: "pleased", text: fill(CITY_HELPED, servant) };
-        },
-      },
-      {
-        t: "I need you to think about your work while you’re here.",
-        f: () => {
-          servant.L = clamp(servant.L - 12, 0, 100);
-          return { mood: "hurt", text: TOLD_TO_WORK };
-        },
+        t: "What else do they write to you?",
+        f: () => ({
+          mood: "hurt",
+          text: fill(LETTERS_SAY[lettersSay(state.cities[home])], servant),
+          opts: answers,
+        }),
       },
     ],
   });
@@ -114,6 +154,29 @@ function warnTheKing(job, faction) {
           servant.L = clamp(servant.L + 5, 0, 100);
           return { mood: "calm", text: THANKS.replace("{family}", STAFF[job].family) };
         },
+      },
+      {
+        t: "Would you know him if you saw him again?",
+        f: () => ({
+          mood: "afraid",
+          text: STAFF[job].stranger,
+          opts: [
+            {
+              t: "Then watch for him, and tell me if he comes back.",
+              f: () => {
+                state.fac[faction].plot = Math.max(0, state.fac[faction].plot - WATCHED);
+                return { mood: "afraid", text: WATCHES_FOR_HIM };
+              },
+            },
+            {
+              t: "Then keep away from him. I don’t want you to be hurt.",
+              f: () => {
+                servant.L = clamp(servant.L + 12, 0, 100);
+                return { mood: "calm", text: KEEPS_AWAY };
+              },
+            },
+          ],
+        }),
       },
     ],
   });

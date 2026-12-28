@@ -3,6 +3,7 @@ import { childWho } from "../events/events.js";
 import { clamp } from "../lib/maths.js";
 import { note, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { addLove, heirsAlive, writeInBook } from "./family.js";
+import { goOn } from "./follow-ups.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
 import { CHILD_TALK } from "../text/child-talk.js";
@@ -195,6 +196,7 @@ export function talkWithChild(index) {
         return {
           mood: child3.mood,
           text: child3.say,
+          ...(child3.next && { opts: goOn(child, child3.next) }),
         };
       },
     })),
