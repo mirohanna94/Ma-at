@@ -12,9 +12,13 @@ export function saveGame() {
   } catch {}
 }
 
+// Shedet used to be called Crocodilopolis, and older games have that in their letters and news. Its key hasn't changed.
+export const withNewNames = (saved) => saved.replaceAll("Crocodilopolis", "Shedet");
+
 export function loadGame() {
   try {
-    return JSON.parse(localStorage.getItem(SAVE_KEY));
+    const saved = localStorage.getItem(SAVE_KEY);
+    return saved && JSON.parse(withNewNames(saved));
   } catch {
     return null;
   }
