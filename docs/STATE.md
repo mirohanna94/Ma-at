@@ -29,7 +29,7 @@ people's games. Many are short. This is what they mean.
 | `shortAt`, `diedAt`               | Where the short-handed hundred worked, and the last turn anybody died. Missing in older saves                                                                |
 | `crews`                           | For `quarry` and `site`: `practice` (seasons), `hands` (hundreds) and `turn` (last worked). Missing in older saves                                           |
 | `levy`                            | The crew the commander is taking to war, while you plan it. In `away.levy` once they march                                                                   |
-| `towns`, `order`                  | `towns.memphis`: `craft` its people are known for, `level` 0 to 2, `learning` (`craft`, seasons `left`). The order given this season. Missing in older saves |
+| `towns`, `hire`                   | `towns.memphis`: `craft` its people are known for, `level` 0 to 2, `learning` (`craft`, seasons `left`). `hire`: crews at each place. Missing in older saves |
 | `souls`, `hungryYear`             | Everyone in the Two Lands, in thousands, and whether the store ran out this year. Missing in older saves                                                     |
 | `called`, `calledBefore`          | Townspeople called up this season, in hundreds, and how many seasons the towns stay angrier about it. Missing in older saves                                 |
 | `cities[].young`                  | One number for each year of children growing up in a city: how well they are doing. Missing in older saves                                                   |

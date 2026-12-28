@@ -136,7 +136,6 @@ export function refreshHud() {
     }),
   );
   byId("people").scrollLeft = scrollLeft;
-  const lastPlan = state.last[state.season];
   byId("night").hidden = !!away;
   byId("night").disabled = !!state.out;
   for (const place in WORKPLACES) {
@@ -150,10 +149,7 @@ export function refreshHud() {
       place === "site" && state.site
         ? BUILDINGS[state.site.type].n
             .replace(/^A(n| pair of)? /, "")
-            .replace(/^./, (letter) => letter.toUpperCase()) +
-          ", " +
-          Math.floor((state.site.p / state.site.c) * 100) +
-          "%"
+            .replace(/^./, (letter) => letter.toUpperCase())
         : place === "canals" && state.river && state.river.dig
           ? "Digging at " +
             CITIES[state.river.i].n +
@@ -264,9 +260,9 @@ function refreshNextStep() {
       ? "You’re ill. The doctor is waiting to see you."
       : next === "s1"
         ? [
-            "The fields are under water, so everyone’s free. What’s your order for the season?",
-            "The water has dropped. Plant everything, or send some people to do something else?",
-            "The harvest is standing. Bring it all in, or send some people to do something else?",
+            "The fields are under water. Which crews will you feed this season?",
+            "The farmers are planting. Which crews will you feed this season?",
+            "The farmers are bringing the harvest in. Which crews will you feed?",
           ][season]
         : next === "s2"
           ? state.turn === 0
@@ -286,7 +282,7 @@ function refreshNextStep() {
     );
   }
   const advice = state.advice && personFor(state.advice);
-  byId("s1").lastChild.textContent = state.put === state.turn ? "Given" : "Not decided";
+  byId("s1").lastChild.textContent = state.put === state.turn ? "Given" : "The same as before";
   byId("s2").lastChild.textContent = months
     ? months + (months > 1 ? " months left" : " month left")
     : "No time left";

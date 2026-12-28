@@ -1,16 +1,53 @@
-// Words for the one big order the pharaoh gives each season.
-export const ORDER_LINES = {
-  farm: ["Plant as much as we can", "Bring in every last sheaf"],
-  stone: "Bring stone from Aswan",
-  build: "Build",
+// Words for the pharaoh's orders, the crews that carry them out, and the towns that learn.
+export const CREW_WORK = {
+  site: "Build",
+  quarry: "Bring stone from Aswan",
   canals: "Mend the canals",
-  army: "Train soldiers",
-  gold: "Send 200 people to the gold mine",
-  rush: "Send 600 people to the gold mine",
+  barracks: "Train soldiers",
+  mine: "Dig for gold",
 };
 
-// What it costs to choose something other than the fields while the fields need people.
-export const LESS_FARMING = ["", "Less gets planted", "Some of the harvest stays in the fields"];
+export const CREWS_WENT_HOME = [
+  "There wasn’t enough grain to feed every crew, so one of them has gone home.",
+  "There wasn’t enough grain to feed the crews, so some of them have gone home.",
+];
+
+// `none` is for a season when there is nothing to spare.
+export const ADVISER_LINES = {
+  vizier: {
+    crews:
+      "I’d keep the building going, Pharaoh, and I’d bring in stone as well if we can feed the people who cut it. I’ve left enough in the store for everybody to eat until the harvest.",
+    greedy:
+      "I’d send a crew to the gold mine before anything else, Pharaoh, because the treasury’s lower than I like to see it. The building can have whoever we can still feed.",
+    none: "I wouldn’t feed any crews this season, Pharaoh. What’s in the store will only just last the towns until the harvest, and I’d rather be told that I was too careful.",
+  },
+  priest: {
+    crews:
+      "I’d put them to building, Pharaoh, and then I’d bring stone so that they don’t have to stop. I’ve always believed that the gods give us more than we can eat so that we’ll do something with it.",
+    none: "There isn’t enough to feed them, Pharaoh, and I won’t ask people to build for a god on an empty stomach. Let’s wait for the harvest.",
+  },
+  general: {
+    crews:
+      "Give them to me, Pharaoh. If I can feed them until the harvest, then I can teach them to stand in a line, and to stay in it when they’re frightened.",
+    none: "I’d like more men, Pharaoh, but I can’t train people who haven’t eaten. Ask me again when the grain’s in.",
+  },
+  governor: {
+    crews:
+      "I’d send them to the canals, great lord. It isn’t work that anybody will thank you for, but if they’re left to fill with mud, then the next bad flood will be a good deal worse.",
+    none: "I’d leave everybody where they are, great lord. The towns will need all of what we have, and they’ll be counting it as carefully as I do.",
+  },
+};
+
+// The overseer's guess, by how many seasons are left.
+export const ESTIMATES = [
+  [1, "The overseer thinks it’ll be finished this season"],
+  [2.6, "The overseer thinks it’ll take less than a year"],
+  [5, "The overseer says a year, or perhaps two"],
+  [8.5, "The overseer says two or three years"],
+  [14, "The overseer says three or four years, if nothing goes wrong"],
+  [Infinity, "The overseer would rather not say how long it’ll take"],
+];
+export const NO_BUILDERS = "Nobody is building";
 
 export const TOWN_CRAFTS = {
   masons: {

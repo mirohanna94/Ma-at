@@ -1,13 +1,25 @@
-// The sheet for the pharaoh's one big order each season.
+// The sheet for the pharaoh's crews: what each does, and how many the grain can feed.
 import { drawFace } from "../art/faces.js";
 import { byId, make } from "../lib/dom.js";
-import { adviserSays, followOrderFrom, giveOrder, orderResult, ordersNow } from "../rules/orders.js";
+import {
+  adviserSays,
+  canAddCrew,
+  changeCrews,
+  crewPlacesNow,
+  crewResult,
+  crewsAt,
+  crewsToSpare,
+  estimateText,
+  followOrdersFrom,
+  placeEveryone,
+  spareGrain,
+} from "../rules/orders.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
 import { MOST_TOWNSPEOPLE } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { amountOf, inUnits } from "../text/amounts.js";
-import { LESS_FARMING, ORDER_LINES } from "../text/orders.js";
+import { CREW_WORK } from "../text/orders.js";
 import { BUILDINGS } from "../text/places.js";
 import { refreshHud, yieldText } from "./hud.js";
 import { personFor, say, TITLES } from "./people.js";
@@ -29,7 +41,7 @@ export function openWorkers() {
       button.innerHTML = drawFace(person.look, "calm");
       button.append(person.n, make("small", "", TITLES[item]));
       button.onclick = () => {
-        followOrderFrom(item);
+        followOrdersFrom(item);
         orderChanged();
       };
       return button;
@@ -38,28 +50,18 @@ export function openWorkers() {
   refreshOrders();
 }
 
-function orderName(order) {
-  if (order === "farm") {
-    return ORDER_LINES.farm[state.season - 1];
-  }
-  return order === "build" ? "Build " + BUILDINGS[state.site.type].n.replace(/^A/, "a") : ORDER_LINES[order];
+function workName(place) {
+  return place === "site" ? "Build " + BUILDINGS[state.site.type].n.replace(/^A/, "a") : CREW_WORK[place];
 }
 
-// What you'd see of it: the work itself, the harvest it leaves you, how good the people are, and who dies.
-function orderDetails(order) {
-  const { harvest, result, crew, cost } = orderResult(order);
-  const lines = [];
-  if (result) {
-    lines.push(["", yieldText(result) || "Nothing yet"]);
+// What you'd see of it: the work itself, how good the people are, and who dies.
+function workDetails(place) {
+  if (!crewsAt(place)) {
+    return [];
   }
-  if (harvest) {
-    lines.push([
-      result ? "no" : "",
-      (result && LESS_FARMING[state.season] ? LESS_FARMING[state.season] + ": " : "+") +
-        amountOf("grain", harvest) +
-        " sacks at harvest",
-    ]);
-  }
+  const { result, crew, cost } = crewResult(place);
+  const done = place === "site" && result.t !== "No stone" ? estimateText() : yieldText(result);
+  const lines = [["", done || "Nothing yet"]];
   if (crew) {
     lines.push(["", crew]);
   }
@@ -67,6 +69,44 @@ function orderDetails(order) {
     lines.push(["cost", inUnits(cost)]);
   }
   return lines;
+}
+
+function crewRow(place) {
+  const row = make("div", "row");
+  const name = make("span", "", workName(place));
+  name.append(...workDetails(place).map(([kind, text]) => make("em", kind, text)));
+  const step = (sign, change, label, allowed) => {
+    const button = make("button", "", sign);
+    button.type = "button";
+    button.disabled = !allowed;
+    button.setAttribute("aria-label", `${label}: ${workName(place)}`);
+    button.onclick = () => {
+      changeCrews(place, change);
+      orderChanged();
+    };
+    return button;
+  };
+  row.append(
+    name,
+    step("−", -1, "One crew fewer", crewsAt(place) > 0),
+    make("b", "", String(crewsAt(place))),
+    step("+", 1, "One crew more", canAddCrew(place)),
+  );
+  return row;
+}
+
+// How much grain is spare once everybody has been fed until the next harvest.
+function refreshSpareGrain() {
+  const spare = spareGrain();
+  const more = crewsToSpare();
+  const element = byId("spare");
+  element.classList.toggle("ill", spare < 0);
+  element.textContent =
+    spare < 0
+      ? `The towns will run about ${amountOf("grain", -spare)} sacks short before the next harvest.`
+      : `Once the towns have eaten, there’s grain for ${
+          more ? (more === 1 ? "1 more crew" : `${more} more crews`) : "no more crews"
+        } this season.`;
 }
 
 function refreshOrders() {
@@ -77,19 +117,8 @@ function refreshOrders() {
     ? say(adviserSays(state.advice))
     : "Tap somebody to hear what they would do, or choose for yourself.";
   refreshPopulation();
-  byId("rows").replaceChildren(
-    ...ordersNow().map((order) => {
-      const button = make("button", "order" + (state.order === order ? " on" : ""));
-      button.type = "button";
-      button.setAttribute("aria-pressed", String(state.order === order));
-      button.append(orderName(order), ...orderDetails(order).map(([kind, text]) => make("em", kind, text)));
-      button.onclick = () => {
-        giveOrder(order);
-        orderChanged();
-      };
-      return button;
-    }),
-  );
+  refreshSpareGrain();
+  byId("rows").replaceChildren(...crewPlacesNow().map(crewRow));
 }
 
 // Who these people are, and the button to call up more of them for one season.
@@ -106,12 +135,12 @@ function refreshPopulation() {
     : "From the masses, for one season. They won’t want to come, and they’ll work like it.";
   more.onclick = () => {
     callUpTownspeople(1);
-    giveOrder(state.order);
+    placeEveryone();
     orderChanged();
   };
   fewer.onclick = () => {
     callUpTownspeople(-1);
-    giveOrder(state.order);
+    placeEveryone();
     orderChanged();
   };
 }

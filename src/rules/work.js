@@ -7,6 +7,12 @@ import { state } from "./state.js";
 import { stoneByBoat, stoneNeeded } from "./towns.js";
 import { WORKPLACES } from "../text/places.js";
 
+// A crew is 200 people, fed and paid from the royal store. The price comes from the harvests: see
+// ideas/towns-that-learn/README.md and tools/crews-and-grain.mjs.
+export const CREW_HUNDREDS = 2;
+export const CREW_GRAIN = 4;
+const crews = () => Object.values(state.hire || {}).reduce((sum, count) => sum + count, 0);
+
 export const FIELDS = ["delta", "middle", "thebes"];
 
 // Everyone in the Two Lands. People work in hundreds, and one hundred may be short of people: `short` counts its dead.
@@ -51,7 +57,13 @@ export function shortHandedText() {
 }
 
 export function workersAtHome() {
-  return state.people + state.guests + (state.called || 0) - (state.away ? state.away.n : 0);
+  return (
+    state.people +
+    state.guests +
+    (state.called || 0) +
+    crews() * CREW_HUNDREDS -
+    (state.away ? state.away.n : 0)
+  );
 }
 
 export function kindOfWork(place) {
@@ -95,7 +107,8 @@ export function fitWorkers() {
     state.at[order]--;
     spare--;
   }
-  while (spare < workersAtHome()) {
+  // Where the pharaoh hires crews, farmers with nothing to do stay at home.
+  while (!state.towns && spare < workersAtHome()) {
     const field = FIELDS.find((field2) => state.at[field2] < WORKPLACES[field2].cap) || "canals";
     state.at[field]++;
     spare++;
@@ -105,9 +118,14 @@ export function fitWorkers() {
 export function grainEaten() {
   const share = state.season === 0 ? 0.5 : 1;
   const where = state.at;
+  const hired = crews() * CREW_HUNDREDS;
+  const atMine = ((state.hire && state.hire.mine) || 0) * CREW_HUNDREDS;
+  const hardWork = where.site + where.quarry + where.canals + where.old + where.barracks - (hired - atMine);
   return Math.round(
-    workersAtHome() +
-      (where.site + where.quarry + where.canals + where.old + where.barracks) * share +
+    workersAtHome() -
+      hired +
+      crews() * CREW_GRAIN +
+      Math.max(0, hardWork) * share +
       (state.away ? state.away.n * 2 : 0) +
       (state.at.ovens || 0) * 2 +
       mineGrain(state.at.mine || 0),

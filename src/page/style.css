@@ -2195,30 +2195,11 @@ h1 {
   grid-template-columns: 1fr 1fr;
   gap: 0 26px;
 }
-.order {
-  text-align: left;
-  padding: 9px 12px 10px;
-  margin-bottom: 8px;
-  border-radius: 5px;
-  background: var(--deep);
-  font-size: 17.5px;
-  line-height: 1.2;
+#spare {
+  margin: 4px 0 8px;
+  font-size: 17px;
 }
-.order.on {
-  background: #d9bd7c;
-  box-shadow: inset 0 0 0 2px var(--gold);
-}
-.order em {
-  display: block;
-  margin-top: 2px;
-  font-style: normal;
-  font-size: 14.5px;
-  color: #1f6a3c;
-}
-.order em.no {
-  color: var(--dim);
-}
-.order em.cost {
+#spare.ill {
   color: #a3341c;
 }
 .row {

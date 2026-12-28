@@ -1,4 +1,4 @@
-// One big order each season, Memphis's children learning a trade, and amounts in real units.
+// Crews limited by grain, Memphis's children learning a trade, and amounts in real units.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -6,13 +6,22 @@ let dice = 7;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
-const { giveOrder, orderFrom, orderResult, ordersNow, planForOrder } = await import("../src/rules/orders.js");
+const {
+  changeCrews,
+  crewsCarryOn,
+  crewsHired,
+  estimateText,
+  followOrdersFrom,
+  placeEveryone,
+  seasonsToFinish,
+  spareGrain,
+} = await import("../src/rules/orders.js");
 const { beginTowns, townLevel, townsPassSeason, childrenReadyToLearn } =
   await import("../src/rules/towns.js");
 const { teachChildren } = await import("../src/rules/teachers.js");
 const { crewBonus, crewComesHome } = await import("../src/rules/crews.js");
 const { landYield } = await import("../src/rules/farmland.js");
-const { stoneFrom, workersAtHome } = await import("../src/rules/work.js");
+const { CREW_GRAIN, forecastHarvest, grainEaten, stoneFrom } = await import("../src/rules/work.js");
 const { inUnits } = await import("../src/text/amounts.js");
 const { TOWN_CRAFTS } = await import("../src/text/orders.js");
 const stateModule = await import("../src/rules/state.js");
@@ -34,32 +43,70 @@ function learn(craft, seasons = 6) {
   }
 }
 
-test("every order gives everybody something to do, in every season", () => {
+test("a quiet year feeds no crews after a weak flood, two after a normal one and three after a great one", () => {
+  const crewsAllYear = {};
+  for (const flood of ["low", "fair", "good"]) {
+    newGame();
+    beginTowns();
+    now().flood = flood;
+    let eaten = 0;
+    for (const season of [0, 1, 2]) {
+      now().season = season;
+      placeEveryone();
+      eaten += grainEaten();
+      if (season === 1) {
+        now().planted = { delta: now().at.delta, middle: now().at.middle, thebes: now().at.thebes };
+      }
+    }
+    crewsAllYear[flood] = Math.max(0, Math.floor((forecastHarvest() - eaten) / (3 * CREW_GRAIN)));
+  }
+  assert.deepEqual(crewsAllYear, { low: 0, fair: 2, good: 3 });
+});
+
+test("a crew costs grain, and leaves the farmers where they were", () => {
   newGame();
   beginTowns();
-  now().site = { type: "temple", at: "karnak", p: 0, c: 19 };
-  now().planted = { delta: 6, middle: 4, thebes: 4 };
   for (const season of [0, 1, 2]) {
     now().season = season;
-    for (const order of ordersNow()) {
-      const plan = planForOrder(order);
-      const placed = Object.values(plan).reduce((sum, hands) => sum + hands, 0);
-      assert.equal(placed, workersAtHome(), order + " in season " + season);
+    now().hire = {};
+    placeEveryone();
+    const { at } = now();
+    const before = { ...at };
+    const eaten = grainEaten();
+    for (const place of ["quarry", "barracks"]) {
+      changeCrews(place, 1);
     }
-    for (const adviser of ["vizier", "priest", "general", "governor"]) {
-      assert.ok(ordersNow().includes(orderFrom(adviser)));
-    }
+    assert.equal(grainEaten(), eaten + 2 * CREW_GRAIN);
+    assert.equal(now().at.quarry, before.quarry + 2);
+    assert.equal(now().at.delta, before.delta);
   }
 });
 
-test("an order that takes people from the fields costs grain, and looking at it changes nothing", () => {
+test("crews go home when there isn't grain for them, and advisers never ask for too many", () => {
   newGame();
   beginTowns();
-  now().season = 1;
-  giveOrder("farm");
-  const before = JSON.stringify(now().at);
-  assert.ok(orderResult("stone").harvest < orderResult("farm").harvest);
-  assert.equal(JSON.stringify(now().at), before);
+  now().season = 0;
+  now().grain = 60;
+  for (const adviser of ["vizier", "priest", "general", "governor"]) {
+    followOrdersFrom(adviser);
+    assert.ok(crewsHired() > 0, adviser);
+    assert.ok(spareGrain() >= 0, adviser);
+  }
+  now().grain = 10;
+  crewsCarryOn();
+  assert.equal(crewsHired(), 0);
+});
+
+test("two crews finish a building sooner than one, and nobody is told a number", () => {
+  newGame();
+  beginTowns();
+  now().site = { type: "temple", at: "karnak", p: 0, c: 19 };
+  assert.equal(seasonsToFinish(), null);
+  changeCrews("site", 1);
+  const alone = seasonsToFinish();
+  changeCrews("site", 1);
+  assert.ok(seasonsToFinish() < alone);
+  assert.doesNotMatch(estimateText(), /\d/);
 });
 
 test("Memphis's children grow up in two years, and faster if the pharaoh visits them", () => {

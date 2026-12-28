@@ -11,6 +11,7 @@ import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
 import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
+import { estimateText } from "../rules/orders.js";
 import { standWith } from "../rules/stand.js";
 import { state } from "../rules/state.js";
 import { canSailTo, monthsLeft, seenThisSeason } from "../rules/time.js";
@@ -257,6 +258,9 @@ export function showPlaceInfo(place, x, y) {
   if (cost) {
     infoEl.append(make("div", "ill", inUnits(cost) + "."));
   }
+  if (place === "site" && state.site) {
+    infoEl.append(make("div", "", estimateText() + "."));
+  }
   if (townspeopleText(place)) {
     infoEl.append(make("div", "ill", townspeopleText(place) + "."));
   }
@@ -268,7 +272,7 @@ export function showPlaceInfo(place, x, y) {
   }
   if (!(state.away && state.away.king)) {
     const box = make("div", "r");
-    const button = make("button", "", "Change this season’s order");
+    const button = make("button", "", "Change the crews");
     button.type = "button";
     button.onclick = () => {
       infoEl.hidden = true;

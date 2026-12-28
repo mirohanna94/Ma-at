@@ -1,7 +1,7 @@
 # Towns that learn
 
-**Status:** being discussed. Nothing here is built. Two parts are already liked: skilled people, and a town shaping what
-its next workers become.
+**Status:** being discussed. A small version, with Memphis only, is in a private test copy and is not approved for the game.
+Two parts are already liked: skilled people, and a town shaping what its next workers become.
 
 ## The problem
 
@@ -99,6 +99,33 @@ You influence a town in three ways: what you choose for its children, which orde
 
 This answers a worry that the first years would be empty and then move in long cycles. It is not approved yet.
 
+**Changed since:** one order a season felt like an odd limit for a pharaoh. The version leaned toward now is below.
+
+### As many crews as you can feed
+
+The towns eat first. What is left over feeds crews, and a crew stays at its work until you send it home. A building takes
+several years. You are never told how many, but the overseer will guess, and a second crew makes it quicker.
+
+**A crew is 200 people and costs 4 grain a season, which is shown as 1,600 sacks.** They eat twice what a farmer eats. The price
+comes from the harvests at the start of a game, in a year when nothing else happens (`node tools/crews-and-grain.mjs`):
+
+| Flood         | Harvest | The towns eat | Left over | Crews it feeds all year |
+| ------------- | ------- | ------------- | --------- | ----------------------- |
+| Weak          | 43      | 50            | -7        | None                    |
+| Normal        | 76      | 50            | 26        | 2.2                     |
+| Great         | 95      | 50            | 45        | 3.8                     |
+| Much too high | 47      | 50            | -3        | None                    |
+
+At 5 grain a crew, a normal flood feeds only 1.7, so 4 is the price that fits two in a normal year.
+
+In 200 whole games for each adviser, the advisers ran fewer crews than that: about 0.8 in the harvest season after a normal
+flood and 1.8 after a great one. They keep grain back for the year ahead, and events use up some of the rest. A player who
+takes more risk can feed more. Following the priest finished 1.5 buildings in about 14 seasons, and the vizier 1.0. In all of
+these games the scenes were answered at random.
+
+In the test copy: crews for building, stone, canals, soldiers and gold; Memphis's children learning to be masons, boatmen or
+farmers; a yard, boats or grain bins at Memphis; and real units. Crews can't be sent to the vineyards or the old temple yet.
+
 ### Two more examples
 
 Liked, together with Memphis. None of the three is approved for building yet.
@@ -111,8 +138,8 @@ Liked, together with Memphis. None of the three is approved for building yet.
 ### Being discussed
 
 - Do you decide something in every city, or for one town a year? The suggestion is one town a year.
-- Are nine cities too few? Egypt had about 42 districts. The suggestion is to keep nine that you steer, and let smaller towns
-  grow in the other districts, one of which could become a tenth city.
+- Cities: when Egypt thrives, only one or two more that can be visited, because each needs its own stories. Other settlements
+  appear on the map with names and grow, but can't be visited. Cities can also be lost.
 
 ## Real units
 

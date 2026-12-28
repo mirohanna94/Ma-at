@@ -3,7 +3,7 @@ import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
-import { followOrderFrom } from "../rules/orders.js";
+import { crewsCarryOn, followOrdersFrom } from "../rules/orders.js";
 import { passSeason } from "../rules/season.js";
 import { state } from "../rules/state.js";
 import { workResult } from "../rules/work.js";
@@ -74,8 +74,13 @@ export async function runQueue() {
     await showDialog(next);
   }
   setBusy(false);
-  if (state.put !== state.turn && state.advice === "vizier" && !(state.away && state.away.king)) {
-    followOrderFrom("vizier");
+  if (state.put !== state.turn && !(state.away && state.away.king)) {
+    // On the first day the vizier has already sent out crews, once it's known what will be built.
+    if (state.turn === 0) {
+      followOrdersFrom("vizier");
+    } else {
+      crewsCarryOn();
+    }
   }
   refreshHud();
   saveGame();
@@ -96,7 +101,7 @@ export function setUpTurnButtons() {
     Object.keys(placeTags)
       .filter((place) => state.at[place] && !placeTags[place].hidden)
       .map((place) => [place, workResult(place)])
-      .filter(([, result]) => result.v && result.t !== "at harvest")
+      .filter(([, result]) => result.v && result.t !== "at harvest" && result.t !== "built")
       .forEach(([place, gain]) => {
         const bounds = placeTags[place].getBoundingClientRect();
         const hidden = placeTags[place].style.visibility === "hidden";
@@ -121,7 +126,7 @@ export function setUpTurnButtons() {
         const abroad = state.port != null;
         state.port = null;
         if (!(state.away && state.away.king)) {
-          followOrderFrom("vizier");
+          crewsCarryOn();
         }
         const sailing = abroad && !(state.away && state.away.king);
         if (sailing) {

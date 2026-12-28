@@ -1,117 +1,162 @@
-// One big order each season. Everyone else keeps ordinary work going by themselves, so nobody has to be placed.
+// The pharaoh's orders. Farming runs by itself. Everything big is done by crews, and grain is what limits them: the towns
+// eat first, and whatever is left over can feed a crew. Crews stay at their work until they are sent home.
+import { roomFor } from "./advisers.js";
+import { note } from "./chronicle.js";
 import { crewText } from "./crews.js";
 import { landYield } from "./farmland.js";
 import { mineCost } from "./mine.js";
-import { roomFor } from "./advisers.js";
 import { state } from "./state.js";
-import { FIELDS, forecastHarvest, workersAtHome, workResult } from "./work.js";
-import { ADVICE_LINES } from "../text/advisers.js";
+import {
+  CREW_GRAIN,
+  CREW_HUNDREDS,
+  FIELDS,
+  forecastHarvest,
+  grainEaten,
+  workRate,
+  workResult,
+} from "./work.js";
+import { ADVISER_LINES, CREWS_WENT_HOME, ESTIMATES, NO_BUILDERS } from "../text/orders.js";
 import { WORKPLACES } from "../text/places.js";
 
-const WHERE = {
-  stone: "quarry",
-  build: "site",
-  canals: "canals",
-  army: "barracks",
-  gold: "mine",
-  rush: "mine",
-};
-const HUNDREDS = { gold: 2, rush: 6 };
-const EVERY_ORDER = ["farm", "build", "stone", "canals", "army", "gold", "rush"];
+export const CREW_PLACES = ["site", "quarry", "canals", "barracks", "mine"];
+const MOST_CREWS = { site: 3, quarry: 3, canals: 2, barracks: 3, mine: 5 };
 
-// What goes on by itself while the fields are under water, in hundreds.
-const ORDINARY_FLOOD = [
-  ["canals", 2],
+// What farmers do in the season when their fields are under water, in hundreds. The rest stay at home.
+const FLOOD_WORK = [
   ["ovens", 1],
+  ["canals", 2],
   ["quarry", 1],
   ["barracks", 1],
 ];
-const HANDS_ON_AN_ORDER = [8, 4, 4];
-const SPARE_HANDS_GO_TO = ["ovens", "canals", "barracks", "quarry", "site"];
 
+// Who an adviser would feed first.
 const ADVISERS_WANT = {
-  vizier: ["stone", "farm", "farm"],
-  priest: ["build", "farm", "farm"],
-  general: ["army", "army", "army"],
-  governor: ["canals", "farm", "farm"],
+  vizier: ["site", "quarry", "canals", "quarry"],
+  priest: ["site", "quarry", "site", "site"],
+  general: ["barracks", "barracks", "barracks", "quarry"],
+  governor: ["canals", "quarry", "canals", "site"],
 };
 
-export function ordersNow() {
-  return EVERY_ORDER.filter(
-    (order) => !(order === "farm" && state.season === 0) && !(order === "build" && !state.site),
-  );
-}
+export const crewsAt = (place) => (state.hire && state.hire[place]) || 0;
+export const crewsHired = () => CREW_PLACES.reduce((sum, place) => sum + crewsAt(place), 0);
 
-// Where everybody works if this order is given.
-export function planForOrder(order) {
-  const plan = Object.fromEntries(Object.keys(state.at).map((place) => [place, 0]));
-  let hands = workersAtHome();
+export const crewPlacesNow = () => CREW_PLACES.filter((place) => place !== "site" || state.site);
+
+// Everybody's place: the farmers do ordinary work, and the crews go where they were sent.
+export function placeEveryone() {
+  const at = Object.fromEntries(Object.keys(state.at).map((place) => [place, 0]));
+  let hands = state.people + state.guests - (state.away ? state.away.n : 0);
   const send = (place, wanted) => {
-    const room = (place === "mine" ? 6 : roomFor(place)) - plan[place];
-    const going = Math.max(0, Math.min(hands, wanted, room));
-    plan[place] += going;
+    const going = Math.max(0, Math.min(hands, wanted, roomFor(place) - at[place]));
+    at[place] += going;
     hands -= going;
   };
-  const place = WHERE[order];
-  if (place) {
-    send(place, HUNDREDS[order] || HANDS_ON_AN_ORDER[state.season]);
-  }
   if (state.season === 0) {
-    ORDINARY_FLOOD.forEach(([where, wanted]) => send(where, wanted));
+    FLOOD_WORK.forEach(([place, wanted]) => send(place, wanted));
   } else {
-    // The best land for this year's flood is planted first. Nobody needs the pharaoh to tell them that.
+    send("ovens", 1);
     const fields = [...FIELDS].sort((one, other) => landYield(other) - landYield(one));
     for (const field of fields) {
       send(field, state.season === 1 ? WORKPLACES[field].cap : Math.ceil(state.planted[field] || 0));
     }
+    send("canals", 2);
+    send("barracks", 1);
+    send("quarry", 2);
   }
-  for (const spare of SPARE_HANDS_GO_TO) {
-    if (spare !== "site" || state.site) {
-      send(spare, spare === "ovens" ? 2 : 9);
-    }
+  for (const place of CREW_PLACES) {
+    at[place] += crewsAt(place) * CREW_HUNDREDS;
   }
-  plan.canals += hands;
-  return plan;
+  // People summoned from the masses go wherever the most hands are wanted.
+  at[crewsAt("site") ? "site" : "quarry"] += state.called || 0;
+  Object.assign(state.at, at);
 }
 
-export function giveOrder(order) {
-  Object.assign(state.at, planForOrder(order));
-  state.order = order;
+function sendCrews(hire) {
+  state.hire = hire;
+  placeEveryone();
+}
+
+export function changeCrews(place, change) {
+  const crews = Math.max(0, Math.min(MOST_CREWS[place], crewsAt(place) + change));
+  sendCrews({ ...state.hire, [place]: crews });
   state.advice = null;
   state.plan0 = null;
 }
 
-export function orderFrom(adviser) {
-  const wants = ADVISERS_WANT[adviser][state.season];
-  const greedy = state.pers[adviser] && state.pers[adviser].greed > 0.6;
-  const order = adviser === "vizier" && greedy ? "gold" : wants;
-  return ordersNow().includes(order) ? order : state.season === 0 ? "stone" : "farm";
+export const canAddCrew = (place) => crewsAt(place) < MOST_CREWS[place];
+
+// Grain that nobody will need before the next harvest is in, after the crews already chosen. Below 0, somebody goes hungry.
+export function spareGrain() {
+  const crews = crewsHired() * CREW_GRAIN;
+  const everyone = grainEaten() - crews;
+  const seasonsToFeed = [2, 1, 3][state.season]; // until the harvest that is growing now, or the one after it
+  const coming = state.season === 2 ? forecastHarvest() : 0;
+  return state.grain + coming - everyone * seasonsToFeed - crews;
 }
 
-export function adviserSays(adviser) {
-  const greedy = state.pers[adviser] && state.pers[adviser].greed > 0.6 ? 1 : 0;
-  return ADVICE_LINES[adviser][greedy][state.season];
+export const crewsToSpare = () => Math.max(0, Math.floor(spareGrain() / CREW_GRAIN));
+
+// The crews of last season carry on, as far as there is grain to feed them.
+export function crewsCarryOn() {
+  const hire = { ...state.hire };
+  if (!state.site) {
+    hire.site = 0;
+  }
+  sendCrews(hire);
+  let sentHome = 0;
+  for (const place of [...CREW_PLACES].reverse()) {
+    while (spareGrain() < 0 && crewsAt(place)) {
+      sendCrews({ ...state.hire, [place]: crewsAt(place) - 1 });
+      sentHome++;
+    }
+  }
+  if (sentHome) {
+    note(CREWS_WENT_HOME[sentHome > 1 ? 1 : 0], "bad");
+  }
+  state.advice = null;
 }
 
-export function followOrderFrom(adviser) {
-  giveOrder(orderFrom(adviser));
+const isGreedy = (adviser) => !!(state.pers[adviser] && state.pers[adviser].greed > 0.6);
+
+// An adviser never plans for more crews than can be fed, and keeps a year's crews in mind while the store is full.
+export function followOrdersFrom(adviser) {
+  sendCrews({});
+  const wants =
+    adviser === "vizier" && isGreedy(adviser) ? ["mine", "site", "quarry"] : ADVISERS_WANT[adviser];
+  const seasonsAhead = [2, 1, 3][state.season];
+  const crews = Math.min(wants.length, Math.floor(spareGrain() / CREW_GRAIN / seasonsAhead));
+  for (const place of wants.slice(0, Math.max(0, crews))) {
+    if (crewPlacesNow().includes(place) && canAddCrew(place)) {
+      sendCrews({ ...state.hire, [place]: crewsAt(place) + 1 });
+    }
+  }
   state.advice = adviser;
   state.plan0 = { ...state.at };
 }
 
-// What an order would bring, worked out by trying it: { v, u, t } as in workResult, with the harvest for the fields.
-export function orderResult(order) {
-  const before = { ...state.at };
-  Object.assign(state.at, planForOrder(order));
-  const harvest = state.season === 2 ? forecastHarvest() : plantedHarvest();
-  const place = WHERE[order];
-  const result = place ? workResult(place) : null;
-  const crew = place ? crewText(place) : "";
-  const cost = place === "mine" ? mineCost(state.at.mine) : "";
-  Object.assign(state.at, before);
-  return { harvest, result, crew, cost };
+export function adviserSays(adviser) {
+  const lines = ADVISER_LINES[adviser];
+  return !crewsHired() ? lines.none : lines[adviser === "vizier" && isGreedy(adviser) ? "greedy" : "crews"];
 }
 
-function plantedHarvest() {
-  return state.season === 1 ? FIELDS.reduce((sum, field) => sum + workResult(field).v, 0) : 0;
+// What a place brings with the crews it has now, and who gets hurt.
+export function crewResult(place) {
+  return {
+    result: workResult(place),
+    crew: crewText(place),
+    cost: place === "mine" ? mineCost(state.at.mine) : "",
+  };
+}
+
+// The overseer only guesses, and the pharaoh is never given a number.
+export function estimateText() {
+  const seasons = seasonsToFinish();
+  return seasons === null ? NO_BUILDERS : ESTIMATES.find(([most]) => seasons <= most)[1];
+}
+
+// How long the building will still take, in seasons, if nothing changes.
+export function seasonsToFinish() {
+  const { site } = state;
+  const aSeason = state.at.site * 1.1 * workRate("site");
+  return site && aSeason ? (site.c - site.p) / aSeason : null;
 }
