@@ -404,9 +404,10 @@ const EVENTS = [
         opts: [
           {
             t: "Then I’ll rest.",
-            sub: "One audience this season",
+            sub: "One audience this season, and no sailing",
             f: () => {
               state.aud = 1;
+              state.barge = 0;
               state.king.left += 4;
               shiftLoyalty("family", 9);
               return {

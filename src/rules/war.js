@@ -11,6 +11,7 @@ import { pick, randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
 import { helpAtTheDoor } from "./staff.js";
 import { state } from "./state.js";
+import { spendWholeSeason } from "./time.js";
 import { fitWorkers } from "./work.js";
 import { COURT, FACTION_NAMES } from "../text/people.js";
 
@@ -87,7 +88,7 @@ function marchOut(kingLeads, regent) {
   };
   state.at.barracks = 0;
   if (kingLeads) {
-    state.aud = 0;
+    spendWholeSeason();
   }
   note(kingLeads ? "You marched south with the army." : "Yuput marched south with the army.");
   fitWorkers();
