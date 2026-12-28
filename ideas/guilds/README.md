@@ -24,6 +24,7 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - The price is agreed, with scribes as the example: 60 coils of grain, 50 deben of gold and the first papyrus to start, then 15
   coils and papyrus each year. A normal flood leaves about 105 coils a year to spend, so starting takes more than half of it,
   and three or four guilds take about half of it every year. An average player should be able to run three or four.
+- How much grain a guild costs depends on the guild.
 
 ## How it would fit the game as it is
 
@@ -31,6 +32,13 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - A crew already counts its people, 0 to 200, and does less work when it has fewer. A banner can take its size from that.
 - Grain, gold, stone, wine and copper are goods in the game. Papyrus, linen, acacia and
   cedar are being built on other branches. Honey and jars don't exist. Weapons exist only as arms for the army.
+
+## What the grain is for
+
+It's pay, not food, and the game should call it pay. Egypt had no coins, so skilled people were paid in grain. It covers the
+master, and the children who learn instead of farming. Three things stay separate: what the towns eat, what a crew costs while
+it's away on an order, and a guild's yearly pay. In the code today (`grainEaten` in `src/rules/work.js`) crews aren't counted
+among the people of the towns, and a crew at home costs nothing, so a yearly pay wouldn't charge for the same people twice.
 
 ## Proposed, waiting for an answer
 
