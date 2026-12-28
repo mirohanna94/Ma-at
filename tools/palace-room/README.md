@@ -32,10 +32,11 @@ Use this for walls people live with. Walls in old temples stay worn.
 
 - **Green Room:** the second white bird was broken, and the third is a headless white bird. Both are now copies of the
   whole one. The flowers in the pond survive, but their order and the water lines are redone. The openings are one frame
-  repeated, with shadow inside, because the copyist left them blank.
+  repeated, with shadow inside, because the copyist left them blank. Along the top, birds of which only tail or wing
+  feathers survive are left out, and reeds fill their place.
 - **Bull:** the yellow ground, the stalks, the ground line and most of the black outline are repainted in the colours that
   survive. Black hair is closed into patches where flecks of it are thick, which is a guess. The eye is redrawn between its
-  lower lid and brow. The three smaller flowers on the left and the one above them are copies of whole ones. A faint
+  lower lid and brow. One front hoof is a copy of the other. The three smaller flowers on the left and the one above them are copies of whole ones. A faint
   brown shape behind the bull's back is left out, because nobody can tell what it was.
 
 Both museum pictures are copies painted in the 20th century, so check local rules before selling the game outside the US, as
