@@ -139,12 +139,15 @@ test("left alone it goes from a complaint to a death in two months, and then bot
     quarrelsPassMonth();
   }
   const steps = [];
-  for (let month = 0; month < 3 && now().quarrel; month++) {
+  for (let month = 0; month < 2; month++) {
     steps.push(now().quarrel.step);
     matterStore().month++;
     assert.equal(quarrelsPassMonth(), true);
   }
-  assert.deepEqual(steps, [1, 2, 3].slice(0, steps.length));
+  steps.push(now().quarrel.step);
+  assert.deepEqual(steps, [1, 2, 3]);
+  matterStore().month++;
+  assert.equal(quarrelsPassMonth(), false);
   now().q.pop().opts[0].f();
   assert.equal(crewsOf("site").length, 0);
   assert.equal(now().quarrel, null);
