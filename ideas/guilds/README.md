@@ -89,6 +89,8 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
   - If their city turns to another god, the new priest may want his own people to bury the dead, and you choose.
 - Physicians: common herbs, honey, garlic and onions grow at home and come with the yearly grain. Myrrh and incense are a new
   good that merchants bring from the south. Without them the physicians still help, but more people die than with them.
+  Use the yearly trade with Nubia in `src/lands/nubia.js` (pull request 47) for this, not a second trading system.
+- Honey, being talked through: for wounds, gifts to temples, sweet things at court, and wax for casting statues.
 - What the first four give back. Builders finish sooner and waste less stone. Artists make temples richer, and people love you
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
 - The last old master can teach another city. After that the skill is gone from Egypt.
