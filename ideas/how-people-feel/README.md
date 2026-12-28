@@ -1,6 +1,6 @@
 # How people feel
 
-**Status:** approved, being built in [pull request 1](https://github.com/mirohanna94/Ma-at/pull/1).
+**Status:** in the game since 2026-12-28.
 
 Open `index.html` to try the sketch. `people.js` holds the people, what they care about and the events. `engine.js` holds
 the rules.
@@ -38,7 +38,7 @@ the rules.
 ## The palace staff
 
 Yousef's idea, 2026-12-28: you don't have to mistreat the staff. If you anger the common people enough, it reaches your
-palace, because the staff are commoners with friends and family. Built in the pull request (`src/rules/staff.js`,
+palace, because the staff are commoners with friends and family. In the game (`src/rules/staff.js`,
 `src/text/staff.js`):
 
 - The cook, the barber and the doorkeeper each have family in one of your cities, and slowly come to feel as that city
@@ -57,13 +57,13 @@ the palace, has a dish it loves and one it hates, grows old and dies.
 
 Its death teaches the children about death, and each takes it their own way (Yousef's idea): a doubter asks where it went,
 a timid one asks if you will die too, a guarded one says there are lessons. What you tell them, the truth, a comfort or to
-be strong, changes who they grow up to be. Built in the pull request
+be strong, changes who they grow up to be. In the game
 (`src/rules/cat.js`, `src/text/cat.js`). A cat that gives away a poisoned supper was considered and dropped.
 
 ## What your pharaoh would say
 
 Yousef's idea, 2026-12-28: the lines you can choose depend on who your pharaoh is, and your choices make them who they
-are. The first version is in the pull request (`src/rules/nature.js`), and so far only the cat's death uses it.
+are. The first version is in the game (`src/rules/nature.js`), and so far only the cat's death uses it.
 
 - A pharaoh already had five hidden traits. Now what you do moves them. Two acts of mercy make them a step gentler, and
   robbing the gods wears their faith away. A season in the temple brings some back.
@@ -73,7 +73,6 @@ are. The first version is in the pull request (`src/rules/nature.js`), and so fa
 
 ## Still to do
 
-- Yousef has not yet approved the pull request, or the lines each kind of person says.
 - Most events still change loyalty by hand. Only nine, and the scene where the grain runs out, use the new reactions.
 - The queen changes with each reign, but can't be sent away.
 
