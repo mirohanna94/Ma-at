@@ -193,6 +193,24 @@ test("a kind priest who is looked after keeps a city, and a cruel one who isn’
   assert.ok(after([1, 3, 1, 3, 3], 20) > faithRules.WON);
 });
 
+test("temples dislike each other for their priests, for a city being won over, and not at all under one god", () => {
+  const { cities } = faithRules.faith();
+  const dislike = () => faithRules.templesDislike(SAIS, EDFU);
+  cities[SAIS].came = null;
+  assert.equal(dislike(), 0);
+  cities[SAIS].tr = [1, 3, 1, 3, 1];
+  cities[EDFU].tr = [1, 0, 1, 0, 1];
+  const apart = dislike();
+  assert.ok(apart > 0.6);
+  assert.equal(apart, faithRules.templesDislike(EDFU, SAIS));
+  cities[EDFU].tr = [1, 2, 1, 2, 1];
+  const before = dislike();
+  cities[SAIS].came = { from: EDFU, share: 20, told: 0 };
+  assert.ok(dislike() > before + 0.3);
+  cities[SAIS].god = EDFU;
+  assert.equal(dislike(), 0);
+});
+
 test("Amun is never pushed out of Thebes", () => {
   for (let season = 0; season < 400; season++) {
     faithRules.faithPassSeason();
