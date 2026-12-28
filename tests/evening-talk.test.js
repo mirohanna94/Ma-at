@@ -45,7 +45,7 @@ test("taking the advice is noticed, and so is going against it", () => {
     state.fac.family.L = 50;
     state.pers.queen.kind = "soldier";
     state.pers.queen.honest = 1;
-    state.pers.queen.cares = {};
+    state.pers.queen.tr = [1, 2, 2, 2, 2];
     const matter = theft();
     const advised = adviceFrom(matter, "queen").way;
     assert.equal(advised, "sack");

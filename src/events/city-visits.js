@@ -27,13 +27,13 @@ import { visitRuins } from "../rules/river.js";
 import { state } from "../rules/state.js";
 import { godOf, visitTemple } from "../rules/temples.js";
 import { canSailTo, spendMonth } from "../rules/time.js";
-import { rollNature, sendNobleAwayOption } from "../rules/characters.js";
-import { forgetPerson, loyaltyShown } from "../rules/feelings.js";
+import { sendNobleAwayOption } from "../rules/characters.js";
+import { kindFrom, rollNature } from "../rules/sliders.js";
+import { forgetPerson, loyaltyShown, slidersOfNoble } from "../rules/feelings.js";
 import { askForMasonsOption } from "../rules/masons.js";
 import { fitWorkers } from "../rules/work.js";
 import { CITIES, CITY_LINES } from "../text/cities.js";
 import { ANY_CITY, CITY_PROBLEMS } from "../text/city-problems.js";
-import { NOBLE_CARES } from "../text/feelings.js";
 import { REMEMBERS_CHILD } from "../text/city-stays.js";
 import { COURT } from "../text/people.js";
 import { playThen, stayInCity } from "./city-stay.js";
@@ -468,8 +468,8 @@ function giveCourtPost(cityIndex, post) {
     // They bring their own character to the new job, and so does whoever they replace.
     const oldNature = state.pers[post];
     state.pers[post] = {
-      ...rollNature(),
-      ...(noble.kind ? { kind: noble.kind } : { kind: "", cares: NOBLE_CARES[place.id] }),
+      tr: [...slidersOfNoble(cityIndex)],
+      kind: noble.kind || kindFrom(slidersOfNoble(cityIndex)),
       honest: noble.honest,
       greed: noble.greed,
       age: noble.age || 42,
