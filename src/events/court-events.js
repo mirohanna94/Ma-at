@@ -120,7 +120,7 @@ export const MORE_EVENTS = [
           f: () => {
             state.gold -= 2;
             state.cities[1].god = clamp(state.cities[1].god + 28, 0, 100);
-            doDeed("You found the new Apis bull and buried the old one like a king", { gods: 2 });
+            doDeed("You found the new Apis bull and buried the old one like a pharaoh", { gods: 2 });
             return answer(
               "pleased",
               "We found him. He’s got the white mark on his head. He kicked the high priest of Ptah, and everyone wept.",

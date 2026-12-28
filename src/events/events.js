@@ -463,7 +463,7 @@ const EVENTS = [
                 }
               });
               recordDeed("name");
-              doDeed("You cut the old king’s name out of the stone", { kin: -2, old: -2, truth: -1 });
+              doDeed("You cut the old pharaoh’s name out of the stone", { kin: -2, old: -2, truth: -1 });
               if (state.king.oath === "builder") {
                 oathProgress("build");
               }
@@ -477,7 +477,7 @@ const EVENTS = [
             t: "Leave him his name.",
             f: () => {
               recordDeed("left", 1);
-              doDeed("You left the old king his name", { kin: 2, old: 1 });
+              doDeed("You left the old pharaoh his name", { kin: 2, old: 1 });
               return {
                 mood: "pleased",
                 text: "I’ll tell them to go and have their lunch.",

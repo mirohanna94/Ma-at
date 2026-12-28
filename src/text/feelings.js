@@ -54,11 +54,11 @@ export const REMARKS = {
   priests: {
     gods: [
       "The smoke went straight up this morning. He’s been listening to you.",
-      "We’ve counted what is missing from the table, my king. We’ve counted it twice.",
+      "We’ve counted what is missing from the table, my pharaoh. We’ve counted it twice.",
     ],
     old: [
       "You did it as it’s always been done. Good.",
-      "There’s an order to these things, my king. There was.",
+      "There’s an order to these things, my pharaoh. There was.",
     ],
     soldiers: [
       "Fewer spears in the forecourt. One can hear the hymns.",
@@ -75,7 +75,7 @@ export const REMARKS = {
       "Half my men have mothers in those villages. Thank you.",
       "My men’s mothers live in those villages.",
     ],
-    truth: ["You said it straight. I can work with straight.", "The men know what they saw, my king."],
+    truth: ["You said it straight. I can work with straight.", "The men know what they saw, my pharaoh."],
     fooled: "You didn’t think to tell me? Me?",
   },
   gov: {
@@ -104,29 +104,35 @@ export const REMARKS = {
 // For anything a job has no words of its own for.
 export const ANYONE_SAYS = {
   bread: [
-    "People ate because of you, my king. I saw it.",
-    "People went without, my king. I had to walk past them.",
+    "People ate because of you, my pharaoh. I saw it.",
+    "People went without, my pharaoh. I had to walk past them.",
   ],
-  gods: ["You gave the gods their share. They notice.", "You kept the gods waiting, my king. I wouldn’t."],
+  gods: ["You gave the gods their share. They notice.", "You kept the gods waiting, my pharaoh. I wouldn’t."],
   truth: [
     "You told the truth, and it cost you. I saw that.",
-    "That isn’t how it happened, my king. We both know it.",
+    "That isn’t how it happened, my pharaoh. We both know it.",
   ],
-  justice: ["You listened to somebody small. It got round.", "That wasn’t fair, my king. I’ll say it once."],
-  mercy: ["You let them live. I slept well.", "I keep thinking about them, my king. I don’t suppose you do."],
+  justice: [
+    "You listened to somebody small. It got round.",
+    "That wasn’t fair, my pharaoh. I’ll say it once.",
+  ],
+  mercy: [
+    "You let them live. I slept well.",
+    "I keep thinking about them, my pharaoh. I don’t suppose you do.",
+  ],
   soldiers: [
     "You did right by the soldiers.",
     "You were short with the soldiers. They have long memories, and spears.",
   ],
   wealth: [
-    "That was good business, my king. I do like good business.",
-    "That was expensive, my king. For some of us.",
+    "That was good business, my pharaoh. I do like good business.",
+    "That was expensive, my pharaoh. For some of us.",
   ],
   old: [
     "Just as my grandfather would have done it.",
-    "It’s never been done like that, my king. There’s a reason.",
+    "It’s never been done like that, my pharaoh. There’s a reason.",
   ],
-  kin: ["You looked after your own. Good.", "That was family, my king. Family."],
+  kin: ["You looked after your own. Good.", "That was family, my pharaoh. Family."],
 };
 
 // The seven places on the scale of loyalty, with the loyalty (0 to 100) each one ends at.
@@ -143,7 +149,7 @@ export const PLACES_ON_SCALE = [
 // What the spy says about someone he has followed.
 export const SPY_FINDINGS = {
   hides: "I’d count the spoons after that one leaves.",
-  cold: "What you see is what there is, my king. I’d bring a friend.",
+  cold: "What you see is what there is, my pharaoh. I’d bring a friend.",
   even: "Nothing hidden there. I looked.",
-  warm: "That one’s yours, my king. I checked twice.",
+  warm: "That one’s yours, my pharaoh. I checked twice.",
 };
