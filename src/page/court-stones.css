@@ -386,6 +386,41 @@
   height: 13px;
 }
 
+/* A stone with four jobs on a low screen: smaller banners, and only what comes of the work. The heading is the first child. */
+@media (max-height: 900px) {
+  .in:has(.job:nth-child(5)) .crowd,
+  .in:has(.job:nth-child(5)) .comes small:not(.gain, .cost) {
+    display: none;
+  }
+  .in:has(.job:nth-child(5)) .job h4 {
+    font-size: 15px;
+    line-height: 1.1;
+  }
+  .in:has(.job:nth-child(5)) .job small {
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  .in:has(.job:nth-child(5)) .banner {
+    width: 60px;
+    padding: 0;
+    font-size: 10.5px;
+  }
+  .in:has(.job:nth-child(5)) .banner em {
+    display: none;
+  }
+  .in:has(.job:nth-child(5)) .banner .emblem {
+    height: 34px;
+    font-size: 29px;
+    line-height: 33px;
+  }
+  .in:has(.job:nth-child(5)) .banner .cloth {
+    left: calc(50% + 8px);
+    top: 20px;
+    width: 6px;
+    height: 13px;
+  }
+}
+
 /* the people behind the stones */
 .person {
   --head: 132px;
