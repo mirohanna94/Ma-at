@@ -12,6 +12,10 @@ export const unitOf = (thing) => UNITS[thing].n;
 
 export const amountOf = (thing, amount) => Math.round(amount * UNITS[thing].one).toLocaleString("en");
 
+// The Egyptians wrote a hundred as a coil of rope.
+export const COIL = "𓍢";
+export const hundredsOfSacks = (grain) => Math.round((grain * UNITS.grain.one) / 100).toLocaleString("en");
+
 const AMOUNT = new RegExp(
   `\\b(\\d+(?:\\.\\d+)?|${NUMBERS.join("|")}) (more |extra )?(grain|gold|stone|wine)\\b(?!-)`,
   "g",

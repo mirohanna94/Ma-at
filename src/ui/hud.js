@@ -11,7 +11,7 @@ import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
 import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/work.js";
 import { sound } from "../sound/music.js";
-import { amountOf, inUnits, unitOf } from "../text/amounts.js";
+import { amountOf, COIL, hundredsOfSacks, inUnits, unitOf } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
 import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
@@ -36,6 +36,27 @@ function countMonths(months) {
   return ["no months", "one month", "two months", "three months", "four months"][months];
 }
 
+// One thing in the top corner: its sign and how much there is. The words appear under a mouse, or after a tap.
+function storeItem(thing, amount, words, low) {
+  const box = make("div", low ? "low" : "");
+  box.tabIndex = 0;
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", words);
+  const paragraph = make("p");
+  const shown =
+    thing === "grain"
+      ? hundredsOfSacks(amount)
+      : thing === "workers"
+        ? String(amount)
+        : amountOf(thing, amount);
+  paragraph.append(make("i", "hg", { ...YIELD_GLYPHS, workers: "𓀀" }[thing]), make("b", "", shown));
+  if (thing === "grain") {
+    paragraph.append(make("i", "hg coil", COIL));
+  }
+  box.append(paragraph, make("span", "", words));
+  return box;
+}
+
 export function refreshHud() {
   const king = state.king;
   const seasonInfo = SEASONS[state.season];
@@ -51,46 +72,23 @@ export function refreshHud() {
     : "";
   const eaten = grainEaten();
   const extra = state.guests + (state.called || 0);
+  const grainLeft = Math.max(0, state.grain - eaten + (state.season === 2 ? forecastHarvest() : 0));
   byId("res").replaceChildren(
-    ...[
-      [
-        "Grain",
-        state.grain,
-        "→ " +
-          amountOf("grain", Math.max(0, state.grain - eaten + (state.season === 2 ? forecastHarvest() : 0))),
-        state.grain - eaten + (state.season === 2 ? forecastHarvest() : 0) < 8,
-      ],
-      ["Stone", Math.floor(state.stone)],
-      ["Gold", state.gold],
-      ["Wine", state.wine],
-      ["Hands", state.people, extra ? headcount() + " + " + extra + "00" : String(headcount())],
-    ].map(([label, value, hint, low]) => {
-      const box = make("div", low ? "low" : "");
-      const paragraph = make("p");
-      paragraph.append(
-        make(
-          "i",
-          "hg",
-          {
-            Grain: "𓇢",
-            Stone: "𓊌",
-            Gold: "𓋞",
-            Wine: "𓇭",
-            Hands: "𓀀",
-          }[label],
-        ),
-        make("b", "", label === "Hands" ? hint : amountOf(label.toLowerCase(), value)),
-      );
-      box.append(
-        paragraph,
-        make(
-          "span",
-          "",
-          label === "Hands" ? "Workers" : unitOf(label.toLowerCase()) + (hint ? " " + hint : ""),
-        ),
-      );
-      return box;
+    storeItem(
+      "grain",
+      state.grain,
+      `${amountOf("grain", state.grain)} sacks of grain, and about ${amountOf("grain", grainLeft)} when this season is over. The coil of rope means a hundred sacks.`,
+      grainLeft < 8,
+    ),
+    ...["stone", "gold", "wine"].map((thing) => {
+      const amount = Math.floor(state[thing]);
+      return storeItem(thing, amount, `${amountOf(thing, amount)} ${unitOf(thing)} of ${thing}`);
     }),
+    storeItem(
+      "workers",
+      extra ? headcount() + " + " + extra + "00" : headcount(),
+      extra ? "Workers, and those who are only here for this season" : "Workers",
+    ),
   );
   const away = state.away && state.away.king;
   refreshNextStep();

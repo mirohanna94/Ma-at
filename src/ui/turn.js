@@ -9,7 +9,7 @@ import { state } from "../rules/state.js";
 import { workResult } from "../rules/work.js";
 import { createSenetTable } from "../senet/table.js";
 import { sound } from "../sound/music.js";
-import { amountOf } from "../text/amounts.js";
+import { amountOf, COIL, hundredsOfSacks } from "../text/amounts.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
@@ -108,7 +108,13 @@ export function setUpTurnButtons() {
         const float = make("div", "float");
         float.append(
           gain.u === "%" ? "" : make("i", "hg", YIELD_GLYPHS[gain.u]),
-          "+" + (gain.u === "%" ? gain.v + "%" : amountOf(gain.u, gain.v)),
+          "+" +
+            (gain.u === "%"
+              ? gain.v + "%"
+              : gain.u === "grain"
+                ? hundredsOfSacks(gain.v)
+                : amountOf(gain.u, gain.v)),
+          gain.u === "grain" ? make("i", "hg coil", COIL) : "",
         );
         float.style.left =
           (hidden ? screenWidth / 2 + (resultIndex - 2) * 70 : bounds.x + bounds.width / 2) + "px";
