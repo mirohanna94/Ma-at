@@ -1,5 +1,14 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
 import { clamp } from "../lib/maths.js";
+import {
+  crewsAt,
+  crewsCount,
+  crewsDifference,
+  crewsWorking,
+  handsInTheFields,
+  hasCrews,
+  MARCHING,
+} from "./city-crews.js";
 import { crewBonus } from "./crews.js";
 import { landYield } from "./farmland.js";
 import { mineGold, mineGrain } from "./mine.js";
@@ -19,11 +28,13 @@ export function crewCost(place) {
   return CREW_GRAIN[place] + (place === "mine" ? mineGrain(there + CREW_HUNDREDS) - mineGrain(there) : 0);
 }
 
+// Papyrus makers write down who ate what, so less of it goes missing wherever they are.
 export const crewsEat = () =>
-  Object.entries(state.hire || {}).reduce((sum, [place, count]) => sum + count * CREW_GRAIN[place], 0) +
-  mineGrain(state.at.mine || 0);
-
-const crews = () => Object.values(state.hire || {}).reduce((sum, count) => sum + count, 0);
+  Object.keys(CREW_GRAIN).reduce(
+    (sum, place) => sum + crewsAt(place) * CREW_GRAIN[place] - (crewsCount(place) ? COUNTED : 0),
+    0,
+  ) + mineGrain(state.at.mine || 0);
+const COUNTED = 2;
 
 export const FIELDS = ["delta", "middle", "thebes"];
 
@@ -40,24 +51,13 @@ export function shortHandedPlace() {
   return state.at[state.shortAt] ? state.shortAt : busiestPlace();
 }
 
-// A crew that asked for more food this season and didn't get it.
-export const HUNGRY_CREW_LESS = 25; // in a hundred
-export const hungryCrewAt = (place) =>
-  !!(
-    state.hungryCrew &&
-    state.hungryCrew.place === place &&
-    state.hungryCrew.turn === state.turn &&
-    state.hire &&
-    state.hire[place]
-  );
-
 // How many hundreds a place really has working. If 10 of a hundred are dead, that hundred does 10% less.
 export function handsAt(place) {
   const hands = state.at[place] || 0;
   const missing =
     (place === shortHandedPlace() ? state.short : 0) +
-    (place === busiestPlace() ? Math.min(hands, state.called || 0) * TOWNSPEOPLE_LESS : 0) +
-    (hungryCrewAt(place) ? CREW_HUNDREDS * HUNGRY_CREW_LESS : 0);
+    (place === busiestPlace() ? Math.min(hands, state.called || 0) * TOWNSPEOPLE_LESS : 0) -
+    crewsDifference(place) * CREW_HUNDREDS * 100;
   return Math.max(0, Math.round(hands * 100 - missing) / 100);
 }
 
@@ -80,18 +80,13 @@ export function shortHandedText() {
   return `One hundred here is ${state.short} people short, and does ${state.short}% less`;
 }
 
-// Crews who marched with the army are fed and paid as soldiers, and aren't missing from the farms. See marchOut in war.js.
-export const farmersAway = () => (state.away ? state.away.n - (state.away.crews || 0) * CREW_HUNDREDS : 0);
-
-// A crew's work has ended there, or only `most` of them may stay.
-export function crewsLeave(place, most = 0) {
-  if (state.hire && state.hire[place] > most) {
-    state.hire[place] = most;
-  }
-}
+// Crews who marched with the army aren't missing from the farms. See marchOut in war.js.
+export const farmersAway = () => (state.away ? state.away.n - crewsAt(MARCHING) * CREW_HUNDREDS : 0);
 
 export function workersAtHome() {
-  return state.people + state.guests + (state.called || 0) + crews() * CREW_HUNDREDS - farmersAway();
+  return (
+    state.people + state.guests + (state.called || 0) + crewsWorking().length * CREW_HUNDREDS - farmersAway()
+  );
 }
 
 export function kindOfWork(place) {
@@ -136,7 +131,7 @@ export function fitWorkers() {
     spare--;
   }
   // Where the pharaoh hires crews, farmers with nothing to do stay at home.
-  while (!state.hire && spare < workersAtHome()) {
+  while (!hasCrews() && spare < workersAtHome()) {
     const field = FIELDS.find((field2) => state.at[field2] < WORKPLACES[field2].cap) || "canals";
     state.at[field]++;
     spare++;
@@ -146,9 +141,9 @@ export function fitWorkers() {
 export function grainEaten() {
   const share = state.season === 0 ? 0.5 : 1;
   const where = state.at;
-  const hired = crews() * CREW_HUNDREDS;
-  const atMine = ((state.hire && state.hire.mine) || 0) * CREW_HUNDREDS;
-  const atVines = ((state.hire && state.hire.vines) || 0) * CREW_HUNDREDS;
+  const hired = crewsWorking().length * CREW_HUNDREDS;
+  const atMine = crewsAt("mine") * CREW_HUNDREDS;
+  const atVines = crewsAt("vines") * CREW_HUNDREDS;
   const hardWork =
     where.site + where.quarry + where.canals + where.old + where.barracks - (hired - atMine - atVines);
   return Math.round(
@@ -179,6 +174,7 @@ export function harvestByField() {
       floodYield() *
         landYield(field) *
         workRate(field) *
+        handsInTheFields() *
         (planted * 3.15 + Math.min(handsAt(field), planted) * 2.45),
     );
   }
@@ -200,7 +196,7 @@ export function workResult(place, hands = handsAt(place)) {
     if (flooding) {
       return result(0, "", "Underwater, no work");
     }
-    const yield2 = floodYield() * landYield(place) * workRate(place);
+    const yield2 = floodYield() * landYield(place) * workRate(place) * handsInTheFields();
     const planted = state.planted[place] || 0;
     return state.season === 1
       ? result(Math.round(yield2 * hands * 5.6), "grain", "at harvest")

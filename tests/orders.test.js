@@ -9,7 +9,6 @@ const { newGame } = await import("../src/rules/new-game.js");
 const {
   changeCrews,
   crewPlacesNow,
-  crewsAt,
   crewsCarryOn,
   crewsHired,
   estimateText,
@@ -24,13 +23,20 @@ const { teachChildren } = await import("../src/rules/teachers.js");
 const { crewBonus, crewComesHome } = await import("../src/rules/crews.js");
 const { landYield } = await import("../src/rules/farmland.js");
 const { foremanAsks } = await import("../src/rules/hungry-crews.js");
-const { CREW_GRAIN, handsAt, hungryCrewAt, crewCost, forecastHarvest, grainEaten, stoneFrom } =
+const { CREW_GRAIN, handsAt, crewCost, forecastHarvest, grainEaten, stoneFrom } =
   await import("../src/rules/work.js");
 const { TOWN_CRAFTS } = await import("../src/text/orders.js");
 const { closeVineyards } = await import("../src/rules/king.js");
-const { crewsLeave, workersAtHome } = await import("../src/rules/work.js");
+const { cityCrews, crewsAt, crewsOf, hungryCrewAt, MARCHING } = await import("../src/rules/city-crews.js");
+const { workersAtHome } = await import("../src/rules/work.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
+
+// Crews who are neither good nor bad at anything, so that only their number counts.
+function ordinaryCrews() {
+  now().cityCrews = null;
+  cityCrews();
+}
 
 const lesson = () => now().q.findLast((scene) => scene.kind === "learn");
 
@@ -51,7 +57,7 @@ function learn(craft, seasons = 6) {
 test("harder work costs more, and each crew at the gold mine costs more than the last", () => {
   newGame();
   beginTowns();
-  now().hire = {};
+  ordinaryCrews();
   placeEveryone();
   const costs = ["canals", "barracks", "quarry", "site", "mine"].map(crewCost);
   assert.deepEqual(costs, [2, 3, 4, 5, 6]);
@@ -67,7 +73,7 @@ test("a normal flood feeds a building and a smaller job all year, and a great on
     newGame();
     beginTowns();
     now().flood = flood;
-    now().hire = {};
+    ordinaryCrews();
     let eaten = 0;
     for (const season of [0, 1, 2]) {
       now().season = season;
@@ -90,7 +96,7 @@ test("a crew costs grain, and leaves the farmers where they were", () => {
   beginTowns();
   for (const season of [0, 1, 2]) {
     now().season = season;
-    now().hire = {};
+    ordinaryCrews();
     placeEveryone();
     const { at } = now();
     const before = { ...at };
@@ -108,10 +114,10 @@ test("a crew that runs out of food can be fed, left hungry or sent home", () => 
   const ask = (index) => {
     newGame();
     beginTowns();
-    now().hire = {};
+    ordinaryCrews();
     now().season = 1;
     changeCrews("quarry", 1);
-    return foremanAsks("quarry").opts[index].f();
+    return foremanAsks(crewsOf("quarry")[0]).opts[index].f();
   };
   ask(0);
   assert.equal(now().grain, 50);
@@ -119,9 +125,9 @@ test("a crew that runs out of food can be fed, left hungry or sent home", () => 
 
   ask(1);
   assert.equal(now().grain, 52);
-  assert.equal(handsAt("quarry"), now().at.quarry - 0.5);
+  const hungry = handsAt("quarry");
   now().turn++;
-  assert.equal(handsAt("quarry"), now().at.quarry);
+  assert.ok(hungry < handsAt("quarry") - 0.4);
 
   ask(2);
   assert.equal(crewsAt("quarry"), 0);
@@ -162,6 +168,10 @@ test("Memphis's children grow up in two years, and faster if the pharaoh visits 
   assert.equal(townLevel("masons"), 0);
   learnOn(1);
   assert.equal(townLevel("masons"), 1);
+  assert.ok(crewBonus("site") < 1.5); // the masons are at home
+  now().site = { type: "temple", at: "karnak", p: 0, c: 19 };
+  changeCrews("site", 1);
+  assert.equal(crewsOf("site")[0].city, 1);
   assert.equal(crewBonus("site"), 1.5);
   assert.ok(now().people >= people);
 
@@ -214,7 +224,7 @@ test("a game without towns, such as an older save, is left alone", () => {
 
 test("the vineyards take a crew only while the vines grow and wine is allowed", () => {
   newGame();
-  now().hire = {};
+  ordinaryCrews();
   now().season = 0;
   assert.ok(!crewPlacesNow().includes("vines"));
   now().season = 1;
@@ -227,7 +237,7 @@ test("the vineyards take a crew only while the vines grow and wine is allowed", 
 
 test("a crew leaves the old temple once there is no stone left in it", () => {
   newGame();
-  now().hire = {};
+  ordinaryCrews();
   now().grain = 200;
   now().old = 10;
   changeCrews("old", 1);
@@ -237,14 +247,14 @@ test("a crew leaves the old temple once there is no stone left in it", () => {
   assert.equal(crewsAt("old"), 0);
 });
 
-test("hired soldiers who march aren't missing from the farms", () => {
+test("crews who march aren't missing from the farms", () => {
   newGame();
-  now().hire = {};
+  ordinaryCrews();
   placeEveryone();
   const farmers = workersAtHome();
   changeCrews("barracks", 2);
   const soldiers = now().at.barracks;
-  now().away = { n: soldiers, crews: 2, t: 2 };
-  crewsLeave("barracks");
+  now().away = { n: soldiers, t: 2 };
+  crewsOf("barracks").forEach((crew) => (crew.place = MARCHING));
   assert.equal(workersAtHome(), farmers - (soldiers - 4));
 });

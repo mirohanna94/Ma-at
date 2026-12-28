@@ -1,6 +1,6 @@
 # Towns that learn
 
-**Status:** being discussed. A small version, with Memphis only, is in a private test copy and is not approved for the game.
+**Status:** being discussed. Crews from the cities, and Memphis's children, are in a private test copy and are not approved for the game.
 Two parts are already liked: skilled people, and a town shaping what its next workers become.
 
 ## The problem
@@ -142,11 +142,48 @@ until it's gone. Hired soldiers who march to Kush leave the farms at full streng
 The crews are on the carved workers' menu from [Menus in stone](../menus-in-stone/), so the two go into the game together.
 The childhood lesson about workers explains that the towns eat first and the crews get what's left.
 
-### Being talked through before crews go in
+### Crews that come from a city
 
-A crew here comes from nowhere: it's 200 people with a job. The wish is for crews that come from a city, such as a Theban crew
-or an Edfu crew, and differ by what that city is good at. The suggestion, not settled, is that each has its own foreman and its
-own opinion of the pharaoh, and that its deaths are felt at home. How to raise an army waits for this too.
+Agreed in conversation, and built for the test copy. It waits for a yes before it goes into the game.
+
+What was asked for:
+
+- A crew belongs to a city and is good at what the city is good at. It has its own foreman and its own opinion of the pharaoh,
+  and its deaths are felt at home.
+- Each crew has a banner with its city's sign, so the player learns to recognise it.
+- The menu is one stone wall. You move the banners, not the men, into a pocket for each job. Any number can go to one job, even
+  people who are no good at it. "So be it" engraves them, and then you see the men walk to work on the map.
+- The banners that aren't sent stand in a bottom row carved like a field, because those people stay at home and farm.
+- Two crews from cities whose priests dislike each other fight. The first warning costs some of their work, and if nobody
+  separates them somebody dies. You can go there and find out what it's really about. Moving a crew because of it doesn't
+  look indecisive.
+- A bigger city has more crews, and a starving one loses a crew. Extra grain never makes a city grow faster.
+
+What we chose ourselves, and nobody has ruled on:
+
+- One crew for each city and two for Thebes at the start, a second at 24 houses and a third at 36.
+- The signs are the real signs of the old districts, and the cloth has the colour of the city's god.
+- Where a banner has left the field, the grain stands uncut.
+- Best at the work is 1.35 times an ordinary crew, close to it is 1.1, and everybody else is 0.85. Their opinion of the
+  pharaoh, their dead, hunger and a quarrel change that too.
+- Each crew away from home costs 2% of the harvest at planting and 2% at harvest. Nobody is missed during the flood. At 4%,
+  five crews made the harvest a fifth smaller, on top of what they ate, so nobody would have sent them.
+- Sitting at both fires costs a month at court. Whoever you send away thinks that you took the other side.
+
+| City          | Best at           | City         | Best at                  |
+| ------------- | ----------------- | ------------ | ------------------------ |
+| Bubastis      | Vineyards         | Sais         | Weaving, and light work  |
+| Memphis       | Building          | Abydos       | Carving stone            |
+| Herakleopolis | Canals            | Edfu         | Copper weapons, soldiers |
+| Hermopolis    | Counting supplies | Elephantine  | Granite                  |
+| Thebes        | Painted tombs     | Thebes again | Archers                  |
+
+**How often they fight.** In 60 whole games for each adviser with scenes answered at random (`node tools/crew-quarrels.mjs 60`),
+a reign that follows the general has 1.9 complaints, 0.7 torn banners and 0.4 deaths. Following the priest it's 0.35
+complaints, and following the vizier almost none, because he seldom sends two crews to the same place. So a quarrel is the
+price of putting everybody on one job. When two crews do dislike each other, a foreman nearly always comes within two months.
+
+**Not in it yet:** a festival that brings more children, guilds with leaders, foremen who bargain, and scouts.
 
 ### Two more examples
 

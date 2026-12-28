@@ -34,13 +34,3 @@ export const HUNGRY_ANSWERS = {
   sentHome:
     "They’ll be glad to see their families, Pharaoh, and I’ll be glad to see mine. The work will still be there if you want us back.",
 };
-
-export const FOREMAN = {
-  site: "Foreman of the builders",
-  quarry: "Foreman at the quarry",
-  old: "Foreman at the old temple",
-  canals: "Foreman on the canals",
-  vines: "Foreman of the vineyards",
-  barracks: "Captain of the recruits",
-  mine: "Foreman at the gold mine",
-};

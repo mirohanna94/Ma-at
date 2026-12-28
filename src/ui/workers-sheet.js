@@ -10,42 +10,24 @@ import {
   patienceLost,
   startChanging,
 } from "../rules/changed-orders.js";
-import {
-  adviserSays,
-  canAddCrew,
-  changeCrews,
-  crewPlacesNow,
-  crewResult,
-  crewsAt,
-  estimateText,
-  followOrdersFrom,
-  placeEveryone,
-  spareGrain,
-} from "../rules/orders.js";
+import { adviserSays, followOrdersFrom, placeEveryone, spareGrain } from "../rules/orders.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
-import {
-  crewCost,
-  hungryCrewAt,
-  MOST_TOWNSPEOPLE,
-  shortHandedPlace,
-  shortHandedText,
-} from "../rules/work.js";
+import { MOST_TOWNSPEOPLE } from "../rules/work.js";
 import { sound } from "../sound/music.js";
-import { COIL, hundredsOfSacks, inUnits } from "../text/amounts.js";
-import { CARVED, CHANGING, CREW_WORK, NEW_BUILDING } from "../text/orders.js";
-import { BUILDINGS } from "../text/places.js";
-import { carveWords, engraveOnly, makeStone } from "./big-stone.js";
+import { COIL, hundredsOfSacks } from "../text/amounts.js";
+import { CARVED, CHANGING, NEW_BUILDING } from "../text/orders.js";
+import { engraveOnly, makeStone } from "./big-stone.js";
 import { standingFigure } from "./court-wall.js";
 import { playerDid } from "./lesson-steps.js";
-import { refreshHud, yieldText } from "./hud.js";
+import { putDown, setUpWall, showWall } from "./banner-wall.js";
+import { refreshHud } from "./hud.js";
 import { personFor, say, TITLES } from "./people.js";
 import { saveGame } from "./saves.js";
 import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
 import { readyCourt } from "./wall-picture.js";
 
-const RED = [150, 40, 20];
 const TIME_TO_READ = 2600; // the carved numbers stay in view this long before the menu closes
 let closing = 0;
 
@@ -78,6 +60,7 @@ export function openWorkers() {
       return button;
     }),
   );
+  putDown();
   refreshWorkers(
     ordersGiven() ? CARVED : state.advice ? adviserSays(state.advice) : "These are your own orders.",
   );
@@ -97,78 +80,11 @@ export function refreshWorkers(text) {
   engraveOnly(byId("adv").querySelectorAll(".pick"), (name) => name.parentNode.dataset.w === advice);
   refreshPopulation();
   refreshSpareGrain(carved);
-  byId("rows").replaceChildren(...crewPlacesNow().map((place) => crewRow(place, carved)));
-  if (carved) {
-    [...byId("rows").children].forEach((row, index) => {
-      row.style.setProperty("--i", index);
-      carveWords(row.querySelector("b"), { rgb: RED, keep: 1.2, fat: 0.03, lit: 1 });
-    });
-  }
-}
-
-function workName(place) {
-  return place === "site" ? "Build " + BUILDINGS[state.site.type].n.replace(/^A/, "a") : CREW_WORK[place];
-}
-
-// What you'd see of it: the work itself, how good the people are, and who dies.
-function workDetails(place) {
-  if (!crewsAt(place)) {
-    return [];
-  }
-  const { result, crew, cost } = crewResult(place);
-  const done = place === "site" && result.t !== "No stone" ? estimateText() : yieldText(result);
-  const lines = [["", done || "Nothing yet"]];
-  if (crew) {
-    lines.push(["", crew]);
-  }
-  if (hungryCrewAt(place)) {
-    lines.push(["cost", "A hungry crew, a quarter less"]);
-  }
-  if (place === shortHandedPlace()) {
-    lines.push(["cost", shortHandedText()]);
-  }
-  if (cost) {
-    lines.push(["cost", inUnits(cost)]);
-  }
-  return lines;
-}
-
-function crewRow(place, carved) {
-  const row = make("div", "row");
-  const name = make("span", "", workName(place));
-  const price = make("em", "no");
-  price.append(...coils(crewCost(place)), crewsAt(place) ? " for one more crew" : " a season");
-  if (!carved) {
-    name.append(price); // what one more would cost only matters while there's still a choice
-  }
-  name.append(...workDetails(place).map(([kind, text]) => make("em", kind, text)));
-  if (carved) {
-    row.classList.toggle("nobody", !crewsAt(place));
-    row.append(name, make("b", "", String(crewsAt(place))));
-    return row;
-  }
-  const step = (sign, change, label, allowed) => {
-    const button = make("button", "", sign);
-    button.type = "button";
-    button.disabled = !allowed;
-    button.setAttribute("aria-label", `${label}: ${workName(place)}`);
-    button.onclick = () => {
-      changeCrews(place, change);
-      workersChanged();
-    };
-    return button;
-  };
-  row.append(
-    name,
-    step("−", -1, "One crew fewer", crewsAt(place) > 0),
-    make("b", "", String(crewsAt(place))),
-    step("+", 1, "One crew more", canAddCrew(place)),
-  );
-  return row;
+  showWall(carved);
 }
 
 // Grain is shown in hundreds of sacks, with a coil of rope for each hundred, as in the top corner.
-const coils = (grain) => [hundredsOfSacks(grain) + " ", make("i", "hg", COIL)];
+export const coils = (grain) => [hundredsOfSacks(grain) + " ", make("i", "hg", COIL)];
 
 // How much grain is spare once everybody has been fed until the next harvest.
 function refreshSpareGrain(carved) {
@@ -189,7 +105,7 @@ function refreshSpareGrain(carved) {
 function refreshButtons(carved) {
   const changing = changingOrders();
   byId("work").classList.toggle("given", carved);
-  byId("wtitle").textContent = carved ? "Your orders this season" : "Which crews will you feed?";
+  byId("wtitle").textContent = carved ? "Your orders this season" : "Where will your crews go?";
   byId("wsub").hidden = carved;
   byId("callup").hidden = carved && !state.called;
   byId("think").textContent = changing ? "Let them stand" : "I am still weighing this";
@@ -233,6 +149,10 @@ function workersChanged() {
 
 export function setUpWorkersSheet() {
   makeStone(byId("work"), "#wok, #think, #change");
+  setUpWall((text) => {
+    workersChanged();
+    byId("asay").textContent = text;
+  });
   byId("s1").onclick = async () => {
     sound.start();
     // The menu opens with the advisers already standing in it.
@@ -250,7 +170,7 @@ export function setUpWorkersSheet() {
     // The plus and minus signs are gone and the numbers are cut, so let the pharaoh see it.
     const sheet = byId("work");
     sheet.classList.add("settling");
-    byId("rows").scrollIntoView({ block: "center" });
+    byId("pockets").scrollIntoView({ block: "center" });
     clearTimeout(closing);
     if (state.childhood) {
       // His father is waiting to talk about it.

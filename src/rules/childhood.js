@@ -2,6 +2,7 @@
 // state of their own, which is never saved and is thrown away when the reign begins. Only what is in `state.childhood`
 // goes along: the boy's name, how his answers shaped him, and whether he liked Memphis.
 import { clamp } from "../lib/maths.js";
+import { cityCrews } from "./city-crews.js";
 import { makeKing } from "./king.js";
 import { newGame } from "./new-game.js";
 import { placeEveryone } from "./orders.js";
@@ -23,7 +24,6 @@ export function beginChildhood() {
     aud: 0,
     audM: 0,
     barge: 0,
-    hire: {}, // the crews are waiting to be told
     childhood: {
       n: name,
       age: FIRST_LESSON_AT,
@@ -35,6 +35,7 @@ export function beginChildhood() {
     },
   });
   state.king = { ...makeKing(FATHER, false, [1, 1, 1, 1, 1], 46, "heir"), left: 999 };
+  cityCrews(); // all at home, waiting to be told
   placeEveryone();
 }
 

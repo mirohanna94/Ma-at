@@ -1,10 +1,11 @@
 // The gold mine. There is no fixed limit on who can work there. The desert is the limit: all the food and water is
 // carried in, so past the first two hundred every hundred eats more than the last, and people start to die.
+import { crewsOf } from "./city-crews.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { peopleDie } from "./deaths.js";
 import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
-import { CREW_HUNDREDS, crewsLeave, fitWorkers } from "./work.js";
+import { CREW_HUNDREDS, fitWorkers } from "./work.js";
 import { WORKPLACES } from "../text/places.js";
 
 const SAFE = WORKPLACES.mine.safe;
@@ -65,7 +66,9 @@ function wordFromTheMine() {
         t: "Bring them back. Two hundred can stay, and no more.",
         f: () => {
           state.at.mine = Math.min(SAFE, state.at.mine);
-          crewsLeave("mine", SAFE / CREW_HUNDREDS);
+          crewsOf("mine")
+            .slice(SAFE / CREW_HUNDREDS)
+            .forEach((crew) => (crew.place = null));
           // By now everyone is home for the new season, so "the same as last time" must not send them out again.
           for (const plan of Object.values(state.last)) {
             plan.mine = Math.min(SAFE, plan.mine || 0);

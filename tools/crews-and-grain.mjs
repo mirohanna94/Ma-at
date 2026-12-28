@@ -7,6 +7,7 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 const { newGame } = await import("../src/rules/new-game.js");
 const { passSeason } = await import("../src/rules/season.js");
 const { beginTowns } = await import("../src/rules/towns.js");
+const { crewsWorking } = await import("../src/rules/city-crews.js");
 const { crewsCarryOn, followOrdersFrom, placeEveryone } = await import("../src/rules/orders.js");
 const { crewsAskForMore } = await import("../src/rules/hungry-crews.js");
 const { CREW_GRAIN, forecastHarvest, grainEaten } = await import("../src/rules/work.js");
@@ -48,7 +49,6 @@ const quiet = {};
 for (const flood of ["low", "fair", "good", "over"]) {
   newGame();
   beginTowns();
-  now().hire = {};
   now().flood = flood;
   let eaten = 0;
   for (const season of [0, 1, 2]) {
@@ -93,7 +93,7 @@ for (const adviser of ["nobody", "vizier", "priest", "general", "governor"]) {
         answerScenes();
       }
       // The crews in the harvest season and the two after it are fed by the same flood.
-      const crews = Object.values(now().hire || {}).reduce((sum, count) => sum + count, 0);
+      const crews = crewsWorking().length;
       if (now().season === 2) {
         byFlood[now().flood].push(crews);
       }

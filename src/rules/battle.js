@@ -3,8 +3,9 @@ import { clamp } from "../lib/maths.js";
 import { queueScene } from "./chronicle.js";
 import { state } from "./state.js";
 import { godOf } from "./temples.js";
+import { handsAt } from "./work.js";
 
-export function armyStrength(men = state.at.barracks) {
+export function armyStrength(men = handsAt("barracks")) {
   return clamp(
     Math.round(
       men * 0.45 +

@@ -3734,12 +3734,14 @@ canvas.signs {
     inset 3px 4px 0 #fff0cd,
     inset -4px -5px 0 #8a5a2c !important;
   padding: 18px 26px 16px !important;
+  width: min(880px, calc(100vw - 24px));
 }
 #work.bigstone .sub,
 #work.bigstone .x,
 #work.bigstone #callup,
-#work.bigstone .row em.no,
-#work.bigstone #adv small,
+#work.bigstone #adv small {
+  color: #5e3d1a;
+}
 #work.bigstone #adv {
   gap: 0;
 }
@@ -3768,8 +3770,7 @@ canvas.signs {
 #work.bigstone #wok,
 #work.bigstone #think,
 #work.bigstone #change,
-#work.bigstone #callup button,
-#work.bigstone .row button {
+#work.bigstone #callup button {
   box-shadow:
     inset 0 0 0 1.5px #9a622699,
     0 1px 0 #fff0cb90;
@@ -3800,23 +3801,9 @@ canvas.signs {
 #work.bigstone #adv button:nth-child(4) .pick::after {
   animation-delay: 1.5s;
 }
-#work.bigstone .row,
 #work.bigstone #callup {
   border-top: 1px solid #8a562680;
   box-shadow: inset 0 1px 0 #fff0cb80;
-}
-#work.bigstone .row {
-  padding-block: 5px;
-}
-#work.bigstone .row b {
-  color: #8c2a14;
-  font-size: 22px;
-}
-#work.bigstone .row button {
-  width: 42px;
-  border-radius: 50%;
-  background: none;
-  color: #8c2a14;
 }
 #work.bigstone #callup button {
   border-radius: 24px;
@@ -3844,23 +3831,6 @@ canvas.signs {
   font-size: 17px;
   font-weight: 700;
 }
-#work.bigstone.given .row {
-  grid-template-columns: 1fr 3em;
-}
-#work.bigstone.given .row b {
-  font-size: 34px;
-  line-height: 1;
-}
-#work.bigstone.given .row b span {
-  font-size: inherit;
-  line-height: inherit;
-}
-#work.bigstone.given .row.nobody em {
-  display: none;
-}
-#work.bigstone.given .row.nobody {
-  opacity: 0.5;
-}
 #work.bigstone.given #souls,
 #work.bigstone.given #callup .r,
 #work.bigstone.settling .wf {
@@ -3878,17 +3848,12 @@ canvas.signs {
 #work.bigstone.given #adv button[aria-pressed="false"] {
   opacity: 0.5;
 }
-#work.bigstone.settling .row b {
-  animation: cut-in 0.5s ease-out both;
-  animation-delay: calc(var(--i) * 0.11s);
-}
 @keyframes cut-in {
   from {
     opacity: 0;
     transform: scale(1.5);
   }
 }
-#work.bigstone .row button:hover:not(:disabled),
 #work.bigstone #callup button:hover:not(:disabled),
 #work.bigstone #think:hover,
 #work.bigstone #change:hover,
@@ -3901,7 +3866,237 @@ canvas.signs {
   background: #e8bf85;
   box-shadow: 0 -8px 10px -4px #e8bf85;
 }
+/* The wall of banners: a hollow in the stone for each job, and the field at the bottom where everybody else farms. */
+#work.bigstone #spare {
+  margin: 2px 0 10px;
+}
+#pockets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.pocket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 146px;
+  padding: 8px 8px 6px;
+  border-radius: 6px;
+  background: #b9793f4d;
+  box-shadow:
+    inset 3px 4px 7px #6d3f1a99,
+    inset -1px -2px 0 #fff0cb99;
+  color: #4a2d12;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.pocket h4 {
+  margin: 0;
+  font-size: 15.5px;
+}
+.pocket small {
+  font-size: 13.5px;
+  color: #5e3d1a;
+}
+.pocket small.gain {
+  color: #1d5a35;
+}
+.pocket small.cost {
+  color: #9c2410;
+}
+.pocket .stand {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  min-height: 62px;
+}
+#work.choosing .pocket,
+#work.choosing #field {
+  cursor: pointer;
+  outline: 2px dashed #8c2a1466;
+  outline-offset: -3px;
+}
+#work.choosing .pocket.suits {
+  outline: 2px solid #1d5a35aa;
+}
+#work .over {
+  background-color: #ffe9a88c;
+}
+.banner {
+  position: relative;
+  flex: 0 0 auto;
+  width: 80px;
+  padding: 2px 0;
+  border-radius: 6px;
+  background: none;
+  text-align: center;
+  color: #8c2a14;
+  font-size: 13px;
+  line-height: 1.1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.banner .emblem {
+  display: block;
+  position: relative;
+  height: 70px;
+  font:
+    56px/62px Glyph,
+    serif;
+}
+/* The cloth hangs from the crosspiece in the colour of the city's god, so it changes when the city turns to another. */
+.banner .cloth {
+  position: absolute;
+  left: calc(50% + 17px);
+  top: 41px;
+  width: 11px;
+  height: 27px;
+  z-index: 1;
+  background: var(--god);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  box-shadow: inset 2px 0 0 #ffffff40;
+  opacity: 0.9;
+}
+.banner em {
+  display: block;
+  font-style: normal;
+  font-size: 11.5px;
+  color: #5e3d1a;
+}
+.banner:hover {
+  background: #fff0cb66;
+}
+.banner[aria-pressed="true"] {
+  background: #ffe9a8;
+  box-shadow: 0 3px 8px #6d3f1a80;
+  transform: translateY(-3px);
+}
+.banner.lifted {
+  opacity: 0.25;
+}
+.banner.flying {
+  position: fixed;
+  z-index: 60;
+  margin: 0;
+  pointer-events: none;
+  transform: rotate(-4deg) scale(1.12);
+  filter: drop-shadow(0 6px 5px #4a2d1280);
+}
+#field {
+  position: relative;
+  margin-top: 12px;
+  padding: 8px 8px 4px;
+  border-radius: 6px;
+  background: #d9a45c73;
+  box-shadow:
+    inset 3px 4px 7px #6d3f1a80,
+    inset -1px -2px 0 #fff0cb99;
+}
+#field > p {
+  margin: 0 2px 2px;
+  font-size: 15px;
+  line-height: 1.25;
+  color: #4a2d12;
+}
+#field .stand {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+}
+#field .plot {
+  position: relative;
+  min-height: 116px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 20px;
+}
+/* Carved wheat: a dark cut with a light edge below it. */
+#field .plot::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 21px;
+  background: url("./images/carved-wheat.svg") 0 100% / 35px 21px repeat-x;
+  opacity: 0.75;
+  pointer-events: none;
+}
+#field .plot.left::before {
+  height: 62px;
+  background-size: 35px 62px;
+  opacity: 0.5;
+}
+#field .plot.left {
+  align-items: flex-start;
+  padding-top: 26px;
+  color: #5e3d1ab0;
+  font-size: 11px;
+}
+#field.bare .plot::before {
+  height: 8px;
+  background: repeating-linear-gradient(100deg, #8a562680 0 2px, transparent 2px 9px);
+}
+#field.water .plot::before {
+  height: 14px;
+  background: url("./images/carved-water.svg") 0 100% / 28px 14px repeat-x;
+  opacity: 0.7;
+}
+#work.given .pocket.nobody {
+  display: none;
+}
+#work.given .pocket .emblem {
+  color: transparent;
+}
+#work.given .banner {
+  cursor: default;
+  background: none;
+}
+#work.settling .pocket .banner {
+  animation: cut-in 0.5s ease-out both;
+  animation-delay: calc(var(--i) * 0.14s);
+}
 @media (max-width: 760px) {
+  #pockets {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .pocket {
+    min-height: 112px;
+    padding: 6px 5px 4px;
+    font-size: 14px;
+  }
+  .pocket h4 {
+    font-size: 14.5px;
+  }
+  .banner {
+    width: 62px;
+    font-size: 11.5px;
+  }
+  .banner .emblem {
+    height: 62px;
+    font-size: 47px;
+    line-height: 54px;
+  }
+  .banner .cloth {
+    left: calc(50% + 14px);
+    top: 36px;
+    height: 23px;
+  }
+  #field .stand {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #field .plot {
+    min-height: 104px;
+  }
+  #field .banner,
+  #field .plot.left {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
   #work.bigstone {
     --stand: 76px;
     padding: 16px 16px 14px !important;

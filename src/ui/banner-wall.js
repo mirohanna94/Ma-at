@@ -1,0 +1,281 @@
+// The wall in the workers' menu. Every crew is a banner with the sign of its city. They all stand in the field at the
+// bottom, where people farm, and the pharaoh moves them into the hollows above it, one for each job. A banner can be
+// dragged, or tapped and then the place tapped.
+import { byId, make } from "../lib/dom.js";
+import {
+  cityCrews,
+  cityName,
+  crewsAt,
+  crewsOf,
+  FULL_CREW,
+  hungryCrewAt,
+  MARCHING,
+  skillAt,
+  tradeOf,
+} from "../rules/city-crews.js";
+import { crewPlacesNow, crewResult, estimateText, harvestLost, sendCrew } from "../rules/orders.js";
+import { quarrelAt } from "../rules/quarrels.js";
+import { state } from "../rules/state.js";
+import { crewCost, shortHandedPlace, shortHandedText } from "../rules/work.js";
+import { homeOfGod } from "../gods/faith.js";
+import { sound } from "../sound/music.js";
+import { inUnits } from "../text/amounts.js";
+import { CITIES } from "../text/cities.js";
+import { EMBLEMS, FIELD, FOREMAN_SAYS, OPINIONS, PICK_A_PLACE, SHORT_OF_PEOPLE } from "../text/city-crews.js";
+import { CREW_WORK } from "../text/orders.js";
+import { BUILDINGS } from "../text/places.js";
+import { carveText } from "./carving.js";
+import { yieldText } from "./hud.js";
+import { coils } from "./workers-sheet.js";
+
+const RED = [150, 40, 20];
+const FAR_ENOUGH = 7; // pixels before a press becomes a drag
+const NEAR_THE_EDGE = 70;
+
+let picked = null; // the crew whose banner is in the pharaoh's hand
+let afterMove = () => {};
+
+const nameOf = (place) =>
+  place === "site" ? "Build " + BUILDINGS[state.site.type].n.replace(/^A/, "a") : CREW_WORK[place];
+const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
+
+export function putDown() {
+  picked = null;
+}
+
+export function showWall(carved) {
+  if (carved) {
+    picked = null;
+  }
+  let count = 0;
+  const banners = (crews) => crews.map((crew) => banner(crew, carved, count++));
+  byId("work").classList.toggle("choosing", !!picked);
+  byId("pockets").replaceChildren(
+    ...crewPlacesNow().map((place) => pocket(place, banners(crewsOf(place)), carved)),
+  );
+  showField(carved);
+  if (carved) {
+    for (const emblem of byId("pockets").querySelectorAll(".emblem")) {
+      carveText(emblem, { rgb: RED, keep: 1.2, fat: 0.02, lit: 1, mid: true });
+    }
+  }
+}
+
+function banner(crew, carved, index) {
+  const { n, best } = tradeOf(crew);
+  const button = make("button", "banner stays");
+  button.type = "button";
+  button.dataset.crew = crew.id;
+  button.disabled = carved;
+  button.style.setProperty("--i", index);
+  button.style.setProperty("--god", CITIES[homeOfGod(crew.city)].flag);
+  button.setAttribute("aria-pressed", String(picked === crew));
+  button.setAttribute("aria-label", `${cityName(crew)}, ${n}`);
+  button.append(make("i", "cloth"), make("span", "emblem", EMBLEMS[CITIES[crew.city].id]), cityName(crew));
+  // Two crews of one city can have different trades.
+  const twins = cityCrews().filter((other) => other.city === crew.city);
+  if (twins.some((other) => tradeOf(other).n !== n)) {
+    button.append(make("em", "", n));
+  }
+  button.title = best ? tradeOf(crew).note : "";
+  return button;
+}
+
+function pocket(place, banners, carved) {
+  const box = make("div", "pocket");
+  box.dataset.place = place;
+  box.classList.toggle("nobody", !banners.length);
+  box.classList.toggle("suits", !!picked && skillAt(picked, place) === "best");
+  const price = make("small", "price");
+  if (!carved) {
+    price.append(...coils(crewCost(place)), banners.length ? " for one more" : " a season");
+  }
+  const stand = make("div", "stand");
+  stand.append(...banners);
+  box.append(make("h4", "", nameOf(place)), price, stand, ...whatComesOfIt(place));
+  return box;
+}
+
+// What you'd see of it: the work itself, how good the people are, and who dies.
+function whatComesOfIt(place) {
+  if (!crewsAt(place)) {
+    return [];
+  }
+  const { result, cost } = crewResult(place);
+  const done = place === "site" && result.t !== "No stone" ? estimateText() : yieldText(result);
+  const lines = [make("small", "gain", done || "Nothing yet")];
+  if (quarrelAt(place)) {
+    lines.push(make("small", "cost", "Two of these crews are fighting"));
+  }
+  if (hungryCrewAt(place)) {
+    lines.push(make("small", "cost", "One crew is hungry"));
+  }
+  if (place === shortHandedPlace()) {
+    lines.push(make("small", "cost", shortHandedText()));
+  }
+  if (cost) {
+    lines.push(make("small", "cost", inUnits(cost)));
+  }
+  return lines;
+}
+
+// Where a banner has been taken out, the wheat is left standing.
+function showField(carved) {
+  const field = byId("field");
+  const crews = cityCrews().filter((crew) => !state.cities[crew.city].held);
+  const atHome = crews.filter((crew) => !crew.place);
+  field.dataset.place = "";
+  field.className = [!atHome.length && "bare", state.season === 0 && "water"].filter(Boolean).join(" ");
+  const stand = make("div", "stand");
+  stand.append(
+    ...crews.map((crew, index) => {
+      const plot = make("div", "plot" + (crew.place ? " left" : ""));
+      plot.append(crew.place ? cityName(crew) : banner(crew, carved, index));
+      return plot;
+    }),
+  );
+  const words = make("p", "", "");
+  words.append(make("b", "", FIELD.title), ". ");
+  const lost = harvestLost();
+  if (state.season === 0) {
+    words.append(FIELD.water);
+  } else {
+    if (!atHome.length) {
+      words.append(FIELD.empty + " ");
+    }
+    if (lost) {
+      words.append("The harvest will be ", ...coils(lost), " smaller without the ones who have left.");
+    }
+  }
+  field.replaceChildren(words, stand);
+}
+
+// Who they are, in the words of somebody at court. The pharaoh never sees a number for what they think.
+function aboutCrew(crew) {
+  const { n, note } = tradeOf(crew);
+  const missing = Math.round((FULL_CREW - crew.men) / 10) * 10;
+  return [
+    `The ${n} of ${cityName(crew)}. ${note}.`,
+    fill(OPINIONS.find(([below]) => crew.love < below)[1], { n: crew.foreman.n }),
+    missing ? fill(SHORT_OF_PEOPLE, { dead: missing }) : "",
+    PICK_A_PLACE,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function whatHeSays(crew, place, index) {
+  const { n } = tradeOf(crew);
+  const skill = place && skillAt(crew, place);
+  const words = !place
+    ? FOREMAN_SAYS.home
+    : crew.love < 30
+      ? FOREMAN_SAYS.unhappy
+      : skill === "other"
+        ? fill(FOREMAN_SAYS.other[place], { trade: n })
+        : FOREMAN_SAYS[skill][index % 2];
+  return `${crew.foreman.n} of ${cityName(crew)}: “${words}”`;
+}
+
+function moveTo(crew, place) {
+  picked = null;
+  if ((crew.place || "") === place) {
+    afterMove(aboutCrew(crew).replace(PICK_A_PLACE, "").trim());
+    return;
+  }
+  sendCrew(crew, place || null);
+  sound.sfx("drop");
+  afterMove(whatHeSays(crew, place, state.turn + crew.id));
+}
+
+const crewOfButton = (button) => cityCrews().find((crew) => crew.id === +button.dataset.crew);
+const placeUnder = (x, y) => document.elementFromPoint(x, y)?.closest("[data-place]");
+
+// `changed` is told what to say each time something has moved.
+export function setUpWall(changed) {
+  afterMove = changed;
+  const wall = byId("work");
+
+  wall.addEventListener("click", (event) => {
+    if (wall.classList.contains("given")) {
+      return;
+    }
+    const button = event.target.closest(".banner");
+    const place = event.target.closest("[data-place]");
+    if (button && !picked) {
+      const crew = crewOfButton(button);
+      if (crew.place !== MARCHING) {
+        picked = crew;
+        changed(aboutCrew(crew));
+      }
+    } else if (picked && place) {
+      moveTo(picked, place.dataset.place);
+    }
+  });
+
+  wall.addEventListener("pointerdown", (event) => {
+    const button = event.target.closest(".banner");
+    if (!button || button.disabled || event.button) {
+      return;
+    }
+    const crew = crewOfButton(button);
+    const { width, height, left, top } = button.getBoundingClientRect();
+    let flying = null;
+    let over = null;
+    let scrolling = 0;
+    const move = ({ clientX: x, clientY: y, pointerId }) => {
+      if (pointerId !== event.pointerId) {
+        return;
+      }
+      if (!flying) {
+        if (Math.hypot(x - event.clientX, y - event.clientY) < FAR_ENOUGH || crew.place === MARCHING) {
+          return;
+        }
+        flying = button.cloneNode(true);
+        flying.classList.add("flying");
+        flying.style.width = width + "px";
+        flying.style.height = height + "px";
+        document.body.append(flying);
+        button.classList.add("lifted");
+        picked = null;
+        sound.sfx("pick");
+      }
+      flying.style.left = left + x - event.clientX + "px";
+      flying.style.top = top + y - event.clientY + "px";
+      over?.classList.remove("over");
+      over = placeUnder(x, y);
+      over?.classList.add("over");
+      // On a phone the hollows may be further up than the screen shows.
+      const { top: edge, bottom } = wall.getBoundingClientRect();
+      scrolling = y < edge + NEAR_THE_EDGE ? -9 : y > bottom - NEAR_THE_EDGE ? 9 : 0;
+    };
+    const scroll = setInterval(() => scrolling && wall.scrollBy(0, scrolling), 16);
+    const finish = ({ type, pointerId }) => {
+      if (pointerId !== event.pointerId) {
+        return;
+      }
+      clearInterval(scroll);
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", finish);
+      removeEventListener("pointercancel", finish);
+      if (!flying) {
+        return;
+      }
+      flying.remove();
+      button.classList.remove("lifted");
+      over?.classList.remove("over");
+      // The click that ends a drag isn't a tap.
+      const swallow = (click) => click.stopPropagation();
+      wall.addEventListener("click", swallow, true);
+      setTimeout(() => {
+        wall.removeEventListener("click", swallow, true);
+        if (over && type === "pointerup") {
+          moveTo(crew, over.dataset.place);
+        }
+      });
+    };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", finish);
+    addEventListener("pointercancel", finish);
+  });
+}

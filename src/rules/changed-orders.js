@@ -25,13 +25,18 @@ export function patienceLost() {
   return Math.min(WORST, Math.floor(orders().doubt));
 }
 
-// A building begun since the orders were given is a good reason to change them.
-export const goodReason = () => !!state.site && orders().site !== undefined && orders().site !== siteNow();
+// A building begun since the orders were given is a good reason to change them, and so is news from a place of work.
+export const goodReason = () =>
+  orders().news === state.turn ||
+  (!!state.site && orders().site !== undefined && orders().site !== siteNow());
+
+// Something has happened there, so for this season nobody will call it wavering. It excuses one change.
+export const newsArrived = () => (orders().news = state.turn);
 
 export function startChanging() {
   orders().before = {
     at: { ...state.at },
-    hire: { ...state.hire },
+    crews: Object.fromEntries((state.cityCrews || []).map((crew) => [crew.id, crew.place])),
     called: state.called || 0,
     advice: state.advice,
     plan0: state.plan0,
@@ -43,14 +48,18 @@ export function letOrdersStand() {
   if (!changingOrders()) {
     return;
   }
-  const { at, hire, called, advice, plan0 } = state.orders.before;
-  Object.assign(state, { at, hire: hire || state.hire, called, advice, plan0 });
+  const { at, crews, called, advice, plan0 } = state.orders.before;
+  Object.assign(state, { at, called, advice, plan0 });
+  for (const crew of state.cityCrews || []) {
+    crew.place = crews?.[crew.id] ?? null;
+  }
   delete state.orders.before;
 }
 
 function isDifferent(before) {
   return (
     before.called !== (state.called || 0) ||
+    (state.cityCrews || []).some((crew) => crew.place !== (before.crews?.[crew.id] ?? null)) ||
     Object.keys(state.at).some((place) => state.at[place] !== (before.at[place] || 0))
   );
 }
@@ -77,6 +86,7 @@ export function giveOrders() {
     takenBack();
   }
   delete state.orders.before;
+  delete state.orders.news;
   state.orders.site = siteNow();
   state.put = state.turn;
 }

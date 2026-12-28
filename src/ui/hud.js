@@ -317,9 +317,9 @@ function refreshNextStep() {
       ? "You’re ill. The doctor is waiting to see you."
       : next === "s1"
         ? [
-            "The fields are under water. Which crews will you feed this season?",
-            "The farmers are planting. Which crews will you feed this season?",
-            "The farmers are bringing the harvest in. Which crews will you feed?",
+            "The fields are under water. Where will your crews go this season?",
+            "The farmers are planting. Where will your crews go this season?",
+            "The farmers are bringing the harvest in. Where will your crews go?",
           ][season]
         : next === "s2"
           ? state.turn === 0

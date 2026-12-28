@@ -5,6 +5,7 @@ import { buildingSpot, diggingCity } from "../art/show-state.js";
 import { lerp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { crewsAt } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
 import {
   facingBarge,
@@ -14,6 +15,14 @@ import {
   watchingPose,
 } from "./barge-watchers.js";
 import { besideBarge, drawFerry, finishFerries, placeOnFerry, startFerries } from "./ferries.js";
+import {
+  crewIsHome,
+  crewsOnTheMap,
+  drawBanners,
+  GROUPS_IN_A_CREW,
+  homeSpot,
+  stepAlongRiver,
+} from "./crew-banners.js";
 import { turnBetween } from "./noticing.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
 import { drawPerson, drawThing, finishPeople, roomForMore, startPeople } from "./skeleton.js";
@@ -143,6 +152,29 @@ function standingSpot(place, group, member) {
   ];
 }
 
+// Every hundred people who are drawn: the farmers and everybody else without a banner first, and then the crews.
+function groupsAtWork(crews) {
+  const groups = [];
+  for (const place in state.at) {
+    const inCrews = crewsAt(place) * GROUPS_IN_A_CREW;
+    let i = 0;
+    for (; i < state.at[place] - inCrews; i++) {
+      groups.push({ place, i });
+    }
+    for (const crew of crews.filter((one) => one.place === place)) {
+      for (let part = 0; part < GROUPS_IN_A_CREW; part++) {
+        groups.push({ place, i: i++, crew, first: part * 3 });
+      }
+    }
+  }
+  for (const crew of crews.filter((one) => !one.place)) {
+    for (let part = 0; part < GROUPS_IN_A_CREW; part++) {
+      groups.push({ place: null, i: part, crew, first: part * 3 });
+    }
+  }
+  return groups;
+}
+
 export function startCrowd() {
   startPeople();
   startFerries();
@@ -153,117 +185,128 @@ export function animateWalkers(seconds, time) {
   const season = game.season;
   let walkerCount = 0;
   startFarmersCount();
-  for (const place in game.at) {
-    for (let i = 0; i < game.at[place]; i++) {
-      let ferry = null;
-      for (let j = 0; j < 3; j++) {
-        const walker =
-          walkers[walkerCount] ||
-          (walkers[walkerCount] = {
-            x: null,
-          });
-        walkerCount++;
-        let [goalX, goalZ, goalTurn] = standingSpot(place, i, j);
-        const farming = place === "delta" || place === "middle" || place === "thebes";
-        const bank = goalZ - riverZ(goalX);
-        // Somebody still crossing the river to a new field gets there first.
-        const across = walker.x != null && walker.z - riverZ(walker.x) > 0 !== bank > 0;
-        const called = farming && !across && farmersPlaceAtDock(goalX, bank, walkerCount);
-        if (called) {
-          [goalX, goalZ] = called;
-          walker.visiting = true;
-        }
-        if (walker.x == null) {
-          walker.x = goalX;
-          walker.z = goalZ;
-        }
-        if (
-          heldPeople.drop &&
-          heldPeople.drop.k === place &&
-          i >= game.at[place] - heldPeople.drop.n &&
-          !walker.d
-        ) {
-          walker.x = heldPeople.x + (goalX - workSpot(place).x) * 0.2;
-          walker.z = heldPeople.z;
-          walker.h = 1.1;
-        }
-        const dx = goalX - walker.x;
-        const dz = goalZ - walker.z;
-        const distance = Math.hypot(dx, dz);
-        const stride = Math.min(distance, seconds * (walker.visiting ? 3.3 : Math.max(3, distance * 2.4)));
-        if (distance > 0.02) {
-          walker.x += (dx / distance) * stride;
-          walker.z += (dz / distance) * stride;
-        }
-        walker.h = Math.max(0, (walker.h || 0) - seconds * 4.5);
-        const walking = distance > 0.12;
-        if (!walking && !called) {
-          walker.visiting = false;
-        }
-        const onRiver = Math.abs(walker.z - riverZ(walker.x)) < riverHalfWidth(walker.x) + 0.1;
-        if (j === 0 && walking && onRiver && !walker.h) {
-          ferry = { x: walker.x, z: besideBarge(walker.x, walker.z), heading: Math.atan2(dx, dz) };
-          drawFerry(ferry);
-        }
-        const [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
-        const work = workOf(place, j, season);
-        const beat = time * 3 + walkerCount * 1.7;
-        const watching = walking || ferry ? 0 : watchAmount(walker, seconds, walkerCount);
-        // Carriers stand still while they watch, and then go on from there.
-        walker.pace = (walker.pace ?? walkerCount * 1.7) + (watching ? 0 : seconds * 0.75);
-        let x = placeX;
-        let facing = goalTurn;
-        let pose;
-        if (ferry) {
-          facing = ferry.heading;
-          pose = jobPose("sit", beat);
-        } else if (walking) {
-          facing = Math.atan2(dx, dz);
-          pose = walkPose(time * 13 + walkerCount * 1.7, 1, work.carries || TOOL_ON_THE_ROAD[work]);
-        } else if (work.carries) {
-          const pace = walker.pace;
-          const speed = Math.cos(pace);
-          const travelled = Math.sin(pace) * PACE_LENGTH;
-          x += travelled;
-          facing = Math.PI * 0.5 * Math.tanh(speed * 4);
-          pose = walkPose(
-            (Math.sign(speed) * travelled) / (STRIDE * PERSON_SIZE),
-            Math.min(1, Math.abs(speed) * 2.5),
-            work.carries,
-            beat,
-          );
-        } else {
-          pose = jobPose(work, place === "barracks" ? time : beat);
-        }
-        const size = PERSON_SIZE * (0.96 + 0.08 * ((walkerCount * 0.37) % 1));
-        if (watching) {
-          // The stone they were working on stays where it is while they turn.
-          const left = groundThing(pose);
-          if (left) {
-            stamp.position.set(x, 0.07, walker.z);
-            stamp.rotation.set(0, facing, 0);
-            stamp.scale.setScalar(size);
-            stamp.updateMatrix();
-            drawThing(stamp.matrix, left);
-          }
-          pose = watchPose(
-            pose,
-            watchingPose(place === "barracks" ? 0 : walkerCount),
-            beat,
-            watching,
-            work.carries || TOOL_ON_THE_ROAD[work],
-          );
-          facing = turnBetween(facing, facingBarge(x, walker.z), watching);
-        }
-        stamp.position.set(x, 0.07 + walker.h, placeZ);
-        stamp.rotation.set(0, facing, 0);
-        stamp.scale.setScalar(size);
-        stamp.updateMatrix();
-        drawPerson(stamp.matrix, pose, place === "barracks" ? "bobbedHair" : hairOf(walkerCount));
+  const crews = crewsOnTheMap();
+  let ordinary = 0;
+  for (const group of groupsAtWork(crews)) {
+    const { place, i, crew } = group;
+    let ferry = null;
+    for (let j = 0; j < 3; j++) {
+      const list = crew ? crew.walkers : walkers;
+      const number = crew ? group.first + j : ordinary++;
+      const walker = list[number] || (list[number] = { x: null });
+      walkerCount++;
+      let [goalX, goalZ, goalTurn] = place ? standingSpot(place, i, j) : homeSpot(crew.crew, group.first + j);
+      if (crew && walker.x == null && !crew.arrived) {
+        [walker.x, walker.z] = homeSpot(crew.crew, group.first + j);
       }
+      const farming = place === "delta" || place === "middle" || place === "thebes";
+      const bank = goalZ - riverZ(goalX);
+      // Somebody still crossing the river to a new field gets there first.
+      const across = walker.x != null && walker.z - riverZ(walker.x) > 0 !== bank > 0;
+      const called = farming && !across && farmersPlaceAtDock(goalX, bank, walkerCount);
+      if (called) {
+        [goalX, goalZ] = called;
+        walker.visiting = true;
+      }
+      if (walker.x == null) {
+        walker.x = goalX;
+        walker.z = goalZ;
+      }
+      if (
+        heldPeople.drop &&
+        heldPeople.drop.k === place &&
+        i >= game.at[place] - heldPeople.drop.n &&
+        !walker.d
+      ) {
+        walker.x = heldPeople.x + (goalX - workSpot(place).x) * 0.2;
+        walker.z = heldPeople.z;
+        walker.h = 1.1;
+      }
+      const dx = goalX - walker.x;
+      const dz = goalZ - walker.z;
+      const distance = Math.hypot(dx, dz);
+      const stride = Math.min(distance, seconds * (walker.visiting ? 3.3 : Math.max(3, distance * 2.4)));
+      if (crew && stepAlongRiver(walker, goalX, goalZ, seconds)) {
+        // still on the road
+      } else if (distance > 0.02) {
+        walker.x += (dx / distance) * stride;
+        walker.z += (dz / distance) * stride;
+      }
+      walker.h = Math.max(0, (walker.h || 0) - seconds * 4.5);
+      const walking = distance > 0.12;
+      walker.walking = walking;
+      if (!walking && !called) {
+        walker.visiting = false;
+      }
+      const onRiver = Math.abs(walker.z - riverZ(walker.x)) < riverHalfWidth(walker.x) + 0.1;
+      if (j === 0 && walking && onRiver && !walker.h) {
+        ferry = { x: walker.x, z: besideBarge(walker.x, walker.z), heading: Math.atan2(dx, dz) };
+        drawFerry(ferry);
+      }
+      const [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
+      const work = place ? workOf(place, j, season) : "stand";
+      const beat = time * 3 + walkerCount * 1.7;
+      const watching = walking || ferry ? 0 : watchAmount(walker, seconds, walkerCount);
+      // Carriers stand still while they watch, and then go on from there.
+      walker.pace = (walker.pace ?? walkerCount * 1.7) + (watching ? 0 : seconds * 0.75);
+      let x = placeX;
+      let facing = goalTurn;
+      let pose;
+      if (ferry) {
+        facing = ferry.heading;
+        pose = jobPose("sit", beat);
+      } else if (walking) {
+        facing = Math.atan2(dx, dz);
+        pose = walkPose(time * 13 + walkerCount * 1.7, 1, work.carries || TOOL_ON_THE_ROAD[work]);
+      } else if (work.carries) {
+        const pace = walker.pace;
+        const speed = Math.cos(pace);
+        const travelled = Math.sin(pace) * PACE_LENGTH;
+        x += travelled;
+        facing = Math.PI * 0.5 * Math.tanh(speed * 4);
+        pose = walkPose(
+          (Math.sign(speed) * travelled) / (STRIDE * PERSON_SIZE),
+          Math.min(1, Math.abs(speed) * 2.5),
+          work.carries,
+          beat,
+        );
+      } else {
+        pose = jobPose(work, place === "barracks" ? time : beat);
+      }
+      const size = PERSON_SIZE * (0.96 + 0.08 * ((walkerCount * 0.37) % 1));
+      if (watching) {
+        // The stone they were working on stays where it is while they turn.
+        const left = groundThing(pose);
+        if (left) {
+          stamp.position.set(x, 0.07, walker.z);
+          stamp.rotation.set(0, facing, 0);
+          stamp.scale.setScalar(size);
+          stamp.updateMatrix();
+          drawThing(stamp.matrix, left);
+        }
+        pose = watchPose(
+          pose,
+          watchingPose(place === "barracks" ? 0 : walkerCount),
+          beat,
+          watching,
+          work.carries || TOOL_ON_THE_ROAD[work],
+        );
+        facing = turnBetween(facing, facingBarge(x, walker.z), watching);
+      }
+      stamp.position.set(x, 0.07 + walker.h, placeZ);
+      stamp.rotation.set(0, facing, 0);
+      stamp.scale.setScalar(size);
+      stamp.updateMatrix();
+      drawPerson(stamp.matrix, pose, place === "barracks" ? "bobbedHair" : hairOf(walkerCount));
     }
   }
-  walkers.length = walkerCount;
+  walkers.length = ordinary;
+  for (const { crew, place, walkers: people } of crews) {
+    if (!place && people.length && people.every((walker) => !walker.walking)) {
+      crewIsHome(crew.id);
+    }
+  }
+  drawBanners(crews, time);
   heldPeople.drop = null;
 }
 

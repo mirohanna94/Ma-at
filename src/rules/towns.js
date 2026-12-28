@@ -1,5 +1,6 @@
 // Towns that learn. Once every two years the pharaoh chooses what Memphis's children learn, and the town becomes known
 // for it. Only Memphis so far. Nothing here does anything in a game that didn't start with beginTowns().
+import { cityCrews, crewsOf, hasCrews } from "./city-crews.js";
 import { note, queueScene } from "./chronicle.js";
 import { peopleJoin } from "./deaths.js";
 import { state } from "./state.js";
@@ -18,6 +19,7 @@ export function beginTowns() {
     quarry: { practice: 4, hands: 4, turn: 0 },
     site: { practice: 2, hands: 4, turn: 0 },
   };
+  cityCrews();
   askWhatToLearn();
 }
 
@@ -30,7 +32,9 @@ export function townLevel(craft) {
 }
 
 export const masonsAtHome = () =>
-  townLevel("masons") > 0 && !(state.away && state.away.levy && state.away.levy.place === "site");
+  townLevel("masons") > 0 &&
+  (!hasCrews() || crewsOf("site").some((crew) => crew.city === MEMPHIS)) &&
+  !(state.away && state.away.levy && state.away.levy.place === "site");
 
 // Good masons waste less, so a building needs less stone while they are at it.
 export const stoneNeeded = () => (masonsAtHome() ? 0.65 : 1);

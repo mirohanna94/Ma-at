@@ -1,0 +1,220 @@
+// Crews that come from the cities. Each has a banner, a trade, a foreman and its own opinion of the pharaoh. A crew without
+// an order stays at home and farms. This file knows who the crews are; orders.js gives them work.
+import { note, shiftBond } from "./chronicle.js";
+import { landMemory } from "./land.js";
+import { rollTraits } from "./random.js";
+import { state } from "./state.js";
+import { stranger } from "../matters/tools.js";
+import { CITIES } from "../text/cities.js";
+import { CREW_NOTES, CREW_TRADES } from "../text/city-crews.js";
+
+export const FULL_CREW = 200;
+export const MARCHING = "march"; // with the army, on the way to a war or back
+
+const THEBES = 4;
+const HOUSES_FOR_ANOTHER = [24, 36]; // how big a city is before it sends a second crew, and a third
+const BEFORE_IT_SHRINKS = 4;
+const SKILL = { best: 1.35, good: 1.1, other: 0.85 };
+const HUNGRY = 0.75;
+const QUARREL = [1, 0.85, 0.7, 0.6]; // by how far the quarrel has gone, see quarrels.js
+const HARVEST_LOST = 0.02; // for each crew away while the fields are sown, and again while they are cut
+const MOST_LOST = 0.6;
+const LONG_AWAY = 4; // seasons
+
+const lines = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
+export const cityName = (crew) => CITIES[crew.city].n;
+
+export function tradeOf({ city, nth }) {
+  const trades = CREW_TRADES[CITIES[city].id];
+  return trades[nth % trades.length];
+}
+
+const standing = (city) => !state.cities[city].dead && !state.cities[city].held;
+
+function newCrew(city, nth) {
+  const id = (state.crewIds = (state.crewIds || 0) + 1);
+  const { n, look } = stranger("", { f: 0 });
+  return {
+    id,
+    city,
+    nth,
+    place: null, // at home
+    men: FULL_CREW,
+    love: Math.round(state.cities[city].bond),
+    out: 0, // seasons away from home in a row
+    foreman: { n, look, tr: rollTraits() },
+  };
+}
+
+// How many crews a city is big enough to send. `now` is how many it sends already, so that it doesn't flicker.
+function crewsItCanSend(city, now) {
+  if (state.cities[city].dead) {
+    return 0;
+  }
+  const { size } = landMemory().cities[city];
+  const extra = HOUSES_FOR_ANOTHER.filter(
+    (houses, index) => size >= houses - (now > index + 1 + (city === THEBES ? 1 : 0) ? BEFORE_IT_SHRINKS : 0),
+  ).length;
+  return 1 + (city === THEBES ? 1 : 0) + extra;
+}
+
+// Sets the crews up the first time. Older saves have none.
+export function cityCrews() {
+  if (!state.cityCrews) {
+    state.cityCrews = [];
+    raiseCrews();
+  }
+  return state.cityCrews;
+}
+
+// Cities that have grown send another crew, and cities that have shrunk or died send fewer.
+function raiseCrews(tell) {
+  CITIES.forEach((place, city) => {
+    const own = state.cityCrews.filter((crew) => crew.city === city);
+    const can = crewsItCanSend(city, own.length);
+    for (let nth = own.length; nth < can; nth++) {
+      state.cityCrews.push(newCrew(city, nth));
+      tell?.("grown", city);
+    }
+    for (const crew of own.slice(can)) {
+      if (crew.place !== MARCHING) {
+        state.cityCrews.splice(state.cityCrews.indexOf(crew), 1);
+        if (can) {
+          tell?.("shrunk", city);
+        }
+      }
+    }
+  });
+  state.cityCrews.sort((one, other) => one.city - other.city || one.nth - other.nth);
+}
+
+// These only look, so they are safe in a game that has no crews yet.
+const all = () => state.cityCrews || [];
+export const hasCrews = () => !!state.cityCrews;
+export const crewById = (id) => all().find((crew) => crew.id === id);
+export const crewsOf = (place) => all().filter((crew) => crew.place === place);
+export const crewsAt = (place) => crewsOf(place).length;
+export const crewsWorking = () => all().filter((crew) => crew.place && crew.place !== MARCHING);
+export const crewsAtHome = () => all().filter((crew) => !crew.place && standing(crew.city));
+
+export function skillAt(crew, place) {
+  const { best, good } = tradeOf(crew);
+  return best.includes(place) ? "best" : good.includes(place) ? "good" : "other";
+}
+
+// How much a crew does there, where 1 is an ordinary crew of two hundred.
+export function crewWorth(crew, place = crew.place) {
+  const { quarrel } = state;
+  const fighting = quarrel && quarrel.place === place && [quarrel.one, quarrel.other].includes(crew.id);
+  return (
+    SKILL[skillAt(crew, place)] *
+    (0.85 + crew.love * 0.003) *
+    (crew.men / FULL_CREW) *
+    (crew.hungry === state.turn ? HUNGRY : 1) *
+    (fighting ? QUARREL[quarrel.step] : 1)
+  );
+}
+
+// What the crews at a place add to it, or take off, compared with ordinary ones. In crews.
+export const crewsDifference = (place) =>
+  crewsOf(place).reduce((sum, crew) => sum + crewWorth(crew, place) - 1, 0);
+
+export const hungryCrewAt = (place) => crewsOf(place).some((crew) => crew.hungry === state.turn);
+export const crewsCount = (place) => crewsOf(place).some((crew) => tradeOf(crew).counts);
+
+// The part of the harvest that is left when these crews aren't there to sow it and cut it.
+export function handsInTheFields() {
+  if (!hasCrews()) {
+    return 1;
+  }
+  const away = all().filter((crew) => crew.place).length;
+  const sowing = state.season === 1 ? away : (state.planted.away ?? away);
+  return Math.max(1 - MOST_LOST, 1 - HARVEST_LOST * (sowing + away));
+}
+
+export function crewsFeel(crew, change) {
+  crew.love = Math.max(0, Math.min(100, crew.love + change));
+}
+
+// Some of the dead at a place belonged to crews. Their home cities hear of it. Returns how many.
+export function crewsLosePeople(place, dead) {
+  const there = place === "barracks" && !crewsAt(place) ? crewsOf(MARCHING) : crewsOf(place);
+  const hands = there.length * 2;
+  if (!hands || dead <= 0) {
+    return 0;
+  }
+  const ours = Math.round(dead * Math.min(1, hands / Math.max(hands, state.at[place] || 0)));
+  let left = ours;
+  const byCity = {};
+  there.forEach((crew, index) => {
+    const share = Math.min(crew.men, Math.round(left / (there.length - index)));
+    left -= share;
+    crew.men -= share;
+    crewsFeel(crew, -Math.min(15, share * 0.2));
+    byCity[crew.city] = (byCity[crew.city] || 0) + share;
+  });
+  for (const city in byCity) {
+    const number = byCity[city];
+    const home = state.cities[city];
+    shiftBond(+city, -Math.min(8, number * 0.08));
+    home.folk = Math.max(0, home.folk - Math.min(8, number * 0.08));
+    if (number >= 5) {
+      note(lines(CREW_NOTES.dead, { dead: number, city: CITIES[city].n }), "bad");
+    }
+  }
+  return ours - left;
+}
+
+// Runs as each season ends.
+export function cityCrewsPassSeason() {
+  if (!hasCrews()) {
+    return;
+  }
+  if (state.season === 1) {
+    state.planted.away = all().filter((crew) => crew.place).length;
+  }
+  for (const crew of all()) {
+    if (!standing(crew.city)) {
+      crew.place = crew.place === MARCHING ? MARCHING : null;
+    }
+    if (!crew.place) {
+      crew.out = 0;
+      crew.men = Math.min(FULL_CREW, crew.men + 10); // sons take their fathers' places
+      crewsFeel(crew, (state.cities[crew.city].bond - crew.love) * 0.12);
+      if (state.season === 2 && tradeOf(crew).weaves && standing(crew.city)) {
+        state.gold += 3;
+        note(lines(CREW_NOTES.linen, { city: cityName(crew), gold: 3 }), "good");
+      }
+      continue;
+    }
+    crew.out++;
+    if (crew.place !== MARCHING) {
+      crewsFeel(crew, { best: 1, good: 0, other: -1 }[skillAt(crew, crew.place)]);
+    }
+    if (crew.out > LONG_AWAY) {
+      crewsFeel(crew, -2);
+      if (crew.out === LONG_AWAY + 1) {
+        note(lines(CREW_NOTES.homesick, { city: cityName(crew) }));
+      }
+    }
+  }
+  if (state.site) {
+    state.site.painted =
+      (state.site.painted || 0) + crewsOf("site").filter((crew) => tradeOf(crew).paints).length;
+  }
+  raiseCrews((what, city) =>
+    note(lines(CREW_NOTES[what], { city: CITIES[city].n }), what === "grown" ? "good" : "bad"),
+  );
+}
+
+export function foremanPerson(who) {
+  const crew = crewById(+who.slice(7));
+  return crew
+    ? {
+        n: crew.foreman.n,
+        r: `Foreman of the ${tradeOf(crew).n} of ${cityName(crew)}`,
+        look: crew.foreman.look,
+      }
+    : null;
+}
+export const foremanOf = (crew) => "foreman" + crew.id;

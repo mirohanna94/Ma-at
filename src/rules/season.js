@@ -34,7 +34,8 @@ import { spiesInFamily } from "./marriage.js";
 import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
 import { desertTakesItsShare, mineGold } from "./mine.js";
-import { pleaseCity } from "./moods.js";
+import { cheerEveryone, pleaseCity } from "./moods.js";
+import { cityCrewsPassSeason } from "./city-crews.js";
 import { ordersPassSeason } from "./changed-orders.js";
 import { plotPace, plottersPassSeason, readyToStrike } from "./plotters.js";
 import { populationPassYear, townspeopleGoHome } from "./population.js";
@@ -62,6 +63,7 @@ import {
   workRate,
 } from "./work.js";
 import { CITIES } from "../text/cities.js";
+import { CREW_NOTES } from "../text/city-crews.js";
 import { PLOT_CLUES } from "../text/gossip.js";
 import { BUILDINGS, FLOOD_TEXT } from "../text/places.js";
 
@@ -138,6 +140,10 @@ export function passSeason() {
       if (masonsAtWork()) {
         masonsGoHome(finished);
       }
+      if (state.site.painted > 1) {
+        cheerEveryone(5);
+        note(CREW_NOTES.painted, "good");
+      }
       state.site = null;
       note(BUILDINGS[finished.type].n + " stands finished, with your name on it.", "good");
       if (finished.type === "temple") {
@@ -199,6 +205,7 @@ export function passSeason() {
   masonsPassSeason();
   feelingsPassSeason();
   ordersPassSeason();
+  cityCrewsPassSeason();
   crewsPassSeason(state.last[state.season]);
   desertTakesItsShare(state.last[state.season].mine);
   townspeopleGoHome();
