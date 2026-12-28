@@ -271,7 +271,7 @@ export function warDrum(at, level, pitch = 52) {
   noiseHit(at, 0.05, 900, 0.8, level * 0.5, "lowpass");
 }
 
-function noiseHit(at, length, pitch, sharpness, level, filterType = "bandpass", into = warGain) {
+function noiseHit(at, length, pitch, sharpness, level, filterType = "bandpass") {
   const cacheKey = "n" + length;
   if (!soundCache[cacheKey]) {
     const buffer = audio.createBuffer(1, (audio.sampleRate * length) | 0, audio.sampleRate);
@@ -291,15 +291,8 @@ function noiseHit(at, length, pitch, sharpness, level, filterType = "bandpass", 
   volume.gain.value = level;
   source.connect(filter);
   filter.connect(volume);
-  volume.connect(into);
+  volume.connect(warGain);
   source.start(at);
-}
-
-// A hand on a frame drum. The slap of the skin carries the beat on small speakers, which can't play the low boom.
-export function frameDrum(at, level, strong) {
-  drum(at, level * 0.8, strong ? 105 : 190);
-  drum(at, level, strong ? 230 : 400);
-  noiseHit(at, 0.09, strong ? 900 : 2200, 0.8, level * 2, "bandpass", music);
 }
 
 function metalTones(at, partials, length, level2) {

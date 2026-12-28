@@ -7,7 +7,6 @@ import {
   drum,
   echo,
   flute,
-  frameDrum,
   horn,
   music,
   noteHz,
@@ -382,9 +381,6 @@ function schedule() {
             if (mood === "harvest") {
               drum(at, nextWhole % 4 === 0 ? 0.2 : 0.09, nextWhole % 4 === 0 ? 86 : 140);
               clap(at + beatLength, 0.04);
-            } else if (hymn2.s.drum && mood !== "hall") {
-              const strong = nextWhole % 4 === 0;
-              frameDrum(at, (strong ? 0.34 : 0.17) * hymnVolume(hymn2, at), strong);
             }
             if (mood === "hall" && nextWhole % 8 === 0) {
               drum(at, 0.4, 48);

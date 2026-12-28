@@ -5,11 +5,12 @@ Nothing is added to the menu. The weighing of the heart keeps Golgotha, and batt
 
 ## Decided
 
-- All the music is rooted in Coptic hymns, played on the game's own harp, flute and drums.
+- All the music is rooted in Coptic hymns, played on the game's own harp and flute.
 - The tunes blend from one to the next in a shuffle.
+- No drum in the new tunes for now. A made-up frame drum was tried and sounded like a drum machine.
 - "Yours is the power" (Holy Week) was tried and dropped. "Doxa Patri" took its place.
 
-## The six new tunes (waiting for a listen)
+## The six new tunes (in the game)
 
 | Name in the code | Hymn                                                   | Page                                                                             |
 | ---------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
