@@ -23,7 +23,7 @@ const BUILDING_WALLS = {
 };
 
 // Walls that belong to one scene each.
-const SCENE_WALLS = ["masons-fresh", "heart-old", "vineyard-fresh", "senet-fresh"];
+const SCENE_WALLS = ["masons-fresh", "heart-old", "vineyard-fresh", "senet-fresh", "abydos-fresh"];
 
 // How a wall looks after 0, 1, 2 and 3 or more reigns.
 const AGES = ["fresh", "worn1", "worn2", "old"];

@@ -26,6 +26,16 @@ The prices, the size of each reaction and the words are a first try.
 `carved/` holds the first samples: `new-and-old-wall.jpg`, `old-temple-wall-thebes.jpg` and `masons-in-dialogue.jpg`.
 They were replaced by the pictures in `public/walls/`.
 
+## The weighing of the heart
+
+The hall is made of figures cut from two real papyri, not drawings (`src/ui/weighing-scene.js`, `tools/weighing/`):
+
+- Nauny's Book of the Dead, about 1050 BC, the game's own time: the scales, Anubis, Isis, Nauny herself and Osiris.
+- Imhotep's Book of the Dead, about 332 to 200 BC: the forty-two judges, Thoth, Ammit, and the man led in by Maat.
+
+The judges hold still. A pharaoh who is a woman gets Nauny's figure, a man gets Imhotep's. The page before it shows the
+dead man's voyage to Abydos, carved.
+
 ## Careful
 
 - "Neferhotep and Wife in front of a Temple" (Met 557786) is not free to use.
