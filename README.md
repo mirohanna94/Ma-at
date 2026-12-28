@@ -47,7 +47,7 @@ that moves. `src/main.js` starts it all.
 These areas can be worked on at the same time, each on its own branch:
 
 - **Movement:** `src/movement/`, and `src/art/people-models.js`
-- **Workers and war:** `src/rules/work.js`, `src/rules/war.js`, `src/rules/battle.js`
+- **Workers and war:** `src/rules/work.js`, `src/rules/crews.js`, `src/rules/deaths.js`, `src/rules/war.js`, `src/rules/battle.js`
 - **Events and words:** `src/events/`, `src/text/`
 - **How people react:** `src/rules/` files for factions, family, cities, king and moods
 - **Art:** `src/art/`, `src/page/images/`

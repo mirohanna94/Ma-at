@@ -1,10 +1,10 @@
 // Plagues in the land.
 import { note, queueScene, recordDeed } from "./chronicle.js";
+import { peopleDie, someDead } from "./deaths.js";
 import { answer } from "./family.js";
 import { cheerEveryone } from "./moods.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
-import { fitWorkers } from "./work.js";
 
 const PLAGUES = {
   fields: [
@@ -24,6 +24,10 @@ const PLAGUES = {
     "It’s the spots. It came up the river with the boats. I’ve only seen it once before, and I was small, and there were nine of us.",
   ],
 };
+
+function whereTheyWork(group) {
+  return group === "army" ? "barracks" : group === "build" ? (state.at.site ? "site" : "quarry") : null;
+}
 
 export function sicknessPasses() {
   if (state.sick && --state.sick.left <= 0) {
@@ -92,10 +96,12 @@ export function sicknessPasses() {
           f: () => {
             cheerEveryone(-4);
             state.sick.left++;
-            if (choice === "all" || random() < 0.4) {
-              state.people = Math.max(7, state.people - 1);
-              fitWorkers();
-              note("A hundred people died of " + state.sick.n + ".", "bad");
+            const dead = peopleDie(
+              choice === "all" ? someDead(60, 140) : someDead(20, 60),
+              whereTheyWork(choice),
+            );
+            if (dead) {
+              note(dead + " people died of " + state.sick.n + ".", "bad");
             }
             recordDeed("worked");
             return answer("hurt", "Yes, Pharaoh. I’ll tell them you said so. I won’t say how you said it.");

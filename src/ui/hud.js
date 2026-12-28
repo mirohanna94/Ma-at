@@ -9,7 +9,7 @@ import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
 import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
-import { forecastHarvest, grainEaten, workResult } from "../rules/work.js";
+import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { OATHS } from "../text/oaths.js";
@@ -49,6 +49,7 @@ export function refreshHud() {
       (oath.need > 1 && !king.met ? " (" + king.done + " of " + oath.need + ")" : "")
     : "";
   const eaten = grainEaten();
+  const extra = state.guests + (state.called || 0);
   byId("res").replaceChildren(
     ...[
       [
@@ -60,11 +61,7 @@ export function refreshHud() {
       ["Stone", Math.floor(state.stone)],
       ["Gold", state.gold],
       ["Wine", state.wine],
-      [
-        "Hands",
-        state.people,
-        state.guests ? state.people + "00 + " + state.guests + "00" : state.people + "00",
-      ],
+      ["Hands", state.people, extra ? headcount() + " + " + extra + "00" : String(headcount())],
     ].map(([label, value, hint, low]) => {
       const box = make("div", low ? "low" : "");
       const paragraph = make("p");
@@ -84,7 +81,7 @@ export function refreshHud() {
       );
       box.append(
         paragraph,
-        make("span", "", label === "Grain" ? "Grain " + hint : label === "Hands" ? "People" : label),
+        make("span", "", label === "Grain" ? "Grain " + hint : label === "Hands" ? "Workers" : label),
       );
       return box;
     }),
@@ -210,7 +207,7 @@ function refreshPlaceTag(place) {
     if (hands <= 0) {
       text = "Full";
     } else {
-      const result = workResult(place, place2);
+      const result = workResult(place);
       const result2 = workResult(place, place2 + hands);
       const change = result2.v - result.v;
       text =
@@ -227,7 +224,7 @@ function refreshPlaceTag(place) {
       }
     }
   } else {
-    const result = workResult(place, place2);
+    const result = workResult(place);
     if (place2) {
       text = yieldText(result) || "Nothing";
     } else {

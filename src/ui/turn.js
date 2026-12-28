@@ -3,7 +3,7 @@ import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
-import { followAdvice } from "../rules/advisers.js";
+import { followAdvice, roomFor } from "../rules/advisers.js";
 import { passSeason } from "../rules/season.js";
 import { state } from "../rules/state.js";
 import { workersAtHome, workResult } from "../rules/work.js";
@@ -176,7 +176,7 @@ export function setUpTurnButtons() {
       "mine",
       "vines",
     ]) {
-      const more = Math.min(hands, WORKPLACES[place].cap - state.at[place]);
+      const more = Math.max(0, Math.min(hands, roomFor(place) - state.at[place]));
       state.at[place] += more;
       hands -= more;
     }
