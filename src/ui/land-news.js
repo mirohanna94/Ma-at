@@ -29,15 +29,19 @@ export function clearLandNews() {
   labels = [];
 }
 
+function addLabel(text, { x, z }, bad) {
+  const element = make("div", "land" + (bad ? " bad" : ""), text);
+  element.style.animationDelay = 0.5 + labels.length * 0.35 + "s";
+  byId("landnews").append(element);
+  labels.push({ element, spot: { x, y: groundHeight(x, z), z } });
+}
+
 function addLabels(time = LABEL_TIME) {
   clearLandNews();
   for (const news of state.land.news) {
     const { x, z } = newsSpot(news.at);
     if (labels.length < MOST_LABELS && !labels.some((label) => Math.abs(label.spot.x - x) < TOO_CLOSE)) {
-      const element = make("div", "land" + (news.bad ? " bad" : ""), news.t);
-      element.style.animationDelay = 0.5 + labels.length * 0.35 + "s";
-      byId("landnews").append(element);
-      labels.push({ element, spot: { x, y: groundHeight(x, z), z } });
+      addLabel(news.t, { x, z }, news.bad);
     }
   }
   const shown = labels;
@@ -115,7 +119,25 @@ function untilTapped(time) {
 const FIRST_LOOK = 2200;
 const LAST_LOOK = 2600;
 const CLOSE_LOOK = 14;
+const TOWN_LOOK = 9000; // long enough to get there and read it
 const FAR_LOOK = 5200; // the other end of Egypt takes a while to come into view
+
+// From one town to the next, with what people there say about what the pharaoh has just decided. `towns` is filled in by
+// the answer that was chosen.
+async function hearTowns(towns) {
+  const before = { ...viewGoal };
+  for (const { city, says, bad } of towns) {
+    glideTo(cityModels[city]);
+    viewGoal.d = Math.min(viewGoal.d, CLOSE_LOOK);
+    clearLandNews();
+    addLabel(says, cityModels[city], bad);
+    await untilTapped(TOWN_LOOK);
+  }
+  clearLandNews();
+  if (towns.length) {
+    Object.assign(viewGoal, { x: before.x, z: before.z, d: before.d });
+  }
+}
 
 const spotOf = ({ carvers, grove, wood }) =>
   carvers !== undefined ? carversYard(carvers) : grove === undefined ? woodSpot(wood) : groveSpot(grove);
@@ -123,6 +145,9 @@ const spotOf = ({ carvers, grove, wood }) =>
 export async function lookWhere(look) {
   if (!look || farView || window.__fast) {
     return () => {};
+  }
+  if (look.towns) {
+    return () => hearTowns(look.towns);
   }
   const goBack = glideTo(spotOf(look));
   await untilTapped(FIRST_LOOK);

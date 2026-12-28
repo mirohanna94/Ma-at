@@ -217,6 +217,20 @@ export const FETCH = {
     "Then we’ll use sticks, Pharaoh. They’re good sticks. I’ll tell the men that people at home have still got something to eat out of, and I hope that it warms them up as much as it does you.",
 };
 
+// What is said in the towns, shown over them on the map. The first is by the game's designer.
+export const TOWNS_SAY = {
+  taken: {
+    others:
+      "They stand in line with all their copper plates and finery. Your name is mentioned, and not kindly.",
+    warriors:
+      "Nobody had to knock here. They’d put their plates out on the road before the soldiers came, and the old men said that it was about time.",
+  },
+  kept: {
+    warriors:
+      "They’ve heard that you wouldn’t ask for the bowls. Somebody here has a son in the army, and he’s carrying a stick.",
+  },
+};
+
 export const LATER_FETCH = {
   take: {
     role: "Woman from {city}",

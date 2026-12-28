@@ -2,17 +2,18 @@
 // spears, spears that a smith wants for bowls, and what the schools teach about coppersmiths. Most are heard of again later.
 import { note } from "../rules/chronicle.js";
 import { copperGoods, giveOutGoods, goodsOut, takeBack } from "../rules/copper-goods.js";
+import { isWarriorTown, movesCity, standingCities, townsTakeIt } from "../rules/city-moods.js";
 import { addLove, kidsAtHome, whoIs } from "../rules/family.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, guestPerson, newGuest, onLater } from "../rules/later.js";
 import { addWeapons, inHundreds, receive, takeWeapons, weapons } from "../rules/metals.js";
 import { cheerEveryone, pleaseCity } from "../rules/moods.js";
-import { pick } from "../rules/random.js";
 import { shiftLoyalty } from "../rules/chronicle.js";
 import { state } from "../rules/state.js";
 import { CITIES } from "../text/cities.js";
 import {
   BEATEN,
+  TOWNS_SAY,
   CHEAP,
   CHISELS,
   FETCH,
@@ -161,7 +162,28 @@ export function cheapCopper(city) {
 const WASTED = 0.85; // what is left of a thing that has been melted twice
 const ROUGH = 0.45; // how good a spear is that used to be a bowl
 const GIVEN = 0.6; // the part of them that people bring by themselves
-const MINDS = 2.2; // how much people hate it, for each ten bars
+const HATED = -22; // by towns that lose their plates, if there are a lot of them
+const RESPECTED = 9; // by warrior towns
+const MANY = 4; // tens of bars
+
+// The town whose people have most to lose, and a warrior town.
+function twoTowns() {
+  const cities = standingCities();
+  const richest = (list) =>
+    [...list].sort((one, other) => state.cities[other].folk - state.cities[one].folk)[0];
+  return {
+    warriors: richest(cities.filter(isWarriorTown)),
+    others: richest(cities.filter((city) => !isWarriorTown(city))),
+  };
+}
+
+// Shown over the town on the map, and kept in the record.
+function townSays(towns, city, text, bad) {
+  if (city !== undefined) {
+    towns.push({ city, says: text, bad });
+    note(`${nameOf(city)}: ${text}`, bad ? "bad" : "good");
+  }
+}
 
 function bowlsBecomeSpears(share) {
   const taken = takeBack("homes", goodsOut("homes") * share);
@@ -173,11 +195,14 @@ function bowlsBecomeSpears(share) {
 export function bowlsForSpears() {
   const who = "general";
   const men = inHundreds(goodsOut("homes") * WASTED);
-  const city = pick(state.cities.map((_, index) => index).filter(standing));
+  const { warriors, others } = twoTowns();
+  const city = others ?? warriors;
+  const towns = [];
   return {
     who,
     mood: "afraid",
     text: FETCH.open,
+    look: { towns },
     asks: calm(FETCH.asks, { men }),
     opts: [
       answer(
@@ -186,12 +211,16 @@ export function bowlsForSpears() {
         "pleased",
         FETCH.takeAnswer,
         () => {
-          cheerEveryone(-MINDS * bowlsBecomeSpears(1));
+          const share = Math.min(1, bowlsBecomeSpears(1) / MANY);
+          copperGoods().taken = state.turn;
+          townsTakeIt(RESPECTED, HATED * share, "copperTaken");
+          townSays(towns, others, TOWNS_SAY.taken.others, 1);
+          townSays(towns, warriors, TOWNS_SAY.taken.warriors);
           shiftLoyalty("army", 6);
           doDeed("You took the bowls out of people’s homes to make spears", { mercy: -1, soldiers: 2 });
           comeBackLater("copper-fetch-take", [2, 5], { city });
         },
-        { sub: "People will be angry" },
+        { sub: "Warrior towns will respect it. The others will hate it" },
       ),
       answer(
         FETCH.ask,
@@ -206,7 +235,8 @@ export function bowlsForSpears() {
         { sub: "You get more if people like you" },
       ),
       answer(FETCH.no, who, "hurt", FETCH.noAnswer, () => {
-        cheerEveryone(1);
+        townsTakeIt(-8, 5, "copperKept");
+        townSays(towns, warriors, TOWNS_SAY.kept.warriors, 1);
         shiftLoyalty("army", -5);
       }),
     ],
@@ -223,6 +253,12 @@ export function spearsForBowls(city) {
     giveOutGoods(men * WASTED, "good", city);
     copperGoods().next = next;
     shiftLoyalty("army", soldiersMind);
+    // The smith's own town has asked for this, so it doesn't mind.
+    for (const town of standingCities()) {
+      if (isWarriorTown(town) && town !== city) {
+        movesCity(town, soldiersMind, "spearsMelted");
+      }
+    }
     note(`The weapons of ${inHundreds(men)} men have been made into bowls, razors and mirrors.`, "good");
     comeBackLater("copper-beaten", [2, 5], { city });
   };

@@ -1,5 +1,7 @@
 # Copper crafts
 
+![People of Sais in line with their copper](standing-in-line.jpg)
+
 ![Coppersmiths beside Edfu, with their mirrors and bowls](mirrors-and-bowls.jpg)
 
 ## Asked for
@@ -16,6 +18,12 @@
   goldsmiths are good at it.
 - **Bowls into spears.** When an enemy is near and there are few weapons, the commander asks for people's bowls back. You can
   take them, ask for them, or refuse. Asking brings more in if people like you.
+- **Each town takes it in its own way** (asked for on 2026-12-28). Warrior towns, which are Edfu and Thebes, respect the
+  pharaoh for taking the bowls. The other towns hate it. The view goes to one of each, and the first line said there is the
+  one that was given to us: "They stand in line with all their copper plates and finery. Your name is mentioned, and not
+  kindly." People really stand in line outside those towns for that season.
+- **What a city thinks, in words.** Opening a city says how people there feel about the pharaoh, never as a number, and the
+  last decision that they took to heart. For now only the copper choices are remembered (`src/rules/city-moods.js`).
 - **Spears into bowls.** In peace, with a store full of spears, the smith asks to melt them. Some copper is lost each time.
 - **A first mirror,** and the woman who polished it and had never seen her own face.
 - **A chisel that weighs too little,** because a stonecutter is filing it to feed his dead brother's children.

@@ -328,6 +328,15 @@ const toolShapes = {
     cylinder(0.01, 0.01, 0.36, WOOD, 0, -0.09, 0, 6),
     box(0.016, 0.09, 0.085, COPPER, 0, 0.19, 0.045),
   ]),
+  // Held out to the soldier who collects them.
+  copperPlate: mergeGeometries([
+    cylinder(0.1, 0.06, 0.022, COPPER, 0, 0, 0, 14),
+    cylinder(0.082, 0.082, 0.004, "#e08e55", 0, 0.021, 0, 14),
+  ]),
+  copperMirror: mergeGeometries([
+    cylinder(0.011, 0.011, 0.12, "#6b4423", 0, -0.04, 0, 6),
+    placeShape(cylinder(0.075, 0.075, 0.012, "#e08e55", 0, 0, 0, 14), 0, 0.15, -0.006, Math.PI / 2),
+  ]),
   mallet: mergeGeometries([
     cylinder(0.01, 0.01, 0.09, WOOD, 0, -0.03, 0, 6),
     cylinder(0.024, 0.036, 0.09, "#8d6236", 0, 0.05, 0, 9),
