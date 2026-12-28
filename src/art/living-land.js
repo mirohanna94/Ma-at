@@ -200,9 +200,21 @@ function retire(thing, atOnce, wait) {
 }
 
 const GROW_SECONDS = 0.6;
+const SEEN_FROM_BARGE = 7;
+let waitingForBarge = false;
 
-function animateGrowth(seconds) {
+// While the pharaoh sails home, each stretch of the land changes as the barge comes past it.
+// Turning this off lets everything that is still waiting change at once.
+export function growAsBargePasses(on) {
+  waitingForBarge = on;
+}
+
+function animateGrowth(seconds, bargeX) {
   for (const thing of moving) {
+    if (waitingForBarge && !thing.passed && Math.abs(thing.x - bargeX) > SEEN_FROM_BARGE) {
+      continue;
+    }
+    thing.passed = waitingForBarge;
     thing.wait -= seconds;
     if (thing.wait > 0) {
       continue;
@@ -385,7 +397,7 @@ export function animateLand(seconds, bargeX) {
     return;
   }
   const time = waterClock.value;
-  animateGrowth(seconds);
+  animateGrowth(seconds, bargeX);
   animateBoats(seconds, bargeX);
   animateDonkeys(time);
   animateSmoke(time);

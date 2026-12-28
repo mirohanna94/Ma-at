@@ -2,6 +2,7 @@
 // Then the view goes back, and the words stay on the map for a little while.
 import { newsSpot } from "../art/land-marks.js";
 import { groundHeight } from "../art/ground.js";
+import { growAsBargePasses } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
 import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { clamp } from "../lib/maths.js";
@@ -15,6 +16,8 @@ const LOOK_TIME = 2600;
 const LABEL_TIME = 9000;
 const WORTH_A_LOOK = 3;
 const TOO_CLOSE = 5;
+const VOYAGE_LABEL_TIME = 30000;
+const ON_THE_WAY = 3;
 
 let labels = [];
 
@@ -23,7 +26,7 @@ export function clearLandNews() {
   labels = [];
 }
 
-function addLabels() {
+function addLabels(time = LABEL_TIME) {
   clearLandNews();
   for (const news of state.land.news) {
     const { x, z } = newsSpot(news.at);
@@ -35,7 +38,7 @@ function addLabels() {
     }
   }
   const shown = labels;
-  setTimeout(() => shown === labels && clearLandNews(), LABEL_TIME);
+  setTimeout(() => shown === labels && clearLandNews(), time);
 }
 
 export function positionLandNews() {
@@ -49,9 +52,24 @@ export function positionLandNews() {
   }
 }
 
+// The sail home shows the land changing on the way, so what lies along it needs no second look.
+let seenFrom = null;
+
+export function watchLandFromBarge(fromX, toX) {
+  seenFrom = [Math.min(fromX, toX) - ON_THE_WAY, Math.max(fromX, toX) + ON_THE_WAY];
+  growAsBargePasses(true);
+  addLabels(VOYAGE_LABEL_TIME);
+}
+
 // Finishes when the look is over, or as soon as the player taps.
 export function lookAtLand() {
-  const [first] = state.land?.news ?? [];
+  const seen = seenFrom;
+  seenFrom = null;
+  growAsBargePasses(false);
+  const [first] = (state.land?.news ?? []).filter(({ at }) => {
+    const { x } = newsSpot(at);
+    return !seen || x < seen[0] || x > seen[1];
+  });
   const leaving = state.q.some((scene) => scene.kind === "end") || (state.away && state.away.king);
   if (!first || first.w < WORTH_A_LOOK || leaving || farView || window.__fast) {
     clearLandNews();
