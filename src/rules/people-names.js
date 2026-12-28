@@ -57,6 +57,9 @@ export function pickCourtName(post) {
   return choice;
 }
 
+// Somebody who used to hold a job. The mark can't be seen. It keeps inTheirNames from giving them their successor's name.
+export const formerly = (name) => name[0] + "\u200c" + name.slice(1);
+
 export function inTheirNames(text) {
   if (!text) {
     return text;

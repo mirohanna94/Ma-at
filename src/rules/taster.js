@@ -3,6 +3,8 @@ import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { FACTIONS } from "./factions.js";
 import { takeName } from "./family.js";
 import { doDeed } from "./feelings.js";
+import "../events/later-court.js";
+import { comeBackLater } from "./later.js";
 import { cheerEveryone } from "./moods.js";
 import { pick, random } from "./random.js";
 import { isCold, isWarm, kitchenKilled } from "./staff.js";
@@ -38,6 +40,7 @@ const signsOfPlot = () =>
 function hireTaster() {
   state.gold -= PRICE;
   state.taster = { n: takeName(TASTER_NAMES) };
+  comeBackLater("tastersWage", [1, 3], { name: state.taster.n });
   doDeed("You paid somebody to die in your place", { mercy: -1, justice: -1 });
   note(state.taster.n + " eats your food before you do now.", "odd");
   return { mood: "calm", text: state.taster.n + pick(HIRED) };
@@ -101,6 +104,7 @@ function whatAboutTheBoy() {
   const sendHome = {
     t: "Let the boy go home. It wasn’t his fault.",
     f: () => {
+      comeBackLater("kitchenBoy", [5, 9]);
       doDeed("You sent the kitchen boy home to his mother", { mercy: 1 });
       return { mood: "calm", text: BOY_SENT_HOME };
     },
@@ -109,6 +113,7 @@ function whatAboutTheBoy() {
     t: "I still want it. He took the ring.",
     f: () => {
       recordDeed("kill");
+      comeBackLater("kitchenBoysMother", [1, 1]);
       doDeed("You had the kitchen boy put to death", { mercy: -3, justice: -2 });
       note("A boy of nine from the kitchen was put to death.", "bad");
       return { mood: "hurt", text: BOY_KILLED };

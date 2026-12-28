@@ -4,7 +4,9 @@ import { note, queueScene, recordDeed } from "./chronicle.js";
 import { newDoctor } from "./doctor.js";
 import { FACTION_OF } from "./factions.js";
 import { doDeed, forgetPerson } from "./feelings.js";
-import { nameOfPost, pickCourtName } from "./people-names.js";
+import { rememberSentAway } from "../events/later-court.js";
+import { comeBackLater } from "./later.js";
+import { formerly, nameOfPost, pickCourtName } from "./people-names.js";
 import { pick, randInt, random } from "./random.js";
 import { newScribe } from "./scribe.js";
 import { state } from "./state.js";
@@ -200,7 +202,7 @@ export function deathsThisYear() {
     return;
   }
   const { age } = state.pers[post];
-  const name = newHolder(post);
+  const name = formerly(newHolder(post));
   note(name + " the " + JOB_NAMES[post] + " has died, aged " + age + ".", "odd");
   queueScene({
     who: post === "vizier" ? "eyes" : "vizier",
@@ -244,7 +246,8 @@ const FATES = {
 };
 
 // Sends somebody away and brings in the next one. `replace` puts the new person in the job.
-function sendAway({ name, fate, guilty, last, replace, next }) {
+function sendAway({ name: nameNow, post, fate, guilty, last, replace, next }) {
+  const name = formerly(nameNow);
   const { did, tags } = FATES[fate];
   if (fate === "execute") {
     recordDeed("kill");
@@ -260,6 +263,7 @@ function sendAway({ name, fate, guilty, last, replace, next }) {
         t: last,
         f: () => {
           replace();
+          rememberSentAway({ name, fate, guilty, post, faction: FACTION_OF[post] });
           doDeed(did + name, guilty ? { ...tags, justice: 1 } : tags);
           note(
             {
@@ -290,7 +294,7 @@ const choicesOfFate = (send, stay) => [
 const FAIRLY_HONEST = 0.5;
 const LETTERS_FOUND = 0.65; // how often a search finds what a plotter has hidden
 
-function searchHouse(guilty, faction, fates) {
+function searchHouse(post, guilty, faction, fates) {
   if (guilty && random() < LETTERS_FOUND) {
     faction.exposed = 1;
     return { mood: "afraid", text: HOUSE_SEARCHED.found, opts: fates };
@@ -304,6 +308,7 @@ function searchHouse(guilty, faction, fates) {
       {
         t: "Go home. I was wrong to doubt you.",
         f: () => {
+          comeBackLater("whoAccusedThem", [2, 5], { post, name: nameOfPost(post) });
           doDeed("You admitted that you had been wrong", { truth: 1, justice: 1 });
           return { mood: "hurt", text: CLEARED };
         },
@@ -335,6 +340,11 @@ function accuse(post, fates) {
           t: "Tell me who they are, and you can keep your place.",
           f: () => {
             faction.plot *= 0.4;
+            comeBackLater("forgivenPlotter", [1, 3], {
+              post,
+              name: nameOfPost(post),
+              faction: FACTION_OF[post],
+            });
             doDeed("You forgave somebody who told you the truth", { mercy: 2, truth: 1 });
             return { mood: "afraid", text: PARDONED };
           },
@@ -346,7 +356,7 @@ function accuse(post, fates) {
   return {
     mood: guilty ? "calm" : "afraid",
     text: ACCUSED[guilty ? "guiltyLiar" : isHonest ? "innocentHonest" : "innocentLiar"],
-    opts: [{ t: "Have the house searched.", f: () => searchHouse(guilty, faction, fates) }, decide],
+    opts: [{ t: "Have the house searched.", f: () => searchHouse(post, guilty, faction, fates) }, decide],
   };
 }
 
@@ -356,6 +366,7 @@ export function sendAwayOption(post) {
   const send = (fate) =>
     sendAway({
       name,
+      post,
       fate,
       guilty: guiltyOf(post),
       last: "Send in the next one.",

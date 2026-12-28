@@ -4,6 +4,8 @@ import { clamp } from "../lib/maths.js";
 import { note, queueScene } from "./chronicle.js";
 import { FACTIONS } from "./factions.js";
 import { takeName } from "./family.js";
+import "../events/later-court.js";
+import { comeBackLater } from "./later.js";
 import { pleaseCity } from "./moods.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
@@ -87,6 +89,7 @@ function worriedAboutHome(job) {
       f: () => {
         state.grain -= FAMILY_BREAD;
         likesYouMore(25);
+        comeBackLater("breadSentHome", [2, 4], { job, name: servant.n });
         return { mood: "pleased", text: FAMILY_HELPED };
       },
     },
@@ -165,6 +168,7 @@ function warnTheKing(job, faction) {
               t: "Then watch for him, and tell me if he comes back.",
               f: () => {
                 state.fac[faction].plot = Math.max(0, state.fac[faction].plot - WATCHED);
+                comeBackLater("breadIsBurnt", [1, 2], { job, name: servant.n, faction });
                 return { mood: "afraid", text: WATCHES_FOR_HIM };
               },
             },

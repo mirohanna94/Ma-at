@@ -82,6 +82,17 @@ they are. On a branch, waiting for a yes.
 - Ask a worried servant what else the family writes, and you hear what is really wrong in their city.
 - Ask somebody new at court about what they've just told you, before you judge them.
 
+## People who come back
+
+Yousef's idea, 2026-12-28: what you decide is heard of again 1, 3 or 9 months later, and sometimes again after that. On a
+branch, waiting for a yes. It uses `src/rules/later.js`, and the scenes are in `src/events/later-family.js` (13) and
+`src/events/later-court.js` (11).
+
+- **Truth decides it.** Bread sent to a servant's family arrives, unless the leader of that city is greedy. Somebody
+  innocent writes home from exile, and a plotter goes on plotting from there.
+- **Some come back twice.** Send the stable boy home to his father, and he turns up again with a cut over his eye.
+- They're forgotten if the person has died or left, or when the reign ends.
+
 ## Still to do
 
 - Most events still change loyalty by hand. Only nine, and the scene where the grain runs out, use the new reactions.

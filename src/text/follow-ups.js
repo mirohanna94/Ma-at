@@ -1,5 +1,6 @@
 // How a talk with a child goes on after your first answer. Each list is what you can say next, and what the child says
 // back. `then` names the list that follows. `ok` decides if you can say it at all.
+// `later` brings the child back to you after some months: see events/later-family.js.
 import { kingsFaith } from "../rules/nature.js";
 import { state } from "../rules/state.js";
 
@@ -139,6 +140,7 @@ export const FOLLOW_UPS = {
       "pleased",
       "He says that he’ll come, if he can sleep next to the grey horse. I’m going to go and help him to carry his things.",
       5,
+      { later: ["stableFather", 1, 3] },
     ),
     line(
       "No. What a man does in his own house isn’t my business.",
@@ -240,6 +242,7 @@ export const FOLLOW_UPS = {
       "pleased",
       "There’s less in there than it says on the wall, but that’s only because of the mice. I’ve had the old number scraped off, and I wrote the new one there myself.",
       4,
+      { later: ["granaryNumber", 6, 9] },
     ),
     line(
       "Leave it. They’d think that I didn’t trust them.",
@@ -594,7 +597,7 @@ export const FOLLOW_UPS = {
       "pleased",
       "Really? But they’re just outside in the passage, so they’ll hear it too. ... I don’t mind. I’ll sing it as if they weren’t there.",
       13,
-      { tr: [0, 0, 0, 0, -1] },
+      { tr: [0, 0, 0, 0, -1], later: ["songHeard", 2, 5] },
     ),
     line(
       "Sing it to me tonight, then, after supper.",
@@ -722,6 +725,7 @@ export const FOLLOW_UPS = {
       "pleased",
       "Then I’ll go and tell them myself. When a scribe comes they always think that it’s bad news.",
       4,
+      { later: ["figTrees", 8, 11] },
     ),
     line(
       "They’ll have to look for work, as everybody else does.",
@@ -934,6 +938,7 @@ export const FOLLOW_UPS = {
       "calm",
       "He’s come, and when he’s listening to you he tilts his head just as she did. He asked me what she was like here, so I told him everything that I could think of.",
       6,
+      { later: ["nursesSong", 3, 6] },
     ),
     line(
       "We can’t wait for him to get here.",
@@ -1107,6 +1112,7 @@ export const FOLLOW_UPS = {
       "calm",
       "He says that he’d like to. But he wants to go down to the boat every morning, in case they come back and he isn’t there.",
       7,
+      { later: ["bekParents", 3, 9] },
     ),
     line(
       "Then he’d better go and wait for them at the harbour.",
@@ -1139,7 +1145,7 @@ export const FOLLOW_UPS = {
       "hurt",
       "Then why did you do it? You don’t have to tell me now. But I’d like you to tell me one day, when you’ve thought about it.",
       4,
-      { tr: [0, -1, 0, 0, -1] },
+      { tr: [0, -1, 0, 0, -1], later: ["whyYouOrderedIt", 3, 3] },
     ),
   ],
   lineOnTheWall: [

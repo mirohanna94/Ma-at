@@ -16,6 +16,7 @@ import {
   writeInBook,
 } from "../rules/family.js";
 import { goOn } from "../rules/follow-ups.js";
+import { comeBackLater } from "../rules/later.js";
 import { closeVineyards } from "../rules/king.js";
 import { cheerEveryone, clearHeir } from "../rules/moods.js";
 import { heShe, HeShe, himHer, hisHer } from "../rules/pronouns.js";
@@ -37,6 +38,7 @@ const CHILD_SCENES = [
           ok: () => state.gold >= 1,
           f: () => {
             state.gold--;
+            comeBackLater("bowmaker", [2, 4], { child: child.id });
             addLove(child, 10);
             shiftTraits(child, 0, 0, 0, -1);
             if (random() < 0.3) {

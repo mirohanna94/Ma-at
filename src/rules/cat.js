@@ -2,6 +2,7 @@
 import { note, queueScene } from "./chronicle.js";
 import { addLove, shiftTraits, writeInBook } from "./family.js";
 import { goOn } from "./follow-ups.js";
+import { comeBackLater } from "./later.js";
 import { kingIsHarsh, kingsFaith, pullKing } from "./nature.js";
 import { pick, randInt, random } from "./random.js";
 import { state } from "./state.js";
@@ -87,6 +88,22 @@ function childBringsCat() {
   return true;
 }
 
+// Another cat, after the first one has died.
+export function catFromTheWall(child) {
+  const { cats = [] } = state;
+  const age = randInt(2, 4);
+  const [loves, hates] = DISHES.slice().sort(() => random() - 0.5);
+  state.cat = {
+    n: pick(CAT_NAMES.filter((name) => !cats.includes(name))),
+    kid: child.id,
+    age,
+    last: age + randInt(3, 7),
+    loves,
+    hates,
+  };
+  note(child.n + " has let another cat into the palace, and it’s called " + state.cat.n + ".", "good");
+}
+
 // Which part of a child's nature the death touches first.
 function griefOf({ tr: [fear, harshness, doubt, , guard] }) {
   return guard >= 3
@@ -145,9 +162,12 @@ function childGrieves(cat, child, buries) {
 }
 
 function burials(cat, child) {
-  const bury = (love, text) => {
+  const bury = (love, text, story, months) => {
     addLove(child, love);
-    return { mood: "hurt", text };
+    if (story) {
+      comeBackLater(story, months, { child: child.id, cat: cat.n });
+    }
+    return { mood: "hurt", text: fill(text, cat) };
   };
   return [
     {
@@ -160,8 +180,11 @@ function burials(cat, child) {
         return bury(5, BURIED_LIKE_A_PRINCE);
       },
     },
-    { t: "By the garden wall, and we’ll dig it together, you and I.", f: () => bury(5, BURIED_BY_WALL) },
-    { t: "The servants will see to it.", f: () => bury(-4, SERVANTS_DO_IT) },
+    {
+      t: "By the garden wall, and we’ll dig it together, you and I.",
+      f: () => bury(5, BURIED_BY_WALL, "catByTheWall", [4, 8]),
+    },
+    { t: "The servants will see to it.", f: () => bury(-4, SERVANTS_DO_IT, "catForgotten", [1, 3]) },
   ];
 }
 
@@ -169,6 +192,7 @@ function burials(cat, child) {
 function catDies() {
   const cat = state.cat;
   state.cat = null;
+  state.cats = [...(state.cats || []), cat.n].slice(-3);
   note(cat.n + " the cat has died.", "odd");
   const children = state.kids.filter((child) => atHome(child) && child.age >= 4 && child.age <= 16);
   const first = children.find((child) => child.id === cat.kid) || children[0];
