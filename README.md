@@ -64,6 +64,13 @@ tests play whole games in seconds, so keep it that way.
 - Never change the save name in `src/ui/saves.js`.
 - A new field needs a fallback, because older saves will not have it: `state.newThing || 0`.
 
+## Flagging lines for review
+
+Test copies have a Flag button on every window where somebody speaks, and a list of flagged lines in the menu. The live
+game shows them only when its address ends in `?review`. On a test copy that declares a database, flags are saved in its
+`flags` collection. Set a flag's `status` to `done` once its line is fixed, and it leaves the player's list. See
+`src/ui/review-flags.js`.
+
 ## Checking that nothing changed
 
 After moving code around, play the old and new builds side by side with the same dice and the same clicks:

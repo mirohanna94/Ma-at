@@ -206,6 +206,21 @@ const jobs = {
     handA.set(lerp(-0.13, -0.08, ready), lerp(0.36, 0.37, ready), lerp(0.08, 0.17, ready));
     hold("shield", handA.x, handA.y + 0.02, handA.z + 0.025);
   },
+  watch() {},
+  shadeEyes() {
+    pose.nod = -0.08;
+    handB.set(0.05, 0.73, 0.1);
+  },
+  wave(time) {
+    pose.nod = -0.1;
+    handB.set(0.16 + Math.sin(time * 3) * 0.06, 0.8, 0.05);
+  },
+  waveBoth(time) {
+    const swing = Math.sin(time * 3) * 0.06;
+    pose.nod = -0.12;
+    handA.set(-0.15 + swing, 0.8, 0.04);
+    handB.set(0.15 + swing, 0.8, 0.04);
+  },
   protest(time) {
     const shake = Math.sin(time * 5);
     brace(0.05);
@@ -245,5 +260,44 @@ export function walkPose(phase, amount, tool, time = 0) {
   } else if (tool) {
     hold(tool, handB.x, handB.y - 0.01, handB.z, 0, 0.1, 1);
   }
+  return pose;
+}
+
+// The stone or grindstone somebody is working on, which stays on the ground when they stand up.
+export function groundThing(current) {
+  return current.things.slice(0, current.held).find((thing) => onTheGround.includes(thing.name));
+}
+
+const onTheGround = ["workedStone", "grindstone"];
+const before = { places: Array.from({ length: 7 }, () => new Vector3()) };
+
+// Goes from the pose somebody has now to one of the watching poses. An amount of 1 is all the way there.
+export function watchPose(current, job, time, amount, tool) {
+  const joints = [pose.hip, ...pose.hands, ...pose.feet, ...pose.knees];
+  joints.forEach((joint, index) => before.places[index].copy(joint));
+  before.bend = current.bend;
+  before.twist = current.twist;
+  before.nod = current.nod;
+  const wasSeated = current.seated;
+  jobPose(onShoulder.includes(tool) || tool === "spear" ? "watch" : job, time);
+  if (onShoulder.includes(tool)) {
+    carry(tool);
+  } else if (tool === "spear") {
+    handB.set(0.16, 0.4, 0.07);
+    hold("spear", 0.16, 0.4, 0.07);
+    handA.set(-0.13, 0.36, 0.08);
+    hold("shield", -0.13, 0.38, 0.105);
+  } else if (tool === "hoe" || tool === "maul") {
+    // Leaning on it, with the head on the ground.
+    handA.set(-0.13, 0.4, 0.1);
+    hold(tool, -0.13, tool === "hoe" ? 0.28 : 0.27, 0.11, 0, -1, 0.05);
+  } else if (tool) {
+    hold(tool, handA.x, handA.y - 0.01, handA.z, 0, 0.1, 1);
+  }
+  joints.forEach((joint, index) => joint.lerpVectors(before.places[index], joint, amount));
+  pose.bend = lerp(before.bend, pose.bend, amount);
+  pose.twist = lerp(before.twist, pose.twist, amount);
+  pose.nod = lerp(before.nod, pose.nod, amount);
+  pose.seated = wasSeated && amount < 0.5;
   return pose;
 }
