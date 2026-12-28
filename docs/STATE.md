@@ -189,6 +189,7 @@ the gate was opened, `traitor` if the city fell that way, `tried` the last turn 
 | `evN`, `TK`, `said` | Which events, talks and lines have already been used                               |
 | `used`              | Names already taken                                                                |
 | `blessed`, `shadow` | Whether the last king passed the scales                                            |
+| `sampled`           | 1 if the game began from a random reign. It has a saved game of its own            |
 
 ## People
 

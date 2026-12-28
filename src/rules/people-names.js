@@ -1,5 +1,5 @@
 // Choosing names nobody else has, and putting the right names into a line of text.
-import { pick } from "./random.js";
+import { freshName } from "./random.js";
 import { state } from "./state.js";
 import { COURT } from "../text/people.js";
 
@@ -86,16 +86,14 @@ export function freeCourtNames(post) {
 }
 
 export function pickName(names) {
-  const names2 = names.filter((name) => !state.used.includes(name));
-  const choice = pick(names2.length ? names2 : names);
+  const choice = freshName(names, state.used);
   state.used.push(choice);
   return choice;
 }
 
 export function pickCourtName(post) {
   const names = COURT_SPARE_NAMES[post].filter((item) => item !== nameOfPost(post));
-  const free = names.filter((item) => !state.used.includes(item));
-  const choice = pick(free.length ? free : names);
+  const choice = freshName(names, state.used);
   state.used.push(choice);
   return choice;
 }
