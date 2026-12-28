@@ -13,7 +13,7 @@ import { siteHasWater } from "../rules/river.js";
 import { standWith } from "../rules/stand.js";
 import { state } from "../rules/state.js";
 import { audiencesLeft, boatReady, lastAudience } from "../rules/time.js";
-import { shortHandedPlace, shortHandedText, workRate } from "../rules/work.js";
+import { shortHandedPlace, shortHandedText, townspeopleText, workRate } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
@@ -234,6 +234,9 @@ export function showPlaceInfo(place, x, y) {
   const cost = place === "mine" && mineCost(state.at.mine);
   if (cost) {
     infoEl.append(make("div", "ill", cost + "."));
+  }
+  if (townspeopleText(place)) {
+    infoEl.append(make("div", "ill", townspeopleText(place) + "."));
   }
   if (crewText(place)) {
     infoEl.append(make("div", "", crewText(place) + "."));

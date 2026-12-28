@@ -27,7 +27,7 @@ export function refreshFarView() {
   const phrase = (number, one, many) => (number ? [number + " " + (number === 1 ? one : many)] : []);
   byId("rs").textContent = [
     ...phrase(citiesAlive, "city", "cities"),
-    (workersAtHome() * 100).toLocaleString("en") + " people",
+    (workersAtHome() * 100).toLocaleString("en") + " workers",
     ...phrase(farms, "farm", "farms"),
     ...phrase(villages, "village", "villages"),
     ...phrase(countOf(["pyramid", "temple", "obelisks"]), "monument", "monuments"),

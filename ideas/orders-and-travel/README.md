@@ -43,9 +43,9 @@ number that touches gold, grain or people, and update this table. The people's o
 | ----------- | ----------- | -------------------- | ---------- | --------------- | -------------- | ----------------- | ------- | ------------------ |
 | 0           | 0           | 0                    | 16         | 20              | 0              | 1,580             | 54      | 30%                |
 | 200         | 23          | 0.5                  | 15         | 43              | 0              | 1,560             | 53      | 34%                |
-| 400         | 53          | 12                   | 10         | 56              | 310            | 1,010             | 21      | 62%                |
-| 600         | 99          | 41                   | 6          | 69              | 990            | 640               | 7       | 66%                |
-| 1,000       | 113         | 69                   | 3          | 51              | 1,590          | 600               | 5       | 71%                |
+| 400         | 53          | 11                   | 8          | 55              | 300            | 920               | 15      | 64%                |
+| 600         | 93          | 39                   | 5          | 63              | 950            | 630               | 5       | 65%                |
+| 1,000       | 110         | 68                   | 3          | 51              | 1,550          | 600               | 2       | 72%                |
 
 Every game starts with 5 gold. The simulated player always buys grain. Earlier tries, gold at the end for 200, 600 and
 1,000 people:
@@ -84,9 +84,30 @@ Under a pharaoh who follows random advisers, crews reach skilled but seldom elit
   to 40 if the city was happy, and none if it went hungry. Good years add to the crew's skill, bad years take some away.
 - Time spent with children on a city visit counts like three good seasons for them (`teachChildren`). The visit itself is on
   pull request 7. Teaching scribes does nothing yet.
-- There is still one royal store of grain. When it runs short you could choose which part of the country goes without.
-- The three fields are the same today, except for their size. Proposed: the Delta grows most but drowns in a high flood, the
-  south suffers least from a low one, and the middle is steady. Each feeds its own cities before the royal store.
+
+## Built: farmland, the full population, and calling up townspeople
+
+Being tried out with the gold mine. Rules in `src/rules/farmland.js` and `src/rules/population.js`. The numbers are proposed.
+
+- **Three different areas.** Change in the harvest compared with before:
+
+  | Area   | Weak flood | Fair or great flood | Flood too high |
+  | ------ | ---------- | ------------------- | -------------- |
+  | Delta  | 15% less   | 15% more            | 40% less       |
+  | Middle | the same   | the same            | the same       |
+  | South  | 35% more   | 10% less            | 20% more       |
+
+- **Each area feeds its own towns first.** Under 10 grain, its towns ask for the rest from the royal store. If you refuse,
+  people die there and only those towns turn against you.
+- **What is known:** the land gave one crop a year. The river reached the south first, and the first basins there were dry by
+  early October, while the north was covered four to six weeks later and drained by late November. Weak floods left basins dry
+  and very high ones broke banks (Karl Butzer, _Early Hydraulic Civilization in Egypt_, 1976, free from isac.uchicago.edu).
+  Which area suffers most from which flood is our simplification. The earlier southern harvest isn't in the game yet.
+- **The workers are not everybody.** The counter says "Workers", and the Workers sheet says how many people live in the Two
+  Lands. It starts at 2,900,000, inside Baer's estimate of 2.4 to 3.6 million for the time of the Ramesses pharaohs. It
+  grows in good years and shrinks in hungry, sick or angry ones. New workers only come of age in years when it grows.
+- **Calling up townspeople.** 100 to 300 bakers, weavers and potters for one season. They do 40% less. Every town gets
+  angrier for each hundred, and more so if it happens again within a year.
 
 ## Proposed: workers
 

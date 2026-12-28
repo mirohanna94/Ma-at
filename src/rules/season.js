@@ -16,6 +16,7 @@ import { childrenPassSeason } from "./children.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
 import { FACTIONS } from "./factions.js";
+import { townsEatFirst } from "./farmland.js";
 import { births } from "./family.js";
 import { feelingsPassSeason } from "./feelings.js";
 import { askWhoGoesHungry } from "./hunger.js";
@@ -25,6 +26,7 @@ import { inventionsCome } from "./learning.js";
 import { spiesInFamily } from "./marriage.js";
 import { desertTakesItsShare, mineGold } from "./mine.js";
 import { pleaseCity } from "./moods.js";
+import { populationPassYear, townspeopleGoHome } from "./population.js";
 import { randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
 import { riverPasses, wetQuays } from "./river.js";
@@ -38,7 +40,7 @@ import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
 import {
   FIELDS,
   fitWorkers,
-  forecastHarvest,
+  harvestByField,
   grainEaten,
   handsAt,
   stoneFrom,
@@ -152,7 +154,9 @@ export function passSeason() {
   }
   state.grain -= eaten;
   if (state.season === 2) {
-    const harvest = forecastHarvest();
+    const byField = harvestByField();
+    const harvest = Object.values(byField).reduce((sum, grain) => sum + grain, 0);
+    townsEatFirst(byField);
     state.lastYield = harvest;
     state.grain += harvest;
     note("The harvest came to " + harvest + ".", harvest >= 58 ? "good" : harvest < 38 ? "bad" : "");
@@ -162,6 +166,7 @@ export function passSeason() {
   let stoneUsed = 0;
   if (state.grain < 0) {
     stoneUsed = -state.grain;
+    state.hungryYear = 1;
     state.grain = 0;
   }
   state.stand = null;
@@ -174,6 +179,7 @@ export function passSeason() {
   feelingsPassSeason();
   crewsPassSeason(state.last[state.season]);
   desertTakesItsShare(state.last[state.season].mine);
+  townspeopleGoHome();
   childrenGrowUp(stoneUsed > 0);
   childrenPassSeason(stoneUsed > 0);
   tasterPassesSeason();
@@ -233,7 +239,7 @@ export function passSeason() {
     }
     state.dyke *= state.know.canal ? 0.9 : 0.75;
     state.reading = null;
-    state.pop = state.grain > 52 && state.people < 20 && random() < 0.62;
+    state.pop = populationPassYear() > 0 && state.grain > 52 && state.people < 20 && random() < 0.62;
   }
   if (state.season === 2) {
     const total = state.cities.reduce((soFar, city) => soFar + city.folk, 0) / state.cities.length;

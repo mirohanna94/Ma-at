@@ -43,6 +43,7 @@ export function refreshHud() {
       (oath.need > 1 && !king.met ? " (" + king.done + " of " + oath.need + ")" : "")
     : "";
   const eaten = grainEaten();
+  const extra = state.guests + (state.called || 0);
   byId("res").replaceChildren(
     ...[
       [
@@ -54,7 +55,7 @@ export function refreshHud() {
       ["Stone", Math.floor(state.stone)],
       ["Gold", state.gold],
       ["Wine", state.wine],
-      ["Hands", state.people, state.guests ? headcount() + " + " + state.guests + "00" : String(headcount())],
+      ["Hands", state.people, extra ? headcount() + " + " + extra + "00" : String(headcount())],
     ].map(([label, value, hint, low]) => {
       const box = make("div", low ? "low" : "");
       const paragraph = make("p");
@@ -74,7 +75,7 @@ export function refreshHud() {
       );
       box.append(
         paragraph,
-        make("span", "", label === "Grain" ? "Grain " + hint : label === "Hands" ? "People" : label),
+        make("span", "", label === "Grain" ? "Grain " + hint : label === "Hands" ? "Workers" : label),
       );
       return box;
     }),

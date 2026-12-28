@@ -31,6 +31,16 @@ export function teachChildren(cityIndex, kind) {
   }
 }
 
+// One area went hungry, and its small children with it.
+export function childrenGoHungry(cityIndexes) {
+  for (const index of cityIndexes) {
+    const city = state.cities[index];
+    if (city.young) {
+      city.young = city.young.map((care) => care - 6);
+    }
+  }
+}
+
 export function childrenPassSeason(hungry) {
   state.cities.forEach((city, index) => {
     const place = TRADE_PLACES[CITIES[index].id];

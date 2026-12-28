@@ -4,19 +4,19 @@
 export const WORKPLACES = {
   delta: {
     n: "Delta fields",
-    t: "The widest, blackest land in Egypt. People here in planting and harvest become bread.",
+    t: "The widest, blackest land in Egypt. Nothing grows more in a fair year, but the land is flat, and a flood that comes too high drowns it.",
     field: 1,
     cap: 6,
   },
   middle: {
     n: "Middle fields",
-    t: "A thin green ribbon under the cliffs. The governor counts every sack, and says so.",
+    t: "A thin green ribbon under the cliffs, and much the same every year. The governor counts every sack, and says so.",
     field: 1,
     cap: 4,
   },
   thebes: {
     n: "Theban fields",
-    t: "Good land, in the shadow of Amun’s temple.",
+    t: "Narrow land in the shadow of Amun’s temple. The river comes here first, so a weak flood hurts it least.",
     field: 1,
     cap: 4,
   },

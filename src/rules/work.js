@@ -1,6 +1,7 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
 import { clamp } from "../lib/maths.js";
 import { crewBonus } from "./crews.js";
+import { landYield } from "./farmland.js";
 import { mineGold, mineGrain } from "./mine.js";
 import { state } from "./state.js";
 import { WORKPLACES } from "../text/places.js";
@@ -17,16 +18,31 @@ export function shortHandedPlace() {
   if (!state.short) {
     return null;
   }
-  const at = state.at;
-  return at[state.shortAt]
-    ? state.shortAt
-    : Object.keys(at).reduce((most, place) => (at[place] > (at[most] || 0) ? place : most), null);
+  return state.at[state.shortAt] ? state.shortAt : busiestPlace();
 }
 
 // How many hundreds a place really has working. If 10 of a hundred are dead, that hundred does 10% less.
 export function handsAt(place) {
   const hands = state.at[place] || 0;
-  return place === shortHandedPlace() ? Math.round(hands * 100 - state.short) / 100 : hands;
+  const missing =
+    (place === shortHandedPlace() ? state.short : 0) +
+    (place === busiestPlace() ? Math.min(hands, state.called || 0) * TOWNSPEOPLE_LESS : 0);
+  return Math.max(0, Math.round(hands * 100 - missing) / 100);
+}
+
+// Bakers, weavers and potters, called up for one season. They join the busiest place, and they aren't used to the work.
+export const MOST_TOWNSPEOPLE = 3;
+export const TOWNSPEOPLE_LESS = 40; // in a hundred
+
+export function townspeopleText(place) {
+  return state.called && place === busiestPlace()
+    ? `${state.called}00 townspeople here do ${TOWNSPEOPLE_LESS}% less`
+    : "";
+}
+
+function busiestPlace() {
+  const at = state.at;
+  return Object.keys(at).reduce((most, place) => (at[place] > (at[most] || 0) ? place : most), null);
 }
 
 export function shortHandedText() {
@@ -34,7 +50,7 @@ export function shortHandedText() {
 }
 
 export function workersAtHome() {
-  return state.people + state.guests - (state.away ? state.away.n : 0);
+  return state.people + state.guests + (state.called || 0) - (state.away ? state.away.n : 0);
 }
 
 export function kindOfWork(place) {
@@ -106,18 +122,23 @@ export function floodYield() {
   }[state.flood];
 }
 
+// What each farming area will bring in.
+export function harvestByField() {
+  const harvest = {};
+  for (const field of FIELDS) {
+    const planted = state.planted[field] || 0;
+    harvest[field] = Math.round(
+      floodYield() *
+        landYield(field) *
+        workRate(field) *
+        (planted * 3.15 + Math.min(handsAt(field), planted) * 2.45),
+    );
+  }
+  return harvest;
+}
+
 export function forecastHarvest() {
-  const planted = state.planted;
-  return FIELDS.reduce(
-    (soFar, field) =>
-      soFar +
-      Math.round(
-        floodYield() *
-          workRate(field) *
-          ((planted[field] || 0) * 3.15 + Math.min(handsAt(field), planted[field] || 0) * 2.45),
-      ),
-    0,
-  );
+  return Object.values(harvestByField()).reduce((sum, grain) => sum + grain, 0);
 }
 
 export function workResult(place, hands = handsAt(place)) {
@@ -131,7 +152,7 @@ export function workResult(place, hands = handsAt(place)) {
     if (flooding) {
       return result(0, "", "Underwater, no work");
     }
-    const yield2 = floodYield() * workRate(place);
+    const yield2 = floodYield() * landYield(place) * workRate(place);
     const planted = state.planted[place] || 0;
     return state.season === 1
       ? result(Math.round(yield2 * hands * 5.6), "grain", "at harvest")
