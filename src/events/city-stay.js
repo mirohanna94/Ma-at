@@ -18,6 +18,7 @@ import {
   STREETS_SAY,
 } from "../text/city-stays.js";
 import { childrenAtHome } from "./events.js";
+import { visitLessons } from "./lessons.js";
 
 const WEEKS = 3;
 const OLD_ENOUGH = 5;
@@ -57,7 +58,12 @@ export function stayInCity(cityIndex, greeting, scenes) {
   let heardSomething = false;
   let started = false;
 
-  const places = { ...scenes, quay: atTheQuay, streets: inTheStreets };
+  const places = {
+    ...scenes,
+    quay: atTheQuay,
+    lessons: () => visitLessons(cityIndex, child),
+    streets: inTheStreets,
+  };
 
   return playThen(whoCame(), () => playThen({ ...greeting, opts: [] }, whereNext));
 

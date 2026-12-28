@@ -54,9 +54,15 @@ real one from the letters. Records stop using the word soon after our game begin
 ## A stay in a city (built, waiting for a verdict)
 
 - A month is about three weeks there. Each week you pick one place: the leader's house, the market, the temple, the quay,
-  or the back streets after dark in a borrowed cloak. You can stay another month.
+  where the children learn, or the back streets after dark in a borrowed cloak. You can stay another month.
 - One child can come. They love or hate a city because of their own nature, and it goes in their book. If they rule one
   day, the city remembers, and is warmer or colder to them.
+- You can spend a week where the children learn, which was Yousef's idea. Most children learned their parents' work beside
+  them, and each city has its own: masons at Memphis, weavers at Sais, granite cutters at Elephantine. A few boys went to a
+  [school beside a temple](https://repository.uwtsd.ac.uk/566/1/Education%2C%20Pharaonic%20Egypt.pdf) to become scribes. The
+  temple's House of Life copied and kept sacred books, and isn't called a school in the
+  [sources we read](https://www.ucl.ac.uk/museums-static/digitalegypt//museum/houseoflifesources.html), so we don't use the
+  name. Each week is counted in `taught`. What it changes when they grow up comes with the workforce idea.
 - In the back streets, somebody who works for the leader tells you what the leader really thinks of you.
 - Now and then there is a plot. People in each place tell you one thing they noticed, and one of them may be lying. You
   can name one of four people, and naming the wrong one costs you.

@@ -2,6 +2,7 @@
 import { medjayPerson } from "./medjay.js";
 import { state } from "./state.js";
 import { servantPerson } from "./staff.js";
+import { teacherPerson } from "./teachers.js";
 import { priestOf } from "./temples.js";
 import { callerPerson } from "../matters/tools.js";
 
@@ -14,6 +15,9 @@ export function findPerson(who) {
   }
   if (who.startsWith("staff")) {
     return servantPerson(who);
+  }
+  if (who.startsWith("teacher")) {
+    return teacherPerson(who);
   }
   if (who.startsWith("caller")) {
     return callerPerson(who);

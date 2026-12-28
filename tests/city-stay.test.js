@@ -7,6 +7,7 @@ import { startPlot } from "../src/matters/plots.js";
 import { plotIn } from "../src/matters/matters.js";
 import { newChild } from "../src/rules/family.js";
 import { newGame } from "../src/rules/new-game.js";
+import { findPerson as personFor } from "../src/rules/people-lookup.js";
 import { state } from "../src/rules/state.js";
 import { monthsLeft } from "../src/rules/time.js";
 import { CITIES } from "../src/text/cities.js";
@@ -74,6 +75,22 @@ test("the game remembers who is aboard, until the next voyage", () => {
   assert.equal(childAboard(), child);
   goTo(visitCity(2), "The children stayed");
   assert.equal(childAboard(), null);
+});
+
+test("a week with the children is remembered, with or without a royal child", () => {
+  state.kids = [];
+  let scene = goTo(visitCity(6), "Where the children learn");
+  scene = goTo(scene, "where they work");
+  assert.match(personFor(scene.who).r, /names of the dead/);
+  assert.match(goTo(scene, "Stay all week").text, /worst pupil/);
+  assert.deepEqual(state.cities[6].taught, { trade: 1, scribes: 0 });
+  const child = newChild(null, 8, 1);
+  child.at = "home";
+  state.kids = [child];
+  scene = goTo(goTo(visitCity(2), child.n + " came with me"), "Where the children learn");
+  scene = goTo(goTo(scene, "to the school"), "Sit down with them");
+  assert.equal(scene.who, "kid0");
+  assert.deepEqual(state.cities[2].taught, { trade: 0, scribes: 1 });
 });
 
 test("a city is warmer to a pharaoh who loved it as a child", () => {

@@ -5,6 +5,7 @@ export const PLACE_NAMES = {
   market: ["The market.", "Hear it from the people themselves"],
   temple: ["The temple of {god}.", "See how the god is being looked after"],
   quay: ["The quay.", "See what comes in, and what goes out"],
+  lessons: ["Where the children learn.", "Their parents’ work, or how to write"],
   streets: ["The back streets, after dark.", "In a borrowed cloak, as nobody"],
 };
 

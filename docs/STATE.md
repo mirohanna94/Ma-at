@@ -128,6 +128,7 @@ the list).
 | `god`                           | How pleased the city's god is                                                 |
 | `stage`, `hot`, `calm`          | Unrest: 0 quiet, 1 restless, 2 riot. `calm` is seasons of quiet left          |
 | `spoil`                         | How far the noble has got used to gifts                                       |
+| `taught`                        | Weeks spent with its children: `trade`, `scribes`                             |
 | `hold`, `feasts`, `statue`      | Whether the noble is keeping back tax, feasts given, and a statue of the king |
 | `water`, `dry`, `dead`, `moved` | A city whose river is leaving                                                 |
 
