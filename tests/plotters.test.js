@@ -124,12 +124,12 @@ test("the timid send poison, and the bold send a man with a bow", () => {
 test("somebody guarded leaves nothing behind that points to them", () => {
   const plot = plotLedBy(TIMID_AND_GUARDED, 60);
   until(() => plot.tried);
-  assert.equal(choose(now().q[0], "Who knew").text, say.WHO_KNEW.nobody);
+  assert.equal(choose(now().q[0], "How did it get").text, say.HOW_IT_CAME.nobody);
   now().q = [];
   delete plot.tried;
   now().pers.general.tr = TIMID;
   until(() => plot.tried);
-  assert.equal(choose(now().q[0], "Who knew").text, say.WHO_KNEW.army);
+  assert.equal(choose(now().q[0], "How did it get").text, say.HOW_IT_CAME.army);
 });
 
 test("they try only once, and you can be hurt by it", () => {
@@ -168,6 +168,7 @@ test("questioning people can find out who it was", () => {
   assert.match(choose(scene, "Question everybody").text, /the commander’s men/);
   assert.equal(plot.exposed, 1);
   assert.equal(now().aud, 2);
+  assert.equal(choose(scene, "Who knew").text, say.WHO_KNEW.army);
 });
 
 test("whoever takes over from a plotter has to begin again", () => {

@@ -98,12 +98,13 @@ function tryEarly(faction) {
     "bad",
   );
   const careful = is(leader, "guarded");
+  const clue = how === "figs" ? say.HOW_IT_CAME : say.WHO_KNEW;
   queueScene({
     who: "vizier",
     mood: "afraid",
     text: say.ATTEMPTS[how][hurt ? "hurt" : "missed"],
     asks: [
-      { t: say.WHO_KNEW.t, mood: "afraid", text: say.WHO_KNEW[careful ? "nobody" : faction] },
+      { t: clue.t, mood: "afraid", text: clue[careful ? "nobody" : faction] },
       { t: say.NEWS_OF_IT.t, mood: "calm", text: say.NEWS_OF_IT.any },
     ],
     opts: [

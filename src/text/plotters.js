@@ -55,6 +55,18 @@ export const WHO_KNEW = {
     "Everybody did, Pharaoh, and that’s what troubles me. Somebody had taken care to mention it to the kitchen, the stables and the harbour, so I can’t say that it came from one place more than another. Whoever did this has thought about being asked.",
 };
 
+export const HOW_IT_CAME = {
+  t: "How did it get as far as my table?",
+  priests:
+    "It came with the bread from the temple, Pharaoh, and nobody looks through that, because it’s already been offered to the god. The baker’s boy says that there were eleven baskets when he left Thebes and twelve when he got here.",
+  army: "The soldiers at the gate are supposed to open every basket, Pharaoh. They remember this one, and they told me that they’d had an order from the commander’s office to let it through, although they can’t show it to me.",
+  gov: "It was on one of the governors’ boats with the taxes, Pharaoh, and it’s written down in the list like everything else. The clerk noticed it, because nobody has ever paid their taxes in one basket of figs.",
+  family:
+    "It didn’t come through the gate at all, Pharaoh, because I’ve asked them and they never saw it. It was already inside when the cook got up. I’m sorry, but I think that it was packed in your own house.",
+  nobody:
+    "I can’t find out, Pharaoh, and I’ve tried. The gate thought that it came from the kitchen, and the kitchen thought that it came from the gate, and the basket is the kind that you can buy in any market. Whoever did this has thought about being asked.",
+};
+
 export const NEWS_OF_IT = {
   t: "Who has heard about this?",
   any: "The people who were standing there, Pharaoh, and whoever arranged it, who must be wondering by now why he hasn’t heard any crying. By supper it will be all over the palace, so if there’s something that you’d like them to believe, then I ought to begin saying it now.",
