@@ -80,7 +80,7 @@ export const GRIEF = {
       r: "I know. ... Can I sit here for a bit? You don’t have to talk.",
       tr: [0, 0, 0, 0, -1],
       love: 9,
-      book: "Said nothing about the cat, and sat with the king until dark.",
+      book: "Said nothing about the cat, and sat with the pharaoh until dark.",
     },
     comfort: {
       r: "If you say so.",
@@ -101,7 +101,7 @@ export const GRIEF = {
       r: "But not soon. Say not soon. ... All right. I’m going to check on you, though.",
       tr: [-1],
       love: 7,
-      book: "Learned from a cat that kings die too, and checked on the king every night after.",
+      book: "Learned from a cat that pharaohs die too, and checked on the pharaoh every night after.",
     },
     comfort: {
       r: "Is there room there? For all of us? All right. All right.",
@@ -160,10 +160,74 @@ export const GRIEF = {
   },
 };
 
-export const DEATH_ANSWERS = {
-  truth: "Everything dies. Even pharaohs. Nobody knows what comes after.",
-  comfort: "{cat}’s in the Field of Reeds, chasing ducks.",
-  strong: "Be strong. A pharaoh’s child doesn’t cry over a cat.",
+// What the king can say depends on who he is by now (see src/rules/nature.js). `say` is what the player picks. A child who asks about the gods has an
+// answer of their own to it, in `replies`.
+export const TRUTH = {
+  faithful: {
+    say: "Everything dies. I will too. Then Osiris opens the door, and we go in.",
+    replies: {
+      doubting: {
+        r: "You’re really sure. ... I wish I was. Can I borrow it until I am?",
+        tr: [0, 0, -1],
+        love: 6,
+        book: "Asked where the cat went, and borrowed the pharaoh’s faith until there was some to spare.",
+      },
+      devout: {
+        r: "I knew it. I’ll leave the lid loose, then, so {cat} can get out.",
+        tr: [0, 0, -1],
+        love: 8,
+        book: "Buried the cat with the lid loose, so that it could get out on the other side.",
+      },
+    },
+  },
+  unsure: {
+    say: "Everything dies. I think there’s something after. Most days, I think so.",
+    replies: {
+      doubting: {
+        r: "What do you think on the other days? ... No, tell me. I won’t tell the priest.",
+        tr: [0, 0, 0, 0, -1],
+        love: 9,
+        book: "Heard that the pharaoh isn’t always sure about the gods, and kept it secret.",
+      },
+      devout: {
+        r: "I’ll believe it for you on the other days.",
+        tr: [0],
+        love: 6,
+        book: "Promised to believe in the gods on the days when the pharaoh couldn’t.",
+      },
+    },
+  },
+  doubting: {
+    say: "Everything dies. Even pharaohs. Nobody knows what comes after.",
+    replies: {},
+  },
+};
+
+export const COMFORT = {
+  faithful: { say: "You’ll see {cat} again in the Field of Reeds. There are ducks there." },
+  unsure: { say: "They say {cat}’s in the Field of Reeds by now, chasing ducks." },
+  doubting: {
+    say: "The high priests would tell you that {cat}’s in the Field of Reeds, chasing ducks.",
+    replies: {
+      doubting: {
+        r: "I know what they’d tell me. What would you tell me? ... Oh.",
+        tr: [0, 0, 1],
+        love: 5,
+        book: "Asked where the cat went, and saw that the pharaoh didn’t know either.",
+      },
+      timid: {
+        r: "Would they be right? ... You can just say yes.",
+        tr: [0],
+        love: 2,
+        book: "Asked if the priests were right about the dead, and noticed how long the pharaoh took to answer.",
+      },
+    },
+  },
+};
+
+export const STRONG = {
+  harsh: { say: "Be strong. A pharaoh’s child doesn’t cry over a cat." },
+  gentle: { say: "Can you be strong for me? Just until everyone’s gone." },
 };
 
 export const WHERE = "Where do we put {cat}?";

@@ -482,7 +482,7 @@ const EVENTS = [
             t: "Leave him his name.",
             f: () => {
               recordDeed("left", 1);
-              doDeed("You left the old king his name", { kin: 2, old: 1 });
+              doDeed("You left the old pharaoh his name", { kin: 2, old: 1 });
               return {
                 mood: "pleased",
                 text: "I’ll tell them to go and have their lunch.",

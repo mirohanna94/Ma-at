@@ -1,5 +1,6 @@
 // The record: log entries, deeds, and the small changes to loyalty and bonds that go with them.
 import { clamp } from "../lib/maths.js";
+import { deedPullsKing } from "./nature.js";
 import { inTheirNames } from "./people-names.js";
 import { state } from "./state.js";
 
@@ -34,6 +35,7 @@ export function note(text, kind) {
 }
 
 export function recordDeed(deed, good) {
+  deedPullsKing(deed);
   if (state.deeds.some((deed2) => deed2.k === deed && deed2.r === state.reign && !good)) {
     if (good) {
       state.deeds.push({
