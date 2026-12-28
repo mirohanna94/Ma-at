@@ -20,6 +20,9 @@ function cannotWork(place) {
   );
 }
 
+// Nobody at court will be the one who said to send people where they die.
+export const roomFor = (place) => WORKPLACES[place].safe ?? WORKPLACES[place].cap;
+
 export function planFrom(who) {
   const plan = {};
   const season = state.season;
@@ -30,7 +33,7 @@ export function planFrom(who) {
   let hands = workersAtHome();
   const y = (place, amount) => {
     if (!cannotWork(place)) {
-      amount = Math.max(0, Math.min(hands, amount, WORKPLACES[place].cap - plan[place]));
+      amount = Math.max(0, Math.min(hands, amount, roomFor(place) - plan[place]));
       plan[place] += amount;
       hands -= amount;
     }
@@ -41,7 +44,10 @@ export function planFrom(who) {
       : who === "priest"
         ? ["thebes", "vines", "delta", "middle"]
         : ["delta", "thebes", "middle"]) {
-      y(place, Math.max(0, (state.planted[place] || 0) - (who === "general" && place === "middle" ? 2 : 0)));
+      y(
+        place,
+        Math.max(0, Math.ceil(state.planted[place] || 0) - (who === "general" && place === "middle" ? 2 : 0)),
+      );
     }
   }
   if (season === 1 && state.grain < 40) {

@@ -1,21 +1,22 @@
-// Words for the workplaces, seasons, floods and buildings. "cap" is how many hands a place can hold.
+// Words for the workplaces, seasons, floods and buildings. "cap" is how many hands a place can hold, and "safe" how many an
+// adviser will send where more would die.
 
 export const WORKPLACES = {
   delta: {
     n: "Delta fields",
-    t: "The widest, blackest land in Egypt. People here in planting and harvest become bread.",
+    t: "The widest, blackest land in Egypt. Nothing grows more in a fair year, but the land is flat, and a flood that comes too high drowns it.",
     field: 1,
     cap: 6,
   },
   middle: {
     n: "Middle fields",
-    t: "A thin green ribbon under the cliffs. The governor counts every sack, and says so.",
+    t: "A thin green ribbon under the cliffs, and much the same every year. The governor counts every sack, and says so.",
     field: 1,
     cap: 4,
   },
   thebes: {
     n: "Theban fields",
-    t: "Good land, in the shadow of Amun’s temple.",
+    t: "Narrow land in the shadow of Amun’s temple. The river comes here first, so a weak flood hurts it least.",
     field: 1,
     cap: 4,
   },
@@ -51,8 +52,9 @@ export const WORKPLACES = {
   },
   mine: {
     n: "The gold mine",
-    t: "Out in the eastern desert. No water, no shade, and all the gold there is. Every hundred here eats an extra grain, because it all has to be carried in.",
-    cap: 2,
+    t: "Out in the eastern desert. No water, no shade, and all the gold there is. Every hundred here eats an extra grain, because it all has to be carried in. Send more than two hundred and they can reach the deep seams, where each hundred brings back twice the gold. There isn’t enough water for it. Each hundred eats more than the last, and people start to die.",
+    cap: Infinity,
+    safe: 2,
   },
   barracks: {
     n: "The barracks",
