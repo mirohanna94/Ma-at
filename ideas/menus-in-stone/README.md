@@ -4,7 +4,7 @@ Asked for on 2026-12-28: menus should keep the look of something carved into the
 one big stone and not a popup with a button. The options you choose become engraved, and the others lie on top and flash
 without getting in the way.
 
-## Built on a branch, waiting for a verdict
+## In the game since 2026-12-28
 
 - The page that opens a new game, and the story pages between reigns, are one big stone on the wall of the title page.
 - An option is painted on the stone in a thin royal ring, and a soft light passes over it every few seconds. The one you
@@ -14,7 +14,7 @@ without getting in the way.
 
 The code is in `src/ui/big-stone.js`. `makeStone` turns any box with buttons in it into a stone.
 
-## Next, if this is right
+## Next
 
 - The workers' sheet, choosing a site for a building, the list of cities and the scribe's book.
 - Conversations stay on papyrus, because they are people talking and not menus. This is a suggestion, not a decision.
