@@ -1,8 +1,8 @@
 // The places in the palace, and what you find there before anybody speaks. The painted walls are in rooms.js.
 export const PALACE = {
   throne: {
-    name: "Throne hall",
-    text: "The hall is empty, except for the man who sweeps it. He has got as far as the steps, and he hasn’t noticed yet that you’re standing there.",
+    name: "The court",
+    text: "The court is empty, except for the man who sweeps it. He has got as far as the steps, and he hasn’t noticed yet that you’re standing there.",
   },
   yours: {
     name: "Your rooms",

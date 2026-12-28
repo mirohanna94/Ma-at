@@ -30,20 +30,22 @@ PLANS = {
     "wide": {
         "throne": (-6.4, 6.4, 0, 9.6),
         "yours": (-6.4, 6.4, 9.6, 16.8),
-        "hers": (-16.4, -6.4, 9, 16.8),
-        "children": (-16.4, -6.4, 0, 9),
-        "garden": (6.4, 16.4, 7.4, 16.8),
-        "kitchen": (6.4, 16.4, 0, 7.4),
+        "hers": (-18.6, -9, 9, 16.8),
+        "children": (-18.6, -9, 0, 9),
+        "garden": (9, 18.6, 7.4, 16.8),
+        "kitchen": (9, 18.6, 0, 7.4),
     },
     "tall": {
-        "hers": (-9, 0, 24.6, 31.8),
-        "yours": (0, 9, 24.6, 31.8),
-        "throne": (-9, 9, 15.6, 24.6),
-        "children": (-9, 0, 8.2, 15.6),
-        "kitchen": (0, 9, 8.2, 15.6),
-        "garden": (-9, 9, -2, 8.2),
+        "hers": (-10, 0, 24.6, 31.8),
+        "yours": (0, 10, 24.6, 31.8),
+        "throne": (-10, 10, 15.6, 24.6),
+        "children": (-10, -1.3, 8.2, 15.6),
+        "kitchen": (1.3, 10, 8.2, 15.6),
+        "garden": (-10, 10, -2, 8.2),
     },
 }
+# The hallways lead from the court to every other place.
+HALLWAYS = {"wide": [(-9, -6.4, 0, 16.8), (6.4, 9, 0, 16.8)], "tall": [(-1.3, 1.3, 8.2, 15.6)]}[SHAPE]
 PLAN = PLANS[SHAPE]
 PICTURES = {"hers": "wall"}
 
@@ -103,6 +105,7 @@ BLUE = material("blue", (0.05, 0.17, 0.30), uneven=0.12, scale=2)
 GREEN = material("green", (0.10, 0.235, 0.15), uneven=0.12, scale=2)
 OCHRE = material("ochre", (0.66, 0.36, 0.08), uneven=0.12, scale=2)
 STONE = material("stone", (0.68, 0.58, 0.44), uneven=0.1, scale=1.5)
+TILES = material("hallway", (0.36, 0.17, 0.085), uneven=0.14, scale=1.4)
 SOIL = material("soil", (0.25, 0.15, 0.085), uneven=0.2, scale=1.2, bump=0.6)
 WATER = material("water", (0.012, 0.075, 0.085), rough=0.06, uneven=0, bump=0.03)
 TRUNK = material("trunk", (0.24, 0.15, 0.085), uneven=0.25, scale=5, bump=0.6)
@@ -139,8 +142,8 @@ def block(left, right, front, back, low, high, stuff, top=None):
     return thing
 
 
-def wall(one, other, high=HIGH, doors=()):
-    """A wall from one point to another, along x or along y, with doorways (where, how wide)."""
+def wall(one, other, high=HIGH, doors=(), gaps=()):
+    """A wall from one point to another, along x or along y. A doorway or a gap is (where, how wide), and a gap has no top."""
     along_x = one[1] == other[1]
     start, end = (one[0], other[0]) if along_x else (one[1], other[1])
     line = one[1] if along_x else one[0]
@@ -155,9 +158,9 @@ def wall(one, other, high=HIGH, doors=()):
     start, end = start - half, end + half
     outline = [(start, 0)]
     whole = []  # stretches between doorways that are cut right through, as in the low front wall
-    for middle, wide in sorted(doors):
+    for middle, wide in sorted([*doors, *gaps]):
         one_side, other_side = middle - wide / 2, middle + wide / 2
-        if high > door_high:
+        if (middle, wide) not in gaps:
             outline += [(one_side, 0), (one_side, door_high), (other_side, door_high), (other_side, 0)]
         else:
             whole.append([*outline, (one_side, 0), (one_side, high), (outline[0][0], high)])
@@ -189,6 +192,8 @@ def painted_wall(name, room):
     most = right - left - THICK - 0.5
     wide = min(most, (high - low) * ratio)
     middle = (left + right) / 2
+    if (name, SHAPE) == ("garden", "tall"):
+        middle = -5.5  # the hallway comes out in the middle
     seen = min(1, (wide / (high - low)) / ratio)  # her wall is longer than the room, so you see a part of it
     stuff = material("painting " + name, (1, 1, 1), image=file, bump=0.05, rough=0.9)
     x0, x1, y = middle - wide / 2, middle + wide / 2, face - 0.03
@@ -199,9 +204,12 @@ def painted_wall(name, room):
         stuff,
         [(0, 0), (seen, 0), (seen, 1), (0, 1)],
     )
-    inside = (left + THICK / 2, right - THICK / 2)
+    sides = [(left + THICK / 2, right - THICK / 2)]
+    if (name, SHAPE) == ("garden", "tall"):
+        sides = [(sides[0][0], -0.95), (0.95, sides[0][1])]
     for bottom, top, colour in ((0.0, 0.3, RED), (0.36, 0.44, BLUE)):
-        block(*inside, face - 0.025, face + 0.01, bottom, top, colour)
+        for inside in sides:
+            block(*inside, face - 0.025, face + 0.01, bottom, top, colour)
 
 
 def lathe(x, y, outline, stuff, turns=36, flutes=0):
@@ -343,30 +351,35 @@ if SHAPE == "wide":
     wall((left, back), (right, back))
     wall((left, front), (left, back))
     wall((right, front), (right, back))
-    wall((left, 0), (right, 0), LOW, [(0, 3)])
-    wall((-6.4, 0), (-6.4, back), doors=[(2.2, 1.5), (13.4, 1.5)])
-    wall((6.4, 0), (6.4, back), doors=[(2.2, 1.5), (13.4, 1.5)])
-    wall((left, 9), (-6.4, 9))
-    wall((-6.4, 9.6), (6.4, 9.6), doors=[(-5.1, 1.3), (5.1, 1.3)])
-    wall((6.4, 7.4), (right, 7.4))
-    columns = [(x, y) for x in (-4.3, 4.3) for y in (1.9, 4.6, 7.3)]
+    wall((left, 0), (right, 0), LOW, gaps=[(0, 3)])
+    for side in (-1, 1):
+        wall((side * 6.4, 0), (side * 6.4, back), gaps=[(3.25, 1.7), (13.6, 1.7)])
+    wall((-9, 0), (-9, back), gaps=[(3.25, 1.7), (13.6, 1.7)])
+    wall((9, 0), (9, back), gaps=[(3.25, 1.7), (13.6, 1.7)])
+    wall((left, 9), (-9, 9))
+    wall((-6.4, 9.6), (6.4, 9.6))
+    wall((9, 7.4), (right, 7.4))
+    columns = [(x, y) for x in (-4.3, 4.3) for y in (1.7, 4.8, 7.5)]
     dais = (-3.5, 3.5, 7.6, 9.4)
 else:
     wall((left, back), (right, back))
     wall((left, front), (left, back))
     wall((right, front), (right, back))
-    wall((left, front), (right, front), LOW, [(0, 3)])
-    wall((0, 24.6), (0, back), doors=[(28.3, 1.5)])
-    wall((left, 24.6), (right, 24.6), doors=[(-7.4, 1.4), (7.4, 1.4)])
-    wall((left, 15.6), (right, 15.6))
-    wall((0, 8.2), (0, 15.6), doors=[(12, 1.5)])
-    wall((left, 8.2), (right, 8.2), doors=[(-7, 1.5), (7, 1.5)])
-    columns = [(x, y) for x in (-6.6, -4.5, 4.5, 6.6) for y in (18.4, 21.8)]
+    wall((left, front), (right, front), LOW, gaps=[(0, 3)])
+    wall((0, 24.6), (0, back))
+    wall((left, 24.6), (right, 24.6), gaps=[(-8.4, 1.6), (8.4, 1.6)])
+    wall((left, 15.6), (right, 15.6), gaps=[(0, 1.9)])
+    for side in (-1, 1):
+        wall((side * 1.3, 8.2), (side * 1.3, 15.6), gaps=[(10.6, 1.7)])
+    wall((left, 8.2), (right, 8.2), gaps=[(0, 1.9)])
+    columns = [(x, y) for x in (-7, -4.9, 4.9, 7) for y in (18.4, 21.8)]
     dais = (-3.6, 3.6, 22.6, 24.4)
 for name, room in PLAN.items():
     painted_wall(name, room)
     if name != "garden":
         block(*room, -0.02, 0.05, FLOOR)
+for hallway in HALLWAYS:
+    block(*hallway, -0.02, 0.05, TILES)
 for spot in columns:
     column(*spot)
 for step in range(3):

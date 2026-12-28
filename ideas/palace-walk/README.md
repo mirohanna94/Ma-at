@@ -9,6 +9,8 @@ verdict. Which places there are, the layout and the words are Claude's picks.
 
 - When you walk the palace, you see one good-looking picture of all the places you can go to, and you tap one to go in.
 - Each place is a flat painted wall, copied straight from a real one. You come to know a room by its wall.
+- The court is the middle of the palace, and hallways lead out of it to the other places. The season's work will be given
+  out there, with the people who want your crews in front of you as faces.
 - Human artists make the proper rooms later. Until then nothing is invented to fill the space.
 
 ## Built
@@ -18,7 +20,7 @@ verdict. Which places there are, the layout and the words are Claude's picks.
 
 | Place        | Its wall                                                                                                                       | What you can do there                    |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
-| Throne hall  | [Amenhotep III and Queen Tiye on their thrones](https://www.metmuseum.org/art/collection/search/548566), from the tomb of Anen | Go on to the court                       |
+| The court    | [Amenhotep III and Queen Tiye on their thrones](https://www.metmuseum.org/art/collection/search/548566), from the tomb of Anen | Go on to the court                       |
 | Your rooms   | [Ceiling from the palace of Amenhotep III](https://www.metmuseum.org/art/collection/search/566618) at Malqata                  | Talk to the barber, or slip out at night |
 | Her rooms    | [The Green Room](https://www.metmuseum.org/art/collection/search/548565) of the North Palace at Amarna                         | See [her rooms](../her-room/)            |
 | The children | [A calf in the marsh](https://www.metmuseum.org/art/collection/search/566620), also from the palace of Amenhotep III           | Sit with one of them                     |
@@ -28,7 +30,7 @@ verdict. Which places there are, the layout and the words are Claude's picks.
 Three of the walls come from real palaces. No painted throne hall, kitchen or garden wall from a palace was found that is
 free to use, so those three come from tombs. All are painted copies marked Public Domain (CC0) by the Met.
 
-The model has a long hall with columns in the middle, the pharaoh's rooms behind the throne and the family along the side,
+The model has a hall with columns in the middle, the pharaoh's rooms behind the throne and the family along the side,
 like the palace at Malqata. It isn't a copy of its plan. The kitchens and the garden are placed by guess. A phone held
 upright gets a second layout of the same rooms.
 
