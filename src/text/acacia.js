@@ -9,21 +9,33 @@ export const ACACIA_NOTES = {
   hotter: "The furnaces of {city} burned {acacia} acacia, and more metal came out of them.",
 };
 
+// Names on the map.
+export const WOOD_NAMES = {
+  wood: "Wood of {city}",
+  yours: "Your grove",
+  theirs: "Grove of {by}",
+};
+
 // The part of the workers' wall for the people who cut wood.
 export const ACACIA_SHOP = {
   empty: "Nobody cuts acacia. It grows wild outside Bubastis, Herakleopolis, Abydos and Edfu.",
   have: "The palace has {things}",
   coming: "{things} on the way to the palace, {when}",
   gain: "+{things} a season",
+  lasts: "At this rate they last about {seasons} more seasons, and then there are only stumps",
+  spreads: "The wood is slowly spreading by itself",
   planting: "+{trees} young trees a season",
   left: "Outside {wood}, {trees} trees are big enough to cut",
   full: "The wood outside {wood} has no room for more trees",
   none: "Nothing outside {wood} is big enough to cut",
   how: "How should the woods be treated?",
   ways: {
-    all: ["Cut what we can", "The most wood now, and only stumps left"],
-    few: ["Cut a few", "A little wood, and each tree is replaced"],
-    plant: ["Only plant", "No wood now, and a grove in six years"],
+    all: [
+      "Cut what we can",
+      "The most wood now. The trees run out in a few years, and stumps don’t grow back",
+    ],
+    few: ["Cut a few", "A little wood every season, for ever, and the wood still spreads"],
+    plant: ["Only plant", "No wood now. A grove that can be cut in six years"],
   },
   furnaces: "What do the furnaces burn?",
   fires: {
@@ -259,26 +271,48 @@ export const LATER_GOATS = {
 
 export const HEIR = {
   cutter: "Old woodcutter",
-  open: "I don’t think that you’ll know what I’m talking about, Pharaoh. There’s a grove outside {city} that was planted on the orders of the one who sat there before you. I dug some of the holes. People laughed at us then, because it was a field of sticks. I went out to look at it last week, and I had to put my head back to see the top. I thought that somebody should tell you that it’s yours.",
+  open: "I don’t think that you’ll know what I’m talking about, Pharaoh. There’s a grove outside {city} that {by} had planted. I dug some of the holes. People laughed at us then, because it was a field of sticks. I went out to look at it last week, and I had to put my head back to see the top. There are {trees} trees in it that are ready. I thought that somebody should tell you that it’s yours.",
   asks: [
     {
       t: "What was it for?",
       text: "For now, Pharaoh. That’s what we were told. It was to be for whoever was sitting there when it was ready, and that’s all that anybody said about it.",
     },
     {
-      t: "Did he ever see it like this?",
-      he: "No, Pharaoh. He came out once, when they were up to his knee. He asked me which one was the tallest and I showed him, and he stood beside it for a bit. Then somebody came with a letter, and he went.",
-      she: "No, Pharaoh. She came out once, when they were up to her knee. She asked me which one was the tallest and I showed her, and she stood beside it for a bit. Then somebody came with a letter, and she went.",
+      t: "Who has been looking after it?",
+      he: "I have, Pharaoh, when my knees allow it. He came out once himself, when they were up to his knee. He asked me which one was the tallest and I showed him, and he stood beside it for a bit. Then somebody came with a letter, and he went.",
+      she: "I have, Pharaoh, when my knees allow it. She came out once herself, when they were up to her knee. She asked me which one was the tallest and I showed her, and she stood beside it for a bit. Then somebody came with a letter, and she went.",
     },
   ],
-  cut: "Then it’s ready. Cut what we need from it.",
-  cutSub: "Brings up to {acacia} acacia",
+  half: "Take half of it now, and plant a new tree where each one stood.",
+  halfAnswer:
+    "That’s how you do it, Pharaoh. You eat from one side of the loaf and you bake on the other. I’ll cut every second tree, so that the young ones get some light. My grandson can dig, and I’ll sit down and tell him that he’s doing it wrong.",
+  cut: "Take all of it. I need the wood now.",
   cutAnswer:
-    "I’ll do it myself, Pharaoh, if my back will let me. It’s good timber. I’ll tell you something, I thought that I’d mind it more than I do. It’s only that it’s come round.",
-  leave: "Leave it standing. I’d like to go and see it.",
-  leaveAnswer:
-    "Come in the evening, Pharaoh, when the sun’s low and comes in underneath. I’ll show you which one was the tallest. It isn’t any more. It’s been overtaken.",
-  more: "Plant another one beside it, for whoever comes next.",
+    "All of it. Well, it was planted to be cut, Pharaoh, and I’ll do it myself if my back will let me. I’ll tell you something, I thought that I’d mind it less than I do.",
+  more: "Leave it standing, and plant more beside it.",
   moreAnswer:
-    "I hoped that you’d say that, Pharaoh, and I was afraid of it as well, because of the holes. My grandson can dig, and I’ll sit down and tell him that he’s doing it wrong.",
+    "I hoped that you’d say that, Pharaoh, and I was afraid of it as well, because of the holes. Come out in the evening once, when the sun’s low and comes in underneath. I’ll show you which one was the tallest. It isn’t any more. It’s been overtaken.",
+};
+
+export const LATER_HEIR = {
+  half: "The young ones have taken, Pharaoh, all but one, and that was a donkey. It’s a strange thing to walk through now. There’s a big one and a small one, and a big one and a small one, like a street with families in it. The people from the city have started to call it after you. I said that they ought to ask first.",
+  name: "Let them. I’d like to be remembered for some trees.",
+  named:
+    "I’ll tell them, Pharaoh. They’ve done it already, so they’ll be glad to hear that it’s allowed. It sounds very well. It’s a bit long to shout at a goat.",
+  quiet: "It should have the name of the one who planted it first.",
+  quieted:
+    "I didn’t like to say so, Pharaoh, but I thought it too. I’ll tell them that you said it. They may call it after you all the more, for that. People are like that.",
+  gone: "It made fine timber, Pharaoh, I’ll say that for it. I went back yesterday, because I’d left a good rope there. You can see right across to the hills now. There are the stumps, all in their rows, and somebody’s children were jumping from one to the next. I counted them, I couldn’t help it. The stumps, I mean. And I thought, if somebody put new ones in this year, then those children could cut them.",
+  again: "Then plant it again, all of it.",
+  planted:
+    "I brought my own spade with me, Pharaoh. It’s outside the door. I didn’t want to look too sure of myself, so I leaned it round the corner.",
+  barley: "It was wood, and we’ve used it. Let somebody sow barley there.",
+  sown: "It won’t grow barley, Pharaoh. That’s why there were trees. But I’ll tell them that they can have the ground.",
+  more: "I’ve put the new ones in, Pharaoh, along the side where the wind comes from. My grandson dug, and he’s got a blister that he’s showing to everybody. He asked me who they’re for. I said that they’re for whoever comes after you, and he asked me whether that person knew yet. I didn’t have an answer to that one.",
+  child: "Tell him that nobody knows. That’s why he has to dig well.",
+  childAnswer:
+    "He’ll like that, Pharaoh. He’ll say it to me every time that I tell him to hurry. I’ve brought you one of the pods. If you shake it, you can hear that there’s somebody in there.",
+  work: "Tell him that they’re for boats and doors, and to keep digging.",
+  workAnswer:
+    "That’s more or less what I told him, Pharaoh. He wanted to know which door. I think that he’ll be a scribe, that one, and not a woodcutter.",
 };

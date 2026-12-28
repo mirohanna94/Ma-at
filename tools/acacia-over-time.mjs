@@ -43,7 +43,7 @@ function answerScenes() {
 const { mattersPassMonth } = await import("../src/matters/matters.js");
 const { cityCrews, crewsAtHome } = await import("../src/rules/city-crews.js");
 const { changeCrews, sendCrew } = await import("../src/rules/orders.js");
-const { cutTheWoods, feedTheFurnaces, grownAt } = await import("../src/rules/acacia.js");
+const { cutTheWoods, feedTheFurnaces, wildGrown } = await import("../src/rules/acacia.js");
 
 const HERAKLEOPOLIS = 2;
 const MEMPHIS = 1;
@@ -100,7 +100,7 @@ for (const [name, [maker, how, burns]] of Object.entries(PLANS)) {
       total.grain += now().grain;
       total.folk += now().cities.reduce((sum, city) => sum + city.you, 0) / now().cities.length;
       total.acacia += now().acacia || 0;
-      total.trees += grownAt(HERAKLEOPOLIS);
+      total.trees += wildGrown(HERAKLEOPOLIS);
       total.hungry += now().grain <= 0 ? 1 : 0;
     }
   }

@@ -793,6 +793,10 @@ h1 {
   color: #4a2d1a;
   background: #f6dfadd9;
 }
+.settlement.wood {
+  color: #f8efcf;
+  background: #4f6130d9;
+}
 .settlement.small {
   background: #f6dfad8c;
 }

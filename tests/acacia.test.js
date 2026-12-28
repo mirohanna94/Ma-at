@@ -12,7 +12,8 @@ const { cityCrews } = await import("../src/rules/city-crews.js");
 const { metalsMove, metalsPassSeason, receive, shopWillMake } = await import("../src/rules/metals.js");
 const acacia = await import("../src/rules/acacia.js");
 const { acaciaPassesSeason } = await import("../src/rules/acacia-season.js");
-const { TREES, WOOD_CITIES, WOODS } = await import("../src/map/wood-spots.js");
+const { AT_THE_START, GROVE_TREES, WILD_TREES, WOOD_CITIES, WOODS, FARMS_MINDED } =
+  await import("../src/map/wood-spots.js");
 const scenes = await import("../src/events/acacia.js");
 const { chance, laterPassesMonth } = await import("../src/rules/later.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
@@ -26,7 +27,8 @@ chance.begins = chance.goesOn = 1;
 
 const [BUBASTIS, MEMPHIS, HERAKLEOPOLIS] = [0, 1, 2];
 const EDFU = 7;
-const WILD = (TREES * 3) / 4;
+const WILD = (AT_THE_START * 3) / 4;
+const { MOST_FARMS } = await import("../src/rules/land.js");
 const crewFrom = (city) => cityCrews().find((crew) => crew.city === city);
 function start() {
   newGame();
@@ -38,7 +40,7 @@ const months = (count) => Array.from({ length: count }, metalsMove);
 
 test("each wood has all of its trees, and none of them shares a place", () => {
   for (const city of WOOD_CITIES) {
-    assert.equal(WOODS[city].length, TREES, String(city));
+    assert.equal(WOODS[city].length, WILD_TREES + GROVE_TREES, String(city));
     for (const [i, tree] of WOODS[city].entries()) {
       const others = WOODS[city].slice(i + 1);
       assert.ok(others.every((other) => Math.hypot(other.x - tree.x, other.z - tree.z) > 0.5));
@@ -56,7 +58,7 @@ test("cutting everything leaves stumps, and the logs come to the palace", () => 
   start();
   sendCrew(crewFrom(HERAKLEOPOLIS), "wood");
   acaciaPassesSeason();
-  assert.equal(acacia.stumpsAt(HERAKLEOPOLIS), TREES / 4 + 3);
+  assert.equal(acacia.wildGrown(HERAKLEOPOLIS), WILD - 3);
   assert.equal(acacia.grownAt(EDFU), WILD);
   const [load] = acacia.acaciaOnTheWay();
   assert.deepEqual([load.to, load.n, load.by], ["palace", 3, "felucca"]);
@@ -85,7 +87,7 @@ test("a wood that is only thinned can be cut for ever, and one that is cleared d
 test("a planted grove can be cut six years later", () => {
   start();
   Object.assign(acacia.woods(), { goats: 1 });
-  acacia.woods().trees[EDFU].fill(0);
+  acacia.woods().trees[EDFU].fill(0, 0, WILD_TREES);
   acacia.cutTheWoods("plant");
   sendCrew(crewFrom(EDFU), "wood");
   acaciaPassesSeason();
@@ -124,13 +126,56 @@ test("older saves, and games where nobody cuts, go on as before", () => {
   delete now().acacia;
   now().season = 0;
   passSeason();
-  assert.equal(now().woods, undefined);
   assert.equal(acacia.grownAt(EDFU), WILD);
+  assert.equal(now().acacia || 0, 0);
+});
+
+const pass = (seasons) => {
+  for (let season = 0; season < seasons; season++) {
+    now().turn++;
+    now().q = [];
+    acaciaPassesSeason();
+  }
+};
+
+test("a wood that is left alone spreads until its ground is full, and one that is cut bare stays bare", () => {
+  start();
+  pass(30);
+  assert.ok(acacia.wildStanding(EDFU) > WILD + 8);
+  pass(120);
+  assert.equal(acacia.wildGrown(EDFU), WILD_TREES);
+  assert.equal(acacia.groveAt(EDFU), undefined);
+  start();
+  acacia.woods().trees[EDFU].fill(0, 0, WILD_TREES);
+  pass(150);
+  assert.equal(acacia.wildStanding(EDFU), 0);
+});
+
+test("the farms that the woods make room for are the ones that can be opened", () => {
+  assert.deepEqual(FARMS_MINDED, MOST_FARMS);
+});
+
+test("a grove is left alone until somebody tells the next pharaoh, who can take half and plant it again", () => {
+  start();
+  oldGrove();
+  assert.equal(acacia.groveIsKnown(EDFU), false);
+  assert.equal(acacia.grownAt(EDFU), WILD);
+  const scene = scenes.plantedBefore(EDFU);
+  assert.equal(acacia.groveIsKnown(EDFU), true);
+  scene.opts[0].f();
+  assert.equal(now().acacia, GROVE_TREES / 2);
+  assert.equal(acacia.groveGrown(EDFU), GROVE_TREES / 2);
+  assert.equal(acacia.youngAt(EDFU), GROVE_TREES / 2);
+  assert.equal(acacia.groveAt(EDFU).by, "Amenemope");
 });
 
 const planted = () => {
   acacia.woods().trees[EDFU].fill(0, 0, 9);
   acacia.woods().trees[EDFU].fill(4, 0, 6);
+};
+const oldGrove = () => {
+  acacia.woods().trees[EDFU].fill(acacia.GROWN, WILD_TREES);
+  acacia.woods().groves[EDFU] = { by: "Amenemope", f: 0, reign: now().reign - 1 };
 };
 const SCENES = {
   first: () => scenes.firstLogs(EDFU, acacia.cutTheWoods),
@@ -138,7 +183,7 @@ const SCENES = {
   tree: () => scenes.treeOfOfferings(EDFU),
   last: () => scenes.lastTrees(EDFU),
   goats: () => (planted(), scenes.goatsInTheGrove(EDFU)),
-  heir: () => scenes.plantedBefore(EDFU),
+  heir: () => (oldGrove(), scenes.plantedBefore(EDFU)),
 };
 
 // Plays the scene, and whatever comes back from it later.

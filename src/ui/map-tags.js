@@ -1,6 +1,7 @@
 // The labels on workplaces and cities.
 import { byId, make } from "../lib/dom.js";
 import { sound } from "../sound/music.js";
+import { WOOD_CITIES } from "../map/wood-spots.js";
 import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
 import { SETTLEMENTS } from "../text/settlements.js";
@@ -11,6 +12,7 @@ import { busy } from "./session.js";
 export const placeTags = {};
 export let cityTags;
 export const settlementTags = {};
+export const woodTags = [];
 
 export function buildMapTags() {
   for (const place in WORKPLACES) {
@@ -46,6 +48,14 @@ export function buildMapTags() {
     settlementTags[id] = make("div", "settlement", SETTLEMENTS[id].n);
     settlementTags[id].hidden = true;
     byId("tags").append(settlementTags[id]);
+  }
+  for (const city of WOOD_CITIES) {
+    for (const kind of ["wood", "grove"]) {
+      const element = make("div", "settlement wood");
+      element.hidden = true;
+      byId("tags").append(element);
+      woodTags.push({ city, kind, element });
+    }
   }
   byId("tags").hidden = true;
 }

@@ -3,18 +3,21 @@ import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { workSpot } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
+import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth, view } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
+import { groveAt, groveIsKnown, wildStanding } from "../rules/acacia.js";
 import { settlements } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
 import { CITIES } from "../text/cities.js";
+import { WOOD_NAMES } from "../text/acacia.js";
 import { WORKPLACES } from "../text/places.js";
 import { positionBoatLabels } from "./boat-labels.js";
 import { siteMarks } from "./choose-site.js";
 import { farView, refreshFarView } from "./far-view.js";
 import { positionLandNews } from "./land-news.js";
-import { cityTags, placeTags, settlementTags } from "./map-tags.js";
+import { cityTags, placeTags, settlementTags, woodTags } from "./map-tags.js";
 
 export function positionLabels() {
   refreshFarView();
@@ -102,6 +105,46 @@ function positionSettlementTags() {
     tag.style.transform = `translate(-50%,-50%) translate(${left}px,${middle}px)`;
     tag.style.visibility = fits ? "" : "hidden";
     tag.classList.toggle("small", towns[id].size < 8);
+    if (fits) {
+      taken.push(here);
+    }
+  }
+  positionWoodTags(taken);
+}
+
+// A wood has its name on the map for as long as anything stands in it, and a grove once the pharaoh knows about it.
+function nameOfWood(city, kind) {
+  if (!state?.king || state.childhood) {
+    return "";
+  }
+  if (kind === "wood") {
+    return wildStanding(city) ? WOOD_NAMES.wood.replace("{city}", CITIES[city].n) : "";
+  }
+  const grove = groveIsKnown(city) && groveAt(city);
+  return !grove
+    ? ""
+    : grove.reign === state.reign
+      ? WOOD_NAMES.yours
+      : WOOD_NAMES.theirs.replace("{by}", grove.by);
+}
+
+function positionWoodTags(taken) {
+  for (const { city, kind, element } of woodTags) {
+    const name = farView ? "" : nameOfWood(city, kind);
+    element.hidden = !name;
+    if (!name) {
+      continue;
+    }
+    if (element.textContent !== name) {
+      element.textContent = name;
+    }
+    const { x, z } = kind === "wood" ? woodSpot(city) : groveSpot(city);
+    const [left, top] = screenAt({ x, y: 0, z }, 1.7);
+    const here = boxOf(element, left, top);
+    const inside = left > -60 && left < screenWidth + 60 && top > 70 && top < screenHeight - 60;
+    const fits = inside && !taken.some((other) => overlap(here, other));
+    element.style.transform = `translate(-50%,-50%) translate(${left}px,${top}px)`;
+    element.style.visibility = fits ? "" : "hidden";
     if (fits) {
       taken.push(here);
     }

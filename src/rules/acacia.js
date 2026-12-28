@@ -2,7 +2,7 @@
 // the wood. The pharaoh decides how the woods are treated, and can change that on the workers' wall. The amounts are in tens
 // of logs, and one tree on the map gives one of them. What happens as a season ends is in acacia-season.js.
 import { CITY_SPOTS } from "../map/geography.js";
-import { TREES, WOOD_CITIES } from "../map/wood-spots.js";
+import { AT_THE_START, GROVE_TREES, WILD_TREES, WOOD_CITIES } from "../map/wood-spots.js";
 import { FULL_CREW } from "./city-crews.js";
 import { loadsOnTheRiver } from "./metals.js";
 import { state } from "./state.js";
@@ -13,28 +13,77 @@ const CUT = { other: 2, good: 3, best: 4 }; // trees that a full crew takes down
 const PLANTED = 4; // young trees that a full crew puts in, if it does nothing else
 export const HOW = ["all", "few", "plant"];
 
-// Somebody has always cut a little, so there is a stump here and there.
-const wild = () => Array.from({ length: TREES }, (_, i) => (i % 4 === 1 ? 0 : GROWN));
+const NOTHING = -1; // bare ground, where no tree has stood yet
+
+// Somebody has always cut a little, so there is a stump here and there, and nobody has planted a grove.
+const untouchedWood = () => [
+  ...Array.from({ length: AT_THE_START }, (_, i) => (i % 4 === 1 ? 0 : GROWN)),
+  ...Array(WILD_TREES - AT_THE_START).fill(NOTHING),
+  ...Array(GROVE_TREES).fill(NOTHING),
+];
 
 // Missing in games saved before anybody cut acacia. Then the woods are as they were.
 export function woods() {
   return (state.woods ??= {
     how: "all",
-    trees: Object.fromEntries(WOOD_CITIES.map((city) => [city, wild()])),
+    trees: Object.fromEntries(WOOD_CITIES.map((city) => [city, untouchedWood()])),
     seeds: {},
+    groves: {},
   });
 }
-const untouched = wild();
-// How old each tree of a wood is in seasons, in the order of src/map/wood-spots.js. 0 is a stump.
+const untouched = untouchedWood();
+// How old each tree is in seasons, in the order of src/map/wood-spots.js: the wild ones, and then those in the grove. 0 is a
+// stump, and below 0 there is nothing yet.
 export const treesAt = (city) => state.woods?.trees[city] ?? untouched;
 export const howWoodsAreCut = () => state.woods?.how ?? "all";
 export function cutTheWoods(how) {
   woods().how = how;
 }
 
-export const grownAt = (city) => treesAt(city).filter((age) => age >= GROWN).length;
+// Who had a grove planted, and in which reign. One from an earlier reign is only known about once somebody has told of it.
+export const groveAt = (city) => state.woods?.groves[city];
+export const groveIsKnown = (city) => {
+  const grove = groveAt(city);
+  return !!grove && (grove.reign === state.reign || !!grove.told);
+};
+
+const isWild = (i) => i < WILD_TREES;
+export const wildGrown = (city) => treesAt(city).filter((age, i) => isWild(i) && age >= GROWN).length;
+export const wildStanding = (city) => treesAt(city).filter((age, i) => isWild(i) && age > 0).length;
+export const groveGrown = (city) => treesAt(city).filter((age, i) => !isWild(i) && age >= GROWN).length;
 export const youngAt = (city) => treesAt(city).filter((age) => age > 0 && age < GROWN).length;
-export const stumpsAt = (city) => treesAt(city).filter((age) => !age).length;
+
+// Where a crew cuts next. The wild trees go first, and a grove that nobody has told the pharaoh about is left alone.
+export const treesToCut = (city) =>
+  treesAt(city)
+    .map((age, i) => (age >= GROWN && (isWild(i) || groveIsKnown(city)) ? i : -1))
+    .filter((i) => i >= 0);
+export const grownAt = (city) => treesToCut(city).length;
+
+// Where a crew plants next: in place of what it cut, or in the rows of a grove, if it does nothing else. A grove that
+// somebody planted long ago is left as it is until the pharaoh has heard about it.
+export function placesToPlant(city, how = howWoodsAreCut()) {
+  const empty = treesAt(city)
+    .map((age, i) => (age <= 0 ? i : -1))
+    .filter((i) => i >= 0);
+  const wild = empty.filter(isWild);
+  const grovesAreOpen = how === "plant" && (!groveAt(city) || groveIsKnown(city));
+  return grovesAreOpen ? [...empty.filter((i) => !isWild(i)), ...wild] : wild;
+}
+
+export function plantAt(city, places) {
+  for (const place of places) {
+    woods().trees[city][place] = 1;
+  }
+  if (places.some((place) => !isWild(place)) && !groveIsKnown(city)) {
+    woods().groves[city] = { by: state.king.n, f: state.king.f ? 1 : 0, reign: state.reign };
+  }
+}
+export function cutAt(city, places) {
+  for (const place of places) {
+    woods().trees[city][place] = 0;
+  }
+}
 
 // A crew cuts outside its own city, or walks to the nearest wood if there's none there.
 export const woodOf = (crew) =>
@@ -53,7 +102,7 @@ export function woodWork(crew) {
   const cut = Math.min(most, grownAt(wood));
   const planted = Math.min(
     how === "all" ? 0 : how === "few" ? cut + 1 : Math.round(PLANTED * share),
-    stumpsAt(wood) + cut,
+    placesToPlant(wood).length + (how === "few" ? cut : 0),
   );
   return { wood, cut, planted };
 }

@@ -21,7 +21,8 @@ import {
   grownAt,
   HOW,
   howWoodsAreCut,
-  stumpsAt,
+  placesToPlant,
+  wildGrown,
   woodOf,
   woodWork,
 } from "../rules/acacia.js";
@@ -182,11 +183,24 @@ function acaciaLines() {
     ...(total("cut")
       ? [line(fill(ACACIA_SHOP.gain, { things: inBars("acacia", total("cut")) }), "gain")]
       : []),
-    ...(howWoodsAreCut() === "plant" ? woodsNow.filter((city) => !stumpsAt(city)) : []).map((city) =>
-      line(fill(ACACIA_SHOP.full, { wood: cityName({ city }) })),
+    ...woodsNow.flatMap(howLong),
+    ...(howWoodsAreCut() === "plant" ? woodsNow.filter((city) => !placesToPlant(city).length) : []).map(
+      (city) => line(fill(ACACIA_SHOP.full, { wood: cityName({ city }) })),
     ),
     ...(total("planted") ? [line(fill(ACACIA_SHOP.planting, { trees: total("planted") * 10 }), "gain")] : []),
   ];
+}
+
+// What the way of cutting does to a wood, said while there is still time to change it.
+function howLong(city) {
+  const line = (text, kind) => make("small", kind, text);
+  const cut = crewsOf("wood")
+    .filter((crew) => woodOf(crew) === city)
+    .reduce((sum, crew) => sum + woodWork(crew).cut, 0);
+  if (howWoodsAreCut() === "all") {
+    return cut ? [line(fill(ACACIA_SHOP.lasts, { seasons: Math.ceil(grownAt(city) / cut) }), "cost")] : [];
+  }
+  return wildGrown(city) && placesToPlant(city, "few").length ? [line(ACACIA_SHOP.spreads, "gain")] : [];
 }
 
 const choicesNow = () => [

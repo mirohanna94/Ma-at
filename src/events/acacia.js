@@ -1,13 +1,20 @@
 // Scenes about acacia: how the woods should be cut, a furnace that wants the wood, a tree that a village ties its wishes in,
 // the last trees before the desert, goats among the young ones, and a grove that somebody else planted. Most of them are
 // heard of again some months later.
+import { GROVE_TREES, WILD_TREES } from "../map/wood-spots.js";
 import {
   BURNS,
+  cutAt,
   cutTheWoods,
   feedTheFurnaces,
-  grownAt,
+  groveAt,
+  groveGrown,
   GROWN,
   howWoodsAreCut,
+  placesToPlant,
+  plantAt,
+  treesToCut,
+  wildGrown,
   woods,
 } from "../rules/acacia.js";
 import { shiftBond } from "../rules/chronicle.js";
@@ -26,6 +33,7 @@ import {
   LATER_FIRST,
   LATER_FURNACE,
   LATER_GOATS,
+  LATER_HEIR,
   LATER_LAST,
   LATER_TREE,
   TREE,
@@ -38,26 +46,12 @@ const addAcacia = (amount) => {
   state.acacia = Math.round(((state.acacia || 0) + amount) * 10) / 10;
 };
 
-// Takes down grown trees, or puts in young ones where there are stumps. Returns how many.
-function cutTrees(city, most) {
-  const trees = woods().trees[city];
-  const cut = Math.min(most, grownAt(city));
-  for (let i = 0; i < cut; i++) {
-    trees[trees.findIndex((age) => age >= GROWN)] = 0;
-  }
-  return cut;
-}
-function plantTrees(city, most) {
-  const trees = woods().trees[city];
-  for (let i = 0; i < most && trees.includes(0); i++) {
-    trees[trees.indexOf(0)] = 1;
-  }
-}
+const plantTrees = (city, most, how) => plantAt(city, placesToPlant(city, how).slice(0, most));
 // The youngest go first, because goats can reach the tops of them.
 function eatTrees(city, most) {
   const trees = woods().trees[city];
   for (let i = 0; i < most; i++) {
-    const young = trees.filter((age) => age && age < GROWN);
+    const young = trees.filter((age) => age > 0 && age < GROWN);
     if (!young.length) {
       return;
     }
@@ -72,6 +66,7 @@ export function firstLogs(city, decide) {
   return {
     who: guest,
     mood: "calm",
+    look: { wood: city },
     text: inCity(FIRST.open, city),
     asks: FIRST.asks.map((ask) => ({ mood: "calm", ...ask })),
     opts: ["all", "few", "plant"].map((how) => ({
@@ -126,6 +121,7 @@ export function treeOfOfferings(city) {
   return {
     who: guest,
     mood: "hurt",
+    look: { wood: city },
     text: TREE.open,
     asks: TREE.asks.map((ask) => ({ mood: "calm", ...ask })),
     opts: [
@@ -182,7 +178,8 @@ export function lastTrees(city) {
   return {
     who: guest,
     mood: "calm",
-    text: fill(LAST.open, { trees: grownAt(city) * 10 }),
+    look: { wood: city },
+    text: fill(LAST.open, { trees: wildGrown(city) * 10 }),
     asks: LAST.asks.map((ask) => ({ mood: "calm", ...ask })),
     opts: [
       stop("few"),
@@ -209,6 +206,7 @@ export function goatsInTheGrove(city) {
   return {
     who: guest,
     mood: "afraid",
+    look: groveAt(city) ? { grove: city } : { wood: city },
     text: GOATS.open,
     asks: GOATS.asks.map((ask) => ({ mood: "afraid", ...ask })),
     opts: [
@@ -248,32 +246,53 @@ export function goatsInTheGrove(city) {
 
 // ---- A grove that somebody else planted ----
 
-const FROM_THE_GROVE = 4;
+const MORE = 6;
 
 export function plantedBefore(city) {
   const guest = newGuest(HEIR.cutter, { f: 0, old: 1 });
+  const grove = woods().groves[city];
+  grove.told = 1; // from now on its name is on the map
+  const facts = { guest, city };
+  const grown = groveGrown(city);
+  const half = Math.ceil(grown / 2);
+  const grownHere = () => treesToCut(city).filter((place) => place >= WILD_TREES);
   return {
     who: guest,
     mood: "pleased",
-    text: inCity(HEIR.open, city),
+    look: { grove: city },
+    text: inCity(HEIR.open, city, { by: grove.by, trees: grown * 10 }),
     asks: [
       { ...HEIR.asks[0], mood: "calm" },
-      { t: HEIR.asks[1].t, mood: "calm", text: HEIR.asks[1][state.parF ? "she" : "he"] },
+      { t: HEIR.asks[1].t, mood: "calm", text: HEIR.asks[1][grove.f ? "she" : "he"] },
     ],
     opts: [
       {
-        t: HEIR.cut,
-        sub: fill(HEIR.cutSub, { acacia: FROM_THE_GROVE }),
+        t: HEIR.half,
+        sub: `Brings ${half} acacia, and costs 1 grain`,
+        ok: () => state.grain >= 1,
         f: () => {
-          addAcacia(cutTrees(city, FROM_THE_GROVE));
-          return says(guest, "calm", HEIR.cutAnswer);
+          state.grain -= 1;
+          const places = grownHere().slice(0, half);
+          cutAt(city, places);
+          plantAt(city, places);
+          addAcacia(places.length);
+          doDeed("You used half of a grove, and planted the other half again for your heir", {
+            kin: 2,
+            old: 1,
+          });
+          comeBackLater("acacia-grove-half", [4, 6], facts);
+          return says(guest, "pleased", HEIR.halfAnswer);
         },
       },
       {
-        t: HEIR.leave,
+        t: HEIR.cut,
+        sub: `Brings ${grown} acacia`,
         f: () => {
-          doDeed("You left a grove standing that was planted before your time", { old: 2, kin: 1 });
-          return says(guest, "pleased", HEIR.leaveAnswer);
+          const places = grownHere();
+          cutAt(city, places);
+          addAcacia(places.length);
+          comeBackLater("acacia-grove-gone", [3, 5], facts);
+          return says(guest, "calm", HEIR.cutAnswer);
         },
       },
       {
@@ -282,9 +301,12 @@ export function plantedBefore(city) {
         ok: () => state.grain >= 2,
         f: () => {
           state.grain -= 2;
-          plantTrees(city, FROM_THE_GROVE);
-          woods().planter = state.reign;
-          doDeed("You planted a grove for whoever comes after you", { kin: 2, old: 1 });
+          plantTrees(city, MORE, "plant");
+          doDeed("You left a grove standing, and planted more for whoever comes after you", {
+            kin: 2,
+            old: 2,
+          });
+          comeBackLater("acacia-grove-more", [4, 6], facts);
           return says(guest, "pleased", HEIR.moreAnswer);
         },
       },
@@ -307,6 +329,47 @@ const answer = (t, who, mood, text, act, more) => ({
 });
 
 onLater({
+  "acacia-grove-half": ({ guest, city }) => ({
+    who: guest,
+    mood: "pleased",
+    look: { grove: city },
+    text: LATER_HEIR.half,
+    opts: [
+      answer(LATER_HEIR.name, guest, "pleased", LATER_HEIR.named, () => cheerEveryone(1)),
+      answer(LATER_HEIR.quiet, guest, "calm", LATER_HEIR.quieted),
+    ],
+  }),
+  "acacia-grove-gone": ({ guest, city }) => ({
+    who: guest,
+    mood: "calm",
+    look: { grove: city },
+    text: LATER_HEIR.gone,
+    opts: [
+      answer(
+        LATER_HEIR.again,
+        guest,
+        "pleased",
+        LATER_HEIR.planted,
+        () => {
+          state.grain -= 1;
+          plantTrees(city, GROVE_TREES, "plant");
+          doDeed("You planted a grove again where you had cut one down", { kin: 1, old: 1 });
+        },
+        { sub: "Costs 1 grain", ok: () => state.grain >= 1 },
+      ),
+      answer(LATER_HEIR.barley, guest, "hurt", LATER_HEIR.sown),
+    ],
+  }),
+  "acacia-grove-more": ({ guest, city }) => ({
+    who: guest,
+    mood: "pleased",
+    look: { grove: city },
+    text: LATER_HEIR.more,
+    opts: [
+      answer(LATER_HEIR.child, guest, "pleased", LATER_HEIR.childAnswer, () => cheerEveryone(1)),
+      answer(LATER_HEIR.work, guest, "calm", LATER_HEIR.workAnswer),
+    ],
+  }),
   "acacia-cutter-again": ({ guest, how, city }) =>
     // The orders may have been changed since.
     howWoodsAreCut() !== how
@@ -391,6 +454,7 @@ onLater({
     return {
       who: "vizier",
       mood: "hurt",
+      look: { wood: city },
       text: inCity(LATER_LAST.sand, city),
       opts: [
         answer(

@@ -1,13 +1,20 @@
 // What happens to the acacia woods as each season ends: trees are cut and planted, the young ones grow, a wild wood seeds
 // itself a little, and now and then somebody comes to talk about it.
-import { TREES, WOOD_CITIES } from "../map/wood-spots.js";
+import { WOOD_CITIES, WOODS } from "../map/wood-spots.js";
 import {
+  cutAt,
   cutTheWoods,
   furnacesBurnIt,
-  grownAt,
+  groveAt,
+  groveGrown,
+  groveIsKnown,
   GROWN,
   howWoodsAreCut,
-  stumpsAt,
+  placesToPlant,
+  plantAt,
+  treesAt,
+  treesToCut,
+  wildGrown,
   woodOf,
   woods,
   woodWork,
@@ -29,46 +36,52 @@ import {
 } from "../events/acacia.js";
 import { ACACIA_NOTES } from "../text/acacia.js";
 
-const SEEDS = 0.02; // young trees that each grown one leaves in a season, where there's room
+const SEEDS = 0.025; // young trees that each grown one leaves in a season, where there's room
 const FEW_LEFT = 6;
 const COMES = 0.4; // how likely somebody is to come in a season when they have a reason to
 const QUIET = 4; // seasons after that before anybody else does
 
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name] ?? whole);
 
+// Seeds don't go far, so a wood spreads from its own edge.
+function nearestToGrownTree(city, places) {
+  const spots = WOODS[city];
+  const grown = spots.filter((spot, i) => treesAt(city)[i] >= GROWN);
+  const far = (place) =>
+    Math.min(...grown.map(({ x, z }) => Math.hypot(x - spots[place].x, z - spots[place].z)));
+  return places.reduce((best, place) => (far(place) < far(best) ? place : best));
+}
+
+// A wood that is left alone spreads a little every year until its ground is full. One without grown trees has no seeds.
 function grow(store) {
   for (const city of WOOD_CITIES) {
     const trees = store.trees[city];
-    trees.forEach((age, i) => (trees[i] = age && Math.min(GROWN, age + 1)));
-    const seeds = (store.seeds[city] || 0) + (stumpsAt(city) ? grownAt(city) * SEEDS : 0);
+    trees.forEach((age, i) => (trees[i] = age > 0 ? Math.min(GROWN, age + 1) : age));
+    const room = placesToPlant(city, "few");
+    const seeds = (store.seeds[city] || 0) + (room.length ? wildGrown(city) * SEEDS : 0);
     if (seeds >= 1) {
-      trees[trees.lastIndexOf(0)] = 1; // furthest from the people and their goats
+      plantAt(city, [nearestToGrownTree(city, room)]);
     }
     store.seeds[city] = Math.round((seeds % 1) * 100) / 100;
   }
 }
 
-function cutAndPlant(store) {
+function cutAndPlant() {
   for (const crew of crewsOf("wood")) {
     const { wood, cut, planted } = woodWork(crew);
-    const trees = store.trees[wood];
-    for (let i = 0; i < cut; i++) {
-      trees[trees.findIndex((age) => age >= GROWN)] = 0;
-    }
-    for (let i = 0; i < planted; i++) {
-      trees[trees.indexOf(0)] = 1;
-    }
+    cutAt(wood, treesToCut(wood).slice(0, cut));
+    plantAt(wood, placesToPlant(wood).slice(0, planted));
     const facts = { city: cityName(crew), wood: cityName({ city: wood }), cut, planted: planted * 10 };
     if (cut) {
       sendLoad("acacia", cut, TO_THE_PALACE, wood);
       note(fill(ACACIA_NOTES.cut, facts), "good");
     }
     if (planted) {
-      store.planter = state.reign;
       note(fill(ACACIA_NOTES.planted, facts), "good");
     }
     if (!cut && !planted) {
-      note(fill(ACACIA_NOTES[stumpsAt(wood) ? "nothing" : "full"], facts), stumpsAt(wood) ? "bad" : "");
+      const full = howWoodsAreCut() === "plant";
+      note(fill(ACACIA_NOTES[full ? "full" : "nothing"], facts), full ? "" : "bad");
       continue;
     }
     const better = practise(crew, "wood");
@@ -93,36 +106,36 @@ function somebodyComes(store) {
   }
   const wood = crew && woodOf(crew);
   const [smith] = metalIsWorked();
-  const scene =
-    crew && howWoodsAreCut() === "all" && grownAt(wood) <= FEW_LEFT && grownAt(wood) && !store.last
-      ? ((store.last = 1), lastTrees(wood))
-      : store.planter && store.planter < state.reign && !store.heir
-        ? ((store.heir = 1), plantedBefore(oldestGrove()))
-        : (state.acacia || 0) >= 2 && smith && !furnacesBurnIt() && !store.furnace
-          ? ((store.furnace = 1), furnaceMaster(smith.city))
-          : store.planter && !store.goats && WOOD_CITIES.some((city) => youngAt(city) >= 3)
-            ? ((store.goats = 1), goatsInTheGrove(WOOD_CITIES.find((city) => youngAt(city) >= 3)))
-            : crew && howWoodsAreCut() !== "plant" && grownAt(wood) < TREES && grownAt(wood) && !store.holy
-              ? ((store.holy = 1), treeOfOfferings(wood))
-              : null;
+  const all = howWoodsAreCut() === "all";
+  const inherited = WOOD_CITIES.find((city) => groveAt(city) && !groveIsKnown(city) && groveGrown(city) >= 4);
+  const nibbled = WOOD_CITIES.find((city) => groveIsKnown(city) && youngAt(city) >= 3);
+  let scene = null;
+  if (inherited !== undefined) {
+    scene = plantedBefore(inherited);
+  } else if (crew && all && wildGrown(wood) <= FEW_LEFT && wildGrown(wood) && !store.last) {
+    store.last = 1;
+    scene = lastTrees(wood);
+  } else if ((state.acacia || 0) >= 2 && smith && !furnacesBurnIt() && !store.furnace) {
+    store.furnace = 1;
+    scene = furnaceMaster(smith.city);
+  } else if (nibbled !== undefined && !store.goats) {
+    store.goats = 1;
+    scene = goatsInTheGrove(nibbled);
+  } else if (crew && howWoodsAreCut() !== "plant" && wildGrown(wood) && !store.holy) {
+    store.holy = 1;
+    scene = treeOfOfferings(wood);
+  }
   if (scene) {
     store.quiet = state.turn + QUIET;
     queueScene(scene);
   }
 }
 
-// The wood with the most trees in it that somebody may have planted.
-const oldestGrove = () =>
-  [...WOOD_CITIES].sort((one, other) => youngAt(other) - youngAt(one) || grownAt(one) - grownAt(other))[0];
-
 // As a season ends, after the furnaces have burned what they need.
 export function acaciaPassesSeason() {
-  if (!state.woods && !crewsOf("wood").length) {
-    return;
-  }
   const store = woods();
   grow(store);
-  cutAndPlant(store);
+  cutAndPlant();
   if (!(state.away && state.away.king)) {
     somebodyComes(store);
   }

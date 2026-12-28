@@ -10,6 +10,9 @@ export function markWoods(mark) {
     const trees = treesAt(city);
     WOODS[city].forEach(({ x, z }, i) => {
       const age = trees[i];
+      if (age < 0) {
+        return;
+      }
       const kind = !age ? "stump" : age < SMALL ? "youngAcacia" : "acacia";
       const chance = unevenness(x, z);
       const size = !age ? 1.1 : age < SMALL ? 0.7 + age * 0.12 : 0.4 + (age / GROWN) * (0.85 + chance * 0.35);

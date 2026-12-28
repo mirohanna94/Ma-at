@@ -5,6 +5,7 @@ import { groundHeight } from "../art/ground.js";
 import { growAsBargePasses } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
 import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
+import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
@@ -76,11 +77,23 @@ export function lookAtLand() {
     return Promise.resolve();
   }
   addLabels();
+  const goBack = glideTo(newsSpot(first.at), 0.6);
+  return untilTapped(LOOK_TIME).then(goBack);
+}
+
+// Moves the view so that a place is in the middle of it. Returns what brings it back.
+function glideTo({ x, z }, share = 1) {
   const before = { x: viewGoal.x, z: viewGoal.z, d: viewGoal.d };
-  const { x, z } = newsSpot(first.at);
   viewGoal.x = clamp(x, VIEW_MIN_X, VIEW_MAX_X);
-  viewGoal.z = clamp((z - riverZ(x) * 0.6) * 0.6, -13, 14);
+  viewGoal.z = clamp((z - riverZ(x) * 0.6) * share, -13, 14);
   viewGoal.d = Math.min(before.d, screenWidth < screenHeight ? 36 : 27);
+  return () => {
+    Object.assign(viewGoal, before);
+    return new Promise((done) => setTimeout(done, 350));
+  };
+}
+
+function untilTapped(time) {
   return new Promise((done) => {
     const finish = (event) => {
       if (event) {
@@ -89,10 +102,25 @@ export function lookAtLand() {
       }
       clearTimeout(timer);
       removeEventListener("pointerdown", finish, true);
-      Object.assign(viewGoal, before);
-      setTimeout(done, 350);
+      done();
     };
-    const timer = setTimeout(() => finish(), LOOK_TIME);
+    const timer = setTimeout(() => finish(), time);
     setTimeout(() => addEventListener("pointerdown", finish, true), 300);
   });
+}
+
+// When somebody comes about a wood or a grove, the view goes there first, and again when they have been answered.
+const FIRST_LOOK = 2200;
+const LAST_LOOK = 2600;
+
+export async function lookWhere(look) {
+  if (!look || farView || window.__fast) {
+    return () => {};
+  }
+  const goBack = glideTo(look.grove === undefined ? woodSpot(look.wood) : groveSpot(look.grove));
+  await untilTapped(FIRST_LOOK);
+  return async () => {
+    await untilTapped(LAST_LOOK);
+    await goBack();
+  };
 }

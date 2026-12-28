@@ -5,8 +5,8 @@ import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { fieldEdge } from "../map/river-shape.js";
-import { WOODS } from "../map/wood-spots.js";
-import { GROWN, treesAt, woodWork } from "../rules/acacia.js";
+import { WOODS, woodSpot } from "../map/wood-spots.js";
+import { GROWN, placesToPlant, treesAt, treesToCut, woodWork } from "../rules/acacia.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawCarrier, landShows, peopleShow } from "./river-people.js";
@@ -34,10 +34,10 @@ let yards = [];
 export const woodcuttersStandOn = (x, z) =>
   yards.some((yard) => Math.abs(yard.x - x) < 2.7 && Math.abs(yard.z - z) < 3);
 
-function cutting(spots, trees, edge, number, time, { month, age }, count) {
+function cutting(wood, spots, edge, number, time, { month, age }, count) {
   const beat = time * 3 + number;
   const done = clamp(age / A_MONTH, 0.05, 1);
-  const grown = spots.filter((spot, i) => trees[i] >= GROWN);
+  const grown = treesToCut(wood).map((place) => spots[place]);
   const now = grown[Math.min(count - 1, month - 1)] ?? grown[0];
   const next = grown.find((tree) => tree !== now && Math.hypot(tree.x - now.x, tree.z - now.z) < 4) ?? now;
   chopAt(now, number, beat);
@@ -60,9 +60,11 @@ function cutting(spots, trees, edge, number, time, { month, age }, count) {
   }
 }
 
-function planting(spots, trees, edge, number, time, count) {
+function planting(wood, spots, trees, edge, number, time, count) {
   const beat = time * 3 + number;
-  const holes = spots.filter((spot, i) => !trees[i]).slice(0, Math.max(2, count));
+  const holes = placesToPlant(wood)
+    .slice(0, Math.max(2, count))
+    .map((place) => spots[place]);
   holes.slice(0, 4).forEach((hole, i) => {
     const x = hole.x + 0.3;
     drawAtWork(x, hole.z, face(x, hole.z, hole), i % 2 ? "mould" : "hoe", number + 9 + i, beat + i * 2);
@@ -78,7 +80,7 @@ export function animateWoodcutters(time) {
   crewsOf("wood").forEach((crew, index) => {
     const { wood, cut, planted } = woodWork(crew);
     const spots = WOODS[wood];
-    const middle = spots[Math.floor(spots.length / 2)];
+    const middle = woodSpot(wood);
     if (!landShows(middle.x) || !peopleShow(middle.x, 8)) {
       return;
     }
@@ -88,10 +90,10 @@ export function animateWoodcutters(time) {
     // Where the fields end, on the way to the river.
     const edge = [x, riverZ(x) + middle.side * (fieldEdge(x) + 0.6)];
     if (cut) {
-      cutting(spots, trees, edge, number, time + index * 7, workAt(middle.x), cut);
+      cutting(wood, spots, edge, number, time + index * 7, workAt(middle.x), cut);
     }
     if (planted) {
-      planting(spots, trees, edge, number, time + index * 7, planted);
+      planting(wood, spots, trees, edge, number, time + index * 7, planted);
     }
   });
 }
