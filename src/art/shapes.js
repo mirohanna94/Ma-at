@@ -13,7 +13,14 @@ import {
   SRGBColorSpace,
 } from "three";
 import { paint } from "./paint.js";
-import { cedarBoat, cedarBoatRowing, cedarBoatTiedUp, felucca, feluccaTiedUp } from "./sailing-boats.js";
+import {
+  cedarBoat,
+  cedarBoatRowing,
+  cedarBoatTiedUp,
+  felucca,
+  feluccaTiedUp,
+  reedBoat,
+} from "./sailing-boats.js";
 import { world } from "./stage.js";
 import { MODELS } from "../assets/models.js";
 
@@ -116,5 +123,6 @@ export function loadModels() {
     cedarBoat: cedarBoat(),
     cedarBoatTiedUp: cedarBoatTiedUp(),
     cedarBoatRowing: cedarBoatRowing(),
+    canoe: reedBoat(),
   });
 }
