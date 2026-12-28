@@ -7,6 +7,7 @@ import { queueScene } from "../rules/chronicle.js";
 import { pick, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
 import { favour } from "./favour.js";
+import { plotsPassMonth } from "./plots.js";
 import { quarrel } from "./quarrel.js";
 import { SMALL_THINGS } from "./small-things.js";
 import { thief } from "./thief.js";
@@ -303,18 +304,23 @@ function echoScene(matter, way) {
   };
 }
 
-// Call once a month. At most one old matter comes back in a month, so they don't crowd out new ones.
-export function mattersPassMonth() {
+// Returns whether anything did.
+function somethingComesBack() {
   const store = matterStore();
-  store.month++;
   store.due = store.due.filter((item) => item.reign === state.reign && store.month - item.at <= TOO_LATE);
   const next = store.due.filter((item) => item.at <= store.month).sort((one, other) => one.at - other.at)[0];
-  if (!next) {
-    return;
-  }
+  const matter = next && store.known.find((item) => item.id === next.id);
   store.due = store.due.filter((item) => item !== next);
-  const matter = store.known.find((item) => item.id === next.id);
   if (matter) {
     queueScene(echoScene(matter, next.way));
   }
+  return !!matter;
 }
+
+// Call once a month. At most one thing is heard of in a month, so old matters don't crowd out new ones.
+export function mattersPassMonth() {
+  matterStore().month++;
+  plotsPassMonth(somethingComesBack());
+}
+
+export { accuse, clueAt, plotIn, suspects } from "./plots.js";

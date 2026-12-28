@@ -1,6 +1,6 @@
 # Matters
 
-**Status:** asked for by Yousef, 2026-12-28. The first four kinds are written and tested, and wait for a verdict.
+**Status:** asked for by Yousef, 2026-12-28. The first four kinds, and the plots, are written and tested, and wait for a verdict.
 
 People bring matters to the pharaoh, at court and in the cities. There should be no end of them, or of how they turn out:
 plots, but also plenty of peacetime, and sometimes just "this one's stealing, get rid of him".
@@ -27,7 +27,23 @@ So the same thief can end in a stall by the river, five children at your gate, o
 | Peacetime | Court            | `src/matters/small-things.js` |
 
 Mixing keeps one kind fresh for a while, but a player notices the shape in the end. What makes it feel endless is more
-kinds, so that is the next job: plots in the cities first, then kinds from [events from history](../events-from-history/).
+kinds, so that is the next job: more kinds from [events from history](../events-from-history/).
+
+## Plots in the cities
+
+Now and then somebody in a city is up to something: emptying the granary, robbing tombs, making spears, forging your seal
+or swapping the god's statue. Most months, in most cities, nobody is.
+
+- **Four people could be behind it**, the city's leader always among them. You can see five things about each: tall or
+  short, left- or right-handed, incense or onions, a limp or not, a cough or a hum.
+- **Each place in the city has one witness**, who noticed one of those things. Any three honest witnesses point to one
+  person.
+- **Half of the plots have a witness who lies.** Ask why they're telling you, or go back to the same place, and it shows.
+- **You accuse somebody.** Right: put them on trial, send them away, or make them work for you. Wrong: the city thinks
+  less of you, and the guilty one hurries.
+- **Nobody has to look.** After four to nine months the plot goes off by itself.
+
+The rules are in `src/matters/plots.js`, and the words in `plots-text.js`. A new scheme is one entry in `SCHEMES`.
 
 ## Adding to it
 

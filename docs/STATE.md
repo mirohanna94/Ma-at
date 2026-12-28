@@ -50,13 +50,14 @@ have spoken up about an earlier king's building.
 
 `matters` holds what people bring to the pharaoh, and is missing in older saves. The rules are in `src/matters/`.
 
-| Name     | Meaning                                                                                                    |
-| -------- | ---------------------------------------------------------------------------------------------------------- |
-| `month`  | Months counted so far, and `id`, the number of the last matter                                             |
-| `known`  | Matters whose people are remembered: `kind`, `place`, `people`, `parts`, the secret `truth`, and `settled` |
-| `due`    | Decisions that will come back: `id` of the matter, the `way` it was settled, `at` which month, `reign`     |
-| `bags`   | Which lines have been used, so that none repeats too soon                                                  |
-| `recent` | The last two kinds that came up                                                                            |
+| Name     | Meaning                                                                                                                                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `month`  | Months counted so far, and `id`, the number of the last matter                                                                                                                                             |
+| `known`  | Matters whose people are remembered: `kind`, `place`, `people`, `parts`, the secret `truth`, and `settled`                                                                                                 |
+| `due`    | Decisions that will come back: `id` of the matter, the `way` it was settled, `at` which month, `reign`                                                                                                     |
+| `bags`   | Which lines have been used, so that none repeats too soon                                                                                                                                                  |
+| `recent` | The last two kinds that came up                                                                                                                                                                            |
+| `plots`  | Plots in the cities: `place` which city, `scheme`, `culprit`, `suspects`, `looks` what can be noticed, `saw` and `liar` for the witnesses, `visits`, `left` months before it goes off, `over` how it ended |
 
 ## Feelings
 
