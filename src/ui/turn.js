@@ -19,7 +19,7 @@ import { clearLandNews, lookAtLand, watchLandFromBarge } from "./land-news.js";
 import { placeTags } from "./map-tags.js";
 import { personFor } from "./people.js";
 import { endReign } from "./reign-end.js";
-import { sailHome } from "./sailing.js";
+import { sailHome, sailInScene } from "./sailing.js";
 import { saveGame } from "./saves.js";
 import { busy, setBusy } from "./session.js";
 import { openSheet } from "./sheets.js";
@@ -65,6 +65,14 @@ export async function runQueue() {
     }
     if (next.kind === "place") {
       await chooseSite(next);
+      continue;
+    }
+    if (next.kind === "sail") {
+      if (next.reign === state.reign) {
+        await sailInScene(next.city);
+        setBusy(true);
+        await showDialog(next.arrive());
+      }
       continue;
     }
     if (next.kind === "end") {
