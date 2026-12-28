@@ -1,6 +1,7 @@
 // Hears out a matter whose kind lists what can be asked in `asks`. Each answer may open new questions, and the hearing
 // goes on until the pharaoh gives judgement. The theft has rules of its own, in thief.js.
 import { rollTraits } from "../rules/random.js";
+import { familiarQuestions, reminder } from "./familiar.js";
 import { lookQuestions } from "./looking.js";
 import { oathQuestions, wordsIfSworn } from "./oath.js";
 import { wishQuestions } from "./pleading.js";
@@ -65,7 +66,10 @@ export function askOn(kind, matter, table) {
     ...table.tell(
       "vizier",
       "judge." + stageOf(matter),
-      (swornTo() || []).find(Boolean) || judge[stageOf(matter)] || judge.any,
+      (swornTo() || []).find(Boolean) ||
+        (!known.known && reminder(matter)) ||
+        judge[stageOf(matter)] ||
+        judge.any,
     ),
     opts: Object.keys(ways)
       .filter((way) => !ways[way].hidden && (!ways[way].when || ways[way].when(known, matter.truth)))
@@ -74,6 +78,7 @@ export function askOn(kind, matter, table) {
   const goOn = (...line) => ({ ...table.tell(...line), opts: next() });
   const cameOut = () => (known.known = 1);
   const next = () => [
+    ...familiarQuestions(kind, matter, { tell: goOn, plain: table.tell, cameOut }),
     ...Object.keys(asks).filter(isOpen).map(put),
     ...(known.known
       ? wishQuestions(matter, goOn)
