@@ -2,8 +2,9 @@
 // up for the game, and names where the real part was checked.
 //
 // `opens` says when a page turns up: "always", or words to look for in what somebody says. `who` opens it when that person
-// speaks. `story` ties a page to one of the scribe's in src/text/stories.js, and nobody sees that page until he has told the story
-// in their own game, so no other page may give one away. `wall` is a picture from public/walls/. Add a page here and it appears by itself.
+// speaks. `story` ties a page to one of the scribe's in src/text/stories.js, and nobody sees that page until he has told the
+// story in their own game, so no other page may give one away. `wall` is a picture from public/walls/. Add a page here and it
+// appears by itself.
 
 const wiki = (name, title = name) => ({
   t: `Wikipedia, “${title}”`,
@@ -12,24 +13,28 @@ const wiki = (name, title = name) => ({
 
 export const BOOK = {
   title: "The Sebayt",
+  signs: "𓋴𓃀𓇼𓄿𓇋𓇋𓏏𓏛𓏥", // sebayt, spelled out, then the signs for a scroll and for many
+  say: "Say it “seb-ah-eet”. It’s the Egyptian word for a teaching.",
   sub: "What is real in this game, what is a good guess, and what we made up.",
+  key: "Egyptian artists sketched a wall in red, then carved it, then painted it. This book marks its pages the same way.",
   more: "More pages open as you meet things in the game.",
   allOpen: "You have opened every page.",
 };
 
 export const KINDS = [
-  { key: "real", n: "Real" },
-  { key: "guess", n: "A good guess" },
-  { key: "made", n: "Made up" },
+  { key: "real", n: "Real", look: "carved and painted" },
+  { key: "guess", n: "A good guess", look: "carved, but not painted" },
+  { key: "made", n: "Made up", look: "only sketched in red" },
 ];
 
 // Amenope sorted his list too: sky, water and earth first, then people, towns, and so on.
+// The figures standing beside each part are from public/court/.
 export const PARTS = {
-  book: "This book and this game",
-  land: "The river and the land",
-  people: "People and their work",
-  gods: "The gods and the dead",
-  stories: "Stories the scribe tells",
+  book: { n: "This book and this game", figures: ["scribe"] },
+  land: { n: "The river and the land", figures: ["trader"] },
+  people: { n: "People and their work", figures: ["doctor", "eyes", "general"] },
+  gods: { n: "The gods and the dead", figures: ["daughter1", "priest"] },
+  stories: { n: "Stories the scribe tells", figures: ["husband", "son1"] },
 };
 
 export const PAGES = [
@@ -41,9 +46,9 @@ export const PAGES = [
     wall: "scribes-old",
     real: "Around the time when this game begins, a scribe named Amenope made a list of everything there is. It starts with the sky, the water and the earth, and goes on through people and their work, the towns of Egypt, buildings, fields, drinks, and the parts of an ox. It has 610 entries. He opened it by calling it a teaching for clearing the mind, and for learning about all things that exist. The Egyptian word for a teaching is sebayt.",
     guess:
-      "We haven’t found an Egyptian word that means encyclopedia. Most books called a sebayt were about how to live well, but Amenope’s list is the nearest thing to an encyclopedia that we know of from the pharaoh’s own time, so we borrowed his word.",
+      "We haven’t found an Egyptian word that means encyclopedia. Most books called a sebayt were about how to live well, but Amenope’s list is the nearest thing to an encyclopedia that we know of from the pharaoh’s own time, so we borrowed his word. Egyptologists say it “seb-ah-eet”, but the Egyptians didn’t write their vowels, so that is only a custom. Christian Egyptians did write vowels, and by their time the word was sbo.",
     made: "Amenope didn’t explain his entries, and he didn’t mark any of them as invented. That part is ours.",
-    from: [wiki("Onomasticon_of_Amenope", "Onomasticon of Amenope"), wiki("Sebayt")],
+    from: [wiki("Onomasticon_of_Amenope", "Onomasticon of Amenope"), wiki("Sebayt"), { t: "Wiktionary, “sebayt”", u: "https://en.wiktionary.org/wiki/sb%EA%9C%A3yt" }],
   },
   {
     id: "father",
