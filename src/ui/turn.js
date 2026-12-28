@@ -1,6 +1,7 @@
 // The End season button, and running the scenes that wait their turn.
 import { byId, make } from "../lib/dom.js";
-import { PALACE_X } from "../map/geography.js";
+import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
+import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
 import { followAdvice } from "../rules/advisers.js";
 import { passSeason } from "../rules/season.js";
@@ -12,6 +13,7 @@ import { WORKPLACES } from "../text/places.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
+import { clearLandNews, lookAtLand, watchLandFromBarge } from "./land-news.js";
 import { placeTags } from "./map-tags.js";
 import { personFor } from "./people.js";
 import { endReign } from "./reign-end.js";
@@ -86,6 +88,7 @@ export function setUpTurnButtons() {
       return;
     }
     openSheet(null);
+    clearLandNews();
     setBusy(true);
     byId("info").hidden = true;
     byId("tip").hidden = true;
@@ -121,6 +124,10 @@ export function setUpTurnButtons() {
         if (!(state.away && state.away.king)) {
           followAdvice("vizier");
         }
+        const sailing = abroad && !(state.away && state.away.king);
+        if (sailing) {
+          watchLandFromBarge(barge.st.x, PALACE_QUAY_X);
+        }
         refreshHud();
         [...byId("res").children].slice(0, 3).forEach((element, index) => {
           const after = [state.grain, Math.floor(state.stone), state.gold][index];
@@ -129,10 +136,10 @@ export function setUpTurnButtons() {
           }
         });
         // The pharaoh comes home from a city before anything happens at the palace.
-        if (abroad && !(state.away && state.away.king)) {
-          sailHome(runQueue);
+        if (sailing) {
+          sailHome(() => lookAtLand().then(runQueue));
         } else {
-          setTimeout(runQueue, state.q.length ? 700 : 250);
+          lookAtLand().then(() => setTimeout(runQueue, state.q.length ? 450 : 100));
         }
       },
       resultIndex ? 620 + resultIndex * 130 : 120,

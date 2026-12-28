@@ -46,6 +46,9 @@ export function colourGrass(seconds) {
   );
 }
 
+// Crops that gave way to a farmhouse. src/art/living-land.js fills this in.
+export const cropsBuiltOver = new Set();
+
 export function growCrops(seconds, time) {
   const game = state;
   const season = game.season;
@@ -62,7 +65,11 @@ export function growCrops(seconds, time) {
     const growing = (index * 0.6180339) % 1 < (season === 2 ? place : game.at[field]) / room + 0.04;
     stamp.position.set(cropX, cropY, cropZ);
     stamp.rotation.set(Math.sin(time * 1.3 + cropX) * 0.04, turn, 0);
-    stamp.scale.set(size, growing ? Math.max(0.01, size * cropGrowth) : 0.001, size);
+    stamp.scale.set(
+      size,
+      growing && !cropsBuiltOver.has(index) ? Math.max(0.01, size * cropGrowth) : 0.001,
+      size,
+    );
     stamp.updateMatrix();
     crop.setMatrixAt(index, stamp.matrix);
   });
