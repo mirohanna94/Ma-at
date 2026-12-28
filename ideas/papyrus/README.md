@@ -1,5 +1,7 @@
 # Papyrus
 
+![Making papyrus, month by month](month-by-month.jpg)
+
 The first of the other city workshops, after gold and weapons.
 
 ## Asked for by Yousef
