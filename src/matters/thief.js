@@ -2,9 +2,14 @@
 // out whether it's so. Every answer leaves more to ask, until the pharaoh gives judgement. The words are in
 // thief-text.js. What anybody says depends on what is true and on what kind of person they are.
 import { pick } from "../rules/random.js";
-import { learned, nature, sideOf } from "./asking.js";
+import { nature, sideOf } from "./asking.js";
+import { familiarQuestions, reminder } from "./familiar.js";
+import { HEARD_AGAIN } from "./familiar-text.js";
+import { lookQuestions } from "./looking.js";
+import { oathQuestions, wordsIfSworn } from "./oath.js";
+import { wishQuestions } from "./pleading.js";
 import * as say from "./thief-text.js";
-import { draw, stranger } from "./tools.js";
+import { draw, learned, stranger } from "./tools.js";
 
 const SHORT = ["greedy", "hungry", "framed", "other"]; // the cases in which something really is missing
 const GUILTY = {
@@ -37,9 +42,13 @@ const QUESTIONS = {
     when: ({ counted, culprit }) => !counted && !culprit,
     ask(matter, tell) {
       const how = manner(matter.people.accused);
+      const again = matter.familiar && matter.familiar.again;
       const answer = () => {
         if (matter.truth === "hungry") {
           nowKnown(matter);
+        }
+        if (again) {
+          return tell("accused", "hear.again", HEARD_AGAIN[heartOf(matter)], "afraid");
         }
         return tell(
           "accused",
@@ -49,7 +58,7 @@ const QUESTIONS = {
         );
       };
       // Some people wait to be asked, and an honest one can look guilty while they do.
-      return matter.people.accused.open
+      return matter.people.accused.open || again
         ? answer()
         : {
             ...tell("vizier", "silent." + how, say.SILENT[how]),
@@ -75,7 +84,7 @@ const QUESTIONS = {
   },
   forward: {
     t: "Does anybody here know more than I’ve been told?",
-    when: ({ counted, culprit }) => counted === "short" && !culprit,
+    when: ({ counted, hinted, culprit }) => (counted === "short" || hinted) && !culprit,
     ask(matter, tell) {
       const { fellow } = matter.people;
       if (matter.truth === "other" && !fellow.brave) {
@@ -156,6 +165,15 @@ QUESTIONS.last = {
 const questionsLeft = (matter) =>
   Object.keys(QUESTIONS).filter((name) => !learned(matter)[name] && QUESTIONS[name].when(learned(matter)));
 
+// Who can be taken to swear, and when. The accuser is only asked to once the accused has sworn.
+const canSwear = (matter) => {
+  const { hear, press, culprit, oaths = {} } = learned(matter);
+  if (culprit || !(hear || press)) {
+    return [];
+  }
+  return oaths.accused && oaths.accused.sworn ? ["accused", "caller"] : ["accused"];
+};
+
 export const thief = {
   id: "thief",
   weight: 5,
@@ -181,9 +199,15 @@ export const thief = {
 
   open: { who: "caller", mood: "angry", text: say.OPENING },
 
+  oaths: say.OATHS,
+
   // The whole hearing. `table` gives { tell, settle, again }, and every scene leads on until the pharaoh gives judgement.
   hearing(matter, table) {
+    const cameOut = (role) => nowKnown(matter, role === "caller" ? { why: 1 } : {});
+    const oath = (role) =>
+      oathQuestions(thief, matter, role, { tell, plain: table.tell, cameOut: () => cameOut(role) });
     const next = () => [
+      ...familiarQuestions(thief, matter, { tell, plain: table.tell, cameOut }),
       ...questionsLeft(matter).map((name) => ({
         name,
         t: typeof QUESTIONS[name].t === "function" ? QUESTIONS[name].t(learned(matter)) : QUESTIONS[name].t,
@@ -192,6 +216,10 @@ export const thief = {
           return QUESTIONS[name].ask(matter, tell);
         },
       })),
+      ...(learned(matter).culprit
+        ? wishQuestions(matter, tell)
+        : lookQuestions(matter, { tell, plain: table.tell, cameOut })),
+      ...canSwear(matter).flatMap(oath),
       ...(learned(matter).culprit || learned(matter).watched
         ? []
         : [
@@ -218,12 +246,43 @@ export const thief = {
         ...(hungry ? ["feed"] : []),
         ...(culprit === "fellow" ? ["fellowPays", "fellowGoes"] : []),
         ...(culprit === "nobody" ? ["sorry"] : []),
-        ...(culprit === "accused" || (!culprit && !counted) ? [] : ["turn"]),
-        "leave",
+        ...(culprit && culprit !== "accused" ? ["turn"] : []),
+        ...(culprit === "caller" ? ["callerPays"] : []),
       ];
+      const sworn = culprit ? null : wordsIfSworn(matter, "accused") || reminder(matter);
       return {
-        ...table.tell("vizier", "judge." + (culprit || counted), say.JUDGE[culprit || counted || "nothing"]),
-        opts: ways.map((way) => ({ way, f: () => (way === "sack" ? sendAway() : table.settle(way)) })),
+        ...table.tell(
+          "vizier",
+          "judge." + (sworn ? "sworn" : culprit || counted),
+          sworn || say.JUDGE[culprit || counted || "nothing"],
+        ),
+        opts: [
+          ...ways.map((way) => ({ way, f: () => (way === "sack" ? sendAway() : table.settle(way)) })),
+          ...(culprit
+            ? []
+            : [{ name: "blame", t: "I think that it was you who took it, {caller}.", f: blame }]),
+          { way: "leave", f: () => table.settle("leave") },
+        ],
+      };
+    }
+
+    // The accuser is told that they're the thief, whether they are or not, and has something to say to it.
+    function blame() {
+      const { caller } = matter.people;
+      const owns = matter.truth === "framed" && !caller.brave;
+      if (owns) {
+        nowKnown(matter);
+      }
+      const how = owns ? "owns" : ["framed", "spite"].includes(matter.truth) ? matter.truth : "honest";
+      const swear = canSwear(matter).length ? oath("caller").find(({ name }) => name === "swear") : null;
+      return {
+        ...table.tell("caller", "blame." + how, say.BLAMED[how], owns ? "afraid" : "angry"),
+        opts: [
+          { way: "turn", f: () => table.settle("turn") },
+          { way: "callerPays", f: () => table.settle("callerPays") },
+          ...(swear ? [swear] : []),
+          { name: "back", t: "I’ll hear more before I decide.", f: () => tell("vizier", "back", say.BACK) },
+        ],
       };
     }
 
@@ -317,6 +376,16 @@ export const thief = {
         who: "caller",
         mood: "angry",
         text: say.TURNED[matter.truth] || say.TURNED.any,
+      }),
+    },
+    callerPays: {
+      t: "{caller} will pay back what is missing, and give up the key.",
+      did: "You took the key from {caller}, who had come to report a thief",
+      tags: { justice: 1, mercy: 1 },
+      reply: (matter) => ({
+        who: "caller",
+        mood: "hurt",
+        text: say.CALLER_PAYS[matter.truth] || say.CALLER_PAYS.any,
       }),
     },
     leave: {

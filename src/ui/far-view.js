@@ -23,7 +23,7 @@ export function refreshFarView() {
   byId("info").hidden = true;
   byId("rt").textContent =
     state.childhood?.next === "s3" ? HINTS.memphis : "Your Egypt, from the sea to Kush";
-  const citiesAlive = state.cities.filter((city) => !city.dead).length;
+  const citiesAlive = state.cities.filter((city) => !city.dead && !city.held).length;
   const countOf = (types) => state.built.filter((building) => types.includes(building.type)).length;
   const statues = state.cities.filter((city) => city.statue).length;
   const { farms, villages } = countFarms();

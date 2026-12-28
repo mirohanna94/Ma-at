@@ -5,6 +5,8 @@ import { hearLater } from "./hear-later.js";
 import { childrenAtHome } from "./events.js";
 import { sendOnJourney } from "./journeys.js";
 import { clamp } from "../lib/maths.js";
+import { heldCity, marching } from "../invasion/enemies.js";
+import { takeBackOption } from "../invasion/lost-city.js";
 import { callBattle } from "../rules/battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { spyReport } from "../rules/cities.js";
@@ -252,7 +254,8 @@ export function visit(who) {
   }
   if (who === "general") {
     answer.opts = [
-      ...(state.at.barracks >= 2 && !state.away
+      ...takeBackOption(),
+      ...(state.at.barracks >= 2 && !state.away && !marching() && heldCity() < 0
         ? [
             {
               t: "I want the gold of Kush.",
@@ -758,7 +761,7 @@ export function visit(who) {
     ];
   }
   if (who === "eyes") {
-    const armyReady = state.at.barracks >= 2 && !state.away;
+    const armyReady = state.at.barracks >= 2 && !state.away && !marching();
     const factions = FACTIONS.filter((faction) => state.fac[faction].exposed);
     answer.mood = "calm";
     answer.text = factions.length
@@ -858,7 +861,7 @@ export function visit(who) {
           text: "Which of them would you like, Pharaoh? I have a cousin in most of the cities, or at least I have somebody there whom I call one.",
           opts: state.cities
             .map((city, index) =>
-              city.dead
+              city.dead || city.held
                 ? null
                 : {
                     t: CITIES[index].n + ".",

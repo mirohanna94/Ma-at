@@ -15,12 +15,12 @@ import { rollFlood } from "./season.js";
 import { freshState, setState, state } from "./state.js";
 import { ROYAL_NAMES } from "../text/people.js";
 
-// His father lives on for one to twelve years after the last lesson, so he is crowned at eighteen to twenty-nine. The
+// His father lives on for four to twelve years after the last lesson, so he is crowned at twenty-one to twenty-nine. The
 // younger he is, the smaller his children are and the longer he rules, so that he gets to know them before he dies.
 export const LAST_LESSON_AT = 17;
-export const YEARS_TO_WAIT = [1, 12];
+export const YEARS_TO_WAIT = [4, 12];
 const FIRST_CHILD_AT = 16;
-const SEASONS_TO_LIVE = [24, 32]; // when he is crowned at eighteen, and one fewer for each year after that
+const SEASONS_TO_LIVE = [21, 29]; // when he is crowned as early as he can be, and one fewer for each year after that
 
 function setUpReign(saved, childhood) {
   const crownedAt = LAST_LESSON_AT + randInt(...YEARS_TO_WAIT);
@@ -43,7 +43,7 @@ function setUpReign(saved, childhood) {
     crownedAt,
     "heir",
   );
-  state.king.left = randInt(...SEASONS_TO_LIVE) - (crownedAt - LAST_LESSON_AT - 1);
+  state.king.left = randInt(...SEASONS_TO_LIVE) - (crownedAt - LAST_LESSON_AT - YEARS_TO_WAIT[0]);
   state.king.knows = childhood?.knows;
   resetFactions();
   if (saved) {

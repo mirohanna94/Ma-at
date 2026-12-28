@@ -1,4 +1,4 @@
-// How the first reign goes when the pharaoh is crowned at eighteen to twenty-nine, next to an older pharaoh with children
+// How the first reign goes when the pharaoh is crowned at twenty-one to twenty-nine, next to an older pharaoh with children
 // of ten and seven, as it was before.   node tools/first-reign.mjs [games]
 let dice = 1;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
@@ -86,10 +86,10 @@ for (const [name, results] of [
     "Before: crowned at about 39",
     Array.from({ length: games }, (unused, index) => play(index + 1, crownedLater)),
   ],
-  ["The game now, crowned at 18 to 29", now],
-  ["  of those, crowned at 18 to 21", crownedAt(18, 21)],
-  ["  of those, crowned at 22 to 25", crownedAt(22, 25)],
-  ["  of those, crowned at 26 to 29", crownedAt(26, 29)],
+  ["The game now, crowned at 21 to 29", now],
+  ["  of those, crowned at 21 to 23", crownedAt(21, 23)],
+  ["  of those, crowned at 24 to 26", crownedAt(24, 26)],
+  ["  of those, crowned at 27 to 29", crownedAt(27, 29)],
 ]) {
   const mean = (key) => (results.reduce((sum, item) => sum + item[key], 0) / results.length).toFixed(1);
   const share = (test) => Math.round((results.filter(test).length / results.length) * 100) + "%";

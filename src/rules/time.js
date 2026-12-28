@@ -26,7 +26,12 @@ export function seenThisSeason(cityIndex) {
 }
 
 export function canSailTo(cityIndex) {
-  return boatReady() && !seenThisSeason(cityIndex) && !(state.childhood && cityIndex !== FIRST_CITY);
+  return (
+    boatReady() &&
+    !seenThisSeason(cityIndex) &&
+    !state.cities[cityIndex].held &&
+    !(state.childhood && cityIndex !== FIRST_CITY)
+  );
 }
 
 export function spendMonth() {

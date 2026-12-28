@@ -1241,7 +1241,7 @@ onLater({
 
 // ---- After a plot in one of the cities
 
-const stands = (city) => !state.cities[city].dead;
+const stands = (city) => !state.cities[city].dead && !state.cities[city].held;
 const cityMind = (city, change) => (state.cities[city].you = clamp(state.cities[city].you + change, 0, 100));
 
 onLater({

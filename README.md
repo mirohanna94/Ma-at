@@ -34,6 +34,7 @@ serves that branch at the address above. So only merge into `main` what is ready
 | Growing up, and the lessons   | `src/text/childhood.js` | What your father teaches you. The lessons run in `src/ui/childhood.js`                 |
 | Buttons and screens           | `src/ui/`               | The top bar, dialogs, sheets, title wall, the weighing of the heart                    |
 | Senet and battles             | `src/senet/`            | The board, its rules and the opponent                                                  |
+| Enemies who march on Egypt    | `src/invasion/`         | The warning, the talks, the battle, and a city that is lost                            |
 | Music and sounds              | `src/sound/`            | Tunes, instruments and small sounds                                                    |
 | The page itself               | `src/page/`             | The page, its styles, fonts and pictures                                               |
 | Carved wall pictures          | `src/text/walls.js`     | Which wall shows where. Pictures in `public/walls/`, made by `tools/carve-walls/`      |

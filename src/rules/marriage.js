@@ -24,7 +24,9 @@ export function childInLove(child) {
     n: takeName(child.f ? GROOM_NAMES : BRIDE_NAMES),
     com: pretty,
     plant: random() < 0.22,
-    city: pick(state.cities.map((city, index) => (city.dead ? -1 : index)).filter((item) => item >= 0)),
+    city: pick(
+      state.cities.map((city, index) => (city.dead || city.held ? -1 : index)).filter((item) => item >= 0),
+    ),
   };
   child.girl = x;
   const HeShe2 = child.f ? "He" : "She";

@@ -173,13 +173,11 @@ const capital = (text) => text[0].toUpperCase() + text.slice(1);
 // The page after the game of senet. His father lives on for a while, and nobody can say for how long.
 export function yearsGoBy(years) {
   return {
-    title: years === 1 ? "A year later" : `${capital(inWords(years))} years later`,
+    title: `${capital(inWords(years))} years later`,
     text:
-      years === 1
-        ? "Your father did see one more flood from the roof, with a servant on each side to hold him up. You played senet on most evenings after that, and he complained about the doctor through every game. Then the cough came back with the cold weather."
-        : years < 6
-          ? `Your father got up again, although the doctor hadn’t expected it, and he saw ${inWords(years)} more floods from the roof. He came down to the hall when he could, and when he couldn’t, you sat in the chair for him. The board stayed beside his bed, and by the end you were winning more often than he was.`
-          : `Your father got up again that spring, and he outlived the doctor who had told him to rest. He ruled for another ${inWords(years)} years, with you beside him in the hall, and in the evenings he still got the board out. After a while people stopped asking when it would be your turn, and so did you.`,
+      years < 7
+        ? `Your father got up again, although the doctor hadn’t expected it, and he saw ${inWords(years)} more floods from the roof. He came down to the hall when he could, and when he couldn’t, you sat in the chair for him. The board stayed beside his bed, and by the end you were winning more often than he was.`
+        : `Your father got up again that spring, and he outlived the doctor who had told him to rest. He ruled for another ${inWords(years)} years, with you beside him in the hall, and in the evenings he still got the board out. After a while people stopped asking when it would be your turn, and so did you.`,
   };
 }
 

@@ -245,6 +245,10 @@ test("the other matters can be asked about to the end, and their advice can be f
         let asked = 0;
         while (scene) {
           checkScene(scene);
+          if (!scene.opts.some((option) => option.way === "judge")) {
+            scene = scene.opts[round % scene.opts.length].f(); // at the temple, or out looking
+            continue;
+          }
           const advice = matters.adviceFrom(matter, "queen");
           checkScene(advice);
           const judge = scene.opts.find((option) => option.way === "judge").f();
@@ -347,4 +351,104 @@ test("one decision can come back a second and a third time, and survives a save"
     longest = Math.max(longest, heard);
   }
   assert.ok(longest >= 3, "came back only " + longest + " times");
+});
+
+// A theft in which everybody has been given their sliders, already asked about once.
+function theftWith(truth, accused, caller = accused) {
+  now().matters = undefined;
+  let matter;
+  while (!matter) {
+    matter = matters.mattersFor("court", 2).find((item) => item.kind === "thief");
+  }
+  const nature = ({ devout, brave }) => ({ tr: [brave ? 0 : 3, 1, devout, 1, 0], brave, open: 1 });
+  Object.assign(matter.people.accused, nature(accused));
+  Object.assign(matter.people.caller, nature(caller));
+  matter.truth = truth;
+  return { matter, scene: choose(matters.openMatter(matter), "hear") };
+}
+// Some choices sit behind "I have something to ask her".
+const everyOption = ({ opts }) =>
+  opts.flatMap((option) =>
+    option.way === "more" ? option.f().opts.filter(({ way }) => way !== "else") : option,
+  );
+function choose(scene, ...names) {
+  for (const name of names) {
+    checkScene(scene);
+    const option = everyOption(scene).find(({ way }) => way === name);
+    assert.ok(option, `no ${name} among ${scene.opts.map(({ way }) => way)}`);
+    scene = option.f();
+  }
+  checkScene(scene);
+  return scene;
+}
+const VERY_DEVOUT = 0;
+const VERY_DOUBTING = 3;
+
+test("somebody guilty who fears the god can't swear, and somebody who doubts him can", () => {
+  const devout = theftWith("greedy", { devout: VERY_DEVOUT, brave: 1 });
+  choose(devout.scene, "swear", "go");
+  assert.equal(devout.matter.learned.culprit, "accused");
+
+  const doubting = theftWith("greedy", { devout: VERY_DOUBTING, brave: 1 });
+  assert.match(choose(doubting.scene, "swear", "go").text, /I took none/);
+  assert.equal(doubting.matter.learned.culprit, undefined);
+});
+
+test("talking about the god is enough to break some people, without an oath", () => {
+  const { matter, scene } = theftWith("greedy", { devout: VERY_DEVOUT, brave: 0 });
+  const asked = choose(scene, "believe");
+  assert.equal(matter.learned.culprit, undefined);
+  assert.match(choose(asked, "hold").text, /It was me/);
+  assert.equal(matter.learned.culprit, "accused");
+});
+
+test("an honest person who fears the god shakes, and nothing is given away by it", () => {
+  const { matter, scene } = theftWith("miscount", { devout: VERY_DEVOUT, brave: 0 });
+  const oath = choose(scene, "swear", "go");
+  assert.match(oath.text, /lost the words/);
+  assert.equal(matter.learned.culprit, undefined);
+  assert.match(choose(oath, "judge").text, /has sworn/);
+});
+
+test("the accuser can be made to swear as well, once the accused has", () => {
+  const { matter, scene } = theftWith("framed", { devout: 1, brave: 1 }, { devout: VERY_DEVOUT, brave: 1 });
+  assert.equal(everyOption(scene).filter(({ way }) => way === "swear").length, 1);
+  const sworn = choose(scene, "swear", "go");
+  choose(sworn, "swear", "go");
+  assert.equal(matter.learned.culprit, "caller");
+});
+
+test("the accuser can be punished as the thief before anything is proved, rightly or wrongly", () => {
+  for (const truth of Object.keys(thief.make().truth).filter((one) => one !== "hungry")) {
+    for (const way of ["turn", "callerPays"]) {
+      const { matter } = theftWith(truth, { devout: 1, brave: 1 });
+      matter.learned = {};
+      choose(matters.openMatter(matter), "judge", "blame", way);
+      assert.equal(matter.settled, 1);
+    }
+  }
+  const timid = theftWith("framed", { devout: 2, brave: 0 });
+  choose(timid.scene, "judge", "blame");
+  assert.equal(timid.matter.learned.culprit, "caller");
+});
+
+test("an oath comes back when it was true and did no good, or was false and believed", () => {
+  const heard = { wronged: 0, falsely: 0 };
+  for (let round = 0; round < 60; round++) {
+    const lying = round % 2;
+    const { matter, scene } = theftWith(lying ? "greedy" : "miscount", { devout: VERY_DOUBTING, brave: 1 });
+    choose(scene, "swear", "go", "judge", lying ? "leave" : "sack");
+    matter.id = 1000; // the oath is what comes back every other time
+    now().matters.due.forEach((due) => (due.id = 1000));
+    now().q = [];
+    for (let month = 0; month < 12; month++) {
+      matters.mattersPassMonth();
+    }
+    for (const back of now().q) {
+      checkScene(back);
+      heard.falsely += /darkness by day/.test(back.text);
+      heard.wronged += /every word of it was true/.test(back.text);
+    }
+  }
+  assert.ok(heard.wronged > 5 && heard.falsely > 5, JSON.stringify(heard));
 });

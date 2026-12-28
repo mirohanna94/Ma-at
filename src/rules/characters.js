@@ -183,7 +183,7 @@ export function peopleGrowOld(years) {
 // Each new year. Nobody at court dies in the same year as somebody else, so that each death gets its own scene.
 export function deathsThisYear() {
   state.cities.forEach((city, index) => {
-    if (!city.dead && city.stage < 2 && yearsTakeTheirToll(city.noble, 1)) {
+    if (!city.dead && !city.held && city.stage < 2 && yearsTakeTheirToll(city.noble, 1)) {
       const { n: name } = city.noble;
       newNoble(index);
       city.bond = clamp(city.bond * 0.6 + 20, 0, 100);

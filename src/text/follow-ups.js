@@ -8,7 +8,7 @@ const line = (t, mood, say, love = 0, more = {}) => ({ t, mood, say, love, ...mo
 
 // What the people really feel, for the children who go and listen to them.
 const peopleAreUnhappy = () => {
-  const living = state.cities.filter((city) => !city.dead);
+  const living = state.cities.filter((city) => !city.dead && !city.held);
   return living.reduce((sum, city) => sum + city.folk, 0) / living.length < 45;
 };
 const killedSomebodyInnocent = () => state.deeds.some((deed) => deed.k === "false" && deed.r === state.reign);
