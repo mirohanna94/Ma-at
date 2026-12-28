@@ -140,7 +140,7 @@ function meet(post) {
   return {
     who: post,
     mood: "calm",
-    text: kind ? CHARACTERS[kind].hello : "My pharaoh. I’ll try to be worth the bread.",
+    text: kind ? CHARACTERS[kind].hello : "Pharaoh. I’ll try to be worth the bread.",
     opts: [{ t: "We’ll see.", f: () => null }],
   };
 }
@@ -271,7 +271,7 @@ export function sendAwayOption(post) {
     t: "I want somebody else in your place.",
     f: () => ({
       mood: "afraid",
-      text: "In my place, my pharaoh? And where would I be?",
+      text: "In my place, Pharaoh? And where would I be?",
       opts: choicesOfFate(
         (fate) =>
           sendAway({
@@ -289,7 +289,7 @@ export function sendAwayOption(post) {
             },
             next: () => meet(post),
           }),
-        () => ({ mood: "hurt", text: "Yes, my pharaoh. ... Yes. Thank you." }),
+        () => ({ mood: "hurt", text: "Yes, Pharaoh. ... Yes. Thank you." }),
       ),
     }),
   };
@@ -305,7 +305,7 @@ export function sendNobleAwayOption(cityIndex) {
     f: () => ({
       who,
       mood: "afraid",
-      text: "Somebody else, my pharaoh? I live here.",
+      text: "Somebody else, Pharaoh? I live here.",
       opts: choicesOfFate(
         (fate) => ({
           who,
@@ -334,7 +334,7 @@ export function sendNobleAwayOption(cityIndex) {
         () => ({
           who,
           mood: "hurt",
-          text: "Yes, my pharaoh. ... Yes. Thank you.",
+          text: "Yes, Pharaoh. ... Yes. Thank you.",
           opts: [{ t: "Back to the boat.", f: () => null }],
         }),
       ),

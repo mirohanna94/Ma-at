@@ -16,9 +16,9 @@ export const STAFF = {
       "There was an extra duck at supper. {name} the cook said it was from everyone in {city}.",
     ],
     worried:
-      "It’s only that my sister lives in {city}, my pharaoh. She writes that they’re eating what they should be planting. Is the soup all right?",
+      "It’s only that my sister lives in {city}, Pharaoh. She writes that they’re eating what they should be planting. Is the soup all right?",
     warns:
-      "My pharaoh, somebody I don’t know was in my kitchen last night, asking which cup was yours. I said they were all yours. Then I followed them. They went to {faction}.",
+      "Pharaoh, somebody I don’t know was in my kitchen last night, asking which cup was yours. I said they were all yours. Then I followed them. They went to {faction}.",
   },
   barber: {
     title: "Your barber",
@@ -34,9 +34,9 @@ export const STAFF = {
       "{name} the barber sang while you were shaved. It was bad, and it was cheerful.",
     ],
     worried:
-      "Hold still, my pharaoh. ... My brother’s in {city}. He says that people there spit when they say your name. I told him you have a very ordinary chin. Hold still.",
+      "Hold still, Pharaoh. ... My brother’s in {city}. He says that people there spit when they say your name. I told him you have a very ordinary chin. Hold still.",
     warns:
-      "Don’t move, my pharaoh, and don’t look round. I shave other people too, and they forget I’ve got ears. It’s {faction}. It’s soon.",
+      "Don’t move, Pharaoh, and don’t look round. I shave other people too, and they forget I’ve got ears. It’s {faction}. It’s soon.",
   },
   door: {
     title: "Your doorkeeper",
@@ -52,16 +52,15 @@ export const STAFF = {
       "{name} at the door sent somebody away because you looked tired.",
     ],
     worried:
-      "I’m not one to leave the door, my pharaoh. But my mother’s in {city}, and she’s seventy, and she’s stopped writing about the neighbours. She always writes about the neighbours.",
+      "I’m not one to leave the door, Pharaoh. But my mother’s in {city}, and she’s seventy, and she’s stopped writing about the neighbours. She always writes about the neighbours.",
     warns:
-      "Somebody offered me a gold ring to forget the bolt tonight, my pharaoh. I took it, so they’d think I was stupid. Here it is. It was one of {faction}.",
+      "Somebody offered me a gold ring to forget the bolt tonight, Pharaoh. I took it, so they’d think I was stupid. Here it is. It was one of {faction}.",
   },
 };
 
 export const FAMILY_HELPED = "Bread? For them? ... You remembered the name of the place. I’ll write tonight.";
 export const CITY_HELPED =
-  "The whole of {city}? My pharaoh, they’ll think I did it. I’m going to let them think that for a day or two.";
-export const TOLD_TO_WORK = "Yes, my pharaoh. ... Yes. Of course. It was only that you were there.";
+  "The whole of {city}? Pharaoh, they’ll think I did it. I’m going to let them think that for a day or two.";
+export const TOLD_TO_WORK = "Yes, Pharaoh. ... Yes. Of course. It was only that you were there.";
 
-export const THANKS =
-  "I didn’t do it for a reward, my pharaoh. My {family} says you’re all right. That’s all.";
+export const THANKS = "I didn’t do it for a reward, Pharaoh. My {family} says you’re all right. That’s all.";
