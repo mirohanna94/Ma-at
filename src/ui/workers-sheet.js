@@ -2,6 +2,7 @@
 import { drawFace } from "../art/faces.js";
 import { byId, make } from "../lib/dom.js";
 import { followAdvice, planFrom } from "../rules/advisers.js";
+import { crewText } from "../rules/crews.js";
 import { mineCost } from "../rules/mine.js";
 import { state } from "../rules/state.js";
 import { fitWorkers, shortHandedPlace, shortHandedText, workersAtHome, workResult } from "../rules/work.js";
@@ -93,6 +94,9 @@ export function refreshWorkers(text) {
       const cost = place === "mine" && mineCost(place2);
       if (cost) {
         label.append(make("em", "cost", cost));
+      }
+      if (place2 && crewText(place)) {
+        label.append(make("em", "", crewText(place)));
       }
       if (place === shortHandedPlace()) {
         label.append(make("em", "cost", shortHandedText()));

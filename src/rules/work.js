@@ -1,5 +1,6 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
 import { clamp } from "../lib/maths.js";
+import { crewBonus } from "./crews.js";
 import { mineGold, mineGrain } from "./mine.js";
 import { state } from "./state.js";
 import { WORKPLACES } from "../text/places.js";
@@ -11,14 +12,14 @@ export function headcount() {
   return state.people * 100 - (state.short || 0);
 }
 
-// The hundred that has lost people keeps going back to the gold mine. With nobody there, it joins the busiest place.
+// The hundred that has lost people goes back to where they died. With nobody there, it joins the busiest place.
 export function shortHandedPlace() {
   if (!state.short) {
     return null;
   }
   const at = state.at;
-  return at.mine
-    ? "mine"
+  return at[state.shortAt]
+    ? state.shortAt
     : Object.keys(at).reduce((most, place) => (at[place] > (at[most] || 0) ? place : most), null);
 }
 
@@ -50,7 +51,8 @@ export function workRate(place) {
   return (
     (0.92 + 0.08 * Math.min(3, place === "ovens" ? 0 : handsAt("ovens")) + (state.know.sieve ? 0.05 : 0)) *
     (state.sick && (state.sick.g === "all" || state.sick.g === kindOfWork(place)) ? state.sick.eff : 1) *
-    (state.stand === place ? 1.2 : 1)
+    (state.stand === place ? 1.2 : 1) *
+    crewBonus(place)
   );
 }
 

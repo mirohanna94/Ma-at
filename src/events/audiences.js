@@ -20,7 +20,7 @@ import { state } from "../rules/state.js";
 import { tasterOptions } from "../rules/taster.js";
 import { audiencesLeft, spendWholeSeason, useAudience } from "../rules/time.js";
 import { visitTrader } from "../rules/trade.js";
-import { enemyStrength, warCouncil } from "../rules/war.js";
+import { enemyStrength, planWar } from "../rules/war.js";
 import { forecastHarvest, grainEaten } from "../rules/work.js";
 import { CITIES } from "../text/cities.js";
 import { GOSSIP } from "../text/gossip.js";
@@ -182,7 +182,7 @@ export function visit(who) {
             {
               t: "I want the gold of Kush.",
               sub: state.at.barracks + " hundred men in the barracks",
-              f: () => warCouncil(),
+              f: () => planWar(),
             },
           ]
         : []),

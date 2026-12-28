@@ -1,9 +1,10 @@
 // The gold mine. There is no fixed limit on who can work there. The desert is the limit: all the food and water is
 // carried in, so past the first two hundred every hundred eats more than the last, and people start to die.
 import { note, queueScene, recordDeed } from "./chronicle.js";
+import { peopleDie } from "./deaths.js";
 import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
-import { fitWorkers, headcount } from "./work.js";
+import { fitWorkers } from "./work.js";
 import { WORKPLACES } from "../text/places.js";
 
 const SAFE = WORKPLACES.mine.safe;
@@ -45,14 +46,7 @@ export function desertTakesItsShare(hands) {
   });
   recordDeed("thirst");
 
-  // The dead all come out of one hundred, which does less and less work until there is nobody left in it.
-  const fewest = Math.max(6, (state.away ? state.away.n : 0) + 3);
-  const alive = Math.max(fewest * 100, headcount() - deaths);
-  const lost = state.people - Math.ceil(alive / 100);
-  state.people -= lost;
-  state.short = state.people * 100 - alive;
-  state.at.mine = Math.max(0, state.at.mine - lost);
-  fitWorkers();
+  peopleDie(deaths, "mine");
 
   if (!state.TK.thirst) {
     state.TK.thirst = 1; // once a reign

@@ -9,6 +9,8 @@ import { adviceRemembered } from "./advisers.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catPassesSeason } from "./cat.js";
+import { crewsPassSeason } from "./crews.js";
+import { childrenGrowUp } from "./deaths.js";
 import { deathsThisYear } from "./characters.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
@@ -169,7 +171,9 @@ export function passSeason() {
   }
   citiesPassSeason(stoneUsed);
   feelingsPassSeason();
+  crewsPassSeason(state.last[state.season]);
   desertTakesItsShare(state.last[state.season].mine);
+  childrenGrowUp(stoneUsed > 0);
   tasterPassesSeason();
   staffPassSeason();
   godsPassSeason();

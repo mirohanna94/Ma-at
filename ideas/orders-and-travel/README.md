@@ -28,8 +28,8 @@ Decided: a gold rush pays. Going for broke should leave you with more gold even 
 and a country that hates you, not an empty treasury. So each hundred past the first two brings 2 gold, not 1.
 
 Decided: every death counts at once, in proportion. If 10 people of a hundred die, that hundred does 10% less work. At 100
-dead it is gone. This doesn't make the mine any deadlier. The dead all come out of the same hundred, which goes back to the
-mine if anybody is there, and otherwise joins the busiest place. The Workers sheet says so in red.
+dead it is gone. This doesn't make the mine any deadlier. The dead all come out of the same hundred, which goes back to
+where they died if anybody is there, and otherwise joins the busiest place. The Workers sheet says so in red.
 
 Decided: grain ships cost more the more food is missing. Up to 12 grain costs 4 gold, then 1 more gold for every 3 grain
 past that (`src/rules/hunger.js`).
@@ -54,14 +54,36 @@ Every game starts with 5 gold. The simulated player always buys grain. Earlier t
 - 1 gold for every hundred, dearer ships: 43, 29, 13. Too punishing: the gold rush left you broke.
 - 2 gold for each hundred past the first two, dearer ships: 43, 69, 53. The one we kept. (51 now that a hundred with dead in it does less.)
 
-## Open question: workers who specialize
+## Built: deaths, and crews that get better
 
-Should work units specialize? The catch: people have lifespans, so a skilled unit would have to
-grow old and die.
+Being tried out with the gold mine. Deaths are in `src/rules/deaths.js`, crews in `src/rules/crews.js`, their words in
+`src/text/crews.js`.
 
-Suggested answer, not approved: the skill belongs to the place, not to the unit. A place gets better the longer people keep
-working there, because parents teach their children, as the tomb builders at Deir el-Medina did. It fades when you send them
-elsewhere or they die. Nobody has to follow the age of each unit.
+Decided: hunger, sickness, revolts and war kill smaller, varied numbers, not whole hundreds. Work units specialize, and you
+may want to keep an elite one out of a war. How it works, with proposed numbers:
+
+- **Deaths:** sickness 20 to 60 if you make people work through it (60 to 140 for the spotted sickness), a revolt 60 to 140,
+  a won war 10 to 60, a lost war 50 to 150 or more. These kill about as many people on average as before.
+- **Children grow up** and take the places of the dead, 10 people a season. Not in a season when people died or went hungry.
+- **Skill belongs to the place,** because parents teach their children, as the tomb builders at Deir el-Medina did. Nobody
+  has to follow anyone's age. So far the Aswan quarry and your builders have crews.
+- **Levels:** practiced after 2 seasons of work (15% more), skilled after 4 (30%), elite after 7 (50%).
+- **Losing it:** newcomers bring the average down, a year away starts the forgetting, and the dead take their share along.
+- **War:** the commander asks for a hundred of a skilled or elite crew. Taking them makes the army one stronger, and puts
+  their skill at risk. You can keep them at home.
+- **Memphis:** its master masons (pull request 7) count as an elite building crew while they are lent to you, and your own
+  builders learn twice as fast beside them.
+
+Under a pharaoh who follows random advisers, crews reach skilled but seldom elite (`node tools/crews-over-time.mjs`).
+
+## Proposed: children and hunger, by city
+
+- Children learn the trade of the city they grow up in: stone at Aswan, building at Memphis, farming in the farm towns. A fed
+  and safe city raises more of them, and they join the workforce years later. Details not decided.
+- Time spent with children on a city visit changes what they learn: trades at the workshops, scribes at the school or temple
+  library.
+- There is still one royal store of grain. When it runs short you choose which part of the country goes without: the Delta,
+  the middle or the south. Only those cities suffer and remember it.
 
 ## Proposed: workers
 

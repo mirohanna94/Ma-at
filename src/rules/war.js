@@ -4,6 +4,8 @@ import { armyStrength, callBattle } from "./battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catchIllness } from "./doctor.js";
 import { FACTION_LEADER, FACTIONS } from "./factions.js";
+import { askForCrew, crewComesHome, crewMarches, crewWorthTaking } from "./crews.js";
+import { peopleDie, someDead } from "./deaths.js";
 import { oathProgress } from "./king.js";
 import { cheerEveryone } from "./moods.js";
 import { inTheirNames } from "./people-names.js";
@@ -24,8 +26,17 @@ export function enemyStrength() {
   return state.foe;
 }
 
+// The commander may ask for an elite or skilled crew first.
+export function planWar() {
+  const crew = crewWorthTaking();
+  state.levy = null;
+  return crew ? askForCrew(crew, warCouncil) : warCouncil();
+}
+
+const strengthWithLevy = () => Math.min(5, armyStrength() + (state.levy ? 1 : 0));
+
 export function warCouncil() {
-  const strength = armyStrength();
+  const strength = strengthWithLevy();
   enemyStrength();
   const foe = state.foeSeen
     ? state.foe
@@ -64,6 +75,7 @@ export function warCouncil() {
       {
         t: "Not yet.",
         f: () => {
+          state.levy = null;
           shiftLoyalty("army", -3);
           return {
             mood: "angry",
@@ -76,16 +88,19 @@ export function warCouncil() {
 }
 
 function marchOut(kingLeads, regent) {
+  const levy = state.levy ? crewMarches(state.levy) : null;
   state.away = {
-    n: state.at.barracks,
+    n: state.at.barracks + (levy ? 1 : 0),
     t: 2,
     king: kingLeads,
     reg: regent,
     lead: 0,
-    me: armyStrength(),
+    me: strengthWithLevy(),
+    levy,
     foe: enemyStrength(),
     see: state.foeSeen,
   };
+  state.levy = null;
   state.at.barracks = 0;
   if (kingLeads) {
     spendWholeSeason();
@@ -232,10 +247,12 @@ function armyReturns(army, won) {
   const king = army.king;
   state.away = null;
   state.foeAt = -9;
-  const amount = won ? (random() < 0.35 ? 1 : 0) : randInt(1, Math.max(1, Math.round(army.n * 0.4)));
-  state.people = Math.max(6, state.people - amount);
-  state.at.barracks = Math.min(8, Math.max(0, army.n - amount));
+  state.at.barracks = Math.min(8, army.n);
   fitWorkers();
+  const dead = peopleDie(won ? someDead(10, 60) : someDead(50, Math.max(150, army.n * 50)), "barracks");
+  if (army.levy) {
+    crewComesHome(army.levy, 1 - Math.min(1, dead / (army.n * 100)));
+  }
   if (king) {
     state.barge = 1;
     state.aud = Math.max(state.aud, 2);
@@ -243,7 +260,7 @@ function armyReturns(army, won) {
   if (won) {
     state.gold += 8;
     cheerEveryone(3);
-    note("The army came home from Kush with gold.", "good");
+    note("The army came home from Kush with gold, and without " + dead + " men.", "good");
     oathProgress("war");
     if (king) {
       shiftLoyalty("army", 14);
@@ -269,7 +286,7 @@ function armyReturns(army, won) {
     });
   } else {
     shiftLoyalty("army", -12);
-    note("The army came home from Kush without the gold, and without " + amount + "00 men.", "bad");
+    note("The army came home from Kush without the gold, and without " + dead + " men.", "bad");
     if (king) {
       state.king.left -= 2;
       state.king.hurt = 1;
@@ -283,8 +300,8 @@ function armyReturns(army, won) {
           ? "We got you out, Pharaoh. That is the best I can say of it. "
           : "I have no good way to say it. ") +
         "They knew the ground and we didn’t. We left " +
-        amount +
-        " hundred behind.",
+        dead +
+        " men behind.",
       opts: [
         {
           t: "Say their names to me.",

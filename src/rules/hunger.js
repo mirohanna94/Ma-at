@@ -1,9 +1,9 @@
 // What happens when the grain runs out.
 import { clamp } from "../lib/maths.js";
 import { queueScene, recordDeed } from "./chronicle.js";
+import { peopleDie } from "./deaths.js";
 import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
-import { fitWorkers } from "./work.js";
 
 // Ships from the coast cost 4 gold for up to 12 grain, and 1 more for every 3 grain past that.
 export function grainShipsPrice(missing) {
@@ -12,6 +12,7 @@ export function grainShipsPrice(missing) {
 
 export function askWhoGoesHungry(missing) {
   const price = grainShipsPrice(missing);
+  const starving = Math.max(1, Math.round(missing * 1.1)) * 10;
   state.famR = state.reign;
   state.king.fed = 0;
   queueScene({
@@ -25,7 +26,7 @@ export function askWhoGoesHungry(missing) {
     opts: [
       {
         t: "The villages.",
-        sub: "Costs " + Math.max(1, Math.round(missing / 9)) + "00 people",
+        sub: "About " + starving + " people will die",
         f: () => {
           recordDeed("hunger");
           doDeed(
@@ -33,12 +34,7 @@ export function askWhoGoesHungry(missing) {
             { bread: -3, justice: -1 },
             { to: { gov: -10 } },
           );
-          state.people = Math.max(
-            6,
-            (state.away ? state.away.n : 0) + 3,
-            state.people - Math.max(1, Math.round(missing / 9)),
-          );
-          fitWorkers();
+          peopleDie(starving);
           return {
             mood: "hurt",
             text: "I will not write down how many. You should know that I could.",

@@ -74,6 +74,7 @@ test("ten dead in a hundred means ten percent less work from it", () => {
   now().season = 0;
   now().at = { ...now().at, delta: 7, middle: 4, thebes: 0, canals: 0, ovens: 0, quarry: 1, mine: 2 };
   now().short = 10;
+  now().shortAt = "mine";
   assert.equal(handsAt("mine"), 1.9);
   assert.equal(workResult("mine").v, 1.9);
   assert.equal(handsAt("delta"), 7);
@@ -85,10 +86,12 @@ test("part of a gold is never lost", () => {
   newGame();
   now().q = [];
   now().short = 50;
+  now().shortAt = "mine";
   const before = now().gold;
   for (let season = 0; season < 2; season++) {
     now().at = { ...now().at, delta: 5, middle: 4, thebes: 3, canals: 0, ovens: 0, quarry: 0, mine: 2 };
     now().season = 0;
+    now().short = 50;
     passSeason();
   }
   assert.equal(now().gold - before, 3);

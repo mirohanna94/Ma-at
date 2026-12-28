@@ -7,6 +7,7 @@ import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
+import { crewText } from "../rules/crews.js";
 import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
 import { standWith } from "../rules/stand.js";
@@ -233,6 +234,9 @@ export function showPlaceInfo(place, x, y) {
   const cost = place === "mine" && mineCost(state.at.mine);
   if (cost) {
     infoEl.append(make("div", "ill", cost + "."));
+  }
+  if (crewText(place)) {
+    infoEl.append(make("div", "", crewText(place) + "."));
   }
   if (place === shortHandedPlace()) {
     infoEl.append(make("div", "ill", shortHandedText() + "."));
