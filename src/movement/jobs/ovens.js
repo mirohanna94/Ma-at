@@ -2,7 +2,7 @@
 import { workSpot } from "../../map/geography.js";
 import { workAt } from "../river-clock.js";
 import { drawCarrier, landShows, peopleShow } from "../river-people.js";
-import { handsIn, inMonth, JOB_NUMBERS, put, worker } from "./job-tools.js";
+import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-tools.js";
 
 export function animateBakery(time) {
   const { x, z } = workSpot("ovens");
@@ -32,6 +32,11 @@ export function animateBakery(time) {
   if (!peopleShow(x, 4)) {
     return;
   }
+  if (now.month > 2) {
+    // The baker, who watches over the bread.
+    worker(x + 2.15, row + 0.4, [x + 1.2, row], "talk", 290, time);
+    speaksFrom("ovens", x + 2.15, row + 0.4);
+  }
   if (now.month === 1) {
     for (let i = 0; i < hands + 1; i++) {
       drawCarrier(
@@ -43,6 +48,7 @@ export function animateBakery(time) {
       );
     }
   } else if (now.month === 2) {
+    speaksFrom("ovens", x - 0.7, row + 0.45);
     for (let i = 0; i < 2 + hands; i++) {
       worker(x - 0.7 + i * 0.5, row + 0.45, [x - 0.7 + i * 0.5, row], "grind", 260 + i, time);
     }

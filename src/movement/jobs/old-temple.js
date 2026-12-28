@@ -1,6 +1,6 @@
 // The old pharaoh's temple, and how it comes down. The masons put ropes on the columns, a team pulls them over one by
 // one, and the pieces are cut up and dragged away. What they leave stays: stumps, broken walls and rubble.
-import { put, handsIn, inMonth, turnOf, worker, JOB_NUMBERS } from "./job-tools.js";
+import { put, handsIn, inMonth, turnOf, speaksFrom, worker, JOB_NUMBERS } from "./job-tools.js";
 import { putThing } from "../../art/river-life-models.js";
 import { groundHeight } from "../../art/ground.js";
 import { clamp, lerp } from "../../lib/maths.js";
@@ -70,34 +70,24 @@ function drawTeam(target, number, time, strain) {
 
 // The old priest who still lives in the temple. When the ropes go up he comes out and begs them not to do it, and he
 // stands in their way until the last month, when there is nothing left to stand in front of.
-export const priest = { x: 0, z: 0, pleading: false };
-
 function drawPriest(spot, now, time) {
   const door = [spot.x + 0.02, spot.z - 0.55];
   const stand = [spot.x - 0.75 + Math.sin(time * 0.25) * 0.7, spot.z + 1.62];
   const out = now.month > 1 ? 1 : clamp((now.age - 2) / 5, 0, 1);
-  priest.x = lerp(door[0], stand[0], out);
-  priest.z = lerp(door[1], stand[1], out);
-  priest.pleading = out >= 1;
-  putThing("priestRobe", priest.x, groundHeight(priest.x, priest.z) + 0.05, priest.z, time * 0.1, 1.05);
+  const x = lerp(door[0], stand[0], out);
+  const z = lerp(door[1], stand[1], out);
+  putThing("priestRobe", x, groundHeight(x, z) + 0.05, z, time * 0.1, 1.05);
   if (out < 1) {
-    drawWalking(priest.x, priest.z, Math.atan2(stand[0] - door[0], stand[1] - door[1]), out * 1.8, PRIEST);
+    drawWalking(x, z, Math.atan2(stand[0] - door[0], stand[1] - door[1]), out * 1.8, PRIEST);
   } else {
+    speaksFrom("old", x, z);
     // He turns from the men to whoever looks down on them.
-    drawAtWork(
-      priest.x,
-      priest.z,
-      Math.sin(time * 0.4) * 0.6,
-      time % 9 < 5 ? "plead" : "protest",
-      PRIEST,
-      time * 3,
-    );
+    drawAtWork(x, z, Math.sin(time * 0.4) * 0.6, time % 9 < 5 ? "plead" : "protest", PRIEST, time * 3);
   }
 }
 
 export function animateOldTemple(time) {
   const spot = workSpot("old");
-  priest.pleading = false;
   if (!landShows(spot.x)) {
     return;
   }

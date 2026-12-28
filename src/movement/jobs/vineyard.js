@@ -8,7 +8,7 @@ import { state } from "../../rules/state.js";
 import { lerp } from "../../lib/maths.js";
 import { workAt, workDone } from "../river-clock.js";
 import { drawCarrier, drawWalking, landShows, peopleShow, standingHeight } from "../river-people.js";
-import { handsIn, inMonth, JOB_NUMBERS, put, turnOf, worker } from "./job-tools.js";
+import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, turnOf, worker } from "./job-tools.js";
 
 const POSTS = 4;
 const GAP = 0.7;
@@ -96,6 +96,7 @@ function tread({ x, z }, time, share, jars, people) {
         },
       );
     }
+    speaksFrom("vines", vatX, vatZ - 0.1);
     worker(vatX + 0.85, vatZ - 0.75, [vatX, vatZ], "mould", 25, time);
   }
   for (let i = 0; i < jars; i++) {
@@ -136,7 +137,7 @@ export function animateVineyard(time) {
   if (treading || craftSize("vines") > 2) {
     tread(spot, time, treading ? 0.3 + inMonth(now, 4) * 0.7 : 0, jars, treading && now.month === 4);
   }
-  if (!hands || !now.season || !peopleShow(spot.x, 4)) {
+  if (!hands || !tended || !now.season || !peopleShow(spot.x, 4)) {
     return;
   }
   const at = Math.min(
@@ -148,6 +149,9 @@ export function animateVineyard(time) {
     const row = rows[(at + Math.floor(i / 2)) % tended];
     const x = row.x - 0.9 + (i % 2) * 1.3 + unevenness(i, 2) * 0.4;
     worker(x, row.z + 0.27, [x, row.z], job, i, time);
+    if (!i && !(treading && now.month === 4)) {
+      speaksFrom("vines", x, row.z + 0.27);
+    }
   }
   const load = now.season === 1 ? "waterYoke" : now.month === 3 ? "fruitBasket" : undefined;
   for (let i = 0; i < hands + 1 && load; i++) {

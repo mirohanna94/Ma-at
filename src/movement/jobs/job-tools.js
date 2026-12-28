@@ -26,6 +26,19 @@ export const turnOf = (done, index, count) => clamp(done * count - index, 0, 1);
 // Things that belong to a new season come up over the first few seconds.
 export const comingUp = (now, seconds = 4) => (now.month > 1 ? 1 : clamp(now.age / seconds, 0, 1));
 
+// Where somebody stands who may call out to the pharaoh, by the place they work at. See src/ui/map-voices.js.
+export const speakers = {};
+
+export function speaksFrom(place, x, z) {
+  speakers[place] = { x, z };
+}
+
+export function nobodySpeaks() {
+  for (const place in speakers) {
+    delete speakers[place];
+  }
+}
+
 export function put(name, x, z, { turn = 0, size = 1, lift = 0.02, tilt = 0 } = {}) {
   if (typeof size !== "number" || size > 0.02) {
     putThing(name, x, groundHeight(x, z) + lift, z, turn, size, tilt);

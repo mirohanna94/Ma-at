@@ -4,6 +4,7 @@ import { cityModels } from "../art/city-models.js";
 import { finishThings, startThings } from "../art/river-life-models.js";
 import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
+import { rowStoneBoats } from "./boats.js";
 import { animateCaravans } from "./caravans.js";
 import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { animateDesertPlaces } from "./desert-life.js";
@@ -58,6 +59,7 @@ export function animateRiverLife(seconds, time) {
   animateDesert(time, keptClear);
   animateDesertPlaces(time, keptClear);
   animateMetals(seconds, time);
+  rowStoneBoats(time);
   animateFestivals(time, keptClear);
   animateSky(time);
   finishThings();

@@ -1,6 +1,7 @@
 // The city models: houses, temples, statues, flags, ruins, riots and smoke.
 import { BufferGeometry, Group, IcosahedronGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { smokePuff } from "./round-shapes.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
 import { brokenStoneLook, godShapes, goldenLook } from "./gods.js";
 import { SANDSTONE } from "./palette.js";
@@ -197,11 +198,12 @@ export function buildCities() {
     const mesh2 = addMesh(mergeGeometries(streamers), material(spot.flag), 0, 0, 0, 0, group);
     const look2 = material("#6d6058", {
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.35,
+      depthWrite: false,
       flatShading: false,
     });
     const smoke = [...Array(14)].map((item, index2) => {
-      const mesh3 = addMesh(new IcosahedronGeometry(0.3, 2), look2, 0, 0, 0, 0, group);
+      const mesh3 = addMesh(smokePuff(3), look2, 0, 0, 0, 0, group);
       mesh3.castShadow = false;
       mesh3.visible = false;
       return mesh3;

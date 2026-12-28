@@ -1,6 +1,7 @@
 // What always stands at the barracks, quarry, ovens and mines.
 import { CylinderGeometry, IcosahedronGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { smokePuff } from "./round-shapes.js";
 import { RED } from "./palette.js";
 import { addMesh, box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
 import { TAU } from "../lib/maths.js";
@@ -141,11 +142,12 @@ export function buildWorkplaces() {
     addMesh(mergeGeometries(parts), paintedMaterial, spot.x, 0.03, spot.z);
     const look = material("#efe2cc", {
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.22,
+      depthWrite: false,
       flatShading: false,
     });
     for (let i = 0; i < 6; i++) {
-      const mesh = addMesh(new IcosahedronGeometry(0.16, 1), look, spot.x, 0, spot.z);
+      const mesh = addMesh(smokePuff(1.6), look, spot.x, 0, spot.z);
       mesh.castShadow = false;
       mesh.visible = false;
       ovenSmoke.push(mesh);

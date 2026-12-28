@@ -4,7 +4,7 @@ import { unevenness } from "../../map/land-spots.js";
 import { workSpot } from "../../map/geography.js";
 import { workAt } from "../river-clock.js";
 import { drawWalking, landShows, peopleShow } from "../river-people.js";
-import { handsIn, inMonth, JOB_NUMBERS, put, worker } from "./job-tools.js";
+import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-tools.js";
 
 export function animateSoldiers(time) {
   const { x, z } = workSpot("barracks");
@@ -31,6 +31,7 @@ export function animateSoldiers(time) {
       const hit = Math.max(0, Math.sin(time * 3 + i * 1.7)) * 0.1;
       put("strawMan", postX, lineZ, { tilt: -hit });
       if (crowd) {
+        speaksFrom("barracks", postX, lineZ + 0.33);
         worker(postX, lineZ + 0.33, [postX, lineZ], "maul", 210 + i, time);
       }
     } else if (now.month === 2) {
@@ -57,10 +58,12 @@ export function animateSoldiers(time) {
   if (now.month === 2) {
     for (let i = 0; i < posts; i++) {
       const manX = squareX - 0.75 + i * 0.75;
+      speaksFrom("barracks", manX, squareZ + 0.85);
       worker(manX, squareZ + 0.85, [manX, squareZ], "draw", 216 + i, time);
     }
   }
   if (now.month === 3) {
+    speaksFrom("barracks", squareX - 0.7, squareZ - 0.3);
     // Wrestling and stick fighting, in pairs, with the others looking on.
     for (let i = 0; i < Math.min(3, 1 + hands); i++) {
       const pairX = squareX - 0.7 + (i % 2) * 1.35;
@@ -93,6 +96,9 @@ export function animateSoldiers(time) {
       const manZ = squareZ + Math.sin(at) * deep * out;
       const turn = Math.atan2(-Math.sin(at) * wide, Math.cos(at) * deep);
       drawWalking(manX, manZ, turn, time * 0.3, JOB_NUMBERS + 230 + i, { load: pair ? "spear" : undefined });
+      if (!i) {
+        speaksFrom("barracks", manX, manZ);
+      }
       if (!pair) {
         put("standard", manX, manZ, { lift: 0.12, turn });
       }

@@ -27,6 +27,18 @@ A season has four months, so every job has four stages. The work of a month take
 
 Decided on 2026-12-28: he isn't praying there. When the ropes go up he comes outside, very upset, and begs the men not to do it. He walks out, stands in their way with his arms held out, and his words are written over his head, one line for each month. In the last month he's gone.
 
+## People who call out
+
+Yousef liked the priest's words and asked for the same at other events, as something you can click away (2026-12-28).
+
+- A tap on the words closes them, and that person stays quiet for the rest of the season.
+- The priest always speaks while his temple comes down. Besides him one person at most calls out in a month, so that the map stays calm. Trouble goes first: two crews who are quarrelling, a death at that place, an empty store, a flood that stays low. Otherwise the workplaces take turns.
+- Who speaks is decided in `src/rules/map-voices.js`, and the lines are in `src/text/map-voices.js`. They're Claude's first draft.
+
+## Boats
+
+Yousef asked for the orange sailboats to go completely (2026-12-28). Feluccas, cedar boats and reed boats are in their place, drawn in the thread about cargo boats (`src/art/sailing-boats.js`). Tied-up boats used to lie on the river bed with only the sail showing, and now they float. A reed boat that sailed about with nobody in it is a felucca with a man at the rudder. The mint green plants on the banks are the green of reeds, and smoke is no longer a row of balls.
+
 ## What it rests on
 
 Treading grapes in stone or plaster vats, twisting the pulp in a cloth and labelling the jars: https://egypt-museum.com/wine/ . Upkeep of canals was the local governor's duty: https://www.worldhistory.org/article/997/ancient-egyptian-agriculture/ . The order of the vine's year, fire-setting, washing tables, pounding granite, wrestling and earth ramps are from general knowledge and weren't checked against a source.

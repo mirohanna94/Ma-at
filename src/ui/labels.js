@@ -13,7 +13,7 @@ import { WORKPLACES } from "../text/places.js";
 import { positionBoatLabels } from "./boat-labels.js";
 import { siteMarks } from "./choose-site.js";
 import { farView, refreshFarView } from "./far-view.js";
-import { positionPriestsWords } from "./priest-words.js";
+import { positionVoices } from "./map-voices.js";
 import { positionLandNews } from "./land-news.js";
 import { cityTags, placeTags, settlementTags } from "./map-tags.js";
 
@@ -21,7 +21,7 @@ export function positionLabels() {
   refreshFarView();
   positionLandNews();
   positionBoatLabels();
-  positionPriestsWords();
+  positionVoices();
   {
     const turn = view.az;
     const turned = Math.abs(Math.sin(turn / 2)) > 0.03 || Math.abs(view.el - 0.72) > 0.05;

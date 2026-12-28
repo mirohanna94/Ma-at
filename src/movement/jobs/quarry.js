@@ -6,7 +6,7 @@ import { riverHalfWidth } from "../../map/river-shape.js";
 import { workAt } from "../river-clock.js";
 import { drawCarrier, drawWalking, landShows, peopleShow, waterTop } from "../river-people.js";
 import { putThing } from "../../art/river-life-models.js";
-import { comingUp, handsIn, inMonth, JOB_NUMBERS, put, worker } from "./job-tools.js";
+import { comingUp, handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-tools.js";
 
 export function animateQuarry(time) {
   const spot = workSpot("quarry");
@@ -60,6 +60,14 @@ export function animateQuarry(time) {
     put("runners", stoneX, stoneZ, { turn, size: 0.92 });
     put("bigStone", stoneX, stoneZ, { turn, lift: 0.14, size: 0.92 });
     const pulling = hauled < 1;
+    if (peopleShow(spot.x, 4)) {
+      const [manX, manZ] = !pulling
+        ? [roadX + 0.6, quayZ + 0.6]
+        : down > 0
+          ? [stoneX, Math.max(quayZ - 0.1, stoneZ - 1.05)]
+          : [stoneX - 0.95, stoneZ];
+      speaksFrom("quarry", manX, manZ);
+    }
     for (let i = 0; i < 6 + Math.min(8, hands * 2) && peopleShow(spot.x, 4); i++) {
       const ahead = stoneZ - 1.05 - Math.floor(i / 2) * 0.27;
       const side = i % 2 ? 0.17 : -0.17;
@@ -106,6 +114,7 @@ export function animateQuarry(time) {
     return;
   }
   const job = now.month === 1 ? "chisel" : "maul";
+  speaksFrom("quarry", x - 0.75, z - 0.62);
   for (let i = 0; i < Math.min(8, 2 + hands); i++) {
     const back = i % 2 ? 1 : -1;
     worker(

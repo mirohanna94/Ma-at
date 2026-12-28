@@ -2,7 +2,7 @@
 import { ConeGeometry, IcosahedronGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { BLUE, RED } from "./palette.js";
-import { ball, cone, dome } from "./round-shapes.js";
+import { ball, cone, dome, smokePuff } from "./round-shapes.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
 import { box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
@@ -307,11 +307,16 @@ const BUILDERS = {
     ),
     box(0.4, 0.02, 0.02, WOOD, 0.3, 0.16, 0),
   ],
-  boat: { copy: "boat", look: () => PAINTED },
+  felucca: { copy: "felucca", look: () => PAINTED },
+  feluccaTiedUp: { copy: "feluccaTiedUp", look: () => PAINTED },
+  cedarBoat: { copy: "cedarBoat", look: () => PAINTED },
+  cedarBoatTiedUp: { copy: "cedarBoatTiedUp", look: () => PAINTED },
+  cedarBoatRowing: { copy: "cedarBoatRowing", look: () => PAINTED },
   canoe: { copy: "canoe", look: () => PAINTED },
   smoke: {
-    parts: () => [paint(new IcosahedronGeometry(0.1, 1), "#efe2cc")],
-    look: () => material("#efe2cc", { transparent: true, opacity: 0.4, flatShading: false }),
+    parts: () => [smokePuff()],
+    look: () =>
+      material("#efe2cc", { transparent: true, opacity: 0.2, depthWrite: false, flatShading: false }),
   },
 };
 

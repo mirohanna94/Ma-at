@@ -6,6 +6,7 @@ import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
 import { cone, dome } from "./round-shapes.js";
+import { oar } from "./sailing-boats.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 
@@ -116,6 +117,7 @@ const BUILDERS = {
   copperBar: {
     parts: () => [box(0.13, 0.045, 0.07, "#c4633a"), box(0.09, 0.02, 0.05, "#e08a55", 0, 0.045, 0)],
   },
+  oar: { parts: () => [oar()] },
   goldBar: { parts: () => [box(0.1, 0.04, 0.05, "#e8b53a"), box(0.07, 0.02, 0.035, "#ffe07a", 0, 0.04, 0)] },
   chaff: { parts: () => [box(0.022, 0.012, 0.012, "#f5dc91")], flat: true },
   sledge: {
@@ -360,7 +362,11 @@ const BORROWED = [
   "cow",
   "goat",
   "donkey",
-  "boat",
+  "felucca",
+  "feluccaTiedUp",
+  "cedarBoat",
+  "cedarBoatTiedUp",
+  "cedarBoatRowing",
   "canoe",
   "smoke",
   "wheatGreen",

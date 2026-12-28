@@ -6,7 +6,7 @@ import { SITE_SPOTS } from "../../map/geography.js";
 import { state } from "../../rules/state.js";
 import { workAt } from "../river-clock.js";
 import { drawCarrier, drawWalking, landShows, peopleShow } from "../river-people.js";
-import { handsIn, inMonth, JOB_NUMBERS, put, worker } from "./job-tools.js";
+import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-tools.js";
 
 export function animateBuildingSite(time) {
   if (!state.site || !buildingSpot) {
@@ -46,6 +46,9 @@ export function animateBuildingSite(time) {
         load: "carriedStone",
         y: 0.1 + climb * high,
       });
+      if (!i && now.month > 1 && now.month < 4) {
+        speaksFrom("site", manX, z + 0.55);
+      }
     }
   }
   if (now.month === 4) {
@@ -60,6 +63,7 @@ export function animateBuildingSite(time) {
     const pull = (time * 0.06) % 1;
     const sledgeZ = yardZ + 2.2 - pull * 1.4;
     put("sledge", yardX + 0.5, sledgeZ, { turn: Math.PI / 2 });
+    speaksFrom("site", yardX + 0.5, sledgeZ - 0.5);
     for (let i = 0; i < 6; i++) {
       drawWalking(
         yardX + 0.5 + (i % 2 ? 0.15 : -0.15),
@@ -71,6 +75,7 @@ export function animateBuildingSite(time) {
       );
     }
   } else if (now.month === 4) {
+    speaksFrom("site", x - 0.05, z + 1.5);
     for (let i = 0; i < 3; i++) {
       worker(x - 0.55 + i * 0.5, z + 1.5, [x - 0.55 + i * 0.5, z], "pick", 312 + i, time);
     }

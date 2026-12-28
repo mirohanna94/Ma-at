@@ -1,6 +1,8 @@
-// The boats that carry gold and copper bars to the cities that work them, and the smoke of the furnaces.
+// The boats that carry goods to the cities that work them, and the smoke of the furnaces. Heavy goods are on the pharaoh's
+// cedar boats, and light ones on feluccas.
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
+import { CARGO_DECK, OARS } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { showCopperMine } from "../art/workplaces.js";
 import { clamp } from "../lib/maths.js";
@@ -15,8 +17,9 @@ import { landShows, waterTop } from "./river-people.js";
 
 const SPEED = 5; // when a month has passed, the boat catches up with where it ought to be
 const A_MONTH = 40; // seconds that it takes to drift most of a month's way while the pharaoh looks on
-const SIZE = 0.3;
-const DECK = 0.44;
+export const CEDAR_SIZE = 0.38;
+const FELUCCA = { size: 0.32, deck: 0.4 * 0.32, hold: [-0.55, -0.25, 0.25] };
+const CEDAR = { size: CEDAR_SIZE, deck: CARGO_DECK * CEDAR_SIZE, hold: [-0.35, 0.05, 1.75] };
 
 let boats = new Map(); // load id → { x, goal, from, metal, bars, age, months }
 let game = null;
@@ -25,7 +28,14 @@ const hulls = [];
 function follow(load) {
   let boat = boats.get(load.id);
   if (!boat) {
-    boat = { from: load.from, goal: CITY_SPOTS[load.to].x, metal: load.metal, age: 0, months: load.months };
+    boat = {
+      from: load.from,
+      goal: CITY_SPOTS[load.to].x,
+      metal: load.metal,
+      by: load.by,
+      age: 0,
+      months: load.months,
+    };
     boat.x = load.from + (boat.goal - load.from) * ((load.of - load.months) / load.of);
     Object.assign(boat, { amount: load.n, to: load.to });
     boat.bars = clamp(Math.round(load.n * 1.5), 1, 9);
@@ -37,6 +47,25 @@ function follow(load) {
   }
   const drifted = 0.9 * (1 - Math.exp(-boat.age / A_MONTH));
   boat.wants = boat.from + (boat.goal - boat.from) * ((load.of - load.months + drifted) / load.of);
+}
+
+// The oars of a cedar boat that is being rowed, all pulling together.
+export function drawOars({ position, rotation, scale }, time) {
+  const size = scale.x;
+  const sin = Math.sin(rotation.y);
+  const cos = Math.cos(rotation.y);
+  const stroke = time * 2.2;
+  const lift = Math.max(0, Math.cos(stroke)) * 0.07;
+  for (const { x, y, z, side } of OARS) {
+    putThing(
+      "oar",
+      position.x + (x * cos + z * sin) * size,
+      position.y + y * size + lift,
+      position.z + (z * cos - x * sin) * size,
+      rotation.y + (side < 0 ? Math.PI : 0) + Math.sin(stroke) * 0.38 * side,
+      size,
+    );
+  }
 }
 
 function sail(boat, seconds, time, number) {
@@ -53,20 +82,34 @@ function sail(boat, seconds, time, number) {
   const z = riverZ(x) + 0.55 * riverHalfWidth(x) * (1 - 0.5 * clamp(nearEnd / 3, 0, 1));
   const y = waterTop() + Math.sin(time * 1.5 + boat.from) * 0.02;
   const slope = riverZ(x + 0.1) - riverZ(x);
-  const hull = (hulls[number] ??= addMesh(models.boat, paintedMaterial));
-  hull.scale.setScalar(SIZE);
+  const { size, deck, hold } = boat.by === "felucca" ? FELUCCA : CEDAR;
+  const rowing = boat.by !== "felucca" && way < 0; // the wind comes from the north
+  const hull = (hulls[number] ??= addMesh(models.felucca, paintedMaterial));
+  hull.geometry = boat.by === "felucca" ? models.felucca : rowing ? models.cedarBoatRowing : models.cedarBoat;
+  hull.scale.setScalar(size);
   hull.visible = true;
   hull.position.set(x, y, z);
   hull.rotation.y = Math.atan2(way, way * slope * 10);
+  const sin = Math.sin(hull.rotation.y);
+  const cos = Math.cos(hull.rotation.y);
+  // A place on board, as far to the side and as far forward as in the model.
+  const onBoard = (side, forward) => [
+    x + (side * cos + forward * sin) * size,
+    z + (forward * cos - side * sin) * size,
+  ];
   for (let i = 0; i < boat.bars; i++) {
+    const [barX, barZ] = onBoard(((i % 2) - 0.5) * 0.5, hold[Math.floor(i / 2) % 3]);
     putThing(
       boat.metal === "gold" ? "goldBar" : "copperBar",
-      x + way * (0.42 - (i % 3) * 0.16),
-      y + DECK + Math.floor(i / 3) * 0.1,
-      z,
-      Math.PI / 2,
-      2.2,
+      barX,
+      y + deck + Math.floor(i / 6) * 0.08,
+      barZ,
+      hull.rotation.y + Math.PI / 2,
+      1.6,
     );
+  }
+  if (rowing) {
+    drawOars(hull, time + number);
   }
 }
 

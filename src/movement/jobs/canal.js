@@ -8,7 +8,17 @@ import { unevenness } from "../../map/land-spots.js";
 import { riverHalfWidth } from "../../map/river-shape.js";
 import { workAt } from "../river-clock.js";
 import { drawCarrier, landShows, peopleShow } from "../river-people.js";
-import { comingUp, handsBefore, handsIn, inMonth, JOB_NUMBERS, put, turnOf, worker } from "./job-tools.js";
+import {
+  comingUp,
+  handsBefore,
+  handsIn,
+  inMonth,
+  JOB_NUMBERS,
+  put,
+  speaksFrom,
+  turnOf,
+  worker,
+} from "./job-tools.js";
 
 const PIECE = 0.42;
 const LONG = 14;
@@ -131,6 +141,9 @@ export function animateCanal(time) {
     const [offX, offZ] = at.feeder ? [side * 0.2, 0] : [0, side * 0.2];
     const x = at.x + offX;
     const z = at.z + offZ;
+    if (!i) {
+      speaksFrom("canals", x, z);
+    }
     if (now.month === 4) {
       // The gate is open, and they stand along the bank and watch the water come.
       worker(

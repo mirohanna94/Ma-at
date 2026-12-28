@@ -3,7 +3,7 @@ import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
-import { riverZ } from "../map/geography.js";
+import { riverZ, workSpot } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge } from "../map/river-shape.js";
 import { CAMPS, PASTURES } from "../map/river-life-spots.js";
@@ -25,8 +25,18 @@ const MOST_TRAVELLERS = 44;
 // The palace stands across the road on the west bank.
 const throughPalace = (x, side) => side < 0 && x > -13.5 && x < -0.5;
 
+// The road runs between the river and the canal, so that nobody walks along in the water.
+function awayFromCanal(x, side, away) {
+  const canal = workSpot("canals");
+  const canalAway = canal.z - riverZ(canal.x);
+  const near = clamp(4.4 - Math.abs(x - canal.x), 0, 1);
+  return side === Math.sign(canalAway)
+    ? Math.min(away, away + near * (Math.abs(canalAway) - 0.95 - away))
+    : away;
+}
+
 function roadSpot(x, side, across = 0) {
-  return [x, riverZ(x) + side * (fieldEdge(x) + 1.02 + across)];
+  return [x, riverZ(x) + side * (awayFromCanal(x, side, fieldEdge(x) + 1.02) + across)];
 }
 
 const COMPANIES = [

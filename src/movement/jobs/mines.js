@@ -5,7 +5,7 @@ import { copperFound } from "../../rules/metals.js";
 import { smokeOf } from "../desert-life.js";
 import { workAt } from "../river-clock.js";
 import { drawCarrier, landShows, peopleShow } from "../river-people.js";
-import { handsIn, inMonth, JOB_NUMBERS, put, worker } from "./job-tools.js";
+import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-tools.js";
 
 function animateGold(time) {
   const { x, z } = workSpot("mine");
@@ -46,6 +46,7 @@ function animateGold(time) {
       put("goldDust", tableX - 0.05, yardZ, { size: [0.2 + washed * 0.9 * (1 - packed), 1, 1], lift: 0.37 });
     }
     if (now.month === 3 && crowd) {
+      speaksFrom("mine", tableX, yardZ + 0.36);
       worker(tableX, yardZ + 0.36, [tableX, yardZ], "wash", 170 + i, time);
       drawCarrier([yardX + 0.6, yardZ], [tableX - 0.3, yardZ - 0.35], JOB_NUMBERS + 175 + i, time, "basket");
     }
@@ -54,10 +55,12 @@ function animateGold(time) {
     put("goldJar", yardX + 0.9 + (i % 5) * 0.2, yardZ + 0.1 + Math.floor(i / 5) * 0.2, { turn: i });
   }
   if (now.month === 4 && crowd) {
+    speaksFrom("mine", yardX + 0.6, yardZ + 0.45);
     worker(yardX + 0.6, yardZ + 0.45, [yardX + 1.2, yardZ + 0.2], "write", 180, time);
     worker(yardX + 1.5, yardZ - 0.35, [yardX + 1.2, yardZ + 0.2], "watch", 181, time);
   }
   if (now.month === 2 && crowd) {
+    speaksFrom("mine", yardX - 0.4, yardZ - 0.55);
     for (let i = 0; i < 2 + hands; i++) {
       worker(
         yardX - 0.4 + (i % 4) * 0.55,
@@ -96,6 +99,7 @@ function animateCopper(time) {
     if (hot) {
       smokeOf(yardX + 0.1 + i * 0.95, yardZ - 1, time + i * 3, 1.3);
       if (crowd) {
+        speaksFrom("copper", yardX + 0.55 + i * 0.95, yardZ - 0.7);
         worker(yardX + 0.55 + i * 0.95, yardZ - 0.7, [yardX + 0.1 + i, yardZ - 1], "hoe", 200 + i, time);
       }
     }

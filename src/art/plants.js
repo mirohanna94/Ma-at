@@ -64,7 +64,8 @@ export function plantPalmsAndReeds() {
     }
     addCopies(
       models.grass,
-      material("#ffffff", {
+      // The model is a cold mint green, and this warms it to the green of reeds.
+      material("#d9b96a", {
         vertexColors: true,
       }),
       parts,
