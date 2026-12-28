@@ -3,7 +3,9 @@
 // thief-text.js. What anybody says depends on what is true and on what kind of person they are.
 import { pick } from "../rules/random.js";
 import { nature, sideOf } from "./asking.js";
+import { lookQuestions } from "./looking.js";
 import { oathQuestions, wordsIfSworn } from "./oath.js";
+import { wishQuestions } from "./pleading.js";
 import * as say from "./thief-text.js";
 import { draw, learned, stranger } from "./tools.js";
 
@@ -195,12 +197,9 @@ export const thief = {
 
   // The whole hearing. `table` gives { tell, settle, again }, and every scene leads on until the pharaoh gives judgement.
   hearing(matter, table) {
+    const cameOut = (role) => nowKnown(matter, role === "caller" ? { why: 1 } : {});
     const oath = (role) =>
-      oathQuestions(thief, matter, role, {
-        tell,
-        plain: table.tell,
-        cameOut: () => nowKnown(matter, role === "caller" ? { why: 1 } : {}),
-      });
+      oathQuestions(thief, matter, role, { tell, plain: table.tell, cameOut: () => cameOut(role) });
     const next = () => [
       ...questionsLeft(matter).map((name) => ({
         name,
@@ -210,6 +209,9 @@ export const thief = {
           return QUESTIONS[name].ask(matter, tell);
         },
       })),
+      ...(learned(matter).culprit
+        ? wishQuestions(matter, tell)
+        : lookQuestions(matter, { tell, plain: table.tell, cameOut })),
       ...canSwear(matter).flatMap(oath),
       ...(learned(matter).culprit || learned(matter).watched
         ? []

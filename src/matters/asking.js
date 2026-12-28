@@ -1,7 +1,9 @@
 // Hears out a matter whose kind lists what can be asked in `asks`. Each answer may open new questions, and the hearing
 // goes on until the pharaoh gives judgement. The theft has rules of its own, in thief.js.
 import { rollTraits } from "../rules/random.js";
+import { lookQuestions } from "./looking.js";
 import { oathQuestions, wordsIfSworn } from "./oath.js";
+import { wishQuestions } from "./pleading.js";
 import { learned } from "./tools.js";
 
 const HARSH = ["soldier", "oldfashioned"];
@@ -56,13 +58,7 @@ export function askOn(kind, matter, table) {
   const oaths = () =>
     Object.keys(known.known ? {} : kind.oaths || {})
       .filter((role) => kind.oaths[role].when(known))
-      .flatMap((role) =>
-        oathQuestions(kind, matter, role, {
-          tell: (...line) => ({ ...table.tell(...line), opts: next() }),
-          plain: table.tell,
-          cameOut: () => (known.known = 1),
-        }),
-      );
+      .flatMap((role) => oathQuestions(kind, matter, role, { tell: goOn, plain: table.tell, cameOut }));
   const swornTo = () =>
     !known.known && Object.keys(kind.oaths || {}).map((role) => wordsIfSworn(matter, role));
   const decide = () => ({
@@ -75,8 +71,13 @@ export function askOn(kind, matter, table) {
       .filter((way) => !ways[way].hidden && (!ways[way].when || ways[way].when(known, matter.truth)))
       .map((way) => ({ way, f: () => table.settle(way) })),
   });
+  const goOn = (...line) => ({ ...table.tell(...line), opts: next() });
+  const cameOut = () => (known.known = 1);
   const next = () => [
     ...Object.keys(asks).filter(isOpen).map(put),
+    ...(known.known
+      ? wishQuestions(matter, goOn)
+      : lookQuestions(matter, { tell: goOn, plain: table.tell, cameOut })),
     ...oaths(),
     { name: "judge", t: "I’m ready to decide.", f: decide },
   ];

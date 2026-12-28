@@ -44,7 +44,7 @@ export function oathQuestions(kind, matter, role, { tell, plain, cameOut }) {
   const lying = lies.includes(matter.truth);
   const does = holdsUp(person, lying);
   const line = (text) => named(role, text);
-  const key = (name) => "oath." + role + name;
+  const key = (name) => "oath." + name; // shared, so that two people in one matter don’t say the same
 
   const believe = () => {
     oath.believed = 1;
@@ -117,7 +117,7 @@ export function oathQuestions(kind, matter, role, { tell, plain, cameOut }) {
       },
     });
   }
-  return questions;
+  return questions.map((question) => ({ ...question, role }));
 }
 
 // The vizier's words before a judgement, once `role` has sworn and nothing has come out.
