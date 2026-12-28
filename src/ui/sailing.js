@@ -3,6 +3,7 @@ import { byId } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X, riverZ } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { backToPalace, viewGoal } from "../movement/camera.js";
+import { endSeasonTurn, startSeasonTurn } from "../movement/season-turn.js";
 import { endVoyage, startVoyage } from "../movement/voyage.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
@@ -12,6 +13,9 @@ import { showDialog } from "./dialog.js";
 import { setBusy } from "./session.js";
 import { openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
+
+// Seconds for each unit of river on the way home. It is slow enough to watch the season change.
+const HOMEWARD = 0.14;
 
 export function sailTo(spot, arrive, cityIndex, ruined) {
   const eastward = spot.x > barge.st.x;
@@ -37,6 +41,7 @@ export function sailTo(spot, arrive, cityIndex, ruined) {
 }
 
 export function sailHome(then) {
+  startSeasonTurn();
   sail(
     {
       x: PALACE_QUAY_X,
@@ -45,13 +50,15 @@ export function sailHome(then) {
     "Home to the palace",
     SEASONS[state.season].n + " begins. Tap to skip.",
     () => {
+      endSeasonTurn();
       backToPalace(PALACE_X);
     },
     then,
+    HOMEWARD,
   );
 }
 
-function sail(spot, title, hint, lookAround, then) {
+function sail(spot, title, hint, lookAround, then, slowness) {
   setBusy(true);
   openSheet(null);
   backToPalace(barge.st.x);
@@ -59,7 +66,7 @@ function sail(spot, title, hint, lookAround, then) {
   const hudEl = byId("hud");
   viewGoal.d = Math.min(zoomBefore, innerWidth < innerHeight ? 34 : 25);
   viewGoal.z = 0;
-  const voyage = startVoyage(spot);
+  const voyage = startVoyage(spot, slowness);
   hudEl.classList.add("sailing");
   byId("sailn").textContent = title;
   byId("sailh").textContent = hint;

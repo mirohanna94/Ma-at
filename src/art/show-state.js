@@ -1,6 +1,6 @@
 // Makes the map match the state of the game: buildings, ruins, digging.
 import { channels } from "./channels.js";
-import { cityModels, ruins } from "./city-models.js";
+import { cityModels, placeDock, ruins } from "./city-models.js";
 import { monumentGroup, monumentModel, monumentsShown, setMonumentsShown } from "./monuments.js";
 import { oldTempleStones } from "./old-temple.js";
 import { granaries } from "./palace.js";
@@ -68,12 +68,14 @@ export function showState(freshStart) {
         model.z = model.z0;
       }
       model.o.position.set(model.x, 0.04, model.z);
+      placeDock(model);
       model.rise = firstTime ? 0 : -1.9;
       if (!firstTime) {
         puffAt(model.x, model.z);
       }
     }
     model.o.visible = !city.dead;
+    model.dock.visible = !city.dead;
     if (ruins[index]) {
       ruins[index].o.visible = !!(city.dead || city.at);
       ruins[index].god.visible = !!city.left;

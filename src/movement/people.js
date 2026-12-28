@@ -6,7 +6,14 @@ import { lerp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { state } from "../rules/state.js";
-import { facingBarge, watchAmount, watchingPose } from "./barge-watchers.js";
+import {
+  facingBarge,
+  farmersPlaceAtDock,
+  startFarmersCount,
+  watchAmount,
+  watchingPose,
+} from "./barge-watchers.js";
+import { besideBarge, drawFerry, finishFerries, placeOnFerry, startFerries } from "./ferries.js";
 import { turnBetween } from "./noticing.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
 import { drawPerson, drawThing, finishPeople, roomForMore, startPeople } from "./skeleton.js";
@@ -134,14 +141,17 @@ function standingSpot(place, group, member) {
 
 export function startCrowd() {
   startPeople();
+  startFerries();
 }
 
 export function animateWalkers(seconds, time) {
   const game = state;
   const season = game.season;
   let walkerCount = 0;
+  startFarmersCount();
   for (const place in game.at) {
     for (let i = 0; i < game.at[place]; i++) {
+      let ferry = null;
       for (let j = 0; j < 3; j++) {
         const walker =
           walkers[walkerCount] ||
@@ -149,7 +159,16 @@ export function animateWalkers(seconds, time) {
             x: null,
           });
         walkerCount++;
-        const [goalX, goalZ, goalTurn] = standingSpot(place, i, j);
+        let [goalX, goalZ, goalTurn] = standingSpot(place, i, j);
+        const farming = place === "delta" || place === "middle" || place === "thebes";
+        const bank = goalZ - riverZ(goalX);
+        // Somebody still crossing the river to a new field gets there first.
+        const across = walker.x != null && walker.z - riverZ(walker.x) > 0 !== bank > 0;
+        const called = farming && !across && farmersPlaceAtDock(goalX, bank, walkerCount);
+        if (called) {
+          [goalX, goalZ] = called;
+          walker.visiting = true;
+        }
         if (walker.x == null) {
           walker.x = goalX;
           walker.z = goalZ;
@@ -167,23 +186,34 @@ export function animateWalkers(seconds, time) {
         const dx = goalX - walker.x;
         const dz = goalZ - walker.z;
         const distance = Math.hypot(dx, dz);
-        const stride = Math.min(distance, seconds * Math.max(3, distance * 2.4));
+        const stride = Math.min(distance, seconds * (walker.visiting ? 3.3 : Math.max(3, distance * 2.4)));
         if (distance > 0.02) {
           walker.x += (dx / distance) * stride;
           walker.z += (dz / distance) * stride;
         }
         walker.h = Math.max(0, (walker.h || 0) - seconds * 4.5);
         const walking = distance > 0.12;
-        const wading = Math.abs(walker.z - riverZ(walker.x)) < riverHalfWidth(walker.x) + 0.2;
+        if (!walking && !called) {
+          walker.visiting = false;
+        }
+        const onRiver = Math.abs(walker.z - riverZ(walker.x)) < riverHalfWidth(walker.x) + 0.1;
+        if (j === 0 && walking && onRiver && !walker.h) {
+          ferry = { x: walker.x, z: besideBarge(walker.x, walker.z), heading: Math.atan2(dx, dz) };
+          drawFerry(ferry);
+        }
+        const [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
         const work = workOf(place, j, season);
         const beat = time * 3 + walkerCount * 1.7;
-        const watching = walking ? 0 : watchAmount(walker, seconds, walkerCount);
+        const watching = walking || ferry ? 0 : watchAmount(walker, seconds, walkerCount);
         // Carriers stand still while they watch, and then go on from there.
         walker.pace = (walker.pace ?? walkerCount * 1.7) + (watching ? 0 : seconds * 0.75);
-        let x = walker.x;
+        let x = placeX;
         let facing = goalTurn;
         let pose;
-        if (walking) {
+        if (ferry) {
+          facing = ferry.heading;
+          pose = jobPose("sit", beat);
+        } else if (walking) {
           facing = Math.atan2(dx, dz);
           pose = walkPose(time * 13 + walkerCount * 1.7, 1, work.carries || TOOL_ON_THE_ROAD[work]);
         } else if (work.carries) {
@@ -221,7 +251,7 @@ export function animateWalkers(seconds, time) {
           );
           facing = turnBetween(facing, facingBarge(x, walker.z), watching);
         }
-        stamp.position.set(x, 0.07 + walker.h - (wading && walking ? 0.14 : 0), walker.z);
+        stamp.position.set(x, 0.07 + walker.h, placeZ);
         stamp.rotation.set(0, facing, 0);
         stamp.scale.setScalar(size);
         stamp.updateMatrix();
@@ -253,4 +283,5 @@ export function animateHeldPeople(time) {
 
 export function finishCrowd() {
   finishPeople();
+  finishFerries();
 }

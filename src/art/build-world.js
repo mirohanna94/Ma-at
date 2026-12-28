@@ -16,6 +16,7 @@ import { buildThebesTemple } from "./thebes-temple.js";
 import { buildWater } from "./water.js";
 import { buildWorkplaces } from "./workplaces.js";
 import { buildBoats } from "../movement/boats.js";
+import { buildFerries } from "../movement/ferries.js";
 import { buildDust } from "../movement/dust.js";
 
 export function buildWorld() {
@@ -40,4 +41,5 @@ export function buildWorld() {
   buildDust();
   buildPalaceQuay();
   buildBoats();
+  buildFerries();
 }

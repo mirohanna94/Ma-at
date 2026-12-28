@@ -7,7 +7,7 @@ import { waterClock } from "../art/water.js";
 import { animateOvenSmoke } from "../art/workplaces.js";
 import { animateArmyBoats, animateBarge, animateRiverBoats } from "./boats.js";
 import { moveCamera } from "./camera.js";
-import { animateChildren } from "./barge-watchers.js";
+import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
 import { animateHeldPeople, animateWalkers, finishCrowd, startCrowd } from "./people.js";
 
@@ -24,7 +24,7 @@ export function drawFrame(seconds) {
   startCrowd();
   animateWalkers(seconds, time);
   animateHeldPeople(time);
-  animateChildren(seconds, time);
+  animateDockCrowds(seconds, time);
   animateDropRing(seconds, time);
   animateDust(seconds);
   animateChannels(seconds);
