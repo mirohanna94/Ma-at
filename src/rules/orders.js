@@ -10,6 +10,7 @@ import {
   crewsWorking,
   crewWorth,
   handsInTheFields,
+  harvestFromHome,
 } from "./city-crews.js";
 import { crewText } from "./crews.js";
 import { landYield } from "./farmland.js";
@@ -194,8 +195,8 @@ export function seasonsToFinish() {
   return site && aSeason ? (site.c - site.p) / aSeason : null;
 }
 
-// Grain that the harvest will be short of, because these crews aren't there to sow it or cut it.
-export function harvestLost() {
+// Grain that the harvest will bring because of the crews who are at home to sow it or cut it.
+export function harvestBecauseOfHome() {
   const coming = FIELDS.reduce((sum, field) => sum + workResult(field).v, 0);
-  return state.season ? Math.round(coming / handsInTheFields() - coming) : 0;
+  return Math.round((coming / handsInTheFields()) * harvestFromHome());
 }

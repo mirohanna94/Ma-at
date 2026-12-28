@@ -3887,7 +3887,7 @@ canvas.signs {
   background: #e8bf85;
   box-shadow: 0 -8px 10px -4px #e8bf85;
 }
-/* The wall of banners: a hollow in the stone for each job, and the field at the bottom where everybody else farms. */
+/* The wall of banners: plain stone with a place for each job, and the field at the bottom for everybody at home. */
 #work.bigstone #spare {
   margin: 2px 0 10px;
 }
@@ -3902,11 +3902,7 @@ canvas.signs {
   flex-direction: column;
   min-height: 146px;
   padding: 8px 8px 6px;
-  border-radius: 6px;
-  background: #b9793f4d;
-  box-shadow:
-    inset 3px 4px 7px #6d3f1a99,
-    inset -1px -2px 0 #fff0cb99;
+  border-radius: 10px;
   color: #4a2d12;
   font-size: 15px;
   line-height: 1.2;
@@ -3937,11 +3933,15 @@ canvas.signs {
 #work.choosing .pocket,
 #work.choosing #field {
   cursor: pointer;
-  outline: 2px dashed #8c2a1466;
-  outline-offset: -3px;
 }
-#work.choosing .pocket.suits {
-  outline: 2px solid #1d5a35aa;
+#work.choosing .pocket h4 {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+#work.choosing .pocket.suits h4 {
+  color: #1d5a35;
+  text-decoration-thickness: 2px;
 }
 #work .over {
   background-color: #ffe9a88c;
@@ -4011,12 +4011,9 @@ canvas.signs {
 #field {
   position: relative;
   margin-top: 12px;
-  padding: 8px 8px 4px;
-  border-radius: 6px;
-  background: #d9a45c73;
-  box-shadow:
-    inset 3px 4px 7px #6d3f1a80,
-    inset -1px -2px 0 #fff0cb99;
+  padding: 12px 8px 4px;
+  border-top: 2px solid #8a562680;
+  box-shadow: inset 0 1px 0 #fff0cb99;
 }
 #field > p {
   margin: 0 2px 2px;

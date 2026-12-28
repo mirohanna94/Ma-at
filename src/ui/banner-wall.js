@@ -1,5 +1,6 @@
 // The wall in the workers' menu. Every crew is a banner with the sign of its city. They all stand in the field at the
-// bottom, where people farm, and the pharaoh moves them into the hollows above it, one for each job. A banner can be
+// bottom, where people farm and work at their own trades, and the pharaoh moves them onto the wall above it, which has a
+// place for each job. A banner can be
 // dragged, or tapped and then the place tapped.
 import { byId, make } from "../lib/dom.js";
 import {
@@ -9,17 +10,18 @@ import {
   crewsOf,
   FULL_CREW,
   hungryCrewAt,
+  madeAtHome,
   MARCHING,
   skillAt,
   tradeOf,
 } from "../rules/city-crews.js";
-import { crewPlacesNow, crewResult, estimateText, harvestLost, sendCrew } from "../rules/orders.js";
+import { crewPlacesNow, crewResult, estimateText, harvestBecauseOfHome, sendCrew } from "../rules/orders.js";
 import { quarrelAt } from "../rules/quarrels.js";
 import { state } from "../rules/state.js";
 import { crewCost, shortHandedPlace, shortHandedText } from "../rules/work.js";
 import { homeOfGod } from "../gods/faith.js";
 import { sound } from "../sound/music.js";
-import { inUnits } from "../text/amounts.js";
+import { amountOf, inUnits, unitOf } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
 import { EMBLEMS, FIELD, FOREMAN_SAYS, OPINIONS, PICK_A_PLACE, SHORT_OF_PEOPLE } from "../text/city-crews.js";
 import { CREW_WORK } from "../text/orders.js";
@@ -136,26 +138,35 @@ function showField(carved) {
   );
   const words = make("p", "", "");
   words.append(make("b", "", FIELD.title), ". ");
-  const lost = harvestLost();
-  if (state.season === 0) {
-    words.append(FIELD.water);
+  if (atHome.length) {
+    const [before, after] = FIELD.each.split("{things}");
+    words.append(before, ...homeAmounts(), after);
+    const harvest = harvestBecauseOfHome();
+    if (harvest) {
+      words.append(" The harvest will be ", ...coils(harvest), " bigger because they’re there.");
+    }
   } else {
-    if (!atHome.length) {
-      words.append(FIELD.empty + " ");
-    }
-    if (lost) {
-      words.append("The harvest will be ", ...coils(lost), " smaller without the ones who have left.");
-    }
+    words.append(FIELD.empty);
   }
   field.replaceChildren(words, stand);
 }
 
+// "8 𓍢 of grain, 6 deben of gold and 25 jars of wine"
+function homeAmounts() {
+  const made = Object.entries(madeAtHome()).filter(([, amount]) => amount > 0);
+  return made.flatMap(([thing, amount], index) => [
+    index ? (index === made.length - 1 ? " and " : ", ") : "",
+    ...(thing === "grain" ? coils(amount) : [amountOf(thing, amount) + " " + unitOf(thing)]),
+    " of " + thing,
+  ]);
+}
+
 // Who they are, in the words of somebody at court. The pharaoh never sees a number for what they think.
 function aboutCrew(crew) {
-  const { n, note } = tradeOf(crew);
+  const { n, note, homeNote } = tradeOf(crew);
   const missing = Math.round((FULL_CREW - crew.men) / 10) * 10;
   return [
-    `The ${n} of ${cityName(crew)}. ${note}.`,
+    `The ${n} of ${cityName(crew)}. ${note}. ${homeNote}.`,
     fill(OPINIONS.find(([below]) => crew.love < below)[1], { n: crew.foreman.n }),
     missing ? fill(SHORT_OF_PEOPLE, { dead: missing }) : "",
     PICK_A_PLACE,
@@ -245,7 +256,7 @@ export function setUpWall(changed) {
       over?.classList.remove("over");
       over = placeUnder(x, y);
       over?.classList.add("over");
-      // On a phone the hollows may be further up than the screen shows.
+      // On a phone the places may be further up than the screen shows.
       const { top: edge, bottom } = wall.getBoundingClientRect();
       scrolling = y < edge + NEAR_THE_EDGE ? -9 : y > bottom - NEAR_THE_EDGE ? 9 : 0;
     };

@@ -1,16 +1,62 @@
 // The crews that each city sends: what they are best at, and what their foremen say when the pharaoh gives them a job.
 
-// `best` is the work they were raised to, and `good` is close to it. `n` is what the people are called.
+// `best` is the work they were raised to, and `good` is close to it. `n` is what the people are called. `home` is what
+// they send the palace each season that they're left at home, and `homeNote` says so. `find` is what they come across by themselves now and then.
 export const CREW_TRADES = {
-  bub: [{ n: "vine growers", best: ["vines"], good: ["canals"], note: "Best in the vineyards" }],
-  mem: [{ n: "masons", best: ["site"], good: ["quarry", "old"], note: "Best at building" }],
-  her: [{ n: "canal builders", best: ["canals"], good: ["vines"], note: "Best on the canals" }],
+  bub: [
+    {
+      n: "vine growers",
+      best: ["vines"],
+      good: ["canals"],
+      home: { wine: 0.5 },
+      homeNote: "At home they press a little wine for you",
+      find: {
+        gives: { wine: 1 },
+        text: "A family in Bubastis has planted old vines behind the temple, and the first pressing was better than anybody expected. They’ve sent you {things}.",
+      },
+      note: "Best in the vineyards",
+    },
+  ],
+  mem: [
+    {
+      n: "masons",
+      best: ["site"],
+      good: ["quarry", "old"],
+      home: { gold: 0.2 },
+      homeNote: "At home they carve bowls and tables, and pay you some tax in gold",
+      find: {
+        gives: { stone: 2 },
+        text: "The masons of Memphis have found good limestone under their own rubbish heap. They’ve sent you {things}.",
+      },
+      note: "Best at building",
+    },
+  ],
+  her: [
+    {
+      n: "canal builders",
+      best: ["canals"],
+      good: ["vines"],
+      home: { grain: 1 },
+      homeNote: "They have the widest farmland in Egypt, so at home they send you grain in every season",
+      find: {
+        gives: { grain: 3 },
+        text: "The people of Herakleopolis have drained a piece of marsh by themselves and sown it. They’ve sent you {things} from it.",
+      },
+      note: "Best on the canals",
+    },
+  ],
   hrm: [
     {
       n: "papyrus makers",
       best: [],
       good: [],
       counts: 1,
+      home: { grain: 0.75 },
+      homeNote: "At home they farm good black land, and send you grain in every season",
+      find: {
+        gives: { gold: 1 },
+        text: "A captain from the coast bought every roll of papyrus that Hermopolis had. The town has sent you {things} as your part of it.",
+      },
       note: "They write down who ate what, so any job they join needs less grain",
     },
   ],
@@ -20,9 +66,26 @@ export const CREW_TRADES = {
       best: [],
       good: ["site"],
       paints: 1,
+      home: { gold: 0.3 },
+      homeNote: "At home they paint coffins for the rich, and pay you tax in gold",
+      find: {
+        gives: { gold: 1 },
+        text: "A rich widow in Thebes wanted her whole tomb painted before she died, and she paid for it. The painters have sent you {things} in tax.",
+      },
       note: "What they help to build is loved more",
     },
-    { n: "archers", best: ["barracks"], good: [], note: "Best as soldiers" },
+    {
+      n: "archers",
+      best: ["barracks"],
+      good: [],
+      home: { grain: 0.25 },
+      homeNote: "At home they hunt at the edge of the desert, and send you some of the meat",
+      find: {
+        gives: { grain: 2 },
+        text: "The archers of Thebes have had a good month of hunting in the desert. They’ve sent you meat worth {things}.",
+      },
+      note: "Best as soldiers",
+    },
   ],
   sai: [
     {
@@ -30,12 +93,57 @@ export const CREW_TRADES = {
       best: [],
       good: ["quarry"],
       weaves: 1,
-      note: "At home they weave linen, which sells for gold after the harvest",
+      home: { gold: 0.1 },
+      homeNote: "At home they weave linen, which brings in gold, most of it after the harvest",
+      find: {
+        gives: { gold: 1 },
+        text: "The weavers of Sais sold a sail to a ship from Byblos, and they’ve sent you {things} as your part of it.",
+      },
+      note: "Quick hands, and used to long days",
     },
   ],
-  abd: [{ n: "stone carvers", best: ["old"], good: ["site"], note: "Best at taking an old wall apart" }],
-  edf: [{ n: "coppersmiths", best: ["barracks"], good: ["mine"], note: "They bring their own spears" }],
-  ele: [{ n: "granite cutters", best: ["quarry"], good: ["old"], note: "Best at the quarry" }],
+  abd: [
+    {
+      n: "stone carvers",
+      best: ["old"],
+      good: ["site"],
+      home: { grain: 0.5 },
+      homeNote: "At home they work the temple’s fields, and send you a little grain",
+      find: {
+        gives: { stone: 2 },
+        text: "A wall that nobody remembers has come out of the sand at Abydos, with nothing written on it. The carvers have sent you {things} from it.",
+      },
+      note: "Best at taking an old wall apart",
+    },
+  ],
+  edf: [
+    {
+      n: "coppersmiths",
+      best: ["barracks"],
+      good: ["mine"],
+      home: { gold: 0.2 },
+      homeNote: "At home they dig in the hills east of the town, where there’s a little gold",
+      find: {
+        gives: { gold: 2 },
+        text: "Two brothers from Edfu found a small vein of gold a day’s walk from the town. It didn’t last long, and they’ve sent you {things}.",
+      },
+      note: "They bring their own spears",
+    },
+  ],
+  ele: [
+    {
+      n: "granite cutters",
+      best: ["quarry"],
+      good: ["old"],
+      home: { stone: 0.5 },
+      homeNote: "At home they cut a few blocks for you from the rocks beside the town",
+      find: {
+        gives: { stone: 3 },
+        text: "The river has washed the sand off a shelf of granite beside Elephantine. The cutters have sent you {things} from it.",
+      },
+      note: "Best at the quarry",
+    },
+  ],
 };
 
 // Said by the foreman as his banner is put into its place.
@@ -71,6 +179,7 @@ export const CREW_NOTES = {
   shrunk:
     "{city} has lost so many people that it can’t send as many crews. One of its banners has been taken down.",
   dead: "{dead} of the dead belonged to {city}. The crew’s banner came home ahead of them, so the city knew before anybody told it.",
+  home: "The people you left at home sent in {things}.",
   linen: "The weavers of {city} sold their linen for {gold} gold.",
   painted: "People have come from three cities away to look at what the painters of Thebes did there.",
   homesick:
@@ -98,8 +207,8 @@ export const OPINIONS = [
 ];
 export const SHORT_OF_PEOPLE = "They’re short of people, because {dead} have died and not been replaced.";
 export const FIELD = {
-  title: "At home, in the fields",
-  water: "The fields are under water, so nobody is missed there this season.",
-  empty: "There’s nobody left in the fields.",
+  title: "At home",
+  each: "Each season they send you {things}.",
+  empty: "There’s nobody left at home, so nothing comes in from there.",
 };
 export const PICK_A_PLACE = "Now choose where they go.";

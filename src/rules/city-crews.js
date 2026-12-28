@@ -1,8 +1,8 @@
 // Crews that come from the cities. Each has a banner, a trade, a foreman and its own opinion of the pharaoh. A crew without
-// an order stays at home and farms. This file knows who the crews are; orders.js gives them work.
+// an order stays at home, farms, and works at its own trade. This file knows who the crews are; orders.js gives them work.
 import { note, shiftBond } from "./chronicle.js";
 import { landMemory } from "./land.js";
-import { rollTraits } from "./random.js";
+import { random, rollTraits } from "./random.js";
 import { state } from "./state.js";
 import { stranger } from "../matters/tools.js";
 import { CITIES } from "../text/cities.js";
@@ -20,6 +20,11 @@ const QUARREL = [1, 0.85, 0.7, 0.6]; // by how far the quarrel has gone, see qua
 const HARVEST_LOST = 0.02; // for each crew away while the fields are sown, and again while they are cut
 const MOST_LOST = 0.6;
 const LONG_AWAY = 4; // seasons
+const FINDS_SOMETHING = 0.04; // for each crew at home, each season
+
+// "wine", "wine and stone", "wine, stone and gold"
+export const inAList = (things) =>
+  [things.slice(0, -1).join(", "), things.at(-1)].filter(Boolean).join(" and ");
 
 const lines = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
 export const cityName = (crew) => CITIES[crew.city].n;
@@ -102,6 +107,53 @@ export function skillAt(crew, place) {
   return best.includes(place) ? "best" : good.includes(place) ? "good" : "other";
 }
 
+// What the crews at home send the palace each season. It depends on the city: grain where there is a lot of farmland, and
+// otherwise wine, stone or some tax in gold. It's far less than they'd bring in on an order, but it costs nothing.
+export function madeAtHome() {
+  const made = { grain: 0, gold: 0, stone: 0, wine: 0 };
+  for (const crew of crewsAtHome()) {
+    const { home } = tradeOf(crew);
+    for (const thing in home) {
+      made[thing] += (home[thing] * crew.men) / FULL_CREW;
+    }
+  }
+  return made;
+}
+
+// Only whole amounts reach the store. The rest waits for the next season.
+function homeSendsIn() {
+  const made = madeAtHome();
+  const waiting = (state.fromHome = state.fromHome || {});
+  const things = [];
+  for (const thing in made) {
+    const total = Math.round(((waiting[thing] || 0) + made[thing]) * 100) / 100;
+    const whole = Math.floor(total);
+    waiting[thing] = total - whole;
+    state[thing] += whole;
+    if (whole) {
+      things.push(`${whole} ${thing}`);
+    }
+  }
+  if (things.length) {
+    note(lines(CREW_NOTES.home, { things: inAList(things) }), "good");
+  }
+}
+
+// Now and then a crew at home comes across something of its own.
+function homeFindsSomething() {
+  for (const crew of crewsAtHome()) {
+    if (random() < FINDS_SOMETHING) {
+      const { gives, text } = tradeOf(crew).find;
+      const things = Object.keys(gives).map((thing) => {
+        state[thing] += gives[thing];
+        return `${gives[thing]} ${thing}`;
+      });
+      note(lines(text, { things: inAList(things) }), "good");
+      return; // one piece of luck in a season is enough
+    }
+  }
+}
+
 // How much a crew does there, where 1 is an ordinary crew of two hundred.
 export function crewWorth(crew, place = crew.place) {
   const { quarrel } = state;
@@ -121,6 +173,12 @@ export const crewsDifference = (place) =>
 
 export const hungryCrewAt = (place) => crewsOf(place).some((crew) => crew.hungry === state.turn);
 export const crewsCount = (place) => crewsOf(place).some((crew) => tradeOf(crew).counts);
+
+// The part of a full harvest that the crews at home bring in this season.
+export function harvestFromHome() {
+  const home = crewsAtHome().length * HARVEST_LOST;
+  return state.season === 0 ? 0 : state.season === 1 ? home * 2 : home;
+}
 
 // The part of the harvest that is left when these crews aren't there to sow it and cut it.
 export function handsInTheFields() {
@@ -173,6 +231,8 @@ export function cityCrewsPassSeason() {
   if (state.season === 1) {
     state.planted.away = all().filter((crew) => crew.place).length;
   }
+  homeSendsIn();
+  homeFindsSomething();
   for (const crew of all()) {
     if (!standing(crew.city)) {
       crew.place = crew.place === MARCHING ? MARCHING : null;

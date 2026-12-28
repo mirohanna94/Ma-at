@@ -22,7 +22,7 @@ const { faithOf, newcomersArrive } = await import("../src/gods/faith.js");
 const { matterStore } = await import("../src/matters/tools.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
 const { CREW_PLACES } = orders;
-const { FOREMAN_SAYS } = await import("../src/text/city-crews.js");
+const { CREW_TRADES, FOREMAN_SAYS } = await import("../src/text/city-crews.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -80,7 +80,11 @@ test("crews who are away aren't there to sow or to cut, and in the flood nothing
     .slice(0, 5)
     .forEach((crew) => sendCrew(crew, "canals"));
   assert.ok(forecastHarvest() < full * 0.95);
-  assert.ok(Math.abs(orders.harvestLost() - (full - forecastHarvest())) <= 2);
+  assert.ok(
+    Math.abs(
+      orders.harvestBecauseOfHome() - full * 0.02 * crewsAtHome().length * (now().season === 1 ? 2 : 1),
+    ) <= 2,
+  );
   cityCrews().forEach((crew) => (crew.place = "canals"));
   now().planted.away = 10;
   assert.ok(Math.abs(handsInTheFields() - 0.6) < 0.001);
@@ -213,4 +217,28 @@ test("every way through a quarrel can be played", () => {
   begin.scene = foremanComes;
   play(begin);
   assert.ok(seen.size > 30, String(seen.size));
+});
+
+test("people left at home send in what their city is good for, and nothing once they have gone", () => {
+  start();
+  const home = crewRules.madeAtHome();
+  assert.ok(home.grain > 0 && home.gold > 0 && home.stone > 0 && home.wine > 0);
+  sendCrew(crewFrom(HERAKLEOPOLIS), "canals");
+  assert.equal(home.grain - crewRules.madeAtHome().grain, 1);
+  const before = now().grain;
+  cityCrewsPassSeason();
+  cityCrewsPassSeason();
+  assert.ok(now().grain - before >= Math.floor(crewRules.madeAtHome().grain * 2));
+  for (const crew of cityCrews()) {
+    sendCrew(crew, "canals");
+  }
+  assert.deepEqual(Object.values(crewRules.madeAtHome()), [0, 0, 0, 0]);
+});
+
+test("every trade has something to do at home, and something to find", () => {
+  for (const { home, homeNote, find } of Object.values(CREW_TRADES).flat()) {
+    assert.ok(homeNote && Object.keys(home).length === 1 && Object.values(home)[0] <= 1);
+    assert.match(find.text, /\{things\}/);
+    assert.ok(Object.keys(find.gives).every((thing) => typeof now()[thing] === "number"));
+  }
 });
