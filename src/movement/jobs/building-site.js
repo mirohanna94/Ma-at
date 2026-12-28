@@ -1,0 +1,87 @@
+// The building site. Stakes and string mark the ground, stone comes by sledge, a ramp of earth and brick climbs beside
+// the walls, and at the end the ramp is dug away and the painters come. The walls themselves rise a little each month:
+// see src/art/show-state.js.
+import { buildingSpot } from "../../art/show-state.js";
+import { SITE_SPOTS } from "../../map/geography.js";
+import { state } from "../../rules/state.js";
+import { workAt } from "../river-clock.js";
+import { drawCarrier, drawWalking, landShows, peopleShow } from "../river-people.js";
+import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-tools.js";
+
+export function animateBuildingSite(time) {
+  if (!state.site || !buildingSpot) {
+    return;
+  }
+  const [x, z] = buildingSpot;
+  if (!landShows(x) || SITE_SPOTS[state.site.at].k.includes("quay")) {
+    return;
+  }
+  const now = workAt(x);
+  const hands = handsIn("site", now);
+  if (now.season !== state.season || !hands) {
+    return;
+  }
+  const crowd = peopleShow(x, 4);
+  const share = state.site.p / state.site.c;
+  const yardX = x + 1.75;
+  const yardZ = z + 2.1;
+  const brought = inMonth(now, 1);
+  const laid = (inMonth(now, 2) + inMonth(now, 3)) / 2;
+  const cleared = inMonth(now, 4);
+  if (share < 0.1 && now.month < 3) {
+    put("stakes", x, z, { size: [2.6, 1, 2.6] });
+  }
+  for (let i = 0; i < Math.round((3 + hands * 2) * brought * (1 - laid * 0.8)); i++) {
+    put("carvedBlock", yardX + (i % 3) * 0.52, yardZ + Math.floor((i % 6) / 3) * 0.36, {
+      lift: 0.02 + Math.floor(i / 6) * 0.28,
+    });
+  }
+  const high = laid * (0.35 + share * 0.85) * (1 - cleared);
+  if (high > 0.05) {
+    put("ramp", x - 2.05, z + 0.55, { size: [1.9, high, 1.3], lift: 0 });
+    for (let i = 0; i < 3 && crowd; i++) {
+      const climb = (time * 0.05 + i / 3) % 1;
+      const manX = x - 3 + climb * 1.75;
+      drawWalking(manX, z + 0.55 + (i - 1) * 0.12, Math.PI / 2, climb * 1.9 + i, JOB_NUMBERS + 300 + i, {
+        load: "carriedStone",
+        y: 0.1 + climb * high,
+      });
+      if (!i && now.month > 1 && now.month < 4) {
+        speaksFrom("site", manX, z + 0.55);
+      }
+    }
+  }
+  if (now.month === 4) {
+    put("paintPots", x + 0.75, z + 1.55);
+    put("ladder", x + 0.2, z + 1.32, { tilt: -0.25 });
+    put("mudHeap", x - 2.2, z + 0.5, { size: 1.5 * (1 - cleared * 0.7) });
+  }
+  if (!crowd) {
+    return;
+  }
+  if (now.month === 1) {
+    const pull = (time * 0.06) % 1;
+    const sledgeZ = yardZ + 2.2 - pull * 1.4;
+    put("sledge", yardX + 0.5, sledgeZ, { turn: Math.PI / 2 });
+    speaksFrom("site", yardX + 0.5, sledgeZ - 0.5);
+    for (let i = 0; i < 6; i++) {
+      drawWalking(
+        yardX + 0.5 + (i % 2 ? 0.15 : -0.15),
+        sledgeZ - 0.5 - Math.floor(i / 2) * 0.26,
+        Math.PI,
+        pull * 1.4 + i * 0.03,
+        JOB_NUMBERS + 305 + i,
+        { load: "haul", amount: 0.7 },
+      );
+    }
+  } else if (now.month === 4) {
+    speaksFrom("site", x - 0.05, z + 1.5);
+    for (let i = 0; i < 3; i++) {
+      worker(x - 0.55 + i * 0.5, z + 1.5, [x - 0.55 + i * 0.5, z], "pick", 312 + i, time);
+    }
+    drawCarrier([x - 2, z + 0.9], [x - 3.1, z + 1.5], JOB_NUMBERS + 316, time, "basket");
+  } else {
+    drawCarrier([yardX, yardZ - 0.2], [x - 2.9, z + 1.15], JOB_NUMBERS + 317, time, "carriedStone");
+    drawCarrier([yardX + 0.4, yardZ - 0.2], [x - 2.9, z + 1.3], JOB_NUMBERS + 318, time, "carriedStone");
+  }
+}

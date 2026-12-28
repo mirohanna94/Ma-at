@@ -40,7 +40,7 @@ function cityDonkeys(index) {
     : clamp(1 + Math.floor(size / 13), 1, MOST_DONKEYS - 1);
 }
 
-function pathFrom(start, side, landingX) {
+export function pathFrom(start, side, landingX) {
   const [startX] = start[start.length - 1];
   const roadAt = (x) => [x, roadZ(x, side)];
   const points = [...start];
@@ -157,14 +157,14 @@ function drawBoat(caravan, sailed, loaded) {
   const z = riverZ(x) + side * away;
   const y = waterTop() + 0.03;
   const turn = -Math.PI / 2 + (riverZ(x + 0.5) - riverZ(x - 0.5)) * -0.8;
-  putThing("boat", x, y, z, turn, 0.3 * leaving);
+  putThing("felucca", x, y, z, turn, 0.3 * leaving);
   for (let i = 0; i < Math.round(loaded * donkeys); i++) {
     const kind = load === "gold" ? "sack" : i % 2 ? "pot" : "sack";
     putThing(kind, x - 0.16 + i * 0.12, y + 0.16, z, 0, leaving);
   }
 }
 
-function drawDonkey(at, back, walked, moving) {
+export function drawDonkey(at, back, walked, moving) {
   const way = back ? -1 : 1;
   const step = moving ? Math.abs(Math.sin(walked * 9)) * 0.014 : 0;
   putThing("donkey", at.x, standingHeight(at.x, at.z) + step, at.z, -Math.atan2(at.dz * way, at.dx * way), 1);

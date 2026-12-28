@@ -175,6 +175,29 @@ export const PAGES = [
     from: [wiki("Story_of_Wenamun", "Story of Wenamun")],
   },
   {
+    id: "cargo-boats",
+    part: "land",
+    t: "Boats, donkeys and wood",
+    opens: /gone down near|build a good boat from|cargo boat|felucca/i,
+    wall: "ships-worn2",
+    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis.",
+    guess:
+      "Cedar gives longer and straighter planks than acacia, so it was wanted for the finest boats. How many ordinary cargo boats had any of it in them, nobody can say.",
+    made: "In the game every big cargo boat needs cedar and a linen sail, so that you have to trade for one. In truth most were built from the wood at home. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
+    from: [
+      wiki("Baris_(ship)", "Baris (ship)"),
+      wiki("Lateen", "Lateen, the slanted sail"),
+      {
+        t: "Ancient Egypt Online, “Ahmose son of Ebana”",
+        u: "https://ancientegyptonline.co.uk/ahmoseebana/",
+      },
+      {
+        t: "Steve Vinson, “Transportation”, UCLA Encyclopedia of Egyptology",
+        u: "https://escholarship.org/content/qt3xq6b093/qt3xq6b093.pdf",
+      },
+    ],
+  },
+  {
     id: "deben",
     part: "people",
     t: "Paying without coins",
@@ -183,6 +206,97 @@ export const PAGES = [
     real: "Egypt had no coins at this time. A deben was a weight, of about 90 grams, and people used it to say what a thing was worth. The payment could be in anything. One slave girl was priced at a little over four deben of silver, and the buyer paid with bronze bowls, copper, linen, a blanket and a pot of honey.",
     made: "The prices in the game are ours, and so is the size of your treasury.",
     from: [wiki("Deben_(unit)", "Deben")],
+  },
+  {
+    id: "acacia",
+    part: "people",
+    t: "Was it all desert?",
+    opens: /\b(acacias?|woodcutters?)\b/i,
+    real: "Egypt had trees, but no forests. Acacia, tamarisk and sycamore fig grew on the raised banks beside the river, and acacia and tamarisk grew where the dry valleys come out of the desert. We know it from old roots, and from the charcoal in people’s fires. The wood was short and very hard, and it was used for boats, coffins, furniture, tools and fires. An official called Weni had a cargo boat of acacia built in seventeen days. The vizier was the one who sent people out to cut trees. At Timna, in what is now southern Israel, copper furnaces burned up the acacia and broom around them in about the time of this game, and that may be why the work there stopped. Acacias still stand on river banks that flood every year, and in the dry valleys of the eastern desert, where it hardly ever rains and a storm fills the whole valley. When somebody counted those desert trees in 2003, people making charcoal had killed more of them than anything else had.",
+    guess:
+      "Most of what we know about where the trees grew comes from about two thousand years before this game, when more rain fell. How much was still standing is a guess, and so is where. New trees in the desert valleys seem to depend on the rare rains, but the people who counted them found hardly any young ones, so nobody can say how often it happens.",
+    made: "The four woods in the game are in places that we chose. We’ve found no sign that anybody planted acacia for its timber, so the groves are ours, and so are the six years that they take, the shepherd, the boy with the goats, the woman who gathers honey, and the amounts. How many trees a big flood brings up, and when a new valley turns green, are ours too. Real trees were cut wherever they stood, by people from the villages around.",
+    from: [
+      {
+        t: "Karl Butzer, on people and landscape in early Egypt, 1959",
+        u: "https://sites.utexas.edu/butzer/files/2017/07/Butzer-1959-HumanEcologyEgypt.pdf",
+      },
+      {
+        t: "Charcoal from Adaïma and Elkab, Journal of Archaeological Science",
+        u: "https://www.sciencedirect.com/science/article/abs/pii/S0305440304001530",
+      },
+      {
+        t: "UCL, Digital Egypt, “Duties of the Vizier”",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt/administration/dutiesviziertrans.html",
+      },
+      { t: "The life of Weni, translated", u: "https://www.ganino.com/anteanus/autobiography_weni" },
+      {
+        t: "The fuel of the copper furnaces at Timna, Scientific Reports",
+        u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9492654/",
+      },
+      {
+        t: "Desert trees in Egypt’s eastern desert, 1965 to 2003",
+        u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1784067/",
+      },
+      {
+        t: "Where Nile acacia grows, from the FAO",
+        u: "https://www.fao.org/4/q2934e/Q2934E04.htm",
+      },
+    ],
+  },
+  {
+    id: "linen",
+    part: "people",
+    t: "Linen and the people who wove it",
+    opens: /\b(linen|flax|weavers?)\b/i,
+    wall: "weavers-old",
+    real: "Linen is made from flax. It was pulled out of the ground, not cut, and then soaked, beaten and combed before anybody could spin it. Around the time of this game most weavers were women, and many of them were poor or came from other countries. People wove on looms pegged to the ground, and on standing ones too. Cloth was worth a lot, so it was worn, mended, made into something else, and in the end torn up to wrap the dead. Workers were sometimes paid in it, and in a story from about this time, ten garments of royal linen and ten of fine linen went to Byblos as part of the price of cedar.",
+    guess:
+      "Some mummies are wrapped in cloth that had clearly been used for something else first. We can’t always tell whether a family was poor, or whether they wanted him to have cloth that he knew.",
+    made: "As far as we know, no pharaoh gave linen to everybody who couldn’t afford it. The ferryman, his widow and the people she suspects are ours, and so are the captain, the village that wants barley, and the amounts that a crew can weave. Sais really had a goddess, Neith, who was linked with weaving, but making it the best city for linen was our choice.",
+    from: [
+      { t: "The Met, “Immaterial: Linen”", u: "https://www.metmuseum.org/perspectives/immaterial-linen" },
+      {
+        t: "UCL, Digital Egypt, tools for making textiles",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt//textil/tools.html",
+      },
+      {
+        t: "Encyclopedia.com, “Cloth Production”",
+        u: "https://encyclopedia.com/humanities/culture-magazines/cloth-production",
+      },
+      {
+        t: "University of California, a study of weavers in the New Kingdom",
+        u: "https://escholarship.org/content/qt4qb0h2qp/qt4qb0h2qp.pdf",
+      },
+      { t: "World History Encyclopedia, “Neith”", u: "https://www.worldhistory.org/Neith/" },
+      { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
+    ],
+  },
+  {
+    id: "papyrus",
+    part: "people",
+    t: "Papyrus and the people who count",
+    opens: /\bpapyrus\b/i,
+    wall: "scribes-old",
+    real: "Papyrus was made from reeds that were cut while they were green. The inside of the stalk was sliced into strips, one layer was laid across another, and the sheet was pressed and dried. Sheets were pasted into rolls, often of twenty. It was dear, so pupils and scribes used broken pots and flakes of stone for small things. Around the time of this game, a story tells of five hundred rolls sent to the prince of Byblos as part of the price of cedar. And a papyrus in Turin accuses the captain of a grain boat of stealing about 5,000 sacks over nearly ten years.",
+    guess:
+      "Nobody knows exactly how the Egyptians pressed and dried their sheets. A Roman, Pliny, wrote that it was done in the sun, but he lived more than a thousand years after this game begins.",
+    made: "Hermopolis as the best place for it is ours. It was the city of Thoth, the god of scribes, but the reeds grew in many places. So are the amounts that your scribes use, the number of rolls that a crew can make, and the thefts at your own stores.",
+    from: [
+      {
+        t: "The Met, “Papyrus Making in Egypt”",
+        u: "https://www.metmuseum.org/en/essays/papyrus-making-in-egypt",
+      },
+      {
+        t: "World History Encyclopedia, “Egyptian Papyrus”",
+        u: "https://www.worldhistory.org/Egyptian_Papyrus/",
+      },
+      { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
+      {
+        t: "Museo Egizio, the Indictment Papyrus",
+        u: "https://collezionepapiri.museoegizio.it/en-GB/document/430",
+      },
+    ],
   },
   {
     id: "medjay",

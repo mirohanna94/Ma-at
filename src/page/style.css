@@ -794,6 +794,36 @@ h1 {
   color: #4a2d1a;
   background: #f6dfadd9;
 }
+.settlement.wood {
+  color: #f8efcf;
+  background: #4f6130d9;
+}
+.shouted {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: 250px;
+  pointer-events: auto;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+  padding: 6px 30px 7px 14px;
+  border-radius: 9px;
+  color: #4a2d1a;
+  background: #fbeccbf2;
+  border-bottom: 3px solid #a32a16;
+}
+.shouted i {
+  position: absolute;
+  right: 9px;
+  top: 2px;
+  font-size: 20px;
+  font-style: normal;
+  color: #a32a16;
+}
 .settlement.small {
   background: #f6dfad8c;
 }
@@ -1486,15 +1516,11 @@ h1 {
     font-size: 15.5px;
   }
 }
-#carry small {
+#carry small,
+#carryrandom small {
   display: block;
   font-size: 14px;
   font-weight: 400;
-}
-#carry:not([hidden]) + #begin {
-  background: var(--deep);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--line);
 }
 .big.alt {
   background: var(--deep);
@@ -2479,7 +2505,7 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: clamp(4px, 1.4vh, 16px);
   padding: calc(52px + var(--st)) 0 calc(18px + env(safe-area-inset-bottom));
   transition:
@@ -2610,6 +2636,28 @@ h1 {
   align-items: center;
   gap: 14px;
   padding: 4px 20px 0;
+}
+/* going on with a game, then starting one: side by side where there is room, and under each other on a phone */
+#title .pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 30px;
+}
+#title .pair:not(:has(> :not([hidden]))) {
+  display: none;
+}
+@media (max-width: 620px) {
+  #title .pair {
+    flex-direction: column;
+    align-items: center;
+  }
+  #title:has(#carryrandom:not([hidden])) #maat {
+    width: min(100vw, calc(34vh * 1.795));
+  }
+  #title:has(#carryrandom:not([hidden])) :is(nav, .pair) {
+    gap: 10px;
+  }
 }
 /* each choice sits in a king's ring */
 .ring {
@@ -2861,6 +2909,13 @@ h1 {
     min-height: 46px;
     padding: 6px 26px;
     font-size: 17px;
+  }
+  #title .pair {
+    gap: 9px 14px;
+  }
+  #title .pair .ring {
+    padding: 6px 14px;
+    font-size: 15px;
   }
   #title #renew {
     min-height: 40px;

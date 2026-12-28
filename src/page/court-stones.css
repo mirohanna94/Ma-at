@@ -386,6 +386,41 @@
   height: 13px;
 }
 
+/* A stone with four jobs on a low screen: smaller banners, and only what comes of the work. The heading is the first child. */
+@media (max-height: 900px) {
+  .in:has(.job:nth-child(5)) .crowd,
+  .in:has(.job:nth-child(5)) .comes small:not(.gain, .cost) {
+    display: none;
+  }
+  .in:has(.job:nth-child(5)) .job h4 {
+    font-size: 15px;
+    line-height: 1.1;
+  }
+  .in:has(.job:nth-child(5)) .job small {
+    font-size: 13px;
+    line-height: 1.1;
+  }
+  .in:has(.job:nth-child(5)) .banner {
+    width: 60px;
+    padding: 0;
+    font-size: 10.5px;
+  }
+  .in:has(.job:nth-child(5)) .banner em {
+    display: none;
+  }
+  .in:has(.job:nth-child(5)) .banner .emblem {
+    height: 34px;
+    font-size: 29px;
+    line-height: 33px;
+  }
+  .in:has(.job:nth-child(5)) .banner .cloth {
+    left: calc(50% + 8px);
+    top: 20px;
+    width: 6px;
+    height: 13px;
+  }
+}
+
 /* the people behind the stones */
 .person {
   --head: 132px;
@@ -515,6 +550,117 @@
 }
 [data-shown="4"] .job .stand {
   justify-content: flex-end;
+}
+
+/* the stone with the boats and the trades, over the four others */
+#trades {
+  position: absolute;
+  top: calc(26px + var(--st, 0px));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 8;
+  width: min(760px, calc(100vw - 20px));
+  max-height: calc(100% - 300px);
+  min-height: min(320px, calc(100% - 40px));
+  overflow-y: auto;
+  padding: 0 22px 16px;
+  border-radius: 10px;
+  color: #4a2d12;
+  background:
+    linear-gradient(150deg, #fbe0ad99, #f0cb9173 45%, #cf985c80),
+    #f0c78b url("./images/stone-grain.webp") 0 0/420px;
+  background-blend-mode: normal, multiply;
+  box-shadow:
+    inset 3px 4px 0 #fff0cd,
+    inset -4px -5px 0 #8a5a2c,
+    0 10px 40px #000a;
+}
+#trades[hidden],
+#boats[hidden] {
+  display: none;
+}
+#trades > .r {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 -8px;
+  padding: 12px 8px 8px;
+  background: #efc78c;
+}
+#trades h3 {
+  margin: 0;
+  font-size: 22px;
+  color: #8c2a14;
+}
+#trades button {
+  min-height: 46px;
+  margin: 0;
+  padding: 6px 18px;
+  border-radius: 24px;
+  background: none;
+  color: #8c2a14;
+  font-size: 15.5px;
+  font-weight: 700;
+  box-shadow:
+    inset 0 0 0 1.5px #9a622699,
+    0 1px 0 #fff0cb90;
+}
+#trades button:hover:not(:disabled) {
+  background-color: #fff0cb66;
+}
+#trades button:disabled {
+  opacity: 0.5;
+}
+#trades small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #5e3d1a;
+}
+.wall-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.wall-choice p {
+  flex-basis: 100%;
+  margin: 0 2px;
+  font-size: 16px;
+  font-weight: 700;
+}
+#trades .wall-choice button {
+  flex: 1 1 150px;
+}
+/* What is chosen is cut into the stone. */
+#trades .wall-choice button[aria-pressed="true"] {
+  background-color: #8a562633;
+  box-shadow:
+    inset 0 2px 5px #4a2d1299,
+    0 1px 0 #fff0cb90;
+}
+#choices:not(:empty) + #boats {
+  padding-top: 12px;
+  border-top: 2px solid #8a562680;
+  box-shadow: inset 0 1px 0 #fff0cb99;
+}
+#boats > p {
+  margin: 0 2px 6px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+#boats > small {
+  margin: 0 2px 4px;
+}
+#trades #boats button {
+  margin: 6px 6px 6px 0;
+}
+#work.settling #tradesb {
+  display: none;
 }
 
 /* the strip at the bottom: what is said, the field and the buttons */
@@ -897,6 +1043,10 @@
   #heard {
     height: 250px;
     overflow-y: auto;
+  }
+  /* room for one more row of buttons, without making the stones shorter */
+  #orders:has(#tradesb:not([hidden])) #heard {
+    height: 198px;
   }
   #orders #asay {
     font-size: 15px;

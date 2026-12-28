@@ -29,7 +29,7 @@ function goldenBoat(x, number, time) {
     const boatX = way.x + ahead * (2.1 + i * 0.35);
     const boatZ = riverZ(boatX) + (i ? 0.3 : -0.3);
     const heading = headingAt(boatX);
-    putThing("canoe", boatX, y + 0.02, boatZ, heading + Math.PI / 2, 0.8);
+    putThing("canoe", boatX, y + 0.07, boatZ, heading + Math.PI / 2, 0.8);
     putThing("rope", way.x + ahead * 1.6, y + 0.16, (boatZ + riverZ(way.x)) / 2, heading, [0.8, 1, 1]);
     drawAtWork(boatX, boatZ, heading + (ahead * Math.PI) / 2, "hoe", number + i, time * 2.4 + i, {
       y: y + 0.09,

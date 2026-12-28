@@ -2,7 +2,7 @@
 import { cityModels } from "../art/city-models.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { NEW_WALL_X } from "../map/city-lots.js";
-import { riverZ } from "../map/geography.js";
+import { riverZ, workSpot } from "../map/geography.js";
 import { fieldEdge } from "../map/river-shape.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
@@ -28,4 +28,15 @@ function fromFields(x, side) {
   return lerp(FROM_FIELDS, PAST_A_CITY, bent * bent * (3 - 2 * bent));
 }
 
-export const roadZ = (x, side) => riverZ(x) + side * (fieldEdge(x) + fromFields(x, side));
+// The road runs between the river and the canal, so that nobody walks along in the water.
+function awayFromCanal(x, side, away) {
+  const canal = workSpot("canals");
+  const canalAway = canal.z - riverZ(canal.x);
+  const near = clamp(4.4 - Math.abs(x - canal.x), 0, 1);
+  return side === Math.sign(canalAway)
+    ? Math.min(away, away + near * (Math.abs(canalAway) - 0.95 - away))
+    : away;
+}
+
+export const roadZ = (x, side) =>
+  riverZ(x) + side * awayFromCanal(x, side, fieldEdge(x) + fromFields(x, side));

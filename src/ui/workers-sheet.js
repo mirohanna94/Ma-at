@@ -21,6 +21,7 @@ import { ASK_AN_ADVISER, WHOSE_PLAN } from "../text/agendas.js";
 import { engraveOnly, makeStone } from "./big-stone.js";
 import { standingFigure } from "./court-wall.js";
 import { playerDid } from "./lesson-steps.js";
+import { closeTrades, setUpTrades, showTrades } from "./trades-panel.js";
 import { putDown, setUpWall, showWall } from "./banner-wall.js";
 import { enterTheCourt, isNarrow, lookAt } from "./court-stones.js";
 import { refreshHud } from "./hud.js";
@@ -63,6 +64,7 @@ export function openWorkers() {
     }),
   );
   putDown();
+  closeTrades();
   enterTheCourt();
   // His father's lesson is about hearing what the advisers would do.
   byId("adv").hidden = !state.childhood || ordersGiven();
@@ -92,6 +94,7 @@ export function refreshWorkers(text) {
   refreshPopulation();
   refreshSpareGrain(carved);
   showWall(carved);
+  showTrades(() => showWall(ordersGiven()));
 }
 
 // Grain is shown in hundreds of sacks, with a coil of rope for each hundred, as in the top corner.
@@ -161,6 +164,7 @@ function workersChanged() {
 }
 
 export function setUpWorkersSheet() {
+  setUpTrades();
   makeStone(byId("orders"), "#wok, #think, #change");
   setUpWall((text) => {
     workersChanged();
@@ -184,6 +188,7 @@ export function setUpWorkersSheet() {
     }
   };
   byId("wok").onclick = () => {
+    closeTrades();
     giveOrders();
     sound.sfx("drop");
     refreshHud();
