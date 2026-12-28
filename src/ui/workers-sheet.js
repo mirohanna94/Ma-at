@@ -17,10 +17,12 @@ import { MOST_TOWNSPEOPLE } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { COIL, hundredsOfSacks } from "../text/amounts.js";
 import { CARVED, CHANGING, NEW_BUILDING } from "../text/orders.js";
+import { ASK_AN_ADVISER, WHOSE_PLAN } from "../text/agendas.js";
 import { engraveOnly, makeStone } from "./big-stone.js";
 import { standingFigure } from "./court-wall.js";
 import { playerDid } from "./lesson-steps.js";
 import { putDown, setUpWall, showWall } from "./banner-wall.js";
+import { enterTheCourt, isNarrow, lookAt } from "./court-stones.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say, TITLES } from "./people.js";
 import { saveGame } from "./saves.js";
@@ -28,7 +30,7 @@ import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
 import { readyCourt } from "./wall-picture.js";
 
-const TIME_TO_READ = 2600; // the carved numbers stay in view this long before the menu closes
+const TIME_TO_READ = 2600; // the carved banners stay in view this long before the menu closes
 let closing = 0;
 
 export function openWorkers() {
@@ -61,8 +63,17 @@ export function openWorkers() {
     }),
   );
   putDown();
+  enterTheCourt();
+  // His father's lesson is about hearing what the advisers would do.
+  byId("adv").hidden = !state.childhood || ordersGiven();
   refreshWorkers(
-    ordersGiven() ? CARVED : state.advice ? adviserSays(state.advice) : "These are your own orders.",
+    ordersGiven()
+      ? CARVED
+      : state.advice
+        ? adviserSays(state.advice)
+        : byId("adv").hidden
+          ? "These are your own orders."
+          : WHOSE_PLAN,
   );
 }
 
@@ -106,11 +117,15 @@ function refreshButtons(carved) {
   const changing = changingOrders();
   byId("work").classList.toggle("given", carved);
   byId("wtitle").textContent = carved ? "Your orders this season" : "Where will your crews go?";
-  byId("wsub").hidden = carved;
   byId("callup").hidden = carved && !state.called;
   byId("think").textContent = changing ? "Let them stand" : "I am still weighing this";
   byId("think").hidden = byId("wok").hidden = carved;
   byId("change").hidden = !carved;
+  byId("ask").hidden = carved;
+  if (carved) {
+    byId("adv").hidden = true;
+  }
+  byId("ask").textContent = ASK_AN_ADVISER[byId("adv").hidden ? 0 : 1];
 }
 
 // Who these people are, and the button to call up more of them for one season.
@@ -141,18 +156,25 @@ function refreshPopulation() {
 
 function workersChanged() {
   sound.sfx("pick");
-  const scrollTop = byId("work").scrollTop;
   refreshHud();
   refreshWorkers(null);
-  byId("work").scrollTop = scrollTop;
 }
 
 export function setUpWorkersSheet() {
-  makeStone(byId("work"), "#wok, #think, #change");
+  makeStone(byId("orders"), "#wok, #think, #change");
   setUpWall((text) => {
     workersChanged();
     byId("asay").textContent = text;
   });
+  byId("ask").onclick = () => {
+    const asking = byId("adv").hidden;
+    byId("adv").hidden = !asking;
+    putDown();
+    refreshWorkers(asking ? WHOSE_PLAN : "These are your own orders.");
+    if (asking) {
+      lookAt(4); // a plan covers all four stones
+    }
+  };
   byId("s1").onclick = async () => {
     sound.start();
     // The menu opens with the advisers already standing in it.
@@ -167,10 +189,10 @@ export function setUpWorkersSheet() {
     refreshHud();
     refreshWorkers(CARVED);
     saveGame();
-    // The plus and minus signs are gone and the numbers are cut, so let the pharaoh see it.
+    // Step back, so that the pharaoh sees everything that has been carved.
+    lookAt(isNarrow() ? 1 : 4);
     const sheet = byId("work");
     sheet.classList.add("settling");
-    byId("pockets").scrollIntoView({ block: "center" });
     clearTimeout(closing);
     if (state.childhood) {
       // His father is waiting to talk about it.
@@ -204,6 +226,5 @@ export function setUpWorkersSheet() {
     const words = goodReason() ? NEW_BUILDING : CHANGING[patienceLost()];
     startChanging();
     refreshWorkers(words);
-    byId("work").scrollTop = 0;
   };
 }
