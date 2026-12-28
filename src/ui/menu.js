@@ -7,6 +7,7 @@ import { engrave, makeStone, smoothOver } from "./big-stone.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { saveGame } from "./saves.js";
+import { showNewPages } from "./sebayt.js";
 import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
@@ -37,6 +38,7 @@ export function setUpMenu() {
     mpopEl.hidden = !mpopEl.hidden;
     if (!mpopEl.hidden) {
       showMusic(sound.on);
+      showNewPages();
     }
     byId("more").setAttribute("aria-expanded", String(!mpopEl.hidden));
   };
