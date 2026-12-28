@@ -33,15 +33,15 @@ number that touches gold, grain or people, and update this table.
 | ------------------ | ----------- | -------------------- | ---------- | --------------- | ----------------- | ------------------ |
 | 0                  | 0           | 0                    | 16         | 20              | 1,580             | 30%                |
 | 200                | 23          | 0.5                  | 15         | 43              | 1,560             | 34%                |
-| 400                | 41          | 10                   | 10         | 46              | 1,060             | 62%                |
-| 600                | 59          | 24                   | 6          | 45              | 640               | 66%                |
-| 1,000              | 67          | 31                   | 4          | 44              | 600               | 71%                |
+| 400                | 41          | 12                   | 10         | 44              | 1,060             | 62%                |
+| 600                | 59          | 41                   | 6          | 29              | 640               | 66%                |
+| 1,000              | 66          | 62                   | 4          | 13              | 600               | 73%                |
 
-- Every game starts with 5 gold. A gold rush earns almost nothing extra, because the gold goes on food.
+- Every game starts with 5 gold. A big gold rush leaves you poorer, because the gold goes on food.
 - This only holds for a player who always buys grain. One who lets the villages go hungry would keep more gold.
-- Weak spot: grain ships cost 4 gold however much food is missing, and the country never drops below 600 people. A player who
-  has shrunk to 600 can keep them all digging and pay for grain. Proposed fix, waiting for a yes: ships cost more the more
-  food is missing.
+- Approved and built: grain ships cost more the more food is missing. Up to 12 grain costs 4 gold, then 1 more gold for
+  every 3 grain past that (`src/rules/hunger.js`). At the old flat price of 4, keeping 600 at the mine ended with 45 gold
+  and 1,000 with 44, so a country that had shrunk to 600 people could mine for ever.
 
 ## Proposed: workers
 

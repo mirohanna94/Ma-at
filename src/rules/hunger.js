@@ -5,7 +5,13 @@ import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
 import { fitWorkers } from "./work.js";
 
+// Ships from the coast cost 4 gold for up to 12 grain, and 1 more for every 3 grain past that.
+export function grainShipsPrice(missing) {
+  return Math.max(4, Math.ceil(missing / 3));
+}
+
 export function askWhoGoesHungry(missing) {
+  const price = grainShipsPrice(missing);
   state.famR = state.reign;
   state.king.fed = 0;
   queueScene({
@@ -14,7 +20,8 @@ export function askWhoGoesHungry(missing) {
     text:
       "The stores are swept clean, Pharaoh, and we are short by " +
       missing +
-      ". Behold, cattle are left straying; there is none gathering them together. Somebody has to go without. Tell me who.",
+      ". Behold, cattle are left straying; there is none gathering them together. Somebody has to go without. Tell me who." +
+      (state.gold < price ? " The grain ships want " + price + " gold, and we don’t have it." : ""),
     opts: [
       {
         t: "The villages.",
@@ -68,13 +75,13 @@ export function askWhoGoesHungry(missing) {
           };
         },
       },
-      ...(state.gold >= 4
+      ...(state.gold >= price
         ? [
             {
               t: "Nobody. Buy grain from the coast.",
-              sub: "Costs 4 gold",
+              sub: "Costs " + price + " gold, for " + missing + " grain",
               f: () => {
-                state.gold -= 4;
+                state.gold -= price;
                 recordDeed("bought", 1);
                 doDeed("You bought grain so that nobody went hungry", { bread: 2 });
                 state.king.fed = 1;
