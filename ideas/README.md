@@ -14,8 +14,8 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [War game](war-game/)                       | Battles on a field grown out of the senet board, with spies                           | Direction approved. The rough version is waiting for a verdict                |
 | [Deeper cities](deeper-cities/)             | Each city has one thing no other can give you, and you can lose it                    | Direction approved. Months, stays and Memphis can be tried on a branch        |
 | [Events from history](events-from-history/) | 63 real situations from Egyptian writings, 8 written out                              | Proposed                                                                      |
-| [Matters](matters/)                         | What people bring to court and to you in the cities, with no end of them              | The theft is approved, and the rest follow it                                 |
-| [How people speak](how-people-speak/)       | The voice for all dialogue, what to read for tone, and what still has to be rewritten | Approved. The theft and the city visits are done                              |
+| [Matters](matters/)                         | What people bring to court and to you in the cities, with no end of them              | The theft is approved. The rest follow it, and wait for a verdict             |
+| [How people speak](how-people-speak/)       | The voice for all dialogue, what to read for tone, and what still has to be rewritten | Approved, and being carried through the game                                  |
 | [Serious workers](serious-workers/)         | People on the map look and work like those in the tomb paintings                      | In the game: `src/art/people-models.js`, `src/movement/poses.js`              |
 | [Watching the barge](watching-the-barge/)   | People come to the docks to see the barge, and the season changes slowly              | In the game: `src/movement/barge-watchers.js`, `src/text/on-the-water.js`     |
 | [Mehen](mehen/)                             | The snake game, playable                                                              | Set aside                                                                     |
@@ -31,6 +31,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
   only. A meeting goes on after a check, and doesn't end with one choice. See [How people speak](how-people-speak/).
 - The people who patrol the desert and watch over the tombs and stores are the Medjay, never police. Their leader comes to
   court but doesn't live there, and that's how the player first hears of them.
+- Blue with stars, behind a portrait, belongs to the royal family. Everybody else has a painted wall in another colour.
 - The player's wife and children mostly use neither word, so it means something when one of them does.
 - Somebody who is turning against the player quietly stops saying "Pharaoh". Nothing on screen points it out. This one is
   not built yet.

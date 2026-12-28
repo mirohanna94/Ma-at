@@ -144,7 +144,10 @@ test("you can only name somebody once you’ve heard something, and naming the r
   scene = goTo(scene, "who’s behind it");
   assert.equal(scene.opts.length, 5);
   const culprit = plot.suspects.indexOf(plot.culprit);
-  scene.opts[culprit].f().opts[0].f();
+  scene.opts[culprit]
+    .f()
+    .opts.find((option) => option.t.includes("tried"))
+    .f();
   assert.equal(plotIn(6), null);
 });
 

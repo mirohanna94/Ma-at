@@ -1,14 +1,28 @@
 // Plots in the cities. Somebody is up to something, and four people could be behind it. Each witness noticed one thing
 // about whoever it was, and one witness may be lying. Left alone, the plot goes off.
 import { newNoble } from "../rules/characters.js";
+import { hearLater, keepFace } from "../events/hear-later.js";
 import { queueScene } from "../rules/chronicle.js";
 import { clamp } from "../lib/maths.js";
 import { doDeed } from "../rules/feelings.js";
 import { pick, randInt, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
 import { CITIES } from "../text/cities.js";
-import { CAUGHT, NOTHING_NEW, PLACES, SCHEMES, SECOND_VISIT, SUSPECTS, TRAITS, WRONG } from "./plots-text.js";
-import { draw, matterStore, speaker, stranger, words } from "./tools.js";
+import {
+  AFTER_WRONG,
+  ASK_GUILTY,
+  CAUGHT,
+  NOTHING_NEW,
+  PLACES,
+  SCHEMES,
+  SECOND_VISIT,
+  SUSPECTS,
+  THANKS,
+  TOO_LATE,
+  TRAITS,
+  WRONG,
+} from "./plots-text.js";
+import { draw, fill, matterStore, speaker, stranger, words } from "./tools.js";
 
 const STARTS = 0.06; // the chance in a month that a plot begins somewhere: less than one a year, so that peace is usual
 const AT_ONCE = 2;
@@ -110,39 +124,63 @@ export function clueAt(plot, place) {
   }
   const seen = { ...plot, people: { ...plot.people, witness: plot.people[witness] } };
   if (visit === 2) {
+    const said =
+      words(seen, "second." + !lying, SECOND_VISIT[!lying]) +
+      (lying ? "" : " " + words(plot, "nothing", NOTHING_NEW));
     return {
       who: "folk",
       mood: "calm",
-      text:
-        words(seen, "second." + !lying, SECOND_VISIT[!lying]) +
-        (lying ? "" : " " + words(plot, "nothing", NOTHING_NEW)),
+      text: place === "streets" ? said.replaceAll(", Pharaoh", "") : said,
     };
   }
   const trait = plot.saw[place];
   const yes = !!plot.looks[plot.culprit][trait] !== lying;
-  const { begins, honest, liar } = PLACES[place];
-  const first = Object.keys(plot.visits).length === 1;
+  // In the back streets nobody knows who you are, so they don't tell you what they'd tell the pharaoh.
+  const tellSigns = !plot.told && place !== "streets";
+  if (tellSigns) {
+    plot.told = 1;
+  }
   const parts = [
-    words(plot, place, begins),
-    ...(first ? [words(plot, "signs." + plot.scheme, SCHEMES[plot.scheme].signs)] : []),
+    words(plot, place, PLACES[place].begins),
+    ...(tellSigns ? [words(plot, "signs." + plot.scheme, SCHEMES[plot.scheme].signs)] : []),
     TRAITS[trait].seen[yes ? 0 : 1] + ".",
   ];
   return {
     who: whoIs(plot, witness),
     mood: "afraid",
     text: parts.join(" "),
-    opts: [
-      { t: "Thank you.", f: () => null },
-      {
-        t: "Why are you telling me?",
-        f: () => ({
-          who: whoIs(plot, witness),
-          mood: lying ? "afraid" : "calm",
-          text: lying ? liar : honest,
-        }),
-      },
-    ],
+    opts: askWitness(plot, place, ["why", "afraid"]),
   };
+}
+
+// A liar gives something away if you go on asking.
+function askWitness(plot, place, left) {
+  const { honest, liar, more, slip } = PLACES[place];
+  const lying = plot.liar === place;
+  const questions = {
+    why: { t: "Why are you telling me?", text: lying ? liar : honest },
+    afraid: { t: "Aren’t you afraid of them?", text: lying ? slip : more },
+  };
+  const who = whoIs(plot, "at" + place);
+  return [
+    ...left.map((name) => ({
+      t: questions[name].t,
+      f: () => ({
+        who,
+        mood: lying ? "afraid" : "calm",
+        text: questions[name].text,
+        opts: askWitness(
+          plot,
+          place,
+          left.filter((other) => other !== name),
+        ),
+      }),
+    })),
+    {
+      t: "Thank you. You’ve been a help.",
+      f: () => (lying ? null : { who, mood: "calm", text: words(plot, "thanks", THANKS) }),
+    },
+  ];
 }
 
 function changeCity(cityIndex, change) {
@@ -154,16 +192,35 @@ function changeCity(cityIndex, change) {
   }
 }
 
+// What is remembered of the plot when somebody comes back about it, and who comes.
+const factsOf = (plot) => ({
+  city: plot.place,
+  place: plot.parts.city,
+  culprit: nameOf(plot, plot.culprit),
+});
+const faceOf = (plot, role) =>
+  keepFace(role === "leader" ? { ...state.cities[plot.place].noble } : plot.people[role]);
+
+// The plot, with somebody in it who can be named in what is said.
+const naming = (plot, word, role) => ({ ...plot, parts: { ...plot.parts, [word]: nameOf(plot, role) } });
+
 function settleCaught(plot, choice) {
   const { did, tags, gain = {}, city = {}, text, keeps } = CAUGHT[choice];
-  const named = { ...plot, parts: { ...plot.parts, culprit: nameOf(plot, plot.culprit) } };
+  const named = naming(plot, "culprit", plot.culprit);
   const who = whoIs(plot, plot.culprit);
   for (const key in gain) {
     state[key] += gain[key];
   }
   changeCity(plot.place, city);
-  doDeed(words(named, "did", did), tags);
+  doDeed(fill(named, did), tags);
   plot.over = choice;
+  if (choice === "trial") {
+    hearLater("plot-mother", [1, 3], factsOf(plot));
+  } else if (choice === "leave") {
+    hearLater("plot-byblos", [4, 8], { ...factsOf(plot), guest: faceOf(plot, plot.culprit) });
+  } else {
+    hearLater("plot-deal", [2, 5], factsOf(plot));
+  }
   if (plot.culprit === "leader" && !keeps) {
     // The city needs somebody new, but the one leaving still has the last word.
     const last = {
@@ -184,29 +241,57 @@ export function accuse(plot, role) {
   if (role !== plot.culprit) {
     plot.accused = [...(plot.accused || []), role];
     plot.left = Math.max(1, plot.left - 2); // the guilty one hurries
-    doDeed(
-      words(
-        { ...plot, parts: { ...plot.parts, accused: nameOf(plot, role) } },
-        "wrong.did",
-        "You accused {accused}, who had done nothing",
-      ),
-      {
-        justice: -2,
-      },
-    );
+    const named = naming(plot, "accused", role);
+    doDeed(fill(named, "You accused {accused}, who had done nothing"), { justice: -2 });
     changeCity(plot.place, { you: -5, ...(role === "leader" ? { bond: -10 } : {}) });
-    return { who, mood: "hurt", text: words(plot, "wrong", WRONG) };
+    return {
+      who,
+      mood: "hurt",
+      text: words(plot, "wrong", WRONG),
+      opts: Object.entries(AFTER_WRONG).map(([choice, { t, did, tags, city, text }]) => ({
+        t,
+        f: () => {
+          doDeed(fill(named, did), tags);
+          changeCity(plot.place, city);
+          hearLater(choice === "sorry" ? "plot-sorry" : "plot-watched", [2, 5], {
+            ...factsOf(plot),
+            guest: faceOf(plot, role),
+          });
+          return { who, mood: "hurt", text };
+        },
+      })),
+    };
   }
   return {
     who,
     mood: "afraid",
     text: SCHEMES[plot.scheme].own,
-    opts: Object.keys(CAUGHT).map((choice) => ({
+    opts: askGuilty(plot, who, ["why", "helped"]),
+  };
+}
+
+// They can be asked about it before you say what will become of them.
+function askGuilty(plot, who, left) {
+  return [
+    ...left.map((name) => ({
+      t: ASK_GUILTY[name],
+      f: () => ({
+        who,
+        mood: "hurt",
+        text: fill(plot, SCHEMES[plot.scheme][name]),
+        opts: askGuilty(
+          plot,
+          who,
+          left.filter((other) => other !== name),
+        ),
+      }),
+    })),
+    ...Object.keys(CAUGHT).map((choice) => ({
       t: CAUGHT[choice].t,
       sub: CAUGHT[choice].sub || "",
       f: () => settleCaught(plot, choice),
     })),
-  };
+  ];
 }
 
 function goOff(plot) {
@@ -216,14 +301,38 @@ function goOff(plot) {
   changeCity(plot.place, city);
   plot.over = "off";
   const name = nameOf(plot, plot.culprit);
+  const named = naming(plot, "culprit", plot.culprit);
   queueScene({
     who: "vizier",
     mood: "afraid",
     text:
       words(plot, "off", off) +
       ((plot.accused || []).length
-        ? " It was " + name + " all along."
-        : " They’re saying that it was " + name + "."),
+        ? " It was " + name + " who did it, and it wasn’t anybody that we’d accused."
+        : " Everybody there says that it was " + name + " who did it."),
+    opts: Object.entries(TOO_LATE).map(
+      ([choice, { t, sub = "", cost: price = {}, did, tags, city: change, text }]) => ({
+        t: fill(named, t),
+        sub,
+        ok: () => Object.keys(price).every((key) => state[key] >= price[key]),
+        f: () => {
+          for (const key in price) {
+            state[key] -= price[key];
+          }
+          doDeed(fill(named, did), tags);
+          changeCity(plot.place, change);
+          if (choice === "seize") {
+            hearLater("plot-mother", [1, 3], factsOf(plot));
+          } else if (plot.culprit !== "leader") {
+            hearLater(choice === "mend" ? "plot-mended" : "plot-nothing", [2, 5], factsOf(plot));
+          }
+          if (choice === "seize" && plot.culprit === "leader" && !state.cities[plot.place].dead) {
+            newNoble(plot.place);
+          }
+          return { who: "vizier", mood: "calm", text: fill(named, text) };
+        },
+      }),
+    ),
   });
 }
 

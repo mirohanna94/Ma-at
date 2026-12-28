@@ -1,5 +1,6 @@
 // The dialog where people speak and you choose an answer.
 import { drawFace } from "../art/faces.js";
+import { groundFor } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
 import { sound } from "../sound/music.js";
 import { refreshHud } from "./hud.js";
@@ -60,6 +61,7 @@ async function fillDialog(scene) {
   byId("dlg").hidden = false;
   const person = personFor(scene.who) || personFor("vizier");
   byId("pic").innerHTML = drawFace(person.look, scene.mood);
+  byId("pic").dataset.ground = groundFor(scene.who, person.n);
   byId("nm").textContent = person.n;
   byId("nm").append(make("small", "", person.r + (person.nick ? ", “" + person.nick + "”" : "")));
   byId("txt").textContent = scene.kind === "crown" ? scene.text : say(scene.text);

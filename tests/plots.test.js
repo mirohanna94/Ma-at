@@ -68,17 +68,40 @@ test("every scene has words and a face, and saves survive", () => {
       const scene = clueAt(plot, place);
       assert.doesNotMatch(scene.text, /[{}]|undefined/);
       assert.ok(findPerson(scene.who).n);
-      assert.ok(scene.opts[1].f().text);
+      for (let next = scene; next.opts && next.opts.length > 1; next = next.opts[0].f()) {
+        assert.ok(next.text && next.opts[1].t);
+      }
     }
     for (const { id, who } of suspects(plot)) {
       assert.ok(who.startsWith("noble") || findPerson(who).n);
       if (id !== plot.culprit) {
-        assert.equal(accuse(plot, id).opts, undefined);
+        const wrong = accuse(plot, id);
+        assert.doesNotMatch(wrong.opts[count % 2].f().text, /[{}]|undefined/);
       }
     }
-    const scene = accuse(plot, plot.culprit).opts[count % 3].f();
+    let caught = accuse(plot, plot.culprit);
+    for (let asked = 0; asked < 2; asked++) {
+      caught = caught.opts[0].f();
+      assert.doesNotMatch(caught.text, /[{}]|undefined/);
+    }
+    assert.equal(caught.opts.length, 3);
+    const scene = caught.opts[count % 3].f();
     assert.ok(scene.who.startsWith("noble") || findPerson(scene.who).n);
     assert.equal(plotIn(count % 9), null);
+  }
+});
+
+test("nobody in the back streets knows that you are the pharaoh", () => {
+  for (let count = 0; count < 60; count++) {
+    const plot = startPlot(count % 9);
+    for (let visits = 0; visits < 2; visits++) {
+      const scene = clueAt(plot, "streets");
+      assert.doesNotMatch(scene.text, /pharaoh/i);
+      for (const option of scene.opts || []) {
+        assert.doesNotMatch((option.f() || { text: "" }).text, /pharaoh/i);
+      }
+    }
+    plot.over = "done";
   }
 });
 
@@ -88,7 +111,9 @@ test("a guilty leader who is tried is replaced", () => {
     plot = startPlot(3);
   } while (plot.culprit !== "leader");
   const before = now().cities[3].noble.n;
-  accuse(plot, "leader").opts[0].f();
+  accuse(plot, "leader")
+    .opts.find((option) => option.t.includes("tried"))
+    .f();
   assert.notEqual(now().cities[3].noble.n, before);
 });
 
@@ -98,7 +123,22 @@ test("left alone, a plot goes off", () => {
     mattersPassMonth();
   }
   assert.equal(plot.over, "off");
-  assert.ok(now().q.some((scene) => scene.text.includes("It was") || scene.text.includes("it was")));
+  assert.ok(now().q.some((scene) => scene.text.includes("who did it") && scene.opts.length === 3));
+});
+
+test("when it is too late, there is still something to answer", () => {
+  for (let count = 0; count < 45; count++) {
+    now().q = [];
+    now().gold = 5;
+    now().later = undefined; // so that nobody else speaks first
+    const plot = startPlot(count % 9);
+    plot.left = 1;
+    mattersPassMonth();
+    const scene = now().q.find((item) => item.text.includes("who did it"));
+    const option = scene.opts[count % 3];
+    assert.ok(option.ok());
+    assert.doesNotMatch(option.t + option.f().text, /[{}]|undefined/);
+  }
 });
 
 test("most months have no plot in any one city", () => {
