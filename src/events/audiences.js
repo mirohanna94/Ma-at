@@ -19,12 +19,15 @@ import { newHolder, sendAwayOption } from "../rules/characters.js";
 import { monthAtCourt } from "../rules/court-month.js";
 import { mattersPassMonth } from "../matters/matters.js";
 import { inTheirNames } from "../rules/people-names.js";
+import { askAboutTheDoor } from "../rules/plotters.js";
+import { withQuestions } from "../rules/questions.js";
 import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { tasterOptions } from "../rules/taster.js";
 import { monthsLeft, spendWholeSeason, spendMonth } from "../rules/time.js";
 import { visitTrader } from "../rules/trade.js";
+import { watchTurnedPriest } from "../rules/turned.js";
 import { enemyStrength, planWar } from "../rules/war.js";
 import { forecastHarvest, grainEaten } from "../rules/work.js";
 import { CITIES } from "../text/cities.js";
@@ -781,6 +784,10 @@ export function visit(who) {
               opts: whatToDo(faction),
             };
           }
+          const found = faction === "priests" && watchTurnedPriest();
+          if (found) {
+            return found;
+          }
           return {
             mood: "calm",
             text:
@@ -1081,7 +1088,7 @@ function seize(faction) {
 function whatToDo(faction) {
   const plotters = state.fac[faction];
   const who = faction === "family" ? "whoever it is" : COURT[FACTION_LEADER[faction]].n;
-  return [
+  const opts = [
     ask(
       "How many people know about this?",
       plotters.plot > 45
@@ -1109,4 +1116,5 @@ function whatToDo(faction) {
     { t: "Seize " + who + " tonight.", f: () => seize(faction) },
     enough("Say nothing to anybody for now."),
   ];
+  return withQuestions({ who: "eyes", asks: [askAboutTheDoor(faction)], opts }).opts;
 }

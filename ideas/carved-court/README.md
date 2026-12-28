@@ -17,8 +17,18 @@ Asked for on 2026-12-28: the court menu should look like a stone carving, with t
 
 The code is in `src/ui/court-wall.js` and `src/text/court-wall.js`.
 
-## Proposed: the faces in the dialogs carved as well
+The wall has been liked, but not yet put in the live game.
 
-`one-face-five-moods.jpg` shows the vizier in all five moods, as he is now and carved. The paint stays on, because the
-player reads people by their faces, and the colour behind each person stays too. It is done with a light on top of the
-drawing, so it works for every face the game makes up. It isn't in the game or on the branch yet.
+## The faces in the dialogs, carved as well
+
+Built on the same branch, waiting for a verdict. `one-face-five-moods.jpg` was the first try, and `faces-in-stone.jpg` is
+how they look now.
+
+- The paint stays on, because the player reads people by their faces. The carving is a filter over the drawing, so it works
+  for every face the game makes up (`src/art/carved-face.js`).
+- Asked for on 2026-12-28: the stone behind them shouldn't be the same each time. Everybody now has their own part of the
+  stone, so the cracks and joints fall in different places, and it moves to a new part each season.
+- Some people are in front of plain stone (limestone, sandstone, green stone, alabaster, red or grey granite), some in
+  front of bare blocks, and some in front of painted blocks. Who has which is in `src/art/grounds.js`. Blue paint still
+  belongs to the royal family.
+- The plain stones are made by `tools/carve-walls/stones.py` from noise. They aren't photographs.

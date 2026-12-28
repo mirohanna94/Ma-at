@@ -6,7 +6,7 @@
 //   wealth    the rich keep their share old       it is done as it always was kin     the king looks after his own
 //
 // These are the people as a whole, and officials in games saved before everyone had a character of their own. Everybody
-// else gets their cares from who they are: see text/characters.js.
+// else gets their cares from their sliders: see rules/sliders.js.
 
 export const CARES = {
   priests: { gods: 3, old: 2, soldiers: -1 },
@@ -16,17 +16,18 @@ export const CARES = {
   folk: { bread: 3, justice: 2, mercy: 1, gods: 1 },
 };
 
-// The first leaders of the cities, by city id. Later ones are rolled like everyone else.
-export const NOBLE_CARES = {
-  bub: { wealth: 2, kin: 2, gods: 1 },
-  mem: { old: 3, wealth: 1, justice: -1 },
-  her: { justice: 3, bread: 1, truth: 1 },
-  hrm: { truth: 2, justice: 2, mercy: 1, soldiers: -1 },
-  wst: { wealth: 2, gods: 1, soldiers: -1 },
-  sai: { wealth: 3, soldiers: -1, truth: -1 },
-  abd: { gods: 3, mercy: 1, old: 1 },
-  edf: { old: 2, soldiers: 2, wealth: 1 },
-  ele: { truth: 2, mercy: 1, wealth: 1 },
+// The first leaders of the cities, by city id. Later ones are rolled like everyone else. Each has the five sliders, from
+// 0 to 3: brave to timid, gentle to harsh, devout to doubting, generous to grasping, open to guarded.
+export const NOBLE_SLIDERS = {
+  bub: [2, 1, 1, 2, 3],
+  mem: [2, 3, 2, 2, 2],
+  her: [1, 2, 2, 1, 0],
+  hrm: [3, 1, 2, 0, 0],
+  wst: [2, 2, 1, 2, 2],
+  sai: [2, 2, 2, 3, 3],
+  abd: [2, 1, 0, 1, 1],
+  edf: [0, 3, 1, 2, 2],
+  ele: [1, 1, 2, 1, 1],
 };
 
 // How much of a deed stays with someone from one season to the next: kindness first, then hurt.

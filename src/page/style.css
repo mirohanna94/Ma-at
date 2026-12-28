@@ -1167,7 +1167,8 @@ h1 {
   border: 4px solid #c9912a;
   border-radius: 3px;
 }
-/* Behind each person: a night sky for the royal family, and a painted wall with a border of blocks for the rest. */
+/* Behind each person: painted blocks of stone with a painted border, or bare stone. The royal family has a night sky.
+   --piece runs from 0 to 1 and picks the part of the stone, so the cracks and joints fall in a new place each time. */
 #pic[data-ground] {
   --border: repeating-linear-gradient(
     90deg,
@@ -1180,21 +1181,42 @@ h1 {
     #17120f 32px 34px,
     #e9d9b0 34px 40px
   );
+  --stone: var(--wall);
+  --stonesize: 560px;
+  --onface: 0.3;
+  --stonelight: brightness(1.4) saturate(0.4);
+  --pieceat: calc(var(--piece, 0) * -1700px) calc(var(--piece, 0) * -4300px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding-top: 20px;
   background:
     linear-gradient(#17120f, #17120f) 0 9px / 100% 2px no-repeat,
     var(--border) 0 0 / 40px 9px repeat-x,
     var(--ground);
 }
+/* The stone itself, and then a little of it again on top of the paint of the face. */
+#pic[data-ground]::before,
+#pic[data-ground]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--stone) var(--pieceat) / var(--stonesize);
+  filter: var(--stonelight);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+#pic[data-ground]::after {
+  z-index: 1;
+  opacity: var(--onface);
+}
 #pic[data-ground="royal"] {
   padding-top: 12px;
-  background: #24407c var(--stars);
+  background: #2b4b8f var(--stars);
 }
 #pic[data-ground="gold"] {
   --ground: #d6a344;
-}
-#pic[data-ground="red"] {
-  --ground: #a8472f;
 }
 #pic[data-ground="green"] {
   --ground: #6d9a7c;
@@ -1202,20 +1224,60 @@ h1 {
 #pic[data-ground="teal"] {
   --ground: #3f8583;
 }
-#pic[data-ground="dusk"] {
-  --ground: #86707c;
-}
 #pic[data-ground="reed"] {
   --ground: #a9ab74;
 }
 #pic[data-ground="clay"] {
   --ground: #cf9468;
 }
-#pic[data-ground="lime"] {
-  --ground: #ddd2b6;
-}
 #pic[data-ground="rose"] {
   --ground: #d8aa94;
+}
+#pic:is(
+  [data-ground="blocks"],
+  [data-ground="limestone"],
+  [data-ground="sandstone"],
+  [data-ground="greenstone"],
+  [data-ground="alabaster"],
+  [data-ground="redgranite"],
+  [data-ground="greygranite"]
+) {
+  --stone: url("./images/stone-grain.webp");
+  --stonesize: 300px;
+  --stonelight: none;
+  padding-top: 12px;
+  background: var(--ground);
+}
+#pic[data-ground="blocks"] {
+  --ground: #f3e2bd;
+  --stone: var(--wall);
+  --stonesize: 480px;
+  --stonelight: brightness(1.25) saturate(0.6);
+}
+#pic[data-ground="limestone"] {
+  --ground: #f0e6cf;
+}
+#pic[data-ground="sandstone"] {
+  --ground: #dca763;
+}
+#pic[data-ground="greenstone"] {
+  --ground: #7f937c;
+}
+#pic[data-ground="alabaster"] {
+  --ground: #fbe9c0;
+  --stone: url("./images/stone-alabaster.webp");
+}
+#pic[data-ground="redgranite"] {
+  --ground: #dc8468;
+  --stone: url("./images/stone-granite.webp");
+  --stonesize: 170px;
+  --onface: 0.16;
+}
+#pic[data-ground="greygranite"] {
+  --ground: #a9a29c;
+  --stone: url("./images/stone-granite.webp");
+  --stonesize: 170px;
+  --onface: 0.16;
 }
 #suns i,
 #suns i.used {
