@@ -74,6 +74,31 @@ out of the work by itself, and once a year you can turn one town in a new direct
 Good to know: reigns in the test games lasted about five years, so children have to grow up in about two years for a
 pharaoh to see it. Today it is four.
 
+### What you do every season
+
+Placing people goes away completely. Instead you give the country one big order each season, and the towns carry it out. A town that is good at the work does it faster.
+
+You never wait years for something to happen, for three reasons:
+
+- **Towns start out good at something.** On the first day Memphis already has masons, Elephantine has quarrymen and Sais has good farmers.
+- **An order pays off the same season.** You see the stone, the grain or the wall right away.
+- **A different town's children grow up each year.** They need about two years, and the towns take turns.
+
+The first two years could go like this:
+
+| Season           | Your order                | What happens                                                                                                            |
+| ---------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Year 1, flood    | Bring stone for a temple  | Elephantine is good at this, so the boats come back full. Sais's children are old enough to learn, and you choose boats |
+| Year 1, planting | Plant as much as you can  | A bigger harvest is coming, but the temple waits                                                                        |
+| Year 1, harvest  | Build                     | Memphis raises the walls, and some grain is left in the fields                                                          |
+| Year 2, flood    | Mend the canals           | Children who started before your reign come of age at Memphis. You choose for the next town                             |
+| Year 2, planting | Send men to the gold mine | Gold comes in, some men die, and their town remembers                                                                   |
+| Year 2, harvest  | Bring in every last sack  | The store is full, and at the next flood Sais has its first boat crew                                                   |
+
+You influence a town in three ways: what you choose for its children, which orders you keep giving it, and how you treat it. A town that keeps doing a job gets better at it. One that goes hungry or loses people in a war gets worse.
+
+This answers a worry that the first years would be empty and then move in long cycles. It is not approved yet.
+
 ### Two more examples
 
 Liked, together with Memphis. None of the three is approved for building yet.
