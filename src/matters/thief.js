@@ -1,73 +1,166 @@
-// "This one's stealing." Somebody accuses somebody of taking something from the stores. They may be right.
+// "This one's stealing." Somebody accuses somebody of taking something from the stores, and it's for the pharaoh to find
+// out whether it's so. Every answer leaves more to ask, until the pharaoh gives judgement. The words are in
+// thief-text.js. What anybody says depends on what is true and on what kind of person they are.
 import { pick, random } from "../rules/random.js";
+import * as say from "./thief-text.js";
 import { draw, stranger } from "./tools.js";
 
-const GOODS = [
-  {
-    goods: "bread",
-    much: "two loaves a day",
-    store: "the bakery",
-    sign: "There are crumbs in {his:thief} sleeves",
+const SHORT = ["greedy", "hungry", "framed", "other"]; // the cases in which something really is missing
+const GUILTY = {
+  greedy: "accused",
+  hungry: "accused",
+  framed: "caller",
+  other: "fellow",
+  miscount: "nobody",
+  spite: "nobody",
+};
+
+const nature = () => ({ brave: random() < 0.5 ? 1 : 0, open: random() < 0.5 ? 1 : 0 });
+const manner = ({ brave, open }) => (open ? (brave ? "argues" : "babbles") : brave ? "stands" : "looksDown");
+const isShort = (matter) => SHORT.includes(matter.truth);
+
+// A guilty person has their own words, and everybody innocent shares the same ones.
+const heartOf = (matter) => (["greedy", "hungry"].includes(matter.truth) ? matter.truth : "innocent");
+
+// What the pharaoh has asked and found out so far, kept with the matter.
+const learned = (matter) => (matter.learned = matter.learned || {});
+
+function nowKnown(matter, more = {}) {
+  Object.assign(
+    learned(matter),
+    { culprit: GUILTY[matter.truth], hungry: matter.truth === "hungry" ? 1 : 0 },
+    more,
+  );
+}
+
+// Everything that can be asked at this point. `tell` makes a scene from a line, and goes on to what can be asked next.
+const QUESTIONS = {
+  hear: {
+    t: "{accused}, what do you say to this?",
+    when: ({ counted, culprit }) => !counted && !culprit,
+    ask(matter, tell) {
+      const how = manner(matter.people.accused);
+      const answer = () => {
+        if (matter.truth === "hungry") {
+          nowKnown(matter);
+        }
+        return tell(
+          "accused",
+          "hear." + how + "." + heartOf(matter),
+          say.HEARD[how][heartOf(matter)],
+          "afraid",
+        );
+      };
+      // Some people wait to be asked, and an honest one can look guilty while they do.
+      return matter.people.accused.open
+        ? answer()
+        : {
+            ...tell("vizier", "silent." + how, say.SILENT[how]),
+            opts: [{ name: "hear", t: "I’m asking you myself, {accused}. Did you take it?", f: answer }],
+          };
+    },
   },
-  { goods: "beer", much: "a jar a night", store: "the brewery", sign: "{He:thief} sings all the way home" },
-  {
-    goods: "linen",
-    much: "a sheet a week",
-    store: "the weaving room",
-    sign: "{His:thief} donkey has curtains",
+  how: {
+    t: "{caller}, how do you know that it was {accused}?",
+    when: ({ counted, culprit }) => !counted && !culprit,
+    ask: (matter, tell) => tell("caller", "how." + matter.truth, say.HOW[matter.truth]),
   },
-  { goods: "honey", much: "a pot a month", store: "the honey store", sign: "Bees follow {him:thief}" },
-  {
-    goods: "lamp oil",
-    much: "a jug a week",
-    store: "the lamp room",
-    sign: "{His:thief} house is lit up all night. You can see it from the river",
+  count: {
+    t: "Have the {goods} counted again, while we all wait.",
+    when: ({ watched, culprit }) => !watched && !culprit,
+    ask(matter, tell) {
+      learned(matter).counted = isShort(matter) ? "short" : "right";
+      if (!isShort(matter)) {
+        nowKnown(matter);
+      }
+      return tell("vizier", "count." + learned(matter).counted, say.COUNT[learned(matter).counted]);
+    },
   },
-  { goods: "copper", much: "a chisel a week", store: "the workshop", sign: "{He:thief} clinks" },
-  { goods: "goose fat", much: "a jar a week", store: "the kitchen", sign: "{He:thief} shines" },
-  {
-    goods: "salt fish",
-    much: "a basket a week",
-    store: "the smokehouse",
-    sign: "Cats wait outside {his:thief} door",
+  forward: {
+    t: "Does anybody here know more than I’ve been told?",
+    when: ({ counted, culprit }) => counted === "short" && !culprit,
+    ask(matter, tell) {
+      const { fellow } = matter.people;
+      if (matter.truth === "other" && !fellow.brave) {
+        return {
+          ...tell("vizier", "hides", say.HIDES),
+          opts: [
+            {
+              name: "forward",
+              t: "{fellow}, come and stand where I can see you.",
+              f: () => {
+                nowKnown(matter);
+                return tell("fellow", "forward.other", say.FORWARD.other, "afraid");
+              },
+            },
+          ],
+        };
+      }
+      nowKnown(matter);
+      return tell("fellow", "forward." + matter.truth, say.FORWARD[matter.truth], "afraid");
+    },
   },
-  {
-    goods: "papyrus",
-    much: "a roll a week",
-    store: "the scribes’ room",
-    sign: "{He:thief} wraps onions in last year’s taxes",
+  press: {
+    t: "Some of it is gone, {accused}. What do you know about that?",
+    when: ({ counted, culprit }) => counted === "short" && !culprit,
+    ask(matter, tell) {
+      const brave = matter.people.accused.brave ? "brave" : "timid";
+      if (matter.truth === "hungry" || (matter.truth === "greedy" && brave === "timid")) {
+        nowKnown(matter);
+      }
+      const lines = say.PRESSED[matter.truth];
+      return tell("accused", "press." + matter.truth + brave, lines[brave] || lines, "afraid");
+    },
   },
-  {
-    goods: "incense",
-    much: "a pinch a day",
-    store: "the temple store",
-    sign: "{He:thief} smells like a god",
+  keys: {
+    t: "{caller}, who else goes in there?",
+    when: ({ counted, culprit }) => counted === "short" && !culprit,
+    ask: (matter, tell) => tell("caller", "keys." + matter.truth, say.KEYS[matter.truth], "afraid"),
   },
-  {
-    goods: "firewood",
-    much: "a bundle a night",
-    store: "the wood yard",
-    sign: "It’s the only warm house in the street",
+  why: {
+    t: "Nothing is missing, {caller}. Why did you say that it was?",
+    when: ({ culprit, evaded, told }) => culprit === "nobody" && (!evaded || told),
+    ask(matter, tell) {
+      if (matter.truth === "miscount") {
+        return tell("caller", "why", say.WHY.miscount, "afraid");
+      }
+      if (matter.people.caller.open || learned(matter).told) {
+        return tell("caller", "why", "{admits}", "afraid");
+      }
+      learned(matter).evaded = 1;
+      learned(matter).why = 0; // it can be asked again, once you've heard the other side
+      return tell("caller", "why", say.WHY.evades, "afraid");
+    },
   },
-  {
-    goods: "barley",
-    much: "a sack a month",
-    store: "the granary",
-    sign: "{His:thief} chickens can hardly walk",
+  told: {
+    t: "{accused}, why would {caller} say this about you?",
+    when: ({ culprit }) => culprit === "nobody" || culprit === "caller",
+    ask: (matter, tell) => tell("accused", "told." + matter.truth, say.TOLD[matter.truth]),
   },
-];
-const CALLERS = ["Keeps the stores", "Counts things", "Guards the stores at night", "Works the same shift"];
-const JOBS = ["Carries for the stores", "Sweeps the stores", "Holds the second key", "Loads the donkeys"];
-const MOUTHS = [
-  { who: "mother", kept: "{his:thief} mother", at: "An old woman is at the gate" },
-  { who: "children", kept: "the five children next door", at: "There are five children at the gate" },
-  {
-    who: "soldier",
-    kept: "an old soldier with one leg",
-    at: "There’s an old soldier at the gate, with one leg",
+};
+
+// Once it's clear who did it, there's still something to ask them.
+const LAST_WORDS = {
+  accused: {
+    who: "accused",
+    t: ({ hungry }) =>
+      hungry ? "Why didn’t you come to me and ask?" : "What did you do with it, {accused}?",
   },
-  { who: "sister", kept: "{his:thief} sister and her twins", at: "A woman with twins is at the gate" },
-];
+  caller: { who: "caller", t: () => "And what do you say now, {caller}?" },
+  fellow: { who: "accused", t: () => "{accused}, why didn’t you tell me that it was {fellow}?" },
+};
+QUESTIONS.last = {
+  t: (known) => LAST_WORDS[known.culprit].t(known),
+  when: ({ culprit }) => culprit in LAST_WORDS,
+  ask: (matter, tell) =>
+    tell(LAST_WORDS[learned(matter).culprit].who, "last." + matter.truth, say.LAST[matter.truth], "afraid"),
+};
+
+const HARSH = ["soldier", "oldfashioned"];
+const SLY = ["slimy", "climber"];
+
+const questionsLeft = (matter) =>
+  Object.keys(QUESTIONS).filter((name) => !learned(matter)[name] && QUESTIONS[name].when(learned(matter)));
 
 export const thief = {
   id: "thief",
@@ -75,134 +168,173 @@ export const thief = {
   title: "{caller}, about missing {goods}",
 
   make() {
-    const mouth = pick(MOUTHS);
+    const goods = draw("thief.goods", say.GOODS);
     return {
-      truth: { greedy: 5, hungry: 3, framed: 2, nobody: 2, ordered: 1 },
-      people: { caller: stranger(pick(CALLERS)), thief: stranger(pick(JOBS)) },
-      parts: { ...draw("thief.goods", GOODS), kept: mouth.kept, atGate: mouth.at },
+      truth: { greedy: 4, hungry: 3, framed: 3, other: 3, miscount: 2, spite: 3 },
+      people: {
+        caller: { ...stranger(pick(say.CALLERS)), ...nature() },
+        accused: { ...stranger(pick(say.ACCUSED)), ...nature() },
+        fellow: { ...stranger(pick(say.FELLOWS)), ...nature() },
+      },
+      parts: {
+        ...draw("thief.mouths", say.MOUTHS),
+        ...draw("thief.grudges", say.GRUDGES),
+        ...goods,
+        use: goods.food ? "It goes to {mine}" : "I exchange it for bread, and the bread goes to {mine}",
+      },
     };
   },
 
-  open: {
-    who: "caller",
-    mood: "angry",
-    text: [
-      "This one’s stealing, Pharaoh. {thief}. {Much} of {goods}, gone. {Sign}. Get rid of {him:thief}.",
-      "I don’t like to say it, Pharaoh, so I’ll say it quickly. {thief}’s taking the {goods}. {Sign}.",
-      "I’ve counted the {goods} three times, and I count well. We’re short {much}. It’s {thief}. {Sign}.",
-      "Everybody at {store} knows, Pharaoh. I’m only the one who’s walked here. It’s {thief}. {Sign}.",
-      "{Much}. That’s what {thief} takes, Pharaoh. I wouldn’t mind, but {he:thief} says good morning to me while {he:thief} does it.",
-    ],
+  open: { who: "caller", mood: "angry", text: say.OPENING },
+
+  // The whole hearing. `table` gives { tell, settle, again }, and every scene leads on until the pharaoh gives judgement.
+  hearing(matter, table) {
+    const next = () => [
+      ...questionsLeft(matter).map((name) => ({
+        name,
+        t: typeof QUESTIONS[name].t === "function" ? QUESTIONS[name].t(learned(matter)) : QUESTIONS[name].t,
+        f: () => {
+          learned(matter)[name] = learned(matter)[name] || 1;
+          return QUESTIONS[name].ask(matter, tell);
+        },
+      })),
+      ...(learned(matter).culprit || learned(matter).watched
+        ? []
+        : [
+            {
+              name: "watch",
+              t: "Let nobody go. Have {store} watched, and come back to me in a month.",
+              f: watch,
+            },
+          ]),
+      { name: "judge", t: "I’m ready to decide.", f: judge },
+    ];
+    const tell = (who, key, text, mood = "calm") => ({ ...table.tell(who, key, text, mood), opts: next() });
+
+    function watch() {
+      table.again("watch", [1, 1]);
+      return table.tell("vizier", "watch", say.WATCH);
+    }
+
+    function judge() {
+      const { culprit, hungry, counted } = learned(matter);
+      const ways = [
+        "sack",
+        ...(culprit && culprit !== "accused" ? [] : ["payback"]),
+        ...(hungry ? ["feed"] : []),
+        ...(culprit === "fellow" ? ["fellowPays", "fellowGoes"] : []),
+        ...(culprit === "nobody" ? ["sorry"] : []),
+        ...(culprit === "accused" || (!culprit && !counted) ? [] : ["turn"]),
+        "leave",
+      ];
+      return {
+        ...table.tell("vizier", "judge." + (culprit || counted), say.JUDGE[culprit || counted || "nothing"]),
+        opts: ways.map((way) => ({ way, f: () => (way === "sack" ? sendAway() : table.settle(way)) })),
+      };
+    }
+
+    // Sent away without a word being asked, they ask to be heard.
+    function sendAway() {
+      const { culprit, counted, hear, how } = learned(matter);
+      if (culprit || counted || hear || how) {
+        return table.settle("sack");
+      }
+      learned(matter).how = 1;
+      return {
+        ...table.tell(
+          "accused",
+          "unheard",
+          say.UNHEARD[matter.people.accused.brave ? "brave" : "timid"],
+          "hurt",
+        ),
+        opts: [
+          { name: "hear", t: "Then I’ll hear you.", f: () => QUESTIONS.hear.ask(matter, tell) },
+          { way: "sack", t: "I’ve decided. Go.", f: () => table.settle("sack") },
+        ],
+      };
+    }
+
+    if (matter.watching) {
+      matter.watching = 0;
+      nowKnown(matter, { watched: 1, how: 1 });
+      return tell("vizier", "watched." + matter.truth, say.WATCHED[matter.truth]);
+    }
+    return { ...table.tell("caller", "", matter.text, "angry"), opts: next() };
   },
 
-  looks: {
-    hear: {
-      t: "Bring {thief} here.",
-      who: "thief",
-      // A greedy thief sometimes says just what an honest person would.
-      as: (truth) => (truth === "greedy" && random() < 0.35 ? pick(["framed", "nobody"]) : truth),
-      text: {
-        greedy: [
-          "It wasn’t me, Pharaoh. And I was only holding it.",
-          "Stealing? I’d call it looking after it, Pharaoh. Somewhere else.",
-          "I’ve got an explanation, Pharaoh. I haven’t got it with me.",
-        ],
-        hungry: [
-          "Yes. ... It’s for {kept}. I didn’t know who to ask, so I didn’t ask.",
-          "It was me, Pharaoh. I don’t eat it. It’s {kept}. Somebody had to.",
-          "No, Pharaoh. ... Yes. ... Do you have to tell {kept}?",
-        ],
-        framed: [
-          "I’ve never taken so much as an onion, Pharaoh. Ask {caller} what’s under {his:caller} floor.",
-          "Me? I’m the one who told {caller} that it was going missing.",
-          "{caller} said that? {He:caller} borrowed my key on the feast day. I thought it was odd.",
-        ],
-        nobody: [
-          "I don’t know what to say, Pharaoh. I didn’t take it. I don’t think that anybody did.",
-          "I’ve watched {caller} count, Pharaoh. {He:caller} stops to talk, and then {he:caller} starts again from a different number.",
-        ],
-        ordered: [
-          "I was told not to say, Pharaoh. So I’m not saying. It was somebody with a very nice robe.",
-          "I carry it where I’m sent. I thought you knew. ... You didn’t know.",
-        ],
-      },
-      mood: { greedy: "afraid", hungry: "hurt", framed: "angry", nobody: "hurt", ordered: "afraid" },
-    },
-    count: {
-      t: "Count it again. I’ll watch.",
-      who: "vizier",
-      mood: "calm",
-      as: (truth) => (random() < 0.2 ? "unsure" : truth),
-      text: {
-        greedy: "It’s short, Pharaoh. {Much}, as {caller} said. The rest is dust, and one very fat mouse.",
-        hungry:
-          "It’s short, Pharaoh. {Much}. Whoever it is takes the oldest first, and leaves the place tidy.",
-        framed: "It’s short, Pharaoh. But only on the days that {caller} has the key.",
-        nobody: "It’s all here, Pharaoh. {caller}’s been counting with the wrong measure since the flood.",
-        ordered:
-          "It’s short, Pharaoh, and it’s been signed for. The name’s been scratched out, quite neatly.",
-        unsure: "It’s short, or it isn’t. The mice have eaten the list, Pharaoh. They started at the total.",
-      },
-    },
+  // What somebody at court would do about it, going by what has come out so far. Somebody sly says what suits them.
+  advice(matter, kind) {
+    const { culprit, hungry, counted } = learned(matter);
+    const stage = hungry ? "hungry" : culprit || counted || "nothing";
+    const side = HARSH.includes(kind) ? "harsh" : SLY.includes(kind) ? "sly" : "kind";
+    const [way, text] = say.ADVICE[stage][side];
+    return { key: "advice." + stage + side, way, text };
   },
 
   ways: {
     sack: {
-      t: "Get rid of {him:thief}.",
+      t: "Send {accused} away.",
       style: "harsh",
-      did: "You sent {thief} away for stealing {goods}",
+      did: "You sent {accused} away over missing {goods}",
       tags: { justice: 1, mercy: -1 },
-      reply: {
-        who: "caller",
-        mood: "pleased",
-        text: [
-          "Done, Pharaoh. {He:thief}’s gone. {He:thief} asked if {he:thief} could keep the apron.",
-          "Good. ... It’ll be quiet at {store}. {He:thief} did all the talking.",
-          "Thank you, Pharaoh. I’ll need somebody to carry things now. I hadn’t thought of that.",
-        ],
-      },
+      reply: (matter) => ({
+        who: "accused",
+        mood: "hurt",
+        text: say.SENT[heartOf(matter)][matter.people.accused.brave ? "brave" : "timid"],
+      }),
     },
     payback: {
-      t: "{He:thief} stays, and {he:thief} pays it back.",
+      t: "{accused} keeps the work, and pays back what is missing.",
       style: "fair",
-      did: "You let {thief} pay back what was taken",
+      did: "You had {accused} pay back the missing {goods}",
       tags: { justice: 1, mercy: 1 },
-      reply: {
-        who: "caller",
-        mood: "calm",
-        text: [
-          "Out of {his:thief} wages? That’ll take till the next pharaoh. ... Not that there’ll be one.",
-          "Yes, Pharaoh. I’ll keep a list. I like a list.",
-        ],
-      },
+      reply: (matter) => ({ who: "accused", mood: "calm", text: say.PAYS[heartOf(matter)] }),
     },
-    forgive: {
-      t: "Leave {him:thief} be.",
-      style: "kind",
-      did: "You let {thief} off for stealing {goods}",
-      tags: { mercy: 1, justice: -1 },
-      reply: {
-        who: "caller",
-        mood: "hurt",
-        text: [
-          "Leave {him:thief} be. Yes, Pharaoh. And if everybody else wants some {goods}?",
-          "Then I’ll stop counting, Pharaoh. It only upsets me.",
-        ],
-      },
+    feed: {
+      t: "I’ll feed {kept} myself, and {accused} will take nothing more.",
+      cost: { grain: 1 },
+      did: "You fed the people that {accused} had been stealing for",
+      tags: { bread: 2, mercy: 2 },
+      reply: () => ({ who: "accused", mood: "pleased", text: say.FED }),
+    },
+    fellowPays: {
+      t: "{fellow} will pay it back, and that will be the end of it.",
+      did: "You let {fellow} pay back the missing {goods}",
+      tags: { justice: 1, mercy: 1 },
+      reply: () => ({ who: "fellow", mood: "calm", text: say.FELLOW.pays }),
+    },
+    fellowGoes: {
+      t: "Send {fellow} away.",
+      did: "You sent {fellow} away for taking {goods}",
+      tags: { justice: 2, mercy: -1 },
+      reply: () => ({ who: "fellow", mood: "hurt", text: say.FELLOW.goes }),
+    },
+    sorry: {
+      t: "{caller} will tell everybody that it wasn’t true.",
+      did: "You had {caller} clear {accused}’s name",
+      tags: { truth: 2, justice: 1 },
+      reply: (matter) => ({ who: "caller", mood: "hurt", text: say.SORRY[matter.truth] }),
     },
     turn: {
-      t: "I think it’s you, {caller}.",
-      style: "suspicious",
-      did: "You accused {caller}, who came to report a thief",
-      tags: { truth: 1, justice: -1 },
-      reply: {
+      t: "It’s {caller} who will go.",
+      did: "You sent away {caller}, who had come to report a thief",
+      tags: { truth: 1, justice: 1 },
+      reply: (matter) => ({
         who: "caller",
-        mood: { framed: "afraid", any: "angry" },
-        text: {
-          framed: "Me? ... Who told you about the floor?",
-          any: "Me? I walked here! In the sun! ... I’ll get my things.",
-        },
-      },
+        mood: "angry",
+        text: say.TURNED[matter.truth] || say.TURNED.any,
+      }),
+    },
+    leave: {
+      t: "Go back to your work, all of you.",
+      style: "kind",
+      did: "You let the matter of the missing {goods} drop",
+      tags: { mercy: 1, justice: -1 },
+      reply: (matter) => ({
+        who: "caller",
+        mood: "hurt",
+        text: learned(matter).culprit === "nobody" ? say.LEFT.right : say.LEFT.short,
+      }),
     },
     // Only somebody else would settle it this way, and they won't tell you.
     bribe: {
@@ -214,226 +346,6 @@ export const thief = {
     },
   },
 
-  reports: {
-    sack: [
-      "I’ve dealt with it, Pharaoh. {thief} doesn’t work for you any more.",
-      "{thief}’s gone, Pharaoh. It took no time at all. I didn’t sit down.",
-    ],
-    payback: ["{thief} will pay it back, Pharaoh. I made {him:thief} say the number out loud."],
-    forgive: [
-      "I spoke to {thief}, Pharaoh. I don’t think {he:thief}’ll do it again. We both had a bit of a cry.",
-    ],
-    turn: ["It was {caller}, Pharaoh. I didn’t like how {he:caller} said good morning."],
-  },
-
-  // What comes back later: the way it was settled, then what was true all along.
-  echoes: {
-    sack: {
-      greedy: {
-        months: [3, 10],
-        who: "vizier",
-        text: [
-          "The {goods} adds up again, Pharaoh. {thief}’s opened a stall by the river. It’s very well stocked.",
-          "You remember {thief}, Pharaoh? {He:thief} works for the temple now. They’ve just asked me how we count {goods}.",
-        ],
-      },
-      hungry: {
-        months: [2, 5],
-        who: "vizier",
-        mood: "hurt",
-        text: "{AtGate}, Pharaoh, asking for {thief} by name. It seems none of the {goods} was for {him:thief}.",
-        opts: [
-          {
-            t: "Find {thief}. Give {him:thief} the job back.",
-            did: "You gave {thief} the job back",
-            tags: { mercy: 2, justice: 1 },
-            text: "{He:thief} was hauling mud, Pharaoh. {He:thief} said to tell you that {he:thief}’ll ask, next time.",
-          },
-          {
-            t: "Feed them.",
-            cost: { grain: 1 },
-            did: "You fed the people at your gate",
-            tags: { bread: 1, mercy: 1 },
-            text: "They ate standing up, Pharaoh. They’ve asked what time supper is.",
-          },
-          {
-            t: "It isn’t my gate they should be at.",
-            did: "You sent hungry people away from your gate",
-            tags: { mercy: -2, bread: -1 },
-            text: "No, Pharaoh. ... They’ve sat down.",
-          },
-        ],
-      },
-      framed: {
-        months: [2, 6],
-        who: "vizier",
-        mood: "afraid",
-        text: "The {goods} is still going missing, Pharaoh. {thief}’s been gone for months. I looked under {caller}’s floor.",
-        opts: [
-          {
-            t: "Bring {thief} back, and say I was wrong.",
-            did: "You said you were wrong about {thief}",
-            tags: { truth: 2, justice: 2 },
-            text: "I told {him:thief}, Pharaoh. {He:thief} made me say it again, so the neighbours could hear.",
-          },
-          {
-            t: "Get rid of {caller}. Quietly.",
-            did: "You got rid of {caller} and hid why",
-            tags: { justice: -1, truth: -1 },
-            text: "Quietly. Yes, Pharaoh. {thief}’s mother still thinks {he:thief}’s a thief, but quietly.",
-          },
-        ],
-      },
-      nobody: {
-        months: [2, 5],
-        who: "caller",
-        mood: "afraid",
-        text: "Pharaoh, you know the {goods}? I’ve found it. All of it. It was behind the other {goods}. ... Do we have to tell {thief}?",
-        opts: [
-          {
-            t: "You do. In person.",
-            did: "You had the truth told about {thief}",
-            tags: { truth: 2, justice: 1 },
-            text: "{He:thief} was very nice about it. That was the worst part.",
-          },
-          {
-            t: "No. Never mention it again.",
-            did: "You hid that {thief} never stole anything",
-            tags: { truth: -2, justice: -1 },
-            text: "Thank you, Pharaoh. I’ll count it properly from now on. I’ll count it at night.",
-          },
-        ],
-      },
-      ordered: {
-        months: [2, 6],
-        who: "eyes",
-        text: "They’ve hired somebody new at {store}, Pharaoh, and the {goods} still walks out every week. Same day. Same robe waiting for it. {thief} only carried it.",
-      },
-    },
-    payback: {
-      greedy: {
-        months: [4, 9],
-        who: "caller",
-        mood: "angry",
-        text: "{thief}’s paid it all back, Pharaoh. In {goods}. I think it’s our {goods}.",
-      },
-      hungry: {
-        months: [4, 9],
-        who: "thief",
-        mood: "pleased",
-        text: "That’s the last of it, Pharaoh. It’s all paid. And {kept}? Eating. Complaining about it, so I know they’re well.",
-      },
-      framed: {
-        months: [3, 7],
-        who: "thief",
-        mood: "hurt",
-        text: "I’ve paid back what I didn’t take, Pharaoh. I’d just like you to have heard me say it. I’ll go back to work now.",
-      },
-      nobody: {
-        months: [3, 7],
-        who: "caller",
-        mood: "afraid",
-        text: "There’s a problem, Pharaoh. {thief}’s paid it back, and now we’ve got too much {goods}.",
-      },
-      ordered: {
-        months: [3, 7],
-        who: "thief",
-        mood: "afraid",
-        text: "I can’t pay it back and carry it out as well, Pharaoh. I’ve only got two arms. Would you tell the robe?",
-      },
-    },
-    forgive: {
-      greedy: {
-        months: [2, 6],
-        who: "caller",
-        mood: "angry",
-        text: "You said to leave {thief} be, Pharaoh. Now it’s twice as much, and {he:thief}’s got an assistant.",
-      },
-      hungry: {
-        months: [3, 8],
-        who: "caller",
-        mood: "calm",
-        text: "Nothing’s missing any more, Pharaoh. {thief} found {kept} some work. {He:thief} left a duck on my table. I didn’t know what to do with my face.",
-      },
-      framed: {
-        months: [3, 8],
-        who: "thief",
-        mood: "calm",
-        text: "Thank you for not believing it, Pharaoh. {caller} and I still share a bench. We don’t share anything else.",
-      },
-      nobody: null,
-      ordered: null,
-    },
-    turn: {
-      greedy: {
-        months: [2, 6],
-        who: "vizier",
-        text: "{Store} has never been so cheerful, Pharaoh, or so empty. {thief} has {caller}’s old job. {He:thief} counts the {goods} now.",
-      },
-      hungry: {
-        months: [2, 5],
-        who: "thief",
-        mood: "hurt",
-        text: "It was me, Pharaoh, not {caller}. It was for {kept}. I thought I could live with it, and I can’t. Can {he:caller} have the job back?",
-        opts: [
-          {
-            t: "Yes. And so can you.",
-            did: "You forgave {thief} for telling the truth",
-            tags: { mercy: 2, truth: 1 },
-            text: "Both of us? ... {He:caller}’s going to be unbearable.",
-          },
-          {
-            t: "Yes. And you’re done here.",
-            did: "You sent {thief} away for owning up",
-            tags: { justice: 1, mercy: -2 },
-            text: "That’s fair, Pharaoh. I think that’s fair.",
-          },
-        ],
-      },
-      framed: {
-        months: [3, 8],
-        who: "vizier",
-        mood: "pleased",
-        text: "They lifted {caller}’s floor, Pharaoh. There was enough {goods} for a small war. {thief} sends you an onion. {He:thief} says that you’d know why.",
-      },
-      nobody: {
-        months: [2, 5],
-        who: "vizier",
-        mood: "hurt",
-        text: "We’ve found the missing {goods}, Pharaoh. It was never missing. {caller} still says good morning to the building when {he:caller} walks past.",
-      },
-      ordered: null,
-    },
-    bribe: {
-      any: {
-        months: [2, 6],
-        who: "caller",
-        mood: "angry",
-        text: "{thief}’s back at work, Pharaoh. {He:thief} was never away. {He:thief} says it’s all settled, and that {handler} gets a share of the {goods}.",
-        opts: [
-          {
-            t: "Then I’ll settle it with {handler}.",
-            to: -12,
-            did: "You caught {handler} taking bribes",
-            tags: { justice: 2, truth: 1 },
-            text: "Can I tell {him:thief}? I’d like to be the one who tells {him:thief}.",
-          },
-          {
-            t: "I didn’t hear that.",
-            did: "You looked away while {handler} took bribes",
-            tags: { justice: -2, truth: -1, wealth: 1 },
-            text: "I’ll say it louder, then. ... Oh. I see.",
-          },
-        ],
-      },
-    },
-    left: {
-      any: {
-        months: [1, 3],
-        who: "caller",
-        mood: "angry",
-        text: "I waited, Pharaoh. Then I went home. It’s still going missing, and now everybody knows that you know.",
-      },
-    },
-  },
+  reports: say.REPORTS,
+  echoes: say.ECHOES,
 };

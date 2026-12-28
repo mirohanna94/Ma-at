@@ -164,7 +164,8 @@ const forTruth = (value, truth) =>
 
 function settle(matter, way) {
   const kind = MADE[matter.kind];
-  const { reply, ...deed } = kind.ways[way];
+  const { reply: answer, ...deed } = kind.ways[way];
+  const reply = typeof answer === "function" ? answer(matter) : answer;
   apply(matter, deed);
   comeBackLater(matter, way, echoOf(matter, way));
   return {
@@ -184,6 +185,42 @@ function settleChoices(matter) {
       ok: () => afford(ways[way].cost),
       f: () => settle(matter, way),
     }));
+}
+
+// Some kinds are heard out question by question, for as long as the pharaoh likes. The kind says what can be asked.
+function hearing(matter) {
+  const { ways, hearing: hear } = MADE[matter.kind];
+  const named = (scene) =>
+    scene && {
+      ...scene,
+      ...(scene.opts
+        ? {
+            opts: scene.opts.map(({ way, name, t, f }) => ({
+              way: way || name, // the name of the choice, for comparing with adviceFrom
+              t: fill(matter, t || ways[way].t),
+              sub: way ? costLine(ways[way].cost) : "",
+              ok: () => !way || afford(ways[way].cost),
+              f: () => named(f()),
+            })),
+          }
+        : {}),
+    };
+  return named(
+    hear(matter, {
+      tell: (who, key, text, mood = "calm") => ({
+        who: voice(matter, who),
+        mood,
+        text: key ? words(matter, key, text) : text,
+      }),
+      settle: (way) => settle(matter, way),
+      // Ends this sitting. The same matter comes back by itself, with `flag` set to what it was waiting for.
+      again: (flag, wait) => {
+        const store = matterStore();
+        matter.watching = flag;
+        store.due.push({ id: matter.id, again: 1, at: store.month + months(wait), reign: state.reign });
+      },
+    }),
+  );
 }
 
 function lookInto(matter, name) {
@@ -219,6 +256,9 @@ function openSmallThing(matter) {
 export function openMatter(matter) {
   if (matter.kind === "small") {
     return openSmallThing(matter);
+  }
+  if (MADE[matter.kind].hearing) {
+    return hearing(matter);
   }
   const { open, looks } = MADE[matter.kind];
   return {
@@ -276,6 +316,16 @@ export function handBy(matter, post) {
   return { who: post, mood: "calm", text: words(matter, "report." + told, reports[told]) };
 }
 
+// What somebody at court would do about it, or null if they've nothing to say. `way` names the choice they'd make.
+export function adviceFrom(matter, post) {
+  const { advice } = MADE[matter.kind] || {};
+  if (!advice || !state.pers[post]) {
+    return null;
+  }
+  const { key, way, text } = advice(matter, state.pers[post].kind);
+  return { who: post, mood: "calm", way, text: words(matter, key, text) };
+}
+
 // Nobody dealt with it.
 export function leaveIt(matter) {
   comeBackLater(matter, "left", echoOf(matter, "left"));
@@ -314,7 +364,7 @@ function somethingComesBack() {
   const matter = next && store.known.find((item) => item.id === next.id);
   store.due = store.due.filter((item) => item !== next);
   if (matter) {
-    queueScene(echoScene(matter, next.way));
+    queueScene(next.again ? hearing(matter) : echoScene(matter, next.way));
   }
   return !!matter;
 }

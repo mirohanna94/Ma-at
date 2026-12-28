@@ -67,7 +67,10 @@ test("each way of settling something says what comes of it, whatever was true", 
       const echoes = kind.echoes[way];
       assert.ok(echoes, `${kind.id}: ${way} never comes back`);
       for (const truth of truths) {
-        assert.ok(truth in echoes || echoes.any, `${kind.id}: ${way} when ${truth}`);
+        assert.ok(truth in echoes || "any" in echoes, `${kind.id}: ${way} when ${truth}`);
+      }
+      if (!kind.ways[way].style) {
+        continue; // only the pharaoh settles it this way
       }
       assert.ok(kind.reports[kind.ways[way].reports || way], `${kind.id}: nobody can report ${way}`);
     }
@@ -121,11 +124,11 @@ test("somebody greedy says the thief is gone, and it comes out", () => {
     if (!matter) {
       continue;
     }
-    assert.match(matters.handBy(matter, "governor").text, /gone|doesn’t work/);
+    assert.match(matters.handBy(matter, "governor").text, /sent .* away/);
     for (let month = 0; month < 8; month++) {
       matters.mattersPassMonth();
     }
-    told += now().q.filter((scene) => scene.text.includes("gets a share")).length;
+    told += now().q.filter((scene) => scene.text.includes("has had a share")).length;
     now().q = [];
   }
   assert.ok(told > 3);
@@ -135,5 +138,89 @@ test("small things have callers with a name", () => {
   for (const thing of SMALL_THINGS) {
     assert.ok(thing.who || stranger(thing.caller).n);
     assert.doesNotMatch(thing.title, /\.$/);
+  }
+});
+
+// Plays a hearing over and over, until every way through it has been tried.
+function* everyThief() {
+  const { truth } = thief.make();
+  for (const secret of Object.keys(truth)) {
+    for (let nature = 0; nature < 16; nature++) {
+      now().matters = undefined;
+      let matter;
+      while (!matter) {
+        matter = matters.mattersFor("court", 2).find((item) => item.kind === "thief");
+      }
+      matter.truth = secret;
+      matter.people.accused.brave = nature & 1;
+      matter.people.accused.open = (nature >> 1) & 1;
+      matter.people.caller.open = (nature >> 2) & 1;
+      matter.people.fellow.brave = (nature >> 3) & 1;
+      yield matter;
+    }
+  }
+}
+
+test("a theft can be asked about to the end, whatever is true and whoever they are", () => {
+  for (const matter of everyThief()) {
+    let scene = matters.openMatter(matter);
+    const asked = [];
+    for (let steps = 0; steps < 20; steps++) {
+      checkScene(scene);
+      const next = scene.opts.find((option) => !["watch", "judge"].includes(option.way));
+      if (!next) {
+        break;
+      }
+      asked.push(next.way);
+      scene = next.f();
+    }
+    assert.ok(asked.length >= 2, `only ${asked} when ${matter.truth}`);
+    assert.ok(matter.learned.culprit, `nothing came out when ${matter.truth}, after ${asked}`);
+    const judge = scene.opts.find((option) => option.way === "judge").f();
+    checkScene(judge);
+    for (const option of judge.opts) {
+      assert.ok(thief.ways[option.way], option.way);
+    }
+    checkScene(judge.opts[0].f());
+    assert.equal(matter.settled, 1);
+  }
+});
+
+test("asked to wait, a theft comes back in a month with the answer", () => {
+  for (const matter of everyThief()) {
+    matters
+      .openMatter(matter)
+      .opts.find((option) => option.way === "watch")
+      .f();
+    now().q = [];
+    now().matters = JSON.parse(JSON.stringify(now().matters));
+    matters.mattersPassMonth();
+    const back = now().q.pop();
+    checkScene(back);
+    assert.match(back.text, /watched/);
+    answer(back);
+    assert.equal(now().matters.known.find((item) => item.id === matter.id).settled, 1);
+  }
+});
+
+test("advice names a choice that can be made, and follows what has come out", () => {
+  for (const matter of everyThief()) {
+    for (const kind of ["kind", "soldier", "slimy"]) {
+      now().pers.queen.kind = kind;
+      now().grain = 50;
+      matter.learned = {};
+      let scene = matters.openMatter(matter);
+      while (scene) {
+        const advice = matters.adviceFrom(matter, "queen");
+        checkScene(advice);
+        const judge = scene.opts.find((option) => option.way === "judge");
+        if (judge) {
+          const ways = [...scene.opts, ...judge.f().opts].map((option) => option.way);
+          assert.ok(ways.includes(advice.way), `${advice.way} is not one of ${ways}`);
+        }
+        const next = scene.opts.find((option) => !["watch", "judge"].includes(option.way));
+        scene = next && next.f();
+      }
+    }
   }
 });
