@@ -10,10 +10,10 @@ export const THIEF_SIGNS = [
 ];
 
 export const THIEF_FOUND =
-  "No knives, my pharaoh. A bed. Padiamun sleeps on it, and it’s a hard bed, because there’s {gold} gold inside it. It’s yours. He’s been skimming the god’s share since he stopped liking you.";
+  "No knives, Pharaoh. A bed. Padiamun sleeps on it, and it’s a hard bed, because there’s {gold} gold inside it. It’s yours. He’s been skimming the god’s share since he stopped liking you.";
 
 export const THIEF_SHAMED =
-  "They carried the bed through the streets, my pharaoh, with the bottom open. Children ran behind it. Padiamun says he’s never seen that bed before.";
+  "They carried the bed through the streets, Pharaoh, with the bottom open. Children ran behind it. Padiamun says he’s never seen that bed before.";
 export const THIEF_WARNED =
   "I put it back in your store myself. I left him one ring on the pillow, so he’d know that we’d been. He was very polite at breakfast.";
 export const THIEF_BOUGHT =
@@ -30,15 +30,15 @@ export const PREACHER_WATCHED =
   "No knives. Padiamun was practising a speech to the temple geese, about what happens to Egypt when the god turns away from a pharaoh. He means every word of it. The geese were upset.";
 
 export const SERMONS = [
-  "They carried the god’s boat out for the festival, my pharaoh, and it stopped. In the middle of the road, with all of Thebes watching. Padiamun put his ear to it, and then he told the crowd that Amun won’t go any further for you.",
-  "The festival again, my pharaoh. The god’s boat turned round and went home. Padiamun told the crowd it was the same reason as last time, and they all knew which reason he meant.",
+  "They carried the god’s boat out for the festival, Pharaoh, and it stopped. In the middle of the road, with all of Thebes watching. Padiamun put his ear to it, and then he told the crowd that Amun won’t go any further for you.",
+  "The festival again, Pharaoh. The god’s boat turned round and went home. Padiamun told the crowd it was the same reason as last time, and they all knew which reason he meant.",
 ];
 
 export const TABLES_FILLED =
   "He counted the geese and then he counted them again. He says that the god may have been a little hasty.";
 export const BOAT_MOVED =
-  "You put your shoulder under the pole and it went, my pharaoh. All the way to the river. An old woman told me the god only wanted to be asked properly. Padiamun walked behind. He didn’t sing.";
+  "You put your shoulder under the pole and it went, Pharaoh. All the way to the river. An old woman told me the god only wanted to be asked properly. Padiamun walked behind. He didn’t sing.";
 export const BOAT_STUCK =
-  "It’s a heavy boat, my pharaoh. You got it four steps. People were very kind about it, and that was the worst part.";
+  "It’s a heavy boat, Pharaoh. You got it four steps. People were very kind about it, and that was the worst part.";
 export const LET_HIM_TALK =
-  "He will, my pharaoh. He’s got a good voice for it. You can hear him from the river.";
+  "He will, Pharaoh. He’s got a good voice for it. You can hear him from the river.";
