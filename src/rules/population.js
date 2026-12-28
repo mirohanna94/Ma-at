@@ -1,4 +1,4 @@
-// Everyone who lives in the Two Lands, and the townspeople who can be called up when the workers aren't enough.
+// Everyone who lives in the Two Lands, and the people who can be summoned when the workers aren't enough.
 //
 // The people you place are only the ones called up to work for the pharaoh. Egypt had about 2.4 to 3.6 million people in
 // the time of the Ramesses pharaohs (Baer's estimate, in Butzer, Early Hydraulic Civilization in Egypt).
@@ -41,7 +41,7 @@ export function callUpTownspeople(change) {
   state.called = Math.max(0, Math.min(MOST_TOWNSPEOPLE, (state.called || 0) + change));
 }
 
-// The season is over, and they go home. The towns have done without bakers and weavers, and they remember it.
+// The season is over, and they go home and complain.
 export function townspeopleGoHome() {
   const called = state.called || 0;
   if (!called) {
@@ -50,14 +50,14 @@ export function townspeopleGoHome() {
   }
   const again = state.calledBefore > 0;
   cheerEveryone(-(again ? 13 : 9) * called);
-  doDeed("You took bakers and weavers out of the towns to work for you", {
+  doDeed("You summoned people who had already done their share", {
     bread: -called,
     justice: -called,
   });
   note(
     again
-      ? "The towns had their bakers and weavers taken again. People are shouting at the scribes in the street."
-      : "The towns did without their bakers and weavers this season, and nobody there has a good word for you.",
+      ? "You summoned people from their homes again. In every town they’re shouting at the scribes who came to fetch them."
+      : "The people you summoned have gone home, and they’ve told everyone what they think of you.",
     "bad",
   );
   state.called = 0;

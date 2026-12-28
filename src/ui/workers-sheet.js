@@ -145,12 +145,12 @@ function refreshPopulation() {
     `About ${populationText()} people live in the Two Lands. These are the ones called up to work for you.`;
   const more = byId("call-up");
   const fewer = byId("send-home");
-  more.textContent = called ? "Call up 100 more" : "Call up 100 townspeople";
+  more.textContent = called ? "Summon 100 more" : "Summon 100 more people";
   more.disabled = called >= MOST_TOWNSPEOPLE;
   fewer.hidden = !called;
   byId("called").textContent = called
-    ? `${called}00 bakers, weavers and potters, for this season. The towns will be furious.`
-    : "For one season. They work badly, and the towns hate it.";
+    ? `${called}00 summoned from the masses for this season. They’re disgruntled, and so is everyone they left at home.`
+    : "From the masses, for one season. They won’t want to come, and they’ll work like it.";
   more.onclick = () => {
     callUpTownspeople(1);
     workersChanged();

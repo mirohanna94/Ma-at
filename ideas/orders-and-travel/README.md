@@ -85,7 +85,7 @@ Under a pharaoh who follows random advisers, crews reach skilled but seldom elit
 - Time spent with children on a city visit counts like three good seasons for them (`teachChildren`). The visit itself is on
   pull request 7. Teaching scribes does nothing yet.
 
-## Built: farmland, the full population, and calling up townspeople
+## Built: farmland, the full population, and summoning more people
 
 Being tried out with the gold mine. Rules in `src/rules/farmland.js` and `src/rules/population.js`. The numbers are proposed.
 
@@ -106,7 +106,7 @@ Being tried out with the gold mine. Rules in `src/rules/farmland.js` and `src/ru
 - **The workers are not everybody.** The counter says "Workers", and the Workers sheet says how many people live in the Two
   Lands. It starts at 2,900,000, inside Baer's estimate of 2.4 to 3.6 million for the time of the Ramesses pharaohs. It
   grows in good years and shrinks in hungry, sick or angry ones. New workers only come of age in years when it grows.
-- **Calling up townspeople.** 100 to 300 bakers, weavers and potters for one season. They do 40% less. Every town gets
+- **Summoning more people.** 100 to 300 from the masses for one season, labeled "Disgruntled" where they work. They do 40% less. Every town gets
   angrier for each hundred, and more so if it happens again within a year.
 
 ## Proposed: workers

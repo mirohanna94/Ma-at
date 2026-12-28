@@ -30,13 +30,13 @@ export function handsAt(place) {
   return Math.max(0, Math.round(hands * 100 - missing) / 100);
 }
 
-// Bakers, weavers and potters, called up for one season. They join the busiest place, and they aren't used to the work.
+// People summoned from the masses for one season. They join the busiest place, and they don't want to be there.
 export const MOST_TOWNSPEOPLE = 3;
 export const TOWNSPEOPLE_LESS = 40; // in a hundred
 
 export function townspeopleText(place) {
   return state.called && place === busiestPlace()
-    ? `${state.called}00 townspeople here do ${TOWNSPEOPLE_LESS}% less`
+    ? `Disgruntled: ${state.called}00 people, ${TOWNSPEOPLE_LESS}% less work`
     : "";
 }
 
