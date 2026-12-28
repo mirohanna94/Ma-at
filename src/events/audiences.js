@@ -28,6 +28,7 @@ import { withQuestions } from "../rules/questions.js";
 import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
+import { chooseSuccessor } from "../rules/successors.js";
 import { tasterOptions } from "../rules/taster.js";
 import { monthsLeft, spendWholeSeason, spendMonth } from "../rules/time.js";
 import { visitTrader } from "../rules/trade.js";
@@ -1058,7 +1059,7 @@ function seize(faction) {
                   recordDeed("kill");
                   shiftLoyalty("army", -8);
                   newHolder("general");
-                  return null;
+                  return chooseSuccessor("general");
                 },
               },
             ],
