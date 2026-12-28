@@ -1,87 +1,366 @@
-// Models of the people, their tools and what they carry.
-import { Color, ConeGeometry, InstancedMesh, SphereGeometry, TorusGeometry } from "three";
+// Models of the people, joint by joint, with their hair, clothes, tools and what they carry.
+// Their build, kilts, hair and tools follow the painted workers in the Theban tombs.
+import {
+  Color,
+  ConeGeometry,
+  DodecahedronGeometry,
+  InstancedMesh,
+  LatheGeometry,
+  SphereGeometry,
+  TorusGeometry,
+  Vector2,
+} from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { box, cylinder, paint, paintedMaterial, placeShape } from "./shapes.js";
+import { box, cylinder, material, paint, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 import { TAU } from "../lib/maths.js";
 
-const SKIN = "#a9683c";
-
-const bodyShape = mergeGeometries([
-  cylinder(0.05, 0.045, 0.13, SKIN, -0.06, 0, 0, 6),
-  cylinder(0.05, 0.045, 0.13, SKIN, 0.06, 0, 0, 6),
-  cylinder(0.14, 0.095, 0.17, "#fff8e8", 0, 0.1, 0, 9),
-  box(0.05, 0.14, 0.02, "#f0d9a8", 0, 0.11, 0.125),
-  cylinder(0.09, 0.115, 0.17, SKIN, 0, 0.26, 0, 9),
-  cylinder(0.035, 0.03, 0.17, SKIN, -0.145, 0.25, 0.03, 6),
-  placeShape(paint(new SphereGeometry(0.135, 12, 10), SKIN), 0, 0.53, 0),
-  placeShape(
-    paint(new SphereGeometry(0.146, 12, 8, 0, TAU, 0, Math.PI * 0.47), "#1c1512"),
-    0,
-    0.555,
-    -0.026,
-    -0.18,
-  ),
-  placeShape(paint(new TorusGeometry(0.139, 0.012, 5, 18), "#f6ead0"), 0, 0.575, -0.02, Math.PI / 2 - 0.18),
-  box(0.27, 0.12, 0.1, "#1c1512", 0, 0.45, -0.1),
-  box(0.028, 0.035, 0.02, "#1c1512", -0.05, 0.52, 0.125),
-  box(0.028, 0.035, 0.02, "#1c1512", 0.05, 0.52, 0.125),
-]);
-
+const SKIN = "#9c5530";
+const LINEN = "#f3ead6";
+const LINEN_SHADE = "#dccfb2";
+const HAIR = "#17110f";
 const WOOD = "#7a4a26";
+const COPPER = "#b06a3a";
+const REED = "#b98a4e";
+const REED_DARK = "#7d5630";
+const STONE = "#e2cda3";
 
-const toolShapes = {
-  hoe: withHand([
-    placeShape(cylinder(0.014, 0.014, 0.5, WOOD, 0, 0, 0, 5), 0, -0.12, 0.1, 1.1),
-    box(0.12, 0.03, 0.09, "#8a8f98", 0, 0.08, 0.5),
-  ]),
-  sickle: withHand([
-    cylinder(0.014, 0.014, 0.2, WOOD, 0, -0.12, 0.1, 5),
-    placeShape(paint(new TorusGeometry(0.1, 0.014, 4, 9, Math.PI), "#e8c25a"), 0, 0.12, 0.1, 0, Math.PI / 2),
-  ]),
-  hammer: withHand([
-    placeShape(cylinder(0.014, 0.014, 0.36, WOOD, 0, 0, 0, 5), 0, -0.12, 0.08, 0.5),
-    box(0.1, 0.09, 0.17, "#6d6a68", 0, 0.16, 0.25),
-  ]),
-  basket: withHand([
-    placeShape(cylinder(0.1, 0.13, 0.13, "#b98a4e", 0, 0, 0, 8), -0.1, -0.12, 0.2),
-    placeShape(cylinder(0.1, 0.1, 0.04, "#6b4a2c", 0, 0, 0, 8), -0.1, 0, 0.2),
-  ]),
-  spear: withHand([
-    cylinder(0.013, 0.013, 0.95, WOOD, 0.02, -0.38, 0.06, 5),
-    placeShape(paint(new ConeGeometry(0.035, 0.12, 4), "#dcd6c6"), 0.02, 0.62, 0.06),
-    box(0.24, 0.34, 0.03, "#efe2c0", -0.26, -0.22, 0.13),
-    box(0.09, 0.09, 0.034, "#a3341c", -0.26, -0.09, 0.13),
-  ]),
+// Lengths between joints. src/movement/skeleton.js bends the limbs with the same numbers.
+export const BONES = {
+  thigh: 0.18,
+  shin: 0.175,
+  upperArm: 0.125,
+  forearm: 0.12,
+  hipWidth: 0.04,
+  shoulderWidth: 0.09,
+  shoulderHeight: 0.2,
+  neckHeight: 0.258,
 };
 
-export const TOOL_FOR_PLACE = {
-  delta: ["hoe", "hoe", "sickle"],
-  middle: ["hoe", "hoe", "sickle"],
-  thebes: ["hoe", "hoe", "sickle"],
-  canals: "basket",
-  ovens: "basket",
-  vines: "basket",
-  mine: "hammer",
-  site: "hammer",
-  quarry: "hammer",
-  old: "hammer",
-  barracks: "spear",
-};
-
-const loadShape = box(0.42, 0.26, 0.3, "#f0dcb4", 0, 0, 0.55);
 export const MOST_PEOPLE = 244;
-export let bodies;
-export let loads;
-export const tools = {};
 
-function withHand(parts) {
-  parts.push(cylinder(0.035, 0.03, 0.17, SKIN, 0, -0.15, 0.03, 6));
-  return mergeGeometries(parts);
+const smoothMaterial = material("#ffffff", { vertexColors: true, flatShading: false });
+const facetedMaterial = material("#ffffff", { vertexColors: true });
+
+// A rounded shape turned around the upright line, from [radius, height] pairs.
+function turned(profile, colour, sides = 9, depth = 1) {
+  const points = profile.map(([radius, height]) => new Vector2(radius, height));
+  return paint(new LatheGeometry(points, sides).scale(1, 1, depth), colour);
 }
 
-function addPeopleCopies(shape) {
-  const copies = new InstancedMesh(shape, paintedMaterial, MOST_PEOPLE);
+function ball(width, height, depth, colour, x, y, z, around = 8, down = 6) {
+  return placeShape(paint(new SphereGeometry(1, around, down).scale(width, height, depth), colour), x, y, z);
+}
+
+function headShape() {
+  const skull = new SphereGeometry(1, 12, 10);
+  const position = skull.attributes.position;
+  for (let i = 0; i < position.count; i++) {
+    const y = position.getY(i);
+    const jaw = y < 0 ? 1 + y * 0.3 : 1;
+    position.setXYZ(i, position.getX(i) * 0.046 * jaw, y * 0.061, position.getZ(i) * 0.054 * jaw);
+  }
+  skull.computeVertexNormals();
+  return mergeGeometries([
+    placeShape(paint(skull, SKIN), 0, 0.045, 0.006),
+    placeShape(paint(new ConeGeometry(0.0095, 0.03, 4), SKIN), 0, 0.043, 0.06, -0.25),
+    box(0.014, 0.0055, 0.006, "#2a1710", -0.018, 0.048, 0.0525),
+    box(0.014, 0.0055, 0.006, "#2a1710", 0.018, 0.048, 0.0525),
+    box(0.02, 0.004, 0.006, "#6b3019", 0, 0.016, 0.052),
+    ball(0.008, 0.014, 0.01, SKIN, -0.046, 0.043, 0, 5, 4),
+    ball(0.008, 0.014, 0.01, SKIN, 0.046, 0.043, 0, 5, 4),
+  ]);
+}
+
+// The part of a cap that covers the crown, and the part that goes round the back and sides.
+function hairShape(colour, bottom, flare) {
+  const crown = new SphereGeometry(1, 12, 5, 0, TAU, 0, Math.PI * 0.4).scale(0.053, 0.068, 0.061);
+  const back = new SphereGeometry(1, 10, 4, Math.PI - 0.3, Math.PI + 0.6, Math.PI * 0.4, Math.PI * bottom);
+  back.scale(0.053 * flare, 0.068, 0.061 * flare);
+  return [
+    placeShape(paint(crown, colour), 0, 0.047, 0.004),
+    placeShape(paint(back, colour), 0, 0.047, 0.004),
+  ];
+}
+
+function bobShape() {
+  const sides = [
+    [0.047, -0.026],
+    [0.061, -0.02],
+    [0.06, 0.02],
+    [0.052, 0.066],
+    [0.038, 0.066],
+    [0.038, -0.026],
+    [0.047, -0.026],
+  ].map(([radius, height]) => new Vector2(radius, height));
+  const curtain = new LatheGeometry(sides, 12, Math.PI * 0.36, Math.PI * 1.28);
+  return mergeGeometries([
+    ...hairShape(HAIR, 0.2, 1),
+    placeShape(paint(curtain, HAIR), 0, 0, 0),
+    box(0.016, 0.092, 0.026, HAIR, -0.05, -0.026, 0.014),
+    box(0.016, 0.092, 0.026, HAIR, 0.05, -0.026, 0.014),
+    box(0.076, 0.014, 0.012, HAIR, 0, 0.063, 0.05),
+  ]);
+}
+
+const partShapes = {
+  torso: mergeGeometries([
+    turned(
+      [
+        [0, -0.03],
+        [0.058, -0.012],
+        [0.06, 0.01],
+        [0.055, 0.055],
+        [0.07, 0.11],
+        [0.084, 0.16],
+        [0.084, 0.192],
+        [0.062, 0.214],
+        [0.028, 0.226],
+        [0.024, 0.275],
+      ],
+      SKIN,
+      12,
+      0.66,
+    ),
+    ball(0.038, 0.024, 0.009, SKIN, -0.034, 0.165, 0.047),
+    ball(0.038, 0.024, 0.009, SKIN, 0.034, 0.165, 0.047),
+  ]),
+  head: headShape(),
+  upperArm: turned(
+    [
+      [0, -0.028],
+      [0.024, -0.018],
+      [0.029, 0.004],
+      [0.024, 0.05],
+      [0.019, 0.125],
+    ],
+    SKIN,
+    7,
+  ),
+  forearm: mergeGeometries([
+    turned(
+      [
+        [0.0, -0.016],
+        [0.019, -0.004],
+        [0.021, 0.03],
+        [0.013, 0.112],
+      ],
+      SKIN,
+      7,
+    ),
+    ball(0.016, 0.023, 0.019, SKIN, 0, 0.128, 0, 6, 5),
+  ]),
+  thigh: turned(
+    [
+      [0, -0.02],
+      [0.04, 0.0],
+      [0.042, 0.05],
+      [0.028, 0.18],
+    ],
+    SKIN,
+    8,
+  ),
+  shin: mergeGeometries([
+    turned(
+      [
+        [0, -0.024],
+        [0.026, -0.008],
+        [0.029, 0.05],
+        [0.016, 0.15],
+        [0.018, 0.18],
+      ],
+      SKIN,
+      7,
+    ),
+    box(0.036, 0.02, 0.085, SKIN, 0, 0.17, 0.024),
+  ]),
+  kilt: mergeGeometries([
+    turned(
+      [
+        [0.08, -0.15],
+        [0.076, -0.09],
+        [0.068, 0],
+        [0.06, 0.04],
+        [0.056, 0.045],
+      ],
+      LINEN,
+      12,
+      0.82,
+    ),
+    turned(
+      [
+        [0.063, 0.028],
+        [0.0625, 0.047],
+      ],
+      LINEN_SHADE,
+      12,
+      0.84,
+    ),
+    placeShape(box(0.05, 0.17, 0.01, LINEN_SHADE), 0, -0.13, 0.066, -0.09),
+  ]),
+  // For people who kneel or sit.
+  seat: mergeGeometries([
+    turned(
+      [
+        [0, -0.058],
+        [0.05, -0.048],
+        [0.071, -0.012],
+        [0.069, 0.02],
+        [0.0635, 0.04],
+      ],
+      LINEN,
+      12,
+      0.86,
+    ),
+    turned(
+      [
+        [0.066, 0.03],
+        [0.064, 0.048],
+      ],
+      LINEN_SHADE,
+      12,
+      0.86,
+    ),
+  ]),
+  // Linen that follows each thigh.
+  lap: turned(
+    [
+      [0, -0.03],
+      [0.05, -0.01],
+      [0.05, 0.05],
+      [0.041, 0.145],
+      [0.03, 0.146],
+    ],
+    LINEN,
+    8,
+  ),
+  shortHair: mergeGeometries(hairShape(HAIR, 0.22, 1)),
+  bobbedHair: bobShape(),
+  headcloth: mergeGeometries([
+    ...hairShape(LINEN, 0.24, 1.02),
+    placeShape(box(0.05, 0.06, 0.014, LINEN_SHADE), 0, -0.025, -0.052, 0.2),
+  ]),
+};
+
+// How many of each part one person can need.
+const PART_COPIES = { upperArm: 2, forearm: 2, thigh: 2, shin: 2, lap: 2 };
+const LINEN_PARTS = ["kilt", "seat", "lap"];
+const PLAIN_PARTS = ["shortHair", "bobbedHair", "headcloth"];
+
+function roundedShield(width, height, depth, colour, z) {
+  return mergeGeometries([
+    box(width, height - width / 2, depth, colour, 0, -height / 2, z),
+    placeShape(
+      paint(cylinder(width / 2, width / 2, depth, colour, 0, -depth / 2, 0, 14).rotateX(Math.PI / 2), colour),
+      0,
+      height / 2 - width / 2,
+      z,
+    ),
+  ]);
+}
+
+function basketShape(filling) {
+  return mergeGeometries([
+    turned(
+      [
+        [0, 0],
+        [0.05, 0],
+        [0.075, 0.05],
+        [0.08, 0.09],
+        [0.07, 0.09],
+      ],
+      REED,
+      10,
+    ),
+    placeShape(paint(new TorusGeometry(0.078, 0.007, 4, 12), REED_DARK), 0, 0.088, 0, Math.PI / 2),
+    ball(0.072, 0.035, 0.072, filling, 0, 0.085, 0),
+  ]);
+}
+
+// Cut stalks tied in the middle, ears to the front, fanning out at both ends.
+function sheafShape() {
+  const stalks = [];
+  for (let i = 0; i < 14; i++) {
+    const around = i * 2.4;
+    const out = 0.012 * Math.sqrt(i);
+    const x = Math.cos(around) * out;
+    const y = Math.sin(around) * out;
+    const stalk = cylinder(0.006, 0.006, 0.36, i % 3 ? "#d9ad4a" : "#c4953a", 0, -0.18, 0, 4);
+    const ear = cylinder(0.011, 0.005, 0.07, "#ecc968", 0, 0.16, 0, 5);
+    stalks.push(placeShape(mergeGeometries([stalk, ear]), x, y, 0, Math.PI / 2 - y * 4, 0, -x * 4));
+  }
+  stalks.push(placeShape(cylinder(0.05, 0.05, 0.022, REED_DARK, 0, -0.011, 0, 9), 0, 0, 0, Math.PI / 2));
+  return mergeGeometries(stalks);
+}
+
+// Tools lie along the upright line, with the hand at 0 and the working end up.
+const toolShapes = {
+  hoe: mergeGeometries([
+    cylinder(0.0095, 0.0095, 0.42, WOOD, 0, -0.09, 0, 6),
+    placeShape(box(0.075, 0.17, 0.014, "#8d6236"), 0, 0.335, 0, Math.PI - 0.75),
+    placeShape(box(0.075, 0.04, 0.016, "#5a3c20"), 0, 0.236, 0.108, Math.PI - 0.75),
+    placeShape(cylinder(0.005, 0.005, 0.11, "#cdb380", 0, 0, 0, 4), 0, 0.2, 0.005, 0.75),
+  ]),
+  sickle: mergeGeometries([
+    cylinder(0.01, 0.01, 0.1, WOOD, 0, -0.04, 0, 6),
+    placeShape(
+      paint(new TorusGeometry(0.075, 0.009, 4, 10, Math.PI * 0.95), WOOD),
+      0,
+      0.13,
+      0.0,
+      0,
+      Math.PI / 2,
+      -Math.PI / 2,
+    ),
+  ]),
+  maul: mergeGeometries([
+    cylinder(0.011, 0.011, 0.29, WOOD, 0, -0.09, 0, 6),
+    placeShape(paint(new DodecahedronGeometry(0.047), "#6a625b"), 0, 0.22, 0),
+  ]),
+  mallet: mergeGeometries([
+    cylinder(0.01, 0.01, 0.09, WOOD, 0, -0.03, 0, 6),
+    cylinder(0.024, 0.036, 0.09, "#8d6236", 0, 0.05, 0, 9),
+  ]),
+  chisel: cylinder(0.009, 0.007, 0.13, COPPER, 0, -0.045, 0, 6),
+  spear: mergeGeometries([
+    cylinder(0.0085, 0.0085, 0.92, WOOD, 0, -0.4, 0, 6),
+    placeShape(paint(new ConeGeometry(0.022, 0.11, 4), COPPER), 0, 0.57, 0),
+  ]),
+  shield: mergeGeometries([
+    roundedShield(0.23, 0.37, 0.016, "#5b3a22", 0),
+    roundedShield(0.205, 0.345, 0.016, "#eadcc0", 0.006),
+    placeShape(cylinder(0.045, 0.045, 0.02, "#7a4526", 0, -0.01, 0, 7), 0.035, 0.04, 0.006, Math.PI / 2),
+    placeShape(cylinder(0.032, 0.032, 0.02, "#7a4526", 0, -0.01, 0, 7), -0.05, -0.07, 0.006, Math.PI / 2),
+    placeShape(cylinder(0.028, 0.028, 0.02, "#7a4526", 0, -0.01, 0, 7), 0.05, -0.12, 0.006, Math.PI / 2),
+  ]),
+  basket: basketShape("#8a5a34"),
+  fruitBasket: basketShape("#4b2a4a"),
+  breadBasket: basketShape("#d9a65c"),
+  seedBag: mergeGeometries([
+    ball(0.05, 0.055, 0.035, LINEN_SHADE, 0, 0, 0),
+    placeShape(box(0.012, 0.25, 0.006, LINEN_SHADE), 0.03, 0.02, -0.02, 0, 0, 0.55),
+  ]),
+  sheaf: sheafShape(),
+  carriedStone: box(0.13, 0.1, 0.21, STONE, 0, 0, 0),
+  // Things that stay on the ground in front of the person using them.
+  workedStone: mergeGeometries([
+    box(0.28, 0.2, 0.2, STONE, 0, 0, 0),
+    box(0.05, 0.025, 0.04, "#cbb287", 0.12, 0, -0.17, 0.5),
+    box(0.035, 0.02, 0.045, "#cbb287", -0.09, 0, -0.16, 0.9),
+  ]),
+  grindstone: mergeGeometries([
+    placeShape(box(0.12, 0.05, 0.26, "#a89a88"), 0, 0.0, 0, 0.14),
+    placeShape(cylinder(0.018, 0.018, 0.13, "#8d8072", 0, -0.065, 0, 7), 0, 0.075, -0.02, 0, 0, Math.PI / 2),
+  ]),
+};
+
+const FACETED_TOOLS = ["maul", "carriedStone", "workedStone", "hoe"];
+
+export const parts = {};
+export const tools = {};
+
+function addPeopleCopies(shape, look, copiesEach) {
+  const copies = new InstancedMesh(shape, look, MOST_PEOPLE * copiesEach);
   copies.castShadow = true;
   copies.frustumCulled = false;
   copies.count = 0;
@@ -90,12 +369,28 @@ function addPeopleCopies(shape) {
 }
 
 export function buildPeople() {
-  bodies = addPeopleCopies(bodyShape);
-  loads = addPeopleCopies(loadShape);
-  for (const key in toolShapes) {
-    tools[key] = addPeopleCopies(toolShapes[key]);
+  const colour = new Color();
+  for (const name in partShapes) {
+    const each = PART_COPIES[name] || 1;
+    parts[name] = addPeopleCopies(partShapes[name], smoothMaterial, each);
+    if (PLAIN_PARTS.includes(name)) {
+      continue;
+    }
+    for (let i = 0; i < MOST_PEOPLE * each; i++) {
+      const shade = (Math.floor(i / each) * 0.618) % 1;
+      if (LINEN_PARTS.includes(name)) {
+        colour.setHSL(0.11, 0.3, 0.84 + 0.16 * shade);
+      } else {
+        colour.setHSL(0.06, 0.2, 0.74 + 0.26 * shade);
+      }
+      parts[name].setColorAt(i, colour);
+    }
   }
-  for (let i = 0; i < MOST_PEOPLE; i++) {
-    bodies.setColorAt(i, new Color().setHSL(0.08, 0.25, 0.82 + 0.18 * ((i * 0.618) % 1)));
+  for (const name in toolShapes) {
+    tools[name] = addPeopleCopies(
+      toolShapes[name],
+      FACETED_TOOLS.includes(name) ? facetedMaterial : smoothMaterial,
+      1,
+    );
   }
 }
