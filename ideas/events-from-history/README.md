@@ -128,7 +128,7 @@ All the dialogue here is invented. The wording rules are in [the ideas index](..
 
 ### Two baskets
 
-**Merytamun:** Two of the harbour guards were telling a story about me. They’ve stopped. I thought you should hear it from me, and not from the river.
+**Merytamun:** Two of the Medjay were telling a story about me. They’ve stopped. I thought you should hear it from me, and not from the river.
 
 | You say                  | The answer                                                   | What follows                                    |
 | ------------------------ | ------------------------------------------------------------ | ----------------------------------------------- |
