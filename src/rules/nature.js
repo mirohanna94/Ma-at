@@ -34,19 +34,21 @@ const PULLS = {
   coup: [-1],
 };
 
-export function pullKing(pulls) {
-  const { king } = state;
-  if (!king || !pulls) {
-    return;
-  }
-  king.lean = king.lean || [0, 0, 0, 0, 0]; // missing in older saves
+export function pullPerson(person, pulls) {
+  person.lean = person.lean || [0, 0, 0, 0, 0]; // missing in older saves
   pulls.forEach((pull, trait) => {
-    king.lean[trait] += pull;
-    if (Math.abs(king.lean[trait]) >= TURNS_AT) {
-      king.tr[trait] = clamp(king.tr[trait] + Math.sign(king.lean[trait]), 0, 3);
-      king.lean[trait] = 0;
+    person.lean[trait] += pull;
+    if (Math.abs(person.lean[trait]) >= TURNS_AT) {
+      person.tr[trait] = clamp(person.tr[trait] + Math.sign(person.lean[trait]), 0, 3);
+      person.lean[trait] = 0;
     }
   });
+}
+
+export function pullKing(pulls) {
+  if (state.king && pulls) {
+    pullPerson(state.king, pulls);
+  }
 }
 
 export const deedPullsKing = (deed) => pullKing(PULLS[deed]);

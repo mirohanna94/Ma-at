@@ -59,7 +59,7 @@ If a city can learn another trade one day, its quarter could change with it. Tha
 
 **Asked for by Yousef on 2026-12-28:** more statues "as additional flavor for other parts of cities", models for
 "libraries, lighthouses, schools, granaries, masonries, barracks, archery ranges", and "they build statues on their own in
-cities sometimes, extend their borders". Built, and waiting for a verdict.
+cities sometimes, extend their borders". In the game since 2026-12-28.
 
 ![Hermopolis, Bubastis and Herakleopolis after about thirteen years](cities-grown.jpg)
 
@@ -103,7 +103,7 @@ Code: `src/rules/city-growth.js` decides, `src/map/city-lots.js` has the ground,
 ## A city that hates you stops work
 
 **Asked for by Yousef on 2026-12-28:** in a city that hated the pharaoh, people were "just kind of standing in the doorway", and
-it wasn't clear what that meant. Built, and waiting for a verdict.
+it wasn't clear what that meant. In the game since 2026-12-28.
 
 ![Edfu has stopped work](stopped-work.jpg)
 
