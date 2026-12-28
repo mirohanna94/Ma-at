@@ -10,6 +10,7 @@ import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
 import { meetIn, pageLink } from "./sebayt.js";
 import { setBusy } from "./session.js";
+import { openScroll } from "./scroll.js";
 import { readyWall } from "./wall-picture.js";
 
 let speaker;
@@ -61,6 +62,16 @@ function drawPortrait({ who, mood }, person) {
 }
 
 async function fillDialog(scene) {
+  if (scene.read) {
+    byId("dlg").hidden = true;
+    const after = scene.read.done(await openScroll(scene.read));
+    refreshHud();
+    if (!after || !after.text) {
+      closeDialog();
+      return;
+    }
+    scene = { who: scene.who, wall: scene.wall, ...after };
+  }
   if (scene.wall !== wallShown) {
     // Nothing on the page changes until the new wall can be drawn with it.
     const picture = scene.wall ? await readyWall(scene.wall) : null;

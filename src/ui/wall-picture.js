@@ -3,6 +3,7 @@
 import { make } from "../lib/dom.js";
 import { everyWall } from "../text/walls.js";
 import { COURT_PICTURES } from "../text/court-wall.js";
+import { SCROLL_PICTURES } from "../text/coming-forth.js";
 import { HALL_PICTURES } from "./weighing-scene.js";
 
 const LONGEST_WAIT = 10000; // after this the page opens without its picture
@@ -39,6 +40,9 @@ export const readyHall = () => Promise.all(HALL_PICTURES.map((name) => ready("ha
 // Waits until everybody on the wall of the court can be drawn.
 export const readyCourt = () => Promise.all(COURT_PICTURES.map((name) => ready("court/" + name)));
 
+// Waits until the pictures of a scroll can be drawn, all the way to its end.
+export const readyScroll = (names) => Promise.all(names.map((name) => ready("scroll/" + name)));
+
 // A picture for the wall of the court, or null if it hasn't come yet.
 export function courtPicture(name) {
   const { picture } = load("court/" + name);
@@ -68,5 +72,8 @@ export async function loadWallsEarly() {
   }
   for (const name of HALL_PICTURES) {
     await load("hall/" + name).loaded;
+  }
+  for (const name of SCROLL_PICTURES) {
+    await load("scroll/" + name).loaded;
   }
 }
