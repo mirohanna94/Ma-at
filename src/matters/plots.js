@@ -123,20 +123,25 @@ export function clueAt(plot, place) {
   }
   const seen = { ...plot, people: { ...plot.people, witness: plot.people[witness] } };
   if (visit === 2) {
+    const said =
+      words(seen, "second." + !lying, SECOND_VISIT[!lying]) +
+      (lying ? "" : " " + words(plot, "nothing", NOTHING_NEW));
     return {
       who: "folk",
       mood: "calm",
-      text:
-        words(seen, "second." + !lying, SECOND_VISIT[!lying]) +
-        (lying ? "" : " " + words(plot, "nothing", NOTHING_NEW)),
+      text: place === "streets" ? said.replaceAll(", Pharaoh", "") : said,
     };
   }
   const trait = plot.saw[place];
   const yes = !!plot.looks[plot.culprit][trait] !== lying;
-  const first = Object.keys(plot.visits).length === 1;
+  // In the back streets nobody knows who you are, so they don't tell you what they'd tell the pharaoh.
+  const tellSigns = !plot.told && place !== "streets";
+  if (tellSigns) {
+    plot.told = 1;
+  }
   const parts = [
     words(plot, place, PLACES[place].begins),
-    ...(first ? [words(plot, "signs." + plot.scheme, SCHEMES[plot.scheme].signs)] : []),
+    ...(tellSigns ? [words(plot, "signs." + plot.scheme, SCHEMES[plot.scheme].signs)] : []),
     TRAITS[trait].seen[yes ? 0 : 1] + ".",
   ];
   return {

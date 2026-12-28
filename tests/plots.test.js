@@ -91,6 +91,20 @@ test("every scene has words and a face, and saves survive", () => {
   }
 });
 
+test("nobody in the back streets knows that you are the pharaoh", () => {
+  for (let count = 0; count < 60; count++) {
+    const plot = startPlot(count % 9);
+    for (let visits = 0; visits < 2; visits++) {
+      const scene = clueAt(plot, "streets");
+      assert.doesNotMatch(scene.text, /pharaoh/i);
+      for (const option of scene.opts || []) {
+        assert.doesNotMatch((option.f() || { text: "" }).text, /pharaoh/i);
+      }
+    }
+    plot.over = "done";
+  }
+});
+
 test("a guilty leader who is tried is replaced", () => {
   let plot;
   do {
