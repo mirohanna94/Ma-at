@@ -5,7 +5,7 @@ import { CONFESSIONS } from "../text/oaths.js";
 import { carveHeading } from "./big-stone.js";
 import { readyWall } from "./wall-picture.js";
 
-export async function showPage(title, paragraphs, button, verdict, wall) {
+export async function showPage(title, paragraphs, button, verdict, wall, other) {
   const picture = await readyWall(wall);
   return new Promise((done) => {
     const endcEl = byId("endc");
@@ -51,6 +51,16 @@ export async function showPage(title, paragraphs, button, verdict, wall) {
       done();
     };
     box2.append(button2);
+    // A quieter second way on.
+    if (other) {
+      const link = make("button", "lk", other.t);
+      link.type = "button";
+      link.onclick = () => {
+        other.f();
+        button2.onclick();
+      };
+      box2.append(link);
+    }
     box.append(make("div", "band"), ...(picture ? [picture] : []), box2, make("div", "band"));
     endcEl.replaceChildren(box);
     endcEl.hidden = false;

@@ -9,6 +9,7 @@ import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spo
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
+import { march, marching } from "../invasion/enemies.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { state } from "../rules/state.js";
 
@@ -235,6 +236,33 @@ function markCities(land) {
           1.5 + i * 0.1,
           -0.12,
         );
+      }
+    }
+  });
+}
+
+// Whoever has come in from beyond the border: still on the hills, sitting round a city they hold, or given land there.
+function markCamps() {
+  state.cities.forEach((city, index) => {
+    const model = cityModels[index];
+    const onTheWay = marching() && march().city === index && (march().here || march().at - state.turn <= 1);
+    const guests = city.settlers || (marching() && march().quiet === "within" && march().city === index);
+    if (model.x === undefined || city.dead || !(onTheWay || city.held || guests)) {
+      return;
+    }
+    const side = city.at ? SITE_SPOTS[city.at].s : model.s;
+    const far = onTheWay && !guests && !city.held;
+    const tents = city.held ? 12 : far ? 9 : 6;
+    for (let i = 0; i < tents; i++) {
+      const chance = unevenness(index + i, 7);
+      // Those who hold a city camp all along its back wall. The others keep to one side.
+      const x =
+        model.x + (city.held ? -3 + (i % 6) * 1.2 : far ? -2 + (i % 5) : 2.9 + (i % 3) * 0.8) + chance * 0.3;
+      const row = Math.floor(i / (city.held ? 6 : far ? 5 : 3));
+      const z = model.z + side * ((far ? 5.6 : city.held ? 2.5 : 1.1) + row * 0.85 + chance * 0.25);
+      mark("camp" + index + "." + i, "woolTent", x, z, 0.95 + chance * 0.3, chance * 6);
+      if (!guests && i % 3 === 0) {
+        mark("campSpears" + index + "." + i, "spears", x + 0.5, z + 0.1, 0.9, chance * 6);
       }
     }
   });
@@ -526,6 +554,7 @@ export function landMarks() {
   markVines(land);
   markOvens();
   markBarracks();
+  markCamps();
   markTowns(land);
   markStores();
   return marks;

@@ -5,6 +5,7 @@ import "../events/coming-back.js"; // the scenes that come back months later
 import { settlementsSendSomebody } from "../events/settlement-visitors.js";
 import { drawEvent } from "../events/events.js";
 import { lettersArrive } from "../events/journeys.js";
+import { invasionPassesSeason } from "../invasion/march.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
@@ -14,6 +15,7 @@ import { catPassesSeason } from "./cat.js";
 import { crewsPassSeason } from "./crews.js";
 import { childrenGrowUp } from "./deaths.js";
 import { deathsThisYear } from "./characters.js";
+import { keepSeasonQuiet } from "./childhood.js";
 import { childrenPassSeason } from "./children.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
@@ -114,7 +116,9 @@ export function passSeason() {
         const site = SITE_BY_ID[finished.at];
         const proud = state.cities.reduce(
           (soFar, city, index) =>
-            !city.dead && Math.abs(CITIES[index].x - site.x) < Math.abs(CITIES[soFar].x - site.x)
+            !city.dead &&
+            !city.held &&
+            Math.abs(CITIES[index].x - site.x) < Math.abs(CITIES[soFar].x - site.x)
               ? index
               : soFar,
           1,
@@ -289,6 +293,10 @@ export function passSeason() {
       note("The quays brought in " + quays + " gold.");
     }
   }
+  if (state.childhood) {
+    keepSeasonQuiet();
+    return state;
+  }
   riverPasses(state.last[(state.season + 2) % 3].canals || 0);
   if (
     state.wantBuild ||
@@ -310,6 +318,7 @@ export function passSeason() {
   } else if (!state.away || !state.away.king) {
     seasonHappenings();
     passUnspentMonths(spent);
+    invasionPassesSeason();
   } else {
     letterFromHome();
   }

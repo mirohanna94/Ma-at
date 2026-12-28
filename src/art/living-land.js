@@ -148,7 +148,14 @@ export function showLand() {
     livingSettlements()
       .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))
       .join(),
-    state.cities.map((city) => (city.at ?? "") + (city.dead ? "x" : "")).join(),
+    state.cities
+      .map(
+        (city) =>
+          (city.at ?? "") + (city.dead ? "x" : "") + (city.held ? "h" : "") + (city.settlers ? "s" : ""),
+      )
+      .join(),
+    state.invasion &&
+      [state.invasion.id, state.invasion.over, state.invasion.quiet, state.invasion.here].join("."),
   ].join();
   if (land === shownLand && key === shownKey) {
     return;

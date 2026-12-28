@@ -26,7 +26,8 @@ const mineDonkeys = () => Math.min(MOST_DONKEYS, state.at.mine || 0);
 function cityDonkeys(index) {
   const city = state.cities[index];
   const size = landMemory().cities[index]?.size ?? 0;
-  return city.dead ? 0 : clamp(1 + Math.floor(size / 13), 1, MOST_DONKEYS - 1);
+  // A city that an enemy holds sends the pharaoh nothing.
+  return city.dead || city.held ? 0 : clamp(1 + Math.floor(size / 13), 1, MOST_DONKEYS - 1);
 }
 
 function pathFrom(start, side, landingX) {

@@ -7,6 +7,7 @@ let dice = 1;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
+const { returning } = await import("../src/matters/familiar.js");
 const { chance } = await import("../src/rules/later.js");
 const stateModule = await import("../src/rules/state.js");
 const matters = await import("../src/matters/matters.js");
@@ -166,5 +167,77 @@ test("a hearing never offers more choices than a phone has room for", () => {
         scene = scene.opts[Math.floor(Math.random() * scene.opts.length)].f();
       }
     }
+  }
+});
+
+// Settles a first matter, lets the months pass, and waits for somebody from it to come back.
+function comesBack(kind, truth, way, tr) {
+  const first = matterOf(kind, truth, tr);
+  let scene = choose(matters.openMatter(first), "judge", way);
+  if (scene.opts && scene.opts.some((option) => option.way === "hear")) {
+    choose(scene, way);
+  }
+  now().matters.due = [];
+  now().matters.month += returning.after;
+  now().matters.past = now().matters.past.filter(({ id }) => id === first.id);
+  returning.chance = 1;
+  for (let count = 0; count < 60; count++) {
+    const matter = matters.mattersFor("court", 1)[0];
+    if (matter.familiar) {
+      now().matters = JSON.parse(JSON.stringify(now().matters));
+      return { first, matter: now().matters.known.find(({ id }) => id === matter.id) };
+    }
+  }
+  throw new Error("nobody came back");
+}
+
+test("people come back as themselves, and remember how it went", () => {
+  const cases = [
+    ["short", "sender", "replace", "wronged"],
+    ["short", "captain", "replace", "caught"],
+    ["short", "captain", "forgive", "fooled"],
+    ["quarrel", "other", "caller", "fooled"],
+    ["thief", "framed", "sack", "wronged"],
+    ["will", "lied", "stands", "wronged"],
+  ];
+  for (const [kind, truth, way, how] of cases) {
+    const { first, matter } = comesBack(kind, truth, way, BRAVE_DOUBTER);
+    const { role } = matter.familiar;
+    const before = Object.values(first.people).find(({ n }) => n === matter.people[role].n);
+    assert.deepEqual(matter.people[role].look, before.look);
+    assert.match(matters.headline(matter), /is back$/);
+    const hows = { short: ["captain"], quarrel: ["caller"], thief: ["accused"], will: ["left"] }[kind];
+    if (first.people[hows[0]] === before) {
+      assert.equal(matter.familiar.how, how, `${kind} ${truth} ${way}`);
+    }
+    const names = Object.values(matter.people).map(({ n }) => n);
+    assert.equal(new Set(names).size, names.length);
+    check(matters.openMatter(matter));
+  }
+});
+
+test("reminded, somebody who lied to you once may not manage it twice", () => {
+  for (const [tr, ownsUp] of [
+    [[1, 0, 1, 1, 1], true],
+    [[1, 3, 3, 1, 1], false],
+  ]) {
+    const { matter } = comesBack("short", "captain", "forgive", tr);
+    const matterKind = matter.kind;
+    const { role } = matter.familiar;
+    matter.truth = { short: "captain", will: "neglected", quarrel: role }[matterKind];
+    if (matterKind === "quarrel") {
+      matter.truth = role === "caller" ? "other" : "caller"; // so that they're the one lying
+    }
+    const reply = choose(matters.openMatter(matter), "familiar", "trust");
+    check(reply);
+    assert.equal(knows(matter), ownsUp && matterKind !== "will", `${matterKind} ${role}`);
+  }
+});
+
+test("nobody comes back twice from one hearing, or before some months have passed", () => {
+  const { matter } = comesBack("short", "sender", "replace", BRAVE_DOUBTER);
+  for (let count = 0; count < 40; count++) {
+    const next = matters.mattersFor("court", 1)[0];
+    assert.ok(!next.familiar || next.id === matter.id);
   }
 });

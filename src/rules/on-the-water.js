@@ -29,12 +29,14 @@ export function viewFrom(fromX, toX, { cityX, sphinxX, newHousesX }) {
     const found = passed.find(({ city }) => test(city));
     return found && CITIES[found.index].n;
   };
-  const living = passed.filter(({ city }) => !city.dead && city.stage !== 2 && !hatesKing(city));
+  const living = passed.filter(
+    ({ city }) => !city.dead && !city.held && city.stage !== 2 && !hatesKing(city),
+  );
   return {
     season: state.season,
     welcoming: living.length > 0,
     hungry: living.some(({ city }) => city.folk < HUNGRY),
-    hostile: nameOf((city) => !city.dead && hatesKing(city)),
+    hostile: nameOf((city) => !city.dead && !city.held && hatesKing(city)),
     ruined: nameOf((city) => city.dead),
     sphinx: passes(sphinxX),
     newHouses: newHousesX.some(passes),

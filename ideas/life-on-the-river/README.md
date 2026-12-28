@@ -28,12 +28,13 @@ Built, and waiting for a verdict. What people do, and how much of it, was Claude
   `mineDonkeys()` in `src/movement/caravans.js`.
 - **How many people are out** depends on how content the cities are (`howBusy()` in `src/movement/river-life.js`).
 - **Farms, towns and buildings come first.** When one of them takes the land, the yard or herd there is gone.
+- **Nobody works beside a city** that an enemy holds or is camped above, and a held city sends no donkeys.
 - Everybody still stops to look when the royal barge goes by, and the ibises take off.
 - None of it changes the numbers of the game, and nothing new is saved. The work shown comes from the season and month.
 
 ## What it costs to draw
 
-At the usual zoom the map draws about a third more than before (755,000 triangles became 1,016,000 in a grown game). No
+At the usual zoom the map draws about a third more than before (755,000 triangles became 1,009,000 in a grown game). No
 more than 430 people are drawn at once, and 340 from high up. It hasn't been tried on a real phone.
 
 ## Where it comes from

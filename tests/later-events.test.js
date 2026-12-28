@@ -2,6 +2,7 @@
 import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { growChildren } from "./older-children.js";
 
 let dice = 1;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
@@ -27,6 +28,7 @@ const MOODS = ["pleased", "calm", "hurt", "afraid", "angry"];
 beforeEach(() => {
   dice = 7919;
   newGame();
+  growChildren(now());
   Object.assign(now(), { q: [], grain: 60, gold: 20, wine: 9, stone: 20 });
 });
 
@@ -35,8 +37,10 @@ const passMonth = () => {
   if (now().matters) {
     now().matters.plots = [];
   }
+  const due = now().later?.due.length || 0;
   mattersPassMonth();
-  const plots = (now().matters.plots || []).length;
+  const told = (now().later?.due.length || 0) < due; // then nobody brings a rumour in the same month
+  const plots = !told && (now().matters.plots || []).length;
   const scenes = now().q.splice(0);
   return plots && !scenes.some((scene) => scene.opts) ? [] : scenes; // not the rumour of a new plot
 };
@@ -58,6 +62,7 @@ test("every story is asked for somewhere, and every answer in it has words", () 
     const answers = [0];
     for (let index = 0; index < answers.length; index++) {
       newGame();
+      growChildren(now());
       Object.assign(now(), { q: [], grain: 60, gold: 20, wine: 9, stone: 20 });
       const guest = keepFace(stranger("Keeps the granary"));
       hearLater(name, 1, {

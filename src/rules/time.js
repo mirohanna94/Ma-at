@@ -3,6 +3,7 @@ import { clamp } from "../lib/maths.js";
 import { state } from "./state.js";
 
 export const MONTHS = 4;
+const FIRST_CITY = 1; // Memphis, the only city the pharaoh’s son sails to
 
 const atWar = () => !!(state.away && state.away.king);
 
@@ -25,7 +26,12 @@ export function seenThisSeason(cityIndex) {
 }
 
 export function canSailTo(cityIndex) {
-  return boatReady() && !seenThisSeason(cityIndex);
+  return (
+    boatReady() &&
+    !seenThisSeason(cityIndex) &&
+    !state.cities[cityIndex].held &&
+    !(state.childhood && cityIndex !== FIRST_CITY)
+  );
 }
 
 export function spendMonth() {

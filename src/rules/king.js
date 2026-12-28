@@ -76,7 +76,7 @@ export function askForOath() {
     mood: "calm",
     text:
       (state.reign === 1
-        ? "The last Ramesses is in his tomb and the Two Lands are yours, or half of them are. "
+        ? "Your father is in his tomb, and nobody after him will be called Ramesses. The Two Lands are yours, or half of them are. "
         : "The old pharaoh is in the west. ") +
       "The crowns are on your head, " +
       king.n +
@@ -273,7 +273,7 @@ export function wineAndVineyards() {
     });
   }
   const cityIndex = state.cities.findIndex(
-    (city) => city.feasts >= 2 && !city.sot && !city.dead && !city.noble.plain,
+    (city) => city.feasts >= 2 && !city.sot && !city.dead && !city.held && !city.noble.plain,
   );
   if (cityIndex >= 0 && state.q.length < 2 && random() < 0.35) {
     const city = state.cities[cityIndex];
