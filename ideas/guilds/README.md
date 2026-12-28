@@ -27,6 +27,8 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - Builders need food as well as stone, because it's heavy work. Artists need gold, linen and stone.
 - Boatmen are agreed, with only a little linen. Merchants are agreed. Keepers of the dead are agreed, with the depth described
   under "Proposed". Letting their guild fall into disrepair looks bad for the pharaoh's faith.
+- Physicians are agreed. They help the people as well as the royal family, so sicknesses pass more easily and fewer die. They
+  need herbs and spices as well as wine, and some of those may come from trade.
 - The price for scribes in the table below is agreed, and other guilds work the same way with goods of their own.
 - In a year when you don't make enough, you can give a guild whatever you have. That keeps it going, but it doesn't thrive. If
   you let it down again the next year, it starts to fall apart: a gradual death.
@@ -48,21 +50,21 @@ Every guild costs the same three things, and then its own goods:
 - A smaller harvest in the two years that the children learn, as if one crew were away at sowing and at cutting. That's 4%, or
   about 900 sacks a year.
 
-| Guild               | Goods to start                                       | Goods each year                             |
-| ------------------- | ---------------------------------------------------- | ------------------------------------------- |
-| Scribes             | 400 rolls of papyrus                                 | 300 rolls                                   |
-| Builders            | 1,000 blocks                                         | 300 blocks, and 1,600 sacks in place of 400 |
-| Artists             | 50 more deben of gold, 20 bolts of linen, 200 blocks | 20 deben, 10 bolts, 100 blocks              |
-| Smiths              | 40 bars of copper, 20 logs of acacia                 | 20 bars, 10 logs                            |
-| Soldiers            | Weapons for 200 men                                  | Weapons for 50 men                          |
-| Boatmen             | 30 logs, 200 rolls, 5 bolts of linen                 | 10 logs, 2 bolts                            |
-| Merchants           | 60 bolts of linen, or 200 jars of wine               | 20 bolts, or 50 jars                        |
-| Keepers of the dead | 60 bolts of linen                                    | 30 bolts                                    |
-| Physicians          | 200 jars of wine                                     | 50 jars                                     |
-| Winemakers          | 20 logs, for frames and the press                    | 10 logs                                     |
-| Canal men           | 20 logs                                              | 10 logs                                     |
-| Papyrus makers      | Nothing more                                         | Nothing more                                |
-| Miners              | Open: bread and water that donkeys carry out         | Open                                        |
+| Guild               | Goods to start                                            | Goods each year                             |
+| ------------------- | --------------------------------------------------------- | ------------------------------------------- |
+| Scribes             | 400 rolls of papyrus                                      | 300 rolls                                   |
+| Builders            | 1,000 blocks                                              | 300 blocks, and 1,600 sacks in place of 400 |
+| Artists             | 50 more deben of gold, 20 bolts of linen, 200 blocks      | 20 deben, 10 bolts, 100 blocks              |
+| Smiths              | 40 bars of copper, 20 logs of acacia                      | 20 bars, 10 logs                            |
+| Soldiers            | Weapons for 200 men                                       | Weapons for 50 men                          |
+| Boatmen             | 30 logs, 200 rolls, 5 bolts of linen                      | 10 logs, 2 bolts                            |
+| Merchants           | 60 bolts of linen, or 200 jars of wine                    | 20 bolts, or 50 jars                        |
+| Keepers of the dead | 60 bolts of linen                                         | 30 bolts                                    |
+| Physicians          | 100 jars of wine, 20 jars of myrrh and incense from trade | 25 jars of wine, 5 of myrrh and incense     |
+| Winemakers          | 20 logs, for frames and the press                         | 10 logs                                     |
+| Canal men           | 20 logs                                                   | 10 logs                                     |
+| Papyrus makers      | Nothing more                                              | Nothing more                                |
+| Miners              | Open: bread and water that donkeys carry out              | Open                                        |
 
 The sizes come from what one good crew makes in a season on the branches: 280 rolls of papyrus, 20 bolts of linen or 30 logs.
 Whether an average player can keep three or four has to be tested with whole games before anybody relies on it.
@@ -85,6 +87,8 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
   - Once the guild is falling apart, priests and devout people start to doubt your faith, and it counts against you when your
     heart is weighed (the weighing part is proposed).
   - If their city turns to another god, the new priest may want his own people to bury the dead, and you choose.
+- Physicians: common herbs, honey, garlic and onions grow at home and come with the yearly grain. Myrrh and incense are a new
+  good that merchants bring from the south. Without them the physicians still help, but more people die than with them.
 - What the first four give back. Builders finish sooner and waste less stone. Artists make temples richer, and people love you
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
 - The last old master can teach another city. After that the skill is gone from Egypt.
