@@ -40,6 +40,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [City gods](city-gods/)                         | Cities can be won over by another god, and priests can lose them                                          | In the game: `src/gods/`                                                                                               |
 | [Mehen](mehen/)                                 | The snake game, playable                                                                                  | Set aside                                                                                                              |
 | [Background music](music/)                      | Six more Coptic hymns that blend into each other in a shuffle                                             | In the game: `src/sound/cairo-hymns.js`, `src/sound/playlist.js`                                                       |
+| [Choosing officials](choosing-officials/)       | When a place at court is empty, three people from different towns ask for it, and you choose              | In the game: `src/rules/successors.js`, `src/text/successors.js`                                                       |
 
 ## Decided for the whole game
 

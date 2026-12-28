@@ -17,6 +17,10 @@ the rules.
 - When plots get bad you can hire a royal taster. People like you less, but your life is safe, and you may end up having
   to kill kitchen staff.
 
+- When somebody at court dies or is sent away, you choose who comes next from three people from different towns. Each has
+  a line about their life, so that you can guess what they're like, and you can turn all three down. In
+  [Choosing who comes next](../choosing-officials/).
+
 ## Proposed
 
 - Each person has a scale from -100 to 100, in seven steps from "Wants you gone" to "Would die for you".

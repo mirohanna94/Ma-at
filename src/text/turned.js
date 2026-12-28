@@ -112,7 +112,7 @@ export const WHY_GO = {
   any: "You must know some of it, Pharaoh, because I’ve seen you look at me when these things were being decided. It wasn’t one day or one order. I used to go home and defend you to my family, and at some point I noticed that I’d stopped.",
 };
 export const LET_GO =
-  "Thank you, Pharaoh. I’ll tell them at Thebes that I asked for this myself, because otherwise they’ll make up a reason. I’ve left the keys with the doorkeeper, and I’ve shown the next man where the roof leaks.";
+  "Thank you, Pharaoh. I’ll tell them at Thebes that I asked for this myself, because otherwise they’ll make up a reason. I’ve left the keys with the doorkeeper, and I’ve shown one of the others where the roof leaks.";
 export const ASKED_TO_STAY =
   "Nobody has asked me what I thought for a long time, Pharaoh. I’ll stay until the next flood, then, and I’ll tell you when I think that you’re wrong, if you’ll really listen to it. If it’s no better by then, I’ll come and ask you again.";
 export const TOLD_TO_STAY =

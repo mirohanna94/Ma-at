@@ -11,6 +11,7 @@ import { pick, randInt, random } from "./random.js";
 import { newScribe } from "./scribe.js";
 import { rollNature } from "./sliders.js";
 import { state } from "./state.js";
+import { chooseSuccessor, COURT_LOOKS_BY_POST, JOB_NAMES } from "./successors.js";
 import {
   ACCUSED,
   CHARACTERS,
@@ -23,43 +24,8 @@ import {
 } from "../text/characters.js";
 import { CITIES } from "../text/cities.js";
 
-export const COURT_LOOKS_BY_POST = {
-  priest: {
-    hat: "bald",
-    robe: "#f3ead3",
-  },
-  general: {
-    hat: "libyan",
-    dark: "#8a5330",
-    robe: "#7c3a2a",
-  },
-  governor: {
-    hat: "wig",
-    robe: "#f3ead3",
-  },
-  vizier: {
-    hat: "wig",
-    old: 1,
-    robe: "#e6d3a4",
-  },
-  eyes: {
-    hat: "hood",
-    robe: "#2b2440",
-  },
-};
-
 // The jobs whose holders age here. The scribe and the doctor grow old in their own files.
 export const POSTS = ["priest", "general", "governor", "vizier", "eyes"];
-
-const JOB_NAMES = {
-  priest: "high priest",
-  general: "commander",
-  governor: "governor",
-  vizier: "vizier",
-  eyes: "spy",
-  scribe: "scribe",
-  doctor: "doctor",
-};
 
 // The chance of dying in one year.
 const deathChance = (age) => (age < 45 ? 0.015 : 0.03 + (age - 45) * 0.0075);
@@ -151,19 +117,6 @@ function firstMeeting(kind, goodbye) {
   };
 }
 
-function meet(post) {
-  const kind = state.pers[post] && state.pers[post].kind;
-  if (kind) {
-    return { who: post, ...firstMeeting(kind, "I’ll judge you by your work.") };
-  }
-  return {
-    who: post,
-    mood: "calm",
-    text: "I’ve come as I was asked to, Pharaoh, and I’ll do my best to be worth my bread.",
-    opts: [{ t: "I’ll judge you by your work.", f: () => null }],
-  };
-}
-
 // The years between two reigns. Gives back the jobs that changed hands.
 export function peopleGrowOld(years) {
   state.cities.forEach((city, index) => {
@@ -201,28 +154,21 @@ export function deathsThisYear() {
   queueScene({
     who: post === "vizier" ? "eyes" : "vizier",
     mood: "hurt",
-    text:
-      name +
-      pick(DEATHS) +
-      " There’s a new " +
-      JOB_NAMES[post] +
-      " outside, " +
-      nameOfPost(post) +
-      ", waiting to be looked at.",
+    text: name + pick(DEATHS),
     opts: [
       {
-        t: "Bury " + name + " as an official should be buried, and then send the new one in.",
+        t: "Bury " + name + " as an official should be buried, and then we’ll talk about who comes next.",
         sub: "Costs 1 gold",
         ok: () => state.gold >= 1,
         f: () => {
           state.gold -= 1;
           doDeed("You gave " + name + " a proper burial", { kin: 1, gods: 1 });
-          return meet(post);
+          return chooseSuccessor(post, "died");
         },
       },
       {
-        t: "Send the new one in to me.",
-        f: () => meet(post),
+        t: "Who is there to take the place?",
+        f: () => chooseSuccessor(post, "died"),
       },
     ],
   });
@@ -363,7 +309,7 @@ export function sendAwayOption(post) {
       post,
       fate,
       guilty: guiltyOf(post),
-      last: "Send in the next one.",
+      last: "It’s decided.",
       replace: () => {
         const faction = state.fac[FACTION_OF[post]];
         const plot = faction ? faction.plot : 0;
@@ -372,7 +318,7 @@ export function sendAwayOption(post) {
           faction.plot = Math.min(60, plot * 0.4 * FATES[fate].plotLeft);
         }
       },
-      next: () => meet(post),
+      next: () => chooseSuccessor(post),
     });
   const stay = () => ({
     mood: "hurt",

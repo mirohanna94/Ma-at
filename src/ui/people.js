@@ -87,7 +87,13 @@ export function personFor(who) {
   return official
     ? {
         n: official.n,
-        r: TITLES[who] + (official.from ? ", from " + official.from : ""),
+        r:
+          TITLES[who] +
+          (state.standIns?.[who]?.reign === state.reign
+            ? ", for now"
+            : official.from
+              ? ", from " + official.from
+              : ""),
         look: official.look
           ? {
               ...official.look,
