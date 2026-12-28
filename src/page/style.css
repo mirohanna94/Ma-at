@@ -3983,3 +3983,63 @@ canvas.signs {
     animation: none;
   }
 }
+/* amounts on a stone, for any menu that asks how much. See src/ui/stone-amounts.js */
+.amount {
+  display: grid;
+  grid-template-columns: 1fr 44px 2.1em 44px;
+  align-items: center;
+  min-height: 52px;
+  border-top: 1px solid #8a562640;
+  font-size: 16.5px;
+  line-height: 1.15;
+}
+.amount em {
+  display: block;
+  font-style: normal;
+  font-size: 14px;
+  color: #1f6a3c;
+}
+.amount b {
+  text-align: center;
+  color: #8c2a14;
+  font-size: 22px;
+}
+.bigstone .amount button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: none;
+  color: #8c2a14;
+  font-size: 23px;
+  line-height: 1;
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 1.5px #9a622699,
+    0 1px 0 #fff0cb90;
+}
+.bigstone .amount button:disabled {
+  opacity: 0.35;
+}
+.amounts.cut .amount {
+  grid-template-columns: 1fr 3em;
+}
+.amounts.cut .amount b {
+  font-size: 34px;
+  line-height: 1;
+  animation: amount-cut 0.5s ease-out both;
+  animation-delay: calc(var(--i) * 0.11s);
+}
+.amounts.cut .amount.nothing {
+  opacity: 0.5;
+}
+@keyframes amount-cut {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .amounts.cut .amount b {
+    animation: none;
+  }
+}
