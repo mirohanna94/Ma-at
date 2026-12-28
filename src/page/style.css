@@ -3200,3 +3200,169 @@ body::after {
     display: block;
   }
 }
+
+/* the wall of the court: everybody carved into one stone wall, in rows like a tomb */
+#court.sheet {
+  --stand: 150px;
+  width: min(1020px, calc(100vw - 16px));
+  max-width: none !important;
+  background: #d8b077 var(--wall) 50% 0/620px;
+  background-blend-mode: normal;
+  border-radius: 3px !important;
+  padding: 14px 20px 16px !important;
+}
+#court .sub {
+  color: #4a3014;
+  margin-bottom: 4px;
+}
+#court .x {
+  color: #4a3014;
+}
+#court #people {
+  gap: 0;
+}
+#court .pp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 0 auto;
+  width: auto;
+  min-width: 74px;
+  padding: 8px 0 7px;
+  border-radius: 2px;
+  background: none;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#court .pp:disabled {
+  opacity: 1;
+}
+/* the court, the household and the family each keep together */
+.register {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+/* the ground they stand on runs along the whole row */
+.niche {
+  height: calc(var(--stand) * var(--tallest, 1) + 3px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  align-self: stretch;
+  padding: 0 7px;
+  border-bottom: 3px solid #6b3f1c;
+  box-shadow: 0 1px 0 #ffe9b8b0;
+}
+.figure {
+  display: block;
+  height: calc(var(--stand) * var(--part) * var(--grown, 1));
+  margin-bottom: -3px;
+  transform-origin: 50% 100%;
+  transition: transform 0.15s;
+}
+canvas.figure,
+canvas.signs {
+  position: static;
+  inset: auto;
+  width: auto;
+}
+.signs {
+  display: block;
+  height: 23px;
+  margin-top: 5px;
+}
+canvas.signs {
+  height: 23px;
+}
+.carvedname {
+  position: relative;
+  padding: 0 5px;
+  color: transparent;
+}
+.carvedname canvas.chz {
+  position: absolute;
+}
+#court .pp:hover:not(:disabled) {
+  background: #fff0c84d;
+}
+#court .pp:hover:not(:disabled) .figure {
+  transform: scale(1.05);
+}
+.register.family {
+  --tallest: 1.06;
+  justify-content: center;
+}
+#court .family .pp {
+  flex-grow: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+.family .niche {
+  padding: 0 clamp(4px, 2.4vw, 32px);
+}
+/* bare ground on both sides of the family */
+.register.family::before,
+.register.family::after {
+  content: "";
+  box-sizing: border-box;
+  flex: 1 1 0;
+  height: calc(var(--stand) * var(--tallest) + 3px);
+  margin-top: 8px;
+  border-bottom: 3px solid #6b3f1c;
+  box-shadow: 0 1px 0 #ffe9b8b0;
+}
+#court .pp.ask {
+  background: radial-gradient(closest-side, #a3341c80, #a3341c00);
+}
+#court .pp.heir .carvedname {
+  border-bottom: 2px solid #1f5fa8;
+}
+#court #night {
+  background: #ecdab0e0;
+}
+@media (max-width: 760px) {
+  #court.sheet {
+    --stand: 104px;
+    padding: 12px 10px 12px !important;
+  }
+  .register.family::before,
+  .register.family::after {
+    content: none;
+  }
+  #court .family .pp {
+    flex-grow: 1;
+  }
+  #court .pp {
+    min-width: 64px;
+    padding: 5px 0;
+    font-size: 14.5px;
+  }
+  .niche {
+    padding: 0 4px;
+  }
+  .signs,
+  canvas.signs {
+    height: 18px;
+    margin-top: 4px;
+  }
+}
+@media (max-height: 480px) {
+  #court.sheet {
+    --stand: 68px;
+    padding: 8px 14px !important;
+    width: min(960px, calc(100vw - 16px));
+  }
+  .register.family::before,
+  .register.family::after {
+    margin-top: 2px;
+  }
+  #court .pp {
+    padding: 2px 0;
+  }
+  #court #night {
+    margin-top: 4px;
+  }
+}

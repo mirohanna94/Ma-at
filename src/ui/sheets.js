@@ -6,6 +6,7 @@ import { fitWorkers } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { refreshHud } from "./hud.js";
 import { busy } from "./session.js";
+import { readyCourt } from "./wall-picture.js";
 
 let openSheetName = null;
 
@@ -33,11 +34,20 @@ export function setUpSheets() {
       refreshHud();
     };
   }
-  byId("s2").onclick = () => {
-    if (!busy) {
-      sound.start();
-      sound.sfx("page");
+  let waiting = false;
+  byId("s2").onclick = async () => {
+    if (busy || waiting) {
+      return;
+    }
+    sound.start();
+    sound.sfx("page");
+    // The wall opens whole, with everybody already on it.
+    waiting = true;
+    await readyCourt();
+    waiting = false;
+    if (!busy && !openSheetName) {
       openSheet("court");
+      refreshHud();
     }
   };
   byId("s3").onclick = () => {
