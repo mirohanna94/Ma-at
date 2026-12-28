@@ -37,7 +37,7 @@ function start() {
   now().site = { type: "temple", at: "karnak", p: 0, c: 19 };
 }
 
-test("every city sends a crew, Waset sends two, and a city that grows sends another", () => {
+test("every city sends a crew, Thebes sends two, and a city that grows sends another", () => {
   start();
   assert.equal(cityCrews().length, 10);
   assert.equal(cityCrews().filter((crew) => crew.city === THEBES).length, 2);
@@ -254,13 +254,13 @@ test("a city that loves the pharaoh sends a tribute, which is more than its tax"
   const tax = crewRules.paysFromHome(crew).gold;
   now().cities[EDFU].bond = 80;
   assert.ok(crewRules.paysFromHome(crew).gold > tax);
-  assert.deepEqual(crewRules.citiesSendingTribute(), ["Djeba"]);
+  assert.deepEqual(crewRules.citiesSendingTribute(), ["Edfu"]);
   cityCrewsPassSeason();
   const words = now()
     .log.map(({ t }) => t)
     .join(" ");
   assert.match(words, /paid their taxes/);
-  assert.match(words, /Djeba sent more than its tax, as a tribute/);
+  assert.match(words, /Edfu sent more than its tax, as a tribute/);
 });
 
 test("a quarrel that has killed somebody waits for the pharaoh, and gets no worse", () => {

@@ -290,7 +290,7 @@ export const LOOKS = {
             "Two of the other captains came in short this year as well, my lord. They’ve decided that it’s our quay that’s unlucky. One of them showed me a charm that he’s bought against it.",
           ],
           crew: [
-            "They say that nobody could get anything to eat at Zawty this month, my lord. One of them gave the youngest of {captain}’s crew a fish this morning, and he says that the boy didn’t wait for it to be cooked.",
+            "They say that nobody could get anything to eat at Asyut this month, my lord. One of them gave the youngest of {captain}’s crew a fish this morning, and he says that the boy didn’t wait for it to be cooked.",
           ],
           captain: [
             "They all went quiet, my lord. Then one of them asked whether {captain} had paid off that debt yet, and I said, which debt? He remembered then that he had to go and see about a rope.",

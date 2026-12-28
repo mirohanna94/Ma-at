@@ -26,9 +26,7 @@ import { sound } from "../sound/music.js";
 import { inUnits } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
 import { CITY_WORKS } from "../text/metals.js";
-import { knownToday } from "../text/place-names.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
-import { SETTLEMENTS } from "../text/settlements.js";
 import { buildingWall, wallFading } from "../text/walls.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
@@ -59,20 +57,6 @@ function whyNoBoat(cityIndex) {
 }
 
 // "Its people refine gold for you. They know how to do it now."
-// The name people know today, for anybody who doesn't recognise the Egyptian one.
-function todaysName(text) {
-  const known = knownToday(text);
-  return known ? [make("div", "known", known)] : [];
-}
-
-// The smaller towns can't be visited, so their window only says which town it is.
-export function showSettlementInfo(id, x, y) {
-  const { n } = SETTLEMENTS[id];
-  const infoEl = byId("info");
-  infoEl.replaceChildren(make("h3", "", n), ...todaysName(n));
-  placePopup(infoEl, x, y);
-}
-
 const shopText = (index) =>
   crewsInShops()
     .filter((crew) => crew.city === index)
@@ -107,7 +91,6 @@ export function showCityInfo(index, x, y) {
   };
   infoEl.replaceChildren(
     box,
-    ...todaysName(place.n),
     make("div", "", place.t),
     ...(townText(index) ? [make("div", "", townText(index))] : []),
     ...shopText(index).map((text) => make("div", "", text)),
@@ -161,7 +144,6 @@ export function showRuinInfo(index, x, y) {
   };
   infoEl.replaceChildren(
     make("h3", "", "Where " + place.n + " was"),
-    ...todaysName(place.n),
     make(
       "div",
       "",
@@ -200,7 +182,6 @@ export async function showBuildingInfo(building, index, x, y) {
               ["", "first", "second", "third", "fourth"][building.r] +
               " reign."),
     ),
-    ...todaysName(site.n),
     ...(building.type === "quay"
       ? [
           make(
@@ -216,13 +197,7 @@ export async function showBuildingInfo(building, index, x, y) {
         : []),
     ...wallHistory(building),
     ...(building.grudge
-      ? [
-          make(
-            "div",
-            "ill",
-            "Low on the back wall, somebody from Men-nefer has carved what they think of you.",
-          ),
-        ]
+      ? [make("div", "ill", "Low on the back wall, somebody from Memphis has carved what they think of you.")]
       : []),
     buildingButton(building, index),
   );
@@ -291,7 +266,6 @@ export function showPlaceInfo(place, x, y) {
   const infoEl = byId("info");
   infoEl.replaceChildren(
     make("h3", "", workplace.n),
-    ...todaysName(workplace.n),
     make("div", "", inUnits(workplace.t)),
     make(
       "div",

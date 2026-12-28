@@ -27,8 +27,8 @@ test("a child you ate with comes back with tribute, and only once", () => {
   share(6);
   assert.equal(yearsLater(3), undefined);
   const scene = yearsLater(12);
-  assert.match(scene.text, /^Great Pharaoh, you visited my town .* return home to Abdju\.$/);
-  assert.equal(findPerson(scene.who).r, "Trader, from Abdju");
+  assert.match(scene.text, /^Great Pharaoh, you visited my town .* return home to Abydos\.$/);
+  assert.equal(findPerson(scene.who).r, "Trader, from Abydos");
   assert.match(pickOption(scene, "remember").text, /larger piece/);
   const before = state.gold + state.wine;
   pickOption(scene, "accept it gladly");

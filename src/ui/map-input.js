@@ -8,14 +8,8 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
-import {
-  showBuildingInfo,
-  showCityInfo,
-  showPlaceInfo,
-  showRuinInfo,
-  showSettlementInfo,
-} from "./map-info.js";
-import { cityTags, placeTags, settlementTags } from "./map-tags.js";
+import { showBuildingInfo, showCityInfo, showPlaceInfo, showRuinInfo } from "./map-info.js";
+import { cityTags, placeTags } from "./map-tags.js";
 import { busy } from "./session.js";
 
 export let drag = null;
@@ -128,21 +122,6 @@ function pointerMove(event) {
   }
 }
 
-// The names of the smaller towns let every touch through to the map, so that they never get in the way of moving it.
-const settlementAt = (x, y) =>
-  Object.keys(settlementTags).find((id) => {
-    const tag = settlementTags[id];
-    const box = tag.getBoundingClientRect();
-    return (
-      !tag.hidden &&
-      tag.style.visibility !== "hidden" &&
-      x > box.left &&
-      x < box.right &&
-      y > box.top - 6 &&
-      y < box.bottom + 6
-    );
-  });
-
 function pointerUp(event) {
   if (turning && turning.id === event.pointerId) {
     turning = null;
@@ -154,10 +133,7 @@ function pointerUp(event) {
   }
   pinchGap = 0;
   if (drag) {
-    const town = drag.k ? undefined : settlementAt(event.clientX, event.clientY);
-    if (town && !drag.pan && !drag.city && event.type === "pointerup" && !busy) {
-      showSettlementInfo(town, event.clientX, event.clientY);
-    } else if (!drag.pan && !drag.city && event.type === "pointerup" && !busy) {
+    if (!drag.pan && !drag.city && event.type === "pointerup" && !busy) {
       const ground = groundAt(event.clientX, event.clientY);
       const placeIndex =
         ground && !drag.k

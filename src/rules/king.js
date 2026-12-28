@@ -253,7 +253,7 @@ export function wineAndVineyards() {
             cheerEveryone(-2);
             return {
               mood: "afraid",
-              text: "It was the chief of Zau, mostly. He says he had no idea. He was holding a cup when he said it.",
+              text: "It was the chief of Sais, mostly. He says he had no idea. He was holding a cup when he said it.",
             };
           },
         },

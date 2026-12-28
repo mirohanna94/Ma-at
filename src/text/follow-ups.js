@@ -602,7 +602,7 @@ export const FOLLOW_UPS = {
     line(
       "Sing it to me tonight, then, after supper.",
       "hurt",
-      "All right. But you said that last time as well, and then there was a letter from Men-nefer.",
+      "All right. But you said that last time as well, and then there was a letter from Memphis.",
       1,
     ),
   ],
@@ -921,7 +921,7 @@ export const FOLLOW_UPS = {
     line(
       "Yes. What did she like?",
       "hurt",
-      "She liked blue things, and the end of the loaf, and she was always talking about her brother in Abdju. Does he know? I don’t think that anybody has told him.",
+      "She liked blue things, and the end of the loaf, and she was always talking about her brother in Abydos. Does he know? I don’t think that anybody has told him.",
       4,
       { then: "nursesBrother" },
     ),

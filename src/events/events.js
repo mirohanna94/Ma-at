@@ -116,7 +116,7 @@ const EVENTS = [
         who: "vizier",
         wall: "heart-old",
         mood: "afraid",
-        text: "They have been inside the royal tombs at Waset, Pharaoh. They burned a coffin to get at the gold leaf. We have the stonecutters who did it. We also have the name of the man who bought it, and he is a priest of Amun.",
+        text: "They have been inside the royal tombs at Thebes, Pharaoh. They burned a coffin to get at the gold leaf. We have the stonecutters who did it. We also have the name of the man who bought it, and he is a priest of Amun.",
         opts: [
           {
             t: "Try them all, the priest first.",
@@ -354,7 +354,7 @@ const EVENTS = [
           (child.f ? "her" : "him") +
           " to the temple for a year. " +
           (child.f ? "She" : "He") +
-          " will learn the hymns, and Waset will feel that the palace has not forgotten it.",
+          " will learn the hymns, and Thebes will feel that the palace has not forgotten it.",
         opts: [
           {
             t: child.n + " may go, for a year.",

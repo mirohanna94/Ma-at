@@ -40,8 +40,8 @@ export const HINTS = {
   endHarvest: "The grain is standing. When you’re ready, end the season and see what comes in.",
   court: "Open Court, and send for somebody. You have two months, and each person takes one.",
   courtAgain: "You have one month left. Open Court again, and choose who else you’ll see.",
-  city: "Open Cities, tap Men-nefer on the river, and sail there with your father.",
-  memphis: "Tap Men-nefer, and sail there with your father",
+  city: "Open Cities, tap Memphis on the river, and sail there with your father.",
+  memphis: "Tap Memphis, and sail there with your father",
 };
 
 // `lean` is how an answer pulls on who the boy becomes: brave, gentle, devout, generous, open. Minus is more of it.
@@ -106,7 +106,7 @@ export const THE_COURT = {
 };
 
 export const THE_CITY = {
-  ask: "Ptahmose has been writing to me from Men-nefer for a year to come and look at what his people are making, and I’ve run out of excuses. I’d like you to come with me. It will take a month, and nobody at court will be heard until we’re back, but there are nine cities on this river, and they can’t all come to us.",
+  ask: "Ptahmose has been writing to me from Memphis for a year to come and look at what his people are making, and I’ve run out of excuses. I’d like you to come with me. It will take a month, and nobody at court will be heard until we’re back, but there are nine cities on this river, and they can’t all come to us.",
   go: "I’ll come with you.",
 };
 

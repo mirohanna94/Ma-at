@@ -194,7 +194,7 @@ export const MORE_EVENTS = [
     run: () => ({
       who: "priest",
       mood: "afraid",
-      text: "The Apis bull has died at Men-nefer, Pharaoh. He was very old, and he lay down in the night, and they found him in the morning. The god was living in him, and he’ll have gone into a calf by now, somewhere in Egypt, and whoever owns it won’t know. We have to find it, and I’d like to find it before there’s a wedding.",
+      text: "The Apis bull has died at Memphis, Pharaoh. He was very old, and he lay down in the night, and they found him in the morning. The god was living in him, and he’ll have gone into a calf by now, somewhere in Egypt, and whoever owns it won’t know. We have to find it, and I’d like to find it before there’s a wedding.",
       opts: [
         {
           t: "Search every farm. Bury the old one like a pharaoh.",
@@ -207,7 +207,7 @@ export const MORE_EVENTS = [
             hearLater("bull-boy", [1, 3]);
             return answer(
               "pleased",
-              "We’ve found him, Pharaoh, on a farm with one wall, near Zau. He has the white mark on his forehead, and the mark on his back, and the double hairs in his tail. He kicked the high priest of Ptah in front of forty people, and they all wept for joy, and so did the high priest, although I think that was the kick.",
+              "We’ve found him, Pharaoh, on a farm with one wall, near Sais. He has the white mark on his forehead, and the mark on his back, and the double hairs in his tail. He kicked the high priest of Ptah in front of forty people, and they all wept for joy, and so did the high priest, although I think that was the kick.",
               {
                 opts: [
                   ask(
@@ -339,7 +339,7 @@ export const MORE_EVENTS = [
     run: () => ({
       who: "vizier",
       mood: "afraid",
-      text: "There’s a man at Per-Bast who says that he’s your brother, my lord, the one who was drowned. I’d have thought nothing of it, because there’s one every few years. But he knew the name of your nurse’s dog, and he wept when he said it. Nimlot has given him a room and a horse, and people have begun to go and look at him.",
+      text: "There’s a man at Bubastis who says that he’s your brother, my lord, the one who was drowned. I’d have thought nothing of it, because there’s one every few years. But he knew the name of your nurse’s dog, and he wept when he said it. Nimlot has given him a room and a horse, and people have begun to go and look at him.",
       opts: [
         {
           t: "Bring him here. I want to look at him.",
@@ -364,7 +364,7 @@ export const MORE_EVENTS = [
             hearLater("ghost-rope", [3, 6]);
             return answer(
               "calm",
-              "He isn’t your brother, my lord. He sells rope at Zau, and he had the dog’s name from a cousin of the nurse’s. You asked him only one thing, which was what the river had been like that day, and he couldn’t go on with it. He wept, and you had them bring him a plate of goose. I haven’t written that part down.",
+              "He isn’t your brother, my lord. He sells rope at Sais, and he had the dog’s name from a cousin of the nurse’s. You asked him only one thing, which was what the river had been like that day, and he couldn’t go on with it. He wept, and you had them bring him a plate of goose. I haven’t written that part down.",
               {
                 opts: [
                   ask(
@@ -1064,7 +1064,7 @@ export const MORE_EVENTS = [
       text: "The bakers have been selling a new kind of loaf, Pharaoh. It’s the same size as the old one, and it’s the same price, and it weighs half as much. When I went to ask them about it, they told me that they were using more air, and that they weren’t charging anybody for the air. People have begun to bring their own scales to the shop, and yesterday somebody was hit with one.",
       opts: [
         {
-          t: "One weight for a loaf, from Zau to Swenet. Carve it on the wall.",
+          t: "One weight for a loaf, from Sais to Aswan. Carve it on the wall.",
           sub: "Costs 1 stone",
           ok: () => state.stone >= 1,
           f: () => {
@@ -1074,7 +1074,7 @@ export const MORE_EVENTS = [
             hearLater("loaf-women", [2, 4]);
             return answer(
               "pleased",
-              "It’s been carved up, Pharaoh, and they’re calling it the pharaoh’s loaf already. There’s a line outside the bakers’ of people who only want to hold one. They sent the first to me for the records. I hadn’t anywhere to file it, so it’s on my table, holding down the letters from Zau.",
+              "It’s been carved up, Pharaoh, and they’re calling it the pharaoh’s loaf already. There’s a line outside the bakers’ of people who only want to hold one. They sent the first to me for the records. I hadn’t anywhere to file it, so it’s on my table, holding down the letters from Sais.",
               {
                 opts: [
                   ask(

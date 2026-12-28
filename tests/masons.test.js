@@ -29,7 +29,7 @@ beforeEach(() => {
   Object.assign(memphis(), { bond: 60, folk: 60, you: 60, stage: 0 });
 });
 
-test("a friendly Men-nefer lends its masons, and the building rises half as fast again", () => {
+test("a friendly Memphis lends its masons, and the building rises half as fast again", () => {
   const before = workRate("site");
   askFor().f();
   assert.ok(masonsAtWork());
@@ -37,19 +37,19 @@ test("a friendly Men-nefer lends its masons, and the building rises half as fast
   assert.equal(askFor(), undefined);
 });
 
-test("only Men-nefer has them, and only while something is being built", () => {
+test("only Memphis has them, and only while something is being built", () => {
   assert.equal(askFor(2), undefined);
   state.site = null;
   assert.equal(askFor(), undefined);
 });
 
-test("an unhappy Men-nefer says no", () => {
+test("an unhappy Memphis says no", () => {
   memphis().bond = 30;
   assert.equal(askFor().f().mood, "hurt");
   assert.ok(!masonsAtWork());
 });
 
-test("when Men-nefer turns, the masons want to go home", () => {
+test("when Memphis turns, the masons want to go home", () => {
   state.site.masons = 1;
   masonsPassSeason();
   assert.equal(state.q.length, 0);
@@ -76,7 +76,7 @@ test("they go home when the building is finished", () => {
   state.at.site = 3;
   passSeason();
   assert.equal(state.built.at(-1).type, "temple");
-  assert.ok(state.log.some((entry) => entry.t.includes("went home to Men-nefer")));
+  assert.ok(state.log.some((entry) => entry.t.includes("went home to Memphis")));
 });
 
 test("masons kept by force leave a message on the finished building", () => {

@@ -56,7 +56,7 @@ export const BATTLE = {
 
 export const WON = {
   self: "They’ve run, Pharaoh. They dropped the sacks and the water skins, and some of them dropped their shoes. The people of {city} are down on the field now, and they’ve been telling each other that they saw you, and each time that they tell it you’re standing a little nearer to the enemy. We lost {dead}. I’ll have their names for you by tonight.",
-  sent: "It’s over, Pharaoh, and {city} is still yours. They ran when the sun was at its highest, and they dropped whatever they were carrying. We lost {dead}, and I’ll have their names for you by tonight. There was a boy there from the barracks who had never been outside Men-nefer, and he asked me afterwards if it was always as loud as that.",
+  sent: "It’s over, Pharaoh, and {city} is still yours. They ran when the sun was at its highest, and they dropped whatever they were carrying. We lost {dead}, and I’ll have their names for you by tonight. There was a boy there from the barracks who had never been outside Memphis, and he asked me afterwards if it was always as loud as that.",
   left: {
     t: "What did they leave behind?",
     hunger:

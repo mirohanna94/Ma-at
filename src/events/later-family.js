@@ -338,7 +338,7 @@ const stories = {
   nursesSong: (child) =>
     scene(
       "calm",
-      "Do you remember Nurse’s brother, who came from Abdju? He’s sent me a letter, and it’s the rest of the song! Their mother used to sing it to both of them. He says that Nurse never liked the end, so she always stopped before she got to it.",
+      "Do you remember Nurse’s brother, who came from Abydos? He’s sent me a letter, and it’s the rest of the song! Their mother used to sing it to both of them. He says that Nurse never liked the end, so she always stopped before she got to it.",
       [
         option(
           child,

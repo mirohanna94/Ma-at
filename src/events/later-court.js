@@ -247,7 +247,7 @@ onLater({
       mood: "calm",
       text:
         name +
-        " has asked me for something, Pharaoh. It isn’t more money. It’s to have it written down that if the food is ever bad, the wage goes on being paid to a sister in Men-nefer, who can’t walk. I said that I’d have to ask you.",
+        " has asked me for something, Pharaoh. It isn’t more money. It’s to have it written down that if the food is ever bad, the wage goes on being paid to a sister in Memphis, who can’t walk. I said that I’d have to ask you.",
       opts: [
         say(
           "Write it down, and I’ll put my seal on it.",
@@ -459,7 +459,7 @@ onLater({
       text:
         "I have to tell you something about " +
         name +
-        ", Pharaoh. A man has died in Men-nefer, and before he died he sent for a priest. He’d borrowed a good deal of money from " +
+        ", Pharaoh. A man has died in Memphis, and before he died he sent for a priest. He’d borrowed a good deal of money from " +
         name +
         ", and he spread some stories so that he wouldn’t have to pay it back. None of it was ever true.",
       opts: [

@@ -262,8 +262,8 @@ function yourGift(priestess) {
       if (pay) {
         pay();
       }
-      doDeed("You sailed to Djeba to ask Hathor for a child", { gods: 1, kin: 1 }, { to: { family: 4 } });
-      note("You went to Djeba, and asked Hathor for a child.");
+      doDeed("You sailed to Edfu to ask Hathor for a child", { gods: 1, kin: 1 }, { to: { family: 4 } });
+      note("You went to Edfu, and asked Hathor for a child.");
       return {
         who: priestess,
         mood: key === "nothing" ? "calm" : "pleased",

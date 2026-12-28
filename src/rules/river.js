@@ -462,7 +462,7 @@ function moveCity(siteId) {
   queueScene({
     who: "scribe",
     mood: "calm",
-    text: "It isn’t the first time that this has happened, Pharaoh. Per-Ramesses was the greatest city in the world until the river left it, and then they loaded the statues and the obelisks and even the doorposts onto boats, and they built Djanet out of them. That’s why half the walls in this palace have somebody else’s name on them. If you move your chair, you’ll find one.",
+    text: "It isn’t the first time that this has happened, Pharaoh. Pi-Ramesses was the greatest city in the world until the river left it, and then they loaded the statues and the obelisks and even the doorposts onto boats, and they built Tanis out of them. That’s why half the walls in this palace have somebody else’s name on them. If you move your chair, you’ll find one.",
     opts: [
       {
         t: "And in " + cityName + "?",
@@ -534,7 +534,7 @@ function abandonCity(how) {
         mood: "hurt",
         text: how
           ? "Some of them came north with me, Pharaoh, and they’re looking for work here. The rest went to wherever they had a cousin. I wrote down every name and where they said that they were going, in case anybody ever comes to ask after them."
-          : "I don’t know, Pharaoh. I’d hear that one family had been seen at Men-nefer, and that another was on the road with their beds on their backs. I used to be able to tell you the name of every child in that city.",
+          : "I don’t know, Pharaoh. I’d hear that one family had been seen at Memphis, and that another was on the road with their beds on their backs. I used to be able to tell you the name of every child in that city.",
       },
     ],
     opts: [

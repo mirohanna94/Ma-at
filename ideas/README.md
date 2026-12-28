@@ -42,9 +42,8 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
   get stiff. Otherwise it's "the pharaoh", for earlier rulers too. Foreign rulers stay kings.
 - The one exception is set formal titles, kept rare: "King of Upper and Lower Egypt" at the coronation, or "Amun, King of
   the Gods".
-- Places in Egypt go by their Egyptian names: Waset, not Thebes, and Shedet, not Crocodilopolis. The list is in
-  `src/text/place-names.js`, and tapping a city or town on the map says what it's known as today. Saved keys, constants and
-  comments in the code keep the familiar names. Places abroad, such as Byblos and Tyre, keep theirs for now.
+- Cities keep the names people know, such as Thebes and Memphis, because those carry weight. The one exception is Shedet,
+  because Crocodilopolis sounded ridiculous. Its key in the code is still `crocodilopolis`.
 - People speak in whole, joined-up sentences, as in letters and trials of the time. Short phrases are for weighty moments
   only. A meeting goes on after a check, and doesn't end with one choice. See [How people speak](how-people-speak/).
 - The people who patrol the desert and watch over the tombs and stores are the Medjay, never police. Their leader comes to

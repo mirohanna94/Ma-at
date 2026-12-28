@@ -154,7 +154,7 @@ export function firstVisit() {
   return {
     who: "noble" + MEMPHIS,
     mood: "pleased",
-    text: "Welcome to Men-nefer, Pharaoh, and welcome to the prince as well. We’ve swept the quay twice this morning, and then the wind came round and put it all back. There’s something in the big workshop that I’d like you to see before anybody tells you about it.",
+    text: "Welcome to Memphis, Pharaoh, and welcome to the prince as well. We’ve swept the quay twice this morning, and then the wind came round and put it all back. There’s something in the big workshop that I’d like you to see before anybody tells you about it.",
     opts: [
       {
         t: "Look around.",

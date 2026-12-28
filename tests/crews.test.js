@@ -62,7 +62,7 @@ test("when part of a crew dies, that part of the skill is gone, even after child
   assert.equal(crewLevel("quarry"), 2);
 });
 
-test("the masters of Men-nefer make a building crew elite, and nothing breaks with no building", () => {
+test("the masters of Memphis make a building crew elite, and nothing breaks with no building", () => {
   newGame();
   now().site = null;
   assert.equal(crewBonus("site"), 1);

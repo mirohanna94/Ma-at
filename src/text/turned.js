@@ -4,7 +4,7 @@
 
 // Small signs of a thief. None of them says who.
 export const THIEF_SIGNS = [
-  "The gold that you sent for the god’s doors was weighed again at Waset, and it weighed less than it did when it left here.",
+  "The gold that you sent for the god’s doors was weighed again at Thebes, and it weighed less than it did when it left here.",
   "Padiamun has a new boat. He says that it was a gift, but nobody at the harbour can say who gave it to him.",
   "One of your gold bowls is missing from the temple, and somebody has put a wooden one in its place and painted it yellow.",
   "The temple accounts came late this season, and the page about the gold had been written out again in a different hand.",
@@ -46,7 +46,7 @@ export const THIEF_BOUGHT =
 
 // Before the festival, there are only hints.
 export const PREACHER_SIGNS = [
-  "They’ve changed the morning hymn at Waset, and the verse that used to have your name in it has been left out.",
+  "They’ve changed the morning hymn at Thebes, and the verse that used to have your name in it has been left out.",
   "Padiamun has been praying for Egypt in the street, where everybody can hear him, and he prays longest for you.",
   "A boy at the temple gate asked one of your scribes whether it’s true that the god has stopped listening to you, because that’s what he’d been told.",
 ];
@@ -61,9 +61,9 @@ export const PREACHER_WATCHED = {
 
 export const SERMONS = {
   first: {
-    any: "They carried the god’s boat out for the festival today, Pharaoh, and halfway down the road it stopped, with all of Waset looking on. Padiamun put his ear against it and listened for a long time. Then he told the crowd that Amun wouldn’t go any further for your sake.",
+    any: "They carried the god’s boat out for the festival today, Pharaoh, and halfway down the road it stopped, with all of Thebes looking on. Padiamun put his ear against it and listened for a long time. Then he told the crowd that Amun wouldn’t go any further for your sake.",
     harsh:
-      "They carried the god’s boat out for the festival today, Pharaoh, and Padiamun had them set it down in the middle of the road. He told all of Waset that Amun wouldn’t be carried through the city of a pharaoh like you, and that any man who served you gladly should be ashamed of it.",
+      "They carried the god’s boat out for the festival today, Pharaoh, and Padiamun had them set it down in the middle of the road. He told all of Thebes that Amun wouldn’t be carried through the city of a pharaoh like you, and that any man who served you gladly should be ashamed of it.",
     gentle:
       "They carried the god’s boat out for the festival today, Pharaoh, and it stopped halfway down the road. Padiamun was in tears when he told the crowd that Amun had turned away from you, and he asked them all to pray that you’d find your way back. I think that it did you more harm than if he’d shouted.",
   },
@@ -112,7 +112,7 @@ export const WHY_GO = {
   any: "You must know some of it, Pharaoh, because I’ve seen you look at me when these things were being decided. It wasn’t one day or one order. I used to go home and defend you to my family, and at some point I noticed that I’d stopped.",
 };
 export const LET_GO =
-  "Thank you, Pharaoh. I’ll tell them at Waset that I asked for this myself, because otherwise they’ll make up a reason. I’ve left the keys with the doorkeeper, and I’ve shown the next man where the roof leaks.";
+  "Thank you, Pharaoh. I’ll tell them at Thebes that I asked for this myself, because otherwise they’ll make up a reason. I’ve left the keys with the doorkeeper, and I’ve shown the next man where the roof leaks.";
 export const ASKED_TO_STAY =
   "Nobody has asked me what I thought for a long time, Pharaoh. I’ll stay until the next flood, then, and I’ll tell you when I think that you’re wrong, if you’ll really listen to it. If it’s no better by then, I’ll come and ask you again.";
 export const TOLD_TO_STAY =

@@ -200,7 +200,7 @@ export function visit(who) {
           return {
             mood: "calm",
             text: {
-              low: "I’m told that the steps at Swenet are cold, Pharaoh, and that the ibis have left earlier than they should. I believe that the river will be low, and that it’ll be a thin year. I’d store whatever you can, and I’d fill the god’s tables while there’s still something to fill them with.",
+              low: "I’m told that the steps at Aswan are cold, Pharaoh, and that the ibis have left earlier than they should. I believe that the river will be low, and that it’ll be a thin year. I’d store whatever you can, and I’d fill the god’s tables while there’s still something to fill them with.",
               fair: "Everything looks as it did in most of your father’s years, Pharaoh. I’ve read the marks twice, because I was hoping for something more interesting to tell you. You may expect a fair flood and an ordinary harvest, and I’d be grateful for it.",
               good: "I haven’t seen the signs so good since I was a boy, Pharaoh. I believe that the river will come up gently and stay for as long as it’s wanted, and I’d tell your people now to build more bins than they think they’ll need.",
               over: "I’ve seen the marks, Pharaoh, and I don’t like them. When it begins this early, it usually means that the river will come too high, and in my grandfather’s time it took whole villages. I’d have every dyke mended before anything else is done.",
@@ -214,7 +214,7 @@ export function visit(who) {
               ),
               ask(
                 "What do you look for, when you read them?",
-                "Chiefly I look at the marks on the stair at Swenet, Pharaoh, and at what was written beside them in other years, as far back as anybody has written it. Then there are the birds, and the colour of the water. People like to hear about the birds, but it’s mostly the stair.",
+                "Chiefly I look at the marks on the stair at Aswan, Pharaoh, and at what was written beside them in other years, as far back as anybody has written it. Then there are the birds, and the colour of the water. People like to hear about the birds, but it’s mostly the stair.",
               ),
               enough(),
             ],
@@ -437,7 +437,7 @@ export function visit(who) {
         },
       },
       {
-        t: "Tell me about Waset.",
+        t: "Tell me about Thebes.",
         f: () => courtGossip("governor", "priests"),
       },
     ];

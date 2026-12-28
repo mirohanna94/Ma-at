@@ -3,7 +3,7 @@
 export const CITIES = [
   {
     id: "bub",
-    n: "Per-Bast",
+    n: "Bubastis",
     x: -17.2,
     s: 1,
     t: "The city of the cat goddess. Libyan herders and Delta farmers, and a festival nobody remembers clearly.",
@@ -12,7 +12,7 @@ export const CITIES = [
     flag: "#3f8f6b",
     noble: {
       n: "Nimlot",
-      r: "Chief of Per-Bast",
+      r: "Chief of Bubastis",
       greed: 0.7,
       honest: 0.25,
       look: {
@@ -81,7 +81,7 @@ export const CITIES = [
   },
   {
     id: "mem",
-    n: "Men-nefer",
+    n: "Memphis",
     x: -12.2,
     s: -1,
     t: "White walls, the oldest capital there is. Its craftsmen think the rest of Egypt is a rough draft.",
@@ -90,7 +90,7 @@ export const CITIES = [
     flag: "#e9e2cf",
     noble: {
       n: "Ptahmose",
-      r: "Master of craftsmen, Men-nefer",
+      r: "Master of craftsmen, Memphis",
       greed: 0.45,
       honest: 0.5,
       look: {
@@ -103,7 +103,7 @@ export const CITIES = [
     },
     hi: [
       "Come and see what they’re carving, Pharaoh, before you’ve even washed. I haven’t shown it to anybody else, because I wanted to see your face when you saw it.",
-      "Welcome to Men-nefer, Pharaoh. Please be careful where you walk, because the dust hides the steps, and we lost a tax collector that way in the spring.",
+      "Welcome to Memphis, Pharaoh. Please be careful where you walk, because the dust hides the steps, and we lost a tax collector that way in the spring.",
       "We weren’t told that you were coming, Pharaoh. We’re never told, and then we’re asked why nothing is ready.",
     ],
     fine: "The workshops are busy from the first light until the last, Pharaoh, and I’ve always believed that busy people are happy people. I’m sure that I read it somewhere.",
@@ -120,7 +120,7 @@ export const CITIES = [
       get: {
         stone: 6,
       },
-      say: "It will be squared and smooth when you get it, Pharaoh, and I’d ask you not to let anybody at Djanet improve it.",
+      say: "It will be squared and smooth when you get it, Pharaoh, and I’d ask you not to let anybody at Tanis improve it.",
     },
     case: {
       t: "The stonecutters have put down their chisels and they’re sitting in the shade. They want beer twice a day and a day of rest in every ten, and they’ve sent me a boy who can write to tell me so. If I give in to them on this, Pharaoh, then I think that the next thing will be shoes.",
@@ -158,7 +158,7 @@ export const CITIES = [
   },
   {
     id: "her",
-    n: "Henen-nesut",
+    n: "Herakleopolis",
     x: 3.6,
     s: -1,
     t: "The gate between north and south. Whoever holds it can close it.",
@@ -167,7 +167,7 @@ export const CITIES = [
     flag: "#b5432b",
     noble: {
       n: "Tentamun",
-      r: "Lady of Henen-nesut",
+      r: "Lady of Herakleopolis",
       greed: 0.3,
       honest: 0.6,
       look: {
@@ -237,7 +237,7 @@ export const CITIES = [
   },
   {
     id: "hrm",
-    n: "Khemenu",
+    n: "Hermopolis",
     x: 9.6,
     s: -1,
     t: "The city of Thoth. More scribes than fishermen, and nobody can find anything.",
@@ -246,7 +246,7 @@ export const CITIES = [
     flag: "#2a5ea8",
     noble: {
       n: "Djehuty",
-      r: "Governor of Khemenu",
+      r: "Governor of Hermopolis",
       greed: 0.1,
       honest: 0.95,
       look: {
@@ -317,7 +317,7 @@ export const CITIES = [
   },
   {
     id: "wst",
-    n: "Waset",
+    n: "Thebes",
     x: 12.3,
     s: 1,
     t: "The god’s own city. The mayor runs the streets and the priests run the mayor, or they try to.",
@@ -326,7 +326,7 @@ export const CITIES = [
     flag: "#c9a227",
     noble: {
       n: "Paser",
-      r: "Mayor of Waset",
+      r: "Mayor of Thebes",
       greed: 0.55,
       honest: 0.35,
       look: {
@@ -340,7 +340,7 @@ export const CITIES = [
     },
     hi: [
       "They’ve only just begun to sweep the road for you, Pharaoh, so I’d take it as a kindness if you walked slowly and admired things.",
-      "Welcome to Waset, Pharaoh. The priests have asked me to give you their love, and I’ve promised them that I would say it as though I meant it.",
+      "Welcome to Thebes, Pharaoh. The priests have asked me to give you their love, and I’ve promised them that I would say it as though I meant it.",
       "You’re a long way from home, Pharaoh. The priests heard of your coming before I did, and I’ve been wondering since then why nobody thought to tell the mayor.",
     ],
     fine: "It’s all quiet here, Pharaoh. If you can hear shouting, then that’s a festival, and if there wasn’t a festival today, then I expect that they’re practising for one.",
@@ -395,7 +395,7 @@ export const CITIES = [
   },
   {
     id: "sai",
-    n: "Zau",
+    n: "Sais",
     x: -21.7,
     s: -1,
     t: "Neith’s city, in the western marshes. Everyone weaves, everyone listens, and nobody admits to either.",
@@ -404,7 +404,7 @@ export const CITIES = [
     flag: "#7a4a8c",
     noble: {
       n: "Tefen",
-      r: "Chief of the west, at Zau",
+      r: "Chief of the west, at Sais",
       greed: 0.8,
       honest: 0.15,
       look: {
@@ -418,7 +418,7 @@ export const CITIES = [
     },
     hi: [
       "Pharaoh! I was saying only this morning how lucky we are to have you. You can ask this man here if I wasn’t. He works for me, but he’s very truthful.",
-      "You’ll find that we’re loyal here at Zau, Pharaoh. We say so every morning, all together, and I have somebody walk along the rows to see that everybody’s lips are moving.",
+      "You’ll find that we’re loyal here at Sais, Pharaoh. We say so every morning, all together, and I have somebody walk along the rows to see that everybody’s lips are moving.",
       "Has it been a year already, Pharaoh? You’ll find everything in perfect order. I’d only ask you to rest here for an hour first, and to keep away from the storehouse while you’re resting.",
     ],
     fine: "They’re so happy that it worries me, Pharaoh. I’ve had to ask some of them to be happy more quietly.",
@@ -473,7 +473,7 @@ export const CITIES = [
   },
   {
     id: "abd",
-    n: "Abdju",
+    n: "Abydos",
     x: 13.5,
     s: -1,
     t: "Where Osiris is buried. Everybody comes here in the end, and most of them come early to look around.",
@@ -482,7 +482,7 @@ export const CITIES = [
     flag: "#2f6b4f",
     noble: {
       n: "Minmose",
-      r: "Keeper of the holy city, Abdju",
+      r: "Keeper of the holy city, Abydos",
       greed: 0.25,
       honest: 0.7,
       look: {
@@ -496,7 +496,7 @@ export const CITIES = [
     },
     hi: [
       "You’ve come early, Pharaoh. I say it to everybody who comes here on their own feet, and I hope that you’ll take it as it’s meant.",
-      "Welcome to Abdju, Pharaoh. We’ve kept a place for you up on the hill where the wind comes from the river, and there’s no hurry at all about it.",
+      "Welcome to Abydos, Pharaoh. We’ve kept a place for you up on the hill where the wind comes from the river, and there’s no hurry at all about it.",
       "The dead are very patient, Pharaoh, and they never mind how long they wait for anybody. I’ve spent my life among them, and I’ve never managed to learn it.",
     ],
     fine: "The living are well, Pharaoh, and I’ve had no complaints from the others.",
@@ -551,7 +551,7 @@ export const CITIES = [
   },
   {
     id: "edf",
-    n: "Djeba",
+    n: "Edfu",
     x: 17.7,
     s: -1,
     t: "The falcon’s city. Proud, small, and certain that it won a war you’ve never heard of.",
@@ -560,7 +560,7 @@ export const CITIES = [
     flag: "#b06a2a",
     noble: {
       n: "Horhotep",
-      r: "Governor of Djeba",
+      r: "Governor of Edfu",
       greed: 0.5,
       honest: 0.45,
       look: {
@@ -591,7 +591,7 @@ export const CITIES = [
       get: {
         stone: 7,
       },
-      say: "You’ll have it, Pharaoh, and there isn’t better stone anywhere on the river. I’d ask you not to tell Men-nefer that I said so, but I’d be sorry if they never found out.",
+      say: "You’ll have it, Pharaoh, and there isn’t better stone anywhere on the river. I’d ask you not to tell Memphis that I said so, but I’d be sorry if they never found out.",
     },
     case: {
       t: "Two boys have drawn the sacred falcon on the temple wall, very large, and they’ve given him the feet of a duck. The priests want their hands cut off for it. I went to look at it so that I could be angry, Pharaoh, and I have to tell you that it’s a really good drawing.",
@@ -629,7 +629,7 @@ export const CITIES = [
   },
   {
     id: "ele",
-    n: "Abu",
+    n: "Elephantine",
     x: 21.3,
     s: 1,
     t: "The last island before Kush. They measure the river here, and half the people have a cousin on the other side.",
@@ -651,7 +651,7 @@ export const CITIES = [
       rebel: "Aniba",
     },
     hi: [
-      "You’ve come all the way to the end, Pharaoh. Most of them get as far as Waset, and wave in this direction, and go home and say that they’ve seen the south.",
+      "You’ve come all the way to the end, Pharaoh. Most of them get as far as Thebes, and wave in this direction, and go home and say that they’ve seen the south.",
       "Welcome to the island, Pharaoh. The river has been behaving very well this year. It’s the people who’ve been rising and falling.",
       "We’d begun to think that you had forgotten us, Pharaoh. They have maps in the north, I’ve been told, on which Egypt stops before it gets here.",
     ],

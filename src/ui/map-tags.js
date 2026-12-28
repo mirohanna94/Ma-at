@@ -41,7 +41,7 @@ export function buildMapTags() {
     };
     return button;
   });
-  // These towns have a name on the map, but can't be visited. Tapping one says what it's known as today.
+  // These towns have a name on the map, but nothing happens when you tap them.
   for (const id in SETTLEMENTS) {
     settlementTags[id] = make("div", "settlement", SETTLEMENTS[id].n);
     settlementTags[id].hidden = true;

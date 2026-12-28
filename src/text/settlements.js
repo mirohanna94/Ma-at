@@ -5,23 +5,23 @@
 // anybody settles there. `landmark` is said when the thing the town is known for is finished.
 export const SETTLEMENTS = {
   buto: {
-    n: "Per-Wadjet",
+    n: "Buto",
     land: "delta",
     needs: 56,
-    landmark: "Per-Wadjet has finished the shrine of the cobra goddess",
+    landmark: "Buto has finished the shrine of the cobra goddess",
   },
   mendes: {
-    n: "Djedet",
+    n: "Mendes",
     land: "delta",
     needs: 50,
-    landmark: "Djedet has set two stone rams before its temple",
+    landmark: "Mendes has set two stone rams before its temple",
   },
-  busiris: { n: "Per-Usir", land: "delta", needs: 53, landmark: "Per-Usir has raised the pillar of Osiris" },
+  busiris: { n: "Busiris", land: "delta", needs: 53, landmark: "Busiris has raised the pillar of Osiris" },
   heliopolis: {
-    n: "Iunu",
+    n: "Heliopolis",
     land: "delta",
     needs: 58,
-    landmark: "The obelisks of Iunu have new gold on them",
+    landmark: "The obelisks of Heliopolis have new gold on them",
   },
   crocodilopolis: {
     n: "Shedet",
@@ -37,10 +37,10 @@ export const SETTLEMENTS = {
     landmark: "Nekheb has finished the shrine of the vulture goddess",
   },
   ombos: {
-    n: "Nubt",
+    n: "Ombos",
     land: "thebes",
     needs: 57,
-    landmark: "Nubt has built its temple on a terrace of its own",
+    landmark: "Ombos has built its temple on a terrace of its own",
   },
 };
 
@@ -197,7 +197,7 @@ export const SETTLEMENT_VISITS = {
   buto: {
     town: "buto",
     from: { f: 0, old: 1 },
-    text: "You’ll know that Per-Wadjet stands on two hills, Pharaoh, with a wet place in between. We’re building one temple for both, and it can have only one door, and the people on each hill say that it must face them, because their hill was settled first. We’ve been laying the same four rows of brick since the spring and taking them up again at night.",
+    text: "You’ll know that Buto stands on two hills, Pharaoh, with a wet place in between. We’re building one temple for both, and it can have only one door, and the people on each hill say that it must face them, because their hill was settled first. We’ve been laying the same four rows of brick since the spring and taking them up again at night.",
     asks: [
       {
         t: "Which hill was really settled first?",
@@ -259,7 +259,7 @@ export const SETTLEMENT_VISITS = {
   ombos: {
     town: "ombos",
     from: { f: 1 },
-    text: "We have two gods at Nubt, my lord, the falcon and the crocodile, and they live in one temple and have never given us any trouble. It’s their boatmen who quarrel. Both gods are carried on the river on the same day, and last year the two boats met at the landing and neither of them would give way, so they stayed there until it was dark and the children had to be taken home.",
+    text: "We have two gods at Ombos, my lord, the falcon and the crocodile, and they live in one temple and have never given us any trouble. It’s their boatmen who quarrel. Both gods are carried on the river on the same day, and last year the two boats met at the landing and neither of them would give way, so they stayed there until it was dark and the children had to be taken home.",
     asks: [
       {
         t: "Who went first in your grandmother’s time?",
@@ -283,7 +283,7 @@ export const SETTLEMENT_VISITS = {
         t: "Tie the two boats together, side by side.",
         text: "With twenty men on each, and all of them rowing at once? I’d like you to come and see that, my lord. I’m going to stand well back.",
         later:
-          "They went round in a circle, my lord. The falcon’s men rowed harder on their side, and so did the crocodile’s men on theirs, and then they saw everybody on the bank laughing, and somebody on the boats began to laugh as well. By the time they reached the landing they were singing. Nobody at Nubt wants it done any other way now.",
+          "They went round in a circle, my lord. The falcon’s men rowed harder on their side, and so did the crocodile’s men on theirs, and then they saw everybody on the bank laughing, and somebody on the boats began to laugh as well. By the time they reached the landing they were singing. Nobody at Ombos wants it done any other way now.",
       },
     ],
   },
@@ -348,7 +348,7 @@ export const SETTLEMENT_VISITS = {
   mendes: {
     town: "mendes",
     from: { f: 1, old: 1 },
-    text: "The ram of our god has died, Pharaoh, and the priests of Djedet have looked everywhere for another with the right marks. They found him in my flock. I have five ewes and one ram, and he’s the reason that there are any lambs. The priests say that it’s a great honour to me, and I do believe them. But I’m a widow, and I don’t know what I’m going to do in the spring.",
+    text: "The ram of our god has died, Pharaoh, and the priests of Mendes have looked everywhere for another with the right marks. They found him in my flock. I have five ewes and one ram, and he’s the reason that there are any lambs. The priests say that it’s a great honour to me, and I do believe them. But I’m a widow, and I don’t know what I’m going to do in the spring.",
     asks: [
       {
         t: "What did the priests offer you for him?",
@@ -361,7 +361,7 @@ export const SETTLEMENT_VISITS = {
       text: "The best one, Pharaoh? I’d only hoped for one that was young. I’ll name him after you, if that’s allowed, and if it isn’t then I’ll do it quietly.",
     },
     no: "It’s as you say, Pharaoh. A god’s a god, and I’ve been told that he’s eating well. I’ll ask my cousin whether he can lend me his.",
-    deed: "You gave a widow at Djedet a new ram",
+    deed: "You gave a widow at Mendes a new ram",
     later:
       "I have nine lambs, Pharaoh, and four of them are twins. The new ram has a dreadful temper, and he’s knocked down my fence and also my cousin. On feast days I sit at the front and look at the old one in his gold collar, and I think that he knows me. Then I go home to the other one and I shout at him, and I’m very well.",
   },
@@ -381,14 +381,14 @@ export const SETTLEMENT_VISITS = {
       text: "Ship’s rope, Pharaoh! We’ll be able to pull him up and the temple after him. I’ll ask the old people to hold the ends themselves, and then they’ll feel how strong it is.",
     },
     no: "Then we’ll plait the old ones double, Pharaoh, and we’ll put the beer somewhere else.",
-    deed: "You sent ship’s ropes to Per-Usir",
+    deed: "You sent ship’s ropes to Busiris",
     later:
       "He stood up in one pull, Pharaoh, straight as a palm tree, with a hundred of us on the ropes and all the old people in front. There wasn’t a sound for a moment. Then my grandfather, who hasn’t been satisfied with anything since before I was born, said that it had been done properly.",
   },
   heliopolis: {
     town: "heliopolis",
     from: { f: 0 },
-    text: "I’ve come from Iunu with a confession, Pharaoh, and I’ve been asked to make it for the whole town. When we built our houses we needed doorsteps, and there were good flat stones lying in the court of the sun, all round the old obelisks. We thought that nobody was using them. Now the priests have come back to live there, and they walk about in the sand and look at our doors.",
+    text: "I’ve come from Heliopolis with a confession, Pharaoh, and I’ve been asked to make it for the whole town. When we built our houses we needed doorsteps, and there were good flat stones lying in the court of the sun, all round the old obelisks. We thought that nobody was using them. Now the priests have come back to live there, and they walk about in the sand and look at our doors.",
     asks: [
       {
         t: "Have you got one of those doorsteps yourself?",
@@ -401,7 +401,7 @@ export const SETTLEMENT_VISITS = {
       text: "We’d all got ready to carry them back, Pharaoh, and my wife had already washed ours. I’ll tell the priests that new stone is coming, and I’ll tell the baker that he can use his front door again.",
     },
     no: "Then we’ll take up the doorsteps and carry them back, Pharaoh. It’s only right. The baker’s is very heavy, and he’s hoping that everybody else will forget that he has it.",
-    deed: "You paved the court of the sun at Iunu",
+    deed: "You paved the court of the sun at Heliopolis",
     later:
       "The court is paved again, Pharaoh, and in the morning the light runs across it as far as the obelisks before it touches anything else. The whole town got up to see it. The priests haven’t said anything more about the doorsteps, although one of them did stop at my door last week and read me what mine says.",
   },

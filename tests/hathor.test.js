@@ -60,7 +60,7 @@ function talkAtHome() {
 }
 
 function setSail() {
-  say(talkAtHome(), "sail to Djeba");
+  say(talkAtHome(), "sail to Edfu");
   const trip = now().q.find(({ kind }) => kind === "sail");
   now().q = [];
   const scene = trip.arrive();
@@ -111,7 +111,7 @@ const month = () => {
 test("another child can't be spoken of right after a burial, and the month isn't lost on it", () => {
   now().turn -= 3;
   const scene = talkAtHome();
-  assert.ok(!scene.opts.some(({ t }) => t.includes("Djeba")));
+  assert.ok(!scene.opts.some(({ t }) => t.includes("Edfu")));
   const reply = say(scene, "another child");
   assert.equal(reply.opts.length, 3);
   assert.ok(reply.text.includes(now().kids[1].n));
@@ -123,7 +123,7 @@ test("another child can't be spoken of right after a burial, and the month isn't
     edfuPassesSeason();
   }
   assert.equal(now().q.length, 0, "nobody asks after that");
-  find(talkAtHome(), "Djeba");
+  find(talkAtHome(), "Edfu");
 });
 
 test("two seasons after a burial, the great wife asks to go, and the trip takes a month", () => {
@@ -141,8 +141,8 @@ test("two seasons after a burial, the great wife asks to go, and the trip takes 
   assert.equal(now().q.length, 1, "it only happens once");
 });
 
-test("nobody is sent when there's no month left, or Djeba is lost", () => {
-  const offered = () => talkAtHome().opts.some(({ t, ok }) => t.includes("sail to Djeba") && ok());
+test("nobody is sent when there's no month left, or Edfu is lost", () => {
+  const offered = () => talkAtHome().opts.some(({ t, ok }) => t.includes("sail to Edfu") && ok());
   assert.ok(offered());
   now().aud = 1;
   assert.ok(!offered());
@@ -234,7 +234,7 @@ test("a promised statue is asked for twice, and can be sent", () => {
   assert.equal(now().gold, 16);
 });
 
-test("the baby is shown with the words for Djeba, or the statue is asked about", () => {
+test("the baby is shown with the words for Edfu, or the statue is asked about", () => {
   const seen = new Set();
   for (let round = 0; round < 60; round++) {
     begin();

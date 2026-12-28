@@ -58,7 +58,7 @@ export const WHO_KNEW = {
 export const HOW_IT_CAME = {
   t: "How did it get as far as my table?",
   priests:
-    "It came with the bread from the temple, Pharaoh, and nobody looks through that, because it’s already been offered to the god. The baker’s boy says that there were eleven baskets when he left Waset and twelve when he got here.",
+    "It came with the bread from the temple, Pharaoh, and nobody looks through that, because it’s already been offered to the god. The baker’s boy says that there were eleven baskets when he left Thebes and twelve when he got here.",
   army: "The soldiers at the gate are supposed to open every basket, Pharaoh. They remember this one, and they told me that they’d had an order from the commander’s office to let it through, although they can’t show it to me.",
   gov: "It was on one of the governors’ boats with the taxes, Pharaoh, and it’s written down in the list like everything else. The clerk noticed it, because nobody has ever paid their taxes in one basket of figs.",
   family:

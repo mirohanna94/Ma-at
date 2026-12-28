@@ -5,7 +5,7 @@ import { SETTLEMENT_NEWS } from "./settlements.js";
 export const FIELD_LANDS = {
   delta: "the Delta",
   middle: "the middle lands",
-  thebes: "the land around Waset",
+  thebes: "the land around Thebes",
 };
 
 const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];

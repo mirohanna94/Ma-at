@@ -87,7 +87,7 @@ test("everybody at court has something to say to him, and only two can be seen",
   }
 });
 
-test("he can sail to Men-nefer only, and every way through it ends at home", () => {
+test("he can sail to Memphis only, and every way through it ends at home", () => {
   Object.assign(now(), { aud: 1, barge: 1 });
   assert.deepEqual(
     now().cities.map((city, index) => canSailTo(index)),

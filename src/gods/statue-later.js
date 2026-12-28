@@ -622,7 +622,7 @@ onLater({
   "statue-crooked-feast": back(
     "priest",
     "pleased",
-    "It was the crooked god’s feast, Pharaoh. That’s what they call him now. People came from four villages, and somebody had made small ones out of clay, all leaning the same way. A learned man came from Men-nefer and told us that it was a disgrace, and that {god} has never had an arm like that. A woman said that perhaps {godHe} had never been asked.",
+    "It was the crooked god’s feast, Pharaoh. That’s what they call him now. People came from four villages, and somebody had made small ones out of clay, all leaning the same way. A learned man came from Memphis and told us that it was a disgrace, and that {god} has never had an arm like that. A woman said that perhaps {godHe} had never been asked.",
     [
       {
         t: "Did you agree with her?",

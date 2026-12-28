@@ -2,7 +2,7 @@
 export const HUNGRY_CREWS = {
   site: "We’ve eaten the last of what you sent us, Pharaoh, and there’s a good deal of the season left. The walls are going up straight and nobody wants to stop, but I can’t ask them to lift stone on an empty stomach.",
   quarry:
-    "I’ve come down from Swenet myself, Pharaoh, because I didn’t like to put this in a letter. The grain that you gave us is finished, and the people are cutting stone in that heat with nothing but onions inside them.",
+    "I’ve come down from Aswan myself, Pharaoh, because I didn’t like to put this in a letter. The grain that you gave us is finished, and the people are cutting stone in that heat with nothing but onions inside them.",
   old: "We’ve run out of bread at the old temple, Pharaoh, and I’ve had to give people the afternoons off to go and look for some. A few of them say that it’s because of what we’re doing there. I told them that it’s because nobody sent any grain, but it would help me if some came.",
   vines:
     "The vineyard people have eaten what you sent, Pharaoh, and now they’ve started on the grapes. I can’t watch all of them at once, and I don’t like to shout at somebody for being hungry.",
