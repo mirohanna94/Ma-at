@@ -1044,6 +1044,10 @@
     height: 250px;
     overflow-y: auto;
   }
+  /* room for one more row of buttons, without making the stones shorter */
+  #orders:has(#tradesb:not([hidden])) #heard {
+    height: 198px;
+  }
   #orders #asay {
     font-size: 15px;
   }
