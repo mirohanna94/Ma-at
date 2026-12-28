@@ -44,6 +44,9 @@ import { copperPassSeason, goldForThePalace, metalsPassSeason, mineCopper } from
 import { acaciaPassesSeason } from "./acacia-season.js";
 import { feluccasPassSeason } from "./feluccas-season.js";
 import { linenPassesSeason } from "./linen-season.js";
+import { JARS, pressWine } from "./wine.js";
+import { winePassesSeason } from "./wine-season.js";
+import { WINE_NOTES } from "../text/wine.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
@@ -188,8 +191,8 @@ export function passSeason() {
   if (state.season === 2) {
     const wineMade = wineFrom(Math.min(working.vines, state.planted.vines || 0));
     if (wineMade) {
-      state.wine += wineMade;
-      note("The vineyards gave " + wineMade + " jars of wine.", "good");
+      const { q } = pressWine(wineMade);
+      note(WINE_NOTES.made.replace("{wine}", wineMade * JARS).replace("{how}", WINE_NOTES.how[q]), "good");
     }
   }
   state.grain -= eaten;
@@ -355,6 +358,7 @@ export function passSeason() {
     metalsPassSeason(dugNow);
     papyrusPassesSeason();
     linenPassesSeason();
+    winePassesSeason();
     acaciaPassesSeason();
     feluccasPassSeason();
   }

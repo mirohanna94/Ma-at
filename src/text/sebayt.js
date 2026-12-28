@@ -208,6 +208,35 @@ export const PAGES = [
     from: [wiki("Deben_(unit)", "Deben")],
   },
   {
+    id: "wine",
+    part: "people",
+    t: "What was written on a jar of wine?",
+    opens: /\b(vintner|wine jars|label|grape treaders?)\b/i,
+    real: "Scribes wrote on the shoulder of a wine jar in ink: the year of the pharaoh’s reign, which estate the wine came from, and often the name of the chief vintner. Jars in the tomb of Tutankhamun say things like “Year 5. Sweet wine of the Estate of Aten of the Western River. Chief vintner Nakht.” Others say “good wine”. Most of it came from the Delta. Men trod the grapes in a vat and held on to a beam or ropes above them, as tomb paintings show, and the stoppers had a small hole so that the wine could breathe while it worked. Wine was for the palace, the temples and the rich. Most people drank beer.",
+    guess:
+      "Nobody can say how good the wine was, how long it kept, or how often a label told more than the truth.",
+    made: "The vintner, the treaders, the keeper of the cellar and everything they say are ours, and so are the prices and the four years after which thin wine turns. Air really does go bad in a closed room full of working wine, and it still kills people, but we’ve found no Egyptian who wrote about it. We’ve found no jar with the names of the treaders on it either.",
+    from: [
+      {
+        t: "The wine jars of Tutankhamun, Journal of Archaeological Science, 2006",
+        u: "https://egittolizzando.altervista.org/wp-content/uploads/2023/09/First-evidence-of-white-wine-in-ancient-Egypt-from-Tutankhamuns-tomb.pdf",
+      },
+      {
+        t: "World Museum, Liverpool, a label that says “good wine”",
+        u: "https://www.liverpoolmuseums.org.uk/artifact/wine-jar-label",
+      },
+      {
+        t: "Metropolitan Museum of Art, a label from the palace of Amenhotep III",
+        u: "https://www.metmuseum.org/art/collection/search/563034",
+      },
+      {
+        t: "UCL, Digital Egypt, where wine was made",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt/foodproduction/winemap.html",
+      },
+      { t: "Winemaking in the tomb of Nakht", u: "https://egypt-museum.com/wine/" },
+    ],
+  },
+  {
     id: "acacia",
     part: "people",
     t: "Was it all desert?",

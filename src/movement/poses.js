@@ -86,7 +86,16 @@ function kneel() {
   kneeB.set(0.25, -0.2, 1);
 }
 
-const onShoulder = ["waterYoke", "plank", "carriedStone", "sheaf", "basket", "fruitBasket", "breadBasket"];
+const onShoulder = [
+  "waterYoke",
+  "plank",
+  "carriedStone",
+  "sheaf",
+  "basket",
+  "fruitBasket",
+  "breadBasket",
+  "carriedJar",
+];
 
 function carry(load) {
   if (load === "sheaf") {

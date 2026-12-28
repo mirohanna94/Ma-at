@@ -355,6 +355,11 @@ const toolShapes = {
   basket: basketShape("#8a5a34"),
   fruitBasket: basketShape("#4b2a4a"),
   breadBasket: basketShape("#d9a65c"),
+  carriedJar: mergeGeometries([
+    cylinder(0.07, 0.025, 0.17, "#c77a55", 0, 0, 0, 9),
+    cylinder(0.03, 0.07, 0.05, "#c77a55", 0, 0.17, 0, 9),
+    ball(0.036, 0.026, 0.036, "#8a7358", 0, 0.225, 0, 7, 5),
+  ]),
   seedBag: mergeGeometries([
     ball(0.05, 0.055, 0.035, LINEN_SHADE, 0, 0, 0),
     placeShape(box(0.012, 0.25, 0.006, LINEN_SHADE), 0.03, 0.02, -0.02, 0, 0, 0.55),

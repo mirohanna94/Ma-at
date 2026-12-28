@@ -36,6 +36,8 @@ import {
 } from "../rules/linen.js";
 import { papyrusMade, papyrusOnTheWay, seasonsOfPapyrus } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
+import { countCellar, JARS, sendWineTo, WHO_DRINKS, wineGoesTo } from "../rules/wine.js";
+import { nameOfLot, WINE_SHOP } from "../text/wine.js";
 import { isShop, SHOPS, shopSkill } from "../rules/workshops.js";
 import { amountOf, unitOf } from "../text/amounts.js";
 import { ACACIA_SHOP } from "../text/acacia.js";
@@ -55,7 +57,7 @@ export const shopsNow = () =>
 
 let afterChoice = () => {};
 
-// The choices that belong to these trades: who linen is for, how the woods are cut, and what the furnaces burn. They hold
+// The choices that belong to these trades: who linen and wine are for, how the woods are cut, and what the furnaces burn. They hold
 // until they're changed, so they can be made after the season's orders are carved too. `redraw` shows the stones again.
 export function showChoices(redraw) {
   afterChoice = redraw;
@@ -192,12 +194,29 @@ function howLong(city) {
 }
 
 const choicesNow = () => [
+  ...(!state.dry && (crewsOf("vines").length || state.cellar) ? [whatTheJarsSay(), whoTheWineIsFor()] : []),
   ...(crewsOf("looms").length ? [whoTheLinenIsFor()] : []),
   ...(crewsOf("wood").length ? [howTheWoodsAreCut()] : []),
   ...((state.acacia || furnacesBurnIt()) && [...crewsOf("refine"), ...crewsOf("smithy")].length
     ? [whatTheFurnacesBurn()]
     : []),
 ];
+
+const whoTheWineIsFor = () =>
+  carvedChoice(WINE_SHOP.whoFor, WHO_DRINKS, WINE_SHOP.goes, wineGoesTo, sendWineTo);
+
+// The cellar, as somebody with a lamp would read it. A label may say more than is true.
+function whatTheJarsSay() {
+  const list = make("ul", "jars");
+  for (const lot of [...countCellar()].reverse()) {
+    const row = make("li", "", nameOfLot(lot));
+    row.append(make("small", "", fill(WINE_SHOP.lot, { jars: Math.round(lot.left * JARS) })));
+    list.append(row);
+  }
+  const box = make("div", "wall-choice");
+  box.append(make("p", "", list.childElementCount ? WINE_SHOP.title : WINE_SHOP.nothing), list);
+  return box;
+}
 
 const whoTheLinenIsFor = () =>
   carvedChoice(LINEN_SHOP.whoFor, WHO_IT_IS_FOR, LINEN_SHOP.goes, linenGoesTo, sendLinenTo);
