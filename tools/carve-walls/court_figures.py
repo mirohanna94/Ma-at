@@ -1,4 +1,4 @@
-"""Cuts the people of the court menu into the game's stone, for public/court/. No generative AI.
+"""Cuts the people of the court menu, and the village woman and the baskets of the hungry year, into the game's stone, for public/court/. No generative AI.
 
     pip install numpy scipy opencv-python-headless pillow
     python3 tools/carve-walls/court_figures.py <folder for the museum pictures> <NotoSansEgyptianHieroglyphs-Regular.ttf>
@@ -51,6 +51,21 @@ def cut(n,folder):
   lb,c=nd.label(r);z=np.bincount(lb.ravel());z[0]=0;r=np.isin(lb,np.nonzero(z>250)[0])
   r=nd.binary_fill_holes(r)&~(sh(HOLES.get(n,[]))) if HOLES.get(n) else r|(nd.binary_fill_holes(r)&m)
   return sm,r
+def repaint(im,m):
+  # The painted basket is a hand high in the museum's photo. Its weave and the grain on top are drawn again, the way the
+  # same painter drew them on the heaps of grain in the row below.
+  h,w=m.shape;ys,xs=np.nonzero(m);top,left,right=ys.min(),xs.min(),xs.max();rim=int(top+(ys.max()-top)*.39)
+  r=np.random.default_rng(3);out=im.astype(np.float32);line=(38,62,128)
+  heap=np.arange(h)[:,None]<rim;out=np.where((heap&m)[...,None],out*.35+np.array([92,168,214])*.65,out);out=np.clip(out,0,255).astype(np.uint8)
+  middle=(left+right)/2;foot=ys.max()
+  for k in range(-5,6):cv2.line(out,(int(middle+k*(right-left)*.088),rim),(int(middle+k*(right-left)*.058),foot),line,5,cv2.LINE_AA)
+  for y in np.linspace(rim,foot,6)[1:-1]:cv2.line(out,(left,int(y)),(right,int(y)),line,5,cv2.LINE_AA)
+  cv2.line(out,(left,rim),(right,rim),line,11,cv2.LINE_AA)
+  for y in range(top+34,rim-14,32):
+    for x in range(left+20,right-14,38):
+      cx,cy=x+int(r.integers(-8,9)),y+int(r.integers(-6,7));cv2.line(out,(cx,cy),(cx+13,cy-9),(50,92,150),6,cv2.LINE_AA)
+  out[~m]=im[~m]
+  return out
 def carve(sm,mask):
   pad=16
   a=cv2.GaussianBlur(mask.astype(np.float32),(0,0),1.6);fig=(a>.5).astype(np.float32)
@@ -93,6 +108,16 @@ def title(codes,font):
   line=np.array(m)>127;m=nd.binary_fill_holes(line)
   im=np.where(line[...,None],(60,32,16),(150,98,48)).astype(np.uint8);im[nd.distance_transform_edt(m)<4]=(60,32,16)
   return carve(im,m)[0]
+def chiselled(m):
+  # What is left once somebody has cut the picture away: a pit of slanting chisel marks where it was
+  r=np.random.default_rng(9);h,w=m.shape;inside=cv2.erode(m.astype(np.uint8),np.ones((15,15)));marks=np.zeros((h,w),np.uint8)
+  for y in range(0,h,58):
+    for x in range(0,w,70):
+      cx,cy=x+r.integers(-14,15),y+r.integers(-10,11);long=r.integers(50,84);a=np.radians(r.integers(-68,-40))
+      if 0<=cx<w and 0<=cy<h and inside[cy,cx]:
+        d=np.array([np.cos(a),np.sin(a)])*long/2;cv2.line(marks,tuple(int(v) for v in (cx,cy)-d),tuple(int(v) for v in (cx,cy)+d),255,int(r.integers(17,28)))
+  marks[~m]=0
+  return carve(np.full((h,w,3),(118,160,190),np.uint8),marks>0)[1]
 def save(o,name,scale):
   # shrink with the colours weighted by how solid they are, or pale edges appear
   a=o[...,3:];x=cv2.resize(np.dstack([o[...,:3]*a,a]).astype(np.float32),None,fx=scale,fy=scale,interpolation=cv2.INTER_AREA);a=x[...,3:]
@@ -101,9 +126,12 @@ def main(folder,font):
   os.makedirs(OUT,exist_ok=True)
   for n in OUTLINE:
     sm,m=cut(n,folder)
+    if n=='basket':sm=repaint(sm,m)
     if n in TURN:sm,m=sm[:,::-1].copy(),m[:,::-1].copy()
     ys,xs=np.nonzero(m);y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
     sm,m=sm[y0:y1,x0:x1],m[y0:y1,x0:x1]
-    for look,o in zip(('','-bare'),carve(sm,m)):save(o,n+look,FULL*TALL.get(n,1)/(y1-y0))
+    for look,o in zip(('','-bare'),carve(sm,m)):
+      if n+look!='villager-bare':save(o,n+look,FULL*TALL.get(n,1)/(y1-y0))
+    if n=='basket':save(chiselled(m),'basket-gone',FULL*TALL[n]/(y1-y0))
   for n,codes in TITLES.items():save(title(codes,font),'title-'+n,60/190)
 if __name__=='__main__':main(*sys.argv[1:3])
