@@ -27,10 +27,12 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Matters](matters/)                             | What people bring to court and to you in the cities, with no end of them                                  | The theft is approved. The rest follow it, and wait for a verdict             |
 | [Events from history](events-from-history/)     | Sailing to Edfu to ask Hathor for a child, most of all after one has died                                 | In the game: `src/events/hathor.js`, `src/text/hathor.js`                     |
 | [How people speak](how-people-speak/)           | The voice for all dialogue, what to read for tone, and what still has to be rewritten                     | Approved, and being carried through the game                                  |
+| [Book of the Dead](book-of-the-dead/)           | A real papyrus you unroll and read in the House of Life, a child who interrupts, and a scroll of your own | Asked for. Built on a branch, waiting for a verdict                           |
 | [Serious workers](serious-workers/)             | People on the map look and work like those in the tomb paintings                                          | In the game: `src/art/people-models.js`, `src/movement/poses.js`              |
 | [Golden Amun](golden-amun/)                     | All nine city gods are modelled, most on real statues                                                     | Liked. Waiting to go in, with riots added                                     |
 | [Better cities](better-cities/)                 | All nine cities rebuilt, by wealth and by trade                                                           | Built on a branch. Waiting for a verdict                                      |
 | [Watching the barge](watching-the-barge/)       | People come to the docks to see the barge, and the season changes slowly                                  | In the game: `src/movement/barge-watchers.js`, `src/text/on-the-water.js`     |
+| [The Sebayt](sebayt/)                           | A book in the game that says what is real, what is a guess, and what we made up                           | Approved and in the game, in its plain look                                   |
 | [City gods](city-gods/)                         | Cities can be won over by another god, and priests can lose them                                          | In the game: `src/gods/`                                                      |
 | [Mehen](mehen/)                                 | The snake game, playable                                                                                  | Set aside                                                                     |
 | [Background music](music/)                      | Six more Coptic hymns that blend into each other in a shuffle                                             | In the game: `src/sound/cairo-hymns.js`, `src/sound/playlist.js`              |
@@ -41,6 +43,8 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
   get stiff. Otherwise it's "the pharaoh", for earlier rulers too. Foreign rulers stay kings.
 - The one exception is set formal titles, kept rare: "King of Upper and Lower Egypt" at the coronation, or "Amun, King of
   the Gods".
+- Cities keep the names people know, such as Thebes and Memphis, because those carry weight. The one exception is Shedet,
+  because Crocodilopolis sounded ridiculous. Its key in the code is still `crocodilopolis`.
 - People speak in whole, joined-up sentences, as in letters and trials of the time. Short phrases are for weighty moments
   only. A meeting goes on after a check, and doesn't end with one choice. See [How people speak](how-people-speak/).
 - The people who patrol the desert and watch over the tombs and stores are the Medjay, never police. Their leader comes to

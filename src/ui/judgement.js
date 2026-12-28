@@ -4,6 +4,7 @@ import { claimsBeforeGods } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CONFESSIONS } from "../text/oaths.js";
+import { meetPage } from "./sebayt.js";
 import { readyHall } from "./wall-picture.js";
 import { buildScene } from "./weighing-scene.js";
 
@@ -16,6 +17,7 @@ export async function weighHeart(verdict) {
   const goodWeight = Math.min(2, verdict.good.length * 0.4);
   badWeight = 0;
   let scarab = state.scarab;
+  meetPage("weighing");
   await readyHall();
   const picture = make("div");
   picture.id = "scene";
