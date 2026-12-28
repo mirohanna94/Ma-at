@@ -63,10 +63,14 @@ async function ready(file) {
   return (await Promise.race([drawn, tooLong])) ? picture : null;
 }
 
+// The palace is laid out for a wide screen or for a tall one.
+export const palaceShape = () => (innerWidth > innerHeight ? "wide" : "tall");
+
 // Fetches the court first, because it opens in the first season, and the rooms of the palace. Then every wall quietly, one at a time, starting with the
 // temples, and then the hall of the weighing.
 export async function loadWallsEarly() {
   await readyCourt();
+  await load("rooms/palace-" + palaceShape()).loaded;
   await Promise.all(roomPictures().map((file) => load(file).loaded));
   for (const name of everyWall()) {
     await load("walls/" + name).loaded;

@@ -32,7 +32,7 @@ function putUp(room, picture) {
   dialog.insertBefore(view, byId("card"));
   view.addEventListener("animationend", goAway, { once: true });
   // Coming in, you see the room by itself for a moment before anybody speaks.
-  if (room === "room") {
+  if (room !== "door" && room !== "dark") {
     void dialog.offsetWidth; // so that it starts again
     dialog.classList.add("arriving");
   }

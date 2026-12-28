@@ -1,0 +1,42 @@
+# Palace walk
+
+**Status:** the view of the palace and the flat walls were asked for by Yousef, and are built on a branch, waiting for a
+verdict. Which places there are, the layout and the words are Claude's picks.
+
+![The palace from above, and two of its rooms](palace-walk.jpg)
+
+## Decided
+
+- When you walk the palace, you see one good-looking picture of all the places you can go to, and you tap one to go in.
+- Each place is a flat painted wall, copied straight from a real one. You come to know a room by its wall.
+- Human artists make the proper rooms later. Until then nothing is invented to fill the space.
+
+## Built
+
+- Tap the palace on the map, or "Walk through the palace" on the court wall.
+- Looking round takes no time. Sitting with your wife or with a child takes a month, as it does at court.
+
+| Place        | Its wall                                                                                                                       | What you can do there                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Throne hall  | [Amenhotep III and Queen Tiye on their thrones](https://www.metmuseum.org/art/collection/search/548566), from the tomb of Anen | Go on to the court                       |
+| Your rooms   | [Ceiling from the palace of Amenhotep III](https://www.metmuseum.org/art/collection/search/566618) at Malqata                  | Talk to the barber, or slip out at night |
+| Her rooms    | [The Green Room](https://www.metmuseum.org/art/collection/search/548565) of the North Palace at Amarna                         | See [her rooms](../her-room/)            |
+| The children | [A calf in the marsh](https://www.metmuseum.org/art/collection/search/566620), also from the palace of Amenhotep III           | Sit with one of them                     |
+| Kitchens     | [Bakers preparing dough](https://www.metmuseum.org/art/collection/search/544622), from the tomb of the vizier Rekhmire         | Talk to the cook                         |
+| Garden       | [A walled garden with a pool](https://www.metmuseum.org/art/collection/search/544601), from the tomb of Nakhtmin               | Nothing yet                              |
+
+Three of the walls come from real palaces. No painted throne hall, kitchen or garden wall from a palace was found that is
+free to use, so those three come from tombs. All are painted copies marked Public Domain (CC0) by the Met.
+
+The model has a long hall with columns in the middle, the pharaoh's rooms behind the throne and the family along the side,
+like the palace at Malqata. It isn't a copy of its plan. The kitchens and the garden are placed by guess. A phone held
+upright gets a second layout of the same rooms.
+
+The code is `src/ui/palace.js` (the picture you walk in), `src/events/palace.js` (who is where) and `src/text/palace.js`
+(words). Pictures: `tools/palace-walk/README.md`.
+
+## Not decided
+
+- Whether the wife and the children leave the court wall, now that they can be met here. Yousef has said yes to the idea.
+- What happens in the garden, and whether other places are needed, such as a shrine, stables or the roof.
+- Whether the wife can ask to have her room repainted. A loose idea of Yousef's.

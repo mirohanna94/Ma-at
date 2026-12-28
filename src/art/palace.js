@@ -5,9 +5,11 @@ import { columnHall, pylon } from "./temple-parts.js";
 import { PALACE_QUAY_X, riverZ, stretchX } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 
+const palaceX = stretchX(-16.6);
+export const PALACE_SPOT = { x: palaceX, z: riverZ(palaceX) - 6.2 };
+
 export function buildPalace() {
-  const x = stretchX(-16.6);
-  const z = riverZ(x) - 6.2;
+  const { x, z } = PALACE_SPOT;
   addMesh(columnHall(6, 1.9), paintedMaterial, x, 0.05, z - 1.4);
   addMesh(pylon(0.95), paintedMaterial, x, 0.05, z);
   addMesh(box(4.6, 0.5, 0.14, "#dcbb84"), paintedMaterial, x, 0.05, z - 2.7);

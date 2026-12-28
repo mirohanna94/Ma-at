@@ -34,6 +34,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Watching the barge](watching-the-barge/)       | People come to the docks to see the barge, and the season changes slowly                                  | In the game: `src/movement/barge-watchers.js`, `src/text/on-the-water.js`     |
 | [The Sebayt](sebayt/)                           | A book in the game that says what is real, what is a guess, and what we made up                           | Approved and in the game, in its plain look                                   |
 | [City gods](city-gods/)                         | Cities can be won over by another god, and priests can lose them                                          | In the game: `src/gods/`                                                      |
+| [Palace walk](palace-walk/)                     | See the whole palace from above, tap a place, and stand in front of its real painted wall                 | Asked for. Built on a branch, waiting for a verdict                           |
 | [Mehen](mehen/)                                 | The snake game, playable                                                                                  | Set aside                                                                     |
 | [Background music](music/)                      | Six more Coptic hymns that blend into each other in a shuffle                                             | In the game: `src/sound/cairo-hymns.js`, `src/sound/playlist.js`              |
 

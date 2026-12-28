@@ -2,6 +2,7 @@
 import { drawFace } from "../art/faces.js";
 import { showState } from "../art/show-state.js";
 import { visit } from "../events/audiences.js";
+import { canWalkThePalace } from "../events/palace.js";
 import { enemyName } from "../invasion/enemies.js";
 import { byId, make } from "../lib/dom.js";
 import { heldPeople } from "../movement/people.js";
@@ -158,6 +159,7 @@ export function refreshHud() {
   carveNames(onTheWall);
   byId("night").hidden = !!away || !!state.childhood;
   byId("night").disabled = !!state.out;
+  byId("walk").hidden = !canWalkThePalace();
   for (const place in WORKPLACES) {
     const placeKey = placeTags[place];
     const place2 = state.at[place] || 0;
