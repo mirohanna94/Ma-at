@@ -3,6 +3,7 @@
 import { make } from "../lib/dom.js";
 import { everyWall } from "../text/walls.js";
 import { COURT_PICTURES } from "../text/court-wall.js";
+import { roomPictures } from "../text/rooms.js";
 import { HALL_PICTURES } from "./weighing-scene.js";
 
 const LONGEST_WAIT = 10000; // after this the page opens without its picture
@@ -33,6 +34,9 @@ export async function readyWall(name) {
   return picture;
 }
 
+// Any other picture in public/, ready to draw, or null.
+export const readyPicture = (file) => ready(file);
+
 // Waits until every picture in the hall of the weighing can be drawn.
 export const readyHall = () => Promise.all(HALL_PICTURES.map((name) => ready("hall/" + name)));
 
@@ -59,10 +63,13 @@ async function ready(file) {
   return (await Promise.race([drawn, tooLong])) ? picture : null;
 }
 
-// Fetches the court first, because it opens in the first season. Then every wall quietly, one at a time, starting with the
+// Fetches the court first, because it opens in the first season, and the rooms of the palace. Then every wall quietly, one at a time, starting with the
 // temples, and then the hall of the weighing.
 export async function loadWallsEarly() {
   await readyCourt();
+  await Promise.all(
+    roomPictures(innerWidth > innerHeight ? "wide" : "tall").map((file) => load(file).loaded),
+  );
   for (const name of everyWall()) {
     await load("walls/" + name).loaded;
   }

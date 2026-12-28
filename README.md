@@ -38,6 +38,7 @@ serves that branch at the address above. So only merge into `main` what is ready
 | Music and sounds              | `src/sound/`            | Tunes, instruments and small sounds                                                    |
 | The page itself               | `src/page/`             | The page, its styles, fonts and pictures                                               |
 | Carved wall pictures          | `src/text/walls.js`     | Which wall shows where. Pictures in `public/walls/`, made by `tools/carve-walls/`      |
+| Rooms of the palace           | `src/text/rooms.js`     | Where things are in them. Pictures in `public/rooms/`, made by `tools/palace-room/`    |
 
 The first line of every file says what it is for.
 

@@ -3746,3 +3746,95 @@ canvas.signs {
     opacity: 0.35 !important;
   }
 }
+
+/* the rooms of the palace, behind the people who are talking in them. The card keeps to the side that has nobody in it */
+.room {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #1a0e07;
+  animation: enter-room 0.8s ease-out both;
+}
+.room.dark {
+  animation-duration: 2.4s;
+}
+@keyframes enter-room {
+  from {
+    opacity: 0;
+  }
+}
+.room img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 50%;
+  display: block;
+}
+#dlg.in-room #card {
+  position: relative;
+  max-height: 58dvh;
+}
+@media (min-aspect-ratio: 1/1) {
+  #dlg.in-room {
+    justify-content: flex-end;
+    padding-right: max(3vw, 14px);
+  }
+  #dlg.in-room #card {
+    width: min(620px, 50vw);
+    max-height: calc(100dvh - 40px - var(--st));
+  }
+  #dlg.in-room #in {
+    grid-template-columns: 130px 1fr;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .room img {
+    object-position: 50% 0;
+  }
+  #dlg.in-room #in {
+    grid-template-columns: 62px 1fr;
+  }
+  #dlg.in-room #opts button {
+    padding-block: 7px;
+  }
+}
+#card.unseen #pic,
+#card.unseen #say {
+  display: none;
+}
+#card.unseen #in {
+  display: block;
+  padding-left: 22px;
+}
+.glint {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d8 0 9%, #ffdf8acc 14%, #ffce5a40 38%, #ffce5a00 66%);
+  animation: glint 3.4s ease-in-out infinite;
+}
+.glint:hover {
+  background: radial-gradient(circle, #ffffff 0 14%, #ffe9a8 22%, #ffce5a80 46%, #ffce5a00 70%);
+}
+@keyframes glint {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room,
+  .glint {
+    animation-duration: 0.01s;
+    animation-iteration-count: 1;
+  }
+}

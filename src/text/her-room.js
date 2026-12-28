@@ -14,8 +14,10 @@ export const PRAYERS = {
       "Hathor, lady of the sycamore, hear me for the sake of the pharaoh, the strong bull, beloved of Amun. May he live for ever, and may his enemies lie under his sandals. Give him a long reign and a quiet one.",
     more: "Give him sons, and give him victory over the nine bows, and let there be bread in the Two Lands for as long as he sits on the throne of Horus. I ask it as his loving wife.",
   }),
-  child: ({ child, he, him, his }) => ({
-    first: `I’ve brought ${child}’s cup again. I know that you’ve got cups there. It’s only that ${he} never would drink out of anybody else’s, and I keep thinking that somebody will have been too busy to notice.`,
+  child: ({ child, little, he, him, his }) => ({
+    first: little
+      ? `I’ve brought ${child}’s rattle again. I know that it makes a terrible noise, and that you’ve got enough of those in there already. It’s only that ${he} never would go to sleep without it, and I keep thinking that nobody will have told you.`
+      : `I’ve brought ${child}’s cup again. I know that you’ve got cups there. It’s only that ${he} never would drink out of anybody else’s, and I keep thinking that somebody will have been too busy to notice.`,
     more: `I can say ${his} name in here. Out there they all look at the floor when I do it, and then I have to look after them. Tell ${him} that the ducks have come back, and that nobody has been given ${his} bed.`,
   }),
   due: () => ({
@@ -109,7 +111,8 @@ export const GOES_ON = {
 
 export const LATE = {
   warm: "It’s late, and one of us has to get up and be the pharaoh. Look at that lamp, it’s nearly dry.",
-  polite: "It’s late. I’m glad that you came, and I’m going to say so now, because I might not think of it tomorrow.",
+  polite:
+    "It’s late. I’m glad that you came, and I’m going to say so now, because I might not think of it tomorrow.",
   cold: "It’s late, and the maids are asleep on their feet out there. We ought to let them go to bed.",
 };
 
@@ -118,21 +121,30 @@ export const LATE = {
 export const RULING = {
   open: "Do you want to know, or do you want to be told that it was all right? Because everybody’s talking about it, from the gate to the kitchens. They’re saying that {deed}. {why}",
   hidden: "I’m sure that you did whatever you thought was best. I don’t hear very much about it in here.",
-  hiddenMore: "No, it isn’t. I thought that you’d take the first answer, because you generally do. They’re saying that {deed}. {why}",
+  hiddenMore:
+    "No, it isn’t. I thought that you’d take the first answer, because you generally do. They’re saying that {deed}. {why}",
   stillHidden: "It’s the answer that I’ve got. Would you like some more of the wine?",
-  praise: "I’ll tell you what I heard, and I didn’t go looking for it. They’re saying that {deed}. The woman who does the linen told me, and she said it as if she’d done it herself. I was proud, and I didn’t know where to put my face.",
-  hungry: "I’m not going to tell you how to count sacks. But the cook has started cutting the loaves thinner, and she hopes that I haven’t noticed, and I hope that she doesn’t know I have. If it’s like that in this house, I don’t like to think about the others.",
+  praise:
+    "I’ll tell you what I heard, and I didn’t go looking for it. They’re saying that {deed}. The woman who does the linen told me, and she said it as if she’d done it herself. I was proud, and I didn’t know where to put my face.",
+  hungry:
+    "I’m not going to tell you how to count sacks. But the cook has started cutting the loaves thinner, and she hopes that I haven’t noticed, and I hope that she doesn’t know I have. If it’s like that in this house, I don’t like to think about the others.",
   well: "It’s quiet, and I mean that kindly. There’s bread, and nobody’s been to cry in my doorway since the new moon. I’ve noticed that you never ask me about it when it’s going well. You might enjoy it more if you did.",
 };
 
 export const WHY_SHE_MINDS = {
-  mercy: "It frightened me. It wasn’t only that it was done. You came to supper afterwards and you were hungry.",
-  bread: "I’ve never been hungry in my life, so I’ve no right to talk. But I can hear them at the gate from here, and you can’t from the hall.",
+  mercy:
+    "It frightened me. It wasn’t only that it was done. You came to supper afterwards and you were hungry.",
+  bread:
+    "I’ve never been hungry in my life, so I’ve no right to talk. But I can hear them at the gate from here, and you can’t from the hall.",
   gods: "I have to go in there every evening and look at her. What would you like me to say to her about it?",
-  truth: "I wouldn’t mind it so much if you’d told me first. I was asked about it in front of people, and I had to find a face to put on.",
-  justice: "I kept thinking about the other side of it. Somebody went home that night and had to tell a whole family what you’d decided.",
-  wealth: "I know what it cost. I also know what the roof of the weavers’ house looks like, because I walked past it.",
-  soldiers: "Some of those men have stood outside this door every night for years. They wouldn’t say a word to me about it, and I noticed that they didn’t.",
+  truth:
+    "I wouldn’t mind it so much if you’d told me first. I was asked about it in front of people, and I had to find a face to put on.",
+  justice:
+    "I kept thinking about the other side of it. Somebody went home that night and had to tell a whole family what you’d decided.",
+  wealth:
+    "I know what it cost. I also know what the roof of the weavers’ house looks like, because I walked past it.",
+  soldiers:
+    "Some of those men have stood outside this door every night for years. They wouldn’t say a word to me about it, and I noticed that they didn’t.",
   kin: "It’s this family that has to live with it. You’ve only got to rule over it.",
   any: "I turned it over for days, and I couldn’t find the side of it that you must have been looking at.",
 };
@@ -168,7 +180,8 @@ export const PROMISE = {
   broken:
     "I said that I’d ask you again in three months, so I’m asking. You told me that you’d do better. And now they’re saying that {deed}. I’d believed you, you see. I’d gone about being pleased for weeks.",
   forgets: "I’d forgotten that I’d said it.",
-  forgetsText: "I hadn’t. I think I’d rather you’d remembered and done it anyway, because then I’d have had something to be angry with.",
+  forgetsText:
+    "I hadn’t. I think I’d rather you’d remembered and done it anyway, because then I’d have had something to be angry with.",
   again: "You’re right, and I’m ashamed of it.",
   againText: "Good. No, I don’t mean good. I mean that I can sit in the same room with ashamed. Come here.",
   thanks: "I did it so that you’d be pleased with me.",
@@ -251,7 +264,10 @@ export const YOUR_DREAMS = [
         L: 2,
         warm: 1,
       },
-      { t: "I could see my own face in it.", text: "Then it’s all right. Then it’s only you down there, and you’ve got out of worse things than yourself." },
+      {
+        t: "I could see my own face in it.",
+        text: "Then it’s all right. Then it’s only you down there, and you’ve got out of worse things than yourself.",
+      },
     ],
   },
   {
@@ -264,7 +280,10 @@ export const YOUR_DREAMS = [
         L: 2,
         warm: 1,
       },
-      { t: "It was only looking at me.", text: "They do that. I expect that it was waiting for you to say something sensible, the same as the rest of us." },
+      {
+        t: "It was only looking at me.",
+        text: "They do that. I expect that it was waiting for you to say something sensible, the same as the rest of us.",
+      },
     ],
   },
   {
@@ -299,18 +318,24 @@ export const HOME = {
   wallText:
     "She’ll be unbearable about it. She’ll stand next to it and wait for people to come past. Thank you. It isn’t the same as going, and I think that you know that, but it’s kind.",
   no: "I can’t leave the palace for that. Not this year.",
-  noText: "No, I know. There’s always something, isn’t there? I’ll write and tell them about the knees. I mean, I’ll ask.",
+  noText:
+    "No, I know. There’s always something, isn’t there? I’ll write and tell them about the knees. I mean, I’ll ask.",
   stops: "No, that’s all right. I shan’t bring it up again. Tell me about something else.",
   went: "I keep thinking about {city}. My mother gave you the good chair, and you didn’t know that it’s got a short leg, and you sat there being pharaoh and tipping. They’ve talked about nothing else since. There’s only one thing. My uncle has written, and he’d like to know whether there’s some work at court for his son. I did tell you that this would happen.",
   post: "Find the boy something to do.",
-  postText: "He can’t spell and he’s very willing. The governors will say that it’s because he’s my cousin, and they’ll be quite right. My mother will never speak ill of you again, and I want you to understand how rare that is.",
+  postText:
+    "He can’t spell and he’s very willing. The governors will say that it’s because he’s my cousin, and they’ll be quite right. My mother will never speak ill of you again, and I want you to understand how rare that is.",
   noPost: "I can’t give out posts to cousins.",
-  noPostText: "No, you can’t, and I’ll tell him that. I’ll be honest with you, I’m a little relieved. He put a goat on the roof once and then he couldn’t get it down.",
-  forgot: "I had a letter from {city}. They had the goose ready, and they waited until the end of the harvest, and then they ate it. My mother says to tell you that it was very good, and that they quite understand. I’d told them that you’d promised. I wish that I hadn’t told them.",
+  noPostText:
+    "No, you can’t, and I’ll tell him that. I’ll be honest with you, I’m a little relieved. He put a goat on the roof once and then he couldn’t get it down.",
+  forgot:
+    "I had a letter from {city}. They had the goose ready, and they waited until the end of the harvest, and then they ate it. My mother says to tell you that it was very good, and that they quite understand. I’d told them that you’d promised. I wish that I hadn’t told them.",
   sorry: "I’m sorry. I ought to have made the time.",
-  sorryText: "Yes. I don’t think that I’ll ask again for a while. It’s not to punish you. I just can’t keep unpacking the same box.",
+  sorryText:
+    "Yes. I don’t think that I’ll ask again for a while. It’s not to punish you. I just can’t keep unpacking the same box.",
   busy: "The country had to come first.",
-  busyText: "It generally does. I’d only like to come second now and then, and I seem to be somewhere after the canals.",
+  busyText:
+    "It generally does. I’d only like to come second now and then, and I seem to be somewhere after the canals.",
 };
 
 // ---- Who she thinks is dangerous. She may be right, or mistaken, or saying it for a reason of her own. She sounds the same.
@@ -334,11 +359,14 @@ export const WARNING = {
   },
   ask: "What makes you say so?",
   watch: "I’ll have him followed.",
-  watchText: "Then do it quietly. If I’m wrong about him, I’d never forgive myself, and he’d never forgive me either.",
+  watchText:
+    "Then do it quietly. If I’m wrong about him, I’d never forgive myself, and he’d never forgive me either.",
   trust: "I’d trust him with my life.",
-  trustText: "I know that you would. That’s why I said it to you and not to somebody else. I’ve told you now, and I’ll leave it alone.",
+  trustText:
+    "I know that you would. That’s why I said it to you and not to somebody else. I’ve told you now, and I’ll leave it alone.",
   thanks: "I’ll keep my eyes open. Thank you for telling me.",
-  thanksText: "I feel better for having said it. I may be imagining it all. There’s not much to do in here in the evenings except to think about people.",
+  thanksText:
+    "I feel better for having said it. I may be imagining it all. There’s not much to do in here in the evenings except to think about people.",
 };
 
 // ---- When you'd like to stay
@@ -368,11 +396,14 @@ export const STAY = {
 
 // Why not tonight. Each one is a real reason, and most of them can be mended.
 export const NOT_TONIGHT = {
-  grief: "No. Not yet. I’d only be somewhere else. But don’t go. Could you just sit there, on that side, until I’m asleep? You don’t have to say anything.",
+  grief:
+    "No. Not yet. I’d only be somewhere else. But don’t go. Could you just sit there, on that side, until I’m asleep? You don’t have to say anything.",
   due: "Not tonight. I’m so tired lately, and I couldn’t tell you why. It’s nothing. I’ll tell you if it’s something. You could rub my feet, if you’re looking for something to do.",
-  grudge: "No. You can’t come in here and be charming, when I’ve been angry with you since the beginning of the month. You could ask me what it’s about. I’d tell you, if you asked me properly and then listened to it.",
+  grudge:
+    "No. You can’t come in here and be charming, when I’ve been angry with you since the beginning of the month. You could ask me what it’s about. I’d tell you, if you asked me properly and then listened to it.",
   cold: "I don’t think so. We’re very polite to each other, you and I, and I wouldn’t like to spoil it. Come again and talk to me. Come twice. I’m not saying it to be unkind.",
-  quick: "You’ve been in here for about as long as it takes to eat a fig. Sit down. Talk to me. I’m not a door that you knock on.",
+  quick:
+    "You’ve been in here for about as long as it takes to eat a fig. Sit down. Talk to me. I’m not a door that you knock on.",
   stay: "I’ll sit with you.",
   go: "Then I’ll say good night.",
 };
@@ -382,11 +413,14 @@ export const NOT_TONIGHT = {
 export const NEWS = {
   text: "Sit down a moment, and don’t call anybody. I’ve been keeping something from you, and I’m not sorry, because I wanted to be certain first. There’s going to be a child. I’ve known for a while. I’ve been going about with it like somebody who’s got a honey cake up her sleeve.",
   joy: "Come here. Are you well?",
-  joyText: "I’m well, and I’m sick every morning, and I cried at a duck. You’re not to tell the whole court yet. You may tell one person. I know that it’ll be the vizier, and that he’ll write it down.",
+  joyText:
+    "I’m well, and I’m sick every morning, and I cried at a duck. You’re not to tell the whole court yet. You may tell one person. I know that it’ll be the vizier, and that he’ll write it down.",
   afraid: "I’m afraid for you.",
-  afraidText: "So am I. I’ve got Taweret by the bed, and Bes on the headrest, and the doctor wants to do something with two bags of grain. We’ll be afraid together, and then we’ll forget to be, and then it’ll be here.",
+  afraidText:
+    "So am I. I’ve got Taweret by the bed, and Bes on the headrest, and the doctor wants to do something with two bags of grain. We’ll be afraid together, and then we’ll forget to be, and then it’ll be here.",
   which: "Is it a boy or a girl?",
-  whichText: "How would I know? It hasn’t said. The doctor thinks that he can find out, and it’s got something to do with barley. I told him that I’d do it, but that he wasn’t to stand there while I did.",
+  whichText:
+    "How would I know? It hasn’t said. The doctor thinks that he can find out, and it’s got something to do with barley. I told him that I’d do it, but that he wasn’t to stand there while I did.",
 };
 
 export const GRAIN = {
@@ -403,5 +437,6 @@ export const GRAIN = {
   wrong:
     "I’ve come about the grain, Pharaoh. I told you that it would be {said}, and I’ve now met the child, and I see that it isn’t. I’ve been over it with my assistant, and we think that somebody must have moved the bags. I’d like you to know that I was right about there being a child.",
   wrongAnswer: "You were right about the part that mattered.",
-  wrongText: "That’s generous of you, Pharaoh. I’ve written it on my list, and I’ve been very honest about it. That makes eleven of each.",
+  wrongText:
+    "That’s generous of you, Pharaoh. I’ve written it on my list, and I’ve been very honest about it. That makes eleven of each.",
 };

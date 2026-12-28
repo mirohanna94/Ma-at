@@ -4,13 +4,7 @@
 // What she decides comes from how she really feels. What her face says comes from loyaltyShown, and the two can differ.
 import { clamp } from "../lib/maths.js";
 import { queueScene, shiftBond, shiftLoyalty } from "../rules/chronicle.js";
-import {
-  followPerson,
-  loyaltyOf,
-  loyaltyShown,
-  memoriesOf,
-  spyFindings,
-} from "../rules/feelings.js";
+import { followPerson, loyaltyOf, loyaltyShown, memoriesOf, spyFindings } from "../rules/feelings.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { comeBackLater, onLater } from "../rules/later.js";
 import { nameOfPost } from "../rules/people-names.js";
@@ -20,6 +14,7 @@ import { state } from "../rules/state.js";
 import { CITIES } from "../text/cities.js";
 import * as say from "../text/her-room.js";
 import { ask, enough } from "./asking.js";
+import { tooSoonForAnother } from "./hathor.js";
 
 const GROWN_UP = 21; // she and the pharaoh are both grown up long before anybody is sent away
 const PLOTTING = 22;
@@ -44,7 +39,9 @@ const MOODS = { warm: "pleased", polite: "calm", cold: "hurt" };
 // What there is between you in this reign. Kept in TK, which is emptied when a reign ends.
 function ours() {
   if (!state.TK.room) {
-    const homes = state.cities.map((city, index) => (city.dead || city.held ? -1 : index)).filter((i) => i >= 0);
+    const homes = state.cities
+      .map((city, index) => (city.dead || city.held ? -1 : index))
+      .filter((i) => i >= 0);
     state.TK.room = { home: pick(homes.length ? homes : [0]), said: [], refused: 0 };
   }
   return state.TK.room;
@@ -53,11 +50,16 @@ function ours() {
 const stillThere = (index) => !state.cities[index].dead && !state.cities[index].held;
 const homeCity = () => CITIES[ours().home].n;
 
+// Nearly every memory begins with "You", so she can say it to your face.
+const isDeed = (memory) => /^You /.test(memory.text);
+
 // The worst thing you've done lately that she hasn't forgiven.
 export function whatSheMinds() {
   return (
     memoriesOf("family")
-      .filter((memory) => memory.v <= MINDS && !memory.forgiven && state.turn - memory.t <= 4)
+      .filter(
+        (memory) => isDeed(memory) && memory.v <= MINDS && !memory.forgiven && state.turn - memory.t <= 4,
+      )
       .sort((one, other) => one.v - other.v)[0] || null
   );
 }
@@ -65,7 +67,13 @@ export function whatSheMinds() {
 const deedOf = (memory) => memory.text.replace(/^You /, "you ").replace(/\.$/, "");
 const whyOf = (memory) => say.WHY_SHE_MINDS[memory.why] || say.WHY_SHE_MINDS.any;
 
-const lostChild = () => state.kids.find((child) => child.at === "dead" && state.year - child.died <= 1);
+// A child who died so lately that she can't think of anything else. Edfu asks the same thing.
+const lostChild = () =>
+  tooSoonForAnother()
+    ? state.kids
+        .filter((child) => child.at === "dead")
+        .sort((one, other) => (other.diedTurn ?? 0) - (one.diedTurn ?? 0) || other.died - one.died)[0]
+    : null;
 
 // ---- The prayer
 
@@ -122,6 +130,7 @@ function prayer(key) {
   const minds = whatSheMinds();
   return say.PRAYERS[key]({
     child: child?.n,
+    little: child?.age < 4,
     he: child?.f ? "she" : "he",
     him: child?.f ? "her" : "him",
     his: child?.f ? "her" : "his",
@@ -170,6 +179,7 @@ export function atHerDoor(greeting, family) {
             return caught(goIn);
           }
           return {
+            room: "pray",
             unseen: true,
             letter: 1,
             mood: "calm",
@@ -208,13 +218,14 @@ function subjects(night) {
   const asksAboutHome = !room.promised && !room.wall && room.refused < 2 && stillThere(room.home);
   // The name of each subject, what you say, the thing in the room that brings it up, and what she answers.
   const all = [
-    ["rule", "What do you make of the way I’ve been ruling?", "her", ruling],
+    ["rule", "What do you make of the way I’ve been ruling?", null, ruling],
     ["dream", "Have you been sleeping well?", "box", herDream],
     ["mine", "I had a dream last night.", "shrine", yourDream],
     ...(asksAboutHome ? [["home", `What do you hear from ${homeCity()}?`, "window", home]] : []),
-    ["warning", "Is there anybody I should be careful of?", "chair", warning],
+    ["warning", "Is there anybody I should be careful of?", "stool", warning],
   ];
-  const left = night.subjects < SUBJECTS_IN_AN_EVENING ? all.filter(([name]) => !night.used.includes(name)) : [];
+  const left =
+    night.subjects < SUBJECTS_IN_AN_EVENING ? all.filter(([name]) => !night.used.includes(name)) : [];
   return [
     ...left.map(([name, t, at, begin]) => ({
       t,
@@ -225,7 +236,9 @@ function subjects(night) {
         return begin(night);
       },
     })),
-    ...(left.length && night.family.length ? [aboutTheFamily(night)] : []),
+    ...(left.length && night.family.some((option) => !option.ok || option.ok())
+      ? [aboutTheFamily(night)]
+      : []),
     ...(state.king.age >= GROWN_UP && !night.askedToStay
       ? [{ t: say.STAY.ask, at: "bed", f: () => askToStay(night) }]
       : []),
@@ -267,13 +280,15 @@ function she(night, mood, text, { opts = [], close = 0, L = 0 } = {}) {
 function ruling(night) {
   const minds = whatSheMinds();
   if (minds) {
-    return is(nature(), "guarded") || plotting() ? keepsItIn(night, minds) : saysIt(night, minds, say.RULING.open);
+    return is(nature(), "guarded") || plotting()
+      ? keepsItIn(night, minds)
+      : saysIt(night, minds, say.RULING.open);
   }
   if (state.grain < 16) {
     return she(night, "afraid", say.RULING.hungry, { close: 1 });
   }
   const good = memoriesOf("family")
-    .filter((memory) => memory.v >= 3 && state.turn - memory.t <= 4)
+    .filter((memory) => isDeed(memory) && memory.v >= 3 && state.turn - memory.t <= 4)
     .sort((one, other) => other.v - one.v)[0];
   return she(night, "pleased", good ? filled(say.RULING.praise, { deed: deedOf(good) }) : say.RULING.well, {
     close: 1,
@@ -351,31 +366,41 @@ function herDream(night) {
   room.dreams = room.dreams || [];
   const left = say.HER_DREAMS.filter((dream) => !room.dreams.includes(dream.key));
   if (!left.length) {
-    return she(night, "calm", "Like a stone, for once. I didn’t dream about anything, and I was quite sorry. I’d got used to having something to tell you.");
+    return she(
+      night,
+      "calm",
+      "Like a stone, for once. I didn’t dream about anything, and I was quite sorry. I’d got used to having something to tell you.",
+    );
   }
   const dream = pick(left);
   room.dreams.push(dream.key);
   return she(night, dream.key === "fire" ? "afraid" : "calm", dream.text, {
     opts: dream.opts.map((option) => ({
       t: option.t,
-      f: () => she(night, option.L < 0 ? "hurt" : "pleased", option.text, { L: option.L, close: option.warm }),
+      f: () =>
+        she(night, option.L < 0 ? "hurt" : "pleased", option.text, { L: option.L, close: option.warm }),
     })),
   });
 }
 
 function yourDream(night) {
-  return she(night, "calm", "Did you? Tell me, and tell me all of it, because you always leave out the part that matters. What did you see?", {
-    opts: say.YOUR_DREAMS.map((dream) => ({
-      t: dream.t,
-      f: () =>
-        she(night, "calm", dream.text, {
-          opts: dream.after.map((option) => ({
-            t: option.t,
-            f: () => she(night, "pleased", option.text, { L: option.L, close: option.warm }),
-          })),
-        }),
-    })),
-  });
+  return she(
+    night,
+    "calm",
+    "Did you? Tell me, and tell me all of it, because you always leave out the part that matters. What did you see?",
+    {
+      opts: say.YOUR_DREAMS.map((dream) => ({
+        t: dream.t,
+        f: () =>
+          she(night, "calm", dream.text, {
+            opts: dream.after.map((option) => ({
+              t: option.t,
+              f: () => she(night, "pleased", option.text, { L: option.L, close: option.warm }),
+            })),
+          }),
+      })),
+    },
+  );
 }
 
 // ---- Her family
@@ -443,7 +468,10 @@ function warning(night) {
 // ---- Staying the night. She decides, and it takes more than one kind word.
 
 const canHaveChild = () =>
-  !state.due && state.king.age >= GROWN_UP && state.king.age < TOO_OLD && state.kids.length < MOST_CHILDREN;
+  !state.due &&
+  state.king.age >= GROWN_UP &&
+  state.king.age < TOO_OLD &&
+  state.kids.filter((child) => child.at !== "dead").length < MOST_CHILDREN;
 
 export function whyNotTonight(night) {
   if (lostChild() || state.grief > 0) {
@@ -544,7 +572,7 @@ const inHerRoom = { room: "sit" };
 onLater({
   "her-promise": ({ from }) => {
     const again = memoriesOf("family")
-      .filter((memory) => memory.t >= from && memory.v <= MINDS && !memory.forgiven)
+      .filter((memory) => isDeed(memory) && memory.t >= from && memory.v <= MINDS && !memory.forgiven)
       .sort((one, other) => one.v - other.v)[0];
     if (again) {
       return scene(
@@ -552,7 +580,9 @@ onLater({
         "hurt",
         filled(say.PROMISE.broken, { deed: deedOf(again) }),
         [
-          ask(say.PROMISE.again, say.PROMISE.againText, { does: () => (forgive(again), shiftLoyalty("family", 2)) }),
+          ask(say.PROMISE.again, say.PROMISE.againText, {
+            does: () => (forgive(again), shiftLoyalty("family", 2)),
+          }),
           ask(say.PROMISE.forgets, say.PROMISE.forgetsText, {
             mood: "hurt",
             does: () => shiftLoyalty("family", -7),
@@ -581,7 +611,8 @@ onLater({
       return null;
     }
     const words = { city: CITIES[city].n };
-    if ((state.cities[city].seen ?? -1) >= from) {
+    const prayedThere = CITIES[city].id === "edf" && state.king.edfu?.turn >= from;
+    if (prayedThere || (state.cities[city].seen ?? -1) >= from) {
       return scene(
         "queen",
         "pleased",

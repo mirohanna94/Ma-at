@@ -145,9 +145,13 @@ the gate was opened, `traitor` if the city fell that way, `tried` the last turn 
 | `log`               | Everything written down: `t` text, `k` kind, `r` reign, `y` year, `s` season       |
 | `deeds`             | What will be weighed against the king's heart: `k` which confession, `good` or not |
 | `ends`, `gone`      | How each reign ended, and people who have died                                     |
-| `evN`, `TK`, `said` | Which events, talks and lines have already been used                               |
+| `evN`, `TK`, `said` | Which events, talks and lines have already been used. `TK.room` is below           |
 | `used`              | Names already taken                                                                |
 | `blessed`, `shadow` | Whether the last king passed the scales                                            |
+
+`TK.room` is what there is between the pharaoh and his wife in this reign, and may be missing: `home` her city, `said` prayers
+heard, `dreams` she has told, `suspect` whom she warns about, `refused` how often she couldn't go home, `promised` that she will,
+`wall` a repair at home, `word` when you promised to rule better, `guess` boy or girl. A memory in `feel.mem` can have `forgiven`.
 
 ## People
 
