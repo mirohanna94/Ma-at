@@ -76,6 +76,8 @@ export function askWhoGoesHungry(missing) {
             {
               t: "Nobody. Buy grain from the coast.",
               sub: "Costs " + price + " gold, for " + missing + " grain",
+              // Somebody heard before this may have been given the gold.
+              ok: () => state.gold >= price,
               f: () => {
                 state.gold -= price;
                 recordDeed("bought", 1);

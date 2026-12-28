@@ -2,10 +2,12 @@
 // Each thing has a name that stays the same from season to season, so that src/art/living-land.js can tell
 // what is new, what changed and what is gone.
 import { cityModels } from "./city-models.js";
+import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
 import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { state } from "../rules/state.js";
 
@@ -127,7 +129,7 @@ function markFarms(land) {
     const { age, idle } = land.farms[field];
     age.forEach((seasons, index) => {
       const spot = FARM_SPOTS[field][index];
-      if (spot) {
+      if (spot && !townStandsOn(spot.x, spot.z)) {
         markFarm(field + index + ".", spot, seasons, idle[index]);
         if (idle[index] < 6 && spot.row <= 0) {
           const roadZ = riverZ(spot.x) + spot.side * (fieldEdge(spot.x) + 1.02);
@@ -516,6 +518,7 @@ export function landMarks() {
   markFarms(land);
   markDitches(land);
   markCities(land);
+  markSettlements(mark);
   markQuarry();
   markMine(land);
   markVines(land);
@@ -543,6 +546,9 @@ export function newsSpot([type, id, index]) {
   if (type === "town") {
     const [x, z] = siteSpot(id);
     return { x, z };
+  }
+  if (type === "settlement") {
+    return { x: SETTLEMENT_SPOTS[id].x, z: SETTLEMENT_SPOTS[id].z };
   }
   return { x: cityModels[id].x, z: cityModels[id].z };
 }

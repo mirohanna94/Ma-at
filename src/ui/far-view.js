@@ -2,6 +2,7 @@
 import { byId } from "../lib/dom.js";
 import { farness } from "../movement/camera.js";
 import { countFarms } from "../rules/land.js";
+import { livingSettlements } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
 import { workersAtHome } from "../rules/work.js";
 
@@ -27,6 +28,7 @@ export function refreshFarView() {
   const phrase = (number, one, many) => (number ? [number + " " + (number === 1 ? one : many)] : []);
   byId("rs").textContent = [
     ...phrase(citiesAlive, "city", "cities"),
+    ...phrase(livingSettlements().length, "new town", "new towns"),
     (workersAtHome() * 100).toLocaleString("en") + " workers",
     ...phrase(farms, "farm", "farms"),
     ...phrase(villages, "village", "villages"),

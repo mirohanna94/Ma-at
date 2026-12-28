@@ -1,10 +1,11 @@
 // The small models that show what people have done to the land: houses, farms, stores, animals and ruins.
-import { ConeGeometry, IcosahedronGeometry, SphereGeometry } from "three";
+import { ConeGeometry, IcosahedronGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { BLUE, RED } from "./palette.js";
+import { ball, cone, dome } from "./round-shapes.js";
+import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
 import { box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
 import { waterMaterial } from "./water.js";
-import { TAU } from "../lib/maths.js";
 
 const MUD = "#d3a468";
 const PALE_MUD = "#dcb57f";
@@ -17,21 +18,6 @@ const STRAW = "#dcb95f";
 const EARTH = "#d6ae76";
 const GRANITE = ["#c9735a", "#b5634c", "#bf6a52"];
 const CLAY = "#b5634c";
-
-const cone = (radius, height, colour, x = 0, y = 0, z = 0, sides = 7) =>
-  placeShape(paint(new ConeGeometry(radius, height, sides), colour), x, y + height / 2, z);
-
-function ball(radius, colour, x, y, z, flatness = 1) {
-  const shape = paint(new IcosahedronGeometry(radius, 1), colour);
-  shape.scale(1, flatness, 1);
-  return placeShape(shape, x, y, z);
-}
-
-function dome(radius, height, colour, x = 0, y = 0, z = 0, sides = 9) {
-  const shape = paint(new SphereGeometry(radius, sides, 4, 0, TAU, 0, Math.PI / 2), colour);
-  shape.scale(1, height / radius, 1);
-  return placeShape(shape, x, y, z);
-}
 
 // A flat-roofed house: walls, a raised edge round the roof, a door, a small high window and outside stairs.
 function house(width, height, depth, colour, x = 0, z = 0, { stairs = true, trim = ROOF } = {}) {
@@ -102,6 +88,7 @@ export const watered = material("#8f9a52");
 
 // Each entry: the parts of the model, and what it is made of when that is not plain painted clay.
 const BUILDERS = {
+  ...SETTLEMENT_MODELS,
   hut: () => [
     cylinder(0.2, 0.23, 0.2, "#c9a24e", 0, -0.02, 0, 8),
     cone(0.29, 0.24, STRAW, 0, 0.18, 0, 8),
@@ -339,6 +326,7 @@ const BUILDERS = {
 };
 
 const NO_SHADOW = [
+  ...SETTLEMENT_FLAT,
   "road",
   "yard",
   "mound",

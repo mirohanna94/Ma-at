@@ -7,6 +7,7 @@ import { groundHeight } from "./ground.js";
 import { landMarks } from "./land-marks.js";
 import { buildLandModels, landKinds, watered } from "./land-models.js";
 import { cropsBuiltOver } from "./seasons.js";
+import { townStandsOn } from "./settlement-marks.js";
 import { world } from "./stage.js";
 import { waterClock } from "./water.js";
 import { clamp, lerp } from "../lib/maths.js";
@@ -15,7 +16,9 @@ import { barge } from "../movement/boats.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
 import { RIVER_END, riverZ, workSpot } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
+import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
 
 const pools = {};
@@ -144,6 +147,9 @@ export function showLand() {
     state.at.barracks,
     state.at.quarry,
     state.built.length,
+    livingSettlements()
+      .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))
+      .join(),
     state.cities.map((city) => (city.at ?? "") + (city.dead ? "x" : "")).join(),
   ].join();
   if (land === shownLand && key === shownKey) {
@@ -265,7 +271,7 @@ function countLife(land) {
     const { age, idle } = land.farms[field];
     age.forEach((seasons, index) => {
       const spot = FARM_SPOTS[field][index];
-      if (spot && farmDecay(idle[index]) < 2) {
+      if (spot && farmDecay(idle[index]) < 2 && !townStandsOn(spot.x, spot.z)) {
         lived.push({ ...spot, size: farmSize(seasons) });
       }
     });
@@ -288,7 +294,10 @@ function countLife(land) {
       donkeys.push({ x: mine.x - 0.9, road: mine, pace: 1, start: i });
     }
   }
-  fires = lived.filter((spot) => spot.size >= 3).slice(0, 40);
+  const hearths = livingSettlements().flatMap((id) =>
+    SETTLEMENT_SPOTS[id].houses.slice(0, settlements()[id].size).filter((house, index) => index % 6 === 1),
+  );
+  fires = [...hearths, ...lived.filter((spot) => spot.size >= 3)].slice(0, 40);
 }
 
 function placeMover(pool, x, y, z, size, turn) {
