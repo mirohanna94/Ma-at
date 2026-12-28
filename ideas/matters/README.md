@@ -92,6 +92,19 @@ should have all of this, and not only questions and a judgement.
 - **Hear the one you've punished, alone.** Then hold firm, make it lighter, or take a bribe from somebody grasping. The
   punished may have told the truth all along. What you did then is what comes back months later, in place of the judgement.
 
+## People who come back
+
+Somebody whom the pharaoh has judged can turn up in a later matter, at least four months on (`familiar.js`, words in
+`familiar-text.js`). The one who was accused at a store may be accused there again, a captain may come in light a second time,
+and anybody can end up in a quarrel or be left out of a will.
+
+- They remember what became of them: wronged, caught, spared, believed, bribed, or never found out.
+- The pharaoh can say so, and then say sorry, ask for the truth, or put it aside. Somebody treated kindly finds it harder to lie.
+- The vizier says aloud what everybody is thinking. It proves nothing: being caught once doesn't mean that they did it now.
+- Somebody punished wrongly for the second time says so when you hear them alone.
+
+`returning` in `familiar.js` holds how often it happens. Nobody comes back twice from the same hearing.
+
 ## Adding to it
 
 - **A quiet visit:** add one to `small-things.js`. It's a few lines and nothing else needs to change.

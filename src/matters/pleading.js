@@ -1,6 +1,7 @@
 // Asking the one who was wronged what they want, and hearing in private from the one who has just been punished. Then the
 // pharaoh can hold firm, soften it, or take a bribe, and each of those comes back later in its own way.
 import { lineFor } from "../rules/sliders.js";
+import { secondTime } from "./familiar.js";
 import * as say from "./pleading-text.js";
 import { learned } from "./tools.js";
 
@@ -101,7 +102,10 @@ export function pleaOptions(matter, way, { plain, change }) {
   const heart = guilty ? "guilty" : "honest";
   const line = (text) => named({ P }, text);
   const pleas = guilty ? say.PLEAS : say.TRUE_PLEAS;
-  const plea = lineFor(person, pleas);
+  const plea = secondTime(matter, P, guilty) || lineFor(person, pleas);
+  // The answer has to follow from what they've just said, so it goes by the plea and not by the person.
+  const said = Object.keys(pleas).find((end) => pleas[end] === plea);
+  const after = (lines) => lines[said] || lines.any;
   const answer = (ending, mood, text) => () => {
     learned(matter).ending = ending;
     change(ending);
@@ -114,14 +118,14 @@ export function pleaOptions(matter, way, { plain, change }) {
       f: () => ({
         ...plain(P, "plea", line(plea), "afraid"),
         opts: [
-          { name: "soften", t: less, f: answer(heart, "pleased", lineFor(person, say.SOFTENED[heart])) },
+          { name: "soften", t: less, f: answer(heart, "pleased", after(say.SOFTENED[heart])) },
           ...(plea === say.PLEAS.grasping
             ? [{ name: "take", t: say.TAKE, f: answer("bribed", "pleased", say.TAKEN[0]) }]
             : []),
           {
             name: "firm",
             t: say.STANDS,
-            f: () => plain(P, "plea", line(lineFor(person, say.FIRM[heart])), "hurt"),
+            f: () => plain(P, "plea", line(after(say.FIRM[heart])), "hurt"),
           },
         ],
       }),
