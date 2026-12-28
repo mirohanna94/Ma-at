@@ -1,10 +1,12 @@
 // The river boats, the army's boats and the king's barge.
+import { CARGO_DECK } from "../art/sailing-boats.js";
 import { addMesh, box, models, paintedMaterial } from "../art/shapes.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { createBarge } from "./barge.js";
 import { viewGoal } from "./camera.js";
+import { drawOars } from "./metal-boats.js";
 import { followingBarge } from "./voyage.js";
 import { state } from "../rules/state.js";
 
@@ -38,9 +40,20 @@ export function animateRiverBoats(seconds, time) {
     );
     boat.rotation.y = Math.atan2(userData.v > 0 ? 1 : -1, (userData.v > 0 ? 1 : -1) * slope * 10);
     if (boatCargo[index]) {
-      boatCargo[index].visible = game.at.quarry > index && userData.v < 0;
+      // The quarry's stone goes north on cedar boats, which come back for more under sail.
+      const forStone = game.at.quarry > index;
+      const north = userData.v < 0;
+      boat.geometry = forStone ? (north ? models.cedarBoatRowing : models.cedarBoat) : models.felucca;
+      boatCargo[index].visible = forStone && north;
     }
   });
+}
+
+// Drawn with the other things on the river, by river-life.js.
+export function rowStoneBoats(time) {
+  riverBoats
+    .filter((boat) => boat.geometry === models.cedarBoatRowing)
+    .forEach((boat, index) => drawOars(boat, time + index));
 }
 
 export function animateBarge(seconds) {
@@ -100,7 +113,7 @@ export function buildBoats() {
     },
   });
   riverBoats = [...Array(6)].map((item, index) => {
-    const mesh = addMesh(index % 3 === 2 ? models.canoe : models.boat, paintedMaterial);
+    const mesh = addMesh(index % 3 === 2 ? models.canoe : models.felucca, paintedMaterial);
     mesh.scale.setScalar(index % 3 === 2 ? 0.75 : 0.34);
     mesh.userData = {
       x: -20 + index * 20,
@@ -112,10 +125,10 @@ export function buildBoats() {
   boatCargo = riverBoats.map((boat, index) =>
     index % 3 === 2
       ? null
-      : addMesh(box(1.1, 0.7, 1.4, "#c9735a", 0, 0.6, 0), paintedMaterial, 0, 0, 0, 0, boat),
+      : addMesh(box(0.75, 0.55, 1.1, "#c9735a", 0, CARGO_DECK, 0.05), paintedMaterial, 0, 0, 0, 0, boat),
   );
   armyBoats = [...Array(5)].map(() => {
-    const mesh = addMesh(models.boat, paintedMaterial);
+    const mesh = addMesh(models.felucca, paintedMaterial);
     mesh.scale.setScalar(0.36);
     mesh.visible = false;
     return mesh;

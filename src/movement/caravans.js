@@ -153,7 +153,7 @@ function drawBoat(caravan, sailed, loaded) {
   const z = riverZ(x) + side * away;
   const y = waterTop() + 0.03;
   const turn = -Math.PI / 2 + (riverZ(x + 0.5) - riverZ(x - 0.5)) * -0.8;
-  putThing("boat", x, y, z, turn, 0.3 * leaving);
+  putThing("felucca", x, y, z, turn, 0.3 * leaving);
   for (let i = 0; i < Math.round(loaded * donkeys); i++) {
     const kind = load === "gold" ? "sack" : i % 2 ? "pot" : "sack";
     putThing(kind, x - 0.16 + i * 0.12, y + 0.16, z, 0, leaving);

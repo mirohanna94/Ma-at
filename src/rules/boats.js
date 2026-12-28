@@ -1,5 +1,5 @@
 // Who carries goods between towns. A boat takes a month or two. With no boat to send, donkeys carry less and take a season.
-// Boats are built from cedar and linen, and now and then one sinks. What people say about that is in src/events/boats.js.
+// Light things go by felucca, which always comes and never sinks. Boats are built from cedar and linen, and now and then one sinks. What people say about that is in src/events/boats.js.
 //
 // metals.js asks carryAway() for every load that sets off, and passes each month's loads through boatsPassMonth().
 import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
@@ -12,6 +12,7 @@ import { CITIES } from "../text/cities.js";
 
 export const TO_BUILD = { cedar: 4, linen: 2 };
 export const DONKEYS_CARRY = { gold: 3, copper: 3 }; // for one city, in a season. That's about half of what a crew works
+const LIGHT = ["papyrus", "linen"]; // carried by feluccas, which are everywhere, so the pharaoh never has to think of it
 const FAR = 30; // along the map. Further than this takes a month longer
 const FIRST_BOATS = [4, 15]; // how many seasons old the first two are
 
@@ -56,6 +57,9 @@ export const freeBoats = () => fleet().boats.filter((boat) => !loadOf(boat));
 // Who takes this amount, how many months they need, and how much of it has to stay behind.
 export function carryAway(thing, amount, from, to) {
   const far = Math.abs(goalX(to) - from) > FAR ? 1 : 0;
+  if (LIGHT.includes(thing)) {
+    return { by: "felucca", n: amount, left: 0, months: 1 + far };
+  }
   const [boat] = freeBoats();
   if (boat) {
     return { by: "boat", boat: boat.id, n: amount, left: 0, months: 1 + far };

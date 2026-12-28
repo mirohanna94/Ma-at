@@ -5,14 +5,14 @@ import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { boatsKnown, fleet, loadOf, wrecksNow } from "../rules/boats.js";
 import { state } from "../rules/state.js";
+import { CEDAR_SIZE } from "./metal-boats.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawCarrier, landShows, waterTop } from "./river-people.js";
 
 const MEMPHIS = CITY_SPOTS[1];
-const MOORED = { x: MEMPHIS.x + 3.4, apart: 1.4 };
+const MOORED = { x: MEMPHIS.x + 3.4, apart: 2.5 };
 const YARD = { x: MEMPHIS.x + 6.6, side: MEMPHIS.s };
 const STAGES = ["keel", "ribs", "ribs", "hull"];
-const SIZE = 0.3;
 
 function tiedUp(time) {
   fleet()
@@ -23,7 +23,14 @@ function tiedUp(time) {
       const away = season === 0 ? fieldEdge(x) - 0.3 : riverHalfWidth(x) - 0.12;
       const y = waterTop() + Math.sin(time * 1.4 + index * 2) * 0.015;
       const slope = riverZ(x + 0.1) - riverZ(x - 0.1);
-      putThing("boat", x, y + 0.02, riverZ(x) + MEMPHIS.s * away, Math.PI / 2 - Math.atan(slope * 5), SIZE);
+      putThing(
+        "cedarBoatTiedUp",
+        x,
+        y,
+        riverZ(x) + MEMPHIS.s * away,
+        Math.PI / 2 - Math.atan(slope * 5),
+        CEDAR_SIZE,
+      );
     });
 }
 
@@ -33,7 +40,7 @@ function building(time) {
   const z = riverZ(x) + side * (fieldEdge(x) + 0.45);
   const put = (name, along, away, turn = 0, size = 1, lift = 0.02) =>
     putThing(name, x + along, groundHeight(x + along, z + side * away) + lift, z + side * away, turn, size);
-  put(STAGES[now.month - 1], 0, 0, Math.PI / 2, 1.5);
+  put(STAGES[now.month - 1], 0, 0, Math.PI / 2, 1.9);
   // The cedar goes down as the boat goes up.
   for (let i = 0; i < 5 - now.month; i++) {
     put("planks", 0.95, 0.35, 0.1 * i, 1.15, 0.02 + i * 0.06);
@@ -61,7 +68,7 @@ const diversAreDown = () => !!state.later?.due.some((item) => item.name === "boa
 function wreck({ x, turn }, time) {
   const deeper = (state.turn - turn) * 0.06;
   const z = riverZ(x) + 0.35 * riverHalfWidth(x);
-  putThing("boat", x, waterTop() - 0.3 - deeper, z, Math.PI / 2 + 0.7, SIZE * 1.1, -0.62);
+  putThing("cedarBoatTiedUp", x, waterTop() - 0.3 - deeper, z, Math.PI / 2 + 0.7, CEDAR_SIZE, -0.5);
   putThing("planks", x + 0.55, waterTop() + 0.005, z + 0.3, 0.9, 0.45);
   if (diversAreDown() && state.turn === turn) {
     const top = waterTop();

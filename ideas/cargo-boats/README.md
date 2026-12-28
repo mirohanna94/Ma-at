@@ -1,5 +1,9 @@
 # Cargo boats and donkeys
 
+![Feluccas, and cedar boats sailing south, rowing north and tied up at Memphis](cedar-boats-and-feluccas.jpg)
+
+Before the new boats:
+
 ![A wreck, boats tied up at Memphis, and donkeys on the road](on-the-map.jpg)
 
 ## Asked for
@@ -7,6 +11,8 @@
 - Things should take resources, now that there are more of them: linen, and cedar that you have to trade for.
 - A boat takes about a month to carry goods from town to town. Without cedar for boats, goods still move, but by donkey, and
   that takes about a season.
+- Feluccas instead of the orange sailboats, and cargo on big cedar wood boats.
+- Something like papyrus can move by felucca, and the player shouldn't have to worry about that kind of transport.
 - So a boat sinking is a real event that you have to deal with, and you can still do everything without one.
 
 ## What is built
@@ -21,6 +27,11 @@
 - **Afterwards**, one to nine months later: what the divers found, the captain's wife, the brother of a drowned man, a captain
   who sails at night again, poles that mark the sandbanks, a man who mends nets, the widows. A captain who sails at night
   makes other boats likelier to sink until he's stopped, and the poles make it less likely.
+- **Light goods** (papyrus and linen) go by felucca. They take no cargo boat, never sink and need nothing from the player. The
+  list is `LIGHT` in `src/rules/boats.js`.
+- **The boats** are in `src/art/sailing-boats.js`. Feluccas are all the small boats on the river, and also carry the soldiers
+  and what the donkeys bring to the landings. The big cedar boats are the pharaoh's, and the quarry's when it sends stone.
+  Going south they sail with the north wind. Going north the sail is rolled up and the crew row.
 - **On the map:** donkeys with their load, boats tied up at Memphis, the boatyard, the wreck, and the divers beside it.
 
 ## Claude's choice, not reviewed
@@ -45,4 +56,6 @@
 ## Real, and made up
 
 See the page “Boats, donkeys and wood” in `src/text/sebayt.js`. The main thing: ordinary cargo boats were built from Egyptian
-acacia, so needing cedar is a rule of the game and not history.
+acacia, so needing cedar is a rule of the game and not history. The felucca's slanted sail is also too early: the first signs
+of it anywhere are from about the 2nd century AD ([Lateen](https://en.wikipedia.org/wiki/Lateen)). They were asked for,
+and the Sebayt says so. The cedar boats have the wide square sail of the time.

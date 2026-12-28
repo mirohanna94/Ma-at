@@ -46,6 +46,15 @@ test("each load takes a boat, and the boat is free again when it has arrived", (
   assert.equal(boats.freeBoats().length, 2);
 });
 
+test("light things go by felucca and never take a boat, even when there is none", () => {
+  for (const thing of ["papyrus", "linen"]) {
+    assert.deepEqual(boats.carryAway(thing, 9, 0, EDFU), { by: "felucca", n: 9, left: 0, months: 2 });
+  }
+  boats.fleet().boats = [];
+  assert.equal(boats.carryAway("papyrus", 9, 0, EDFU).by, "felucca");
+  assert.equal(boats.fleet().walked, undefined, "and nobody is told about donkeys");
+});
+
 test("without a boat donkeys take a season, carry less, and nothing is lost", () => {
   boats.fleet().boats = [];
   sendCrew(crewFrom(EDFU), "refine");
