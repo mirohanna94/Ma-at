@@ -6,6 +6,7 @@ import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
 import { LAND_NAMES } from "../text/land-names.js";
 import { SETTLEMENTS } from "../text/settlements.js";
+import { showLandInfo } from "./land-info.js";
 import { showCityInfo } from "./map-info.js";
 import { cityDragged } from "./map-input.js";
 import { busy } from "./session.js";
@@ -60,7 +61,15 @@ export function buildMapTags() {
     }
   }
   landTags = LAND_NAMES.map((land) => {
-    const element = make("div", "land-name" + (land.water ? " water" : ""), land.n);
+    const element = make(
+      land.land ? "button" : "div",
+      "land-name" + (land.water ? " water" : "") + (land.land ? " foreign" : "") + (land.town ? " town" : ""),
+      land.n,
+    );
+    if (land.land) {
+      element.type = "button";
+      element.onclick = (event) => !cityDragged && showLandInfo(land.land, event.clientX, event.clientY);
+    }
     byId("tags").append(element);
     return { ...land, element };
   });

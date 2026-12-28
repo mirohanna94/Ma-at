@@ -9,6 +9,15 @@ import { EAST_EDGE, GIZA_SHIFT, riverZ } from "../map/geography.js";
 import { easternHills, qattaraDrop, thebanHill, westernSand } from "../map/heights.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import {
+  CANAAN_LAND,
+  canaanGreen,
+  canaanHills,
+  canaanLakes,
+  LIBYA_HILLS,
+  libyaGreen,
+  nubiaGreen,
+} from "../map/foreign-lands.js";
+import {
   ARABIA_SHORE,
   ARMS,
   coastAt,
@@ -35,7 +44,11 @@ export function groundHeight(x, z) {
     return -0.5;
   }
   const coast = coastAt(z);
-  const green = Math.max(deltaGreen(x, z), z < 0 && x > 16 && x < 38 ? fayumGreen(x, z) : 0);
+  const green = Math.max(
+    deltaGreen(x, z),
+    nubiaGreen(x, z),
+    z < 0 && x > 16 && x < 38 ? fayumGreen(x, z) : 0,
+  );
   const ripple = Math.sin(x * 1.3 + z * 0.7) * 0.12 + Math.sin(x * 0.45 - z * 0.9) * 0.22;
   let y = clamp((gap - bank) * 0.5, 0, 1) * 0.06;
   if (gap > fieldEdge(x) + 1) {
@@ -44,10 +57,12 @@ export function groundHeight(x, z) {
     const wild = z > river ? easternHills(x, z) : westernSand(x, z) + thebanHill(x, z);
     y += wild * inland * (1 - green) * (z < river && besideGiza(x, z) ? 0 : 1);
     y -= z < river ? qattaraDrop(x, z) : 0;
+    y += canaanHills(x, z) + LIBYA_HILLS(x, z);
   }
   if (z < -14 && inFayumLake(x, z) < 1.3) {
     y = Math.min(y, (inFayumLake(x, z) - 1) * 0.9);
   }
+  y = Math.min(y, canaanLakes(x, z));
   if (x < coast) {
     y = Math.min(y, -0.02 - (coast - x) * 0.14);
   }
@@ -93,6 +108,9 @@ const SAND = {
   salt: new Color("#e6dcc4"),
   cliff: new Color("#c08a5c"),
   oasis: new Color("#6d8238"),
+  olive: new Color("#8a9350"),
+  steppe: new Color("#a9a257"),
+  snow: new Color("#efe9dc"),
 };
 
 function landColour(colour, x, y, z) {
@@ -117,7 +135,7 @@ function landColour(colour, x, y, z) {
 
 // How green the ground is, from the river's water. These parts change colour through the year with the fields.
 function lushness(x, z) {
-  const green = Math.max(deltaGreen(x, z), fayumGreen(x, z));
+  const green = Math.max(deltaGreen(x, z), fayumGreen(x, z), nubiaGreen(x, z));
   const nearStream = x < 1 ? 1 - (farFromStreams(x, z, ARMS) - 0.7) / 1.1 : 0;
   const shore = clamp((x - coastAt(z)) * 0.9, 0, 1);
   const inside = inFayumLake(x, z);
@@ -181,6 +199,10 @@ function addPieces(corners, look) {
         const low = inQattara(point[0], point[2]);
         watered.lerp(SAND.cliff, low * (1 - low) * 2.6).lerp(SAND.salt, clamp((low - 0.75) * 3.4, 0, 0.85));
         watered.lerp(SAND.oasis, oasisGreen(point[0], point[2]));
+        watered.lerp(SAND.steppe, libyaGreen(point[0], point[2]));
+      } else if (point[2] > 50) {
+        const olive = canaanGreen(point[0], point[2]);
+        watered.lerp(SAND.olive, olive).lerp(SAND.snow, clamp((point[1] - 3.9) * 0.9, 0, 0.85) * olive);
       }
       colours.set([watered.r, watered.g, watered.b], at * 3);
       lush[at++] = point[3];
@@ -206,7 +228,11 @@ function addPieces(corners, look) {
 
 export function buildGround() {
   const look = landMaterial();
-  const columns = steps(LAND.fromX, LAND.fromX, EAST_EDGE, LAND.toX, FINE, 2.4);
+  const nubia = EAST_EDGE + FINE * 2;
+  const columns = [
+    ...steps(LAND.fromX, LAND.fromX, EAST_EDGE, EAST_EDGE, FINE, 2.4),
+    ...steps(nubia, nubia, 162, LAND.toX, FINE, 2.4),
+  ];
   const near = steps(-LAND.fineZ, -LAND.fineZ, LAND.fineZ, LAND.fineZ, FINE, 1);
   // Further out only every second column is used. The points between them at the seam lie on a straight line.
   const wideColumns = columns.filter((_, i) => i % 2 === 0 || i === columns.length - 1);
@@ -219,7 +245,14 @@ export function buildGround() {
   }
   addPieces(corners, look);
   addLand(wideColumns, steps(LAND.fromZ, -LAND.fineZ, -LAND.fineZ, -LAND.fineZ, FINE * 1.6, 1.7), look);
-  addLand(wideColumns, steps(LAND.fineZ, LAND.fineZ, LAND.fineZ, LAND.toZ, FINE * 1.6, 1.7), look);
+  const eastRows = steps(LAND.fineZ, LAND.fineZ, LAND.fineZ, LAND.toZ, FINE * 1.6, 1.7);
+  addLand(wideColumns, eastRows, look);
+  // The north of Canaan lies further north than anything in Egypt.
+  addLand(
+    steps(CANAAN_LAND.fromX, CANAAN_LAND.fromX, LAND.fromX, LAND.fromX, FINE * 2, 2),
+    eastRows.filter((z) => z > CANAAN_LAND.fromZ),
+    look,
+  );
 }
 
 // Flat land from the edge of the map to beyond the horizon, on every side that isn't sea.
@@ -243,6 +276,14 @@ export function buildDesertEdge() {
   const eastShore = (z) => cornerX + (z - cornerZ) / 0.58;
   const edge = LAND.toX - 0.6;
   strip(-1250, LAND.fromZ + 0.2, 380, coastAt);
+  // The land goes on to the north of Canaan.
+  strip(
+    70,
+    LAND.toZ,
+    30,
+    () => CANAAN_LAND.fromX + 0.4,
+    (z) => Math.min(CANAAN_LAND.fromX, coastAt(z)),
+  );
   strip(LAND.fromZ, redSeaShore(LAND.toX), 2, () => edge);
   strip(redSeaShore(LAND.toX), 550, 2, westShore);
   strip(LAND.toZ - 0.2, 1250, 380, coastAt, eastShore);

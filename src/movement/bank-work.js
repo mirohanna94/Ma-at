@@ -3,7 +3,7 @@
 import { cityModels } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
-import { PALACE_X, riverZ, SITE_SPOTS, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
+import { PALACE_X, RIVER_END, riverZ, SITE_SPOTS, VIEW_MIN_X } from "../map/geography.js";
 import { freeLand } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { crewsOf } from "../rules/city-crews.js";
@@ -26,7 +26,7 @@ function placeFor(city, along) {
   const spots = along
     .map((far) => spotAt(model.x + far))
     .filter(
-      ({ x }) => x > VIEW_MIN_X && x < VIEW_MAX_X && (side > 0 || Math.abs(x - PALACE_X) > PALACE_LAND),
+      ({ x }) => x > VIEW_MIN_X && x < RIVER_END - 1 && (side > 0 || Math.abs(x - PALACE_X) > PALACE_LAND),
     );
   const built = [...state.built, state.site]
     .map((building) => SITE_SPOTS[building?.at])

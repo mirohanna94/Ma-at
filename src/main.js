@@ -1,4 +1,5 @@
 // Starts the game: builds the map, connects the buttons, then draws a frame over and over.
+import { buildLandButtons } from "./ui/land-info.js";
 import { buildWorld } from "./art/build-world.js";
 import { watchWindowSize } from "./movement/camera.js";
 import { drawFrame } from "./movement/frame.js";
@@ -44,6 +45,7 @@ newGame();
 setUpTurnButtons();
 setUpMenu();
 buildMapTags();
+buildLandButtons();
 setUpMapInput();
 setUpSheets();
 setUpWorkersSheet();

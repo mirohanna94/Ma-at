@@ -1,6 +1,7 @@
 // Builds the whole 3D map, in order. Keep this order: map/scatter.js depends on it.
 import { buildChannels } from "./channels.js";
 import { buildCities } from "./city-models.js";
+import { buildForeignLands } from "./foreign-lands.js";
 import { buildFields } from "./fields.js";
 import { buildDesertEdge, buildGround } from "./ground.js";
 import { buildLivingLand } from "./living-land.js";
@@ -48,4 +49,5 @@ export function buildWorld() {
   buildFerries();
   buildLivingLand();
   buildRiverLife();
+  buildForeignLands();
 }

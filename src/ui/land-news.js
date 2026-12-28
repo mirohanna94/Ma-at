@@ -7,7 +7,7 @@ import { byId, make } from "../lib/dom.js";
 import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
-import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
 import { farView } from "./far-view.js";
@@ -116,6 +116,12 @@ const LAST_LOOK = 2600;
 export async function lookWhere(look) {
   if (!look || farView || window.__fast) {
     return () => {};
+  }
+  if (look.x !== undefined) {
+    const before = { ...viewGoal };
+    lookAtPlace(look);
+    await untilTapped(1400);
+    return async () => void Object.assign(viewGoal, before);
   }
   const goBack = glideTo(look.grove === undefined ? woodSpot(look.wood) : groveSpot(look.grove));
   await untilTapped(FIRST_LOOK);

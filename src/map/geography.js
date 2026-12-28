@@ -37,10 +37,13 @@ export const SITE_SPOTS = Object.fromEntries(
 
 export const PALACE_X = -5.2;
 export const VIEW_MIN_X = -23;
-export const VIEW_MAX_X = RIVER_END - 1;
-// How far the view can go to each side: past the oases in the west, and over the Red Sea in the east.
-export const VIEW_WEST = -54;
-export const VIEW_EAST = 40;
+// As far up the river as Napata.
+export const VIEW_MAX_X = 150;
+// How far the view can go to each side: past the oases to the Libyan coast in the west, and to Canaan in the east.
+export const VIEW_WEST = -74;
+export const VIEW_EAST = 76;
+// North of the Delta there is only sea, except along the coast of Canaan.
+export const viewMinX = (z) => VIEW_MIN_X - 39 * Math.min(1, Math.max(0, (z - 34) / 26));
 
 export const WORK_SPOTS = {
   delta: [-14, 3.6],

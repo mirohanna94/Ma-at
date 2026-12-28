@@ -2,7 +2,7 @@
 import { groundHeight } from "../art/ground.js";
 import { camera, renderer, stage, sunLight } from "../art/stage.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
-import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, VIEW_MIN_X, VIEW_WEST } from "../map/geography.js";
+import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, viewMinX, VIEW_WEST } from "../map/geography.js";
 
 export const view = {
   x: PALACE_X,
@@ -37,12 +37,13 @@ export function panView(right, down) {
   const dx = -moveX * cosTurn + moveZ * -sinTurn;
   const dz = moveX * sinTurn - moveZ * cosTurn;
   const startX = viewGoal.x;
-  viewGoal.x = clamp(viewGoal.x - dx, VIEW_MIN_X, VIEW_MAX_X);
+  viewGoal.x = clamp(viewGoal.x - dx, viewMinX(viewGoal.z), VIEW_MAX_X);
   viewGoal.z = clamp(
     viewGoal.z + dz - (riverZ(viewGoal.x) - riverZ(startX)) * 0.6 * Math.abs(sinTurn),
     VIEW_WEST,
     VIEW_EAST,
   );
+  viewGoal.x = Math.max(viewGoal.x, viewMinX(viewGoal.z));
 }
 
 export function turnView(around, tilt = 0) {
@@ -120,6 +121,13 @@ export function backToPalace(x) {
   if (x != null) {
     viewGoal.x = x;
   }
+}
+
+// To a place that may be far from the river. `z` is a place on the map, and not a distance from the river.
+export function lookAtPlace({ x, z, d }) {
+  viewBeforeFar = null;
+  Object.assign(viewGoal, { x, z: z - riverZ(x) * 0.6, d: isPortrait() ? d * 1.25 : d, el: 0.78 });
+  viewGoal.az = Math.round((viewGoal.az + (isPortrait() ? Math.PI / 2 : 0)) / TAU) * TAU;
 }
 
 export function farness() {

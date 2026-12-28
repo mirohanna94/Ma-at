@@ -25,9 +25,18 @@ function along(line, at) {
   return line.at(-1)[1];
 }
 
-// The northern coast. It bulges out where the river has built the Delta.
+// The northern coast. It bulges out where the river has built the Delta, and at Gaza it turns north along Canaan.
+export const GAZA_Z = 54;
+const CANAAN_SLANT = 3.4; // how far the coast of Canaan goes north for each step that it goes east
+const CANAAN_ENDS = 72;
+export const canaanCoastZ = (x) => GAZA_Z + Math.max(0, -24.3 - x) / CANAAN_SLANT;
+const turnsNorth = (z) =>
+  Math.max(0, Math.min(z, CANAAN_ENDS) - GAZA_Z) * CANAAN_SLANT + Math.max(0, z - CANAAN_ENDS) * 60;
 export const coastAt = (z) =>
-  Math.min(-24.3, -28.4 + z * z * 0.0055) + Math.sin(z * 0.55) * 0.5 + Math.sin(z * 0.23 + 1) * 0.7;
+  Math.min(-24.3, -28.4 + z * z * 0.0055) +
+  Math.sin(z * 0.55) * 0.5 +
+  Math.sin(z * 0.23 + 1) * 0.7 -
+  turnsNorth(z);
 
 // Rounds the corners off a line of points.
 function curve(points, steps = 9) {

@@ -143,7 +143,7 @@ export function buildStreams() {
   }
 }
 
-function addRibbon(line, half, height, look) {
+export function addRibbon(line, half, height, look) {
   const parts = [];
   const order = [];
   line.forEach(([x, z], i) => {

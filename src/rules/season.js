@@ -62,6 +62,7 @@ import { childrenReadyToLearn, stoneNeeded, townsPassSeason } from "./towns.js";
 import { monthsNextSeason, monthsSpent } from "./time.js";
 import { TURNED, turnedPriestActs, willPlot } from "./turned.js";
 import { caravansReturn } from "./trade.js";
+import { landsPassSeason } from "../lands/nubia-scenes.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
 import {
   FIELDS,
@@ -376,6 +377,7 @@ function seasonHappenings() {
   catPassesSeason();
   faithIsAsked();
   settlementsSendSomebody();
+  landsPassSeason();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }

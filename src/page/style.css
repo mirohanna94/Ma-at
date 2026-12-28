@@ -839,6 +839,32 @@ h1 {
     0 0 4px #fbeccb,
     0 0 9px #fbeccb;
 }
+.land-name.foreign {
+  font: inherit;
+  font-size: 21px;
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7a2f1c;
+  background: none;
+  border: 0;
+  padding: 6px 10px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.land-name.town {
+  font-style: normal;
+  font-size: 14px;
+}
+#rl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0 2px;
+  font-size: 15px;
+}
 .land-name.water {
   color: #f3fbf6;
   text-shadow: 0 1px 4px #16444c;
