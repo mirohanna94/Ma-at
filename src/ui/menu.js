@@ -3,6 +3,7 @@ import { goOutAtNight } from "../events/night.js";
 import { byId } from "../lib/dom.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
+import { engrave, makeStone, smoothOver } from "./big-stone.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { saveGame } from "./saves.js";
@@ -10,18 +11,33 @@ import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
 
+// Music stays engraved in the stone for as long as it is on.
+function showMusic(on) {
+  const music = byId("mus");
+  music.setAttribute("aria-pressed", String(on));
+  if (on) {
+    engrave(music);
+  } else {
+    smoothOver(music);
+  }
+}
+
 export function setUpMenu() {
+  makeStone(byId("mpop"));
   byId("mus").onclick = () => {
     sound.start();
     const on = sound.toggle();
-    byId("mus").classList.toggle("off", !on);
-    byId("mus").textContent = on ? "Turn music off" : "Turn music on";
+    showMusic(on);
+    sound.sfx("drop");
   };
   byId("more").onclick = () => {
     sound.sfx("page");
     byId("info").hidden = true;
     const mpopEl = byId("mpop");
     mpopEl.hidden = !mpopEl.hidden;
+    if (!mpopEl.hidden) {
+      showMusic(sound.on);
+    }
     byId("more").setAttribute("aria-expanded", String(!mpopEl.hidden));
   };
   byId("towall").onclick = () => {

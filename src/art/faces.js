@@ -1,5 +1,7 @@
 // Draws the faces in the dialogs, with moods, hats and robes.
 
+import { CARVE } from "./carved-face.js";
+
 const INK = "#17120f";
 
 const MOODS = {
@@ -87,7 +89,8 @@ export const COURT_LOOKS = {
   },
 };
 
-export function drawFace(look, mood = "calm") {
+// A carved face is cut into the stone behind it by the filter in carved-face.js.
+export function drawFace(look, mood = "calm", { carved = false } = {}) {
   const calm = MOODS[mood] || MOODS.calm;
   const skin = look.skin || "#a8683c";
   const dark = look.dark || "#8a5330";
@@ -131,5 +134,5 @@ export function drawFace(look, mood = "calm") {
     lock: `<path d="M47 36 Q50 20 70 21 Q80 22 83 32" fill="none" stroke="${dark}" stroke-width="1.4"/><path d="M56 26 Q40 30 41 56 Q42 74 36 80 Q46 86 50 74 Q54 56 60 34Z" fill="${INK}"/><path d="M42 46h12M42 54h9M41 62h9" stroke="#c9a227" stroke-width="2.4"/>`,
     girl: `<path d="M84 35 Q80 16 58 17 Q38 20 37 48 Q36 66 39 92 L52 91 Q53 66 56 46Z" fill="${INK}"/><path d="M84 32 L38 41" stroke="#b5432b" stroke-width="4"/><path d="M80 28 q6 -8 2 -14 q-7 5 -4 14Z" fill="#7fb7d8" stroke="${INK}" stroke-width="1"/>`,
   };
-  return `<svg viewBox="-4 -8 130 138" class="face m-${mood}" aria-hidden="true"><g transform="rotate(${calm.r} 60 110)">${collar}${look.hat === "bald" || look.bare ? "" : collarRows}${neck}${ear}${hats[look.hat] || hats.wig}${cheek}${head}${y}${eye}${wrinkles}${mood === "hurt" && look.young ? '<path d="M67 57 q-3 6 0 8 q3 -2 0 -8Z" fill="#9fd4ea"/>' : ""}</g></svg>`;
+  return `<svg viewBox="-4 -8 130 138" class="face m-${mood}" aria-hidden="true"><g${carved ? ` filter="url(#${CARVE})"` : ""}><g transform="rotate(${calm.r} 60 110)">${collar}${look.hat === "bald" || look.bare ? "" : collarRows}${neck}${ear}${hats[look.hat] || hats.wig}${cheek}${head}${y}${eye}${wrinkles}${mood === "hurt" && look.young ? '<path d="M67 57 q-3 6 0 8 q3 -2 0 -8Z" fill="#9fd4ea"/>' : ""}</g></g></svg>`;
 }

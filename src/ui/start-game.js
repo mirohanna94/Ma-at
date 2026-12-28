@@ -9,6 +9,7 @@ import { refreshHud } from "./hud.js";
 import { setNewsSeen } from "./news.js";
 import { loadGame } from "./saves.js";
 import { setBusy } from "./session.js";
+import { makeStone } from "./big-stone.js";
 import { glyphText, leaveTitle } from "./title-wall.js";
 import { runQueue } from "./turn.js";
 
@@ -36,6 +37,8 @@ export function startGame() {
 }
 
 export function setUpStart() {
+  makeStone(byId("intro"));
+  makeStone(byId("endc"));
   byId("begin").onclick = () => {
     sound.start();
     sound.sfx("drop");
