@@ -1,5 +1,6 @@
 // The sailing scenes: out to a city, and home again when the season ends.
 import { byId } from "../lib/dom.js";
+import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, PALACE_X, riverZ } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { backToPalace, viewGoal } from "../movement/camera.js";
@@ -10,12 +11,16 @@ import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { SEASONS } from "../text/places.js";
 import { showDialog } from "./dialog.js";
+import { hideFamilyTalk, startFamilyTalk } from "./on-the-water.js";
 import { setBusy } from "./session.js";
 import { openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
 
 // Seconds for each unit of river on the way home. It is slow enough to watch the season change.
 const HOMEWARD = 0.14;
+// A trip from a city nearby still lasts about this long, but the barge never crawls.
+const SHORTEST_TRIP = 6;
+const SLOWEST = 0.36;
 
 export function sailTo(spot, arrive, cityIndex, ruined) {
   const eastward = spot.x > barge.st.x;
@@ -41,8 +46,9 @@ export function sailTo(spot, arrive, cityIndex, ruined) {
 }
 
 export function sailHome(then) {
+  const fromX = barge.st.x;
   startSeasonTurn();
-  sail(
+  const seconds = sail(
     {
       x: PALACE_QUAY_X,
       z: riverZ(PALACE_QUAY_X) - 1,
@@ -51,11 +57,17 @@ export function sailHome(then) {
     SEASONS[state.season].n + " begins. Tap to skip.",
     () => {
       endSeasonTurn();
+      hideFamilyTalk();
+      // They are home now, and nobody is on board until the next trip.
+      if ("aboard" in state) {
+        state.aboard = null;
+      }
       backToPalace(PALACE_X);
     },
     then,
-    HOMEWARD,
+    clamp((SHORTEST_TRIP - 2.6) / Math.abs(PALACE_QUAY_X - fromX), HOMEWARD, SLOWEST),
   );
+  startFamilyTalk(fromX, PALACE_QUAY_X, seconds);
 }
 
 function sail(spot, title, hint, lookAround, then, slowness) {
@@ -98,4 +110,5 @@ function sail(spot, title, hint, lookAround, then, slowness) {
     }
   }, 350);
   timer = setTimeout(arrive, window.__fast ? 10 : voyage * 1e3 + 250);
+  return voyage;
 }
