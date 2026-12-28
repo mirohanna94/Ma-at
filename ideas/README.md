@@ -27,6 +27,8 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
   the Gods".
 - People speak in whole, joined-up sentences, as in letters and trials of the time. Short phrases are for weighty moments
   only. A meeting goes on after a check, and doesn't end with one choice. See [How people speak](how-people-speak/).
+- The people who patrol the desert and watch over the tombs and stores are the Medjay, never police. Their leader comes to
+  court but doesn't live there, and that's how the player first hears of them.
 - The player's wife and children mostly use neither word, so it means something when one of them does.
 - Somebody who is turning against the player quietly stops saying "Pharaoh". Nothing on screen points it out. This one is
   not built yet.

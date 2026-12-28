@@ -63,7 +63,7 @@ export const SCHEMES = {
 export const SUSPECTS = {
   priest: "Second priest of the temple",
   scribe: "Keeps the lists",
-  guard: "Captain of the guard",
+  guard: "Leads the Medjay here",
   merchant: "Owns most of the boats",
   steward: "Runs the leader’s house",
 };

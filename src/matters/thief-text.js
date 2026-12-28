@@ -417,18 +417,18 @@ export const ADVICE = {
 };
 
 export const WATCH = [
-  "I’ll put a man inside, my lord, one whom none of them has met. Until he has something to tell us, they can all go back to their work, and I’ll let them think that you’ve lost interest.",
+  "I’ll ask the Medjay for a man whom none of them has met, my lord, and he can wait inside. Until he has something to tell us, they can all go back to their work, and I’ll let them think that you’ve lost interest.",
 ];
 
 export const WATCHED = {
   greedy: [
-    "You asked me to have {store} watched, my lord, over the missing {goods}. On the ninth night {accused} came in with a basket. There was a man waiting for {him:accused} on the river, and when he saw my guard’s lamp he rowed away and left {him:accused} standing there with it.",
+    "You asked me to have {store} watched, my lord, over the missing {goods}. On the ninth night {accused} came in with a basket. There was a man waiting for {him:accused} on the river, and when he saw the Medjay’s lamp he rowed away and left {him:accused} standing there with it.",
   ],
   hungry: [
-    "You asked me to have {store} watched, my lord, over the missing {goods}. It was {accused} who came for it. My man followed {him:accused} instead of stopping {him:accused}, and he saw it go to {kept}. He asked me whether he’d done right, and I told him that I’d ask you.",
+    "You asked me to have {store} watched, my lord, over the missing {goods}. It was {accused} who came for it. The Medjay followed {him:accused} instead of stopping {him:accused}, and he saw it go to {kept}. He asked me whether he’d done right, and I told him that I’d ask you.",
   ],
   framed: [
-    "You asked me to have {store} watched, my lord, over the missing {goods}. {accused} never came near it. It was {caller} who came, on the sixth night, with {his:caller} own key and two empty sacks, and {he:caller} told my man that {he:caller} was only making sure that the door was locked.",
+    "You asked me to have {store} watched, my lord, over the missing {goods}. {accused} never came near it. It was {caller} who came, on the sixth night, with {his:caller} own key and two empty sacks, and {he:caller} told the Medjay that {he:caller} was only making sure that the door was locked.",
   ],
   other: [
     "You asked me to have {store} watched, my lord, over the missing {goods}. It was {fellow} who came for it, and {accused} came running after {him:fellow} to make {him:fellow} put it back. They’re both outside now, and each of them has asked me to blame only the one.",
@@ -437,7 +437,7 @@ export const WATCHED = {
     "You asked me to have {store} watched, my lord, over the missing {goods}. I had it counted on the first day and again on the last, and the two numbers agree. Nobody has taken anything. I think that {caller} has been reading {his:caller} own list wrongly.",
   ],
   spite: [
-    "You asked me to have {store} watched, my lord, over the missing {goods}. I had it counted on the first day and again on the last, and nothing has gone. My man did notice that {caller} never speaks to {accused} at all, except to tell other people about {him:accused}.",
+    "You asked me to have {store} watched, my lord, over the missing {goods}. I had it counted on the first day and again on the last, and nothing has gone. The Medjay did notice that {caller} never speaks to {accused} at all, except to tell other people about {him:accused}.",
   ],
 };
 
