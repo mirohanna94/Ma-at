@@ -25,20 +25,6 @@ export function enemyStrength() {
   return state.foe;
 }
 
-// What he answers depends on whether anybody has counted them, and on whether he's honest about not knowing.
-function howSureIsHe() {
-  const honest = state.pers.general.honest > 0.5;
-  return {
-    t: "How sure are you of that?",
-    mood: state.foeSeen || honest ? "calm" : "angry",
-    text: state.foeSeen
-      ? "I’m as sure as I can be, Pharaoh, because Senu’s man lay on a hill for two days and counted the cooking fires. What he couldn’t count is how well they’ll fight on their own ground."
-      : honest
-        ? "I’m not sure of it, Pharaoh. I’ve talked to the traders who come from there, and I’ve taken away a little because traders like to frighten people. If it were my choice, I’d have Senu send somebody to count them before we go."
-        : "I’ve been fighting them since I was a boy, Pharaoh, and I don’t need somebody to hide behind a bush and count them for me. The men are ready now, and every week that we wait is a week for Kush to hear about it.",
-  };
-}
-
 export function warCouncil() {
   const strength = armyStrength();
   enemyStrength();
@@ -110,6 +96,20 @@ function marchOut(kingLeads, regent) {
   }
   note(kingLeads ? "You marched south with the army." : "Yuput marched south with the army.");
   fitWorkers();
+}
+
+// What he answers depends on whether anybody has counted them, and on whether he's honest about not knowing.
+function howSureIsHe() {
+  const honest = state.pers.general.honest > 0.5;
+  return {
+    t: "How sure are you of that?",
+    mood: state.foeSeen || honest ? "calm" : "angry",
+    text: state.foeSeen
+      ? "I’m as sure as I can be, Pharaoh, because Senu’s man lay on a hill for two days and counted the cooking fires. What he couldn’t count is how well they’ll fight on their own ground."
+      : honest
+        ? "I’m not sure of it, Pharaoh. I’ve talked to the traders who come from there, and I’ve taken away a little because traders like to frighten people. If it were my choice, I’d have Senu send somebody to count them before we go."
+        : "I’ve been fighting them since I was a boy, Pharaoh, and I don’t need somebody to hide behind a bush and count them for me. The men are ready now, and every week that we wait is a week for Kush to hear about it.",
+  };
 }
 
 function askWhoRules() {
@@ -344,6 +344,7 @@ function armyReturns(army, won) {
     queueScene({
       who: "general",
       mood: "hurt",
+      asks: [{ t: "What went wrong?", mood: "hurt", text: whyWeLost(army) }],
       text:
         (king
           ? "We got you out alive, Pharaoh, and there’s nothing else about it that I can call good. "
@@ -351,7 +352,6 @@ function armyReturns(army, won) {
         "They knew the ground and we didn’t. We left " +
         amount +
         " hundred behind.",
-      asks: [{ t: "What went wrong?", mood: "hurt", text: whyWeLost(army) }],
       opts: [
         {
           t: "Say their names to me.",
