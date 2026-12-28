@@ -77,7 +77,8 @@ export function quarrelsPassMonth() {
     endQuarrel();
   }
   if (state.quarrel) {
-    if (matterStore().month < state.quarrel.next) {
+    // Once somebody has died, nothing more happens until the pharaoh has judged it.
+    if (matterStore().month < state.quarrel.next || state.quarrel.step > 2) {
       return false;
     }
     state.quarrel.step++;
