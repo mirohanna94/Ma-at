@@ -6,7 +6,8 @@ let dice = 11;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
-const { childrenPassSeason, teachChildren } = await import("../src/rules/children.js");
+const { childrenPassSeason } = await import("../src/rules/children.js");
+const { teachChildren } = await import("../src/rules/teachers.js");
 const { peopleJoin } = await import("../src/rules/deaths.js");
 const { headcount } = await import("../src/rules/work.js");
 const { CITIES } = await import("../src/text/cities.js");

@@ -190,7 +190,8 @@ export function cityRevolts(cityIndex) {
     text: worse
       ? pick(CITY_LINES.rebelHate)
           .replaceAll("him", oldNoble.f ? "her" : "him")
-          .replace("He’s gone", oldNoble.f ? "She’s gone" : "He’s gone")
+          .replace("what he was", oldNoble.f ? "what she was" : "what he was")
+          .replace("he’s gone", oldNoble.f ? "she’s gone" : "he’s gone")
       : pick(CITY_LINES.rebelOk).replaceAll("him", oldNoble.f ? "her" : "him"),
     opts: [
       {
@@ -209,7 +210,7 @@ export function cityRevolts(cityIndex) {
           addTrust(city, -12);
           return {
             mood: "angry",
-            text: "Bring more boats next time.",
+            text: "We’ll pay for it, Pharaoh, because you have more spears than we do. I’d bring more boats with you the next time that you come.",
           };
         },
       },

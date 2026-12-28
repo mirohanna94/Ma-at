@@ -1,0 +1,69 @@
+# Matters
+
+**Status:** asked for by Yousef, 2026-12-28. The first six kinds, and the plots, are written and tested, and wait for a verdict.
+
+People bring matters to the pharaoh, at court and in the cities. There should be no end of them, or of how they turn out:
+plots, but also plenty of peacetime, and sometimes just "this one's stealing, get rid of him".
+
+## How one is made
+
+1. **Who and what** are drawn from lists: who came, who it's about, what it's about.
+2. **The truth** is decided in secret. The thief may be greedy, or feeding somebody, or innocent. The person who came to
+   tell you may be the thief. The game never says so outright.
+3. **You can go on finding out more.** So far only the theft works this way: each answer opens the next question, and what
+   people say depends on the truth and on what they're like. The other kinds still give one chance, and will be rebuilt.
+4. **You decide**, or hand it to one of your officials, or leave it. An official settles it the way their own nature
+   likes, and a greedy one may lie to you about what they did.
+5. **It comes back**, often months later, depending on what you decided and what was true.
+
+So the same thief can end in a stall by the river, five children at your gate, or a floor nobody had looked under.
+
+## Kinds so far
+
+| Kind        | Where            | File                          |
+| ----------- | ---------------- | ----------------------------- |
+| A thief     | Court and cities | `src/matters/thief.js`        |
+| A quarrel   | Court and cities | `src/matters/quarrel.js`      |
+| A favour    | Court            | `src/matters/favour.js`       |
+| Short sacks | Court and cities | `src/matters/short.js`        |
+| A will      | Court and cities | `src/matters/will.js`         |
+| Peacetime   | Court            | `src/matters/small-things.js` |
+
+Mixing keeps one kind fresh for a while, but a player notices the shape in the end. What makes it feel endless is more
+kinds, so that is the next job: more kinds from [events from history](../events-from-history/).
+
+## Plots in the cities
+
+Now and then somebody in a city is up to something: emptying the granary, robbing tombs, making spears, forging your seal
+or swapping the god's statue. Most months, in most cities, nobody is.
+
+- **Four people could be behind it**, the city's leader always among them. You can see five things about each: tall or
+  short, left- or right-handed, incense or onions, a limp or not, a cough or a hum.
+- **Each place in the city has one witness**, who noticed one of those things. Any three honest witnesses point to one
+  person.
+- **Half of the plots have a witness who lies.** Ask why they're telling you, or go back to the same place, and it shows.
+- **You accuse somebody.** Right: put them on trial, send them away, or make them work for you. Wrong: the city thinks
+  less of you, and the guilty one hurries.
+- **Nobody has to look.** After four to nine months the plot goes off by itself.
+
+The rules are in `src/matters/plots.js`, and the words in `plots-text.js`. A new scheme is one entry in `SCHEMES`.
+
+## Adding to it
+
+- **A quiet visit:** add one to `small-things.js`. It's a few lines and nothing else needs to change.
+- **A kind:** follow `thief.js` (its words are in `thief-text.js`), and add it to `MADE` in `matters.js`. The tests check that every line has the names it
+  needs, and that every way of settling it has an ending for every truth.
+- `{thief}` is a name, `{he:thief}` is "he" or "she", and `{goods}` is one of the parts.
+
+Rules: `src/matters/matters.js`. The month at court and the city stays call it.
+
+## What is real
+
+- Fat of lion, hippopotamus, crocodile, cat, snake and goat for baldness is from the Ebers Papyrus, about 1550 BC.
+- Neighbours swearing before a god, and quarrels over donkeys and walls that last for years, are in the records of the
+  tomb builders' village. A scribe checking a delivery and finding the measure wrong is in a letter of about 1080 BC.
+- A delivery that came up short because the measuring jar was too big, and a crew who admitted taking three big sacks, are
+  in letters of about 1080 BC. Naunakhte really left three of her children nothing, for not caring for her.
+- The cat and the goose fat, the draftsman nobody asked for a beer, and the wife who was blind in one eye for twenty years
+  come from letters and a story ([events from history](../events-from-history/), 26, 20 and 54). The endings are invented.
+- Everything else, all the dialogue included, is invented.

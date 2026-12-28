@@ -19,8 +19,8 @@ function yearsOfChildren(city) {
   return city.young;
 }
 
-// The pharaoh spent time with the children of a city. `kind` is "trade" or "scribes".
-export function teachChildren(cityIndex, kind) {
+// The pharaoh did something for the children of a city. Called from teachChildren in teachers.js. `kind` is "trade" or "scribes".
+export function childrenLearn(cityIndex, kind) {
   if (kind === "trade" && CITIES[cityIndex].id in TRADE_PLACES) {
     const city = state.cities[cityIndex];
     const young = yearsOfChildren(city);
