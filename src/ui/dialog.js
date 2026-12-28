@@ -119,7 +119,7 @@ async function fillDialog(scene) {
         return button;
       }),
   );
-  pageLink(byId("opts"), meetIn(byId("txt").textContent, scene.who));
+  pageLink(byId("opts"), meetIn(byId("txt").textContent, scene.who, scene.story));
   byId("card").scrollTop = 0;
   if (["angry", "hurt", "afraid"].includes(scene.mood)) {
     sound.sfx("heavy");

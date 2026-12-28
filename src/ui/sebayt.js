@@ -1,7 +1,7 @@
 // The Sebayt: a book about the real Egypt, cut in stone. Pages open when somebody mentions the thing they are about, and
-// stay open in every later game on this device. The pages themselves are in src/text/sebayt.js.
+// stay open in every later game on this device. The scribe's stories don't: he has to tell them again in each game. The pages themselves are in src/text/sebayt.js.
 import { byId, make } from "../lib/dom.js";
-import { FIRST_PAGES, pagesIn } from "../rules/sebayt.js";
+import { FIRST_PAGES, isHidden, pageOfStory, pagesIn } from "../rules/sebayt.js";
 import { sound } from "../sound/music.js";
 import { BOOK, KINDS, PAGES, PARTS } from "../text/sebayt.js";
 import { carveHeading, makeStone } from "./big-stone.js";
@@ -32,7 +32,7 @@ function recall() {
 }
 
 export function meetPage(id) {
-  if (met.has(id)) {
+  if (met.has(id) || isHidden(id)) {
     return false;
   }
   met.add(id);
@@ -41,8 +41,17 @@ export function meetPage(id) {
   return true;
 }
 
-// Opens the pages that these words bring up, and gives back the ones that are new.
-export const meetIn = (text, who) => pagesIn(text, who).filter(meetPage);
+// Opens the pages that these words bring up, and gives back the ones that are new. A story that the scribe has just told is
+// always new, even if he told it in another game.
+export function meetIn(text, who, story) {
+  const told = pageOfStory(story);
+  if (told) {
+    met.delete(told);
+  }
+  return [...(told ? [told] : []), ...pagesIn(text, who)].filter(meetPage);
+}
+
+const isOpen = (page) => met.has(page.id) && !isHidden(page.id);
 
 // A quiet line under the answers, the first time a page turns up.
 export function pageLink(after, ids) {
@@ -62,7 +71,7 @@ export function pageLink(after, ids) {
 }
 
 export function showNewPages() {
-  const count = [...unread].filter((id) => PAGES.some((page) => page.id === id)).length;
+  const count = PAGES.filter((page) => isOpen(page) && unread.has(page.id)).length;
   const button = byId("sebaytb");
   button.replaceChildren(make("span", "label", BOOK.title + (count ? " (" + count + " new)" : "")));
 }
@@ -97,7 +106,7 @@ function close() {
 
 function openList() {
   asked++;
-  const open = PAGES.filter((page) => met.has(page.id));
+  const open = PAGES.filter(isOpen);
   const parts = Object.entries(PARTS).flatMap(([part, name]) => {
     const pages = open.filter((page) => page.part === part);
     if (!pages.length) {

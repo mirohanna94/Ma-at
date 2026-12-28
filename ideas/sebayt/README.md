@@ -8,6 +8,9 @@ good guess and what was made up, and names where it was checked.
 - A book with all the information about the real things in the game, that says "this is fake, this is real".
 - Its name is whatever the Egyptians would have called an encyclopedia.
 
+- The scribe's stories stay out of the book until he has told them in that game. A new game hides them again, and no other
+  page may give one away.
+
 ## The name
 
 No Egyptian word for an encyclopedia was found. The nearest thing is a list of 610 things that exist, by the scribe

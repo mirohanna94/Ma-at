@@ -2,7 +2,8 @@
 // up for the game, and names where the real part was checked.
 //
 // `opens` says when a page turns up: "always", or words to look for in what somebody says. `who` opens it when that person
-// speaks. `wall` is a picture from public/walls/. Add a page here and it appears by itself.
+// speaks. `story` ties a page to one of the scribe's in src/text/stories.js, and nobody sees that page until he has told the story
+// in their own game, so no other page may give one away. `wall` is a picture from public/walls/. Add a page here and it appears by itself.
 
 const wiki = (name, title = name) => ({
   t: `Wikipedia, “${title}”`,
@@ -106,7 +107,7 @@ export const PAGES = [
     t: "The word pharaoh",
     opens: "always",
     wall: "thutmose-old",
-    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it. The first letter that we’re sure used it for the ruler was sent to Akhenaten, nearly three hundred years before this game begins.",
+    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it. The first letter that we’re sure used it for the ruler was sent nearly three hundred years before this game begins.",
     made: "In the game, everybody calls you Pharaoh to your face, and every earlier ruler is a pharaoh too. The people who built the pyramids wouldn’t have used the word like that. We did it to keep one word for the rulers of Egypt, and “king” for foreign ones.",
     from: [wiki("Pharaoh")],
   },
@@ -228,7 +229,7 @@ export const PAGES = [
     id: "school",
     part: "people",
     t: "Learning to write",
-    opens: /ears are on his back|copy out what i read|broken pots|copied it out at school/i,
+    opens: /ears are on his back|copy out what i read|broken pots/i,
     wall: "scribes-old",
     real: "Pupils learned by copying old books over and over, on flakes of stone and bits of broken pot, because papyrus was too dear to waste on them. The line about a boy’s ears being on his back is real, and it comes from a book that was used in schools. It means that he listens when he’s beaten.",
     made: "The teacher who thinks that boys listen better when they’re curious is ours.",
@@ -283,9 +284,9 @@ export const PAGES = [
     t: "The royal taster",
     opens: /seen somebody else eat first|taste your food|tried the fish|drank from it a little while ago/i,
     wall: "vineyard-fresh",
-    real: "Pharaohs did have reason to be afraid at home. At least one, Ramesses III, was murdered in a plot that began inside his own palace, and the man in charge of his pantry was one of the plotters.",
+    real: "Food tasters were real in other places. The Roman emperor Claudius had one, named Halotus, and is said to have been poisoned all the same.",
     made: "We couldn’t find an Egyptian record of anybody whose job was to eat the pharaoh’s food first. The tasters that we know of for certain are Roman, about a thousand years later. We put one in because it makes a good and terrible choice.",
-    from: [wiki("Harem_conspiracy", "Harem conspiracy"), wiki("Food_taster", "Food taster")],
+    from: [wiki("Food_taster", "Food taster")],
   },
   {
     id: "love-song",
@@ -409,7 +410,7 @@ export const PAGES = [
   },
   {
     id: "robbers",
-    part: "stories",
+    part: "people",
     t: "The tomb robbers",
     opens: /robbed (the )?tomb|tombs? (was|were|had been) (opened|robbed)|robbers|stripped the gold/i,
     wall: "masons-fresh",
@@ -421,8 +422,7 @@ export const PAGES = [
     id: "strike",
     part: "stories",
     t: "The men who sat down",
-    opens:
-      /because of hunger and because of thirst|sat down behind (one of )?the temple|put down their (tools|chisels)/i,
+    story: "hunger",
     wall: "carpenters-old",
     real: "The scribe’s story is true, and it’s the oldest strike that we have a record of. In the 29th year of Ramesses III, the men who cut the royal tombs hadn’t been given their grain. They walked out past the guard posts and sat down behind a temple. They said that hunger and thirst had driven them there, that they had no clothing, no fish and no vegetables, and that somebody should write to the pharaoh.",
     guess:
@@ -440,7 +440,7 @@ export const PAGES = [
     id: "harem",
     part: "stories",
     t: "The plot in the women’s house",
-    opens: /tiye|wax figure|figures out of wax/i,
+    story: "family",
     wall: "hathor-old",
     real: "Tiye, a wife of Ramesses III, plotted to put her son Pentawere on the throne. Some of the plotters made people out of wax, to use as magic. The court gave many of the accused new names in its records, such as “Re hates him”. Two of the judges were caught drinking with the accused women, and had their noses and ears cut off.",
     guess:
@@ -455,7 +455,7 @@ export const PAGES = [
     id: "akhenaten",
     part: "stories",
     t: "The pharaoh who was crossed out",
-    opens: /akhenaten|that criminal/i,
+    story: "priests",
     wall: "thutmose-old",
     real: "Akhenaten said that he was the only link between the people and his god, the Aten. He died in the 17th year of his reign. Later pharaohs left him off the official lists, as if he had never lived, and used the blocks of his temples inside their own buildings. The records that had to mention him really do say “that criminal”.",
     made: "The scribe putting an arm into the gap in a wall to feel for his name.",
@@ -465,8 +465,7 @@ export const PAGES = [
     id: "hatshepsut",
     part: "stories",
     t: "Cutting out a name",
-    opens:
-      /hatshepsut|left a dead man his name|cut (out )?(his|her|the) name|carve (yourself|your name) over/i,
+    story: "name",
     wall: "horus-old",
     real: "Hatshepsut ruled as pharaoh, wore the false beard in her statues, and sent ships to Punt for incense. Late in the next reign, men began to take her name and her figure off the walls. They missed some, in the dark corners.",
     guess:
@@ -478,7 +477,7 @@ export const PAGES = [
     id: "pepi",
     part: "stories",
     t: "The boy pharaoh and the dancer",
-    opens: /pepi|dancing dwarf|beg for one/i,
+    story: "gov",
     real: "The letter is real, and it’s carved on a tomb at Aswan. Pepi II, who came to the throne at about six, had heard that a man named Harkhuf was bringing him a dancer from the far south. He tells Harkhuf to put good men around the dancer on the boat, in case he falls in the water, and to check on him ten times a night.",
     guess:
       "Old lists say that Pepi ruled for more than ninety years. The last date that anybody has found is from about his 62nd, so he may not have ruled for quite so long. The governors did grow strong while the pharaoh grew weak, and his kingdom came apart soon after he died.",
@@ -495,7 +494,7 @@ export const PAGES = [
     id: "amenemhet",
     part: "stories",
     t: "The advice of a murdered man",
-    opens: /amenemhet/i,
+    story: "army",
     wall: "scribes-old",
     real: "The book is real. In it, the pharaoh Amenemhet tells his son how his own guards attacked him in the night, and warns him not to trust anybody. Student scribes were still copying it hundreds of years later.",
     guess:
@@ -507,7 +506,7 @@ export const PAGES = [
     id: "kadesh",
     part: "stories",
     t: "The victory at Kadesh",
-    opens: /kadesh|(on|carve it on) the wall as a victory/i,
+    story: "war",
     wall: "horus-worn1",
     real: "Ramesses II really was fooled by two men on the road, who told him that the Hittites were far away. The battle ended with nobody winning. He had it written up as a great victory on temple after temple, and the two men are in the story as he tells it. The Hittites wrote that he had left in defeat. Fifteen years later the two sides made peace, and copies of the treaty have survived.",
     made: "The lies that you can carve about your own battles.",
