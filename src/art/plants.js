@@ -1,7 +1,7 @@
 // Palms, reeds and tufts of grass.
 import { addCopies, material, models, paintedMaterial } from "./shapes.js";
 import { TAU } from "../lib/maths.js";
-import { EAST_EDGE, GIZA_SHIFT, RIVER_END, riverZ } from "../map/geography.js";
+import { CITY_SPOTS, EAST_EDGE, GIZA_SHIFT, RIVER_END, riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 
@@ -26,7 +26,12 @@ export function plantPalmsAndReeds() {
     addCopies(
       models[item],
       paintedMaterial,
-      palmSpots[index].filter((item2) => !(item2[0] > 9.2 && item2[0] < 14.6 && item2[2] < riverZ(item2[0]))),
+      palmSpots[index].filter(
+        ([x, , z]) =>
+          !(x > 9.2 && x < 14.6 && z < riverZ(x)) &&
+          // Room for the way down to each city's dock.
+          !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
+      ),
     ),
   );
   {
