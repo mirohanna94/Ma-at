@@ -245,7 +245,8 @@ function buildList() {
     sound.sfx("page");
     openList();
   };
-  byId("mpop").append(menuButton);
+  menuButton.dataset.sign = "𓂀";
+  byId("mpop").firstElementChild.append(menuButton);
 
   const page = make("div");
   page.id = "flagged";

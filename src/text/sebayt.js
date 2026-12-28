@@ -1,0 +1,564 @@
+// The Sebayt: pages about the real Egypt behind the game. Each says what is real, what is a good guess, and what was made
+// up for the game, and names where the real part was checked.
+//
+// `opens` says when a page turns up: "always", or words to look for in what somebody says. `who` opens it when that person
+// speaks. `story` ties a page to one of the scribe's in src/text/stories.js, and nobody sees that page until he has told the
+// story in their own game, so no other page may give one away. `wall` is a picture from public/walls/. Add a page here and it
+// appears by itself.
+
+const wiki = (name, title = name) => ({
+  t: `Wikipedia, “${title}”`,
+  u: `https://en.wikipedia.org/wiki/${name}`,
+});
+
+export const BOOK = {
+  title: "The Sebayt",
+  sub: "What is real in this game, what is a good guess, and what we made up.",
+  more: "More pages open as you meet things in the game.",
+  allOpen: "You have opened every page.",
+};
+
+export const KINDS = [
+  { key: "real", n: "Real" },
+  { key: "guess", n: "A good guess" },
+  { key: "made", n: "Made up" },
+];
+
+// Amenope sorted his list too: sky, water and earth first, then people, towns, and so on.
+export const PARTS = {
+  book: "This book and this game",
+  land: "The river and the land",
+  people: "People and their work",
+  gods: "The gods and the dead",
+  stories: "Stories the scribe tells",
+};
+
+export const PAGES = [
+  {
+    id: "sebayt",
+    part: "book",
+    t: "Why it’s called the Sebayt",
+    opens: "always",
+    wall: "scribes-old",
+    real: "Around the time when this game begins, a scribe named Amenope made a list of everything there is. It starts with the sky, the water and the earth, and goes on through people and their work, the towns of Egypt, buildings, fields, drinks, and the parts of an ox. It has 610 entries. He opened it by calling it a teaching for clearing the mind, and for learning about all things that exist. The Egyptian word for a teaching is sebayt.",
+    guess:
+      "We haven’t found an Egyptian word that means encyclopedia. Most books called a sebayt were about how to live well, but Amenope’s list is the nearest thing to an encyclopedia that we know of from the pharaoh’s own time, so we borrowed his word. Egyptologists say it “seb-ah-eet”, but the Egyptians didn’t write their vowels, so that is only a custom. Christian Egyptians did write vowels, and by their time the word was sbo.",
+    made: "Amenope didn’t explain his entries, and he didn’t mark any of them as invented. That part is ours.",
+    from: [
+      wiki("Onomasticon_of_Amenope", "Onomasticon of Amenope"),
+      wiki("Sebayt"),
+      { t: "Wiktionary, “sebayt”", u: "https://en.wiktionary.org/wiki/sb%EA%9C%A3yt" },
+    ],
+  },
+  {
+    id: "father",
+    part: "book",
+    t: "Your father, and you",
+    opens: "always",
+    wall: "hathor-worn1",
+    real: "Ramesses XI was the last pharaoh of his line, and he ruled for at least 29 years. By the end, the high priests of Amun held the south, and a man named Smendes was powerful in the north. A tomb was begun for him in the Valley of the Kings, but it was never finished, and he doesn’t seem to have been buried in it.",
+    guess:
+      "Nobody is sure of the year he died. It was somewhere between about 1078 and 1068 BC, so the game says 1070.",
+    made: "You are invented. We don’t know of any son who ruled after him, and most historians think that Smendes took the throne. Everything that happens after your father’s death is a history that never took place.",
+    from: [wiki("Ramesses_XI", "Ramesses XI")],
+  },
+  {
+    id: "court",
+    part: "book",
+    t: "The people at your court",
+    opens: "always",
+    real: "Many of the names are real ones from about this time. Smendes, Herihor, Piankh and Pinedjem were all powerful men in the years around your father’s death. The figures carved on the wall of the court are cut from real tomb paintings. The vizier is Rekhmire, who really was a vizier.",
+    made: "The people themselves are invented, with everything that they say and feel. When somebody in the game has a famous name, only the name is real. The doctor on the wall was really a craftsman grinding paste.",
+    from: [
+      wiki("Ramesses_XI", "Ramesses XI"),
+      {
+        t: "The Met, a painting from Rekhmire’s tomb",
+        u: "https://www.metmuseum.org/art/collection/search/544657",
+      },
+    ],
+  },
+  {
+    id: "pictures",
+    part: "book",
+    t: "The pictures on the walls",
+    opens: "always",
+    wall: "masons-fresh",
+    real: "The carved scenes are real Egyptian paintings, nearly all of them from tombs. About a hundred years ago, artists sat in front of the walls and copied them line by line, and the Metropolitan Museum lets everybody use the copies. These masons are from the tomb of the vizier Rekhmire.",
+    made: "We made the paintings look as though they were cut into stone, and we chose how worn each one should be. When a wall in the game is hacked or carved over, we did that too, and the real one wasn’t harmed.",
+    from: [
+      { t: "The Met, masons squaring a block", u: "https://www.metmuseum.org/art/collection/search/571901" },
+    ],
+  },
+  {
+    id: "music",
+    part: "book",
+    t: "The music",
+    opens: "always",
+    real: "Some of the tunes are hymns of the Coptic church, as they were sung in Cairo and written down by Ernest Newlandsmith for Ragheb Moftah between 1926 and 1936. The singers had learned them by ear, from the singers before them.",
+    guess:
+      "Some people believe that parts of this music go back to the temples of ancient Egypt. It’s possible, but nobody has been able to prove it.",
+    made: "The arrangements are ours. We have no tune that we can be sure was sung in 1070 BC.",
+    from: [
+      wiki("Coptic_music", "Coptic music"),
+      {
+        t: "Library of Congress, the Ragheb Moftah Collection",
+        u: "https://www.loc.gov/item/ihas.200155872",
+      },
+    ],
+  },
+  {
+    id: "pharaoh",
+    part: "people",
+    t: "The word pharaoh",
+    opens: "always",
+    wall: "thutmose-old",
+    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it. The first letter that we’re sure used it for the ruler was sent nearly three hundred years before this game begins.",
+    made: "In the game, everybody calls you Pharaoh to your face, and every earlier ruler is a pharaoh too. The people who built the pyramids wouldn’t have used the word like that. We did it to keep one word for the rulers of Egypt, and “king” for foreign ones.",
+    from: [wiki("Pharaoh")],
+  },
+  {
+    id: "flood",
+    part: "land",
+    t: "Measuring the flood",
+    opens: /measure the river|measurer|river (came|rose|is) too|flood/i,
+    wall: "fishermen-worn1",
+    real: "The Nile flooded every year, and the size of the flood decided the size of the harvest. People measured it on marked stairs and basins beside the river. Elephantine, at the southern border, had two of these, and saw the water rise first. The height of the flood was used to set the taxes.",
+    made: "How high the river comes in your game is chance, and so are the people who try to bribe the measurer.",
+    from: [wiki("Nilometer"), wiki("Elephantine")],
+  },
+  {
+    id: "mine",
+    part: "land",
+    t: "Gold in the eastern desert",
+    opens: /gold mine|dig(ging)? for gold/i,
+    wall: "smiths-worn1",
+    real: "Egypt’s gold came partly from the eastern desert, and one of the oldest maps in the world shows the way to it. It was drawn about eighty years before this game begins, and it marks the roads, the hills in different colours, and where the gold was. The desert killed people. When Ramesses IV sent 8,368 men there for stone, the record that he carved says that 900 of them died.",
+    made: "This mine, how much gold it gives and how many die in it are ours. We used that record as a guide to how deadly it should feel.",
+    from: [wiki("Turin_Papyrus_Map", "Turin Papyrus Map"), wiki("Ramesses_IV", "Ramesses IV")],
+  },
+  {
+    id: "pyramids",
+    part: "land",
+    t: "The pyramids and the Sphinx",
+    opens: /pyramid|sphinx/i,
+    wall: "carpenters-old",
+    real: "When this game begins, the great pyramids and the Sphinx were already about fifteen hundred years old. Sand had buried the Sphinx up to its shoulders. A pharaoh named Thutmose IV dug out its front paws in about 1400 BC, and put up a stone to say so. We don’t know what its builders called it.",
+    guess: "Most people think that it was made for Khafre, but it may have been for his father, Khufu.",
+    made: "You can build a new pyramid. The pharaohs before you had long since changed to tombs cut into the rock.",
+    from: [wiki("Great_Sphinx_of_Giza", "Great Sphinx of Giza")],
+  },
+  {
+    id: "cities",
+    part: "land",
+    t: "Your nine cities",
+    opens: "always",
+    wall: "horus-worn2",
+    real: "All nine were real, and so were their gods. Memphis was called the White Walls, and its god Ptah looked after craftsmen. Hermopolis belonged to Thoth, the god of scribes, and its Egyptian name meant Eight-Town. Khnum of Elephantine had the head of a ram, and kept the waters of the Nile in caves under the island. Sais had Neith, and a temple school where women studied medicine.",
+    made: "The families who run the cities are invented, and so are their quarrels. We gave each city one trade to be known for, and Egypt had many more than nine.",
+    from: [
+      wiki("Memphis,_Egypt", "Memphis, Egypt"),
+      wiki("Hermopolis"),
+      wiki("Elephantine"),
+      wiki("Sais,_Egypt", "Sais, Egypt"),
+    ],
+  },
+  {
+    id: "byblos",
+    part: "land",
+    t: "Byblos and its cedar",
+    opens: /byblos|cedar/i,
+    wall: "ships-worn2",
+    real: "Egypt had little good timber, so it bought cedar from Byblos, on the coast of Lebanon. There’s an Egyptian story about a priest named Wenamun who went to fetch some in about your father’s time. He was robbed on the way, and the ruler of Byblos kept him waiting for almost a year and then made him pay.",
+    guess:
+      "It was once read as a true report. Most scholars now think that it’s a story, but one that shows how little a man from Egypt could frighten people abroad by then.",
+    made: "Your traders and their bargains are invented. The one who waits forty days for the prince there got off lightly beside Wenamun.",
+    from: [wiki("Story_of_Wenamun", "Story of Wenamun")],
+  },
+  {
+    id: "deben",
+    part: "people",
+    t: "Paying without coins",
+    opens: /\bdeben\b/i,
+    wall: "rope-old",
+    real: "Egypt had no coins at this time. A deben was a weight, of about 90 grams, and people used it to say what a thing was worth. The payment could be in anything. One slave girl was priced at a little over four deben of silver, and the buyer paid with bronze bowls, copper, linen, a blanket and a pot of honey.",
+    made: "The prices in the game are ours, and so is the size of your treasury.",
+    from: [wiki("Deben_(unit)", "Deben")],
+  },
+  {
+    id: "medjay",
+    part: "people",
+    t: "The Medjay",
+    opens: /medjay/i,
+    real: "The Medjay were first a people of the desert east of Nubia. The pharaohs used them as scouts and soldiers, and in time the word stopped meaning a people and became the name of a job. They guarded the borders, the palaces and the royal tombs, and many of them were born in Egypt.",
+    guess:
+      "The word drops out of the records just as this game begins, and nobody knows why. They may only have been given another name. In the game they’re still here.",
+    made: "Their chief, and his visits to your court, are invented.",
+    from: [wiki("Medjay")],
+  },
+  {
+    id: "libyans",
+    part: "people",
+    t: "The Libyans",
+    opens: /libyan|meshwesh/i,
+    real: "The Meshwesh were a Libyan people. Ramesses III fought them, and then settled the ones he had captured in Egypt, to serve as soldiers. Their families stayed. A little over a hundred years after this game begins, a man of the Meshwesh named Shoshenq became pharaoh himself, and began a line of Libyan pharaohs.",
+    made: "Your commander and his men are invented. Whether a Libyan ever takes the throne in your Egypt is up to you.",
+    from: [wiki("Meshwesh"), wiki("Bubastis")],
+  },
+  {
+    id: "enemies",
+    part: "people",
+    t: "Armies at the border",
+    opens:
+      /aren’t herding and they aren’t trading|last watchtower on|out of five, and that’s with everybody/i,
+    real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones.",
+    made: "Every invasion in the game is invented, with its reasons and its battles. So is the custom of hacking the god of a city that has been taken.",
+    from: [wiki("Meshwesh")],
+  },
+  {
+    id: "life",
+    part: "people",
+    t: "The House of Life",
+    opens: /house of life/i,
+    wall: "scribes-old",
+    real: "It was a real place, and more than one temple had one. Scribes copied old books there and put new ones together, and some of the books were about medicine. Amenope, whose list this book is named after, called himself a scribe of the sacred books in the House of Life.",
+    made: "The discoveries that yours makes are ours. We don’t know that anybody was ever told to go in there and invent something.",
+    from: [
+      {
+        t: "University College London, “The House of Life”",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt//museum/museum2.html",
+      },
+      wiki("Onomasticon_of_Amenope", "Onomasticon of Amenope"),
+    ],
+  },
+  {
+    id: "school",
+    part: "people",
+    t: "Learning to write",
+    opens: /ears are on his back|copy out what i read|broken pots/i,
+    wall: "scribes-old",
+    real: "Pupils learned by copying old books over and over, on flakes of stone and bits of broken pot, because papyrus was too dear to waste on them. The line about a boy’s ears being on his back is real, and it comes from a book that was used in schools. It means that he listens when he’s beaten.",
+    made: "The teacher who thinks that boys listen better when they’re curious is ours.",
+    from: [
+      {
+        t: "University of Wales, “Education, Pharaonic Egypt”",
+        u: "https://repository.uwtsd.ac.uk/566/1/Education%2C%20Pharaonic%20Egypt.pdf",
+      },
+    ],
+  },
+  {
+    id: "doctor",
+    part: "people",
+    t: "The doctor’s books",
+    opens: /the oldest page we have|bat’s blood|what the books say/i,
+    who: "doctor",
+    real: "Egyptian doctors did have books. One of them goes through 48 wounds in order, and tells the doctor to say which ones he’ll treat, which ones he’ll struggle with, and which ones can’t be treated. It really does put raw meat on a fresh wound, and honey after that. Another page treats eyelashes that grow inwards, with bull’s fat, bat’s blood and lizard dung.",
+    guess:
+      "A Greek writer, Diodorus, says that a doctor who followed the old books was never blamed, but that one who left them and lost the patient could be put to death. He was writing about a thousand years after this game, so we can’t be sure that it was true in your time.",
+    made: "Your doctor is invented, and so are most of the cures. Please don’t try any of them.",
+    from: [
+      wiki("Edwin_Smith_Papyrus", "Edwin Smith Papyrus"),
+      {
+        t: "ScienceNordic, on the Copenhagen papyrus",
+        u: "https://sciencenordic.com/bull-fat-bats-blood-and-lizard-poop-were-drugs-choice-ancient-egypt",
+      },
+      {
+        t: "Diodorus, book 1, chapter 82",
+        u: "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/1D*.html",
+      },
+    ],
+  },
+  {
+    id: "grain-test",
+    part: "people",
+    t: "The grain test",
+    opens: /barley and (the )?(emmer|wheat)|(emmer|wheat) and (the )?barley/i,
+    who: "doctor",
+    real: "A woman who wanted to know whether she was pregnant wet a bag of barley and a bag of wheat with her urine every day. If they sprouted, she was. In 1963 some researchers tried it. The grain sprouted for about 70 in every 100 of the pregnant women, and not at all for men or for women who weren’t pregnant.",
+    guess:
+      "The book also says that one grain means a boy and the other a girl. Scholars still disagree about which was which, and when it was tried, that part didn’t work.",
+    from: [
+      {
+        t: "Smithsonian Magazine, 2018",
+        u: "https://www.smithsonianmag.com/smart-news/egyptian-papyrus-reveals-old-wives-tale-very-very-old-indeed-180970066/",
+      },
+    ],
+  },
+  {
+    id: "taster",
+    part: "people",
+    t: "The royal taster",
+    opens: /seen somebody else eat first|taste your food|tried the fish|drank from it a little while ago/i,
+    wall: "vineyard-fresh",
+    real: "Food tasters were real in other places. The Roman emperor Claudius had one, named Halotus, and is said to have been poisoned all the same.",
+    made: "We couldn’t find an Egyptian record of anybody whose job was to eat the pharaoh’s food first. The tasters that we know of for certain are Roman, about a thousand years later. We put one in because it makes a good and terrible choice.",
+    from: [wiki("Food_taster", "Food taster")],
+  },
+  {
+    id: "love-song",
+    part: "people",
+    t: "The crocodile in the love song",
+    opens: /as if it were a mouse/i,
+    wall: "fishermen-worn1",
+    real: "The song is real. It was written on a piece of broken pottery that’s now in Cairo, and in it a boy wades into the river to reach the girl he loves, and finds that the crocodile is like a mouse to him.",
+    made: "The opinion that he was showing off belongs to your wife.",
+    from: [
+      {
+        t: "The Met, “Love Poetry”",
+        u: "https://www.metmuseum.org/-/media/files/about-the-met/curatorial-departments/egyptian/facsimiles/2015-16_lovepoetry_web.pdf?sc_lang=en",
+      },
+    ],
+  },
+  {
+    id: "scrolls",
+    part: "gods",
+    t: "The scroll with a gap for your name",
+    opens: "always",
+    wall: "abydos-fresh",
+    real: "We call it the Book of the Dead, and the Egyptians called it the spells of coming forth by day. It was a scroll that you were buried with, and no two were quite alike. Workshops wrote many of them in advance and left gaps, so that the buyer’s name could be put in later. The most famous one, made for a man named Ani, was partly put together like that. Whoever filled in his name was in a hurry. In one place it’s written twice, in another it’s crooked, and two of the gaps were never filled in at all.",
+    guess: "One scroll cost a deben of silver, which may have been half of what a labourer earned in a year.",
+    from: [
+      wiki("Book_of_the_Dead", "Book of the Dead"),
+      {
+        t: "E. A. Wallis Budge, “The Papyrus of Ani”, 1895",
+        u: "https://sacred-texts.com/egy/ebod/ebod12.htm",
+      },
+      { t: "Yale Peabody Museum, “Echoes of Egypt”", u: "https://echoesofegypt.peabody.yale.edu/node/245" },
+    ],
+  },
+  {
+    id: "house-of-life",
+    part: "gods",
+    t: "The scroll that you can read at Abydos",
+    opens: /house of life|house of books|sacred scrolls/i,
+    who: "keeper",
+    wall: "scribes-old",
+    real: "The scroll is a real one. It was made for a woman named Nauny, who sang for Amun at Thebes, and it’s more than five metres long. The words are real too, in an English translation from 1901. The House of Life was where a temple’s books were written and copied, and there was one at Abydos. Ramesses IV had it carved on a stone there that he had gone through the writings of Thoth and left none of them out.",
+    guess:
+      "The English comes from other scrolls with the same spells, and we matched it to Nauny’s pictures by what they show. Nobody has checked it sign by sign. About half of the scroll was photographed only in grey, so we gave those stretches the colour of papyrus, and any green or red paint in them doesn’t show.",
+    made: "Nauny’s scroll was buried with her at Thebes, and as far as we know it was never at Abydos. We made up the keeper, and what happens if you move the scrolls. In a scroll of your own, the pictures are Nauny’s, and only the name is yours.",
+    from: [
+      { t: "The Met, Nauny’s Book of the Dead", u: "https://www.metmuseum.org/art/collection/search/548344" },
+      {
+        t: "Digital Egypt, sources for the House of Life",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt//museum/houseoflifesources.html",
+      },
+      {
+        t: "E. A. Wallis Budge, “The Book of the Dead”, 1901",
+        u: "https://archive.org/details/bookofdeadenglis0001unse",
+      },
+    ],
+  },
+  {
+    id: "sacred-crocodile",
+    part: "gods",
+    t: "The crocodile in the god’s lake",
+    opens: /the god’s lake/i,
+    real: "Sobek was the crocodile god of Shedet, and he was already very old when this game begins. About six hundred years after that, a Greek named Herodotus wrote that people in this part of Egypt kept a tame crocodile. They put glass and gold in its ears and bracelets on its front feet, and when it died they embalmed it. Another Greek, named Strabo, came about four hundred years after him, and he watched the priests open the crocodile’s mouth and put in cake, meat and honeyed wine.",
+    guess:
+      "We haven’t found any proof that a live crocodile wore gold at Shedet as early as your time. The god was there, so we guessed that the crocodile might have been too.",
+    made: "The priest, the woman who feeds him, and whatever happened to the bracelet.",
+    from: [
+      { t: "Herodotus, “Histories”, book 2, chapter 69", u: "https://lexundria.com/hdt/2.69/mcly" },
+      {
+        t: "Strabo on the animal gods of Egypt",
+        u: "https://www.philipharland.com/Blog/2024/09/egyptians-strabo-on-animal-gods-and-accompanying-rites-early-first-century-ce/",
+      },
+      {
+        t: "American Research Center in Egypt, “The Rise of Sobek”",
+        u: "https://arce.org/resource/rise-sobek-middle-kingdom/",
+      },
+    ],
+  },
+  {
+    id: "weighing",
+    part: "gods",
+    t: "The weighing of the heart",
+    opens: /weigh(ed|ing)? (of )?(my|your|the|his|her) heart|forty-two gods/i,
+    wall: "heart-old",
+    real: "Egyptians believed that after death your heart was put on a pair of scales, against the feather of Ma’at, who stood for truth and for things being as they should be. You told forty-two gods, one after another, about the wrongs that you hadn’t done. If your heart was too heavy, a monster called Ammit ate it, and that was the end of you. The scales, the gods and the monster in the hall are cut from two real scrolls. One of them was made for a woman named Nauny, within about twenty years of when this game begins.",
+    made: "Some of the things that you say to the gods in the game are old lines, and others were written to fit what you did. Nobody was judged on how many villages went hungry, as far as we know.",
+    from: [wiki("Assessors_of_Maat", "Assessors of Maat")],
+  },
+  {
+    id: "senet",
+    part: "gods",
+    t: "Senet",
+    opens: /senet/i,
+    wall: "senet-fresh",
+    real: "Senet is one of the oldest board games that we know of, and it was already about fifteen hundred years old in your time. The board has thirty squares, called houses, in three rows. By then it had also come to stand for the journey of the dead, and one spell in the Book of the Dead shows somebody playing it against nobody at all. This is Queen Nefertari at her board.",
+    guess:
+      "Nobody wrote down the rules, or if they did, we haven’t found them. Every set of rules today is a guess, and so are ours.",
+    made: "Battles were never fought on a senet board.",
+    from: [
+      wiki("Senet"),
+      {
+        t: "The Met, Queen Nefertari playing senet",
+        u: "https://www.metmuseum.org/art/collection/search/548355",
+      },
+    ],
+  },
+  {
+    id: "cats",
+    part: "gods",
+    t: "Cats, and the feast at Bubastis",
+    opens: /bastet|bubastis|your cat|the cat (is|has|was)/i,
+    wall: "cat-worn2",
+    real: "Bastet was the goddess of Bubastis. She had been a lioness for most of Egypt’s history, and it was only around your time that people began to show her as a cat. A great many cats were made into mummies and buried in her city. The cat in this painting is killing a serpent.",
+    guess:
+      "The best stories come from Greek visitors, who saw Egypt six hundred years or more after this game. Herodotus says that when the family cat died, everybody in the house shaved off their eyebrows. He also says that more wine was drunk at the feast of Bastet than in all the rest of the year, by seven hundred thousand people. He did like a large number.",
+    made: "Your family’s cat, and how each child takes its death.",
+    from: [
+      wiki("Bubastis"),
+      {
+        t: "Herodotus on cats, World History Encyclopedia",
+        u: "https://www.worldhistory.org/article/88/herodotus-on-cats-in-egypt/",
+      },
+    ],
+  },
+  {
+    id: "abydos",
+    part: "gods",
+    t: "The grave of Osiris",
+    opens: /osiris|abydos/i,
+    wall: "abydos-worn2",
+    real: "The Egyptians believed that Osiris, the god of the dead, was buried at Abydos, and rich families had the journey there painted in their tombs. The grave that they showed people was real, but it belonged to somebody else. It had been made for Djer, a pharaoh who lived about two thousand years before your time.",
+    made: "The man who sells the good places in the procession is ours.",
+    from: [
+      wiki("Abydos,_Egypt", "Abydos, Egypt"),
+      { t: "The Met, a journey to Abydos", u: "https://www.metmuseum.org/art/collection/search/557765" },
+    ],
+  },
+  {
+    id: "oracle",
+    part: "gods",
+    t: "When the god’s boat stops",
+    opens: /oracle|god’s boat|set it down in the middle of the road|the god moved/i,
+    wall: "amun-boat-fresh",
+    real: "On feast days, priests carried the god through the streets in a boat on their shoulders, and people asked it questions. The god was believed to answer by moving the men who carried it.",
+    guess:
+      "We can’t know what the priests thought was happening. Some of them may have believed that they were pushed, and some of them may have done the pushing. Your high priest could be either.",
+    made: "The day that the god refuses to go through your city is ours.",
+    from: [
+      {
+        t: "The Met, a stela showing the god’s procession",
+        u: "https://www.metmuseum.org/art/collection/search/544766",
+      },
+    ],
+  },
+  {
+    id: "gods-wife",
+    part: "gods",
+    t: "The God’s Wife of Amun",
+    opens: /god’s wife/i,
+    wall: "amun-boat-worn1",
+    real: "She was the highest priestess of Amun at Thebes. From about seventy years before this game, she had to be a pharaoh’s daughter, and she wasn’t expected to marry. She adopted another pharaoh’s daughter to follow her.",
+    guess:
+      "The office was at its strongest a few hundred years after your time. In the game she’s already about as powerful as that.",
+    made: "Merytmut, and everything that she wants.",
+    from: [wiki("God%27s_Wife_of_Amun", "God’s Wife of Amun")],
+  },
+  {
+    id: "robbers",
+    part: "people",
+    t: "The tomb robbers",
+    opens: /robbed (the )?tomb|tombs? (was|were|had been) (opened|robbed)|robbers|stripped the gold/i,
+    wall: "masons-fresh",
+    real: "Royal tombs were being robbed in your father’s time and before it, and some of the trials have survived. In one confession, from about forty-five years before this game, a man says that they stripped off the gold that they found on the mummy of a pharaoh. Suspects were beaten when they were questioned, and the punishment was death.",
+    made: "The robbers whom you catch, and whoever has been paid to look away.",
+    from: [wiki("Papyrus_Leopold_II", "Papyrus Leopold II")],
+  },
+  {
+    id: "strike",
+    part: "stories",
+    t: "The men who sat down",
+    story: "hunger",
+    wall: "carpenters-old",
+    real: "The scribe’s story is true, and it’s the oldest strike that we have a record of. In the 29th year of Ramesses III, the men who cut the royal tombs hadn’t been given their grain. They walked out past the guard posts and sat down behind a temple. They said that hunger and thirst had driven them there, that they had no clothing, no fish and no vegetables, and that somebody should write to the pharaoh.",
+    guess:
+      "They were paid, but not all of it, and not for long. They had to stop work again before they got everything that they were owed.",
+    made: "The stonecutters at Memphis who ask for shoes are ours.",
+    from: [
+      {
+        t: "Records of the strike, translated by Paul J. Frandsen",
+        u: "https://libcom.org/article/records-strike-egypt-under-ramses-iii-c1157bce",
+      },
+      wiki("Deir_el-Medina_strikes", "Deir el-Medina strikes"),
+    ],
+  },
+  {
+    id: "harem",
+    part: "stories",
+    t: "The plot in the women’s house",
+    story: "family",
+    wall: "hathor-old",
+    real: "Tiye, a wife of Ramesses III, plotted to put her son Pentawere on the throne. Some of the plotters made people out of wax, to use as magic. The court gave many of the accused new names in its records, such as “Re hates him”. Two of the judges were caught drinking with the accused women, and had their noses and ears cut off.",
+    guess:
+      "For a long time nobody knew whether the plot had worked. Then a scan of the pharaoh’s mummy showed that his throat had been cut to the bone, so it very probably did kill him. Her son still didn’t become pharaoh.",
+    made: "The scribe says that a doctor was in it. We couldn’t find one in the records that we checked.",
+    from: [
+      wiki("Harem_conspiracy", "Harem conspiracy"),
+      wiki("Judicial_Papyrus_of_Turin", "Judicial Papyrus of Turin"),
+    ],
+  },
+  {
+    id: "akhenaten",
+    part: "stories",
+    t: "The pharaoh who was crossed out",
+    story: "priests",
+    wall: "thutmose-old",
+    real: "Akhenaten said that he was the only link between the people and his god, the Aten. He died in the 17th year of his reign. Later pharaohs left him off the official lists, as if he had never lived, and used the blocks of his temples inside their own buildings. The records that had to mention him really do say “that criminal”.",
+    made: "The scribe putting an arm into the gap in a wall to feel for his name.",
+    from: [wiki("Akhenaten")],
+  },
+  {
+    id: "hatshepsut",
+    part: "stories",
+    t: "Cutting out a name",
+    story: "name",
+    wall: "horus-old",
+    real: "Hatshepsut ruled as pharaoh, wore the false beard in her statues, and sent ships to Punt for incense. Late in the next reign, men began to take her name and her figure off the walls. They missed some, in the dark corners.",
+    guess:
+      "Nobody knows the reason. It may not have been hatred, because it was begun so long after she was gone. Perhaps it was to make it look as though the throne had passed from man to man.",
+    made: "What people at your court think of you when you do it to somebody else.",
+    from: [wiki("Hatshepsut")],
+  },
+  {
+    id: "pepi",
+    part: "stories",
+    t: "The boy pharaoh and the dancer",
+    story: "gov",
+    real: "The letter is real, and it’s carved on a tomb at Aswan. Pepi II, who came to the throne at about six, had heard that a man named Harkhuf was bringing him a dancer from the far south. He tells Harkhuf to put good men around the dancer on the boat, in case he falls in the water, and to check on him ten times a night.",
+    guess:
+      "Old lists say that Pepi ruled for more than ninety years. The last date that anybody has found is from about his 62nd, so he may not have ruled for quite so long. The governors did grow strong while the pharaoh grew weak, and his kingdom came apart soon after he died.",
+    made: "We couldn’t find that he outlived all of his sons, as the scribe says. One who was probably his son did rule after him, for about a year.",
+    from: [
+      wiki("Pepi_II", "Pepi II"),
+      {
+        t: "The letter in English",
+        u: "https://nearchaeology.blogspot.com/2013/04/harkuf-and-dancing-pygmy.html",
+      },
+    ],
+  },
+  {
+    id: "amenemhet",
+    part: "stories",
+    t: "The advice of a murdered man",
+    story: "army",
+    wall: "scribes-old",
+    real: "The book is real. In it, the pharaoh Amenemhet tells his son how his own guards attacked him in the night, and warns him not to trust anybody. Student scribes were still copying it hundreds of years later.",
+    guess:
+      "It’s written as if the dead man were speaking, so somebody else must have written it. A later Egyptian book gives the credit to a scribe named Khety. It may have been meant to help the son keep his throne.",
+    made: "The scribe’s forty copies, and the beatings for spelling.",
+    from: [wiki("Instructions_of_Amenemhat", "Instructions of Amenemhat")],
+  },
+  {
+    id: "kadesh",
+    part: "stories",
+    t: "The victory at Kadesh",
+    story: "war",
+    wall: "horus-worn1",
+    real: "Ramesses II really was fooled by two men on the road, who told him that the Hittites were far away. The battle ended with nobody winning. He had it written up as a great victory on temple after temple, and the two men are in the story as he tells it. The Hittites wrote that he had left in defeat. Fifteen years later the two sides made peace, and copies of the treaty have survived.",
+    made: "The lies that you can carve about your own battles.",
+    from: [wiki("Battle_of_Kadesh", "Battle of Kadesh")],
+  },
+];

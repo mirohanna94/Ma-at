@@ -903,10 +903,11 @@ export function visit(who) {
           ? "hunger"
           : pick(order.length ? order : ["name"]);
     state.TK["h" + choice] = 1;
+    state.heard = { ...state.heard, [choice]: 1 };
     const story = SCRIBE_STORIES[choice];
     answer.mood = "calm";
     answer.text = story.t;
-    answer.story = 1;
+    answer.story = choice;
     const study = studyMenu();
     answer.opts = [
       {

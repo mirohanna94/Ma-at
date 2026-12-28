@@ -59,17 +59,20 @@ function laterStore() {
 
 // Returns whether it will be heard of again.
 export function comeBackLater(name, months, facts = {}) {
-  return (inStory ? storyGoesOn() : storyBegins()) && comeBackSurely(name, months, facts);
-}
-
-// For somebody the pharaoh has sent to find something out, who would never just stay away.
-export function comeBackSurely(name, months, facts = {}) {
   if (!scenes[name]) {
     throw new Error("Nothing comes back under the name " + name);
   }
+  if (!(inStory ? storyGoesOn() : storyBegins())) {
+    return false;
+  }
+  comeBackSurely(name, months, facts);
+  return true;
+}
+
+// For what can't be left to chance, such as something the pharaoh has paid for.
+export function comeBackSurely(name, months, facts = {}) {
   const wait = Array.isArray(months) ? randInt(...months) : months;
   laterStore().due.push({ name, at: matterStore().month + wait, reign: state.reign, facts });
-  return true;
 }
 
 // Somebody who isn't at court, with the same face and name each time. Keep what this gives back in facts.guest, and use

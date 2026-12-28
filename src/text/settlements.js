@@ -24,10 +24,10 @@ export const SETTLEMENTS = {
     landmark: "The obelisks of Heliopolis have new gold on them",
   },
   crocodilopolis: {
-    n: "Crocodilopolis",
+    n: "Shedet",
     land: "middle",
     needs: 51,
-    landmark: "Crocodilopolis has dug a lake for its crocodiles",
+    landmark: "Shedet has dug a lake for its crocodiles",
   },
   hardai: { n: "Hardai", land: "middle", needs: 57, landmark: "Hardai has carved its great black jackal" },
   nekheb: {
