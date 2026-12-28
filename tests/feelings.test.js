@@ -7,6 +7,7 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
 const feelings = await import("../src/rules/feelings.js");
+const { rollNature } = await import("../src/rules/sliders.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -16,9 +17,9 @@ beforeEach(() => {
   for (const faction in now().fac) {
     now().fac[faction].L = 50;
   }
-  now().pers.priest.kind = "believer";
-  now().pers.general.kind = "kind";
-  now().pers.governor.kind = "fair";
+  now().pers.priest = { ...rollNature("believer"), tr: [2, 2, 0, 2, 1] };
+  now().pers.general = { ...rollNature("kind"), tr: [2, 0, 2, 1, 1] };
+  now().pers.governor = { ...rollNature("fair"), tr: [2, 2, 2, 1, 0] };
 });
 
 test("one deed moves people in different directions, and they remember why", () => {

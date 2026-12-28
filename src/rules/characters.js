@@ -9,6 +9,7 @@ import { comeBackLater } from "./later.js";
 import { formerly, nameOfPost, pickCourtName } from "./people-names.js";
 import { pick, randInt, random } from "./random.js";
 import { newScribe } from "./scribe.js";
+import { rollNature } from "./sliders.js";
 import { state } from "./state.js";
 import {
   ACCUSED,
@@ -59,13 +60,6 @@ const JOB_NAMES = {
   scribe: "scribe",
   doctor: "doctor",
 };
-
-const between = ([low, high]) => low + random() * (high - low);
-
-export function rollNature(kind = pick(Object.keys(CHARACTERS))) {
-  const { honest, greed } = CHARACTERS[kind];
-  return { honest: between(honest), greed: between(greed), kind, age: randInt(30, 52) };
-}
 
 // The chance of dying in one year.
 const deathChance = (age) => (age < 45 ? 0.015 : 0.03 + (age - 45) * 0.0075);
@@ -236,7 +230,7 @@ export function deathsThisYear() {
 
 function guiltyOf(post) {
   const faction = FACTION_OF[post];
-  return Boolean(faction && state.fac[faction].plot > 22);
+  return Boolean((faction && state.fac[faction].plot > 22) || (state.pers[post] || {}).caught);
 }
 
 const FATES = {

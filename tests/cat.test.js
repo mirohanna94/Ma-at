@@ -8,6 +8,8 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
 const { catPassesSeason } = await import("../src/rules/cat.js");
+const { chance } = await import("../src/rules/later.js");
+Object.assign(chance, { begins: 1, goesOn: 1 }); // nothing here is left to chance
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 

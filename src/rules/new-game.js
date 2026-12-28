@@ -2,7 +2,7 @@
 import { citiesRemember } from "../events/city-stay.js";
 import { SITE_BY_ID, SITES } from "../map/sites.js";
 import { askWhatToBuild } from "./building.js";
-import { rollNature } from "./characters.js";
+import { rollNature } from "./sliders.js";
 import { newDoctor } from "./doctor.js";
 import { resetFactions } from "./factions.js";
 import { newRoyalChild } from "./family.js";

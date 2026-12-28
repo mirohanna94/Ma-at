@@ -70,6 +70,7 @@ test("warm servants give a plot away, and cold ones let it grow", () => {
   now().fac.priests.plot = 70;
   seasonsWithCitiesAt(90);
   assert.equal(now().fac.priests.exposed, 1);
+  seasonsWithCitiesAt(10); // long enough for all of them to turn cold
   now().fac.priests.exposed = 0;
   now().fac.priests.plot = 70;
   seasonsWithCitiesAt(10);

@@ -39,7 +39,7 @@ The first pharaoh used to be 34 to 44, with children of about 11 and 7. At 18 hi
 | Years of the first reign                           | 6      | 6½                           | 10                      |
 | Scenes that a child starts                         | 4      | 2                            | 3½                      |
 | Age of the oldest heir at the end                  | 17     | 8                            | 11                      |
-| Somebody has to rule for the heir until he's grown | 21%    | 100%                         | 95%                     |
+| Somebody has to rule for the heir until he's grown | 25%    | 100%                         | 94%                     |
 
 So the first reign is longer (24 to 32 seasons in place of 14 to 21). Without that, he would die before knowing his children, and
 half of their scenes would be missing. Even so, the next pharaoh nearly always inherits as a child, and somebody rules for them at

@@ -7,13 +7,14 @@ import { FACTION_LEADER, FACTIONS } from "./factions.js";
 import { cheerEveryone } from "./moods.js";
 import { pullFaith } from "./nature.js";
 import { random, randInt } from "./random.js";
+import { caresFrom, slidersOf } from "./sliders.js";
 import { state } from "./state.js";
-import { AFTER, CHARACTERS, JOB_CARES } from "../text/characters.js";
+import { AFTER, JOB_CARES } from "../text/characters.js";
 import {
   ANYONE_SAYS,
   CARES,
   MEMORY,
-  NOBLE_CARES,
+  NOBLE_SLIDERS,
   PLACES_ON_SCALE,
   REMARKS,
   SPY_FINDINGS,
@@ -53,6 +54,15 @@ export function everyone() {
   ];
 }
 
+// The first leaders have no kind of their own in older saves, so they get the sliders written for them.
+export function slidersOfNoble(cityIndex) {
+  const { noble } = state.cities[cityIndex];
+  if (!noble.tr && !noble.kind) {
+    noble.tr = [...NOBLE_SLIDERS[CITIES[cityIndex].id]];
+  }
+  return slidersOf(noble);
+}
+
 function caresOf(key) {
   if (key.startsWith("kid")) {
     const [bravery, harshness, doubt, grasping] = childOf(key).tr;
@@ -66,15 +76,14 @@ function caresOf(key) {
     };
   }
   if (key.startsWith("city")) {
-    const { kind, cares } = cityOf(key).noble;
-    return kind ? CHARACTERS[kind].cares : cares || NOBLE_CARES[CITIES[+key.slice(4)].id];
+    return caresFrom(slidersOfNoble(+key.slice(4)));
   }
   const post = FACTION_LEADER[key];
   const nature = state.pers[post];
-  if (!nature || !(nature.kind || nature.cares)) {
+  if (!nature || !(nature.tr || nature.kind)) {
     return CARES[key]; // the people, and officials in saves made before characters existed
   }
-  const own = { ...(nature.kind ? CHARACTERS[nature.kind].cares : nature.cares) };
+  const own = caresFrom(slidersOf(nature));
   for (const care in JOB_CARES[post]) {
     own[care] = Math.min(3, (own[care] || 0) + JOB_CARES[post][care]);
   }
