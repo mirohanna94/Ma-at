@@ -368,9 +368,9 @@ function schedule() {
             )
           ) {
             if (nextWhole % 4 === 0) {
-              const home = nextWhole % 16 === 12 ? "G" : hymn2.s.home;
+              const home = nextWhole % 16 === 12 ? hymn2.s.turn || "G" : hymn2.s.home;
               pluck(
-                noteHz(home === "G" ? "G" : home, -1),
+                noteHz(home, -1),
                 at,
                 (mood === "hall" ? 0.36 : 0.26) *
                   (hymn2.fade && where < hymn2.from + CROSSFADE * 0.5 ? 0 : 1) +

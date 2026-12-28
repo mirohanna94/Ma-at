@@ -8,6 +8,7 @@ export const NOTE_STEPS = {
   Bn: -3,
   C: -2,
   D: 0,
+  Ef: 1,
   E: 1.5,
   F: 3,
   G: 5,
