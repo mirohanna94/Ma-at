@@ -24,17 +24,18 @@ people's games. Many are short. This is what they mean.
 
 ## The court
 
-| Name                               | Meaning                                                                                                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `king`                             | The king (see people below)                                                                                                                                                                      |
-| `fac`                              | The factions: `priests`, `army`, `gov`, `family`. `L` loyalty 0 to 100, `plot` how far a plot has come (100 is an attack), `amb` ambition, `clue` clues given, `seen` seasons since you saw them |
-| `pers`                             | How `honest` and `greed`y each official is, 0 to 1                                                                                                                                               |
-| `court`                            | Officials who replaced the first ones                                                                                                                                                            |
-| `doc`, `scribe`, `consort`, `wife` | The doctor, the scribe, the queen or husband                                                                                                                                                     |
-| `kids`, `heir`, `kin`              | The children, which child is the heir, and other relatives                                                                                                                                       |
-| `aud`, `audM`, `seen`              | Audiences left this season, how many there were, and who has been seen                                                                                                                           |
-| `candor`                           | How safe people feel telling the king the truth                                                                                                                                                  |
-| `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                       |
+| Name                               | Meaning                                                                                                                                                                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `king`                             | The king (see people below)                                                                                                                                                                                                                      |
+| `fac`                              | The factions: `priests`, `army`, `gov`, `family`. `L` loyalty 0 to 100, `plot` how far a plot has come (100 is an attack), `amb` ambition, `clue` clues given, `seen` seasons since you saw them                                                 |
+| `pers`                             | What each official is like: `honest` and `greed`, 0 to 1, `kind` of person (see `src/text/characters.js`) and `age`. `kind` and `age` are missing in older saves. Someone moved in from a city may have `cares` of their own instead of a `kind` |
+| `court`                            | Officials who replaced the first ones                                                                                                                                                                                                            |
+| `taster`, `tasterOffered`          | Who eats the king's food first (`n` name), if anyone, and whether the spy has suggested it this reign                                                                                                                                            |
+| `doc`, `scribe`, `consort`, `wife` | The doctor, the scribe, the queen or husband                                                                                                                                                                                                     |
+| `kids`, `heir`, `kin`              | The children, which child is the heir, and other relatives                                                                                                                                                                                       |
+| `aud`, `audM`, `seen`              | Audiences left this season, how many there were, and who has been seen                                                                                                                                                                           |
+| `candor`                           | How safe people feel telling the king the truth                                                                                                                                                                                                  |
+| `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                                                                       |
 
 ## Feelings
 
@@ -92,6 +93,7 @@ the list).
 
 | Name                            | Meaning                                                                       |
 | ------------------------------- | ----------------------------------------------------------------------------- |
+| `noble`                         | The leader: `n` name, and `honest`, `greed`, `kind` and `age` as in `pers`    |
 | `bond`                          | The noble's bond with the king, 0 to 100                                      |
 | `folk`                          | How content the people are                                                    |
 | `you`                           | What the people think of the king                                             |

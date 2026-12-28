@@ -4,11 +4,41 @@ import { state } from "./state.js";
 import { COURT } from "../text/people.js";
 
 const COURT_SPARE_NAMES = {
-  priest: ["Menkheperre", "Pinedjem", "Smendes", "Iuwelot", "Harkhebi"],
-  general: ["Osorkon", "Takelot", "Namlot", "Pashedbast", "Tefnakht"],
-  governor: ["Ankhefen", "Peftjau", "Montuemhat", "Ibi", "Harwa the elder"],
-  vizier: ["Nespakashuty", "Pamiu", "Hor", "Djedkhons"],
-  eyes: ["Kheti", "Ruiu", "Tjay the quiet", "Mery"],
+  priest: [
+    "Menkheperre",
+    "Pinedjem",
+    "Smendes",
+    "Iuwelot",
+    "Harkhebi",
+    "Herihor",
+    "Masaharta",
+    "Hornakht",
+    "Djedptahankh",
+  ],
+  general: [
+    "Osorkon",
+    "Takelot",
+    "Namlot",
+    "Pashedbast",
+    "Tefnakht",
+    "Piankh",
+    "Wendjebau",
+    "Nesuhor",
+    "Potasimto",
+  ],
+  governor: [
+    "Ankhefen",
+    "Peftjau",
+    "Montuemhat",
+    "Ibi",
+    "Harwa the elder",
+    "Nesptah",
+    "Petosiris",
+    "Harkhuf",
+    "Karabasken",
+  ],
+  vizier: ["Nespakashuty", "Pamiu", "Hor", "Djedkhons", "Paser", "Rahotep", "Neferrenpet", "Padineith"],
+  eyes: ["Kheti", "Ruiu", "Tjay the quiet", "Mery", "Mahu", "Ipi", "Sennedjem", "Nebwa"],
   scribe: ["Ankhu"],
 };
 
@@ -20,8 +50,9 @@ export function pickName(names) {
 }
 
 export function pickCourtName(post) {
-  const free = COURT_SPARE_NAMES[post].filter((item) => !state.used.includes(item));
-  const choice = pick(free.length ? free : COURT_SPARE_NAMES[post]);
+  const names = COURT_SPARE_NAMES[post].filter((item) => item !== nameOfPost(post));
+  const free = names.filter((item) => !state.used.includes(item));
+  const choice = pick(free.length ? free : names);
   state.used.push(choice);
   return choice;
 }

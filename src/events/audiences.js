@@ -12,11 +12,12 @@ import { everyone, followPerson, loyaltyShown, remarkFrom, spyFindings } from ".
 import { nameHeir, talkWithChild, whoIsFavoured } from "../rules/heirs.js";
 import { closeVineyards, oathProgress } from "../rules/king.js";
 import { studyMenu } from "../rules/learning.js";
-import { rollNature } from "../rules/new-game.js";
-import { inTheirNames, pickCourtName } from "../rules/people-names.js";
+import { newHolder, sendAwayOption } from "../rules/characters.js";
+import { inTheirNames } from "../rules/people-names.js";
 import { pick, random } from "../rules/random.js";
-import { COURT_LOOKS_BY_POST, reignEnds } from "../rules/reign.js";
+import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
+import { tasterOptions } from "../rules/taster.js";
 import { visitTrader } from "../rules/trade.js";
 import { enemyStrength, warCouncil } from "../rules/war.js";
 import { forecastHarvest, grainEaten } from "../rules/work.js";
@@ -100,7 +101,9 @@ export function visit(who) {
     return talkWithChild(+who.slice(3));
   }
   if (who === "doctor") {
-    return visitDoctor();
+    const checkUp = visitDoctor();
+    checkUp.opts.push(sendAwayOption("doctor"));
+    return checkUp;
   }
   if (who === "trader") {
     return visitTrader();
@@ -444,6 +447,7 @@ export function visit(who) {
           };
         },
       },
+      ...tasterOptions(),
       ...(state.dry
         ? [
             {
@@ -722,6 +726,9 @@ export function visit(who) {
       ...(study ? [study] : []),
     ];
   }
+  if (who !== "queen") {
+    answer.opts.push(sendAwayOption(who));
+  }
   answer.opts = answer.opts.filter((option) => !option.ok || option.ok());
   return answer;
 }
@@ -792,15 +799,7 @@ function seize(faction) {
                 f: () => {
                   recordDeed("kill");
                   shiftLoyalty("army", -8);
-                  const name = pickCourtName("general");
-                  state.court.general = {
-                    n: name,
-                    look: {
-                      ...COURT_LOOKS_BY_POST.general,
-                      skin: "#a8683c",
-                    },
-                  };
-                  state.pers.general = rollNature();
+                  newHolder("general");
                   return null;
                 },
               },

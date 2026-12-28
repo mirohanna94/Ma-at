@@ -7,7 +7,9 @@ import { FACTION_LEADER, FACTIONS } from "./factions.js";
 import { cheerEveryone } from "./moods.js";
 import { random, randInt } from "./random.js";
 import { state } from "./state.js";
+import { AFTER, CHARACTERS, JOB_CARES } from "../text/characters.js";
 import {
+  ANYONE_SAYS,
   CARES,
   MEMORY,
   NOBLE_CARES,
@@ -51,9 +53,6 @@ export function everyone() {
 }
 
 function caresOf(key) {
-  if (key.startsWith("city")) {
-    return NOBLE_CARES[CITIES[+key.slice(4)].id];
-  }
   if (key.startsWith("kid")) {
     const [bravery, harshness, doubt, grasping] = childOf(key).tr;
     return {
@@ -65,7 +64,30 @@ function caresOf(key) {
       soldiers: bravery <= 1 ? 1 : 0,
     };
   }
-  return CARES[key];
+  if (key.startsWith("city")) {
+    const { kind, cares } = cityOf(key).noble;
+    return kind ? CHARACTERS[kind].cares : cares || NOBLE_CARES[CITIES[+key.slice(4)].id];
+  }
+  const post = FACTION_LEADER[key];
+  const nature = state.pers[post];
+  if (!nature || !(nature.kind || nature.cares)) {
+    return CARES[key]; // the people, and officials in saves made before characters existed
+  }
+  const own = { ...(nature.kind ? CHARACTERS[nature.kind].cares : nature.cares) };
+  for (const care in JOB_CARES[post]) {
+    own[care] = Math.min(3, (own[care] || 0) + JOB_CARES[post][care]);
+  }
+  return own;
+}
+
+// Somebody new has the job, so what the last one remembered goes with them.
+export function forgetPerson(key) {
+  delete feelings().mem[key];
+  delete feelings().spied[key];
+  for (const lie of feelings().lies) {
+    lie.knows = lie.knows.filter((who) => who !== key);
+    delete lie.gained[key];
+  }
 }
 
 export function loyaltyOf(key) {
@@ -237,7 +259,7 @@ export function remarkFrom(faction) {
         state.turn - item.t <= 3 && !item.told && Math.abs(item.first) >= 4 && !(hiding && item.v < 0),
     )
     .sort((one, other) => Math.abs(other.v) - Math.abs(one.v))[0];
-  const lines = memory && REMARKS[faction][memory.why];
+  const lines = memory && (REMARKS[faction][memory.why] || ANYONE_SAYS[memory.why]);
   if (!lines) {
     return null;
   }
@@ -257,7 +279,10 @@ export function followPerson(key) {
   const guess = madeUp ? randInt(40, 75) : loyalty + randInt(-5, 5);
   const hides = !madeUp && loyaltyShown(key) - loyalty > 6;
   feelings().spied[key] = { t: state.turn, at: clamp(guess, 10, 90) };
-  return SPY_FINDINGS[hides ? "hides" : guess < 44 ? "cold" : guess < 68 ? "even" : "warm"];
+  const [after] = Object.entries(caresOf(key)).sort((one, other) => other[1] - one[1])[0];
+  return (
+    SPY_FINDINGS[hides ? "hides" : guess < 44 ? "cold" : guess < 68 ? "even" : "warm"] + " " + AFTER[after]
+  );
 }
 
 // Everyone the spy has followed who is still around, coldest first. `old` means more than a season ago.

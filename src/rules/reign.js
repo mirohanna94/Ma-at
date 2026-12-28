@@ -3,6 +3,7 @@ import { childWho } from "../events/events.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS } from "../map/sites.js";
 import { askWhatToBuild } from "./building.js";
+import { newHolder, peopleGrowOld, rollNature } from "./characters.js";
 import { queueScene, shiftLoyalty } from "./chronicle.js";
 import { doctorOnTrial, newDoctor } from "./doctor.js";
 import { FACTION_LEADER, FACTIONS, REIGNS, resetFactions } from "./factions.js";
@@ -11,8 +12,7 @@ import { childDies, heirsAlive, newChild, newRoyalChild, writeInBook } from "./f
 import { addCousins } from "./kin.js";
 import { askForOath, makeKing } from "./king.js";
 import { cheerEveryone } from "./moods.js";
-import { rollNature } from "./new-game.js";
-import { inTheirNames, pickCourtName, pickName } from "./people-names.js";
+import { inTheirNames, pickName } from "./people-names.js";
 import { pick, randInt, random, rollTraits } from "./random.js";
 import { newScribe, scribeAges } from "./scribe.js";
 import { audiencesNow } from "./season.js";
@@ -24,31 +24,6 @@ import { COURT, ROYAL_NAMES } from "../text/people.js";
 
 const QUEEN_NAMES = ["Nodjmet", "Henuttawy", "Karomama", "Mutemhat"];
 const HUSBAND_NAMES = ["Amenemope", "Siese", "Pentaware", "Nesamun"];
-
-export const COURT_LOOKS_BY_POST = {
-  priest: {
-    hat: "bald",
-    robe: "#f3ead3",
-  },
-  general: {
-    hat: "libyan",
-    dark: "#8a5330",
-    robe: "#7c3a2a",
-  },
-  governor: {
-    hat: "wig",
-    robe: "#f3ead3",
-  },
-  vizier: {
-    hat: "wig",
-    old: 1,
-    robe: "#e6d3a4",
-  },
-  eyes: {
-    hat: "hood",
-    robe: "#2b2440",
-  },
-};
 
 export function reignEnds(how) {
   state.away = null;
@@ -240,6 +215,9 @@ function distantHeir() {
 
 function beginReign(from, past) {
   clearFeelings();
+  state.pers.queen = rollNature();
+  state.taster = null;
+  state.tasterOffered = 0;
   state.cities.forEach((city, index) => {
     city.bond = city.bond * 0.55 + 22;
     city.you = city.you * 0.55 + 24;
@@ -303,20 +281,7 @@ function yearsPass(years, king) {
   for (const relative of state.kin) {
     relative.age += years;
   }
-  const parts = [];
-  ["priest", "general", "governor", "vizier", "eyes"]
-    .filter((item) => random() < 0.42)
-    .forEach((item) => {
-      state.court[item] = {
-        n: pickCourtName(item),
-        look: {
-          ...COURT_LOOKS_BY_POST[item],
-          skin: pick(["#a8683c", "#8f5630", "#b5774a", "#c08a55"]),
-        },
-      };
-      state.pers[item] = rollNature();
-      parts.push(item);
-    });
+  const newPeople = peopleGrowOld(years);
   if (scribeAges(years) || state.scribe.age > 70) {
     const scribeName = state.scribe.n;
     state.scribeWas = scribeName;
@@ -328,46 +293,12 @@ function yearsPass(years, king) {
   if (state.doc.age > 60 && !state.doc.off) {
     newDoctor(state.doc);
   }
-  state.cities.forEach((city, index) => {
-    if ((random() < 0.5 && !city.noble.plain) || (city.noble.plain && random() < 0.4)) {
-      const place = CITIES[index];
-      city.noble = {
-        n: newNobleName(index),
-        r: "Leader of " + place.n,
-        greed: random() * 0.9,
-        honest: random(),
-        look: {
-          hat: pick(["short", "wig", "bald", index === 0 || index === 5 ? "libyan" : "short"]),
-          skin: pick(["#a8683c", "#8f5630", "#b5774a", "#7f4a29"]),
-          dark: "#754424",
-          robe: place.flag === "#e9e2cf" ? "#f3ead3" : place.flag,
-        },
-      };
-      city.nob2 = 1;
-      city.rebel = 0;
-    }
+  state.cities.forEach((city) => {
     if (city.wait) {
       city.wait = 0;
     }
   });
-  return parts;
-}
-
-function newNobleName(cityIndex) {
-  const noble = CITIES[cityIndex].noble;
-  const city = state.cities[cityIndex];
-  const names = [
-    noble.heir,
-    noble.rebel,
-    "Pashed",
-    "Userhat the younger",
-    "Nebamun",
-    "Horemheb",
-    "Djedptah",
-    "Iufaa",
-    "Pakhar",
-  ].filter((item) => item !== city.noble.n && !state.cities.some((city2) => city2.noble.n === item));
-  return pick(names.slice(0, 4));
+  return newPeople;
 }
 
 function growFamily(king, years) {
@@ -637,13 +568,9 @@ function crownOutsider(name, female, faction, afterRegency) {
   state.wife = null;
   state.next2 = 0;
   yearsPass(randInt(1, 2));
-  state.court[FACTION_LEADER[faction]] = {
-    n: pickCourtName(FACTION_LEADER[faction]),
-    look: {
-      ...COURT_LOOKS_BY_POST[FACTION_LEADER[faction]],
-      skin: "#8f5630",
-    },
-  };
+  // The old leader is on the throne now, so somebody else has the job.
+  newHolder(FACTION_LEADER[faction]);
+  state.fac[faction].L = 82;
   state.consort = QUEEN_NAMES.filter((item) => !state.used.includes(item))[0] || QUEEN_NAMES[0];
   state.used.push(state.consort);
   state.kids = [

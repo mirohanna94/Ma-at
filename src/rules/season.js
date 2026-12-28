@@ -8,6 +8,7 @@ import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
+import { deathsThisYear } from "./characters.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
 import { FACTIONS } from "./factions.js";
@@ -23,6 +24,7 @@ import { reignEnds } from "./reign.js";
 import { riverPasses, wetQuays } from "./river.js";
 import { sicknessPasses } from "./sickness.js";
 import { state } from "./state.js";
+import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
 import { caravansReturn } from "./trade.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
@@ -150,6 +152,7 @@ export function passSeason() {
   }
   citiesPassSeason(stoneUsed);
   feelingsPassSeason();
+  tasterPassesSeason();
   godsPassSeason();
   caravansReturn();
   inventionsCome();
@@ -191,6 +194,7 @@ export function passSeason() {
         child.fav = clamp(child.fav + randInt(-5, 7), 0, 100);
       }
     });
+    deathsThisYear();
     state.flood = state.next;
     state.next = rollFlood();
     const floodText = FLOOD_TEXT[state.flood];
@@ -251,7 +255,7 @@ export function passSeason() {
   const faction = FACTIONS.filter((faction2) => state.fac[faction2].plot >= 100).sort(
     (faction2, otherFaction) => state.fac[otherFaction].plot - state.fac[faction2].plot,
   )[0];
-  if (faction && !(state.away && state.away.king && random() < 0.4)) {
+  if (faction && !(state.away && state.away.king && random() < 0.4) && !tasterDiesInstead(faction)) {
     palaceAttack(faction);
   } else if (state.king.left <= 0) {
     reignEnds(state.away && state.away.king ? "war" : state.king.ill ? "ill" : "age");

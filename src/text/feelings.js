@@ -5,7 +5,8 @@
 //   justice   small people are heard    mercy     someone is spared           soldiers  the army is respected
 //   wealth    the rich keep their share old       it is done as it always was kin     the king looks after his own
 //
-// FIRST DRAFT: Yousef has not been through the cares and lines yet.
+// These are the people as a whole, and officials in games saved before everyone had a character of their own. Everybody
+// else gets their cares from who they are: see text/characters.js.
 
 export const CARES = {
   priests: { gods: 3, old: 2, soldiers: -1 },
@@ -15,7 +16,7 @@ export const CARES = {
   folk: { bread: 3, justice: 2, mercy: 1, gods: 1 },
 };
 
-// The leaders of the cities, by city id.
+// The first leaders of the cities, by city id. Later ones are rolled like everyone else.
 export const NOBLE_CARES = {
   bub: { wealth: 2, kin: 2, gods: 1 },
   mem: { old: 3, wealth: 1, justice: -1 },
@@ -98,6 +99,34 @@ export const REMARKS = {
     truth: ["You told it as it was. I noticed.", "I know what really happened. I live here."],
     fooled: "I’d have kept it for you, if you’d told me.",
   },
+};
+
+// For anything a job has no words of its own for.
+export const ANYONE_SAYS = {
+  bread: [
+    "People ate because of you, my king. I saw it.",
+    "People went without, my king. I had to walk past them.",
+  ],
+  gods: ["You gave the gods their share. They notice.", "You kept the gods waiting, my king. I wouldn’t."],
+  truth: [
+    "You told the truth, and it cost you. I saw that.",
+    "That isn’t how it happened, my king. We both know it.",
+  ],
+  justice: ["You listened to somebody small. It got round.", "That wasn’t fair, my king. I’ll say it once."],
+  mercy: ["You let them live. I slept well.", "I keep thinking about them, my king. I don’t suppose you do."],
+  soldiers: [
+    "You did right by the soldiers.",
+    "You were short with the soldiers. They have long memories, and spears.",
+  ],
+  wealth: [
+    "That was good business, my king. I do like good business.",
+    "That was expensive, my king. For some of us.",
+  ],
+  old: [
+    "Just as my grandfather would have done it.",
+    "It’s never been done like that, my king. There’s a reason.",
+  ],
+  kin: ["You looked after your own. Good.", "That was family, my king. Family."],
 };
 
 // The seven places on the scale of loyalty, with the loyalty (0 to 100) each one ends at.

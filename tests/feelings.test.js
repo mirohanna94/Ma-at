@@ -16,6 +16,9 @@ beforeEach(() => {
   for (const faction in now().fac) {
     now().fac[faction].L = 50;
   }
+  now().pers.priest.kind = "believer";
+  now().pers.general.kind = "kind";
+  now().pers.governor.kind = "fair";
 });
 
 test("one deed moves people in different directions, and they remember why", () => {
