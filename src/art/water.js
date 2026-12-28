@@ -4,7 +4,7 @@ import { material } from "./shapes.js";
 import { world } from "./stage.js";
 import { waterMaterial } from "./water-look.js";
 import { wearDown } from "./worn.js";
-import { lerp } from "../lib/maths.js";
+import { clamp, lerp } from "../lib/maths.js";
 import { EAST_EDGE, riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { BANK_FOOT, coastAt, outAtSea } from "../map/shoreline.js";
@@ -93,6 +93,8 @@ function buildSea() {
   const places = [];
   const shores = [];
   const order = [];
+  // It fades in over the end of the river, so that there is no line between the two.
+  const fades = [];
   const lines = [];
   for (let z = -1300; z < -60; z += 40) {
     lines.push(z);
@@ -108,6 +110,7 @@ function buildSea() {
       const x = coastAt(z) + out;
       places.push(x, SEA_HEIGHT, z);
       shores.push(0, outAtSea(x, z), 0.2);
+      fades.push(1, 1, 1, clamp((1.2 - out) / 1.8, 0, 1));
       if (line && column) {
         const at = line * outward.length + column;
         const before = at - outward.length;
@@ -118,6 +121,7 @@ function buildSea() {
   const shape = new BufferGeometry();
   shape.setAttribute("position", new Float32BufferAttribute(places, 3));
   shape.setAttribute("shore", new Float32BufferAttribute(shores, 3));
+  shape.setAttribute("color", new Float32BufferAttribute(fades, 4));
   shape.setAttribute(
     "normal",
     new Float32BufferAttribute(
@@ -127,8 +131,8 @@ function buildSea() {
   );
   shape.setIndex(order);
   const look = waterMaterial({ shores: true, shallows: 5, foam: 0.2, flow: 0.03 });
-  // The end of the river lies under it, and mustn't show through.
   look.opacity = 1;
+  look.vertexColors = true;
   const mesh = new Mesh(shape, look);
   mesh.receiveShadow = true;
   world.add(mesh);
@@ -183,7 +187,14 @@ export function buildWater() {
     (x) => fieldEdge(x) + 0.5,
     FLOOD_HEIGHT,
     // Shallow over the fields, which show through, and brown with the mud that it brings.
-    waterMaterial({ shores: true, shallow: "#62a099", clear: 0.96, light: 0.15 }),
+    waterMaterial({
+      shores: true,
+      shallow: "#3f8f86",
+      sand: "#7fa58d",
+      weed: "#4f7f68",
+      clear: 0.96,
+      light: 0.15,
+    }),
   );
   giveShores(
     floodWater,

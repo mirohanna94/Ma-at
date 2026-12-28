@@ -15,7 +15,7 @@ const TO = 100;
 const APART = 2.6; // between one shoal and the next
 const SPEED = 0.26;
 const FROM_THE_BANK = 0.2; // they stay out of the foam
-const SIZES = { tilapia: 0.4, mullet: 0.37, perch: 0.74 };
+const SIZES = { tilapia: 0.4, mullet: 0.37, perch: 0.62 };
 const HOW_MANY = { tilapia: [3, 3], mullet: [4, 4], perch: [1, 1] };
 
 export const SHOALS = [];

@@ -6,18 +6,25 @@ are feluccas.
 
 Built on a branch, waiting for a verdict. The colours, the kinds of fish and how many there are were Claude's pick.
 
-![Before and after](before-and-after.jpg)
+![The first version and the second](before-and-after.jpg)
+
+## What Yousef said
+
+The first version had three flat blues and a pale perch with an outline. Yousef liked the water but found it too much like a
+children's TV show, called the big fish terrible and the small ones inoffensive, and said that it only looked like gradients
+of blue: it should look truly deep, not photoreal, in the art style that the game has. The version below is the answer, and
+is waiting for a verdict. The picture shows the version before it above the new one.
 
 ## What it does
 
-- **Three tones**, pale green at the bank to dark blue in the middle, with uneven edges between them.
-- **Foam** along both banks and the coast, with holes in it, which swells and shrinks. A thin broken line further out keeps
-  running in. From high up the foam stays a thin white line along the river.
-- **A net of light** on the bottom where it is shallow, and a few long white lines where it is deep.
+- **A bed under the water.** The shader follows the eye down until it meets the bed of the river: a sandy shelf, a ledge,
+  and then a long way down. The far side of the bed is seen face on, and the near side falls away out of sight. Water takes
+  the light out of it with depth, the red first, until only dark water is left. There are weeds and sunlight on the bed.
+- **Ripples** on the surface, which bend what is seen below them, and thin foam at the banks with a faint line further out.
 - **A bank of mud** between the fields and the river. It hides the jagged edge that the ground had there, so the foam has a
   clean line to follow.
 - **The flood** is shallow over the fields, and the river can still be seen running deep through the middle.
-- **Fish**: shoals of tilapia and mullet, and single Nile perch as long as a man. They keep clear of the royal barge, and some
+- **Fish**: shoals of tilapia and mullet, and single Nile perch as long as a man. The bigger kinds are soft dark shapes. They keep clear of the royal barge, and some
   swim out over the fields in the flood.
 - **Fishermen** cast nets from feluccas and reed boats, and sit on the bank with a rod. How many are out follows
   `shareFishing()` in `src/rules/feluccas.js`: all of them with ten feluccas or more, fewer below that, and nobody when there
@@ -40,5 +47,5 @@ Survival Kids (thin lines that follow a coast, from above), Parkitect and Croakw
 
 ## What it costs to draw
 
-Drawn without a graphics card at the size of a phone, a frame took 183 ms, and 176 ms before. It hasn't been tried on a real
+Drawn without a graphics card at the size of a phone, a frame took 194 ms, and 171 ms with the old river. It hasn't been tried on a real
 phone.
