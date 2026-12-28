@@ -24,6 +24,7 @@ Yousef wants decisions to be heard of again 1, 3 and 9 months later, more than o
 
 - The first time is the `echoes` of each kind. The second, third and later times are in `src/matters/afterwards.js`, by the path that led there: `thief.sack.hungry.0.1` is a theft, sent away, taken for the hungry, then the first answer, then the second. `then` stands for a time when nothing was asked. Each has its own `months`.
 - Court events, audiences, nights out and plots use `hearLater("name", [1, 3], facts)`, and the stories are in `src/events/later-events.js`. A story can ask for the next one. Each is told once in a game.
+- Yousef wants it to be a fairly high chance, never a guarantee. Each one has a 75% chance (`chance` in `src/rules/later.js`, for the whole game). A later one can only come if the one before it did. The exception is when you tell somebody to look into it and report in a month: they always do.
 - One person comes back in a month at most. Matters and the rest take turns at going first, so neither waits for ever.
 - To add one, write the scene and ask for it from the choice it follows. The tests say so if a path leads nowhere or a story is never asked for.
 

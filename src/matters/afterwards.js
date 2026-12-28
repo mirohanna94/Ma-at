@@ -1185,6 +1185,12 @@ export const AFTERWARDS = {
         tags: { wealth: 1 },
         text: "One gold more than last year, Pharaoh. It would have been two, but you had them bring me a chair this time.",
       },
+      {
+        t: "We’ll do without cedar this year.",
+        did: "You sent {official}’s {relative} back to Byblos without a sale",
+        tags: { wealth: -1 },
+        text: "I told them that you might say so, Pharaoh. I’ll come again next year. I’d like it if you kept the chair.",
+      },
     ],
   },
   "favour.no.planted.then": {

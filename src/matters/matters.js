@@ -4,7 +4,7 @@ import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { queueScene } from "../rules/chronicle.js";
-import { laterPassesMonth } from "../rules/later.js";
+import { laterPassesMonth, somethingComesOfIt } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
 import { AFTERWARDS } from "./afterwards.js";
@@ -21,7 +21,6 @@ import { draw, fill, matterStore, months, roll, speaker, stranger, words } from 
 const MADE = { thief, quarrel, favour, short, will };
 const SMALL_WEIGHT = 4;
 const SEEN_LATELY = 0.25; // how likely a kind is, compared with usual, when it has just been
-const COMES_BACK = { withChoice: 0.9, without: 0.7 }; // how often a decision is heard of again
 const STILL_KNOWN = 12; // settled matters whose people the game remembers
 const TOO_LATE = 12; // months after which nobody would bother to mention it
 const BY_SOMEBODY_ELSE = 0.5; // how much people hold you to what was done in your name
@@ -147,7 +146,7 @@ const costLine = (cost) =>
 
 function comeBackLater(matter, way, echo) {
   matter.settled = 1;
-  if (echo && random() < (echo.opts ? COMES_BACK.withChoice : COMES_BACK.without)) {
+  if (echo && somethingComesOfIt()) {
     const store = matterStore();
     store.due.push({ id: matter.id, way, at: store.month + months(echo.months), reign: state.reign });
   }
@@ -173,7 +172,7 @@ function pathOf(matter, way) {
 // If there's more to come of this, it comes. `step` is the number of an answer, or "then" if nothing was asked.
 function goOn(matter, way, path, step) {
   const next = path + step;
-  if (AFTERWARDS[next]) {
+  if (AFTERWARDS[next] && somethingComesOfIt()) {
     const store = matterStore();
     const at = store.month + months(AFTERWARDS[next].months);
     store.due.push({ id: matter.id, way, path: next, at, reign: state.reign });

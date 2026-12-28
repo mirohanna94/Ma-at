@@ -4,9 +4,8 @@ import { comeBackLater, guestPerson, newGuest } from "../rules/later.js";
 import { state } from "../rules/state.js";
 
 export function hearLater(name, months, facts) {
-  if (!state.TK["later-" + name]) {
+  if (!state.TK["later-" + name] && comeBackLater(name, months, facts)) {
     state.TK["later-" + name] = 1;
-    comeBackLater(name, months, facts);
   }
 }
 

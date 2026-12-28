@@ -309,6 +309,7 @@ test("everything that comes later follows from something, and has words", () => 
     }
     assert.ok(came, path + " follows from nothing");
     assert.ok(step === "then" ? !came.opts : came.opts[step], path + " follows an answer that isn't there");
+    assert.ok(!echo.opts || echo.opts.some((option) => !option.cost), path + " needs an answer that is free");
     assert.ok(echo.months[0] >= 1 && echo.months[1] <= 12, path);
     const { people, parts } = kind
       ? kind.make()

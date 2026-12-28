@@ -14,6 +14,8 @@ const { accuse, startPlot } = await import("../src/matters/plots.js");
 const { mattersPassMonth } = await import("../src/matters/matters.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
 const { COURT } = await import("../src/text/people.js");
+const { chance } = await import("../src/rules/later.js");
+chance.comesBack = 1; // nothing here is left to chance
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -73,6 +75,12 @@ test("every story is asked for somewhere, and every answer in it has words", () 
       );
       checkSaid(scene);
       const opts = scene.opts || [];
+      Object.assign(now(), { grain: 0, gold: 0, stone: 0 });
+      assert.ok(
+        !opts.length || opts.some((option) => !option.ok || option.ok()),
+        name + " needs a free answer",
+      );
+      Object.assign(now(), { grain: 60, gold: 20, stone: 20 });
       if (!index) {
         answers.push(...opts.slice(1).map((option, number) => number + 1));
       }

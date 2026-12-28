@@ -3,8 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 const { newGame } = await import("../src/rules/new-game.js");
-const { comeBackLater, laterPassesMonth, newGuest, guestPerson, onLater } =
+const { chance, comeBackLater, laterPassesMonth, newGuest, guestPerson, onLater } =
   await import("../src/rules/later.js");
+chance.comesBack = 1; // nothing here is left to chance, except in the last test
 const { matterStore } = await import("../src/matters/tools.js");
 const { savedGame } = await import("../src/rules/saving.js");
 const stateModule = await import("../src/rules/state.js");
@@ -78,4 +79,15 @@ test("a saved game keeps who is coming back, and their face", () => {
 test("a name nobody wrote a scene for is a mistake", () => {
   start();
   assert.throws(() => comeBackLater("no-such-story", 1));
+});
+
+test("it is likely that somebody comes back, but not certain", () => {
+  chance.comesBack = 0.75;
+  newGame();
+  let coming = 0;
+  for (let count = 0; count < 1000; count++) {
+    coming += comeBackLater("test-story", 1, { step: 1 }) ? 1 : 0;
+  }
+  chance.comesBack = 1;
+  assert.ok(coming > 680 && coming < 820, coming + " of 1000");
 });
