@@ -1,7 +1,7 @@
 # How people speak
 
-**Status:** asked for by Yousef, 2026-12-28, for all dialogue in the game. The theft at court is written this way and waits
-for a verdict. The rest of the game still has to be rewritten.
+**Status:** asked for by Yousef, 2026-12-28, for all dialogue in the game. Yousef liked the theft at court, so the rest
+follows it. The city visits are done.
 
 Yousef's rule: take out the clipped style as much as possible, and avoid short choppy phrases unless the moment is dramatic
 or weighty. Use writings of the time as inspiration. A meeting should not end after one choice.
@@ -66,13 +66,12 @@ Take the manner and never the sentences, since most of the modern translations a
 
 Average words a sentence, on 2026-12-28. The lower it is, the choppier.
 
-| Scenes                                               | Files                                                                                                            | Words    |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------- |
-| Quarrel, favour, short sacks, will, quiet visits     | `src/matters/`                                                                                                   | 5 to 6   |
-| Plots in the cities                                  | `src/matters/plots-text.js`                                                                                      | 6        |
-| City visits and what cities say                      | `src/events/city-visits.js`, `src/text/cities.js`                                                                | 4.5 to 6 |
-| What people say when their feelings change           | `src/text/feelings.js`, `characters.js`, `staff.js`, `taster.js`                                                 | 5 to 6   |
-| Children, family and the cat                         | `src/events/child-scenes.js`, `src/text/child-talk.js`, `cat.js`, `src/rules/kin.js`, `family.js`, `marriage.js` | 5 to 6   |
-| Audiences and the court                              | `src/events/audiences.js`, `court-events.js`, `night.js`, `journeys.js`                                          | 6        |
-| The doctor, the river, temples, trade, war, advisers | `src/rules/doctor.js`, `river.js`, `temples.js`, `trade.js`, `war.js`, `src/text/advisers.js`                    | 6 to 7   |
-| What you leave behind                                | `src/text/legacy.js`                                                                                             | 6        |
+| Scenes                                               | Files                                                                                                            | Words  |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------ |
+| Quarrel, favour, short sacks, will, quiet visits     | `src/matters/`                                                                                                   | 5 to 6 |
+| Plots in the cities                                  | `src/matters/plots-text.js`                                                                                      | 6      |
+| What people say when their feelings change           | `src/text/feelings.js`, `characters.js`, `staff.js`, `taster.js`                                                 | 5 to 6 |
+| Children, family and the cat                         | `src/events/child-scenes.js`, `src/text/child-talk.js`, `cat.js`, `src/rules/kin.js`, `family.js`, `marriage.js` | 5 to 6 |
+| Audiences and the court                              | `src/events/audiences.js`, `court-events.js`, `night.js`, `journeys.js`                                          | 6      |
+| The doctor, the river, temples, trade, war, advisers | `src/rules/doctor.js`, `river.js`, `temples.js`, `trade.js`, `war.js`, `src/text/advisers.js`                    | 6 to 7 |
+| What you leave behind                                | `src/text/legacy.js`                                                                                             | 6      |

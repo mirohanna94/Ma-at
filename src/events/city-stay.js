@@ -177,13 +177,13 @@ export function stayInCity(cityIndex, greeting, scenes) {
           f: () => ({ mood: "calm", text: STREETS_SAY.people[moodLevel(city.you)] }),
         },
         {
-          t: "Pay for everybody’s beer.",
+          t: STREETS_SAY.beer,
           sub: "Costs 1 gold",
           ok: () => state.gold >= 1,
           f: () => {
             state.gold--;
             addTrust(city, 5);
-            return { mood: "pleased", text: "Who was that? ... No, really. Who was that?" };
+            return { mood: "pleased", text: STREETS_SAY.thanked };
           },
         },
       ],

@@ -57,6 +57,7 @@ real one from the letters. Records stop using the word soon after our game begin
   where the children learn, or the back streets after dark in a borrowed cloak. You can stay another month.
 - One child can come. They love or hate a city because of their own nature, and it goes in their book. If they rule one
   day, the city remembers, and is warmer or colder to them.
+- Each leader has one thing for you to decide, and you can ask two questions about it first.
 - You can spend a week where the children learn, which was Yousef's idea. Most children learned their parents' work beside
   them, and each city has its own: masons at Memphis, weavers at Sais, granite cutters at Elephantine. A few boys went to a
   [school beside a temple](https://repository.uwtsd.ac.uk/566/1/Education%2C%20Pharaonic%20Egypt.pdf) to become scribes. The

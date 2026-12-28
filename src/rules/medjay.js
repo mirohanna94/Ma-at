@@ -13,6 +13,7 @@ import {
   TWO_MEN,
   WELCOME,
 } from "../text/medjay.js";
+import { askAround } from "./ask-around.js";
 import { rollNature } from "./characters.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { takeName } from "./family.js";
@@ -60,29 +61,10 @@ const says = (text, opts, mood = "calm") => ({ who: "medjay", mood, text, ...(op
 // His last words, and then he goes to wait in the outer court.
 const farewell = (text, mood) => says(text, [{ t: "Go on.", f: () => says(pick(GOODBYE)) }], mood);
 
-// Each question can be asked once, and then what comes after them.
-function askAround(text, questions, then, mood) {
-  return says(
-    text,
-    [
-      ...questions.map((question) => ({
-        t: question.t,
-        f: () =>
-          askAround(
-            question.text,
-            questions.filter((other) => other !== question),
-            then,
-            question.mood,
-          ),
-      })),
-      ...then(),
-    ],
-    mood,
-  );
-}
+const ask = (text, questions, answers, mood) => askAround({ who: "medjay", mood, text }, questions, answers);
 
 function introduction(text) {
-  return askAround(text, QUESTIONS, () => [
+  return ask(text, QUESTIONS, () => [
     {
       t: WELCOME,
       f: () => {
@@ -94,7 +76,7 @@ function introduction(text) {
 }
 
 function payIsLate() {
-  return askAround(
+  return ask(
     PAY.open,
     [{ t: PAY.ask, text: PAY.answer }],
     () => [
@@ -131,7 +113,7 @@ function payIsLate() {
 
 function tracksInTheSand() {
   const ownMen = chief().L < BITTER;
-  return askAround(
+  return ask(
     TRACKS.open,
     [{ t: TRACKS.ask, text: ownMen ? TRACKS.ownMen : TRACKS.strangers, mood: ownMen ? "hurt" : "calm" }],
     () => [
@@ -216,7 +198,7 @@ function whatTwoMenSaid() {
       },
     },
   ];
-  return askAround(
+  return ask(
     TWO_MEN.open,
     [
       { t: TWO_MEN.what, text: TWO_MEN.words, mood: "afraid" },

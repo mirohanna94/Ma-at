@@ -1,5 +1,6 @@
 // What happens when the king sails to a city.
 import { clamp } from "../lib/maths.js";
+import { askAround } from "../rules/ask-around.js";
 import { callBattle } from "../rules/battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import {
@@ -122,26 +123,26 @@ export function visitCity(cityIndex) {
         t: "What needs deciding here?",
         f: () => {
           city.caseDone = 1;
-          return {
-            who: nobleWho,
-            mood: "calm",
-            text: case2.t,
-            opts: case2.a.map(([label, bondChange, folkChange, replyText]) => ({
-              t: label,
-              f: () => {
-                addBond(city, bondChange);
-                addFolk(city, folkChange);
-                addTrust(city, folkChange * 0.7);
-                if (folkChange > 10) {
-                  recordDeed("just", 1);
-                }
-                if (folkChange < -9) {
-                  recordDeed("deaf");
-                }
-                return fromSomeone(bondChange < -5 ? "hurt" : bondChange > 5 ? "pleased" : "calm", replyText);
-              },
-            })),
-          };
+          const judgements = case2.a.map(([label, bondChange, folkChange, replyText]) => ({
+            t: label,
+            f: () => {
+              addBond(city, bondChange);
+              addFolk(city, folkChange);
+              addTrust(city, folkChange * 0.7);
+              if (folkChange > 10) {
+                recordDeed("just", 1);
+              }
+              if (folkChange < -9) {
+                recordDeed("deaf");
+              }
+              return fromSomeone(bondChange < -5 ? "hurt" : bondChange > 5 ? "pleased" : "calm", replyText);
+            },
+          }));
+          return askAround(
+            { who: nobleWho, text: case2.t },
+            case2.ask.map(([t, text]) => ({ t, text })),
+            () => judgements,
+          );
         },
       });
     }
@@ -191,8 +192,8 @@ export function visitCity(cityIndex) {
           return fromSomeone(
             "pleased",
             pick([
-              "There’s a man asleep in the fountain, and he’s smiling. That’s for you, that is.",
-              "They made up a song. It’s got your name in it. The rest of it’s not very respectful.",
+              "There’s a man asleep in the fountain, Pharaoh, and he’s smiling, and nobody has the heart to move him. I’d take that as their way of thanking you.",
+              "They’ve made up a song about tonight, and it has your name in it. I ought to warn you that the rest of it isn’t very respectful, but they mean it well.",
             ]),
           );
         },
@@ -214,7 +215,7 @@ export function visitCity(cityIndex) {
           addTrust(city, 3);
           return fromSomeone(
             "hurt",
-            "Ah. That. It turns out that it was here the whole time. Isn’t that funny?",
+            "The rest of it, Pharaoh? Do you know, I went to look for it when I heard you were coming, and it turned out that it had been here the whole time.",
           );
         },
       });
@@ -240,7 +241,7 @@ export function visitCity(cityIndex) {
       f: () => ({
         who: nobleWho,
         mood: "calm",
-        text: "I’m listening.",
+        text: "I thought that we’d come to the tax sooner or later, Pharaoh. What is it that you want to change?",
         opts: [
           {
             t: "No tax here this year.",
@@ -268,7 +269,11 @@ export function visitCity(cityIndex) {
           },
           {
             t: "Leave it as it is.",
-            f: () => fromNoble("calm", "As it is, then."),
+            f: () =>
+              fromNoble(
+                "calm",
+                "Then it stays as it was, Pharaoh, and I’ll have nothing to explain to anybody.",
+              ),
           },
         ],
       }),
@@ -289,15 +294,15 @@ export function visitCity(cityIndex) {
     const level = moodLevel(city.folk);
     const replies = noble.plain
       ? [
-          "We picked them ourselves, so we’ve no one to complain about. It’s awful.",
-          "It’s early yet. We’re watching.",
-          "We threw one out. We remember how.",
+          "We chose this one ourselves, so now there’s nobody left for us to complain about. I hadn’t thought that I would miss it so much.",
+          "It’s too early to say how it will turn out. We chose this one, so we’re watching more carefully than we ever watched the others.",
+          "We threw one leader out of that house already, and it isn’t so long ago. I still remember how it’s done, and so does everybody in this street.",
         ][level]
       : city.nob2
         ? [
-            "The new one stops and talks. We’ll see.",
-            "The new one is all right. The bread is the same size.",
-            "New sandals, same foot.",
+            "The new one stops in the street and talks to people, and listens to what they say. We’re not used to it yet, but I think that we could be.",
+            "I’ve heard nothing against the new one. But I’ve seen three of them come and go in that house, and the bread has been the same size the whole time.",
+            "They told us that everything would be different with the new one. It’s a new pair of sandals, as my mother used to say, and the same foot is in them.",
           ][level]
         : place.folk[level];
     return {
@@ -327,13 +332,17 @@ export function visitCity(cityIndex) {
       state.king.knows?.[place.id] && !city.greeted
         ? REMEMBERS_CHILD[state.king.knows[place.id] > 0 ? "love" : "hate"]
         : noble.plain
-          ? ["You came. Mind the fish.", "You came. Let’s talk standing up.", "You’ve got some nerve."][
-              level()
-            ]
+          ? [
+              "You came to see us, Pharaoh, and you came quickly. You’ll have to excuse the fish. I still sell a little in the mornings, so that I don’t forget how.",
+              "You came, Pharaoh, and I’ll give you credit for that. I’d sooner talk standing up, if it’s the same to you, because the chair in there isn’t really mine.",
+              "I wouldn’t have thought that you would dare to come here, Pharaoh. I’ll talk to you, because they chose me to do it, and for no other reason.",
+            ][level()]
           : city.nob2
-            ? ["Pharaoh. You remembered.", "Pharaoh. I’m still learning where everything is.", "Pharaoh."][
-                level()
-              ]
+            ? [
+                "You remembered that I was here, Pharaoh. The others all told me that you would, and I said I’d believe it when I saw your boat.",
+                "You’re welcome here, Pharaoh. I’m still learning where everything is kept, so if I go out of the wrong door, then please don’t say anything.",
+                "I was told that you’d come, Pharaoh. I’ve been going through what was left to me here, and I have a number of questions that nobody wants to answer.",
+              ][level()]
             : place.hi[level()],
   };
   if (state.king.knows?.[place.id]) {
@@ -361,7 +370,7 @@ function inviteToCourt(cityIndex, answer) {
     who: "noble" + cityIndex,
     mood: "pleased",
     text: noble.f
-      ? "To court? As vizier, I hope. I’m not carrying anyone’s cushions."
+      ? "If you’re asking me to come as your vizier, Pharaoh, then I’m listening. If you want somebody to carry cushions, then I’ve got a city to look after."
       : pick(CITY_LINES.come),
     opts: [
       ...posts.map((item) => ({
@@ -376,7 +385,11 @@ function inviteToCourt(cityIndex, answer) {
       })),
       {
         t: "Nobody’s. Forget I asked.",
-        f: () => answer("hurt", "Forgotten."),
+        f: () =>
+          answer(
+            "hurt",
+            "Then I’ve forgotten it, Pharaoh, as you ask. I expect that I’ll remember it again tonight.",
+          ),
       },
     ],
   };
@@ -491,14 +504,14 @@ function giveCourtPost(cityIndex, post) {
       mood: folk < 42 ? "pleased" : folk > 60 ? "hurt" : "calm",
       text:
         folk < 42
-          ? "You took " +
+          ? "Is it true that you’ve taken " +
             (noble.f ? "her" : "him") +
-            " away? You did that? For us? Well. Good luck with " +
+            " away with you? We’d prayed for it, and I never thought that anybody was listening. I hope that you’ll have better luck with " +
             (noble.f ? "her" : "him") +
-            "."
+            " at the palace than we had here."
           : folk > 60
-            ? "We liked that one. Couldn’t you have taken a bad one?"
-            : "Another one, then. We’ll learn the name.",
+            ? "We liked that one, and we’d only just got used to it. If you wanted somebody for the palace, couldn’t you have gone to a city that has a bad one?"
+            : "So there’s to be another one. Well, we’ll learn the name, and by the time that we can all say it, I suppose you’ll send for that one too.",
       opts: [
         {
           t: "Back to the boat.",
@@ -541,7 +554,7 @@ function angryCrowd(cityIndex) {
                   text:
                     "They’ve pulled carts across the gate at " +
                     place.n +
-                    ". Some of them have got spears. Most of them have got hoes.",
+                    ", and they’re standing behind them. A few have spears. Most of them have brought the hoes that they were working with this morning.",
                   done: (won) => {
                     if (!won) {
                       state.at.barracks = Math.max(0, state.at.barracks - 1);

@@ -13,6 +13,7 @@ import {
   WHERE_FROM,
   WHO_CAME,
 } from "../text/grown-children.js";
+import { askAround } from "./ask-around.js";
 import { note, queueScene } from "./chronicle.js";
 import { addBond, addFolk, addTrust } from "./cities.js";
 import { doDeed } from "./feelings.js";
@@ -143,19 +144,12 @@ function comesBack(child) {
       },
     },
   ];
-  const ask = (text, left) =>
-    says(text, [
-      ...left.map((question) => ({
-        t: question.t,
-        f: () =>
-          ask(
-            question.text,
-            left.filter((other) => other !== question),
-          ),
-      })),
-      ...answers,
-    ]);
-  return ask(RETURN, questions);
+  const { who, text, mood } = says(RETURN);
+  return askAround(
+    { who, text, mood },
+    questions.map((question) => ({ ...question, text: says(question.text).text, mood })),
+    () => answers,
+  );
 }
 
 export function grownChildrenPassSeason() {
