@@ -14,8 +14,8 @@ const GROWTH_SPEED = 1.1;
 const plants = [];
 const GRASS_COLOURS = [
   ["#8a7448", "#7a6240"],
-  ["#7fa04c", "#8fb257"],
-  ["#e6bd62", "#e0b354"],
+  ["#748a48", "#80954f"],
+  ["#d9b364", "#d2a957"],
 ];
 
 export function animateFlood(seconds, time) {
@@ -89,6 +89,6 @@ export function growCrops(seconds, time) {
     crop.visible = shown[ripe] > 0;
     crop.instanceMatrix.needsUpdate = true;
   });
-  crops[0].material.color.set("#b9e07a");
+  crops[0].material.color.set("#a9b873");
   crops[1].material.color.set("#ffd98a");
 }

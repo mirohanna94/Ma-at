@@ -9,6 +9,7 @@ const UNITS = {
   linen: { one: 10, n: "bolts" },
   cedar: { one: 5, n: "beams" },
 };
+export const SACKS_IN_GRAIN = UNITS.grain.one;
 const NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 export const unitOf = (thing) => UNITS[thing].n;

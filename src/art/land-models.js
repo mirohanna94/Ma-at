@@ -1,12 +1,26 @@
 // The small models that show what people have done to the land: houses, farms, stores, animals and ruins.
 import { ConeGeometry, IcosahedronGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { CITY_WORK_BUILDERS } from "./city-works.js";
 import { BLUE, RED } from "./palette.js";
 import { ball, cone, dome } from "./round-shapes.js";
+import { cowShape, donkeyShape, goatShape, horseShape } from "./animal-models.js";
+import { rock } from "./rock-model.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
-import { box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
+import {
+  box,
+  cylinder,
+  material,
+  models,
+  paint,
+  paintedMaterial,
+  placeShape,
+  builtMaterial,
+} from "./shapes.js";
+import { TOWN_STATUE_BUILDERS } from "./town-statues.js";
 import { waterMaterial } from "./water.js";
+import { aged } from "./worn.js";
 
 const MUD = "#d3a468";
 const PALE_MUD = "#dcb57f";
@@ -17,8 +31,8 @@ const WOOD = "#7a4a26";
 const DOOR = "#4a2d1a";
 const STRAW = "#dcb95f";
 const EARTH = "#d6ae76";
-const GRANITE = ["#c9735a", "#b5634c", "#bf6a52"];
-const CLAY = "#b5634c";
+const GRANITE = ["#ad7460", "#9e6450", "#bf6a52"];
+const CLAY = "#9e6450";
 
 // A flat-roofed house: walls, a raised edge round the roof, a door, a small high window and outside stairs.
 function house(width, height, depth, colour, x = 0, z = 0, { stairs = true, trim = ROOF } = {}) {
@@ -41,8 +55,8 @@ function house(width, height, depth, colour, x = 0, z = 0, { stairs = true, trim
 
 function awning(x, y, z, width = 0.34) {
   return [
-    box(width, 0.02, 0.28, "#e9d9b0", x, y + 0.2, z),
-    box(width + 0.005, 0.022, 0.07, RED, x, y + 0.2, z),
+    box(width, 0.02, 0.28, "#b99a62", x, y + 0.2, z),
+    ...[-0.1, 0, 0.1].map((at) => box(width + 0.03, 0.022, 0.012, "#8f7040", x, y + 0.2, z + at)),
     ...[-1, 1].flatMap((sideX) =>
       [-1, 1].map((sideZ) =>
         box(0.018, 0.2, 0.018, WOOD, x + sideX * (width / 2 - 0.02), y, z + sideZ * 0.12),
@@ -62,11 +76,6 @@ function tuft(stalk, ear) {
 }
 
 const jar = (x, z, size = 1) => cylinder(0.03 * size, 0.055 * size, 0.14 * size, CLAY, x, 0, z, 6);
-
-const legs = (colour, length, spreadX, spreadZ, thickness = 0.03) =>
-  [-1, 1].flatMap((sideX) =>
-    [-1, 1].map((sideZ) => box(thickness, length, thickness, colour, sideX * spreadX, 0, sideZ * spreadZ)),
-  );
 
 const ruinWalls = (width, depth) => [
   box(width, 0.2, 0.06, "#c49a62", 0, -0.02, -depth / 2),
@@ -106,8 +115,8 @@ const BUILDERS = {
     ...house(0.36, 0.72, 0.44, "#cfa066", -0.11, -0.01, { stairs: false }),
   ],
   houseWhite: () => [
-    ...house(0.68, 0.46, 0.5, LIMEWASH, 0, 0, { trim: BLUE }),
-    ...house(0.34, 0.76, 0.42, LIMEWASH, 0.13, -0.02, { stairs: false, trim: RED }),
+    ...house(0.68, 0.46, 0.5, LIMEWASH, 0, 0, { trim: LIMEWASH }),
+    ...house(0.34, 0.76, 0.42, LIMEWASH, 0.13, -0.02, { stairs: false, trim: LIMEWASH }),
     ...awning(-0.17, 0.51, 0, 0.24),
   ],
   houseRow: () => [
@@ -135,35 +144,18 @@ const BUILDERS = {
   shrine: () => [
     box(0.6, 0.08, 0.6, "#e6cb95", 0, -0.02, 0),
     box(0.42, 0.5, 0.36, LIMEWASH, 0, 0.06, -0.04),
-    box(0.52, 0.07, 0.46, BLUE, 0, 0.56, -0.04),
+    box(0.52, 0.07, 0.46, LIMEWASH, 0, 0.56, -0.04),
+    box(0.525, 0.02, 0.465, BLUE, 0, 0.57, -0.04),
+    box(0.44, 0.012, 0.38, ROOF, 0, 0.625, -0.04),
     box(0.14, 0.28, 0.02, DOOR, 0, 0.06, 0.145),
     ...[-0.24, 0.24].flatMap((x) => [
       box(0.02, 0.92, 0.02, WOOD, x, 0.04, 0.24),
       box(0.13, 0.08, 0.015, RED, x + 0.065, 0.86, 0.24),
     ]),
   ],
-  cow: () => [
-    box(0.27, 0.13, 0.12, "#8a5230", 0, 0.11, 0),
-    box(0.09, 0.09, 0.08, "#8a5230", 0.17, 0.18, 0),
-    box(0.012, 0.08, 0.012, LIMEWASH, 0.18, 0.26, 0.04),
-    box(0.012, 0.08, 0.012, LIMEWASH, 0.18, 0.26, -0.04),
-    ...legs("#6d3f25", 0.12, 0.1, 0.04),
-  ],
-  goat: () => [
-    box(0.15, 0.08, 0.07, "#f1e6d0", 0, 0.07, 0),
-    box(0.06, 0.06, 0.05, "#3a2a1e", 0.1, 0.12, 0),
-    ...legs("#3a2a1e", 0.08, 0.05, 0.022, 0.018),
-  ],
-  donkey: () => [
-    box(0.26, 0.11, 0.1, "#8d8378", 0, 0.14, 0),
-    box(0.07, 0.15, 0.06, "#8d8378", 0.14, 0.19, 0),
-    box(0.13, 0.06, 0.055, "#a39a8e", 0.2, 0.3, 0),
-    box(0.018, 0.08, 0.018, "#5d554c", 0.155, 0.35, 0.022),
-    box(0.018, 0.08, 0.018, "#5d554c", 0.155, 0.35, -0.022),
-    ...legs("#5d554c", 0.15, 0.095, 0.034),
-    box(0.14, 0.12, 0.08, "#b98a4e", -0.01, 0.15, 0.085),
-    box(0.14, 0.12, 0.08, "#b98a4e", -0.01, 0.15, -0.085),
-  ],
+  cow: () => [cowShape()],
+  goat: () => [goatShape()],
+  donkey: () => [donkeyShape()],
   sheaves: () =>
     [0, 1, 2, 3].flatMap((i) => [
       cylinder(0.035, 0.09, 0.2, "#e6bd62", (i % 2) * 0.17, 0, Math.floor(i / 2) * 0.16, 6),
@@ -220,7 +212,7 @@ const BUILDERS = {
     cylinder(0.05, 0.05, 0.03, "#5a2a6b", 0, 0.25, 0, 7),
   ],
   platform: () => [box(1.5, 0.1, 1.9, "#e6cb95", 0, -0.03, 0)],
-  granite: () => [box(0.98, 0.5, 0.62, GRANITE[0], 0, -0.1, 0), box(0.86, 0.02, 0.5, "#dc8d74", 0, 0.4, 0)],
+  granite: () => [box(0.98, 0.5, 0.62, GRANITE[0], 0, -0.1, 0), box(0.86, 0.02, 0.5, "#bd8a76", 0, 0.4, 0)],
   graniteDark: () => [
     box(0.98, 0.5, 0.62, GRANITE[1], 0, -0.1, 0),
     ...[-0.3, 0, 0.3].map((x) => box(0.03, 0.4, 0.02, "#8f4a38", x, 0, 0.312)),
@@ -228,12 +220,12 @@ const BUILDERS = {
   graniteBlock: () => [box(0.36, 0.22, 0.28, GRANITE[2])],
   unfinishedObelisk: () => [
     box(0.4, 0.26, 2.9, GRANITE[0], 0, -0.02, 0),
-    placeShape(cone(0.28, 0.5, "#dc8d74", 0, 0, 0, 4), 0, 0.11, 1.45, Math.PI / 2, Math.PI / 4),
+    placeShape(cone(0.28, 0.5, "#bd8a76", 0, 0, 0, 4), 0, 0.11, 1.45, Math.PI / 2, Math.PI / 4),
   ],
   shaft: () => [
-    placeShape(paint(new IcosahedronGeometry(0.75, 0), "#a8583a"), -0.35, 0.18, -0.35, 0.4, 1),
-    placeShape(paint(new IcosahedronGeometry(0.68, 0), "#bb6d48"), 0.4, 0.22, -0.4, 1.2, 2),
-    placeShape(paint(new IcosahedronGeometry(0.6, 0), "#b1623f"), 0.02, 0.62, -0.5, 0.2, 0.5),
+    placeShape(rock(0.75, "#a3704f", 0.75), -0.42, 0.14, -0.62, 0.08, 1),
+    placeShape(rock(0.68, "#b17e59", 0.68), 0.46, 0.18, -0.6, 0.1, 2),
+    placeShape(rock(0.6, "#a97654", 0.6), 0.02, 0.5, -0.62, 0.05, 0.5),
     box(0.42, 0.5, 0.3, "#1c1008", 0, 0, 0.06),
     box(0.07, 0.55, 0.09, WOOD, -0.25, 0, 0.18),
     box(0.07, 0.55, 0.09, WOOD, 0.25, 0, 0.18),
@@ -258,7 +250,7 @@ const BUILDERS = {
       const x = -1.05 + i * 0.7;
       return [
         cylinder(0.03, 0.03, 0.5, "#6b4423", x, -0.05, 0, 5),
-        box(0.64, 0.1, 0.3, i % 2 ? "#4d7a35" : "#5d8a3f", x + 0.1, 0.44, 0),
+        box(0.64, 0.1, 0.3, i % 2 ? "#55693a" : "#5f7540", x + 0.1, 0.44, 0),
         box(0.09, 0.13, 0.09, "#5a2a6b", x - 0.06, 0.3, 0.08),
         box(0.09, 0.13, 0.09, "#6b2f7a", x + 0.24, 0.31, -0.05),
       ];
@@ -315,13 +307,7 @@ const BUILDERS = {
     box(0.025, 0.6, 0.025, WOOD, 0, 1, 0),
     box(0.26, 0.16, 0.02, RED, 0.13, 1.42, 0),
   ],
-  horse: () => [
-    box(0.28, 0.12, 0.1, "#6b4028", 0, 0.18, 0),
-    box(0.07, 0.2, 0.06, "#6b4028", 0.14, 0.24, 0),
-    box(0.14, 0.06, 0.055, "#6b4028", 0.2, 0.4, 0),
-    box(0.03, 0.18, 0.03, "#2a1a10", 0.1, 0.27, 0),
-    ...legs("#4e2d1b", 0.19, 0.1, 0.034),
-  ],
+  horse: () => [horseShape()],
   chariot: () => [
     box(0.2, 0.05, 0.24, WOOD, 0, 0.12, 0),
     box(0.03, 0.18, 0.24, "#c9893c", 0.1, 0.16, 0),
@@ -360,17 +346,37 @@ const NO_SHADOW = [
   "drift",
   "goat",
   "platform",
+  "towerFire",
+];
+
+// Whatever people build, which grows old as buildings do.
+const BUILT = [
+  "hut",
+  "houseLow",
+  "houseAwning",
+  "houseTall",
+  "houseWhite",
+  "houseRow",
+  "houseEmpty",
+  "ruin",
+  "silo",
+  "shrine",
+  "bin",
+  "storeWall",
+  ...Object.keys(SETTLEMENT_MODELS).filter((kind) => kind.startsWith("landmark")),
 ];
 
 export const landKinds = {};
 
 export function buildLandModels() {
-  for (const kind in BUILDERS) {
-    const builder = BUILDERS[kind];
+  const builders = { ...BUILDERS, ...CITY_WORK_BUILDERS, ...TOWN_STATUE_BUILDERS };
+  for (const kind in builders) {
+    const builder = builders[kind];
     const parts = builder.copy ? null : (builder.parts ?? builder)();
+    const shape = builder.copy ? models[builder.copy] : parts.length > 1 ? mergeGeometries(parts) : parts[0];
     landKinds[kind] = {
-      shape: builder.copy ? models[builder.copy] : parts.length > 1 ? mergeGeometries(parts) : parts[0],
-      look: builder.look ? builder.look() : PAINTED,
+      shape: BUILT.includes(kind) ? aged(shape) : shape,
+      look: builder.look ? builder.look() : BUILT.includes(kind) ? builtMaterial : PAINTED,
       castShadow: !NO_SHADOW.includes(kind),
     };
   }

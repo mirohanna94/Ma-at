@@ -53,3 +53,10 @@ Font License).
 |             | A son of Menna                        | [Menna and Family Hunting in the Marshes](https://www.metmuseum.org/art/collection/search/548437)     | Nina de Garis Davies   | 30.4.48          |
 | Daughters   | A daughter of Menna                   | [Menna's Daughter Offering to her Parents](https://www.metmuseum.org/art/collection/search/557746)    | Nina de Garis Davies   | 30.4.46          |
 |             | A woman playing the lyre              | [Female Musicians](https://www.metmuseum.org/art/collection/search/557727)                            | Charles K. Wilkinson   | 30.4.9           |
+
+## The wall of a hungry year
+
+The village woman and the baskets of grain are in the same folder. She brings food to the harvesters in
+[Harvest Scenes, Tomb of Menna](https://www.metmuseum.org/art/collection/search/548574) (Charles K. Wilkinson, 30.4.44).
+The basket is the one on her head. It is very small in the photo, so `repaint` draws its weave and its grain again, like
+the heaps of grain in the row below her.

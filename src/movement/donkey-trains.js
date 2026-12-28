@@ -2,13 +2,12 @@
 // the months, as a boat's voyage is in metal-boats.js.
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
-import { riverZ } from "../map/geography.js";
-import { fieldEdge } from "../map/river-shape.js";
 import { goalX } from "../rules/boats.js";
 import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { drawDonkey, measured, onPath, pathFrom } from "./caravans.js";
 import { drawWalking, landShows, standingHeight } from "./river-people.js";
+import { roadZ } from "./road.js";
 
 const PACE = 0.55; // while the pharaoh looks on
 const HURRY = 6; // when a month has passed, they catch up with where they ought to be
@@ -21,7 +20,7 @@ let trains = new Map(); // load id → { path, walked, donkeys, load }
 let game = null;
 
 function setOut(load) {
-  const start = [[load.from, riverZ(load.from) + EAST * (fieldEdge(load.from) + 1.02)]];
+  const start = [[load.from, roadZ(load.from, EAST)]];
   const path = measured(pathFrom(start, EAST, goalX(load.to)));
   const train = { path, load, donkeys: clamp(Math.ceil(load.n * 1.6), 2, 5) };
   train.walked = (path.length * (load.of - load.months)) / load.of;
