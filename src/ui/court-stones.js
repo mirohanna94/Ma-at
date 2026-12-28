@@ -6,6 +6,7 @@ import { agendasNow } from "../rules/agendas.js";
 import { state } from "../rules/state.js";
 import { STONES } from "../text/agendas.js";
 import { carveText } from "./carving.js";
+import { DOORWAYS_TAKE, hasDoorways, showDoorways } from "./court-doors.js";
 import { personFor, TITLES } from "./people.js";
 
 const RED = [150, 40, 20];
@@ -33,7 +34,8 @@ export const stepBack = () => shown < 4 && lookAt(shown * 2);
 
 // Where each stone stands: [left, top, width, height] in pixels.
 function places() {
-  const width = innerWidth;
+  const aside = shown === 4 && hasDoorways() ? DOORWAYS_TAKE : 0;
+  const width = innerWidth - 2 * aside;
   const height = byId("room").clientHeight;
   const narrow = isNarrow();
   const low = height < 420; // a phone on its side
@@ -49,10 +51,10 @@ function places() {
     ]);
   }
   const heads = low ? 62 : narrow ? 146 : shown === 4 ? 138 : 150;
-  const gap = narrow ? 10 : 28;
+  const gap = narrow ? 10 : aside ? 14 : 28;
   const peek = shown === 4 ? 0 : narrow ? 16 : 52;
   const wide = Math.min({ 1: 660, 2: 500, 4: 330 }[shown], (width - 2 * peek - (shown + 1) * gap) / shown);
-  const start = (width - shown * wide - (shown - 1) * gap) / 2;
+  const start = aside + (width - shown * wide - (shown - 1) * gap) / 2;
   return STONES.map((_, index) => {
     const steps = index - first();
     let left = start + steps * (wide + gap);
@@ -82,6 +84,7 @@ export function showStones(fill) {
     );
   }
   byId("work").dataset.shown = shown;
+  showDoorways(shown === 4 && hasDoorways());
   const agendas = agendasNow();
   const where = places();
   STONES.forEach((stone, index) => {

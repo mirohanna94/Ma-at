@@ -57,12 +57,12 @@ function laterStore() {
   return state.later;
 }
 
-// Returns whether it will be heard of again.
-export function comeBackLater(name, months, facts = {}) {
+// Returns whether it will be heard of again. `sure` is for things that can't be left to chance, like a child on the way.
+export function comeBackLater(name, months, facts = {}, { sure } = {}) {
   if (!scenes[name]) {
     throw new Error("Nothing comes back under the name " + name);
   }
-  if (!(inStory ? storyGoesOn() : storyBegins())) {
+  if (!sure && !(inStory ? storyGoesOn() : storyBegins())) {
     return false;
   }
   comeBackSurely(name, months, facts);

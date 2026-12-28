@@ -2,6 +2,7 @@
 import { seenByPrince } from "./as-a-child.js";
 import { ask, enough } from "./asking.js";
 import { hearLater } from "./hear-later.js";
+import { atHerDoor } from "./her-room.js";
 import { childrenAtHome } from "./events.js";
 import { edfuOptions, refusesAnother, tooSoonForAnother } from "./hathor.js";
 import { sendOnJourney } from "./journeys.js";
@@ -582,7 +583,7 @@ export function visit(who) {
           };
         },
       },
-      ...(!state.due && state.king.age < 56 && state.kids.length < 5 && !state.TK.baby
+      ...(state.king.f && !state.due && state.king.age < 56 && state.kids.length < 5 && !state.TK.baby
         ? [
             {
               t: "We could have another child.",
@@ -629,6 +630,10 @@ export function visit(who) {
             : { ...courtGossip("vizier", "family"), mood: "afraid" },
       },
     ];
+  }
+  if (who === "queen" && !state.king.f) {
+    const family = answer.opts.filter((option) => !/should fear/.test(option.t)); // she says that by herself
+    return atHerDoor({ mood: answer.mood, text: answer.text }, family);
   }
   if (who === "vizier") {
     answer.text =

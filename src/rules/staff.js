@@ -12,8 +12,10 @@ import { state } from "./state.js";
 import { CITIES } from "../text/cities.js";
 import { FACTION_NAMES } from "../text/people.js";
 import {
+  AT_WORK,
   CITY_HELPED,
   FAMILY_HELPED,
+  FROM_HOME,
   KEEPS_AWAY,
   LETTERS_SAY,
   STAFF,
@@ -77,12 +79,12 @@ function lettersSay({ folk, you, noble }) {
   return noble.greed > 0.5 ? "greedyLeader" : you < folk ? "angryWithYou" : "hungry";
 }
 
-function worriedAboutHome(job) {
+// What the pharaoh can do for a servant whose family is in trouble.
+function waysToHelp(job) {
   const servant = staff()[job];
   const { home } = servant;
-  servant.asked = state.turn;
   const likesYouMore = (change) => (servant.L = clamp(servant.L + change, 0, 100));
-  const answers = [
+  return [
     {
       t: "Send bread to your " + STAFF[job].family + ".",
       sub: "Costs " + FAMILY_BREAD + " grain",
@@ -126,6 +128,13 @@ function worriedAboutHome(job) {
       },
     },
   ];
+}
+
+function worriedAboutHome(job) {
+  const servant = staff()[job];
+  const { home } = servant;
+  servant.asked = state.turn;
+  const answers = waysToHelp(job);
   queueScene({
     who: "staff" + job,
     mood: "hurt",
@@ -142,6 +151,38 @@ function worriedAboutHome(job) {
       },
     ],
   });
+}
+
+// The pharaoh comes to find a servant at work. It takes no time to speak of, so once a season is enough.
+export const servantName = (job) => staff()[job].n;
+export const canTalkTo = (job) => staff()[job].met !== state.turn;
+
+export function talkToServant(job) {
+  const servant = staff()[job];
+  const manner = isWarm(job) ? "warm" : isCold(job) ? "cold" : "calm";
+  const mood = { warm: "pleased", cold: "hurt", calm: "calm" }[manner];
+  servant.met = state.turn;
+  servant.L = clamp(servant.L + 3, 0, 100);
+  const leave = { t: "I’ll let you get on.", f: () => null };
+  const aboutFamily = {
+    t: "Tell me about your " + STAFF[job].family + ".",
+    f: () => ({ mood: "calm", text: AT_WORK[job].family, opts: [leave] }),
+  };
+  const aboutHome = {
+    t: "What do you hear from " + CITIES[servant.home].n + "?",
+    f: () => {
+      if (manner !== "cold") {
+        return { mood, text: fill(FROM_HOME[manner], servant), opts: [aboutFamily, leave] };
+      }
+      servant.asked = state.turn; // so that the same trouble isn't brought to court as well
+      return {
+        mood,
+        text: fill(LETTERS_SAY[lettersSay(state.cities[servant.home])], servant),
+        opts: waysToHelp(job),
+      };
+    },
+  };
+  return { who: "staff" + job, mood, text: AT_WORK[job][manner], opts: [aboutHome, aboutFamily, leave] };
 }
 
 function warnTheKing(job, faction) {

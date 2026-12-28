@@ -25,6 +25,24 @@ export function openSheet(name) {
   }
 }
 
+let waiting = false;
+
+export async function openCourt() {
+  if (busy || waiting) {
+    return;
+  }
+  sound.start();
+  sound.sfx("page");
+  // The wall opens whole, with everybody already on it.
+  waiting = true;
+  await readyCourt();
+  waiting = false;
+  if (!busy && !openSheetName) {
+    openSheet("court");
+    refreshHud();
+  }
+}
+
 export function setUpSheets() {
   for (const button of document.querySelectorAll(".sheet .x")) {
     button.onclick = () => {
@@ -36,22 +54,7 @@ export function setUpSheets() {
       refreshHud();
     };
   }
-  let waiting = false;
-  byId("s2").onclick = async () => {
-    if (busy || waiting) {
-      return;
-    }
-    sound.start();
-    sound.sfx("page");
-    // The wall opens whole, with everybody already on it.
-    waiting = true;
-    await readyCourt();
-    waiting = false;
-    if (!busy && !openSheetName) {
-      openSheet("court");
-      refreshHud();
-    }
-  };
+  byId("s2").onclick = openCourt;
   // Turning the phone changes how many people fit in a row.
   addEventListener("resize", () => {
     if (openSheetName === "court") {
