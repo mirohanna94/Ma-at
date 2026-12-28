@@ -20,6 +20,11 @@ The first of the other city workshops, after gold and weapons.
 - **Thieves.** While nobody writes, things go missing and nobody says so. Boats that are robbed aren't noticed either. When papyrus is back, the scribe counts again and tells you what's gone. It was the storekeeper, the boat captain, or everybody a little. The answers to three questions tell you which, and you can blame the wrong man. All of it comes back months later.
 - While there is papyrus, the scribes may also notice a high priest who steals, and point your spy at him.
 
+## Decided
+
+- Papyrus is light, so it travels by felucca. The pharaoh never has to think about it: it needs no cargo boat and no
+  donkeys, and it always arrives.
+
 ## Numbers (Claude's choice, not reviewed)
 
 - A full crew makes 160, 280 or 400 rolls a season, for beginners, good people and the best, and eats 800 sacks.
