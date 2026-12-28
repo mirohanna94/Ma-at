@@ -1,6 +1,6 @@
 // Who comes to see the royal barge: children and townspeople walk out onto the dock of their city as it passes,
 // farmers from the fields nearby join them, and everybody goes home afterwards.
-import { cityModels } from "../art/city-models.js";
+import { cityModels, DOCK_TOP } from "../art/city-models.js";
 import { stamp } from "../art/shapes.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { PALACE_QUAY_X, riverZ } from "../map/geography.js";
@@ -29,7 +29,6 @@ const FARMERS_WALK = 9.5;
 const FARMERS_AT_A_DOCK = 12;
 
 const GROUND = 0.07;
-const DOCK_TOP = 0.2;
 
 const crowd = {};
 let farmersAt = {};

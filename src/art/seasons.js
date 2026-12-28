@@ -53,6 +53,9 @@ export function colourGrass(seconds) {
   );
 }
 
+// Crops that gave way to a farmhouse. src/art/living-land.js fills this in.
+export const cropsBuiltOver = new Set();
+
 // Each plant keeps its own height, because the fields near the barge change before the fields far away.
 export function growCrops(seconds, time) {
   const game = state;
@@ -72,7 +75,7 @@ export function growCrops(seconds, time) {
       }
       plant.height = lerp(plant.height, cropGoal, seconds * GROWTH_SPEED);
     }
-    if (!plant.growing || plant.height < 0.05) {
+    if (!plant.growing || cropsBuiltOver.has(index) || plant.height < 0.05) {
       return;
     }
     stamp.position.set(cropX, cropY, cropZ);

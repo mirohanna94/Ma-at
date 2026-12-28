@@ -37,7 +37,7 @@ export const BONES = {
   neckHeight: 0.258,
 };
 
-export const MOST_PEOPLE = 244;
+export const MOST_PEOPLE = 330;
 
 const smoothMaterial = material("#ffffff", { vertexColors: true, flatShading: false });
 const facetedMaterial = material("#ffffff", { vertexColors: true });

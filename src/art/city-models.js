@@ -76,6 +76,8 @@ export function animateCities(seconds, time) {
   }
 }
 
+export const DOCK_TOP = 0.2;
+
 // A stone way from the city wall down to the water. It is one unit long, and stretched to fit.
 function buildDock() {
   const dock = new Group();
@@ -105,6 +107,17 @@ export function placeDock(model) {
   model.dock.position.set(model.x, 0.03, middle + side * water);
   model.dock.rotation.y = side > 0 ? 0 : Math.PI;
   model.dock.children[0].scale.z = Math.max(0.5, Math.abs(model.z - middle) - 1.15 - water);
+}
+
+// How high somebody stands on a city's dock at this place, or 0 where there is no dock.
+export function dockHeight(x, z) {
+  const model = cityModels.find((city) => city.dock.visible && Math.abs(city.x - x) < 0.42);
+  if (!model) {
+    return 0;
+  }
+  const middle = riverZ(model.x);
+  const away = (z - middle) * (model.z > middle ? 1 : -1);
+  return away > 0 && away < Math.abs(model.z - middle) - 1.1 ? DOCK_TOP : 0;
 }
 
 export function buildCities() {
