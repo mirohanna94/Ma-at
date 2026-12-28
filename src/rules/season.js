@@ -23,6 +23,7 @@ import { randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
 import { riverPasses, wetQuays } from "./river.js";
 import { sicknessPasses } from "./sickness.js";
+import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
@@ -153,6 +154,7 @@ export function passSeason() {
   citiesPassSeason(stoneUsed);
   feelingsPassSeason();
   tasterPassesSeason();
+  staffPassSeason();
   godsPassSeason();
   caravansReturn();
   inventionsCome();

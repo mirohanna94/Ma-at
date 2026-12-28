@@ -5,6 +5,7 @@ import { takeName } from "./family.js";
 import { doDeed } from "./feelings.js";
 import { cheerEveryone } from "./moods.js";
 import { pick, random } from "./random.js";
+import { isCold, isWarm, kitchenKilled } from "./staff.js";
 import { state } from "./state.js";
 import { FACTION_NAMES } from "../text/people.js";
 import {
@@ -110,6 +111,7 @@ export function tasterDiesInstead(faction) {
           recordDeed("kill");
           recordDeed("false");
           doDeed("You killed the whole kitchen", { mercy: -3, justice: -2 });
+          kitchenKilled();
           note("Eleven people from the kitchen were put to death.", "bad");
           if (random() < 0.4) {
             plotters.plot = 5;
@@ -121,7 +123,8 @@ export function tasterDiesInstead(faction) {
         t: "Question them, one at a time.",
         f: () => {
           doDeed("You questioned the kitchen and let them live", { justice: 1 });
-          if (random() < 0.4) {
+          // A cook who has heard bad news from home doesn’t remember much.
+          if (random() < (isCold("cook") ? 0.7 : isWarm("cook") ? 0.15 : 0.4)) {
             return { mood: "hurt", text: KITCHEN_SILENT };
           }
           const blamed = whoTheyBlame(faction);

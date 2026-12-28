@@ -16,6 +16,7 @@ import { inTheirNames, pickName } from "./people-names.js";
 import { pick, randInt, random, rollTraits } from "./random.js";
 import { newScribe, scribeAges } from "./scribe.js";
 import { audiencesNow } from "./season.js";
+import { staffChangeWithReign } from "./staff.js";
 import { state } from "./state.js";
 import { fitWorkers } from "./work.js";
 import { CITIES } from "../text/cities.js";
@@ -217,6 +218,7 @@ function beginReign(from, past) {
   clearFeelings();
   state.pers.queen = rollNature();
   state.taster = null;
+  staffChangeWithReign();
   state.tasterOffered = 0;
   state.cities.forEach((city, index) => {
     city.bond = city.bond * 0.55 + 22;

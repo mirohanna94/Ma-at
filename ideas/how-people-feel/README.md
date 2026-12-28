@@ -35,18 +35,20 @@ the rules.
   Swords still reach you, so a taster doesn't help against the army. Afterwards you kill the kitchen, question them or
   bury the taster, and nobody tells you for certain who did it.
 
-## Ideas for the palace staff
+## The palace staff
 
-Yousef asked on 2026-12-28 whether how you treat the staff could matter, and why anyone would mistreat them. Nothing
-here is decided or built.
+Yousef's idea, 2026-12-28: you don't have to mistreat the staff. If you anger the common people enough, it reaches your
+palace, because the staff are commoners with friends and family. Built in the pull request (`src/rules/staff.js`,
+`src/text/staff.js`):
 
-- The staff see everything and are hard to notice. Treated well, they warn you. Treated badly, they look away when a
-  plotter walks past the kitchen, as palace servants did in the plot against Ramesses III.
-- Reasons to be hard on them: good treatment costs bread and gold, fear stops them talking about your secrets, one of
-  them may be a thief or a spy, and after a poisoning nobody looks innocent.
-- Fear works at once and wears off. Kindness is slow and lasts.
-- Smaller details: a barber who holds a razor to your throat every morning, a night guard you can bribe or bore, a
-  doorkeeper who decides who gets in, a wet nurse the heir loves more than you, and a cat that won't eat the fish.
+- The cook, the barber and the doorkeeper each have family in one of your cities, and slowly come to feel as that city
+  does.
+- Small signs show it, with no numbers: sand in the bread, a nick from the razor, honey cakes. When home is in trouble
+  they may say so, and you can send bread to the family, to the whole city, or to nobody.
+- Fond servants warn you about a plot. Cold ones look away, so plots grow faster.
+
+Not built, and not decided: being hard on the staff on purpose (it saves bread, and fear keeps them quiet for a while),
+a doorkeeper who takes bribes, a nurse the heir loves more than you, and a palace cat that won't touch the poisoned fish.
 
 ## Still to do
 
