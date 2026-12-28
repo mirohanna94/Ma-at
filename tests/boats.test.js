@@ -11,6 +11,7 @@ const { sendCrew } = await import("../src/rules/orders.js");
 const { cityCrews, cityCrewsPassSeason } = await import("../src/rules/city-crews.js");
 const metals = await import("../src/rules/metals.js");
 const boats = await import("../src/rules/boats.js");
+const feluccas = await import("../src/rules/feluccas.js");
 const { boatHasSunk, boatIsMissed } = await import("../src/events/boats.js");
 const { chance, laterPassesMonth } = await import("../src/rules/later.js");
 const { matterStore } = await import("../src/matters/tools.js");
@@ -36,27 +37,41 @@ beforeEach(() => {
   boats.fleet().calm = 99;
 });
 
-test("each load takes a boat, and the boat is free again when it has arrived", () => {
+test("a load of metal takes the father's old boat, and she is free again when it has arrived", () => {
   sendCrew(crewFrom(EDFU), "refine");
-  assert.equal(boats.freeBoats().length, 2);
-  dig(6);
-  assert.equal(metals.loadsOnTheRiver()[0].by, "boat");
   assert.equal(boats.freeBoats().length, 1);
+  assert.ok(boats.seasonsOld(boats.fleet().boats[0]) >= 12, "she's old");
+  dig(3);
+  assert.equal(metals.loadsOnTheRiver()[0].by, "boat");
+  assert.equal(boats.freeBoats().length, 0);
   months(2);
-  assert.equal(boats.freeBoats().length, 2);
+  assert.equal(boats.freeBoats().length, 1);
 });
 
-test("light things go by felucca and never take a boat, even when there is none", () => {
-  for (const thing of ["papyrus", "linen"]) {
-    assert.deepEqual(boats.carryAway(thing, 9, 0, EDFU), { by: "felucca", n: 9, left: 0, months: 2 });
-  }
-  boats.fleet().boats = [];
-  assert.equal(boats.carryAway("papyrus", 9, 0, EDFU).by, "felucca");
-  assert.equal(boats.fleet().walked, undefined, "and nobody is told about donkeys");
+test("what doesn't fit goes on: cedar boat, feluccas, and then donkeys", () => {
+  sendCrew(crewFrom(EDFU), "refine");
+  metals.sendLoad("gold", 8, EDFU);
+  assert.deepEqual(
+    metals.loadsOnTheRiver().map(({ by, n }) => [by, n]),
+    [
+      ["boat", 3],
+      ["felucca", 3],
+      ["donkey", 2],
+    ],
+  );
+  assert.equal(feluccas.feluccas().tight, now().turn);
 });
 
-test("without a boat donkeys take a season, and nothing is lost", () => {
+test("light things go by felucca first, and one cedar boat holds as much as ten of them", () => {
+  assert.deepEqual(boats.carryAway("papyrus", 2, 0, EDFU), { by: "felucca", n: 2, left: 0, months: 2 });
+  assert.equal(boats.freeBoats().length, 1);
+  assert.equal(boats.carryAway("acacia", 4, 0, EDFU).n, 2, "there's less room now");
+  assert.equal(boats.carryAway("acacia", 2, 0, EDFU).by, "boat");
+});
+
+test("with no room on any boat donkeys take a season, and nothing is lost", () => {
   boats.fleet().boats = [];
+  feluccas.feluccas().n = 10; // enough to fish from
   sendCrew(crewFrom(EDFU), "refine");
   dig(6);
   const [load] = metals.loadsOnTheRiver();
@@ -83,11 +98,11 @@ test("a boat costs cedar and linen and is ready when the season ends", () => {
   Object.assign(now(), { cedar: 4, linen: 2 });
   assert.ok(!boats.canBuild(), "one at a time");
   boats.boatsPassSeason();
-  assert.equal(boats.fleet().boats.length, 2);
+  assert.equal(boats.fleet().boats.length, 1);
   now().turn++;
   boats.boatsPassSeason();
-  assert.equal(boats.fleet().boats.length, 3);
-  assert.equal(new Set(boats.fleet().boats.map(({ n }) => n)).size, 3);
+  assert.equal(boats.fleet().boats.length, 2);
+  assert.equal(new Set(boats.fleet().boats.map(({ n }) => n)).size, 2);
 });
 
 test("the weavers at home send linen, and traders fetch cedar, in older saves too", () => {
@@ -117,7 +132,7 @@ test("a boat that sinks takes its load with it, and somebody comes to say so", (
   dig(6);
   boats.fleet().calm = 0;
   now().season = 0;
-  while (boats.fleet().boats.length === 2) {
+  while (boats.fleet().boats.length === 1) {
     metals.loadsOnTheRiver()[0].months = 2;
     metals.metalsMove();
   }
@@ -126,7 +141,7 @@ test("a boat that sinks takes its load with it, and somebody comes to say so", (
   assert.ok(boats.fleet().calm > now().turn);
   const told = [];
   assert.ok(boatIsMissed((scene) => told.push(scene)));
-  assert.match(inUnits(told[0].text), /60 deben of gold/);
+  assert.match(inUnits(told[0].text), /30 deben of gold/);
   assert.ok(!boatIsMissed(() => assert.fail()));
 });
 
