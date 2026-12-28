@@ -20,6 +20,7 @@ export const SIGNS = {
     "Somebody has built a small shrine to {newGod} at {city}, behind the potters. There are fresh flowers on it every day.",
     "On {god}’s feast day at {city} there was room to sit down. The house where they sing to {newGod} was full.",
   ],
+  recast: "The golden {god} outside {city} was melted down, and the same gold was made into {newGod}.",
   gone: "The people from {home} have packed up and left {city}. Nobody was coming to hear about {newGod} any more.",
 };
 

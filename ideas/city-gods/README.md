@@ -23,6 +23,7 @@ people. Yousef's rules:
   hard one to be gentler, send the newcomers home, or leave it.
 - Once enough people have turned, the city asks for the other god, or finds a reason why its priest must go.
 - If you agree, the city's god really changes, with a new priest, everywhere in the game.
+  If a golden god stands outside the city, the same gold is made into the new one.
 - Amun is never pushed out of Thebes, because too much of the court hangs on him.
 
 ## The three big scenes
@@ -41,6 +42,8 @@ the known one, bring back the first one, or let another god be cut out of it. If
 next pharaoh whether to scrape you off.
 
 If angry families broke the statue and you never found out why, it's broken again.
+
+![Sais before and after it turned from Neith to Horus](sais-turns.jpg)
 
 ## How often
 
@@ -72,7 +75,5 @@ scenes are in `broken-statue.js`, `bad-priest.js` and `city-asks.js`. What comes
 
 ## Still open
 
-- The golden gods on the map (see the branch with `src/art/gods.js`) are chosen by city. When a city turns, its statue should
-  change too.
 - Some lines elsewhere still call a city by its first god, such as "the city of Thoth".
 - Each big scene has one opening. More of them would let the scenes come round more often.

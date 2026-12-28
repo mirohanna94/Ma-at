@@ -25,7 +25,7 @@ export function seenThisSeason(cityIndex) {
 }
 
 export function canSailTo(cityIndex) {
-  return boatReady() && !seenThisSeason(cityIndex);
+  return boatReady() && !seenThisSeason(cityIndex) && !state.cities[cityIndex].held;
 }
 
 export function spendMonth() {

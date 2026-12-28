@@ -7,6 +7,7 @@ import { note } from "../rules/chronicle.js";
 import { pick, random, rollTraits } from "../rules/random.js";
 import { is, lineFor, slidersOf } from "../rules/sliders.js";
 import { state } from "../rules/state.js";
+import { hasWholeStatue } from "../rules/statue-damage.js";
 import { CITIES } from "../text/cities.js";
 import { CITY_GODS } from "../text/gods.js";
 import { DEEDS, SIGNS } from "./faith-text.js";
@@ -114,6 +115,10 @@ export function cityTurns(cityIndex) {
   state.cities[cityIndex].god = 50;
   newPriest(cityIndex);
   note(fillIn({ city: cityIndex, ...change }, "{city} has turned from {god} to {newGod}."), "odd");
+  // The golden god outside the gate goes the same way as many real ones did.
+  if (hasWholeStatue(state.cities[cityIndex])) {
+    note(fillIn({ city: cityIndex, ...change }, SIGNS.recast), "odd");
+  }
   return change;
 }
 

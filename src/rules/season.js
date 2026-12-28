@@ -6,6 +6,7 @@ import { drawEvent } from "../events/events.js";
 import { lettersArrive } from "../events/journeys.js";
 import { faithPassSeason } from "../gods/faith.js";
 import { faithIsAsked } from "../gods/scenes.js";
+import { invasionPassesSeason } from "../invasion/march.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
@@ -115,7 +116,9 @@ export function passSeason() {
         const site = SITE_BY_ID[finished.at];
         const proud = state.cities.reduce(
           (soFar, city, index) =>
-            !city.dead && Math.abs(CITIES[index].x - site.x) < Math.abs(CITIES[soFar].x - site.x)
+            !city.dead &&
+            !city.held &&
+            Math.abs(CITIES[index].x - site.x) < Math.abs(CITIES[soFar].x - site.x)
               ? index
               : soFar,
           1,
@@ -312,6 +315,7 @@ export function passSeason() {
   } else if (!state.away || !state.away.king) {
     seasonHappenings();
     passUnspentMonths(spent);
+    invasionPassesSeason();
   } else {
     letterFromHome();
   }

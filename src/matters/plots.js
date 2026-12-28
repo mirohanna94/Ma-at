@@ -34,7 +34,10 @@ const TELL_APART = 3; // how many of the five things set the guilty one apart fr
 const traitNames = Object.keys(TRAITS);
 const plots = () => (matterStore().plots = matterStore().plots || []);
 const running = (plot) =>
-  !plot.over && !state.cities[plot.place].dead && state.cities[plot.place].noble.n === plot.parts.leader;
+  !plot.over &&
+  !state.cities[plot.place].dead &&
+  !state.cities[plot.place].held &&
+  state.cities[plot.place].noble.n === plot.parts.leader;
 
 export const plotIn = (cityIndex) =>
   plots().find((plot) => plot.place === cityIndex && running(plot)) || null;
@@ -348,7 +351,7 @@ export function plotsPassMonth(spokenAlready) {
   }
   const living = state.cities
     .map((city, index) => index)
-    .filter((index) => !state.cities[index].dead && !plotIn(index));
+    .filter((index) => !state.cities[index].dead && !state.cities[index].held && !plotIn(index));
   if (plots().filter(running).length < AT_ONCE && living.length && random() < STARTS) {
     const plot = startPlot(pick(living));
     if (!spoken && random() < HEARD_OF) {

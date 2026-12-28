@@ -69,7 +69,7 @@ function spotBy(dock, across, away) {
 
 // Nobody comes out for a pharaoh their city can't stand.
 function welcomes(city) {
-  return !city.dead && city.stage !== 2 && !hatesKing(city);
+  return !city.dead && !city.held && city.stage !== 2 && !hatesKing(city);
 }
 
 export function startFarmersCount() {
