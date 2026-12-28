@@ -1,4 +1,5 @@
 // The sailing scenes: out to a city, and home again when the season ends.
+import { citySpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, PALACE_X, riverZ } from "../map/geography.js";
@@ -25,6 +26,21 @@ const SLOWEST = 0.36;
 const palaceQuay = () => ({ x: PALACE_QUAY_X, z: riverZ(PALACE_QUAY_X) - 1 });
 
 export function sailTo(spot, arrive, cityIndex, ruined) {
+  goByRiver(spot, cityIndex, ruined, () => {
+    const done = arrive();
+    if (done) {
+      showDialog(done).then(runQueue);
+    } else {
+      setBusy(false);
+    }
+  });
+}
+
+// Carries on with whatever was happening once the barge is there.
+export const sailInScene = (cityIndex) =>
+  new Promise((arrived) => goByRiver(citySpot(cityIndex), cityIndex, 0, arrived));
+
+function goByRiver(spot, cityIndex, ruined, arrived) {
   const eastward = spot.x > barge.st.x;
   state.port = cityIndex;
   state.portOld = ruined ? 1 : 0;
@@ -36,14 +52,7 @@ export function sailTo(spot, arrive, cityIndex, ruined) {
       viewGoal.x = spot.x;
       viewGoal.z = (spot.z - riverZ(spot.x) * 0.6) * 0.5 + 1;
     },
-    () => {
-      const done = arrive();
-      if (done) {
-        showDialog(done).then(runQueue);
-      } else {
-        setBusy(false);
-      }
-    },
+    arrived,
   );
 }
 

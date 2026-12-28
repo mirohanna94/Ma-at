@@ -22,7 +22,7 @@ export const BELIEFS = [
   ],
   [
     "I was taught that he hears an oath, my lord, and I’ve no reason to think that they taught me wrongly. I don’t suppose that he listens to every word that we say in the street, but I’d be careful of what I said in front of his door.",
-    "I believe that he’d know about it, my lord. I go to the festivals, and I give what I can. When my daughter was ill I asked him for help and she got better, so I’d feel that it was a poor way to thank him.",
+    "I believe that he’d know about it, my lord. I go to the festivals, and I give what I can. When my sister was ill I asked him for help and she got better, so I’d feel that it was a poor way to thank him.",
   ],
   [
     "I’ve sometimes wondered about that, my lord. I’ve known people who lied and got fat on it, and I’ve known a good woman who lost four children. The priests say that it’s all put right afterwards, and I hope that they know more about it than I do.",
