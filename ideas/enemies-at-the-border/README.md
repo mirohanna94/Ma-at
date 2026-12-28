@@ -64,3 +64,5 @@ children. The chief may lie. A guarded thief says he's hungry, and a proud hungr
 
 - Is once in three reigns right?
 - Should a city stay lost for longer, or for good?
+- Being talked about, not decided: small raids out in the desert, such as a mine raided by a neighbour, that press you to act.
+  They'd be smaller and come more often than these marches.
