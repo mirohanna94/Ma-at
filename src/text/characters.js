@@ -1,14 +1,23 @@
 // The kinds of people who turn up at court and in the cities. Who gets which job is chance, so a high priest can be
-// devout, or slimy and only after gold.
+// devout, or slimy and only after gold. A kind is only a nickname: who somebody is comes from their five sliders (see
+// rules/sliders.js), and they get the nickname that fits best.
 
-// cares: see text/feelings.js. honest and greed: the lowest and highest this kind of person rolls, from 0 to 1.
+// brave to timid, gentle to harsh, devout to doubting, generous to grasping, open to guarded. null can be anything.
+export const KIND_SLIDERS = {
+  believer: [null, null, 0, null, null],
+  slimy: [null, null, null, 3, 3],
+  soldier: [0, null, null, null, null],
+  kind: [null, 0, null, 1, null],
+  oldfashioned: [null, 3, 1, null, null],
+  fair: [null, null, null, 1, 0],
+  climber: [1, null, null, 3, null],
+  homebody: [3, null, null, null, null],
+};
+
 // hello: what they say the first time they stand in front of the king.
 // question and reply: what you can ask them about it, and what they say.
 export const CHARACTERS = {
   believer: {
-    cares: { gods: 3, old: 1, truth: 1 },
-    honest: [0.5, 1],
-    greed: [0, 0.4],
     hello:
       "I asked the god whether I should come to you, Pharaoh, and he said that I should. I’ll ask him again whenever you give me something hard to do, so I hope you won’t mind if I’m sometimes a day late with an answer.",
     question: "And what if the god tells you one thing, and I tell you another?",
@@ -16,9 +25,6 @@ export const CHARACTERS = {
       "Then I’d come and say so to you, Pharaoh, and I’d be very unhappy about it. It’s only happened to me once, and when I asked him again, it turned out that I’d misunderstood him the first time.",
   },
   slimy: {
-    cares: { wealth: 3, truth: -1, justice: -1 },
-    honest: [0, 0.3],
-    greed: [0.7, 1],
     hello:
       "I’ve never stood in such a beautiful room, Pharaoh. My father told me that the doors here were covered with real gold, and I said that he was making it up. I want you to know that whatever you need from me, I’m sure that we can come to an arrangement.",
     question: "What kind of arrangement do you mean?",
@@ -26,9 +32,6 @@ export const CHARACTERS = {
       "Nothing that anybody would have to write down, Pharaoh. I only mean that somebody in my position gets to hear a good deal, and some of it is worth money to the right people. You’d always be the first one I came to.",
   },
   soldier: {
-    cares: { soldiers: 3, truth: 1, justice: 1 },
-    honest: [0.4, 0.9],
-    greed: [0.2, 0.7],
     hello:
       "I’ve been in four battles, Pharaoh, and we only won one of them, so I know a good deal about what goes wrong. If you tell me where I’m to stand and who I answer to, I’ll begin today.",
     question: "What went wrong in the other three?",
@@ -36,9 +39,6 @@ export const CHARACTERS = {
       "In the first one, nobody had counted the water. In the second we’d been told that the river could be crossed there, and it couldn’t. In the third one I was the person who gave the order, Pharaoh, so I’d rather tell you about that when you know me better.",
   },
   kind: {
-    cares: { mercy: 3, bread: 2 },
-    honest: [0.5, 1],
-    greed: [0, 0.4],
     hello:
       "There was a boy at your gate with no shoes, Pharaoh, and the stones there are hot by noon, so I gave him mine. I’m sorry to come before you with bare feet. I’d meant to arrive looking better than this.",
     question: "Does that boy have anybody to look after him?",
@@ -46,9 +46,6 @@ export const CHARACTERS = {
       "He has a grandmother, Pharaoh, but she can’t see any more, so I think that he’s the one who looks after her. I’d meant to ask you if the kitchen could spare something for them. I was going to wait until I’d been here for at least a day.",
   },
   oldfashioned: {
-    cares: { old: 3, gods: 1, justice: -1 },
-    honest: [0.4, 0.9],
-    greed: [0.3, 0.7],
     hello:
       "My family has done this work for nine generations, Pharaoh, and each of us was taught it by the one before. I mean to do it as I was shown, and if you’d like it done differently, I’d ask you to tell me why.",
     question: "What if the way that you were shown is wrong?",
@@ -56,9 +53,6 @@ export const CHARACTERS = {
       "Then nine generations of us have been wrong, Pharaoh, and you’d think that one of us would have noticed. I don’t say that it can’t happen. My grandfather changed one thing in his whole life, and he was still worrying about it when he died.",
   },
   fair: {
-    cares: { justice: 3, truth: 2 },
-    honest: [0.7, 1],
-    greed: [0, 0.3],
     hello:
       "I should tell you before I begin that there will be days when I say no to you, Pharaoh. I lost my last post for it. I thought that you ought to know that now, while it’s still easy to choose somebody else.",
     question: "What was it that you said no to?",
@@ -66,9 +60,6 @@ export const CHARACTERS = {
       "They wanted me to put my seal on an account for grain that hadn’t arrived, Pharaoh. I told them that I’d seal it when I had seen the grain, and two days later they’d given my work to somebody else. As far as I know, it still hasn’t come.",
   },
   climber: {
-    cares: { wealth: 2, soldiers: 1, old: -1 },
-    honest: [0.1, 0.5],
-    greed: [0.6, 1],
     hello:
       "I’m grateful for this, Pharaoh, and you’ll find that I work hard. I started out carrying ink for a man who carried ink, so I know how to wait, but I’d be lying if I told you that I meant to stop here.",
     question: "And where do you mean to stop?",
@@ -76,9 +67,6 @@ export const CHARACTERS = {
       "I’ve never got far enough to find out, Pharaoh. My mother washed clothes at the river, and she wanted me to have work that I could do sitting down. I’ve got that now, and I find that I’d still like to know what’s behind the next door.",
   },
   homebody: {
-    cares: { kin: 3, bread: 1, mercy: 1 },
-    honest: [0.4, 0.9],
-    greed: [0.3, 0.7],
     hello:
       "I have seven children, Pharaoh, and my wife’s mother lives with us as well. I’ll work late whenever you ask me to, but if one of them is ill I’ll have to go home, and I’d rather that you heard it from me now.",
     question: "Is one of them ill now?",

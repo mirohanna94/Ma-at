@@ -56,7 +56,7 @@ export function masonsPassSeason() {
     return;
   }
   const city = memphis();
-  if (city.dead) {
+  if (city.dead || city.held) {
     state.site.masons = 0;
     return;
   }

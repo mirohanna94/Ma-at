@@ -2,6 +2,7 @@
 import { drawFace } from "../art/faces.js";
 import { showState } from "../art/show-state.js";
 import { visit } from "../events/audiences.js";
+import { enemyName } from "../invasion/enemies.js";
 import { byId, make } from "../lib/dom.js";
 import { heldPeople } from "../movement/people.js";
 import { hatesKing } from "../rules/cities.js";
@@ -13,8 +14,10 @@ import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/wor
 import { sound } from "../sound/music.js";
 import { amountOf, COIL, hundredsOfSacks, inUnits, unitOf } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
+import { inWords } from "../text/childhood.js";
 import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
+import { carvedPerson, carveNames, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
 import { drag } from "./map-input.js";
 import { cityTags, placeTags } from "./map-tags.js";
@@ -65,6 +68,7 @@ export function refreshHud() {
   byId("when").textContent =
     seasonInfo.n + ", month " + monthNow() + ", year " + (state.year - king.start + 1);
   const oath = OATHS[king.oath];
+  showLesson();
   byId("oath").textContent = oath
     ? (king.met ? "Oath kept: " : "Oath: ") +
       oath.s +
@@ -93,27 +97,43 @@ export function refreshHud() {
   const away = state.away && state.away.king;
   refreshNextStep();
   byId("cs").textContent = monthsLeft()
-    ? "Each person takes a month at court. You have " + countMonths(monthsLeft()) + " left this season."
+    ? "Each person takes a month at court. You have " +
+      countMonths(monthsLeft()) +
+      " left this season." +
+      (courtOrder().some((who) => state.seen[who])
+        ? " Whoever you’ve already seen has lost their paint."
+        : "")
     : "There’s no time left this season.";
   const scrollLeft = byId("people").scrollLeft;
+  const onTheWall = [];
   byId("people").replaceChildren(
-    ...courtOrder().map((item, index) => {
+    ...inRegisters(courtOrder(), (item, index) => {
       const person = personFor(item);
       const button = make("button", "pp" + (state.owe && FACTION_LEADER[state.owe] === item ? " ask" : ""));
       button.type = "button";
       button.style.setProperty("--i", index);
-      button.innerHTML = drawFace(
-        person.look,
-        state.owe && FACTION_LEADER[state.owe] === item ? "hurt" : "calm",
-      );
-      button.append(
-        item.startsWith("kid") ? person.n : item === "queen" && state.king.f ? "Husband" : TITLES[item],
-      );
+      button.disabled = !monthsLeft() || !!state.seen[item];
+      const label = item.startsWith("kid")
+        ? person.n
+        : item === "queen" && state.king.f
+          ? "Husband"
+          : TITLES[item];
+      const carved = carvedPerson(item, label, button.disabled);
+      if (carved) {
+        button.append(...carved.parts);
+        onTheWall.push(carved);
+      } else {
+        // Without the pictures, the faces still work.
+        button.innerHTML = drawFace(
+          person.look,
+          state.owe && FACTION_LEADER[state.owe] === item ? "hurt" : "calm",
+        );
+        button.append(label);
+      }
       button.title = person.n + (person.r ? ", " + person.r : "");
       if (item.startsWith("kid") && state.heir === +item.slice(3)) {
         button.classList.add("heir");
       }
-      button.disabled = !monthsLeft() || !!state.seen[item];
       if (item === "doctor" && state.king.ill && !button.disabled) {
         button.classList.add("ask");
       }
@@ -134,7 +154,8 @@ export function refreshHud() {
     }),
   );
   byId("people").scrollLeft = scrollLeft;
-  byId("night").hidden = !!away;
+  carveNames(onTheWall);
+  byId("night").hidden = !!away || !!state.childhood;
   byId("night").disabled = !!state.out;
   for (const place in WORKPLACES) {
     const placeKey = placeTags[place];
@@ -160,11 +181,15 @@ export function refreshHud() {
   }
   CITIES.forEach((place, index) => {
     const city = state.cities[index];
-    cityTags[index].textContent = city.dead ? "Ruins of " + place.n : place.n;
+    cityTags[index].textContent = city.dead
+      ? "Ruins of " + place.n
+      : city.held
+        ? place.n + ", held by " + enemyName()
+        : place.n;
     cityTags[index].classList.toggle("dead", !!city.dead);
     cityTags[index].classList.toggle("dry", !!(state.river && state.river.i === index));
     cityTags[index].classList.toggle("hot", city.stage === 2);
-    cityTags[index].classList.toggle("hate", hatesKing(city));
+    cityTags[index].classList.toggle("hate", !!city.held || hatesKing(city));
   });
   const news = state.log.length - newsSeen;
   if (news > 0) {
@@ -245,7 +270,41 @@ function refreshPlaceTag(place) {
   placeKey._y.textContent = text;
 }
 
+// While he is still the pharaoh's son, the screen shows only what he has learned about, and only the button that the
+// lesson is about can be pressed.
+const STEPS = ["s1", "s2", "s3", "go"];
+
+function showLesson() {
+  const { childhood } = state;
+  const shown = childhood?.shown;
+  byId("res").hidden = !!shown && !shown.includes("grain");
+  byId("res").classList.toggle("only-grain", !!shown && !shown.includes("stores"));
+  STEPS.forEach((step) => (byId(step).hidden = !!shown && !shown.includes(step)));
+  byId("foot").hidden = !!childhood && !childhood.hint;
+  byId("bookb").hidden = !!childhood;
+  byId("callup").hidden = !!childhood;
+  byId("steps").classList.toggle("learning", !!childhood);
+  if (childhood) {
+    byId("kname").textContent = childhood.n;
+    byId("when").textContent = SEASONS[state.season].n + ", you’re " + inWords(childhood.age);
+  }
+}
+
 function refreshNextStep() {
+  if (state.childhood) {
+    const { hint, next } = state.childhood;
+    byId("cl").textContent = hint;
+    for (const step of STEPS) {
+      byId(step).classList.toggle("next", step === next);
+      // The workers can be moved again while a season is on.
+      byId(step).disabled = step !== next && !(step === "s1" && next === "go");
+      if (step !== "go") {
+        byId(step).lastChild.textContent = "";
+      }
+    }
+    return;
+  }
+  byId("go").disabled = byId("s3").disabled = false;
   const away = state.away && state.away.king;
   const season = state.season;
   const months = monthsLeft();

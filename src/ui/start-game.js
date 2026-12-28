@@ -2,14 +2,18 @@
 import { skyLight, sunLight } from "../art/stage.js";
 import { byId, make } from "../lib/dom.js";
 import { followOrdersFrom } from "../rules/orders.js";
-import { newGame } from "../rules/new-game.js";
+import { LAST_LESSON_AT, newGame } from "../rules/new-game.js";
 import { state } from "../rules/state.js";
 import { beginTowns } from "../rules/towns.js";
 import { sound } from "../sound/music.js";
+import { accession, yearsGoBy } from "../text/childhood.js";
+import { playChildhood } from "./childhood.js";
 import { refreshHud } from "./hud.js";
 import { setNewsSeen } from "./news.js";
 import { loadGame } from "./saves.js";
 import { setBusy } from "./session.js";
+import { makeStone } from "./big-stone.js";
+import { showPage } from "./story-page.js";
 import { glyphText, leaveTitle } from "./title-wall.js";
 import { runQueue } from "./turn.js";
 
@@ -23,14 +27,23 @@ function resumeGame(saved) {
   refreshHud();
 }
 
-export function startGame() {
-  newGame();
+// `childhood` is who the pharaoh was as a child, if the player played it.
+export async function startGame(childhood) {
+  byId("hud").hidden = true;
+  byId("tags").hidden = true;
+  newGame(null, childhood);
   beginTowns();
   followOrdersFrom("vizier");
   setNewsSeen(0);
   byId("news").replaceChildren();
   skyLight.intensity = 1.75;
   sunLight.intensity = 2.3;
+  if (childhood) {
+    const { title, text } = yearsGoBy(state.king.age - LAST_LESSON_AT);
+    await showPage(title, [text], "Go on", null, "vineyard-fresh");
+  }
+  const { title, text } = accession(state, !!childhood);
+  await showPage(title, text, "Take the crown", null, "abydos-fresh");
   byId("hud").hidden = false;
   byId("tags").hidden = false;
   refreshHud();
@@ -38,6 +51,8 @@ export function startGame() {
 }
 
 export function setUpStart() {
+  makeStone(byId("intro"));
+  makeStone(byId("endc"));
   byId("begin").onclick = () => {
     sound.start();
     sound.sfx("drop");
@@ -45,6 +60,11 @@ export function setUpStart() {
     byId("intro").hidden = false;
   };
   byId("rise").onclick = () => {
+    sound.sfx("page");
+    byId("intro").hidden = true;
+    playChildhood().then(startGame);
+  };
+  byId("grown").onclick = () => {
     sound.sfx("page");
     byId("intro").hidden = true;
     startGame();

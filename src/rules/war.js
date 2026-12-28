@@ -1,5 +1,6 @@
 // Raids, marching out, and the army coming home.
 import { comeBackLater } from "./later.js";
+import { rememberWrong } from "../invasion/enemies.js";
 import { clamp } from "../lib/maths.js";
 import { armyStrength, callBattle } from "./battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
@@ -10,6 +11,7 @@ import { peopleDie, someDead } from "./deaths.js";
 import { oathProgress } from "./king.js";
 import { cheerEveryone } from "./moods.js";
 import { inTheirNames } from "./people-names.js";
+import { plottersOnTheNight } from "./plotters.js";
 import { withQuestions } from "./questions.js";
 import { pick, randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
@@ -311,6 +313,7 @@ function armyReturns(army, won) {
     cheerEveryone(3);
     note("The army came home from Kush with gold, and without " + dead + " men.", "good");
     oathProgress("war");
+    rememberWrong("kush", { led: king ? 1 : 0 });
     if (king) {
       shiftLoyalty("army", 14);
       state.king.nick = state.king.nick || "who came out of the rocks";
@@ -404,25 +407,28 @@ function armyReturns(army, won) {
 
 export function palaceAttack(faction) {
   const faction2 = state.fac[faction];
+  const theirs = plottersOnTheNight(faction);
   const guard =
     state.at.barracks * 6 +
     state.training * 20 +
     (faction === "army" ? -14 : (state.fac.army.L - 40) * 0.35) +
     (faction2.exposed ? 22 : 0) +
     helpAtTheDoor() +
+    theirs.guard +
     random() * 34;
   const sticks = guard > 62 ? 5 : guard > 46 ? 4 : guard > 32 ? 3 : guard > 18 ? 2 : 1;
   state.q = [];
   callBattle({
     me: sticks,
-    foe: faction === "army" ? 4 : 3,
+    foe: (faction === "army" ? 4 : 3) + theirs.more,
     self: 1,
     place: "the palace",
     who: "eyes",
     text:
       "Wake up, Pharaoh, and don’t light the lamp. There are armed people in the corridor, and it’s " +
       FACTION_NAMES[faction] +
-      " who sent them. I’ve brought the guards from the east door, but I don’t know which of the others we can trust.",
+      " who sent them. I’ve brought the guards from the east door, but I don’t know which of the others we can trust." +
+      theirs.text,
     done: (won) => attackDecided(faction, won),
   });
 }

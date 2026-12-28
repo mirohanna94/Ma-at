@@ -1,5 +1,6 @@
 // The matters people bring to the pharaoh. Each is put together from who came, who it's about, what it's about and what
 // is secretly true. What you decide comes back months later, and depends on that truth. See ideas/matters/README.md.
+import { invasionPassesMonth } from "../invasion/march.js";
 import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
 import { nameOfPost } from "../rules/people-names.js";
@@ -9,8 +10,11 @@ import { pick, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
 import { AFTERWARDS } from "./afterwards.js";
 import { adviceOn, askOn } from "./asking.js";
+import { bringBack, rememberHearing } from "./familiar.js";
 import { favour } from "./favour.js";
 import { plotsPassMonth } from "./plots.js";
+import { oathEcho } from "./oath.js";
+import { pleaDeed, pleaEcho, pleaOptions } from "./pleading.js";
 import { quarrel } from "./quarrel.js";
 import { short } from "./short.js";
 import { SMALL_THINGS } from "./small-things.js";
@@ -65,7 +69,8 @@ function makeMatter(kind, place) {
   const { truth, people, parts } = kind === "small" ? makeSmallThing() : MADE[kind].make();
   const matter = { id: ++store.id, kind, place, people, parts, truth: roll(truth) };
   if (kind !== "small") {
-    matter.text = words(matter, "open", MADE[kind].open.text);
+    const again = bringBack(MADE, matter);
+    matter.text = words(matter, again ? "again" : "open", again || MADE[kind].open.text);
   }
   remember(matter);
   store.recent = [...store.recent, kind].slice(-2);
@@ -104,7 +109,11 @@ export function mattersFor(place, count) {
 
 // A few words for a list, without a full stop.
 export function headline(matter) {
-  return matter.kind === "small" ? smallThing(matter).title : fill(matter, MADE[matter.kind].title);
+  if (matter.kind === "small") {
+    return smallThing(matter).title;
+  }
+  const { familiar } = matter;
+  return fill(matter, MADE[matter.kind].title + (familiar ? `, and {${familiar.role}} is back` : ""));
 }
 
 // In a city, its leader does what the vizier would do at home.
@@ -152,9 +161,16 @@ function comeBackLater(matter, way, echo) {
   }
 }
 
+// What was said in this one hearing can matter more than how it was settled.
+const ownEcho = (matter, way) => pleaEcho(matter, way) || oathEcho(MADE[matter.kind], matter, way);
+
 function echoOf(matter, way) {
   if (matter.kind === "small") {
     return way === "left" ? null : smallThing(matter).opts[way].echo;
+  }
+  const own = ownEcho(matter, way);
+  if (own) {
+    return own;
   }
   const echoes = MADE[matter.kind].echoes[way] || {};
   return matter.truth in echoes ? echoes[matter.truth] : echoes.any;
@@ -164,6 +180,10 @@ function echoOf(matter, way) {
 function pathOf(matter, way) {
   if (matter.kind === "small") {
     return "small." + matter.parts.thing + "." + way;
+  }
+  const own = ownEcho(matter, way);
+  if (own) {
+    return own.path;
   }
   const known = matter.truth in (MADE[matter.kind].echoes[way] || {});
   return [matter.kind, way, known ? matter.truth : "any"].join(".");
@@ -189,11 +209,47 @@ function settle(matter, way) {
   const reply = typeof answer === "function" ? answer(matter) : answer;
   apply(matter, deed);
   comeBackLater(matter, way, echoOf(matter, way));
+  rememberHearing(matter, way);
+  const opts = pleaOptions(matter, way, {
+    plain: (who, key, text, mood) => ({ who: voice(matter, who), mood, text: words(matter, key, text) }),
+    change(ending) {
+      const store = matterStore();
+      store.due = store.due.filter(({ id }) => id !== matter.id);
+      apply(matter, pleaDeed(matter, way, ending));
+      comeBackLater(matter, way, echoOf(matter, way));
+      rememberHearing(matter, way);
+    },
+  });
   return {
     who: voice(matter, reply.who),
     mood: forTruth(reply.mood, matter.truth) || "calm",
     text: words(matter, way, forTruth(reply.text, matter.truth)),
+    ...(opts ? { opts } : {}),
   };
+}
+
+// A phone has room for about six choices. When there are more, everything to do with one person goes behind one of them.
+const ROOM = 6;
+function fewer(scene) {
+  const { opts } = scene;
+  const about = (role) => opts.filter((option) => option.role === role);
+  if (opts.length <= ROOM) {
+    return opts;
+  }
+  return opts
+    .filter(({ role }, index) => !role || about(role).length < 2 || opts.indexOf(about(role)[0]) === index)
+    .map((option) =>
+      option.role && about(option.role).length > 1
+        ? {
+            name: "more",
+            t: `I have something to ask {${option.role}}.`,
+            f: () => ({
+              ...scene,
+              opts: [...about(option.role), { name: "else", t: "Something else first.", f: () => scene }],
+            }),
+          }
+        : option,
+    );
 }
 
 // Heard out question by question, for as long as the pharaoh likes. The kind says what can be asked.
@@ -205,7 +261,7 @@ function hearing(matter) {
       ...scene,
       ...(scene.opts
         ? {
-            opts: scene.opts.map(({ way, name, t, f }) => ({
+            opts: fewer(scene).map(({ way, name, t, f }) => ({
               way: way || name, // the name of the choice, for comparing with adviceFrom
               t: fill(matter, t || ways[way].t),
               sub: way ? costLine(ways[way].cost) : "",
@@ -379,7 +435,7 @@ export function mattersPassMonth() {
   matterStore().month++;
   // One thing comes back in a month. Matters and everything else take turns at going first, so neither waits for ever.
   const matterFirst = matterStore().month % 2;
-  const spoken = matterFirst && somethingComesBack();
+  const spoken = invasionPassesMonth() || (matterFirst && somethingComesBack());
   plotsPassMonth(laterPassesMonth(spoken) || (!matterFirst && somethingComesBack()));
 }
 

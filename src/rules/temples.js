@@ -6,6 +6,7 @@ import { oathProgress } from "./king.js";
 import { cheerEveryone, clearHeir, pleaseCity } from "./moods.js";
 import { randInt, random } from "./random.js";
 import { state } from "./state.js";
+import { canBeGivenStatue, hasWholeStatue } from "./statue-damage.js";
 import { CITIES } from "../text/cities.js";
 import { CITY_GODS, PRIESTS } from "../text/gods.js";
 import { templeWall } from "../text/walls.js";
@@ -17,7 +18,11 @@ export function godOf(cityIndex) {
 export function angriestCity() {
   return state.cities.reduce(
     (soFar, city, index) =>
-      !city.dead && (state.cities[soFar].dead || city.folk < state.cities[soFar].folk) ? index : soFar,
+      !city.dead &&
+      !city.held &&
+      (state.cities[soFar].dead || state.cities[soFar].held || city.folk < state.cities[soFar].folk)
+        ? index
+        : soFar,
     0,
   );
 }
@@ -158,7 +163,7 @@ export function visitTemple(cityIndex) {
     {
       t: "Gold, a statue, and land to feed it.",
       sub: "Costs 7 gold, 5 stone and 6 grain. It will stand in " + place.n,
-      ok: () => !city.statue && state.gold >= 7 && state.stone >= 5 && state.grain >= 6,
+      ok: () => canBeGivenStatue(city) && state.gold >= 7 && state.stone >= 5 && state.grain >= 6,
       f: () => {
         state.gold -= 7;
         state.stone -= 5;
@@ -306,7 +311,7 @@ export function godsPassSeason() {
       return;
     }
     const god = godOf(index);
-    city.god = clamp(city.god - (city.statue && !city.statue.cut ? 0.25 : 0.8), 0, 100);
+    city.god = clamp(city.god - (hasWholeStatue(city) ? 0.25 : 0.8), 0, 100);
     if (city.god < 16) {
       city.folk = clamp(city.folk - 1.6, 0, 100);
       city.you = clamp(city.you - 1.6, 0, 100);

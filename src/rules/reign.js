@@ -1,10 +1,12 @@
 // The end of one reign and the start of the next: the verdict, succession and the new court.
 import { citiesRemember } from "../events/city-stay.js";
 import { childWho } from "../events/events.js";
+import { marchForgotten } from "../invasion/march.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS } from "../map/sites.js";
 import { askWhatToBuild } from "./building.js";
-import { newHolder, peopleGrowOld, rollNature } from "./characters.js";
+import { newHolder, peopleGrowOld } from "./characters.js";
+import { rollNature } from "./sliders.js";
 import { queueScene, shiftLoyalty } from "./chronicle.js";
 import { doctorOnTrial, newDoctor } from "./doctor.js";
 import { FACTION_LEADER, FACTIONS, REIGNS, resetFactions } from "./factions.js";
@@ -239,6 +241,7 @@ function beginReign(from, past) {
         : 0;
   });
   citiesRemember(state.king);
+  marchForgotten();
   state.cities.forEach((city) => delete city.greeted);
   state.barge = 1;
   state.reign++;

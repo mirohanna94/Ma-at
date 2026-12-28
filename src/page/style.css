@@ -1167,7 +1167,8 @@ h1 {
   border: 4px solid #c9912a;
   border-radius: 3px;
 }
-/* Behind each person: a night sky for the royal family, and a painted wall with a border of blocks for the rest. */
+/* Behind each person: painted blocks of stone with a painted border, or bare stone. The royal family has a night sky.
+   --piece runs from 0 to 1 and picks the part of the stone, so the cracks and joints fall in a new place each time. */
 #pic[data-ground] {
   --border: repeating-linear-gradient(
     90deg,
@@ -1180,21 +1181,42 @@ h1 {
     #17120f 32px 34px,
     #e9d9b0 34px 40px
   );
+  --stone: var(--wall);
+  --stonesize: 560px;
+  --onface: 0.3;
+  --stonelight: brightness(1.4) saturate(0.4);
+  --pieceat: calc(var(--piece, 0) * -1700px) calc(var(--piece, 0) * -4300px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding-top: 20px;
   background:
     linear-gradient(#17120f, #17120f) 0 9px / 100% 2px no-repeat,
     var(--border) 0 0 / 40px 9px repeat-x,
     var(--ground);
 }
+/* The stone itself, and then a little of it again on top of the paint of the face. */
+#pic[data-ground]::before,
+#pic[data-ground]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--stone) var(--pieceat) / var(--stonesize);
+  filter: var(--stonelight);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+#pic[data-ground]::after {
+  z-index: 1;
+  opacity: var(--onface);
+}
 #pic[data-ground="royal"] {
   padding-top: 12px;
-  background: #24407c var(--stars);
+  background: #2b4b8f var(--stars);
 }
 #pic[data-ground="gold"] {
   --ground: #d6a344;
-}
-#pic[data-ground="red"] {
-  --ground: #a8472f;
 }
 #pic[data-ground="green"] {
   --ground: #6d9a7c;
@@ -1202,20 +1224,60 @@ h1 {
 #pic[data-ground="teal"] {
   --ground: #3f8583;
 }
-#pic[data-ground="dusk"] {
-  --ground: #86707c;
-}
 #pic[data-ground="reed"] {
   --ground: #a9ab74;
 }
 #pic[data-ground="clay"] {
   --ground: #cf9468;
 }
-#pic[data-ground="lime"] {
-  --ground: #ddd2b6;
-}
 #pic[data-ground="rose"] {
   --ground: #d8aa94;
+}
+#pic:is(
+  [data-ground="blocks"],
+  [data-ground="limestone"],
+  [data-ground="sandstone"],
+  [data-ground="greenstone"],
+  [data-ground="alabaster"],
+  [data-ground="redgranite"],
+  [data-ground="greygranite"]
+) {
+  --stone: url("./images/stone-grain.webp");
+  --stonesize: 300px;
+  --stonelight: none;
+  padding-top: 12px;
+  background: var(--ground);
+}
+#pic[data-ground="blocks"] {
+  --ground: #f3e2bd;
+  --stone: var(--wall);
+  --stonesize: 480px;
+  --stonelight: brightness(1.25) saturate(0.6);
+}
+#pic[data-ground="limestone"] {
+  --ground: #f0e6cf;
+}
+#pic[data-ground="sandstone"] {
+  --ground: #dca763;
+}
+#pic[data-ground="greenstone"] {
+  --ground: #7f937c;
+}
+#pic[data-ground="alabaster"] {
+  --ground: #fbe9c0;
+  --stone: url("./images/stone-alabaster.webp");
+}
+#pic[data-ground="redgranite"] {
+  --ground: #dc8468;
+  --stone: url("./images/stone-granite.webp");
+  --stonesize: 170px;
+  --onface: 0.16;
+}
+#pic[data-ground="greygranite"] {
+  --ground: #a9a29c;
+  --stone: url("./images/stone-granite.webp");
+  --stonesize: 170px;
+  --onface: 0.16;
 }
 #suns i,
 #suns i.used {
@@ -3207,6 +3269,165 @@ body::after {
     display: block;
   }
 }
+/* Growing up: only what the pharaoh's son has learned about is on the screen. */
+#res.only-grain > div:not(:first-child) {
+  display: none;
+}
+#intro .lk,
+#endc .big + .lk {
+  display: block;
+  margin: 14px auto 0;
+  padding: 8px 14px;
+  font-size: 17px;
+}
+#steps.learning {
+  display: flex;
+  justify-content: center;
+}
+#steps.learning button {
+  flex: 0 1 180px;
+}
+.city.wanted {
+  animation: wanted 1.6s ease-in-out infinite;
+}
+@keyframes wanted {
+  50% {
+    box-shadow:
+      0 0 0 3px var(--red),
+      0 0 0 8px #a3341c40;
+  }
+}
+
+/* the wall of the court: everybody carved into one stone wall, in rows like a tomb */
+#court.sheet {
+  --stand: 150px;
+  width: min(1020px, calc(100vw - 16px));
+  max-width: none !important;
+  background: #d8b077 var(--wall) 50% 0/620px;
+  background-blend-mode: normal;
+  border-radius: 3px !important;
+  padding: 14px 20px 16px !important;
+}
+#court .sub {
+  color: #4a3014;
+  margin-bottom: 4px;
+}
+#court .x {
+  color: #4a3014;
+}
+#court #people {
+  gap: 0;
+}
+#court .pp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 0 auto;
+  width: auto;
+  min-width: 74px;
+  padding: 8px 0 7px;
+  border-radius: 2px;
+  background: none;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#court .pp:disabled {
+  opacity: 1;
+}
+/* a row of people, who share the whole width of the wall */
+.register {
+  display: flex;
+  flex: 1 0 100%;
+}
+/* the ground they stand on runs along the whole row */
+.niche {
+  height: calc(var(--stand) * var(--tallest, 1) + 3px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  align-self: stretch;
+  padding: 0 7px;
+  border-bottom: 3px solid #6b3f1c;
+  box-shadow: 0 1px 0 #ffe9b8b0;
+}
+.figure {
+  display: block;
+  height: calc(var(--stand) * var(--part) * var(--grown, 1));
+  margin-bottom: -3px;
+  transform-origin: 50% 100%;
+  transition: transform 0.15s;
+}
+canvas.figure,
+canvas.signs {
+  position: static;
+  inset: auto;
+  width: auto;
+}
+.signs {
+  display: block;
+  height: 23px;
+  margin-top: 5px;
+}
+canvas.signs {
+  height: 23px;
+}
+.carvedname {
+  position: relative;
+  padding: 0 5px;
+  color: transparent;
+}
+.carvedname canvas.chz {
+  position: absolute;
+}
+#court .pp:hover:not(:disabled) {
+  background: #fff0c84d;
+}
+#court .pp:hover:not(:disabled) .figure {
+  transform: scale(1.05);
+}
+#court .pp.ask {
+  background: radial-gradient(closest-side, #a3341c80, #a3341c00);
+}
+#court .pp.heir .carvedname {
+  border-bottom: 2px solid #1f5fa8;
+}
+#court #night {
+  background: #ecdab0e0;
+}
+@media (max-width: 760px) {
+  #court.sheet {
+    --stand: 104px;
+    padding: 12px 10px 12px !important;
+  }
+  #court .pp {
+    min-width: 64px;
+    padding: 5px 0;
+    font-size: 14.5px;
+  }
+  .niche {
+    padding: 0 4px;
+  }
+  .signs,
+  canvas.signs {
+    height: 18px;
+    margin-top: 4px;
+  }
+}
+@media (max-height: 480px) {
+  #court.sheet {
+    --stand: 68px;
+    padding: 8px 14px !important;
+    width: min(960px, calc(100vw - 16px));
+  }
+  #court .pp {
+    padding: 2px 0;
+  }
+  #court #night {
+    margin-top: 4px;
+  }
+}
+
 /* The top corner shows only signs and numbers. The words come up under a mouse, or after a tap. */
 #res {
   position: relative;
@@ -3257,5 +3478,257 @@ body::after {
     max-width: 214px;
     gap: 3px 7px;
     padding: 7px 8px;
+  }
+}
+
+/* the big stone: a menu is one block of stone lying on the wall. Its options lie on top of it, and the one that is chosen
+   is engraved (src/ui/big-stone.js) */
+.bigstone {
+  --chipped: polygon(
+    0 14px,
+    9px 5px,
+    22px 0,
+    31% 2px,
+    33% 0,
+    68% 0,
+    70% 4px,
+    73% 1px,
+    calc(100% - 26px) 0,
+    calc(100% - 8px) 8px,
+    100% 24px,
+    100% 38%,
+    calc(100% - 4px) 40%,
+    100% 43%,
+    100% calc(100% - 30px),
+    calc(100% - 7px) calc(100% - 9px),
+    calc(100% - 24px) 100%,
+    62% 100%,
+    60% calc(100% - 4px),
+    56% 100%,
+    18px 100%,
+    5px calc(100% - 7px),
+    0 calc(100% - 22px),
+    0 66%,
+    4px 63%,
+    0 60%
+  );
+}
+#intro.bigstone,
+#endc.bigstone {
+  background:
+    radial-gradient(ellipse 75% 62% at 50% 42%, #ffd9860d 0, #7a3c1238 45%, #3d1a08c0 115%),
+    #d8b077 var(--wall) 50% 0/820px;
+}
+#intro.bigstone .t,
+#endc.bigstone .t,
+#mpop.bigstone {
+  isolation: isolate;
+  background: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: #38200c;
+  filter: drop-shadow(0 3px 2px #2b140680) drop-shadow(0 14px 22px #2b1406a0);
+}
+.bigstone .t {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: visible !important;
+}
+#intro.bigstone .t {
+  max-width: 840px;
+}
+/* a lit edge at the top left and a dark one at the bottom right, and then the face of the stone */
+.bigstone .t::before,
+.bigstone .t::after,
+#mpop.bigstone::before,
+#mpop.bigstone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: var(--chipped);
+  background: linear-gradient(150deg, #fff0cd 8%, #d9af78 45%, #7d4c22 92%);
+}
+.bigstone .t::after,
+#mpop.bigstone::after {
+  inset: 4px 5px 6px 4px;
+  z-index: -1;
+  background:
+    linear-gradient(150deg, #fbe0ad99, #f0cb9173 45%, #cf985c80),
+    #f0c78b url("./images/stone-grain.webp") 0 0/420px;
+  background-blend-mode: normal, multiply;
+}
+/* a line of signs is cut along the top and the bottom: life, stability and power */
+.bigstone .t .band {
+  height: 44px;
+  padding: 0 26px;
+  overflow: hidden;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.bigstone .t .band::before {
+  content: "𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀𓋹𓊽𓌀";
+  display: block;
+  height: 44px;
+  overflow: hidden;
+  color: #a06a34;
+  font: 22px/44px Glyph;
+  letter-spacing: 11px;
+  text-align: center;
+  text-shadow:
+    0 -1px 0 #4f2a0c,
+    0 1px 0 #fff0cb;
+  white-space: nowrap;
+}
+/* small words are cut with a light edge below them */
+.bigstone p,
+.bigstone li {
+  color: #38200c;
+  text-shadow: 0 1px 0 #ffeec4b0;
+}
+#intro.bigstone .p {
+  padding: 22px 44px 26px;
+}
+#intro.bigstone p {
+  font-size: 21px;
+  line-height: 1.5;
+}
+.bigstone .t .carved {
+  width: calc(100% - 12px);
+  margin-left: 6px;
+  margin-right: 6px;
+}
+#endc.bigstone h2 {
+  margin-bottom: 10px;
+}
+.carvedwords {
+  color: transparent !important;
+  text-shadow: none !important;
+}
+.carvedwords > span {
+  position: relative;
+  display: inline-block;
+}
+/* an option that isn't chosen is only painted on the stone, inside a thin royal ring, and a light passes over it */
+.bigstone .t .p button:not(.flag),
+#mpop.bigstone button {
+  position: relative;
+  display: block;
+  width: fit-content;
+  padding: 13px 38px;
+  border: 0;
+  border-radius: 30px;
+  background: none;
+  color: #8c2a14;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 1px 0 #fff0cba0;
+  box-shadow:
+    inset 0 0 0 2px #9a622699,
+    0 1px 0 #fff0cb90;
+  transition:
+    transform 0.18s,
+    opacity 0.3s;
+}
+.bigstone .t .p button.big:not(.flag) {
+  margin: 22px auto 6px !important;
+}
+.bigstone .t .p button.lk {
+  margin: 14px auto 0;
+  padding: 10px 26px;
+  font-size: 18px;
+  border-radius: 30px !important;
+}
+.bigstone .t .p button:not(.flag)::after,
+#mpop.bigstone button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 18px #ffe9a8,
+    0 0 14px 1px #ffe08ab0;
+  opacity: 0;
+  animation: glimmer 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.bigstone .t .p button.lk::after {
+  animation-delay: 1.7s;
+}
+@keyframes glimmer {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+.bigstone .t .p button:not(.flag):hover,
+#mpop.bigstone button:hover {
+  background-color: #fff0cb66;
+}
+.bigstone button:focus-visible {
+  outline: 3px solid #1f5a86;
+  outline-offset: 5px;
+}
+/* the chosen one is cut in, and the others stop shining */
+.bigstone .t .p button.engraved:not(.flag),
+#mpop.bigstone button.engraved {
+  background: none;
+  box-shadow: none;
+  transform: translateY(2px);
+}
+.bigstone button.engraved::after,
+.bigstone.chosen button::after {
+  animation: none !important;
+}
+.bigstone.chosen button:not(.engraved, .flag) {
+  opacity: 0.55;
+}
+.bigstone .label {
+  position: relative;
+  z-index: 1;
+}
+#mpop.bigstone {
+  width: 240px;
+  gap: 11px;
+  padding: 20px 20px 22px;
+}
+#mpop.bigstone button {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 18px;
+}
+#mpop.bigstone button:nth-child(2)::after {
+  animation-delay: 0.6s;
+}
+#mpop.bigstone button:nth-child(3)::after {
+  animation-delay: 1.2s;
+}
+#mpop.bigstone button:nth-child(4)::after {
+  animation-delay: 1.8s;
+}
+@media (max-width: 760px) {
+  #intro.bigstone,
+  #endc.bigstone {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  #intro.bigstone .p {
+    padding: 6px 20px 10px;
+  }
+  #intro.bigstone p {
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bigstone button::after {
+    animation: none !important;
+    opacity: 0.35 !important;
   }
 }

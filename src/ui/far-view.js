@@ -3,6 +3,7 @@ import { byId } from "../lib/dom.js";
 import { farness } from "../movement/camera.js";
 import { countFarms } from "../rules/land.js";
 import { state } from "../rules/state.js";
+import { HINTS } from "../text/childhood.js";
 import { workersAtHome } from "../rules/work.js";
 
 export let farView = false;
@@ -20,7 +21,9 @@ export function refreshFarView() {
     return;
   }
   byId("info").hidden = true;
-  const citiesAlive = state.cities.filter((city) => !city.dead).length;
+  byId("rt").textContent =
+    state.childhood?.next === "s3" ? HINTS.memphis : "Your Egypt, from the sea to Kush";
+  const citiesAlive = state.cities.filter((city) => !city.dead && !city.held).length;
   const countOf = (types) => state.built.filter((building) => types.includes(building.type)).length;
   const statues = state.cities.filter((city) => city.statue).length;
   const { farms, villages } = countFarms();

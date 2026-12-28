@@ -1,9 +1,12 @@
 // What happens when you call an official or a child in to talk.
+import { seenByPrince } from "./as-a-child.js";
 import { ask, enough } from "./asking.js";
 import { hearLater } from "./hear-later.js";
 import { childrenAtHome } from "./events.js";
 import { sendOnJourney } from "./journeys.js";
 import { clamp } from "../lib/maths.js";
+import { heldCity, marching } from "../invasion/enemies.js";
+import { takeBackOption } from "../invasion/lost-city.js";
 import { callBattle } from "../rules/battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { spyReport } from "../rules/cities.js";
@@ -19,12 +22,15 @@ import { newHolder, sendAwayOption } from "../rules/characters.js";
 import { monthAtCourt } from "../rules/court-month.js";
 import { mattersPassMonth } from "../matters/matters.js";
 import { inTheirNames } from "../rules/people-names.js";
+import { askAboutTheDoor } from "../rules/plotters.js";
+import { withQuestions } from "../rules/questions.js";
 import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { tasterOptions } from "../rules/taster.js";
 import { monthsLeft, spendWholeSeason, spendMonth } from "../rules/time.js";
 import { visitTrader } from "../rules/trade.js";
+import { watchTurnedPriest } from "../rules/turned.js";
 import { enemyStrength, planWar } from "../rules/war.js";
 import { forecastHarvest, grainEaten } from "../rules/work.js";
 import { CITIES } from "../text/cities.js";
@@ -111,6 +117,10 @@ export function visit(who) {
     return null;
   }
   spendMonth();
+  if (state.childhood) {
+    state.seen[who] = 1;
+    return seenByPrince(who);
+  }
   mattersPassMonth();
   monthAtCourt();
   state.seen[who] = 1;
@@ -244,7 +254,8 @@ export function visit(who) {
   }
   if (who === "general") {
     answer.opts = [
-      ...(state.at.barracks >= 2 && !state.away
+      ...takeBackOption(),
+      ...(state.at.barracks >= 2 && !state.away && !marching() && heldCity() < 0
         ? [
             {
               t: "I want the gold of Kush.",
@@ -750,7 +761,7 @@ export function visit(who) {
     ];
   }
   if (who === "eyes") {
-    const armyReady = state.at.barracks >= 2 && !state.away;
+    const armyReady = state.at.barracks >= 2 && !state.away && !marching();
     const factions = FACTIONS.filter((faction) => state.fac[faction].exposed);
     answer.mood = "calm";
     answer.text = factions.length
@@ -780,6 +791,10 @@ export function visit(who) {
               }[faction],
               opts: whatToDo(faction),
             };
+          }
+          const found = faction === "priests" && watchTurnedPriest();
+          if (found) {
+            return found;
           }
           return {
             mood: "calm",
@@ -846,7 +861,7 @@ export function visit(who) {
           text: "Which of them would you like, Pharaoh? I have a cousin in most of the cities, or at least I have somebody there whom I call one.",
           opts: state.cities
             .map((city, index) =>
-              city.dead
+              city.dead || city.held
                 ? null
                 : {
                     t: CITIES[index].n + ".",
@@ -1081,7 +1096,7 @@ function seize(faction) {
 function whatToDo(faction) {
   const plotters = state.fac[faction];
   const who = faction === "family" ? "whoever it is" : COURT[FACTION_LEADER[faction]].n;
-  return [
+  const opts = [
     ask(
       "How many people know about this?",
       plotters.plot > 45
@@ -1109,4 +1124,5 @@ function whatToDo(faction) {
     { t: "Seize " + who + " tonight.", f: () => seize(faction) },
     enough("Say nothing to anybody for now."),
   ];
+  return withQuestions({ who: "eyes", asks: [askAboutTheDoor(faction)], opts }).opts;
 }

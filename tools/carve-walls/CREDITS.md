@@ -29,3 +29,27 @@ Davies in 1965, Charles K. Wilkinson in 1986).
 | heart       | [Anubis Weighing the Heart, Tomb of Nakhtamun](https://www.metmuseum.org/art/collection/search/557830)                  | Nina de Garis Davies   | 33.8.21          | yes         |
 | barber      | [A Barber at Work and Men Waiting Their Turn](https://www.metmuseum.org/art/collection/search/557688)                   | Nina de Garis Davies   | 30.4.40          | spare       |
 | wine-stores | [Wine and Papyrus for the Treasuries of Amun, Tomb of Rekhmire](https://www.metmuseum.org/art/collection/search/544627) | Charles K. Wilkinson   | 30.4.151         | spare       |
+
+## The court menu
+
+The people carved in the court menu (`public/court/`) come from the same kind of copies, also marked Public Domain (CC0)
+by the Met. `court_figures.py` cuts them out along the outlines in `court_outlines.py`, turns some of them to face right,
+and carves them into the game's stone. Their hieroglyphic titles are drawn from Noto Sans Egyptian Hieroglyphs (SIL Open
+Font License).
+
+| At court    | Who it really shows                   | Met picture                                                                                           | Copied by              | Accession number |
+| ----------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------- | ---------------- |
+| High priest | A priest in a leopard skin            | [Nakhtamun's Funeral Procession](https://www.metmuseum.org/art/collection/search/557829)              | Nina de Garis Davies   | 33.8.20          |
+| Commander   | A soldier with a feather              | [Military Musicians](https://www.metmuseum.org/art/collection/search/557733)                          | Nina de Garis Davies   | 31.6.3           |
+| Governor    | Nakht, an official                    | [East Wall, Nakht's Offering Chapel](https://www.metmuseum.org/art/collection/search/557735)          | Norman de Garis Davies | 15.5.19a         |
+| Vizier      | Rekhmire, who really was a vizier     | [Rekhmire and Mother Receiving Offerings](https://www.metmuseum.org/art/collection/search/544657)     | Charles K. Wilkinson   | 30.4.79          |
+| Doctor      | A craftsman grinding paste            | [Gesso Preparation, Tomb of Rekhmire](https://www.metmuseum.org/art/collection/search/544644)         | Nina de Garis Davies   | 33.8.4           |
+| Spy         | A man with a roll of cloth            | [Man Before a False Door](https://www.metmuseum.org/art/collection/search/544572)                     | Charles K. Wilkinson   | 30.4.99          |
+| Scribe      | A scribe of Menna's, with his palette | [Harvest Scenes, Tomb of Menna](https://www.metmuseum.org/art/collection/search/548574)               | Charles K. Wilkinson   | 30.4.44          |
+| Caravans    | Abisha, a leader of desert traders    | [Leaders of the Aamu of Shu](https://www.metmuseum.org/art/collection/search/544548)                  | Norman de Garis Davies | 33.8.17          |
+| Queen       | Queen Nefertari                       | [Queen Nefertari Being Led by Isis](https://www.metmuseum.org/art/collection/search/557811)           | Charles K. Wilkinson   | 30.4.142         |
+| Husband     | Djehutyemheb                          | [Offerings Made to the Deceased and his Wife](https://www.metmuseum.org/art/collection/search/557836) | Norman de Garis Davies | 15.5.15          |
+| Sons        | Prince Amenherkhepeshef               | [Ramesses III and the Prince before Hathor](https://www.metmuseum.org/art/collection/search/548357)   | Nina de Garis Davies   | 33.8.7           |
+|             | A son of Menna                        | [Menna and Family Hunting in the Marshes](https://www.metmuseum.org/art/collection/search/548437)     | Nina de Garis Davies   | 30.4.48          |
+| Daughters   | A daughter of Menna                   | [Menna's Daughter Offering to her Parents](https://www.metmuseum.org/art/collection/search/557746)    | Nina de Garis Davies   | 30.4.46          |
+|             | A woman playing the lyre              | [Female Musicians](https://www.metmuseum.org/art/collection/search/557727)                            | Charles K. Wilkinson   | 30.4.9           |

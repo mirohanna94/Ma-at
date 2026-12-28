@@ -33,7 +33,7 @@ export function landYield(field) {
 export const townsOf = (field) =>
   TOWNS[field]
     .map((id) => CITIES.findIndex((city) => city.id === id))
-    .filter((index) => !state.cities[index].dead);
+    .filter((index) => !state.cities[index].dead && !state.cities[index].held);
 
 // `harvest` holds what each area brought in. An area that can't feed its own towns asks for grain from the royal store.
 export function townsEatFirst(harvest) {

@@ -1,11 +1,12 @@
 // The cities: their folk, their bond with the king, giving, revolts and spies.
 import { clamp } from "../lib/maths.js";
-import { rollNature } from "./characters.js";
+import { rollNature } from "./sliders.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { peopleDie, someDead } from "./deaths.js";
 import { FACTIONS } from "./factions.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
+import { askAboutStatue, crowdBreaksStatue } from "./statue-damage.js";
 import { fitWorkers } from "./work.js";
 import { CITIES, CITY_LINES } from "../text/cities.js";
 
@@ -71,6 +72,9 @@ export function citiesPassSeason(hungry) {
         hold: 0,
       });
       return;
+    }
+    if (city.held) {
+      return; // the enemy has it: src/invasion/lost-city.js
     }
     const place = CITIES[index];
     const noble = city.noble;
@@ -183,8 +187,10 @@ export function cityRevolts(cityIndex) {
       (worse ? " They hate you too." : ""),
     "bad",
   );
+  const statueBroken = worse && crowdBreaksStatue(cityIndex);
   queueScene({
     kind: "revolt",
+    asks: statueBroken ? [askAboutStatue(cityIndex)] : [],
     who: "noble" + cityIndex,
     mood: worse ? "angry" : "calm",
     text: worse

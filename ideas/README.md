@@ -4,24 +4,31 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 
 ## Where each idea stands
 
-| Idea                                        | What it is                                                                            | Status                                                                        |
-| ------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| [How people feel](how-people-feel/)         | Each person remembers what you did, and reacts in their own way                       | Approved, being built. Each person's cares and lines are waiting for approval |
-| [Tomb paintings](tomb-paintings/)           | Real tomb scenes, carved into the game's wall, on dialogue screens                    | In the game: `src/text/walls.js`, `src/ui/wall-picture.js`, `public/walls/`   |
-| [Temple walls](temple-walls/)               | You commission a painting for a temple, and it tells the truth or a lie               | Idea approved. The mock-up is waiting for a verdict                           |
-| [Signs of your reign](signs-of-your-reign/) | Farms, grain bins, the mine and villages show what you did                            | In the game: `src/rules/land.js`, `src/art/living-land.js`                    |
-| [Orders and travel](orders-and-travel/)     | You give orders to groups, and the river decides when they arrive                     | Orders to groups and the gold mine approved. Rest proposed                    |
-| [Towns that learn](towns-that-learn/)       | Why placing workers falls flat, towns that become something, and real units           | Being discussed. In a private test copy                                       |
-| [Real units](real-units/)                   | Sacks, deben, blocks and jars, and a coil of rope for a hundred sacks                 | In the game: `src/text/amounts.js`                                            |
-| [War game](war-game/)                       | Battles on a field grown out of the senet board, with spies                           | Direction approved. The rough version is waiting for a verdict                |
-| [Deeper cities](deeper-cities/)             | Each city has one thing no other can give you, and you can lose it                    | Direction approved. Months, stays and Memphis can be tried on a branch        |
-| [Events from history](events-from-history/) | 63 real situations from Egyptian writings, 8 written out                              | Proposed                                                                      |
-| [Matters](matters/)                         | What people bring to court and to you in the cities, with no end of them              | The theft is approved. The rest follow it, and wait for a verdict             |
-| [How people speak](how-people-speak/)       | The voice for all dialogue, what to read for tone, and what still has to be rewritten | Approved, and being carried through the game                                  |
-| [Serious workers](serious-workers/)         | People on the map look and work like those in the tomb paintings                      | In the game: `src/art/people-models.js`, `src/movement/poses.js`              |
-| [Watching the barge](watching-the-barge/)   | People come to the docks to see the barge, and the season changes slowly              | In the game: `src/movement/barge-watchers.js`, `src/text/on-the-water.js`     |
-| [Mehen](mehen/)                             | The snake game, playable                                                              | Set aside                                                                     |
-| [Background music](music/)                  | Six more Coptic hymns that blend into each other in a shuffle                         | In the game: `src/sound/cairo-hymns.js`, `src/sound/playlist.js`              |
+| Idea                                            | What it is                                                                                   | Status                                                                        |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| [How people feel](how-people-feel/)             | Each person remembers what you did, and reacts in their own way                              | Approved, being built. Each person's cares and lines are waiting for approval |
+| [What loyalty changes](what-loyalty-changes/)   | What somebody does once they love you or turn against you                                    | In the game: `src/rules/sliders.js`, `turned.js`, `plotters.js`               |
+| [Tomb paintings](tomb-paintings/)               | Real tomb scenes, carved into the game's wall, on dialogue screens                           | In the game: `src/text/walls.js`, `src/ui/wall-picture.js`, `public/walls/`   |
+| [Carved court](carved-court/)                   | The court menu is one carved stone wall, and every face in a dialog is carved too            | In the game: `src/ui/court-wall.js`, `src/art/carved-face.js`                 |
+| [Menus in stone](menus-in-stone/)               | Every menu is a big stone on the wall, and what you choose is engraved in it                 | Opening and corner menu in the game: `src/ui/big-stone.js`. Rest next         |
+| [Temple walls](temple-walls/)                   | You commission a painting for a temple, and it tells the truth or a lie                      | Idea approved. The mock-up is waiting for a verdict                           |
+| [Signs of your reign](signs-of-your-reign/)     | Farms, grain bins, the mine and villages show what you did                                   | In the game: `src/rules/land.js`, `src/art/living-land.js`                    |
+| [Orders and travel](orders-and-travel/)         | You give orders to groups, and the river decides when they arrive                            | Orders to groups and the gold mine approved. Rest proposed                    |
+| [Towns that learn](towns-that-learn/)           | Why placing workers falls flat, towns that become something, and real units                  | Being discussed. In a private test copy                                       |
+| [Real units](real-units/)                       | Sacks, deben, blocks and jars, and a coil of rope for a hundred sacks                        | In the game: `src/text/amounts.js`                                            |
+| [Growing up](growing-up/)                       | You start as the pharaoh's son, he teaches you the game, and you are crowned at 21 to 29     | In the game: `src/ui/childhood.js`, `src/text/childhood.js`                   |
+| [War game](war-game/)                           | Battles on a field grown out of the senet board, with spies                                  | Direction approved. The rough version is waiting for a verdict                |
+| [Enemies at the border](enemies-at-the-border/) | Rarely, an enemy marches on a city. You are warned first, and a lost city has its god hacked | Decided. Built on a branch in `src/invasion/`, waiting for a verdict          |
+| [Deeper cities](deeper-cities/)                 | Each city has one thing no other can give you, and you can lose it                           | Direction approved. Months, stays and Memphis can be tried on a branch        |
+| [Events from history](events-from-history/)     | 63 real situations from Egyptian writings, 8 written out                                     | Proposed                                                                      |
+| [Matters](matters/)                             | What people bring to court and to you in the cities, with no end of them                     | The theft is approved. The rest follow it, and wait for a verdict             |
+| [How people speak](how-people-speak/)           | The voice for all dialogue, what to read for tone, and what still has to be rewritten        | Approved, and being carried through the game                                  |
+| [Serious workers](serious-workers/)             | People on the map look and work like those in the tomb paintings                             | In the game: `src/art/people-models.js`, `src/movement/poses.js`              |
+| [Golden Amun](golden-amun/)                     | All nine city gods are modelled, most on real statues                                        | Liked. Waiting to go in, with riots added                                     |
+| [Better cities](better-cities/)                 | All nine cities rebuilt, by wealth and by trade                                              | Built on a branch. Waiting for a verdict                                      |
+| [Watching the barge](watching-the-barge/)       | People come to the docks to see the barge, and the season changes slowly                     | In the game: `src/movement/barge-watchers.js`, `src/text/on-the-water.js`     |
+| [Mehen](mehen/)                                 | The snake game, playable                                                                     | Set aside                                                                     |
+| [Background music](music/)                      | Six more Coptic hymns that blend into each other in a shuffle                                | In the game: `src/sound/cairo-hymns.js`, `src/sound/playlist.js`              |
 
 ## Decided for the whole game
 
@@ -52,13 +59,14 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
   You can pay the scribes to restore them, carve yourself over them, or loot them for gold and stone.
 - Each season has time for its audiences and then one more thing: another audience or a trip by boat, never both.
   When the season ends, the barge brings the pharaoh home.
+- Foreign enemies march on your cities rarely, with a warning first from the spy or the border, so there is plenty of
+  peacetime. A lost city has its god hacked.
 - Ordinary senet is for playing at home with the children. War gets a game of its own.
 - No camels, and nothing on screen that hints how many reigns the game lasts.
 
 ## Questions waiting for an answer
 
-- Do enemies march on your cities every few years, or is war only what you start?
-- Can you win back a city you lost?
+- Can you win back a city you lost? You can in what is built now, by storming it, by a bargain, or by waiting.
 - How fast should a farm grow into a village? It takes four and a half years of work now.
 - Which piece goes into the game first?
 

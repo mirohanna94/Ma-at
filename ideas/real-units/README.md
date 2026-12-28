@@ -15,8 +15,8 @@ their numbers.
 A new game opens with 20,800 sacks, 50 deben, 600 blocks and 100 jars.
 
 **Decided:** the top corner shows only signs and numbers. Grain is counted in hundreds of sacks, with the Egyptian sign for a
-hundred, a coil of rope, after it: 208 𓍢. The words come up under a mouse, or after a tap on a phone. A tutorial should explain
-the coil and the signs. There is no tutorial yet.
+hundred, a coil of rope, after it: 208 𓍢. The words come up under a mouse, or after a tap on a phone. The
+pharaoh explains the coil and the signs to his son in [Growing up](../growing-up/).
 
 - **Sacks.** The sack (khar) held about 77 litres. A workman at Deir el-Medina was paid 4 sacks of wheat and 1½ of barley a
   month, and the wheat alone could feed

@@ -157,7 +157,11 @@ export function grownChildrenPassSeason() {
     return;
   }
   const child = waiting().find(
-    (item) => !item.stranger && item.due <= state.year && !state.cities[item.city].dead,
+    (item) =>
+      !item.stranger &&
+      item.due <= state.year &&
+      !state.cities[item.city].dead &&
+      !state.cities[item.city].held,
   );
   if (child) {
     child.back = 1;
