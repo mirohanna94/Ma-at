@@ -23,3 +23,5 @@ They were replaced by the pictures in `public/walls/`.
 - "Neferhotep and Wife in front of a Temple" (Met 557786) is not free to use.
 - Several copies were painted by Nina de Garis Davies (died 1965) and Charles Wilkinson (died 1986). Check the rights
   again before selling the game.
+
+[Open the page online](https://claude.ai/artifact/BUJs2rNKsBJoddtDDr7YgG) (private)

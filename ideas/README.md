@@ -25,7 +25,8 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 - People's feelings show in faces and words, never as a number, and some people lie. A spy can give you an idea of
   where somebody stands.
 - Characters and names should vary between games. A high priest can be devout, or after your gold.
-- People have lifespans of their own, and roles change hands from one pharaoh to the next.
+- People have lifespans of their own. You can exile, fire or execute anybody who serves you, and somebody with their own
+  personality takes over.
 - Art starts from real pictures that are free to use, edited to fit. Avoid art made by AI.
 - Newly made walls have full, fresh colour. Old temples are worn, and your own walls fade with each heir.
 - Ordinary senet is for playing at home with the children. War gets a game of its own.
