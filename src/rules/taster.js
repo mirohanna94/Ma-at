@@ -87,7 +87,12 @@ export function tasterPassesSeason() {
     mood: "afraid",
     text: OFFER,
     opts: [
-      { t: "Hire them.", sub: "Costs " + PRICE + " gold. People won’t like it", f: hireTaster },
+      {
+        t: "Hire them.",
+        sub: "Costs " + PRICE + " gold. People won’t like it",
+        ok: () => state.gold >= PRICE,
+        f: hireTaster,
+      },
       { t: "I’ll eat what I like.", f: () => ({ mood: "hurt", text: TAKES_THE_RISK }) },
     ],
   });

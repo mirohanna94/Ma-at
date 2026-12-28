@@ -29,7 +29,8 @@ const FAMILY_BREAD = 3;
 const CITY_BREAD = 10;
 const WATCHED = 8; // how far a plot is set back when a servant watches for the plotters
 
-const livingCities = () => state.cities.map((city, index) => (city.dead ? -1 : index)).filter((i) => i >= 0);
+const livingCities = () =>
+  state.cities.map((city, index) => (city.dead || city.held ? -1 : index)).filter((i) => i >= 0);
 
 const feelingAtHome = (home) => (state.cities[home].folk + state.cities[home].you) / 2;
 

@@ -186,7 +186,7 @@ function overheard(place) {
           ? "They’re very angry there about the grain. But they’re still talking about it, and shouting at each other in the street, and my uncle says that it’s when they go quiet that you have to pack."
           : "They grumble a good deal, but they’ve been grumbling since I was a child. If that’s the unhappiest place in Egypt, then I’d say that we’re all right."),
   ]);
-  const cityIndex = state.cities.findIndex((city) => city.hold);
+  const cityIndex = state.cities.findIndex((city) => city.hold && !city.held);
   if (cityIndex >= 0) {
     parts.push([
       3,

@@ -28,11 +28,12 @@ export function animateCities(seconds, time) {
     game.cities.forEach((city, index) => {
       const model = cityModels[index];
       const rioting = city.stage === 2;
+      const burning = city.held && state.turn - city.held.turn < 2; // still smoking for a while after it fell
       if (model.rise) {
         model.rise = Math.min(0, lerp(model.rise, 0.08, seconds * 1.3));
         model.o.position.y = 0.04 + model.rise;
       }
-      model.flag.visible = !hatesKing(city);
+      model.flag.visible = !city.held && !hatesKing(city);
       if (city.statue) {
         if (!model.st0.visible) {
           model.st0.visible = true;
@@ -47,7 +48,7 @@ export function animateCities(seconds, time) {
       } else {
         model.st0.visible = false;
       }
-      model.hot = lerp(model.hot, rioting ? 1 : 0, seconds * 1.2);
+      model.hot = lerp(model.hot, rioting || burning ? 1 : 0, seconds * 1.2);
       model.smoke.forEach((puff, index2) => {
         puff.visible = model.hot > 0.05;
         if (!puff.visible) {

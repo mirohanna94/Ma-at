@@ -18,7 +18,11 @@ export function godOf(cityIndex) {
 export function angriestCity() {
   return state.cities.reduce(
     (soFar, city, index) =>
-      !city.dead && (state.cities[soFar].dead || city.folk < state.cities[soFar].folk) ? index : soFar,
+      !city.dead &&
+      !city.held &&
+      (state.cities[soFar].dead || state.cities[soFar].held || city.folk < state.cities[soFar].folk)
+        ? index
+        : soFar,
     0,
   );
 }

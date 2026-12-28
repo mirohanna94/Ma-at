@@ -73,6 +73,9 @@ export function citiesPassSeason(hungry) {
       });
       return;
     }
+    if (city.held) {
+      return; // the enemy has it: src/invasion/lost-city.js
+    }
     const place = CITIES[index];
     const noble = city.noble;
     addBond(city, city.bond > 32 ? -1.1 : city.rebel ? 0.5 : -0.25);

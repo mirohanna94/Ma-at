@@ -335,7 +335,7 @@ export const MORE_EVENTS = [
     id: "ghost",
     w: 1.1,
     max: 1,
-    ok: () => state.reign > 1 && !state.cities[0].dead,
+    ok: () => state.reign > 1 && !state.cities[0].dead && !state.cities[0].held,
     run: () => ({
       who: "vizier",
       mood: "afraid",
@@ -755,7 +755,13 @@ export const MORE_EVENTS = [
       const cityIndex = state.cities.findIndex((city) => city.statue);
       const thirsty = state.cities
         .map((city, index) => index)
-        .filter((item) => !state.cities[item].statue && !state.cities[item].dead && item !== cityIndex);
+        .filter(
+          (item) =>
+            !state.cities[item].statue &&
+            !state.cities[item].dead &&
+            !state.cities[item].held &&
+            item !== cityIndex,
+        );
       const choice = thirsty.length ? pick(thirsty) : cityIndex;
       return {
         who: "holy" + choice,
