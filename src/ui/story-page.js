@@ -2,8 +2,10 @@
 import { byId, make } from "../lib/dom.js";
 import { sound } from "../sound/music.js";
 import { CONFESSIONS } from "../text/oaths.js";
+import { readyWall } from "./wall-picture.js";
 
-export function showPage(title, paragraphs, button, verdict) {
+export async function showPage(title, paragraphs, button, verdict, wall) {
+  const picture = await readyWall(wall);
   return new Promise((done) => {
     const endcEl = byId("endc");
     const box = make("div", "t wall");
@@ -48,7 +50,7 @@ export function showPage(title, paragraphs, button, verdict) {
       done();
     };
     box2.append(button2);
-    box.append(make("div", "band"), box2, make("div", "band"));
+    box.append(make("div", "band"), ...(picture ? [picture] : []), box2, make("div", "band"));
     endcEl.replaceChildren(box);
     endcEl.hidden = false;
   });
