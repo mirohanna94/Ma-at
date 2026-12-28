@@ -2212,6 +2212,9 @@ h1 {
   font-size: 14px;
   color: #1f6a3c;
 }
+.row em.cost {
+  color: #a3341c;
+}
 .row em.no {
   color: var(--dim);
 }
@@ -2228,6 +2231,29 @@ h1 {
   line-height: 1;
 }
 .row button:disabled {
+  opacity: 0.35;
+}
+#callup {
+  border-top: 1px solid #8a562640;
+  margin-top: 4px;
+  padding-top: 9px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--dim);
+}
+#callup .r {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 5px;
+}
+#callup button {
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 5px;
+  background: var(--deep);
+  font-size: 15.5px;
+}
+#callup button:disabled {
   opacity: 0.35;
 }
 .wf {

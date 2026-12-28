@@ -7,12 +7,14 @@ import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
+import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
+import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
 import { standWith } from "../rules/stand.js";
 import { state } from "../rules/state.js";
 import { canSailTo, monthsLeft, seenThisSeason } from "../rules/time.js";
-import { workRate } from "../rules/work.js";
+import { shortHandedPlace, shortHandedText, townspeopleText, workRate } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
@@ -237,12 +239,26 @@ export function showPlaceInfo(place, x, y) {
       "div",
       "",
       state.at[place] +
-        " hundred here, room for " +
-        workplace.cap +
-        "." +
+        " hundred here" +
+        (workplace.safe
+          ? ", water for " + workplace.safe + " hundred."
+          : ", room for " + workplace.cap + ".") +
         (place === "old" ? " About " + state.old + " stone left." : ""),
     ),
   );
+  const cost = place === "mine" && mineCost(state.at.mine);
+  if (cost) {
+    infoEl.append(make("div", "ill", cost + "."));
+  }
+  if (townspeopleText(place)) {
+    infoEl.append(make("div", "ill", townspeopleText(place) + "."));
+  }
+  if (crewText(place)) {
+    infoEl.append(make("div", "", crewText(place) + "."));
+  }
+  if (place === shortHandedPlace()) {
+    infoEl.append(make("div", "ill", shortHandedText() + "."));
+  }
   if (!(state.away && state.away.king)) {
     const box = make("div", "r");
     const button = make("button", "", "Change who works where");

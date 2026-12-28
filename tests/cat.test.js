@@ -34,14 +34,31 @@ test("a cat comes home, lives there, and is buried like a prince", () => {
   assert.equal(now().cat, null);
   const books = child.book.length;
   const { love } = child;
-  scene.opts[0].f().opts[0].f();
+  let next = scene.opts[0].f();
+  while (next.opts) {
+    next.opts.forEach((option) => assert.doesNotMatch(option.t, /\{/));
+    next = next.opts[0].f();
+    assert.doesNotMatch(next.text, /\{/);
+  }
   assert.equal(now().gold, 8);
   assert.notEqual(child.love, love);
   assert.equal(child.book.length, books + 1);
 });
 
+test("a cat buried by the wall is called by its name, and the child speaks of it months later", () => {
+  untilAScene().opts[0].f();
+  const { n: name } = now().cat;
+  let next = untilAScene().opts[0].f();
+  while (next.opts.length < 3) {
+    next = next.opts[0].f();
+  }
+  const { text } = next.opts[1].f();
+  assert.ok(text.includes(name));
+  assert.deepEqual(now().later.due[0].facts.cat, name);
+});
+
 test("a child who is told no doesn't ask again this reign", () => {
-  untilAScene().opts[2].f();
+  untilAScene().opts[2].f().opts[1].f();
   assert.ok(!now().cat);
   assert.equal(untilAScene(), undefined);
 });
@@ -74,7 +91,7 @@ test("only a pharaoh who has lost his faith says that nobody knows what comes af
       .q[0].opts.map((option) => option.t)
       .join(" ");
   };
-  assert.match(answersWithDoubtAt(3), /Nobody knows.*The high priests would tell you/);
-  assert.doesNotMatch(answersWithDoubtAt(0), /Nobody knows/);
+  assert.match(answersWithDoubtAt(3), /nobody knows.*The high priests would tell you/);
+  assert.doesNotMatch(answersWithDoubtAt(0), /nobody knows/);
   assert.match(answersWithDoubtAt(0), /Osiris/);
 });
