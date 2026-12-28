@@ -1,4 +1,5 @@
 // The end of one reign and the start of the next: the verdict, succession and the new court.
+import { citiesRemember } from "../events/city-stay.js";
 import { childWho } from "../events/events.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS } from "../map/sites.js";
@@ -237,6 +238,8 @@ function beginReign(from, past) {
         ? 1
         : 0;
   });
+  citiesRemember(state.king);
+  state.cities.forEach((city) => delete city.greeted);
   state.barge = 1;
   state.reign++;
   state.king.start = state.year;
@@ -400,6 +403,7 @@ function crownChild(child, from, familyShift = 0) {
     forced: child.forced,
     likes: child.likes,
     wine: child.wine,
+    knows: child.knows,
   });
   for (const child3 of children) {
     state.gone.push({

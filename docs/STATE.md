@@ -110,6 +110,7 @@ the list).
 | `wine`                           | How they are with wine: `drink`, `hate` or nothing                                                                                            |
 | `teeth`, `scar`, `likes`, `duty` | Things that marked them, and that come back later                                                                                             |
 | `left`, `ill`, `oath`, `met`     | King only: seasons to live, illness, the oath, and whether it was kept                                                                        |
+| `knows`                          | Cities they went to as a child: 1 if they loved it, -1 if they hated it (`src/events/city-stay.js`)                                           |
 | `lean`                           | King only: how far what he has done pulls each of his five traits. At 2 the trait moves a step (`src/rules/nature.js`)                        |
 
 ## Cities

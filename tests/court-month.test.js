@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { visit } from "../src/events/audiences.js";
 import { visitCity } from "../src/events/city-visits.js";
+import { goTo } from "./stay-helper.js";
 import { newGame } from "../src/rules/new-game.js";
 import { savedGame } from "../src/rules/saving.js";
 import { passSeason } from "../src/rules/season.js";
@@ -54,9 +55,10 @@ test("a season with the god leaves no matters waiting", () => {
 });
 
 test("a city has something of its own to settle", () => {
-  visitCity(1);
-  const [scene] = waiting("matters");
+  const house = goTo(visitCity(1), "leader’s house");
+  const scene = house.opts.at(-1).f();
   assert.equal(scene.who, "noble1");
+  assert.match(scene.text, /waiting outside/);
   assert.ok(scene.opts[0].f().text);
 });
 

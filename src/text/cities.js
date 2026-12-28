@@ -553,6 +553,17 @@ export const CITY_LINES = {
     "Not happy, Pharaoh. It’s me they’re unhappy with, before you ask.",
     "They hate me. I can hear them from here at night. I thought you should have it from me first.",
   ],
+  house: [
+    [
+      "Sit, sit. Not that chair, that one’s for people I don’t like.",
+      "You’ve come all the way up the hill to see me. Have the good wine.",
+    ],
+    ["Come in, Pharaoh. What can I do for you?", "Sit down, Pharaoh. Is this a visit, or is it a visit?"],
+    [
+      "Pharaoh. You’ll want something, I suppose.",
+      "I’d have tidied, if you’d said. I’d have gone out, if you’d said.",
+    ],
+  ],
   gift: [
     "For me? You spoil me. Keep going.",
     "Your gold came up the street in an open chest. I made sure they all saw it.",

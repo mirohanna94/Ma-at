@@ -31,7 +31,9 @@ import { askForMasonsOption } from "../rules/masons.js";
 import { fitWorkers } from "../rules/work.js";
 import { CITIES, CITY_LINES } from "../text/cities.js";
 import { NOBLE_CARES } from "../text/feelings.js";
+import { REMEMBERS_CHILD } from "../text/city-stays.js";
 import { COURT } from "../text/people.js";
+import { playThen, stayInCity } from "./city-stay.js";
 
 export function visitCity(cityIndex) {
   if (!canSailTo(cityIndex)) {
@@ -41,7 +43,7 @@ export function visitCity(cityIndex) {
   mattersPassMonth();
   const city = state.cities[cityIndex];
   const place = CITIES[cityIndex];
-  const noble = city.noble;
+  let noble = city.noble;
   const nobleWho = "noble" + cityIndex;
   const ending = {};
   city.seen = state.turn;
@@ -52,7 +54,6 @@ export function visitCity(cityIndex) {
   if (city.stage === 2) {
     return angryCrowd(cityIndex);
   }
-  monthInCity(cityIndex);
   const level = () => moodLevel(loyaltyShown("city" + cityIndex));
   const fromNoble = (mood, text, extra) => ({
     who: "noble" + cityIndex,
@@ -72,10 +73,13 @@ export function visitCity(cityIndex) {
       },
     ],
   });
+  let here = "house";
+  // Everything that can be done in the city, at the place where it is done.
   function choices() {
     const parts = [];
+    const add = (place, choice) => place === here && parts.push(choice);
     if (!ending.ppl) {
-      parts.push({
+      add("house", {
         t: "How are your people?",
         f: () => {
           ending.ppl = 1;
@@ -88,44 +92,14 @@ export function visitCity(cityIndex) {
         },
       });
     }
-    if (!ending.mkt) {
-      parts.push({
-        t: "I’ll walk through the market and ask them.",
-        f: () => {
-          ending.mkt = 1;
-          const level = moodLevel(city.folk);
-          const replies = noble.plain
-            ? [
-                "We picked them ourselves, so we’ve no one to complain about. It’s awful.",
-                "It’s early yet. We’re watching.",
-                "We threw one out. We remember how.",
-              ][level]
-            : city.nob2
-              ? [
-                  "The new one stops and talks. We’ll see.",
-                  "The new one is all right. The bread is the same size.",
-                  "New sandals, same foot.",
-                ][level]
-              : place.folk[level];
-          return fromNoble(level ? (level > 1 ? "angry" : "calm") : "pleased", replies, {
-            who: "folk",
-          });
-        },
-      });
-    }
-    parts.push({
-      t:
-        "Take me to " + (cityIndex === 4 ? "the God’s Wife of Amun" : godOf(cityIndex).g + "’s temple") + ".",
-      f: () => visitTemple(cityIndex),
-    });
     const masons = askForMasonsOption(cityIndex);
     if (masons) {
-      parts.push(masons);
+      add("house", masons);
     }
     if (!ending.kin) {
       const family = kinInCity(cityIndex);
       if (family) {
-        parts.push({
+        add("house", {
           t: "Where’s " + family.x.n + "?",
           f: () => {
             ending.kin = 1;
@@ -143,7 +117,7 @@ export function visitCity(cityIndex) {
       (state.reign < 2 || !city.used.case1b) &&
       !city.caseDone
     ) {
-      parts.push({
+      add("house", {
         t: "What needs deciding here?",
         f: () => {
           city.caseDone = 1;
@@ -171,7 +145,7 @@ export function visitCity(cityIndex) {
       });
     }
     if (state.gold >= 3) {
-      parts.push({
+      add("house", {
         t: "I brought you a gift.",
         sub: costText({
           gold: 3,
@@ -188,7 +162,7 @@ export function visitCity(cityIndex) {
       });
     }
     if (state.grain >= 8) {
-      parts.push({
+      add("market", {
         t: "Open my stores to the people here.",
         sub: costText({
           grain: 8,
@@ -200,7 +174,7 @@ export function visitCity(cityIndex) {
       });
     }
     if (state.wine >= 3) {
-      parts.push({
+      add("market", {
         t: "Tonight, the whole city drinks.",
         sub: costText({
           wine: 3,
@@ -224,13 +198,13 @@ export function visitCity(cityIndex) {
       });
     }
     if (!city.kin && city.bond > 30 && state.cities.length) {
-      parts.push({
+      add("house", {
         t: "A marriage between our houses.",
         f: () => arrangeMatch(cityIndex, fromSomeone),
       });
     }
     if (city.hold && ending.mkt) {
-      parts.push({
+      add("house", {
         t: "Where’s the rest of my tax?",
         f: () => {
           city.hold = 0;
@@ -245,7 +219,7 @@ export function visitCity(cityIndex) {
       });
     }
     if (canPay(place.deal.cost) && city.used.deal !== state.year && !hatesKing(city)) {
-      parts.push({
+      add("quay", {
         t: place.deal.t,
         sub: costText(place.deal.cost) + ". " + gainText(place.deal.get),
         f: () => {
@@ -260,7 +234,7 @@ export function visitCity(cityIndex) {
         },
       });
     }
-    parts.push({
+    add("house", {
       t: "About this year’s tax.",
       f: () => ({
         who: nobleWho,
@@ -299,26 +273,80 @@ export function visitCity(cityIndex) {
       }),
     });
     if (!noble.plain) {
-      parts.push({
+      add("house", {
         t: "Come to court with me.",
         f: () => inviteToCourt(cityIndex, fromSomeone),
       });
     }
-    parts.push(sendNobleAwayOption(cityIndex));
+    add("house", sendNobleAwayOption(cityIndex));
+    add("house", { t: "That’s all for now.", f: () => null });
     return parts;
   }
-  return {
+  function atTheMarket() {
+    here = "market";
+    ending.mkt = 1;
+    const level = moodLevel(city.folk);
+    const replies = noble.plain
+      ? [
+          "We picked them ourselves, so we’ve no one to complain about. It’s awful.",
+          "It’s early yet. We’re watching.",
+          "We threw one out. We remember how.",
+        ][level]
+      : city.nob2
+        ? [
+            "The new one stops and talks. We’ll see.",
+            "The new one is all right. The bread is the same size.",
+            "New sandals, same foot.",
+          ][level]
+        : place.folk[level];
+    return {
+      who: "folk",
+      mood: level ? (level > 1 ? "angry" : "calm") : "pleased",
+      text: replies,
+      opts: [...choices(), { t: "I hear you.", f: () => null }],
+    };
+  }
+
+  function atTheHouse() {
+    here = "house";
+    noble = city.noble; // it may be somebody new by now
+    const scene = {
+      who: nobleWho,
+      mood: ["pleased", "calm", "hurt"][level()],
+      text: pick(CITY_LINES.house[level()]),
+      opts: choices(),
+    };
+    return playThen(scene, () => monthInCity(cityIndex));
+  }
+
+  const greeting = {
     who: nobleWho,
     mood: ["pleased", "calm", "hurt"][level()],
-    text: noble.plain
-      ? ["You came. Mind the fish.", "You came. Let’s talk standing up.", "You’ve got some nerve."][level()]
-      : city.nob2
-        ? ["Pharaoh. You remembered.", "Pharaoh. I’m still learning where everything is.", "Pharaoh."][
-            level()
-          ]
-        : place.hi[level()],
-    opts: choices(),
+    text:
+      state.king.knows?.[place.id] && !city.greeted
+        ? REMEMBERS_CHILD[state.king.knows[place.id] > 0 ? "love" : "hate"]
+        : noble.plain
+          ? ["You came. Mind the fish.", "You came. Let’s talk standing up.", "You’ve got some nerve."][
+              level()
+            ]
+          : city.nob2
+            ? ["Pharaoh. You remembered.", "Pharaoh. I’m still learning where everything is.", "Pharaoh."][
+                level()
+              ]
+            : place.hi[level()],
   };
+  if (state.king.knows?.[place.id]) {
+    city.greeted = 1;
+  }
+  return stayInCity(cityIndex, greeting, {
+    house: atTheHouse,
+    market: atTheMarket,
+    temple: () => visitTemple(cityIndex),
+    trades: () => {
+      here = "quay";
+      return choices();
+    },
+  });
 }
 
 function inviteToCourt(cityIndex, answer) {

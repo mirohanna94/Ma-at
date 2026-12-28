@@ -3,6 +3,7 @@ import { beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { visitCity } from "../src/events/city-visits.js";
 import { masonsAtWork, masonsPassSeason, MEMPHIS } from "../src/rules/masons.js";
+import { goTo } from "./stay-helper.js";
 import { newGame } from "../src/rules/new-game.js";
 import { passSeason } from "../src/rules/season.js";
 import { state } from "../src/rules/state.js";
@@ -12,7 +13,8 @@ const memphis = () => state.cities[MEMPHIS];
 const askFor = (city = MEMPHIS) => {
   Object.assign(state, { barge: 1, aud: 4 });
   state.cities[city].seen = null;
-  return visitCity(city).opts.find((option) => option.t.includes("master masons"));
+  const house = goTo(visitCity(city), "leader’s house");
+  return house.opts.find((option) => option.t.includes("master masons"));
 };
 const choose = (words) =>
   state.q

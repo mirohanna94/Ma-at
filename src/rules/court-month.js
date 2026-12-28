@@ -16,18 +16,18 @@ const HELPERS = {
 
 // What a city wants from the pharaoh besides what its leader says. Everything there is settled in person.
 export function monthInCity(cityIndex) {
-  mattersFor(cityIndex, 1).forEach((matter) =>
-    queueScene({
-      kind: "matters",
-      who: "noble" + cityIndex,
-      mood: "calm",
-      text: "Before you go, Pharaoh. They’ve been waiting outside for you since the boat came in.",
-      opts: [
-        { t: headline(matter) + ".", f: () => openMatter(matter) },
-        { t: "I have to get back to the boat.", f: () => leaveIt(matter) || null },
-      ],
-    }),
-  );
+  const [matter] = mattersFor(cityIndex, 1);
+  return matter
+    ? {
+        who: "noble" + cityIndex,
+        mood: "calm",
+        text: "One more thing, Pharaoh, while you’re here. They’ve been waiting outside since your boat came in.",
+        opts: [
+          { t: headline(matter) + ".", f: () => openMatter(matter) },
+          { t: "Tell them another day.", f: () => leaveIt(matter) || null },
+        ],
+      }
+    : null;
 }
 
 // The months nobody asked anything of the pharaoh still pass, and old matters come back in them.

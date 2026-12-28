@@ -1,0 +1,111 @@
+// A stay in a city: three places a month, a child along, a plot to uncover, and a place that remembers.
+import assert from "node:assert/strict";
+import { beforeEach, test } from "node:test";
+import { citiesRemember } from "../src/events/city-stay.js";
+import { visitCity } from "../src/events/city-visits.js";
+import { startPlot } from "../src/matters/plots.js";
+import { plotIn } from "../src/matters/matters.js";
+import { newChild } from "../src/rules/family.js";
+import { newGame } from "../src/rules/new-game.js";
+import { state } from "../src/rules/state.js";
+import { monthsLeft } from "../src/rules/time.js";
+import { CITIES } from "../src/text/cities.js";
+import { goTo } from "./stay-helper.js";
+
+const titles = (scene) => scene.opts.map((option) => option.t).join(" ");
+
+beforeEach(() => {
+  newGame();
+  state.q = [];
+  state.aud = 4;
+});
+
+test("a month is three places, and then home or another month", () => {
+  let scene = visitCity(6);
+  for (const words of ["quay", "back streets", "market"]) {
+    scene = goTo(scene, words);
+  }
+  scene = goTo(scene, "another month");
+  assert.equal(monthsLeft(), 2);
+  scene = goTo(scene, "quay");
+  assert.ok(scene.text);
+});
+
+test("there is no staying on when the season is used up", () => {
+  state.aud = 1;
+  let scene = visitCity(6);
+  for (const words of ["quay", "back streets", "market"]) {
+    scene = goTo(scene, words);
+  }
+  assert.throws(() => goTo(scene, "another month"));
+});
+
+test("a timid child hates Abydos and a brave one loves it, and it stays with them", () => {
+  for (const [bravery, feeling] of [
+    [3, -1],
+    [0, 1],
+  ]) {
+    newGame();
+    state.aud = 4;
+    const child = newChild(null, 8, 1);
+    child.at = "home";
+    child.tr[0] = bravery;
+    state.kids = [child];
+    let scene = goTo(visitCity(6), child.n + " came with me");
+    scene = goTo(scene, "quay").opts.at(-1).f();
+    while (scene.who !== "kid0") {
+      scene = scene.opts[0].f();
+    }
+    const love = child.love;
+    scene.opts[0].f();
+    assert.equal(child.knows.abd, feeling);
+    assert.ok(child.love > love || love === 100);
+  }
+});
+
+test("a city is warmer to a pharaoh who loved it as a child", () => {
+  const abydos = state.cities[6];
+  const before = abydos.bond;
+  citiesRemember({ knows: { abd: 1 } });
+  assert.equal(abydos.bond, Math.min(100, before + 10));
+  citiesRemember({});
+});
+
+test("you can only name somebody once you’ve heard something, and naming the right one ends the plot", () => {
+  const plot = startPlot(6);
+  let scene = goTo(visitCity(6), "I came alone").opts[0].f();
+  assert.doesNotMatch(titles(scene), /who’s behind it/);
+  scene = goTo(scene, "quay").opts.at(-1).f();
+  scene = goTo(scene, "who’s behind it");
+  assert.equal(scene.opts.length, 5);
+  const culprit = plot.suspects.indexOf(plot.culprit);
+  scene.opts[culprit].f().opts[0].f();
+  assert.equal(plotIn(6), null);
+});
+
+test("hundreds of random stays never get stuck", () => {
+  for (let count = 0; count < 450; count++) {
+    if (count % 15 === 0) {
+      newGame();
+    }
+    const index = count % CITIES.length;
+    state.q = [];
+    state.aud = 4;
+    state.turn++;
+    if (count % 2 && !plotIn(index)) {
+      startPlot(index);
+    }
+    let scene = visitCity(index);
+    for (let step = 0; scene; step++) {
+      assert.ok(step < 400, "never ends");
+      assert.ok(scene.who && scene.text && !/\{|undefined/.test(scene.text), scene.who + ": " + scene.text);
+      const options = (scene.opts || []).filter((option) => !option.ok || option.ok());
+      if (!options.length) {
+        assert.ok(!scene.opts || !scene.opts.length, "no answer to: " + scene.text);
+        break;
+      }
+      const answer = options[Math.floor(Math.random() * options.length)].f();
+      scene = answer && { who: scene.who, ...answer };
+    }
+  }
+});
