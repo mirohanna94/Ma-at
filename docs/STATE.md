@@ -72,6 +72,15 @@ and the site the city had moved to (`at`). `news` is what changed last season.
 | `recent` | The last two kinds that came up                                                                                                                                                                            |
 | `plots`  | Plots in the cities: `place` which city, `scheme`, `culprit`, `suspects`, `looks` what can be noticed, `saw` and `liar` for the witnesses, `visits`, `left` months before it goes off, `over` how it ended |
 
+## Later
+
+`later` holds what will come back months from now, and is missing in older saves. The rules are in `src/rules/later.js`.
+
+| Name    | Meaning                                                                                                     |
+| ------- | ----------------------------------------------------------------------------------------------------------- |
+| `month` | Months counted so far                                                                                       |
+| `due`   | What is waiting: the name of the `story`, `at` which month, `reign`, and the `facts` it needs, plain values |
+
 ## Feelings
 
 `feel` is missing in saves made before it existed, and is emptied when a new reign begins. Loyalty itself is still in
