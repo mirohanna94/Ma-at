@@ -26,7 +26,9 @@ stone, so there is something to break. The real one is solid gold.
 ask their new leader about it, the god is less pleased with you, and you can pay for a new statue. Before this, only an
 heir's own men could do it. Rules: `src/rules/statue-damage.js`. It works for the gods of all nine cities.
 
-**Invaders:** nobody invades a city in the game yet, so they can't. See the open question in [ideas](../README.md).
+**Invaders:** nobody invades a city in the game yet. Yousef decided on 28 December 2026 that foreign enemies should march on
+your cities rarely, and with a warning first. A city lost to them has its god hacked, which `src/rules/statue-damage.js` can
+do once invasions are built.
 
 **Proposed next:** the other eight golden gods are still blocks. Each could follow a real statue in the same way.
 

@@ -61,7 +61,6 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 
 ## Questions waiting for an answer
 
-- Do enemies march on your cities every few years, or is war only what you start?
 - Can you win back a city you lost?
 - How fast should a farm grow into a village? It takes four and a half years of work now.
 - Which piece goes into the game first?
