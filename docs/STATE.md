@@ -63,6 +63,10 @@ and the site the city had moved to (`at`). `news` is what changed last season.
 
 `matters` holds what people bring to the pharaoh, and is missing in older saves. The rules are in `src/matters/`.
 
+`later` holds who comes back months after a decision, and is missing in older saves: `due` lists the `name` of each scene, the
+month it comes `at`, the `reign` and the `facts` it needs, and `guests` holds people who aren't at court. The rules are in
+`src/rules/later.js`. A name that scenes are waiting under can't change.
+
 | Name     | Meaning                                                                                                                                                                                                    |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `month`  | Months counted so far, and `id`, the number of the last matter                                                                                                                                             |
