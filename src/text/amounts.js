@@ -1,5 +1,5 @@
 // Amounts as people of the time would have counted them. Only what is shown changes: the rules and saved games keep
-// their small numbers. Why these amounts: ideas/towns-that-learn/README.md.
+// their small numbers. Why these amounts: ideas/real-units/README.md.
 const UNITS = {
   grain: { one: 400, n: "sacks" },
   gold: { one: 10, n: "deben" },
@@ -16,20 +16,22 @@ export const amountOf = (thing, amount) => Math.round(amount * UNITS[thing].one)
 export const COIL = "𓍢";
 export const hundredsOfSacks = (grain) => Math.round((grain * UNITS.grain.one) / 100).toLocaleString("en");
 
+const NUMBER = `\\d+(?:\\.\\d+)?|${NUMBERS.join("|")}`;
 const AMOUNT = new RegExp(
-  `\\b(\\d+(?:\\.\\d+)?|${NUMBERS.join("|")}) (more |extra )?(grain|gold|stone|wine)\\b(?!-)`,
+  `\\b(?:(${NUMBER}) (to|or|and) )?(${NUMBER}) (more |extra )?(grain|gold|stone|wine)\\b(?!-)`,
   "g",
 );
+const valueOf = (number) => (NUMBERS.includes(number) ? NUMBERS.indexOf(number) + 1 : Number(number));
 
-// "Costs 2 gold" becomes "Costs 20 deben of gold".
+// "Costs 2 gold" becomes "Costs 20 deben of gold", and "2 to 4 gold" becomes "20 to 40 deben of gold".
 export function inUnits(text) {
   return typeof text !== "string"
     ? text
     : text
         .replace(/\b(\d+) jars of wine\b/g, "$1 wine")
         .replace(/The harvest came to (\d+)\./, "The harvest came to $1 grain.")
-        .replace(AMOUNT, (whole, number, more = "", thing) => {
-          const amount = NUMBERS.includes(number) ? NUMBERS.indexOf(number) + 1 : Number(number);
-          return `${amountOf(thing, amount)} ${more}${unitOf(thing)} of ${thing}`;
+        .replace(AMOUNT, (whole, low, between, number, more = "", thing) => {
+          const from = low ? `${amountOf(thing, valueOf(low))} ${between} ` : "";
+          return `${from}${amountOf(thing, valueOf(number))} ${more}${unitOf(thing)} of ${thing}`;
         });
 }

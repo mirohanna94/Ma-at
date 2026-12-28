@@ -2,6 +2,7 @@
 import { siteSpot } from "../art/spots.js";
 import { byId, make, narrowScreen } from "../lib/dom.js";
 import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
+import { inUnits } from "../text/amounts.js";
 import { BUILDING_COSTS, SITE_BY_ID } from "../map/sites.js";
 import { levelView, viewGoal } from "../movement/camera.js";
 import { sound } from "../sound/music.js";
@@ -58,16 +59,16 @@ export function chooseSite(request) {
       byId("pd").textContent = site.s.t;
       byId("pgo").disabled = !site.can;
       byId("pgo").textContent =
-        (request.type === "city" ? "Move them here" : "Build it here") + ", " + site.cost;
+        (request.type === "city" ? "Move them here" : "Build it here") + ", " + inUnits(site.cost);
     };
     byId("ph").textContent =
       request.type === "city" ? say(request.text) : BUILDINGS[request.type].n + ". Where will it stand?";
-    byId("pk").textContent = BUILDING_COSTS[request.type].what;
+    byId("pk").textContent = inUnits(BUILDING_COSTS[request.type].what);
     byId("pl").replaceChildren(
       ...sites.map((item) => {
         const button = make("button", "", item.s.n);
         button.type = "button";
-        button.append(make("small", "", item.cost));
+        button.append(make("small", "", inUnits(item.cost)));
         button.onclick = () => choose(item);
         return button;
       }),
@@ -75,7 +76,7 @@ export function chooseSite(request) {
     for (const site of sites) {
       const button = make("button", "mark");
       button.type = "button";
-      button.append(make("i"), make("span", "", site.cost));
+      button.append(make("i"), make("span", "", inUnits(site.cost)));
       button.onclick = () => choose(site);
       byId("marks").append(button);
       siteMarks.push({
