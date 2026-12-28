@@ -1,6 +1,7 @@
 // The small windows about a city, a ruin, a building or a workplace.
 import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
+import { firstVisit } from "../events/as-a-child.js";
 import { visitCity } from "../events/city-visits.js";
 import { enemyName, march, marching } from "../invasion/enemies.js";
 import { byId, make } from "../lib/dom.js";
@@ -36,15 +37,17 @@ let popupsAsked = 0;
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 function whyNoBoat(cityIndex) {
-  return state.away && state.away.king
-    ? "You are at war"
-    : state.cities[cityIndex].held
-      ? "You can’t sail there now"
-      : seenThisSeason(cityIndex)
-        ? "You’ve been here this season"
-        : monthsLeft()
-          ? "You’re resting this season"
-          : "No time left this season";
+  return state.childhood
+    ? "Your father isn’t going there today"
+    : state.away && state.away.king
+      ? "You are at war"
+      : state.cities[cityIndex].held
+        ? "You can’t sail there now"
+        : seenThisSeason(cityIndex)
+          ? "You’ve been here this season"
+          : monthsLeft()
+            ? "You’re resting this season"
+            : "No time left this season";
 }
 
 export function showCityInfo(index, x, y) {
@@ -72,7 +75,7 @@ export function showCityInfo(index, x, y) {
   button.onclick = () => {
     infoEl.hidden = true;
     sound.sfx("drop");
-    sailTo(citySpot(index), () => visitCity(index), index);
+    sailTo(citySpot(index), () => (state.childhood ? firstVisit() : visitCity(index)), index);
   };
   infoEl.replaceChildren(
     box,

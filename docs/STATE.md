@@ -45,6 +45,13 @@ are how many ditches were dug and still carry water. `crafts` and `towns` hold `
 workplace and building site. `cities` holds how many houses stand outside the walls (`size`), the `most` there ever were,
 and the site the city had moved to (`at`). `news` is what changed last season.
 
+## Growing up
+
+`childhood` is there only while the player is still the pharaoh's son (`src/rules/childhood.js`). It is never saved, and the
+whole state is replaced when the reign begins. `king` is his father meanwhile. It holds `n` his name, `age`, `lean` how his
+answers pull on each of the five traits, `knows` as for a child, `shown` which parts of the screen he has learned about, and the
+`hint` and `next` button of the lesson that is waiting.
+
 ## The court
 
 | Name                               | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
