@@ -12,10 +12,16 @@ import {
   Object3D,
   SRGBColorSpace,
 } from "three";
-import { reedBoat, woodenBoat } from "./boat-models.js";
 import { paint } from "./paint.js";
 import { palmShape } from "./palm-model.js";
-import { cedarBoat, cedarBoatRowing, cedarBoatTiedUp, felucca, feluccaTiedUp } from "./sailing-boats.js";
+import {
+  cedarBoat,
+  cedarBoatRowing,
+  cedarBoatTiedUp,
+  felucca,
+  feluccaTiedUp,
+  reedBoat,
+} from "./sailing-boats.js";
 import { world } from "./stage.js";
 import { wearDown } from "./worn.js";
 import { MODELS } from "../assets/models.js";
@@ -121,10 +127,9 @@ export function loadModels() {
     cedarBoat: cedarBoat(),
     cedarBoatTiedUp: cedarBoatTiedUp(),
     cedarBoatRowing: cedarBoatRowing(),
+    canoe: reedBoat(),
   });
   models.palmA = palmShape(1.12, 0.1, 1);
   models.palmB = palmShape(0.84, -0.07, 2);
   models.palmC = palmShape(1.05, 0.2, 3);
-  models.boat = woodenBoat();
-  models.canoe = reedBoat();
 }

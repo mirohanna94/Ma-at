@@ -1,6 +1,7 @@
 // The sailing boats of the Nile. Feluccas are small and quick, with one tall slanted sail, and carry people and light
 // goods. Cargo boats are big, built of cedar planks, with a wide linen sail that is only up when they go south with the
 // wind. Going north the river carries them, so the sail is down and the crew row.
+// Reed boats are what fishermen use.
 // Every boat points along z, and its water line is a little above 0.
 import {
   BoxGeometry,
@@ -306,6 +307,25 @@ export const oar = () =>
     pole([-0.25, 0.1, 0], [1.05, -0.62, 0], 0.028, SPAR, { sides: 5 }),
     pole([1, -0.59, 0], [1.38, -0.8, 0], 0.075, CEDAR[1], { sides: 4 }),
   ]);
+
+// ---- The reed boat ----
+
+const REEDS = ["#a99a5c", "#9a8c50", "#b5a566", "#8b7c45"];
+
+// Bundles of papyrus tied together, long and low, with both ends curling up.
+export const reedBoat = () =>
+  hull({
+    from: -0.64,
+    to: 0.64,
+    steps: 16,
+    beam: (part) => 0.16 * Math.max(0.12, 1 - Math.abs(along(part)) ** 2.6),
+    foot: (part) => -0.05 + 0.26 * Math.abs(along(part)) ** 3.4,
+    rim: (part) => 0.08 + 0.25 * Math.abs(along(part)) ** 3.4,
+    planks: REEDS,
+    edge: REEDS[2],
+    deck: ["#a5965a", "#998a50"],
+    sink: 0.015,
+  });
 
 // ---- The people on board, simple enough to be seen only from far off ----
 

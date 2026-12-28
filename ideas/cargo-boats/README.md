@@ -31,7 +31,7 @@ Before the new boats:
   list is `LIGHT` in `src/rules/boats.js`.
 - **The boats** are in `src/art/sailing-boats.js`. Feluccas are all the small boats on the river, and also carry the soldiers
   and what the donkeys bring to the landings. The big cedar boats are the pharaoh's, and the quarry's when it sends stone.
-  Going south they sail with the north wind. Going north the sail is rolled up and the crew row.
+  Fishermen and ferries use reed boats. Going south the cedar boats sail with the north wind. Going north the sail is rolled up and the crew row.
 - **On the map:** donkeys with their load, boats tied up at Memphis, the boatyard, the wreck, and the divers beside it.
 
 ## Loading a boat, being tried out
