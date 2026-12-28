@@ -1,4 +1,4 @@
-// Every picture on the carved wall of the court menu. They are in public/court/.
+// Every picture on the carved wall of the court menu, and on the wall of a hungry year. They are in public/court/.
 
 const FIGURES = [
   "priest",
@@ -34,4 +34,9 @@ export const COURT_PICTURES = [
   ...FIGURES,
   ...TITLES.map((title) => "title-" + title),
   ...FIGURES.map((figure) => figure + "-bare"), // the same people without their paint, once you've seen them
+  // For the wall of a hungry year: a village woman, and a basket of grain when it's full, missing or cut away.
+  "villager",
+  "basket",
+  "basket-bare",
+  "basket-gone",
 ];

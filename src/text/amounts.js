@@ -7,6 +7,7 @@ const UNITS = {
   wine: { one: 50, n: "jars" },
   copper: { one: 10, n: "bars" },
 };
+export const SACKS_IN_GRAIN = UNITS.grain.one;
 const NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 export const unitOf = (thing) => UNITS[thing].n;
