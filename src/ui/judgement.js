@@ -12,11 +12,7 @@ const GOD_FACES = [...Array(42)]
     const hat = ["wig", "bald", "nemes", "queen", "hood", "short", "crownf"];
     const hat2 = hat[(index * 5 + ((index / 7) | 0)) % 7];
     return (
-      '<span style="--d:' +
-      (-(index * 2.37) % 11).toFixed(2) +
-      "s;--t:" +
-      (6 + ((index * 7) % 5)) +
-      's">' +
+      "<span>" +
       drawFace(
         {
           hat: hat2,

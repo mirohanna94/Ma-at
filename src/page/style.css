@@ -1589,23 +1589,7 @@ h1 {
 #gods .face {
   width: 100%;
   height: auto;
-  animation: turn var(--t) var(--d) infinite steps(1);
   filter: sepia(0.45) saturate(0.8);
-}
-@keyframes turn {
-  0%,
-  100% {
-    transform: scaleX(1);
-  }
-  38% {
-    transform: scaleX(-1);
-  }
-  71% {
-    transform: scaleX(1);
-  }
-  84% {
-    transform: scaleX(-1);
-  }
 }
 @media (max-width: 760px) {
   #hall {
