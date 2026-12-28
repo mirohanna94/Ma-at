@@ -23,24 +23,26 @@ serves that branch at the address above. So only merge into `main` what is ready
 
 ## Where things are
 
-| To change                     | Look in                 | It holds                                                                               |
-| ----------------------------- | ----------------------- | -------------------------------------------------------------------------------------- |
-| Words, names, cities, oaths   | `src/text/`             | Text and lists, almost no logic                                                        |
-| What can happen to the player | `src/events/`           | Events, scenes with the children, audiences, city visits, journeys, going out at night |
-| How the game works            | `src/rules/`            | Workers, seasons, factions, family, war, the river, the end of a reign                 |
-| Gods, priests and faith       | `src/gods/`             | How cities keep or lose their god, and the long scenes about it                        |
-| Where places are              | `src/map/`              | The river, cities, building sites and workplaces                                       |
-| How the map looks             | `src/art/`              | The 3D models, colours, water, fields and faces                                        |
-| How things move               | `src/movement/`         | People walking, boats, the barge, the camera                                           |
-| Growing up, and the lessons   | `src/text/childhood.js` | What your father teaches you. The lessons run in `src/ui/childhood.js`                 |
-| Buttons and screens           | `src/ui/`               | The top bar, dialogs, sheets, title wall, the weighing of the heart                    |
-| Senet and battles             | `src/senet/`            | The board, its rules and the opponent                                                  |
-| Enemies who march on Egypt    | `src/invasion/`         | The warning, the talks, the battle, and a city that is lost                            |
-| The Book of the Dead          | `src/ui/scroll.js`      | The papyrus you unroll. Its scenes are in `src/events/house-of-life.js`                |
-| Music and sounds              | `src/sound/`            | Tunes, instruments and small sounds                                                    |
-| The page itself               | `src/page/`             | The page, its styles, fonts and pictures                                               |
-| What is real and what isn’t   | `src/text/sebayt.js`    | The pages of the Sebayt, the book about the real Egypt. Shown by `src/ui/sebayt.js`    |
-| Carved wall pictures          | `src/text/walls.js`     | Which wall shows where. Pictures in `public/walls/`, made by `tools/carve-walls/`      |
+| To change                     | Look in                  | It holds                                                                               |
+| ----------------------------- | ------------------------ | -------------------------------------------------------------------------------------- |
+| Words, names, cities, oaths   | `src/text/`              | Text and lists, almost no logic                                                        |
+| What can happen to the player | `src/events/`            | Events, scenes with the children, audiences, city visits, journeys, going out at night |
+| How the game works            | `src/rules/`             | Workers, seasons, factions, family, war, the river, the end of a reign                 |
+| Gods, priests and faith       | `src/gods/`              | How cities keep or lose their god, and the long scenes about it                        |
+| Where places are              | `src/map/`               | The river, cities, building sites and workplaces                                       |
+| How the map looks             | `src/art/`               | The 3D models, colours, water, fields and faces                                        |
+| How things move               | `src/movement/`          | People walking, boats, the barge, the camera                                           |
+| What each job does to the map | `src/movement/jobs/`     | One file for each workplace: what every month of the work there looks like             |
+| What people call out          | `src/text/map-voices.js` | The words over people on the map. Who speaks is in `src/rules/map-voices.js`           |
+| Growing up, and the lessons   | `src/text/childhood.js`  | What your father teaches you. The lessons run in `src/ui/childhood.js`                 |
+| Buttons and screens           | `src/ui/`                | The top bar, dialogs, sheets, title wall, the weighing of the heart                    |
+| Senet and battles             | `src/senet/`             | The board, its rules and the opponent                                                  |
+| Enemies who march on Egypt    | `src/invasion/`          | The warning, the talks, the battle, and a city that is lost                            |
+| The Book of the Dead          | `src/ui/scroll.js`       | The papyrus you unroll. Its scenes are in `src/events/house-of-life.js`                |
+| Music and sounds              | `src/sound/`             | Tunes, instruments and small sounds                                                    |
+| The page itself               | `src/page/`              | The page, its styles, fonts and pictures                                               |
+| What is real and what isn’t   | `src/text/sebayt.js`     | The pages of the Sebayt, the book about the real Egypt. Shown by `src/ui/sebayt.js`    |
+| Carved wall pictures          | `src/text/walls.js`      | Which wall shows where. Pictures in `public/walls/`, made by `tools/carve-walls/`      |
 
 The first line of every file says what it is for.
 

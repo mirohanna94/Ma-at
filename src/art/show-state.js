@@ -3,29 +3,37 @@ import { channels } from "./channels.js";
 import { cityModels, placeDock, ruins } from "./city-models.js";
 import { showLand } from "./living-land.js";
 import { monumentGroup, monumentModel, monumentsShown, setMonumentsShown } from "./monuments.js";
-import { oldTempleStones } from "./old-temple.js";
 import { siteSpot } from "./spots.js";
 import { riverZ, SITE_SPOTS, WORK_SPOTS } from "../map/geography.js";
 import { puffAt } from "../movement/dust.js";
 import { state } from "../rules/state.js";
+import { monthNow, MONTHS } from "../rules/time.js";
+import { workResult } from "../rules/work.js";
 
 export let diggingCity = null;
 const CANAL_HOME = [...WORK_SPOTS.canals];
 export let buildingSpot = siteSpot("sphinx");
+
+// The walls rise a little each month, by the share of the season's work that should be done by now.
+function siteProgress() {
+  const { p, c } = state.site;
+  const thisSeason = state.at.site ? (workResult("site").v / 100) * c : 0;
+  return Math.min(Math.max(p, c * 0.98), p + (thisSeason * (monthNow() - 1)) / MONTHS);
+}
 
 export function showState(freshStart) {
   const game = state;
   const builtNow =
     game.built.map((building) => building.type + building.at).join() +
     "|" +
-    (game.site ? game.site.type + game.site.at + Math.round(game.site.p * 4) : "");
+    (game.site ? game.site.type + game.site.at + Math.round(siteProgress() * 4) : "");
   if (builtNow !== monumentsShown) {
     for (setMonumentsShown(builtNow); monumentGroup.children.length;) {
       monumentGroup.remove(monumentGroup.children[0]);
     }
     game.built
       .map((building) => [building.type, 1, building.at])
-      .concat(game.site ? [[game.site.type, game.site.p / game.site.c, game.site.at]] : [])
+      .concat(game.site ? [[game.site.type, siteProgress() / game.site.c, game.site.at]] : [])
       .forEach(([type, done, siteId]) => {
         const [spotX, spotZ] = siteSpot(siteId);
         const model = monumentModel(type, done);
@@ -81,6 +89,5 @@ export function showState(freshStart) {
       ruins[index].god.visible = !!city.left;
     }
   });
-  oldTempleStones.forEach((stone, index) => (stone.visible = index < game.old));
   showLand();
 }

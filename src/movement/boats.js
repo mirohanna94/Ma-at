@@ -35,7 +35,7 @@ export function animateRiverBoats(seconds, time) {
     const slope = riverZ(userData.x + 0.1) - riverZ(userData.x);
     boat.position.set(
       userData.x,
-      (season === 0 ? 0.02 : -0.1) + Math.sin(time * 1.5 + index) * 0.02 + (index % 3 === 2 ? 0 : 0.02),
+      (season === 0 ? 0.02 : -0.1) + Math.sin(time * 1.5 + index) * 0.02 + 0.02,
       acrossRiver,
     );
     boat.rotation.y = Math.atan2(userData.v > 0 ? 1 : -1, (userData.v > 0 ? 1 : -1) * slope * 10);
@@ -113,8 +113,8 @@ export function buildBoats() {
     },
   });
   riverBoats = [...Array(6)].map((item, index) => {
-    const mesh = addMesh(index % 3 === 2 ? models.canoe : models.felucca, paintedMaterial);
-    mesh.scale.setScalar(index % 3 === 2 ? 0.75 : 0.34);
+    const mesh = addMesh(models.felucca, paintedMaterial);
+    mesh.scale.setScalar(index % 3 === 2 ? 0.28 : 0.34);
     mesh.userData = {
       x: -20 + index * 20,
       v: (index % 2 ? 1 : -1) * (0.5 + index * 0.07),

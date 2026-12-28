@@ -5,6 +5,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
 import { dogShape } from "./animal-models.js";
+import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
@@ -51,6 +52,7 @@ const BUILDERS = {
   ...LINEN_BUILDERS,
   ...ACACIA_BUILDERS,
   ...ANGRY_CITY_MODELS,
+  ...JOB_MODELS,
   // One pass of the plough, a unit long.
   furrow: { parts: () => [box(1, 0.05, 0.046, BLACK_LAND, 0, 0, 0)], flat: true },
   stubble: {
@@ -369,6 +371,8 @@ const BORROWED = [
   "wheatGreen",
   "wheatRipe",
   "stall",
+  "wineJar",
+  "graniteBlock",
 ];
 
 const pools = {};

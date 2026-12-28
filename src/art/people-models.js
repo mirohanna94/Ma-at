@@ -337,6 +337,14 @@ const toolShapes = {
     cylinder(0.0085, 0.0085, 0.92, WOOD, 0, -0.4, 0, 6),
     placeShape(paint(new ConeGeometry(0.022, 0.11, 4), COPPER), 0, 0.57, 0),
   ]),
+  // Two curved arms and the string, held upright.
+  bow: mergeGeometries([
+    ...[-1, 1].flatMap((end) => [
+      placeShape(cylinder(0.009, 0.009, 0.17, WOOD, 0, -0.085, 0, 5), 0, end * 0.08, -0.008, end * -0.12),
+      placeShape(cylinder(0.008, 0.008, 0.17, WOOD, 0, -0.085, 0, 5), 0, end * 0.235, -0.045, end * -0.38),
+    ]),
+    cylinder(0.0025, 0.0025, 0.62, "#e8dcc0", 0, -0.31, -0.08, 3),
+  ]),
   shield: mergeGeometries([
     roundedShield(0.23, 0.37, 0.016, "#5b3a22", 0),
     roundedShield(0.205, 0.345, 0.016, "#eadcc0", 0.006),

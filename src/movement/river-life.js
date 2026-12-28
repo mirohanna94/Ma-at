@@ -12,6 +12,7 @@ import { animateDonkeyTrains } from "./donkey-trains.js";
 import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { animateDesertPlaces } from "./desert-life.js";
 import { animateFestivals } from "./festivals.js";
+import { animateJobs } from "./jobs/all-jobs.js";
 import { animateMetals } from "./metal-boats.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { animateLinen } from "./linen-makers.js";
@@ -53,6 +54,7 @@ export function animateRiverLife(seconds, time) {
   animatePapyrus(time);
   animateLinen(time);
   animateWoodcutters(time);
+  animateJobs(time);
   animatePlots(time, busy);
   animateBanks(time, busy);
   animateFishingBoats(time, busy);
