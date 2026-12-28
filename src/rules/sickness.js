@@ -9,19 +9,19 @@ import { fitWorkers } from "./work.js";
 const PLAGUES = {
   fields: [
     "the river sickness",
-    "The farmers are pissing blood, Pharaoh. It’s in the shallow water, and they stand in it all day. They’re still working. They’re just doing it slowly.",
+    "The farmers are pissing blood, Pharaoh. I think that it gets into them from the shallow water, because the ones who stand in it all day have it worst. They haven’t stopped working, but they have to sit down between one row and the next.",
   ],
   build: [
     "the stone cough",
-    "The builders are coughing. It’s the dust, or it’s the cold at night. They stop halfway up the ramp and sit down.",
+    "The builders are coughing, Pharaoh, and I can’t tell you whether it’s the dust in the day or the cold at night. They get halfway up the ramp with a stone, and then they have to put it down until they’ve got their breath back.",
   ],
   army: [
     "the camp fever",
-    "There’s fever in the barracks. It went from one tent to the next, in order, as if it were counting them.",
+    "There’s fever in the barracks, Pharaoh. It began in the tent nearest the well, and it’s gone to the next one every night since then, so I can tell you who’ll have it tomorrow, but I can’t stop it.",
   ],
   all: [
     "the spotted sickness",
-    "It’s the spots. It came up the river with the boats. I’ve only seen it once before, and I was small, and there were nine of us.",
+    "It’s the spotted sickness, Pharaoh, and it came up the river with the boats. I’ve only seen it once before, when I was a child. There were nine of us in the house when it came, and two when it left.",
   ],
 };
 
@@ -55,9 +55,9 @@ export function sicknessPasses() {
       mood: "afraid",
       text:
         PLAGUES[choice][1] +
-        " They’re doing about " +
+        " Until it passes, they’ll do about " +
         Math.round(state.sick.eff * 100) +
-        " parts in a hundred of what they did.",
+        " parts in a hundred of the work that they did before.",
       opts: [
         {
           t: "Feed them properly. Garlic, bread and beer, every day.",
@@ -70,7 +70,7 @@ export function sicknessPasses() {
             cheerEveryone(3);
             return answer(
               "pleased",
-              "It won’t cure them. But they’ll be sick on a full belly, and that’s half of being well.",
+              "It won’t cure them, but the ones who’ve been eating are the ones who get up again. I’ll have it carried to the houses, because some of them can’t walk as far as the store.",
             );
           },
         },
@@ -83,7 +83,7 @@ export function sicknessPasses() {
             cheerEveryone(4);
             return answer(
               "calm",
-              "Nobody’s ever let them do that. They didn’t know how to do it. Some of them went and stood by the work anyway.",
+              "Nobody has ever told them to rest before, and some of them didn’t believe it, so they went and stood beside the work in case it was a trick. I’ve sent their own foremen round to tell them to go home.",
             );
           },
         },
@@ -98,7 +98,10 @@ export function sicknessPasses() {
               note("A hundred people died of " + state.sick.n + ".", "bad");
             }
             recordDeed("worked");
-            return answer("hurt", "Yes, Pharaoh. I’ll tell them you said so. I won’t say how you said it.");
+            return answer(
+              "hurt",
+              "Yes, Pharaoh. I’ll tell them, but some of them won’t get up again, and I’d like you to know that before it happens and not afterwards.",
+            );
           },
         },
       ].filter((item) => !item.ok || item.ok()),

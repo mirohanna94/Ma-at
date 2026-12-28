@@ -4,51 +4,63 @@
 export const WIFE_SAYS = {
   ambitious: {
     legacy:
-      "I went to see it. You’re very tall. I told them to put me beside you on the next one, and not behind you.",
-    loot: "Good. {name} wasn’t using it. Is there any more?",
+      "I went to see it this morning, before the scaffolding came down, and they’ve made you very tall. I’ve told them that on the next one I’m to stand beside you, and not behind you with my hand on your arm.",
+    loot: "I think that you were right to do it. {name} has been dead for a long time and can’t have any use for gold, and we can. Is there any more of it inside?",
   },
   uneasy: {
-    legacy: "You cut {name} out to make room. One day somebody will need the room you’re in.",
-    loot: "I saw the carts go by. That was somebody’s for ever, you know.",
+    legacy:
+      "I know why you did it. But I stood there and watched them cut {name} out so that you’d fit, and I kept thinking that our grandchildren’s grandchildren will want a wall too.",
+    loot: "I saw the carts go by from my window, and I asked one of the drivers what he was carrying, and he said that it was {name}. I’ve been thinking about it ever since. Would you want to be on a cart?",
   },
 };
 
 export const PRIEST_SAYS = {
   grudge:
-    "{name} shut our storerooms, and stood on our floor in sandals. We’ll say the prayers, Pharaoh. We won’t say them loudly.",
+    "{name} shut our storerooms, Pharaoh, and walked across the god’s floor in sandals, and there are old priests here who still talk about it. We’ll say the prayers for that wall, because we have to, but nobody will be sorry to see it changed.",
   angry:
-    "We’ve fed {name} every morning, Pharaoh. We’ve said the name and put out the bread. Whose name do I say tomorrow?",
-  hiding: "What clean work, Pharaoh. I’m sure that {name} would understand.",
+    "We’ve put out bread for {name} every morning since the burial, Pharaoh, and we’ve read the name aloud from that wall, because that’s what was promised. Tomorrow morning I’ll be standing there with the bread in my hands. Whose name would you like me to say?",
+  hiding:
+    "The masons have done very clean work, Pharaoh. I did hear one or two of the priests say that it was a pity about {name}, but I told them that you must have had your reasons, and I’m sure that they’ll be satisfied with that.",
 };
 
 export const CHILD_ASKS = {
-  devout: "If nobody can read {name}’s name, how does the god know who to feed?",
+  devout: "If nobody can read {name}’s name any more, then how does the god know who the bread is for?",
   doubting:
-    "{name} was going to last for ever. It said so on the wall. So is it just something that people write?",
-  harsh: "Did it come off easily? {name}, I mean. I want to know how deep to cut mine.",
-  gentle: "I liked that wall. {name} had a kind face. Who’s going to look after yours?",
+    "It said on the wall that {name} would last for ever, and it didn’t say “unless somebody needs the wall”. So is it true when they write that, or is it only what people write?",
+  harsh:
+    "How long did it take them to get {name} off? I want to know, because when I have a wall, I’m going to have mine cut deeper than that.",
+  gentle:
+    "I liked that wall, because {name} had a kind face, and I used to say good morning to it. When you’re dead, who’s going to look after yours?",
 };
 
 export const CHILD_HEARS = {
   you: {
     ask: "You are. That’s what children are for.",
-    devout: "Every day? Even when it’s cold? ... All right. Every day.",
-    doubting: "You didn’t look after {name}’s.",
-    harsh: "I’ll put a guard on it. A big one.",
-    gentle: "I’ll be careful with it. I’ll use the soft brush.",
+    devout:
+      "Do I have to do it every day, even when it’s cold? I will, if that’s how it works. I only want to know so that I don’t forget one.",
+    doubting: "But {name} had children too, and they probably said that they would, and you still did it.",
+    harsh:
+      "I’ll put a guard on it, and another guard to watch the first one, and I’ll tell them that nobody’s allowed to touch it.",
+    gentle: "I’ll go and clean it myself, with the soft brush, so that the paint doesn’t come off your face.",
   },
   kind: {
     ask: "Whoever comes next. All I can do is hope that they’re kinder than I was.",
-    devout: "I’ll ask the god to send you a kind one.",
-    doubting: "That’s the first thing that anyone’s said about it that I believe.",
-    harsh: "Hoping isn’t a plan. You always say that.",
-    gentle: "You could still be kind. There are other walls.",
+    devout:
+      "I’ll ask the god to send you a kind one. I’ll ask every night, so that he doesn’t give it to somebody else.",
+    doubting:
+      "Everybody else told me that it was good for Egypt. I like your answer better, because I think that it’s true.",
+    harsh:
+      "But you always tell me that hoping isn’t a plan. If I were you, I’d do something about it now, while you can still give orders.",
+    gentle:
+      "You could still be kind about the other ones, though. There are lots of walls that you haven’t done anything to yet.",
   },
   stone: {
     ask: "It’s only stone. Do something with your life while you’re in it.",
-    devout: "It isn’t only stone. You know it isn’t. Why would you say that?",
-    doubting: "Then why did you want yours on it?",
-    harsh: "Good. Then I don’t have to be sorry about it.",
-    gentle: "It wasn’t only stone to {name}.",
+    devout:
+      "It isn’t only stone, and you know that it isn’t, because you told me so when we went to the tombs. Why would you say that now?",
+    doubting: "If it’s only stone, then why did you want your name on it?",
+    harsh:
+      "Then I don’t have to be sorry about it, and I can stop thinking about it. I didn’t like thinking about it.",
+    gentle: "I don’t think that it was only stone to {name}.",
   },
 };
