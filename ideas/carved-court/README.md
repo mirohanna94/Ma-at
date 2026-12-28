@@ -2,7 +2,7 @@
 
 Asked for on 2026-12-28: the court menu should look like a stone carving, with the different people on it to choose from.
 
-## Built on a branch, waiting for a verdict
+## In the game since 2026-12-28
 
 - The menu is one stone wall, the same stone as the main menu. Everybody stands on a ground line, in rows as in a tomb:
   those who govern first, then those who serve the palace, and the family last. The rows are always even
@@ -18,11 +18,9 @@ Asked for on 2026-12-28: the court menu should look like a stone carving, with t
 
 The code is in `src/ui/court-wall.js` and `src/text/court-wall.js`.
 
-The wall has been liked, but not yet put in the live game.
-
 ## The faces in the dialogs, carved as well
 
-Built on the same branch, waiting for a verdict. `one-face-five-moods.jpg` was the first try, and `faces-in-stone.jpg` is
+In the game since the same day. `one-face-five-moods.jpg` was the first try, and `faces-in-stone.jpg` is
 how they look now.
 
 - The paint stays on, because the player reads people by their faces. The carving is a filter over the drawing, so it works
