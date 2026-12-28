@@ -381,7 +381,7 @@ export function createBarge(options) {
       x1: spot2.x,
       d1: spot2.d,
       t: 0,
-      dur: longest || 2.6 + Math.abs(spot2.x - status.x) * 0.05,
+      dur: longest || 2.6 + Math.abs(spot2.x - status.x) * 0.07,
     };
     placed = true;
     return trip.dur;

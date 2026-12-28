@@ -53,6 +53,10 @@ export function animateBarge(seconds) {
     if (atHome && !barge.moving && Math.abs(barge.st.x - PALACE_QUAY_X) > 1) {
       barge.sailTo(PALACE_QUAY_X, -1, 9);
     }
+    // A saved game can start with the pharaoh away at a city.
+    if (!atHome && !barge.moving && Math.abs(barge.st.x - spot.x) > 1) {
+      barge.snap(spot.x, spot.z > riverZ(spot.x) ? 1 : -1);
+    }
   } else if (atHome) {
     barge.snap(PALACE_QUAY_X, -1);
   } else {

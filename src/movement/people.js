@@ -6,8 +6,10 @@ import { lerp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { state } from "../rules/state.js";
-import { jobPose, walkPose } from "./poses.js";
-import { drawPerson, finishPeople, roomForMore, startPeople } from "./skeleton.js";
+import { facingBarge, watchAmount, watchingPose } from "./barge-watchers.js";
+import { turnBetween } from "./noticing.js";
+import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
+import { drawPerson, drawThing, finishPeople, roomForMore, startPeople } from "./skeleton.js";
 
 export const PERSON_SIZE = 1.18;
 const walkers = [];
@@ -172,6 +174,9 @@ export function animateWalkers(seconds, time) {
         const wading = Math.abs(walker.z - riverZ(walker.x)) < riverHalfWidth(walker.x) + 0.2;
         const work = workOf(place, j, season);
         const beat = time * 3 + walkerCount * 1.7;
+        const watching = walking ? 0 : watchAmount(walker, seconds, walkerCount);
+        // Carriers stand still while they watch, and then go on from there.
+        walker.pace = (walker.pace ?? walkerCount * 1.7) + (watching ? 0 : seconds * 0.75);
         let x = walker.x;
         let facing = goalTurn;
         let pose;
@@ -179,7 +184,7 @@ export function animateWalkers(seconds, time) {
           facing = Math.atan2(dx, dz);
           pose = walkPose(time * 13 + walkerCount * 1.7, 1, work.carries || TOOL_ON_THE_ROAD[work]);
         } else if (work.carries) {
-          const pace = time * 0.75 + walkerCount * 1.7;
+          const pace = walker.pace;
           const speed = Math.cos(pace);
           const travelled = Math.sin(pace) * PACE_LENGTH;
           x += travelled;
@@ -193,9 +198,29 @@ export function animateWalkers(seconds, time) {
         } else {
           pose = jobPose(work, place === "barracks" ? time : beat);
         }
+        const size = PERSON_SIZE * (0.96 + 0.08 * ((walkerCount * 0.37) % 1));
+        if (watching) {
+          // The stone they were working on stays where it is while they turn.
+          const left = groundThing(pose);
+          if (left) {
+            stamp.position.set(x, 0.07, walker.z);
+            stamp.rotation.set(0, facing, 0);
+            stamp.scale.setScalar(size);
+            stamp.updateMatrix();
+            drawThing(stamp.matrix, left);
+          }
+          pose = watchPose(
+            pose,
+            watchingPose(place === "barracks" ? 0 : walkerCount),
+            beat,
+            watching,
+            work.carries || TOOL_ON_THE_ROAD[work],
+          );
+          facing = turnBetween(facing, facingBarge(x, walker.z), watching);
+        }
         stamp.position.set(x, 0.07 + walker.h - (wading && walking ? 0.14 : 0), walker.z);
         stamp.rotation.set(0, facing, 0);
-        stamp.scale.setScalar(PERSON_SIZE * (0.96 + 0.08 * ((walkerCount * 0.37) % 1)));
+        stamp.scale.setScalar(size);
         stamp.updateMatrix();
         drawPerson(stamp.matrix, pose, place === "barracks" ? "bobbedHair" : hairOf(walkerCount));
       }
