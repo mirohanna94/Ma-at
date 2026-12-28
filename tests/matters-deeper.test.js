@@ -21,6 +21,9 @@ const TRUTHS = {
   short: ["measure", "crew", "captain", "sender"],
   will: ["neglected", "lied", "forged", "proud"],
   favour: ["useless", "gifted", "unwilling", "planted"],
+  oracle: ["did", "paid", "stumbled", "told"],
+  husband: ["himself", "stranger", "forgotten", "friend"],
+  runaway: ["beaten", "love", "stole", "saw"],
 };
 const BRAVE_DOUBTER = [0, 1, 3, 1, 1];
 const TIMID_BELIEVER = [3, 1, 0, 1, 1];
@@ -224,7 +227,7 @@ test("reminded, somebody who lied to you once may not manage it twice", () => {
     const { matter } = comesBack("short", "captain", "forgive", tr);
     const matterKind = matter.kind;
     const { role } = matter.familiar;
-    matter.truth = { short: "captain", will: "neglected", quarrel: role }[matterKind];
+    matter.truth = { short: "captain", will: "neglected", quarrel: role, oracle: "paid" }[matterKind];
     if (matterKind === "quarrel") {
       matter.truth = role === "caller" ? "other" : "caller"; // so that they're the one lying
     }
