@@ -30,7 +30,7 @@ export function handsAt(place) {
 }
 
 export function shortHandedText() {
-  return `One hundred here has lost ${state.short} people, and does ${state.short}% less`;
+  return `One hundred here is ${state.short} people short, and does ${state.short}% less`;
 }
 
 export function workersAtHome() {

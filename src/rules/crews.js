@@ -68,6 +68,14 @@ export function crewsPassSeason(worked) {
   }
 }
 
+// Children who come of age bring a little skill along, or take some away if nobody could teach them. Only a crew that has
+// been working can be changed.
+export function teachCrew(place, seasons) {
+  if (seasons && crewAt(place).practice) {
+    setPractice(place, crewAt(place).practice + seasons);
+  }
+}
+
 export function crewLosesPeople(place, dead) {
   const { practice, hands } = crewAt(place);
   if (practice && hands) {

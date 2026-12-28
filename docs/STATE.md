@@ -27,6 +27,7 @@ people's games. Many are short. This is what they mean.
 | `shortAt`, `diedAt`               | Where the short-handed hundred worked, and the last turn anybody died. Missing in older saves                      |
 | `crews`                           | For `quarry` and `site`: `practice` (seasons), `hands` (hundreds) and `turn` (last worked). Missing in older saves |
 | `levy`                            | The crew the commander is taking to war, while you plan it. In `away.levy` once they march                         |
+| `cities[].young`                  | One number for each year of children growing up in a city: how well they are doing. Missing in older saves         |
 
 A building in `built` has `type`, `at`, `king` and `r` (whose name is on it, and the reign it was built in). These may be
 missing: `cut` if the name on it replaced another, `over` if a later king carved a scene over the first, `restored` if

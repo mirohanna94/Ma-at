@@ -79,11 +79,14 @@ Under a pharaoh who follows random advisers, crews reach skilled but seldom elit
 ## Proposed: children and hunger, by city
 
 - Children learn the trade of the city they grow up in: stone at Aswan, building at Memphis, farming in the farm towns. A fed
-  and safe city raises more of them, and they join the workforce years later. Details not decided.
-- Time spent with children on a city visit changes what they learn: trades at the workshops, scribes at the school or temple
-  library.
-- There is still one royal store of grain. When it runs short you choose which part of the country goes without: the Delta,
-  the middle or the south. Only those cities suffer and remember it.
+  and safe city raises more of them, and they join the workforce years later. **First city built:** Elephantine, whose
+  children feed the Aswan quarry (`src/rules/children.js`). Four years after they are born, 20 of them start work. It is up
+  to 40 if the city was happy, and none if it went hungry. Good years add to the crew's skill, bad years take some away.
+- Time spent with children on a city visit counts like three good seasons for them (`teachChildren`). The visit itself is on
+  pull request 7. Teaching scribes does nothing yet.
+- There is still one royal store of grain. When it runs short you could choose which part of the country goes without.
+- The three fields are the same today, except for their size. Proposed: the Delta grows most but drowns in a high flood, the
+  south suffers least from a low one, and the middle is steady. Each feeds its own cities before the royal store.
 
 ## Proposed: workers
 

@@ -12,6 +12,7 @@ import { catPassesSeason } from "./cat.js";
 import { crewsPassSeason } from "./crews.js";
 import { childrenGrowUp } from "./deaths.js";
 import { deathsThisYear } from "./characters.js";
+import { childrenPassSeason } from "./children.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
 import { FACTIONS } from "./factions.js";
@@ -174,6 +175,7 @@ export function passSeason() {
   crewsPassSeason(state.last[state.season]);
   desertTakesItsShare(state.last[state.season].mine);
   childrenGrowUp(stoneUsed > 0);
+  childrenPassSeason(stoneUsed > 0);
   tasterPassesSeason();
   staffPassSeason();
   godsPassSeason();

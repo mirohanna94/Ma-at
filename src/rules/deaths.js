@@ -30,6 +30,14 @@ export function peopleDie(dead, place = null) {
   return before - alive;
 }
 
+// New people join: they fill the gaps first, and then start a new hundred, which is short until it fills up.
+export function peopleJoin(number) {
+  const everyone = headcount() + number;
+  state.people = Math.ceil(everyone / 100);
+  state.short = state.people * 100 - everyone;
+  fitWorkers();
+}
+
 // In a season when nobody died and nobody went hungry, children grow up and fill the gaps.
 export function childrenGrowUp(hungry) {
   if (state.short && !hungry && state.diedAt !== state.turn) {
