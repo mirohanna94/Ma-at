@@ -7,6 +7,7 @@ import {
   drum,
   echo,
   flute,
+  frameDrum,
   horn,
   music,
   noteHz,
@@ -292,11 +293,12 @@ function hymnVolume(hymn, at) {
   );
 }
 
-// One note of a tune, on whichever instrument carries this round. The lyre is a lower, darker harp.
+// One note of a tune, on whichever instrument carries this round. The flute sings above the harp's range, with only a
+// faint harp under it, so it is heard on small speakers. The lyre is a lower, darker harp.
 function playLead(lead, noteName, at, length, loudness) {
   if (lead === "flute") {
-    flute(noteHz(noteName), at, length, 0.055 * loudness);
-    pluck(noteHz(noteName, -1), at, 0.2 * loudness);
+    flute(noteHz(noteName, 1), at, length, 0.13 * loudness, 0.5);
+    pluck(noteHz(noteName, -1), at, 0.07 * loudness);
   } else if (lead === "lyre") {
     pluck(noteHz(noteName, -1), at, 0.29 * loudness, 0.45);
     pluck(noteHz(noteName), at + 0.015, 0.07 * loudness, 0.7);
@@ -346,8 +348,7 @@ function schedule() {
         } else if (hymn2.s.lead) {
           playLead(hymn2.s.lead[hymn2.pass % hymn2.s.lead.length], noteName, where, noteLength, loudness);
         } else if (hymn2.pass % 2 || hymn2.k === "trisagion") {
-          flute(noteHz(noteName), where, noteLength, 0.055 * loudness);
-          pluck(noteHz(noteName, -1), where, 0.2 * loudness);
+          playLead("flute", noteName, where, noteLength, loudness);
         } else {
           pluck(noteHz(noteName), where, 0.42 * loudness, 0.6);
           if (mood === "flood") {
@@ -383,7 +384,7 @@ function schedule() {
               clap(at + beatLength, 0.04);
             } else if (hymn2.s.drum && mood !== "hall") {
               const strong = nextWhole % 4 === 0;
-              drum(at, (strong ? 0.13 : 0.05) * hymnVolume(hymn2, at), strong ? 80 : 130);
+              frameDrum(at, (strong ? 0.34 : 0.17) * hymnVolume(hymn2, at), strong);
             }
             if (mood === "hall" && nextWhole % 8 === 0) {
               drum(at, 0.4, 48);

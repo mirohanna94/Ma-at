@@ -80,7 +80,7 @@ const PSALM = `
   A2 F1.5 E0.5 | F2 E2 | A2 F2 | E1 D1 E1 F1 | F2 E1 D1 | F1 F0.5 E0.5 F2 | E4`;
 
 // home is the low harp's note, and turn its note in every fourth bar when that is not G. e is the seconds in an eighth
-// note, and x how many times the tune goes round. lead says who carries each round, and drum adds a soft frame drum for
+// note, and x how many times the tune goes round. lead says who carries each round, and drum adds a frame drum for
 // the walking tunes.
 export const CAIRO_HYMNS = {
   tenti: { t: read(TENTI, FROM_B_FLAT_TO_C), home: "C", e: 0.36, x: 3, lead: ["flute", "harp", "flute"] },
