@@ -2,7 +2,7 @@
 // copper becomes weapons. Some of it can go missing on the way. Who is good at it is in workshops.js.
 //
 // Raw gold that nobody refines comes straight to the palace, as it always has. Copper that nobody works waits at the river.
-import { CITY_SPOTS } from "../map/geography.js";
+import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
 import { COPPER_TRACK, MINE_TRACK } from "../map/desert-spots.js";
 import { note, queueScene, recordDeed, shiftBond } from "./chronicle.js";
 import { cityName, crewsOf, FULL_CREW } from "./city-crews.js";
@@ -12,7 +12,8 @@ import { withQuestions } from "./questions.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
-import { practise, SHOPS, shopSkill } from "./workshops.js";
+import { papyrusArrives, storesAreCounted } from "./papyrus.js";
+import { METAL_SHOPS as SHOPS, practise, shopSkill } from "./workshops.js";
 import { CITIES } from "../text/cities.js";
 import {
   ARMED,
@@ -98,8 +99,15 @@ export function weaponsAfterBattle(won) {
   }
 }
 
-function sendLoad(metal, amount, to, from = LANDINGS[metal]) {
-  const months = Math.abs(CITY_SPOTS[to].x - from) > FAR ? 2 : 1;
+export const TO_THE_PALACE = "palace";
+export const goalOf = ({ to }) => (to === TO_THE_PALACE ? PALACE_QUAY_X : CITY_SPOTS[to].x);
+
+// Papyrus sets out from a city, and metal from where the track to its mine reaches the river.
+export function sendLoad(metal, amount, to, fromCity) {
+  sendFrom(metal, amount, to, fromCity === undefined ? LANDINGS[metal] : CITY_SPOTS[fromCity].x);
+}
+function sendFrom(metal, amount, to, from) {
+  const months = Math.abs(goalOf({ to }) - from) > FAR ? 2 : 1;
   metals().loads.push({ id: ++metals().id, metal, n: round(amount), to, from, months, of: months });
 }
 
@@ -137,6 +145,10 @@ function whoStoleFrom(load) {
 }
 
 function arrives(load) {
+  if (load.metal === "papyrus") {
+    papyrusArrives(load);
+    return;
+  }
   const store = (metals().store[load.to] ??= { gold: 0, copper: 0 });
   const raid =
     load.metal === "copper" &&
@@ -148,6 +160,11 @@ function arrives(load) {
     const facts = { metal: load.metal, to: load.to, thief: thief ?? null, lost, left: load.n };
     load.n = round(load.n - lost);
     facts.came = load.n;
+    // With nobody to write down what went on board, nobody knows that some of it is gone.
+    if (!storesAreCounted()) {
+      store[load.metal] = round(store[load.metal] + load.n);
+      return;
+    }
     note(
       fill(METAL_NOTES[raid ? "raided" : "stolen"], {
         ...facts,
@@ -221,7 +238,7 @@ export function metalsPassSeason(dug) {
   for (const city in copper.each) {
     sendLoad("copper", copper.each[city], +city);
   }
-  if (metals().guard && metals().loads.length) {
+  if (metals().guard && metals().loads.some((load) => load.metal !== "papyrus")) {
     state.grain = Math.max(0, state.grain - WAGES);
   }
   if (dug.copper && metals().herders === "paid") {
@@ -255,7 +272,7 @@ function workMetal(crew, shop, metal, store, arms) {
 }
 
 // Part of a gold is kept back until it makes a whole one, as at the mine.
-function bringGold(amount) {
+export function bringGold(amount) {
   const total = Math.round(((state.dust || 0) + amount) * 100) / 100;
   state.gold += Math.floor(total);
   state.dust = Math.round((total % 1) * 100) / 100;
@@ -275,7 +292,7 @@ function sendOnWhatIsLeft(store) {
       const { each, left } = share("copper", here.copper);
       here.copper = round(left);
       for (const goal in each) {
-        sendLoad("copper", each[goal], +goal, CITY_SPOTS[city].x);
+        sendLoad("copper", each[goal], +goal, +city);
       }
     }
   }

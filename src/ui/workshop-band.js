@@ -1,4 +1,4 @@
-// The specialists' part of the workers' wall: crews who refine gold or make weapons in their own city. They stay there
+// The specialists' part of the workers' wall: crews who refine gold, make weapons or make papyrus in their own city. They stay there
 // until the pharaoh takes them out, so they are kept apart from the season's orders.
 import { byId, make } from "../lib/dom.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
@@ -12,9 +12,11 @@ import {
   shopMakes,
   weapons,
 } from "../rules/metals.js";
+import { papyrusMade, papyrusOnTheWay, seasonsOfPapyrus } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { isShop, SHOPS, shopSkill } from "../rules/workshops.js";
 import { amountOf, unitOf } from "../text/amounts.js";
+import { PAPYRUS_SHOP } from "../text/papyrus.js";
 import { CRAFT_SKILL, SHOPS as WORDS, WHEN } from "../text/metals.js";
 
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
@@ -41,6 +43,9 @@ export function showWorkshops(pocket, carved) {
 
 // Where the metal is, and what will come of it.
 export function shopLines(shop) {
+  if (shop === "scrolls") {
+    return papyrusLines();
+  }
   const metal = SHOPS[shop];
   const crews = crewsOf(shop);
   const line = (text, kind = "") => make("small", kind, text);
@@ -83,6 +88,22 @@ export function shopLines(shop) {
   return lines;
 }
 
-// How good a crew is at the metal it works now.
+function papyrusLines() {
+  const line = (text, kind = "") => make("small", kind, text);
+  const crews = crewsOf("scrolls");
+  const seasons = seasonsOfPapyrus();
+  const made = crews.reduce((sum, crew) => sum + papyrusMade(crew), 0);
+  return [
+    ...(crews.length ? [] : [line(PAPYRUS_SHOP.empty)]),
+    line(fill(PAPYRUS_SHOP.left[Math.min(2, seasons)], { seasons }), seasons ? "" : "cost"),
+    ...papyrusOnTheWay().map((load) =>
+      line(fill(PAPYRUS_SHOP.coming, { things: inRolls(load.n), when: WHEN[load.months] })),
+    ),
+    ...(made ? [line(fill(PAPYRUS_SHOP.gain, { things: inRolls(made) }), "gain")] : []),
+  ];
+}
+const inRolls = (amount) => `${amountOf("papyrus", amount)} ${unitOf("papyrus")}`;
+
+// How good a crew is at the trade it works at now.
 export const craftText = (crew) =>
   isShop(crew.place) ? CRAFT_SKILL[crew.place][shopSkill(crew, crew.place)] : "";

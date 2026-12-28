@@ -11,6 +11,7 @@ import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { MONTHS } from "../rules/time.js";
 import { workAt } from "./river-clock.js";
+import { papyrusStandsOn } from "./papyrus-makers.js";
 import { drawAtWork, drawWalking, landShows, peopleShow } from "./river-people.js";
 
 const FURROWS = 16;
@@ -213,7 +214,7 @@ function carrySheaf(from, to, number, age) {
 
 export function animatePlots(time, busy) {
   PLOTS.forEach((plot, index) => {
-    if (!landShows(plot.x) || !plotIsWorked(plot, busy)) {
+    if (!landShows(plot.x) || !plotIsWorked(plot, busy) || papyrusStandsOn(plot.x, plot.side)) {
       return;
     }
     const work = workAt(plot.x);

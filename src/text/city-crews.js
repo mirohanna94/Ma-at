@@ -61,7 +61,7 @@ export const CREW_TRADES = {
   hrm: [
     {
       n: "papyrus makers",
-      best: [],
+      best: ["scrolls"],
       good: [],
       counts: 1,
       home: { grain: 0.75 },
@@ -70,7 +70,7 @@ export const CREW_TRADES = {
         gives: { gold: 1 },
         text: "A captain from the coast bought every roll of papyrus that Hermopolis had. The town has sent you {things} as your part of it.",
       },
-      note: "They write down who ate what, so any job they join needs less grain",
+      note: "Best at making papyrus. They also write down who ate what, so any job they join needs less grain",
     },
   ],
   wst: [
@@ -104,7 +104,7 @@ export const CREW_TRADES = {
     {
       n: "weavers",
       best: [],
-      good: ["quarry"],
+      good: ["quarry", "scrolls"],
       weaves: 1,
       home: { gold: 0.1 },
       homeNote: "At home they weave linen, and they sell most of it after the harvest",
@@ -186,6 +186,8 @@ export const FOREMAN_SAYS = {
       "They’re {trade}, Pharaoh, and you want them to melt gold. We’ll be careful with it. I can’t promise that none of it will go up with the smoke, at least until they’ve learned what they’re looking at.",
     smithy:
       "We’ll build a fire and see what comes out of it, Pharaoh. My people are {trade}, so I wouldn’t like to stand behind the first spear that they make. Give them a few years, and it may be different.",
+    scrolls:
+      "They’re {trade}, Pharaoh, and none of us has ever made papyrus. I’m told that the reeds have to be cut green and pressed the same day, so we’ll try it. I’d ask your scribes to be patient with us, because the first sheets are going to have holes in them.",
     mine: "My people have never lived without the river beside them, Pharaoh. They’re {trade}. They’ll go, because you’ve asked them to, but I’d like you to know what it is that you’ve asked.",
   },
   unhappy:

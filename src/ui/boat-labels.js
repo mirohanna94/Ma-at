@@ -1,4 +1,4 @@
-// What each metal boat carries and where it's going, written above it on the map.
+// What each boat of metal or papyrus carries and where it's going, written above it on the map.
 import { byId, make } from "../lib/dom.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { metalBoats } from "../movement/metal-boats.js";
@@ -22,7 +22,7 @@ export function positionBoatLabels() {
       return;
     }
     const { x, z, metal, amount, to } = boat;
-    const text = `${amountOf(metal, amount)} ${unitOf(metal)} of ${metal} for ${CITIES[to].n}`;
+    const text = `${amountOf(metal, amount)} ${unitOf(metal)} of ${metal} for ${CITIES[to]?.n ?? "the palace"}`;
     if (label.textContent !== text) {
       label.textContent = text;
     }

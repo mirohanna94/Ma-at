@@ -185,6 +185,32 @@ export const PAGES = [
     from: [wiki("Deben_(unit)", "Deben")],
   },
   {
+    id: "papyrus",
+    part: "people",
+    t: "Papyrus and the people who count",
+    opens: /\bpapyrus\b/i,
+    wall: "scribes-old",
+    real: "Papyrus was made from reeds that were cut while they were green. The inside of the stalk was sliced into strips, one layer was laid across another, and the sheet was pressed and dried. Sheets were pasted into rolls, often of twenty. It was dear, so pupils and scribes used broken pots and flakes of stone for small things. Around the time of this game, a story tells of five hundred rolls sent to the prince of Byblos as part of the price of cedar. And a papyrus in Turin accuses the captain of a grain boat of stealing about 5,000 sacks over nearly ten years.",
+    guess:
+      "Nobody knows exactly how the Egyptians pressed and dried their sheets. A Roman, Pliny, wrote that it was done in the sun, but he lived more than a thousand years after this game begins.",
+    made: "Hermopolis as the best place for it is ours. It was the city of Thoth, the god of scribes, but the reeds grew in many places. So are the amounts that your scribes use, the number of rolls that a crew can make, and the thefts at your own stores.",
+    from: [
+      {
+        t: "The Met, “Papyrus Making in Egypt”",
+        u: "https://www.metmuseum.org/en/essays/papyrus-making-in-egypt",
+      },
+      {
+        t: "World History Encyclopedia, “Egyptian Papyrus”",
+        u: "https://www.worldhistory.org/Egyptian_Papyrus/",
+      },
+      { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
+      {
+        t: "Museo Egizio, the Indictment Papyrus",
+        u: "https://collezionepapiri.museoegizio.it/en-GB/document/430",
+      },
+    ],
+  },
+  {
     id: "medjay",
     part: "people",
     t: "The Medjay",

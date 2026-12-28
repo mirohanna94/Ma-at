@@ -9,6 +9,7 @@ import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { animateDesertPlaces } from "./desert-life.js";
 import { animateFestivals } from "./festivals.js";
 import { animateMetals } from "./metal-boats.js";
+import { animatePapyrus, papyrusStandsOn } from "./papyrus-makers.js";
 import { animateSky } from "./sky.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
@@ -41,12 +42,14 @@ export function animateRiverLife(seconds, time) {
   passRiverTime(seconds);
   startRiverPeople(seconds);
   startThings();
+  animatePapyrus(time);
   animatePlots(time, busy);
   animateBanks(time, busy);
   animateFishingBoats(time, busy);
   const taken = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
   const dangers = dangerousPlaces();
   const keptClear = ({ x, side }) =>
+    papyrusStandsOn(x, side) ||
     dangers.some((danger) => Math.abs(danger - x) < DANGER) ||
     taken.some(({ at }) => SITE_SPOTS[at].s === side && Math.abs(SITE_SPOTS[at].x - x) < 3.2);
   animateYards(time, busy, keptClear);

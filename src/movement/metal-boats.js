@@ -1,15 +1,16 @@
-// The boats that carry gold and copper bars to the cities that work them, and the smoke of the furnaces.
+// The boats that carry gold and copper bars to the cities that work them, and papyrus to the palace. And the smoke of the
+// furnaces.
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { showCopperMine } from "../art/workplaces.js";
 import { clamp } from "../lib/maths.js";
-import { CITY_SPOTS, riverZ, workSpot } from "../map/geography.js";
+import { riverZ, workSpot } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { crewsInShops } from "../rules/city-crews.js";
-import { copperFound, loadsOnTheRiver, metalIn } from "../rules/metals.js";
+import { copperFound, goalOf, loadsOnTheRiver, metalIn } from "../rules/metals.js";
 import { state } from "../rules/state.js";
-import { SHOPS } from "../rules/workshops.js";
+import { METAL_SHOPS } from "../rules/workshops.js";
 import { smokeOf } from "./desert-life.js";
 import { landShows, waterTop } from "./river-people.js";
 
@@ -17,6 +18,7 @@ const SPEED = 5; // when a month has passed, the boat catches up with where it o
 const A_MONTH = 40; // seconds that it takes to drift most of a month's way while the pharaoh looks on
 const SIZE = 0.3;
 const DECK = 0.44;
+const CARGO = { gold: "goldBar", copper: "copperBar", papyrus: "papyrusRolls" };
 
 let boats = new Map(); // load id → { x, goal, from, metal, bars, age, months }
 let game = null;
@@ -25,7 +27,7 @@ const hulls = [];
 function follow(load) {
   let boat = boats.get(load.id);
   if (!boat) {
-    boat = { from: load.from, goal: CITY_SPOTS[load.to].x, metal: load.metal, age: 0, months: load.months };
+    boat = { from: load.from, goal: goalOf(load), metal: load.metal, age: 0, months: load.months };
     boat.x = load.from + (boat.goal - load.from) * ((load.of - load.months) / load.of);
     Object.assign(boat, { amount: load.n, to: load.to });
     boat.bars = clamp(Math.round(load.n * 1.5), 1, 9);
@@ -60,12 +62,12 @@ function sail(boat, seconds, time, number) {
   hull.rotation.y = Math.atan2(way, way * slope * 10);
   for (let i = 0; i < boat.bars; i++) {
     putThing(
-      boat.metal === "gold" ? "goldBar" : "copperBar",
+      CARGO[boat.metal],
       x + way * (0.42 - (i % 3) * 0.16),
       y + DECK + Math.floor(i / 3) * 0.1,
       z,
       Math.PI / 2,
-      2.2,
+      boat.metal === "papyrus" ? 1.1 : 2.2,
     );
   }
 }
@@ -101,9 +103,9 @@ export function animateMetals(seconds, time) {
     smokeOf(x - 2.6, z + 0.1, time + 4, 0.9);
   }
   // A city's fires are lit when there's metal to work.
-  for (const crew of crewsInShops()) {
+  for (const crew of crewsInShops().filter(({ place }) => METAL_SHOPS[place])) {
     const { x, z } = cityModels[crew.city];
-    const metal = SHOPS[crew.place];
+    const metal = METAL_SHOPS[crew.place];
     const busy =
       metalIn(crew.city, metal) || loads.some((load) => load.metal === metal && load.to === crew.city);
     if (x !== undefined && busy) {
