@@ -11,6 +11,8 @@ import { moveCamera } from "./camera.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
 import { animateFarmers, animateTownsfolk } from "./land-people.js";
+import { animateRiverLife } from "./river-life.js";
+import { animateSettlements } from "./settlement-people.js";
 import { animateHeldPeople, animateWalkers, finishCrowd, startCrowd } from "./people.js";
 
 export let frameCount = 0;
@@ -33,6 +35,8 @@ export function drawFrame(seconds) {
   animateCities(seconds, time);
   animateFarmers(time);
   animateTownsfolk(time);
+  animateSettlements(time);
+  animateRiverLife(seconds, time);
   finishCrowd();
   animateRiverBoats(seconds, time);
   animateBarge(seconds);

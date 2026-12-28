@@ -778,6 +778,27 @@ h1 {
     0 0 5px #f3cf93,
     0 0 2px #f3cf93;
 }
+.settlement {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 1px 8px 2px;
+  border-radius: 9px;
+  color: #4a2d1a;
+  background: #f6dfadd9;
+}
+.settlement.small {
+  background: #f6dfad8c;
+}
+#tags.far .settlement {
+  font-size: 12px;
+  padding: 0 6px 1px;
+}
 .city.hate {
   color: #a32a16;
 }

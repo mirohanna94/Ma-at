@@ -2,16 +2,18 @@
 import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { workSpot } from "../map/geography.js";
+import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth, view } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
+import { settlements } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
 import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
 import { siteMarks } from "./choose-site.js";
 import { farView, refreshFarView } from "./far-view.js";
 import { positionLandNews } from "./land-news.js";
-import { cityTags, placeTags } from "./map-tags.js";
+import { cityTags, placeTags, settlementTags } from "./map-tags.js";
 
 export function positionLabels() {
   refreshFarView();
@@ -52,6 +54,7 @@ export function positionLabels() {
         ? "hidden"
         : "";
   });
+  positionSettlementTags();
   for (const place in placeTags) {
     if (placeTags[place].hidden) {
       continue;
@@ -64,5 +67,41 @@ export function positionLabels() {
       onScreen < -halfWidth || onScreen > screenWidth + halfWidth || top < 70 || top > screenHeight - 60
         ? "hidden"
         : "";
+  }
+}
+
+const boxOf = (tag, left, top) => ({ left, top, width: tag.offsetWidth, height: tag.offsetHeight });
+const overlap = (one, other) =>
+  Math.abs(one.left - other.left) < (one.width + other.width) / 2 - 6 &&
+  Math.abs(one.top - other.top) < (one.height + other.height) / 2 - 5;
+
+// The names of the smaller towns. They give way to the names of the cities where there isn't room for both.
+function positionSettlementTags() {
+  const towns = state?.land?.settlements ?? {};
+  const taken = [];
+  for (const tag of cityTags) {
+    if (tag.style.visibility !== "hidden") {
+      const place = tag.getBoundingClientRect();
+      taken.push(boxOf(tag, place.left + place.width / 2, place.top + place.height / 2));
+    }
+  }
+  for (const id in settlementTags) {
+    const tag = settlementTags[id];
+    tag.hidden = !(towns[id]?.size > 0);
+    if (tag.hidden) {
+      continue;
+    }
+    const { x, z, side } = SETTLEMENT_SPOTS[id];
+    // The name stands on the side towards the river, where it is least likely to be off the screen.
+    const [left, middle] = screenAt({ x, y: 0, z: side > 0 ? z - 1 : z + 2.4 }, side > 0 ? 1.5 : 0);
+    const here = boxOf(tag, left, middle);
+    const inside = left > -60 && left < screenWidth + 60 && middle > 70 && middle < screenHeight - 60;
+    const fits = inside && !taken.some((other) => overlap(here, other));
+    tag.style.transform = `translate(-50%,-50%) translate(${left}px,${middle}px)`;
+    tag.style.visibility = fits ? "" : "hidden";
+    tag.classList.toggle("small", towns[id].size < 8);
+    if (fits) {
+      taken.push(here);
+    }
   }
 }
