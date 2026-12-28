@@ -18,6 +18,7 @@ import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { tasterOptions } from "../rules/taster.js";
+import { audiencesLeft, spendWholeSeason, useAudience } from "../rules/time.js";
 import { visitTrader } from "../rules/trade.js";
 import { enemyStrength, warCouncil } from "../rules/war.js";
 import { forecastHarvest, grainEaten } from "../rules/work.js";
@@ -80,15 +81,12 @@ function courtGossip(who, about) {
 }
 
 export function visit(who) {
-  if (state.aud <= 0 || state.seen[who] || (who.startsWith("kid") && !state.kids[+who.slice(3)])) {
+  if (audiencesLeft() <= 0 || state.seen[who] || (who.startsWith("kid") && !state.kids[+who.slice(3)])) {
     return null;
   }
-  state.aud--;
+  useAudience();
   state.seen[who] = 1;
   const official = COURT[who] || {};
-  if (who !== "queen") {
-    state.aud = state.aud;
-  }
   if (official.f) {
     const faction = state.fac[official.f];
     faction.seen = 0;
@@ -157,7 +155,7 @@ export function visit(who) {
         t: "I want to spend the season here, with the god.",
         sub: "All your time this season",
         f: () => {
-          state.aud = 0;
+          spendWholeSeason();
           state.temple++;
           shiftLoyalty("priests", 16);
           state.king.left += 1;
@@ -192,7 +190,7 @@ export function visit(who) {
         t: "I’ll train with the men this season.",
         sub: "All your time this season",
         f: () => {
-          state.aud = 0;
+          spendWholeSeason();
           state.training = clamp(state.training + 0.18, 0, 1);
           shiftLoyalty("army", 13);
           state.king.tr[0] = clamp(state.king.tr[0] - 1, 0, 3);
