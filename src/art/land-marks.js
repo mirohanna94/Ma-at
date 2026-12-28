@@ -219,7 +219,8 @@ function markCities(land) {
     if (!city.dead) {
       const boats = Math.min(5, Math.floor(size / 7));
       for (let i = 0; i < boats; i++) {
-        const boatX = model.x - 1.8 + i * 0.85;
+        // The middle is left clear for the city's landing.
+        const boatX = model.x + [-1.8, -1, 1, 1.8, 2.6][i];
         const boatZ = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.12);
         mark(
           name + "boat" + i,
