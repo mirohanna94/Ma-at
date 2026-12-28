@@ -28,9 +28,11 @@ other, and the leader, the priests and the people of a city each tell you their 
 
 ## A stay in a city (proposed)
 
-A stay has a morning, an afternoon and a night. You pick one place for each: the market, the workshops, the temple, the
-leader's table, the river, or the back streets in disguise after dark. What you skip goes on without you, and what you find
-early can open something later.
+A stay is not one day. It lasts weeks, and you decide when to go home. Each week you choose where to spend your time: the
+market, the workshops, the temple, the leader's table, the river, or the back streets in disguise. What you find one week
+opens something the next. At first people put on a show for you, and the secrets come later.
+
+Home carries on without you. Each week away is one less audience at court, so a long stay is a risk.
 
 You bring one or two of your family. Each child reacts from their own nature, and the city remembers them if they rule.
 In Abydos a timid son can't sleep, while a doubting daughter asks the priest awkward questions and loves it.
