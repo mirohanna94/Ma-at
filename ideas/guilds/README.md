@@ -21,6 +21,9 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - Work that a city keeps doing plants the seed for a guild, and so can the pharaoh's own decision.
 - Soldiers can guard a border or raid another land. A guard may seize smugglers' gold or find nothing, and a border that is no
   longer guarded can be attacked.
+- The price is agreed, with scribes as the example: 60 coils of grain, 50 deben of gold and the first papyrus to start, then 15
+  coils and papyrus each year. A normal flood leaves about 105 coils a year to spend, so starting takes more than half of it,
+  and three or four guilds take about half of it every year. An average player should be able to run three or four.
 
 ## How it would fit the game as it is
 
@@ -32,9 +35,6 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 ## Proposed, waiting for an answer
 
 - Learning a trade takes two years.
-- The price, with scribes as the example: 60 coils of grain, 50 deben of gold and the first papyrus to start, then 15 coils and
-  papyrus each year. A normal flood leaves about 35 coils a season to spend, so starting costs more than half a normal year's
-  spare grain, and the yearly cost is a quarter of it.
 - Both workforces are at full strength for about a year and a half, and the old one is gone two or three years later.
 - A guild that goes without has a bad season, and then its people start to leave.
 - The last old master can teach another city. After that the skill is gone from Egypt.
@@ -43,7 +43,6 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 
 ## To settle, one at a time
 
-1. Is that price about right?
-2. What happens when a guild isn't paid for?
-3. Which cities start with a guild?
-4. What does each guild need, and what does it give back?
+1. What happens when a guild isn't paid for?
+2. Which cities start with a guild?
+3. What does each guild need, and what does it give back?
