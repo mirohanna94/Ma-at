@@ -186,7 +186,7 @@ function riverFirstSign() {
     text:
       "The ferry scraped the bottom this morning, Pharaoh, right in front of the gate at " +
       cityName +
-      ", where the river has always been deepest. My grandfather was drowned in that place, and we were never allowed to swim there. While we were all standing on the bank and talking about it, a dog walked across.",
+      ", where the river has always been deepest. My grandfather was drowned in that place, and we were never allowed to swim there. While we were all standing on the bank and talking about it, a dog walked across the riverbed.",
     opts: [
       {
         t: "What do the boatmen say?",
