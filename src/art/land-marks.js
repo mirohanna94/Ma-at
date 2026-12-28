@@ -6,7 +6,7 @@ import { siteSpot } from "./spots.js";
 import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
-import { craftSize, farmDecay, farmSize, landMemory, VILLAGE } from "../rules/land.js";
+import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { state } from "../rules/state.js";
 
 const GRAIN_IN_BIN = 10;
@@ -426,8 +426,7 @@ function markTowns(land) {
     }
     const { work, idle } = land.towns[place];
     const [x, z] = siteSpot(place);
-    const temple = state.built.some((building) => building.at === place && building.type === "temple");
-    const lived = idle < 6 || temple;
+    const lived = idle < 6 || templeAt(place);
     const side = SITE_SPOTS[place].s;
     const spots = (citySpots["town" + place] ??= houseSpots(x, z, side, 1.75, 1.75, 3.9).filter(
       (spot) => Math.abs(spot.z - z - 0.8) > 1.1 || spot.x < x,

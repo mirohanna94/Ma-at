@@ -189,6 +189,11 @@ function craftsPassSeason(where, report) {
   }
 }
 
+// A temple keeps its village: the people who serve it move in.
+export function templeAt(place) {
+  return state.built.some((building) => building.at === place && building.type === "temple");
+}
+
 // The people who build a monument live beside it, and some stay when it is done.
 function townsPassSeason(where, report) {
   const { towns } = state.land;
@@ -208,7 +213,7 @@ function townsPassSeason(where, report) {
   for (const place in towns) {
     if (place !== building || !where.site) {
       towns[place].idle++;
-      if (towns[place].idle === 6) {
+      if (towns[place].idle === 6 && !templeAt(place)) {
         report("masonsGone", ["town", place], 3);
       }
     }

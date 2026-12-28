@@ -39,12 +39,13 @@ function addLabels() {
 }
 
 export function positionLandNews() {
+  const covered = farView || !byId("dlg").hidden || byId("hud").hidden;
   for (const { element, spot } of labels) {
     const [left, top] = screenAt(spot, 1.7);
     const half = element.offsetWidth / 2 + 8;
-    const inside = left > -half && left < screenWidth + half && top > 60 && top < screenHeight - 40;
+    const inside = left > -half && left < screenWidth + half && top > 120 && top < screenHeight - 40;
     element.style.transform = `translate(-50%,-100%) translate(${clamp(left, half, screenWidth - half)}px,${top}px)`;
-    element.style.visibility = inside && !farView ? "" : "hidden";
+    element.style.visibility = inside && !covered ? "" : "hidden";
   }
 }
 
