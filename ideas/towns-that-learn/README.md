@@ -74,6 +74,21 @@ out of the work by itself, and once a year you can turn one town in a new direct
 Good to know: reigns in the test games lasted about five years, so children have to grow up in about two years for a
 pharaoh to see it. Today it is four.
 
+### Two more examples
+
+Liked, together with Memphis. None of the three is approved for building yet.
+
+- **Sais** is left to farm and becomes the best farm town in Egypt. Then two high floods come in a row, the town goes hungry
+  and fewer children are born. The harvest is thin years later, when the heir is pharaoh.
+- **Thebes** has soldiers in it, and its children play at war. It gives you the finest archers in the country, who may be more
+  loyal to their commander than to your heir.
+
+### Being discussed
+
+- Do you decide something in every city, or for one town a year? The suggestion is one town a year.
+- Are nine cities too few? Egypt had about 42 districts. The suggestion is to keep nine that you steer, and let smaller towns
+  grow in the other districts, one of which could become a tenth city.
+
 ## Real units
 
 Bare numbers such as "gold 1" make the economy feel strange. This only changes what is shown. Saved games and rules keep
