@@ -1,4 +1,6 @@
 // Going out at night in disguise.
+import { ask, enough } from "./asking.js";
+import { hearLater } from "./hear-later.js";
 import { recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { catchIllness } from "../rules/doctor.js";
 import { FACTION_LEADER, FACTIONS } from "../rules/factions.js";
@@ -22,7 +24,7 @@ function nightWalk() {
       k: "beer",
     },
     {
-      t: "The bakers. They’re up before anyone.",
+      t: "The bakers, since they’re up before anybody else.",
       k: "bread",
     },
     {
@@ -39,10 +41,10 @@ function nightWalk() {
     mood: "afraid",
     text:
       state.nights > 3
-        ? "Again, Pharaoh? They’re starting to talk about the tall stranger who asks questions and tips too well."
+        ? "You want to go out again, Pharaoh? I ought to tell you that people have begun to talk about a stranger who comes at night, and asks a great many questions, and pays for everybody’s beer. I can get you there. I’m less sure every time that I can get you back."
         : pick([
-            "This cloak belonged to a man who sold eels. I’m sorry about that. Where are we going?",
-            "Take off the rings. The other one too. Walk as if your feet hurt.",
+            "I’ve found you a cloak, Pharaoh, and I’m sorry about the smell. It belonged to a man who sold eels. He was very pleased with what I gave him for it, and he asked me whether my friend would like the basket as well. Where are we going?",
+            "You’ll need to take off your rings, Pharaoh, and the other one as well, that you’ve forgotten about. And try to walk as though your feet hurt. You walk like somebody who’s never had to get out of anybody’s way.",
           ]),
     opts: places.map((item) => ({
       t: item.t,
@@ -67,10 +69,11 @@ function nightWalk() {
       }
       state.king.left -= 2;
       state.king.hurt = 1;
+      hearLater("night-thief", [1, 3]);
       return {
         who: "eyes",
         mood: "afraid",
-        text: "Don’t move. He wanted your purse, that’s all, he never knew who you were. Press here. Harder. We’ll say that you fell in the garden.",
+        text: "Don’t try to move, Pharaoh. He only wanted your purse, and he never knew who you were, and he’s gone. Put your hand here and press, and go on pressing even if it hurts. We’ll say that you fell in the garden. I’ll go and break something in the garden, so that it’ll be true.",
       };
     }
     if (chance < danger) {
@@ -84,20 +87,52 @@ function nightWalk() {
         who: "folk",
         mood: safe ? "pleased" : "angry",
         text: safe
-          ? "I know those hands. My brother carved those hands forty feet high. ... No, no, sit. I won’t say anything. Have you eaten?"
+          ? "I know those hands. My brother carved them on the wall of the temple, forty feet high, and I held the ladder for him. No, please don’t get up. I won’t say anything to the others. I’ll tell them that you’re my cousin. Have you had anything to eat?"
           : (state.king.f ? "You’re her. You’re HER." : "You’re him. You’re HIM.") +
-            " You came to look at us, did you? Look, then. Look at the bread!",
+            " You put on a dead man’s cloak and came down here to have a look at us. Well, have a look, then. This is the bread. My children had half of this each today, and they left some of it for me, and they said that they were full.",
+        opts: safe
+          ? [
+              ask(
+                "What did your brother say about them?",
+                "He said that nobody has hands like that, and that they’d told him to make them stronger. He put in the crooked finger, though, on the left one. He said that he’d noticed it when you went past in a procession. They never spotted it, and he used to go and look at it on his day off.",
+                { mood: "pleased" },
+              ),
+              enough("I’d be glad of some supper, cousin."),
+            ]
+          : [
+              ask(
+                "You’re right. I came to look, and I’m looking.",
+                "Then sit down where I can see you. I’ve been shouting at you in my head for a year, and I’d got it all worked out, and you weren’t supposed to agree with me. You’d better have some of this. No, take it. I want to be able to say that you’ve eaten it.",
+                { does: () => cheerEveryone(2) },
+              ),
+              ask(
+                "I’ll have bread sent to this street tomorrow.",
+                "To this street, yes. And what about the next one? They haven’t got anybody who’d know you by your hands.",
+                {
+                  sub: "Costs 4 grain",
+                  ok: () => state.grain >= 4,
+                  mood: "hurt",
+                  does: () => {
+                    state.grain -= 4;
+                    cheerEveryone(3);
+                    recordDeed("fed", 1);
+                    hearLater("night-street", [2, 4]);
+                  },
+                },
+              ),
+              enough("I should go."),
+            ],
       };
     }
     return {
       who: "folk",
       mood: "calm",
       text: {
-        beer: "Move up, let him sit. You’re not from here. That’s all right, nobody is. Have some of this. It’s mostly barley.",
+        beer: "Move along, and let our friend here sit down. You’re not from this part of the city, are you? It doesn’t matter. None of us is, if you go back a bit. Have some of this. It’s mostly barley, and I wouldn’t ask what the rest of it is.",
         bread:
-          "Mind the oven. If you’re standing there you can turn those over. So, what do you want to know? Everyone comes past here.",
+          "Mind yourself on that oven. If you’re going to stand there, then you can turn those over for me as they brown. That’s it. People always tell me that they’ve come in to get warm, and then they always want to know something, so you may as well ask.",
         stone:
-          "You’ve got soft hands for a mason. I’m not asking. Sit by the fire. My wife’s made lentils, and she’ll be insulted if you don’t.",
+          "You’ve got very soft hands for a mason, but it’s none of my business. Come and sit by the fire. My wife has made lentils, and she’s been looking at you since you came in to see whether you’re thin, and she’ll be hurt if you say that you’ve eaten.",
       }[place],
       opts: nightChoices(place),
     };
@@ -116,7 +151,7 @@ function overheard(place) {
       t:
         "It’s " +
         nameOfPost(FACTION_LEADER[pick(FACTIONS.filter((faction3) => faction3 !== faction))]) +
-        " you want to watch. Everybody knows. A man was in here last night buying drinks and saying so.",
+        " whom the pharaoh ought to be watching. Everybody knows that. There was a man in here last night who bought drinks for the whole room, and he told every one of us so. He made us say it back to him.",
       m: "calm",
       plant: 1,
     };
@@ -130,11 +165,11 @@ function overheard(place) {
         }
         return {
           priests:
-            "My cousin rows for the temple. He says they’re moving bronze, at night, and it isn’t cups.",
-          army: "The soldiers don’t sing the pharaoh’s song any more. They hum it. You can’t get flogged for humming.",
-          gov: "Three governors ate goose together in that room there. When I brought the bread in, they all talked about fishing.",
+            "My cousin rows a boat for the temple. He says that they’ve been moving bronze at night, and he was told that it was cups. He’s carried cups before, and they rattle. He says that these didn’t rattle, and that they were as long as his arm.",
+          army: "The soldiers used to sing about the pharaoh when they marched past here. They’ve stopped singing the words now, and they only hum it. I asked one of them why, and he said that nobody can be flogged for humming.",
+          gov: "There were three governors in that back room last week, eating a goose. They were arguing when I came in with the bread, and then all of them began to talk about fishing at the same moment. I’ve been bringing bread to fishermen for thirty years, and they don’t agree with each other like that.",
           family:
-            "My sister washes sheets at the palace. She says somebody up there keeps two cups that look the same.",
+            "My sister washes the sheets up at the palace. She says that somebody up there has got two cups that look exactly the same, and keeps one of them locked in a box, and that she was told she hadn’t seen it. So she’s told only me.",
         }[faction];
       },
     ]);
@@ -142,14 +177,14 @@ function overheard(place) {
   parts.push([
     2,
     () =>
-      "I’ve got family at " +
+      "I’ve got family living at " +
       CITIES[angriest].n +
       ". " +
       (state.cities[angriest].folk < 30
-        ? "They’re sharpening things. I told my mother to come and stay with us."
+        ? "They’ve begun sharpening things there, and I don’t mean for the harvest. I’ve written to my mother and told her to come and stay with us."
         : state.cities[angriest].folk < 45
-          ? "They’re angry there. They’re still at the talking part of being angry."
-          : "They grumble, but if that’s the worst place in Egypt then we’re all right."),
+          ? "They’re very angry there about the grain. But they’re still talking about it, and shouting at each other in the street, and my uncle says that it’s when they go quiet that you have to pack."
+          : "They grumble a good deal, but they’ve been grumbling since I was a child. If that’s the unhappiest place in Egypt, then I’d say that we’re all right."),
   ]);
   const cityIndex = state.cities.findIndex((city) => city.hold);
   if (cityIndex >= 0) {
@@ -158,7 +193,7 @@ function overheard(place) {
       () =>
         "The tax boat from " +
         CITIES[cityIndex].n +
-        " rides high in the water. An empty boat rides high. The leader there says the pharaoh’s too soft to count.",
+        " goes past here riding high in the water, and a boat only does that when there’s nothing in it. I know one of the crew. He says that the leader there keeps it all back, and tells people that the pharaoh’s too soft to count.",
     ]);
   }
   const child = state.kids.find((child2) => child2.spouse && child2.spouse.plant && !child2.spouse.done);
@@ -168,7 +203,7 @@ function overheard(place) {
       () =>
         "That " +
         child.spouse.n +
-        ", who married into the palace? I knew that family. Lovely people. They never had a child called " +
+        ", who married into the palace? I lived next door to that family for eleven years, and they were lovely people, and I was at all of their burials. They never had a child called " +
         child.spouse.n +
         ".",
     ]);
@@ -179,12 +214,12 @@ function overheard(place) {
       state.doc.honest > 0.6
         ? "That doctor up at the palace, " +
           state.doc.n +
-          ", set my boy’s arm for nothing. He told me straight that it’d be crooked, and it’s crooked."
+          ", set my boy’s arm last year and wouldn’t take anything for it. He told us straight out that it would mend crooked, and it has. But I’d sooner have been told, and the boy’s very proud of it."
         : state.doc.skill < 0.4
           ? "The palace doctor? " +
             state.doc.n +
-            " told my aunt that she’d live to ninety. We buried her that same month."
-          : "The palace doctor knows his work, they say. He just doesn’t like to give bad news. Watch his eyes.",
+            " told my aunt that she’d live to be ninety. She was so pleased that she went out and bought a new bed, and we buried her that same month. We’ve still got the bed."
+          : "They say that the palace doctor knows his work. But he can’t bear to give anybody bad news, so he tells you that you’re doing well and then he looks at the floor. If he ever looks at the floor, I’d send for your children.",
   ]);
   const children = state.kids.filter((child2) => child2.at === "home" && child2.age >= 9);
   if (children.length) {
@@ -193,13 +228,15 @@ function overheard(place) {
       () => {
         const choice = pick(children);
         return choice.teeth
-          ? "We like the one with the chipped teeth. You can’t fake that. That’s a real baker’s stone that did that."
+          ? "We like the one with the chipped tooth, down here. You can’t pretend about a thing like that. It’s from real bread, with grit in it, the same as all of ours are."
           : choice.fav > 50
-            ? "Everyone says it’ll be " + choice.n + " next. The soldiers have got money on it."
+            ? "Everybody says that it’ll be " +
+              choice.n +
+              " next. The soldiers have been betting on it since the flood, and I’ve been told that you can’t get anybody to bet against it now."
             : choice.n +
-              "? Never heard anyone say a word about " +
+              "? I don’t think that I’ve ever heard anybody say a word about " +
               (choice.f ? "her" : "him") +
-              ". That’s not good, is it, for a pharaoh’s child?";
+              ", good or bad. I’d feel sorry for a child of mine if that was so, and mine isn’t going to be asked to look after everybody.";
       },
     ]);
   }
@@ -208,8 +245,8 @@ function overheard(place) {
       2,
       () =>
         state.at.ovens
-          ? "There’s beer for the builders again. You’d be surprised how much straighter a wall goes up."
-          : "There’s nobody in the big ovens. The builders are eating it dry and cold. A man can’t pull a stone on dry bread. Someone should tell the pharaoh that. Ha!",
+          ? "The builders have got their beer again, and you’d be surprised how much straighter the walls go up. My husband came home singing last night. I’d forgotten that he knew any songs."
+          : "There’s nobody working at the big ovens now, so the builders have to eat it cold and dry, and there’s no beer to go with it. You can’t pull a stone all day on that. Somebody ought to tell the pharaoh. I’d do it myself, but I’ve got loaves in.",
     ]);
   }
   let left = parts.reduce((soFar, item) => soFar + item[0], 0) * random();
@@ -245,6 +282,20 @@ function nightChoices(place) {
               f: () => whatTheyThink(),
             },
             {
+              t: "Who told you that?",
+              f: () => ({
+                who: "folk",
+                mood: rumour.plant ? "afraid" : "calm",
+                text: rumour.plant
+                  ? "I told you, the one who was buying the drinks. I’d never seen him before, and he had clean fingernails, and he didn’t drink any of it himself. Now that you’ve asked me, I do wonder what he wanted it said for."
+                  : "It’s only what I’ve seen and what I’ve been told by people whom I’d lend money to. I don’t make things up. There’s no need to, if you stand here for long enough.",
+                opts: [
+                  { t: "What do they say about the pharaoh?", f: () => whatTheyThink() },
+                  { t: "I should get back.", f: () => null },
+                ],
+              }),
+            },
+            {
               t: "I should get back.",
               f: () => null,
             },
@@ -253,15 +304,26 @@ function nightChoices(place) {
       },
     },
     {
-      t: "Just sit there for a while.",
+      t: "Nothing. I’d only like to sit here for a while.",
       f: () => {
         state.king.left += 0.5;
         shiftLoyalty("family", 2);
         cheerEveryone(1.5);
         recordDeed("sat", 1);
+        hearLater("night-stool", [1, 3]);
         return answer(
           "pleased",
-          "You’re good company, you know. You don’t say anything stupid. Come back any time.",
+          "You’re good company, do you know that? Most people who come in here want to tell me what they’d do if they were the pharaoh. You’ve been sitting there for an hour, and you haven’t told me once.",
+          {
+            opts: [
+              ask(
+                "What would you do, if you were?",
+                "Me? I’d sleep. I’d have somebody stand outside the door and tell everybody that I was praying. And then I expect that I’d wake up in the middle of the night and begin to worry about the grain, and I’d wish that I was back here. No, he can keep it, whoever he is.",
+                { mood: "pleased" },
+              ),
+              enough("I’d better go home."),
+            ],
+          },
         );
       },
     },
@@ -275,16 +337,18 @@ function whatTheyThink() {
     angry < 36 ? "angry" : angry < 54 ? "calm" : "pleased",
     angry < 36
       ? king.f
-        ? "Her? She’s eaten, hasn’t she? Tonight? Then that’s all I need to know about her."
-        : "Him? He’s eaten, hasn’t he? Tonight? Then that’s all I need to know about him."
+        ? "About her? She’ll have had her supper tonight, won’t she? My children didn’t. I don’t need to know anything else about her, and I don’t want to hear that she means well."
+        : "About him? He’ll have had his supper tonight, won’t he? My children didn’t. I don’t need to know anything else about him, and I don’t want to hear that he means well."
       : angry < 54
-        ? "I don’t think about him much. That’s the best thing you can say about a pharaoh."
+        ? king.f
+          ? "I don’t think about her very much, to tell you the truth. I’ve lived under three of them, and the ones whom I thought about every day were the bad ones."
+          : "I don’t think about him very much, to tell you the truth. I’ve lived under three of them, and the ones whom I thought about every day were the bad ones."
         : king.teeth
           ? king.f
-            ? "She’s all right. She’s got the teeth. She ate what we ate, once, and she never hid it."
-            : "He’s all right. He’s got the teeth. He ate what we ate, once, and he never hid it."
+            ? "She’s all right. She’s got the teeth, the same as we have. She ate what we ate once, and broke one on it, and she’s never tried to hide it when she smiles."
+            : "He’s all right. He’s got the teeth, the same as we have. He ate what we ate once, and broke one on it, and he’s never tried to hide it when he smiles."
           : (king.f ? "She’s" : "He’s") +
-            " all right. My mother said they’re never all right. But this one’s all right.",
+            " all right, I think. My mother used to say that none of them ever is, and that I’d find it out when I was older. I’m older than she was now, and I’m still waiting.",
   );
 }
 

@@ -12,8 +12,12 @@ const { fill, stranger } = await import("../src/matters/tools.js");
 const { thief } = await import("../src/matters/thief.js");
 const { quarrel } = await import("../src/matters/quarrel.js");
 const { favour } = await import("../src/matters/favour.js");
+const { short } = await import("../src/matters/short.js");
+const { will } = await import("../src/matters/will.js");
+const { AFTERWARDS } = await import("../src/matters/afterwards.js");
 const { SMALL_THINGS } = await import("../src/matters/small-things.js");
 const stateModule = await import("../src/rules/state.js");
+const KINDS = [thief, quarrel, favour, short, will];
 const now = () => stateModule.state;
 
 beforeEach(() => {
@@ -49,7 +53,7 @@ test("every line has the names and things it needs", () => {
       : value && typeof value === "object"
         ? Object.values(value).flatMap(linesIn)
         : [];
-  for (const kind of [thief, quarrel, favour]) {
+  for (const kind of KINDS) {
     for (let count = 0; count < 60; count++) {
       const { people, parts } = kind.make();
       const matter = { kind: kind.id, people, parts: { post: "vizier", ...parts, handler: "Khaemope" } };
@@ -61,7 +65,7 @@ test("every line has the names and things it needs", () => {
 });
 
 test("each way of settling something says what comes of it, whatever was true", () => {
-  for (const kind of [thief, quarrel, favour]) {
+  for (const kind of KINDS) {
     const truths = Object.keys(kind.make().truth);
     for (const way in kind.ways) {
       const echoes = kind.echoes[way];
@@ -103,8 +107,8 @@ test("hundreds of matters can be heard, handed on or left, and saved in between"
     }
     now().grain = Math.max(now().grain, 5);
   }
-  assert.ok(cameBack > 150, "only " + cameBack + " came back");
-  assert.ok(now().matters.known.length < 60, now().matters.known.length + " matters kept");
+  assert.ok(cameBack > 230, "only " + cameBack + " came back");
+  assert.ok(now().matters.known.length < 90, now().matters.known.length + " matters kept");
 });
 
 test("a city that is gone brings no matters, and old saves have none waiting", () => {
@@ -223,4 +227,124 @@ test("advice names a choice that can be made, and follows what has come out", ()
       }
     }
   }
+});
+
+test("the other matters can be asked about to the end, and their advice can be followed", () => {
+  for (const kind of KINDS.filter((item) => item.asks)) {
+    for (const secret of Object.keys(kind.make().truth)) {
+      for (let round = 0; round < 12; round++) {
+        now().matters = undefined;
+        now().gold = 9;
+        let matter;
+        while (!matter) {
+          matter = matters.mattersFor("court", 2).find((item) => item.kind === kind.id);
+        }
+        matter.truth = secret;
+        now().pers.queen.kind = ["kind", "soldier", "slimy"][round % 3];
+        let scene = matters.openMatter(matter);
+        let asked = 0;
+        while (scene) {
+          checkScene(scene);
+          const advice = matters.adviceFrom(matter, "queen");
+          checkScene(advice);
+          const judge = scene.opts.find((option) => option.way === "judge").f();
+          checkScene(judge);
+          const ways = [...scene.opts, ...judge.opts].map((option) => option.way);
+          assert.ok(ways.includes(advice.way), `${kind.id}, ${secret}: ${advice.way} is not one of ${ways}`);
+          const questions = scene.opts.filter((option) => !["judge", "send"].includes(option.way));
+          if (!questions.length) {
+            break;
+          }
+          asked++;
+          scene = questions[Math.floor(Math.random() * questions.length)].f();
+        }
+        assert.ok(asked >= 3 && matter.learned.known, `${kind.id}, ${secret}: nothing came out`);
+      }
+    }
+  }
+});
+
+test("somebody sent for comes a month later and says what they know", () => {
+  for (const secret of Object.keys(short.make().truth)) {
+    now().matters = undefined;
+    let matter;
+    while (!matter) {
+      matter = matters.mattersFor("court", 2).find((item) => item.kind === "short");
+    }
+    matter.truth = secret;
+    const heard = matters
+      .openMatter(matter)
+      .opts.find((option) => option.way === "hear")
+      .f();
+    if (heard.opts.some((option) => option.way === "send")) {
+      checkScene(heard.opts.find((option) => option.way === "send").f());
+    }
+    now().q = [];
+    now().matters = JSON.parse(JSON.stringify(now().matters));
+    matters.mattersPassMonth();
+    const back = now().q.pop();
+    assert.match(back.text, /^You sent for me/);
+    answer(back);
+    assert.equal(now().matters.known.find((item) => item.id === matter.id).settled, 1);
+  }
+});
+
+test("everything that comes later follows from something, and has words", () => {
+  const linesIn = (value) =>
+    typeof value === "string"
+      ? [value]
+      : value && typeof value === "object"
+        ? Object.values(value).flatMap(linesIn)
+        : [];
+  for (const [path, echo] of Object.entries(AFTERWARDS)) {
+    const [, before, step] = path.match(/^(.*)[.~](\w+)$/);
+    const [kindName, way, truth] = before.split(".");
+    const small = kindName === "small" && SMALL_THINGS.find((thing) => thing.id === way);
+    const kind = KINDS.find((item) => item.id === kindName);
+    let came;
+    if (path.includes("~")) {
+      came = small.opts[truth];
+    } else {
+      came = AFTERWARDS[before] || (small ? small.opts[truth].echo : kind.echoes[way][truth]);
+    }
+    assert.ok(came, path + " follows from nothing");
+    assert.ok(step === "then" ? !came.opts : came.opts[step], path + " follows an answer that isn't there");
+    assert.ok(!echo.opts || echo.opts.some((option) => !option.cost), path + " needs an answer that is free");
+    assert.ok(echo.months[0] >= 1 && echo.months[1] <= 12, path);
+    const { people, parts } = kind
+      ? kind.make()
+      : { people: { caller: stranger("Somebody") }, parts: { thing: way } };
+    const matter = { kind: kindName, people, parts: { post: "vizier", ...parts, handler: "Khaemope" } };
+    for (const line of linesIn(echo)) {
+      assert.doesNotMatch(fill(matter, line), /[{}]|undefined/, path);
+    }
+  }
+});
+
+test("one decision can come back a second and a third time, and survives a save", () => {
+  let longest = 0;
+  for (let count = 0; count < 150; count++) {
+    now().matters = undefined;
+    now().grain = 50;
+    now().gold = 20;
+    let matter;
+    while (!matter) {
+      matter = matters.mattersFor("court", 2).find((item) => item.kind === KINDS[count % 5].id);
+    }
+    answer(matters.openMatter(matter));
+    let heard = 0;
+    for (let month = 0; month < 40; month++) {
+      now().matters.plots = [];
+      now().matters = JSON.parse(JSON.stringify(now().matters));
+      const waiting = now().matters.due.length;
+      matters.mattersPassMonth();
+      const scenes = now().q.splice(0);
+      if (waiting && scenes.length) {
+        heard += now().matters.known.find((item) => item.id === matter.id).settled ? 1 : 0;
+      }
+      scenes.forEach(answer);
+    }
+    longest = Math.max(longest, heard);
+  }
+  assert.ok(longest >= 3, "came back only " + longest + " times");
 });

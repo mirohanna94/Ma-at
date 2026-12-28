@@ -75,7 +75,7 @@ const NAMES = {
   ],
 };
 const SKINS = ["#a8683c", "#8f5630", "#b5774a", "#7f4a29", "#c08a55"];
-const ROBES = ["#f3ead3", "#cdd9c4", "#c98f5a", "#d8c7a0", "#b9a27c"];
+const ROBES = ["#e3c9a0", "#f3ead3", "#cdd9c4", "#d8c7a0", "#b9a27c"];
 
 // Saves made before matters existed have none.
 export function matterStore() {
@@ -112,6 +112,7 @@ export function stranger(r, { f = random() < 0.45 ? 1 : 0, young = false, old = 
       skin: pick(SKINS),
       dark: "#754424",
       robe: pick(ROBES),
+      bare: 1, // no gold collar, and no priest's sash
       young,
       old,
     },

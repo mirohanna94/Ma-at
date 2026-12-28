@@ -4,9 +4,11 @@ import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { queueScene } from "../rules/chronicle.js";
-import { laterPassesMonth } from "../rules/later.js";
+import { laterPassesMonth, storyBegins, storyGoesOn } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
+import { AFTERWARDS } from "./afterwards.js";
+import { adviceOn, askOn } from "./asking.js";
 import { favour } from "./favour.js";
 import { plotsPassMonth } from "./plots.js";
 import { quarrel } from "./quarrel.js";
@@ -19,7 +21,6 @@ import { draw, fill, matterStore, months, roll, speaker, stranger, words } from 
 const MADE = { thief, quarrel, favour, short, will };
 const SMALL_WEIGHT = 4;
 const SEEN_LATELY = 0.25; // how likely a kind is, compared with usual, when it has just been
-const COMES_BACK = { withChoice: 0.8, without: 0.5 }; // how often a decision is heard of again
 const STILL_KNOWN = 12; // settled matters whose people the game remembers
 const TOO_LATE = 12; // months after which nobody would bother to mention it
 const BY_SOMEBODY_ELSE = 0.5; // how much people hold you to what was done in your name
@@ -145,7 +146,7 @@ const costLine = (cost) =>
 
 function comeBackLater(matter, way, echo) {
   matter.settled = 1;
-  if (echo && random() < (echo.opts ? COMES_BACK.withChoice : COMES_BACK.without)) {
+  if (echo && storyBegins()) {
     const store = matterStore();
     store.due.push({ id: matter.id, way, at: store.month + months(echo.months), reign: state.reign });
   }
@@ -157,6 +158,25 @@ function echoOf(matter, way) {
   }
   const echoes = MADE[matter.kind].echoes[way] || {};
   return matter.truth in echoes ? echoes[matter.truth] : echoes.any;
+}
+
+// How it got here, as afterwards.js names it: "thief.sack.hungry", or "small.onion.0".
+function pathOf(matter, way) {
+  if (matter.kind === "small") {
+    return "small." + matter.parts.thing + "." + way;
+  }
+  const known = matter.truth in (MADE[matter.kind].echoes[way] || {});
+  return [matter.kind, way, known ? matter.truth : "any"].join(".");
+}
+
+// If there's more to come of this, it comes. `step` is the number of an answer, or "then" if nothing was asked.
+function goOn(matter, way, path, step) {
+  const next = path + step;
+  if (AFTERWARDS[next] && storyGoesOn()) {
+    const store = matterStore();
+    const at = store.month + months(AFTERWARDS[next].months);
+    store.due.push({ id: matter.id, way, path: next, at, reign: state.reign });
+  }
 }
 
 // Words that may differ with the truth: a line, a list, or { truth: line or list, any: line or list }.
@@ -176,21 +196,10 @@ function settle(matter, way) {
   };
 }
 
-function settleChoices(matter) {
-  const { ways } = MADE[matter.kind];
-  return Object.keys(ways)
-    .filter((way) => !ways[way].hidden)
-    .map((way) => ({
-      t: fill(matter, ways[way].t),
-      sub: costLine(ways[way].cost),
-      ok: () => afford(ways[way].cost),
-      f: () => settle(matter, way),
-    }));
-}
-
-// Some kinds are heard out question by question, for as long as the pharaoh likes. The kind says what can be asked.
+// Heard out question by question, for as long as the pharaoh likes. The kind says what can be asked.
 function hearing(matter) {
-  const { ways, hearing: hear } = MADE[matter.kind];
+  const { ways, hearing: ownHearing } = MADE[matter.kind];
+  const hear = ownHearing || ((asked, table) => askOn(MADE[matter.kind], asked, table));
   const named = (scene) =>
     scene && {
       ...scene,
@@ -224,17 +233,6 @@ function hearing(matter) {
   );
 }
 
-function lookInto(matter, name) {
-  const look = MADE[matter.kind].looks[name];
-  const seen = look.as(matter.truth);
-  return {
-    who: voice(matter, look.who),
-    mood: forTruth(look.mood, seen) || "calm",
-    text: words(matter, name + "." + seen, look.text[seen]),
-    opts: settleChoices(matter),
-  };
-}
-
 function openSmallThing(matter) {
   const thing = smallThing(matter);
   const who = voice(matter, thing.who || "caller");
@@ -242,38 +240,40 @@ function openSmallThing(matter) {
     who,
     mood: thing.mood || "calm",
     text: thing.text,
-    opts: thing.opts.map((option, index) => ({
-      t: option.t,
-      f: () => {
-        apply(matter, option);
-        comeBackLater(matter, index, option.echo);
-        return { who, mood: option.mood || "calm", text: option.text };
-      },
-    })),
+    opts: thing.opts.map((option, index) =>
+      smallChoice(matter, who, option, pathOf(matter, index), () =>
+        comeBackLater(matter, index, option.echo),
+      ),
+    ),
   };
 }
 
-// The pharaoh hears it: first what they say, then one chance to find out more, then the decision.
-export function openMatter(matter) {
-  if (matter.kind === "small") {
-    return openSmallThing(matter);
-  }
-  if (MADE[matter.kind].hearing) {
-    return hearing(matter);
-  }
-  const { open, looks } = MADE[matter.kind];
+// An answer may bring more to say, for as long as it has choices of its own.
+function smallChoice(matter, who, option, path, chosen) {
   return {
-    who: voice(matter, open.who),
-    mood: open.mood || "calm",
-    text: matter.text,
-    opts: [
-      ...Object.keys(looks).map((name) => ({
-        t: fill(matter, looks[name].t),
-        f: () => lookInto(matter, name),
-      })),
-      ...settleChoices(matter),
-    ],
+    t: option.t,
+    f: () => {
+      apply(matter, option);
+      chosen();
+      return {
+        who,
+        mood: option.mood || "calm",
+        text: option.text,
+        ...(option.opts
+          ? {
+              opts: option.opts.map((next, index) =>
+                smallChoice(matter, who, next, path + "~" + index, () => goOn(matter, 0, path, "~" + index)),
+              ),
+            }
+          : {}),
+      };
+    },
   };
+}
+
+// The pharaoh hears it: first what they say, then as many questions as they like, then the decision.
+export function openMatter(matter) {
+  return matter.kind === "small" ? openSmallThing(matter) : hearing(matter);
 }
 
 function wayOf(matter, post) {
@@ -297,8 +297,8 @@ export function handBy(matter, post) {
       who: post,
       mood: "calm",
       text: words(matter, "report", [
-        "I saw to it, Pharaoh. You’d have enjoyed it.",
-        "It’s done, Pharaoh. It was nothing, really. It was rather nice.",
+        "I saw to that visitor for you, Pharaoh. There was nothing to decide, really, but we talked for a while, and I was sorry that you’d missed it.",
+        "It was only a small matter, Pharaoh, and it’s been dealt with. I came in expecting trouble, and I’ve been in a good temper ever since.",
       ]),
     };
   }
@@ -319,11 +319,12 @@ export function handBy(matter, post) {
 
 // What somebody at court would do about it, or null if they've nothing to say. `way` names the choice they'd make.
 export function adviceFrom(matter, post) {
-  const { advice } = MADE[matter.kind] || {};
-  if (!advice || !state.pers[post]) {
+  const kind = MADE[matter.kind];
+  if (!kind || !kind.advice || !state.pers[post]) {
     return null;
   }
-  const { key, way, text } = advice(matter, state.pers[post].kind);
+  const nature = state.pers[post].kind;
+  const { key, way, text } = kind.asks ? adviceOn(kind, matter, nature) : kind.advice(matter, nature);
   return { who: post, mood: "calm", way, text: words(matter, key, text) };
 }
 
@@ -332,23 +333,26 @@ export function leaveIt(matter) {
   comeBackLater(matter, "left", echoOf(matter, "left"));
 }
 
-function echoScene(matter, way) {
-  const echo = echoOf(matter, way);
+// Something comes of what you decided. It may be the first you hear of it, or the third.
+function echoScene(matter, { way, path = pathOf(matter, way) }) {
+  const echo = AFTERWARDS[path] || echoOf(matter, way);
   const role = echo.who || "caller";
   const who = role === "post" ? matter.parts.post : speaker(matter, role);
   apply(matter, { gain: echo.gain, to: echo.to, tags: {} });
+  goOn(matter, way, path, ".then");
   return {
     who,
     mood: echo.mood || "calm",
-    text: words(matter, "echo." + way + "." + matter.truth, echo.text),
+    text: words(matter, "echo." + path, echo.text),
     ...(echo.opts
       ? {
-          opts: echo.opts.map((option) => ({
+          opts: echo.opts.map((option, index) => ({
             t: fill(matter, option.t),
             sub: costLine(option.cost),
             ok: () => afford(option.cost),
             f: () => {
               apply(matter, option);
+              goOn(matter, way, path, "." + index);
               return { who, mood: option.mood || "calm", text: fill(matter, option.text) };
             },
           })),
@@ -365,7 +369,7 @@ function somethingComesBack() {
   const matter = next && store.known.find((item) => item.id === next.id);
   store.due = store.due.filter((item) => item !== next);
   if (matter) {
-    queueScene(next.again ? hearing(matter) : echoScene(matter, next.way));
+    queueScene(next.again ? hearing(matter) : echoScene(matter, next));
   }
   return !!matter;
 }
@@ -373,7 +377,10 @@ function somethingComesBack() {
 // Call once a month. At most one thing is heard of in a month, so old matters don't crowd out new ones.
 export function mattersPassMonth() {
   matterStore().month++;
-  plotsPassMonth(laterPassesMonth(somethingComesBack()));
+  // One thing comes back in a month. Matters and everything else take turns at going first, so neither waits for ever.
+  const matterFirst = matterStore().month % 2;
+  const spoken = matterFirst && somethingComesBack();
+  plotsPassMonth(laterPassesMonth(spoken) || (!matterFirst && somethingComesBack()));
 }
 
 export { accuse, clueAt, plotIn, suspects } from "./plots.js";

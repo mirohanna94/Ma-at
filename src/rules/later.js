@@ -1,15 +1,40 @@
 // Brings people back months after the pharaoh decided something, to say how it turned out.
 //
 //   onLater({ "the-baker": (facts) => scene })      what happens when the time comes
-//   comeBackLater("the-baker", 3, { paid: 1 })      in three months. [2, 4] is between two and four
+//   comeBackLater("the-baker", 3, { paid: 1 })      probably, in three months. [2, 4] is between two and four
 //
 // A scene that comes back can call comeBackLater again, so one decision can be heard of after 1, 3 and 9 months. Only the
 // name, the month and the facts are saved, so facts must be plain values. A scene can be null, if there's nothing left to
 // tell: the person has died, for example. When a reign ends, what was waiting is forgotten, unless facts has `heir`.
 import { matterStore, stranger } from "../matters/tools.js";
 import { queueScene } from "./chronicle.js";
-import { randInt } from "./random.js";
+import { randInt, random } from "./random.js";
 import { state } from "./state.js";
+
+// Yousef: a fairly high chance, but not a guarantee, and a story that has begun should mostly play out. A later part can
+// only follow if the earlier one happened, because it's the earlier one that asks for it. The tests set both to 1.
+export const chance = { begins: 0.75, goesOn: 0.95 };
+export const storyBegins = () => random() < chance.begins;
+export const storyGoesOn = () => random() < chance.goesOn;
+
+// Whether what is being said now is itself part of a story that came back.
+let inStory = false;
+function asStory(act) {
+  const before = inStory;
+  inStory = true;
+  try {
+    return partOfStory(act());
+  } finally {
+    inStory = before;
+  }
+}
+const partOfStory = (scene) =>
+  scene && scene.opts
+    ? {
+        ...scene,
+        opts: scene.opts.map((option) => ({ ...option, f: (...given) => asStory(() => option.f(...given)) })),
+      }
+    : scene;
 
 const scenes = {};
 
@@ -32,12 +57,17 @@ function laterStore() {
   return state.later;
 }
 
+// Returns whether it will be heard of again.
 export function comeBackLater(name, months, facts = {}) {
   if (!scenes[name]) {
     throw new Error("Nothing comes back under the name " + name);
   }
+  if (!(inStory ? storyGoesOn() : storyBegins())) {
+    return false;
+  }
   const wait = Array.isArray(months) ? randInt(...months) : months;
   laterStore().due.push({ name, at: matterStore().month + wait, reign: state.reign, facts });
+  return true;
 }
 
 // Somebody who isn't at court, with the same face and name each time. Keep what this gives back in facts.guest, and use
@@ -78,7 +108,7 @@ export function laterPassesMonth(spokenAlready) {
     .sort((one, other) => one.at - other.at);
   for (const item of ready) {
     store.due = store.due.filter((other) => other !== item);
-    const scene = scenes[item.name](item.facts);
+    const scene = asStory(() => scenes[item.name](item.facts));
     if (scene) {
       queueScene(scene);
       return true;
