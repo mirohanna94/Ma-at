@@ -32,6 +32,8 @@ const ditches = DITCH_SPOTS.slice(0, DITCHES_MINDED);
 const tracks = [MINE_TRACK, COPPER_TRACK, ...DESERT_PLACES.map((place) => wayToFields(place))].flatMap(
   (track) => alongTrack(track, 0.6),
 );
+// Shedet has moved out into the Fayum since the woods were laid out around the towns.
+const FIRST_TOWNS = Object.values({ ...SETTLEMENT_SPOTS, crocodilopolis: { x: 27.6, z: -8.89882467231501 } });
 const clearOf = (things, x, z, far) => things.every((thing) => Math.hypot(thing.x - x, thing.z - z) > far);
 const isFree = (x, z, side, farmRoom = 1.3) =>
   x > VIEW_MIN_X &&
@@ -39,7 +41,7 @@ const isFree = (x, z, side, farmRoom = 1.3) =>
   freeLand(x, z, 0.4) &&
   clearOf(farms, x, z, farmRoom) &&
   clearOf(tracks, x, z, 0.8) &&
-  clearOf(Object.values(SETTLEMENT_SPOTS), x, z, 4.4) &&
+  clearOf(FIRST_TOWNS, x, z, 4.4) &&
   clearOf(DESERT_PLACES, x, z, 4.6) &&
   ditches.every((ditch) => ditch.side !== side || Math.abs(ditch.x - x) > 0.9);
 

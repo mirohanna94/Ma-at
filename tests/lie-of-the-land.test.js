@@ -7,6 +7,7 @@ import { DESERT_PLACES } from "../src/map/desert-spots.js";
 import { easternHills, hillRoom, thebanHill, westernSand } from "../src/map/heights.js";
 import { FARM_SPOTS } from "../src/map/land-spots.js";
 import { CAMPS, PASTURES, YARDS } from "../src/map/river-life-spots.js";
+import { fieldEdge } from "../src/map/river-shape.js";
 import { SETTLEMENT_SPOTS } from "../src/map/settlement-spots.js";
 import { WOODS } from "../src/map/wood-spots.js";
 import {
@@ -14,8 +15,10 @@ import {
   coastAt,
   deltaGreen,
   farFromStreams,
+  FAYUM,
   fayumGreen,
   isDry,
+  OASES,
   oasisGreen,
   outInRedSea,
 } from "../src/map/waters.js";
@@ -61,6 +64,15 @@ test("the Delta is a fan: narrow by Memphis, wide at the sea, and every arm reac
 test("the Fayum is west of the river by Shedet, and the oases are in the western desert", () => {
   const { x, z } = SETTLEMENT_SPOTS.crocodilopolis;
   assert.ok(fayumGreen(x, z - 2) > 0.9);
+  // It lies by itself: there is a band of sand between it and the fields, and only the channel crosses it.
+  for (const at of [22, 25, 28]) {
+    const fields = riverZ(at) - fieldEdge(at);
+    assert.ok(
+      [1, 2, 3].every((away) => fayumGreen(at, fields - away) === 0),
+      `no sand at ${at}`,
+    );
+  }
+  assert.ok(FAYUM.z - FAYUM.deep > OASES.find(({ id }) => id === "bahariya").z + 5);
   assert.ok(oasisGreen(64, -28.6) > 0.9);
   assert.equal(oasisGreen(64, 28), 0);
 });
