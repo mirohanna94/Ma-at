@@ -143,12 +143,24 @@ export function doDeed(did, tags, { to = {}, lie } = {}) {
     const { change, why } = reactionTo(caresOf(key), knows ? lie.tags : tags, weightFor(key));
     const all = change + (to[key] || 0);
     if (all) {
+      const before = loyaltyOf(key);
       shift(key, all);
       remember(key, did, all, all * change > 0 ? why : null, lie && !knows ? id : 0);
+      if (lie && !knows) {
+        // What to take back if the lie comes out. Someone already devoted can't have gained much.
+        lie.gained = lie.gained || {};
+        lie.gained[key] = key === "folk" ? all : loyaltyOf(key) - before;
+      }
     }
   }
   if (lie) {
-    feelings().lies.push({ id, tags: lie.tags, found: lie.found, knows: [...lie.witnesses] });
+    feelings().lies.push({
+      id,
+      tags: lie.tags,
+      found: lie.found,
+      knows: [...lie.witnesses],
+      gained: lie.gained || {},
+    });
   }
 }
 
@@ -176,12 +188,11 @@ function secretsSpread() {
       }
       lie.knows.push(friend);
       const memories = feelings().mem;
-      const believed = (memories[friend] || []).find((memory) => memory.lie === lie.id);
-      memories[friend] = (memories[friend] || []).filter((memory) => memory !== believed);
+      memories[friend] = (memories[friend] || []).filter((memory) => memory.lie !== lie.id);
       const cares = caresOf(friend);
       const change =
         reactionTo(cares, lie.tags, weightFor(friend)).change -
-        (believed ? believed.v : 0) -
+        (lie.gained[friend] || 0) -
         (cares.truth < 0 ? 0 : FOOLED);
       shift(friend, change);
       remember(friend, lie.found, change, "fooled");

@@ -41,11 +41,11 @@ people's games. Many are short. This is what they mean.
 `feel` is missing in saves made before it existed, and is emptied when a new reign begins. Loyalty itself is still in
 `fac[..].L`, `cities[i].bond`, `folk` and `you`, and a child's `love`. The rules are in `src/rules/feelings.js`.
 
-| Name    | Meaning                                                                                                                                                                  |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `mem`   | What each person remembers: `t` turn, `text` what the king did, `v` how much it still counts, `first` how much it did at first, `why` the thing they cared about, `told` |
-| `lies`  | The king's lies: `knows` who knows the truth, `tags` how they take it, `found` how it is remembered once it is out                                                       |
-| `spied` | Who the spy has followed: `t` when, `at` roughly how loyal, 0 to 100                                                                                                     |
+| Name    | Meaning                                                                                                                                                                          |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mem`   | What each person remembers: `t` turn, `text` what the king did, `v` how much it still counts, `first` how much it did at first, `why` the thing they cared about, `told`         |
+| `lies`  | The king's lies: `knows` who knows the truth, `tags` how they take it, `found` how it is remembered once it is out, `gained` the loyalty it won from each person who believed it |
+| `spied` | Who the spy has followed: `t` when, `at` roughly how loyal, 0 to 100                                                                                                             |
 
 People are named by faction (`priests`), `folk`, `city3` (its leader) or `kid12` (the child's `id`, not its place in
 the list).

@@ -58,6 +58,20 @@ test("a witness who isn't tells someone, who feels fooled", () => {
   assert.equal(feelings.memoriesOf("gov").at(-1).why, "fooled");
 });
 
+test("someone already devoted only loses what a lie really gained", () => {
+  now().fac.priests.L = 40;
+  now().fac.gov.L = 99;
+  feelings.doDeed(
+    "You gave the governors a feast",
+    { wealth: 3 },
+    { lie: { witnesses: ["priests"], tags: { gods: 0 }, found: "The feast was borrowed" } },
+  );
+  now().fac.priests.L = 40;
+  assert.equal(feelings.loyaltyOf("gov"), 100);
+  feelings.feelingsPassSeason();
+  assert.equal(feelings.loyaltyOf("gov"), 95); // the 1 it gained, and 4 for being fooled
+});
+
 test("a dishonest person looks warmer than they are, and an honest one doesn't", () => {
   now().fac.gov.L = 20;
   now().pers.governor.honest = 0;
