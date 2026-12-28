@@ -75,7 +75,7 @@ export function freshState() {
     deeds: [],
     built: [],
     site: null,
-    aud: 3,
+    aud: 4,
     seen: {},
     said: {},
     log: [],

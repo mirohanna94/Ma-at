@@ -53,80 +53,108 @@ export const TALKS_TO = {
 export const REMARKS = {
   priests: {
     gods: [
-      "The smoke went straight up this morning. He’s been listening to you.",
-      "We’ve counted what is missing from the table, Pharaoh. We’ve counted it twice.",
+      "The smoke went straight up this morning when we burned the offering, and I thought at once of what you had done. The god has been listening to you.",
+      "We’ve counted what is missing from the god’s table, Pharaoh, and then I had it counted again in case I had wronged you. It’s still missing.",
     ],
     old: [
-      "You did it as it’s always been done. Good.",
-      "There’s an order to these things, Pharaoh. There was.",
+      "You did it the way it has always been done, and I was glad to be able to tell the older priests so.",
+      "There’s an order to these things, Pharaoh, and it was old when my teacher learned it. I had hoped to hand it on as I was given it.",
     ],
     soldiers: [
-      "Fewer spears in the forecourt. One can hear the hymns.",
-      "The soldiers are eating very well. I only mention it.",
+      "There are fewer spears in the forecourt than there were, and for the first time in months one can hear the hymns from the gate.",
+      "I see that the soldiers are eating very well this season, and I only mention it because the god’s table has been rather bare.",
     ],
-    fooled: "I thanked the god for that. In front of him. Out loud.",
+    fooled:
+      "When I heard what you had done I went in and thanked the god for it, out loud, so that everybody in the hall would hear why.",
   },
   army: {
     soldiers: [
-      "The men heard what you did. They stood a bit straighter this morning.",
-      "I told the men. I didn’t tell them how you said it.",
+      "The men heard what you did, because news like that gets round a camp by nightfall, and they stood a bit straighter at the drill this morning.",
+      "I told the men what you had decided. I didn’t tell them how you said it, because I have to lead them afterwards.",
     ],
     bread: [
-      "Half my men have mothers in those villages. Thank you.",
-      "My men’s mothers live in those villages.",
+      "Half my men have mothers in those villages, and they’ve been asking me every day whether there was any bread. Now I can tell them that there is.",
+      "My men’s mothers live in those villages, Pharaoh. I don’t know what I’m supposed to say when they ask me for leave to go home and bury them.",
     ],
-    truth: ["You said it straight. I can work with straight.", "The men know what they saw, Pharaoh."],
-    fooled: "You didn’t think to tell me? Me?",
+    truth: [
+      "You told us plainly how it was, and I’d rather have that than a kind word, because I can plan around it.",
+      "The men were there, Pharaoh, and they know what they saw. They won’t argue with you about it, but they talk to each other at night.",
+    ],
+    fooled:
+      "I had to hear about that from a boy who waters the horses. If you had told me yourself, I would have helped you with it.",
   },
   gov: {
     wealth: [
-      "That’s how I like it. Counted once, by me.",
-      "Great lord. We do our best with what is left to us.",
+      "That’s how I like a thing to be done, with everything counted once, and counted by me.",
+      "We do our best with what has been left to us, great lord, though there’s a good deal less of it than there was last year.",
     ],
-    old: ["My grandfather did it that way.", "That was new, great lord. I’m not fond of new."],
+    old: [
+      "My grandfather did it in just that way when he had this office, and nobody in our district has ever complained of him.",
+      "I don’t know of anybody who has done that before, great lord, and when the other governors asked me about it I had no answer for them.",
+    ],
     justice: [
-      "Quite right. If we listened to everyone, we’d never eat.",
-      "Now every farmer with a donkey wants a hearing.",
+      "I think you were quite right, because if we stopped to listen to everyone who has a grievance, we would never sit down to eat.",
+      "Now that you’ve heard one of them, every farmer with a donkey wants a hearing, and they’ve all come to wait outside my door.",
     ],
-    fooled: "I gave a speech about that. It was a long speech.",
+    fooled:
+      "I had already told the whole district that it happened the other way, great lord, and I gave a rather long speech about it.",
   },
   family: {
-    kin: ["You remembered that you have a family. Sit down, I’ll pour.", "We’re not pieces on your board."],
-    mercy: [
-      "That was kind, what you did. Don’t look so surprised.",
-      "Somebody loved him, you know. Somebody’s sitting up tonight.",
+    kin: [
+      "You remembered that you have a family, and the children noticed it as well. Sit down with me for a while, and I’ll pour.",
+      "You moved us about today as though we were pieces on your board, and I had to explain it to the children afterwards.",
     ],
-    truth: ["You told it as it was. I noticed.", "I know what really happened. I live here."],
-    fooled: "I’d have kept it for you, if you’d told me.",
+    mercy: [
+      "That was a kind thing that you did. I’m only surprised because you came home afterwards and never said a word about it.",
+      "Somebody loved that man, you know. I keep thinking that there’s a woman sitting up tonight who still has his supper covered with a cloth.",
+    ],
+    truth: [
+      "You told it just as it was, although it would have been easier not to, and I wanted you to know that I noticed.",
+      "I know what really happened, because I live in this house and people talk to me. I only wonder why you didn’t tell me first.",
+    ],
+    fooled:
+      "I would have kept it to myself if you had told me. What I can’t do is keep a thing that I hear from the servants.",
   },
 };
 
 // For anything a job has no words of its own for.
 export const ANYONE_SAYS = {
   bread: [
-    "People ate because of you, Pharaoh. I saw it.",
-    "People went without, Pharaoh. I had to walk past them.",
+    "There were people who ate because of you, Pharaoh. I passed them on my way here, and they were sitting in the shade with bread in their hands.",
+    "There were people who went without, Pharaoh, and I had to walk past them on my way here. One of them asked me whether you knew.",
   ],
-  gods: ["You gave the gods their share. They notice.", "You kept the gods waiting, Pharaoh. I wouldn’t."],
+  gods: [
+    "You gave the gods their share when nobody would have blamed you for keeping it, and I believe that they notice such things.",
+    "You’ve kept the gods waiting, Pharaoh, and I’d be afraid to do that if I were in your place.",
+  ],
   truth: [
-    "You told the truth, and it cost you. I saw that.",
-    "That isn’t how it happened, Pharaoh. We both know it.",
+    "You told the truth although it cost you something, and I’ve told everybody at home that I was there when you did it.",
+    "That isn’t how it happened, Pharaoh. We both know that it isn’t, and I don’t know what I should say if I’m asked.",
   ],
-  justice: ["You listened to somebody small. It got round.", "That wasn’t fair, Pharaoh. I’ll say it once."],
-  mercy: ["You let them live. I slept well.", "I keep thinking about them, Pharaoh. I don’t suppose you do."],
+  justice: [
+    "You listened to somebody who had nobody else to speak for them, and the whole town has been talking about it since.",
+    "I don’t think that you judged that one fairly, Pharaoh. I’ll say it once, because it’s my duty to, and then I won’t speak of it again.",
+  ],
+  mercy: [
+    "You let them live, and I slept well for the first time since they were taken.",
+    "I keep thinking about the ones who died, Pharaoh. I pass the place on my way home, and I’ve started to go the longer way round.",
+  ],
   soldiers: [
-    "You did right by the soldiers.",
-    "You were short with the soldiers. They have long memories, and spears.",
+    "You did right by the soldiers, and it was time that somebody did, because they had stopped expecting it.",
+    "You sent the soldiers away with less than they were promised, and I’d be careful, because they remember that kind of thing for years.",
   ],
   wealth: [
-    "That was good business, Pharaoh. I do like good business.",
-    "That was expensive, Pharaoh. For some of us.",
+    "That was good business, Pharaoh, and there are several of us who came out of it better than we went in.",
+    "That was an expensive decision, Pharaoh, and I’d be a poor friend to you if I didn’t say that some of us are the ones who paid for it.",
   ],
   old: [
-    "Just as my grandfather would have done it.",
-    "It’s never been done like that, Pharaoh. There’s a reason.",
+    "My grandfather would have done it in just that way, and he would have been pleased to see it done by somebody so much younger.",
+    "It has never been done like that before, Pharaoh. I expect that there was a reason for it once, even if nobody can tell me now what it was.",
   ],
-  kin: ["You looked after your own. Good.", "That was family, Pharaoh. Family."],
+  kin: [
+    "You looked after your own family before anything else, and I think the better of you for it, because I’d have done the same.",
+    "They were your own family, Pharaoh. If that can happen to them, then I have to ask myself what could happen to me.",
+  ],
 };
 
 // The seven places on the scale of loyalty, with the loyalty (0 to 100) each one ends at.
@@ -142,8 +170,9 @@ export const PLACES_ON_SCALE = [
 
 // What the spy says about someone he has followed.
 export const SPY_FINDINGS = {
-  hides: "I’d count the spoons after that one leaves.",
-  cold: "What you see is what there is, Pharaoh. I’d bring a friend.",
-  even: "Nothing hidden there. I looked.",
-  warm: "That one’s yours, Pharaoh. I checked twice.",
+  hides:
+    "There’s anger there that you won’t see when you’re in the room, because it’s put away before you come in. I had to wait outside a window for four nights to hear it.",
+  cold: "I heard nothing behind your back that you wouldn’t hear to your face, Pharaoh, and it isn’t friendly. I’d take somebody with you when you go to talk.",
+  even: "I followed for a week and I found nothing hidden, neither a grudge nor any great love for you.",
+  warm: "That one is truly yours, Pharaoh. I didn’t believe it at first, so I had a friend say something against you in the beer house, and there was very nearly a fight.",
 };

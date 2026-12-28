@@ -4,8 +4,11 @@ import { byId, make } from "../lib/dom.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
+import { inScribesWords } from "../text/scribe-words.js";
 import { childLook, kingLook } from "./people.js";
 import { busy } from "./session.js";
+
+const aboutPharaoh = (book, woman) => book.map((line) => ({ ...line, t: inScribesWords(line.t, woman) }));
 
 export function openBook() {
   const bookEl = byId("book");
@@ -27,7 +30,7 @@ export function openBook() {
       king.n,
       kingLook(),
       "You" + (king.age ? ", " + king.age : ""),
-      (king.past ? king.past.book : []).concat(king.book || []),
+      aboutPharaoh((king.past ? king.past.book : []).concat(king.book || []), king.f),
       king.nick,
     );
     state.kids.forEach((child) =>
@@ -92,7 +95,7 @@ export function openBook() {
         forebear.king
           ? "Pharaoh, reign " + forebear.r
           : "Of the " + ["", "first", "second", "third", "fourth"][forebear.r] + " reign",
-        forebear.book,
+        forebear.king ? aboutPharaoh(forebear.book, forebear.f) : forebear.book,
         forebear.nick,
         "past",
       ),

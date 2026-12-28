@@ -1,4 +1,5 @@
 // Following an adviser's plan for the season, and how good the advice was.
+import { comeBackLater } from "./later.js";
 import { queueScene, shiftLoyalty } from "./chronicle.js";
 import { FACTION_OF } from "./factions.js";
 import { nameOfPost } from "./people-names.js";
@@ -19,6 +20,9 @@ function cannotWork(place) {
   );
 }
 
+// Nobody at court will be the one who said to send people where they die.
+export const roomFor = (place) => WORKPLACES[place].safe ?? WORKPLACES[place].cap;
+
 export function planFrom(who) {
   const plan = {};
   const season = state.season;
@@ -29,7 +33,7 @@ export function planFrom(who) {
   let hands = workersAtHome();
   const y = (place, amount) => {
     if (!cannotWork(place)) {
-      amount = Math.max(0, Math.min(hands, amount, WORKPLACES[place].cap - plan[place]));
+      amount = Math.max(0, Math.min(hands, amount, roomFor(place) - plan[place]));
       plan[place] += amount;
       hands -= amount;
     }
@@ -40,7 +44,10 @@ export function planFrom(who) {
       : who === "priest"
         ? ["thebes", "vines", "delta", "middle"]
         : ["delta", "thebes", "middle"]) {
-      y(place, Math.max(0, (state.planted[place] || 0) - (who === "general" && place === "middle" ? 2 : 0)));
+      y(
+        place,
+        Math.max(0, Math.ceil(state.planted[place] || 0) - (who === "general" && place === "middle" ? 2 : 0)),
+      );
     }
   }
   if (season === 1 && state.grain < 40) {
@@ -122,12 +129,22 @@ export function adviceRemembered() {
       mood: "angry",
       text:
         rival === "general"
-          ? "Three seasons now, and every man in Egypt has gone where " +
+          ? "For three seasons now, Pharaoh, every man in Egypt has gone where " +
             name +
-            " pointed. I’d like to know which of you I’m saluting."
-          : "Three seasons now, great lord, and every man in Egypt has gone where " +
+            " told you to send him. My men have noticed it, and they’ve asked me who gives the orders here. I didn’t like having to think about it before I answered."
+          : "For three seasons now, great lord, every man in Egypt has gone where " +
             name +
-            " pointed. The rest of us are starting to wonder why we come in.",
+            " told you to send him. The rest of us still come here every season with our advice prepared, and lately we’ve been asking each other why we do it.",
+      asks: [
+        {
+          t: "What would you have done differently?",
+          mood: "calm",
+          text:
+            rival === "general"
+              ? "I’d have kept more men in the barracks, Pharaoh, and we’d have had less of something else, and I’d have told you so at the time. I don’t say that it would have gone better. I say that you’d have heard two opinions before you chose one."
+              : "I’d have put more people on the canals, great lord, and I’d have been laughed at for it until the first dry summer. I don’t ask you to do what I say every time. I ask you to let me finish saying it.",
+        },
+      ],
       opts: [
         {
           t: "Because " + name + " has been right.",
@@ -136,7 +153,7 @@ export function adviceRemembered() {
             shiftLoyalty(y[advice], 4);
             return {
               mood: "hurt",
-              text: "Then I’ll save myself the walk.",
+              text: "Then I won’t trouble you with my opinion next season. I hope that it goes on being right, because there won’t be anybody left who’ll tell you when it isn’t.",
             };
           },
         },
@@ -146,7 +163,7 @@ export function adviceRemembered() {
             shiftLoyalty(y[rival], -2);
             return {
               mood: "calm",
-              text: "Three times. Of course.",
+              text: "If you say so, then I believe it. But the people who told me about it didn’t say that you’d agreed three times. They said that you’d been told three times.",
             };
           },
         },
@@ -156,9 +173,10 @@ export function adviceRemembered() {
             shiftLoyalty(y[rival], 6);
             shiftLoyalty(y[advice], -3);
             state.heed = null;
+            comeBackLater("did-you-listen", 5, { rival });
             return {
               mood: "pleased",
-              text: "That’s all I wanted. That, and for somebody to have been in the corridor to hear it.",
+              text: "That’s all that I came for. I may not be right either, but I’d like to be wrong in front of you once in a while, and not only at home.",
             };
           },
         },

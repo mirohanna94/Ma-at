@@ -57,6 +57,9 @@ export function pickCourtName(post) {
   return choice;
 }
 
+// Somebody who used to hold a job. The mark can't be seen. It keeps inTheirNames from giving them their successor's name.
+export const formerly = (name) => name[0] + "\u200c" + name.slice(1);
+
 export function inTheirNames(text) {
   if (!text) {
     return text;
@@ -68,8 +71,9 @@ export function inTheirNames(text) {
     text = text.replaceAll("Merytamun", state.consort);
     if (state.king.f) {
       text = text
-        .replace(/\b([Ff])ather\b(?! of the orphan| expected| and mother)/g, (match, initial) =>
-          initial === "F" ? "Mother" : "mother",
+        .replace(
+          /(?<!\b(?:[Mm]y|[Yy]our|[Hh]is|[Hh]er|[Tt]heir|[Tt]he|[Ee]very) )\b([Ff])ather\b(?! and mother)|(?<=\bmy )(f)ather(?= the pharaoh)/g,
+          (match, initial) => (initial === "F" ? "Mother" : "mother"),
         )
         .replaceAll("There he is.", "There she is.")
         .replaceAll("as a wife", "as a husband")
@@ -83,5 +87,8 @@ export function inTheirNames(text) {
 }
 
 export function nameOfPost(post) {
+  if (post === "medjay" && state.medjay) {
+    return state.medjay.n;
+  }
   return inTheirNames(COURT[post] ? COURT[post].n : post);
 }

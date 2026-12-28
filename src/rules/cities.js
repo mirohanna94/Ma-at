@@ -2,6 +2,7 @@
 import { clamp } from "../lib/maths.js";
 import { rollNature } from "./characters.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
+import { peopleDie, someDead } from "./deaths.js";
 import { FACTIONS } from "./factions.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
@@ -168,11 +169,20 @@ export function cityRevolts(cityIndex) {
   city.bond = worse ? 8 : 52;
   city.you = worse ? 12 : 58;
   city.spoil = 0;
-  state.people = Math.max(6, (state.away ? state.away.n : 0) + 3, state.people - 1);
+  const dead = peopleDie(someDead(60, 140));
   state.grain = Math.max(0, state.grain - 5);
   fitWorkers();
   shiftLoyalty("gov", -5);
-  note(place.n + " threw " + oldNoble.n + " out." + (worse ? " They hate you too." : ""), "bad");
+  note(
+    place.n +
+      " threw " +
+      oldNoble.n +
+      " out. " +
+      dead +
+      " people died." +
+      (worse ? " They hate you too." : ""),
+    "bad",
+  );
   queueScene({
     kind: "revolt",
     who: "noble" + cityIndex,
@@ -180,7 +190,8 @@ export function cityRevolts(cityIndex) {
     text: worse
       ? pick(CITY_LINES.rebelHate)
           .replaceAll("him", oldNoble.f ? "her" : "him")
-          .replace("He’s gone", oldNoble.f ? "She’s gone" : "He’s gone")
+          .replace("what he was", oldNoble.f ? "what she was" : "what he was")
+          .replace("he’s gone", oldNoble.f ? "she’s gone" : "he’s gone")
       : pick(CITY_LINES.rebelOk).replaceAll("him", oldNoble.f ? "her" : "him"),
     opts: [
       {
@@ -199,7 +210,7 @@ export function cityRevolts(cityIndex) {
           addTrust(city, -12);
           return {
             mood: "angry",
-            text: "Bring more boats next time.",
+            text: "We’ll pay for it, Pharaoh, because you have more spears than we do. I’d bring more boats with you the next time that you come.",
           };
         },
       },

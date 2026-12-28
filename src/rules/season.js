@@ -1,6 +1,7 @@
 // Ending a season: the harvest, the flood, building work and unrest.
 import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
+import "../events/coming-back.js"; // the scenes that come back months later
 import { drawEvent } from "../events/events.js";
 import { lettersArrive } from "../events/journeys.js";
 import { clamp } from "../lib/maths.js";
@@ -9,17 +10,28 @@ import { adviceRemembered } from "./advisers.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catPassesSeason } from "./cat.js";
+import { crewsPassSeason } from "./crews.js";
+import { childrenGrowUp } from "./deaths.js";
 import { deathsThisYear } from "./characters.js";
+import { childrenPassSeason } from "./children.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
+import { passUnspentMonths } from "./court-month.js";
 import { FACTIONS } from "./factions.js";
+import { townsEatFirst } from "./farmland.js";
 import { births } from "./family.js";
 import { feelingsPassSeason } from "./feelings.js";
+import { grownChildrenPassSeason } from "./grown-children.js";
 import { askWhoGoesHungry } from "./hunger.js";
+import { landPassesSeason } from "./land.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { inventionsCome } from "./learning.js";
 import { spiesInFamily } from "./marriage.js";
+import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
+import { medjayPassSeason } from "./medjay.js";
+import { desertTakesItsShare, mineGold } from "./mine.js";
 import { pleaseCity } from "./moods.js";
+import { populationPassYear, townspeopleGoHome } from "./population.js";
 import { randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
 import { riverPasses, wetQuays } from "./river.js";
@@ -28,10 +40,20 @@ import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
+import { monthsNextSeason, monthsSpent } from "./time.js";
 import { TURNED, turnedPriestActs, wayOfTurning } from "./turned.js";
 import { caravansReturn } from "./trade.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
-import { FIELDS, fitWorkers, forecastHarvest, grainEaten, stoneFrom, wineFrom, workRate } from "./work.js";
+import {
+  FIELDS,
+  fitWorkers,
+  harvestByField,
+  grainEaten,
+  handsAt,
+  stoneFrom,
+  wineFrom,
+  workRate,
+} from "./work.js";
 import { CITIES } from "../text/cities.js";
 import { PLOT_CLUES } from "../text/gossip.js";
 import { BUILDINGS, FLOOD_TEXT } from "../text/places.js";
@@ -43,19 +65,24 @@ export function rollFlood() {
 
 export function passSeason() {
   adviceRemembered();
+  const spent = monthsSpent();
   const where = state.at;
   const flooding = state.season === 0;
   state.last[state.season] = {
     ...where,
   };
+  const working = Object.fromEntries(Object.keys(where).map((place) => [place, handsAt(place)]));
   const eaten = grainEaten();
-  state.stone += stoneFrom(where.quarry);
+  state.stone += stoneFrom(working.quarry);
   if (!state.nomine) {
-    state.gold += where.mine;
+    // Part of a gold is kept back until it makes a whole one.
+    const dug = Math.round((mineGold(working.mine) + (state.dust || 0)) * 100) / 100;
+    state.gold += Math.floor(dug);
+    state.dust = dug % 1;
   }
   state.nomine = 0;
   if (where.old && state.old > 0) {
-    const stoneMoved = Math.min(state.old, where.old * 2);
+    const stoneMoved = Math.min(state.old, working.old * 2);
     state.old -= stoneMoved;
     state.stone += stoneMoved;
     recordDeed("strip");
@@ -66,7 +93,7 @@ export function passSeason() {
   }
   if (state.site && where.site) {
     const work = Math.min(
-      where.site * (flooding ? 1.5 : 0.9) * workRate("site"),
+      working.site * (flooding ? 1.5 : 0.9) * workRate("site"),
       state.stone,
       state.site.c - state.site.p,
     );
@@ -99,6 +126,9 @@ export function passSeason() {
         }
       }
       state.built.push(finished);
+      if (masonsAtWork()) {
+        masonsGoHome(finished);
+      }
       state.site = null;
       note(BUILDINGS[finished.type].n + " stands finished, with your name on it.", "good");
       if (finished.type === "temple") {
@@ -115,19 +145,19 @@ export function passSeason() {
       }
     }
   }
-  state.dyke = clamp(state.dyke + where.canals * 0.07, 0, 1);
+  state.dyke = clamp(state.dyke + working.canals * 0.07, 0, 1);
   if (where.canals > 2) {
     shiftLoyalty("gov", 2);
   }
-  state.training = clamp(state.training + where.barracks * 0.05 - (where.barracks ? 0 : 0.04), 0, 1);
+  state.training = clamp(state.training + working.barracks * 0.05 - (where.barracks ? 0 : 0.04), 0, 1);
   shiftLoyalty("army", where.barracks ? 1.2 : -1);
   if (state.season === 1) {
     for (const field of [...FIELDS, "vines"]) {
-      state.planted[field] = where[field];
+      state.planted[field] = working[field];
     }
   }
   if (state.season === 2) {
-    const wineMade = wineFrom(Math.min(where.vines, state.planted.vines || 0));
+    const wineMade = wineFrom(Math.min(working.vines, state.planted.vines || 0));
     if (wineMade) {
       state.wine += wineMade;
       note("The vineyards gave " + wineMade + " jars of wine.", "good");
@@ -135,7 +165,9 @@ export function passSeason() {
   }
   state.grain -= eaten;
   if (state.season === 2) {
-    const harvest = forecastHarvest();
+    const byField = harvestByField();
+    const harvest = Object.values(byField).reduce((sum, grain) => sum + grain, 0);
+    townsEatFirst(byField);
     state.lastYield = harvest;
     state.grain += harvest;
     note("The harvest came to " + harvest + ".", harvest >= 58 ? "good" : harvest < 38 ? "bad" : "");
@@ -145,6 +177,7 @@ export function passSeason() {
   let stoneUsed = 0;
   if (state.grain < 0) {
     stoneUsed = -state.grain;
+    state.hungryYear = 1;
     state.grain = 0;
   }
   state.stand = null;
@@ -154,7 +187,13 @@ export function passSeason() {
     battleOfKush();
   }
   citiesPassSeason(stoneUsed);
+  masonsPassSeason();
   feelingsPassSeason();
+  crewsPassSeason(state.last[state.season]);
+  desertTakesItsShare(state.last[state.season].mine);
+  townspeopleGoHome();
+  childrenGrowUp(stoneUsed > 0);
+  childrenPassSeason(stoneUsed > 0);
   tasterPassesSeason();
   staffPassSeason();
   turnedPriestActs();
@@ -185,6 +224,7 @@ export function passSeason() {
       queueScene(factionAsks(faction));
     }
   }
+  landPassesSeason(where);
   state.turn++;
   state.season++;
   state.king.left--;
@@ -212,7 +252,7 @@ export function passSeason() {
     }
     state.dyke *= state.know.canal ? 0.9 : 0.75;
     state.reading = null;
-    state.pop = state.grain > 52 && state.people < 20 && random() < 0.62;
+    state.pop = populationPassYear() > 0 && state.grain > 52 && state.people < 20 && random() < 0.62;
   }
   if (state.season === 2) {
     const total = state.cities.reduce((soFar, city) => soFar + city.folk, 0) / state.cities.length;
@@ -233,7 +273,7 @@ export function passSeason() {
     note("Families are growing. There are more hands in the Two Lands.", "good");
   }
   state.barge = state.away && state.away.king ? 0 : 1;
-  state.aud = state.audM = state.away && state.away.king ? 0 : audiencesNow();
+  state.aud = state.audM = state.away && state.away.king ? 0 : monthsNextSeason();
   state.seen = {};
   fitWorkers();
   if (stoneUsed) {
@@ -266,26 +306,12 @@ export function passSeason() {
     reignEnds(state.away && state.away.king ? "war" : state.king.ill ? "ill" : "age");
   } else if (!state.away || !state.away.king) {
     seasonHappenings();
+    passUnspentMonths(spent);
   } else {
     letterFromHome();
   }
   changeOfHeart();
   return state;
-}
-
-export function audiencesNow() {
-  const king = state.king;
-  return clamp(
-    3 +
-      (king.age < 40 && !king.ill && king.tr[1] <= 1 ? 1 : 0) -
-      (king.ill ? 1 : 0) -
-      (state.grief > 1 ? 1 : 0) -
-      (state.tired ? 1 : 0) -
-      (king.wine === "drink" && (state.wine < 1 || king.drying) ? 1 : 0) -
-      (king.age > 60 ? 1 : 0),
-    2,
-    4,
-  );
 }
 
 function seasonHappenings() {
@@ -295,6 +321,8 @@ function seasonHappenings() {
   spiesInFamily();
   lettersArrive();
   sicknessPasses();
+  medjayPassSeason();
+  grownChildrenPassSeason();
   catPassesSeason();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();

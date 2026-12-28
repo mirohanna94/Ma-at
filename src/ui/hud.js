@@ -8,8 +8,8 @@ import { hatesKing } from "../rules/cities.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
 import { state } from "../rules/state.js";
-import { audiencesLeft, boatReady, lastAudience } from "../rules/time.js";
-import { forecastHarvest, grainEaten, workResult } from "../rules/work.js";
+import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
+import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { OATHS } from "../text/oaths.js";
@@ -20,6 +20,7 @@ import { cityTags, placeTags } from "./map-tags.js";
 import { newsSeen, setNewsSeen } from "./news.js";
 import { courtOrder, kingLook, personFor, TITLES } from "./people.js";
 import { busy } from "./session.js";
+import { fromThePalace } from "./sailing.js";
 import { openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
 
@@ -30,12 +31,17 @@ export const YIELD_GLYPHS = {
   wine: "𓇭",
 };
 
+function countMonths(months) {
+  return ["no months", "one month", "two months", "three months", "four months"][months];
+}
+
 export function refreshHud() {
   const king = state.king;
   const seasonInfo = SEASONS[state.season];
   byId("kf").innerHTML = drawFace(kingLook(), state.king.ill || state.grain < 12 ? "hurt" : "calm");
   byId("kname").textContent = king.n;
-  byId("when").textContent = seasonInfo.n + ", year " + (state.year - king.start + 1);
+  byId("when").textContent =
+    seasonInfo.n + ", month " + monthNow() + ", year " + (state.year - king.start + 1);
   const oath = OATHS[king.oath];
   byId("oath").textContent = oath
     ? (king.met ? "Oath kept: " : "Oath: ") +
@@ -43,6 +49,7 @@ export function refreshHud() {
       (oath.need > 1 && !king.met ? " (" + king.done + " of " + oath.need + ")" : "")
     : "";
   const eaten = grainEaten();
+  const extra = state.guests + (state.called || 0);
   byId("res").replaceChildren(
     ...[
       [
@@ -54,11 +61,7 @@ export function refreshHud() {
       ["Stone", Math.floor(state.stone)],
       ["Gold", state.gold],
       ["Wine", state.wine],
-      [
-        "Hands",
-        state.people,
-        state.guests ? state.people + "00 + " + state.guests + "00" : state.people + "00",
-      ],
+      ["Hands", state.people, extra ? headcount() + " + " + extra + "00" : String(headcount())],
     ].map(([label, value, hint, low]) => {
       const box = make("div", low ? "low" : "");
       const paragraph = make("p");
@@ -78,21 +81,16 @@ export function refreshHud() {
       );
       box.append(
         paragraph,
-        make("span", "", label === "Grain" ? "Grain " + hint : label === "Hands" ? "People" : label),
+        make("span", "", label === "Grain" ? "Grain " + hint : label === "Hands" ? "Workers" : label),
       );
       return box;
     }),
   );
   const away = state.away && state.away.king;
   refreshNextStep();
-  byId("cs").textContent = lastAudience()
-    ? "You have time for one more person if you don’t sail this season."
-    : state.aud
-      ? "You have time for " +
-        [0, "one", "two", "three", "four", "five"][state.aud] +
-        (state.aud > 1 ? " people" : " person") +
-        (boatReady() ? ". After that, see one more or sail to a city." : " this season.")
-      : "There’s no time left this season.";
+  byId("cs").textContent = monthsLeft()
+    ? "Each person takes a month at court. You have " + countMonths(monthsLeft()) + " left this season."
+    : "There’s no time left this season.";
   const scrollLeft = byId("people").scrollLeft;
   byId("people").replaceChildren(
     ...courtOrder().map((item, index) => {
@@ -111,7 +109,7 @@ export function refreshHud() {
       if (item.startsWith("kid") && state.heir === +item.slice(3)) {
         button.classList.add("heir");
       }
-      button.disabled = !audiencesLeft() || !!state.seen[item];
+      button.disabled = !monthsLeft() || !!state.seen[item];
       if (item === "doctor" && state.king.ill && !button.disabled) {
         button.classList.add("ask");
       }
@@ -121,10 +119,12 @@ export function refreshHud() {
         }
         sound.sfx("page");
         openSheet(null);
-        const before = visit(item);
-        if (before) {
-          showDialog(before).then(runQueue);
-        }
+        fromThePalace(() => {
+          const before = visit(item);
+          if (before) {
+            showDialog(before).then(runQueue);
+          }
+        });
       };
       return button;
     }),
@@ -207,7 +207,7 @@ function refreshPlaceTag(place) {
     if (hands <= 0) {
       text = "Full";
     } else {
-      const result = workResult(place, place2);
+      const result = workResult(place);
       const result2 = workResult(place, place2 + hands);
       const change = result2.v - result.v;
       text =
@@ -224,7 +224,7 @@ function refreshPlaceTag(place) {
       }
     }
   } else {
-    const result = workResult(place, place2);
+    const result = workResult(place);
     if (place2) {
       text = yieldText(result) || "Nothing";
     } else {
@@ -248,19 +248,10 @@ function refreshPlaceTag(place) {
 function refreshNextStep() {
   const away = state.away && state.away.king;
   const season = state.season;
-  const aud = state.aud;
+  const months = monthsLeft();
   const barge = boatReady();
-  const either = lastAudience();
-  const ill = state.king.ill && audiencesLeft() && !state.seen.doctor;
-  const next = away
-    ? "go"
-    : state.put !== state.turn && !ill
-      ? "s1"
-      : aud
-        ? "s2"
-        : barge && state.sailed !== state.turn
-          ? "s3"
-          : "go";
+  const ill = state.king.ill && monthsLeft() && !state.seen.doctor;
+  const next = away ? "go" : state.put !== state.turn && !ill ? "s1" : months ? "s2" : "go";
   byId("cl").textContent = away
     ? "You’re at war in the south."
     : ill
@@ -273,35 +264,26 @@ function refreshNextStep() {
           ][season]
         : next === "s2"
           ? state.turn === 0
-            ? "Now see your people. You have time for " +
-              ["", "one", "two", "three", "four", "five"][aud] +
-              ", and then for one more or a trip by boat."
+            ? "A season is four months. Spend each one at court or in a city."
             : state.turn === 3
               ? "Somebody’s always waiting to see you. After dark, you can slip out and hear what they don’t say."
-              : "You have time to see " +
-                ["", "one more person", "two more people", "three people", "four people", "five people"][
-                  aud
-                ] +
-                "."
-          : next === "s3"
-            ? state.turn === 5
-              ? "See one more person, or sail. Every city has its own god, and a temple where they keep count."
-              : "You have time for one more thing. See somebody else, or sail to a city."
-            : either
-              ? "You can still see one more person or sail to a city, or let the season pass."
-              : "Nothing else is waiting for you. Let the season pass.";
+              : state.turn === 5
+                ? "Every city has its own god, and a temple where they keep count."
+                : "You have " +
+                  countMonths(months) +
+                  (barge ? " for the court or a city." : " for the court.")
+          : "Nothing else is waiting for you. Let the season pass.";
   for (const buttonId of ["s1", "s2", "s3", "go"]) {
-    byId(buttonId).classList.toggle("next", buttonId === next || (buttonId === "s2" && next === "s3"));
+    byId(buttonId).classList.toggle(
+      "next",
+      buttonId === next || (buttonId === "s3" && next === "s2" && barge),
+    );
   }
   const advice = state.advice && personFor(state.advice);
   byId("s1").lastChild.textContent = state.put === state.turn ? "Placed" : "Not decided";
-  byId("s2").lastChild.textContent = aud ? aud + " left" : either ? "One more" : "No time left";
-  byId("s3").lastChild.textContent = away
-    ? "You’re at war"
-    : barge
-      ? "Boat ready"
-      : state.port == null
-        ? "Boat stays home"
-        : "Boat has sailed";
+  byId("s2").lastChild.textContent = months
+    ? months + (months > 1 ? " months left" : " month left")
+    : "No time left";
+  byId("s3").lastChild.textContent = away ? "You’re at war" : barge ? "Boat ready" : "Boat stays docked";
   byId("s1").disabled = byId("s2").disabled = !!away;
 }

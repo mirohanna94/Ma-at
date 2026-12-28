@@ -13,15 +13,17 @@ import { nameHeir, talkWithChild, whoIsFavoured } from "../rules/heirs.js";
 import { closeVineyards, oathProgress } from "../rules/king.js";
 import { studyMenu } from "../rules/learning.js";
 import { newHolder, sendAwayOption } from "../rules/characters.js";
+import { monthAtCourt } from "../rules/court-month.js";
+import { mattersPassMonth } from "../matters/matters.js";
 import { inTheirNames } from "../rules/people-names.js";
 import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { tasterOptions } from "../rules/taster.js";
-import { audiencesLeft, spendWholeSeason, useAudience } from "../rules/time.js";
+import { monthsLeft, spendWholeSeason, spendMonth } from "../rules/time.js";
 import { visitTrader } from "../rules/trade.js";
 import { watchTurnedPriest } from "../rules/turned.js";
-import { enemyStrength, warCouncil } from "../rules/war.js";
+import { enemyStrength, planWar } from "../rules/war.js";
 import { forecastHarvest, grainEaten } from "../rules/work.js";
 import { CITIES } from "../text/cities.js";
 import { GOSSIP } from "../text/gossip.js";
@@ -82,10 +84,12 @@ function courtGossip(who, about) {
 }
 
 export function visit(who) {
-  if (audiencesLeft() <= 0 || state.seen[who] || (who.startsWith("kid") && !state.kids[+who.slice(3)])) {
+  if (monthsLeft() <= 0 || state.seen[who] || (who.startsWith("kid") && !state.kids[+who.slice(3)])) {
     return null;
   }
-  useAudience();
+  spendMonth();
+  mattersPassMonth();
+  monthAtCourt();
   state.seen[who] = 1;
   const official = COURT[who] || {};
   if (official.f) {
@@ -183,7 +187,7 @@ export function visit(who) {
             {
               t: "I want the gold of Kush.",
               sub: state.at.barracks + " hundred men in the barracks",
-              f: () => warCouncil(),
+              f: () => planWar(),
             },
           ]
         : []),

@@ -41,6 +41,55 @@ export function priestOf(cityIndex) {
   };
 }
 
+// Asked only once she has told you that the high priest is plotting.
+function askAboutThePlot() {
+  const soldiers = state.fac.army.plot > 30;
+  const leave = { t: "Say nothing to him. I’ll see to it.", f: () => null };
+  return [
+    {
+      t: "Is he alone in it?",
+      f: () =>
+        answer(
+          "afraid",
+          soldiers
+            ? "I don’t think so. A soldier has come to see him three times since the new moon, always after dark, and he brings nothing to the god. I can’t tell you who sent him, but he didn’t look like a man who was there for himself."
+            : "I believe that he is. The older priests stop talking when he comes in, and they start again when he’s gone, and I don’t think that they’d do that if they were part of it.",
+          { opts: [leave] },
+        ),
+    },
+    {
+      t: "Why didn’t you send me word?",
+      f: () =>
+        answer(
+          "hurt",
+          "Every letter that leaves this temple goes through his scribes, and I’d have had to write it down for them to read. I’ve been waiting for you to come here yourself, and I was beginning to be afraid that you wouldn’t.",
+          { opts: [leave] },
+        ),
+    },
+    leave,
+  ];
+}
+
+// What the priest thinks would help, once you've heard what people pray for.
+function whatWouldHelp(city, god) {
+  return city.noble.greed > 0.5
+    ? answer(
+        "afraid",
+        "I’d ask you to count the sacks twice, Pharaoh, once when they leave the fields and once when they reach the quay. I don’t know what you’d find. I only know that the people here grow enough, and that they don’t eat enough.",
+      )
+    : city.folk < 45
+      ? answer(
+          "hurt",
+          "It would help them to see you in the street, Pharaoh, and not only from the bank when your boat goes past. After that I’d ask for grain. Their leader has been honest with them about how little there is, but you can’t bake with that.",
+        )
+      : answer(
+          "calm",
+          "They don’t need much from you at present, Pharaoh, and I don’t say that to many people. If you keep the canals clear, and remember " +
+            god.g +
+            " when you pass, I think that they’ll go on asking for small things.",
+        );
+}
+
 export function visitTemple(cityIndex) {
   const city = state.cities[cityIndex];
   const god = godOf(cityIndex);
@@ -80,9 +129,9 @@ export function visitTemple(cityIndex) {
           answer(
             level === 0 ? "calm" : "pleased",
             isThebes
-              ? "Bread and beer. It’s what everything else is built on, whatever Padiamun tells you. Thank you."
+              ? "Thank you, Pharaoh. Padiamun will tell you that the god only notices gold, but I set the table every morning, and it’s bread and beer that I set on it."
               : god.g +
-                  " eats what the farmers eat. It’s a good offering. It’s the ordinary one, but it’s good.",
+                  " eats what the farmers eat, Pharaoh, so it’s a good offering, and it’ll go to the people who sweep the floors when the god has finished with it.",
           ),
         );
       },
@@ -99,9 +148,9 @@ export function visitTemple(cityIndex) {
           19,
           answer(
             "pleased",
-            "You can smell it from the river. " +
+            "The smell of it has gone all the way down to the river, and there are people at the gate already. " +
               (god.f ? "She" : "He") +
-              " will be in a good mood for a month, and so will we.",
+              " hasn’t had a table like this since the last feast, and we’ll see to it that everybody in the city knows who sent it.",
           ),
         );
       },
@@ -130,9 +179,9 @@ export function visitTemple(cityIndex) {
             "pleased",
             "They pulled " +
               (god.f ? "her" : "him") +
-              " up from the river on ropes, singing, and nobody fell over. You’ll see " +
+              " up from the river on ropes, Pharaoh, and they sang the whole way so that they’d all pull together. We’ve stood " +
               (god.f ? "her" : "him") +
-              " from your boat every time you pass.",
+              " where the morning light comes in, so you’ll be able to see the gold from your boat whenever you pass.",
             {
               glow: 1,
             },
@@ -171,8 +220,8 @@ export function visitTemple(cityIndex) {
               who: "kid" + state.kids.indexOf(child),
               mood: wantsTemple ? "calm" : "hurt",
               text: wantsTemple
-                ? "She let me hold the rattle. She says that when I shake it, a god turns round. Is that true?"
-                : "You didn’t ask me. You asked her, and you asked mother, and you didn’t ask me.",
+                ? "She let me hold the rattle. She says that when I shake it, the god turns round to see who it is. Has he ever turned round for you?"
+                : "You asked her about it, and I expect that you asked the priests, and then you told me when it was already decided. I’d have liked it if somebody had asked me.",
             };
           },
         }),
@@ -186,13 +235,15 @@ export function visitTemple(cityIndex) {
         if (wife && priests.plot > 30) {
           priests.exposed = 1;
         }
+        const warned = wife && priests.plot > 30;
         return answer(
           "calm",
           wife
-            ? priests.plot > 30
-              ? "He came to me and asked what the god would think of a priest who wore a crown. I told him the god would laugh. He didn’t. Send somebody to look under his floor."
-              : "He runs the granaries and I run the god. He finds that harder than I do."
-            : "He’s very busy. I couldn’t possibly say.",
+            ? warned
+              ? "He came to me after the evening song and asked what the god would think of a priest who wore a crown. He said it as though it were a riddle, so I laughed, and then I saw that he was waiting for an answer. I’d send somebody to look under his floor."
+              : "He looks after the granaries and I look after the god, and we meet at feasts. He’d like it to be the other way round, I think, because nobody has ever sung a hymn to a granary. But I’ve never known him to cheat you."
+            : "He’s very busy, Pharaoh, and I don’t see much of him. I’m sure that if there were anything you ought to know, he’d tell you himself.",
+          { opts: warned ? askAboutThePlot() : [{ t: "Thank you for telling me.", f: () => null }] },
         );
       },
     });
@@ -203,14 +254,20 @@ export function visitTemple(cityIndex) {
         answer(
           city.folk < 38 ? "hurt" : "calm",
           city.folk < 30
-            ? "For somebody else, Pharaoh. In your chair, or in the leader’s. They aren’t particular."
+            ? "They pray for somebody else, Pharaoh. Some of them mean the leader of this city, and some of them mean you. They used to whisper it, but they’ve stopped doing that."
             : city.folk < 45
-              ? "Bread, first. After that, they pray for the tax boat to sink."
+              ? "They pray for bread, Pharaoh, and when they’ve finished with that, they pray for the tax boat to sink. I’ve told them that we can’t ask the god for that, but I can hear them doing it."
               : [
-                  "Sons. Daughters. For their teeth to stop hurting.",
-                  "For the river. It’s always the river.",
-                  "For their mothers, mostly. It’s a good sign when they’ve got time to pray for their mothers.",
+                  "They pray for children, or for the ones that they’ve got to behave better, and nearly all of them ask for their teeth to stop hurting. The god must be very tired of hearing about teeth.",
+                  "They pray for the river, Pharaoh, because if it comes too high it takes the houses, and if it doesn’t come high enough there’s no harvest. They’ll ask for other things once they’ve seen what it does.",
+                  "They pray for their mothers, mostly. In a bad year nobody asks for anything except bread, so I’m always glad when I hear somebody ask about their mother’s knees.",
                 ][randInt(0, 2)],
+          {
+            opts: [
+              { t: "What would help them?", f: () => whatWouldHelp(city, god) },
+              { t: "Tell them that I asked.", f: () => null },
+            ],
+          },
         ),
     });
   }
@@ -224,17 +281,21 @@ export function visitTemple(cityIndex) {
     mood: ["pleased", "calm", "hurt"][level],
     text: isThebes
       ? state.wife
-        ? "Father. You came. Sit on the step, I’m not allowed to hug you while I’m wearing this."
+        ? "Father, you came! You’ll have to sit on the step, because I’m not allowed to hug anybody while I’m wearing this, and it takes two people to get me out of it."
         : [
-            "Pharaoh. The god knew you were coming. So did the boatman, he shouts.",
-            "Pharaoh. I’m the god’s wife, so you may think of this as visiting your in-laws.",
-            "Pharaoh. I’ve been singing to a god with an empty table. He notices. So do I.",
+            "Come in, Pharaoh. The god has been expecting you, and so have the rest of us, because your boatman began shouting before you’d come round the bend.",
+            "You’re welcome here, Pharaoh. We’re nearly family, since I’m married to the god and you’re his child, although I know that it’s easier to visit your family when they haven’t been waiting for you.",
+            "I’ve been singing to the god with nothing on his table, Pharaoh. I’ve told him each morning that something would come by evening, and I don’t like saying things to him that aren’t true.",
           ][level]
       : level === 2
-        ? "The table’s bare, Pharaoh. We tell " + (god.f ? "her" : "him") + " that you’re busy."
+        ? "There’s nothing on the table, Pharaoh, and there hasn’t been for some time. We tell " +
+          (god.f ? "her" : "him") +
+          " every morning that you’ve been kept away by your work, and we hope that it’s true."
         : level === 1
-          ? god.g + " is awake. Take off your sandals."
-          : god.g + " knows your voice by now. Come in, come in.",
+          ? god.g +
+            " has been washed and dressed, Pharaoh, so you’ve come at a good time. If you’ll leave your sandals here with mine, I’ll take you in."
+          : god.g +
+            " must know your voice by now, Pharaoh, because you come more often than some of the priests do. Come in out of the sun.",
     opts: parts.filter((item) => !item.ok || item.ok()),
   };
 }

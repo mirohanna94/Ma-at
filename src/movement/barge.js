@@ -368,7 +368,7 @@ export function createBarge(options) {
     });
     placed = true;
   }
-  function travelTo(x, side, longest) {
+  function travelTo(x, side, longest, slowness = 0.07) {
     const spot2 = berth(x, side);
     if (Math.abs(spot2.x - status.x) < 0.6) {
       snapTo(x, side);
@@ -381,7 +381,7 @@ export function createBarge(options) {
       x1: spot2.x,
       d1: spot2.d,
       t: 0,
-      dur: longest || 2.6 + Math.abs(spot2.x - status.x) * 0.05,
+      dur: longest || 2.6 + Math.abs(spot2.x - status.x) * slowness,
     };
     placed = true;
     return trip.dur;

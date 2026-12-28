@@ -109,7 +109,7 @@
     "the-general-buried-in-a-kings-tomb"
    ],
    "status": "idea",
-   "title": "Beside the king",
+   "title": "Beside the pharaoh",
    "when": ""
   },
   {
@@ -329,7 +329,7 @@
    "lines": [
     {
      "id": "somebody-elses-name.0",
-     "text": "Your coffin is ready, my king. It’s very good work. If you turn it to the light, you can see that it was very good work for somebody else first.",
+     "text": "Your coffin is ready, Pharaoh. It’s very good work. If you turn it to the light, you can see that it was very good work for somebody else first.",
      "who": "Khaemope"
     },
     {
@@ -340,7 +340,7 @@
     },
     {
      "id": "somebody-elses-name.1.r",
-     "text": "A king’s. We’ve put him in a plainer one. He hasn’t complained.",
+     "text": "A pharaoh’s. We’ve put him in a plainer one. He hasn’t complained.",
      "when": "After: Whose was it?",
      "who": "Khaemope"
     },
@@ -352,7 +352,7 @@
     },
     {
      "id": "somebody-elses-name.2.r",
-     "text": "Then we’ll need wood, my king. There isn’t any. That’s rather how this started.",
+     "text": "Then we’ll need wood, Pharaoh. There isn’t any. That’s rather how this started.",
      "when": "After: Give it back to him.",
      "who": "Khaemope"
     },
@@ -386,7 +386,7 @@
    "lines": [
     {
      "id": "that-field-isnt-mine.0",
-     "text": "My king, your collector says I owe grain on a field. I went to look at it. It’s an island, it belongs to other people, and they’ve paid you. I stood on it. Your collector has not.",
+     "text": "Pharaoh, your collector says I owe grain on a field. I went to look at it. It’s an island, it belongs to other people, and they’ve paid you. I stood on it. Your collector has not.",
      "who": "Heqaib"
     },
     {
@@ -605,7 +605,7 @@
   },
   {
    "id": "the-ghost-with-no-roof",
-   "about": "Documented: A high priest promises a ghost a new tomb. The ghost doubts he’ll do it. Idea: He’s been promised a roof by four kings. He tells you their names, in order.",
+   "about": "Documented: A high priest promises a ghost a new tomb. The ghost doubts he’ll do it. Idea: He’s been promised a roof by four pharaohs. He tells you their names, in order.",
    "chapter": "death",
    "lines": [],
    "order": 1798415321565,
@@ -647,7 +647,7 @@
     },
     {
      "id": "the-god-said-yes.2.r",
-     "text": "He has, my king. He’s got a Theban accent.",
+     "text": "He has, Pharaoh. He’s got a Theban accent.",
      "when": "After: The god has spoken.",
      "who": "Senu"
     },
@@ -764,7 +764,7 @@
      "who": "Nakhtmin"
     },
     {
-     "effect": "The next king gets it",
+     "effect": "The next pharaoh gets it",
      "id": "the-case-thats-older-than-you.3",
      "text": "Come back next year.",
      "who": "You"
@@ -792,7 +792,7 @@
    "lines": [
     {
      "id": "the-ones-you-sent-away.0",
-     "text": "There are people in the oasis, my king. The king before you sent them there. They’ve written every year. This year the handwriting is different.",
+     "text": "There are people in the oasis, Pharaoh. The pharaoh before you sent them there. They’ve written every year. This year the handwriting is different.",
      "who": "Old Ankhu"
     },
     {
@@ -827,7 +827,7 @@
     },
     {
      "id": "the-ones-you-sent-away.3.r",
-     "text": "Yes, my king. Nobody remembers it, but there was one.",
+     "text": "Yes, Pharaoh. Nobody remembers it, but there was one.",
      "when": "After: They were sent for a reason.",
      "who": "Old Ankhu"
     }
@@ -997,7 +997,7 @@
   },
   {
    "id": "the-year-we-dont-name",
-   "about": "Documented: A letter dates a death to “year nine of the Rebel”, so as not to name the king. Idea: An old man’s papers use a king’s name you had cut out. Without it he can’t prove his age.",
+   "about": "Documented: A letter dates a death to “year nine of the Rebel”, so as not to name the king. Idea: An old man’s papers use a pharaoh’s name you had cut out. Without it he can’t prove his age.",
    "chapter": "court",
    "lines": [],
    "order": 1798415321561,
@@ -1039,12 +1039,12 @@
   },
   {
    "id": "two-baskets",
-   "about": "Rests on three letters of about 1080 BC about two policemen who had been saying something. One letter says that if it’s true, they should be put in baskets and thrown in the river by night, and nobody should find out. The letters never say what the words were. One went to Nodjmet, a powerful woman at Thebes. The dialogue is invented. Recast: the commander or the high priest did it, in your name. Comes back later: a basket washes up in a low year.",
+   "about": "Rests on three letters of about 1080 BC about two Medjay (the desert police) who had been saying something. One letter says that if it’s true, they should be put in baskets and thrown in the river by night, and nobody should find out. The letters never say what the words were. One went to Nodjmet, a powerful woman at Thebes. The dialogue is invented. Recast: the commander or the high priest did it, in your name. Comes back later: a basket washes up in a low year.",
    "chapter": "war",
    "lines": [
     {
      "id": "two-baskets.0",
-     "text": "Two of the harbour guards were telling a story about me. They’ve stopped. I thought you should hear it from me, and not from the river.",
+     "text": "Two of the Medjay were telling a story about me. They’ve stopped. I thought you should hear it from me, and not from the river.",
      "who": "Merytamun"
     },
     {
@@ -1767,8 +1767,8 @@
    "date": "",
    "kind": "",
    "quotes": [],
-   "shows": "A general orders two policemen killed and thrown in the river by night, over something they’d said. The letters don’t say what. Late Ramesside Letters 21, 34 and 35.",
-   "title": "Three letters about two policemen",
+   "shows": "A general orders two Medjay killed and thrown in the river by night, over something they’d said. The letters don’t say what. Late Ramesside Letters 21, 34 and 35.",
+   "title": "Three letters about two Medjay",
    "translator": "",
    "url": "https://papyrus-stories.com/2022/08/23/death-by-nile/"
   },

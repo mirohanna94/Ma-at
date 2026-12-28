@@ -62,12 +62,12 @@ export function arrangeMatch(cityIndex, answerNoble) {
         return answerNoble(
           "pleased",
           random() < 0.5
-            ? "We’ll feed " +
+            ? "We’ll take good care of " +
                 (relative.f ? "her" : "him") +
-                " well. By next year " +
+                ", Pharaoh, and nobody here will let the plate be empty. By next year " +
                 (relative.f ? "she" : "he") +
-                "’ll be complaining about you like one of us."
-            : "Then we’re family. Now I can be rude to you.",
+                " will be complaining about you at supper, just as the rest of us do."
+            : "Then we’re one family, and I’m glad of it. You should know that we’re a good deal ruder to our family than we are to a pharaoh.",
         );
       },
     })),
@@ -77,8 +77,12 @@ export function arrangeMatch(cityIndex, answerNoble) {
       f: () => marryChildTo(child, cityIndex, heir, answerNoble),
     })),
     {
-      t: "Not today.",
-      f: () => answerNoble("calm", "No hurry. They’re not getting any prettier, but there’s no hurry."),
+      t: "Not today. I’d like to think about it.",
+      f: () =>
+        answerNoble(
+          "calm",
+          "There’s no hurry about it, Pharaoh, although I’ll be honest with you, they aren’t getting any younger, and I’ve been asked about it by other houses.",
+        ),
     },
   ];
   return {
@@ -86,8 +90,10 @@ export function arrangeMatch(cityIndex, answerNoble) {
     mood: "pleased",
     text:
       relatives.length + children.length
-        ? "A wedding! For " + heir + "? Well, now. Who did you have in mind?"
-        : "I’d love to, Pharaoh, but you’ve run out of relatives.",
+        ? "You’d bring a wedding to us, for " +
+          heir +
+          "? I’d be honoured, Pharaoh, and so would everybody here. Which of your family did you have in mind?"
+        : "I’d be glad to, Pharaoh, but as far as I know there’s nobody left in your family who isn’t married already.",
     opts: choices,
   };
 }
@@ -116,7 +122,7 @@ function marryChildTo(child, cityIndex, match, answerNoble) {
     return {
       who: "kid" + state.kids.indexOf(child),
       mood: "angry",
-      text: "No. You had your turn at choosing and you chose no. So do I. Tell them whatever you like.",
+      text: "No, I won’t. When it was your turn to choose you said no to me, and nobody made you explain yourself. You can tell them whatever you like about why.",
     };
   }
   wed(child, {
@@ -143,10 +149,10 @@ function marryChildTo(child, cityIndex, match, answerNoble) {
     who: "kid" + state.kids.indexOf(child),
     mood: duty ? "calm" : "hurt",
     text: duty
-      ? "All right. I asked around. They say " +
-        (child.f ? "he’s kind to horses" : "she reads") +
-        ". That’s something to start with."
-      : "So that’s what I was for.",
+      ? "All right, I’ll do it. I’ve asked a few people, and they say that " +
+        (child.f ? "he’s kind to horses" : "she reads for pleasure") +
+        ", so we’d have something to talk about on the first day."
+      : "So that’s what I was being kept for.",
   };
 }
 
@@ -163,16 +169,16 @@ export function kinInCity(cityIndex) {
     city.folk < 34
       ? "They hate it here, and they hate " +
         (noble.f ? "her" : "him") +
-        ". I hear it over the wall every night. Do something."
+        " for it. I can hear them talking on the other side of the wall every night, and it’s worse since the last tax. You have to do something about it, because we’re the ones who live with them."
       : city.folk < 55
-        ? "It’s all right. People complain, but they do it with their mouths full."
-        : "They’re happy. It’s a bit dull, honestly.";
+        ? "It isn’t bad here. People complain, but then they complain at feasts too, and there’s enough on the table when they do it."
+        : "People here are contented, and there’s very little to tell you. I’ve started keeping bees.";
   return {
     x: relative,
     l:
       moodText +
       (city.hold
-        ? " And the tax boat was half empty on purpose. I watched them take the sacks off again."
+        ? " There’s something else that you ought to know. The tax boat left here half empty, and it wasn’t because of the harvest. I stood on the bank and watched them carry the sacks off it again."
         : ""),
   };
 }

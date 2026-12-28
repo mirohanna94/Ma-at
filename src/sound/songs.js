@@ -1,15 +1,19 @@
 // The tunes, written as notes and lengths.
+import { CAIRO_HYMNS } from "./cairo-hymns.js";
 
 export const NOTE_STEPS = {
+  G3: -7,
   A3: -5,
   B: -3.5,
   Bn: -3,
   C: -2,
   D: 0,
+  Ef: 1,
   E: 1.5,
   F: 3,
   G: 5,
   A: 7,
+  Bf: 8,
   C5: 10,
 };
 
@@ -152,9 +156,10 @@ export const HYMNS = {
     e: 0.37,
     x: 1,
   },
+  ...CAIRO_HYMNS,
 };
 
-export const HYMN_ORDER = ["epouro", "golgotha", "trisagion"];
+export const HYMN_ORDER = ["epouro", "golgotha", "trisagion", ...Object.keys(CAIRO_HYMNS)];
 
 for (const key in HYMNS) {
   HYMNS[key].len = HYMNS[key].t.reduce((soFar, item) => soFar + item[1], 0);

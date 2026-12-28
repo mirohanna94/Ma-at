@@ -1,0 +1,548 @@
+// Turns what the land remembers into a list of things standing on it.
+// Each thing has a name that stays the same from season to season, so that src/art/living-land.js can tell
+// what is new, what changed and what is gone.
+import { cityModels } from "./city-models.js";
+import { siteSpot } from "./spots.js";
+import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
+import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
+import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
+import { state } from "../rules/state.js";
+
+const GRAIN_IN_BIN = 10;
+const MOST_BINS = 15;
+
+let marks = [];
+
+function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
+  marks.push({ name, kind, x, z, size, turn, lift });
+}
+
+const roadTurn = (x) => -Math.atan2(riverZ(x + 0.5) - riverZ(x - 0.5), 1);
+
+// Where each house of a farm stands: along the river, away from the river, and the farm size it takes.
+const FARM_HOUSES = [
+  [0, 0, 1],
+  [-0.62, 0.5, 3],
+  [0.62, 0.42, 4],
+  [0.02, 0.72, 5],
+  [-0.66, -0.22, 5],
+  [0.64, -0.3, 6],
+  [-0.7, 1.1, 6],
+];
+const COMMON_HOUSES = ["houseLow", "houseAwning", "houseLow", "houseTall"];
+
+function markFarm(name, spot, age, idle) {
+  const { x, z, side, row } = spot;
+  const size = farmSize(age);
+  const decay = farmDecay(idle);
+  const chance = unevenness(x, z);
+  const flip = chance < 0.5 ? -1 : 1;
+  // Farms among the fields stand on mounds, above the flood.
+  const raised = row < 0 ? 0.1 : 0;
+  const place = (part, kind, along, away, scale = 1, turn = 0, lift = raised) =>
+    mark(name + part, kind, x + along * flip, z + side * away, scale, turn, lift);
+  if (raised) {
+    place("mound", "mound", 0, 0.2, 1, chance * 6, 0);
+  }
+  if (decay >= 4) {
+    place("drift", "drift", 0, 0, 1 + chance * 0.4, chance * 6);
+    return;
+  }
+  place("yard", "yard", 0, 0.1, size >= VILLAGE ? 1.85 : size > 2 ? 1.5 : 1.1, roadTurn(x));
+  FARM_HOUSES.forEach(([along, away, needed], index) => {
+    if (size < needed && !(index === 0 && size === 0)) {
+      return;
+    }
+    const uneven = unevenness(x + index, z);
+    const kind =
+      decay >= 3
+        ? "ruin"
+        : decay === 2
+          ? "houseEmpty"
+          : size === 0
+            ? "hut"
+            : index === 0 && size >= 6
+              ? "houseWhite"
+              : COMMON_HOUSES[Math.floor(uneven * 4)];
+    place("house" + index, kind, along, away, 0.92 + uneven * 0.2, (uneven - 0.5) * 0.3);
+  });
+  if (size >= 2 && decay < 3) {
+    place("palm", chance < 0.5 ? "palmA" : "palmB", -0.34, -0.42, 0.62 + chance * 0.3, chance * 6);
+  }
+  if (size >= 5 && decay < 3) {
+    place("palm2", "palmB", 0.36, 0.95, 0.75, chance * 9);
+  }
+  if (decay < 2) {
+    if (size >= 2) {
+      place("cow", "cow", 0.42, -0.36, 1, chance * 6);
+      place("goat", "goat", 0.16, -0.5, 1, chance * 9);
+    }
+    if (size >= 3) {
+      place("silo", "silo", 0.36, 0.06);
+      place("goat2", "goat", 0.02, -0.6, 0.9, chance * 4);
+    }
+    if (size >= 4) {
+      place("silo2", "silo", 0.36, 0.3, 0.9);
+      place("donkey", "donkey", -0.32, 0.2, 1, chance * 7);
+    }
+    if (size >= VILLAGE) {
+      place("shrine", "shrine", 0.6, 0.98, 0.8);
+    }
+    if (state.season === 2 || (state.season === 0 && size > 2)) {
+      place("sheaves", "sheaves", -0.16, -0.32, 1, chance);
+    }
+  }
+  // The rows nearest the river work the black land itself. The others make their own.
+  if (row < 1) {
+    for (let i = 0; i < 8; i++) {
+      const cropX = x + ((i % 4) - 1.5) * 0.46;
+      const cropZ = riverZ(cropX) + side * (riverHalfWidth(cropX) + 0.62 + (Math.floor(i / 4) + 0.2) * 0.52);
+      if (row === 0 && !plantedAlready(x)) {
+        markCrop(name + "crop" + i, cropX, cropZ, decay, unevenness(i, x), 0.62);
+      }
+    }
+  } else if (decay < 3) {
+    place("green", "green", 0, -0.95, 0.56);
+    place("green2", "green", 0.62, -0.95, 0.42);
+    for (let i = 0; i < 4; i++) {
+      markCrop(name + "crop" + i, x - 0.6 + i * 0.4, z - side * (0.95 + (i % 2) * 0.24), decay, chance, 0.5);
+    }
+  }
+}
+
+// The three named fields already have crops of their own, from src/art/fields.js.
+const plantedAlready = (x) => (x > -20.3 && x < -8.7) || (x > 31.2 && x < 39.8) || (x > 55.4 && x < 64);
+
+function markCrop(name, x, z, decay, chance, size) {
+  if (decay) {
+    mark(name, "weeds", x, z, size * (1 + chance * 0.6), chance * 6);
+  } else if (state.season) {
+    mark(name, state.season === 1 ? "wheatGreen" : "wheatRipe", x, z, size, chance * 6);
+  }
+}
+
+function markFarms(land) {
+  for (const field in land.farms) {
+    const { age, idle } = land.farms[field];
+    age.forEach((seasons, index) => {
+      const spot = FARM_SPOTS[field][index];
+      if (spot) {
+        markFarm(field + index + ".", spot, seasons, idle[index]);
+        if (idle[index] < 6 && spot.row <= 0) {
+          const roadZ = riverZ(spot.x) + spot.side * (fieldEdge(spot.x) + 1.02);
+          mark("road" + field + index, "road", spot.x, roadZ, 1, roadTurn(spot.x));
+        }
+      }
+    });
+  }
+}
+
+function markDitches(land) {
+  for (let i = 0; i < Math.floor(land.ditches); i++) {
+    const spot = DITCH_SPOTS[i];
+    if (!spot) {
+      break;
+    }
+    const { x, side, near } = spot;
+    const wet = i < Math.floor(land.wet);
+    const z = riverZ(x) + side * (riverHalfWidth(x) + 0.35 + 2.5);
+    const name = "ditch" + i + ".";
+    // Long enough for the widest part of the Delta: two lengths, the second only where the fields are wide.
+    const lengths = near > 4 ? 2 : 1;
+    for (let part = 0; part < lengths; part++) {
+      const partZ = z + side * part * 3.4;
+      mark(name + "bank" + part, "ditchBank", x, partZ);
+      mark(name + "fill" + part, wet ? "ditchWater" : "ditchSand", x, partZ);
+    }
+    for (let j = 0; j < 6; j++) {
+      const along = j % 2 ? 0.66 : -0.66;
+      const away = near + 1 + Math.floor(j / 2) * 1.05;
+      const patchZ = riverZ(x) + side * away;
+      if (away > riverHalfWidth(x) + 5.2 + (lengths - 1) * 3.4) {
+        continue;
+      }
+      if (wet) {
+        mark(name + "green" + j, "green", x + along, patchZ, 0.54, j);
+      }
+      for (let k = 0; k < 3; k++) {
+        const chance = unevenness(j + k, x);
+        markCrop(
+          name + "crop" + j + "." + k,
+          x + along + (k - 1) * 0.26,
+          patchZ + (chance - 0.5) * 0.5,
+          wet ? 0 : 1,
+          chance,
+          0.5,
+        );
+      }
+    }
+    if (wet) {
+      mark(name + "palm", "palmA", x + 1.1, riverZ(x) + side * (near + 0.6), 0.8, i);
+      mark(name + "palm2", "palmB", x - 1.05, riverZ(x) + side * (near + 2.9), 0.9, i * 2);
+    }
+  }
+}
+
+const citySpots = {};
+
+function markCities(land) {
+  state.cities.forEach((city, index) => {
+    const memory = land.cities[index];
+    const model = cityModels[index];
+    if (!memory || model.x === undefined) {
+      return;
+    }
+    const key = index + (city.at ?? "");
+    const side = city.at ? SITE_SPOTS[city.at].s : model.s;
+    const spots = (citySpots[key] ??= houseSpots(model.x, model.z, side, 2.12, 1.42, 6));
+    const name = "city" + key + ".";
+    const size = Math.round(memory.size);
+    const most = Math.round(memory.most);
+    spots.slice(0, Math.max(size, most)).forEach(({ x, z, chance }, i) => {
+      const lived = i < size;
+      const rich = city.folk > 62;
+      const special = lived && i % 9 === 8 ? (i % 2 ? "stall" : "shrine") : null;
+      const kind = !lived
+        ? i - size < 4 && !city.dead
+          ? "houseEmpty"
+          : "ruin"
+        : (special ?? (rich && chance > 0.7 ? "houseWhite" : COMMON_HOUSES[Math.floor(chance * 4)]));
+      mark(name + i, kind, x, z, special ? 0.78 : 0.8 + chance * 0.14, special ? 0 : (chance - 0.5) * 0.14);
+      if (lived) {
+        mark(name + "yard" + i, "yard", x, z, 0.86);
+      }
+      if (lived && i % 7 === 3) {
+        mark(name + "palm" + i, "palmB", x + 0.36, z - 0.3, 0.62 + chance * 0.2, chance * 6);
+      }
+    });
+    if (!city.dead) {
+      const boats = Math.min(5, Math.floor(size / 7));
+      for (let i = 0; i < boats; i++) {
+        // The middle is left clear for the city's landing.
+        const boatX = model.x + [-1.8, -1, 1, 1.8, 2.6][i];
+        const boatZ = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.12);
+        mark(
+          name + "boat" + i,
+          i % 2 ? "canoe" : "boat",
+          boatX,
+          boatZ,
+          i % 2 ? 0.62 : 0.2,
+          1.5 + i * 0.1,
+          -0.12,
+        );
+      }
+    }
+  });
+}
+
+function markQuarry() {
+  const size = craftSize("quarry");
+  const { x, z } = workSpot("quarry");
+  // Shelves cut into the granite, one higher than the last, with the open side towards the workers.
+  for (let row = 0; row < size; row++) {
+    const columns = 5 + Math.floor(row / 2);
+    for (let column = 0; column < columns; column++) {
+      const inFront = column === columns - 1;
+      for (let level = inFront ? 0 : Math.max(0, row - 1); level <= row; level++) {
+        mark(
+          `quarry${row}.${column}.${level}`,
+          (column + row + level) % 3 ? "granite" : "graniteDark",
+          x + 2.7 + row * 0.7 + Math.sin(column * 1.9) * 0.04,
+          z - 0.9 + column * 0.64,
+          1,
+          0,
+          level * 0.42,
+        );
+      }
+    }
+  }
+  if (size >= 4) {
+    mark("quarryObelisk", "unfinishedObelisk", x + 0.4, z + 2.5, 1, 1.4);
+  }
+  const huts = Math.min(9, size * 2);
+  for (let i = 0; i < huts; i++) {
+    mark(
+      "quarryHut" + i,
+      "stoneHut",
+      x - 1.8 + (i % 5) * 0.66 + unevenness(i, 6) * 0.25,
+      z + 3.5 + Math.floor(i / 5) * 0.68,
+      1,
+      i,
+    );
+  }
+  const loose = Math.min(14, state.at.quarry * 2);
+  for (let i = 0; i < loose; i++) {
+    mark(
+      "quarryBlock" + i,
+      "graniteBlock",
+      x - 1.4 + (i % 7) * 0.46,
+      z - 1.15,
+      1,
+      unevenness(i, 1) * 0.5,
+      Math.floor(i / 7) * 0.22,
+    );
+  }
+}
+
+const SHAFTS = [
+  [2.4, -0.7],
+  [-2.5, -0.5],
+  [4.1, 0.5],
+  [-4.2, 0.7],
+  [2.7, 2.1],
+  [-2.6, 2.3],
+];
+
+function markMine(land) {
+  const size = craftSize("mine");
+  const { idle } = land.crafts.mine;
+  const { x, z } = workSpot("mine");
+  if (!size) {
+    return;
+  }
+  SHAFTS.slice(0, size).forEach(([along, away], i) => {
+    mark("shaft" + i, "shaft", x + along, z + away, 0.95 + unevenness(i, 2) * 0.3, 0);
+    mark("spoil" + i, "spoil", x + along + 0.75, z + away + 0.75, 0.7 + size * 0.09, i);
+    if (idle > 5) {
+      mark("mineSand" + i, "drift", x + along, z + away + 0.45, 1, i);
+    } else {
+      mark("ore" + i, "ore", x + along - 0.45, z + away + 0.6, 1, i);
+    }
+  });
+  for (let i = 0; i < size * 3; i++) {
+    const hutX = x - 1.4 + (i % 6) * 0.62 + unevenness(i, 7) * 0.25;
+    mark(
+      "mineHut" + i,
+      idle > 8 ? "ruin" : "stoneHut",
+      hutX,
+      z + 2.6 + Math.floor(i / 6) * 0.68,
+      idle > 8 ? 0.7 : 1,
+      i,
+    );
+  }
+  // The gold road, from the hills down to the boats.
+  const stops = Math.ceil((workSpot("mine").z - riverZ(x) - riverHalfWidth(x) - 0.6) / 1.9);
+  for (let i = 0; i < stops; i++) {
+    mark(
+      "goldRoad" + i,
+      "road",
+      x - 0.9,
+      riverZ(x) + riverHalfWidth(x) + 1.1 + i * 1.9,
+      1,
+      Math.PI / 2,
+      0.05,
+    );
+  }
+}
+
+function markVines(land) {
+  const size = craftSize("vines");
+  const { idle } = land.crafts.vines;
+  const { x, z } = workSpot("vines");
+  for (let i = 0; i < size * 3; i++) {
+    const kind = idle > 7 ? "deadVineRow" : "vineRow";
+    const column = i % 3;
+    mark(
+      "vine" + i,
+      kind,
+      x + [0, 2.95, -2.95][column],
+      z + 2.35 + Math.floor(i / 3) * 0.6 - (column ? 1.7 : 0),
+    );
+  }
+  if (size >= 3) {
+    mark("winePress", "winePress", x + 2.4, z - 0.1);
+  }
+  if (size >= 2) {
+    mark("vineHouse", "houseAwning", x - 2.5, z - 0.1);
+  }
+  if (size >= 5) {
+    mark("vineHouse2", "houseWhite", x - 3.3, z - 0.05);
+  }
+}
+
+function markOvens() {
+  const size = craftSize("ovens");
+  const { x, z } = workSpot("ovens");
+  for (let i = 0; i < size * 2; i++) {
+    mark("oven" + i, "oven", x + 2.2 + (i % 3) * 0.66, z + 0.3 + Math.floor(i / 3) * 0.72);
+  }
+  for (let i = 0; i < size; i++) {
+    mark("bread" + i, "breadRack", x - 2.2 - (i % 2) * 0.62, z + 0.4 + Math.floor(i / 2) * 0.5);
+  }
+  for (let i = 0; i < size * 2 - 1; i++) {
+    const chance = unevenness(i, 3);
+    const bakerX = x - 2 + (i % 6) * 0.74;
+    mark(
+      "baker" + i,
+      COMMON_HOUSES[Math.floor(chance * 4)],
+      bakerX,
+      z + 2.5 + Math.floor(i / 6) * 0.72,
+      0.88,
+    );
+    mark("bakerYard" + i, "yard", bakerX, z + 2.5 + Math.floor(i / 6) * 0.72, 0.9);
+  }
+}
+
+function markBarracks() {
+  const size = craftSize("barracks");
+  const { x, z } = workSpot("barracks");
+  const soldiers = state.at.barracks;
+  for (let i = 0; i < Math.min(10, soldiers * 2 - 4); i++) {
+    mark("tent" + i, "tent", x - 2 + (i % 5) * 0.95, z + 3.1 + Math.floor(i / 5) * 0.85, 0.8, 0.3);
+  }
+  for (let i = 0; i < (size >= 2 ? Math.min(4, size) : 0); i++) {
+    mark("longHouse" + i, "longHouse", x - 1.7 + (i % 2) * 1.9, z + 4.9 + Math.floor(i / 2) * 0.75);
+  }
+  if (size >= 3) {
+    for (let i = 0; i < 6; i++) {
+      mark("campBack" + i, "campWall", x - 2.55 + i * 1.02, z + 6.3);
+    }
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 6; i++) {
+        mark("campSide" + side + i, "campWall", x + side * 3.06, z + 0.75 + i * 1.02, 1, Math.PI / 2);
+      }
+    }
+  }
+  if (size >= 4) {
+    for (let i = 0; i < 3; i++) {
+      mark("horse" + i, "horse", x + 2.3, z + 2.1 + i * 0.45, 1.1, 0.4);
+      mark("chariot" + i, "chariot", x + 1.65, z + 2.1 + i * 0.45, 1.1, 0.2);
+    }
+  }
+  if (size >= 5) {
+    [
+      [-3.06, 0.3],
+      [3.06, 0.3],
+      [-3.06, 6.3],
+      [3.06, 6.3],
+    ].forEach(([along, away], i) => mark("tower" + i, "tower", x + along, z + away));
+  }
+}
+
+function markTowns(land) {
+  for (const place in land.towns) {
+    if (!SITE_SPOTS[place]) {
+      continue;
+    }
+    const { work, idle } = land.towns[place];
+    const [x, z] = siteSpot(place);
+    const lived = idle < 6 || templeAt(place);
+    const side = SITE_SPOTS[place].s;
+    const spots = (citySpots["town" + place] ??= houseSpots(x, z, side, 1.75, 1.75, 3.9).filter(
+      (spot) => Math.abs(spot.z - z - 0.8) > 1.1 || spot.x < x,
+    ));
+    spots.slice(0, Math.min(16, 2 + Math.floor(work / 3))).forEach((spot, i) => {
+      const spotName = "town" + place + i;
+      mark(spotName, lived ? "houseRow" : idle < 9 ? "houseEmpty" : "ruin", spot.x, spot.z, 0.95);
+      if (lived) {
+        mark(spotName + "yard", "yard", spot.x, spot.z, 0.82);
+      }
+    });
+  }
+}
+
+export const STORES_X = stretchX(-16.6) - 4.9;
+
+function markStores() {
+  const top = riverZ(STORES_X) - 5.1;
+  const full = state.grain / GRAIN_IN_BIN;
+  const bins = Math.max(5, Math.min(MOST_BINS, Math.ceil(full)));
+  for (let i = 0; i < bins; i++) {
+    const x = STORES_X - 1.6 + (i % 5) * 0.8;
+    const z = top - Math.floor(i / 5) * 0.86;
+    const share = Math.min(1, Math.max(0, full - i));
+    mark("bin" + i, "bin", x, z);
+    if (share > 0.02) {
+      mark("grain" + i, "grain", x, z, 1, 0, 0.06 + share * 0.42);
+    }
+  }
+  for (let i = 0; i < Math.min(6, full - MOST_BINS); i++) {
+    mark("heap" + i, "grainHeap", STORES_X - 1.6 + i * 0.75, top + 0.85, 0.8 + unevenness(i, 4) * 0.3, i);
+  }
+  const rows = Math.ceil(bins / 5);
+  for (let i = 0; i < 6; i++) {
+    mark("storeBack" + i, "storeWall", STORES_X - 1.75 + i * 0.7, top - rows * 0.86 + 0.25);
+  }
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < rows + 1; i++) {
+      mark("storeSide" + side + i, "storeWall", STORES_X + side * 2.12, top + 0.1 - i * 0.78, 1, Math.PI / 2);
+    }
+  }
+  // Stone, gold and wine stand on the other side of the palace.
+  const yardX = stretchX(-16.6) + 3.2;
+  const yardZ = riverZ(yardX) - 5.3;
+  const stone = Math.min(60, Math.floor(state.stone));
+  for (let i = 0; i < stone; i++) {
+    const level = Math.floor(i / 20);
+    mark(
+      "stone" + i,
+      "block",
+      yardX - 0.62 + (i % 5) * 0.37 + level * 0.06,
+      yardZ - Math.floor((i % 20) / 5) * 0.31,
+      1,
+      0,
+      level * 0.2,
+    );
+  }
+  mark("treasury", "platform", yardX, yardZ - 2.3);
+  for (let i = 0; i < Math.min(30, state.gold); i++) {
+    mark(
+      "gold" + i,
+      "goldPot",
+      yardX - 0.6 + (i % 6) * 0.23,
+      yardZ - 1.55 - Math.floor(i / 6) * 0.22,
+      1,
+      i,
+      0.07,
+    );
+  }
+  for (let i = 0; i < Math.min(18, state.wine); i++) {
+    mark(
+      "wine" + i,
+      "wineJar",
+      yardX - 0.6 + (i % 6) * 0.23,
+      yardZ - 2.7 - Math.floor(i / 6) * 0.2,
+      0.9,
+      i,
+      0.07,
+    );
+  }
+}
+
+export function landMarks() {
+  const land = landMemory();
+  marks = [];
+  markFarms(land);
+  markDitches(land);
+  markCities(land);
+  markQuarry();
+  markMine(land);
+  markVines(land);
+  markOvens();
+  markBarracks();
+  markTowns(land);
+  markStores();
+  return marks;
+}
+
+// The place on the map that a piece of news is about.
+export function newsSpot([type, id, index]) {
+  if (type === "farm") {
+    const spot = FARM_SPOTS[id][Math.min(index, FARM_SPOTS[id].length - 1)];
+    return { x: spot.x, z: spot.z };
+  }
+  if (type === "ditch") {
+    const { x, side, near } = DITCH_SPOTS[Math.min(id, DITCH_SPOTS.length - 1)];
+    return { x, z: riverZ(x) + side * (near + 1.5) };
+  }
+  if (type === "craft") {
+    const { x, z } = workSpot(id);
+    return { x, z: z + 1.5 };
+  }
+  if (type === "town") {
+    const [x, z] = siteSpot(id);
+    return { x, z };
+  }
+  return { x: cityModels[id].x, z: cityModels[id].z };
+}

@@ -7,11 +7,14 @@ import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
+import { crewText } from "../rules/crews.js";
+import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
+import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
 import { standWith } from "../rules/stand.js";
 import { state } from "../rules/state.js";
-import { audiencesLeft, boatReady, lastAudience } from "../rules/time.js";
-import { workRate } from "../rules/work.js";
+import { canSailTo, monthsLeft, seenThisSeason } from "../rules/time.js";
+import { shortHandedPlace, shortHandedText, townspeopleText, workRate } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
@@ -28,12 +31,14 @@ import { openWorkers } from "./workers-sheet.js";
 // Counts the small windows, so that one still waiting for its picture doesn't open over a newer one.
 let popupsAsked = 0;
 
-function whyNoBoat() {
+function whyNoBoat(cityIndex) {
   return state.away && state.away.king
     ? "You are at war"
-    : state.port == null
-      ? "You stayed at court this season"
-      : "Your boat has sailed this season";
+    : seenThisSeason(cityIndex)
+      ? "You’ve been here this season"
+      : monthsLeft()
+        ? "You’re resting this season"
+        : "No time left this season";
 }
 
 export function showCityInfo(index, x, y) {
@@ -52,9 +57,12 @@ export function showCityInfo(index, x, y) {
     make("div", "", person.n + (city.noble.plain ? ", chosen by the crowd" : "")),
   );
   box.append(box2);
-  const button = make("button", "goto", boatReady() ? "Sail there" : whyNoBoat());
+  const button = make("button", "goto", canSailTo(index) ? "Sail there" : whyNoBoat(index));
   button.type = "button";
-  button.disabled = !boatReady();
+  button.disabled = !canSailTo(index);
+  if (canSailTo(index)) {
+    button.append(make("small", "", "Takes a month"));
+  }
   button.onclick = () => {
     infoEl.hidden = true;
     sound.sfx("drop");
@@ -73,6 +81,9 @@ export function showCityInfo(index, x, y) {
               " reign, when the river left it.",
           ),
         ]
+      : []),
+    ...(index === MEMPHIS && masonsAtWork()
+      ? [make("div", "", "Its master masons are away, building for you.")]
       : []),
     ...(city.dug ? [make("div", "ill", "Its water runs in a canal named after " + city.dug.k + ".")] : []),
     ...(state.river && state.river.i === index
@@ -93,9 +104,12 @@ export function showRuinInfo(index, x, y) {
   const place = CITIES[index];
   const city = state.cities[index];
   const infoEl = byId("info");
-  const button = make("button", "goto", boatReady() ? "Sail there anyway" : whyNoBoat());
+  const button = make("button", "goto", canSailTo(index) ? "Sail there anyway" : whyNoBoat(index));
   button.type = "button";
-  button.disabled = !boatReady();
+  button.disabled = !canSailTo(index);
+  if (canSailTo(index)) {
+    button.append(make("small", "", "Takes a month"));
+  }
   button.onclick = () => {
     infoEl.hidden = true;
     sailTo(oldCitySpot(index), () => visitCity(index), index, 1);
@@ -154,6 +168,9 @@ export async function showBuildingInfo(building, index, x, y) {
         ? [make("div", "", "The army fights better for it.")]
         : []),
     ...wallHistory(building),
+    ...(building.grudge
+      ? [make("div", "ill", "Low on the back wall, somebody from Memphis has carved what they think of you.")]
+      : []),
     buildingButton(building, index),
   );
   placePopup(infoEl, x, y);
@@ -222,12 +239,26 @@ export function showPlaceInfo(place, x, y) {
       "div",
       "",
       state.at[place] +
-        " hundred here, room for " +
-        workplace.cap +
-        "." +
+        " hundred here" +
+        (workplace.safe
+          ? ", water for " + workplace.safe + " hundred."
+          : ", room for " + workplace.cap + ".") +
         (place === "old" ? " About " + state.old + " stone left." : ""),
     ),
   );
+  const cost = place === "mine" && mineCost(state.at.mine);
+  if (cost) {
+    infoEl.append(make("div", "ill", cost + "."));
+  }
+  if (townspeopleText(place)) {
+    infoEl.append(make("div", "ill", townspeopleText(place) + "."));
+  }
+  if (crewText(place)) {
+    infoEl.append(make("div", "", crewText(place) + "."));
+  }
+  if (place === shortHandedPlace()) {
+    infoEl.append(make("div", "ill", shortHandedText() + "."));
+  }
   if (!(state.away && state.away.king)) {
     const box = make("div", "r");
     const button = make("button", "", "Change who works where");
@@ -244,16 +275,14 @@ export function showPlaceInfo(place, x, y) {
         "goto",
         state.stand === place
           ? "You stood with them today"
-          : audiencesLeft()
+          : monthsLeft()
             ? "Go and stand with them"
             : "No time left this season",
       );
       button2.type = "button";
-      button2.disabled = !!state.stand || !audiencesLeft() || busy;
-      if (!state.stand && audiencesLeft()) {
-        button2.append(
-          make("small", "", lastAudience() ? "Then you can’t sail this season" : "Uses one audience"),
-        );
+      button2.disabled = !!state.stand || !monthsLeft() || busy;
+      if (!state.stand && monthsLeft()) {
+        button2.append(make("small", "", "Takes a month"));
       }
       button2.onclick = () => {
         infoEl.hidden = true;

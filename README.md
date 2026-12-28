@@ -47,10 +47,16 @@ that moves. `src/main.js` starts it all.
 These areas can be worked on at the same time, each on its own branch:
 
 - **Movement:** `src/movement/`, and `src/art/people-models.js`
-- **Workers and war:** `src/rules/work.js`, `src/rules/war.js`, `src/rules/battle.js`
+- **Workers and war:** `src/rules/work.js`, `src/rules/crews.js`, `src/rules/deaths.js`, `src/rules/war.js`, `src/rules/battle.js`
 - **Events and words:** `src/events/`, `src/text/`
 - **How people react:** `src/rules/` files for factions, family, cities, king and moods
 - **Art:** `src/art/`, `src/page/images/`
+
+To let a meeting go on, give its scene a list of `asks`: questions the player can put before deciding. The answers don't end
+the scene. How it works is in `src/rules/questions.js`, and `src/rules/river.js` has examples.
+
+To bring somebody back months later, call `comeBackLater` from `src/rules/later.js`. The scenes that come back are in
+`src/events/coming-back.js`.
 
 `src/rules/state.js` and `src/rules/season.js` are the two files most areas meet in. Keep changes there small.
 
@@ -63,6 +69,13 @@ tests play whole games in seconds, so keep it that way.
   explains the short names.
 - Never change the save name in `src/ui/saves.js`.
 - A new field needs a fallback, because older saves will not have it: `state.newThing || 0`.
+
+## Flagging lines for review
+
+Test copies have a Flag button on every window where somebody speaks, and a list of flagged lines in the menu. The live
+game shows them only when its address ends in `?review`. On a test copy that declares a database, flags are saved in its
+`flags` collection. Set a flag's `status` to `done` once its line is fixed, and it leaves the player's list. See
+`src/ui/review-flags.js`.
 
 ## Checking that nothing changed
 

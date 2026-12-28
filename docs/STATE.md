@@ -5,22 +5,33 @@ people's games. Many are short. This is what they mean.
 
 ## The land
 
-| Name                              | Meaning                                                                                      |
-| --------------------------------- | -------------------------------------------------------------------------------------------- |
-| `reign`, `year`, `season`, `turn` | Which king, the year of the house, 0 flood / 1 planting / 2 harvest, and seasons played      |
-| `grain`, `stone`, `gold`, `wine`  | What is in store                                                                             |
-| `people`, `guests`, `host`        | Hands, in hundreds; harvest workers from the coast; how welcoming Egypt has been to them     |
-| `at`                              | How many hands are at each workplace                                                         |
-| `last`                            | Where everyone worked in the last flood, planting and harvest                                |
-| `planted`                         | Hands that worked each field at planting                                                     |
-| `put`, `advice`, `plan0`, `heed`  | The turn the workers were last placed, whose plan was followed, what it was, and how it went |
-| `flood`, `next`                   | This year's flood and the next one: `low`, `fair`, `good`, `over`                            |
-| `dyke`, `training`                | State of the canals and of the army, 0 to 1                                                  |
-| `old`                             | Stone left in the old king's temple                                                          |
-| `built`, `site`                   | Finished buildings, and the one being built (`type`, `at`, `p` done of `c`)                  |
-| `river`                           | The city whose water is failing, if any                                                      |
-| `sick`, `know`, `study`           | The plague, what the scholars have found, and what they are working on                       |
-| `caravan`                         | The caravan that is out                                                                      |
+| Name                              | Meaning                                                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `reign`, `year`, `season`, `turn` | Which king, the year of the house, 0 flood / 1 planting / 2 harvest, and seasons played                                      |
+| `grain`, `stone`, `gold`, `wine`  | What is in store                                                                                                             |
+| `people`, `guests`, `host`        | Hands, in hundreds; harvest workers from the coast; how welcoming Egypt has been to them                                     |
+| `at`                              | How many hands are at each workplace                                                                                         |
+| `last`                            | Where everyone worked in the last flood, planting and harvest                                                                |
+| `planted`                         | Hands that worked each field at planting                                                                                     |
+| `put`, `advice`, `plan0`, `heed`  | The turn the workers were last placed, whose plan was followed, what it was, and how it went                                 |
+| `flood`, `next`                   | This year's flood and the next one: `low`, `fair`, `good`, `over`                                                            |
+| `dyke`, `training`                | State of the canals and of the army, 0 to 1                                                                                  |
+| `old`                             | Stone left in the old king's temple                                                                                          |
+| `built`, `site`                   | Finished buildings, and the one being built (`type`, `at`, `p` done of `c`)                                                  |
+| `site.masons`                     | 1 if Memphis lent its masons. `forced`: they may not leave. `refused`: the turn it said no                                   |
+| `built[].grudge`                  | 1 if masons kept by force carved a message on it                                                                             |
+| `river`                           | The city whose water is failing, if any                                                                                      |
+| `sick`, `know`, `study`           | The plague, what the scholars have found, and what they are working on                                                       |
+| `land`                            | What the land remembers, see below. Missing in older saves                                                                   |
+| `caravan`                         | The caravan that is out                                                                                                      |
+| `short`                           | How many people the short-handed hundred has lost, 0 to 99. Missing in older saves                                           |
+| `dust`                            | Part of a gold from the mine, kept until it makes a whole one. Missing in older saves                                        |
+| `shortAt`, `diedAt`               | Where the short-handed hundred worked, and the last turn anybody died. Missing in older saves                                |
+| `crews`                           | For `quarry` and `site`: `practice` (seasons), `hands` (hundreds) and `turn` (last worked). Missing in older saves           |
+| `levy`                            | The crew the commander is taking to war, while you plan it. In `away.levy` once they march                                   |
+| `souls`, `hungryYear`             | Everyone in the Two Lands, in thousands, and whether the store ran out this year. Missing in older saves                     |
+| `called`, `calledBefore`          | Townspeople called up this season, in hundreds, and how many seasons the towns stay angrier about it. Missing in older saves |
+| `cities[].young`                  | One number for each year of children growing up in a city: how well they are doing. Missing in older saves                   |
 
 A building in `built` has `type`, `at`, `king` and `r` (whose name is on it, and the reign it was built in). These may be
 missing: `cut` if the name on it replaced another, `over` if a later king carved a scene over the first, `restored` if
@@ -28,23 +39,50 @@ its paintings were, and `hacked` if the faces and gold were hacked off. The last
 which reign. A reign in `ends` also keeps `priests`, their loyalty when it ended, and `king.toldOff` is set once people
 have spoken up about an earlier king's building.
 
+`land` only decides what the map shows (`src/rules/land.js`). `farms` holds `age`, the seasons each farm was worked, and
+`idle`, the seasons since, in the order of `src/map/land-spots.js`, so that order can't change either. `ditches` and `wet`
+are how many ditches were dug and still carry water. `crafts` and `towns` hold `work` done and seasons `idle` for each
+workplace and building site. `cities` holds how many houses stand outside the walls (`size`), the `most` there ever were,
+and the site the city had moved to (`at`). `news` is what changed last season.
+
 ## The court
 
-| Name                               | Meaning                                                                                                                                                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `king`                             | The king (see people below)                                                                                                                                                                                                                      |
-| `fac`                              | The factions: `priests`, `army`, `gov`, `family`. `L` loyalty 0 to 100, `plot` how far a plot has come (100 is an attack), `amb` ambition, `clue` clues given, `seen` seasons since you saw them                                                 |
+| Name                               | Meaning                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `king`                             | The king (see people below)                                                                                                                                                                                                                                                                                                                                                                                  |
+| `fac`                              | The factions: `priests`, `army`, `gov`, `family`. `L` loyalty 0 to 100, `plot` how far a plot has come (100 is an attack), `amb` ambition, `clue` clues given, `seen` seasons since you saw them                                                                                                                                                                                                             |
 | `pers`                             | What each official is like: `honest` and `greed`, 0 to 1, `kind` of person (see `src/text/characters.js`) and `age`. `kind` and `age` are missing in older saves. A high priest who steals also has `taken` (gold), `caught`, and `liesLow` (the turn until which he behaves), and one who preaches has `sermons` (how many). Someone moved in from a city may have `cares` of their own instead of a `kind` |
-| `court`                            | Officials who replaced the first ones                                                                                                                                                                                                            |
-| `taster`, `tasterOffered`          | Who eats the king's food first (`n` name), if anyone, and whether the spy has suggested it this reign                                                                                                                                            |
-| `doc`, `scribe`, `consort`, `wife` | The doctor, the scribe, the queen or husband                                                                                                                                                                                                     |
-| `kids`, `heir`, `kin`              | The children, which child is the heir, and other relatives                                                                                                                                                                                       |
-| `aud`, `audM`, `seen`              | Audiences left this season, how many there were, and who has been seen                                                                                                                                                                           |
-| `barge`                            | 1 while the last of the season is unspent: one more audience or a trip by boat (`src/rules/time.js`)                                                                                                                                             |
-| `staff`                            | The palace `cook`, `barber` and `door`keeper: `n` name, `home` the city their family lives in, `L` how they feel about the king, `asked` the turn they last spoke of home. Missing in older saves                                                |
-| `cat`, `catAsked`                  | The palace cat, if there is one: `n` name, `kid` the id of the child who found it, `age` and `last` the age it lives to, `loves` and `hates` a dish. `catAsked` is whether a child has asked this reign                                          |
-| `candor`                           | How safe people feel telling the king the truth                                                                                                                                                                                                  |
-| `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                                                                       |
+| `court`                            | Officials who replaced the first ones                                                                                                                                                                                                                                                                                                                                                                        |
+| `taster`, `tasterOffered`          | Who eats the king's food first (`n` name), if anyone, and whether the spy has suggested it this reign                                                                                                                                                                                                                                                                                                        |
+| `doc`, `scribe`, `consort`, `wife` | The doctor, the scribe, the queen or husband                                                                                                                                                                                                                                                                                                                                                                 |
+| `kids`, `heir`, `kin`              | The children, which child is the heir, and other relatives                                                                                                                                                                                                                                                                                                                                                   |
+| `aud`, `audM`, `seen`              | Months left this season, how many there were, and who has been seen                                                                                                                                                                                                                                                                                                                                          |
+| `barge`                            | 1 unless the pharaoh has to stay home and rest this season (`src/rules/time.js`)                                                                                                                                                                                                                                                                                                                             |
+| `aboard`                           | The id of the child who came along on the last visit to a city, if any (`src/events/city-stay.js`)                                                                                                                                                                                                                                                                                                           |
+| `staff`                            | The palace `cook`, `barber` and `door`keeper: `n` name, `home` the city their family lives in, `L` how they feel about the king, `asked` the turn they last spoke of home. Missing in older saves                                                                                                                                                                                                            |
+| `medjay`                           | The chief of the Medjay: `n` name, `look`, `L` how he feels about you, `met`, `here` the turn he last came, `last` what about                                                                                                                                                                                                                                                                                |
+| `heardAnywhere`                    | The problems that could come up in any city, and the reign each was last heard in (`src/events/city-visits.js`)                                                                                                                                                                                                                                                                                              |
+| `grown`, `grownId`, `grownTurn`    | Children you shared bread with: `city`, `by` and `byF` the pharaoh then, `due` the year they may come back, `dream`, `back`; the last id, and the turn one last came                                                                                                                                                                                                                                         |
+| `cat`, `cats`, `catAsked`          | The palace cat, if there is one: `n` name, `kid` the id of the child who found it, `age` and `last` the age it lives to, `loves` and `hates` a dish. `catAsked` is whether a child has asked this reign. `cats` holds the names of the last three that died                                                                                                                                                  |
+| `candor`                           | How safe people feel telling the king the truth                                                                                                                                                                                                                                                                                                                                                              |
+| `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                                                                                                                                                                                                                                   |
+
+## Matters
+
+`matters` holds what people bring to the pharaoh, and is missing in older saves. The rules are in `src/matters/`.
+
+`later` holds who comes back months after a decision, and is missing in older saves: `due` lists the `name` of each scene, the
+month it comes `at`, the `reign` and the `facts` it needs, and `guests` holds people who aren't at court. The rules are in
+`src/rules/later.js`. A name that scenes are waiting under can't change.
+
+| Name     | Meaning                                                                                                                                                                                                    |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `month`  | Months counted so far, and `id`, the number of the last matter                                                                                                                                             |
+| `known`  | Matters whose people are remembered: `kind`, `place`, `people`, `parts`, the secret `truth`, and `settled`                                                                                                 |
+| `due`    | Decisions that will come back: `id` of the matter, the `way` it was settled, `at` which month, `reign`                                                                                                     |
+| `bags`   | Which lines have been used, so that none repeats too soon                                                                                                                                                  |
+| `recent` | The last two kinds that came up                                                                                                                                                                            |
+| `plots`  | Plots in the cities: `place` which city, `scheme`, `culprit`, `suspects`, `looks` what can be noticed, `saw` and `liar` for the witnesses, `visits`, `left` months before it goes off, `over` how it ended |
 
 ## Feelings
 
@@ -95,23 +133,27 @@ the list).
 | `wine`                           | How they are with wine: `drink`, `hate` or nothing                                                                                            |
 | `teeth`, `scar`, `likes`, `duty` | Things that marked them, and that come back later                                                                                             |
 | `left`, `ill`, `oath`, `met`     | King only: seasons to live, illness, the oath, and whether it was kept                                                                        |
+| `knows`                          | Cities they went to as a child: 1 if they loved it, -1 if they hated it (`src/events/city-stay.js`)                                           |
 | `lean`                           | King only: how far what he has done pulls each of his five traits. At 2 the trait moves a step (`src/rules/nature.js`)                        |
 
 ## Cities
 
 `cities[i]` goes with `CITIES[i]` in `src/text/cities.js`.
 
-| Name                            | Meaning                                                                       |
-| ------------------------------- | ----------------------------------------------------------------------------- |
-| `noble`                         | The leader: `n` name, and `honest`, `greed`, `kind` and `age` as in `pers`    |
-| `bond`                          | The noble's bond with the king, 0 to 100                                      |
-| `folk`                          | How content the people are                                                    |
-| `you`                           | What the people think of the king                                             |
-| `god`                           | How pleased the city's god is                                                 |
-| `stage`, `hot`, `calm`          | Unrest: 0 quiet, 1 restless, 2 riot. `calm` is seasons of quiet left          |
-| `spoil`                         | How far the noble has got used to gifts                                       |
-| `hold`, `feasts`, `statue`      | Whether the noble is keeping back tax, feasts given, and a statue of the king |
-| `water`, `dry`, `dead`, `moved` | A city whose river is leaving                                                 |
+| Name                                  | Meaning                                                                                              |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `noble`                               | The leader: `n` name, and `honest`, `greed`, `kind` and `age` as in `pers`                           |
+| `bond`                                | The noble's bond with the king, 0 to 100                                                             |
+| `folk`                                | How content the people are                                                                           |
+| `you`                                 | What the people think of the king                                                                    |
+| `god`                                 | How pleased the city's god is                                                                        |
+| `stage`, `hot`, `calm`                | Unrest: 0 quiet, 1 restless, 2 riot. `calm` is seasons of quiet left                                 |
+| `spoil`                               | How far the noble has got used to gifts                                                              |
+| `taught`                              | Weeks spent with its children: `trade`, `scribes`                                                    |
+| `solved`, `solvedYear`, `solvedReign` | Which of its problems you have heard, the year of the last one, and the reign of the last of its own |
+| `hold`, `feasts`, `statue`            | Whether the noble is keeping back tax, feasts given, and a statue of the king                        |
+| `water`, `dry`, `dead`, `moved`       | A city whose river is leaving                                                                        |
+| `empty`                               | An empty city whose last person came to live at the palace                                           |
 
 ## Words used in scenes
 

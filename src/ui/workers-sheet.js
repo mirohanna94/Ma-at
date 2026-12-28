@@ -2,8 +2,19 @@
 import { drawFace } from "../art/faces.js";
 import { byId, make } from "../lib/dom.js";
 import { followAdvice, planFrom } from "../rules/advisers.js";
+import { crewText } from "../rules/crews.js";
+import { mineCost } from "../rules/mine.js";
+import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
-import { fitWorkers, workersAtHome, workResult } from "../rules/work.js";
+import {
+  fitWorkers,
+  shortHandedPlace,
+  shortHandedText,
+  townspeopleText,
+  MOST_TOWNSPEOPLE,
+  workersAtHome,
+  workResult,
+} from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { refreshHud, yieldText } from "./hud.js";
@@ -50,6 +61,7 @@ export function refreshWorkers(text) {
     total += state.at[place];
   }
   const idle = workersAtHome() - total;
+  refreshPopulation();
   byId("wleft").textContent =
     idle > 0 ? idle + "00 people are waiting" : "Everyone has a place. Take from one to add to another.";
   byId("wleft").classList.toggle("on", idle > 0);
@@ -74,7 +86,7 @@ export function refreshWorkers(text) {
               .replace(/^./, (letter) => letter.toUpperCase())
           : workplace.n,
       );
-      const result = workResult(place, place2);
+      const result = workResult(place);
       const result2 = workResult(place, 1);
       const hint = make(
         "em",
@@ -89,6 +101,19 @@ export function refreshWorkers(text) {
             : "",
       );
       label.append(hint);
+      const cost = place === "mine" && mineCost(place2);
+      if (cost) {
+        label.append(make("em", "cost", cost));
+      }
+      if (place2 && crewText(place)) {
+        label.append(make("em", "", crewText(place)));
+      }
+      if (townspeopleText(place)) {
+        label.append(make("em", "cost", townspeopleText(place)));
+      }
+      if (place === shortHandedPlace()) {
+        label.append(make("em", "cost", shortHandedText()));
+      }
       if (!place2) {
         hint.className = "no";
       }
@@ -111,6 +136,30 @@ export function refreshWorkers(text) {
       return row;
     }),
   );
+}
+
+// Who these people are, and the button to call up more of them for one season.
+function refreshPopulation() {
+  const called = state.called || 0;
+  byId("souls").textContent =
+    `About ${populationText()} people live in the Two Lands. These are the ones called up to work for you.`;
+  const more = byId("call-up");
+  const fewer = byId("send-home");
+  more.textContent = called ? "Summon 100 more" : "Summon 100 more people";
+  more.disabled = called >= MOST_TOWNSPEOPLE;
+  fewer.hidden = !called;
+  byId("called").textContent = called
+    ? `${called}00 summoned from the masses for this season. They’re disgruntled, and so is everyone they left at home.`
+    : "From the masses, for one season. They won’t want to come, and they’ll work like it.";
+  more.onclick = () => {
+    callUpTownspeople(1);
+    workersChanged();
+  };
+  fewer.onclick = () => {
+    callUpTownspeople(-1);
+    fitWorkers();
+    workersChanged();
+  };
 }
 
 function workersChanged() {

@@ -1,17 +1,28 @@
 // The sailing scenes: out to a city, and home again when the season ends.
 import { byId } from "../lib/dom.js";
+import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, PALACE_X, riverZ } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { backToPalace, viewGoal } from "../movement/camera.js";
+import { endSeasonTurn, startSeasonTurn } from "../movement/season-turn.js";
 import { endVoyage, startVoyage } from "../movement/voyage.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { SEASONS } from "../text/places.js";
 import { showDialog } from "./dialog.js";
+import { hideFamilyTalk, startFamilyTalk } from "./on-the-water.js";
 import { setBusy } from "./session.js";
 import { openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
+
+// Seconds for each unit of river on the way home. It is slow enough to watch the season change.
+const HOMEWARD = 0.14;
+// A trip from a city nearby still lasts about this long, but the barge never crawls.
+const SHORTEST_TRIP = 6;
+const SLOWEST = 0.36;
+
+const palaceQuay = () => ({ x: PALACE_QUAY_X, z: riverZ(PALACE_QUAY_X) - 1 });
 
 export function sailTo(spot, arrive, cityIndex, ruined) {
   const eastward = spot.x > barge.st.x;
@@ -36,22 +47,43 @@ export function sailTo(spot, arrive, cityIndex, ruined) {
   );
 }
 
+// Court is held at the palace, so a pharaoh who is in a city goes home first. No season turns, so it is a quick trip.
+export function fromThePalace(then) {
+  if (state.port == null) {
+    then();
+    return;
+  }
+  state.port = null;
+  sail(palaceQuay(), "Home to the palace", "A new month begins. Tap to skip.", comeAshore, then);
+}
+
 export function sailHome(then) {
-  sail(
-    {
-      x: PALACE_QUAY_X,
-      z: riverZ(PALACE_QUAY_X) - 1,
-    },
+  const fromX = barge.st.x;
+  startSeasonTurn();
+  const seconds = sail(
+    palaceQuay(),
     "Home to the palace",
     SEASONS[state.season].n + " begins. Tap to skip.",
     () => {
-      backToPalace(PALACE_X);
+      endSeasonTurn();
+      hideFamilyTalk();
+      comeAshore();
     },
     then,
+    clamp((SHORTEST_TRIP - 2.6) / Math.abs(PALACE_QUAY_X - fromX), HOMEWARD, SLOWEST),
   );
+  startFamilyTalk(fromX, PALACE_QUAY_X, seconds);
 }
 
-function sail(spot, title, hint, lookAround, then) {
+// They are home now, and nobody is on board until the next trip.
+function comeAshore() {
+  if ("aboard" in state) {
+    state.aboard = null;
+  }
+  backToPalace(PALACE_X);
+}
+
+function sail(spot, title, hint, lookAround, then, slowness) {
   setBusy(true);
   openSheet(null);
   backToPalace(barge.st.x);
@@ -59,7 +91,7 @@ function sail(spot, title, hint, lookAround, then) {
   const hudEl = byId("hud");
   viewGoal.d = Math.min(zoomBefore, innerWidth < innerHeight ? 34 : 25);
   viewGoal.z = 0;
-  const voyage = startVoyage(spot);
+  const voyage = startVoyage(spot, slowness);
   hudEl.classList.add("sailing");
   byId("sailn").textContent = title;
   byId("sailh").textContent = hint;
@@ -91,4 +123,5 @@ function sail(spot, title, hint, lookAround, then) {
     }
   }, 350);
   timer = setTimeout(arrive, window.__fast ? 10 : voyage * 1e3 + 250);
+  return voyage;
 }
