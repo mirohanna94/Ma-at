@@ -16,6 +16,7 @@ import {
   workResult,
 } from "../rules/work.js";
 import { sound } from "../sound/music.js";
+import { inUnits } from "../text/amounts.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { refreshHud, yieldText } from "./hud.js";
 import { personFor, say, TITLES } from "./people.js";
@@ -103,7 +104,7 @@ export function refreshWorkers(text) {
       label.append(hint);
       const cost = place === "mine" && mineCost(place2);
       if (cost) {
-        label.append(make("em", "cost", cost));
+        label.append(make("em", "cost", inUnits(cost)));
       }
       if (place2 && crewText(place)) {
         label.append(make("em", "", crewText(place)));

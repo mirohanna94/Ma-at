@@ -1,4 +1,5 @@
 // The dialog where people speak and you choose an answer.
+import { inUnits } from "../text/amounts.js";
 import { drawFace } from "../art/faces.js";
 import { groundFor } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
@@ -64,7 +65,7 @@ async function fillDialog(scene) {
   byId("pic").dataset.ground = groundFor(scene.who, person.n);
   byId("nm").textContent = person.n;
   byId("nm").append(make("small", "", person.r + (person.nick ? ", “" + person.nick + "”" : "")));
-  byId("txt").textContent = scene.kind === "crown" ? scene.text : say(scene.text);
+  byId("txt").textContent = inUnits(scene.kind === "crown" ? scene.text : say(scene.text));
   byId("txt").style.fontStyle = scene.letter ? "italic" : "";
   byId("txt").after(...drawStanding(scene.standing));
   const options =
@@ -84,7 +85,7 @@ async function fillDialog(scene) {
         button.type = "button";
         button.append(scene.kind === "crown" ? option.t : say(option.t));
         if (option.sub) {
-          button.append(make("small", "", option.sub));
+          button.append(make("small", "", inUnits(option.sub)));
         }
         button.onclick = () => {
           byId("opts")

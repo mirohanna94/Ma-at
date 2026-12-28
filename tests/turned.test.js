@@ -130,7 +130,7 @@ test("the spy finds the gold, and the king can take it back", () => {
   turnedPriestActs();
   turnedPriestActs();
   const found = watchPriests();
-  assert.match(found.text, /4 pieces of your gold/);
+  assert.match(found.text, /40 deben of your gold/);
   choose(found, "quietly");
   assert.equal(now().gold, 20);
   turnedPriestActs();

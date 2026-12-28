@@ -10,6 +10,7 @@ import { withQuestions } from "./questions.js";
 import { pick, random } from "./random.js";
 import { is, lineFor } from "./sliders.js";
 import { state } from "./state.js";
+import { amountOf } from "../text/amounts.js";
 import * as say from "../text/turned.js";
 
 export const TURNED = 42; // below this loyalty, people act against the pharaoh
@@ -201,10 +202,7 @@ function thiefFound(priest) {
   return withQuestions({
     who: "eyes",
     mood: "afraid",
-    text: say.THIEF_FOUND.replace("{gold} pieces", taken === 1 ? "1 piece" : taken + " pieces").replace(
-      "there are 1",
-      "there is 1",
-    ),
+    text: say.THIEF_FOUND.replace("{gold}", amountOf("gold", taken)),
     asks: [ask(priest, say.THIEF_ASKS.why), ask(priest, say.THIEF_ASKS.sure)],
     opts: [
       {

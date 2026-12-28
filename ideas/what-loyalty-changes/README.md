@@ -1,12 +1,12 @@
 # What loyalty changes
 
-**Status:** sliders for everybody are approved. The first version of them, and of the high priest, is on the branch
-`claude/project-thread-ba92uf` for Yousef to try, with more dangerous plotters. None of it is in the game.
+**Status:** in the game since 2026-12-28, with Yousef's yes: sliders for everybody, high priests who turn in their own
+way, and more dangerous plotters. What is still open is at the end.
 
 [How people feel](../how-people-feel/) covers what moves somebody up or down the scale. This is about what they do once
 they are there. The scale itself stays behind the scenes.
 
-## What the game does now
+## What the game did before
 
 Read from the code of pull request 1:
 
@@ -43,7 +43,7 @@ that matter there. `lineFor` picks the one that person is furthest along:
 
     lineFor(priest, { any: "...", devout: "...", timid: "..." })
 
-## Built to try: a high priest who turns against you
+## In the game: a high priest who turns against you
 
 Each of these depends on a different part of him, so he can do more than one:
 
@@ -61,7 +61,7 @@ the words in `src/text/turned.js`.
 In 800 test reigns of random choices on each version, reigns lasted about as long (17.4 seasons, 17.0 before), and there
 were 39 attacks on the palace where there had been 85, because most priests now do something else.
 
-## Built to try: more dangerous plotters
+## In the game: more dangerous plotters
 
 **Asked for by Yousef, 2026-12-28:** plotters should be more dangerous. A plot used to be a hidden count that ended in one
 night. Now whoever leads it prepares, and each thing they do leaves a sign:

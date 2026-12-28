@@ -11,7 +11,7 @@ export const THIEF_SIGNS = [
 ];
 
 export const THIEF_FOUND =
-  "I didn’t find any weapons, Pharaoh, but I did find out why Padiamun won’t let the servants move his bed. The frame is hollow, and there are {gold} pieces of your gold inside it. He’s been keeping back a little of what you send to the god ever since he turned against you.";
+  "I didn’t find any weapons, Pharaoh, but I did find out why Padiamun won’t let the servants move his bed. The frame is hollow, and there are {gold} deben of your gold inside it. He’s been keeping back a little of what you send to the god ever since he turned against you.";
 
 export const THIEF_ASKS = {
   why: {
