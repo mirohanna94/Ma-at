@@ -89,7 +89,7 @@ test("the commander asks for a skilled crew, and the pharaoh can keep it home", 
     const practice = now().crews.quarry.practice;
     const ask = planWar();
     const council = ask.opts[take ? 1 : 0].f();
-    council.opts[0].f();
+    council.opts.find((option) => option.t.startsWith("You do")).f();
     assert.equal(now().away.n, take ? 4 : 3);
     assert.equal(now().crews.quarry.practice < practice, take);
     assert.equal(!!now().away.levy, take);
