@@ -58,6 +58,27 @@ or swapping the god's statue. Most months, in most cities, nobody is.
 
 The rules are in `src/matters/plots.js`, and the words in `plots-text.js`. A new scheme is one entry in `SCHEMES`.
 
+## Swearing before the god
+
+Yousef asked for this: when somebody says that they'd swear to it, take them to swear, and be able to talk to them about
+what they believe. It works in every matter with somebody accused (the theft, the quarrel, the boat and the will). In the
+theft and the quarrel, the accuser can be taken as well, once the accused has sworn. The rules are in `src/matters/oath.js`.
+
+| Who they are   | Lying                             | Telling the truth              |
+| -------------- | --------------------------------- | ------------------------------ |
+| Very devout    | Can't say it, and owns up         | Steady if brave, shakes if not |
+| Fairly devout  | Changes the words, or owns up     | Steady                         |
+| A bit doubting | Steady if brave, or changes words | Steady                         |
+| Very doubting  | Steady                            | Says it with a shrug           |
+
+A good liar and an honest person say the same words, so an oath is worth only what the swearer believes. What they say about
+the god never gives away whether they're lying. A true oath that did no good, or a false one that was believed, can come back
+months later.
+
+The accuser can be punished on a guess, right or wrong. In the theft you tell them that you think it was them, and they
+answer. In the quarrel the loser can be made to pay, in the boat it's whoever filled the sacks, and in the will all of it can
+go to the one who was left out.
+
 ## Adding to it
 
 - **A quiet visit:** add one to `small-things.js`. It's a few lines and nothing else needs to change.
@@ -67,12 +88,17 @@ The rules are in `src/matters/plots.js`, and the words in `plots-text.js`. A new
   `asking.js` runs it. The tests check that every line has the names it needs, that asking to the end always finds the
   truth, that advice can be followed, and that every way of settling it has an ending for every truth. The theft came
   first and has rules of its own (`thief.js`).
+- **Somebody to swear:** list them in the kind's `oaths`: `when` they can be asked, the truths in which it `lies`, the
+  `claim` they'd swear to, what they say when they own up (`owns`), and which ways count as `punishedBy`.
 - `{thief}` is a name, `{he:thief}` is "he" or "she", and `{goods}` is one of the parts.
 
 Rules: `src/matters/matters.js`. The month at court and the city stays call it.
 
 ## What is real
 
+- "As Amun endures, and as the ruler endures, whose power is worse than death" is how people swore, and they named the blows or
+  the exile to Kush that they'd take if they lied. The workman Neferabu had it carved that he swore falsely by Ptah, and that
+  the god made him "see darkness by day".
 - Fat of lion, hippopotamus, crocodile, cat, snake and goat for baldness is from the Ebers Papyrus, about 1550 BC.
 - Neighbours swearing before a god, and quarrels over donkeys and walls that last for years, are in the records of the
   tomb builders' village. A scribe checking a delivery and finding the measure wrong is in a letter of about 1080 BC.
