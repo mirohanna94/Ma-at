@@ -48,7 +48,17 @@ palace, because the staff are commoners with friends and family. Built in the pu
 - Fond servants warn you about a plot. Cold ones look away, so plots grow faster.
 
 Not built, and not decided: being hard on the staff on purpose (it saves bread, and fear keeps them quiet for a while),
-a doorkeeper who takes bribes, a nurse the heir loves more than you, and a palace cat that won't touch the poisoned fish.
+a doorkeeper who takes bribes, and a nurse the heir loves more than you.
+
+## The palace cat
+
+Approved by Yousef, 2026-12-28: cats as pets. One of the children brings one home. If you let it stay it turns up around
+the palace, has a dish it loves and one it hates, grows old and dies.
+
+Its death teaches the children about death, and each takes it their own way (Yousef's idea): a doubter asks where it went,
+a timid one asks if you will die too, a guarded one says there are lessons. What you tell them, the truth, a comfort or to
+be strong, changes who they grow up to be. Built in the pull request
+(`src/rules/cat.js`, `src/text/cat.js`). A cat that gives away a poisoned supper was considered and dropped.
 
 ## Still to do
 

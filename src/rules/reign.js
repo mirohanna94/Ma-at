@@ -218,6 +218,7 @@ function beginReign(from, past) {
   clearFeelings();
   state.pers.queen = rollNature();
   state.taster = null;
+  state.catAsked = 0;
   staffChangeWithReign();
   state.tasterOffered = 0;
   state.cities.forEach((city, index) => {
