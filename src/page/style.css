@@ -4233,7 +4233,7 @@ canvas.signs {
   }
 }
 
-/* the rooms of the palace, behind an ordinary conversation */
+/* the rooms of the palace: a painted wall behind an ordinary conversation, lit by a lamp or by the moon */
 .room {
   position: absolute;
   inset: 0;
@@ -4241,19 +4241,71 @@ canvas.signs {
   background: #1a0e07;
   animation: enter-room 0.8s ease-out both;
 }
-.room.dark {
-  animation-duration: 2.4s;
-}
 @keyframes enter-room {
   from {
     opacity: 0;
   }
 }
 .room img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+}
+/* her wall is long, and drifts past very slowly */
+.room:not(.door) img {
+  width: auto;
+  max-width: none;
+  min-width: 118%;
+  animation: along-the-wall 100s ease-in-out infinite alternate;
+}
+@keyframes along-the-wall {
+  to {
+    transform: translateX(-14%);
+  }
+}
+.room::before,
+.room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  mix-blend-mode: multiply;
+  transition: opacity 2.4s;
+}
+/* lamplight */
+.room::before {
+  background: radial-gradient(ellipse 75% 95% at 28% 30%, #fff3da 0, #ffdca6 40%, #c08a58 74%, #6b4326 100%);
+  animation: lamp 5.3s ease-in-out infinite;
+}
+.room.door::before {
+  background: radial-gradient(ellipse 60% 90% at 78% 38%, #ffeccb 0, #e6b27c 42%, #87573a 78%, #4a2c1c 100%);
+}
+@keyframes lamp {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  31% {
+    filter: brightness(1.07);
+  }
+  43% {
+    filter: brightness(0.96);
+  }
+  70% {
+    filter: brightness(1.04);
+  }
+}
+/* moonlight, when the lamp has gone out */
+.room::after {
+  opacity: 0;
+  background: radial-gradient(ellipse 55% 80% at 66% 24%, #c3d3f5 0, #6d86c0 45%, #33477c 80%, #1f2d55 100%);
+}
+.room.dark::before {
+  opacity: 0;
+}
+.room.dark::after {
+  opacity: 1;
 }
 #dlg:has(.room) #card {
   position: relative;
@@ -4268,22 +4320,11 @@ canvas.signs {
     transform: translateY(16px);
   }
 }
-/* the card stays off the doorway, where she is praying */
-@media (min-aspect-ratio: 1/1) {
-  #dlg.at-door {
-    justify-content: flex-end;
-    padding-right: max(3vw, 14px);
-  }
-  #dlg.at-door #card {
-    width: min(620px, 50vw);
-  }
-  #dlg.at-door .room img {
-    object-position: 30% 50%;
-  }
-}
 @media (max-aspect-ratio: 1/1) {
-  .room img {
-    object-position: 50% 0;
+  .room.door img {
+    height: 62%;
+    object-position: 88% 50%;
+    mask: linear-gradient(#000 82%, #0000);
   }
 }
 #card.unseen #pic,
@@ -4298,5 +4339,9 @@ canvas.signs {
   .room,
   #dlg.arriving #card {
     animation-duration: 0.01s;
+  }
+  .room img,
+  .room::before {
+    animation: none !important;
   }
 }

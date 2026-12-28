@@ -67,9 +67,7 @@ async function ready(file) {
 // temples, and then the hall of the weighing.
 export async function loadWallsEarly() {
   await readyCourt();
-  await Promise.all(
-    roomPictures(innerWidth > innerHeight ? "wide" : "tall").map((file) => load(file).loaded),
-  );
+  await Promise.all(roomPictures().map((file) => load(file).loaded));
   for (const name of everyWall()) {
     await load("walls/" + name).loaded;
   }

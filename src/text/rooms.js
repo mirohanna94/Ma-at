@@ -1,4 +1,4 @@
-// The pictures of the palace rooms, in public/rooms/: outside her door, her prayer, her room, and her room by moonlight.
-const ROOMS = ["door", "pray", "room", "dark"];
+// The painted walls of the palace, in public/rooms/, and which one belongs to each place. "dark" is her room at night.
+export const ROOM_WALLS = { door: "door", room: "wall", dark: "wall" };
 
-export const roomPictures = (shape) => ROOMS.map((room) => `rooms/${room}-${shape}`);
+export const roomPictures = () => [...new Set(Object.values(ROOM_WALLS))].map((name) => "rooms/" + name);

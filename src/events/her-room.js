@@ -190,7 +190,6 @@ export function atHerDoor(greeting, family) {
             return caught(goIn);
           }
           return {
-            room: "pray",
             unseen: true,
             letter: 1,
             mood: "calm",
