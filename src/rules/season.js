@@ -14,6 +14,7 @@ import { invasionPassesSeason } from "../invasion/march.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
+import { agendasPassSeason } from "./agendas.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catPassesSeason } from "./cat.js";
@@ -79,6 +80,7 @@ export function rollFlood() {
 
 export function passSeason() {
   adviceRemembered();
+  agendasPassSeason();
   const spent = monthsSpent();
   const where = state.at;
   const flooding = state.season === 0;

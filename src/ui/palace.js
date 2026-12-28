@@ -3,7 +3,9 @@ import { PALACE_VIEWS } from "../assets/palace-places.js";
 import { canWalkThePalace, goInto, placeName } from "../events/palace.js";
 import { byId, make } from "../lib/dom.js";
 import { state } from "../rules/state.js";
+import { fitWorkers } from "../rules/work.js";
 import { sound } from "../sound/music.js";
+import { setUpDoorways } from "./court-doors.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { slipOut } from "./menu.js";
@@ -11,7 +13,8 @@ import { fromThePalace } from "./sailing.js";
 import { busy, setBusy } from "./session.js";
 import { openCourt, openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
-import { palaceShape, readyPicture } from "./wall-picture.js";
+import { palaceShape, readyCourt, readyPicture } from "./wall-picture.js";
+import { openWorkers } from "./workers-sheet.js";
 
 const ROOM_AROUND = 0.94; // how much of the screen the palace may fill
 const TITLE = 64; // kept free at the top
@@ -74,6 +77,15 @@ export function closePalace() {
   byId("palace").hidden = true;
 }
 
+// Leaves the palace, or the stones in the court if you went in from there.
+function backToEgypt() {
+  closePalace();
+  if (!byId("work").hidden) {
+    fitWorkers();
+    openSheet(null);
+  }
+}
+
 async function enter(place) {
   if (busy) {
     return;
@@ -91,11 +103,15 @@ async function enter(place) {
   if (next === "court") {
     closePalace();
     openCourt();
+  } else if (next === "work") {
+    await readyCourt();
+    closePalace();
+    openWorkers();
   } else if (next === "night") {
     closePalace();
     slipOut();
   } else if (state.q.length || state.aud !== months) {
-    closePalace(); // a month has gone by, and it has brought things with it
+    backToEgypt(); // a month has gone by, and it has brought things with it
     runQueue();
   } else {
     refreshHud();
@@ -117,7 +133,24 @@ export function walkThePalace() {
   });
 }
 
+// Through a doorway beside the stones. If nothing happens in there, you come back to the stones.
+function enterFromTheCourt(place) {
+  if (busy) {
+    return;
+  }
+  if (state.port == null) {
+    enter(place);
+    return;
+  }
+  backToEgypt();
+  fromThePalace(() => {
+    setBusy(false);
+    enter(place);
+  });
+}
+
 export function setUpPalace() {
+  setUpDoorways(enterFromTheCourt);
   byId("walk").onclick = walkThePalace;
   byId("pout").onclick = () => {
     if (!busy) {

@@ -1,5 +1,6 @@
 // Walking through the palace. Each place is a painted wall, and whoever is there to talk to. The picture that you walk in, and
 // what `go` leads to, are in src/ui/palace.js.
+import { ordersGiven } from "../rules/changed-orders.js";
 import { monthsLeft } from "../rules/time.js";
 import { canTalkTo, servantName, talkToServant } from "../rules/staff.js";
 import { state } from "../rules/state.js";
@@ -29,7 +30,14 @@ const talkTo = (job, t) =>
 
 const ENTER = {
   throne: () =>
-    quietly("throne", PALACE.throne.text, [{ t: "See who has come to court.", go: "court", f: () => null }]),
+    quietly("throne", PALACE.throne.text, [
+      {
+        t: ordersGiven() ? "Look at the season’s orders." : "Give out the season’s work.",
+        go: "work",
+        f: () => null,
+      },
+      { t: "See who has come to court.", go: "court", f: () => null },
+    ]),
 
   yours: () =>
     quietly("yours", PALACE.yours.text, [

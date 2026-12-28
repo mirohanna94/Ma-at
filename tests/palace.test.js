@@ -6,6 +6,7 @@ let dice = 1;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
+const { giveOrders } = await import("../src/rules/changed-orders.js");
 const { canWalkThePalace, goInto, placeName } = await import("../src/events/palace.js");
 const { ROOM_WALLS } = await import("../src/text/rooms.js");
 const { PALACE } = await import("../src/text/palace.js");
@@ -66,6 +67,13 @@ test("looking round the palace takes no time, and sitting with a child takes a m
     goInto("children").opts[0].f();
     assert.equal(now().aud, 3);
   }
+});
+
+test("the court leads to the season's work, and says so once it has been given out", () => {
+  const work = () => goInto("throne").opts.find(({ go }) => go === "work").t;
+  assert.equal(work(), "Give out the season’s work.");
+  giveOrders();
+  assert.equal(work(), "Look at the season’s orders.");
 });
 
 test("the cook can be found once a season, and her rooms are dark after one evening", () => {

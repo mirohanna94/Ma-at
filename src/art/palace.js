@@ -1,6 +1,6 @@
 // The palace and its quay.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { addMesh, box, paintedMaterial } from "./shapes.js";
+import { addMesh, box, builtMaterial } from "./shapes.js";
 import { columnHall, pylon } from "./temple-parts.js";
 import { PALACE_QUAY_X, riverZ, stretchX } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
@@ -10,11 +10,11 @@ export const PALACE_SPOT = { x: palaceX, z: riverZ(palaceX) - 6.2 };
 
 export function buildPalace() {
   const { x, z } = PALACE_SPOT;
-  addMesh(columnHall(6, 1.9), paintedMaterial, x, 0.05, z - 1.4);
-  addMesh(pylon(0.95), paintedMaterial, x, 0.05, z);
-  addMesh(box(4.6, 0.5, 0.14, "#dcbb84"), paintedMaterial, x, 0.05, z - 2.7);
-  addMesh(box(0.14, 0.5, 2.8, "#dcbb84"), paintedMaterial, x - 2.3, 0.05, z - 1.3);
-  addMesh(box(0.14, 0.5, 2.8, "#dcbb84"), paintedMaterial, x + 2.3, 0.05, z - 1.3);
+  addMesh(columnHall(6, 1.9), builtMaterial, x, 0.05, z - 1.4);
+  addMesh(pylon(0.95), builtMaterial, x, 0.05, z);
+  addMesh(box(4.6, 0.5, 0.14, "#dcbb84"), builtMaterial, x, 0.05, z - 2.7);
+  addMesh(box(0.14, 0.5, 2.8, "#dcbb84"), builtMaterial, x - 2.3, 0.05, z - 1.3);
+  addMesh(box(0.14, 0.5, 2.8, "#dcbb84"), builtMaterial, x + 2.3, 0.05, z - 1.3);
 }
 
 export function buildPalaceQuay() {
@@ -35,7 +35,7 @@ export function buildPalaceQuay() {
         ),
       ),
     ]),
-    paintedMaterial,
+    builtMaterial,
     PALACE_QUAY_X,
     0,
     riverMiddle,

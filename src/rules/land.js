@@ -1,6 +1,7 @@
 // What the land remembers. Work done somewhere stays on the land, spreads, and falls apart when it is left.
 // Nothing here changes the numbers of the game: it only decides what the map shows (src/art/living-land.js).
 import { clamp } from "../lib/maths.js";
+import { cityBuildsForItself } from "./city-growth.js";
 import { desertPassesSeason } from "./desert.js";
 import { settlementsPassSeason } from "./settlements.js";
 import { state } from "./state.js";
@@ -28,6 +29,8 @@ const BAD_NEWS = [
   "leftAlone",
   "masonsGone",
   "cityShrinks",
+  "pharaohFallen",
+  "toolsDown",
   "townFades",
   "townEmpty",
   "desertLeft",
@@ -243,6 +246,8 @@ function citiesPassSeason(report) {
       // The whole city moved to a new site and starts again there.
       home.at = city.at;
       home.size = home.most = 4;
+      home.works = [];
+      home.wall = 0;
     }
     const dry = state.river && state.river.i === index;
     const goal = city.dead
@@ -261,6 +266,7 @@ function citiesPassSeason(report) {
         report("cityShrinks", ["city", index], 8, index);
       }
     }
+    cityBuildsForItself(index, home, report);
   });
 }
 

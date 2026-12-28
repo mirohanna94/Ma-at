@@ -9,23 +9,26 @@ verdict. Which places there are, the layout and the words are Claude's picks.
 
 - When you walk the palace, you see one good-looking picture of all the places you can go to, and you tap one to go in.
 - Each place is a flat painted wall, copied straight from a real one. You come to know a room by its wall.
-- The court is the middle of the palace, and hallways lead out of it to the other places. The season's work will be given
-  out there, with the people who want your crews in front of you as faces.
+- The court is the middle of the palace, and hallways lead out of it to the other places. The season's work is given out
+  there, on the four [stones in the court](../order-stones/).
 - Human artists make the proper rooms later. Until then nothing is invented to fill the space.
 
 ## Built
 
 - Tap the palace on the map, or "Walk through the palace" on the court wall.
+- The four stones have a doorway on each side for her rooms, the children, the kitchens and the garden
+  (`src/ui/court-doors.js`). They show with all four stones in view, on a screen at least 1320 pixels wide. If nothing
+  happens in the room, you come back to the stones.
 - Looking round takes no time. Sitting with your wife or with a child takes a month, as it does at court.
 
-| Place        | Its wall                                                                                                               | What you can do there                    |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| The court    | [Amenhotep III and his mother in a kiosk](https://www.metmuseum.org/art/collection/search/557768)                      | Go on to the court                       |
-| Your rooms   | [Ceiling from the palace of Amenhotep III](https://www.metmuseum.org/art/collection/search/566618) at Malqata          | Talk to the barber, or slip out at night |
-| Her rooms    | [The Green Room](https://www.metmuseum.org/art/collection/search/548565) of the North Palace at Amarna                 | See [her rooms](../her-room/)            |
-| The children | [A calf in the marsh](https://www.metmuseum.org/art/collection/search/566620), also from the palace of Amenhotep III   | Sit with one of them                     |
-| Kitchens     | [Bakers preparing dough](https://www.metmuseum.org/art/collection/search/544622), from the tomb of the vizier Rekhmire | Talk to the cook                         |
-| Garden       | [A man raising water beside a pool](https://www.metmuseum.org/art/collection/search/557816), from the tomb of Ipuy     | Nothing yet                              |
+| Place        | Its wall                                                                                                               | What you can do there                           |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| The court    | [Amenhotep III and his mother in a kiosk](https://www.metmuseum.org/art/collection/search/557768)                      | Give out the season's work, or see who has come |
+| Your rooms   | [Ceiling from the palace of Amenhotep III](https://www.metmuseum.org/art/collection/search/566618) at Malqata          | Talk to the barber, or slip out at night        |
+| Her rooms    | [The Green Room](https://www.metmuseum.org/art/collection/search/548565) of the North Palace at Amarna                 | See [her rooms](../her-room/)                   |
+| The children | [A calf in the marsh](https://www.metmuseum.org/art/collection/search/566620), also from the palace of Amenhotep III   | Sit with one of them                            |
+| Kitchens     | [Bakers preparing dough](https://www.metmuseum.org/art/collection/search/544622), from the tomb of the vizier Rekhmire | Talk to the cook                                |
+| Garden       | [A man raising water beside a pool](https://www.metmuseum.org/art/collection/search/557816), from the tomb of Ipuy     | Nothing yet                                     |
 
 Three of the walls come from real palaces. No painted throne hall, kitchen or garden wall from a palace was found that is
 free to use, so those three come from tombs. All are painted copies marked Public Domain (CC0) by the Met, restored to look newly painted. What was redrawn is

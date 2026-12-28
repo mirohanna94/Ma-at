@@ -109,7 +109,7 @@ if(z>1.06)lay(k,abs(y-1.868)-.022,vec3(.95,.76,.34));if(z>1.38)lay(k,max(X-.024,
 diffuseColor.rgb=k*sh;}
 else{ // nobody knows how the body was painted, only that there was blue and yellow on it. This is a guess: an ochre lion with a king's collar
 float X=abs(vO.x),y=vO.y,z=vO.z;vec3 q=vec3(X,y,z);vec3 st=vColor.rgb;float sh=clamp(dot(st,vec3(.45,.4,.15))/.52,.45,1.25);float n=wear(vO*2.6)*.6+wear(vO*7.)*.4;
-vec3 k=vec3(0.);lay(k,-1.,vec3(.85,.64,.32));
+vec3 k=vec3(0.);lay(k,-1.,vec3(.82,.65,.40));
 k=mix(k,pow(vec3(.95,.80,.52),vec3(2.)),smoothstep(.42,.05,y)*.75);k=mix(k,pow(vec3(.74,.43,.20),vec3(2.)),smoothstep(.92,1.12,y)*smoothstep(1.0,.3,z)*.6);
 if(z>.95&&y>.42){float r=length(vec2(X*.92,(y-1.44)*1.0));float b=r-.24;
 if(b<.52){if(b>0.){float i=floor(b/.104),f=fract(b/.104);vec3 c=i<1.?vec3(.17,.38,.66):i<2.?vec3(.91,.69,.27):i<3.?vec3(.70,.25,.15):i<4.?vec3(.18,.50,.44):vec3(.17,.38,.66);lay(k,r-.24-.52,vec3(.95,.82,.55));k=mix(k,c*c*(c*.3+.7),smoothstep(0.,.08,f)*smoothstep(1.,.92,f));
@@ -117,7 +117,9 @@ if(i>=4.){float a=atan(X*.92,1.44-y);lay(k,abs(fract(a*6.5)-.5)/6.5*r-.014*r*2.,
 if(z>2.92&&y<.5){lay(k,max(.30-y*.0-(z-2.98),abs(fract((X-.51+.065)/.13)-.5)*.13-.026),vec3(.55,.22,.13));}
 if(X<.12&&z>1.55&&z<1.72&&y<.66)lay(k,-1.,vec3(.72,.36,.27));
 lay(k,abs(ell(q,vec3(.60,.50,-2.55),vec3(.47,.72,1.02))-.055)-.012+step(y,.2)+step(X,.55),vec3(.62,.32,.14));
-diffuseColor.rgb=mix(st,k*sh,clamp(.95-smoothstep(.55,.86,n)*.75,0.,1.));}`,
+diffuseColor.rgb=mix(st,k*sh,clamp(.95-smoothstep(.55,.86,n)*.75,0.,1.));}
+// Three thousand summers have paled it.
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.46,.29)*(.75+.5*wear(vO*3.1)),.3);`,
       );
   };
   const mesh = addMesh(shape, look, -4.7 + GIZA_SHIFT, 0.27, GIZA_Z - 7, 0.72);

@@ -8,7 +8,6 @@ import {
   cornice,
   GOLD,
   GREEN,
-  grounded,
   jar,
   LIMEWASH,
   mast,
@@ -21,6 +20,7 @@ import {
 } from "./city-parts.js";
 import { tradeQuarter, tradeRoof } from "./city-trades.js";
 import { BLUE, RED, SANDSTONE } from "./palette.js";
+import { aged } from "./worn.js";
 import { box, cylinder, placeShape } from "./shapes.js";
 import { unevenness } from "../map/land-spots.js";
 
@@ -495,7 +495,7 @@ const OWN_THINGS = {
       [1.95, 0.35, 0.24],
       [-1.2, -1.35, 0.3],
       [0.9, -1.35, 0.26],
-    ].map(([x, z, size], i) => ball(size, i % 2 ? GRANITE : "#a5604b", x, 0.02, z, 1.1, 0.75, 0.9)),
+    ].map(([x, z, size], i) => ball(size, i % 2 ? GRANITE : "#94604f", x, 0.02, z, 1.1, 0.75, 0.9)),
     ...[0, 1, 2, 3, 4].map((i) =>
       box(0.3, 0.3 - i * 0.055, 0.075, i % 2 ? GRANITE : "#cb7a60", -0.72, 0, -0.05 + i * 0.075),
     ),
@@ -548,7 +548,7 @@ function streets(cityId, { wealth, houses }, seed) {
 
 export function cityShape(cityId, seed) {
   const look = CITY_LOOKS[cityId];
-  return grounded(
+  return aged(
     mergeGeometries([
       box(HALF_WIDTH * 2, 0.11, HALF_DEPTH * 2, "#d9b27a", 0, -0.09, 0),
       box(0.44, 0.115, HALF_DEPTH + 0.1, "#ecd5a6", 0, -0.09, HALF_DEPTH / 2),

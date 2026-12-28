@@ -2,6 +2,7 @@
 // The shapes come from real ones: the shrines of Buto and Nekheb are the two old signs for the shrines of Lower and Upper
 // Egypt, the jackal lies on its chest as in Tutankhamun's tomb, and the pillar of Osiris has its four crossbars.
 import { CylinderGeometry, TorusGeometry } from "three";
+import { dogShape } from "./animal-models.js";
 import { BLUE, LIMESTONE, RED, SANDSTONE } from "./palette.js";
 import { ball, cone, dome } from "./round-shapes.js";
 import { box, cylinder, paint, placeShape } from "./shapes.js";
@@ -13,10 +14,10 @@ const DARK_MUD = "#bd8a52";
 const LIMEWASH = "#f1e6cd";
 const WOOD = "#7a4a26";
 const DOOR = "#4a2d1a";
-const GOLD = "#f0b93a";
+const GOLD = "#d2a24a";
 const BLACK = "#241d1c";
-const GREEN = "#3f8f6b";
-const LEAF = "#5d8a3f";
+const GREEN = "#55806a";
+const LEAF = "#5f7540";
 const REED = "#7f9a45";
 
 const moved = (shape, x, y, z, turn = 0) => placeShape(shape, x, y, z, 0, turn);
@@ -130,7 +131,7 @@ export const SETTLEMENT_MODELS = {
   // Hardai: Anubis, black, lying on his chest and looking down the street.
   landmarkHardai: () => [
     box(1.2, 0.12, 1.3, SANDSTONE, 0, -0.03, 0),
-    box(0.62, 0.42, 0.95, "#d9a441", 0, 0.09, -0.05),
+    box(0.62, 0.42, 0.95, "#c1964c", 0, 0.09, -0.05),
     box(0.7, 0.06, 1.03, GOLD, 0, 0.51, -0.05),
     box(0.64, 0.05, 0.97, BLUE, 0, 0.22, -0.05),
     box(0.26, 0.2, 0.66, BLACK, 0, 0.57, -0.12),
@@ -204,16 +205,7 @@ export const SETTLEMENT_MODELS = {
       [-1, 1].map((sideZ) => box(0.02, 0.09, 0.02, "#a08a68", sideX * 0.07, 0, sideZ * 0.03)),
     ),
   ],
-  dog: () => [
-    box(0.2, 0.06, 0.06, "#b9793f", 0, 0.1, 0),
-    box(0.07, 0.06, 0.05, "#b9793f", 0.12, 0.15, 0),
-    box(0.06, 0.03, 0.03, "#8f5a2e", 0.17, 0.15, 0),
-    ...[-0.015, 0.015].map((z) => box(0.015, 0.05, 0.012, "#8f5a2e", 0.1, 0.21, z)),
-    box(0.08, 0.015, 0.015, "#8f5a2e", -0.12, 0.15, 0, 0, 0.6),
-    ...[-1, 1].flatMap((sideX) =>
-      [-1, 1].map((sideZ) => box(0.016, 0.1, 0.016, "#8f5a2e", sideX * 0.075, 0, sideZ * 0.02)),
-    ),
-  ],
+  dog: () => [dogShape()],
 
   well: () => [
     cylinder(0.27, 0.3, 0.2, LIMESTONE, 0, -0.02, 0, 10),
@@ -223,8 +215,8 @@ export const SETTLEMENT_MODELS = {
     placeShape(box(1.05, 0.04, 0.04, WOOD), -0.3, 0.6, 0, 0, 0, 0.25),
     ball(0.09, DARK_MUD, -0.8, 0.5, 0),
     box(0.012, 0.42, 0.012, "#c9b268", 0.18, 0.32, 0),
-    cylinder(0.05, 0.035, 0.08, "#b5634c", 0.18, 0.25, 0, 7),
-    ...[0.32, 0.44].map((z) => cylinder(0.035, 0.06, 0.15, "#b5634c", 0.2, 0, z, 7)),
+    cylinder(0.05, 0.035, 0.08, "#9e6450", 0.18, 0.25, 0, 7),
+    ...[0.32, 0.44].map((z) => cylinder(0.035, 0.06, 0.15, "#9e6450", 0.2, 0, z, 7)),
   ],
   garden: () => [
     box(1.05, 0.08, 0.85, "#6b4a2e", 0, -0.02, 0),
@@ -232,7 +224,7 @@ export const SETTLEMENT_MODELS = {
     ...[-0.38, 0.38].flatMap((x) =>
       [-0.26, 0.02, 0.3].flatMap((z, i) => [
         cylinder(0.02, 0.025, 0.16, WOOD, x, 0.05, z, 5),
-        ball(0.12 + (i % 2) * 0.03, i % 2 ? LEAF : "#4d7a35", x, 0.3, z, 0.85),
+        ball(0.12 + (i % 2) * 0.03, i % 2 ? LEAF : "#55693a", x, 0.3, z, 0.85),
       ]),
     ),
     ...[-0.22, 0.22].flatMap((x) =>
@@ -285,7 +277,7 @@ export const SETTLEMENT_MODELS = {
     box(0.8, 0.02, 0.4, "#c9b268", -0.1, 0.42, 0.3),
     ...[-0.44, 0.24].map((x) => box(0.025, 0.42, 0.025, WOOD, x, 0, 0.46)),
     box(0.42, 0.13, 0.15, WOOD, 0.02, 0, 0.32),
-    ...[0.42, 0.54].flatMap((x) => [-0.1, 0.1].map((z) => cylinder(0.05, 0.08, 0.24, "#b5634c", x, 0, z, 7))),
+    ...[0.42, 0.54].flatMap((x) => [-0.1, 0.1].map((z) => cylinder(0.05, 0.08, 0.24, "#9e6450", x, 0, z, 7))),
   ],
   school: () => [
     box(0.62, 0.4, 0.42, LIMEWASH, -0.18, -0.03, -0.2),

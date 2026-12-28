@@ -63,7 +63,7 @@ export function findPerson(who) {
   return who === "doctor"
     ? {
         n: state.doc.n,
-        r: "The palace doctor",
+        r: "The palace doctor" + (state.doc.from ? ", from " + state.doc.from : ""),
         look: state.doc.look,
       }
     : who === "trader"

@@ -7,6 +7,7 @@ import { comeBackLater, newGuest, onLater } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
 import { livingSettlements, settlements } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
+import { crocodileCanCome, crocodileComes } from "./sacred-crocodile.js";
 import { CHEERING, SETTLEMENT_VISITS, SETTLEMENTS } from "../text/settlements.js";
 
 const SEASONS_BETWEEN = 3;
@@ -112,6 +113,11 @@ export function settlementsSendSomebody() {
     state.turn - (land.visited ?? -SEASONS_BETWEEN) < SEASONS_BETWEEN ||
     random() > CHANCE
   ) {
+    return;
+  }
+  if (crocodileCanCome()) {
+    land.visited = state.turn;
+    crocodileComes();
     return;
   }
   const visit = chooseVisit();

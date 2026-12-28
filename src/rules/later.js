@@ -85,6 +85,9 @@ export function newGuest(role, more) {
   return guest;
 }
 
+// What is still to be heard of, for when somebody it is about has changed.
+export const stillToCome = () => laterStore().due;
+
 export const guestPerson = (who) => laterStore().guests[who] || null;
 
 // Guests nobody is waiting for any more.

@@ -1,14 +1,14 @@
 // The parts that Egyptian cities are built from: sloping walls, painted cornices, town houses, columns and temple gates.
 // Drawn after house fronts and houses painted in the tombs, and after temples that still stand.
-import { ConeGeometry, SphereGeometry } from "three";
-import { BLUE, RED } from "./palette.js";
+import { Color, ConeGeometry, SphereGeometry } from "three";
+import { BLUE, RED, ROOF } from "./palette.js";
 import { box, cylinder, models, paint, placeShape } from "./shapes.js";
 import { TAU } from "../lib/maths.js";
 
-export const GOLD = "#f2bd3e";
-export const LIMEWASH = "#f3e9d3";
-export const GREEN = "#4f8f6a";
-export const CEDAR = "#7a4a26";
+export const GOLD = "#d0a04c";
+export const LIMEWASH = "#ebdfc6";
+export const GREEN = "#5f7f63";
+export const CEDAR = "#6d4629";
 const DARK = "#3d2719";
 const SHADE = "#a87b48";
 const SKIN = "#9c4f2c";
@@ -56,6 +56,7 @@ export const cone = (radius, height, colour, x, y, z, sides = 7) =>
 export const cornice = (width, depth, colour, x, y, z, size = 0.07) => [
   box(width + 0.03, size * 0.3, depth + 0.03, RED, x, y, z),
   sloping(width, size, depth, -size * 0.55, colour, x, y + size * 0.3, z),
+  box(width + size * 0.7, 0.012, depth + size * 0.7, ROOF, x, y + size * 1.3 - 0.004, z),
 ];
 
 export function palm(x, z, size, kind = "palmA", turn = 0) {
@@ -65,12 +66,12 @@ export function palm(x, z, size, kind = "palmA", turn = 0) {
 }
 
 export const jar = (x, y, z, size = 1) =>
-  cylinder(0.025 * size, 0.045 * size, 0.11 * size, "#b5634c", x, y, z, 6);
+  cylinder(0.025 * size, 0.045 * size, 0.11 * size, "#9e6450", x, y, z, 6);
 
 const lattice = (x, y, z) => [
   box(0.1, 0.13, 0.02, LIMEWASH, x, y, z),
-  box(0.075, 0.05, 0.026, BLUE, x, y + 0.065, z),
-  box(0.075, 0.035, 0.026, RED, x, y + 0.02, z),
+  box(0.07, 0.095, 0.026, DARK, x, y + 0.017, z),
+  ...[-1, 0, 1].map((i) => box(0.01, 0.095, 0.032, SHADE, x + i * 0.02, y + 0.017, z)),
 ];
 
 const plainWindow = (x, y, z) => [
@@ -90,8 +91,9 @@ function door(x, z, fine) {
 // A reed mat or a striped cloth on thin posts, where people sleep on hot nights.
 function shade(x, y, z, width, depth, cloth) {
   const parts = [
-    box(width, 0.015, depth, "#ead9ae", x, y + 0.17, z),
-    box(width * 0.3, 0.02, depth + 0.004, cloth, x, y + 0.17, z),
+    box(width, 0.015, depth, "#b99a62", x, y + 0.17, z),
+    ...[-1, 0, 1].map((i) => box(width + 0.02, 0.02, 0.012, "#8f7040", x, y + 0.17, z + i * depth * 0.34)),
+    box(width * 0.98, 0.05, 0.012, cloth, x, y + 0.125, z + depth / 2),
   ];
   for (const sideX of [-1, 1]) {
     for (const sideZ of [-1, 1]) {
@@ -184,7 +186,7 @@ export function townHouse({ x, z, width, depth, storeys, wall, fine, luck, trade
         parts.push(
           jar(middle - wide * 0.25, roof, z - depth * 0.2),
           jar(middle - wide * 0.05, roof, z - depth * 0.24, 0.85),
-          box(wide * 0.4, 0.02, depth * 0.35, "#cf8a3a", middle + wide * 0.18, roof, z + depth * 0.1),
+          box(wide * 0.4, 0.02, depth * 0.35, "#b98a4e", middle + wide * 0.18, roof, z + depth * 0.1),
         );
       } else {
         // The head of the stair.
@@ -231,11 +233,14 @@ export const mast = (x, z, height, colour) => [
   box(0.16, 0.05, 0.012, colour, x - 0.09, height - 0.17, z),
 ];
 
+// Paint that has spent a few hundred summers on a sandstone wall.
+const faded = (colour) => "#" + new Color(colour).lerp(new Color("#d0b183"), 0.5).getHexString();
+
 // The pharaoh with his arm raised, as he was carved on every temple gate. `side` is the way he faces.
 function strikingPharaoh(x, y, z, size, side) {
   const bit = (width, height, colour, offX, offY, turn = 0) =>
     placeShape(
-      box(width * size, height * size, 0.012, colour),
+      box(width * size, height * size, 0.007, faded(colour)),
       x + offX * size * side,
       y + offY * size,
       z,
@@ -287,14 +292,4 @@ export function pylon({ z, width, height, depth, stone, fine }) {
     box(gap * 0.9, 0.022, 0.012, BLUE, 0, doorway + height * 0.08 - 0.01, z + depth * 0.4 + 0.004),
   );
   return parts;
-}
-
-// Darkens everything near the ground a little, so that buildings sit on the earth and don't float.
-export function grounded(shape) {
-  const { position, color } = shape.attributes;
-  for (let i = 0; i < position.count; i++) {
-    const light = 0.74 + 0.26 * Math.min(1, Math.max(0, position.getY(i)) / 0.3);
-    color.setXYZ(i, color.getX(i) * light, color.getY(i) * light, color.getZ(i) * light);
-  }
-  return shape;
 }
