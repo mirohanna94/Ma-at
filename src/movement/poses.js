@@ -142,6 +142,21 @@ const jobs = {
     handB.set(0.012, y - reachY * 0.045, z - reachZ * 0.045);
     hold("maul", 0, y, z, 0, reachY, reachZ);
   },
+  // Swings an axe from the side into the foot of a tree.
+  chop(time) {
+    const cut = strike(time);
+    brace(0.1);
+    pose.hip.set(0, 0.35, -0.02);
+    pose.bend = lerp(0.05, 0.4, cut);
+    pose.twist = lerp(0.55, -0.35, cut);
+    const x = lerp(0.17, -0.02, cut);
+    const y = lerp(0.6, 0.33, cut);
+    const z = lerp(0.03, 0.21, cut);
+    const [toX, toY, toZ] = [lerp(0.5, -0.45, cut), lerp(0.8, -0.1, cut), lerp(-0.35, 0.85, cut)];
+    handA.set(x - toX * 0.05, y - toY * 0.05, z - toZ * 0.05);
+    handB.set(x + toX * 0.03, y + toY * 0.03, z + toZ * 0.03);
+    hold("axe", x, y, z, toX, toY, toZ);
+  },
   chisel(time) {
     const down = strike(time * 1.7);
     kneel();
@@ -341,6 +356,25 @@ const jobs = {
     handA.set(-0.15 + swing, 0.8, 0.04);
     handB.set(0.15 + swing, 0.8, 0.04);
   },
+  // Draws an arrow back to the ear and lets go.
+  draw(time) {
+    const share = (((time / 6.28) % 1) + 1) % 1;
+    const back = share < 0.7 ? smooth(share / 0.6) : 0;
+    brace(0.1);
+    pose.twist = -0.5;
+    handA.set(-0.03, 0.55, 0.27);
+    handB.set(0.05, 0.56, lerp(0.22, 0.02, back));
+    hold("bow", handA.x, handA.y, handA.z, 0, 1, 0);
+  },
+  // Both arms held out, begging somebody to stop.
+  plead(time) {
+    const shake = Math.sin(time * 1.4);
+    brace(0.04);
+    pose.bend = 0.16 + Math.max(0, shake) * 0.12;
+    pose.nod = -0.25;
+    handA.set(-0.12, 0.5 + shake * 0.03, 0.2);
+    handB.set(0.12, 0.5 - shake * 0.02, 0.21);
+  },
   protest(time) {
     const shake = Math.sin(time * 5);
     brace(0.05);
@@ -388,7 +422,7 @@ export function walkPose(phase, amount, tool, time = 0) {
     hold("spear", 0.15, 0.42, 0.07, 0, 1, 0.12);
     handA.set(-0.12, 0.42, 0.1);
     hold("shield", -0.12, 0.44, 0.125);
-  } else if (tool === "hoe" || tool === "maul") {
+  } else if (["hoe", "maul", "axe"].includes(tool)) {
     handB.set(0.1, 0.5, 0.13);
     hold(tool, 0.1, 0.51, 0.13, 0, 0.5, -0.87);
   } else if (tool) {
@@ -421,7 +455,7 @@ export function watchPose(current, job, time, amount, tool) {
     hold("spear", 0.16, 0.4, 0.07);
     handA.set(-0.13, 0.36, 0.08);
     hold("shield", -0.13, 0.38, 0.105);
-  } else if (tool === "hoe" || tool === "maul") {
+  } else if (["hoe", "maul", "axe"].includes(tool)) {
     // Leaning on it, with the head on the ground.
     handA.set(-0.13, 0.4, 0.1);
     hold(tool, -0.13, tool === "hoe" ? 0.28 : 0.27, 0.11, 0, -1, 0.05);

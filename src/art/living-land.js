@@ -149,6 +149,7 @@ export function showLand() {
     state.at.barracks,
     state.at.quarry,
     state.built.length,
+    state.woods && Object.values(state.woods.trees).join(),
     livingSettlements()
       .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))
       .join(),
@@ -315,8 +316,8 @@ function startMovers(name, kind, most) {
 }
 
 function animateBoats(seconds, bargeX) {
-  const sails = startMovers("sailing", "boat", 32);
-  const water = state.season === 0 ? 0.08 : -0.04;
+  const sails = startMovers("sailing", "felucca", 32);
+  const water = state.season === 0 ? 0.02 : -0.1;
   boats.forEach((boat, index) => {
     boat.x += boat.speed * seconds;
     if (boat.x > RIVER_END - 1 || boat.x < -24) {

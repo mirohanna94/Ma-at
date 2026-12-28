@@ -5,11 +5,20 @@ import { cityModels } from "../art/city-models.js";
 import { finishThings, startThings } from "../art/river-life-models.js";
 import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
+import { rowStoneBoats } from "./boats.js";
+import { animateBoatyard } from "./boatyard.js";
 import { animateCaravans } from "./caravans.js";
+import { animateDonkeyTrains } from "./donkey-trains.js";
 import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { animateDesertPlaces } from "./desert-life.js";
 import { animateFestivals } from "./festivals.js";
+import { animateJobs } from "./jobs/all-jobs.js";
 import { animateMetals } from "./metal-boats.js";
+import { bankWorkStandsOn } from "./bank-work.js";
+import { animateLinen } from "./linen-makers.js";
+import { woodStandsOn } from "../map/wood-spots.js";
+import { animateWoodcutters, woodcuttersStandOn } from "./woodcutters.js";
+import { animatePapyrus } from "./papyrus-makers.js";
 import { animateSky } from "./sky.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
@@ -42,12 +51,19 @@ export function animateRiverLife(seconds, time) {
   passRiverTime(seconds);
   startRiverPeople(seconds);
   startThings();
+  animatePapyrus(time);
+  animateLinen(time);
+  animateWoodcutters(time);
+  animateJobs(time);
   animatePlots(time, busy);
   animateBanks(time, busy);
   animateFishingBoats(time, busy);
   const taken = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
   const dangers = dangerousPlaces();
-  const keptClear = ({ x, side }) =>
+  const keptClear = ({ x, z, side }) =>
+    bankWorkStandsOn(x, side) ||
+    woodcuttersStandOn(x, z) ||
+    woodStandsOn(x, z) ||
     dangers.some((danger) => Math.abs(danger - x) < DANGER) ||
     taken.some(({ at }) => SITE_SPOTS[at].s === side && Math.abs(SITE_SPOTS[at].x - x) < 3.2);
   animateYards(time, busy, keptClear);
@@ -57,6 +73,9 @@ export function animateRiverLife(seconds, time) {
   animateDesert(time, keptClear);
   animateDesertPlaces(time, keptClear);
   animateMetals(seconds, time);
+  rowStoneBoats(time);
+  animateDonkeyTrains(seconds, time);
+  animateBoatyard(time);
   animateFestivals(time, keptClear);
   animateAngryCities(seconds, time);
   animateSky(time);

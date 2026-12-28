@@ -1,0 +1,100 @@
+// Models for making papyrus: the reeds, cut bundles, sheets under stones, sheets in the sun, and finished rolls.
+import { cone } from "./round-shapes.js";
+import { box, cylinder, placeShape } from "./shapes.js";
+
+const STEM = "#5f8f3e";
+const STEM_DARK = "#4d7a35";
+const TUFT = "#9dbb55";
+const WET_SHEET = "#cfc98c";
+const SHEET = "#efe2b4";
+const SHEET_EDGE = "#d8c68c";
+const CORD = "#a5442c";
+const WOOD = "#7a4a26";
+const STONE = "#a89a86";
+
+const STEMS = 9;
+const stemAt = (i) => [Math.sin(i * 2.4) * (0.08 + i * 0.028), Math.cos(i * 2.4) * (0.06 + i * 0.022)];
+
+// Lies on its side along x.
+const roll = (x, y, z, length = 0.24, thick = 0.032) => [
+  placeShape(cylinder(thick, thick, length, SHEET, 0, -length / 2, 0, 8), x, y, z, 0, 0, Math.PI / 2),
+  placeShape(cylinder(thick * 1.1, thick * 1.1, 0.02, CORD, 0, 0, 0, 8), x, y, z, 0, 0, Math.PI / 2),
+];
+
+export const PAPYRUS_BUILDERS = {
+  papyrusReeds: {
+    parts: () =>
+      Array.from({ length: STEMS }, (_, i) => {
+        const [x, z] = stemAt(i);
+        const height = 0.62 + ((i * 7) % 5) * 0.06;
+        return [
+          box(0.018, height, 0.018, i % 2 ? STEM : STEM_DARK, x, 0, z),
+          // The tuft opens upwards like a feather duster.
+          placeShape(cone(0.085, 0.13, TUFT, 0, 0, 0, 6), x, height + 0.12, z, Math.PI),
+          box(0.05, 0.02, 0.05, "#c2cf7a", x, height + 0.11, z),
+        ];
+      }).flat(),
+  },
+  papyrusStubble: {
+    parts: () =>
+      Array.from({ length: STEMS }, (_, i) => {
+        const [x, z] = stemAt(i);
+        return box(0.02, 0.09 + (i % 3) * 0.02, 0.02, i % 2 ? "#8a9a4a" : STEM, x, 0, z);
+      }),
+    flat: true,
+  },
+  papyrusBundle: {
+    parts: () => [
+      ...[-1, 0, 1].map((i) => box(0.56, 0.05, 0.05, i ? STEM : "#74a04a", 0, 0, i * 0.045)),
+      box(0.5, 0.045, 0.08, STEM_DARK, 0, 0.045, 0),
+      box(0.025, 0.105, 0.15, CORD, -0.15, -0.002, 0),
+      box(0.025, 0.105, 0.15, CORD, 0.15, -0.002, 0),
+    ],
+  },
+  // A low table with strips laid one way and then the other.
+  papyrusTable: {
+    parts: () => [
+      box(0.56, 0.035, 0.36, WOOD, 0, 0.09, 0),
+      ...[-0.24, 0.24].flatMap((x) => [-0.14, 0.14].map((z) => box(0.035, 0.09, 0.035, WOOD, x, 0, z))),
+      ...[0, 1, 2, 3, 4, 5].map((i) =>
+        box(0.4, 0.01, 0.036, i % 2 ? WET_SHEET : "#dcd79c", 0, 0.125, i * 0.046 - 0.115),
+      ),
+      ...[0, 1, 2, 3].map((i) =>
+        box(0.036, 0.01, 0.27, i % 2 ? "#c4be7e" : "#e2ddaa", i * 0.046 - 0.19, 0.135, 0),
+      ),
+    ],
+  },
+  // Sheets between boards, with stones on top.
+  papyrusPress: {
+    parts: () => [
+      box(0.4, 0.03, 0.32, WOOD),
+      box(0.34, 0.05, 0.26, WET_SHEET, 0, 0.03, 0),
+      box(0.4, 0.03, 0.32, "#8d5a30", 0, 0.08, 0),
+      box(0.17, 0.12, 0.16, STONE, -0.08, 0.11, 0.02),
+      box(0.13, 0.1, 0.14, "#968874", 0.1, 0.11, -0.03),
+    ],
+  },
+  papyrusSheet: {
+    parts: () => [
+      box(0.3, 0.012, 0.22, SHEET_EDGE),
+      box(0.27, 0.006, 0.19, SHEET, 0, 0.011, 0),
+      ...[-0.06, 0, 0.06].map((z) => box(0.27, 0.003, 0.006, SHEET_EDGE, 0, 0.016, z)),
+    ],
+    flat: true,
+  },
+  papyrusSheetWet: {
+    parts: () => [
+      box(0.3, 0.012, 0.22, "#aeb06c"),
+      box(0.27, 0.006, 0.19, WET_SHEET, 0, 0.011, 0),
+      ...[-0.06, 0, 0.06].map((z) => box(0.27, 0.003, 0.006, "#aeb06c", 0, 0.016, z)),
+    ],
+    flat: true,
+  },
+  papyrusRolls: {
+    parts: () => [
+      ...[-0.07, 0, 0.07].flatMap((z) => roll(0, 0.033, z)),
+      ...[-0.035, 0.035].flatMap((z) => roll(0, 0.09, z)),
+      ...roll(0, 0.147, 0),
+    ],
+  },
+};

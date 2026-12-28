@@ -1,11 +1,22 @@
 // Palms, reeds and tufts of grass.
 import { addCopies, material, models, paintedMaterial } from "./shapes.js";
 import { TAU } from "../lib/maths.js";
-import { CITY_SPOTS, EAST_EDGE, GIZA_SHIFT, RIVER_END, riverZ } from "../map/geography.js";
+import { CITY_SPOTS, EAST_EDGE, GIZA_SHIFT, RIVER_END, riverZ, workSpot } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 
 const palmSpots = [[], [], []];
+
+// Places along the fields' edge where work goes on that palms would hide: half as long, and how far each way.
+const KEPT_CLEAR = [
+  ["canals", 3.1, 1.3],
+  ["old", 2.5, 1.9],
+];
+const byAWorkplace = (x, z) =>
+  KEPT_CLEAR.some(([place, long, deep]) => {
+    const spot = workSpot(place);
+    return Math.abs(x - spot.x) < long && Math.abs(z - spot.z) < deep;
+  });
 
 export function plantPalmsAndReeds() {
   for (let x = -22; x < RIVER_END; x += 0.95) {
@@ -29,6 +40,7 @@ export function plantPalmsAndReeds() {
       palmSpots[index].filter(
         ([x, , z]) =>
           !(x > 9.2 && x < 14.6 && z < riverZ(x)) &&
+          !byAWorkplace(x, z) &&
           // Room for the way down to each city's dock.
           !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
       ),
@@ -52,7 +64,8 @@ export function plantPalmsAndReeds() {
     }
     addCopies(
       models.grass,
-      material("#ffffff", {
+      // The model is a cold mint green, and this warms it to the green of reeds.
+      material("#d9b96a", {
         vertexColors: true,
       }),
       parts,

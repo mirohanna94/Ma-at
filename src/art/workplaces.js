@@ -1,20 +1,19 @@
-// Models for the barracks, quarry, ovens, vineyard, mine and canals.
-import { CylinderGeometry, IcosahedronGeometry, PlaneGeometry, SphereGeometry } from "three";
+// What always stands at the barracks, quarry, ovens and mines.
+import { CylinderGeometry, IcosahedronGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { smokePuff } from "./round-shapes.js";
 import { RED } from "./palette.js";
 import { addMesh, box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
 import { rock } from "./rock-model.js";
-import { waterMaterial } from "./water.js";
 import { TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { groundHeight } from "./ground.js";
 import { workSpot } from "../map/geography.js";
 import { scatter } from "../map/scatter.js";
 import { state } from "../rules/state.js";
+import { monthNow } from "../rules/time.js";
 
 const ovenSmoke = [];
-let canalFrame;
-let canalWater;
 let copperMine;
 
 // Red cliffs on both sides of the dry valley that the gold road comes down, worn into steps by the wind.
@@ -61,8 +60,9 @@ export const showCopperMine = (found) => {
 export function animateOvenSmoke(time) {
   const game = state;
   const spot = workSpot("ovens");
+  const baking = monthNow() === 3;
   ovenSmoke.forEach((puff, index) => {
-    puff.visible = game.at.ovens > 0;
+    puff.visible = game.at.ovens > 0 && (index < 2 || baking);
     const age = (time * 0.22 + index / 6) % 1;
     puff.position.set(spot.x - 1.1 + (index % 4) * 0.62 + age * 0.4, 0.4 + age * 1.7, spot.z + 0.7);
     puff.scale.setScalar(0.6 + age * 1.6);
@@ -88,9 +88,9 @@ export function buildWorkplaces() {
         box(0.7, 0.4, 0.03, RED, 0.36, 1.25, 0),
       ]),
       paintedMaterial,
-      spot.x + 1.8,
+      spot.x + 2.75,
       0.05,
-      spot.z + 0.9,
+      spot.z - 0.2,
     );
   }
   {
@@ -143,32 +143,16 @@ export function buildWorkplaces() {
     addMesh(mergeGeometries(parts), paintedMaterial, spot.x, 0.03, spot.z);
     const look = material("#efe2cc", {
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.22,
+      depthWrite: false,
       flatShading: false,
     });
     for (let i = 0; i < 6; i++) {
-      const mesh = addMesh(new IcosahedronGeometry(0.16, 1), look, spot.x, 0, spot.z);
+      const mesh = addMesh(smokePuff(1.6), look, spot.x, 0, spot.z);
       mesh.castShadow = false;
       mesh.visible = false;
       ovenSmoke.push(mesh);
     }
-  }
-  {
-    const spot = workSpot("vines");
-    const parts = [];
-    for (let i = 0; i < 3; i++) {
-      for (let j = 0; j < 4; j++) {
-        const x = -1.05 + j * 0.7;
-        const z = -0.25 + i * 0.62;
-        parts.push(
-          cylinder(0.03, 0.03, 0.55, "#6b4423", x, 0, z, 5),
-          box(0.62, 0.1, 0.3, i % 2 ? "#55693a" : "#5f7540", x + 0.1, 0.5, z),
-          box(0.09, 0.13, 0.09, "#5a2a6b", x - 0.06, 0.36, z + 0.08),
-          box(0.09, 0.13, 0.09, "#6b2f7a", x + 0.24, 0.37, z - 0.05),
-        );
-      }
-    }
-    addMesh(mergeGeometries(parts), paintedMaterial, spot.x, 0.04, spot.z + 0.1);
   }
   {
     const spot = workSpot("mine");
@@ -222,24 +206,4 @@ export function buildWorkplaces() {
     copperMine = addMesh(mergeGeometries(parts), paintedMaterial, spot.x, 0.02, spot.z);
     copperMine.visible = false;
   }
-  canalFrame = addMesh(
-    mergeGeometries([
-      box(3.4, 0.16, 0.2, "#9a6a3a", 0, 0, -0.5),
-      box(3.4, 0.16, 0.2, "#9a6a3a", 0, 0, 0.35),
-      box(0.2, 0.16, 2.2, "#9a6a3a", -1.2, 0, -0.6),
-      box(0.2, 0.16, 2.2, "#9a6a3a", 1.1, 0, -0.6),
-    ]),
-    paintedMaterial,
-    workSpot("canals").x,
-    0.05,
-    workSpot("canals").z,
-  );
-  canalWater = addMesh(
-    new PlaneGeometry(3.3, 0.55).rotateX(-Math.PI / 2),
-    waterMaterial(),
-    workSpot("canals").x,
-    0.09,
-    workSpot("canals").z - 0.07,
-  );
-  canalWater.castShadow = false;
 }
