@@ -3,23 +3,38 @@ import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
 import { visitCity } from "../events/city-visits.js";
 import { byId, make } from "../lib/dom.js";
-import { BUILDING_COSTS, SITE_BY_ID } from "../map/sites.js";
+import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
-import { pullDown } from "../rules/building.js";
+import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
+import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { siteHasWater } from "../rules/river.js";
 import { standWith } from "../rules/stand.js";
 import { state } from "../rules/state.js";
+import { audiencesLeft, boatReady, lastAudience } from "../rules/time.js";
 import { workRate } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
+import { buildingWall, wallFading } from "../text/walls.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { personFor } from "./people.js";
 import { sailTo } from "./sailing.js";
 import { busy } from "./session.js";
 import { runQueue } from "./turn.js";
+import { readyWall } from "./wall-picture.js";
 import { openWorkers } from "./workers-sheet.js";
+
+// Counts the small windows, so that one still waiting for its picture doesn't open over a newer one.
+let popupsAsked = 0;
+
+function whyNoBoat() {
+  return state.away && state.away.king
+    ? "You are at war"
+    : state.port == null
+      ? "You stayed at court this season"
+      : "Your boat has sailed this season";
+}
 
 export function showCityInfo(index, x, y) {
   const place = CITIES[index];
@@ -37,17 +52,9 @@ export function showCityInfo(index, x, y) {
     make("div", "", person.n + (city.noble.plain ? ", chosen by the crowd" : "")),
   );
   box.append(box2);
-  const button = make(
-    "button",
-    "goto",
-    state.barge
-      ? "Sail there"
-      : state.away && state.away.king
-        ? "You are at war"
-        : "Your boat has sailed this season",
-  );
+  const button = make("button", "goto", boatReady() ? "Sail there" : whyNoBoat());
   button.type = "button";
-  button.disabled = !state.barge;
+  button.disabled = !boatReady();
   button.onclick = () => {
     infoEl.hidden = true;
     sound.sfx("drop");
@@ -86,17 +93,9 @@ export function showRuinInfo(index, x, y) {
   const place = CITIES[index];
   const city = state.cities[index];
   const infoEl = byId("info");
-  const button = make(
-    "button",
-    "goto",
-    state.barge
-      ? "Sail there anyway"
-      : state.away && state.away.king
-        ? "You are at war"
-        : "Your boat has sailed this season",
-  );
+  const button = make("button", "goto", boatReady() ? "Sail there anyway" : whyNoBoat());
   button.type = "button";
-  button.disabled = !state.barge;
+  button.disabled = !boatReady();
   button.onclick = () => {
     infoEl.hidden = true;
     sailTo(oldCitySpot(index), () => visitCity(index), index, 1);
@@ -115,47 +114,29 @@ export function showRuinInfo(index, x, y) {
   placePopup(infoEl, x, y);
 }
 
-export function showBuildingInfo(building, index, x, y) {
+export async function showBuildingInfo(building, index, x, y) {
+  const asked = ++popupsAsked;
+  const picture = await readyWall(buildingWall(building, state.reign));
+  if (busy || asked !== popupsAsked) {
+    return; // the player has moved on to something else
+  }
   const site = SITE_BY_ID[building.at];
   const infoEl = byId("info");
   const kind = BUILDINGS[building.type];
-  const stoneBack = Math.round(
-    (BUILDING_COSTS[building.type].c +
-      (building.type === "obelisks" ? Math.round((25 - site.x) / 6) : 0) +
-      (site.more || 0)) *
-      0.45,
-  );
-  const button = make("button", "goto", "Pull it down for the stone");
-  button.type = "button";
-  button.append(make("small", "", "Brings " + stoneBack + " stone"));
-  let refused = 0;
-  button.onclick = () => {
-    if (!busy) {
-      if (!refused) {
-        refused = 1;
-        button.firstChild.textContent = "Yes. Pull it down";
-        return;
-      }
-      infoEl.hidden = true;
-      pullDown(index);
-      sound.sfx("heavy");
-      refreshHud();
-    }
-  };
   infoEl.replaceChildren(
+    ...(picture ? [picture] : []),
     make("h3", "", kind.n),
     make(
       "div",
       "",
       site.n +
         ". " +
-        (building.cut
+        (building.cut && !building.hacked
           ? "It has " + building.king + "’s name on it, over somebody else’s."
           : building.r === state.reign
             ? "You built it."
-            : "Built by " +
-              building.king +
-              ", in the " +
+            : (building.hacked ? "Built" : "Built by " + building.king + ",") +
+              " in the " +
               ["", "first", "second", "third", "fourth"][building.r] +
               " reign."),
     ),
@@ -172,9 +153,63 @@ export function showBuildingInfo(building, index, x, y) {
       : building.type === "fort"
         ? [make("div", "", "The army fights better for it.")]
         : []),
-    button,
+    ...wallHistory(building),
+    buildingButton(building, index),
   );
   placePopup(infoEl, x, y);
+}
+
+// Your own buildings can only be pulled down. For a forebear's, the scribe asks what you want done.
+function buildingButton(building, index) {
+  if (isForebears(building)) {
+    const button = make("button", "goto", "Decide what happens to it");
+    button.type = "button";
+    button.onclick = () => {
+      if (!busy) {
+        byId("info").hidden = true;
+        sound.sfx("page");
+        showDialog(askAboutForebear(building)).then(runQueue);
+      }
+    };
+    return button;
+  }
+  const button = make("button", "goto", "Pull it down");
+  button.type = "button";
+  button.append(
+    make("small", "", "Brings " + stoneFrom(building) + " stone and " + goldFrom(building) + " gold"),
+  );
+  let refused = 0;
+  button.onclick = () => {
+    if (!busy) {
+      if (!refused) {
+        refused = 1;
+        button.firstChild.textContent = "Yes. Pull it down";
+        return;
+      }
+      byId("info").hidden = true;
+      pullDownOwn(index);
+      sound.sfx("heavy");
+      refreshHud();
+    }
+  };
+  return button;
+}
+
+// What has been done to the walls since they were painted.
+function wallHistory(building) {
+  if (building.hacked) {
+    return [
+      make(
+        "div",
+        "ill",
+        "The faces and the name are gone. " + building.hacked.k + " had them hacked out for the gold.",
+      ),
+    ];
+  }
+  if (wallFading(building, state.reign)) {
+    return [make("div", "", "Its paintings are fading.")];
+  }
+  return building.restored ? [make("div", "", building.restored.k + " had its paintings restored.")] : [];
 }
 
 export function showPlaceInfo(place, x, y) {
@@ -209,14 +244,16 @@ export function showPlaceInfo(place, x, y) {
         "goto",
         state.stand === place
           ? "You stood with them today"
-          : state.aud
+          : audiencesLeft()
             ? "Go and stand with them"
             : "No time left this season",
       );
       button2.type = "button";
-      button2.disabled = !!state.stand || !state.aud || busy;
-      if (!state.stand && state.aud) {
-        button2.append(make("small", "", "Uses one audience"));
+      button2.disabled = !!state.stand || !audiencesLeft() || busy;
+      if (!state.stand && audiencesLeft()) {
+        button2.append(
+          make("small", "", lastAudience() ? "Then you can’t sail this season" : "Uses one audience"),
+        );
       }
       button2.onclick = () => {
         infoEl.hidden = true;
@@ -247,6 +284,7 @@ export function showPlaceInfo(place, x, y) {
 }
 
 function placePopup(popup, x, y) {
+  popupsAsked++;
   byId("tip").hidden = true;
   popup.hidden = false;
   const bounds = popup.getBoundingClientRect();

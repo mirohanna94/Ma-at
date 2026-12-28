@@ -115,7 +115,7 @@ export function talkWithChild(index) {
             shiftLoyalty("family", 5);
             return {
               mood: "pleased",
-              text: "King!",
+              text: "Pharaoh!",
             };
           },
         },
@@ -188,8 +188,8 @@ export function talkWithChild(index) {
           child.nick = "who went back to the marsh";
           writeInBook(
             child,
-            "Went back to the marsh with the king, in one boat.",
-            "Went back to the marsh with the king, in one boat. Came home sunburnt and very loud.",
+            "Went back to the marsh with the pharaoh, in one boat.",
+            "Went back to the marsh with the pharaoh, in one boat. Came home sunburnt and very loud.",
           );
         }
         return {

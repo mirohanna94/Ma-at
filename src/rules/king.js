@@ -77,7 +77,7 @@ export function askForOath() {
     text:
       (state.reign === 1
         ? "The last Ramesses is in his tomb and the Two Lands are yours, or half of them are. "
-        : "The old king is in the west. ") +
+        : "The old pharaoh is in the west. ") +
       "The crowns are on your head, " +
       king.n +
       ". The court is listening. What do you swear?",
@@ -117,7 +117,7 @@ export function oathProgress(kind, amount = 1) {
       queueScene({
         who: "vizier",
         mood: "pleased",
-        text: "It is done, my king. What you swore in front of the whole court, you have done. They are singing about it at the harbour, badly.",
+        text: "It is done, Pharaoh. What you swore in front of the whole court, you have done. They are singing about it at the harbour, badly.",
         opts: [
           {
             t: "Let them sing.",
@@ -202,7 +202,7 @@ export function wineAndVineyards() {
     queueScene({
       who: "vizier",
       mood: "calm",
-      text: "There isn’t a jar left on your table, my king, and nobody’s asked why. The vineyards are yours now. The overseer wants to know if he should prune them or burn them.",
+      text: "There isn’t a jar left on your table, Pharaoh, and nobody’s asked why. The vineyards are yours now. The overseer wants to know if he should prune them or burn them.",
       opts: [
         {
           t: "Burn them.",
@@ -211,7 +211,7 @@ export function wineAndVineyards() {
             closeVineyards(1);
             return {
               mood: "calm",
-              text: "Yes, my king. ... He did ask me to say that they’re a hundred years old.",
+              text: "Yes, Pharaoh. ... He did ask me to say that they’re a hundred years old.",
             };
           },
         },
@@ -317,7 +317,7 @@ export function wineAndVineyards() {
           },
         },
         {
-          t: "Tell " + himHer + " that the king said to stop.",
+          t: "Tell " + himHer + " that the pharaoh said to stop.",
           f: () => {
             city.folk = clamp(city.folk - 6, 0, 100);
             city.bond = clamp(city.bond - 6, 0, 100);
@@ -366,11 +366,11 @@ export function changeOfHeart() {
   if (king.tr[2] <= 1 && state.temple >= 2 && king.oath !== "pious") {
     child = "pious";
     line =
-      "You fell asleep on the temple floor, my king, and we didn’t like to wake you. You spoke in your sleep. You said the same words three times. Do you want me to tell you what they were?";
+      "You fell asleep on the temple floor, Pharaoh, and we didn’t like to wake you. You spoke in your sleep. You said the same words three times. Do you want me to tell you what they were?";
   } else if (king.hurt && king.tr[3] <= 1 && king.oath !== "giver") {
     child = "giver";
     line =
-      "While you were ill, people left bread at the palace gate. Bread, my king, from people who had none. I thought you should know that before you got up.";
+      "While you were ill, people left bread at the palace gate. Bread, Pharaoh, from people who had none. I thought you should know that before you got up.";
   }
   if (child) {
     king.changed = 1;

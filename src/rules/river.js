@@ -232,7 +232,7 @@ function diggingFailed() {
   riverScene({
     who: dryNoble(),
     mood: "hurt",
-    text: "We dug it. All of it, to the depth you asked for. It ran for eleven days, and the children swam in it. Then it slowed down, and we watched it fill. It isn’t coming back, my king. It’s found somewhere it likes better.",
+    text: "We dug it. All of it, to the depth you asked for. It ran for eleven days, and the children swam in it. Then it slowed down, and we watched it fill. It isn’t coming back, Pharaoh. It’s found somewhere it likes better.",
     opts: riverChoices(),
   });
 }
@@ -272,7 +272,7 @@ function riverChoices() {
     },
     {
       t: "Hold on a little longer.",
-      f: () => answer("hurt", "Yes, my king. We’re very good at that."),
+      f: () => answer("hurt", "Yes, Pharaoh. We’re very good at that."),
     },
   ];
 }
@@ -313,7 +313,7 @@ function askAboutTheGod(siteId) {
     river: 1,
     who: dryNoble(),
     mood: "hurt",
-    text: "There are enough boats for one more thing. Only one, my king. The water won’t wait for a second trip. What do we carry?",
+    text: "There are enough boats for one more thing. Only one, Pharaoh. The water won’t wait for a second trip. What do we carry?",
     opts: [
       {
         t: "The temple of " + god.g + ", stone by stone.",
@@ -402,7 +402,7 @@ function moveCity(siteId) {
   queueScene({
     who: "scribe",
     mood: "calm",
-    text: "It isn’t the first time, my king. When the river left Pi-Ramesses, the greatest city in the world, nobody wept over it for long. They put it on boats, the statues and the obelisks and the doorposts, and they built Tanis out of it. You’re sitting in it. Half the walls in this palace have somebody else’s name on them.",
+    text: "It isn’t the first time, Pharaoh. When the river left Pi-Ramesses, the greatest city in the world, nobody wept over it for long. They put it on boats, the statues and the obelisks and the doorposts, and they built Tanis out of it. You’re sitting in it. Half the walls in this palace have somebody else’s name on them.",
     opts: [
       {
         t: "And in " + cityName + "?",

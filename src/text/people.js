@@ -40,7 +40,7 @@ export const COURT = {
   },
   eyes: {
     n: "Senu",
-    r: "The king’s eyes and ears",
+    r: "The pharaoh’s eyes and ears",
   },
   scribe: {
     n: "Ankhu",
@@ -57,9 +57,9 @@ export const FACTION_NAMES = {
 
 export const GREETINGS = {
   priest: [
-    ["The god is pleased today, and so am I. Speak, my king."],
+    ["The god is pleased today, and so am I. Speak, Pharaoh."],
     ["Life, health, strength. The god listens. So do I."],
-    ["The king honours us. It has been some time since the king honoured us."],
+    ["The pharaoh honours us. It has been some time since the pharaoh honoured us."],
   ],
   general: [
     ["The men shouted your name at the drill this morning. Nobody told them to."],

@@ -5,29 +5,66 @@ import { sound } from "../sound/music.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
 import { setBusy } from "./session.js";
+import { readyWall } from "./wall-picture.js";
 
 let speaker;
 let closeDialog;
+let wallShown;
 
 export function showDialog(scene) {
   setBusy(true);
   byId("info").hidden = true;
   byId("tip").hidden = true;
-  byId("dlg").hidden = false;
   return new Promise((done) => {
     closeDialog = done;
     fillDialog(scene);
   });
 }
 
-function fillDialog(scene) {
+// What the spy has found out: roughly where each person stands, coldest first.
+function drawStanding(found) {
+  document.querySelectorAll("#standing").forEach((old) => old.remove());
+  if (!found || !found.length) {
+    return [];
+  }
+  const list = make("ul");
+  list.id = "standing";
+  for (const { who, at, place, old } of found) {
+    const person = personFor(who);
+    const row = make("li", old ? "old" : "");
+    const face = make("span", "head");
+    face.innerHTML = drawFace(person.look, "calm");
+    const name = make("span", "", person.n);
+    name.append(make("small", "", place + (old ? ", last he heard" : "")));
+    const line = make("span", "line");
+    const smudge = make("i");
+    smudge.style.left = at + "%";
+    line.append(smudge);
+    row.append(face, name, line);
+    list.append(row);
+  }
+  return [list];
+}
+
+async function fillDialog(scene) {
+  if (scene.wall !== wallShown) {
+    // Nothing on the page changes until the new wall can be drawn with it.
+    const picture = scene.wall ? await readyWall(scene.wall) : null;
+    byId("card").querySelector(".carved")?.remove();
+    if (picture) {
+      byId("in").before(picture);
+    }
+    wallShown = picture ? scene.wall : undefined;
+  }
   speaker = scene.who;
+  byId("dlg").hidden = false;
   const person = personFor(scene.who) || personFor("vizier");
   byId("pic").innerHTML = drawFace(person.look, scene.mood);
   byId("nm").textContent = person.n;
   byId("nm").append(make("small", "", person.r + (person.nick ? ", “" + person.nick + "”" : "")));
   byId("txt").textContent = scene.kind === "crown" ? scene.text : say(scene.text);
   byId("txt").style.fontStyle = scene.letter ? "italic" : "";
+  byId("txt").after(...drawStanding(scene.standing));
   const options =
     scene.opts && scene.opts.length
       ? scene.opts
@@ -48,12 +85,16 @@ function fillDialog(scene) {
           button.append(make("small", "", option.sub));
         }
         button.onclick = () => {
+          byId("opts")
+            .querySelectorAll("button")
+            .forEach((other) => (other.disabled = true));
           sound.sfx("page");
           const answer = option.f();
           refreshHud();
           if (answer && answer.text) {
             fillDialog({
               who: scene.who,
+              wall: scene.wall,
               ...answer,
             });
           } else {

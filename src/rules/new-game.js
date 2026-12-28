@@ -1,6 +1,7 @@
 // Setting up a new game.
 import { SITE_BY_ID, SITES } from "../map/sites.js";
 import { askWhatToBuild } from "./building.js";
+import { rollNature } from "./characters.js";
 import { newDoctor } from "./doctor.js";
 import { resetFactions } from "./factions.js";
 import { newRoyalChild } from "./family.js";
@@ -12,13 +13,6 @@ import { freeSites, sitesTaken } from "./river.js";
 import { rollFlood } from "./season.js";
 import { freshState, setState, state } from "./state.js";
 import { ROYAL_NAMES } from "../text/people.js";
-
-export function rollNature() {
-  return {
-    honest: random(),
-    greed: random(),
-  };
-}
 
 function setUpReign(saved) {
   if (!saved) {

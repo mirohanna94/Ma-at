@@ -25,12 +25,12 @@ const LETTERS = [
         : "Father. There was a crocodile by the ferry. I went round by land. It was two days longer and I’d do it again.",
     e: (child) =>
       hasTrait(child, 0)
-        ? "My king. Your " +
+        ? "Pharaoh. Your " +
           (child.f ? "daughter" : "son") +
           " sank a ferry today. The villagers carried " +
           himHer(child) +
           " home on their shoulders."
-        : "My king. We went round by land. There was a crocodile. It was asleep.",
+        : "Pharaoh. We went round by land. There was a crocodile. It was asleep.",
     a: (child) => [
       [
         "Tell me about the plank.",
@@ -57,12 +57,12 @@ const LETTERS = [
         : "I told them the bigger one was right, because he was shouting less. I think it was fine."),
     e: (child) =>
       hasTrait(child, 4)
-        ? "My king. " +
+        ? "Pharaoh. " +
           HeShe(child) +
           " judged a case today, and both sides thanked " +
           himHer(child) +
           ". I have never seen that happen."
-        : "My king. " + HeShe(child) + " judged a case today. We left before it got dark.",
+        : "Pharaoh. " + HeShe(child) + " judged a case today. We left before it got dark.",
     a: (child) => [
       [
         "What did the smaller one say?",
@@ -89,10 +89,10 @@ const LETTERS = [
     id: "abydos",
     k: (child) =>
       hasTrait(child, 2)
-        ? "Father. I’m at Abydos. They showed me the list of kings on the wall. Seventy-six names. There’s a space at the end. I put my hand on it."
-        : "Father. Abydos is a lot of wall. There are seventy-six kings on it, and I asked what they all died of, and the priest shut the door.",
+        ? "Father. I’m at Abydos. They showed me the list of pharaohs on the wall. Seventy-six names. There’s a space at the end. I put my hand on it."
+        : "Father. Abydos is a lot of wall. There are seventy-six pharaohs on it, and I asked what they all died of, and the priest shut the door.",
     e: (child) =>
-      "My king. " +
+      "Pharaoh. " +
       (hasTrait(child, 2)
         ? HeShe(child) + " stayed in the temple for nine days. I had to send in food."
         : "The priests at Abydos would like us to leave."),
@@ -120,7 +120,7 @@ const LETTERS = [
         ? "Father. I’m with the soldiers at the second cataract. I beat a man called the Ox at wrestling. He may have let me. I don’t think he’s clever enough to let me."
         : "Father. I’m with the soldiers. They’re kind to me. They’re so kind that I know what they’re thinking.",
     e: (child) =>
-      "My king. The men " +
+      "Pharaoh. The men " +
       (hasTrait(child, 0)
         ? "would follow " + himHer(child) + " into a well."
         : "have stopped making jokes. I thought that you would want to know that that’s worse."),
@@ -150,7 +150,7 @@ const LETTERS = [
         ? "I gave them the gold cups. I’m sorry about the cups."
         : "I didn’t know what to do, so I ate it."),
     e: (child) =>
-      "My king. " + (hasTrait(child, 3) ? "We have no cups." : HeShe(child) + " has not been eating."),
+      "Pharaoh. " + (hasTrait(child, 3) ? "We have no cups." : HeShe(child) + " has not been eating."),
     a: (child) => [
       [
         "Never mind the cups.",
@@ -185,7 +185,7 @@ const LETTERS = [
     id: "dice",
     k: (child) => "Father. I’m well. The road is long. I may need some more gold. It’s a long road.",
     e: (child) =>
-      "My king. " +
+      "Pharaoh. " +
       HeShe(child) +
       " lost both donkeys at senet, to a woman of about ninety. She has offered to play for the escort.",
     a: (child) => [
@@ -215,7 +215,7 @@ const LETTERS = [
     id: "quiet",
     k: (child) => null,
     e: (child) =>
-      "My king. " +
+      "Pharaoh. " +
       HeShe(child) +
       " hasn’t spoken since we passed the burned village. " +
       HeShe(child) +
@@ -310,7 +310,7 @@ export function lettersArrive() {
         mood: "afraid",
         letter: 1,
         text:
-          "From the escort. My king, we woke at the harbour of Rhakotis and the bed was empty. There was a ship, and now there isn’t. " +
+          "From the escort. Pharaoh, we woke at the harbour of Rhakotis and the bed was empty. There was a ship, and now there isn’t. " +
           HeShe(child) +
           " left the ring with your name on it, on top of a letter. The letter only says: I’m all right. Please don’t look.",
         opts: [
@@ -318,14 +318,14 @@ export function lettersArrive() {
             t: "Look anyway.",
             f: () => {
               addLove(child, -5);
-              return answer("hurt", "We’re looking, my king. The sea is very big.");
+              return answer("hurt", "We’re looking, Pharaoh. The sea is very big.");
             },
           },
           {
             t: "Let " + himHer(child) + " go.",
             f: () => {
               recordDeed("mercy", 1);
-              return answer("hurt", "Yes, my king.");
+              return answer("hurt", "Yes, Pharaoh.");
             },
           },
         ],

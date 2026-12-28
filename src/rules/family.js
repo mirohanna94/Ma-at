@@ -62,7 +62,7 @@ export function newChild(parent, age, girl) {
   };
   writeInBook(
     child,
-    "Born to the king and the great wife. Healthy.",
+    "Born to the pharaoh and the great wife. Healthy.",
     "Born at sunrise. " + HeShe(child) + " didn’t cry. " + HeShe(child) + " looked at everybody.",
     "Born in the night. It took a very long time and " + heShe(child) + " has been loud ever since.",
     state.year - age,

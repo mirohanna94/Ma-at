@@ -4,11 +4,11 @@ export const ADVICE_LINES = {
   vizier: [
     [
       "Stone, while the water is high. The boats can float it right up to the door. I’ve kept a few back for the dykes.",
-      "Nearly everyone to the fields. It’s dull advice. Kings who ignore it get remembered for it.",
+      "Nearly everyone to the fields. It’s dull advice. Pharaohs who ignore it get remembered for it.",
       "Whoever planted it should pick it. After that we can argue about what to do with it.",
     ],
     [
-      "Stone, my king. And two hundred for the gold mine. The treasury is thin, and so am I.",
+      "Stone, Pharaoh. And two hundred for the gold mine. The treasury is thin, and so am I.",
       "The fields, yes. But keep some at the gold mine. Nobody will miss them until about harvest.",
       "Bring in the grain, and keep the mine open. Gold doesn’t go off.",
     ],
@@ -20,9 +20,9 @@ export const ADVICE_LINES = {
       "The god’s fields, before the birds get to them. The god is patient. The birds aren’t.",
     ],
     [
-      "The monument, my king. Carve the god a little larger this time. He noticed.",
+      "The monument, Pharaoh. Carve the god a little larger this time. He noticed.",
       "Put some of them on the vines. A god who finds water on his table starts looking at other tables.",
-      "The grapes, my king. I can smell them from the altar.",
+      "The grapes, Pharaoh. I can smell them from the altar.",
     ],
   ],
   general: [
