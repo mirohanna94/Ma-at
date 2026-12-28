@@ -1,0 +1,226 @@
+// The strips of black land beside the river. After the flood they are ploughed and sown furrow by furrow, a quarter of
+// each strip a month. In the harvest they are cut in the same way, and nothing is left but stubble and sheaves.
+import { groundHeight } from "../art/ground.js";
+import { putThing } from "../art/river-life-models.js";
+import { clamp } from "../lib/maths.js";
+import { riverZ } from "../map/geography.js";
+import { unevenness } from "../map/land-spots.js";
+import { riverHalfWidth } from "../map/river-shape.js";
+import { PLOT_DEPTH, PLOT_LENGTH, PLOT_START, PLOTS } from "../map/river-life-spots.js";
+import { landMemory } from "../rules/land.js";
+import { state } from "../rules/state.js";
+import { MONTHS } from "../rules/time.js";
+import { workAt } from "./river-clock.js";
+import { drawAtWork, drawWalking, landShows, peopleShow } from "./river-people.js";
+
+const FURROWS = 16;
+const FURROWS_A_MONTH = FURROWS / MONTHS;
+const SECONDS_A_FURROW = 9;
+const BANDS = MONTHS;
+const TUFTS = 7;
+const GRASS_TOP = 0.09;
+const COW_LENGTH = 0.3;
+
+// From the bank inwards, a share of the strip from 0 to 1.
+function inPlot(plot, along, share) {
+  const x = plot.x + along;
+  return [x, riverZ(x) + plot.side * (riverHalfWidth(x) + PLOT_START + share * PLOT_DEPTH)];
+}
+
+const slope = (x) => riverZ(x + 0.5) - riverZ(x - 0.5);
+const alongRiver = (x) => -Math.atan2(slope(x), 1);
+
+// A farm works its own strip as long as people live there. The others are worked when there are people to spare.
+export function plotIsWorked(plot, busy) {
+  if (plot.farm) {
+    const { idle } = landMemory().farms[plot.farm.field];
+    if (idle[plot.farm.index] !== undefined) {
+      return idle[plot.farm.index] < 1;
+    }
+  }
+  return plot.chance < busy * 0.92 && !state.cities.every((city) => city.dead);
+}
+
+function drawFurrows(plot, count, lastLength, lastStart) {
+  for (let i = 0; i < Math.min(FURROWS, count + 1); i++) {
+    const length = i < count ? PLOT_LENGTH - 0.1 : lastLength;
+    if (length < 0.02) {
+      continue;
+    }
+    const middle = i < count ? 0 : lastStart + (Math.sign(-lastStart) * length) / 2;
+    const [x, z] = inPlot(plot, middle, (i + 0.5) / FURROWS);
+    putThing("furrow", x, GRASS_TOP - 0.02, z, alongRiver(x), [length, 1, 1]);
+  }
+}
+
+function drawSprouts(plot, month, share) {
+  for (let band = 0; band < month - 1; band++) {
+    const height = clamp(0.18 + (month - 2 - band + share) * 0.2, 0, 0.75);
+    for (let i = 0; i < TUFTS; i++) {
+      const chance = unevenness(plot.x + i, band);
+      const [x, z] = inPlot(
+        plot,
+        ((i + 0.5) / TUFTS - 0.5) * (PLOT_LENGTH - 0.14),
+        (band + 0.3 + chance * 0.4) / BANDS,
+      );
+      putThing("wheatGreen", x, GRASS_TOP, z, chance * 6, [0.6, height, 0.6]);
+    }
+  }
+}
+
+function ploughAndSow(plot, index, { month, age }, time) {
+  const passes = age / SECONDS_A_FURROW + plot.chance * 0.8;
+  const newFurrows = Math.min(FURROWS_A_MONTH, passes);
+  // When the month's furrows are done they go over them again, to cover the seed.
+  const furrow = (month - 1) * FURROWS_A_MONTH + (Math.floor(passes) % FURROWS_A_MONTH);
+  const share = passes % 1;
+  const ahead = Math.floor(passes) % 2 ? -1 : 1;
+  const start = (-ahead * PLOT_LENGTH) / 2;
+  const along = start + ahead * share * PLOT_LENGTH;
+  const breaking = newFurrows < FURROWS_A_MONTH;
+  drawFurrows(
+    plot,
+    (month - 1) * FURROWS_A_MONTH + Math.floor(newFurrows),
+    breaking ? share * (PLOT_LENGTH - 0.1) : 0,
+    start,
+  );
+  drawSprouts(plot, month, clamp(age / 60, 0, 1));
+  if (!peopleShow(plot.x)) {
+    return;
+  }
+  const number = 700 + index * 4;
+  const beat = time * 3 + number;
+  const [x, z] = inPlot(plot, along, (furrow + 0.5) / FURROWS);
+  const turn = Math.atan2(ahead, ahead * slope(x));
+  if (plot.chance < 0.5) {
+    const walked = share * PLOT_LENGTH;
+    const heading = alongRiver(x) + (ahead < 0 ? Math.PI : 0);
+    for (const side of [-0.1, 0.1]) {
+      const [cowX, cowZ] = inPlot(plot, along + ahead * (0.42 + COW_LENGTH / 2), (furrow + 0.5) / FURROWS);
+      const step = Math.abs(Math.sin(walked * 14 + side * 9)) * 0.012;
+      putThing("cow", cowX, GRASS_TOP + step, cowZ + side, heading, 0.95);
+    }
+    putThing("plough", x + ahead * 0.16, GRASS_TOP, z, heading);
+    drawWalking(x - ahead * 0.16, z, turn, walked, number, { load: "plough", y: GRASS_TOP });
+    const [sowerX, sowerZ] = inPlot(plot, along - ahead * 0.72, (furrow - 1.4) / FURROWS);
+    if (Math.abs(sowerX - plot.x) < PLOT_LENGTH / 2 + 0.2) {
+      drawWalking(sowerX, sowerZ, turn, walked, number + 1, {
+        load: "seedBag",
+        y: GRASS_TOP,
+        beat: time * 3,
+      });
+    }
+  } else {
+    // Those without cows turn the ground with hoes, side by side.
+    for (const [who, offset] of [-0.5, 0.05, 0.6].entries()) {
+      const spot = offset + Math.sin(age * 0.05 + who) * 0.12;
+      const [hoerX, hoerZ] = inPlot(plot, spot, (furrow + 1.8) / FURROWS + (who === 1 ? 0.06 : 0));
+      drawAtWork(hoerX, hoerZ, plot.side > 0 ? Math.PI : 0, "hoe", number + who, beat + who * 2.1, {
+        y: GRASS_TOP,
+      });
+    }
+    const [sowerX, sowerZ] = inPlot(plot, along * 0.9, Math.max(0.02, (furrow - 2) / FURROWS));
+    drawWalking(sowerX, sowerZ, turn, share * PLOT_LENGTH, number + 3, {
+      load: "seedBag",
+      y: GRASS_TOP,
+      beat,
+    });
+  }
+}
+
+function reap(plot, index, { month, age }, time) {
+  const reaped = Math.min(TUFTS, (age + plot.chance * 6) / 6);
+  const band = month - 1;
+  const ripe = 0.95 * (state.flood === "low" ? 0.7 : 1);
+  for (let row = band; row < BANDS; row++) {
+    for (let i = 0; i < TUFTS; i++) {
+      const chance = unevenness(plot.x + i, row);
+      const [x, z] = inPlot(
+        plot,
+        ((i + 0.5) / TUFTS - 0.5) * (PLOT_LENGTH - 0.14),
+        (row + 0.3 + chance * 0.4) / BANDS,
+      );
+      if (row === band && i < reaped) {
+        putThing("stubble", x, GRASS_TOP - 0.02, z, chance * 6);
+        if (i % 2 === 0) {
+          putThing(
+            "sheaf",
+            x + 0.08,
+            GRASS_TOP - 0.01,
+            z + 0.05,
+            chance * 6,
+            Math.min(1, (reaped - i) * 1.2),
+          );
+        }
+      } else {
+        putThing("wheatRipe", x, GRASS_TOP, z, chance * 6, [0.62, ripe * (0.9 + chance * 0.2), 0.62]);
+      }
+    }
+  }
+  for (let row = 0; row < band; row++) {
+    for (let i = 0; i < TUFTS; i++) {
+      const [x, z] = inPlot(plot, ((i + 0.5) / TUFTS - 0.5) * (PLOT_LENGTH - 0.14), (row + 0.5) / BANDS);
+      putThing("stubble", x, GRASS_TOP - 0.02, z, i);
+    }
+  }
+  // What has been carried off stands in a stack at the road until the donkeys fetch it.
+  const [stackX, stackZ] = inPlot(plot, PLOT_LENGTH / 2 - 0.25, 1.12);
+  const stacked = Math.min(6, Math.floor(age / 14) + 1);
+  for (let i = 0; i < stacked; i++) {
+    putThing(
+      "sheaf",
+      stackX + (i % 3) * 0.13,
+      groundHeight(stackX, stackZ) + (i > 2 ? 0.12 : 0.02),
+      stackZ,
+      i,
+      1.1,
+    );
+  }
+  if (!peopleShow(plot.x)) {
+    return;
+  }
+  const number = 700 + index * 4;
+  const cutting = reaped < TUFTS;
+  const front = ((reaped + 0.2) / TUFTS - 0.5) * (PLOT_LENGTH - 0.14);
+  for (const who of [0, 1]) {
+    // When the month's band is down they sit in what shade there is, or go over the ground for what was dropped.
+    const along = cutting ? front - who * 0.1 : -0.45 + who * 0.5 + Math.sin(age * 0.06 + who * 2) * 0.25;
+    const [x, z] = inPlot(plot, along, (band + 0.25 + who * 0.6) / BANDS);
+    const job = cutting || (who + index) % 3 ? "sickle" : "sit";
+    drawAtWork(x, z, Math.atan2(1, slope(x)), job, number + who, time * 3 + number + who * 2, {
+      y: GRASS_TOP,
+    });
+  }
+  const [fromX, fromZ] = inPlot(plot, Math.min(front, 0.6) - 0.3, (band + 0.5) / BANDS);
+  carrySheaf([fromX, fromZ], [stackX - 0.1, stackZ], number + 2, age);
+}
+
+function carrySheaf(from, to, number, age) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const round = (age * 0.42) / length + number * 0.37;
+  const back = Math.floor(round) % 2 === 1;
+  const share = back ? 1 - (round % 1) : round % 1;
+  const way = back ? -1 : 1;
+  drawWalking(
+    from[0] + (to[0] - from[0]) * share,
+    from[1] + (to[1] - from[1]) * share,
+    Math.atan2((to[0] - from[0]) * way, (to[1] - from[1]) * way),
+    (round % 1) * length,
+    number,
+    { load: back ? undefined : "sheaf" },
+  );
+}
+
+export function animatePlots(time, busy) {
+  PLOTS.forEach((plot, index) => {
+    if (!landShows(plot.x) || !plotIsWorked(plot, busy)) {
+      return;
+    }
+    const work = workAt(plot.x);
+    if (work.season === 1) {
+      ploughAndSow(plot, index, work, time);
+    } else if (work.season === 2) {
+      reap(plot, index, work, time);
+    }
+  });
+}
