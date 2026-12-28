@@ -326,6 +326,29 @@ export const PAGES = [
     ],
   },
   {
+    id: "house-of-life",
+    part: "gods",
+    t: "The scroll that you can read at Abydos",
+    opens: /house of life|house of books|sacred scrolls/i,
+    who: "keeper",
+    wall: "scribes-old",
+    real: "The scroll is a real one. It was made for a woman named Nauny, who sang for Amun at Thebes, and it’s more than five metres long. The words are real too, in an English translation from 1901. The House of Life was where a temple’s books were written and copied, and there was one at Abydos. Ramesses IV had it carved on a stone there that he had gone through the writings of Thoth and left none of them out.",
+    guess:
+      "The English comes from other scrolls with the same spells, and we matched it to Nauny’s pictures by what they show. Nobody has checked it sign by sign. About half of the scroll was photographed only in grey, so we gave those stretches the colour of papyrus, and any green or red paint in them doesn’t show.",
+    made: "Nauny’s scroll was buried with her at Thebes, and as far as we know it was never at Abydos. We made up the keeper, and what happens if you move the scrolls. In a scroll of your own, the pictures are Nauny’s, and only the name is yours.",
+    from: [
+      { t: "The Met, Nauny’s Book of the Dead", u: "https://www.metmuseum.org/art/collection/search/548344" },
+      {
+        t: "Digital Egypt, sources for the House of Life",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt//museum/houseoflifesources.html",
+      },
+      {
+        t: "E. A. Wallis Budge, “The Book of the Dead”, 1901",
+        u: "https://archive.org/details/bookofdeadenglis0001unse",
+      },
+    ],
+  },
+  {
     id: "weighing",
     part: "gods",
     t: "The weighing of the heart",
