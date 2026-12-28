@@ -10,7 +10,7 @@ import { BANK_SPOTS } from "../map/river-life-spots.js";
 import { barge } from "./boats.js";
 import { besideBarge } from "./ferries.js";
 import { bargeZ } from "./noticing.js";
-import { papyrusStandsOn } from "./papyrus-makers.js";
+import { bankWorkStandsOn } from "./bank-work.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawCarrier, drawWalking, landShows, peopleShow, waterTop } from "./river-people.js";
 
@@ -117,7 +117,7 @@ const SCENES = { wash: washing, water: fetchingWater, shaduf, fish: fishingFromB
 
 export function animateBanks(time, busy) {
   BANK_SPOTS.forEach((spot, index) => {
-    if (!peopleShow(spot.x) || spot.chance > busy + 0.1 || papyrusStandsOn(spot.x, spot.side)) {
+    if (!peopleShow(spot.x) || spot.chance > busy + 0.1 || bankWorkStandsOn(spot.x, spot.side)) {
       return;
     }
     const { season } = workAt(spot.x);

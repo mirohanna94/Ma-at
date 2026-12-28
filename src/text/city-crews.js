@@ -103,7 +103,7 @@ export const CREW_TRADES = {
   sai: [
     {
       n: "weavers",
-      best: [],
+      best: ["looms"],
       good: ["quarry", "scrolls"],
       weaves: 1,
       home: { linen: 0.5 },
@@ -112,7 +112,7 @@ export const CREW_TRADES = {
         gives: { gold: 1 },
         text: "The weavers of Sais sold a sail to a ship from Byblos, and they’ve sent you {things} as your part of it.",
       },
-      note: "Quick hands, and used to long days",
+      note: "Best at weaving linen, and quick with their hands",
     },
   ],
   abd: [
@@ -188,6 +188,8 @@ export const FOREMAN_SAYS = {
       "We’ll build a fire and see what comes out of it, Pharaoh. My people are {trade}, so I wouldn’t like to stand behind the first spear that they make. Give them a few years, and it may be different.",
     scrolls:
       "They’re {trade}, Pharaoh, and none of us has ever made papyrus. I’m told that the reeds have to be cut green and pressed the same day, so we’ll try it. I’d ask your scribes to be patient with us, because the first sheets are going to have holes in them.",
+    looms:
+      "They’re {trade}, Pharaoh, and most of them have never sat at a loom. My wife has, and she laughed when I told her. We’ll make you something that covers a man, and in a few years it may even be something that he’d choose to wear.",
     mine: "My people have never lived without the river beside them, Pharaoh. They’re {trade}. They’ll go, because you’ve asked them to, but I’d like you to know what it is that you’ve asked.",
   },
   unhappy:

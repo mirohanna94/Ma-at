@@ -1,80 +1,20 @@
 // The people who make papyrus, on the bank beside their own city. Each month of a season has its own work: the reeds are
 // cut, the strips are laid and pressed, the sheets dry in the sun, and the rolls go down to a boat.
-import { cityModels } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
-import { riverZ, SITE_SPOTS, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
-import { freeLand, unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
-import { crewsOf } from "../rules/city-crews.js";
-import { state } from "../rules/state.js";
+import { riverZ } from "../map/geography.js";
+import { unevenness } from "../map/land-spots.js";
+import { riverHalfWidth } from "../map/river-shape.js";
+import { at, bankOf, bankWork, HALF_WIDTH, put, work } from "./bank-work.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
-import { landIsFree } from "./river-yards.js";
 
-// How far along the river from the city's gate they may settle, best first. Gold and weapons are worked at 3.6 and 5.5.
-const BESIDE = [-5.6, -6.6, -7.6, -8.6, 8.2, 9.2, 10.2];
-const HALF_WIDTH = 1.35;
-const HALF_DEPTH = 1.05;
-const BEYOND_THE_FIELDS = 1.25;
-const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
 const REEDS = 14;
+const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
 const MOST_SHEETS = 24;
-
-let places = [];
-
-function placeFor(city) {
-  const model = cityModels[city];
-  const side = model.z > riverZ(model.x) ? 1 : -1;
-  const spots = BESIDE.map((along) => {
-    const x = model.x + along;
-    return { x, side, z: riverZ(x) + side * (fieldEdge(x) + BEYOND_THE_FIELDS) };
-  }).filter(({ x }) => x > VIEW_MIN_X && x < VIEW_MAX_X);
-  const built = [...state.built, state.site]
-    .map((building) => SITE_SPOTS[building?.at])
-    .filter((site) => site && site.s === side);
-  const clear = (spot) =>
-    freeLand(spot.x, spot.z, HALF_WIDTH, HALF_DEPTH) &&
-    built.every((site) => Math.abs(site.x - spot.x) > 3) &&
-    places.every((other) => other.side !== side || Math.abs(other.x - spot.x) > 3);
-  return (
-    spots.find((spot) => clear(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH)) ||
-    spots.find(clear) ||
-    spots[0]
-  );
-}
-
-let placesKey = "";
-// Nobody moves in the middle of a season. A place is chosen again when the season turns or the crews change.
-function findPlaces() {
-  const crews = crewsOf("scrolls");
-  const key = [state.turn, state.reign, ...crews.map((crew) => crew.id)].join();
-  if (key === placesKey) {
-    return;
-  }
-  placesKey = key;
-  const before = places;
-  places = [];
-  for (const crew of crews) {
-    const known = before.find((place) => place.id === crew.id && place.city === crew.city);
-    const stays = known && landIsFree(known, HALF_WIDTH, HALF_DEPTH);
-    places.push({ ...(stays ? known : placeFor(crew.city)), id: crew.id, city: crew.city });
-  }
-}
-
-export const papyrusStandsOn = (x, side) =>
-  places.some((place) => place.side === side && Math.abs(place.x - x) < HALF_WIDTH + 1.2);
-
-const at = ({ x, z, side }, along, away) => [x + along, z + side * away];
-function put(name, place, along, away, turn = 0, size = 1, lift = 0.02) {
-  const [x, z] = at(place, along, away);
-  putThing(name, x, groundHeight(x, z) + lift, z, turn, size);
-}
-function work(place, along, away, [lookAlong, lookAway], job, number, beat) {
-  const [x, z] = at(place, along, away);
-  drawAtWork(x, z, Math.atan2(lookAlong, place.side * lookAway), job, number, beat);
-}
+// How far along the river from the city's gate they may settle, best first. Gold and weapons are worked at 3.6 and 5.5.
+const makers = bankWork("scrolls", [-5.6, -6.6, -7.6, -8.6, -3.9, 8.2, 9.2, 10.2]);
 
 // The reeds stand in the shallows. `cut` is how many of the clumps are down, and what's left grows until the next flood.
 function reedBed(place, cut, grown, time) {
@@ -108,11 +48,6 @@ function bundles(place, count) {
     put("papyrusBundle", place, 0.7, -0.35 + (row - 1) * 0.17, 0, 1, 0.02 + level);
   }
 }
-
-const bankOf = (place, along) => {
-  const x = place.x + along;
-  return [x, riverZ(x) + place.side * (riverHalfWidth(x) + 0.42)];
-};
 
 function cutReeds(place, number, time, done) {
   reedBed(place, Math.floor(done * REEDS), 1, time);
@@ -184,8 +119,7 @@ function rollAndLoad(place, number, time, done) {
 const MONTHS_WORK = [cutReeds, layStrips, dryInTheSun, rollAndLoad];
 
 export function animatePapyrus(time) {
-  findPlaces();
-  places.forEach((place, index) => {
+  makers.places().forEach((place, index) => {
     if (!landShows(place.x) || !peopleShow(place.x, 6)) {
       return;
     }

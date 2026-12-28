@@ -14,7 +14,7 @@ export const BOAT_NAMES = [
 
 export const BOAT_NOTES = {
   donkeys:
-    "There’s no boat to send, so donkeys are taking the {thing} to {city}. They need about a season to get there, and they can’t carry as much.",
+    "There’s no boat to send, so donkeys are taking the {thing} to {city}. They need about a season to get there.",
   built: "A new cargo boat has gone down into the river at Memphis. They’ve named her the {boat}.",
   sank: "The {boat} has sunk near {city}, with everything that was on board.",
   raised: "Divers have brought up {found} of the {lost} {thing} that sank with the {boat}.",
@@ -24,7 +24,7 @@ export const BOAT_NOTES = {
 export const BAND = {
   title: "Cargo boats",
   about:
-    "They carry goods between your towns in a month or two. When there’s no boat, donkeys do it. They need a season, and they carry less.",
+    "They carry goods between your towns in a month or two. When there’s no boat, donkeys do it. They need about a season.",
   none: "You have no cargo boat.",
   waiting: "The {boat} is tied up at Memphis",
   sailing: "The {boat} is carrying {things} to {city}",

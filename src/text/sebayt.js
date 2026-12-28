@@ -208,6 +208,34 @@ export const PAGES = [
     from: [wiki("Deben_(unit)", "Deben")],
   },
   {
+    id: "linen",
+    part: "people",
+    t: "Linen and the people who wove it",
+    opens: /\b(linen|flax|weavers?)\b/i,
+    wall: "weavers-old",
+    real: "Linen is made from flax. It was pulled out of the ground, not cut, and then soaked, beaten and combed before anybody could spin it. Around the time of this game most weavers were women, and many of them were poor or came from other countries. People wove on looms pegged to the ground, and on standing ones too. Cloth was worth a lot, so it was worn, mended, made into something else, and in the end torn up to wrap the dead. Workers were sometimes paid in it, and in a story from about this time, ten garments of royal linen and ten of fine linen went to Byblos as part of the price of cedar.",
+    guess:
+      "Some mummies are wrapped in cloth that had clearly been used for something else first. We can’t always tell whether a family was poor, or whether they wanted him to have cloth that he knew.",
+    made: "As far as we know, no pharaoh gave linen to everybody who couldn’t afford it. The ferryman, his widow and the people she suspects are ours, and so are the captain, the village that wants barley, and the amounts that a crew can weave. Sais really had a goddess, Neith, who was linked with weaving, but making it the best city for linen was our choice.",
+    from: [
+      { t: "The Met, “Immaterial: Linen”", u: "https://www.metmuseum.org/perspectives/immaterial-linen" },
+      {
+        t: "UCL, Digital Egypt, tools for making textiles",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt//textil/tools.html",
+      },
+      {
+        t: "Encyclopedia.com, “Cloth Production”",
+        u: "https://encyclopedia.com/humanities/culture-magazines/cloth-production",
+      },
+      {
+        t: "University of California, a study of weavers in the New Kingdom",
+        u: "https://escholarship.org/content/qt4qb0h2qp/qt4qb0h2qp.pdf",
+      },
+      { t: "World History Encyclopedia, “Neith”", u: "https://www.worldhistory.org/Neith/" },
+      { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
+    ],
+  },
+  {
     id: "papyrus",
     part: "people",
     t: "Papyrus and the people who count",

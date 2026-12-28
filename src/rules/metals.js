@@ -13,6 +13,7 @@ import { withQuestions } from "./questions.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
+import { linenArrives } from "./linen.js";
 import { papyrusArrives, storesAreCounted } from "./papyrus.js";
 import { METAL_SHOPS as SHOPS, practise, shopSkill } from "./workshops.js";
 import { CITIES } from "../text/cities.js";
@@ -158,6 +159,10 @@ function arrives(load) {
     papyrusArrives(load);
     return;
   }
+  if (load.metal === "linen") {
+    linenArrives(load);
+    return;
+  }
   const store = (metals().store[load.to] ??= { gold: 0, copper: 0 });
   const raid =
     load.metal === "copper" &&
@@ -248,7 +253,7 @@ export function metalsPassSeason(dug) {
   for (const city in copper.each) {
     metals().heap = round(metals().heap + sendLoad("copper", copper.each[city], +city));
   }
-  if (metals().guard && metals().loads.some((load) => load.metal !== "papyrus")) {
+  if (metals().guard && metals().loads.some((load) => load.to !== TO_THE_PALACE)) {
     state.grain = Math.max(0, state.grain - WAGES);
   }
   if (dug.copper && metals().herders === "paid") {

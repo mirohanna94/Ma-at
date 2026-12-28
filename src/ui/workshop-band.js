@@ -1,4 +1,4 @@
-// The specialists' part of the workers' wall: crews who refine gold, make weapons or make papyrus in their own city. They stay there
+// The specialists' part of the workers' wall: crews who refine gold, make weapons, make papyrus or weave in their own city. They stay there
 // until the pharaoh takes them out, so they are kept apart from the season's orders.
 import { byId, make } from "../lib/dom.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
@@ -12,11 +12,22 @@ import {
   shopMakes,
   weapons,
 } from "../rules/metals.js";
+import {
+  lessFlax,
+  linenGoesTo,
+  linenMade,
+  linenOnTheWay,
+  sendLinenTo,
+  WHO_IT_IS_FOR,
+} from "../rules/linen.js";
 import { papyrusMade, papyrusOnTheWay, seasonsOfPapyrus } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { isShop, SHOPS, shopSkill } from "../rules/workshops.js";
 import { amountOf, unitOf } from "../text/amounts.js";
+import { LINEN_SHOP } from "../text/linen.js";
 import { PAPYRUS_SHOP } from "../text/papyrus.js";
+import { sound } from "../sound/music.js";
+import { saveGame } from "./saves.js";
 import { CRAFT_SKILL, SHOPS as WORDS, WHEN } from "../text/metals.js";
 
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
@@ -38,13 +49,16 @@ export function showWorkshops(pocket, carved) {
   shops.append(...shopsNow().map((shop) => pocket(shop)));
   // Once the orders are carved, only the shops with somebody in them are left.
   band.classList.toggle("nobody", carved && !shopsNow().some((shop) => crewsOf(shop).length));
-  band.replaceChildren(words, shops);
+  band.replaceChildren(words, shops, ...(crewsOf("looms").length ? [whoTheLinenIsFor()] : []));
 }
 
 // Where the metal is, and what will come of it.
 export function shopLines(shop) {
   if (shop === "scrolls") {
     return papyrusLines();
+  }
+  if (shop === "looms") {
+    return linenLines();
   }
   const metal = SHOPS[shop];
   const crews = crewsOf(shop);
@@ -102,6 +116,42 @@ function papyrusLines() {
     ...(made ? [line(fill(PAPYRUS_SHOP.gain, { things: inRolls(made) }), "gain")] : []),
   ];
 }
+function linenLines() {
+  const line = (text, kind = "") => make("small", kind, text);
+  const crews = crewsOf("looms");
+  const made = crews.reduce((sum, crew) => sum + linenMade(crew), 0);
+  return [
+    ...(crews.length ? [] : [line(LINEN_SHOP.empty)]),
+    ...(state.linen ? [line(fill(LINEN_SHOP.have, { things: inBars("linen", state.linen) }))] : []),
+    ...linenOnTheWay().map((load) =>
+      line(fill(LINEN_SHOP.coming, { things: inBars("linen", load.n), when: WHEN[load.months] })),
+    ),
+    ...(crews.length && lessFlax() ? [line(LINEN_SHOP.barley, "cost")] : []),
+    ...(made ? [line(fill(LINEN_SHOP.gain, { things: inBars("linen", made) }), "gain")] : []),
+  ];
+}
+
+// Three carved choices. It holds until the pharaoh changes it.
+function whoTheLinenIsFor() {
+  const row = make("div", "linen-for");
+  row.append(make("p", "", LINEN_SHOP.whoFor));
+  for (const goal of WHO_IT_IS_FOR) {
+    const [name, about] = LINEN_SHOP.goes[goal];
+    const button = make("button", "", name);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(goal === linenGoesTo()));
+    button.append(make("small", "", about));
+    button.onclick = () => {
+      sendLinenTo(goal);
+      sound.sfx("drop");
+      saveGame();
+      row.replaceWith(whoTheLinenIsFor());
+    };
+    row.append(button);
+  }
+  return row;
+}
+
 const inRolls = (amount) => `${amountOf("papyrus", amount)} ${unitOf("papyrus")}`;
 
 // How good a crew is at the trade it works at now.

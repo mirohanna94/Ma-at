@@ -39,6 +39,7 @@ import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
 import { desertTakesItsShare, mineGold } from "./mine.js";
 import { copperPassSeason, goldForThePalace, metalsPassSeason, mineCopper } from "./metals.js";
+import { linenPassesSeason } from "./linen-season.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
@@ -348,6 +349,7 @@ export function passSeason() {
     boatsPassSeason();
     metalsPassSeason(dugNow);
     papyrusPassesSeason();
+    linenPassesSeason();
   }
   changeOfHeart();
   return state;

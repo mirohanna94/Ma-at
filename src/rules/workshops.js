@@ -1,10 +1,11 @@
-// Specialists: crews who work metal, or make papyrus, in their own city. They aren't placed again each season. They stay until the pharaoh
-// takes them out, and the longer they do it the better they get. metals.js brings them the metal, and papyrus.js has the papyrus.
+// Specialists: crews who work metal, make papyrus or weave, in their own city. They aren't placed again each season. They stay until the pharaoh
+// takes them out, and the longer they do it the better they get. metals.js brings them the metal, and papyrus.js
+// and linen.js have the rest.
 import { CITIES } from "../text/cities.js";
 import { CREW_TRADES } from "../text/city-crews.js";
 
 export const METAL_SHOPS = { refine: "gold", smithy: "copper" };
-export const SHOPS = { ...METAL_SHOPS, scrolls: "papyrus" };
+export const SHOPS = { ...METAL_SHOPS, scrolls: "papyrus", looms: "linen" };
 export const isShop = (place) => place in SHOPS;
 
 const PRACTISED = { good: 4, best: 9 }; // seasons of work

@@ -4,6 +4,7 @@ import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
+import { LINEN_BUILDERS } from "./linen-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { cone, dome } from "./round-shapes.js";
 import { oar } from "./sailing-boats.js";
@@ -44,6 +45,7 @@ const keel = () => [
 // Every entry: the parts of the model, and whether it throws a shadow.
 const BUILDERS = {
   ...PAPYRUS_BUILDERS,
+  ...LINEN_BUILDERS,
   // One pass of the plough, a unit long.
   furrow: { parts: () => [box(1, 0.05, 0.046, BLACK_LAND, 0, 0, 0)], flat: true },
   stubble: {
