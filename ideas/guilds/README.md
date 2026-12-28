@@ -18,13 +18,16 @@ one example, a farming town whose children learn to be scribes. No code uses it,
   can start the game with one, and Edfu is an example.
 - A guild's people will do other work, and do it well, but they grumble about it. They're proud of their own work.
 - Miners don't need copper tools, because they're the ones who bring the metal in. Good physicians make a sickness kill fewer.
+- Work that a city keeps doing plants the seed for a guild, and so can the pharaoh's own decision.
+- Soldiers can guard a border or raid another land. A guard may seize smugglers' gold or find nothing, and a border that is no
+  longer guarded can be attacked.
 
 ## How it would fit the game as it is
 
 - Every city already sends a crew with a trade, so today no city has none. Thebes already has two, painters and archers.
 - A crew already counts its people, 0 to 200, and does less work when it has fewer. A banner can take its size from that.
-- Grain, gold, stone, wine and copper are goods in the game. Linen, cedar, honey and jars aren't yet. Papyrus is being
-  built. Weapons exist only as arms for the army.
+- Grain, gold, stone, wine and copper are goods in the game. Papyrus, linen, acacia and
+  cedar are being built on other branches. Honey and jars don't exist. Weapons exist only as arms for the army.
 
 ## Proposed, waiting for an answer
 
@@ -35,6 +38,7 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - Both workforces are at full strength for about a year and a half, and the old one is gone two or three years later.
 - A guild that goes without has a bad season, and then its people start to leave.
 - The last old master can teach another city. After that the skill is gone from Egypt.
+- Keepers of the dead bury the people who served you, and build your tomb. Sickness can spread by boat.
 - Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
 
 ## To settle, one at a time
