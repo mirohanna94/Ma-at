@@ -15,6 +15,9 @@ const OVER = {
   quarrel: "over that {thing}",
   short: "over a cargo of {load}",
   will: "over a mother’s {estate}",
+  oracle: "over a {thing} and what the god said about it",
+  husband: "over a husband who came home",
+  runaway: "over that business at the {place}",
 };
 
 // Which judgements went against somebody, where the kind's own `oaths` don't say so.
@@ -30,6 +33,7 @@ const GONE = { accused: ["sack"], caller: ["turn", "callerPays"], captain: ["whi
 const PLACES = {
   quarrel: ["caller", "other"],
   will: ["left"],
+  oracle: ["owner"],
 };
 
 const pastOf = () => {
