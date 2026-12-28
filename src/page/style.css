@@ -3659,6 +3659,12 @@ canvas.signs {
   position: relative;
   z-index: 1;
 }
+.bigstone .engraved .label {
+  color: #fdebc3;
+  text-shadow:
+    0 -1px 1px #3b0d04,
+    0 1px 0 #d9684a;
+}
 #mpop.bigstone {
   width: 240px;
   gap: 11px;
@@ -3693,6 +3699,154 @@ canvas.signs {
 }
 @media (prefers-reduced-motion: reduce) {
   .bigstone button::after {
+    animation: none !important;
+    opacity: 0.35 !important;
+  }
+}
+
+/* the workers' menu, cut from one stone. It scrolls, so the stone is its background and not a layer behind it */
+#work.bigstone {
+  --stand: 92px;
+  background:
+    linear-gradient(150deg, #fbe0ad99, #f0cb9173 45%, #cf985c80),
+    #f0c78b url("./images/stone-grain.webp") 0 0/420px;
+  background-blend-mode: normal, multiply;
+  clip-path: var(--chipped);
+  border-radius: 0;
+  box-shadow:
+    inset 3px 4px 0 #fff0cd,
+    inset -4px -5px 0 #8a5a2c !important;
+  padding: 18px 26px 16px !important;
+}
+#work.bigstone .sub,
+#work.bigstone .x,
+#work.bigstone #callup,
+#work.bigstone .row em.no,
+#work.bigstone #adv small,
+#work.bigstone #wleft:not(.on) {
+  color: #5e3d1a;
+}
+#work.bigstone #adv {
+  gap: 0;
+}
+#work.bigstone #adv button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 4px;
+  background: none;
+}
+#work.bigstone #adv .face {
+  margin-top: 6px;
+}
+#work.bigstone .pick {
+  position: relative;
+  min-width: 104px;
+  white-space: nowrap;
+  margin: 9px 0 5px;
+  padding: 5px 13px;
+  border-radius: 20px;
+  color: #8c2a14;
+  font-size: 16px;
+  font-weight: 700;
+}
+#work.bigstone .pick,
+#work.bigstone #wok,
+#work.bigstone #same,
+#work.bigstone #callup button,
+#work.bigstone .row button {
+  box-shadow:
+    inset 0 0 0 1.5px #9a622699,
+    0 1px 0 #fff0cb90;
+}
+#work.bigstone .engraved {
+  background: none !important;
+  box-shadow: none !important;
+}
+#work.bigstone .pick:not(.engraved)::after,
+#work.bigstone #wok:not(.engraved)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 14px #ffe9a8,
+    0 0 12px 1px #ffe08ab0;
+  opacity: 0;
+  animation: glimmer 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+#work.bigstone #adv button:nth-child(2) .pick::after {
+  animation-delay: 0.5s;
+}
+#work.bigstone #adv button:nth-child(3) .pick::after {
+  animation-delay: 1s;
+}
+#work.bigstone #adv button:nth-child(4) .pick::after {
+  animation-delay: 1.5s;
+}
+#work.bigstone .row,
+#work.bigstone #callup {
+  border-top: 1px solid #8a562680;
+  box-shadow: inset 0 1px 0 #fff0cb80;
+}
+#work.bigstone .row b {
+  color: #8c2a14;
+  font-size: 22px;
+}
+#work.bigstone .row button {
+  width: 42px;
+  border-radius: 50%;
+  background: none;
+  color: #8c2a14;
+}
+#work.bigstone #same,
+#work.bigstone #callup button {
+  border-radius: 24px;
+  background: none;
+  color: #8c2a14;
+  font-weight: 700;
+}
+#work.bigstone #wok {
+  position: relative;
+  padding: 11px 30px;
+  border-radius: 30px;
+  background: none;
+  color: #8c2a14;
+  font-size: 21px;
+}
+#work.bigstone .row button:hover:not(:disabled),
+#work.bigstone #callup button:hover:not(:disabled),
+#work.bigstone #same:hover,
+#work.bigstone #wok:hover {
+  background-color: #fff0cb66;
+}
+#work.bigstone .wf {
+  z-index: 3;
+  padding-right: 12px;
+  background: #e8bf85;
+  box-shadow: 0 -8px 10px -4px #e8bf85;
+}
+@media (max-width: 760px) {
+  #work.bigstone {
+    --stand: 76px;
+    padding: 16px 16px 14px !important;
+  }
+  #work.bigstone .pick {
+    min-width: 0;
+    padding: 5px 9px;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+}
+@media (max-height: 480px) {
+  #work.bigstone {
+    --stand: 52px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #work.bigstone .pick::after,
+  #work.bigstone #wok::after {
     animation: none !important;
     opacity: 0.35 !important;
   }

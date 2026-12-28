@@ -18,11 +18,14 @@ import {
 import { sound } from "../sound/music.js";
 import { inUnits } from "../text/amounts.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
+import { engraveOnly, makeStone } from "./big-stone.js";
+import { standingFigure } from "./court-wall.js";
 import { refreshHud, yieldText } from "./hud.js";
 import { personFor, say, TITLES } from "./people.js";
 import { saveGame } from "./saves.js";
 import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
+import { readyCourt } from "./wall-picture.js";
 
 export function openWorkers() {
   sound.start();
@@ -35,8 +38,13 @@ export function openWorkers() {
       button.type = "button";
       button.dataset.w = item;
       button.style.setProperty("--i", index);
-      button.innerHTML = drawFace(person.look, "calm");
-      button.append(person.n, make("small", "", TITLES[item]));
+      const figure = standingFigure(item, "work");
+      if (figure) {
+        button.append(figure);
+      } else {
+        button.innerHTML = drawFace(person.look, "calm");
+      }
+      button.append(make("span", "pick", person.n), make("small", "", TITLES[item]));
       button.onclick = () => {
         sound.sfx("pick");
         const plan = followAdvice(item);
@@ -55,8 +63,9 @@ export function refreshWorkers(text) {
     byId("asay").textContent = text ? say(text) : "The same as last time.";
   }
   for (const element of byId("adv").children) {
-    element.classList.toggle("on", element.dataset.w === advice);
+    element.setAttribute("aria-pressed", String(element.dataset.w === advice));
   }
+  engraveOnly(byId("adv").querySelectorAll(".pick"), (name) => name.parentNode.dataset.w === advice);
   let total = 0;
   for (const place in state.at) {
     total += state.at[place];
@@ -172,7 +181,11 @@ function workersChanged() {
 }
 
 export function setUpWorkersSheet() {
-  byId("s1").onclick = () => {
+  makeStone(byId("work"), "#wok");
+  byId("s1").onclick = async () => {
+    sound.start();
+    // The menu opens with the advisers already standing in it.
+    await readyCourt();
     if (!busy) {
       openWorkers();
     }

@@ -14,9 +14,16 @@ without getting in the way.
 
 The code is in `src/ui/big-stone.js`. `makeStone` turns any box with buttons in it into a stone.
 
+## The workers' menu, on a branch and waiting for a verdict
+
+- It is one stone. The four advisers stand on a line as they do on the wall of the court, and the name of the one whose
+  plan you follow is engraved.
+- The plus and minus signs work at once, because they are pressed many times. Only "So be it" is engraved first.
+- Words smaller than 20 pixels aren't cut letter by letter, because they blur. They get an edge of shadow instead.
+
 ## Next
 
-- The workers' sheet, choosing a site for a building, the list of cities and the scribe's book.
+- Choosing a site for a building, the list of cities and the scribe's book.
 - Conversations stay on papyrus, because they are people talking and not menus. This is a suggestion, not a decision.
 
 `opening-option-chosen.jpg` shows the stone with one option just chosen. Its words come from the childhood opening, which is
