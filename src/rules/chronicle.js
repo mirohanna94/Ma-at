@@ -2,6 +2,7 @@
 import { clamp } from "../lib/maths.js";
 import { deedPullsKing } from "./nature.js";
 import { inTheirNames } from "./people-names.js";
+import { withQuestions } from "./questions.js";
 import { state } from "./state.js";
 
 export function note(text, kind) {
@@ -60,7 +61,7 @@ export function shiftLoyalty(faction, change) {
 }
 
 export function queueScene(scene) {
-  return state.q.push(scene);
+  return state.q.push(withQuestions(scene));
 }
 
 export function shiftBond(city, change) {

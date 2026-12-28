@@ -52,6 +52,12 @@ These areas can be worked on at the same time, each on its own branch:
 - **How people react:** `src/rules/` files for factions, family, cities, king and moods
 - **Art:** `src/art/`, `src/page/images/`
 
+To let a meeting go on, give its scene a list of `asks`: questions the player can put before deciding. The answers don't end
+the scene. How it works is in `src/rules/questions.js`, and `src/rules/river.js` has examples.
+
+To bring somebody back months later, call `comeBackLater` from `src/rules/later.js`. The scenes that come back are in
+`src/events/coming-back.js`.
+
 `src/rules/state.js` and `src/rules/season.js` are the two files most areas meet in. Keep changes there small.
 
 `src/text/`, `src/events/`, `src/rules/` and `src/map/` never use the screen, the 3D map or sound. That is what lets the
