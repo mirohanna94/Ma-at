@@ -1,13 +1,9 @@
-// The palace, its granaries and its quay.
-import { SphereGeometry } from "three";
+// The palace and its quay.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { addMesh, box, cylinder, paint, paintedMaterial, placeShape } from "./shapes.js";
+import { addMesh, box, paintedMaterial } from "./shapes.js";
 import { columnHall, pylon } from "./temple-parts.js";
-import { TAU } from "../lib/maths.js";
 import { PALACE_QUAY_X, riverZ, stretchX } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
-
-export let granaries;
 
 export function buildPalace() {
   const x = stretchX(-16.6);
@@ -17,24 +13,6 @@ export function buildPalace() {
   addMesh(box(4.6, 0.5, 0.14, "#dcbb84"), paintedMaterial, x, 0.05, z - 2.7);
   addMesh(box(0.14, 0.5, 2.8, "#dcbb84"), paintedMaterial, x - 2.3, 0.05, z - 1.3);
   addMesh(box(0.14, 0.5, 2.8, "#dcbb84"), paintedMaterial, x + 2.3, 0.05, z - 1.3);
-}
-
-export function buildGranaries() {
-  granaries = [...Array(8)].map((item, index) => {
-    const x = stretchX(-16.6) - 3 - (index % 4) * 0.55;
-    const z = riverZ(stretchX(-16.6) - 4) - 6.4 - Math.floor(index / 4) * 0.6;
-    return addMesh(
-      mergeGeometries([
-        cylinder(0.22, 0.22, 0.4, "#efd9ac"),
-        placeShape(paint(new SphereGeometry(0.22, 10, 6, 0, TAU, 0, Math.PI / 2), "#efd9ac"), 0, 0.4, 0),
-        box(0.12, 0.12, 0.04, "#5a3a22", 0, 0.38, 0.2),
-      ]),
-      paintedMaterial,
-      x,
-      0.05,
-      z,
-    );
-  });
 }
 
 export function buildPalaceQuay() {

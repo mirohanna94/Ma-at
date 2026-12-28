@@ -37,7 +37,7 @@ export const BONES = {
   neckHeight: 0.258,
 };
 
-export const MOST_PEOPLE = 244;
+export const MOST_PEOPLE = 330;
 
 const smoothMaterial = material("#ffffff", { vertexColors: true, flatShading: false });
 const facetedMaterial = material("#ffffff", { vertexColors: true });
@@ -236,6 +236,12 @@ const partShapes = {
   ),
   shortHair: mergeGeometries(hairShape(HAIR, 0.22, 1)),
   bobbedHair: bobShape(),
+  // Children had shaved heads, with one lock of hair on the side.
+  sidelock: mergeGeometries([
+    ball(0.02, 0.018, 0.024, HAIR, -0.038, 0.082, -0.006, 7, 5),
+    ball(0.012, 0.045, 0.014, HAIR, -0.054, 0.04, -0.008, 7, 5),
+    ball(0.01, 0.014, 0.014, HAIR, -0.056, -0.004, 0, 6, 4),
+  ]),
   headcloth: mergeGeometries([
     ...hairShape(LINEN, 0.24, 1.02),
     placeShape(box(0.05, 0.06, 0.014, LINEN_SHADE), 0, -0.025, -0.052, 0.2),
@@ -245,7 +251,7 @@ const partShapes = {
 // How many of each part one person can need.
 const PART_COPIES = { upperArm: 2, forearm: 2, thigh: 2, shin: 2, lap: 2 };
 const LINEN_PARTS = ["kilt", "seat", "lap"];
-const PLAIN_PARTS = ["shortHair", "bobbedHair", "headcloth"];
+const PLAIN_PARTS = ["shortHair", "bobbedHair", "headcloth", "sidelock"];
 
 function roundedShield(width, height, depth, colour, z) {
   return mergeGeometries([

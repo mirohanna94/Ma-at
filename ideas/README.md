@@ -9,14 +9,15 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [How people feel](how-people-feel/)         | Each person remembers what you did, and reacts in their own way                       | Approved, being built. Each person's cares and lines are waiting for approval |
 | [Tomb paintings](tomb-paintings/)           | Real tomb scenes, carved into the game's wall, on dialogue screens                    | In the game: `src/text/walls.js`, `src/ui/wall-picture.js`, `public/walls/`   |
 | [Temple walls](temple-walls/)               | You commission a painting for a temple, and it tells the truth or a lie               | Idea approved. The mock-up is waiting for a verdict                           |
-| [Signs of your reign](signs-of-your-reign/) | Farms, grain bins, the mine and villages show what you did                            | Idea approved. The mock-up is waiting for a verdict                           |
+| [Signs of your reign](signs-of-your-reign/) | Farms, grain bins, the mine and villages show what you did                            | In the game: `src/rules/land.js`, `src/art/living-land.js`                    |
 | [Orders and travel](orders-and-travel/)     | You give orders to groups, and the river decides when they arrive                     | Orders to groups approved. The rest is proposed                               |
 | [War game](war-game/)                       | Battles on a field grown out of the senet board, with spies                           | Direction approved. The rough version is waiting for a verdict                |
-| [Deeper cities](deeper-cities/)             | Each city has one thing no other can give you, and you can lose it                    | Direction approved. Memphis can be tried on a branch, the rest is proposed    |
+| [Deeper cities](deeper-cities/)             | Each city has one thing no other can give you, and you can lose it                    | Direction approved. Months, stays and Memphis can be tried on a branch        |
 | [Events from history](events-from-history/) | 63 real situations from Egyptian writings, 8 written out                              | Proposed                                                                      |
-| [Matters](matters/)                         | What people bring to court and to you in the cities, with no end of them              | The theft is rebuilt and waits for a verdict; the rest follow it              |
-| [How people speak](how-people-speak/)       | The voice for all dialogue, what to read for tone, and what still has to be rewritten | Asked for. The theft is done                                                  |
+| [Matters](matters/)                         | What people bring to court and to you in the cities, with no end of them              | The theft is approved, and the rest follow it                                 |
+| [How people speak](how-people-speak/)       | The voice for all dialogue, what to read for tone, and what still has to be rewritten | Approved. The theft and the city visits are done                              |
 | [Serious workers](serious-workers/)         | People on the map look and work like those in the tomb paintings                      | In the game: `src/art/people-models.js`, `src/movement/poses.js`              |
+| [Watching the barge](watching-the-barge/)   | People come to the docks to see the barge, and the season changes slowly              | In the game: `src/movement/barge-watchers.js`, `src/text/on-the-water.js`     |
 | [Mehen](mehen/)                             | The snake game, playable                                                              | Set aside                                                                     |
 
 ## Decided for the whole game
@@ -54,7 +55,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 
 - Do enemies march on your cities every few years, or is war only what you start?
 - Can you win back a city you lost?
-- How fast should a farm grow into a village? The mock-up takes six years.
+- How fast should a farm grow into a village? It takes four and a half years of work now.
 - Which piece goes into the game first?
 
 ## Adding or changing an idea
