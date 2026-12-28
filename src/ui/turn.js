@@ -3,13 +3,13 @@ import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
-import { followAdvice, roomFor } from "../rules/advisers.js";
+import { followOrderFrom } from "../rules/orders.js";
 import { passSeason } from "../rules/season.js";
 import { state } from "../rules/state.js";
-import { workersAtHome, workResult } from "../rules/work.js";
+import { workResult } from "../rules/work.js";
 import { createSenetTable } from "../senet/table.js";
 import { sound } from "../sound/music.js";
-import { WORKPLACES } from "../text/places.js";
+import { amountOf } from "../text/amounts.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
@@ -21,7 +21,6 @@ import { sailHome } from "./sailing.js";
 import { saveGame } from "./saves.js";
 import { busy, setBusy } from "./session.js";
 import { openSheet } from "./sheets.js";
-import { refreshWorkers } from "./workers-sheet.js";
 
 export let senetTable = null;
 
@@ -76,7 +75,7 @@ export async function runQueue() {
   }
   setBusy(false);
   if (state.put !== state.turn && state.advice === "vizier" && !(state.away && state.away.king)) {
-    followAdvice("vizier");
+    followOrderFrom("vizier");
   }
   refreshHud();
   saveGame();
@@ -104,7 +103,7 @@ export function setUpTurnButtons() {
         const float = make("div", "float");
         float.append(
           gain.u === "%" ? "" : make("i", "hg", YIELD_GLYPHS[gain.u]),
-          "+" + gain.v + (gain.u === "%" ? "%" : ""),
+          "+" + (gain.u === "%" ? gain.v + "%" : amountOf(gain.u, gain.v)),
         );
         float.style.left =
           (hidden ? screenWidth / 2 + (resultIndex - 2) * 70 : bounds.x + bounds.width / 2) + "px";
@@ -122,7 +121,7 @@ export function setUpTurnButtons() {
         const abroad = state.port != null;
         state.port = null;
         if (!(state.away && state.away.king)) {
-          followAdvice("vizier");
+          followOrderFrom("vizier");
         }
         const sailing = abroad && !(state.away && state.away.king);
         if (sailing) {
@@ -144,45 +143,5 @@ export function setUpTurnButtons() {
       },
       resultIndex ? 620 + resultIndex * 130 : 120,
     );
-  };
-  byId("same").onclick = () => {
-    if (busy) {
-      return;
-    }
-    const before = state.last[state.season];
-    if (!before) {
-      return;
-    }
-    for (const place in state.at) {
-      state.at[place] = 0;
-    }
-    let hands = workersAtHome();
-    for (const key in before) {
-      let count = Math.min(hands, before[key], WORKPLACES[key].cap);
-      if ((key === "old" && state.old <= 0) || (key === "site" && !state.site)) {
-        count = 0;
-      }
-      state.at[key] = count;
-      hands -= count;
-    }
-    for (const place of [
-      "delta",
-      "thebes",
-      "middle",
-      "canals",
-      "quarry",
-      "barracks",
-      "ovens",
-      "mine",
-      "vines",
-    ]) {
-      const more = Math.max(0, Math.min(hands, roomFor(place) - state.at[place]));
-      state.at[place] += more;
-      hands -= more;
-    }
-    state.advice = null;
-    sound.sfx("drop");
-    refreshHud();
-    refreshWorkers("");
   };
 }

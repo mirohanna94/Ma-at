@@ -1,22 +1,14 @@
-// The sheet for sharing out the workers.
+// The sheet for the pharaoh's one big order each season.
 import { drawFace } from "../art/faces.js";
 import { byId, make } from "../lib/dom.js";
-import { followAdvice, planFrom } from "../rules/advisers.js";
-import { crewText } from "../rules/crews.js";
-import { mineCost } from "../rules/mine.js";
+import { adviserSays, followOrderFrom, giveOrder, orderResult, ordersNow } from "../rules/orders.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
-import {
-  fitWorkers,
-  shortHandedPlace,
-  shortHandedText,
-  townspeopleText,
-  MOST_TOWNSPEOPLE,
-  workersAtHome,
-  workResult,
-} from "../rules/work.js";
+import { MOST_TOWNSPEOPLE } from "../rules/work.js";
 import { sound } from "../sound/music.js";
-import { BUILDINGS, WORKPLACES } from "../text/places.js";
+import { amountOf, inUnits } from "../text/amounts.js";
+import { LESS_FARMING, ORDER_LINES } from "../text/orders.js";
+import { BUILDINGS } from "../text/places.js";
 import { refreshHud, yieldText } from "./hud.js";
 import { personFor, say, TITLES } from "./people.js";
 import { saveGame } from "./saves.js";
@@ -37,103 +29,65 @@ export function openWorkers() {
       button.innerHTML = drawFace(person.look, "calm");
       button.append(person.n, make("small", "", TITLES[item]));
       button.onclick = () => {
-        sound.sfx("pick");
-        const plan = followAdvice(item);
-        refreshHud();
-        refreshWorkers(plan.text);
+        followOrderFrom(item);
+        orderChanged();
       };
       return button;
     }),
   );
-  refreshWorkers(state.advice ? planFrom(state.advice).text : "These are your own orders.");
+  refreshOrders();
 }
 
-export function refreshWorkers(text) {
-  const advice = state.advice;
-  if (text != null) {
-    byId("asay").textContent = text ? say(text) : "The same as last time.";
+function orderName(order) {
+  if (order === "farm") {
+    return ORDER_LINES.farm[state.season - 1];
   }
+  return order === "build" ? "Build " + BUILDINGS[state.site.type].n.replace(/^A/, "a") : ORDER_LINES[order];
+}
+
+// What you'd see of it: the work itself, the harvest it leaves you, how good the people are, and who dies.
+function orderDetails(order) {
+  const { harvest, result, crew, cost } = orderResult(order);
+  const lines = [];
+  if (result) {
+    lines.push(["", yieldText(result) || "Nothing yet"]);
+  }
+  if (harvest) {
+    lines.push([
+      result ? "no" : "",
+      (result && LESS_FARMING[state.season] ? LESS_FARMING[state.season] + ": " : "+") +
+        amountOf("grain", harvest) +
+        " sacks at harvest",
+    ]);
+  }
+  if (crew) {
+    lines.push(["", crew]);
+  }
+  if (cost) {
+    lines.push(["cost", inUnits(cost)]);
+  }
+  return lines;
+}
+
+function refreshOrders() {
   for (const element of byId("adv").children) {
-    element.classList.toggle("on", element.dataset.w === advice);
+    element.classList.toggle("on", element.dataset.w === state.advice);
   }
-  let total = 0;
-  for (const place in state.at) {
-    total += state.at[place];
-  }
-  const idle = workersAtHome() - total;
+  byId("asay").textContent = state.advice
+    ? say(adviserSays(state.advice))
+    : "Tap somebody to hear what they would do, or choose for yourself.";
   refreshPopulation();
-  byId("wleft").textContent =
-    idle > 0 ? idle + "00 people are waiting" : "Everyone has a place. Take from one to add to another.";
-  byId("wleft").classList.toggle("on", idle > 0);
-  const places = Object.keys(WORKPLACES).filter(
-    (place) =>
-      !(place === "site" && !state.site) &&
-      !(place === "old" && state.old <= 0) &&
-      !(state.season === 0 && (WORKPLACES[place].field || place === "vines")) &&
-      !(place === "vines" && state.dry),
-  );
   byId("rows").replaceChildren(
-    ...places.map((place) => {
-      const workplace = WORKPLACES[place];
-      const place2 = state.at[place];
-      const row = make("div", "row");
-      const label = make(
-        "span",
-        "",
-        place === "site"
-          ? BUILDINGS[state.site.type].n
-              .replace(/^A(n| pair of)? /, "")
-              .replace(/^./, (letter) => letter.toUpperCase())
-          : workplace.n,
-      );
-      const result = workResult(place);
-      const result2 = workResult(place, 1);
-      const hint = make(
-        "em",
-        (place2 && result.v) || (!place2 && result2.v) ? "" : "no",
-        place2
-          ? yieldText(result) || "Nothing yet"
-          : result2.v
-            ? yieldText({
-                ...result2,
-                t: "",
-              }) + " for each hundred"
-            : "",
-      );
-      label.append(hint);
-      const cost = place === "mine" && mineCost(place2);
-      if (cost) {
-        label.append(make("em", "cost", cost));
-      }
-      if (place2 && crewText(place)) {
-        label.append(make("em", "", crewText(place)));
-      }
-      if (townspeopleText(place)) {
-        label.append(make("em", "cost", townspeopleText(place)));
-      }
-      if (place === shortHandedPlace()) {
-        label.append(make("em", "cost", shortHandedText()));
-      }
-      if (!place2) {
-        hint.className = "no";
-      }
-      const button = make("button", "", "−");
-      const button2 = make("button", "", "+");
-      button.type = button2.type = "button";
-      button.setAttribute("aria-label", "Fewer at " + workplace.n);
-      button2.setAttribute("aria-label", "More at " + workplace.n);
-      button.disabled = !place2;
-      button2.disabled = idle <= 0 || place2 >= workplace.cap;
+    ...ordersNow().map((order) => {
+      const button = make("button", "order" + (state.order === order ? " on" : ""));
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(state.order === order));
+      button.append(orderName(order), ...orderDetails(order).map(([kind, text]) => make("em", kind, text)));
       button.onclick = () => {
-        state.at[place]--;
-        workersChanged();
+        giveOrder(order);
+        orderChanged();
       };
-      button2.onclick = () => {
-        state.at[place]++;
-        workersChanged();
-      };
-      row.append(label, button, make("b", "", place2), button2);
-      return row;
+      return button;
     }),
   );
 }
@@ -141,8 +95,7 @@ export function refreshWorkers(text) {
 // Who these people are, and the button to call up more of them for one season.
 function refreshPopulation() {
   const called = state.called || 0;
-  byId("souls").textContent =
-    `About ${populationText()} people live in the Two Lands. These are the ones called up to work for you.`;
+  byId("souls").textContent = `About ${populationText()} people live in the Two Lands.`;
   const more = byId("call-up");
   const fewer = byId("send-home");
   more.textContent = called ? "Summon 100 more" : "Summon 100 more people";
@@ -153,20 +106,21 @@ function refreshPopulation() {
     : "From the masses, for one season. They won’t want to come, and they’ll work like it.";
   more.onclick = () => {
     callUpTownspeople(1);
-    workersChanged();
+    giveOrder(state.order);
+    orderChanged();
   };
   fewer.onclick = () => {
     callUpTownspeople(-1);
-    fitWorkers();
-    workersChanged();
+    giveOrder(state.order);
+    orderChanged();
   };
 }
 
-function workersChanged() {
+function orderChanged() {
   sound.sfx("pick");
   const scrollTop = byId("work").scrollTop;
   refreshHud();
-  refreshWorkers(null);
+  refreshOrders();
   byId("work").scrollTop = scrollTop;
 }
 
@@ -177,7 +131,6 @@ export function setUpWorkersSheet() {
     }
   };
   byId("wok").onclick = () => {
-    fitWorkers();
     state.put = state.turn;
     sound.sfx("drop");
     openSheet(null);

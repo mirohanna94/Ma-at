@@ -40,6 +40,7 @@ import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
+import { childrenReadyToLearn, stoneNeeded, townsPassSeason } from "./towns.js";
 import { monthsNextSeason, monthsSpent } from "./time.js";
 import { caravansReturn } from "./trade.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
@@ -93,10 +94,10 @@ export function passSeason() {
   if (state.site && where.site) {
     const work = Math.min(
       working.site * (flooding ? 1.5 : 0.9) * workRate("site"),
-      state.stone,
+      state.stone / stoneNeeded(),
       state.site.c - state.site.p,
     );
-    state.stone = Math.round((state.stone - work) * 10) / 10;
+    state.stone = Math.round((state.stone - work * stoneNeeded()) * 10) / 10;
     state.site.p += work;
     if (state.site.p >= state.site.c - 0.01) {
       const finished = {
@@ -193,6 +194,7 @@ export function passSeason() {
   townspeopleGoHome();
   childrenGrowUp(stoneUsed > 0);
   childrenPassSeason(stoneUsed > 0);
+  townsPassSeason();
   tasterPassesSeason();
   staffPassSeason();
   godsPassSeason();
@@ -284,6 +286,7 @@ export function passSeason() {
       note("The quays brought in " + quays + " gold.");
     }
   }
+  childrenReadyToLearn();
   riverPasses(state.last[(state.season + 2) % 3].canals || 0);
   if (
     state.wantBuild ||

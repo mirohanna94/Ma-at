@@ -1,9 +1,10 @@
 // Starting a new game or carrying on with a saved one.
 import { skyLight, sunLight } from "../art/stage.js";
 import { byId, make } from "../lib/dom.js";
-import { followAdvice } from "../rules/advisers.js";
+import { followOrderFrom } from "../rules/orders.js";
 import { newGame } from "../rules/new-game.js";
 import { state } from "../rules/state.js";
+import { beginTowns } from "../rules/towns.js";
 import { sound } from "../sound/music.js";
 import { refreshHud } from "./hud.js";
 import { setNewsSeen } from "./news.js";
@@ -24,7 +25,8 @@ function resumeGame(saved) {
 
 export function startGame() {
   newGame();
-  followAdvice("vizier");
+  beginTowns();
+  followOrderFrom("vizier");
   setNewsSeen(0);
   byId("news").replaceChildren();
   skyLight.intensity = 1.75;

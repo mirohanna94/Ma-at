@@ -1,4 +1,5 @@
 // The screens at the end of a reign.
+import { inUnits } from "../text/amounts.js";
 import { skyLight, sunLight } from "../art/stage.js";
 import { byId, make } from "../lib/dom.js";
 import { finishReign, reignVerdict, succession } from "../rules/reign.js";
@@ -169,13 +170,15 @@ export async function endReign() {
       (state.shadow
         ? "There is a shadow on this house. "
         : "The old pharaoh is well thought of, where he is. ") +
-        "You inherit " +
-        state.grain +
-        " grain, " +
-        Math.floor(state.stone) +
-        " stone, " +
-        state.gold +
-        " gold" +
+        inUnits(
+          "You inherit " +
+            state.grain +
+            " grain, " +
+            Math.floor(state.stone) +
+            " stone, " +
+            state.gold +
+            " gold",
+        ) +
         (state.site && state.site.p > 0 ? ", and something half built." : ".") +
         " The old pharaoh was buried with half of the gold, as is customary.",
     ],
@@ -222,7 +225,7 @@ function showWholeStory() {
           make(
             "li",
             entry.k === "good" ? "good" : entry.k === "bad" ? "bad" : "",
-            inScribesWords(entry.t, state.gone.find((one) => one.king && one.r === entry.r)?.f),
+            inScribesWords(inUnits(entry.t), state.gone.find((one) => one.king && one.r === entry.r)?.f),
           ),
         ),
       );

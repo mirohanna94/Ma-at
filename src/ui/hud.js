@@ -11,6 +11,7 @@ import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
 import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/work.js";
 import { sound } from "../sound/music.js";
+import { amountOf, inUnits, unitOf } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
 import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
@@ -55,7 +56,8 @@ export function refreshHud() {
       [
         "Grain",
         state.grain,
-        "→ " + Math.max(0, state.grain - eaten + (state.season === 2 ? forecastHarvest() : 0)),
+        "→ " +
+          amountOf("grain", Math.max(0, state.grain - eaten + (state.season === 2 ? forecastHarvest() : 0))),
         state.grain - eaten + (state.season === 2 ? forecastHarvest() : 0) < 8,
       ],
       ["Stone", Math.floor(state.stone)],
@@ -77,11 +79,15 @@ export function refreshHud() {
             Hands: "𓀀",
           }[label],
         ),
-        make("b", "", label === "Hands" ? hint : value),
+        make("b", "", label === "Hands" ? hint : amountOf(label.toLowerCase(), value)),
       );
       box.append(
         paragraph,
-        make("span", "", label === "Grain" ? "Grain " + hint : label === "Hands" ? "Workers" : label),
+        make(
+          "span",
+          "",
+          label === "Hands" ? "Workers" : unitOf(label.toLowerCase()) + (hint ? " " + hint : ""),
+        ),
       );
       return box;
     }),
@@ -131,8 +137,6 @@ export function refreshHud() {
   );
   byId("people").scrollLeft = scrollLeft;
   const lastPlan = state.last[state.season];
-  byId("same").textContent = "As last " + seasonInfo.n.toLowerCase();
-  byId("same").hidden = !!away || !lastPlan || state.turn < 3;
   byId("night").hidden = !!away;
   byId("night").disabled = !!state.out;
   for (const place in WORKPLACES) {
@@ -175,7 +179,7 @@ export function refreshHud() {
       .slice(0, Math.min(4, news))
       .reverse()
       .forEach((entry) => {
-        const paragraph = make("p", entry.k, entry.t);
+        const paragraph = make("p", entry.k, inUnits(entry.t));
         byId("news").append(paragraph);
         setTimeout(() => paragraph.remove(), 9e3 + entry.t.length * 45);
       });
@@ -189,7 +193,9 @@ export function refreshHud() {
 
 export function yieldText(result) {
   return result.v
-    ? "+" + result.v + (result.u === "%" ? "% " : " " + result.u + (result.t ? " " : "")) + result.t
+    ? "+" +
+        (result.u === "%" ? result.v + "% " : inUnits(`${result.v} ${result.u}`) + (result.t ? " " : "")) +
+        result.t
     : result.t === "No stone" || /^(Under|Bare)/.test(result.t)
       ? result.t.replace(/, no work/, "")
       : "";
@@ -258,9 +264,9 @@ function refreshNextStep() {
       ? "You’re ill. The doctor is waiting to see you."
       : next === "s1"
         ? [
-            "The fields are under water, so everyone’s free to build. Where should they go?",
-            "The water has dropped. Whoever is in the fields now becomes the harvest.",
-            "The harvest is standing. Decide who brings it in.",
+            "The fields are under water, so everyone’s free. What’s your order for the season?",
+            "The water has dropped. Plant everything, or send some people to do something else?",
+            "The harvest is standing. Bring it all in, or send some people to do something else?",
           ][season]
         : next === "s2"
           ? state.turn === 0
@@ -280,7 +286,7 @@ function refreshNextStep() {
     );
   }
   const advice = state.advice && personFor(state.advice);
-  byId("s1").lastChild.textContent = state.put === state.turn ? "Placed" : "Not decided";
+  byId("s1").lastChild.textContent = state.put === state.turn ? "Given" : "Not decided";
   byId("s2").lastChild.textContent = months
     ? months + (months > 1 ? " months left" : " month left")
     : "No time left";

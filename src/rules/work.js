@@ -4,6 +4,7 @@ import { crewBonus } from "./crews.js";
 import { landYield } from "./farmland.js";
 import { mineGold, mineGrain } from "./mine.js";
 import { state } from "./state.js";
+import { stoneByBoat, stoneNeeded } from "./towns.js";
 import { WORKPLACES } from "../text/places.js";
 
 export const FIELDS = ["delta", "middle", "thebes"];
@@ -186,7 +187,7 @@ export function workResult(place, hands = handsAt(place)) {
     const stoneReady = state.stone + stoneFrom(handsAt("quarry")) + Math.min(state.old, handsAt("old") * 2);
     const workDone = Math.min(
       hands * (flooding ? 1.5 : 0.9) * workRate("site"),
-      stoneReady,
+      stoneReady / stoneNeeded(),
       state.site.c - state.site.p,
     );
     return result(
@@ -205,7 +206,7 @@ export function workResult(place, hands = handsAt(place)) {
 }
 
 export function stoneFrom(hands) {
-  return Math.round(hands * (state.season === 0 ? 2 : 1) * workRate("quarry"));
+  return Math.round(hands * (state.season === 0 ? 2 : 1) * workRate("quarry") * stoneByBoat());
 }
 
 export function wineFrom(hands) {

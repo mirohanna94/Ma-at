@@ -15,7 +15,9 @@ import { standWith } from "../rules/stand.js";
 import { state } from "../rules/state.js";
 import { canSailTo, monthsLeft, seenThisSeason } from "../rules/time.js";
 import { shortHandedPlace, shortHandedText, townspeopleText, workRate } from "../rules/work.js";
+import { townText } from "../rules/towns.js";
 import { sound } from "../sound/music.js";
+import { inUnits } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { buildingWall, wallFading } from "../text/walls.js";
@@ -71,6 +73,7 @@ export function showCityInfo(index, x, y) {
   infoEl.replaceChildren(
     box,
     make("div", "", place.t),
+    ...(townText(index) ? [make("div", "", townText(index))] : []),
     ...(city.moved
       ? [
           make(
@@ -160,7 +163,7 @@ export async function showBuildingInfo(building, index, x, y) {
             "div",
             siteHasWater(building.at) ? "" : "ill",
             siteHasWater(building.at)
-              ? "Brings 1 gold every harvest."
+              ? inUnits("Brings 1 gold every harvest.")
               : "It’s standing in sand. The nearest water is a good walk away.",
           ),
         ]
@@ -193,7 +196,11 @@ function buildingButton(building, index) {
   const button = make("button", "goto", "Pull it down");
   button.type = "button";
   button.append(
-    make("small", "", "Brings " + stoneFrom(building) + " stone and " + goldFrom(building) + " gold"),
+    make(
+      "small",
+      "",
+      inUnits("Brings " + stoneFrom(building) + " stone and " + goldFrom(building) + " gold"),
+    ),
   );
   let refused = 0;
   button.onclick = () => {
@@ -234,7 +241,7 @@ export function showPlaceInfo(place, x, y) {
   const infoEl = byId("info");
   infoEl.replaceChildren(
     make("h3", "", workplace.n),
-    make("div", "", workplace.t),
+    make("div", "", inUnits(workplace.t)),
     make(
       "div",
       "",
@@ -243,12 +250,12 @@ export function showPlaceInfo(place, x, y) {
         (workplace.safe
           ? ", water for " + workplace.safe + " hundred."
           : ", room for " + workplace.cap + ".") +
-        (place === "old" ? " About " + state.old + " stone left." : ""),
+        (place === "old" ? inUnits(" About " + state.old + " stone left.") : ""),
     ),
   );
   const cost = place === "mine" && mineCost(state.at.mine);
   if (cost) {
-    infoEl.append(make("div", "ill", cost + "."));
+    infoEl.append(make("div", "ill", inUnits(cost) + "."));
   }
   if (townspeopleText(place)) {
     infoEl.append(make("div", "ill", townspeopleText(place) + "."));
@@ -261,7 +268,7 @@ export function showPlaceInfo(place, x, y) {
   }
   if (!(state.away && state.away.king)) {
     const box = make("div", "r");
-    const button = make("button", "", "Change who works where");
+    const button = make("button", "", "Change this season’s order");
     button.type = "button";
     button.onclick = () => {
       infoEl.hidden = true;

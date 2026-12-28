@@ -8,6 +8,7 @@ import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spo
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { state } from "../rules/state.js";
+import { memphisTown } from "../rules/towns.js";
 
 const GRAIN_IN_BIN = 10;
 const MOST_BINS = 15;
@@ -442,6 +443,42 @@ function markTowns(land) {
   }
 }
 
+// What Memphis's people are known for, or are learning, beside the town. It fills up as the children learn.
+function markMemphisYard() {
+  const town = memphisTown();
+  const model = cityModels[1];
+  if (!town || !model) {
+    return;
+  }
+  const learned = town.learning ? 7 - town.learning.left : 0;
+  const craft = town.craft || (town.learning && town.learning.craft);
+  const size = Math.min(
+    12,
+    (town.craft ? 5 + town.level * 3 : 0) + (town.learning?.craft === craft ? learned : 0),
+  );
+  // It stands across the river from Memphis, because temples and pyramids fill the bank beside the town.
+  const side = -Math.sign(model.z - riverZ(model.x)) || 1;
+  for (let i = 0; i < size; i++) {
+    const x = model.x + 4.2 - (i % 4) * 0.66;
+    const row = Math.floor(i / 4);
+    const z = riverZ(x) + side * (riverHalfWidth(x) + 1.5 + row * 0.75);
+    const name = "yardMemphis" + craft + i;
+    if (craft === "masons") {
+      const kind = i % 4 === 3 ? "houseAwning" : i % 3 === 2 ? "graniteBlock" : "block";
+      mark(name, kind, x, z, kind === "block" ? 1.7 : 0.9, unevenness(i, 1) * 0.4);
+      if (kind === "block") {
+        mark(name + "top", "block", x, z, 1.2, unevenness(i, 2) * 0.6, 0.32);
+      }
+    } else if (craft === "boats") {
+      const boatX = model.x + 5 - i * 0.55;
+      const water = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.35 - (i % 2) * 0.45);
+      mark(name, i % 3 ? "canoe" : "boat", boatX, water, i % 3 ? 0.8 : 0.42, 1.5 + i * 0.1, -0.12);
+    } else {
+      mark(name, i % 3 ? "grainHeap" : "bin", x, z, i % 3 ? 0.9 : 1.1, i);
+    }
+  }
+}
+
 export const STORES_X = stretchX(-16.6) - 4.9;
 
 function markStores() {
@@ -516,6 +553,7 @@ export function landMarks() {
   markFarms(land);
   markDitches(land);
   markCities(land);
+  markMemphisYard();
   markQuarry();
   markMine(land);
   markVines(land);

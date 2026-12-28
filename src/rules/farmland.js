@@ -8,6 +8,7 @@ import { childrenGoHungry } from "./children.js";
 import { peopleDie, someDead } from "./deaths.js";
 import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
+import { deltaFarmers } from "./towns.js";
 import { CITIES } from "../text/cities.js";
 import { FARMLAND_LINES } from "../text/farmland.js";
 
@@ -26,7 +27,7 @@ const TOWNS = {
 const NEEDS = 10; // grain a harvest, for the towns of one area
 
 export function landYield(field) {
-  return TAKES_THE_FLOOD[field][state.flood];
+  return TAKES_THE_FLOOD[field][state.flood] * (field === "delta" ? deltaFarmers() : 1);
 }
 
 export const townsOf = (field) =>

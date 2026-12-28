@@ -4,6 +4,7 @@ import { note } from "./chronicle.js";
 import { teachCrew } from "./crews.js";
 import { peopleJoin } from "./deaths.js";
 import { state } from "./state.js";
+import { townChildrenVisited } from "./towns.js";
 import { CITIES } from "../text/cities.js";
 import { CHILDREN_LINES } from "../text/children.js";
 
@@ -21,6 +22,9 @@ function yearsOfChildren(city) {
 
 // The pharaoh did something for the children of a city. Called from teachChildren in teachers.js. `kind` is "trade" or "scribes".
 export function childrenLearn(cityIndex, kind) {
+  if (kind === "trade") {
+    townChildrenVisited(cityIndex);
+  }
   if (kind === "trade" && CITIES[cityIndex].id in TRADE_PLACES) {
     const city = state.cities[cityIndex];
     const young = yearsOfChildren(city);
