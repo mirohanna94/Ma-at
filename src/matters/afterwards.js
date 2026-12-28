@@ -2,7 +2,11 @@
 // it can come back again and again. Each key says how it got there: the kind, what you decided, what was true ("any" for
 // whatever it was), and then the number of each answer you gave, or "then" if nothing was asked of you.
 // A quiet visit has the visitor and your answers, with ~ before an answer given in the same talk.
+import { MORE_AFTERWARDS } from "./afterwards-more.js";
+
 export const AFTERWARDS = {
+  ...MORE_AFTERWARDS,
+
   // ---- The theft
   "thief.sack.greedy.then": {
     months: [3, 6],
