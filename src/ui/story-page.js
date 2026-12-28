@@ -2,6 +2,7 @@
 import { byId, make } from "../lib/dom.js";
 import { sound } from "../sound/music.js";
 import { CONFESSIONS } from "../text/oaths.js";
+import { carveHeading } from "./big-stone.js";
 import { readyWall } from "./wall-picture.js";
 
 export async function showPage(title, paragraphs, button, verdict, wall) {
@@ -53,5 +54,6 @@ export async function showPage(title, paragraphs, button, verdict, wall) {
     box.append(make("div", "band"), ...(picture ? [picture] : []), box2, make("div", "band"));
     endcEl.replaceChildren(box);
     endcEl.hidden = false;
+    carveHeading(endcEl);
   });
 }
