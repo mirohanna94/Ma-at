@@ -18,7 +18,7 @@ import { estimateText } from "../rules/orders.js";
 import { standWith } from "../rules/stand.js";
 import { ordersGiven } from "../rules/changed-orders.js";
 import { crewsInShops } from "../rules/city-crews.js";
-import { craftText } from "./workshop-band.js";
+import { craftText } from "./workshop-lines.js";
 import { state } from "../rules/state.js";
 import { canSailTo, monthsLeft, seenThisSeason } from "../rules/time.js";
 import { shortHandedPlace, shortHandedText, townspeopleText, workRate } from "../rules/work.js";

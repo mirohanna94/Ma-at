@@ -1,6 +1,6 @@
-// The specialists' part of the workers' wall: crews who refine gold or make weapons in their own city. They stay there
+// What the stones say about specialists: crews who refine gold or make weapons in their own city. They stay there
 // until the pharaoh takes them out, so they are kept apart from the season's orders.
-import { byId, make } from "../lib/dom.js";
+import { make } from "../lib/dom.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
 import {
   copperFound,
@@ -21,23 +21,9 @@ const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[
 const inBars = (metal, amount) => `${amountOf(metal, amount)} ${unitOf(metal)} of ${metal}`;
 
 export const shopsNow = () =>
-  Object.keys(SHOPS).filter((shop) => shop !== "smithy" || copperFound() || crewsOf(shop).length);
-
-// `pocket` draws one place with its banners, as for every other job.
-export function showWorkshops(pocket, carved) {
-  const band = byId("workshops");
-  band.hidden = !!state.childhood;
-  if (band.hidden) {
-    return;
-  }
-  const words = make("p");
-  words.append(make("b", "", WORDS.title), ". ", carved ? "" : WORDS.about);
-  const shops = make("div", "shops");
-  shops.append(...shopsNow().map((shop) => pocket(shop)));
-  // Once the orders are carved, only the shops with somebody in them are left.
-  band.classList.toggle("nobody", carved && !shopsNow().some((shop) => crewsOf(shop).length));
-  band.replaceChildren(words, shops);
-}
+  state.childhood
+    ? []
+    : Object.keys(SHOPS).filter((shop) => shop !== "smithy" || copperFound() || crewsOf(shop).length);
 
 // Where the metal is, and what will come of it.
 export function shopLines(shop) {
@@ -45,7 +31,9 @@ export function shopLines(shop) {
   const crews = crewsOf(shop);
   const line = (text, kind = "") => make("small", kind, text);
   const lines = [];
-  if (!crews.length) {
+  if (crews.length) {
+    lines.push(line(WORDS.stay));
+  } else {
     lines.push(
       line(
         metal === "copper" && copperWaiting()

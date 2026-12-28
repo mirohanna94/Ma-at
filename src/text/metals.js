@@ -4,11 +4,9 @@ export const SHOP_WORK = {
   smithy: "Make weapons",
 };
 
-// The part of the workers' wall for people who work metal in their own city.
+// Said on the stones about people who work metal in their own city.
 export const SHOPS = {
-  title: "Specialists",
-  about:
-    "They work in their own city and stay there until you take them out, so you won’t have to place them again next season. Anybody can learn it, but people who were raised to it do it best.",
+  stay: "They stay in their own city until you take them out",
   refineEmpty:
     "Nobody refines the gold from your mine, so it comes to the palace just as it was dug, and it’s worth less.",
   smithyEmpty: "Copper goes by boat to the city whose people you put here.",

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+    <title>Four stones in the court</title>
+    <meta
+      name="claude:search"
+      content="A playable mock-up of the court in the game Ma'at: Generations. Four standing stones for war, building, the land and the desert, which you look at one, two or four at a time. People from court stand behind the stone they want crews on, and you move city banners from the field onto the stones."
+    />
+    <link rel="stylesheet" href="zoom.css" />
+  </head>
+  <body data-zoom="4">
+    <div id="frieze"></div>
+    <div id="room">
+      <div class="door"><span>Her rooms</span></div>
+      <div class="door"><span>The children</span></div>
+      <div class="door"><span>Kitchens</span></div>
+      <div class="door"><span>Garden</span></div>
+      <div id="steles"></div>
+      <button id="next" type="button"></button>
+      <nav id="ways">
+        <button id="back" class="pill" type="button">Step back</button
+        ><button id="closer" class="pill" type="button">Step closer</button>
+      </nav>
+    </div>
+    <div id="field">
+      <div id="home">
+        <p id="words" aria-live="polite"></p>
+        <div id="stand"></div>
+      </div>
+      <button id="sobeit" class="pill" type="button">So be it</button>
+    </div>
+    <script type="module" src="zoom.js"></script>
+  </body>
+</html>
