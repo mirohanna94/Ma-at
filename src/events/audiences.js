@@ -580,7 +580,7 @@ export function visit(who) {
           };
         },
       },
-      ...(!state.due && state.king.age < 56 && state.kids.length < 5 && !state.TK.baby
+      ...(state.king.f && !state.due && state.king.age < 56 && state.kids.length < 5 && !state.TK.baby
         ? [
             {
               t: "We could have another child.",
