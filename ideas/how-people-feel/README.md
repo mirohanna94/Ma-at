@@ -15,7 +15,7 @@ the rules.
   their own.
 - At any time, including when a new pharaoh takes over, you can exile, fire or execute somebody and have them replaced.
 - When plots get bad you can hire a royal taster. People like you less, but your life is safe, and you may end up having
-  to kill kitchen staff. This is an idea so far, with no rules written.
+  to kill kitchen staff.
 
 ## Proposed
 
@@ -27,9 +27,18 @@ the rules.
 - Senu, the spy, follows one person a season. The report is a rough smudge on the scale and a line of words, and it goes
   out of date. `senu-report-in-game.png` shows it.
 
+- There are eight kinds of people (believer, slimy, soldier, kind, old-fashioned, fair, climber, homebody). Chance decides
+  who turns up in a job. They are in `src/text/characters.js`.
+- Somebody dismissed stays in Egypt, and any plot of theirs partly survives. Exile weakens it more. Execution ends it,
+  but it weighs on your heart, and more so if they had done nothing.
+- The taster costs 2 gold, and everyone cools towards you a little each season. Poison kills the taster instead of you.
+  Swords still reach you, so a taster doesn't help against the army. Afterwards you kill the kitchen, question them or
+  bury the taster, and nobody tells you for certain who did it.
+
 ## Still to do
 
-- The first version in the pull request ties what people care about to their job. It has to belong to the person.
-- What each character cares about and says needs approval.
+- Yousef has not yet approved the pull request, or the lines each kind of person says.
+- Most events still change loyalty by hand. Only nine, and the scene where the grain runs out, use the new reactions.
+- The queen changes with each reign, but can't be sent away.
 
 [Open the page online](https://claude.ai/artifact/Sv9GDtNLsHDHdtMkrSXYLm) (private)
