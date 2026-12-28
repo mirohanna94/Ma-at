@@ -1,4 +1,5 @@
 // The screens at the end of a reign.
+import { scrollAtTheEnd } from "../rules/books.js";
 import { inUnits } from "../text/amounts.js";
 import { skyLight, sunLight } from "../art/stage.js";
 import { byId, make } from "../lib/dom.js";
@@ -55,6 +56,7 @@ export async function endReign() {
           " with your name on " +
           (verdict.mon === 1 ? "it." : "them.")
         : "Nothing stands with your name on it.",
+      scrollAtTheEnd(),
     ],
     "Go to the hall",
     null,

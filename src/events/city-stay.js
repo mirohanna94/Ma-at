@@ -18,6 +18,7 @@ import {
   STREETS_SAY,
 } from "../text/city-stays.js";
 import { childrenAtHome } from "./events.js";
+import { housePlace, visitHouseOfLife } from "./house-of-life.js";
 import { visitLessons } from "./lessons.js";
 
 const WEEKS = 3;
@@ -32,6 +33,10 @@ export function childAboard() {
 export function playThen(scene, next) {
   if (!scene) {
     return next();
+  }
+  if (scene.read) {
+    const { read } = scene;
+    scene = { ...scene, read: { ...read, done: (result) => playThen(read.done(result), next) } };
   }
   const options = scene.opts && scene.opts.length ? scene.opts : [{ t: "Go on.", f: () => null }];
   return {
@@ -63,7 +68,12 @@ export function stayInCity(cityIndex, greeting, scenes) {
     quay: atTheQuay,
     lessons: () => visitLessons(cityIndex, child),
     streets: inTheStreets,
+    life: () => visitHouseOfLife(cityIndex, child),
   };
+  const placeNames = () => ({
+    ...PLACE_NAMES,
+    ...(housePlace(cityIndex) ? { life: housePlace(cityIndex) } : {}),
+  });
 
   return playThen(whoCame(), () => playThen({ ...greeting, opts: [] }, whereNext));
 
@@ -103,11 +113,11 @@ export function stayInCity(cityIndex, greeting, scenes) {
       opts: [
         ...(over
           ? []
-          : Object.keys(PLACE_NAMES)
-              .filter((key) => !been.includes(key))
-              .map((key) => ({
-                t: PLACE_NAMES[key][0].replace("{god}", godOf(cityIndex).g),
-                sub: PLACE_NAMES[key][1],
+          : Object.entries(placeNames())
+              .filter(([key]) => !been.includes(key))
+              .map(([key, [name, about]]) => ({
+                t: name.replace("{god}", godOf(cityIndex).g),
+                sub: about,
                 f: () => goTo(key),
               }))),
         ...(plot && heardSomething
