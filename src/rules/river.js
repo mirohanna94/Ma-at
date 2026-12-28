@@ -166,20 +166,6 @@ function measureChoice() {
 
 function riverFirstSign() {
   const cityName = dryCityName();
-  const replies = [
-    digChoice(),
-    measureChoice(),
-    {
-      t: "It’s one low year. Wait.",
-      f: () => {
-        shiftBond(state.river.i, -6);
-        return answer(
-          "hurt",
-          "We told each other the same thing last year, Pharaoh, and that’s why I didn’t send word to you then. I’ll put a marked pole in the water, so that next time I can tell you how much it’s fallen and not only that I’m worried.",
-        );
-      },
-    },
-  ];
   riverScene({
     who: dryNoble(),
     mood: "afraid",
@@ -187,17 +173,26 @@ function riverFirstSign() {
       "The ferry scraped the bottom this morning, Pharaoh, right in front of the gate at " +
       cityName +
       ", where the river has always been deepest. My grandfather was drowned in that place, and we were never allowed to swim there. While we were all standing on the bank and talking about it, a dog walked across the riverbed.",
-    opts: [
+    asks: [
       {
         t: "What do the boatmen say?",
-        f: () =>
-          answer(
-            "afraid",
-            "I asked the two oldest, Pharaoh. One of them says that it’s only a bank of sand, and that he saw the same thing as a boy and it was gone in a year. The other says that the river is leaving us, and he’s been trying to sell me his boat. They’re brothers, and they’ve never agreed about anything, so I came to you.",
-            { opts: replies },
-          ),
+        mood: "afraid",
+        text: "I asked the two oldest, Pharaoh. One of them says that it’s only a bank of sand, and that he saw the same thing as a boy and it was gone in a year. The other says that the river is leaving us, and he’s been trying to sell me his boat. They’re brothers, and they’ve never agreed about anything, so I came to you.",
       },
-      ...replies,
+    ],
+    opts: [
+      digChoice(),
+      measureChoice(),
+      {
+        t: "It’s one low year. Wait.",
+        f: () => {
+          shiftBond(state.river.i, -6);
+          return answer(
+            "hurt",
+            "We told each other the same thing last year, Pharaoh, and that’s why I didn’t send word to you then. I’ll put a marked pole in the water, so that next time I can tell you how much it’s fallen and not only that I’m worried.",
+          );
+        },
+      },
     ],
   });
 }
@@ -254,6 +249,13 @@ function diggingFailed() {
     who: dryNoble(),
     mood: "hurt",
     text: "We dug it to the depth that you asked for, Pharaoh, and it ran for eleven days. The children swam in it, and I let myself write to my sister that we were saved. Then it began to slow down, and we stood on the bank and watched the sand come back faster than anybody could carry it away. The river isn’t coming back.",
+    asks: [
+      {
+        t: "Did we dig it in the wrong place?",
+        mood: "hurt",
+        text: "I don’t believe so, Pharaoh. The men who measured it stood in the water with us, and one of them wept when it stopped. There’s a new green line on the other side of the valley, and that’s where the river has gone. Nobody could have dug it back from there.",
+      },
+    ],
     opts: riverChoices(),
   });
 }
@@ -266,6 +268,15 @@ function riverNearlyGone() {
       "What’s left of the water has turned green, Pharaoh, and it doesn’t move any more. We’re boiling it and giving it to the children first. I think that there’s enough for one more season, or for two if we’re careful, and after that nobody will be able to live at " +
       dryCityName() +
       ". I’d rather ask you now, while we can still choose, than when we can’t. What do you want us to do?",
+    asks: [
+      {
+        t: "What do your people want?",
+        mood: "hurt",
+        text: state.river.asked
+          ? "Most of them would go, Pharaoh, if they could all go to the same place. I asked them at each door, as you told me to. What frightens them is being scattered, so that nobody knows whose children are whose."
+          : "I haven’t dared to ask them, Pharaoh, because once I’ve asked, they’ll know that it’s true. They see the water as well as I do. But they still sweep their steps every morning, and I took that to be their answer.",
+      },
+    ],
     opts: riverChoices(),
   });
 }
@@ -339,6 +350,24 @@ function askAboutTheGod(siteId) {
     who: dryNoble(),
     mood: "hurt",
     text: "We’ve loaded the families and their beds, Pharaoh, and there’s room in the boats for one thing more. The water’s so low that they won’t get back here for a second load, so whatever we leave behind now stays behind. What should we take?",
+    asks: [
+      {
+        t: "What would you take?",
+        mood: city.noble.greed > 0.5 ? "calm" : "hurt",
+        text:
+          city.noble.greed > 0.5
+            ? "I’d take the grain and the tools, Pharaoh. I know how that sounds. But we’ll be building on bare sand, and if we arrive with nothing to eat and nothing to work with, then we’ll have carried everybody there to be hungry."
+            : "I’d take the people, Pharaoh. My aunt is one of them, so perhaps you shouldn’t ask me. But I’ve told them for years that this city would look after them, and I’d have to walk past them to get to the boat.",
+      },
+      {
+        t: "What do the priests say?",
+        mood: "calm",
+        text:
+          "They say that a city can’t begin without its god, and that if we leave " +
+          god.g +
+          " here in the dark, we shouldn’t be surprised by what happens to us. They haven’t shouted at anybody. They’ve only sat down in the doorway, and they say that they’ll wait for your answer there.",
+      },
+    ],
     opts: [
       {
         t: "The temple of " + god.g + ", stone by stone.",
@@ -493,6 +522,15 @@ function abandonCity(how) {
     text: how
       ? "I waited until the last family had gone, Pharaoh, and then I locked the gate, although there’s nothing left inside that anybody would steal. I’d walked half a day before I noticed that I was still holding the key. It belongs to you, so I’ve brought it."
       : "They didn’t all leave at once, Pharaoh. It was a family one week and two the next, and nobody said goodbye, because they were ashamed to be going. Then one morning I went out to do the count, and there was nobody to count except me. I’ve brought you the key.",
+    asks: [
+      {
+        t: "Where did they all go?",
+        mood: "hurt",
+        text: how
+          ? "Some of them came north with me, Pharaoh, and they’re looking for work here. The rest went to wherever they had a cousin. I wrote down every name and where they said that they were going, in case anybody ever comes to ask after them."
+          : "I don’t know, Pharaoh. I’d hear that one family had been seen at Memphis, and that another was on the road with their beds on their backs. I used to be able to tell you the name of every child in that city.",
+      },
+    ],
     opts: [
       {
         t: "Keep it. You were its leader.",

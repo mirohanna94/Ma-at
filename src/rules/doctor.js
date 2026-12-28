@@ -55,6 +55,13 @@ export function healthPasses() {
         mood: "afraid",
         text:
           KING_ILLNESSES[king.ill.k].s + (king.ill.k === "wound" ? "" : " Will you see the doctor, please?"),
+        asks: [
+          {
+            t: "Does anybody else know?",
+            mood: "calm",
+            text: "Only the girl who does the rooms, and she won’t talk, because her brother was ill last year and we sent him the doctor. But they’ve seen you at court. They’re too polite to say anything to you, so they’ve started asking me how you slept.",
+          },
+        ],
         opts: [
           {
             t: "I’ll see him this season.",
@@ -95,47 +102,43 @@ export function healthPasses() {
     king.warned = 1;
     const x = king.left < 13;
     if (random() < 0.25 + state.doc.honest * 0.6 ? x : !x) {
-      const replies = [
-        {
-          t: "Thank you for telling me.",
-          f: () => {
-            state.candor += 0.08;
-            state.doc.honest = clamp(state.doc.honest + 0.1, 0, 1);
-            return answer(
-              "calm",
-              "I’d practised what I would say if you were angry, so now I don’t know what to say to you. I’ll come and listen again at the next new moon, if you’ll let me.",
-            );
-          },
-        },
-        {
-          t: "Say that to anyone else and you’ll lose your head.",
-          f: () => {
-            state.candor -= 0.12;
-            state.doc.honest = clamp(state.doc.honest - 0.3, 0, 1);
-            return answer(
-              "afraid",
-              "Then I must have been mistaken, my lord. It was late, and there was a wind that night. I’ll write down that you’re in good health.",
-            );
-          },
-        },
-      ];
       queueScene({
         who: "doctor",
         mood: "afraid",
         text: "I listened at your back while you were asleep, Pharaoh, and I ask you to forgive me for not telling you first. There’s something in there that shouldn’t be, and I think that it’s been there for a long time. If I had to put a number on it, I’d say four years. I haven’t told anybody else, because I don’t know what you’d want done with the person who said it.",
-        opts: [
+        asks: [
           {
             t: "How sure are you?",
-            f: () =>
-              answer(
-                "afraid",
-                state.doc.skill > 0.5
-                  ? "I’ve listened at a great many backs, Pharaoh, and I’ve heard that sound four times. Three of those people are dead, and the fourth has moved to Byblos and doesn’t write. I could be wrong about the years, but I don’t think that I’m wrong about the sound."
-                  : "I’m not as sure as I’d like to be. I’ve only heard it once before, and I was still learning then, so it was my teacher who told me what it meant. I thought about waiting until I was certain, and then I thought that you’d want to know that I was worried.",
-                { opts: replies },
-              ),
+            mood: "afraid",
+            text:
+              state.doc.skill > 0.5
+                ? "I’ve listened at a great many backs, Pharaoh, and I’ve heard that sound four times. Three of those people are dead, and the fourth has moved to Byblos and doesn’t write. I could be wrong about the years, but I don’t think that I’m wrong about the sound."
+                : "I’m not as sure as I’d like to be. I’ve only heard it once before, and I was still learning then, so it was my teacher who told me what it meant. I thought about waiting until I was certain, and then I thought that you’d want to know that I was worried.",
           },
-          ...replies,
+        ],
+        opts: [
+          {
+            t: "Thank you for telling me.",
+            f: () => {
+              state.candor += 0.08;
+              state.doc.honest = clamp(state.doc.honest + 0.1, 0, 1);
+              return answer(
+                "calm",
+                "I’d practised what I would say if you were angry, so now I don’t know what to say to you. I’ll come and listen again at the next new moon, if you’ll let me.",
+              );
+            },
+          },
+          {
+            t: "Say that to anyone else and you’ll lose your head.",
+            f: () => {
+              state.candor -= 0.12;
+              state.doc.honest = clamp(state.doc.honest - 0.3, 0, 1);
+              return answer(
+                "afraid",
+                "Then I must have been mistaken, my lord. It was late, and there was a wind that night. I’ll write down that you’re in good health.",
+              );
+            },
+          },
         ],
       });
     }
@@ -334,60 +337,6 @@ export function doctorOnTrial() {
   if (doc) {
     doc.off = 0;
     if (off) {
-      const judgements = [
-        {
-          t: "Then follow the law.",
-          f: () => {
-            recordDeed("doctor");
-            honestyRipples(-1);
-            const doctorName = doc.n;
-            newDoctor();
-            state.doc.honest = clamp(state.doc.honest - 0.35, 0, 1);
-            state.doc.bold *= 0.4;
-            note(doctorName + " was put to death. " + state.doc.n + " is the palace doctor now.", "bad");
-            eachFaction((faction) => shiftLoyalty(faction, 4));
-            return answer(
-              "calm",
-              "It’s been done, Pharaoh. The new doctor came to see me straight afterwards, and asked whether I could have the books brought to him, all of them, before he touches anybody.",
-              { who: "vizier" },
-            );
-          },
-        },
-        {
-          t: "He was trying to save a life. He stays, and he’ll teach.",
-          f: () => {
-            recordDeed("mercy", 1);
-            doc.spared = 1;
-            doc.skill = clamp(doc.skill + 0.12, 0, 1);
-            state.life = (state.life || 0) + 1;
-            honestyRipples(1);
-            eachFaction((faction) => shiftLoyalty(faction, -5));
-            note(doc.n + " was spared. He’s teaching now.", "odd");
-            return {
-              who: "doctor",
-              mood: "hurt",
-              text:
-                "I’d said goodbye to my wife, and I’d given my knives to the boy who cleans them, because I thought that I wouldn’t be needing them. It was your " +
-                x +
-                " who told me to do it, and who said that I wasn’t to be blamed. I didn’t expect anybody to remember that. I’ll teach them everything that I know, and I’ll begin with what I did wrong.",
-            };
-          },
-        },
-        {
-          t: "Let him leave Egypt tonight.",
-          f: () => {
-            const doctorName = doc.n;
-            newDoctor();
-            honestyRipples(0.3);
-            note(doctorName + " left on a ship. " + state.doc.n + " is the palace doctor now.");
-            return answer(
-              "hurt",
-              "There’s a ship for Byblos that leaves before it’s light, and I’ll see that he’s on it. The court won’t like it, so I’d rather that they heard about it tomorrow.",
-              { who: "vizier" },
-            );
-          },
-        },
-      ];
       queueScene({
         who: "vizier",
         mood: "angry",
@@ -397,20 +346,70 @@ export function doctorOnTrial() {
           " did something to your " +
           x +
           " that isn’t written in any of the books. The law says that a doctor who leaves the books, and loses the patient, pays for it with his own life. The court wants it done by evening, and they’ll be watching how you answer, because it’s the first thing that anybody has asked you to judge.",
-        opts: [
+        asks: [
           {
             t: "Let him speak first.",
-            f: () => ({
-              who: "doctor",
-              mood: "afraid",
-              text:
-                "Everything in the books had failed, Pharaoh, and I told your " +
-                x +
-                " so. I said that there was one thing left that nobody had ever written down, and I said what the law would do to me if it went wrong. I was told to go on, so I went on. I believed that it would work.",
-              opts: judgements,
-            }),
+            who: "doctor",
+            mood: "afraid",
+            text:
+              "Everything in the books had failed, Pharaoh, and I told your " +
+              x +
+              " so. I said that there was one thing left that nobody had ever written down, and I said what the law would do to me if it went wrong. I was told to go on, so I went on. I believed that it would work.",
           },
-          ...judgements,
+        ],
+        opts: [
+          {
+            t: "Then follow the law.",
+            f: () => {
+              recordDeed("doctor");
+              honestyRipples(-1);
+              const doctorName = doc.n;
+              newDoctor();
+              state.doc.honest = clamp(state.doc.honest - 0.35, 0, 1);
+              state.doc.bold *= 0.4;
+              note(doctorName + " was put to death. " + state.doc.n + " is the palace doctor now.", "bad");
+              eachFaction((faction) => shiftLoyalty(faction, 4));
+              return answer(
+                "calm",
+                "It’s been done, Pharaoh. The new doctor came to see me straight afterwards, and asked whether I could have the books brought to him, all of them, before he touches anybody.",
+                { who: "vizier" },
+              );
+            },
+          },
+          {
+            t: "He was trying to save a life. He stays, and he’ll teach.",
+            f: () => {
+              recordDeed("mercy", 1);
+              doc.spared = 1;
+              doc.skill = clamp(doc.skill + 0.12, 0, 1);
+              state.life = (state.life || 0) + 1;
+              honestyRipples(1);
+              eachFaction((faction) => shiftLoyalty(faction, -5));
+              note(doc.n + " was spared. He’s teaching now.", "odd");
+              return {
+                who: "doctor",
+                mood: "hurt",
+                text:
+                  "I’d said goodbye to my wife, and I’d given my knives to the boy who cleans them, because I thought that I wouldn’t be needing them. It was your " +
+                  x +
+                  " who told me to do it, and who said that I wasn’t to be blamed. I didn’t expect anybody to remember that. I’ll teach them everything that I know, and I’ll begin with what I did wrong.",
+              };
+            },
+          },
+          {
+            t: "Let him leave Egypt tonight.",
+            f: () => {
+              const doctorName = doc.n;
+              newDoctor();
+              honestyRipples(0.3);
+              note(doctorName + " left on a ship. " + state.doc.n + " is the palace doctor now.");
+              return answer(
+                "hurt",
+                "There’s a ship for Byblos that leaves before it’s light, and I’ll see that he’s on it. The court won’t like it, so I’d rather that they heard about it tomorrow.",
+                { who: "vizier" },
+              );
+            },
+          },
         ],
       });
     }

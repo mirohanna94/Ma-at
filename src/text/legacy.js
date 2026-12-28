@@ -14,6 +14,33 @@ export const WIFE_SAYS = {
   },
 };
 
+// What you can ask them back, and what they answer.
+export const WIFE_TELLS = {
+  ambitious: [
+    "Doesn’t it trouble you?",
+    "It would trouble me if it were you on the wall. I grew up in a house where we saved the last of the lamp oil, and I was taught that whatever isn’t being looked after belongs to whoever picks it up. Nobody was looking after {name}.",
+  ],
+  uneasy: [
+    "Would you have left it alone?",
+    "I think that I would. But I’m not the one who has to find the stone, or be remembered, so it’s easy for me to say. I only ask you to tell the children yourself, before somebody else tells them.",
+  ],
+};
+
+export const PRIEST_TELLS = {
+  grudge: [
+    "What did {name} do to you?",
+    "The year that the storerooms were shut, Pharaoh, we had nothing to put in front of the god but water, and nothing for ourselves either. The old man who taught me to read died that winter. I don’t say that it was {name} who killed him, but I’ve never been able to say that name without thinking of it.",
+  ],
+  angry: [
+    "What would you have me do?",
+    "I’d have you leave one place where the name can still be read, Pharaoh. It needn’t be large, and it needn’t be where anybody sees it. We could go on putting the bread there, and I could stop wondering what will be done with the wall that has your name on it.",
+  ],
+  hiding: [
+    "Which of the priests said that?",
+    "I couldn’t tell you, Pharaoh, because it was dark and there were several of them talking. I shouldn’t have mentioned it. They’re loyal men, all of them, and if I hear anything of the kind again, you’ll be the first to know.",
+  ],
+};
+
 export const PRIEST_SAYS = {
   grudge:
     "{name} shut our storerooms, Pharaoh, and walked across the god’s floor in sandals, and there are old priests here who still talk about it. We’ll say the prayers for that wall, because we have to, but nobody will be sorry to see it changed.",

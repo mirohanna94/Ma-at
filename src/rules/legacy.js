@@ -3,7 +3,7 @@ import { queueScene } from "./chronicle.js";
 import { addLove, shiftTraits } from "./family.js";
 import { doDeed, loyaltyOf } from "./feelings.js";
 import { state } from "./state.js";
-import { CHILD_ASKS, CHILD_HEARS, PRIEST_SAYS, WIFE_SAYS } from "../text/legacy.js";
+import { CHILD_ASKS, CHILD_HEARS, PRIEST_SAYS, PRIEST_TELLS, WIFE_SAYS, WIFE_TELLS } from "../text/legacy.js";
 
 const FRAUGHT = 40; // priests this cold at the end of a reign still hold it against that king
 const DISHONEST = 0.4;
@@ -58,19 +58,27 @@ function theySpeak(name, aim, grudge, ambitious) {
   }
   state.king.toldOff = 1;
   const say = (line) => line.replaceAll("{name}", name);
-  const listen = (who, mood, line) =>
-    queueScene({ who, mood, text: say(line), opts: [{ t: "Go on.", f: () => null }] });
+  const listen = (who, mood, line, [question, reply]) =>
+    queueScene({
+      who,
+      mood,
+      text: say(line),
+      asks: [{ t: say(question), mood, text: say(reply) }],
+      opts: [{ t: "I’ve heard you.", f: () => null }],
+    });
 
   const hiding = (state.pers.priest || { honest: 1 }).honest < DISHONEST;
   listen(
     "priest",
     grudge ? "pleased" : hiding ? "calm" : "angry",
     PRIEST_SAYS[grudge ? "grudge" : hiding ? "hiding" : "angry"],
+    PRIEST_TELLS[grudge ? "grudge" : hiding ? "hiding" : "angry"],
   );
   listen(
     "queen",
     ambitious ? "pleased" : loyaltyOf("family") < 45 ? "angry" : "hurt",
     WIFE_SAYS[ambitious ? "ambitious" : "uneasy"][aim],
+    WIFE_TELLS[ambitious ? "ambitious" : "uneasy"],
   );
   childAsks(say);
 }

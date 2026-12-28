@@ -7,6 +7,7 @@ import { FACTION_LEADER, FACTIONS } from "./factions.js";
 import { oathProgress } from "./king.js";
 import { cheerEveryone } from "./moods.js";
 import { inTheirNames } from "./people-names.js";
+import { withQuestions } from "./questions.js";
 import { pick, randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
 import { helpAtTheDoor } from "./staff.js";
@@ -24,13 +25,27 @@ export function enemyStrength() {
   return state.foe;
 }
 
+// What he answers depends on whether anybody has counted them, and on whether he's honest about not knowing.
+function howSureIsHe() {
+  const honest = state.pers.general.honest > 0.5;
+  return {
+    t: "How sure are you of that?",
+    mood: state.foeSeen || honest ? "calm" : "angry",
+    text: state.foeSeen
+      ? "I’m as sure as I can be, Pharaoh, because Senu’s man lay on a hill for two days and counted the cooking fires. What he couldn’t count is how well they’ll fight on their own ground."
+      : honest
+        ? "I’m not sure of it, Pharaoh. I’ve talked to the traders who come from there, and I’ve taken away a little because traders like to frighten people. If it were my choice, I’d have Senu send somebody to count them before we go."
+        : "I’ve been fighting them since I was a boy, Pharaoh, and I don’t need somebody to hide behind a bush and count them for me. The men are ready now, and every week that we wait is a week for Kush to hear about it.",
+  };
+}
+
 export function warCouncil() {
   const strength = armyStrength();
   enemyStrength();
   const foe = state.foeSeen
     ? state.foe
     : clamp(state.foe + (state.pers.general.honest > 0.5 ? 0 : pick([-1, -1, 1])), 1, 5);
-  return {
+  return withQuestions({
     who: "general",
     mood: "pleased",
     text:
@@ -43,11 +58,8 @@ export function warCouncil() {
           foe +
           ", but that’s my own guess, because nobody has been there to count them.") +
       " If we go, will you lead them yourself, or shall I?",
+    asks: [howSureIsHe()],
     opts: [
-      {
-        t: "How sure are you of that?",
-        f: howSureIsHe,
-      },
       {
         t: "You do, Yuput.",
         sub: "They will be gone two seasons",
@@ -78,21 +90,7 @@ export function warCouncil() {
         },
       },
     ],
-  };
-}
-
-// What he answers depends on whether anybody has counted them, and on whether he's honest about not knowing.
-function howSureIsHe() {
-  const honest = state.pers.general.honest > 0.5;
-  return {
-    mood: state.foeSeen || honest ? "calm" : "angry",
-    text: state.foeSeen
-      ? "I’m as sure as I can be, Pharaoh, because Senu’s man lay on a hill for two days and counted the cooking fires. What he couldn’t count is how well they’ll fight on their own ground."
-      : honest
-        ? "I’m not sure of it, Pharaoh. I’ve talked to the traders who come from there, and I’ve taken away a little because traders like to frighten people. If it were my choice, I’d have Senu send somebody to count them before we go."
-        : "I’ve been fighting them since I was a boy, Pharaoh, and I don’t need somebody to hide behind a bush and count them for me. The men are ready now, and every week that we wait is a week for Kush to hear about it.",
-    opts: warCouncil().opts.slice(1),
-  };
+  });
 }
 
 function marchOut(kingLeads, regent) {
@@ -143,12 +141,24 @@ function askWhoRules() {
         },
       })),
   ];
-  state.q.unshift({
-    who: "vizier",
-    mood: "calm",
-    text: "Then somebody has to sit in that chair while you’re gone, Pharaoh. I’d ask you to name them today, in front of everybody, because if you don’t choose somebody, then somebody will choose himself. Who is it to be?",
-    opts: choices,
-  });
+  const wantsTheChair = state.pers.vizier && state.pers.vizier.greed > 0.6;
+  state.q.unshift(
+    withQuestions({
+      who: "vizier",
+      mood: "calm",
+      text: "Then somebody has to sit in that chair while you’re gone, Pharaoh. I’d ask you to name them today, in front of everybody, because if you don’t choose somebody, then somebody will choose himself. Who is it to be?",
+      asks: [
+        {
+          t: "Who would you choose?",
+          mood: wantsTheChair ? "pleased" : "calm",
+          text: wantsTheChair
+            ? "I wouldn’t like to put myself forward, Pharaoh. But I already know where everything is, and nobody would have to be taught anything, and I could begin this afternoon if you wished. I only mention it because you asked me."
+            : "I’d choose somebody from your own house, Pharaoh, and I say that although I could do the work myself. People will wait for you if one of your family is sitting there. If it’s me, they’ll begin to wonder whether you’re coming back.",
+        },
+      ],
+      opts: choices,
+    }),
+  );
 }
 
 function askWhichRoad() {
@@ -156,6 +166,13 @@ function askWhichRoad() {
     who: "general",
     mood: "afraid",
     text: "How is it, that we should go upon this road, which threatens to be narrow? There are two other roads, and they are wide. Let our victorious lord proceed upon the road he desires; but cause us not to go by a difficult road.",
+    asks: [
+      {
+        t: "What’s wrong with the narrow road?",
+        mood: "afraid",
+        text: "It’s so narrow that we’d have to go through it one behind another, Pharaoh. If they’re waiting for us, the first of us will be fighting while the last of us are still a day’s walk behind. If they aren’t waiting, then we’ll be standing behind them before they know that we’ve left home. I can’t tell you which it is.",
+      },
+    ],
     opts: [
       {
         t: "We take the narrow road. They won’t expect it.",
@@ -248,6 +265,17 @@ export function battleOfKush() {
   });
 }
 
+// He tells you the truth about it, even when it was your choice that did the harm.
+function whyWeLost(army) {
+  return army.lead < 0
+    ? "It was the narrow road, Pharaoh. We came out of it tired and in pieces, and we had to fight before the last of us had arrived. I’ve asked myself whether I ought to have argued with you for longer."
+    : !army.see
+      ? "We didn’t know how many of them there were, Pharaoh. I’d told you a number, and it was a guess, and I let myself forget that it was a guess. I should have sent somebody to count them before we ever left."
+      : army.me < army.foe
+        ? "There were more of them, Pharaoh, and they were better at it. We knew that before we went, because they’d been counted for us, and I believed that our men would make up the difference. They tried to."
+        : "I don’t know, Pharaoh, and I’ve thought about nothing else on the way home. We had the men and we had the ground that we wanted, and then one part of the line stepped back, and the men beside them saw it. After that I couldn’t make myself heard.";
+}
+
 function armyReturns(army, won) {
   const king = army.king;
   state.away = null;
@@ -280,6 +308,24 @@ function armyReturns(army, won) {
       text: king
         ? "They’ve been singing your name since we came in sight of the first houses, Pharaoh. I’ve fought beside some of these men for twenty years, and I’ve never known them to sing about a pharaoh before, because they’d never seen one so close."
         : "It’s done, Pharaoh. We’ve brought back seven chests of gold, and I’ve had them sealed so that nobody can say they were heavier when we left. You’ll hear that the men carried me off the boat on a shield. I told them to put me down, and I’d like you to hear that from me as well.",
+      asks: king
+        ? [
+            {
+              t: "Who fought best?",
+              mood: "calm",
+              text: "There’s a baker from Bubastis who’d never held a spear before this year. When the line broke on the left, he stood in the gap and shouted at the others until they came back, and I don’t think that he knew any of their names. He hasn’t told anybody about it. I’d be glad if you sent for him.",
+            },
+          ]
+        : [
+            {
+              t: "Why did they carry you?",
+              mood: state.fac.army.amb > 1.2 ? "pleased" : "calm",
+              text:
+                state.fac.army.amb > 1.2
+                  ? "Because they wanted to thank somebody, Pharaoh, and I was the one who was there. I’d be lying if I told you that I hadn’t enjoyed it. They’ve asked me when we’re going again, and I said that they’d have to ask you."
+                  : "They’d been drinking since the last bend in the river, Pharaoh, and they’d have carried the cook if I hadn’t been nearer. I’ve told them that it was your gold and your war. Most of them were sober enough to hear me.",
+            },
+          ],
       opts: [
         {
           t: king ? "They earned it. Beer for everyone." : "Well done, Yuput.",
@@ -305,6 +351,7 @@ function armyReturns(army, won) {
         "They knew the ground and we didn’t. We left " +
         amount +
         " hundred behind.",
+      asks: [{ t: "What went wrong?", mood: "hurt", text: whyWeLost(army) }],
       opts: [
         {
           t: "Say their names to me.",

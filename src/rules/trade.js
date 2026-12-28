@@ -123,20 +123,33 @@ export function caravansReturn() {
   const chance = random();
   const quays = wetQuays();
   if (chance < 0.2 - Math.min(0.15, quays * 0.05)) {
+    const robbed = random() < 0.5;
     queueScene({
       who: "trader",
       mood: "hurt",
-      text: pick([
-        "We were robbed, Pharaoh, nine days out, at a place where I’ve camped twenty times. They took everything that was tied on, and then they took one sandal from each of us so that we couldn’t follow them. It’s taken us until now to walk home.",
-        "There was a storm, Pharaoh, and when we could see again the road was gone. We had to cut the loads off, or we’d have lost the donkeys as well, and after that we’d have lost ourselves. I’m sorry. I haven’t brought you anything at all.",
-      ]),
+      text: robbed
+        ? "We were robbed, Pharaoh, nine days out, at a place where I’ve camped twenty times. They took everything that was tied on, and then they took one sandal from each of us so that we couldn’t follow them. It’s taken us until now to walk home."
+        : "There was a storm, Pharaoh, and when we could see again the road was gone. We had to cut the loads off, or we’d have lost the donkeys as well, and after that we’d have lost ourselves. I’m sorry. I haven’t brought you anything at all.",
+      asks: [
+        robbed
+          ? {
+              t: "Do you know who it was?",
+              mood: "afraid",
+              text: "I know one of them, Pharaoh, because I once sold him the donkey that he was sitting on. They were hungry people, and they weren’t good at it. One of them apologised to me while he was untying my load. If you send soldiers there, they’ll only find the wives and children, so I’d rather not tell you which hill they live behind.",
+            }
+          : {
+              t: "Did you lose anybody?",
+              mood: "hurt",
+              text: "One, Pharaoh. He was the boy who led the first donkey, and he went back for a load that I’d told him to leave. We waited two days for him. I’ve been to see his mother, and I went there before I came to you, so if somebody told you that I was late, that’s why.",
+            },
+      ],
       opts: [
         {
           t: "You came back. That’ll do.",
           f: () =>
             answer(
               "calm",
-              "I’ve been working out what to say to you since the ninth day, and none of it was as kind as that. I’ll tell the men that you said it. Two of them wouldn’t come in with me.",
+              "I’ve been working out what to say to you all the way home, and none of it was as kind as that. I’ll tell the men that you said it. Two of them wouldn’t come in with me.",
             ),
         },
         {
@@ -163,6 +176,13 @@ export function caravansReturn() {
       who: "trader",
       mood: "pleased",
       text: "And I’ve brought you something that you didn’t ask for. It’s only a sieve, but look how fine it is! A woman in Byblos makes them out of horsehair, and I ate at her house for three days before I understood what was strange about the bread. There wasn’t any sand in it. Think what that would do for everybody’s teeth.",
+      asks: [
+        {
+          t: "What did she want for it?",
+          mood: "calm",
+          text: "She wouldn’t take gold for it, Pharaoh, because she said that everybody offers her gold. She wanted to know how we make our beer, so I sat in her kitchen and told her, and she wrote it all down. I hope that wasn’t a secret.",
+        },
+      ],
       opts: [
         {
           t: "Show it to the bakers.",
