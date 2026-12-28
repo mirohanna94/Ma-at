@@ -95,7 +95,9 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
   Thebes. A bad flood makes everything smaller. No separate order to plant more: you send more farmers there.
 - The scribes' guild finds things out, and you choose what it works on (Yousef's idea): making wine last longer, more grain, or
   cheaper smithing, for example. Proposed:
+  - Decided: there's no tech tree, only improvements, and they come from training more scribes.
   - One subject at a time, for about a year, using extra papyrus.
+    A full guild of scribes takes about a year, a half-empty one about two, and nothing opens or blocks anything else.
   - Wine: resin in the jars keeps it from turning to vinegar. Smithing: a better furnace burns less acacia. Grain: drier stores
     lose less to mice and damp. Physicians: a book of cures, so fewer people die.
   - What they find lasts as long as the scribes' guild does. If it falls apart, the writings are lost one at a time.
