@@ -1,6 +1,6 @@
 # Towns that learn
 
-**Status:** being discussed. Crews from the cities, and Memphis's children, are in a private test copy and are not approved for the game.
+**Status:** crews from the cities, their quarrels, and Memphis's children are in the game. The rest is being discussed.
 Two parts are already liked: skilled people, and a town shaping what its next workers become.
 
 ## The problem
@@ -135,7 +135,7 @@ seasons, and the vizier 0.8. A player who takes more risk can feed more. The sce
 
 The costs, and what happens to a hungry crew, are our own numbers. Only the 5% was asked for.
 
-In the test copy: crews for building, stone, canals, soldiers and gold; Memphis's children learning to be masons, boatmen or
+In the game: crews for building, stone, canals, soldiers and gold; Memphis's children learning to be masons, boatmen or
 farmers; a yard, boats or grain bins at Memphis; and real units.
 A crew can also tend the vineyards, for 8 coils, in the planting and harvest seasons, and take stone from the old temple, for 12,
 until it's gone. Hired soldiers who march to Kush leave the farms at full strength, and are soldiers again when they come home.
@@ -144,7 +144,7 @@ The childhood lesson about workers explains that the towns eat first and the cre
 
 ### Crews that come from a city
 
-Agreed in conversation, and built for the test copy. It waits for a yes before it goes into the game.
+In the game, together with copper and the specialists.
 
 What was asked for:
 
