@@ -1,5 +1,7 @@
 // Conversations a child can start with you, and how each answer changes them.
 
+import { state } from "../rules/state.js";
+
 export const CHILD_TALK = [
   {
     id: "dark",
@@ -455,7 +457,9 @@ export const CHILD_TALK = [
   },
   {
     id: "hungry",
-    when: (child) => child.deeds.some((deed) => deed.k === "hunger" && deed.r === child.reign),
+    // Not if the palace went hungry as well, because there is no goose then.
+    when: (child) =>
+      !state.king.wentHungry && child.deeds.some((deed) => deed.k === "hunger" && deed.r === child.reign),
     q: (child) =>
       "We had roast goose tonight, and nobody at the table said anything. " +
       (low(child, 3)

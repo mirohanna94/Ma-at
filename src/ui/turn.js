@@ -13,6 +13,7 @@ import { amountOf, COIL, hundredsOfSacks } from "../text/amounts.js";
 import { WORKPLACES } from "../text/places.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
+import { shareOutHunger } from "./hunger-wall.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
 import { playerDid } from "./lesson-steps.js";
 import { clearLandNews, lookAtLand, watchLandFromBarge } from "./land-news.js";
@@ -65,6 +66,10 @@ export async function runQueue() {
     }
     if (next.kind === "place") {
       await chooseSite(next);
+      continue;
+    }
+    if (next.kind === "hunger") {
+      await showDialog(await shareOutHunger(next));
       continue;
     }
     if (next.kind === "end") {

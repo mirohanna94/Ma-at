@@ -49,11 +49,37 @@ won't go into the game with its plus and minus signs. The look is kept for anyth
 Nothing else in the game asks for an amount today. Every other price or gift is one fixed choice in a conversation. These
 would fit if they ever become a matter of how much, and none of them has been approved:
 
-- A hungry year (`src/rules/hunger.js`): today one group goes hungry. Sharing the missing grain out between the villages,
-  the gods' tables, the soldiers and the palace is the best fit, because there is one total and everybody minds.
 - A caravan (`src/rules/trade.js`): how much of each thing to load.
 - A gift to a god (`src/rules/temples.js`), or paying an enemy to go home (`src/invasion/talks.js`): how much to offer. These
   are talks with a person, so fixed offers may read better.
+
+## A hungry year, on a branch and waiting for a verdict
+
+Asked for on 2026-12-28 ("Yes build the above in the wall carved style. Avoid as much as possible going digital like that,
+even a pause menu"). So this wall has no plus and minus signs, no counters and no numbers of people.
+
+- The villages, the gods' tables, the soldiers and builders, and your own palace stand on one wall with their baskets of
+  grain. The store below them has an empty place for each basket that is missing.
+- You take a basket by touching it. It moves down to the store, and chisel marks are left where it was. Touch the marks to
+  give it back. The vizier says in words what each basket will cost.
+- "So be it" can only be pressed when the store is full. If there is enough gold, you can still send for grain ships.
+- Everybody minds by how much of the missing grain was theirs. People die only if the villages give. If the palace gives,
+  the people notice it, and your family and servants feel it. If it doesn't, they notice that too.
+- Whoever gave the most comes back two to four months later. A village you give seed to comes back once more.
+
+The palace has 2 baskets, the soldiers 3, the gods 4 and the villages 7, and between 3 and 7 are missing. These numbers are
+a first guess. The rules are in `src/rules/hunger.js`, the wall in `src/ui/hunger-wall.js`, and `hungry-year.jpg` shows it.
+
+## The pause menu, on the same branch
+
+It is an upright stone with a round top, like those the pharaohs set up beside the river, with a sun in the round part. Each
+line has a sign that fits it: a boat, a scribe's pen and palette, a sistrum, a house. The button in the corner has three
+strokes, which is how Egyptians wrote "many". `pause.jpg` shows it.
+
+## What still looks digital
+
+- The bar at the bottom, the boxes at the top, and the notes when you touch a place on the map.
+- Choosing a site for a building, the list of cities, the scribe's book and the flagged lines.
 
 ## Next
 
