@@ -7,7 +7,6 @@ good guess and what was made up, and names where it was checked.
 
 - A book with all the information about the real things in the game, that says "this is fake, this is real".
 - Its name is whatever the Egyptians would have called an encyclopedia.
-- It should look more stylized.
 - The scribe's stories stay out of the book until he has told them in that game. A new game hides them again, and no other
   page may give one away.
 
@@ -21,13 +20,10 @@ written. In Coptic, which has vowels, the word is _sbo_.
 
 ## The look
 
-- A wall was sketched in red, then carved, then painted. So what is real has a scribe who is carved and painted, a good
-  guess has the same scribe carved but bare, and what was made up has only his red sketch.
-- The list is a set of registers. People from the court's wall stand on a ground line, and the pages are ruled below them.
-- New pages are in red, the colour scribes used for what mattered.
-- The word sebayt is spelled out in signs under the title and down both sides of the wall.
+A more stylized version was tried on 2026-12-28, with figures over each part and a scribe painted, bare or sketched beside
+each text. The verdict was that it was clunky to read, so the plain stone page came back.
 
-## Proposed, and built to try
+## Built
 
 - The book opens from the corner menu. It is one big stone, like the other menus.
 - Eight pages are open from the start. The rest open when somebody mentions the thing, and stay open in later games.

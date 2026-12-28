@@ -1,23 +1,12 @@
 // The Sebayt: a book about the real Egypt, cut in stone. Pages open when somebody mentions the thing they are about, and
-// stay open in every later game on this device. The scribe's stories don't: he has to tell them again in each game. The
-// pages themselves are in src/text/sebayt.js.
-//
-// Each part of a page is marked the way an Egyptian wall was made. What is real is carved and painted, a good guess is carved
-// but not painted, and what we made up is only the red sketch that came before the carving.
+// stay open in every later game on this device. The scribe's stories don't: he has to tell them again in each game. The pages themselves are in src/text/sebayt.js.
 import { byId, make } from "../lib/dom.js";
 import { FIRST_PAGES, isHidden, pageOfStory, pagesIn } from "../rules/sebayt.js";
 import { sound } from "../sound/music.js";
 import { BOOK, KINDS, PAGES, PARTS } from "../text/sebayt.js";
-import { carveHeading, carveWords, makeStone } from "./big-stone.js";
-import { carveText } from "./carving.js";
-import { courtPicture, readyCourt, readyWall } from "./wall-picture.js";
+import { carveHeading, makeStone } from "./big-stone.js";
+import { readyWall } from "./wall-picture.js";
 
-const RED = [150, 40, 20];
-const PAINTS = [
-  [24, 82, 130],
-  [150, 42, 22],
-  [26, 104, 84],
-];
 const SAVED_AS = "maat-sebayt";
 
 let met = new Set(FIRST_PAGES);
@@ -87,101 +76,17 @@ export function showNewPages() {
   button.replaceChildren(make("span", "label", BOOK.title + (count ? " (" + count + " new)" : "")));
 }
 
-// The word sebayt, cut and painted down both sides of the wall, where there is room for it.
-function columnOfSigns(side) {
-  const column = make("div", "column " + side);
-  column.setAttribute("aria-hidden", "true");
-  column.append(...[...BOOK.signs.repeat(3)].map((sign) => make("i", "", sign)));
-  return column;
-}
-
-function carveSigns(signs, keep) {
-  [...signs.children].forEach((sign, index) =>
-    carveText(sign, { rgb: PAINTS[index % 3], keep, fat: 0.03, mid: 1 }),
-  );
-}
-
 function show(...parts) {
   const box = make("div", "t wall");
   const inside = make("div", "p");
   inside.append(...parts.filter(Boolean));
   box.append(make("div", "band"), inside, make("div", "band"));
   const stone = byId("sebayt");
-  stone.replaceChildren(columnOfSigns("left"), box, columnOfSigns("right"));
+  stone.replaceChildren(box);
   stone.hidden = false;
   stone.scrollTop = 0;
   carveHeading(stone);
-  stone.querySelectorAll(".column, .signsofname").forEach((signs) => carveSigns(signs, 0.9));
-  stone
-    .querySelectorAll(".part h3, section.real h3")
-    .forEach((heading) => carveWords(heading, { rgb: RED, keep: 1, fat: 0.02 }));
-  stone
-    .querySelectorAll("section.guess h3")
-    .forEach((heading) => carveWords(heading, { rgb: [120, 78, 40], keep: 0.25, fat: 0.02 }));
   stone.querySelector("button").focus({ preventScroll: true });
-}
-
-function drawn(picture, className) {
-  const canvas = make("canvas", className);
-  canvas.width = picture.naturalWidth;
-  canvas.height = picture.naturalHeight;
-  canvas.getContext("2d", { willReadFrequently: true }).drawImage(picture, 0, 0);
-  canvas.style.setProperty("--part", picture.naturalHeight / 440);
-  return canvas;
-}
-
-// Keeps only the lines of a carved figure, in thin red paint.
-function sketch(canvas) {
-  const pen = canvas.getContext("2d");
-  const pixels = pen.getImageData(0, 0, canvas.width, canvas.height);
-  const { data } = pixels;
-  for (let at = 0; at < data.length; at += 4) {
-    const light = (data[at] + data[at + 1] + data[at + 2]) / 3;
-    const line = Math.max(0, Math.min(1, (118 - light) / 50));
-    data[at] = 168;
-    data[at + 1] = 44;
-    data[at + 2] = 22;
-    data[at + 3] *= line;
-  }
-  pen.putImageData(pixels, 0, 0);
-  return canvas;
-}
-
-// The same scribe three times: painted, only carved, or only sketched.
-function scribeFor(key) {
-  const picture = courtPicture(key === "real" ? "scribe" : "scribe-bare");
-  if (!picture) {
-    return null;
-  }
-  const canvas = drawn(picture, "scribe");
-  return key === "made" ? sketch(canvas) : canvas;
-}
-
-// A line of people standing on the ground, with the name of the part beside them.
-function groundLine({ n, figures }) {
-  const line = make("div", "part");
-  const people = make("div", "standing");
-  people.append(
-    ...figures
-      .map(courtPicture)
-      .filter(Boolean)
-      .map((picture) => drawn(picture, "figure")),
-  );
-  line.append(make("h3", "", n), people);
-  return line;
-}
-
-// The three marks and what they mean.
-function threeMarks() {
-  const marks = make("div", "marks");
-  marks.append(
-    ...KINDS.map(({ key, n, look }) => {
-      const mark = make("div", key);
-      mark.append(...[scribeFor(key), make("b", "", n), make("span", "", look)].filter(Boolean));
-      return mark;
-    }),
-  );
-  return marks;
 }
 
 function button(text, className, act) {
@@ -199,14 +104,10 @@ function close() {
   byId("sebayt").hidden = true;
 }
 
-async function openList() {
-  const mine = ++asked;
-  await readyCourt();
-  if (mine !== asked) {
-    return;
-  }
+function openList() {
+  asked++;
   const open = PAGES.filter(isOpen);
-  const parts = Object.entries(PARTS).flatMap(([part, about]) => {
+  const parts = Object.entries(PARTS).flatMap(([part, name]) => {
     const pages = open.filter((page) => page.part === part);
     if (!pages.length) {
       return [];
@@ -215,27 +116,15 @@ async function openList() {
     list.append(
       ...pages.map((page) => {
         const choice = button(page.t, "page", () => openPage(page.id, openList));
-        const line = make("div", "line");
-        line.append(choice);
-        if (unread.has(page.id)) {
-          line.classList.add("new");
-          line.append(make("span", "", "new"));
-        }
-        return line;
+        choice.classList.toggle("new", unread.has(page.id));
+        return choice;
       }),
     );
-    return [groundLine(about), list];
+    return [make("h3", "", name), list];
   });
-  const signs = make("div", "signsofname");
-  signs.setAttribute("aria-hidden", "true");
-  signs.append(...[...BOOK.signs].map((sign) => make("i", "", sign)));
   show(
     make("h2", "", BOOK.title),
-    signs,
-    make("p", "about", BOOK.say),
     make("p", "about", BOOK.sub),
-    threeMarks(),
-    make("p", "about small", BOOK.key),
     ...parts,
     make("p", "about", open.length < PAGES.length ? BOOK.more : BOOK.allOpen),
     button("Close", "lk", close),
@@ -246,7 +135,7 @@ async function openList() {
 async function openPage(id, back) {
   const page = PAGES.find((item) => item.id === id);
   const mine = ++asked;
-  const [wall] = await Promise.all([readyWall(page.wall), readyCourt()]);
+  const wall = await readyWall(page.wall);
   if (mine !== asked) {
     return;
   }
@@ -271,9 +160,7 @@ async function openPage(id, back) {
     picture,
     ...KINDS.filter(({ key }) => page[key]).map(({ key, n }) => {
       const part = make("section", key);
-      const words = make("div");
-      words.append(make("h3", "", n), make("p", "", page[key]));
-      part.append(...[scribeFor(key), words].filter(Boolean));
+      part.append(make("h3", "", n), make("p", "", page[key]));
       return part;
     }),
     sources,

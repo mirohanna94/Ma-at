@@ -3763,22 +3763,22 @@ canvas.signs {
   display: none;
 }
 #sebayt.bigstone .t {
-  max-width: 860px;
+  max-width: 800px;
 }
 #sebayt .p {
-  padding: 10px 48px 14px;
+  padding: 10px 44px 14px;
 }
 #sebayt h2 {
-  margin: 4px 0 8px;
+  margin: 0 0 8px;
   color: var(--gold);
-  font-size: 44px;
+  font-size: 34px;
   line-height: 1.15;
   text-align: center;
 }
 #sebayt h3 {
+  margin: 20px 0 6px;
   color: #8c2a14;
-  font-size: 25px;
-  line-height: 1.2;
+  font-size: 20px;
   text-shadow: 0 1px 0 #fff0cba0;
 }
 #sebayt p {
@@ -3786,179 +3786,54 @@ canvas.signs {
   line-height: 1.45;
 }
 #sebayt .about {
-  margin: 4px auto;
-  max-width: 640px;
   text-align: center;
-  text-wrap: balance;
-}
-#sebayt .small {
-  font-size: 17px;
 }
 #sebayt .carved {
   width: 100%;
   margin: 6px 0 0;
 }
-#sebayt i {
-  position: relative;
-  color: transparent;
-  font: 38px/1 Glyph;
+#sebayt section {
+  margin-top: 14px;
+  padding-left: 16px;
+  border-left: 5px solid #1f6b58;
 }
-#sebayt canvas:is(.scribe, .figure) {
-  position: static;
-  inset: auto;
+#sebayt section h3 {
+  margin: 0 0 2px;
+  color: #14503f;
 }
-#sebayt .signsofname {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  margin: 2px 0 16px;
+#sebayt section.guess {
+  border-left: 5px dashed #1c5486;
 }
-/* two columns of signs on the wall behind, between ruled lines */
-#sebayt .column {
-  display: none;
+#sebayt section.guess h3 {
+  color: #17466f;
 }
-@media (min-width: 1130px) and (min-height: 561px) {
-  #sebayt .column {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: max(24px, calc(25vw - 254px));
-    width: 66px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    padding-top: 22px;
-    overflow: hidden;
-    border: solid #7d4c22;
-    border-width: 0 3px;
-    box-shadow:
-      1.5px 0 0 #f9e4ba80,
-      inset 1.5px 0 0 #f9e4ba80;
-  }
-  #sebayt .column.right {
-    right: max(24px, calc(25vw - 254px));
-    left: auto;
-  }
-  #sebayt .column i {
-    flex: none;
-    font-size: 42px;
-  }
+#sebayt section.made {
+  border-left: 5px dotted #a3341c;
 }
-/* the three marks: painted, only carved, only sketched */
-#sebayt .marks {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 14px 0 6px;
-  border-bottom: 3px solid #6b3f1c;
-  box-shadow: 0 1px 0 #ffe9b8b0;
+#sebayt section.made h3 {
+  color: #8c2a14;
 }
-#sebayt .marks > div {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  padding: 0 8px 8px;
-  font-size: 17px;
-  line-height: 1.25;
-  text-align: center;
+#sebayt .from {
+  margin-top: 18px;
+  font-size: 16px;
 }
-#sebayt .marks > div + div {
-  border-left: 1.5px solid #8a562680;
-}
-#sebayt .marks .scribe {
-  height: 92px;
-  width: auto;
-  margin-bottom: 6px;
-}
-#sebayt .marks b {
-  font-size: 19px;
-}
-/* each part has people standing on its ground line, and its pages between ruled lines below, as in a painted list */
-#sebayt .part {
-  --stand: 108px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  margin-top: 24px;
-  border-bottom: 3px solid #6b3f1c;
-  box-shadow: 0 1px 0 #ffe9b8b0;
-}
-#sebayt .part h3 {
-  margin: 0 0 9px;
-}
-#sebayt .standing {
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-}
-#sebayt .standing .figure {
-  width: auto;
+#sebayt .from a {
+  color: #17466f;
 }
 #sebayt .pages {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: 26px;
+  gap: 9px 12px;
 }
-#sebayt .line {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1.5px solid #8a562680;
-  box-shadow: 0 1px 0 #ffe9b880;
+#sebayt.bigstone .pages button.page {
+  width: 100%;
+  padding: 9px 16px;
+  font-size: 18px;
 }
-#sebayt.bigstone .line button.page:not(.engraved) {
-  box-shadow: none;
+#sebayt.bigstone .pages button.page:not(.new)::after {
+  animation: none;
 }
-#sebayt.bigstone .line button.page {
-  margin-left: -12px;
-  padding: 10px 14px;
-  color: #38200c;
-  font-size: 19px;
-  text-align: left;
-}
-#sebayt.bigstone .line button.page::after {
-  display: none;
-}
-/* scribes wrote what they wanted you to notice in red */
-#sebayt.bigstone .line.new button.page,
-#sebayt .line.new span:last-child {
-  color: #a32a12;
-}
-#sebayt .line.new > span {
-  font-size: 16px;
-  font-style: italic;
-}
-#sebayt section {
-  display: grid;
-  grid-template-columns: 104px 1fr;
-  gap: 22px;
-  align-items: start;
-  padding: 16px 0 14px;
-  border-bottom: 1.5px solid #8a562680;
-  box-shadow: 0 1px 0 #ffe9b880;
-}
-#sebayt section .scribe {
-  width: 104px;
-  height: auto;
-}
-#sebayt section h3 {
-  margin: 0 0 3px;
-}
-#sebayt section p {
-  margin: 0;
-}
-#sebayt section.made h3 {
-  color: #a82c16;
-  font-weight: 400;
-  text-shadow: none;
-}
-#sebayt .from {
-  margin-top: 14px;
-  font-size: 16px;
-}
-#sebayt .from a {
+#sebayt.bigstone .pages button.new {
   color: #17466f;
 }
 #insebayt {
@@ -3983,40 +3858,9 @@ canvas.signs {
     padding: 4px 20px 10px;
   }
   #sebayt h2 {
-    font-size: 33px;
-  }
-  #sebayt h3 {
-    font-size: 22px;
-  }
-  #sebayt i {
-    font-size: 31px;
+    font-size: 28px;
   }
   #sebayt .pages {
     grid-template-columns: 1fr;
-  }
-  #sebayt .part {
-    --stand: 84px;
-    gap: 8px;
-  }
-  #sebayt .standing {
-    gap: 7px;
-  }
-  #sebayt .marks > div {
-    padding: 0 4px 7px;
-    font-size: 15px;
-  }
-  #sebayt .marks b {
-    font-size: 17px;
-  }
-  #sebayt .marks .scribe {
-    height: 70px;
-  }
-  #sebayt section {
-    display: flow-root;
-  }
-  #sebayt section .scribe {
-    float: left;
-    width: 66px;
-    margin: 0 13px 4px 0;
   }
 }

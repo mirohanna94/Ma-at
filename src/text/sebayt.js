@@ -13,28 +13,24 @@ const wiki = (name, title = name) => ({
 
 export const BOOK = {
   title: "The Sebayt",
-  signs: "𓋴𓃀𓇼𓄿𓇋𓇋𓏏𓏛𓏥", // sebayt, spelled out, then the signs for a scroll and for many
-  say: "Say it “seb-ah-eet”. It’s the Egyptian word for a teaching.",
   sub: "What is real in this game, what is a good guess, and what we made up.",
-  key: "Egyptian artists sketched a wall in red, then carved it, then painted it. This book marks its pages the same way.",
   more: "More pages open as you meet things in the game.",
   allOpen: "You have opened every page.",
 };
 
 export const KINDS = [
-  { key: "real", n: "Real", look: "carved and painted" },
-  { key: "guess", n: "A good guess", look: "carved, but not painted" },
-  { key: "made", n: "Made up", look: "only sketched in red" },
+  { key: "real", n: "Real" },
+  { key: "guess", n: "A good guess" },
+  { key: "made", n: "Made up" },
 ];
 
 // Amenope sorted his list too: sky, water and earth first, then people, towns, and so on.
-// The figures standing beside each part are from public/court/.
 export const PARTS = {
-  book: { n: "This book and this game", figures: ["scribe"] },
-  land: { n: "The river and the land", figures: ["trader"] },
-  people: { n: "People and their work", figures: ["doctor", "eyes", "general"] },
-  gods: { n: "The gods and the dead", figures: ["daughter1", "priest"] },
-  stories: { n: "Stories the scribe tells", figures: ["husband", "son1"] },
+  book: "This book and this game",
+  land: "The river and the land",
+  people: "People and their work",
+  gods: "The gods and the dead",
+  stories: "Stories the scribe tells",
 };
 
 export const PAGES = [
