@@ -12,8 +12,17 @@ const { cityCrews } = await import("../src/rules/city-crews.js");
 const { metalsMove, metalsPassSeason, receive, shopWillMake } = await import("../src/rules/metals.js");
 const acacia = await import("../src/rules/acacia.js");
 const { acaciaPassesSeason } = await import("../src/rules/acacia-season.js");
-const { AT_THE_START, GROVE_TREES, WILD_TREES, WOOD_CITIES, WOODS, FARMS_MINDED } =
-  await import("../src/map/wood-spots.js");
+const {
+  AT_THE_START,
+  BANK_TREES,
+  GROVE_TREES,
+  WILD_TREES,
+  WOOD_CITIES,
+  WOODS,
+  FARMS_MINDED,
+  VALLEY_IDS,
+  cityNear,
+} = await import("../src/map/wood-spots.js");
 const scenes = await import("../src/events/acacia.js");
 const { chance, laterPassesMonth } = await import("../src/rules/later.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
@@ -40,7 +49,7 @@ const months = (count) => Array.from({ length: count }, metalsMove);
 
 test("each wood has all of its trees, and none of them shares a place", () => {
   for (const city of WOOD_CITIES) {
-    assert.equal(WOODS[city].length, WILD_TREES + GROVE_TREES, String(city));
+    assert.equal(WOODS[city].length, WILD_TREES + GROVE_TREES + BANK_TREES, String(city));
     for (const [i, tree] of WOODS[city].entries()) {
       const others = WOODS[city].slice(i + 1);
       assert.ok(others.every((other) => Math.hypot(other.x - tree.x, other.z - tree.z) > 0.5));
@@ -151,6 +160,48 @@ test("a wood that is left alone spreads until its ground is full, and one that i
   assert.equal(acacia.wildStanding(EDFU), 0);
 });
 
+test("a big flood brings up trees on the river banks, and an ordinary one doesn't", () => {
+  for (const [flood, came] of [
+    ["fair", 0],
+    ["low", 0],
+    ["good", 2],
+    ["over", 5],
+  ]) {
+    start();
+    Object.assign(now(), { flood, season: 0 });
+    acaciaPassesSeason();
+    const banks = acacia.treesAt(EDFU).slice(WILD_TREES + GROVE_TREES);
+    assert.equal(banks.filter((age) => age > 0).length, came, flood);
+  }
+});
+
+test("over the years trees come up in dry valleys, even when every other wood is gone", () => {
+  start();
+  now().flood = "low";
+  for (const city of WOOD_CITIES) {
+    acacia.woods().trees[city].fill(0);
+  }
+  pass(90);
+  const found = Object.keys(acacia.woods().valleys);
+  assert.ok(found.length >= 2, String(found.length));
+  assert.ok(found.some((id) => acacia.wildGrown(id) >= 6));
+  assert.ok(VALLEY_IDS.every((id) => cityNear(id) >= 0));
+});
+
+test("each pharaoh is asked about a valley, and trees that are cut there don't come back", () => {
+  start();
+  valleyOfTrees();
+  const [id] = VALLEY_IDS;
+  const first = scenes.treesInValley(id);
+  first.opts[1].f();
+  assert.equal(now().acacia, 12);
+  assert.equal(acacia.wildStanding(id), 0);
+  pass(60);
+  assert.equal(acacia.wildStanding(id), 0);
+  valleyOfTrees({ by: "Amenemope", reign: now().reign - 1, asked: 1 });
+  assert.match(scenes.treesInValley(id).text, /Amenemope/);
+});
+
 test("the farms that the woods make room for are the ones that can be opened", () => {
   assert.deepEqual(FARMS_MINDED, MOST_FARMS);
 });
@@ -173,8 +224,12 @@ const planted = () => {
   acacia.woods().trees[EDFU].fill(0, 0, 9);
   acacia.woods().trees[EDFU].fill(4, 0, 6);
 };
+const valleyOfTrees = (more) => {
+  acacia.woods().trees[VALLEY_IDS[0]] = Array(12).fill(acacia.GROWN);
+  acacia.woods().valleys[VALLEY_IDS[0]] = { since: 1, ...more };
+};
 const oldGrove = () => {
-  acacia.woods().trees[EDFU].fill(acacia.GROWN, WILD_TREES);
+  acacia.woods().trees[EDFU].fill(acacia.GROWN, WILD_TREES, WILD_TREES + GROVE_TREES);
   acacia.woods().groves[EDFU] = { by: "Amenemope", f: 0, reign: now().reign - 1 };
 };
 const SCENES = {
@@ -183,6 +238,8 @@ const SCENES = {
   tree: () => scenes.treeOfOfferings(EDFU),
   last: () => scenes.lastTrees(EDFU),
   goats: () => (planted(), scenes.goatsInTheGrove(EDFU)),
+  valley: () => (valleyOfTrees(), scenes.treesInValley(VALLEY_IDS[0])),
+  valleyAgain: () => (valleyOfTrees({ by: "Amenemope", reign: 0 }), scenes.treesInValley(VALLEY_IDS[0])),
   heir: () => (oldGrove(), scenes.plantedBefore(EDFU)),
 };
 

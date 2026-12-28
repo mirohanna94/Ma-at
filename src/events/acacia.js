@@ -1,7 +1,7 @@
 // Scenes about acacia: how the woods should be cut, a furnace that wants the wood, a tree that a village ties its wishes in,
 // the last trees before the desert, goats among the young ones, and a grove that somebody else planted. Most of them are
 // heard of again some months later.
-import { GROVE_TREES, WILD_TREES } from "../map/wood-spots.js";
+import { cityNear, GROVE_TREES, WILD_TREES } from "../map/wood-spots.js";
 import {
   BURNS,
   cutAt,
@@ -36,7 +36,9 @@ import {
   LATER_HEIR,
   LATER_LAST,
   LATER_TREE,
+  LATER_VALLEY,
   TREE,
+  VALLEY,
 } from "../text/acacia.js";
 
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name] ?? whole);
@@ -272,7 +274,9 @@ export function plantedBefore(city) {
         ok: () => state.grain >= 1,
         f: () => {
           state.grain -= 1;
-          const places = grownHere().slice(0, half);
+          const places = grownHere()
+            .sort((one, other) => (one % 2) - (other % 2))
+            .slice(0, half);
           cutAt(city, places);
           plantAt(city, places);
           addAcacia(places.length);
@@ -314,6 +318,59 @@ export function plantedBefore(city) {
   };
 }
 
+// ---- Trees that nobody planted ----
+
+// The first pharaoh who hears of a valley decides about it, and so does each one after that, if there are trees left.
+export function treesInValley(id) {
+  const guest = newGuest(VALLEY.guest, { f: 1 });
+  const valley = woods().valleys[id];
+  const grown = wildGrown(id);
+  const half = Math.ceil(grown / 2);
+  const before = !valley.by ? "open" : valley.reign === state.reign ? "yours" : "theirs";
+  const facts = { guest, id };
+  const text = inCity(VALLEY[before], cityNear(id), { trees: grown * 10, by: valley.by });
+  Object.assign(valley, { by: state.king.n, reign: state.reign, asked: state.turn });
+  const take = (count) => {
+    cutAt(id, treesToCut(id).slice(0, count));
+    addAcacia(count);
+  };
+  return {
+    who: guest,
+    mood: "calm",
+    look: { wood: id },
+    text,
+    asks: VALLEY.asks.map((ask) => ({ mood: "calm", ...ask })),
+    opts: [
+      {
+        t: VALLEY.half,
+        sub: `Brings ${half} acacia`,
+        f: () => {
+          take(half);
+          comeBackLater("acacia-valley-half", [3, 6], facts);
+          return says(guest, "calm", VALLEY.halfAnswer);
+        },
+      },
+      {
+        t: VALLEY.all,
+        sub: `Brings ${grown} acacia`,
+        f: () => {
+          take(grown);
+          comeBackLater("acacia-valley-gone", [3, 6], facts);
+          return says(guest, "hurt", VALLEY.allAnswer);
+        },
+      },
+      {
+        t: VALLEY.leave,
+        f: () => {
+          doDeed("You left a valley of trees alone, though nobody would have known", { kin: 1, mercy: 1 });
+          comeBackLater("acacia-valley-left", [3, 6], facts);
+          return says(guest, "pleased", VALLEY.leaveAnswer);
+        },
+      },
+    ],
+  };
+}
+
 // ---- What comes of it months later ----
 
 const DONKEYS_EAT = 2;
@@ -329,6 +386,59 @@ const answer = (t, who, mood, text, act, more) => ({
 });
 
 onLater({
+  "acacia-valley-half": ({ guest, id }) => ({
+    who: guest,
+    mood: "calm",
+    look: { wood: id },
+    text: LATER_VALLEY.half,
+    opts: [
+      answer(LATER_VALLEY.good, guest, "pleased", LATER_VALLEY.goodAnswer),
+      answer(
+        LATER_VALLEY.water,
+        guest,
+        "pleased",
+        LATER_VALLEY.waterAnswer,
+        () => {
+          state.grain -= 1;
+          plantTrees(id, 3, "few");
+        },
+        { sub: "Costs 1 grain", ok: () => state.grain >= 1 },
+      ),
+    ],
+  }),
+  "acacia-valley-gone": ({ guest, id }) => ({
+    who: guest,
+    mood: "hurt",
+    look: { wood: id },
+    text: LATER_VALLEY.gone,
+    opts: [
+      answer(
+        LATER_VALLEY.plant,
+        guest,
+        "pleased",
+        LATER_VALLEY.planted,
+        () => {
+          state.grain -= 1;
+          plantTrees(id, 6, "few");
+          doDeed("You sent water into the desert for some young trees", { kin: 1, mercy: 1 });
+        },
+        { sub: "Costs 1 grain", ok: () => state.grain >= 1 },
+      ),
+      answer(LATER_VALLEY.wood, guest, "hurt", LATER_VALLEY.woodAnswer),
+    ],
+  }),
+  "acacia-valley-left": ({ guest, id }) => ({
+    who: guest,
+    mood: "pleased",
+    look: { wood: id },
+    text: LATER_VALLEY.left,
+    opts: [
+      answer(LATER_VALLEY.taste, guest, "pleased", LATER_VALLEY.tasted, () => cheerEveryone(1)),
+      answer(LATER_VALLEY.sell, guest, "calm", LATER_VALLEY.sold, () => bringGold(1), {
+        sub: "Brings 1 gold",
+      }),
+    ],
+  }),
   "acacia-grove-half": ({ guest, city }) => ({
     who: guest,
     mood: "pleased",

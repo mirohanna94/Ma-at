@@ -1,6 +1,7 @@
 // Turns what the land remembers into a list of things standing on it.
 // Each thing has a name that stays the same from season to season, so that src/art/living-land.js can tell
 // what is new, what changed and what is gone.
+import { WOODS, woodSpot } from "../map/wood-spots.js";
 import { cityModels } from "./city-models.js";
 import { groundHeight } from "./ground.js";
 import { markWoods } from "./acacia-marks.js";
@@ -727,6 +728,12 @@ export function newsSpot([type, id, index]) {
   if (type === "town") {
     const [x, z] = siteSpot(id);
     return { x, z };
+  }
+  if (type === "wood") {
+    return woodSpot(id);
+  }
+  if (type === "banks") {
+    return WOODS[id][WOODS[id].length - 1];
   }
   if (type === "desert") {
     return { x: DESERT_PLACES[id].x, z: DESERT_PLACES[id].z };

@@ -3,7 +3,7 @@ import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { workSpot } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
-import { groveSpot, woodSpot } from "../map/wood-spots.js";
+import { cityNear, groveSpot, woodSpot } from "../map/wood-spots.js";
 import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth, view } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
@@ -117,8 +117,8 @@ function nameOfWood(city, kind) {
   if (!state?.king || state.childhood) {
     return "";
   }
-  if (kind === "wood") {
-    return wildStanding(city) ? WOOD_NAMES.wood.replace("{city}", CITIES[city].n) : "";
+  if (kind !== "grove") {
+    return wildStanding(city) ? WOOD_NAMES[kind].replace("{city}", CITIES[cityNear(city)].n) : "";
   }
   const grove = groveIsKnown(city) && groveAt(city);
   return !grove
@@ -127,6 +127,17 @@ function nameOfWood(city, kind) {
       ? WOOD_NAMES.yours
       : WOOD_NAMES.theirs.replace("{by}", grove.by);
 }
+
+// Under the trees if the name fits there, and otherwise among them or beside them.
+const placesForName = ({ x, z, edge, left, right }) => [
+  [x, edge + 1],
+  [x, (z + edge) / 2],
+  [x, z],
+  [right + 2, edge],
+  [right, z],
+  [left, z],
+  [left - 2, edge],
+];
 
 function positionWoodTags(taken) {
   for (const { city, kind, element } of woodTags) {
@@ -138,14 +149,20 @@ function positionWoodTags(taken) {
     if (element.textContent !== name) {
       element.textContent = name;
     }
-    const { x, z } = kind === "wood" ? woodSpot(city) : groveSpot(city);
-    const [left, top] = screenAt({ x, y: 0, z }, 1.7);
-    const here = boxOf(element, left, top);
-    const inside = left > -60 && left < screenWidth + 60 && top > 70 && top < screenHeight - 60;
-    const fits = inside && !taken.some((other) => overlap(here, other));
-    element.style.transform = `translate(-50%,-50%) translate(${left}px,${top}px)`;
-    element.style.visibility = fits ? "" : "hidden";
-    if (fits) {
+    const places = placesForName(kind === "grove" ? groveSpot(city) : woodSpot(city));
+    const here = places
+      .map(([x, z]) => boxOf(element, ...screenAt({ x, y: 0, z }, 0.4)))
+      .find(
+        (box) =>
+          box.left > -60 &&
+          box.left < screenWidth + 60 &&
+          box.top > 70 &&
+          box.top < screenHeight - 60 &&
+          !taken.some((other) => overlap(box, other)),
+      );
+    element.style.visibility = here ? "" : "hidden";
+    if (here) {
+      element.style.transform = `translate(-50%,-50%) translate(${here.left}px,${here.top}px)`;
       taken.push(here);
     }
   }

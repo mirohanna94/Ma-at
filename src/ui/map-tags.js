@@ -1,7 +1,7 @@
 // The labels on workplaces and cities.
 import { byId, make } from "../lib/dom.js";
 import { sound } from "../sound/music.js";
-import { WOOD_CITIES } from "../map/wood-spots.js";
+import { VALLEY_IDS, WOOD_CITIES } from "../map/wood-spots.js";
 import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
 import { SETTLEMENTS } from "../text/settlements.js";
@@ -49,8 +49,8 @@ export function buildMapTags() {
     settlementTags[id].hidden = true;
     byId("tags").append(settlementTags[id]);
   }
-  for (const city of WOOD_CITIES) {
-    for (const kind of ["wood", "grove"]) {
+  for (const city of [...WOOD_CITIES, ...VALLEY_IDS]) {
+    for (const kind of WOOD_CITIES.includes(city) ? ["wood", "grove"] : ["valley"]) {
       const element = make("div", "settlement wood");
       element.hidden = true;
       byId("tags").append(element);

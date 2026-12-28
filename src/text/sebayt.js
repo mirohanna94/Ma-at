@@ -212,10 +212,10 @@ export const PAGES = [
     part: "people",
     t: "Was it all desert?",
     opens: /\b(acacias?|woodcutters?)\b/i,
-    real: "Egypt had trees, but no forests. Acacia, tamarisk and sycamore fig grew on the raised banks beside the river, and acacia and tamarisk grew where the dry valleys come out of the desert. We know it from old roots, and from the charcoal in people’s fires. The wood was short and very hard, and it was used for boats, coffins, furniture, tools and fires. An official called Weni had a cargo boat of acacia built in seventeen days. The vizier was the one who sent people out to cut trees. At Timna, in what is now southern Israel, copper furnaces burned up the acacia and broom around them in about the time of this game, and that may be why the work there stopped.",
+    real: "Egypt had trees, but no forests. Acacia, tamarisk and sycamore fig grew on the raised banks beside the river, and acacia and tamarisk grew where the dry valleys come out of the desert. We know it from old roots, and from the charcoal in people’s fires. The wood was short and very hard, and it was used for boats, coffins, furniture, tools and fires. An official called Weni had a cargo boat of acacia built in seventeen days. The vizier was the one who sent people out to cut trees. At Timna, in what is now southern Israel, copper furnaces burned up the acacia and broom around them in about the time of this game, and that may be why the work there stopped. Acacias still stand on river banks that flood every year, and in the dry valleys of the eastern desert, where it hardly ever rains and a storm fills the whole valley. When somebody counted those desert trees in 2003, people making charcoal had killed more of them than anything else had.",
     guess:
-      "Most of what we know about where the trees grew comes from about two thousand years before this game, when more rain fell. How much was still standing is a guess, and so is where.",
-    made: "The four woods in the game are in places that we chose. We’ve found no sign that anybody planted acacia for its timber, so the groves are ours, and so are the six years that they take, the shepherd, the boy with the goats, and the amounts. Real trees were cut wherever they stood, by people from the villages around.",
+      "Most of what we know about where the trees grew comes from about two thousand years before this game, when more rain fell. How much was still standing is a guess, and so is where. New trees in the desert valleys seem to depend on the rare rains, but the people who counted them found hardly any young ones, so nobody can say how often it happens.",
+    made: "The four woods in the game are in places that we chose. We’ve found no sign that anybody planted acacia for its timber, so the groves are ours, and so are the six years that they take, the shepherd, the boy with the goats, the woman who gathers honey, and the amounts. How many trees a big flood brings up, and when a new valley turns green, are ours too. Real trees were cut wherever they stood, by people from the villages around.",
     from: [
       {
         t: "Karl Butzer, on people and landscape in early Egypt, 1959",
@@ -233,6 +233,14 @@ export const PAGES = [
       {
         t: "The fuel of the copper furnaces at Timna, Scientific Reports",
         u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9492654/",
+      },
+      {
+        t: "Desert trees in Egypt’s eastern desert, 1965 to 2003",
+        u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1784067/",
+      },
+      {
+        t: "Where Nile acacia grows, from the FAO",
+        u: "https://www.fao.org/4/q2934e/Q2934E04.htm",
       },
     ],
   },

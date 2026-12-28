@@ -1,16 +1,16 @@
 // The trees and stumps of the acacia woods, in step with src/rules/acacia.js.
-import { WOOD_CITIES, WOODS } from "../map/wood-spots.js";
+import { WOODS } from "../map/wood-spots.js";
 import { unevenness } from "../map/land-spots.js";
 import { GROWN, treesAt } from "../rules/acacia.js";
 
 const SMALL = 5; // seasons until a young tree looks like a tree
 
 export function markWoods(mark) {
-  for (const city of WOOD_CITIES) {
-    const trees = treesAt(city);
+  for (const city in WOODS) {
+    const trees = treesAt(isNaN(city) ? city : +city);
     WOODS[city].forEach(({ x, z }, i) => {
       const age = trees[i];
-      if (age < 0) {
+      if (!(age >= 0)) {
         return;
       }
       const kind = !age ? "stump" : age < SMALL ? "youngAcacia" : "acacia";

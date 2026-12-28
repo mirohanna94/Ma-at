@@ -6,12 +6,19 @@ export const ACACIA_NOTES = {
   full: "The wood outside {wood} is full again, and there’s nowhere left to plant.",
   good: "The crew of {city} has cut enough acacia to be good at it. They’ve stopped coming home covered in scratches.",
   best: "{city} has become known for its woodcutters. People say that they can lay a tree down between two others and not break a branch.",
+  banks:
+    "The flood went over the banks and left the ground wet for a long time. Young acacias are coming up along the river.",
+  banksShort: "Young acacias on the banks",
+  valley:
+    "People who came in from the desert near {city} say that young trees have come up in a dry valley, where there were only stones.",
+  valleyShort: "Trees have come up in a dry valley",
   hotter: "The furnaces of {city} burned {acacia} acacia, and more metal came out of them.",
 };
 
 // Names on the map.
 export const WOOD_NAMES = {
   wood: "Wood of {city}",
+  valley: "Acacias near {city}",
   yours: "Your grove",
   theirs: "Grove of {by}",
 };
@@ -315,4 +322,55 @@ export const LATER_HEIR = {
   work: "Tell him that they’re for boats and doors, and to keep digging.",
   workAnswer:
     "That’s more or less what I told him, Pharaoh. He wanted to know which door. I think that he’ll be a scribe, that one, and not a woodcutter.",
+};
+
+export const VALLEY = {
+  guest: "Honey gatherer",
+  open: "I follow the bees for a living, Pharaoh, so I go into places where nobody else has any reason to go. There’s a dry valley in the desert near {city} where I’ve never seen anything but stones. This year the bees went in, so I went in after them, and there are acacias in there. {trees} of them, and they’re taller than your door. Nobody planted them. I’ve only come because somebody else is going to find them, and I don’t think that he’ll ask you first.",
+  yours:
+    "You’ll remember the valley near {city}, Pharaoh, where the trees came up by themselves. It’s been some years since you decided about it, and I still go there for the honey. There are {trees} big ones in it now. Your overseer of works has started asking me the way, and I keep telling him that I’m bad at directions. I thought that I should hear it from you.",
+  theirs:
+    "There’s a valley in the desert near {city}, Pharaoh, where the trees came up by themselves. {by} was asked about it once. That’s a while ago now, and there are {trees} big ones in it today. The people who gather honey there would like to know what you want done with it, because what they were told was somebody else’s word.",
+  asks: [
+    {
+      t: "What do they live on, out there?",
+      text: "It rains there about once in ten years, Pharaoh, and then it all comes down the valley in one afternoon and you don’t want to be standing in it. My mother used to say that there’s water left under the sand after that, a long way down, and that an acacia keeps on looking until it finds it. I dug a hole once to see whether she was right. I gave up long before the tree did.",
+    },
+    {
+      t: "Does anybody else go there?",
+      text: "A man with some goats, Pharaoh, and he thinks that he’s the only one, and I haven’t told him. There’s a fox as well. I put my jars down in the shade and when I come back they’ve been licked, but only the outside, so I can’t complain.",
+    },
+  ],
+  half: "Take half of them, and leave the rest to spread.",
+  halfAnswer:
+    "I’ll show your men the way, Pharaoh, and I’ll show them which half. There are some where the bees have been for years, and I’d like to be there to point.",
+  all: "Send men to cut them all. I need the wood.",
+  allAnswer:
+    "Then they’d better bring donkeys, Pharaoh, and all of their own water. I’ll take them as far as the mouth of the valley. I don’t think that I’ll go in with them.",
+  leave: "Leave them alone. I don’t need everything that grows.",
+  leaveAnswer:
+    "I walked for two days to hear that, Pharaoh, and I’d been so sure that I’d hear the other thing. I had a whole speech ready. I won’t give it now, but it was a good one.",
+};
+
+export const LATER_VALLEY = {
+  half: "Your men have been to the valley, Pharaoh, and they took their half and no more. I counted when they’d gone. It looks a bit thin. But there’s more light coming in, and there are pods all over the ground, and where your donkeys walked they’ve been trodden in nicely. If it rains I think that some of them will come up. It might not rain, of course. It might not rain until I’m old.",
+  good: "Then we’ll wait for the rain.",
+  goodAnswer:
+    "We’re good at that out there, Pharaoh. I’ll send somebody to tell you if it comes, and you’ll know it was urgent, because he’ll be wet.",
+  water: "I’ll send donkeys out with water. Plant a few of them.",
+  waterAnswer:
+    "Donkeys carrying water into the desert, for seeds. I’ll go ahead of them and tell people, Pharaoh, because if they just see it coming they’ll think that somebody’s lost his mind.",
+  gone: "I went to look at the valley, Pharaoh. I told myself that I was going another way, and then I went there. The bees had come back too. They were flying about at the height where the flowers used to be, all of them, going round and round nothing. I sat with them for a bit. I’d have moved the hive if somebody had told me which day your men were coming.",
+  plant: "Plant some again. I’ll send water out for them.",
+  planted:
+    "They’ll need it every ten days, Pharaoh, for the first two years. I’ll do the days in between if your donkeys do the others. I can’t tell the bees to wait that long, but I might bring some back.",
+  wood: "It was good wood, and it’s being used.",
+  woodAnswer:
+    "I’m sure that it is, Pharaoh. I didn’t come to ask for it back. I only thought that whoever sent them ought to hear how it looks.",
+  left: "I’ve brought you something from the valley, Pharaoh, from the trees that you left. It’s darker than what you’ll be used to, and there’s a leg in it, which I’ve tried to get out and couldn’t. The bees have filled two old trunks. I’ve never had so much from one place. I didn’t know who to thank for it, so I thought that I’d start here.",
+  taste: "Let me taste it now, and call the children.",
+  tasted:
+    "With the fingers, Pharaoh, that’s right. My mother said that you can’t taste it properly off a spoon. Oh, the little one’s found the leg.",
+  sell: "It’s too good to keep. Let the temple buy it.",
+  sold: "The temple buys it to give to the god, Pharaoh, and then somebody eats it afterwards, I’ve seen them. I’ll take it over there. I’ll keep the one with the leg.",
 };

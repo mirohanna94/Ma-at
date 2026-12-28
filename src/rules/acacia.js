@@ -2,7 +2,7 @@
 // the wood. The pharaoh decides how the woods are treated, and can change that on the workers' wall. The amounts are in tens
 // of logs, and one tree on the map gives one of them. What happens as a season ends is in acacia-season.js.
 import { CITY_SPOTS } from "../map/geography.js";
-import { AT_THE_START, GROVE_TREES, WILD_TREES, WOOD_CITIES } from "../map/wood-spots.js";
+import { AT_THE_START, BANK_TREES, GROVE_TREES, WILD_TREES, WOOD_CITIES } from "../map/wood-spots.js";
 import { FULL_CREW } from "./city-crews.js";
 import { loadsOnTheRiver } from "./metals.js";
 import { state } from "./state.js";
@@ -19,7 +19,7 @@ const NOTHING = -1; // bare ground, where no tree has stood yet
 const untouchedWood = () => [
   ...Array.from({ length: AT_THE_START }, (_, i) => (i % 4 === 1 ? 0 : GROWN)),
   ...Array(WILD_TREES - AT_THE_START).fill(NOTHING),
-  ...Array(GROVE_TREES).fill(NOTHING),
+  ...Array(GROVE_TREES + BANK_TREES).fill(NOTHING),
 ];
 
 // Missing in games saved before anybody cut acacia. Then the woods are as they were.
@@ -29,12 +29,13 @@ export function woods() {
     trees: Object.fromEntries(WOOD_CITIES.map((city) => [city, untouchedWood()])),
     seeds: {},
     groves: {},
+    valleys: {},
   });
 }
 const untouched = untouchedWood();
-// How old each tree is in seasons, in the order of src/map/wood-spots.js: the wild ones, and then those in the grove. 0 is a
+// How old each tree is in seasons, in the order of src/map/wood-spots.js: the wild ones, those in the grove, and those on the river banks. 0 is a
 // stump, and below 0 there is nothing yet.
-export const treesAt = (city) => state.woods?.trees[city] ?? untouched;
+export const treesAt = (city) => state.woods?.trees[city] ?? (WOOD_CITIES.includes(city) ? untouched : []);
 export const howWoodsAreCut = () => state.woods?.how ?? "all";
 export function cutTheWoods(how) {
   woods().how = how;
@@ -48,16 +49,18 @@ export const groveIsKnown = (city) => {
 };
 
 const isWild = (i) => i < WILD_TREES;
+const isGrove = (i) => i >= WILD_TREES && i < WILD_TREES + GROVE_TREES;
 export const wildGrown = (city) => treesAt(city).filter((age, i) => isWild(i) && age >= GROWN).length;
 export const wildStanding = (city) => treesAt(city).filter((age, i) => isWild(i) && age > 0).length;
-export const groveGrown = (city) => treesAt(city).filter((age, i) => !isWild(i) && age >= GROWN).length;
+export const groveGrown = (city) => treesAt(city).filter((age, i) => isGrove(i) && age >= GROWN).length;
 export const youngAt = (city) => treesAt(city).filter((age) => age > 0 && age < GROWN).length;
 
 // Where a crew cuts next. The wild trees go first, and a grove that nobody has told the pharaoh about is left alone.
 export const treesToCut = (city) =>
   treesAt(city)
-    .map((age, i) => (age >= GROWN && (isWild(i) || groveIsKnown(city)) ? i : -1))
-    .filter((i) => i >= 0);
+    .map((age, i) => (age >= GROWN && (!isGrove(i) || groveIsKnown(city)) ? i : -1))
+    .filter((i) => i >= 0)
+    .sort((one, other) => isGrove(one) - isGrove(other));
 export const grownAt = (city) => treesToCut(city).length;
 
 // Where a crew plants next: in place of what it cut, or in the rows of a grove, if it does nothing else. A grove that
@@ -68,14 +71,14 @@ export function placesToPlant(city, how = howWoodsAreCut()) {
     .filter((i) => i >= 0);
   const wild = empty.filter(isWild);
   const grovesAreOpen = how === "plant" && (!groveAt(city) || groveIsKnown(city));
-  return grovesAreOpen ? [...empty.filter((i) => !isWild(i)), ...wild] : wild;
+  return grovesAreOpen ? [...empty.filter(isGrove), ...wild] : wild;
 }
 
 export function plantAt(city, places) {
   for (const place of places) {
     woods().trees[city][place] = 1;
   }
-  if (places.some((place) => !isWild(place)) && !groveIsKnown(city)) {
+  if (places.some(isGrove) && !groveIsKnown(city)) {
     woods().groves[city] = { by: state.king.n, f: state.king.f ? 1 : 0, reign: state.reign };
   }
 }
@@ -83,6 +86,20 @@ export function cutAt(city, places) {
   for (const place of places) {
     woods().trees[city][place] = 0;
   }
+}
+
+// A big flood leaves wet ground and seeds along the edge of the fields.
+export function floodPlantsBanks(city, most) {
+  const trees = woods().trees[city];
+  const first = WILD_TREES + GROVE_TREES;
+  let left = most;
+  for (let i = first; i < first + BANK_TREES && left; i++) {
+    if (trees[i] <= 0) {
+      trees[i] = 1;
+      left--;
+    }
+  }
+  return most - left;
 }
 
 // A crew cuts outside its own city, or walks to the nearest wood if there's none there.
