@@ -9,7 +9,7 @@ const { newGame } = await import("../src/rules/new-game.js");
 const characters = await import("../src/rules/characters.js");
 const { goOn } = await import("../src/rules/follow-ups.js");
 const { chance, comeBackLater, comesBack, laterPassesMonth } = await import("../src/rules/later.js");
-chance.comesBack = 1; // nothing here is left to chance
+Object.assign(chance, { begins: 1, goesOn: 1 }); // nothing here is left to chance
 const { matterStore } = await import("../src/matters/tools.js");
 const { formerly, inTheirNames, nameOfPost } = await import("../src/rules/people-names.js");
 const { staffPassSeason } = await import("../src/rules/staff.js");

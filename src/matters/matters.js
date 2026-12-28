@@ -4,7 +4,7 @@ import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { queueScene } from "../rules/chronicle.js";
-import { laterPassesMonth, somethingComesOfIt } from "../rules/later.js";
+import { laterPassesMonth, storyBegins, storyGoesOn } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
 import { AFTERWARDS } from "./afterwards.js";
@@ -146,7 +146,7 @@ const costLine = (cost) =>
 
 function comeBackLater(matter, way, echo) {
   matter.settled = 1;
-  if (echo && somethingComesOfIt()) {
+  if (echo && storyBegins()) {
     const store = matterStore();
     store.due.push({ id: matter.id, way, at: store.month + months(echo.months), reign: state.reign });
   }
@@ -172,7 +172,7 @@ function pathOf(matter, way) {
 // If there's more to come of this, it comes. `step` is the number of an answer, or "then" if nothing was asked.
 function goOn(matter, way, path, step) {
   const next = path + step;
-  if (AFTERWARDS[next] && somethingComesOfIt()) {
+  if (AFTERWARDS[next] && storyGoesOn()) {
     const store = matterStore();
     const at = store.month + months(AFTERWARDS[next].months);
     store.due.push({ id: matter.id, way, path: next, at, reign: state.reign });

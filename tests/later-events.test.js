@@ -15,7 +15,7 @@ const { mattersPassMonth } = await import("../src/matters/matters.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
 const { COURT } = await import("../src/text/people.js");
 const { chance } = await import("../src/rules/later.js");
-chance.comesBack = 1; // nothing here is left to chance
+Object.assign(chance, { begins: 1, goesOn: 1 }); // nothing here is left to chance
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 

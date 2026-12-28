@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 const { newGame } = await import("../src/rules/new-game.js");
 const { chance, comeBackLater, laterPassesMonth, newGuest, guestPerson, onLater } =
   await import("../src/rules/later.js");
-chance.comesBack = 1; // nothing here is left to chance, except in the last test
+Object.assign(chance, { begins: 1, goesOn: 1 }); // nothing here is left to chance, except in the last test
 const { matterStore } = await import("../src/matters/tools.js");
 const { savedGame } = await import("../src/rules/saving.js");
 const stateModule = await import("../src/rules/state.js");
@@ -19,6 +19,12 @@ onLater({
     opts: [],
   }),
   "test-nothing": () => null,
+  "test-goes-on": () => ({
+    who: "vizier",
+    mood: "calm",
+    text: "Shall I go on?",
+    opts: [{ t: "Yes.", f: () => void comeBackLater("test-story", 1, { step: 2 }) }],
+  }),
 });
 
 function start() {
@@ -81,13 +87,21 @@ test("a name nobody wrote a scene for is a mistake", () => {
   assert.throws(() => comeBackLater("no-such-story", 1));
 });
 
-test("it is likely that somebody comes back, but not certain", () => {
-  chance.comesBack = 0.75;
-  newGame();
-  let coming = 0;
-  for (let count = 0; count < 1000; count++) {
-    coming += comeBackLater("test-story", 1, { step: 1 }) ? 1 : 0;
+test("a story is likely to begin, and once it has, it nearly always goes on", () => {
+  Object.assign(chance, { begins: 0.75, goesOn: 0.95 });
+  let begun = 0;
+  let wentOn = 0;
+  for (let count = 0; count < 2000; count++) {
+    start();
+    if (comeBackLater("test-goes-on", 1)) {
+      begun++;
+      matterStore().month++;
+      laterPassesMonth(false);
+      now().q.pop().opts[0].f();
+      wentOn += now().later.due.length;
+    }
   }
-  chance.comesBack = 1;
-  assert.ok(coming > 680 && coming < 820, coming + " of 1000");
+  Object.assign(chance, { begins: 1, goesOn: 1 });
+  assert.ok(begun > 1400 && begun < 1600, begun + " of 2000 began");
+  assert.ok(wentOn / begun > 0.92 && wentOn / begun < 0.98, wentOn + " of " + begun + " went on");
 });

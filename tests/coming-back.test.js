@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from "node:fs";
 const { newGame } = await import("../src/rules/new-game.js");
 await import("../src/rules/season.js");
 const { chance, comesBack, comeBackLater, laterPassesMonth } = await import("../src/rules/later.js");
-chance.comesBack = 1; // nothing here is left to chance
+Object.assign(chance, { begins: 1, goesOn: 1 }); // nothing here is left to chance
 const { matterStore } = await import("../src/matters/tools.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
 const stateModule = await import("../src/rules/state.js");
