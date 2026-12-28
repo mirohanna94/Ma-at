@@ -8,6 +8,7 @@ import { heldPeople } from "../movement/people.js";
 import { hatesKing } from "../rules/cities.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
+import { copperFound } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
 import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/work.js";
@@ -155,26 +156,22 @@ export function refreshHud() {
   );
   byId("people").scrollLeft = scrollLeft;
   carveNames(onTheWall);
-  const lastPlan = state.last[state.season];
-  byId("same").textContent = "As last " + seasonInfo.n.toLowerCase();
-  byId("same").hidden = !!away || !lastPlan || state.turn < 3;
   byId("night").hidden = !!away || !!state.childhood;
   byId("night").disabled = !!state.out;
   for (const place in WORKPLACES) {
     const placeKey = placeTags[place];
-    const place2 = state.at[place];
+    const place2 = state.at[place] || 0;
     const workplace = WORKPLACES[place];
     placeKey.hidden =
-      (place === "old" && state.old <= 0 && !place2) || (place === "site" && !state.site && !place2);
+      (place === "old" && state.old <= 0 && !place2) ||
+      (place === "site" && !state.site && !place2) ||
+      (place === "copper" && !copperFound() && !place2);
     placeKey.firstChild.textContent = place2;
     placeKey._n.textContent =
       place === "site" && state.site
         ? BUILDINGS[state.site.type].n
             .replace(/^A(n| pair of)? /, "")
-            .replace(/^./, (letter) => letter.toUpperCase()) +
-          ", " +
-          Math.floor((state.site.p / state.site.c) * 100) +
-          "%"
+            .replace(/^./, (letter) => letter.toUpperCase())
         : place === "canals" && state.river && state.river.dig
           ? "Digging at " +
             CITIES[state.river.i].n +
@@ -228,7 +225,7 @@ export function yieldText(result) {
 
 function refreshPlaceTag(place) {
   const placeKey = placeTags[place];
-  const place2 = state.at[place];
+  const place2 = state.at[place] || 0;
   const carrying = heldPeople.on && drag;
   placeKey.classList.remove("gain", "bad");
   let text = "";
@@ -323,9 +320,9 @@ function refreshNextStep() {
       ? "You’re ill. The doctor is waiting to see you."
       : next === "s1"
         ? [
-            "The fields are under water, so everyone’s free to build. Where should they go?",
-            "The water has dropped. Whoever is in the fields now becomes the harvest.",
-            "The harvest is standing. Decide who brings it in.",
+            "The fields are under water. Where will your crews go this season?",
+            "The farmers are planting. Where will your crews go this season?",
+            "The farmers are bringing the harvest in. Where will your crews go?",
           ][season]
         : next === "s2"
           ? state.turn === 0
@@ -345,7 +342,7 @@ function refreshNextStep() {
     );
   }
   const advice = state.advice && personFor(state.advice);
-  byId("s1").lastChild.textContent = state.put === state.turn ? "Placed" : "Not decided";
+  byId("s1").lastChild.textContent = state.put === state.turn ? "Given" : "The same as before";
   byId("s2").lastChild.textContent = months
     ? months + (months > 1 ? " months left" : " month left")
     : "No time left";

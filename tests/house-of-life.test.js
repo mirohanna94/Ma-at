@@ -12,6 +12,7 @@ import { chance, laterPassesMonth } from "../src/rules/later.js";
 import { newGame } from "../src/rules/new-game.js";
 import { findPerson } from "../src/rules/people-lookup.js";
 import { state } from "../src/rules/state.js";
+import { CITIES } from "../src/text/cities.js";
 import { PASSAGES, PARTS, SCROLL_PICTURES } from "../src/text/coming-forth.js";
 import { CHILD_ASKS, KEEPER, OWN } from "../src/text/house-of-life.js";
 import { signsFor } from "../src/text/name-signs.js";
@@ -21,6 +22,7 @@ import { goTo } from "./stay-helper.js";
 Object.assign(chance, { begins: 1, goesOn: 1 }); // nothing here is left to chance
 
 const THEBES = 4;
+const MEMPHIS = CITIES.findIndex(({ id }) => id === "mem");
 let child;
 
 beforeEach(() => {
@@ -156,7 +158,7 @@ test("a child may write their own name in the gap, and it stays there to the end
 test("moving the scrolls is a scandal, is heard of for months, and can be undone", () => {
   const abydos = state.cities[ABYDOS];
   const before = abydos.bond;
-  choose(choose(visitHouseOfLife(ABYDOS, null), "safer somewhere else"), "Thebes");
+  choose(choose(visitHouseOfLife(ABYDOS, null), "safer somewhere else"), CITIES[THEBES].n);
   assert.ok(booksAreIn(THEBES));
   assert.ok(abydos.bond < before);
   assert.match(visitHouseOfLife(ABYDOS, null).text, /labels/);
@@ -169,8 +171,8 @@ test("moving the scrolls is a scandal, is heard of for months, and can be undone
 });
 
 test("news about the scrolls stops once they are home", () => {
-  choose(choose(visitHouseOfLife(ABYDOS, null), "safer somewhere else"), "Memphis");
-  choose(visitHouseOfLife(ABYDOS, null), "back to Abydos");
+  choose(choose(visitHouseOfLife(ABYDOS, null), "safer somewhere else"), CITIES[MEMPHIS].n);
+  choose(visitHouseOfLife(ABYDOS, null), "back to Abdju");
   assert.deepEqual(months(10), []);
   assert.equal(books().at, ABYDOS);
 });

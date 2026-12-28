@@ -39,8 +39,8 @@ export function panView(right, down) {
   viewGoal.x = clamp(viewGoal.x - dx, VIEW_MIN_X, VIEW_MAX_X);
   viewGoal.z = clamp(
     viewGoal.z + dz - (riverZ(viewGoal.x) - riverZ(startX)) * 0.6 * Math.abs(sinTurn),
-    -9,
-    8,
+    -13,
+    14,
   );
 }
 
@@ -124,6 +124,9 @@ export function backToPalace(x) {
 export function farness() {
   return clamp((view.d - farZoomStart() * 1.08) / ((farthestZoom() - farZoomStart()) * 0.55), 0, 1);
 }
+
+// How far along the river from the middle of the view people and animals are drawn. From high up, all of the way.
+export const reachOfView = () => view.d * lerp(0.42, 0.62, clamp((view.d - 40) / 20, 0, 1));
 
 export function moveCamera(seconds) {
   const ease = 1 - Math.exp(-seconds * 6);

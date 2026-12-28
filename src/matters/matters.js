@@ -5,24 +5,29 @@ import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { queueScene } from "../rules/chronicle.js";
+import { newForemenStart, quarrelsPassMonth } from "../rules/quarrels.js";
 import { laterPassesMonth, storyBegins, storyGoesOn } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
+import { metalsAreMissed, metalsMove } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { AFTERWARDS } from "./afterwards.js";
 import { adviceOn, askOn } from "./asking.js";
 import { bringBack, rememberHearing } from "./familiar.js";
 import { favour } from "./favour.js";
 import { plotsPassMonth } from "./plots.js";
+import { husband } from "./husband.js";
 import { oathEcho } from "./oath.js";
+import { oracle } from "./oracle.js";
 import { pleaDeed, pleaEcho, pleaOptions } from "./pleading.js";
 import { quarrel } from "./quarrel.js";
+import { runaway } from "./runaway.js";
 import { short } from "./short.js";
 import { SMALL_THINGS } from "./small-things.js";
 import { thief } from "./thief.js";
 import { will } from "./will.js";
 import { draw, fill, matterStore, months, roll, speaker, stranger, words } from "./tools.js";
 
-const MADE = { thief, quarrel, favour, short, will };
+const MADE = { thief, quarrel, favour, short, will, oracle, husband, runaway };
 const SMALL_WEIGHT = 4;
 const SEEN_LATELY = 0.25; // how likely a kind is, compared with usual, when it has just been
 const STILL_KNOWN = 12; // settled matters whose people the game remembers
@@ -433,9 +438,15 @@ function somethingComesBack() {
 // Call once a month. At most one thing is heard of in a month, so old matters don't crowd out new ones.
 export function mattersPassMonth() {
   matterStore().month++;
+  newForemenStart();
+  metalsMove();
   // One thing comes back in a month. Matters and everything else take turns at going first, so neither waits for ever.
   const matterFirst = matterStore().month % 2;
-  const spoken = invasionPassesMonth() || (matterFirst && somethingComesBack());
+  const spoken =
+    invasionPassesMonth() ||
+    quarrelsPassMonth() ||
+    metalsAreMissed() ||
+    (matterFirst && somethingComesBack());
   plotsPassMonth(laterPassesMonth(spoken) || (!matterFirst && somethingComesBack()));
 }
 

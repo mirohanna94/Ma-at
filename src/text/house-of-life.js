@@ -26,7 +26,7 @@ export const KEEPER = {
     },
     {
       t: "Do pharaohs often come here to read?",
-      text: "The fourth Ramesses did, Pharaoh. He had it carved on a stone here in Abydos that he’d gone through all the writings himself and hadn’t left one of them out. He asked Osiris for a long life in exchange, and he had six years. My teacher used to say that it was a lesson, but he never told me what it was a lesson in.",
+      text: "The fourth Ramesses did, Pharaoh. He had it carved on a stone here in Abdju that he’d gone through all the writings himself and hadn’t left one of them out. He asked Osiris for a long life in exchange, and he had six years. My teacher used to say that it was a lesson, but he never told me what it was a lesson in.",
     },
   ],
 
@@ -35,7 +35,7 @@ export const KEEPER = {
   own: ["I want one of my own.", "Costs 3 gold. It takes about four months"],
   ownAgain: ["I brought my own. I’ll read that.", "The one that was painted for you"],
   move: ["These scrolls would be safer somewhere else.", "Have them all taken to another city"],
-  moveBack: ["Take them back to Abydos.", "Costs 1 gold"],
+  moveBack: ["Take them back to Abdju.", "Costs 1 gold"],
   leave: "I only wanted to see it. Go back to your work.",
 
   // When nobody unrolls it on the screen.
@@ -244,7 +244,7 @@ export const MOVING = {
   },
   // Three to five months later.
   festival: {
-    text: "I’ve walked here from Abydos, Pharaoh. We had the great festival of Osiris last month, when he dies and we find him again. The priest had to say it all from memory, because the scroll is in {city}. He got as far as the finding, and he stopped, and he couldn’t think how it went. There were four thousand people there, and it was dark, and nobody had found him.",
+    text: "I’ve walked here from Abdju, Pharaoh. We had the great festival of Osiris last month, when he dies and we find him again. The priest had to say it all from memory, because the scroll is in {city}. He got as far as the finding, and he stopped, and he couldn’t think how it went. There were four thousand people there, and it was dark, and nobody had found him.",
     asks: [
       {
         t: "What did you all do?",
