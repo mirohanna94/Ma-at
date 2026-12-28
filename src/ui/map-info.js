@@ -7,6 +7,7 @@ import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
+import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
 import { siteHasWater } from "../rules/river.js";
 import { standWith } from "../rules/stand.js";
 import { state } from "../rules/state.js";
@@ -72,6 +73,9 @@ export function showCityInfo(index, x, y) {
               " reign, when the river left it.",
           ),
         ]
+      : []),
+    ...(index === MEMPHIS && masonsAtWork()
+      ? [make("div", "", "Its master masons are away, building for you.")]
       : []),
     ...(city.dug ? [make("div", "ill", "Its water runs in a canal named after " + city.dug.k + ".")] : []),
     ...(state.river && state.river.i === index
@@ -161,6 +165,9 @@ export async function showBuildingInfo(building, index, x, y) {
         ? [make("div", "", "The army fights better for it.")]
         : []),
     ...wallHistory(building),
+    ...(building.grudge
+      ? [make("div", "ill", "Low on the back wall, somebody from Memphis has carved what they think of you.")]
+      : []),
     buildingButton(building, index),
   );
   placePopup(infoEl, x, y);

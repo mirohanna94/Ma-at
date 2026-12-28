@@ -19,6 +19,7 @@ import { askWhoGoesHungry } from "./hunger.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { inventionsCome } from "./learning.js";
 import { spiesInFamily } from "./marriage.js";
+import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { pleaseCity } from "./moods.js";
 import { randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
@@ -98,6 +99,9 @@ export function passSeason() {
         }
       }
       state.built.push(finished);
+      if (masonsAtWork()) {
+        masonsGoHome(finished);
+      }
       state.site = null;
       note(BUILDINGS[finished.type].n + " stands finished, with your name on it.", "good");
       if (finished.type === "temple") {
@@ -153,6 +157,7 @@ export function passSeason() {
     battleOfKush();
   }
   citiesPassSeason(stoneUsed);
+  masonsPassSeason();
   feelingsPassSeason();
   tasterPassesSeason();
   staffPassSeason();

@@ -24,6 +24,7 @@ import { state } from "../rules/state.js";
 import { godOf, visitTemple } from "../rules/temples.js";
 import { rollNature, sendNobleAwayOption } from "../rules/characters.js";
 import { forgetPerson, loyaltyShown } from "../rules/feelings.js";
+import { askForMasonsOption } from "../rules/masons.js";
 import { fitWorkers } from "../rules/work.js";
 import { CITIES, CITY_LINES } from "../text/cities.js";
 import { NOBLE_CARES } from "../text/feelings.js";
@@ -112,6 +113,10 @@ export function visitCity(cityIndex) {
         "Take me to " + (cityIndex === 4 ? "the God’s Wife of Amun" : godOf(cityIndex).g + "’s temple") + ".",
       f: () => visitTemple(cityIndex),
     });
+    const masons = askForMasonsOption(cityIndex);
+    if (masons) {
+      parts.push(masons);
+    }
     if (!ending.kin) {
       const family = kinInCity(cityIndex);
       if (family) {

@@ -18,6 +18,8 @@ people's games. Many are short. This is what they mean.
 | `dyke`, `training`                | State of the canals and of the army, 0 to 1                                                  |
 | `old`                             | Stone left in the old king's temple                                                          |
 | `built`, `site`                   | Finished buildings, and the one being built (`type`, `at`, `p` done of `c`)                  |
+| `site.masons`                     | 1 if Memphis lent its masons. `forced`: they may not leave. `refused`: the turn it said no   |
+| `built[].grudge`                  | 1 if masons kept by force carved a message on it                                             |
 | `river`                           | The city whose water is failing, if any                                                      |
 | `sick`, `know`, `study`           | The plague, what the scholars have found, and what they are working on                       |
 | `caravan`                         | The caravan that is out                                                                      |
