@@ -7,6 +7,8 @@ import { stamp } from "../art/shapes.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { RIVERSIDE_CITIES } from "../map/sites.js";
+import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { reachOfView, view } from "./camera.js";
@@ -24,8 +26,8 @@ export const inView = (x) => Math.abs(x - view.x) < reachOfView() + 2;
 
 let lift = 0.03;
 
-export function drawAt(x, z, turn, pose, number) {
-  stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)), z);
+export function drawAt(x, z, turn, pose, number, raised = 0) {
+  stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)) + raised, z);
   stamp.rotation.set(0, turn, 0);
   stamp.scale.setScalar(SIZE * (0.94 + unevenness(number, 1) * 0.1));
   stamp.updateMatrix();
@@ -86,13 +88,17 @@ export function animateTownsfolk(time) {
   lift = 0.03;
   state.cities.forEach((city, index) => {
     const { x, z } = cityModels[index];
-    if (city.dead || city.held || city.stage === 2 || x === undefined || !inView(x)) {
+    // The people of a city that hates the pharaoh are drawn by angry-city.js.
+    if (city.dead || city.held || city.stage === 2 || hatesKing(city) || x === undefined || !inView(x)) {
       return;
     }
-    // On the west bank the gate opens on the fields, which are under water in the flood.
-    const doorstep = z < riverZ(x) && !state.season ? 1.62 : 2.6;
-    // Nobody walks over the feet of a golden god.
-    const roundStatue = city.statue && doorstep > 2 ? 0.55 : 0;
+    // On the west bank the gate opens on the fields, which are under water in the flood, or on a side channel.
+    const wet = z < riverZ(x) && (!state.season || (!city.at && RIVERSIDE_CITIES.includes(index)));
+    const doorstep = wet ? 1.62 : 2.6;
+    // Nobody walks over the feet of a golden god, or through what the city has put up beside its gate.
+    const { works } = cities[index];
+    const byTheGate = works?.some((work) => work.list === "statues");
+    const roundStatue = (city.statue || byTheGate) && doorstep > 2 ? 0.55 : 0;
     const people = Math.min(14, 3 + Math.floor(cities[index].size / 3));
     for (let i = 0; i < people && roomForMore(); i++) {
       const number = index * 31 + i;
@@ -110,8 +116,10 @@ export function animateTownsfolk(time) {
           load,
         );
       } else {
-        const reach = 1.4 + unevenness(number, 2) * 2.4;
-        // In the flood there is no room to go round the god, so they turn back before him.
+        // By the water there is no room to go round the statues, so they turn back before them.
+        const hemmedIn = byTheGate && !roundStatue;
+        const reach =
+          (hemmedIn ? 0.6 : 1.4) + unevenness(number, 2) * (hemmedIn ? 0.1 : works?.length ? 0.7 : 2.4);
         const far = city.statue && !roundStatue ? 0.7 : reach * 0.8;
         drawWalker(x - reach, z + ahead, x + far, z + ahead + 0.1, time * 0.7, number, load);
       }

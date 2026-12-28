@@ -3,6 +3,7 @@ import { CylinderGeometry, IcosahedronGeometry, PlaneGeometry, SphereGeometry } 
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RED } from "./palette.js";
 import { addMesh, box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
+import { rock } from "./rock-model.js";
 import { waterMaterial } from "./water.js";
 import { TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
@@ -101,7 +102,7 @@ export function buildWorkplaces() {
           0.5 + scatter() * 0.5,
           0.35 + scatter() * 0.7,
           0.5 + scatter() * 0.4,
-          i % 2 ? "#c9735a" : "#b5634c",
+          i % 2 ? "#ad7460" : "#9e6450",
           ((i % 5) - 2) * 0.62,
           0,
           0.9 + Math.floor(i / 5) * 0.6 + scatter() * 0.2,
@@ -131,7 +132,7 @@ export function buildWorkplaces() {
           0.1,
           0.13,
           0.32,
-          i % 2 ? "#b5634c" : "#c9795a",
+          i % 2 ? "#9e6450" : "#c9795a",
           1.25 + (i % 3) * 0.22 - 0.1,
           0.06,
           0.35 + Math.floor(i / 3) * 0.26,
@@ -161,7 +162,7 @@ export function buildWorkplaces() {
         const z = -0.25 + i * 0.62;
         parts.push(
           cylinder(0.03, 0.03, 0.55, "#6b4423", x, 0, z, 5),
-          box(0.62, 0.1, 0.3, i % 2 ? "#4d7a35" : "#5d8a3f", x + 0.1, 0.5, z),
+          box(0.62, 0.1, 0.3, i % 2 ? "#55693a" : "#5f7540", x + 0.1, 0.5, z),
           box(0.09, 0.13, 0.09, "#5a2a6b", x - 0.06, 0.36, z + 0.08),
           box(0.09, 0.13, 0.09, "#6b2f7a", x + 0.24, 0.37, z - 0.05),
         );
@@ -175,11 +176,11 @@ export function buildWorkplaces() {
     for (let i = 0; i < 11; i++) {
       parts.push(
         placeShape(
-          paint(new IcosahedronGeometry(0.6 + scatter() * 0.55, 0), i % 2 ? "#a8583a" : "#bb6d48"),
+          rock((0.6 + scatter() * 0.55) * 0.9, i % 2 ? "#a3704f" : "#b17e59", i),
           ((i % 6) - 2.5) * 0.62,
           0.2 + (i > 5 ? 0.7 : 0),
           -1 - (i > 5 ? 0.35 : 0) + scatter() * 0.2,
-          scatter(),
+          scatter() * 0.12,
           scatter() * 3,
           0,
         ),

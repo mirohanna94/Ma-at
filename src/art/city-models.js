@@ -1,10 +1,10 @@
 // The city models: houses, temples, statues, flags, ruins, riots and smoke.
-import { BufferGeometry, Group, IcosahedronGeometry, SphereGeometry } from "three";
+import { BufferGeometry, Color, Group, IcosahedronGeometry, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
 import { brokenStoneLook, godShapes, goldenLook } from "./gods.js";
 import { SANDSTONE } from "./palette.js";
-import { addMesh, box, cylinder, material, paint, paintedMaterial, placeShape, stamp } from "./shapes.js";
+import { addMesh, box, cylinder, material, paint, builtMaterial, placeShape, stamp } from "./shapes.js";
 import { world } from "./stage.js";
 import { homeOfGod } from "../gods/faith.js";
 import { lerp, TAU } from "../lib/maths.js";
@@ -133,14 +133,14 @@ export const DOCK_TOP = 0.2;
 // A stone way from the city wall down to the water. It is one unit long, and stretched to fit.
 function buildDock() {
   const dock = new Group();
-  addMesh(box(0.72, 0.17, 1, "#e6cb95", 0, 0, 0.5), paintedMaterial, 0, 0, 0, 0, dock);
+  addMesh(box(0.72, 0.17, 1, "#e6cb95", 0, 0, 0.5), builtMaterial, 0, 0, 0, 0, dock);
   addMesh(
     mergeGeometries([
       box(1.35, 0.17, 0.42, "#dcbb84", 0, 0.002, 0.13),
       box(0.12, 0.38, 0.12, "#dcbb84", -0.62, 0.1, 0.02),
       box(0.12, 0.38, 0.12, "#dcbb84", 0.62, 0.1, 0.02),
     ]),
-    paintedMaterial,
+    builtMaterial,
     0,
     0,
     0,
@@ -184,17 +184,25 @@ export function buildCities() {
     for (let i = 0; i < 18; i++) {
       scatter();
     }
-    addMesh(cityShape(spot.id, index * 17.3 + 1), paintedMaterial, 0, 0, 0, 0, group);
+    addMesh(cityShape(spot.id, index * 17.3 + 1), builtMaterial, 0, 0, 0, 0, group);
     const gate = gateHeight(spot.id);
     const poles = [-0.42, 0.42].map((side) =>
       cylinder(0.022, 0.016, gate + 0.75, "#8d3a22", side, 0, HALF_DEPTH + 0.19, 6),
     );
-    addMesh(mergeGeometries(poles), paintedMaterial, 0, 0, 0, 0, group);
+    addMesh(mergeGeometries(poles), builtMaterial, 0, 0, 0, 0, group);
     const streamers = [-0.42, 0.42].flatMap((side) => [
       box(0.36, 0.1, 0.02, "#ffffff", side - 0.19, gate + 0.6, HALF_DEPTH + 0.19),
       box(0.27, 0.1, 0.02, "#ffffff", side - 0.145, gate + 0.45, HALF_DEPTH + 0.19),
     ]);
-    const mesh2 = addMesh(mergeGeometries(streamers), material(spot.flag), 0, 0, 0, 0, group);
+    const mesh2 = addMesh(
+      mergeGeometries(streamers),
+      material(new Color(spot.flag).lerp(new Color("#d9c9a4"), 0.3)),
+      0,
+      0,
+      0,
+      0,
+      group,
+    );
     const look2 = material("#6d6058", {
       transparent: true,
       opacity: 0.62,
@@ -211,13 +219,13 @@ export function buildCities() {
     group2.scale.setScalar(1.25);
     group.add(group2);
     // The shapes are filled in by standGod.
-    const plinth = addMesh(new BufferGeometry(), paintedMaterial, 0, 0, 0, 0, group2);
+    const plinth = addMesh(new BufferGeometry(), builtMaterial, 0, 0, 0, 0, group2);
     const body = addMesh(new BufferGeometry(), goldenLook, 0, 0, 0, 0, group2);
     const head = addMesh(new BufferGeometry(), goldenLook, 0, 0, 0, 0, group2);
     // What only shows once somebody has hacked the head off: the raw stone, and the pieces at the god's feet.
     const damage = new Group();
     group2.add(damage);
-    addMesh(brokenPieces(), paintedMaterial, 0, 0, 0, 0, damage);
+    addMesh(brokenPieces(), builtMaterial, 0, 0, 0, 0, damage);
     const neck = addMesh(new BufferGeometry(), brokenStoneLook, 0, 0, 0, 0, damage);
     group2.visible = false;
     const model = {
@@ -288,7 +296,7 @@ export function buildCities() {
       shape.scale(1, 0.34, 1);
       parts.push(shape);
     }
-    addMesh(mergeGeometries(parts), paintedMaterial, 0, 0, 0, 0, group);
+    addMesh(mergeGeometries(parts), builtMaterial, 0, 0, 0, 0, group);
     const group2 = new Group();
     group2.position.set(1.25, -0.55, 1.6);
     group2.rotation.set(0.12, 0.2, 0.16);

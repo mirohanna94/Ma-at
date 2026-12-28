@@ -1,5 +1,6 @@
 // Everybody who lives along the river and belongs to nobody's plan: what they do in each season, and what it does to
 // the land. The happier people are, the more of them are out. Nothing here changes the numbers of the game.
+import { animateAngryCities } from "./angry-city.js";
 import { cityModels } from "../art/city-models.js";
 import { finishThings, startThings } from "../art/river-life-models.js";
 import { march, marching } from "../invasion/enemies.js";
@@ -57,6 +58,7 @@ export function animateRiverLife(seconds, time) {
   animateDesertPlaces(time, keptClear);
   animateMetals(seconds, time);
   animateFestivals(time, keptClear);
+  animateAngryCities(seconds, time);
   animateSky(time);
   finishThings();
 }
