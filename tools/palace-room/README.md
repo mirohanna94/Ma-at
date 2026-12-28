@@ -1,8 +1,8 @@
 # Pictures of the palace rooms
 
 These make the pictures in `public/rooms/`. They are stand-ins: a human artist's paintings are meant to replace them. A
-new picture only has to have the same name and shape (`door`, `pray`, `sit` and `dark`, each `-wide` at 1600 by 900 and
-`-tall` at 900 by 1600). Then change the places in `src/text/rooms.js`.
+new picture only has to have the same name and shape (`door`, `pray`, `room` and `dark`, each `-wide` at 1600 by 900 and
+`-tall` at 900 by 1600).
 
 No generative AI was used. The room is a 3D model lit by its own lamps, painted with photographs of real palace paintings.
 
@@ -13,7 +13,7 @@ Set `WORK` to a folder outside the repository, with `met/` (the pictures below, 
 
 1. `python textures.py` cuts and repairs the paintings, into `tex/`.
 2. `python scene.py view=door who=pray light=lamp shape=wide spp=48 out=$WORK/f/door-pray-wide.png` draws one picture. The
-   others are `view=room` with `who=pray`, `who=sit`, or `who=none light=moon`. Each takes a minute or two.
+   others are `view=room` with `who=pray`, `who=none`, or `who=none light=moon`. Each takes a minute or two.
 3. `python convert.py` puts them in the game.
 
 ## Where everything comes from

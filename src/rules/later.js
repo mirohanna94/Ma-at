@@ -71,7 +71,8 @@ export function comeBackLater(name, months, facts = {}, { sure } = {}) {
 }
 
 // Somebody who isn't at court, with the same face and name each time. Keep what this gives back in facts.guest, and use
-// it as the scene's `who`. `more` is { f, young, old }.
+// it as the scene's `who`. Somebody who is needed later in the story, but isn't speaking next, goes in facts.otherGuest.
+// `more` is { f, young, old }.
 export function newGuest(role, more) {
   const store = laterStore();
   const guest = "guest" + ++store.id;
@@ -84,7 +85,7 @@ export const guestPerson = (who) => laterStore().guests[who] || null;
 // Guests nobody is waiting for any more.
 function sendGuestsHome(store) {
   if (!state.q.length) {
-    const waiting = store.due.map((item) => item.facts.guest);
+    const waiting = store.due.flatMap((item) => [item.facts.guest, item.facts.otherGuest]);
     for (const guest in store.guests) {
       if (!waiting.includes(guest)) {
         delete store.guests[guest];

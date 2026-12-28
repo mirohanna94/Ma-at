@@ -1,6 +1,6 @@
-// An evening in the rooms of the pharaoh's wife. You hear her praying from outside the door, and then you can go in and talk.
-// `room` on a scene is the picture behind it (src/ui/palace-room.js), and `at` on an answer is the thing in the room that
-// you can touch instead. The words are in src/text/her-room.js.
+// An evening in the rooms of the pharaoh's wife. Some evenings you hear her praying
+// from outside the door. Then, or straight away, you go in and talk.
+// `room` on a scene is the picture behind it (src/ui/palace-room.js). The words are in src/text/her-room.js.
 // What she decides comes from how she really feels. What her face says comes from loyaltyShown, and the two can differ.
 import { clamp } from "../lib/maths.js";
 import { queueScene, shiftBond, shiftLoyalty } from "../rules/chronicle.js";
@@ -141,17 +141,28 @@ function prayer(key) {
   });
 }
 
+// She prays when something weighs on her, and on some other evenings. The first time in a reign she always does.
+export function isPraying() {
+  if (!ours().said.length) {
+    return true;
+  }
+  return random() < (lostChild() || state.due || whatSheMinds() ? 0.6 : 0.3);
+}
+
 // Outside her door. `greeting` is how she looks and what she says when you
 // come in, and `family` what you can say about the children.
 export function atHerDoor(greeting, family) {
+  const night = { close: 0, subjects: 0, used: [], family };
+  const goIn = (scene) => ({ who: "queen", room: "room", ...scene, opts: subjects(night) });
+  if (!isPraying()) {
+    return goIn(greeting);
+  }
   const key = whatShePraysFor();
   const { said } = ours();
   if (!said.includes(key)) {
     said.push(key);
   }
   const words = prayer(key);
-  const night = { heard: key, close: 0, subjects: 0, used: [], family };
-  const goIn = (scene) => ({ who: "queen", room: "sit", ...scene, opts: subjects(night) });
   const knock = {
     t: "Knock, and go in.",
     f: () => goIn(greeting),
@@ -199,7 +210,7 @@ function caught(goIn) {
   shiftLoyalty("family", how === "cold" ? -3 : 0);
   return {
     who: "queen",
-    room: "sit",
+    room: "room",
     mood: { warm: "pleased", polite: "calm", cold: "angry" }[how],
     text: say.CAUGHT[how],
     opts: [
@@ -216,20 +227,19 @@ function caught(goIn) {
 function subjects(night) {
   const room = ours();
   const asksAboutHome = !room.promised && !room.wall && room.refused < 2 && stillThere(room.home);
-  // The name of each subject, what you say, the thing in the room that brings it up, and what she answers.
+  // The name of each subject, what you say, and what she answers.
   const all = [
-    ["rule", "What do you make of the way I’ve been ruling?", null, ruling],
-    ["dream", "Have you been sleeping well?", "box", herDream],
-    ["mine", "I had a dream last night.", "shrine", yourDream],
-    ...(asksAboutHome ? [["home", `What do you hear from ${homeCity()}?`, "window", home]] : []),
-    ["warning", "Is there anybody I should be careful of?", "stool", warning],
+    ["rule", "What do you make of the way I’ve been ruling?", ruling],
+    ["dream", "Have you been sleeping well?", herDream],
+    ["mine", "I had a dream last night.", yourDream],
+    ...(asksAboutHome ? [["home", `What do you hear from ${homeCity()}?`, home]] : []),
+    ["warning", "Is there anybody I should be careful of?", warning],
   ];
   const left =
     night.subjects < SUBJECTS_IN_AN_EVENING ? all.filter(([name]) => !night.used.includes(name)) : [];
   return [
-    ...left.map(([name, t, at, begin]) => ({
+    ...left.map(([name, t, begin]) => ({
       t,
-      at,
       f: () => {
         night.subjects++;
         night.used.push(name);
@@ -240,7 +250,7 @@ function subjects(night) {
       ? [aboutTheFamily(night)]
       : []),
     ...(state.king.age >= GROWN_UP && !night.askedToStay
-      ? [{ t: say.STAY.ask, at: "bed", f: () => askToStay(night) }]
+      ? [{ t: say.STAY.ask, f: () => askToStay(night) }]
       : []),
     enough("Sleep well."),
   ];
@@ -567,7 +577,7 @@ function mayHaveChild() {
 // ---- What you hear of months later
 
 const scene = (who, mood, text, opts, more) => ({ who, mood, text, opts, ...more });
-const inHerRoom = { room: "sit" };
+const inHerRoom = { room: "room" };
 
 onLater({
   "her-promise": ({ from }) => {

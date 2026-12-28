@@ -7,7 +7,7 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
 const { visit } = await import("../src/events/audiences.js");
-const { atHerDoor, chanceOfChild, whatShePraysFor, whyNotTonight } =
+const { atHerDoor, chanceOfChild, isPraying, whatShePraysFor, whyNotTonight } =
   await import("../src/events/her-room.js");
 const { chance, comeBackLater } = await import("../src/rules/later.js");
 const { mattersPassMonth } = await import("../src/matters/matters.js");
@@ -169,4 +169,16 @@ test("the news, the doctor's grain, and the doctor who was wrong", () => {
   const kids = now().kids.length;
   now().kids.push({ ...now().kids[0], n: "Meryt", at: "home", age: 0, f: 1 });
   assert.equal(comesBack("grain-wrong", { guess: "boy", kids }).who, "doctor");
+});
+
+test("she always prays the first time, and only on some evenings after that", () => {
+  assert.ok(isPraying());
+  visit("queen");
+  let prayers = 0;
+  for (let evening = 0; evening < 400; evening++) {
+    const scene = atHerDoor({ mood: "calm", text: "Come in." }, []);
+    prayers += scene.room === "door" ? 1 : 0;
+    ok(scene);
+  }
+  assert.ok(prayers > 80 && prayers < 160, `${prayers} of 400`);
 });

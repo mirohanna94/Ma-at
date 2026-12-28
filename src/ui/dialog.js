@@ -9,7 +9,7 @@ import { sound } from "../sound/music.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
 import { setBusy } from "./session.js";
-import { leaveRoom, readyRoom, touchable } from "./palace-room.js";
+import { leaveRoom, readyRoom } from "./palace-room.js";
 import { readyWall } from "./wall-picture.js";
 
 let speaker;
@@ -93,7 +93,7 @@ async function fillDialog(scene) {
         ];
   const choices = options.filter((option) => !option.ok || option.ok());
   byId("opts").replaceChildren(
-    ...choices.map((option, index) => {
+    ...choices.map((option) => {
       const button = make("button");
       button.type = "button";
       button.append(scene.kind === "crown" ? option.t : say(option.t));
@@ -124,7 +124,6 @@ async function fillDialog(scene) {
     }),
   );
   byId("card").scrollTop = 0;
-  touchable(choices, [...byId("opts").children]);
   if (["angry", "hurt", "afraid"].includes(scene.mood)) {
     sound.sfx("heavy");
   }

@@ -28,7 +28,7 @@ async function bundle(entry, options = {}) {
 export async function build() {
   const [page, style, script] = await Promise.all([
     readFile(join(root, "src/page/index.html"), "utf8"),
-    bundle("src/page/style.css", { loader: { ".woff2": "dataurl", ".webp": "dataurl" } }),
+    bundle("src/page/style.css", { loader: { ".woff2": "dataurl", ".webp": "dataurl", ".svg": "dataurl" } }),
     bundle("src/main.js", { format: "esm", target: "es2022" }),
   ]);
   // The Refresh button on the title wall compares this number with the one on the website.

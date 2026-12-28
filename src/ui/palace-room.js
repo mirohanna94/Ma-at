@@ -1,8 +1,6 @@
-// The rooms of the palace, shown behind the people who are talking in them. A scene asks for one with `room`, and its answers
-// can be touched in the picture as well: `at` on an answer is the name of a thing in the room.
+// The rooms of the palace, shown behind an ordinary conversation. A scene asks for one with `room`.
 // The pictures are in public/rooms/, a wide one and a tall one of each, made by tools/palace-room/.
 import { byId, make } from "../lib/dom.js";
-import { ROOMS } from "../text/rooms.js";
 import { readyPicture } from "./wall-picture.js";
 
 let shown;
@@ -18,7 +16,7 @@ export async function readyRoom(room) {
 
 function putUp(room, picture) {
   const dialog = byId("dlg");
-  dialog.classList.toggle("in-room", !!room);
+  dialog.classList.toggle("at-door", room === "door" || room === "pray"); // she is on the left of these two
   if (room === shown?.room && picture === shown?.picture) {
     return;
   }
@@ -26,6 +24,7 @@ function putUp(room, picture) {
   const old = [...dialog.querySelectorAll(".room")];
   const goAway = () => old.forEach((view) => view.remove());
   shown = undefined;
+  dialog.classList.remove("arriving");
   if (!room) {
     goAway();
     return;
@@ -34,54 +33,16 @@ function putUp(room, picture) {
   view.append(picture);
   dialog.insertBefore(view, byId("card"));
   view.addEventListener("animationend", goAway, { once: true });
-  shown = { room, picture, view };
+  // Coming in, you see the room by itself for a moment before anybody speaks.
+  if (room === "room") {
+    void dialog.offsetWidth; // so that it starts again
+    dialog.classList.add("arriving");
+  }
+  shown = { room, picture };
 }
 
 export function leaveRoom() {
   putUp();
-}
-
-// Puts a glint on everything in the room that somebody could answer with. `buttons` are the answers, in the same order.
-export function touchable(options, buttons) {
-  if (!shown) {
-    return;
-  }
-  shown.view.querySelectorAll(".glint").forEach((old) => old.remove());
-  const places = ROOMS[shown.room][shape()];
-  const card = byId("card").getBoundingClientRect();
-  options.forEach((option, index) => {
-    const place = option.at && places[option.at];
-    if (!place) {
-      return;
-    }
-    const { x, y } = onScreen(place);
-    const covered = x > card.left - 24 && x < card.right + 24 && y > card.top - 24;
-    if (covered || x < 24 || x > innerWidth - 24 || y < 24) {
-      return;
-    }
-    const glint = make("button", "glint");
-    glint.type = "button";
-    glint.style.left = x + "px";
-    glint.style.top = y + "px";
-    glint.title = option.t;
-    glint.setAttribute("aria-hidden", "true"); // the same answer is already in the list
-    glint.tabIndex = -1;
-    glint.onclick = () => buttons[index].click();
-    shown.view.append(glint);
-  });
-}
-
-// The picture fills the screen and is cut off at the edges, as in object-fit: cover with the same position as in style.css.
-function onScreen([across, down]) {
-  const { naturalWidth: width, naturalHeight: height } = shown.picture;
-  const scale = Math.max(innerWidth / width, innerHeight / height);
-  const [keepX, keepY] = getComputedStyle(shown.picture)
-    .objectPosition.split(" ")
-    .map((part) => parseFloat(part) / 100);
-  return {
-    x: (innerWidth - width * scale) * keepX + across * width * scale,
-    y: (innerHeight - height * scale) * keepY + down * height * scale,
-  };
 }
 
 // Turning a phone needs the other picture.

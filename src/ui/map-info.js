@@ -13,13 +13,19 @@ import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
 import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
+import { estimateText } from "../rules/orders.js";
 import { standWith } from "../rules/stand.js";
+import { ordersGiven } from "../rules/changed-orders.js";
+import { crewsInShops } from "../rules/city-crews.js";
+import { craftText } from "./workshop-band.js";
 import { state } from "../rules/state.js";
 import { canSailTo, monthsLeft, seenThisSeason } from "../rules/time.js";
 import { shortHandedPlace, shortHandedText, townspeopleText, workRate } from "../rules/work.js";
+import { townText } from "../rules/towns.js";
 import { sound } from "../sound/music.js";
 import { inUnits } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
+import { CITY_WORKS } from "../text/metals.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { buildingWall, wallFading } from "../text/walls.js";
 import { showDialog } from "./dialog.js";
@@ -49,6 +55,12 @@ function whyNoBoat(cityIndex) {
             ? "You’re resting this season"
             : "No time left this season";
 }
+
+// "Its people refine gold for you. They know how to do it now."
+const shopText = (index) =>
+  crewsInShops()
+    .filter((crew) => crew.city === index)
+    .map((crew) => `${CITY_WORKS[crew.place]} ${craftText(crew)}`);
 
 export function showCityInfo(index, x, y) {
   const place = CITIES[index];
@@ -80,6 +92,8 @@ export function showCityInfo(index, x, y) {
   infoEl.replaceChildren(
     box,
     make("div", "", place.t),
+    ...(townText(index) ? [make("div", "", townText(index))] : []),
+    ...shopText(index).map((text) => make("div", "", text)),
     ...(city.held
       ? [make("div", "ill", capital(enemyName()) + " have taken it. Your commander can try to win it back.")]
       : marching() && march().city === index && !march().quiet
@@ -268,6 +282,9 @@ export function showPlaceInfo(place, x, y) {
   if (cost) {
     infoEl.append(make("div", "ill", inUnits(cost) + "."));
   }
+  if (place === "site" && state.site) {
+    infoEl.append(make("div", "", estimateText() + "."));
+  }
   if (townspeopleText(place)) {
     infoEl.append(make("div", "ill", townspeopleText(place) + "."));
   }
@@ -279,7 +296,7 @@ export function showPlaceInfo(place, x, y) {
   }
   if (!(state.away && state.away.king)) {
     const box = make("div", "r");
-    const button = make("button", "", "Change who works where");
+    const button = make("button", "", ordersGiven() ? "See your orders" : "Change the crews");
     button.type = "button";
     button.onclick = () => {
       infoEl.hidden = true;

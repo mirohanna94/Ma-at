@@ -57,7 +57,8 @@ function talkAtHome() {
   let scene = visit("queen");
   // His wife is in her own rooms, where the family is one of the things to talk about.
   if (!now().king.f) {
-    scene = say(say(scene, "Knock"), "about the family");
+    scene = scene.room === "door" ? say(scene, "Knock") : scene;
+    scene = say(scene, "about the family");
   }
   now().q = now().q.filter(({ kind }) => kind === "sail");
   return scene;

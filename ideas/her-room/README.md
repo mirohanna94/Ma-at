@@ -17,6 +17,9 @@ numbers are Claude's picks.
 - Making love isn't the goal. A lot has to go right, and it doesn't always mean a child. Nothing is shown: the lamp goes out.
 - She can turn against you whether or not you ever visit her.
 
+- After seeing her drawn in the chair (2026-12-28): she looks weird, so nobody is shown sitting there. Kneeling with her back
+  to you is right, but she isn't praying every time you come. Special graphics for conversations can wait.
+
 ## Built
 
 - The prayer is always true, unless she is plotting and guarded. Then it sounds like a festival hymn, and that's the clue.
@@ -27,7 +30,9 @@ numbers are Claude's picks.
 - The doctor guesses boy or girl with barley and emmer, as in a medical papyrus about 3,500 years old. In the game it's
   a coin toss. A 1963 trial also found that it can't tell boy from girl, though the grain did
   often sprout for women who were pregnant.
-- What you can touch in the room glints: the shrine, the box, the window, the stool and the bed.
+- Her room is a space you visit, with nobody drawn in it, and the conversation is like every other one in the game. She's seen
+  only from behind, while she prays. She always prays the first time in a reign, then on about a third of evenings, and on
+  more than half when something weighs on her.
 - A female pharaoh's husband has no room yet, and keeps the talk he had.
 
 Her betrayal needed nothing new. `src/rules/plotters.js` runs every season, visited or not.

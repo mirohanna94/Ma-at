@@ -1,6 +1,7 @@
 // What somebody does once they have turned against the pharaoh. It depends on their sliders, not on their job, and one
 // person can do more than one thing: a devout and grasping priest preaches and steals.
 // Only the high priest has ways of his own so far. Everybody else plots (see season.js).
+import { faithOf } from "../gods/faith.js";
 import { clamp } from "../lib/maths.js";
 import { newHolder } from "./characters.js";
 import { note, queueScene, shiftLoyalty } from "./chronicle.js";
@@ -62,7 +63,8 @@ function steal(priest) {
 }
 
 function turnTheCrowd(priest) {
-  const force = is(priest, "harsh") ? 1.3 : 0.9;
+  // A god whom fewer people follow has a smaller crowd to turn.
+  const force = (is(priest, "harsh") ? 1.3 : 0.9) * (0.5 + faithOf(THEBES).follow / 130);
   state.cities.forEach((city, index) => {
     const near = index === THEBES ? 2 : 1;
     city.you = clamp(city.you - 7 * near * force, 0, 100);
