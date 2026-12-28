@@ -130,7 +130,7 @@ export function paysFromHome(crew) {
 // What the crews at home send the palace each season. It depends on the city: grain where there is a lot of farmland, and
 // otherwise wine, stone or some tax in gold. It's far less than they'd bring in on an order, but it costs nothing.
 export function madeAtHome() {
-  const made = { grain: 0, gold: 0, stone: 0, wine: 0 };
+  const made = { grain: 0, gold: 0, stone: 0, wine: 0, linen: 0 };
   for (const crew of crewsAtHome()) {
     const theirs = paysFromHome(crew);
     for (const thing in theirs) {
@@ -149,7 +149,7 @@ function homeSendsIn() {
     const total = Math.round(((waiting[thing] || 0) + made[thing]) * 100) / 100;
     const whole = Math.floor(total);
     waiting[thing] = total - whole;
-    state[thing] += whole;
+    state[thing] = (state[thing] || 0) + whole;
     if (whole) {
       things.push(`${whole} ${thing}`);
     }

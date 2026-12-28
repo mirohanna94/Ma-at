@@ -330,7 +330,11 @@ const BUILDERS = {
     ),
     box(0.4, 0.02, 0.02, WOOD, 0.3, 0.16, 0),
   ],
-  boat: { copy: "boat", look: () => PAINTED },
+  felucca: { copy: "felucca", look: () => PAINTED },
+  feluccaTiedUp: { copy: "feluccaTiedUp", look: () => PAINTED },
+  cedarBoat: { copy: "cedarBoat", look: () => PAINTED },
+  cedarBoatTiedUp: { copy: "cedarBoatTiedUp", look: () => PAINTED },
+  cedarBoatRowing: { copy: "cedarBoatRowing", look: () => PAINTED },
   canoe: { copy: "canoe", look: () => PAINTED },
   smoke: {
     parts: () => [paint(new IcosahedronGeometry(0.1, 1), "#efe2cc")],

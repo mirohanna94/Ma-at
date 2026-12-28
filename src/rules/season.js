@@ -13,6 +13,7 @@ import { invasionPassesSeason } from "../invasion/march.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
+import { boatsPassSeason } from "./boats.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catPassesSeason } from "./cat.js";
@@ -344,6 +345,7 @@ export function passSeason() {
     letterFromHome();
   }
   if (!state.over) {
+    boatsPassSeason();
     metalsPassSeason(dugNow);
     papyrusPassesSeason();
   }

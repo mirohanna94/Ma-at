@@ -1,16 +1,17 @@
-// What each boat of metal or papyrus carries and where it's going, written above it on the map.
+// What each boat or line of donkeys carries and where it's going, written above it on the map.
 import { byId, make } from "../lib/dom.js";
+import { donkeyTrains } from "../movement/donkey-trains.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { metalBoats } from "../movement/metal-boats.js";
 import { screenAt } from "../movement/picking.js";
+import { goalName } from "../rules/boats.js";
 import { amountOf, unitOf } from "../text/amounts.js";
-import { CITIES } from "../text/cities.js";
 import { farView } from "./far-view.js";
 
 const labels = [];
 
 export function positionBoatLabels() {
-  const boats = farView ? [] : metalBoats();
+  const boats = farView ? [] : [...metalBoats(), ...donkeyTrains()];
   while (labels.length < boats.length) {
     labels.push(make("div", "settlement"));
     byId("tags").append(labels.at(-1));
@@ -21,8 +22,8 @@ export function positionBoatLabels() {
     if (!boat) {
       return;
     }
-    const { x, z, metal, amount, to } = boat;
-    const text = `${amountOf(metal, amount)} ${unitOf(metal)} of ${metal} for ${CITIES[to]?.n ?? "the palace"}`;
+    const { x, z, metal, amount, to, donkeys } = boat;
+    const text = `${amountOf(metal, amount)} ${unitOf(metal)} of ${metal} for ${goalName(to)}${donkeys ? ", by donkey" : ""}`;
     if (label.textContent !== text) {
       label.textContent = text;
     }

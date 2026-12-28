@@ -12,6 +12,8 @@ import {
   Object3D,
   SRGBColorSpace,
 } from "three";
+import { paint } from "./paint.js";
+import { cedarBoat, cedarBoatRowing, cedarBoatTiedUp, felucca, feluccaTiedUp } from "./sailing-boats.js";
 import { world } from "./stage.js";
 import { MODELS } from "../assets/models.js";
 
@@ -19,6 +21,7 @@ export const paintedMaterial = material("#ffffff", {
   vertexColors: true,
 });
 
+export { paint };
 export const models = {};
 export const stamp = new Object3D();
 
@@ -42,18 +45,6 @@ export function addMesh(shape, look, x = 0, y = 0, z = 0, turn = 0, parent = wor
 
 export function decodeBytes(text) {
   return Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
-}
-
-export function paint(shape, colour) {
-  const flat = shape.index ? shape.toNonIndexed() : shape;
-  const colour2 = new Color(colour);
-  const numbers = new Float32Array(flat.attributes.position.count * 3);
-  for (let i = 0; i < numbers.length; i += 3) {
-    numbers.set([colour2.r, colour2.g, colour2.b], i);
-  }
-  flat.setAttribute("color", new BufferAttribute(numbers, 3));
-  flat.deleteAttribute("uv");
-  return flat;
 }
 
 export function placeShape(shape, x, y, z, turnX = 0, turnY = 0, turnZ = 0) {
@@ -119,4 +110,11 @@ export function loadModels() {
     shape.computeVertexNormals();
     models[key] = shape;
   }
+  Object.assign(models, {
+    felucca: felucca(),
+    feluccaTiedUp: feluccaTiedUp(),
+    cedarBoat: cedarBoat(),
+    cedarBoatTiedUp: cedarBoatTiedUp(),
+    cedarBoatRowing: cedarBoatRowing(),
+  });
 }

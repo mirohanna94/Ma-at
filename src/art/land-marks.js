@@ -242,7 +242,7 @@ function markCities(land) {
         const boatZ = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.12);
         mark(
           name + "boat" + i,
-          i % 2 ? "canoe" : "boat",
+          i % 2 ? "canoe" : "feluccaTiedUp",
           boatX,
           boatZ,
           i % 2 ? 0.62 : 0.2,
@@ -562,7 +562,7 @@ function markMemphisYard() {
     } else if (craft === "boats") {
       const boatX = model.x + 5 - i * 0.55;
       const water = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.35 - (i % 2) * 0.45);
-      mark(name, i % 3 ? "canoe" : "boat", boatX, water, i % 3 ? 0.8 : 0.42, 1.5 + i * 0.1, -0.12);
+      mark(name, i % 3 ? "canoe" : "cedarBoatTiedUp", boatX, water, i % 3 ? 0.8 : 0.42, 1.5 + i * 0.1, -0.12);
     } else {
       mark(name, i % 3 ? "grainHeap" : "bin", x, z, i % 3 ? 0.9 : 1.1, i);
     }

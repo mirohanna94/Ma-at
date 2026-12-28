@@ -3910,6 +3910,7 @@ canvas.signs {
 #work.bigstone #wok,
 #work.bigstone #think,
 #work.bigstone #change,
+#work.bigstone #boats button,
 #work.bigstone #callup button {
   box-shadow:
     inset 0 0 0 1.5px #9a622699,
@@ -3945,6 +3946,7 @@ canvas.signs {
   border-top: 1px solid #8a562680;
   box-shadow: inset 0 1px 0 #fff0cb80;
 }
+#work.bigstone #boats button,
 #work.bigstone #callup button {
   border-radius: 24px;
   background: none;
@@ -3994,6 +3996,7 @@ canvas.signs {
     transform: scale(1.5);
   }
 }
+#work.bigstone #boats button:hover:not(:disabled),
 #work.bigstone #callup button:hover:not(:disabled),
 #work.bigstone #think:hover,
 #work.bigstone #change:hover,
@@ -4147,6 +4150,36 @@ canvas.signs {
 }
 #work.given #workshops.nobody {
   display: none;
+}
+#boats {
+  margin-top: 12px;
+  padding: 12px 8px 4px;
+  border-top: 2px solid #8a562680;
+  box-shadow: inset 0 1px 0 #fff0cb99;
+  color: #4a2d12;
+}
+#boats[hidden] {
+  display: none;
+}
+#boats > p {
+  margin: 0 2px 6px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+#boats small {
+  display: block;
+  margin: 0 2px 4px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+#boats button {
+  margin: 6px 0;
+  min-height: 44px;
+  padding: 6px 18px;
+  font-size: 15.5px;
+}
+#boats button:disabled {
+  opacity: 0.5;
 }
 #field {
   position: relative;

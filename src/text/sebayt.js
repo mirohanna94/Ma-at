@@ -175,6 +175,29 @@ export const PAGES = [
     from: [wiki("Story_of_Wenamun", "Story of Wenamun")],
   },
   {
+    id: "cargo-boats",
+    part: "land",
+    t: "Boats, donkeys and wood",
+    opens: /gone down near|build a good boat from|cargo boat/i,
+    wall: "ships-worn2",
+    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis.",
+    guess:
+      "Cedar gives longer and straighter planks than acacia, so it was wanted for the finest boats. How many ordinary cargo boats had any of it in them, nobody can say.",
+    made: "In the game every cargo boat needs cedar and a linen sail, so that you have to trade for one. In truth most were built from the wood at home. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
+    from: [
+      wiki("Baris_(ship)", "Baris (ship)"),
+      wiki("Lateen", "Lateen, the slanted sail"),
+      {
+        t: "Ancient Egypt Online, “Ahmose son of Ebana”",
+        u: "https://ancientegyptonline.co.uk/ahmoseebana/",
+      },
+      {
+        t: "Steve Vinson, “Transportation”, UCLA Encyclopedia of Egyptology",
+        u: "https://escholarship.org/content/qt3xq6b093/qt3xq6b093.pdf",
+      },
+    ],
+  },
+  {
     id: "deben",
     part: "people",
     t: "Paying without coins",
