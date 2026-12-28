@@ -3,6 +3,7 @@ import { childWho } from "../events/events.js";
 import { clamp } from "../lib/maths.js";
 import { note, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { addLove, heirsAlive, writeInBook } from "./family.js";
+import { goOn } from "./follow-ups.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
 import { CHILD_TALK } from "../text/child-talk.js";
@@ -35,27 +36,27 @@ export function nameHeir(child) {
       mood: child2.fav > child.fav + 8 ? "afraid" : "calm",
       text:
         child2.fav > child.fav + 8
-          ? "Then it’s said. But the court already had a favourite, and it wasn’t " +
+          ? "Then it’s been said, and I hope that you’re sure of it, because the court already had its favourite, and it wasn’t " +
             (child.f ? "her" : "him") +
             ". " +
             child2.n +
-            " smiled the whole time. Did you see?"
-          : "Then it’s said. " +
+            " smiled the whole time that you were speaking, and I don’t think that anybody was meant to believe it."
+          : "Then it’s been said. " +
             child2.n +
-            " clapped the loudest. I’ll go and sit with " +
+            " clapped louder than anybody else in the hall. I’ll go and sit with " +
             (child2.f ? "her" : "him") +
-            " tonight.",
+            " tonight, because I don’t think that it was gladness.",
     };
   }
   shiftLoyalty("family", 2);
   return {
     mood: "pleased",
     text:
-      "Then it’s said. " +
+      "Then it’s been said. " +
       (child.f ? "She" : "He") +
       " went very quiet when I told " +
       (child.f ? "her" : "him") +
-      ".",
+      " about it, and then asked me whether you had smiled when you said it.",
   };
 }
 
@@ -70,20 +71,20 @@ export function whoIsFavoured(children) {
           child.n +
           " and " +
           child2.n +
-          ", so they flatter both. It’s exhausting for everyone."
+          ", so they flatter both of them, and both of them have begun to believe it."
         : gap < 24
           ? child.n +
-            ", a little. They laugh faster at " +
+            ", though only by a little. They laugh sooner at " +
             (child.f ? "her" : "his") +
             " jokes than at " +
             child2.n +
-            "’s."
+            "’s, and I’ve seen them look round first to check who made the joke."
           : child.n +
-            ", and it isn’t close. They already stand up when " +
+            ", and nobody at court would tell you otherwise. They stand up already when " +
             (child.f ? "she" : "he") +
-            " walks in. They only stand up for " +
+            " walks in. For " +
             child2.n +
-            " if you’re looking.",
+            " they only do it if you’re there to see it.",
   };
 }
 
@@ -120,7 +121,7 @@ export function talkWithChild(index) {
           },
         },
         {
-          t: "That’s not a hat.",
+          t: "That’s a crown, and it isn’t a hat.",
           f: () => {
             addLove(child, 2);
             return {
@@ -195,6 +196,7 @@ export function talkWithChild(index) {
         return {
           mood: child3.mood,
           text: child3.say,
+          ...(child3.next && { opts: goOn(child, child3.next) }),
         };
       },
     })),

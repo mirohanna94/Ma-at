@@ -4,11 +4,22 @@ import { note, queueScene, recordDeed } from "./chronicle.js";
 import { newDoctor } from "./doctor.js";
 import { FACTION_OF } from "./factions.js";
 import { doDeed, forgetPerson } from "./feelings.js";
-import { nameOfPost, pickCourtName } from "./people-names.js";
+import { rememberSentAway } from "../events/later-court.js";
+import { comeBackLater } from "./later.js";
+import { formerly, nameOfPost, pickCourtName } from "./people-names.js";
 import { pick, randInt, random } from "./random.js";
 import { newScribe } from "./scribe.js";
 import { state } from "./state.js";
-import { CHARACTERS, DEATHS, PARTING } from "../text/characters.js";
+import {
+  ACCUSED,
+  CHARACTERS,
+  CLEARED,
+  DEATHS,
+  HOUSE_SEARCHED,
+  PARDONED,
+  PARTING,
+  WHAT_NOW,
+} from "../text/characters.js";
 import { CITIES } from "../text/cities.js";
 
 export const COURT_LOOKS_BY_POST = {
@@ -135,13 +146,27 @@ export function newNoble(cityIndex) {
   forgetPerson("city" + cityIndex);
 }
 
+// You can ask somebody new about what they've just told you.
+function firstMeeting(kind, goodbye) {
+  const { hello, question, reply } = CHARACTERS[kind];
+  const leave = { t: goodbye, f: () => null };
+  return {
+    mood: "calm",
+    text: hello,
+    opts: [{ t: question, f: () => ({ mood: "calm", text: reply, opts: [leave] }) }, leave],
+  };
+}
+
 function meet(post) {
   const kind = state.pers[post] && state.pers[post].kind;
+  if (kind) {
+    return { who: post, ...firstMeeting(kind, "I’ll judge you by your work.") };
+  }
   return {
     who: post,
     mood: "calm",
-    text: kind ? CHARACTERS[kind].hello : "Pharaoh. I’ll try to be worth the bread.",
-    opts: [{ t: "We’ll see.", f: () => null }],
+    text: "I’ve come as I was asked to, Pharaoh, and I’ll do my best to be worth my bread.",
+    opts: [{ t: "I’ll judge you by your work.", f: () => null }],
   };
 }
 
@@ -177,7 +202,7 @@ export function deathsThisYear() {
     return;
   }
   const { age } = state.pers[post];
-  const name = newHolder(post);
+  const name = formerly(newHolder(post));
   note(name + " the " + JOB_NAMES[post] + " has died, aged " + age + ".", "odd");
   queueScene({
     who: post === "vizier" ? "eyes" : "vizier",
@@ -192,7 +217,7 @@ export function deathsThisYear() {
       ", waiting to be looked at.",
     opts: [
       {
-        t: "Bury " + name + " well. Then send the new one in.",
+        t: "Bury " + name + " as an official should be buried, and then send the new one in.",
         sub: "Costs 1 gold",
         ok: () => state.gold >= 1,
         f: () => {
@@ -202,7 +227,7 @@ export function deathsThisYear() {
         },
       },
       {
-        t: "Send the new one in.",
+        t: "Send the new one in to me.",
         f: () => meet(post),
       },
     ],
@@ -221,7 +246,8 @@ const FATES = {
 };
 
 // Sends somebody away and brings in the next one. `replace` puts the new person in the job.
-function sendAway({ name, fate, guilty, last, replace, next }) {
+function sendAway({ name: nameNow, post, fate, guilty, last, replace, next }) {
+  const name = formerly(nameNow);
   const { did, tags } = FATES[fate];
   if (fate === "execute") {
     recordDeed("kill");
@@ -237,6 +263,7 @@ function sendAway({ name, fate, guilty, last, replace, next }) {
         t: last,
         f: () => {
           replace();
+          rememberSentAway({ name, fate, guilty, post, faction: FACTION_OF[post] });
           doDeed(did + name, guilty ? { ...tags, justice: 1 } : tags);
           note(
             {
@@ -255,42 +282,121 @@ function sendAway({ name, fate, guilty, last, replace, next }) {
 
 const choicesOfFate = (send, stay) => [
   {
-    t: "You’re dismissed. Go home.",
+    t: "You’re dismissed. You may go home.",
     sub: "They stay in Egypt, and so do their friends",
     f: () => send("dismiss"),
   },
-  { t: "Leave Egypt, and don’t come back.", f: () => send("exile") },
-  { t: "Take this one away and end it.", sub: "Death", f: () => send("execute") },
-  { t: "Nothing. Go back to work.", f: stay },
+  { t: "You’re to leave Egypt, and you won’t come back to it.", f: () => send("exile") },
+  { t: "Take this one away to be put to death.", sub: "Death", f: () => send("execute") },
+  { t: "I’ve changed my mind. Go back to your work.", f: stay },
 ];
+
+const FAIRLY_HONEST = 0.5;
+const LETTERS_FOUND = 0.65; // how often a search finds what a plotter has hidden
+
+function searchHouse(post, guilty, faction, fates) {
+  if (guilty && random() < LETTERS_FOUND) {
+    faction.exposed = 1;
+    return { mood: "afraid", text: HOUSE_SEARCHED.found, opts: fates };
+  }
+  doDeed("You had somebody’s house turned out into the street", { justice: -1 });
+  const [dismiss, exile, execute] = fates;
+  return {
+    mood: "hurt",
+    text: HOUSE_SEARCHED.foundNothing,
+    opts: [
+      {
+        t: "Go home. I was wrong to doubt you.",
+        f: () => {
+          comeBackLater("whoAccusedThem", [2, 5], { post, name: nameOfPost(post) });
+          doDeed("You admitted that you had been wrong", { truth: 1, justice: 1 });
+          return { mood: "hurt", text: CLEARED };
+        },
+      },
+      dismiss,
+      exile,
+      execute,
+    ],
+  };
+}
+
+// They can be asked straight out. Honest people who are plotting admit it, and the others don't.
+function accuse(post, fates) {
+  const guilty = guiltyOf(post);
+  const faction = state.fac[FACTION_OF[post]];
+  // The scribe keeps no record of being honest, and is.
+  const { honest } = (post === "doctor" ? state.doc : state.pers[post]) || { honest: 1 };
+  const isHonest = honest >= FAIRLY_HONEST;
+  const decide = {
+    t: "I’ve heard enough.",
+    f: () => ({ mood: "afraid", text: WHAT_NOW, opts: fates }),
+  };
+  if (guilty && isHonest) {
+    return {
+      mood: "hurt",
+      text: ACCUSED.guiltyHonest,
+      opts: [
+        {
+          t: "Tell me who they are, and you can keep your place.",
+          f: () => {
+            faction.plot *= 0.4;
+            comeBackLater("forgivenPlotter", [1, 3], {
+              post,
+              name: nameOfPost(post),
+              faction: FACTION_OF[post],
+            });
+            doDeed("You forgave somebody who told you the truth", { mercy: 2, truth: 1 });
+            return { mood: "afraid", text: PARDONED };
+          },
+        },
+        decide,
+      ],
+    };
+  }
+  return {
+    mood: guilty ? "calm" : "afraid",
+    text: ACCUSED[guilty ? "guiltyLiar" : isHonest ? "innocentHonest" : "innocentLiar"],
+    opts: [{ t: "Have the house searched.", f: () => searchHouse(post, guilty, faction, fates) }, decide],
+  };
+}
 
 // Offered whenever the king talks to somebody who holds a job at court.
 export function sendAwayOption(post) {
   const name = post === "doctor" ? state.doc.n : nameOfPost(post);
+  const send = (fate) =>
+    sendAway({
+      name,
+      post,
+      fate,
+      guilty: guiltyOf(post),
+      last: "Send in the next one.",
+      replace: () => {
+        const faction = state.fac[FACTION_OF[post]];
+        const plot = faction ? faction.plot : 0;
+        newHolder(post);
+        if (faction) {
+          faction.plot = Math.min(60, plot * 0.4 * FATES[fate].plotLeft);
+        }
+      },
+      next: () => meet(post),
+    });
+  const stay = () => ({
+    mood: "hurt",
+    text: "Yes, Pharaoh. I’ll go back to it now. I’d be grateful if nobody heard that we had spoken about this.",
+  });
+  const fates = choicesOfFate(send, stay);
   return {
-    t: "I want somebody else in your place.",
+    t: "I want somebody else to have your place.",
     f: () => ({
       mood: "afraid",
-      text: "In my place, Pharaoh? And where would I be?",
-      opts: choicesOfFate(
-        (fate) =>
-          sendAway({
-            name,
-            fate,
-            guilty: guiltyOf(post),
-            last: "Send in the next one.",
-            replace: () => {
-              const faction = state.fac[FACTION_OF[post]];
-              const plot = faction ? faction.plot : 0;
-              newHolder(post);
-              if (faction) {
-                faction.plot = Math.min(60, plot * 0.4 * FATES[fate].plotLeft);
-              }
-            },
-            next: () => meet(post),
-          }),
-        () => ({ mood: "hurt", text: "Yes, Pharaoh. ... Yes. Thank you." }),
-      ),
+      text: "You want somebody else to have it, Pharaoh? Is there something that I’ve done, or has somebody been speaking to you about me?",
+      opts: [
+        { t: "I’ve heard that you’re working against me.", f: () => accuse(post, fates) },
+        {
+          t: "You’ve done nothing wrong. I’ve decided on it, that’s all.",
+          f: () => ({ mood: "hurt", text: WHAT_NOW, opts: fates }),
+        },
+      ],
     }),
   };
 }
@@ -305,7 +411,7 @@ export function sendNobleAwayOption(cityIndex) {
     f: () => ({
       who,
       mood: "afraid",
-      text: "Somebody else, Pharaoh? I live here.",
+      text: "I was born in this house, Pharaoh, and my father led these people before me. What have I done? And where would you have me go?",
       opts: choicesOfFate(
         (fate) => ({
           who,
@@ -313,7 +419,7 @@ export function sendNobleAwayOption(cityIndex) {
             name,
             fate,
             guilty: false,
-            last: "Who’s next in line?",
+            last: "Who comes after you?",
             replace: () => {
               // A city that was unhappy with its leader is glad to see them go.
               const change = city.folk < 45 ? 12 : -8;
@@ -325,17 +431,15 @@ export function sendNobleAwayOption(cityIndex) {
             },
             next: () => ({
               who,
-              mood: "calm",
-              text: CHARACTERS[city.noble.kind].hello,
-              opts: [{ t: "Back to the boat.", f: () => null }],
+              ...firstMeeting(city.noble.kind, "Go back to the boat."),
             }),
           }),
         }),
         () => ({
           who,
           mood: "hurt",
-          text: "Yes, Pharaoh. ... Yes. Thank you.",
-          opts: [{ t: "Back to the boat.", f: () => null }],
+          text: "Yes, Pharaoh. I won’t forget that you changed your mind. I’d be grateful if the people here didn’t hear of it.",
+          opts: [{ t: "Go back to the boat.", f: () => null }],
         }),
       ),
     }),

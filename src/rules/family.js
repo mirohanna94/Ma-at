@@ -132,13 +132,13 @@ export function refusedWish(child, book, wish) {
       mood: "hurt",
       text:
         HeShe(child) +
-        "’s gone. The bed’s cold and the window’s open. You told " +
+        " has gone. The bed was cold when they went in, and the window was open, so it must have been in the night. You told " +
         himHer(child) +
         " what " +
         heShe(child) +
-        " was born for, and " +
+        " was born for and that there was nothing to be done about it, and so " +
         heShe(child) +
-        " left.",
+        " left us.",
     };
   }
   if (traits[4] <= 1) {
@@ -151,13 +151,19 @@ export function refusedWish(child, book, wish) {
       "Asked to give up the throne. Was refused. Stayed.",
       "Asked to be let go. Was refused. Stayed, and never once made us feel it.",
     );
-    return answer("calm", "All right. I’ll do it. I won’t be happy, but I don’t suppose you are either.");
+    return answer(
+      "calm",
+      "All right, I’ll do it, since you won’t let me go. I won’t be happy in it, but I look at you and I don’t suppose that you are either.",
+    );
   }
   child.forced = 1;
   shiftTraits(child, 0, 1, 1, 1, 1);
   recordDeed("forced");
   writeInBook(child, "Was refused leave to go to " + book + ". Does what is asked and nothing more.");
-  return answer("angry", "Then I’ll sit in it. Don’t ask me to thank you.");
+  return answer(
+    "angry",
+    "Then I’ll sit in it when the time comes, and I’ll do what has to be done. But don’t ask me to thank you for it.",
+  );
 }
 
 export function childDies(child, cause) {
@@ -182,10 +188,12 @@ export function childDies(child, cause) {
   return {
     who: "queen",
     mood: "hurt",
-    text: HeShe(child) + "’s gone. Don’t say anything. Just stand here.",
+    text:
+      HeShe(child) +
+      " is dead. Please don’t say anything to me, because everybody has said something. I only want you to stand here with me.",
     opts: [
       {
-        t: "Stand there.",
+        t: "Stand there with her.",
         f: () => null,
       },
     ],
@@ -204,11 +212,11 @@ export function births() {
         who: "queen",
         mood: "pleased",
         text:
-          "Come and look. " +
+          "Come here and look. " +
           (baby.f ? "She" : "He") +
-          " has got your ears. I’m sorry about that. " +
+          " has got your ears, and I’m sorry about that, but the rest is perfect. The name is " +
           baby.n +
-          ". I’ve already told everybody, so you can’t change it.",
+          ". I’ve already told everybody, so I’m afraid that you can’t change it.",
         opts: [
           {
             t: "Hello, " + baby.n + ".",
@@ -225,10 +233,10 @@ export function births() {
       queueScene({
         who: "queen",
         mood: "hurt",
-        text: "There isn’t going to be a baby. I don’t want to talk about it. I want you to stay here and not talk about it with me.",
+        text: "There isn’t going to be a baby after all. I don’t want to talk about it tonight. I want you to stay here, and not to talk about it either, and not to go away.",
         opts: [
           {
-            t: "Stay.",
+            t: "Stay with her.",
             f: () => {
               shiftLoyalty("family", 14);
               return null;
