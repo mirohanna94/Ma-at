@@ -12,6 +12,12 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - Guilds are expensive in resources. Linen and cedar were named as examples, things you have to trade for.
 - All the guilds get built, not one as a trial. What each one needs is talked through first.
 - Plan it together and ask questions before building.
+- A guild starts when you teach a city's children, bring in a master and pay a large amount of resources. After that it costs
+  a smaller amount every year.
+- Without a guild, a city sends ordinary workers. Skilled units, such as Edfu's spearmen, only come from a guild. A few cities
+  can start the game with one, and Edfu is an example.
+- A guild's people will do other work, and do it well, but they grumble about it. They're proud of their own work.
+- Miners don't need copper tools, because they're the ones who bring the metal in. Good physicians make a sickness kill fewer.
 
 ## How it would fit the game as it is
 
@@ -22,14 +28,18 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 
 ## Proposed, waiting for an answer
 
-- Learning a trade takes two years, with a master lent by a city that has it.
+- Learning a trade takes two years.
+- The price, with scribes as the example: 60 coils of grain, 50 deben of gold and the first papyrus to start, then 15 coils and
+  papyrus each year. A normal flood leaves about 35 coils a season to spend, so starting costs more than half a normal year's
+  spare grain, and the yearly cost is a quarter of it.
 - Both workforces are at full strength for about a year and a half, and the old one is gone two or three years later.
-- When a house runs out of what it needs, it starts to fade.
+- A guild that goes without has a bad season, and then its people start to leave.
 - The last old master can teach another city. After that the skill is gone from Egypt.
+- Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
 
-## To settle first
+## To settle, one at a time
 
-1. Is a guild the same as the crew that a city already sends, or something above it?
-2. Which cities start with a guild, and which start with none?
-3. What does each guild need, and what does it give back?
-4. What happens when a guild doesn't get what it needs: does it stop work, or fade?
+1. Is that price about right?
+2. What happens when a guild isn't paid for?
+3. Which cities start with a guild?
+4. What does each guild need, and what does it give back?
