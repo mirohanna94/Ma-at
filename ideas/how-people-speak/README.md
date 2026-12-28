@@ -62,17 +62,12 @@ should know as well that every cat in the street sits down outside her door at s
 
 Take the manner and never the sentences, since most of the modern translations are under copyright.
 
-## Still to rewrite
+## Where the rewrite stands
 
-Average words a sentence, on 2026-12-28. The lower it is, the choppier.
-
-| Scenes                                               | Files                                                                                                            | Words    |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | -------- |
-| Quarrel, favour, short sacks, will, quiet visits     | `src/matters/`                                                                                                   | 5 to 6   |
-| Plots in the cities                                  | `src/matters/plots-text.js`                                                                                      | 6        |
-| City visits and what cities say                      | `src/events/city-visits.js`, `src/text/cities.js`                                                                | 4.5 to 6 |
-| What people say when their feelings change           | `src/text/feelings.js`, `characters.js`, `staff.js`, `taster.js`                                                 | 5 to 6   |
-| Children, family and the cat                         | `src/events/child-scenes.js`, `src/text/child-talk.js`, `cat.js`, `src/rules/kin.js`, `family.js`, `marriage.js` | 5 to 6   |
-| Audiences and the court                              | `src/events/audiences.js`, `court-events.js`, `night.js`, `journeys.js`                                          | 6        |
-| The doctor, the river, temples, trade, war, advisers | `src/rules/doctor.js`, `river.js`, `temples.js`, `trade.js`, `war.js`, `src/text/advisers.js`                    | 6 to 7   |
-| What you leave behind                                | `src/text/legacy.js`                                                                                             | 6        |
+| Scenes                                                                      | Where                                                                                                                   |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Every matter, the quiet visits and the plots                                | Done, `src/matters/`                                                                                                    |
+| Feelings, staff, taster, cat, children, family, marriage                    | Done in [PR 11](https://github.com/mirohanna94/Ma-at/pull/11)                                                           |
+| The doctor, the river, temples, trade, war, advisers, what you leave behind | Done in [PR 12](https://github.com/mirohanna94/Ma-at/pull/12)                                                           |
+| Audiences and the court                                                     | Being done: `src/events/audiences.js`, `court-events.js`, `night.js`, `journeys.js`, `src/text/gossip.js`, `stories.js` |
+| City visits and what cities say                                             | Being done with the deeper cities                                                                                       |

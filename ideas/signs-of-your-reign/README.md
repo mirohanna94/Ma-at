@@ -1,7 +1,7 @@
 # Signs of your reign
 
-**Status:** the idea is approved. The verdict on the mock-up was “the right idea, but times a million”, so it is being
-built into the game itself across all of Egypt. That version is waiting for a verdict.
+**Status:** the idea is approved. The verdict on the mock-up was “the right idea, but times a million”, so it was
+built into the game itself across all of Egypt, and it is now in the game.
 
 ## In the game
 

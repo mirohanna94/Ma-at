@@ -1,6 +1,6 @@
 # Matters
 
-**Status:** asked for by Yousef, 2026-12-28. The first six kinds, and the plots, are written and tested, and wait for a verdict.
+**Status:** asked for by Yousef, 2026-12-28. Yousef approved the theft ("pretty great"). The other kinds and the plots have been rebuilt the same way, and wait for a verdict.
 
 People bring matters to the pharaoh, at court and in the cities. There should be no end of them, or of how they turn out:
 plots, but also plenty of peacetime, and sometimes just "this one's stealing, get rid of him".
@@ -10,8 +10,8 @@ plots, but also plenty of peacetime, and sometimes just "this one's stealing, ge
 1. **Who and what** are drawn from lists: who came, who it's about, what it's about.
 2. **The truth** is decided in secret. The thief may be greedy, or feeding somebody, or innocent. The person who came to
    tell you may be the thief. The game never says so outright.
-3. **You can go on finding out more.** So far only the theft works this way: each answer opens the next question, and what
-   people say depends on the truth and on what they're like. The other kinds still give one chance, and will be rebuilt.
+3. **You can go on finding out more.** Each answer opens the next question, and what people say depends on the truth. You
+   can bring in the other side, ask the neighbours, send upriver for somebody and wait a month, or decide without asking.
 4. **You decide**, or hand it to one of your officials, or leave it. An official settles it the way their own nature
    likes, and a greedy one may lie to you about what they did.
 5. **It comes back**, often months later, depending on what you decided and what was true.
@@ -42,17 +42,21 @@ or swapping the god's statue. Most months, in most cities, nobody is.
 - **Each place in the city has one witness**, who noticed one of those things. Any three honest witnesses point to one
   person.
 - **Half of the plots have a witness who lies.** Ask why they're telling you, or go back to the same place, and it shows.
-- **You accuse somebody.** Right: put them on trial, send them away, or make them work for you. Wrong: the city thinks
-  less of you, and the guilty one hurries.
-- **Nobody has to look.** After four to nine months the plot goes off by itself.
+- **You accuse somebody.** Right: ask why, and who helped, then put them on trial, send them away, or make them work for
+  you. Wrong: the city thinks less of you, the guilty one hurries, and you can say sorry or keep watching.
+- **Nobody has to look.** After four to nine months the plot goes off by itself, and you choose what to do about it.
 
 The rules are in `src/matters/plots.js`, and the words in `plots-text.js`. A new scheme is one entry in `SCHEMES`.
 
 ## Adding to it
 
 - **A quiet visit:** add one to `small-things.js`. It's a few lines and nothing else needs to change.
-- **A kind:** follow `thief.js` (its words are in `thief-text.js`), and add it to `MADE` in `matters.js`. The tests check that every line has the names it
-  needs, and that every way of settling it has an ending for every truth.
+  An answer can have its own `opts`, and so can an echo, so a visit can go on.
+- **A kind:** follow `quarrel.js`, and add it to `MADE` in `matters.js`. It lists the questions in `asks`: who answers,
+  what they say for each truth, `when` the question can be asked, and `shows` for the ones that bring the truth out.
+  `asking.js` runs it. The tests check that every line has the names it needs, that asking to the end always finds the
+  truth, that advice can be followed, and that every way of settling it has an ending for every truth. The theft came
+  first and has rules of its own (`thief.js`).
 - `{thief}` is a name, `{he:thief}` is "he" or "she", and `{goods}` is one of the parts.
 
 Rules: `src/matters/matters.js`. The month at court and the city stays call it.
