@@ -40,7 +40,7 @@ export const CONFESSIONS = {
   },
   strip: {
     d: "I have not carried off the stones of those who came before.",
-    m: "You pulled down the old king’s temple.",
+    m: "You pulled down the old pharaoh’s temple.",
     w: 1,
   },
   false: {

@@ -1,0 +1,343 @@
+// The people who hold the jobs: what kind of person each one is, growing old, dying, being sent away and replaced.
+import { clamp } from "../lib/maths.js";
+import { note, queueScene, recordDeed } from "./chronicle.js";
+import { newDoctor } from "./doctor.js";
+import { FACTION_OF } from "./factions.js";
+import { doDeed, forgetPerson } from "./feelings.js";
+import { nameOfPost, pickCourtName } from "./people-names.js";
+import { pick, randInt, random } from "./random.js";
+import { newScribe } from "./scribe.js";
+import { state } from "./state.js";
+import { CHARACTERS, DEATHS, PARTING } from "../text/characters.js";
+import { CITIES } from "../text/cities.js";
+
+export const COURT_LOOKS_BY_POST = {
+  priest: {
+    hat: "bald",
+    robe: "#f3ead3",
+  },
+  general: {
+    hat: "libyan",
+    dark: "#8a5330",
+    robe: "#7c3a2a",
+  },
+  governor: {
+    hat: "wig",
+    robe: "#f3ead3",
+  },
+  vizier: {
+    hat: "wig",
+    old: 1,
+    robe: "#e6d3a4",
+  },
+  eyes: {
+    hat: "hood",
+    robe: "#2b2440",
+  },
+};
+
+// The jobs whose holders age here. The scribe and the doctor grow old in their own files.
+export const POSTS = ["priest", "general", "governor", "vizier", "eyes"];
+
+const JOB_NAMES = {
+  priest: "high priest",
+  general: "commander",
+  governor: "governor",
+  vizier: "vizier",
+  eyes: "spy",
+  scribe: "scribe",
+  doctor: "doctor",
+};
+
+const between = ([low, high]) => low + random() * (high - low);
+
+export function rollNature(kind = pick(Object.keys(CHARACTERS))) {
+  const { honest, greed } = CHARACTERS[kind];
+  return { honest: between(honest), greed: between(greed), kind, age: randInt(30, 52) };
+}
+
+// The chance of dying in one year.
+const deathChance = (age) => (age < 45 ? 0.015 : 0.03 + (age - 45) * 0.0075);
+
+// Saves made before people had ages start everyone at 42.
+function yearsTakeTheirToll(person, years) {
+  person.age = person.age || 42;
+  for (let year = 0; year < years; year++) {
+    person.age++;
+    if (random() < deathChance(person.age)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function newHolder(post) {
+  const old = nameOfPost(post);
+  if (post === "scribe") {
+    newScribe();
+  } else if (post === "doctor") {
+    newDoctor(state.doc);
+  } else {
+    state.court[post] = {
+      n: pickCourtName(post),
+      look: {
+        ...COURT_LOOKS_BY_POST[post],
+        skin: pick(["#a8683c", "#8f5630", "#b5774a", "#c08a55"]),
+      },
+    };
+    state.pers[post] = rollNature();
+  }
+  const faction = FACTION_OF[post];
+  if (faction) {
+    // The priests are still the priests, but whoever leads them now starts fresh.
+    const { L: loyalty, plot } = state.fac[faction];
+    Object.assign(state.fac[faction], {
+      L: clamp(randInt(44, 60) + (loyalty - 50) * 0.25, 30, 72),
+      plot: plot * 0.4,
+      clue: 0,
+      exposed: 0,
+      seen: 0,
+    });
+    forgetPerson(faction);
+  }
+  state.seen[post] = 0;
+  return old;
+}
+
+export function newNoble(cityIndex) {
+  const place = CITIES[cityIndex];
+  const city = state.cities[cityIndex];
+  const taken = state.cities.map((other) => other.noble.n);
+  const names = [
+    place.noble.heir,
+    place.noble.rebel,
+    "Pashed",
+    "Userhat the younger",
+    "Nebamun",
+    "Horemheb",
+    "Djedptah",
+    "Iufaa",
+    "Pakhar",
+  ].filter((name) => !taken.includes(name));
+  city.noble = {
+    ...rollNature(),
+    n: pick(names.slice(0, 4)),
+    r: "Leader of " + place.n,
+    look: {
+      hat: pick(["short", "wig", "bald", cityIndex === 0 || cityIndex === 5 ? "libyan" : "short"]),
+      skin: pick(["#a8683c", "#8f5630", "#b5774a", "#7f4a29"]),
+      dark: "#754424",
+      robe: place.flag === "#e9e2cf" ? "#f3ead3" : place.flag,
+    },
+  };
+  city.nob2 = 1;
+  city.rebel = 0;
+  forgetPerson("city" + cityIndex);
+}
+
+function meet(post) {
+  const kind = state.pers[post] && state.pers[post].kind;
+  return {
+    who: post,
+    mood: "calm",
+    text: kind ? CHARACTERS[kind].hello : "Pharaoh. I’ll try to be worth the bread.",
+    opts: [{ t: "We’ll see.", f: () => null }],
+  };
+}
+
+// The years between two reigns. Gives back the jobs that changed hands.
+export function peopleGrowOld(years) {
+  state.cities.forEach((city, index) => {
+    if (!city.dead && yearsTakeTheirToll(city.noble, years)) {
+      newNoble(index);
+    }
+  });
+  return POSTS.filter((post) => {
+    const died = yearsTakeTheirToll(state.pers[post], years);
+    if (died) {
+      newHolder(post);
+    }
+    return died;
+  });
+}
+
+// Each new year. Nobody at court dies in the same year as somebody else, so that each death gets its own scene.
+export function deathsThisYear() {
+  state.cities.forEach((city, index) => {
+    if (!city.dead && city.stage < 2 && yearsTakeTheirToll(city.noble, 1)) {
+      const { n: name } = city.noble;
+      newNoble(index);
+      city.bond = clamp(city.bond * 0.6 + 20, 0, 100);
+      note(name + " of " + CITIES[index].n + " has died. " + city.noble.n + " leads the city now.", "odd");
+    }
+  });
+  const dying = POSTS.filter((post) => yearsTakeTheirToll(state.pers[post], 1));
+  const post = dying.find((item) => !(item === "general" && state.away));
+  if (!post) {
+    return;
+  }
+  const { age } = state.pers[post];
+  const name = newHolder(post);
+  note(name + " the " + JOB_NAMES[post] + " has died, aged " + age + ".", "odd");
+  queueScene({
+    who: post === "vizier" ? "eyes" : "vizier",
+    mood: "hurt",
+    text:
+      name +
+      pick(DEATHS) +
+      " There’s a new " +
+      JOB_NAMES[post] +
+      " outside, " +
+      nameOfPost(post) +
+      ", waiting to be looked at.",
+    opts: [
+      {
+        t: "Bury " + name + " well. Then send the new one in.",
+        sub: "Costs 1 gold",
+        ok: () => state.gold >= 1,
+        f: () => {
+          state.gold -= 1;
+          doDeed("You gave " + name + " a proper burial", { kin: 1, gods: 1 });
+          return meet(post);
+        },
+      },
+      {
+        t: "Send the new one in.",
+        f: () => meet(post),
+      },
+    ],
+  });
+}
+
+function guiltyOf(post) {
+  const faction = FACTION_OF[post];
+  return Boolean(faction && state.fac[faction].plot > 22);
+}
+
+const FATES = {
+  dismiss: { did: "You dismissed ", tags: { justice: -1 }, plotLeft: 1.5 },
+  exile: { did: "You sent away from Egypt ", tags: { justice: -1, mercy: -1 }, plotLeft: 0.5 },
+  execute: { did: "You had put to death ", tags: { justice: -2, mercy: -3 }, plotLeft: 0 },
+};
+
+// Sends somebody away and brings in the next one. `replace` puts the new person in the job.
+function sendAway({ name, fate, guilty, last, replace, next }) {
+  const { did, tags } = FATES[fate];
+  if (fate === "execute") {
+    recordDeed("kill");
+    if (!guilty) {
+      recordDeed("false");
+    }
+  }
+  return {
+    mood: fate === "execute" ? "afraid" : "hurt",
+    text: pick(PARTING[fate]),
+    opts: [
+      {
+        t: last,
+        f: () => {
+          replace();
+          doDeed(did + name, guilty ? { ...tags, justice: 1 } : tags);
+          note(
+            {
+              dismiss: "You dismissed " + name + ".",
+              exile: "You sent " + name + " into exile.",
+              execute: "You had " + name + " put to death.",
+            }[fate],
+            fate === "dismiss" ? "odd" : "bad",
+          );
+          return next();
+        },
+      },
+    ],
+  };
+}
+
+const choicesOfFate = (send, stay) => [
+  {
+    t: "You’re dismissed. Go home.",
+    sub: "They stay in Egypt, and so do their friends",
+    f: () => send("dismiss"),
+  },
+  { t: "Leave Egypt, and don’t come back.", f: () => send("exile") },
+  { t: "Take this one away and end it.", sub: "Death", f: () => send("execute") },
+  { t: "Nothing. Go back to work.", f: stay },
+];
+
+// Offered whenever the king talks to somebody who holds a job at court.
+export function sendAwayOption(post) {
+  const name = post === "doctor" ? state.doc.n : nameOfPost(post);
+  return {
+    t: "I want somebody else in your place.",
+    f: () => ({
+      mood: "afraid",
+      text: "In my place, Pharaoh? And where would I be?",
+      opts: choicesOfFate(
+        (fate) =>
+          sendAway({
+            name,
+            fate,
+            guilty: guiltyOf(post),
+            last: "Send in the next one.",
+            replace: () => {
+              const faction = state.fac[FACTION_OF[post]];
+              const plot = faction ? faction.plot : 0;
+              newHolder(post);
+              if (faction) {
+                faction.plot = Math.min(60, plot * 0.4 * FATES[fate].plotLeft);
+              }
+            },
+            next: () => meet(post),
+          }),
+        () => ({ mood: "hurt", text: "Yes, Pharaoh. ... Yes. Thank you." }),
+      ),
+    }),
+  };
+}
+
+// The same for the leader of a city, on a visit there.
+export function sendNobleAwayOption(cityIndex) {
+  const city = state.cities[cityIndex];
+  const { n: name } = city.noble;
+  const who = "noble" + cityIndex;
+  return {
+    t: "I want somebody else to lead " + CITIES[cityIndex].n + ".",
+    f: () => ({
+      who,
+      mood: "afraid",
+      text: "Somebody else, Pharaoh? I live here.",
+      opts: choicesOfFate(
+        (fate) => ({
+          who,
+          ...sendAway({
+            name,
+            fate,
+            guilty: false,
+            last: "Who’s next in line?",
+            replace: () => {
+              // A city that was unhappy with its leader is glad to see them go.
+              const change = city.folk < 45 ? 12 : -8;
+              newNoble(cityIndex);
+              city.folk = clamp(city.folk + change, 0, 100);
+              city.bond = randInt(44, 56);
+              city.spoil = 0;
+              city.hold = 0;
+            },
+            next: () => ({
+              who,
+              mood: "calm",
+              text: CHARACTERS[city.noble.kind].hello,
+              opts: [{ t: "Back to the boat.", f: () => null }],
+            }),
+          }),
+        }),
+        () => ({
+          who,
+          mood: "hurt",
+          text: "Yes, Pharaoh. ... Yes. Thank you.",
+          opts: [{ t: "Back to the boat.", f: () => null }],
+        }),
+      ),
+    }),
+  };
+}

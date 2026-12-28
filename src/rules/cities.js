@@ -1,5 +1,6 @@
 // The cities: their folk, their bond with the king, giving, revolts and spies.
 import { clamp } from "../lib/maths.js";
+import { rollNature } from "./characters.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { FACTIONS } from "./factions.js";
 import { pick, random } from "./random.js";
@@ -140,6 +141,7 @@ export function replaceNoble(cityIndex, byKing) {
   city.noble = {
     n: city.rebel > 1 ? place.noble.heir : place.noble.rebel,
     r: byKing ? "Leader of " + place.n + ", by your word" : "Leader of " + place.n + ", by the crowd’s word",
+    ...rollNature("fair"),
     greed: 0.15,
     honest: 0.9,
     look: {

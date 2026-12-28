@@ -129,7 +129,7 @@ export function visitDoctor() {
       ? ill.told
         ? "Let me see it again. Sit in the light."
         : "Sit in the light. Breathe. Again. Give me your hand."
-      : "Good. A king who comes before anything hurts. That’s rare.",
+      : "Good. A pharaoh who comes before anything hurts. That’s rare.",
     opts: [],
   };
   const honestGuess =
@@ -163,7 +163,7 @@ export function visitDoctor() {
       king.left += 1;
       state.off = 0;
       shiftLoyalty("family", 8);
-      doc.book.push("Cured the king.");
+      doc.book.push("Cured the pharaoh.");
     };
     answer2.opts.push({
       t: "Do what the books say.",
@@ -208,7 +208,7 @@ export function visitDoctor() {
             },
             {
               t: "No. Keep to the books.",
-              f: () => answer("calm", "Yes, my king. That’s safer. For one of us."),
+              f: () => answer("calm", "Yes, Pharaoh. That’s safer. For one of us."),
             },
           ],
         }),
@@ -273,11 +273,11 @@ export function doctorOnTrial() {
         who: "vizier",
         mood: "angry",
         text:
-          "Before anything else, my king. " +
+          "Before anything else, Pharaoh. " +
           doc.n +
           " went off the books, and your " +
           x +
-          " died under his knife. The law’s clear, and so is the court. They want his head on the wall by evening. They’re all watching to see what sort of king you are.",
+          " died under his knife. The law’s clear, and so is the court. They want his head on the wall by evening. They’re all watching to see what sort of pharaoh you are.",
         opts: [
           {
             t: "Then follow the law.",

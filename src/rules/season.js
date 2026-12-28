@@ -8,10 +8,13 @@ import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
+import { catPassesSeason } from "./cat.js";
+import { deathsThisYear } from "./characters.js";
 import { citiesPassSeason } from "./cities.js";
 import { healthPasses } from "./doctor.js";
 import { FACTIONS } from "./factions.js";
 import { births } from "./family.js";
+import { feelingsPassSeason } from "./feelings.js";
 import { askWhoGoesHungry } from "./hunger.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { inventionsCome } from "./learning.js";
@@ -21,7 +24,9 @@ import { randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
 import { riverPasses, wetQuays } from "./river.js";
 import { sicknessPasses } from "./sickness.js";
+import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
+import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
 import { caravansReturn } from "./trade.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
@@ -55,7 +60,7 @@ export function passSeason() {
     recordDeed("strip");
     shiftLoyalty("priests", -3 * where.old);
     if (state.old <= 0) {
-      note("The old king’s temple is gone. There is a flat place where it was.", "bad");
+      note("The old pharaoh’s temple is gone. There is a flat place where it was.", "bad");
     }
   }
   if (state.site && where.site) {
@@ -148,6 +153,9 @@ export function passSeason() {
     battleOfKush();
   }
   citiesPassSeason(stoneUsed);
+  feelingsPassSeason();
+  tasterPassesSeason();
+  staffPassSeason();
   godsPassSeason();
   caravansReturn();
   inventionsCome();
@@ -189,6 +197,7 @@ export function passSeason() {
         child.fav = clamp(child.fav + randInt(-5, 7), 0, 100);
       }
     });
+    deathsThisYear();
     state.flood = state.next;
     state.next = rollFlood();
     const floodText = FLOOD_TEXT[state.flood];
@@ -249,7 +258,7 @@ export function passSeason() {
   const faction = FACTIONS.filter((faction2) => state.fac[faction2].plot >= 100).sort(
     (faction2, otherFaction) => state.fac[otherFaction].plot - state.fac[faction2].plot,
   )[0];
-  if (faction && !(state.away && state.away.king && random() < 0.4)) {
+  if (faction && !(state.away && state.away.king && random() < 0.4) && !tasterDiesInstead(faction)) {
     palaceAttack(faction);
   } else if (state.king.left <= 0) {
     reignEnds(state.away && state.away.king ? "war" : state.king.ill ? "ill" : "age");
@@ -284,6 +293,7 @@ function seasonHappenings() {
   spiesInFamily();
   lettersArrive();
   sicknessPasses();
+  catPassesSeason();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }

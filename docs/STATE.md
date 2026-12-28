@@ -22,19 +22,43 @@ people's games. Many are short. This is what they mean.
 | `sick`, `know`, `study`           | The plague, what the scholars have found, and what they are working on                       |
 | `caravan`                         | The caravan that is out                                                                      |
 
+A building in `built` has `type`, `at`, `king` and `r` (whose name is on it, and the reign it was built in). These may be
+missing: `cut` if the name on it replaced another, `over` if a later king carved a scene over the first, `restored` if
+its paintings were, and `hacked` if the faces and gold were hacked off. The last three hold `k` which king and `r` in
+which reign. A reign in `ends` also keeps `priests`, their loyalty when it ended, and `king.toldOff` is set once people
+have spoken up about an earlier king's building.
+
 ## The court
 
-| Name                               | Meaning                                                                                                                                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `king`                             | The king (see people below)                                                                                                                                                                      |
-| `fac`                              | The factions: `priests`, `army`, `gov`, `family`. `L` loyalty 0 to 100, `plot` how far a plot has come (100 is an attack), `amb` ambition, `clue` clues given, `seen` seasons since you saw them |
-| `pers`                             | How `honest` and `greed`y each official is, 0 to 1                                                                                                                                               |
-| `court`                            | Officials who replaced the first ones                                                                                                                                                            |
-| `doc`, `scribe`, `consort`, `wife` | The doctor, the scribe, the queen or husband                                                                                                                                                     |
-| `kids`, `heir`, `kin`              | The children, which child is the heir, and other relatives                                                                                                                                       |
-| `aud`, `audM`, `seen`              | Audiences left this season, how many there were, and who has been seen                                                                                                                           |
-| `candor`                           | How safe people feel telling the king the truth                                                                                                                                                  |
-| `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                       |
+| Name                               | Meaning                                                                                                                                                                                                                                          |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `king`                             | The king (see people below)                                                                                                                                                                                                                      |
+| `fac`                              | The factions: `priests`, `army`, `gov`, `family`. `L` loyalty 0 to 100, `plot` how far a plot has come (100 is an attack), `amb` ambition, `clue` clues given, `seen` seasons since you saw them                                                 |
+| `pers`                             | What each official is like: `honest` and `greed`, 0 to 1, `kind` of person (see `src/text/characters.js`) and `age`. `kind` and `age` are missing in older saves. Someone moved in from a city may have `cares` of their own instead of a `kind` |
+| `court`                            | Officials who replaced the first ones                                                                                                                                                                                                            |
+| `taster`, `tasterOffered`          | Who eats the king's food first (`n` name), if anyone, and whether the spy has suggested it this reign                                                                                                                                            |
+| `doc`, `scribe`, `consort`, `wife` | The doctor, the scribe, the queen or husband                                                                                                                                                                                                     |
+| `kids`, `heir`, `kin`              | The children, which child is the heir, and other relatives                                                                                                                                                                                       |
+| `aud`, `audM`, `seen`              | Audiences left this season, how many there were, and who has been seen                                                                                                                                                                           |
+| `barge`                            | 1 while the last of the season is unspent: one more audience or a trip by boat (`src/rules/time.js`)                                                                                                                                             |
+| `staff`                            | The palace `cook`, `barber` and `door`keeper: `n` name, `home` the city their family lives in, `L` how they feel about the king, `asked` the turn they last spoke of home. Missing in older saves                                                |
+| `cat`, `catAsked`                  | The palace cat, if there is one: `n` name, `kid` the id of the child who found it, `age` and `last` the age it lives to, `loves` and `hates` a dish. `catAsked` is whether a child has asked this reign                                          |
+| `candor`                           | How safe people feel telling the king the truth                                                                                                                                                                                                  |
+| `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                                                                       |
+
+## Feelings
+
+`feel` is missing in saves made before it existed, and is emptied when a new reign begins. Loyalty itself is still in
+`fac[..].L`, `cities[i].bond`, `folk` and `you`, and a child's `love`. The rules are in `src/rules/feelings.js`.
+
+| Name    | Meaning                                                                                                                                                                          |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mem`   | What each person remembers: `t` turn, `text` what the king did, `v` how much it still counts, `first` how much it did at first, `why` the thing they cared about, `told`         |
+| `lies`  | The king's lies: `knows` who knows the truth, `tags` how they take it, `found` how it is remembered once it is out, `gained` the loyalty it won from each person who believed it |
+| `spied` | Who the spy has followed: `t` when, `at` roughly how loyal, 0 to 100                                                                                                             |
+
+People are named by faction (`priests`), `folk`, `city3` (its leader) or `kid12` (the child's `id`, not its place in
+the list).
 
 ## War
 
@@ -71,6 +95,7 @@ people's games. Many are short. This is what they mean.
 | `wine`                           | How they are with wine: `drink`, `hate` or nothing                                                                                            |
 | `teeth`, `scar`, `likes`, `duty` | Things that marked them, and that come back later                                                                                             |
 | `left`, `ill`, `oath`, `met`     | King only: seasons to live, illness, the oath, and whether it was kept                                                                        |
+| `lean`                           | King only: how far what he has done pulls each of his five traits. At 2 the trait moves a step (`src/rules/nature.js`)                        |
 
 ## Cities
 
@@ -78,6 +103,7 @@ people's games. Many are short. This is what they mean.
 
 | Name                            | Meaning                                                                       |
 | ------------------------------- | ----------------------------------------------------------------------------- |
+| `noble`                         | The leader: `n` name, and `honest`, `greed`, `kind` and `age` as in `pers`    |
 | `bond`                          | The noble's bond with the king, 0 to 100                                      |
 | `folk`                          | How content the people are                                                    |
 | `you`                           | What the people think of the king                                             |
@@ -90,5 +116,6 @@ people's games. Many are short. This is what they mean.
 ## Words used in scenes
 
 An event or scene has `id`, `w` (how likely), `max` (how often per reign), `ok` (whether it can happen now) and `run`.
-What it gives back has `who`, `mood`, `text` and `opts`. Each option has `t` (what the player reads), `sub` (the small
+Use `doDeed` from `src/rules/feelings.js` in `f` to have everyone react to a choice and remember it. What it gives back
+has `who`, `mood`, `text` and `opts`. Each option has `t` (what the player reads), `sub` (the small
 print), `ok` and `f` (what happens, which gives back the answer).

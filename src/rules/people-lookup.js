@@ -1,10 +1,14 @@
 // Finds a person from their id ("kid2", "noble3", "priest" and so on).
 import { state } from "./state.js";
+import { servantPerson } from "./staff.js";
 import { priestOf } from "./temples.js";
 
 export function findPerson(who) {
   if (who.startsWith("holy")) {
     return priestOf(+who.slice(4));
+  }
+  if (who.startsWith("staff")) {
+    return servantPerson(who);
   }
   if (who.startsWith("kin")) {
     const key = who.slice(3);

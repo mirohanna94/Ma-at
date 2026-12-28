@@ -15,6 +15,7 @@ import { refreshHud, YIELD_GLYPHS } from "./hud.js";
 import { placeTags } from "./map-tags.js";
 import { personFor } from "./people.js";
 import { endReign } from "./reign-end.js";
+import { sailHome } from "./sailing.js";
 import { saveGame } from "./saves.js";
 import { busy, setBusy } from "./session.js";
 import { openSheet } from "./sheets.js";
@@ -115,6 +116,7 @@ export function setUpTurnButtons() {
     setTimeout(
       () => {
         passSeason();
+        const abroad = state.port != null;
         state.port = null;
         if (!(state.away && state.away.king)) {
           followAdvice("vizier");
@@ -126,7 +128,12 @@ export function setUpTurnButtons() {
             element.classList.add(after > before[index] ? "up" : "dn");
           }
         });
-        setTimeout(runQueue, state.q.length ? 700 : 250);
+        // The pharaoh comes home from a city before anything happens at the palace.
+        if (abroad && !(state.away && state.away.king)) {
+          sailHome(runQueue);
+        } else {
+          setTimeout(runQueue, state.q.length ? 700 : 250);
+        }
       },
       resultIndex ? 620 + resultIndex * 130 : 120,
     );
