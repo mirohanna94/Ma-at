@@ -21,9 +21,9 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - Work that a city keeps doing plants the seed for a guild, and so can the pharaoh's own decision.
 - Soldiers can guard a border or raid another land. A guard may seize smugglers' gold or find nothing, and a border that is no
   longer guarded can be attacked.
-- The price is agreed, with scribes as the example: 60 coils of grain, 50 deben of gold and the first papyrus to start, then 15
-  coils and papyrus each year. A normal flood leaves about 105 coils a year to spend, so starting takes more than half of it,
-  and three or four guilds take about half of it every year. An average player should be able to run three or four.
+- Grain shouldn't be the punishing part. These people eat already, and specialists eat only a little more. What the food really
+  costs is that the children study and don't farm. The other resources are what should hurt.
+- An average player should be able to run three or four guilds.
 - How much grain a guild costs depends on the guild.
 
 ## How it would fit the game as it is
@@ -33,12 +33,36 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - Grain, gold, stone, wine and copper are goods in the game. Papyrus, linen, acacia and
   cedar are being built on other branches. Honey and jars don't exist. Weapons exist only as arms for the army.
 
-## What the grain is for
+## What a guild costs (first numbers, not reviewed)
 
-It's pay, not food, and the game should call it pay. Egypt had no coins, so skilled people were paid in grain. It covers the
-master, and the children who learn instead of farming. Three things stay separate: what the towns eat, what a crew costs while
-it's away on an order, and a guild's yearly pay. In the code today (`grainEaten` in `src/rules/work.js`) crews aren't counted
-among the people of the towns, and a crew at home costs nothing, so a yearly pay wouldn't charge for the same people twice.
+Every guild costs the same three things, and then its own goods:
+
+- 50 deben of gold for the master, once. That's most of a year from one crew at the gold mine.
+- 400 sacks a year, as the little more that specialists eat.
+- A smaller harvest in the two years that the children learn, as if one crew were away at sowing and at cutting. That's 4%, or
+  about 900 sacks a year.
+
+| Guild               | Goods to start                               | Goods each year      |
+| ------------------- | -------------------------------------------- | -------------------- |
+| Scribes             | 400 rolls of papyrus                         | 300 rolls            |
+| Builders            | 1,000 blocks                                 | 300 blocks           |
+| Artists             | 50 more deben of gold                        | 20 deben             |
+| Smiths              | 40 bars of copper, 20 logs of acacia         | 20 bars, 10 logs     |
+| Soldiers            | Weapons for 200 men                          | Weapons for 50 men   |
+| Boatmen             | 30 logs, 200 rolls, 20 bolts of linen        | 10 logs, 10 bolts    |
+| Merchants           | 60 bolts of linen, or 200 jars of wine       | 20 bolts, or 50 jars |
+| Keepers of the dead | 60 bolts of linen                            | 30 bolts             |
+| Physicians          | 200 jars of wine                             | 50 jars              |
+| Winemakers          | 20 logs, for frames and the press            | 10 logs              |
+| Canal men           | 20 logs                                      | 10 logs              |
+| Papyrus makers      | Nothing more                                 | Nothing more         |
+| Miners              | Open: bread and water that donkeys carry out | Open                 |
+
+The sizes come from what one good crew makes in a season on the branches: 280 rolls of papyrus, 20 bolts of linen or 30 logs.
+Whether an average player can keep three or four has to be tested with whole games before anybody relies on it.
+
+Nobody is charged twice: in the code today (`grainEaten` in `src/rules/work.js`) crews aren't counted among the people of the
+towns, and a crew at home costs nothing. What a crew eats away on an order stays a separate cost.
 
 ## Proposed, waiting for an answer
 
@@ -51,6 +75,7 @@ among the people of the towns, and a crew at home costs nothing, so a yearly pay
 
 ## To settle, one at a time
 
-1. What happens when a guild isn't paid for?
-2. Which cities start with a guild?
-3. What does each guild need, and what does it give back?
+1. Are the first numbers about right? Scribes are the example.
+2. What happens when a guild isn't paid for?
+3. Which cities start with a guild?
+4. What does each guild need, and what does it give back?
