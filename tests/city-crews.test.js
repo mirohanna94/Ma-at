@@ -259,3 +259,12 @@ test("a city that loves the pharaoh sends a tribute, which is more than its tax"
   assert.match(words, /paid their taxes/);
   assert.match(words, /Edfu sent more than its tax, as a tribute/);
 });
+
+test("a quarrel that has killed somebody waits for the pharaoh, and gets no worse", () => {
+  rivals();
+  now().quarrel.step = 3;
+  now().quarrel.next = 0;
+  assert.equal(quarrelsPassMonth(), false);
+  assert.equal(now().quarrel.step, 3);
+  assert.ok(crewWorth(crewFrom(MEMPHIS)) > 0);
+});
