@@ -1,17 +1,25 @@
-// The pharaoh's cargo boats when they aren't sailing: tied up at Memphis, being built there, or lying on the bottom.
+// Boats that aren't sailing: the pharaoh's cedar boats and the feluccas that can be spared, tied up at Memphis or being built
+// there, and cedar boats that lie on the bottom.
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { boatsKnown, fleet, loadOf, wrecksNow } from "../rules/boats.js";
+import { feluccas, feluccasKnown, needed, spareFeluccas } from "../rules/feluccas.js";
+import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
-import { CEDAR_SIZE } from "./metal-boats.js";
+import { CEDAR_SIZE, lowInTheWater } from "./metal-boats.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawCarrier, landShows, waterTop } from "./river-people.js";
 
 const MEMPHIS = CITY_SPOTS[1];
 const MOORED = { x: MEMPHIS.x + 3.4, apart: 2.5 };
 const YARD = { x: MEMPHIS.x + 6.6, side: MEMPHIS.s };
+// Beside the town as far as the palace quay, and the others on the bank across from it.
+const AT_REST = { x: MEMPHIS.x - 3.2, apart: 1.1, beside: 4 };
+const MOST_AT_REST = 14;
+const FELUCCA_SIZE = 0.3;
+const SMALL_YARD = { x: MEMPHIS.x + 9, side: MEMPHIS.s };
 const STAGES = ["keel", "ribs", "ribs", "hull"];
 
 function tiedUp(time) {
@@ -32,6 +40,59 @@ function tiedUp(time) {
         CEDAR_SIZE,
       );
     });
+}
+
+// What the fishermen can spare lies along the bank when it isn't carrying anything.
+function feluccasAtRest(time) {
+  const away = loadsOnTheRiver()
+    .filter(({ by }) => by === "felucca")
+    .reduce((sum, { metal, n }) => sum + needed(metal, n), 0);
+  const waiting = Math.min(MOST_AT_REST, Math.max(0, spareFeluccas() - away));
+  for (let i = 0; i < waiting; i++) {
+    const across = i >= AT_REST.beside;
+    const x = AT_REST.x + (across ? i - AT_REST.beside + 1 : -i) * AT_REST.apart;
+    const side = across ? -MEMPHIS.s : MEMPHIS.s;
+    if (!landShows(x)) {
+      continue;
+    }
+    const { season } = workAt(x);
+    const bank = season === 0 ? fieldEdge(x) - 0.25 : riverHalfWidth(x) - 0.1;
+    const slope = riverZ(x + 0.1) - riverZ(x - 0.1);
+    putThing(
+      "feluccaTiedUp",
+      x,
+      waterTop() + Math.sin(time * 1.6 + i * 1.3) * 0.012 - lowInTheWater(),
+      riverZ(x) + side * bank,
+      Math.PI / 2 - Math.atan(slope * 5) + Math.sin(i * 7) * 0.12,
+      FELUCCA_SIZE,
+    );
+  }
+}
+
+// Five at once, so there's always one that's only begun and one that's nearly done.
+function buildingFeluccas(time) {
+  const { x, side } = SMALL_YARD;
+  const { month } = workAt(x);
+  for (let i = 0; i < 3; i++) {
+    const hereX = x + i * 0.95;
+    const z = riverZ(hereX) + side * (fieldEdge(hereX) + 0.45);
+    putThing(
+      STAGES[Math.max(0, Math.min(3, month - i))],
+      hereX,
+      groundHeight(hereX, z) + 0.02,
+      z,
+      Math.PI / 2,
+      1.05,
+    );
+    drawAtWork(
+      hereX + 0.1,
+      z + side * 0.35,
+      Math.atan2(0, -side),
+      i % 2 ? "hoe" : "maul",
+      3720 + i,
+      time * 3 + i * 2,
+    );
+  }
 }
 
 function building(time) {
@@ -81,6 +142,12 @@ function wreck({ x, turn }, time) {
 }
 
 export function animateBoatyard(time) {
+  if (feluccasKnown()) {
+    feluccasAtRest(time);
+    if (feluccas().making && landShows(SMALL_YARD.x)) {
+      buildingFeluccas(time);
+    }
+  }
   if (!boatsKnown()) {
     return;
   }

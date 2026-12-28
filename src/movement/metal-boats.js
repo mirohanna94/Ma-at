@@ -10,6 +10,7 @@ import { riverZ, workSpot } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { crewsInShops } from "../rules/city-crews.js";
 import { sankWith } from "../rules/boats.js";
+import { feluccasKnown, needed, needMending } from "../rules/feluccas.js";
 import { copperFound, goalOf, loadsOnTheRiver, metalIn } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { METAL_SHOPS } from "../rules/workshops.js";
@@ -21,6 +22,13 @@ const A_MONTH = 40; // seconds that it takes to drift most of a month's way whil
 export const CEDAR_SIZE = 0.38;
 const FELUCCA = { size: 0.32, deck: 0.4 * 0.32, hold: [-0.55, -0.25, 0.25] };
 const CEDAR = { size: CEDAR_SIZE, deck: CARGO_DECK * CEDAR_SIZE, hold: [-0.35, 0.05, 1.75] };
+const APART = 1.35;
+const MOST_TOGETHER = 4;
+const LOW = 0.07;
+
+// Rotten feluccas take in water, for anybody who looks.
+export const lowInTheWater = () => (feluccasKnown() && needMending() ? LOW : 0);
+
 const CARGO = {
   gold: "goldBar",
   copper: "copperBar",
@@ -46,7 +54,8 @@ function follow(load) {
     };
     boat.x = load.from + (boat.goal - load.from) * ((load.of - load.months) / load.of);
     Object.assign(boat, { amount: load.n, to: load.to });
-    boat.bars = clamp(Math.round(load.n * 1.5), 1, 9);
+    boat.together = load.by === "felucca" ? Math.min(MOST_TOGETHER, needed(load.metal, load.n)) : 1;
+    boat.bars = clamp(Math.round((load.n * 1.5) / Math.sqrt(boat.together)), 1, 9);
     boats.set(load.id, boat);
   }
   if (boat.months !== load.months) {
@@ -76,19 +85,32 @@ export function drawOars({ position, rotation, scale }, time) {
   }
 }
 
-function sail(boat, seconds, time, number) {
+function sail(boat, seconds, time) {
   boat.age += seconds;
   const left = boat.wants - boat.x;
   boat.x += Math.sign(left) * Math.min(Math.abs(left), SPEED * seconds);
   if (!landShows(boat.x)) {
     return;
   }
-  const { x } = boat;
+  // Feluccas sail together, one behind another.
+  for (let i = 0; i < boat.together; i++) {
+    drawBoat(boat, i, time);
+  }
+}
+
+let drawn = 0;
+function drawBoat(boat, place, time) {
+  const number = drawn++;
   const way = Math.sign(boat.goal - boat.from) || 1;
+  const x = boat.x - way * place * APART;
   // Out in the river, but beside the bank where it sets off and where it lands.
   const nearEnd = Math.min(Math.abs(x - boat.from), Math.abs(x - boat.goal));
-  const z = riverZ(x) + 0.55 * riverHalfWidth(x) * (1 - 0.5 * clamp(nearEnd / 3, 0, 1));
-  const y = waterTop() + Math.sin(time * 1.5 + boat.from) * 0.02;
+  const across = (0.55 - (place % 2) * 0.22) * (1 - 0.5 * clamp(nearEnd / 3, 0, 1));
+  const z = riverZ(x) + across * riverHalfWidth(x);
+  const y =
+    waterTop() +
+    Math.sin(time * 1.5 + boat.from + place * 1.7) * 0.02 -
+    (boat.by === "felucca" ? lowInTheWater() : 0);
   const slope = riverZ(x + 0.1) - riverZ(x);
   const { size, deck, hold } = boat.by === "felucca" ? FELUCCA : CEDAR;
   const rowing = boat.by !== "felucca" && way < 0; // the wind comes from the north
@@ -136,7 +158,7 @@ export function animateMetals(seconds, time) {
   const loads = loadsOnTheRiver().filter((load) => load.by !== "donkey");
   loads.forEach(follow);
   hulls.forEach((hull) => (hull.visible = false));
-  let number = 0;
+  drawn = 0;
   for (const [id, boat] of boats) {
     if (sankWith(id)) {
       boats.delete(id); // only the wreck is left, and boatyard.js draws it
@@ -149,7 +171,7 @@ export function animateMetals(seconds, time) {
         continue;
       }
     }
-    sail(boat, seconds, time, number++);
+    sail(boat, seconds, time);
   }
   if (found && state.at.copper) {
     const { x, z } = workSpot("copper");

@@ -1,10 +1,11 @@
-// Who carries goods between towns. A boat takes a month or two. With no boat to send, donkeys take a season.
-// Light things go by felucca, which always comes and never sinks.
-// Boats are built from cedar and linen, and now and then one sinks. What people say about that is in src/events/boats.js.
+// Who carries goods between towns. A boat takes a month or two. With no room on any boat, donkeys take a season.
+// Light things go by felucca if there's room (feluccas.js), and metal goes on the pharaoh's cedar boats first.
+// Those are built from cedar and linen, and now and then one sinks. What people say about that is in src/events/boats.js.
 //
 // metals.js asks carryAway() for every load that sets off, and passes each month's loads through boatsPassMonth().
 import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
 import { note } from "./chronicle.js";
+import { CARRIES, feluccas, feluccasPassMonth, takeAboard } from "./feluccas.js";
 import { pick, randInt, random } from "./random.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
@@ -12,9 +13,10 @@ import { BOAT_NAMES, BOAT_NOTES } from "../text/boats.js";
 import { CITIES } from "../text/cities.js";
 
 export const TO_BUILD = { cedar: 4, linen: 2 };
-const LIGHT = ["papyrus", "linen", "acacia"]; // carried by feluccas, which are everywhere, so the pharaoh never has to think of it
+const FELUCCAS_FIRST = ["papyrus", "linen", "acacia"];
+const HOLDS = 10 * CARRIES; // as much as ten feluccas
 const FAR = 30; // along the map. Further than this takes a month longer
-const FIRST_BOATS = [4, 15]; // how many seasons old the first two are
+const FIRST_BOATS = [18]; // the father's one boat, and how many seasons old it is
 
 const SINKS = 0.018; // for each month that a loaded boat is on the river
 const FLOOD = 1.6; // times that, while the river is high
@@ -54,24 +56,38 @@ export const boatOf = (load) => state.fleet?.boats.find((boat) => boat.id === lo
 export const loadOf = (boat) => loadsNow().find((load) => load.boat === boat.id);
 export const freeBoats = () => fleet().boats.filter((boat) => !loadOf(boat));
 
-// Who takes this amount, how many months they need, and how much of it has to stay behind (nothing, as yet).
+// Who takes this amount, how many months they need, and how much of it is left for somebody else to take.
 export function carryAway(thing, amount, from, to) {
   const far = Math.abs(goalX(to) - from) > FAR ? 1 : 0;
-  if (LIGHT.includes(thing)) {
-    return { by: "felucca", n: amount, left: 0, months: 1 + far };
+  const ways = [byCedarBoat, byFelucca];
+  if (FELUCCAS_FIRST.includes(thing)) {
+    ways.reverse();
   }
-  const [boat] = freeBoats();
-  if (boat) {
-    return { by: "boat", boat: boat.id, n: amount, left: 0, months: 1 + far };
+  for (const way of ways) {
+    const taken = way(thing, amount);
+    if (taken) {
+      return { ...taken, left: Math.round((amount - taken.n) * 10) / 10, months: 1 + far };
+    }
   }
-  if (fleet().walked !== state.turn) {
+  const store = fleet();
+  feluccas().tight = state.turn;
+  if (store.walked !== state.turn) {
     // It is said once, and not again while the donkeys go on walking.
-    if (!(state.turn - fleet().walked <= 1)) {
+    if (!(state.turn - store.walked <= 1)) {
       note(BOAT_NOTES.donkeys.replace("{thing}", thing).replace("{city}", goalName(to)));
     }
-    fleet().walked = state.turn;
+    store.walked = state.turn;
   }
   return { by: "donkey", n: amount, left: 0, months: MONTHS + 1 + far, turn: state.turn };
+}
+
+function byCedarBoat(thing, amount) {
+  const [boat] = freeBoats();
+  return boat && { by: "boat", boat: boat.id, n: Math.min(amount, HOLDS) };
+}
+function byFelucca(thing, amount) {
+  const n = takeAboard(thing, amount);
+  return n && { by: "felucca", n };
 }
 
 // Whether a load that is still on its way will be there before this season's work is done.
@@ -152,7 +168,7 @@ function sink(load, boat) {
 
 // Once a month. Gives back the loads that are still on their way.
 export function boatsPassMonth(loads) {
-  return loads.filter((load) => {
+  return feluccasPassMonth(loads, whereIs).filter((load) => {
     const boat = boatOf(load);
     if (!boat || state.turn < (fleet().calm || 0) || random() >= chanceOfSinking(boat)) {
       return true;

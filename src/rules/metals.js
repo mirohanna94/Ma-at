@@ -122,13 +122,15 @@ export function weaponsAfterBattle(won) {
 export const TO_THE_PALACE = "palace";
 export const goalOf = ({ to }) => (to === TO_THE_PALACE ? PALACE_QUAY_X : CITY_SPOTS[to].x);
 
-// Papyrus sets out from a city, and metal from where the track to its mine reaches the river. By felucca or cargo boat, or
-// by donkey if there's no boat (boats.js). Returns how much was too much to carry.
+// Papyrus sets out from a city, and metal from where the track to its mine reaches the river. What doesn't fit on one boat
+// goes on another, and in the end by donkey (boats.js).
 export function sendLoad(metal, amount, to, fromCity) {
   const from = fromCity === undefined ? LANDINGS[metal] : CITY_SPOTS[fromCity].x;
-  const { left, months, ...carried } = carryAway(metal, round(amount), from, to);
-  metals().loads.push({ id: ++metals().id, metal, to, from, months, of: months, ...carried });
-  return round(left);
+  for (let waiting = round(amount); waiting > 0;) {
+    const { left, months, ...carried } = carryAway(metal, waiting, from, to);
+    metals().loads.push({ id: ++metals().id, metal, to, from, months, of: months, ...carried });
+    waiting = round(left);
+  }
 }
 
 // For metal that comes to a city by itself, such as what divers have brought up. If nobody works it any more, it goes on
@@ -267,12 +269,12 @@ export function metalsPassSeason(dug) {
   sendOnWhatIsLeft(store);
   const gold = share("gold", dug.gold).each;
   for (const city in gold) {
-    bringGold(sendLoad("gold", gold[city], +city)); // what the donkeys can’t carry comes to the palace as it was dug
+    sendLoad("gold", gold[city], +city);
   }
   const copper = share("copper", dug.copper + metals().heap);
   metals().heap = round(copper.left);
   for (const city in copper.each) {
-    metals().heap = round(metals().heap + sendLoad("copper", copper.each[city], +city));
+    sendLoad("copper", copper.each[city], +city);
   }
   if (metals().guard && metals().loads.some((load) => load.to !== TO_THE_PALACE)) {
     state.grain = Math.max(0, state.grain - WAGES);
@@ -334,7 +336,7 @@ function sendOnWhatIsLeft(store) {
       const { each, left } = share("copper", here.copper);
       here.copper = round(left);
       for (const goal in each) {
-        here.copper = round(here.copper + sendLoad("copper", each[goal], +goal, +city));
+        sendLoad("copper", each[goal], +goal, +city);
       }
     }
   }
