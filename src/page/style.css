@@ -3300,12 +3300,10 @@ body::after {
 #court .pp:disabled {
   opacity: 1;
 }
-/* the court, the household and the family each keep together */
+/* a row of people, who share the whole width of the wall */
 .register {
   display: flex;
-  flex-wrap: wrap;
-  flex: 1 0 auto;
-  max-width: 100%;
+  flex: 1 0 100%;
 }
 /* the ground they stand on runs along the whole row */
 .niche {
@@ -3353,29 +3351,6 @@ canvas.signs {
 #court .pp:hover:not(:disabled) .figure {
   transform: scale(1.05);
 }
-.register.family {
-  --tallest: 1.06;
-  justify-content: center;
-}
-#court .family .pp {
-  flex-grow: 0;
-  padding-left: 0;
-  padding-right: 0;
-}
-.family .niche {
-  padding: 0 clamp(4px, 2.4vw, 32px);
-}
-/* bare ground on both sides of the family */
-.register.family::before,
-.register.family::after {
-  content: "";
-  box-sizing: border-box;
-  flex: 1 1 0;
-  height: calc(var(--stand) * var(--tallest) + 3px);
-  margin-top: 8px;
-  border-bottom: 3px solid #6b3f1c;
-  box-shadow: 0 1px 0 #ffe9b8b0;
-}
 #court .pp.ask {
   background: radial-gradient(closest-side, #a3341c80, #a3341c00);
 }
@@ -3389,13 +3364,6 @@ canvas.signs {
   #court.sheet {
     --stand: 104px;
     padding: 12px 10px 12px !important;
-  }
-  .register.family::before,
-  .register.family::after {
-    content: none;
-  }
-  #court .family .pp {
-    flex-grow: 1;
   }
   #court .pp {
     min-width: 64px;
@@ -3416,10 +3384,6 @@ canvas.signs {
     --stand: 68px;
     padding: 8px 14px !important;
     width: min(960px, calc(100vw - 16px));
-  }
-  .register.family::before,
-  .register.family::after {
-    margin-top: 2px;
   }
   #court .pp {
     padding: 2px 0;

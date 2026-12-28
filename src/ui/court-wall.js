@@ -4,6 +4,7 @@ import { make } from "../lib/dom.js";
 import { state } from "../rules/state.js";
 import { carveText } from "./carving.js";
 import { courtPicture } from "./wall-picture.js";
+import { evenRows, mostInARow } from "./wall-rows.js";
 
 const BLUE = [24, 66, 124]; // the royal family, as behind their portraits
 const RED = [140, 38, 20];
@@ -73,16 +74,19 @@ export function carvedPerson(who, label, seen) {
   return { parts, name, colour: who === "queen" || isChild(who) ? BLUE : RED };
 }
 
-// Groups everybody the way a tomb wall would: those who govern, those who serve the palace, and the family.
+// The rows of the wall: those who govern first, then those who serve the palace, and the family last.
+const WALL_ORDER = ["priest", "general", "governor", "vizier", "doctor", "eyes", "scribe", "trader", "queen"];
+
 export function inRegisters(everybody, makeButton) {
-  const registers = [
-    ["court", (who) => ["priest", "general", "governor", "vizier"].includes(who)],
-    ["household", (who) => ["doctor", "eyes", "scribe", "trader"].includes(who)],
-    ["family", (who) => who === "queen" || isChild(who)],
-  ];
-  return registers.map(([name, belongs]) => {
-    const register = make("div", "register " + name);
-    register.append(...everybody.filter(belongs).map(makeButton));
+  const place = (who) => (isChild(who) ? WALL_ORDER.length : WALL_ORDER.indexOf(who));
+  const inOrder = [...everybody].sort((one, other) => place(one) - place(other));
+  return evenRows(inOrder, mostInARow(innerWidth, innerHeight)).map((row) => {
+    const register = make("div", "register");
+    register.append(...row.map(makeButton));
+    const heights = [...register.querySelectorAll(".figure")].map(
+      ({ style }) => style.getPropertyValue("--part") * style.getPropertyValue("--grown"),
+    );
+    register.style.setProperty("--tallest", Math.max(1, ...heights));
     return register;
   });
 }

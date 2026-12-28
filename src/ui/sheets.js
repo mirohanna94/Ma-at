@@ -50,6 +50,12 @@ export function setUpSheets() {
       refreshHud();
     }
   };
+  // Turning the phone changes how many people fit in a row.
+  addEventListener("resize", () => {
+    if (openSheetName === "court") {
+      refreshHud();
+    }
+  });
   byId("s3").onclick = () => {
     if (!busy) {
       sound.start();

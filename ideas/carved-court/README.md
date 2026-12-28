@@ -5,7 +5,8 @@ Asked for on 2026-12-28: the court menu should look like a stone carving, with t
 ## Built on a branch, waiting for a verdict
 
 - The menu is one stone wall, the same stone as the main menu. Everybody stands on a ground line, in rows as in a tomb:
-  those who govern, those who serve the palace, and the family.
+  those who govern first, then those who serve the palace, and the family last. The rows are always even
+  (`src/ui/wall-rows.js`), because a small family alone on the bottom row looked wrong.
 - The figures are real ones from tomb walls, cut out and carved with ordinary image work. The list is in
   `tools/carve-walls/CREDITS.md`. They belong to the office and not to the person, so a new high priest needs no new
   picture.
