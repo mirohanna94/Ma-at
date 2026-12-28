@@ -2,36 +2,43 @@
 // picture is ready to draw, so nobody sees it arrive late.
 import { make } from "../lib/dom.js";
 import { everyWall } from "../text/walls.js";
+import { HALL_PICTURES } from "./weighing-scene.js";
 
 const LONGEST_WAIT = 10000; // after this the page opens without its picture
 
 const pictures = new Map();
 
-function load(name) {
-  if (!pictures.has(name)) {
-    const picture = make("img", "carved");
+function load(file) {
+  if (!pictures.has(file)) {
+    const picture = make("img");
     picture.alt = "";
     const loaded = new Promise((done) => {
       picture.onload = () => done(true);
       picture.onerror = () => {
-        pictures.delete(name); // with no connection, try again next time
+        pictures.delete(file); // with no connection, try again next time
         done(false);
       };
     });
-    picture.src = "walls/" + name + ".webp";
-    pictures.set(name, { picture, loaded });
+    picture.src = file + ".webp";
+    pictures.set(file, { picture, loaded });
   }
-  return pictures.get(name);
+  return pictures.get(file);
 }
 
-// Gives back the picture, fully drawn and ready, or null if there isn't one to show.
+// Gives back the wall, fully drawn and ready, or null if there isn't one to show.
 export async function readyWall(name) {
-  if (!name) {
-    return null;
-  }
-  const { picture, loaded } = load(name);
+  const picture = name ? await ready("walls/" + name) : null;
+  picture?.classList.add("carved");
+  return picture;
+}
+
+// Waits until every picture in the hall of the weighing can be drawn.
+export const readyHall = () => Promise.all(HALL_PICTURES.map((name) => ready("hall/" + name)));
+
+async function ready(file) {
+  const { picture, loaded } = load(file);
   const tooLong = new Promise((done) => setTimeout(done, LONGEST_WAIT, false));
-  const ready = loaded.then((ok) =>
+  const drawn = loaded.then((ok) =>
     ok
       ? picture.decode().then(
           () => true,
@@ -39,12 +46,15 @@ export async function readyWall(name) {
         )
       : false,
   );
-  return (await Promise.race([ready, tooLong])) ? picture : null;
+  return (await Promise.race([drawn, tooLong])) ? picture : null;
 }
 
-// Fetches every wall quietly, one at a time, starting with the temples.
+// Fetches every wall quietly, one at a time, starting with the temples, and then the hall of the weighing.
 export async function loadWallsEarly() {
   for (const name of everyWall()) {
-    await load(name).loaded;
+    await load("walls/" + name).loaded;
+  }
+  for (const name of HALL_PICTURES) {
+    await load("hall/" + name).loaded;
   }
 }

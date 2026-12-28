@@ -9,6 +9,7 @@ import { setUpMapInput } from "./ui/map-input.js";
 import { buildMapTags } from "./ui/map-tags.js";
 import { setUpMenu, setUpNightButton } from "./ui/menu.js";
 import { setUpRefresh } from "./ui/refresh-button.js";
+import { setUpReviewFlags } from "./ui/review-flags.js";
 import { setUpBook } from "./ui/scribe-book.js";
 import { setUpSheets } from "./ui/sheets.js";
 import { setUpStart } from "./ui/start-game.js";
@@ -50,6 +51,7 @@ setUpStart();
 hushWhenHidden();
 watchWindowSize();
 setUpRefresh();
+setUpReviewFlags();
 requestAnimationFrame(loop);
 // Only once the game itself is up, so that the pictures never hold it back.
 addEventListener("load", loadWallsEarly);

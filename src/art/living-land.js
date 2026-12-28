@@ -1,6 +1,7 @@
 // Keeps the farms, houses, stores and ruins on the map in step with what the land remembers.
 // New things rise out of the ground, old ones sink back, and stores fill and empty while you watch.
 import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
+import { dockHeight } from "./city-models.js";
 import { cropSpots, crops } from "./fields.js";
 import { groundHeight } from "./ground.js";
 import { landMarks } from "./land-marks.js";
@@ -10,6 +11,8 @@ import { world } from "./stage.js";
 import { waterClock } from "./water.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
+import { barge } from "../movement/boats.js";
+import { landHasTurned, seasonPace } from "../movement/season-turn.js";
 import { RIVER_END, riverZ, workSpot } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
@@ -315,7 +318,13 @@ function animateBoats(seconds, bargeX) {
       boat.speed = -boat.speed;
     }
     const nearBarge = clamp(1 - Math.abs(boat.x - bargeX) / 3.6, 0, 1);
-    const across = (boat.speed > 0 ? 1 : -1) * (0.66 + nearBarge * 0.3);
+    // Boats keep to their own side, but go round the barge when it is tied up at that bank.
+    const roundBarge = clamp(nearBarge * 3, 0, 1) * clamp(Math.abs(barge.st.d) * 1.6, 0, 1);
+    const across = lerp(
+      (boat.speed > 0 ? 1 : -1) * (0.66 + nearBarge * 0.3),
+      -Math.sign(barge.st.d) * 0.6,
+      roundBarge,
+    );
     const slope = riverZ(boat.x + 0.1) - riverZ(boat.x);
     placeMover(
       sails,
@@ -352,7 +361,14 @@ function animateDonkeys(time) {
     const x = donkey.x + travelled * 2.6;
     const z = riverZ(x) + donkey.side * (fieldEdge(x) + 1.02 + forward * 0.07);
     const slope = riverZ(x + 0.5) - riverZ(x - 0.5);
-    placeMover(herd, x, groundHeight(x, z) + 0.03 + hop, z, 1, -Math.atan2(slope * forward, forward));
+    placeMover(
+      herd,
+      x,
+      Math.max(groundHeight(x, z) + 0.03, dockHeight(x, z)) + hop,
+      z,
+      1,
+      -Math.atan2(slope * forward, forward),
+    );
   });
   herd.mesh.instanceMatrix.needsUpdate = true;
 }
@@ -376,16 +392,22 @@ function animateSmoke(time) {
   smoke.mesh.instanceMatrix.needsUpdate = true;
 }
 
-// Farms grow the same crops at the same pace as the fields.
+// Farms grow the same crops at the same pace as the fields, one stretch of the river at a time.
 const WATERED_COLOURS = ["#8f9a52", "#7fa04c", "#d9b75c"];
 const wateredGoal = new Color();
 
 function growFarmCrops(seconds) {
-  watered.color.lerp(wateredGoal.set(WATERED_COLOURS[state.season]), Math.min(1, seconds * 1.6));
-  const height = Math.max(0.01, crops[1].userData.g || 0);
+  watered.color.lerp(
+    wateredGoal.set(WATERED_COLOURS[state.season]),
+    Math.min(1, seconds * 1.6 * seasonPace()),
+  );
   for (const name in pools) {
     if (pools[name].kind.startsWith("wheat")) {
-      const { mesh } = pools[name];
+      const { mesh, around } = pools[name];
+      if (around && !landHasTurned(around.center.x)) {
+        continue;
+      }
+      const height = Math.max(0.01, crops[1].userData.g || 0);
       mesh.scale.y = height;
       mesh.visible = height > 0.05;
     }

@@ -86,7 +86,11 @@ function drawLimb(person, upper, lower, sideways) {
   put(parts, lower, person, pointAlong(joint, reach, sideways));
 }
 
-export function drawPerson(person, pose, hair) {
+export function drawThing(person, { name, at, direction }) {
+  put(tools, name, person, pointAlong(at, direction, 1));
+}
+
+export function drawPerson(person, pose, hair, headSize = 1) {
   if (!roomForMore()) {
     return;
   }
@@ -100,6 +104,9 @@ export function drawPerson(person, pose, hair) {
   spine.setPosition(hip);
   put(parts, "torso", person, spine);
   headTurn.makeRotationX(pose.nod).setPosition(0, BONES.neckHeight, 0).premultiply(spine);
+  if (headSize !== 1) {
+    headTurn.multiply(result.makeScale(headSize, headSize, headSize));
+  }
   put(parts, "head", person, headTurn);
   if (hair) {
     put(parts, hair, person, headTurn);
@@ -126,7 +133,6 @@ export function drawPerson(person, pose, hair) {
   }
 
   for (let i = 0; i < pose.held; i++) {
-    const { name, at, direction } = pose.things[i];
-    put(tools, name, person, pointAlong(at, direction, 1));
+    drawThing(person, pose.things[i]);
   }
 }
