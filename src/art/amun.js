@@ -10,7 +10,7 @@ const MIDDLE = 1.75;
 const CLEAN = new Color("#ffffff");
 const IN_THE_FOLDS = new Color("#6b3a10");
 
-// The body and the head apart, because the head can be knocked off. Both stand on top of the plinth.
+// The body, the head, and the broken neck that shows once the head is gone. He stands on top of the plinth.
 export function amunShapes() {
   const packed = new Uint16Array(decodeBytes(AMUN_MODEL.p).buffer);
   const normals = new Int8Array(decodeBytes(AMUN_MODEL.n).buffer);
@@ -37,7 +37,16 @@ export function amunShapes() {
     shape.setIndex(new BufferAttribute(corners.slice(from, to), 1));
     return shape;
   };
-  return { body: part(0, AMUN_MODEL.head), head: part(AMUN_MODEL.head) };
+  return {
+    body: part(0, AMUN_MODEL.broken),
+    neck: part(AMUN_MODEL.broken, AMUN_MODEL.head),
+    head: part(AMUN_MODEL.head),
+  };
+}
+
+// Gold over pale stone, like the big statues of the time. The stone shows where he has been hacked.
+export function brokenStoneLook() {
+  return material("#efe0c2");
 }
 
 export function amunLook() {

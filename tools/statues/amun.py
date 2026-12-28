@@ -470,6 +470,26 @@ def things_in_his_hands(clay):
     clay.ball((1.84, 5.92, 0.87), 0.15, 0.02)
 
 
+# Where somebody has hacked at his neck: how high the stone still stands there. Each blow left a face of its own.
+def hacked_height(x, z):
+    dice = np.random.default_rng(7)
+    near, height = None, None
+    for _ in range(15):
+        cx, cz = dice.uniform(-0.85, 0.85), dice.uniform(-0.95, 0.75)
+        top, tilt_x, tilt_z = dice.uniform(14.3, 14.8), dice.uniform(-0.9, 0.9), dice.uniform(-0.9, 0.9)
+        far = (x - cx) ** 2 + (z - cz) ** 2
+        plane = top + tilt_x * (x - cx) + tilt_z * (z - cz)
+        height = plane if near is None else np.where(far < near, plane, height)
+        near = far if near is None else np.minimum(near, far)
+    # It was struck mostly from his left, and two blows went deep.
+    height = height - 0.28 * x
+    for (ax, az), (bx, bz), deep in (((0.2, 1.0), (1.3, -0.5), 0.55), ((-1.2, 0.1), (0.1, 0.9), 0.4)):
+        length = np.hypot(bx - ax, bz - az)
+        off = np.abs((x - ax) * (bz - az) - (z - az) * (bx - ax)) / length
+        height = height - np.maximum(0, deep - off * 1.7)
+    return np.clip(height, 13.92, 15.0)
+
+
 # The god in three lumps, so that his face gets the finest clay: (clay, how many triangles it may have).
 def sculpt():
     figure = Clay((-3.1, -0.12, -2.0), (3.1, 15.2, 5.2), 0.03)
@@ -480,12 +500,23 @@ def sculpt():
     things_in_his_hands(figure)
     cut, x, y, z = figure.part(figure.low, (figure.high[0], 0.3, figure.high[2]))
     figure.d[cut] = np.maximum(figure.d[cut], -y)
+    # Under the head there is a broken neck, which only shows once the head is gone.
+    whole = figure.d.copy()
+    cut, x, y, z = figure.part((-1.5, 13.7, -1.6), (1.5, 15.2, 1.3))
+    figure.d[cut] = np.maximum(figure.d[cut], (y - hacked_height(x, z)) * 0.7)
     face = Clay((-1.3, 13.1, -1.2), (1.3, 17.0, 2.1), 0.016)
     head(face)
     beard(face)
+    # The head comes with a thin skin of neck and shoulder, which hides the break while he is whole.
+    skin = Clay(face.low, face.high, face.step)
+    body(skin)
+    cut, x, y, z = skin.part(skin.low, skin.high)
+    # It thins out to nothing across his collar, so that no edge shows while he is whole.
+    thickness = 0.014 - 0.03 * np.clip((13.93 - y) / 0.09, 0, 1)
+    face.d = np.minimum(face.d, np.maximum(skin.d - thickness, 13.84 - y))
     crown = Clay((-1.6, 14.4, -2.1), (1.6, 22.3, 1.4), 0.025)
     crown_and_plumes(crown)
-    return [(figure, 9000), (face, 6500), (crown, 4500)]
+    return [(figure, 10500), (face, 7500), (crown, 4500)], whole
 
 
 # Turns the clay into a mesh light enough for a phone, which still catches the light like the fine one.
@@ -532,6 +563,16 @@ def cast(clay, triangles):
     return table[:, :3], table[:, 3:6] / lengths, table[:, 6], faces.reshape(-1, 3)
 
 
+# Puts the triangles on the broken stone last, and says where they start. They lie inside what was once the whole god.
+def broken_last(mesh, clay, whole):
+    from scipy.ndimage import map_coordinates
+
+    points, normals, shade, faces = mesh
+    middles = (points[faces].mean(1) - clay.low) / clay.step
+    broken = (map_coordinates(whole, middles.T, order=1) < -0.035) & (points[faces].mean(1)[:, 1] > 13.7)
+    return (points, normals, shade, np.concatenate([faces[~broken], faces[broken]])), int((~broken).sum())
+
+
 # Several meshes as one.
 def together(meshes):
     before = np.cumsum([0] + [len(mesh[0]) for mesh in meshes])
@@ -539,7 +580,7 @@ def together(meshes):
     return *columns, np.concatenate([mesh[3] + start for mesh, start in zip(meshes, before)])
 
 
-def pack(points, normals, shade, faces, head, path):
+def pack(points, normals, shade, faces, broken, head, path):
     low, size = points.min(0), (points.max(0) - points.min(0)).max() / 65535
     assert len(points) < 65536
     text = lambda array: base64.b64encode(array.tobytes()).decode()
@@ -552,6 +593,7 @@ def pack(points, normals, shade, faces, head, path):
         f'  i: "{text(faces.astype("<u2"))}",\n'
         f"  lo: [{', '.join(f'{v:.4f}' for v in low)}],\n"
         f"  s: {size:.8f},\n"
+        f"  // Where the broken neck starts in the list of triangles.\n  broken: {broken * 3},\n"
         f"  // Where the head starts in the list of triangles, so that it can be knocked off.\n  head: {head * 3},\n"
         "};\n"
     )
@@ -559,5 +601,7 @@ def pack(points, normals, shade, faces, head, path):
 
 
 if __name__ == "__main__":
-    lumps = [cast(*lump) for lump in sculpt()]
-    pack(*together(lumps), len(lumps[0][3]), Path(__file__).parents[2] / "src/assets/amun-model.js")
+    clays, whole = sculpt()
+    lumps = [cast(*clay) for clay in clays]
+    lumps[0], broken = broken_last(lumps[0], clays[0][0], whole)
+    pack(*together(lumps), broken, len(lumps[0][3]), Path(__file__).parents[2] / "src/assets/amun-model.js")

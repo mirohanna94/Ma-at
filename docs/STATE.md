@@ -152,6 +152,7 @@ the list).
 | `taught`                              | Weeks spent with its children: `trade`, `scribes`                                                    |
 | `solved`, `solvedYear`, `solvedReign` | Which of its problems you have heard, the year of the last one, and the reign of the last of its own |
 | `hold`, `feasts`, `statue`            | Whether the noble is keeping back tax, feasts given, and a statue of the king                        |
+| `statue.cut`, `statue.crowd`          | The head is off, and it was a crowd that took it. `crowd` is missing when an heir's men did it       |
 | `water`, `dry`, `dead`, `moved`       | A city whose river is leaving                                                                        |
 | `empty`                               | An empty city whose last person came to live at the palace                                           |
 

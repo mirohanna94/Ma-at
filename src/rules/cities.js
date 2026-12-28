@@ -6,6 +6,7 @@ import { peopleDie, someDead } from "./deaths.js";
 import { FACTIONS } from "./factions.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
+import { askAboutStatue, crowdBreaksStatue } from "./statue-damage.js";
 import { fitWorkers } from "./work.js";
 import { CITIES, CITY_LINES } from "../text/cities.js";
 
@@ -183,8 +184,10 @@ export function cityRevolts(cityIndex) {
       (worse ? " They hate you too." : ""),
     "bad",
   );
+  const statueBroken = worse && crowdBreaksStatue(cityIndex);
   queueScene({
     kind: "revolt",
+    asks: statueBroken ? [askAboutStatue(cityIndex)] : [],
     who: "noble" + cityIndex,
     mood: worse ? "angry" : "calm",
     text: worse
