@@ -2,6 +2,7 @@
 // They are drawn afresh in every frame, so that they can move, grow and be used up.
 import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
 import { cone, dome } from "./round-shapes.js";
@@ -41,6 +42,7 @@ const keel = () => [
 
 // Every entry: the parts of the model, and whether it throws a shadow.
 const BUILDERS = {
+  ...JOB_MODELS,
   // One pass of the plough, a unit long.
   furrow: { parts: () => [box(1, 0.05, 0.046, BLACK_LAND, 0, 0, 0)], flat: true },
   stubble: {
@@ -354,7 +356,19 @@ const BUILDERS = {
 };
 
 // Things that src/art/land-models.js has already made.
-const BORROWED = ["cow", "goat", "donkey", "boat", "canoe", "smoke", "wheatGreen", "wheatRipe", "stall"];
+const BORROWED = [
+  "cow",
+  "goat",
+  "donkey",
+  "boat",
+  "canoe",
+  "smoke",
+  "wheatGreen",
+  "wheatRipe",
+  "stall",
+  "wineJar",
+  "graniteBlock",
+];
 
 const pools = {};
 const place = new Object3D();

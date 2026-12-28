@@ -427,23 +427,10 @@ function markMineTrack(size, leftAlone) {
   }
 }
 
-function markVines(land) {
+// The vines themselves change from month to month: see src/movement/jobs/vineyard.js.
+function markVines() {
   const size = craftSize("vines");
-  const { idle } = land.crafts.vines;
   const { x, z } = workSpot("vines");
-  for (let i = 0; i < size * 3; i++) {
-    const kind = idle > 7 ? "deadVineRow" : "vineRow";
-    const column = i % 3;
-    mark(
-      "vine" + i,
-      kind,
-      x + [0, 2.95, -2.95][column],
-      z + 2.35 + Math.floor(i / 3) * 0.6 - (column ? 1.7 : 0),
-    );
-  }
-  if (size >= 3) {
-    mark("winePress", "winePress", x + 2.4, z - 0.1);
-  }
   if (size >= 2) {
     mark("vineHouse", "houseAwning", x - 2.5, z - 0.1);
   }
@@ -649,7 +636,7 @@ export function landMarks() {
   markMine(land, "mine");
   markMine(land, "copper");
   markDesert(mark);
-  markVines(land);
+  markVines();
   markOvens();
   markBarracks();
   markCamps();

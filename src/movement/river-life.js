@@ -8,6 +8,7 @@ import { animateCaravans } from "./caravans.js";
 import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { animateDesertPlaces } from "./desert-life.js";
 import { animateFestivals } from "./festivals.js";
+import { animateJobs } from "./jobs/all-jobs.js";
 import { animateMetals } from "./metal-boats.js";
 import { animateSky } from "./sky.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
@@ -41,6 +42,7 @@ export function animateRiverLife(seconds, time) {
   passRiverTime(seconds);
   startRiverPeople(seconds);
   startThings();
+  animateJobs(time);
   animatePlots(time, busy);
   animateBanks(time, busy);
   animateFishingBoats(time, busy);

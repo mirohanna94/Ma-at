@@ -294,6 +294,25 @@ const jobs = {
     handA.set(-0.15 + swing, 0.8, 0.04);
     handB.set(0.15 + swing, 0.8, 0.04);
   },
+  // Draws an arrow back to the ear and lets go.
+  draw(time) {
+    const share = (((time / 6.28) % 1) + 1) % 1;
+    const back = share < 0.7 ? smooth(share / 0.6) : 0;
+    brace(0.1);
+    pose.twist = -0.5;
+    handA.set(-0.03, 0.55, 0.27);
+    handB.set(0.05, 0.56, lerp(0.22, 0.02, back));
+    hold("bow", handA.x, handA.y, handA.z, 0, 1, 0);
+  },
+  // Both arms held out, begging somebody to stop.
+  plead(time) {
+    const shake = Math.sin(time * 1.4);
+    brace(0.04);
+    pose.bend = 0.16 + Math.max(0, shake) * 0.12;
+    pose.nod = -0.25;
+    handA.set(-0.12, 0.5 + shake * 0.03, 0.2);
+    handB.set(0.12, 0.5 - shake * 0.02, 0.21);
+  },
   protest(time) {
     const shake = Math.sin(time * 5);
     brace(0.05);
