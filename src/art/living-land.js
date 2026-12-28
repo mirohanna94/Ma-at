@@ -1,7 +1,6 @@
 // Keeps the farms, houses, stores and ruins on the map in step with what the land remembers.
 // New things rise out of the ground, old ones sink back, and stores fill and empty while you watch.
 import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
-import { dockHeight } from "./city-models.js";
 import { cropSpots, crops } from "./fields.js";
 import { groundHeight } from "./ground.js";
 import { landMarks } from "./land-marks.js";
@@ -14,8 +13,7 @@ import { clamp, lerp } from "../lib/maths.js";
 import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
 import { barge } from "../movement/boats.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
-import { RIVER_END, riverZ, workSpot } from "../map/geography.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
@@ -259,9 +257,8 @@ function animateGrowth(seconds, bargeX) {
   }
 }
 
-// What moves: boats, donkeys on the road and smoke from the villages. There is more of it the more you have built.
+// What moves: boats and smoke from the villages. There is more of it the more you have built.
 let boats = [];
-let donkeys = [];
 let fires = [];
 export let farmsLived = [];
 
@@ -283,17 +280,6 @@ function countLife(land) {
     boats.push({ x: -20 + ((i * 37) % 108), speed: (i % 2 ? 1 : -1) * (0.35 + unevenness(i, 5) * 0.4) });
   }
   boats.length = trade;
-  const walked = lived.filter((spot) => spot.row === 0 && spot.size >= 1);
-  donkeys = walked
-    .filter((spot, index) => index % 2 === 0)
-    .map((spot, index) => ({ ...spot, pace: 0.7 + (index % 5) * 0.1 }));
-  const gold = land.crafts.mine;
-  if (gold.work && gold.idle < 3) {
-    const mine = workSpot("mine");
-    for (let i = 0; i < 5; i++) {
-      donkeys.push({ x: mine.x - 0.9, road: mine, pace: 1, start: i });
-    }
-  }
   const hearths = livingSettlements().flatMap((id) =>
     SETTLEMENT_SPOTS[id].houses.slice(0, settlements()[id].size).filter((house, index) => index % 6 === 1),
   );
@@ -347,41 +333,6 @@ function animateBoats(seconds, bargeX) {
   sails.mesh.instanceMatrix.needsUpdate = true;
 }
 
-function animateDonkeys(time) {
-  const herd = startMovers("walking", "donkey", 72);
-  donkeys.slice(0, 72).forEach((donkey, index) => {
-    const phase = time * 0.12 * donkey.pace + index * 1.7 + (donkey.start ?? 0) * 1.26;
-    const travelled = Math.sin(phase);
-    const forward = Math.cos(phase) > 0 ? 1 : -1;
-    const hop = Math.abs(Math.sin(time * 5 + index)) * 0.012;
-    if (donkey.road) {
-      const from = riverZ(donkey.x) + riverHalfWidth(donkey.x) + 0.7;
-      const z = lerp(from, donkey.road.z + 0.6, (travelled + 1) / 2);
-      placeMover(
-        herd,
-        donkey.x + forward * 0.1,
-        groundHeight(donkey.x, z) + 0.06 + hop,
-        z,
-        1,
-        forward > 0 ? -Math.PI / 2 : Math.PI / 2,
-      );
-      return;
-    }
-    const x = donkey.x + travelled * 2.6;
-    const z = riverZ(x) + donkey.side * (fieldEdge(x) + 1.02 + forward * 0.07);
-    const slope = riverZ(x + 0.5) - riverZ(x - 0.5);
-    placeMover(
-      herd,
-      x,
-      Math.max(groundHeight(x, z) + 0.03, dockHeight(x, z)) + hop,
-      z,
-      1,
-      -Math.atan2(slope * forward, forward),
-    );
-  });
-  herd.mesh.instanceMatrix.needsUpdate = true;
-}
-
 function animateSmoke(time) {
   const smoke = startMovers("village smoke", "smoke", 160);
   fires.forEach((fire, index) => {
@@ -430,7 +381,6 @@ export function animateLand(seconds, bargeX) {
   const time = waterClock.value;
   animateGrowth(seconds, bargeX);
   animateBoats(seconds, bargeX);
-  animateDonkeys(time);
   animateSmoke(time);
   growFarmCrops(seconds);
 }

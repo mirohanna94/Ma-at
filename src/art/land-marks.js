@@ -7,6 +7,7 @@ import { siteSpot } from "./spots.js";
 import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { plotOf } from "../map/river-life-spots.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { state } from "../rules/state.js";
@@ -34,7 +35,7 @@ const FARM_HOUSES = [
 ];
 const COMMON_HOUSES = ["houseLow", "houseAwning", "houseLow", "houseTall"];
 
-function markFarm(name, spot, age, idle) {
+function markFarm(name, spot, age, idle, hasPlot) {
   const { x, z, side, row } = spot;
   const size = farmSize(age);
   const decay = farmDecay(idle);
@@ -100,7 +101,8 @@ function markFarm(name, spot, age, idle) {
     for (let i = 0; i < 8; i++) {
       const cropX = x + ((i % 4) - 1.5) * 0.46;
       const cropZ = riverZ(cropX) + side * (riverHalfWidth(cropX) + 0.62 + (Math.floor(i / 4) + 0.2) * 0.52);
-      if (row === 0 && !plantedAlready(x)) {
+      // While a strip is worked, src/movement/river-fields.js shows it furrow by furrow.
+      if (row === 0 && !plantedAlready(x) && !(hasPlot && !decay)) {
         markCrop(name + "crop" + i, cropX, cropZ, decay, unevenness(i, x), 0.62);
       }
     }
@@ -130,7 +132,7 @@ function markFarms(land) {
     age.forEach((seasons, index) => {
       const spot = FARM_SPOTS[field][index];
       if (spot && !townStandsOn(spot.x, spot.z)) {
-        markFarm(field + index + ".", spot, seasons, idle[index]);
+        markFarm(field + index + ".", spot, seasons, idle[index], Boolean(plotOf(field, index)));
         if (idle[index] < 6 && spot.row <= 0) {
           const roadZ = riverZ(spot.x) + spot.side * (fieldEdge(spot.x) + 1.02);
           mark("road" + field + index, "road", spot.x, roadZ, 1, roadTurn(spot.x));

@@ -4,6 +4,7 @@ import { buildCities } from "./city-models.js";
 import { buildFields } from "./fields.js";
 import { buildDesertEdge, buildGround } from "./ground.js";
 import { buildLivingLand } from "./living-land.js";
+import { buildRiverLife } from "./river-life-models.js";
 import { makeRoomForMonuments } from "./monuments.js";
 import { buildOldTemple } from "./old-temple.js";
 import { buildPalace, buildPalaceQuay } from "./palace.js";
@@ -43,4 +44,5 @@ export function buildWorld() {
   buildBoats();
   buildFerries();
   buildLivingLand();
+  buildRiverLife();
 }
