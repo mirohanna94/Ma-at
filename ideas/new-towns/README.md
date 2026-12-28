@@ -1,6 +1,6 @@
 # New towns
 
-**Status:** asked for by Yousef on 2026-12-28 and built. Waiting for a verdict on the look, the pace and the words.
+**Status:** asked for by Yousef, and in the game since 2026-12-28. Which towns, the pace and the words are Claude's picks.
 
 ![Eight towns on the map](map.jpg)
 

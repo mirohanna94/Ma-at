@@ -5,7 +5,7 @@ and milling about throughout the seasons. Interacting with the environment, chan
 of donkeys leave a mine as the month turns, never a constant line, the same for every city, and a desert that looks
 lived in.
 
-Built, and waiting for a verdict. What people do, and how much of it, was Claude's pick.
+In the game since 28 December 2026. What people do, and how much of it, was Claude's pick.
 
 ![Flood](flood.jpg) ![Sowing](sowing.jpg) ![Harvest](harvest.jpg)
 
