@@ -1,64 +1,69 @@
-// The last of a season goes to one more audience or a trip by boat, never both.
+// A season is four months, each spent at court, with the workers or in a city.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { beforeEach, test } from "node:test";
+import { visit } from "../src/events/audiences.js";
+import { visitCity } from "../src/events/city-visits.js";
+import { newGame } from "../src/rules/new-game.js";
+import { standWith } from "../src/rules/stand.js";
+import { state } from "../src/rules/state.js";
+import { boatReady, canSailTo, monthNow, monthsLeft, monthsNextSeason } from "../src/rules/time.js";
 
-const { newGame } = await import("../src/rules/new-game.js");
-const { visit } = await import("../src/events/audiences.js");
-const { visitCity } = await import("../src/events/city-visits.js");
-const { standWith } = await import("../src/rules/stand.js");
-const { audiencesLeft, boatReady, lastAudience } = await import("../src/rules/time.js");
-const now = async () => (await import("../src/rules/state.js")).state;
-
-async function start() {
+beforeEach(() => {
   newGame();
-  const game = await now();
-  game.aud = 3;
-  game.barge = 1;
-  return game;
-}
-
-test("a fourth audience keeps the boat at home", async () => {
-  await start();
-  for (const who of ["priest", "general", "governor"]) {
-    assert.ok(visit(who));
-  }
-  assert.ok(lastAudience());
-  assert.ok(boatReady());
-  assert.ok(visit("queen"));
-  assert.equal(boatReady(), false);
-  assert.equal(visitCity(1), null);
-  assert.equal(visit("eyes"), null);
+  state.aud = 4;
+  state.barge = 1;
 });
 
-test("sailing leaves three audiences, before or after", async () => {
-  await start();
+test("four months can be spent on any mix of court and cities", () => {
+  assert.equal(monthNow(), 1);
   assert.ok(visit("priest"));
   assert.ok(visitCity(1));
-  assert.equal(audiencesLeft(), 2);
+  assert.ok(visitCity(6));
+  assert.equal(monthNow(), 4);
   assert.ok(visit("general"));
-  assert.ok(visit("governor"));
-  assert.equal(visit("queen"), null);
+  assert.equal(monthsLeft(), 0);
+  assert.equal(visit("governor"), null);
+  assert.equal(visitCity(2), null);
 });
 
-test("a day with the workers can be the last thing", async () => {
-  const game = await start();
-  game.aud = 0;
+test("a city is visited once a season", () => {
+  assert.ok(visitCity(1));
+  assert.equal(canSailTo(1), false);
+  assert.equal(visitCity(1), null);
+  assert.equal(monthsLeft(), 3);
+});
+
+test("time with the workers takes a month", () => {
   assert.ok(standWith("delta"));
-  assert.equal(boatReady(), false);
+  assert.equal(monthsLeft(), 3);
 });
 
-test("giving a whole season leaves no time to sail", async () => {
-  await start();
+test("giving a whole season leaves no time for anything", () => {
   visit("general")
     .opts.find((option) => option.sub === "All your time this season")
     .f();
-  assert.equal(audiencesLeft(), 0);
+  assert.equal(monthsLeft(), 0);
   assert.equal(boatReady(), false);
 });
 
-test("a pharaoh at war has no time at all", async () => {
-  const game = await start();
-  game.away = { king: 1, t: 2 };
-  assert.equal(audiencesLeft(), 0);
+test("a resting pharaoh can hold court but not sail", () => {
+  state.barge = 0;
+  assert.equal(boatReady(), false);
+  assert.ok(visit("queen"));
+});
+
+test("an old or ill pharaoh has fewer months, and never fewer than two", () => {
+  state.king.ill = null;
+  state.king.age = 30;
+  assert.equal(monthsNextSeason(), 4);
+  state.king.age = 65;
+  assert.equal(monthsNextSeason(), 3);
+  Object.assign(state, { tired: 1, grief: 3 });
+  assert.equal(monthsNextSeason(), 2);
+});
+
+test("a pharaoh at war has no time at all", () => {
+  state.away = { king: 1, t: 2 };
+  assert.equal(monthsLeft(), 0);
   assert.equal(boatReady(), false);
 });

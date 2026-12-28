@@ -161,7 +161,7 @@ export function wineAndVineyards() {
       opts: [
         {
           t: "Pour it out. All of it.",
-          sub: "Costs all your wine. You’ll have fewer audiences for two seasons",
+          sub: "Costs all your wine. You’ll have a month less for two seasons",
           f: () => {
             state.wine = 0;
             king.drying = 2;
