@@ -47,7 +47,7 @@ export const CREW_TRADES = {
     {
       n: "canal builders",
       best: ["canals"],
-      good: ["vines"],
+      good: ["vines", "wood"],
       home: { grain: 1 },
       homeNote:
         "They have some of the widest farmland in Egypt, so at home they grow something in every season",
@@ -133,7 +133,7 @@ export const CREW_TRADES = {
     {
       n: "coppersmiths",
       best: ["barracks", "smithy"],
-      good: ["mine", "copper", "refine"],
+      good: ["mine", "copper", "refine", "wood"],
       home: { gold: 0.2 },
       homeNote: "At home they dig in the hills east of the town, where there’s a little gold",
       find: {
@@ -190,6 +190,7 @@ export const FOREMAN_SAYS = {
       "They’re {trade}, Pharaoh, and none of us has ever made papyrus. I’m told that the reeds have to be cut green and pressed the same day, so we’ll try it. I’d ask your scribes to be patient with us, because the first sheets are going to have holes in them.",
     looms:
       "They’re {trade}, Pharaoh, and most of them have never sat at a loom. My wife has, and she laughed when I told her. We’ll make you something that covers a man, and in a few years it may even be something that he’d choose to wear.",
+    wood: "They’re {trade}, Pharaoh, and you want them to cut acacia. It’s all thorns, and it’s harder than the axe is. We’ll manage. But I’d like you to know that when we come back, nobody will want to sit next to us.",
     mine: "My people have never lived without the river beside them, Pharaoh. They’re {trade}. They’ll go, because you’ve asked them to, but I’d like you to know what it is that you’ve asked.",
   },
   unhappy:

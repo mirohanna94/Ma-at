@@ -21,7 +21,13 @@ const A_MONTH = 40; // seconds that it takes to drift most of a month's way whil
 export const CEDAR_SIZE = 0.38;
 const FELUCCA = { size: 0.32, deck: 0.4 * 0.32, hold: [-0.55, -0.25, 0.25] };
 const CEDAR = { size: CEDAR_SIZE, deck: CARGO_DECK * CEDAR_SIZE, hold: [-0.35, 0.05, 1.75] };
-const CARGO = { gold: "goldBar", copper: "copperBar", papyrus: "papyrusRolls", linen: "linenBale" };
+const CARGO = {
+  gold: "goldBar",
+  copper: "copperBar",
+  papyrus: "papyrusRolls",
+  linen: "linenBale",
+  acacia: "acaciaLogs",
+};
 
 let boats = new Map(); // load id → { x, goal, from, metal, bars, age, months }
 let game = null;

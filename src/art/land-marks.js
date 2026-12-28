@@ -3,6 +3,7 @@
 // what is new, what changed and what is gone.
 import { cityModels } from "./city-models.js";
 import { groundHeight } from "./ground.js";
+import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
@@ -699,6 +700,7 @@ export function landMarks() {
   markMine(land, "mine");
   markMine(land, "copper");
   markDesert(mark);
+  markWoods(mark);
   markVines(land);
   markOvens();
   markBarracks();

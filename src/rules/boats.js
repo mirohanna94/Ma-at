@@ -12,7 +12,7 @@ import { BOAT_NAMES, BOAT_NOTES } from "../text/boats.js";
 import { CITIES } from "../text/cities.js";
 
 export const TO_BUILD = { cedar: 4, linen: 2 };
-const LIGHT = ["papyrus", "linen"]; // carried by feluccas, which are everywhere, so the pharaoh never has to think of it
+const LIGHT = ["papyrus", "linen", "acacia"]; // carried by feluccas, which are everywhere, so the pharaoh never has to think of it
 const FAR = 30; // along the map. Further than this takes a month longer
 const FIRST_BOATS = [4, 15]; // how many seasons old the first two are
 

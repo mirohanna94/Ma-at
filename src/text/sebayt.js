@@ -208,6 +208,35 @@ export const PAGES = [
     from: [wiki("Deben_(unit)", "Deben")],
   },
   {
+    id: "acacia",
+    part: "people",
+    t: "Was it all desert?",
+    opens: /\b(acacias?|woodcutters?)\b/i,
+    real: "Egypt had trees, but no forests. Acacia, tamarisk and sycamore fig grew on the raised banks beside the river, and acacia and tamarisk grew where the dry valleys come out of the desert. We know it from old roots, and from the charcoal in people’s fires. The wood was short and very hard, and it was used for boats, coffins, furniture, tools and fires. An official called Weni had a cargo boat of acacia built in seventeen days. The vizier was the one who sent people out to cut trees. At Timna, in what is now southern Israel, copper furnaces burned up the acacia and broom around them in about the time of this game, and that may be why the work there stopped.",
+    guess:
+      "Most of what we know about where the trees grew comes from about two thousand years before this game, when more rain fell. How much was still standing is a guess, and so is where.",
+    made: "The four woods in the game are in places that we chose. We’ve found no sign that anybody planted acacia for its timber, so the groves are ours, and so are the six years that they take, the shepherd, the boy with the goats, and the amounts. Real trees were cut wherever they stood, by people from the villages around.",
+    from: [
+      {
+        t: "Karl Butzer, on people and landscape in early Egypt, 1959",
+        u: "https://sites.utexas.edu/butzer/files/2017/07/Butzer-1959-HumanEcologyEgypt.pdf",
+      },
+      {
+        t: "Charcoal from Adaïma and Elkab, Journal of Archaeological Science",
+        u: "https://www.sciencedirect.com/science/article/abs/pii/S0305440304001530",
+      },
+      {
+        t: "UCL, Digital Egypt, “Duties of the Vizier”",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt/administration/dutiesviziertrans.html",
+      },
+      { t: "The life of Weni, translated", u: "https://www.ganino.com/anteanus/autobiography_weni" },
+      {
+        t: "The fuel of the copper furnaces at Timna, Scientific Reports",
+        u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9492654/",
+      },
+    ],
+  },
+  {
     id: "linen",
     part: "people",
     t: "Linen and the people who wove it",

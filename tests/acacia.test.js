@@ -1,0 +1,202 @@
+// Acacia: woods that are cut, seed themselves and are planted, furnaces that burn the wood, and the scenes that follow.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+let dice = 5;
+Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
+
+const { newGame } = await import("../src/rules/new-game.js");
+const { beginTowns } = await import("../src/rules/towns.js");
+const { sendCrew } = await import("../src/rules/orders.js");
+const { cityCrews } = await import("../src/rules/city-crews.js");
+const { metalsMove, metalsPassSeason, receive, shopWillMake } = await import("../src/rules/metals.js");
+const acacia = await import("../src/rules/acacia.js");
+const { acaciaPassesSeason } = await import("../src/rules/acacia-season.js");
+const { TREES, WOOD_CITIES, WOODS } = await import("../src/map/wood-spots.js");
+const scenes = await import("../src/events/acacia.js");
+const { chance, laterPassesMonth } = await import("../src/rules/later.js");
+const { findPerson } = await import("../src/rules/people-lookup.js");
+const { inUnits } = await import("../src/text/amounts.js");
+const { passSeason } = await import("../src/rules/season.js");
+const { matterStore } = await import("../src/matters/tools.js");
+await import("../src/events/coming-back.js");
+const stateModule = await import("../src/rules/state.js");
+const now = () => stateModule.state;
+chance.begins = chance.goesOn = 1;
+
+const [BUBASTIS, MEMPHIS, HERAKLEOPOLIS] = [0, 1, 2];
+const EDFU = 7;
+const WILD = (TREES * 3) / 4;
+const crewFrom = (city) => cityCrews().find((crew) => crew.city === city);
+function start() {
+  newGame();
+  beginTowns();
+  cityCrews();
+  Object.assign(now(), { q: [], grain: 100, gold: 6, dust: 0, log: [], linen: 5, acacia: 0 });
+}
+const months = (count) => Array.from({ length: count }, metalsMove);
+
+test("each wood has all of its trees, and none of them shares a place", () => {
+  for (const city of WOOD_CITIES) {
+    assert.equal(WOODS[city].length, TREES, String(city));
+    for (const [i, tree] of WOODS[city].entries()) {
+      const others = WOODS[city].slice(i + 1);
+      assert.ok(others.every((other) => Math.hypot(other.x - tree.x, other.z - tree.z) > 0.5));
+    }
+  }
+});
+
+test("a crew cuts outside its own city, or at the nearest wood", () => {
+  start();
+  assert.equal(acacia.woodOf(crewFrom(HERAKLEOPOLIS)), HERAKLEOPOLIS);
+  assert.equal(acacia.woodOf(crewFrom(MEMPHIS)), BUBASTIS);
+});
+
+test("cutting everything leaves stumps, and the logs come to the palace", () => {
+  start();
+  sendCrew(crewFrom(HERAKLEOPOLIS), "wood");
+  acaciaPassesSeason();
+  assert.equal(acacia.stumpsAt(HERAKLEOPOLIS), TREES / 4 + 3);
+  assert.equal(acacia.grownAt(EDFU), WILD);
+  const [load] = acacia.acaciaOnTheWay();
+  assert.deepEqual([load.to, load.n, load.by], ["palace", 3, "felucca"]);
+  months(4);
+  assert.equal(now().acacia, 3);
+});
+
+test("a wood that is only thinned can be cut for ever, and one that is cleared doesn't come back", () => {
+  for (const [how, left] of [
+    ["few", 1],
+    ["all", 0],
+  ]) {
+    start();
+    sendCrew(crewFrom(HERAKLEOPOLIS), "wood");
+    acacia.cutTheWoods(how);
+    for (let season = 0; season < 60; season++) {
+      now().turn++;
+      now().q = [];
+      acaciaPassesSeason();
+      acacia.cutTheWoods(how);
+    }
+    assert.equal(Math.min(1, acacia.woodWork(crewFrom(HERAKLEOPOLIS)).cut), left, how);
+  }
+});
+
+test("a planted grove can be cut six years later", () => {
+  start();
+  Object.assign(acacia.woods(), { goats: 1 });
+  acacia.woods().trees[EDFU].fill(0);
+  acacia.cutTheWoods("plant");
+  sendCrew(crewFrom(EDFU), "wood");
+  acaciaPassesSeason();
+  assert.equal(acacia.youngAt(EDFU), 4);
+  sendCrew(crewFrom(EDFU), null);
+  for (let season = 0; season < acacia.GROWN - 1; season++) {
+    assert.equal(acacia.grownAt(EDFU), 0);
+    acaciaPassesSeason();
+  }
+  assert.equal(acacia.grownAt(EDFU), 4);
+});
+
+test("a furnace with acacia gets more out of the same gold, as the wall said it would", () => {
+  const goldFrom = (burns) => {
+    start();
+    now().acacia = 3;
+    acacia.feedTheFurnaces(burns);
+    const crew = crewFrom(MEMPHIS);
+    sendCrew(crew, "refine");
+    receive("gold", 4, MEMPHIS);
+    const said = shopWillMake("refine");
+    const before = now().gold + now().dust;
+    metalsPassSeason({ gold: 0, copper: 0 });
+    assert.ok(Math.abs(now().gold + now().dust - before - said) < 0.01);
+    return said;
+  };
+  const plain = goldFrom(false);
+  assert.equal(now().acacia, 3);
+  assert.ok(goldFrom(true) > plain * 1.1);
+  assert.equal(now().acacia, 1);
+});
+
+test("older saves, and games where nobody cuts, go on as before", () => {
+  start();
+  delete now().woods;
+  delete now().acacia;
+  now().season = 0;
+  passSeason();
+  assert.equal(now().woods, undefined);
+  assert.equal(acacia.grownAt(EDFU), WILD);
+});
+
+const planted = () => {
+  acacia.woods().trees[EDFU].fill(0, 0, 9);
+  acacia.woods().trees[EDFU].fill(4, 0, 6);
+};
+const SCENES = {
+  first: () => scenes.firstLogs(EDFU, acacia.cutTheWoods),
+  furnace: () => scenes.furnaceMaster(MEMPHIS),
+  tree: () => scenes.treeOfOfferings(EDFU),
+  last: () => scenes.lastTrees(EDFU),
+  goats: () => (planted(), scenes.goatsInTheGrove(EDFU)),
+  heir: () => scenes.plantedBefore(EDFU),
+};
+
+// Plays the scene, and whatever comes back from it later.
+function follow(begin, path, check) {
+  start();
+  dice = 77;
+  now().acacia = 5;
+  let steps = 0;
+  let scene = begin();
+  let open = null;
+  const visit = () => {
+    check(scene);
+    scene.asks?.forEach((ask) => check({ who: scene.who, ...ask }));
+    while (scene?.opts) {
+      if (steps === path.length) {
+        open = scene.opts.length;
+        return;
+      }
+      scene = scene.opts[path[steps++]].f();
+      if (scene) {
+        check(scene);
+      }
+    }
+  };
+  visit();
+  for (let month = 0; month < 12 && open === null; month++) {
+    now().q = [];
+    matterStore().month++;
+    laterPassesMonth(false);
+    if (now().q.length) {
+      scene = now().q[0];
+      visit();
+    }
+  }
+  return open;
+}
+
+test("every way through every scene about acacia can be played, months later too", () => {
+  const seen = new Set();
+  const check = ({ who, text, opts = [] }) => {
+    for (const words of [text, ...opts.flatMap(({ t, sub }) => [t, sub || ""])]) {
+      assert.doesNotMatch(words, /\{|undefined|NaN/);
+      assert.doesNotMatch(inUnits(words), /\d (grain|gold|linen|acacia)/);
+    }
+    assert.ok(who === "scribe" || who === "vizier" || findPerson(who), who);
+    seen.add(text.slice(0, 60));
+  };
+  for (const begin of Object.values(SCENES)) {
+    const paths = [[]];
+    while (paths.length) {
+      const path = paths.pop();
+      const open = follow(begin, path, check);
+      if (open && path.length < 6) {
+        for (let i = 0; i < open; i++) {
+          paths.push([...path, i]);
+        }
+      }
+    }
+  }
+  assert.ok(seen.size >= 60, String(seen.size));
+});

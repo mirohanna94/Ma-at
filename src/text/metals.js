@@ -4,6 +4,7 @@ export const SHOP_WORK = {
   smithy: "Make weapons",
   scrolls: "Make papyrus",
   looms: "Weave linen",
+  wood: "Cut and plant acacia",
 };
 
 // The part of the workers' wall for people who work at one trade in their own city.
@@ -56,6 +57,11 @@ export const CRAFT_SKILL = {
     other: "They’re still learning to weave, so the thread keeps breaking.",
     good: "They know how to weave good linen.",
     best: "Nobody in Egypt weaves better linen.",
+  },
+  wood: {
+    other: "They’re still learning to cut acacia, and it takes them a week to get through one tree.",
+    good: "They know how to bring a tree down where they want it.",
+    best: "Nobody in Egypt cuts acacia better.",
   },
 };
 export const CRAFTSMEN = { refine: "goldsmiths", smithy: "coppersmiths" };
@@ -180,4 +186,5 @@ export const CITY_WORKS = {
   smithy: "Some of its people make weapons for your army.",
   scrolls: "Some of its people make papyrus for your scribes.",
   looms: "Some of its people weave linen for the palace.",
+  wood: "Some of its people cut and plant acacia.",
 };

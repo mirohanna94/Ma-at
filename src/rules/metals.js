@@ -13,6 +13,8 @@ import { withQuestions } from "./questions.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
+import { acaciaArrives, BURNS, burnForOneCrew, furnacesFed, HOTTER } from "./acacia.js";
+import { ACACIA_NOTES } from "../text/acacia.js";
 import { linenArrives } from "./linen.js";
 import { papyrusArrives, storesAreCounted } from "./papyrus.js";
 import { METAL_SHOPS as SHOPS, practise, shopSkill } from "./workshops.js";
@@ -80,8 +82,23 @@ export function shopMakes(crew, seasonIsOver) {
   const shared = (metalIn(crew.city, metal) + coming) / sameShop(crew);
   const used = Math.min(shared, (CAN_WORK[metal] * crew.men) / FULL_CREW);
   const skill = shopSkill(crew, crew.place);
-  return { used: round(used), made: metal === "gold" ? round(used * REFINED[skill]) : round(used), skill };
+  return { used: round(used), made: round(used * (metal === "gold" ? REFINED[skill] : 1)), skill };
 }
+
+// Each furnace that has acacia to burn gets more out of the same bars. The first ones at work are the first to get it.
+export function shopWillMake(shop) {
+  let fed = furnacesFed();
+  let total = 0;
+  for (const other in SHOPS) {
+    for (const crew of workersOf(SHOPS[other])) {
+      const { used, made } = shopMakes(crew);
+      const more = used >= 0.1 && fed-- > 0 ? round(made * HOTTER) : made;
+      total += other === shop ? more : 0;
+    }
+  }
+  return round(total);
+}
+
 // Two crews of one city share what comes there.
 const sameShop = (crew) =>
   crewsOf(crew.place).filter((other) => other.city === crew.city && other.id >= crew.id).length;
@@ -161,6 +178,10 @@ function arrives(load) {
   }
   if (load.metal === "linen") {
     linenArrives(load);
+    return;
+  }
+  if (load.metal === "acacia") {
+    acaciaArrives(load);
     return;
   }
   const store = (metals().store[load.to] ??= { gold: 0, copper: 0 });
@@ -262,9 +283,15 @@ export function metalsPassSeason(dug) {
 }
 
 function workMetal(crew, shop, metal, store, arms) {
-  const { used, made, skill } = shopMakes(crew, true);
+  const { used, made: plain, skill } = shopMakes(crew, true);
   if (used < 0.1) {
     return; // nothing to practise on
+  }
+  const hot = furnacesFed() > 0;
+  const made = hot ? round(plain * HOTTER) : plain;
+  if (hot) {
+    burnForOneCrew();
+    note(fill(ACACIA_NOTES.hotter, { city: cityName(crew), acacia: BURNS }), "good");
   }
   store[crew.city][metal] = round(store[crew.city][metal] - used);
   const facts = { city: cityName(crew), craftsmen: CRAFTSMEN[shop] };

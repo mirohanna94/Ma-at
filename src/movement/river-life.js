@@ -15,6 +15,7 @@ import { animateFestivals } from "./festivals.js";
 import { animateMetals } from "./metal-boats.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { animateLinen } from "./linen-makers.js";
+import { animateWoodcutters, woodcuttersStandOn } from "./woodcutters.js";
 import { animatePapyrus } from "./papyrus-makers.js";
 import { animateSky } from "./sky.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
@@ -50,13 +51,15 @@ export function animateRiverLife(seconds, time) {
   startThings();
   animatePapyrus(time);
   animateLinen(time);
+  animateWoodcutters(time);
   animatePlots(time, busy);
   animateBanks(time, busy);
   animateFishingBoats(time, busy);
   const taken = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
   const dangers = dangerousPlaces();
-  const keptClear = ({ x, side }) =>
+  const keptClear = ({ x, z, side }) =>
     bankWorkStandsOn(x, side) ||
+    woodcuttersStandOn(x, z) ||
     dangers.some((danger) => Math.abs(danger - x) < DANGER) ||
     taken.some(({ at }) => SITE_SPOTS[at].s === side && Math.abs(SITE_SPOTS[at].x - x) < 3.2);
   animateYards(time, busy, keptClear);

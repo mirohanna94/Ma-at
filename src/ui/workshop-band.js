@@ -1,4 +1,4 @@
-// The specialists' part of the workers' wall: crews who refine gold, make weapons, make papyrus or weave in their own city. They stay there
+// The specialists' part of the workers' wall: crews who refine gold, make weapons, make papyrus, weave or cut acacia in their own city. They stay there
 // until the pharaoh takes them out, so they are kept apart from the season's orders.
 import { byId, make } from "../lib/dom.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
@@ -9,9 +9,22 @@ import {
   loadsOnTheRiver,
   metalIn,
   qualityOf,
-  shopMakes,
+  shopWillMake,
   weapons,
 } from "../rules/metals.js";
+import {
+  acaciaOnTheWay,
+  BURNS,
+  cutTheWoods,
+  feedTheFurnaces,
+  furnacesBurnIt,
+  grownAt,
+  HOW,
+  howWoodsAreCut,
+  stumpsAt,
+  woodOf,
+  woodWork,
+} from "../rules/acacia.js";
 import {
   lessFlax,
   linenGoesTo,
@@ -24,6 +37,7 @@ import { papyrusMade, papyrusOnTheWay, seasonsOfPapyrus } from "../rules/papyrus
 import { state } from "../rules/state.js";
 import { isShop, SHOPS, shopSkill } from "../rules/workshops.js";
 import { amountOf, unitOf } from "../text/amounts.js";
+import { ACACIA_SHOP } from "../text/acacia.js";
 import { LINEN_SHOP } from "../text/linen.js";
 import { PAPYRUS_SHOP } from "../text/papyrus.js";
 import { sound } from "../sound/music.js";
@@ -37,19 +51,33 @@ export const shopsNow = () =>
   Object.keys(SHOPS).filter((shop) => shop !== "smithy" || copperFound() || crewsOf(shop).length);
 
 // `pocket` draws one place with its banners, as for every other job.
+let afterChoice = () => {};
+
 export function showWorkshops(pocket, carved) {
   const band = byId("workshops");
   band.hidden = !!state.childhood;
   if (band.hidden) {
     return;
   }
+  // Once the orders are carved, the banners stay as they are, and only the words around them change.
+  afterChoice = () => {
+    if (!carved) {
+      showWorkshops(pocket, carved);
+      return;
+    }
+    band.querySelectorAll(".wall-choice").forEach((row, i) => row.replaceWith(choicesNow()[i]));
+    for (const box of band.querySelectorAll(".pocket")) {
+      box.querySelectorAll(":scope > small:not(.price)").forEach((line) => line.remove());
+      box.append(...shopLines(box.dataset.place));
+    }
+  };
   const words = make("p");
   words.append(make("b", "", WORDS.title), ". ", carved ? "" : WORDS.about);
   const shops = make("div", "shops");
   shops.append(...shopsNow().map((shop) => pocket(shop)));
   // Once the orders are carved, only the shops with somebody in them are left.
   band.classList.toggle("nobody", carved && !shopsNow().some((shop) => crewsOf(shop).length));
-  band.replaceChildren(words, shops, ...(crewsOf("looms").length ? [whoTheLinenIsFor()] : []));
+  band.replaceChildren(words, shops, ...choicesNow());
 }
 
 // Where the metal is, and what will come of it.
@@ -59,6 +87,9 @@ export function shopLines(shop) {
   }
   if (shop === "looms") {
     return linenLines();
+  }
+  if (shop === "wood") {
+    return acaciaLines();
   }
   const metal = SHOPS[shop];
   const crews = crewsOf(shop);
@@ -89,7 +120,7 @@ export function shopLines(shop) {
       lines.push(line(`${name}: ${fill(WORDS.nothing, { metal }).toLowerCase()}`));
     }
   }
-  const made = crews.reduce((sum, crew) => sum + shopMakes(crew).made, 0);
+  const made = shopWillMake(shop);
   if (made) {
     lines.push(
       line(metal === "gold" ? `+${inBars(metal, made)}` : `+weapons for ${inHundreds(made)} men`, "gain"),
@@ -131,21 +162,69 @@ function linenLines() {
   ];
 }
 
-// Three carved choices. It holds until the pharaoh changes it.
-function whoTheLinenIsFor() {
-  const row = make("div", "linen-for");
-  row.append(make("p", "", LINEN_SHOP.whoFor));
-  for (const goal of WHO_IT_IS_FOR) {
-    const [name, about] = LINEN_SHOP.goes[goal];
+function acaciaLines() {
+  const line = (text, kind = "") => make("small", kind, text);
+  const crews = crewsOf("wood");
+  const work = crews.map(woodWork);
+  const total = (what) => work.reduce((sum, one) => sum + one[what], 0);
+  const woodsNow = [...new Set(crews.map(woodOf))];
+  return [
+    ...(crews.length ? [] : [line(ACACIA_SHOP.empty)]),
+    ...(state.acacia ? [line(fill(ACACIA_SHOP.have, { things: inBars("acacia", state.acacia) }))] : []),
+    ...acaciaOnTheWay().map((load) =>
+      line(fill(ACACIA_SHOP.coming, { things: inBars("acacia", load.n), when: WHEN[load.months] })),
+    ),
+    ...woodsNow.map((city) =>
+      grownAt(city)
+        ? line(fill(ACACIA_SHOP.left, { wood: cityName({ city }), trees: grownAt(city) * 10 }))
+        : line(fill(ACACIA_SHOP.none, { wood: cityName({ city }) }), "cost"),
+    ),
+    ...(total("cut")
+      ? [line(fill(ACACIA_SHOP.gain, { things: inBars("acacia", total("cut")) }), "gain")]
+      : []),
+    ...(howWoodsAreCut() === "plant" ? woodsNow.filter((city) => !stumpsAt(city)) : []).map((city) =>
+      line(fill(ACACIA_SHOP.full, { wood: cityName({ city }) })),
+    ),
+    ...(total("planted") ? [line(fill(ACACIA_SHOP.planting, { trees: total("planted") * 10 }), "gain")] : []),
+  ];
+}
+
+const choicesNow = () => [
+  ...(crewsOf("looms").length ? [whoTheLinenIsFor()] : []),
+  ...(crewsOf("wood").length ? [howTheWoodsAreCut()] : []),
+  ...((state.acacia || furnacesBurnIt()) && [...crewsOf("refine"), ...crewsOf("smithy")].length
+    ? [whatTheFurnacesBurn()]
+    : []),
+];
+
+const whoTheLinenIsFor = () =>
+  carvedChoice(LINEN_SHOP.whoFor, WHO_IT_IS_FOR, LINEN_SHOP.goes, linenGoesTo, sendLinenTo);
+const howTheWoodsAreCut = () =>
+  carvedChoice(ACACIA_SHOP.how, HOW, ACACIA_SHOP.ways, howWoodsAreCut, cutTheWoods);
+const whatTheFurnacesBurn = () =>
+  carvedChoice(
+    ACACIA_SHOP.furnaces,
+    ["no", "yes"],
+    ACACIA_SHOP.fires,
+    () => (furnacesBurnIt() ? "yes" : "no"),
+    (answer) => feedTheFurnaces(answer === "yes"),
+  );
+
+// A row of carved choices. What is chosen holds until the pharaoh changes it.
+function carvedChoice(question, choices, words, chosen, choose) {
+  const row = make("div", "wall-choice");
+  row.append(make("p", "", question));
+  for (const choice of choices) {
+    const [name, about] = words[choice];
     const button = make("button", "", name);
     button.type = "button";
-    button.setAttribute("aria-pressed", String(goal === linenGoesTo()));
-    button.append(make("small", "", about));
+    button.setAttribute("aria-pressed", String(choice === chosen()));
+    button.append(make("small", "", fill(about, { acacia: inBars("acacia", BURNS) })));
     button.onclick = () => {
-      sendLinenTo(goal);
+      choose(choice);
       sound.sfx("drop");
       saveGame();
-      row.replaceWith(whoTheLinenIsFor());
+      afterChoice();
     };
     row.append(button);
   }

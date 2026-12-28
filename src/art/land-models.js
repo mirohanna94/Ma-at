@@ -6,6 +6,7 @@ import { BLUE, RED } from "./palette.js";
 import { ball, cone, dome } from "./round-shapes.js";
 import { cowShape, donkeyShape, goatShape, horseShape } from "./animal-models.js";
 import { rock } from "./rock-model.js";
+import { WOOD_LAND } from "./acacia-models.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
 import {
@@ -100,6 +101,7 @@ export const watered = material("#8f9a52");
 const BUILDERS = {
   ...SETTLEMENT_MODELS,
   ...DESERT_MODELS,
+  ...WOOD_LAND,
   hut: () => [
     cylinder(0.2, 0.23, 0.2, "#c9a24e", 0, -0.02, 0, 8),
     cone(0.29, 0.24, STRAW, 0, 0.18, 0, 8),
