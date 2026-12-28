@@ -1,6 +1,6 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
 import { clamp } from "../lib/maths.js";
-import { mineGrain } from "./mine.js";
+import { mineGold, mineGrain } from "./mine.js";
 import { state } from "./state.js";
 import { WORKPLACES } from "../text/places.js";
 
@@ -122,7 +122,7 @@ export function workResult(place, hands = state.at[place]) {
           : result(wineFrom(Math.min(hands, state.planted.vines || 0)), "wine", "");
   }
   if (place === "mine") {
-    return result(state.nomine ? 0 : hands, "gold", "");
+    return result(state.nomine ? 0 : mineGold(hands), "gold", "");
   }
   if (place === "quarry") {
     return result(stoneFrom(hands), "stone", "");

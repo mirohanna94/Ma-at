@@ -6,7 +6,9 @@ let dice = 77;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
-const { mineCost, mineDeaths, mineGrain, desertTakesItsShare } = await import("../src/rules/mine.js");
+const { mineCost, mineDeaths, mineGold, mineGrain, desertTakesItsShare } =
+  await import("../src/rules/mine.js");
+const { grainShipsPrice } = await import("../src/rules/hunger.js");
 const { planFrom } = await import("../src/rules/advisers.js");
 const { grainEaten } = await import("../src/rules/work.js");
 const stateModule = await import("../src/rules/state.js");
@@ -15,12 +17,20 @@ const now = () => stateModule.state;
 test("the first two hundred cost what they always did", () => {
   assert.deepEqual([0, 1, 2].map(mineGrain), [0, 1, 2]);
   assert.deepEqual([0, 1, 2].map(mineDeaths), [0, 0, 0]);
+  assert.deepEqual([0, 1, 2].map(mineGold), [0, 1, 2]);
   assert.equal(mineCost(2), "");
 });
 
 test("each hundred after that eats more than the last, and more people die", () => {
   assert.deepEqual([3, 4, 5, 6].map(mineGrain), [4, 7, 11, 16]);
   assert.deepEqual([3, 4, 5, 6].map(mineDeaths), [10, 30, 60, 100]);
+});
+
+test("a gold rush pays more than the food it eats", () => {
+  assert.deepEqual([3, 4, 5, 6].map(mineGold), [4, 6, 8, 10]);
+  for (const hands of [3, 4, 5, 6]) {
+    assert.ok(mineGold(hands) - grainShipsPrice(mineGrain(hands)) >= mineGold(2) - 2, hands + " hundred");
+  }
 });
 
 test("the food is really eaten", () => {

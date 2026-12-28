@@ -8,6 +8,12 @@ import { WORKPLACES } from "../text/places.js";
 
 const SAFE = WORKPLACES.mine.safe;
 
+// Gold a season: 1 for each of the first two hundred, then 2 for every hundred after. Going for broke pays. The price
+// is paid in people.
+export function mineGold(hands) {
+  return hands + Math.max(0, hands - SAFE);
+}
+
 // Extra grain a season for this many hundreds: 1 each for the first two, then 2 for the third, 3 for the fourth...
 export function mineGrain(hands) {
   return hands <= SAFE ? hands : SAFE + (hands * (hands - 1)) / 2 - 1;

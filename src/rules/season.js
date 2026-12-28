@@ -19,7 +19,7 @@ import { askWhoGoesHungry } from "./hunger.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { inventionsCome } from "./learning.js";
 import { spiesInFamily } from "./marriage.js";
-import { desertTakesItsShare } from "./mine.js";
+import { desertTakesItsShare, mineGold } from "./mine.js";
 import { pleaseCity } from "./moods.js";
 import { randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
@@ -51,7 +51,7 @@ export function passSeason() {
   const eaten = grainEaten();
   state.stone += stoneFrom(where.quarry);
   if (!state.nomine) {
-    state.gold += where.mine;
+    state.gold += mineGold(where.mine);
   }
   state.nomine = 0;
   if (where.old && state.old > 0) {

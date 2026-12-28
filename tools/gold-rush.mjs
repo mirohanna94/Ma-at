@@ -8,6 +8,7 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
 const { passSeason } = await import("../src/rules/season.js");
+const { mineDeaths, mineGold } = await import("../src/rules/mine.js");
 const { followAdvice } = await import("../src/rules/advisers.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -75,7 +76,18 @@ function sendToMine(hundreds) {
 
 const rows = {};
 for (const hundreds of HUNDREDS_AT_MINE) {
-  const total = { start: 0, mined: 0, grainShips: 0, scenes: 0, other: 0, end: 0, people: 0, endedEarly: 0 };
+  const total = {
+    start: 0,
+    mined: 0,
+    grainShips: 0,
+    scenes: 0,
+    other: 0,
+    end: 0,
+    died: 0,
+    people: 0,
+    opinion: 0,
+    over: 0,
+  };
   for (let game = 1; game <= GAMES; game++) {
     dice = game * 7919;
     newGame();
@@ -85,7 +97,8 @@ for (const hundreds of HUNDREDS_AT_MINE) {
       followAdvice("vizier");
       now().advice = null;
       sendToMine(hundreds);
-      const mined = now().at.mine;
+      const mined = mineGold(now().at.mine);
+      total.died += mineDeaths(now().at.mine);
       const before = now().gold;
       passSeason();
       total.mined += mined;
@@ -94,7 +107,9 @@ for (const hundreds of HUNDREDS_AT_MINE) {
     }
     total.end += now().gold;
     total.people += now().people * 100;
-    total.endedEarly += over ? 100 : 0; // a percentage once averaged
+    const cities = now().cities;
+    total.opinion += cities.reduce((sum, city) => sum + city.you, 0) / cities.length; // 0 hates the pharaoh, 100 loves
+    total.over += over ? 100 : 0; // a percentage once averaged
   }
   rows[hundreds * 100 + " at the mine"] = Object.fromEntries(
     Object.entries(total).map(([name, sum]) => [name, Number((sum / GAMES).toFixed(1))]),

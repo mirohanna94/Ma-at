@@ -17,31 +17,38 @@ Being tried out, not in the published game yet. The rules are in `src/rules/mine
 | People at the mine | Gold a season | Extra grain a season | Deaths a season |
 | ------------------ | ------------- | -------------------- | --------------- |
 | 200                | 2             | 2                    | none            |
-| 300                | 3             | 4                    | 10              |
-| 400                | 4             | 7                    | 30              |
-| 500                | 5             | 11                   | 60              |
-| 600                | 6             | 16                   | 100             |
+| 300                | 4             | 4                    | 10              |
+| 400                | 6             | 7                    | 30              |
+| 500                | 8             | 11                   | 60              |
+| 600                | 10            | 16                   | 100             |
 
 - Advisers never suggest more than 200. Going past that is always your own choice.
+
+Decided: a gold rush pays. Going for broke should leave you with more gold even after buying food. The price is the dead
+and a country that hates you, not an empty treasury. So each hundred past the first two brings 2 gold, not 1.
+
+Decided: grain ships cost more the more food is missing. Up to 12 grain costs 4 gold, then 1 more gold for every 3 grain
+past that (`src/rules/hunger.js`).
 
 ### What the test games showed
 
 300 games for each row, up to 12 seasons long, averages. Run them again with `node tools/gold-rush.mjs` after changing any
-number that touches gold, grain or people, and update this table.
+number that touches gold, grain or people, and update this table. The people's opinion runs from 0 (hate) to 100 (love).
 
-| People at the mine | Gold dug up | Spent on grain ships | Other gold | Gold at the end | People at the end | Games over by then |
-| ------------------ | ----------- | -------------------- | ---------- | --------------- | ----------------- | ------------------ |
-| 0                  | 0           | 0                    | 16         | 20              | 1,580             | 30%                |
-| 200                | 23          | 0.5                  | 15         | 43              | 1,560             | 34%                |
-| 400                | 41          | 12                   | 10         | 44              | 1,060             | 62%                |
-| 600                | 59          | 41                   | 6          | 29              | 640               | 66%                |
-| 1,000              | 66          | 62                   | 4          | 13              | 600               | 73%                |
+| At the mine | Gold dug up | Spent on grain ships | Other gold | Gold at the end | Died of thirst | People at the end | Opinion | Games over by then |
+| ----------- | ----------- | -------------------- | ---------- | --------------- | -------------- | ----------------- | ------- | ------------------ |
+| 0           | 0           | 0                    | 16         | 20              | 0              | 1,580             | 54      | 30%                |
+| 200         | 23          | 0.5                  | 15         | 43              | 0              | 1,560             | 53      | 34%                |
+| 400         | 62          | 12                   | 10         | 64              | 310            | 1,060             | 21      | 62%                |
+| 600         | 99          | 41                   | 6          | 69              | 990            | 640               | 7       | 66%                |
+| 1,000       | 115         | 69                   | 3          | 53              | 1,590          | 600               | 5       | 71%                |
 
-- Every game starts with 5 gold. A big gold rush leaves you poorer, because the gold goes on food.
-- This only holds for a player who always buys grain. One who lets the villages go hungry would keep more gold.
-- Approved and built: grain ships cost more the more food is missing. Up to 12 grain costs 4 gold, then 1 more gold for
-  every 3 grain past that (`src/rules/hunger.js`). At the old flat price of 4, keeping 600 at the mine ended with 45 gold
-  and 1,000 with 44, so a country that had shrunk to 600 people could mine for ever.
+Every game starts with 5 gold. The simulated player always buys grain. Earlier tries, gold at the end for 200, 600 and
+1,000 people:
+
+- 1 gold for every hundred, ships at a flat 4 gold: 43, 45, 44. A gold rush earned nothing extra.
+- 1 gold for every hundred, dearer ships: 43, 29, 13. Too punishing: the gold rush left you broke.
+- 2 gold for each hundred past the first two, dearer ships: 43, 69, 53. The one we kept.
 
 ## Proposed: workers
 
