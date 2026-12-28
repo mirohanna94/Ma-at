@@ -35,6 +35,19 @@ the rules.
   Swords still reach you, so a taster doesn't help against the army. Afterwards you kill the kitchen, question them or
   bury the taster, and nobody tells you for certain who did it.
 
+## Ideas for the palace staff
+
+Yousef asked on 2026-12-28 whether how you treat the staff could matter, and why anyone would mistreat them. Nothing
+here is decided or built.
+
+- The staff see everything and are hard to notice. Treated well, they warn you. Treated badly, they look away when a
+  plotter walks past the kitchen, as palace servants did in the plot against Ramesses III.
+- Reasons to be hard on them: good treatment costs bread and gold, fear stops them talking about your secrets, one of
+  them may be a thief or a spy, and after a poisoning nobody looks innocent.
+- Fear works at once and wears off. Kindness is slow and lasts.
+- Smaller details: a barber who holds a razor to your throat every morning, a night guard you can bribe or bore, a
+  doorkeeper who decides who gets in, a wet nurse the heir loves more than you, and a cat that won't eat the fish.
+
 ## Still to do
 
 - Yousef has not yet approved the pull request, or the lines each kind of person says.
