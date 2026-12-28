@@ -20,7 +20,7 @@ export function note(text, kind) {
   if (
     king &&
     kind &&
-    !/^(The harvest|The river|A fair|A great|The vineyards|You named|The caravan|Families|A messenger|An acolyte|The grain boats|The cook|The night guard|A wax|The oracle|Two Libyan|They’re saying)/.test(
+    !/^(The harvest|The river|A fair|A great|The vineyards|You named|The caravan|Families|A messenger|An acolyte|The grain boats|The cook|The night guard|A wax|The oracle|Two Libyan|Somebody from|Two people at court|The guard|They’re saying)/.test(
       text,
     )
   ) {

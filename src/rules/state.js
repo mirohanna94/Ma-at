@@ -2,6 +2,7 @@
 import { clamp } from "../lib/maths.js";
 import { randInt, random } from "./random.js";
 import { CITIES } from "../text/cities.js";
+import { NOBLE_SLIDERS } from "../text/feelings.js";
 
 export let state;
 
@@ -92,6 +93,7 @@ export function freshState() {
       id: place.id,
       noble: {
         ...place.noble,
+        tr: [...NOBLE_SLIDERS[place.id]],
         honest: clamp(place.noble.honest + (random() - 0.5) * 0.3, 0, 1),
       },
       bond: randInt(46, 62),

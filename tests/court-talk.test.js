@@ -81,7 +81,8 @@ test("a plot that Senu finds can be stopped, watched or let known", () => {
   const watch = visit("eyes").opts.filter((option) => option.t.startsWith("Watch "))[1];
   const told = watch.f().opts;
   assert.ok(told.some((option) => option.t.startsWith("Seize")));
-  const warned = told[0].f().opts.find((option) => option.t === "Let them find out that I know.");
+  const known = told.find((option) => option.t.startsWith("How many people"));
+  const warned = known.f().opts.find((option) => option.t === "Let them find out that I know.");
   warned.f();
   assert.equal(now().fac.army.plot, 22);
   assert.equal(now().fac.army.exposed, 0);

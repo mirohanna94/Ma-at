@@ -9,6 +9,7 @@ import { state } from "../rules/state.js";
 import { workersAtHome, workResult } from "../rules/work.js";
 import { createSenetTable } from "../senet/table.js";
 import { sound } from "../sound/music.js";
+import { amountOf, COIL, hundredsOfSacks } from "../text/amounts.js";
 import { WORKPLACES } from "../text/places.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
@@ -104,7 +105,13 @@ export function setUpTurnButtons() {
         const float = make("div", "float");
         float.append(
           gain.u === "%" ? "" : make("i", "hg", YIELD_GLYPHS[gain.u]),
-          "+" + gain.v + (gain.u === "%" ? "%" : ""),
+          "+" +
+            (gain.u === "%"
+              ? gain.v + "%"
+              : gain.u === "grain"
+                ? hundredsOfSacks(gain.v)
+                : amountOf(gain.u, gain.v)),
+          gain.u === "grain" ? make("i", "hg coil", COIL) : "",
         );
         float.style.left =
           (hidden ? screenWidth / 2 + (resultIndex - 2) * 70 : bounds.x + bounds.width / 2) + "px";
