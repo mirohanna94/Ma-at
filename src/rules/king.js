@@ -273,7 +273,7 @@ export function wineAndVineyards() {
     });
   }
   const cityIndex = state.cities.findIndex(
-    (city) => city.feasts >= 2 && !city.sot && !city.dead && !city.noble.plain,
+    (city) => city.feasts >= 2 && !city.sot && !city.dead && !city.held && !city.noble.plain,
   );
   if (cityIndex >= 0 && state.q.length < 2 && random() < 0.35) {
     const city = state.cities[cityIndex];

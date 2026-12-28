@@ -49,7 +49,7 @@ export function everyone() {
   return [
     ...FACTIONS,
     "folk",
-    ...state.cities.map((city, index) => (city.dead ? "" : "city" + index)).filter(Boolean),
+    ...state.cities.map((city, index) => (city.dead || city.held ? "" : "city" + index)).filter(Boolean),
     ...state.kids.filter((child) => child.at === "home" && child.age >= 5).map((child) => "kid" + child.id),
   ];
 }
