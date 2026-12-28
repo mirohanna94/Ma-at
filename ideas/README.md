@@ -14,6 +14,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [War game](war-game/)                       | Battles on a field grown out of the senet board, with spies             | Direction approved. The rough version is waiting for a verdict                |
 | [Events from history](events-from-history/) | 63 real situations from Egyptian writings, 8 written out                | Proposed                                                                      |
 | [Serious workers](serious-workers/)         | People on the map look and work like those in the tomb paintings        | In the game: `src/art/people-models.js`, `src/movement/poses.js`              |
+| [Background music](music/)                  | Six more Coptic hymns that blend into each other in a shuffle           | Built: `src/sound/cairo-hymns.js`. Waiting for a listen and a yes             |
 | [Mehen](mehen/)                             | The snake game, playable                                                | Set aside                                                                     |
 
 ## Decided for the whole game

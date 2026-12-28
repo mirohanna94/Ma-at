@@ -19,6 +19,7 @@ import {
   warDrum,
   warNoteHz,
 } from "./instruments.js";
+import { makePlaylist } from "./playlist.js";
 import { HYMN_ORDER, HYMNS, NOTE_STEPS, WAR_ARRANGEMENT, WAR_TUNE } from "./songs.js";
 
 let musicOn = true;
@@ -31,7 +32,7 @@ export let warGain;
 let warBar = 0;
 let warNext = 0;
 let playing = [];
-let hymnIndex = 0;
+const playlist = makePlaylist(HYMN_ORDER);
 const CROSSFADE = 5.5;
 
 export const sound = {
@@ -291,6 +292,20 @@ function hymnVolume(hymn, at) {
   );
 }
 
+// One note of a tune, on whichever instrument carries this round. The lyre is a lower, darker harp.
+function playLead(lead, noteName, at, length, loudness) {
+  if (lead === "flute") {
+    flute(noteHz(noteName), at, length, 0.055 * loudness);
+    pluck(noteHz(noteName, -1), at, 0.2 * loudness);
+  } else if (lead === "lyre") {
+    pluck(noteHz(noteName, -1), at, 0.29 * loudness, 0.45);
+    pluck(noteHz(noteName), at + 0.015, 0.07 * loudness, 0.7);
+  } else {
+    pluck(noteHz(noteName), at, 0.42 * loudness, 0.6);
+    pluck(noteHz(noteName, -1), at + 0.02, 0.13 * loudness, 0.4);
+  }
+}
+
 function schedule() {
   if (!audio || audio.state !== "running") {
     return;
@@ -308,7 +323,7 @@ function schedule() {
     nextBeat = currentTime + 0.9;
   }
   if (!playing.length) {
-    queueHymn(mood === "hall" ? "golgotha" : HYMN_ORDER[hymnIndex], nextBeat, 0);
+    queueHymn(mood === "hall" ? "golgotha" : playlist.current, nextBeat, 0);
   }
   const hymn = playing[playing.length - 1];
   if (mood === "hall" && hymn.k !== "golgotha" && !hymn.out) {
@@ -316,10 +331,7 @@ function schedule() {
     queueHymn("golgotha", until, 1);
   } else if (!hymn.out && hymn.end - CROSSFADE < until) {
     hymn.out = hymn.end - CROSSFADE;
-    if (mood !== "hall") {
-      hymnIndex = (HYMN_ORDER.indexOf(hymn.k) + 1) % 3;
-    }
-    queueHymn(mood === "hall" ? "golgotha" : HYMN_ORDER[hymnIndex], hymn.out, 1);
+    queueHymn(mood === "hall" ? "golgotha" : playlist.next(), hymn.out, 1);
   }
   for (const hymn2 of playing) {
     while (hymn2.at < until && !(hymn2.out && hymn2.at > hymn2.out + CROSSFADE)) {
@@ -331,6 +343,8 @@ function schedule() {
       if (noteName && loudness > 0.02) {
         if (mood === "hall") {
           flute(noteHz(noteName, -1), where, noteLength, 0.13 * loudness);
+        } else if (hymn2.s.lead) {
+          playLead(hymn2.s.lead[hymn2.pass % hymn2.s.lead.length], noteName, where, noteLength, loudness);
         } else if (hymn2.pass % 2 || hymn2.k === "trisagion") {
           flute(noteHz(noteName), where, noteLength, 0.055 * loudness);
           pluck(noteHz(noteName, -1), where, 0.2 * loudness);
@@ -367,6 +381,9 @@ function schedule() {
             if (mood === "harvest") {
               drum(at, nextWhole % 4 === 0 ? 0.2 : 0.09, nextWhole % 4 === 0 ? 86 : 140);
               clap(at + beatLength, 0.04);
+            } else if (hymn2.s.drum && mood !== "hall") {
+              const strong = nextWhole % 4 === 0;
+              drum(at, (strong ? 0.13 : 0.05) * hymnVolume(hymn2, at), strong ? 80 : 130);
             }
             if (mood === "hall" && nextWhole % 8 === 0) {
               drum(at, 0.4, 48);
