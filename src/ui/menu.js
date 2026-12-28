@@ -55,18 +55,20 @@ export function setUpMenu() {
   };
 }
 
+export function slipOut() {
+  if (busy || state.out) {
+    return;
+  }
+  openSheet(null);
+  sound.start();
+  byId("info").hidden = true;
+  const scene = goOutAtNight();
+  if (scene) {
+    refreshHud();
+    showDialog(scene).then(runQueue);
+  }
+}
+
 export function setUpNightButton() {
-  byId("night").onclick = () => {
-    if (busy || state.out) {
-      return;
-    }
-    openSheet(null);
-    sound.start();
-    byId("info").hidden = true;
-    const scene = goOutAtNight();
-    if (scene) {
-      refreshHud();
-      showDialog(scene).then(runQueue);
-    }
-  };
+  byId("night").onclick = slipOut;
 }

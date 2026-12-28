@@ -54,7 +54,12 @@ const say = (scene, words) => {
 
 function talkAtHome() {
   now().seen = {};
-  const scene = visit("queen");
+  let scene = visit("queen");
+  // His wife is in her own rooms, where the family is one of the things to talk about.
+  if (!now().king.f) {
+    scene = scene.room === "door" ? say(scene, "Knock") : scene;
+    scene = say(scene, "about the family");
+  }
   now().q = now().q.filter(({ kind }) => kind === "sail");
   return scene;
 }
@@ -109,6 +114,7 @@ const month = () => {
 };
 
 test("another child can't be spoken of right after a burial, and the month isn't lost on it", () => {
+  now().king.f = 1; // his wife is asked in her rooms instead, see her-room.test.js
   now().turn -= 3;
   const scene = talkAtHome();
   assert.ok(!scene.opts.some(({ t }) => t.includes("Edfu")));

@@ -38,5 +38,4 @@ want something in a season, and all four stones have somebody behind them in 4 t
 effects on loyalty switched off, the ends of the games were within 8 points of these, which is about as much as they vary
 by chance, so listening helps a little and never decides a reign.
 
-Not built: the hallways out of the room, because the palace they lead to isn't in the game yet, and guarding the border and
-raiding.
+The hallways out of the room lead into the [palace](../palace-walk/). Not built: guarding the border and raiding.
