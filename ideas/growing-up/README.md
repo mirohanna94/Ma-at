@@ -1,6 +1,6 @@
 # Growing up
 
-**Status:** asked for by Yousef, 2026-12-28. Built, and waiting for a verdict.
+**Status:** in the game since 2026-12-28, with Yousef's yes.
 
 What Yousef asked for: the game starts with you as the son of a pharaoh, and that is the tutorial for the basic mechanics. At the
 end of it your father teaches you senet. Then he dies, and your reign begins when you're 18. After hearing how it plays, Yousef
