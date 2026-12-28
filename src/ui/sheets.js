@@ -44,7 +44,6 @@ export function setUpSheets() {
     if (!busy) {
       sound.start();
       sound.sfx("page");
-      state.sailed = state.turn;
       zoomView(99);
       refreshHud();
     }

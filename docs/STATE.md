@@ -18,6 +18,8 @@ people's games. Many are short. This is what they mean.
 | `dyke`, `training`                | State of the canals and of the army, 0 to 1                                                  |
 | `old`                             | Stone left in the old king's temple                                                          |
 | `built`, `site`                   | Finished buildings, and the one being built (`type`, `at`, `p` done of `c`)                  |
+| `site.masons`                     | 1 if Memphis lent its masons. `forced`: they may not leave. `refused`: the turn it said no   |
+| `built[].grudge`                  | 1 if masons kept by force carved a message on it                                             |
 | `river`                           | The city whose water is failing, if any                                                      |
 | `sick`, `know`, `study`           | The plague, what the scholars have found, and what they are working on                       |
 | `land`                            | What the land remembers, see below. Missing in older saves                                   |
@@ -46,9 +48,13 @@ and the site the city had moved to (`at`). `news` is what changed last season.
 | `taster`, `tasterOffered`          | Who eats the king's food first (`n` name), if anyone, and whether the spy has suggested it this reign                                                                                                                                            |
 | `doc`, `scribe`, `consort`, `wife` | The doctor, the scribe, the queen or husband                                                                                                                                                                                                     |
 | `kids`, `heir`, `kin`              | The children, which child is the heir, and other relatives                                                                                                                                                                                       |
-| `aud`, `audM`, `seen`              | Audiences left this season, how many there were, and who has been seen                                                                                                                                                                           |
-| `barge`                            | 1 while the last of the season is unspent: one more audience or a trip by boat (`src/rules/time.js`)                                                                                                                                             |
+| `aud`, `audM`, `seen`              | Months left this season, how many there were, and who has been seen                                                                                                                                                                              |
+| `barge`                            | 1 unless the pharaoh has to stay home and rest this season (`src/rules/time.js`)                                                                                                                                                                 |
+| `aboard`                           | The id of the child who came along on the last visit to a city, if any (`src/events/city-stay.js`)                                                                                                                                               |
 | `staff`                            | The palace `cook`, `barber` and `door`keeper: `n` name, `home` the city their family lives in, `L` how they feel about the king, `asked` the turn they last spoke of home. Missing in older saves                                                |
+| `medjay`                           | The chief of the Medjay: `n` name, `look`, `L` how he feels about you, `met`, `here` the turn he last came, `last` what about                                                                                                                    |
+| `heardAnywhere`                    | The problems that could come up in any city, and the reign each was last heard in (`src/events/city-visits.js`)                                                                                                                                  |
+| `grown`, `grownId`, `grownTurn`    | Children you shared bread with: `city`, `by` and `byF` the pharaoh then, `due` the year they may come back, `dream`, `back`; the last id, and the turn one last came                                                                             |
 | `cat`, `catAsked`                  | The palace cat, if there is one: `n` name, `kid` the id of the child who found it, `age` and `last` the age it lives to, `loves` and `hates` a dish. `catAsked` is whether a child has asked this reign                                          |
 | `candor`                           | How safe people feel telling the king the truth                                                                                                                                                                                                  |
 | `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                                                                       |
@@ -115,23 +121,26 @@ the list).
 | `wine`                           | How they are with wine: `drink`, `hate` or nothing                                                                                            |
 | `teeth`, `scar`, `likes`, `duty` | Things that marked them, and that come back later                                                                                             |
 | `left`, `ill`, `oath`, `met`     | King only: seasons to live, illness, the oath, and whether it was kept                                                                        |
+| `knows`                          | Cities they went to as a child: 1 if they loved it, -1 if they hated it (`src/events/city-stay.js`)                                           |
 | `lean`                           | King only: how far what he has done pulls each of his five traits. At 2 the trait moves a step (`src/rules/nature.js`)                        |
 
 ## Cities
 
 `cities[i]` goes with `CITIES[i]` in `src/text/cities.js`.
 
-| Name                            | Meaning                                                                       |
-| ------------------------------- | ----------------------------------------------------------------------------- |
-| `noble`                         | The leader: `n` name, and `honest`, `greed`, `kind` and `age` as in `pers`    |
-| `bond`                          | The noble's bond with the king, 0 to 100                                      |
-| `folk`                          | How content the people are                                                    |
-| `you`                           | What the people think of the king                                             |
-| `god`                           | How pleased the city's god is                                                 |
-| `stage`, `hot`, `calm`          | Unrest: 0 quiet, 1 restless, 2 riot. `calm` is seasons of quiet left          |
-| `spoil`                         | How far the noble has got used to gifts                                       |
-| `hold`, `feasts`, `statue`      | Whether the noble is keeping back tax, feasts given, and a statue of the king |
-| `water`, `dry`, `dead`, `moved` | A city whose river is leaving                                                 |
+| Name                                  | Meaning                                                                                              |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `noble`                               | The leader: `n` name, and `honest`, `greed`, `kind` and `age` as in `pers`                           |
+| `bond`                                | The noble's bond with the king, 0 to 100                                                             |
+| `folk`                                | How content the people are                                                                           |
+| `you`                                 | What the people think of the king                                                                    |
+| `god`                                 | How pleased the city's god is                                                                        |
+| `stage`, `hot`, `calm`                | Unrest: 0 quiet, 1 restless, 2 riot. `calm` is seasons of quiet left                                 |
+| `spoil`                               | How far the noble has got used to gifts                                                              |
+| `taught`                              | Weeks spent with its children: `trade`, `scribes`                                                    |
+| `solved`, `solvedYear`, `solvedReign` | Which of its problems you have heard, the year of the last one, and the reign of the last of its own |
+| `hold`, `feasts`, `statue`            | Whether the noble is keeping back tax, feasts given, and a statue of the king                        |
+| `water`, `dry`, `dead`, `moved`       | A city whose river is leaving                                                                        |
 
 ## Words used in scenes
 
