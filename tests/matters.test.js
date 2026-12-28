@@ -109,7 +109,8 @@ test("a city that is gone brings no matters, and old saves have none waiting", (
   assert.deepEqual(matters.mattersFor(2, 2), []);
   delete now().matters;
   matters.mattersPassMonth();
-  assert.equal(now().q.length, 0);
+  assert.deepEqual(now().matters.due, []);
+  assert.equal(now().matters.month, 1);
 });
 
 test("somebody greedy says the thief is gone, and it comes out", () => {

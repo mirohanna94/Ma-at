@@ -88,7 +88,8 @@ export function matterStore() {
 const lastNames = []; // so that two people in one matter never share a name
 
 function newName(names) {
-  const around = matterStore().known.flatMap((matter) =>
+  const { known, plots = [] } = matterStore();
+  const around = [...known, ...plots].flatMap((matter) =>
     Object.values(matter.people).map((person) => person.n),
   );
   const free = names.filter((name) => !lastNames.includes(name) && !around.includes(name));
@@ -164,8 +165,9 @@ export const speaker = (matter, role) => (matter.people[role] ? "caller" + matte
 
 export function callerPerson(who) {
   const [id, role] = who.slice("caller".length).split("_");
-  const matter = matterStore().known.find((item) => item.id === +id);
-  return matter ? matter.people[role] : null;
+  const { known, plots = [] } = matterStore();
+  const matter = [...known, ...plots].find((item) => item.id === +id);
+  return (matter && matter.people[role]) || null;
 }
 
 export function roll(weights) {
