@@ -8,14 +8,16 @@ import { spyReport } from "../rules/cities.js";
 import { visitDoctor } from "../rules/doctor.js";
 import { FACTION_LEADER, FACTIONS } from "../rules/factions.js";
 import { heirsAlive } from "../rules/family.js";
+import { everyone, followPerson, loyaltyShown, remarkFrom, spyFindings } from "../rules/feelings.js";
 import { nameHeir, talkWithChild, whoIsFavoured } from "../rules/heirs.js";
 import { closeVineyards, oathProgress } from "../rules/king.js";
 import { studyMenu } from "../rules/learning.js";
-import { rollNature } from "../rules/new-game.js";
-import { inTheirNames, pickCourtName } from "../rules/people-names.js";
+import { newHolder, sendAwayOption } from "../rules/characters.js";
+import { inTheirNames } from "../rules/people-names.js";
 import { pick, random } from "../rules/random.js";
-import { COURT_LOOKS_BY_POST, reignEnds } from "../rules/reign.js";
+import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
+import { tasterOptions } from "../rules/taster.js";
 import { visitTrader } from "../rules/trade.js";
 import { enemyStrength, warCouncil } from "../rules/war.js";
 import { forecastHarvest, grainEaten } from "../rules/work.js";
@@ -99,16 +101,21 @@ export function visit(who) {
     return talkWithChild(+who.slice(3));
   }
   if (who === "doctor") {
-    return visitDoctor();
+    const checkUp = visitDoctor();
+    checkUp.opts.push(sendAwayOption("doctor"));
+    return checkUp;
   }
   if (who === "trader") {
     return visitTrader();
   }
-  const manner = official.f ? (state.fac[official.f].L > 62 ? 0 : state.fac[official.f].L > 40 ? 1 : 2) : 1;
+  // Their face, which isn’t always the truth, and whatever is still on their mind.
+  const shown = official.f ? loyaltyShown(official.f) : 50;
+  const manner = shown > 62 ? 0 : shown > 40 ? 1 : 2;
+  const remark = official.f ? remarkFrom(official.f) : null;
   const answer = {
     who,
-    mood: ["pleased", "calm", "hurt"][manner],
-    text: official.f ? pick(GREETINGS[who][manner]) : "",
+    mood: remark ? (remark.glad ? "pleased" : "hurt") : ["pleased", "calm", "hurt"][manner],
+    text: remark ? remark.text : official.f ? pick(GREETINGS[who][manner]) : "",
     opts: [],
   };
   if (who === "priest") {
@@ -440,6 +447,7 @@ export function visit(who) {
           };
         },
       },
+      ...tasterOptions(),
       ...(state.dry
         ? [
             {
@@ -579,6 +587,28 @@ export function visit(who) {
           ]
         : []),
       {
+        t: "Find out where someone really stands.",
+        f: () => ({
+          mood: "calm",
+          text: "Give me a name. I’ll be their shadow for a week.",
+          opts: [
+            {
+              t: "Somebody at court.",
+              f: () => whoToFollow((key) => FACTIONS.includes(key)),
+            },
+            {
+              t: "One of the city leaders.",
+              f: () => whoToFollow((key) => key.startsWith("city")),
+            },
+            {
+              t: "One of my children.",
+              ok: () => everyone().some((key) => key.startsWith("kid")),
+              f: () => whoToFollow((key) => key.startsWith("kid")),
+            },
+          ],
+        }),
+      },
+      {
         t: "Go and listen in one of the cities.",
         f: () => ({
           mood: "calm",
@@ -697,8 +727,34 @@ export function visit(who) {
       ...(study ? [study] : []),
     ];
   }
+  if (who !== "queen") {
+    answer.opts.push(sendAwayOption(who));
+  }
   answer.opts = answer.opts.filter((option) => !option.ok || option.ok());
   return answer;
+}
+
+function whoToFollow(fits) {
+  const nameOf = (key) =>
+    key.startsWith("city")
+      ? state.cities[+key.slice(4)].noble.n + ", " + CITIES[+key.slice(4)].n
+      : key.startsWith("kid")
+        ? state.kids.find((child) => "kid" + child.id === key).n
+        : COURT[FACTION_LEADER[key]].n;
+  return {
+    mood: "calm",
+    text: "Which one?",
+    opts: everyone()
+      .filter(fits)
+      .map((key) => ({
+        t: nameOf(key) + ".",
+        f: () => ({
+          mood: "calm",
+          text: followPerson(key),
+          standing: spyFindings(),
+        }),
+      })),
+  };
 }
 
 function seize(faction) {
@@ -744,15 +800,7 @@ function seize(faction) {
                 f: () => {
                   recordDeed("kill");
                   shiftLoyalty("army", -8);
-                  const name = pickCourtName("general");
-                  state.court.general = {
-                    n: name,
-                    look: {
-                      ...COURT_LOOKS_BY_POST.general,
-                      skin: "#a8683c",
-                    },
-                  };
-                  state.pers.general = rollNature();
+                  newHolder("general");
                   return null;
                 },
               },

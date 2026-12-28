@@ -12,6 +12,7 @@ import sys
 import urllib.request
 
 import cv2
+import numpy as np
 
 import carve
 
@@ -41,6 +42,10 @@ SCENES={
 'barber':(557688,(.03,.05,.97,.95),17,{}),
 'wine-stores':(544627,(.02,.05,.98,.95),17,{}),
 }
+
+
+# The king's own scene, carved over each building's first one: who is on top.
+OVER = {"hathor": "horus", "amun-boat": "hathor", "horus": "hathor", "smiths": "hathor", "fishermen": "hathor"}
 
 
 def fetch(number, folder):
@@ -83,6 +88,24 @@ def make(job):
                     [cv2.IMWRITE_WEBP_QUALITY, 78])
 
 
+def make_over(job):
+    """A later king's scene over an earlier one. The old grooves were filled with plaster, and still show through."""
+    below, above, folder = job
+    stone = cv2.resize(carve.wall0, None, fx=1, fy=1)
+    reps = (CH // 2 // stone.shape[0] + 1, CW // 2 // stone.shape[1] + 1, 1)
+    stone = np.tile(stone, reps)[:CH // 2, :CW // 2]
+    read = lambda name, age: cv2.imread(os.path.join(folder, f"{name}-{age}.webp")).astype(np.float32) / 255
+    old = cv2.cvtColor(read(below, "bare"), cv2.COLOR_BGR2GRAY) / cv2.cvtColor(stone, cv2.COLOR_BGR2GRAY)
+    old = cv2.GaussianBlur(np.clip(old, 0.4, 1.4), (0, 0), 0.8)[..., None]
+    # paint hides more of the old lines than bare stone does
+    paint = np.abs(read(above, "fresh") - read(above, "bare")).max(2)
+    paint = cv2.GaussianBlur(np.clip((paint - 0.05) / 0.12, 0, 1), (0, 0), 1.5)[..., None]
+    for age in ("fresh", "worn2"):
+        picture = read(above, age) * old ** (0.5 - 0.36 * paint)
+        cv2.imwrite(os.path.join(folder, f"{below}-over-{age}.webp"), np.clip(picture * 255, 0, 255).astype(np.uint8),
+                    [cv2.IMWRITE_WEBP_QUALITY, 78])
+
+
 if __name__ == "__main__":
     target = sys.argv[1]
     names = sys.argv[2:] or list(SCENES)
@@ -90,3 +113,5 @@ if __name__ == "__main__":
         fetch(number, target)
     with cf.ProcessPoolExecutor(4) as pool:
         list(pool.map(make, [(name, target) for name in names]))
+        list(pool.map(make_over, [(below, above, target) for below, above in OVER.items()
+                                  if below in names and above in names]))

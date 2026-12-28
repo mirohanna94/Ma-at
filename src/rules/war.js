@@ -9,6 +9,7 @@ import { cheerEveryone } from "./moods.js";
 import { inTheirNames } from "./people-names.js";
 import { pick, randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
+import { helpAtTheDoor } from "./staff.js";
 import { state } from "./state.js";
 import { fitWorkers } from "./work.js";
 import { COURT, FACTION_NAMES } from "../text/people.js";
@@ -319,6 +320,7 @@ export function palaceAttack(faction) {
     state.training * 20 +
     (faction === "army" ? -14 : (state.fac.army.L - 40) * 0.35) +
     (faction2.exposed ? 22 : 0) +
+    helpAtTheDoor() +
     random() * 34;
   const sticks = guard > 62 ? 5 : guard > 46 ? 4 : guard > 32 ? 3 : guard > 18 ? 2 : 1;
   state.q = [];

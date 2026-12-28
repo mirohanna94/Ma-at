@@ -30,12 +30,24 @@ export function templeWall(cityId) {
 }
 
 // How far a building's paintings have faded: 0 is bright, 3 is nearly gone. Restoring them starts the count again.
+// What a later king has carved over the first scene: himself, with a god who likes him.
+const CARVED_OVER = { pyramid: "horus" };
+const carvedOver = (type) => CARVED_OVER[type] || "hathor";
+
 export function wallFading(building, reign) {
-  const painted = building.restored ? building.restored.r : building.r;
+  const { restored, over, r } = building;
+  const painted = Math.max(r, restored ? restored.r : 0, over ? over.r : 0);
   return Math.max(0, Math.min(AGES.length - 1, reign - painted));
 }
 
 export function buildingWall(building, reign) {
-  const look = building.hacked ? "hacked" : AGES[wallFading(building, reign)];
-  return BUILDING_WALLS[building.type] + "-" + look;
+  const first = BUILDING_WALLS[building.type];
+  const fading = wallFading(building, reign);
+  if (building.hacked) {
+    return (building.over ? carvedOver(building.type) : first) + "-hacked";
+  }
+  if (building.over) {
+    return first + "-over-" + (fading ? "worn2" : "fresh");
+  }
+  return first + "-" + AGES[fading];
 }

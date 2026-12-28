@@ -13,7 +13,10 @@ test("every temple, building and scene has its wall", () => {
   for (const type in BUILDINGS) {
     for (let reign = 1; reign <= 5; reign++) {
       exists(buildingWall({ type, r: 1 }, reign));
-      exists(buildingWall({ type, r: 1, hacked: { k: "", r: 2 } }, reign));
+      const later = { k: "", r: 2 };
+      exists(buildingWall({ type, r: 1, hacked: later }, reign));
+      exists(buildingWall({ type, r: 1, over: later }, reign));
+      exists(buildingWall({ type, r: 1, over: later, hacked: later }, reign));
     }
   }
   for (const folder of ["src/events", "src/rules"]) {

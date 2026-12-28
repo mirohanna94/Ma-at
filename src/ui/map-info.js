@@ -5,7 +5,7 @@ import { visitCity } from "../events/city-visits.js";
 import { byId, make } from "../lib/dom.js";
 import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
-import { pullDown, stoneFrom } from "../rules/building.js";
+import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { siteHasWater } from "../rules/river.js";
 import { standWith } from "../rules/stand.js";
@@ -172,9 +172,11 @@ function buildingButton(building, index) {
     };
     return button;
   }
-  const button = make("button", "goto", "Pull it down for the stone");
+  const button = make("button", "goto", "Pull it down");
   button.type = "button";
-  button.append(make("small", "", "Brings " + stoneFrom(building) + " stone"));
+  button.append(
+    make("small", "", "Brings " + stoneFrom(building) + " stone and " + goldFrom(building) + " gold"),
+  );
   let refused = 0;
   button.onclick = () => {
     if (!busy) {
@@ -184,7 +186,7 @@ function buildingButton(building, index) {
         return;
       }
       byId("info").hidden = true;
-      pullDown(index);
+      pullDownOwn(index);
       sound.sfx("heavy");
       refreshHud();
     }
@@ -196,7 +198,11 @@ function buildingButton(building, index) {
 function wallHistory(building) {
   if (building.hacked) {
     return [
-      make("div", "ill", "The faces and the name are gone. " + building.hacked.k + " had them hacked out."),
+      make(
+        "div",
+        "ill",
+        "The faces and the name are gone. " + building.hacked.k + " had them hacked out for the gold.",
+      ),
     ];
   }
   if (wallFading(building, state.reign)) {

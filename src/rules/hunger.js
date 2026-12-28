@@ -1,7 +1,7 @@
 // What happens when the grain runs out.
 import { clamp } from "../lib/maths.js";
-import { queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
-import { cheerEveryone } from "./moods.js";
+import { queueScene, recordDeed } from "./chronicle.js";
+import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
 import { fitWorkers } from "./work.js";
 
@@ -21,14 +21,17 @@ export function askWhoGoesHungry(missing) {
         sub: "Costs " + Math.max(1, Math.round(missing / 9)) + "00 people",
         f: () => {
           recordDeed("hunger");
-          cheerEveryone(-8);
+          doDeed(
+            "You kept the stores and cut the villages’ bread",
+            { bread: -3, justice: -1 },
+            { to: { gov: -10 } },
+          );
           state.people = Math.max(
             6,
             (state.away ? state.away.n : 0) + 3,
             state.people - Math.max(1, Math.round(missing / 9)),
           );
           fitWorkers();
-          shiftLoyalty("gov", -10);
           return {
             mood: "hurt",
             text: "I will not write down how many. You should know that I could.",
@@ -39,7 +42,7 @@ export function askWhoGoesHungry(missing) {
         t: "The priests. Take it from the gods’ tables.",
         f: () => {
           recordDeed("tables");
-          shiftLoyalty("priests", -24);
+          doDeed("You took the bread off the gods’ tables", { gods: -3, old: -1 }, { to: { priests: -5 } });
           return {
             mood: "afraid",
             text: "They sealed the doors behind us when we left. I heard them do it.",
@@ -50,7 +53,11 @@ export function askWhoGoesHungry(missing) {
         t: "The soldiers and the builders.",
         sub: state.site ? "The monument loses 2 stone of work" : "",
         f: () => {
-          shiftLoyalty("army", -20);
+          doDeed(
+            "You let the soldiers and builders go hungry",
+            { soldiers: -3, justice: -1 },
+            { to: { army: -5 } },
+          );
           state.training = clamp(state.training - 0.25, 0, 1);
           if (state.site) {
             state.site.p = Math.max(0, state.site.p - 2);
@@ -69,6 +76,7 @@ export function askWhoGoesHungry(missing) {
               f: () => {
                 state.gold -= 4;
                 recordDeed("bought", 1);
+                doDeed("You bought grain so that nobody went hungry", { bread: 2 });
                 state.king.fed = 1;
                 state.fedSave = 1;
                 return {

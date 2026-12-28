@@ -22,8 +22,11 @@ import { pick } from "../rules/random.js";
 import { visitRuins } from "../rules/river.js";
 import { state } from "../rules/state.js";
 import { godOf, visitTemple } from "../rules/temples.js";
+import { rollNature, sendNobleAwayOption } from "../rules/characters.js";
+import { forgetPerson, loyaltyShown } from "../rules/feelings.js";
 import { fitWorkers } from "../rules/work.js";
 import { CITIES, CITY_LINES } from "../text/cities.js";
+import { NOBLE_CARES } from "../text/feelings.js";
 import { COURT } from "../text/people.js";
 
 export function visitCity(cityIndex) {
@@ -44,7 +47,7 @@ export function visitCity(cityIndex) {
   if (city.stage === 2) {
     return angryCrowd(cityIndex);
   }
-  const level = () => moodLevel(city.bond);
+  const level = () => moodLevel(loyaltyShown("city" + cityIndex));
   const fromNoble = (mood, text, extra) => ({
     who: "noble" + cityIndex,
     mood,
@@ -291,6 +294,7 @@ export function visitCity(cityIndex) {
         f: () => inviteToCourt(cityIndex, fromSomeone),
       });
     }
+    parts.push(sendNobleAwayOption(cityIndex));
     return parts;
   }
   return {
@@ -369,6 +373,17 @@ function giveCourtPost(cityIndex, post) {
     ],
   };
   function appoint(fate) {
+    // They bring their own character to the new job, and so does whoever they replace.
+    const oldNature = state.pers[post];
+    state.pers[post] = {
+      ...rollNature(),
+      ...(noble.kind ? { kind: noble.kind } : { kind: "", cares: NOBLE_CARES[place.id] }),
+      honest: noble.honest,
+      greed: noble.greed,
+      age: noble.age || 42,
+    };
+    forgetPerson(faction2);
+    forgetPerson("city" + cityIndex);
     state.court[post] = {
       n: noble.n,
       look: noble.look,
@@ -389,16 +404,14 @@ function giveCourtPost(cityIndex, post) {
         ? {
             n: postInfo.n,
             r: "Governor of " + place.n + ", lately of the court",
-            greed: 0.5,
-            honest: 0.4,
+            ...oldNature,
             look: postInfo.look || null,
             w: post,
           }
         : {
             n: place.noble.heir === noble.n ? place.noble.rebel : place.noble.heir,
             r: "Governor of " + place.n,
-            greed: clamp(noble.greed * 0.6, 0, 1),
-            honest: 0.55,
+            ...rollNature(),
             look: {
               ...noble.look,
               robe: "#c9a227",
@@ -532,8 +545,7 @@ function angryCrowd(cityIndex) {
                 city.noble = {
                   n: place.noble.heir,
                   r: "Governor of " + place.n,
-                  greed: noble.greed * 0.6,
-                  honest: 0.55,
+                  ...rollNature(),
                   look: {
                     ...(leader
                       ? {

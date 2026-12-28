@@ -1,0 +1,62 @@
+// Checks that a child can bring a cat home, that it gets into things, and that it is buried.
+import { beforeEach, test } from "node:test";
+import assert from "node:assert/strict";
+
+let dice = 1;
+Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
+
+const { newGame } = await import("../src/rules/new-game.js");
+const { catPassesSeason } = await import("../src/rules/cat.js");
+const stateModule = await import("../src/rules/state.js");
+const now = () => stateModule.state;
+
+function untilAScene() {
+  now().q = [];
+  for (let season = 0; season < 100 && !now().q.length; season++) {
+    catPassesSeason();
+  }
+  return now().q[0];
+}
+
+beforeEach(() => {
+  dice = 7919;
+  newGame();
+  now().gold = 10;
+});
+
+test("a cat comes home, lives there, and is buried like a prince", () => {
+  untilAScene().opts[0].f();
+  const { n: name, kid } = now().cat;
+  const child = now().kids.find((item) => item.id === kid);
+  const scene = untilAScene();
+  assert.ok(now().log.filter((entry) => entry.t.includes(name)).length > 2);
+  assert.ok(!now().log.some((entry) => /\{/.test(entry.t)));
+  assert.equal(now().cat, null);
+  const books = child.book.length;
+  const { love } = child;
+  scene.opts[0].f().opts[0].f();
+  assert.equal(now().gold, 8);
+  assert.notEqual(child.love, love);
+  assert.equal(child.book.length, books + 1);
+});
+
+test("a child who is told no doesn't ask again this reign", () => {
+  untilAScene().opts[2].f();
+  assert.ok(!now().cat);
+  assert.equal(untilAScene(), undefined);
+});
+
+test("two children who are unlike each other take the death differently, and are changed by the answer", () => {
+  untilAScene().opts[0].f();
+  const [timid, doubting] = now().kids;
+  timid.tr = [2, 0, 1, 1, 1];
+  doubting.tr = [1, 0, 2, 1, 1];
+  timid.age = doubting.age = 8;
+  untilAScene();
+  const scenes = now().q;
+  assert.equal(scenes.length, 2);
+  assert.notEqual(scenes[0].text, scenes[1].text);
+  const { opts } = scenes.find((scene) => scene.who === "kid0");
+  assert.doesNotMatch(opts[2].f().text, /\{/);
+  assert.equal(timid.tr[0], 3);
+});

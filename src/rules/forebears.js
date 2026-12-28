@@ -1,15 +1,15 @@
-// What a king can do with the buildings of the kings before: restore them, take them over, hack them out or pull
-// them down.
+// What a king can do with the buildings of the kings before: look after them, carve over them, or loot them.
 import { MONUMENTS } from "../map/sites.js";
-import { pullDown, stoneFrom } from "./building.js";
-import { note, recordDeed, shiftLoyalty } from "./chronicle.js";
+import { goldFrom, goldOnWall, pullDown, stoneFrom } from "./building.js";
+import { note, recordDeed } from "./chronicle.js";
 import { oathProgress } from "./king.js";
-import { cheerEveryone } from "./moods.js";
+import { forebearDefaced, forebearRestored } from "./legacy.js";
 import { state } from "./state.js";
 import { BUILDINGS } from "../text/places.js";
 import { buildingWall, wallFading } from "../text/walls.js";
 
 const CARVE_AGAIN = 5;
+const CARVE_OVER = 3;
 
 // A building is the king's own if they raised it, or if their name is on it now.
 export function isForebears(building) {
@@ -25,15 +25,13 @@ export function restoringCost(building) {
   return fading && fading + 1;
 }
 
-export function goldOnWall(building) {
-  return MONUMENTS.includes(building.type) ? 2 : 1;
-}
-
 // The scribe asks what is to be done with it.
 export function askAboutForebear(building) {
   const kind = BUILDINGS[building.type].n;
   const kindInside = kind[0].toLowerCase() + kind.slice(1);
   const cost = restoringCost(building);
+  const before = building.king;
+  const temple = building.type === "temple";
   const wall = () => buildingWall(building, state.reign);
   return {
     who: "scribe",
@@ -53,7 +51,7 @@ export function askAboutForebear(building) {
           building.hacked = 0;
           building.restored = { k: state.king.n, r: state.reign };
           note("The scribes restored the paintings: " + kindInside + ".", "good");
-          shiftLoyalty("family", 4);
+          forebearRestored(before);
           // Once in a reign is enough to be remembered for, however many walls there are.
           if (!state.deeds.some((deed) => deed.k === "restored" && deed.r === state.reign)) {
             recordDeed("restored", 1);
@@ -72,42 +70,44 @@ export function askAboutForebear(building) {
         },
       },
       {
-        t: "Cut out the name and carve mine.",
-        sub: "Everyone who passes will read it",
-        ok: () => !building.hacked,
+        t: "Plaster over it, and carve me there instead.",
+        sub: "Costs " + CARVE_OVER + " gold. Everyone who passes will read your name",
+        ok: () => state.gold >= CARVE_OVER,
         f: () => {
-          const before = building.king;
+          state.gold -= CARVE_OVER;
           building.cut = 1;
           building.king = state.king.n;
+          building.hacked = 0;
+          building.over = { k: state.king.n, r: state.reign };
           recordDeed("name");
-          shiftLoyalty("family", -12);
-          cheerEveryone(3);
           if (MONUMENTS.includes(building.type)) {
             oathProgress("build");
           }
-          note(kind + " has a new name on it.", "odd");
+          note(kind + " has a new king on its walls.", "odd");
+          forebearDefaced(before, "legacy", { temple, did: "You carved yourself over " + before });
           return {
-            mood: "hurt",
+            mood: "calm",
+            wall: wall(),
             text:
-              "It’s done. The masons cut yours deeper than " +
+              "It’s a good likeness, my king. They filled the old lines with plaster. In the evening, when the light comes in sideways, you can still see " +
               before +
-              "’s, so that it would be harder to do again. They always do that.",
+              " underneath.",
           };
         },
       },
       {
-        t: "Hack out the faces and the name, and scrape off the gold.",
+        t: "Scrape the gold off the walls, faces and all.",
         sub: "Brings " + goldOnWall(building) + " gold",
         ok: () => !building.hacked,
         f: () => {
           state.gold += goldOnWall(building);
           building.hacked = { k: state.king.n, r: state.reign };
           recordDeed("name");
-          shiftLoyalty("family", -15);
-          if (building.type === "temple") {
-            shiftLoyalty("priests", -8);
-          }
-          note("The faces and the name were hacked off the walls: " + kindInside + ".", "bad");
+          note("The faces and the gold were hacked off the walls: " + kindInside + ".", "bad");
+          forebearDefaced(before, "loot", {
+            temple,
+            did: "You hacked " + before + " off the walls for the gold",
+          });
           return {
             mood: "afraid",
             wall: wall(),
@@ -116,16 +116,17 @@ export function askAboutForebear(building) {
         },
       },
       {
-        t: "Pull it down for the stone.",
-        sub: "Brings " + stoneFrom(building) + " stone",
+        t: "Pull it all down for what it’s made of.",
+        sub: "Brings " + stoneFrom(building) + " stone and " + goldFrom(building) + " gold",
         f: () => {
           pullDown(state.built.indexOf(building));
+          forebearDefaced(before, "loot", { temple, did: "You pulled down what " + before + " built" });
           return {
             mood: "hurt",
             text: building.hacked
               ? "It came down easily. There was nobody left in it to mind."
               : "The blocks with " +
-                building.king +
+                before +
                 " on them will go in face down. Somebody will find them one day and wonder what we were thinking.",
           };
         },
