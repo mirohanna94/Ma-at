@@ -60,8 +60,11 @@ function standingSpot(place, group, member) {
   const nudgeZ = [0, 0.05, 0.32][member] + Math.cos(group * 3 + member) * 0.05;
   if (place === "delta" || place === "middle" || place === "thebes") {
     const flooding = state.season === 0;
-    const x =
-      spot.x + ((group * 1.9 + 0.4) % (place === "delta" ? 7.4 : 6)) - (place === "delta" ? 3.2 : 2.8);
+    let x = spot.x + ((group * 1.9 + 0.4) % (place === "delta" ? 7.4 : 6)) - (place === "delta" ? 3.2 : 2.8);
+    if (flooding && place === "thebes") {
+      // The city is where they would sit, so they wait out the flood beside its wall.
+      x = spot.x - 4.8 - ((group * 1.9 + 0.4) % 6) * 0.55;
+    }
     const side = flooding || group % 2 ? 1 : -1;
     const offset = flooding
       ? fieldEdge(x) + 0.35 + (group % 2) * 0.55

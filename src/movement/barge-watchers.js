@@ -6,12 +6,14 @@ import { riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { hatesKing } from "../rules/cities.js";
 import { state } from "../rules/state.js";
+import { CITIES } from "../text/cities.js";
 import { barge } from "./boats.js";
 import { bargeZ, noticesBarge, stillToCome, turnBetween, WORKERS_NOTICE } from "./noticing.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson } from "./skeleton.js";
 
 const CHILDREN_EACH_CITY = 3;
+const BESIDE_THE_WALL = 2.1;
 const CHILD_SIZE = 0.82;
 const CHILD_HEAD = 1.32;
 const RUN_SPEED = 3.4;
@@ -40,8 +42,11 @@ export function watchingPose(number) {
 function childSpots(index, member) {
   const city = cityModels[index];
   const side = city.z > riverZ(city.x) ? 1 : -1;
-  const homeX = city.x + 1.75 + member * 0.12;
-  const bankX = city.x + 0.75 + member * 0.42;
+  // The old pharaoh's temple is on the other side of Memphis.
+  const way = CITIES[index].id === "mem" ? -1 : 1;
+  // Clear of the city wall, so that they never run through it.
+  const homeX = city.x + way * (BESIDE_THE_WALL + (member < 2 ? 0.45 : 1));
+  const bankX = city.x + way * (BESIDE_THE_WALL + member * 0.42);
   const bankEdge = state.season === 0 ? fieldEdge(bankX) + 0.3 : riverHalfWidth(bankX) + 0.42;
   const homeEdge = Math.max(Math.abs(city.z - riverZ(city.x)) + 0.1, fieldEdge(homeX) + 0.5);
   return {
