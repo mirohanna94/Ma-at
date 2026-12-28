@@ -59,11 +59,13 @@ function laterStore() {
 
 // Returns whether it will be heard of again.
 export function comeBackLater(name, months, facts = {}) {
+  return (inStory ? storyGoesOn() : storyBegins()) && comeBackSurely(name, months, facts);
+}
+
+// For somebody the pharaoh has sent to find something out, who would never just stay away.
+export function comeBackSurely(name, months, facts = {}) {
   if (!scenes[name]) {
     throw new Error("Nothing comes back under the name " + name);
-  }
-  if (!(inStory ? storyGoesOn() : storyBegins())) {
-    return false;
   }
   const wait = Array.isArray(months) ? randInt(...months) : months;
   laterStore().due.push({ name, at: matterStore().month + wait, reign: state.reign, facts });
