@@ -2,7 +2,7 @@
 
 A turn-based game about ruling Egypt from 1070 BC, one generation after another. It runs in a web page.
 
-Play it: https://mirohanna94.github.io/miro/maat/
+Play it: https://mirohanna94.github.io/Ma-at/
 
 ## Changing the game
 
@@ -15,8 +15,11 @@ npm test           play 25 whole games without a screen, to catch crashes
 npm run build      make dist/, the finished game
 ```
 
-The live game is served from the `maat/` folder of the miro repository. To update it, build, then copy everything in
-`dist/` over that folder.
+Everything about the game is in this repository: the code, and every idea for it in [ideas/](ideas/README.md). The miro
+repository has an old copy of the game. Never change it.
+
+Every change to `main` is tested, built and put on the `gh-pages` branch by `.github/workflows/publish.yml`. GitHub Pages
+serves that branch at the address above. So only merge into `main` what is ready to be played.
 
 ## Where things are
 

@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The field of thirty squares</title>
+<meta name="claude:search" content="A rough playable war game grown out of the ancient Egyptian board game senet. You choose five companies, plan a trick the night before, hunt for the spy in your tent, then fight over three wells on a board of thirty squares with hills, mud and reeds, throwing sticks for steps. Painted figures on papyrus. A small turn-based tactics game for phone or computer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--pap:#ecdab0;--deep:#dcc48c;--blue:#24407c;--gold:#c9912a;--red:#a3341c;--ink:#2b1d10;--dim:#5e4526;--pale:#f6e9c6}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--pap) url(papyrus.webp);background-blend-mode:multiply;color:var(--ink);font:17px/1.4 Caudex,Georgia,serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}[hidden]{display:none!important}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05}h2{font-size:24px;line-height:1.15;color:var(--red)}h3{font-size:18px;line-height:1.2}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--deep);border-radius:5px;padding:9px 16px;min-height:44px;box-shadow:inset 0 0 0 1.5px #5b402266;touch-action:manipulation}
+button:hover:enabled{background:#d2b674}button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--red);color:#fff6e2;font-weight:700}button.go:hover:enabled{background:#8d2a15}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}small{font-size:15px;color:var(--dim)}.go small{color:inherit}
+.w{max-width:1100px;margin:auto;padding:0 max(16px,3vw)}
+header{background:var(--blue);color:#f8ecd0;border-bottom:5px solid var(--gold)}header .w{padding-block:20px 18px}header p{max-width:42em;margin-top:6px}
+main{padding-block:20px 48px!important}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px 38px;align-items:start}
+.pick{display:grid;gap:8px;margin:10px 0 22px}.pick button{text-align:left;display:grid;gap:1px}
+[aria-pressed=true]{background:var(--ink)!important;color:var(--pap)}[aria-pressed=true] small{color:#e2cd98}
+.men{grid-template-columns:repeat(2,minmax(0,1fr))}.men button{grid-template-columns:58px 1fr;column-gap:8px;align-items:center;padding:6px 10px}.men svg{grid-row:1/3;width:58px;height:46px;background:#d3ae6b;border-radius:4px}
+.men b{align-self:end;line-height:1.1}.men small{align-self:start;line-height:1.15}
+#mini svg{display:block;width:100%;border:3px solid var(--ink);border-radius:4px}#mini p{margin:8px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.gap{margin-top:16px}
+select{min-height:44px;font-size:17px;background:var(--pale);border:1.5px solid var(--dim);border-radius:5px;padding:4px 10px}
+/* the night */
+.night{background:#1c2340;color:#f3e6c6}.night h2{color:#f0c561}.night small{color:#cdbf9c}.night button{color:var(--ink)}.night button small{color:var(--dim)}.night .go,.night .go small{color:#fff6e2}
+#tent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+#tent li{background:#2c3560;border-radius:6px;padding:0 10px 12px;transition:opacity .3s}#tent li.out{opacity:.42}#tent .face{display:block;width:100%;max-width:150px;margin:auto}
+#tent li.fit{box-shadow:0 0 0 3px #f0c561}#tent li ul{margin-top:6px;font-size:15px;line-height:1.3}#tent li li{all:unset;display:block;padding:2px 0}#tent li li.y{color:#f7cf6d;font-weight:700}#tent li li.n{text-decoration:line-through;opacity:.7}
+.said{background:var(--pap);color:var(--ink);border-radius:5px;padding:12px 16px;margin:12px 0;font-size:18px}.said b{color:var(--red)}
+.watch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.watch button{text-align:left;line-height:1.25}.watch small{display:block}
+.lamps i{display:inline-block;width:13px;height:18px;border-radius:50% 50% 45% 45%/70% 70% 35% 35%;background:#f3b13c;margin-right:6px;box-shadow:0 0 9px #f3b13c}.lamps i.o{background:#555c80;box-shadow:none}
+/* the battle */
+#war{height:100dvh;display:flex;flex-direction:column}
+#top{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--ink);color:var(--pap);font-size:16px;align-items:center}
+#top .h{display:flex;flex-direction:column;line-height:1.15}#top .h:last-child{text-align:right}#top em{font-style:normal;white-space:nowrap}#top em i{display:inline-block;width:9px;height:14px;background:#e05b3c;margin-right:2px;border-radius:2px}#top em i.o{background:#5d4a39}#top .h:first-child i:not(.o){background:#6f9bea}
+#mid{text-align:center;line-height:1.15}#mid small{color:#cdb98a}
+#field{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px;background:#b98f56}
+#field svg{width:100%;height:100%;display:block}
+#panel{background:var(--pap) url(papyrus.webp);background-blend-mode:multiply;border-top:4px solid var(--gold);padding:10px 16px max(10px,env(safe-area-inset-bottom))}
+#panel>div{max-width:1000px;margin:auto}#line{min-height:3.9em;font-size:18px;line-height:1.3}#line b{color:var(--red)}
+#sticks{display:flex;gap:4px;height:44px;align-items:center}#sticks i{width:9px;height:42px;border-radius:5px;background:#e3c081;box-shadow:inset 0 0 0 1.5px #7a5424}#sticks i.r{background:#a3341c}
+#sticks b{font-size:22px;margin-left:8px;line-height:1}#sticks small{line-height:1.1}
+.odds{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:15px;line-height:1.25}.odds b{font-size:17px}
+.u{cursor:pointer}.mv{transition:transform .32s ease-out}
+/* after */
+#end li{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #5e452655}#end li svg{width:58px;height:46px;background:#d3ae6b;border-radius:4px}
+details{margin-top:14px}summary{cursor:pointer;min-height:44px;padding:9px 0;font-weight:700;color:var(--red)}details li{padding:5px 0;border-top:1px solid #5e452644}
+.night summary{color:#f0c561}
+dialog{background-blend-mode:multiply!important;border:0;border-radius:6px;max-width:560px;width:calc(100% - 28px);background:var(--pap) url(papyrus.webp);color:var(--ink);padding:18px 22px;box-shadow:0 0 0 2px var(--dim),0 12px 50px #000a}dialog::backdrop{background:#1a1008a8}dialog li{padding:6px 0;border-top:1px solid #5e452644}dialog .go{margin-top:12px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}#tent{grid-template-columns:repeat(2,minmax(0,1fr))}#tent li{display:grid;grid-template-columns:64px 1fr;gap:0 8px;align-items:center;padding:0 8px 8px}#tent .face{width:64px}#tent li ul{grid-column:1/-1;margin-top:2px}.men small{font-size:14px}.men button{grid-template-columns:46px 1fr;padding:6px 7px}.men svg{width:46px;height:38px}#line{font-size:16.5px}#panel{padding-inline:12px}#panel button{padding:7px 12px}#field{padding:4px}.odds{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+
+<section id="muster"><header><div class="w"><h1>The field of thirty squares</h1><p>A rough war game grown out of senet. Pick your ground and your men, hatch a plan, and find out who in your tent is selling it.</p></div></header>
+<main class="w"><div class="two"><div>
+<h2>Where are they?</h2><div class="pick" id="fields"></div>
+<h2>Who marches?</h2><p>Five hundred men, a hundred to a company. Every one of them has a field at home.</p><div class="pick men" id="men"></div>
+</div><div><div id="mini"></div>
+<div class="row gap"><label for="level">Their commander is</label><select id="level"><option value="green">new to this</option><option value="steady">steady</option><option value="sharp">very good</option></select></div>
+<div class="row gap"><button class="go" id="march">March</button><button class="help">How to fight</button></div><p id="need" class="gap" role="status"></p>
+</div></div></main></section>
+
+<section id="night" class="night" hidden><main class="w"><h2 id="nh"></h2><div id="nb"></div></main></section>
+
+<section id="war" hidden><div id="top"></div><div id="field"></div><div id="panel"><div><div id="line" aria-live="polite"></div><div class="row" id="btns"></div></div></div></section>
+
+<section id="end" hidden><main class="w"><h1 id="eh"></h1><div id="eb"></div></main></section>
+
+<dialog id="rules"><h2>How to fight</h2><ul>
+<li><b>The wells.</b> At the end of each round, whoever holds fewer of the three wells loses heart. An army with no heart left runs.</li>
+<li><b>The sticks.</b> Throw them for steps, and your officers add two. Share the steps between your companies however you like.</li>
+<li><b>Fighting.</b> Tap one of your companies, then a target. You see how it will go before you commit. A cross marks a hurt company. Hurt twice, it breaks, and that costs two heart. A gold dot means the beer will take the first wound.</li>
+<li><b>Side by side.</b> Two companies shoulder to shoulder are harder to beat, and arrows can’t touch them. That rule is senet’s.</li>
+<li><b>Spearmen</b> hold ground. <b>Archers</b> shoot two squares in a straight line, for two steps. <b>Chariots</b> cross two squares of sand for one step and hit hardest, but they break easily and wheels can’t leave the sand.</li>
+<li><b>Ground.</b> Hills, mud and reeds each cost two steps. A hill is easier to defend, and archers on it shoot one square further. Mud weakens your attack. Nobody can shoot into reeds.</li>
+<li><b>Their camp.</b> March off their end of the field and you burn it. That costs them three heart.</li>
+<li><b>Nightfall.</b> After twelve rounds, the side with more heart wins.</li></ul><button class="go" id="shut">Back</button></dialog>
+
+<script src="engine.js"></script><script src="faces.js"></script><script src="game.js"></script></body></html>
