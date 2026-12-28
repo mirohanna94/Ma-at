@@ -4,7 +4,7 @@ import { askWhetherItWasSent, bornAfterEdfu } from "./after-edfu.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { clearHeir } from "./moods.js";
 import { heShe, HeShe, himHer } from "./pronouns.js";
-import { pick, randInt, random } from "./random.js";
+import { freshName, pick, randInt, random } from "./random.js";
 import { state } from "./state.js";
 import { CHILD_NAMES } from "../text/people.js";
 
@@ -14,8 +14,7 @@ export function hasTrait(child, trait) {
 
 export function takeName(names) {
   state.used = state.used || [];
-  const names2 = names.filter((name) => !state.used.includes(name));
-  const choice = pick(names2.length ? names2 : names);
+  const choice = freshName(names, state.used);
   state.used.push(choice);
   return choice;
 }

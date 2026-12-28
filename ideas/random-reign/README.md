@@ -22,6 +22,17 @@ Three things are rolled, separately from each other:
 
 You have at most two to six seasons left to live. Illness, poison or a plot can end it sooner.
 
+## No last reign
+
+Yousef decided on 2026-12-28 to lift the limit of four reigns, and to work out later what the end of the game looks like. The page
+that tells the whole story is still in `src/ui/reign-end.js`, for when there is an ending (`REIGNS` in `src/rules/factions.js`).
+
+They asked how many reigns it takes to reach Alexander, who took Egypt in 332 BC, 738 years after the game begins. In games that played
+themselves it was 46 to 60, and usually about 50. A pharaoh rules for between four and five years on average, and about ten more go
+by between one reign and the next. The save grows to about 300 KB by then, which a browser holds easily.
+
+Names run out after a few reigns, so one from long ago comes back, and never one that somebody in the family has now.
+
 ## Choices made while building it (not reviewed)
 
 - **It has its own saved game.** Trying a random reign never touches the game you were playing. If both are saved, the opening

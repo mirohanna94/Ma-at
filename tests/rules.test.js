@@ -60,23 +60,22 @@ function checkNumbers() {
   }
 }
 
+// The game has no last reign, so each one here is stopped long after the fourth.
 for (let seed = 1; seed <= 25; seed++) {
-  test(`game ${seed} plays to the end`, () => {
+  test(`game ${seed} goes on from pharaoh to pharaoh`, () => {
     dice = seed * 7919;
     newGame();
     followAdvice("vizier");
-    let seasons = 0;
-    while (!now().over && seasons < 600) {
+    for (let season = 0; season < 160; season++) {
       answerEverything();
-      if (now().over) {
-        break;
-      }
+      const { king, consort, kids } = now();
+      const names = [king.n, consort, ...kids.map((child) => child.n)];
+      assert.equal(new Set(names).size, names.length, "two in the family share a name: " + names);
       passSeason();
-      followAdvice(["vizier", "priest", "general", "governor"][seasons % 4]);
+      followAdvice(["vizier", "priest", "general", "governor"][season % 4]);
       checkNumbers();
-      seasons++;
     }
-    assert.ok(now().over, "the game never ended");
+    assert.ok(!now().over && now().reign > 4, "stopped in reign " + now().reign);
   });
 }
 

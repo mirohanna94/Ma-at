@@ -11,7 +11,7 @@ You need Node 20 or newer.
 ```
 npm install        once
 npm run dev        play your copy at http://localhost:8080 and see changes as you save files
-npm test           play 25 whole games without a screen, to catch crashes
+npm test           play 25 long games without a screen, to catch crashes
 npm run build      make dist/, the finished game
 ```
 
