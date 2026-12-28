@@ -1,9 +1,10 @@
 // Starting a new game or carrying on with a saved one.
 import { skyLight, sunLight } from "../art/stage.js";
 import { byId, make } from "../lib/dom.js";
-import { followAdvice } from "../rules/advisers.js";
+import { followOrdersFrom } from "../rules/orders.js";
 import { LAST_LESSON_AT, newGame } from "../rules/new-game.js";
 import { state } from "../rules/state.js";
+import { beginTowns } from "../rules/towns.js";
 import { sound } from "../sound/music.js";
 import { accession, yearsGoBy } from "../text/childhood.js";
 import { playChildhood } from "./childhood.js";
@@ -31,7 +32,8 @@ export async function startGame(childhood) {
   byId("hud").hidden = true;
   byId("tags").hidden = true;
   newGame(null, childhood);
-  followAdvice("vizier");
+  beginTowns();
+  followOrdersFrom("vizier");
   setNewsSeen(0);
   byId("news").replaceChildren();
   skyLight.intensity = 1.75;

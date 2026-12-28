@@ -1,10 +1,10 @@
 // The wall of a hungry year. Everybody who still has grain stands on it with their baskets, and the store at the bottom shows
-// what is missing. You take baskets away, and what you took is hacked out of the stone. There are no numbers on it.
+// what is missing. You take baskets away, and what you took is hacked out of the stone. The only number says what a basket stands for.
 import { byId, make } from "../lib/dom.js";
 import { GROUPS } from "../rules/hunger.js";
 import { sound } from "../sound/music.js";
 import { inUnits } from "../text/amounts.js";
-import { STORE, WHO } from "../text/hunger.js";
+import { basketMeans, STORE, WHO } from "../text/hunger.js";
 import { carveHeading, makeStone } from "./big-stone.js";
 import { standingFigure } from "./court-wall.js";
 import { refreshHud } from "./hud.js";
@@ -126,7 +126,7 @@ export async function shareOutHunger(scene) {
     }
     store.setAttribute("role", "img");
     const storeRow = make("div", "store");
-    storeRow.append(make("h3", "", STORE), store);
+    storeRow.append(make("h3", "", STORE), store, make("p", "means", basketMeans(scene.sacks)));
 
     const close = (decide) => {
       const answer = decide();

@@ -2,6 +2,7 @@
 import { recordDeed, note, queueScene } from "./chronicle.js";
 import { addBond, addFolk, addTrust, hatesKing } from "./cities.js";
 import { state } from "./state.js";
+import { townLevel } from "./towns.js";
 import { BUILDINGS } from "../text/places.js";
 import { MASON_LINES } from "../text/masons.js";
 
@@ -19,7 +20,13 @@ export function masonsAtWork() {
 
 // What the pharaoh can ask on a visit. The leader says no when the bond is weak, without saying why.
 export function askForMasonsOption(cityIndex) {
-  if (cityIndex !== MEMPHIS || !state.site || state.site.masons || state.site.refused === state.turn) {
+  if (
+    cityIndex !== MEMPHIS ||
+    !state.site ||
+    state.site.masons ||
+    state.site.refused === state.turn ||
+    townLevel("masons")
+  ) {
     return null;
   }
   const who = "noble" + MEMPHIS;

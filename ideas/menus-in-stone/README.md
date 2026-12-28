@@ -53,7 +53,7 @@ would fit if they ever become a matter of how much, and none of them has been ap
 - A gift to a god (`src/rules/temples.js`), or paying an enemy to go home (`src/invasion/talks.js`): how much to offer. These
   are talks with a person, so fixed offers may read better.
 
-## A hungry year, on a branch and waiting for a verdict
+## A hungry year, approved and in the game
 
 Asked for on 2026-12-28 ("Yes build the above in the wall carved style. Avoid as much as possible going digital like that,
 even a pause menu"). So this wall has no plus and minus signs, no counters and no numbers of people.
@@ -68,9 +68,10 @@ even a pause menu"). So this wall has no plus and minus signs, no counters and n
 - Whoever gave the most comes back two to four months later. A village you give seed to comes back once more.
 
 The palace has 2 baskets, the soldiers 3, the gods 4 and the villages 7, and between 3 and 7 are missing. These numbers are
-a first guess. The rules are in `src/rules/hunger.js`, the wall in `src/ui/hunger-wall.js`, and `hungry-year.jpg` shows it.
+a first guess. The wall had to say what a basket stands for, so a line under the store says how many sacks it
+is: what is missing, shared between the empty places, to the nearest hundred. The rules are in `src/rules/hunger.js`, the wall in `src/ui/hunger-wall.js`, and `hungry-year.jpg` shows it.
 
-## The pause menu, on the same branch
+## The pause menu, approved and in the game
 
 It is an upright stone with a round top, like those the pharaohs set up beside the river, with a sun in the round part. Each
 line has a sign that fits it: a boat, a scribe's pen and palette, a sistrum, a house. The button in the corner has three

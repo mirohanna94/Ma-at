@@ -50,8 +50,12 @@ export const WORK_SPOTS = {
   quarry: [82, 4.6],
   ovens: [27, 5],
   vines: [10.8, 4.5],
-  mine: [49, 7],
+  mine: [49, 21.6],
+  copper: [17.5, 21.6],
 };
+
+// Where the track from the gold mine comes out of the hills. Loads and water are left here on their way in and out.
+export const VALLEY_MOUTH = [49, 7];
 
 export const PALACE_QUAY_X = stretchX(-16.6);
 

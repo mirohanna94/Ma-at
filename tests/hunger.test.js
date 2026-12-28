@@ -123,3 +123,11 @@ test("somebody comes back about it, whoever gave the most", async () => {
   }
   assert.equal(typeof guestPerson, "function");
 });
+
+test("the wall says how many sacks a basket stands for, and together they come to what is missing", () => {
+  for (const missing of [2, 12, 17, 24, 28, 45, 80]) {
+    const scene = sceneFor(missing, 0);
+    assert.equal(scene.sacks % 100, 0);
+    assert.ok(Math.abs(scene.sacks * scene.short - missing * 400) <= 50 * scene.short, String(missing));
+  }
+});

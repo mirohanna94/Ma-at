@@ -1,5 +1,6 @@
 // The king: oaths, traits, wine and ruling through hard times.
 import { clamp } from "../lib/maths.js";
+import { crewsOf } from "./city-crews.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { FACTIONS } from "./factions.js";
 import { cheerEveryone } from "./moods.js";
@@ -98,6 +99,7 @@ export function closeVineyards(closed) {
     cheerEveryone(-3);
     shiftLoyalty("gov", -5);
     state.at.vines = 0;
+    crewsOf("vines").forEach((crew) => (crew.place = null));
     fitWorkers();
     note("The vineyards are closed. No wine is made in Egypt now.", "odd");
   } else {

@@ -79,7 +79,7 @@ export function lookAtLand() {
   const before = { x: viewGoal.x, z: viewGoal.z, d: viewGoal.d };
   const { x, z } = newsSpot(first.at);
   viewGoal.x = clamp(x, VIEW_MIN_X, VIEW_MAX_X);
-  viewGoal.z = clamp((z - riverZ(x) * 0.6) * 0.6, -9, 8);
+  viewGoal.z = clamp((z - riverZ(x) * 0.6) * 0.6, -13, 14);
   viewGoal.d = Math.min(before.d, screenWidth < screenHeight ? 36 : 27);
   return new Promise((done) => {
     const finish = (event) => {

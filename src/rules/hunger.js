@@ -1,6 +1,7 @@
 // What happens when the grain runs out. The pharaoh shares out what is missing on a carved wall (src/ui/hunger-wall.js),
 // where everybody still has a few baskets of grain. Each group minds by how much of it they had to give.
 import { clamp } from "../lib/maths.js";
+import { SACKS_IN_GRAIN } from "../text/amounts.js";
 import {
   ASK,
   DEEDS,
@@ -30,6 +31,10 @@ export function grainShipsPrice(missing) {
 export const BASKETS = { villages: 7, gods: 4, soldiers: 3, palace: 2 };
 export const GROUPS = Object.keys(BASKETS);
 export const basketsMissing = (missing) => clamp(Math.ceil(missing / 4), 3, 7);
+
+// How many sacks one of those baskets stands for, near enough: only what is missing is shared out.
+export const sacksInBasket = (missing) =>
+  Math.max(1, Math.round((missing * SACKS_IN_GRAIN) / 100 / basketsMissing(missing))) * 100;
 
 const deadFrom = (missing, share) => (share ? Math.max(1, Math.round(missing * share * 1.1)) * 10 : 0);
 
@@ -153,6 +158,7 @@ export function askWhoGoesHungry(missing) {
     // For the wall.
     baskets: BASKETS,
     short: basketsMissing(missing),
+    sacks: sacksInBasket(missing),
     price,
     canBuy,
     warn: (group, given) => warningFor(group, given, missing),

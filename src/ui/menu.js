@@ -7,6 +7,7 @@ import { carveHeading, engrave, makeStone, smoothOver } from "./big-stone.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { saveGame } from "./saves.js";
+import { showNewPages } from "./sebayt.js";
 import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
@@ -37,6 +38,7 @@ export function setUpMenu() {
     pause.hidden = !open;
     if (open) {
       showMusic(sound.on);
+      showNewPages();
       carveHeading(pause);
     }
     byId("more").setAttribute("aria-expanded", String(open));

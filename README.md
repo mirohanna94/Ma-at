@@ -28,6 +28,7 @@ serves that branch at the address above. So only merge into `main` what is ready
 | Words, names, cities, oaths   | `src/text/`             | Text and lists, almost no logic                                                        |
 | What can happen to the player | `src/events/`           | Events, scenes with the children, audiences, city visits, journeys, going out at night |
 | How the game works            | `src/rules/`            | Workers, seasons, factions, family, war, the river, the end of a reign                 |
+| Gods, priests and faith       | `src/gods/`             | How cities keep or lose their god, and the long scenes about it                        |
 | Where places are              | `src/map/`              | The river, cities, building sites and workplaces                                       |
 | How the map looks             | `src/art/`              | The 3D models, colours, water, fields and faces                                        |
 | How things move               | `src/movement/`         | People walking, boats, the barge, the camera                                           |
@@ -35,8 +36,10 @@ serves that branch at the address above. So only merge into `main` what is ready
 | Buttons and screens           | `src/ui/`               | The top bar, dialogs, sheets, title wall, the weighing of the heart                    |
 | Senet and battles             | `src/senet/`            | The board, its rules and the opponent                                                  |
 | Enemies who march on Egypt    | `src/invasion/`         | The warning, the talks, the battle, and a city that is lost                            |
+| The Book of the Dead          | `src/ui/scroll.js`      | The papyrus you unroll. Its scenes are in `src/events/house-of-life.js`                |
 | Music and sounds              | `src/sound/`            | Tunes, instruments and small sounds                                                    |
 | The page itself               | `src/page/`             | The page, its styles, fonts and pictures                                               |
+| What is real and what isn’t   | `src/text/sebayt.js`    | The pages of the Sebayt, the book about the real Egypt. Shown by `src/ui/sebayt.js`    |
 | Carved wall pictures          | `src/text/walls.js`     | Which wall shows where. Pictures in `public/walls/`, made by `tools/carve-walls/`      |
 
 The first line of every file says what it is for.
@@ -49,7 +52,7 @@ that moves. `src/main.js` starts it all.
 These areas can be worked on at the same time, each on its own branch:
 
 - **Movement:** `src/movement/`, and `src/art/people-models.js`
-- **Workers and war:** `src/rules/work.js`, `src/rules/crews.js`, `src/rules/deaths.js`, `src/rules/war.js`, `src/rules/battle.js`
+- **Workers and war:** `src/rules/work.js`, `src/rules/crews.js`, `src/rules/city-crews.js`, `src/rules/metals.js`, `src/rules/workshops.js`, `src/rules/quarrels.js`, `src/rules/deaths.js`, `src/rules/war.js`, `src/rules/battle.js`
 - **Events and words:** `src/events/`, `src/text/`
 - **How people react:** `src/rules/` files for factions, family, cities, king and moods
 - **Art:** `src/art/`, `src/page/images/`

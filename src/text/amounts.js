@@ -5,7 +5,9 @@ const UNITS = {
   gold: { one: 10, n: "deben" },
   stone: { one: 100, n: "blocks" },
   wine: { one: 50, n: "jars" },
+  copper: { one: 10, n: "bars" },
 };
+export const SACKS_IN_GRAIN = UNITS.grain.one;
 const NUMBERS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 export const unitOf = (thing) => UNITS[thing].n;
@@ -18,7 +20,7 @@ export const hundredsOfSacks = (grain) => Math.round((grain * UNITS.grain.one) /
 
 const NUMBER = `\\d+(?:\\.\\d+)?|${NUMBERS.join("|")}`;
 const AMOUNT = new RegExp(
-  `\\b(?:(${NUMBER}) (to|or|and) )?(${NUMBER}) (more |extra )?(grain|gold|stone|wine)\\b(?!-)`,
+  `\\b(?:(${NUMBER}) (to|or|and) )?(${NUMBER}) (more |extra )?(grain|gold|stone|wine|copper)\\b(?!-)`,
   "g",
 );
 const valueOf = (number) => (NUMBERS.includes(number) ? NUMBERS.indexOf(number) + 1 : Number(number));

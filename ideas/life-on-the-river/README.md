@@ -5,6 +5,8 @@ and milling about throughout the seasons. Interacting with the environment, chan
 of donkeys leave a mine as the month turns, never a constant line, the same for every city, and a desert that looks
 lived in.
 
+What came next, the deep gold mine and a desert that fills in a good reign, is in [desert.md](desert.md).
+
 In the game since 28 December 2026. What people do, and how much of it, was Claude's pick.
 
 ![Flood](flood.jpg) ![Sowing](sowing.jpg) ![Harvest](harvest.jpg)
@@ -34,8 +36,8 @@ In the game since 28 December 2026. What people do, and how much of it, was Clau
 
 ## What it costs to draw
 
-At the usual zoom the map draws about a third more than before (755,000 triangles became 1,009,000 in a grown game). No
-more than 430 people are drawn at once, and 340 from high up. It hasn't been tried on a real phone.
+At the usual zoom the map draws about a third more than before (755,000 triangles became 1,009,000 in a grown game). Since then nobody
+is left out from high up; see [the desert and the whole map](desert.md). It hasn't been tried on a real phone.
 
 ## Where it comes from
 
