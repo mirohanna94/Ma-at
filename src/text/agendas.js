@@ -2,8 +2,8 @@
 
 export const STONES = [
   { n: "War", places: ["barracks", "smithy"] },
-  { n: "Building", places: ["site", "quarry", "old"] },
-  { n: "The land", places: ["canals", "vines"] },
+  { n: "Building", places: ["site", "quarry", "old", "wood"] },
+  { n: "The land", places: ["canals", "vines", "scrolls", "looms"] },
   { n: "The desert", places: ["mine", "copper", "refine"] },
 ];
 
@@ -134,3 +134,9 @@ export const STOPPED_ASKING =
   "{name} asked you for people three seasons in a row and was given none, and has stopped asking. It’s been noticed.";
 export const ASK_AN_ADVISER = ["Let an adviser plan it", "I’ll plan it myself"];
 export const WHOSE_PLAN = "Who should plan it for you?";
+// The stone beside the orders, with the boats and what the trades make.
+export const BOATS_AND_TRADES = {
+  boats: "Boats",
+  choices: "What the trades are for",
+  both: "Boats and trades",
+};

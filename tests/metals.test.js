@@ -57,8 +57,15 @@ test("gold goes by boat to the refiners, and comes back worth more", () => {
   sendCrew(crewFrom(EDFU), "refine");
   assert.equal(metals.goldForThePalace(8), 2);
   metals.metalsPassSeason({ gold: 8, copper: 0 });
-  const [load] = metals.loadsOnTheRiver();
-  assert.deepEqual([load.to, load.n, load.months], [EDFU, 6, 1]);
+  const loads = metals.loadsOnTheRiver();
+  assert.deepEqual(
+    loads.map((load) => [load.to, load.n, load.months]),
+    [
+      [EDFU, 3, 1],
+      [EDFU, 3, 1],
+    ],
+    "half on the cedar boat, and half on feluccas",
+  );
   months(4);
   assert.equal(metals.metalIn(EDFU, "gold"), 6);
   metals.metalsPassSeason({ gold: 0, copper: 0 });

@@ -3,9 +3,10 @@ import { ConeGeometry, IcosahedronGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CITY_WORK_BUILDERS } from "./city-works.js";
 import { BLUE, RED } from "./palette.js";
-import { ball, cone, dome } from "./round-shapes.js";
+import { ball, cone, dome, smokePuff } from "./round-shapes.js";
 import { cowShape, donkeyShape, goatShape, horseShape } from "./animal-models.js";
 import { rock } from "./rock-model.js";
+import { WOOD_LAND } from "./acacia-models.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
 import {
@@ -100,6 +101,7 @@ export const watered = material("#8f9a52");
 const BUILDERS = {
   ...SETTLEMENT_MODELS,
   ...DESERT_MODELS,
+  ...WOOD_LAND,
   hut: () => [
     cylinder(0.2, 0.23, 0.2, "#c9a24e", 0, -0.02, 0, 8),
     cone(0.29, 0.24, STRAW, 0, 0.18, 0, 8),
@@ -245,29 +247,6 @@ const BUILDERS = {
     ],
     look: () => material("#ffffff", { vertexColors: true, metalness: 0.2, roughness: 0.45 }),
   },
-  vineRow: () =>
-    [0, 1, 2, 3].flatMap((i) => {
-      const x = -1.05 + i * 0.7;
-      return [
-        cylinder(0.03, 0.03, 0.5, "#6b4423", x, -0.05, 0, 5),
-        box(0.64, 0.1, 0.3, i % 2 ? "#55693a" : "#5f7540", x + 0.1, 0.44, 0),
-        box(0.09, 0.13, 0.09, "#5a2a6b", x - 0.06, 0.3, 0.08),
-        box(0.09, 0.13, 0.09, "#6b2f7a", x + 0.24, 0.31, -0.05),
-      ];
-    }),
-  deadVineRow: () =>
-    [0, 1, 2, 3].flatMap((i) => [
-      cylinder(0.03, 0.03, 0.42, "#6b4423", -1.05 + i * 0.7, -0.05, 0, 5),
-      box(0.5, 0.03, 0.05, "#8a6a42", -0.95 + i * 0.7, 0.34, 0, 0.3),
-    ]),
-  winePress: () => [
-    box(0.8, 0.16, 0.6, LIMEWASH),
-    box(0.62, 0.02, 0.42, "#6b2f7a", 0, 0.16, 0),
-    ...[-0.36, 0.36].map((x) => box(0.05, 0.6, 0.05, WOOD, x, 0, 0)),
-    box(0.8, 0.05, 0.05, WOOD, 0, 0.6, 0),
-    jar(0.55, 0.1, 1.6),
-    jar(0.55, -0.12, 1.6),
-  ],
   oven: () => [
     dome(0.27, 0.32, "#c98f55", 0, 0, 0),
     box(0.16, 0.14, 0.04, "#3a1c0e", 0, 0, 0.25),
@@ -316,11 +295,16 @@ const BUILDERS = {
     ),
     box(0.4, 0.02, 0.02, WOOD, 0.3, 0.16, 0),
   ],
-  boat: { copy: "boat", look: () => PAINTED },
+  felucca: { copy: "felucca", look: () => PAINTED },
+  feluccaTiedUp: { copy: "feluccaTiedUp", look: () => PAINTED },
+  cedarBoat: { copy: "cedarBoat", look: () => PAINTED },
+  cedarBoatTiedUp: { copy: "cedarBoatTiedUp", look: () => PAINTED },
+  cedarBoatRowing: { copy: "cedarBoatRowing", look: () => PAINTED },
   canoe: { copy: "canoe", look: () => PAINTED },
   smoke: {
-    parts: () => [paint(new IcosahedronGeometry(0.1, 1), "#efe2cc")],
-    look: () => material("#efe2cc", { transparent: true, opacity: 0.4, flatShading: false }),
+    parts: () => [smokePuff()],
+    look: () =>
+      material("#efe2cc", { transparent: true, opacity: 0.2, depthWrite: false, flatShading: false }),
   },
 };
 

@@ -2,7 +2,8 @@
 import { randInt, random } from "./random.js";
 import { state } from "./state.js";
 
-export const REIGNS = 4;
+// The game goes on for as long as somebody can follow. How it could end is still to be designed.
+export const REIGNS = Infinity;
 export const FACTIONS = ["priests", "army", "gov", "family"];
 
 export const FACTION_LEADER = {

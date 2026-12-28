@@ -166,8 +166,11 @@ const WORDS =
   "no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(
     " ",
   );
+const TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 export const inWords = (number) =>
-  number < 20 ? WORDS[number] : "twenty" + (number > 20 ? "-" + WORDS[number - 20] : "");
+  number < 20
+    ? WORDS[number]
+    : TENS[Math.floor(number / 10) - 2] + (number % 10 ? "-" + WORDS[number % 10] : "");
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 // The page after the game of senet. His father lives on for a while, and nobody can say for how long.
@@ -181,7 +184,7 @@ export function yearsGoBy(years) {
   };
 }
 
-const ageOf = (child) => (child.age ? `who’s ${inWords(child.age)}` : "who was born this year");
+export const ageOf = (child) => (child.age ? `who’s ${inWords(child.age)}` : "who was born this year");
 
 // The page between his father's death and his own coronation.
 export function accession({ king, consort, kids }, afterChildhood) {

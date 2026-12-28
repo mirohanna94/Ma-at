@@ -2,9 +2,12 @@
 export const SHOP_WORK = {
   refine: "Refine gold",
   smithy: "Make weapons",
+  scrolls: "Make papyrus",
+  looms: "Weave linen",
+  wood: "Cut and plant acacia",
 };
 
-// Said on the stones about people who work metal in their own city.
+// Said on the stones about people who work at one trade in their own city.
 export const SHOPS = {
   stay: "They stay in their own city until you take them out",
   refineEmpty:
@@ -16,7 +19,15 @@ export const SHOPS = {
   nothing: "No {metal} is on its way to them",
   armed: "You have {quality} weapons for {men} men",
 };
-export const WHEN = ["there any day", "there in a month", "there in two months"];
+export const WHEN = [
+  "there any day",
+  "there in a month",
+  "there in two months",
+  "there in three months",
+  "there in four months",
+  "there in about a season",
+  "there in more than a season",
+];
 export const QUALITY = [
   [0.5, "rough"],
   [0.85, "good"],
@@ -34,6 +45,21 @@ export const CRAFT_SKILL = {
     other: "They’re still learning to make weapons, and what they make is rough.",
     good: "They know how to make good weapons.",
     best: "Nobody in Egypt makes better weapons.",
+  },
+  scrolls: {
+    other: "They’re still learning to make papyrus, so a lot of it tears.",
+    good: "They know how to make good papyrus.",
+    best: "Nobody in Egypt makes better papyrus.",
+  },
+  looms: {
+    other: "They’re still learning to weave, so the thread keeps breaking.",
+    good: "They know how to weave good linen.",
+    best: "Nobody in Egypt weaves better linen.",
+  },
+  wood: {
+    other: "They’re still learning to cut acacia, and it takes them a week to get through one tree.",
+    good: "They know how to bring a tree down where they want it.",
+    best: "Nobody in Egypt cuts acacia better.",
   },
 };
 export const CRAFTSMEN = { refine: "goldsmiths", smithy: "coppersmiths" };
@@ -156,4 +182,7 @@ export const ARMED = [
 export const CITY_WORKS = {
   refine: "Some of its people refine the gold from your mine.",
   smithy: "Some of its people make weapons for your army.",
+  scrolls: "Some of its people make papyrus for your scribes.",
+  looms: "Some of its people weave linen for the palace.",
+  wood: "Some of its people cut and plant acacia.",
 };

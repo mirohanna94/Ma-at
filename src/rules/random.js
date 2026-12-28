@@ -7,6 +7,13 @@ export function randInt(low, high) {
   return low + Math.floor(random() * (high - low + 1));
 }
 
+// A name nobody has had. Once they have all been used, one from long ago comes back, as names did in royal families.
+export function freshName(names, used) {
+  const free = names.filter((name) => !used.includes(name));
+  const longAgo = [...names].sort((one, other) => used.lastIndexOf(one) - used.lastIndexOf(other));
+  return pick(free.length ? free : longAgo.slice(0, Math.ceil(names.length / 3)));
+}
+
 export function pick(list) {
   return list[Math.floor(random() * list.length)];
 }

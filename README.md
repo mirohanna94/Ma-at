@@ -11,7 +11,7 @@ You need Node 20 or newer.
 ```
 npm install        once
 npm run dev        play your copy at http://localhost:8080 and see changes as you save files
-npm test           play 25 whole games without a screen, to catch crashes
+npm test           play 25 long games without a screen, to catch crashes
 npm run build      make dist/, the finished game
 ```
 
@@ -23,26 +23,29 @@ serves that branch at the address above. So only merge into `main` what is ready
 
 ## Where things are
 
-| To change                     | Look in                 | It holds                                                                                                  |
-| ----------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| Words, names, cities, oaths   | `src/text/`             | Text and lists, almost no logic                                                                           |
-| What can happen to the player | `src/events/`           | Events, scenes with the children, audiences, city visits, journeys, going out at night                    |
-| How the game works            | `src/rules/`            | Workers, seasons, factions, family, war, the river, the end of a reign                                    |
-| Gods, priests and faith       | `src/gods/`             | How cities keep or lose their god, and the long scenes about it                                           |
-| Where places are              | `src/map/`              | The river, cities, building sites and workplaces                                                          |
-| How the map looks             | `src/art/`              | The 3D models, colours, water, fields and faces                                                           |
-| How things move               | `src/movement/`         | People walking, boats, the barge, the camera                                                              |
-| Growing up, and the lessons   | `src/text/childhood.js` | What your father teaches you. The lessons run in `src/ui/childhood.js`                                    |
-| Buttons and screens           | `src/ui/`               | The top bar, dialogs, sheets, title wall, the weighing of the heart                                       |
-| Senet and battles             | `src/senet/`            | The board, its rules and the opponent                                                                     |
-| Enemies who march on Egypt    | `src/invasion/`         | The warning, the talks, the battle, and a city that is lost                                               |
-| The Book of the Dead          | `src/ui/scroll.js`      | The papyrus you unroll. Its scenes are in `src/events/house-of-life.js`                                   |
-| Music and sounds              | `src/sound/`            | Tunes, instruments and small sounds                                                                       |
-| The page itself               | `src/page/`             | The page, its styles, fonts and pictures                                                                  |
-| What is real and what isn’t   | `src/text/sebayt.js`    | The pages of the Sebayt, the book about the real Egypt. Shown by `src/ui/sebayt.js`                       |
-| Carved wall pictures          | `src/text/walls.js`     | Which wall shows where. Pictures in `public/walls/`, made by `tools/carve-walls/`                         |
-| Rooms of the palace           | `src/text/rooms.js`     | Which rooms have a picture. They are in `public/rooms/`, made by `tools/palace-room/`                     |
-| Walking through the palace    | `src/ui/palace.js`      | The palace from above. What is in each place is in `src/events/palace.js`. Pictures: `tools/palace-walk/` |
+| To change                     | Look in                     | It holds                                                                                                  |
+| ----------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Words, names, cities, oaths   | `src/text/`                 | Text and lists, almost no logic                                                                           |
+| What can happen to the player | `src/events/`               | Events, scenes with the children, audiences, city visits, journeys, going out at night                    |
+| How the game works            | `src/rules/`                | Workers, seasons, factions, family, war, the river, the end of a reign                                    |
+| Gods, priests and faith       | `src/gods/`                 | How cities keep or lose their god, and the long scenes about it                                           |
+| Where places are              | `src/map/`                  | The river, cities, building sites and workplaces                                                          |
+| How the map looks             | `src/art/`                  | The 3D models, colours, water, fields and faces                                                           |
+| How things move               | `src/movement/`             | People walking, boats, the barge, the camera                                                              |
+| What each job does to the map | `src/movement/jobs/`        | One file for each workplace: what every month of the work there looks like                                |
+| What people call out          | `src/text/map-voices.js`    | The words over people on the map. Who speaks is in `src/rules/map-voices.js`                              |
+| Growing up, and the lessons   | `src/text/childhood.js`     | What your father teaches you. The lessons run in `src/ui/childhood.js`                                    |
+| A random reign                | `src/rules/random-reign.js` | Starting in the middle of a reign. The game plays the years before it by itself                           |
+| Buttons and screens           | `src/ui/`                   | The top bar, dialogs, sheets, title wall, the weighing of the heart                                       |
+| Senet and battles             | `src/senet/`                | The board, its rules and the opponent                                                                     |
+| Enemies who march on Egypt    | `src/invasion/`             | The warning, the talks, the battle, and a city that is lost                                               |
+| The Book of the Dead          | `src/ui/scroll.js`          | The papyrus you unroll. Its scenes are in `src/events/house-of-life.js`                                   |
+| Music and sounds              | `src/sound/`                | Tunes, instruments and small sounds                                                                       |
+| The page itself               | `src/page/`                 | The page, its styles, fonts and pictures                                                                  |
+| What is real and what isn’t   | `src/text/sebayt.js`        | The pages of the Sebayt, the book about the real Egypt. Shown by `src/ui/sebayt.js`                       |
+| Carved wall pictures          | `src/text/walls.js`         | Which wall shows where. Pictures in `public/walls/`, made by `tools/carve-walls/`                         |
+| Rooms of the palace           | `src/text/rooms.js`         | Which rooms have a picture. They are in `public/rooms/`, made by `tools/palace-room/`                     |
+| Walking through the palace    | `src/ui/palace.js`          | The palace from above. What is in each place is in `src/events/palace.js`. Pictures: `tools/palace-walk/` |
 
 The first line of every file says what it is for.
 
@@ -54,7 +57,7 @@ that moves. `src/main.js` starts it all.
 These areas can be worked on at the same time, each on its own branch:
 
 - **Movement:** `src/movement/`, and `src/art/people-models.js`
-- **Workers and war:** `src/rules/work.js`, `src/rules/crews.js`, `src/rules/city-crews.js`, `src/rules/metals.js`, `src/rules/workshops.js`, `src/rules/quarrels.js`, `src/rules/agendas.js`, `src/rules/deaths.js`, `src/rules/war.js`, `src/rules/battle.js`
+- **Workers and war:** `src/rules/work.js`, `src/rules/crews.js`, `src/rules/city-crews.js`, `src/rules/metals.js`, `src/rules/boats.js`, `src/rules/workshops.js`, `src/rules/papyrus.js`, `src/rules/linen.js`, `src/rules/acacia.js`, `src/rules/quarrels.js`, `src/rules/agendas.js`, `src/rules/deaths.js`, `src/rules/war.js`, `src/rules/battle.js`
 - **Events and words:** `src/events/`, `src/text/`
 - **How people react:** `src/rules/` files for factions, family, cities, king and moods
 - **Art:** `src/art/`, `src/page/images/`

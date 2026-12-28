@@ -10,10 +10,10 @@ import { inScribesWords } from "../text/scribe-words.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { weighHeart } from "./judgement.js";
-import { SAVE_KEY } from "./saves.js";
+import { forgetGame } from "./saves.js";
 import { openBook } from "./scribe-book.js";
 import { setBusy } from "./session.js";
-import { startGame } from "./start-game.js";
+import { startGame, startInRandomReign } from "./start-game.js";
 import { showPage } from "./story-page.js";
 
 const DEATH_LINES = {
@@ -237,15 +237,14 @@ function showWholeStory() {
     button.type = "button";
     button.onclick = () => openBook();
     box2.append(button);
-    try {
-      localStorage.removeItem(SAVE_KEY);
-    } catch {}
-    const button2 = make("button", "big", "Rule again");
+    forgetGame();
+    const again = state.sampled ? startInRandomReign : startGame;
+    const button2 = make("button", "big", state.sampled ? "Another random reign" : "Rule again");
     button2.type = "button";
     button2.style.marginTop = "12px";
     button2.onclick = () => {
       endcEl.hidden = true;
-      startGame();
+      again();
     };
     box2.append(button2);
     box.append(make("div", "band"), box2, make("div", "band"));

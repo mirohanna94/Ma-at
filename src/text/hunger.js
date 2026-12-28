@@ -8,8 +8,7 @@ export const WHO = {
 };
 
 export const STORE = "The empty store";
-export const basketMeans = (sacks) =>
-  `One basket is about ${sacks.toLocaleString("en")} sacks of grain`;
+export const basketMeans = (sacks) => `One basket is about ${sacks.toLocaleString("en")} sacks of grain`;
 
 // How the vizier begins. NO_SHIPS is added when the ships can't be paid for.
 export const EMPTY =
