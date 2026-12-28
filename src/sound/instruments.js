@@ -68,7 +68,35 @@ export function pluck(pitch, at, level, damping = 0.55) {
   source.start(at);
 }
 
-export function flute(pitch, at, length, level) {
+// The rush of air in a reed flute: noise narrowed to the note being blown.
+function breathe(pitch, at, length, level, into) {
+  const seconds = 2;
+  if (!soundCache.breath) {
+    const buffer = audio.createBuffer(1, audio.sampleRate * seconds, audio.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      samples[i] = Math.random() * 2 - 1;
+    }
+    soundCache.breath = buffer;
+  }
+  const source = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const volume = audio.createGain();
+  source.buffer = soundCache.breath;
+  source.loop = true;
+  filter.type = "bandpass";
+  filter.frequency.value = pitch * 2;
+  filter.Q.value = 2;
+  volume.gain.setValueAtTime(level * 2, at);
+  volume.gain.linearRampToValueAtTime(level, at + 0.12);
+  source.connect(filter);
+  filter.connect(volume);
+  volume.connect(into);
+  source.start(at, Math.random() * seconds);
+  source.stop(at + length + 0.2);
+}
+
+export function flute(pitch, at, length, level, breath = 0) {
   const tone = audio.createOscillator();
   const tone2 = audio.createOscillator();
   const volume = audio.createGain();
@@ -99,6 +127,9 @@ export function flute(pitch, at, length, level) {
   filter.connect(volume);
   volume.connect(music);
   volume.connect(echo);
+  if (breath) {
+    breathe(pitch, at, length, breath, volume);
+  }
   [tone, tone2, tone3].forEach((item) => {
     item.start(at);
     item.stop(at + length + 0.2);
