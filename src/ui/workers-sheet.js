@@ -2,6 +2,15 @@
 import { drawFace } from "../art/faces.js";
 import { byId, make } from "../lib/dom.js";
 import { followAdvice, planFrom } from "../rules/advisers.js";
+import {
+  changingOrders,
+  giveOrders,
+  goodReason,
+  letOrdersStand,
+  ordersGiven,
+  patienceLost,
+  startChanging,
+} from "../rules/changed-orders.js";
 import { crewText } from "../rules/crews.js";
 import { mineCost } from "../rules/mine.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
@@ -17,8 +26,9 @@ import {
 } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { inUnits } from "../text/amounts.js";
+import { CARVED, CHANGING, NEW_BUILDING } from "../text/orders.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
-import { engraveOnly, makeStone } from "./big-stone.js";
+import { carveWords, engraveOnly, makeStone } from "./big-stone.js";
 import { standingFigure } from "./court-wall.js";
 import { refreshHud, yieldText } from "./hud.js";
 import { personFor, say, TITLES } from "./people.js";
@@ -27,7 +37,13 @@ import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
 import { readyCourt } from "./wall-picture.js";
 
+const RED = [150, 40, 20];
+const TIME_TO_READ = 2600; // the carved numbers stay in view this long before the menu closes
+let closing = 0;
+
 export function openWorkers() {
+  clearTimeout(closing);
+  byId("work").classList.remove("settling");
   sound.start();
   sound.sfx("page");
   openSheet("work");
@@ -54,16 +70,21 @@ export function openWorkers() {
       return button;
     }),
   );
-  refreshWorkers(state.advice ? planFrom(state.advice).text : "These are your own orders.");
+  refreshWorkers(
+    ordersGiven() ? CARVED : state.advice ? planFrom(state.advice).text : "These are your own orders.",
+  );
 }
 
 export function refreshWorkers(text) {
   const advice = state.advice;
+  const carved = ordersGiven();
+  refreshButtons(carved);
   if (text != null) {
     byId("asay").textContent = text ? say(text) : "The same as last time.";
   }
   for (const element of byId("adv").children) {
     element.setAttribute("aria-pressed", String(element.dataset.w === advice));
+    element.disabled = carved;
   }
   engraveOnly(byId("adv").querySelectorAll(".pick"), (name) => name.parentNode.dataset.w === advice);
   let total = 0;
@@ -72,9 +93,12 @@ export function refreshWorkers(text) {
   }
   const idle = workersAtHome() - total;
   refreshPopulation();
-  byId("wleft").textContent =
-    idle > 0 ? idle + "00 people are waiting" : "Everyone has a place. Take from one to add to another.";
-  byId("wleft").classList.toggle("on", idle > 0);
+  byId("wleft").textContent = carved
+    ? ""
+    : idle > 0
+      ? idle + "00 people are waiting"
+      : "Everyone has a place. Take from one to add to another.";
+  byId("wleft").classList.toggle("on", !carved && idle > 0);
   const places = Object.keys(WORKPLACES).filter(
     (place) =>
       !(place === "site" && !state.site) &&
@@ -127,6 +151,11 @@ export function refreshWorkers(text) {
       if (!place2) {
         hint.className = "no";
       }
+      if (carved) {
+        row.classList.toggle("nobody", !place2);
+        row.append(label, make("b", "", place2));
+        return row;
+      }
       const button = make("button", "", "−");
       const button2 = make("button", "", "+");
       button.type = button2.type = "button";
@@ -146,6 +175,24 @@ export function refreshWorkers(text) {
       return row;
     }),
   );
+  if (carved) {
+    [...byId("rows").children].forEach((row, index) => {
+      row.style.setProperty("--i", index);
+      carveWords(row.querySelector("b"), { rgb: RED, keep: 1.2, fat: 0.03, lit: 1 });
+    });
+  }
+}
+
+// Before the orders are given, once they are carved, and while they are being changed.
+function refreshButtons(carved) {
+  const changing = changingOrders();
+  byId("work").classList.toggle("given", carved);
+  byId("wtitle").textContent = carved ? "Your orders this season" : "Where will everyone work?";
+  byId("wsub").hidden = carved;
+  byId("callup").hidden = carved && !state.called;
+  byId("think").textContent = changing ? "Let them stand" : "I am still weighing this";
+  byId("think").hidden = byId("wok").hidden = carved;
+  byId("change").hidden = !carved;
 }
 
 // Who these people are, and the button to call up more of them for one season.
@@ -160,7 +207,9 @@ function refreshPopulation() {
   fewer.hidden = !called;
   byId("called").textContent = called
     ? `${called}00 summoned from the masses for this season. They’re disgruntled, and so is everyone they left at home.`
-    : "From the masses, for one season. They won’t want to come, and they’ll work like it.";
+    : ordersGiven()
+      ? ""
+      : "From the masses, for one season. They won’t want to come, and they’ll work like it.";
   more.onclick = () => {
     callUpTownspeople(1);
     workersChanged();
@@ -181,7 +230,7 @@ function workersChanged() {
 }
 
 export function setUpWorkersSheet() {
-  makeStone(byId("work"), "#wok");
+  makeStone(byId("work"), "#wok, #think, #change");
   byId("s1").onclick = async () => {
     sound.start();
     // The menu opens with the advisers already standing in it.
@@ -192,10 +241,38 @@ export function setUpWorkersSheet() {
   };
   byId("wok").onclick = () => {
     fitWorkers();
-    state.put = state.turn;
+    giveOrders();
     sound.sfx("drop");
+    refreshHud();
+    refreshWorkers(CARVED);
+    saveGame();
+    // The plus and minus signs are gone and the numbers are cut, so let the pharaoh see it.
+    const sheet = byId("work");
+    sheet.classList.add("settling");
+    byId("rows").scrollIntoView({ block: "center" });
+    clearTimeout(closing);
+    closing = setTimeout(
+      () => {
+        if (sheet.classList.contains("settling") && !sheet.hidden) {
+          openSheet(null);
+          refreshHud();
+        }
+        sheet.classList.remove("settling");
+      },
+      window.__fast ? 5 : TIME_TO_READ,
+    );
+  };
+  byId("think").onclick = () => {
+    letOrdersStand();
+    fitWorkers();
     openSheet(null);
     refreshHud();
     saveGame();
+  };
+  byId("change").onclick = () => {
+    const words = goodReason() ? NEW_BUILDING : CHANGING[patienceLost()];
+    startChanging();
+    refreshWorkers(words);
+    byId("work").scrollTop = 0;
   };
 }

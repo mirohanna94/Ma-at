@@ -21,6 +21,24 @@ The code is in `src/ui/big-stone.js`. `makeStone` turns any box with buttons in 
 - The plus and minus signs work at once, because they are pressed many times. Only "So be it" is engraved first.
 - Words smaller than 20 pixels aren't cut letter by letter, because they blur. They get an edge of shadow instead.
 
+Asked for on 2026-12-28, after seeing it ("I like it"):
+
+- "So be it" makes the plus and minus signs disappear, and the numbers are cut into the stone one after another. The menu
+  stays open for a moment so that this can be seen. Opening it again that season shows the carved orders.
+- A second button beside it says "I am still weighing this". It closes the menu, keeps the numbers and costs nothing.
+- Orders can still be changed, with "Change your orders", but somebody who keeps doing it is seen as indecisive.
+
+How changing your mind works (`src/rules/changed-orders.js`). These numbers are a first guess and nobody has reviewed them:
+
+- The first change is free. The next ones cost the high priest, the commander and the governor 3, 6 and then 9 loyalty
+  each, and the family, the cities and the people less. Whoever likes things done as they always were minds more.
+- A steady season wins back half a change. One change every season gets worse, and one every third season doesn't.
+- The words in the menu warn you before you do it, and people at court bring it up later. No number is ever shown.
+- Looking at the orders and letting them stand is free, and so is changing them after a new building was begun.
+- The next pharaoh starts with a clean name.
+
+`orders-carved.jpg` shows the menu just after "So be it".
+
 ## Next
 
 - Choosing a site for a building, the list of cities and the scribe's book.

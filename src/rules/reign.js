@@ -10,6 +10,7 @@ import { rollNature } from "./sliders.js";
 import { queueScene, shiftLoyalty } from "./chronicle.js";
 import { doctorOnTrial, newDoctor } from "./doctor.js";
 import { FACTION_LEADER, FACTIONS, REIGNS, resetFactions } from "./factions.js";
+import { forgetChangedOrders } from "./changed-orders.js";
 import { clearFeelings } from "./feelings.js";
 import { childDies, heirsAlive, newChild, newRoyalChild, writeInBook } from "./family.js";
 import { addCousins } from "./kin.js";
@@ -220,6 +221,7 @@ function distantHeir() {
 
 function beginReign(from, past) {
   clearFeelings();
+  forgetChangedOrders();
   state.pers.queen = rollNature();
   state.taster = null;
   state.catAsked = 0;

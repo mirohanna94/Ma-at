@@ -13,6 +13,7 @@ import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
 import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
 import { standWith } from "../rules/stand.js";
+import { ordersGiven } from "../rules/changed-orders.js";
 import { state } from "../rules/state.js";
 import { canSailTo, monthsLeft, seenThisSeason } from "../rules/time.js";
 import { shortHandedPlace, shortHandedText, townspeopleText, workRate } from "../rules/work.js";
@@ -276,7 +277,7 @@ export function showPlaceInfo(place, x, y) {
   }
   if (!(state.away && state.away.king)) {
     const box = make("div", "r");
-    const button = make("button", "", "Change who works where");
+    const button = make("button", "", ordersGiven() ? "See your orders" : "Change who works where");
     button.type = "button";
     button.onclick = () => {
       infoEl.hidden = true;

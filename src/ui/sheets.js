@@ -1,6 +1,7 @@
 // Opening and closing the side sheets.
 import { byId } from "../lib/dom.js";
 import { zoomView } from "../movement/camera.js";
+import { letOrdersStand } from "../rules/changed-orders.js";
 import { state } from "../rules/state.js";
 import { fitWorkers } from "../rules/work.js";
 import { sound } from "../sound/music.js";
@@ -13,6 +14,7 @@ let openSheetName = null;
 export function openSheet(name) {
   byId("mpop").hidden = true;
   byId("info").hidden = true;
+  letOrdersStand(); // whoever leaves without saying so be it hasn't changed anything
   openSheetName = name;
   for (const sheetId of ["court", "work"]) {
     byId(sheetId).hidden = sheetId !== name;

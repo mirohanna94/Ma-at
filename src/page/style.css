@@ -3752,6 +3752,8 @@ canvas.signs {
 }
 #work.bigstone .pick,
 #work.bigstone #wok,
+#work.bigstone #think,
+#work.bigstone #change,
 #work.bigstone #same,
 #work.bigstone #callup button,
 #work.bigstone .row button {
@@ -3815,9 +3817,71 @@ canvas.signs {
   color: #8c2a14;
   font-size: 21px;
 }
+#work.bigstone #think,
+#work.bigstone #change {
+  position: relative;
+  text-align: center;
+  min-height: 48px;
+  padding: 11px 20px;
+  border-radius: 30px;
+  background: none;
+  color: #8c2a14;
+  font-size: 17px;
+  font-weight: 700;
+}
+#work.bigstone.given .row {
+  grid-template-columns: 1fr 3em;
+}
+#work.bigstone.given .row b {
+  font-size: 34px;
+  line-height: 1;
+}
+#work.bigstone.given .row b span {
+  font-size: inherit;
+  line-height: inherit;
+}
+#work.bigstone.given .row.nobody em {
+  display: none;
+}
+#work.bigstone.given .row.nobody {
+  opacity: 0.5;
+}
+#work.bigstone.given #souls,
+#work.bigstone.given #callup .r,
+#work.bigstone.given #same,
+#work.bigstone.settling .wf {
+  display: none;
+}
+#work.bigstone.given .wf {
+  position: static;
+  justify-content: flex-end;
+  background: none;
+  box-shadow: none;
+}
+#work.bigstone.given #wleft {
+  display: none;
+}
+#work.bigstone.given #adv button {
+  cursor: default;
+}
+#work.bigstone.given #adv button[aria-pressed="false"] {
+  opacity: 0.5;
+}
+#work.bigstone.settling .row b {
+  animation: cut-in 0.5s ease-out both;
+  animation-delay: calc(var(--i) * 0.11s);
+}
+@keyframes cut-in {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
 #work.bigstone .row button:hover:not(:disabled),
 #work.bigstone #callup button:hover:not(:disabled),
 #work.bigstone #same:hover,
+#work.bigstone #think:hover,
+#work.bigstone #change:hover,
 #work.bigstone #wok:hover {
   background-color: #fff0cb66;
 }
@@ -3838,6 +3902,22 @@ canvas.signs {
     font-size: 14px;
     letter-spacing: -0.01em;
   }
+  #work.bigstone .wf {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-right: 4px;
+  }
+  #work.bigstone #wleft {
+    flex: 1 0 55%;
+  }
+  #work.bigstone #same[hidden] + #wleft {
+    flex-basis: 100%;
+  }
+  #work.bigstone #think {
+    flex: 1;
+    padding: 11px 8px;
+    font-size: 16px;
+  }
 }
 @media (max-height: 480px) {
   #work.bigstone {
@@ -3849,5 +3929,8 @@ canvas.signs {
   #work.bigstone #wok::after {
     animation: none !important;
     opacity: 0.35 !important;
+  }
+  #work.bigstone.settling .row b {
+    animation: none;
   }
 }
