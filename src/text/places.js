@@ -35,8 +35,8 @@ export const WORKPLACES = {
     cap: 9,
   },
   old: {
-    n: "The old king’s temple",
-    t: "Cut stone, already here, laid by a king fifteen hundred years ago. Twice as quick as the quarry.",
+    n: "The old pharaoh’s temple",
+    t: "Cut stone, already here, laid by a pharaoh fifteen hundred years ago. Twice as quick as the quarry.",
     cap: 4,
   },
   ovens: {

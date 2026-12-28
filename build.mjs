@@ -46,6 +46,7 @@ export async function build() {
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".png": "image/png",
+  ".webp": "image/webp",
   ".webmanifest": "application/manifest+json",
 };
 

@@ -36,7 +36,7 @@ export const SITES = [
     d: 8.3,
     k: ["pyramid"],
     more: 0,
-    t: "The old kings’ hill, in sight of the three great ones. Nobody will be able to help comparing.",
+    t: "The old pharaohs’ hill, in sight of the three great ones. Nobody will be able to help comparing.",
   },
   {
     id: "hawara",
@@ -46,7 +46,7 @@ export const SITES = [
     d: 7.9,
     k: ["pyramid"],
     more: -3,
-    t: "Kings built here in mud brick once, and saved the stone. Theirs are melting.",
+    t: "Pharaohs built here in mud brick once, and saved the stone. Theirs are melting.",
   },
   {
     id: "abyhill",
@@ -66,7 +66,7 @@ export const SITES = [
     d: 8,
     k: ["pyramid"],
     more: 4,
-    t: "Every king wants to be buried here now. They’ve stopped putting signs up, because of the robbers.",
+    t: "Every pharaoh wants to be buried here now. They’ve stopped putting signs up, because of the robbers.",
   },
   {
     id: "edfhill",

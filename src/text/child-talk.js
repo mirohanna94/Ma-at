@@ -9,7 +9,7 @@ export const CHILD_TALK = [
       (low(child, 0) ? "I went out to look. The guards were asleep." : "Can I sleep in your room?"),
     a: [
       {
-        t: "A king’s child does not fear the dark.",
+        t: "A pharaoh’s child does not fear the dark.",
         e: (child) =>
           low(child, 0)
             ? reply("I know. That’s why I went out.", "pleased", [-1, 0, 0, 0, 0], 4)
@@ -48,7 +48,7 @@ export const CHILD_TALK = [
             : reply("No. He’s a stable boy!", "angry", [0, 1, 0, 0, 1], -8),
       },
       {
-        t: "Good. Nobody laughs at a king.",
+        t: "Good. Nobody laughs at a pharaoh.",
         e: (child) =>
           low(child, 1)
             ? reply("It didn’t feel good.", "hurt", [0, 1, 0, 1, 0], -2)
@@ -78,7 +78,7 @@ export const CHILD_TALK = [
         t: "I gave to the beggar, I nourished the orphan. So will you.",
         e: (child) =>
           low(child, 3)
-            ? reply("Then I’ll tell the steward the king said so.", "pleased", [0, 0, 0, -1, 0], 8)
+            ? reply("Then I’ll tell the steward the pharaoh said so.", "pleased", [0, 0, 0, -1, 0], 8)
             : reply("All of them? Every day?", "calm", [0, 0, 0, -1, 0], 0),
       },
       {
@@ -89,7 +89,7 @@ export const CHILD_TALK = [
             : reply("That’s what I thought.", "calm", [0, 0, 0, 1, 0], 3),
       },
       {
-        t: "What do you think a king should do?",
+        t: "What do you think a pharaoh should do?",
         e: (child) =>
           low(child, 4)
             ? reply(
@@ -98,7 +98,7 @@ export const CHILD_TALK = [
                 [0, -1, 0, -1, -1],
                 9,
               )
-            : reply("You’re the king. Why are you asking me?", "calm", [0, 0, 0, 0, 0], 2),
+            : reply("You’re the pharaoh. Why are you asking me?", "calm", [0, 0, 0, 0, 0], 2),
       },
     ],
   },
@@ -108,7 +108,7 @@ export const CHILD_TALK = [
       sibling.n +
       " says " +
       (sibling.f ? "she" : "he") +
-      " will be king and I’ll be sent to Thebes to shave my head. Is that true?",
+      " will be pharaoh and I’ll be sent to Thebes to shave my head. Is that true?",
     a: [
       {
         t: "I haven’t decided. Show me who you are.",
@@ -239,7 +239,7 @@ export const CHILD_TALK = [
                 army: 4,
                 fav: 5,
               })
-            : reply("If the king commands it.", "afraid", [child.tr[4] < 2 ? -1 : 1, 0, 0, 0, 0], -7, {
+            : reply("If the pharaoh commands it.", "afraid", [child.tr[4] < 2 ? -1 : 1, 0, 0, 0, 0], -7, {
                 army: 2,
                 fav: 2,
               }),

@@ -7,7 +7,7 @@ export const KING_ILLNESSES = {
   },
   tooth: {
     n: "a bad tooth",
-    s: "Your face is swollen. You haven’t eaten bread in five days. Even the king’s bread has sand in it.",
+    s: "Your face is swollen. You haven’t eaten bread in five days. Even the pharaoh’s bread has sand in it.",
   },
   fever: {
     n: "the shaking fever",

@@ -7,7 +7,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | Idea                                        | What it is                                                              | Status                                                                        |
 | ------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | [How people feel](how-people-feel/)         | Each person remembers what you did, and reacts in their own way         | Approved, being built. Each person's cares and lines are waiting for approval |
-| [Tomb paintings](tomb-paintings/)           | Real tomb scenes, carved into the game's wall, on dialogue screens      | Approved, being built                                                         |
+| [Tomb paintings](tomb-paintings/)           | Real tomb scenes, carved into the game's wall, on dialogue screens      | In the game: `src/text/walls.js`, `src/ui/wall-picture.js`, `public/walls/`   |
 | [Temple walls](temple-walls/)               | You commission a painting for a temple, and it tells the truth or a lie | Idea approved. The mock-up is waiting for a verdict                           |
 | [Signs of your reign](signs-of-your-reign/) | Farms, grain bins, the mine and villages show what you did              | Idea approved. The mock-up is waiting for a verdict                           |
 | [Orders and travel](orders-and-travel/)     | You give orders to groups, and the river decides when they arrive       | Orders to groups approved. The rest is proposed                               |
@@ -17,6 +17,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 
 ## Decided for the whole game
 
+- In the game, say pharaoh, not king. People address the player as "Pharaoh". Foreign kings stay kings.
 - You play only as the pharaoh. Orders go to groups of people, and nobody is moved one by one.
 - Workers are never dragged around the map. Advisers bring plans, and you follow one or give your own order.
 - The main screen stays calm and simple.
@@ -29,6 +30,9 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
   personality takes over.
 - Art starts from real pictures that are free to use, edited to fit. Avoid art made by AI.
 - Newly made walls have full, fresh colour. Old temples are worn, and your own walls fade with each heir.
+  You can pay the scribes to restore them, carve yourself over them, or loot them for gold and stone.
+- Each season has time for its audiences and then one more thing: another audience or a trip by boat, never both.
+  When the season ends, the barge brings the pharaoh home.
 - Ordinary senet is for playing at home with the children. War gets a game of its own.
 - No camels, and nothing on screen that hints how many reigns the game lasts.
 

@@ -60,7 +60,7 @@ export function scribeDies() {
     mood: "hurt",
     text:
       scribe.n +
-      " died last night, my king, at the desk. " +
+      " died last night, Pharaoh, at the desk. " +
       (scribe.age > 62
         ? "We thought it was a nap. We let it go on until the lamps were lit."
         : "The pen was still wet.") +

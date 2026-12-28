@@ -8,6 +8,7 @@ import { randInt, random } from "./random.js";
 import { state } from "./state.js";
 import { CITIES } from "../text/cities.js";
 import { CITY_GODS, PRIESTS } from "../text/gods.js";
+import { templeWall } from "../text/walls.js";
 
 export function godOf(cityIndex) {
   return CITY_GODS[CITIES[cityIndex].id];
@@ -202,7 +203,7 @@ export function visitTemple(cityIndex) {
         answer(
           city.folk < 38 ? "hurt" : "calm",
           city.folk < 30
-            ? "For somebody else, my king. In your chair, or in the leader’s. They aren’t particular."
+            ? "For somebody else, Pharaoh. In your chair, or in the leader’s. They aren’t particular."
             : city.folk < 45
               ? "Bread, first. After that, they pray for the tax boat to sink."
               : [
@@ -219,17 +220,18 @@ export function visitTemple(cityIndex) {
   });
   return {
     who: priestWho,
+    wall: templeWall(place.id),
     mood: ["pleased", "calm", "hurt"][level],
     text: isThebes
       ? state.wife
         ? "Father. You came. Sit on the step, I’m not allowed to hug you while I’m wearing this."
         : [
-            "My king. The god knew you were coming. So did the boatman, he shouts.",
-            "My king. I’m the god’s wife, so you may think of this as visiting your in-laws.",
-            "My king. I’ve been singing to a god with an empty table. He notices. So do I.",
+            "Pharaoh. The god knew you were coming. So did the boatman, he shouts.",
+            "Pharaoh. I’m the god’s wife, so you may think of this as visiting your in-laws.",
+            "Pharaoh. I’ve been singing to a god with an empty table. He notices. So do I.",
           ][level]
       : level === 2
-        ? "The table’s bare, my king. We tell " + (god.f ? "her" : "him") + " that you’re busy."
+        ? "The table’s bare, Pharaoh. We tell " + (god.f ? "her" : "him") + " that you’re busy."
         : level === 1
           ? god.g + " is awake. Take off your sandals."
           : god.g + " knows your voice by now. Come in, come in.",

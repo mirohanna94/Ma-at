@@ -1,5 +1,5 @@
 // Choosing what and where to build, and pulling things down.
-import { buildingCost, SITE_BY_ID } from "../map/sites.js";
+import { buildingCost, MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { freeSites } from "./river.js";
 import { state } from "./state.js";
@@ -11,10 +11,11 @@ export function askWhatToBuild() {
     queueScene({
       kind: "build",
       who: "vizier",
+      wall: "masons-fresh",
       mood: "calm",
       text: state.built.length
-        ? "The builders have finished their beer and they’re looking at me. What’s next, my king?"
-        : "The ropes are cut and the builders are waiting, my king. What will you build?",
+        ? "The builders have finished their beer and they’re looking at me. What’s next, Pharaoh?"
+        : "The ropes are cut and the builders are waiting, Pharaoh. What will you build?",
       opts: [
         ...kinds.map(([type, kind]) => {
           const costs = freeSites(type).map((site) => buildingCost(type, site));
@@ -74,21 +75,39 @@ function askWhereToBuild(type) {
   state.q.unshift(state.q.pop());
 }
 
+// Under half of the stone comes back.
+// A building's gold: some on the walls, and one more that only comes out when it's all in pieces.
+export function goldOnWall(building) {
+  return building.hacked ? 0 : MONUMENTS.includes(building.type) ? 2 : 1;
+}
+
+export function goldFrom(building) {
+  return goldOnWall(building) + 1;
+}
+
+export function stoneFrom(building) {
+  return Math.round(buildingCost(building.type, SITE_BY_ID[building.at]) * 0.45);
+}
+
 export function pullDown(index) {
   const building = state.built[index];
   if (!building) {
     return 0;
   }
-  const stoneBack = Math.round(buildingCost(building.type, SITE_BY_ID[building.at]) * 0.45);
+  const stoneBack = stoneFrom(building);
   state.built.splice(index, 1);
   state.stone += stoneBack;
+  state.gold += goldFrom(building);
   recordDeed("strip");
-  if (building.r !== state.reign) {
-    shiftLoyalty("family", -5);
-  }
-  if (building.type === "temple") {
+  note(BUILDINGS[building.type].n + " was pulled down for its stone and gold.", "bad");
+  return stoneBack;
+}
+
+// Pulling down what you built yourself only upsets the god's own people.
+export function pullDownOwn(index) {
+  const isTemple = state.built[index]?.type === "temple";
+  pullDown(index);
+  if (isTemple) {
     shiftLoyalty("priests", -14);
   }
-  note(BUILDINGS[building.type].n + " was pulled down for its stone.", "bad");
-  return stoneBack;
 }
