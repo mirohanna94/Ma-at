@@ -4,7 +4,7 @@ Each city has one thing no other city can give you. You have to go there and ask
 without it. If the city turns against you, you can lose it.
 
 **Status:** the direction is approved: one special thing per city, and much more depth. The details below are proposed.
-Memphis is built on a branch so it can be tried.
+Memphis, the months and the stay in a city can be tried on a branch.
 
 ## Why
 
@@ -26,22 +26,23 @@ The numbers are a first guess. The code is in `src/rules/masons.js` and `src/tex
 A city grows or fades over generations with what you do there, and the heir inherits it. Later: cities are jealous of each
 other, and the leader, the priests and the people of a city each tell you their own side.
 
-## A stay in a city (proposed)
+## The season in months (approved, built)
 
-A visit takes a chunk of the season, days to weeks, never a single day. You choose where to spend your time: the market,
-the workshops, the temple, the leader's table, the river, or the back streets in disguise. What you find early opens
-something later. At first people put on a show for you, and the secrets come later.
+Three audiences in a season never read right. An Egyptian season was four months, so each month is spent at court, with
+the workers or in a city. At court two matters are waiting: you settle one, and choose who handles the other or leave it.
+The matters are in [Matters](../matters/). The code is in `src/rules/time.js` and `src/rules/court-month.js`.
 
-You bring one or two of your family. Each child reacts from their own nature, and the city remembers them if they rule.
-In Abydos a timid son can't sleep, while a doubting daughter asks the priest awkward questions and loves it.
+## A stay in a city (built, waiting for a verdict)
 
-## The season in months (proposed, shared with court)
+- A month is about three weeks there. Each week you pick one place: the leader's house, the market, the temple, the quay,
+  or the back streets after dark in a borrowed cloak. You can stay another month.
+- One child can come. They love or hate a city because of their own nature, and it goes in their book. If they rule one
+  day, the city remembers, and is warmer or colder to them.
+- In the back streets, somebody who works for the leader tells you what the leader really thinks of you.
+- Now and then there is a plot. People in each place tell you one thing they noticed, and one of them may be lying. You
+  can name one of four people, and naming the wrong one costs you.
 
-Three audiences in a season never read right. An Egyptian season was four months, and the game already gives about four
-things to do, so each becomes a month: a month at court, or a month in a city, with travel. You can stay a second month.
-
-A month at court brings several matters. You settle one or two yourself and choose who handles the rest, and later you
-hear what they did in your name.
+The code is in `src/events/city-stay.js` and `src/text/city-stays.js`.
 
 ## What only each city gives (proposed, apart from Memphis none is built)
 
