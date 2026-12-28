@@ -100,10 +100,16 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
     A full guild of scribes takes about a year, a half-empty one about two, and nothing opens or blocks anything else.
   - Wine: resin in the jars keeps it from turning to vinegar. Smithing: a better furnace burns less acacia. Grain: drier stores
     lose less to mice and damp. Physicians: a book of cures, so fewer people die.
-  - What they find lasts as long as the scribes' guild does. If it falls apart, the writings are lost one at a time.
+  - Decided: what they find is lost only over a very long time, because anybody who can read can still use a scribe's writing
+    unless the document itself is damaged.
+  - So each finding is a real scroll, kept in one place. A working guild copies old scrolls onto new papyrus. Without a guild a
+    scroll wears out after a generation or more, and a fire, a flood, damp or a thief can take it sooner. Any new scribe who
+    can read it brings the finding back, and a second copy in another city keeps it safe.
 - Honey, being talked through: for wounds, gifts to temples, sweet things at court, and wax for casting statues.
 - What the first four give back. Builders finish sooner and waste less stone. Artists make temples richer, and people love you
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
+- The game begins with three guilds: soldiers at Edfu (Yousef's), builders at Memphis and keepers of the dead at Thebes. The other
+  cities have none.
 - The last old master can teach another city. After that the skill is gone from Egypt.
 - Keepers of the dead bury the people who served you, and build your tomb. Sickness can spread by boat.
 - Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
