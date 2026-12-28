@@ -1,5 +1,6 @@
 // Raids, marching out, and the army coming home.
 import { comeBackLater } from "./later.js";
+import { rememberWrong } from "../invasion/enemies.js";
 import { clamp } from "../lib/maths.js";
 import { armyStrength, callBattle } from "./battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
@@ -312,6 +313,7 @@ function armyReturns(army, won) {
     cheerEveryone(3);
     note("The army came home from Kush with gold, and without " + dead + " men.", "good");
     oathProgress("war");
+    rememberWrong("kush", { led: king ? 1 : 0 });
     if (king) {
       shiftLoyalty("army", 14);
       state.king.nick = state.king.nick || "who came out of the rocks";

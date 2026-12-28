@@ -2,6 +2,7 @@
 import { drawFace } from "../art/faces.js";
 import { showState } from "../art/show-state.js";
 import { visit } from "../events/audiences.js";
+import { enemyName } from "../invasion/enemies.js";
 import { byId, make } from "../lib/dom.js";
 import { heldPeople } from "../movement/people.js";
 import { hatesKing } from "../rules/cities.js";
@@ -184,11 +185,15 @@ export function refreshHud() {
   }
   CITIES.forEach((place, index) => {
     const city = state.cities[index];
-    cityTags[index].textContent = city.dead ? "Ruins of " + place.n : place.n;
+    cityTags[index].textContent = city.dead
+      ? "Ruins of " + place.n
+      : city.held
+        ? place.n + ", held by " + enemyName()
+        : place.n;
     cityTags[index].classList.toggle("dead", !!city.dead);
     cityTags[index].classList.toggle("dry", !!(state.river && state.river.i === index));
     cityTags[index].classList.toggle("hot", city.stage === 2);
-    cityTags[index].classList.toggle("hate", hatesKing(city));
+    cityTags[index].classList.toggle("hate", !!city.held || hatesKing(city));
   });
   const news = state.log.length - newsSeen;
   if (news > 0) {

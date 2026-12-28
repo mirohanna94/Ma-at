@@ -100,11 +100,22 @@ the list).
 
 ## War
 
-| Name                      | Meaning                                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------ |
-| `foe`, `foeAt`, `foeSeen` | How strong the enemy is, the turn it was decided, and whether you have a true report |
-| `away`                    | The army on the march: `n` hands, `t` seasons left, `king` if the king leads         |
-| `tactic`                  | Whether the army has a plan for the next battle                                      |
+| Name                                        | Meaning                                                                                                                                                                             |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `foe`, `foeAt`, `foeSeen`                   | How strong the enemy is, the turn it was decided, and whether you have a true report                                                                                                |
+| `away`                                      | The army on the march: `n` hands, `t` seasons left, `king` if the king leads                                                                                                        |
+| `invasion`                                  | The last enemy who marched, see below. Missing in older saves                                                                                                                       |
+| `lastMarch`, `grudge`, `easyMark`, `towers` | The turn the last one ended. Who has something to pay you back for (`foe`, `turn`, `killed`, `led`). The turn you last paid somebody to go away. 1 if the watchtowers were built up |
+| `tactic`                                    | Whether the army has a plan for the next battle                                                                                                                                     |
+
+`invasion` has `foe` (`libya`, `kush` or `coast`), the `city` they want, `why` they really came (`hunger`, `gold` or
+`grudge`), `n` how strong they are, `chief`, `began` and `at` the turns they were seen and will arrive, `seenBy`, and once it
+has ended `over`: `won`, `gone`, `settled` or `held`. While they are on the way: `plan` (`open`, `walls`, `shelter`), `envoy` 1
+when sent and 2 once the chief has come, `counted` if their strength is known, `hidden` if the city hasn't been told, `quiet` if
+they took something and only pretended to leave (`returned`, `within`), `paid` what they took, and `warnedAgain`. At the gate:
+`inside` 1 if the leader of the city has agreed to open it, `secured` if that was stopped, `brave` if the leader was trusted
+rightly, `rumour` and `child` for scenes still to come, `look` if the spy is looking into it, and `baker` who saw it. `opened` if
+the gate was opened, `traitor` if the city fell that way, `tried` the last turn you tried to take it back.
 
 ## The record
 
@@ -140,20 +151,23 @@ the list).
 
 `cities[i]` goes with `CITIES[i]` in `src/text/cities.js`.
 
-| Name                                  | Meaning                                                                                              |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `noble`                               | The leader: `n` name, and `tr`, `honest`, `greed`, `kind` and `age` as in `pers`                     |
-| `bond`                                | The noble's bond with the king, 0 to 100                                                             |
-| `folk`                                | How content the people are                                                                           |
-| `you`                                 | What the people think of the king                                                                    |
-| `god`                                 | How pleased the city's god is                                                                        |
-| `stage`, `hot`, `calm`                | Unrest: 0 quiet, 1 restless, 2 riot. `calm` is seasons of quiet left                                 |
-| `spoil`                               | How far the noble has got used to gifts                                                              |
-| `taught`                              | Weeks spent with its children: `trade`, `scribes`                                                    |
-| `solved`, `solvedYear`, `solvedReign` | Which of its problems you have heard, the year of the last one, and the reign of the last of its own |
-| `hold`, `feasts`, `statue`            | Whether the noble is keeping back tax, feasts given, and a statue of the king                        |
-| `water`, `dry`, `dead`, `moved`       | A city whose river is leaving                                                                        |
-| `empty`                               | An empty city whose last person came to live at the palace                                           |
+| Name                                  | Meaning                                                                                                                                      |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `noble`                               | The leader: `n` name, and `tr`, `honest`, `greed`, `kind` and `age` as in `pers`                                                             |
+| `bond`                                | The noble's bond with the king, 0 to 100                                                                                                     |
+| `folk`                                | How content the people are                                                                                                                   |
+| `you`                                 | What the people think of the king                                                                                                            |
+| `god`                                 | How pleased the city's god is                                                                                                                |
+| `stage`, `hot`, `calm`                | Unrest: 0 quiet, 1 restless, 2 riot. `calm` is seasons of quiet left                                                                         |
+| `spoil`                               | How far the noble has got used to gifts                                                                                                      |
+| `taught`                              | Weeks spent with its children: `trade`, `scribes`                                                                                            |
+| `solved`, `solvedYear`, `solvedReign` | Which of its problems you have heard, the year of the last one, and the reign of the last of its own                                         |
+| `hold`, `feasts`, `statue`            | Whether the noble is keeping back tax, feasts given, and a statue of the king                                                                |
+| `statue.cut`, `statue.crowd`          | The head is off, and it was a crowd that took it. `enemy` instead of `crowd` if invaders took it. Neither is there when an heir's men did it |
+| `water`, `dry`, `dead`, `moved`       | A city whose river is leaving                                                                                                                |
+| `held`                                | The enemy has the city: `turn` when it fell                                                                                                  |
+| `settlers`                            | 1 if people from beyond the border were given land there                                                                                     |
+| `empty`                               | An empty city whose last person came to live at the palace                                                                                   |
 
 ## Words used in scenes
 

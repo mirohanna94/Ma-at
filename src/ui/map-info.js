@@ -2,6 +2,7 @@
 import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
 import { visitCity } from "../events/city-visits.js";
+import { enemyName, march, marching } from "../invasion/enemies.js";
 import { byId, make } from "../lib/dom.js";
 import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
@@ -32,14 +33,18 @@ import { openWorkers } from "./workers-sheet.js";
 // Counts the small windows, so that one still waiting for its picture doesn't open over a newer one.
 let popupsAsked = 0;
 
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+
 function whyNoBoat(cityIndex) {
   return state.away && state.away.king
     ? "You are at war"
-    : seenThisSeason(cityIndex)
-      ? "You’ve been here this season"
-      : monthsLeft()
-        ? "You’re resting this season"
-        : "No time left this season";
+    : state.cities[cityIndex].held
+      ? "You can’t sail there now"
+      : seenThisSeason(cityIndex)
+        ? "You’ve been here this season"
+        : monthsLeft()
+          ? "You’re resting this season"
+          : "No time left this season";
 }
 
 export function showCityInfo(index, x, y) {
@@ -72,6 +77,11 @@ export function showCityInfo(index, x, y) {
   infoEl.replaceChildren(
     box,
     make("div", "", place.t),
+    ...(city.held
+      ? [make("div", "ill", capital(enemyName()) + " have taken it. Your commander can try to win it back.")]
+      : marching() && march().city === index && !march().quiet
+        ? [make("div", "ill", capital(enemyName()) + " are on their way here.")]
+        : []),
     ...(city.moved
       ? [
           make(
