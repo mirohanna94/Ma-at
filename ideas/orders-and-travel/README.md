@@ -8,6 +8,24 @@
 - Workers go through advisers' plans, never by dragging.
 - Armies move between areas and have a rating. You know your own, and spies tell you the enemy's.
 
+- There is no fixed limit on gold miners. The desert is the limit, and people at home hear when somebody dies there.
+
+## Built: the gold mine
+
+Being tried out, not in the published game yet. The rules are in `src/rules/mine.js`. The numbers are proposed:
+
+| People at the mine | Gold a season | Extra grain a season | Deaths a season |
+| ------------------ | ------------- | -------------------- | --------------- |
+| 200                | 2             | 2                    | none            |
+| 300                | 3             | 4                    | 10              |
+| 400                | 4             | 7                    | 30              |
+| 500                | 5             | 11                   | 60              |
+| 600                | 6             | 16                   | 100             |
+
+- Advisers never suggest more than 200. Going past that is always your own choice.
+- In 300 test games for each plan, 12 seasons long, keeping 600 at the mine left about the same gold as keeping 200
+  there (45 against 43), with no grain, less than half the people, and a country that had turned against its pharaoh.
+
 ## Proposed: workers
 
 Every hundred people has a home city, a field and a house. When you send them away, that field has nobody in it.

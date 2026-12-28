@@ -19,6 +19,7 @@ import { askWhoGoesHungry } from "./hunger.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { inventionsCome } from "./learning.js";
 import { spiesInFamily } from "./marriage.js";
+import { desertTakesItsShare } from "./mine.js";
 import { pleaseCity } from "./moods.js";
 import { randInt, random } from "./random.js";
 import { reignEnds } from "./reign.js";
@@ -154,6 +155,7 @@ export function passSeason() {
   }
   citiesPassSeason(stoneUsed);
   feelingsPassSeason();
+  desertTakesItsShare(state.last[state.season].mine);
   tasterPassesSeason();
   staffPassSeason();
   godsPassSeason();

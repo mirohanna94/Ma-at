@@ -10,7 +10,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Tomb paintings](tomb-paintings/)           | Real tomb scenes, carved into the game's wall, on dialogue screens      | In the game: `src/text/walls.js`, `src/ui/wall-picture.js`, `public/walls/`   |
 | [Temple walls](temple-walls/)               | You commission a painting for a temple, and it tells the truth or a lie | Idea approved. The mock-up is waiting for a verdict                           |
 | [Signs of your reign](signs-of-your-reign/) | Farms, grain bins, the mine and villages show what you did              | Idea approved. The mock-up is waiting for a verdict                           |
-| [Orders and travel](orders-and-travel/)     | You give orders to groups, and the river decides when they arrive       | Orders to groups approved. The rest is proposed                               |
+| [Orders and travel](orders-and-travel/)     | You give orders to groups, and the river decides when they arrive       | Orders to groups and the gold mine approved. Rest proposed                    |
 | [War game](war-game/)                       | Battles on a field grown out of the senet board, with spies             | Direction approved. The rough version is waiting for a verdict                |
 | [Events from history](events-from-history/) | 63 real situations from Egyptian writings, 8 written out                | Proposed                                                                      |
 | [Mehen](mehen/)                             | The snake game, playable                                                | Set aside                                                                     |

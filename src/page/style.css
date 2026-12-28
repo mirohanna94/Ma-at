@@ -2201,6 +2201,9 @@ h1 {
   font-size: 14px;
   color: #1f6a3c;
 }
+.row em.cost {
+  color: #a3341c;
+}
 .row em.no {
   color: var(--dim);
 }

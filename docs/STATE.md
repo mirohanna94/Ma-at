@@ -21,6 +21,7 @@ people's games. Many are short. This is what they mean.
 | `river`                           | The city whose water is failing, if any                                                      |
 | `sick`, `know`, `study`           | The plague, what the scholars have found, and what they are working on                       |
 | `caravan`                         | The caravan that is out                                                                      |
+| `thirst`                          | People dead at the gold mine who don't make up a whole hundred yet. Missing in older saves   |
 
 A building in `built` has `type`, `at`, `king` and `r` (whose name is on it, and the reign it was built in). These may be
 missing: `cut` if the name on it replaced another, `over` if a later king carved a scene over the first, `restored` if

@@ -2,6 +2,7 @@
 import { drawFace } from "../art/faces.js";
 import { byId, make } from "../lib/dom.js";
 import { followAdvice, planFrom } from "../rules/advisers.js";
+import { mineCost } from "../rules/mine.js";
 import { state } from "../rules/state.js";
 import { fitWorkers, workersAtHome, workResult } from "../rules/work.js";
 import { sound } from "../sound/music.js";
@@ -89,6 +90,10 @@ export function refreshWorkers(text) {
             : "",
       );
       label.append(hint);
+      const cost = place === "mine" && mineCost(place2);
+      if (cost) {
+        label.append(make("em", "cost", cost));
+      }
       if (!place2) {
         hint.className = "no";
       }

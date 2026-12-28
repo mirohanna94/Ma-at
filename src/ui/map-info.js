@@ -7,6 +7,7 @@ import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
+import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
 import { standWith } from "../rules/stand.js";
 import { state } from "../rules/state.js";
@@ -229,12 +230,17 @@ export function showPlaceInfo(place, x, y) {
       "div",
       "",
       state.at[place] +
-        " hundred here, room for " +
-        workplace.cap +
-        "." +
+        " hundred here" +
+        (workplace.safe
+          ? ", water for " + workplace.safe + " hundred."
+          : ", room for " + workplace.cap + ".") +
         (place === "old" ? " About " + state.old + " stone left." : ""),
     ),
   );
+  const cost = place === "mine" && mineCost(state.at.mine);
+  if (cost) {
+    infoEl.append(make("div", "ill", cost + "."));
+  }
   if (!(state.away && state.away.king)) {
     const box = make("div", "r");
     const button = make("button", "", "Change who works where");

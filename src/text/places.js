@@ -1,4 +1,5 @@
-// Words for the workplaces, seasons, floods and buildings. "cap" is how many hands a place can hold.
+// Words for the workplaces, seasons, floods and buildings. "cap" is how many hands a place can hold, and "safe" how many an
+// adviser will send where more would die.
 
 export const WORKPLACES = {
   delta: {
@@ -51,8 +52,9 @@ export const WORKPLACES = {
   },
   mine: {
     n: "The gold mine",
-    t: "Out in the eastern desert. No water, no shade, and all the gold there is. Every hundred here eats an extra grain, because it all has to be carried in.",
-    cap: 2,
+    t: "Out in the eastern desert. No water, no shade, and all the gold there is. Every hundred here eats an extra grain, because it all has to be carried in. Send more than two hundred and there isn’t enough water. Each hundred costs more than the last, and people start to die.",
+    cap: Infinity,
+    safe: 2,
   },
   barracks: {
     n: "The barracks",

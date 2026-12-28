@@ -1,5 +1,6 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
 import { clamp } from "../lib/maths.js";
+import { mineGrain } from "./mine.js";
 import { state } from "./state.js";
 import { WORKPLACES } from "../text/places.js";
 
@@ -64,7 +65,7 @@ export function grainEaten() {
       (where.site + where.quarry + where.canals + where.old + where.barracks) * share +
       (state.away ? state.away.n * 2 : 0) +
       (state.at.ovens || 0) * 2 +
-      (state.at.mine || 0),
+      mineGrain(state.at.mine || 0),
   );
 }
 

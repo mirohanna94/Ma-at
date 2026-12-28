@@ -71,7 +71,11 @@ function standingSpot(place, group, member) {
     return [spot.x - 0.8 + group * 0.8 + nudgeX, spot.z + 1.75 + nudgeZ * 0.6, Math.PI + (member - 1) * 0.5];
   }
   if (place === "mine") {
-    return [spot.x - 0.6 + group * 1.1 + nudgeX, spot.z + 0.25 + nudgeZ, Math.PI + (member - 1) * 0.4];
+    return [
+      spot.x - 0.6 + (group % 4) * 1.1 + nudgeX,
+      spot.z + 0.25 + Math.floor(group / 4) * 0.9 + nudgeZ,
+      Math.PI + (member - 1) * 0.4,
+    ];
   }
   if (place === "quarry") {
     return [
