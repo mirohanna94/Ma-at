@@ -33,6 +33,8 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - In a year when you don't make enough, you can give a guild whatever you have. That keeps it going, but it doesn't thrive. If
   you let it down again the next year, it starts to fall apart: a gradual death.
 - How much grain a guild costs depends on the guild.
+- The game begins with three guilds: soldiers at Edfu, builders at Memphis, and keepers of the dead at Abydos, the city of
+  Osiris. The other cities have none.
 
 ## How it would fit the game as it is
 
@@ -64,6 +66,7 @@ Every guild costs the same three things, and then its own goods:
 | Winemakers          | 20 logs, for frames and the press                                 | 10 logs                                          |
 | Canal men           | 20 logs                                                           | 10 logs                                          |
 | Papyrus makers      | Nothing more                                                      | Nothing more                                     |
+| Weavers             | 20 logs, for looms                                                | 5 logs                                           |
 | Miners              | Open: bread and water that donkeys carry out                      | Open                                             |
 
 The sizes come from what one good crew makes in a season on the branches: 280 rolls of papyrus, 20 bolts of linen or 30 logs.
@@ -108,16 +111,15 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
 - Honey, being talked through: for wounds, gifts to temples, sweet things at court, and wax for casting statues.
 - What the first four give back. Builders finish sooner and waste less stone. Artists make temples richer, and people love you
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
-- The game begins with three guilds: soldiers at Edfu (Yousef's), builders at Memphis and keepers of the dead at Thebes. The other
-  cities have none.
 - Miners from a guild are much better at it than ordinary people, enough that you feel it (Yousef's). Proposed: about twice the
   gold and copper from the same number of people, with about half as many deaths.
+- Weavers and stone carvers were missing from the list. Linen is wanted by five guilds, so weavers become a guild of their own.
+  They need 20 logs of acacia for their looms, and then 5 a year. Stone carvers belong to the artists.
 - The last old master can teach another city. After that the skill is gone from Egypt.
 - Keepers of the dead bury the people who served you, and build your tomb. Sickness can spread by boat.
 - Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
 
-## To settle, one at a time
+## To settle
 
-1. What each guild needs and gives back, a few at a time. Asked so far: builders, artists, smiths and soldiers,
-   then boatmen, merchants, keepers of the dead and physicians.
-2. Which cities start with a guild?
+1. Everything under "Proposed" that isn't marked as decided or agreed, above all the two learning years and the weavers.
+2. Whether to build it, as a test copy first.
