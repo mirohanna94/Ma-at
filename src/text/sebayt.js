@@ -436,8 +436,7 @@ export const PAGES = [
     id: "enemies",
     part: "people",
     t: "Armies at the border",
-    opens:
-      /aren’t herding and they aren’t trading|last watchtower on|with everybody whom I could bring/i,
+    opens: /aren’t herding and they aren’t trading|last watchtower on|with everybody whom I could bring/i,
     real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones.",
     made: "Every invasion in the game is invented, with its reasons and its battles. So is the custom of hacking the god of a city that has been taken.",
     from: [wiki("Meshwesh")],
