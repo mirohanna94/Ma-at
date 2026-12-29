@@ -24,7 +24,7 @@ None of it changes the numbers of the game. The pharaoh doesn't order the stone 
 ## Different looking people
 
 Asked for the same day: different looking workers and women, several sorts of soldiers and workers, different clothes, and
-different skin and hair, with the [forty carved faces](https://github.com/mirohanna94/Ma-at/pull/74) as the model. Not forty
+different skin and hair, with the [forty carved faces](../forty-faces/) as the model. Not forty
 kinds: a handful of clothes and hair that mix.
 
 ![Townsmen, soldiers, women, workers and children side by side](different-people.jpg)
