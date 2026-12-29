@@ -151,10 +151,11 @@ export const WING_TIP = 5;
 export const UPPER_JAW = 6;
 export const LOWER_JAW = 7;
 export const TAIL = 8;
-// Added to LEG or OTHER_LEG.
-const SHIN = 10;
-const BACK = 20;
-const PAW = 40; // lies down with its front legs stretched out, as a cat or a dog does
+// Added to a leg: below its knee, a hind leg, one with paws, and a bird's.
+export const SHIN = 10;
+export const BACK = 20;
+export const PAW = 40;
+export const BIRD = 80;
 
 export function joined(shapes, kind = 0, x = 0, y = 0, z = 0) {
   return [shapes].flat(4).map((shape) => {
@@ -284,7 +285,7 @@ export const fourLegs = ({ front, back, spread, top, ...rest }) =>
 export const JOINT_NAMES = `
 attribute vec4 joint;
 attribute vec4 pose;
-attribute vec3 bend;
+attribute vec4 bend;
 vec3 turnUp(vec3 at, vec2 middle, float angle) {
   vec2 from = at.xy - middle;
   float c = cos(angle);
@@ -312,6 +313,8 @@ vec3 bentAt(vec3 at) {
     moved.z += (joint.x - moved.x + joint.y - moved.y) * bend.z * share;
     return moved;
   }
+  bool bird = kind > 79.0;
+  if (bird) kind -= 80.0;
   bool paw = kind > 39.0;
   if (paw) kind -= 40.0;
   bool back = kind > 19.0;
@@ -320,12 +323,23 @@ vec3 bentAt(vec3 at) {
   if (shin) kind -= 10.0;
   float hand = kind < 2.5 ? 1.0 : -1.0;
   float up = 1.0 - bend.y;
-  float thigh = pose.x * hand * up + bend.y * (back ? 1.15 : paw ? -0.5 : 0.55);
-  if (shin) {
-    float lifted = max(0.0, bend.x * hand) * (back ? 0.9 : 1.25) * up;
-    float folded = back ? 0.32 : paw ? 1.95 : -2.35;
-    at = turnUp(at, joint.xz, bend.y * folded - lifted);
+  float lifted = max(0.0, bend.x * hand) * up;
+  // On its back legs an animal stands bent under itself, with the front ones drawn up and their knees folded. In a jump all four
+  // are drawn up.
+  float rear = max(0.0, bend.w);
+  float tuck = max(0.0, -bend.w);
+  float thigh = pose.x * hand * up;
+  float knee;
+  if (back) {
+    // The heel goes up and back, and the foot comes forward under it.
+    thigh += bend.y * (bird ? -0.95 : 1.15) - lifted * (bird ? 0.5 : 0.38) - rear - tuck * 0.75;
+    knee = bend.y * (bird ? 2.3 : 0.32) + lifted * (bird ? 1.25 : 0.85) + rear * 0.75 + tuck * 1.15;
+  } else {
+    float drawn = rear + tuck * 0.65;
+    thigh += bend.y * (paw ? -0.5 : 0.55) + drawn * (0.95 - hand * 0.16);
+    knee = bend.y * (paw ? 1.95 : -2.35) - lifted * 1.25 - drawn * (1.85 + hand * 0.2);
   }
+  if (shin) at = turnUp(at, joint.xz, knee);
   return turnUp(at, joint.xy, thigh);
 }
 `;

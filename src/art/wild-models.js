@@ -56,7 +56,7 @@ function makePool(key, room) {
   const shape = pools[key]?.shape ?? build(name, from);
   const own = shape.clone();
   const poses = new InstancedBufferAttribute(new Float32Array(room * 4), 4);
-  const bends = new InstancedBufferAttribute(new Float32Array(room * 3), 3);
+  const bends = new InstancedBufferAttribute(new Float32Array(room * 4), 4);
   own.setAttribute("pose", poses);
   own.setAttribute("bend", bends);
   const mesh = new InstancedMesh(own, look, room);
@@ -126,7 +126,7 @@ export function finishWild() {
 
 // `turn` is the way it looks, `size` a number, `tilt` nose up or down and `lean` over to a side, as a bird does in a bend.
 // legs, neck, jaw and tail are how far each of those is turned, `lift` how far the legs come off the ground as it walks, `lie` how
-// far it has lain down, from 0 to 1, and `swish` how far the tail goes to the side. For a flying bird `legs` are the wings and
+// far it has lain down, from 0 to 1, `rear` how far it is up on its back legs, and `swish` how far the tail goes to the side. For a flying bird `legs` are the wings and
 // `jaw` their tips.
 export function putWild(
   name,
@@ -135,7 +135,7 @@ export function putWild(
   z,
   turn = 0,
   size = 1,
-  { legs = 0, neck = 0, jaw = 0, tail = 0, tilt = 0, lean = 0, lift = 0, lie = 0, swish = 0 } = {},
+  { legs = 0, neck = 0, jaw = 0, tail = 0, tilt = 0, lean = 0, lift = 0, lie = 0, swish = 0, rear = 0 } = {},
 ) {
   if (size < 0.02) {
     return;
@@ -152,7 +152,7 @@ export function putWild(
   place.scale.setScalar(size);
   place.updateMatrix();
   pool.poses.setXYZW(pool.count, legs, neck, jaw, tail);
-  pool.bends.setXYZ(pool.count, lift, lie, swish);
+  pool.bends.setXYZW(pool.count, lift, lie, swish, rear);
   pool.mesh.setMatrixAt(pool.count++, place.matrix);
 }
 

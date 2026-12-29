@@ -6,7 +6,10 @@ import {
   both,
   eyes,
   joined,
+  BACK,
+  BIRD,
   LEG,
+  SHIN,
   NECK,
   OTHER_LEG,
   shapeOf,
@@ -140,11 +143,21 @@ function wings({
   ];
 }
 
-const stilt = (x, z, height, thick, colour) => [
+// A bird's leg down to its heel, which looks like a knee that bends backwards, and from there to its toes.
+const heelOf = (height) => height * 0.52;
+const thighOf = (x, z, height, thick, colour) =>
   body(
     [
-      [x, height, z, thick * 1.3, thick * 1.3],
-      [x - 0.006, height * 0.5, z, thick, thick],
+      [x, height, z, thick * 1.4, thick * 1.4],
+      [x - 0.006, heelOf(height), z, thick * 1.1, thick * 1.1],
+    ],
+    colour,
+    { sides: 4 },
+  );
+const footOf = (x, z, height, thick, colour) => [
+  body(
+    [
+      [x - 0.006, heelOf(height) * 1.02, z, thick * 1.1, thick * 1.1],
       [x, 0.006, z, thick, thick],
     ],
     colour,
@@ -160,9 +173,14 @@ const stilt = (x, z, height, thick, colour) => [
   ),
 ];
 const legsOf = (x, spread, height, thick, colour) =>
-  both((side) =>
-    joined(stilt(x, side * spread, height, thick, colour), side > 0 ? LEG : OTHER_LEG, x, height),
-  );
+  both((side) => {
+    const kind = (side > 0 ? LEG : OTHER_LEG) + BACK + BIRD;
+    const made = [x, side * spread, height, thick, colour];
+    return [
+      ...joined(thighOf(...made), kind, x, height, heelOf(height)),
+      ...joined(footOf(...made), kind + SHIN, x, height, heelOf(height)),
+    ];
+  });
 
 // The folded wing on each side, lying along the back.
 const folded = (from, to, y, high, out, colour, tip) =>
@@ -504,24 +522,38 @@ export const BIRDS = {
       0.085,
       0.332,
     ),
-    ...both((side) =>
-      joined(
+    ...both((side) => [
+      ...joined(
         body(
           [
             [-0.01, 0.29, side * 0.036, 0.034, 0.034],
             [0.012, 0.2, side * 0.036, 0.018, 0.018],
-            [-0.018, 0.16, side * 0.036, 0.01, 0.01],
+            [-0.016, 0.156, side * 0.036, 0.0105, 0.0105],
+          ],
+          "#c49a86",
+          { sides: 6 },
+        ),
+        (side > 0 ? LEG : OTHER_LEG) + BACK + BIRD,
+        -0.01,
+        0.29,
+        0.158,
+      ),
+      ...joined(
+        body(
+          [
+            [-0.018, 0.16, side * 0.036, 0.0105, 0.0105],
             [0, 0.02, side * 0.036, 0.0085, 0.0085],
             [0.03, 0.007, side * 0.036, 0.006, 0.012],
           ],
           "#c49a86",
           { sides: 6 },
         ),
-        side > 0 ? LEG : OTHER_LEG,
+        (side > 0 ? LEG : OTHER_LEG) + BACK + BIRD + SHIN,
         -0.01,
         0.29,
+        0.158,
       ),
-    ),
+    ]),
   ],
 
   // An ostrich's eggs in their hollow, and the mounds of mud that flamingos nest on.

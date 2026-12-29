@@ -15,9 +15,10 @@ function onSlope(x, z, turn) {
 }
 
 // `up` is how far it is off the ground, in a jump.
-export function putAnimal(kind, { x, z, turn, size = 1, up = 0, ...pose }) {
+export function putAnimal(kind, { x, z, turn, size = 1, up = 0, rear = 0, ...pose }) {
   putWild(kind, x, stand(x, z) + up, z, turn, size, {
     ...pose,
+    rear: rear || -clamp(up / (0.12 * size), 0, 1), // in a jump it draws up its legs
     tilt: onSlope(x, z, turn) + (pose.tilt ?? 0),
   });
 }

@@ -64,6 +64,7 @@ function heron(spot, number, time) {
     size,
     {
       legs: walk.legs,
+      lift: walk.lift,
       neck: -0.12 - Math.sin(time * 0.5 + number) * 0.05 - strike * 1.75,
       tilt: -strike * 0.2,
     },
@@ -103,6 +104,7 @@ export function ibises(spot, number, time, many = 5) {
     const peck = walk.moving ? 0.25 : stab(time, i * 1.9 + number, 2.6 + (i % 3) * 0.5, 1.3);
     putWild("ibis", walk.x, wet(walk.x, walk.z), walk.z, walk.turn, size, {
       legs: walk.legs,
+      lift: walk.lift,
       neck: -peck * 1.25,
       tilt: -peck * 0.32,
     });
@@ -129,17 +131,18 @@ function geese(spot, number, time) {
     return { ...at, x, y, z };
   };
   for (let i = 0; i < 2; i++) {
-    const { x, y, z, turn, legs, moving } = row(i, i * 1.1);
+    const { x, y, z, turn, legs, lift, moving } = row(i, i * 1.1);
     const graze = moving || swimming > 0.5 ? 0 : stab(time, number + i * 2.3, 4.6, 2.7);
     putWild("goose", x, y + Math.sin(time * 1.8 + i) * 0.004 * swimming, z, turn, size, {
       legs: legs * (1 - swimming),
+      lift: lift * (1 - swimming),
       neck: -graze * 1.95 + Math.sin(time * 0.7 + i * 2) * 0.06,
       tilt: -graze * 0.12,
     });
   }
   for (let i = 0; i < Math.ceil(young); i++) {
-    const { x, y, z, turn, legs } = row(i, 1.6 + i * 0.42);
-    putWild("gosling", x, y + 0.02 * swimming, z, turn, size * clamp(young - i, 0, 1), { legs });
+    const { x, y, z, turn, legs, lift } = row(i, 1.6 + i * 0.42);
+    putWild("gosling", x, y + 0.02 * swimming, z, turn, size * clamp(young - i, 0, 1), { legs, lift });
   }
 }
 
@@ -283,6 +286,7 @@ function flamingos({ birds, lake }, number, time) {
       });
       putWild("flamingoChick", chick.x, bottom + 0.05, chick.z, chick.turn, nesting * size, {
         legs: chick.legs,
+        lift: chick.lift,
       });
     }
   });

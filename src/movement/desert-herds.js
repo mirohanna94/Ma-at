@@ -5,7 +5,7 @@ import { clamp, lerp } from "../lib/maths.js";
 import { FOXES, GAZELLES, HARES, HYENAS, IBEXES, JACKALS, LIONS, OSTRICHES } from "../map/wild-spots.js";
 import { grazing, hop, lifts, lying, notYet, ownPlace, stand, throughTheYear } from "./herd-steps.js";
 import { landShows } from "./river-people.js";
-import { glide, stroll } from "./wild-steps.js";
+import { glide, stepping, stroll } from "./wild-steps.js";
 import { workAt } from "./river-clock.js";
 
 const smooth = (share) => share * share * (3 - 2 * share);
@@ -142,22 +142,32 @@ function ostriches(spot, number, time) {
 
 // ---- Ibexes ----
 
-// Two males rise on their back legs and bring their horns together.
+// Two males rise on their back legs, with their front knees folded, and bring their horns together.
 const CLASH_EVERY = 6;
+const LEANS = 0.75;
+// How high it has to come, and how far forward, for its back feet to stay where they are.
+const HIPS = [0.11, 0.23];
+const upBy = (lean) => HIPS[0] * Math.sin(lean) - HIPS[1] * (1 - Math.cos(lean)) - 0.2 * 0.03 * lean;
+const forwardBy = (lean) => HIPS[1] * Math.sin(lean) - HIPS[0] * (1 - Math.cos(lean));
 function clash(spot, i, time, size) {
   const now = (time + spot.chance * 9) % CLASH_EVERY;
   const toOther = i ? -1 : 1;
-  const back = clamp((now - 0.8) / 1.6, 0, 1) - clamp((now - 3.1) / 0.45, 0, 1);
-  const rise = Math.sin(clamp((now - 2.2) / 1.25, 0, 1) * Math.PI);
+  const away = smooth(clamp((now - 0.8) / 1.6, 0, 1)) - smooth(clamp((now - 3.1) / 0.45, 0, 1));
+  const rise = smooth(clamp((now - 2.1) / 0.6, 0, 1)) * (1 - smooth(clamp((now - 3.05) / 0.4, 0, 1)));
+  const lean = rise * LEANS;
+  const goes =
+    Math.sin(clamp((now - 0.8) / 1.6, 0, 1) * Math.PI) + Math.sin(clamp((now - 3.1) / 0.45, 0, 1) * Math.PI);
+  const step = stepping(away * 0.3, 0.16, Math.min(1, goes) * (1 - rise));
   return {
-    x: spot.x - toOther * (0.36 + smooth(clamp(back, 0, 1)) * 0.3),
+    x: spot.x - toOther * (0.36 + away * 0.3 - forwardBy(lean) * size),
     z: spot.z,
     turn: i ? Math.PI : 0,
     size,
-    up: rise * 0.1,
-    tilt: rise * 0.7,
-    legs: Math.sin(time * 9) * 0.3 * (back > 0 && back < 1 ? 1 : 0),
-    neck: -0.5 + rise * 0.2,
+    up: upBy(lean) * size,
+    rear: rise,
+    tilt: lean,
+    ...step,
+    neck: -0.5 + rise * 0.05,
   };
 }
 
@@ -359,7 +369,7 @@ function hares(spot, number, time) {
           size: 1,
           up: boxing * 0.03,
           tilt: boxing * 0.95,
-          legs: Math.sin(time * 17 + i * 2) * 0.6 * boxing,
+          rear: boxing * (0.7 + Math.sin(time * 17 + i * 2) * 0.3),
         };
       },
       () => nibble(8 + i),
