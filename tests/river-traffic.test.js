@@ -48,7 +48,7 @@ test("boats that meet, overtake or find something in the way never touch, and al
   for (let i = 0; i < 900; i++) {
     startTraffic();
     // Somebody lies right in the lane.
-    const wreck = { x: 31, d: 0.42, long: 0.8, wide: 0.3 };
+    const wreck = { x: 31, d: 0.98, long: 0.8, wide: 0.3 };
     passes("in the way", wreck.x, wreck.d, wreck.long, wreck.wide, STEP);
     ships = Object.fromEntries(
       Object.entries(speeds).map(([name, speed]) => [name, sail(name, { x: from[name], speed, ...BOAT })]),

@@ -7,7 +7,7 @@ import { models } from "../../src/art/shapes.js";
 import { renderer, stage } from "../../src/art/stage.js";
 import { drawFrame } from "../../src/movement/frame.js";
 import { barge } from "../../src/movement/boats.js";
-import { berthOf, longestWait } from "../../src/movement/river-traffic.js";
+import { berthOf, longestWait, outOfLane } from "../../src/movement/river-traffic.js";
 import { view, viewGoal } from "../../src/movement/camera.js";
 import { riverZ } from "../../src/map/geography.js";
 import { fieldEdge } from "../../src/map/river-shape.js";
@@ -288,6 +288,7 @@ const pages = {
     let before = null;
     let worst = 0;
     let waited = 0;
+    let swerved = 0;
     const steps = Math.round(seconds / step);
     for (let i = 0; i < steps; i++) {
       const time = start + i * step;
@@ -319,12 +320,14 @@ const pages = {
       }
       before = now;
       waited = Math.max(waited, longestWait());
+      swerved += outOfLane() / steps;
       worst = Math.max(worst, now.people.length);
     }
     return {
       found,
       whoIsWet: [...whoIsWet],
       waited,
+      swerved,
       people: worst,
       boats: before.boats.length,
       reach: before.boats.map((b) => b.name).join(),

@@ -10,7 +10,7 @@ import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
 import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
-import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
+import { fromRiver, riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import {
   alongTrack,
   COPPER_DEPOT,
@@ -192,7 +192,7 @@ function markDitches(land) {
     const z = riverZ(x) + side * (riverHalfWidth(x) + 0.35 + 2.5);
     const name = "ditch" + i + ".";
     // Long enough for the widest part of the Delta: two lengths, the second only where the fields are wide.
-    const lengths = near > 4 ? 2 : 1;
+    const lengths = near > fromRiver(4) ? 2 : 1;
     for (let part = 0; part < lengths; part++) {
       const partZ = z + side * part * 3.4;
       mark(name + "bank" + part, "ditchBank", x, partZ);
@@ -624,7 +624,7 @@ function markMemphisYard() {
 export const STORES_X = stretchX(-16.6) - 4.9;
 
 function markStores() {
-  const top = riverZ(STORES_X) - 5.1;
+  const top = riverZ(STORES_X) - fromRiver(5.1);
   const full = state.grain / GRAIN_IN_BIN;
   const bins = Math.max(5, Math.min(MOST_BINS, Math.ceil(full)));
   for (let i = 0; i < bins; i++) {
@@ -650,7 +650,7 @@ function markStores() {
   }
   // Stone, gold and wine stand on the other side of the palace.
   const yardX = stretchX(-16.6) + 3.2;
-  const yardZ = riverZ(yardX) - 5.3;
+  const yardZ = riverZ(yardX) - fromRiver(5.3);
   const stone = Math.min(60, Math.floor(state.stone));
   for (let i = 0; i < stone; i++) {
     const level = Math.floor(i / 20);

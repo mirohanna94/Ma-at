@@ -3,7 +3,7 @@
 import { cityModels, DOCK_TOP } from "../art/city-models.js";
 import { stamp } from "../art/shapes.js";
 import { clamp, lerp } from "../lib/maths.js";
-import { PALACE_QUAY_X, riverZ } from "../map/geography.js";
+import { fromRiver, PALACE_QUAY_X, riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { hatesKing } from "../rules/cities.js";
 import { state } from "../rules/state.js";
@@ -241,13 +241,13 @@ export function animateDockCrowds(seconds, time) {
   for (let member = 0; member < PALACE_PEOPLE; member++) {
     animateVisitor("palace" + member, seconds, time, {
       path: [
-        spotBy(quay, 0, 6),
+        spotBy(quay, 0, fromRiver(6)),
         spotBy(quay, member % 2 ? 0.32 : -0.32, water + 0.6 + Math.floor(member / 2) * 0.5),
       ],
       coming: noticesBarge(barge, quay.x, quay.middle, 26 - member * 1.5),
       number: member,
       indoors: true,
-      deckFrom: { x: quay.x, middle: quay.middle, away: 4.6 },
+      deckFrom: { x: quay.x, middle: quay.middle, away: fromRiver(4.6) },
       deckTop: 0.13,
     });
   }

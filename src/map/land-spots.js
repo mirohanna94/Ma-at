@@ -1,13 +1,16 @@
 // Where farms, ditches and the houses outside a city's walls can stand, nearest and best first.
 import {
+  beforeWider,
   CITY_SPOTS,
   FIRST_CITY_SPOTS,
   FIRST_SITE_SPOTS,
+  fromRiver,
   GIZA_SHIFT,
   riverZ,
   SITE_SPOTS,
   stretchX,
   VALLEY_MOUTH,
+  WIDER,
   WORK_SPOTS,
 } from "./geography.js";
 import { fieldEdge } from "./river-shape.js";
@@ -33,7 +36,7 @@ const forSites = (sites) =>
     });
 reserved.push(...forCities(CITY_SPOTS), ...forSites(SITE_SPOTS));
 const nowKept = reserved.length;
-export const THEBAN_TEMPLE = [62.6, 1, 6.5, 2.6, 3.4]; // x, side, how far from the river, half as wide and as deep
+export const THEBAN_TEMPLE = [62.6, 1, fromRiver(6.5), 2.6, 3.4]; // x, side, how far from the river, half as wide and as deep
 const WORK_ROOM = { barracks: 3.6, ovens: 3.5, vines: 3.9, mine: 4.8, old: 2.4 };
 for (const place in WORK_ROOM) {
   const [x, away] = WORK_SPOTS[place];
@@ -41,11 +44,11 @@ for (const place in WORK_ROOM) {
 }
 // The track to the gold mine. Farms have always kept clear of it, and moving this would move farms in saved games.
 reserve(VALLEY_MOUTH[0], 1, VALLEY_MOUTH[1] + 1.2, 4.8, 4);
-reserve(WORK_SPOTS.quarry[0] + 1.6, 1, 6, 4.9, 4.2);
+reserve(WORK_SPOTS.quarry[0] + 1.6, 1, fromRiver(6), 4.9, 4.2);
 // The palace and its stores, the temple at Thebes, and the pyramids at Giza.
-reserve(stretchX(-16.6) - 1, -1, 6, 7, 3.4);
+reserve(stretchX(-16.6) - 1, -1, fromRiver(6), 7, 3.4);
 reserve(...THEBAN_TEMPLE);
-reserve(GIZA_SHIFT - 7, -1, 16.5, 9.5, 8.5);
+reserve(GIZA_SHIFT - 7, -1, fromRiver(16.5), 9.5, 8.5);
 
 const outsideOf = (areas, x, z, halfWidth, halfDepth, except) =>
   !areas.some(
@@ -64,7 +67,7 @@ export function unevenness(x, z) {
 }
 
 // The Sphinx, and the road up to it.
-reserved.push([GIZA_SHIFT - 4.4, riverZ(GIZA_SHIFT - 11) - 5.6, 2.6, 4]);
+reserved.push([GIZA_SHIFT - 4.4, riverZ(GIZA_SHIFT - 11) - fromRiver(5.6), 2.6, 4]);
 
 // What was free before Abydos and its neighbours moved. The farms and woods are laid out on this, so that each keeps its number.
 const firstReserved = [
@@ -106,13 +109,14 @@ for (const field in FARM_LANDS) {
         continue;
       }
       // The Delta is so wide that farms stand among the fields as well as beyond them.
-      const inner = Math.max(0, Math.floor((near - 3.2) / 2));
+      const inner = Math.max(0, Math.floor((near - WIDER - 3.2) / 2));
       for (let row = -inner; row < FARM_ROWS; row++) {
         const z = river + side * (near + 1.7 + row * (row < 0 ? 2 : 2.35));
         if (wasFreeLand(x, z, 0.75, 0.7)) {
+          const before = beforeWider(x, z);
           spots.push({
-            x: x + (unevenness(z, x) - 0.5) * 0.5,
-            z: z + side * (unevenness(x, z) - 0.3) * (row < 0 ? 0.2 : 0.7),
+            x: x + (unevenness(before, x) - 0.5) * 0.5,
+            z: z + side * (unevenness(x, before) - 0.3) * (row < 0 ? 0.2 : 0.7),
             side,
             row,
             far: Math.abs(x - middle) + Math.max(0, row) * 6 + uneven * 3,
@@ -208,9 +212,10 @@ export function houseSpots(middleX, middleZ, side, wallX, wallZ, reach) {
       ) {
         continue;
       }
-      const far = Math.hypot((x - middleX) / 1.15, z - middleZ) + unevenness(x, z) * 0.9;
+      const before = beforeWider(x, z);
+      const far = Math.hypot((x - middleX) / 1.15, z - middleZ) + unevenness(x, before) * 0.9;
       if (far < reach) {
-        spots.push({ x, z, far, chance: unevenness(z, x) });
+        spots.push({ x, z, far, chance: unevenness(before, x) });
       }
     }
   }

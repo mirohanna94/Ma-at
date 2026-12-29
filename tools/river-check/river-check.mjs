@@ -43,9 +43,9 @@ const results = await Promise.all(
 );
 await browser.close();
 let total = 0;
-results.forEach(({ found, people, boats, waited, whoIsWet }, season) => {
+results.forEach(({ found, people, boats, waited, whoIsWet, swerved }, season) => {
   console.log(
-    `\n${NAMES[season]}: ${boats} boats, ${people} people near the water, ${seconds} seconds. The longest that a boat waited: ${waited.toFixed(0)} s`,
+    `\n${NAMES[season]}: ${boats} boats, ${people} people near the water, ${seconds} seconds. The longest that a boat waited: ${waited.toFixed(0)} s. Out of their lanes: ${(swerved * 100).toFixed(0)}%`,
   );
   const rows = Object.entries(found).sort(([, one], [, other]) => other.seconds - one.seconds);
   for (const [kind, { seconds: long, deepest, at }] of rows) {

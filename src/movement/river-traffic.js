@@ -1,13 +1,14 @@
 // Nothing on the Nile goes through anything else. Whatever is tied up or works at the bank asks for a berth of its own, and
 // whatever sails keeps to its lane, looks ahead, and steers around what is in the way or waits for it.
 //
-// Places on the river are x along it and d, how far from its middle. The bank is about 1.2 away. Boats that go south keep to
+// Places on the river are x along it and d, how far from its middle. The bank is about 2.1 away. Boats that go south keep to
 // one side and boats that go north to the other. The royal barge has the middle, and nobody makes it wait.
 import { clamp } from "../lib/maths.js";
 import { CITY_SPOTS, PALACE_QUAY_X, riverZ } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 
-export const LANE = 0.42;
+// Between the royal barge in the middle and what is tied up at the bank, so that nobody has to move over for either.
+export const LANE = 0.98;
 // Half as long and half as wide as each hull is at the water, before its size.
 export const HULLS = {
   felucca: [1.95, 0.5],
@@ -73,7 +74,7 @@ export function berth(
 // People who are rowed across the river land between the boats that are tied up, not on top of them, and keep outside them
 // when they go along the bank. `heading` is where they're going, 0 straight across. Gives back { x, d }.
 const landings = new Map();
-const OUTSIDE = 0.58;
+const OUTSIDE = 1.45;
 export function landBetween(name, x, d, heading, seconds) {
   const old = landings.get(name);
   const known = old && old.seen >= frame - 1;
@@ -141,7 +142,7 @@ export function bargeSails(where) {
 }
 
 const TIMES = [0.15, 0.4, 0.7, 1.05, 1.45, 1.9, 2.5, 3.2];
-const PLACES = Array.from({ length: 23 }, (_, i) => -1.1 + i * 0.1);
+const PLACES = Array.from({ length: 27 }, (_, i) => -1.95 + i * 0.15);
 const PACES = [1, 0.5, 0, -0.35, 1.4];
 const HURRY = 1.8; // out of the way of the barge
 const APART = 0.09;
@@ -330,3 +331,8 @@ export const hullSize = (kind, size) => HULLS[kind].map((half) => half * size);
 // For the tools: where the first berth is whose name begins like this.
 export const berthOf = (start) =>
   [...berths].find(([name, { x }]) => name.startsWith(start) && x !== null)?.[1];
+// How many of the boats that sail have left their lane by more than the width of a felucca.
+export function outOfLane() {
+  const sailing = [...ships.values()].filter(({ seen }) => seen >= frame - 1);
+  return sailing.filter((ship) => Math.abs(ship.d - ship.lane) > 0.35).length / Math.max(1, sailing.length);
+}
