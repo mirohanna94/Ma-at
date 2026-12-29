@@ -69,6 +69,29 @@ export function places() {
   });
 }
 
+// Makes what is on a stone smaller, step by step, until all of it fits. What each step does is in court-stones.css. A stone
+// can still be on its way to its new size, so it's measured at the size that it will have.
+const TIGHTER = ["tight-1", "tight-2", "tight-3", "tight-4", "tight-5"];
+
+function fitJobs(stele, width, height) {
+  const slab = stele.querySelector(".slab");
+  const stone = slab.querySelector(".in");
+  const bottomOf = (part) => part.getBoundingClientRect().bottom;
+  const allSeen = (job) =>
+    [...job.querySelectorAll("h4, small, .banner")].every((part) => bottomOf(part) <= bottomOf(job) + 1);
+  const fits = () =>
+    stone.scrollHeight <= stone.clientHeight + 1 && [...stone.querySelectorAll(".job")].every(allSeen);
+  Object.assign(slab.style, { width: width + "px", height: height + "px" });
+  stone.classList.remove(...TIGHTER);
+  for (const step of TIGHTER) {
+    if (fits()) {
+      break;
+    }
+    stone.classList.add(step);
+  }
+  Object.assign(slab.style, { width: "", height: "" });
+}
+
 // Puts the stones where they belong. What is on them comes from `fill(index)`, which gives back elements.
 export function showStones(fill) {
   const room = byId("room");
@@ -106,6 +129,7 @@ export function showStones(fill) {
     stele
       .querySelector(".behind")
       .replaceChildren(...peopleBehind(agendas.filter((agenda) => agenda.stone === stone.n)));
+    fitJobs(stele, width, height);
     carveText(name.firstChild, { rgb: RED, keep: 0.9, fat: 0.01 });
   });
   byId("closer").disabled = shown === 1;
@@ -152,6 +176,9 @@ export function setUpStones(redraw) {
   room.addEventListener(
     "wheel",
     (event) => {
+      if (event.target.closest?.(".tight-5")) {
+        return; // the wheel moves what is on this stone
+      }
       event.preventDefault();
       if (event.timeStamp < restsUntil || Math.abs(event.deltaY) < 4) {
         return;

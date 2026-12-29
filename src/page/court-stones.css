@@ -471,61 +471,110 @@
   height: 13px;
 }
 
-/* A stone with four jobs on a low screen: smaller banners, and only what comes of the work. The heading is the first child. */
-@media (max-height: 900px) {
-  .in:has(.job:nth-child(5)) .crowd,
-  .in:has(.job:nth-child(5)) .comes small:not(.gain, .cost) {
+/* A stone with more on it than fits: fitJobs() in court-stones.js adds one of these after the other until it does.
+   tight-1: smaller banners and letters, and only what comes of the work. */
+.tight-1 .crowd,
+.tight-1 .comes small:not(.gain, .cost) {
+  display: none;
+}
+#steles .tight-1 .job h4 {
+  font-size: 15px;
+  line-height: 1.1;
+}
+#steles .tight-1 .job small {
+  font-size: 13px;
+  line-height: 1.1;
+}
+.tight-1 .job h4 small {
+  display: inline;
+}
+#steles .tight-1 .job:not(.nobody, .many, .only) {
+  grid-template-columns: minmax(0, 1fr) 64px;
+}
+.tight-1 .banner {
+  width: 60px;
+  padding: 0;
+  font-size: 10.5px;
+}
+.tight-1 .banner em {
+  display: none;
+}
+.tight-1 .banner .emblem {
+  height: 34px;
+  font-size: 29px;
+  line-height: 33px;
+}
+.tight-1 .banner .cloth {
+  left: calc(50% + 8px);
+  top: 20px;
+  width: 6px;
+  height: 13px;
+}
+/* tight-2: every job is as tall as its words, and the price is only on the jobs where nobody works */
+.tight-2 .job {
+  flex: 1 0 auto;
+  padding-top: 3px;
+}
+.tight-2 .job.nobody {
+  flex-grow: 0;
+  padding-bottom: 4px;
+}
+[data-shown]:not([data-shown="1"]) .tight-2 .job:not(.nobody) .price {
+  display: none;
+}
+/* tight-3: one line about what comes of it, and no prices, except on a stone that is seen alone */
+[data-shown]:not([data-shown="1"]) .tight-3 .price,
+.tight-3 .comes :is(.gain, .cost) ~ small {
+  display: none;
+}
+#steles .tight-3 .job h4 {
+  font-size: 14px;
+}
+/* tight-4: the banners without their names */
+#steles .tight-4 .job:not(.nobody, .many, .only) {
+  grid-template-columns: minmax(0, 1fr) 38px;
+}
+.tight-4 .job {
+  padding-bottom: 0;
+}
+.tight-4 .stand {
+  min-height: 33px;
+}
+.tight-4 .banner {
+  min-height: 0;
+  margin: 0;
+  width: 36px;
+  height: 32px;
+  font-size: 0;
+}
+.tight-4 .banner .emblem {
+  height: 32px;
+  font-size: 27px;
+  line-height: 31px;
+}
+.tight-4 .banner .cloth {
+  top: 17px;
+}
+#steles .tight-4 h2 {
+  margin: -4px 0 2px;
+  font-size: 22px;
+}
+@media (max-width: 760px) {
+  #steles .tight-4 .price {
     display: none;
   }
-  .in:has(.job:nth-child(5)) .job h4 {
-    font-size: 15px;
-    line-height: 1.1;
-  }
-  .in:has(.job:nth-child(5)) .job small {
-    font-size: 13px;
-    line-height: 1.1;
-  }
-  /* narrow banners, so that the words beside them get the room */
-  .in:has(.job:nth-child(5)) .job:not(.nobody, .many) {
-    grid-template-columns: minmax(0, 1fr) 64px;
-  }
-  .in:has(.job:nth-child(5)) .job h4 small {
-    display: inline;
-  }
-  /* five jobs on one stone, seen from far enough to see all four: a step closer shows the rest */
-  [data-shown="4"] .in:has(.job:nth-child(6)) .job {
-    padding-top: 3px;
-  }
-  [data-shown="4"] .in:has(.job:nth-child(6)) .job h4 {
-    font-size: 14px;
-  }
-  [data-shown="4"] .in:has(.job:nth-child(6)) .price {
-    display: none;
-  }
-  [data-shown="4"] .in:has(.job:nth-child(6)) .comes small {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .in:has(.job:nth-child(5)) .banner {
-    width: 60px;
-    padding: 0;
-    font-size: 10.5px;
-  }
-  .in:has(.job:nth-child(5)) .banner em {
-    display: none;
-  }
-  .in:has(.job:nth-child(5)) .banner .emblem {
-    height: 34px;
-    font-size: 29px;
-    line-height: 33px;
-  }
-  .in:has(.job:nth-child(5)) .banner .cloth {
-    left: calc(50% + 8px);
-    top: 20px;
-    width: 6px;
-    height: 13px;
-  }
+}
+#steles .tight-4 .comes small {
+  font-size: 12px;
+}
+/* tight-5: only names and banners when all four stones are seen. A small phone still has too little room, so the stone can be
+   pushed up. */
+[data-shown="4"] .tight-5 .comes {
+  display: none;
+}
+.stele .tight-5 {
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 /* the people behind the stones */
@@ -615,11 +664,6 @@
 }
 [data-shown="1"] .stele h2 {
   font-size: 40px;
-}
-@media (max-width: 760px) {
-  [data-shown="1"] .in:has(.job:nth-child(6)) .job:not(.nobody) .price {
-    display: none;
-  }
 }
 [data-shown="1"] .job h4 {
   font-size: 19px;
