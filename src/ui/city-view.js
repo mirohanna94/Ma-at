@@ -26,6 +26,7 @@ const SPOTS = {
   lessons: { u: 8.8, v: 11, d: 7.5, el: 0.62, side: 0.5 },
   life: { u: -9.5, v: 10, d: 7.5, el: 0.62, side: -0.5 },
   granary: { u: 4.4, v: 14, d: 8.5, el: 0.8, side: -0.5 },
+  camp: { u: 11, v: 15, d: 8.5, el: 0.72, side: 0.4 },
   south: { u: 15.5, v: 7.5, d: 9, el: 0.62, side: 0.3 },
   north: { u: -15, v: 6, d: 9, el: 0.62, side: -0.3 },
   bread: { u: -7, v: 4.6, d: 5.5, el: 0.62, side: 0.3 },

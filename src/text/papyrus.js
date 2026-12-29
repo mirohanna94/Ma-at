@@ -8,7 +8,7 @@ export const PAPYRUS_NOTES = {
     "There’s papyrus again, and your scribes are back at the doors of the stores, writing everything down.",
   nothingGone: "Your scribes have counted the stores again, and hardly anything was missing.",
   priest:
-    "Your scribes say that the treasury’s gold doesn’t match what was written down, and that the high priest’s house was the last to sign for any. Your spy could find out more.",
+    "Your scribes say that the treasury’s gold doesn’t match what was written down, and that the high priest’s house was the last to sign for any. Your spymaster could find out more.",
 };
 
 // The part of the workers' wall for the people who make it.

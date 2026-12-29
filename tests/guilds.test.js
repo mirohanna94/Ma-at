@@ -400,6 +400,15 @@ test("everybody can be heard to the end, and nothing that was written is never s
       scene.opts?.[answer] && talk(scene.opts[answer].f());
     }
   }
+  // Somebody who has heard of an attack across the border, when it's true and when it isn't.
+  for (const attackAt of [undefined, 99]) {
+    for (let tries = 0; tries < 20; tries++) {
+      start();
+      now().guilds.guard = { seasons: 3, stopped: 1, toldAt: now().turn, ...(attackAt && { attackAt }) };
+      border.borderPassesSeason();
+      talkToAll();
+    }
+  }
   start();
   const keep = () => {
     talkToAll();

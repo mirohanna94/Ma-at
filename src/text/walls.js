@@ -30,6 +30,14 @@ const SMITING_WALLS = {
 };
 export const smitingWall = (foe) => SMITING_WALLS[foe];
 
+// The other way round: the pharaoh on the ground in front of an enemy, for a stone that the enemy put up.
+const ENEMY_STONE_WALLS = {
+  kush: "beaten-by-kush-fresh",
+  libya: "beaten-by-libya-fresh",
+  coast: "beaten-by-coast-fresh",
+};
+export const enemyStoneWall = (foe) => ENEMY_STONE_WALLS[foe];
+
 // Walls that belong to one scene each.
 const SCENE_WALLS = ["masons-fresh", "heart-old", "vineyard-fresh", "senet-fresh", "abydos-fresh"];
 
@@ -71,6 +79,7 @@ export function everyWall() {
       ...Object.values(TEMPLE_WALLS),
       ...SCENE_WALLS,
       ...Object.values(SMITING_WALLS),
+      ...Object.values(ENEMY_STONE_WALLS),
       ...[...AGES, "hacked", "over-fresh", "over-worn2"].flatMap((look) =>
         firsts.map((first) => first + "-" + look),
       ),

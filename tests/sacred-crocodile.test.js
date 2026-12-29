@@ -64,7 +64,7 @@ test("asking everything leaves only the decisions", () => {
 test("whoever is sent always comes back, and what is decided then has an ending", () => {
   Object.assign(chance, { begins: 0, goesOn: 1 });
   for (const truth of TRUTHS) {
-    for (const sent of ["My doctor", "A spy"]) {
+    for (const sent of ["My doctor", "Senu"]) {
       for (let choice = 0; choice < 3; choice++) {
         begin();
         check(

@@ -764,15 +764,15 @@ export const CITY_LINES = {
   spy: [
     [
       "They love ",
-      ", and they mean it. I sat in three different kitchens, and in all that time nobody looked to see who was listening before they said so.",
+      ", and they mean it. I’ve a woman who works in three different kitchens there, and in all that time nobody has looked to see who was listening before they said so.",
     ],
     [
       "They put up with ",
-      ". I didn’t find anybody who was sharpening anything. But when the tax boat goes past they all stop talking, and they don’t begin again until it’s round the bend.",
+      ". My people didn’t find anybody who was sharpening anything. But when the tax boat goes past they all stop talking, and they don’t begin again until it’s round the bend.",
     ],
     [
       "“Righteousness is cast out, iniquity is in the midst of the council-hall.” Somebody has painted that on the gate at ",
-      ", in letters as tall as I am. They want the leader gone, and they’ve already agreed between them on who’s to come after.",
+      ", in letters as tall as a man. They want the leader gone, and they’ve already agreed between them on who’s to come after.",
     ],
   ],
   spy2: [
