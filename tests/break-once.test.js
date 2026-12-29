@@ -1,6 +1,7 @@
 // A statue that is pulled down breaks for real, lies still in the end, and breaks the same way again from the same seed.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { BoxGeometry } from "three";
 
 globalThis.matchMedia ??= () => ({ matches: false });
 
@@ -49,4 +50,13 @@ test("watching it fall ends in the same heap as skipping to the end", () => {
   }
   const skipped = breakOnce(statue, { seed: 7 }).still();
   assert.deepEqual(watched.still().attributes.position.array, skipped.attributes.position.array);
+});
+
+test("a house that collapses comes down where it stood", () => {
+  const house = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+  for (let seed = 1; seed <= 10; seed++) {
+    const { min, max } = boxOf(breakOnce(house, { seed, collapses: true }).still());
+    assert.ok(max.y < 0.95, `seed ${seed} is still ${max.y} high`);
+    assert.ok(Math.max(-min.x, max.x, -min.z, max.z) < 1, `seed ${seed} fell into the street`);
+  }
 });
