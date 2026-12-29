@@ -1,5 +1,5 @@
 // The small models that show what people have done to the land: houses, farms, stores, animals and ruins.
-import { ConeGeometry, IcosahedronGeometry } from "three";
+import { Color, ConeGeometry, IcosahedronGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { breakDown, chunkOf, plain } from "./breaking.js";
 import { CITY_WORK_BUILDERS } from "./city-works.js";
