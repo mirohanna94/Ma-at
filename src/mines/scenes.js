@@ -166,6 +166,7 @@ function wholeWay(road) {
     z: (fromZ + toZ) / 2,
     d: 13 + Math.hypot(toX - fromX, toZ - fromZ),
     el: 1.15,
+    onPhone: 2,
   };
 }
 
