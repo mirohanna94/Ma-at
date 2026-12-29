@@ -59,7 +59,7 @@ test("every place reads properly, whoever is at home and however people feel", (
   }
 });
 
-test("looking round the palace takes no time, and sitting with a child takes a month", () => {
+test("neither looking round the palace nor sitting with a child takes any time", () => {
   now().aud = 4;
   for (const place of ["throne", "yours", "kitchen", "garden", "children"]) {
     goInto(place);
@@ -68,7 +68,8 @@ test("looking round the palace takes no time, and sitting with a child takes a m
   const child = now().kids.findIndex(({ at }) => at === "home");
   if (child >= 0) {
     goInto("children").opts[0].f();
-    assert.equal(now().aud, 3);
+    assert.equal(now().aud, 4);
+    assert.ok(!now().seen["kid" + child], "they can still come to court");
   }
 });
 
