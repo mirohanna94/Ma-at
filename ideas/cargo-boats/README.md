@@ -111,7 +111,7 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
   to 20 tons, on boats about 9 to 13 m long and 3 to 4 m wide.
 - In the game stone is counted in hundreds of blocks and arrives from the quarry by itself. A temple takes 1,900 blocks.
 - Proposal: one block in the hold stands for 100. So a boat takes up to 400 a trip, and the bigger one 600, if nothing else
-  goes along. A temple is then about five trips, or a little over three with the bigger boat.
+  goes along. A temple is then about five trips, or four with the bigger boat.
 - Feluccas take no building stone. No source was found for what a felucca could carry, so this is a choice for the game: stone
   is what makes cedar boats worth having. Without one, stone waits at the quarry.
 
