@@ -20,6 +20,7 @@ import { renderer } from "../../src/art/stage.js";
 import { view, viewGoal } from "../../src/movement/camera.js";
 import { drawFrame } from "../../src/movement/frame.js";
 import { riverZ } from "../../src/map/geography.js";
+import { endRaid } from "../../src/movement/raid-clock.js";
 import { newGame } from "../../src/rules/new-game.js";
 import { state } from "../../src/rules/state.js";
 import { landMemory } from "../../src/rules/land.js";
@@ -99,6 +100,7 @@ function drawStand(form, turn) {
 // ---- The map ----
 
 function freshReign() {
+  endRaid();
   newGame();
   beginTowns();
   Object.assign(state, { q: [], log: [], turn: 24, year: 9, season: 1, grain: 90, gold: 20, stone: 20 });
@@ -150,7 +152,7 @@ globalThis.film = {
       shown = form.model();
       shown.rotation.order = "YXZ";
       stand.add(shown);
-      return "model";
+      return { kind: "model", seconds: form.seconds };
     }
     freshReign();
     form.set?.();
@@ -172,7 +174,7 @@ globalThis.film = {
         drawMap(form, 0, 0.05);
       }
     });
-    return "map";
+    return { kind: "map", seconds: form.seconds };
   },
   // The shadows on the map are only drawn every second time, because they take as long as all the rest.
   // `part` goes from 0 to 1. The camera ends where it began, so the clip can go round and round.

@@ -71,8 +71,8 @@ const browser = await chromium.launch({
 });
 const tab = await browser.newPage({ viewport: { width: 640, height: 480 } });
 tab.on("pageerror", (error) => console.log("  page error:", error.message.slice(0, 300)));
-await tab.goto("file://" + set);
-await tab.waitForFunction(() => globalThis.film);
+await tab.goto("file://" + set, { timeout: 120000 });
+await tab.waitForFunction(() => globalThis.film, null, { timeout: 120000 });
 await tab.waitForTimeout(3000);
 const things = (await tab.evaluate(() => film.things())).filter(
   ({ id }) => !only.length || only.includes(id),
@@ -115,8 +115,10 @@ for (const thing of things) {
   for (const index of forms.keys()) {
     const name = join(folder, `${id}-${index + 1}`);
     try {
-      const kind = await tab.evaluate(([thing, form]) => film.begin(thing, form), [id, index]);
-      await (stills ? picture(0).then((shot) => writeFile(name + ".jpg", shot)) : filmForm(name, PACE[kind]));
+      const { kind, seconds } = await tab.evaluate(([thing, form]) => film.begin(thing, form), [id, index]);
+      await (stills
+        ? picture(0).then((shot) => writeFile(name + ".jpg", shot))
+        : filmForm(name, { ...PACE[kind], ...(seconds && { seconds }) }));
     } catch (error) {
       failures++;
       console.log(`  ${id} ${index + 1} FAILED: ${error.message.slice(0, 300)}`);

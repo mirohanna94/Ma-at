@@ -9,12 +9,13 @@
 //     set, at          the game's map: set() changes the reign before the map is drawn, at gives the middle of the
 //                      picture. d, az and el place the camera. then() runs once the map has settled, wait is how many
 //                      seconds pass after that
-import { box, builtMaterial, landModel, onStand } from "./game-on-film.js";
+//     seconds          how long the clip is, when it isn't the usual length
+import { landModel } from "./game-on-film.js";
+import { BROKEN_THINGS, gods } from "./broken.js";
+import { frontOf, growCity } from "./grown-city.js";
 import { JOB_THINGS } from "./jobs.js";
 import { cityModels } from "../../src/art/city-models.js";
-import { brokenStoneLook, godShapes, goldenLook } from "../../src/art/gods.js";
 import { monumentModel } from "../../src/art/monuments.js";
-import { SANDSTONE } from "../../src/art/palette.js";
 import { showState } from "../../src/art/show-state.js";
 import { makeGuildOf } from "../../src/guilds/guilds.js";
 import { CANAAN_TOWNS, LIBYAN_CAMPS, NUBIAN_PLACES } from "../../src/map/foreign-lands.js";
@@ -23,7 +24,6 @@ import { FARM_SPOTS } from "../../src/map/land-spots.js";
 import { riverZ } from "../../src/map/geography.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
 import { barge } from "../../src/movement/boats.js";
-import { cityBuildsForItself } from "../../src/rules/city-growth.js";
 import { cityCrews } from "../../src/rules/city-crews.js";
 import { landMemory } from "../../src/rules/land.js";
 import { state } from "../../src/rules/state.js";
@@ -32,62 +32,13 @@ import { SETTLEMENTS } from "../../src/text/settlements.js";
 
 const forms = (names, make) => names.map((name, index) => ({ name, ...make(index) }));
 
-// ---- The golden gods ----
-
-const GODS = ["Bastet", "Ptah", "Heryshef", "Thoth", "Amun", "Neith", "Osiris", "Horus", "Khnum"];
-function god(index, broken) {
-  const { body, head, neck, depth } = godShapes(CITIES[index].id);
-  const plinth = box(0.62, 0.2, Math.max(0.5, depth + 0.06), SANDSTONE);
-  return onStand(
-    [plinth, builtMaterial],
-    [body, goldenLook],
-    broken ? [neck, brokenStoneLook] : [head, goldenLook],
-  );
-}
-const gods = GODS.map((name, index) => ({
-  id: "god-" + CITIES[index].id,
-  group: "gods",
-  name: `${name} of ${CITIES[index].n}`,
-  forms: forms(["Whole", "Head hacked off"], (broken) => ({
-    model: () => god(index, broken),
-    el: 0.22,
-  })),
-}));
-
 // ---- Cities ----
 
-function growCity(index, seasons, feelings) {
-  const home = landMemory().cities[index];
-  const turn = state.turn;
-  for (let i = 0; i < seasons; i++) {
-    state.turn = turn - seasons + i;
-    home.size = home.most = 6 + Math.min(26, i * 0.8);
-    cityBuildsForItself(index, home, () => {});
-  }
-  state.turn = turn;
-  if (feelings) {
-    Object.assign(state.cities[index], feelings);
-    cityBuildsForItself(index, home, () => {});
-  }
-  state.cities[index].statue = { k: state.king.n, r: 1, cut: 0 };
-}
-const frontOf = (index) => () => {
-  const { x, z } = cityModels[index];
-  return [x, z + 0.9];
-};
 const CITY_FORMS = [
   ["At the start", () => {}],
   ["Grown for thirty years", (index) => growCity(index, 75)],
   ["Hates you, and stops work", (index) => growCity(index, 75, { you: 12 })],
   ["Rioting", (index) => growCity(index, 75, { you: 12, folk: 20, stage: 2 })],
-  [
-    "Taken by an enemy",
-    (index) => {
-      growCity(index, 75);
-      state.cities[index].statue.cut = 1;
-      state.cities[index].held = { turn: state.turn };
-    },
-  ],
 ];
 const cities = CITIES.map((city, index) => ({
   id: "city-" + city.id,
@@ -109,7 +60,6 @@ const march = (city, more) => {
 };
 const enemies = {
   id: "enemy-camp",
-  note: "An enemy only camps and leaves smoke so far. The city itself isn’t damaged yet.",
   group: "cities",
   name: "An enemy at Sais",
   forms: [
@@ -118,7 +68,8 @@ const enemies = {
       name: "Holding the city",
       set: () => {
         march(5, { over: "lost" });
-        state.cities[5].statue.cut = 1;
+        state.cities[5].wrecked = 1;
+        Object.assign(state.cities[5].statue, { cut: 1, enemy: 1 });
         state.cities[5].held = { turn: state.turn };
       },
     },
@@ -426,6 +377,7 @@ const guilds = Object.entries(GUILD_WORK).map(([trade, [name, months]]) => ({
 
 export const THINGS = [
   ...gods,
+  ...BROKEN_THINGS,
   ...statues,
   ...cities,
   enemies,

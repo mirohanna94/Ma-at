@@ -24,6 +24,8 @@ await mkdir(join(page, "clips"), { recursive: true });
 const GROUPS = [
   ["gods", "Golden gods"],
   ["statues", "Statues"],
+  ["raids", "Raids"],
+  ["wear", "Wearing away"],
   ["cities", "Cities"],
   ["buildings", "Buildings"],
   ["towns", "Farms and towns"],
@@ -35,17 +37,23 @@ const GROUPS = [
 ];
 const ACROSS = 2;
 
+const lengthOf = async (film) =>
+  Number(
+    (await run("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", film]))
+      .stdout,
+  );
+
 // `files` are all the same size. A clip is made as well if there are films.
 async function sideBySide(id, files, wide, high, films) {
   const places = files.map((_, i) => `${(i % ACROSS) * wide}_${Math.floor(i / ACROSS) * high}`).join("|");
-  const stack = async (inputs, out, more) => {
+  const stack = async (inputs, out, more, before = []) => {
     const each = inputs.map((_, i) => `[${i}:v]scale=${wide}:${high},setsar=1[v${i}]`).join(";");
     const joined = inputs.map((_, i) => `[v${i}]`).join("");
     const filter =
       inputs.length > 1
         ? `${each};${joined}xstack=inputs=${inputs.length}:layout=${places}:fill=0xe6c48d[out]`
         : `[0:v]scale=${wide}:${high}[out]`;
-    const args = inputs.flatMap((file) => ["-i", file]);
+    const args = inputs.flatMap((file) => [...before, "-i", file]);
     await run("ffmpeg", [
       "-loglevel",
       "error",
@@ -61,10 +69,15 @@ async function sideBySide(id, files, wide, high, films) {
   };
   await stack(files, join(page, "clips", id + ".jpg"), ["-frames:v", "1", "-q:v", "4"]);
   if (films) {
+    // The short ones go round again until the longest is over.
+    const lengths = await Promise.all(films.map(lengthOf));
     await stack(
       films,
       join(page, "clips", id + ".mp4"),
-      "-c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart -an".split(" "),
+      "-c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart -an"
+        .split(" ")
+        .concat("-t", Math.max(...lengths)),
+      ["-stream_loop", "-1"],
     );
   }
 }
