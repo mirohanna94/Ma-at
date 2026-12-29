@@ -1,10 +1,14 @@
 // Raids, marching out, and the army coming home.
+import { companiesAbroad, companiesComeHome, companiesMarch } from "../army/army-season.js";
+import { companiesAt, feelingOf, menIn, THEBES } from "../army/companies.js";
+import { comparedInWords, sizeInWords } from "../army/words.js";
 import { victoryStela } from "../events/victory-stela.js";
 import { smitingWall } from "../text/walls.js";
 import { landIsTaken, WARS } from "../lands/all-lands.js";
 import { comeBackLater } from "./later.js";
 import { rememberWrong } from "../invasion/enemies.js";
 import { clamp } from "../lib/maths.js";
+import { spyAnswersForIt, spyRead, spyToCommander, wasMisled, whatWeBelieved } from "../army/spy.js";
 import { armyStrength, callBattle } from "./battle.js";
 import { crewsOf, MARCHING } from "./city-crews.js";
 import { isWarriorTown, movesCity, remembers, townHears } from "./city-moods.js";
@@ -16,7 +20,7 @@ import { peopleDie, someDead } from "./deaths.js";
 import { oathProgress } from "./king.js";
 import { commanderOnWeapons } from "./metals.js";
 import { cheerEveryone } from "./moods.js";
-import { inTheirNames } from "./people-names.js";
+import { inTheirNames, nameOfPost } from "./people-names.js";
 import { plottersOnTheNight } from "./plotters.js";
 import { withQuestions } from "./questions.js";
 import { pick, randInt, random } from "./random.js";
@@ -32,6 +36,7 @@ export function enemyStrength() {
     state.foe = randInt(1, 3) + (random() < 0.25 * state.reign ? 1 : 0);
     state.foeAt = state.turn;
     state.foeSeen = 0;
+    delete state.foeRead;
   }
   return state.foe;
 }
@@ -48,24 +53,23 @@ const strengthWithLevy = () => Math.min(5, armyStrength() + (state.levy ? 1 : 0)
 export function warCouncil() {
   const strength = strengthWithLevy();
   enemyStrength();
-  const foe = state.foeSeen
-    ? state.foe
+  const read = spyRead();
+  const foe = read
+    ? read.foe
     : clamp(state.foe + (state.pers.general.honest > 0.5 ? 0 : pick([-1, -1, 1])), 1, 5);
   return withQuestions({
     who: "general",
     mood: "pleased",
     text:
       (WARS[state.conquest]?.council ?? "There’s gold in Kush, Pharaoh, and there isn’t a wall around it.") +
-      " With the men that we have in the barracks, I’d call us a " +
-      strength +
-      " out of five." +
+      " With the men that we have, I’d call us " +
+      sizeInWords(strength) +
+      "." +
       commanderOnWeapons() +
       " " +
-      (state.foeSeen
-        ? "Senu sent somebody to count them, and they’re a " + foe + "."
-        : "I’d say that they’re a " +
-          foe +
-          ", but that’s my own guess, because nobody has been there to count them.") +
+      (read
+        ? spyToCommander() + comparedInWords(strength, foe)
+        : "Nobody has been there to count them, so this is my own guess. " + comparedInWords(strength, foe)) +
       " If we go, will you lead them yourself, or shall I?",
     asks: [howSureIsHe()],
     opts: [
@@ -116,8 +120,10 @@ function marchOut(kingLeads, regent) {
     levy,
     foe: enemyStrength(),
     see: state.foeSeen,
+    spy: spyRead() ? { ...spyRead(), n: nameOfPost("eyes") } : undefined,
     take: state.conquest || undefined,
   };
+  companiesMarch();
   state.conquest = null;
   state.levy = null;
   state.at.barracks = 0;
@@ -135,9 +141,9 @@ function howSureIsHe() {
   const honest = state.pers.general.honest > 0.5;
   return {
     t: "How sure are you of that?",
-    mood: state.foeSeen || honest ? "calm" : "angry",
-    text: state.foeSeen
-      ? "I’m as sure as I can be, Pharaoh, because Senu’s man lay on a hill for two days and counted the cooking fires. What he couldn’t count is how well they’ll fight on their own ground."
+    mood: spyRead() || honest ? "calm" : "angry",
+    text: spyRead()
+      ? "I’m as sure as I can be, Pharaoh, because Senu’s man lay on a hill for two days and watched the cooking fires. What he couldn’t see from there is how well they’ll fight on their own ground."
       : honest
         ? "I’m not sure of it, Pharaoh. I’ve talked to the traders who come from there, and I’ve taken away a little because traders like to frighten people. If it were my choice, I’d have Senu send somebody to count them before we go."
         : "I’ve been fighting them since I was a boy, Pharaoh, and I don’t need somebody to hide behind a bush and count them for me. The men are ready now, and every week that we wait is a week for Kush to hear about it.",
@@ -290,13 +296,14 @@ export function battleOfKush() {
     foe: clamp(away.foe + (away.take ? 1 : 0), 1, 5),
     see: away.see,
     self: king,
+    companies: companiesAbroad(),
     place: WARS[away.take]?.place ?? "Kush",
     text: king
       ? (WARS[away.take]?.meet ??
         "That’s their camp, Pharaoh, on the other side of the wadi. They’ve seen us, and they’ve put their fires out, so I don’t think that they mean to wait until morning.")
       : (WARS[away.take]?.runner ??
         "A runner has come from Kush, Pharaoh. The two armies have met at the wadi, and Yuput has sent him to ask what you want done."),
-    done: (won) => armyReturns(away, won),
+    done: (won, fallen) => armyReturns(away, won, fallen),
   });
 }
 
@@ -304,11 +311,13 @@ export function battleOfKush() {
 function whyWeLost(army) {
   return army.lead < 0
     ? "It was the narrow road, Pharaoh. We came out of it tired and in pieces, and we had to fight before the last of us had arrived. I’ve asked myself whether I ought to have argued with you for longer."
-    : !army.see
-      ? "We didn’t know how many of them there were, Pharaoh. I’d told you a number, and it was a guess, and I let myself forget that it was a guess. I should have sent somebody to count them before we ever left."
-      : army.me < army.foe
-        ? "There were more of them, Pharaoh, and they were better at it. We knew that before we went, because they’d been counted for us, and I believed that our men would make up the difference. They tried to."
-        : "I don’t know, Pharaoh, and I’ve thought about nothing else on the way home. We had the men and we had the ground that we wanted, and then one part of the line stepped back, and the men beside them saw it. After that I couldn’t make myself heard.";
+    : wasMisled(army)
+      ? whatWeBelieved()
+      : !army.see
+        ? "We didn’t know how many of them there were, Pharaoh. I’d told you what I thought, and it was a guess, and I let myself forget that it was a guess. I should have sent somebody to look at them before we ever left."
+        : army.me < army.foe
+          ? "There were more of them, Pharaoh, and they were better at it. We knew that before we went, because they’d been counted for us, and I believed that our men would make up the difference. They tried to."
+          : "I don’t know, Pharaoh, and I’ve thought about nothing else on the way home. We had the men and we had the ground that we wanted, and then one part of the line stepped back, and the men beside them saw it. After that I couldn’t make myself heard.";
 }
 
 // The towns whose men went. A warrior town is proud of a victory, and none of them forgets the men who aren't there. Gives
@@ -334,19 +343,24 @@ function townsAfterWar(sent, won) {
   ];
 }
 
-function armyReturns(army, won) {
+// `fallen` are the dead of the companies. The crews from the barracks have theirs counted here.
+function armyReturns(army, won, fallen) {
   const king = army.king;
   const from = WARS[army.take]?.place ?? "Kush";
   state.away = null;
+  companiesComeHome();
   state.foeAt = -9;
   const sent = crewsOf(MARCHING).map((crew) => ({ crew, men: crew.men }));
   sent.forEach(({ crew }) => (crew.place = "barracks"));
   state.at.barracks = Math.min(8, army.n);
   fitWorkers();
-  const dead = peopleDie(won ? someDead(10, 60) : someDead(50, Math.max(150, army.n * 50)), "barracks");
+  const ofCrews = army.n
+    ? peopleDie(won ? someDead(10, 60) : someDead(50, Math.max(150, army.n * 50)), "barracks")
+    : 0;
+  const dead = ofCrews + fallen;
   const towns = townsAfterWar(sent, won);
   if (army.levy) {
-    crewComesHome(army.levy, 1 - Math.min(1, dead / (army.n * 100)));
+    crewComesHome(army.levy, 1 - Math.min(1, ofCrews / (army.n * 100)));
   }
   if (king) {
     state.barge = 1;
@@ -454,7 +468,16 @@ function armyReturns(army, won) {
         },
       ],
     });
+    spyAnswersForIt(army);
   }
+}
+
+// The companies at Thebes come running for a pharaoh whom they know. If it's their own commander who has come for you, then
+// it depends on which of you they'd rather follow.
+function companiesAtTheDoor(faction) {
+  const list = companiesAt(THEBES);
+  const { you, his } = feelingOf(list);
+  return (menIn(list) / 100) * (faction === "army" ? (you - his) / 8 : 3 + (you - 40) / 10);
 }
 
 export function palaceAttack(faction) {
@@ -466,6 +489,7 @@ export function palaceAttack(faction) {
     (faction === "army" ? -14 : (state.fac.army.L - 40) * 0.35) +
     (faction2.exposed ? 22 : 0) +
     helpAtTheDoor() +
+    companiesAtTheDoor(faction) +
     theirs.guard +
     random() * 34;
   const sticks = guard > 62 ? 5 : guard > 46 ? 4 : guard > 32 ? 3 : guard > 18 ? 2 : 1;

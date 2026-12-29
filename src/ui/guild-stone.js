@@ -90,6 +90,7 @@ export function setUpGuildStone() {
   byId("guildsb").onclick = () => {
     sound.sfx("page");
     byId("trades").hidden = true;
+    byId("armies").hidden = true;
     byId("guilds").hidden = !byId("guilds").hidden;
     byId("guilds").scrollTop = 0;
   };

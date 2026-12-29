@@ -24,6 +24,7 @@ import { engraveOnly, makeStone } from "./big-stone.js";
 import { standingFigure } from "./court-wall.js";
 import { playerDid } from "./lesson-steps.js";
 import { closeGuilds, setUpGuildStone, showGuilds } from "./guild-stone.js";
+import { closeArmies, setUpArmyStone, showArmies } from "./army-stone.js";
 import { closeTrades, setUpTrades, showTrades } from "./trades-panel.js";
 import { putDown, setUpWall, showWall } from "./banner-wall.js";
 import { enterTheCourt, isNarrow, lookAt } from "./court-stones.js";
@@ -77,6 +78,7 @@ export function openWorkers() {
   putDown();
   closeTrades();
   closeGuilds();
+  closeArmies();
   enterTheCourt();
   byId("adv").hidden = true;
   refreshWorkers(
@@ -109,6 +111,7 @@ export function refreshWorkers(text) {
   followStones();
   showTrades(() => showWall(ordersGiven()));
   showGuilds(workersChanged);
+  showArmies(workersChanged);
 }
 
 // Grain is shown in hundreds of sacks, with a coil of rope for each hundred, as in the top corner.
@@ -182,6 +185,7 @@ function workersChanged() {
 export function setUpWorkersSheet() {
   setUpTrades();
   setUpGuildStone();
+  setUpArmyStone();
   makeStone(byId("orders"), "#wok, #think, #change");
   setUpWall((text, where) => {
     workersChanged();
@@ -207,6 +211,7 @@ export function setUpWorkersSheet() {
   byId("wok").onclick = () => {
     closeTrades();
     closeGuilds();
+    closeArmies();
     giveOrders();
     sound.sfx("drop");
     refreshHud();
