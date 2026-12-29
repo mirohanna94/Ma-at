@@ -26,10 +26,15 @@ async function bundle(entry, options = {}) {
 }
 
 export async function build() {
-  const [page, style, script] = await Promise.all([
+  const [page, style, script, city] = await Promise.all([
     readFile(join(root, "src/page/index.html"), "utf8"),
     bundle("src/page/style.css", { loader: { ".woff2": "dataurl", ".webp": "dataurl", ".svg": "dataurl" } }),
-    bundle("src/main.js", { format: "esm", target: "es2022" }),
+    bundle("src/main.js", {
+      format: "esm",
+      target: "es2022",
+      loader: { ".bin": "binary", ".webp": "dataurl" },
+    }),
+    bundle("src/cities/view.js", { format: "esm", target: "es2022" }), // only loaded on the way to a city
   ]);
   // The Refresh button on the title wall compares this number with the one on the website.
   const buildTime = String(Math.floor(Date.now() / 1000));
@@ -40,11 +45,14 @@ export async function build() {
   await mkdir(dist, { recursive: true });
   await cp(join(root, "public"), dist, { recursive: true });
   await writeFile(join(dist, "index.html"), html);
+  await writeFile(join(dist, "thebes/city.js"), city);
   console.log(`Built dist/index.html (${Math.round(html.length / 1000)} KB)`);
 }
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".json": "application/json",
   ".png": "image/png",
   ".webp": "image/webp",
   ".webmanifest": "application/manifest+json",

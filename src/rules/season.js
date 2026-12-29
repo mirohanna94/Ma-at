@@ -1,4 +1,7 @@
 // Ending a season: the harvest, the flood, building work and unrest.
+import { armyPassesSeason } from "../army/army-season.js";
+import { leadersCountTheirMen } from "../army/standoff.js";
+import { familiesPassSeason } from "../families/kinship.js";
 import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
@@ -10,6 +13,7 @@ import { edfuPassesSeason } from "../events/hathor.js";
 import { lettersArrive } from "../events/journeys.js";
 import { faithPassSeason } from "../gods/faith.js";
 import { faithIsAsked } from "../gods/scenes.js";
+import { marriagePassesSeason } from "../marriage/marriage-season.js";
 import { invasionPassesSeason } from "../invasion/march.js";
 import { wallsKept } from "../guilds/benefits.js";
 import { farmsSendExtras } from "../guilds/farm-goods.js";
@@ -21,6 +25,7 @@ import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
 import { agendasPassSeason } from "./agendas.js";
 import { boatsPassSeason } from "./boats.js";
+import { fetchStone } from "./stone-boats.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catPassesSeason } from "./cat.js";
@@ -41,11 +46,19 @@ import { askWhoGoesHungry } from "./hunger.js";
 import { landPassesSeason } from "./land.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { inventionsCome } from "./learning.js";
+import { roadsPassSeason } from "../roads/roads-season.js";
+import { minesPassSeason } from "../mines/mines-season.js";
 import { spiesInFamily } from "./marriage.js";
 import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
-import { desertTakesItsShare, mineGold } from "./mine.js";
-import { copperPassSeason, goldForThePalace, metalsPassSeason, mineCopper } from "./metals.js";
+import { desertTakesItsShare, rockDug, mineGold } from "./mine.js";
+import {
+  copperFromRock,
+  copperPassSeason,
+  goldForThePalace,
+  metalsPassSeason,
+  mineCopper,
+} from "./metals.js";
 import { acaciaPassesSeason } from "./acacia-season.js";
 import { feluccasPassSeason } from "./feluccas-season.js";
 import { linenPassesSeason } from "./linen-season.js";
@@ -106,9 +119,11 @@ export function passSeason() {
   };
   const working = Object.fromEntries(Object.keys(where).map((place) => [place, handsAt(place)]));
   const eaten = grainEaten();
-  state.stone += stoneFrom(working.quarry);
+  state.stone = Math.round((state.stone + fetchStone(stoneFrom(working.quarry))) * 10) / 10;
   const dugNow = { gold: 0, copper: mineCopper(working.copper || 0) };
+  const fromTheRock = { gold: 0, copper: copperFromRock(working.copper || 0) };
   if (!state.nomine) {
+    fromTheRock.gold = rockDug(working.mine);
     dugNow.gold = mineGold(working.mine);
     // Part of a gold is kept back until it makes a whole one. What the refiners can take goes to them by boat.
     const dug = Math.round((goldForThePalace(dugNow.gold) + (state.dust || 0)) * 100) / 100;
@@ -356,7 +371,7 @@ export function passSeason() {
   } else if (state.king.left <= 0) {
     reignEnds(state.away && state.away.king ? "war" : state.king.ill ? "ill" : "age");
   } else if (!state.away || !state.away.king) {
-    seasonHappenings();
+    seasonHappenings(fromTheRock);
     passUnspentMonths(spent);
     invasionPassesSeason();
   } else {
@@ -374,14 +389,18 @@ export function passSeason() {
     copperGoodsPassSeason();
     feluccasPassSeason();
     guildsPassSeason();
+    roadsPassSeason();
+    armyPassesSeason(stoneUsed > 0);
+    familiesPassSeason();
   }
   changeOfHeart();
   return state;
 }
 
-function seasonHappenings() {
+function seasonHappenings(fromTheRock) {
   wineAndVineyards();
   births();
+  marriagePassesSeason();
   edfuPassesSeason();
   healthPasses();
   spiesInFamily();
@@ -390,11 +409,13 @@ function seasonHappenings() {
   sicknessSpreads();
   medjayPassSeason();
   copperPassSeason();
+  minesPassSeason(fromTheRock);
   grownChildrenPassSeason();
   catPassesSeason();
   faithIsAsked();
   settlementsSendSomebody();
   landsPassSeason();
+  leadersCountTheirMen();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }

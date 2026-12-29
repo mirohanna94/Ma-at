@@ -38,8 +38,8 @@ Yousef suggested that the pharaoh's wife could give her opinion on matters, and 
 it during court. We found none for a public hearing. In private there is: around 1080 BC a general wrote to three people,
 Nodjmet among them, to have [two Medjay investigated](https://papyrus-stories.com/2022/08/23/death-by-nile/). So the
 pharaoh can put off a judgment until the morning and hear what their partner would do that evening. How warm the partner is
-decides how it goes, and taking or ignoring the advice is remembered. The partner can also be sent a matter to settle. Only
-the theft has advice so far. The code is in `src/rules/evening-talk.js` and `src/text/evening-talk.js`.
+decides how it goes, and taking or ignoring the advice is remembered. The partner can also be sent a matter to settle. This
+grew into [a night to think about it](../night-before-judging/).
 
 ### The chief of the Medjay (built, waiting for a verdict)
 

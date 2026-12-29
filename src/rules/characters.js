@@ -1,4 +1,7 @@
 // The people who hold the jobs: what kind of person each one is, growing old, dying, being sent away and replaced.
+import { commandsSoldiers, placesAreEmptiedBy, somebodyElseLeads, theyDefyYou } from "../army/standoff.js";
+import { spiesArePunishedBy } from "../army/spy.js";
+import { familyHears } from "../families/kinship.js";
 import { clamp } from "../lib/maths.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { newDoctor } from "./doctor.js";
@@ -300,11 +303,30 @@ function accuse(post, fates) {
   };
 }
 
+// Somebody who leads soldiers may not go alone: src/army/standoff.js.
+function withSoldiers(who, leaving, away) {
+  const { name, fate, guilty, post, replace, next } = leaving;
+  const { did, tags } = FATES[fate];
+  return theyDefyYou({
+    who,
+    fate,
+    away,
+    leaves: {
+      replace: () => {
+        doDeed(did + name, guilty ? { ...tags, justice: 1 } : tags);
+        replace();
+      },
+      next,
+      alone: () => rememberSentAway({ name, fate, guilty, post, faction: FACTION_OF[post] }),
+    },
+  });
+}
+
 // Offered whenever the king talks to somebody who holds a job at court.
 export function sendAwayOption(post) {
   const name = post === "doctor" ? state.doc.n : nameOfPost(post);
-  const send = (fate) =>
-    sendAway({
+  const send = (fate) => {
+    const leaving = {
       name,
       post,
       fate,
@@ -313,13 +335,16 @@ export function sendAwayOption(post) {
       replace: () => {
         const faction = state.fac[FACTION_OF[post]];
         const plot = faction ? faction.plot : 0;
+        familyHears(post, fate);
         newHolder(post);
         if (faction) {
           faction.plot = Math.min(60, plot * 0.4 * FATES[fate].plotLeft);
         }
       },
       next: () => chooseSuccessor(post),
-    });
+    };
+    return post === "general" && commandsSoldiers(post) ? withSoldiers(post, leaving) : sendAway(leaving);
+  };
   const stay = () => ({
     mood: "hurt",
     text: "Yes, Pharaoh. I’ll go back to it now. I’d be grateful if nobody heard that we had spoken about this.",
@@ -341,10 +366,62 @@ export function sendAwayOption(post) {
   };
 }
 
+function nobleLeaves(cityIndex, fate) {
+  const city = state.cities[cityIndex];
+  return {
+    name: city.noble.n,
+    fate,
+    guilty: false,
+    last: "Who comes after you?",
+    replace: () => {
+      // A city that was unhappy with its leader is glad to see them go.
+      const change = city.folk < 45 ? 12 : -8;
+      familyHears("city" + cityIndex, fate);
+      newNoble(cityIndex);
+      city.folk = clamp(city.folk + change, 0, 100);
+      city.bond = randInt(44, 56);
+      city.spoil = 0;
+      city.hold = 0;
+    },
+    next: () => ({
+      who: "noble" + cityIndex,
+      ...firstMeeting(city.noble.kind, "Go back to the boat."),
+    }),
+  };
+}
+
+// For somebody who came to court to say how many soldiers they have, and is told to go there and then.
+placesAreEmptiedBy((who) => {
+  if (who === "general") {
+    const replace = () => {
+      familyHears("general", "exile");
+      newHolder("general");
+    };
+    return { replace, next: () => chooseSuccessor("general") };
+  }
+  const { replace } = nobleLeaves(+who.slice(5), "exile");
+  return { replace, next: () => somebodyElseLeads(+who.slice(5)) };
+});
+
+// For a spy whose word has cost you an army. Nobody asks what they did.
+spiesArePunishedBy((fate, guilty) =>
+  sendAway({
+    name: nameOfPost("eyes"),
+    post: "eyes",
+    fate,
+    guilty,
+    last: "It’s decided.",
+    replace: () => {
+      familyHears("eyes", fate);
+      newHolder("eyes");
+    },
+    next: () => chooseSuccessor("eyes"),
+  }),
+);
+
 // The same for the leader of a city, on a visit there.
 export function sendNobleAwayOption(cityIndex) {
   const city = state.cities[cityIndex];
-  const { n: name } = city.noble;
   const who = "noble" + cityIndex;
   return {
     t: "I want somebody else to lead " + CITIES[cityIndex].n + ".",
@@ -353,28 +430,10 @@ export function sendNobleAwayOption(cityIndex) {
       mood: "afraid",
       text: "I was born in this house, Pharaoh, and my father led these people before me. What have I done? And where would you have me go?",
       opts: choicesOfFate(
-        (fate) => ({
-          who,
-          ...sendAway({
-            name,
-            fate,
-            guilty: false,
-            last: "Who comes after you?",
-            replace: () => {
-              // A city that was unhappy with its leader is glad to see them go.
-              const change = city.folk < 45 ? 12 : -8;
-              newNoble(cityIndex);
-              city.folk = clamp(city.folk + change, 0, 100);
-              city.bond = randInt(44, 56);
-              city.spoil = 0;
-              city.hold = 0;
-            },
-            next: () => ({
-              who,
-              ...firstMeeting(city.noble.kind, "Go back to the boat."),
-            }),
-          }),
-        }),
+        (fate) => {
+          const leaving = nobleLeaves(cityIndex, fate);
+          return commandsSoldiers(who) ? withSoldiers(who, leaving) : { who, ...sendAway(leaving) };
+        },
         () => ({
           who,
           mood: "hurt",

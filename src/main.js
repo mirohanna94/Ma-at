@@ -21,6 +21,7 @@ import { setUpTitle, titleOpen } from "./ui/title-wall.js";
 import { loadWallsEarly } from "./ui/wall-picture.js";
 import { senetTable, setUpTurnButtons } from "./ui/turn.js";
 import { setUpWorkersSheet } from "./ui/workers-sheet.js";
+import "./ui/try-mines.js";
 
 let framesDrawn = 0;
 let lastFrame = 0;

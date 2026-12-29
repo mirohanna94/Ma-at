@@ -4,6 +4,7 @@ import { CHILDHOOD_COURT } from "../events/as-a-child.js";
 import { childhoodPerson } from "../rules/childhood.js";
 import { findPerson } from "../rules/people-lookup.js";
 import { inTheirNames } from "../rules/people-names.js";
+import { partnerIs } from "../marriage/store.js";
 import { state } from "../rules/state.js";
 import { COURT } from "../text/people.js";
 
@@ -13,7 +14,7 @@ export const TITLES = {
   governor: "Governor",
   queen: "Queen",
   vizier: "Vizier",
-  eyes: "Spy",
+  eyes: "Spymaster",
   scribe: "Scribe",
   trader: "Caravans",
   doctor: "Doctor",
@@ -109,7 +110,7 @@ export function personFor(who) {
     : {
         ...COURT[who],
         n: say(COURT[who].n),
-        r: who === "queen" && state.king.f ? "Your husband" : COURT[who].r,
+        r: who === "queen" && state.king.f ? "Your " + partnerIs() : COURT[who].r,
         look:
           who === "queen" && state.king.f
             ? {

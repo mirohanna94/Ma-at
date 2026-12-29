@@ -4,31 +4,19 @@ import { clamp } from "../lib/maths.js";
 import { state } from "../rules/state.js";
 import { ABYDOS, isNearCity } from "../rules/upkeep.js";
 
-// First they come, then the guard of the city tries to hold them, and only then does anything get broken.
-export const RAID_LASTS = 28;
-export const SEEN = 1.5; // the people see them coming
-export const OVER = 16.2; // the last of the guard goes down
-export const FIRE = 14.4;
-export const WALLS = [16.7, 23]; // when the walls start to come down, and when they are down
-export const GOD = 21.6; // the golden god, and the pharaoh's buildings nearby
-export const OSIRIS = [18.6, 22.6]; // the ropes are pulled tight, and he comes down
+// The city sees them coming, and then smoke goes up. The fight itself isn't drawn on the map: people as small as that only
+// look silly fighting.
+export const RAID_LASTS = 17;
+export const SEEN = 1.2;
+export const FIRE = 2.6; // from now on the city burns, from the side they came from
+export const WALLS = [4.2, 10]; // a small city that has moved comes down all at once
+export const GOD = 7.4; // the golden god, and the pharaoh's buildings nearby
+export const OSIRIS = [6.4, 10.4]; // the ropes are pulled tight, and he comes down
 
 // `tell` is called with what is happening and where, so that the page can say it in words.
 // `scene` is the city where it is still being drawn, because when it has been seen the enemy goes off with what they took,
-// and the people from round about come home. `seed` decides how the battle goes, and is another one each time.
-// `fights` says where two men are fighting, from when to when. `steered` is set once the player moves the view themselves.
-export const raid = {
-  city: -1,
-  scene: -1,
-  age: 0,
-  x: 0,
-  side: 1,
-  seed: 0,
-  tell: null,
-  fights: [],
-  steered: false,
-  watched: null,
-};
+// and the people from round about come home. `steered` is set once the player moves the view themselves.
+export const raid = { city: -1, scene: -1, age: 0, x: 0, side: 1, tell: null, steered: false };
 export const HOME_AGAIN = RAID_LASTS + 10;
 
 export function beginRaid(city, x, tell = null) {
@@ -36,8 +24,7 @@ export function beginRaid(city, x, tell = null) {
   raid.tell = tell;
   raid.city = raid.scene = city;
   raid.age = 0;
-  Object.assign(raid, { fights: [], steered: false, watched: null });
-  raid.seed = (raid.seed * 5 + city + 1 + (state.turn ?? 0)) % 9973;
+  raid.steered = false;
 }
 export function endRaid() {
   raid.city = -1;

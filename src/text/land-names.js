@@ -1,6 +1,13 @@
 // The names on the map of the lands around the valley, and where each one stands. Only the three lands beyond Egypt can be tapped.
 // We use the names people know today, as with the cities.
-import { CANAAN_TOWNS, FOREIGN_LANDS, HOLY_MOUNTAIN, NUBIAN_PLACES } from "../map/foreign-lands.js";
+import {
+  CANAAN_TOWNS,
+  FOREIGN_LANDS,
+  HOLY_MOUNTAIN,
+  KUSH_LANDING,
+  NUBIAN_PLACES,
+  STONES_OF_ASH,
+} from "../map/foreign-lands.js";
 import { FOREIGN_LANDS_TEXT } from "./foreign-lands.js";
 import { FAYUM_LAKE, OASES, QATTARA } from "../map/waters.js";
 
@@ -32,6 +39,8 @@ export const LAND_NAMES = [
     town: true,
     land: "canaan",
   })),
+  { n: "The stones of Ash", x: STONES_OF_ASH.x, z: STONES_OF_ASH.z - 1.6 },
+  { n: "The ferry to Buhen", x: KUSH_LANDING.x, z: KUSH_LANDING.z + 3.2 },
   { n: "The Dead Sea", x: -26, z: 80.2 },
   { n: "The cedar mountains", x: -66, z: 76 },
   { n: "The Fayum", x: FAYUM_LAKE.x + 3.4, z: FAYUM_LAKE.z + 3.6 },

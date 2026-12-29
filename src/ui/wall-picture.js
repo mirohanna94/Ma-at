@@ -2,7 +2,8 @@
 // picture is ready to draw, so nobody sees it arrive late.
 import { make } from "../lib/dom.js";
 import { everyWall } from "../text/walls.js";
-import { COURT_PICTURES } from "../text/court-wall.js";
+import { figuresNow } from "../rules/court-figures.js";
+import { COURT_PICTURES, LATER_COURT_PICTURES } from "../text/court-wall.js";
 import { roomPictures } from "../text/rooms.js";
 import { SCROLL_PICTURES } from "../text/coming-forth.js";
 import { HALL_PICTURES } from "./weighing-scene.js";
@@ -38,11 +39,17 @@ export async function readyWall(name) {
 // Any other picture in public/, ready to draw, or null.
 export const readyPicture = (file) => ready(file);
 
+// Starts fetching pictures that may be wanted soon.
+export const fetchPictures = (files) => files.forEach(load);
+
 // Waits until every picture in the hall of the weighing can be drawn.
 export const readyHall = () => Promise.all(HALL_PICTURES.map((name) => ready("hall/" + name)));
 
 // Waits until everybody on the wall of the court can be drawn.
-export const readyCourt = () => Promise.all(COURT_PICTURES.map((name) => ready("court/" + name)));
+export function readyCourt() {
+  const now = figuresNow().flatMap((figure) => [figure, figure + "-bare"]);
+  return Promise.all([...new Set([...COURT_PICTURES, ...now])].map((name) => ready("court/" + name)));
+}
 
 // Waits until the pictures of a scroll can be drawn, all the way to its end.
 export const readyScroll = (names) => Promise.all(names.map((name) => ready("scroll/" + name)));
@@ -74,6 +81,7 @@ export const palaceShape = () => (innerWidth > innerHeight ? "wide" : "tall");
 // temples, and then the hall of the weighing.
 export async function loadWallsEarly() {
   await readyCourt();
+  await Promise.all(LATER_COURT_PICTURES.map((name) => load("court/" + name).loaded));
   await load("rooms/palace-" + palaceShape()).loaded;
   await Promise.all(roomPictures().map((file) => load(file).loaded));
   for (const name of everyWall()) {

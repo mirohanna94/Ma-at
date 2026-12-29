@@ -48,7 +48,7 @@ function draw({ path, walked, donkeys, load, moving }, time) {
     const at = onPath(path, far);
     if (i > 0 && i <= donkeys) {
       drawDonkey(at, false, far, moving);
-      const back = standingHeight(at.x, at.z) + 0.3;
+      const back = standingHeight(at.x, at.z) + 0.235;
       for (const side of [-1, 1]) {
         putThing(PACK[load.metal] || "sack", at.x, back, at.z + side * 0.07, 0, PACK[load.metal] ? 1.3 : 0.7);
       }

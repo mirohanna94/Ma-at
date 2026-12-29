@@ -5,6 +5,7 @@ import { smokePuff } from "./round-shapes.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
 import { breakDown } from "./breaking.js";
 import { BROKEN_LOOKS, brokenStoneLook, godShapes, goldenLook, tornGod } from "./gods.js";
+import { STREET_LEVEL } from "./great-city.js";
 import { SANDSTONE } from "./palette.js";
 import { addMesh, box, cylinder, material, paint, builtMaterial, placeShape, stamp } from "./shapes.js";
 import { world } from "./stage.js";
@@ -16,7 +17,8 @@ import { unevenness } from "../map/land-spots.js";
 import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { frameCount } from "../movement/frame.js";
-import { hairOf, PERSON_SIZE } from "../movement/people.js";
+import { townLook } from "../movement/looks.js";
+import { PERSON_SIZE } from "../movement/people.js";
 import { beforeFire, beforeGodFalls, isSeenAsHeld, raidWrecks } from "../movement/raid-clock.js";
 import { jobPose } from "../movement/poses.js";
 import { landHasTurned } from "../movement/season-turn.js";
@@ -26,6 +28,15 @@ import { state } from "../rules/state.js";
 
 export let cityModels;
 export const ruins = {};
+
+// A city that grows has no walls and houses here: src/art/great-city.js draws them. Its smoke and its place stay.
+function hideTheSmallCity({ o, dock, smoke }, hide) {
+  if (hide || o.hidden) {
+    o.children.filter((part) => !smoke.includes(part)).forEach((part) => (part.visible = !hide));
+    dock.visible = !hide;
+    o.hidden = hide;
+  }
+}
 
 export function animateCities(seconds, time) {
   const game = state;
@@ -44,7 +55,9 @@ export function animateCities(seconds, time) {
         model.rise = Math.min(0, lerp(model.rise, 0.08, seconds * 1.3));
         model.o.position.y = 0.04 + model.rise;
       }
-      model.flag.visible = !isSeenAsHeld(city) && !hatesKing(city);
+      const great = !city.at && !city.dead;
+      hideTheSmallCity(model, great);
+      model.flag.visible = !great && !isSeenAsHeld(city) && !hatesKing(city);
       if (city.statue) {
         // Whoever only cut the name out left the god whole.
         const { crowd, enemy } = city.statue;
@@ -60,6 +73,7 @@ export function animateCities(seconds, time) {
         model.st0.position.y = model.up;
         model.head.visible = !torn;
         model.damage.visible = !!torn;
+        model.st0.visible = !great;
       } else {
         model.st0.visible = false;
       }
@@ -83,13 +97,13 @@ export function animateCities(seconds, time) {
         for (let i = 0; i < 16; i++) {
           stamp.position.set(
             model.x - 1 + (i % 6) * 0.4 + (i % 2) * 0.1,
-            0.08,
-            model.z + 1.45 + Math.floor(i / 6) * 0.38,
+            great ? STREET_LEVEL : 0.08,
+            model.z + (great && model.s > 0 ? -1 : 1) * (1.45 + Math.floor(i / 6) * 0.38),
           );
           stamp.rotation.set(0, Math.sin(i * 2.3) * 0.9, 0);
           stamp.scale.setScalar(PERSON_SIZE * 0.95);
           stamp.updateMatrix();
-          drawPerson(stamp.matrix, jobPose("protest", time + i * 1.9), hairOf(i));
+          drawPerson(stamp.matrix, jobPose("protest", time + i * 1.9), townLook(i));
         }
       }
     });

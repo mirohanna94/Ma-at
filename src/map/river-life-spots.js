@@ -1,6 +1,6 @@
 // Where people work and live along the river outside the cities: strips of black land, places on the bank,
 // yards beyond the fields, and camps in the desert.
-import { CITY_SPOTS, GIZA_SHIFT, riverZ, SITE_SPOTS, WORK_SPOTS } from "./geography.js";
+import { beforeWider, CITY_SPOTS, GIZA_SHIFT, riverZ, SITE_SPOTS, WIDER, WORK_SPOTS } from "./geography.js";
 import { RIVERSIDE_CITIES } from "./sites.js";
 import { DESERT_PLACES, MINE_FAR_WELL, MINE_WELL } from "./desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
@@ -93,7 +93,7 @@ for (const beyond of [2.95, 7]) {
       const z =
         riverZ(x) + side * (fieldEdge(x) + beyond + (beyond > 5 ? unevenness(Math.round(x), side) : 0));
       if (!nearWork(x, side) && !nearDitch(x, side, YARD_HALF_WIDTH + 0.5) && freeYard(x, z)) {
-        YARDS.push({ x, z, side, chance: unevenness(x, z), order: YARDS.length });
+        YARDS.push({ x, z, side, chance: unevenness(x, beforeWider(x, z)), order: YARDS.length });
       }
     }
   }
@@ -129,7 +129,7 @@ for (const side of [-1, 1]) {
     const byYard = YARDS.some((yard) => Math.abs(yard.x - x) < 2.3 && Math.abs(yard.z - z) < 2.8);
     const alone = PASTURES.every((spot) => Math.hypot(spot.x - x, spot.z - z) > 3.6);
     if (!byYard && alone && !nearWork(x, side) && isDry(x, z, 1.2) && freeLand(x, z, PASTURE_REACH, 0.9)) {
-      PASTURES.push({ x, z, side, chance: unevenness(z, x) });
+      PASTURES.push({ x, z, side, chance: unevenness(beforeWider(x, z), x) });
     }
   }
 }
@@ -143,9 +143,9 @@ for (const side of [-1, 1]) {
   for (let x = -18; x < 94; x += 0.5) {
     const z = riverZ(x) + side * (fieldEdge(x) + 10.8 + unevenness(side, Math.round(x)) * 1.2);
     const alone = CAMPS.every((camp) => Math.hypot(camp.x - x, camp.z - z) > 6.8);
-    const open = Math.abs(z) < 17 && isDry(x, z, 1.8) && freeLand(x, z, 1.7, 1.3);
+    const open = Math.abs(z) < 17 + WIDER && isDry(x, z, 1.8) && freeLand(x, z, 1.7, 1.3);
     if (alone && open && !besideGiza(x, side) && !nearSettled(x, z)) {
-      CAMPS.push({ x, z, side, chance: unevenness(x, z) });
+      CAMPS.push({ x, z, side, chance: unevenness(x, beforeWider(x, z)) });
     }
   }
 }

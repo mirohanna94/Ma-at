@@ -4,7 +4,10 @@ import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
-import { dogShape } from "./animal-models.js";
+import { fitScene, stepSize } from "./small-scenes.js";
+import { canalIsDug } from "./canals.js";
+import { cityCovers } from "./great-city.js";
+import { dogShape, WALKERS } from "./animal-models.js";
 import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
@@ -16,6 +19,8 @@ import { cone, dome } from "./round-shapes.js";
 import { oar } from "./sailing-boats.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
+import { WORSHIP_MODELS } from "./worship-models.js";
+import { YARD_BUILDERS } from "./yard-models.js";
 
 const WOOD = "#7a4a26";
 const PALE_WOOD = "#b98a55";
@@ -26,27 +31,36 @@ const CLAY = "#9e6450";
 const LIMEWASH = "#f1e6cd";
 const LINEN = "#f3ead6";
 const REED = "#b98a4e";
+
+// Bundles of papyrus tied side by side, with both ends bent up, as in the scenes of fowlers and fishermen.
+function reedRaft() {
+  const parts = [];
+  for (let i = -2; i <= 2; i++) {
+    const colour = i % 2 ? "#b9a257" : "#a7984c";
+    const x = i * 0.125;
+    parts.push(
+      cylinder(0.07, 0.07, 1.3, colour, 0, -0.65, 0, 8)
+        .rotateX(Math.PI / 2)
+        .translate(x, 0, 0),
+    );
+    for (const end of [1, -1]) {
+      const [front, back] = end > 0 ? [0.02, 0.07] : [0.07, 0.02];
+      const tip = cylinder(back, front, 0.24, colour, 0, -0.12, 0, 8);
+      parts.push(tip.rotateX(Math.PI / 2 - end * 0.5).translate(x, 0.045, end * 0.73));
+    }
+  }
+  for (const z of [-0.55, -0.18, 0.18, 0.55]) {
+    parts.push(box(0.66, 0.15, 0.035, "#6f5a2c", 0, -0.073, z));
+  }
+  return parts;
+}
+
 const GRAIN = "#ecc569";
 
 const legs = (colour, length, spreadX, spreadZ, thickness = 0.018) =>
   [-1, 1].flatMap((sideX) =>
     [-1, 1].map((sideZ) => box(thickness, length, thickness, colour, sideX * spreadX, 0, sideZ * spreadZ)),
   );
-
-// The ribs of a boat, longest in the middle.
-const ribs = (height) =>
-  [-0.36, -0.18, 0, 0.18, 0.36].flatMap((z) => {
-    const reach = 0.17 * (1 - Math.abs(z) * 1.2);
-    return [-1, 1].map((side) =>
-      placeShape(box(0.025, height, 0.03, PALE_WOOD), side * reach, 0.1, z, 0, 0, side * -0.35),
-    );
-  });
-const keel = () => [
-  box(0.06, 0.06, 1.1, WOOD, 0, 0.06, 0),
-  placeShape(box(0.05, 0.26, 0.05, WOOD), 0, 0.09, 0.55, 0.5),
-  placeShape(box(0.05, 0.26, 0.05, WOOD), 0, 0.09, -0.55, -0.5),
-  ...[-0.35, 0.35].map((z) => box(0.34, 0.07, 0.08, "#8d6236", 0, 0, z)),
-];
 
 // Every entry: the parts of the model, and whether it throws a shadow.
 const BUILDERS = {
@@ -57,6 +71,33 @@ const BUILDERS = {
   ...ANGRY_CITY_MODELS,
   ...JOB_MODELS,
   ...GUILD_MODELS,
+  ...WORSHIP_MODELS,
+  ...YARD_BUILDERS,
+  // What flies up when a tool lands (src/movement/strokes.js).
+  earthPiece: { parts: () => [box(0.034, 0.026, 0.03, BLACK_LAND)], flat: true },
+  stonePiece: { parts: () => [box(0.026, 0.02, 0.03, "#e6d3aa")], flat: true },
+  woodPiece: { parts: () => [box(0.04, 0.01, 0.018, "#d9ae74")], flat: true },
+  strawPiece: { parts: () => [box(0.008, 0.008, 0.1, "#efc968")], flat: true },
+  reedPiece: { parts: () => [box(0.008, 0.008, 0.1, "#7f9a48")], flat: true },
+  grainPiece: { parts: () => [box(0.018, 0.012, 0.018, GRAIN)], flat: true },
+  waterPiece: { parts: () => [box(0.016, 0.02, 0.016, "#cfe3e0")], flat: true },
+  sparkPiece: { parts: () => [box(0.014, 0.014, 0.014, "#ffd27a")], flat: true },
+  woodChips: {
+    parts: () =>
+      [0, 1, 2, 3, 4, 5, 6].map((i) =>
+        box(
+          0.05,
+          0.012,
+          0.024,
+          i % 2 ? "#e0b980" : "#b98a55",
+          Math.cos(i * 2.4) * 0.05 * i,
+          0,
+          Math.sin(i * 2.4) * 0.05 * i,
+          i,
+        ),
+      ),
+    flat: true,
+  },
   // One pass of the plough, a unit long.
   furrow: { parts: () => [box(1, 0.05, 0.046, BLACK_LAND, 0, 0, 0)], flat: true },
   stubble: {
@@ -150,19 +191,6 @@ const BUILDERS = {
   rope: { parts: () => [box(1, 0.012, 0.012, "#cdb380")], flat: true },
   ropeAlong: { parts: () => [box(0.012, 0.012, 1, "#cdb380")], flat: true },
   wetTrack: { parts: () => [box(1, 0.03, 0.42, "#a37b4b")], flat: true },
-  keel: { parts: keel },
-  ribs: { parts: () => [...keel(), ...ribs(0.28)] },
-  hull: {
-    parts: () => [
-      ...keel(),
-      ...ribs(0.3),
-      ...[-1, 1].flatMap((side) =>
-        [0, 1, 2].map((row) =>
-          box(0.025, 0.075, 0.92 - row * -0.05, PALE_WOOD, side * (0.13 + row * 0.03), 0.09 + row * 0.08, 0),
-        ),
-      ),
-    ],
-  },
   planks: {
     parts: () =>
       [0, 1, 2, 3, 4].map((i) =>
@@ -250,6 +278,8 @@ const BUILDERS = {
       box(0.66, 0.05, 0.1, PALE_WOOD, 0, 0.07, -0.68),
     ],
   },
+  reedRaft: { parts: reedRaft },
+  waterDrop: { parts: () => [box(0.035, 0.05, 0.035, "#e6f3f2")], flat: true },
   stoneOnRaft: {
     parts: () => [box(0.3, 0.27, 0.42, "#e2cda3"), box(0.32, 0.012, 0.44, "#f0e0ba", 0, 0.27, 0)],
   },
@@ -370,6 +400,14 @@ const BUILDERS = {
   },
 };
 
+// Animals with their legs in every position of a step.
+const POSITIONS = 10;
+for (const [kind, { shape }] of Object.entries(WALKERS)) {
+  for (let i = 0; i < POSITIONS; i++) {
+    BUILDERS[kind + "Step" + i] = { parts: () => [shape(i / POSITIONS)] };
+  }
+}
+
 // Things that src/art/land-models.js has already made.
 const BORROWED = [
   "cow",
@@ -384,12 +422,16 @@ const BORROWED = [
   "smoke",
   "wheatGreen",
   "wheatRipe",
+  "acacia",
   "stall",
   "wineJar",
   "graniteBlock",
   "seatedPharaoh",
   "sphinx",
   "namingStone",
+  "sphinxRough",
+  "ramSphinx",
+  "pharaohSphinx",
 ];
 
 const pools = {};
@@ -404,6 +446,7 @@ function makePool(name, room) {
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   mesh.count = 0;
+  mesh.name = name;
   const old = pools[name];
   if (old) {
     mesh.instanceMatrix.array.set(old.mesh.instanceMatrix.array);
@@ -438,18 +481,30 @@ export function finishThings() {
 }
 
 // Size is one number, or how long, how high and how wide.
-export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0) {
+export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) {
+  const spot = fitScene({ x, y, z, size: 1 });
+  if (cityCovers(spot.x, spot.z) || canalIsDug(spot.x, spot.z, 0.25)) {
+    return; // the city has been built over the place
+  }
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
   }
   const pool = pools[name];
-  place.position.set(x, y, z);
-  place.rotation.set(tilt, turn, 0, "YXZ");
+  place.position.set(spot.x, spot.y, spot.z);
+  place.rotation.set(tilt, turn, lean, "YXZ");
   if (typeof size === "number") {
     place.scale.setScalar(size);
   } else {
     place.scale.set(...size);
   }
+  place.scale.multiplyScalar(spot.size);
   place.updateMatrix();
   pool.mesh.setMatrixAt(pool.count++, place.matrix);
+}
+
+/** An animal that has walked this far, so that its feet keep time with the ground. */
+export function putWalking(kind, x, y, z, turn, walked, size = 1) {
+  const steps = walked / (WALKERS[kind].stride * size * stepSize());
+  const position = Math.floor((steps - Math.floor(steps)) * POSITIONS) % POSITIONS;
+  putThing(kind + "Step" + position, x, y, z, turn, size);
 }

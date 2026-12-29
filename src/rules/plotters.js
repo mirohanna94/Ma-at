@@ -1,6 +1,7 @@
 // What plotters do between the first bad thought and the night they come for the pharaoh. How fast they go, how they try
 // to do it, and how much they give away all depend on the sliders of the one who leads them.
 // Everything they do leaves a sign, and everything can be undone by a pharaoh who notices in time.
+import { familyAtCourt } from "../families/kinship.js";
 import { note, queueScene, shiftLoyalty } from "./chronicle.js";
 import { catchIllness } from "./doctor.js";
 import { FACTION_LEADER, FACTIONS } from "./factions.js";
@@ -42,10 +43,13 @@ export function readyToStrike(faction) {
   return plotIn(faction).plot >= (is(leader, "brave", true) ? 80 : is(leader, "brave") ? 90 : 100);
 }
 
+// They ask their own relatives before anybody else.
 function lookForFriends(faction) {
+  const family = familyAtCourt(FACTION_LEADER[faction]);
+  const isFamily = (other) => (family.includes(FACTION_LEADER[other]) ? 1 : 0);
   const friends = FACTIONS.filter(
     (other) => other !== faction && plotIn(other).L < STILL_WITH_THEM && willPlot(other),
-  ).sort((one, other) => plotIn(one).L - plotIn(other).L)[0];
+  ).sort((one, other) => isFamily(other) - isFamily(one) || plotIn(one).L - plotIn(other).L)[0];
   if (!friends) {
     return false;
   }
@@ -65,7 +69,7 @@ function buyTheGuard(faction) {
   return true;
 }
 
-const medjayAtTheDoor = () => state.turn < (state.king.medjayUntil || 0);
+export const medjayAtTheDoor = () => state.turn < (state.king.medjayUntil || 0);
 
 function bringTheMedjay() {
   state.king.medjayUntil = state.turn + MEDJAY_STAY;

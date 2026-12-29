@@ -76,21 +76,12 @@ export const CARE = {
 
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
-// Said over the map while a city is being taken. How they come depends on who they are, and how it ends on the battle.
+// Said over the map while a city is being taken.
 export const RAID = {
-  coming: "{foe} are coming!",
-  comescharge: "The archers of {city} shoot as fast as they can",
-  comesarrows: "They stop, and let their arrows fly",
-  comeswall: "They lock their shields and beat on them",
-  clash: "The guard of {city} tries to hold them",
-  pairs: "They have broken through. Now it is one man against another",
-  roofs: "They are fighting on the roofs of {city}",
-  duel: "",
-  lastMan: "One man of the guard is still standing",
-  backToBack: "The last of the guard stand back to back",
-  rout: "The guard breaks, and runs for the gate",
-  breaking: "{foe} are tearing the city down",
+  coming: "{foe} are at {city}",
+  breaking: "{foe} are burning the city",
   osiris: "{foe} have ropes round the great Osiris",
+  after: "{city} is lost",
 };
 
 export const UPKEEP_NOTES = {

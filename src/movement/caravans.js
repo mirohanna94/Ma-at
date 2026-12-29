@@ -1,10 +1,12 @@
 // As a month turns, a few donkeys leave the gold mine and each city, load a boat at the river and go home again.
 // Traders cross the desert at the same time, once there are wells to stop at. Between one month and the next there are none on the way: it is never a constant line.
 import { isSeenAsHeld } from "./raid-clock.js";
+import { berth, headingOf, hullSize, sail } from "./river-traffic.js";
 import { cityModels } from "../art/city-models.js";
-import { putThing } from "../art/river-life-models.js";
+import { drawSmall } from "../art/small-scenes.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
-import { COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "../map/desert-spots.js";
+import { DESERT_PLACES, wayToFields } from "../map/desert-spots.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
@@ -13,6 +15,7 @@ import { hatesKing } from "../rules/cities.js";
 import { desertShare, desertStage } from "../rules/desert.js";
 import { landMemory } from "../rules/land.js";
 import { crewsAt } from "../rules/city-crews.js";
+import { seamOf } from "../mines/mines.js";
 import { LANDINGS } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { monthHasTurned, workAt } from "./river-clock.js";
@@ -109,10 +112,9 @@ function landingNear(x, side) {
 function sendCaravans() {
   caravans = [];
   // Down the whole of the gold road to the river.
-  const wayOut = MINE_TRACK.slice(0, -1);
   // Refiners get their gold by a boat of their own, in metal-boats.js, and so does all of the copper.
-  setOut("copper", COPPER_TRACK.slice(0, -1), 1, LANDINGS.copper, copperDonkeys(), "copper");
-  setOut("mine", wayOut, 1, MINE_TRACK[MINE_TRACK.length - 1][0], mineDonkeys(), "gold");
+  setOut("copper", seamOf("copper").track.slice(0, -1), 1, LANDINGS.copper, copperDonkeys(), "copper");
+  setOut("mine", seamOf("gold").track.slice(0, -1), 1, LANDINGS.gold, mineDonkeys(), "gold");
   state.cities.forEach((city, index) => {
     const { x, z } = cityModels[index];
     if (x === undefined) {
@@ -145,33 +147,57 @@ function sendTraders() {
   }
 }
 
-function drawBoat(caravan, sailed, loaded) {
-  const { landingX, side, load, donkeys } = caravan;
+const BOAT_SIZE = 0.3;
+const FASTEST = 1.6;
+
+// Tied up until everything is on board. Then she goes down the river with the others, and is gone round the next bend.
+function drawBoat(caravan, sailed, loaded, seconds) {
+  const { landingX, side, load, donkeys, name } = caravan;
   const { season } = workAt(landingX);
-  const x = landingX - sailed * sailed * 0.05 * 1.6;
-  const moored = season === 0 ? fieldEdge(landingX) - 0.25 : riverHalfWidth(landingX) - 0.05;
-  const away = moored + (0.45 - moored) * clamp(sailed / 6, 0, 1);
+  const [long, wide] = hullSize("felucca", BOAT_SIZE);
   const leaving = clamp(BOAT_GOES - sailed, 0, 1);
   if (leaving <= 0) {
     return;
   }
-  const z = riverZ(x) + side * away;
+  const d = season === 0 ? fieldEdge(landingX) - 0.25 : riverHalfWidth(landingX) - 0.12;
+  let { boatX } = caravan;
+  let away = side * d;
+  let turn = -Math.PI / 2 + (riverZ(landingX + 0.5) - riverZ(landingX - 0.5)) * -0.8;
+  if (!sailed || boatX === undefined) {
+    boatX = berth("caravan " + name, { x: landingX, side, half: long, wide, d });
+    if (boatX === null) {
+      return;
+    }
+  } else {
+    const speed = -Math.min(FASTEST, 0.15 + sailed * 0.15);
+    const ship = sail("caravan " + name, { x: boatX, d: away, speed, long, wide, seconds });
+    boatX = ship.x;
+    away = ship.d;
+    turn = headingOf(ship, -1);
+  }
+  caravan.boatX = boatX;
   const y = waterTop() + 0.03;
-  const turn = -Math.PI / 2 + (riverZ(x + 0.5) - riverZ(x - 0.5)) * -0.8;
-  putThing("felucca", x, y, z, turn, 0.3 * leaving);
+  const z = riverZ(boatX) + away;
+  putThing("felucca", boatX, y, z, turn, BOAT_SIZE * leaving);
   for (let i = 0; i < Math.round(loaded * donkeys); i++) {
     const kind = load === "gold" ? "sack" : i % 2 ? "pot" : "sack";
-    putThing(kind, x - 0.16 + i * 0.12, y + 0.16, z, 0, leaving);
+    putThing(kind, boatX - 0.16 + i * 0.12, y + 0.16, z, 0, leaving);
   }
 }
 
 export function drawDonkey(at, back, walked, moving) {
   const way = back ? -1 : 1;
   const step = moving ? Math.abs(Math.sin(walked * 9)) * 0.014 : 0;
-  putThing("donkey", at.x, standingHeight(at.x, at.z) + step, at.z, -Math.atan2(at.dz * way, at.dx * way), 1);
+  const y = standingHeight(at.x, at.z) + step;
+  const turn = -Math.atan2(at.dz * way, at.dx * way);
+  if (moving) {
+    putWalking("donkey", at.x, y, at.z, turn, walked * way);
+  } else {
+    putThing("donkey", at.x, y, at.z, turn);
+  }
 }
 
-function animateCaravan(caravan, time) {
+function animateCaravan(caravan, seconds, time) {
   const { length, donkeys, number, age, landingX, load } = caravan;
   const line = donkeys * BETWEEN_DONKEYS + 0.5;
   const [startX] = caravan.points[0];
@@ -180,7 +206,7 @@ function animateCaravan(caravan, time) {
   const home = (age - there - LOADING) * PACE;
   const loaded = clamp((age - there) / LOADING, 0, 1);
   if (landingX !== undefined && load !== "copper" && !(load === "gold" && crewsAt("refine"))) {
-    drawBoat(caravan, Math.max(0, age - there - LOADING), loaded);
+    drawBoat(caravan, Math.max(0, age - there - LOADING), loaded, seconds);
   }
   if (!peopleShow(landingX ?? startX, 9)) {
     return;
@@ -217,7 +243,7 @@ export function animateCaravans(seconds, time) {
   for (const caravan of caravans) {
     caravan.age += seconds;
     if (caravan.age > 0 && landShows(caravan.landingX ?? caravan.points[0][0])) {
-      animateCaravan(caravan, time);
+      drawSmall(() => animateCaravan(caravan, seconds, time), 0.6);
     }
   }
   caravans = caravans.filter((caravan) => caravan.age < (caravan.length * 2) / PACE + 40);

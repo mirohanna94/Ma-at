@@ -117,7 +117,7 @@ const AT_COURT = {
   },
   eyes: {
     mood: "calm",
-    text: "You didn’t hear me come in, and I’d like you to think about that for a moment, because you won’t hear the others either. My work is to listen in the places where your father can’t. Everybody who comes into this hall will tell you that they love him, and I try to find out which of them mean it.",
+    text: "You didn’t hear me come in, and I’d like you to think about that for a moment, because you won’t hear the others either. My work is to have somebody listening in the places where your father can’t. Everybody who comes into this hall will tell you that they love him, and I try to find out which of them mean it.",
     asks: [
       {
         t: "How can I tell when somebody’s lying?",

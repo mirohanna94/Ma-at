@@ -73,6 +73,42 @@ export const MAP_VOICES = {
       t: "Hold on to the beam! He fell in last year, and we had to pour it all away.",
     },
   ],
+  temple: [
+    {
+      months: [2],
+      season: 0,
+      when: "low",
+      t: "We’ve brought the god everything that we can carry, and the river still hasn’t reached our fields.",
+    },
+    {
+      months: [2, 3],
+      when: "sick",
+      t: "My son’s been hot for four days. His name’s Huy, if the god would like to know who I’m asking for.",
+    },
+    {
+      months: [2],
+      season: 2,
+      t: "We walked for two days to see him, and my daughter slept through all of it.",
+    },
+  ],
+  memorial: [
+    {
+      months: [1, 2],
+      when: "mourning",
+      t: "He told me that he’d be home before the harvest, and I still put his bowl out in the evening.",
+    },
+    {
+      months: [3, 4],
+      when: "mourning",
+      t: "They’ve cut his name at the end of the row, because he was the youngest. He always hated being last.",
+    },
+    {
+      months: [2],
+      season: 2,
+      when: "remembering",
+      t: "I bring him bread and beer every year, and every year the children ask me what he was like.",
+    },
+  ],
   barracks: [
     {
       months: [1],

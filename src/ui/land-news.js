@@ -9,6 +9,7 @@ import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
 import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { campsNow } from "../movement/soldiers-camps.js";
 import { beginRaid, endRaid, raid } from "../movement/raid-clock.js";
 import { carversYard } from "../movement/statue-carvers.js";
 import { screenAt } from "../movement/picking.js";
@@ -128,7 +129,10 @@ function untilTapped(time) {
 const FIRST_LOOK = 2200;
 const LAST_LOOK = 2600;
 const CLOSE_LOOK = 14;
+const CAMP_LOOK = 21;
+const ABOVE_THE_WORDS = 5; // so that the river isn't behind whoever is speaking
 const TOWN_LOOK = 9000; // long enough to get there and read it
+const NEXT_LOOK = 7000;
 const FAR_LOOK = 5200; // the other end of Egypt takes a while to come into view
 
 // From one town to the next, with what people there say about what the pharaoh has just decided. `towns` is filled in by
@@ -148,8 +152,14 @@ async function hearTowns(towns) {
   }
 }
 
-const spotOf = ({ carvers, grove, wood }) =>
-  carvers !== undefined ? carversYard(carvers) : grove === undefined ? woodSpot(wood) : groveSpot(grove);
+const spotOf = ({ city, carvers, grove, wood }) =>
+  city !== undefined
+    ? cityModels[city]
+    : carvers !== undefined
+      ? carversYard(carvers)
+      : grove === undefined
+        ? woodSpot(wood)
+        : groveSpot(grove);
 
 // The view goes to the city that is being lost, and stays until it has come down. A few words say who is who.
 async function watchRaid(city) {
@@ -164,11 +174,8 @@ async function watchRaid(city) {
       return;
     }
     const words = RAID[what].replace("{foe}", names.foe).replace("{city}", names.city);
-    const bad = ["coming", "breaking", "osiris"].includes(what);
-    if (words) {
-      addLabel(words[0].toUpperCase() + words.slice(1), where, bad, 0.1);
-    }
-    showRaidPart(what, where, { x, z });
+    addLabel(words[0].toUpperCase() + words.slice(1), where, true, 0.1);
+    showRaidPart(what, where);
   };
   beginRaid(city, x, tell);
   await untilRaidIsOver();
@@ -194,11 +201,29 @@ export async function lookWhere(look) {
   if (look.towns) {
     return () => hearTowns(look.towns);
   }
+  if (look.camp !== undefined) {
+    // Where the soldiers of a city camp, with the water in front of them.
+    const { x, z } = campsNow().find(({ city }) => city === look.camp)?.place ?? cityModels[look.camp];
+    look = { x, z: Math.max(z, riverZ(x)) + ABOVE_THE_WORDS, d: CAMP_LOOK };
+  }
   if (look.x !== undefined) {
     const before = { ...viewGoal };
     lookAtPlace(look);
     await untilTapped(1400);
-    return async () => void Object.assign(viewGoal, before);
+    return async () => {
+      if (look.sentTo !== undefined) {
+        showLand();
+        glideTo(cityModels[look.sentTo]);
+        await untilTapped(FAR_LOOK);
+      }
+      // Something begins there because of the answer, so there is more to see now.
+      if (look.next) {
+        showLand();
+        lookAtPlace(look.next);
+        await untilTapped(NEXT_LOOK);
+      }
+      Object.assign(viewGoal, before);
+    };
   }
   const goBack = glideTo(spotOf(look));
   await untilTapped(FIRST_LOOK);

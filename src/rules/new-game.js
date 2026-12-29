@@ -1,5 +1,6 @@
 // Setting up a new game.
 import { citiesRemember } from "../events/city-stay.js";
+import { beginMines, settleMines } from "../mines/mines.js";
 import { SITE_BY_ID, SITES } from "../map/sites.js";
 import { askWhatToBuild } from "./building.js";
 import { addWeapons } from "./metals.js";
@@ -81,6 +82,7 @@ function setUpReign(saved, childhood) {
     addWeapons(FATHERS_WEAPONS, 0.35);
     state.next = rollFlood();
     state.flood = "fair";
+    beginMines();
     citiesRemember(state.king);
     askForOath();
     askWhatToBuild();
@@ -119,4 +121,5 @@ function setUpReign(saved, childhood) {
 export function newGame(saved, childhood) {
   setState(freshState());
   setUpReign(saved, childhood);
+  settleMines();
 }

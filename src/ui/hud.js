@@ -11,6 +11,8 @@ import { hatesKing } from "../rules/cities.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
 import { copperFound } from "../rules/metals.js";
+import { isDry } from "../mines/mines.js";
+import { WINDOW } from "../mines/text.js";
 import { guessAt, storesAreCounted } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
@@ -124,7 +126,7 @@ export function refreshHud() {
       grainLeft < 8,
     ),
     ...["stone", "gold", "wine"].map((thing) => {
-      const amount = Math.floor(state[thing]);
+      const amount = thing === "stone" ? state.stone : Math.floor(state[thing]);
       return storeItem(
         thing,
         amount,
@@ -147,7 +149,8 @@ export function refreshHud() {
       " left this season." +
       (courtOrder().some((who) => state.seen[who])
         ? " Whoever you’ve already seen has lost their paint."
-        : "")
+        : "") +
+      " An evening in the palace takes no time."
     : "There’s no time left this season.";
   const scrollLeft = byId("people").scrollLeft;
   const onTheWall = [];
@@ -220,7 +223,9 @@ export function refreshHud() {
             ", " +
             Math.min(100, Math.round((state.river.work / DIG_NEEDED) * 100)) +
             "%"
-          : workplace.n;
+          : (place === "mine" && isDry("gold")) || (place === "copper" && isDry("copper"))
+            ? WINDOW.name
+            : workplace.n;
     placeKey.classList.toggle("zero", !place2);
     refreshPlaceTag(place);
   }
@@ -260,7 +265,7 @@ export function yieldText(result) {
     ? "+" +
         (result.u === "%" ? result.v + "% " : inUnits(`${result.v} ${result.u}`) + (result.t ? " " : "")) +
         result.t
-    : result.t === "No stone" || /^(Under|Bare)/.test(result.t)
+    : /^(No stone|No boat|Under|Bare)/.test(result.t)
       ? result.t.replace(/, no work/, "")
       : "";
 }

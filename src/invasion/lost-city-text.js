@@ -48,7 +48,7 @@ export const CHIEF_WRITES = {
 export const TAKE_BACK = {
   t: "Take {city} back.",
   ready:
-    "I’ve been waiting for you to say it, Pharaoh. They’re behind our own wall this time, so I’d call them a {foes}, and I’d call us a {us}. {helped} Will you come with us?",
+    "I’ve been waiting for you to say it, Pharaoh. They’re behind our own wall this time, and I’ve been to look at them. {matched} {helped} Will you come with us?",
   with: "There are people inside who’ll help us, because they’ve told us so, and one of them has the key to the brewery gate.",
   without:
     "I don’t think that anybody inside will lift a hand for us. They’re angry, and it isn’t only with {foe}.",
