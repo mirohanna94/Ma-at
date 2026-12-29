@@ -41,7 +41,8 @@ export function positionLabels() {
   {
     const turn = view.az;
     const turned = Math.abs(Math.sin(turn / 2)) > 0.03 || Math.abs(view.el - 0.72) > 0.05;
-    byId("turn").hidden = !turned || !byId("endc").hidden || farView || flight.at > 0 || riding();
+    const covered = !byId("dlg").hidden || !byId("endc").hidden;
+    byId("turn").hidden = !turned || covered || farView || flight.at > 0 || riding();
     byId("ndl").style.transform = `rotate(${turn}rad)`;
   }
   for (const mark of siteMarks) {

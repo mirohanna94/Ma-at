@@ -2,6 +2,7 @@
 import { companiesAbroad, companiesComeHome, companiesMarch } from "../army/army-season.js";
 import { companiesAt, feelingOf, menIn, THEBES } from "../army/companies.js";
 import { comparedInWords, sizeInWords } from "../army/words.js";
+import { armyFindsStone, enemyStoneAbroad } from "../events/enemy-stone.js";
 import { victoryStela } from "../events/victory-stela.js";
 import { smitingWall } from "../text/walls.js";
 import { landIsTaken, WARS } from "../lands/all-lands.js";
@@ -418,7 +419,9 @@ function armyReturns(army, won, fallen) {
         },
       ],
     });
+    armyFindsStone(WARS[army.take]?.foe ?? "kush");
   } else {
+    enemyStoneAbroad({ foe: WARS[army.take]?.foe ?? "kush", led: king ? 1 : 0 });
     shiftLoyalty("army", -12);
     note("The army came home from " + from + " without the gold, and without " + dead + " men.", "bad");
     if (king) {

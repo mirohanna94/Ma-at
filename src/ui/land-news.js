@@ -142,8 +142,14 @@ async function hearTowns(towns) {
   }
 }
 
-const spotOf = ({ carvers, grove, wood }) =>
-  carvers !== undefined ? carversYard(carvers) : grove === undefined ? woodSpot(wood) : groveSpot(grove);
+const spotOf = ({ city, carvers, grove, wood }) =>
+  city !== undefined
+    ? cityModels[city]
+    : carvers !== undefined
+      ? carversYard(carvers)
+      : grove === undefined
+        ? woodSpot(wood)
+        : groveSpot(grove);
 
 export async function lookWhere(look) {
   if (!look || farView || window.__fast) {
@@ -161,7 +167,14 @@ export async function lookWhere(look) {
     const before = { ...viewGoal };
     lookAtPlace(look);
     await untilTapped(1400);
-    return async () => void Object.assign(viewGoal, before);
+    return async () => {
+      if (look.sentTo !== undefined) {
+        showLand();
+        glideTo(cityModels[look.sentTo]);
+        await untilTapped(FAR_LOOK);
+      }
+      Object.assign(viewGoal, before);
+    };
   }
   const goBack = glideTo(spotOf(look));
   await untilTapped(FIRST_LOOK);
