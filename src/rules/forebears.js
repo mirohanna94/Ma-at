@@ -103,10 +103,10 @@ export function askAboutForebear(building) {
           state.gold += goldOnWall(building);
           building.hacked = { k: state.king.n, r: state.reign };
           recordDeed("name");
-          note("The faces and the gold were hacked off the walls: " + kindInside + ".", "bad");
+          note("The faces and the gold were broken off the walls: " + kindInside + ".", "bad");
           forebearDefaced(before, "loot", {
             temple,
-            did: "You hacked " + before + " off the walls for the gold",
+            did: "You had " + before + " broken off the walls for the gold",
           });
           return {
             mood: "afraid",

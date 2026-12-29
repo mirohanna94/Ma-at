@@ -14,6 +14,7 @@ import { state } from "../rules/state.js";
 import { reachOfView, view } from "./camera.js";
 import { hairOf, PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
+import { runsFromRaid } from "./raid-clock.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
 
 const SIZE = PERSON_SIZE * 0.86;
@@ -51,7 +52,7 @@ export function drawWalker(fromX, fromZ, toX, toZ, time, number, load) {
 
 export function animateFarmers(time) {
   farmsLived.forEach((farm, index) => {
-    if (!roomForMore() || !inView(farm.x)) {
+    if (!roomForMore() || !inView(farm.x) || runsFromRaid(farm.x)) {
       return;
     }
     const { x, z, side, row } = farm;

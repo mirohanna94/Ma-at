@@ -3,6 +3,7 @@
 // Everywhere has one crop a year. The river reaches the south first and drains from it first, four to six weeks before the
 // north. A weak flood leaves some land dry and a high one breaks banks (Butzer, Early Hydraulic Civilization in Egypt).
 // Which area suffers most from which flood is the game's own simplification.
+import { remembers } from "./city-moods.js";
 import { note, queueScene } from "./chronicle.js";
 import { childrenGoHungry } from "./children.js";
 import { peopleDie, someDead } from "./deaths.js";
@@ -49,6 +50,7 @@ function askForGrain(field, missing) {
   const lines = FARMLAND_LINES[field];
   const everyTown = (change) => {
     for (const index of townsOf(field)) {
+      remembers(index, change > 0 ? "fieldsFed" : "fieldsLeft", change > 0);
       const city = state.cities[index];
       city.folk = Math.max(0, Math.min(100, city.folk + change));
       city.you = Math.max(0, Math.min(100, city.you + change));

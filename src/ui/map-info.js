@@ -14,7 +14,7 @@ import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
-import { moodText, whyText } from "../rules/city-moods.js";
+import { moodText, whyLines } from "../rules/city-moods.js";
 import { refusesToWork } from "../rules/cities.js";
 import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
@@ -34,6 +34,9 @@ import { REFUSING } from "../text/city-growth.js";
 import { CITY_WORKS } from "../text/metals.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { buildingWall, wallFading } from "../text/walls.js";
+import { CARE } from "../text/upkeep.js";
+import { osiris, stillServes } from "../rules/upkeep.js";
+import { careFor } from "./upkeep-panel.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { personFor } from "./people.js";
@@ -68,9 +71,8 @@ const shopText = (index) =>
     .filter((crew) => crew.city === index)
     .map((crew) => `${CITY_WORKS[crew.place]} ${craftText(crew)}`);
 
-// What people there think of the pharaoh, and the last thing that changed it. Never as a number.
-const feelingLines = (city) =>
-  state.childhood || city.held ? [] : [moodText(city), whyText(city)].filter(Boolean);
+// What people there think of the pharaoh, and what they remember. Never as a number.
+const feelingLines = (city) => (state.childhood || city.held ? [] : [moodText(city), ...whyLines(city)]);
 
 export function showCityInfo(index, x, y) {
   const place = CITIES[index];
@@ -198,25 +200,35 @@ export async function showBuildingInfo(building, index, x, y) {
               ["", "first", "second", "third", "fourth"][building.r] +
               " reign."),
     ),
-    ...(building.type === "quay"
-      ? [
-          make(
-            "div",
-            siteHasWater(building.at) ? "" : "ill",
-            siteHasWater(building.at)
-              ? inUnits("Brings 1 gold every harvest.")
-              : "It’s standing in sand. The nearest water is a good walk away.",
-          ),
-        ]
-      : building.type === "fort"
-        ? [make("div", "", "The army fights better for it.")]
-        : []),
+    ...(!stillServes(building)
+      ? []
+      : building.type === "quay"
+        ? [
+            make(
+              "div",
+              siteHasWater(building.at) ? "" : "ill",
+              siteHasWater(building.at)
+                ? inUnits("Brings 1 gold every harvest.")
+                : "It’s standing in sand. The nearest water is a good walk away.",
+            ),
+          ]
+        : building.type === "fort"
+          ? [make("div", "", "The army fights better for it.")]
+          : []),
+    ...careFor(building, () => showBuildingInfo(building, index, x, y)),
     ...wallHistory(building),
     ...(building.grudge
       ? [make("div", "ill", "Low on the back wall, somebody from Memphis has carved what they think of you.")]
       : []),
     buildingButton(building, index),
   );
+  placePopup(infoEl, x, y);
+}
+
+// The great statue outside Abydos.
+export function showOsirisInfo(x, y) {
+  const infoEl = byId("info");
+  infoEl.replaceChildren(make("h3", "", CARE.osirisName), ...careFor(osiris(), () => showOsirisInfo(x, y)));
   placePopup(infoEl, x, y);
 }
 
@@ -267,7 +279,7 @@ function wallHistory(building) {
       make(
         "div",
         "ill",
-        "The faces and the name are gone. " + building.hacked.k + " had them hacked out for the gold.",
+        "The faces and the name are gone. " + building.hacked.k + " had them broken out for the gold.",
       ),
     ];
   }

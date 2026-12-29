@@ -2,6 +2,7 @@
 // marches and why, warning.js, talks.js, gate.js, battle.js and lost-city.js hold the scenes, and the words are beside them.
 import { random } from "../rules/random.js";
 import { state } from "../rules/state.js";
+import { stillServes } from "../rules/upkeep.js";
 import "./afterwards.js";
 import { crewsAt } from "../rules/city-crews.js";
 import { enemyArrives } from "./battle.js";
@@ -27,14 +28,14 @@ export function chanceOfMarch() {
     return 0;
   }
   const since = (turn) => state.turn - (turn ?? -Infinity);
-  const forts = state.built.filter((building) => building.type === "fort").length;
+  const forts = state.built.filter((building) => building.type === "fort" && stillServes(building)).length;
   return Math.max(
     0.01,
     CHANCE -
-    (crewsAt("border") ? 0.03 : 0) +
-    (state.grudge && since(state.grudge.turn) >= 3 ? 0.05 : 0) +
-    (since(state.easyMark) < 24 ? 0.03 : 0) -
-    Math.min(0.02, forts * 0.01),
+      (crewsAt("border") ? 0.03 : 0) +
+      (state.grudge && since(state.grudge.turn) >= 3 ? 0.05 : 0) +
+      (since(state.easyMark) < 24 ? 0.03 : 0) -
+      Math.min(0.02, forts * 0.01),
   );
 }
 

@@ -1,6 +1,7 @@
 // Events that can come up in any season, and the draw that picks one. Never change an event's id:
 // saved games remember them.
 import { MORE_EVENTS } from "./court-events.js";
+import { TRIALS } from "./from-writings.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS } from "../map/sites.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
@@ -495,6 +496,7 @@ const EVENTS = [
     },
   },
   ...MORE_EVENTS,
+  ...TRIALS,
   {
     id: "quiet",
     w: 1.6,

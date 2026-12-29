@@ -13,7 +13,7 @@ const metals = await import("../src/rules/metals.js");
 const goods = await import("../src/rules/copper-goods.js");
 const { copperGoodsPassSeason } = await import("../src/rules/copper-goods-season.js");
 const scenes = await import("../src/events/copper-goods.js");
-const { isWarriorTown, whyText } = await import("../src/rules/city-moods.js");
+const { isWarriorTown, whyLines } = await import("../src/rules/city-moods.js");
 const { workRate } = await import("../src/rules/work.js");
 const { shopSkill } = await import("../src/rules/workshops.js");
 const { chance, laterPassesMonth } = await import("../src/rules/later.js");
@@ -121,14 +121,14 @@ test("warrior towns respect the pharaoh for taking the copper, and the others ha
     const warriors = index === EDFU || index === THEBES;
     assert.equal(isWarriorTown(index), warriors);
     assert.equal(city.you > 60, warriors, String(index));
-    assert.match(whyText(city), warriors ? /respect/ : /plates/);
+    assert.match(whyLines(city)[0], warriors ? /respect/ : /plates/);
   });
   assert.deepEqual(
     scene.look.towns.map(({ city }) => isWarriorTown(city)),
     [false, true],
   );
   now().turn += 10;
-  assert.equal(whyText(now().cities[MEMPHIS]), "", "in the end it's forgotten");
+  assert.deepEqual(whyLines(now().cities[MEMPHIS]), [], "in the end it's forgotten");
 });
 
 test("the commander asks for bowls only while an enemy is near", () => {

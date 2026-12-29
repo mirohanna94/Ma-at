@@ -1,18 +1,26 @@
 // Makes the map match the state of the game: buildings, ruins, digging.
 import { channels } from "./channels.js";
+import { brokenMonument } from "./broken-monuments.js";
 import { cityModels, placeDock, ruins } from "./city-models.js";
 import { showLand } from "./living-land.js";
 import { monumentGroup, monumentModel, monumentsShown, setMonumentsShown } from "./monuments.js";
+import { showOsiris } from "./osiris-statue.js";
 import { siteSpot } from "./spots.js";
 import { riverZ, SITE_SPOTS, WORK_SPOTS } from "../map/geography.js";
+import { beforeOsirisFalls, beforeRaidOn } from "../movement/raid-clock.js";
 import { puffAt } from "../movement/dust.js";
 import { state } from "../rules/state.js";
 import { monthNow, MONTHS } from "../rules/time.js";
+import { howWorn, osiris, osirisLooks } from "../rules/upkeep.js";
 import { workResult } from "../rules/work.js";
 
 export let diggingCity = null;
 const CANAL_HOME = [...WORK_SPOTS.canals];
 export let buildingSpot = siteSpot("sphinx");
+
+// "" for a whole building, or how worn it is, and "t" if an enemy has been at it.
+const looksLike = (building) =>
+  howWorn(building) && !beforeRaidOn(building) ? howWorn(building) + (building.torn ? "t" : "") : "";
 
 // The walls rise a little each month, by the share of the season's work that should be done by now.
 function siteProgress() {
@@ -24,7 +32,7 @@ function siteProgress() {
 export function showState(freshStart) {
   const game = state;
   const builtNow =
-    game.built.map((building) => building.type + building.at).join() +
+    game.built.map((building) => building.type + building.at + looksLike(building)).join() +
     "|" +
     (game.site ? game.site.type + game.site.at + Math.round(siteProgress() * 4) : "");
   if (builtNow !== monumentsShown) {
@@ -32,11 +40,12 @@ export function showState(freshStart) {
       monumentGroup.remove(monumentGroup.children[0]);
     }
     game.built
-      .map((building) => [building.type, 1, building.at])
-      .concat(game.site ? [[game.site.type, siteProgress() / game.site.c, game.site.at]] : [])
-      .forEach(([type, done, siteId]) => {
+      .map((building) => [building.type, 1, building.at, looksLike(building)])
+      .concat(game.site ? [[game.site.type, siteProgress() / game.site.c, game.site.at, ""]] : [])
+      .forEach(([type, done, siteId, broken]) => {
         const [spotX, spotZ] = siteSpot(siteId);
-        const model = monumentModel(type, done);
+        const whole = monumentModel(type, done);
+        const model = broken ? brokenMonument(type, +broken[0], broken.length > 1, whole) : whole;
         if (type === "quay" && SITE_SPOTS[siteId].s > 0 && SITE_SPOTS[siteId].d !== "ch") {
           model.rotation.y = Math.PI;
         }
@@ -89,5 +98,6 @@ export function showState(freshStart) {
       ruins[index].god.visible = !!city.left;
     }
   });
+  showOsiris(beforeOsirisFalls() ? howWorn(osiris()) : osirisLooks());
   showLand();
 }

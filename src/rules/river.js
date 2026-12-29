@@ -4,9 +4,11 @@ import { clamp } from "../lib/maths.js";
 import { RIVERSIDE_CITIES, SITE_BY_ID, SITES } from "../map/sites.js";
 import { note, queueScene, recordDeed, shiftBond, shiftLoyalty } from "./chronicle.js";
 import { answer } from "./family.js";
+import { remembers } from "./city-moods.js";
 import { cheerEveryone } from "./moods.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
+import { stillServes } from "./upkeep.js";
 import { godOf } from "./temples.js";
 import { fitWorkers } from "./work.js";
 import { CITIES } from "../text/cities.js";
@@ -578,6 +580,7 @@ function riverSaved() {
   };
   city.folk = clamp(city.folk + 22, 0, 100);
   city.you = clamp(city.you + 26, 0, 100);
+  remembers(river.i, "canalDug", 1);
   shiftBond(river.i, 12);
   cheerEveryone(3);
   recordDeed("dug2", 1);
@@ -703,5 +706,7 @@ export function visitRuins(cityIndex) {
 }
 
 export function wetQuays() {
-  return state.built.filter((building) => building.type === "quay" && siteHasWater(building.at)).length;
+  return state.built.filter(
+    (building) => building.type === "quay" && siteHasWater(building.at) && stillServes(building),
+  ).length;
 }

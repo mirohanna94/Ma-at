@@ -2,8 +2,16 @@
 // planted in rows. Beside the river near each of them is where a big flood can bring up more, and further out there are dry
 // valleys where trees may come up by themselves one day. This says where each tree stands. The trees nearest the city come first, because they're the first to be cut.
 import { alongTrack, COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "./desert-spots.js";
-import { CITY_SPOTS, EAST_EDGE, riverZ, VIEW_MIN_X } from "./geography.js";
-import { DITCH_SPOTS, FIRST_FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
+import { CITY_SPOTS, EAST_EDGE, FIRST_CITY_SPOTS, riverZ, VIEW_MIN_X } from "./geography.js";
+import {
+  DITCH_SPOTS,
+  FARM_SPOTS,
+  FIRST_DITCH_SPOTS,
+  FIRST_FARM_SPOTS,
+  freeLand,
+  unevenness,
+  wasFreeLand,
+} from "./land-spots.js";
 import { fieldEdge } from "./river-shape.js";
 import { DITCHES_MINDED, SETTLEMENT_SPOTS } from "./settlement-spots.js";
 import { isDry, toDryLand } from "./waters.js";
@@ -28,7 +36,7 @@ const GROVE_COLUMNS = 4;
 const GROVE_APART = 1.1;
 
 const farms = Object.entries(FARMS_MINDED).flatMap(([field, most]) => FIRST_FARM_SPOTS[field].slice(0, most));
-const ditches = DITCH_SPOTS.slice(0, DITCHES_MINDED);
+const ditches = FIRST_DITCH_SPOTS.slice(0, DITCHES_MINDED);
 const tracks = [MINE_TRACK, COPPER_TRACK, ...DESERT_PLACES.map((place) => wayToFields(place))].flatMap(
   (track) => alongTrack(track, 0.6),
 );
@@ -38,7 +46,7 @@ const clearOf = (things, x, z, far) => things.every((thing) => Math.hypot(thing.
 const isFree = (x, z, side, farmRoom = 1.3) =>
   x > VIEW_MIN_X &&
   x < EAST_EDGE &&
-  freeLand(x, z, 0.4) &&
+  wasFreeLand(x, z, 0.4) &&
   clearOf(farms, x, z, farmRoom) &&
   clearOf(tracks, x, z, 0.8) &&
   clearOf(FIRST_TOWNS, x, z, 4.4) &&
@@ -49,8 +57,8 @@ const middleOf = ({ x, s }) => ({ x, z: riverZ(x) + s * (fieldEdge(x) + 2.6) });
 const farFrom = (one, other) => Math.hypot(one.x - other.x, one.z - other.z);
 
 function freeSpots(city) {
-  const { x: cityX, s: side } = CITY_SPOTS[city];
-  const middle = middleOf(CITY_SPOTS[city]);
+  const { x: cityX, s: side } = FIRST_CITY_SPOTS[city];
+  const middle = middleOf(FIRST_CITY_SPOTS[city]);
   const spots = [];
   for (let row = 0; row < ROWS; row++) {
     for (let column = -12; column <= 12; column++) {
@@ -83,7 +91,7 @@ function groveNear(spots, middle) {
 }
 
 function woodBeside(city) {
-  const middle = middleOf(CITY_SPOTS[city]);
+  const middle = middleOf(FIRST_CITY_SPOTS[city]);
   const spots = freeSpots(city);
   const grove = groveNear(spots, middle);
   const heart = grove[5];
@@ -97,7 +105,7 @@ function woodBeside(city) {
 
 // Along the edge of the fields, on both sides of the river.
 function banksNear(city) {
-  const cityX = CITY_SPOTS[city].x;
+  const cityX = FIRST_CITY_SPOTS[city].x;
   const spots = [];
   for (let i = -48; i <= 48; i++) {
     const x = cityX + i * 0.65 + (unevenness(i, city) - 0.5) * 0.5;
@@ -105,7 +113,7 @@ function banksNear(city) {
     const spot = { x, z: riverZ(x) + side * (fieldEdge(x) + 0.2), side };
     if (
       isFree(x, spot.z, side, 0.75) &&
-      farFrom(spot, middleOf(CITY_SPOTS[city])) > CITY_ROOM &&
+      farFrom(spot, middleOf(FIRST_CITY_SPOTS[city])) > CITY_ROOM &&
       clearOf(spots, x, spot.z, 1.1)
     ) {
       spots.push(spot);
@@ -142,9 +150,32 @@ function valleyWood([middleX, side, away]) {
   });
 }
 VALLEYS.forEach((valley, i) => (WOODS["valley" + i] = valleyWood(valley)));
-// The arms of the river were drawn later, so the trees that stood there have moved to their banks.
+// The arms of the river were drawn later, so the trees that stood there have moved to their banks. The trees where Abydos and
+// its neighbours, or the farms that made way for them, stand now have moved to the nearest free ground.
+const farmsNow = Object.entries(FARMS_MINDED).flatMap(([field, most]) => FARM_SPOTS[field].slice(0, most));
+const movedFarms = farmsNow.filter(({ moved }) => moved);
+const inTheWay = ({ x, z }) =>
+  (!freeLand(x, z, 0.4) && wasFreeLand(x, z, 0.4)) || !clearOf(movedFarms, x, z, 1.2);
 for (const wood in WOODS) {
   WOODS[wood].forEach((tree, i, trees) => {
+    if (inTheWay(tree)) {
+      const free = [...Array(1200).keys()].map((n) => {
+        const far = 0.22 * Math.sqrt(n);
+        return { ...tree, x: tree.x + Math.cos(n * 2.4) * far, z: tree.z + Math.sin(n * 2.4) * far };
+      });
+      const everyOther = Object.values(WOODS)
+        .flat()
+        .filter((other) => other !== tree);
+      trees[i] = free.find(
+        ({ x, z, side }) =>
+          freeLand(x, z, 0.4) &&
+          isDry(x, z, 0.35) &&
+          side * (z - riverZ(x)) > fieldEdge(x) &&
+          clearOf(farmsNow, x, z, 1.2) &&
+          clearOf(everyOther, x, z, 0.7),
+      );
+      return;
+    }
     if (isDry(tree.x, tree.z, 0.35)) {
       return;
     }

@@ -386,6 +386,20 @@ test("everybody can be heard to the end, and nothing that was written is never s
       talk(wentShort(guild, [["grain", 1]]));
     }
   }
+  // The keeper who robbed a tomb comes back only a few times in all those games, so every answer is given here.
+  const { comeBackSurely, newGuest } = await import("../src/rules/later.js");
+  for (const spared of [1, undefined]) {
+    for (const answer of [0, 1]) {
+      start();
+      const { id } = guilds.makeGuildOf(crewFrom(ABYDOS), "keepers");
+      now().q = [];
+      comeBackSurely("keeper-who-robbed", 0, { id, guest: newGuest("Robbed a tomb"), spared });
+      laterPassesMonth(false);
+      const [scene] = now().q.splice(0);
+      hear(scene.text);
+      scene.opts?.[answer] && talk(scene.opts[answer].f());
+    }
+  }
   start();
   const keep = () => {
     talkToAll();
@@ -393,10 +407,13 @@ test("everybody can be heard to the end, and nothing that was written is never s
   };
   talk(goToWar());
   guilds.makeGuildOf(crewFrom(HERMOPOLIS), "scribes");
-  findings.studyThis("stores");
   now().know = {};
-  findings.studyThis("stores");
-  seasons(3, { keep });
+  // Every subject to its end, so that hearing about each one doesn't hang on the dice.
+  for (const subject of [...findings.SUBJECTS.filter((id) => id !== "stores"), "stores"]) {
+    findings.studyThis(subject);
+    seasons(3, { keep });
+    assert.ok(findings.knows(subject), subject);
+  }
   findings.grainStoresKeep(90);
   findings.scrollIsGone("stores", findings.scrolls().stores, "old", false);
   const soldiers = theGuild(EDFU, "soldiers");

@@ -5,7 +5,7 @@ export const SHOP_WORK = {
   crafts: "Make copper goods",
   scrolls: "Make papyrus",
   looms: "Weave linen",
-  wood: "Cut and plant acacia",
+  wood: "Work the acacia woods",
   statues: "Carve statues",
 };
 
@@ -197,6 +197,6 @@ export const CITY_WORKS = {
   crafts: "Some of its people make bowls, tools and mirrors out of copper.",
   scrolls: "Some of its people make papyrus for your scribes.",
   looms: "Some of its people weave linen for the palace.",
-  wood: "Some of its people cut and plant acacia.",
+  wood: "Some of its people work the acacia woods.",
   statues: "Some of its people carve statues.",
 };
