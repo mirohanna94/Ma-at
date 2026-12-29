@@ -2,8 +2,7 @@
 
 Asked for by Yousef (2026-12-29): mines in "more random parts of the desert", so that a road to one "is a bit of a risk because you
 don't know how long that mine is going to remain operational". When another is found nearby you can extend the road, "shaping your
-Egypt to be different", and if an army comes down it, you can go and destroy it. **Built on a branch, waiting for a verdict.**
-Nothing of it is live.
+Egypt to be different", and if an army comes down it, you can go and destroy it. **In the game since 29 December 2026, after Yousef's "Put it in".**
 
 ## How it works
 
@@ -39,7 +38,7 @@ grain every season.
 
 ## What Yousef saw in the copy (voice, 2026-12-29)
 
-"I like it", and three things that looked wrong. It isn't a yes to putting it in the game.
+"I like it", and three things that looked wrong. Once they were fixed the answer was "Put it in".
 
 - Legs disappeared into the road. Every piece of road now leans with the ground, and whoever is on one is lifted onto it
   (`src/art/road-tops.js`), for all roads, tracks and bridges.

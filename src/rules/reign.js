@@ -2,6 +2,8 @@
 import { citiesRemember } from "../events/city-stay.js";
 import { childWho } from "../events/events.js";
 import { marchForgotten } from "../invasion/march.js";
+import { rememberedFrom } from "../marriage/adopting.js";
+import { whoTakesTheThrone } from "../marriage/takes-it.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS } from "../map/sites.js";
 import { askWhatToBuild } from "./building.js";
@@ -28,6 +30,7 @@ import { CONFESSIONS } from "../text/oaths.js";
 import { COURT, ROYAL_NAMES } from "../text/people.js";
 
 const QUEEN_NAMES = ["Nodjmet", "Henuttawy", "Karomama", "Mutemhat"];
+const NO_CHILD = 0.25; // how often an heir and his wife have no child when he is crowned (src/marriage/)
 const HUSBAND_NAMES = ["Amenemope", "Siese", "Pentaware", "Nesamun"];
 
 export function reignEnds(how) {
@@ -127,6 +130,10 @@ export function succession() {
   const usurp = state.usurp;
   state.usurp = null;
   state.newHouse = null;
+  if (usurp === "partner") {
+    crownPartner();
+    return;
+  }
   if (usurp && usurp !== "family") {
     crownOutsider(
       inTheirNames((state.court[FACTION_LEADER[usurp]] || COURT[FACTION_LEADER[usurp]]).n),
@@ -319,6 +326,11 @@ function growFamily(king, years) {
       ? king.spouse.n
       : freshName(king.f ? HUSBAND_NAMES : QUEEN_NAMES, state.used);
   state.used.push(state.consort);
+  if (!king.f && random() < NO_CHILD) {
+    state.kids = [];
+    state.marriage = { reign: state.reign + 1, people: {}, noChild: 1 }; // for the reign that is about to begin
+    return;
+  }
   const kidsAge = Math.max(2, Math.min(years - 1, 13));
   const child = newRoyalChild(king.tr, clamp(randInt(kidsAge - 3, kidsAge), 1, 14), random() < 0.45);
   const child2 = newRoyalChild(king.tr, clamp(child.age - randInt(2, 4), 1, 11), random() < 0.5);
@@ -513,6 +525,9 @@ function crownChild(child, from, familyShift = 0) {
 
 function childhoodLines(king) {
   const parts = [];
+  if (rememberedFrom(king)) {
+    parts.push(rememberedFrom(king));
+  }
   if (king.teeth) {
     parts.push("You still have the broken tooth. The farmers point it out to their children.");
   }
@@ -596,4 +611,34 @@ function crownOutsider(name, female, faction, afterRegency) {
   }
   state.off = 0;
   beginReign("took");
+}
+
+// The pharaoh's wife or husband had them killed, and the player goes on as whoever sits down in the chair. It's the next
+// morning, so no years go by.
+function crownPartner() {
+  const next = whoTakesTheThrone();
+  for (const child of state.kids) {
+    state.gone.push({ ...child, r: state.reign });
+  }
+  state.king = makeKing(next.n, next.f, next.tr, next.age, "took");
+  state.king.partner = 1; // for the page that opens the reign
+  resetFactions();
+  state.fac.army.L = Math.max(state.fac.army.L, 62);
+  state.fac.gov.L -= 8;
+  state.fac.priests.L -= 10;
+  state.gold = Math.ceil(state.gold / 2);
+  state.kin = [];
+  state.wife = null;
+  state.next2 = 0;
+  state.sibN = "";
+  state.scribeWas = "";
+  state.lost = [];
+  state.kids = next.kids;
+  addCousins(3);
+  state.consort = next.consort;
+  state.skipN = 0;
+  state.off = 0;
+  beginReign("took");
+  next.settle();
+  state.lines = next.lines;
 }

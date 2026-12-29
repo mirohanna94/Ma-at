@@ -121,22 +121,24 @@ export async function endReign() {
         army: "Your grandmother walked here from the desert.",
         gov: "You used to count onions.",
       }[state.newHouse]
-    : king.from === "kin"
-      ? "There was nobody left at home to sit in the chair, so they went and found you. You are " +
-        king.n +
-        ", the old pharaoh’s " +
-        (king.f ? "niece" : "nephew") +
-        ". You were asleep when they knocked."
-      : king.from === "took" && state.sibN
-        ? "You are " + king.n + " now. " + state.sibN + " was supposed to be. You both know it."
-        : "You are " +
+    : king.partner
+      ? ""
+      : king.from === "kin"
+        ? "There was nobody left at home to sit in the chair, so they went and found you. You are " +
           king.n +
-          " now. " +
-          [
-            "You were the child in the corner of the room, and you remember every single thing that was ever said to you.",
-            "They put the crown on you and it was still warm. You didn’t say so to anyone.",
-            "You keep turning round when somebody says “Pharaoh.”",
-          ][state.reign % 3];
+          ", the old pharaoh’s " +
+          (king.f ? "niece" : "nephew") +
+          ". You were asleep when they knocked."
+        : king.from === "took" && state.sibN
+          ? "You are " + king.n + " now. " + state.sibN + " was supposed to be. You both know it."
+          : "You are " +
+            king.n +
+            " now. " +
+            [
+              "You were the child in the corner of the room, and you remember every single thing that was ever said to you.",
+              "They put the crown on you and it was still warm. You didn’t say so to anyone.",
+              "You keep turning round when somebody says “Pharaoh.”",
+            ][state.reign % 3];
   const ordinal = state.skipN
     ? [
         "",
@@ -161,13 +163,14 @@ export async function endReign() {
     "A new pharaoh",
     [
       ...(state.newHouse ? state.lines || [] : []),
-      next,
+      ...(next ? [next] : []),
       ...(state.newHouse ? [] : state.lines || []),
       ordinal
         ? ordinal +
           " years go by. You’re " +
           king.age +
-          " now, with children of your own" +
+          " now, " +
+          (state.kids.length ? "with children of your own" : "and there’s no child in the house yet") +
           (state.lost && state.lost.length ? ", and there are new faces at court." : ".") +
           (state.scribeWas
             ? " " + state.scribeWas + " the scribe has died, and " + state.scribe.n + " keeps the book now."

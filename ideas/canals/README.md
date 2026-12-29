@@ -1,6 +1,6 @@
 # Canals that turn dry land green
 
-**Asked for on 29 December 2026. Built on a branch, waiting for a verdict.**
+**Asked for on 29 December 2026. In the game since 29 December 2026, after Yousef's "Put it in".**
 
 The wish: canals shouldn't only soften a bad flood. They should reshape the land, so that a city that is traditionally not
 very green can be made greener, which gives more value to having a builders' guild. The river on the map also needed something

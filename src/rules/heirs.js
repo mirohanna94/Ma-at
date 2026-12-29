@@ -1,5 +1,6 @@
 // Naming an heir and who is favoured.
 import { childWho } from "../events/events.js";
+import { motherOf } from "../marriage/store.js";
 import { clamp } from "../lib/maths.js";
 import { note, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { addLove, heirsAlive, writeInBook } from "./family.js";
@@ -102,7 +103,7 @@ function smallChild(index) {
   const chosen = pick(left);
   state.TK[key(chosen)] = 1;
   return {
-    who: chosen.parent ? "queen" : childWho(index),
+    who: chosen.parent ? motherOf(child) : childWho(index),
     mood: "pleased",
     text: chosen.text(child),
     opts: chosen.a.map((item) => ({
