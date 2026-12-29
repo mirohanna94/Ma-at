@@ -11,7 +11,7 @@ import { riverZ } from "../map/geography.js";
 import { cityPlans } from "../map/growing-cities.js";
 import { state } from "../rules/state.js";
 import { view } from "./camera.js";
-import { hairOf } from "./people.js";
+import { townLook } from "./looks.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawTownsperson } from "./skeleton.js";
 
@@ -115,7 +115,7 @@ export function animateCityPeople(time) {
       const pose = one.walks
         ? walkPose((time * PACE) / (0.093 * one.size) + one.luck * 9, 1, load, time + number)
         : jobPose("stand", time + number);
-      drawTownsperson(place.matrix, pose, hairOf(number));
+      drawTownsperson(place.matrix, pose, townLook(number));
     } else {
       crowd.setMatrixAt(crowd.count++, place.matrix);
     }

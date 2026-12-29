@@ -3,7 +3,7 @@
 import { animateAngryCities } from "./angry-city.js";
 import { animateCopperQueues } from "./copper-queue.js";
 import { cityModels } from "../art/city-models.js";
-import { finishThings, startThings } from "../art/river-life-models.js";
+import { finishThings } from "../art/river-life-models.js";
 import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
 import { rowStoneBoats } from "./boats.js";
@@ -23,6 +23,7 @@ import { animateCarvers } from "./statue-carvers.js";
 import { woodStandsOn } from "../map/wood-spots.js";
 import { animateWoodcutters, woodcuttersStandOn } from "./woodcutters.js";
 import { animatePapyrus } from "./papyrus-makers.js";
+import { asSoldiers } from "./looks.js";
 import { animateCamps } from "./soldiers-camps.js";
 import { animateSky } from "./sky.js";
 import { animateRoads } from "./road-people.js";
@@ -30,9 +31,13 @@ import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.j
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
 import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
+import { clearTheFields } from "./clearing-up.js";
+import { drawFieldWork } from "./great-fields.js";
 import { startRiverPeople } from "./river-people.js";
 import { startTraffic } from "./river-traffic.js";
 import { animateYards } from "./river-yards.js";
+import { animateMourners, memorialStandsOn } from "./mourners.js";
+import { animateWorship } from "./worship.js";
 
 // Nobody works beside a city with an enemy camped outside it, or inside it.
 const DANGER = 7;
@@ -58,7 +63,6 @@ export function animateRiverLife(seconds, time) {
   passRiverTime(seconds);
   startTraffic();
   startRiverPeople(seconds);
-  startThings();
   startFish();
   animatePapyrus(time);
   animateLinen(time);
@@ -67,6 +71,8 @@ export function animateRiverLife(seconds, time) {
   animateWoodcutters(time);
   animateJobs(time);
   animatePlots(time, busy);
+  drawFieldWork();
+  clearTheFields(seconds, time);
   animateBanks(time, busy);
   animateFishingBoats(time, busy);
   animateFish(time);
@@ -76,6 +82,7 @@ export function animateRiverLife(seconds, time) {
     bankWorkStandsOn(x, side) ||
     woodcuttersStandOn(x, z) ||
     woodStandsOn(x, z) ||
+    memorialStandsOn(x, z) ||
     dangers.some((danger) => Math.abs(danger - x) < DANGER) ||
     taken.some(({ at }) => SITE_SPOTS[at].s === side && Math.abs(SITE_SPOTS[at].x - x) < 3.2);
   animateYards(time, busy, keptClear);
@@ -86,12 +93,14 @@ export function animateRiverLife(seconds, time) {
   animateDesertPlaces(time, keptClear);
   animateRoads(time);
   animateMetals(seconds, time);
-  animateCamps(seconds, time);
+  asSoldiers(() => animateCamps(seconds, time));
   rowStoneBoats(time);
   animateDonkeyTrains(seconds, time);
   animateBoatyard(time);
   animateFestivals(seconds, time, keptClear);
   animateAngryCities(seconds, time);
+  animateWorship(time);
+  animateMourners(time);
   animateCopperQueues(time);
   animateSky(time);
   finishFish();

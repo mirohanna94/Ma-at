@@ -4,6 +4,7 @@ import { CITIES } from "../text/cities.js";
 import { MAP_VOICES, QUARREL_VOICE } from "../text/map-voices.js";
 import { PRIEST_PLEADS } from "../text/old-temple.js";
 import { crewById } from "./city-crews.js";
+import { isFresh, memorials } from "./memorials.js";
 import { quarrelAt } from "./quarrels.js";
 import { state } from "./state.js";
 import { monthNow } from "./time.js";
@@ -15,8 +16,18 @@ const TRUE_NOW = {
   hungry: () => state.grain < HUNGRY,
   fed: () => state.grain >= HUNGRY,
   low: () => state.flood === "low",
+  sick: () => !!state.sick,
+  mourning: () => memorials().some(isFresh),
+  remembering: () => !memorials().some(isFresh),
 };
-const TROUBLE = ["died", "hungry", "low"];
+const TROUBLE = ["died", "hungry", "low", "sick", "mourning"];
+
+// Nobody is sent to these. People go by themselves.
+const COME_BY_THEMSELVES = {
+  temple: () => true,
+  memorial: () => memorials().length > 0,
+};
+const peopleAt = (place) => COME_BY_THEMSELVES[place]?.() ?? state.at[place] > 0;
 
 function lineAt(place) {
   return MAP_VOICES[place].find(
@@ -39,7 +50,7 @@ export function voicesNow() {
   if (quarrel) {
     return [...voices, quarrel];
   }
-  const busy = Object.keys(MAP_VOICES).filter((place) => state.at[place] > 0 && lineAt(place));
+  const busy = Object.keys(MAP_VOICES).filter((place) => peopleAt(place) && lineAt(place));
   const inTrouble = busy.filter((place) => TROUBLE.includes(lineAt(place).when));
   const from = inTrouble.length ? inTrouble : busy;
   if (from.length) {

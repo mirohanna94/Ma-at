@@ -16,7 +16,8 @@ import { unevenness } from "../map/land-spots.js";
 import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { frameCount } from "../movement/frame.js";
-import { hairOf, PERSON_SIZE } from "../movement/people.js";
+import { townLook } from "../movement/looks.js";
+import { PERSON_SIZE } from "../movement/people.js";
 import { jobPose } from "../movement/poses.js";
 import { drawPerson } from "../movement/skeleton.js";
 import { hatesKing } from "../rules/cities.js";
@@ -90,7 +91,7 @@ export function animateCities(seconds, time) {
           stamp.rotation.set(0, Math.sin(i * 2.3) * 0.9, 0);
           stamp.scale.setScalar(PERSON_SIZE * 0.95);
           stamp.updateMatrix();
-          drawPerson(stamp.matrix, jobPose("protest", time + i * 1.9), hairOf(i));
+          drawPerson(stamp.matrix, jobPose("protest", time + i * 1.9), townLook(i));
         }
       }
     });

@@ -13,18 +13,18 @@ import { CEDAR_SIZE, lowInTheWater } from "./metal-boats.js";
 import { workAt } from "./river-clock.js";
 import { berth, hullSize } from "./river-traffic.js";
 import { animateWreck } from "./wreck-divers.js";
-import { drawAtWork, drawCarrier, landShows, waterTop } from "./river-people.js";
+import { drawAtWork, landShows, waterTop } from "./river-people.js";
+import { buildHull, PIECES, piecesFitted } from "./shipwrights.js";
 
 const MEMPHIS = CITY_SPOTS[1];
 const MOORED = { x: MEMPHIS.x + 3.4, apart: 2.5 };
-const YARD = { x: MEMPHIS.x + 6.6, side: MEMPHIS.s };
+const YARD = { x: MEMPHIS.x + 6.85, side: MEMPHIS.s };
 // Beside the town as far as the palace quay, and the others on the bank across from it.
 const AT_REST = { x: MEMPHIS.x - 3.2, apart: 1.3, beside: 4 };
 const MOST_AT_REST = 14;
 const FAR = 7; // they may lie this far from where they'd like to be
 const FELUCCA_SIZE = 0.3;
-const SMALL_YARD = { x: MEMPHIS.x + 9, side: MEMPHIS.s };
-const STAGES = ["keel", "ribs", "ribs", "hull"];
+const SMALL_YARD = { x: MEMPHIS.x + 11.2, side: MEMPHIS.s };
 
 function tiedUp(time) {
   fleet()
@@ -80,57 +80,31 @@ function feluccasAtRest(time) {
   }
 }
 
-// Five at once, so there's always one that's only begun and one that's nearly done.
+// Three on the bank, each begun a month after the one before.
+const A_MONTH = PIECES / 4;
 function buildingFeluccas(time) {
   const { x, side } = SMALL_YARD;
-  const { month } = workAt(x);
+  const { month, age } = workAt(x);
   for (let i = 0; i < 3; i++) {
-    const hereX = x + i * 0.95;
-    const z = riverZ(hereX) + side * (fieldEdge(hereX) + 0.45);
-    putThing(
-      STAGES[Math.max(0, Math.min(3, month - i))],
-      hereX,
-      groundHeight(hereX, z) + 0.02,
-      z,
-      Math.PI / 2,
-      1.05,
-    );
-    drawAtWork(
-      hereX + 0.1,
-      z + side * 0.35,
-      Math.atan2(0, -side),
-      i % 2 ? "hoe" : "maul",
-      3720 + i,
-      time * 3 + i * 2,
-    );
+    const hereX = x + i * 1.6;
+    const yard = { x: hereX, side, z: riverZ(hereX) + side * (fieldEdge(hereX) + 0.75) };
+    const fitted = month > i ? piecesFitted(month - 1 - i, age, A_MONTH) : 0;
+    buildHull(yard, fitted, A_MONTH, 3720 + i * 3, time + i * 2, {
+      scale: 1,
+      pile: [0.75, 0.55],
+      crew: 1,
+      working: month > i,
+    });
   }
 }
 
+// The pharaoh's cedar boat takes one season.
 function building(time) {
   const { x, side } = YARD;
-  const now = workAt(x);
-  const z = riverZ(x) + side * (fieldEdge(x) + 0.45);
-  const put = (name, along, away, turn = 0, size = 1, lift = 0.02) =>
-    putThing(name, x + along, groundHeight(x + along, z + side * away) + lift, z + side * away, turn, size);
-  put(STAGES[now.month - 1], 0, 0, Math.PI / 2, 1.9);
-  // The cedar goes down as the boat goes up.
-  for (let i = 0; i < 5 - now.month; i++) {
-    put("planks", 0.95, 0.35, 0.1 * i, 1.15, 0.02 + i * 0.06);
-  }
-  const beat = time * 3;
-  const at = (along, away) => [x + along, z + side * away];
-  const work = (along, away, look, job, number) =>
-    drawAtWork(
-      ...at(along, away),
-      Math.atan2(look[0], side * look[1]),
-      job,
-      3700 + number,
-      beat + number * 2,
-    );
-  work(-0.4, -0.45, [0, 1], "maul", 0);
-  work(0.3, 0.5, [0, -1], "hoe", 1);
-  work(-0.2, 0.5, [0, -1], "maul", 2);
-  drawCarrier(at(0.95, 0.6), at(0.55, 0.05), 3703, time, "plank", { speed: 0.4, rest: 2.5 });
+  const { month, age } = workAt(x);
+  const yard = { x, side, z: riverZ(x) + side * (fieldEdge(x) + 0.75) };
+  const fitted = piecesFitted(month - 1, age, A_MONTH);
+  buildHull(yard, fitted, A_MONTH, 3700, time, { scale: 1.6, pile: [1.15, 0.65] });
 }
 
 export function animateBoatyard(time) {

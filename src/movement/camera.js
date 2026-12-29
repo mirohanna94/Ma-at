@@ -30,7 +30,6 @@ export const viewGoal = {
 export let screenWidth = 1;
 export let screenHeight = 1;
 let viewBeforeFar = null;
-const CLOSEST = 13;
 const CLOSE_TO_A_CITY = 5;
 
 function resizeScene() {
@@ -86,6 +85,8 @@ function farthestZoom() {
     : Math.min(260, 74 / ((Math.tan((14 * Math.PI) / 180) * screenWidth) / screenHeight));
 }
 
+const CLOSEST = 6; // from here a person is about a quarter as tall as the screen
+
 function farZoomStart() {
   return isPortrait() ? 62 : 46;
 }
@@ -98,7 +99,7 @@ export function zoomView(factor) {
   const limit = farthestZoom();
   // Over the city that has its true size you can come much closer than anywhere else.
   const closest = mayBeCity(viewGoal.x, riverZ(viewGoal.x) * 0.6 + viewGoal.z) ? CLOSE_TO_A_CITY : CLOSEST;
-  viewGoal.d = clamp(viewGoal.d * factor, Math.min(closest, startZoom), limit);
+  viewGoal.d = clamp(viewGoal.d * factor, closest, limit);
   const amount = clamp((viewGoal.d - farZoomStart()) / (limit - farZoomStart()), 0, 1);
   if (viewGoal.d > startZoom && amount > 0) {
     if (!viewBeforeFar) {
@@ -259,3 +260,8 @@ export function watchWindowSize() {
     viewGoal.x = PALACE_X;
   }
 }
+
+// Whether people at x are in the view.
+export const peopleShow = (x, margin = 2) => Math.abs(x - view.x) < reachOfView() + margin;
+// Things on the ground are drawn a little beyond the edge of the view.
+export const landShows = (x) => Math.abs(x - view.x) < Math.max(view.d * 0.62, reachOfView()) + 5;

@@ -126,14 +126,14 @@ export const bankWorkStandsOn = (x, side) =>
 
 export const at = ({ x, z, side }, along, away) => [x + along, z + side * away];
 
-export function put(name, place, along, away, turn = 0, size = 1, lift = 0.02) {
+export function put(name, place, along, away, turn = 0, size = 1, lift = 0.02, tilt = 0) {
   const [x, z] = at(place, along, away);
-  putThing(name, x, groundHeight(x, z) + lift, z, turn, size);
+  putThing(name, x, groundHeight(x, z) + lift, z, turn, size, tilt);
 }
 
-export function work(place, along, away, [lookAlong, lookAway], job, number, beat) {
+export function work(place, along, away, [lookAlong, lookAway], job, number, beat, more) {
   const [x, z] = at(place, along, away);
-  drawAtWork(x, z, Math.atan2(lookAlong, place.side * lookAway), job, number, beat);
+  drawAtWork(x, z, Math.atan2(lookAlong, place.side * lookAway), job, number, beat, more);
 }
 
 // The water's edge in front of them.

@@ -1,16 +1,22 @@
-// Draws one person from a pose: where the hips, hands and feet are. Elbows and knees follow from that.
-// From high up, and when there are more people than a phone can draw joint by joint, the rest are small whole figures.
+// Draws one person from a pose (src/movement/poses.js), with whatever they hold.
+// Near the camera they are whole bodies, as detailed as their size on the screen asks for. From high up, and when
+// there are more people than a phone can draw that way, the rest are small plain figures.
 // Nobody is left out, so nobody disappears when the player zooms out.
-import { Color, Matrix4, Vector3 } from "three";
+import { Color, Frustum, Matrix4, Sphere, Vector3 } from "three";
 import { cityCovers } from "../art/great-city.js";
-import { BONES, farPeople, MOST_FAR_PEOPLE, MOST_PEOPLE, parts, tools } from "../art/people-models.js";
+import { addBody, finishBodies, MOST_BODIES, startBodies } from "../art/people-bodies.js";
+import { farPeople, farWomen, MOST_FAR_PEOPLE, MOST_TOOLS, tools } from "../art/people-models.js";
+import { camera, renderer, world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
+import { BODY_SCALE, open, places, poseBody, turns } from "./body-poses.js";
 import { view } from "./camera.js";
+import { LOOKS, SKIN } from "./looks.js";
 
 const counts = {};
 let peopleDrawn = 0;
 let farDrawn = 0;
-let mostInFull = MOST_PEOPLE;
+let farWomenDrawn = 0;
+let mostInFull = MOST_BODIES;
 let farSize = 1;
 
 // Between these heights fewer and fewer people are drawn joint by joint, a few at a time.
@@ -20,28 +26,32 @@ const HIGH_UP = 78;
 const GROW_UNTIL = 190;
 const LARGEST = 1.6;
 
+// How tall somebody is on the screen, in dots, above which they get more detail.
+const DOTS_FOR_DETAIL = [230, 105, 50];
+
 const across = new Vector3();
 const along = new Vector3();
 const front = new Vector3();
-const reach = new Vector3();
-const side = new Vector3();
-const joint = new Vector3();
-const start = new Vector3();
-const end = new Vector3();
-const hint = new Vector3();
-const spine = new Matrix4();
-const headTurn = new Matrix4();
+const sized = new Vector3();
 const place = new Matrix4();
 const result = new Matrix4();
+const toMetres = new Matrix4().makeScale(BODY_SCALE, BODY_SCALE, BODY_SCALE);
+const seen = new Frustum();
+const seenFrom = new Matrix4();
+const around = new Sphere(new Vector3(), 1.6); // wide enough for a long shadow
+let dotsAtOne = 1;
 
 export function startPeople() {
   peopleDrawn = 0;
   farDrawn = 0;
-  mostInFull = Math.round(MOST_PEOPLE * clamp((HIGH_UP - view.d) / (HIGH_UP - CLOSE), 0, 1));
+  farWomenDrawn = 0;
+  startBodies();
+  camera.updateMatrixWorld();
+  seenFrom.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  seen.setFromProjectionMatrix(seenFrom);
+  dotsAtOne = renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360));
+  mostInFull = Math.round(MOST_BODIES * clamp((HIGH_UP - view.d) / (HIGH_UP - CLOSE), 0, 1));
   farSize = 1 + (LARGEST - 1) * clamp((view.d - HIGH_UP) / (GROW_UNTIL - HIGH_UP), 0, 1);
-  for (const name in parts) {
-    counts[name] = 0;
-  }
   for (const name in tools) {
     counts[name] = 0;
   }
@@ -52,16 +62,17 @@ export const roomForMore = () => peopleDrawn < mostInFull || farDrawn < MOST_FAR
 export function finishPeople() {
   farPeople.count = farDrawn;
   farPeople.instanceMatrix.needsUpdate = true;
-  for (const group of [parts, tools]) {
-    for (const name in group) {
-      group[name].count = counts[name];
-      group[name].instanceMatrix.needsUpdate = true;
-    }
+  farWomen.count = farWomenDrawn;
+  farWomen.instanceMatrix.needsUpdate = true;
+  farPeople.instanceColor.needsUpdate = farWomen.instanceColor.needsUpdate = true;
+  for (const name in tools) {
+    tools[name].count = counts[name];
+    tools[name].instanceMatrix.needsUpdate = true;
   }
+  finishBodies();
 }
 
-// People of other lands. The parts that show skin are drawn in this shade of the usual colour.
-const SKIN_PARTS = ["torso", "head", "upperArm", "forearm", "thigh", "shin"];
+// People of other lands. Their skin is drawn in this shade of the usual colour.
 const USUAL = new Color(1, 1, 1);
 let shade = USUAL;
 export function withSkin(colour, draw) {
@@ -70,12 +81,8 @@ export function withSkin(colour, draw) {
   shade = USUAL;
 }
 
-function put(group, name, person, matrix) {
-  if (group === parts && SKIN_PARTS.includes(name) && (shade !== USUAL || parts[name].instanceColor)) {
-    parts[name].setColorAt(counts[name], shade);
-    parts[name].instanceColor.needsUpdate = true;
-  }
-  group[name].setMatrixAt(counts[name]++, result.multiplyMatrices(person, matrix));
+function putTool(name, person, matrix) {
+  tools[name].setMatrixAt(counts[name]++, result.multiplyMatrices(person, matrix));
 }
 
 // A matrix at `from` whose upright line points along `direction`, keeping `sideways` level.
@@ -90,34 +97,6 @@ function pointAlong(from, direction, sideways) {
   return place.makeBasis(across, along, front).setPosition(from);
 }
 
-// Finds the elbow or knee between two ends, bending towards `hint`. Pulls `to` closer if it is out of reach.
-function bend(from, to, first, second) {
-  reach.subVectors(to, from);
-  const distance = Math.min(
-    Math.max(reach.length(), Math.abs(first - second) + 0.01),
-    first + second - 0.002,
-  );
-  reach.normalize();
-  to.copy(from).addScaledVector(reach, distance);
-  const before = (first * first - second * second + distance * distance) / (2 * distance);
-  side.copy(hint).addScaledVector(reach, -hint.dot(reach)).normalize();
-  joint
-    .copy(from)
-    .addScaledVector(reach, before)
-    .addScaledVector(side, Math.sqrt(Math.max(0, first * first - before * before)));
-}
-
-function drawLimb(person, upper, lower, sideways) {
-  bend(start, end, BONES[upper], BONES[lower]);
-  reach.subVectors(joint, start);
-  put(parts, upper, person, pointAlong(start, reach, sideways));
-  if (upper === "thigh") {
-    put(parts, "lap", person, place);
-  }
-  reach.subVectors(end, joint);
-  put(parts, lower, person, pointAlong(joint, reach, sideways));
-}
-
 // Inside the city that has its true size, everybody else who comes by is drawn smaller too.
 const VISITOR = 0.3;
 const own = new Matrix4();
@@ -127,68 +106,68 @@ const fitted = (person) =>
 
 export const drawThing = (person, thing) => drawHeld(fitted(person), thing);
 
-function drawHeld(person, { name, at, direction }) {
-  if (counts[name] < MOST_PEOPLE) {
-    put(tools, name, person, pointAlong(at, direction, 1));
+function drawHeld(person, { name, at, direction, size = 1 }) {
+  if (counts[name] < MOST_TOOLS) {
+    putTool(name, person, pointAlong(at, direction, 1).scale(sized.setScalar(size)));
   }
 }
 
-function drawFromFar(person, { bend: lean, seated, hip }, headSize) {
-  if (farDrawn === MOST_FAR_PEOPLE) {
+function drawFromFar(person, { bend: lean, seated, hip }, headSize, look) {
+  const woman = look.body === "woman";
+  if ((woman ? farWomenDrawn : farDrawn) === MOST_FAR_PEOPLE) {
     return;
   }
   const size = farSize * (headSize > 1 ? 1.05 : 1);
   place.makeRotationX(lean * 0.7);
   place.multiply(result.makeScale(size, size * (seated ? 0.62 : clamp(hip.y / 0.35, 0.7, 1)), size));
-  farPeople.setMatrixAt(farDrawn++, result.multiplyMatrices(person, place));
+  result.multiplyMatrices(person, place);
+  if (woman) {
+    farWomen.setColorAt(farWomenDrawn, look.fromFar);
+    farWomen.setMatrixAt(farWomenDrawn++, result);
+  } else {
+    farPeople.setColorAt(farDrawn, look.fromFar);
+    farPeople.setMatrixAt(farDrawn++, result);
+  }
 }
 
-export const drawPerson = (person, pose, hair, headSize) =>
-  drawTownsperson(fitted(person), pose, hair, headSize);
+const tone = new Color();
 
-export function drawTownsperson(person, pose, hair, headSize = 1) {
+function detailFor(person) {
+  around.center.setFromMatrixPosition(person).applyMatrix4(world.matrixWorld);
+  if (!seen.intersectsSphere(around)) {
+    return -1;
+  }
+  const height = person.getMaxScaleOnAxis() * 0.75;
+  const dots = (height * dotsAtOne) / Math.max(0.5, around.center.distanceTo(camera.position));
+  const level = DOTS_FOR_DETAIL.findIndex((least) => dots > least);
+  return level < 0 ? DOTS_FOR_DETAIL.length : level;
+}
+
+// `look` is one from src/movement/looks.js, or nothing for a plain worker.
+export const drawPerson = (person, pose, look, headSize) =>
+  drawTownsperson(fitted(person), pose, look, headSize);
+
+// Somebody whose size already fits the place.
+export function drawTownsperson(person, pose, look = LOOKS.plain, headSize = 1) {
+  const level = detailFor(person);
+  if (level < 0) {
+    return;
+  }
   if (peopleDrawn >= mostInFull) {
-    drawFromFar(person, pose, headSize);
+    drawFromFar(person, pose, headSize, look);
     return;
   }
   peopleDrawn++;
-  const { hip } = pose;
-
-  spine.makeRotationX(pose.bend);
-  if (pose.twist) {
-    spine.multiply(place.makeRotationY(pose.twist));
+  if (shade === USUAL) {
+    tone.copy(look.skin);
+  } else {
+    tone
+      .copy(SKIN)
+      .multiply(shade)
+      .multiplyScalar(0.85 + 0.4 * look.seed);
   }
-  spine.setPosition(hip);
-  put(parts, "torso", person, spine);
-  headTurn.makeRotationX(pose.nod).setPosition(0, BONES.neckHeight, 0).premultiply(spine);
-  if (headSize !== 1) {
-    headTurn.multiply(result.makeScale(headSize, headSize, headSize));
-  }
-  put(parts, "head", person, headTurn);
-  if (hair) {
-    put(parts, hair, person, headTurn);
-  }
-
-  place.makeRotationX(pose.seated ? pose.bend * 0.5 : pose.bend * 0.25);
-  if (!pose.seated) {
-    const stride = Math.abs(pose.feet[0].z - pose.feet[1].z);
-    place.multiply(result.makeScale(1, 1, 1 + stride * 1.3));
-  }
-  put(parts, pose.seated ? "seat" : "kilt", person, place.setPosition(hip));
-
-  for (let i = 0; i < 2; i++) {
-    const left = i ? 1 : -1;
-    start.set(hip.x + left * BONES.hipWidth, hip.y, hip.z);
-    end.copy(pose.feet[i]);
-    hint.copy(pose.knees[i]);
-    drawLimb(person, "thigh", "shin", -1);
-
-    start.set(left * BONES.shoulderWidth, BONES.shoulderHeight, 0).applyMatrix4(spine);
-    end.copy(pose.hands[i]);
-    hint.set(left * 0.7, -0.6, -0.6);
-    drawLimb(person, "upperArm", "forearm", 1);
-  }
-
+  const joints = poseBody(pose, look.body);
+  addBody(look, level, place.multiplyMatrices(person, toMetres), turns, places, joints, open, tone);
   for (let i = 0; i < pose.held; i++) {
     drawHeld(person, pose.things[i]);
   }

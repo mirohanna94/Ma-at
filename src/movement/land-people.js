@@ -8,13 +8,16 @@ import { riverZ, WIDER } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
+import { greatFieldAt, workInField } from "./great-fields.js";
 import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { reachOfView, view } from "./camera.js";
-import { hairOf, PERSON_SIZE } from "./people.js";
+import { townLook, workerLook } from "./looks.js";
+import { PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
+import { drawStroke } from "./strokes.js";
 
 const SIZE = PERSON_SIZE * 0.86;
 const WORK = [
@@ -26,15 +29,15 @@ export const inView = (x) => Math.abs(x - view.x) < reachOfView() + 2;
 
 let lift = 0.03;
 
-export function drawAt(x, z, turn, pose, number, raised = 0) {
+export function drawAt(x, z, turn, pose, number, raised = 0, look = workerLook(number)) {
   stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)) + raised, z);
   stamp.rotation.set(0, turn, 0);
-  stamp.scale.setScalar(SIZE * (0.94 + unevenness(number, 1) * 0.1));
+  stamp.scale.setScalar(SIZE * look.size * (0.94 + unevenness(number, 1) * 0.1));
   stamp.updateMatrix();
-  drawPerson(stamp.matrix, pose, hairOf(number));
+  drawPerson(stamp.matrix, pose, look);
 }
 
-export function drawWalker(fromX, fromZ, toX, toZ, time, number, load) {
+export function drawWalker(fromX, fromZ, toX, toZ, time, number, load, look) {
   const phase = time * 0.32 + number * 2.3;
   const travelled = (Math.sin(phase) + 1) / 2;
   const forward = Math.cos(phase);
@@ -46,10 +49,33 @@ export function drawWalker(fromX, fromZ, toX, toZ, time, number, load) {
     forward > 0 ? load : undefined,
     time + number,
   );
-  drawAt(fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled, turn, pose, number);
+  drawAt(fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled, turn, pose, number, 0, look);
 }
 
-export function animateFarmers(time) {
+const STROLL = 0.45;
+const inTheFields = {};
+
+// A farmer whose land is part of a great field, going from plant to plant.
+function drawInField(field, job, homeX, homeZ, homeTurn, number, seconds, time) {
+  const person = (inTheFields[number] ??= { x: homeX, z: homeZ, walked: 0 });
+  const beat = time * 3 + number;
+  const found = workInField(field, person, job, beat, homeX, homeZ, seconds);
+  const goal = found ?? { x: homeX, z: homeZ, turn: homeTurn, job: "watch" };
+  const far = Math.hypot(goal.x - person.x, goal.z - person.z);
+  if (far > 0.04) {
+    const step = Math.min(far, seconds * STROLL);
+    const turn = Math.atan2(goal.x - person.x, goal.z - person.z);
+    person.x += Math.sin(turn) * step;
+    person.z += Math.cos(turn) * step;
+    person.walked += step;
+    drawAt(person.x, person.z, turn, walkPose(person.walked / (0.093 * SIZE), 1, job, beat), number);
+  } else {
+    drawAt(person.x, person.z, goal.turn, jobPose(goal.job, beat), number);
+    drawStroke(goal.job, beat, person.x, groundHeight(person.x, person.z) + lift, person.z, goal.turn, SIZE);
+  }
+}
+
+export function animateFarmers(seconds, time) {
   farmsLived.forEach((farm, index) => {
     if (!roomForMore() || !inView(farm.x)) {
       return;
@@ -64,7 +90,17 @@ export function animateFarmers(time) {
       const workZ =
         riverZ(workX) +
         side * (riverHalfWidth(workX) + 0.9 + unevenness(x, 2) * (fieldEdge(workX) - WIDER - 2.3));
-      drawAt(workX, workZ, side > 0 ? 2.6 : 0.5, jobPose(first, time * 3 + number), number);
+      const turn = side > 0 ? 2.6 : 0.5;
+      const field = greatFieldAt(workX);
+      if (field) {
+        drawInField(field, first, workX, workZ, turn, number, seconds, time);
+      } else {
+        // Their own strip is reaped by river-fields.js, and they bind the sheaves.
+        const job = first === "sickle" ? "mould" : first;
+        const beat = time * 3 + number;
+        drawAt(workX, workZ, turn, jobPose(job, beat), number);
+        drawStroke(job, beat, workX, groundHeight(workX, workZ) + lift, workZ, turn, SIZE);
+      }
       if (farm.size >= 1) {
         const load = state.season === 1 ? "seedBag" : "sheaf";
         drawWalker(workX + 0.5, workZ, x + 0.3, z - side * 0.55, time, number + 1, load);
@@ -115,14 +151,25 @@ export function animateTownsfolk(time) {
           time,
           number,
           load,
+          load === "carriedStone" ? undefined : townLook(number),
         );
       } else {
         // By the water there is no room to go round the statues, so they turn back before them.
         const hemmedIn = byTheGate && !roundStatue;
         const reach =
           (hemmedIn ? 0.6 : 1.4) + unevenness(number, 2) * (hemmedIn ? 0.1 : works?.length ? 0.7 : 2.4);
-        const far = city.statue && !roundStatue ? 0.7 : reach * 0.8;
-        drawWalker(x - reach, z + ahead, x + far, z + ahead + 0.1, time * 0.7, number, load);
+        // They turn back before the people who pray to the golden god.
+        const far = city.statue ? 0.55 : reach * 0.8;
+        drawWalker(
+          x - reach,
+          z + ahead,
+          x + far,
+          z + ahead + 0.1,
+          time * 0.7,
+          number,
+          load,
+          townLook(number),
+        );
       }
     }
   });

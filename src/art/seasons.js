@@ -1,18 +1,25 @@
 // How the flood, the grass and the crops change through the year.
-import { Color } from "three";
+import { Color, Quaternion, Vector3 } from "three";
 import { crops, cropSpots, grassLooks } from "./fields.js";
 import { flooded } from "./ground.js";
 import { stamp } from "./shapes.js";
 import { floodWater } from "./water.js";
-import { lerp } from "../lib/maths.js";
+import { clamp, lerp } from "../lib/maths.js";
 import { state } from "../rules/state.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
+import { fallen } from "../movement/strokes.js";
 import { floodYield } from "../rules/work.js";
 import { WORKPLACES } from "../text/places.js";
 
 export const tint = new Color();
 const GROWTH_SPEED = 1.1;
-const plants = [];
+// `worked` is how long ago each plant was sown or cut, in seconds, 0 if nobody has got to it, and below 0 if it is about to fall (src/movement/great-fields.js).
+export const plants = [];
+const SPROUTS_IN = 25; // seconds
+const STANDING = { tilt: 0, size: 1 };
+const falling = new Quaternion();
+const level = new Vector3();
+const smoothly = (share) => clamp(share, 0, 1) ** 2 * (3 - 2 * clamp(share, 0, 1));
 const GRASS_COLOURS = [
   ["#8a7448", "#7a6240"],
   ["#748a48", "#80954f"],
@@ -68,21 +75,49 @@ export function growCrops(seconds, time) {
   crops[1].userData.g = lerp(crops[1].userData.g || 0, cropGoal, seconds * GROWTH_SPEED);
   cropSpots.forEach((spot, index) => {
     const [cropX, cropY, cropZ, size, turn, field] = spot;
-    const plant = plants[index] || (plants[index] = { height: 0, ripe: 0, growing: false });
+    const plant =
+      plants[index] || (plants[index] = { height: 0, ripe: 0, growing: false, worked: 0, left: 0 });
     if (landHasTurned(cropX)) {
       const hands = season === 2 ? (game.planted[field] ?? game.at[field]) : game.at[field];
       if (season) {
         plant.ripe = season === 1 ? 0 : 1;
         plant.growing = (index * 0.6180339) % 1 < hands / WORKPLACES[field].cap + 0.04;
       }
-      plant.height = lerp(plant.height, cropGoal, seconds * GROWTH_SPEED);
+      if (plant.season !== season) {
+        // What was cut last year is gone, and nothing is sown yet. What was sown is all up by the harvest.
+        plant.height = season === 2 ? plant.height : plant.worked && plant.season === 2 ? 0 : plant.height;
+        plant.worked = plant.cleared = 0;
+        plant.sheafTaken = false;
+        plant.season = season;
+      }
+      const sown = season === 1 ? smoothly(plant.worked / SPROUTS_IN) : 1;
+      plant.height = lerp(plant.height, cropGoal * sown, seconds * GROWTH_SPEED);
+      plant.tilled = season === 1;
+      // Stubble and turned earth, from 0 to 1.
+      plant.left = lerp(
+        plant.left,
+        plant.worked > 0 && plant.growing ? 1 - (plant.cleared || 0) : 0,
+        Math.min(1, seconds * 5),
+      );
     }
-    if (!plant.growing || cropsBuiltOver.has(index) || plant.height < 0.05) {
+    if (plant.worked) {
+      plant.worked += seconds;
+    }
+    const down = season === 2 && plant.worked > 0 ? fallen(plant.worked) : STANDING;
+    if (!plant.growing || cropsBuiltOver.has(index) || plant.height < 0.05 || !down) {
       return;
     }
     stamp.position.set(cropX, cropY, cropZ);
     stamp.rotation.set(Math.sin(time * 1.3 + cropX) * 0.04, turn, 0);
-    stamp.scale.set(size, size * plant.height, size);
+    if (down.tilt) {
+      // It falls away from whoever cut it.
+      const way = plant.turn ?? turn;
+      stamp.quaternion.premultiply(
+        falling.setFromAxisAngle(level.set(Math.cos(way), 0, -Math.sin(way)), down.tilt),
+      );
+    }
+    const wide = size * down.size;
+    stamp.scale.set(wide, wide * plant.height, wide);
     stamp.updateMatrix();
     crops[plant.ripe].setMatrixAt(shown[plant.ripe]++, stamp.matrix);
   });
