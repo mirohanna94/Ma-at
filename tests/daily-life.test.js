@@ -10,7 +10,6 @@ const live = await import("../src/rules/state.js"); // `state` is replaced when 
 const { newGame } = await import("../src/rules/new-game.js");
 const { BROUGHT, cargoProgress, cargoSpot, crewAt } = await import("../src/daily-life/goods-boat.js");
 const { movePorters } = await import("../src/daily-life/porters.js");
-const { fightPlan } = await import("../src/daily-life/boat-fight.js");
 const { fallPlan } = await import("../src/daily-life/wrestling.js");
 const { measured } = await import("../src/movement/caravans.js");
 const { isHere, startSteppingAside, stepsAside, wallsAre } = await import("../src/movement/step-aside.js");
@@ -28,10 +27,6 @@ test("nobody eats, drinks, pours or plays with empty hands", () => {
     drink: "cup",
     pourBeer: "beerJar",
     flute: "flute",
-    onGuard: "longPole",
-    poke: "longPole",
-    swing: "longPole",
-    parry: "longPole",
     punt: "longPole",
     clappers: "clapStick",
     count: "scroll",
@@ -121,20 +116,6 @@ test("porters take nothing that isn't there yet, and lose nothing on the way", (
     assert.ok(crew.taken - put >= 0 && crew.taken - put <= Math.max(2, carried), "a basket was lost");
   }
   assert.equal(put, BROUGHT);
-});
-
-test("in a boat fight they attack by turns, and every ending comes up", () => {
-  const endings = new Set();
-  for (let number = 0; number < 40; number++) {
-    const { moves, ending, falls } = fightPlan(number);
-    moves.forEach((move, i) => assert.ok(!i || move.by !== moves[i - 1].by));
-    moves.forEach((move, i) =>
-      assert.ok(!i || move.attack + move.answer !== moves[i - 1].attack + moves[i - 1].answer),
-    );
-    assert.ok(falls.length > 0);
-    endings.add(ending.attack + falls.length + ending.rescue);
-  }
-  assert.equal(endings.size, 4);
 });
 
 test("wrestlers use every throw in one bout", () => {

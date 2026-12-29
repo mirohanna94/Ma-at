@@ -76,6 +76,9 @@ export function berth(
   return mine.x;
 }
 
+// The same, only to know whether there's room.
+export const roomAtTheBank = (name, x, side, half, far) => freeNear(name, x, side, half, far);
+
 // People who are rowed across the river land between the boats that are tied up, not on top of them, and keep outside them
 // when they go along the bank. `heading` is where they're going, 0 straight across. Gives back { x, d }.
 const landings = new Map();

@@ -50,8 +50,13 @@ const LEGS = [
 // How much of a bend and of a turn to the side each part of the back takes.
 const LEAN_SHARE = { hips: 0.45, spine: 0.72, chest: 1.08, neck: 1, head: 1 };
 const TWIST_SHARE = { hips: 0.25, spine: 0.55, chest: 1.1, neck: 0.9, head: 0.65 };
+// The hips can turn by themselves (`hipTurn`), and so can the head (`look`).
+const HIP_TURN_SHARE = { hips: 1, spine: 0.7, chest: 0.3, neck: 0.1, head: 0 };
+const LOOK_SHARE = { neck: 0.45, head: 1 };
 const BACK = ["hips", "spine", "chest", "neck", "head"].map((name) => ({
   bone: B[name],
+  hipTurn: HIP_TURN_SHARE[name],
+  look: LOOK_SHARE[name] ?? 0,
   lean: LEAN_SHARE[name],
   twist: TWIST_SHARE[name],
   nod: { neck: 0.45, head: 1 }[name] ?? 0,
@@ -101,9 +106,20 @@ function measure(body) {
   return measured.get(body);
 }
 
-function tilt(bone, bend, twist) {
+function tilt(bone, bend, twist, side = 0) {
   leanAndTwist(lean, bend, twist);
+  if (side) {
+    leanToSide(small, side);
+    multiply(gripped, 0, small, 0, lean, 0);
+    lean.set(gripped);
+  }
   multiply(turns, bone * 4, lean, 0, recorded, bone * 4);
+}
+
+function leanToSide(out, side) {
+  out[0] = out[1] = 0;
+  out[2] = Math.sin(side / 2);
+  out[3] = Math.cos(side / 2);
 }
 
 function placeBone(bone, joints) {
@@ -251,7 +267,7 @@ function gripOf(pose, hand, side) {
     const z = hand.z - at.z;
     const along = (x * way.x + y * way.y + z * way.z) / size;
     const beside = Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along));
-    if (Math.abs(along) < 0.2 && beside < nearest) {
+    if (Math.abs(along) < (name === "longPole" ? 0.8 : 0.2) && beside < nearest) {
       nearest = beside;
       found = way;
       gripThumb = way === ACROSS ? (side ? -1 : 1) : thumb;
@@ -379,12 +395,20 @@ export function poseBody(pose, bodyName) {
 
   const bend = pose.bend - pose.usualBend;
   const twist = pose.twist - pose.usualTwist;
+  const { side: aside, hipTurn, look } = pose;
   for (const part of BACK) {
     const hipsShare = part.bone === B.hips && pose.seated ? 0.6 : 1;
-    tilt(part.bone, bend * part.lean * hipsShare + pose.nod * part.nod, twist * part.twist);
+    tilt(
+      part.bone,
+      bend * part.lean * hipsShare + pose.nod * part.nod,
+      twist * part.twist + hipTurn * part.hipTurn + look * part.look,
+      aside * part.lean,
+    );
   }
-  tilt(B.leftShoulder, bend * LEAN_SHARE.chest, twist * TWIST_SHARE.chest);
-  tilt(B.rightShoulder, bend * LEAN_SHARE.chest, twist * TWIST_SHARE.chest);
+  for (const shoulder of [B.leftShoulder, B.rightShoulder]) {
+    const turned = twist * TWIST_SHARE.chest + hipTurn * HIP_TURN_SHARE.chest;
+    tilt(shoulder, bend * LEAN_SHARE.chest, turned, aside * LEAN_SHARE.chest);
+  }
 
   const legs = fromRecording.legs;
   const { hip } = pose;

@@ -10,6 +10,7 @@ import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map
 import { createBarge } from "./barge.js";
 import { viewGoal } from "./camera.js";
 import { drawOars } from "./metal-boats.js";
+import { mayGoOn } from "./river-shows.js";
 import { bargeSails, headingOf, hullSize, passes, sail } from "./river-traffic.js";
 import { midStream } from "../map/island.js";
 import { followingBarge } from "./voyage.js";
@@ -40,7 +41,8 @@ export function animateRiverBoats(seconds, time) {
     const way = Math.sign(userData.v);
     const forStone = !!boatCargo[index] && index < stoneBoats().length;
     const [long, wide] = hullSize(forStone ? "cedarBoat" : "felucca", boat.scale.x);
-    const ship = sail("river" + index, { x: userData.x, speed: userData.v, long, wide, seconds });
+    const speed = userData.v * mayGoOn(index, userData.x, userData.v);
+    const ship = sail("river" + index, { x: userData.x, speed, long, wide, seconds });
     userData.x = ship.x;
     boat.position.set(
       userData.x,

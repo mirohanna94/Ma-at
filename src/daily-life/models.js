@@ -41,6 +41,17 @@ export const DAILY_LIFE_MODELS = {
       placeShape(cylinder(0.01, 0.01, 1.05, "#c9a266", 0, -0.525, 0, 6), 0, 0.01, 0, 0, 0, Math.PI / 2),
     ],
   },
+  thinRope: {
+    parts: () => [placeShape(cylinder(0.004, 0.004, 1, "#d9c08a", 0, 0, 0, 5), 0, 0, 0, 0, 0, -Math.PI / 2)],
+    flat: true,
+  },
+  dryingCloth: {
+    parts: () => [
+      box(0.15, 0.014, 0.12, LINEN),
+      placeShape(box(0.13, 0.012, 0.05, "#e3d6b4"), 0.01, 0.012, 0.045, 0.2, 0.1),
+      placeShape(box(0.05, 0.016, 0.1, "#fbf5e4"), -0.04, 0.01, -0.01, 0, 0.3, 0.1),
+    ],
+  },
   splashDrop: { parts: () => [ball(0.022, "#dff0ec", 0, 0, 0)], flat: true },
   dustPuff: { parts: () => [ball(0.06, "#e2c48c", 0, 0, 0, 1, 0.5)], flat: true },
   breadOnMat: {

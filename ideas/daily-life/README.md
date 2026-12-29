@@ -18,9 +18,7 @@ of work of their own in [Serious workers](../serious-workers/).
   bread runs out as they eat.
 - **Walks.** Two people go for a walk together and talk, and now and then they laugh.
 - **The flood.** There's no work in the fields, so men wrestle while people watch. They circle, take hold, and one throws the
-  other, in three different ways. After three falls the next two step in. Once a month two boats fight with poles: one swings and
-  the other ducks, one pokes and the other sways aside, by turns, until somebody falls into the water. His friend pulls him out,
-  everybody laughs, and they go back to their nets. There are four endings.
+  other, in three different ways. After three falls the next two step in. Once a month two boats meet and fight with poles. That is one scene, placed by hand, described below.
 - **The sowing.** Ibises come down for the seed. Children run at them with clapping sticks, and the birds fly off.
 - **The harvest.** Women dance to a flute and clapping in front of a small shrine of Renenutet, the snake goddess of the grain.
 
@@ -34,6 +32,31 @@ All of it stops in a city that is sick, taken by an enemy, or hates the pharaoh.
 - Folded arms lie high across the chest with the hands tucked in, everywhere on the map, and arms are thicker.
 - People don't walk through each other, or through buildings.
 - Several movements for people who do the same thing, started at different times.
+
+## The boat fight: one scene until it is right
+
+Decided on 2026-12-29: movement on the map should feel handmade, as if a film director had placed every moment of it. Big files
+are fine. Faces and fingers don't matter, but the way everybody moves does. One scene is worked on until it is right, and the
+others then follow its style. The boat fight goes first.
+
+- It lasts 46 seconds, in 27 beats with numbers, so that a note can say "beat 7, he should duck later". The beats are in
+  `BEATS` in `src/daily-life/boat-fight-script.js`, with everything that anybody does in them.
+- What has to meet, meets. The pole goes just over the head of the one who ducks, under the feet of the one who jumps, and
+  touches the chest of the one who falls. `tests/boat-fight.test.js` measures it.
+- The one who falls in is laughed at by his own mate, who then pulls him out. The first pull fails. He shakes himself, dries
+  himself with a cloth, takes his pole back for a last friendly knock, and they all go on with their work.
+- The end is the same as the beginning, so it can go round without a seam.
+
+What makes it look made by hand:
+
+- Each number that moves (a hip, a hand, the way a pole points) has moments of its own, so hips lead and arms follow
+  (`src/movement/tracks.js`). Nothing goes there and back like a pendulum.
+- People get ready before a big move and go too far after it. Everybody watches something, and their eyes move first.
+- The boats feel the people. How deep they lie and how they tilt is worked out from where everybody's weight is.
+- The others react: a mate ducks under the wind-up, and grabs his pole when the boat rocks.
+- Drops leave from where the water really is at that moment, and make rings where they land.
+- The fastest changes of speed of every hand, foot and pole were listed, and each one that wasn't a blow was smoothed. That
+  found more than looking did.
 
 ## Where it comes from
 
@@ -55,7 +78,9 @@ All of it stops in a city that is sick, taken by an enemy, or hates the pharaoh.
   water, camps and memorials, and where few trees hide it from the player. A city without room goes without the scene.
 - Looking for places and for ways through a town was slow enough to stop the picture when the season changed with the whole map
   in view. It now gets a few thousandths of a second in each picture, and the rest waits for the next one.
-- New movements are in `src/movement/poses.js`. People at the market move smoothly from one to the next
+- The boat fight has its own files, `src/daily-life/boat-fight-*.js`: the script, the scene with the boats' weight, and the water.
+  Its people are drawn by `src/movement/keyed-people.js`.
+- Other new movements are in `src/movement/poses.js`. People at the market move smoothly from one to the next
   (`eases` in `river-people.js`).
 - `src/movement/step-aside.js` lets people who walk go round each other. Everybody who is drawn leaves word of where they are. In
   and around Thebes that took away most of the moments in which two people stood in the same place. What is left is mostly people

@@ -1,6 +1,7 @@
 // The daily life of the cities: the market, the boat that brings its goods, people who eat, drink, walk and laugh, and what
 // belongs to one season. None of it changes the numbers of the game. A city that suffers has less of it.
 import { cityModels } from "../art/city-models.js";
+import { finishSplashes, startSplashes } from "../art/splash-models.js";
 import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
@@ -39,6 +40,7 @@ wallsAre((x, z) => {
 });
 
 export function animateDailyLife(time, keptClear) {
+  startSplashes();
   startLooking();
   clearOldPlaces();
   state.cities.forEach((city, index) => {
@@ -74,4 +76,5 @@ export function animateDailyLife(time, keptClear) {
     animateMeals(index, own, number + 30, keptClear, Math.min(3, 1 + (content && size > 12 ? 1 : 0) + feast));
     animateWalks(index, own, number + 48, Math.min(4, Math.floor(size / 7) + (content ? 1 : 0)));
   });
+  finishSplashes();
 }

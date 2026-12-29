@@ -30,7 +30,7 @@ const JOBS = (
   "eat drink pourBeer laugh laughSitting haggle haggleSitting takeSheet rollUp stoop handOver weighOut flute clap dance wrestle punt " +
   "clappers count " +
   "haggleWithBread haggleWithFish haggleWithCloth haggleWithGreens waitForBuyers fanFlies foldedArms circle lying " +
-  "embrace onGuard treadWater poleUp laughOnPole"
+  "embrace"
 ).split(" ");
 // These are done once, in so many seconds, and their time goes from 0 to 1.
 const ONCE = {
@@ -39,17 +39,6 @@ const ONCE = {
   tripUp: 1.5,
   tossed: 1.5,
   helpUp: 1.2,
-  poke: 2.3,
-  swing: 2.3,
-  swingLow: 2.3,
-  swingTooFar: 2.3,
-  duck: 2.3,
-  sway: 2.3,
-  parry: 2.3,
-  hopOver: 2.3,
-  climbAboard: 2,
-  haulAboard: 2,
-  holdOutPole: 1.8,
   "putDown:basket": 1.5,
   "pickUp:basket": 1.5,
   "putDown:linenBale:0.25": 1.5,
