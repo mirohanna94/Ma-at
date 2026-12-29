@@ -29,6 +29,7 @@ import {
   stopLaying,
   takeOldSphinxes,
 } from "./roads.js";
+import { roadsWanted } from "../mines/mine-roads.js";
 import { CITY_SPOTS } from "../map/geography.js";
 import { roadAt } from "../map/road-lines.js";
 import { treesInTheWay } from "../canals/woods-in-the-way.js";
@@ -63,7 +64,14 @@ const AT_A_TIME = 3;
 const isReady = ({ after }) => !after || !!(roadOf(after) && isFinished(roadOf(after)));
 // From where the builders live to where a canal begins.
 const howFar = (id, guild) => Math.abs(roadAt(id, 0).x - CITY_SPOTS[guild.city].x);
-const planFor = (id) => CANAL_PLANS[id] ?? PLANS[id];
+const planFor = (id) =>
+  ROADS[id].kind === "desert"
+    ? {
+        ...PLANS.mine,
+        pick: `To ${ROAD_NAMES[id].replace(/^the road (on )?to /, "")}`,
+        text: ROADS[id].on ? PLANS.onward : PLANS.mine.text,
+      }
+    : (CANAL_PLANS[id] ?? PLANS[id]);
 
 export function askAboutRoads(first) {
   const guild = buildersGuild();
@@ -71,7 +79,7 @@ export function askAboutRoads(first) {
   const leave = { t: TALK.none, f: () => says(who, "calm", TALK.noneAnswer) };
   const other = { t: TALK.other, f: () => which() };
   const open = (kind) =>
-    ROAD_IDS.filter(
+    (kind === "desert" ? roadsWanted() : ROAD_IDS).filter(
       (id) =>
         ROADS[id].kind === kind &&
         !(roadOf(id) && isFinished(roadOf(id))) &&
@@ -91,7 +99,11 @@ export function askAboutRoads(first) {
             .map((kind) => ({
               t: TALK.kinds[kind],
               f: () =>
-                kind === "desert" ? planOf("mine") : kind === "canal" ? canalsFrom(0) : whereTo(kind),
+                kind === "canal"
+                  ? canalsFrom(0)
+                  : kind === "desert" && open(kind).length === 1
+                    ? planOf(open(kind)[0])
+                    : whereTo(kind),
             })),
           leave,
         ],
@@ -111,7 +123,7 @@ export function askAboutRoads(first) {
     ]);
   };
   const whereTo = (kind) =>
-    says(who, "calm", PLANS[kind === "army" ? "border" : "sphinx"].text, [
+    says(who, "calm", PLANS[kind === "army" ? "border" : kind === "desert" ? "whichMine" : "sphinx"].text, [
       ...open(kind).map((id) => ({ t: planFor(id).pick + ".", f: () => planOf(id) })),
       other,
     ]);

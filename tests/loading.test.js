@@ -73,8 +73,8 @@ test("what's taken off goes by felucca, and on foot when they're full", () => {
 test("a boat takes other goods along when they'd have to walk, but only if they're on her way", () => {
   feluccas().n = 0;
   boats.fleet().boats.pop();
-  metals.sendLoad("copper", 1, EDFU);
-  metals.sendLoad("gold", 1, EDFU);
+  metals.sendLoad("copper", 1, EDFU, 3);
+  metals.sendLoad("gold", 1, EDFU, 3);
   metals.sendLoad("linen", 0.5, "palace", 5);
   assert.deepEqual(
     loads().map(({ metal, by }) => [metal, by]),

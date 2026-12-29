@@ -74,12 +74,17 @@ export function rollNature(kind) {
       tr[slider] = notch ?? tr[slider];
     });
   }
+  return natureFrom(tr, randInt(30, 52), kind);
+}
+
+// Somebody whose sliders are known already.
+export function natureFrom(tr, age, kind) {
   return {
     tr,
     kind: kind || kindFrom(tr),
     honest: between(HONESTY_BY_NOTCH[tr[OPEN]]),
     greed: between(GREED_BY_NOTCH[tr[GENEROUS]]),
-    age: randInt(30, 52),
+    age,
   };
 }
 

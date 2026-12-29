@@ -1,7 +1,7 @@
 # Roads
 
 Asked for by Yousef (2026-12-29): "It's another thing a builders guild gets you, building roads. And the roads you build will
-please different people which is good." **Built on a branch, waiting for a verdict.** Nothing of it is live.
+please different people which is good." **In the game since 29 December 2026, after Yousef's "Put it in".**
 
 The Nile is the main road, so there are only a few, and each goes where the river doesn't.
 

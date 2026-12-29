@@ -127,6 +127,7 @@ const SINKING_LOOK = 11;
 const CAMP_LOOK = 21;
 const ABOVE_THE_WORDS = 5; // so that the river isn't behind whoever is speaking
 const TOWN_LOOK = 9000; // long enough to get there and read it
+const NEXT_LOOK = 7000;
 const FAR_LOOK = 5200; // the other end of Egypt takes a while to come into view
 
 // From one town to the next, with what people there say about what the pharaoh has just decided. `towns` is filled in by
@@ -200,6 +201,12 @@ export async function lookWhere(look) {
         showLand();
         glideTo(cityModels[look.sentTo]);
         await untilTapped(FAR_LOOK);
+      }
+      // Something begins there because of the answer, so there is more to see now.
+      if (look.next) {
+        showLand();
+        lookAtPlace(look.next);
+        await untilTapped(NEXT_LOOK);
       }
       Object.assign(viewGoal, before);
     };

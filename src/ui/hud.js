@@ -10,6 +10,8 @@ import { hatesKing } from "../rules/cities.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
 import { copperFound } from "../rules/metals.js";
+import { isDry } from "../mines/mines.js";
+import { WINDOW } from "../mines/text.js";
 import { guessAt, storesAreCounted } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
@@ -220,7 +222,9 @@ export function refreshHud() {
             ", " +
             Math.min(100, Math.round((state.river.work / DIG_NEEDED) * 100)) +
             "%"
-          : workplace.n;
+          : (place === "mine" && isDry("gold")) || (place === "copper" && isDry("copper"))
+            ? WINDOW.name
+            : workplace.n;
     placeKey.classList.toggle("zero", !place2);
     refreshPlaceTag(place);
   }

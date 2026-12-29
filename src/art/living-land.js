@@ -9,6 +9,7 @@ import { isOfRoad, isOfWood, landMarks, roadMarks, woodMarks } from "./land-mark
 import { buildLandModels, landKinds, watered } from "./land-models.js";
 import { cropsBuiltOver } from "./seasons.js";
 import { roadLooks } from "./road-marks.js";
+import { isRoad, layOnGround, putRoad, takeRoad } from "./road-tops.js";
 import { townStandsOn } from "./settlement-marks.js";
 import { world } from "./stage.js";
 import { waterClock } from "./water.js";
@@ -24,6 +25,7 @@ import { measureRoads, passRoadTime, wayCutSoFar } from "../roads/road-progress.
 import { allRoads } from "../roads/roads.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
+import { isDry, minesNow } from "../mines/mines.js";
 import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { monthNow } from "../rules/time.js";
@@ -80,7 +82,7 @@ function makeRoom(pool, room) {
 function draw(thing) {
   const size = Math.max(0.001, thing.size * thing.grown);
   place.position.set(thing.x, thing.y + thing.lift, thing.z);
-  place.rotation.set(0, thing.turn, 0);
+  place.rotation.set(0, thing.turn, thing.tilt ?? 0);
   place.scale.setScalar(size);
   place.updateMatrix();
   thing.pool.mesh.setMatrixAt(thing.index, place.matrix);
@@ -117,6 +119,10 @@ function add(mark, wait) {
     liftGoal: mark.lift,
     sizeGoal: mark.size,
   };
+  if (isRoad(mark.kind)) {
+    Object.assign(thing, layOnGround(mark, groundHeight));
+    putRoad(thing);
+  }
   pool.members.push(thing);
   pool.mesh.count = pool.members.length;
   draw(thing);
@@ -125,6 +131,9 @@ function add(mark, wait) {
 
 function remove(thing) {
   const { pool, index } = thing;
+  if (isRoad(thing.kind)) {
+    takeRoad(thing);
+  }
   const last = pool.members.pop();
   if (last !== thing) {
     pool.members[index] = last;
@@ -166,6 +175,7 @@ export function showLand() {
     state.at.barracks,
     state.at.quarry,
     state.built.length,
+    Object.values(minesNow().at).join("+") + isDry("gold") + isDry("copper"),
     allRoads()
       .map(({ id, done, sand, face }) => [id, done, sand, face].join())
       .join("+"),

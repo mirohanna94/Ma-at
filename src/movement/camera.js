@@ -149,9 +149,9 @@ export function backToPalace(x) {
 }
 
 // To a place that may be far from the river. `z` is a place on the map, and not a distance from the river.
-export function lookAtPlace({ x, z, d }) {
+export function lookAtPlace({ x, z, d, el = 0.78, onPhone = 1.25 }) {
   viewBeforeFar = null;
-  Object.assign(viewGoal, { x, z: z - riverZ(x) * 0.6, d: isPortrait() ? d * 1.25 : d, el: 0.78 });
+  Object.assign(viewGoal, { x, z: z - riverZ(x) * 0.6, d: isPortrait() ? d * onPhone : d, el });
   viewGoal.az = Math.round((viewGoal.az + (isPortrait() ? Math.PI / 2 : 0)) / TAU) * TAU;
 }
 

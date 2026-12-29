@@ -27,6 +27,7 @@ const { askAboutRoads, heirFindsRoad, noCarvers, theyCarvedDogs, theyCarvedYourF
   await import("../src/roads/scenes.js");
 const { chanceOfStopping, meetOnTheRoad } = await import("../src/roads/enemies-on-the-road.js");
 const words = await import("../src/roads/text.js");
+const { settleMines } = await import("../src/mines/mines.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -38,6 +39,8 @@ function start() {
   cityCrews();
   rich();
   Object.assign(now(), { q: [], turn: 10, season: 1, log: [] });
+  delete now().mines; // the gold is where older saves have it
+  settleMines();
 }
 function seasons(count) {
   for (let i = 0; i < count; i++) {
@@ -231,13 +234,14 @@ test("everything about the roads can be heard to the end, and nothing that was w
   const known = (line) => line.split(/\{\w+\}/).sort((one, other) => other.length - one.length)[0];
   const all = [...heard].join("\n");
   const { cost, firstCost, ...talk } = words.TALK;
-  const { through, empty, ...scenes } = words.SCENES;
+  const { through, empty, byMine, ...scenes } = words.SCENES;
   const word = /^[a-z]+$|^[A-Z][^.!?“”]*$/; // what an answer does, and who is speaking
-  const silent = [talk, words.PLANS, scenes]
+  const { whichMine, onward, ...plans } = words.PLANS; // these and byMine are heard in mines.test.js
+  const silent = [talk, plans, scenes]
     .flatMap(lines)
     .filter((line) => !word.test(line) && !all.includes(inUnits(known(line))));
   assert.deepEqual([...new Set(silent)], []);
-  assert.ok(cost && firstCost && through && empty);
+  assert.ok(cost && firstCost && through && empty && byMine && whichMine && onward);
 });
 
 test("an heir is asked once about a road that isn't finished", () => {
@@ -331,7 +335,7 @@ test("the master builder comes once by himself, and older saves have no roads an
 
 test("every road begins in a city and runs over dry land, and sphinxes stand beside the two that have them", () => {
   for (const id of roads.ROAD_IDS) {
-    assert.ok(roadPieces(id).length > 10, id);
+    assert.ok(roadPieces(id).length > (roads.ROADS[id].on ? 7 : 10), id); // a road that is carried on can be short
     assert.ok(
       // A canal begins in the river, and one of them ends in the water that runs to the Fayum.
       roadPieces(id)

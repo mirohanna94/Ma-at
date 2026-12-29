@@ -19,25 +19,16 @@ import { lotsOf, sizeNear } from "../map/growing-cities.js";
 import { ENEMY_STONE_SPOTS } from "../map/foreign-lands.js";
 import { fromRiver, riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import { memorialSpot } from "../map/memorial-spots.js";
-import {
-  alongTrack,
-  COPPER_DEPOT,
-  COPPER_TRACK,
-  COPPER_WELL,
-  DESERT_PLACES,
-  MINE_DEPOT,
-  MINE_FAR_WELL,
-  MINE_TRACK,
-  MINE_WELL,
-} from "../map/desert-spots.js";
+import { alongTrack, DESERT_PLACES } from "../map/desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
 import { toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
-import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
+import { craftSize, craftSizeOf, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
+import { isDry, leftBehind, PLACE_OF, seamOf } from "../mines/mines.js";
 import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { memphisTown } from "../rules/towns.js";
@@ -494,10 +485,19 @@ const SHAFTS = [
   [-2.6, 2.3],
 ];
 
-function markMine(land, place) {
-  const size = craftSize(place);
-  const { idle } = land.crafts[place];
-  const { x, z } = workSpot(place);
+const DESERTED = 20; // seasons that nobody has been to a mine
+
+function markMine(land, metal) {
+  const place = PLACE_OF[metal];
+  const idle = isDry(metal) ? DESERTED : land.crafts[place].idle;
+  markCamp(metal, seamOf(metal), craftSize(place), idle);
+}
+
+// Where people dig, or used to. The names have the place in them, so that a camp stays what it was when people leave it.
+function markCamp(metal, seam, size, idle) {
+  const name = seam.id === "first" || seam.id === "copper" ? "" : seam.id;
+  const place = name + PLACE_OF[metal];
+  const { x, z } = seam;
   if (!size) {
     return;
   }
@@ -521,64 +521,64 @@ function markMine(land, place) {
       i,
     );
   }
-  if (place === "mine") {
-    markMineTrack(size, idle > 5);
+  if (metal === "gold") {
+    markMineTrack(seam, name, size, idle > 5);
   } else {
-    markCopperTrack(size, idle > 5);
+    markCopperTrack(seam, name, size, idle > 5);
   }
 }
 
 // The way from the copper mine to the river, and the herders' well beside it.
-function markCopperTrack(size, leftAlone) {
-  alongTrack(COPPER_TRACK, 1.05).forEach(({ x, z, dx, dz }, i) =>
-    mark("copperRoad" + i, "roadShort", x, z, 1, -Math.atan2(dz, dx), 0.05),
+function markCopperTrack({ track, well, depot }, name, size, leftAlone) {
+  alongTrack(track, 1.05).forEach(({ x, z, dx, dz }, i) =>
+    mark(name + "copperRoad" + i, "roadShort", x, z, 1, -Math.atan2(dz, dx), 0.05),
   );
-  alongTrack(COPPER_TRACK, 3).forEach(({ x, z, dx, dz }, i) => {
+  alongTrack(track, 3).forEach(({ x, z, dx, dz }, i) => {
     const length = Math.hypot(dx, dz);
-    mark("copperCairn" + i, "cairn", x - (dz / length) * 0.42, z + (dx / length) * 0.42, 1, i);
+    mark(name + "copperCairn" + i, "cairn", x - (dz / length) * 0.42, z + (dx / length) * 0.42, 1, i);
   });
-  const { x, z } = COPPER_WELL;
-  mark("copperWell", leftAlone ? "drift" : "well", x, z);
+  const { x, z } = well;
+  mark(name + "copperWell", leftAlone ? "drift" : "well", x, z);
   if (!leftAlone) {
-    mark("copperTent", "tent", x - 1.4, z + 0.3, 0.9, 0.7);
-    mark("copperJars", "waterStore", COPPER_DEPOT.x + 0.9, COPPER_DEPOT.z + 0.2);
+    mark(name + "copperTent", "tent", x - 1.4, z + 0.3, 0.9, 0.7);
+    mark(name + "copperJars", "waterStore", depot.x + 0.9, depot.z + 0.2);
     if (size > 1) {
-      mark("copperDepot", "stoneHut", COPPER_DEPOT.x + 1.5, COPPER_DEPOT.z - 0.3, 1.2, 0.2);
+      mark(name + "copperDepot", "stoneHut", depot.x + 1.5, depot.z - 0.3, 1.2, 0.2);
     }
   }
 }
 
 // The gold road from the hills down to the boats, with a well below the mine and another half way.
-function markMineTrack(size, leftAlone) {
-  alongTrack(MINE_TRACK, 1.05).forEach(({ x, z, dx, dz }, i) =>
-    mark("goldRoad" + i, "roadShort", x, z, 1, -Math.atan2(dz, dx), 0.05),
+function markMineTrack(mine, name, size, leftAlone) {
+  const { track, well, farWell, depot } = mine;
+  alongTrack(track, 1.05).forEach(({ x, z, dx, dz }, i) =>
+    mark(name + "goldRoad" + i, "roadShort", x, z, 1, -Math.atan2(dz, dx), 0.05),
   );
-  alongTrack(MINE_TRACK, 2.6).forEach(({ x, z, dx, dz }, i) => {
+  alongTrack(track, 2.6).forEach(({ x, z, dx, dz }, i) => {
     const length = Math.hypot(dx, dz);
-    mark("goldCairn" + i, "cairn", x - (dz / length) * 0.42, z + (dx / length) * 0.42, 1, i);
+    mark(name + "goldCairn" + i, "cairn", x - (dz / length) * 0.42, z + (dx / length) * 0.42, 1, i);
   });
-  const { x, z } = MINE_WELL;
+  const { x, z } = well;
   if (leftAlone) {
-    mark("mineWell", "drift", x, z, 1);
-    mark("mineFarWell", "drift", MINE_FAR_WELL.x, MINE_FAR_WELL.z, 1);
+    mark(name + "mineWell", "drift", x, z, 1);
+    mark(name + "mineFarWell", "drift", farWell.x, farWell.z, 1);
     return;
   }
-  mark("mineWell", "well", x, z, 1.15);
-  mark("mineFarWell", "well", MINE_FAR_WELL.x, MINE_FAR_WELL.z);
-  mark("mineFarJars", "waterStore", MINE_FAR_WELL.x - 0.8, MINE_FAR_WELL.z + 0.3);
-  mark("mineWellTent", "tent", x + 1.5, z - 0.5, 0.9, 0.4);
+  mark(name + "mineWell", "well", x, z, 1.15);
+  mark(name + "mineFarWell", "well", farWell.x, farWell.z);
+  mark(name + "mineFarJars", "waterStore", farWell.x - 0.8, farWell.z + 0.3);
+  mark(name + "mineWellTent", "tent", x + 1.5, z - 0.5, 0.9, 0.4);
   if (size > 1) {
-    mark("mineWellTree", "acacia", x + 1.1, z + 0.9, 1, 1);
-    mark("mineJars", "waterStore", MINE_DEPOT.x + 0.9, MINE_DEPOT.z + 0.2);
-    mark("mineDepot", "stoneHut", MINE_DEPOT.x + 1.6, MINE_DEPOT.z - 0.4, 1.3, 0.2);
+    mark(name + "mineWellTree", "acacia", x + 1.1, z + 0.9, 1, 1);
+    mark(name + "mineJars", "waterStore", depot.x + 0.9, depot.z + 0.2);
+    mark(name + "mineDepot", "stoneHut", depot.x + 1.6, depot.z - 0.4, 1.3, 0.2);
   }
   if (size > 2) {
-    mark("mineWellTree2", "acacia", x - 0.4, z - 1.3, 0.85, 3);
-    mark("mineWellHut", "stoneHut", x + 2.2, z + 0.4, 1.15, 0.5);
+    mark(name + "mineWellTree2", "acacia", x - 0.4, z - 1.3, 0.85, 3);
+    mark(name + "mineWellHut", "stoneHut", x + 2.2, z + 0.4, 1.15, 0.5);
   }
   if (size > 3) {
-    const mine = workSpot("mine");
-    mark("mineTower", "tower", mine.x - 3.9, mine.z - 2.9, 0.95);
+    mark(name + "mineTower", "tower", mine.x - 3.9, mine.z - 2.9, 0.95);
   }
 }
 
@@ -810,8 +810,11 @@ export function landMarks() {
   markMemphisYard();
   markSettlements(mark);
   markQuarry();
-  markMine(land, "mine");
+  markMine(land, "gold");
   markMine(land, "copper");
+  for (const seam of leftBehind()) {
+    markCamp(seam.metal, seam, craftSizeOf(seam.work), DESERTED);
+  }
   markDesert(mark);
   markRoads(mark);
   markWoods(mark);

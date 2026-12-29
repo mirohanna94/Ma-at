@@ -2,7 +2,7 @@
 // people sit down in the road behind a heap of tools, somebody speaks to them, others throw mud at the pharaoh's
 // statue or at the poles they've pulled down from the gate, and a family leaves with everything it owns.
 import { cityModels } from "../art/city-models.js";
-import { putThing } from "../art/river-life-models.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
 import { stamp } from "../art/shapes.js";
 import { NEW_WALL_Z } from "../map/city-lots.js";
 import { lotsOf } from "../map/growing-cities.js";
@@ -240,8 +240,8 @@ function leaveTown(index, x, z, number, time) {
   walk(0, (at, turn, walked) => drawWalking(at.x, at.z, turn, walked, number, { load: "stick" }));
   walk(0.6, (at, turn, walked) => {
     const y = standingHeight(at.x, at.z) + Math.abs(Math.sin(walked * 9)) * 0.014;
-    putThing("donkey", at.x, y, at.z, turn - Math.PI / 2, 1);
-    putThing("householdLoad", at.x, y + 0.36, at.z, turn - Math.PI / 2, 1);
+    putWalking("donkey", at.x, y, at.z, turn - Math.PI / 2, walked);
+    putThing("householdLoad", at.x, y + 0.2, at.z, turn - Math.PI / 2, 1);
   });
   walk(1.2, (at, turn, walked) => drawWalking(at.x, at.z, turn, walked, number + 1, { load: "basket" }));
   walk(1.45, (at, turn, walked) =>

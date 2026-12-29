@@ -52,13 +52,13 @@ export const WORKPLACES = {
   },
   mine: {
     n: "The gold mine",
-    t: "Out in the eastern desert. No water, no shade, and all the gold there is. Every hundred here eats an extra grain, because it all has to be carried in. Send more than two hundred and they can reach the deep seams, where each hundred brings back twice the gold. There isn’t enough water for it. Each hundred eats more than the last, and people start to die.",
+    t: "Out in the eastern desert. No water, no shade, and gold in the rock for as long as it lasts. Every hundred here eats an extra grain, because it all has to be carried in. Send more than two hundred and they can reach the deep seams, where each hundred brings back twice the gold. There isn’t enough water for it. Each hundred eats more than the last, and people start to die.",
     cap: Infinity,
     safe: 2,
   },
   copper: {
     n: "The copper mine",
-    t: "In the eastern hills, four days from the river on the way to the Red Sea. The copper is melted beside the mine, and the bars go by donkey and by boat to the people who work it.",
+    t: "Out in the eastern desert, days away from the river. The copper is melted beside the mine, and the bars go by donkey and by boat to the people who work it.",
     cap: 4,
   },
   border: {

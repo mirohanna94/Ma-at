@@ -400,6 +400,17 @@ test("everybody can be heard to the end, and nothing that was written is never s
       scene.opts?.[answer] && talk(scene.opts[answer].f());
     }
   }
+  // The keepers who were sent home come back as seldom.
+  for (const answer of [0, 1]) {
+    start();
+    const { id } = guilds.makeGuildOf(crewFrom(ABYDOS), "keepers");
+    now().q = [];
+    comeBackSurely("keepers-sent-away", 0, { id });
+    laterPassesMonth(false);
+    const [scene] = now().q.splice(0);
+    hear(scene.text);
+    talk(scene.opts[answer].f());
+  }
   // Somebody who has heard of an attack across the border, when it's true and when it isn't.
   for (const attackAt of [undefined, 99]) {
     for (let tries = 0; tries < 20; tries++) {

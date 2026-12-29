@@ -4,8 +4,10 @@ import { roadAt, roadPieces, STOPS } from "../map/road-lines.js";
 import { shownOf } from "../roads/road-progress.js";
 import { allRoads, isFinished, isPaved, kindOf, nextShare, PAVED, roadBeingLaid } from "../roads/roads.js";
 import { soldiersOnTheRoad } from "../roads/enemies-on-the-road.js";
-import { COUNTRY, drawSmall } from "../art/small-scenes.js";
-import { putThing } from "../art/river-life-models.js";
+import { drawSmall } from "../art/small-scenes.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
+import { leadsToWork } from "../mines/mine-roads.js";
+import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
 import { workAt } from "./river-clock.js";
 import { wayIsCut } from "./canal-woods.js";
@@ -21,9 +23,6 @@ import {
 
 const NUMBERS = 5200; // the first of the numbers that tell these people apart
 const APART = 0.22;
-const ROAD_TOP = { thebes: 0.095, abydos: 0.115 };
-/** So that people stand on a laid road and not in it. */
-export const onRoad = (id, x, z) => standingHeight(x, z) + (ROAD_TOP[id] ?? 0.11) / COUNTRY;
 const FESTIVAL_MONTH = 2;
 const PRIESTS = 14;
 const WATCHERS = 26;
@@ -38,18 +37,37 @@ function peopleOnRoads(time) {
   }
   for (const one of allRoads()) {
     const kind = kindOf(one);
+    if (one.going) {
+      tearers(one, time);
+      continue;
+    }
+    if (marching() && march().mineRoad === one.id) {
+      enemies(one.id, time);
+      continue; // everybody else has run away
+    }
+    if (one.guard && kind === "desert") {
+      guardsAtTheWells(one.id, time);
+    }
     const walkedOn = isFinished(one) || (isPaved(one) && one !== road);
     if (!walkedOn || one.sand >= 0.6) {
       continue;
     }
     if (kind === "desert") {
-      travellers(one.id, time);
+      if (leadsToWork(one.id)) {
+        travellers(one.id, time);
+      }
     } else if (kind === "army" && soldiersOnTheRoad(one.id) > 0) {
       patrol(one.id, time);
     } else if (kind === "sphinx" && state.season === 0) {
       procession(one.id, time);
     }
   }
+}
+
+// Where the road has come to. The people there go along with it, a little at a time.
+function endOf(id, share) {
+  const { x, z, turn } = along(id, share * roadPieces(id).length);
+  return { x, z, turn: turn - Math.PI / 2, side: [-Math.cos(turn), Math.sin(turn)] };
 }
 
 function builders(road, time) {
@@ -65,7 +83,7 @@ function builders(road, time) {
     return;
   }
   const share = sphinxes ? shown / PAVED : shown;
-  const { x, z, side, turn } = roadAt(road.id, share);
+  const { x, z, side, turn } = endOf(road.id, share);
   if (!peopleShow(x, 4)) {
     return;
   }
@@ -82,6 +100,78 @@ function builders(road, time) {
   drawAtWork(guardX, guardZ, facing + 2.4, "shadeEyes", NUMBERS + 7, time);
   const [donkeyX, donkeyZ] = at(-0.6, 0.95);
   putThing("donkey", donkeyX, standingHeight(donkeyX, donkeyZ), donkeyZ, turn);
+}
+
+// Where it ends now, they lever up the stones and carry them off to the river.
+function tearers(road, time) {
+  const shown = shownOf(road);
+  const { x, z, side, turn } = endOf(road.id, shown);
+  if (shown <= 0.02 || !peopleShow(x, 4)) {
+    return;
+  }
+  const back = [-Math.cos(turn), Math.sin(turn)];
+  const at = (behind, out) => [x + back[0] * behind + side[0] * out, z + back[1] * behind + side[1] * out];
+  ["maul", "pick", "maul", "pick"].forEach((job, i) => {
+    const [workX, workZ] = at(0.1 + (i % 2) * 0.4, (i - 1.5) * 0.26);
+    drawAtWork(
+      workX,
+      workZ,
+      Math.atan2(...back) + (i % 2 ? 0.8 : -0.8),
+      job,
+      NUMBERS + 300 + i,
+      time * 3 + i,
+    );
+  });
+  for (let i = 0; i < 3; i++) {
+    const out = 0.1 + i * 0.16;
+    drawCarrier(at(0.2, out), at(3 + i * 0.4, out), NUMBERS + 304 + i, time + i * 4, "carriedStone", {
+      speed: 0.42,
+    });
+  }
+}
+
+// They go on coming for as long as the camp at the river is growing, three beside each other. Each comes out from between
+// the hills, and is with the others in the camp by the time the road ends.
+const FILES = 3;
+const ROW = 0.3;
+const GROUP = 9; // rows, and then a gap
+const THEIR_PACE = 0.5;
+function enemies(id, time) {
+  const pieces = roadPieces(id);
+  const length = pieces.length - 1;
+  const step = Math.hypot(pieces[1].x - pieces[0].x, pieces[1].z - pieces[0].z) || 1;
+  const rows = Math.floor((length * step) / ROW);
+  for (let row = 0; row < rows; row++) {
+    if (row % (GROUP + 4) >= GROUP) {
+      continue;
+    }
+    const walked = (time * THEIR_PACE + row * ROW) % (rows * ROW);
+    const spot = along(id, length - walked / step);
+    if (!peopleShow(spot.x)) {
+      continue;
+    }
+    const turn = spot.turn + Math.PI;
+    for (let i = 0; i < FILES; i++) {
+      const out = (i - 1) * 0.15;
+      const [x, z] = [spot.x + Math.cos(spot.turn) * out, spot.z - Math.sin(spot.turn) * out];
+      drawWalking(x, z, turn, walked, NUMBERS + 400 + row * FILES + i, {
+        load: "spear",
+        y: standingHeight(x, z),
+      });
+    }
+  }
+}
+
+function guardsAtTheWells(id, time) {
+  STOPS.desert.forEach((share, stop) => {
+    const { x, z, side, turn } = roadAt(id, share);
+    if (peopleShow(x)) {
+      for (const [i, pose] of ["guard", "shadeEyes", "guard"].entries()) {
+        const spot = [x + side[0] * 0.5 + (i - 1) * 0.4, z + side[1] * 0.5];
+        drawAtWork(...spot, turn + i, pose, NUMBERS + 370 + stop * 3 + i, time + i);
+      }
+    }
+  });
 }
 
 // Where somebody is who has walked this far along a road.
@@ -110,7 +200,7 @@ function patrol(id, time) {
       if (peopleShow(spot.x)) {
         const turn = spot.turn + (way.back ? Math.PI : 0);
         const number = NUMBERS + 40 + leg * 6 + i;
-        const y = onRoad(id, spot.x, spot.z);
+        const y = standingHeight(spot.x, spot.z);
         if (way.resting) {
           drawAtWork(spot.x, spot.z, turn + i, i % 2 ? "guard" : "shadeEyes", number, time + i, { y });
         } else {
@@ -137,10 +227,14 @@ function travellers(id, time) {
       const [x, z] = [spot.x + Math.cos(spot.turn) * out, spot.z - Math.sin(spot.turn) * out];
       const turn = spot.turn + (way.back ? Math.PI : 0);
       const number = NUMBERS + 150 + party * 4 + i;
-      const y = onRoad(id, x, z);
+      const y = standingHeight(x, z);
       if (!load) {
-        putThing("donkey", x, y, z, turn - Math.PI / 2, 1);
-        putThing("sack", x, y + 0.36, z, turn, 1.2);
+        if (way.resting) {
+          putThing("donkey", x, y, z, turn - Math.PI / 2);
+        } else {
+          putWalking("donkey", x, y, z, turn - Math.PI / 2, way.walked * spot.step);
+        }
+        putThing("sack", x, y + 0.235, z, turn, 0.8);
       } else if (way.resting) {
         drawAtWork(x, z, turn + i, i ? "talk" : "wipeBrow", number, time * 2 + i, { y });
       } else {
@@ -162,7 +256,7 @@ function procession(id, time) {
     const out = (i % 2 ? 1 : -1) * 0.085;
     const [x, z] = [spot.x + Math.cos(spot.turn) * out, spot.z - Math.sin(spot.turn) * out];
     const turn = spot.turn + (way.back ? Math.PI : 0);
-    const y = onRoad(id, x, z);
+    const y = standingHeight(x, z);
     if (way.resting) {
       drawAtWork(x, z, turn, "offerPlate", NUMBERS + 80 + i, time * 2 + i, { y });
     } else {
@@ -178,7 +272,7 @@ function procession(id, time) {
   putThing(
     "shrineBoat",
     boat.x,
-    onRoad(id, boat.x, boat.z) + SHOULDERS + sway,
+    standingHeight(boat.x, boat.z) + SHOULDERS + sway,
     boat.z,
     boat.turn - Math.PI / 2,
     0.6,

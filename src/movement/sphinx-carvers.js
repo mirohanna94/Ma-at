@@ -7,8 +7,7 @@ import { clamp } from "../lib/maths.js";
 import { SPHINX_ROWS, sphinxPairs } from "../map/road-lines.js";
 import { isGoingOn } from "../roads/road-progress.js";
 import { CARVED } from "../roads/sphinx-stages.js";
-import { drawAtWork, drawWalking } from "./river-people.js";
-import { onRoad } from "./road-people.js";
+import { drawAtWork, drawWalking, standingHeight } from "./river-people.js";
 
 const NUMBERS = 5400;
 const FAR = 3.4; // how long the way is that a block is seen on
@@ -54,7 +53,7 @@ function placeOf(id, n) {
 
 let roadNow = ""; // the one they are working on
 const lay = (name, x, z, turn, size, lift = 0) =>
-  putThing(name, x, onRoad(roadNow, x, z) + lift, z, turn, size);
+  putThing(name, x, standingHeight(x, z) + lift, z, turn, size);
 
 function rope(from, to, lift) {
   const long = Math.hypot(to.x - from.x, to.z - from.z);
@@ -123,7 +122,7 @@ function dragIn(road, n, share, time, moving, back) {
         place.facing + Math.PI,
         turnsIn * 0.24,
         numbers + i,
-        { load: i < 2 ? "push" : "stick", amount: moving ? 0.6 : 0, y: onRoad(id, x, z) },
+        { load: i < 2 ? "push" : "stick", amount: moving ? 0.6 : 0, y: standingHeight(x, z) },
       );
       continue;
     }
@@ -136,7 +135,7 @@ function dragIn(road, n, share, time, moving, back) {
         i % 3 ? "watch" : "wipeBrow",
         numbers + i,
         time * 2 + i,
-        { y: onRoad(id, x, z) },
+        { y: standingHeight(x, z) },
       );
       continue;
     }
@@ -144,7 +143,7 @@ function dragIn(road, n, share, time, moving, back) {
     drawWalking(x, z, ahead, walked, numbers + i, {
       load: goesBack && row ? undefined : "haul",
       amount: goesBack ? 1 : 0.75,
-      y: onRoad(id, x, z),
+      y: standingHeight(x, z),
     });
     if (row === 2) {
       rope(hold, { x, z }, 0.3);

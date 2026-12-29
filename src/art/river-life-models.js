@@ -4,10 +4,10 @@ import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
-import { fitScene } from "./small-scenes.js";
+import { fitScene, stepSize } from "./small-scenes.js";
 import { canalIsDug } from "./canals.js";
 import { cityCovers } from "./great-city.js";
-import { dogShape } from "./animal-models.js";
+import { dogShape, WALKERS } from "./animal-models.js";
 import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
@@ -403,6 +403,14 @@ const BUILDERS = {
   },
 };
 
+// Animals with their legs in every position of a step.
+const POSITIONS = 10;
+for (const [kind, { shape }] of Object.entries(WALKERS)) {
+  for (let i = 0; i < POSITIONS; i++) {
+    BUILDERS[kind + "Step" + i] = { parts: () => [shape(i / POSITIONS)] };
+  }
+}
+
 // Things that src/art/land-models.js has already made.
 const BORROWED = [
   "cow",
@@ -503,4 +511,11 @@ export function putThingAt(name, matrix) {
     makePool(name, pools[name].room * 2);
   }
   pools[name].mesh.setMatrixAt(pools[name].count++, matrix);
+}
+
+/** An animal that has walked this far, so that its feet keep time with the ground. */
+export function putWalking(kind, x, y, z, turn, walked, size = 1) {
+  const steps = walked / (WALKERS[kind].stride * size * stepSize());
+  const position = Math.floor((steps - Math.floor(steps)) * POSITIONS) % POSITIONS;
+  putThing(kind + "Step" + position, x, y, z, turn, size);
 }

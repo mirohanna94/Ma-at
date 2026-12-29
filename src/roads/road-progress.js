@@ -18,6 +18,16 @@ export function measureRoads() {
   const laying = roadBeingLaid();
   for (const road of allRoads()) {
     const known = roads.get(road.id);
+    if (road.going) {
+      // It's being torn up, from the far end back to the river.
+      const left = road.done * (1 - workDone(workAt(roadAt(road.id, 0).x), MONTH));
+      if (known?.road === road) {
+        Object.assign(known, { goal: Math.min(known.goal, left), done: road.done, ends: known.shown });
+      } else {
+        roads.set(road.id, { road, shown: left, done: road.done, going: false, goal: left, ends: left });
+      }
+      continue;
+    }
     const next = road === laying ? nextShare(road) : 0;
     const { x } = roadAt(road.id, road.done);
     // While the barge sails home the season's work has already been counted.
@@ -42,7 +52,7 @@ export function passRoadTime(seconds) {
     const before = one.shown;
     // Nothing that was laid is taken away again, even when the stone ran out before the season did.
     const step = globalThis.maatTrying?.watching ? 1 : CATCHES_UP * seconds;
-    one.shown += clamp(one.goal - one.shown, 0, step);
+    one.shown += clamp(one.goal - one.shown, one.road.going ? -step : 0, step);
     one.going = one.shown > before;
   }
 }

@@ -3,9 +3,9 @@
 import { berth, headingOf, hullSize, sail } from "./river-traffic.js";
 import { cityModels } from "../art/city-models.js";
 import { drawSmall } from "../art/small-scenes.js";
-import { putThing } from "../art/river-life-models.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
-import { COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "../map/desert-spots.js";
+import { DESERT_PLACES, wayToFields } from "../map/desert-spots.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
@@ -14,6 +14,7 @@ import { hatesKing } from "../rules/cities.js";
 import { desertShare, desertStage } from "../rules/desert.js";
 import { landMemory } from "../rules/land.js";
 import { crewsAt } from "../rules/city-crews.js";
+import { seamOf } from "../mines/mines.js";
 import { LANDINGS } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { monthHasTurned, workAt } from "./river-clock.js";
@@ -110,10 +111,9 @@ function landingNear(x, side) {
 function sendCaravans() {
   caravans = [];
   // Down the whole of the gold road to the river.
-  const wayOut = MINE_TRACK.slice(0, -1);
   // Refiners get their gold by a boat of their own, in metal-boats.js, and so does all of the copper.
-  setOut("copper", COPPER_TRACK.slice(0, -1), 1, LANDINGS.copper, copperDonkeys(), "copper");
-  setOut("mine", wayOut, 1, MINE_TRACK[MINE_TRACK.length - 1][0], mineDonkeys(), "gold");
+  setOut("copper", seamOf("copper").track.slice(0, -1), 1, LANDINGS.copper, copperDonkeys(), "copper");
+  setOut("mine", seamOf("gold").track.slice(0, -1), 1, LANDINGS.gold, mineDonkeys(), "gold");
   state.cities.forEach((city, index) => {
     const { x, z } = cityModels[index];
     // From the island everything goes by boat.
@@ -188,7 +188,13 @@ function drawBoat(caravan, sailed, loaded, seconds) {
 export function drawDonkey(at, back, walked, moving) {
   const way = back ? -1 : 1;
   const step = moving ? Math.abs(Math.sin(walked * 9)) * 0.014 : 0;
-  putThing("donkey", at.x, standingHeight(at.x, at.z) + step, at.z, -Math.atan2(at.dz * way, at.dx * way), 1);
+  const y = standingHeight(at.x, at.z) + step;
+  const turn = -Math.atan2(at.dz * way, at.dx * way);
+  if (moving) {
+    putWalking("donkey", at.x, y, at.z, turn, walked * way);
+  } else {
+    putThing("donkey", at.x, y, at.z, turn);
+  }
 }
 
 function animateCaravan(caravan, seconds, time) {

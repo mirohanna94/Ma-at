@@ -1,7 +1,7 @@
 # Big cities on the banks of the Nile
 
 Asked for on 2026-12-29: a city shouldn't look like one thing on the map and another once it opens, and there shouldn't be a
-black screen in between. Other cities wait until these drawings have a verdict. Nothing here is in the game.
+black screen in between. **The growing cities are in the game since 29 December 2026, after Yousef's "Put it in".** These drawings came first.
 
 1. `1-all-nine-on-the-nile.jpg`: all nine cities on a shortened, wider Nile, at the size they'd be next to Thebes.
 2. `2-one-way-down-into-thebes.jpg`: the view sinks from the map into the same city. The last picture is from the game.
@@ -35,7 +35,7 @@ it with esbuild, open it with the pictures from `public/`, call `start(canvas, "
 
 ## Thebes that grows, on the real map
 
-Built on this branch to be tried in a copy, and not in the live game. Yousef's verdict on the drawings: 10,000 houses is too big
+Built, and in the game now. Yousef's verdict on the drawings: 10,000 houses is too big
 for every city, "maybe like one city ever gets that big", the Nile should be longer and "especially wider", and a city should
 build up to its size.
 
@@ -53,7 +53,7 @@ use the old plan, and the other eight cities are as they were. Not tried on a re
 ## All nine cities that grow
 
 Asked for on 2026-12-29: "I'd like to see what that looks like", a map where all the cities have grown the way Thebes does. A first
-look, on the same branch and in the same copy, not live.
+look, in the game too.
 
 - `src/map/city-plan.js` makes a plan, `great-city.js` is the one for Thebes and `growing-cities.js` has the other eight and all
   that asks about any of them. Each stops at the river's arms, other towns, building sites, roads and its neighbours.
@@ -67,7 +67,7 @@ look, on the same branch and in the same copy, not live.
 
 Asked for on 2026-12-29: people "walking through the little cities that we're making", and "this is obviously going to affect the
 way that everything else looks, like the farmland and the way that the smaller towns look out in the desert, even the
-unclickable ones". Built on this branch, not live.
+unclickable ones". In the game.
 
 - `src/map/city-ways.js` works out where people can walk, against everything that will ever stand in a city, and
   `src/movement/city-people.js` sends them from their doors to the market, the temple, the river and home. 80 to 190 people in a
@@ -84,7 +84,7 @@ unclickable ones". Built on this branch, not live.
 ## Three ways to break down
 
 Asked for on 2026-12-29: "will we have them raising and breaking down? From the outside in?", and for a revolt "a totally
-different look", where "the fires begin from the cities. Spread out." Built on this branch, not live.
+different look", where "the fires begin from the cities. Spread out." In the game.
 
 - A raid burns in from the side the enemy came from: Kush from the south, the coast from the north, Libya from the desert. 60% of
   the houses burn when a city falls, and a city wall comes down on that side.

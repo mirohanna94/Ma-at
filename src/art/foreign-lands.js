@@ -20,7 +20,7 @@ import {
   STONES_OF_ASH,
 } from "../map/foreign-lands.js";
 import { HOUSE_SIZE } from "../map/city-plan.js";
-import { roadMayPass } from "../map/road-lines.js";
+import { roadMayPass, roadPieces } from "../map/road-lines.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { canaanCoastZ, coastAt } from "../map/waters.js";
 import { groundHeight } from "./ground.js";
@@ -285,6 +285,13 @@ function putFamily(x, z, tents) {
 }
 
 function buildLibya() {
+  // The camp at the end of the soldiers' road is where Egypt's traders are met: a well, and loads set down beside it.
+  // It stands a few steps past the last stone and to one side, so that nobody walks into it.
+  const pieces = roadPieces("libya");
+  const [last, before] = [pieces.at(-1), pieces.at(-4)];
+  const along = Math.hypot(last.x - before.x, last.z - before.z);
+  const [stepX, stepZ] = [(last.x - before.x) / along, (last.z - before.z) / along];
+  const well = { x: last.x + stepX * 1.5 - stepZ * 0.9, z: last.z + stepZ * 1.5 + stepX * 0.9 };
   for (const camp of LIBYAN_CAMPS) {
     // Families camp apart from each other, each within call of the next.
     const families = [];
@@ -292,7 +299,11 @@ function buildLibya() {
       const angle = between(0, 6.28);
       const far = (camp.chief ? 1.5 : 0.6) + Math.sqrt(chance()) * (camp.tents * 0.28 + 1);
       const spot = [camp.x + Math.cos(angle) * far * 1.2, camp.z + Math.sin(angle) * far];
-      if (families.every(([x, z]) => Math.hypot(x - spot[0], z - spot[1]) > 1.75) && clearOfRoad(...spot)) {
+      if (
+        families.every(([x, z]) => Math.hypot(x - spot[0], z - spot[1]) > 1.75) &&
+        clearOfRoad(...spot) &&
+        Math.hypot(spot[0] - well.x, spot[1] - well.z) > 1.7
+      ) {
         families.push(spot);
         putFamily(...spot, 4 + Math.floor(chance() * 4));
       }
@@ -329,10 +340,9 @@ function buildLibya() {
     }
   }
   // The camp at the end of the soldiers' road is where Egypt's traders are met: a well, and loads set down beside it.
-  const [first] = LIBYAN_CAMPS;
-  put("campWell", first.x + 1.5, first.z + 2.2);
-  putFolk("libyaFolk", first.x + 1.5, first.z + 2.2, 6, 0.4);
-  put("tradeLoads", first.x + 2, first.z + 2.5, 0.6);
+  put("campWell", well.x, well.z);
+  putFolk("libyaFolk", well.x + stepZ * 0.5, well.z - stepX * 0.5, 6, 0.28);
+  put("tradeLoads", well.x - stepZ * 0.55, well.z + stepX * 0.55, 0.6);
   // The standing stones of Ash
   for (let i = 0; i < 11; i++) {
     const angle = (i / 11) * Math.PI * 2;

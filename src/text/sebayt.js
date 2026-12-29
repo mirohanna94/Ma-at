@@ -133,7 +133,7 @@ export const PAGES = [
     opens: /gold mine|dig(ging)? for gold/i,
     wall: "smiths-worn1",
     real: "Egypt’s gold came partly from the eastern desert, and one of the oldest maps in the world shows the way to it. It was drawn about eighty years before this game begins, and it marks the roads, the hills in different colours, and where the gold was. The desert killed people. When Ramesses IV sent 8,368 men there for stone, the record that he carved says that 900 of them died.",
-    made: "This mine, how much gold it gives and how many die in it are ours. We used that record as a guide to how deadly it should feel.",
+    made: "The mines, where each of them is, how long they last and how many die in them are ours. We used that record as a guide to how deadly it should feel.",
     from: [wiki("Turin_Papyrus_Map", "Turin Papyrus Map"), wiki("Ramesses_IV", "Ramesses IV")],
   },
   {
@@ -1387,6 +1387,23 @@ export const PAGES = [
     ],
   },
   {
+    id: "families",
+    part: "people",
+    t: "Everybody’s brother",
+    opens: /call most of them my brother|calls everybody his brother/i,
+    real: "Egyptian had words for father, mother, son, daughter, brother and sister, and none for cousin, uncle or nephew. The word for brother was used for all of them, and for friends and equals too, so a letter to “my brother” doesn’t tell us who he was. Some families did write down their line. A priest of Memphis called Ankhefensekhmet, who lived about 300 years after this game begins, had more than sixty generations of his ancestors carved in stone, with the pharaoh they had served written beside many of them. The block is in Berlin.",
+    guess:
+      "Nobody knows how much of Ankhefensekhmet’s list is right. The oldest names on it would have lived more than a thousand years before him.",
+    made: "The scroll at court, and who in the game is related to whom.",
+    from: [
+      {
+        t: "Marcelo Campagno, “Kinship and Family Relations”, UCLA Encyclopedia of Egyptology",
+        u: "https://escholarship.org/uc/item/7zh1g7ch",
+      },
+      wiki("Genealogy_of_Ankhefensekhmet", "Genealogy of Ankhefensekhmet"),
+    ],
+  },
+  {
     id: "judge-khety",
     part: "book",
     t: "The judge who was too fair",
@@ -1757,5 +1774,32 @@ export const PAGES = [
         u: "https://www.sbl-site.org/wp-content/uploads/2024/11/StrudwickPyramid.pdf",
       },
     ],
+  },
+  {
+    id: "adopting-an-heir",
+    part: "people",
+    t: "Adopting somebody to come after you",
+    opens: /stable master/i,
+    real: "A papyrus from the time of Ramesses XI, who is your father when this game begins, tells of a stable master named Nebnefer and his wife, who had no children. He adopted her as his own daughter in front of witnesses, so that everything would go to her. Later the two of them bought a servant girl, who had three children. The wife brought them up, set them free, and made them her heirs, together with her own younger brother, who had married the eldest. The papyrus is in the Ashmolean Museum in Oxford.",
+    guess:
+      "The papyrus doesn’t say who the father of the three children was. Many people think that it was Nebnefer, and that this is why his wife went to so much trouble for them.",
+    made: "We don’t know of a pharaoh who took in a child from the streets like this. The children whom you can meet, and what they say, are ours.",
+    from: [
+      {
+        t: "Encyclopedia.com, “Nanefer (Rennefer)”",
+        u: "https://www.encyclopedia.com/history/news-wires-white-papers-and-books/nanefer-rennefer",
+      },
+    ],
+  },
+  {
+    id: "ruling-alone",
+    part: "people",
+    t: "The woman who ruled alone",
+    opens: /whose name was Tausret/i,
+    real: "More than a hundred years before this game begins, Tausret was the wife of a pharaoh. After him came a boy named Siptah, and she ruled for him. When he died she took the throne herself, and ruled alone for somewhere between one and three years. The next pharaoh was a man named Setnakhte. He used her tomb in the Valley of the Kings for himself, and put his own pictures over hers.",
+    guess:
+      "Siptah was probably her stepson. Setnakhte probably took the throne from her in a war between Egyptians, because he did so much to make people forget her.",
+    made: "A wife who kills her husband and sits down in his chair. We don’t know of one who did.",
+    from: [wiki("Tausret", "Twosret"), wiki("KV14")],
   },
 ];

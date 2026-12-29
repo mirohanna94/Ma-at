@@ -1,6 +1,7 @@
 // The people who hold the jobs: what kind of person each one is, growing old, dying, being sent away and replaced.
 import { commandsSoldiers, placesAreEmptiedBy, somebodyElseLeads, theyDefyYou } from "../army/standoff.js";
 import { spiesArePunishedBy } from "../army/spy.js";
+import { familyHears } from "../families/kinship.js";
 import { clamp } from "../lib/maths.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { newDoctor } from "./doctor.js";
@@ -334,6 +335,7 @@ export function sendAwayOption(post) {
       replace: () => {
         const faction = state.fac[FACTION_OF[post]];
         const plot = faction ? faction.plot : 0;
+        familyHears(post, fate);
         newHolder(post);
         if (faction) {
           faction.plot = Math.min(60, plot * 0.4 * FATES[fate].plotLeft);
@@ -374,6 +376,7 @@ function nobleLeaves(cityIndex, fate) {
     replace: () => {
       // A city that was unhappy with its leader is glad to see them go.
       const change = city.folk < 45 ? 12 : -8;
+      familyHears("city" + cityIndex, fate);
       newNoble(cityIndex);
       city.folk = clamp(city.folk + change, 0, 100);
       city.bond = randInt(44, 56);
@@ -390,7 +393,11 @@ function nobleLeaves(cityIndex, fate) {
 // For somebody who came to court to say how many soldiers they have, and is told to go there and then.
 placesAreEmptiedBy((who) => {
   if (who === "general") {
-    return { replace: () => void newHolder("general"), next: () => chooseSuccessor("general") };
+    const replace = () => {
+      familyHears("general", "exile");
+      newHolder("general");
+    };
+    return { replace, next: () => chooseSuccessor("general") };
   }
   const { replace } = nobleLeaves(+who.slice(5), "exile");
   return { replace, next: () => somebodyElseLeads(+who.slice(5)) };
@@ -404,7 +411,10 @@ spiesArePunishedBy((fate, guilty) =>
     fate,
     guilty,
     last: "It’s decided.",
-    replace: () => void newHolder("eyes"),
+    replace: () => {
+      familyHears("eyes", fate);
+      newHolder("eyes");
+    },
     next: () => chooseSuccessor("eyes"),
   }),
 );

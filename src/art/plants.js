@@ -1,4 +1,5 @@
 // Palms, reeds and tufts of grass.
+import { SEAMS } from "../map/mine-spots.js";
 import { addCopies, material, models, paintedMaterial } from "./shapes.js";
 import { TAU } from "../lib/maths.js";
 import {
@@ -32,6 +33,7 @@ const KEPT_CLEAR = [
 // The camera flies through here to the court.
 const beforeThePalace = (x, z) => Math.abs(x - PALACE_QUAY_X) < 1.3 && z < riverZ(x);
 const byAWorkplace = (x, z) =>
+  Object.values(SEAMS).some((seam) => Math.hypot(x - seam.x, z - seam.z) < 4.5) ||
   KEPT_CLEAR.some(([place, long, deep]) => {
     const spot = workSpot(place);
     return Math.abs(x - spot.x) < long && Math.abs(z - spot.z) < deep;

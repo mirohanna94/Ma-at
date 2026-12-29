@@ -49,8 +49,9 @@ export function farmDecay(idle) {
 }
 
 // How big a workplace has become, 0 to 6, from all the hands that ever worked a season there.
+export const craftSizeOf = (work) => countPassed(CRAFT_GROWTH, work);
 export function craftSize(place) {
-  return countPassed(CRAFT_GROWTH, landMemory().crafts[place].work);
+  return craftSizeOf(landMemory().crafts[place].work);
 }
 
 function freshCity(size) {

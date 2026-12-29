@@ -10,9 +10,10 @@ import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CANAL_HALF, CANAL_LINES, insideCanal } from "../map/canal-lines.js";
 import { freeLand, unevenness } from "../map/land-spots.js";
-import { alongTrack, COPPER_TRACK } from "../map/desert-spots.js";
+import { alongTrack } from "../map/desert-spots.js";
 import { riverZ } from "../map/geography.js";
 import { roadPieces } from "../map/road-lines.js";
+import { isDry, PLACE_OF, seamOf } from "../mines/mines.js";
 import { endsAt, shownOf } from "../roads/road-progress.js";
 import { roadOf } from "../roads/roads.js";
 import { craftSize } from "../rules/land.js";
@@ -234,19 +235,15 @@ function reaches(x, z, margin, howFar) {
 
 // What stands on the green land: crops, palms, and the houses of the people who got a field there.
 export function markCanals(mark) {
-  // The donkeys from the copper mine still have to get to the river.
-  if (craftSize("copper")) {
-    for (const { x, z, dx, dz } of alongTrack(COPPER_TRACK, 0.5)) {
+  // The donkeys from the mines still have to get to the river.
+  for (const [metal, place] of Object.entries(PLACE_OF)) {
+    if (!craftSize(place) || isDry(metal)) {
+      continue;
+    }
+    for (const { x, z, dx, dz } of alongTrack(seamOf(metal).track, 0.5)) {
       if (canalIsDug(x, z, 0.5)) {
-        mark(
-          `canalBridge${x.toFixed(1)}.${z.toFixed(1)}`,
-          "roadBridge",
-          x,
-          z,
-          0.8,
-          -Math.atan2(dz, dx),
-          0.07,
-        );
+        const name = `canalBridge${x.toFixed(1)}.${z.toFixed(1)}`;
+        mark(name, "roadBridge", x, z, 0.8, -Math.atan2(dz, dx), 0.07);
       }
     }
   }

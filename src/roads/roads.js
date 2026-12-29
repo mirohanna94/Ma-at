@@ -4,6 +4,8 @@
 import { crewOfGuild, guildPower, guildsOf } from "../guilds/guilds.js";
 import { cuttingTakes } from "../canals/woods-in-the-way.js";
 import { state } from "../rules/state.js";
+import { MINE_ROADS } from "../map/mine-road-ids.js";
+import { roadHelps } from "../mines/mines.js";
 
 // `each` is what the crews use up in a season, and `first` what it takes to begin. The seasons are for a full guild that has
 // nothing else to do.
@@ -17,7 +19,8 @@ export const ROAD_KINDS = {
 // (src/canals/canals.js). `foe` is who comes that way (src/invasion/enemies.js), `city` whose god walks on it, and `from` the
 // city that it begins in.
 export const ROADS = {
-  mine: { kind: "desert", from: 4 },
+  ...MINE_ROADS, // to any mine there could be. `to` is the mine, and `on` the one where the road before it ends
+  mine: { ...MINE_ROADS.mine, from: 4 },
   libya: { kind: "army", foe: "libya", from: 1 },
   kush: { kind: "army", foe: "kush", from: 8 },
   coast: { kind: "army", foe: "coast", from: 0 },
@@ -113,6 +116,7 @@ export function seasonsToGo(road) {
 export const buildersAreFree = () => !!buildersGuild() && !roadBeingLaid();
 export const canLay = (id) =>
   buildersAreFree() &&
+  !roadOf(id)?.going &&
   !(roadOf(id) && (isFinished(roadOf(id)) || needsCarvers(roadOf(id)))) &&
   Object.entries(ROAD_KINDS[ROADS[id].kind].first).every(
     ([thing, amount]) => roadOf(id) || state[thing] >= amount,
@@ -154,5 +158,5 @@ export function takeOldSphinxes(id) {
 
 const FEWER_DIE = 0.5;
 const MORE_GOLD = 0.15; // what used to be lost with the donkeys on the way
-export const desertRoadKills = () => 1 - FEWER_DIE * roadIsWorth("mine");
-export const desertRoadBrings = () => 1 + MORE_GOLD * roadIsWorth("mine");
+export const desertRoadKills = () => 1 - FEWER_DIE * roadHelps("gold");
+export const desertRoadBrings = (metal = "gold") => 1 + MORE_GOLD * roadHelps(metal);

@@ -2,14 +2,8 @@
 import { HOMESTEADS } from "../art/desert-marks.js";
 import { drawScene } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
-import {
-  alongTrack,
-  DESERT_PLACES,
-  MINE_DEPOT,
-  MINE_FAR_WELL,
-  MINE_TRACK,
-  MINE_WELL,
-} from "../map/desert-spots.js";
+import { alongTrack, DESERT_PLACES } from "../map/desert-spots.js";
+import { seamOf } from "../mines/mines.js";
 import { desertStage } from "../rules/desert.js";
 import { state } from "../rules/state.js";
 import { groundHeight } from "../art/ground.js";
@@ -73,7 +67,7 @@ const KIND_WORK = {
       }
     }
     if (stage > 1) {
-      ground("dog", x + 0.5 + Math.sin(time * 0.4) * 0.5, z + side * 1.1, time * 0.4, 1.1);
+      wander("dog", { x: x + 0.5, z: z + side * 1.1 }, 0, time, 0.6, 1.1);
     }
   },
   traders({ x, z, side }, stage, number, time) {
@@ -123,34 +117,36 @@ function animatePlace(place, index, stage, time) {
 // Water and bread have to be carried in to the miners, so there is always somebody at the well.
 function supplyTheMine(time) {
   const hands = state.at.mine;
-  if (!hands || !peopleShow(MINE_WELL.x, 4)) {
+  const { id, track, well, farWell, depot } = seamOf("gold");
+  if (!hands || !peopleShow(well.x, 4)) {
     return;
   }
-  const { x, z } = MINE_WELL;
+  const { x, z } = well;
+  const way = (waysToWells[id] ??= wayToWell(track, well));
   drawAtWork(x - 0.42, z, Math.PI / 2, "shaduf", 5200, time * 3);
   drawAtWork(x + 1, z - 0.1, -1.6, "sit", 5201, time * 2);
   fire(x + 0.7, z + 0.1, time);
   for (let i = 0; i < Math.min(3, hands); i++) {
-    drawCarrier(MINE_WAY[i % 2 ? 1 : 0], MINE_WAY[i % 2 ? 2 : 1], 5203 + i, time + i * 11, "waterYoke", {
+    drawCarrier(way[i % 2 ? 1 : 0], way[i % 2 ? 2 : 1], 5203 + i, time + i * 11, "waterYoke", {
       rest: 4,
     });
   }
-  drawAtWork(MINE_FAR_WELL.x - 0.4, MINE_FAR_WELL.z, Math.PI / 2, "shaduf", 5209, time * 3 + 2);
-  drawAtWork(MINE_FAR_WELL.x - 0.5, MINE_FAR_WELL.z + 0.75, 1, "sit", 5210, time * 2);
-  ground("donkey", MINE_FAR_WELL.x + 0.5, MINE_FAR_WELL.z - 0.5, 1 + Math.sin(time * 0.3) * 0.1);
+  drawAtWork(farWell.x - 0.4, farWell.z, Math.PI / 2, "shaduf", 5209, time * 3 + 2);
+  drawAtWork(farWell.x - 0.5, farWell.z + 0.75, 1, "sit", 5210, time * 2);
+  ground("donkey", farWell.x + 0.5, farWell.z - 0.5, 1 + Math.sin(time * 0.3) * 0.1);
   ground("donkey", x + 0.55, z + 0.75, 2.4 + Math.sin(time * 0.3) * 0.1);
-  drawAtWork(MINE_DEPOT.x + 0.3, MINE_DEPOT.z, 1.4, "write", 5207, time * 2);
+  drawAtWork(depot.x + 0.3, depot.z, 1.4, "write", 5207, time * 2);
   for (let i = 0; i < Math.min(8, hands * 2); i++) {
-    ground("sack", MINE_DEPOT.x + 0.7 + (i % 4) * 0.17, MINE_DEPOT.z - 0.35 - Math.floor(i / 4) * 0.16, i);
+    ground("sack", depot.x + 0.7 + (i % 4) * 0.17, depot.z - 0.35 - Math.floor(i / 4) * 0.16, i);
   }
 }
-const wayPoints = alongTrack(MINE_TRACK, 0.2);
-const nearest = (goal) =>
-  wayPoints.reduce((best, spot) =>
-    Math.hypot(spot.x - goal.x, spot.z - goal.z) < Math.hypot(best.x - goal.x, best.z - goal.z) ? spot : best,
+const waysToWells = {};
+function wayToWell(track, well) {
+  const byWell = alongTrack(track, 0.2).reduce((best, spot) =>
+    Math.hypot(spot.x - well.x, spot.z - well.z) < Math.hypot(best.x - well.x, best.z - well.z) ? spot : best,
   );
-const byWell = nearest(MINE_WELL);
-const MINE_WAY = [MINE_TRACK[0], [byWell.x, byWell.z], MINE_TRACK[1]];
+  return [track[0], [byWell.x, byWell.z], track[1]];
+}
 
 export function animateDesertPlaces(time, keptClear) {
   supplyTheMine(time);

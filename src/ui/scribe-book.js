@@ -5,6 +5,8 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { inScribesWords } from "../text/scribe-words.js";
+import { familiesNow } from "../families/families.js";
+import { openFamilies } from "./family-scroll.js";
 import { childLook, kingLook } from "./people.js";
 import { busy } from "./session.js";
 
@@ -123,6 +125,7 @@ export function openBook() {
       return box;
     }),
   );
+  byId("bfamilies").hidden = !!state.over || !familiesNow();
   bookEl.hidden = false;
   blEl.scrollTop = 0;
 }
@@ -131,6 +134,10 @@ export function setUpBook() {
   byId("bshut").onclick = () => {
     byId("book").hidden = true;
     sound.sfx("page");
+  };
+  byId("bfamilies").onclick = () => {
+    sound.sfx("page");
+    openFamilies();
   };
   byId("bookb").onclick = () => {
     if (!busy) {

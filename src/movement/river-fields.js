@@ -2,7 +2,7 @@
 // each strip a month. In the harvest they are cut in the same way, and nothing is left but stubble and sheaves.
 import { groundHeight } from "../art/ground.js";
 import { drawScene } from "../art/small-scenes.js";
-import { putThing } from "../art/river-life-models.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
@@ -105,7 +105,7 @@ function ploughAndSow(plot, index, { month, age }, time) {
     for (const side of [-0.1, 0.1]) {
       const [cowX, cowZ] = inPlot(plot, along + ahead * (0.42 + COW_LENGTH / 2), (furrow + 0.5) / FURROWS);
       const step = Math.abs(Math.sin(walked * 14 + side * 9)) * 0.012;
-      putThing("cow", cowX, GRASS_TOP + step, cowZ + side, heading, 0.95);
+      putWalking("cow", cowX, GRASS_TOP + step, cowZ + side, heading, walked + side, 0.95);
     }
     putThing("plough", x + ahead * 0.16, GRASS_TOP, z, heading);
     drawWalking(x - ahead * 0.16, z, turn, walked, number, { load: "plough", y: GRASS_TOP });
