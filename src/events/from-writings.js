@@ -9,10 +9,12 @@ import { state } from "../rules/state.js";
 import { godOf } from "../rules/temples.js";
 import { CITIES } from "../text/cities.js";
 import { keepFace } from "./hear-later.js";
-import { CITY_STORIES } from "../text/city-stories-from-writings.js";
+import { CITY_STORIES as FIRST_IN_CITIES } from "../text/city-stories-from-writings.js";
 import { STORIES as FIRST } from "../text/from-writings.js";
+import { MORE_CITY_STORIES } from "../text/more-city-stories-from-writings.js";
 import { TRIAL_STORIES } from "../text/trials-from-writings.js";
 
+const CITY_STORIES = { ...FIRST_IN_CITIES, ...MORE_CITY_STORIES };
 export const STORIES = { ...FIRST, ...TRIAL_STORIES, ...CITY_STORIES };
 
 const MONTHS_UNTIL_HEARD = [3, 7];
