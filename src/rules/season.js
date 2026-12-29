@@ -21,6 +21,7 @@ import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
 import { agendasPassSeason } from "./agendas.js";
 import { boatsPassSeason } from "./boats.js";
+import { fetchStone } from "./stone-boats.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catPassesSeason } from "./cat.js";
@@ -105,7 +106,7 @@ export function passSeason() {
   };
   const working = Object.fromEntries(Object.keys(where).map((place) => [place, handsAt(place)]));
   const eaten = grainEaten();
-  state.stone += stoneFrom(working.quarry);
+  state.stone = Math.round((state.stone + fetchStone(stoneFrom(working.quarry))) * 10) / 10;
   const dugNow = { gold: 0, copper: mineCopper(working.copper || 0) };
   if (!state.nomine) {
     dugNow.gold = mineGold(working.mine);

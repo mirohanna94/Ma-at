@@ -9,6 +9,7 @@ import { viewGoal } from "./camera.js";
 import { drawOars } from "./metal-boats.js";
 import { followingBarge } from "./voyage.js";
 import { state } from "../rules/state.js";
+import { stoneBoats } from "../rules/stone-boats.js";
 
 export let barge;
 let riverBoats;
@@ -41,7 +42,7 @@ export function animateRiverBoats(seconds, time) {
     boat.rotation.y = Math.atan2(userData.v > 0 ? 1 : -1, (userData.v > 0 ? 1 : -1) * slope * 10);
     if (boatCargo[index]) {
       // The quarry's stone goes north on cedar boats, which come back for more under sail.
-      const forStone = game.at.quarry > index;
+      const forStone = index < stoneBoats().length;
       const north = userData.v < 0;
       boat.geometry = forStone ? (north ? models.cedarBoatRowing : models.cedarBoat) : models.felucca;
       boatCargo[index].visible = forStone && north;

@@ -8,6 +8,7 @@ import { boatsKnown, fleet, loadOf, wrecksNow } from "../rules/boats.js";
 import { feluccas, feluccasKnown, needed, spareFeluccas } from "../rules/feluccas.js";
 import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
+import { fetchesStone } from "../rules/stone-boats.js";
 import { CEDAR_SIZE, lowInTheWater } from "./metal-boats.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawCarrier, landShows, waterTop } from "./river-people.js";
@@ -24,7 +25,7 @@ const STAGES = ["keel", "ribs", "ribs", "hull"];
 
 function tiedUp(time) {
   fleet()
-    .boats.filter((boat) => !loadOf(boat))
+    .boats.filter((boat) => !loadOf(boat) && !fetchesStone(boat))
     .forEach((boat, index) => {
       const x = MOORED.x + index * MOORED.apart;
       const { season } = workAt(x);
