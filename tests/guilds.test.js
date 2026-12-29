@@ -16,6 +16,7 @@ const { matterStore } = await import("../src/matters/tools.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
 const { inUnits } = await import("../src/text/amounts.js");
 await import("../src/events/coming-back.js");
+const { teachChildren } = await import("../src/rules/teachers.js");
 const guilds = await import("../src/guilds/guilds.js");
 const teaching = await import("../src/guilds/teaching.js");
 const { closeGuild, openGuildAgain, yearOf } = await import("../src/guilds/keeping.js");
@@ -93,6 +94,14 @@ test("children learn for two years, and then a small city has two trades until t
   seasons(12);
   assert.equal(theGuild(ABYDOS, "keepers"), undefined);
   assert.equal(guilds.guildsIn(ABYDOS).length, 1);
+});
+
+test("children learn faster if the pharaoh spends a week with them", () => {
+  start();
+  const school = teaching.startGuild(SAIS, "weavers");
+  const { ready } = school;
+  teachChildren(SAIS, "trade");
+  assert.equal(school.ready, ready - 1);
 });
 
 test("a big city keeps two trades, and never takes a third", () => {

@@ -21,6 +21,13 @@ export const guildOf = (crew) => (crew.guild ? guildById(crew.guild) : undefined
 export const guildsIn = (city) => look().filter((guild) => guild.city === city);
 export const guildsOf = (trade) => look().filter((guild) => guild.trade === trade);
 export const learningNow = () => look().filter((guild) => guild.how === "learning");
+// The pharaoh spent a week with the children, so they learn faster.
+export function schoolIsVisited(city) {
+  const school = learningNow().find((guild) => guild.city === city);
+  if (school) {
+    school.ready = Math.max(state.turn + 1, school.ready - 1);
+  }
+}
 export const grownIn = (city) => guildsIn(city).filter((guild) => guild.how !== "learning");
 export const crewOfGuild = (guild) => (state.cityCrews || []).find((crew) => crew.guild === guild.id);
 export const peopleIn = (guild) => crewOfGuild(guild)?.men ?? 0;

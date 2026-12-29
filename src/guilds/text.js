@@ -318,6 +318,24 @@ export const GUILD_NOTES = {
   },
 };
 
+// Said once, when a pharaoh is crowned.
+export const FIRST_WORDS = {
+  open: "Three of our cities have a guild, Pharaoh, where people teach their own children what they know. The builders are at Memphis, the spearmen are at Edfu, and the keepers of the dead are at Abydos. Everybody else farms, and they’ll do other work for you as well as farmers can. If you want another city to learn a trade, its children will need a teacher, and two years.",
+  asks: [
+    {
+      t: "What do the guilds need from us?",
+      text: "They need a share of what we have, Pharaoh, once a year, when the river rises. It’s stone for the builders, weapons for the spearmen and linen for the dead, and all of them need some grain. If we come up short one year they’ll complain, and they’ll manage. I wouldn’t let it happen twice.",
+    },
+    {
+      t: "Which trade would you begin with?",
+      text: "I’d begin with papyrus makers, Pharaoh, because the reeds cost us nothing, and I’ve never met a scribe who had enough to write on. Your general would tell you something else, and so would every priest you ask.",
+    },
+  ],
+  look: "I’ll look at them when I give my orders.",
+  lookAnswer:
+    "They have a stone of their own beside the orders, Pharaoh. I’d wait until we’ve seen a harvest before I opened a school. It costs a great deal at the beginning.",
+};
+
 export const SCENES = {
   teachAsks: [
     {

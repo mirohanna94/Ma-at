@@ -185,12 +185,14 @@ export function grainEaten() {
 }
 
 export function floodYield() {
-  return floodWithCanalMen({
-    low: 0.5 + 0.3 * state.dyke,
-    fair: 1,
-    good: 1.24,
-    over: 0.66 + 0.32 * state.dyke,
-  }[state.flood]);
+  return floodWithCanalMen(
+    {
+      low: 0.5 + 0.3 * state.dyke,
+      fair: 1,
+      good: 1.24,
+      over: 0.66 + 0.32 * state.dyke,
+    }[state.flood],
+  );
 }
 
 // What each farming area will bring in.

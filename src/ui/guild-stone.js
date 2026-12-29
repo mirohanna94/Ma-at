@@ -85,6 +85,7 @@ export function showGuilds(redrawStones) {
   }
   byId("gutitle").textContent = WORDS.title;
   byId("guildsb").textContent = WORDS.button;
+  const { scrollTop } = byId("guilds"); // it would jump to the top otherwise
   byId("gulist").replaceChildren(
     line(WORDS.about, "about"),
     ...harboursNow(),
@@ -93,6 +94,7 @@ export function showGuilds(redrawStones) {
     ...scribesNow(),
     ...farmsNow(),
   );
+  byId("guilds").scrollTop = scrollTop;
 }
 
 export function setUpGuildStone() {

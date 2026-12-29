@@ -74,8 +74,7 @@ export function drink(lot, amount = 1) {
 export function pressWine(amount) {
   countCellar();
   state.wine += amount;
-  const luck =
-    wineLuck() + crewLevel("vines") * 0.45 + FLOOD_HELPS[state.flood] + random() * 1.3;
+  const luck = wineLuck() + crewLevel("vines") * 0.45 + FLOOD_HELPS[state.flood] + random() * 1.3;
   const q = luck < 0.75 ? PLAIN : luck < 1.75 ? GOOD : BEST;
   return addLot({
     left: amount,

@@ -113,7 +113,9 @@ function raiseCrews(tell) {
   CITIES.forEach((place, city) => {
     const own = state.cityCrews.filter((crew) => crew.city === city);
     // While one trade takes over from another, there are people of both.
-    const can = state.cities[city].dead ? 0 : Math.max(crewsItCanSend(city, own.length), grownIn(city).length);
+    const can = state.cities[city].dead
+      ? 0
+      : Math.max(crewsItCanSend(city, own.length), grownIn(city).length);
     for (let count = own.length; count < can; count++) {
       raiseCrew(city);
       tell?.("grown", city);

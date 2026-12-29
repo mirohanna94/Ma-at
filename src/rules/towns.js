@@ -1,14 +1,15 @@
-// Towns that learn. Once every two years the pharaoh chooses what Memphis's children learn, and the town becomes known
-// for it. Only Memphis so far. Nothing here does anything in a game that didn't start with beginTowns().
+// Towns that learned a craft before there were guilds. Only Memphis did, and only in games that were saved then: what its
+// children were learning is finished here, and it stays known for it. New games have guilds instead (src/guilds/). Nothing here does anything in a game that didn't start with beginTowns().
+import { schoolIsVisited } from "../guilds/guilds.js";
+import { guildsAreShown } from "../guilds/scenes.js";
 import { stoneSaved } from "../guilds/benefits.js";
 import { cityCrews, crewsOf, hasCrews } from "./city-crews.js";
 import { note, queueScene } from "./chronicle.js";
 import { peopleJoin } from "./deaths.js";
 import { state } from "./state.js";
-import { CHILDREN_QUESTION, OLDER_CHILDREN, TOWN_CRAFTS } from "../text/orders.js";
+import { OLDER_CHILDREN, TOWN_CRAFTS } from "../text/orders.js";
 
 const MEMPHIS = 1;
-const SEASONS_TO_LEARN = 6;
 const GRAIN_WHILE_LEARNING = 3;
 const NEW_PEOPLE = 60;
 const MOST_LEVEL = 2;
@@ -21,7 +22,7 @@ export function beginTowns() {
     site: { practice: 2, hands: 4, turn: 0 },
   };
   cityCrews();
-  askWhatToLearn();
+  queueScene({ kind: "guilds", ...guildsAreShown() });
 }
 
 export const memphisTown = () => (state.towns && !state.cities[MEMPHIS].dead ? state.towns.memphis : null);
@@ -44,32 +45,11 @@ export const deltaFarmers = () => (townLevel("farmers") ? 1.15 + 0.1 * townLevel
 
 // The pharaoh spent a week with the children, so they learn faster.
 export function townChildrenVisited(cityIndex) {
+  schoolIsVisited(cityIndex);
   const town = memphisTown();
   if (cityIndex === MEMPHIS && town && town.learning) {
     town.learning.left = Math.max(1, town.learning.left - 1);
   }
-}
-
-export function askWhatToLearn() {
-  const town = memphisTown();
-  const known = town.craft && TOWN_CRAFTS[town.craft].n;
-  const crafts = Object.keys(TOWN_CRAFTS);
-  queueScene({
-    kind: "learn",
-    who: "vizier",
-    mood: "calm",
-    text: known ? CHILDREN_QUESTION.again.replace("{craft}", known) : CHILDREN_QUESTION.first,
-    asks: [{ t: CHILDREN_QUESTION.cost, mood: "calm", text: CHILDREN_QUESTION.costAnswer }],
-    opts: crafts.map((craft) => ({
-      t: TOWN_CRAFTS[craft].learn,
-      sub: craft === town.craft ? "They’ll be better than their parents" : TOWN_CRAFTS[craft].learnSub,
-      f: () => {
-        town.learning = { craft, left: SEASONS_TO_LEARN };
-        note(TOWN_CRAFTS[craft].learning);
-        return { mood: "pleased", text: CHILDREN_QUESTION.chosen };
-      },
-    })),
-  });
 }
 
 // Runs while the old season is still being settled, before the new one begins.
@@ -101,14 +81,6 @@ export function townsPassSeason() {
     town.learning = null;
     peopleJoin(NEW_PEOPLE);
     note(TOWN_CRAFTS[craft][same ? "better" : "grown"], "good");
-  }
-}
-
-// At the start of a flood nobody can farm, so that is when children start to learn.
-export function childrenReadyToLearn() {
-  const town = memphisTown();
-  if (town && state.season === 0 && !town.learning && !state.q.some((scene) => scene.kind === "learn")) {
-    askWhatToLearn();
   }
 }
 

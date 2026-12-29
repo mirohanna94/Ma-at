@@ -143,7 +143,8 @@ export function feedTheFurnaces(yes) {
   woods().burn = yes ? 1 : 0;
 }
 // How many crews there is enough wood for.
-export const furnacesFed = () => (furnacesBurnIt() ? Math.floor((state.acacia || 0) / furnaceBurns(BURNS)) : 0);
+export const furnacesFed = () =>
+  furnacesBurnIt() ? Math.floor((state.acacia || 0) / furnaceBurns(BURNS)) : 0;
 export function burnForOneCrew() {
   state.acacia = Math.round((state.acacia - furnaceBurns(BURNS)) * 10) / 10;
 }

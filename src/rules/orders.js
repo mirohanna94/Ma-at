@@ -33,7 +33,17 @@ import {
 import { ADVISER_LINES, CREWS_WENT_HOME, ESTIMATES, NO_BUILDERS } from "../text/orders.js";
 import { WORKPLACES } from "../text/places.js";
 
-export const CREW_PLACES = ["site", "quarry", "old", "canals", "vines", "barracks", "border", "mine", "copper"];
+export const CREW_PLACES = [
+  "site",
+  "quarry",
+  "old",
+  "canals",
+  "vines",
+  "barracks",
+  "border",
+  "mine",
+  "copper",
+];
 
 // What farmers do in the season when their fields are under water, in hundreds. The rest stay at home.
 const FLOOD_WORK = [

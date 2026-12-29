@@ -4,7 +4,7 @@ import { GUILD_PEOPLE } from "./people-text.js";
 import { give, goldFor } from "./supplies.js";
 import { closeGuild, stopLeaving } from "./keeping.js";
 import { knowsAlready, masterWaits } from "./teaching.js";
-import { GUILDS, SCENES } from "./text.js";
+import { FIRST_WORDS, GUILDS, SCENES } from "./text.js";
 import { tradeFor } from "./trades.js";
 import { cityName, crewsFeel, foremanOf } from "../rules/city-crews.js";
 import { doDeed } from "../rules/feelings.js";
@@ -67,6 +67,16 @@ export function schoolOpens(guild) {
     calmAsks(SCENES.teachAsks),
   );
 }
+
+// What the pharaoh is told about the guilds that there are already.
+export const guildsAreShown = () =>
+  says(
+    "vizier",
+    "calm",
+    FIRST_WORDS.open,
+    [{ t: FIRST_WORDS.look, f: () => says("vizier", "pleased", FIRST_WORDS.lookAnswer) }],
+    calmAsks(FIRST_WORDS.asks),
+  );
 
 export function theyAreGrown(guild, older) {
   const who = masterOf(guild);
