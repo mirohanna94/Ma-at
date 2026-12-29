@@ -3,6 +3,7 @@
 // After a child dies, it's too soon to speak of another one for two seasons. After that the pharaoh can suggest the trip, or
 // the great wife asks for it. What is prayed for shows where the two of them stand, and what is said once the pharaoh has
 // gone is always true. Nothing that is given or promised changes how likely a child is.
+import { cannotHaveChild, rulesAlone, secondIsHere } from "../marriage/store.js";
 import { note, queueScene, shiftLoyalty } from "../rules/chronicle.js";
 import { addLove, heirsAlive } from "../rules/family.js";
 import { doDeed } from "../rules/feelings.js";
@@ -66,6 +67,9 @@ function about(trip) {
 }
 
 const canHaveMore = () =>
+  !cannotHaveChild() &&
+  !secondIsHere() &&
+  !rulesAlone() &&
   !state.due &&
   state.king.age < 56 &&
   state.kids.filter((child) => child.at !== "dead").length < MOST_CHILDREN;

@@ -17,6 +17,10 @@ import { heldCity, marching } from "../invasion/enemies.js";
 import { takeBackOption } from "../invasion/lost-city.js";
 import { callBattle } from "../rules/battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
+import { herHeirOptions } from "../marriage/her-reign.js";
+import { mendingOptions } from "../marriage/hurt.js";
+import { cannotHaveChild, rulesAlone } from "../marriage/store.js";
+import { noChildOptions } from "../marriage/again.js";
 import { spyReport } from "../rules/cities.js";
 import { visitDoctor } from "../rules/doctor.js";
 import { FACTION_LEADER, FACTIONS } from "../rules/factions.js";
@@ -61,8 +65,9 @@ export function factionAsks(faction) {
           "He told me that he was asking on behalf of the god as well, and I didn’t know what to answer to that.",
         army: "He was very polite about it, which isn’t like him, and I’ve been uneasy about it since he left.",
         gov: "He’s been sitting outside my door for eleven days, and he’s brought a cushion with him, so I don’t think that he means to go home.",
-        family:
-          "She said to tell you that she is asking as a wife, and if that wasn’t enough, then that she is asking as a queen.",
+        family: rulesAlone()
+          ? "He said to tell you that he’s asking as your brother, and that he’ll sit on the stairs until you’ve got time, and he’s brought his bow to mend."
+          : "She said to tell you that she is asking as a wife, and if that wasn’t enough, then that she is asking as a queen.",
       }[faction],
     opts: [
       {
@@ -482,8 +487,9 @@ function talkWith(who, evening) {
     const heirs = heirsAlive();
     const heirName = state.heir == null ? "" : state.kids[state.heir].n;
     if (!children.length && !children2.length) {
-      answer.text =
-        "It’s very quiet in here now, isn’t it? I used to long for it to be quiet, and now I leave the shutters open so that I can hear the ducks.";
+      answer.text = cannotHaveChild()
+        ? "It’s very quiet in here, isn’t it? I leave the shutters open in the evening so that I can hear the ducks. Sit down. You’ve got that look that you have when somebody’s been counting things at you."
+        : "It’s very quiet in here now, isn’t it? I used to long for it to be quiet, and now I leave the shutters open so that I can hear the ducks.";
     }
     answer.opts = [
       ...(children.length
@@ -615,7 +621,12 @@ function talkWith(who, evening) {
           };
         },
       },
-      ...(state.king.f && !state.due && state.king.age < 56 && state.kids.length < 5 && !state.TK.baby
+      ...(state.king.f &&
+      !cannotHaveChild() &&
+      !state.due &&
+      state.king.age < 56 &&
+      state.kids.length < 5 &&
+      !state.TK.baby
         ? [
             {
               t: "We could have another child.",
@@ -639,6 +650,9 @@ function talkWith(who, evening) {
             },
           ]
         : []),
+      ...noChildOptions(),
+      ...herHeirOptions(),
+      ...mendingOptions(),
       ...edfuOptions(),
       {
         t: "Is there anyone in this house I should fear?",
