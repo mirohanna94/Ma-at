@@ -116,10 +116,13 @@ for (const thing of things) {
   for (const index of forms.keys()) {
     const name = join(folder, `${id}-${index + 1}`);
     try {
-      const { kind, seconds } = await tab.evaluate(([thing, form]) => film.begin(thing, form), [id, index]);
+      const { kind, seconds, rate } = await tab.evaluate(
+        ([thing, form]) => film.begin(thing, form),
+        [id, index],
+      );
       await (stills
         ? picture(0).then((shot) => writeFile(name + ".jpg", shot))
-        : filmForm(name, { ...PACE[kind], ...(seconds && { seconds }) }));
+        : filmForm(name, { ...PACE[kind], ...(seconds && { seconds }), ...(rate && { rate }) }));
     } catch (error) {
       failures++;
       console.log(`  ${id} ${index + 1} FAILED: ${error.message.slice(0, 300)}`);

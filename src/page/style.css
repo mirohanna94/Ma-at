@@ -4743,3 +4743,49 @@ canvas.signs {
     line-height: 38px;
   }
 }
+
+/* While a city is raided: closer to the fights, or on with the game. */
+#raidbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 6px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  z-index: 3;
+}
+.raided :is(#foot, #turn, #tags, #more) {
+  visibility: hidden;
+}
+.raided :is(#foot, #turn, #tags, #more) * {
+  visibility: hidden;
+}
+#raidbar[hidden],
+#raidbar [hidden] {
+  display: none;
+}
+#raidhint {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  color: #fff6df;
+  text-shadow:
+    0 1px 4px #2b1706,
+    0 0 2px #2b1706;
+}
+#raidbar button {
+  min-height: 44px;
+  padding: 6px 18px;
+  border-radius: 22px;
+  font-size: 16px;
+  background: var(--night);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 2px 8px #2b170640;
+}

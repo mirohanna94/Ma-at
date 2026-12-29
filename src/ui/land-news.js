@@ -9,7 +9,7 @@ import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
 import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
-import { beginRaid, endRaid, raid, RAID_LASTS } from "../movement/raid-clock.js";
+import { beginRaid, endRaid, raid } from "../movement/raid-clock.js";
 import { carversYard } from "../movement/statue-carvers.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
@@ -18,6 +18,7 @@ import { CITIES } from "../text/cities.js";
 import { RAID } from "../text/upkeep.js";
 import { farView } from "./far-view.js";
 import { refreshHud } from "./hud.js";
+import { showRaidPart, untilRaidIsOver } from "./raid-view.js";
 
 const MOST_LABELS = 3;
 const LOOK_TIME = 2600;
@@ -107,7 +108,7 @@ function glideTo({ x, z }, share = 1) {
   };
 }
 
-function untilTapped(time, isOver = () => false) {
+function untilTapped(time) {
   return new Promise((done) => {
     const finish = (event) => {
       if (event) {
@@ -115,12 +116,10 @@ function untilTapped(time, isOver = () => false) {
         event.stopPropagation();
       }
       clearTimeout(timer);
-      clearInterval(looking);
       removeEventListener("pointerdown", finish, true);
       done();
     };
     const timer = setTimeout(() => finish(), time);
-    const looking = setInterval(() => isOver() && finish(), 100);
     setTimeout(() => addEventListener("pointerdown", finish, true), 300);
   });
 }
@@ -152,27 +151,11 @@ async function hearTowns(towns) {
 const spotOf = ({ carvers, grove, wood }) =>
   carvers !== undefined ? carversYard(carvers) : grove === undefined ? woodSpot(wood) : groveSpot(grove);
 
-// How far away the view is, and how low, for each part of a raid. It comes in close for the fight.
-export const RAID_WIDE = { d: 21, el: 0.66 };
-const CLOSE = { d: 9.6, el: 0.46 };
-export const RAID_VIEWS = {
-  coming: { d: 19, el: 0.52 },
-  comescharge: { d: 17, el: 0.5 },
-  comesarrows: { d: 17, el: 0.5 },
-  comeswall: { d: 16, el: 0.5 },
-  clash: CLOSE,
-  lastMan: { d: 8.6, el: 0.42 },
-  backToBack: { d: 8.6, el: 0.42 },
-  rout: { d: 11, el: 0.46 },
-};
-// A phone held upright sees less to the sides, so it has to stand further back.
-const NARROW = 1.45;
-
 // The view goes to the city that is being lost, and stays until it has come down. A few words say who is who.
 async function watchRaid(city) {
   clearLandNews();
   const { x, z } = cityModels[city];
-  const { el } = viewGoal;
+  const { el, az } = viewGoal;
   const goBack = glideTo({ x, z: z + 1 });
   const names = { foe: enemyName(), city: CITIES[city].n };
   const tell = (what, where) => {
@@ -182,20 +165,15 @@ async function watchRaid(city) {
     }
     const words = RAID[what].replace("{foe}", names.foe).replace("{city}", names.city);
     const bad = ["coming", "breaking", "osiris"].includes(what);
-    addLabel(words[0].toUpperCase() + words.slice(1), where, bad, 0.1);
-    const narrow = screenWidth < screenHeight;
-    const look = RAID_VIEWS[what] ?? RAID_WIDE;
-    viewGoal.d = narrow ? Math.max(15, look.d * NARROW) * (look === RAID_WIDE ? 0.72 : 1) : look.d;
-    viewGoal.el = look.el;
-    // In the fight the view is on the fight. Afterwards it takes in the city, and leans towards Osiris.
-    viewGoal.z = where.z - 0.2 - riverZ(where.x) * 0.6;
-    viewGoal.x = RAID_VIEWS[what] || narrow ? where.x : x + (where.x - x) * 0.5;
+    if (words) {
+      addLabel(words[0].toUpperCase() + words.slice(1), where, bad, 0.1);
+    }
+    showRaidPart(what, where, { x, z });
   };
   beginRaid(city, x, tell);
-  // On a slow phone the raid plays slower than the clock, and should still be seen to the end.
-  await untilTapped(RAID_LASTS * 4000, () => raid.age >= RAID_LASTS);
+  await untilRaidIsOver();
   clearLandNews();
-  viewGoal.el = el;
+  Object.assign(viewGoal, { el, az });
   await goBack();
   // The enemy goes off with what they took, and it's only then that the city is called theirs.
   endRaid();

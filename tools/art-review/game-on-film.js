@@ -188,7 +188,7 @@ globalThis.film = {
         drawMap(form, 0, 0.05);
       }
     });
-    return { kind: "map", seconds: form.seconds };
+    return { kind: "map", seconds: form.seconds, rate: form.rate };
   },
   // The shadows on the map are only drawn every second time, because they take as long as all the rest.
   // `part` goes from 0 to 1. The camera ends where it began, so the clip can go round and round.

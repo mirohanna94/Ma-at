@@ -100,6 +100,69 @@ const KEYS = {
     [0.19, 0.44, -0.06],
     [0.2, 0.9, -0.3],
   ),
+  // Whatever comes down is caught over the head.
+  raised: key(
+    [0.29, -0.02],
+    -0.08,
+    0.2,
+    -0.3,
+    [-0.1, 0.12, 0.09, -0.16],
+    [-0.02, 0.8, 0.13],
+    [0.15, 0.74, 0.1],
+    [-1, 0.18, 0.2],
+  ),
+  // Knocks a thrust out of the way with the shield, or with whatever is in the hand.
+  aside: key(
+    [0.32, 0.02],
+    0.1,
+    0.75,
+    -0.05,
+    [-0.1, 0.16, 0.08, -0.12],
+    [0.13, 0.5, 0.27],
+    [0.2, 0.56, 0.12],
+    [-0.75, 0.6, 0.3],
+  ),
+  leansBack: key(
+    [0.32, -0.13],
+    -0.4,
+    -0.25,
+    0.15,
+    [-0.08, 0.18, 0.1, -0.24],
+    [-0.22, 0.52, 0.1],
+    [0.24, 0.56, -0.08],
+    [0.4, 0.8, -0.4],
+  ),
+  // Chest to chest, with a fist in the other one's clothes.
+  grips: key(
+    [0.31, 0.05],
+    0.34,
+    0.3,
+    -0.15,
+    [-0.09, 0.14, 0.09, -0.26],
+    [-0.08, 0.62, 0.27],
+    [0.13, 0.55, 0.22],
+    [0.45, 0.85, -0.2],
+  ),
+  heaves: key(
+    [0.27, 0.02],
+    0.16,
+    -0.4,
+    -0.2,
+    [-0.1, 0.2, 0.09, -0.2],
+    [-0.1, 0.54, 0.26],
+    [0.12, 0.66, 0.22],
+    [0.6, 0.75, -0.1],
+  ),
+  leap: key(
+    [0.42, 0.02],
+    0.3,
+    0.15,
+    -0.25,
+    [-0.07, 0.24, 0.08, -0.16],
+    [-0.2, 0.68, 0.14],
+    [0.2, 0.74, 0.1],
+    [0.3, 0.9, -0.1],
+  ),
   low: key(
     [0.23, -0.02],
     0.36,
@@ -275,6 +338,15 @@ const BLOWS = {
     [0.6, "thrust"],
     [1, "ready"],
   ],
+  grapple: [
+    [0, "ready"],
+    [0.18, "grips"],
+    [0.36, "heaves"],
+    [0.52, "grips"],
+    [0.68, "heaves"],
+    [0.82, "shove"],
+    [1, "ready"],
+  ],
   ram: [
     [0, "ready"],
     [0.28, "low"],
@@ -284,10 +356,32 @@ const BLOWS = {
   ],
 };
 const ANSWERS = {
-  block: [
+  raises: [
     [0, "ready"],
-    [0.36, "block"],
-    [0.6, "block"],
+    [0.36, "raised"],
+    [0.6, "raised"],
+    [1, "ready"],
+  ],
+  aside: [
+    [0, "ready"],
+    [0.3, "block"],
+    [LANDS + 0.02, "aside"],
+    [0.66, "aside"],
+    [1, "ready"],
+  ],
+  leansBack: [
+    [0, "ready"],
+    [LANDS - 0.04, "leansBack"],
+    [0.6, "leansBack"],
+    [1, "ready"],
+  ],
+  grapple: [
+    [0, "ready"],
+    [0.18, "heaves"],
+    [0.36, "grips"],
+    [0.52, "heaves"],
+    [0.68, "grips"],
+    [0.86, "reel"],
     [1, "ready"],
   ],
   duck: [
@@ -316,6 +410,10 @@ export const cheers = (time, weapon, shield) =>
 // Beats on the shield with the weapon.
 export const beatsShield = (time, weapon, shield) =>
   between("ready", "hail", Math.max(0, Math.sin(time * 9)) ** 0.5, weapon, shield);
+
+// In the air between two roofs.
+export const leaping = (share, weapon, shield) =>
+  between("low", "leap", Math.sin(Math.PI * Math.min(1, share * 1.1)) ** 0.6, weapon, shield);
 
 // Runs at somebody with the weapon up.
 export function charging(phase, weapon, shield, high = true) {

@@ -8,7 +8,7 @@ import { osirisModel } from "../../src/art/osiris-statue.js";
 import { SANDSTONE } from "../../src/art/palette.js";
 import { beginRaid, raid, RAID_LASTS } from "../../src/movement/raid-clock.js";
 import { state } from "../../src/rules/state.js";
-import { RAID_VIEWS, RAID_WIDE } from "../../src/ui/land-news.js";
+import { RAID_VIEWS, RAID_WIDE } from "../../src/ui/raid-view.js";
 import { ABYDOS, enemiesWreck } from "../../src/rules/upkeep.js";
 import { CITIES } from "../../src/text/cities.js";
 import { frontOf, growCity } from "./grown-city.js";
@@ -110,8 +110,15 @@ const ENDS = [
 const END_OF = { wst: 0, edf: 1, ele: 2, mem: 0, her: 1, hrm: 2, sai: 1, abd: 0, bub: 2 };
 const SLOWED = 2.5; // the seconds that the two slowed-down moments add
 
+// What stands on a roof is seen a little further back than the ground below it, as goTo in raid-view.js has it.
+const seenFrom = ({ x, z, y = 0 }, { d, el, back = 0 }) => ({ d, el, x, z: z - 0.2 - back - y * 0.8 });
+const ONE_FIGHT = { d: 5.4, el: 0.42, back: 0.35 };
+const ONE_ON_A_ROOF = { d: 6.8, el: 0.42, back: 0.35 }; // the two may stand on roofs of different heights
+const CLOSE_FROM = 8; // the seconds before the close-ups begin, when the pairs have spread out
+const CLOSE_LASTS = 9;
+
 const raids = CITIES.map((city, index) => {
-  // The picture goes with what is happening, as watchRaid in src/ui/land-news.js does: close in for the fight.
+  // The picture goes with what is happening, as showRaidPart in src/ui/raid-view.js does: close in for the fight.
   const view = {};
   let goal = {};
   const lose = () => {
@@ -121,48 +128,97 @@ const raids = CITIES.map((city, index) => {
     loseCity(index);
   };
   const end = END_OF[city.id];
+  const begin = (tell) => {
+    state.q = [];
+    beginRaid(index, cityModels[index].x, tell);
+    raid.seed = end + 3 * index;
+  };
+  const untold = () => {
+    lose();
+    // The map shows it whole until somebody has come and told the pharaoh.
+    state.q = [{ look: { raid: index } }];
+  };
+  // The close-ups go from one pair to another, first one on a roof and then one in the street, while each still fights.
+  let watched = null;
+  let seen = [];
+  let sinceCut = 0;
+  const watch = () => {
+    sinceCut += 1;
+    const left = (fight) => fight.to - raid.age;
+    if (watched && left(watched) > 0 && sinceCut < 60) {
+      return;
+    }
+    const wantsRoof = !watched?.y;
+    const worth = (fight) => left(fight) + (!!fight.y === wantsRoof ? 100 : 0);
+    const [next] = raid.fights
+      .filter((fight) => !seen.includes(fight) && raid.age > fight.from && left(fight) > 1)
+      .sort((one, other) => worth(other) - worth(one));
+    if (next) {
+      watched = next;
+      seen.push(next);
+      sinceCut = 0;
+      goal = seenFrom(next, next.y ? ONE_ON_A_ROOF : ONE_FIGHT);
+    }
+  };
+  const follow = () => {
+    for (const part in goal) {
+      view[part] += (goal[part] - view[part]) * 0.16;
+    }
+    return [view.x, view.z];
+  };
+  // The camera glides to wherever `goal` is. `look` may move the goal first.
+  const moving = (form, look) => ({
+    follows: true,
+    at() {
+      look?.();
+      return follow();
+    },
+    get d() {
+      return view.d;
+    },
+    get el() {
+      return view.el;
+    },
+    az: 0.05,
+    set: untold,
+    ...form,
+  });
   return {
     id: "raid-" + city.id,
     group: "raids",
     name: `The raid on ${city.n}`,
     note: `${NOT_YET} ${ENDS[end]}`,
     forms: [
-      {
+      moving({
         name: "From start to finish",
         seconds: RAID_LASTS + SLOWED,
-        follows: true,
-        at() {
-          for (const part in goal) {
-            view[part] += (goal[part] - view[part]) * 0.16;
-          }
-          return [view.x, view.z];
-        },
-        get d() {
-          return view.d;
-        },
-        get el() {
-          return view.el;
-        },
-        az: 0.05,
-        set() {
-          lose();
-          // The map shows it whole until somebody has come and told the pharaoh.
-          state.q = [{ look: { raid: index } }];
-        },
-        then() {
-          const { x } = cityModels[index];
-          state.q = [];
-          beginRaid(index, x, (what, where) => {
+        then: () =>
+          begin((what, where) => {
             if (what) {
+              const { x } = cityModels[index];
               const look = RAID_VIEWS[what] ?? RAID_WIDE;
-              const close = what in RAID_VIEWS;
-              goal = { ...look, x: close ? where.x : x + (where.x - x) * 0.5, z: where.z - 0.2 };
+              goal =
+                what in RAID_VIEWS
+                  ? seenFrom(where, look)
+                  : { ...look, x: x + (where.x - x) * 0.5, z: where.z - 0.2 };
             }
-          });
-          raid.seed = end + 3 * index;
-        },
+          }),
         wait: 0,
-      },
+      }),
+      moving(
+        {
+          name: "Man against man",
+          seconds: CLOSE_LASTS,
+          rate: 20,
+          then() {
+            watched = null;
+            seen = [];
+            begin(null);
+          },
+          wait: CLOSE_FROM,
+        },
+        watch,
+      ),
       {
         name: "What is left",
         set: lose,

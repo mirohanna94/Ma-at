@@ -19,6 +19,7 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { drawBattle, drawDust, floorOf } from "./battle/battle.js";
 import { IMPACT, planBattle } from "./battle/battle-plan.js";
+import { heightsOf, placesToFight } from "./battle/rooftops.js";
 import { runaway } from "./battle/runaways.js";
 import { shakeView } from "./camera.js";
 import { drawAt } from "./land-people.js";
@@ -124,8 +125,23 @@ function battleNow(model, side, city) {
   const foe = state.invasion?.foe;
   const name = [city, side, foe, raid.seed, model.x, model.z].join();
   if (battle?.name !== name) {
-    const places = posts(model, !!state.cities[city].statue);
-    battle = { name, ...planBattle({ seed: raid.seed, foe, posts: places }) };
+    const hasGod = !!state.cities[city].statue;
+    const roofAt = heightsOf(model.fall?.from ?? model.walls.geometry.attributes.position.array);
+    // The same city gives other places each time.
+    const places = placesToFight(roofAt, 8, (i) => unevenness(raid.seed + i, 5.7)).map(
+      ({ x, z, levels }) => ({
+        u: side * x - LINE,
+        v: z - frontZ(0),
+        levels: side > 0 ? levels : [...levels].reverse(),
+      }),
+    );
+    // Nobody falls onto the golden god.
+    const blocked = ({ u }) => hasGod && Math.abs(side * (u + LINE) - 1.25) < 0.55;
+    battle = {
+      name,
+      roofAt: (x, z) => roofAt(x - model.x, z - model.z),
+      ...planBattle({ seed: raid.seed, foe, posts: posts(model, hasGod), places, blocked }),
+    };
   }
   return battle;
 }
@@ -307,19 +323,28 @@ export function animateRaid(seconds, time) {
   const atAbydos = city === ABYDOS;
   const plan = battleNow(model, side, city);
   const floor = floorOf(side, x + side * LINE, frontZ(z));
+  if (!raid.fights.length) {
+    raid.fights = plan.duels.map(({ spot, from, to, levels }) => {
+      const [fightX, fightZ] = floor.at(spot);
+      return {
+        x: fightX,
+        z: fightZ,
+        y: levels ? Math.max(...levels) : 0,
+        from: from + (levels ? 0 : 0.8),
+        to: to + 0.5,
+      };
+    });
+  }
   sendAway(null);
   if (raid.city >= 0) {
     happens(plan, floor, model, age, atAbydos);
   }
   const gate = floor.from({ x, z: z + HALF_DEPTH });
-  drawBattle(
-    plan,
-    floor,
-    gate,
-    age,
-    (u) => bank(floor, u),
-    (one, from, when) => breakThings(model, side, floor, age, time)(one, from, when),
-  );
+  drawBattle(plan, floor, gate, age, {
+    bankAt: (u) => bank(floor, u),
+    atWork: breakThings(model, side, floor, age, time),
+    roofAt: plan.roofAt,
+  });
   if (atAbydos) {
     dressedAs(plan.army.costume, () => pullOsirisDown(age, time));
   }
@@ -361,6 +386,10 @@ function happens(plan, floor, model, age, atAbydos) {
   tell(0.02, "coming", at(1.6));
   tell(SEEN + 1.2, "comes" + plan.army.comes, at(1.4));
   tell(IMPACT - 0.5, "clash", at(0.6));
+  tell(IMPACT + 1.9, "pairs", at(-0.2, -0.6));
+  for (const { at: moment, spot, levels } of plan.close) {
+    tell(moment, levels ? "roofs" : "duel", { ...at(spot.u, spot.v), y: levels ? Math.max(...levels) : 0 });
+  }
   tell(OVER - 2.6, plan.ending, at(0.5));
   tell(OVER + 0.7, "breaking", { x, z });
   tell(OVER + 3.4, null);
