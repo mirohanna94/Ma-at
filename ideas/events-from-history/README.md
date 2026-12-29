@@ -1,8 +1,10 @@
 # Events from history
 
-**Status:** proposed. None of the 63 has been reviewed yet.
+**Status:** proposed. None of the first 63 has been reviewed yet.
 
-`events.json` holds the same 63 as data, with their sources. New ones go here first. "Two baskets" and numbers 49 to 63
+**There are 60 more, numbers 64 to 123, in [sixty-more.md](sixty-more.md).** They’re for sailing, cities and court, and each has the passage it rests on.
+
+`events.json` holds all 123 as data, with their sources. New ones go here first. "Two baskets" and numbers 49 to 63
 were checked against full translations. The other 47 rest mostly on museum pages, articles and summaries. Modern
 translations are in copyright, so use our own wording.
 
