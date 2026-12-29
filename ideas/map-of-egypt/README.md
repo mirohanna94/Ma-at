@@ -1,6 +1,6 @@
 # The map of Egypt
 
-**Status:** asked for by Yousef on 2026-12-28. Built on a branch, waiting for a verdict.
+**Status:** asked for by Yousef on 2026-12-28, and in the game since 2026-12-29 with Yousef's yes.
 
 ![Before and after](before-and-after.jpg)
 

@@ -1,13 +1,13 @@
 # Growing up
 
-**Status:** the first version is in the game since 2026-12-28, with Yousef's yes. A shorter one waits for a verdict.
+**Status:** in the game since 2026-12-28, and in its shorter version since 2026-12-29, both with Yousef's yes.
 
 What Yousef asked for: the game starts with you as the son of a pharaoh, and that is the tutorial for the basic mechanics. At the
 end of it your father teaches you senet. Then he dies, and your reign begins when you're 18. After hearing how it plays, Yousef
 asked for a randomized time jump after the senet game (2026-12-28), so the age at which you're crowned now changes from game to game. They
 set the jump at 4 to 12 years.
 
-## The shorter version (2026-12-28, waiting for a verdict)
+## The shorter version (2026-12-28, in the game)
 
 Yousef asked for a more fluid tutorial, and said about the first one that it "just felt long". So it was cut to about half:
 
@@ -46,7 +46,7 @@ throne.
 - **It isn't saved half way.** An older saved game is safe until the new reign has begun.
 - **All the words** are in `src/text/childhood.js`.
 
-## The first season of the reign (2026-12-29, waiting for a verdict)
+## The first season of the reign (2026-12-29, in the game)
 
 Yousef said that it may be too much to start with so many workers to place, and that in the first season it should be "do this", which
 you accept or turn down. So once you've sworn your oath and chosen what to build, the vizier comes with one finished plan and his
