@@ -1,4 +1,5 @@
-// The people's bodies: skinned shapes in three sizes of detail, bent on the graphics card.
+// The people's bodies, hair and clothes: shapes in three sizes of detail, bent on the graphics card. What each person
+// wears comes from src/movement/looks.js. Everything on one person bends with the same bones.
 // Everybody drawn is one row of a picture that holds how each of their bones is turned and where it is.
 // The shapes come from ideas/serious-workers/make-people. The soldiers of the raid are made from the same body.
 import {
@@ -28,7 +29,7 @@ const LEVELS = 3;
 const LINEN = "#f3ead6";
 
 export const bodies = {}; // the joints and hands of a man and of a child, in metres
-const kinds = {}; // for each way of wearing hair, one mesh for every level of detail
+const parts = {}; // for each body, way of wearing hair and piece of clothing, one mesh for every level of detail
 let rowsUsed = 0;
 
 const rows = new Float32Array(NUMBERS_IN_A_ROW * MOST_BODIES);
@@ -49,18 +50,26 @@ const shared = {
 };
 
 const BEND = `
-  attribute vec4 bones, holds, paint, person, tone;
-  attribute vec3 opened;
+  attribute vec4 bones, holds, paint, person, tone, looks, opened;
   uniform highp sampler2D peopleRows;
   varying vec4 vPaint;
   varying vec4 vTone;
   varying vec2 vPicture;
   varying float vLinen;
+  varying float vStyle;
+  varying vec3 vStands;
   vec3 turned(vec4 turn, vec3 at) {
     return at + 2.0 * cross(turn.xyz, cross(turn.xyz, at) + turn.w * at);
   }
   void bendBody(inout vec3 place, inout vec3 facing) {
-    place += opened * OPEN_REACH * (place.x > 0.0 ? person.y : person.z);
+    place += opened.xyz * OPEN_REACH * (place.x > 0.0 ? person.y : person.z);
+    // Stout people reach further out everywhere, their clothes too, and thin people less far.
+    place += facing * abs(opened.w) * looks.x * 0.075;
+    // Skin under the clothes is pulled in. The arms never are.
+    if (opened.w > 0.0) {
+      place -= facing * 0.03 * smoothstep(looks.y, looks.y + 0.03, place.y) *
+        (1.0 - smoothstep(looks.z - 0.03, looks.z, place.y));
+    }
     vec3 newPlace = vec3(0.0);
     vec3 newFacing = vec3(0.0);
     float all = 0.0;
@@ -78,7 +87,9 @@ const BEND = `
     facing = normalize(newFacing);
   }`;
 
-// What each part is made of, as the shapes give it: 0 skin, 1 linen, 2 a painted belt, 3 hair, 4 eyes, 5 leather.
+// What each part is made of, as the shapes give it: 0 skin, 1 linen, 2 a painted belt, 3 hair, 4 eyes, 5 leather, 6 a collar
+// of beads. `vStyle` is for skin 1 with a stubbly chin, 2 with a shaved head, 4 with grey hair, added up. For hair it is 1 with
+// curls and 0 with strands. For cloth it is the pattern, plus 4 for every step along the colours of it.
 const COLOUR = `
   {
     vec3 colour = vPaint.rgb;
@@ -86,17 +97,52 @@ const COLOUR = `
     if (madeOf == 0) {
       vec3 marks = texture2D(peopleMarks, vPicture).rgb;
       colour = vTone.rgb * texture2D(peopleSkin, vPicture).rgb / 0.8;
-      colour = mix(colour, vec3(0.028, 0.020, 0.016), marks.r * 0.93);
+      float style = floor(vStyle + 0.5);
+      bool grey = style > 3.5;
+      style = mod(style, 4.0);
+      vec3 hair = grey ? vec3(0.42, 0.40, 0.37) : vec3(0.028, 0.020, 0.016);
+      float shaved = style > 1.5 ? smoothstep(eyeHeight + 0.03, eyeHeight + 0.036, vStands.y) : 0.0;
+      shaved = style > 1.5 && vStands.z < 0.02 ? 1.0 : shaved;
+      colour = mix(colour, hair, marks.r * 0.93 * (1.0 - shaved * 0.88));
       colour = mix(colour, vec3(0.015, 0.012, 0.012), marks.g * 0.8);
+      colour = mix(colour, hair, mod(style, 2.0) * marks.b * 0.55);
       peopleRoughness = 0.62;
     } else if (madeOf == 1) {
       float folds = 0.955 + 0.045 * sin(vPicture.x * 96.0 + sin(vPicture.y * 3.0 + vTone.w * 9.0) * 2.0);
-      colour *= linen * folds * vLinen;
+      colour *= vTone.rgb * linen * folds * vLinen;
+      float pattern = mod(floor(vStyle + 0.5), 4.0);
+      float wanted = floor((vStyle + 0.5) / 4.0);
+      vec3 dye = wanted < 0.5 ? vec3(0.34, 0.06, 0.035) : wanted < 1.5 ? vec3(0.05, 0.10, 0.25)
+        : wanted < 2.5 ? vec3(0.04, 0.20, 0.17) : vec3(0.48, 0.26, 0.05);
+      float down = vPicture.y;
+      if (pattern > 2.5) {
+        // A net of beads over the linen.
+        vec2 net = vec2(vPicture.x * 18.0, down * 15.0);
+        vec2 lines = abs(fract(vec2(net.x + net.y, net.x - net.y)) - 0.5);
+        float beads = smoothstep(0.38, 0.44, max(lines.x, lines.y));
+        colour = mix(colour, dye, beads * step(0.06, down) * 0.85);
+      } else if (pattern > 1.5) {
+        colour = mix(colour, dye, step(0.72, fract(vPicture.x * 22.0)) * step(0.001, down) * 0.8);
+      } else if (pattern > 0.5) {
+        float hem = step(0.62, down) * step(fract(down * 11.0), 0.5);
+        colour = mix(colour, dye, hem * 0.85);
+      }
       colour = mix(colour, vec3(0.36, 0.26, 0.17), smoothstep(0.3, 1.0, vPicture.y) * 0.16);
     } else if (madeOf == 3) {
-      colour *= 0.85 + 0.35 * sin(vPicture.x * 340.0);
+      float rows = vPicture.y * 13.0;
+      float curls = 0.55 + 0.9 * abs(sin(vPicture.x * 75.0 + floor(rows) * 1.57)) * sin(fract(rows) * 3.1416);
+      float strands = 0.85 + 0.35 * sin(vPicture.x * 340.0);
+      colour = vTone.rgb * (vStyle > 0.5 ? curls : strands);
     } else if (madeOf == 4) {
       colour = vec3(0.05, 0.035, 0.03);
+    } else if (madeOf == 5) {
+      colour *= vTone.rgb;
+    } else if (madeOf == 6) {
+      float row = floor(vPicture.y * 5.0);
+      colour = row < 0.5 ? vec3(0.60, 0.36, 0.07) : row < 1.5 ? vec3(0.05, 0.12, 0.32)
+        : row < 2.5 ? vec3(0.42, 0.06, 0.04) : row < 3.5 ? vec3(0.72, 0.66, 0.52) : vec3(0.04, 0.28, 0.24);
+      colour *= 0.75 + 0.35 * abs(sin(vPicture.x * 150.0));
+      colour = mix(colour, vTone.rgb, vStyle);
     }
     diffuseColor.rgb = colour;
   }`;
@@ -117,7 +163,7 @@ function bodyLook(reach) {
       .replace(
         "#include <beginnormal_vertex>",
         `vec3 bentPlace = position; vec3 objectNormal = normal; bendBody(bentPlace, objectNormal);
-        vPaint = paint; vTone = tone; vPicture = uv; vLinen = person.w;`,
+        vPaint = paint; vTone = tone; vPicture = uv; vLinen = person.w; vStyle = looks.w; vStands = position;`,
       )
       .replace("#include <begin_vertex>", "vec3 transformed = bentPlace;");
     shader.fragmentShader = shader.fragmentShader
@@ -125,8 +171,10 @@ function bodyLook(reach) {
         "#include <common>",
         `#include <common>
         varying vec4 vPaint; varying vec4 vTone; varying vec2 vPicture; varying float vLinen;
+        varying float vStyle; varying vec3 vStands;
+        const float eyeHeight = EYE_HEIGHT;
         uniform sampler2D peopleSkin, peopleMarks; uniform vec3 linen;
-        float peopleRoughness = 0.9;`,
+        float peopleRoughness = 0.9;`.replace("EYE_HEIGHT", bodies.man.eye[1].toFixed(4)),
       )
       .replace("#include <color_fragment>", COLOUR)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor = peopleRoughness;");
@@ -180,12 +228,13 @@ export function buildBodies({ marks, shapes, shapesList, skin }) {
   const bytes = shapes.buffer.slice(shapes.byteOffset, shapes.byteOffset + shapes.byteLength);
   const look = bodyLook(shapesList.open);
   const shadow = shadowLook(shapesList.open);
-  for (const [name, { body, levels }] of Object.entries(shapesList.kinds)) {
-    kinds[name] = { body, levels: [] };
+  for (const [name, { covers, levels }] of Object.entries(shapesList.parts)) {
+    parts[name] = { covers, levels: [] };
     for (const level of levels) {
       const shape = readShape(bytes, level, shapesList);
       const person = eachPerson(shape, "person");
       const tone = eachPerson(shape, "tone");
+      const looks = eachPerson(shape, "looks");
       const mesh = new InstancedMesh(shape, look, MOST_BODIES);
       mesh.instanceMatrix.setUsage(DynamicDrawUsage);
       mesh.customDepthMaterial = shadow;
@@ -193,7 +242,7 @@ export function buildBodies({ marks, shapes, shapesList, skin }) {
       mesh.frustumCulled = false;
       mesh.count = 0;
       world.add(mesh);
-      kinds[name].levels.push({ mesh, person, tone });
+      parts[name].levels.push({ mesh, person, tone, looks });
     }
   }
   const loader = new TextureLoader();
@@ -201,28 +250,44 @@ export function buildBodies({ marks, shapes, shapesList, skin }) {
   loader.load(marks, (picture) => (shared.peopleMarks.value = picture));
 }
 
-export const bodyOf = (hair) => bodies[kinds[hair]?.body];
-export const bodyNameOf = (hair) => kinds[hair]?.body;
-
 export function startBodies() {
   rowsUsed = 0;
-  for (const name in kinds) {
-    for (const { mesh } of kinds[name].levels) {
+  for (const name in parts) {
+    for (const { mesh } of parts[name].levels) {
       mesh.count = 0;
     }
   }
 }
 
-// Adds one body. `turns` has x, y, z and w for each bone, and `places` where each joint is, in metres.
-export function addBody(hair, level, matrix, turns, places, joints, openLeft, openRight, tone, linen, seed) {
+function addPart(name, level, matrix, colour, linen, seed, open, build, low, high, style) {
+  const { mesh, person, tone, looks } = parts[name].levels[level];
+  const copy = mesh.count++;
+  mesh.setMatrixAt(copy, matrix);
+  person.setXYZW(copy, rowsUsed, open[1], open[0], linen);
+  tone.setXYZW(copy, colour.r, colour.g, colour.b, seed);
+  looks.setXYZW(copy, build, low, high, style);
+}
+
+// Adds one person. `look` says what they wear (src/movement/looks.js), and `skin` is their own colour. `turns` has x, y, z and
+// w for each bone, `places` where each joint is, in metres, and `open` how far each hand is open.
+export function addBody(look, detail, matrix, turns, places, joints, open, skin) {
   if (rowsUsed === MOST_BODIES) {
     return;
   }
-  const { mesh, person, tone: tones } = kinds[hair].levels[Math.min(level, LEVELS - 1)];
-  const copy = mesh.count++;
-  mesh.setMatrixAt(copy, matrix);
-  person.setXYZW(copy, rowsUsed, openLeft, openRight, linen);
-  tones.setXYZW(copy, tone.r, tone.g, tone.b, seed);
+  const level = Math.min(detail, LEVELS - 1);
+  const { body, build, linen, seed, style, wears } = look;
+  let [low, high] = [9, 9];
+  for (const { part } of wears) {
+    const { covers } = parts[part];
+    if (covers) {
+      low = Math.min(low, covers[0]);
+      high = high === 9 ? covers[1] : Math.max(high, covers[1]);
+    }
+  }
+  addPart(body, level, matrix, skin, linen, seed, open, build, low, high, style);
+  for (const { part, colour, style: pattern = 0 } of wears) {
+    addPart(part, level, matrix, colour, linen, seed, open, build, 9, 9, pattern);
+  }
   let at = rowsUsed * NUMBERS_IN_A_ROW;
   for (let bone = 0; bone < BONE_COUNT; bone++) {
     const x = turns[bone * 4];
@@ -253,13 +318,14 @@ function sendOnly(numbers, count) {
 }
 
 export function finishBodies() {
-  for (const name in kinds) {
-    for (const { mesh, person, tone } of kinds[name].levels) {
+  for (const name in parts) {
+    for (const { mesh, person, tone, looks } of parts[name].levels) {
       mesh.visible = mesh.count > 0;
       if (mesh.visible) {
         sendOnly(mesh.instanceMatrix, mesh.count);
         sendOnly(person, mesh.count);
         sendOnly(tone, mesh.count);
+        sendOnly(looks, mesh.count);
       }
     }
   }

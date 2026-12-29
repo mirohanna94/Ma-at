@@ -4,6 +4,7 @@ import { putThing } from "../art/river-life-models.js";
 import { unevenness } from "../map/land-spots.js";
 import { memorialSpot } from "../map/memorial-spots.js";
 import { isFresh, memorials, mournersAt } from "../rules/memorials.js";
+import { manLook, widowLook } from "./looks.js";
 import { speaksFrom } from "./jobs/job-tools.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawWalking, landShows, peopleShow, standingHeight } from "./river-people.js";
@@ -19,7 +20,7 @@ const PLACES = [
   { across: -0.42, away: 0.66, job: "bowedDown", child: 1 },
   { across: 0.46, away: 0.7, job: "wail" },
   { across: -0.2, away: 1.06, job: "wail" },
-  { across: 0.3, away: 1.1, job: "headDown", hair: "shaven" },
+  { across: 0.3, away: 1.1, job: "headDown", man: true },
   { across: -0.62, away: 1.12, job: "weep", child: 1 },
   { across: 0.68, away: 1.16, job: "dustOnHead" },
 ];
@@ -50,7 +51,7 @@ function wayTo(stone, spot, number) {
 // One more who comes from home with bread and beer, stays for a while, and goes back.
 function visitor(way, number, time) {
   const now = visitNow(way, time, { pace: PACE, stay: 30, home: 14, facing: -FACING_THE_STONE * 0.75 });
-  const look = { hair: "widow" };
+  const look = { look: widowLook(number) };
   if (now.doing === "going" || now.doing === "leaving") {
     const load = now.doing === "going" ? "breadBasket" : undefined;
     drawWalking(now.x, now.z, now.turn, now.walked, number, { ...look, load });
@@ -124,7 +125,10 @@ export function animateMourners(time) {
       // After a year nobody throws dust any more. They sit with him for a while.
       const job = fresh ? place.job : ["bowedDown", "headDown"][i % 2];
       const beat = time * OWN_PACE[job] + i * 7.3;
-      drawAtWork(x, z, turn, job, number + i, beat, { hair: place.hair ?? "widow", still: true });
+      drawAtWork(x, z, turn, job, number + i, beat, {
+        look: place.man ? manLook(number + i) : widowLook(number + i),
+        still: true,
+      });
       if (job === "dustOnHead") {
         dust(x, z, turn, beat, 0.62);
       }

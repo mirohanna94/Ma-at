@@ -13,7 +13,8 @@ import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { reachOfView, view } from "./camera.js";
-import { hairOf, PERSON_SIZE, sizeOf, townHair } from "./people.js";
+import { townLook, workerLook } from "./looks.js";
+import { PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
 import { drawStroke } from "./strokes.js";
@@ -28,15 +29,15 @@ export const inView = (x) => Math.abs(x - view.x) < reachOfView() + 2;
 
 let lift = 0.03;
 
-export function drawAt(x, z, turn, pose, number, raised = 0, hair = hairOf(number)) {
+export function drawAt(x, z, turn, pose, number, raised = 0, look = workerLook(number)) {
   stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)) + raised, z);
   stamp.rotation.set(0, turn, 0);
-  stamp.scale.setScalar(SIZE * sizeOf(hair) * (0.94 + unevenness(number, 1) * 0.1));
+  stamp.scale.setScalar(SIZE * look.size * (0.94 + unevenness(number, 1) * 0.1));
   stamp.updateMatrix();
-  drawPerson(stamp.matrix, pose, hair);
+  drawPerson(stamp.matrix, pose, look);
 }
 
-export function drawWalker(fromX, fromZ, toX, toZ, time, number, load, hair) {
+export function drawWalker(fromX, fromZ, toX, toZ, time, number, load, look) {
   const phase = time * 0.32 + number * 2.3;
   const travelled = (Math.sin(phase) + 1) / 2;
   const forward = Math.cos(phase);
@@ -48,7 +49,7 @@ export function drawWalker(fromX, fromZ, toX, toZ, time, number, load, hair) {
     forward > 0 ? load : undefined,
     time + number,
   );
-  drawAt(fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled, turn, pose, number, 0, hair);
+  drawAt(fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled, turn, pose, number, 0, look);
 }
 
 const STROLL = 0.45;
@@ -149,7 +150,7 @@ export function animateTownsfolk(time) {
           time,
           number,
           load,
-          load === "carriedStone" ? undefined : townHair(number),
+          load === "carriedStone" ? undefined : townLook(number),
         );
       } else {
         // By the water there is no room to go round the statues, so they turn back before them.
@@ -166,7 +167,7 @@ export function animateTownsfolk(time) {
           time * 0.7,
           number,
           load,
-          townHair(number),
+          townLook(number),
         );
       }
     }

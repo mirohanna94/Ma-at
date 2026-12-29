@@ -25,6 +25,7 @@ import {
   homeSpot,
   stepAlongRiver,
 } from "./crew-banners.js";
+import { soldierLook, workerLook } from "./looks.js";
 import { passFieldTime, workInField } from "./great-fields.js";
 import { turnBetween } from "./noticing.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
@@ -63,21 +64,14 @@ const WORK_AT_PLACE = {
 
 const TOOL_ON_THE_ROAD = { hoe: "hoe", maul: "maul", chisel: "mallet", sickle: "sickle", drill: "spear" };
 
-const HAIR_STYLES = ["shortHair", "bobbedHair", null, "shortHair", "headcloth", "bobbedHair", "shortHair"];
-
 const PACE_LENGTH = 0.42;
 const STRIDE = 0.093;
 const NEARBY = 2.5;
 const STROLL = 0.55;
 
-export function hairOf(number) {
-  return HAIR_STYLES[(number * 5 + Math.floor(number / 7)) % HAIR_STYLES.length];
-}
-
-// A woman is drawn a little smaller than a man. `townHair` is for the people of a town, where every other grown person is one.
-const WOMAN_SIZE = 0.93;
-export const sizeOf = (hair) => (hair === "longHair" || hair === "widow" ? WOMAN_SIZE : 1);
-export const townHair = (number) => ((number * 7) % 5 < 2 ? "longHair" : hairOf(number));
+const FOR_SOLDIERS = ["barracks", "border"];
+const lookFor = (place, number) =>
+  FOR_SOLDIERS.includes(place) ? soldierLook(number) : workerLook(number, place);
 
 // The same people do something else each month, from the flood to the harvest.
 const WATER = { carries: "waterYoke" };
@@ -369,7 +363,7 @@ export function animateWalkers(seconds, time) {
       stamp.rotation.set(0, facing, 0);
       stamp.scale.setScalar(size);
       stamp.updateMatrix();
-      drawPerson(stamp.matrix, pose, place === "barracks" ? "bobbedHair" : hairOf(walkerCount));
+      drawPerson(stamp.matrix, pose, lookFor(place, walkerCount));
     }
   }
   walkers.length = ordinary;
@@ -395,7 +389,7 @@ export function animateHeldPeople(time) {
       stamp.rotation.set(0, Math.sin(time * 3 + i) * 0.6, Math.sin(time * 10 + i) * 0.22);
       stamp.scale.setScalar(PERSON_SIZE);
       stamp.updateMatrix();
-      drawPerson(stamp.matrix, jobPose("stand", time), hairOf(i));
+      drawPerson(stamp.matrix, jobPose("stand", time), workerLook(i));
     }
   }
 }

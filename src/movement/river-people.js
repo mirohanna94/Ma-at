@@ -8,7 +8,8 @@ import { state } from "../rules/state.js";
 import { facingBarge, watchAmount, watchingPose } from "./barge-watchers.js";
 import { landShows, peopleShow } from "./camera.js";
 import { turnBetween } from "./noticing.js";
-import { hairOf, PERSON_SIZE, sizeOf } from "./people.js";
+import { childLook, womanLook, workerLook } from "./looks.js";
+import { PERSON_SIZE } from "./people.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
 import { drawPerson, drawThing, roomForMore } from "./skeleton.js";
 import { drawStroke } from "./strokes.js";
@@ -34,12 +35,21 @@ export function standingHeight(x, z) {
 // The top of the water, on the river and over the flooded fields.
 export const waterTop = () => (state.season === 0 ? Math.max(-0.1, floodWater.position.y + 0.02) : -0.1);
 
-function draw(x, y, z, turn, pose, number, child, hair) {
+function draw(x, y, z, turn, pose, number, child, look) {
   stamp.position.set(x, y, z);
   stamp.rotation.set(0, turn, 0);
-  stamp.scale.setScalar((child ? CHILD_SIZE : SIZE * sizeOf(hair)) * (0.94 + unevenness(number, 1) * 0.1));
+  stamp.scale.setScalar((child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1));
   stamp.updateMatrix();
-  drawPerson(stamp.matrix, pose, child ? "sidelock" : hair, child ? CHILD_HEAD : 1);
+  drawPerson(stamp.matrix, pose, look, child ? CHILD_HEAD : 1);
+}
+
+// Women on the farms winnowed the grain, and ground it into flour.
+const WOMENS_WORK = ["grind", "winnow"];
+function lookAtWork(job, number, child) {
+  if (child) {
+    return childLook(number);
+  }
+  return WOMENS_WORK.includes(job) && number % 4 ? womanLook(number) : workerLook(number);
 }
 
 // Somebody who works, sits or stands in one place. `beat` is where they are in the movement of their work, and `of` is what
@@ -52,7 +62,7 @@ export function drawAtWork(
   job,
   number,
   beat,
-  { y = standingHeight(x, z), child = false, of, hair = hairOf(number), still = false } = {},
+  { y = standingHeight(x, z), child = false, of, look = lookAtWork(job, number, child), still = false } = {},
 ) {
   if (!roomForMore()) {
     return;
@@ -77,7 +87,7 @@ export function drawAtWork(
   } else {
     drawStroke(job, beat, x, y, z, turn, SIZE, of);
   }
-  draw(x, y, z, facing, pose, number, child, hair);
+  draw(x, y, z, facing, pose, number, child, look);
 }
 
 // Somebody who has walked this far, and whose feet should keep time with the ground.
@@ -93,12 +103,12 @@ export function drawWalking(
     child = false,
     y = standingHeight(x, z),
     beat = walked * 6,
-    hair = hairOf(number),
+    look = child ? childLook(number) : workerLook(number),
   } = {},
 ) {
   if (roomForMore()) {
-    const size = child ? CHILD_SIZE : SIZE * sizeOf(hair);
-    draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child, hair);
+    const size = child ? CHILD_SIZE : SIZE * look.size;
+    draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child, look);
   }
 }
 
@@ -123,7 +133,14 @@ export function goBetween([fromX, fromZ], [toX, toZ], time, speed, rest, start =
 }
 
 // Somebody who carries things from one place to another and comes back for more.
-export function drawCarrier(from, to, number, time, load, { speed = 0.5, rest = 1.6, child = false } = {}) {
+export function drawCarrier(
+  from,
+  to,
+  number,
+  time,
+  load,
+  { speed = 0.5, rest = 1.6, child = false, look } = {},
+) {
   const at = goBetween(
     from,
     to,
@@ -134,8 +151,8 @@ export function drawCarrier(from, to, number, time, load, { speed = 0.5, rest = 
   );
   const loaded = at.back ? undefined : load;
   if (at.resting) {
-    drawAtWork(at.x, at.z, at.turn, at.back ? "talk" : "watch", number, time * 3, { child });
+    drawAtWork(at.x, at.z, at.turn, at.back ? "talk" : "watch", number, time * 3, { child, look });
   } else {
-    drawWalking(at.x, at.z, at.turn, at.walked, number, { load: loaded, child, beat: time * 3 });
+    drawWalking(at.x, at.z, at.turn, at.walked, number, { load: loaded, child, look, beat: time * 3 });
   }
 }

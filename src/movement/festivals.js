@@ -7,7 +7,7 @@ import { riverZ } from "../map/geography.js";
 import { fieldEdge } from "../map/river-shape.js";
 import { state } from "../rules/state.js";
 import { barge } from "./boats.js";
-import { townHair } from "./people.js";
+import { townLook } from "./looks.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawWalking, goBetween, landShows, peopleShow, waterTop } from "./river-people.js";
 
@@ -61,7 +61,7 @@ function crowd(x, side, number, time, boatX) {
     const child = i % 4 === 1;
     drawAtWork(place, z, turn, near ? "waveBoth" : "watch", number + 4 + i, time * 3 + i * 2, {
       child,
-      hair: townHair(number + i),
+      look: townLook(number + i),
     });
   }
   // Somebody late runs along the bank to keep up.

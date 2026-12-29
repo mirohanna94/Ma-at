@@ -21,6 +21,29 @@ Built on a branch. Waiting for a verdict.
 
 None of it changes the numbers of the game. The pharaoh doesn't order the stone or pay for it.
 
+## Different looking people
+
+Asked for the same day: different looking workers and women, several sorts of soldiers and workers, different clothes, and
+different skin and hair, with the [forty carved faces](https://github.com/mirohanna94/Ma-at/pull/74) as the model. Not forty
+kinds: a handful of clothes and hair that mix.
+
+![Townsmen, soldiers, women, workers and children side by side](different-people.jpg)
+
+- **Skin, build and age:** the three skins of the carved faces with small differences between people, thin to stout, and here and
+  there somebody old with grey hair. Some men have stubble.
+- **Hair:** cropped, curls, straight to the jaw, long wigs, shaved, bald, a ribbon, a cap or a headcloth. Women have long hair, curls, a
+  knot, a ribbon or a scarf. Children have the lock at the side, a plait or short hair.
+- **Workers:** a loincloth, a kilt or a tunic, some with a strip of cloth over the shoulder. In mines and quarries mostly loincloths.
+- **Soldiers:** spearmen with leather in front of the kilt, archers with leather bands across the chest, and Medjay with a feather.
+- **Townsmen and women:** long kilts, robes over one shoulder, tunics with sleeves, dresses with straps, a net of beads over
+  a dress, bead collars and coloured belts. Most linen is undyed, as it was, and a few pieces have colour.
+- **Neighbours:** nobody has the same hair or the same clothes as the two people before them. A person's number decides how they
+  look, so they look the same every time.
+
+Bodies, hair and clothes are separate shapes that move with the same bones (`src/art/people-bodies.js`), and `src/movement/looks.js` puts
+people together. New clothes are one more shape in `ideas/serious-workers/make-people/pack.py` and one more line there. It
+costs about a tenth more pieces to draw. Which soldiers wear what is simplified from tomb models and paintings.
+
 ## What it is based on
 
 - Mourning women in tomb paintings raise their arms, tear at their hair and throw dust on their heads, in pale blue-grey or

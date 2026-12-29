@@ -23,6 +23,7 @@ import { animateCarvers } from "./statue-carvers.js";
 import { woodStandsOn } from "../map/wood-spots.js";
 import { animateWoodcutters, woodcuttersStandOn } from "./woodcutters.js";
 import { animatePapyrus } from "./papyrus-makers.js";
+import { asSoldiers } from "./looks.js";
 import { animateCamps } from "./soldiers-camps.js";
 import { animateSky } from "./sky.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
@@ -88,7 +89,7 @@ export function animateRiverLife(seconds, time) {
   animateDesert(time, keptClear);
   animateDesertPlaces(time, keptClear);
   animateMetals(seconds, time);
-  animateCamps(seconds, time);
+  asSoldiers(() => animateCamps(seconds, time));
   rowStoneBoats(time);
   animateDonkeyTrains(seconds, time);
   animateBoatyard(time);

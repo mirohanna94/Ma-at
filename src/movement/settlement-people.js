@@ -10,7 +10,7 @@ import { facingBarge } from "./barge-watchers.js";
 import { barge } from "./boats.js";
 import { drawAt, drawWalker, inView } from "./land-people.js";
 import { noticesBarge } from "./noticing.js";
-import { townHair } from "./people.js";
+import { childLook, townLook, womanLook } from "./looks.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
 
@@ -18,12 +18,12 @@ const LOADS = [undefined, "basket", "breadBasket", undefined, "basket"];
 const CHILD_SIZE = 0.74;
 const CHILD_HEAD = 1.32;
 
-function drawChild(x, z, height, turn, pose) {
+function drawChild(x, z, height, turn, pose, number) {
   stamp.position.set(x, groundHeight(x, z) + 0.03 + height, z);
   stamp.rotation.set(0, turn, 0);
   stamp.scale.setScalar(CHILD_SIZE);
   stamp.updateMatrix();
-  drawPerson(stamp.matrix, pose, "sidelock", CHILD_HEAD);
+  drawPerson(stamp.matrix, pose, childLook(number), CHILD_HEAD);
 }
 
 function drawCrowd(spot, people, time, number, turnOf) {
@@ -37,6 +37,7 @@ function drawCrowd(spot, people, time, number, turnOf) {
         Math.max(0, Math.sin(time * 8 + i * 2)) * 0.1,
         turnOf(x, z),
         jobPose("waveBoth", time * 3 + i),
+        number + i,
       );
     } else {
       drawAt(
@@ -46,7 +47,7 @@ function drawCrowd(spot, people, time, number, turnOf) {
         jobPose(i % 3 ? "waveBoth" : "wave", time * 3 + i),
         number + i,
         0,
-        townHair(number + i),
+        townLook(number + i),
       );
     }
   }
@@ -69,7 +70,7 @@ function drawDailyLife(id, spot, homes, people, time, number) {
       time * 0.75,
       number + i,
       LOADS[(number + i) % LOADS.length],
-      townHair(number + i),
+      townLook(number + i),
     );
   }
   if (homes.length > 3 && roomForMore()) {
@@ -80,7 +81,7 @@ function drawDailyLife(id, spot, homes, people, time, number) {
       jobPose("grind", time * 3 + number),
       number + 20,
       0,
-      "longHair",
+      womanLook(number),
     );
   }
   const children = homes.length > 14 ? 3 : homes.length > 4 ? 2 : 0;
@@ -88,7 +89,7 @@ function drawDailyLife(id, spot, homes, people, time, number) {
     const round = time * 1.5 + (i * TAU) / children;
     const x = spot.x - 0.5 + Math.cos(round) * 0.42;
     const z = spot.z + 1.75 + Math.sin(round) * 0.3;
-    drawChild(x, z, 0, -round, walkPose(time * 10 + i, 0.9, undefined, time, true));
+    drawChild(x, z, 0, -round, walkPose(time * 10 + i, 0.9, undefined, time, true), number + i);
   }
 }
 

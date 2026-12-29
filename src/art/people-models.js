@@ -1,6 +1,7 @@
 // Models of what the people hold and carry, and of the small plain figures they are from high up. The bodies themselves are in src/art/people-bodies.js.
 // Their tools follow the painted workers in the Theban tombs.
 import {
+  Color,
   ConeGeometry,
   DodecahedronGeometry,
   InstancedMesh,
@@ -221,6 +222,7 @@ function farWomanShape() {
 
 function farMesh(shape) {
   const mesh = new InstancedMesh(shape, facetedMaterial, MOST_FAR_PEOPLE);
+  mesh.setColorAt(0, new Color(1, 1, 1)); // makes room for a colour for each of them
   mesh.castShadow = true;
   mesh.frustumCulled = false;
   mesh.count = 0;

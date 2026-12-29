@@ -70,9 +70,9 @@ None of this changes the numbers of the game.
 
 ## Women
 
-Until 2026-12-29 every grown person on the map was a man. `make-people/` now makes a woman's body too, in the same way, with
-two ways to dress: a long white dress with straps, and the blue-grey dress and loose hair of somebody in mourning. A person's
-hair decides which body they get (`bodyNameOf` in `src/art/people-bodies.js`). They stand 7% shorter than the men.
+Until 2026-12-29 every grown person on the map was a man. `make-people/` now makes a woman's body too, in the same way.
+They stand 7% shorter than the men. Hair and clothes are separate shapes for men, women and children, and
+`src/movement/looks.js` decides who wears what ([different looking people](../praying-people/README.md#different-looking-people)).
 
 ## Code
 
@@ -83,6 +83,7 @@ The tools are simple shapes made in code.
 - `src/art/people-models.js`: tools, loads, and the plain figures seen from high up
 - `src/movement/poses.js`: how each job moves
 - `src/movement/recordings.js`, `body-poses.js` and `bones.js`: turn a pose and the recordings into bones
+- `src/movement/looks.js`: skin, hair, build and clothes of everybody
 - `src/movement/skeleton.js`: draws a person from a pose
 - `src/movement/people.js`: who stands where
 - `src/movement/great-fields.js`: which plant each person works at, and the stubble, sheaves and furrows

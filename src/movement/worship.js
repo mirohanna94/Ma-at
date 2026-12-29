@@ -15,7 +15,7 @@ import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { speaksFrom } from "./jobs/job-tools.js";
-import { townHair } from "./people.js";
+import { LOOKS, manLook, townLook, womanLook } from "./looks.js";
 import { workAt } from "./river-clock.js";
 import { roadZ } from "./road.js";
 import { drawAtWork, drawWalking, landShows, peopleShow, standingHeight, waterTop } from "./river-people.js";
@@ -108,9 +108,9 @@ function waysTo(name, front, most) {
   return known.get(key);
 }
 
-function member(way, time, number, { behind = 0, beside = 0, child, hair, gift }) {
+function member(way, time, number, { behind = 0, beside = 0, child, look, gift }) {
   const now = visitNow(way, time, { pace: PACE, stay: STAY, home: AT_HOME, facing: way.facing, behind });
-  const more = { child, hair };
+  const more = { child, look };
   // They walk one behind the other and kneel next to each other.
   const x = now.x + Math.cos(now.turn) * beside * (now.doing === "there" ? -1 : 1);
   const z = now.z - Math.sin(now.turn) * beside * (now.doing === "there" ? -1 : 1);
@@ -128,7 +128,7 @@ function member(way, time, number, { behind = 0, beside = 0, child, hair, gift }
 function family(way, time, number) {
   const mother = unevenness(number, 2) > 0.35;
   const others = Math.floor(unevenness(number, 4) * 3);
-  member(way, time, number, { hair: mother ? "longHair" : undefined, gift: true });
+  member(way, time, number, { look: mother ? womanLook(number) : manLook(number), gift: true });
   if (others > 0) {
     member(way, time, number + 1, { behind: 0.36, beside: 0.2, child: true });
   }
@@ -136,7 +136,7 @@ function family(way, time, number) {
     member(way, time, number + 2, {
       behind: 0.7,
       beside: -0.24,
-      hair: mother ? undefined : townHair(number),
+      look: mother ? manLook(number + 2) : townLook(number + 2),
     });
   }
 }
@@ -169,7 +169,7 @@ function altar({ x, z, turn }, number, time, families) {
   const looks = turn - Math.PI - 0.35;
   if (peopleShow(x, 3)) {
     putThing("priestRobe", priestX, y + 0.02, priestZ, looks, 0.95);
-    drawAtWork(priestX, priestZ, looks, "bless", number, time * 2, { hair: "shaven", still: true });
+    drawAtWork(priestX, priestZ, looks, "bless", number, time * 2, { look: LOOKS.priest, still: true });
   }
 }
 
@@ -218,7 +218,7 @@ function askTheRiver(index, number, time) {
     const beat = time * 1.5 + i * 1.7;
     drawAtWork(px, pz, side > 0 ? Math.PI : 0, i % 4 === 3 ? "headDown" : "adore", number + i, beat, {
       child,
-      hair: townHair(number + i),
+      look: townLook(number + i),
       still: true,
     });
   }

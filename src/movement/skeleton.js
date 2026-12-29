@@ -3,15 +3,15 @@
 // there are more people than a phone can draw that way, the rest are small plain figures.
 // Nobody is left out, so nobody disappears when the player zooms out.
 import { Color, Frustum, Matrix4, Sphere, Vector3 } from "three";
-import { addBody, bodyNameOf, finishBodies, MOST_BODIES, startBodies } from "../art/people-bodies.js";
+import { addBody, finishBodies, MOST_BODIES, startBodies } from "../art/people-bodies.js";
 import { farPeople, farWomen, MOST_FAR_PEOPLE, MOST_TOOLS, tools } from "../art/people-models.js";
 import { camera, renderer, world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
 import { BODY_SCALE, open, places, poseBody, turns } from "./body-poses.js";
 import { view } from "./camera.js";
+import { LOOKS, SKIN } from "./looks.js";
 
 const counts = {};
-let peopleAsked = 0; // everybody, also those outside the view
 let peopleDrawn = 0;
 let farDrawn = 0;
 let farWomenDrawn = 0;
@@ -41,7 +41,6 @@ const around = new Sphere(new Vector3(), 1.6); // wide enough for a long shadow
 let dotsAtOne = 1;
 
 export function startPeople() {
-  peopleAsked = 0;
   peopleDrawn = 0;
   farDrawn = 0;
   farWomenDrawn = 0;
@@ -64,6 +63,7 @@ export function finishPeople() {
   farPeople.instanceMatrix.needsUpdate = true;
   farWomen.count = farWomenDrawn;
   farWomen.instanceMatrix.needsUpdate = true;
+  farPeople.instanceColor.needsUpdate = farWomen.instanceColor.needsUpdate = true;
   for (const name in tools) {
     tools[name].count = counts[name];
     tools[name].instanceMatrix.needsUpdate = true;
@@ -72,7 +72,6 @@ export function finishPeople() {
 }
 
 // People of other lands. Their skin is drawn in this shade of the usual colour.
-const SKIN = new Color("#9c5530");
 const USUAL = new Color(1, 1, 1);
 let shade = USUAL;
 export function withSkin(colour, draw) {
@@ -103,8 +102,8 @@ export function drawThing(person, { name, at, direction, size = 1 }) {
   }
 }
 
-function drawFromFar(person, { bend: lean, seated, hip }, headSize, body) {
-  const woman = body === "woman";
+function drawFromFar(person, { bend: lean, seated, hip }, headSize, look) {
+  const woman = look.body === "woman";
   if ((woman ? farWomenDrawn : farDrawn) === MOST_FAR_PEOPLE) {
     return;
   }
@@ -113,8 +112,10 @@ function drawFromFar(person, { bend: lean, seated, hip }, headSize, body) {
   place.multiply(result.makeScale(size, size * (seated ? 0.62 : clamp(hip.y / 0.35, 0.7, 1)), size));
   result.multiplyMatrices(person, place);
   if (woman) {
+    farWomen.setColorAt(farWomenDrawn, look.fromFar);
     farWomen.setMatrixAt(farWomenDrawn++, result);
   } else {
+    farPeople.setColorAt(farDrawn, look.fromFar);
     farPeople.setMatrixAt(farDrawn++, result);
   }
 }
@@ -132,39 +133,27 @@ function detailFor(person) {
   return level < 0 ? DOTS_FOR_DETAIL.length : level;
 }
 
-export function drawPerson(person, pose, hair, headSize = 1) {
-  const number = peopleAsked++;
+// `look` is one from src/movement/looks.js, or nothing for a plain worker.
+export function drawPerson(person, pose, look = LOOKS.plain, headSize = 1) {
   const level = detailFor(person);
   if (level < 0) {
     return;
   }
-  const child = headSize > 1;
-  const body = child ? "child" : bodyNameOf(hair || "shaven");
   if (peopleDrawn >= mostInFull) {
-    drawFromFar(person, pose, headSize, body);
+    drawFromFar(person, pose, headSize, look);
     return;
   }
   peopleDrawn++;
-  // No two people have quite the same skin or linen.
-  const unlike = (number * 0.618) % 1;
-  tone
-    .copy(SKIN)
-    .multiply(shade)
-    .multiplyScalar(0.85 + 0.4 * unlike);
-  const joints = poseBody(pose, body);
-  addBody(
-    child ? "sidelock" : hair || "shaven",
-    level,
-    place.multiplyMatrices(person, toMetres),
-    turns,
-    places,
-    joints,
-    open[1],
-    open[0],
-    tone,
-    0.86 + 0.14 * ((number * 0.37) % 1),
-    unlike,
-  );
+  if (shade === USUAL) {
+    tone.copy(look.skin);
+  } else {
+    tone
+      .copy(SKIN)
+      .multiply(shade)
+      .multiplyScalar(0.85 + 0.4 * look.seed);
+  }
+  const joints = poseBody(pose, look.body);
+  addBody(look, level, place.multiplyMatrices(person, toMetres), turns, places, joints, open, tone);
   for (let i = 0; i < pose.held; i++) {
     drawThing(person, pose.things[i]);
   }
