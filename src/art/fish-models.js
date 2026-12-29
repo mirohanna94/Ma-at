@@ -10,6 +10,7 @@ import {
 } from "three";
 import { world } from "./stage.js";
 import { waterClock } from "./water-look.js";
+import { fitScene } from "./small-scenes.js";
 
 // Half as wide as the fish is at each place from its nose at 0.5 to the root of its tail, for a fish that is 1 long.
 const PALE = {
@@ -218,9 +219,10 @@ export function startSwimming() {
 export function putFish(kind, x, y, z, turn, size) {
   const pool = pools[kind];
   if (pool.count < ROOM[kind] && size > 0.01) {
-    place.position.set(x, y, z);
+    const spot = fitScene({ x, y, z, size });
+    place.position.set(spot.x, spot.y, spot.z);
     place.rotation.set(0, turn, 0);
-    place.scale.setScalar(size);
+    place.scale.setScalar(spot.size);
     place.updateMatrix();
     pool.setMatrixAt(pool.count++, place.matrix);
   }

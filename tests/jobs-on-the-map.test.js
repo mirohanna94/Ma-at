@@ -11,7 +11,9 @@ const FOLDER = "src/movement/jobs/";
 const code = readdirSync(FOLDER).map((file) => readFileSync(FOLDER + file, "utf8"));
 // These people come by themselves.
 const visitors = ["worship", "mourners"].map((name) => readFileSync(`src/movement/${name}.js`, "utf8"));
-const models = ["src/art/job-models.js", "src/art/river-life-models.js"]
+const models = ["job", "river-life", "yard", "packed", "carving"]
+  .map((name) => `src/art/${name}-models.js`)
+  .concat("src/art/small-blocks.js")
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");
 
@@ -21,7 +23,7 @@ test("every thing that the jobs put on the map has a model", () => {
   );
   assert.ok(names.size > 40);
   for (const name of names) {
-    assert.ok(models.includes(`  ${name}: {`) || models.includes(`"${name}"`), name);
+    assert.ok(models.includes(`  ${name}: `) || models.includes(`"${name}"`), name);
   }
 });
 

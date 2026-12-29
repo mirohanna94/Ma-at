@@ -20,20 +20,42 @@ const TAU_A_SECOND = (Math.PI * 2) / 26;
 const MOST_TURN = 45; // degrees from one picture to the next
 // People pray once through in the 26 seconds that they stay.
 const OWN_PACE = { drill: 1, throwMud: 1.5, pray: TAU_A_SECOND, prayWithGift: TAU_A_SECOND };
-const WOMEN = ["pray", "prayWithGift", "adore", "wail", "dustOnHead", "bowedDown", "weep", "headDown"];
+const WOMEN = ["pray", "prayWithGift", "adore", "wail", "dustOnHead", "bowedDown", "weep", "headDown"].concat(
+  "eat drink pourBeer laugh laughSitting haggle haggleSitting weighOut clap dance".split(" "),
+);
 const JOBS = (
   "hoe maul chop chisel dress sickle pick guard grind sit sitFolded refuse speak throwMud wash mould winnow shaduf " +
   "cast write talk watch wave draw plead protest drill offerPlate offerMirror " +
-  "pray prayWithGift adore bless wail dustOnHead bowedDown weep headDown"
+  "pray prayWithGift adore bless wail dustOnHead bowedDown weep headDown " +
+  "eat drink pourBeer laugh laughSitting haggle haggleSitting takeSheet rollUp stoop handOver weighOut flute clap dance wrestle punt " +
+  "clappers count " +
+  "haggleWithBread haggleWithFish haggleWithCloth haggleWithGreens waitForBuyers fanFlies foldedArms circle lying " +
+  "embrace"
 ).split(" ");
+// These are done once, in so many seconds, and their time goes from 0 to 1.
+const ONCE = {
+  hipThrow: 1.5,
+  legLift: 1.5,
+  tripUp: 1.5,
+  tossed: 1.5,
+  helpUp: 1.2,
+  "putDown:basket": 1.5,
+  "pickUp:basket": 1.5,
+  "putDown:linenBale:0.25": 1.5,
+};
 
-const EVERYBODY = [...JOBS.map((job) => [job, "man"]), ...WOMEN.map((job) => [job, "woman"])];
+const EVERYBODY = [
+  ...[...JOBS, ...Object.keys(ONCE)].map((job) => [job, "man"]),
+  ...WOMEN.map((job) => [job, "woman"]),
+];
 
 for (const [job, body] of EVERYBODY) {
   test(`${job} moves smoothly on the body of a ${body}`, () => {
     let before;
-    for (let picture = 0; picture < PICTURES * 30; picture++) {
-      const time = 100 + (picture / PICTURES) * (OWN_PACE[job] ?? 3);
+    const seconds = ONCE[job] ?? 30;
+    for (let picture = 0; picture < PICTURES * seconds; picture++) {
+      const passed = picture / PICTURES;
+      const time = ONCE[job] ? passed / seconds : 100 + passed * (OWN_PACE[job] ?? 3);
       poseBody(jobPose(job, time), body);
       const now = { places: places.slice(), turns: turns.slice() };
       if (before) {

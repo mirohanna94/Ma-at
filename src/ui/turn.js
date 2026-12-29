@@ -161,7 +161,7 @@ export function setUpTurnButtons() {
         setTimeout(() => float.remove(), 1500 + resultIndex * 130);
         resultIndex++;
       });
-    const before = [state.grain, Math.floor(state.stone), state.gold];
+    const before = [state.grain, state.stone, state.gold];
     setTimeout(
       () => {
         passSeason();
@@ -178,7 +178,7 @@ export function setUpTurnButtons() {
         }
         refreshHud();
         [...byId("res").children].slice(0, 3).forEach((element, index) => {
-          const after = [state.grain, Math.floor(state.stone), state.gold][index];
+          const after = [state.grain, state.stone, state.gold][index];
           if (after !== before[index]) {
             element.classList.add(after > before[index] ? "up" : "dn");
           }

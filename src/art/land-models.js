@@ -1,6 +1,7 @@
 // The small models that show what people have done to the land: houses, farms, stores, animals and ruins.
-import { ConeGeometry, IcosahedronGeometry } from "three";
+import { Color, ConeGeometry, IcosahedronGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { breakDown, chunkOf, plain } from "./breaking.js";
 import { CITY_WORK_BUILDERS } from "./city-works.js";
 import { BLUE, RED } from "./palette.js";
 import { ball, cone, dome, smokePuff } from "./round-shapes.js";
@@ -8,6 +9,7 @@ import { wildShape } from "./wild-models.js";
 import { rock } from "./rock-model.js";
 import { WOOD_LAND } from "./acacia-models.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
+import { ROAD_FLAT, ROAD_MODELS } from "./road-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
 import {
   box,
@@ -102,6 +104,7 @@ export const watered = material("#8f9a52");
 const BUILDERS = {
   ...SETTLEMENT_MODELS,
   ...DESERT_MODELS,
+  ...ROAD_MODELS,
   ...WOOD_LAND,
   hut: () => [
     cylinder(0.2, 0.23, 0.2, "#c9a24e", 0, -0.02, 0, 8),
@@ -312,6 +315,7 @@ const BUILDERS = {
 const NO_SHADOW = [
   ...SETTLEMENT_FLAT,
   ...DESERT_FLAT,
+  ...ROAD_FLAT,
   "road",
   "yard",
   "mound",
@@ -349,6 +353,28 @@ const BUILT = [
 
 export const landKinds = {};
 
+// Statues wear away like everything else. Each worn look is only made once a city has one: "sphinx2" is a crumbling sphinx.
+const STATUES = [...Object.keys(TOWN_STATUE_BUILDERS), "namingStone"];
+const STATUE_WEAR = {
+  1: { low: 1.2, high: 1.2, bare: 0.55, dent: 0.006 },
+  2: { low: 0.74, high: 0.9, bare: 0.85, jag: 0.12, dent: 0.014 },
+  3: { low: 0.34, high: 0.52, bare: 1.05, jag: 0.14, dent: 0.02 },
+};
+function wornStatue(name, stage) {
+  const { shape, look, castShadow } = landKinds[name];
+  shape.computeBoundingBox();
+  const height = shape.boundingBox.max.y;
+  const raw = new Color(name === "namingStone" ? "#cbb48c" : "#d6cdbd");
+  const how = { ...STATUE_WEAR[stage], seed: name.length + stage, level: height, keep: -1, raw };
+  const flat = plain(shape);
+  const parts = [breakDown(flat, how).shape];
+  if (stage === 3 && name !== "namingStone") {
+    const lost = chunkOf(flat, height, 0.55, 0.95, { ...how, seed: 5 });
+    parts.push(lost.rotateZ(1.8).rotateY(0.9).translate(0.34, -0.06, 0.28));
+  }
+  return { shape: mergeGeometries(parts), look, castShadow };
+}
+
 export function buildLandModels() {
   const builders = { ...BUILDERS, ...CITY_WORK_BUILDERS, ...TOWN_STATUE_BUILDERS, ...MEMORIAL_BUILDERS };
   for (const kind in builders) {
@@ -360,5 +386,13 @@ export function buildLandModels() {
       look: builder.look ? builder.look() : BUILT.includes(kind) ? builtMaterial : PAINTED,
       castShadow: !NO_SHADOW.includes(kind),
     };
+  }
+  for (const name of STATUES) {
+    for (const stage of [1, 2, 3]) {
+      let made;
+      Object.defineProperty(landKinds, name + stage, {
+        get: () => (made ??= wornStatue(name, stage)),
+      });
+    }
   }
 }

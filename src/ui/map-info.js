@@ -12,12 +12,16 @@ import { byId, make } from "../lib/dom.js";
 import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
+import { artisansThere, whoRaisesIt } from "../guilds/great-works.js";
+import { SHARED } from "../guilds/great-works-text.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
 import { moodText, whyLines } from "../rules/city-moods.js";
 import { refusesToWork } from "../rules/cities.js";
 import { mineCost } from "../rules/mine.js";
+import { WINDOW } from "../mines/text.js";
+import { isEmptyMine, mineLines } from "./mine-lines.js";
 import { siteHasWater } from "../rules/river.js";
 import { estimateText } from "../rules/orders.js";
 import { standWith } from "../rules/stand.js";
@@ -35,6 +39,10 @@ import { REFUSING } from "../text/city-growth.js";
 import { CITY_WORKS } from "../text/metals.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { buildingWall, wallFading } from "../text/walls.js";
+import { CARE } from "../text/upkeep.js";
+import { osiris, stillServes } from "../rules/upkeep.js";
+import { careFor } from "./upkeep-panel.js";
+import { cityWorkFor } from "./city-work-panel.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { personFor } from "./people.js";
@@ -113,7 +121,16 @@ export function showCityInfo(index, x, y) {
     ...(city.held
       ? [make("div", "ill", capital(enemyName()) + " have taken it. Your commander can try to win it back.")]
       : marching() && march().city === index && !march().quiet
-        ? [make("div", "ill", capital(enemyName()) + " are on their way here.")]
+        ? [
+            make(
+              "div",
+              "ill",
+              capital(enemyName()) +
+                (march().siege
+                  ? " are camped outside its wall, and can’t get in."
+                  : " are on their way here."),
+            ),
+          ]
         : []),
     ...(refusesToWork(city) ? [make("div", "ill", REFUSING)] : []),
     ...(city.moved
@@ -140,6 +157,14 @@ export function showCityInfo(index, x, y) {
           ),
         ]
       : []),
+    ...cityWorkFor(index, () => {
+      if (state.q.length) {
+        infoEl.hidden = true;
+        runQueue();
+      } else {
+        showCityInfo(index, x, y);
+      }
+    }),
     button,
   );
   placePopup(infoEl, x, y);
@@ -175,7 +200,7 @@ export function showRuinInfo(index, x, y) {
 
 export async function showBuildingInfo(building, index, x, y) {
   const asked = ++popupsAsked;
-  const picture = await readyWall(buildingWall(building, state.reign));
+  const picture = building.bare ? null : await readyWall(buildingWall(building, state.reign));
   if (busy || asked !== popupsAsked) {
     return; // the player has moved on to something else
   }
@@ -199,25 +224,37 @@ export async function showBuildingInfo(building, index, x, y) {
               ["", "first", "second", "third", "fourth"][building.r] +
               " reign."),
     ),
-    ...(building.type === "quay"
-      ? [
-          make(
-            "div",
-            siteHasWater(building.at) ? "" : "ill",
-            siteHasWater(building.at)
-              ? inUnits("Brings 1 gold every harvest.")
-              : "It’s standing in sand. The nearest water is a good walk away.",
-          ),
-        ]
-      : building.type === "fort"
-        ? [make("div", "", "The army fights better for it.")]
-        : []),
-    ...wallHistory(building),
+    ...(!stillServes(building)
+      ? []
+      : building.type === "quay"
+        ? [
+            make(
+              "div",
+              siteHasWater(building.at) ? "" : "ill",
+              siteHasWater(building.at)
+                ? inUnits("Brings 1 gold every harvest.")
+                : "It’s standing in sand. The nearest water is a good walk away.",
+            ),
+          ]
+        : building.type === "fort"
+          ? [make("div", "", "The army fights better for it.")]
+          : []),
+    ...careFor(building, () => showBuildingInfo(building, index, x, y)),
+    ...(building.bare
+      ? [make("div", artisansThere() ? "" : "ill", SHARED.info[artisansThere() ? "going" : "waiting"])]
+      : wallHistory(building)),
     ...(building.grudge
       ? [make("div", "ill", "Low on the back wall, somebody from Memphis has carved what they think of you.")]
       : []),
     buildingButton(building, index),
   );
+  placePopup(infoEl, x, y);
+}
+
+// The great statue outside Abydos.
+export function showOsirisInfo(x, y) {
+  const infoEl = byId("info");
+  infoEl.replaceChildren(make("h3", "", CARE.osirisName), ...careFor(osiris(), () => showOsirisInfo(x, y)));
   placePopup(infoEl, x, y);
 }
 
@@ -268,7 +305,7 @@ function wallHistory(building) {
       make(
         "div",
         "ill",
-        "The faces and the name are gone. " + building.hacked.k + " had them hacked out for the gold.",
+        "The faces and the name are gone. " + building.hacked.k + " had them broken out for the gold.",
       ),
     ];
   }
@@ -281,26 +318,33 @@ function wallHistory(building) {
 export function showPlaceInfo(place, x, y) {
   const workplace = WORKPLACES[place];
   const infoEl = byId("info");
+  const empty = isEmptyMine(place);
   infoEl.replaceChildren(
-    make("h3", "", workplace.n),
-    make("div", "", inUnits(workplace.t)),
+    make("h3", "", empty ? WINDOW.name : workplace.n),
+    ...(empty ? [] : [make("div", "", inUnits(workplace.t))]),
     make(
       "div",
       "",
-      state.at[place] +
-        " hundred here" +
-        (workplace.safe
-          ? ", water for " + workplace.safe + " hundred."
-          : ", room for " + workplace.cap + ".") +
-        (place === "old" ? inUnits(" About " + state.old + " stone left.") : ""),
+      empty
+        ? ""
+        : state.at[place] +
+            " hundred here" +
+            (workplace.safe
+              ? ", water for " + workplace.safe + " hundred."
+              : ", room for " + workplace.cap + ".") +
+            (place === "old" ? inUnits(" About " + state.old + " stone left.") : ""),
     ),
   );
   const cost = place === "mine" && mineCost(state.at.mine);
   if (cost) {
     infoEl.append(make("div", "ill", inUnits(cost) + "."));
   }
+  infoEl.append(...mineLines(place));
   if (place === "site" && state.site) {
     infoEl.append(make("div", "", estimateText() + "."));
+    if (whoRaisesIt()) {
+      infoEl.append(make("div", "", whoRaisesIt() + "."));
+    }
   }
   if (townspeopleText(place)) {
     infoEl.append(make("div", "ill", townspeopleText(place) + "."));

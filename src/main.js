@@ -1,5 +1,4 @@
 // Starts the game: builds the map, connects the buttons, then draws a frame over and over.
-import { cityIsOpen } from "./ui/city-view.js";
 import { buildLandButtons } from "./ui/land-info.js";
 import { buildWorld } from "./art/build-world.js";
 import { watchWindowSize } from "./movement/camera.js";
@@ -21,13 +20,15 @@ import { setUpStart } from "./ui/start-game.js";
 import { setUpTitle, titleOpen } from "./ui/title-wall.js";
 import { loadWallsEarly } from "./ui/wall-picture.js";
 import { senetTable, setUpTurnButtons } from "./ui/turn.js";
+import { setUpQuay } from "./ui/quay-view.js";
 import { setUpWorkersSheet } from "./ui/workers-sheet.js";
+import "./ui/try-mines.js";
 
 let framesDrawn = 0;
 let lastFrame = 0;
 
 function loop(now) {
-  if ((senetTable && senetTable.open) || scrollIsOpen() || cityIsOpen()) {
+  if ((senetTable && senetTable.open) || scrollIsOpen()) {
     lastFrame = now;
     requestAnimationFrame(loop);
     return;
@@ -50,6 +51,7 @@ buildLandButtons();
 setUpMapInput();
 setUpSheets();
 setUpWorkersSheet();
+setUpQuay();
 setUpBook();
 setUpSebayt();
 setUpNightButton();

@@ -1,6 +1,8 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
 import { soldiersEat } from "../army/companies.js";
-import { floodWithCanalMen } from "../guilds/benefits.js";
+import { floodWithCanalsKept } from "../guilds/benefits.js";
+import { greatWorkPace } from "../guilds/great-works.js";
+import { stoneComing } from "./stone-boats.js";
 import { clamp } from "../lib/maths.js";
 import {
   crewsAt,
@@ -17,7 +19,7 @@ import { mineGold, mineGrain } from "./mine.js";
 import { toolsHelp } from "./copper-goods.js";
 import { mineCopper } from "./metals.js";
 import { state } from "./state.js";
-import { stoneByBoat, stoneNeeded } from "./towns.js";
+import { stoneNeeded } from "./towns.js";
 import { WORKPLACES } from "../text/places.js";
 
 // A crew is 200 people, fed and paid from the royal store. Harder and more skilled work costs more grain a season. The
@@ -41,6 +43,8 @@ export const CREW_GRAIN = {
   looms: 2,
   wood: 2,
   statues: 2,
+  works: 3,
+  shipyard: 2,
 };
 
 // What one more crew would eat there. Everything is carried out to the gold mine, so each crew there costs more.
@@ -126,7 +130,8 @@ export function workRate(place) {
     (state.sick && (state.sick.g === "all" || state.sick.g === kindOfWork(place)) ? state.sick.eff : 1) *
     (state.stand === place ? 1.2 : 1) *
     crewBonus(place) *
-    toolsHelp(place)
+    toolsHelp(place) *
+    (place === "site" ? greatWorkPace() : 1)
   );
 }
 
@@ -187,7 +192,7 @@ export function grainEaten() {
 }
 
 export function floodYield() {
-  return floodWithCanalMen(
+  return floodWithCanalsKept(
     {
       low: 0.5 + 0.3 * state.dyke,
       fair: 1,
@@ -253,7 +258,8 @@ export function workResult(place, hands = handsAt(place)) {
     return result(mineCopper(hands), "copper", "");
   }
   if (place === "quarry") {
-    return result(stoneFrom(hands), "stone", "");
+    const { comes, waits } = stoneComing(stoneFrom(hands));
+    return result(comes, "stone", waits && !comes ? "No boat" : "");
   }
   if (place === "old") {
     return result(Math.round(Math.min(state.old, hands * 2) * 10) / 10, "stone", "");
@@ -262,7 +268,8 @@ export function workResult(place, hands = handsAt(place)) {
     if (!state.site) {
       return result(0, "", "");
     }
-    const stoneReady = state.stone + stoneFrom(handsAt("quarry")) + Math.min(state.old, handsAt("old") * 2);
+    const stoneReady =
+      state.stone + stoneComing(stoneFrom(handsAt("quarry"))).comes + Math.min(state.old, handsAt("old") * 2);
     const workDone = Math.min(
       hands * (flooding ? 1.5 : 0.9) * workRate("site"),
       stoneReady / stoneNeeded(),
@@ -284,7 +291,7 @@ export function workResult(place, hands = handsAt(place)) {
 }
 
 export function stoneFrom(hands) {
-  return Math.round(hands * (state.season === 0 ? 2 : 1) * workRate("quarry") * stoneByBoat());
+  return Math.round(hands * (state.season === 0 ? 2 : 1) * workRate("quarry"));
 }
 
 export function wineFrom(hands) {

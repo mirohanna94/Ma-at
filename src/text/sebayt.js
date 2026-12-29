@@ -84,7 +84,7 @@ export const PAGES = [
     opens: "always",
     wall: "masons-fresh",
     real: "The carved scenes are real Egyptian paintings, nearly all of them from tombs. About a hundred years ago, artists sat in front of the walls and copied them line by line, and the Metropolitan Museum lets everybody use the copies. These masons are from the tomb of the vizier Rekhmire.",
-    made: "We made the paintings look as though they were cut into stone, and we chose how worn each one should be. When a wall in the game is hacked or carved over, we did that too, and the real one wasn’t harmed.",
+    made: "We made the paintings look as though they were cut into stone, and we chose how worn each one should be. When a wall in the game is broken or carved over, we did that too, and the real one wasn’t harmed.",
     from: [
       { t: "The Met, masons squaring a block", u: "https://www.metmuseum.org/art/collection/search/571901" },
     ],
@@ -133,8 +133,25 @@ export const PAGES = [
     opens: /gold mine|dig(ging)? for gold/i,
     wall: "smiths-worn1",
     real: "Egypt’s gold came partly from the eastern desert, and one of the oldest maps in the world shows the way to it. It was drawn about eighty years before this game begins, and it marks the roads, the hills in different colours, and where the gold was. The desert killed people. When Ramesses IV sent 8,368 men there for stone, the record that he carved says that 900 of them died.",
-    made: "This mine, how much gold it gives and how many die in it are ours. We used that record as a guide to how deadly it should feel.",
+    made: "The mines, where each of them is, how long they last and how many die in them are ours. We used that record as a guide to how deadly it should feel.",
     from: [wiki("Turin_Papyrus_Map", "Turin Papyrus Map"), wiki("Ramesses_IV", "Ramesses IV")],
+  },
+  {
+    id: "canals",
+    part: "land",
+    t: "Canals, and the river’s other arm",
+    opens:
+      /second arm of the river|bring the water in above the city|water is running the whole length|runs east, Pharaoh, as straight as/i,
+    wall: "carpenters-old",
+    real: "There is a real second arm. It’s called Bahr Yussef, it runs beside the Nile for a long way, and it carries water to the Fayum. It began as a natural branch, and pharaohs of the Twelfth Dynasty, about 900 years before this game, had it made wider and deeper. Digging was something to be proud of. Khety, who ruled the city of Asyut about a thousand years before this game, had written in his tomb that he dug canals to land that had been dry, and that he gave grain to his people when the river was too low. Down the dry valley behind Bubastis there was a canal too, from the Nile towards the Red Sea. It was probably begun by the pharaoh Necho, about 460 years after this game begins, and Darius of Persia dug it again or finished it.",
+    guess:
+      "How much of the arm was full of sand in the time of this game isn’t known. Greek and Roman writers believed that a much older pharaoh, Sesostris, had been the first to try to reach the Red Sea, but nobody has shown that he did.",
+    made: "In truth it leaves the Nile between Abydos and Hermopolis, and doesn’t run behind Abydos. The canals at Edfu, Thebes, Sais and opposite Memphis are our invention, and so are the lake at the end of the one behind Bubastis, how many seasons the digging takes, how much more grain it brings, and that a builders’ guild does it. In Egypt it was ordinary people who were called up to dig.",
+    from: [
+      wiki("Bahr_Yussef", "Bahr Yussef"),
+      wiki("Khety_I_(nomarch)", "Khety I of Asyut"),
+      wiki("Canal_of_the_Pharaohs", "Canal of the Pharaohs"),
+    ],
   },
   {
     id: "pyramids",
@@ -178,14 +195,19 @@ export const PAGES = [
     id: "cargo-boats",
     part: "land",
     t: "Boats, donkeys and wood",
-    opens: /gone down near|build a good boat from|cargo boat|felucca/i,
+    opens: /gone down near|daylight through her side|build a good boat from|cargo boat|felucca/i,
     wall: "ships-worn2",
-    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis.",
+    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. An official called Weni, more than a thousand years before this game, wrote that he built a cargo boat of acacia, about thirty metres long, in only seventeen days. Boats made of cedar had acacia in them too, because the long tongues that held their planks together were cut from it. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis. Pieces of pottery from the time of Ramesses the Second list ten boats that brought 64 blocks of sandstone to a temple, with five to seven blocks on each. Those were big. About three hundred years before the game, one pharaoh was in a hurry with his temples, and his builders used small blocks instead, all of one size, about half a metre long.",
     guess:
       "Cedar gives longer and straighter planks than acacia, so it was wanted for the finest boats. How many ordinary cargo boats had any of it in them, nobody can say.",
-    made: "In the game every big cargo boat needs cedar and a linen sail, so that you have to trade for one. In truth most were built from the wood at home. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
+    made: "In the game a big cargo boat takes cedar, and only woodcutters can get timbers for one out of acacia. In truth most were built from the wood at home. How soon a boat wears out, and how much wood mends her, are ours. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. How often a boat goes to Aswan for stone, and that she takes thirty-six small blocks each time, are our guesses as well. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
     from: [
       wiki("Baris_(ship)", "Baris (ship)"),
+      { t: "The autobiography of Weni", u: "https://www.ganino.com/anteanus/autobiography_weni" },
+      {
+        t: "“From river to sea: evidence for ancient Egyptian seafaring ships”",
+        u: "https://brewminate.com/from-river-to-sea-evidence-for-ancient-egyptian-seafaring-ships/",
+      },
       wiki("Lateen", "Lateen, the slanted sail"),
       {
         t: "Ancient Egypt Online, “Ahmose son of Ebana”",
@@ -194,6 +216,10 @@ export const PAGES = [
       {
         t: "Steve Vinson, “Transportation”, UCLA Encyclopedia of Egyptology",
         u: "https://escholarship.org/content/qt3xq6b093/qt3xq6b093.pdf",
+      },
+      {
+        t: "Digital Karnak, “Construction”",
+        u: "https://digitalkarnak.ucsc.edu/wp-content/uploads/2020/11/Construction.pdf",
       },
     ],
   },
@@ -324,6 +350,25 @@ export const PAGES = [
     ],
   },
   {
+    id: "high-walls",
+    part: "people",
+    t: "Walls with a name on every brick",
+    opens: /high wall|press a stamp into each one/i,
+    real: "In the very years of this game, somebody was walling cities. El-Hiba, on the Nile between Memphis and Thebes, was a town on the border between the kings of the north and the high priests of the south, and it had a huge wall of mud brick round it. The bricks were stamped with the names of two of those high priests, Pinedjem and Menkheperre. More of Menkheperre’s bricks were found at Gebelein, near Thebes, in a fortress round a temple of Hathor, and one that names him together with Isetemkheb is in the Brooklyn Museum.",
+    made: "The rest is ours: that a guild builds the walls, how long it takes, what it costs, and that a city behind one can hold out after a lost battle. As far as we know, nobody ever let the builders press their own names into the bricks.",
+    from: [
+      wiki("El_Hiba", "El Hiba"),
+      {
+        t: "The Metropolitan Museum, a brick stamped for Menkheperre",
+        u: "https://www.metmuseum.org/art/collection/search/553672",
+      },
+      {
+        t: "Brooklyn Museum, a brick with the names of Menkheperre and Isetemkheb",
+        u: "https://www.brooklynmuseum.org/objects/118427",
+      },
+    ],
+  },
+  {
     id: "guilds",
     part: "people",
     t: "People who taught a trade to their children",
@@ -437,9 +482,40 @@ export const PAGES = [
     part: "people",
     t: "Armies at the border",
     opens: /aren’t herding and they aren’t trading|last watchtower on|with everybody whom I could bring/i,
-    real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones.",
-    made: "Every invasion in the game is invented, with its reasons and its battles. So is the custom of hacking the god of a city that has been taken.",
-    from: [wiki("Meshwesh")],
+    real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones. Armies who took a city did rob its temples. About four hundred years after the game begins, the Assyrians took Thebes, and their king boasts of carrying off its silver and gold, and two tall obelisks covered in shining metal that he tore from the gate of a temple.",
+    guess:
+      "It’s hard to say how much they broke. When the Persians came, a letter from Elephantine says that all the temples of Egypt were knocked down, but other writings from that time don’t mention it, and the people who dug at Thebes haven’t found clear signs that the Assyrians wrecked it. Winners liked to boast, and the people who lost had reasons to make it sound worse.",
+    made: "Every invasion in the game is invented, with its reasons and its battles. So is the great painted Osiris outside Abydos, and we don’t know of anybody who pulled down one like him.",
+    from: [
+      wiki("Meshwesh"),
+      {
+        t: "The annals of Ashurbanipal, in translation",
+        u: "https://oracc.museum.upenn.edu/rinap/rinap5/Q003708",
+      },
+      wiki("Sack_of_Thebes", "Sack of Thebes"),
+      {
+        t: "The letter from Elephantine, in translation",
+        u: "https://courses.lsa.umich.edu/israel-palestine/wp-content/uploads/sites/142/2013/12/040.-ANET-491-492.pdf",
+      },
+      wiki("Cambyses_II", "Cambyses II"),
+    ],
+  },
+  {
+    id: "upkeep",
+    part: "people",
+    t: "Buildings that fall down",
+    opens: /crumbling|fallen into ruin|picking up osiris/i,
+    real: "Temples did fall apart when nobody looked after them. About two hundred and fifty years before this game, Tutankhamun had a stone put up at Karnak that says he found the temples of the gods in ruins, and that he mended what was broken. The story that the woman from Abydos tells is real too. Osiris was cut into pieces by his brother, and Isis went and found them.",
+    guess:
+      "A new pharaoh liked to say that everything was in ruins before he came, so it may not have been as bad as the stone makes out.",
+    made: "How long each building lasts is ours, and so is what it costs to mend. Real stone lasts a good deal longer than ours does.",
+    from: [
+      {
+        t: "Digital Karnak, “Restoration Stela of Tutankhamen”",
+        u: "https://digitalkarnak.ucsc.edu/restoration-stela-of-tutankhamen",
+      },
+      wiki("Osiris_myth", "Osiris myth"),
+    ],
   },
   {
     id: "life",
@@ -1023,7 +1099,7 @@ export const PAGES = [
     real: "The Meshwesh and the Libu were herders who lived west of the Delta. Egyptian artists drew them with long hair, tattoos and feathers. Ramesses III fought them and settled his captives in army camps inside Egypt, and by your time their chiefs commanded many of the pharaoh’s soldiers. About a hundred years after this game begins, a family of Meshwesh chiefs became pharaohs. Ash was a god of the western desert and its oases.",
     guess:
       "Nobody knows how the Libyans worshipped Ash. The standing stones in our camp are a guess, taken from stone rings that herders raised across the Sahara long before.",
-    made: "The camps on our map and where they stand, the chief and his people, and what he asks of you. Sending a chief’s son to be raised at the pharaoh’s court is what pharaohs really did with the sons of foreign rulers.",
+    made: "The camps on our map and where they stand, the ferry landing opposite Buhen where the soldiers’ road to Kush ends, the chief and his people, and what he asks of you. Sending a chief’s son to be raised at the pharaoh’s court is what pharaohs really did with the sons of foreign rulers.",
     from: [wiki("Meshwesh"), wiki("Ash_(deity)", "Ash (deity)")],
   },
   {
@@ -1032,7 +1108,7 @@ export const PAGES = [
     t: "Canaan and the cedar of Byblos",
     opens: /Canaan|Byblos/,
     real: "Egypt had governed Canaan from Gaza and lost it not long before your father’s time. A story written in these very years tells how a priest named Wenamun sailed to Byblos to buy cedar for the boat of Amun. He was robbed on the way, and the prince of Byblos kept him waiting for months and made him pay in gold, silver, linen, papyrus, hides and rope, where earlier pharaohs had simply been sent the wood. The goddess of Byblos was called the Lady of the town, and Egyptians thought of her as Hathor. Three hundred years earlier, a prince of Byblos named Rib-Hadda wrote to the pharaoh about sixty times, begging for archers against his neighbours. His letters were kept, and so were the neighbours’ letters, which swore that they were the loyal ones. He was driven out of his town in the end.",
-    made: "The towns on our map are in the right order along the coast, and far closer to Egypt and to each other than they really are. The prince in the story of Wenamun was named Zakar-Baal, and some of what ours says at dinner is what he said. The priestess, the shipwright and the storm are invented.",
+    made: "The towns on our map are in the right order along the coast, and far closer to Egypt and to each other than they really are. The prince in the story of Wenamun was named Zakar-Baal, and some of what ours says at dinner is what he said. The priestess, the shipwright and the storm are invented. Towns there really did stand on mounds, because each one was built on the ruins of the last.",
     from: [
       wiki("Rib-Hadda"),
       { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
@@ -1302,6 +1378,42 @@ export const PAGES = [
     ],
   },
   {
+    id: "desert-roads",
+    part: "land",
+    t: "Roads through the desert",
+    opens: /how to lay a road|we can lay one at a time/i,
+    real: "Nearly everything went by river, but the gold didn’t lie beside it. About two hundred years before this game begins, the pharaoh Seti went out to look at the way to the gold mines east of Edfu. In a small temple that he had cut into the cliff there, he says how bad a road is when there’s no water on it, and that he had a well dug for the people who had to walk it. The way to Canaan ran along the coast from the edge of the Delta to where Rafah is now, with forts and wells about a day’s walk apart. Seti had them carved on a wall at Karnak, most of them with their names.",
+    guess:
+      "Ramses the Great had forts in the west as well. The furthest one that we know of is on the coast, near Marsa Matruh, and its writing says that it stands on the land of the Libyans. Whether a laid road joined them isn’t known.",
+    made: "That builders of a guild laid these roads, how long it took them, and everybody whom you hear from about it.",
+    from: [
+      {
+        t: "Eastern-desert.com, the temple at Kanais",
+        u: "https://www.eastern-desert.com/kanais_temple_.html",
+      },
+      wiki("Way_of_Horus_(Ancient_Egypt)", "Way of Horus"),
+      wiki("Zawyet_Umm_El_Rakham", "Zawyet Umm El Rakham"),
+    ],
+  },
+  {
+    id: "sphinx-roads",
+    part: "gods",
+    t: "Roads lined with sphinxes",
+    opens: /with sphinxes along it|sphinxes of Ramses/i,
+    real: "The road from Karnak to the temple at Luxor is 2.7 kilometres long, and more than a thousand statues have been counted along it. Some are rams, and some are lions with a person’s head. It took about a thousand years, and it was only finished under Nectanebo I, who came long after this game. In front of Karnak stand rams with a small pharaoh between their front feet. Ramses the Great put his name on them, though they were probably made before him. Around the time when this game begins the high priest Pinedjem seems to have brought them over from Luxor, about a hundred of them, and he added his own name.",
+    guess:
+      "Every year a procession left the temple of Osiris at Abydos and went out through the desert to an old tomb that people believed was his. We don’t know that anybody ever put sphinxes beside that way.",
+    made: "The carvers’ jokes, the dog, and the names that the soldiers gave to the sphinxes.",
+    from: [
+      {
+        t: "Digital Karnak, the western processional way",
+        u: "https://digitalkarnak.ucsc.edu/western-processional-way",
+      },
+      wiki("Avenue_of_Sphinxes", "Avenue of Sphinxes"),
+      { t: "Brown University, Abydos", u: "https://sites.brown.edu/archaeology/?p=626" },
+    ],
+  },
+  {
     id: "two-embalmers",
     part: "gods",
     t: "Two embalmers in court",
@@ -1327,6 +1439,23 @@ export const PAGES = [
         t: "Herodotus, 2.109",
         u: "https://lexundria.com/hdt/2.109/mcly",
       },
+    ],
+  },
+  {
+    id: "families",
+    part: "people",
+    t: "Everybody’s brother",
+    opens: /call most of them my brother|calls everybody his brother/i,
+    real: "Egyptian had words for father, mother, son, daughter, brother and sister, and none for cousin, uncle or nephew. The word for brother was used for all of them, and for friends and equals too, so a letter to “my brother” doesn’t tell us who he was. Some families did write down their line. A priest of Memphis called Ankhefensekhmet, who lived about 300 years after this game begins, had more than sixty generations of his ancestors carved in stone, with the pharaoh they had served written beside many of them. The block is in Berlin.",
+    guess:
+      "Nobody knows how much of Ankhefensekhmet’s list is right. The oldest names on it would have lived more than a thousand years before him.",
+    made: "The scroll at court, and who in the game is related to whom.",
+    from: [
+      {
+        t: "Marcelo Campagno, “Kinship and Family Relations”, UCLA Encyclopedia of Egyptology",
+        u: "https://escholarship.org/uc/item/7zh1g7ch",
+      },
+      wiki("Genealogy_of_Ankhefensekhmet", "Genealogy of Ankhefensekhmet"),
     ],
   },
   {
@@ -1700,5 +1829,32 @@ export const PAGES = [
         u: "https://www.sbl-site.org/wp-content/uploads/2024/11/StrudwickPyramid.pdf",
       },
     ],
+  },
+  {
+    id: "adopting-an-heir",
+    part: "people",
+    t: "Adopting somebody to come after you",
+    opens: /stable master/i,
+    real: "A papyrus from the time of Ramesses XI, who is your father when this game begins, tells of a stable master named Nebnefer and his wife, who had no children. He adopted her as his own daughter in front of witnesses, so that everything would go to her. Later the two of them bought a servant girl, who had three children. The wife brought them up, set them free, and made them her heirs, together with her own younger brother, who had married the eldest. The papyrus is in the Ashmolean Museum in Oxford.",
+    guess:
+      "The papyrus doesn’t say who the father of the three children was. Many people think that it was Nebnefer, and that this is why his wife went to so much trouble for them.",
+    made: "We don’t know of a pharaoh who took in a child from the streets like this. The children whom you can meet, and what they say, are ours.",
+    from: [
+      {
+        t: "Encyclopedia.com, “Nanefer (Rennefer)”",
+        u: "https://www.encyclopedia.com/history/news-wires-white-papers-and-books/nanefer-rennefer",
+      },
+    ],
+  },
+  {
+    id: "ruling-alone",
+    part: "people",
+    t: "The woman who ruled alone",
+    opens: /whose name was Tausret/i,
+    real: "More than a hundred years before this game begins, Tausret was the wife of a pharaoh. After him came a boy named Siptah, and she ruled for him. When he died she took the throne herself, and ruled alone for somewhere between one and three years. The next pharaoh was a man named Setnakhte. He used her tomb in the Valley of the Kings for himself, and put his own pictures over hers.",
+    guess:
+      "Siptah was probably her stepson. Setnakhte probably took the throne from her in a war between Egyptians, because he did so much to make people forget her.",
+    made: "A wife who kills her husband and sits down in his chair. We don’t know of one who did.",
+    from: [wiki("Tausret", "Twosret"), wiki("KV14")],
   },
 ];

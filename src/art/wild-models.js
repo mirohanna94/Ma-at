@@ -11,7 +11,9 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { asSeenFrom, JOINT_LIGHT, JOINT_NAMES, JOINT_WORK } from "./animal-body.js";
 import { BEASTS } from "./beast-models.js";
 import { BIRDS } from "./bird-models.js";
+import { cityCovers } from "./great-city.js";
 import { material } from "./shapes.js";
+import { fitScene } from "./small-scenes.js";
 import { camera, world } from "./stage.js";
 import { wearDown } from "./worn.js";
 
@@ -128,18 +130,29 @@ export function finishWild() {
 // legs, neck, jaw and tail are how far each of those is turned, `lift` how far the legs come off the ground as it walks, `lie` how
 // far it has lain down, from 0 to 1, `rear` how far it is up on its back legs, and `swish` how far the tail goes to the side. For a flying bird `legs` are the wings and
 // `jaw` their tips.
-export function putWild(
+const OVER_THE_ROOFS = 1.3;
+export function putWild(name, x, y, z, turn = 0, size = 1, pose = {}) {
+  if (size < 0.02) {
+    return;
+  }
+  const spot = fitScene({ x, y, z, size: 1 });
+  // A city has grown over the place where it lived.
+  if (spot.y < OVER_THE_ROOFS && cityCovers(spot.x, spot.z)) {
+    return;
+  }
+  putOnTheLand(name, spot.x, spot.y, spot.z, turn, size * spot.size, pose);
+}
+
+/** The same, for a place and a size that have been fitted to the land already. */
+export function putOnTheLand(
   name,
   x,
   y,
   z,
-  turn = 0,
-  size = 1,
-  { legs = 0, neck = 0, jaw = 0, tail = 0, tilt = 0, lean = 0, lift = 0, lie = 0, swish = 0, rear = 0 } = {},
+  turn,
+  size,
+  { legs = 0, neck = 0, jaw = 0, tail = 0, tilt = 0, lean = 0, lift = 0, lie = 0, swish = 0, rear = 0 },
 ) {
-  if (size < 0.02) {
-    return;
-  }
   // The world is mirrored, and the camera isn't.
   const away = Math.hypot(-x - camera.position.x, y - camera.position.y, z - camera.position.z) / size;
   const key = away > HIGH_UP ? name + "/high" : away > CLOSE_BY ? name + "/far" : name;

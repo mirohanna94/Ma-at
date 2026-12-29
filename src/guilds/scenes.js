@@ -1,12 +1,12 @@
 // What the masters of the guilds and their people say to the pharaoh, and what comes back months later.
 import { guildById } from "./guilds.js";
 import { GUILD_PEOPLE } from "./people-text.js";
-import { give, goldFor } from "./supplies.js";
+import { give, goldFor, goldToStart, inStore } from "./supplies.js";
 import { closeGuild, stopLeaving } from "./keeping.js";
-import { knowsAlready, masterWaits } from "./teaching.js";
+import { knowsAlready, masterWaits, startGuild, startNeeds } from "./teaching.js";
 import { FIRST_WORDS, GUILDS, SCENES } from "./text.js";
 import { tradeFor } from "./trades.js";
-import { cityName, crewsFeel, foremanOf } from "../rules/city-crews.js";
+import { cityName, crewsFeel, foremanOf, inAList } from "../rules/city-crews.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, comeBackSurely, guestPerson, newGuest, onLater } from "../rules/later.js";
 import { pleaseCity } from "../rules/moods.js";
@@ -177,6 +177,26 @@ export function lastOfTheMasters(guild) {
 }
 
 // People who have done the same work for years ask for a school of their own.
+// What a school there would cost now, and whether there's enough. What isn't in the store is bought with gold.
+function costsOf(city, trade) {
+  const needs = startNeeds(city, trade);
+  const gold = goldToStart(trade, needs);
+  const bill = {};
+  for (const [thing, amount] of Object.entries(needs)) {
+    bill[thing] = gold ? Math.min(amount, inStore(thing)) : amount;
+  }
+  bill.gold = (bill.gold || 0) + (gold || 0);
+  const things = Object.entries(bill)
+    .filter(([, amount]) => amount > 0)
+    .map(([thing, amount]) =>
+      thing === "weapons" ? `weapons for ${Math.round(amount * 100)} men` : `${amount} ${thing}`,
+    );
+  return {
+    ...(things.length ? { sub: `Costs ${inAList(things)}` } : {}),
+    ok: () => goldToStart(trade, needs) !== null,
+  };
+}
+
 export function theyAskForASchool(crew, place) {
   const who = foremanOf(crew);
   const { seed } = SCENES;
@@ -186,6 +206,14 @@ export function theyAskForASchool(crew, place) {
     "calm",
     fill(seed.open, { doing: seed.doing[place], city: cityName(crew) }),
     [
+      {
+        t: seed.begin,
+        ...costsOf(crew.city, trade),
+        f: () => {
+          startGuild(crew.city, trade, true);
+          return says(who, "pleased", seed.beginAnswer);
+        },
+      },
       {
         t: seed.yes,
         f: () => {

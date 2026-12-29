@@ -126,7 +126,7 @@ const sideLength = (at, from, to) => {
 };
 
 // Cuts big triangles into smaller ones, so that shadow can gather in part of a wall.
-function cutUp(shape, longest) {
+export function cutUp(shape, longest) {
   const place = shape.attributes.position.array;
   const colour = shape.attributes.color.array;
   const places = [];
@@ -176,7 +176,7 @@ const AROUND = Array.from({ length: 8 }, (_, i) => [
 const REACH = [0.05, 0.1, 0.18, 0.3, 0.48];
 
 // How high the model stands over each small square of ground, seen from above.
-function heights(places) {
+export function heights(places) {
   let left = Infinity;
   let back = Infinity;
   let right = -Infinity;

@@ -22,8 +22,8 @@ const { teachChildren } = await import("../src/rules/teachers.js");
 const { crewBonus, crewComesHome } = await import("../src/rules/crews.js");
 const { landYield } = await import("../src/rules/farmland.js");
 const { foremanAsks } = await import("../src/rules/hungry-crews.js");
-const { CREW_GRAIN, handsAt, crewCost, forecastHarvest, grainEaten, stoneFrom } =
-  await import("../src/rules/work.js");
+const { stoneComing } = await import("../src/rules/stone-boats.js");
+const { CREW_GRAIN, handsAt, crewCost, forecastHarvest, grainEaten } = await import("../src/rules/work.js");
 const { TOWN_CRAFTS } = await import("../src/text/orders.js");
 const { closeVineyards } = await import("../src/rules/king.js");
 const { cityCrews, crewsAt, crewsOf, hungryCrewAt, MARCHING } = await import("../src/rules/city-crews.js");
@@ -186,10 +186,10 @@ test("Memphis's children grow up in two years, and faster if the pharaoh visits 
 test("each trade changes something different", () => {
   newGame();
   beginTowns();
-  const stone = stoneFrom(8);
+  const stone = stoneComing(20).comes;
   const delta = landYield("delta");
   learn("boats");
-  assert.ok(stoneFrom(8) > stone);
+  assert.ok(stoneComing(20).comes > stone);
   assert.equal(landYield("delta"), delta);
   now().season = 0;
   now().q = [];

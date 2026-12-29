@@ -11,6 +11,12 @@ import ctypes
 import meshoptimizer
 import numpy as np
 from meshoptimizer._loader import lib
+from scipy.interpolate import RegularGridInterpolator
+from scipy.ndimage import gaussian_filter
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
+from skimage.measure import marching_cubes
 
 # the Python package forgets to say what this one takes
 numbers, whole, bit = ctypes.POINTER(ctypes.c_float), ctypes.POINTER(ctypes.c_uint), ctypes.c_size_t
@@ -21,6 +27,7 @@ WORK, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 b = dict(np.load(WORK / "man/body.npz"))
 BONES = [str(e) for e in b["bones"]]
 J = b["joints"]
+ARMS = {"man": 0.5, "woman": 0.28, "child": 0.22}  # how much thicker than MakeHuman's they are
 SKIN, CLOTH, FIXED, HAIR, EYE, LEATHER = 0, 1, 2, 3, 4, 5
 COLLAR = 6  # rows of beads in several colours
 
@@ -41,6 +48,24 @@ class Mesh:
 
     def done(self):
         return [np.concatenate(e) for e in (self.p, self.n, self.u, self.w, self.c, self.o, self.f)]
+
+
+def stronger_arms(body, much):
+    """Thicker shoulders, upper arms and forearms, thickest in the middle of a muscle. Elbows, wrists and hands stay as they were.
+    `much` is how much further out the skin of the upper arm lies: 0.5 is half as thick again."""
+    joints = body["joints"]
+    along = [0, 0.18, 0.5, 0.82, 1], [0, 0.22, 0.6, 1]
+    thicker = [0.1, 0.35, 1, 0.5, 0.3], [0.3, 0.85, 0.4, 0]
+    p, w = body["body_p"], body["body_w"]
+    out = np.zeros_like(p)
+    for shoulder in (BONES.index("arml"), BONES.index("armr")):
+        for bone, at, how in zip((shoulder, shoulder + 1), along, thicker):
+            start, way = joints[bone], joints[bone + 1] - joints[bone]
+            t = (p - start) @ way / (way @ way)
+            aside = p - start - t[:, None] * way
+            out += aside * (np.interp(t, at, how) * w[:, bone])[:, None] * much
+    body["body_p"] = p + out
+    return body
 
 
 def only(name, keep, puff=0.0):
@@ -69,6 +94,7 @@ def normals(p, f):
     return n / (np.linalg.norm(n, axis=1)[:, None] + 1e-12)
 
 
+UNPLEATED = 0.5034  # a place across the cloth where the game draws no pleat. The same everywhere means no pleats at all.
 COLUMNS = 96  # how many points go round a piece of cloth
 
 
@@ -343,6 +369,9 @@ def shell(puff, wanted, squeeze, kind=CLOTH, picture=None, smooth=14):
     """Cloth that lies on the body. `wanted` says of each point how much of it is on the part of the body that is meant, and
     `squeeze` moves points beyond the edge back onto it, so that the edge is straight."""
     p, n, w, f = (b["body_" + k] for k in "pnwf")
+    # The body has a seam where its picture meets itself, down the back and round the shoulders. Cloth must not come apart there.
+    _, first, same = np.unique(p.round(5), axis=0, return_index=True, return_inverse=True)
+    f = first[same.reshape(-1)][f]
     keep = wanted(p, w)
     q = p + n * puff
     moved, inside = squeeze(q)
@@ -423,29 +452,116 @@ def one_shoulder(side, top, puff=0.014):
     return shell(puff, wanted, squeeze)
 
 
-def sleeves(top, long, puff=0.017):
-    """The shoulders and short sleeves of a tunic, with a round hole for the neck. The sleeves are cut square to the arms."""
-    middle = J[3][[0, 2]] + [0, 0.012]
-    down = J[7] - J[6]
-    down /= np.linalg.norm(down)
+def cut(p, f, over):
+    """Leaves out the part of a surface where `over` is above zero, and cuts the triangles on the line in two."""
+    p, over, cuts, F = [*p], over, {}, []
 
-    def along(q):
-        far = q * [1, 1, 1]
-        far[:, 0] = np.abs(far[:, 0])
-        return (far - J[6]) @ down
+    def between(k, m):
+        pair = (min(k, m), max(k, m))
+        if pair not in cuts:
+            k, m = pair
+            cuts[pair] = len(p)
+            p.append(p[k] + (p[m] - p[k]) * over[k] / (over[k] - over[m]))
+        return cuts[pair]
 
-    def squeeze(q):
-        d = q[:, [0, 2]] - middle
-        far = np.linalg.norm(d, axis=1)
-        high = q[:, 1] > J[2][1] + 0.2
-        out = q.copy()
-        out[:, [0, 2]] = np.where(high[:, None], middle + d * (np.maximum(far, 0.09) / far)[:, None], out[:, [0, 2]])
-        back = np.maximum(along(out) - long, 0)[:, None] * down
-        out -= back * np.stack([np.sign(q[:, 0]), np.ones(len(q)), np.ones(len(q))], 1)
-        return out, (along(q) < long) & ((far > 0.09) | ~high)
+    for tri in f:
+        out = over[tri] > 0
+        if out.all():
+            continue
+        if not out.any():
+            F.append(tri)
+            continue
+        while out[0] or not out[2]:  # so that the first is in and the last is out
+            tri, out = np.roll(tri, 1), np.roll(out, 1)
+        k, l, m = tri
+        if out[1]:
+            F.append([k, between(k, l), between(k, m)])
+        else:
+            F += [[k, l, between(l, m)], [k, between(l, m), between(k, m)]]
+    return np.array(p), np.array(F)
 
-    wanted = lambda p, w: (w[:, TORSO + LEFT_ARM + RIGHT_ARM].sum(1) > 0.5) & (p[:, 1] > top - 0.06) & (w[:, 3] < 0.35)
-    return shell(puff, wanted, squeeze)
+
+def shirt(top, bottom, long, puff=0.014, cloth=0.02, seed=5):
+    """A wide shirt in one piece, with a round hole for the neck and sleeves that are cut square to the arms. It is made as one solid
+    from the body, a tube round each upper arm, and what hangs from the chest, which flow into each other. Its skin is the cloth."""
+    fine = 0.012
+    middle = J[3][[0, 2]] + [0, 0.03]
+    down = (J[7] - J[6]) / np.linalg.norm(J[7] - J[6])
+    knee, hip = J[14][1], J[0][1]
+    mirror = lambda q: q * np.stack([np.where(q[:, 0] < 0, -1, 1), np.ones(len(q)), np.ones(len(q))], 1)
+    axes = [np.arange(-0.5, 0.5, fine), np.arange(bottom - 0.05, J[3][1] + 0.1, fine), np.arange(-0.3, 0.36, fine)]
+    q = np.stack(np.meshgrid(*axes, indexing="ij"), -1).reshape(-1, 3)
+
+    body, facing, holds = b["body_p"], b["body_n"], b["body_w"]
+    away, near = cKDTree(body).query(q)
+    of_body = away * np.sign(((q - body[near]) * facing[near]).sum(1)) - puff
+
+    side = mirror(q) - J[6]
+    along = side @ down
+    of_arm = np.linalg.norm(side - np.maximum(along, 0)[:, None] * down, axis=1) - 0.084 - 0.03 * np.clip(along / long, 0, 1.3)
+
+    # It hangs from the chest and shows no waist.
+    heights = np.arange(top, bottom - 0.06, -0.03)
+    size = np.stack([np.linalg.norm(outline(y, cloth, COLUMNS)[0], axis=1) for y in heights])
+    size = np.maximum.accumulate(size * 0.995 ** np.arange(len(heights))[:, None], 0)
+    angles = np.linspace(0, 2 * np.pi, COLUMNS + 1)
+    low = np.clip((hip + 0.05 - heights) / (hip - bottom), 0, 1)[:, None]
+    size = size + folds(angles[:-1], 19, seed) * 0.022 * low ** 0.8 + 0.007 * low
+    size = np.concatenate([size, size[:, :1]], 1)
+    reach = RegularGridInterpolator((-heights, angles), size)
+    outside = lambda p: np.linalg.norm(p[:, [0, 2]], axis=1) - reach(np.stack([np.clip(-p[:, 1], -heights[0], -heights[-1]), np.arctan2(p[:, 0], p[:, 2]) % (2 * np.pi)], 1))
+    of_cloth = np.maximum(outside(q), q[:, 1] - top - 0.01)
+
+    def join(one, other, soft):
+        share = np.clip(0.5 + (other - one) / (2 * soft), 0, 1)
+        return other * (1 - share) + one * share - soft * share * (1 - share)
+
+    whole = gaussian_filter(join(join(of_body, of_arm, 0.03), of_cloth, 0.05).reshape([len(e) for e in axes]), 1.0)
+    p, f, _, _ = marching_cubes(whole, 0)
+    p = p * fine + [e[0] for e in axes]
+
+    # The edges are cut clean: the lower one, both sleeves, and a round neck that lies lower in front.
+    neck = p[:, [0, 2]] - middle - np.stack([np.zeros(len(p)), 0.1 * (J[3][1] - p[:, 1])], 1)
+    p, f = cut(p, f, np.where(p[:, 1] > J[3][1] - 0.14, 0.088 - np.linalg.norm(neck, axis=1), -1))
+    p, f = cut(p, f, bottom - p[:, 1])
+    p, f = cut(p, f, np.where((outside(p) > 0.012) & (p[:, 1] > top - 0.32), (mirror(p) - J[6]) @ down - long, -1))
+    # Only the largest piece is the shirt. The chin is not.
+    links = coo_matrix((np.ones(len(f) * 2), (np.concatenate([f[:, 0], f[:, 1]]), np.concatenate([f[:, 1], f[:, 2]]))), shape=(len(p), len(p)))
+    piece = connected_components(links, directed=False)[1]
+    f = f[piece[f[:, 0]] == np.bincount(piece[f[:, 0]]).argmax()]
+    used = np.unique(f)
+    new = np.zeros(len(p), int); new[used] = np.arange(len(used))
+    p, f = p[used], new[f]
+    n = normals(p, f)
+    if (n * (p - [0, hip, 0])).sum() < 0:
+        f, n = f[:, ::-1], -n
+
+    # The shoulders and sleeves move with the body below them, and the rest hangs from the hips and the chest.
+    away, near = cKDTree(body).query(p, 8)
+    share = 1 / (away + 0.01)
+    from_body = (holds[near] * share[:, :, None]).sum(1) / share.sum(1)[:, None]
+    from_body[:, [3, 4, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18]] = 0
+    from_body /= from_body.sum(1)[:, None] + 1e-9
+    leg = np.clip((hip + 0.02 - p[:, 1]) / 0.3, 0, 1) * 0.9
+    shin = np.clip((knee + 0.09 - p[:, 1]) / 0.18, 0, 1)
+    left = np.clip(0.5 + p[:, 0] / 0.2, 0, 1)
+    chest = np.clip((p[:, 1] - J[1][1]) / 0.12, 0, 1)
+    spine = np.clip((p[:, 1] - hip) / 0.1, 0, 1) * (1 - chest)
+    hangs = np.zeros((len(p), len(BONES)))
+    hangs[:, 13], hangs[:, 16] = leg * left * (1 - shin), leg * (1 - left) * (1 - shin)
+    hangs[:, 14], hangs[:, 17] = leg * left * shin, leg * (1 - left) * shin
+    hangs[:, 0], hangs[:, 1], hangs[:, 2] = (1 - leg) * (1 - chest - spine), (1 - leg) * spine, (1 - leg) * chest
+    upper = np.clip((p[:, 1] - top + 0.06) / 0.08, 0, 1)
+    upper = np.maximum(upper, np.clip((outside(p) - 0.012) / 0.03, 0, 1) * (p[:, 1] > top - 0.25))
+    w = from_body * upper[:, None] + hangs * (1.001 - upper)[:, None]
+    links = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    many = np.bincount(links[:, 0], minlength=len(p))[:, None]
+    for _ in range(12):
+        round_ = np.zeros_like(w)
+        np.add.at(round_, links[:, 0], w[links[:, 1]])
+        w = 0.4 * w + 0.6 * round_ / many
+    v = np.clip((top - p[:, 1]) / (top - bottom), 0, 1) * 0.8 * (upper < 0.5)
+    return p, n, np.stack([np.full(len(p), UNPLEATED), v], 1), w, f, CLOTH
 
 
 def collar(inner=0.066, outer=0.135, puff=0.024):
@@ -622,6 +738,7 @@ HAIRS, SMALL = (1100, 400, 160, 70), (700, 220, 90, 40)
 BELT = (0.70, 0.62, 0.47)
 
 # ---- men
+b = stronger_arms(b, ARMS["man"])
 measure("man")
 under = J[2][1] + 0.285  # under the arms
 pack("man", bare(), (6500, 1900, 700, 230))
@@ -637,7 +754,7 @@ pack("man.feather", together(feather()), (60, 40, 40, 16))
 pack("man.loincloth", together(kilt(1.03, 0.70, 0.016, False)), (1500, 500, 200, 80), (0.74, 0.99))
 pack("man.kilt", together(kilt(1.045, 0.60, 0.030), belt(1.035, 0.042, 0.024, BELT)), (1900, 600, 220, 90), (0.64, 1.0))
 pack("man.longkilt", together(dress(1.05, 0.30, 0.018, 0.012), belt(1.035, 0.05, 0.03, BELT)), (2000, 640, 240, 100), (0.40, 1.0))
-pack("man.tunic", together(dress(under, 0.56, 0.02, 0.012), sleeves(under, 0.12)), (2800, 900, 340, 130), (0.62, 1.47))
+pack("man.tunic", together(shirt(under, 0.56, 0.21)), (2800, 900, 340, 130), (0.62, 1.47))
 pack("man.robe", together(dress(under, 0.22, 0.02, 0.012), one_shoulder(1, under)), (2700, 850, 330, 130), (0.34, under - 0.03))
 pack("man.sash", together(band(1)), SMALL)
 pack("man.sash2", together(band(-1, puff=0.018)), SMALL)
@@ -649,7 +766,7 @@ grown = b["crown"][1]
 
 
 def stretched(name):
-    body = dict(np.load(WORK / name / "body.npz"))
+    body = stronger_arms(dict(np.load(WORK / name / "body.npz")), ARMS[name])
     taller = grown / body["crown"][1]
     for k in body:
         if k in ("joints", "toes", "crown", "eye", "gripatL", "gripatR") or k.endswith(("_p", "_o")):
@@ -694,7 +811,7 @@ pack("woman.scarf", together(wig(-0.26, CLOTH, 0.022)), HAIRS)
 pack("woman.headcloth", together(wig(0.40, CLOTH, 0.021)), HAIRS)
 pack("woman.ribbon", together(skull_ring(eye[1] + 0.066, 0.02)), (48, 48, 48, 24))
 pack("woman.dress", together(dress(under, 0.13), strap(-1, under), strap(1, under)), (2400, 760, 290, 110), (0.25, under - 0.04))
-pack("woman.workdress", together(dress(under, 0.40, 0.018, 0.012), sleeves(under, 0.10)), (2800, 900, 340, 130), (0.52, 1.45))
+pack("woman.workdress", together(shirt(under, 0.40, 0.17, cloth=0.018)), (2800, 900, 340, 130), (0.52, 1.45))
 pack("woman.robe", together(dress(under, 0.13, 0.022, 0.018), one_shoulder(-1, under)), (2700, 850, 330, 130), (0.25, under - 0.03))
 pack("woman.belt", together(belt(J[1][1] + 0.06, 0.05, 0.046, (1, 1, 1), CLOTH, 1)), (96, 96, 60, 40))
 pack("woman.collar", together(collar(0.062, 0.128)), SMALL)

@@ -270,10 +270,14 @@ const crowded = [
 const KEPT = ["sheep", "pigs", "horses"];
 // { x, z, side, kind, chance }
 export const HERD_GROUNDS = [];
-for (let n = 0; n < 1712; n++) {
+// The land near the river is so full that some of them only find ground farther out.
+const OUT = 10;
+const FARTHER_OUT = 18;
+const MOST_HERDS = 5;
+for (let n = 0; n < 3424; n++) {
   const side = n % 2 ? 1 : -1;
   const x = -17 + ((n * 37) % 214) * 0.5;
-  const z = riverZ(x) + side * (fieldEdge(x) + 4 + unevenness(n, side) * 10);
+  const z = riverZ(x) + side * (fieldEdge(x) + 4 + unevenness(n, side) * (n < 1712 ? OUT : FARTHER_OUT));
   const free =
     freeLand(x, z, 1.5) &&
     isDry(x, z, 1.4) &&
@@ -283,7 +287,7 @@ for (let n = 0; n < 1712; n++) {
     // Gazelles run up and down beside the camps.
     CAMPS.every((camp) => Math.hypot(camp.x - x, camp.z - z) > 4.4) &&
     taken.every((other) => Math.hypot(other.x - x, other.z - z) > 4.5);
-  if (free) {
+  if (free && HERD_GROUNDS.length < MOST_HERDS) {
     HERD_GROUNDS.push({ x, z, side, kind: KEPT[HERD_GROUNDS.length % 3], chance: unevenness(z, x) });
   }
 }

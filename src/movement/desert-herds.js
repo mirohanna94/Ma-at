@@ -1,5 +1,6 @@
 // The animals of the desert, and what each does in the flood, at planting and in the harvest. The sources are in
 // ideas/wildlife/README.md.
+import { drawScene } from "../art/small-scenes.js";
 import { putWild } from "../art/wild-models.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { FOXES, GAZELLES, HARES, HYENAS, IBEXES, JACKALS, LIONS, OSTRICHES } from "../map/wild-spots.js";
@@ -8,6 +9,7 @@ import { landShows } from "./river-people.js";
 import { glide, stepping, stroll } from "./wild-steps.js";
 import { workAt } from "./river-clock.js";
 
+const WILD = 0.6; // a little bigger than people, because nobody stands beside them
 const smooth = (share) => share * share * (3 - 2 * share);
 
 // ---- Gazelles ----
@@ -396,7 +398,7 @@ export function animateHerds(time) {
   HERDS.forEach(([spots, draw], kind) =>
     spots.forEach((spot, index) => {
       if (landShows(spot.x)) {
-        draw(spot, 300 + kind * 100 + index * 9, time);
+        drawScene(spot, () => draw(spot, 300 + kind * 100 + index * 9, time), undefined, WILD);
       }
     }),
   );

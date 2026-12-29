@@ -1,7 +1,8 @@
 // The strips of black land beside the river. After the flood they are ploughed and sown furrow by furrow, a quarter of
 // each strip a month. In the harvest they are cut in the same way, and nothing is left but stubble and sheaves.
 import { groundHeight } from "../art/ground.js";
-import { putThing } from "../art/river-life-models.js";
+import { drawScene } from "../art/small-scenes.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
@@ -10,6 +11,7 @@ import { PLOT_DEPTH, PLOT_LENGTH, PLOT_START, PLOTS } from "../map/river-life-sp
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { MONTHS } from "../rules/time.js";
+import { runsFromRaid } from "./raid-clock.js";
 import { workAt } from "./river-clock.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { drawAtWork, drawWalking, landShows, peopleShow } from "./river-people.js";
@@ -104,7 +106,7 @@ function ploughAndSow(plot, index, { month, age }, time) {
     for (const side of [-0.1, 0.1]) {
       const [cowX, cowZ] = inPlot(plot, along + ahead * (0.42 + COW_LENGTH / 2), (furrow + 0.5) / FURROWS);
       const step = Math.abs(Math.sin(walked * 14 + side * 9)) * 0.012;
-      putThing("cow", cowX, GRASS_TOP + step, cowZ + side, heading, 0.95);
+      putWalking("cow", cowX, GRASS_TOP + step, cowZ + side, heading, walked + side, 0.95);
     }
     putThing("plough", x + ahead * 0.16, GRASS_TOP, z, heading);
     drawWalking(x - ahead * 0.16, z, turn, walked, number, { load: "plough", y: GRASS_TOP });
@@ -114,6 +116,7 @@ function ploughAndSow(plot, index, { month, age }, time) {
         load: "seedBag",
         y: GRASS_TOP,
         beat: time * 3,
+        group: number + 1,
       });
     }
   } else {
@@ -130,6 +133,7 @@ function ploughAndSow(plot, index, { month, age }, time) {
       load: "seedBag",
       y: GRASS_TOP,
       beat,
+      group: number + 3,
     });
   }
 }
@@ -220,7 +224,7 @@ function reap(plot, index, { month, age }, time) {
   const front = ((reaped + 0.2) / TUFTS - 0.5) * (PLOT_LENGTH - 0.14);
   for (const who of [0, 1]) {
     // When the month's band is down they sit in what shade there is, or go over the ground for what was dropped.
-    const along = cutting ? front - who * 0.1 : -0.45 + who * 0.5 + Math.sin(age * 0.06 + who * 2) * 0.25;
+    const along = cutting ? front - who * 0.28 : -0.45 + who * 0.5 + Math.sin(age * 0.06 + who * 2) * 0.25;
     const [x, z] = inPlot(plot, along, (band + 0.25 + who * 0.6) / BANDS);
     const job = cutting ? "sickle" : (who + index) % 3 ? "mould" : "sit";
     drawAtWork(x, z, Math.atan2(1, slope(x)), job, number + who, time * 3 + number + who * 2, {
@@ -243,20 +247,46 @@ function carrySheaf(from, to, number, age) {
     Math.atan2((to[0] - from[0]) * way, (to[1] - from[1]) * way),
     (round % 1) * length,
     number,
-    { load: back ? undefined : "sheaf" },
+    { load: back ? undefined : "sheaf", group: number },
   );
 }
 
+// Four small fields lie where there was one.
+const STRIPS = [
+  [-0.48, -0.25],
+  [0.48, -0.25],
+  [-0.48, 0.25],
+  [0.48, 0.25],
+];
+
 export function animatePlots(time, busy) {
   PLOTS.forEach((plot, index) => {
-    if (!landShows(plot.x) || !plotIsWorked(plot, busy) || bankWorkStandsOn(plot.x, plot.side)) {
+    if (
+      !landShows(plot.x) ||
+      runsFromRaid(plot.x) ||
+      !plotIsWorked(plot, busy) ||
+      bankWorkStandsOn(plot.x, plot.side)
+    ) {
       return;
     }
     const work = workAt(plot.x);
-    if (work.season === 1) {
-      ploughAndSow(plot, index, work, time);
-    } else if (work.season === 2) {
-      reap(plot, index, work, time);
-    }
+    const middle = {
+      x: plot.x,
+      z: riverZ(plot.x) + plot.side * (riverHalfWidth(plot.x) + PLOT_START + PLOT_DEPTH / 2),
+      side: plot.side,
+    };
+    drawScene(
+      middle,
+      (copy) => {
+        const number = index + copy * PLOTS.length;
+        if (work.season === 1) {
+          ploughAndSow(plot, number, work, time + copy * 3);
+        } else if (work.season === 2) {
+          reap(plot, number, work, time + copy * 3);
+        }
+      },
+      STRIPS,
+      0.48,
+    );
   });
 }

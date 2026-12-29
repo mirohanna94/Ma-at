@@ -22,8 +22,11 @@ import {
 import { crewPlacesNow, crewResult, estimateText, harvestBecauseOfHome, sendCrew } from "../rules/orders.js";
 import { quarrelAt } from "../rules/quarrels.js";
 import { state } from "../rules/state.js";
+import { guildTasksNow, isGuildTask, whyNotTo } from "../guilds/guild-tasks.js";
+import { NOT_THERE, TASKS } from "../guilds/guild-tasks-text.js";
 import { isShop } from "../rules/workshops.js";
-import { crewCost, shortHandedPlace, shortHandedText } from "../rules/work.js";
+import { stoneComing } from "../rules/stone-boats.js";
+import { crewCost, handsAt, stoneFrom, shortHandedPlace, shortHandedText } from "../rules/work.js";
 import { homeOfGod } from "../gods/faith.js";
 import { sound } from "../sound/music.js";
 import { amountOf, inUnits, unitOf } from "../text/amounts.js";
@@ -57,6 +60,7 @@ import {
 import { personFor } from "./people.js";
 import { followStones } from "./stones-visit.js";
 import { yieldText } from "./hud.js";
+import { taskLines, taskName } from "./guild-task-lines.js";
 import { craftText, shopLines, shopsNow } from "./workshop-lines.js";
 import { coils } from "./workers-sheet.js";
 
@@ -75,7 +79,9 @@ let afterMove = () => {};
 const nameOf = (place) =>
   place === "site"
     ? "Build " + BUILDINGS[state.site.type].n.replace(/^A/, "a")
-    : (CREW_WORK[place] ?? SHOP_WORK[place]);
+    : isGuildTask(place)
+      ? taskName(place)
+      : (CREW_WORK[place] ?? SHOP_WORK[place]);
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
 
 export function putDown() {
@@ -88,7 +94,7 @@ export function showWall(carved) {
   }
   let count = 0;
   const banners = (crews) => crews.map((crew) => banner(crew, carved, count++));
-  const open = [...crewPlacesNow(), ...shopsNow()];
+  const open = [...crewPlacesNow(), ...shopsNow(), ...(state.childhood ? [] : guildTasksNow())];
   byId("work").classList.toggle("choosing", !!picked);
   showStones((index) => {
     const places = STONES[index].places.filter((place) => open.includes(place));
@@ -176,12 +182,21 @@ function whatComesOfIt(place) {
   if (isShop(place)) {
     return shopLines(place);
   }
+  if (isGuildTask(place)) {
+    return taskLines(place);
+  }
   if (!crewsAt(place)) {
     return [];
   }
   const { result, cost } = crewResult(place);
   const done = place === "site" && result.t !== "No stone" ? estimateText() : yieldText(result);
   const lines = [make("small", "gain", done || "Nothing yet")];
+  if (place === "quarry") {
+    const { waits } = stoneComing(stoneFrom(handsAt("quarry")));
+    if (waits >= 0.1) {
+      lines.push(make("small", "cost", `${inUnits(`${waits} stone`)} will wait for a boat`));
+    }
+  }
   if (quarrelAt(place)) {
     lines.push(make("small", "cost", "Two of these crews are fighting"));
   }
@@ -290,6 +305,11 @@ function moveTo(crew, place) {
   picked = null;
   if ((crew.place || "") === place) {
     afterMove(aboutCrew(crew).replace(PICK_A_PLACE, "").trim(), place || "home");
+    return;
+  }
+  const whyNot = isGuildTask(place) && whyNotTo(crew, place);
+  if (whyNot) {
+    afterMove(NOT_THERE[whyNot] + (whyNot === "nothing" ? TASKS[place].nothing : ""), crew.place || "home");
     return;
   }
   sendCrew(crew, place || null);

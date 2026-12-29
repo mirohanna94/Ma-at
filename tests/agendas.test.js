@@ -9,6 +9,7 @@ const { newGame } = await import("../src/rules/new-game.js");
 const { beginTowns } = await import("../src/rules/towns.js");
 const { CREW_PLACES, sendCrew } = await import("../src/rules/orders.js");
 const { cityCrews } = await import("../src/rules/city-crews.js");
+const { GUILD_TASKS } = await import("../src/guilds/guild-tasks.js");
 const { SHOPS } = await import("../src/rules/workshops.js");
 const { agendasNow, agendasPassSeason } = await import("../src/rules/agendas.js");
 const { savedGame } = await import("../src/rules/saving.js");
@@ -26,7 +27,10 @@ function start() {
 
 test("every job is on one stone, and every wish can be met on the stone it stands behind", () => {
   const places = STONES.flatMap((stone) => stone.places);
-  assert.deepEqual([...places].sort(), [...CREW_PLACES, ...Object.keys(SHOPS)].sort());
+  assert.deepEqual(
+    [...places].sort(),
+    [...CREW_PLACES, ...Object.keys(SHOPS), ...Object.keys(GUILD_TASKS)].sort(),
+  );
   for (const [name, { stone, places: wanted, lines }] of Object.entries(AGENDAS)) {
     const jobs = STONES.find(({ n }) => n === stone).places;
     assert.ok(

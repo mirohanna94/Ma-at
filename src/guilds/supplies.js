@@ -120,3 +120,17 @@ export function give(trade, needs, given = {}) {
 // What strangers want for the things that are missing.
 export const goldFor = (missing) =>
   Math.max(1, Math.ceil(missing.reduce((sum, [thing, amount]) => sum + COSTS[thing] * amount, 0)));
+
+// The gold that would buy whatever is missing to start one, or null if there isn't enough of it.
+export function goldToStart(trade, needs) {
+  const plan = planFor(trade, needs).filter(({ soft }) => !soft);
+  const missing = plan.filter((item) => item.missing > 0.01).map((item) => [item.thing, item.missing]);
+  if (!missing.length) {
+    return 0;
+  }
+  const spent = plan
+    .flatMap(({ parts }) => parts)
+    .reduce((sum, [thing, n]) => sum + (thing === "gold" ? n : 0), 0);
+  const gold = goldFor(missing);
+  return !missing.some(([thing]) => thing === "gold") && inStore("gold") >= spent + gold ? gold : null;
+}

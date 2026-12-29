@@ -6,6 +6,7 @@ import { grownPerson } from "./grown-children.js";
 import { guestPerson } from "./later.js";
 import { medjayPerson } from "./medjay.js";
 import { landPerson } from "../lands/all-lands.js";
+import { isMarriagePerson, marriagePerson } from "../marriage/store.js";
 import { state } from "./state.js";
 import { servantPerson } from "./staff.js";
 import { teacherPerson } from "./teachers.js";
@@ -13,6 +14,9 @@ import { priestOf } from "./temples.js";
 import { callerPerson } from "../matters/tools.js";
 
 export function findPerson(who) {
+  if (isMarriagePerson(who)) {
+    return marriagePerson(who);
+  }
   if (who.startsWith("land")) {
     return landPerson(who);
   }

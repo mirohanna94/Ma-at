@@ -14,6 +14,11 @@
   font-family: Glyph;
   src: url("./fonts/hieroglyphs.woff2") format("woff2");
 }
+/* a few of them without the lines inside, to put a colour under the outline: see tools/palace-signs/ */
+@font-face {
+  font-family: GlyphSolid;
+  src: url("./fonts/hieroglyphs-solid.woff2") format("woff2");
+}
 :root {
   --pap: url("./images/papyrus.webp");
   --wall: url("./images/wall.webp");
@@ -3561,14 +3566,16 @@ body::after {
 #more {
   transition: opacity 0.5s;
 }
-:is(.at-court, .on-the-river) :is(#tags, #landnews, #marks, #realm),
-:is(.on-the-river, .at-stones) :is(#top, #more),
+:is(.at-court, .on-the-river, .in-palace) :is(#tags, #landnews, #marks, #realm),
+:is(.on-the-river, .at-stones, .in-palace) :is(#top, #more),
+.in-palace #bar,
 #hud.sailing #top {
   opacity: 0;
   pointer-events: none;
 }
-:is(.at-court, .on-the-river) :is(#tags, #landnews, #marks, #realm) *,
-:is(.on-the-river, .at-stones) :is(#top, #more) *,
+:is(.at-court, .on-the-river, .in-palace) :is(#tags, #landnews, #marks, #realm) *,
+:is(.on-the-river, .at-stones, .in-palace) :is(#top, #more) *,
+.in-palace #bar *,
 #hud.sailing #top * {
   pointer-events: none !important;
 }
@@ -3727,7 +3734,7 @@ canvas.signs {
 }
 
 /* a small phone, or one on its side, has room only for the wall */
-@media (max-height: 480px), (max-width: 760px) and (max-height: 700px) {
+@media (max-height: 620px), (max-width: 760px) and (max-height: 700px) {
   .at-court :is(#top, #more) {
     visibility: hidden;
   }
@@ -4356,39 +4363,69 @@ canvas.signs {
   animation: none;
 }
 
-/* the palace with its roof off */
+/* over the rooms of the 3D palace: their names, and the outline of each to tap. See src/ui/palace.js */
 #palace {
-  --sand: #d0aa7a;
   position: fixed;
   inset: 0;
   z-index: 7;
   overflow: hidden;
-  background: var(--sand);
-  animation: enter-room 0.5s ease-out both;
+}
+#palace :is(h2, #pout, .view) {
+  transition: opacity 0.4s;
+}
+#palace.moving :is(h2, #pout, .view) {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.15s;
+}
+#palace.moving .place {
+  pointer-events: none;
 }
 #palace .view {
   position: absolute;
+  inset: 0;
 }
-#palace .view img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+/* the names are carved in the palace itself, so this is only read aloud */
 #palace h2 {
   position: absolute;
-  top: calc(14px + var(--st));
-  left: 22px;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  font-size: 26px;
-  color: #4a2a12;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
+/* cut into the same stone as the names of the rooms */
 #pout {
   position: absolute;
   top: calc(10px + var(--st));
   right: 14px;
-  min-width: 64px;
-  min-height: 44px;
-  color: #4a2a12;
+  min-width: 92px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-top: 4px solid #f2d9a4;
+  border-radius: 1px;
+  background:
+    linear-gradient(#fff2cf80, #6b3a1530),
+    var(--wall) 30% 40% / 500px;
+  box-shadow:
+    inset 0 0 0 5px #e3c48c00,
+    0 5px 0 #a97c47,
+    0 9px 10px #2b170680;
+  outline: 1.5px solid #9c3a22;
+  outline-offset: -8px;
+  color: #5b2410;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 #fff3d2;
+}
+#pout:is(:hover, :focus-visible) {
+  background: #4a1f0b;
+  color: #ffd86b;
+  outline-color: #ffd86b;
+  text-shadow: 0 0 8px #ffb43c;
 }
 .place {
   position: absolute;
@@ -4399,32 +4436,24 @@ canvas.signs {
   border: 0;
   border-radius: 0;
   background: #ffe9b800;
-  transition: background 0.2s;
+  transition: background 0.25s;
 }
-.place:hover,
-.place:focus-visible {
+.place:is(:hover, :focus-visible, :active) {
   outline: none;
-  background: #ffe9b83d;
 }
-.place:active {
-  background: #ffe9b866;
-}
-.place span {
+/* the light around the room that is pointed at */
+.lamp {
   position: absolute;
-  translate: -50% -50%;
-  padding: 2px 10px 3px;
-  border-radius: 3px;
-  background: #f0dcb2e6;
-  color: #3d210e;
-  font-size: clamp(15px, 1.35vw, 21px);
-  font-weight: 700;
-  line-height: 1.25;
-  white-space: nowrap;
-  box-shadow: 0 1px 4px #2b170666;
+  inset: 0;
+  background:
+    radial-gradient(ellipse var(--wide) var(--high) at var(--at), #ffd27a3d 30%, #ffd27a00 62%),
+    radial-gradient(ellipse var(--wide) var(--high) at var(--at), #1a0c0400 50%, #1a0c0480 100%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
 }
-.place:hover span,
-.place:focus-visible span {
-  background: #fff3d4;
+.lamp.lit {
+  opacity: 1;
 }
 #palace:not([hidden]) ~ #dlg {
   z-index: 8;
@@ -4440,11 +4469,6 @@ canvas.signs {
   border-radius: 5px;
   background: #ecdab0e0;
   font-size: 17px;
-}
-@media (prefers-reduced-motion: reduce) {
-  #palace {
-    animation-duration: 0.01s;
-  }
 }
 
 /* the wall of a hungry year: see src/ui/hunger-wall.js */
@@ -4767,38 +4791,15 @@ canvas.signs {
   }
 }
 
-/* A city at its true size, behind the conversation (src/ui/city-view.js) */
+/* A stay in the city that has its true size on the map (src/ui/city-view.js) */
 #city {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  opacity: 0;
-  background: #170e07;
-  transition: opacity 0.65s;
-}
-#city.on {
-  opacity: 1;
-}
-#city canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-}
-#cityveil {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #170e07;
-  color: #f7ecd7;
-  font-size: 34px;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.65s;
 }
-#cityveil.on {
-  opacity: 1;
+.citysign {
+  pointer-events: auto;
 }
 .incity :is(#tags, #news, #foot, #more, #turn, #marks, #landnews) {
   display: none !important;
@@ -4941,5 +4942,432 @@ canvas.signs {
   .citysign.needs::after {
     animation: none;
     transform: scale(1.4);
+  }
+}
+/* at the quay, while boats are being loaded */
+#quay {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 2;
+  width: min(940px, calc(100% - 20px));
+  padding: 12px 16px;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 6px 24px #0006;
+  animation: familyTalk 0.4s ease-out;
+}
+#quay[hidden],
+.at-quay :is(#foot, #news, #turn) {
+  display: none;
+}
+#quay .qwho {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+#quay .qface .face {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#quay .qsays b {
+  color: var(--gold);
+  font-size: 15px;
+}
+#quay .qsays small {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--dim);
+}
+#quay .qsays p {
+  margin: 1px 0 0;
+  min-height: 2.7em;
+  font-size: 17px;
+  line-height: 1.35;
+}
+#quay .holds {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  padding-bottom: 3px;
+  overflow-x: auto;
+}
+#quay .hold {
+  flex: 1 0 186px;
+  max-width: 290px;
+  padding: 8px 10px 10px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+#quay .hold.on {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+#quay .head small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--dim);
+}
+#quay .seal {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  margin-top: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+#quay .seal svg {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border-radius: 48% 52% 50% 50% / 52% 49% 51% 48%;
+  background: var(--clay, #a8583a);
+  fill: #2c130a;
+  box-shadow:
+    inset 0 0 0 3px #0002,
+    inset 2px 3px 5px #fff4,
+    0 1px 3px #0007;
+}
+#quay .gold {
+  --clay: #d0a03c;
+}
+#quay .copper {
+  --clay: #bd6a42;
+}
+#quay .linen {
+  --clay: #d9ccab;
+}
+#quay .papyrus {
+  --clay: #9bab62;
+}
+#quay .acacia {
+  --clay: #a3805a;
+}
+#quay .seal[aria-pressed="true"] svg {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+#quay .seal small {
+  display: block;
+  color: var(--dim);
+}
+#quay .here,
+#quay .big {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--gold);
+  color: #fbeecb;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#quay .here {
+  width: 100%;
+  margin-top: 9px;
+}
+#quay .r {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 9px;
+}
+.settlement.quay {
+  pointer-events: auto;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  #quay {
+    padding: 9px 11px;
+  }
+  #quay .qwho {
+    grid-template-columns: 48px 1fr;
+    gap: 9px;
+  }
+  #quay .qsays p {
+    font-size: 15.5px;
+  }
+  #quay .hold {
+    flex-basis: 170px;
+  }
+}
+@media (max-height: 500px) {
+  #quay {
+    padding: 7px 11px;
+    bottom: 5px;
+  }
+  #quay .qwho {
+    grid-template-columns: 34px 1fr;
+  }
+  #quay .qsays p {
+    min-height: 0;
+    font-size: 15px;
+  }
+  #quay .head small:first-of-type {
+    display: none;
+  }
+  #quay .seal {
+    grid-template-columns: 30px 1fr;
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  #quay .seal svg {
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+  }
+  #quay .holds {
+    max-height: 34vh;
+    margin-top: 5px;
+  }
+  #quay .r {
+    margin-top: 5px;
+  }
+}
+/* The scroll of families: ink on papyrus, with the carved faces of those who hold a place. */
+#families {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: calc(14px + var(--st)) 14px 14px;
+  background: #2b1706a8;
+}
+#families[hidden] {
+  display: none;
+}
+#families .sheetof {
+  display: flex;
+  flex-direction: column;
+  width: min(1060px, 100%);
+  height: min(860px, 100%);
+  overflow: hidden;
+  background: #ecdab0 var(--pap) 0 0/460px;
+  background-blend-mode: multiply;
+  color: var(--ink);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 14px 14px -12px #6b4a20a0,
+    inset 0 -14px 14px -12px #6b4a20a0,
+    0 12px 40px #1d100480;
+}
+#families .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 20px 6px;
+}
+#families h2 {
+  color: var(--red);
+  font-size: 28px;
+  line-height: 1.1;
+}
+#families h3 {
+  color: var(--red);
+  font-size: 16px;
+}
+#families .everybody {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 22px;
+  overflow-x: auto;
+  padding: 4px 20px 10px;
+  border-bottom: 1.5px solid #8a6a3a;
+}
+#families .faces {
+  display: flex;
+  gap: 4px;
+}
+#families .one,
+#families .person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px;
+  background: none;
+  color: inherit;
+  text-align: center;
+  line-height: 1.12;
+  border: 0;
+  box-shadow: none;
+}
+#families .one {
+  flex: none;
+  min-width: 82px;
+}
+#families .one b {
+  white-space: nowrap;
+}
+#families .one small {
+  max-width: 78px;
+}
+#families b {
+  max-width: 100%;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#families small {
+  display: block;
+  color: #5b4022;
+  font-size: 13px;
+}
+#families .ground {
+  display: block;
+  flex: none;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 3px;
+  overflow: hidden;
+  border: 2.5px solid #7a5626;
+  border-radius: 3px;
+}
+#families .ground.palace {
+  background: #2b4b8f var(--stars);
+}
+#families .ground.court {
+  background: #c77a55;
+}
+#families .ground.cities {
+  background: #6d9a7c;
+}
+#families .ground > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+#families .chosen .ground {
+  border-color: #a3301c;
+  box-shadow: 0 0 0 2.5px #a3301c;
+}
+#families .chosen b {
+  color: #a3301c;
+}
+#families .body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+#families .view {
+  position: relative;
+  overflow-x: auto;
+  padding: 20px 20px 8px;
+}
+#families .tree {
+  position: relative;
+  margin: 0 auto;
+}
+#families .tree svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+#families .tree path {
+  fill: none;
+  stroke: #6b4a20;
+  stroke-width: 2.5;
+}
+#families .person {
+  position: absolute;
+}
+#families .person .ground {
+  width: 74px;
+  height: 74px;
+}
+#families .person b,
+#families .person small {
+  background: #ecdab0;
+}
+#families .person.only {
+  min-height: 56px;
+  justify-content: center;
+  padding: 5px 3px;
+  background: #ecdab0;
+  border: 1.5px solid #a9854b;
+  border-radius: 3px;
+}
+#families .person.only b,
+#families .person.only small {
+  background: none;
+}
+#families .person.only small {
+  font-size: 12px;
+}
+#families .person.dead {
+  border-style: dashed;
+}
+#families .words {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 20px 24px;
+}
+#families .says h3 {
+  font-size: 22px;
+}
+#families .says h3 small {
+  display: inline;
+  margin-left: 10px;
+  font-size: 16px;
+}
+#families .says p {
+  margin-top: 8px;
+  font-size: 18px;
+  line-height: 1.38;
+}
+#families .says p b {
+  font-size: inherit;
+}
+#families .says .gap,
+#families .says .asking {
+  font-style: italic;
+}
+#families .find {
+  margin-top: 12px;
+  padding: 9px 16px;
+  min-height: 44px;
+  background: #f4e6c2;
+  color: var(--red);
+  font-size: 17px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+@media (max-width: 760px) {
+  #families {
+    padding: calc(6px + var(--st)) 6px 6px;
+  }
+  #families .head {
+    padding: 10px 12px 4px;
+  }
+  #families h2 {
+    font-size: 22px;
+  }
+  #families .everybody {
+    padding: 2px 12px 8px;
+  }
+  #families .view {
+    padding: 16px 12px 6px;
   }
 }

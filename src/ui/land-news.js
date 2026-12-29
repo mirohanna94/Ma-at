@@ -8,13 +8,21 @@ import { byId, make } from "../lib/dom.js";
 import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
-import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { lookAtPlace, screenHeight, screenWidth, view, viewGoal } from "../movement/camera.js";
+import { beginRaid, endRaid, raid, RAID_LASTS } from "../movement/raid-clock.js";
 import { campsNow } from "../movement/soldiers-camps.js";
+import { SINKING_TAKES, startSinking } from "../movement/boat-sinks.js";
+import { wreckPlace } from "../movement/wreck-divers.js";
+import { wrecksNow } from "../rules/boats.js";
 import { carversYard } from "../movement/statue-carvers.js";
 import { watchHunt, whereHunted } from "../movement/animal-attacks.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
+import { enemyName } from "../invasion/enemies.js";
+import { CITIES } from "../text/cities.js";
+import { RAID } from "../text/upkeep.js";
 import { farView } from "./far-view.js";
+import { refreshHud } from "./hud.js";
 
 const MOST_LABELS = 3;
 const LOOK_TIME = 2600;
@@ -30,6 +38,8 @@ export function clearLandNews() {
   labels.forEach(({ element }) => element.remove());
   labels = [];
 }
+
+const HIGHEST = 150; // in a raid the words are always shown, below the signs at the top
 
 function addLabel(text, { x, z }, bad) {
   const element = make("div", "land" + (bad ? " bad" : ""), text);
@@ -53,7 +63,8 @@ function addLabels(time = LABEL_TIME) {
 export function positionLandNews() {
   const covered = farView || !byId("dlg").hidden || byId("hud").hidden;
   for (const { element, spot } of labels) {
-    const [left, top] = screenAt(spot, 1.7);
+    const [left, above] = screenAt(spot, 1.7);
+    const top = raid.city < 0 ? above : Math.max(above, HIGHEST);
     const half = element.offsetWidth / 2 + 8;
     const inside = left > -half && left < screenWidth + half && top > 120 && top < screenHeight - 40;
     element.style.transform = `translate(-50%,-100%) translate(${clamp(left, half, screenWidth - half)}px,${top}px)`;
@@ -101,7 +112,7 @@ function glideTo({ x, z }, share = 1) {
   };
 }
 
-function untilTapped(time) {
+function untilTapped(time, isOver = () => false) {
   return new Promise((done) => {
     const finish = (event) => {
       if (event) {
@@ -109,10 +120,12 @@ function untilTapped(time) {
         event.stopPropagation();
       }
       clearTimeout(timer);
+      clearInterval(looking);
       removeEventListener("pointerdown", finish, true);
       done();
     };
     const timer = setTimeout(() => finish(), time);
+    const looking = setInterval(() => isOver() && finish(), 100);
     setTimeout(() => addEventListener("pointerdown", finish, true), 300);
   });
 }
@@ -121,9 +134,11 @@ function untilTapped(time) {
 const FIRST_LOOK = 2200;
 const LAST_LOOK = 2600;
 const CLOSE_LOOK = 14;
+const SINKING_LOOK = 11;
 const CAMP_LOOK = 21;
 const ABOVE_THE_WORDS = 5; // so that the river isn't behind whoever is speaking
 const TOWN_LOOK = 9000; // long enough to get there and read it
+const NEXT_LOOK = 7000;
 const FAR_LOOK = 5200; // the other end of Egypt takes a while to come into view
 
 // From one town to the next, with what people there say about what the pharaoh has just decided. `towns` is filled in by
@@ -153,7 +168,7 @@ const spotOf = ({ city, carvers, grove, wood }) =>
         : groveSpot(grove);
 
 // From close by, until the hunters are done or the player has seen enough.
-const HUNT_LOOK = { crocodile: 10, hippo: 10, hyena: 11, mine: 13, walls: 13 };
+const HUNT_LOOK = { crocodile: 5.5, hippo: 5.5, hyena: 6, mine: 6.5, walls: 6.5 };
 async function watchTheHunt(id) {
   const spot = whereHunted(id);
   if (spot && !window.__fast) {
@@ -163,11 +178,67 @@ async function watchTheHunt(id) {
   return () => {};
 }
 
+// The view goes to where she was, sees her go down, and stays there while the vizier tells about it.
+async function watchHerSink(lost, facts) {
+  const spot = wreckPlace(lost);
+  if (!spot) {
+    return () => {};
+  }
+  const before = { ...viewGoal };
+  const far = Math.abs(viewGoal.x - spot.x) > 12;
+  startSinking(facts);
+  lookAtPlace({ x: spot.x, z: spot.z + 0.5, d: SINKING_LOOK });
+  view.x = far ? spot.x - Math.sign(spot.x - before.x) * 12 : view.x;
+  await untilTapped(SINKING_TAKES * 1000);
+  return () => {
+    Object.assign(viewGoal, before);
+  };
+}
+
+const RAID_LOOK = 21;
+// A phone held upright sees less to the sides, so there the view has to be placed with more care.
+const NARROW_LEAN = { coming: 0.4, guard: 0.6, breaking: 0, osiris: 1.35 };
+
+// The view goes to the city that is being lost, and stays until it has come down. It looks towards where the enemy comes
+// from first, and says in a few words who is who.
+async function watchRaid(city) {
+  clearLandNews();
+  const { x, z } = cityModels[city];
+  const goBack = glideTo({ x, z: z + 1 });
+  viewGoal.d = Math.min(viewGoal.d, RAID_LOOK);
+  const names = { foe: enemyName(), city: CITIES[city].n };
+  const tell = (what, where) => {
+    clearLandNews();
+    if (what) {
+      const words = RAID[what].replace("{foe}", names.foe).replace("{city}", names.city);
+      addLabel(words[0].toUpperCase() + words.slice(1), where, what !== "guard" && what !== "flee");
+    }
+    // The view leans towards what is happening, and stays with the enemy while the people run.
+    if (what && what !== "flee") {
+      viewGoal.x = x + (where.x - x) * (screenWidth < screenHeight ? NARROW_LEAN[what] : 0.5);
+    }
+  };
+  beginRaid(city, x, tell);
+  // On a slow phone the raid plays slower than the clock, and should still be seen to the end.
+  await untilTapped(RAID_LASTS * 4000, () => raid.age >= RAID_LASTS);
+  endRaid();
+  clearLandNews();
+  refreshHud();
+  await goBack();
+}
+
 export async function lookWhere(look) {
   if (look?.hunt) {
     return watchTheHunt(look.hunt);
   }
   if (!look || farView || window.__fast) {
+    if (look?.raid !== undefined) {
+      refreshHud();
+    }
+    return () => {};
+  }
+  if (look.raid !== undefined) {
+    await watchRaid(look.raid);
     return () => {};
   }
   if (look.towns) {
@@ -178,6 +249,13 @@ export async function lookWhere(look) {
     const { x, z } = campsNow().find(({ city }) => city === look.camp)?.place ?? cityModels[look.camp];
     look = { x, z: Math.max(z, riverZ(x)) + ABOVE_THE_WORDS, d: CAMP_LOOK };
   }
+  const lost = look.sinks && wrecksNow().find(({ load }) => load === look.sinks.load);
+  if (look.sinks && !lost) {
+    return () => {};
+  }
+  if (lost) {
+    return watchHerSink(lost, look.sinks);
+  }
   if (look.x !== undefined) {
     const before = { ...viewGoal };
     lookAtPlace(look);
@@ -187,6 +265,12 @@ export async function lookWhere(look) {
         showLand();
         glideTo(cityModels[look.sentTo]);
         await untilTapped(FAR_LOOK);
+      }
+      // Something begins there because of the answer, so there is more to see now.
+      if (look.next) {
+        showLand();
+        lookAtPlace(look.next);
+        await untilTapped(NEXT_LOOK);
       }
       Object.assign(viewGoal, before);
     };

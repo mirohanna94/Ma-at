@@ -73,6 +73,13 @@ export function takeAboard(thing, amount) {
   store.sent = { turn: state.turn, n: round(before + fits * weightOf(thing)) };
   return fits;
 }
+// Something else takes it after all, before they've left.
+export function takeAshore(thing, amount) {
+  const { sent } = feluccas();
+  if (sent?.turn === state.turn) {
+    sent.n = Math.max(0, round(sent.n - amount * weightOf(thing)));
+  }
+}
 // How many of them it takes to carry this.
 export const needed = (thing, amount) => Math.max(1, Math.ceil(round((amount * weightOf(thing)) / CARRIES)));
 

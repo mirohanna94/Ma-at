@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-let dice = 23;
+let dice = 19;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
@@ -16,6 +16,7 @@ const { armyStrength, callBattle } = await import("../src/rules/battle.js");
 const { grainEaten } = await import("../src/rules/work.js");
 const { sendAwayOption, sendNobleAwayOption } = await import("../src/rules/characters.js");
 const { goToWar } = await import("../src/lands/war-council.js");
+const { visit } = await import("../src/events/audiences.js");
 const guilds = await import("../src/guilds/guilds.js");
 const army = await import("../src/army/companies.js");
 const training = await import("../src/army/training.js");
@@ -418,4 +419,18 @@ test("everybody can be heard to the end, and nothing that was written is never s
   [scenes, evenings, leaders, before, said, pay, kinds, notes, more, memories, words]
     .flatMap(lines)
     .forEach((line) => assert.doesNotMatch(line, /—|camel|\bhack/i));
+});
+
+test("the commander offers the gold of Kush, and the spymaster looks at the men of Kush", () => {
+  start();
+  troops(THEBES, 6);
+  const commander = visit("general");
+  const gold = commander.opts.find((option) => option.t === "I want the gold of Kush.");
+  hear(gold.sub);
+  assert.ok(gold.f());
+  start();
+  troops(THEBES, 6);
+  const spymaster = visit("eyes");
+  const look = spymaster.opts.find((option) => option.t === "Find out how strong the men of Kush are.");
+  hear(look.f().text);
 });

@@ -2,6 +2,7 @@
 import { ROCK_SPOTS } from "../art/plants.js";
 import { DESERT_PLACES } from "../map/desert-spots.js";
 import { CITY_SPOTS, riverZ, SITE_SPOTS, WORK_SPOTS } from "../map/geography.js";
+import { cityPlans } from "../map/growing-cities.js";
 import { FARM_SPOTS } from "../map/land-spots.js";
 import { CAMPS, PASTURES, YARDS } from "../map/river-life-spots.js";
 import { fieldEdge } from "../map/river-shape.js";
@@ -56,6 +57,8 @@ export function clearWay(side, from, to, away) {
       Math.abs(NEAREST + lane * LANE - away) * 0.05 +
       hit * 20 +
       (isDry(x, z, 0.8) ? 0 : 40) +
+      // However big the cities get.
+      (cityPlans.some((plan) => plan.coveredFrom(x, z) < 0.85) ? 60 : 0) +
       (green(x, z) ? 20 : 0)
     );
   };

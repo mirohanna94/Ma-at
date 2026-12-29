@@ -222,8 +222,9 @@ export function visitEmptyQuarter(cityIndex) {
 const stands = (cityIndex) => !state.cities[cityIndex].dead && !state.cities[cityIndex].held;
 
 onLater({
-  "quarter-sends-home": ({ trade, city }) => {
-    const { gain, home } = QUARTERS[trade].returns;
+  "quarter-sends-home": ({ trade: then, city }) => {
+    const { gain, home } = QUARTERS[then].returns;
+    const trade = GUILDS[then] ? then : "builders"; // canal men, in an older game
     for (const thing in gain) {
       state[thing] += gain[thing];
     }

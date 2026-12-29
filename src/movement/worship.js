@@ -2,19 +2,20 @@
 // to a temple that the pharaoh built. They bring bread, kneel, and walk home. More of them come on a feast, and when
 // something is wrong. When the river stays low, they go down to the water and ask it to rise.
 import { cityModels } from "../art/city-models.js";
+import { grownCities } from "../art/great-city.js";
 import { putThing } from "../art/river-life-models.js";
 import { siteSpot } from "../art/spots.js";
 import { faith, kindness, templePriest } from "../gods/faith.js";
 import { march, marching } from "../invasion/enemies.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { riverHalfWidth } from "../map/river-shape.js";
+import { quayEdge } from "../map/river-shape.js";
 import { prayingSpot } from "../map/praying-spots.js";
 import { isCircled } from "../rules/animal-attacks.js";
 import { refusesToWork } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
-import { bankWorkStandsOn } from "./bank-work.js";
+import { bankWorkKey, bankWorkStandsOn } from "./bank-work.js";
 import { speaksFrom } from "./jobs/job-tools.js";
 import { LOOKS, manLook, townLook, womanLook } from "./looks.js";
 import { workAt } from "./river-clock.js";
@@ -71,7 +72,7 @@ function waysTo(name, front, most) {
   const toTheGod = front.turn;
   // The table lies across the way to the god.
   const [tableWide, tableDeep] = Math.abs(Math.sin(toTheGod)) > 0.5 ? [0.28, 0.6] : [0.6, 0.28];
-  const key = name + state.turn;
+  const key = [name, state.turn, bankWorkKey()].join();
   if (!known.has(key)) {
     const blockedLand = blockedAround(front);
     const blocked = (x, z) =>
@@ -110,7 +111,7 @@ function waysTo(name, front, most) {
   return known.get(key);
 }
 
-function member(way, time, number, { behind = 0, beside = 0, child, look, gift }) {
+function member(way, time, number, { behind = 0, beside = 0, child, look, gift, group = number }) {
   const now = visitNow(way, time, { pace: PACE, stay: STAY, home: AT_HOME, facing: way.facing, behind });
   const more = { child, look };
   // They walk one behind the other and kneel next to each other.
@@ -123,7 +124,7 @@ function member(way, time, number, { behind = 0, beside = 0, child, look, gift }
   const z = now.z - Math.sin(now.turn) * aside;
   if (walks) {
     const load = now.doing === "going" && gift ? "breadBasket" : undefined;
-    drawWalking(x, z, now.turn, now.walked, number, { ...more, load });
+    drawWalking(x, z, now.turn, now.walked, number, { ...more, load, group });
   } else if (now.doing === "there") {
     const job = gift ? "prayWithGift" : "pray";
     drawAtWork(x, z, now.turn, job, number, now.share * Math.PI * 2, { ...more, still: true });
@@ -137,11 +138,12 @@ function family(way, time, number) {
   const others = Math.floor(unevenness(number, 4) * 3);
   member(way, time, number, { look: mother ? womanLook(number) : manLook(number), gift: true });
   if (others > 0) {
-    member(way, time, number + 1, { behind: 0.36, beside: 0.2, child: true });
+    member(way, time, number + 1, { behind: 0.36, beside: 0.2, child: true, group: number });
   }
   if (others > 1) {
     member(way, time, number + 2, {
       behind: 0.7,
+      group: number,
       beside: -0.24,
       look: mother ? manLook(number + 2) : townLook(number + 2),
     });
@@ -216,7 +218,7 @@ function askTheRiver(index, number, time) {
   }
   for (let i = 0; i < 8; i++) {
     const px = x + (i < 4 ? -1 : 1) * (0.95 + (i % 4) * 0.42) + (unevenness(number, i) - 0.5) * 0.12;
-    const away = riverHalfWidth(px) + 0.3 + (i % 3) * 0.16;
+    const away = quayEdge(px, side) + 0.3 + (i % 3) * 0.16;
     const pz = riverZ(px) + side * away;
     if (bankWorkStandsOn(px, side) || standingHeight(px, pz) < waterTop() + 0.03) {
       continue;
@@ -249,6 +251,9 @@ export function animateWorship(time) {
     }
     const number = NUMBERS + index * 40;
     const front = frontOf(index);
+    if (grownCities[index].goal) {
+      return; // the people of a growing city pray before its temple, in city-people.js
+    }
     prayersAt("city" + index + (front.altar ? "god" : "gate"), front, families, number, time);
     if (now.season === 0 && state.flood === "low") {
       askTheRiver(index, number + 30, time);

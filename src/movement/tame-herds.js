@@ -1,5 +1,6 @@
 // Horses, sheep and pigs on ground of their own beyond the farms, and what they do in each season. The herds stay up here in
 // the flood and get fodder; at planting there is grass, and in the harvest there is stubble and there are young.
+import { drawScene } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
 import { TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
@@ -209,7 +210,7 @@ const KINDS = { horses, sheep, pigs };
 export function animateTameHerds(time, busy, builtNear) {
   HERD_GROUNDS.forEach((spot, index) => {
     if (spot.chance <= busy + 0.1 && peopleShow(spot.x, 3) && !builtNear(spot) && landIsFree(spot, 1, 0.8)) {
-      KINDS[spot.kind](spot, 5000 + index * 30, time + unevenness(index, 8) * 40);
+      drawScene(spot, () => KINDS[spot.kind](spot, 5000 + index * 30, time + unevenness(index, 8) * 40));
     }
   });
 }

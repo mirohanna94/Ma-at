@@ -59,6 +59,9 @@ const blades = (light, dark) =>
   );
 
 // Every entry: the parts of the model, and `flat` if it throws no shadow.
+export const BUNS_ON_BOARD = 6;
+export const bunOnBoard = (bun) => [-0.2 + (bun % 3) * 0.2, bun % 6 > 2 ? 0.08 : -0.08];
+
 export const JOB_MODELS = {
   // Vineyard. One post, with the trunk that climbs it and the beam to the next.
   vinePost: {
@@ -250,6 +253,11 @@ export const JOB_MODELS = {
     ],
     flat: true,
   },
+  // A unit big, for a piece of any size that is split off.
+  roughGranite: {
+    parts: () => [box(1, 0.96, 1, GRANITE), box(0.92, 0.04, 0.9, "#c98a72", 0, 0.96, 0)],
+  },
+  groove: { parts: () => [box(1, 1, 1, "#5b3527")], flat: true },
   trench: { parts: () => [box(1.65, 0.02, 0.95, "#5b3527")], flat: true },
   graniteFloor: { parts: () => [box(2.1, 0.06, 1.4, "#a86d58")], flat: true },
   chips: {
@@ -389,6 +397,12 @@ export const JOB_MODELS = {
       ),
     ],
   },
+  // The same again in pieces: an empty board, and one bun as dough and baked. bunOnBoard says where each of the six lies.
+  bunBoard: { parts: () => [box(0.6, 0.12, 0.3, PALE_WOOD)] },
+  dough: { parts: () => [dome(0.075, 0.075, "#efe0c0", 0, 0, 0, 7)] },
+  bun: { parts: () => [dome(0.075, 0.09, "#c08341", 0, 0, 0, 7)] },
+  // A flat wooden shovel on a long handle, with the bread on the end that is at the middle.
+  bakersShovel: { parts: () => [box(0.17, 0.012, 0.17, PALE_WOOD), box(0.03, 0.02, 0.62, WOOD, 0, 0, 0.38)] },
   // Building.
   stakes: {
     parts: () => [

@@ -1,6 +1,7 @@
 // Lists what stands in the towns that come up by themselves (src/rules/settlements.js), for src/art/land-marks.js.
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
+import { smallMark } from "./small-scenes.js";
 import { insideSettlement, LAKE, openPlace, SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import {
   isCheering,
@@ -35,6 +36,14 @@ export function markSettlements(mark) {
   }
 }
 
+// Four houses, wall to wall, where there was one.
+const LANE = [
+  [-0.15, -0.14],
+  [0.17, -0.15],
+  [-0.17, 0.17],
+  [0.15, 0.16],
+];
+
 function markTown(mark, id, town) {
   const { x, z, houses } = SETTLEMENT_SPOTS[id];
   const name = "settlement-" + id + ".";
@@ -46,7 +55,19 @@ function markTown(mark, id, town) {
     const brick = town.size > HUT_UNTIL || i % 2 === 0;
     const kind = lived ? (brick ? HOUSES[Math.floor(house.chance * HOUSES.length)] : "hut") : "ruin";
     const turn = (house.chance - 0.5) * 0.16;
-    mark(name + i, kind, house.x, house.z, 0.78 + house.chance * 0.14, turn);
+    LANE.forEach((_, one) => {
+      // Neighbours don't build the same house.
+      const other = lived && brick ? HOUSES[(HOUSES.indexOf(kind) + one * 2) % HOUSES.length] : kind;
+      const [along, away] = LANE[one];
+      smallMark(mark, house, [[along, away]], 0.5)(
+        name + i + (one ? "~" + one : ""),
+        other,
+        house.x,
+        house.z,
+        0.86 + house.chance * 0.2,
+        turn,
+      );
+    });
     if (lived) {
       mark(name + "yard" + i, "yard", house.x, house.z, 0.84);
       if (i % 5 === 2) {

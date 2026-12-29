@@ -1,5 +1,6 @@
 // Where wild animals come into the fields: one free piece of land for each farming area.
-import { CITY_SPOTS, SITE_SPOTS, WORK_SPOTS } from "./geography.js";
+import { CITY_SPOTS, riverZ, SITE_SPOTS, WORK_SPOTS } from "./geography.js";
+import { cityPlans } from "./growing-cities.js";
 import { DITCH_SPOTS } from "./land-spots.js";
 import { HIPPO_POOL } from "./waters.js";
 
@@ -11,6 +12,9 @@ export function fieldFor(place) {
     const [middle] = WORK_SPOTS[place];
     const built = ({ x, side }) =>
       CITY_SPOTS.some((city) => city.s === side && Math.abs(city.x - x) < LONG + 3.5) ||
+      [-1.6, 0, 1.6].some((along) =>
+        cityPlans.some((plan) => plan.coveredFrom(x + along, riverZ(x + along) + side * 4.5) < 0.85),
+      ) ||
       Object.values(SITE_SPOTS).some((site) => site.s === side && Math.abs(site.x - x) < LONG + 1.5) ||
       (side > 0 && Math.abs(HIPPO_POOL.x - x) < LONG + 3);
     const dug = ({ x, side }) =>

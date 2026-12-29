@@ -2,6 +2,7 @@
 // over, and takes a man out of the water, or it goes for somebody at the bank while everybody is looking at the boat. Hippos
 // turn over boats as well, and bite.
 import { groundHeight } from "../../art/ground.js";
+import { sceneSize } from "../../art/small-scenes.js";
 import { putThing } from "../../art/river-life-models.js";
 import { waterSurface } from "../../art/water.js";
 import { putWild } from "../../art/wild-models.js";
@@ -39,7 +40,7 @@ export function riverScene({ x, side }, kind, { now, round, here, met, time, num
   const edge = waterEdge(x);
   const middle = wet ? riverHalfWidth(x) + 0.55 : riverHalfWidth(x) - 0.34;
   const at = (along, out) => [x + along, riverZ(x + along) + side * (middle + out)];
-  const shore = edge - middle; // the water's edge, seen from the boat
+  const shore = (edge - middle) / sceneSize(); // the water's edge, seen from the boat
   const top = Math.max(waterTop(), waterSurface());
   const capsizes = kind === "hippo" || (round + number) % 2 === 0;
   const people = 200 + ((((round * 7 + number * 31) % 50) + 50) % 50) * 8 + 9200;

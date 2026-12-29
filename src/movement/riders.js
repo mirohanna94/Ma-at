@@ -1,6 +1,7 @@
 // The pharaoh's own horses on the map. The herd stands in its field on the edge of the desert, and the more horses there are,
 // the fuller it is. Until they have something to do the riders go round it and learn. Then they ride where they were sent: far
 // out over the desert, along the border, or from one city to the next. src/horses/ decides how many there are.
+import { drawScene, drawSmall } from "../art/small-scenes.js";
 import { lerp } from "../lib/maths.js";
 import { HERD_GROUNDS } from "../map/wild-spots.js";
 import { ridersReady, stable } from "../horses/horses.js";
@@ -180,7 +181,9 @@ export const whereRiderIs = (duty) => placeOn(wayOf(duty, 0), farOf(duty, 0, clo
 
 export function animateRiders(time) {
   clock = time;
-  herd(time);
-  learning(time);
-  outRiding(time);
+  drawScene(HERD, () => {
+    herd(time);
+    learning(time);
+  });
+  drawSmall(() => outRiding(time));
 }

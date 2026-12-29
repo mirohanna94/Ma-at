@@ -4,11 +4,12 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { CEDAR, column, cornice, GOLD, mast, sloping } from "./city-parts.js";
 import { buildCourtStones } from "./court-stones.js";
 import { buildCourtWall } from "./court-wall.js";
-import { BLUE, RED, SANDSTONE } from "./palette.js";
+import { buildPalaceRooms } from "./palace-rooms.js";
+import { BLUE, RED } from "./palette.js";
 import { addMesh, box, builtMaterial } from "./shapes.js";
 import { aged } from "./worn.js";
-import { PALACE_QUAY_X, riverZ } from "../map/geography.js";
-import { COURT, FLOOR, GATE, PALACE_SPOT } from "../map/palace-spot.js";
+import { fromRiver, PALACE_QUAY_X, riverZ } from "../map/geography.js";
+import { COURT, FLOOR, GARDEN_MIDDLE, GATE, PALACE_SPOT, ROOMS_SIDE } from "../map/palace-spot.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 
 const STONE = "#ecd2a0";
@@ -61,22 +62,45 @@ function court() {
   for (const side of [-1, 1]) {
     const inner = side * (open + 0.09);
     const over = side * (open + aisle / 2);
-    parts.push(
-      box(0.16, wallHeight, deep, STONE, side * halfWidth, 0, middle),
-      box(0.45, wallHeight * 0.98, 0.16, STONE, side * (halfWidth - 0.2), 0, front - 0.06),
-    );
+    parts.push(box(0.45, wallHeight * 0.98, 0.16, STONE, side * (halfWidth - 0.2), 0, front - 0.06));
     // The left side is open to the sky, for the four stones (see court-stones.js). The world is mirrored, so it is on the right here.
     if (side > 0) {
-      parts.push(...cornice(0.16, deep, PALE, side * halfWidth, wallHeight, middle, 0.05));
+      parts.push(
+        box(0.16, wallHeight, deep, STONE, side * halfWidth, 0, middle),
+        ...cornice(0.16, deep, PALE, side * halfWidth, wallHeight, middle, 0.05),
+      );
       continue;
     }
     parts.push(
       box(0.17, 0.11, deep, PALE, inner, 0.96, middle),
       box(0.175, 0.03, deep, BLUE, inner, 0.985, middle),
-      box(aisle, 0.06, deep, SANDSTONE, over, 1.07, middle),
+      // The far side of the walk is open too, so that you look between the columns into the garden (see palace-rooms.js).
+      box(0.17, 0.11, deep, PALE, side * halfWidth, 0.96, middle),
+      box(0.175, 0.03, deep, BLUE, side * halfWidth, 0.985, middle),
+      ...cornice(0.17, deep, PALE, side * halfWidth, 1.13, middle, 0.05),
     );
-    for (let i = 0; i < 5; i++) {
-      parts.push(...column(inner, 0, back + 0.2 + i * 0.5, 0.96, 0.066));
+    // Only beams of cedar lie across the walk, so that the garden stays in view when the camera rises over it.
+    for (let z = back + 0.12; z < front; z += 0.26) {
+      parts.push(box(aisle + 0.04, 0.05, 0.055, CEDAR, over - side * 0.045, 1.07, z));
+    }
+    // Between the garden and the gate it is closed.
+    parts.push(
+      box(
+        0.16,
+        wallHeight,
+        front - ROOMS_SIDE.to + 0.1,
+        STONE,
+        side * halfWidth,
+        0,
+        (front + ROOMS_SIDE.to - 0.1) / 2,
+      ),
+    );
+    // The gap in the middle is wider, in line with the pool.
+    for (const away of [-0.92, -0.52, 0.52, 0.92, 1.32]) {
+      parts.push(...column(inner, 0, GARDEN_MIDDLE + away, 0.96, 0.066));
+    }
+    for (const away of [-0.88, 0.88]) {
+      parts.push(...column(side * halfWidth, 0, GARDEN_MIDDLE + away, 0.96, 0.066));
     }
   }
   return parts;
@@ -88,14 +112,16 @@ export function buildPalace() {
   addMesh(aged(mergeGeometries([...gate(), ...court()]), { much: 0 }), builtMaterial, x, FLOOR, z);
   buildCourtWall();
   buildCourtStones();
+  buildPalaceRooms();
 }
 
 export function buildPalaceQuay() {
   const riverMiddle = riverZ(PALACE_QUAY_X);
   const halfWidth = riverHalfWidth(PALACE_QUAY_X);
+  const land = fromRiver(4.6);
   addMesh(
     mergeGeometries([
-      box(1, 0.1, 4.6 - halfWidth + 0.2, "#e6cb95", 0, 0.03, -halfWidth - (4.6 - halfWidth) / 2 + 0.1),
+      box(1, 0.1, land - halfWidth + 0.2, "#e6cb95", 0, 0.03, -halfWidth - (land - halfWidth) / 2 + 0.1),
       box(2.5, 0.17, 0.5, "#dcbb84", 0, -0.06, -halfWidth + 0.02),
       ...[-1.12, 1.12].flatMap((item) => [
         box(0.16, 0.5, 0.16, "#dcbb84", item, 0.1, -halfWidth - 0.05),

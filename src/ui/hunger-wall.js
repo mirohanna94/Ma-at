@@ -1,5 +1,5 @@
 // The wall of a hungry year. Everybody who still has grain stands on it with their baskets, and the store at the bottom shows
-// what is missing. You take baskets away, and what you took is hacked out of the stone. The only number says what a basket stands for.
+// what is missing. You take baskets away, and what you took is cut out of the stone. The only number says what a basket stands for.
 import { byId, make } from "../lib/dom.js";
 import { GROUPS } from "../rules/hunger.js";
 import { sound } from "../sound/music.js";

@@ -1,6 +1,7 @@
 // The three great fields, plant by plant. After the flood people hoe one place after another, and what they sowed comes up
 // behind them. In the harvest a plant falls when the sickle reaches it, and stubble and sheaves are left.
 // Nothing here changes the numbers of the game.
+import { clearOfQuays, quayBetween } from "../art/city-models.js";
 import { cropSpots } from "../art/fields.js";
 import { cropsBuiltOver, plants } from "../art/seasons.js";
 import { putThing } from "../art/river-life-models.js";
@@ -31,7 +32,10 @@ let fields = {};
 
 function plantsOf(place) {
   spotsOf[place] ??= cropSpots.flatMap((spot, index) => (spot[5] === place ? [index] : []));
-  return spotsOf[place].filter((index) => plants[index]?.growing && !cropsBuiltOver.has(index));
+  return spotsOf[place].filter((index) => {
+    const [x, , z] = cropSpots[index];
+    return plants[index]?.growing && !cropsBuiltOver.has(index) && clearOfQuays(x, z) === x;
+  });
 }
 
 /** Which great field has plants of its own at x, or null. */
@@ -111,6 +115,9 @@ function nearest(field, person, from) {
     if (isDone(index) || field.claimed.has(index) || sideOf(x, z) !== from.side || !landHasTurned(x)) {
       continue;
     }
+    if (quayBetween(x, from.x, from.side)) {
+      continue; // others work there
+    }
     // Close to where they are, and not too far from the others of their group.
     let far = Math.hypot(x - from.x, z - from.z) + Math.hypot(x - from.homeX, z - from.homeZ) * 0.25;
     for (const other of field.claimed) {
@@ -139,7 +146,16 @@ export function workInField(place, person, job, beat, homeX, homeZ, seconds) {
   if (person.gather > 0 && person.stand) {
     return { ...person.stand, job: "mould" };
   }
-  if (person.plant === undefined || isDone(person.plant) || !field.list.includes(person.plant)) {
+  const isOutOfReach = (index) => {
+    const [plantX, , plantZ] = cropSpots[index];
+    return x !== null && quayBetween(plantX, x, sideOf(plantX, plantZ));
+  };
+  if (
+    person.plant === undefined ||
+    isDone(person.plant) ||
+    !field.list.includes(person.plant) ||
+    isOutOfReach(person.plant)
+  ) {
     person.plant = undefined;
     if (field.remaining > Math.max(field.claimed.size, field.taken)) {
       const from = { x: x ?? homeX, z: z ?? homeZ, homeX, homeZ, side: sideOf(homeX, homeZ) };

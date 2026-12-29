@@ -6,6 +6,7 @@ import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { cityNear, groveSpot, woodSpot } from "../map/wood-spots.js";
 import { SITE_BY_ID } from "../map/sites.js";
 import { flight, riverLens } from "../movement/court-flight.js";
+import { awayInPalace } from "../movement/palace-camera.js";
 import { ride, riding } from "../movement/river-camera.js";
 import { screenHeight, screenWidth, view } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
@@ -42,7 +43,7 @@ export function positionLabels() {
     const turn = view.az;
     const turned = Math.abs(Math.sin(turn / 2)) > 0.03 || Math.abs(view.el - 0.72) > 0.05;
     const covered = !byId("dlg").hidden || !byId("endc").hidden;
-    byId("turn").hidden = !turned || covered || farView || flight.at > 0 || riding();
+    byId("turn").hidden = !turned || covered || farView || flight.at > 0 || awayInPalace() || riding();
     byId("ndl").style.transform = `rotate(${turn}rad)`;
   }
   for (const mark of siteMarks) {

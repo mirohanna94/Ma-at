@@ -1,4 +1,4 @@
-// Models for making linen: flax in the field, sheaves, the pool it soaks in, looms, cloth on the grass and folded bales.
+// Models for making linen: flax in the field, sheaves, the pool it soaks in, looms and cloth on the grass.
 import { ball, cone } from "./round-shapes.js";
 import { box, cylinder, placeShape } from "./shapes.js";
 
@@ -65,13 +65,5 @@ export const LINEN_BUILDERS = {
   clothOnGrass: {
     parts: () => [box(1.15, 0.012, 0.24, CLOTH_SHADE), box(1.12, 0.006, 0.2, CLOTH, 0, 0.011, 0)],
     flat: true,
-  },
-  linenBale: {
-    parts: () => [
-      box(0.26, 0.05, 0.19, CLOTH_SHADE),
-      box(0.25, 0.05, 0.18, CLOTH, 0, 0.05, 0),
-      box(0.26, 0.045, 0.185, CLOTH_SHADE, 0, 0.1, 0),
-      box(0.024, 0.15, 0.2, CORD),
-    ],
   },
 };

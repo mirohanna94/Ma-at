@@ -4,21 +4,30 @@ import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
+import { fitScene, inOpenCity, stepSize } from "./small-scenes.js";
+import { canalIsDug } from "./canals.js";
+import { cityCovers } from "./great-city.js";
 import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
+import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
 import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
+import { PACKED_BUILDERS } from "./packed-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
+import { toolShapes } from "./people-models.js";
 import { cone, dome } from "./round-shapes.js";
-import { oar } from "./sailing-boats.js";
+import { goodsBoat, oar } from "./sailing-boats.js";
+import { BLOCK_BUILDERS } from "./small-blocks.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
-import { putWild } from "./wild-models.js";
+import { WRECK_MODELS } from "./wreck-models.js";
+import { putOnTheLand } from "./wild-models.js";
 import { isBoat, noteBoat } from "../movement/boats-afloat.js";
 import { TAU } from "../lib/maths.js";
 import { WORSHIP_MODELS } from "./worship-models.js";
+import { DAILY_LIFE_MODELS } from "../daily-life/models.js";
 import { YARD_BUILDERS } from "./yard-models.js";
 
 const WOOD = "#7a4a26";
@@ -29,18 +38,81 @@ const BLACK_LAND = "#5d4327";
 const CLAY = "#9e6450";
 const LINEN = "#f3ead6";
 const REED = "#b98a4e";
+
+// Bundles of papyrus tied side by side, with both ends bent up, as in the scenes of fowlers and fishermen.
+function reedRaft() {
+  const parts = [];
+  for (let i = -2; i <= 2; i++) {
+    const colour = i % 2 ? "#b9a257" : "#a7984c";
+    const x = i * 0.125;
+    parts.push(
+      cylinder(0.07, 0.07, 1.3, colour, 0, -0.65, 0, 8)
+        .rotateX(Math.PI / 2)
+        .translate(x, 0, 0),
+    );
+    for (const end of [1, -1]) {
+      const [front, back] = end > 0 ? [0.02, 0.07] : [0.07, 0.02];
+      const tip = cylinder(back, front, 0.24, colour, 0, -0.12, 0, 8);
+      parts.push(tip.rotateX(Math.PI / 2 - end * 0.5).translate(x, 0.045, end * 0.73));
+    }
+  }
+  for (const z of [-0.55, -0.18, 0.18, 0.55]) {
+    parts.push(box(0.66, 0.15, 0.035, "#6f5a2c", 0, -0.073, z));
+  }
+  return parts;
+}
+
 const GRAIN = "#ecc569";
 
+const legs = (colour, length, spreadX, spreadZ, thickness = 0.018) =>
+  [-1, 1].flatMap((sideX) =>
+    [-1, 1].map((sideZ) => box(thickness, length, thickness, colour, sideX * spreadX, 0, sideZ * spreadZ)),
+  );
+
 // Every entry: the parts of the model, and whether it throws a shadow.
+// Tools that somebody lays down. They look the same as in their hands, and lie on their side when they are tilted.
+const TOOLS_AT_REST = [
+  "maul",
+  "saw",
+  "mallet",
+  "chisel",
+  "hoe",
+  "stick",
+  "loaf",
+  "cup",
+  "beerJar",
+  "carriedStone",
+];
+// These have a name of their own on the ground, where another model is called the same.
+const LAID_DOWN = {
+  sheaf: "sheafLaidDown",
+  waterYoke: "yokeLaidDown",
+  plank: "plankLaidDown",
+  scroll: "scrollLaidDown",
+};
+export const onTheGroundIs = (name) => LAID_DOWN[name] ?? name;
+const LYING_TOOLS = Object.fromEntries(
+  [...TOOLS_AT_REST, ...Object.keys(LAID_DOWN)].map((name) => [
+    onTheGroundIs(name),
+    { parts: () => [toolShapes[name].clone()] },
+  ]),
+);
+
 const BUILDERS = {
   ...PAPYRUS_BUILDERS,
   ...LINEN_BUILDERS,
+  ...PACKED_BUILDERS,
+  ...CARRIED_BUILDERS,
+  ...LYING_TOOLS,
+  ...BLOCK_BUILDERS,
   ...CARVING_BUILDERS,
   ...ACACIA_BUILDERS,
   ...ANGRY_CITY_MODELS,
   ...JOB_MODELS,
   ...GUILD_MODELS,
   ...WORSHIP_MODELS,
+  ...WRECK_MODELS,
+  ...DAILY_LIFE_MODELS,
   ...YARD_BUILDERS,
   // What flies up when a tool lands (src/movement/strokes.js).
   earthPiece: { parts: () => [box(0.034, 0.026, 0.03, BLACK_LAND)], flat: true },
@@ -90,6 +162,12 @@ const BUILDERS = {
   },
   brick: { parts: () => [box(0.13, 0.05, 0.075, MUD)], flat: true },
   wetBrick: { parts: () => [box(0.13, 0.05, 0.075, WET_MUD)], flat: true },
+  // What a wall is built of, and what the mason stands on (src/movement/builders-at-work.js).
+  layBrick: { parts: () => [box(0.21, 0.08, 0.12, "#c2925a")] },
+  layStone: { parts: () => [box(0.3, 0.16, 0.17, "#dcc08e")] },
+  workBoard: { parts: () => [-0.13, 0, 0.13].map((z) => box(0.56, 0.02, 0.12, PALE_WOOD, 0, 0, z)) },
+  hoistRope: { parts: () => [box(0.018, 1, 0.018, "#8a6d3b")], flat: true },
+  boardPoles: { parts: () => legs(WOOD, 1, 0.25, 0.17, 0.02) },
   brickStack: {
     parts: () => [
       box(0.42, 0.1, 0.24, MUD),
@@ -141,6 +219,7 @@ const BUILDERS = {
     parts: () => [box(0.13, 0.045, 0.07, "#c4633a"), box(0.09, 0.02, 0.05, "#e08a55", 0, 0.045, 0)],
   },
   oar: { parts: () => [oar()] },
+  goodsBoat: { parts: () => [goodsBoat()] },
   goldBar: { parts: () => [box(0.1, 0.04, 0.05, "#e8b53a"), box(0.07, 0.02, 0.035, "#ffe07a", 0, 0.04, 0)] },
   chaff: { parts: () => [box(0.022, 0.012, 0.012, "#f5dc91")], flat: true },
   sledge: {
@@ -162,6 +241,7 @@ const BUILDERS = {
     parts: () => [box(0.62, 0.014, 0.014, WOOD, -0.36), box(0.1, 0.03, 0.012, "#c4633a", -0.03, -0.008)],
   },
   rope: { parts: () => [box(1, 0.012, 0.012, "#cdb380")], flat: true },
+  ropeAlong: { parts: () => [box(0.012, 0.012, 1, "#cdb380")], flat: true },
   wetTrack: { parts: () => [box(1, 0.03, 0.42, "#a37b4b")], flat: true },
   planks: {
     parts: () =>
@@ -250,6 +330,8 @@ const BUILDERS = {
       box(0.66, 0.05, 0.1, PALE_WOOD, 0, 0.07, -0.68),
     ],
   },
+  reedRaft: { parts: reedRaft },
+  waterDrop: { parts: () => [box(0.035, 0.05, 0.035, "#e6f3f2")], flat: true },
   stoneOnRaft: {
     parts: () => [box(0.3, 0.27, 0.42, "#e2cda3"), box(0.32, 0.012, 0.44, "#f0e0ba", 0, 0.27, 0)],
   },
@@ -342,20 +424,29 @@ const BORROWED = [
   "seatedPharaoh",
   "sphinx",
   "namingStone",
+  "sphinxRough",
+  "ramSphinx",
+  "pharaohSphinx",
 ];
 
 const pools = {};
 const place = new Object3D();
 
+// What people pick up looks the same in their hands.
+const isGoods = (name) =>
+  name in CARRIED_BUILDERS || name in PACKED_BUILDERS || name in LYING_TOOLS || name === "papyrusRolls";
+
 function makePool(name, room) {
   const borrowed = BORROWED.includes(name) ? landKinds[name] : null;
   const shape = borrowed ? borrowed.shape : (pools[name]?.shape ?? mergeGeometries(BUILDERS[name].parts()));
-  const look = borrowed ? borrowed.look : paintedMaterial;
+  const look = borrowed ? borrowed.look : isGoods(name) ? goodsMaterial : paintedMaterial;
   const mesh = new InstancedMesh(shape, look, room);
+  mesh.name = name;
   mesh.castShadow = borrowed ? borrowed.castShadow : !BUILDERS[name].flat;
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   mesh.count = 0;
+  mesh.name = name;
   const old = pools[name];
   if (old) {
     mesh.instanceMatrix.array.set(old.mesh.instanceMatrix.array);
@@ -390,6 +481,7 @@ const herds = Object.fromEntries(Object.keys(TAME).map((name) => [name, { count:
 let clock = 0;
 let since = 0;
 
+// Everything is where it belongs on the land already, as big as it is drawn there.
 function putTame(name, x, y, z, turn, size) {
   const herd = herds[name];
   const number = herd.count++;
@@ -404,7 +496,7 @@ function putTame(name, x, y, z, turn, size) {
   const beat = (step.walked / (0.2 * big)) * TAU;
   const still = 1 - step.going;
   const down = Math.min(1, Math.max(0, Math.sin(clock * 0.31 + number * 2.4) * 3 + 0.9));
-  putWild(name, x, y, z, turn, big, {
+  putOnTheLand(name, x, y, z, turn, big, {
     legs: Math.sin(beat) * 0.42 * step.going,
     lift: Math.cos(beat) * 0.8 * step.going,
     neck: -(GRAZES[name] ?? 0.12) * down * still + Math.sin(beat * 2) * 0.03 * step.going,
@@ -436,24 +528,55 @@ export function finishThings() {
 
 // Size is one number, or how long, how high and how wide.
 export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) {
+  const spot = fitScene({ x, y, z, size: 1 });
+  if ((cityCovers(spot.x, spot.z) && !inOpenCity()) || canalIsDug(spot.x, spot.z, 0.25)) {
+    return; // the city has been built over the place
+  }
+  put(name, spot, turn, size, tilt, lean);
+}
+
+/** Exactly here, also in the streets of a city that has grown. */
+export const putInPlace = (name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) =>
+  put(name, { x, y, z, size: 1 }, turn, size, tilt, lean);
+
+function put(name, spot, turn, size, tilt, lean) {
   if (TAME[name]) {
-    putTame(name, x, y, z, turn, size);
+    putTame(name, spot.x, spot.y, spot.z, turn, size * spot.size);
     return;
   }
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
   }
   if (isBoat(name)) {
-    noteBoat(name, x, z, turn, size);
+    const big = typeof size === "number" ? [size, size, size] : size;
+    noteBoat(
+      name,
+      spot.x,
+      spot.z,
+      turn,
+      big.map((side) => side * spot.size),
+    );
   }
   const pool = pools[name];
-  place.position.set(x, y, z);
+  place.position.set(spot.x, spot.y, spot.z);
   place.rotation.set(tilt, turn, lean, "YXZ");
   if (typeof size === "number") {
     place.scale.setScalar(size);
   } else {
     place.scale.set(...size);
   }
+  place.scale.multiplyScalar(spot.size);
   place.updateMatrix();
   pool.mesh.setMatrixAt(pool.count++, place.matrix);
 }
+
+// For something that leans on something else: its whole place in one matrix.
+export function putThingAt(name, matrix) {
+  if (pools[name].count === pools[name].room) {
+    makePool(name, pools[name].room * 2);
+  }
+  pools[name].mesh.setMatrixAt(pools[name].count++, matrix);
+}
+
+/** An animal that has walked this far. Its feet keep time with the ground by themselves (putTame above). */
+export const putWalking = (kind, x, y, z, turn, walked, size = 1) => putThing(kind, x, y, z, turn, size);

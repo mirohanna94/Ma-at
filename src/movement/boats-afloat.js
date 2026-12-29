@@ -1,5 +1,6 @@
 // Every boat that is on the water at the moment, so that whatever swims goes round it and never through it.
 // The boats are noted while they are drawn, and what swims goes by those of the last picture.
+import { inTheScene, onTheLand, sceneSize } from "../art/small-scenes.js";
 
 // Half as long and half as wide as each kind is at size 1.
 const HULLS = {
@@ -42,7 +43,8 @@ const FURTHER = 1.7; // from this many times the size of the boat they begin to 
 // The nearest place beside every boat for somebody who takes up this much room. Whoever comes from far off is turned aside
 // little by little, so nobody jumps.
 export function roundBoats(x, z, room = 0.3) {
-  let place = [x, z];
+  let place = onTheLand([x, z]);
+  room *= sceneSize();
   for (const { x: boatX, z: boatZ, ahead, long, wide } of [...afloat, ...moored]) {
     const [awayX, awayZ] = [place[0] - boatX, place[1] - boatZ];
     if (Math.abs(awayX) + Math.abs(awayZ) > (long + room) * FURTHER * 1.5) {
@@ -63,5 +65,5 @@ export function roundBoats(x, z, room = 0.3) {
       boatZ + newAlong * ahead[1] - newAcross * ahead[0],
     ];
   }
-  return place;
+  return inTheScene(place);
 }
