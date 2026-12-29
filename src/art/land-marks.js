@@ -225,6 +225,7 @@ const STATUE_SIZE = {
   sphinx: 1.05,
   lionGoddess: 1.35,
   scribeStatue: 1.4,
+  victoryStela: 1.3,
 };
 
 // What a city has put up for itself outside its walls. Gives back what houses have to make way for.
@@ -246,7 +247,9 @@ function markCityWorks(name, lots, memory, city) {
       mark(name + "fire", "towerFire", x, z);
     }
     const room = list === "buildings" ? [LOT_WIDTH + 0.28, LOT_DEPTH + 0.28] : [0.5, 0.55];
-    taken.push((spot) => Math.abs(spot.x - x) < room[0] && Math.abs(spot.z - z) < room[1]);
+    // Nobody builds a house in front of the pharaoh's victory, so that the picture can be seen.
+    const inFront = kind === "victoryStela" ? 1.45 : room[1];
+    taken.push((spot) => Math.abs(spot.x - x) < room[0] && spot.z - z > -room[1] && spot.z - z < inFront);
   }
   lots.wall.slice(0, memory.wall ?? 0).forEach((piece, i) => {
     mark(name + "wall" + i, city.dead ? "cityWallRuin" : piece.kind, piece.x, piece.z, 1, piece.turn);

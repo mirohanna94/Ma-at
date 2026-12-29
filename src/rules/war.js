@@ -2,6 +2,8 @@
 import { companiesAbroad, companiesComeHome, companiesMarch } from "../army/army-season.js";
 import { companiesAt, feelingOf, menIn, THEBES } from "../army/companies.js";
 import { comparedInWords, sizeInWords } from "../army/words.js";
+import { victoryStela } from "../events/victory-stela.js";
+import { smitingWall } from "../text/walls.js";
 import { landIsTaken, WARS } from "../lands/all-lands.js";
 import { comeBackLater } from "./later.js";
 import { rememberWrong } from "../invasion/enemies.js";
@@ -376,6 +378,7 @@ function armyReturns(army, won, fallen) {
     if (army.take) {
       landIsTaken(army.take);
     }
+    victoryStela({ foe: WARS[army.take]?.foe ?? "kush", led: king ? 1 : 0 });
     queueScene({
       who: "general",
       look: { towns },
@@ -451,6 +454,8 @@ function armyReturns(army, won, fallen) {
             shiftLoyalty("army", -6);
             return {
               mood: "angry",
+              // The same picture as for a battle that was won.
+              wall: smitingWall(WARS[army.take]?.foe ?? "kush"),
               text: "Some of the men can read, my lord, and the ones who can will tell the others what it says. They’ll walk past that wall every day. I’ll give the order, but I won’t be able to explain it to them.",
             };
           },

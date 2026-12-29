@@ -1,6 +1,7 @@
 // A city that the enemy holds: what they break, how it goes on without you, and three ways to get it back.
 import { hundredsToMarch } from "../army/companies.js";
 import { sizeInWords } from "../army/words.js";
+import { victoryStela } from "../events/victory-stela.js";
 import { armyStrength, callBattle } from "../rules/battle.js";
 import { newNoble } from "../rules/characters.js";
 import { addBond, addFolk, addTrust } from "../rules/cities.js";
@@ -312,7 +313,9 @@ function cityTakenBack(self) {
   loseFighters(someDead(20, 60));
   shiftLoyalty("army", self ? 14 : 9);
   FACTIONS.forEach((faction) => shiftLoyalty(faction, 3));
+  const { foe, city } = march();
   regain("fought");
+  victoryStela({ foe, city, led: self ? 1 : 0 });
 }
 
 function stillTheirs(self) {

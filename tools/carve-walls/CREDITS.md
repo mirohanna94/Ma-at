@@ -60,3 +60,19 @@ The village woman and the baskets of grain are in the same folder. She brings fo
 [Harvest Scenes, Tomb of Menna](https://www.metmuseum.org/art/collection/search/548574) (Charles K. Wilkinson, 30.4.44).
 The basket is the one on her head. It is very small in the photo, so `repaint` draws its weave and its grain again, like
 the heaps of grain in the row below her.
+
+## The victory stela
+
+The pharaoh holding an enemy by the hair (`public/walls/smiting-*.webp`) comes from hand-coloured plates in Ippolito
+Rosellini's *I monumenti dell'Egitto e della Nubia* (1832), which is old enough to be in the public domain everywhere. The
+New York Public Library scanned them, and the scans are on Wikimedia Commons. `smiting.py` leaves off the writing, because it
+names Ramesses II, and carves the rest into the game's stone.
+
+| Wall          | Plate                                                                                                      | From the temple of |
+| ------------- | ---------------------------------------------------------------------------------------------------------- | ------------------ |
+| smiting-kush  | 64, NYPL b14291206-425673, Ramesses II strikes a man of Kush                                               | Beit el-Wali       |
+| smiting-libya | 63, figure 2, NYPL b14291206-425672: the prisoner and the hand in his hair. The pharaoh is plate 64, turned | Beit el-Wali       |
+| smiting-coast | 79, NYPL b14291206-425632, Ramesses II strikes a handful of enemies before Amun                            | Abu Simbel         |
+
+Rosellini called the prisoner on plate 63 an emblem of Asia. We use him for Libya, because of his side lock, his pointed
+beard, the crossed bands and the tail, which is how Egyptians drew Libyans. Somebody who knows should check that.
