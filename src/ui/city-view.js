@@ -257,7 +257,7 @@ if (globalThis.maatTrying) {
     globalThis.maatTrying.watching = ROADS[id].kind === "sphinx" ? 3 : 1;
     let last = performance.now();
     const step = (now) => {
-      road.done = Math.min(1, road.done + Math.min(0.1, (now - last) / 1000) / WATCHED);
+      road.done = Math.min(1, road.done + Math.max(0, Math.min(0.1, (now - last) / 1000)) / WATCHED);
       last = now;
       const share =
         ROADS[id].kind === "sphinx"

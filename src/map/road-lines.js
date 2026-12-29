@@ -102,7 +102,7 @@ export const sphinxPairs = (id) =>
 export const STOPS = { desert: [0.3, 0.66], army: [0.3, 0.6, 0.87], sphinx: [], canal: [] };
 export function roadAt(id, share) {
   const pieces = roadPieces(id);
-  return pieces[Math.min(pieces.length - 1, Math.floor(share * pieces.length))];
+  return pieces[Math.max(0, Math.min(pieces.length - 1, Math.floor(share * pieces.length)))];
 }
 
 // No rock lies where a road could be laid one day.
