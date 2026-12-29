@@ -8,7 +8,9 @@ import { groundHeight } from "../art/ground.js";
 import { landKinds } from "../art/land-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { world } from "../art/stage.js";
+import { clamp } from "../lib/maths.js";
 import { cityLots } from "../map/city-lots.js";
+import { clearRubble, layRubble, outlineOf } from "../map/rubble.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
@@ -105,6 +107,8 @@ function takeAway({ model }) {
 
 function lieStill(statue) {
   const heap = new Mesh(statue.fall.still(), landKinds[statue.kind].look);
+  statue.side = statue.fall.side;
+  statue.outline = outlineOf(heap.geometry, statue.side);
   heap.castShadow = heap.receiveShadow = true;
   putModel(statue, heap);
   statue.fall = null;
@@ -117,6 +121,7 @@ export function showBrokenStatues(marks, atOnce) {
   for (const [name, statue] of statues) {
     if (!wanted.has(name) || atOnce) {
       takeAway(statue);
+      clearRubble(name);
       statues.delete(name);
     }
   }
@@ -127,6 +132,7 @@ export function showBrokenStatues(marks, atOnce) {
     }
     if (known) {
       takeAway(known);
+      clearRubble(mark.name);
     }
     const statue = {
       ...mark,
@@ -139,10 +145,31 @@ export function showBrokenStatues(marks, atOnce) {
     if (atOnce || known) {
       lieStill(statue);
       statue.age = Infinity;
+      keepClear(statue, Infinity);
     } else {
       putModel(statue, statue.fall.group(landKinds[mark.kind].look));
     }
   }
+}
+
+// People keep off the place where it will come down, and then out of the heap itself. Until it lies still that is a guess.
+function keepClear(statue, seconds) {
+  const { name, x, z, size, side, before, age, index } = statue;
+  const guess = { x: side.x * 0.65, z: side.z * 0.65, long: 0.6, wide: 0.35 };
+  const outline = statue.outline ?? guess;
+  const known = (statue.known = Math.min(1, (statue.known ?? 0) + (statue.outline ? seconds : 0)));
+  const measure = (part) => guess[part] + (outline[part] - guess[part]) * known;
+  const { x: cityX, z: cityZ } = cityModels[index];
+  const far = Math.hypot(x - cityX, z - cityZ) || 1;
+  layRubble(name, {
+    x: x + measure("x") * size,
+    z: z + measure("z") * size,
+    long: measure("long") * size,
+    wide: measure("wide") * size,
+    side,
+    out: { x: (x - cityX) / far, z: (z - cityZ) / far },
+    share: clamp(age - before + 1.5, 0, 1),
+  });
 }
 
 const lengthOf = (way) =>
@@ -195,10 +222,10 @@ function pullers(statue, time) {
         continue;
       }
       if (step) {
-        drawAt(...step.at, step.facing, walkPose(walked * 13 + i, 0.8), number);
+        drawAt(...step.at, step.facing, walkPose(walked * 13 + i, 0.8), number, 0, false);
       } else {
         const strain = Math.sin(time * 5) * 0.3;
-        drawAt(...place, turn, walkPose(i + strain, 0.9, "haul"), number);
+        drawAt(...place, turn, walkPose(i + strain, 0.9, "haul"), number, 0, false);
       }
     }
     if (first && age > COME && age < before) {
@@ -214,7 +241,7 @@ function pullers(statue, time) {
 
 export function animateFallingStatues(seconds, time) {
   for (const statue of statues.values()) {
-    if (statue.age > statue.before + LEAVE + 1 && !statue.fall) {
+    if (statue.age > statue.before + LEAVE + 1 && statue.known >= 1) {
       continue;
     }
     if (!statue.age && !landHasTurned(statue.x)) {
@@ -236,6 +263,7 @@ export function animateFallingStatues(seconds, time) {
         lieStill(statue);
       }
     }
+    keepClear(statue, seconds);
     if (statue.landed) {
       const { x, z, side, size, landed, seed } = statue;
       const since = statue.age - landed;

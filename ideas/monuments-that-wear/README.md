@@ -96,7 +96,9 @@ after it topples, and the result should be kept as still geometry instead of dra
 - Working out a whole fall takes about a tenth of a second. Watched live, it is spread over three or four seconds.
 - `src/movement/falling-statues.js` uses it on the map: six people come out of the gate with two ropes, and go back in.
   It falls away from other statues, buildings and the gate. `fallen` holds the turn it came down, and that is the seed.
-- Not done: people who work in the fields don't step out of the way of the pieces.
+- The heap is one oval on the ground for everybody else (`src/map/rubble.js`), asked for on 2026-12-29. It is measured once,
+  when the heap lies still. People, cattle, goats, donkeys and ploughs move over to one side as they pass, and keep off the
+  place from a moment before the statue comes down. Crops under it are gone. In all nine cities nobody ends up in a heap.
 
 Battered golden gods had dark mud on them, which read as the gold turning black. Now they have dents, torn gold with pale
 stone under it, and drifted sand (`src/art/battered-gods.js`). Nothing on them is dark.

@@ -4,6 +4,7 @@ import { groundHeight } from "../art/ground.js";
 import { stamp } from "../art/shapes.js";
 import { floodWater } from "../art/water.js";
 import { unevenness } from "../map/land-spots.js";
+import { roundRubble } from "../map/rubble.js";
 import { state } from "../rules/state.js";
 import { facingBarge, watchAmount, watchingPose } from "./barge-watchers.js";
 import { reachOfView, view } from "./camera.js";
@@ -35,6 +36,13 @@ export function standingHeight(x, z) {
 // The top of the water, on the river and over the flooded fields.
 export const waterTop = () => (state.season === 0 ? Math.max(-0.1, floodWater.position.y + 0.02) : -0.1);
 
+function clearOfRubble(x, y, z, turn) {
+  const [newX, newZ] = roundRubble(x, z, turn);
+  return newX === x && newZ === z
+    ? [x, y, z]
+    : [newX, y + groundHeight(newX, newZ) - groundHeight(x, z), newZ];
+}
+
 function draw(x, y, z, turn, pose, number, child) {
   stamp.position.set(x, y, z);
   stamp.rotation.set(0, turn, 0);
@@ -48,6 +56,7 @@ export function drawAtWork(x, z, turn, job, number, beat, { y = standingHeight(x
   if (!roomForMore()) {
     return;
   }
+  [x, y, z] = clearOfRubble(x, y, z, turn);
   const watcher = (watchers[number] ??= { x, z });
   watcher.x = x;
   watcher.z = z;
@@ -80,6 +89,7 @@ export function drawWalking(
 ) {
   if (roomForMore()) {
     const size = child ? CHILD_SIZE : SIZE;
+    [x, y, z] = clearOfRubble(x, y, z, turn);
     draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child);
   }
 }

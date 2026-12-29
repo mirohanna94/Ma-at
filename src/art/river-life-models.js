@@ -7,7 +7,9 @@ import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
 import { dogShape } from "./animal-models.js";
 import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
+import { groundHeight } from "./ground.js";
 import { landKinds } from "./land-models.js";
+import { inRubble, roundRubble } from "../map/rubble.js";
 import { BLUE, RED } from "./palette.js";
 import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
@@ -392,6 +394,9 @@ const BORROWED = [
   "namingStone",
 ];
 
+const CROPS = new Set(["wheatGreen", "wheatRipe", "stubble", "sheaf"]);
+const ON_THE_MOVE = new Set(["cow", "goat", "donkey", "plough"]);
+
 const pools = {};
 const place = new Object3D();
 
@@ -439,6 +444,16 @@ export function finishThings() {
 
 // Size is one number, or how long, how high and how wide.
 export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0) {
+  if (CROPS.has(name) && inRubble(x, z)) {
+    return;
+  }
+  if (ON_THE_MOVE.has(name)) {
+    const [newX, newZ] = roundRubble(x, z, turn + Math.PI / 2);
+    if (newX !== x || newZ !== z) {
+      y += groundHeight(newX, newZ) - groundHeight(x, z);
+      [x, z] = [newX, newZ];
+    }
+  }
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
   }

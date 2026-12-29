@@ -4,6 +4,7 @@ import { stamp } from "../art/shapes.js";
 import { buildingSpot, diggingCity } from "../art/show-state.js";
 import { lerp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
+import { roundRubble } from "../map/rubble.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { crewsAt } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
@@ -272,7 +273,10 @@ export function animateWalkers(seconds, time) {
         ferry = { x: walker.x, z: besideBarge(walker.x, walker.z), heading: Math.atan2(dx, dz) };
         drawFerry(ferry);
       }
-      const [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
+      let [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
+      if (!ferry && walking) {
+        [placeX, placeZ] = roundRubble(placeX, placeZ, Math.atan2(dx, dz));
+      }
       const work = place ? workOf(place, j, season) : "stand";
       const beat = time * 3 + walkerCount * 1.7;
       const watching = walking || ferry ? 0 : watchAmount(walker, seconds, walkerCount);
