@@ -5,7 +5,7 @@ import { CITY_SPOTS, riverZ, SITE_SPOTS, workSpot } from "../src/map/geography.j
 import { cityLots } from "../src/map/city-lots.js";
 import { DESERT_PLACES } from "../src/map/desert-spots.js";
 import { easternHills, hillRoom, thebanHill, westernSand } from "../src/map/heights.js";
-import { FARM_SPOTS } from "../src/map/land-spots.js";
+import { FARM_SPOTS, FIRST_FARM_SPOTS, freeLand, OSIRIS_SPOT, wasFreeLand } from "../src/map/land-spots.js";
 import { CAMPS, PASTURES, YARDS } from "../src/map/river-life-spots.js";
 import { fieldEdge } from "../src/map/river-shape.js";
 import { SETTLEMENT_SPOTS } from "../src/map/settlement-spots.js";
@@ -94,5 +94,45 @@ test("the hills are in the east, on the way to the Red Sea, and the west is sand
 test("mines and desert wells keep level ground around them", () => {
   for (const { x, z } of [workSpot("mine"), workSpot("copper"), ...DESERT_PLACES]) {
     assert.equal(z > riverZ(x) ? hillRoom(x, z) : 0, 0);
+  }
+});
+
+const middleOf = (id) => CITY_SPOTS.find((city) => city.id === id).x;
+
+test("the cities stand along the river in their real order, with room between those on the same bank", () => {
+  const order = ["sai", "bub", "mem", "her", "hrm", "abd", "wst", "edf", "ele"];
+  const places = order.map(middleOf);
+  assert.deepEqual(
+    places,
+    [...places].sort((one, other) => one - other),
+  );
+  for (const bank of [-1, 1]) {
+    const along = CITY_SPOTS.filter((city) => city.s === bank).map((city) => city.x);
+    along
+      .sort((one, other) => one - other)
+      .slice(1)
+      .forEach((x, i) => assert.ok(x - along[i] > 8, `cities at ${along[i]} and ${x} touch`));
+  }
+});
+
+// Free ground, or ground that was kept for something before the move too.
+const notNewlyBuiltOn = ({ x, z }) => freeLand(x, z, 0.3) || !wasFreeLand(x, z, 0.3);
+
+test("farms and trees kept their numbers when Abydos moved, and none stands in a city or on the ground of Osiris", () => {
+  for (const [field, farms] of Object.entries(FARM_SPOTS)) {
+    assert.equal(farms.length, FIRST_FARM_SPOTS[field].length);
+    farms.forEach((farm, i) => {
+      assert.equal(farm.side, FIRST_FARM_SPOTS[field][i].side);
+      assert.ok(notNewlyBuiltOn(farm), `${field} farm ${i} stands on kept ground`);
+    });
+  }
+  for (const [wood, trees] of Object.entries(WOODS)) {
+    trees.forEach((tree, i) => assert.ok(notNewlyBuiltOn(tree), `tree ${i} of ${wood}`));
+  }
+  assert.equal(freeLand(OSIRIS_SPOT.x, OSIRIS_SPOT.z, 0), false);
+  const { buildings, statues, wall } = cityLots(CITY_SPOTS.findIndex((city) => city.id === "abd"));
+  for (const lot of [...buildings, ...statues, ...wall]) {
+    const beside = Math.abs(lot.x - OSIRIS_SPOT.x) > 0.75 || Math.abs(lot.z - OSIRIS_SPOT.z) > 0.85;
+    assert.ok(beside, "Abydos would build on Osiris");
   }
 });

@@ -20,6 +20,7 @@ const { findPerson } = await import("../src/rules/people-lookup.js");
 const { inUnits } = await import("../src/text/amounts.js");
 const { passSeason } = await import("../src/rules/season.js");
 await import("../src/events/coming-back.js");
+const { makeGuildOf } = await import("../src/guilds/guilds.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 chance.begins = chance.goesOn = 1;
@@ -33,6 +34,7 @@ function start() {
   beginTowns();
   cityCrews();
   landMemory();
+  makeGuildOf(crewFrom(ABYDOS), "artists");
   Object.assign(now(), { q: [], grain: 100, gold: 6, stone: 10, log: [] });
 }
 function finish(what) {

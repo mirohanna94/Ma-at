@@ -1,5 +1,6 @@
 // Every place the pharaoh sends people to, and what each month of their work does to it.
 // The fields of the farms are in src/movement/river-fields.js, and how big a place has grown is in src/art/land-marks.js.
+import { animateBorder } from "./border.js";
 import { animateBuildingSite } from "./building-site.js";
 import { animateCanal } from "./canal.js";
 import { nobodySpeaks } from "./job-tools.js";
@@ -19,6 +20,7 @@ export function animateJobs(time) {
   animateQuarry(time);
   animateMines(time);
   animateSoldiers(time);
+  animateBorder(time);
   animateBakery(time);
   animateBuildingSite(time);
   animateMetalShops(time);

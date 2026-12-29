@@ -3,6 +3,7 @@
 import { random } from "../rules/random.js";
 import { state } from "../rules/state.js";
 import "./afterwards.js";
+import { crewsAt } from "../rules/city-crews.js";
 import { enemyArrives } from "./battle.js";
 import { heldCity, march, marching, setOut } from "./enemies.js";
 import { senuHasLooked, somebodySawASupper } from "./gate.js";
@@ -27,11 +28,13 @@ export function chanceOfMarch() {
   }
   const since = (turn) => state.turn - (turn ?? -Infinity);
   const forts = state.built.filter((building) => building.type === "fort").length;
-  return (
-    CHANCE +
+  return Math.max(
+    0.01,
+    CHANCE -
+    (crewsAt("border") ? 0.03 : 0) +
     (state.grudge && since(state.grudge.turn) >= 3 ? 0.05 : 0) +
     (since(state.easyMark) < 24 ? 0.03 : 0) -
-    Math.min(0.02, forts * 0.01)
+    Math.min(0.02, forts * 0.01),
   );
 }
 
