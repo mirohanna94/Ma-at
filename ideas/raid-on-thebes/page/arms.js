@@ -24,7 +24,10 @@ const MAKE = {
   bow(b) { b.use("plain", "#7a5230"); const n = 10, at = (k) => { const t = (k / n) * 2 - 1; return [0, t * 0.66, 0.17 * (1 - t * t) - 0.03 * Math.max(0, Math.abs(t) - 0.8) * 5 - 0.0]; };
     for (let k = 0; k < n; k++) { const p = at(k), q = at(k + 1), d = Math.atan2(q[2] - p[2], q[1] - p[1]); b.add(tube(0.011, 0.012, Math.hypot(q[1] - p[1], q[2] - p[2]) + 0.01, 5), 0, p[1], p[2] - 0.17, { rx: d }); } },
   torch(b) { b.use("plain", WOOD); rod(b, 0, -0.2, 0.42, 0.014, 0.018); b.use("plain", "#1d130c").add(lathe([[0.02, 0.38], [0.045, 0.44], [0.05, 0.54], [0.03, 0.6], [0, 0.61]], 8)); },
-  arrow(b) { b.use("plain", "#a9834f"); rod(b, 0, -0.36, 0.36, 0.005, 0.005, 4); b.use("cloth", "#e8dcc4").box(0, -0.35, 0, 0.002, 0.11, 0.04, { low: 1 }).box(0, -0.35, 0, 0.04, 0.11, 0.002, { low: 1 }); },
+  arrow(b) { b.use("plain", "#a9834f"); rod(b, 0, -0.4, 0.39, 0.0045, 0.0045, 5); b.use("cloth", "#e8dcc4").box(0, -0.36, 0, 0.002, 0.13, 0.04, { low: 1 }).box(0, -0.36, 0, 0.04, 0.13, 0.002, { low: 1 }); b.use("gold", BRONZE); blade(b, [[0.37, 0.004, -0.004], [0.385, 0.012, -0.012], [0.44, 0.001, -0.001]], 0.004); },
+  // one metre of bowstring, to be drawn as long as it has to be
+  string(b) { b.use("plain", "#d9c9a4"); rod(b, 0, 0, 1, 0.0028, 0.0028, 4); },
+  quiver(b) { b.use("plain", "#8a4a2a").add(lathe([[0, -0.3], [0.04, -0.295], [0.047, -0.1], [0.056, 0.24], [0.06, 0.27], [0.052, 0.27], [0.03, 0.1]], 12)); b.use("plain", "#e4d2a6"); for (const y of [0.16, 0.235]) b.add(tube(0.0585, 0.0575, 0.022, 12), 0, y, 0); for (let k = 0; k < 7; k++) { const t = k * 0.9, x = Math.cos(t) * 0.03 * (k ? 1 : 0), z = Math.sin(t) * 0.03 * (k ? 1 : 0), y = 0.4 + (k % 3) * 0.02; b.use("plain", "#a9834f"); b.add(tube(0.0045, 0.0045, y - 0.05, 4), x, 0.05, z); b.use("cloth", k % 2 ? "#e8dcc4" : "#c9b48c").box(x, y - 0.11, z, 0.002, 0.1, 0.036, { low: 1 }).box(x, y - 0.11, z, 0.036, 0.1, 0.002, { low: 1 }); } },
   sack(b) { b.use("cloth", "#c8ae80").add(lathe([[0.02, -0.22], [0.17, -0.2], [0.2, -0.05], [0.15, 0.1], [0.05, 0.17], [0.08, 0.24]], 10)); },
   // the shield faces +z, with the grip at 0
   tower(b) { hide(b, 0.25, 0.46, true); },
@@ -80,7 +83,7 @@ export function frame(m, axis, edge, at) {
 }
 
 // ---- things that have been dropped, or are flying
-export const REACH = { spear: [-0.85, 1.42], khopesh: [-0.07, 0.57], axe: [-0.18, 0.5], sword: [-0.08, 0.8], club: [-0.12, 0.63], bow: [-0.66, 0.66], torch: [-0.2, 0.6], arrow: [-0.36, 0.36], tower: [-0.46, 0.46], round: [-0.29, 0.29], sack: [-0.2, 0.2] };
+export const REACH = { spear: [-0.85, 1.42], khopesh: [-0.07, 0.57], axe: [-0.18, 0.5], sword: [-0.08, 0.8], club: [-0.12, 0.63], bow: [-0.66, 0.66], torch: [-0.2, 0.6], arrow: [-0.4, 0.44], tower: [-0.46, 0.46], round: [-0.29, 0.29], sack: [-0.2, 0.2] };
 const dropped = [], r = chance(77);
 export const clearDropped = () => (dropped.length = 0);
 /** A held thing falls: it is two points joined by a stick, which is enough for it to tumble and lie flat. */

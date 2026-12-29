@@ -4,6 +4,7 @@ import { clamp, mix, smooth } from "./lib.js";
 import { BONE, BONES, info } from "./men.js";
 import { MOVES, UPPER, blend, heading, place, reach, rotate, sample, toward, twist } from "./moves.js";
 import { drop, frame, showArm } from "./arms.js";
+import { handsOfArcher, showArcher, sideOn, standsAsArcher, takesStance } from "./archer.js";
 import { fallen, facesUp, jolt, moveFall, startFall } from "./fall.js";
 
 const { hips, spine, chest, neck, head, armL, foreL, handL, armR, foreR, handR, thighL, shinL, footL, thighR, shinR, footR } = BONE;
@@ -54,7 +55,8 @@ export function moveSoldier(m, dt, now, ground) {
   // he breaks into a run and drops out of it once, and doesn't flicker between the two in a crowd; his spear stays down for a moment after
   m.running = m.speed > (m.running ? 1.3 : 2); if (m.running) m.lowered = now + 1.2;
   // which move
-  const far = Math.atan2(Math.sin(m.want - m.angle), Math.cos(m.want - m.angle)); m.angle += clamp(far, -dt * 7, dt * 7) * Math.min(1, Math.abs(far) * 4 + 0.2);
+  const bow = m.weapon === "bow" && takesStance(m, dt), want = bow ? sideOn(m.along) : m.want, turns = bow ? 2.6 : 7;
+  const far = Math.atan2(Math.sin(want - m.angle), Math.cos(want - m.angle)); m.angle += clamp(far, -dt * turns, dt * turns) * Math.min(1, Math.abs(far) * 4 + 0.2);
   if (m.act) { if (m.time >= m.act.lasts - 0.02) endAct(m); }
   if (!m.act) {
     let clip = m.idle || (m.ready ? m.guard : "stand");
@@ -74,9 +76,9 @@ export function moveSoldier(m, dt, now, ground) {
   const k = m.kick; for (let c = 0; c < 3; c++) { k[c + 3] += (-k[c] * 130 - k[c + 3] * 13) * dt; k[c] = clamp(k[c] + k[c + 3] * dt, -0.7, 0.7); }
   if (Math.abs(k[0]) + Math.abs(k[1]) + Math.abs(k[2]) > 0.004) { sway(m, spine, 0.45); for (const b of [chest, BONE.clavicleL, BONE.clavicleR, armL, foreL, handL, armR, foreR, handR]) sway(m, b, 0.85); sway(m, neck, 1.1); sway(m, head, 1.5); }
   P[0] = m.root[0] + m.x; P[1] = m.root[1] + m.y; P[2] = m.root[2] + m.z; place(m.pose, P, m.at);
-  if (!m.act) plant(m, dt); else m.foot = null;
+  if (m.bowing > 0 && m.weapon === "bow") { standsAsArcher(m, dt, P); m.foot = null; } else if (!m.act) plant(m, dt); else m.foot = null;
   hands(m, dt, now);
-  if (m.look) lookAt(m, m.look, dt);
+  if (m.bowing > 0 && m.along) lookAt(m, [m.at[head * 3] + m.along[0] * 9, m.at[head * 3 + 1] + 0.08 + m.along[1] * 6, m.at[head * 3 + 2] + m.along[2] * 9], dt, 1.45, 0.7); else if (m.look) lookAt(m, m.look, dt);
   m.wind = clamp(0.25 + m.speed * 0.28 + Math.abs(k[0]) + Math.abs(k[2]), 0, 1.6); m.fresh = false;
 }
 /** The foot that carries him stays where he put it, until it has to go */
@@ -94,9 +96,9 @@ function endAct(m) {
   const c = Math.cos(m.angle), s = Math.sin(m.angle); sample(m.clip, 99, other, otherRoot); const dx = c * otherRoot[0] + s * otherRoot[2], dz = -s * otherRoot[0] + c * otherRoot[2]; m.x += dx; m.z += dz;
   const done = m.act.done; m.act = null; play(m, m.guard, { fade: 0.22, time: m.seed }); done?.();
 }
-function lookAt(m, to, dt) {
+function lookAt(m, to, dt, most = 0.75, neckMost = 0.35) {
   m.gaze ??= [Math.sin(m.angle), 0, Math.cos(m.angle)]; const x = to[0] - m.at[head * 3], y = to[1] - m.at[head * 3 + 1] - 0.08, z = to[2] - m.at[head * 3 + 2], l = Math.hypot(x, y, z) || 1, t = Math.min(1, dt * 7);
-  m.gaze[0] += (x / l - m.gaze[0]) * t; m.gaze[1] += (y / l - m.gaze[1]) * t; m.gaze[2] += (z / l - m.gaze[2]) * t; rotate(m.pose, head, 0, 0, 1, v); const q = toward(...v, ...m.gaze, 0.75, 0.85); twist(m.pose, head, ...q); const h = toward(...v, ...m.gaze, 0.35, 0.35); twist(m.pose, neck, ...h);
+  m.gaze[0] += (x / l - m.gaze[0]) * t; m.gaze[1] += (y / l - m.gaze[1]) * t; m.gaze[2] += (z / l - m.gaze[2]) * t; rotate(m.pose, head, 0, 0, 1, v); const q = toward(...v, ...m.gaze, most, most > 1 ? 1 : 0.85); twist(m.pose, head, ...q); const h = toward(...v, ...m.gaze, neckMost, neckMost); twist(m.pose, neck, ...h);
 }
 
 const G = { L: null, R: null };
@@ -117,11 +119,7 @@ function hands(m, dt, now) {
     const bx = X[ch3], by = X[ch3 + 1], bz = X[ch3 + 2]; m.arms ??= [x - bx, y - by, z - bz]; const q = Math.min(1, dt * (m.block ? 30 : 11)); m.arms[0] += (x - bx - m.arms[0]) * q; m.arms[1] += (y - by - m.arms[1]) * q; m.arms[2] += (z - bz - m.arms[2]) * q; m.shieldAt = [bx + m.arms[0] - m.x, by + m.arms[1] - m.y, bz + m.arms[2] - m.z];
     toFist(m, "L", m.x + m.shieldAt[0], m.y + m.shieldAt[1], m.z + m.shieldAt[2], amount, pole);
   }
-  // ---- the bow: the left arm points at the mark, the right hand draws to the cheek
-  if (m.weapon === "bow" && m.draw > 0) {
-    const d = m.mark || [s, 0.25, c], l = Math.hypot(...d), sh = armL * 3, n = smooth(0, 0.35, m.draw); const lx = X[sh] + (d[0] / l) * 0.6, ly = X[sh + 1] + (d[1] / l) * 0.6, lz = X[sh + 2] + (d[2] / l) * 0.6; toFist(m, "L", lx, ly, lz, n);
-    const k = smooth(0.3, 0.95, m.draw), nx = X[head * 3] - (d[0] / l) * 0.02 - c * 0.07, ny = X[head * 3 + 1] - 0.03, nz = X[head * 3 + 2] - (d[2] / l) * 0.02 + s * 0.07; fist(m, "L", a); toFist(m, "R", mix(a[0] - (d[0] / l) * 0.14, nx, k), mix(a[1] - (d[1] / l) * 0.14, ny, k), mix(a[2] - (d[2] / l) * 0.14, nz, k), n);
-  }
+  if (m.bowing > 0 && m.weapon === "bow") { handsOfArcher(m); return; }
   // ---- the blow lands where it should: the hand goes so that the bite of the weapon meets the mark
   const spear = isSpear(m.weapon);
   if (A && A.mark && MOVES[A.clip].hand === "r") { const t = m.time / A.rate - A.hit / A.rate, k = smooth(-0.2, -0.01, t) * (1 - smooth(0.05, 0.3, t)) * (A.share ?? 0.85); if (k > 0) { const mark = A.mark(), w = m.lastAxis || [s, 0, c], b = BITE[m.weapon] || 0.4; toFist(m, "R", mark[0] - w[0] * b, mark[1] - w[1] * b, mark[2] - w[2] * b, k); } }
@@ -146,7 +144,7 @@ export function showHeld(m) {
   if ((m.fall && !m.down) || m.hidden) return;
   if (m.fall) { if (m.weapon && m.weapon !== "bow") { fist(m, "R", a); rotate(m.pose, handR, ...grip("R").axis, e); m.lastAxis = [e[0], e[1] * 0.4, e[2]]; frame(m.arm, m.lastAxis, [0, 1, 0.01], [a[0], Math.max(a[1], m.y + 0.05), a[2]]); showArm(m.weapon, m.arm); } if (m.shield) { fist(m, "L", a); frame(m.guardArm, [m.at[3] - m.at[0], 0.02, m.at[5] - m.at[2]], [0, 1, 0], [a[0], Math.max(a[1], m.y + 0.1), a[2]]); showArm(m.shield, m.guardArm); } return; }
   if (m.weapon && m.weapon !== "bow") { fist(m, "R", a); const f = foreR * 3, w = handR * 3; e[0] = m.at[w] - m.at[f]; e[1] = m.at[w + 1] - m.at[f + 1]; e[2] = m.at[w + 2] - m.at[f + 2]; frame(m.arm, m.lastAxis || [0, 1, 0], e, a); showArm(m.weapon, m.arm); }
-  if (m.weapon === "bow") { fist(m, "L", a); const d = m.draw > 0 && m.mark ? m.mark : [Math.sin(m.angle), 0, Math.cos(m.angle)]; frame(m.arm, [0, 1, 0.0001], d, a); showArm("bow", m.arm); if (m.draw > 0.1) { fist(m, "R", v); const l = Math.hypot(...d) || 1, D = [d[0] / l, d[1] / l, d[2] / l]; frame(m.guardArm, D, [0, 1, 0], [v[0] + D[0] * 0.36, v[1] + D[1] * 0.36, v[2] + D[2] * 0.36]); showArm("arrow", m.guardArm); } }
+  if (m.weapon === "bow" || m.quiver) showArcher(m);
   if (m.shield) {
     fist(m, "L", a); const s = Math.sin(m.angle), c = Math.cos(m.angle); let x = s, y = 0.08, z = c; if (m.hold?.face && m.hold.on) { [x, y, z] = m.hold.face; } else if (m.block) { const q = m.block.point; x = q[0] - a[0]; y = (q[1] - a[1]) * 0.8; z = q[2] - a[2]; } else if (!m.ready) { const t = m.running ? 0.35 : 0.22; x = s + c * t; z = c - s * t; }
     const n = Math.hypot(x, y, z) || 1; m.face ??= [x / n, y / n, z / n]; for (const [i, q] of [[0, x / n], [1, y / n], [2, z / n]]) m.face[i] += (q - m.face[i]) * 0.3;

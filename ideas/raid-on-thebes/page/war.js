@@ -1,4 +1,6 @@
 // The raid itself: who comes, who waits for them, what the general can choose, and how it ends. The numbers at the end are counted.
+import { SHOT } from "./archer.js";
+import { throwAway } from "./clash.js";
 import { act } from "./soldier.js";
 import { OURS, THEIRS, battle } from "./battle.js";
 import { waysOver } from "./ways.js";
@@ -25,7 +27,7 @@ export function raid(set, seed, tell, F, plan_ = null) {
   const many = set.guard === "many", none = set.guard === "none", nature = none ? "" : set.nature || "", solid = F.solids.slice();
   if (set.wall) for (const s of [-1, 1]) solid.push([WALL, (s * (F.wall.gap + F.wall.reach)) / 2, 0.4, 1.2, (F.wall.reach - F.wall.gap) / 2]);
   const shut = [GATE, 0, 0.4, 0.8, F.gate.half]; // the gate, once it is closed
-  const ground = (x, z) => { const h = tell.height(x, z); return set.wall && Math.abs(x - WALL) < 1.25 && Math.abs(z) > F.wall.gap && Math.abs(z) < F.wall.reach ? Math.max(h, F.wall.high) : h; };
+  const ground = (x, z) => { const h = tell.height(x, z), T = F.wall.tower; if (set.wall && Math.abs(x - WALL) < 1.35 && Math.abs(z) > F.wall.gap && Math.abs(z) < T.to) return Math.max(h, T.high); return set.wall && Math.abs(x - WALL) < 1.25 && Math.abs(z) > F.wall.gap && Math.abs(z) < F.wall.reach ? Math.max(h, F.wall.high) : h; };
   const ways = plan_ && waysOver({ ...plan_, clear: F.clear }, solid);
   const b = battle({ seed, ground, solid, ways, happen: tell.happen, plan });
   const r = b.r, w = { b, set, phase: "coming", gate: 1, gateGoal: 1, grain: 5, gold: 0, burning: [], saved: 0, townDead: 0, choices: [], asked: 0, front: -200, contact: 0, over: 0, won: null, band: [], town: [], general: null, inside: 0, waves: [], ways, deserted: 0, prisoners: 0, solids: solid, field: F };
@@ -43,7 +45,7 @@ export function raid(set, seed, tell, F, plan_ = null) {
   const bows = many ? 40 : none ? 6 : 20;
   for (let k = 0; k < bows; k++) {
     let x, z; if (set.wall && k < bows * 0.7) { const s = k % 2 ? 1 : -1; x = WALL - 0.2 + r.between(-0.25, 0.25); z = s * (F.wall.gap + 1.2 + (k >> 1) * (17 / (bows * 0.35))); } else { const row = Math.floor(k / 14); x = LINE + 13 + row * 1.7 + r.between(-0.3, 0.3); z = ((k % 14) - 6.5) * 1.5; }
-    const m = b.add(OURS, x, z, WEST, { role: "archer", task: "hold", post: [x, z, WEST], weapon: "bow", shield: null }); m.shield = null; m.nextShot = r.between(0.5, 3); m.high = set.wall && x < WALL + 1;
+    const m = b.add(OURS, x, z, WEST, { role: "archer", task: "hold", post: [x, z, WEST], weapon: "bow", shield: null, ...(none ? { kind: "townsman" } : {}) }); m.shield = null; m.nextShot = r.between(0, 2); m.tempo = none ? r.between(0.72, 0.85) : r.between(0.92, 1.12); m.quiver = true; m.high = set.wall && x < WALL + 1;
   }
   w.general = b.add(OURS, LINE + 9, 1, WEST, { role: "general", kind: "officer", task: "hold", post: [LINE + 9, 1, WEST], weapon: "khopesh", skill: 2.2, wears: 2 }); w.general.shield = null;
   if (none) { w.general.skill = 1.1; w.general.weapon = "axe"; }
@@ -86,7 +88,7 @@ export function raid(set, seed, tell, F, plan_ = null) {
     ignore: { say: "Forget him, and watch the line.", do() { b.power[OURS] *= 1.05; } },
     // when they're too few
     back: { say: "Back to the temple gate, all of you.", do() { w.back = true; b.power[OURS] *= 1.22; const near = (m) => b.men.some((n) => n !== m && n.side === OURS && (n.down || n.fight) && !n.gone && Math.hypot(n.x - m.x, n.z - m.z) < 3); for (const m of alive((m) => m.side === OURS && ["fighter", "archer", "general"].includes(m.role) && !m.fight && m.task !== "sent" && m.task !== "carry")) { if (nature === "brothers" && m.role === "fighter" && near(m) && m.seed < 0.6) { w.stayed = (w.stayed || 0) + 1; continue; } const archer = m.role === "archer", spot = [GATE - (archer ? 11 : 17) - m.seed * 5, (((m.seed * 57) % 1) - 0.5) * 8.4, WEST]; m.task = "back"; m.goal = [spot[0], spot[1], 4.6]; m.goal.done = () => { m.task = "hold"; m.post = spot; m.want = WEST; }; } b.press = [[GATE - 24, 0, 5, 8], [GATE - 18, 0, 5, 8]]; } },
-    axes: { say: "Archers, put down your bows and fight.", do() { for (const m of alive((m) => m.role === "archer")) { m.role = "fighter"; m.draw = 0; m.weapon = r.pick(["axe", "khopesh"]); m.task = "seek"; m.near = null; } } },
+    axes: { say: "Archers, put down your bows and fight.", do() { for (const m of alive((m) => m.role === "archer")) { m.role = "fighter"; m.draw = 0; laysDownBow(m); m.weapon = r.pick(["axe", "khopesh"]); m.task = "seek"; m.near = null; } } },
     stand: { say: "We don’t move from here.", do() { b.power[OURS] *= 1.1; } },
     // when they run
     chase: { say: "After them, all the way to the boats.", do() { chase(1); } },
@@ -158,6 +160,8 @@ export function raid(set, seed, tell, F, plan_ = null) {
   }
   /** Those who chase, and those who run */
   function runners(dt) {
+    // when hardly anybody is left standing below, the archers come down from the wall to help
+    if (set.wall && !w.over && w.contact && alive((m) => m.high).length && alive((m) => m.side === OURS && m.role === "fighter" && !m.high).length < 6) for (const m of alive((m) => m.high && m.role === "archer")) { m.role = "fighter"; m.draw = 0; laysDownBow(m); m.weapon = r.pick(["axe", "khopesh"]); m.task = "seek"; m.near = null; }
     for (const m of b.men) if (m.high && !m.fall && (m.task !== "hold" || m.role !== "archer")) { m.x += dt * 2.4; if (m.x > WALL + 1.8) { m.high = false; m.way = null; } } // down from the wall, on its inner side
     if (w.chasing && b.now < w.chasing + 12) for (const m of b.men) { if (m.side !== OURS || m.task !== "chase" || m.fall || m.fight || m.act) continue; if (m.x < F.camp - 30) { m.task = "seek"; continue; }
       let best = null, far = 60; for (const n of b.men) { if (n.side !== THEIRS || n.fall || n.gone || n.fight || n.task !== "flee") continue; const d = Math.hypot(n.x - m.x, n.z - m.z); if (d < far) { far = d; best = n; } } if (!best) { m.goal = null; if (b.now > w.chasing + 4) m.task = "seek"; continue; }
@@ -167,15 +171,26 @@ export function raid(set, seed, tell, F, plan_ = null) {
   }
   function flee(m) { if (m.gone || m.fall) { if (m.down) m.upAt = Math.min(m.upAt, b.now + 0.6); return; } m.hold && (m.hold.on = false); m.leanTo = 0; if (m.fight) m.fight.clash = null; if (m.fight) { const f = m.fight, o = m.foe; b.fights.splice(b.fights.indexOf(f), 1); for (const q of [m, o]) { q.fight = null; q.foe = null; q.look = null; if (!q.fall) q.task = "seek"; } } m.task = "flee"; m.idle = null; m.goal = [F.camp - 18 + r.between(-15, 10), m.band ? F.flank[0][1] : r.between(-9, 9), 4.9]; m.goal.done = () => { m.goal = [F.quay, r.between(-8, 8), 4.6]; m.goal.done = () => b.leave(m); }; }
 
+  const laysDownBow = (m) => { if (m.weapon === "bow") throwAway(b, m, "R", [0, 0.4, 0]); };
+  const markOf = (m, t) => { const d = Math.hypot(t.x - m.x, t.z - m.z); return [t.x - m.x, d * Math.min(0.42, d * 0.005) + (m.high ? -1.5 : 0), t.z - m.z]; };
   function archers() {
     for (const m of b.men) {
       if (m.role !== "archer" || m.fall || m.gone) continue;
-      if (m.draw > 0) { m.draw += b.step1 * 1.25; if (m.draw >= 1) { const t = m.target, X = m.at, h = 12, d = Math.hypot(t.x - m.x, t.z - m.z), ahead = Math.min(1.6, d / 40); b.shoot(X[h] + Math.sin(m.angle) * 0.6, X[h + 1], X[h + 2] + Math.cos(m.angle) * 0.6, t.x + (t.vx || 0) * ahead + r.between(-1, 1) * d * 0.028, t.y + 1, t.z + (t.vz || 0) * ahead + r.between(-1, 1) * d * 0.028, OURS); tell.happen("bow", m, t, X.slice(h, h + 3)); m.draw = 0; m.nextShot = b.now + r.between(2.2, 5.5); } continue; }
+      if (m.draw > 0) {
+        const t = m.target, before = m.draw; m.draw += b.step1 * m.tempo;
+        if (before < SHOT.release && t && !t.fall && !t.gone) m.mark = markOf(m, t); // he follows his man while he draws
+        if (before < SHOT.release && m.draw >= SHOT.release) {
+          const d = Math.hypot(t.x - m.x, t.z - m.z), ahead = Math.min(1.6, d / 40), p = m.leaves || m.at.slice(3, 6);
+          b.shoot(p[0], p[1], p[2], t.x + (t.vx || 0) * ahead + r.between(-1, 1) * d * 0.028, t.y + 1, t.z + (t.vz || 0) * ahead + r.between(-1, 1) * d * 0.028, OURS); tell.happen("bow", m, t, p.slice());
+        }
+        if (m.draw >= SHOT.lowered) { m.draw = 0; m.nextShot = b.now + r.between(0.1, 2.6); }
+        continue;
+      }
       if (m.task !== "hold" || m.speed > 0.6) continue;
       let close = null, far = 5; const reach = m.high ? 95 : 88, some = [];
       for (const n of b.men) { if (n.side !== THEIRS || n.fall || n.gone) continue; const d = Math.hypot(n.x - m.x, n.z - m.z); if (d < far && !m.high) { far = d; close = n; } if (d < reach && d > 6 && !n.fight) some.push(n); }
-      if (close && !m.fight) { m.weapon = r.pick(["axe", "khopesh"]); m.role = "fighter"; m.task = "seek"; m.draw = 0; continue; }
-      if (some.length && b.now > m.nextShot) { const c = w.chief, aim = w.marked > b.now && c && !c.fall && !c.gone && Math.hypot(c.x - m.x, c.z - m.z) > 5; const t = aim ? c : some[Math.floor(r() * some.length)]; m.target = t; const d = Math.hypot(t.x - m.x, t.z - m.z); m.want = Math.atan2(t.x - m.x, t.z - m.z); m.mark = [t.x - m.x, d * Math.min(0.42, d * 0.005) + (m.high ? -1.5 : 0), t.z - m.z]; m.draw = 0.01; }
+      if (close && !m.fight) { laysDownBow(m); m.weapon = r.pick(["axe", "khopesh"]); m.role = "fighter"; m.task = "seek"; m.draw = 0; continue; }
+      if (some.length && b.now > m.nextShot) { const c = w.chief, aim = w.marked > b.now && c && !c.fall && !c.gone && Math.hypot(c.x - m.x, c.z - m.z) > 5; const t = aim ? c : some[Math.floor(r() * some.length)]; m.target = t; m.mark = markOf(m, t); m.taut = true; m.draw = 0.01; }
     }
   }
   function band() {

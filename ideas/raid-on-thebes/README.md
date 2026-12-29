@@ -20,6 +20,10 @@ like what was spent on them. Ordinary people may look poorer.
 **Third draft (same day), not yet judged:** they run again, soldiers have a strong body and the people of the city a thin one,
 shields are held close, and a guard stands and lowers its spears together, rank after rank.
 
+**Verdict on its archers (typed, 2026-12-29):** "Firing arrows looks weird, wrong, flimsy, arm disappears into back". They stood
+square to the enemy, so the drawing arm had to go through the body. `archer.js` is new: they stand side-on, take an arrow from a
+quiver, set it on the string, draw to the cheek, hold and let go. The bow bends and has a string. Not yet judged.
+
 ## What happens
 
 - About 220 Libyans come off the boats and run up the road of rams. 82 or 168 Egyptians wait for them before the temple.
@@ -47,7 +51,7 @@ shields are held close, and a guard stands and lowers its spears together, rank 
 - `ways.js` finds the way round what stands in between, on a plan of the ground (`thebes-ground.json`), which `read-ground.cjs`
   reads from the city itself.
 - `war.js` is the story and the choices, `battle.js` who fights whom, `soldier.js` one man's body, `fall.js` how he falls,
-  `arms.js` weapons and shields, `men.js` how they are drawn, `camera.js`, `effects.js`, `sound.js`, and `raid.js` for the rest.
+  `archer.js` how he shoots, `arms.js` weapons and shields, `men.js` how they are drawn, `camera.js`, `effects.js`, `sound.js`, and `raid.js` for the rest.
 - The page also needs the showcase's own files beside it (three.js, lib.js, land.js, city.js, temple.js, quarters.js, thebes.js,
   life.js, homes.js, guild-words.js, statues.json and tex/), as they were at commit 98500d5.
 - `make-men/` makes the bodies and the moves again: `body.py`, `pack.py`, `moves.py`. The first lines of each say how.
@@ -75,6 +79,12 @@ shields are held close, and a guard stands and lowers its spears together, rank 
   slides (4.4 m/s in the second draft, 1.4 in the first, 0.4 now that the foot is held where it was put).
 - An arm looks weak when its hand is told where to be in the world. The shield hand is now told where to be before his own chest,
   with the elbow down, so the shield moves with the man.
+- There is no recording of an archer, so a shot is made from beats (`SHOT` in `archer.js`). What makes it look strong is the
+  shoulder line lying along the arrow and the elbow behind it. The new shots leave the results of battles as they were (three
+  raids for each row of the table below).
+- Men on the gate towers stood inside the stone, because the towers are higher than the wall.
+- With a wall, raiders chose the archers on top as the nearest enemy and ran on the spot against its foot, up to 1,400 seconds
+  of it added up over a raid. Nobody goes after a man on the wall now, and the archers come down when hardly anybody is left below.
 - The recorded knees never come straight. Turning the shins 18 degrees forward and the thighs 6 back takes the crouch away.
 - Dead men of ours, on average over five raids each, always saving the grain (W: raids won):
 

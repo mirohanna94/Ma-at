@@ -8,7 +8,7 @@ export const THEBES = {
   quay: -229, // where the boats are
   camp: -132, // how far the first of them have come when it begins
   line: -58, // where the guard stands
-  wall: { x: -70, gap: 4.2, reach: 23.6, high: 3 }, // where a city wall would cross the road
+  wall: { x: -70, gap: 4.2, reach: 23.6, high: 3, tower: { from: 3.9, to: 6.5, high: 4.3 } }, // where a city wall would cross the road
   gate: { x: 7, half: 4.2, high: 14.5 }, // the temple gate
   hall: { x0: 17, x1: 57, half: 2.5 }, // the room behind it where men can wait
   front: { x0: 0, x1: 14, reach: 49, high: 32 }, // the walls on both sides of the gate
