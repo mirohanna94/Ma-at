@@ -393,10 +393,13 @@ test("everybody can be heard to the end, and nothing that was written is never s
   };
   talk(goToWar());
   guilds.makeGuildOf(crewFrom(HERMOPOLIS), "scribes");
-  findings.studyThis("stores");
   now().know = {};
-  findings.studyThis("stores");
-  seasons(3, { keep });
+  // Every subject to its end, so that hearing about each one doesn't hang on the dice.
+  for (const subject of [...findings.SUBJECTS.filter((id) => id !== "stores"), "stores"]) {
+    findings.studyThis(subject);
+    seasons(3, { keep });
+    assert.ok(findings.knows(subject), subject);
+  }
   findings.grainStoresKeep(90);
   findings.scrollIsGone("stores", findings.scrolls().stores, "old", false);
   const soldiers = theGuild(EDFU, "soldiers");

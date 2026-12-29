@@ -22,6 +22,15 @@ import { positionVoices } from "./map-voices.js";
 import { positionLandNews } from "./land-news.js";
 import { cityTags, landTags, placeTags, settlementTags, woodTags } from "./map-tags.js";
 
+// Hermopolis stands close between two cities on its own bank. Where the three names would touch, its own is lifted.
+const HERMOPOLIS = 3;
+const ITS_NEIGHBOURS = [2, 6];
+const betweenNeighbours = (left) =>
+  ITS_NEIGHBOURS.some((city) => {
+    const room = (cityTags[city].offsetWidth + cityTags[HERMOPOLIS].offsetWidth) / 2;
+    return Math.abs(screenAt(citySpot(city), 1.9)[0] - left) < room + 2;
+  });
+
 export function positionLabels() {
   // Nothing hangs over the picture while the camera is down on the river.
   document.body.classList.toggle("on-the-river", Math.max(ride.amount, flight.at ? riverLens() : 0) > 0.25);
@@ -59,7 +68,7 @@ export function positionLabels() {
     tag.style.transform =
       crowded && upright
         ? `translate(${below ? "-100%" : "0"},-50%) translate(${onScreen + (below ? -9 : 9)}px,${onScreen2}px)`
-        : `translate(-50%,-50%) translate(${onScreen}px,${onScreen2 + (below ? 0 : 34) - (crowded && index === 3 ? 27 : 0)}px)`;
+        : `translate(-50%,-50%) translate(${onScreen}px,${onScreen2 + (below ? 0 : 34) - (index === HERMOPOLIS && betweenNeighbours(onScreen) ? 27 : 0)}px)`;
     tag.style.visibility =
       onScreen < -60 || onScreen > screenWidth + 60 || onScreen2 < 70 || onScreen2 > screenHeight - 60
         ? "hidden"
