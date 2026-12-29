@@ -11,14 +11,14 @@ desert. The western desert is sandier, with the oases and the Qattara Depression
 
 ## Built
 
-| Place             | How it looks now                                                                                                                 |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| The Delta         | A green fan from Memphis to the sea, with four arms leaving the main river. It turns to mud and pools in the flood               |
-| The Fayum         | A green basin beside Shedet with its lake, and the channel that fills it, which leaves the river by Herakleopolis                |
-| The Red Sea       | Its gulf ends near Suez, with Sinai behind it. It can be seen from high up, and by moving the map east                           |
-| Eastern desert    | Stony red hills that get higher towards the Red Sea. They stay clear of the mines, tracks, wells, woods and farms                |
-| Western desert    | Low sand, and long dunes further out. The one hill that's left is the real one across from Thebes, where the pharaohs are buried |
-| Qattara and oases | The Depression in the north, then Siwa, Bahariya, Farafra, Dakhla and Kharga. Two of them are where settlers already went        |
+| Place             | How it looks now                                                                                                                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Delta         | A green fan from Memphis to the sea, with four arms leaving the main river. It turns to mud and pools in the flood                                                                                                                              |
+| The Fayum         | A green basin with Shedet in it and its lake on the far side. A band of desert lies between it and the farmland by the river, and one channel crosses it. Yousef asked on 2026-12-28 whether it should be deeper in the desert, so it moved out |
+| The Red Sea       | Its gulf ends near Suez, with Sinai behind it. It can be seen from high up, and by moving the map east                                                                                                                                          |
+| Eastern desert    | Stony red hills that get higher towards the Red Sea. They stay clear of the mines, tracks, wells, woods and farms                                                                                                                               |
+| Western desert    | Low sand, and long dunes further out. The one hill that's left is the real one across from Thebes, where the pharaohs are buried                                                                                                                |
+| Qattara and oases | The Depression in the north, then Siwa, Bahariya, Farafra, Dakhla and Kharga. Settlers go to Kharga while Egypt does well                                                                                                                       |
 
 The names stand on the map in slanted letters and give way to every other name. Nothing happens when you tap them.
 
@@ -27,6 +27,7 @@ The names stand on the map in slanted letters and give way to every other name. 
 - `src/map/waters.js` has the shapes: coasts, arms, lake, oases. `src/map/heights.js` has the hills and the sand.
 - No city, building site, mine or field has moved, so older saved games look right. A few farms and trees that stood where an
   arm runs now stand on its bank, and keep their number in their list.
+- Shedet moved out with the Fayum. The woods are still laid out around its old place, so no tree changes.
 - The river still runs straight, so places off to the sides are drawn nearer to it than they are.
 - `tests/lie-of-the-land.test.js` checks that nothing stands in the water.
 

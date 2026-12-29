@@ -122,9 +122,9 @@ export const ARMS = [
   },
 ].map(({ half, line }) => ({ half, line: curve(line) }));
 
-// The channel that leaves the river, passes through a gap in the desert's edge and fills the lake of the Fayum.
-export const FAYUM = { x: 26.8, z: -15.4, wide: 9.2, deep: 10.2 };
-export const FAYUM_LAKE = { x: 22.8, z: -21, wide: 4.2, deep: 2.5 };
+// The Fayum lies by itself behind a band of desert. One channel crosses the sand from the river and fills its lake.
+export const FAYUM = { x: 26.8, z: -17.2, wide: 9.2, deep: 7.3 };
+export const FAYUM_LAKE = { x: 22.8, z: -21.4, wide: 4.2, deep: 2.5 };
 export const FAYUM_CHANNEL = {
   half: 0.42,
   line: curve([
@@ -211,7 +211,9 @@ export function fayumGreen(x, z) {
   const dz = (z - FAYUM.z) / FAYUM.deep;
   const angle = Math.atan2(dz, dx);
   const basin = Math.hypot(dx, dz) / (0.96 + 0.04 * Math.sin(angle * 5 + 2));
-  const gap = z < 0 && z > -12 ? smooth((2.3 - Math.abs(x - 32.6)) / 1.2) : 0;
+  // The green banks of the channel, which bends where it comes out of the sand.
+  const channel = 32.6 + Math.min(0, z + 9.2) * 0.45;
+  const gap = z < 0 && z > -13 ? smooth((1.25 - Math.abs(x - channel)) / 0.6) : 0;
   return Math.max(smooth((1 - basin) * 5), gap);
 }
 
@@ -280,10 +282,11 @@ export function inQattara(x, z) {
   return smooth((1 - far) / (dx < 0 || dz < -0.4 ? 0.3 : 0.45));
 }
 
-// The oases, which have always been there. The small ones have no village at the start: at Bahariya and Kharga more people settle while Egypt does well (desert-spots.js).
+// The oases, which have always been there. Kharga has no village at the start, because it is one of the places where
+// people settle while Egypt does well (desert-spots.js).
 export const OASES = [
   { id: "siwa", x: 17, z: -56, wide: 3.6, deep: 1.9, pool: 1.2 },
-  { id: "bahariya", x: 46.4, z: -26.6, wide: 3.1, deep: 2, pool: 0, small: true },
+  { id: "bahariya", x: 46.4, z: -33.5, wide: 3.1, deep: 1.8, pool: 0.6 },
   { id: "farafra", x: 51.5, z: -45, wide: 2.3, deep: 1.6, pool: 0 },
   { id: "dakhla", x: 60.5, z: -40.5, wide: 3.8, deep: 1.7, pool: 0.7 },
   { id: "kharga", x: 64, z: -28.6, wide: 4.2, deep: 1.9, pool: 0, small: true },

@@ -33,7 +33,7 @@ export const LAND_NAMES = [
   })),
   { n: "The Dead Sea", x: -26, z: 80.2 },
   { n: "The cedar mountains", x: -66, z: 76 },
-  { n: "The Fayum", x: FAYUM_LAKE.x + 3.4, z: FAYUM_LAKE.z + 4.4 },
+  { n: "The Fayum", x: FAYUM_LAKE.x + 3.4, z: FAYUM_LAKE.z + 3.6 },
   { n: "The Qattara Depression", x: QATTARA.x, z: QATTARA.z },
   ...OASES.map(({ id, x, z, deep }) => ({ n: OASIS_NAMES[id], x, z: z + deep + 1.3 })),
 ];

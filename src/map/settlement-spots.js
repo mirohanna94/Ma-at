@@ -10,7 +10,7 @@ const PLACES = {
   mendes: [-15, 1, 4.6],
   busiris: [-11.2, -1, 7.4],
   heliopolis: [-4.2, 1, 8.6],
-  crocodilopolis: [27.6, -1, 5.6],
+  crocodilopolis: [24.2, -1, 9.4], // in the Fayum, beyond the band of desert
   hardai: [40, 1, 7],
   nekheb: [67.6, 1, 5.8],
   ombos: [72.2, 1, 6.4],
