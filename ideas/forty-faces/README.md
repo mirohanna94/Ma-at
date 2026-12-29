@@ -7,7 +7,7 @@ of every face He made forty. Today there is one drawn face, and only the hair, s
 
 The style was approved on 2026-12-29 ("Ok go for it"). Forty faces are made: 14 women, a boy, a girl and 24 men, four of
 them shaved or close-cropped for priests. Each has five moods and three skin colours, so 600 pictures. They are in the
-dialogs of the game on a branch, not live. The first look at them: `the-forty.jpg`, `skins.jpg` and `medjay-chief-angry.jpg`.
+dialogs of the game, with the painted bands, since a "Yes" on 2026-12-29. The first look at them: `the-forty.jpg`, `skins.jpg` and `medjay-chief-angry.jpg`.
 The three older pictures are from when the first six were judged.
 
 - A person's name picks their face and skin colour, from the faces that suit them (`src/art/forty-faces.js`). Nothing is
