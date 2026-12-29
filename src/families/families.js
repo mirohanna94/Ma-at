@@ -518,7 +518,7 @@ export function familyOfCandidate(post, age, honest) {
       : older <= -GENERATION
         ? pickOne(["soninlaw", "nephew"])
         : pickOne(["cousin", "cousin", "inlaw", "brother"]);
-  return { with: key, name: store.people[anchor].n, kind, f: store.people[anchor].f, known: honest };
+  return { with: key, name: store.people[anchor].n, kind, f: store.people[anchor].f || 0, known: honest };
 }
 
 // `family` is what familyOfCandidate gave, or null for somebody who has nobody.

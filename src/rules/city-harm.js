@@ -41,6 +41,14 @@ export function raidersBurn(index, foe, share = TAKEN) {
   burn(landMemory().cities[index], "raid", share, COME_FROM[foe] ?? DESERT);
 }
 
+/** The builders' guild can put a city up again faster than the people who live there. */
+export function housesStandAgain(index, share) {
+  const { raid } = cityHarm(index);
+  if (raid && raid.turn !== state.turn) {
+    raid.healed = Math.max(raid.healed, share);
+  }
+}
+
 export function crowdBurns(index, share) {
   burn(landMemory().cities[index], "revolt", share);
 }

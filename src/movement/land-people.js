@@ -10,6 +10,7 @@ import { riverZ, WIDER } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
+import { toDryLand } from "../map/waters.js";
 import { greatFieldAt, workInField } from "./great-fields.js";
 import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
@@ -18,6 +19,7 @@ import { reachOfView, view } from "./camera.js";
 import { townLook, workerLook } from "./looks.js";
 import { PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
+import { runsFromRaid } from "./raid-clock.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
 import { drawStroke } from "./strokes.js";
 
@@ -86,7 +88,7 @@ const TOGETHER = [
 
 export function animateFarmers(seconds, time) {
   farmsLived.forEach((farm, index) => {
-    if (!roomForMore() || !inView(farm.x)) {
+    if (!roomForMore() || !inView(farm.x) || runsFromRaid(farm.x)) {
       return;
     }
     const { x, z, side, row } = farm;
@@ -96,10 +98,9 @@ export function animateFarmers(seconds, time) {
     const [first, second] = WORK[state.season];
     if (state.season && row <= 0) {
       // Out in the black land between the house and the river.
-      const workX = x - 0.4 + unevenness(x, 1) * 0.8;
-      const workZ =
-        riverZ(workX) +
-        side * (riverHalfWidth(workX) + 0.9 + unevenness(x, 2) * (fieldEdge(workX) - WIDER - 2.3));
+      const along = x - 0.4 + unevenness(x, 1) * 0.8;
+      const out = riverHalfWidth(along) + 0.9 + unevenness(x, 2) * (fieldEdge(along) - WIDER - 2.3);
+      const { x: workX, z: workZ } = toDryLand({ x: along, z: riverZ(along) + side * out }, 0.5);
       const turn = side > 0 ? 2.6 : 0.5;
       const field = greatFieldAt(workX);
       if (field) {

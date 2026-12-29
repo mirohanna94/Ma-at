@@ -200,6 +200,18 @@ export function toDryLand(spot, room = 0.35) {
   return x === spot.x && z === spot.z ? spot : { ...spot, x, z };
 }
 
+/** The nearest place along the river where a straight piece of road stays clear of the water, or null. */
+export function dryStretch(x, zAt, half, isClear = isDry) {
+  for (let out = 0; out <= 2.4; out += 0.2) {
+    for (const at of out ? [x + out, x - out] : [x]) {
+      if ([-1, -0.5, 0, 0.5, 1].every((end) => isClear(at + end * half, zAt(at + end * half)))) {
+        return at;
+      }
+    }
+  }
+  return null;
+}
+
 // Green land outside the valley, from 0 to 1. The Delta opens like a fan just north of Memphis.
 export function deltaGreen(x, z) {
   if (x > 3) {

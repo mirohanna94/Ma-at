@@ -12,7 +12,7 @@ import {
   peopleIn,
   SEASONS_TO_LEARN,
 } from "./guilds.js";
-import { give, missingToStart } from "./supplies.js";
+import { give, goldToStart, missingToStart, take } from "./supplies.js";
 import { MASTERS_GOLD, tradeFor, TRADES } from "./trades.js";
 import { GUILD_PEOPLE } from "./people-text.js";
 import { GUILD_NOTES } from "./text.js";
@@ -23,7 +23,7 @@ import { isBigCity, MARCHING, raiseCrew } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
 
 const FROM_ABROAD = 3; // times what a master costs once nobody in Egypt knows the trade
-const MORE_CHILDREN = 0.5; // of what it cost to begin
+const MORE_CHILDREN = 1; // times what it costs to begin, without the master
 export const TWO_TRADES = 4; // seasons that a small city has both, before the old one gives way
 
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
@@ -57,10 +57,15 @@ export const canTeach = (city, trade) =>
 export const givesWay = (city) =>
   isBigCity(city) ? undefined : guildsIn(city).find((guild) => guild.how !== "learning");
 
-export function startGuild(city, trade) {
+// What is missing can be bought from strangers, if the pharaoh says so.
+export function startGuild(city, trade, buy = false) {
   const needs = startNeeds(city, trade);
-  if (!canTeach(city, trade) || missingToStart(trade, needs).length) {
+  const gold = goldToStart(trade, needs);
+  if (!canTeach(city, trade) || gold === null || (gold && !buy)) {
     return null;
+  }
+  if (gold) {
+    take("gold", gold);
   }
   const { soft } = give(trade, needs);
   const store = guildStore();

@@ -100,3 +100,18 @@ different look", where "the fires begin from the cities. Spread out." In the gam
   `src/art/city-harm.js` and `city-ruins.js` draw it. Raiders who are beaten off burn nothing yet.
 - To settle when the live raids (PR 59) come in: that branch has its own flames and smoke for a city that falls, which a growing
   city doesn't need, and its fighters have to find their way around these ruins.
+
+## Built, not popping up (2026-12-29)
+
+Yousef: "the way things pop out of the ground, im not crazy about that - like verything should be bbuilt, it should feel tactile".
+In the game.
+
+- A season's houses are built all through its four months (`src/art/city-pace.js`). One house takes about two seasons.
+- Walls go up a row at a time (`src/art/being-built.js`, from the guilds branch). A mason and two carriers lay each brick by hand,
+  from a heap that goes down (`src/movement/builders-at-work.js`, for every building in the game). They come out of a house next
+  door and go home when it's done. `src/movement/city-builders.js` picks the houses near the middle of the view.
+- A bigger temple goes up around the old one in about four seasons, and the old one is taken down inside it. Blocks go up on a rope.
+  Nobody prays there meanwhile. Houses in its way are taken down row by row, and so are houses that fall in after a raid.
+- Trees in the way of a canal are felled, dragged off and chopped up (`src/movement/tree-felling.js`, from the guilds branch).
+- Not done: nobody is seen at the city wall, the markets or the small temples while they go up. Houses that are rebuilt after a
+  raid have no builders yet.

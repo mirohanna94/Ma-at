@@ -1,5 +1,6 @@
 // Scenes about linen: who it's for, a widow whose husband was wrapped in a sail, a ship that wants linen for cedar, and a
 // village that would rather sow barley. Most of them are heard of again some months later.
+import { cedarFor } from "../guilds/benefits.js";
 import { note, shiftBond } from "../rules/chronicle.js";
 import { cityName } from "../rules/city-crews.js";
 import { doDeed } from "../rules/feelings.js";
@@ -186,8 +187,9 @@ export function shipFromByblos(honest = random() < 0.7) {
 }
 
 function cedarArrives() {
-  state.cedar = (state.cedar || 0) + CEDAR;
-  note(`A ship from Byblos has brought ${CEDAR} cedar.`, "good");
+  const cedar = cedarFor(CEDAR);
+  state.cedar = (state.cedar || 0) + cedar;
+  note(`A ship from Byblos has brought ${cedar} cedar.`, "good");
 }
 
 // ---- Barley or flax ----

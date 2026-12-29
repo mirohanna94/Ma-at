@@ -2,6 +2,7 @@
 import { coveredByCity } from "../art/great-city.js";
 import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
+import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { fromRiver, PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
 import { COURT, PALACE_SPOT } from "../map/palace-spot.js";
 import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
@@ -10,7 +11,7 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
-import { showBuildingInfo, showCityInfo, showPlaceInfo, showRuinInfo } from "./map-info.js";
+import { showBuildingInfo, showCityInfo, showOsirisInfo, showPlaceInfo, showRuinInfo } from "./map-info.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { walkThePalace } from "./palace.js";
 import { busy } from "./session.js";
@@ -169,6 +170,8 @@ function pointerUp(event) {
           : -1;
       if (ground && !drag.k && onPalace(ground)) {
         walkThePalace();
+      } else if (ground && !drag.k && onOsiris(ground)) {
+        showOsirisInfo(event.clientX, event.clientY);
       } else if (placeIndex2 >= 0) {
         showRuinInfo(placeIndex2, event.clientX, event.clientY);
       } else if (buildingIndex >= 0) {
@@ -185,6 +188,10 @@ function pointerUp(event) {
     drag = null;
   }
 }
+
+// He's tall, so a tap on his crown lands on the ground behind him.
+const onOsiris = ({ x, z }) =>
+  Math.abs(x - OSIRIS_SPOT.x) < 0.8 && z < OSIRIS_SPOT.z + 0.9 && z > OSIRIS_SPOT.z - 2.6;
 
 const onPalace = ({ x, z }) =>
   Math.abs(x - PALACE_SPOT.x) < COURT.halfWidth && z > PALACE_SPOT.z + COURT.back && z < PALACE_SPOT.z + 0.5;

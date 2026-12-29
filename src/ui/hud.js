@@ -6,6 +6,7 @@ import { canWalkThePalace } from "../events/palace.js";
 import { enemyName } from "../invasion/enemies.js";
 import { byId, make } from "../lib/dom.js";
 import { heldPeople } from "../movement/people.js";
+import { aCityIsFalling, isFallingNow } from "../movement/raid-clock.js";
 import { hatesKing } from "../rules/cities.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
@@ -232,16 +233,16 @@ export function refreshHud() {
     const city = state.cities[index];
     cityTags[index].textContent = city.dead
       ? "Ruins of " + place.n
-      : city.held
+      : city.held && !isFallingNow(index)
         ? place.n + ", held by " + enemyName()
         : place.n;
     cityTags[index].classList.toggle("dead", !!city.dead);
     cityTags[index].classList.toggle("dry", !!(state.river && state.river.i === index));
     cityTags[index].classList.toggle("hot", city.stage === 2);
-    cityTags[index].classList.toggle("hate", !!city.held || hatesKing(city));
+    cityTags[index].classList.toggle("hate", (!!city.held && !isFallingNow(index)) || hatesKing(city));
   });
   const news = state.log.length - newsSeen;
-  if (news > 0) {
+  if (news > 0 && !aCityIsFalling()) {
     setNewsSeen(state.log.length);
     state.log
       .slice(0, Math.min(4, news))

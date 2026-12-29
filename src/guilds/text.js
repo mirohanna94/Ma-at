@@ -23,7 +23,7 @@ export const GUILDS = {
     n: "Builders",
     sign: "𓊨",
     gives:
-      "Your buildings are finished sooner, and less stone is wasted. They’re the best at the quarry and at taking old walls apart as well",
+      "They can put a high wall round a city, which nobody else can, and they can put a city up again after an enemy has been there. They look after the canals, so a bad flood takes less of the harvest unless they’re away building for you. They raise your temples and pyramids sooner, and with less stone",
     master: "Master builder",
     teach:
       "The first thing they learn is to carry water, Pharaoh, and the second is to stay out from under things. I’ve let them each choose a stone and write their name on it. When they can lift it, we’ll find a wall to put it in, and they’ll show it to their grandchildren.",
@@ -35,11 +35,11 @@ export const GUILDS = {
       "They’re leaving, Pharaoh, a family at a time. A man who can set a corner stone can also mend a farmer’s wall for his supper, and the farmer pays him the same day. I’ve got empty beds, and boys asking me whether they should learn something else.",
   },
   artists: {
-    n: "Artists",
+    n: "Artisans",
     sign: "𓏟",
     gives:
-      "They keep the temples painted and gilded, which pleases the gods and everybody who walks past, and they carve the best statues",
-    master: "Master of the artists",
+      "They keep the temples painted and gilded, which pleases the gods and everybody who walks past, and they carve the best statues. A temple or a pyramid that they carve while your builders raise it is worth far more to people than one with bare walls",
+    master: "Master of the artisans",
     teach:
       "I’ve given them a wall that nobody minds about, Pharaoh, and told them each to draw a duck. I have forty ducks. Two of them are ducks, and the others are a kind of boat. It doesn’t matter. The hand learns it before the head does, and after two years it can’t draw anything else but a duck.",
     grown:
@@ -79,10 +79,26 @@ export const GUILDS = {
     fading:
       "They’ve begun to hire themselves out, Pharaoh, to merchants who are afraid of the road. It’s honest work. But yesterday I called the line together in the morning, and I could see the wall behind it.",
   },
+  woodcutters: {
+    n: "Woodcutters",
+    sign: "𓆱",
+    gives:
+      "They waste less of every tree, so your woods last longer and give twice the acacia. They cut timbers long enough for a big boat when there’s no cedar, and they plant whole new woods beside their other work",
+    master: "Master of the woodcutters",
+    teach:
+      "I gave them each a tree on the first morning, Pharaoh, and they all wanted an axe. They’ll get the axe next year. For now they have to look at the tree and tell me which way it wants to fall. One boy told me that it didn’t want to fall at all, and I think that he’s going to be good.",
+    grown:
+      "I put a pot on the ground, Pharaoh, forty steps from the tree, and I told them to break it. The tree came down across the middle of it. Then they planted two more in the place where it had stood, and I hadn’t told them to do that. You can send them to any wood in Egypt now.",
+    short:
+      "Acacia eats an axe, Pharaoh, and we haven’t had new copper to feed it. The men have been sharpening the same blades until there’s hardly any blade left to sharpen. They’re still cutting, but they come home so tired that they fall asleep with the bread in their hands.",
+    fading:
+      "Some of my people are making charcoal in the hills, Pharaoh, and they’ll cut any tree for it, however young it is. I taught them better than that. They know it too, because they hide when they see me coming. A man with a hungry house doesn’t wait for a tree to grow.",
+  },
   boatmen: {
     n: "Boatmen",
     sign: "𓊞",
-    gives: "Goods come to the palace sooner, and fewer of your boats sink",
+    gives:
+      "They build bigger boats from less wood, bring your goods sooner, and tell you when a boat needs mending. If one sinks, they save some of what she carried",
     master: "Master of the boatmen",
     teach:
       "We began by throwing them in, Pharaoh, near the bank and one at a time, with a rope. You can’t teach the river to somebody who’s afraid of it, or to somebody who isn’t. After that I showed them how to bend a plank, and they liked that a good deal better.",
@@ -152,21 +168,6 @@ export const GUILDS = {
     fading:
       "They’re pulling up the bottom rows to plant beans, Pharaoh. I went down and shouted, and then I saw how many children they had. A vine takes four years before it gives you anything, and it takes one afternoon to pull it out.",
   },
-  canalmen: {
-    n: "Canal men",
-    sign: "𓈘",
-    gives:
-      "The canals are better kept, and a bad flood takes less of the harvest, whether it’s too low or too high",
-    master: "Master of the canals",
-    teach:
-      "They’ve dug a small Egypt in the mud behind the school, Pharaoh, with a river in it and all the towns. Every evening they pour in a bucket of water and see who drowns. Memphis has gone four times. They take it very seriously, and one of them has started building the walls higher when nobody’s looking.",
-    grown:
-      "They stood in the water up to their necks to hold the big gate last month, Pharaoh, singing something that I won’t repeat to you, and the gate held. You won’t notice them very often. When the canals are looked after properly, there’s nothing to notice.",
-    short:
-      "We’ve been shutting the gates with doors, Pharaoh, real ones, from people’s houses. I promised that they’d get them back. If the river’s kind this year, then nobody will ever know, and if it isn’t, I’d rather not be standing where I usually stand.",
-    fading:
-      "A ditch fills up a little each day, Pharaoh, and so you don’t see it. It’s the same with my men. There was one fewer every month, always with a good reason, and this morning I walked along the big canal and I was the only person on it.",
-  },
   papyrusmakers: {
     n: "Papyrus makers",
     sign: "𓇅",
@@ -217,7 +218,7 @@ export const GUILD_STONE = {
   title: "The guilds",
   button: "The guilds",
   about:
-    "Teach a city’s children a trade, and in two years its people are the best in Egypt at it. It costs a great deal to begin, and a little every year. If you let them down, they manage for a year. If you let them down again, they begin to leave.",
+    "Teach a city’s children a trade, and in two years its people are the best in Egypt at it. It doesn’t cost much to begin, but they need supplies every year after that. If you let them down, they manage for a year. If you let them down again, they begin to leave.",
   none: "No city has a guild.",
   start: "Teach a city a new trade",
   whichCity: "Which city’s children should learn?",
@@ -231,6 +232,8 @@ export const GUILD_STONE = {
   missing: "You’re short of {things}",
   helps: "It goes better with {things}, if you have it",
   begin: "Open the school",
+  buy: "Open it, and buy what’s missing",
+  buySub: "Strangers want {things} for it",
   people: {
     full: "All of its people are there",
     some: "It’s lost some of its people",
@@ -333,7 +336,7 @@ export const FIRST_WORDS = {
   ],
   look: "I’ll look at them when I give my orders.",
   lookAnswer:
-    "They have a stone of their own beside the orders, Pharaoh. I’d wait until we’ve seen a harvest before I opened a school. It costs a great deal at the beginning.",
+    "They have a stone of their own beside the orders, Pharaoh. I’d like every one of our cities to have a trade before I’m too old to count them. Opening a school doesn’t cost much. It’s what they need every year afterwards that I’d count first.",
 };
 
 export const SCENES = {
@@ -437,11 +440,16 @@ export const SCENES = {
       looms: "weaving",
       wood: "cutting acacia",
       statues: "carving statues",
+      works: "carrying bricks for your builders",
+      shipyard: "carrying planks for your boatmen",
     },
     ask: {
       t: "What would it cost me?",
       text: "What any guild costs to begin, Pharaoh, except that you’d save the gold for a master. The rest is on the stone with the guilds, and you can read it there before you say anything to us.",
     },
+    begin: "Then open one. The children can start this season.",
+    beginAnswer:
+      "This season, Pharaoh? I had a whole speech ready for when you said no. ... I’ll go home and tell them. The old man’s going to say that he’s too tired to teach, and then he’ll be there before anybody else is up.",
     yes: "I’ll think about a school for them.",
     yesAnswer:
       "That’s more than I thought I’d get, Pharaoh. I’ll tell them, and I’ll try to say “think about it” slowly, so that they don’t start cutting wood for the benches tonight.",

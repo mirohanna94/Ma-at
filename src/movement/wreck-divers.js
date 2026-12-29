@@ -65,7 +65,6 @@ function splash(x, z, since, size) {
 
 function diver(number, now, middle, away, time, found, pileAt) {
   const top = waterTop();
-  const floats = top + (workAt(middle).season === 0 ? 0.1 : 0); // the flood's water is drawn a little higher
   const at = (along, aside = 0) => riverZ(middle + along) + away + aside;
   const aside = number ? 0.16 : -0.16;
   const person = 3710 + number;
@@ -101,14 +100,14 @@ function diver(number, now, middle, away, time, found, pileAt) {
     drawRing(middle + along + 0.09, at(along, aside + 0.07), now * 0.9 + 0.45, 0.08);
   } else if (now < SWIMS) {
     const risen = gently(share(now, UP, UP + 0.5));
-    const y = floats + lerp(-0.75, FLOATING, risen) + Math.sin(time * 2.4) * 0.012;
+    const y = top + lerp(-0.75, FLOATING, risen) + Math.sin(time * 2.4) * 0.012;
     const x = middle + COMES_UP;
     drawSwimmer(x, y, at(COMES_UP, aside), toRaft, 0.08, "holdUp", person, time * 5);
     hold(x + 0.05, y + 0.29, at(COMES_UP, aside));
   } else if (now < LIFTS) {
     const along = lerp(COMES_UP, CLIMBS_OUT - 0.18, gently(share(now, SWIMS, LIFTS)));
     const tipped = Math.min(1, share(now, SWIMS, SWIMS + 0.5), 1 - share(now, LIFTS - 0.4, LIFTS));
-    const y = floats + lerp(FLOATING, -0.035, tipped);
+    const y = top + lerp(FLOATING, -0.035, tipped);
     drawSwimmer(
       middle + along,
       y,
@@ -123,7 +122,7 @@ function diver(number, now, middle, away, time, found, pileAt) {
     hold(middle + along - 0.02, y + lerp(0.16, 0.055, tipped), at(along, aside));
   } else if (now < CLIMBS) {
     const along = CLIMBS_OUT - 0.02;
-    const y = floats + FLOATING + Math.sin(time * 2.4) * 0.012;
+    const y = top + FLOATING + Math.sin(time * 2.4) * 0.012;
     const given = gently(share(now, LIFTS, CLIMBS));
     drawSwimmer(middle + along, y, at(along, aside), toRaft, 0.1, "holdUp", person, time * 5);
     const [pileX, pileY, pileZ] = pileAt;

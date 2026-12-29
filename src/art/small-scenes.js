@@ -3,15 +3,13 @@
 // there's room for more of it in the same place.
 import { groundHeight } from "./ground.js";
 import { roadRise } from "./road-tops.js";
-import { floodWater } from "./water.js";
+import { boatHeight } from "./water.js";
 import { riverZ } from "../map/geography.js";
-import { state } from "../rules/state.js";
 
 export const COUNTRY = 0.42; // as big as people outside the cities are now, next to what they were
 let frame = null;
 
-const land = (x, z) =>
-  Math.max(groundHeight(x, z), state.season === 0 ? Math.max(-0.1, floodWater.position.y + 0.02) : -0.1);
+const land = (x, z) => Math.max(groundHeight(x, z), boatHeight());
 
 /** Where something is drawn, and how big: on top of a road if there is one, and smaller while a small scene is being drawn.
  * Changes `spot` ({ x, y, z, size }). */

@@ -2,12 +2,14 @@
 // and once a year, when the river is high, a god is carried along his.
 import { pleaseCity } from "../rules/moods.js";
 import { fill } from "../guilds/scenes.js";
+import { expertsGoTo } from "../guilds/guild-tasks.js";
 import { guildPower } from "../guilds/guilds.js";
 import { note, queueScene, shiftLoyalty } from "../rules/chronicle.js";
 import { state } from "../rules/state.js";
 import { clamp } from "../lib/maths.js";
 import {
   allRoads,
+  buildersAreFree,
   buildersGuild,
   buildersLove,
   DISLIKED,
@@ -94,9 +96,11 @@ function stopForCarvers(road) {
 
 function carversComeBack() {
   const road = allRoads().find((one) => one.waits && !needsCarvers(one));
-  if (road && !roadBeingLaid() && buildersGuild()) {
+  if (road && buildersAreFree()) {
     delete road.waits;
     roadStore().now = road.id;
+    roadStore().led = 1;
+    expertsGoTo("works");
     tell(road, "carversBack", "good");
   }
 }

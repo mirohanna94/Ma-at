@@ -2,7 +2,17 @@
 // the wood. The pharaoh decides how the woods are treated, and can change that on the workers' wall. The amounts are in tens
 // of logs, and one tree on the map gives one of them. What happens as a season ends is in acacia-season.js.
 import { CITY_SPOTS } from "../map/geography.js";
-import { AT_THE_START, BANK_TREES, GROVE_TREES, WILD_TREES, WOOD_CITIES } from "../map/wood-spots.js";
+import {
+  AT_THE_START,
+  BANK_TREES,
+  cityNear,
+  GROVE_TREES,
+  VALLEY_IDS,
+  VALLEY_TREES,
+  WILD_TREES,
+  WOOD_CITIES,
+  WOODS,
+} from "../map/wood-spots.js";
 import { isUnderCanal } from "../canals/woods-in-the-way.js";
 import { furnaceBurns } from "../guilds/benefits.js";
 import { FULL_CREW } from "./city-crews.js";
@@ -11,8 +21,10 @@ import { state } from "./state.js";
 import { shopSkill } from "./workshops.js";
 
 export const GROWN = 18; // seasons until a young tree is worth cutting
-const CUT = { other: 2, good: 3, best: 4 }; // trees that a full crew takes down in a season
-const PLANTED = 4; // young trees that a full crew puts in, if it does nothing else
+const CUT = { other: 2, good: 3, best: 2 }; // trees that a full crew takes down in a season
+const A_FEW = 1; // if they only take what the wood can spare
+const FROM_EACH = { other: 1, good: 1, best: 2 }; // acacia from one tree. The guild wastes less of it
+const PLANTED = { other: 4, good: 5, best: 6 }; // young trees that a full crew puts in, if it does nothing else
 export const HOW = ["all", "few", "plant"];
 
 const NOTHING = -1; // bare ground, where no tree has stood yet
@@ -104,26 +116,91 @@ export function floodPlantsBanks(city, most) {
   return most - left;
 }
 
-// A crew cuts outside its own city, or walks to the nearest wood if there's none there.
-export const woodOf = (crew) =>
+// The old wood outside a crew's own city, or the nearest one if there's none there.
+export const oldWoodOf = (crew) =>
   [...WOOD_CITIES].sort(
     (one, other) =>
       Math.abs(CITY_SPOTS[one].x - CITY_SPOTS[crew.city].x) -
       Math.abs(CITY_SPOTS[other].x - CITY_SPOTS[crew.city].x),
   )[0];
+const byDistance = (crew, valleys) => {
+  const far = (id) => Math.abs(WOODS[id][0].x - CITY_SPOTS[crew.city].x);
+  return [...valleys].sort((one, other) => far(one) - far(other));
+};
 
-// What a crew will take down and put in this season. When only a few are cut, each is replaced.
-export function woodWork(crew) {
+// ---- New woods. A crew plants one in a dry valley, where nothing grew before, and it can be cut once it's grown ----
+
+const NEW_TREES = { guild: 1, others: 2 }; // a full crew, in a season. The guild does it beside its other work
+const ourValleys = () =>
+  Object.keys(state.woods?.valleys || {}).filter((id) => state.woods.valleys[id].planted);
+export const newWoodsWanted = () => !!state.woods?.grow;
+export function growNewWoods(yes) {
+  woods().grow = yes ? 1 : 0;
+}
+export const treesInNewWood = (id) => treesAt(id).filter((age) => age > 0).length;
+
+// The one that has been begun and isn't full, or else the nearest valley where nothing grows. There are only so many.
+const newWoodFor = (crew) =>
+  ourValleys().find((id) => treesAt(id).includes(NOTHING)) ??
+  byDistance(
+    crew,
+    VALLEY_IDS.filter((id) => !state.woods?.valleys[id]),
+  )[0];
+
+// What a crew puts into a new wood this season: where, and which places there. The guild always does it.
+function newWoodWork(crew) {
+  const guild = shopSkill(crew, "wood") === "best";
+  const id = guild || newWoodsWanted() ? newWoodFor(crew) : undefined;
+  if (!id) {
+    return null;
+  }
+  const count = Math.max(1, Math.round((NEW_TREES[guild ? "guild" : "others"] * crew.men) / FULL_CREW));
+  const trees = state.woods?.valleys[id] ? treesAt(id) : Array(VALLEY_TREES).fill(NOTHING);
+  const places = trees.flatMap((age, i) => (age === NOTHING ? [i] : [])).slice(0, count);
+  return { id, places, costsTime: !guild };
+}
+export function plantNewWood({ id, places }) {
+  const store = woods();
+  const begun = !store.valleys[id];
+  if (begun) {
+    store.valleys[id] = { since: state.turn, planted: 1 };
+    store.trees[id] = Array(VALLEY_TREES).fill(NOTHING);
+  }
+  plantAt(id, places);
+  return { begun, full: !store.trees[id].includes(NOTHING) };
+}
+
+// Where a crew cuts: the old wood, or a new one if nothing in the old one is big enough.
+export function woodOf(crew) {
+  const old = oldWoodOf(crew);
+  if (howWoodsAreCut() === "plant" || grownAt(old)) {
+    return old;
+  }
+  return byDistance(crew, ourValleys()).find((id) => grownAt(id)) ?? old;
+}
+// The city whose name people use for a wood.
+export const cityOfWood = (wood) => cityNear(wood);
+
+// Half of a crew's work, with whole trees: one more in every other season if it doesn't come out even.
+const halfOf = (number, turn) => Math.floor(number / 2 + (turn % 2 ? 0.5 : 0));
+
+// What a crew will take down and put in this season. When only a few are cut, each is replaced. Ordinary people who are also
+// growing a new wood have half of their time left for this.
+export function woodWork(crew, turn = state.turn) {
+  const newWood = newWoodWork(crew);
+  const timeFor = (number) => (newWood?.costsTime ? halfOf(number, turn) : number);
   const how = howWoodsAreCut();
   const wood = woodOf(crew);
   const share = crew.men / FULL_CREW;
-  const most = how === "all" ? Math.round(CUT[shopSkill(crew, "wood")] * share) : how === "few" ? 1 : 0;
-  const cut = Math.min(most, grownAt(wood));
+  const skill = shopSkill(crew, "wood");
+  const few = Math.max(1, Math.round(A_FEW * share));
+  const most = how === "all" ? Math.round(CUT[skill] * share) : how === "few" ? few : 0;
+  const cut = timeFor(Math.min(most, grownAt(wood)));
   const planted = Math.min(
-    how === "all" ? 0 : how === "few" ? cut + 1 : Math.round(PLANTED * share),
+    how === "all" ? 0 : how === "few" ? cut + 1 : timeFor(Math.round(PLANTED[skill] * share)),
     placesToPlant(wood).length + (how === "few" ? cut : 0),
   );
-  return { wood, cut, planted };
+  return { wood, cut, logs: cut * FROM_EACH[skill], planted, newWood };
 }
 
 export const acaciaOnTheWay = () => loadsOnTheRiver().filter((load) => load.metal === "acacia");
