@@ -1,6 +1,6 @@
 # Neighbouring lands: Nubia, Libya and Canaan
 
-Status: asked for. Nubia is built on a branch as the example, and waits for a verdict. Nothing is in the live game.
+Status: in the game since 2026-12-29, with Yousef's yes. Nubia can be played. Libya and Canaan are on the map with a description, and their own stories come next.
 
 ## What was asked for
 
