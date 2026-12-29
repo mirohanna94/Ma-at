@@ -1,6 +1,6 @@
 # Marrying again
 
-**Status:** asked for by voice (2026-12-29). Built, and waiting for a yes before it goes live. Code: `src/marriage/`. Words:
+**Status:** approved ("Put it in", 2026-12-29). In the game. Code: `src/marriage/`. Words:
 `src/text/marriage.js` and `src/text/marriage-her.js`.
 
 ## What was asked for
