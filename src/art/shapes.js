@@ -77,6 +77,9 @@ export function cylinder(topRadius, bottomRadius, height, colour, x = 0, y = 0, 
   );
 }
 
+// Everything that addCopies has put on the map, so that a growing city can clear its ground.
+export const copiesMade = [];
+
 export function addCopies(shape, look, spots, castShadow = true) {
   const copies = new InstancedMesh(shape, look, spots.length);
   spots.forEach(([x, y, z, size, turn], index) => {
@@ -90,6 +93,7 @@ export function addCopies(shape, look, spots, castShadow = true) {
   copies.receiveShadow = true;
   copies.frustumCulled = false;
   world.add(copies);
+  copiesMade.push(copies);
   return copies;
 }
 

@@ -7,7 +7,7 @@ import { buildCourtWall } from "./court-wall.js";
 import { BLUE, RED, SANDSTONE } from "./palette.js";
 import { addMesh, box, builtMaterial } from "./shapes.js";
 import { aged } from "./worn.js";
-import { PALACE_QUAY_X, riverZ } from "../map/geography.js";
+import { fromRiver, PALACE_QUAY_X, riverZ } from "../map/geography.js";
 import { COURT, FLOOR, GATE, PALACE_SPOT } from "../map/palace-spot.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 
@@ -93,9 +93,10 @@ export function buildPalace() {
 export function buildPalaceQuay() {
   const riverMiddle = riverZ(PALACE_QUAY_X);
   const halfWidth = riverHalfWidth(PALACE_QUAY_X);
+  const land = fromRiver(4.6);
   addMesh(
     mergeGeometries([
-      box(1, 0.1, 4.6 - halfWidth + 0.2, "#e6cb95", 0, 0.03, -halfWidth - (4.6 - halfWidth) / 2 + 0.1),
+      box(1, 0.1, land - halfWidth + 0.2, "#e6cb95", 0, 0.03, -halfWidth - (land - halfWidth) / 2 + 0.1),
       box(2.5, 0.17, 0.5, "#dcbb84", 0, -0.06, -halfWidth + 0.02),
       ...[-1.12, 1.12].flatMap((item) => [
         box(0.16, 0.5, 0.16, "#dcbb84", item, 0.1, -halfWidth - 0.05),

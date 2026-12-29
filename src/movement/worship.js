@@ -2,6 +2,7 @@
 // to a temple that the pharaoh built. They bring bread, kneel, and walk home. More of them come on a feast, and when
 // something is wrong. When the river stays low, they go down to the water and ask it to rise.
 import { cityModels } from "../art/city-models.js";
+import { grownCities } from "../art/great-city.js";
 import { putThing } from "../art/river-life-models.js";
 import { siteSpot } from "../art/spots.js";
 import { faith, kindness, templePriest } from "../gods/faith.js";
@@ -248,6 +249,9 @@ export function animateWorship(time) {
     }
     const number = NUMBERS + index * 40;
     const front = frontOf(index);
+    if (grownCities[index].goal) {
+      return; // the people of a growing city pray before its temple, in city-people.js
+    }
     prayersAt("city" + index + (front.altar ? "god" : "gate"), front, families, number, time);
     if (now.season === 0 && state.flood === "low") {
       askTheRiver(index, number + 30, time);

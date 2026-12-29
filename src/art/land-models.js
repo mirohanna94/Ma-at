@@ -8,6 +8,7 @@ import { cowShape, donkeyShape, goatShape, horseShape } from "./animal-models.js
 import { rock } from "./rock-model.js";
 import { WOOD_LAND } from "./acacia-models.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
+import { ROAD_FLAT, ROAD_MODELS } from "./road-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
 import {
   box,
@@ -102,6 +103,7 @@ export const watered = material("#8f9a52");
 const BUILDERS = {
   ...SETTLEMENT_MODELS,
   ...DESERT_MODELS,
+  ...ROAD_MODELS,
   ...WOOD_LAND,
   hut: () => [
     cylinder(0.2, 0.23, 0.2, "#c9a24e", 0, -0.02, 0, 8),
@@ -312,6 +314,7 @@ const BUILDERS = {
 const NO_SHADOW = [
   ...SETTLEMENT_FLAT,
   ...DESERT_FLAT,
+  ...ROAD_FLAT,
   "road",
   "yard",
   "mound",

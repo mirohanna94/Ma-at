@@ -1,16 +1,21 @@
 // Palms, reeds and tufts of grass.
+import { SEAMS } from "../map/mine-spots.js";
 import { addCopies, material, models, paintedMaterial } from "./shapes.js";
 import { TAU } from "../lib/maths.js";
 import {
   CITY_SPOTS,
   EAST_EDGE,
+  fromRiver,
   GIZA_SHIFT,
   PALACE_QUAY_X,
   RIVER_END,
   riverZ,
+  WIDER,
   workSpot,
 } from "../map/geography.js";
-import { cityLots } from "../map/city-lots.js";
+import { roadMayPass } from "../map/road-lines.js";
+
+import { lotsOf, sizeNear } from "../map/growing-cities.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { byAMemorial } from "../map/memorial-spots.js";
 import { hidesPeoplePraying } from "../map/praying-spots.js";
@@ -29,6 +34,7 @@ const KEPT_CLEAR = [
 // The camera flies through here to the court.
 const beforeThePalace = (x, z) => Math.abs(x - PALACE_QUAY_X) < 1.3 && z < riverZ(x);
 const byAWorkplace = (x, z) =>
+  Object.values(SEAMS).some((seam) => Math.hypot(x - seam.x, z - seam.z) < 4.5) ||
   KEPT_CLEAR.some(([place, long, deep]) => {
     const spot = workSpot(place);
     return Math.abs(x - spot.x) < long && Math.abs(z - spot.z) < deep;
@@ -37,11 +43,13 @@ const byAWorkplace = (x, z) =>
 // The places where cities have statues, and the ground in front of each, as the pharaoh sees it.
 const hidesAStatue = (x, z) =>
   CITY_SPOTS.some((city, index) =>
-    cityLots(index).statues.some((lot) => Math.abs(lot.x - x) < 0.8 && z - lot.z > -0.5 && z - lot.z < 1.2),
+    lotsOf(index).statues.some((lot) => Math.abs(lot.x - x) < 0.8 && z - lot.z > -0.5 && z - lot.z < 1.2),
   );
 const hidesPrayers = (x, z) => CITY_SPOTS.some((city, index) => hidesPeoplePraying(x, z, index));
 const hidesOsiris = (x, z) =>
   Math.abs(x - OSIRIS_SPOT.x) < 1.1 && z - OSIRIS_SPOT.z > -0.9 && z - OSIRIS_SPOT.z < 2.6;
+
+const PALMS = 0.62; // as big as they are next to the houses
 
 export function plantPalmsAndReeds() {
   for (let x = -22; x < RIVER_END; x += 0.95) {
@@ -52,7 +60,7 @@ export function plantPalmsAndReeds() {
           x + scatter() * 0.5,
           0.05,
           riverZ(x) + side * away,
-          0.75 + scatter() * 0.45,
+          (0.75 + scatter() * 0.45) * Math.min(sizeNear(x, 0.5), PALMS),
           scatter() * TAU,
         ]);
       }
@@ -104,16 +112,17 @@ export function plantPalmsAndReeds() {
     for (let i = 0; i < 70; i++) {
       const x = 0 + scatter() * (EAST_EDGE - 4);
       const side = scatter() < 0.5 ? -1 : 1;
-      const away = 6.5 + scatter() * 7;
+      const away = fromRiver(6.5) + scatter() * 7;
       const spot = [x, 0.1, riverZ(x) + side * away, 0.5 + scatter() * 1.1, scatter() * 6];
       if (
-        Math.hypot(x + 5.5 - GIZA_SHIFT, spot[2] - riverZ(-11 + GIZA_SHIFT) + 6.5) > 3.6 &&
+        Math.hypot(x + 5.5 - GIZA_SHIFT, spot[2] - riverZ(-11 + GIZA_SHIFT) + fromRiver(6.5)) > 3.6 &&
         !(
           Math.abs(x + 7 - GIZA_SHIFT) < 9 &&
           spot[2] < riverZ(x) &&
-          spot[2] < riverZ(-11 + GIZA_SHIFT) - 7
+          spot[2] < riverZ(-11 + GIZA_SHIFT) - fromRiver(7)
         ) &&
         x > 3 &&
+        !roadMayPass(x, spot[2]) &&
         !fayumGreen(x, spot[2])
       ) {
         tuftSpots[i % 3].push(spot);
@@ -123,7 +132,7 @@ export function plantPalmsAndReeds() {
       tuftSpots[i % 3].push([
         RIVER_END - 1 + scatter() * 7,
         -0.1,
-        riverZ(RIVER_END + 2) + (scatter() - 0.5) * 3.4,
+        riverZ(RIVER_END + 2) + (scatter() - 0.5) * (3.4 + WIDER * 2),
         0.4 + scatter() * 0.5,
         scatter() * 6,
       ]);

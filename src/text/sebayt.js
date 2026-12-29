@@ -133,8 +133,25 @@ export const PAGES = [
     opens: /gold mine|dig(ging)? for gold/i,
     wall: "smiths-worn1",
     real: "Egypt’s gold came partly from the eastern desert, and one of the oldest maps in the world shows the way to it. It was drawn about eighty years before this game begins, and it marks the roads, the hills in different colours, and where the gold was. The desert killed people. When Ramesses IV sent 8,368 men there for stone, the record that he carved says that 900 of them died.",
-    made: "This mine, how much gold it gives and how many die in it are ours. We used that record as a guide to how deadly it should feel.",
+    made: "The mines, where each of them is, how long they last and how many die in them are ours. We used that record as a guide to how deadly it should feel.",
     from: [wiki("Turin_Papyrus_Map", "Turin Papyrus Map"), wiki("Ramesses_IV", "Ramesses IV")],
+  },
+  {
+    id: "canals",
+    part: "land",
+    t: "Canals, and the river’s other arm",
+    opens:
+      /second arm of the river|bring the water in above the city|water is running the whole length|runs east, Pharaoh, as straight as/i,
+    wall: "carpenters-old",
+    real: "There is a real second arm. It’s called Bahr Yussef, it runs beside the Nile for a long way, and it carries water to the Fayum. It began as a natural branch, and pharaohs of the Twelfth Dynasty, about 900 years before this game, had it made wider and deeper. Digging was something to be proud of. Khety, who ruled the city of Asyut about a thousand years before this game, had written in his tomb that he dug canals to land that had been dry, and that he gave grain to his people when the river was too low. Down the dry valley behind Bubastis there was a canal too, from the Nile towards the Red Sea. It was probably begun by the pharaoh Necho, about 460 years after this game begins, and Darius of Persia dug it again or finished it.",
+    guess:
+      "How much of the arm was full of sand in the time of this game isn’t known. Greek and Roman writers believed that a much older pharaoh, Sesostris, had been the first to try to reach the Red Sea, but nobody has shown that he did.",
+    made: "In truth it leaves the Nile between Abydos and Hermopolis, and doesn’t run behind Abydos. The canals at Edfu, Thebes, Sais and opposite Memphis are our invention, and so are the lake at the end of the one behind Bubastis, how many seasons the digging takes, how much more grain it brings, and that a builders’ guild does it. In Egypt it was ordinary people who were called up to dig.",
+    from: [
+      wiki("Bahr_Yussef", "Bahr Yussef"),
+      wiki("Khety_I_(nomarch)", "Khety I of Asyut"),
+      wiki("Canal_of_the_Pharaohs", "Canal of the Pharaohs"),
+    ],
   },
   {
     id: "pyramids",
@@ -180,10 +197,10 @@ export const PAGES = [
     t: "Boats, donkeys and wood",
     opens: /gone down near|build a good boat from|cargo boat|felucca/i,
     wall: "ships-worn2",
-    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis.",
+    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis. Pieces of pottery from the time of Ramesses the Second list ten boats that brought 64 blocks of sandstone to a temple, with five to seven blocks on each.",
     guess:
       "Cedar gives longer and straighter planks than acacia, so it was wanted for the finest boats. How many ordinary cargo boats had any of it in them, nobody can say.",
-    made: "In the game every big cargo boat needs cedar and a linen sail, so that you have to trade for one. In truth most were built from the wood at home. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
+    made: "In the game every big cargo boat needs cedar and a linen sail, so that you have to trade for one. In truth most were built from the wood at home. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. How often a boat goes to Aswan for stone, and that she takes four blocks each time, are our guesses as well. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
     from: [
       wiki("Baris_(ship)", "Baris (ship)"),
       wiki("Lateen", "Lateen, the slanted sail"),
@@ -194,6 +211,10 @@ export const PAGES = [
       {
         t: "Steve Vinson, “Transportation”, UCLA Encyclopedia of Egyptology",
         u: "https://escholarship.org/content/qt3xq6b093/qt3xq6b093.pdf",
+      },
+      {
+        t: "Digital Karnak, “Construction”",
+        u: "https://digitalkarnak.ucsc.edu/wp-content/uploads/2020/11/Construction.pdf",
       },
     ],
   },
@@ -1023,7 +1044,7 @@ export const PAGES = [
     real: "The Meshwesh and the Libu were herders who lived west of the Delta. Egyptian artists drew them with long hair, tattoos and feathers. Ramesses III fought them and settled his captives in army camps inside Egypt, and by your time their chiefs commanded many of the pharaoh’s soldiers. About a hundred years after this game begins, a family of Meshwesh chiefs became pharaohs. Ash was a god of the western desert and its oases.",
     guess:
       "Nobody knows how the Libyans worshipped Ash. The standing stones in our camp are a guess, taken from stone rings that herders raised across the Sahara long before.",
-    made: "The camps on our map and where they stand, the chief and his people, and what he asks of you. Sending a chief’s son to be raised at the pharaoh’s court is what pharaohs really did with the sons of foreign rulers.",
+    made: "The camps on our map and where they stand, the ferry landing opposite Buhen where the soldiers’ road to Kush ends, the chief and his people, and what he asks of you. Sending a chief’s son to be raised at the pharaoh’s court is what pharaohs really did with the sons of foreign rulers.",
     from: [wiki("Meshwesh"), wiki("Ash_(deity)", "Ash (deity)")],
   },
   {
@@ -1032,7 +1053,7 @@ export const PAGES = [
     t: "Canaan and the cedar of Byblos",
     opens: /Canaan|Byblos/,
     real: "Egypt had governed Canaan from Gaza and lost it not long before your father’s time. A story written in these very years tells how a priest named Wenamun sailed to Byblos to buy cedar for the boat of Amun. He was robbed on the way, and the prince of Byblos kept him waiting for months and made him pay in gold, silver, linen, papyrus, hides and rope, where earlier pharaohs had simply been sent the wood. The goddess of Byblos was called the Lady of the town, and Egyptians thought of her as Hathor. Three hundred years earlier, a prince of Byblos named Rib-Hadda wrote to the pharaoh about sixty times, begging for archers against his neighbours. His letters were kept, and so were the neighbours’ letters, which swore that they were the loyal ones. He was driven out of his town in the end.",
-    made: "The towns on our map are in the right order along the coast, and far closer to Egypt and to each other than they really are. The prince in the story of Wenamun was named Zakar-Baal, and some of what ours says at dinner is what he said. The priestess, the shipwright and the storm are invented.",
+    made: "The towns on our map are in the right order along the coast, and far closer to Egypt and to each other than they really are. The prince in the story of Wenamun was named Zakar-Baal, and some of what ours says at dinner is what he said. The priestess, the shipwright and the storm are invented. Towns there really did stand on mounds, because each one was built on the ruins of the last.",
     from: [
       wiki("Rib-Hadda"),
       { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
@@ -1299,6 +1320,42 @@ export const PAGES = [
         t: "Immortal Egypt, an article on Taharqa’s race",
         u: "https://www.immortalegypt.co.uk/post/ancient-egypt-at-the-olympics",
       },
+    ],
+  },
+  {
+    id: "desert-roads",
+    part: "land",
+    t: "Roads through the desert",
+    opens: /how to lay a road|we can lay one at a time/i,
+    real: "Nearly everything went by river, but the gold didn’t lie beside it. About two hundred years before this game begins, the pharaoh Seti went out to look at the way to the gold mines east of Edfu. In a small temple that he had cut into the cliff there, he says how bad a road is when there’s no water on it, and that he had a well dug for the people who had to walk it. The way to Canaan ran along the coast from the edge of the Delta to where Rafah is now, with forts and wells about a day’s walk apart. Seti had them carved on a wall at Karnak, most of them with their names.",
+    guess:
+      "Ramses the Great had forts in the west as well. The furthest one that we know of is on the coast, near Marsa Matruh, and its writing says that it stands on the land of the Libyans. Whether a laid road joined them isn’t known.",
+    made: "That builders of a guild laid these roads, how long it took them, and everybody whom you hear from about it.",
+    from: [
+      {
+        t: "Eastern-desert.com, the temple at Kanais",
+        u: "https://www.eastern-desert.com/kanais_temple_.html",
+      },
+      wiki("Way_of_Horus_(Ancient_Egypt)", "Way of Horus"),
+      wiki("Zawyet_Umm_El_Rakham", "Zawyet Umm El Rakham"),
+    ],
+  },
+  {
+    id: "sphinx-roads",
+    part: "gods",
+    t: "Roads lined with sphinxes",
+    opens: /with sphinxes along it|sphinxes of Ramses/i,
+    real: "The road from Karnak to the temple at Luxor is 2.7 kilometres long, and more than a thousand statues have been counted along it. Some are rams, and some are lions with a person’s head. It took about a thousand years, and it was only finished under Nectanebo I, who came long after this game. In front of Karnak stand rams with a small pharaoh between their front feet. Ramses the Great put his name on them, though they were probably made before him. Around the time when this game begins the high priest Pinedjem seems to have brought them over from Luxor, about a hundred of them, and he added his own name.",
+    guess:
+      "Every year a procession left the temple of Osiris at Abydos and went out through the desert to an old tomb that people believed was his. We don’t know that anybody ever put sphinxes beside that way.",
+    made: "The carvers’ jokes, the dog, and the names that the soldiers gave to the sphinxes.",
+    from: [
+      {
+        t: "Digital Karnak, the western processional way",
+        u: "https://digitalkarnak.ucsc.edu/western-processional-way",
+      },
+      wiki("Avenue_of_Sphinxes", "Avenue of Sphinxes"),
+      { t: "Brown University, Abydos", u: "https://sites.brown.edu/archaeology/?p=626" },
     ],
   },
   {

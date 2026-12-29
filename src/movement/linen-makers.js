@@ -1,5 +1,6 @@
 // The people who make linen, on the bank beside their own city. Each month of a season has its own work: the flax is pulled,
 // it soaks and is beaten and spun, it's woven, and the cloth whitens in the sun before it goes down to a boat.
+import { GOODS_BOAT_OUT, goodsBoat } from "./river-traffic.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
@@ -98,8 +99,11 @@ function whitenAndLoad(place, number, time, done) {
   work(place, 1.35, 0.45, [-1, 0.4], "write", number + 2, beat);
   drawCarrier(at(place, 0.8, 0.35), bankOf(place, 0.9), number + 3, time, "basket");
   // The boat that will take it to the palace.
-  const x = place.x + 0.9;
-  const z = riverZ(x) + place.side * (riverHalfWidth(x) - 0.42);
+  const x = goodsBoat("linen", place, 0.9);
+  if (x === null) {
+    return;
+  }
+  const z = riverZ(x) + place.side * (riverHalfWidth(x) - GOODS_BOAT_OUT);
   const y = waterTop() + Math.sin(time * 1.3) * 0.012;
   putThing("canoe", x, y, z, Math.PI / 2, [1.6, 1.3, 1.6]);
   for (let i = 0; i < Math.ceil(done * 3); i++) {

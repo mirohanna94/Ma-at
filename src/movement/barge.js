@@ -386,26 +386,27 @@ export function createBarge(options) {
     placed = true;
     return trip.dur;
   }
+  const ease = (amount) => {
+    amount = Math.max(0, Math.min(1, amount));
+    return amount * amount * (3 - 2 * amount);
+  };
+  // Where the trip has brought it once this share of the time has gone, from 0 to 1.
+  function placeAt(time2) {
+    const distance =
+      time2 * time2 * time2 * (time2 * (time2 * 6 - 15) + 10) * 0.55 + time2 * time2 * (3 - 2 * time2) * 0.45;
+    const x = trip.x0 + (trip.x1 - trip.x0) * distance;
+    const ramp = Math.min(5, Math.abs(trip.x1 - trip.x0) * 0.4);
+    const fromStart = ease(Math.abs(x - trip.x0) / ramp);
+    const toEnd = ease(Math.abs(trip.x1 - x) / ramp);
+    return { x, d: trip.d0 * (1 - fromStart) + trip.d1 * (1 - toEnd) };
+  }
   function frame(seconds, waterHeight) {
     time += seconds;
     if (trip) {
       trip.t = Math.min(1, trip.t + seconds / trip.dur);
-      const time2 = trip.t;
-      const distance =
-        time2 * time2 * time2 * (time2 * (time2 * 6 - 15) + 10) * 0.55 +
-        time2 * time2 * (3 - 2 * time2) * 0.45;
       const x = status.x;
       const drift = status.d;
-      const ease = (amount) => {
-        amount = Math.max(0, Math.min(1, amount));
-        return amount * amount * (3 - 2 * amount);
-      };
-      status.x = trip.x0 + (trip.x1 - trip.x0) * distance;
-      const whole = Math.abs(trip.x1 - trip.x0);
-      const ramp = Math.min(5, whole * 0.4);
-      const fromStart = ease(Math.abs(status.x - trip.x0) / ramp);
-      const toEnd = ease(Math.abs(trip.x1 - status.x) / ramp);
-      status.d = trip.d0 * (1 - fromStart) + trip.d1 * (1 - toEnd);
+      Object.assign(status, placeAt(trip.t));
       status.v = (status.x - x) / Math.max(0.001, seconds);
       status.dz = (status.d - drift) * (0.7 / Math.max(0.02, Math.abs(status.x - x)));
       if (trip.t >= 1) {
@@ -467,6 +468,8 @@ export function createBarge(options) {
     frame,
     sailTo: travelTo,
     snap: snapTo,
+    // Where it will be in so many seconds, for the boats that keep out of its way.
+    ahead: (seconds) => (trip ? placeAt(Math.min(1, trip.t + seconds / trip.dur)) : status),
     get moving() {
       return !!trip;
     },

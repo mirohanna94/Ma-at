@@ -1,11 +1,15 @@
 // Keeps the farms, houses, stores and ruins on the map in step with what the land remembers.
 // New things rise out of the ground, old ones sink back, and stores fill and empty while you watch.
+import { headingOf, hullSize, sail } from "../movement/river-traffic.js";
 import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
 import { cropSpots, crops } from "./fields.js";
+import { cityCovers, grownCities, showGrowingCities } from "./great-city.js";
 import { groundHeight } from "./ground.js";
-import { landMarks } from "./land-marks.js";
+import { isOfRoad, isOfWood, landMarks, roadMarks, woodMarks } from "./land-marks.js";
 import { buildLandModels, landKinds, watered } from "./land-models.js";
 import { cropsBuiltOver } from "./seasons.js";
+import { roadLooks } from "./road-marks.js";
+import { isRoad, layOnGround, putRoad, takeRoad } from "./road-tops.js";
 import { townStandsOn } from "./settlement-marks.js";
 import { world } from "./stage.js";
 import { waterClock } from "./water.js";
@@ -17,8 +21,11 @@ import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
+import { measureRoads, passRoadTime, wayCutSoFar } from "../roads/road-progress.js";
+import { allRoads } from "../roads/roads.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
+import { isDry, minesNow } from "../mines/mines.js";
 import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { monthNow } from "../rules/time.js";
@@ -75,7 +82,7 @@ function makeRoom(pool, room) {
 function draw(thing) {
   const size = Math.max(0.001, thing.size * thing.grown);
   place.position.set(thing.x, thing.y + thing.lift, thing.z);
-  place.rotation.set(0, thing.turn, 0);
+  place.rotation.set(0, thing.turn, thing.tilt ?? 0);
   place.scale.setScalar(size);
   place.updateMatrix();
   thing.pool.mesh.setMatrixAt(thing.index, place.matrix);
@@ -112,6 +119,10 @@ function add(mark, wait) {
     liftGoal: mark.lift,
     sizeGoal: mark.size,
   };
+  if (isRoad(mark.kind)) {
+    Object.assign(thing, layOnGround(mark, groundHeight));
+    putRoad(thing);
+  }
   pool.members.push(thing);
   pool.mesh.count = pool.members.length;
   draw(thing);
@@ -120,6 +131,9 @@ function add(mark, wait) {
 
 function remove(thing) {
   const { pool, index } = thing;
+  if (isRoad(thing.kind)) {
+    takeRoad(thing);
+  }
   const last = pool.members.pop();
   if (last !== thing) {
     pool.members[index] = last;
@@ -135,7 +149,10 @@ function clearCrops() {
   const { age } = landMemory().farms.delta;
   const farms = FARM_SPOTS.delta.slice(0, age.length).filter((spot) => spot.row < 0);
   cropSpots.forEach(([x, , z], index) => {
-    if (farms.some((spot) => Math.abs(spot.x - x) < 0.95 && Math.abs(spot.z - z - 0.1) < 0.85)) {
+    if (
+      cityCovers(x, z, 0.02) ||
+      farms.some((spot) => Math.abs(spot.x - x) < 0.95 && Math.abs(spot.z - z - 0.1) < 0.85)
+    ) {
       cropsBuiltOver.add(index);
     }
   });
@@ -146,6 +163,8 @@ export function showLand() {
     return;
   }
   const land = landMemory();
+  measureRoads();
+  showGrowingCities(land !== shownLand);
   const key = [
     state.turn,
     state.season,
@@ -156,6 +175,11 @@ export function showLand() {
     state.at.barracks,
     state.at.quarry,
     state.built.length,
+    Object.values(minesNow().at).join("+") + isDry("gold") + isDry("copper"),
+    allRoads()
+      .map(({ id, done, sand, face }) => [id, done, sand, face].join())
+      .join("+"),
+    grownCities.map(({ goal }) => goal).join(),
     land.cities.map((city) => (city?.works ?? []).map(({ kind, fallen }) => kind + (fallen ?? 0))).join(),
     stonesOnTheMap()
       .map(({ id }) => id)
@@ -184,13 +208,48 @@ export function showLand() {
   const atOnce = land !== shownLand;
   shownLand = land;
   shownKey = key;
+  shownRoads = roadLooks();
+  putUp(landMarks(), { atOnce });
+  clearCrops();
+  countLife(land);
+}
+
+// The builders have come a little further along their road.
+let shownRoads = "";
+let shownCut = 0;
+function showRoads(seconds) {
+  passRoadTime(seconds);
+  const looks = roadLooks();
+  if (looks !== shownRoads) {
+    shownRoads = looks;
+    putUp(roadMarks(), { among: isOfRoad, soon: true });
+  }
+  const { length } = wayCutSoFar().down;
+  if (length !== shownCut) {
+    shownCut = length;
+    putUp(woodMarks(), { among: isOfWood, soon: true });
+  }
+}
+
+const UNCARVED = ["sphinxRough", "sphinxHalf"];
+const CHIPPING = 7; // seconds until the stone around a sphinx has been cut away
+
+// Brings what stands on the land in step with `marks`. What isn't among them goes, if its name is one of `among`.
+function putUp(marks, { atOnce = false, among = () => true, soon = false }) {
   const wanted = new Set();
-  for (const mark of landMarks()) {
+  for (const mark of marks) {
     wanted.add(mark.name);
     const old = things.get(mark.name);
     // A tree that is cut down in the middle of a season is seen falling (src/movement/woodcutters.js).
-    const falls = old?.kind === "acacia" && mark.kind === "stump" && monthNow() > 1;
-    const wait = atOnce || falls ? -1 : 0.5 + unevenness(mark.x, mark.z) * 1.1;
+    const falls = old?.kind === "acacia" && mark.kind === "stump" && (soon || monthNow() > 1);
+    // The next shape of a sphinx is already inside the stone, and a block has come on a sledge.
+    const carved = UNCARVED.includes(old?.kind);
+    const wait =
+      atOnce || falls || carved || (soon && mark.kind === "sphinxRough")
+        ? -1
+        : soon
+          ? 0.05
+          : 0.5 + unevenness(mark.x, mark.z) * 1.1;
     if (old && old.kind === mark.kind && old.x === mark.x && old.z === mark.z) {
       old.liftGoal = mark.lift;
       old.sizeGoal = mark.size;
@@ -205,7 +264,7 @@ export function showLand() {
       continue;
     }
     if (old) {
-      retire(old, atOnce || falls, wait);
+      retire(old, atOnce || falls, Math.max(0, wait), carved ? CHIPPING : GROW_SECONDS);
     }
     const thing = add(mark, wait);
     things.set(mark.name, thing);
@@ -214,22 +273,21 @@ export function showLand() {
     }
   }
   for (const [name, thing] of things) {
-    if (!wanted.has(name)) {
+    if (!wanted.has(name) && among(name)) {
       things.delete(name);
       retire(thing, atOnce, 0.3);
     }
   }
-  clearCrops();
-  countLife(land);
 }
 
-function retire(thing, atOnce, wait) {
+function retire(thing, atOnce, wait, lasts = GROW_SECONDS) {
   if (atOnce) {
     moving.delete(thing);
     remove(thing);
   } else {
     thing.wanted = 0;
     thing.wait = wait;
+    thing.lasts = lasts;
     thing.age = 0;
     moving.add(thing);
   }
@@ -256,7 +314,7 @@ function animateGrowth(seconds, bargeX) {
       continue;
     }
     thing.age += seconds;
-    const share = Math.min(1, thing.age / GROW_SECONDS);
+    const share = Math.min(1, thing.age / (thing.lasts ?? GROW_SECONDS));
     if (thing.wanted) {
       // Comes up a little too big and settles.
       const left = share - 1;
@@ -297,7 +355,8 @@ function countLife(land) {
     const { age, idle } = land.farms[field];
     age.forEach((seasons, index) => {
       const spot = FARM_SPOTS[field][index];
-      if (spot && farmDecay(idle[index]) < 2 && !townStandsOn(spot.x, spot.z)) {
+      const covered = spot && (townStandsOn(spot.x, spot.z) || cityCovers(spot.x, spot.z, 0.06));
+      if (spot && farmDecay(idle[index]) < 2 && !covered) {
         lived.push({ ...spot, size: farmSize(seasons) });
       }
     });
@@ -332,31 +391,25 @@ function startMovers(name, kind, most) {
   return pools[name];
 }
 
-function animateBoats(seconds, bargeX) {
+function animateBoats(seconds) {
   const sails = startMovers("sailing", "felucca", 32);
   const water = state.season === 0 ? 0.02 : -0.1;
   boats.forEach((boat, index) => {
-    boat.x += boat.speed * seconds;
     if (boat.x > RIVER_END - 1 || boat.x < -24) {
       boat.x = clamp(boat.x, -24, RIVER_END - 1);
-      boat.speed = -boat.speed;
+      boat.speed = Math.abs(boat.speed) * (boat.x > 0 ? -1 : 1);
     }
-    const nearBarge = clamp(1 - Math.abs(boat.x - bargeX) / 3.6, 0, 1);
-    // Boats keep to their own side, but go round the barge when it is tied up at that bank.
-    const roundBarge = clamp(nearBarge * 3, 0, 1) * clamp(Math.abs(barge.st.d) * 1.6, 0, 1);
-    const across = lerp(
-      (boat.speed > 0 ? 1 : -1) * (0.66 + nearBarge * 0.3),
-      -Math.sign(barge.st.d) * 0.6,
-      roundBarge,
-    );
-    const slope = riverZ(boat.x + 0.1) - riverZ(boat.x);
+    const size = 0.15 + (index % 3) * 0.03;
+    const [long, wide] = hullSize("felucca", size);
+    const ship = sail("village" + index, { x: boat.x, speed: boat.speed, long, wide, seconds });
+    boat.x = ship.x;
     placeMover(
       sails,
       boat.x,
       water + Math.sin(waterClock.value * 1.4 + index * 2) * 0.02,
-      riverZ(boat.x) + across,
-      (0.2 + (index % 3) * 0.04) * (1 - nearBarge * 0.4),
-      Math.atan2(boat.speed > 0 ? 1 : -1, (boat.speed > 0 ? 1 : -1) * slope * 10),
+      riverZ(boat.x) + ship.d,
+      size,
+      headingOf(ship, Math.sign(boat.speed)),
     );
   });
   sails.mesh.instanceMatrix.needsUpdate = true;
@@ -407,9 +460,14 @@ export function animateLand(seconds, bargeX) {
   if (!shownLand) {
     return;
   }
+  if (globalThis.maatTrying?.changed) {
+    globalThis.maatTrying.changed = false; // see src/rules/great-cities.js
+    showLand();
+  }
+  showRoads(seconds);
   const time = waterClock.value;
   animateGrowth(seconds, bargeX);
-  animateBoats(seconds, bargeX);
+  animateBoats(seconds);
   animateSmoke(time);
   growFarmCrops(seconds);
 }

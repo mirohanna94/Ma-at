@@ -1,8 +1,8 @@
 // Where the palace stands, and the size of its court. The gate faces the river, and the great wall is at the back.
-import { riverZ, stretchX } from "./geography.js";
+import { riverZ, stretchX, WIDER } from "./geography.js";
 
 const x = stretchX(-16.6);
-export const PALACE_SPOT = { x, z: riverZ(x) - 6.2 };
+export const PALACE_SPOT = { x, z: riverZ(x) - 6.2 - WIDER };
 export const FLOOR = 0.05;
 
 // Measured from the middle of the gate. `open` is half of what lies between the two rows of columns.
