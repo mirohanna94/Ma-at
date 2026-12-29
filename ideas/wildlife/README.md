@@ -99,7 +99,7 @@ every leg has a joint that bends as it is lifted, also the heels of birds. Reari
   [Whymper's Egyptian Birds](https://www.gutenberg.org/ebooks/46825), which is from 1909. That they lived in the same places three
   thousand years earlier is a guess.
 - Horses came with the Hyksos, belonged to the rich, and mostly [pulled chariots](https://www.thecollector.com/horses-ancient-egypt/),
-  so nobody rides one here. Most homes [had a cat](https://www.worldhistory.org/article/875/pets-in-ancient-egypt/) against rats and
+  so only the pharaoh’s own riders sit on one here ([horses](../horses/)). Most homes [had a cat](https://www.worldhistory.org/article/875/pets-in-ancient-egypt/) against rats and
   snakes, and dogs hunted and kept watch.
 - At the flood herds went to higher ground and got fodder, and pigs and sheep were
   [kept widely](https://the-past.com/review/books/a-view-from-the-herd-cattle-sheep-goats-and-pigs-in-pharaonic-egypt/).
