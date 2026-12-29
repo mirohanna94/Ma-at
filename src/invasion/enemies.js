@@ -20,7 +20,7 @@ export const ENEMIES = {
     chief: "Chief of the Meshwesh",
     names: ["Kapur", "Mesher", "Didi", "Meryey", "Meshken"], // Didi, Meryey, Kapur and Mesher were real chiefs
     look: { hat: "libyan", skin: "#c98e5e", dark: "#a86f44", robe: "#7d3b2a", bare: 1 },
-    cities: { sai: 3, bub: 2, her: 2, mem: 1 },
+    cities: { sai: 3, bub: 2, her: 2, abd: 2, mem: 1, hrm: 1 },
     why: { hunger: 5, gold: 4 },
   },
   kush: {
@@ -31,7 +31,7 @@ export const ENEMIES = {
     chief: "King in Kush",
     names: ["Alara", "Ary", "Nedjeh", "Pekartror"],
     look: { hat: "short", skin: "#5d3521", dark: "#452616", robe: "#b98a2e", bare: 1 },
-    cities: { ele: 3, edf: 2 },
+    cities: { ele: 3, edf: 2, wst: 1 },
     why: { gold: 1 },
   },
   coast: {

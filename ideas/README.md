@@ -35,7 +35,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Growing up](growing-up/)                       | You start as the pharaoh's son, he teaches you the game, and you are crowned at 21 to 29                                           | In the game, in its shorter version, with a first plan from the vizier                              |
 | [Random reign](random-reign/)                   | A second button that starts in the middle of a reign, in an Egypt that's different every time                                      | In the game: `src/rules/random-reign.js`                                                            |
 | [War game](war-game/)                           | Battles on a field grown out of the senet board, with spies                                                                        | Direction approved. The rough version is waiting for a verdict                                      |
-| [Enemies at the border](enemies-at-the-border/) | Rarely, an enemy marches on a city. You are warned first, and a lost city has its god hacked                                       | Decided. Built on a branch in `src/invasion/`, waiting for a verdict                                |
+| [Enemies at the border](enemies-at-the-border/) | Rarely, an enemy marches on a city. You are warned first, and a lost city has its god broken                                       | Decided. Built on a branch in `src/invasion/`, waiting for a verdict                                |
 | [Deeper cities](deeper-cities/)                 | Each city has one thing no other can give you, and you can lose it                                                                 | Direction approved. Months, stays and Memphis can be tried on a branch                              |
 | [Events from history](events-from-history/)     | 123 real situations from Egyptian writings, 12 written out                                                                         | Proposed                                                                                            |
 | [Matters](matters/)                             | What people bring to court and to you in the cities, with no end of them                                                           | The theft is approved. The rest follow it, and wait for a verdict                                   |
@@ -44,6 +44,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Book of the Dead](book-of-the-dead/)           | A real papyrus you unroll and read in the House of Life, a child who interrupts, and a scroll of your own                          | Asked for. Built on a branch, waiting for a verdict                                                 |
 | [Serious workers](serious-workers/)             | People on the map look and work like those in the tomb paintings                                                                   | In the game: `src/art/people-models.js`, `src/movement/poses.js`                                    |
 | [Golden Amun](golden-amun/)                     | All nine city gods are modelled, most on real statues                                                                              | In the game: `src/art/gods.js`                                                                      |
+| [Wearing away](monuments-that-wear/)            | Buildings, Osiris and city statues decay in stages, can be looked after, and are torn apart when a city is raided                  | Built on a branch, waiting for a verdict: `src/rules/upkeep.js`, `src/movement/city-raid.js`        |
 | [Better cities](better-cities/)                 | All nine cities rebuilt, by wealth and by trade. They build and grow by themselves                                                 | In the game: `src/art/city-buildings.js`, `src/rules/city-growth.js`, `src/movement/angry-city.js`  |
 | [Watching the barge](watching-the-barge/)       | People come to the docks to see the barge, and the season changes slowly                                                           | In the game: `src/movement/barge-watchers.js`, `src/text/on-the-water.js`                           |
 | [The Sebayt](sebayt/)                           | A book in the game that says what is real, what is a guess, and what we made up                                                    | Approved and in the game, in its plain look                                                         |
@@ -88,7 +89,9 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 - Each season has time for its audiences and then one more thing: another audience or a trip by boat, never both.
   When the season ends, the barge brings the pharaoh home.
 - Foreign enemies march on your cities rarely, with a warning first from the spy or the border, so there is plenty of
-  peacetime. A lost city has its god hacked.
+  peacetime. A lost city is wrecked, and its god is broken apart.
+- What is built wears away in stages that you can see, unless somebody looks after it. That goes for the great Osiris too.
+- Say that statues are broken, torn down or pulled apart. Don't use the word "hack" in the game.
 - Ordinary senet is for playing at home with the children. War gets a game of its own.
 - No camels, and nothing on screen that hints how many reigns the game lasts.
 

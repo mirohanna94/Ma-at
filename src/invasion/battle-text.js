@@ -124,7 +124,7 @@ export const LOST = {
     statue:
       "They knew just where to go. They put ropes on the golden {god} that you gave us, and when that wouldn’t move, they went at the neck with axes, and it took them from noon until dark. I could hear it from where I was hiding. In the end the head came away crooked, and they rolled it down the temple steps, laughing. The rest is still standing there. You can see all the places where they missed.",
     shrine:
-      "They broke the doors of the shrine and carried {god} out into the sun, where only the priests are ever meant to look. They hacked the gold off with their knives, and what was underneath was only wood, and it was very old. A priest asked if he could have it back. They gave it to him. He’s carrying it about in a basket, and he won’t put it down.",
+      "They broke the doors of the shrine and carried {god} out into the sun, where only the priests are ever meant to look. They tore the gold off with their knives, and what was underneath was only wood, and it was very old. A priest asked if he could have it back. They gave it to him. He’s carrying it about in a basket, and he won’t put it down.",
   },
   left: {
     t: "Who is still there?",

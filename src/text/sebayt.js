@@ -84,7 +84,7 @@ export const PAGES = [
     opens: "always",
     wall: "masons-fresh",
     real: "The carved scenes are real Egyptian paintings, nearly all of them from tombs. About a hundred years ago, artists sat in front of the walls and copied them line by line, and the Metropolitan Museum lets everybody use the copies. These masons are from the tomb of the vizier Rekhmire.",
-    made: "We made the paintings look as though they were cut into stone, and we chose how worn each one should be. When a wall in the game is hacked or carved over, we did that too, and the real one wasn’t harmed.",
+    made: "We made the paintings look as though they were cut into stone, and we chose how worn each one should be. When a wall in the game is broken or carved over, we did that too, and the real one wasn’t harmed.",
     from: [
       { t: "The Met, masons squaring a block", u: "https://www.metmuseum.org/art/collection/search/571901" },
     ],
@@ -420,9 +420,40 @@ export const PAGES = [
     t: "Armies at the border",
     opens:
       /aren’t herding and they aren’t trading|last watchtower on|out of five, and that’s with everybody/i,
-    real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones.",
-    made: "Every invasion in the game is invented, with its reasons and its battles. So is the custom of hacking the god of a city that has been taken.",
-    from: [wiki("Meshwesh")],
+    real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones. Armies who took a city did rob its temples. About four hundred years after the game begins, the Assyrians took Thebes, and their king boasts of carrying off its silver and gold, and two tall obelisks covered in shining metal that he tore from the gate of a temple.",
+    guess:
+      "It’s hard to say how much they broke. When the Persians came, a letter from Elephantine says that all the temples of Egypt were knocked down, but other writings from that time don’t mention it, and the people who dug at Thebes haven’t found clear signs that the Assyrians wrecked it. Winners liked to boast, and the people who lost had reasons to make it sound worse.",
+    made: "Every invasion in the game is invented, with its reasons and its battles. So is the great painted Osiris outside Abydos, and we don’t know of anybody who pulled down one like him.",
+    from: [
+      wiki("Meshwesh"),
+      {
+        t: "The annals of Ashurbanipal, in translation",
+        u: "https://oracc.museum.upenn.edu/rinap/rinap5/Q003708",
+      },
+      wiki("Sack_of_Thebes", "Sack of Thebes"),
+      {
+        t: "The letter from Elephantine, in translation",
+        u: "https://courses.lsa.umich.edu/israel-palestine/wp-content/uploads/sites/142/2013/12/040.-ANET-491-492.pdf",
+      },
+      wiki("Cambyses_II", "Cambyses II"),
+    ],
+  },
+  {
+    id: "upkeep",
+    part: "people",
+    t: "Buildings that fall down",
+    opens: /crumbling|fallen into ruin|picking up osiris/i,
+    real: "Temples did fall apart when nobody looked after them. About two hundred and fifty years before this game, Tutankhamun had a stone put up at Karnak that says he found the temples of the gods in ruins, and that he mended what was broken. The story that the woman from Abydos tells is real too. Osiris was cut into pieces by his brother, and Isis went and found them.",
+    guess:
+      "A new pharaoh liked to say that everything was in ruins before he came, so it may not have been as bad as the stone makes out.",
+    made: "How long each building lasts is ours, and so is what it costs to mend. Real stone lasts a good deal longer than ours does.",
+    from: [
+      {
+        t: "Digital Karnak, “Restoration Stela of Tutankhamen”",
+        u: "https://digitalkarnak.ucsc.edu/restoration-stela-of-tutankhamen",
+      },
+      wiki("Osiris_myth", "Osiris myth"),
+    ],
   },
   {
     id: "life",

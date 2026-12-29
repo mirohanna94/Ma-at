@@ -8,6 +8,7 @@ import { remembers } from "./city-moods.js";
 import { cheerEveryone } from "./moods.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
+import { stillServes } from "./upkeep.js";
 import { godOf } from "./temples.js";
 import { fitWorkers } from "./work.js";
 import { CITIES } from "../text/cities.js";
@@ -705,5 +706,7 @@ export function visitRuins(cityIndex) {
 }
 
 export function wetQuays() {
-  return state.built.filter((building) => building.type === "quay" && siteHasWater(building.at)).length;
+  return state.built.filter(
+    (building) => building.type === "quay" && siteHasWater(building.at) && stillServes(building),
+  ).length;
 }
