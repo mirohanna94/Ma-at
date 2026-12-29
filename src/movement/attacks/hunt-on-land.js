@@ -35,7 +35,14 @@ export function huntOnLand({ at, facing, offstage, idle, pack }, hunt, { since, 
 
   // ---- The animals ----
   const many = pack.sizes.length;
-  const waits = (i) => [(i - (many - 1) / 2) * 0.75, 2.1 + (i % 2) * 0.35];
+  // Whoever is furthest to one side stays there, so that they don't cross each other's way.
+  const [[fromX, fromZ], [toX, toZ]] = [at(0, 0), at(1, 0)];
+  const aside = (i) => (idle(i).x - fromX) * (toX - fromX) + (idle(i).z - fromZ) * (toZ - fromZ);
+  walkers.order ??= pack.sizes.map((_, i) => i).sort((a, b) => aside(a) - aside(b));
+  const waits = (i) => {
+    const place = walkers.order.indexOf(i);
+    return [(place - (many - 1) / 2) * 0.75, 2.1 + (place % 2) * 0.35];
+  };
   pack.sizes.forEach((usual, i) => {
     const kind = pack.kinds[i];
     const home = waits(i);

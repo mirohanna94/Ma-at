@@ -115,6 +115,17 @@ export function huntOnWater(
       const push = Math.max(0, beast.room - far) / far;
       mine.place = [mine.place[0] + x * push, mine.place[1] + z * push * 0.4];
     }
+    const here = walkers[i];
+    goals.forEach((_, k) => {
+      const other = walkers[k];
+      if (k === i || !here || !other || mine.near) {
+        return;
+      }
+      const [x, z] = [here.x - other.x, here.z - other.z];
+      const far = Math.hypot(x, z) || 0.01;
+      const push = (Math.max(0, beast.room * 0.85 - far) / far) * 1.5;
+      mine.place = [mine.place[0] + x * push, mine.place[1] + z * push];
+    });
   });
   const bodies = beast.sizes.map((usual, i) => {
     const { place, looks, turn, deep, size: share = 1 } = goals[i];

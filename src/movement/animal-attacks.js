@@ -204,9 +204,7 @@ function circle(attack, scene) {
 
 // Hippos lie in the river and look at the barley. Hyenas walk up and down where the desert begins.
 const peopleAt = ({ kind }, x) =>
-  kind === "hippo"
-    ? waterEdge(x) + 1.05
-    : Math.max(3.1, waterEdge(x) + 1.2); // with room behind them, so that nobody stands in the river
+  kind === "hippo" ? waterEdge(x) + 1.05 : Math.max(3.1, waterEdge(x) + 1.2); // with room behind them, so that nobody stands in the river
 function whereItHappens(attack) {
   const { x, side } = fieldFor(attack.place);
   // Hippos come out of the water, so the scene shrinks around the bank.
@@ -293,7 +291,7 @@ export const gatheringAt = ({ x, z }) =>
 
 // Somebody wants to see the hunt that has been paid for. Finishes when it's over.
 const watched = new Map();
-const LONGEST_HUNT = 40;
+const LONGEST_HUNT = 90;
 export function watchHunt(id) {
   return new Promise((done) => {
     watched.set(id, done);
@@ -367,6 +365,7 @@ export function animateAttacks(time) {
         endHunt(id);
         if (!attack.hunt.won) {
           Object.assign(scene, { hunted: attack.hunt, since: 0 });
+          delete scene.walkers.order;
         }
       }
     }
