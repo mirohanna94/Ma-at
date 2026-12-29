@@ -1,8 +1,9 @@
 // Touch, mouse and keyboard on the map: moving people, panning, turning and zooming.
+import { coveredByCity } from "../art/great-city.js";
 import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
-import { PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
+import { fromRiver, PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
 import { COURT, PALACE_SPOT } from "../map/palace-spot.js";
 import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
 import { groundAt } from "../movement/picking.js";
@@ -37,7 +38,7 @@ function placeNear(x, y, reach = 2.6) {
     const halfWidth = WORKPLACES[place].field ? 3.2 : 1.7;
     const gapX = Math.max(0, Math.abs(ground.x - spot.x) - (WORKPLACES[place].field ? halfWidth : 0.6));
     const gapZ = WORKPLACES[place].field
-      ? Math.max(0, Math.abs(ground.z - riverZ(ground.x)) - 3.6)
+      ? Math.max(0, Math.abs(ground.z - riverZ(ground.x)) - fromRiver(3.6))
       : Math.abs(ground.z - spot.z) * 0.8;
     const distance = Math.hypot(gapX, gapZ);
     if (distance < nearestGap) {
@@ -144,8 +145,8 @@ function pointerUp(event) {
               const spot = citySpot(index);
               return (
                 !state.cities[index].dead &&
-                Math.abs(ground.x - spot.x) < 1.9 &&
-                Math.abs(ground.z - spot.z) < 1.4
+                ((Math.abs(ground.x - spot.x) < 1.9 && Math.abs(ground.z - spot.z) < 1.4) ||
+                  coveredByCity(index, ground.x, ground.z))
               );
             })
           : -1;

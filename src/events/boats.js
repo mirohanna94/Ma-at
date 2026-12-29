@@ -13,7 +13,7 @@ import { state } from "../rules/state.js";
 import { BOAT_NOTES, CAPTAIN, DIVERS, LATER, SUNK } from "../text/boats.js";
 import { CITIES } from "../text/cities.js";
 
-const HEAVY = ["gold", "copper"]; // what the river doesn't spoil
+const HEAVY = ["gold", "copper", "stone"]; // what the river doesn't spoil
 const RAISED = [0.4, 0.85];
 const DIVER_DROWNS = 0.2;
 const FEEDING = 2; // grain
@@ -95,11 +95,14 @@ export function boatHasSunk(facts) {
       },
     },
   ];
+  const [drowned, goods] = SUNK.asks;
+  const waiting = facts.thing === "stone" ? { ...goods, t: SUNK.whoWaits, text: SUNK.builders } : goods;
+  const asks = heavy ? [drowned, waiting] : [drowned];
   return withQuestions({
     who: "vizier",
     mood: "hurt",
     text: say(SUNK[(heavy ? "open" : "ruined") + (facts.saved ? "InTime" : "")]),
-    asks: SUNK.asks.slice(0, heavy ? 2 : 1).map((ask) => ({ ...ask, t: say(ask.t), text: say(ask.text) })),
+    asks: asks.map((ask) => ({ ...ask, t: say(ask.t), text: say(ask.text) })),
     opts: heavy
       ? [
           {
@@ -229,7 +232,11 @@ onLater({
     const say = words(facts);
     const share = RAISED[0] + random() * (RAISED[1] - RAISED[0]);
     facts.found = Math.max(0.1, Math.round(facts.lost * share * 10) / 10);
-    receive(facts.thing, facts.found, facts.to);
+    if (facts.thing === "stone") {
+      state.stone = Math.round((state.stone + facts.found) * 10) / 10;
+    } else {
+      receive(facts.thing, facts.found, facts.to);
+    }
     note(say(BOAT_NOTES.raised), "good");
     const drowned = random() < DIVER_DROWNS;
     const innocent = facts.cause !== "night";

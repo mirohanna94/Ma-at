@@ -1,7 +1,8 @@
 // Work that only a guild knows how to lead. It's a place that crews are sent to, like the quarry, but it's only there while
 // Egypt has that guild. One of the guild's own crews has to be there. Other crews can join them, and do what they're told.
 //
-// The jobs themselves are kept where they belong: walls and ruined cities in city-walls.js, big boats in src/rules/boats.js.
+// The jobs themselves are kept where they belong: walls and ruined cities in city-walls.js, roads and canals in
+// src/roads/roads.js, big boats in src/rules/boats.js.
 import { crewOfGuild, guildOf, guildsOf, strengthOf } from "./guilds.js";
 import { state } from "../rules/state.js";
 
@@ -10,9 +11,12 @@ export const CAN_LEAD = 2; // how many other crews one crew of the guild can kee
 const MOST = 1.5; // full guilds that can work on one thing without standing in each other's way
 const FULL = 200;
 
+// Builders do one thing at a time: a wall, a ruined city, a road or a canal. { road } is the id of a road or a canal.
+const roadNow = () => (state.roads?.now ? { road: state.roads.now } : null);
+
 // `job` is what there is to do there now, if anything.
 export const GUILD_TASKS = {
-  works: { trade: "builders", job: () => state.guilds?.cityWork },
+  works: { trade: "builders", job: () => state.guilds?.cityWork || roadNow() },
   shipyard: { trade: "boatmen", job: () => !state.fleet?.yard?.plain && state.fleet?.yard },
 };
 export const isGuildTask = (place) => place in GUILD_TASKS;
@@ -75,13 +79,14 @@ export function nobodyStaysForNothing() {
 }
 
 // In older games the builders did this from home. `game` is a saved one, before anything else has looked at it.
-export function buildersAreSentToTheirWork({ guilds, cityCrews }) {
-  if (guilds?.cityWork && !guilds.cityWork.led) {
+export function buildersAreSentToTheirWork({ guilds, cityCrews, roads }) {
+  const work = guilds?.cityWork || (guilds && roads?.now && roads);
+  if (work && !work.led) {
     const ids = guilds.list.filter(({ trade }) => trade === "builders").map(({ id }) => id);
     const crew = (cityCrews || []).find((one) => ids.includes(one.guild) && !one.place);
     if (crew) {
       crew.place = "works";
     }
-    guilds.cityWork.led = 1;
+    work.led = 1;
   }
 }

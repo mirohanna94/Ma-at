@@ -25,7 +25,8 @@ import { state } from "../rules/state.js";
 import { guildTasksNow, isGuildTask, whyNotTo } from "../guilds/guild-tasks.js";
 import { NOT_THERE, TASKS } from "../guilds/guild-tasks-text.js";
 import { isShop } from "../rules/workshops.js";
-import { crewCost, shortHandedPlace, shortHandedText } from "../rules/work.js";
+import { stoneComing } from "../rules/stone-boats.js";
+import { crewCost, handsAt, stoneFrom, shortHandedPlace, shortHandedText } from "../rules/work.js";
 import { homeOfGod } from "../gods/faith.js";
 import { sound } from "../sound/music.js";
 import { amountOf, inUnits, unitOf } from "../text/amounts.js";
@@ -190,6 +191,12 @@ function whatComesOfIt(place) {
   const { result, cost } = crewResult(place);
   const done = place === "site" && result.t !== "No stone" ? estimateText() : yieldText(result);
   const lines = [make("small", "gain", done || "Nothing yet")];
+  if (place === "quarry") {
+    const { waits } = stoneComing(stoneFrom(handsAt("quarry")));
+    if (waits >= 0.1) {
+      lines.push(make("small", "cost", `${inUnits(`${waits} stone`)} will wait for a boat`));
+    }
+  }
   if (quarrelAt(place)) {
     lines.push(make("small", "cost", "Two of these crews are fighting"));
   }

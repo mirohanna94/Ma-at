@@ -1,7 +1,10 @@
 // One frame of the map. Each moving thing has its own function; this calls them in order.
+import { animateCanals } from "../art/canals.js";
 import { animateChannels } from "../art/channels.js";
 import { animateCities } from "../art/city-models.js";
+import { animateGrowingCities } from "../art/great-city.js";
 import { animateLand } from "../art/living-land.js";
+import { startThings } from "../art/river-life-models.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
 import { camera, renderer, stage } from "../art/stage.js";
 import { waterClock } from "../art/water.js";
@@ -10,6 +13,7 @@ import { animateArmyBoats, animateBarge, animateRiverBoats, barge } from "./boat
 import { moveCamera } from "./camera.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
+import { animateCityPeople } from "./city-people.js";
 import { animateFarmers, animateTownsfolk } from "./land-people.js";
 import { animateRiverLife } from "./river-life.js";
 import { animateSettlements } from "./settlement-people.js";
@@ -25,6 +29,7 @@ export function drawFrame(seconds) {
   animateFlood(seconds, time);
   colourGrass(seconds);
   growCrops(seconds, time);
+  startThings();
   startCrowd();
   animateWalkers(seconds, time);
   animateHeldPeople(time);
@@ -32,16 +37,19 @@ export function drawFrame(seconds) {
   animateDropRing(seconds, time);
   animateDust(seconds);
   animateChannels(seconds);
+  animateCanals(seconds);
   animateCities(seconds, time);
-  animateFarmers(time);
+  animateFarmers(seconds, time);
   animateTownsfolk(time);
   animateSettlements(time);
   animateRiverLife(seconds, time);
+  animateCityPeople(time);
   finishCrowd();
   animateRiverBoats(seconds, time);
   animateBarge(seconds);
   animateArmyBoats(seconds, time);
   animateLand(seconds, barge.st.x);
+  animateGrowingCities(seconds, time);
   animateOvenSmoke(time);
   renderer.render(stage, camera);
 }

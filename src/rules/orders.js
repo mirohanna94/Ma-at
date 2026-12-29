@@ -19,6 +19,7 @@ import { crewText } from "./crews.js";
 import { MORE_FIELDS, sownFirst } from "../guilds/farm-goods.js";
 import { landYield } from "./farmland.js";
 import { copperFound } from "./metals.js";
+import { isDry } from "../mines/mines.js";
 import { mineCost } from "./mine.js";
 import { state } from "./state.js";
 import {
@@ -31,7 +32,11 @@ import {
   grainEaten,
   workRate,
   workResult,
+  handsAt,
+  stoneFrom,
 } from "./work.js";
+import { stoneComing } from "./stone-boats.js";
+import { stoneNeeded } from "./towns.js";
 import { ADVISER_LINES, CREWS_WENT_HOME, ESTIMATES, NO_BUILDERS } from "../text/orders.js";
 import { WORKPLACES } from "../text/places.js";
 
@@ -69,7 +74,8 @@ const canWorkAt = {
   site: () => !!state.site,
   old: () => state.old > 0,
   vines: () => state.season > 0 && !state.dry,
-  copper: copperFound,
+  copper: () => copperFound() && !isDry("copper"),
+  mine: () => !isDry("gold"),
 };
 export const crewPlacesNow = () => CREW_PLACES.filter((place) => !canWorkAt[place] || canWorkAt[place]());
 
@@ -228,7 +234,13 @@ export function estimateText() {
 export function seasonsToFinish() {
   const { site } = state;
   const aSeason = state.at.site * 1.1 * workRate("site") * greatWorkPace();
-  return site && aSeason ? (site.c - site.p) / aSeason : null;
+  if (!site || !aSeason) {
+    return null;
+  }
+  const stone = (site.c - site.p) * stoneNeeded() - state.stone;
+  const comes = stoneComing(stoneFrom(handsAt("quarry"))).comes;
+  // Without any stone on its way, only the work is counted, and the stones say that there's none.
+  return Math.max((site.c - site.p) / aSeason, stone > 0 && comes ? stone / comes : 0);
 }
 
 // Grain that the harvest will bring because of the crews who are at home to sow it or cut it.

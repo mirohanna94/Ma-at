@@ -5,14 +5,14 @@
 Bare numbers such as "gold 1" make the economy feel strange. This only changes what is shown. Saved games and rules keep
 their numbers.
 
-| Kept in the save | Shown as   | Example                                                            |
-| ---------------- | ---------- | ------------------------------------------------------------------ |
-| 1 grain          | 400 sacks  | 100 people eat 400 sacks a season, which is one sack a month each  |
-| 1 gold           | 10 deben   | 100 people at the mine bring 10 deben a season, nearly a kilogram  |
-| 1 stone          | 100 blocks | 100 people at the quarry cut 100 blocks a season, 200 in the flood |
-| 1 wine           | 50 jars    | 100 people in the vineyards make 100 jars                          |
+| Kept in the save | Shown as  | Example                                                                             |
+| ---------------- | --------- | ----------------------------------------------------------------------------------- |
+| 1 grain          | 400 sacks | 100 people eat 400 sacks a season, which is one sack a month each                   |
+| 1 gold           | 10 deben  | 100 people at the mine bring 10 deben a season, nearly a kilogram                   |
+| 1 stone          | 10 blocks | Big ones, four to a boat. 100 people at the quarry cut 10 a season, 20 in the flood |
+| 1 wine           | 50 jars   | 100 people in the vineyards make 100 jars                                           |
 
-A new game opens with 20,800 sacks, 50 deben, 600 blocks and 100 jars.
+A new game opens with 20,800 sacks, 50 deben, 60 blocks and 100 jars.
 
 **Decided:** wherever somebody names an amount of grain, it is said in hundreds of sacks with the coil, "32 𓍢 of grain" and not "3,200 sacks".
 

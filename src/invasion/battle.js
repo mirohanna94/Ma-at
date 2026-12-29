@@ -8,6 +8,7 @@ import { catchIllness } from "../rules/doctor.js";
 import { FACTIONS } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater } from "../rules/later.js";
+import { putUpMemorial } from "../rules/memorials.js";
 import { cheerEveryone } from "../rules/moods.js";
 import { state } from "../rules/state.js";
 import { clamp } from "../lib/maths.js";
@@ -159,6 +160,7 @@ function fight(self) {
 function enemyBeaten(self, fallen) {
   const { plan, why } = march();
   const dead = loseFighters(someDead(10, 50)) + fallen;
+  putUpMemorial(march().city, dead);
   const loot = plan === "open" ? 3 : 0;
   state.gold += loot;
   addBond(cityOfMarch(), 10);

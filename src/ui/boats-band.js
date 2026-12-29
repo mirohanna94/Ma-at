@@ -41,6 +41,7 @@ import {
   needMending,
   spareFeluccas,
 } from "../rules/feluccas.js";
+import { fetchesStone, waitingAtQuarry } from "../rules/stone-boats.js";
 import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
@@ -139,6 +140,7 @@ export function showBoats() {
     ...freeBoats().map((boat) => fill(BAND[boat.plain ? "waitingPlain" : "waiting"], { boat: boat.n })),
     ...(fleet().boats.length ? [] : [BAND.none]),
     ...loads.filter(({ by }) => by === "donkey").map((load) => fill(BAND.donkeys, about(load))),
+    ...(waitingAtQuarry() ? [fill(BAND.stone, { things: things("stone", waitingAtQuarry()) })] : []),
     ...(fleet().building ? [BAND.building] : []),
     ...(fleet().yard
       ? [

@@ -12,6 +12,8 @@ import { senuHasLooked, somebodySawASupper } from "./gate.js";
 import { lostCityPassesSeason } from "./lost-city.js";
 import { marchWaits } from "./scene.js";
 import { brotherTakesOver, chiefArrives, somethingIsWrong } from "./talks.js";
+import { meetOnTheRoad } from "../roads/enemies-on-the-road.js";
+import { comeByMineRoad, roadTemptsThem } from "../mines/enemies-by-mine-road.js";
 import { childAsks, leaderFindsOut, warnPharaoh } from "./warning.js";
 
 const QUIET_START = 8; // seasons at the start of a game
@@ -36,7 +38,8 @@ export function chanceOfMarch() {
       (crewsAt("border") ? 0.03 : 0) +
       (state.grudge && since(state.grudge.turn) >= 3 ? 0.05 : 0) +
       (since(state.easyMark) < 24 ? 0.03 : 0) -
-      Math.min(0.02, forts * 0.01) -
+      Math.min(0.02, forts * 0.01) +
+      roadTemptsThem() -
       armyKeepsPeace(),
   );
 }
@@ -50,6 +53,10 @@ export function invasionPassesSeason() {
       enemyArrives();
     }
   } else if (random() < chanceOfMarch() && setOut()) {
+    if (meetOnTheRoad()) {
+      return;
+    }
+    comeByMineRoad();
     march().rumour = random() < (march().inside ? 0.85 : 0.35) ? 1 : 0;
     march().child = random() < 0.6 ? 1 : 0;
     warnPharaoh();

@@ -19,7 +19,8 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { puffAt } from "./dust.js";
 import { drawAt } from "./land-people.js";
-import { hairOf, PERSON_SIZE } from "./people.js";
+import { manLook } from "./looks.js";
+import { PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { CLASH, FIRE, GOD, OSIRIS, raid, RAID_LASTS, runsFromRaid, SEEN, WALLS } from "./raid-clock.js";
 import { standingHeight, waterTop } from "./river-people.js";
@@ -214,7 +215,7 @@ function fallen([x, z], turn, down, number) {
   stamp.rotation.set((-down * Math.PI) / 2, turn, 0, "YXZ");
   stamp.scale.setScalar(PERSON_SIZE * 0.86);
   stamp.updateMatrix();
-  drawPerson(stamp.matrix, jobPose("watch", 0), hairOf(number));
+  drawPerson(stamp.matrix, jobPose("watch", 0), manLook(number));
   stamp.rotation.set(0, 0, 0, "XYZ");
 }
 

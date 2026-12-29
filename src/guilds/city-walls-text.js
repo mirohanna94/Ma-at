@@ -24,6 +24,7 @@ export const CITY_WORK = {
   sub: "Costs {things}. They’ll need {time}",
   subFree: "It’s paid for already. They’ll need {time}",
   busy: "The builders’ guild is busy at {city}",
+  busyRoad: "The builders’ guild is busy on {road}",
   time: { month: "{months} months", year: "a year", years: "about {years} years" },
   // On the guilds' stone.
   now: {

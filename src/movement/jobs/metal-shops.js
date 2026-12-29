@@ -85,7 +85,9 @@ export function animateMetalShops(time) {
       }
     }
     if (peopleShow(x, 4)) {
-      worker(x - 0.1, z + 0.32, [x, z], now.month === 1 ? "talk" : "maul", 330 + crew.id * 3, time);
+      worker(x - 0.1, z + 0.32, [x, z], now.month === 1 ? "talk" : "maul", 330 + crew.id * 3, time, {
+        of: "spark",
+      });
       worker(
         x + 0.75,
         z + 0.15,
@@ -93,6 +95,7 @@ export function animateMetalShops(time) {
         now.month > 1 ? "hoe" : "watch",
         331 + crew.id * 3,
         time,
+        { of: "spark" },
       );
     }
   }

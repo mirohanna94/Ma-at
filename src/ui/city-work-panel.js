@@ -14,6 +14,8 @@ import {
 } from "../guilds/city-walls.js";
 import { costInWords, orderCityWork } from "../guilds/city-walls-scenes.js";
 import { CITY_WORK as WORDS } from "../guilds/city-walls-text.js";
+import { jobAt } from "../guilds/guild-tasks.js";
+import { ROAD_NAMES } from "../roads/text.js";
 import { state } from "../rules/state.js";
 import { godOf } from "../rules/temples.js";
 import { sound } from "../sound/music.js";
@@ -69,7 +71,7 @@ export function cityWorkFor(index, done) {
   }
   const parts = howItLooks(index).map(([kind, text]) => make("div", kind, text));
   const what = workNeeded(index);
-  const now = cityWork();
+  const now = jobAt("works");
   if (!what || !buildersGuild() || now?.city === index) {
     return parts;
   }
@@ -87,7 +89,9 @@ export function cityWorkFor(index, done) {
       "small",
       "",
       now
-        ? fill(WORDS.busy, { city: CITIES[now.city].n })
+        ? now.road
+          ? fill(WORDS.busyRoad, { road: ROAD_NAMES[now.road] })
+          : fill(WORDS.busy, { city: CITIES[now.city].n })
         : fill(costs.length ? WORDS.sub : WORDS.subFree, { things: costInWords(costs), time }),
     ),
   );

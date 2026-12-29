@@ -13,6 +13,7 @@ import {
   WOOD_CITIES,
   WOODS,
 } from "../map/wood-spots.js";
+import { isUnderCanal } from "../canals/woods-in-the-way.js";
 import { furnaceBurns } from "../guilds/benefits.js";
 import { FULL_CREW } from "./city-crews.js";
 import { loadsOnTheRiver } from "./metals.js";
@@ -80,7 +81,7 @@ export const grownAt = (city) => treesToCut(city).length;
 // somebody planted long ago is left as it is until the pharaoh has heard about it.
 export function placesToPlant(city, how = howWoodsAreCut()) {
   const empty = treesAt(city)
-    .map((age, i) => (age <= 0 ? i : -1))
+    .map((age, i) => (age <= 0 && !isUnderCanal(city, i) ? i : -1))
     .filter((i) => i >= 0);
   const wild = empty.filter(isWild);
   const grovesAreOpen = how === "plant" && (!groveAt(city) || groveIsKnown(city));
@@ -107,7 +108,7 @@ export function floodPlantsBanks(city, most) {
   const first = WILD_TREES + GROVE_TREES;
   let left = most;
   for (let i = first; i < first + BANK_TREES && left; i++) {
-    if (trees[i] <= 0) {
+    if (trees[i] <= 0 && !isUnderCanal(city, i)) {
       trees[i] = 1;
       left--;
     }

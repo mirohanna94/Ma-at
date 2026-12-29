@@ -32,8 +32,8 @@ function makeBubble() {
   return bubble;
 }
 
-function place(bubble, { x, z }) {
-  const [left, top] = screenAt({ x, y: 0, z }, 1.25);
+function place(bubble, { x, z, lift }) {
+  const [left, top] = screenAt({ x, y: 0, z }, lift);
   const half = bubble.offsetWidth / 2 + 8;
   const inside = left > -20 && left < screenWidth + 20 && top > 110 && top < screenHeight - 60;
   // On a narrow screen the words stay whole while the speaker is near the edge.

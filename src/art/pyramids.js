@@ -3,7 +3,7 @@ import { Color, ConeGeometry, CylinderGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { LIMESTONE, SANDSTONE } from "./palette.js";
 import { addMesh, box, material, paint, builtMaterial, placeShape } from "./shapes.js";
-import { GIZA_SHIFT, riverZ } from "../map/geography.js";
+import { GIZA_SHIFT, riverZ, WIDER } from "../map/geography.js";
 
 export const goldLook = material("#ffc23a", {
   roughness: 0.38,
@@ -12,7 +12,7 @@ export const goldLook = material("#ffc23a", {
   emissiveIntensity: 0.55,
 });
 
-export const GIZA_Z = riverZ(-11 + GIZA_SHIFT);
+export const GIZA_Z = riverZ(-11 + GIZA_SHIFT) - WIDER;
 
 function steppedPyramid(height, width, colour = LIMESTONE, steps = 14, cap) {
   const parts = [];

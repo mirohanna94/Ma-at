@@ -18,19 +18,21 @@ export const BOAT_NOTES = {
   built: "A new cargo boat has gone down into the river at Memphis. They’ve named her the {boat}.",
   sank: "The {boat} has sunk near {city}, with everything that was on board.",
   sankInTime: "The {boat} has sunk near {city}. Her boatmen swam to the bank with some of what was on board.",
-  raised: "Divers have brought up {found} of the {lost} {thing} that sank with the {boat}.",
+  raised: "Divers have brought up {found} {thing} from the {boat}.",
 };
 
 // In the workers' menu.
 export const BAND = {
   title: "Cargo boats",
   about:
-    "One of them carries as much as ten feluccas, and she takes your metal first. When no boat has room, donkeys do it. They need about a season.",
+    "One of them carries as much as ten feluccas, and she takes your metal first. When no boat has room, donkeys do it. They need about a season. For the rest of her time she fetches stone from Aswan, four big blocks at a time, because nothing else can carry it.",
   none: "You have no cargo boat.",
   waitingPlain: "The {boat} is tied up at Memphis. She’s a small one, and carries as much as six feluccas",
   waiting: "The {boat} is tied up at Memphis",
   sailing: "The {boat} is carrying {things} to {city}",
   donkeys: "Donkeys are carrying {things} to {city}, {when}",
+  fetching: "The {boat} is going to and fro with stone from Aswan",
+  stone: "{things} waiting at Aswan for a boat.",
   building: "A new one is being built at Memphis, and she’ll be ready when this season ends.",
   inTheYard: "The boatmen are building a new one. They’ll need {time}.",
   yardWaits: "There’s a boat half built, and nobody is working on her. Send a crew of boatmen to finish her.",
@@ -102,6 +104,9 @@ export const SUNK = {
       text: "They’ll be sitting beside cold fires for a while, Pharaoh, because the next load hasn’t left yet. If there’s another boat, it can go on her. If there isn’t, it’ll go by donkey, and then they’ll be waiting for about a season.",
     },
   ],
+  whoWaits: "What does it mean for the builders?",
+  builders:
+    "They’ll have to wait for their stone, Pharaoh. A donkey can’t carry a block that size, and a felucca would go straight to the bottom with it. If there’s another boat, she’ll bring what she can. If there isn’t, it stays at Aswan until you’ve built one.",
   dive: "Send divers down for the {thing}.",
   dived:
     "There are fishermen at {near} who can stay under for longer than I’d like to watch, Pharaoh, and I’ll have them there by tomorrow. It’s deep in that place and they won’t see their own hands, so don’t count on all of it. You’ll hear in a month. That leaves the families of the {dead} who drowned.",
@@ -188,7 +193,7 @@ export const CAPTAIN = {
 };
 
 export const DIVERS = {
-  open: "The fishermen have finished at the wreck, Pharaoh. They brought up {found} of the {lost} {thing}, and it’s gone on to {to}. The rest has sunk into the mud, and they say that it can stay there. They tied a rope to the boat herself and looked her over while they were at it.",
+  open: "The fishermen have finished at the wreck, Pharaoh. They brought up {found} {thing} and sent it on to {to}. The rest has sunk into the mud, and they say that it can stay there. They tied a rope to the boat herself and looked her over while they were at it.",
   drowned:
     "One of them didn’t come up, I’m sorry to say. He’d gone down eleven times that day, and he told the others that he’d seen where the rest of it was.",
   what: "What did they find out about the boat?",

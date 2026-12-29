@@ -1,162 +1,212 @@
-// A city drawn at its true size, behind the conversation, while the pharaoh is there. The drawing is a bundle of its own
-// (src/cities/view.js), which is only loaded on the way. Without it (an old phone, no connection) the stay is an ordinary
-// conversation over the map, so nothing here may ever stop the game.
+// A stay in the city that has its true size on the map (src/art/great-city.js). The camera comes down into it, the places to go
+// have signs, and it flies to where the pharaoh is going. It is the same city that you see from far away, so nothing opens or
+// closes. What happens there is in src/events/thebes.js.
+import { cutTheWay, cuttingTakes, placesInTheWay } from "../canals/woods-in-the-way.js";
+import { wayCutSoFar } from "../roads/road-progress.js";
+import { GROWN, woods } from "../rules/acacia.js";
+import { grownCities } from "../art/great-city.js";
+import { camera } from "../art/stage.js";
+import { showLand } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
-import { thebesLook } from "../events/thebes-look.js";
-import { CITIES } from "../text/cities.js";
-import { THEBES } from "../rules/thebes.js";
+import { clamp, lerp, TAU } from "../lib/maths.js";
+import { FLOOR_HEIGHT, LARGEST } from "../map/city-plan.js";
+import { FACING_RIVER, GREAT_CITY, TEMPLE_FRONT, toMap } from "../map/great-city.js";
+import { riverZ } from "../map/geography.js";
+import { cityPlans } from "../map/growing-cities.js";
+import { roadAt } from "../map/road-lines.js";
+import { viewGoal } from "../movement/camera.js";
+import { screenAt } from "../movement/picking.js";
+import { kindOf, PAVED, ROADS, roadStore, seasonsOf } from "../roads/roads.js";
+import { landMemory, MOST_DITCHES, MOST_FARMS } from "../rules/land.js";
+import { LANDMARK_AT, MOST_SETTLED } from "../rules/settlements.js";
+import { state } from "../rules/state.js";
+import { SETTLEMENTS } from "../text/settlements.js";
 
-const DRAWN = { thebes: { index: THEBES, folder: "thebes/", look: thebesLook } };
-const TOO_LONG = 40; // seconds before we go on without it
-const FADE = 650; // as in style.css
+const greatCity = grownCities[GREAT_CITY];
+const FLIGHT = 2600;
+const FROM_THE_RIVER = FACING_RIVER; // which way the camera looks at the city
+const BY_ITSELF = 1100; // the city alone for a moment, before anybody speaks
 
-let loaded; // the bundle, or a promise of it
-let open; // { view, name, signs } while a city is showing
-let broken = false; // it has failed once, so it isn't tried again until the page is opened afresh
+// Where each place is, in houses of the city, and how the camera sees it: how far off, how high (0 is level) and how far to the
+// side. In a small town they are closer together.
+const SPOTS = {
+  temple: { u: 0, v: TEMPLE_FRONT - 1.5, d: 11, el: 0.44, side: 0.35 },
+  quay: { u: 0, v: 0.8, d: 9, el: 0.5, side: -0.7 },
+  market: { u: 10.5, v: 5, d: 7.5, el: 0.62, side: 0.3 },
+  house: { u: -8.4, v: 3.4, d: 7, el: 0.52, side: 0.5 },
+  streets: { u: -5, v: 2.6, d: 7, el: 0.7, side: -0.4 },
+  lessons: { u: 8.8, v: 11, d: 7.5, el: 0.62, side: 0.5 },
+  life: { u: -9.5, v: 10, d: 7.5, el: 0.62, side: -0.5 },
+  granary: { u: 4.4, v: 14, d: 8.5, el: 0.8, side: -0.5 },
+  camp: { u: 11, v: 15, d: 8.5, el: 0.72, side: 0.4 },
+  south: { u: 15.5, v: 7.5, d: 9, el: 0.62, side: 0.3 },
+  north: { u: -15, v: 6, d: 9, el: 0.62, side: -0.3 },
+  bread: { u: -7, v: 4.6, d: 5.5, el: 0.62, side: 0.3 },
+  well: { u: -5, v: 3.6, d: 5.5, el: 0.7, side: -0.2 },
+  fight: { u: -3.6, v: 2.2, d: 5.5, el: 0.62, side: 0.6 },
+  child: { u: -6.4, v: 1.6, d: 5.5, el: 0.62, side: 0 },
+  grown: { u: -4.4, v: 1.2, d: 5.5, el: 0.62, side: 0.2 },
+};
+// The view with the signs to choose from.
+const VIEWS = {
+  thebes: { u: 0, v: 6.5, d: 21, el: 0.6, side: 0 },
+  street: { u: -5.4, v: 3, d: 8.5, el: 0.78, side: 0 },
+};
+
+let open; // { signs, tap, before, flight, covered, shift, frame } while the pharaoh is there
 
 export const cityIsOpen = () => !!open;
+export const loadCityEarly = () => {}; // it is always there
 
-const wait = (time) => new Promise((done) => setTimeout(done, time));
-const isPhone = () => Math.min(innerWidth, innerHeight) < 600 || matchMedia("(pointer: coarse)").matches;
-const settingsFor = ({ folder }) => ({
-  files: new URL(folder, document.baseURI).href,
-  version: "?v=" + document.querySelector('meta[name="build"]').content,
-  phone: isPhone(),
-});
+const wait = (time) => new Promise((done) => setTimeout(done, window.__fast ? 0 : time));
+const upright = () => innerHeight > innerWidth;
 
-function load(city) {
-  const settings = settingsFor(city);
-  loaded ??= import(settings.files + "city.js" + settings.version);
-  return loaded;
+function placeOf({ u, v }) {
+  const spread = clamp(0.35 + (0.65 * (greatCity.size - 0.2)) / (LARGEST - 0.35), 0.35, 1);
+  return toMap(u * spread, v > 4 ? 4 + (v - 4) * spread : v);
 }
 
-// While the boat is on its way.
-export function loadCityEarly(cityIndex) {
-  const city = Object.values(DRAWN).find(({ index }) => index === cityIndex);
-  if (city && !broken) {
-    load(city)
-      .then((drawing) => drawing.fetchEarly(settingsFor(city)))
-      .catch(() => (loaded = undefined)); // it's tried again on arrival
-  }
+function fly(spot) {
+  const { x, z } = placeOf(spot);
+  const around = FROM_THE_RIVER + spot.side;
+  const allOfIt = spot === VIEWS.thebes;
+  const town = clamp(greatCity.size / LARGEST, 0.55, 1);
+  const goal = {
+    x,
+    z: z - riverZ(x) * 0.6,
+    d: spot.d * (upright() ? (allOfIt ? 1.95 : 1.35) : 1) * (allOfIt ? town : 1),
+    el: spot.el,
+    az: around + Math.round((viewGoal.az - around) / TAU) * TAU,
+  };
+  open.flight = { from: { ...viewGoal }, goal, began: performance.now() };
 }
 
-// Comes back once the city can be seen, or once it's clear that it can't be. `onLost` is for if it stops working later.
-export async function openCityView(name, onLost) {
-  if (broken || !DRAWN[name]) {
-    return;
-  }
-  const city = DRAWN[name];
-  const box = byId("city");
-  const veil = byId("cityveil");
-  const canvas = make("canvas");
-  canvas.setAttribute("aria-label", CITIES[city.index].n);
-  veil.firstElementChild.textContent = CITIES[city.index].n;
-  veil.classList.add("on");
-  box.prepend(canvas);
-  box.hidden = false;
-  let view;
-  let late = false;
-  try {
-    void box.offsetWidth; // so that it fades in
-    box.classList.add("on");
-    await wait(FADE);
-    const making = load(city).then((drawing) =>
-      drawing.openCity({
-        ...settingsFor(city),
-        canvas,
-        signs: byId("citysigns"),
-        look: city.look(),
-        calm: matchMedia("(prefers-reduced-motion: reduce)").matches,
-        patient: !!window.__fast, // the tests draw it without a graphics card
-        onTap: (spot) => open?.tap?.(spot),
-        onLost: () => {
-          broken = true;
-          leaveCity(true);
-          onLost();
-        },
-      }),
-    );
-    making.then((made) => late && made?.close()).catch(() => {});
-    view = await Promise.race([
-      making,
-      wait(TOO_LONG * 1000).then(() => {
-        late = true;
-        throw new Error("The city took too long");
-      }),
-    ]);
-  } catch (error) {
-    console.warn(error);
-    broken = true;
-    loaded = undefined;
-    putAway(canvas);
-    return;
-  }
-  document.body.classList.add("incity");
-  open = { view, city, canvas };
-  await wait(200);
-  veil.classList.remove("on");
-  await wait(FADE + 500); // the city by itself for a moment, before anybody speaks
-}
-
-function putAway(canvas) {
-  const box = byId("city");
-  document.body.classList.remove("incity", "bysigns");
-  box.classList.remove("on");
-  setTimeout(() => {
-    canvas.remove();
-    box.hidden = !box.querySelector("canvas");
-  }, FADE);
-}
-
-export function leaveCity(atOnce) {
+function advance(now) {
   if (!open) {
     return;
   }
-  const { view, canvas } = open;
+  const { flight, covered, shift } = open;
+  if (flight) {
+    const quick = window.__fast || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const share = quick ? 1 : clamp((now - flight.began) / FLIGHT, 0, 1);
+    const eased = share * share * (3 - 2 * share);
+    for (const key in flight.goal) {
+      viewGoal[key] = lerp(flight.from[key], flight.goal[key], eased);
+    }
+    if (share === 1) {
+      open.flight = undefined;
+    }
+  }
+  // The picture moves out from behind the words.
+  shift.x = lerp(shift.x, covered.left * 0.5, 0.08);
+  shift.y = lerp(shift.y, covered.bottom * 0.5, 0.08);
+  camera.setViewOffset(innerWidth, innerHeight, -shift.x, shift.y, innerWidth, innerHeight);
+  placeSigns();
+  open.frame = requestAnimationFrame(advance);
+}
+
+function putUpSigns(places) {
+  open.signs = places.map(({ at, sign, needs }) => {
+    const button = make("button", "citysign" + (needs ? " needs" : ""));
+    button.type = "button";
+    button.append(make("span", "", sign));
+    button.onclick = () => open?.tap?.(at);
+    return { at, button, y: 0 };
+  });
+  byId("citysigns").replaceChildren(...open.signs.map(({ button }) => button));
+}
+
+function placeSigns() {
+  const { signs, covered, flight } = open;
+  byId("citysigns").classList.toggle("flying", !!flight);
+  const taken = [];
+  for (const one of [...signs].sort((first, second) => second.y - first.y)) {
+    const { x: mapX, z } = placeOf(SPOTS[one.at]);
+    const [left, top] = screenAt({ x: mapX, y: FLOOR_HEIGHT, z }, 0.35);
+    const half = one.button.offsetWidth / 2 + 4;
+    const from = covered.left + half + 6;
+    const x = clamp(left, from, innerWidth - half - 6);
+    const y = clamp(top, covered.top + 54, innerHeight - covered.bottom - 12);
+    one.y = y;
+    let up = 0;
+    for (let tries = 0; tries < 7; tries++) {
+      const hit = taken.find(
+        (other) => Math.abs(other.x - x) < other.half + half && Math.abs(other.y - (y - up)) < 27,
+      );
+      if (!hit) {
+        break;
+      }
+      up = y - hit.y + 28;
+    }
+    taken.push({ x, y: y - up, half });
+    one.button.style.setProperty("--up", up + "px");
+    one.button.classList.toggle("off", x !== left || y !== top);
+    one.button.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+  }
+}
+
+// Comes back once the camera is down there.
+export async function openCityView() {
+  const { dead, at } = state.cities[GREAT_CITY];
+  if (dead || at || !greatCity.size) {
+    return; // the stay is an ordinary conversation over the map
+  }
+  open = {
+    signs: [],
+    before: { ...viewGoal },
+    covered: { left: 0, bottom: 0, top: 0 },
+    shift: { x: 0, y: 0 },
+  };
+  document.body.classList.add("incity");
+  byId("city").hidden = false;
+  byId("city").classList.add("on");
+  fly(VIEWS.thebes);
+  open.frame = requestAnimationFrame(advance);
+  await wait(FLIGHT + BY_ITSELF);
+}
+
+export function leaveCity() {
+  if (!open) {
+    return;
+  }
+  cancelAnimationFrame(open.frame);
+  const { before } = open;
   open = undefined;
-  view.overview("thebes", null);
-  putAway(canvas);
-  setTimeout(() => view.close(), atOnce ? 0 : FADE);
+  Object.assign(viewGoal, before);
+  camera.clearViewOffset();
+  document.body.classList.remove("incity", "bysigns");
+  byId("citysigns").replaceChildren();
+  byId("city").classList.remove("on");
+  byId("city").hidden = true;
 }
 
 // Flies to where the pharaoh is going.
-export const goToPlace = (at) => at && open?.view.visit(at);
+export function goToPlace(at) {
+  if (open && SPOTS[at]) {
+    putUpSigns([]);
+    fly(SPOTS[at]);
+  }
+}
 
-// Shows what has changed, and puts up the signs if this is where you choose a place. Gives back the options that are on them.
+// Puts up the signs, if this is where you choose a place. Gives back the options that are on them.
 export function showInCity(signs, options, choose) {
   if (!open) {
     return [];
   }
-  const { view, city } = open;
-  const places = signs ? options.filter(({ at }) => at) : [];
+  const places = signs ? options.filter(({ at }) => SPOTS[at]) : [];
   document.body.classList.toggle("bysigns", !!places.length);
-  view.update(city.look(), behindVeil);
   if (places.length) {
-    view.overview(
-      signs,
-      places.map(({ at, sign, needs }) => ({ at, sign, needs })),
-    );
+    fly(VIEWS[signs]);
+    putUpSigns(places);
   }
-  open.tap = (spot) => {
-    const place = places.find(({ at }) => at === spot);
+  open.tap = (at) => {
+    const place = places.find((option) => option.at === at);
     if (place) {
       open.tap = undefined;
       choose(place);
     }
   };
   return places;
-}
-
-async function behindVeil(change) {
-  const veil = byId("cityveil");
-  veil.firstElementChild.textContent = "";
-  veil.classList.add("on");
-  await wait(FADE);
-  if (open) {
-    change();
-  }
-  await wait(120);
-  veil.classList.remove("on");
 }
 
 // Tells the city which part of the screen the words cover.
@@ -166,9 +216,170 @@ export function cityMakesRoom() {
   }
   const card = byId("card").getBoundingClientRect();
   const top = Math.max(...["who", "res"].map((name) => byId(name).getBoundingClientRect().bottom));
-  open.view.covered(
+  open.covered =
     innerWidth > innerHeight
       ? { top, left: card.right, bottom: 0 }
-      : { top, left: 0, bottom: innerHeight - card.top },
-  );
+      : { top, left: 0, bottom: innerHeight - card.top };
+}
+
+// Only for a copy of the game that is made for trying out how the city grows (src/rules/great-cities.js).
+if (globalThis.maatTrying) {
+  // Lays a road as far as `done`, from 0 to 1, and looks at it.
+  globalThis.maatTrying.showRoad = (id, done, sand = 0) => {
+    globalThis.maatTrying.watching = 0;
+    const { list } = roadStore();
+    let road = list.find((one) => one.id === id);
+    if (!road) {
+      road = { id, begun: state.turn, reign: state.reign, king: state.king.n };
+      list.push(road);
+    }
+    Object.assign(road, { done, sand });
+    if (done) {
+      cutTheWay(id);
+    }
+    showLand();
+    const { x, z } = roadAt(id, { thebes: 0.45, edfu: 0.75, karnak: 0.6 }[id] ?? 0.5);
+    const far =
+      {
+        thebes: 14,
+        abydos: 20,
+        mine: 22,
+        arm: 36,
+        edfu: 24,
+        wadi: 22,
+        sais: 24,
+        memphis: 28,
+        karnak: 32,
+        fayum: 26,
+      }[id] ?? 34;
+    Object.assign(viewGoal, {
+      x,
+      z:
+        Math.abs(z) > 14 || kindOf(road) === "canal"
+          ? z + (kindOf(road) === "canal" ? 4 : 0)
+          : z - riverZ(x) * 0.6,
+      d: far * (upright() ? 1.5 : 1),
+      el: 0.75,
+      az: z > riverZ(x) ? Math.PI : 0,
+    });
+  };
+  // Builds the whole of a road in front of you, in less than two minutes.
+  const WATCHED = 110; // seconds
+  const CUTTING = 28; // of them at most for the trees in the way
+  let watching = 0;
+  globalThis.maatTrying.watchRoad = (id) => {
+    cancelAnimationFrame(watching);
+    const store = roadStore();
+    globalThis.maatTrying.showRoad(id, 0);
+    const road = store.list.find((one) => one.id === id);
+    store.now = id;
+    const trees =
+      kindOf(road) === "canal" ? placesInTheWay(id).filter(({ wood }) => woods().trees[wood]) : [];
+    trees.forEach(({ wood, place }) => (woods().trees[wood][place] = GROWN));
+    showLand();
+    let cut = trees.length ? 0 : 1;
+    globalThis.maatTrying.watching = ROADS[id].kind === "sphinx" ? 3 : 1;
+    let last = performance.now();
+    const step = (now) => {
+      const passed = Math.max(0, Math.min(0.1, (now - last) / 1000));
+      if (cut < 1) {
+        cut += passed / Math.min(CUTTING, 6 + trees.length * 1.6);
+        globalThis.maatTrying.cuts = Math.min(1, cut) * cuttingTakes(id);
+        if (cut >= 1) {
+          cutTheWay(id);
+          delete globalThis.maatTrying.cuts;
+          showLand();
+        }
+      } else {
+        road.done = Math.min(1, road.done + passed / WATCHED);
+      }
+      last = now;
+      const share =
+        ROADS[id].kind === "sphinx"
+          ? road.done < PAVED
+            ? road.done / PAVED
+            : (road.done - PAVED) / (1 - PAVED)
+          : road.done;
+      const { x, z } = (cut < 1 && wayCutSoFar().standing[0]) || roadAt(id, share);
+      if (!globalThis.maatTrying.held) {
+        Object.assign(viewGoal, {
+          x,
+          z,
+          d: 9 * (upright() ? 1.4 : 1),
+          el: 0.72,
+          az: z > riverZ(x) ? Math.PI : 0,
+        });
+      }
+      globalThis.maatTrying.watched?.(road.done, road.done * seasonsOf(road) * 4);
+      if (road.done < 1 && store.now === id && globalThis.maatTrying.watching) {
+        watching = requestAnimationFrame(step);
+      } else {
+        store.now = null;
+        globalThis.maatTrying.watching = 0;
+      }
+    };
+    watching = requestAnimationFrame(step);
+  };
+  // Breaks a city down as a raid from the `north`, the `south` or the `desert`, a `revolt` or `hunger` would, or lets it `heal`.
+  const SIDES = { north: -1, south: 1, desert: 0 };
+  globalThis.maatTrying.harm = (index, how) => {
+    const home = landMemory().cities[index];
+    const size = grownCities[index].goal;
+    const fire = (most, more) => ({ most, healed: 0, scar: 1, turn: state.turn, size, ...more });
+    home.harm ??= {};
+    if (how === "heal") {
+      home.tryEmpty = 0;
+      for (const one of Object.values(home.harm)) {
+        Object.assign(one, { healed: 1, scar: 0.35, turn: state.turn - 8 });
+      }
+    } else if (how === "hunger") {
+      home.tryEmpty = (size - 0.2) * 0.6;
+    } else if (how === "revolt") {
+      home.harm = { revolt: fire(0.42) };
+    } else {
+      home.harm = { raid: fire(0.6, { side: SIDES[how] }) };
+    }
+    globalThis.maatTrying.goThere(index);
+  };
+  // The farms, small towns and gardens of `share` of the best years, from 0 to 1.
+  globalThis.maatTrying.settleLand = (share) => {
+    const land = landMemory();
+    // Another size is another city, and nothing has happened to it yet.
+    for (const home of land.cities) {
+      Object.assign(home, { harm: {}, tryEmpty: 0 });
+    }
+    for (const [field, most] of Object.entries(MOST_FARMS)) {
+      const farms = land.farms[field];
+      farms.age = Array.from(
+        { length: Math.round(most * share * 0.8) },
+        (_, i) => 6 + ((i * 7) % 30) * share,
+      );
+      farms.idle = farms.age.map(() => 0);
+    }
+    land.ditches = land.wet = Math.round(MOST_DITCHES * share);
+    land.settlements = Object.fromEntries(
+      Object.keys(SETTLEMENTS)
+        .map((id, i) => [id, Math.round(MOST_SETTLED * share * (1 - (i % 4) * 0.12))])
+        .filter(([, size]) => size > 2)
+        .map(([id, size]) => [
+          id,
+          { size, most: size, idle: 0, ...(size >= LANDMARK_AT && { landmark: 1 }) },
+        ]),
+    );
+    showLand();
+  };
+  globalThis.maatTrying.goThere = (index = GREAT_CITY) => {
+    const plan = cityPlans[index];
+    const { x, z } = plan.toMap(0, index === GREAT_CITY ? 6 : 4);
+    const far = index === GREAT_CITY ? 24 : 15;
+    Object.assign(viewGoal, {
+      x,
+      z: z - riverZ(x) * 0.6,
+      d: far * (upright() ? 1.65 : 1),
+      el: 0.62,
+      az: plan.facing,
+    });
+  };
+  globalThis.maatTrying.allOfEgypt = () =>
+    Object.assign(viewGoal, { x: 52, z: 6, d: upright() ? 110 : 62, el: 0.85, az: 0 });
 }

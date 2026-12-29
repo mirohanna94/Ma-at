@@ -1,0 +1,465 @@
+// Draws the cities at the size they have grown to (their plans are src/map/growing-cities.js).
+// Far away its houses are a few plain shapes. The ones near the middle of the view get their doors, windows and jars, so that
+// a phone never has to draw all of that at once, and nothing changes its outline when you come closer.
+import { GONE } from "../map/city-ways.js";
+import {
+  BufferGeometry,
+  Color,
+  DoubleSide,
+  Group,
+  Float32BufferAttribute,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  Object3D,
+  Vector3,
+} from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { jar, LIMEWASH, townHouse } from "./city-parts.js";
+import { animateFires, followHarm, harmOfPlot, wallBroken } from "./city-harm.js";
+import { buildRuins, KINDS_OF_RUIN, ruins } from "./city-ruins.js";
+import { buildCityWall, buildTemple, buildTempleGods } from "./great-temple.js";
+import { addMesh, box, builtMaterial, copiesMade, material, models, paintedMaterial } from "./shapes.js";
+import { world } from "./stage.js";
+import { aged } from "./worn.js";
+import { chance, noise } from "../lib/chance.js";
+import { clamp } from "../lib/maths.js";
+import { FLOOR_HEIGHT, HOUSE_SIZE, KINDS_OF_HOUSE, LARGEST, TEMPLE_SIZE } from "../map/city-plan.js";
+import { cityPlans, coveredBy } from "../map/growing-cities.js";
+import { CITY_SPOTS, riverZ } from "../map/geography.js";
+import { homeOfGod } from "../gods/faith.js";
+import { view } from "../movement/camera.js";
+import { greatCityGoal } from "../rules/great-cities.js";
+import { state } from "../rules/state.js";
+
+const FLOOR = FLOOR_HEIGHT + 0.03;
+export const STREET_LEVEL = FLOOR;
+const WALL_FROM = 0.5;
+const GROWS = 0.05; // how much the city grows in a second, while you watch
+const RISES = 0.012; // how much more it grows while one house comes up
+const MOST_NEAR = 420; // houses in full, over all kinds
+const SEE_DOORS = 26; // from closer than this
+
+// How big each city is, and how big it is becoming. `temple`, `gods`, `sights` and `floor` are what is drawn of it.
+export const grownCities = cityPlans.map((plan) => ({ plan, size: 0, goal: 0 }));
+export const cityCovers = (x, z, margin = 0) =>
+  grownCities.some(({ plan, goal }) => goal && plan.coveredFrom(x, z) < goal + margin);
+
+// Whether somebody at this place would be inside a house or a wall. Those who live in the cities never are: they have ways
+// of their own (src/map/city-ways.js). Everybody else who passes through goes behind the houses.
+export const insideAHouse = (x, z) =>
+  grownCities.some(
+    ({ plan, goal, isFree }) => goal && isFree && plan.coveredFrom(x, z) < goal && !isFree(x, z, GONE),
+  );
+
+export const coveredByCity = (index, x, z) =>
+  grownCities[index].goal > 0 && cityPlans[index].coveredFrom(x, z) < grownCities[index].goal;
+
+const WALLS = [LIMEWASH, LIMEWASH, "#f0dfb8", "#f0dfb8", "#e8bd77", "#dcb57f", "#e6c48d", "#d98f74"];
+const tints = cityPlans.map(({ tint = "#ffffff" }) => new Color(tint));
+let kinds; // { full, plain, wide } for each kind of house
+let palms;
+let hidden; // plants and rocks that make way
+const place = new Object3D();
+const NOWHERE = new Matrix4().makeScale(0, 0, 0);
+
+function copiesOf(shape, look, most) {
+  const copies = new InstancedMesh(shape, look, most);
+  copies.count = 0;
+  copies.castShadow = copies.receiveShadow = true;
+  copies.frustumCulled = false; // only the cities in sight are put in them
+  world.add(copies);
+  return copies;
+}
+
+// From far away only what makes up the outline of a house is drawn.
+function isOutline(part) {
+  part.computeBoundingBox();
+  const size = part.boundingBox.getSize(new Vector3());
+  return size.x > 0.12 && size.z > 0.12;
+}
+
+function buildHouses() {
+  kinds = Array.from({ length: KINDS_OF_HOUSE }, (_, kind) => {
+    const dice = chance(kind * 31 + 5);
+    const luck = Array.from({ length: 30 }, dice);
+    const rich = kind % 3 === 0;
+    const wide = 0.36 + dice() * 0.16;
+    const parts = townHouse({
+      x: 0,
+      z: 0,
+      width: wide,
+      depth: 0.42,
+      storeys: 1 + Math.floor(dice() * (rich ? 3 : 2.5)),
+      wall: WALLS[Math.floor(dice() * WALLS.length)],
+      fine: rich ? 0.7 + dice() * 0.3 : dice() * 0.55,
+      luck: (number) => luck[number] ?? 0.5,
+    });
+    const plain = mergeGeometries(parts.filter(isOutline));
+    const count = cityPlans.reduce(
+      (sum, { plots }) => sum + plots.filter((plot) => plot.kind === kind).length,
+      0,
+    );
+    return {
+      wide,
+      full: copiesOf(aged(mergeGeometries(parts)), builtMaterial, Math.min(count, 60)),
+      plain: copiesOf(aged(plain), builtMaterial, count),
+    };
+  });
+  buildRuins(cityPlans.reduce((sum, { plots }) => sum + plots.length, 0));
+  const most = cityPlans.reduce((sum, { trees }) => sum + trees.length, 0);
+  palms = ["palmA", "palmB", "palmC"].map((name) => copiesOf(models[name], paintedMaterial, most));
+}
+
+const STEP = 0.4;
+// The wall along the river.
+const RIVER_WALL = new Color("#c9a26c");
+const DEEP = -0.35;
+function addEdge(places, colours, u, v, toMap) {
+  const [one, other] = [toMap(u, v), toMap(u + STEP, v)];
+  const down = [
+    [one, FLOOR],
+    [other, FLOOR],
+    [other, DEEP],
+    [one, FLOOR],
+    [other, DEEP],
+    [one, DEEP],
+  ];
+  for (const [spot, height] of down) {
+    places.push(spot.x, height, spot.z);
+    colours.push(RIVER_WALL.r, RIVER_WALL.g, RIVER_WALL.b);
+  }
+}
+function buildFloor({ floorSquares, toMap, side }) {
+  const squares = floorSquares(STEP);
+  const places = [];
+  const colours = [];
+  const colour = new Color();
+  const corners = [
+    [0, 0],
+    [0, 1],
+    [1, 1],
+    [0, 0],
+    [1, 1],
+    [1, 0],
+  ];
+  for (const { u, v, atRiver } of squares) {
+    if (atRiver) {
+      addEdge(places, colours, u, v, toMap);
+      continue;
+    }
+    colour.set("#dcb57c").offsetHSL(0, 0, (noise(u * 2, v * 2) - 0.5) * 0.02);
+    for (const [a, b] of side > 0 ? corners : corners.toReversed()) {
+      const spot = toMap(u + a * STEP, v + b * STEP);
+      places.push(spot.x, FLOOR, spot.z);
+      colours.push(colour.r, colour.g, colour.b);
+    }
+  }
+  const shape = new BufferGeometry();
+  shape.setAttribute("position", new Float32BufferAttribute(places, 3));
+  shape.setAttribute("color", new Float32BufferAttribute(colours, 3));
+  shape.computeVertexNormals();
+  const floor = new Mesh(shape, material("#ffffff", { vertexColors: true, side: DoubleSide }));
+  floor.receiveShadow = true;
+  floor.squares = squares;
+  world.add(floor);
+  return floor;
+}
+
+const CLOTHS = ["#b5482f", "#f3ead6", "#2f5da0", "#d9a441", "#f3ead6"];
+function buildMarkets({ squares, stalls, toMap }) {
+  return squares.map(({ u, v, from }, number) => {
+    const parts = [];
+    const at = toMap(u, v);
+    for (const { x, z, cloth, jars } of stalls[number]) {
+      parts.push(box(0.36, 0.015, 0.28, CLOTHS[Math.floor(cloth * CLOTHS.length)], x, 0.23, z));
+      for (const side of [-1, 1]) {
+        for (const end of [-1, 1]) {
+          parts.push(box(0.014, 0.23, 0.014, "#6d4629", x + side * 0.16, 0, z + end * 0.12));
+        }
+      }
+      parts.push(box(0.3, 0.07, 0.12, "#a87b48", x, 0, z));
+      jars.forEach(([dx, dz]) => parts.push(jar(x + dx, 0, z + dz, 0.8)));
+    }
+    const mesh = addMesh(aged(mergeGeometries(parts)), builtMaterial, at.x, FLOOR, at.z);
+    mesh.scale.setScalar(HOUSE_SIZE);
+    return { mesh, from, market: true };
+  });
+}
+
+// What grows or lies where the city will be goes as soon as the city gets there.
+function rememberWhatMakesWay() {
+  hidden = [];
+  const matrix = new Matrix4();
+  for (const mesh of copiesMade) {
+    for (let index = 0; index < mesh.count; index++) {
+      mesh.getMatrixAt(index, matrix);
+      const { index: city, from } = coveredBy(matrix.elements[12], matrix.elements[14]);
+      if (from < LARGEST + 0.03) {
+        hidden.push({ mesh, index, city: grownCities[city], from: from - 0.03, matrix: matrix.clone() });
+      }
+    }
+  }
+}
+
+export function buildGrowingCities() {
+  buildHouses();
+  for (const city of grownCities) {
+    const { plan } = city;
+    const { smallTemples, facing, toMap, wall, templeSize } = plan;
+    city.floor = buildFloor(plan);
+    const shrines = smallTemples.map(({ u, v, from }, index) => {
+      const group = buildTemple("small", index + 1);
+      const { x, z } = toMap(u, v);
+      group.position.set(x, FLOOR, z);
+      group.rotation.y = facing;
+      group.scale.setScalar(TEMPLE_SIZE * 0.52);
+      world.add(group);
+      return { mesh: group, from };
+    });
+    city.sights = [...buildMarkets(plan), ...shrines];
+    city.wall = wall && buildCityWall(plan, FLOOR);
+    city.gods = new Group();
+    city.templeSize = templeSize;
+  }
+  rememberWhatMakesWay();
+}
+
+// A city can turn to another god, and then its golden statues are of that one.
+function standGods(city) {
+  const home = homeOfGod(city.plan.index);
+  if (city.home !== home) {
+    city.home = home;
+    city.gods.clear();
+    const { heads, group } = buildTempleGods(CITY_SPOTS[home].id);
+    city.gods.add(group);
+    city.heads = heads;
+  }
+}
+
+function showTemple(city, stage) {
+  const { plan, temple: old } = city;
+  const { small, size } = plan.temples[stage];
+  const { id } = CITY_SPOTS[plan.index];
+  const group = buildTemple(small ? "small" : "great", id === "wst" ? 0 : plan.index, id);
+  const { x, z } = plan.toMap(0, plan.templeFront);
+  group.position.set(x, FLOOR, z);
+  group.rotation.y = plan.facing;
+  group.scale.setScalar(plan.templeSize * size);
+  group.add(city.gods);
+  world.add(group);
+  city.temple = { group, stage, risen: old ? 0 : 1, old: old?.group };
+}
+
+function raiseTemple({ temple, plan }, seconds) {
+  if (temple.risen >= 1) {
+    return;
+  }
+  temple.risen = Math.min(1, temple.risen + seconds * 0.5);
+  const height = 3 * plan.templeSize * plan.temples[temple.stage].size;
+  temple.group.position.y = FLOOR - height * (1 - temple.risen) ** 2;
+  if (temple.old) {
+    temple.old.position.y = FLOOR - height * temple.risen ** 2;
+    if (temple.risen === 1) {
+      world.remove(temple.old);
+      temple.old = null;
+    }
+  }
+}
+
+// How far something has come up, from 0 to 1.
+const risen = ({ from, until = Infinity }, size) =>
+  Math.min(clamp((size - from) / RISES, 0, 1), clamp((until - size) / RISES, 0, 1));
+
+const seen = { x: 0, z: 0, d: 0, cities: "" };
+const inSight = ({ plan, size }) =>
+  size > 0 && Math.abs(plan.middle.x - view.x) < plan.middle.reach + 8 + view.d * 1.15;
+
+const SOOT = new Color("#40362f");
+const CLEAN = new Color("#ffffff");
+const tinted = new Color();
+
+function drawRuin(plot, { burned, empty }, up) {
+  const name = burned >= empty ? "burned" : "empty";
+  const copies = ruins[name][plot.kind % KINDS_OF_RUIN];
+  place.position.set(plot.x, FLOOR - 0.01, plot.z);
+  place.rotation.set(0, plot.turn, 0);
+  const high = Math.max(burned, empty) * up;
+  place.scale.set((plot.wide / 0.44) * HOUSE_SIZE, high * HOUSE_SIZE, HOUSE_SIZE);
+  place.updateMatrix();
+  copies.setColorAt(copies.count, CLEAN);
+  copies.setMatrixAt(copies.count++, place.matrix);
+}
+
+function drawHouses(cities) {
+  const reach = clamp(view.d * 0.55, 3.5, 11);
+  const near = view.d < SEE_DOORS ? reach : 0;
+  let left = MOST_NEAR;
+  for (const kind of kinds) {
+    kind.plain.count = kind.full.count = 0;
+  }
+  const allRuins = [...ruins.burned, ...ruins.empty];
+  allRuins.forEach((copies) => (copies.count = 0));
+  for (const city of cities) {
+    const { plan, size } = city;
+    for (const [number, plot] of plan.plots.entries()) {
+      const up = risen(plot, size);
+      if (!up) {
+        continue;
+      }
+      const harm = harmOfPlot(city, number, plot);
+      if (harm.burned > 0.3 || harm.empty > 0) {
+        drawRuin(plot, harm, up);
+      }
+      // First it turns black, and then it falls in.
+      const stands = up * (1 - Math.max(clamp((harm.burned - 0.35) / 0.65, 0, 1), harm.empty));
+      if (stands < 0.02) {
+        continue;
+      }
+      const tint = tinted.copy(tints[plan.index]).lerp(SOOT, Math.min(1, harm.burned * 3 + harm.soot));
+      const { full, plain, wide } = kinds[plot.kind];
+      const close = near && Math.hypot(plot.x - seen.x, plot.z - seen.z) < near;
+      const copies = close && left > 0 && full.count < full.instanceMatrix.count ? full : plain;
+      left -= copies === full;
+      place.position.set(plot.x, FLOOR - 0.01, plot.z);
+      place.rotation.set(0, plot.turn, 0);
+      place.scale.set((plot.wide / wide) * HOUSE_SIZE, plot.tall * HOUSE_SIZE * stands, HOUSE_SIZE);
+      place.updateMatrix();
+      copies.setColorAt(copies.count, tint);
+      copies.setMatrixAt(copies.count++, place.matrix);
+    }
+  }
+  for (const all of [...kinds.map(({ full, plain }) => [full, plain]), allRuins]) {
+    for (const copies of all) {
+      copies.instanceMatrix.needsUpdate = true;
+      if (copies.instanceColor) {
+        copies.instanceColor.needsUpdate = true;
+      }
+      copies.visible = copies.count > 0;
+    }
+  }
+}
+
+function drawPalms(cities) {
+  palms.forEach((copies) => (copies.count = 0));
+  for (const { plan, size } of cities) {
+    for (const tree of plan.trees) {
+      const up = risen(tree, size);
+      if (up) {
+        const copies = palms[tree.kind];
+        place.position.set(tree.x, FLOOR - 0.01, tree.z);
+        place.rotation.set(0, tree.turn, 0);
+        place.scale.setScalar(tree.size * HOUSE_SIZE * 1.15 * up);
+        place.updateMatrix();
+        copies.setMatrixAt(copies.count++, place.matrix);
+      }
+    }
+  }
+  palms.forEach((copies) => (copies.instanceMatrix.needsUpdate = true));
+}
+
+function drawTheRest({ floor, sights, size, lived }) {
+  const last = floor.squares.findLastIndex(({ from }) => from < size);
+  floor.geometry.setDrawRange(0, size ? (last + 1) * 6 : 0);
+  for (const { mesh, from, market } of sights) {
+    mesh.visible = size > from;
+    if (market) {
+      const up = clamp((lived - from) / RISES, 0, 1); // nobody sells anything where nobody lives
+      mesh.visible = up > 0;
+      mesh.scale.y = Math.max(0.01, up) * HOUSE_SIZE;
+    }
+  }
+}
+
+function makeWay() {
+  const changed = new Set();
+  for (const plant of hidden) {
+    const away = plant.city.size > plant.from;
+    if (away !== plant.away) {
+      plant.away = away;
+      plant.mesh.setMatrixAt(plant.index, away ? NOWHERE : plant.matrix);
+      changed.add(plant.mesh);
+    }
+  }
+  changed.forEach((mesh) => (mesh.instanceMatrix.needsUpdate = true));
+}
+
+// `atOnce` is for a game that has just been opened.
+export function showGrowingCities(atOnce) {
+  for (const city of grownCities) {
+    city.goal = greatCityGoal(city.plan.index);
+    if (atOnce) {
+      city.size = city.goal;
+      city.harm = {};
+      followHarm(city, 0, true);
+      if (city.temple) {
+        world.remove(city.temple.group);
+        city.temple = undefined;
+      }
+    }
+  }
+}
+
+function animateCity(city, seconds) {
+  const { plan, size } = city;
+  const stage = plan.templeAt(size);
+  if (size && city.temple?.stage !== stage && !city.temple?.old) {
+    showTemple(city, stage);
+  }
+  if (city.temple) {
+    city.temple.group.visible = size > 0;
+    raiseTemple(city, seconds);
+    const { statue } = state.cities[plan.index];
+    city.gods.visible = !!statue;
+    if (statue) {
+      standGods(city);
+      city.heads.forEach((head) => (head.visible = !statue.cut));
+    }
+  }
+  if (city.wall) {
+    const up = clamp((size - WALL_FROM) / 0.05, 0, 1);
+    city.wall.group.visible = up > 0;
+    city.wall.group.scale.y = Math.max(up, 0.01) * HOUSE_SIZE;
+    for (const { side, whole, broken } of city.wall.parts) {
+      const down = wallBroken(city, side);
+      whole.visible = down < 1;
+      broken.visible = down > 0;
+      whole.scale.y = Math.max(0.01, 1 - down);
+    }
+  }
+}
+
+export function animateGrowingCities(seconds, time) {
+  if (!state.cities) {
+    return;
+  }
+  const step = (globalThis.maatTrying?.citySize ? GROWS * 4 : GROWS) * seconds;
+  let grew = false;
+  for (const city of grownCities) {
+    city.size += clamp(city.goal - city.size, -step, step);
+    const harmed = followHarm(city, seconds);
+    if (city.size !== city.shown || harmed) {
+      city.shown = city.size;
+      grew = true;
+      drawTheRest(city);
+    }
+    animateCity(city, seconds);
+  }
+  const lookZ = riverZ(view.x) * 0.6 + view.z;
+  const moved =
+    Math.hypot(view.x - seen.x, lookZ - seen.z) > 0.5 || Math.abs(view.d - seen.d) > seen.d * 0.06;
+  const near = moved && Math.min(view.d, seen.d) < SEE_DOORS;
+  const cities = grownCities.filter(inSight);
+  const which = cities.map(({ plan }) => plan.index).join();
+  animateFires(cities, FLOOR, time);
+  if (grew) {
+    makeWay();
+  }
+  if (grew || near || which !== seen.cities) {
+    if (grew || which !== seen.cities) {
+      drawPalms(cities);
+    }
+    Object.assign(seen, { x: view.x, z: lookZ, d: view.d, cities: which });
+    drawHouses(cities);
+  }
+}

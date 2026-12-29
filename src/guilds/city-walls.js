@@ -1,7 +1,7 @@
 // What only the builders' guild can do for a city: put a high wall round it, and put it up again after an enemy has been there.
 // They do one of these at a time, with other crews to help them if the pharaoh sends any (guild-tasks.js). A city that nobody helps mends by itself, but slowly.
 // The scenes are in city-walls-scenes.js. This file is asked by the battle and the map, so it knows nothing of either.
-import { expertsGoTo, taskPower } from "./guild-tasks.js";
+import { expertsGoTo, jobAt, taskPower } from "./guild-tasks.js";
 import { guildsOf, strengthOf } from "./guilds.js";
 import { inStore, round, take } from "./supplies.js";
 import { state } from "../rules/state.js";
@@ -94,7 +94,7 @@ export const seasonsByThemselves = (city) =>
 
 export function startCityWork(what, city) {
   const costs = workCosts(what, city);
-  if (cityWork() || !buildersGuild() || workNeeded(city) !== what || !canPay(costs)) {
+  if (jobAt("works") || !buildersGuild() || workNeeded(city) !== what || !canPay(costs)) {
     return false;
   }
   costs.forEach(([thing, amount]) => take(thing, amount));

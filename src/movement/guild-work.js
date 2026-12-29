@@ -3,6 +3,8 @@
 import { cityModels } from "../art/city-models.js";
 import { HALF_DEPTH, HALF_WIDTH } from "../art/city-buildings.js";
 import { groundHeight } from "../art/ground.js";
+import { drawScene } from "../art/small-scenes.js";
+import { GOODS_BOAT_OUT, goodsBoat } from "./river-traffic.js";
 import { putThing } from "../art/river-life-models.js";
 import { allGuilds, crewOfGuild } from "../guilds/guilds.js";
 import { buildersFree, cityWork } from "../guilds/city-walls.js";
@@ -25,8 +27,11 @@ function pile(name, place, count, along, away, { across = 3, step = 0.28, deep =
 }
 
 function boatWaits(place, along, time, cargo, count) {
-  const x = place.x + along;
-  const z = riverZ(x) + place.side * (riverHalfWidth(x) - 0.42);
+  const x = goodsBoat("guild", place, along);
+  if (x === null) {
+    return;
+  }
+  const z = riverZ(x) + place.side * (riverHalfWidth(x) - GOODS_BOAT_OUT);
   const y = waterTop() + Math.sin(time * 1.3) * 0.012;
   putThing("canoe", x, y, z, Math.PI / 2, [1.6, 1.3, 1.6]);
   for (let i = 0; i < count; i++) {
@@ -131,7 +136,7 @@ const artists = [
     });
     put("goldBar", place, 0, 0.5);
     put("goldBar", place, 0.12, 0.55, 0.6);
-    work(place, 0.05, 0.85, [0, -1], "maul", number + 2, beat);
+    work(place, 0.05, 0.85, [0, -1], "maul", number + 2, beat, { of: "spark" });
     work(place, -1.2, 0.9, [1, -1], "talk", number + 3, beat);
   },
 ];
@@ -437,7 +442,9 @@ export function animateGuilds(time) {
       if (landShows(place.x) && peopleShow(place.x, 6)) {
         const { month, age } = workAt(place.x);
         const done = clamp(age / A_MONTH, 0.05, 1);
-        WORK[trade][month - 1](place, 3100 + kind * 40 + index * 10, time + index * 7, done);
+        drawScene(place, () =>
+          WORK[trade][month - 1](place, 3100 + kind * 40 + index * 10, time + index * 7, done),
+        );
       }
     });
   });

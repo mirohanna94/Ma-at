@@ -9,9 +9,17 @@ import {
   MINE_TRACK,
   wayToFields,
 } from "./desert-spots.js";
-import { CITY_SPOTS, EAST_EDGE, FIRST_CITY_SPOTS, riverZ, VIEW_MIN_X, workSpot } from "./geography.js";
 import {
-  DITCH_SPOTS,
+  CITY_SPOTS,
+  EAST_EDGE,
+  FIRST_CITY_SPOTS,
+  fromRiver,
+  riverZ,
+  VIEW_MIN_X,
+  WIDER,
+  workSpot,
+} from "./geography.js";
+import {
   FARM_SPOTS,
   FIRST_DITCH_SPOTS,
   FIRST_FARM_SPOTS,
@@ -48,7 +56,10 @@ const tracks = [MINE_TRACK, COPPER_TRACK, ...DESERT_PLACES.map((place) => wayToF
   (track) => alongTrack(track, 0.6),
 );
 // Shedet has moved out into the Fayum since the woods were laid out around the towns.
-const FIRST_TOWNS = Object.values({ ...SETTLEMENT_SPOTS, crocodilopolis: { x: 27.6, z: -8.89882467231501 } });
+const FIRST_TOWNS = Object.values({
+  ...SETTLEMENT_SPOTS,
+  crocodilopolis: { x: 27.6, z: -8.89882467231501 - WIDER },
+});
 const clearOf = (things, x, z, far) => things.every((thing) => Math.hypot(thing.x - x, thing.z - z) > far);
 const isFree = (x, z, side, farmRoom = 1.3) =>
   x > VIEW_MIN_X &&
@@ -149,7 +160,7 @@ const VALLEYS = [
 ];
 
 function valleyWood([middleX, side, away]) {
-  const z = riverZ(middleX) + side * away;
+  const z = riverZ(middleX) + side * fromRiver(away);
   return Array.from({ length: VALLEY_TREES }, (_, i) => {
     const turn = i * 2.4;
     const far = 0.75 * Math.sqrt(i);
@@ -163,15 +174,13 @@ VALLEYS.forEach((valley, i) => (WOODS["valley" + i] = valleyWood(valley)));
 const farmsNow = Object.entries(FARMS_MINDED).flatMap(([field, most]) => FARM_SPOTS[field].slice(0, most));
 const movedFarms = farmsNow.filter(({ moved }) => moved);
 // No tree stands in the rock of the cliffs beside the mines.
-const CLIFFS = ["mine", "copper"]
-  .map(workSpot)
-  .flatMap((mine) =>
-    MINE_HILLS.map(([along, away, width]) => ({
-      x: mine.x + along,
-      z: mine.z + away,
-      wide: width * 1.2 + 0.4,
-    })),
-  );
+const CLIFFS = ["mine", "copper"].map(workSpot).flatMap((mine) =>
+  MINE_HILLS.map(([along, away, width]) => ({
+    x: mine.x + along,
+    z: mine.z + away,
+    wide: width * 1.2 + 0.4,
+  })),
+);
 const onACliff = ({ x, z }) => CLIFFS.some((cliff) => Math.hypot(cliff.x - x, cliff.z - z) < cliff.wide);
 const inTheWay = ({ x, z }) =>
   onACliff({ x, z }) || (!freeLand(x, z, 0.4) && wasFreeLand(x, z, 0.4)) || !clearOf(movedFarms, x, z, 1.2);
