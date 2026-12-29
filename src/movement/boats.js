@@ -19,12 +19,35 @@ let riverBoats;
 let boatCargo;
 let armyBoats;
 
+// While hunters are on the river, the other boats hurry out of their way and wait further off.
+const HUNTERS_NEED = 6.8;
+let huntAt = null;
+export const keepClear = (x) => (huntAt = x);
+export const isClear = (x) => riverBoats.every(({ userData }) => Math.abs(userData.x - x) > HUNTERS_NEED);
+function madeRoom(userData) {
+  const away = huntAt === null ? Infinity : userData.x - huntAt;
+  const far = Math.abs(away);
+  if (far > HUNTERS_NEED + 2) {
+    return 1;
+  }
+  const comes = away * userData.v < 0;
+  if (comes && far > HUNTERS_NEED) {
+    return 0;
+  }
+  if (comes && far > 3) {
+    userData.v = -userData.v;
+  }
+  return 5;
+}
+
 export function animateRiverBoats(seconds, time) {
   const game = state;
   const season = game.season;
   riverBoats.forEach((boat, index) => {
     const userData = boat.userData;
-    userData.x += userData.v * seconds;
+    userData.hurry =
+      (userData.hurry ?? 1) + (madeRoom(userData) - (userData.hurry ?? 1)) * Math.min(1, seconds * 1.5);
+    userData.x += userData.v * userData.hurry * seconds;
     if (userData.x > RIVER_END - 2) {
       userData.x = RIVER_END - 2;
       userData.v = -userData.v;
@@ -43,7 +66,9 @@ export function animateRiverBoats(seconds, time) {
       (season === 0 ? 0.02 : -0.1) + Math.sin(time * 1.5 + index) * 0.02 + 0.02,
       acrossRiver,
     );
-    boat.rotation.y = Math.atan2(userData.v > 0 ? 1 : -1, (userData.v > 0 ? 1 : -1) * slope * 10);
+    const heading = Math.atan2(userData.v > 0 ? 1 : -1, (userData.v > 0 ? 1 : -1) * slope * 10);
+    const turn = heading - boat.rotation.y;
+    boat.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, seconds * 2);
     noteBoat("felucca", userData.x, acrossRiver, boat.rotation.y, boat.scale.x);
     if (boatCargo[index]) {
       // The quarry's stone goes north on cedar boats, which come back for more under sail.

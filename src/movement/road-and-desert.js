@@ -5,6 +5,7 @@ import { putThing } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { CAMPS, PASTURES } from "../map/river-life-spots.js";
+import { roadUnsafe } from "./bank-work.js";
 import { landIsFree } from "./river-yards.js";
 import { gazelles } from "./desert-herds.js";
 import { drawDog } from "./pets.js";
@@ -81,13 +82,18 @@ export function animateRoad(time, busy) {
     let member = 0;
     COMPANIES[i % COMPANIES.length]((along, kind, options = {}, across = 0) => {
       const [x, z] = roadSpot(middle + along * ahead, side, across + ahead * 0.06);
+      const size = 1 - roadUnsafe(x, side); // nobody walks where wild animals attack
+      if (size < 0.03) {
+        member++;
+        return;
+      }
       const slope = roadZ(x + 0.5, side) - roadZ(x - 0.5, side);
       if (kind === "person") {
         const turn = Math.atan2(ahead, slope * ahead);
-        drawWalking(x, z, turn, walked + along, 2000 + i * 6 + member, options);
+        drawWalking(x, z, turn, walked + along, 2000 + i * 6 + member, { size, ...options });
       } else {
         const step = Math.abs(Math.sin(walked * 11 + along * 5)) * 0.013;
-        putThing(kind, x, standingHeight(x, z) + step, z, -Math.atan2(slope * ahead, ahead));
+        putThing(kind, x, standingHeight(x, z) + step, z, -Math.atan2(slope * ahead, ahead), size);
       }
       member++;
     });
@@ -100,10 +106,13 @@ export const ground = (name, x, z, turn = 0, size = 1, lift = 0) =>
 // Animals that take a few steps, stop, and take a few more.
 export function wander(kind, spot, i, time, reach, size = 1) {
   const slow = time * 0.05 + i * 2.1;
-  const x = spot.x + Math.sin(slow * 1.3 + i) * reach + (unevenness(i, spot.x) - 0.5) * reach;
-  const z = spot.z + Math.cos(slow + i * 3) * reach * 0.6 + (unevenness(spot.x, i) - 0.5) * reach * 0.7;
-  const grazing = Math.sin(time * 0.9 + i * 2) * 0.12;
-  ground(kind, x, z, -Math.cos(slow * 1.3 + i) * 2 + grazing, size, 0.01);
+  const at = (when) => [
+    spot.x + Math.sin(when * 1.3 + i) * reach + (unevenness(i, spot.x) - 0.5) * reach,
+    spot.z + Math.cos(when + i * 3) * reach * 0.6 + (unevenness(spot.x, i) - 0.5) * reach * 0.7,
+  ];
+  const [x, z] = at(slow);
+  const [nextX, nextZ] = at(slow + 0.05);
+  ground(kind, x, z, -Math.atan2(nextZ - z, nextX - x), size, 0.01); // it looks where it goes
 }
 
 function herders(spot, number, time) {

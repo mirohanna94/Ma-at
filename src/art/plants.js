@@ -12,6 +12,7 @@ import {
 } from "../map/geography.js";
 import { cityLots } from "../map/city-lots.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
+import { CAMPS, PASTURES, YARD_HALF_DEPTH, YARD_HALF_WIDTH, YARDS } from "../map/river-life-spots.js";
 import { hidesAnAttack } from "../map/attack-fields.js";
 import { byAMemorial } from "../map/memorial-spots.js";
 import { hidesPeoplePraying } from "../map/praying-spots.js";
@@ -43,6 +44,13 @@ const hidesAStatue = (x, z) =>
 const hidesPrayers = (x, z) => CITY_SPOTS.some((city, index) => hidesPeoplePraying(x, z, index));
 const hidesOsiris = (x, z) =>
   Math.abs(x - OSIRIS_SPOT.x) < 1.1 && z - OSIRIS_SPOT.z > -0.9 && z - OSIRIS_SPOT.z < 2.6;
+
+const inTheWay = (x, z, size) =>
+  YARDS.some(
+    (yard) =>
+      Math.abs(yard.x - x) < YARD_HALF_WIDTH + 0.5 + size * 0.4 &&
+      Math.abs(yard.z - z) < YARD_HALF_DEPTH + 0.3 + size * 0.4,
+  ) || [...PASTURES, ...CAMPS].some((spot) => Math.hypot(spot.x - x, spot.z - z) < 1.7 + size * 0.4);
 
 export const ROCK_SPOTS = []; // [x, y, z, size, turn], once they have been put on the sand
 
@@ -132,13 +140,13 @@ export function plantPalmsAndReeds() {
         scatter() * 6,
       ]);
     }
-    ROCK_SPOTS.push(...tuftSpots.flat());
+    // Nobody works, threshes or pitches a tent on top of a rock.
+    const clear = tuftSpots.map((spots) =>
+      spots.filter(([x, , z, size]) => !byAMemorial(x, z) && !inTheWay(x, z, size)),
+    );
+    ROCK_SPOTS.push(...clear.flat());
     ["rockA", "rockB", "rockC"].forEach((item, index) =>
-      addCopies(
-        models[item],
-        paintedMaterial,
-        tuftSpots[index].filter(([x, , z]) => !byAMemorial(x, z)),
-      ),
+      addCopies(models[item], paintedMaterial, clear[index]),
     );
   }
 }

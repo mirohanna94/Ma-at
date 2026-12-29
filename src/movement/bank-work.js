@@ -129,6 +129,12 @@ export const attackNear = (x, side) =>
       piece.side === side ? Math.max(most, 1 - Math.max(0, Math.abs(piece.x - x) - 2.5) / 2.5) : most,
     0,
   );
+// The same for whoever walks along the road, when it's on dry land.
+export const roadUnsafe = (x, side) =>
+  attacked.reduce((most, { x: middle, side: its, unsafe = 0 }) => {
+    const near = Math.max(0, Math.min(1, (5 - Math.abs(middle - x)) / 1.2));
+    return its === side ? Math.max(most, near * unsafe) : most;
+  }, 0);
 export const attackedAt = (x, side) =>
   attacked.some((piece) => piece.side === side && Math.abs(piece.x - x) < piece.long);
 

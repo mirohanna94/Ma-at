@@ -157,6 +157,10 @@ const BUILDERS = {
   carvedBlock: {
     parts: () => [box(0.46, 0.27, 0.3, "#e2cda3"), box(0.47, 0.012, 0.31, "#f0e0ba", 0, 0.27, 0)],
   },
+  // Its point is where it is put, and the rest of it is behind that.
+  harpoon: {
+    parts: () => [box(0.62, 0.014, 0.014, WOOD, -0.36), box(0.1, 0.03, 0.012, "#c4633a", -0.03, -0.008)],
+  },
   rope: { parts: () => [box(1, 0.012, 0.012, "#cdb380")], flat: true },
   wetTrack: { parts: () => [box(1, 0.03, 0.42, "#a37b4b")], flat: true },
   planks: {

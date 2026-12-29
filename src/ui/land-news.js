@@ -11,6 +11,7 @@ import { clamp } from "../lib/maths.js";
 import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
 import { campsNow } from "../movement/soldiers-camps.js";
 import { carversYard } from "../movement/statue-carvers.js";
+import { watchHunt, whereHunted } from "../movement/animal-attacks.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
 import { farView } from "./far-view.js";
@@ -151,7 +152,21 @@ const spotOf = ({ city, carvers, grove, wood }) =>
         ? woodSpot(wood)
         : groveSpot(grove);
 
+// From close by, until the hunters are done or the player has seen enough.
+const HUNT_LOOK = { crocodile: 10, hippo: 10, hyena: 11, mine: 13, walls: 13 };
+async function watchTheHunt(id) {
+  const spot = whereHunted(id);
+  if (spot && !window.__fast) {
+    lookAtPlace({ x: spot.x, z: spot.z, d: HUNT_LOOK[spot.kind] });
+    await Promise.race([watchHunt(id), untilTapped(40000)]);
+  }
+  return () => {};
+}
+
 export async function lookWhere(look) {
+  if (look?.hunt) {
+    return watchTheHunt(look.hunt);
+  }
   if (!look || farView || window.__fast) {
     return () => {};
   }
