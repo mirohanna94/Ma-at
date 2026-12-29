@@ -8,6 +8,7 @@ import { canalRuns, markCanals } from "./canals.js";
 import { cityCovers } from "./great-city.js";
 import { groundHeight } from "./ground.js";
 import { boatHeightThisSeason } from "./seasons.js";
+import { isBoat, moorBoats } from "../movement/boats-afloat.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
@@ -850,6 +851,7 @@ export function landMarks() {
   markCamps();
   markTowns(land);
   markStores();
+  moorBoats(marks.filter(({ kind }) => isBoat(kind)));
   return marks;
 }
 

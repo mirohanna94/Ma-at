@@ -26,6 +26,7 @@ import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
 import { agendasPassSeason } from "./agendas.js";
+import { animalsPassSeason } from "./animal-attacks.js";
 import { boatsPassSeason } from "./boats.js";
 import { fetchStone } from "./stone-boats.js";
 import { askWhatToBuild } from "./building.js";
@@ -71,6 +72,7 @@ import { copperGoodsPassSeason } from "./copper-goods-season.js";
 import { statuesPassSeason } from "./statues-season.js";
 import { upkeepPassesSeason } from "../events/upkeep.js";
 import { WINE_NOTES } from "../text/wine.js";
+import { stablePassesSeason } from "../horses/scenes.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
@@ -404,6 +406,7 @@ export function passSeason() {
     roadsPassSeason();
     armyPassesSeason(stoneUsed > 0);
     familiesPassSeason();
+    stablePassesSeason(stoneUsed > 0);
   }
   changeOfHeart();
   return state;
@@ -419,6 +422,7 @@ function seasonHappenings(fromTheRock) {
   lettersArrive();
   sicknessPasses();
   sicknessSpreads();
+  animalsPassSeason();
   medjayPassSeason();
   copperPassSeason();
   minesPassSeason(fromTheRock);

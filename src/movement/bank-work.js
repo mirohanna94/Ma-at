@@ -129,7 +129,21 @@ export function bankWork(shop, along, whose = null) {
   };
 }
 
+// Where wild animals have come into the fields, the ordinary work on that piece of the bank makes way for the people who run.
+let attacked = []; // { x, side, long }
+export const clearBank = (pieces) => (attacked = pieces.length ? [...attacked, ...pieces] : []);
+// From 0 to 1, for boats that make room for it.
+export const attackNear = (x, side) =>
+  attacked.reduce(
+    (most, piece) =>
+      piece.side === side ? Math.max(most, 1 - Math.max(0, Math.abs(piece.x - x) - 2.5) / 2.5) : most,
+    0,
+  );
+export const attackedAt = (x, side) =>
+  attacked.some((piece) => piece.side === side && Math.abs(piece.x - x) < piece.long);
+
 export const bankWorkStandsOn = (x, side) =>
+  attackedAt(x, side) ||
   taken().some((place) => place.side === side && Math.abs(place.x - x) < HALF_WIDTH + 1.2);
 
 // The ground that they need, as far back as the smiths' awnings, for whoever has to walk around it.

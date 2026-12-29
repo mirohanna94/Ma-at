@@ -7,7 +7,6 @@ import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
 import { fitScene, stepSize } from "./small-scenes.js";
 import { canalIsDug } from "./canals.js";
 import { cityCovers } from "./great-city.js";
-import { dogShape, WALKERS } from "./animal-models.js";
 import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
@@ -24,6 +23,9 @@ import { BLOCK_BUILDERS } from "./small-blocks.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 import { WRECK_MODELS } from "./wreck-models.js";
+import { putOnTheLand } from "./wild-models.js";
+import { isBoat, noteBoat } from "../movement/boats-afloat.js";
+import { TAU } from "../lib/maths.js";
 import { WORSHIP_MODELS } from "./worship-models.js";
 import { DAILY_LIFE_MODELS } from "../daily-life/models.js";
 import { YARD_BUILDERS } from "./yard-models.js";
@@ -34,7 +36,6 @@ const MUD = "#b98650";
 const WET_MUD = "#7d5a36";
 const BLACK_LAND = "#5d4327";
 const CLAY = "#9e6450";
-const LIMEWASH = "#f1e6cd";
 const LINEN = "#f3ead6";
 const REED = "#b98a4e";
 
@@ -375,53 +376,6 @@ const BUILDERS = {
         cylinder(0.05, 0.08, 0.24, CLAY, (i % 3) * 0.17 - 0.17, -0.04, Math.floor(i / 3) * 0.16, 7),
       ),
   },
-  gazelle: {
-    parts: () => [
-      box(0.19, 0.08, 0.07, "#c98d52", 0, 0.16, 0),
-      box(0.17, 0.03, 0.074, LIMEWASH, 0, 0.145, 0),
-      placeShape(box(0.035, 0.13, 0.035, "#c98d52"), 0.1, 0.27, 0, 0, 0, -0.3),
-      box(0.08, 0.045, 0.04, "#c98d52", 0.145, 0.31, 0),
-      placeShape(box(0.012, 0.11, 0.012, "#2a1a10"), 0.12, 0.4, 0.015, 0, 0, 0.35),
-      placeShape(box(0.012, 0.11, 0.012, "#2a1a10"), 0.12, 0.4, -0.015, 0, 0, 0.35),
-      ...legs("#b37a44", 0.17, 0.075, 0.022, 0.014),
-    ],
-  },
-  dog: { parts: () => [dogShape()] },
-  ibis: {
-    parts: () => [
-      dome(0.055, 0.06, "#ffffff", 0, 0.1, 0, 6),
-      box(0.07, 0.03, 0.03, "#1d1a1a", -0.05, 0.1, 0),
-      placeShape(box(0.016, 0.09, 0.016, "#1d1a1a"), 0.05, 0.18, 0, 0, 0, -0.2),
-      box(0.03, 0.026, 0.024, "#1d1a1a", 0.065, 0.215, 0),
-      placeShape(box(0.06, 0.009, 0.009, "#1d1a1a"), 0.1, 0.205, 0, 0, 0, -0.6),
-      box(0.009, 0.11, 0.009, "#1d1a1a", 0, 0, 0.015),
-      box(0.009, 0.11, 0.009, "#1d1a1a", 0, 0, -0.015),
-    ],
-    flat: true,
-  },
-  // One wing each side. The bird beats them by being drawn taller and flatter in turn.
-  ibisFlying: {
-    parts: () => [
-      box(0.14, 0.035, 0.04, "#ffffff"),
-      box(0.09, 0.014, 0.014, "#1d1a1a", 0.11, 0.01, 0),
-      ...[-1, 1].flatMap((side) => [
-        placeShape(box(0.08, 0.01, 0.15, "#ffffff"), 0, 0.055, side * 0.085, side * -0.5),
-        placeShape(box(0.06, 0.01, 0.05, "#1d1a1a"), -0.01, 0.115, side * 0.17, side * -0.5),
-      ]),
-    ],
-    flat: true,
-  },
-  vulture: {
-    parts: () => [
-      box(0.2, 0.04, 0.06, "#4a3527"),
-      box(0.05, 0.03, 0.03, "#d8b9a0", 0.12, 0.01, 0),
-      ...[-1, 1].flatMap((side) => [
-        placeShape(box(0.11, 0.012, 0.24, "#5a4030"), 0, 0.045, side * 0.14, side * -0.15),
-        placeShape(box(0.08, 0.012, 0.12, "#2a1d16"), -0.02, 0.075, side * 0.31, side * -0.2),
-      ]),
-    ],
-    flat: true,
-  },
   // The god's own boat, covered in gold, with a cabin in the middle that hides the statue.
   shrineBoat: {
     parts: () => [
@@ -447,19 +401,8 @@ const BUILDERS = {
   },
 };
 
-// Animals with their legs in every position of a step.
-const POSITIONS = 10;
-for (const [kind, { shape }] of Object.entries(WALKERS)) {
-  for (let i = 0; i < POSITIONS; i++) {
-    BUILDERS[kind + "Step" + i] = { parts: () => [shape(i / POSITIONS)] };
-  }
-}
-
 // Things that src/art/land-models.js has already made.
 const BORROWED = [
-  "cow",
-  "goat",
-  "donkey",
   "felucca",
   "feluccaTiedUp",
   "cedarBoat",
@@ -472,6 +415,7 @@ const BORROWED = [
   "acacia",
   "stall",
   "wineJar",
+  "chariot",
   "graniteBlock",
   "seatedPharaoh",
   "sphinx",
@@ -515,7 +459,53 @@ export function buildRiverLife() {
   }
 }
 
-export function startThings() {
+// ---- Tame animals ----
+// They walk by themselves: their legs go as far as they have come since the last frame. Standing still, they graze or look up.
+// The number is how big each is beside people.
+const TAME = {
+  cow: 1.3,
+  spottedCow: 1.3,
+  goat: 1.2,
+  sheep: 1.2,
+  donkey: 1.2,
+  dog: 1.2,
+  houseDog: 1.2,
+  horse: 1.2,
+};
+const GRAZES = { cow: 1.5, spottedCow: 1.5, goat: 1.45, sheep: 1.4 };
+const herds = Object.fromEntries(Object.keys(TAME).map((name) => [name, { count: 0, steps: [] }]));
+let clock = 0;
+let since = 0;
+
+// Everything is where it belongs on the land already, as big as it is drawn there.
+function putTame(name, x, y, z, turn, size) {
+  const herd = herds[name];
+  const number = herd.count++;
+  const step = (herd.steps[number] ??= { x, z, walked: number * 0.37, going: 0 });
+  const far = Math.hypot(x - step.x, z - step.z);
+  const pace = far < 0.5 && since ? far / since : 0; // further than that, it is another animal
+  step.going += (Math.min(1, pace / 0.09) - step.going) * Math.min(1, since * 4);
+  step.walked += far < 0.5 ? far : 0;
+  step.x = x;
+  step.z = z;
+  const big = size * TAME[name];
+  const beat = (step.walked / (0.2 * big)) * TAU;
+  const still = 1 - step.going;
+  const down = Math.min(1, Math.max(0, Math.sin(clock * 0.31 + number * 2.4) * 3 + 0.9));
+  putOnTheLand(name, x, y, z, turn, big, {
+    legs: Math.sin(beat) * 0.42 * step.going,
+    lift: Math.cos(beat) * 0.8 * step.going,
+    neck: -(GRAZES[name] ?? 0.12) * down * still + Math.sin(beat * 2) * 0.03 * step.going,
+    swish: Math.sin(clock * 2.1 + number) * 0.35,
+  });
+}
+
+export function startThings(seconds = 0) {
+  clock += seconds;
+  since = seconds;
+  for (const name in herds) {
+    herds[name].count = 0;
+  }
   for (const name in pools) {
     pools[name].count = 0;
   }
@@ -546,8 +536,22 @@ export const putInPlace = (name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0
   put(name, { x, y, z, size: 1 }, turn, size, tilt, lean);
 
 function put(name, spot, turn, size, tilt, lean) {
+  if (TAME[name]) {
+    putTame(name, spot.x, spot.y, spot.z, turn, size * spot.size);
+    return;
+  }
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
+  }
+  if (isBoat(name)) {
+    const big = typeof size === "number" ? [size, size, size] : size;
+    noteBoat(
+      name,
+      spot.x,
+      spot.z,
+      turn,
+      big.map((side) => side * spot.size),
+    );
   }
   const pool = pools[name];
   place.position.set(spot.x, spot.y, spot.z);
@@ -570,9 +574,5 @@ export function putThingAt(name, matrix) {
   pools[name].mesh.setMatrixAt(pools[name].count++, matrix);
 }
 
-/** An animal that has walked this far, so that its feet keep time with the ground. */
-export function putWalking(kind, x, y, z, turn, walked, size = 1) {
-  const steps = walked / (WALKERS[kind].stride * size * stepSize());
-  const position = Math.floor((steps - Math.floor(steps)) * POSITIONS) % POSITIONS;
-  putThing(kind + "Step" + position, x, y, z, turn, size);
-}
+/** An animal that has walked this far. Its feet keep time with the ground by themselves (putTame above). */
+export const putWalking = (kind, x, y, z, turn, walked, size = 1) => putThing(kind, x, y, z, turn, size);

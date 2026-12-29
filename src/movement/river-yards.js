@@ -4,6 +4,7 @@
 // - Boats: a hull goes up plank by plank from one flood to the next, and is launched (shipwrights.js).
 // - Timber: logs are sawn into boards, smoothed, stacked and taken away on a donkey (sawyers.js).
 // - Pots: shaped, dried, fired and sold each month, beside a small market. Those and the cut stone: stone-and-clay.js.
+import { drawCat } from "./pets.js";
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
 import { drawScene } from "../art/small-scenes.js";
@@ -136,6 +137,8 @@ function thresh(yard, number, time, now) {
     number,
     { load: "stick", y: top },
   );
+  const [catX, catZ] = at(yard, 0.75, 0.25);
+  drawCat({ x: catX, z: catZ }, number + 8, time);
   put("grainHeap", yard, 0.78, -0.45, { size: 0.45 + done * 0.65 });
   work(yard, 0.75, -1.05, [0, 1], "winnow", number + 1, beat);
   const [heapX, heapZ] = at(yard, 0.78, -0.62);

@@ -14,6 +14,7 @@ import { marchWaits } from "./scene.js";
 import { brotherTakesOver, chiefArrives, somethingIsWrong } from "./talks.js";
 import { meetOnTheRoad } from "../roads/enemies-on-the-road.js";
 import { comeByMineRoad, roadTemptsThem } from "../mines/enemies-by-mine-road.js";
+import { ridersKeepPeace } from "../horses/horses.js";
 import { childAsks, leaderFindsOut, warnPharaoh } from "./warning.js";
 
 const QUIET_START = 8; // seasons at the start of a game
@@ -40,7 +41,8 @@ export function chanceOfMarch() {
       (since(state.easyMark) < 24 ? 0.03 : 0) -
       Math.min(0.02, forts * 0.01) +
       roadTemptsThem() -
-      armyKeepsPeace(),
+      armyKeepsPeace() -
+      ridersKeepPeace(),
   );
 }
 

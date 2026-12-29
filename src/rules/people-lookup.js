@@ -1,4 +1,5 @@
 // Finds a person from their id ("kid2", "noble3", "priest" and so on).
+import { stablePerson } from "../horses/scenes.js";
 import { keeperPerson } from "./books.js";
 import { foremanPerson } from "./city-crews.js";
 import { grownPerson } from "./grown-children.js";
@@ -27,6 +28,9 @@ export function findPerson(who) {
   }
   if (who === "keeper") {
     return keeperPerson();
+  }
+  if (who === "stable") {
+    return stablePerson();
   }
   if (who === "medjay") {
     return medjayPerson();

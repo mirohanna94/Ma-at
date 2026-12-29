@@ -42,10 +42,12 @@ export const waterTop = boatHeight;
 // Somebody who falls leans forwards (`tilt`) or to one side (`roll`), round their feet, or round their hips if `hips` says
 // how high those are.
 const fromFeetToHips = new Vector3();
-function draw(x, y, z, turn, pose, number, child, look, { tilt = 0, roll = 0, hips } = {}) {
+function draw(x, y, z, turn, pose, number, child, look, { tilt = 0, roll = 0, hips, share = 1 } = {}) {
   stamp.position.set(x, y, z);
   stamp.rotation.set(tilt, turn, roll, "YXZ");
-  stamp.scale.setScalar((child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1));
+  stamp.scale.setScalar(
+    (child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1) * share,
+  );
   if (hips !== undefined) {
     fromFeetToHips.copy(pose.hip).multiply(stamp.scale).applyQuaternion(stamp.quaternion);
     stamp.position.set(x, hips, z).sub(fromFeetToHips);
@@ -176,28 +178,46 @@ export function drawWalking(
     look = child ? childLook(number) : workerLook(number),
     group,
     keeps = false,
+    size: share = 1,
   } = {},
 ) {
   if (watchers[number]) {
     watchers[number].job = undefined;
   }
-  if (roomForMore()) {
+  if (roomForMore() && share > 0.03) {
     if (group !== undefined && !keeps) {
       [x, z] = asideOf(number, x, y, z, turn, group);
     }
     isHere(number, x, y, z, turn, group, true);
     const size = child ? CHILD_SIZE : SIZE * look.size;
-    draw(
-      x,
-      y,
-      z,
-      turn,
-      walkPose(walked / (STRIDE * size * stepSize()), amount, load, beat + number),
-      number,
-      child,
-      look,
-    );
+    const pose = walkPose(walked / (STRIDE * size * stepSize()), amount, load, beat + number);
+    draw(x, y, z, turn, pose, number, child, look, { share });
   }
+}
+
+// Somebody who isn't on their feet: in the water, in the air, or on the ground with an animal over them. The place is where
+// their hips are. `pitch` tips them forward onto their face, or back below zero, and `roll` over to a side.
+const HIPS = 0.38;
+const hips = new Vector3();
+export function drawTumbling(
+  [x, y, z],
+  { turn = 0, pitch = 0, roll = 0, size = 1 },
+  job,
+  number,
+  beat,
+  look = workerLook(number),
+) {
+  if (!roomForMore() || size < 0.03) {
+    return;
+  }
+  const scale = SIZE * look.size * size;
+  stamp.rotation.set(pitch, turn, roll, "YXZ");
+  hips.set(0, HIPS * scale, 0).applyEuler(stamp.rotation);
+  stamp.position.set(x, y, z).sub(hips);
+  stamp.scale.setScalar(scale);
+  stamp.updateMatrix();
+  drawPerson(stamp.matrix, jobPose(job, beat), look, 1);
+  stamp.rotation.set(0, 0, 0, "XYZ");
 }
 
 // Back and forth between two places, with a rest at each end. Gives the place, the way ahead and the distance walked.

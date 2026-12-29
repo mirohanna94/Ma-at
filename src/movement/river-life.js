@@ -2,12 +2,15 @@
 // the land. The happier people are, the more of them are out. Nothing here changes the numbers of the game.
 import { animateDailyLife } from "../daily-life/all.js";
 import { inDailyPlace } from "../daily-life/places.js";
+import { animateAttacks } from "./animal-attacks.js";
 import { animateAngryCities } from "./angry-city.js";
 import { animateRaid } from "./city-raid.js";
 import { animateCopperQueues } from "./copper-queue.js";
 import { cityModels } from "../art/city-models.js";
+import { drawSmall } from "../art/small-scenes.js";
 import { finishThings } from "../art/river-life-models.js";
 import { march, marching } from "../invasion/enemies.js";
+import { isCircled } from "../rules/animal-attacks.js";
 import { state } from "../rules/state.js";
 import { rowStoneBoats } from "./boats.js";
 import { animateBoatyard } from "./boatyard.js";
@@ -32,6 +35,7 @@ import { animateSky } from "./sky.js";
 import { animateRoads } from "./road-people.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
+import { animateRiders } from "./riders.js";
 import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
 import { clearTheFields } from "./clearing-up.js";
@@ -39,16 +43,24 @@ import { drawFieldWork } from "./great-fields.js";
 import { startRiverPeople } from "./river-people.js";
 import { startTraffic } from "./river-traffic.js";
 import { animateYards } from "./river-yards.js";
+import { finishWild, startWild } from "../art/wild-models.js";
+import { animateHerds } from "./desert-herds.js";
+import { animatePets } from "./pets.js";
+import { animateTameHerds } from "./tame-herds.js";
+import { animateWaterBeasts } from "./water-beasts.js";
+import { animateWaterBirds } from "./wild-birds.js";
+import { startSteps } from "./wild-steps.js";
 import { animateMourners, memorialStandsOn } from "./mourners.js";
 import { animateWorship } from "./worship.js";
 
-// Nobody works beside a city with an enemy camped outside it, or inside it.
+// Nobody works beside a city with an enemy camped outside it, or inside it, or with lions round its walls.
 const DANGER = 7;
+const WILD = 0.6;
 function dangerousPlaces() {
   // Their fires are seen on the hills a season before they come down.
   const camped = marching() && (march().here || march().at - state.turn <= 1) ? march().city : -1;
   return state.cities.flatMap((city, index) =>
-    city.held || index === camped ? [cityModels[index].x ?? CITY_SPOTS[index].x] : [],
+    city.held || index === camped || isCircled(index) ? [cityModels[index].x ?? CITY_SPOTS[index].x] : [],
   );
 }
 
@@ -67,6 +79,8 @@ export function animateRiverLife(seconds, time) {
   startTraffic();
   startRiverPeople(seconds);
   startFish();
+  startWild();
+  startSteps(seconds);
   animatePapyrus(time);
   animateLinen(time);
   animateCarvers(time);
@@ -110,7 +124,16 @@ export function animateRiverLife(seconds, time) {
   animateWorship(time);
   animateMourners(time);
   animateCopperQueues(time);
+  // As small as everything else outside the cities, and a little bigger than that if nobody stands beside them.
+  drawSmall(() => animateWaterBirds(time), WILD);
+  drawSmall(() => animateWaterBeasts(time), WILD);
+  animateHerds(time);
+  animateTameHerds(time, busy, keptClear);
+  drawSmall(() => animatePets(time));
+  animateAttacks(time);
+  animateRiders(time);
   animateSky(time);
+  finishWild();
   finishFish();
   finishThings();
 }

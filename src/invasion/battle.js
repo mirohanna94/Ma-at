@@ -1,4 +1,6 @@
 // The day that the enemy arrives: the last choice, the battle, and what to do with the ones who gave up.
+import { horsesCaught } from "../horses/horses.js";
+import { horsesTaken } from "../horses/scenes.js";
 import { addBond, addFolk, addTrust } from "../rules/cities.js";
 import { victoryStela } from "../events/victory-stela.js";
 import { callBattle } from "../rules/battle.js";
@@ -174,6 +176,7 @@ function enemyBeaten(self, fallen) {
     state.fac.army.amb = clamp(state.fac.army.amb + 0.12, 0, 1.6);
   }
   endMarch("won");
+  horsesTaken(horsesCaught());
   note(fill("{Foe} were beaten at {city}. ") + capitalDead(dead), "good");
   queueMarch(
     speak("general", "pleased", self ? WON.self : WON.sent, {

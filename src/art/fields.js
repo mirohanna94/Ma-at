@@ -8,6 +8,7 @@ import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
+import { inHippoPool } from "../map/waters.js";
 
 export const grassLooks = [0, 1].map(() =>
   wearDown(material("#5d7a35", { side: DoubleSide }), { strength: 1.3 }),
@@ -75,7 +76,10 @@ export function buildFields() {
                 Math.abs(z - channelOffset(cityIndex, x)) < 0.42,
             )
           )) {
-            cropSpots.push([x + scatter() * 0.2, 0.08, riverZ(x) + side * z, 0.62, scatter() * 3, field]);
+            const spot = [x + scatter() * 0.2, 0.08, riverZ(x) + side * z, 0.62, scatter() * 3, field];
+            if (inHippoPool(spot[0], spot[2]) > 1.25) {
+              cropSpots.push(spot);
+            }
           }
         }
       }

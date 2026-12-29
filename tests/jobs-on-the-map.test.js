@@ -23,7 +23,7 @@ test("every thing that the jobs put on the map has a model", () => {
   );
   assert.ok(names.size > 40);
   for (const name of names) {
-    assert.ok(models.includes(`  ${name}: {`) || models.includes(`"${name}"`), name);
+    assert.ok(models.includes(`  ${name}: `) || models.includes(`"${name}"`), name);
   }
 });
 

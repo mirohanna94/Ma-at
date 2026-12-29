@@ -29,6 +29,17 @@ function shrink(spot) {
   spot.y = land(spot.x, spot.z) + (spot.y - land(x, z)) * frame.size;
   spot.size *= frame.size;
 }
+/** From a place in the scene that is being drawn to the place on the land, and back, and how big things are drawn now. */
+export const onTheLand = ([x, z]) =>
+  frame && frame.x !== undefined
+    ? [frame.toX + (x - frame.x) * frame.size, frame.toZ + (z - frame.z) * frame.size]
+    : [x, z];
+export const inTheScene = ([x, z]) =>
+  frame && frame.x !== undefined
+    ? [frame.x + (x - frame.toX) / frame.size, frame.z + (z - frame.toZ) / frame.size]
+    : [x, z];
+export const sceneSize = () => frame?.size ?? 1;
+
 /** How long people's steps are now. In a scene that shrinks around its middle the way they go shrinks too. */
 export const stepSize = () => (frame && frame.x === undefined ? frame.size : 1);
 

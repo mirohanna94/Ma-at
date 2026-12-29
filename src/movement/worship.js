@@ -11,6 +11,7 @@ import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { quayEdge } from "../map/river-shape.js";
 import { prayingSpot } from "../map/praying-spots.js";
+import { isCircled } from "../rules/animal-attacks.js";
 import { refusesToWork } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
@@ -45,7 +46,7 @@ const known = new Map();
 let knownFor = "";
 
 function familiesAt(city, index, { season, month }) {
-  if (city.dead || city.held || city.stage === 2 || refusesToWork(city)) {
+  if (isCircled(index) || city.dead || city.held || city.stage === 2 || refusesToWork(city)) {
     return 0;
   }
   let families = 2 + Math.floor(landMemory().cities[index].size / 14);

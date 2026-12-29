@@ -150,6 +150,18 @@ were tried, `sorryAt` the turn of the last try, `peace` 1 once it’s over. When
 `king.partner` is 1 for a pharaoh who took the throne from their own wife or husband. A child may have `mother` a name, `adopted`
 (`street`, `city`, `boy`, `husband`) and `toldOfFather` (`truth`, `lie`, `none`).
 
+`horses` is the pharaoh’s stable: `herd` horses that can carry somebody, `young` that can’t yet, `born` the turn they came and
+`slow` the turn they’ll have learned, `riders` soldiers who can ride, `duty` "scout", "border" or "home", `thin` 1 when they went
+hungry this year, `fed` the year in which the keeper last asked about hunger, `asked` 1 once the first ones were offered, and
+`keeper` who looks after them. Missing in older saves.
+
+`beasts` is about animals that attack people: `bold` 0 to 1 how little they fear people, `last` the turn they last gathered, `count`
+the last id, `came[kind]` 1 once somebody has asked for help against that kind, and `sent` how many places soldiers were sent to
+(`turn`, `many`). `near` lists where they are only gathering: `id`, `kind`, `place`, `city`, `since` the turn, `months` so far, `due`
+the month they strike, `told` 1 when somebody has warned the pharaoh, `silent` 1 when somebody chose not to, `kept` 1 when people stay
+away from there. `now` lists where they have come this season: the same, with `turn`, `met` 1 when soldiers or hunters are driving
+them off, and `alone` 1 when nobody was there to stop them. Missing in older saves.
+
 `hippos` is `"gone"` once the pharaoh has had them driven out of the pool at Thebes. Missing while they’re there.
 
 `written` lists the ids of the stories in the `from-writings` files of `src/text/` that have been told, in any reign. Missing in older saves.

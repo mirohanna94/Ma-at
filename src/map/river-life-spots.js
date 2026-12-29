@@ -14,7 +14,7 @@ import { RIVERSIDE_CITIES } from "./sites.js";
 import { DESERT_PLACES, MINE_FAR_WELL, MINE_WELL } from "./desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
 import { fieldEdge, riverHalfWidth } from "./river-shape.js";
-import { isDry } from "./waters.js";
+import { HIPPO_POOL, isDry } from "./waters.js";
 
 export const PLOT_LENGTH = 1.9;
 // How far from the water a strip of black land begins, and how deep it is.
@@ -30,13 +30,14 @@ export const YARD_HALF_DEPTH = 1.6;
 // The three great fields have crops of their own (src/art/fields.js).
 export const inGreatField = (x) => (x > -21 && x < -8.4) || (x > 30.9 && x < 40.1) || (x > 55.1 && x < 64.3);
 
-// Where boats tie up: the cities' docks, the palace and the quays.
+// Where boats tie up: the cities' docks, the palace and the quays. Nobody works in the hippos' pool either.
 const LANDINGS = [
   ...BANK_CITY_SPOTS.map((city) => [city.x, city.s, 1.5]),
   ...Object.values(SITE_SPOTS)
     .filter((site) => site.k.includes("quay"))
     .map((site) => [site.x, site.s, 1.3]),
   [-6.6, -1, 2.6],
+  [HIPPO_POOL.x, HIPPO_POOL.side, HIPPO_POOL.wide + 0.1],
 ];
 export const atLanding = (x, side, room = 0) =>
   LANDINGS.some(([landing, bank, reach]) => bank === side && Math.abs(landing - x) < reach + room);

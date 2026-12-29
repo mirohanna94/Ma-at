@@ -9,6 +9,7 @@ import { animateChannels } from "../art/channels.js";
 import { animateCities } from "../art/city-models.js";
 import { animateGrowingCities } from "../art/great-city.js";
 import { animateLand } from "../art/living-land.js";
+import { startBoats } from "./boats-afloat.js";
 import { startThings } from "../art/river-life-models.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
 import { camera, renderer, stage } from "../art/stage.js";
@@ -38,7 +39,8 @@ export function drawFrame(seconds) {
   animateFlood(seconds, time);
   colourGrass(seconds);
   growCrops(seconds, time);
-  startThings();
+  startBoats();
+  startThings(seconds);
   startCrowd();
   animateWalkers(seconds, time);
   animateHeldPeople(time);

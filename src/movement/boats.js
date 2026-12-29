@@ -7,6 +7,8 @@ import { citySpot, oldCitySpot } from "../art/spots.js";
 import { boatHeight } from "../art/water.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
+import { noteBoat, noteHull } from "./boats-afloat.js";
+import { bargeZ } from "./noticing.js";
 import { createBarge } from "./barge.js";
 import { viewGoal } from "./camera.js";
 import { drawOars } from "./metal-boats.js";
@@ -21,6 +23,7 @@ const STONE_BOAT = 0.26;
 export const STONE_SIZE = 0.61; // so that the crew can still get past it
 // Behind the mast and in front of it, with the rowers on both sides.
 const STONE_ON_DECK = [-0.34, 1.02];
+const BARGE_HULL = [1.7, 0.5]; // half as long and half as wide as it is
 export let barge;
 let riverBoats;
 let boatCargo;
@@ -50,6 +53,13 @@ export function animateRiverBoats(seconds, time) {
       riverZ(userData.x) + ship.d,
     );
     boat.rotation.y = headingOf(ship, way);
+    noteBoat(
+      forStone ? "cedarBoat" : "felucca",
+      boat.position.x,
+      boat.position.z,
+      boat.rotation.y,
+      boat.scale.x,
+    );
     if (boatCargo[index]) {
       // The quarry's stone goes north on cedar boats, which come back for more under sail.
       const north = userData.v < 0;
@@ -70,6 +80,7 @@ export function animateBarge(seconds) {
   const game = state;
   barge.frame(seconds, boatHeight());
   bargeSails(barge.ahead);
+  noteHull(barge.st.x, bargeZ(barge), Math.PI / 2, BARGE_HULL[0], BARGE_HULL[1]);
   const atHome = game.port == null;
   const spot = atHome ? null : game.portOld ? oldCitySpot(game.port) : citySpot(game.port);
   if (barge.placed) {

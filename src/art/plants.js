@@ -16,6 +16,7 @@ import { roadMayPass } from "../map/road-lines.js";
 
 import { lotsOf, sizeNear } from "../map/growing-cities.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
+import { hidesAnAttack } from "../map/attack-fields.js";
 import { byAMemorial } from "../map/memorial-spots.js";
 import { hidesPeoplePraying } from "../map/praying-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
@@ -51,6 +52,8 @@ const hidesOsiris = (x, z) =>
 
 const PALMS = 0.62; // as big as they are next to the houses
 
+export const ROCK_SPOTS = []; // [x, y, z, size, turn], once they have been put on the sand
+
 export function plantPalmsAndReeds() {
   for (let x = -22; x < RIVER_END; x += 0.95) {
     for (const side of [-1, 1]) {
@@ -79,6 +82,7 @@ export function plantPalmsAndReeds() {
             !beforeThePalace(x, z) &&
             isDry(x, z, 0.25) &&
             !hidesAStatue(x, z) &&
+            !hidesAnAttack(x, Math.sign(z - riverZ(x))) &&
             !hidesOsiris(x, z) &&
             !hidesPrayers(x, z) &&
             // Room for the way down to each city's dock.
@@ -131,6 +135,7 @@ export function plantPalmsAndReeds() {
         tuftSpots[i % 3].push(spot);
       }
     }
+    ROCK_SPOTS.push(...tuftSpots.flat());
     ["rockA", "rockB", "rockC"].forEach((item, index) =>
       addCopies(
         models[item],
