@@ -16,6 +16,7 @@ import { cone, dome } from "./round-shapes.js";
 import { oar } from "./sailing-boats.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
+import { YARD_BUILDERS } from "./yard-models.js";
 
 const WOOD = "#7a4a26";
 const PALE_WOOD = "#b98a55";
@@ -57,6 +58,7 @@ const BUILDERS = {
   ...ANGRY_CITY_MODELS,
   ...JOB_MODELS,
   ...GUILD_MODELS,
+  ...YARD_BUILDERS,
   // What flies up when a tool lands (src/movement/strokes.js).
   earthPiece: { parts: () => [box(0.034, 0.026, 0.03, BLACK_LAND)], flat: true },
   stonePiece: { parts: () => [box(0.026, 0.02, 0.03, "#e6d3aa")], flat: true },

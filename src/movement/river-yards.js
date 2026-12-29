@@ -2,7 +2,7 @@
 // - Bricks: moulded from the mud of the flood, built into a storeroom while the seed grows, filled in the harvest.
 // - Stone: hauled down to the water on a sledge in the flood, when there is nothing to do in the fields.
 // - Boats: a hull goes up plank by plank from one flood to the next.
-// - Pots: made, fired, stood out to dry and fetched away each month, beside a small market.
+// - Pots: shaped, dried, fired and sold each month, beside a small market. Those and the cut stone: stone-and-clay.js.
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
 import { putThing } from "../art/river-life-models.js";
@@ -16,6 +16,7 @@ import { landMemory } from "../rules/land.js";
 import { settlements } from "../rules/settlements.js";
 import { workAt, workDone } from "./river-clock.js";
 import { drawAtWork, drawCarrier, drawWalking, peopleShow, waterTop } from "./river-people.js";
+import { cutStone, makePots } from "./stone-and-clay.js";
 
 const BRICKS_A_MONTH = 20;
 
@@ -214,21 +215,6 @@ function haulStone(yard, number, time, now) {
   }
 }
 
-// The rest of the year the masons dress the next year's blocks.
-function dressStone(yard, number, time, now) {
-  const beat = time * 3 + number;
-  const done = 1 + Math.floor(workDone(now, 60) * 2) + (now.season === 2 ? 2 : 0);
-  for (let i = 0; i < done; i++) {
-    put("carvedBlock", yard, -0.72 + (i % 2) * 0.05, 0.3 + i * 0.36);
-  }
-  for (let i = 0; i < 2; i++) {
-    work(yard, 0.05 + i * 0.05, -0.7 + i * 1.15, [1, 0], "chisel", number + i * 2, beat + i * 3);
-    work(yard, 0.85, -0.7 + i * 1.15, [-1, 0], "maul", number + i * 2 + 1, beat + i * 3 + 2);
-  }
-  put("sledge", yard, -0.6, -0.8, { turn: 1.2, size: 0.9 });
-  drawCarrier(at(yard, 0.4, 1.2), at(yard, -0.4, 0.1), number + 5, time, "basket");
-}
-
 const WOODWORK = { of: "wood" };
 const HULLS = ["keel", "ribs", "ribs", "hull"];
 
@@ -255,59 +241,22 @@ function buildBoat(yard, number, time, now) {
 
 function potsAndMarket(yard, number, time, now) {
   const beat = time * 3 + number;
-  put("kiln", yard, 0.7, 0.95, { turn: yard.side > 0 ? Math.PI : 0 });
-  const [kilnX, kilnZ] = at(yard, 0.7, 0.95);
-  for (let i = 0; i < 4; i++) {
-    const rise = (time * 0.14 + i / 4 + yard.chance) % 1;
-    const swell = (0.35 + rise * 1.3) * (rise > 0.7 ? (1 - rise) / 0.3 : 1);
-    putThing(
-      "smoke",
-      kilnX + rise * 0.45,
-      groundHeight(kilnX, kilnZ) + 0.5 + rise * 1.2,
-      kilnZ,
-      i,
-      Math.max(0.01, swell),
-    );
-  }
-  const made = Math.min(18, 2 + now.age / 4.5);
-  for (let i = 0; i < Math.floor(made); i++) {
-    put("pot", yard, -0.8 + (i % 6) * 0.17, 0.72 + Math.floor(i / 6) * 0.2, {
-      size: 0.9 + unevenness(i, 4) * 0.25,
-    });
-  }
-  work(yard, 0.32, 0.42, [-0.3, -1], "mould", number, beat);
-  drawCarrier(at(yard, 0.35, 0.62), at(yard, -0.4, 0.5), number + 1, time, "basket", { speed: 0.36 });
+  makePots(yard, number + 6, time, now);
   // Two people sell from mats at the roadside, and others come and go.
-  put("marketMat", yard, -0.5, -0.75, { turn: 0.1 });
-  put("marketMat", yard, 0.45, -0.7, { turn: -0.15 });
-  work(yard, -0.5, -0.42, [0, -1], "sit", number + 2, beat);
-  work(yard, 0.45, -0.38, [0, -1], "sit", number + 3, beat + 2);
-  drawCarrier(at(yard, -1, -1.5), at(yard, -0.55, -1.1), number + 4, time, undefined, {
-    speed: 0.4,
-    rest: 6,
-  });
-  drawCarrier(at(yard, 1.1, -1.5), at(yard, 0.35, -1.08), number + 5, time, undefined, {
+  put("marketMat", yard, 0.12, -0.75, { turn: 0.1 });
+  put("marketMat", yard, 0.78, -0.7, { turn: -0.15 });
+  work(yard, 0.12, -0.42, [0, -1], "sit", number + 2, beat);
+  work(yard, 0.78, -0.38, [0, -1], "sit", number + 3, beat + 2);
+  drawCarrier(at(yard, 1.1, -1.5), at(yard, 0.5, -1.08), number + 5, time, undefined, {
     speed: 0.4,
     rest: 7,
   });
-  const round = time * 1.3 + number;
-  const [childX, childZ] = at(yard, Math.cos(round) * 0.35, -0.1 + Math.sin(round) * 0.2);
-  drawWalking(
-    childX,
-    childZ,
-    Math.atan2(-Math.sin(round), yard.side * Math.cos(round) * 0.6),
-    round * 0.35,
-    number + 6,
-    {
-      child: true,
-    },
-  );
 }
 
 const SEASON_WORK = {
   bricks: [makeBricks, buildStoreroom, thresh],
-  stone: [haulStone, dressStone, dressStone],
-  masons: [dressStone, dressStone, dressStone],
+  stone: [haulStone, cutStone, cutStone],
+  masons: [cutStone, cutStone, cutStone],
   boats: [buildBoat, buildBoat, buildBoat],
   pots: [potsAndMarket, potsAndMarket, potsAndMarket],
 };

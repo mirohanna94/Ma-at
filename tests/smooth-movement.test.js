@@ -19,7 +19,7 @@ const FASTEST = 9; // metres a second
 const MOST_TURN = 45; // degrees from one picture to the next
 const OWN_PACE = { drill: 1, throwMud: 1.5 };
 const JOBS = (
-  "hoe maul chop chisel sickle pick guard grind sit sitFolded refuse speak throwMud wash mould winnow shaduf " +
+  "hoe maul chop chisel dress sickle pick guard grind sit sitFolded refuse speak throwMud wash mould winnow shaduf " +
   "cast write talk watch wave draw plead protest drill offerPlate offerMirror"
 ).split(" ");
 

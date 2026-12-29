@@ -15,6 +15,7 @@ const LANDS = {
   maul: { at: 0.78, reach: [0, 0.22, 0.44], of: "stone" },
   chop: { at: 0.78, reach: [-0.16, 0.28, 0.42], of: "wood" },
   chisel: { at: 0.78, pace: 1.7, reach: [0, 0.2, 0.26], of: "stone" },
+  dress: { at: 0.78, pace: 1.7, reach: [0, 0.2, 0.26], of: "stone" },
   sickle: { at: 0.05, reach: [-0.08, 0.14, 0.42], of: "straw" },
   winnow: { at: 0.2, reach: [0, 0.72, 0.3], of: "grain" },
   wash: { at: 0.78, pace: 1.2, reach: [0, 0.08, 0.34], of: "water" },

@@ -233,7 +233,18 @@ const jobs = {
     // Every so often the stone is done. It slides away, and the next rough one takes its place.
     const share = (((time / STONE_LASTS) % 1) + 1) % 1;
     const next = clamp((share - 1 + STONE_CHANGES) / STONE_CHANGES, 0, 1);
-    const down = strike(time * 1.7) * (1 - smooth(next * 8) * (1 - smooth(next * 8 - 7)));
+    jobs.dress(time, 1 - smooth(next * 8) * (1 - smooth(next * 8 - 7)));
+    const away = smooth(next * 2);
+    if (next < 0.5) {
+      hold("workedStone", away * 0.42, 0, 0.33).size = lerp(ROUGH, DRESSED, share) * (1 - away * 0.99);
+    } else {
+      const here = smooth(next * 2 - 1);
+      hold("workedStone", (here - 1) * 0.42, 0, 0.33).size = ROUGH * Math.max(0.01, here);
+    }
+  },
+  // Cuts a block that stands there by itself (src/movement/stone-and-clay.js).
+  dress(time, amount = 1) {
+    const down = strike(time * 1.7) * amount;
     kneel();
     pose.bend = 0.3 + down * 0.06;
     pose.twist = lerp(0.12, -0.04, down);
@@ -242,13 +253,6 @@ const jobs = {
     hold("chisel", -0.01, 0.27, 0.21, 0, -0.75, 0.66, -1);
     handB.set(lerp(0.11, 0.03, down), lerp(0.45, 0.375, down), lerp(0.08, 0.13, down));
     hold("mallet", handB.x, handB.y, handB.z, -0.45, lerp(0.8, -0.05, down), lerp(0.3, 0.35, down));
-    const away = smooth(next * 2);
-    if (next < 0.5) {
-      hold("workedStone", away * 0.42, 0, 0.33).size = lerp(ROUGH, DRESSED, share) * (1 - away * 0.99);
-    } else {
-      const here = smooth(next * 2 - 1);
-      hold("workedStone", (here - 1) * 0.42, 0, 0.33).size = ROUGH * Math.max(0.01, here);
-    }
   },
   sickle(time) {
     const cut = (1 + Math.sin(time)) / 2;
@@ -402,6 +406,28 @@ const jobs = {
     pose.nod = -0.12;
     handA.set(-0.07, lerp(0.2, 0.07, press), 0.25);
     handB.set(0.07, lerp(0.2, 0.07, press), 0.25);
+  },
+  // Shapes a pot on the wheel in front of them. `time` is how far it has grown, from 0 to 100, so the hands rise with it.
+  throwPot(time) {
+    const grown = clamp(time / 100, 0, 1);
+    const stroke = (1 + Math.sin(time * 0.3)) / 2;
+    const high = 0.12 + lerp(0.03, 0.13, grown) * lerp(0.45, 1, stroke);
+    kneel();
+    pose.bend = lerp(0.6, 0.45, grown);
+    pose.nod = -0.02;
+    handA.set(lerp(-0.095, -0.07, grown), high, 0.27);
+    handB.set(lerp(0.095, 0.07, grown), high, 0.27);
+  },
+  // Lifts one end of something heavy. `time` is how high it is, in hundredths.
+  lift(time) {
+    const high = clamp(time / 100, 0, 0.6);
+    pose.fists = true;
+    brace(0.08);
+    pose.hip.y = lerp(0.3, 0.375, Math.min(1, high * 3));
+    pose.bend = lerp(0.8, 0.15, Math.min(1, high * 3));
+    pose.nod = -0.1;
+    handA.set(-0.12, high + 0.05, 0.2);
+    handB.set(0.12, high + 0.05, 0.2);
   },
   // Throws grain up, so that the wind takes the chaff.
   winnow(time) {
@@ -592,6 +618,11 @@ export function walkPose(phase, amount, tool, time = 0, running = false) {
     pose.nod = -0.35;
     handA.set(-0.05, 0.5, 0.2);
     handB.set(0.04, 0.44, 0.13);
+  } else if (tool === "inHands") {
+    // Holds something in front of them with both hands.
+    pose.bend = 0.06;
+    handA.set(-0.075, 0.44, 0.19);
+    handB.set(0.075, 0.44, 0.19);
   } else if (tool === "stick") {
     handB.set(0.15, 0.47, 0.13 + Math.sin(phase) * 0.03);
     hold("stick", 0.15, 0.4, handB.z - 0.014, 0, 1, 0.2);

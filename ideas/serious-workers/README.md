@@ -64,9 +64,21 @@ jobs.
 - **Woods:** a tree comes down each month and leaves a stump, and chips pile up under the next one.
 - **Papyrus, flax and canal reeds** tip over one clump at a time.
 - **Quarry and masons:** the block gets smaller, slides away, and a rough one takes its place.
+- **Stonecutters' yards:** a rough block comes in on a sledge, nine lumps are knocked off it one by one, a child carries them
+  to a heap, and the smooth block goes across to the stack.
+- **Potters:** clay grows into a pot on the wheel, a child sets it out to dry, and it goes from dark to pale. The kiln is
+  filled, lit and emptied, and somebody buys the red pots and packs them on a donkey.
 - **Every stroke:** earth, chips, straw, water or sparks fly up where the tool lands.
 
 None of this changes the numbers of the game.
+
+Yousef then asked whether the other jobs go this deep (2026-12-29). Going through all of them gave three groups:
+
+- **The whole story:** wheat, woods, canals, the quarry's great stone, vines, papyrus, linen, bricks, the old temple being
+  pulled down, and now the stonecutters and the potters.
+- **Half a story:** the mine, copper, the bakery, building sites, statue carvers, metal shops, and boats, which jump from one
+  stage to the next.
+- **Mostly just moving:** wall painters, physicians, the keepers of the dead and parts of the training ground.
 
 ## Code
 
@@ -81,6 +93,7 @@ The tools are simple shapes made in code.
 - `src/movement/people.js`: who stands where
 - `src/movement/great-fields.js`: which plant each person works at, and the stubble, sheaves and furrows
 - `src/movement/clearing-up.js`: the gleaners and the goats
+- `src/movement/stone-and-clay.js` and `yard-months.js`: the stonecutters and the potter, and what happens when
 - `src/movement/strokes.js`: when a tool lands, what flies up, and how a cut plant falls
 
 ## Judging movement
