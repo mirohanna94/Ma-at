@@ -10,6 +10,7 @@ import {
   Object3D,
 } from "three";
 import { TAU } from "../lib/maths.js";
+import { fitScene } from "./small-scenes.js";
 import { world } from "./stage.js";
 
 const WHITE = [0.95, 0.98, 0.95];
@@ -144,8 +145,9 @@ export function putSplash(kind, x, y, z, [wide, high, deep], seen) {
   if (mesh.count === ROOM[kind] || seen <= 0.004) {
     return;
   }
-  place.position.set(x, y, z);
-  place.scale.set(wide, high, deep);
+  const spot = fitScene({ x, y, z, size: 1 });
+  place.position.set(spot.x, spot.y, spot.z);
+  place.scale.set(wide * spot.size, high * spot.size, deep * spot.size);
   place.updateMatrix();
   strengths.array[mesh.count] = seen;
   mesh.setMatrixAt(mesh.count++, place.matrix);

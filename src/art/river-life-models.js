@@ -4,7 +4,7 @@ import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
-import { fitScene, stepSize } from "./small-scenes.js";
+import { fitScene, inOpenCity, stepSize } from "./small-scenes.js";
 import { canalIsDug } from "./canals.js";
 import { cityCovers } from "./great-city.js";
 import { GUILD_MODELS } from "./guild-models.js";
@@ -525,7 +525,7 @@ export function finishThings() {
 // Size is one number, or how long, how high and how wide.
 export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) {
   const spot = fitScene({ x, y, z, size: 1 });
-  if (cityCovers(spot.x, spot.z) || canalIsDug(spot.x, spot.z, 0.25)) {
+  if ((cityCovers(spot.x, spot.z) && !inOpenCity()) || canalIsDug(spot.x, spot.z, 0.25)) {
     return; // the city has been built over the place
   }
   put(name, spot, turn, size, tilt, lean);

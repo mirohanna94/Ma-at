@@ -3,7 +3,9 @@
 // all go back to work until the next month. What happens is in boat-fight-script.js, second by second.
 import { Vector3 } from "three";
 import { cityModels } from "../art/city-models.js";
+import { cityCovers } from "../art/great-city.js";
 import { putThing } from "../art/river-life-models.js";
+import { drawScene } from "../art/small-scenes.js";
 import { waterSurface } from "../art/water.js";
 import { clamp, TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
@@ -38,7 +40,8 @@ import { ARRIVES } from "./goods-boat.js";
 import { treesBefore, treesNear } from "./places.js";
 
 // Clear of the dock, and of the fishermen, who drift up and down beside their own place on the bank.
-const PLACES = [-3.3, 3.9, -4.4, 5, -5.5, 6.1, -2.8];
+const PLACES = [-3.3, 3.9, -4.4, 5, -5.5, 6.1, -2.8, -6.6, 7.2, -7.7, 8.3, -8.8, 9.4];
+const FROM_THE_HOUSES = 0.1;
 const ROOM = 2.9;
 const HALF_AS_LONG = 1.5;
 const FROM_A_CITY = 2.6;
@@ -66,6 +69,7 @@ export function boatFightAt(index) {
       const hidden = treesBefore({ ...place, halfWide: 1.4, halfDeep: 0.3 }, treesNear(place.x, place.z));
       return { ...place, hidden };
     })
+    .filter(({ x: placeX, z: placeZ }) => !cityCovers(placeX, placeZ, FROM_THE_HOUSES))
     .sort((one, other) => one.hidden - other.hidden);
   known.set(index, { key, place: places[0] ?? null });
   clearBerths(name);
@@ -283,7 +287,7 @@ function drawRope(from, to) {
   putThing("thinRope", from.x, from.y, from.z, Math.atan2(-way.z, way.x), [long, 1, 1], 0, Math.asin(way.y));
 }
 
-function drawScene(scene, water, second) {
+function drawFight(scene, water, second) {
   for (const boat of scene.boats) {
     putThing("canoe", boat.x, boat.y, boat.z, Math.PI / 2, CANOE, -boat.mirror * boat.nose, boat.side);
   }
@@ -307,5 +311,5 @@ export function animateBoatFight(index, time) {
   const fight = fightOf(index, place, time);
   const { seconds } = fight;
   sceneAt(fight.scene, seconds);
-  drawScene(fight.scene, fight.water, seconds);
+  drawScene(place, () => drawFight(fight.scene, fight.water, seconds));
 }

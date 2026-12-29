@@ -1,6 +1,7 @@
 // People who sit together on a mat with bread, onions and a jar of beer, and those who walk about, talk and laugh.
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
+import { drawScene } from "../art/small-scenes.js";
 import { clamp } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { state } from "../rules/state.js";
@@ -58,16 +59,17 @@ export function mealAt(place, number, time, people = SEATS.length) {
 }
 
 export function animateMeals(index, time, number, keptClear, many) {
-  const { x, z } = cityModels[index];
   const near = [
-    { x: x - 2.4, z: z + 2.8 },
-    { x: x + 3.2, z: z + 2.2 },
-    { x: x - 3.4, z: z + 1 },
+    { x: -2.4, z: 1.4 },
+    { x: 3.2, z: 1 },
+    { x: -3.4, z: -1 },
   ];
   for (let i = 0; i < many; i++) {
     const place = placeFor("meal" + i + ".", index, [SIZE], near[i], keptClear);
     if (place) {
-      mealAt(place, number + i * 6, time + i * 11, state.hungryYear ? 2 : SEATS.length);
+      drawScene(place, () =>
+        mealAt(place, number + i * 6, time + i * 11, state.hungryYear ? 2 : SEATS.length),
+      );
     }
   }
 }

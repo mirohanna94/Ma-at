@@ -1,7 +1,10 @@
 // Where there's room outside a city for a market, a meal or a game. Cities grow and build, so the room is looked for on the
 // land as it is now, once a season, and a place is kept for as long as nothing else needs the ground.
 import { cityModels } from "../art/city-models.js";
+import { cityCovers } from "../art/great-city.js";
 import { standingMarks } from "../art/land-marks.js";
+import { COUNTRY } from "../art/small-scenes.js";
+import { cityPlans } from "../map/growing-cities.js";
 import { wildThings } from "../map/wild-things.js";
 import { GIZA_SHIFT, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
 import { freeLand, reservedAround, THEBAN_TEMPLE } from "../map/land-spots.js";
@@ -17,7 +20,9 @@ import { roadZ } from "../movement/road.js";
 import { campsNow } from "../movement/soldiers-camps.js";
 import { alsoStands, blockedAround } from "../movement/town-ways.js";
 
-const FURTHEST = { x: 8.4, back: 3.6, front: 6.4 };
+// On both sides of the city, between the river and the desert behind it.
+const FURTHEST = { x: 3, back: 4.5, front: 4.5 };
+const FROM_THE_HOUSES = 0.06; // the city grows a little in a season
 const STEP = 0.35;
 const BETWEEN = 0.45; // points that are tried on the ground
 const OFF_THE_FIELDS = 0.12;
@@ -27,8 +32,6 @@ const ABOVE_THE_WATER = 0.055;
 // How much further away a place may be if that keeps the road, or somebody's yard, as it is.
 const A_DETOUR = 6;
 const FOR_A_YARD = 2;
-// Behind the walls nobody would see it.
-const isHidden = (dx, dz) => dz < 1 && Math.abs(dx) < 2.6;
 const BEHIND = -1.2;
 const FOR_BEING_SEEN = 2.5;
 // The trees on the side of the viewer would cover it.
@@ -70,7 +73,16 @@ export function startLooking() {
 }
 export const mayLook = () => performance.now() - lookedSince < MOST_LOOKING;
 
-const found = new Map(); // name → { x, z, halfWide, halfDeep, turn }
+const found = new Map(); // name → { x, z, halfWide, halfDeep, turn, size, scene }
+const PART = 5.6;
+const onTheGround = (size) => ({
+  size,
+  halfWide: size.halfWide * COUNTRY,
+  halfDeep: size.halfDeep * COUNTRY,
+});
+// The middle of the city as it is now, or of one that hasn't grown over the land.
+export const middleOf = (index) =>
+  cityPlans[index] && !state.cities[index].at ? cityPlans[index].middle : cityModels[index];
 
 const overlaps = (one, other, room = 0.15) =>
   Math.abs(one.x - other.x) < one.halfWide + other.halfWide + room &&
@@ -102,6 +114,13 @@ function isFree(spot, index, belongs, blocked, keptClear) {
       return false;
     }
   }
+  for (const px of [x - halfWide, x, x + halfWide]) {
+    for (const pz of [z - halfDeep, z, z + halfDeep]) {
+      if (cityCovers(px, pz, FROM_THE_HOUSES)) {
+        return false;
+      }
+    }
+  }
   if (
     onABuilding(spot) ||
     (belongs.keepsSites && !freeLand(x, z, halfWide, halfDeep, belongs.own)) ||
@@ -129,24 +148,32 @@ function isFree(spot, index, belongs, blocked, keptClear) {
   return true;
 }
 
-// The nearest place to `from` that is large enough, or null. `sizes` are tried in turn.
+// The place nearest to the houses that is large enough, or null. `sizes` are tried in turn, and `from` says on which side it
+// would rather be. Everything in it is drawn as small as people are out in the country, around its middle (drawScene in
+// src/art/small-scenes.js), so `sizes` and what comes back say how much room there is at the size of the scene.
 export function placeFor(what, index, sizes, from, keptClear) {
   const name = what + index;
   const last = found.get(name);
   if (last?.turn === state.turn && last.at === state.cities[index].at) {
-    return last.nowhere ? null : last;
+    return last.nowhere ? null : last.scene;
   }
   if (!mayLook()) {
-    return last && !last.nowhere && last.at === state.cities[index].at ? last : null;
+    return last && !last.nowhere && last.at === state.cities[index].at ? last.scene : null;
   }
-  const { x, z } = cityModels[index];
+  const { x, z } = middleOf(index);
   const side = z > riverZ(x) ? 1 : -1;
   const belongs = kept(index);
   const trees = treesNear(x, z);
   belongs.own = reservedAround(x, z);
   alsoStands(name, null);
-  const parts = [-5.6, 0, 5.6].map((dx) => blockedAround({ x: x + dx, z: z + 1.4 }));
-  const blocked = (px, pz) => parts[Math.max(0, Math.min(2, Math.round((px - x) / 5.6) + 1))](px, pz);
+  const parts = new Map();
+  const blocked = (px, pz) => {
+    const part = Math.round((px - x) / PART);
+    if (!parts.has(part)) {
+      parts.set(part, blockedAround({ x: x + part * PART, z }));
+    }
+    return parts.get(part)(px, pz);
+  };
   const stamp = { name, turn: state.turn, at: state.cities[index].at };
   let place = null;
   if (last && !last.nowhere && last.at === stamp.at && isFree(last, index, belongs, blocked, keptClear)) {
@@ -160,12 +187,13 @@ export function placeFor(what, index, sizes, from, keptClear) {
   for (const { size, keepsSites, mostTrees } of place ? [] : tries) {
     belongs.keepsSites = keepsSites;
     const spots = [];
-    for (let dx = -FURTHEST.x; dx <= FURTHEST.x; dx += STEP) {
+    const reach = (cityPlans[index]?.middle.reach ?? 0) + FURTHEST.x;
+    for (let dx = -reach; dx <= reach; dx += STEP) {
       for (let dz = -FURTHEST.back; dz <= FURTHEST.front; dz += STEP) {
-        if (isHidden(dx, dz)) {
+        if (cityCovers(x + dx, z + dz, FROM_THE_HOUSES)) {
           continue;
         }
-        const spot = { ...size, ...stamp, x: x + dx, z: z + dz };
+        const spot = { ...onTheGround(size), ...stamp, x: x + dx, z: z + dz };
         const onTheRoad =
           Math.abs(spot.z - roadZ(spot.x, side)) < size.halfDeep + FROM_THE_ROAD ? A_DETOUR : 0;
         const inAYard = [...YARDS, ...PASTURES].some((yard) =>
@@ -176,7 +204,7 @@ export function placeFor(what, index, sizes, from, keptClear) {
           continue;
         }
         spot.far =
-          Math.hypot(spot.x - from.x, spot.z - from.z) +
+          Math.hypot(spot.x - x - from.x, spot.z - z - from.z) +
           onTheRoad +
           (inAYard ? FOR_A_YARD : 0) +
           (dz < BEHIND ? FOR_BEING_SEEN : 0) +
@@ -191,10 +219,14 @@ export function placeFor(what, index, sizes, from, keptClear) {
     }
   }
   found.set(name, place ?? { ...stamp, nowhere: true, x: 1e6, z: 1e6, halfWide: 0, halfDeep: 0 });
-  if (place) {
-    alsoStands(name, place);
+  if (!place) {
+    return null;
   }
-  return place;
+  alsoStands(name, place);
+  const { x: placeX, z: placeZ, size } = place;
+  const theSame = last?.scene?.x === placeX && last.scene.z === placeZ && last.size === size;
+  place.scene = theSame ? last.scene : { ...size, x: placeX, z: placeZ };
+  return place.scene;
 }
 
 // Lets go of the places that nobody has asked for since the last season.

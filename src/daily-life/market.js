@@ -2,7 +2,9 @@
 // houses with grain to pay for what they need. They argue about the price, agree, laugh, and carry it home. Somebody weighs
 // copper against stones. Porters bring baskets up from the boat (goods-boat.js), or from the villages.
 import { cityModels } from "../art/city-models.js";
+import { cityCovers } from "../art/great-city.js";
 import { putThing } from "../art/river-life-models.js";
+import { COUNTRY, drawScene } from "../art/small-scenes.js";
 import { clamp } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { landMemory } from "../rules/land.js";
@@ -10,9 +12,9 @@ import { state } from "../rules/state.js";
 import { manLook, townLook, womanLook, workerLook } from "../movement/looks.js";
 import { HAGGLE_ROUND, PICKED_UP_AT, PUT_DOWN_AT, WEIGHED_AT } from "../movement/poses.js";
 import { drawAtWork, drawWalking, peopleShow, standingHeight } from "../movement/river-people.js";
-import { blockedAround, doorsNear, takenNear, visitNow, wayBetween } from "../movement/town-ways.js";
-import { quayOf, REACH, turnsSlowly } from "./goods-boat.js";
-import { mayLook, placeFor } from "./places.js";
+import { blockedAround, takenNear, visitNow, wayBetween } from "../movement/town-ways.js";
+import { REACH, turnsSlowly } from "./goods-boat.js";
+import { mayLook, middleOf, placeFor } from "./places.js";
 
 const PACE = 0.42;
 const STAY = 40; // seconds
@@ -50,38 +52,51 @@ export function marketSize(index) {
 }
 
 export function marketPlace(index, keptClear) {
-  const { x, z } = cityModels[index];
   const sizes = [...(marketSize(index) > 4 ? [WIDE] : []), NARROW, ONE_ROW, SMALL];
-  // As near to the gate as there's room, towards the water.
-  return placeFor("market", index, sizes, { x: x + 1.2, z: z + 3 }, keptClear);
+  return placeFor("market", index, sizes, { x: 1.2, z: 1 }, keptClear);
 }
 
-const middleOf = (place, { col, row }) => [
+const matOf = (place, { col, row }) => [
   place.x - place.halfWide + 0.47 + col * APART + (row ? 0.1 : 0),
   place.z + (place.rows === 1 ? 0.08 : -0.42 + row * 0.8),
 ];
 const storeOf = (place) => [place.x + place.halfWide - 0.24, place.z + 0.05];
+
+// They come out from between the houses, and go back in there with what they bought.
+const COME_FROM = 6.5;
+function waysIn(index, place) {
+  const { x, z } = middleOf(index);
+  const straight = Math.atan2(x - place.x, z - place.z);
+  return Array.from({ length: 8 }, (_, i) => {
+    const turn = straight + (i - 3.5) * 0.14;
+    const far = COME_FROM + unevenness(i, index) * 2;
+    return { x: place.x + Math.sin(turn) * far, z: place.z + Math.cos(turn) * far };
+  });
+}
 
 // Everybody's way from their door, looked for one after the other.
 function waysAt(index, place, pitches) {
   const key = [index, state.turn, pitches.length, place.x, place.z, takenNear(place)].join();
   let ways = known.get(index);
   if (ways?.key !== key) {
-    const land = blockedAround(place, ["market" + index]);
-    const mats = pitches.map((pitch) => middleOf(place, pitch));
+    const around = blockedAround(place, ["market" + index]);
+    // Among the houses people find their own way, and nobody sees them there.
+    const land = (x, z) => {
+      const spot = [place.x + (x - place.x) * COUNTRY, place.z + (z - place.z) * COUNTRY];
+      return !cityCovers(...spot) && around(...spot);
+    };
+    const mats = pitches.map((pitch) => matOf(place, pitch));
     const blocked = (x, z) =>
       land(x, z) ||
       mats.some(([matX, matZ]) => x > matX - 0.5 && x < matX + 0.22 && Math.abs(z - matZ) < 0.24);
-    const doors = doorsNear(place).filter((door) => door.far > 1.6 && !blocked(door.x, door.z));
-    const { x: cityX, z: cityZ } = cityModels[index];
-    doors.push({ x: cityX + 0.1, z: cityZ + 1.45 }, { x: cityX - 0.15, z: cityZ + 1.45 });
-    ways = { key, blocked, doors, customers: pitches.map(() => undefined), porters: undefined };
+    const doors = waysIn(index, place).filter((door) => !blocked(door.x, door.z));
+    ways = { key, place, blocked, doors, customers: pitches.map(() => undefined), porters: undefined };
     known.set(index, ways);
   }
   const { blocked, doors, customers } = ways;
   for (const [i, pitch] of pitches.entries()) {
     if (customers[i] === undefined && mayLook()) {
-      const [matX, matZ] = middleOf(place, pitch);
+      const [matX, matZ] = matOf(place, pitch);
       customers[i] = null;
       for (let tries = 0; tries < 2 && !customers[i]; tries++) {
         const door = doors[(i * 2 + tries * 3) % doors.length];
@@ -91,16 +106,11 @@ function waysAt(index, place, pitches) {
     }
   }
   if (ways.porters === undefined && mayLook()) {
-    const { pile, dry, side } = quayOf(index);
     const store = storeOf(place);
-    const from = [pile.x - 0.76, pile.z + side * 0.12];
-    const near = Math.hypot(from[0] - store[0], from[1] - store[1]) < 11;
-    const fromTheBoat = dry && near ? wayBetween(from, store, blocked) : null;
     // How far behind that the first row of goods lies.
     ways.store = { x: store[0], z: store[1], first: place.rows === 1 ? -0.27 : -0.51 };
     const door = doors.at(-3) ?? doors[0];
-    ways.fromTheBoat = !!fromTheBoat;
-    ways.porters = fromTheBoat ?? wayBetween([door.x, door.z], store, blocked);
+    ways.porters = wayBetween([door.x, door.z], store, blocked);
   }
   return ways;
 }
@@ -152,7 +162,7 @@ function scales(x, z, turn, share) {
 }
 
 function pitchAt(place, pitch, way, number, time) {
-  const [x, z] = middleOf(place, pitch);
+  const [x, z] = matOf(place, pitch);
   const ground = (px, pz) => standingHeight(px, pz) - 0.02;
   const y = ground(x, z);
   const beat = time * BEATS + number * 17.3; // no two pitches in step
@@ -265,7 +275,7 @@ function pitchAt(place, pitch, way, number, time) {
 // The porters' way to the market, and where they put things down there. Null while nobody has looked for it.
 export function marketWay(index) {
   const ways = known.get(index);
-  return ways?.porters ? { way: ways.porters, store: ways.store, fromTheBoat: ways.fromTheBoat } : null;
+  return ways?.porters ? { way: ways.porters, store: ways.store, place: ways.place } : null;
 }
 
 export function animateMarket(index, time, number, keptClear) {
@@ -283,12 +293,13 @@ export function animateMarket(index, time, number, keptClear) {
   if (!shows) {
     return place;
   }
-  pitches.forEach((pitch, i) => {
+  const drawPitch = (pitch, i) => {
     const way = ways.customers[i];
     const round = way ? (way.length / PACE) * 2 + STAY + HOME : 1;
     // Most of them are already there when the map opens.
     const start = way ? way.length / PACE + STAY * unevenness(number, i) * 0.8 : 0;
     pitchAt(place, pitch, way, number + i * 2, time + (start % round));
-  });
+  };
+  drawScene(place, () => pitches.forEach(drawPitch));
   return place;
 }

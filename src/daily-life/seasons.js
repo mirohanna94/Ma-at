@@ -3,7 +3,10 @@
 // music and dancing for Renenutet, the snake goddess who gave the corn.
 import { groundHeight } from "../art/ground.js";
 import { cityModels } from "../art/city-models.js";
+import { cityCovers } from "../art/great-city.js";
 import { putThing } from "../art/river-life-models.js";
+import { drawScene } from "../art/small-scenes.js";
+import { beating, putWild } from "../art/wild-models.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
@@ -22,24 +25,33 @@ const [FLOOD, SOWING] = [0, 1];
 const SQUARE = { halfWide: 1.12, halfDeep: 0.85 };
 // The open ground for games and dancing.
 function squareOf(index, keptClear) {
-  const { x, z } = cityModels[index];
-  return placeFor("square", index, [SQUARE], { x: x - 3, z: z + 3 }, keptClear);
+  return placeFor("square", index, [SQUARE], { x: -3, z: 1 }, keptClear);
 }
 
 // ---- The sowing ----
 
 const FLOCK = 9;
 const SCARE = 26; // seconds from one time to the next
-function scaringBirds(index, time, number) {
+const BESIDE_THE_CITY = 0.08;
+const middleOfField = ({ x, side }) => riverZ(x) + side * (fieldEdge(x) - 0.75);
+function animateBirds(index, time, number) {
   const { x, z } = cityModels[index];
   const side = z > riverZ(x) ? 1 : -1;
-  const plot = PLOTS.filter((one) => one.side === side && Math.abs(one.x - x) < 7).sort(
-    (one, other) => Math.abs(one.x - x) - Math.abs(other.x - x),
-  )[index % 2];
-  if (!plot) {
-    return;
+  // On the nearest field that the city hasn't grown over.
+  const plot = PLOTS.filter(
+    (one) =>
+      one.side === side &&
+      Math.abs(one.x - x) < 12 &&
+      !cityCovers(one.x, middleOfField(one), BESIDE_THE_CITY),
+  ).sort((one, other) => Math.abs(one.x - x) - Math.abs(other.x - x))[index % 2];
+  if (plot) {
+    const middle = middleOfField(plot);
+    drawScene({ x: plot.x, z: middle }, () => scaringBirds(plot, middle, index, time, number));
   }
-  const middle = riverZ(plot.x) + side * (fieldEdge(plot.x) - 0.75);
+}
+
+function scaringBirds(plot, middle, index, time, number) {
+  const { side } = plot;
   const now = ((time + index * 5) % SCARE) / SCARE;
   // The birds come down, the children run at them, and they are off again.
   const inTheAir = clamp((now - 0.5) / 0.03, 0, 1) * (1 - clamp((now - 0.86) / 0.12, 0, 1));
@@ -50,18 +62,21 @@ function scaringBirds(index, time, number) {
     const y = groundHeight(birdX, birdZ) + 0.02;
     if (now < 0.5 || now > 0.985) {
       const pecks = Math.max(0, Math.sin(time * 2.6 + i * 1.7)) * 0.4;
-      putThing("ibis", birdX, y, birdZ, i * 1.7 + Math.sin(time * 0.3 + i), [0.8, 0.8 * (1 - pecks), 0.8]);
+      putWild("ibis", birdX, y, birdZ, i * 1.7 + Math.sin(time * 0.3 + i), 0.8, {
+        neck: -pecks * 3,
+        tilt: -pecks * 0.8,
+      });
     } else {
       const angle = i + flight * TAU;
       const reach = Math.sin(flight * Math.PI) * (1.6 + (i % 3) * 0.3);
-      const wings = 0.35 + (1 + Math.sin(time * 16 + i * 2)) * 0.7;
-      putThing(
+      putWild(
         "ibisFlying",
         birdX + (Math.cos(angle) - Math.cos(i)) * reach * 0.6 + reach * 0.4,
         y + 0.05 + Math.sin(flight * Math.PI) * (1 + i * 0.07),
         birdZ + Math.sin(angle) * reach * 0.4,
         -angle - Math.PI / 2,
-        [0.85, wings, 0.85],
+        0.85,
+        beating(time * 16 + i * 2),
       );
     }
   }
@@ -100,9 +115,11 @@ function scaringBirds(index, time, number) {
 
 function harvestFeast(index, time, number, keptClear, month) {
   const place = squareOf(index, keptClear);
-  if (!place) {
-    return;
+  if (place) {
+    drawScene(place, () => drawFeast(place, time, number, month));
   }
+}
+function drawFeast(place, time, number, month) {
   const y = standingHeight(place.x, place.z) - 0.02;
   putThing("renenutet", place.x, y, place.z - 0.62, 0, 1.15);
   // Everybody brings her the first of what they have cut, and more of it every month.
@@ -147,13 +164,13 @@ export function animateSeason(index, time, number, keptClear) {
   if (season === FLOOD) {
     const place = squareOf(index, keptClear);
     if (place) {
-      animateWrestling(place, index, time, number);
+      drawScene(place, () => animateWrestling(place, index, time, number));
     }
     if (peopleShow(x, 7)) {
       animateBoatFight(index, time);
     }
   } else if (season === SOWING) {
-    scaringBirds(index, time, number);
+    animateBirds(index, time, number);
   } else {
     harvestFeast(index, time, number, keptClear, month);
   }

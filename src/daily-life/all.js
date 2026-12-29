@@ -1,6 +1,8 @@
 // The daily life of the cities: the market, the boat that brings its goods, people who eat, drink, walk and laugh, and what
 // belongs to one season. None of it changes the numbers of the game. A city that suffers has less of it.
 import { cityModels } from "../art/city-models.js";
+import { grownCities } from "../art/great-city.js";
+import { drawScene } from "../art/small-scenes.js";
 import { finishSplashes, startSplashes } from "../art/splash-models.js";
 import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
@@ -55,14 +57,16 @@ export function animateDailyLife(time, keptClear) {
     const market = state.hungryYear ? null : marketWay(index);
     if (market) {
       const { ashore } = cargoProgress(age);
-      const quay = market.fromTheBoat ? quayOf(index) : null;
       const kind = kindOf(index, month);
-      movePorters(index, time, { ...market, quay, ashore, kind, month: state.turn + "." + month });
+      movePorters(index, time, { ...market, quay: null, ashore, kind, month: state.turn + "." + month });
       if (peopleShow(market.store.x, 3) || peopleShow(x, 3)) {
-        drawPorters(index, market.store, number + 16, time, market.fromTheBoat);
+        drawScene(market.place, () => drawPorters(index, market.store, number + 16, time, false));
       }
     }
-    animateGoodsBoat(index, time, number + 20, portersAt(index));
+    const { x: quayX, z: quayZ } = quayOf(index).boat;
+    drawScene({ x: quayX, z: quayZ, openCity: true }, () =>
+      animateGoodsBoat(index, time, number + 20, portersAt(index)),
+    );
     if (!peopleShow(x, 6)) {
       return;
     }
@@ -74,7 +78,10 @@ export function animateDailyLife(time, keptClear) {
     // At the start of the flood, the whole country drank for Hathor.
     const feast = season === FLOOD && month === 1 && content ? 1 : 0;
     animateMeals(index, own, number + 30, keptClear, Math.min(3, 1 + (content && size > 12 ? 1 : 0) + feast));
-    animateWalks(index, own, number + 48, Math.min(4, Math.floor(size / 7) + (content ? 1 : 0)));
+    // In the streets of a great city its own people walk and talk.
+    if (!grownCities[index]?.goal) {
+      animateWalks(index, own, number + 48, Math.min(4, Math.floor(size / 7) + (content ? 1 : 0)));
+    }
   });
   finishSplashes();
 }
