@@ -138,7 +138,6 @@ function theyAskForHelp(attack, again) {
   const answers = [
     {
       t: soldiers.t,
-      ...(canSendSoldiers() ? {} : { sub: soldiers.none }),
       ok: canSendSoldiers,
       f: () => {
         gone();

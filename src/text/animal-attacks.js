@@ -62,7 +62,6 @@ export const WHY = {
 export const ANSWERS = {
   soldiers: {
     t: "I’ll send soldiers to drive them off.",
-    none: "You have no soldiers at home",
     text: "They came with torches and shields, Pharaoh, and walked in one long line, and beat on the shields as they went. It took them two nights. Nobody has seen an animal since then, except for a dog, who had gone along to help.",
     note: "Soldiers went to {city} and drove the animals away.",
     deed: "You sent soldiers when animals were killing people near {city}",
