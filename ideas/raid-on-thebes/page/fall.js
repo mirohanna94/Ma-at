@@ -91,7 +91,7 @@ function step(f, ground, solids) {
       if (p[i + 1] < floor) { p[i + 1] = floor; if (n === 4) { const hold = k === footL || k === footR ? 0.55 : 0.34; q[i] += (p[i] - q[i]) * hold; q[i + 2] += (p[i + 2] - q[i + 2]) * hold; q[i + 1] = p[i + 1]; } }
     }
   }
-  f.still = quick < 1.2e-6 * 3 || t > 7 ? f.still + STEP : 0;
+  f.still = quick < 1.2e-6 * 3 || (t > 7 && t < 98) || t > 104 ? f.still + STEP : 0;
 }
 // Turns the weights back into turned bones. Each bone keeps the twist it had.
 const was = [0, 0, 0];
@@ -115,3 +115,7 @@ function shape(f) {
   place(pose, [p[0], p[1], p[2]], at);
 }
 export const fallen = (f, out) => { for (const k of [hips, chest, thighL, thighR, shinL, shinR]) out.push([f.p[k * 3], f.p[k * 3 + 1], f.p[k * 3 + 2], THICK[k] + 0.02]); };
+/** Does he lie on his back? */
+export const facesUp = (f) => front(f.p)[1] > 0;
+/** Something hits him while he lies there */
+export function jolt(f, [x, y, z] = [0, 0, 0]) { f.still = 0; f.time = 99; for (const k of [chest, hips, neck, armL, armR, shinL]) { f.q[k * 3] -= x * STEP * 0.35; f.q[k * 3 + 1] -= 1.1 * STEP; f.q[k * 3 + 2] -= z * STEP * 0.35; } void y; }

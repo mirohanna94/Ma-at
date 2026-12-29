@@ -178,8 +178,9 @@ def cut(clip, start, end, loop=False, by="face", mirror=False, turn=0.0, backwar
     hit = None
     if hand:
         place, _ = stand(q, r)
-        fist, hips = place[:, BONES.index("hand" + hand)], place[:, 0]
-        away = np.hypot(*(fist - place[:, BONES.index("arm" + hand)])[:, [0, 2]].T)
+        limb, root_of = ("footr", "thighr") if hand == "foot" else ("hand" + hand, "arm" + hand)  # a kick is a blow too
+        fist, hips = place[:, BONES.index(limb)], place[:, 0]
+        away = np.hypot(*(fist - place[:, BONES.index(root_of)])[:, [0, 2]].T)
         speed = np.linalg.norm(np.gradient(fist - hips, axis=0), axis=1)
         fastest = int(speed.argmax())
         hit = fastest + int(away[fastest:fastest + 7].argmax())

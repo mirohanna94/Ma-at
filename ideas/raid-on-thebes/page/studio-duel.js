@@ -5,6 +5,7 @@ import { loadMen, men, showMen } from "./men.js";
 import { loadMoves } from "./moves.js";
 import { arms, makeArms } from "./arms.js";
 import { battle } from "./battle.js";
+import { begin } from "./clash.js";
 const q = new URLSearchParams(location.search), num = (k, d) => (q.has(k) ? +q.get(k) : d), W = num("w", 400), H = num("h", 400), count = num("count", 12), across = num("across", 6);
 document.body.style.background = "#222"; const sheet = document.getElementById("view"); sheet.width = W * across; sheet.height = H * Math.ceil(count / across); const pen = sheet.getContext("2d"), canvas = document.createElement("canvas");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }); renderer.setSize(W, H, false); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -14,7 +15,8 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200).rotateX(-Math.PI 
 await Promise.all([loadMen(), loadMoves()]); makeArms(); scene.add(sun, sky, floor, men, arms); look("ground"); await Promise.all(pending);
 const told = []; let last = null;
 const b = battle({ seed: num("seed", 1), happen: (what, x, y) => { if (what !== "meet" && what !== "miss") told.push(b.now.toFixed(2) + " " + what + (what === "fall" ? " " + x.fallKind : "")); if (what === "fall") last = x; } });
-const pairs = num("pairs", 1); for (let k = 0; k < pairs; k++) { const z = (k - (pairs - 1) / 2) * 2.4, p = b.add(0, -1.6, z, Math.PI / 2, { task: "seek", weapon: q.get("ours") || undefined }), n = b.add(1, 1.6, z, -Math.PI / 2, { task: "seek", weapon: q.get("theirs") || undefined }); b.pair(p, n); }
+const pairs = num("pairs", 1); for (let k = 0; k < pairs; k++) { const z = (k - (pairs - 1) / 2) * 2.4, p = b.add(0, -1.6, z, Math.PI / 2, { task: "seek", weapon: q.get("ours") || undefined }), n = b.add(1, 1.6, z, -Math.PI / 2, { task: "seek", weapon: q.get("theirs") || undefined }); const f = b.pair(p, n); if (q.has("bare")) { if (q.get("bare").includes("0")) p.shield = null; if (q.get("bare").includes("1")) n.shield = null; } if (q.has("round")) n.shield = "round"; const c = q.get("clash"); if (c === "tackle") { n.x = 7; n.vx = -4; f.runs = n; } else if (c) { f.next = 99; const [x, y] = q.has("turn") ? [n, p] : [p, n]; f.start = () => { if (f.started || !f.ready || b.now < 0.5) return; f.started = true; begin(b, f, c, x, y); if (q.has("wins")) f.clash.wins = q.get("wins") === "x" ? x : y; }; } }
+const step_ = b.step; b.step = (dt) => { for (const f of b.fights) f.start?.(); step_(dt); };
 b.power = [num("p0", 1), num("p1", 1)];
 const eye = new THREE.Vector3(...(q.get("eye") || "0.5,1.7,6").split(",").map(Number)), at = new THREE.Vector3(...(q.get("at") || "0,0.95,0").split(",").map(Number)); const front = at.clone().sub(eye).normalize();
 const dt = 1 / 60, start = num("start", 0), step = num("step", 0.15); let when = 0, k = 0; const until = q.get("until"); // until=fall waits for the first man to fall

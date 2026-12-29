@@ -22,7 +22,7 @@ button:hover{background:#4a3320}
 button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 button[aria-pressed=true]{background:#e9c57a;color:#26180b}
 #corner{position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;gap:8px;z-index:3}
-#start,#end{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding:24px max(24px,calc(50% - 520px)) calc(28px + env(safe-area-inset-bottom));background:linear-gradient(#0000 15%,#150c06d0 62%,#150c06f2);overflow:auto}
+#start,#end{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-start;gap:14px;padding:24px max(24px,calc(50% - 520px)) calc(28px + env(safe-area-inset-bottom));background:linear-gradient(#0000 15%,#150c06d0 62%,#150c06f2);overflow:auto}
 h1{font:400 clamp(34px,6vw,58px)/1.05 Marcellus,Georgia,serif;margin:0;text-wrap:balance}
 #start>p,#end>p{margin:0;max-width:62ch;font-size:19px}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -36,9 +36,12 @@ legend{float:left;width:150px;color:#ffd98a;font:400 19px Marcellus,Georgia,seri
 #say{display:grid}
 #say button{background:none;text-align:left;padding:10px 0;font-size:19px;border-radius:0;border-top:1px solid #f7ecd738}
 #say button:hover{color:#ffd98a}
+#word{position:fixed;left:0;right:0;bottom:calc(8vh + 14px);margin:0;padding:0 22px;text-align:center;font:400 24px/1.25 Marcellus,Georgia,serif;text-shadow:0 1px 3px #000,0 0 18px #000a;opacity:0;transition:opacity .6s;pointer-events:none}
+#word.on{opacity:1}
 #small{font-size:14px;color:#d8c3a0;margin:0}
 #counts{margin:0;display:grid;gap:4px;font-size:19px;padding:0;list-style:none}
-@media(max-width:700px){legend{float:none;width:100%;margin-bottom:6px}#start{gap:12px}#start>p,#end>p{font-size:17px}fieldset button{padding:8px 12px}}
+#start>:first-child,#end>:first-child{margin-top:auto}
+@media(max-width:700px){#choose{gap:8px!important}fieldset{gap:6px}#start{padding-top:14px;padding-bottom:14px}legend{float:none;width:100%;margin-bottom:2px;font-size:17px}#start{gap:9px}#start>p,#end>p{font-size:17px}fieldset button{padding:8px 12px}}
 #corner button{background:#2b1d11c0;color:#f7ecd7}
 </style>
 </head>
@@ -46,15 +49,17 @@ legend{float:left;width:150px;color:#ffd98a;font:400 19px Marcellus,Georgia,seri
 <canvas id="view" tabindex="0" aria-label="The battle before the temple of Thebes"></canvas>
 <div class="bar" id="over"></div><div class="bar" id="under"></div>
 <div id="dark"></div>
+<p id="word" aria-live="polite"></p>
 <div id="corner" hidden><button type="button" id="follow" hidden>Follow the fighting</button><button type="button" id="sound">Sound off</button></div>
 <section id="start">
   <h1>A raid on Thebes</h1>
   <p id="wait">Raising the temple</p>
   <div id="choose" hidden style="display:grid;gap:12px">
-    <fieldset data-set="guard"><legend>The guard</legend><button type="button" data-v="many" aria-pressed="true">Strong</button><button type="button" data-v="few" aria-pressed="false">Small</button></fieldset>
-    <fieldset data-set="smiths"><legend>Weapon makers</legend><button type="button" data-v="yes" aria-pressed="true">A guild in Thebes</button><button type="button" data-v="" aria-pressed="false">None</button></fieldset>
+    <fieldset data-set="guard"><legend>The guard</legend><button type="button" data-v="many" aria-pressed="true">Strong</button><button type="button" data-v="few" aria-pressed="false">Small</button><button type="button" data-v="none" aria-pressed="false">None, only the people</button></fieldset>
+    <fieldset data-set="nature" id="f-nature"><legend>Your men are</legend><button type="button" data-v="" aria-pressed="true">Soldiers</button><button type="button" data-v="vicious" aria-pressed="false">Vicious</button><button type="button" data-v="brothers" aria-pressed="false">Brothers</button><button type="button" data-v="paid" aria-pressed="false">In it for the gold</button><button type="button" data-v="late" aria-pressed="false">Not paid lately</button></fieldset>
+    <fieldset data-set="smiths" id="f-smiths"><legend>Weapon makers</legend><button type="button" data-v="yes" aria-pressed="true">A guild in Thebes</button><button type="button" data-v="" aria-pressed="false">None</button></fieldset>
     <fieldset data-set="wall"><legend>A wall</legend><button type="button" data-v="" aria-pressed="true">None</button><button type="button" data-v="yes" aria-pressed="false">Across the road</button></fieldset>
-    <fieldset data-set="general"><legend>Your general</legend><button type="button" data-v="careful" aria-pressed="true">Careful</button><button type="button" data-v="proud" aria-pressed="false">Proud</button><button type="button" data-v="greedy" aria-pressed="false">Greedy</button></fieldset>
+    <fieldset data-set="general" id="f-general"><legend>Your general</legend><button type="button" data-v="careful" aria-pressed="true">Careful</button><button type="button" data-v="proud" aria-pressed="false">Proud</button><button type="button" data-v="greedy" aria-pressed="false">Greedy</button></fieldset>
     <button type="button" id="go">Sound the horn</button>
     <p id="small">Drag to look around, and pinch or scroll to come closer.</p>
   </div>

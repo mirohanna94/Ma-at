@@ -7,7 +7,7 @@ const [root, wh, ...jobs] = process.argv.slice(2), [w, h] = wh.split("x").map(Nu
   const run = async (out, query) => {
     const q = new URLSearchParams(query), page = await browser.newPage({ viewport: { width: w, height: h } }); page.on("pageerror", (e) => console.log("ERROR", e.message, (e.stack || "").split("\n")[1])); page.on("console", (m) => m.type() === "error" && !/net::|404/.test(m.text()) && console.log(m.text().slice(0, 600)));
     await page.route(/fonts\.g/, (r) => r.abort()); await page.goto(`http://localhost:${port}/?still&seed=${q.get("seed") || 1}`); await page.waitForFunction("window.ready", null, { timeout: 170000 });
-    const times = (q.get("at") || "4").split(",").map(Number), choose = (q.get("choose") || "0,0").split(",").map(Number), cols = +(q.get("cols") || 3), set = {}; for (const k of ["guard", "smiths", "wall", "general"]) if (q.has(k)) set[k] = q.get(k);
+    const times = (q.get("at") || "4").split(",").map(Number), choose = (q.get("choose") || "0,0").split(",").map(Number), cols = +(q.get("cols") || 3), set = {}; for (const k of ["guard", "nature", "smiths", "wall", "general"]) if (q.has(k)) set[k] = q.get(k);
     const pictures = await page.evaluate(async ([times, choose, set, seed, shot, bare]) => {
       const B = window.battle, out = [], c = document.getElementById("view"); if (times[0] > 0) B.begin({ set, seed }); let t = 0, n = 0; const log = [];
       const step = () => { B.run(1 / 30); t += 1 / 30; const a = B.asked(); if (a) { log.push(t.toFixed(1) + " " + a.join("/") + " -> " + a[Math.min(choose[n] || 0, a.length - 1)]); if (!bare) { return true; } B.choose(Math.min(choose[n++] || 0, a.length - 1)); } };

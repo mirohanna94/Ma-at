@@ -18,6 +18,7 @@ export const THEBES = {
   shelter: [[-44, 25], [-20, 26]], // the way from the market to the back of the guard
   away: [-14, 100], // where people run who don't go into the temple
   treasure: [[-6, -4], [-22, -24], [-20, -80]], // the way the gold is carried out
+  clear: [[-14, 70, -4.2, 4.2]], // where a man can walk although the plan of the ground (thebes-ground.json) shows something: the gate stood shut
   ruin: [[2, -18], [2, 16], [2, -34], [2, 30]], // what burns if the city is lost
   // what nobody can walk through: middle x and z, a margin, half its size along x and z
   solids: [
