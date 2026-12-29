@@ -9,6 +9,8 @@
 Yousef, 2026-12-29: if we go to battle and win, do we get a victory stela, with the victory pose where the pharaoh holds the
 victim by the hair?
 
+Approved 2026-12-29: "Put it in". Yousef also asked if there should be defeat pieces when a city is destroyed. Open.
+
 ## What is built
 
 - **The drawing.** A month after a battle is won, the master carver brings the drawing: a real carving, with an enemy from the
