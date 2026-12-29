@@ -16,6 +16,7 @@ import {
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { jar, LIMEWASH, townHouse } from "./city-parts.js";
+import { growCity, newGoal, openCity } from "./city-pace.js";
 import { animateFires, followHarm, harmOfPlot, wallBroken } from "./city-harm.js";
 import { buildRuins, KINDS_OF_RUIN, ruins } from "./city-ruins.js";
 import { buildCityWall, buildTemple, buildTempleGods } from "./great-temple.js";
@@ -35,7 +36,6 @@ import { state } from "../rules/state.js";
 const FLOOR = FLOOR_HEIGHT + 0.03;
 export const STREET_LEVEL = FLOOR;
 const WALL_FROM = 0.5;
-const GROWS = 0.05; // how much the city grows in a second, while you watch
 const RISES = 0.012; // how much more it grows while one house comes up
 const MOST_NEAR = 420; // houses in full, over all kinds
 const SEE_DOORS = 26; // from closer than this
@@ -237,8 +237,7 @@ function standGods(city) {
   }
 }
 
-function showTemple(city, stage) {
-  const { plan, temple: old } = city;
+function buildTempleOf(plan, stage) {
   const { small, size } = plan.temples[stage];
   const { id } = CITY_SPOTS[plan.index];
   const group = buildTemple(small ? "small" : "great", id === "wst" ? 0 : plan.index, id);
@@ -246,24 +245,32 @@ function showTemple(city, stage) {
   group.position.set(x, FLOOR, z);
   group.rotation.y = plan.facing;
   group.scale.setScalar(plan.templeSize * size);
-  group.add(city.gods);
   world.add(group);
-  city.temple = { group, stage, risen: old ? 0 : 1, old: old?.group };
+  return group;
 }
 
-function raiseTemple({ temple, plan }, seconds) {
-  if (temple.risen >= 1) {
-    return;
+// A bigger temple goes up around the one that stands there, and takes as long as the city takes to grow this much. The old
+// one is only taken down when the new one is finished, so the gods are never without a house.
+const TEMPLE_TAKES = 0.026;
+const templeBuilt = ({ temples }, stage, size) =>
+  stage ? clamp((size - temples[stage].from) / TEMPLE_TAKES, 0, 1) : 1;
+
+function showTemple(city) {
+  const { plan, size } = city;
+  const stage = plan.templeAt(size);
+  if (city.temple?.stage !== stage) {
+    [city.temple?.group, city.temple?.old].forEach((group) => group && world.remove(group));
+    city.temple = { stage, group: buildTempleOf(plan, stage), old: stage && buildTempleOf(plan, stage - 1) };
   }
-  temple.risen = Math.min(1, temple.risen + seconds * 0.5);
-  const height = 3 * plan.templeSize * plan.temples[temple.stage].size;
-  temple.group.position.y = FLOOR - height * (1 - temple.risen) ** 2;
+  const { temple } = city;
+  temple.built = templeBuilt(plan, stage, size);
+  temple.group.visible = size > 0;
   if (temple.old) {
-    temple.old.position.y = FLOOR - height * temple.risen ** 2;
-    if (temple.risen === 1) {
-      world.remove(temple.old);
-      temple.old = null;
-    }
+    temple.old.visible = temple.built < 1;
+  }
+  const house = temple.built < 1 ? temple.old : temple.group;
+  if (city.gods.parent !== house) {
+    house.add(city.gods);
   }
 }
 
@@ -387,28 +394,30 @@ function makeWay() {
 // `atOnce` is for a game that has just been opened.
 export function showGrowingCities(atOnce) {
   for (const city of grownCities) {
-    city.goal = greatCityGoal(city.plan.index);
+    const goal = greatCityGoal(city.plan.index);
+    newGoal(city, goal);
     if (atOnce) {
-      city.size = city.goal;
+      openCity(city, goal);
       city.harm = {};
       followHarm(city, 0, true);
       if (city.temple) {
-        world.remove(city.temple.group);
+        [city.temple.group, city.temple.old].forEach((group) => group && world.remove(group));
         city.temple = undefined;
       }
     }
   }
 }
 
-function animateCity(city, seconds) {
+function animateCity(city) {
   const { plan, size } = city;
-  const stage = plan.templeAt(size);
-  if (size && city.temple?.stage !== stage && !city.temple?.old) {
-    showTemple(city, stage);
+  if (size) {
+    showTemple(city);
   }
   if (city.temple) {
     city.temple.group.visible = size > 0;
-    raiseTemple(city, seconds);
+    if (!size && city.temple.old) {
+      city.temple.old.visible = false;
+    }
     const { statue } = state.cities[plan.index];
     city.gods.visible = !!statue;
     if (statue) {
@@ -433,17 +442,16 @@ export function animateGrowingCities(seconds, time) {
   if (!state.cities) {
     return;
   }
-  const step = (globalThis.maatTrying?.citySize ? GROWS * 4 : GROWS) * seconds;
   let grew = false;
   for (const city of grownCities) {
-    city.size += clamp(city.goal - city.size, -step, step);
+    growCity(city, seconds);
     const harmed = followHarm(city, seconds);
     if (city.size !== city.shown || harmed) {
       city.shown = city.size;
       grew = true;
       drawTheRest(city);
     }
-    animateCity(city, seconds);
+    animateCity(city);
   }
   const lookZ = riverZ(view.x) * 0.6 + view.z;
   const moved =
