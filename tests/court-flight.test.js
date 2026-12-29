@@ -21,10 +21,12 @@ const HOMES = {
   "a phone": { x: PALACE_X, z: 1.8, d: 48, el: 0.72, az: 0 },
   "close by": { x: PALACE_X, z: 0, d: 13, el: 0.72, az: 0 },
   "low down": { x: -9, z: 4, d: 25, el: 0.34, az: 0.4 },
+  "just past the palace": { x: 1.5, z: 1.8, d: 38, el: 0.72, az: 0 },
   "far up the river": { x: 80, z: 3, d: 38, el: 0.72, az: 0 },
   "down by the sea": { x: -22, z: 1, d: 30, el: 0.72, az: 0.3 },
   "up the river on a phone": { x: 60, z: 1.8, d: 48, el: 0.72, az: -Math.PI / 2 },
-  "high up": { x: 33, z: 0.6, d: 140, el: 1.02, az: -Math.PI / 2 },
+  "all of Egypt": { x: 33, z: 0.6, d: 139, el: 0.92, az: 0 },
+  "high up on a phone": { x: 33, z: 0.6, d: 140, el: 1.02, az: -Math.PI / 2 },
   "behind the palace": { x: -10, z: -4, d: 30, el: 0.9, az: Math.PI * 0.9 },
 };
 

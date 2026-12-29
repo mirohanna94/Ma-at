@@ -3,6 +3,7 @@
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { COURT_WALL } from "../map/palace-spot.js";
+import { alongTheRiver, mixViews, part } from "./river-camera.js";
 
 const ANGLE = Math.tan((14 * Math.PI) / 180) * 2; // how much the camera sees, for each step away from what it looks at
 const QUICKEST = 2.7; // seconds, from the usual view of the palace
@@ -14,15 +15,16 @@ const RISEN_BY = 0.35;
 const HURRY = 3.5;
 
 // From further along the river than this, it goes down to the water and follows the river to the palace.
-const FAR_ALONG = 12;
-const FROM_THE_SKY = 80; // but not when all of Egypt is in view
+const FAR_ALONG = 5;
 const RIVER = {
-  d: 10, // from the camera to the water it looks at
-  el: 0.16, // low, but just above the sails
+  d: 8.5, // from the camera to the water it looks at
+  el: 0.17, // low, but just above the sails
   lift: 0.6,
-  down: 1.7, // seconds to come down to it
+  down: 2, // seconds to come down to it
+  higher: 0.8, // and so much more for coming down from the sky
   slowest: 1.4, // seconds along it, and then so much more for every step of the way
   each: 0.05,
+  shortest: 15, // from closer by, it comes down this far from the palace, so that there is some river to fly along
   stop: 7, // it turns off this far before the palace
   turning: 3.5, // seconds for the turn, the gate and the court
   wide: 17, // it swings out this wide, so that the whole gate comes into view first
@@ -34,12 +36,11 @@ export const flight = { at: 0, goal: 0 };
 const stand = { d: 2.5, lift: 0.6 };
 let seconds = QUICKEST;
 let alongRiver = false;
+let down = RIVER.down;
 let speed = 1;
 let landed = [];
 
 const smooth = (value) => value * value * (3 - 2 * value);
-
-const part = (from, to, value) => smooth(clamp((value - from) / (to - from), 0, 1));
 // The other way round: where `smooth` gets to this value.
 const unsmooth = (value) => 0.5 - Math.sin(Math.asin(1 - 2 * value) / 3);
 
@@ -56,11 +57,12 @@ export function standBefore(height, floor) {
 // Chooses the way there and how long it takes. The way back is always straight, because there's nothing left to arrive at.
 export function chooseWay(goal, from) {
   const away = Math.abs(from.x + COURT_WALL.x);
-  alongRiver = goal === 1 && away > FAR_ALONG && from.d < FROM_THE_SKY;
-  const down = Math.max(0, Math.log(from.d / 38)) * 0.7;
+  alongRiver = goal === 1 && away > FAR_ALONG;
+  const high = Math.max(0, Math.log(from.d / 38));
+  down = RIVER.down + high * RIVER.higher;
   seconds = alongRiver
-    ? RIVER.down + RIVER.slowest + away * RIVER.each + RIVER.turning / 2
-    : Math.min(LONGEST, QUICKEST + away * 0.018 + down);
+    ? down + RIVER.slowest + Math.max(away, RIVER.shortest) * RIVER.each + RIVER.turning / 2
+    : Math.min(LONGEST, QUICKEST + away * 0.018 + high * 0.7);
 }
 
 // Goes to the wall (1) or back to the Nile (0). Finishes when it is there, or has been sent the other way.
@@ -99,17 +101,18 @@ export function advanceFlight(passed) {
 function overTheRiver(home, gone) {
   const palace = -COURT_WALL.x;
   const side = Math.sign(home.x - palace);
-  const x = lerp(home.x, palace + side * RIVER.stop, gone);
-  const behind = x + side * RIVER.d;
-  const az = Math.atan2(-side * RIVER.d, riverZ(behind) - riverZ(x));
-  const turns = Math.round((home.az - az) / TAU) * TAU;
-  return { x, z: riverZ(x) * 0.4, d: RIVER.d, el: RIVER.el, az: az + turns };
+  const start = palace + side * Math.max(RIVER.shortest, Math.abs(home.x - palace));
+  return alongTheRiver(lerp(start, palace + side * RIVER.stop, gone), side, RIVER, home.az);
 }
 
 // How much of the flight, from 0 to 1, is low over the river at this moment.
 export function nearTheWater() {
-  return alongRiver && flight.at ? part(0, RIVER.down, flight.at * seconds) : 0;
+  return alongRiver && flight.at ? part(0, down, flight.at * seconds) : 0;
 }
+
+// How wide the camera sees, from 0 as on the map to 1 as over the river. It narrows again for the gate.
+export const riverLens = () =>
+  nearTheWater() * (1 - part(seconds - RIVER.turning, seconds - 1, flight.at * seconds));
 
 // Sets `view` to where the camera is on its way between `home` and the wall, and says how high above the ground it looks.
 export function viewFromFlight(view, home) {
@@ -118,17 +121,10 @@ export function viewFromFlight(view, home) {
   }
   const now = flight.at * seconds;
   const low = nearTheWater();
-  const river = overTheRiver(home, part(0.3, seconds - RIVER.turning * 0.6, now));
-  const between = {};
-  for (const key in river) {
-    between[key] = lerp(home[key], river[key], low);
-  }
-  const wide = lerp(
-    river.d,
-    RIVER.wide,
-    part(seconds - RIVER.turning - 0.5, seconds - RIVER.turning * 0.5, now),
-  );
-  between.d = Math.exp(lerp(Math.log(home.d), Math.log(wide), low));
+  const river = overTheRiver(home, part(down * 0.35, seconds - RIVER.turning * 0.6, now));
+  const turning = part(seconds - RIVER.turning - 0.5, seconds - RIVER.turning * 0.5, now);
+  river.d = lerp(river.d, RIVER.wide, turning);
+  const between = mixViews(home, river, low);
   const arriving = clamp((now - seconds + RIVER.turning) / RIVER.turning, 0, 1);
   return approach(view, between, RIVER.lift * low, arriving, RIVER.lined);
 }
