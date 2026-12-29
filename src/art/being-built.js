@@ -11,7 +11,8 @@
 //
 // `wall` is how thick the walls are, so that you look down into a house that has no roof yet, and see an earth floor. Leave it
 // out for whatever is solid all through, such as a pyramid. The shape has to be closed, with an underside too. With `shell` it is only a skin over something
-// else, such as the smooth casing of a pyramid. With `oneWay` every row begins at the same corner. The people who do the work are in src/movement/builders-at-work.js.
+// else, such as the smooth casing of a pyramid. With `oneWay` every row begins at the same corner,
+// and `joints: false` is for earth, which has no bricks in it. The people who do the work are in src/movement/builders-at-work.js.
 import {
   Color,
   DoubleSide,
@@ -53,7 +54,7 @@ if (vLaid < 1.0 && normal.y < -0.9 && position.y < rowsFrom.y + rowsSize.y * 0.0
 // that's what is drawn: the top of the bricks that were laid last.
 const TOPS = `
 varying vec3 vEyeAt; varying vec3 vUpwards;
-uniform float wallThick; uniform vec3 brickColour; uniform vec3 earthColour;
+uniform float wallThick; uniform float joints; uniform vec3 brickColour; uniform vec3 earthColour;
 bool isWall(vec3 at) {
   vec2 edge = min(at.xz - rowsFrom.xz, rowsFrom.xz + rowsSize.xz - at.xz);
   return min(edge.x, edge.y) > -1e-3 && (wallThick <= 0.0 || min(edge.x, edge.y) < wallThick);
@@ -110,7 +111,7 @@ ${close ? WHERE : ""}`,
   vec2 joint = smoothstep(vec2(0.86, 0.8), vec2(0.96, 0.95), fract(brick));
   float shade = fract(sin(dot(floor(brick), vec2(12.99, 78.23))) * 43758.5);
   float clear = 1.0 - smoothstep(0.25, 0.8, max(fwidth(brick.x), fwidth(brick.y)));
-  diffuseColor.rgb = brickColour * (1.0 + ((shade - 0.5) * 0.16 - max(joint.x, joint.y) * 0.22) * clear);
+  diffuseColor.rgb = brickColour * (1.0 + ((shade - 0.5) * 0.16 - max(joint.x, joint.y) * 0.22) * clear * joints);
 }
 else if (within && wallThick <= 0.0) diffuseColor.rgb = brickColour;
 else if (within) diffuseColor.rgb = vLaidAt.y < rowsFrom.y + rowsSize.y * 0.02 ? earthColour : brickColour * 0.62;
@@ -143,7 +144,7 @@ function rowsLook(look, uniforms, shareOf, shell) {
   return rows;
 }
 
-function uniformsFor(shape, { rows = 14, wall = 0, brick, colour = BRICK, oneWay = false }) {
+function uniformsFor(shape, { rows = 14, wall = 0, brick, colour = BRICK, oneWay = false, joints = true }) {
   shape.computeBoundingBox();
   const { min, max } = shape.boundingBox;
   const size = new Vector3().subVectors(max, min);
@@ -153,6 +154,7 @@ function uniformsFor(shape, { rows = 14, wall = 0, brick, colour = BRICK, oneWay
     rowCount: { value: rows },
     brickLength: { value: brick ?? Math.max(size.x, size.z) / 14 },
     oneWay: { value: oneWay ? 1 : 0 },
+    joints: { value: joints ? 1 : 0.35 },
     wallThick: { value: wall },
     brickColour: { value: new Color(colour) },
     earthColour: { value: new Color(EARTH) },

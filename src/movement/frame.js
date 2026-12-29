@@ -1,5 +1,6 @@
 // One frame of the map. Each moving thing has its own function; this calls them in order.
 import { animateGreatWalls } from "../art/great-wall.js";
+import { animateArrivals } from "./arrival-people.js";
 import { animateWallBuilders } from "./wall-builders.js";
 import { animateSite } from "../art/show-state.js";
 import { animateCanals } from "../art/canals.js";
@@ -50,6 +51,7 @@ export function drawFrame(seconds) {
   animateCityBuilders(seconds, time);
   animateGreatWalls(seconds);
   animateWallBuilders(seconds, time);
+  animateArrivals(seconds, time);
   animateRiverLife(seconds, time);
   animateCityPeople(time);
   finishCrowd();
