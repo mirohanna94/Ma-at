@@ -109,11 +109,13 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
   day, five to seven on each, about 15 to 20 tons a boat
   ([Digital Karnak](https://digitalkarnak.ucsc.edu/wp-content/uploads/2020/11/Construction.pdf)). Another reading of them is 12
   to 20 tons, on boats about 9 to 13 m long and 3 to 4 m wide.
-- In the game stone is counted in hundreds of blocks and arrives from the quarry by itself. A temple takes 1,900 blocks.
-- Proposal: one block in the hold stands for 100. So a boat takes up to 400 a trip, and the bigger one 600, if nothing else
-  goes along. A temple is then about five trips, or four with the bigger boat.
-- Feluccas take no building stone. No source was found for what a felucca could carry, so this is a choice for the game: stone
-  is what makes cedar boats worth having. Without one, stone waits at the quarry.
+- In the game stone is counted in hundreds of blocks and arrives from the quarry by itself. A temple takes 1,900 blocks, which
+  is our own guess.
+- Turned down: one block in the hold standing for 100, so 400 a trip. Too high, when a full boat really took five or so.
+- Proposal: she carries what you see, four big blocks, or six in the bigger boat. She's loaded once and makes the same trip
+  about ten times in a season (a guess, and the number that sets the pace), so she brings 40. Stone is counted in big blocks,
+  and a temple takes 190. One boat then supplies a temple in about five seasons, the bigger one in a bit over three.
+- Feluccas take no building stone. No source was found for what a felucca could carry, so this is a choice for the game.
 
 ## Claude's choice, not reviewed
 
