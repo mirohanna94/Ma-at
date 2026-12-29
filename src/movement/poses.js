@@ -19,7 +19,6 @@ const pose = {
     name: "",
     at: new Vector3(),
     direction: new Vector3(),
-    inHand: null,
   })),
   held: 0,
   time: 0,
@@ -65,14 +64,25 @@ function hold(name, x, y, z, directionX = 0, directionY = 1, directionZ = 0) {
   thing.name = name;
   thing.at.set(x, y, z);
   thing.direction.set(directionX, directionY, directionZ);
-  thing.inHand = null;
 }
 
-// Something that hangs from a hand, and swings with it.
-function holdInHand(name, side) {
+// A small tool in a bent arm, pointing forwards and up, so that it never dangles.
+function holdInHand(name, side, swing = 0) {
   const hand = pose.hands[side];
-  hold(name, hand.x, hand.y - 0.01, hand.z, 0, 0.1, 1);
-  pose.things[pose.held - 1].inHand = side;
+  hand.set(side ? 0.135 : -0.135, 0.43, 0.12 + swing);
+  hold(name, hand.x, hand.y, hand.z, 0, 0.55, 0.85);
+}
+
+// The shield is in front of the fist that holds it, with the elbow bent and close to the body.
+function holdShield(x, y, z) {
+  handA.set(x, y, z);
+  hold("shield", x, y, z + 0.035);
+}
+
+function holdSpearAndShield(swing = 0) {
+  handB.set(0.155, 0.5, 0.13);
+  hold("spear", 0.155, 0.43, 0.126, 0, 1, 0.06);
+  holdShield(-0.085, 0.47 + swing, 0.17);
 }
 
 function stand() {
@@ -134,12 +144,13 @@ function carry(load) {
     handB.set(0.12, 0.62, 0.12);
   } else if (load === "carriedStone") {
     hold(load, 0.125, 0.603, 0.0);
-    handB.set(0.195, 0.65, 0.07);
+    handB.set(0.195, 0.63, 0.07);
+    handA.set(0.075, 0.6, 0.115);
   } else if (load === "waterYoke") {
     // A pole across the shoulders with a jar at each end.
     hold(load, 0, 0.605, -0.035);
-    handA.set(-0.15, 0.6, 0.0);
-    handB.set(0.15, 0.6, 0.0);
+    handA.set(-0.185, 0.605, -0.035);
+    handB.set(0.185, 0.605, -0.035);
   } else if (load === "plank") {
     hold(load, 0.11, 0.62, 0);
     handB.set(0.13, 0.62, 0.11);
@@ -250,15 +261,14 @@ const jobs = {
   offerMirror(time) {
     stand();
     pose.nod = 0.2 + Math.sin(time * 0.3) * 0.08;
-    handA.set(-0.05, 0.36, 0.1);
     handB.set(0.05, 0.47, 0.18);
     hold("copperMirror", 0.05, 0.47, 0.18, -0.15, 1, 0.1);
   },
   guard(time) {
     stand();
     pose.nod = Math.sin(time * 0.2) * 0.08;
-    handB.set(0.16, 0.42, 0.07);
-    hold("spear", 0.16, 0.42, 0.07, 0, 1, 0.04);
+    handB.set(0.155, 0.52, 0.13);
+    hold("spear", 0.155, 0.42, 0.126, 0, 1, 0.04); // its foot on the ground
   },
   grind(time) {
     const push = (1 + Math.sin(time * 1.1)) / 2;
@@ -344,10 +354,10 @@ const jobs = {
     pose.hip.y = STANDING_HIP - 0.03 * ready;
     pose.bend = 0.18 * ready;
     pose.twist = -0.25 * ready + thrust * 0.4;
-    handB.set(0.16, lerp(0.4, 0.68, ready), lerp(0.07, -0.05, ready) + thrust * 0.2);
-    hold("spear", handB.x, handB.y, handB.z, 0, Math.sin(angle), Math.cos(angle));
-    handA.set(lerp(-0.13, -0.08, ready), lerp(0.36, 0.37, ready), lerp(0.08, 0.17, ready));
-    hold("shield", handA.x, handA.y + 0.02, handA.z + 0.025);
+    handB.set(0.16, lerp(0.5, 0.68, ready), lerp(0.13, -0.05, ready) + thrust * 0.2);
+    const lower = lerp(0.1, 0, ready); // its foot is on the ground while they stand at attention
+    hold("spear", handB.x, handB.y - lower, handB.z, 0, Math.sin(angle), Math.cos(angle));
+    holdShield(lerp(-0.085, -0.05, ready), lerp(0.47, 0.51, ready), lerp(0.17, 0.2, ready));
   },
   // Beats linen on a stone at the water's edge, then wrings it out.
   wash(time) {
@@ -552,18 +562,15 @@ export function walkPose(phase, amount, tool, time = 0, running = false) {
     handA.set(-0.05, 0.5, 0.2);
     handB.set(0.04, 0.44, 0.13);
   } else if (tool === "stick") {
-    handB.set(0.15, 0.4, 0.09 + Math.sin(phase) * 0.03);
-    hold("stick", 0.15, 0.4, handB.z, 0, 1, 0.2);
+    handB.set(0.15, 0.47, 0.13 + Math.sin(phase) * 0.03);
+    hold("stick", 0.15, 0.4, handB.z - 0.014, 0, 1, 0.2);
   } else if (tool === "spear") {
-    handB.set(0.15, 0.42, 0.07);
-    hold("spear", 0.15, 0.42, 0.07, 0, 1, 0.12);
-    handA.set(-0.12, 0.42, 0.1);
-    hold("shield", -0.12, 0.44, 0.125);
+    holdSpearAndShield(Math.abs(Math.sin(phase)) * 0.008 * amount);
   } else if (["hoe", "maul", "axe"].includes(tool)) {
     handB.set(0.1, 0.5, 0.13);
     hold(tool, 0.1, 0.51, 0.13, 0, 0.5, -0.87);
   } else if (tool) {
-    holdInHand(tool, 1);
+    holdInHand(tool, 1, Math.sin(phase) * 0.035 * amount);
   }
   findRecordedLimbs();
   return pose;
@@ -603,10 +610,7 @@ export function watchPose(current, job, time, amount, tool) {
   if (onShoulder.includes(tool)) {
     carry(tool);
   } else if (tool === "spear") {
-    handB.set(0.16, 0.4, 0.07);
-    hold("spear", 0.16, 0.4, 0.07);
-    handA.set(-0.13, 0.36, 0.08);
-    hold("shield", -0.13, 0.38, 0.105);
+    holdSpearAndShield();
   } else if (["hoe", "maul", "axe"].includes(tool)) {
     // Leaning on it, with the head on the ground.
     handA.set(-0.13, 0.4, 0.1);

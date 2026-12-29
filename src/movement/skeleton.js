@@ -7,7 +7,7 @@ import { addBody, finishBodies, MOST_BODIES, startBodies } from "../art/people-b
 import { farPeople, MOST_FAR_PEOPLE, MOST_TOOLS, tools } from "../art/people-models.js";
 import { camera, renderer, world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
-import { BODY_SCALE, open, places, poseBody, putInHand, turns } from "./body-poses.js";
+import { BODY_SCALE, open, places, poseBody, turns } from "./body-poses.js";
 import { view } from "./camera.js";
 
 const counts = {};
@@ -155,9 +155,6 @@ export function drawPerson(person, pose, hair, headSize = 1) {
     unlike,
   );
   for (let i = 0; i < pose.held; i++) {
-    if (pose.things[i].inHand !== null) {
-      putInHand(pose, pose.things[i], body);
-    }
     drawThing(person, pose.things[i]);
   }
 }

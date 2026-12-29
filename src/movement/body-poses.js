@@ -206,6 +206,7 @@ const NOT_GRIPPED = [
   "grindstone",
 ];
 const ACROSS = { x: 1, y: 0, z: 0 };
+const RELAXED = 0.35; // how far a hand that hangs is open
 let gripShare = 0; // from 0, too far away to hold on, to 1
 
 function gripOf(pose, hand) {
@@ -234,7 +235,7 @@ function poseArm(pose, side, body, fromRecording) {
   const outwards = side ? 1 : -1;
   const target = pose.hands[side];
   const limb = body.arms[side];
-  open[side] = lerp(1, 0.6, fromRecording);
+  open[side] = lerp(1, RELAXED, fromRecording);
   if (fromRecording < 1) {
     const toX = target.x * METRES;
     const toY = target.y * METRES;
@@ -376,25 +377,4 @@ export function poseBody(pose, bodyName) {
     placeBone(hand, body.joints);
   }
   return body.joints;
-}
-
-/** Moves a tool into the hand of somebody whose arm swings as in a recording. */
-export function putInHand(pose, thing, bodyName) {
-  const side = thing.inHand;
-  const share = pose.fromRecording.arms[side];
-  if (share === 0) {
-    return;
-  }
-  const { arms } = measure(bodyName);
-  const hand = ARMS[side][3];
-  turnVector(v, 0, turns, hand * 4, ...arms[side].grip);
-  thing.at.x = lerp(thing.at.x, (places[hand * 3] + v[0]) * BODY_SCALE, share);
-  thing.at.y = lerp(thing.at.y, (places[hand * 3 + 1] + v[1]) * BODY_SCALE, share);
-  thing.at.z = lerp(thing.at.z, (places[hand * 3 + 2] + v[2]) * BODY_SCALE, share);
-  turnVector(v, 0, turns, hand * 4, ...arms[side].axis);
-  thing.direction.set(
-    lerp(thing.direction.x, v[0], share),
-    lerp(thing.direction.y, v[1], share),
-    lerp(thing.direction.z, v[2], share),
-  );
 }

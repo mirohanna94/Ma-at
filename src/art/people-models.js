@@ -140,6 +140,10 @@ const toolShapes = {
     cylinder(0.0025, 0.0025, 0.62, "#e8dcc0", 0, -0.31, -0.08, 3),
   ]),
   shield: mergeGeometries([
+    // The handle, inside the fist.
+    box(0.012, 0.13, 0.012, WOOD, 0, -0.065, -0.035),
+    box(0.012, 0.012, 0.035, WOOD, 0, 0.055, -0.018),
+    box(0.012, 0.012, 0.035, WOOD, 0, -0.067, -0.018),
     roundedShield(0.23, 0.37, 0.016, "#5b3a22", 0),
     roundedShield(0.205, 0.345, 0.016, "#eadcc0", 0.006),
     placeShape(cylinder(0.045, 0.045, 0.02, "#7a4526", 0, -0.01, 0, 7), 0.035, 0.04, 0.006, Math.PI / 2),

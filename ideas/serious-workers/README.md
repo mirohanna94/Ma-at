@@ -26,6 +26,8 @@ real bodies and move like real people. Yousef agreed that the workers come up to
 - Hands close around what they hold, and are open when they wave, knead or carry.
 - Walking, running, standing and hanging arms are recordings of real people. Work follows the hands: the back, shoulders,
   elbows and knees go where the tool takes them.
+- Nothing hangs from a limp arm (asked for by Yousef, 2026-12-29). Shields have a handle and are held up in front of the
+  chest with a bent elbow, spears and small tools are carried in a firm fist, and a stone is steadied with both hands.
 - No two strokes of a hoe, maul or axe are the same. After nine strokes people rest on the tool, and wipe their brow,
   look around or stretch.
 - Workers stand on top of the sand where it rises. Their feet used to sink into it at the quarry and the ovens.
