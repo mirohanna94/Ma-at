@@ -5,6 +5,7 @@ import { carvedFace } from "../art/forty-faces.js";
 import { addCarving } from "../art/carved-face.js";
 import { bandsFor, groundFor, pieceOfStone } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
+import { openFamilies } from "./family-scroll.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { cityIsOpen, cityMakesRoom, goToPlace, leaveCity, openCityView, showInCity } from "./city-view.js";
@@ -77,6 +78,13 @@ function drawPortrait({ who, mood }, person, picture) {
 }
 
 async function fillDialog(scene) {
+  if (scene.families) {
+    byId("dlg").hidden = true;
+    await openFamilies();
+    leaveCity();
+    closeDialog();
+    return;
+  }
   if (scene.read) {
     byId("dlg").hidden = true;
     const after = scene.read.done(await openScroll(scene.read));

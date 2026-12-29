@@ -1330,6 +1330,23 @@ export const PAGES = [
     ],
   },
   {
+    id: "families",
+    part: "people",
+    t: "Everybody’s brother",
+    opens: /call most of them my brother|calls everybody his brother/i,
+    real: "Egyptian had words for father, mother, son, daughter, brother and sister, and none for cousin, uncle or nephew. The word for brother was used for all of them, and for friends and equals too, so a letter to “my brother” doesn’t tell us who he was. Some families did write down their line. A priest of Memphis called Ankhefensekhmet, who lived about 300 years after this game begins, had more than sixty generations of his ancestors carved in stone, with the pharaoh they had served written beside many of them. The block is in Berlin.",
+    guess:
+      "Nobody knows how much of Ankhefensekhmet’s list is right. The oldest names on it would have lived more than a thousand years before him.",
+    made: "The scroll at court, and who in the game is related to whom.",
+    from: [
+      {
+        t: "Marcelo Campagno, “Kinship and Family Relations”, UCLA Encyclopedia of Egyptology",
+        u: "https://escholarship.org/uc/item/7zh1g7ch",
+      },
+      wiki("Genealogy_of_Ankhefensekhmet", "Genealogy of Ankhefensekhmet"),
+    ],
+  },
+  {
     id: "judge-khety",
     part: "book",
     t: "The judge who was too fair",
