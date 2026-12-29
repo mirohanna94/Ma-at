@@ -16,6 +16,7 @@ import { riverHalfWidth } from "../map/river-shape.js";
 import { drawGuildStores } from "./guild-stores.js";
 import { at, bankOf, bankWork, put, work } from "./bank-work.js";
 import { workAt } from "./river-clock.js";
+import { buildHull, PIECES } from "./shipwrights.js";
 import { drawAtWork, drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
 
 const STORE_NUMBERS = 35000;
@@ -307,50 +308,15 @@ const physicians = [
   },
 ];
 
-// ---- Boatmen: laying the keel, the ribs, the planks, and a sail for the boat that's done ----
+// ---- Boatmen: one boat in a season, piece by piece (shipwrights.js), from the keel to the mast ----
 
-const boatOnTheBank = (place, stage) => put(stage, place, -0.2, 0, Math.PI / 2, 1.25);
-const planksWait = (place, count) => {
-  for (let i = 0; i < count; i++) {
-    put("planks", place, 0.95, 0.25, 0.1 * i, 0.9, 0.02 + i * 0.05);
-  }
-};
-const boatmen = [
-  (place, number, time) => {
-    const beat = time * 3 + number;
-    boatOnTheBank(place, "keel");
-    planksWait(place, 4);
-    work(place, -0.6, 0.45, [0, -1], "hoe", number, beat);
-    work(place, 0.2, 0.45, [0, -1], "maul", number + 1, beat + 2);
-    work(place, 0.95, 0.75, [0, -1], "mould", number + 2, beat + 1);
-  },
-  (place, number, time) => {
-    const beat = time * 3 + number;
-    boatOnTheBank(place, "ribs");
-    planksWait(place, 3);
-    work(place, -0.6, -0.5, [0, 1], "maul", number, beat);
-    work(place, 0.2, 0.5, [0, -1], "maul", number + 1, beat + 2);
-    drawCarrier(at(place, 0.95, 0.6), at(place, 0.4, 0.4), number + 2, time, "plank", { speed: 0.3 });
-  },
-  (place, number, time, done) => {
-    const beat = time * 3 + number;
-    boatOnTheBank(place, done > 0.5 ? "hull" : "ribs");
-    planksWait(place, done > 0.5 ? 1 : 2);
-    work(place, -0.6, 0.5, [0, -1], "maul", number, beat);
-    work(place, 0.1, 0.5, [0, -1], "hoe", number + 1, beat + 2);
-    work(place, -0.2, -0.5, [0, 1], "mould", number + 2, beat + 1);
-    drawCarrier(at(place, 0.95, 0.6), at(place, 0.4, 0.4), number + 3, time, "plank", { speed: 0.3 });
-  },
-  (place, number, time) => {
-    const beat = time * 3 + number;
-    boatOnTheBank(place, "hull");
-    put("linenPile", place, 0.85, 0.4);
-    work(place, 0.6, 0.65, [1, -0.6], "mould", number, beat);
-    work(place, -0.7, 0.5, [0, -1], "mould", number + 1, beat + 2);
-    work(place, -0.1, 0.8, [0, -1], "talk", number + 2, beat);
-    drawCarrier(at(place, 0.7, 0.2), bankOf(place, 0.7), number + 3, time, "basket");
-  },
-];
+const PLANKS = [1.05, 0.15];
+const A_BOATS_MONTH = PIECES / 4;
+const fitBoat = (month) => (place, number, time, done) =>
+  buildHull(place, Math.min(PIECES, (month + done) * A_BOATS_MONTH), A_BOATS_MONTH, number, time, {
+    pile: PLANKS,
+  });
+const boatmen = [0, 1, 2, 3].map(fitBoat);
 
 // ---- Builders, while they work on a city: mixing mud, pressing bricks, carrying them up, and laying them ----
 

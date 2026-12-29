@@ -298,4 +298,4 @@ away and cut up, buns come out of the oven a few at a time, and earth doesn't ap
   side and the roads open. It's built one length after the other.
 - `src/movement/guild-stores.js` shows a guild's yearly supplies being carried up from the river and used up over the season. A
   guild that goes short has a shorter row.
-- Not done: the painters' walls and the boat on the stocks still change from one stage to the next at once.
+- Not done: the painters' walls still change from one stage to the next at once.
