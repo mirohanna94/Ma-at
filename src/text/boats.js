@@ -230,5 +230,8 @@ export const LATER = {
     refuse: "Offer the men more, and they’ll come.",
     refused:
       "Some of them did, Pharaoh, at that price. They weren’t the ones that I’d have chosen. The good ones went on mending their roofs, and looked at me as if I were the weather.",
+    nothing: "There’s nothing that I can give them. Sail with whoever will come.",
+    sailed:
+      "Then we’ll sail with fewer, Pharaoh, and slowly. I’ll tell them that you said there was nothing. They may even believe it, because they’ve seen the stores, and that’s better than what they believed yesterday.",
   },
 };

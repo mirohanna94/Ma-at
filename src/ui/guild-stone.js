@@ -17,7 +17,7 @@ import { FINDINGS } from "../guilds/findings-text.js";
 import { inOrder, yearlyNeeds } from "../guilds/guilds-season.js";
 import { closedHarbours, openHarbour } from "../guilds/harbours.js";
 import { closeGuild, openGuildAgain } from "../guilds/keeping.js";
-import { inStore, missingInTurn, missingToStart } from "../guilds/supplies.js";
+import { goldToStart, inStore, missingInTurn, missingToStart } from "../guilds/supplies.js";
 import {
   canTeach,
   canTeachIn,
@@ -330,6 +330,15 @@ function whatItCosts() {
       missing.length > 0,
     ),
   );
+  const gold = goldToStart(trade, needs);
+  if (gold) {
+    about.append(
+      button(WORDS.buy, fill(WORDS.buySub, { things: oneThing("gold", gold) }), () => {
+        startGuild(city, trade, true);
+        city = trade = null;
+      }),
+    );
+  }
   box.append(make("i", "hg", GUILDS[trade].sign), about);
   return box;
 }

@@ -452,6 +452,7 @@ onLater({
           },
           costs("gold", 1),
         ],
+        [lines.nothing, lines.sailed, () => folkFeel(facts, -4)],
       ]),
     };
   },

@@ -1,5 +1,5 @@
 // What happens to the guilds as each season ends, and once a year, at the flood, when they're given their supplies.
-import { allGuilds, crewOfGuild, guildsAreOpen, guildStore, growsBackTo } from "./guilds.js";
+import { allGuilds, crewOfGuild, guildsAreOpen, guildsIn, guildStore, growsBackTo } from "./guilds.js";
 import { keepersPassSeason, merchantsComeHome, templesArePainted } from "./year.js";
 import { honeyIsGivenOut } from "./farm-goods.js";
 import { scribesWork, scrollsGrowOld } from "./findings.js";
@@ -32,8 +32,8 @@ import { hasPractised } from "../rules/workshops.js";
 const FADES = 20; // people who leave a guild that's falling apart, each season
 const FADES_BARE = 30; // if it was given next to nothing
 const GIVES_WAY = 25; // while a new trade takes over
-const ASKS = 0.35; // how likely people are to ask for a school in a season when they could
-const QUIET = 4; // seasons between two of them
+const ASKS = 0.5; // how likely people are to ask for a school in a season when they could
+const QUIET = 3; // seasons between two of them
 const MASTERS_LIVE = 66;
 
 const atHome = () => !(state.away && state.away.king);
@@ -190,7 +190,8 @@ function peopleLeave() {
   }
 }
 
-// A crew that has done the same work for years, in a city with room for a school.
+// A crew that has done the same work for years, in a city with room for a school. It's a trade that nobody has yet, unless the
+// city has none at all.
 function somebodyWantsASchool() {
   const store = guildStore();
   if (state.turn < (store.quiet || 0) || state.q.length > 1 || !atHome() || random() >= ASKS) {
@@ -205,7 +206,7 @@ function somebodyWantsASchool() {
       !crew.wished &&
       hasPractised(crew, place) &&
       canTeachIn(crew.city) &&
-      !allGuilds().some((guild) => guild.trade === trade)
+      !allGuilds().some((guild) => guild.trade === trade && guildsIn(crew.city).length)
     ) {
       crew.wished = 1;
       store.quiet = state.turn + QUIET;

@@ -230,6 +230,46 @@ test("nothing is paid and nothing begins if something is missing", () => {
   assert.equal(now().gold, gold);
 });
 
+test("what is missing to begin can be bought, if there's enough gold", () => {
+  start();
+  Object.assign(now(), { linen: 0, wine: 0, gold: 1 });
+  assert.equal(teaching.startGuild(THEBES, "merchants", true), null);
+  assert.equal(now().gold, 1);
+  now().gold = 10;
+  assert.ok(teaching.startGuild(THEBES, "merchants", true));
+  assert.ok(now().gold < 10 && now().gold >= 0);
+});
+
+test("a guild takes no more goods to begin than it needs in a year", () => {
+  for (const [trade, { start: first, yearly }] of Object.entries(TRADES)) {
+    for (const [thing, amount] of Object.entries(first)) {
+      assert.ok(amount <= yearly[thing], `${trade} ${thing}`);
+    }
+  }
+});
+
+test("a school that people ask for can be opened then and there", async () => {
+  const { theyAskForASchool } = await import("../src/guilds/scenes.js");
+  start();
+  const [begin] = theyAskForASchool(crewFrom(SAIS), "looms").opts;
+  assert.ok(begin.ok());
+  begin.f();
+  assert.equal(theGuild(SAIS, "weavers").how, "learning");
+  start();
+  Object.assign(now(), { gold: 0, acacia: 0 });
+  assert.equal(theyAskForASchool(crewFrom(SAIS), "looms").opts[0].ok(), false);
+});
+
+test("a pharaoh with nothing left can still answer the vizier about the families of drowned boatmen", async () => {
+  const { comeBackSurely } = await import("../src/rules/later.js");
+  start();
+  comeBackSurely("boat-families-unfed", 0, { home: SAIS, boat: "Heron", dead: 4 });
+  Object.assign(now(), { gold: 0, grain: 0 });
+  laterPassesMonth(false);
+  const scene = now().q.find(({ text }) => /men for the boats/.test(text));
+  assert.ok(scene.opts.some((answer) => !answer.ok || answer.ok()));
+});
+
 test("one bad year is survived, a second one makes people leave, and only new children bring them back", () => {
   start();
   const guild = theGuild(EDFU, "soldiers");

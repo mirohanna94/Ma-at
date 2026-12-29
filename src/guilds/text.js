@@ -233,7 +233,7 @@ export const GUILD_STONE = {
   title: "The guilds",
   button: "The guilds",
   about:
-    "Teach a city’s children a trade, and in two years its people are the best in Egypt at it. It costs a great deal to begin, and a little every year. If you let them down, they manage for a year. If you let them down again, they begin to leave.",
+    "Teach a city’s children a trade, and in two years its people are the best in Egypt at it. It doesn’t cost much to begin, but they need supplies every year after that. If you let them down, they manage for a year. If you let them down again, they begin to leave.",
   none: "No city has a guild.",
   start: "Teach a city a new trade",
   whichCity: "Which city’s children should learn?",
@@ -247,6 +247,8 @@ export const GUILD_STONE = {
   missing: "You’re short of {things}",
   helps: "It goes better with {things}, if you have it",
   begin: "Open the school",
+  buy: "Open it, and buy what’s missing",
+  buySub: "Strangers want {things} for it",
   people: {
     full: "All of its people are there",
     some: "It’s lost some of its people",
@@ -349,7 +351,7 @@ export const FIRST_WORDS = {
   ],
   look: "I’ll look at them when I give my orders.",
   lookAnswer:
-    "They have a stone of their own beside the orders, Pharaoh. I’d wait until we’ve seen a harvest before I opened a school. It costs a great deal at the beginning.",
+    "They have a stone of their own beside the orders, Pharaoh. I’d like every one of our cities to have a trade before I’m too old to count them. Opening a school doesn’t cost much. It’s what they need every year afterwards that I’d count first.",
 };
 
 export const SCENES = {
@@ -458,6 +460,9 @@ export const SCENES = {
       t: "What would it cost me?",
       text: "What any guild costs to begin, Pharaoh, except that you’d save the gold for a master. The rest is on the stone with the guilds, and you can read it there before you say anything to us.",
     },
+    begin: "Then open one. The children can start this season.",
+    beginAnswer:
+      "This season, Pharaoh? I had a whole speech ready for when you said no. ... I’ll go home and tell them. The old man’s going to say that he’s too tired to teach, and then he’ll be there before anybody else is up.",
     yes: "I’ll think about a school for them.",
     yesAnswer:
       "That’s more than I thought I’d get, Pharaoh. I’ll tell them, and I’ll try to say “think about it” slowly, so that they don’t start cutting wood for the benches tonight.",
