@@ -23,7 +23,7 @@ import { alongTrack, DESERT_PLACES } from "../map/desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
-import { toDryLand } from "../map/waters.js";
+import { dryStretch, isDry as isLand, toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, craftSizeOf, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
@@ -210,6 +210,8 @@ const FOUR_PLANTS = [
   [0.13, 0.13],
 ];
 
+const ROAD_HALF = 1; // of the piece of road that runs past a farm
+
 function markFarms(land) {
   for (const field in land.farms) {
     const { age, idle } = land.farms[field];
@@ -218,8 +220,16 @@ function markFarms(land) {
       if (spot && !townStandsOn(spot.x, spot.z) && !cityCovers(spot.x, spot.z, 0.06)) {
         markFarm(field + index + ".", spot, seasons, idle[index], Boolean(plotOf(field, index)));
         if (idle[index] < 6 && spot.row <= 0) {
-          const roadZ = riverZ(spot.x) + spot.side * (fieldEdge(spot.x) + 1.02);
-          mark("road" + field + index, "road", spot.x, roadZ, 1, roadTurn(spot.x));
+          const zAt = (x) => riverZ(x) + spot.side * (fieldEdge(x) + 1.02);
+          const x = dryStretch(
+            spot.x,
+            zAt,
+            ROAD_HALF,
+            (atX, atZ) => isLand(atX, atZ) && !canalRuns(atX, atZ),
+          );
+          if (x !== null) {
+            mark("road" + field + index, "road", x, zAt(x), 1, roadTurn(x));
+          }
         }
       }
     });

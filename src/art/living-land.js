@@ -2,6 +2,7 @@
 // New things rise out of the ground, old ones sink back, and stores fill and empty while you watch.
 import { headingOf, hullSize, sail } from "../movement/river-traffic.js";
 import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
+import { canalRuns } from "./canals.js";
 import { cropSpots, crops } from "./fields.js";
 import { cityCovers, grownCities, showGrowingCities } from "./great-city.js";
 import { groundHeight } from "./ground.js";
@@ -19,6 +20,7 @@ import { barge } from "../movement/boats.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
 import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
+import { isDry as isLand } from "../map/waters.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
 import { measureRoads, passRoadTime, wayCutSoFar } from "../roads/road-progress.js";
@@ -143,13 +145,15 @@ function remove(thing) {
   pool.mesh.count = pool.members.length;
 }
 
-// Crops make way for the farmhouses that stand among them in the Delta.
+// Crops make way for the farmhouses that stand among them in the Delta, and none grow in an arm of the river or a canal.
 function clearCrops() {
   cropsBuiltOver.clear();
   const { age } = landMemory().farms.delta;
   const farms = FARM_SPOTS.delta.slice(0, age.length).filter((spot) => spot.row < 0);
   cropSpots.forEach(([x, , z], index) => {
     if (
+      !isLand(x, z, 0.45) ||
+      canalRuns(x, z, 0.3) ||
       cityCovers(x, z, 0.02) ||
       farms.some((spot) => Math.abs(spot.x - x) < 0.95 && Math.abs(spot.z - z - 0.1) < 0.85)
     ) {

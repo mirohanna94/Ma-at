@@ -7,6 +7,7 @@ import { buildingSpot, diggingCity } from "../art/show-state.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { toDryLand } from "../map/waters.js";
 import { crewsAt } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
 import { monthNow } from "../rules/time.js";
@@ -116,11 +117,9 @@ function standingSpot(place, group, member) {
     const offset = flooding
       ? fieldEdge(x) + 0.35 + (group % 2) * 0.55
       : lerp(riverHalfWidth(x) + 0.85, fieldEdge(x) - 0.55, (group * 0.37) % 1);
-    return [
-      x + nudgeX,
-      riverZ(x + nudgeX) + side * offset + nudgeZ,
-      (member - 1) * 0.55 + (group % 2 ? 0.35 : -0.35),
-    ];
+    // An arm of the river runs through the fields of the Delta.
+    const dry = toDryLand({ x: x + nudgeX, z: riverZ(x + nudgeX) + side * offset + nudgeZ }, 0.5);
+    return [dry.x, dry.z, (member - 1) * 0.55 + (group % 2 ? 0.35 : -0.35)];
   }
   // Two people work on one stone from either side, and the third carries behind them.
   const stoneX = [-0.38, 0.41, 0.02][member] + Math.sin(group * 5) * 0.05;
