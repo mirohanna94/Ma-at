@@ -1,6 +1,6 @@
 # Armies that can turn on you
 
-**Status:** asked for on 2026-12-29 ("Build it"). Built on a branch in `src/army/`, waiting for a verdict on the test copy.
+**Status:** approved ("Put em in", 2026-12-29). In the game: `src/army/`, `src/ui/army-stone.js`.
 
 ## What was asked for
 
