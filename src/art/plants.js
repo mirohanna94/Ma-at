@@ -9,7 +9,6 @@ import {
   PALACE_QUAY_X,
   RIVER_END,
   riverZ,
-  WIDER,
   workSpot,
 } from "../map/geography.js";
 import { roadMayPass } from "../map/road-lines.js";
@@ -125,15 +124,6 @@ export function plantPalmsAndReeds() {
       ) {
         tuftSpots[i % 3].push(spot);
       }
-    }
-    for (let i = 0; i < 26; i++) {
-      tuftSpots[i % 3].push([
-        RIVER_END - 1 + scatter() * 7,
-        -0.1,
-        riverZ(RIVER_END + 2) + (scatter() - 0.5) * (3.4 + WIDER * 2),
-        0.4 + scatter() * 0.5,
-        scatter() * 6,
-      ]);
     }
     ["rockA", "rockB", "rockC"].forEach((item, index) =>
       addCopies(

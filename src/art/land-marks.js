@@ -31,7 +31,7 @@ import {
   MINE_WELL,
 } from "../map/desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
 import { toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
@@ -409,6 +409,10 @@ function markCamps() {
       return;
     }
     const side = city.at ? SITE_SPOTS[city.at].s : model.s;
+    // Nobody pitches a tent on the island. They are on the bank across from it.
+    const middle = standsOnIsland(model.x, model.z)
+      ? riverZ(model.x) + side * (fieldEdge(model.x) + 2)
+      : model.z;
     const far = onTheWay && !guests && !city.held;
     // Tents go outside whatever the city has built beyond its walls.
     const built = landMemory().cities[index]?.works?.length || landMemory().cities[index]?.wall;
@@ -422,7 +426,7 @@ function markCamps() {
         chance * 0.3;
       const row = Math.floor(i / (city.held ? 6 : far ? 5 : 3));
       const z =
-        model.z + side * ((far ? 5.6 : city.held ? (built ? 3.9 : 2.5) : 1.1) + row * 0.85 + chance * 0.25);
+        middle + side * ((far ? 5.6 : city.held ? (built ? 3.9 : 2.5) : 1.1) + row * 0.85 + chance * 0.25);
       mark("camp" + index + "." + i, "woolTent", x, z, 0.95 + chance * 0.3, chance * 6);
       if (!guests && i % 3 === 0) {
         mark("campSpears" + index + "." + i, "spears", x + 0.5, z + 0.1, 0.9, chance * 6);

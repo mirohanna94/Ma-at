@@ -34,6 +34,7 @@ function stallsOn({ wide, deep, stalls }, number) {
 // spec: `index` of the city, `seed`, `reach(u, v, toMap, toPlan)` is how big the city is when it gets there, `along` and `deep` are the
 // ground that is laid out, `streets` are the two long ones, `open(u, v)` is what else stays clear, `templeShare` is how big its
 // temple is next to the one of Thebes, `temples` its stages, `grid` and `fades` how far around it the answers are kept,
+// `edge(x)` is how far its waterfront is from the middle of the river, on its own side,
 // and `apron` how many squares its floor reaches over the bank.
 export function planCity(spec) {
   const { x: MIDDLE_X, s: SIDE } = CITY_SPOTS[spec.index];
@@ -42,7 +43,8 @@ export function planCity(spec) {
   const templeSize = TEMPLE_SIZE * spec.templeShare;
   const T = templeSize / HOUSE_SIZE;
   const facing = SIDE > 0 ? Math.PI : 0; // towards the river
-  const bank = (x) => riverZ(x) + SIDE * (riverHalfWidth(x) + 0.25);
+  const edge = spec.edge ?? ((x) => riverHalfWidth(x) + 0.25);
+  const bank = (x) => riverZ(x) + SIDE * edge(x);
   // The town follows the bend of the river near the water, and straightens out further from it.
   function follow(x, away) {
     const near = clamp(1 - Math.max(0, away) / 11, 0, 1);
@@ -83,7 +85,7 @@ export function planCity(spec) {
   const templeGround = (u, v) =>
     TEMPLES.find(({ ground }) => Math.abs(u) < 3.75 * T * ground && v < 4 * T + 9.2 * T * ground);
 
-  const WORKS = spec.works(toPlan, T);
+  const WORKS = spec.works(toPlan, T, toMap);
   const lot = ([u, v]) => ({ ...toMap(u, v), size: 0.5 });
   const lots = {
     buildings: WORKS.buildings.map(lot),

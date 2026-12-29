@@ -8,7 +8,7 @@ import { NEW_WALL_Z } from "../map/city-lots.js";
 import { lotsOf } from "../map/growing-cities.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, outOnRiver, standsOnIsland } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { refusesToWork } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
@@ -35,8 +35,7 @@ const FAR_AWAY = 17;
 const watchers = {};
 const ways = {};
 
-const isDry = (x, z) =>
-  Math.abs(z - riverZ(x)) > riverHalfWidth(x) - 0.05 && standingHeight(x, z) > waterTop() + 0.05;
+const isDry = (x, z) => outOnRiver(x, z) < 0.05 && standingHeight(x, z) > waterTop() + 0.05;
 
 // Some cities have fields, or a side channel, right up to the gate. There only the paved way to the water is left.
 const onlyThePavedWay = (index) => {
@@ -255,7 +254,7 @@ export function animateAngryCities(seconds, time) {
       return;
     }
     const number = 6000 + index * 40;
-    if (peopleShow(x, FAR_AWAY)) {
+    if (peopleShow(x, FAR_AWAY) && !standsOnIsland(x, z)) {
       leaveTown(index, x, z, number + 30, time);
     }
     if (landShows(x)) {

@@ -1,24 +1,37 @@
 // Where everything is: the river's course, cities, building sites and workplaces.
 import { Vector3 } from "three";
 import { SITE_BY_ID } from "./sites.js";
+import { islandRoom } from "./island.js";
 import { CITIES } from "../text/cities.js";
 
 const NILE_STRETCH = 2.2;
 // The river was 1.15 to each side at first, and boats had no room to pass each other. Both banks have moved out by this much,
 // with everything that stands on them. The places below are still written as they were, before `fromRiver` moves them.
-export const WIDER = 0.95;
-export const fromRiver = (away) => away + Math.sign(away) * WIDER;
+export const WIDER = 2;
+// Beside the island at Elephantine they are further apart still, so whatever stands near it says where it is.
+export const widerAt = (x) => WIDER + islandRoom(x);
+export const fromRiver = (away, x) => away + Math.sign(away) * (x === undefined ? WIDER : widerAt(x));
 // Where a place was before that. Farms and trees keep their numbers in saved games, so what is uneven about them is still
 // worked out from here.
-export const beforeWider = (x, z) => z - Math.sign(z - riverZ(x)) * WIDER;
+export const beforeWider = (x, z) => beforeIsland(x, z) - Math.sign(z - riverZ(x)) * WIDER;
+// The banks made room for the island after all the farms, woods and city lots had been laid out. Saved games know those by
+// number, so they are still laid out as if it weren't there, and then moved out with the bank they are on.
+export const besideIsland = (x, z) => z + Math.sign(z - riverZ(x)) * islandRoom(x);
+export const beforeIsland = (x, z) => {
+  const away = z - riverZ(x);
+  return z - Math.sign(away) * Math.min(Math.abs(away), islandRoom(x));
+};
 export const GIZA_SHIFT = stretchX(-12.2) + 12.2;
 export const EAST_EDGE = 108;
 export const RIVER_END = stretchX(27);
 
-export const CITY_SPOTS = CITIES.map((place) => ({
+// Where each city was when the farms and woods were laid out. Elephantine stood on the east bank.
+export const BANK_CITY_SPOTS = CITIES.map((place) => ({
   ...place,
   x: stretchX(place.x),
 }));
+// Now it's on its island, and its quay is on the east side of that, across from the bank where it used to be.
+export const CITY_SPOTS = BANK_CITY_SPOTS.map((spot) => (spot.id === "ele" ? { ...spot, s: -1 } : spot));
 
 const SITE_X = {
   hawara: 28.6,
@@ -40,7 +53,7 @@ export const SITE_SPOTS = Object.fromEntries(
     {
       ...spot,
       x: SITE_X[siteId] ?? stretchX(spot.x),
-      d: spot.d === "ch" ? spot.d : fromRiver(spot.d),
+      d: spot.d === "ch" ? spot.d : fromRiver(spot.d, SITE_X[siteId] ?? stretchX(spot.x)),
     },
   ]),
 );
@@ -49,7 +62,10 @@ export const SITE_SPOTS = Object.fromEntries(
 // games know each farm and tree by its number, so the lists are still made from here (land-spots.js, wood-spots.js).
 const FIRST_CITY_X = { hrm: stretchX(9.6), abd: stretchX(13.5) };
 const FIRST_SITE_X = { hawara: stretchX(6.6), mouth: stretchX(6.6), abyhill: 59.1 };
-export const FIRST_CITY_SPOTS = CITY_SPOTS.map((spot) => ({ ...spot, x: FIRST_CITY_X[spot.id] ?? spot.x }));
+export const FIRST_CITY_SPOTS = BANK_CITY_SPOTS.map((spot) => ({
+  ...spot,
+  x: FIRST_CITY_X[spot.id] ?? spot.x,
+}));
 export const FIRST_SITE_SPOTS = Object.fromEntries(
   Object.entries(SITE_SPOTS).map(([id, spot]) => [id, { ...spot, x: FIRST_SITE_X[id] ?? spot.x }]),
 );
@@ -80,7 +96,7 @@ const WORK_PLACES = {
   copper: [17.5, 21.6],
 };
 export const WORK_SPOTS = Object.fromEntries(
-  Object.entries(WORK_PLACES).map(([place, [x, away]]) => [place, [x, fromRiver(away)]]),
+  Object.entries(WORK_PLACES).map(([place, [x, away]]) => [place, [x, fromRiver(away, x)]]),
 );
 
 // Where the track from the gold mine comes out of the hills. Loads and water are left here on their way in and out.

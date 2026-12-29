@@ -22,7 +22,7 @@ import {
   standingHeight,
   waterTop,
 } from "./river-people.js";
-import { hullSize, LANE, passes } from "./river-traffic.js";
+import { bend, hullSize, LANE, passes } from "./river-traffic.js";
 
 // When each thing begins, in seconds after she comes into view.
 const STRIKES = 4.2;
@@ -371,7 +371,7 @@ export function animateSinking({ load, x: wreckX, z: wreckZ, side, way }, second
   const sailed = share(now, 0, STRIKES);
   const x = wreckX - way * COMES_FROM * (1 - sailed);
   const steered = gently(share(sailed, 0.15, 1));
-  const lane = riverZ(x) + side * LANE;
+  const lane = riverZ(x) + bend(x, side * LANE);
   const ending = riverZ(x) + (wreckZ - riverZ(wreckX));
   const z = lerp(lane, ending, steered);
   const drift = (Math.sin(share(sailed, 0.15, 1) * Math.PI) * 0.34 * side) / 1;

@@ -9,6 +9,7 @@ import { buildLivingLand } from "./living-land.js";
 import { buildRiverLife } from "./river-life-models.js";
 import { makeRoomForMonuments } from "./monuments.js";
 import { buildOldTemple } from "./old-temple.js";
+import { buildIsland } from "./island.js";
 import { buildPalace, buildPalaceQuay } from "./palace.js";
 import { buildBodies } from "./people-bodies.js";
 import { peopleFiles } from "./people-files.js";
@@ -60,6 +61,7 @@ export function buildWorld() {
   buildLivingLand();
   buildRiverLife();
   buildForeignLands();
+  buildIsland();
   buildFish();
   buildGrowingCities();
   buildCityPeople();

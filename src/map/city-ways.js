@@ -184,7 +184,7 @@ export function waysThrough(plan) {
   const ways = [];
   const add = (points, goal, from, until = Infinity) => {
     const reached = Math.max(from, ...points.map(([x, z]) => coveredFrom(x, z) + 0.02));
-    if (reached < LARGEST) {
+    if (reached < LARGEST && points.length > 1) {
       ways.push({ way: measure(points), goal, from: reached, until });
     }
   };

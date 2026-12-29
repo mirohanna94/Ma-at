@@ -3,7 +3,7 @@ import { cityModels } from "../art/city-models.js";
 import { HALF_DEPTH, HALF_WIDTH } from "../art/city-buildings.js";
 import { standingMarks } from "../art/land-marks.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { channelOffset, riverHalfWidth } from "../map/river-shape.js";
+import { channelOffset, outOnRiver } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { isDry } from "../map/waters.js";
 import { turnBetween } from "./noticing.js";
@@ -90,7 +90,7 @@ export function blockedAround(middle) {
   const { things } = around(middle.x, middle.z, REACH);
   const cities = cityModels.filter((city) => Math.abs(city.x - middle.x) < REACH + 4 && city.o.visible);
   return (x, z) =>
-    Math.abs(z - riverZ(x)) < riverHalfWidth(x) + 0.12 ||
+    outOnRiver(x, z) > -0.12 ||
     !isDry(x, z, 0.1) ||
     inChannel(x, z) ||
     standingHeight(x, z) < waterTop() + 0.04 ||

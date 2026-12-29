@@ -6,7 +6,7 @@ import { world } from "../art/stage.js";
 import { homeOfGod } from "../gods/faith.js";
 import { lerp } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { riverHalfWidth } from "../map/river-shape.js";
+import { quayEdge, riverHalfWidth } from "../map/river-shape.js";
 import { ordersGiven } from "../rules/changed-orders.js";
 import { bannerSize, MARCHING } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
@@ -57,7 +57,7 @@ export const GROUPS_IN_A_CREW = GROUPS;
 const homeX = (crew) => CITY_SPOTS[crew.city].x;
 export function homeSpot(crew, member) {
   const x = homeX(crew) + (member - 2.5) * 0.3;
-  return [x, riverZ(x) + CITY_SPOTS[crew.city].s * (riverHalfWidth(x) + 1.6), 0];
+  return [x, riverZ(x) + CITY_SPOTS[crew.city].s * (quayEdge(x, CITY_SPOTS[crew.city].s) + 1.6), 0];
 }
 
 // One step along the bank. It follows the river, and crosses it only if the work is on the other side.

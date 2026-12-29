@@ -8,12 +8,13 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 const { newGame } = await import("../src/rules/new-game.js");
 const { memorials, mournersAt, putUpMemorial, isFresh } = await import("../src/rules/memorials.js");
 const { voicesNow } = await import("../src/rules/map-voices.js");
-const { cityLots, cityMiddle } = await import("../src/map/city-lots.js");
+const { cityMiddle } = await import("../src/map/city-lots.js");
+const { lotsOf } = await import("../src/map/growing-cities.js");
 const { memorialSpot } = await import("../src/map/memorial-spots.js");
 const { hidesPeoplePraying, prayingSpot } = await import("../src/map/praying-spots.js");
 const { CITY_SPOTS, riverZ, workSpot } = await import("../src/map/geography.js");
 const { PALACE_SPOT } = await import("../src/map/palace-spot.js");
-const { fieldEdge } = await import("../src/map/river-shape.js");
+const { fieldEdge, standsOnIsland } = await import("../src/map/river-shape.js");
 const { WOODS } = await import("../src/map/wood-spots.js");
 const { findWay } = await import("../src/movement/find-way.js");
 const stateModule = await import("../src/rules/state.js");
@@ -69,9 +70,11 @@ test("every city has a free place for its stone, off the fields, and never the s
   spots.forEach((spot, index) => {
     assert.ok(spot, "no place for city " + index);
     const { side, x, z } = cityMiddle(index);
-    assert.ok(side * (spot.z - riverZ(spot.x)) > fieldEdge(spot.x), "on the fields at city " + index);
+    const offTheFields =
+      standsOnIsland(spot.x, spot.z) || side * (spot.z - riverZ(spot.x)) > fieldEdge(spot.x);
+    assert.ok(offTheFields, "on the fields at city " + index);
     assert.ok(Math.hypot(spot.x - x, spot.z - z) > 2.4, "inside city " + index);
-    for (const lot of cityLots(index).buildings) {
+    for (const lot of lotsOf(index).buildings) {
       assert.ok(Math.hypot(lot.x - spot.x, lot.z - spot.z) > 0.9, "on a building of city " + index);
     }
     const trees = Object.values(WOODS).flat();

@@ -8,7 +8,7 @@ import { clamp } from "../lib/maths.js";
 import { COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "../map/desert-spots.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { atLanding } from "../map/river-life-spots.js";
 import { hatesKing } from "../rules/cities.js";
 import { desertShare, desertStage } from "../rules/desert.js";
@@ -116,7 +116,8 @@ function sendCaravans() {
   setOut("mine", wayOut, 1, MINE_TRACK[MINE_TRACK.length - 1][0], mineDonkeys(), "gold");
   state.cities.forEach((city, index) => {
     const { x, z } = cityModels[index];
-    if (x === undefined) {
+    // From the island everything goes by boat.
+    if (x === undefined || standsOnIsland(x, z)) {
       return;
     }
     const side = z > riverZ(x) ? 1 : -1;

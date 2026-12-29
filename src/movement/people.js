@@ -6,7 +6,7 @@ import { stamp } from "../art/shapes.js";
 import { buildingSpot, diggingCity } from "../art/show-state.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
-import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { channelOffset, fieldEdge, outOnRiver, riverHalfWidth } from "../map/river-shape.js";
 import { crewsAt } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
 import { monthNow } from "../rules/time.js";
@@ -299,7 +299,7 @@ export function animateWalkers(seconds, time) {
       if (!walking && !called) {
         walker.visiting = false;
       }
-      const onRiver = Math.abs(walker.z - riverZ(walker.x)) < riverHalfWidth(walker.x) + 0.1;
+      const onRiver = outOnRiver(walker.x, walker.z) > -0.1;
       if (j === 0 && walking && onRiver && !walker.h) {
         const heading = Math.atan2(dx, dz);
         const at = landBetween(`ferry ${number}`, walker.x, walker.z - riverZ(walker.x), heading, seconds);

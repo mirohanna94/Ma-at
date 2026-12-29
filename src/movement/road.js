@@ -3,7 +3,7 @@ import { cityModels } from "../art/city-models.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { NEW_WALL_X } from "../map/city-lots.js";
 import { riverZ, workSpot } from "../map/geography.js";
-import { fieldEdge } from "../map/river-shape.js";
+import { fieldEdge, standsOnIsland } from "../map/river-shape.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 
@@ -18,7 +18,12 @@ function fromFields(x, side) {
   let bent = 0;
   state.cities.forEach((city, index) => {
     const model = cityModels[index];
-    if (city.dead || model.x === undefined || model.z > riverZ(model.x) !== side > 0) {
+    if (
+      city.dead ||
+      model.x === undefined ||
+      model.z > riverZ(model.x) !== side > 0 ||
+      standsOnIsland(model.x, model.z)
+    ) {
       return;
     }
     const grown = cities[index].works?.length || cities[index].wall;

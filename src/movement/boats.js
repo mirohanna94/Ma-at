@@ -10,6 +10,7 @@ import { createBarge } from "./barge.js";
 import { viewGoal } from "./camera.js";
 import { drawOars } from "./metal-boats.js";
 import { bargeSails, headingOf, hullSize, passes, sail } from "./river-traffic.js";
+import { midStream } from "../map/island.js";
 import { followingBarge } from "./voyage.js";
 import { state } from "../rules/state.js";
 import { stoneBoats } from "../rules/stone-boats.js";
@@ -103,11 +104,17 @@ export function animateArmyBoats(seconds, time) {
       boat.position.set(
         lag,
         -0.05 + Math.sin(time * 1.7 + index) * 0.02,
-        riverZ(lag) + (index % 2 ? 0.3 : -0.3),
+        riverZ(lag) + midStream(lag) + (index % 2 ? 0.3 : -0.3),
       );
       boat.rotation.y = Math.PI / 2;
       boat.visible = lag < RIVER_END;
-      passes("army" + index, lag, index % 2 ? 0.3 : -0.3, ...hullSize("felucca", boat.scale.x), seconds);
+      passes(
+        "army" + index,
+        lag,
+        midStream(lag) + (index % 2 ? 0.3 : -0.3),
+        ...hullSize("felucca", boat.scale.x),
+        seconds,
+      );
     } else {
       boat.userData.x = null;
     }

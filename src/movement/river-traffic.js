@@ -1,14 +1,19 @@
 // Nothing on the Nile goes through anything else. Whatever is tied up or works at the bank asks for a berth of its own, and
 // whatever sails keeps to its lane, looks ahead, and steers around what is in the way or waits for it.
 //
-// Places on the river are x along it and d, how far from its middle. The bank is about 2.1 away. Boats that go south keep to
+// Places on the river are x along it and d, how far from its middle. The bank is about 3.15 away. Boats that go south keep to
 // one side and boats that go north to the other. The royal barge has the middle, and nobody makes it wait.
+// Where the river goes around the island at Elephantine, all their ways bend with it: whoever goes south has the eastern arm and
+// whoever goes north the western one (src/map/island.js).
 import { clamp } from "../lib/maths.js";
 import { CITY_SPOTS, PALACE_QUAY_X, riverZ } from "../map/geography.js";
+import { bendAround, islandNear, islandRoom } from "../map/island.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 
 // Between the royal barge in the middle and what is tied up at the bank, so that nobody has to move over for either.
-export const LANE = 0.98;
+export const LANE = 1.5;
+/** How far from the middle of the river somebody is here who would be `lane` from it where there is no island. */
+export const bend = (x, lane) => bendAround(x, lane, riverHalfWidth(x), riverHalfWidth(x) - islandRoom(x));
 // Half as long and half as wide as each hull is at the water, before its size.
 export const HULLS = {
   felucca: [1.95, 0.5],
@@ -142,7 +147,8 @@ export function bargeSails(where) {
 }
 
 const TIMES = [0.15, 0.4, 0.7, 1.05, 1.45, 1.9, 2.5, 3.2];
-const PLACES = Array.from({ length: 27 }, (_, i) => -1.95 + i * 0.15);
+const PLACES = Array.from({ length: 31 }, (_, i) => -2.85 + i * 0.19);
+const NEAREST = 0.62; // to the middle, where that is the island's shore
 const PACES = [1, 0.5, 0, -0.35, 1.4];
 const HURRY = 1.8; // out of the way of the barge
 const APART = 0.09;
@@ -180,13 +186,17 @@ function plan(ship, name, speed) {
   const bargeNear = barge && barge.some(({ x }) => Math.abs(x - ship.x) < 6);
   let best = null;
   if (!near.length && !bargeNear) {
-    return { d: ship.lane, pace: 1, hurry: 1 };
+    return { lane: ship.lane, pace: 1, hurry: 1 };
   }
-  const bank = riverHalfWidth(ship.x) + 0.12 - ship.wide;
+  const bank = riverHalfWidth(ship.x) - islandRoom(ship.x) + 0.12 - ship.wide;
+  // Beside the island there's no way over to the other side.
+  const ways = [...TIMES, 0].some((time) => islandNear(ship.x + speed * time) > 0.12)
+    ? PLACES.filter((lane) => Math.sign(lane) === Math.sign(ship.d) && Math.abs(lane) > NEAREST)
+    : PLACES;
   for (const pace of PACES) {
     const vx = speed * pace;
     const rate = sideways(vx) * (bargeNear ? HURRY : 1);
-    for (const wished of PLACES) {
+    for (const wished of ways) {
       const goal = Math.abs(wished) > bank ? Math.sign(wished) * bank : wished;
       let cost =
         Math.abs(goal - ship.lane) * 0.12 +
@@ -198,7 +208,8 @@ function plan(ship, name, speed) {
       for (let i = 0; i < TIMES.length && (!best || cost < best.cost); i++) {
         const time = TIMES[i];
         const x = ship.x + vx * time;
-        const d = ship.d + clamp(goal - ship.d, -rate * time, rate * time);
+        const off = ship.d - bend(ship.x, goal);
+        const d = bend(x, goal) + off - clamp(off, -rate * time, rate * time);
         const span = time - before;
         const weight = 30 / (0.5 + time);
         for (const other of near) {
@@ -227,7 +238,7 @@ function plan(ship, name, speed) {
         before = time;
       }
       if (!best || cost < best.cost) {
-        best = { cost, d: goal, pace, hurry: bargeNear ? HURRY : 1 };
+        best = { cost, lane: goal, pace, hurry: bargeNear ? HURRY : 1 };
       }
     }
   }
@@ -272,22 +283,26 @@ export function sail(name, { x, d, speed, long, wide, seconds, lane = null }) {
   let ship = ships.get(name);
   if (!ship || ship.seen < frame - 1) {
     const own = lane ?? (speed < 0 ? -LANE : LANE);
-    ship = { x, d: d ?? own, goal: d ?? own, vx: 0, vd: 0, pace: 1, planned: -1 };
+    ship = { x, d: d ?? bend(x, own), goal: own, vx: 0, vd: 0, pace: 1, planned: -1 };
     if (d === undefined) {
       ship.x = freeWater(name, x, own, long, wide);
+      ship.d = bend(ship.x, own);
     }
     ships.set(name, ship);
   }
   Object.assign(ship, { long, wide, lane: lane ?? (speed < 0 ? -LANE : LANE), seen: frame });
   ship.planned -= seconds;
   if (ship.planned <= 0) {
-    const { d: goal, pace, hurry } = plan(ship, name, speed);
+    const { lane: goal, pace, hurry } = plan(ship, name, speed);
     Object.assign(ship, { goal, pace, hurry, planned: THINK_AGAIN });
   }
   const wanted = speed * ship.pace;
   ship.vx += (wanted - ship.vx) * Math.min(1, seconds * 5);
   const rate = sideways(ship.vx) * ship.hurry;
-  const goalSpeed = clamp((ship.goal - ship.d) * 2.5, -rate, rate);
+  // Her way bends as she goes along it, and she steers with it.
+  const goalD = bend(ship.x, ship.goal);
+  ship.slope = (bend(ship.x + 0.3, ship.goal) - bend(ship.x - 0.3, ship.goal)) / 0.6;
+  const goalSpeed = clamp((goalD - ship.d) * 2.5, -rate, rate) + ship.slope * ship.vx;
   ship.vd += (goalSpeed - ship.vd) * Math.min(1, seconds * 6);
   moveOn(ship, name, seconds);
   ship.waits = Math.abs(speed) > 0.1 && Math.abs(ship.vx) < 0.03 ? (ship.waits || 0) + seconds : 0;
@@ -297,7 +312,7 @@ export function sail(name, { x, d, speed, long, wide, seconds, lane = null }) {
 // The nearest place in a lane where nobody is, for boats that are there when a game opens.
 function freeWater(name, x, d, long, wide) {
   for (let away = 0; away < 12; away += 0.4) {
-    const found = [x + away, x - away].find((at) => clearWater(name, at, d, long, wide));
+    const found = [x + away, x - away].find((at) => clearWater(name, at, bend(at, d), long, wide));
     if (found !== undefined) {
       return found;
     }
@@ -319,10 +334,10 @@ export function clearWater(name, x, d, long, wide) {
 }
 
 // Which way she points: along the river, and a little to the side that she's steering to.
-export function headingOf({ x, vx, vd }, way) {
+export function headingOf({ x, vx, vd, slope: bends = 0 }, way) {
   const slope = (riverZ(x + 0.1) - riverZ(x - 0.1)) * 5;
-  const drift = clamp(vd / Math.max(0.6, Math.abs(vx)), -0.16, 0.16);
-  return Math.atan2(way, way * slope + drift);
+  const drift = clamp((vd - bends * vx) / Math.max(0.6, Math.abs(vx)), -0.16, 0.16);
+  return Math.atan2(way, way * (slope + bends) + drift);
 }
 
 export const forgetShips = () => ships.clear();
@@ -334,5 +349,8 @@ export const berthOf = (start) =>
 // How many of the boats that sail have left their lane by more than the width of a felucca.
 export function outOfLane() {
   const sailing = [...ships.values()].filter(({ seen }) => seen >= frame - 1);
-  return sailing.filter((ship) => Math.abs(ship.d - ship.lane) > 0.35).length / Math.max(1, sailing.length);
+  return (
+    sailing.filter((ship) => Math.abs(ship.d - bend(ship.x, ship.lane)) > 0.35).length /
+    Math.max(1, sailing.length)
+  );
 }

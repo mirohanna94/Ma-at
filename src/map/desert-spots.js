@@ -24,9 +24,9 @@ export const DESERT_PLACES = [
 });
 
 // The way from a place to where the fields begin, with a bend in it.
-export function wayToFields({ x, z, side }, bend = 3) {
+export function wayToFields({ x, z, side }, bend = 3, edge = fieldEdge) {
   const goalX = x > stretchX(27) - 3 ? stretchX(27) - 5 : x + (x % 2 ? 3 : -3);
-  const goalZ = riverZ(goalX) + side * (fieldEdge(goalX) + 10);
+  const goalZ = riverZ(goalX) + side * (edge(goalX) + 10);
   const points = [];
   for (let i = 0; i <= 10; i++) {
     const share = i / 10;

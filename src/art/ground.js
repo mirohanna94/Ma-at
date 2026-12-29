@@ -7,6 +7,7 @@ import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { EAST_EDGE, fromRiver, GIZA_SHIFT, riverZ, WIDER } from "../map/geography.js";
 import { FLOOR_HEIGHT } from "../map/city-plan.js";
+import { ISLAND, islandShore, onIsland } from "../map/island.js";
 import { besideCanal, canalBed } from "../map/canal-lines.js";
 import { levelGround } from "../map/growing-cities.js";
 import { easternHills, qattaraDrop, thebanHill, westernSand } from "../map/heights.js";
@@ -39,13 +40,27 @@ import {
 export const LAND = { fromX: -46, toX: 200, fromZ: -92, toZ: 96, fineZ: 24 };
 const FINE = 0.525;
 
+// The island at Elephantine: level where the city stands, with humps of granite at its southern end.
+function islandHeight(x, d) {
+  const inside = onIsland(x, d);
+  if (inside < 0.2) {
+    return null;
+  }
+  const rocky = clamp((x - ISLAND.x - 4.4) / 1.2, 0, 1);
+  const humps = Math.max(0, Math.sin(x * 2.9 + d) * Math.sin(d * 2.3 + 1.4 + x * 0.6));
+  return (
+    lerp(0.03, FLOOR_HEIGHT, clamp((inside - 0.2) / 0.5, 0, 1)) +
+    rocky * humps * 0.5 * clamp(inside - 0.3, 0, 1)
+  );
+}
+
 // How high the land is at a point, river bed, hills and dunes included.
 export function groundHeight(x, z) {
   const river = riverZ(x);
   const gap = Math.abs(z - river);
   const bank = riverHalfWidth(x) + 0.25;
   if (gap < bank) {
-    return -0.5;
+    return islandHeight(x, z - river) ?? -0.5;
   }
   const coast = coastAt(z);
   const green = Math.max(
@@ -127,6 +142,7 @@ const SAND = {
   oasis: new Color("#6d8238"),
   olive: new Color("#8a9350"),
   steppe: new Color("#a9a257"),
+  granite: new Color("#b88a74"),
   snow: new Color("#efe9dc"),
 };
 
@@ -145,7 +161,12 @@ function landColour(colour, x, y, z) {
     colour.copy(SAND.west).lerp(SAND.westShade, uneven);
     colour.lerp(SAND.cliff, clamp((thebanHill(x, z) - 0.5) * 0.7, 0, 0.8));
   }
-  if (Math.abs(z - river) < riverHalfWidth(x) + 0.5 || x < coastAt(z) - 1 || out > 0.6) {
+  const inside = onIsland(x, z - river);
+  if (inside > 0.1) {
+    const green = clamp((ISLAND.x - x - 3) / 2.5, 0, 1) * (0.55 + uneven);
+    const rock = clamp((x - ISLAND.x - 3.4) / 1.6, 0, 1);
+    colour.lerp(SAND.oasis, green).lerp(SAND.granite, rock * 0.75);
+  } else if (Math.abs(z - river) < riverHalfWidth(x) + 0.25 || x < coastAt(z) - 1 || out > 0.6) {
     colour.lerp(SAND.bed, 0.7);
   }
 }
@@ -192,8 +213,43 @@ function landMaterial() {
   return look;
 }
 
+// The first corner of the land that falls in the river moves back to its bank, and the second to its foot. Or else the bank would
+// have teeth where the river runs at a slant.
+const STEEP = 0.25;
+const IN_THE_RIVER = -0.4;
+const ROW = FINE * 1.01; // a little more than between two rows
+function toTheBank(x, z) {
+  const river = riverZ(x);
+  const d = z - river;
+  const bank = riverHalfWidth(x) + 0.25;
+  const side = Math.sign(d) || 1;
+  if (Math.abs(d) >= bank) {
+    return z;
+  }
+  if (Math.abs(d) > bank - ROW) {
+    return river + side * (bank + 0.001);
+  }
+  if (Math.abs(d) > bank - ROW * 2) {
+    return river + side * (bank - STEEP);
+  }
+  const shore = islandShore(x, side) - 0.201;
+  const out = Math.abs(d) - shore;
+  if (shore < 0.3 || out < 0 || out > ROW * 2) {
+    return z;
+  }
+  return river + side * (out < ROW ? shore : shore + STEEP);
+}
+
+const cornersOf = (columns, rows) =>
+  rows.map((row) =>
+    columns.map((x) => {
+      const z = toTheBank(x, row);
+      return [x, groundHeight(x, z), z, lushness(x, z)];
+    }),
+  );
+
 function addLand(columns, rows, look) {
-  const corners = rows.map((z) => columns.map((x) => [x, groundHeight(x, z), z, lushness(x, z)]));
+  const corners = cornersOf(columns, rows);
   return addPieces(corners, look);
 }
 
@@ -229,6 +285,14 @@ function addPieces(corners, look) {
     for (let column = 0; column < wide; column++) {
       const [a, b] = [corners[row][column], corners[row][column + 1]];
       const [c, d] = [corners[row + 1][column], corners[row + 1][column + 1]];
+      // Along a slanting bank the fold goes with the bank, not across it.
+      const [bothDry, bothWet] = [Math.min(a[1], d[1]) > IN_THE_RIVER, Math.max(a[1], d[1]) < IN_THE_RIVER];
+      const [oneWet, oneDry] = [Math.min(b[1], c[1]) < IN_THE_RIVER, Math.max(b[1], c[1]) > IN_THE_RIVER];
+      if ((bothDry && oneWet) || (bothWet && oneDry)) {
+        triangle(a, c, d);
+        triangle(a, d, b);
+        continue;
+      }
       triangle(a, c, b);
       triangle(b, c, d);
     }
@@ -253,7 +317,7 @@ export function buildGround() {
   const near = steps(-LAND.fineZ, -LAND.fineZ, LAND.fineZ, LAND.fineZ, FINE, 1);
   // Further out only every second column is used. The points between them at the seam lie on a straight line.
   const wideColumns = columns.filter((_, i) => i % 2 === 0 || i === columns.length - 1);
-  const corners = near.map((z) => columns.map((x) => [x, groundHeight(x, z), z, lushness(x, z)]));
+  const corners = cornersOf(columns, near);
   for (const seam of [corners[0], corners.at(-1)]) {
     for (let i = 1; i < seam.length - 1; i += 2) {
       const share = (seam[i][0] - seam[i - 1][0]) / (seam[i + 1][0] - seam[i - 1][0]);

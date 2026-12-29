@@ -4,7 +4,7 @@
 import { putThing } from "../art/river-life-models.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { floodedQuayEdge, quayEdge } from "../map/river-shape.js";
 import { boatOf } from "../rules/boats.js";
 import { CARGO, CEDAR, CEDAR_SIZE, lowWhenWorn, placeInHold, sizeAboard } from "./cargo.js";
 import { PERSON_SIZE } from "./people.js";
@@ -52,7 +52,8 @@ export function moveQuay(quay, from) {
 // She leaves with everything that belongs on her.
 export const castOff = ({ x, d }) => ({ x, d, from: x });
 
-const bankAt = (x) => (workAt(x).season === 0 ? fieldEdge(x) - 0.3 : riverHalfWidth(x) - 0.08);
+const bankAt = (x, side) =>
+  workAt(x).season === 0 ? floodedQuayEdge(x, side) - 0.3 : quayEdge(x, side) - 0.08;
 
 function comes(quay, place, seconds) {
   const name = "quay of " + quay.boat;
@@ -169,7 +170,7 @@ function drawCarriers(quay, seconds, time, [pileX, pileZ], [deckX, deckZ], deckY
 export function animateLoading(boat, seconds, time) {
   const { quay } = boat;
   const side = sideAt(quay.from);
-  const d = bankAt(quay.from);
+  const d = bankAt(quay.from, side);
   const x =
     berth("quay " + quay.boat, { x: quay.from, side, half: HALF, wide: WIDE, d, far: FAR }) ?? quay.from;
   const place = { x, d: side * d };

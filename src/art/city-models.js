@@ -10,8 +10,9 @@ import { addMesh, box, cylinder, material, paint, builtMaterial, placeShape, sta
 import { world } from "./stage.js";
 import { homeOfGod } from "../gods/faith.js";
 import { lerp, TAU } from "../lib/maths.js";
+import { cityMiddle } from "../map/city-lots.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { quayEdge } from "../map/river-shape.js";
 import { unevenness } from "../map/land-spots.js";
 import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
@@ -170,7 +171,7 @@ function buildDock() {
 export function placeDock(model) {
   const middle = riverZ(model.x);
   const side = model.z > middle ? 1 : -1;
-  const water = riverHalfWidth(model.x) - 0.12;
+  const water = quayEdge(model.x, side) - 0.12;
   model.dock.position.set(model.x, 0.03, middle + side * water);
   model.dock.rotation.y = side > 0 ? 0 : Math.PI;
   model.dock.children[0].scale.z = Math.max(0.5, Math.abs(model.z - middle) - 1.15 - water);
@@ -191,7 +192,7 @@ export function buildCities() {
   cityModels = CITY_SPOTS.map((spot, index) => {
     const group = new Group();
     const x = spot.x;
-    const z = riverZ(x) + spot.s * (fieldEdge(x) + (spot.s > 0 ? 2 : 2.1));
+    const { z } = cityMiddle(index);
     group.position.set(x, 0.04, z);
     world.add(group);
     const white = CITY_LOOKS[spot.id].wall;

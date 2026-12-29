@@ -4,7 +4,8 @@ import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
-import { fieldEdge } from "../map/river-shape.js";
+import { midStream } from "../map/island.js";
+import { atIslandQuay, fieldEdge, quayEdge } from "../map/river-shape.js";
 import { state } from "../rules/state.js";
 import { barge } from "./boats.js";
 import { clearWater, passes } from "./river-traffic.js";
@@ -24,11 +25,12 @@ const CLEARED = 5;
 
 // Which way the reed boats pull (1 or -1, and in between while they row around), and for how long the river has been cleared.
 const outings = new Map();
+const stream = (x) => riverZ(x) + midStream(x);
 function goldenBoat(x, number, time, seconds) {
   const way = goBetween([x - GOES_AS_FAR_AS, 0], [x + GOES_AS_FAR_AS, 0], time, 0.32, 8);
   const ahead = way.back ? -1 : 1;
   const y = waterTop();
-  const headingAt = (along) => -Math.atan2(riverZ(along + 0.5) - riverZ(along - 0.5), 1);
+  const headingAt = (along) => -Math.atan2(stream(along + 0.5) - stream(along - 0.5), 1);
   const lift = Math.sin(time * 1.3) * 0.015;
   const old = outings.get(number);
   const outing = old && time - old.time < 1 ? old : { lead: ahead, cleared: 0, out: false };
@@ -38,22 +40,22 @@ function goldenBoat(x, number, time, seconds) {
   const name = "god " + number;
   const middle = way.x + lead * 0.85; // with the reed boats in front of it
   const [long, wide] = [2.15, 0.44 + beside * 0.08];
-  passes(name, middle, 0, long, wide, seconds);
+  passes(name, middle, midStream(middle), long, wide, seconds);
   // It comes out once everybody has made room.
   const cleared = outing.cleared + seconds;
-  const out = outing.out || (cleared > CLEARED && clearWater(name, middle, 0, long, wide));
+  const out = outing.out || (cleared > CLEARED && clearWater(name, middle, midStream(middle), long, wide));
   outings.set(number, { lead, cleared, out, time });
   if (!out) {
     return way;
   }
-  putThing("shrineBoat", way.x, y + lift, riverZ(way.x), headingAt(way.x), 1.15);
+  putThing("shrineBoat", way.x, y + lift, stream(way.x), headingAt(way.x), 1.15);
   // Two reed boats pull it, with somebody at the oar in each.
   for (let i = 0; i < TOW_BOATS; i++) {
     const boatX = way.x + lead * (2.1 + i * 0.35);
-    const boatZ = riverZ(boatX) + (i ? 1 : -1) * (0.3 + beside * 0.09);
+    const boatZ = stream(boatX) + (i ? 1 : -1) * (0.3 + beside * 0.09);
     const heading = headingAt(boatX);
     putThing("canoe", boatX, y + 0.07, boatZ, heading + Math.PI / 2, 0.8);
-    putThing("rope", way.x + lead * 1.6, y + 0.16, (boatZ + riverZ(way.x)) / 2, heading, [0.8, 1, 1]);
+    putThing("rope", way.x + lead * 1.6, y + 0.16, (boatZ + stream(way.x)) / 2, heading, [0.8, 1, 1]);
     drawAtWork(boatX, boatZ, heading + (ahead * Math.PI) / 2, "hoe", number + i, time * 2.4 + i, {
       y: y + 0.09,
     });
@@ -65,7 +67,7 @@ function goldenBoat(x, number, time, seconds) {
       "smoke",
       way.x + 0.55 - ahead * rise * 0.5,
       y + 0.3 + rise,
-      riverZ(way.x),
+      stream(way.x),
       i,
       Math.max(0.01, swell),
     );
@@ -74,7 +76,8 @@ function goldenBoat(x, number, time, seconds) {
 }
 
 function crowd(x, side, number, time, boatX) {
-  const bank = (along) => riverZ(along) + side * (fieldEdge(along) + 0.42);
+  const bank = (along) =>
+    riverZ(along) + side * ((atIslandQuay(x, side) ? quayEdge(along, side) : fieldEdge(along)) + 0.42);
   for (let i = 0; i < 12; i++) {
     const place = x + (i - 5.5) * 0.62 + Math.sin(i * 5) * 0.12;
     const z = bank(place) + side * (i % 3) * 0.13;

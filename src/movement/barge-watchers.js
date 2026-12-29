@@ -4,7 +4,7 @@ import { cityModels, DOCK_TOP } from "../art/city-models.js";
 import { stamp } from "../art/shapes.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { fromRiver, PALACE_QUAY_X, riverZ } from "../map/geography.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, quayEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { hatesKing } from "../rules/cities.js";
 import { state } from "../rules/state.js";
 import { barge } from "./boats.js";
@@ -58,8 +58,8 @@ function dockOf(index) {
     x: city.x,
     middle,
     side: city.z > middle ? 1 : -1,
-    water: riverHalfWidth(city.x),
-    wall: Math.abs(city.z - middle) - 1.4,
+    water: quayEdge(city.x, city.z > middle ? 1 : -1),
+    wall: (city.z - middle) * (city.z > middle ? 1 : -1) - 1.4,
     cityZ: city.z,
   };
 }
@@ -84,6 +84,9 @@ export function farmersPlaceAtDock(x, side, number) {
   state.cities.forEach((city, index) => {
     const model = cityModels[index];
     const distance = Math.abs(model.x - x);
+    if (standsOnIsland(model.x, model.z)) {
+      return;
+    }
     if (distance < nearest && welcomes(city) && model.z > riverZ(model.x) === side > 0) {
       best = index;
       nearest = distance;

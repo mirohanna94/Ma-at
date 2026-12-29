@@ -1,6 +1,15 @@
 // Where people work and live along the river outside the cities: strips of black land, places on the bank,
 // yards beyond the fields, and camps in the desert.
-import { beforeWider, CITY_SPOTS, GIZA_SHIFT, riverZ, SITE_SPOTS, WIDER, WORK_SPOTS } from "./geography.js";
+import {
+  BANK_CITY_SPOTS,
+  beforeWider,
+  CITY_SPOTS,
+  GIZA_SHIFT,
+  riverZ,
+  SITE_SPOTS,
+  WIDER,
+  WORK_SPOTS,
+} from "./geography.js";
 import { RIVERSIDE_CITIES } from "./sites.js";
 import { DESERT_PLACES, MINE_FAR_WELL, MINE_WELL } from "./desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
@@ -23,7 +32,7 @@ export const inGreatField = (x) => (x > -21 && x < -8.4) || (x > 30.9 && x < 40.
 
 // Where boats tie up: the cities' docks, the palace and the quays.
 const LANDINGS = [
-  ...CITY_SPOTS.map((city) => [city.x, city.s, 1.5]),
+  ...BANK_CITY_SPOTS.map((city) => [city.x, city.s, 1.5]),
   ...Object.values(SITE_SPOTS)
     .filter((site) => site.k.includes("quay"))
     .map((site) => [site.x, site.s, 1.3]),
@@ -69,7 +78,7 @@ PLOTS.sort((one, other) => one.x - other.x);
 // Yards beyond the road. A farm, a town or a building may take the land later, so whoever draws them asks first.
 export const YARDS = [];
 function freeYard(x, z) {
-  const inCity = CITY_SPOTS.some((city) => {
+  const inCity = BANK_CITY_SPOTS.some((city) => {
     const middle = riverZ(city.x) + city.s * (fieldEdge(city.x) + 2);
     return (
       Math.abs(city.x - x) < CITY_HALF_WIDTH + YARD_HALF_WIDTH &&
