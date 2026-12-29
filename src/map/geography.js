@@ -53,6 +53,7 @@ export const WORK_SPOTS = {
   site: [12, -5.6],
   old: [-8.4 + GIZA_SHIFT, -4.1],
   barracks: [2.2, 4.9],
+  border: [87.4, -4.3],
   quarry: [82, 4.6],
   ovens: [27, 5],
   vines: [10.8, 4.5],

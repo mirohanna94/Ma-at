@@ -128,7 +128,7 @@ function boatsAreWaiting(city) {
       {
         t: HARBOUR.sail,
         f: () => {
-          comeBackLater("harbour-left-open", [2, 3], { city });
+          comeBackLater("harbour-left-open", [5, 7], { city }); // once it has had a season to travel
           return says("governor", "calm", HARBOUR.sailAnswer);
         },
       },

@@ -75,14 +75,15 @@ export function theyAreGrown(guild, older) {
 }
 
 // The year's supplies didn't come, or not all of them. `missing` is what wasn't there.
-export function wentShort(guild, missing) {
+// `broken` is whether the pharaoh had promised that it wouldn't happen again.
+export function wentShort(guild, missing, broken) {
   const who = masterOf(guild);
   const fading = guild.how === "fading";
   const gold = goldFor(missing);
   return says(
     who,
     fading ? "hurt" : "afraid",
-    GUILDS[guild.trade][fading ? "fading" : "short"],
+    (broken ? SCENES.broken + " " : "") + GUILDS[guild.trade][fading ? "fading" : "short"],
     [
       {
         t: SCENES.buy,

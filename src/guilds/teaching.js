@@ -14,6 +14,10 @@ import {
 } from "./guilds.js";
 import { give, missingToStart } from "./supplies.js";
 import { MASTERS_GOLD, tradeFor, TRADES } from "./trades.js";
+import { GUILD_PEOPLE } from "./people-text.js";
+import { GUILD_NOTES } from "./text.js";
+import { note } from "../rules/chronicle.js";
+import { CITIES } from "../text/cities.js";
 import { hasPractised } from "../rules/workshops.js";
 import { isBigCity, MARCHING, raiseCrew } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
@@ -22,6 +26,7 @@ const FROM_ABROAD = 3; // times what a master costs once nobody in Egypt knows t
 const MORE_CHILDREN = 0.5; // of what it cost to begin
 export const TWO_TRADES = 4; // seasons that a small city has both, before the old one gives way
 
+const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
 const standing = (city) => !state.cities[city].dead && !state.cities[city].held;
 
 // Whether there's a crew in that city who already know the work, or an old master waiting for a school.
@@ -61,6 +66,7 @@ export function startGuild(city, trade) {
   const store = guildStore();
   const old = store.waiting?.trade === trade ? store.waiting.master : null;
   const guild = addGuild(city, trade, { how: "learning", ready: state.turn + SEASONS_TO_LEARN, soft });
+  note(fill(GUILD_NOTES.begun, { city: CITIES[city].n, trade: GUILD_PEOPLE[trade].n }), "good");
   if (old) {
     guild.master = old;
     delete store.waiting;

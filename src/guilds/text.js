@@ -290,7 +290,7 @@ export const GUILD_NOTES = {
   grown: "The children of {city} have grown up as {trade}. A new banner stands beside the old one.",
   grownAlone: "The children of {city} have grown up as {trade}. Their banner is standing with the others.",
   taught: "More children have grown up in the {trade} guild of {city}, and it’s as big as it was.",
-  supplied: "The guilds have had what they need for the year: {things}.",
+  supplied: "The guilds have been given their supplies for the year: {things}.",
   short: "There wasn’t enough for the {trade} of {city}. They had what there was.",
   recovered: "The {trade} of {city} have had a good year, and they’ve got over the last one.",
   stopped:

@@ -22,7 +22,7 @@ import { childrenAreGrown, endGuild, hardlyAnybody, newMaster, canTeachIn } from
 import { GUILD_NOTES } from "./text.js";
 import { tradeFor, TRADES } from "./trades.js";
 import { note, queueScene } from "../rules/chronicle.js";
-import { cityCrews, crewsFeel, MARCHING } from "../rules/city-crews.js";
+import { cityCrews, crewsFeel, inAList, MARCHING } from "../rules/city-crews.js";
 import { doDeed } from "../rules/feelings.js";
 import { random } from "../rules/random.js";
 import { state } from "../rules/state.js";
@@ -88,6 +88,7 @@ export const inOrder = () =>
 
 function guildsPassYear() {
   const troubled = [];
+  const given = {};
   for (const guild of inOrder()) {
     guild.master.age++;
     if (guild.master.age > MASTERS_LIVE && random() < 0.2) {
@@ -98,10 +99,11 @@ function guildsPassYear() {
     }
     const { share, soft, missing } = guild.closed
       ? { share: 0, soft: 1, missing: [] }
-      : give(guild.trade, yearlyNeeds(guild));
+      : give(guild.trade, yearlyNeeds(guild), given);
     guild.soft = soft;
     const news = yearOf(guild, share);
-    if (guild.promised === state.reign && !guild.closed) {
+    const promised = guild.promised === state.reign && !guild.closed;
+    if (promised) {
       delete guild.promised;
       if (guild.how === "thriving") {
         queueScene(wordWasKept(guild));
@@ -116,13 +118,19 @@ function guildsPassYear() {
       );
     }
     if ((news === "short" || news === "fading") && !guild.closed) {
-      troubled.push({ guild, missing });
+      troubled.push({ guild, missing, broken: promised });
     }
+  }
+  const things = Object.entries(given)
+    .filter(([thing, amount]) => thing !== "weapons" && amount >= 0.1)
+    .map(([thing, amount]) => `${Math.round(amount * 10) / 10} ${thing}`);
+  if (things.length) {
+    note(fill(GUILD_NOTES.supplied, { things: inAList(things) }));
   }
   // One of them speaks for the others, and it's whoever is worst off.
   troubled.sort((one, other) => (other.guild.how === "fading") - (one.guild.how === "fading"));
   if (troubled.length && atHome()) {
-    queueScene(wentShort(troubled[0].guild, troubled[0].missing));
+    queueScene(wentShort(troubled[0].guild, troubled[0].missing, troubled[0].broken));
   }
   merchantsComeHome();
   honeyIsGivenOut();

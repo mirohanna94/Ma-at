@@ -109,8 +109,15 @@ export function scribesWork() {
   }
 }
 
+// A few of them at a time. All of them are on the guild stone.
+const OFFERED = 4;
+const offered = () => {
+  const left = leftToStudy();
+  const from = state.turn % Math.max(1, left.length);
+  return [...left.slice(from), ...left.slice(0, from)].slice(0, OFFERED);
+};
 const subjectOptions = (guild, who) =>
-  leftToStudy().map((subject) => ({
+  offered().map((subject) => ({
     t: FINDINGS[subject].ask,
     sub: FINDINGS[subject].gives,
     f: () => {

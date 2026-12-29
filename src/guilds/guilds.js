@@ -15,7 +15,7 @@ const WORKS = { thriving: 1, struggling: 0.6, fading: 0.4 }; // how well, by how
 // `how` is learning, thriving, struggling or fading.
 const look = () => state.guilds?.list || [];
 export const allGuilds = look;
-export const guildsAreOpen = () => !!state.guilds;
+export const guildsAreOpen = () => !!state.guilds?.begun;
 export const guildById = (id) => look().find((guild) => guild.id === id);
 export const guildOf = (crew) => (crew.guild ? guildById(crew.guild) : undefined);
 export const guildsIn = (city) => look().filter((guild) => guild.city === city);
@@ -25,7 +25,7 @@ export const grownIn = (city) => guildsIn(city).filter((guild) => guild.how !== 
 export const crewOfGuild = (guild) => (state.cityCrews || []).find((crew) => crew.guild === guild.id);
 export const peopleIn = (guild) => crewOfGuild(guild)?.men ?? 0;
 
-// Missing in games saved before there were guilds. setUpGuilds in guilds-start.js fills it.
+// Missing in games saved before there were guilds. setUpGuilds below fills it, and marks it as begun.
 export function guildStore() {
   return (state.guilds ??= { id: 0, list: [], gone: {}, scrolls: {}, honey: 0, herbs: 0, myrrh: 0 });
 }
@@ -116,6 +116,7 @@ export function makeGuildOf(crew, trade) {
 // at one trade are a guild too, so that nothing the pharaoh relies on is gone.
 export function setUpGuilds() {
   const store = guildStore();
+  store.begun = 1;
   const crews = state.cityCrews;
   const cityOf = (id) => CITIES.findIndex((city) => city.id === id);
   const standing = (city) => !state.cities[city].dead;

@@ -93,7 +93,7 @@ export const guestPerson = (who) => laterStore().guests[who] || null;
 // Guests nobody is waiting for any more.
 function sendGuestsHome(store) {
   if (!state.q.length) {
-    const waiting = store.due.flatMap((item) => [item.facts.guest, item.facts.otherGuest]);
+    const waiting = store.due.flatMap((item) => Object.values(item.facts)); // whatever they are called there
     for (const guest in store.guests) {
       if (!waiting.includes(guest)) {
         delete store.guests[guest];

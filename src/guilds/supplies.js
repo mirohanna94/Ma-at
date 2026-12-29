@@ -93,10 +93,14 @@ export function missingInTurn(list) {
 }
 
 // Gives what there is. Returns how much of it that was, from 0 to 1, how much of the soft things, and what is missing.
-export function give(trade, needs) {
+// `given`, if there is one, counts up what was taken from the store.
+export function give(trade, needs, given = {}) {
   const plan = planFor(trade, needs);
   for (const { parts } of plan) {
-    parts.forEach(([thing, amount]) => take(thing, amount));
+    parts.forEach(([thing, amount]) => {
+      take(thing, amount);
+      given[thing] = (given[thing] || 0) + amount;
+    });
   }
   const share = (soft) => {
     const items = plan.filter((item) => item.soft === soft);
