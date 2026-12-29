@@ -16,7 +16,8 @@ export function setMonumentsShown(value) {
   return value;
 }
 
-export function monumentModel(type, progress, site) {
+// `bare` is for one that nobody has carved or painted yet.
+export function monumentModel(type, progress, bare) {
   const group = new Group();
   if (type === "pyramid") {
     const rowsDone = Math.max(progress > 0 ? 1 : 0, Math.round(11 * progress));
@@ -35,7 +36,7 @@ export function monumentModel(type, progress, site) {
         ),
       );
     }
-    if (progress >= 1) {
+    if (progress >= 1 && !bare) {
       parts.length = 0;
       parts.push(smoothPyramid(1.78, 2.35));
       addMesh(goldTip(1.78, 2.35), goldLook, 0, 0.05, 0, 0, group);
@@ -48,7 +49,7 @@ export function monumentModel(type, progress, site) {
     }
   }
   if (type === "temple") {
-    const tower = pylon(0.8);
+    const tower = pylon(0.8, bare);
     const mesh = addMesh(tower, builtMaterial, 0, 0.05, 0.5, 0, group);
     const mesh2 = addMesh(columnHall(4, 1.4), builtMaterial, 0, 0.05, -0.6, 0, group);
     if (progress < 1) {
@@ -59,7 +60,15 @@ export function monumentModel(type, progress, site) {
   }
   if (type === "obelisks") {
     for (const side of [-1, 1]) {
-      const mesh = addMesh(obelisk(2), builtMaterial, side * 0.5, 0.05, 0, 0, group);
+      const mesh = addMesh(
+        obelisk(2, ...(bare ? ["#b08a76", "#b08a76"] : [])),
+        builtMaterial,
+        side * 0.5,
+        0.05,
+        0,
+        0,
+        group,
+      );
       if (progress < 1) {
         mesh.rotation.z = (1 - progress) * 1.35 * side;
         mesh.position.y = 0.12;

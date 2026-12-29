@@ -1,6 +1,7 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
 import { soldiersEat } from "../army/companies.js";
-import { floodWithCanalMen } from "../guilds/benefits.js";
+import { floodWithCanalsKept } from "../guilds/benefits.js";
+import { greatWorkPace } from "../guilds/great-works.js";
 import { clamp } from "../lib/maths.js";
 import {
   crewsAt,
@@ -126,7 +127,8 @@ export function workRate(place) {
     (state.sick && (state.sick.g === "all" || state.sick.g === kindOfWork(place)) ? state.sick.eff : 1) *
     (state.stand === place ? 1.2 : 1) *
     crewBonus(place) *
-    toolsHelp(place)
+    toolsHelp(place) *
+    (place === "site" ? greatWorkPace() : 1)
   );
 }
 
@@ -187,7 +189,7 @@ export function grainEaten() {
 }
 
 export function floodYield() {
-  return floodWithCanalMen(
+  return floodWithCanalsKept(
     {
       low: 0.5 + 0.3 * state.dyke,
       fair: 1,

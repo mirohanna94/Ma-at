@@ -6,6 +6,7 @@ import { showLand } from "./living-land.js";
 import { monumentGroup, monumentModel, monumentsShown, setMonumentsShown } from "./monuments.js";
 import { showOsiris } from "./osiris-statue.js";
 import { siteSpot } from "./spots.js";
+import { isBare } from "../guilds/great-works.js";
 import { riverZ, SITE_SPOTS, WORK_SPOTS } from "../map/geography.js";
 import { beforeOsirisFalls, beforeRaidOn } from "../movement/raid-clock.js";
 import { puffAt } from "../movement/dust.js";
@@ -32,7 +33,9 @@ function siteProgress() {
 export function showState(freshStart) {
   const game = state;
   const builtNow =
-    game.built.map((building) => building.type + building.at + looksLike(building)).join() +
+    game.built
+      .map((building) => building.type + building.at + looksLike(building) + (isBare(building) ? "b" : ""))
+      .join() +
     "|" +
     (game.site ? game.site.type + game.site.at + Math.round(siteProgress() * 4) : "");
   if (builtNow !== monumentsShown) {
@@ -40,11 +43,11 @@ export function showState(freshStart) {
       monumentGroup.remove(monumentGroup.children[0]);
     }
     game.built
-      .map((building) => [building.type, 1, building.at, looksLike(building)])
-      .concat(game.site ? [[game.site.type, siteProgress() / game.site.c, game.site.at, ""]] : [])
-      .forEach(([type, done, siteId, broken]) => {
+      .map((building) => [building.type, 1, building.at, looksLike(building), isBare(building)])
+      .concat(game.site ? [[game.site.type, siteProgress() / game.site.c, game.site.at, "", false]] : [])
+      .forEach(([type, done, siteId, broken, bare]) => {
         const [spotX, spotZ] = siteSpot(siteId);
-        const whole = monumentModel(type, done);
+        const whole = monumentModel(type, done, bare);
         const model = broken ? brokenMonument(type, +broken[0], broken.length > 1, whole) : whole;
         if (type === "quay" && SITE_SPOTS[siteId].s > 0 && SITE_SPOTS[siteId].d !== "ch") {
           model.rotation.y = Math.PI;

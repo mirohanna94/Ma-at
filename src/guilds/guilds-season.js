@@ -1,6 +1,7 @@
 // What happens to the guilds as each season ends, and once a year, at the flood, when they're given their supplies.
 import { allGuilds, crewOfGuild, guildsAreOpen, guildsIn, guildStore, growsBackTo } from "./guilds.js";
 import { keepersPassSeason, merchantsComeHome, templesArePainted } from "./year.js";
+import { bareWallsAreCarved } from "./great-works.js";
 import { honeyIsGivenOut } from "./farm-goods.js";
 import { scribesWork, scrollsGrowOld } from "./findings.js";
 import { yearOf } from "./keeping.js";
@@ -48,6 +49,7 @@ export function guildsPassSeason() {
   }
   peopleLeave();
   templesArePainted();
+  bareWallsAreCarved();
   keepersPassSeason();
   scribesWork();
   borderPassesSeason();

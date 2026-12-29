@@ -1,4 +1,4 @@
-// The fifteen trades that a city can have a guild for: what a guild's people are best at, and what it needs. The amounts
+// The fourteen trades that a city can have a guild for: what a guild's people are best at, and what it needs. The amounts
 // are the game's own units (src/text/amounts.js). `best` is the work they were taught. A trade without any is done at home.
 // The words are in text.js, what each trade gives back is in benefits.js, and the plan is in ideas/guilds/README.md.
 //
@@ -9,7 +9,11 @@ export const MASTERS_GOLD = 2;
 
 export const TRADES = {
   scribes: { best: [], start: { papyrus: 1.5 }, yearly: { papyrus: 3, grain: 1 } },
-  builders: { best: ["site", "quarry", "old"], start: { stone: 3 }, yearly: { stone: 3, grain: 4 } },
+  builders: {
+    best: ["site", "quarry", "old", "canals"],
+    start: { stone: 3 },
+    yearly: { stone: 3, grain: 4 },
+  },
   artists: {
     best: ["statues"],
     start: { gold: 1, linen: 0.5, stone: 1 },
@@ -52,7 +56,6 @@ export const TRADES = {
     soft: ["myrrh", "herbs", "honey"],
   },
   winemakers: { best: ["vines"], start: { acacia: 0.5 }, yearly: { acacia: 1, grain: 1 } },
-  canalmen: { best: ["canals"], start: { acacia: 0.5 }, yearly: { acacia: 1, grain: 2 } },
   papyrusmakers: { best: ["scrolls"], start: {}, yearly: { grain: 1 } },
   weavers: { best: ["looms"], start: { acacia: 0.5 }, yearly: { acacia: 0.5, grain: 1 } },
   miners: { best: ["mine", "copper"], start: { grain: 1 }, yearly: { grain: 3 } },

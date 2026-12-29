@@ -1,4 +1,5 @@
 // Saving to and loading from the browser. Never change the save name, or saved games are lost.
+import { canalMenAreBuilders } from "../guilds/guilds.js";
 import { savedGame } from "../rules/saving.js";
 import { state } from "../rules/state.js";
 
@@ -23,7 +24,11 @@ export const withNewNames = (saved) => saved.replaceAll("Crocodilopolis", "Shede
 function load(key) {
   try {
     const saved = localStorage.getItem(key);
-    return saved && JSON.parse(withNewNames(saved));
+    const game = saved && JSON.parse(withNewNames(saved));
+    if (game) {
+      canalMenAreBuilders(game);
+    }
+    return game;
   } catch {
     return null;
   }

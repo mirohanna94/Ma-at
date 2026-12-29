@@ -68,11 +68,12 @@ export function addGuild(city, trade, more = {}) {
 }
 
 // The part of a guild's skill that is at work now. Its people do nothing for you at home if they've been sent elsewhere.
-export function strengthOf(guild) {
+// `also` is a place where they'd be at work too, although it isn't what they were taught.
+export function strengthOf(guild, also) {
   const crew = crewOfGuild(guild);
   const { best } = TRADES[guild.trade];
   const city = state.cities[guild.city];
-  if (!crew || city.dead || city.held || (crew.place && !best.includes(crew.place))) {
+  if (!crew || city.dead || city.held || (crew.place && crew.place !== also && !best.includes(crew.place))) {
     return 0;
   }
   const soft = guild.soft === undefined ? 1 : 0.6 + 0.4 * guild.soft;
@@ -161,11 +162,26 @@ export function boatmenInTheWoods() {
   }
 }
 
+// Canal men had a guild of their own once. Now it's the builders who dig and look after the canals. This runs on a saved game
+// before anything else looks at it.
+export function canalMenAreBuilders({ guilds }) {
+  for (const guild of guilds?.list || []) {
+    if (guild.trade === "canalmen") {
+      guild.trade = "builders";
+      delete guild.master?.person; // the same master, with another title
+    }
+  }
+  if (guilds?.waiting?.trade === "canalmen") {
+    guilds.waiting.trade = "builders";
+  }
+  delete guilds?.gone?.canalmen;
+}
+
 // What each city was known for before there were guilds, for games that were saved then.
 const LONG_AT = {
   bub: ["winemakers"],
   mem: ["builders", "smiths"],
-  her: ["canalmen"],
+  her: ["builders"],
   hrm: ["papyrusmakers"],
   wst: ["artists", "soldiers"],
   sai: ["weavers"],

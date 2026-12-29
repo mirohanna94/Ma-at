@@ -1,7 +1,7 @@
 // What each guild gives back as a season ends, or changes in the rest of the game while it's at work. How good a guild's
 // people are at a job on the stones is in city-crews.js and workshops.js. This file is asked by the rules of boats, wine,
 // building and the flood, so it only looks at guilds.js and never at scenes.
-import { crewOfGuild, guildPower, guildsOf } from "./guilds.js";
+import { crewOfGuild, guildPower, guildsOf, strengthOf } from "./guilds.js";
 import { state } from "../rules/state.js";
 
 const LESS_STONE = 0.25;
@@ -25,10 +25,21 @@ const MORE_CEDAR = 0.5;
 export const cedarFor = (usual) => Math.round(usual * (1 + MORE_CEDAR * Math.min(1, guildPower("boatmen"))));
 export const boatsAreFaster = () => guildPower("boatmen") >= 0.5;
 
+// Builders look after the canals as well, but not while they're building or cutting stone.
+const canalsKept = () =>
+  Math.min(
+    1,
+    guildsOf("builders")
+      .filter(
+        (guild) =>
+          guild.how !== "learning" && [null, undefined, "canals"].includes(crewOfGuild(guild)?.place),
+      )
+      .reduce((sum, guild) => sum + strengthOf(guild), 0),
+  );
 // `yields` is what a flood does to the harvest, where 1 is an ordinary year. It only helps in a bad one.
-export const floodWithCanalMen = (yields) =>
-  yields < 1 ? yields + (1 - yields) * FLOOD_HURTS_LESS * Math.min(1, guildPower("canalmen")) : yields;
-export const wallsKept = (left) => left + (1 - left) * WALLS_HOLD * Math.min(1, guildPower("canalmen"));
+export const floodWithCanalsKept = (yields) =>
+  yields < 1 ? yields + (1 - yields) * FLOOD_HURTS_LESS * canalsKept() : yields;
+export const wallsKept = (left) => left + (1 - left) * WALLS_HOLD * canalsKept();
 
 export const wineLuck = () => BETTER_WINE * Math.min(1, guildPower("winemakers"));
 export const wineKeeps = () =>

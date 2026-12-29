@@ -23,7 +23,7 @@ export const GUILDS = {
     n: "Builders",
     sign: "𓊨",
     gives:
-      "They can put a high wall round a city, which nobody else can, and they can put a city up again after an enemy has been there. Your own buildings are finished sooner too, and with less stone",
+      "They can put a high wall round a city, which nobody else can, and they can put a city up again after an enemy has been there. They look after the canals, so a bad flood takes less of the harvest unless they’re away building for you. They raise your temples and pyramids sooner, and with less stone",
     master: "Master builder",
     teach:
       "The first thing they learn is to carry water, Pharaoh, and the second is to stay out from under things. I’ve let them each choose a stone and write their name on it. When they can lift it, we’ll find a wall to put it in, and they’ll show it to their grandchildren.",
@@ -35,11 +35,11 @@ export const GUILDS = {
       "They’re leaving, Pharaoh, a family at a time. A man who can set a corner stone can also mend a farmer’s wall for his supper, and the farmer pays him the same day. I’ve got empty beds, and boys asking me whether they should learn something else.",
   },
   artists: {
-    n: "Artists",
+    n: "Artisans",
     sign: "𓏟",
     gives:
-      "They keep the temples painted and gilded, which pleases the gods and everybody who walks past, and they carve the best statues",
-    master: "Master of the artists",
+      "They keep the temples painted and gilded, which pleases the gods and everybody who walks past, and they carve the best statues. A temple or a pyramid that they carve while your builders raise it is worth far more to people than one with bare walls",
+    master: "Master of the artisans",
     teach:
       "I’ve given them a wall that nobody minds about, Pharaoh, and told them each to draw a duck. I have forty ducks. Two of them are ducks, and the others are a kind of boat. It doesn’t matter. The hand learns it before the head does, and after two years it can’t draw anything else but a duck.",
     grown:
@@ -167,21 +167,6 @@ export const GUILDS = {
       "The frames are down along two of the rows, Pharaoh, and the vines are lying on the ground like drunks. There’s no wood to put them up again. We’ll have wine, but it’ll taste of mud, and I’d ask you not to give any of it to somebody you like.",
     fading:
       "They’re pulling up the bottom rows to plant beans, Pharaoh. I went down and shouted, and then I saw how many children they had. A vine takes four years before it gives you anything, and it takes one afternoon to pull it out.",
-  },
-  canalmen: {
-    n: "Canal men",
-    sign: "𓈘",
-    gives:
-      "The canals are better kept, and a bad flood takes less of the harvest, whether it’s too low or too high",
-    master: "Master of the canals",
-    teach:
-      "They’ve dug a small Egypt in the mud behind the school, Pharaoh, with a river in it and all the towns. Every evening they pour in a bucket of water and see who drowns. Memphis has gone four times. They take it very seriously, and one of them has started building the walls higher when nobody’s looking.",
-    grown:
-      "They stood in the water up to their necks to hold the big gate last month, Pharaoh, singing something that I won’t repeat to you, and the gate held. You won’t notice them very often. When the canals are looked after properly, there’s nothing to notice.",
-    short:
-      "We’ve been shutting the gates with doors, Pharaoh, real ones, from people’s houses. I promised that they’d get them back. If the river’s kind this year, then nobody will ever know, and if it isn’t, I’d rather not be standing where I usually stand.",
-    fading:
-      "A ditch fills up a little each day, Pharaoh, and so you don’t see it. It’s the same with my men. There was one fewer every month, always with a good reason, and this morning I walked along the big canal and I was the only person on it.",
   },
   papyrusmakers: {
     n: "Papyrus makers",

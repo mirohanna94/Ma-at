@@ -6,28 +6,34 @@ import { BLUE, RED, SANDSTONE } from "./palette.js";
 import { aged } from "./worn.js";
 import { box, cylinder, paint, placeShape } from "./shapes.js";
 
-export function pylon(size = 1) {
+// A bare one has no paint on it, and no flags.
+export function pylon(size = 1, bare = false) {
   const tower = (x) => [
     placeShape(paint(new CylinderGeometry(0.62, 0.86, 1.9, 4, 1), "#ecd2a0"), x, 0.95, 0, 0, Math.PI / 4),
     ...cornice(0.92, 0.86, "#e0c592", x, 1.86, 0, 0.11),
-    box(0.09, 1.5, 0.05, RED, x - 0.25, 0.5, 0.62),
-    box(0.09, 1.5, 0.05, BLUE, x + 0.25, 0.5, 0.62),
+    ...(bare
+      ? []
+      : [box(0.09, 1.5, 0.05, RED, x - 0.25, 0.5, 0.62), box(0.09, 1.5, 0.05, BLUE, x + 0.25, 0.5, 0.62)]),
   ];
   const shape = mergeGeometries([
     ...tower(-0.95),
     ...tower(0.95),
     box(1, 1, 0.55, "#e2c38c"),
     box(0.5, 0.75, 0.6, "#5a3a22", 0, 0, 0.02),
-    cylinder(0.04, 0.03, 2.6, "#7a4a26", -1.55, 0, 0.75, 6),
-    cylinder(0.04, 0.03, 2.6, "#7a4a26", 1.55, 0, 0.75, 6),
-    box(0.5, 0.16, 0.03, RED, -1.3, 2.4, 0.75),
-    box(0.5, 0.16, 0.03, BLUE, 1.8, 2.4, 0.75),
+    ...(bare
+      ? []
+      : [
+          cylinder(0.04, 0.03, 2.6, "#7a4a26", -1.55, 0, 0.75, 6),
+          cylinder(0.04, 0.03, 2.6, "#7a4a26", 1.55, 0, 0.75, 6),
+          box(0.5, 0.16, 0.03, RED, -1.3, 2.4, 0.75),
+          box(0.5, 0.16, 0.03, BLUE, 1.8, 2.4, 0.75),
+        ]),
   ]);
   shape.scale(size, size, size);
   return aged(shape);
 }
 
-export function obelisk(height, colour = "#b97f66") {
+export function obelisk(height, colour = "#b97f66", tip = "#d6a94e") {
   return mergeGeometries([
     placeShape(
       paint(new CylinderGeometry(height * 0.05, height * 0.08, height, 4), colour),
@@ -38,7 +44,7 @@ export function obelisk(height, colour = "#b97f66") {
       Math.PI / 4,
     ),
     placeShape(
-      paint(new ConeGeometry(height * 0.052, height * 0.1, 4), "#d6a94e"),
+      paint(new ConeGeometry(height * 0.052, height * 0.1, 4), tip),
       0,
       height * 1.05,
       0,

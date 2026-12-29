@@ -11,8 +11,10 @@
   one people begin to leave, 20 a season, or 30 if it had next to nothing. A full year stops that, but only new children fill it up.
 - A crew that nobody taught are farmers. They do other work a little worse than the crews did before there were guilds.
 - What each guild gives is in `benefits.js`, `year.js`, `findings.js`, `spreading.js` and `border.js`.
-- Six trades work at home and never on a stone: scribes, artists, merchants, keepers of the dead, physicians and boatmen. The map shows them on
+- Six trades work at home and never on a stone: scribes, artisans, merchants, keepers of the dead, physicians and boatmen. The map shows them on
   the bank beside their city (`src/movement/guild-work.js`), with other work each month.
+- Artisans are one guild for carving and painting. In the code and in saved games they are still `artists`.
+- Canal men were a guild once. Builders do their work now, and canal men in a saved game become builders when it's opened.
 - The yearly question about what Memphis's children should learn is gone. A craft that they learned in an older game stays.
 
 ## What whole games showed
@@ -56,7 +58,7 @@ keep it supplied. This is how many of the nine cities have a trade as each reign
   costs is that the children study and don't farm. The other resources are what should hurt.
 - Beginning a guild should cost less. Every city should have a trade by the second or third reign, and trades should still fade as
   people die or go without supplies. This took the place of three or four guilds for an average player.
-- Builders need food as well as stone, because it's heavy work. Artists need gold, linen and stone.
+- Builders need food as well as stone, because it's heavy work. Artisans need gold, linen and stone.
 - Boatmen are agreed, with only a little linen. Merchants are agreed. Keepers of the dead are agreed, with the depth described
   under "Proposed". Letting their guild fall into disrepair looks bad for the pharaoh's faith.
 - Physicians are agreed. They help the people as well as the royal family, so sicknesses pass more easily and fewer die. They
@@ -92,7 +94,7 @@ Cities ask more often than before, and also for a trade that another city has, i
 | ------------------- | --------------------------------------- | ------------------------------------ | -------------------------------------------------- |
 | Scribes             | 400 rolls                               | 150 rolls                            | 300 rolls                                          |
 | Builders            | 1,000 blocks                            | 300 blocks                           | 300 blocks, and 1,600 sacks in place of 400        |
-| Artists             | 50 deben, 20 bolts, 200 blocks          | 10 deben, 5 bolts, 100 blocks        | 20 deben, 10 bolts, 100 blocks                     |
+| Artisans            | 50 deben, 20 bolts, 200 blocks          | 10 deben, 5 bolts, 100 blocks        | 20 deben, 10 bolts, 100 blocks                     |
 | Smiths              | 40 bars, 20 logs                        | 10 bars, 5 logs                      | 20 bars, 10 logs                                   |
 | Soldiers            | Weapons for 200 men                     | Weapons for 50 men                   | Weapons for 50 men, 800 sacks                      |
 | Woodcutters         | 20 bars, 1,200 sacks                    | 5 bars, 400 sacks                    | 5 bars, 1,200 sacks                                |
@@ -101,7 +103,6 @@ Cities ask more often than before, and also for a trade that another city has, i
 | Keepers of the dead | 60 bolts                                | 20 bolts                             | 30 bolts                                           |
 | Physicians          | 100 jars of wine, 20 of myrrh, 15 bolts | 25 jars of wine, 5 of myrrh, 5 bolts | 25 jars of wine, 5 of myrrh, 5 bolts, herbs, honey |
 | Winemakers          | 20 logs                                 | 5 logs                               | 10 logs                                            |
-| Canal men           | 20 logs                                 | 5 logs                               | 10 logs, 800 sacks                                 |
 | Papyrus makers      | Nothing more                            | Nothing more                         | Nothing more                                       |
 | Weavers             | 20 logs                                 | 5 logs                               | 5 logs                                             |
 | Miners              | 1,600 sacks                             | 400 sacks                            | 1,200 sacks                                        |
@@ -119,7 +120,7 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
 - Both workforces are at full strength for about a year and a half, and the old one is gone two or three years later.
 - One full year of supplies makes a struggling guild thrive again. Once it's falling apart, that stops the loss, but the people
   who left are only replaced by teaching new children.
-- Other heavy work could need more food too: miners, canal men and soldiers.
+- Other heavy work could need more food too: miners and soldiers.
 - Keepers of the dead, in more depth (agreed):
   - Devout people feel closer to you when the dead are buried well, and doubting people hardly care. Priests warm to you too.
   - Your legacy grows, because they keep up the offerings at your father's tomb and later at yours.
@@ -147,12 +148,12 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
     scroll wears out after a generation or more, and a fire, a flood, damp or a thief can take it sooner. Any new scribe who
     can read it brings the finding back, and a second copy in another city keeps it safe.
 - Honey, being talked through: for wounds, gifts to temples, sweet things at court, and wax for casting statues.
-- What the first four give back. Builders finish sooner and waste less stone. Artists make temples richer, and people love you
+- What the first four give back. Builders finish sooner and waste less stone. Artisans make temples richer, and people love you
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
 - Miners from a guild are much better at it than ordinary people, enough that you feel it (Yousef's). Proposed: about twice the
   gold and copper from the same number of people, with about half as many deaths.
 - Weavers and stone carvers were missing from the list. Linen is wanted by five guilds, so weavers become a guild of their own.
-  They need 5 logs of acacia for their looms, and 5 a year after that. Stone carvers belong to the artists.
+  They need 5 logs of acacia for their looms, and 5 a year after that. Stone carvers belong to the artisans.
 - The last old master can teach another city. After that the skill is gone from Egypt.
 - Keepers of the dead bury the people who served you, and build your tomb. Sickness can spread by boat.
 - Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
@@ -221,3 +222,29 @@ Woodcutters who cut everything do badly in the end, because they clear each new 
 - Royal children who grow more devout after visiting the city of the keepers of the dead.
 - A clue in honey or wax during a plot.
 - Your name kept alive at the weighing because the keepers looked after your tomb.
+
+## Temples, pyramids and obelisks
+
+**Built on a branch, waiting for a verdict.** Asked for: "I think artisans and builders together should make temples and
+pyramids." Folding the canal men into the builders, and what happens with only one of the two guilds, were proposed and not
+objected to. The numbers are Claude's. The code is `src/guilds/great-works.js`.
+
+- Builders who are sent there raise it. Artisans carve it as it goes up, from home or on the site.
+- Without builders it goes at 65% of the pace, besides being without their skill. With both guilds it goes a quarter faster.
+- If the artisans kept up with less than half of it, the walls stay bare: no paint, no flags, no gold on the tips, no smooth
+  sides on a pyramid. Nobody can take gold from bare walls either. A bare building pleases people half as much as an ordinary
+  one did before, and one that's carved pleases them a quarter more.
+- Artisans at home carve what was left bare, in about a year, once no new temple needs them. The next pharaoh can also pay for it.
+- Forts and quays need no guild.
+- Builders look after the canals, so a bad flood takes less of the harvest, but only while they're at home or at the canals.
+  Building a temple in those years is the price.
+
+Seasons that it takes with everything else in plenty (`node tools/great-works-over-time.mjs`), with one crew and with two:
+
+| Building | Both guilds | Builders only, bare | Artisans only | Neither, bare |
+| -------- | ----------- | ------------------- | ------------- | ------------- |
+| Temple   | 5.0, 3.3    | 6.0, 4.2            | 10.0, 6.7     | 9.9, 6.4      |
+| Pyramid  | 6.0, 4.3    | 7.0, 5.2            | 13.0, 8.2     | 12.9, 8.1     |
+| Obelisks | 3.0, 2.2    | 3.0, 3.0            | 6.0, 3.8      | 6.0, 3.9      |
+
+Woodcutters have a quarter of their own in Thebes too, with a yard of logs, and trees in the middle that nobody may cut.

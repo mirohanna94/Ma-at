@@ -12,6 +12,8 @@ import { byId, make } from "../lib/dom.js";
 import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
+import { artisansThere, whoRaisesIt } from "../guilds/great-works.js";
+import { SHARED } from "../guilds/great-works-text.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
@@ -196,7 +198,7 @@ export function showRuinInfo(index, x, y) {
 
 export async function showBuildingInfo(building, index, x, y) {
   const asked = ++popupsAsked;
-  const picture = await readyWall(buildingWall(building, state.reign));
+  const picture = building.bare ? null : await readyWall(buildingWall(building, state.reign));
   if (busy || asked !== popupsAsked) {
     return; // the player has moved on to something else
   }
@@ -236,7 +238,9 @@ export async function showBuildingInfo(building, index, x, y) {
           ? [make("div", "", "The army fights better for it.")]
           : []),
     ...careFor(building, () => showBuildingInfo(building, index, x, y)),
-    ...wallHistory(building),
+    ...(building.bare
+      ? [make("div", artisansThere() ? "" : "ill", SHARED.info[artisansThere() ? "going" : "waiting"])]
+      : wallHistory(building)),
     ...(building.grudge
       ? [make("div", "ill", "Low on the back wall, somebody from Memphis has carved what they think of you.")]
       : []),
@@ -332,6 +336,9 @@ export function showPlaceInfo(place, x, y) {
   }
   if (place === "site" && state.site) {
     infoEl.append(make("div", "", estimateText() + "."));
+    if (whoRaisesIt()) {
+      infoEl.append(make("div", "", whoRaisesIt() + "."));
+    }
   }
   if (townspeopleText(place)) {
     infoEl.append(make("div", "ill", townspeopleText(place) + "."));

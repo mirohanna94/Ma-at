@@ -1,5 +1,6 @@
 // The pharaoh's orders. Farming runs by itself. Everything big is done by crews, and grain is what limits them: the towns
 // eat first, and whatever is left over can feed a crew. Crews stay at their work until they are sent home.
+import { greatWorkPace } from "../guilds/great-works.js";
 import { roomFor } from "./advisers.js";
 import { note } from "./chronicle.js";
 import {
@@ -220,7 +221,7 @@ export function estimateText() {
 // How long the building will still take, in seasons, if nothing changes.
 export function seasonsToFinish() {
   const { site } = state;
-  const aSeason = state.at.site * 1.1 * workRate("site");
+  const aSeason = state.at.site * 1.1 * workRate("site") * greatWorkPace();
   return site && aSeason ? (site.c - site.p) / aSeason : null;
 }
 
