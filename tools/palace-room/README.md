@@ -10,7 +10,7 @@ and moonlight are in `src/page/style.css`, not in the pictures.
 | `door.webp`     | Outside it          | `bull.py`       | [Bull in a papyrus swamp, Malqata](https://www.metmuseum.org/art/collection/search/557751)          |
 | `throne.webp`   | The court           | `throne.py`     | [Amenhotep III and his mother in a kiosk](https://www.metmuseum.org/art/collection/search/557768)   |
 | `yours.webp`    | The pharaoh's rooms | `ceiling.py`    | [Ceiling, palace of Amenhotep III, Malqata](https://www.metmuseum.org/art/collection/search/566618) |
-| `children.webp` | The children        | `calf.py`       | [Calf in the marsh, the same palace](https://www.metmuseum.org/art/collection/search/566620)        |
+| `children.webp` | The children        | `cat.py`        | [Cat killing a serpent, tomb of Sennedjem](https://www.metmuseum.org/art/collection/search/548564)  |
 | `kitchen.webp`  | Kitchens            | `kitchen.py`    | [Preparing dough, tomb of Rekhmire](https://www.metmuseum.org/art/collection/search/544622)         |
 | `garden.webp`   | Garden              | `garden.py`     | [Garden scene, tomb of Ipuy](https://www.metmuseum.org/art/collection/search/557816)                |
 
@@ -49,9 +49,10 @@ Use this for walls people live with. Walls in old temples stay worn.
   her wig is filled in.
 - **Pharaoh's rooms:** the copyist had painted the lost parts in paler colours, and those are now at full strength. The striped
   border is redrawn. Three of the black oxen are copies of the whole one.
-- **Children:** this one was the most damaged. Its paint is redrawn flat in the four colours that survive, so it's plainer than
-  the others. The papyrus in the lost corner is one whole head repeated, the rump is closed between the parts of its outline
-  that are left, and the front hooves are copies of the hind ones. If the calf had a tail, nobody knows where, so it has none.
+- **Children:** the plaster was gone along the whole top. The two bends of the snake there, and the bit of its neck under
+  the knife, are the snake's own skin bent between the ends that survive. The lost branches are copies of branches lower in
+  the tree. Two gaps in the tail, the edge of the cat's haunch and the hilt end of the blade are closed, and the black frame
+  is one whole stretch repeated. The picture stops at the tree's left edge, where the copy was cut on a slant.
 - **Kitchen:** the second baker's mouth and chin are the first baker's, turned round. Parts of the legs' outlines are redrawn.
 - **Garden:** the bare corner at the top right is filled with more of the branches that hang beside it.
 

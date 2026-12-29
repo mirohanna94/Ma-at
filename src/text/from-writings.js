@@ -112,7 +112,70 @@ export const STORIES = {
         later: "quiet",
       },
     ],
+    blame: [
+      {
+        t: "{c}, you drank her beer. You alone will lose your staff.",
+        who: "c",
+        mood: "hurt",
+        text: {
+          trap: "Yes, Pharaoh. I saw that letter, and I saw that she couldn’t write, and I kept it to myself. I thought about the trouble that it would make. I’ve earned this one.",
+          other:
+            "Only me, Pharaoh? There were two of us. No, I won’t say his name. You asked who was drinking, and I was. I’ll bring you the staff tomorrow.",
+        },
+        deed: ["You took the staff from one judge who’d drunk with the accused", { justice: 2 }],
+        later: "onejudge",
+      },
+      {
+        t: "{b}, you had your judges in your house. You’ll lose your post.",
+        who: "b",
+        mood: "hurt",
+        text: "They found that I hadn’t done it, Pharaoh, and I’m to be punished for the beer? I’ll give the keys to my clerk. He’s waiting outside. He’s been waiting there since this morning.",
+        deed: ["You dismissed a keeper of grain for giving beer to her judges", { justice: 1, mercy: -1 }],
+        later: "keeperout",
+      },
+    ],
     later: {
+      onejudge: {
+        who: { trap: "c", other: "a" },
+        mood: "calm",
+        text: {
+          bought:
+            "The other one came to see me at night, Pharaoh. He’d drunk as much as his friend, and nobody had said so. He’s put his staff on my table and asked me what he ought to do with it. I told him that I’d ask you. He’s outside. He’s been sitting on his hands.",
+          custom:
+            "Nobody drinks there now, Pharaoh. The house next to the court is a bakery. It’s made us all very sober and rather lonely. I miss him. He was careless, but he was the one who used to ask people if they’d like to sit down.",
+          trap: "I’ve had time to think about that letter, Pharaoh, so I went and compared the writing. It was her clerk. He sent us the beer, and he brought the charge, and he picked the day. If I’d still had my staff, I don’t think that I’d have bothered.",
+        },
+        opts: [
+          {
+            only: ["trap"],
+            t: "Then the clerk will be tried, and you’ll sit beside the judges.",
+            text: "Without the staff, Pharaoh? I’d like that. I’ll bring the letter, and I’ll have her make her mark next to it, so that everybody can see. I should have asked for that on the first day.",
+            deed: [
+              "You caught the clerk who’d set a trap for judges with a jar of beer",
+              { justice: 3, truth: 1 },
+            ],
+          },
+        ],
+      },
+      keeperout: {
+        who: { bought: "a", other: "b" },
+        mood: "hurt",
+        text: {
+          bought:
+            "I’ve found out about the sacks, Pharaoh. She did take some, eleven of them. It wasn’t to sell. She has her own two children, and there are nine more in that street. So you were right about her. I went there to tell her so, and I ended up carrying the water.",
+          custom:
+            "I’m washing cups for my brother, Pharaoh, in the front room. They counted the shelves again after I’d gone, and nothing had ever been missing. The judges don’t come any more. They’re afraid that somebody will see them. I’m the only one who was punished, and I’d been asleep.",
+          trap: "My clerk has my post now, Pharaoh. He can write beautifully. He wrote those invitations, and I told you that I hadn’t, and nobody asked who had. The store’s been short since the day that he got the key. This time it’s really forty sacks.",
+        },
+        opts: [
+          {
+            only: ["custom", "trap"],
+            t: "I punished the wrong one. The keys are yours again.",
+            text: "I’ll count it all tonight, Pharaoh, every shelf, and the one behind it. I’ll bring a lamp and my brother. We won’t bring any beer.",
+            deed: ["You gave a keeper of grain her post back", { truth: 3, justice: 1 }],
+          },
+        ],
+      },
       again: {
         who: "b",
         mood: { bought: "hurt", other: "calm" },
@@ -303,7 +366,80 @@ export const STORIES = {
         later: "stays",
       },
     ],
+    blame: [
+      {
+        t: "{b}, you put a dead man on a shelf. You’ll get nothing.",
+        who: "b",
+        mood: { lost: "afraid", other: "hurt" },
+        text: {
+          lost: "Nothing, Pharaoh? No, that’s right. I’d take that. But I’ve got to tell you now, because she’s gone to get the cart. He isn’t there. I gave him to the wrong family.",
+          other:
+            "Then I’ll close my door, Pharaoh. I lent it by the law, and I looked after him. You can take him tonight. He’s used to being wished good morning. Somebody ought to know that.",
+        },
+        deed: ["You punished a lender who’d held a dead man as a pledge", { justice: 1, wealth: -3 }],
+        later: "lenderpays",
+      },
+      {
+        t: "{c}, you sold your own father. You’ll carry him home alone.",
+        who: "c",
+        mood: "hurt",
+        text: {
+          himself:
+            "Yes, Pharaoh. I did it. Please don’t ask {b} anything. I sold him, and I’ll carry him, and she can go on being angry with me. That’s all right.",
+          other:
+            "Alone, Pharaoh, through the whole town? They’ll all come out to look. Yes. I expect that that’s what it’s for. I’ll pay back the silver as well. I don’t know how yet.",
+        },
+        deed: ["You made a son carry home the father whom he’d pawned", { justice: 2, kin: 1 }],
+        later: "soncarries",
+      },
+    ],
     later: {
+      lenderpays: {
+        who: { lost: "a", other: "b" },
+        mood: { lost: "calm", other: "hurt" },
+        text: {
+          game: "I don’t lend any more, Pharaoh. The young man came to see me. He’s found another lender, down by the harbour, who takes anything. He’s given him his sister’s loom. I told him to go home. I’d have refused him, you know. I always asked them what it was for.",
+          child:
+            "I’m closed, Pharaoh. But they still knock at night. There was a woman last week whose boy had the same fever as that little girl. I’ve got silver in the house, and I’m not allowed to lend it. I gave it to her. I’m telling you, in case that’s against the law as well.",
+          himself:
+            "I kept my promise for two years, Pharaoh, and I kept it in front of you. But I’ve lost my trade over it, so I’ll say it now. It was the father himself who came to me. He pledged himself for his daughter’s wedding. He made me swear not to tell her that he’d paid for the bed.",
+          lost: "We’ve got him home, Pharaoh. The lender went upriver himself, on foot, because he’d no silver left for a boat, and he brought him back on his own shoulder. It took him nineteen days. He told me that he’d talked to him the whole way. I gave him some supper. I hadn’t planned to.",
+        },
+        opts: [
+          {
+            only: ["child", "himself"],
+            t: "Open your door again. I was wrong to shut it.",
+            text: "I’ll oil the hinge, Pharaoh. I’ll take spoons, and lamps, and perhaps a cow. I think that I’ll leave the dead alone from now on. The shelf’s very empty, but I’ve started to like it.",
+            deed: ["You let an honest lender open his door again", { truth: 2, wealth: 1 }],
+          },
+        ],
+      },
+      soncarries: {
+        who: { himself: "b", other: "a" },
+        mood: "hurt",
+        text: {
+          game: "He carried him the whole way, Pharaoh, and people threw things, and he didn’t put him down. He stopped in front of the senet players at the corner, and he let them have a good look. He hasn’t played since then. We’ve had supper together twice.",
+          child:
+            "He carried him home by himself, Pharaoh, and I watched it, and I was glad. Then his little girl ran out into the road and took hold of the end of the cloth, to help. She’s five. She had that fever. So I asked him, finally, what the silver had been for. I should have been carrying the other end.",
+          himself:
+            "I watched him go by, Pharaoh, with his father on his back, and his sister walking behind and not speaking to him. He never did it. The old man had pledged himself, to pay for her wedding. The boy made me swear to say nothing. I’ve kept a great many secrets, and I’ve never disliked one so much.",
+          lost: "It wasn’t our father, Pharaoh. He’d carried him the whole way home before I saw the label. The lender had mixed them up, and he’d been too frightened to say so. My brother sat down in the road and laughed until he cried. He’d apologised to that man for two hours.",
+        },
+        opts: [
+          {
+            only: ["himself"],
+            t: "I’ll tell her. It’s too heavy for the two of you.",
+            text: "Would you, Pharaoh? Then I’ll have kept my word. Tell her that he tried all of the shelves with his hand first. She’ll laugh. He was like that about beds.",
+            deed: ["You told a daughter what her father had done for her", { truth: 3, kin: 2 }],
+          },
+          {
+            only: ["lost"],
+            t: "The lender will bring you the right one, on his own back.",
+            text: "He’s offered to, Pharaoh. He’s sitting on our step with his sandals on. My brother’s going with him. He says that he’s got the knack of it now.",
+            deed: ["You sent a lender to fetch the dead man whom he’d lost", { justice: 3 }],
+          },
+        ],
+      },
       paid: {
         who: { lost: "b", other: "a" },
         mood: { game: "hurt", other: "calm" },
