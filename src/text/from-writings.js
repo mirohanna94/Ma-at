@@ -2,7 +2,8 @@
 // ideas/events-from-history/sixty-more.md, and the page about it in the Sebayt. The people and what they say are made up.
 //
 // Each story has a few `truths`. One is rolled in secret at the start, and everybody's answers fit it. Words can be:
-//   "the same whatever is true", or { one truth: "…", other: "…" }, or { brave: …, timid: … } for how the speaker is.
+//   "the same whatever is true", or { one truth: "…", other: "…" }, or { any: "…", timid: "…" }.
+// `any` is the plain line that anybody could say. A character gets one of their own only if they would act differently.
 // `asks` never end the scene. One marked `then` waits until another has been asked. `decide` does, and `later` names what is heard of it, months afterwards.
 // {a} and {b} are the two people who stay in the story, {c} is somebody who only speaks at the first hearing.
 
@@ -33,23 +34,18 @@ export const STORIES = {
       {
         t: "What were they doing in your house, {b}?",
         who: "b",
-        mood: { brave: "hurt", timid: "afraid" },
+        mood: { any: "hurt", timid: "afraid" },
         text: {
           bought: {
-            brave:
-              "Drinking, Pharaoh, as he says. I won’t tell you that they came for the singing. I have two children and a store that was short, and I wanted those men to see that there were children in the house. If that’s a crime, then I did that one.",
-            timid:
-              "I only wanted them to like me, my lord. I thought that if they’d eaten with me they’d find it harder. I never asked them for anything. I didn’t have to ask, because they both knew why the good cups were out.",
+            any: "Drinking, Pharaoh, as he says. I won’t tell you that they came for the singing. I have two children and a store that was short, and I wanted those men to see that there were children in the house. If that’s a crime, then I did that one.",
           },
           custom: {
-            brave:
-              "What they do there every week, Pharaoh. My brother sells beer in the front room, and I was asleep at the back. If I’d known that they would come on that night, I’d have sat in the street with a lamp until they’d gone home again.",
+            any: "What they do there every week, Pharaoh. My brother sells beer in the front room, and I was asleep at the back. If I’d known that they would come on that night, I’d have sat in the street with a lamp until they’d gone home again.",
             timid:
               "I didn’t know, my lord. My brother sells the beer. I heard voices, and I knew one of them, and I put the blanket over my head. I ought to have got up and sent them away, but how was I to send a judge away?",
           },
           trap: {
-            brave:
-              "They arrived with an invitation from me, Pharaoh, and I’d never sent one. I can’t write. I said so at the door, and they laughed and came in, because they’d already opened the jar. I told my clerk about it, and he said to be quiet and be a good host.",
+            any: "They arrived with an invitation from me, Pharaoh, and I’d never sent one. I can’t write. I said so at the door, and they laughed and came in, because they’d already opened the jar. I told my clerk about it, and he said to be quiet and be a good host.",
             timid:
               "They had a letter, my lord, that said I’d asked them. I didn’t like to say that I hadn’t, because they were judges and they seemed so pleased. My clerk told me not to make trouble on the night before a trial.",
           },
@@ -240,31 +236,23 @@ export const STORIES = {
       {
         t: "What did you do with the silver?",
         who: "c",
-        mood: { brave: "hurt", timid: "afraid" },
+        mood: { any: "hurt", timid: "afraid" },
         text: {
           game: {
-            brave:
-              "I lost it at senet, Pharaoh. You may as well have it from me. I was winning until the last night. I told myself that he’d have laughed about it, because he used to play for beans, and I’ve found out since then that it isn’t funny.",
-            timid:
+            any: "I lost it at senet, Pharaoh. You may as well have it from me. I was winning until the last night. I told myself that he’d have laughed about it, because he used to play for beans, and I’ve found out since then that it isn’t funny.",
+            guarded:
               "I’ll pay it back, my lord. I had a run of bad luck, but it’s bound to change. I don’t want to say what kind of luck in front of my sister. She thinks that I bought a loom.",
           },
           child: {
-            brave:
-              "My little girl had a fever for forty days, Pharaoh, and the doctor wouldn’t come any more without being paid. My father was dead, and she wasn’t. I’d do it again. I only wish that I’d told my sister, instead of letting her find a mended door.",
-            timid:
-              "It went to the doctor, my lord, for my daughter. She’s well now. I couldn’t tell my sister, because she’d have sold her loom, and then there would have been two of us with nothing.",
+            any: "My little girl had a fever for forty days, Pharaoh, and the doctor wouldn’t come any more without being paid. My father was dead, and she wasn’t. I’d do it again. I only wish that I’d told my sister, instead of letting her find a mended door.",
           },
           himself: {
-            brave:
-              "I didn’t borrow it, Pharaoh. He did. He went to {b} himself, the year before he died, and pledged his own body so that she could be married with a proper loom and a bed. He made me swear not to tell her. I’ve let her shout at me for a week.",
-            timid:
+            any: "I didn’t borrow it, Pharaoh. He did. He went to {b} himself, the year before he died, and pledged his own body so that she could be married with a proper loom and a bed. He made me swear not to tell her. I’ve let her shout at me for a week.",
+            guarded:
               "I can’t say it with her standing there, my lord. Would you ask her how she thinks that he paid for the loom? He told her that he’d sold a cow. We never had a cow.",
           },
           lost: {
-            brave:
-              "I built a boat with it, Pharaoh, and the boat’s doing well, and I’ve got the silver here in this bag. I’ve been trying to pay him for a month. He keeps on telling me that there’s no hurry. Have you ever known a lender to say that?",
-            timid:
-              "I’ve got it with me, my lord. I’ve been to his door four times, and each time he says to come back after the feast. I thought that perhaps I’d counted it wrong.",
+            any: "I built a boat with it, Pharaoh, and the boat’s doing well, and I’ve got the silver here in this bag. I’ve been trying to pay him for a month. He keeps on telling me that there’s no hurry. Have you ever known a lender to say that?",
           },
         },
       },
@@ -404,23 +392,20 @@ export const STORIES = {
       {
         t: "{b}, whose fields are they?",
         who: "b",
-        mood: { brave: "hurt", timid: "afraid" },
+        mood: { any: "hurt", timid: "afraid" },
         text: {
           forged: {
-            brave:
-              "Ours, Pharaoh. I’ve dug beside that wall since I could hold a hoe, and so did my mother, and there was never a stone in it. What there was is a priest who came and paced out my beans last winter and wrote down how many steps.",
+            any: "Ours, Pharaoh. I’ve dug beside that wall since I could hold a hoe, and so did my mother, and there was never a stone in it. What there was is a priest who came and paced out my beans last winter and wrote down how many steps.",
             timid:
               "We’ve always thought that they were ours, my lord. I don’t want to say anything against a stone. It’s only that I sat on that wall to eat every day, and I’d have thought that I would have felt it.",
           },
           copied: {
-            brave:
-              "We farm them, Pharaoh, and we’ve always given the god a basket in every ten. My grandmother told me that it was because of a stone. I never saw it. She said that it was broken when she was a girl, and that nobody had the heart to say so.",
+            any: "We farm them, Pharaoh, and we’ve always given the god a basket in every ten. My grandmother told me that it was because of a stone. I never saw it. She said that it was broken when she was a girl, and that nobody had the heart to say so.",
             timid:
               "I don’t know, my lord. We’ve always taken the tenth basket to the temple, and I never asked why. I thought that everybody did. If it’s written somewhere, then I suppose that it’s true, but I’d like to go on living there.",
           },
           moved: {
-            brave:
-              "Ours, Pharaoh, but I’ll tell you something about that stone. It says “from the road to the water”. When I was a child the water was over there by the palms. The river’s gone half a morning’s walk since then. So whatever he gave them, he didn’t give them my beans.",
+            any: "Ours, Pharaoh, but I’ll tell you something about that stone. It says “from the road to the water”. When I was a child the water was over there by the palms. The river’s gone half a morning’s walk since then. So whatever he gave them, he didn’t give them my beans.",
             timid:
               "I don’t know what was given, my lord. But my mother used to fish where my house is now. I only mention it. I don’t know if it’s the kind of thing that matters.",
           },
@@ -572,7 +557,7 @@ export const STORIES = {
       {
         t: "Who gave it to you?",
         who: "a",
-        mood: { brave: "hurt", timid: "afraid" },
+        mood: { any: "hurt", timid: "afraid" },
         text: {
           mother:
             "My mother, my lord. It stops you from drowning. She put it on me the first time that I went out in a boat, and I was so small that it hung down to my chin. She’s dead now. I know that I ought to have tied it better.",
