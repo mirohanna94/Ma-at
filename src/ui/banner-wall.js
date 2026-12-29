@@ -280,9 +280,9 @@ function whatHeSays(crew, place, index) {
       ? FOREMAN_SAYS.unhappy
       : crew.guild && skill !== "best"
         ? fill(FOREMAN_SAYS.proud[index % 2], { trade: n })
-      : skill === "other"
-        ? fill(FOREMAN_SAYS.other[place], { trade: n })
-        : FOREMAN_SAYS[skill][index % 2];
+        : skill === "other"
+          ? fill(FOREMAN_SAYS.other[place], { trade: n })
+          : FOREMAN_SAYS[skill][index % 2];
   return `${crew.foreman.n} of ${cityName(crew)}: “${words}”`;
 }
 

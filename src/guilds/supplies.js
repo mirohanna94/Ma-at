@@ -56,8 +56,7 @@ export function take(thing, amount) {
 const isSoft = (trade, thing) => !!TRADES[trade].soft?.includes(thing);
 
 // Where each thing would come from: the store, or what does in its place. Nothing is taken yet.
-function planFor(trade, needs) {
-  const left = {};
+function planFor(trade, needs, left = {}) {
   const has = (thing) => (left[thing] ??= inStore(thing));
   return Object.entries(needs).map(([thing, amount]) => {
     const own = Math.min(amount, has(thing));
@@ -81,6 +80,16 @@ export function missingToStart(trade, needs) {
   return planFor(trade, needs)
     .filter(({ missing, soft }) => missing > 0.01 && !soft)
     .map(({ thing, missing }) => [thing, missing]);
+}
+
+// What would be missing for each guild if they were given their supplies now, one after another.
+export function missingInTurn(list) {
+  const left = {};
+  return list.map(({ trade, needs }) =>
+    planFor(trade, needs, left)
+      .filter(({ missing }) => missing > 0.01)
+      .map(({ thing, missing, soft }) => [thing, missing, soft]),
+  );
 }
 
 // Gives what there is. Returns how much of it that was, from 0 to 1, how much of the soft things, and what is missing.

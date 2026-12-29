@@ -286,7 +286,7 @@ const whatTheFurnacesBurn = () =>
   );
 
 // A row of carved choices. What is chosen holds until the pharaoh changes it.
-function carvedChoice(question, choices, words, chosen, choose) {
+export function carvedChoice(question, choices, words, chosen, choose, after = afterChoice) {
   const row = make("div", "wall-choice");
   row.append(make("p", "", question));
   for (const choice of choices) {
@@ -299,7 +299,7 @@ function carvedChoice(question, choices, words, chosen, choose) {
       choose(choice);
       sound.sfx("drop");
       saveGame();
-      afterChoice();
+      after();
     };
     row.append(button);
   }

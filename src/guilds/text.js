@@ -229,6 +229,7 @@ export const GUILD_STONE = {
   yearly: "Every year: {things}",
   freeMaster: "Somebody there knows it already, so you don’t need to pay a master.",
   missing: "You’re short of {things}",
+  helps: "It goes better with {things}, if you have it",
   begin: "Open the school",
   people: {
     full: "All of its people are there",
@@ -253,6 +254,10 @@ export const GUILD_STONE = {
   reopen: "Supply it again",
   teach: "Teach more children",
   teachSub: "It takes two years, and costs {things}",
+  teaching: "More children are learning. They’ll be ready in {time}",
+  time: { long: "{years} years", year: "a year", months: "{months} months" },
+  guildOf: "{trade} of {city}",
+  weapons: "weapons for {men} men",
   study: "What should the scribes work on?",
   studyNow: "They’re working on this now",
   scrolls: "What’s been written down",
@@ -260,7 +265,8 @@ export const GUILD_STONE = {
   scrollCopy: "{what}. There’s a scroll at {city}, and a second one at {copy}",
   scrollWorn: "It’s old, and nobody is copying it",
   copy: "Send a copy to another city",
-  copySub: "Costs 1 papyrus",
+  copySub: "Costs {things}",
+  farms: "What the farms send",
   honeyFor: "Who is the honey for?",
   honey: {
     house: ["The palace kitchen", "For cakes, which your family and the children notice"],
