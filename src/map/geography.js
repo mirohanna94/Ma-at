@@ -104,6 +104,11 @@ export function unstretchX(x) {
   return -25 + (x + 25) / NILE_STRETCH;
 }
 
+// The mines move when one runs dry (src/mines/mines.js).
+export function placeWork(place, x, z) {
+  WORK_SPOTS[place] = [x, z - riverZ(x)];
+}
+
 export function workSpot(place) {
   const [spotX, spotZ] = WORK_SPOTS[place];
   return vec(spotX, 0, riverZ(spotX) + spotZ);
