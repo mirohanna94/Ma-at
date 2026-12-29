@@ -291,7 +291,7 @@ export const gatheringAt = ({ x, z }) =>
 
 // Somebody wants to see the hunt that has been paid for. Finishes when it's over.
 const watched = new Map();
-const LONGEST_HUNT = 40;
+const LONGEST_HUNT = 90;
 export function watchHunt(id) {
   return new Promise((done) => {
     watched.set(id, done);
@@ -365,6 +365,7 @@ export function animateAttacks(time) {
         endHunt(id);
         if (!attack.hunt.won) {
           Object.assign(scene, { hunted: attack.hunt, since: 0 });
+          delete scene.walkers.order;
         }
       }
     }

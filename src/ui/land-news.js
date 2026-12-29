@@ -172,7 +172,7 @@ async function watchTheHunt(id) {
   const spot = whereHunted(id);
   if (spot && !window.__fast) {
     lookAtPlace({ x: spot.x, z: spot.z, d: HUNT_LOOK[spot.kind] });
-    await Promise.race([watchHunt(id), untilTapped(40000)]);
+    await Promise.race([watchHunt(id), untilTapped(90000)]);
   }
   return () => {};
 }

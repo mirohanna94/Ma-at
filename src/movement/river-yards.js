@@ -117,7 +117,7 @@ function thresh(yard, number, time, now) {
   const top = groundHeight(middleX, middleZ) + 0.07;
   // The cows tread the ears, round and round.
   for (let i = 0; i < 3; i++) {
-    const round = time * 0.55 - i * 0.72;
+    const round = time * 0.55 - i * 0.98;
     putWalking(
       "cow",
       middleX + Math.cos(round) * 0.5,
@@ -128,7 +128,7 @@ function thresh(yard, number, time, now) {
       0.92,
     );
   }
-  const behind = time * 0.55 - 3 * 0.72;
+  const behind = time * 0.55 - 2 * 0.98 - 0.72;
   drawWalking(
     middleX + Math.cos(behind) * 0.5,
     middleZ + Math.sin(behind) * 0.5,
