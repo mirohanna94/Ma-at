@@ -13,17 +13,41 @@ import { crewsOf } from "../rules/city-crews.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
+import { drawGuildStores } from "./guild-stores.js";
 import { at, bankOf, bankWork, put, work } from "./bank-work.js";
 import { workAt } from "./river-clock.js";
+import { buildHull, PIECES } from "./shipwrights.js";
 import { drawAtWork, drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
 
+const STORE_NUMBERS = 35000;
 const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
 const ALONG = Array.from({ length: 28 }, (_, i) => (5.4 + Math.floor(i / 2) * 0.8) * (i % 2 ? -1 : 1));
 
-// A row of things that grows while they work.
-function pile(name, place, count, along, away, { across = 3, step = 0.28, deep = 0.26, turn = 0 } = {}) {
+// A row of things that grows or shrinks while they work. `count` may lie between two numbers: then the last one is on its way, from
+// the hands of whoever makes it, or into those of whoever takes it.
+const HANDS = [-0.3, 0.3, 0.28]; // along, away and how high, seen from where the row begins
+function pile(
+  name,
+  place,
+  count,
+  along,
+  away,
+  { across = 3, step = 0.28, deep = 0.26, turn = 0, by = HANDS } = {},
+) {
   for (let i = 0; i < count; i++) {
-    put(name, place, along + (i % across) * step, away + Math.floor(i / across) * deep, turn);
+    const [atX, atZ] = [along + (i % across) * step, away + Math.floor(i / across) * deep];
+    const there = Math.min(1, (count - i) * 1.6);
+    const left = 1 - there * there * (3 - 2 * there);
+    const lift = 0.02 + Math.sin(Math.min(1, left * 1.6) * (Math.PI / 2)) * by[2];
+    put(
+      name,
+      place,
+      atX + (along + by[0] - atX) * left,
+      atZ + (away + by[1] - atZ) * left,
+      turn,
+      Math.min(1, there * 5),
+      left ? lift : 0.02,
+    );
   }
 }
 
@@ -57,7 +81,7 @@ const scribes = [
     const beat = time * 3 + number;
     put("papyrusTable", place, -0.6, -0.2);
     work(place, -0.6, 0.15, [0, -1], "mould", number, beat);
-    pile("papyrusSheet", place, 1 + Math.floor(done * 7), 0.25, -0.5, { step: 0.36, deep: 0.3 });
+    pile("papyrusSheet", place, 1 + done * 7, 0.25, -0.5, { step: 0.36, deep: 0.3 });
     work(place, 0.6, 0.7, [0, -1], "mould", number + 1, beat + 2);
     drawCarrier(at(place, -0.4, 0.2), at(place, 0.1, -0.2), number + 2, time, "basket", { speed: 0.3 });
     work(place, -1.1, 0.8, [1, -1], "write", number + 3, beat);
@@ -75,12 +99,12 @@ const scribes = [
         beat + i * 3,
       );
     }
-    pile("papyrusRolls", place, Math.floor(done * 6), 0.9, 0.55, { across: 2 });
+    pile("papyrusRolls", place, done * 6, 0.9, 0.55, { across: 2 });
     drawCarrier(at(place, 0.7, -0.7), at(place, 1.05, 0.4), number + 6, time, "scroll", { speed: 0.3 });
   },
   (place, number, time, done) => {
     const beat = time * 3 + number;
-    pile("papyrusRolls", place, Math.ceil((1 - done) * 9), -0.9, -0.2);
+    pile("papyrusRolls", place, (1 - done) * 9, -0.9, -0.2);
     work(place, -1.2, 0.4, [1, -0.6], "write", number, beat);
     work(place, -0.4, 0.7, [0, -1], "talk", number + 1, beat);
     drawCarrier(at(place, -0.2, -0.1), bankOf(place, 0.8), number + 2, time, "basket");
@@ -147,7 +171,7 @@ const artists = [
 const merchants = [
   (place, number, time, done) => {
     const beat = time * 3 + number;
-    pile("linenBale", place, 2 + Math.floor(done * 7), -0.9, -0.3, { step: 0.32 });
+    pile("linenBale", place, 2 + done * 7, -0.9, -0.3, { step: 0.32 });
     work(place, -0.6, 0.75, [0, -1], "mould", number, beat);
     work(place, 0.5, 0.4, [-1, -0.3], "write", number + 1, beat);
     put("pot", place, 0.95, -0.35);
@@ -166,7 +190,7 @@ const merchants = [
   },
   (place, number, time, done) => {
     const beat = time * 3 + number;
-    pile("linenBale", place, Math.ceil((1 - done) * 8), -0.9, 0, { step: 0.32 });
+    pile("linenBale", place, (1 - done) * 8, -0.9, 0, { step: 0.32 });
     put("scales", place, 0.8, 0.5);
     work(place, 0.8, 0.85, [0, -1], "write", number, beat);
     drawCarrier(at(place, -0.2, -0.1), bankOf(place, 0.5), number + 1, time, "basket");
@@ -175,9 +199,9 @@ const merchants = [
   },
   (place, number, time, done) => {
     const beat = time * 3 + number;
-    pile("planks", place, 1 + Math.floor(done * 3), -0.9, -0.35, { across: 1, deep: 0.35 });
-    pile("goldBar", place, Math.floor(done * 6), 0.5, 0.05, { step: 0.14, deep: 0.1 });
-    pile("pot", place, 1 + Math.floor(done * 4), 0.5, 0.55, { step: 0.2 });
+    pile("planks", place, 1 + done * 3, -0.9, -0.35, { across: 1, deep: 0.35 });
+    pile("goldBar", place, done * 6, 0.5, 0.05, { step: 0.14, deep: 0.1 });
+    pile("pot", place, 1 + done * 4, 0.5, 0.55, { step: 0.2 });
     work(place, 0.55, -0.35, [0, 1], "write", number, beat);
     work(place, 1.15, 0.1, [-1, 0], "talk", number + 1, beat);
     drawCarrier(bankOf(place, 0.2), at(place, -0.2, 0.1), number + 2, time, "plank");
@@ -210,7 +234,7 @@ const keepers = [
   },
   (place, number, time, done) => {
     const beat = time * 3 + number;
-    pile("coffin", place, 1 + Math.floor(done * 2), -0.6, -0.4, { across: 2, step: 1.15, deep: 0.6 });
+    pile("coffin", place, 1 + done * 2, -0.6, -0.4, { across: 2, step: 1.15, deep: 0.6 });
     put("paintPots", place, 0, 0.1);
     work(place, -0.6, 0.05, [0, -1], "pick", number, beat);
     work(place, 0.55, 0.05, [0, -1], "pick", number + 1, beat + 2);
@@ -222,7 +246,7 @@ const keepers = [
     const beat = time * 3 + number;
     put("coffin", place, 0, -0.1, 0, 1.1, 0.25);
     put("layingTable", place, 0, -0.1, 0, 1.05);
-    pile("offerings", place, 1 + Math.floor(done * 2), 0.95, -0.2, { across: 1, deep: 0.5 });
+    pile("offerings", place, 1 + done * 2, 0.95, -0.2, { across: 1, deep: 0.5 });
     work(place, -0.95, -0.1, [1, 0], "speak", number, beat);
     [-0.35, 0, 0.35].forEach((along, i) =>
       work(place, along, 0.6, [0, -1], i === 1 ? "sit" : "plead", number + 1 + i, beat + i * 2),
@@ -266,7 +290,7 @@ const physicians = [
   (place, number, time, done) => {
     const beat = time * 3 + number;
     put("campFire", place, 0, -0.1);
-    pile("pot", place, 1 + Math.floor(done * 8), 0.65, -0.3, { step: 0.2, deep: 0.22 });
+    pile("pot", place, 1 + done * 8, 0.65, -0.3, { step: 0.2, deep: 0.22 });
     work(place, -0.4, -0.05, [1, 0], "mould", number, beat);
     work(place, 0.05, 0.4, [0, -1], "watch", number + 1, beat);
     work(place, -0.95, 0.45, [1, -0.5], "write", number + 2, beat);
@@ -284,50 +308,15 @@ const physicians = [
   },
 ];
 
-// ---- Boatmen: laying the keel, the ribs, the planks, and a sail for the boat that's done ----
+// ---- Boatmen: one boat in a season, piece by piece (shipwrights.js), from the keel to the mast ----
 
-const boatOnTheBank = (place, stage) => put(stage, place, -0.2, 0, Math.PI / 2, 1.25);
-const planksWait = (place, count) => {
-  for (let i = 0; i < count; i++) {
-    put("planks", place, 0.95, 0.25, 0.1 * i, 0.9, 0.02 + i * 0.05);
-  }
-};
-const boatmen = [
-  (place, number, time) => {
-    const beat = time * 3 + number;
-    boatOnTheBank(place, "keel");
-    planksWait(place, 4);
-    work(place, -0.6, 0.45, [0, -1], "hoe", number, beat);
-    work(place, 0.2, 0.45, [0, -1], "maul", number + 1, beat + 2);
-    work(place, 0.95, 0.75, [0, -1], "mould", number + 2, beat + 1);
-  },
-  (place, number, time) => {
-    const beat = time * 3 + number;
-    boatOnTheBank(place, "ribs");
-    planksWait(place, 3);
-    work(place, -0.6, -0.5, [0, 1], "maul", number, beat);
-    work(place, 0.2, 0.5, [0, -1], "maul", number + 1, beat + 2);
-    drawCarrier(at(place, 0.95, 0.6), at(place, 0.4, 0.4), number + 2, time, "plank", { speed: 0.3 });
-  },
-  (place, number, time, done) => {
-    const beat = time * 3 + number;
-    boatOnTheBank(place, done > 0.5 ? "hull" : "ribs");
-    planksWait(place, done > 0.5 ? 1 : 2);
-    work(place, -0.6, 0.5, [0, -1], "maul", number, beat);
-    work(place, 0.1, 0.5, [0, -1], "hoe", number + 1, beat + 2);
-    work(place, -0.2, -0.5, [0, 1], "mould", number + 2, beat + 1);
-    drawCarrier(at(place, 0.95, 0.6), at(place, 0.4, 0.4), number + 3, time, "plank", { speed: 0.3 });
-  },
-  (place, number, time) => {
-    const beat = time * 3 + number;
-    boatOnTheBank(place, "hull");
-    put("linenPile", place, 0.85, 0.4);
-    work(place, 0.6, 0.65, [1, -0.6], "mould", number, beat);
-    work(place, -0.7, 0.5, [0, -1], "mould", number + 1, beat + 2);
-    work(place, -0.1, 0.8, [0, -1], "talk", number + 2, beat);
-    drawCarrier(at(place, 0.7, 0.2), bankOf(place, 0.7), number + 3, time, "basket");
-  },
-];
+const PLANKS = [1.05, 0.15];
+const A_BOATS_MONTH = PIECES / 4;
+const fitBoat = (month) => (place, number, time, done) =>
+  buildHull(place, Math.min(PIECES, (month + done) * A_BOATS_MONTH), A_BOATS_MONTH, number, time, {
+    pile: PLANKS,
+  });
+const boatmen = [0, 1, 2, 3].map(fitBoat);
 
 // ---- Builders, while they work on a city: mixing mud, pressing bricks, carrying them up, and laying them ----
 
@@ -437,6 +426,10 @@ const yards = Object.fromEntries(
   ]),
 );
 
+/** Every yard that there is now: { trade, x, z, side, city }. */
+export const guildYards = () =>
+  Object.entries(yards).flatMap(([trade, { places }]) => places().map((place) => ({ ...place, trade })));
+
 export function animateGuilds(time) {
   atTheWalls(time);
   Object.keys(WORK).forEach((trade, kind) => {
@@ -444,9 +437,15 @@ export function animateGuilds(time) {
       if (landShows(place.x) && peopleShow(place.x, 6)) {
         const { month, age } = workAt(place.x);
         const done = clamp(age / A_MONTH, 0.05, 1);
-        drawScene(place, () =>
-          WORK[trade][month - 1](place, 3100 + kind * 40 + index * 10, time + index * 7, done),
-        );
+        drawScene(place, () => {
+          WORK[trade][month - 1](place, 3100 + kind * 40 + index * 10, time + index * 7, done);
+          drawGuildStores(place, STORE_NUMBERS + kind * 40 + index * 8, {
+            month,
+            age,
+            time,
+            length: A_MONTH,
+          });
+        });
       }
     });
   });

@@ -5,7 +5,8 @@ same goes for everything that gets built: "decaying and decaying more and fully 
 tear him down. Every city should have a scene of being destroyed. Broken things should look torn at by warriors, not
 cleanly cut, and the game shouldn't say "hack".
 
-**Built on a branch.** What was said about it (2026-12-29):
+**The decay and the upkeep are in the game. The rest is on a branch** (the raid scene, the fading, the temple that was destroyed and
+what falls and breaks). What was said about it (2026-12-29):
 
 - The decay and the broken looks are good.
 - The first raid was ridiculous: it looked as if the people ran out of their own town and then broke down its walls. It was

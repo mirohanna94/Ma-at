@@ -79,7 +79,7 @@ keep it supplied. This is how many of the nine cities have a trade as each reign
 
 ## What a guild costs (the yearly amounts for scribes agreed, the rest first numbers)
 
-**Beginning is cheap since the second round, and waits for a verdict.** A school takes no more goods than the guild needs in a year.
+**Beginning is cheap since the second round.** A school takes no more goods than the guild needs in a year.
 Every guild also costs:
 
 - 20 deben of gold for the master, once (it was 50). Nothing, if the city has done that work for years. Three times as much once the
@@ -160,7 +160,7 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
 
 ## Builders and cities
 
-**Built on a branch, waiting for a verdict.** Asked for: "I like the wall around the city. I like rebuild the city." Obelisks
+**In the game.** Asked for: "I like the wall around the city. I like rebuild the city." Obelisks
 were talked about for the builders too, and dropped, because they're a stonemason's work. The rest, and the numbers, are Claude's.
 
 - Tap a city to send the builders there. They do one city at a time, and only while a crew of theirs is there.
@@ -185,7 +185,7 @@ worry about is the leader of the city. Of the 0.35 sieges, 0.28 ended with the e
 
 ## Woodcutters and boatmen
 
-**Status:** built, waiting for a verdict. Asked for: felling trees and building boats are different trades, so each has its own guild.
+**Status:** in the game. Asked for: felling trees and building boats are different trades, so each has its own guild.
 
 - Anybody can cut and plant acacia. Woodcutters waste less, so they get twice as much out of every tree: 40 logs a season from
   the trees that give ordinary people 20. A wood lasts as long, and gives twice as much. Asked for: "There's less waste, which is
@@ -242,7 +242,7 @@ Woodcutters who cut everything get a lot at first and little later, because they
 
 ## Temples, pyramids and obelisks
 
-**Built on a branch, waiting for a verdict.** Asked for: "I think artisans and builders together should make temples and
+**In the game.** Asked for: "I think artisans and builders together should make temples and
 pyramids." Folding the canal men into the builders, and what happens with only one of the two guilds, were proposed and not
 objected to. The numbers are Claude's. The code is `src/guilds/great-works.js`.
 
@@ -268,7 +268,7 @@ Woodcutters have a quarter of their own in Thebes too, with a yard of logs, and 
 
 ## Work that a guild leads
 
-**Built on a branch, waiting for a verdict.** Asked for: guild work "will only appear if the guild is active in your Egypt",
+**In the game.** Asked for: guild work "will only appear if the guild is active in your Egypt",
 "you must put at least one specialized unit into those tasks, but you can add other nonspecialized units to help make the work
 go faster", "as if they’re being directed by the experts". Which work it is, and the numbers, are Claude's. The code is
 `src/guilds/guild-tasks.js`. Another guild task is one more line in `GUILD_TASKS`.
@@ -283,3 +283,19 @@ go faster", "as if they’re being directed by the experts". Which work it is, a
 - Research, raids and training soldiers are for the guild alone. Everything else is open to anybody, only less well done.
 - In games of 60 seasons (`node tools/city-walls-over-time.mjs`), a player who walls and rebuilds loses 0.36 cities instead of
   0.62, and spends 0.9 city-seasons in ruins instead of 3.3. Those builders worked without any helpers.
+
+## Everything is built, and nothing pops up
+
+**In the game.** Asked for: "everything should be built, it should feel tactile", and "seeing people do
+the labor justifies the expenditure on the guild". Buildings go up "layer by layer by workmen", a tree is chopped down, dragged
+away and cut up, buns come out of the oven a few at a time, and earth doesn't appear from nowhere. The pace of each is Claude's.
+
+- `src/art/being-built.js` draws any closed shape as far as it has been laid, a row at a time, and
+  `src/movement/builders-at-work.js` has the people who lay it. Monuments (`src/art/monuments.js`), houses and walls all use it.
+- `src/art/arrivals.js` says how each kind of thing on the land comes and goes: laid, spread from baskets, pitched, pulled
+  upright, carried in, walked in or planted. A new kind without a line there is laid in rows.
+- The high wall of a growing city (`src/art/great-wall.js`) follows its edge as it was when the work began, and leaves the river
+  side and the roads open. It's built one length after the other.
+- `src/movement/guild-stores.js` shows a guild's yearly supplies being carried up from the river and used up over the season. A
+  guild that goes short has a shorter row.
+- Not done: the painters' walls still change from one stage to the next at once.

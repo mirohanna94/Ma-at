@@ -14,7 +14,7 @@ import { buildersFree, cityWork, highWall, WALL_A_SEASON } from "../guilds/city-
 import { clamp } from "../lib/maths.js";
 import { CITIZEN_SIZE } from "../map/city-plan.js";
 import { cityPlans } from "../map/growing-cities.js";
-import { riverZ } from "../map/geography.js";
+import { riverZ, workSpot } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { roadMayPass } from "../map/road-lines.js";
 import { isDry } from "../map/waters.js";
@@ -45,7 +45,8 @@ function outline(plan, size) {
     const angle = (i / POINTS) * Math.PI * 2;
     let far = 0.6;
     for (let out = 0.6; out < FARTHEST; out += 0.12) {
-      if (plan.coveredFrom(x + Math.sin(angle) * out, z + Math.cos(angle) * out) < size) {
+      const [atX, atZ] = [x + Math.sin(angle) * out, z + Math.cos(angle) * out];
+      if (plan.coveredFrom(atX, atZ) < size || plan.templeStandsOn(atX, atZ, size)) {
         far = out;
       }
     }
@@ -59,8 +60,18 @@ function outline(plan, size) {
   });
 }
 
+// The great old temple beside Memphis has walls of its own, so the city's wall stops there and goes on behind it.
+const OLD_TEMPLE = [2.3, 1.7];
+const isOldTemple = (x, z) => {
+  const old = workSpot("old");
+  return Math.abs(x - old.x) < OLD_TEMPLE[0] && Math.abs(z - old.z) < OLD_TEMPLE[1];
+};
+
 const canStand = (x, z) =>
-  isDry(x, z, 0.2) && Math.abs(z - riverZ(x)) > riverHalfWidth(x) + 0.5 && !roadMayPass(x, z, 0.3);
+  !isOldTemple(x, z) &&
+  isDry(x, z, 0.2) &&
+  Math.abs(z - riverZ(x)) > riverHalfWidth(x) + 0.5 &&
+  !roadMayPass(x, z, 0.3);
 
 /** Every length of the wall: { x, z, turn, long }, with its outer side along +z when `turn` is 0. */
 function lengthsOf(plan, size) {
