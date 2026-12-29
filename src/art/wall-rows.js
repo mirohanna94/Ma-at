@@ -36,7 +36,18 @@ export const SIDES = [
   [0, -1],
   [-1, 0],
 ];
-export function placesInRow({ wide, deep, size, of = "brick", block = 1 }, gang, gangs) {
+const ACROSS = 0.22;
+export function placesInRow({ wide, deep, size, of = "brick", block = 1, solid = false }, gang, gangs) {
+  if (solid) {
+    // Each layer is laid from the corner at the back on the left to the one at the front on the right, along a slanting edge.
+    const count = Math.max(6, Math.round((wide + deep) / size / 0.35));
+    const aside = gangs > 1 ? ((gang / (gangs - 1)) * 2 - 1) * ACROSS : 0;
+    return Array.from({ length: count }, (_, i) => ({
+      x: (clamp((i + 0.5) / count + aside, 0.02, 0.98) - 0.5) * wide,
+      z: (clamp((i + 0.5) / count - aside, 0.02, 0.98) - 0.5) * deep,
+      side: gang % 2 ? 1 : 0,
+    }));
+  }
   const kind = KINDS[of];
   const inset = (kind.deep * size * block) / 2;
   const [w, d] = [wide - inset * 2, deep - inset * 2];

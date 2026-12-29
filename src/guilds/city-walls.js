@@ -4,10 +4,13 @@
 import { expertsGoTo, jobAt, taskPower } from "./guild-tasks.js";
 import { guildsOf, strengthOf } from "./guilds.js";
 import { inStore, round, take } from "./supplies.js";
+import { housesStandAgain } from "../rules/city-harm.js";
+import { greatCityGoal } from "../rules/great-cities.js";
 import { state } from "../rules/state.js";
 
 const COSTS = { wall: { stone: 8, grain: 4 }, rebuild: { stone: 4 } };
-const A_SEASON = { wall: 1 / 3, rebuild: 0.45 }; // what a full guild gets done alone
+export const WALL_A_SEASON = 1 / 3;
+const A_SEASON = { wall: WALL_A_SEASON, rebuild: 0.45 }; // what a full guild gets done alone
 const BY_THEMSELVES = 0.1; // of a wrecked city, each season
 const LEFT_STANDING = 0.5; // of a high wall, once an enemy has been through it
 const HOLDS = 2; // battles that can be lost outside a high wall before the city is
@@ -102,6 +105,7 @@ export function startCityWork(what, city) {
     const wall = (state.cities[city].highWall ??= { done: 0, name: "pharaoh" });
     wall.paid = 1;
     wall.by = state.king.n;
+    wall.size ??= greatCityGoal(city); // the city may grow past it later
     delete wall.broken;
   }
   state.guilds.cityWork = { what, city, led: 1 };
@@ -130,6 +134,7 @@ export function cityWorkPassesSeason() {
     }
   } else {
     home.wrecked = Math.max(0, round(home.wrecked - done));
+    housesStandAgain(city, 1 - home.wrecked);
   }
   if (needs[what](city)) {
     return null;
@@ -145,6 +150,7 @@ export function wreckedCityMends(city) {
     return false; // counted with what the builders do
   }
   home.wrecked = Math.max(0, round(home.wrecked - BY_THEMSELVES));
+  housesStandAgain(city, 1 - home.wrecked);
   return !home.wrecked;
 }
 

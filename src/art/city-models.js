@@ -3,6 +3,7 @@ import { BufferGeometry, Color, Group, IcosahedronGeometry, SphereGeometry } fro
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { smokePuff } from "./round-shapes.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
+import { buildInRows } from "./being-built.js";
 import { breakDown } from "./breaking.js";
 import { highWallShape } from "./high-wall.js";
 import { BROKEN_LOOKS, brokenStoneLook, godShapes, goldenLook, tornGod } from "./gods.js";
@@ -47,7 +48,7 @@ export function animateCities(seconds, time) {
       // Still smoking for a while after it fell.
       const burning = city.held && state.turn - city.held.turn < 2 && !beforeFire(index);
       breakPart(model, index, raidWrecks(index) ?? city.wrecked ?? 0);
-      showHighWall(model, index, city.highWall);
+      showHighWall(model, index, city.at ? city.highWall : null); // great-wall.js has those of the others
       if (model.rise) {
         model.rise = Math.min(0, lerp(model.rise, 0.08, seconds * 1.3));
         model.o.position.y = 0.04 + model.rise;
@@ -136,7 +137,8 @@ function showHighWall(model, index, wall) {
   const { walls } = model.high;
   const goal = wall.broken || wall.done;
   walls.visible = goal > 0;
-  walls.scale.y = 0.12 + 0.88 * goal;
+  model.high.work ??= buildInRows(walls, { rows: 16, brick: 0.12 });
+  model.high.work.set(goal);
   breakPart(model.high, index + 20, wall.broken ? (raidWrecks(index) ?? 1) : 0);
 }
 

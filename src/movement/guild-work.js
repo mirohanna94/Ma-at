@@ -1,5 +1,6 @@
 // The guilds whose work is done in their own city: scribes, artists, merchants, keepers of the dead, physicians and boatmen. While nobody
 // has sent them anywhere else, they have a place on the bank, and each month of the season they do something different there.
+import { state } from "../rules/state.js";
 import { cityModels } from "../art/city-models.js";
 import { HALF_DEPTH, HALF_WIDTH } from "../art/city-buildings.js";
 import { groundHeight } from "../art/ground.js";
@@ -388,7 +389,8 @@ const builders = [
 // The ones at the wall itself, on both sides of the city's gate.
 function atTheWalls(time) {
   const work = cityWork();
-  if (!work || !buildersFree()) {
+  // Round a city that grows they are in wall-builders.js, and in its streets in city-builders.js.
+  if (!work || !buildersFree() || !state.cities[work.city].at) {
     return;
   }
   const { x, z } = cityModels[work.city];
