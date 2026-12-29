@@ -1,13 +1,15 @@
 # Palace walk
 
-**Status:** the view of the palace and the flat walls were asked for by Yousef, and are built on a branch, waiting for a
-verdict. Which places there are, the layout and the words are Claude's picks.
+**Status:** the painted walls are live. The camera that rises over the rooms was asked for by Yousef on 2026-12-29, and is
+built on a branch, waiting for a verdict. Which places there are, the layout and the words are Claude's picks.
 
-![The palace from above, and two of its rooms](palace-walk.jpg)
+![Over the rooms, and on the way into one](palace-walk.jpg)
 
 ## Decided
 
-- When you walk the palace, you see one good-looking picture of all the places you can go to, and you tap one to go in.
+- When you walk the palace, the camera turns to the right from the court wall, lifts up and goes over, and you look down on
+  the places you can go to. Tap one, and it zooms into that room, so that you feel you are inside something. You still end
+  up in front of the painted wall. This replaces the drawn picture of the whole palace.
 - Each place is a flat painted wall, copied straight from a real one. You come to know a room by its wall.
 - The court is the middle of the palace, and hallways lead out of it to the other places. The season's work is given out
   there, on the four [stones in the court](../order-stones/).
@@ -16,6 +18,13 @@ verdict. Which places there are, the layout and the words are Claude's picks.
 ## Built
 
 - Tap the palace on the map, or "Walk through the palace" on the court wall.
+- The rooms are real rooms on the map, without roofs, on the right side of the court, with their paintings on the back walls
+  (`src/art/palace-rooms.js`, laid out in `src/map/palace-spot.js`). The farms there moved, and so did the new town of
+  Busiris, which now stands further back.
+- The camera is `src/movement/palace-camera.js`. From the map it rises straight from the Nile, and goes back there. A tap
+  hurries it. For her rooms it stops before going in when she is praying, because you are still outside the door.
+- "The court" goes down to the real court wall, so the painting of Amenhotep III and his mother isn't shown any more.
+- One room is empty and can't be entered. It is kept for guest rooms.
 - The four stones have a doorway on each side for her rooms, the children, the kitchens and the garden
   (`src/ui/court-doors.js`). They show with all four stones in view, on a screen at least 1320 pixels wide. If nothing
   happens in the room, you come back to the stones.
@@ -34,12 +43,11 @@ Three of the walls come from real palaces. No painted throne hall, kitchen or ga
 free to use, so those three come from tombs. All are painted copies marked Public Domain (CC0) by the Met, restored to look newly painted. What was redrawn is
 listed in `tools/palace-room/README.md`.
 
-The model has a hall with columns in the middle, the pharaoh's rooms behind the throne and the family along the side,
-like the palace at Malqata. It isn't a copy of its plan. The kitchens and the garden are placed by guess. A phone held
-upright gets a second layout of the same rooms.
+The family's rooms are in the back row and the kitchens and garden in the front one. That is a guess, and not the plan of a
+real palace.
 
-The code is `src/ui/palace.js` (the picture you walk in), `src/events/palace.js` (who is where) and `src/text/palace.js`
-(words). Pictures: `tools/palace-walk/README.md`.
+The code is `src/ui/palace.js` (the names over the rooms, and going in), `src/events/palace.js` (who is where) and
+`src/text/palace.js` (words).
 
 ## Not decided
 

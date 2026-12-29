@@ -3538,14 +3538,16 @@ body::after {
 #more {
   transition: opacity 0.5s;
 }
-:is(.at-court, .on-the-river) :is(#tags, #landnews, #marks, #realm),
-:is(.on-the-river, .at-stones) :is(#top, #more),
+:is(.at-court, .on-the-river, .in-palace) :is(#tags, #landnews, #marks, #realm),
+:is(.on-the-river, .at-stones, .in-palace) :is(#top, #more),
+.in-palace #bar,
 #hud.sailing #top {
   opacity: 0;
   pointer-events: none;
 }
-:is(.at-court, .on-the-river) :is(#tags, #landnews, #marks, #realm) *,
-:is(.on-the-river, .at-stones) :is(#top, #more) *,
+:is(.at-court, .on-the-river, .in-palace) :is(#tags, #landnews, #marks, #realm) *,
+:is(.on-the-river, .at-stones, .in-palace) :is(#top, #more) *,
+.in-palace #bar *,
 #hud.sailing #top * {
   pointer-events: none !important;
 }
@@ -4333,31 +4335,39 @@ canvas.signs {
   animation: none;
 }
 
-/* the palace with its roof off */
+/* over the rooms of the 3D palace: their names, and the outline of each to tap. See src/ui/palace.js */
 #palace {
-  --sand: #d0aa7a;
   position: fixed;
   inset: 0;
   z-index: 7;
   overflow: hidden;
-  background: var(--sand);
-  animation: enter-room 0.5s ease-out both;
+}
+#palace :is(h2, #pout, .view) {
+  transition: opacity 0.4s;
+}
+#palace.moving :is(h2, #pout, .view) {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.15s;
+}
+#palace.moving .place {
+  pointer-events: none;
 }
 #palace .view {
   position: absolute;
-}
-#palace .view img {
-  display: block;
-  width: 100%;
-  height: 100%;
+  inset: 0;
 }
 #palace h2 {
   position: absolute;
-  top: calc(14px + var(--st));
-  left: 22px;
+  top: calc(12px + var(--st));
+  left: 14px;
   margin: 0;
-  font-size: 26px;
-  color: #4a2a12;
+  padding: 5px 14px 7px;
+  border-radius: 4px;
+  background: #f0dcb2e6;
+  font-size: 23px;
+  color: #3d210e;
+  box-shadow: 0 1px 4px #2b170666;
 }
 #pout {
   position: absolute;
@@ -4417,11 +4427,6 @@ canvas.signs {
   border-radius: 5px;
   background: #ecdab0e0;
   font-size: 17px;
-}
-@media (prefers-reduced-motion: reduce) {
-  #palace {
-    animation-duration: 0.01s;
-  }
 }
 
 /* the wall of a hungry year: see src/ui/hunger-wall.js */

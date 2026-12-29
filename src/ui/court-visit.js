@@ -6,6 +6,7 @@ import { byId } from "../lib/dom.js";
 import { clamp } from "../lib/maths.js";
 import { COURT } from "../map/palace-spot.js";
 import { flyBack, flyToCourt } from "../movement/camera.js";
+import { awayInPalace, comeDown } from "../movement/palace-camera.js";
 import { atTheWall, flight, hurryFlight, inTheAir, standBefore } from "../movement/court-flight.js";
 import { drawPagePart } from "./draw-page-part.js";
 import { readyCourt } from "./wall-picture.js";
@@ -97,14 +98,14 @@ export function keepWallFresh() {
   }, 400);
 }
 
-// Finishes in front of the wall. Says whether you got there, because you can turn back on the way.
+// Finishes in front of the wall, from the Nile or from above the rooms of the palace. Says whether you got there, because you can turn back on the way.
 export async function flyIn() {
   document.body.classList.remove("at-stones");
   document.body.classList.add("at-court");
   carveIntoWall();
   showPage(false);
-  await flyToCourt();
-  if (!atTheWall() || inTheAir()) {
+  await Promise.all([flyToCourt(), comeDown()]);
+  if (!atTheWall() || inTheAir() || awayInPalace()) {
     return false;
   }
   showPage(true);
@@ -117,6 +118,12 @@ export function leavePage() {
     carveIntoWall();
   }
   showWriting(true);
+}
+
+// The camera is about to turn away from the wall, but you are still at court.
+export function turnAway() {
+  leavePage();
+  showPage(false);
 }
 
 export async function flyOut() {

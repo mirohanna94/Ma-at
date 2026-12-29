@@ -43,7 +43,7 @@ Asked for after the flight: the stones where the season’s work is given out sh
 
 ## Could come next
 
-- The walk through the palace still opens as a picture of its own.
+- The walk through the palace is now a flight too, on a branch: see [palace walk](../palace-walk/).
 - Choices to make while sailing.
 
 The path is checked in `tests/court-flight.test.js`, from eleven different views.

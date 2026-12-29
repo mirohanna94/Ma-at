@@ -4,6 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { CEDAR, column, cornice, GOLD, mast, sloping } from "./city-parts.js";
 import { buildCourtStones } from "./court-stones.js";
 import { buildCourtWall } from "./court-wall.js";
+import { buildPalaceRooms } from "./palace-rooms.js";
 import { BLUE, RED, SANDSTONE } from "./palette.js";
 import { addMesh, box, builtMaterial } from "./shapes.js";
 import { aged } from "./worn.js";
@@ -88,6 +89,7 @@ export function buildPalace() {
   addMesh(aged(mergeGeometries([...gate(), ...court()]), { much: 0 }), builtMaterial, x, FLOOR, z);
   buildCourtWall();
   buildCourtStones();
+  buildPalaceRooms();
 }
 
 export function buildPalaceQuay() {

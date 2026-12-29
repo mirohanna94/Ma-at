@@ -2,7 +2,7 @@
 import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
-import { COURT, PALACE_SPOT } from "../map/palace-spot.js";
+import { COURT, PALACE_SPOT, ROOMS_SIDE } from "../map/palace-spot.js";
 import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
 import { groundAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
@@ -185,8 +185,14 @@ function pointerUp(event) {
   }
 }
 
-const onPalace = ({ x, z }) =>
-  Math.abs(x - PALACE_SPOT.x) < COURT.halfWidth && z > PALACE_SPOT.z + COURT.back && z < PALACE_SPOT.z + 0.5;
+function onPalace(ground) {
+  const x = PALACE_SPOT.x - ground.x; // as on the stage, where the rooms are on the right
+  const z = ground.z - PALACE_SPOT.z;
+  return (
+    (Math.abs(x) < COURT.halfWidth && z > COURT.back && z < 0.5) ||
+    (x > ROOMS_SIDE.near && x < ROOMS_SIDE.far && z > ROOMS_SIDE.from && z < ROOMS_SIDE.to)
+  );
+}
 
 export function setUpMapInput() {
   byId("c").addEventListener("pointerdown", (event) => {
