@@ -118,7 +118,7 @@ A child can also have `lean`, as the pharaoh has: how far what they saw has pull
 | `candor`                           | How safe people feel telling the king the truth                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
-`written` lists the ids of the stories in `src/text/from-writings.js` that have been told, in any reign. Missing in older saves.
+`written` lists the ids of the stories in the `from-writings` files of `src/text/` that have been told, in any reign. Missing in older saves.
 
 ## Matters
 

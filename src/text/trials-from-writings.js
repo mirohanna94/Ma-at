@@ -147,6 +147,7 @@ export const TRIAL_STORIES = {
   // The case of Mose, about 1260 BC: the registers had been changed, and neighbours swore to what they remembered.
   registers: {
     truths: ["clerk", "family", "father"],
+    named: { other: { f: 0 } }, // he’s only talked about
     cast: {
       a: ["Farms land that isn’t in the book", { f: 0 }],
       b: ["Has farmed next to him all her life", { f: 1, old: 1 }],
@@ -154,7 +155,7 @@ export const TRIAL_STORIES = {
     },
     who: "a",
     mood: "hurt",
-    text: "My family has farmed eleven fields by the canal for five generations, Pharaoh, and we’ve paid the tax on them. This spring I went to put my son’s name in the land book beside mine, and mine wasn’t there. Nor was my mother’s. The book says that the land belongs to somebody called Khay. I’ve never met him. He’s sent men to tell us to be out by the harvest.",
+    text: "My family has farmed eleven fields by the canal for five generations, Pharaoh, and we’ve paid the tax on them. This spring I went to put my son’s name in the land book beside mine, and mine wasn’t there. Nor was my mother’s. The book says that the land belongs to somebody called {other}. I’ve never met him. He’s sent men to tell us to be out by the harvest.",
     asks: [
       {
         t: "Bring the man who keeps the book.",
@@ -162,11 +163,11 @@ export const TRIAL_STORIES = {
         mood: "afraid",
         text: {
           clerk:
-            "It’s all in order, Pharaoh, as you can see. The page is very clean. I had to copy it out again last year, because of the damp. Khay is a cousin of my wife’s, now that you mention it. It’s quite a common name, and I didn’t think that it was worth pointing out.",
+            "It’s all in order, Pharaoh, as you can see. The page is very clean. I had to copy it out again last year, because of the damp. {other} is a cousin of my wife’s, now that you mention it. It’s quite a common name, and I didn’t think that it was worth pointing out.",
           family:
             "The page is an old one, Pharaoh, and I haven’t touched it. It was changed in his grandmother’s time. There’s a note at the side that says she’d sold the land, and there’s her mark. I showed it to him in the spring, and he told me that I was lying.",
           father:
-            "I’d hoped that you wouldn’t ask for the page, Pharaoh. There’s a seal on it. It says that the land was taken from them and given to Khay for his service, and that nobody was to be told. It’s your father’s seal. I thought that I’d better leave it to you to say so.",
+            "I’d hoped that you wouldn’t ask for the page, Pharaoh. There’s a seal on it. It says that the land was taken from them and given to {other} for his service, and that nobody was to be told. It’s your father’s seal. I thought that I’d better leave it to you to say so.",
         },
       },
       {
@@ -212,7 +213,7 @@ export const TRIAL_STORIES = {
         later: "restored",
       },
       {
-        t: "The book decides. Khay may have his fields.",
+        t: "The book decides. {other} may have his fields.",
         who: "b",
         mood: "hurt",
         text: "Then I’ll have to go and see what it says about me, Pharaoh. I’ve never looked. I’ve lived there for sixty-one years, and I thought that this was how you could tell.",
@@ -240,9 +241,9 @@ export const TRIAL_STORIES = {
           clerk:
             "I went through the rest of that man’s book, Pharaoh, because the page was so clean. There are nine more clean pages. His wife has a great many cousins. The people on those pages haven’t found out yet, and I thought that you might like to tell them that it’s been put right before they learn that it was ever wrong.",
           family:
-            "I opened my grandmother’s bundle, Pharaoh. She’d sold it. She got six sacks for eleven fields, because it was the hungry year, and my mother was a baby. The man never came back for it, and she never told anybody. Khay’s his grandson. He had the right of it all the time, and I’ve been calling him a thief.",
+            "I opened my grandmother’s bundle, Pharaoh. She’d sold it. She got six sacks for eleven fields, because it was the hungry year, and my mother was a baby. The man never came back for it, and she never told anybody. {other}’s his grandson. He had the right of it all the time, and I’ve been calling him a thief.",
           father:
-            "Khay has been here, Pharaoh. He’s an old man now. He says that your father gave him that land for something that he’d done, and he was told never to say what it was, and he hasn’t. He doesn’t want the fields so much. He’d only like somebody to write down that he was owed them.",
+            "{other} has been here, Pharaoh. He’s an old man now. He says that your father gave him that land for something that he’d done, and he was told never to say what it was, and he hasn’t. He doesn’t want the fields so much. He’d only like somebody to write down that he was owed them.",
         },
         opts: [
           {
@@ -267,9 +268,9 @@ export const TRIAL_STORIES = {
         mood: "hurt",
         text: {
           clerk:
-            "They went at the harvest, Pharaoh, as they’d been told to, and he left the gate mended. Khay has never been to look at it. It’s all gone to weeds. Now I hear that there’s a Khay on my page too, and that he’s somebody’s cousin. I’m seventy-two. I’ve brought my receipts with me this time, and I’ve brought everybody else’s.",
+            "They went at the harvest, Pharaoh, as they’d been told to, and he left the gate mended. {other} has never been to look at it. It’s all gone to weeds. Now I hear that there’s a {other} on my page too, and that he’s somebody’s cousin. I’m seventy-two. I’ve brought my receipts with me this time, and I’ve brought everybody else’s.",
           family:
-            "I wanted to tell you that you were right, Pharaoh. My grandmother had sold it. I found it out on the road, when I opened her bundle to see if there was anything that we could eat. I’m working for Khay now, on the same fields. He’s decent enough. My son asks me why we don’t just say that it’s ours.",
+            "I wanted to tell you that you were right, Pharaoh. My grandmother had sold it. I found it out on the road, when I opened her bundle to see if there was anything that we could eat. I’m working for {other} now, on the same fields. He’s decent enough. My son asks me why we don’t just say that it’s ours.",
           father:
             "It was your father who took it from them, Pharaoh. I’ve decided that it doesn’t still count, so I’m telling you. They’d done nothing. He wanted something to give to a soldier, and he pointed, and that was where his finger went. They’re at my house. There are seven of them, and I haven’t got room, but I’m not going to say so to them.",
         },

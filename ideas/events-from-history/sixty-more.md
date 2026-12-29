@@ -1,6 +1,6 @@
 # Sixty more events from ancient writings
 
-**Status:** proposed. None of the 60 has been reviewed yet. 12 are written in full, in `src/text/from-writings.js` and `src/text/trials-from-writings.js`.
+**Status:** proposed. None of the 60 has been reviewed yet. 18 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
 
 These are numbers 64 to 123, and none repeats the first 63 or a scene that’s already in the game: 16 for sailing, 20 for time in cities, and 24 for court and its trials. Each one begins from something really written in or about ancient Egypt. **Written** says what the document tells. **In the game** and **Months later** are made up. For 46 of them we checked the passage in a translation. For the other 14 we only had a description of the document, and the source line says so. The same data is in `events.json`.
 
@@ -226,7 +226,7 @@ During a stay in a city.
 
 ### 85. Everybody’s reason
 
-**Written:** Somebody kept a list of the workmen who stayed away, day by day, with the reason for each beside the name.
+_Written in full._ **Written:** Somebody kept a list of the workmen who stayed away, day by day, with the reason for each beside the name.
 
 **In the game:** The leader of the work wants half of the men punished, and shows you the list. The same excuse is there eleven times in one week. If you ask around, it’s true, and it’s the first sign of a sickness.
 
@@ -256,7 +256,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 88. His heart has gone to Memphis
 
-**Written:** A scribe in the wrong town wrote that his heart had slipped away without him and sailed to Memphis, and that he sat waiting for news of it and couldn’t do his work.
+_Written in full._ **Written:** A scribe in the wrong town wrote that his heart had slipped away without him and sailed to Memphis, and that he sat waiting for news of it and couldn’t do his work.
 
 **In the game:** A very good official can’t work, sleep or follow a sentence. He’s homesick. The city needs him. The person he misses may not be missing him.
 
@@ -286,7 +286,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 91. Two funerals in one morning
 
-**Written:** A prince saw a rich man carried out with great crying, and a poor man wrapped in a mat with nobody behind him. His son told him that he’d rather have the poor man’s place in the next world.
+_Written in full._ **Written:** A prince saw a rich man carried out with great crying, and a poor man wrapped in a mat with nobody behind him. His son told him that he’d rather have the poor man’s place in the next world.
 
 **In the game:** Two funerals reach the ferry together. You can walk behind one. The rich man’s family is watching, and the poor man may have been the better of the two, or a thief.
 
@@ -296,7 +296,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 92. The empty jars
 
-**Written:** The keepers of the sacred ibises had been cheating for years. Somebody complained, and six men were locked up.
+_Written in full._ **Written:** The keepers of the sacred ibises had been cheating for years. Somebody complained, and six men were locked up.
 
 **In the game:** Pilgrims pay for a wrapped bird to give to the god. One woman has opened hers, and there’s nothing in it but reeds and a feather. The priest says that the god counts the prayer and not the bird.
 
@@ -306,7 +306,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 93. The club that fined its own
 
-**Written:** A village club wrote down its rules: fines for insulting each other, days for drinking together, help when somebody died, and nobody to eat with a man who’d been put out.
+_Written in full._ **Written:** A village club wrote down its rules: fines for insulting each other, days for drinking together, help when somebody died, and nobody to eat with a man who’d been put out.
 
 **In the game:** A man asks you to make his club take him back. Nobody has spoken to him for a year. He says that it was over a joke. They say, all together, that it wasn’t.
 
@@ -366,7 +366,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 99. Six days for a new shirt
 
-**Written:** An officer in charge of quarry workers complained to the vizier. His men had been called to the capital to be given clothes, and had been kept waiting six days for something that takes one. The letter was found torn in two.
+_Written in full._ **Written:** An officer in charge of quarry workers complained to the vizier. His men had been called to the capital to be given clothes, and had been kept waiting six days for something that takes one. The letter was found torn in two.
 
 **In the game:** Two hundred men are sitting outside the leader’s house, waiting for the clothes that you promised them. The linen is there, or it was sold, or nobody dares to begin before the leader has made his speech. Their officer has written to you, very rudely, and he’s right.
 
@@ -416,7 +416,7 @@ _Written in full._ **Written:** Mose’s family fought over the same land for ge
 
 **Months later:** The page that was taken out has been found in use as a wrapping.
 
-**Source:** [The case of Mose](<https://en.wikipedia.org/wiki/Mose_(scribe)>), about 1260 BC. Carved in his tomb at Saqqara. Passage: the account in the tomb. Wikipedia summary. Page or article that describes it.
+**Source:** [The case of Mose](https://en.wikipedia.org/wiki/Mose_(scribe)), about 1260 BC. Carved in his tomb at Saqqara. Passage: the account in the tomb. Wikipedia summary. Page or article that describes it.
 
 ### 104. Three who’ll swear
 
