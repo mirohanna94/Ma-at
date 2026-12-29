@@ -116,7 +116,11 @@ function courtGossip(who, about) {
   };
 }
 
-export function visit(who) {
+// An `evening` with somebody at home (src/evening/visits.js) takes no month, and brings nothing to court.
+export function visit(who, { evening } = {}) {
+  if (evening) {
+    return talkWith(who, evening);
+  }
   if (monthsLeft() <= 0 || state.seen[who] || (who.startsWith("kid") && !state.kids[+who.slice(3)])) {
     return null;
   }
@@ -128,6 +132,10 @@ export function visit(who) {
   mattersPassMonth();
   monthAtCourt();
   state.seen[who] = 1;
+  return talkWith(who);
+}
+
+function talkWith(who, evening) {
   const official = COURT[who] || {};
   if (official.f) {
     const faction = state.fac[official.f];
@@ -138,7 +146,12 @@ export function visit(who) {
     }
   }
   if (who.startsWith("kid")) {
-    return talkWithChild(+who.slice(3));
+    const seen = { ...state.seen };
+    const talk = talkWithChild(+who.slice(3));
+    if (evening) {
+      state.seen = seen; // they can still come to court
+    }
+    return talk;
   }
   if (who === "doctor") {
     const checkUp = visitDoctor();
@@ -646,7 +659,7 @@ export function visit(who) {
   }
   if (who === "queen" && !state.king.f) {
     const family = answer.opts.filter((option) => !/should fear/.test(option.t)); // she says that by herself
-    return atHerDoor({ mood: answer.mood, text: answer.text }, family);
+    return atHerDoor({ mood: answer.mood, text: answer.text }, family, evening);
   }
   if (who === "vizier") {
     answer.text =
