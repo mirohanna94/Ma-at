@@ -87,7 +87,7 @@ export function animateBuildingSite(time) {
   if (now.month === 4) {
     put("paintPots", x + 0.75, z + 1.55);
     put("ladder", x + 0.2, z + 1.32, { tilt: -0.25 });
-    put("mudHeap", x - 2.2, z + 0.5, { size: 1.5 * (1 - cleared * 0.7) });
+    put("mudHeap", x - 2.2, z + 0.5, { size: 1.5 * Math.min(1, cleared * 4) * (1 - cleared * 0.7) });
   }
   if (!crowd) {
     return;
