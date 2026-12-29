@@ -1,5 +1,5 @@
-// What people do for themselves at one time of the year. In the flood there's no work in the fields: they wrestle, and
-// boatmen push each other into the water. After the sowing, children keep the birds off the seed. At the harvest there is
+// What people do for themselves at one time of the year. In the flood there's no work in the fields: they wrestle
+// (wrestling.js), and boatmen push each other into the water (boat-fight.js). After the sowing, children keep the birds off the seed. At the harvest there is
 // music and dancing for Renenutet, the snake goddess who gave the corn.
 import { groundHeight } from "../art/ground.js";
 import { cityModels } from "../art/city-models.js";
@@ -7,94 +7,23 @@ import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { BANK_SPOTS, PLOTS } from "../map/river-life-spots.js";
+import { PLOTS } from "../map/river-life-spots.js";
 import { fieldEdge } from "../map/river-shape.js";
-import { childLook, manLook, townLook, womanLook, workerLook } from "../movement/looks.js";
+import { childLook, manLook, womanLook } from "../movement/looks.js";
 import { workAt } from "../movement/river-clock.js";
-import {
-  drawAtWork,
-  drawWalking,
-  goBetween,
-  peopleShow,
-  standingHeight,
-  waterTop,
-} from "../movement/river-people.js";
+import { drawAtWork, drawWalking, goBetween, peopleShow, standingHeight } from "../movement/river-people.js";
+import { animateBoatFight } from "./boat-fight.js";
 import { placeFor } from "./places.js";
+import { animateWrestling } from "./wrestling.js";
 
 const TAU = Math.PI * 2;
 const [FLOOD, SOWING] = [0, 1];
-const SQUARE = { halfWide: 1.12, halfDeep: 0.85 }; // the open ground for games and dancing
 
-// ---- The flood ----
-
-function wrestling(index, time, number, keptClear) {
+const SQUARE = { halfWide: 1.12, halfDeep: 0.85 };
+// The open ground for games and dancing.
+function squareOf(index, keptClear) {
   const { x, z } = cityModels[index];
-  const place = placeFor("square", index, [SQUARE], { x: x - 3, z: z + 3 }, keptClear);
-  if (!place) {
-    return;
-  }
-  putThing("wrestlingRing", place.x, standingHeight(place.x, place.z) - 0.025, place.z);
-  // They push each other round and round.
-  const round = time * 0.22 + Math.sin(time * 0.4) * 0.5;
-  const shove = Math.sin(time * 1.8 * 0.33) * 0.05;
-  for (const [i, end] of [-1, 1].entries()) {
-    drawAtWork(
-      place.x + Math.sin(round) * (end * 0.215 + shove),
-      place.z + Math.cos(round) * (end * 0.215 + shove),
-      round + (end > 0 ? Math.PI : 0),
-      "wrestle",
-      number + i,
-      time * 3 + (i * Math.PI) / 0.6,
-      { look: workerLook(number + i), still: true },
-    );
-  }
-  const jobs = ["clap", "laugh", "waveBoth", "clap", "watch", "clap", "laugh"];
-  jobs.forEach((job, i) => {
-    // Nobody stands in front, so that everybody can see it.
-    const angle = Math.PI * (0.62 + (i / (jobs.length - 1)) * 1.76) - Math.PI / 2;
-    const child = i % 3 === 2;
-    const [px, pz] = [place.x + Math.cos(angle) * 0.92, place.z + Math.sin(angle) * 0.74];
-    drawAtWork(px, pz, Math.atan2(place.x - px, place.z - pz), job, number + 3 + i, time * 3 + i * 1.3, {
-      child,
-      look: child ? childLook(number + 3 + i) : townLook(number + 3 + i),
-    });
-  });
-}
-
-// Two reed boats over the flooded fields. One man holds each of them with a pole, and the other thrusts.
-// Clear of the dock, and of the fishermen, who drift up and down beside their own place on the bank.
-const JOUST_AT = [-3.3, 3.9, -4.4, 5, -5.5, 6.1];
-const freeWater = (x, side) =>
-  !BANK_SPOTS.some((spot) => spot.side === side && Math.abs(spot.x + 0.9 - x) < 2.5);
-const JOUST = 0.62; // boats, from the middle to each of them
-function jousting(index, time, number) {
-  const { x, z } = cityModels[index];
-  const side = z > riverZ(x) ? 1 : -1;
-  const middle = JOUST_AT.map((along) => x + along).find((along) => freeWater(along, side));
-  if (middle === undefined) {
-    return;
-  }
-  const away = fieldEdge(middle) - 0.75;
-  const top = waterTop();
-  const near = Math.sin(time * 0.33) * 0.07;
-  for (const [i, end] of [-1, 1].entries()) {
-    const boatX = middle + end * (JOUST + 0.28 + near);
-    const boatZ = riverZ(boatX) + side * away + end * 0.05;
-    const rock = Math.sin(time * 1.9 + i * 2) * 0.05;
-    putThing("canoe", boatX, top + 0.045, boatZ, Math.PI / 2, 0.8, 0, rock);
-    const turn = end > 0 ? -Math.PI / 2 : Math.PI / 2;
-    const own = time * 2.1 + i * Math.PI;
-    drawAtWork(boatX - end * 0.2, boatZ, turn, "joust", number + i, own, {
-      y: top + 0.09,
-      look: workerLook(number + i),
-      still: true,
-    });
-    drawAtWork(boatX + end * 0.26, boatZ, turn, "punt", number + 2 + i, time * 2 + i, {
-      y: top + 0.09,
-      look: workerLook(number + 2 + i),
-      still: true,
-    });
-  }
+  return placeFor("square", index, [SQUARE], { x: x - 3, z: z + 3 }, keptClear);
 }
 
 // ---- The sowing ----
@@ -170,8 +99,7 @@ function scaringBirds(index, time, number) {
 // ---- The harvest ----
 
 function harvestFeast(index, time, number, keptClear, month) {
-  const { x, z } = cityModels[index];
-  const place = placeFor("square", index, [SQUARE], { x: x - 3, z: z + 3 }, keptClear);
+  const place = squareOf(index, keptClear);
   if (!place) {
     return;
   }
@@ -217,9 +145,12 @@ export function animateSeason(index, time, number, keptClear) {
   const { x } = cityModels[index];
   const { season, month } = workAt(x);
   if (season === FLOOD) {
-    wrestling(index, time, number, keptClear);
+    const place = squareOf(index, keptClear);
+    if (place) {
+      animateWrestling(place, index, time, number);
+    }
     if (peopleShow(x, 7)) {
-      jousting(index, time, number + 20);
+      animateBoatFight(index, time, number + 20);
     }
   } else if (season === SOWING) {
     scaringBirds(index, time, number);

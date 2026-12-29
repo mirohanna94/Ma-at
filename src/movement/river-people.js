@@ -1,4 +1,5 @@
 // Draws the people who live along the river. They stop and look when the royal barge goes by.
+import { Vector3 } from "three";
 import { dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { stamp } from "../art/shapes.js";
@@ -35,11 +36,19 @@ export function standingHeight(x, z) {
 // The top of the water, on the river and over the flooded fields.
 export const waterTop = () => (state.season === 0 ? Math.max(-0.1, floodWater.position.y + 0.02) : -0.1);
 
-function draw(x, y, z, turn, pose, number, child, look) {
+// Somebody who falls leans forwards (`tilt`) or to one side (`roll`), round their feet, or round their hips if `hips` says
+// how high those are.
+const fromFeetToHips = new Vector3();
+function draw(x, y, z, turn, pose, number, child, look, { tilt = 0, roll = 0, hips } = {}) {
   stamp.position.set(x, y, z);
-  stamp.rotation.set(0, turn, 0);
+  stamp.rotation.set(tilt, turn, roll, "YXZ");
   stamp.scale.setScalar((child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1));
+  if (hips !== undefined) {
+    fromFeetToHips.copy(pose.hip).multiply(stamp.scale).applyQuaternion(stamp.quaternion);
+    stamp.position.set(x, hips, z).sub(fromFeetToHips);
+  }
   stamp.updateMatrix();
+  stamp.rotation.set(0, 0, 0, "XYZ"); // as everybody else expects it
   drawPerson(stamp.matrix, pose, look, child ? CHILD_HEAD : 1);
 }
 
@@ -70,7 +79,7 @@ function easedPose(person, job, beat) {
 
 // Somebody who works, sits or stands in one place. `beat` is where they are in the movement of their work, and `of` is what
 // flies up when their tool lands, if it isn't the usual thing (src/movement/strokes.js). Somebody `still` has no eyes for the
-// royal barge. Somebody who `eases` changes from one job to another before your eyes.
+// royal barge. Somebody who `eases` changes from one job to another before your eyes. `falling` is for draw().
 export function drawAtWork(
   x,
   z,
@@ -85,6 +94,7 @@ export function drawAtWork(
     look = lookAtWork(job, number, child),
     still = false,
     eases = false,
+    falling,
   } = {},
 ) {
   if (!roomForMore()) {
@@ -110,7 +120,7 @@ export function drawAtWork(
   } else {
     drawStroke(job, beat, x, y, z, turn, SIZE, of);
   }
-  draw(x, y, z, facing, pose, number, child, look);
+  draw(x, y, z, facing, pose, number, child, look, falling);
 }
 
 // Somebody who has walked this far, and whose feet should keep time with the ground.

@@ -178,6 +178,19 @@ const toolShapes = {
   winnowFan: box(0.07, 0.17, 0.02, "#8d6236", 0, 0.02, 0),
   // What people eat, drink and play with (src/daily-life/).
   loaf: ball(0.034, 0.026, 0.026, "#c98d4a", 0, 0.004, 0, 8, 6),
+  soldFish: mergeGeometries([
+    ball(0.055, 0.022, 0.012, "#b9c7cc", 0, 0.004, 0, 10, 6),
+    box(0.02, 0.036, 0.004, "#93a5ac", 0.062, -0.014, 0),
+  ]),
+  foldedCloth: box(0.1, 0.03, 0.075, "#f3ead2", 0, -0.008, 0),
+  bunchOfOnions: mergeGeometries([
+    cylinder(0.012, 0.022, 0.12, "#6f9a48", 0, 0.01, 0, 7),
+    ball(0.02, 0.018, 0.02, "#efe6cf", 0, -0.004, 0, 8, 6),
+  ]),
+  palmFan: mergeGeometries([
+    cylinder(0.005, 0.005, 0.16, "#8a6238", 0, -0.02, 0, 5),
+    box(0.1, 0.12, 0.004, "#b8a24e", 0, 0.12, 0),
+  ]),
   cup: mergeGeometries([
     cylinder(0.016, 0.027, 0.045, "#b8623c", 0, -0.02, 0, 9),
     cylinder(0.022, 0.022, 0.003, "#d9a650", 0, 0.021, 0, 9),

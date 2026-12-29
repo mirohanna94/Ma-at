@@ -35,6 +35,14 @@ const onion = (x, z, turn) =>
   placeShape(cylinder(0.011, 0.004, 0.13, "#6f9a48", 0, 0, 0, 5), x, 0.022, z, Math.PI / 2, 0, turn);
 
 export const DAILY_LIFE_MODELS = {
+  // A pole that lies in a boat, along x.
+  restingPole: {
+    parts: () => [
+      placeShape(cylinder(0.01, 0.01, 1.05, "#c9a266", 0, -0.525, 0, 6), 0, 0.01, 0, 0, 0, Math.PI / 2),
+    ],
+  },
+  splashDrop: { parts: () => [ball(0.022, "#dff0ec")], flat: true },
+  dustPuff: { parts: () => [ball(0.06, "#e2c48c", 0, 0, 0, 1, 0.5)], flat: true },
   breadOnMat: {
     parts: () => [
       ...mat(0.36, 0.3, RED),

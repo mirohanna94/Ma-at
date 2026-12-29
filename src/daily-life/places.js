@@ -34,11 +34,12 @@ const FOR_BEING_SEEN = 2.5;
 // The trees on the side of the viewer would cover it.
 const FOR_EACH_TREE = 3;
 const isTree = ({ kind }) => /^(palm|acacia)/.test(kind);
-const treesNear = (x, z) =>
+export const treesNear = (x, z) =>
   [...wildThings, ...standingMarks()].filter(
     (tree) => isTree(tree) && Math.abs(tree.x - x) < 12 && Math.abs(tree.z - z) < 9,
   );
-const treesBefore = ({ x, z, halfWide, halfDeep }, trees) =>
+// Trees between a place and whoever looks at it from the south.
+export const treesBefore = ({ x, z, halfWide, halfDeep }, trees) =>
   trees.filter(
     (tree) => Math.abs(tree.x - x) < halfWide + 0.45 && tree.z > z - halfDeep && tree.z < z + halfDeep + 1.5,
   ).length;
