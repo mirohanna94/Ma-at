@@ -77,6 +77,10 @@ quiver, set it on the string, draw to the cheek, hold and let go. The bow bends 
   how fast he goes. Every man slid along while standing. Still pictures didn't show it. Look at movement as a row of pictures
   0.05 seconds apart, and measure it: how much of the time a moving man is not running (now 1%), and how far the foot that stands
   slides (4.4 m/s in the second draft, 1.4 in the first, 0.4 now that the foot is held where it was put).
+- The legs stood still again on 2026-12-29 ("bro their legs dont move in the raid"), for another reason. While the page waits for its
+  button, time stands still, and a man's speed was worked out by dividing by that zero. It stayed broken for everybody who was
+  there before the button was pressed. The tools start a battle without the waiting screen, so all of them missed it.
+  `play-live.cjs` presses the button like a person and checks everybody's speed. Run it before every update of the page.
 - An arm looks weak when its hand is told where to be in the world. The shield hand is now told where to be before his own chest,
   with the elbow down, so the shield moves with the man.
 - There is no recording of an archer, so a shot is made from beats (`SHOT` in `archer.js`). What makes it look strong is the

@@ -219,5 +219,5 @@ export function raid(set, seed, tell, F, plan_ = null) {
     const lost = b.men.length && [...b.men].filter((m) => m.side === OURS && m.fall && !m.down && m.role !== "town").length, start = ours + bows;
     return { won: w.won, waited: !!w.waiting, lost: Math.max(lost, b.lost[OURS] - w.townDead), start, killed: b.lost[THEIRS], total, grain: w.grain, deserted: w.deserted, stolen: w.stolen || 0, broke: w.broke || 0, stayed: w.stayed || 0, prisoners: w.prisoners, chief: w.chiefDown ? (w.chief.slainBy || "ours") : "", general: !!w.generalDown, none, wild: !!w.wild, chased: !!w.chasing, town: w.townDead, gold: w.gold, choices: w.choices };
   }
-  const step = b.step; b.step = (dt) => { b.step1 = dt; step(dt); }; return w;
+  const step = b.step; b.step = (dt) => { if (!(dt > 0)) return; b.step1 = dt; step(dt); }; return w;
 }

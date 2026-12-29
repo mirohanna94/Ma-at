@@ -91,7 +91,7 @@ function world(dt) {
   slow += (slowGoal - slow) * Math.min(1, dt * 3.5); const step = Math.min(dt, 0.05) * slow; now += step; shared.uTime.value = now;
   while (late.length && late[0][0] < now) late.shift()[1]();
   if (war) {
-    const n = step > 1 / 45 ? 2 : 1; for (let k = 0; k < n; k++) war.b.step(step / n);
+    const n = step > 1 / 45 ? 2 : 1; if (step > 0) for (let k = 0; k < n; k++) war.b.step(step / n); // while it waits for the button, time stands still
     // the feet of running men raise the dust that hangs over the road
     dusty += step; if (dusty > 0.05) { dusty = 0; const M = war.b.men; for (let k = 0; k < 16; k++) { const m = M[Math.floor(Math.random() * M.length)]; if (!m || m.gone || m.fall || m.within) continue; if (m.speed > 2.2) puff("dust", m.x + any(-0.3, 0.3), m.y + 0.12, m.z + any(-0.3, 0.3), m.vx * 0.14, any(0.15, 0.55), m.vz * 0.14, any(0.35, 0.8), any(2.2, 5.5), 0.26); else if (m.fight && Math.random() < 0.3) puff("dust", m.x, m.y + 0.08, m.z, any(-0.4, 0.4), any(0.05, 0.3), any(-0.4, 0.4), 0.3, any(1, 2.4), 0.24); }
       for (const m of M) if (m.weapon === "torch" && !m.gone && !m.fall && m.lastAxis && Math.random() < 0.8) { tip(m); puff("fire", T[0], T[1], T[2], m.vx * 0.5, any(0.7, 1.4), m.vz * 0.5, any(0.1, 0.17), any(0.25, 0.5), 0.9); }
@@ -119,7 +119,7 @@ function frame(dt) {
 const SET = { guard: "many", nature: "", smiths: "yes", wall: "", general: "careful" };
 for (const f of document.querySelectorAll("fieldset")) f.onclick = (e) => { const v = e.target.dataset.v; if (v === undefined) return; SET[f.dataset.set] = v; for (const b of f.querySelectorAll("button")) b.setAttribute("aria-pressed", b === e.target); if (f.dataset.set === "guard") for (const k of ["nature", "smiths", "general"]) $("f-" + k).hidden = v === "none"; if (f.dataset.set === "wall") wall.visible = !!v; if (!playing) ready(); };
 let seed = still ? +(params.get("seed") || 1) : Math.floor(Math.random() * 1e9);
-function ready() { clearDropped(); clearEffects(); late.length = 0; wall.visible = !!SET.wall; war = raid({ ...SET, smiths: !!SET.smiths, wall: !!SET.wall }, seed, { height: ground, happen, ask, end, waiting: () => !!asked }, FIELD, plan); for (const k in told) delete told[k]; $("word").classList.remove("on"); director = directorFor(war, { ground, phone, random: still ? chance(seed + 5) : Math.random }); hour = 17.0 + (seed % 7) * 0.06; light(hour); }
+function ready() { clearDropped(); clearEffects(); late.length = 0; wall.visible = !!SET.wall; war = raid({ ...SET, smiths: !!SET.smiths, wall: !!SET.wall }, seed, { height: ground, happen, ask, end, waiting: () => !!asked }, FIELD, plan); for (const k in told) delete told[k]; $("word").classList.remove("on"); director = directorFor(war, { ground, phone, random: still ? chance(seed + 5) : Math.random }); war.b.step(1 / 60); hour = 17.0 + (seed % 7) * 0.06; light(hour); }
 let hour = 17.2;
 function begin() { startSound(); playing = true; $("start").hidden = true; $("end").hidden = true; $("corner").hidden = false; play("horn"); director.begin(); }
 $("go").onclick = begin; $("again").onclick = () => { document.body.classList.remove("seen"); setTimeout(() => { seed = Math.floor(Math.random() * 1e9); playing = false; $("end").hidden = true; $("start").hidden = false; $("corner").hidden = true; ready(); document.body.classList.add("seen"); }, still ? 0 : 1100); };
