@@ -1,20 +1,84 @@
-// The palace and its quay.
+// The palace: a gate with two towers, an open court with columns on both sides, and at the back of it the great wall where
+// everybody at court is carved (see court-wall.js). The camera flies in through the gate, so nothing may stand in the way.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { CEDAR, column, cornice, GOLD, mast, sloping } from "./city-parts.js";
+import { buildCourtWall } from "./court-wall.js";
+import { BLUE, RED, SANDSTONE } from "./palette.js";
 import { addMesh, box, builtMaterial } from "./shapes.js";
-import { columnHall, pylon } from "./temple-parts.js";
-import { PALACE_QUAY_X, riverZ, stretchX } from "../map/geography.js";
+import { aged } from "./worn.js";
+import { PALACE_QUAY_X, riverZ } from "../map/geography.js";
+import { COURT, FLOOR, GATE, PALACE_SPOT } from "../map/palace-spot.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 
-const palaceX = stretchX(-16.6);
-export const PALACE_SPOT = { x: palaceX, z: riverZ(palaceX) - 6.2 };
+const STONE = "#ecd2a0";
+const PALE = "#e0c592";
+const TOWER = { x: 0.99, width: 1.32, height: 1.85, depth: GATE.depth, lean: 0.09 };
+
+function gate() {
+  const front = TOWER.depth / 2;
+  const tower = (side) => [
+    sloping(TOWER.width, TOWER.height, TOWER.depth, TOWER.lean, STONE, side * TOWER.x, 0, 0),
+    ...cornice(
+      TOWER.width - TOWER.lean * 2,
+      TOWER.depth - TOWER.lean * 2,
+      PALE,
+      side * TOWER.x,
+      TOWER.height,
+      0,
+      0.11,
+    ),
+    box(0.09, 1.45, 0.05, RED, side * TOWER.x - 0.27, 0.12, front - 0.02),
+    box(0.09, 1.45, 0.05, BLUE, side * TOWER.x + 0.27, 0.12, front - 0.02),
+    ...mast(side * 1.52, front + 0.12, 2.5, side > 0 ? BLUE : RED),
+    // The doors stand open against the sides of the gate.
+    box(0.035, GATE.height - 0.05, 0.4, CEDAR, side * GATE.halfWidth, 0.02, -front - 0.18),
+    box(0.04, 0.03, 0.4, GOLD, side * GATE.halfWidth, 0.3, -front - 0.18),
+    box(0.04, 0.03, 0.4, GOLD, side * GATE.halfWidth, 0.85, -front - 0.18),
+  ];
+  return [
+    ...tower(-1),
+    ...tower(1),
+    box(0.95, 0.24, TOWER.depth * 0.72, "#e2c38c", 0, GATE.height, 0),
+    ...cornice(0.8, TOWER.depth * 0.72, PALE, 0, GATE.height + 0.24, 0, 0.07),
+    box(0.3, 0.035, 0.02, BLUE, 0, GATE.height + 0.11, TOWER.depth * 0.36),
+    box(0.075, 0.075, 0.03, GOLD, 0, GATE.height + 0.09, TOWER.depth * 0.36),
+  ];
+}
+
+function court() {
+  const { back, halfWidth, open, wallHeight } = COURT;
+  const front = -TOWER.depth / 2;
+  const deep = front - back;
+  const middle = (front + back) / 2;
+  const aisle = halfWidth - open;
+  const parts = [
+    box(halfWidth * 2, 0.03, deep, "#dcc08e", 0, -0.02, middle),
+    // The great wall itself is thick, and its painted face is drawn by court-wall.js.
+    box(halfWidth * 2 + 0.16, wallHeight, 0.26, STONE, 0, 0, back - 0.14),
+    ...cornice(halfWidth * 2 + 0.16, 0.26, PALE, 0, wallHeight, back - 0.14, 0.09),
+  ];
+  for (const side of [-1, 1]) {
+    const inner = side * (open + 0.09);
+    const over = side * (open + aisle / 2);
+    parts.push(
+      box(0.16, wallHeight, deep, STONE, side * halfWidth, 0, middle),
+      box(0.17, 0.11, deep, PALE, inner, 0.96, middle),
+      box(0.175, 0.03, deep, BLUE, inner, 0.985, middle),
+      box(aisle, 0.06, deep, SANDSTONE, over, 1.07, middle),
+      box(0.45, wallHeight * 0.98, 0.16, STONE, side * (halfWidth - 0.2), 0, front - 0.06),
+    );
+    for (let i = 0; i < 5; i++) {
+      parts.push(...column(inner, 0, back + 0.2 + i * 0.5, 0.96, 0.066));
+    }
+  }
+  return parts;
+}
 
 export function buildPalace() {
   const { x, z } = PALACE_SPOT;
-  addMesh(columnHall(6, 1.9), builtMaterial, x, 0.05, z - 1.4);
-  addMesh(pylon(0.95), builtMaterial, x, 0.05, z);
-  addMesh(box(4.6, 0.5, 0.14, "#dcbb84"), builtMaterial, x, 0.05, z - 2.7);
-  addMesh(box(0.14, 0.5, 2.8, "#dcbb84"), builtMaterial, x - 2.3, 0.05, z - 1.3);
-  addMesh(box(0.14, 0.5, 2.8, "#dcbb84"), builtMaterial, x + 2.3, 0.05, z - 1.3);
+  // Built dead straight, because crooked pieces leave cracks that show from close by.
+  addMesh(aged(mergeGeometries([...gate(), ...court()]), { much: 0 }), builtMaterial, x, FLOOR, z);
+  buildCourtWall();
 }
 
 export function buildPalaceQuay() {

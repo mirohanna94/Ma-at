@@ -1,6 +1,7 @@
 // Moving, turning and zooming the view.
 import { camera, renderer, stage, sunLight } from "../art/stage.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
+import { advanceFlight, atTheWall, flight, flyTo, viewFromFlight } from "./court-flight.js";
 import { PALACE_X, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 
 export const view = {
@@ -28,6 +29,9 @@ function resizeScene() {
 }
 
 export function panView(right, down) {
+  if (atTheWall()) {
+    return;
+  }
   const span = (viewGoal.d * 2 * Math.tan((14 * Math.PI) / 180)) / screenHeight;
   const cosTurn = Math.cos(viewGoal.az);
   const sinTurn = Math.sin(viewGoal.az);
@@ -45,6 +49,9 @@ export function panView(right, down) {
 }
 
 export function turnView(around, tilt = 0) {
+  if (atTheWall()) {
+    return;
+  }
   viewGoal.az += around;
   viewGoal.el = clamp(viewGoal.el + tilt, 0.34, 1.32);
 }
@@ -70,6 +77,9 @@ function farZoomStart() {
 }
 
 export function zoomView(factor) {
+  if (atTheWall()) {
+    return;
+  }
   const startZoom = viewGoal.d;
   const limit = farthestZoom();
   viewGoal.d = clamp(viewGoal.d * factor, 13, limit);
@@ -128,20 +138,47 @@ export function farness() {
 // How far along the river from the middle of the view people and animals are drawn. From high up, all of the way.
 export const reachOfView = () => view.d * lerp(0.42, 0.62, clamp((view.d - 40) / 20, 0, 1));
 
-export function moveCamera(seconds) {
-  const ease = 1 - Math.exp(-seconds * 6);
-  for (const key in view) {
-    view[key] = lerp(view[key], viewGoal[key], ease);
+const FARTHEST_NEAR = 2; // nothing on the map ever comes closer than this
+const SHARPER = 0.6; // how much smaller the patch of land with shadows gets on the way to the court
+
+// The gate of the palace passes close by, so the camera has to see things that are nearer than on the map.
+function seeFrom(nearest) {
+  if (Math.abs(camera.near - nearest) > 0.001) {
+    camera.near = nearest;
+    camera.updateProjectionMatrix();
   }
+}
+
+// Both finish once the camera is there.
+export function flyToCourt() {
+  if (!flight.at) {
+    Object.assign(viewGoal, view); // it leaves from what you see, even if the view was still gliding
+  }
+  return flyTo(1, viewGoal);
+}
+
+export const flyBack = () => flyTo(0, viewGoal);
+
+export function moveCamera(seconds) {
+  let lift = 0;
+  if (advanceFlight(seconds)) {
+    lift = viewFromFlight(view, viewGoal);
+  } else {
+    const ease = 1 - Math.exp(-seconds * 6);
+    for (const key in view) {
+      view[key] = lerp(view[key], viewGoal[key], ease);
+    }
+  }
+  seeFrom(flight.at ? clamp((view.d - 3) * 0.12, 0.05, FARTHEST_NEAR) : FARTHEST_NEAR);
   const lookZ = riverZ(view.x) * 0.6 + view.z;
   const flat = Math.cos(view.el) * view.d;
   camera.position.set(
     -view.x + Math.sin(view.az) * flat,
-    Math.sin(view.el) * view.d,
+    lift + Math.sin(view.el) * view.d,
     lookZ + Math.cos(view.az) * flat,
   );
-  camera.lookAt(-view.x, 0, lookZ);
-  const zoomScale = Math.max(1, view.d / 40);
+  camera.lookAt(-view.x, lift, lookZ);
+  const zoomScale = Math.max(1 - SHARPER * flight.at, view.d / 40);
   stage.fog.near = view.d * 1.3 + 14;
   stage.fog.far = view.d * 2.6 + 60;
   sunLight.position.set(-view.x - 13 * zoomScale, 20 * zoomScale, lookZ + 9 * zoomScale);

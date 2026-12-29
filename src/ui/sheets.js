@@ -1,17 +1,23 @@
 // Opening and closing the side sheets.
 import { byId } from "../lib/dom.js";
 import { zoomView } from "../movement/camera.js";
+import { atTheWall } from "../movement/court-flight.js";
 import { letOrdersStand } from "../rules/changed-orders.js";
 import { state } from "../rules/state.js";
 import { fitWorkers } from "../rules/work.js";
 import { sound } from "../sound/music.js";
+import { flyIn, flyOut, leavePage, setUpFlight, straighten } from "./court-visit.js";
 import { refreshHud } from "./hud.js";
 import { busy } from "./session.js";
 import { readyCourt } from "./wall-picture.js";
 
 let openSheetName = null;
 
+// Without a name, closes whatever is open. From the court, that sends the camera back to the Nile.
 export function openSheet(name) {
+  if (openSheetName === "court" && name !== "court") {
+    leavePage();
+  }
   byId("mpop").hidden = true;
   byId("info").hidden = true;
   letOrdersStand(); // whoever leaves without saying so be it hasn't changed anything
@@ -22,7 +28,10 @@ export function openSheet(name) {
   byId("hud").classList.toggle("sheeted", !!name);
   if (name) {
     byId(name).scrollTop = 0;
+  } else if (atTheWall()) {
+    return flyOut();
   }
+  return Promise.resolve();
 }
 
 let waiting = false;
@@ -33,32 +42,54 @@ export async function openCourt() {
   }
   sound.start();
   sound.sfx("page");
-  // The wall opens whole, with everybody already on it.
+  // The camera sets off once everybody can be drawn on the wall.
   waiting = true;
   await readyCourt();
   waiting = false;
   if (!busy && !openSheetName) {
-    openSheet("court");
-    refreshHud();
+    await goToCourt();
   }
 }
 
+// The flight itself, also for somebody who has just come home by boat. Says whether you got there.
+export function goToCourt() {
+  openSheet("court");
+  refreshHud();
+  return flyIn();
+}
+
+const leaveSheet = () => {
+  sound.sfx("page");
+  if (openSheetName === "work") {
+    fitWorkers();
+  }
+  openSheet(null);
+  refreshHud();
+};
+
+// Nothing lies over the wall, and nobody is talking.
+const facingTheWall = () =>
+  openSheetName === "court" && !busy && ["palace", "mpop", "book", "sebayt"].every((id) => byId(id).hidden);
+
 export function setUpSheets() {
   for (const button of document.querySelectorAll(".sheet .x")) {
-    button.onclick = () => {
-      sound.sfx("page");
-      if (openSheetName === "work") {
-        fitWorkers();
-      }
-      openSheet(null);
-      refreshHud();
-    };
+    button.onclick = leaveSheet;
   }
   byId("s2").onclick = openCourt;
+  setUpFlight();
+  // Backing out works as on the map: zoom out, or press Escape.
+  addEventListener("keydown", (event) => event.key === "Escape" && facingTheWall() && leaveSheet());
+  addEventListener("wheel", (event) => {
+    const page = byId("court");
+    if (event.deltaY > 20 && facingTheWall() && page.scrollHeight <= page.clientHeight + 1) {
+      leaveSheet();
+    }
+  });
   // Turning the phone changes how many people fit in a row.
   addEventListener("resize", () => {
     if (openSheetName === "court") {
       refreshHud();
+      straighten();
     }
   });
   byId("s3").onclick = () => {

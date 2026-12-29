@@ -20,15 +20,16 @@ import { CITIES } from "../text/cities.js";
 import { inWords } from "../text/childhood.js";
 import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
-import { carvedPerson, carveNames, inRegisters } from "./court-wall.js";
+import { keepWallFresh } from "./court-visit.js";
+import { carvedPerson, carveNames, carveSigns, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
 import { drag } from "./map-input.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { newsSeen, setNewsSeen } from "./news.js";
 import { courtOrder, kingLook, personFor, TITLES } from "./people.js";
-import { busy } from "./session.js";
+import { busy, setBusy } from "./session.js";
 import { fromThePalace } from "./sailing.js";
-import { openSheet } from "./sheets.js";
+import { goToCourt, openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
 
 export const YIELD_GLYPHS = {
@@ -72,6 +73,27 @@ function storeItem(thing, amount, words, low) {
   }
   box.append(paragraph, make("span", "", words));
   return box;
+}
+
+// They talk to you right there, in front of the wall, and you are still at court when they have gone. A pharaoh who is in a
+// city sails home first.
+async function seeAtCourt(who) {
+  if (state.port != null) {
+    openSheet(null);
+    await new Promise(fromThePalace);
+    await goToCourt();
+  }
+  const scene = visit(who);
+  if (!scene) {
+    setBusy(false);
+    refreshHud();
+    return;
+  }
+  await showDialog(scene);
+  if (state.childhood) {
+    openSheet(null); // his father is waiting, and says what comes next
+  }
+  runQueue();
 }
 
 export function refreshHud() {
@@ -164,13 +186,7 @@ export function refreshHud() {
           return;
         }
         sound.sfx("page");
-        openSheet(null);
-        fromThePalace(() => {
-          const before = visit(item);
-          if (before) {
-            showDialog(before).then(runQueue);
-          }
-        });
+        seeAtCourt(item);
       };
       return button;
     }),
@@ -180,6 +196,8 @@ export function refreshHud() {
   byId("night").hidden = !!away || !!state.childhood;
   byId("night").disabled = !!state.out;
   byId("walk").hidden = !canWalkThePalace();
+  carveSigns();
+  keepWallFresh();
   for (const place in WORKPLACES) {
     const placeKey = placeTags[place];
     const place2 = state.at[place] || 0;

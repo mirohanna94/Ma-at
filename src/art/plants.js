@@ -1,7 +1,15 @@
 // Palms, reeds and tufts of grass.
 import { addCopies, material, models, paintedMaterial } from "./shapes.js";
 import { TAU } from "../lib/maths.js";
-import { CITY_SPOTS, EAST_EDGE, GIZA_SHIFT, RIVER_END, riverZ, workSpot } from "../map/geography.js";
+import {
+  CITY_SPOTS,
+  EAST_EDGE,
+  GIZA_SHIFT,
+  PALACE_QUAY_X,
+  RIVER_END,
+  riverZ,
+  workSpot,
+} from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 
@@ -12,6 +20,8 @@ const KEPT_CLEAR = [
   ["canals", 3.1, 1.3],
   ["old", 2.5, 1.9],
 ];
+// The camera flies through here to the court.
+const beforeThePalace = (x, z) => Math.abs(x - PALACE_QUAY_X) < 1.3 && z < riverZ(x);
 const byAWorkplace = (x, z) =>
   KEPT_CLEAR.some(([place, long, deep]) => {
     const spot = workSpot(place);
@@ -41,6 +51,7 @@ export function plantPalmsAndReeds() {
         ([x, , z]) =>
           !(x > 9.2 && x < 14.6 && z < riverZ(x)) &&
           !byAWorkplace(x, z) &&
+          !beforeThePalace(x, z) &&
           // Room for the way down to each city's dock.
           !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
       ),
