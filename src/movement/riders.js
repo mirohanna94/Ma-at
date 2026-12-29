@@ -13,7 +13,7 @@ const NUMBERS = 9300; // the first of the numbers that tell these riders apart
 const SIZE = 1.25;
 const BACK = 0.115; // how high above the ground the pose is, so that the rider sits on the back
 const field = HERD_GROUNDS.find(({ kind }) => kind === "horses");
-const HERD = { x: field.x + 4.2, z: field.z - 0.4 };
+export const HERD = { x: field.x + 4.2, z: field.z - 0.4 };
 const SHOWN = 12; // horses in the field
 const AWAY = 4; // riders seen out on the land
 
@@ -149,6 +149,8 @@ function placeOn(way, far) {
   return [x + (back ? -1 : 1) * Math.sin(angle) * aside, z + (back ? 1 : -1) * Math.cos(angle) * aside];
 }
 
+const farOf = (duty, i, time) => time * PACE[duty] + (i % 2) * 17 - Math.floor(i / 2) * 1.1 + 200;
+
 function outRiding(time) {
   const { duty } = stable();
   for (const name of Object.keys(WAYS)) {
@@ -159,7 +161,7 @@ function outRiding(time) {
         continue;
       }
       const way = wayOf(name, i % 2);
-      const far = time * PACE[name] + (i % 2) * 17 - Math.floor(i / 2) * 1.1 + 200;
+      const far = farOf(name, i, time);
       const [x, z] = placeOn(way, far);
       if (!landShows(x)) {
         continue;
@@ -173,7 +175,11 @@ function outRiding(time) {
   }
 }
 
+let clock = 0;
+export const whereRiderIs = (duty) => placeOn(wayOf(duty, 0), farOf(duty, 0, clock));
+
 export function animateRiders(time) {
+  clock = time;
   herd(time);
   learning(time);
   outRiding(time);

@@ -6,7 +6,7 @@ import { FARM_SPOTS } from "../map/land-spots.js";
 import { CAMPS, PASTURES, YARDS } from "../map/river-life-spots.js";
 import { fieldEdge } from "../map/river-shape.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
-import { isDry } from "../map/waters.js";
+import { fayumGreen, isDry, oasisGreen } from "../map/waters.js";
 import * as wild from "../map/wild-spots.js";
 import { WOODS } from "../map/wood-spots.js";
 
@@ -15,6 +15,9 @@ const LANE = 0.7; // and across
 const LANES = 43;
 const NEAREST = 4.5; // to the fields
 const SHIFT = 2; // lanes that it can change by in one step
+
+// People live and plant there, and there are trees.
+const green = (x, z) => oasisGreen(x, z) > 0.02 || fayumGreen(x, z) > 0.02;
 
 let things = null;
 function standing() {
@@ -49,7 +52,12 @@ export function clearWay(side, from, to, away) {
   const cost = (column, lane) => {
     const [x, z] = spot(column, lane);
     const hit = close.filter((thing) => Math.hypot(thing.x - x, thing.z - z) < thing.room).length;
-    return Math.abs(NEAREST + lane * LANE - away) * 0.05 + hit * 20 + (isDry(x, z, 0.8) ? 0 : 40);
+    return (
+      Math.abs(NEAREST + lane * LANE - away) * 0.05 +
+      hit * 20 +
+      (isDry(x, z, 0.8) ? 0 : 40) +
+      (green(x, z) ? 20 : 0)
+    );
   };
   let best = Array.from({ length: LANES }, (_, lane) => cost(0, lane));
   const before = [];
@@ -84,5 +92,7 @@ const rounded = (way) =>
   });
 
 export const hits = (way) =>
-  way.filter(([x, z]) => standing().some((thing) => Math.hypot(thing.x - x, thing.z - z) < thing.room * 0.8))
-    .length;
+  way.filter(
+    ([x, z]) =>
+      green(x, z) || standing().some((thing) => Math.hypot(thing.x - x, thing.z - z) < thing.room * 0.8),
+  ).length;
