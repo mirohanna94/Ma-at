@@ -5,7 +5,7 @@ G=json.load(open('seal-strokes.json'));N=220
 cities=dict(sais='𓈤',bubastis='𓈳',memphis='𓈠',herakleopolis='𓉌',hermopolis='𓉆',abydos='𓈽',thebes='𓈹',edfu='𓈷',elephantine='𓈶')
 # The signs of the guilds, from src/guilds/text.js, and the guilds that are in the draft: now, and two years later.
 guilds=dict(scribes='𓏞',builders='𓊨',artists='𓏟',smiths='𓋊',soldiers='𓀎',boatmen='𓊞',merchants='𓍝',keepers='𓃢',physicians='𓄿',winemakers='𓋆',canalmen='𓈘',papyrusmakers='𓇅',weavers='𓋲',miners='𓈋')
-drawn=dict(memphis=['builders','smiths'],edfu=['soldiers'],abydos=['keepers'],thebes=['artists'],sais=['weavers'],hermopolis=['papyrusmakers'],bubastis=['winemakers'])
+drawn=dict(memphis=['builders','smiths'],edfu=['soldiers'],abydos=['keepers'],thebes=['artists'],sais=['weavers'],hermopolis=['papyrusmakers'],bubastis=['winemakers'],elephantine=['boatmen'])
 def emblem(ch,box,thick,top=False,guild=None):
     if guild:  # the city's own sign above, and the guild's below a line
         u=one(ch,box*.80,thick,True,-.21,.42);v=one(guilds[guild],box*.80,thick,False,.25,.44)

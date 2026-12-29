@@ -68,6 +68,7 @@ const LATER = {
   Sais: "weavers",
   Hermopolis: "papyrusmakers",
   Bubastis: "winemakers",
+  Elephantine: "boatmen",
 };
 const sum = (list) => list.reduce((all, one) => all + one, 0);
 const thing = (amount, what) =>
