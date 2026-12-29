@@ -2,17 +2,21 @@
 // cedar boat is, what the donkeys carry instead, and building another.
 import { workTime } from "./city-work-panel.js";
 import { byId, make } from "../lib/dom.js";
-import { bigBoatsCanBeBuilt } from "../guilds/benefits.js";
+import { acaciaCanBeBoats, boatmenAtWork } from "../guilds/benefits.js";
 import {
   boatOf,
   boatsKnown,
   boatReadyIn,
+  boatTakes,
+  boatToMend,
   buildBoat,
   canBuild,
+  canMendWith,
   fleet,
   freeBoats,
   goalName,
-  TO_BUILD,
+  mendBoat,
+  TO_MEND,
 } from "../rules/boats.js";
 import {
   areHired,
@@ -132,20 +136,53 @@ export function showBoats() {
   });
   const lines = [
     ...loads.filter(boatOf).map((load) => fill(BAND.sailing, { ...about(load), boat: boatOf(load).n })),
-    ...freeBoats().map((boat) => fill(BAND.waiting, { boat: boat.n })),
+    ...freeBoats().map((boat) => fill(BAND[boat.plain ? "waitingPlain" : "waiting"], { boat: boat.n })),
     ...(fleet().boats.length ? [] : [BAND.none]),
     ...loads.filter(({ by }) => by === "donkey").map((load) => fill(BAND.donkeys, about(load))),
     ...(fleet().building ? [BAND.building] : []),
     ...(fleet().yard
-      ? [boatReadyIn() ? fill(BAND.inTheYard, { time: workTime(boatReadyIn()) }) : BAND.yardWaits]
+      ? [
+          boatReadyIn()
+            ? fill(BAND[fleet().yard.plain ? "beingBuilt" : "inTheYard"], { time: workTime(boatReadyIn()) })
+            : BAND.yardWaits,
+        ]
       : []),
   ].map(line);
   band.replaceChildren(...(feluccasKnown() ? riverPeople() : []), words, ...lines);
+  const worn = boatToMend();
+  if (worn) {
+    band.append(
+      line(fill(BAND.worn, { boat: worn.n })),
+      ...Object.keys(TO_MEND).map((wood) =>
+        choice(
+          fill(BAND.mendWith, { wood }),
+          fill(BAND.mendTakes, { things: things(wood, TO_MEND[wood]) }),
+          canMendWith(wood),
+          () => mendBoat(worn, wood),
+        ),
+      ),
+    );
+  }
   if (!fleet().building && !fleet().yard) {
     band.append(
-      choice(BAND.build, fill(BAND.needs, wood(TO_BUILD)), canBuild(), buildBoat),
-      line(`${fill(BAND.have, wood(state))} ${canBuild() || !bigBoatsCanBeBuilt() ? "" : BAND.where}`),
-      ...(bigBoatsCanBeBuilt() ? [] : [line(BAND.boatmen)]),
+      choice(
+        BAND.build,
+        fill(BAND[boatmenAtWork() ? "needs" : "needsPlain"], wood(boatTakes("cedar"))),
+        canBuild(),
+        () => buildBoat(),
+      ),
+      ...(acaciaCanBeBoats()
+        ? [
+            choice(
+              BAND.buildFromAcacia,
+              fill(BAND.needsAcacia, reeds(boatTakes("acacia"))),
+              canBuild("acacia"),
+              () => buildBoat("acacia"),
+            ),
+          ]
+        : []),
+      line(`${fill(BAND.have, wood(state))} ${canBuild() ? "" : BAND.where}`),
+      ...(boatmenAtWork() ? [] : [line(BAND.boatmen)]),
     );
   }
   return true;

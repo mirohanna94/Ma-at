@@ -83,7 +83,7 @@ export const GUILDS = {
     n: "Woodcutters",
     sign: "𓆱",
     gives:
-      "They cut about twice as much acacia as anybody else would, and they plant whole new woods beside their other work",
+      "They waste less of every tree, so your woods last longer and give twice the acacia. They cut timbers long enough for a big boat when there’s no cedar, and they plant whole new woods beside their other work",
     master: "Master of the woodcutters",
     teach:
       "I gave them each a tree on the first morning, Pharaoh, and they all wanted an axe. They’ll get the axe next year. For now they have to look at the tree and tell me which way it wants to fall. One boy told me that it didn’t want to fall at all, and I think that he’s going to be good.",
@@ -98,7 +98,7 @@ export const GUILDS = {
     n: "Boatmen",
     sign: "𓊞",
     gives:
-      "Nobody else can build a big cedar boat. They get more cedar for the same price, bring your goods sooner, and lose fewer boats",
+      "They build bigger boats from less wood, bring your goods sooner, and tell you when a boat needs mending. If one sinks, they save some of what she carried",
     master: "Master of the boatmen",
     teach:
       "We began by throwing them in, Pharaoh, near the bank and one at a time, with a rope. You can’t teach the river to somebody who’s afraid of it, or to somebody who isn’t. After that I showed them how to bend a plank, and they liked that a good deal better.",

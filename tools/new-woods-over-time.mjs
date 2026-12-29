@@ -34,7 +34,7 @@ for (const guild of [false, true]) {
         woods.growNewWoods(newWoods && !guild);
         let cut = 0;
         for (let season = 0; season < 90; season++) {
-          cut += woods.woodWork(crew).cut * 10;
+          cut += woods.woodWork(crew).logs * 10;
           now().turn++;
           now().season = now().turn % 3;
           now().flood = "good";

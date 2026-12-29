@@ -3,7 +3,7 @@
 // What really happened is decided when she sinks (src/rules/boats.js). It may have been the river, an old boat that nobody
 // mended, or a captain who sailed after dark, and he may lie about the last. His men and the divers know more than he says.
 import { note, shiftBond } from "../rules/chronicle.js";
-import { boatsKnown, fleet, goalName } from "../rules/boats.js";
+import { boatsKnown, fleet, goalName, isMended } from "../rules/boats.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, comeBackSurely, newGuest, onLater } from "../rules/later.js";
 import { receive } from "../rules/metals.js";
@@ -98,7 +98,7 @@ export function boatHasSunk(facts) {
   return withQuestions({
     who: "vizier",
     mood: "hurt",
-    text: say(heavy ? SUNK.open : SUNK.ruined),
+    text: say(SUNK[(heavy ? "open" : "ruined") + (facts.saved ? "InTime" : "")]),
     asks: SUNK.asks.slice(0, heavy ? 2 : 1).map((ask) => ({ ...ask, t: say(ask.t), text: say(ask.text) })),
     opts: heavy
       ? [
@@ -171,14 +171,17 @@ function captainSpeaks(facts) {
     f: () => {
       mended = true;
       state.grain -= 1;
-      fleet().boats.forEach((boat) => (boat.mended = state.turn));
+      fleet().boats.forEach(isMended);
       return { ...reply(mood, CAPTAIN.mended), opts: verdicts() };
     },
   };
   return withQuestions({
     who: guest,
     mood,
-    text: say((timid ? CAPTAIN.timid : CAPTAIN.brave) + CAPTAIN[lies ? "river" : facts.cause]),
+    text: say(
+      (timid ? CAPTAIN.timid : CAPTAIN.brave) +
+        CAPTAIN[lies ? "river" : facts.cause === "old" && facts.warned ? "warned" : facts.cause],
+    ),
     asks: [
       { t: men.t, ...men[saw], who: man },
       { ...lived, text: say(lived.text) },

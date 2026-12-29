@@ -4,7 +4,7 @@ import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
-import { boatsKnown, fleet, loadOf, wrecksNow } from "../rules/boats.js";
+import { boatIsDone, boatReadyIn, boatsKnown, fleet, loadOf, wrecksNow } from "../rules/boats.js";
 import { feluccas, feluccasKnown, needed, spareFeluccas } from "../rules/feluccas.js";
 import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
@@ -101,10 +101,14 @@ function building(time) {
   const z = riverZ(x) + side * (fieldEdge(x) + 0.45);
   const put = (name, along, away, turn = 0, size = 1, lift = 0.02) =>
     putThing(name, x + along, groundHeight(x + along, z + side * away) + lift, z + side * away, turn, size);
-  put(STAGES[now.month - 1], 0, 0, Math.PI / 2, 1.9);
-  // The cedar goes down as the boat goes up.
-  for (let i = 0; i < 5 - now.month; i++) {
+  const stage = fleet().yard ? Math.min(3, Math.floor(boatIsDone(now.month - 1) * 4)) : now.month - 1;
+  put(STAGES[stage], 0, 0, Math.PI / 2, 1.9);
+  // The wood goes down as the boat goes up.
+  for (let i = 0; i < 4 - stage; i++) {
     put("planks", 0.95, 0.35, 0.1 * i, 1.15, 0.02 + i * 0.06);
+  }
+  if (fleet().yard && !boatReadyIn()) {
+    return; // nobody is working on her
   }
   const beat = time * 3;
   const at = (along, away) => [x + along, z + side * away];
@@ -154,7 +158,7 @@ export function animateBoatyard(time) {
   if (landShows(MOORED.x)) {
     tiedUp(time);
   }
-  if (fleet().building && landShows(YARD.x)) {
+  if ((fleet().building || fleet().yard) && landShows(YARD.x)) {
     building(time);
   }
   wrecksNow()

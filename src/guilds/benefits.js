@@ -19,8 +19,26 @@ export const stoneSaved = () =>
   atWork("builders", "site") ? 1 - LESS_STONE * Math.min(1, guildPower("builders")) : 1;
 
 export const boatsSinkLess = () => 1 - FEWER_SINK * Math.min(1, guildPower("boatmen"));
-// Nobody else can build a boat as big as the cedar ones. They know the people at Byblos too, and get more cedar for the same price.
-export const bigBoatsCanBeBuilt = () => guildPower("boatmen") > 0;
+// Without them the carpenters at Memphis build a smaller boat from more wood, and nobody says when one needs mending.
+export const boatmenAtWork = () => guildPower("boatmen") > 0;
+// They feel a boat going before she goes, and swim to the bank with what they can carry: more of it, the older the guild is.
+// They're swimmers and not divers, so what sinks is for the divers.
+const SAVES = { first: 0.2, eachYear: 0.04, most: 0.8 };
+const CAN_CARRY = { linen: 1, papyrus: 1, acacia: 1, gold: 0.5 }; // copper is too heavy to swim with
+export function savedFromTheRiver(thing) {
+  if (!boatmenAtWork()) {
+    return 0;
+  }
+  const oldest = Math.max(
+    ...guildsOf("boatmen")
+      .filter((guild) => strengthOf(guild) > 0)
+      .map(({ since }) => (state.turn - (since ?? state.turn)) / 3),
+  );
+  return (CAN_CARRY[thing] || 0) * Math.min(SAVES.most, SAVES.first + SAVES.eachYear * oldest);
+}
+// They know the people at Byblos too, and get more cedar for the same price.
+// Acacia trees are short and crooked. Only woodcutters know how to get timbers for a big boat out of them.
+export const acaciaCanBeBoats = () => guildsOf("woodcutters").some(({ how }) => how !== "learning");
 const MORE_CEDAR = 0.5;
 export const cedarFor = (usual) => Math.round(usual * (1 + MORE_CEDAR * Math.min(1, guildPower("boatmen"))));
 export const boatsAreFaster = () => guildPower("boatmen") >= 0.5;

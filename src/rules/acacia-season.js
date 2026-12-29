@@ -134,13 +134,13 @@ function newWoodGrows(newWood, crew) {
 
 function cutAndPlant() {
   for (const crew of crewsOf("wood")) {
-    const { wood, cut, planted, newWood } = woodWork(crew, state.turn - 1); // the season that has just ended
+    const { wood, cut, logs, planted, newWood } = woodWork(crew, state.turn - 1); // the season that has just ended
     cutAt(wood, treesToCut(wood).slice(0, cut));
     plantAt(wood, placesToPlant(wood).slice(0, planted));
     const near = cityOfWood(wood);
-    const facts = { city: cityName(crew), wood: cityName({ city: near }), cut, planted: planted * 10 };
+    const facts = { city: cityName(crew), wood: cityName({ city: near }), cut: logs, planted: planted * 10 };
     if (cut) {
-      sendLoad("acacia", cut, TO_THE_PALACE, near);
+      sendLoad("acacia", logs, TO_THE_PALACE, near);
       note(fill(ACACIA_NOTES.cut, facts), "good");
     }
     if (planted) {

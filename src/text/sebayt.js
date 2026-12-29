@@ -178,14 +178,19 @@ export const PAGES = [
     id: "cargo-boats",
     part: "land",
     t: "Boats, donkeys and wood",
-    opens: /gone down near|build a good boat from|cargo boat|felucca/i,
+    opens: /gone down near|daylight through her side|build a good boat from|cargo boat|felucca/i,
     wall: "ships-worn2",
-    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis.",
+    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. An official called Weni, more than a thousand years before this game, wrote that he built a cargo boat of acacia, about thirty metres long, in only seventeen days. Boats made of cedar had acacia in them too, because the long tongues that held their planks together were cut from it. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis.",
     guess:
       "Cedar gives longer and straighter planks than acacia, so it was wanted for the finest boats. How many ordinary cargo boats had any of it in them, nobody can say.",
-    made: "In the game every big cargo boat needs cedar and a linen sail, so that you have to trade for one. In truth most were built from the wood at home. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
+    made: "In the game a big cargo boat takes cedar, and only woodcutters can get timbers for one out of acacia. In truth most were built from the wood at home. How soon a boat wears out, and how much wood mends her, are ours. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
     from: [
       wiki("Baris_(ship)", "Baris (ship)"),
+      { t: "The autobiography of Weni", u: "https://www.ganino.com/anteanus/autobiography_weni" },
+      {
+        t: "“From river to sea: evidence for ancient Egyptian seafaring ships”",
+        u: "https://brewminate.com/from-river-to-sea-evidence-for-ancient-egyptian-seafaring-ships/",
+      },
       wiki("Lateen", "Lateen, the slanted sail"),
       {
         t: "Ancient Egypt Online, “Ahmose son of Ebana”",

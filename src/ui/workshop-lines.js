@@ -202,7 +202,7 @@ function acaciaLines() {
         : line(fill(ACACIA_SHOP.none, { wood: cityName({ city: cityOfWood(city) }) }), "cost"),
     ),
     ...(total("cut")
-      ? [line(fill(ACACIA_SHOP.gain, { things: inBars("acacia", total("cut")) }), "gain")]
+      ? [line(fill(ACACIA_SHOP.gain, { things: inBars("acacia", total("logs")) }), "gain")]
       : []),
     ...(!total("cut") && howWoodsAreCut() !== "plant" && work.some(({ newWood }) => newWood?.costsTime)
       ? [line(ACACIA_SHOP.noTime)]

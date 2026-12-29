@@ -28,7 +28,7 @@ const spreading = await import("../src/guilds/spreading.js");
 const harbours = await import("../src/guilds/harbours.js");
 const border = await import("../src/guilds/border.js");
 const { acaciaPassesSeason } = await import("../src/rules/acacia-season.js");
-const { bigBoatsCanBeBuilt, cedarFor } = await import("../src/guilds/benefits.js");
+const { boatmenAtWork, cedarFor } = await import("../src/guilds/benefits.js");
 const woods = await import("../src/rules/acacia.js");
 const { FIRST_GUILDS, TRADE_IDS, TRADES } = await import("../src/guilds/trades.js");
 const { CITIES } = await import("../src/text/cities.js");
@@ -121,31 +121,31 @@ test("a big city keeps two trades, and never takes a third", () => {
   assert.equal(teaching.startGuild(THEBES, "scribes"), null);
 });
 
-test("anybody can cut and plant acacia, and woodcutters do more of both", () => {
+test("anybody can cut and plant acacia, and woodcutters get twice as much out of every tree", () => {
   start();
   const crew = crewFrom(EDFU);
   delete crew.guild;
   crew.place = "wood";
   const work = (how) => {
     woods.cutTheWoods(how);
-    const { cut, planted } = woods.woodWork(crew);
-    return [cut, planted];
+    const { cut, logs, planted } = woods.woodWork(crew);
+    return [cut, logs, planted];
   };
   assert.deepEqual(
     [work("all"), work("few"), work("plant")],
     [
-      [2, 0],
-      [1, 2],
-      [0, 4],
+      [2, 2, 0],
+      [1, 1, 2],
+      [0, 0, 4],
     ],
   );
   guilds.makeGuildOf(crew, "woodcutters");
   assert.deepEqual(
     [work("all"), work("few"), work("plant")],
     [
-      [4, 0],
-      [2, 3],
-      [0, 6],
+      [2, 4, 0],
+      [1, 2, 2],
+      [0, 0, 6],
     ],
   );
   const { trade } = guilds.makeGuildOf(crew, "boatmen");
@@ -170,7 +170,7 @@ test("ordinary people bring in half as much wood while they grow a new wood, and
   assert.equal(woods.treesInNewWood(first), 2);
   guilds.makeGuildOf(crew, "woodcutters");
   woods.growNewWoods(false);
-  assert.equal(woods.woodWork(crew).cut, 4);
+  assert.equal(woods.woodWork(crew).logs, 4);
   for (let season = 0; season < 10; season++) {
     crew.men = 200;
     acaciaPassesSeason();
@@ -186,24 +186,24 @@ test("ordinary people bring in half as much wood while they grow a new wood, and
   // Once the old wood is bare, they cut in a new one.
   woods.cutTheWoods("all");
   trees[EDFU].fill(0);
-  const { wood, cut } = woods.woodWork(crew);
+  const { wood, logs } = woods.woodWork(crew);
   assert.ok(String(wood).startsWith("valley"));
-  assert.equal(cut, 4);
+  assert.equal(logs, 4);
   now().metals.loads = [];
   acaciaPassesSeason();
   assert.ok(now().metals.loads.some(({ metal, from }) => metal === "acacia" && Number.isFinite(from)));
 });
 
-test("only boatmen build big boats, and cedar goes further with them", () => {
+test("cedar goes further with boatmen at home", () => {
   start();
-  assert.ok(!bigBoatsCanBeBuilt());
+  assert.ok(!boatmenAtWork());
   assert.equal(cedarFor(4), 4);
   guilds.makeGuildOf(crewFrom(SAIS), "boatmen");
   crewFrom(SAIS).place = null;
-  assert.ok(bigBoatsCanBeBuilt());
+  assert.ok(boatmenAtWork());
   assert.equal(cedarFor(4), 6);
   crewFrom(SAIS).place = "quarry";
-  assert.ok(!bigBoatsCanBeBuilt(), "they can’t build from the quarry");
+  assert.ok(!boatmenAtWork(), "they do nothing for boats from the quarry");
 });
 
 test("boatmen who were cutting acacia in an older game are woodcutters, and the others stay boatmen", () => {

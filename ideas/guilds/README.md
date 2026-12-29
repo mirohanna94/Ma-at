@@ -187,11 +187,28 @@ worry about is the leader of the city. Of the 0.35 sieges, 0.28 ended with the e
 
 **Status:** built, waiting for a verdict. Asked for: felling trees and building boats are different trades, so each has its own guild.
 
-- Anybody can cut and plant acacia, only less of it. Woodcutters cut 40 logs a season when ordinary people cut 20.
+- Anybody can cut and plant acacia. Woodcutters waste less, so they get twice as much out of every tree: 40 logs a season from
+  the trees that give ordinary people 20. A wood lasts as long, and gives twice as much. Asked for: "There's less waste, which is
+  how I would phrase it."
+- With a woodcutters' guild, a big boat can be built from acacia when there's no cedar. Asked for. It takes 80 logs, and 20 bolts
+  of linen. Boatmen or carpenters build it.
+- The rest of the woodcutters' guild is to be talked through again.
 - Anybody can grow a new wood too. Ordinary people bring in half as much wood while they do it, because it takes their time. The
   woodcutters' guild does it by itself, beside its other work.
 - A new wood grows in one of the nine dry valleys, so there's an end to them. Crews cut there once their old wood has nothing to cut.
-- Only boatmen can build a big cedar boat, and they get cedar for a better price: half as much again for the same goods.
+- Anybody can build a cedar boat. Without boatmen at home the carpenters do it: 30 beams instead of 20, three seasons, room for six
+  feluccas' goods instead of ten, and half as likely again to sink. This replaces "only boatmen can build one".
+- Boats wear out. A boat is worn after four years, and every season after that makes her weaker. Boatmen say so when she comes home,
+  and the pharaoh mends her or risks it. Without boatmen nobody says anything. Asked for.
+- 2 beams of cedar or 20 logs of acacia mend her equally well. Asked for: "a tiny amount of cedar" or "a larger amount of acacia".
+- When a boat sinks, boatmen swim to the bank with some of the linen, papyrus and acacia, and half as big a share of the gold. It
+  starts at a fifth and grows with the guild's age to four fifths after 15 years. They swim and don't dive, so the divers work as
+  they always did, for whatever sank. Asked for. That copper is too heavy to swim with is Claude's pick.
+- Boatmen get cedar for a better price: half as much again for the same goods.
+- All the numbers above are Claude's picks. `node tools/boats-over-time.mjs 100`, boats lost in a reign: 0.64 when each is replaced
+  without boatmen, 0.47 with them. In that run warnings are answered at random and mending only happens if there's wood.
+- Checked: Weni's inscription has a cargo boat of acacia, 60 by 30 cubits, built in 17 days. The planks of cedar ships were held
+  together by tongues (tenons) of acacia. They weren't pegged, so the game doesn't say "pegs".
 - Claude's picks: a woodcutters' guild takes 5 bars of copper and 1,200 sacks a year. Gold does
   instead of copper. The guild puts 10 trees a season into a new wood, and ordinary people 20.
 
@@ -203,10 +220,10 @@ worry about is the leader of the city. Of the 0.35 sieges, 0.28 ended with the e
 | Ordinary people, and new woods | Cut all   | 330      | 1,030    | 1,420    | 6         |
 | Ordinary people                | Cut a few | 300      | 600      | 900      | none      |
 | Ordinary people, and new woods | Cut a few | 150      | 400      | 700      | 6         |
-| Woodcutters                    | Cut all   | 320      | 400      | 450      | 5         |
-| Woodcutters                    | Cut a few | 470      | 1,070    | 1,670    | 5         |
+| Woodcutters                    | Cut all   | 900      | 1,180    | 1,250    | 5         |
+| Woodcutters                    | Cut a few | 600      | 1,200    | 1,800    | 5         |
 
-Woodcutters who cut everything do badly in the end, because they clear each new wood before it can seed itself.
+Woodcutters who cut everything get a lot at first and little later, because they clear each new wood before it can seed itself.
 
 ## What takes generations
 
@@ -256,7 +273,7 @@ Woodcutters have a quarter of their own in Thebes too, with a yard of logs, and 
 go faster", "as if they’re being directed by the experts". Which work it is, and the numbers, are Claude's. The code is
 `src/guilds/guild-tasks.js`. Another guild task is one more line in `GUILD_TASKS`.
 
-- Builders lead walls and ruined cities (`works`), and boatmen lead big cedar boats (`shipyard`). They're places in the
+- Builders lead walls and ruined cities (`works`), and boatmen lead big boats (`shipyard`), unless carpenters build one alone. They're places in the
   season's orders, on the stones for Building and The land, and only while that guild is alive.
 - A crew of the guild has to be there. It can lead two other crews, and each of those does half as much as the guild's own.
 - When the last crew of the guild leaves, the helpers go home. When the work is done, everybody does.

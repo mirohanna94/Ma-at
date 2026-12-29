@@ -13,7 +13,7 @@ const FULL = 200;
 // `job` is what there is to do there now, if anything.
 export const GUILD_TASKS = {
   works: { trade: "builders", job: () => state.guilds?.cityWork },
-  shipyard: { trade: "boatmen", job: () => state.fleet?.yard },
+  shipyard: { trade: "boatmen", job: () => !state.fleet?.yard?.plain && state.fleet?.yard },
 };
 export const isGuildTask = (place) => place in GUILD_TASKS;
 export const jobAt = (task) => GUILD_TASKS[task].job() || null;

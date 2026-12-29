@@ -14,6 +14,7 @@ const { makeGuildOf } = await import("../src/guilds/guilds.js");
 const boats = await import("../src/rules/boats.js");
 const feluccas = await import("../src/rules/feluccas.js");
 const { boatHasSunk, boatIsMissed } = await import("../src/events/boats.js");
+const { boatNeedsMending } = await import("../src/events/boat-mending.js");
 const { chance, laterPassesMonth } = await import("../src/rules/later.js");
 const { matterStore } = await import("../src/matters/tools.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
@@ -94,7 +95,6 @@ test("with no room on any boat donkeys take a season, and nothing is lost", () =
 
 test("a boat costs cedar and linen and is ready when the season ends", () => {
   Object.assign(now(), { cedar: 4, linen: 2 });
-  assert.ok(!boats.canBuild(), "nobody knows how");
   makeGuildOf(crewFrom(EDFU), "boatmen");
   crewFrom(EDFU).place = null;
   boats.buildBoat();
@@ -110,6 +110,18 @@ test("a boat costs cedar and linen and is ready when the season ends", () => {
   assert.equal(crewFrom(EDFU).place, null, "they go home when she's ready");
   assert.equal(boats.fleet().boats.length, 2);
   assert.equal(new Set(boats.fleet().boats.map(({ n }) => n)).size, 2);
+});
+
+test("with a woodcutters' guild, the boatmen can build one from acacia when there's no cedar", () => {
+  Object.assign(now(), { cedar: 0, linen: 2, acacia: 8 });
+  makeGuildOf(crewFrom(EDFU), "boatmen");
+  crewFrom(EDFU).place = null;
+  assert.ok(!boats.canBuild("acacia"), "nobody can cut the timbers");
+  makeGuildOf(crewFrom(0), "woodcutters");
+  assert.ok(!boats.canBuild());
+  boats.buildBoat("acacia");
+  assert.deepEqual([now().acacia, now().linen], [0, 0]);
+  assert.equal(boats.boatReadyIn(), 2);
 });
 
 test("the weavers at home send linen, and traders fetch cedar, in older saves too", () => {
@@ -222,9 +234,110 @@ test("a captain who sails at night is a danger, and old boats are too", () => {
   boat.built = now().turn;
   const safe = boats.chanceOfSinking(boat);
   boat.built = now().turn - 20;
-  assert.ok(boats.chanceOfSinking(boat) > safe * 1.9);
+  assert.ok(boats.chanceOfSinking(boat) > safe * 2.5);
   boat.mended = now().turn;
   assert.equal(boats.chanceOfSinking(boat), safe);
   boats.fleet().careless = 1;
   assert.equal(boats.chanceOfSinking(boat), safe * 2);
+});
+
+const boatmen = (since) => {
+  const guild = makeGuildOf(crewFrom(EDFU), "boatmen");
+  crewFrom(EDFU).place = null;
+  guild.since = now().turn - since;
+  return guild;
+};
+
+test("without boatmen a boat takes more wood and time, holds less and sinks more often", () => {
+  Object.assign(now(), { cedar: 4, linen: 2 });
+  assert.ok(!boats.canBuild(), "they waste it");
+  now().cedar = 6;
+  boats.buildBoat();
+  assert.deepEqual([now().cedar, now().linen], [0, 0]);
+  assert.equal(boats.boatReadyIn(), 3);
+  for (let season = 0; season < 3; season++) {
+    assert.equal(boats.fleet().boats.length, 1);
+    now().turn++;
+    boats.boatsPassSeason();
+  }
+  const [old, plain] = boats.fleet().boats;
+  assert.equal(plain.plain, 1);
+  const risk = boats.chanceOfSinking(plain);
+  delete plain.plain;
+  assert.ok(risk > boats.chanceOfSinking(plain) * 1.4);
+  plain.plain = 1;
+  assert.equal(boats.carryAway("gold", 9, 0, EDFU).boat, old.id, "the bigger one goes first");
+  now().metals = { ...now().metals, loads: [{ id: 1, boat: old.id }] };
+  assert.equal(boats.carryAway("gold", 9, 0, EDFU).n, 1.8);
+});
+
+test("boatmen say when a boat is worn, and either wood mends her as well", () => {
+  const [boat] = boats.fleet().boats;
+  const told = [];
+  const come = () => boatNeedsMending((scene) => told.push(scene));
+  boat.sailed = 1;
+  assert.ok(!come(), "nobody sees it");
+  boatmen(0);
+  const worn = boats.chanceOfSinking(boat);
+  assert.ok(come());
+  assert.ok(!come(), "it's said once");
+  const pick = (scene, words) => scene.opts.find(({ t }) => words.test(t));
+  Object.assign(now(), { cedar: 0, acacia: 0 });
+  assert.ok(!pick(told[0], /with cedar/).ok() && !pick(told[0], /with acacia/).ok());
+  pick(told[0], /as she is/).f();
+  assert.equal(boats.chanceOfSinking(boat), worn);
+  now().turn += 3;
+  assert.ok(come(), "they ask again");
+  assert.match(told[1].text, /again/);
+  const after = ["cedar", "acacia"].map((wood) => {
+    Object.assign(now(), { cedar: 1, acacia: 3 });
+    boat.mended = -30;
+    pick(told[1], new RegExp("with " + wood)).f();
+    return [now().cedar, now().acacia, boats.chanceOfSinking(boat)];
+  });
+  assert.deepEqual(after[0].slice(0, 2), [0.6, 3]);
+  assert.deepEqual(after[1].slice(0, 2), [1, 1]);
+  assert.equal(after[0][2], after[1][2]);
+  assert.ok(!come());
+});
+
+function loseOne(thing, amount) {
+  now().metals.loads = [];
+  Object.assign(boats.fleet(), { calm: 0, boats: [{ id: 50, n: "Falcon", built: now().turn }] });
+  const load = {
+    id: 900,
+    metal: thing,
+    n: amount,
+    to: EDFU,
+    from: 0,
+    months: 2,
+    of: 2,
+    by: "boat",
+    boat: 50,
+  };
+  for (let left = [load]; ; left = boats.boatsPassMonth([load])) {
+    if (left[0] !== load) {
+      return { left, news: boats.fleet().news };
+    }
+  }
+}
+
+test("boatmen swim to the bank with linen, papyrus and some gold, and more of it the older their guild is", () => {
+  dig(1);
+  assert.deepEqual(loseOne("linen", 2).left, [], "without them it's all lost");
+  const guild = boatmen(0);
+  const young = loseOne("linen", 2);
+  assert.equal(young.left[0].n, 0.4);
+  assert.equal(young.left[0].by, "donkey");
+  assert.equal(young.news.lost, 1.6);
+  guild.since = now().turn - 60;
+  const old = loseOne("papyrus", 2);
+  assert.equal(old.left[0].n, 1.6);
+  const gold = loseOne("gold", 3);
+  assert.deepEqual([gold.left[0].n, gold.news.lost], [1.2, 1.8]);
+  assert.deepEqual(loseOne("copper", 3).left, [], "it's too heavy to swim with");
+  for (const news of [old.news, gold.news]) {
+    assert.match(boatHasSunk(news).text, /Her boatmen could feel/);
+    assert.doesNotMatch(inUnits(boatHasSunk(news).text), /undefined|\{/);
+  }
 });

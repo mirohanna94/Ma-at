@@ -58,22 +58,26 @@ function boatmenAtHome() {
 }
 const WAYS = {
   "boats, never replaced": () => {},
-  "a new boat for each one lost": () => {
+  "a new boat for each one lost, no boatmen": () => replaceThem(),
+  "a new boat for each one lost, boatmen": () => {
     boatmenAtHome();
-    if (boats.fleet().boats.length < 2 && !boats.fleet().building && !boats.fleet().yard) {
-      if (boats.canBuild()) {
-        boats.buildBoat();
-      } else if (!now().caravan && (now().cedar || 0) < boats.TO_BUILD.cedar && now().gold >= 3) {
-        now().gold -= 3;
-        now().caravan = { k: "cedar", n: 4, t: 2 };
-      } else if (!now().caravan && (now().linen || 0) < boats.TO_BUILD.linen && now().gold >= 3) {
-        now().gold -= 3;
-        now().caravan = { k: "linen", n: 3, t: 2 };
-      }
-    }
+    replaceThem();
   },
   "donkeys only": () => (boats.fleet().boats = []),
 };
+function replaceThem() {
+  if (boats.fleet().boats.length < 2 && !boats.fleet().building && !boats.fleet().yard) {
+    if (boats.canBuild()) {
+      boats.buildBoat();
+    } else if (!now().caravan && (now().cedar || 0) < boats.boatTakes("cedar").cedar && now().gold >= 3) {
+      now().gold -= 3;
+      now().caravan = { k: "cedar", n: 4, t: 2 };
+    } else if (!now().caravan && (now().linen || 0) < boats.boatTakes("cedar").linen && now().gold >= 3) {
+      now().gold -= 3;
+      now().caravan = { k: "linen", n: 3, t: 2 };
+    }
+  }
+}
 
 const rows = {};
 for (const [name, way] of Object.entries(WAYS)) {
