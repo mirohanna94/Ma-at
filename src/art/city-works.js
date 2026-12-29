@@ -455,21 +455,34 @@ function namingStone() {
   ];
 }
 
-// The pharaoh's victory stela: a tall stone with a round top, and on it the pharaoh with a mace, holding an enemy by the hair.
+// A tall stone with a round top, a picture under a winged sun, and writing underneath. The pharaoh puts one up after a victory,
+// and an enemy after beating Egypt.
 const STELA_SKIN = "#a4502c";
 const STELA_WHITE = "#f7f0dc";
+const STELA_FRONT = 0.052;
+// A piece of the picture, raised a little from the stone. `lean` tips it to the right.
+const cut = (x, y, wide, high, color, lean = 0, deep = 0.012) =>
+  placeShape(box(wide, high, deep, color, 0, -high / 2, 0), x, y, STELA_FRONT, 0, 0, -lean);
+
+const stela = (stone, picture) => [
+  box(0.46, 0.66, 0.1, stone, 0, 0, 0),
+  placeShape(cylinder(0.23, 0.23, 0.1, stone, 0, -0.05, 0, 18), 0, 0.66, 0, Math.PI / 2),
+  ball(0.024, "#b5502e", 0, 0.83, STELA_FRONT, 1, 1, 0.3),
+  ...pair((side) => cut(side * 0.075, 0.832, 0.11, 0.018, BLUE, side * 0.12)),
+  cut(0, 0.3, 0.4, 0.01, CUT),
+  ...picture,
+  ...count(5, (i) =>
+    count(11, (k) =>
+      (i * 5 + k * 3) % 7
+        ? box(0.018, 0.012 + ((i + k) % 3) * 0.006, 0.006, CUT, -0.165 + k * 0.033, 0.05 + i * 0.045, 0.051)
+        : [],
+    ),
+  ),
+];
+
 function victoryStela() {
-  const front = 0.052;
-  // A piece of the picture, raised a little from the stone. `lean` tips it to the right.
-  const cut = (x, y, wide, high, color, lean = 0, deep = 0.012) =>
-    placeShape(box(wide, high, deep, color, 0, -high / 2, 0), x, y, front, 0, 0, -lean);
-  return [
-    box(0.46, 0.66, 0.1, "#efe0c2", 0, 0, 0),
-    placeShape(cylinder(0.23, 0.23, 0.1, "#efe0c2", 0, -0.05, 0, 18), 0, 0.66, 0, Math.PI / 2),
-    // A winged sun over everything.
-    ball(0.024, "#b5502e", 0, 0.83, front, 1, 1, 0.3),
-    ...pair((side) => cut(side * 0.075, 0.832, 0.11, 0.018, BLUE, side * 0.12)),
-    cut(0, 0.3, 0.4, 0.01, CUT),
+  const front = STELA_FRONT;
+  return stela("#efe0c2", [
     // The pharaoh, striding to the right.
     cut(-0.105, 0.36, 0.028, 0.13, STELA_SKIN, 0.42),
     cut(-0.03, 0.36, 0.028, 0.13, STELA_SKIN, -0.36),
@@ -492,15 +505,32 @@ function victoryStela() {
     cut(0.09, 0.35, 0.062, 0.045, "#d08a3c"),
     cut(0.108, 0.318, 0.1, 0.024, "#6e3f27"),
     cut(0.142, 0.44, 0.015, 0.09, "#6e3f27", -0.7),
-    // The writing underneath.
-    ...count(5, (i) =>
-      count(11, (k) =>
-        (i * 5 + k * 3) % 7
-          ? box(0.018, 0.012 + ((i + k) % 3) * 0.006, 0.006, CUT, -0.165 + k * 0.033, 0.05 + i * 0.045, 0.051)
-          : [],
-      ),
-    ),
-  ];
+  ]);
+}
+
+// Their man stands up straight with a staff, and the pharaoh is face down in front of him, in a blue crown.
+function enemyStone() {
+  const front = STELA_FRONT;
+  const skin = "#6e3f27";
+  return stela("#cbb49a", [
+    ...[-0.13, -0.095].map((x) => cut(x, 0.4, 0.026, 0.1, skin)),
+    cut(-0.112, 0.5, 0.085, 0.12, "#a8432c"),
+    cut(-0.112, 0.6, 0.066, 0.11, skin),
+    cut(-0.112, 0.605, 0.08, 0.02, GOLD),
+    ball(0.03, skin, -0.108, 0.65, front, 1, 1.1, 0.35),
+    cut(-0.114, 0.688, 0.058, 0.024, DARK),
+    cut(-0.115, 0.73, 0.012, 0.05, STELA_WHITE, 0.3),
+    cut(-0.07, 0.585, 0.017, 0.085, skin, 0.9),
+    cut(-0.035, 0.66, 0.01, 0.35, CEDAR),
+    // The pharaoh: his back is the highest part of him.
+    cut(0.165, 0.345, 0.08, 0.026, STELA_SKIN),
+    cut(0.15, 0.405, 0.06, 0.07, STELA_WHITE, 0.5),
+    cut(0.1, 0.4, 0.1, 0.04, STELA_SKIN, -0.28),
+    cut(0.05, 0.352, 0.075, 0.016, STELA_SKIN),
+    ball(0.022, STELA_SKIN, 0.04, 0.352, front, 1.1, 1, 0.35),
+    cut(0.055, 0.388, 0.042, 0.036, BLUE, 0.5),
+    ball(0.008, GOLD, 0.026, 0.374, front, 1, 1, 0.5),
+  ]);
 }
 
 // What a statue stands on.
@@ -581,6 +611,7 @@ export const CITY_WORK_BUILDERS = {
   },
   namingStone: standing(namingStone),
   victoryStela: standing(victoryStela),
+  enemyStone: standing(enemyStone),
   statuePlinth: standing(statuePlinth),
   pool: standing(pool),
   cityWall: standing(wall),
