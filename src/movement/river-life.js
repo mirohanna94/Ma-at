@@ -12,6 +12,7 @@ import { animateDonkeyTrains } from "./donkey-trains.js";
 import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { animateDesertPlaces } from "./desert-life.js";
 import { animateFestivals } from "./festivals.js";
+import { animateFish, finishFish, startFish } from "./fish.js";
 import { animateJobs } from "./jobs/all-jobs.js";
 import { animateMetals } from "./metal-boats.js";
 import { bankWorkStandsOn } from "./bank-work.js";
@@ -51,6 +52,7 @@ export function animateRiverLife(seconds, time) {
   passRiverTime(seconds);
   startRiverPeople(seconds);
   startThings();
+  startFish();
   animatePapyrus(time);
   animateLinen(time);
   animateWoodcutters(time);
@@ -58,6 +60,7 @@ export function animateRiverLife(seconds, time) {
   animatePlots(time, busy);
   animateBanks(time, busy);
   animateFishingBoats(time, busy);
+  animateFish(time);
   const taken = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
   const dangers = dangerousPlaces();
   const keptClear = ({ x, z, side }) =>
@@ -79,5 +82,6 @@ export function animateRiverLife(seconds, time) {
   animateFestivals(time, keptClear);
   animateAngryCities(seconds, time);
   animateSky(time);
+  finishFish();
   finishThings();
 }
