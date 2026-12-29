@@ -666,6 +666,116 @@ export const PAGES = [
     ],
   },
   {
+    id: "three-witnesses",
+    part: "people",
+    t: "Three people who’ll swear",
+    opens: /the old rule is that he must bring three/i,
+    real: "A papyrus from Elephantine, written about 2300 BC, has a case like this one. A man said that a dead official had left him his property to look after, and the son said that his father had never written it. The court wanted three good witnesses who’d swear to the paper. If he couldn’t bring them, the property would go to the son.",
+    guess: "We don’t know who won, because the papyrus only says what the court would do.",
+    made: "The people, the reasons they had, and the third witness who wouldn’t speak.",
+    from: [
+      {
+        t: "Nigel Strudwick, “Texts from the Pyramid Age”, no. 103",
+        u: "https://www.sbl-site.org/wp-content/uploads/2024/11/StrudwickPyramid.pdf",
+      },
+    ],
+  },
+  {
+    id: "changed-registers",
+    part: "land",
+    t: "The name that went missing from the book",
+    opens: /put my son’s name in the land book/i,
+    real: "A scribe named Mose, who lived under Ramesses II, had his law case carved in his tomb. His family had fought over the same land for generations. When the official registers were brought out, they’d been changed, and his family’s name was missing. He called neighbours to swear that his family had farmed the land and paid its tax.",
+    guess: "The end is damaged, but he had it carved in his tomb, so he probably won.",
+    made: "Khay’s story, the bread oven full of receipts, and the reading of the book in every village.",
+    from: [{ t: "Wikipedia, “Mose (scribe)”", u: "https://en.wikipedia.org/wiki/Mose_(scribe)" }],
+  },
+  {
+    id: "bowls-and-cloth",
+    part: "people",
+    t: "The trial over some bronze bowls",
+    opens: /two bronze bowls and a good shawl/i,
+    real: "It’s in a papyrus that’s now in Cairo, from about 1280 BC. Iry-nefret had bought a girl from a merchant, and paid in cloth and bronze. A man said that some of it belonged to another woman, named Bakmut. She swore that it didn’t, and said that she’d take a hundred blows if she was lying. Then six witnesses were called, three men and three women. The end of the papyrus is lost.",
+    made: "How it ended, and everything that the girl says. Nobody wrote down what she said.",
+    from: [
+      {
+        t: "University of Chicago, “Women in the ancient Near East”",
+        u: "https://fathom.lib.uchicago.edu/1/777777190170/",
+      },
+    ],
+  },
+  {
+    id: "neferabu",
+    part: "gods",
+    t: "He made me see darkness by day",
+    opens: /swore by Ptah that our mother’s house/i,
+    real: "Neferabu, who worked on the royal tombs about 1250 BC, set up a stone that’s now in London. It says that he’d sworn falsely by Ptah, and that the god had made him see darkness by day. He warns everybody, great and small, to beware of Ptah.",
+    guess:
+      "He may really have gone blind, or it may have been a way of saying that he felt cut off from the god.",
+    made: "The brother, the house and the granddaughter.",
+    from: [
+      {
+        t: "British Museum, stela of Neferabu",
+        u: "https://www.britishmuseum.org/collection/object/Y_EA589",
+      },
+    ],
+  },
+  {
+    id: "drowned-out",
+    part: "people",
+    t: "The man who was drowned out by singers",
+    opens: /each time he steps forward and opens his mouth, the singers start/i,
+    real: "It’s from a story about a pharaoh named Neferkare, and only broken pieces of it are left. A man from Memphis comes to court to complain, and the singers and musicians drown him out every time, until he goes away in tears. One of the pieces is a papyrus that’s now in the Louvre, and it was written after this game begins.",
+    guess:
+      "The story goes on to a secret that the pharaoh was keeping, so the man may have been silenced because he knew it.",
+    made: "What he’d come to say. In our game it’s different each time.",
+    from: [
+      {
+        t: "The Louvre, the papyrus with the story on it (Papyrus Chassinat 1)",
+        u: "https://collections.louvre.fr/en/ark:/53355/cl010001173",
+      },
+    ],
+  },
+  {
+    id: "loose-stone",
+    part: "people",
+    t: "The stone that turned",
+    opens: /the seal on the door’s whole/i,
+    real: "Herodotus was told this story in Egypt about 440 BC. A builder left one loose stone in the wall of a pharaoh’s treasury, and told his two sons about it as he was dying. They robbed it at night, and the seals stayed whole. When one was caught in a trap, the other took his head away so that nobody would know him. In the end the pharaoh pardoned the clever one, and gave him his daughter.",
+    guess: "It’s a folk tale. Nobody has found a treasury like that.",
+    made: "The unpaid wages, the widow, and the guard with a warm thread.",
+    from: [{ t: "Herodotus, “Histories”, book 2, chapter 121", u: "https://lexundria.com/hdt/2.121/mcly" }],
+  },
+  {
+    id: "two-brothers",
+    part: "people",
+    t: "The tale of two brothers",
+    opens: /there wasn’t a lamp lit/i,
+    real: "It’s from a story that was copied out about 1200 BC. A young man lives with his older brother, who has brought him up. The brother’s wife asks him to lie with her, and he refuses. She’s afraid that he’ll tell, so she puts out the lamp and tells her husband that he attacked her. The husband sharpens his spear and waits for him behind the stable door. The cows warn the young man, and he runs.",
+    made: "That she may be telling the truth. In the old story she’s lying, and in our game it’s different each time.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "broken-jars",
+    part: "people",
+    t: "A book written on broken jars",
+    opens: /is his oldest friend, and told him everything/i,
+    real: "It’s a story from about 100 BC, a thousand years after this game begins. A priest named Ankhsheshonq was told of a plot by his old friend, the pharaoh’s doctor. He argued against it, but he didn’t report it, and a servant had heard them. The friend was put to death and he went to prison. He was allowed a pen there but no papyrus, so he wrote his advice to his son on broken wine jars.",
+    guess: "The pharaoh in the story isn’t one that we can name for certain.",
+    made: "The letter with the red mark, the goat, and the advice about not saying “tomorrow”. That one’s ours.",
+    from: [
+      {
+        t: "The Instruction of Ankhsheshonq in English",
+        u: "https://www.attalus.org/egypt/ankhsheshonq.html",
+      },
+    ],
+  },
+  {
     id: "weighing",
     part: "gods",
     t: "The weighing of the heart",
