@@ -2,6 +2,7 @@
 // and home again, along ways that no house stands on (src/map/city-ways.js). They are there as soon as the street is. From
 // close by they are drawn like everybody else on the map, and from higher up as small plain figures.
 import { InstancedMesh, Object3D } from "three";
+import { peopleGone } from "../art/city-harm.js";
 import { grownCities, STREET_LEVEL } from "../art/great-city.js";
 import { farPeople, farWomen } from "../art/people-models.js";
 import { world } from "../art/stage.js";
@@ -127,6 +128,7 @@ function whereNow({ way, goal, luck, number, behind }, time, facing) {
     ...spot,
     turn: isThere && goal === "temple" ? facing + Math.PI : turn,
     job: isThere ? job : "watch",
+    atHome: !isThere,
   };
 }
 
@@ -140,11 +142,19 @@ export function animateCityPeople(time) {
   const reach = view.d < JOINTS_FROM ? Math.min(6, view.d * 0.42) : 0;
   const inSight = 6 + view.d * 1.1;
   let withJoints = 0;
-  const show = (one, { size: citySize, plan }) => {
-    if (citySize < one.from || citySize >= one.until || Math.abs(one.way.points[0][0] - view.x) > inSight) {
+  const show = (one, { lived, size: citySize, plan }, away) => {
+    if (lived < one.from || citySize >= one.until || Math.abs(one.way.points[0][0] - view.x) > inSight) {
       return;
     }
-    const { x, z, turn, walked, job, load } = whereNow(one, time, plan.facing);
+    const { x, z, turn, walked, job, load, atHome } = whereNow(one, time, plan.facing);
+    // Whoever has lost their house, or is afraid, stays inside the next time they get home.
+    if (one.luck < away !== !!one.gone && (atHome || one.goal === "stay" || !one.seen)) {
+      one.gone = one.luck < away;
+    }
+    one.seen = true;
+    if (one.gone) {
+      return;
+    }
     place.position.set(x, STREET_LEVEL, z);
     place.rotation.set(0, turn, 0);
     place.scale.setScalar(one.size * (one.child ? 1 : one.look.size));
@@ -165,7 +175,8 @@ export function animateCityPeople(time) {
   for (const { folk: people, city } of folk) {
     const { middle } = city.plan;
     if (city.size && Math.abs(middle.x - view.x) < inSight + middle.reach) {
-      people.forEach((one) => show(one, city));
+      const away = peopleGone(city) * 1.2;
+      people.forEach((one) => show(one, city, away));
     }
   }
   for (const crowd of [men, women]) {

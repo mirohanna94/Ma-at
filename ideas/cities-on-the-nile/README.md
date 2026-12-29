@@ -80,3 +80,21 @@ unclickable ones". Built on this branch, not live.
   they can be told apart from high up.
 - Still at the old size: crews at the quarry, mine and building sites, the royal barge, the pharaoh's cedar boats and acacias.
 - The stones for the dead are now placed outside the ground that a city can grow over.
+
+## Three ways to break down
+
+Asked for on 2026-12-29: "will we have them raising and breaking down? From the outside in?", and for a revolt "a totally
+different look", where "the fires begin from the cities. Spread out." Built on this branch, not live.
+
+- A raid burns in from the side the enemy came from: Kush from the south, the coast from the north, Libya from the desert. 60% of
+  the houses burn when a city falls, and a city wall comes down on that side.
+- A revolt begins beside the temple, around the granary and the leader's house, and spreads outwards. 12% burns in the first
+  season, 7% more in each that nobody calms, and never more than 45%. A city wall stays whole.
+- Hunger burns nothing. The families at the edge leave first, their roofs fall and the sand comes in, and after some years
+  the sand has covered them. This follows how the city grows and shrinks already.
+- The temple stands through all three. Building begins again from the middle out once the city is free and calm, and takes about
+  four years. The walls stay black for about three more.
+- `src/rules/city-harm.js` has the rules and the numbers, which are guesses, `src/map/city-harm.js` which house goes when,
+  `src/art/city-harm.js` and `city-ruins.js` draw it. Raiders who are beaten off burn nothing yet.
+- To settle when the live raids (PR 59) come in: that branch has its own flames and smoke for a city that falls, which a growing
+  city doesn't need, and its fighters have to find their way around these ruins.

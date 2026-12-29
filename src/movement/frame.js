@@ -49,7 +49,7 @@ export function drawFrame(seconds) {
   animateBarge(seconds);
   animateArmyBoats(seconds, time);
   animateLand(seconds, barge.st.x);
-  animateGrowingCities(seconds);
+  animateGrowingCities(seconds, time);
   animateOvenSmoke(time);
   renderer.render(stage, camera);
 }

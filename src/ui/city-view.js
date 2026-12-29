@@ -244,6 +244,27 @@ if (globalThis.maatTrying) {
       az: z > riverZ(x) ? Math.PI : 0,
     });
   };
+  // Breaks a city down as a raid from the `north`, the `south` or the `desert`, a `revolt` or `hunger` would, or lets it `heal`.
+  const SIDES = { north: -1, south: 1, desert: 0 };
+  globalThis.maatTrying.harm = (index, how) => {
+    const home = landMemory().cities[index];
+    const size = grownCities[index].goal;
+    const fire = (most, more) => ({ most, healed: 0, scar: 1, turn: state.turn, size, ...more });
+    home.harm ??= {};
+    if (how === "heal") {
+      home.tryEmpty = 0;
+      for (const one of Object.values(home.harm)) {
+        Object.assign(one, { healed: 1, scar: 0.35, turn: state.turn - 8 });
+      }
+    } else if (how === "hunger") {
+      home.tryEmpty = (size - 0.2) * 0.6;
+    } else if (how === "revolt") {
+      home.harm = { revolt: fire(0.42) };
+    } else {
+      home.harm = { raid: fire(0.6, { side: SIDES[how] }) };
+    }
+    globalThis.maatTrying.goThere(index);
+  };
   // The farms, small towns and gardens of `share` of the best years, from 0 to 1.
   globalThis.maatTrying.settleLand = (share) => {
     const land = landMemory();

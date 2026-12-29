@@ -22,7 +22,13 @@ export function greatCityGoal(index) {
   }
   const home = landMemory().cities[index];
   const tried = trying();
-  return (typeof tried === "object" ? tried[index] : tried) ?? home.built ?? wantedSize(home);
+  return (typeof tried === "object" ? tried[index] : tried) ?? home.stood ?? home.built ?? wantedSize(home);
+}
+
+// How far people still live in it. The houses outside that have been left.
+export function livedCitySize(index) {
+  const { built, stood = built, tryEmpty = 0 } = landMemory().cities[index];
+  return greatCityGoal(index) - (stood - built || 0) - tryEmpty;
 }
 
 export function greatCityPassesSeason(home) {

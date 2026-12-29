@@ -16,6 +16,8 @@ import {
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { jar, LIMEWASH, townHouse } from "./city-parts.js";
+import { animateFires, followHarm, harmOfPlot, wallBroken } from "./city-harm.js";
+import { buildRuins, KINDS_OF_RUIN, ruins } from "./city-ruins.js";
 import { buildCityWall, buildTemple, buildTempleGods } from "./great-temple.js";
 import { addMesh, box, builtMaterial, copiesMade, material, models, paintedMaterial } from "./shapes.js";
 import { world } from "./stage.js";
@@ -104,6 +106,7 @@ function buildHouses() {
       plain: copiesOf(aged(plain), builtMaterial, count),
     };
   });
+  buildRuins(cityPlans.reduce((sum, { plots }) => sum + plots.length, 0));
   const most = cityPlans.reduce((sum, { trees }) => sum + trees.length, 0);
   palms = ["palmA", "palmB", "palmC"].map((name) => copiesOf(models[name], paintedMaterial, most));
 }
@@ -180,7 +183,7 @@ function buildMarkets({ squares, stalls, toMap }) {
     }
     const mesh = addMesh(aged(mergeGeometries(parts)), builtMaterial, at.x, FLOOR, at.z);
     mesh.scale.setScalar(HOUSE_SIZE);
-    return { mesh, from };
+    return { mesh, from, market: true };
   });
 }
 
@@ -272,6 +275,22 @@ const seen = { x: 0, z: 0, d: 0, cities: "" };
 const inSight = ({ plan, size }) =>
   size > 0 && Math.abs(plan.middle.x - view.x) < plan.middle.reach + 8 + view.d * 1.15;
 
+const SOOT = new Color("#40362f");
+const CLEAN = new Color("#ffffff");
+const tinted = new Color();
+
+function drawRuin(plot, { burned, empty }, up) {
+  const name = burned >= empty ? "burned" : "empty";
+  const copies = ruins[name][plot.kind % KINDS_OF_RUIN];
+  place.position.set(plot.x, FLOOR - 0.01, plot.z);
+  place.rotation.set(0, plot.turn, 0);
+  const high = Math.max(burned, empty) * up;
+  place.scale.set((plot.wide / 0.44) * HOUSE_SIZE, high * HOUSE_SIZE, HOUSE_SIZE);
+  place.updateMatrix();
+  copies.setColorAt(copies.count, CLEAN);
+  copies.setMatrixAt(copies.count++, place.matrix);
+}
+
 function drawHouses(cities) {
   const reach = clamp(view.d * 0.55, 3.5, 11);
   const near = view.d < SEE_DOORS ? reach : 0;
@@ -279,27 +298,39 @@ function drawHouses(cities) {
   for (const kind of kinds) {
     kind.plain.count = kind.full.count = 0;
   }
-  for (const { plan, size } of cities) {
-    const tint = tints[plan.index];
-    for (const plot of plan.plots) {
+  const allRuins = [...ruins.burned, ...ruins.empty];
+  allRuins.forEach((copies) => (copies.count = 0));
+  for (const city of cities) {
+    const { plan, size } = city;
+    for (const [number, plot] of plan.plots.entries()) {
       const up = risen(plot, size);
       if (!up) {
         continue;
       }
+      const harm = harmOfPlot(city, number, plot);
+      if (harm.burned > 0.3 || harm.empty > 0) {
+        drawRuin(plot, harm, up);
+      }
+      // First it turns black, and then it falls in.
+      const stands = up * (1 - Math.max(clamp((harm.burned - 0.35) / 0.65, 0, 1), harm.empty));
+      if (stands < 0.02) {
+        continue;
+      }
+      const tint = tinted.copy(tints[plan.index]).lerp(SOOT, Math.min(1, harm.burned * 3 + harm.soot));
       const { full, plain, wide } = kinds[plot.kind];
       const close = near && Math.hypot(plot.x - seen.x, plot.z - seen.z) < near;
       const copies = close && left > 0 && full.count < full.instanceMatrix.count ? full : plain;
       left -= copies === full;
       place.position.set(plot.x, FLOOR - 0.01, plot.z);
       place.rotation.set(0, plot.turn, 0);
-      place.scale.set((plot.wide / wide) * HOUSE_SIZE, plot.tall * HOUSE_SIZE * up, HOUSE_SIZE);
+      place.scale.set((plot.wide / wide) * HOUSE_SIZE, plot.tall * HOUSE_SIZE * stands, HOUSE_SIZE);
       place.updateMatrix();
       copies.setColorAt(copies.count, tint);
       copies.setMatrixAt(copies.count++, place.matrix);
     }
   }
-  for (const { full, plain } of kinds) {
-    for (const copies of [full, plain]) {
+  for (const all of [...kinds.map(({ full, plain }) => [full, plain]), allRuins]) {
+    for (const copies of all) {
       copies.instanceMatrix.needsUpdate = true;
       if (copies.instanceColor) {
         copies.instanceColor.needsUpdate = true;
@@ -327,11 +358,16 @@ function drawPalms(cities) {
   palms.forEach((copies) => (copies.instanceMatrix.needsUpdate = true));
 }
 
-function drawTheRest({ floor, sights, size }) {
+function drawTheRest({ floor, sights, size, lived }) {
   const last = floor.squares.findLastIndex(({ from }) => from < size);
   floor.geometry.setDrawRange(0, size ? (last + 1) * 6 : 0);
-  for (const { mesh, from } of sights) {
+  for (const { mesh, from, market } of sights) {
     mesh.visible = size > from;
+    if (market) {
+      const up = clamp((lived - from) / RISES, 0, 1); // nobody sells anything where nobody lives
+      mesh.visible = up > 0;
+      mesh.scale.y = Math.max(0.01, up) * HOUSE_SIZE;
+    }
   }
 }
 
@@ -354,6 +390,8 @@ export function showGrowingCities(atOnce) {
     city.goal = greatCityGoal(city.plan.index);
     if (atOnce) {
       city.size = city.goal;
+      city.harm = {};
+      followHarm(city, 0, true);
       if (city.temple) {
         world.remove(city.temple.group);
         city.temple = undefined;
@@ -380,12 +418,18 @@ function animateCity(city, seconds) {
   }
   if (city.wall) {
     const up = clamp((size - WALL_FROM) / 0.05, 0, 1);
-    city.wall.visible = up > 0;
-    city.wall.scale.y = Math.max(up, 0.01) * HOUSE_SIZE;
+    city.wall.group.visible = up > 0;
+    city.wall.group.scale.y = Math.max(up, 0.01) * HOUSE_SIZE;
+    for (const { side, whole, broken } of city.wall.parts) {
+      const down = wallBroken(city, side);
+      whole.visible = down < 1;
+      broken.visible = down > 0;
+      whole.scale.y = Math.max(0.01, 1 - down);
+    }
   }
 }
 
-export function animateGrowingCities(seconds) {
+export function animateGrowingCities(seconds, time) {
   if (!state.cities) {
     return;
   }
@@ -393,7 +437,8 @@ export function animateGrowingCities(seconds) {
   let grew = false;
   for (const city of grownCities) {
     city.size += clamp(city.goal - city.size, -step, step);
-    if (city.size !== city.shown) {
+    const harmed = followHarm(city, seconds);
+    if (city.size !== city.shown || harmed) {
       city.shown = city.size;
       grew = true;
       drawTheRest(city);
@@ -406,6 +451,7 @@ export function animateGrowingCities(seconds) {
   const near = moved && Math.min(view.d, seen.d) < SEE_DOORS;
   const cities = grownCities.filter(inSight);
   const which = cities.map(({ plan }) => plan.index).join();
+  animateFires(cities, FLOOR, time);
   if (grew) {
     makeWay();
   }

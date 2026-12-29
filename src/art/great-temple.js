@@ -6,7 +6,9 @@ import { column, cornice, GOLD, LIMEWASH, mast, obelisk, pylon, silo, sloping } 
 import { CITY_LOOKS, ownThings, terracedTemple } from "./city-buildings.js";
 import { godShapes, goldenLook } from "./gods.js";
 import { addMesh, box, builtMaterial } from "./shapes.js";
+import { world } from "./stage.js";
 import { aged } from "./worn.js";
+import { chance } from "../lib/chance.js";
 import { HOUSE_SIZE } from "../map/city-plan.js";
 
 const STONE = "#f0d6a2";
@@ -160,21 +162,49 @@ const stepsOfOsiris = () => [
 const landing = (kind) => (kind === "great" ? [] : [box(0.7, 0.025, 2.6, PAVING, 0, 0, 1.8)]);
 
 // A brick wall around the whole city, open towards the river.
+// { group, parts: [{ side, whole, broken }] }, where side is 0 for its back and -1 or 1 for its ends, as in city-harm.js.
 export function buildCityWall({ wall: { wide, deep }, toMap, facing }, floor) {
   const at = toMap(0, 0);
-  const parts = [
-    ...wall(-wide, -deep, wide, -deep),
-    ...wall(-wide, -deep, -wide, -0.6),
-    ...wall(wide, -deep, wide, -0.6),
-    ...[-wide, -wide / 2, 0, wide / 2, wide].map((x) => sloping(0.7, 1.05, 0.7, 0.05, BRICK, x, 0, -deep)),
-    ...[-wide, wide].flatMap((x) =>
-      [0.66, 0.36, 0.06].map((share) => sloping(0.7, 1.05, 0.7, 0.05, BRICK, x, 0, -deep * share - 0.4)),
-    ),
+  const group = new Group();
+  group.position.set(at.x, floor, at.z);
+  group.rotation.y = facing;
+  group.scale.setScalar(HOUSE_SIZE);
+  world.add(group);
+  const tower = (x, z) => sloping(0.7, 1.05, 0.7, 0.05, BRICK, x, 0, z);
+  const ends = (x) => [
+    ...wall(x, -deep, x, -0.6),
+    ...[0.66, 0.36, 0.06].map((share) => tower(x, -deep * share - 0.4)),
   ];
-  const mesh = addMesh(aged(mergeGeometries(parts)), builtMaterial, at.x, floor, at.z);
-  mesh.rotation.y = facing;
-  mesh.scale.setScalar(HOUSE_SIZE);
-  return mesh;
+  const back = [
+    ...wall(-wide, -deep, wide, -deep),
+    ...[-wide, -wide / 2, 0, wide / 2, wide].map((x) => tower(x, -deep)),
+  ];
+  const sides = [
+    [0, back, (share) => [(share - 0.5) * 2 * wide, -deep]],
+    [-1, ends(-wide), (share) => [-wide, -deep + share * (deep - 0.6)]],
+    [1, ends(wide), (share) => [wide, -deep + share * (deep - 0.6)]],
+  ];
+  const parts = sides.map(([side, shape, along]) => ({
+    side,
+    whole: addMesh(aged(mergeGeometries(shape)), builtMaterial, 0, 0, 0, 0, group),
+    broken: addMesh(aged(mergeGeometries(brokenWall(along, side))), builtMaterial, 0, 0, 0, 0, group),
+  }));
+  return { group, parts };
+}
+
+// Stumps with gaps between them, and what has fallen at their feet.
+function brokenWall(along, side) {
+  const dice = chance(41 + side);
+  return Array.from({ length: 34 }, (_, i) => {
+    const [x, z] = along((i + 0.5) / 34);
+    const middle = 1 - Math.abs(i / 17 - 1);
+    const high = Math.max(0.05, 0.62 - middle * 0.55 + (dice() - 0.5) * 0.45);
+    const fallen = [dice() - 0.5, dice() - 0.5];
+    return [
+      box(side ? 0.32 : 0.5, high, side ? 0.4 : 0.32, i % 3 ? BRICK : "#5b4231", x, 0, z),
+      box(0.17, 0.11, 0.14, BRICK, x + fallen[0], 0, z + fallen[1] * 1.2, dice() * 3),
+    ];
+  }).flat();
 }
 
 // The golden god on both sides of the gate, once the pharaoh has given the city its statue. Without heads, if they've been cut off.

@@ -79,7 +79,10 @@ the city pulled it down). `wall` is how many pieces of the new wall stand, `rest
 `fell` the last turn an enemy held it. `toolsDown` is 1 while its people refuse to work for a pharaoh they hate.
 
 `land.cities[index].built` is how far a city that has its true size on the map has grown, from 0.24 to 0.8
-(`src/rules/great-cities.js`). Only Thebes has it. Missing in older saves, which work it out from `size`.
+(`src/rules/great-cities.js`). Missing in older saves, which work it out from `size`. `stood` is how far its empty houses still
+stand, and `harm` what burned (`src/rules/city-harm.js`): `raid` and `revolt`, each with `most`, the share of the houses that
+burned, `healed`, how much of that has been built again, `scar`, how black the rest still is, all from 0 to 1, `turn`, `size`, how
+big the city was, and for a raid `side`, where the enemy came from: -1 north, 1 south, 0 the desert. Both may be missing.
 
 `land.desert` is how far the desert has come to life (`src/rules/desert.js`): `alive` now and `most` ever, from 0 to 30,
 shared out over the places in `src/map/desert-spots.js` in that order. Older games get one from how Egypt is doing.
