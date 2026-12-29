@@ -35,6 +35,7 @@ import {
   theyCarvedDogs,
   theyCarvedYourFace,
 } from "./scenes.js";
+import { cutTheWay } from "../canals/woods-in-the-way.js";
 import { citiesReached } from "../canals/canals.js";
 import { CITIES } from "../text/cities.js";
 import { CANAL_NOTES } from "../canals/text.js";
@@ -120,6 +121,10 @@ function workGoesOn() {
     return;
   }
   const further = nextShare(road);
+  const cut = cutTheWay(road.id);
+  if (cut.trees) {
+    tell(road, cut.wood ? "cut" : "cutYoung", "good", { wood: cut.wood });
+  }
   for (const thing in each) {
     state[thing] = Math.round((state[thing] - each[thing]) * 10) / 10;
   }

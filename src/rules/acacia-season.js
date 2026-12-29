@@ -25,6 +25,7 @@ import { note, queueScene } from "./chronicle.js";
 import { cityName, crewsOf } from "./city-crews.js";
 import { sendLoad, TO_THE_PALACE } from "./metals.js";
 import { random } from "./random.js";
+import { isUnderCanal } from "../canals/woods-in-the-way.js";
 import { state } from "./state.js";
 import { practise } from "./workshops.js";
 import {
@@ -104,7 +105,7 @@ function treesComeUp(store) {
   }
   store.valleys[next] = { since: state.turn };
   store.trees[next] = Array.from({ length: VALLEY_TREES }, (_, i) =>
-    i < FIRST_IN_VALLEY ? 4 + (i % 3) : -1,
+    i < FIRST_IN_VALLEY && !isUnderCanal(next, i) ? 4 + (i % 3) : -1,
   );
   const facts = { city: cityName({ city: cityNear(next) }) };
   note(fill(ACACIA_NOTES.valley, facts), "good");

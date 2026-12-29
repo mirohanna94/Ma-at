@@ -355,3 +355,22 @@ test("everything about the mines can be heard to the end, and nothing that was w
   assert.deepEqual([...new Set(silent)], []);
   assert.ok(NOTES && WINDOW && WHERE && METAL && FOREMAN && LOOKER);
 });
+
+test("no mine and no road to one lies along a canal, though a road may cross one", async () => {
+  const { CANAL_LINES } = await import("../src/map/canal-lines.js");
+  const far = (spot, line) => Math.min(...line.map(({ x, z }) => Math.hypot(spot.x - x, spot.z - z)));
+  for (const [canal, corners] of Object.entries(CANAL_LINES)) {
+    const line = alongTrack(corners, 0.2);
+    // The old copper mine's track was there first, and the canal opposite Memphis goes over the end of it.
+    for (const id of SEAM_IDS.filter((one) => one !== "copper")) {
+      assert.ok(far(SEAMS[id], line) > 5, `${canal} is too close to ${id}`);
+      for (const spot of [SEAMS[id].well, SEAMS[id].depot]) {
+        assert.ok(far(spot, line) > 1, `${canal} is in the camp of ${id}`);
+      }
+    }
+    for (const way of allWays().filter((one) => one !== SEAMS.copper.track)) {
+      const beside = alongTrack(way, 0.2).filter((spot) => far(spot, line) < 0.8).length * 0.2;
+      assert.ok(beside < 3, `${canal} has ${beside} of a road along it`);
+    }
+  }
+});

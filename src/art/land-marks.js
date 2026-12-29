@@ -42,7 +42,8 @@ let marks = [];
 export const standingMarks = () => marks;
 
 function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
-  if (canalRuns(x, z, /acacia/i.test(kind) ? 1.4 : 0.6) && !/^(canal|city)/.test(name)) {
+  // The trees in the woods are cut down first, so they stay until then (src/canals/woods-in-the-way.js).
+  if (!/^(canal|city|wood)/.test(name) && canalRuns(x, z, /acacia/i.test(kind) ? 1.4 : 0.6)) {
     return;
   }
   if (cityCovers(x, z, 0.03) && !/^city\d/.test(name)) {
@@ -822,16 +823,19 @@ export function landMarks() {
   return marks;
 }
 
-/** Only the roads, for when the builders have come a little further. */
-export const isOfRoad = (name) => /^(city\d\.)?laid/.test(name);
-export function roadMarks() {
-  const others = marks.filter(({ name }) => !isOfRoad(name));
+// Marks only some things again, for when the builders have come a little further.
+function markAgain(isOne, markThem) {
+  const others = marks.filter(({ name }) => !isOne(name));
   marks = [];
-  markRoads(mark);
-  const roads = marks;
-  marks = [...others, ...roads];
-  return roads;
+  markThem(mark);
+  const again = marks;
+  marks = [...others, ...again];
+  return again;
 }
+export const isOfRoad = (name) => /^(city\d\.)?laid/.test(name);
+export const roadMarks = () => markAgain(isOfRoad, markRoads);
+export const isOfWood = (name) => name.startsWith("wood");
+export const woodMarks = () => markAgain(isOfWood, markWoods);
 
 // The place on the map that a piece of news is about.
 export function newsSpot([type, id, index]) {

@@ -92,6 +92,8 @@ different look", where "the fires begin from the cities. Spread out." Built on t
   season, 7% more in each that nobody calms, and never more than 45%. A city wall stays whole.
 - Hunger burns nothing. The families at the edge leave first, their roofs fall and the sand comes in, and after some years
   the sand has covered them. This follows how the city grows and shrinks already.
+- However small the town, the fires stay inside it, and each starts, grows and dies in one place. At first they jumped, because
+  new houses were chosen while the fire spread.
 - The temple stands through all three. Building begins again from the middle out once the city is free and calm, and takes about
   four years. The walls stay black for about three more.
 - `src/rules/city-harm.js` has the rules and the numbers, which are guesses, `src/map/city-harm.js` which house goes when,

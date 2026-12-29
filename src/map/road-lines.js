@@ -82,7 +82,8 @@ function rounded(line) {
 }
 const lineOf = (id) => (id === "thebes" ? LINES[id] : rounded(rounded(LINES[id])));
 
-const APART = { arm: 0.5, edfu: 0.5, mine: 0.95, libya: 1, coast: 1, kush: 1, thebes: 0.62, abydos: 0.86 };
+const CANAL_PIECE = 0.5;
+const APART = { mine: 0.95, libya: 1, coast: 1, kush: 1, thebes: 0.62, abydos: 0.86 };
 // How big the sphinxes are, and how far each row is from the middle of the road.
 export const SPHINX_ROWS = {
   thebes: { apart: 0.42, size: 0.44, out: 0.24 },
@@ -98,7 +99,9 @@ const once = (name, make) => (made[name] ??= make());
 
 // The pieces of the road itself, in the order they are laid.
 export const roadPieces = (id) =>
-  once(id, () => alongTrack(lineOf(id), APART[id] ?? APART.mine).map(withTurn));
+  once(id, () =>
+    alongTrack(lineOf(id), APART[id] ?? (MINE_ROAD_LINES[id] ? APART.mine : CANAL_PIECE)).map(withTurn),
+  );
 export const sphinxPairs = (id) =>
   once(id + "pairs", () => alongTrack(lineOf(id), SPHINX_ROWS[id].apart).slice(1).map(withTurn));
 

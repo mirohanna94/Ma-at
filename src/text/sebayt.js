@@ -140,12 +140,18 @@ export const PAGES = [
     id: "canals",
     part: "land",
     t: "Canals, and the river’s other arm",
-    opens: /second arm of the river|bring the water in above the city|water is running the whole length/i,
+    opens:
+      /second arm of the river|bring the water in above the city|water is running the whole length|runs east, Pharaoh, as straight as/i,
     wall: "carpenters-old",
-    real: "There is a real second arm. It’s called Bahr Yussef, it runs beside the Nile for a long way, and it carries water to the Fayum. It began as a natural branch, and pharaohs of the Twelfth Dynasty, about 900 years before this game, had it made wider and deeper. Digging was something to be proud of. Khety, who ruled the city of Asyut about a thousand years before this game, had written in his tomb that he dug canals to land that had been dry, and that he gave grain to his people when the river was too low.",
-    guess: "How much of the arm was full of sand in the time of this game isn’t known.",
-    made: "In truth it leaves the Nile between Abydos and Hermopolis, and doesn’t run behind Abydos. The canal at Edfu is our invention, and so are how many seasons the digging takes, how much more grain it brings, and that a builders’ guild does it. In Egypt it was ordinary people who were called up to dig.",
-    from: [wiki("Bahr_Yussef", "Bahr Yussef"), wiki("Khety_I_(nomarch)", "Khety I of Asyut")],
+    real: "There is a real second arm. It’s called Bahr Yussef, it runs beside the Nile for a long way, and it carries water to the Fayum. It began as a natural branch, and pharaohs of the Twelfth Dynasty, about 900 years before this game, had it made wider and deeper. Digging was something to be proud of. Khety, who ruled the city of Asyut about a thousand years before this game, had written in his tomb that he dug canals to land that had been dry, and that he gave grain to his people when the river was too low. Down the dry valley behind Bubastis there was a canal too, from the Nile towards the Red Sea. It was probably begun by the pharaoh Necho, about 460 years after this game begins, and Darius of Persia dug it again or finished it.",
+    guess:
+      "How much of the arm was full of sand in the time of this game isn’t known. Greek and Roman writers believed that a much older pharaoh, Sesostris, had been the first to try to reach the Red Sea, but nobody has shown that he did.",
+    made: "In truth it leaves the Nile between Abydos and Hermopolis, and doesn’t run behind Abydos. The canals at Edfu, Thebes, Sais and opposite Memphis are our invention, and so are the lake at the end of the one behind Bubastis, how many seasons the digging takes, how much more grain it brings, and that a builders’ guild does it. In Egypt it was ordinary people who were called up to dig.",
+    from: [
+      wiki("Bahr_Yussef", "Bahr Yussef"),
+      wiki("Khety_I_(nomarch)", "Khety I of Asyut"),
+      wiki("Canal_of_the_Pharaohs", "Canal of the Pharaohs"),
+    ],
   },
   {
     id: "pyramids",

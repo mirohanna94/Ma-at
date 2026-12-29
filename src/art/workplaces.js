@@ -47,7 +47,7 @@ const MORE_HILLS = [
 // Two of the places are close together, and nobody could see into a mine with a hill of the other one in front of it.
 const beforeAnotherMine = (x, z, here) =>
   Object.values(SEAMS).some(
-    (seam) => seam.id !== here.id && Math.abs(seam.x - x) < 4.8 && Math.abs(seam.z + 2.5 - z) < 4.5,
+    (seam) => seam.id !== here.id && Math.abs(seam.x - x) < 6.6 && Math.abs(seam.z + 2.5 - z) < 4.5,
   );
 function goldHills(spot, colours = HILL_COLOURS) {
   const free = [];
@@ -58,6 +58,7 @@ function goldHills(spot, colours = HILL_COLOURS) {
     if (
       clear &&
       !beforeAnotherMine(x, z, spot) &&
+      (away < -2 || Math.abs(along) - width * 1.2 > 3.6) &&
       free.length < GOLD_HILLS.length &&
       free.every((other) => Math.hypot(along - other[0], away - other[1]) > (width + other[2]) * 0.55)
     ) {

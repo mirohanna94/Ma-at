@@ -30,6 +30,9 @@ import {
   takeOldSphinxes,
 } from "./roads.js";
 import { roadsWanted } from "../mines/mine-roads.js";
+import { CITY_SPOTS } from "../map/geography.js";
+import { roadAt } from "../map/road-lines.js";
+import { treesInTheWay } from "../canals/woods-in-the-way.js";
 import { wateredBy } from "../canals/canals.js";
 import { CANAL_NOTES, CANAL_PLANS, CANAL_SCENES } from "../canals/text.js";
 import { PLANS, ROAD_NAMES, ROAD_NOTES, SCENES, TALK } from "./text.js";
@@ -57,6 +60,10 @@ export const buildersFeel = (change) => {
 
 // ---- Where to? ----
 
+const AT_A_TIME = 3;
+const isReady = ({ after }) => !after || !!(roadOf(after) && isFinished(roadOf(after)));
+// From where the builders live to where a canal begins.
+const howFar = (id, guild) => Math.abs(roadAt(id, 0).x - CITY_SPOTS[guild.city].x);
 const planFor = (id) =>
   ROADS[id].kind === "desert"
     ? {
@@ -73,7 +80,11 @@ export function askAboutRoads(first) {
   const other = { t: TALK.other, f: () => which() };
   const open = (kind) =>
     (kind === "desert" ? roadsWanted() : ROAD_IDS).filter(
-      (id) => ROADS[id].kind === kind && !(roadOf(id) && isFinished(roadOf(id))) && standing(ROADS[id]),
+      (id) =>
+        ROADS[id].kind === kind &&
+        !(roadOf(id) && isFinished(roadOf(id))) &&
+        standing(ROADS[id]) &&
+        isReady(ROADS[id]),
     );
 
   const which = () =>
@@ -87,23 +98,35 @@ export function askAboutRoads(first) {
             .filter((kind) => open(kind).length)
             .map((kind) => ({
               t: TALK.kinds[kind],
-              f: () => (kind === "desert" && open(kind).length === 1 ? planOf(open(kind)[0]) : whereTo(kind)),
+              f: () =>
+                kind === "canal"
+                  ? canalsFrom(0)
+                  : kind === "desert" && open(kind).length === 1
+                    ? planOf(open(kind)[0])
+                    : whereTo(kind),
             })),
           leave,
         ],
         calmAsks(TALK.asks),
       ),
     );
+  // Three at a time, so that nobody has to choose from a long list.
+  const canalsFrom = (start) => {
+    const near = open("canal").sort((one, other) => howFar(one, guild) - howFar(other, guild));
+    const more = near.length > start + AT_A_TIME;
+    return says(who, "calm", (start ? CANAL_PLANS.elsewhere : CANAL_PLANS.where).text, [
+      ...near
+        .slice(start, start + AT_A_TIME)
+        .map((id) => ({ t: planFor(id).pick + ".", f: () => planOf(id) })),
+      ...(more ? [{ t: CANAL_PLANS.elsewhere.pick, f: () => canalsFrom(start + AT_A_TIME) }] : []),
+      other,
+    ]);
+  };
   const whereTo = (kind) =>
-    says(
-      who,
-      "calm",
-      (kind === "canal"
-        ? CANAL_PLANS.where
-        : PLANS[kind === "army" ? "border" : kind === "desert" ? "whichMine" : "sphinx"]
-      ).text,
-      [...open(kind).map((id) => ({ t: planFor(id).pick + ".", f: () => planOf(id) })), other],
-    );
+    says(who, "calm", PLANS[kind === "army" ? "border" : kind === "desert" ? "whichMine" : "sphinx"].text, [
+      ...open(kind).map((id) => ({ t: planFor(id).pick + ".", f: () => planOf(id) })),
+      other,
+    ]);
   const planOf = (id) => {
     const { kind } = ROADS[id];
     const words =
@@ -124,7 +147,8 @@ export function askAboutRoads(first) {
             ok: () => canLay(id),
             f: () => {
               begin(id);
-              return says(who, "pleased", words.begun);
+              const trees = treesInTheWay(id).length > 0;
+              return says(who, "pleased", trees ? words.trees : words.begun);
             },
           },
           ...(kind === "sphinx" && !roadOf(id) ? [{ t: PLANS.taken.t, f: () => oldSphinxes(id) }] : []),
