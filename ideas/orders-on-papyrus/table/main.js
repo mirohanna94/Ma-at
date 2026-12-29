@@ -185,7 +185,7 @@ let sharp = 2;
 let office = null;
 
 // Where each scroll lies, and how much of the table you see: [left, top, wide, tall].
-const besideCities = () => (narrow ? [[231, 0], [0, 668], 231, 62] : [[552, 0], [1016, 74], 0, 164]);
+const besideCities = () => (narrow ? [[231, 0], [0, 668], 231, 62] : [[552, 0], [1016, 22], 0, 184]);
 // With all five open they lie in a bow round the scribe, each turned to where they sit.
 const BOW = 4600;
 function inTheBow(index) {
@@ -252,16 +252,23 @@ function sealPlace(crew) {
     ? scroll.spot(x, y, 0.024)
     : scroll.spot(scroll.wide * 0.85, LABEL / 4, 0.16);
 }
+const middleOf = (crew) => {
+  const job = state.jobs[crew];
+  return job === null ? homeSpot(crew) : jobSpot(job, crewsAt(job).indexOf(crew));
+};
 function isHidden(crew) {
   const job = state.jobs[crew];
   const scroll = scrolls[job === null ? CITIES_SCROLL : PART_OF[job]];
   const [, y] = job === null ? homeSpot(crew) : jobSpot(job, crewsAt(job).indexOf(crew));
-  return y / UNIT > scroll.long - 0.08;
+  return (
+    y / UNIT > scroll.long - 0.08 || isCovered(job === null ? CITIES_SCROLL : PART_OF[job], ...middleOf(crew))
+  );
 }
 const lyingOn = (crew) => (state.jobs[crew] === null ? CITIES_SCROLL : PART_OF[state.jobs[crew]]);
 const swing = new THREE.Vector3();
 const sliding = new Set();
 function settle() {
+  stackUp(still);
   if (!scribe) {
     return;
   }
@@ -377,7 +384,13 @@ const seatFor = () =>
     : (narrow ? at(230, 1400, 0.36) : at(725, 880, 0.36)).add(new THREE.Vector3(0, 0, 2.2));
 // The palette and the water lie by the hand that writes.
 const toolsFor = () =>
-  narrow ? (open === null ? at(585, 1130) : at(340, 890)) : open === null ? at(1640, 890) : at(1230, 715);
+  narrow
+    ? open === null
+      ? at(585, 1130)
+      : at(340, 890, 0.12)
+    : open === null
+      ? at(1640, 890)
+      : at(1230, 768, 0.12); // on top of the sheets, which keeps them flat
 // An arm comes from its shoulder, so a hand that reaches far across turns with it.
 const yawTo = (point, side) =>
   -Math.atan2(point.x - (scribe.seat.x + side * 0.65), scribe.seat.z - point.z) * 0.75;
@@ -423,64 +436,82 @@ const rolling = (index, side) => () => {
     pose: side > 0 ? POSES.pen : POSES.roll,
   };
 };
-// On the upper roll, to keep it where it is while the other hand pulls the lower one open.
-const pinning = (index) => () => {
-  const scroll = scrolls[index];
-  const [upper] = scroll.rolls;
-  const point = upper.getWorldPosition(new THREE.Vector3());
-  point.y += upper.scale.y * 0.8;
-  point.x -= scroll.across * 0.4;
-  return { point, yaw: yawTo(point, -1), pitch: 0.05, pose: POSES.rest, by: "tip" };
+// Flat on the top of a sheet, to slide it over the floor.
+const flatOn = (index, side) => () => {
+  const point = scrolls[index].spot(sizeOf(index)[0] * (0.5 + side * 0.22), 46, 0.02);
+  if (isCovered(index, sizeOf(index)[0] * (0.5 + side * 0.22), 46)) {
+    point.y += 0.09;
+  }
+  return { point, yaw: yawTo(point, side), pitch: 0.05, pose: side > 0 ? POSES.pen : POSES.rest, by: "tip" };
 };
 const letGo = () =>
   Promise.all([left.go(inHand === null ? resting(-1) : holding, 650, 0.12), right.go(resting(1), 650, 0.12)]);
 
-const smooth = (t) => t * t * (3 - 2 * t);
-
 // ---------- moving round the table ----------
 // Everything goes to where it belongs now: the scrolls slide and roll in the scribe's hands, and you lean in or step back.
-// Papyrus wants to stay rolled up: it opens in three pulls, and gives back a little after each one.
-function inPulls(t) {
-  const pull = Math.min(2, Math.floor(t * 3));
-  const part = t * 3 - pull;
-  const eased = part * part * (3 - 2 * part);
-  return (pull + eased + Math.sin(Math.PI * Math.max(0, part - 0.62) * 2.6) * 0.035 * (pull < 2 ? 1 : 0)) / 3;
-}
-// Carries a rolled up scroll through the air to where it belongs, over whatever lies in between.
-async function carry(scroll, to, ms) {
+// They stay unrolled. The ones you aren't working on lie half under each other, so that you see the top of each.
+const DRAGS = 620;
+async function slide(hand, side, index) {
+  await hand.go(flatOn(index, side), 300, 0.1);
+  const scroll = scrolls[index];
   const from = scroll.place;
-  sound.grip();
-  await animate(ms, (t) => {
-    const swing = Math.sin(t * Math.PI);
-    scroll.put(from.map((one, i) => one + (to[i] - one) * t + (i === 2 ? swing * 0.07 : 0)));
-    scroll.group.position.y = Math.min(1, swing * 1.5) * 0.34;
+  const [x, y, turn = 0] = placeOf(index);
+  sound.rustle(DRAGS / 1000, 1);
+  // First up, and then all the way over.
+  const up = Math.min(0, y - from[1]) * 0.25 - 60;
+  await animate(DRAGS, (t) => {
+    const arc = Math.sin(t * Math.PI);
+    scroll.put([
+      from[0] + (x - from[0]) * t,
+      from[1] + (y - from[1]) * t + up * arc,
+      from[2] + (turn - from[2]) * t + arc * 0.02 * Math.sign(x - from[0]),
+    ]);
   });
-  scroll.put(to);
-  scroll.group.position.y = 0;
-  sound.tap();
 }
-// One scroll is put away before the next is fetched, so there is never more than one in the scribe's hands.
-async function swap(away, next) {
-  const [old, fresh] = [scrolls[away], scrolls[next]];
-  const [home, beside] = [away, next].map(placeOf).map(([x, y, turn = 0]) => [x, y, turn]);
-  const straight = (t) => t;
-  await Promise.all([left.go(rolling(away, -1), 340, 0.1), right.go(rolling(away, 1), 340, 0.1)]);
-  sound.rustle(0.6, 2);
-  await animate(620, (t) => old.open(1 - t));
-  left.go(resting(-1), 520, 0.1);
-  await carry(old, home, 520);
-  await right.go(rolling(next, 1), 300, 0.16);
-  const coming = carry(fresh, beside, 520);
-  await rest(230);
-  left.go(pinning(next), 420, 0.1);
-  await coming;
-  await rest(60);
-  sound.rustle(0.8, 3);
-  // Once it lies open far enough, it stays where it is by itself.
-  rest(480).then(() => left.go(resting(-1), 620, 0.12));
-  await animate(820, (t) => fresh.open(inPulls(t)), straight);
+// How high each scroll lies: on the floor, or on the ones under it. A sheet is thin, but the rolls at its ends are not.
+let lowest = null; // the one that the others slide over while you lean in or step back
+const orderOf = (index) => (index === lowest ? -1 : index);
+function stackUp(atOnce) {
+  const lies = [];
+  for (const index of scrolls.map((_, i) => i).sort((a, b) => orderOf(a) - orderOf(b))) {
+    const { place, across, whole, share: isOpen, group } = scrolls[index];
+    const [top, bottom] = [[0], [0]];
+    for (const [other, below] of Object.entries(lies)) {
+      const { place: at, across: wide, whole: long } = scrolls[other];
+      const beside = Math.abs(place[0] - at[0]) > ((across + wide) / 2) * UNIT;
+      if (isOpen && scrolls[other].share && !beside && Math.abs(place[1] - at[1]) < long * UNIT) {
+        // It rests on that sheet with its upper edge, and further down on the roll at the end of it.
+        const slope = (below[1] - below[0]) / long;
+        const down = (place[1] - at[1]) / UNIT;
+        const first = below[0] + slope * Math.max(0, down) + (down < 0.06 ? 0.066 : 0.014);
+        top.push(first);
+        const part = Math.max(0.3, (long - down) / whole);
+        bottom.push(first + (below[1] + 0.06 - first) / Math.min(1, part));
+      }
+    }
+    lies[index] = [Math.max(...top), Math.max(...top, ...bottom)];
+    const [high, tilt] = [lies[index][0], (lies[index][0] - lies[index][1]) / whole];
+    const quick = atOnce ? 1 : 0.22;
+    if (Math.abs(high - group.position.y) + Math.abs(tilt - group.rotation.x) > 0.0005) {
+      dirty = true;
+    }
+    group.position.y += (high - group.position.y) * quick;
+    group.rotation.x += (tilt - group.rotation.x) * quick;
+  }
 }
-async function arrange(ms = 2200) {
+// Whether another sheet lies over a place on a scroll.
+function isCovered(index, x, y) {
+  const point = scrolls[index].spot(x, y);
+  return scrolls.some((other, i) => {
+    if (orderOf(i) <= orderOf(index)) {
+      return false;
+    }
+    const [left, down] = other.under(point);
+    return left > 0 && left < other.across * UNIT && down > -10 && down < other.long * UNIT;
+  });
+}
+let shown = null; // which work lay beside the cities before
+async function arrange(ms = 1900) {
   busy = true;
   if (heapOf !== null) {
     heapDone();
@@ -489,74 +520,57 @@ async function arrange(ms = 2200) {
   $("back").hidden = open === null;
   $("done").hidden = $("egypt").hidden = open !== null;
   $("ask").hidden = open === null;
-  const [seat, seatTo] = [scribe.seat.clone(), seatFor()];
-  const [tools, toolsTo] = [office.tools.position.clone(), toolsFor()];
-  const moving = scrolls.flatMap((scroll, index) => {
-    const [x, y, turn = 0] = placeOf(index);
-    const [from, to, share] = [scroll.place, [x, y, turn], scroll.share];
-    const goal = open === null || index === open || index === CITIES_SCROLL ? 1 : 0;
-    const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    return far || share !== goal ? [{ scroll, index, from, to, share, goal, far }] : [];
-  });
-  const [away, next] = [moving.find(({ goal }) => !goal), moving.find(({ goal }) => goal)];
-  if (moving.length === 2 && away?.share === 1 && next?.share === 0) {
-    await swap(away.index, next.index);
-    right.go(resting(1), 600, 0.12);
+  const [before, work] = [shown, [0, 1, 2, 3]];
+  shown = open;
+  if (before !== null && open !== null) {
+    if (before !== open) {
+      // The old one goes over to the others, and as soon as it's out of the way the other hand brings the new one.
+      const away = slide(right, 1, before);
+      await rest(560);
+      await Promise.all([away, slide(left, -1, open)]);
+    }
+    letGo();
     done();
     return;
   }
-  // The left hand takes whatever ends up furthest to the left, so the arms never cross. When you lean in, the right hand
-  // clears away the scroll that has to pass over the open one.
-  const near = ({ index }) => Math.abs(scrolls[index].group.position.x - seatTo.x);
-  const ends = (a, b) => a.to[0] - b.to[0];
-  const leaving = moving.filter(({ goal }) => !goal).sort((a, b) => a.from[0] - b.from[0]);
-  const staying = moving
-    .filter(({ goal }) => goal)
-    .sort((a, b) => (narrow ? b.far - a.far : near(a) - near(b)));
-  const cities = staying.find(({ index }) => index === CITIES_SCROLL);
-  const [first, second] = !leaving.length
-    ? staying.slice(0, 2).sort(ends)
-    : cities
-      ? [cities, leaving[0]]
-      : [[...leaving].sort((a, b) => b.far - a.far)[0], staying[0] ?? leaving[0]].sort(
-          (a, b) => a.from[0] - b.from[0],
-        );
-  if (first) {
-    left.go(rolling(first.index, -1), 420, 0.12);
-  }
-  if (second) {
-    right.go(rolling(second.index, 1), 420, 0.12);
-  }
-  const looking = Promise.all([
-    flyTo(view(), ms * 0.8),
-    animate(ms * 0.8, (t) => {
+  lowest = open ?? before;
+  // Each hand takes the scrolls on its own side, one after the other.
+  const [onLeft, onRight] = [work.filter((i) => i < lowest), work.filter((i) => i > lowest)];
+  // On a phone they lie in two columns, so each hand has its own.
+  const column = (side) => work.filter((i) => i % 2 === side).sort((a, b) => (a === lowest) - (b === lowest));
+  const hands = narrow
+    ? [column(0), column(1)]
+    : open === null
+      ? [
+          [CITIES_SCROLL, ...onLeft],
+          [...onRight.reverse(), lowest],
+        ]
+      : [
+          [...onLeft, ...(onLeft.length < 2 ? [lowest] : []), CITIES_SCROLL],
+          [...onRight, ...(onLeft.length < 2 ? [] : [lowest])],
+        ];
+  const isAway = (index) => {
+    const [[x, y], [toX, toY]] = [scrolls[index].place, placeOf(index)];
+    return Math.hypot(toX - x, toY - y) > 3;
+  };
+  const [seat, seatTo] = [scribe.seat.clone(), seatFor()];
+  const [tools, toolsTo] = [office.tools.position.clone(), toolsFor()];
+  await Promise.all([
+    flyTo(view(), ms),
+    animate(ms, (t) => {
       scribe.seat.lerpVectors(seat, seatTo, t);
       office.tools.position.lerpVectors(tools, toolsTo, t);
     }),
+    ...hands.map(async (mine, i) => {
+      const [hand, side] = i ? [right, 1] : [left, -1];
+      for (const index of mine.filter(isAway)) {
+        await slide(hand, side, index);
+      }
+      hand.go(resting(side), 600, 0.12);
+    }),
   ]);
-  await rest(360);
-  sound.rustle(ms / 1000, 3);
-  await Promise.all([
-    looking,
-    ...moving.map(({ scroll, from, to, share, goal, far }) =>
-      animate(
-        ms,
-        (t) => {
-          // One that comes to you unrolls once it's there, and one that leaves rolls up before it goes anywhere.
-          const half = (start, long) => Math.min(1, Math.max(0, (t - start) / long));
-          const opens = goal > share;
-          const slid = smooth(opens ? half(0, 0.45) : leaving.length ? half(0.48, 0.52) : half(0, 0.6));
-          const rolled = opens ? inPulls(half(0.45, 0.55)) : smooth(half(0, 0.46));
-          scroll.put(from.map((one, i) => one + (to[i] - one) * slid));
-          // Rolled up it is carried over the others. One that lies open is only pulled across the floor.
-          const swing = Math.min(1, Math.sin(slid * Math.PI) * 1.5);
-          scroll.group.position.y = far ? swing * (share && goal ? 0.05 : 0.34) : 0;
-          scroll.open(share + (goal - share) * rolled);
-        },
-        (t) => t,
-      ),
-    ),
-  ]);
+  scrolls.forEach((scroll, index) => scroll.put(placeOf(index)));
+  lowest = null;
   letGo();
   done();
 }
@@ -1020,21 +1034,15 @@ $("enough").onclick = () => askAway(false);
 
 // ---------- closing the season ----------
 async function rollAll(share) {
-  sound.rustle(1.6, 3);
-  left.go(rolling(0, -1), 420, 0.1);
-  right.go(rolling(2, 1), 420, 0.1);
-  await Promise.all(
-    scrolls.map((scroll, index) => {
-      const from = scroll.share;
-      return rest(((index + 1) % scrolls.length) * 90).then(() =>
-        animate(
-          1300,
-          (t) => scroll.open(from + (share - from) * inPulls(t)),
-          (t) => t,
-        ),
-      );
-    }),
-  );
+  const work = async (hand, side, mine) => {
+    for (const index of mine) {
+      await hand.go(rolling(index, side), 260, 0.1);
+      sound.rustle(0.4, 1);
+      await animate(420, (t) => scrolls[index].open(share ? t : 1 - t));
+    }
+  };
+  // The hands start at the outside and meet in the middle.
+  await Promise.all([work(left, -1, [CITIES_SCROLL, 0]), work(right, 1, narrow ? [1, 3, 2] : [3, 2, 1])]);
 }
 async function sealAll() {
   busy = true;
@@ -1295,7 +1303,7 @@ function layScrolls() {
   for (let index = 0; index <= CITIES_SCROLL; index++) {
     const scroll = new Scroll(sizeOf(index), index);
     scroll.put(placeOf(index));
-    scroll.open(sealed || !(open === null || index === open || index === CITIES_SCROLL) ? 0 : 1);
+    scroll.open(sealed ? 0 : 1);
     scrolls.push(scroll);
     scene.add(scroll.group);
   }
@@ -1313,6 +1321,8 @@ function layScrolls() {
     narrow ? 0.62 : 0.95,
   );
   office.tools.position.copy(toolsFor());
+  shown = open;
+  stackUp(true);
   writeAll();
 }
 function fit() {

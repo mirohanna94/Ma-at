@@ -3,7 +3,6 @@ import * as THREE from "three";
 import { dice } from "./ink.js";
 import { LABEL, UNIT } from "./sheet.js";
 
-const UP = new THREE.Vector3(0, 1, 0);
 const SHUT = 0.02;
 const STEPS = 72;
 const ACROSS = 18;
@@ -91,6 +90,7 @@ export class Scroll {
   // Puts its upper left corner at a place on the floor, and turns it round the middle of its upper edge.
   put([x, y, turn = 0]) {
     this.place = [x, y, turn];
+    this.group.rotation.order = "YXZ";
     this.group.rotation.y = turn;
     this.group.position.x = x / UNIT + this.across / 2;
     this.group.position.z = y / UNIT;
@@ -256,7 +256,10 @@ export class Scroll {
 
   // And back: a place in the room, in the sheet's own numbers.
   under(point) {
-    const { x, z } = point.clone().sub(this.group.position).applyAxisAngle(UP, -this.group.rotation.y);
+    const { x, z } = point
+      .clone()
+      .sub(this.group.position)
+      .applyQuaternion(this.group.quaternion.clone().invert());
     return [(x + this.across / 2) * UNIT, z * UNIT];
   }
 
@@ -265,7 +268,7 @@ export class Scroll {
     const [left, down] = [x / UNIT - this.across / 2, y / UNIT];
     const lies = above > 0.1 ? 0 : this.height(left, down) - 0.0095;
     return new THREE.Vector3(left, above + lies, down)
-      .applyAxisAngle(UP, this.group.rotation.y)
+      .applyQuaternion(this.group.quaternion)
       .add(this.group.position);
   }
 }

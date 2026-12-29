@@ -43,8 +43,8 @@ ask why, which teaches you the game if the vizier is honest, and shows you a sna
 see built one day. Anybody can try to get in your ear, your wife and children too, and what they want depends on who they are.
 
 Of the seventh version they said that "the switching between scrolls has a moment where it looks unconvincing - when the scrolls are
-switching hands". The arms crossed, and one scroll passed through the other. Now both hands roll up the old one, the right hand puts it
-back in its own place, and only then fetches the next.
+switching hands". Going back to all five, "he grabs 2 and then the third rolls out automatically". They'd rather not have them roll up:
+the scribe slides a scroll up "and brings it all the way over", and you see the tops of the others the whole time.
 
 ## What the draft does (seventh version)
 
