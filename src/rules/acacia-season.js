@@ -144,7 +144,7 @@ function cutAndPlant() {
   }
 }
 
-const metalIsWorked = () => [...crewsOf("refine"), ...crewsOf("smithy")];
+const metalIsWorked = () => ["refine", "smithy", "crafts"].flatMap(crewsOf);
 
 function somebodyComes(store) {
   const [crew] = crewsOf("wood");

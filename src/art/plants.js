@@ -10,6 +10,7 @@ import {
   riverZ,
   workSpot,
 } from "../map/geography.js";
+import { cityLots } from "../map/city-lots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 import { fayumGreen, isDry } from "../map/waters.js";
@@ -28,6 +29,12 @@ const byAWorkplace = (x, z) =>
     const spot = workSpot(place);
     return Math.abs(x - spot.x) < long && Math.abs(z - spot.z) < deep;
   });
+
+// The places where cities have statues, and the ground in front of each, as the pharaoh sees it.
+const hidesAStatue = (x, z) =>
+  CITY_SPOTS.some((city, index) =>
+    cityLots(index).statues.some((lot) => Math.abs(lot.x - x) < 0.8 && z - lot.z > -0.5 && z - lot.z < 1.2),
+  );
 
 export function plantPalmsAndReeds() {
   for (let x = -22; x < RIVER_END; x += 0.95) {
@@ -54,6 +61,7 @@ export function plantPalmsAndReeds() {
           !byAWorkplace(x, z) &&
           !beforeThePalace(x, z) &&
           isDry(x, z, 0.25) &&
+          !hidesAStatue(x, z) &&
           // Room for the way down to each city's dock.
           !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
       ),

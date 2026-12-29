@@ -718,6 +718,26 @@
 #trades .wall-choice button {
   flex: 1 1 150px;
 }
+.jars {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 2px 18px;
+  margin: 0 2px;
+  padding: 0;
+  list-style: none;
+  font-size: 15.5px;
+}
+.jars li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid #8a562655;
+}
+#trades .jars small {
+  flex: none;
+}
 /* What is chosen is cut into the stone. */
 #trades .wall-choice button[aria-pressed="true"] {
   background-color: #8a562633;

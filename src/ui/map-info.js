@@ -14,6 +14,7 @@ import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
+import { moodText, whyText } from "../rules/city-moods.js";
 import { refusesToWork } from "../rules/cities.js";
 import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
@@ -67,6 +68,10 @@ const shopText = (index) =>
     .filter((crew) => crew.city === index)
     .map((crew) => `${CITY_WORKS[crew.place]} ${craftText(crew)}`);
 
+// What people there think of the pharaoh, and the last thing that changed it. Never as a number.
+const feelingLines = (city) =>
+  state.childhood || city.held ? [] : [moodText(city), whyText(city)].filter(Boolean);
+
 export function showCityInfo(index, x, y) {
   const place = CITIES[index];
   const city = state.cities[index];
@@ -102,6 +107,7 @@ export function showCityInfo(index, x, y) {
     box,
     make("div", "", place.t),
     ...(townText(index) ? [make("div", "", townText(index))] : []),
+    ...feelingLines(city).map((text) => make("div", "", text)),
     ...shopText(index).map((text) => make("div", "", text)),
     ...(city.held
       ? [make("div", "ill", capital(enemyName()) + " have taken it. Your commander can try to win it back.")]

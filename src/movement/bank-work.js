@@ -3,7 +3,7 @@
 import { cityModels } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
-import { PALACE_X, RIVER_END, riverZ, SITE_SPOTS, VIEW_MIN_X } from "../map/geography.js";
+import { PALACE_X, RIVER_END, riverZ, SITE_SPOTS, VIEW_MIN_X, workSpot } from "../map/geography.js";
 import { freeLand } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { crewsOf } from "../rules/city-crews.js";
@@ -15,6 +15,7 @@ export const HALF_WIDTH = 1.35;
 const HALF_DEPTH = 1.05;
 const BEYOND_THE_FIELDS = 1.25;
 const PALACE_LAND = 7; // the palace and its grain bins
+const OLD_TEMPLE = 2.8; // half as wide, with room for a yard beside it
 
 const everybody = []; // one for each trade: { places }
 const taken = () => everybody.flatMap(({ list }) => list);
@@ -31,13 +32,18 @@ function placeFor(city, along) {
   const built = [...state.built, state.site]
     .map((building) => SITE_SPOTS[building?.at])
     .filter((site) => site && site.s === side);
+  const old = workSpot("old");
+  const oldTempleHere = Math.sign(old.z - riverZ(old.x)) === side;
+  const awayFromTemple = ({ x }) => !oldTempleHere || Math.abs(x - old.x) >= OLD_TEMPLE;
   const clear = (spot) =>
+    awayFromTemple(spot) &&
     freeLand(spot.x, spot.z, HALF_WIDTH, HALF_DEPTH) &&
     built.every((site) => Math.abs(site.x - spot.x) > 3) &&
     taken().every((other) => other.side !== side || Math.abs(other.x - spot.x) > 3);
   return (
     spots.find((spot) => clear(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH)) ||
     spots.find(clear) ||
+    spots.find(awayFromTemple) ||
     spots[0] ||
     spotAt(model.x + along[0])
   );
