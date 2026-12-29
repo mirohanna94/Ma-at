@@ -109,7 +109,9 @@ function withoutUndersides(merged) {
 }
 
 function highest(shape) {
-  shape.computeBoundingBox();
+  if (!shape.boundingBox) {
+    shape.computeBoundingBox();
+  }
   return shape.boundingBox.max.y;
 }
 
@@ -292,14 +294,22 @@ function allInRows(group) {
       return;
     }
     before = share;
-    works ??= meshesIn(group).map((mesh) => buildInRows(mesh, { rows: 24, colour: "#d8bd8c" }));
+    works ??= meshesIn(group).map((mesh) =>
+      mesh.material === builtMaterial && !mesh.userData.isTree
+        ? buildInRows(mesh, { rows: TEMPLE_ROWS, colour: "#d8bd8c" })
+        : { set: (built) => comesLast(mesh, built) },
+    );
     works.forEach((work) => work.set(share));
   };
 }
+// Trees and gold come when the walls are nearly done, and the trees grow.
+function comesLast(mesh, share) {
+  const up = clamp((share - 0.8) / 0.2, 0, 1);
+  mesh.visible = up > 0;
+  mesh.scale.y = Math.max(0.01, up);
+}
 function meshesIn(group) {
-  const meshes = [];
-  group.traverse((one) => one.isMesh && !one.isInstancedMesh && meshes.push(one));
-  return meshes;
+  return group.isMesh ? [group] : group.children.filter((one) => one.isMesh);
 }
 
 function buildTempleOf(plan, stage) {
@@ -315,8 +325,15 @@ function buildTempleOf(plan, stage) {
 }
 
 // A bigger temple goes up around the one that stands there, and takes as long as the city takes to grow this much. The old
-// one is only taken down when the new one is finished, so the gods are never without a house.
+// one is only taken down when the walls around it are high, so the gods are never without a house.
 const TEMPLE_TAKES = 0.026;
+const TEMPLE_ROWS = 24;
+// Its gate, in the measurements of src/art/great-temple.js. The temple of Abydos has steps instead.
+const GATES = {
+  small: { wide: 3.2, deep: 0.5, high: 1.9, z: 0 },
+  great: { wide: 4, deep: 0.62, high: 2.5, z: 0 },
+  steps: { wide: 3, deep: 1.2, high: 1.4, z: -1.2 },
+};
 const templeBuilt = ({ temples }, stage, size) =>
   stage ? clamp((size - temples[stage].from) / TEMPLE_TAKES, 0, 1) : 1;
 
@@ -326,16 +343,19 @@ function showTemple(city) {
   if (city.temple?.stage !== stage) {
     [city.temple?.group, city.temple?.old].forEach((group) => group && world.remove(group));
     const group = buildTempleOf(plan, stage);
-    city.temple = { stage, group, laid: allInRows(group), old: stage && buildTempleOf(plan, stage - 1) };
+    const old = stage && buildTempleOf(plan, stage - 1);
+    city.temple = { stage, group, laid: allInRows(group), old, takenDown: old && allInRows(old) };
   }
   const { temple } = city;
   temple.built = templeBuilt(plan, stage, size);
   temple.laid(temple.built);
   temple.group.visible = size > 0;
   if (temple.old) {
-    temple.old.visible = temple.built < 1;
+    const left = 1 - clamp((temple.built - 0.7) / 0.3, 0, 1);
+    temple.takenDown(left);
+    temple.old.visible = left > 0;
   }
-  const house = temple.built < 1 ? temple.old : temple.group;
+  const house = temple.built < 0.85 ? temple.old : temple.group;
   if (city.gods.parent !== house) {
     house.add(city.gods);
   }
@@ -345,12 +365,36 @@ function showTemple(city) {
 const risen = ({ from, until = Infinity }, size) =>
   Math.min(clamp((size - from) / RISES, 0, 1), clamp((until - size) / RISES, 0, 1));
 
+/** The gate of the temple that a city is building now, or null. It's the highest part, so its builders are there longest. */
+export function templeBeingBuilt({ plan, temple, size }) {
+  if (!size || !temple?.stage || !temple.built || temple.built >= 1) {
+    return null;
+  }
+  const { small, size: scale } = plan.temples[temple.stage];
+  const [mesh] = temple.group.children;
+  const gate = GATES[!small ? "great" : CITY_SPOTS[plan.index].id === "abd" ? "steps" : "small"];
+  const rows = Math.ceil((TEMPLE_ROWS * gate.high) / highest(mesh.geometry));
+  const s = plan.templeSize * scale;
+  const { x, z } = plan.toMap(0, plan.templeFront);
+  return {
+    x: x + Math.sin(plan.facing) * gate.z * s,
+    z: z + Math.cos(plan.facing) * gate.z * s,
+    turn: plan.facing,
+    wide: gate.wide * s,
+    deep: gate.deep * s,
+    high: (highest(mesh.geometry) * s * rows) / TEMPLE_ROWS,
+    rows,
+    laid: temple.built * TEMPLE_ROWS,
+  };
+}
+
 /** The houses of a city that are going up now: { plot, number, built, high }. */
-export function housesBeingBuilt({ plan, size, harm }) {
+export function housesBeingBuilt({ plan, size, harm, goingUp = [] }) {
   if (!size || harm?.raid || harm?.revolt) {
     return [];
   }
-  return plan.plots.flatMap((plot, number) => {
+  return goingUp.flatMap((number) => {
+    const plot = plan.plots[number];
     const built = risen(plot, size);
     return built > 0 && built < 1 && plot.until - size > RISES
       ? [

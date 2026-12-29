@@ -1,6 +1,13 @@
 // The people who build the houses of the growing cities. A house takes about two seasons, so at the edge of a city that does
 // well there are always a few going up. Only the ones near the middle of the view have their builders drawn.
-import { grownCities, housesBeingBuilt, STREET_LEVEL, withBuilders } from "../art/great-city.js";
+import {
+  grownCities,
+  housesBeingBuilt,
+  STREET_LEVEL,
+  templeBeingBuilt,
+  withBuilders,
+} from "../art/great-city.js";
+import { HEAPING, KINDS } from "../art/wall-rows.js";
 import { CITIZEN_SIZE, HOUSE_SIZE } from "../map/city-plan.js";
 import { riverZ } from "../map/geography.js";
 import { drawBuilders } from "./builders-at-work.js";
@@ -62,16 +69,54 @@ function siteOf({ plan, isFree }, plot, number) {
   return site;
 }
 
+// Two gangs at the gate of a temple, one before it and one behind it.
+const atTemples = new Map();
+function buildTemples(seconds, time) {
+  for (const city of grownCities) {
+    const { index } = city.plan;
+    const gate = templeBeingBuilt(city) ?? atTemples.get(index);
+    if (!gate || Math.hypot(gate.x - view.x, gate.z - riverZ(view.x) * 0.6 - view.z) > view.d * 0.8) {
+      continue;
+    }
+    const isGoingOn = !!templeBeingBuilt(city);
+    const { laid, rows, high } = gate;
+    const built =
+      !isGoingOn || laid >= rows ? 1 : laid < 1 ? laid * HEAPING : HEAPING + (laid / rows) * (1 - HEAPING);
+    const site = {
+      ...gate,
+      y: STREET_LEVEL,
+      size: CITIZEN_SIZE,
+      of: "stone",
+      gangs: 2,
+      block: high / rows / (KINDS.stone.high * CITIZEN_SIZE),
+      wallHasRow: true,
+      number: NUMBERS + 9000 + index * 40,
+      atOnce: laid > 2,
+      time,
+      seconds,
+    };
+    if (built === 1 && !atTemples.has(index)) {
+      continue; // it was finished before anybody looked
+    }
+    atTemples.set(index, gate);
+    if (drawBuilders("temple" + index, site, built)) {
+      atTemples.delete(index);
+    }
+  }
+}
+
 export function animateCityBuilders(seconds, time) {
   if (view.d > FROM) {
     working = new Map();
     withBuilders.clear();
     return;
   }
+  buildTemples(seconds, time);
   const lookZ = riverZ(view.x) * 0.6 + view.z;
   const reach = Math.min(9, view.d * 0.5);
   const now = new Map();
   const near = grownCities
+    .filter(({ plan: { middle } }) => Math.abs(middle.x - view.x) < middle.reach + reach)
     .flatMap((city) =>
       housesBeingBuilt(city).map((one) => ({
         ...one,
