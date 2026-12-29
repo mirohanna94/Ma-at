@@ -35,7 +35,10 @@ function lie(x, z) {
   return y;
 }
 // Where the town can be. 0 is outside, and more is nearer the middle.
+// The ground kept for the two guild quarters (quarters.js)
+export const guildLand = (x, z) => x > -240 && x < -60 && ((z > 120 && z < 308) || (z > -212 && z < -24));
 export function townAt(x, z) {
+  if (guildLand(x, z)) return 0;
   if (x > -122 && x < -50 && z > 22 && z < 190) return 0; if (x > -58 && x < 384 && z > -236 && z < 306) return 0; if (Math.abs(z) < 24 && x < 0) return 0; if (Math.abs(x - 86) < 17 && z > 260) return 0; if (Math.abs(x + 268) < 36 && Math.abs(z) < 42) return 0; if (x > -238 && x < -118 && z > 22 && z < 118) return 0;
   if (Math.abs(x - 350) > 700) return 0; const c = river(z); if (x < c + HALF + 34) return 0; if (Math.abs(z) < 20 && x < -230) return 0;
   const d = Math.hypot((x - 250) / 700, (z - 40) / 930) + (clouds(x * 0.006, z * 0.006) - 0.5) * 0.42; return clamp(1 - d) > 0.04 ? 1 - d : 0;
@@ -44,7 +47,7 @@ export function buildLand() {
   const xs = [], zs = []; for (let x = -3500; x <= 2700; x += Math.abs(x - river(0)) < 190 || (x < -1900 && x > -2150) || (x < -1100 && x > -1220) || (x > -310 && x < -230) ? 8 : 17) xs.push(x); for (let z = -2700; z <= 2800; z += Math.abs(z) < 50 ? 6 : 17) zs.push(z);
   const W = xs.length, H = zs.length, p = new Float32Array(W * H * 3), land = new Float32Array(W * H * 3), uv = new Float32Array(W * H * 2), index = new Uint32Array((W - 1) * (H - 1) * 6); let k = 0, q = 0;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++, k++) {
-    const x = xs[i], z = zs[j], y = height(x, z), c = river(z), town = townAt(x, z) > 0 || (x > -62 && x < 390 && z > -242 && z < 312) || (x > -124 && x < -50 && z > 20 && z < 194) || (Math.abs(z) < 120 && x > -460 && x < 0) || (Math.abs(x - 86) < 22 && z > 200 && z < 960);
+    const x = xs[i], z = zs[j], y = height(x, z), c = river(z), town = townAt(x, z) > 0 || guildLand(x, z) || (x > -62 && x < 390 && z > -242 && z < 312) || (x > -124 && x < -50 && z > 20 && z < 194) || (Math.abs(z) < 120 && x > -460 && x < 0) || (Math.abs(x - 86) < 22 && z > 200 && z < 960);
     const west = -1490 + 640 * smooth(950, 1300, z), east = 1030 - 1000 * smooth(1150, 1450, z), oasis = 1 - smooth(60, 105, Math.hypot((x - 1530) / 1.25, z - 620));
     const inValley = smooth(west - 25, west + 25, x) * (1 - smooth(east - 25, east + 25, x)) * (1 - flat(x, z, -985, 1560, 130, 90, 30)) * (1 - flat(x, z, -230, 1560, 150, 190, 60));
     p.set([x, y, z], k * 3); uv.set([x / 9, z / 9], k * 2); land.set([town ? 1 : 0, Math.max(town ? 0 : inValley * (y > -1 ? 1 : 0), oasis * 0.8), 1 - smooth(WATER, WATER + 1.7, y)], k * 3); if (Math.abs(x - c) > 400 && land[k * 3 + 2] > 0 && y > -2) land[k * 3 + 2] = 0;
@@ -114,7 +117,7 @@ export function valleyTrees() {
   const r = chance(77), out = [], put = (x, z, kind = "palm", s = r.between(0.75, 1.3)) => { const y = height(x, z); if (y > -1.6) out.push({ x, z, y, kind, s }); };
   for (let k = 0; k < 1500; k++) { const z = r.between(-2200, 2300), side = r() < 0.5 ? -1 : 1, x = river(z) + side * (HALF + 24 + r() * r() * 170); if (side > 0 && z > -170 && z < 170 && x > -480) continue; if (clouds(x * 0.012, z * 0.012) > 0.44 && !(z > 1380 && z < 1740)) put(x, z); }
   for (let k = 0; k < 1300; k++) { const x = r.between(-1470, -760), z = r.between(-2200, 1100); if (clouds(x * 0.009, z * 0.009) > 0.58) put(x, z, r() < 0.2 ? "tree" : "palm"); }
-  for (let k = 0; k < 1500; k++) { const x = r.between(-450, 1010), z = r.between(-2200, 1200); if (!townAt(x, z) && !(x > -30 && x < 356 && z > -210 && z < 280) && !(Math.abs(z) < 125 && x < 0) && Math.abs(x - 86) > 20 && clouds(x * 0.009, z * 0.009) > 0.52) put(x, z, r() < 0.25 ? "tree" : "palm"); }
+  for (let k = 0; k < 1500; k++) { const x = r.between(-450, 1010), z = r.between(-2200, 1200); if (!townAt(x, z) && !guildLand(x, z) && !(x > -30 && x < 356 && z > -210 && z < 280) && !(Math.abs(z) < 125 && x < 0) && Math.abs(x - 86) > 20 && clouds(x * 0.009, z * 0.009) > 0.52) put(x, z, r() < 0.25 ? "tree" : "palm"); }
   for (let k = 0; k < 26; k++) for (const s of [-1, 1]) put(-30 - k * 7.6, s * 19.5, k % 2 ? "tree" : "palm", 0.85); // along the road of rams
   for (let k = 0; k < 90; k++) put(r.between(280, 332), r.between(60, 250), r() < 0.5 ? "tree" : "palm"); for (let k = 0; k < 60; k++) put(r.between(130, 145), r.between(70, 240), "tree", r.between(0.6, 1)); for (let k = 0; k < 90; k++) put(r.between(190, 330), r.between(-130, -60), r() < 0.6 ? "tree" : "palm");
   for (let k = 0; k < 330; k++) { const a = r() * TAU, q = 34 + r() * r() * 62; put(1530 + Math.cos(a) * q * 1.4, 620 + Math.sin(a) * q, r() < 0.12 ? "tree" : "palm"); }

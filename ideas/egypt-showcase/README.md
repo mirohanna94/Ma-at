@@ -33,11 +33,27 @@ shows what was decided:
 | --- | --- | --- |
 | Granary, where the full bins are the count | Granary scribe | a bin empties, and donkeys leave or people come for grain |
 | Temple of Amun | A priest | poles and painters on the tower, or people bringing gifts |
-| Workshops | The master of each one | more work outside, or painters moving into the empty one |
+| The two guild quarters | The master of each guild | see below |
 | Harbour | Harbour master | a boat leaves for Byblos |
 | The mayor, waiting with families whose street may go | The mayor | the families cheer, or go |
 
-The amounts and most of the words are made up for the draft, and nothing is saved or counted.
+### Guild quarters
+
+Liked: the tappable Thebes. Not liked: a single street with one awning for each guild. Asked for instead: a whole quarter for
+each guild, so that one player's Thebes looks different from another's because of what they chose to specialize in.
+
+- Thebes has ground for two quarters, because a big city holds two guilds at most. Each is about 170 metres across, with
+  18 workshops, about 80 homes, a gate and a yard for the guild's great work.
+- Six of the fourteen guilds are drawn: artists, smiths, weavers, boatmen, winemakers and scribes.
+- A quarter is empty, young, thriving or fading. Its master takes one order, and the great work is then finished.
+- "Another pharaoh's Thebes" shows the same city with other guilds.
+- The prices to start a guild are the game's. The orders, their costs and all the words are made up for the draft.
+- In the real cities that have been dug up, workshops were often mixed in among the houses
+  ([Amarna Project](https://www.amarnaproject.com/amarna-the-place/main-city/)). A quarter for each guild is the game's own idea.
+- Proposed, not decided: Thebes and Memphis at this size with two quarters, and a small city such as Edfu at about a quarter
+  of it with one. Only the city you visit is drawn.
+
+Nothing in Thebes is saved or counted.
 
 The hour can be changed everywhere, and the city can be made fuller or emptier.
 
@@ -70,11 +86,13 @@ The hour can be changed everywhere, and the city can be made fuller or emptier.
 
 - `page/`: the page. `main.js` holds the list of places, the camera, the light and the buttons. `temple.js`, `city.js`,
   `desert.js` and `land.js` build the places, `life.js` the people, animals, smoke and lamps, and `lib.js` the shared tools. `flyover.js` is the season flight, and `thebes.js` the places and people to tap.
+  `quarters.js` builds the guild quarters, and `guild-words.js` holds what their masters say.
 - `page/three.js` is not kept here. Run `npm ci`, then
   `cp ../../node_modules/three/build/three.module.min.js page/three.js` from this folder.
 - `page/statues.json` comes from the game's own statues: `node export-statues.mjs`.
 - `page/tex/` comes from museum pictures: `python3 make-textures.py <folder of originals> page/tex`. See [credits](credits.md).
 - `run.cjs` plays with the page and reports errors. `shoot.cjs` takes pictures:
   `node shoot.cjs <folder> 1000x600 temple:new:10 hall:sand`. It also takes `film:<season>:<seconds>`
-  and `visit:<place>:<answer number>`. `taps.cjs` taps every place in Thebes and gives every answer: `node taps.cjs 0`, `1` and
-  `2` each do a third.
+  and `visit:<place>:<answer number>`. `taps.cjs` taps every place in Thebes and gives every answer:
+  `node taps.cjs 0` to `2` do the places, and `3` to `5` the quarters. `guild:<trade>:<young, thriving, thriving+ or fading>`
+  takes a picture of a quarter.

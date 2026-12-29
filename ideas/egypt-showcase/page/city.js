@@ -1,7 +1,7 @@
 // A crowded town: streets split into blocks, blocks into houses, and people in every street.
 import * as THREE from "./three.js";
 import { Builder, TAU, ball, chance, clamp, clouds, copies, lathe, look, mix, noise, rubble, tube } from "./lib.js";
-import { height, river, townAt } from "./land.js";
+import { guildLand, height, river, townAt } from "./land.js";
 import { dune } from "./temple.js";
 
 const MUD = "#d6b78c", LIME = "#f2e7d0", DARK = "#7a5c3f", WOOD = "#6d4a2c";
@@ -38,7 +38,7 @@ function garden() { const b = new Builder(); b.use("mud", "#d9c09a"); for (const
   const r = chance(9); for (const [x, z] of [[-3, -3], [3, -3], [-3, 3], [3, 3], [0, -3.4]]) { b.use("plain", "#6b5038").add(tube(0.08, 0.13, 1.8, 5), x, 0, z).use("plain", r.pick(["#56702f", "#47622a"])); for (let k = 0; k < 3; k++) b.add(ball(7, 5), x + r.between(-0.5, 0.5), 2.3 + r() * 0.8, z + r.between(-0.5, 0.5), { s: r.between(0.8, 1.2) }); } return b; }
 
 let shapes;
-function houseShapes() {
+export function houseShapes() {
   if (shapes) return shapes; const pack = (b) => Object.keys(b.sets).map((n) => [b.geometry(n), look(n)]);
   shapes = { fine: [], rough: [], burnt: pack(house(5, { burnt: true })), burnt2: pack(house(8, { burnt: true })), far: { burnt: pack(house(5, { burnt: true, simple: true })), burnt2: pack(house(8, { burnt: true, simple: true })) } };
   for (let k = 0; k < 9; k++) { shapes.fine.push(pack(house(100 + k * 13))); shapes.rough.push(pack(house(100 + k * 13, { simple: true }))); } shapes.fine.push(pack(garden())); shapes.rough.push(shapes.fine[9]); return shapes;
@@ -51,8 +51,8 @@ export function townPlan() {
   const split = (x0, z0, x1, z1, deep) => {
     const w = x1 - x0, d = z1 - z0; if (w < 12 || d < 12) return;
     if (Math.max(w, d) < 58 && Math.min(w, d) < 30) {
-      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; if (!townAt(cx, cz)) return; const alongX = w > d, L = alongX ? w : d, S = alongX ? d : w, rows = S > 15 ? 2 : 1, n = Math.max(1, Math.round(L / r.between(8.6, 11.5)));
-      for (let q = 0; q < rows; q++) for (let k = 0; k < n; k++) { const u = (k + 0.5) / n, v = (q + 0.5) / rows, x = alongX ? x0 + u * w : x0 + v * w, z = alongX ? z0 + v * d : z0 + u * d; if (!townAt(x, z)) continue; const face = alongX ? (q ? 0 : Math.PI) : q ? Math.PI / 2 : -Math.PI / 2; plots.push({ x, z, y: Math.max(0, height(x, z)), turn: face, sx: (alongX ? w / n : d / n) / 10, sz: S / rows / 10, sy: r.between(0.85, 1.2), kind: r() < 0.045 ? 9 : Math.floor(r() * 9), hue: r(), rank: clamp((Math.hypot(x - 100, (z - 40) * 0.8) / 900) * 0.8 + r() * 0.2) }); }
+      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; if (!townAt(cx, cz) && !guildLand(cx, cz)) return; const alongX = w > d, L = alongX ? w : d, S = alongX ? d : w, rows = S > 15 ? 2 : 1, n = Math.max(1, Math.round(L / r.between(8.6, 11.5)));
+      for (let q = 0; q < rows; q++) for (let k = 0; k < n; k++) { const u = (k + 0.5) / n, v = (q + 0.5) / rows, x = alongX ? x0 + u * w : x0 + v * w, z = alongX ? z0 + v * d : z0 + u * d; const guild = guildLand(x, z); if (!guild && !townAt(x, z)) continue; const face = alongX ? (q ? 0 : Math.PI) : q ? Math.PI / 2 : -Math.PI / 2; plots.push({ guild, x, z, y: Math.max(0, height(x, z)), turn: face, sx: (alongX ? w / n : d / n) / 10, sz: S / rows / 10, sy: r.between(0.85, 1.2), kind: r() < 0.045 ? 9 : Math.floor(r() * 9), hue: r(), rank: clamp((Math.hypot(x - 100, (z - 40) * 0.8) / 900) * 0.8 + r() * 0.2) }); }
       return;
     }
     const wide = deep < 3 ? 9 : deep < 5 ? 5.5 : deep < 7 ? 3.6 : 2.6, a = r.between(0.36, 0.64), j = () => r.between(-1.5, 1.5);
@@ -65,7 +65,7 @@ export function townPlan() {
 const HUES = ["#ffffff", "#f3e4cc", "#e2cba8", "#fff6e6", "#cfae84", "#eadac0", "#dcbf98", "#f7e9d4"];
 export function buildCity(state, life, full) {
   const { plots, streets } = townPlan(), S = houseShapes(), g = new THREE.Group(), cells = new Map(), o = new THREE.Object3D(), c = new THREE.Color(), r = chance(88), hurt = state === "raided", dead = state === "sand", cell = 170;
-  const here = plots.filter((p) => p.rank <= full && (!dead || p.hue > 0.3));
+  const here = plots.filter((p) => (!p.guild || hurt || dead) && p.rank <= full && (!dead || p.hue > 0.3));
   for (const p of here) { const key = Math.floor(p.x / cell) + "," + Math.floor(p.z / cell); cells.has(key) || cells.set(key, { x: (Math.floor(p.x / cell) + 0.5) * cell, z: (Math.floor(p.z / cell) + 0.5) * cell, kinds: new Map(), near: new THREE.Group(), far: new THREE.Group() }); const q = cells.get(key).kinds, bad = dead || (hurt && noise(p.x * 0.012, p.z * 0.012) > 0.36 && p.kind !== 9), k = bad ? (p.hue < 0.6 ? "burnt" : "burnt2") : p.kind; q.has(k) ? q.get(k).push(p) : q.set(k, [p]); }
   for (const q of cells.values()) {
     for (const [k, list] of q.kinds) for (const [level, set] of [["near", S.fine[k] || S[k]], ["far", S.rough[k] || S.far[k]]]) for (const [geo, mat] of set) {
@@ -95,7 +95,7 @@ function market(g, life, r, state) {
 }
 
 // ---- boats
-function hull(b, L, W, H, colour, rise = 1) { const n = 12, ring = (t) => { const u = t * 2 - 1, w = W / 2 * Math.pow(Math.max(0, 1 - Math.abs(u) ** 2.6), 0.6) + 0.03, y = Math.abs(u) ** 3 * H * 1.5 * rise; return { x: u * L / 2, w, y }; }; b.dye(colour);
+export function hull(b, L, W, H, colour, rise = 1) { const n = 12, ring = (t) => { const u = t * 2 - 1, w = W / 2 * Math.pow(Math.max(0, 1 - Math.abs(u) ** 2.6), 0.6) + 0.03, y = Math.abs(u) ** 3 * H * 1.5 * rise; return { x: u * L / 2, w, y }; }; b.dye(colour);
   for (let k = 0; k < n; k++) { const a = ring(k / n), c = ring((k + 1) / n); for (const s of [-1, 1]) { const A = [a.x, a.y + H, s * a.w], C = [c.x, c.y + H, s * c.w], a2 = [a.x, a.y * 0.9 + H * 0.35, s * a.w * 0.8], c2 = [c.x, c.y * 0.9 + H * 0.35, s * c.w * 0.8], a3 = [a.x, a.y * 0.8, 0], c3 = [c.x, c.y * 0.8, 0], uv = [[0, 0], [1, 0], [1, 1], [0, 1]]; s > 0 ? b.quad(a2, c2, C, A, uv, [0.7, 0.7, 1, 1]) : b.quad(c2, a2, A, C, uv, [0.7, 0.7, 1, 1]); s > 0 ? b.quad(a3, c3, c2, a2, uv, [0.5, 0.5, 0.7, 0.7]) : b.quad(c3, a3, a2, c2, uv, [0.5, 0.5, 0.7, 0.7]); }
     b.quad([a.x, a.y + H * 0.8, a.w], [c.x, c.y + H * 0.8, c.w], [c.x, c.y + H * 0.8, -c.w], [a.x, a.y + H * 0.8, -a.w], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.85, 0.85, 0.85, 0.85]); } }
 export function cargoBoat(sail = true, cloth = "#eadfc6") {
