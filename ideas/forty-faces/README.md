@@ -75,6 +75,28 @@ band, the red and gold bands on two others, borrowed shoulders, collars and whit
 edges of wigs where the stone ends, and all the paint. Royal cobras and vulture heads were left out. Several of these are
 kings, queens and gods in the museum: here they are only faces.
 
+## The painted bands
+
+Asked for on 2026-12-29 after the faces were liked: "Add more different top bands and bottom bands to further vary the look".
+Until then half the stones had the same strip of coloured blocks on top, and the rest had none. Now there are 15 bands, and a
+person has one above and a different one below. One person in six has bare stone above, and one in six bare stone below. The
+bands come from the name (`bandsFor` in `src/art/grounds.js`), so a person keeps them and nothing is saved. The royal family
+picks from five of them, and a queen can also have the heads of Hathor. Picture: `bands.jpg`.
+
+Each band is one repeat of a real pattern, cut by `tools/real-faces/make_bands.py` so that its ends meet. Nothing is redrawn.
+All come from the Met's painted copies of tomb and palace decoration, marked public domain:
+
+| Bands                           | Copy                                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------- |
+| zigzag, palmette, spiral, teeth | [548305, tomb of Qenamun](https://www.metmuseum.org/art/collection/search/548305)           |
+| triangles, crosses              | [557676, tomb of Qenamun](https://www.metmuseum.org/art/collection/search/557676)           |
+| checks                          | [544554, ceiling](https://www.metmuseum.org/art/collection/search/544554)                   |
+| blocks                          | [566615, tomb of Neferhotep](https://www.metmuseum.org/art/collection/search/566615)        |
+| diamonds                        | [557756, ceiling fragment](https://www.metmuseum.org/art/collection/search/557756)          |
+| waves                           | [571593, chapel of Nakht](https://www.metmuseum.org/art/collection/search/571593)           |
+| drops, hathor                   | [544563, tomb of Senenmut](https://www.metmuseum.org/art/collection/search/544563)          |
+| rosettes, goldspiral, stars     | [548580, tomb of Nebamun and Ipuky](https://www.metmuseum.org/art/collection/search/548580) |
+
 ## Still open
 
 - More children: there is one boy and one girl.

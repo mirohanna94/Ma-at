@@ -3,7 +3,7 @@ import { inUnits } from "../text/amounts.js";
 import { drawFace } from "../art/faces.js";
 import { carvedFace } from "../art/forty-faces.js";
 import { addCarving } from "../art/carved-face.js";
-import { groundFor, pieceOfStone } from "../art/grounds.js";
+import { bandsFor, groundFor, pieceOfStone } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
@@ -70,6 +70,10 @@ function drawPortrait({ who, mood }, person, picture) {
   }
   portrait.dataset.ground = groundFor(who, person.n);
   portrait.style.setProperty("--piece", pieceOfStone(person.n, state.turn));
+  for (const [place, band] of Object.entries(bandsFor(who, person.n))) {
+    portrait.toggleAttribute("data-" + place, !!band);
+    portrait.style.setProperty("--band" + place, band ? `var(--band-${band})` : "none");
+  }
 }
 
 async function fillDialog(scene) {

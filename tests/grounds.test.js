@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { groundFor, pieceOfStone } from "../src/art/grounds.js";
+import { BANDS, bandsFor, groundFor, pieceOfStone } from "../src/art/grounds.js";
 
 const others = ["priest", "general", "governor", "vizier", "eyes", "scribe", "doctor", "trader", "folk"];
 
@@ -36,4 +36,27 @@ test("everybody at court has a piece of stone of their own, and a new one each s
   assert.equal(new Set(pieces).size, pieces.length);
   assert.notEqual(pieceOfStone("Hori", 3), pieceOfStone("Hori", 4));
   assert.ok(pieces.every((piece) => piece >= 0 && piece < 1));
+});
+
+test("people have their own bands, never the same one above and below, and every band is in the stylesheet", async () => {
+  const style = await readFile(new URL("../src/page/style.css", import.meta.url), "utf8");
+  for (const band of [...BANDS, "hathor"]) {
+    assert.ok(style.includes(`--band-${band}: url(`), band);
+  }
+  const looks = new Set();
+  for (let person = 0; person < 300; person++) {
+    const name = "Person" + person * 7;
+    for (const who of ["caller1_other", "queen", "kid0", "priest"]) {
+      const { above, below } = bandsFor(who, name);
+      assert.ok(above || below, "never bare on both sides");
+      assert.notEqual(above, below);
+      assert.ok(
+        (above !== "hathor" && below !== "hathor") || who === "queen",
+        "only a queen has the heads of Hathor",
+      );
+      looks.add(above + "/" + below);
+    }
+    assert.deepEqual(bandsFor("priest", name), bandsFor("priest", name));
+  }
+  assert.ok(looks.size > 120, "many different pairs: " + looks.size);
 });
