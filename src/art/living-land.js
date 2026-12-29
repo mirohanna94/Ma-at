@@ -12,12 +12,14 @@ import { waterClock } from "./water.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
 import { barge } from "../movement/boats.js";
+import { beforeFire, beforeGodFalls } from "../movement/raid-clock.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
 import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
+import { howWorn } from "../rules/upkeep.js";
 
 const pools = {};
 const things = new Map();
@@ -149,7 +151,10 @@ export function showLand() {
     state.at.barracks,
     state.at.quarry,
     state.built.length,
-    land.cities.map((city) => (city?.works ?? []).map(({ kind, fallen }) => kind + (fallen ?? 0))).join(),
+    land.cities
+      .map((city) => (city?.works ?? []).map((work) => work.kind + (work.fallen ?? 0) + howWorn(work)))
+      .join(),
+    state.cities.map((city, index) => Number(beforeFire(index)) + Number(beforeGodFalls(index))).join(""),
     state.woods && Object.values(state.woods.trees).join(),
     livingSettlements()
       .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))
@@ -157,7 +162,11 @@ export function showLand() {
     state.cities
       .map(
         (city) =>
-          (city.at ?? "") + (city.dead ? "x" : "") + (city.held ? "h" : "") + (city.settlers ? "s" : ""),
+          (city.at ?? "") +
+          (city.dead ? "x" : "") +
+          (city.held ? "h" : "") +
+          (city.settlers ? "s" : "") +
+          (city.wrecked > 0.3 ? "w" : ""),
       )
       .join(),
     state.invasion &&

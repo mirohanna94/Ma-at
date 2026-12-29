@@ -28,7 +28,9 @@ import { toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
+import { beforeFire, beforeGodFalls } from "../movement/raid-clock.js";
 import { state } from "../rules/state.js";
+import { howWorn } from "../rules/upkeep.js";
 import { memphisTown } from "../rules/towns.js";
 
 const GRAIN_IN_BIN = 10;
@@ -228,15 +230,19 @@ const STATUE_SIZE = {
 };
 
 // What a city has put up for itself outside its walls. Gives back what houses have to make way for.
-function markCityWorks(name, lots, memory, city) {
+function markCityWorks(name, lots, memory, index) {
+  const city = state.cities[index];
   const taken = [];
-  for (const { kind, list, place, fallen } of memory.works ?? []) {
+  for (const work of memory.works ?? []) {
+    const { kind, list, place } = work;
+    const fallen = work.fallen && !beforeGodFalls(index);
     const lot = lots[list][place];
     if (!lot || city.dead) {
       continue;
     }
     const { x, z } = lot;
-    const drawn = kind === "pharaoh" ? (fallen ? "fallenPharaoh" : "seatedPharaoh") : kind;
+    const whole = kind === "pharaoh" ? (fallen ? "fallenPharaoh" : "seatedPharaoh") : kind;
+    const drawn = list === "statues" && !fallen && howWorn(work) ? whole + howWorn(work) : whole;
     const onPlinth = STATUE_SIZE[kind] && !fallen;
     if (STATUE_SIZE[kind]) {
       mark(name + "plinth" + place, "statuePlinth", x, z);
@@ -268,17 +274,19 @@ function markCities(land) {
     const name = "city" + key + ".";
     const size = Math.round(memory.size);
     const most = Math.round(memory.most);
-    const taken = markCityWorks(name, cityLots(index, city.at), memory, city);
+    const taken = markCityWorks(name, cityLots(index, city.at), memory, index);
     const open = spots.filter((spot) => !taken.some((spaces) => spaces(spot)));
     open.slice(0, Math.max(size, most)).forEach((spot) => {
       const { x, z, chance } = spot;
       const i = spots.indexOf(spot);
       const order = open.indexOf(spot);
-      const lived = order < size;
+      // An enemy who holds the city has burnt two houses out of three.
+      const burnt = city.wrecked > 0.3 && i % 3 && !beforeFire(index);
+      const lived = order < size && !burnt;
       const rich = city.folk > 62;
       const special = lived && i % 9 === 8 ? (i % 2 ? "stall" : "shrine") : null;
       const kind = !lived
-        ? order - size < 4 && !city.dead
+        ? order - size < 4 && !city.dead && !burnt
           ? "houseEmpty"
           : "ruin"
         : (special ?? (rich && chance > 0.7 ? "houseWhite" : COMMON_HOUSES[Math.floor(chance * 4)]));

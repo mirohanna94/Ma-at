@@ -53,6 +53,7 @@ import { JARS, pressWine } from "./wine.js";
 import { winePassesSeason } from "./wine-season.js";
 import { copperGoodsPassSeason } from "./copper-goods-season.js";
 import { statuesPassSeason } from "./statues-season.js";
+import { upkeepPassesSeason } from "../events/upkeep.js";
 import { WINE_NOTES } from "../text/wine.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
@@ -369,6 +370,7 @@ export function passSeason() {
     winePassesSeason();
     acaciaPassesSeason();
     statuesPassSeason();
+    upkeepPassesSeason();
     copperGoodsPassSeason();
     feluccasPassSeason();
     guildsPassSeason();

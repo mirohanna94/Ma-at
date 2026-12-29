@@ -4,11 +4,13 @@ import { cityModels } from "../art/city-models.js";
 import { newsSpot } from "../art/land-marks.js";
 import { groundHeight } from "../art/ground.js";
 import { growAsBargePasses, showLand } from "../art/living-land.js";
+import { showState } from "../art/show-state.js";
 import { byId, make } from "../lib/dom.js";
 import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
 import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { beginRaid, endRaid, RAID_LASTS } from "../movement/raid-clock.js";
 import { carversYard } from "../movement/statue-carvers.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
@@ -142,8 +144,29 @@ async function hearTowns(towns) {
 const spotOf = ({ carvers, grove, wood }) =>
   carvers !== undefined ? carversYard(carvers) : grove === undefined ? woodSpot(wood) : groveSpot(grove);
 
+const RAID_LOOK = 21;
+
+// The view goes to the city that has been lost, and stays until it has come down.
+async function watchRaid(city) {
+  clearLandNews();
+  const goBack = glideTo(cityModels[city]);
+  viewGoal.d = Math.min(viewGoal.d, RAID_LOOK);
+  beginRaid(city, cityModels[city].x);
+  await untilTapped(RAID_LASTS * 1000);
+  endRaid();
+  showState();
+  await goBack();
+}
+
 export async function lookWhere(look) {
   if (!look || farView || window.__fast) {
+    if (look?.raid !== undefined) {
+      showState();
+    }
+    return () => {};
+  }
+  if (look.raid !== undefined) {
+    await watchRaid(look.raid);
     return () => {};
   }
   if (look.towns) {
