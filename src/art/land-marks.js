@@ -354,7 +354,7 @@ function markCities(land) {
     const name = "city" + key + ".";
     const size = Math.round(memory.size);
     const most = Math.round(memory.most);
-    const taken = markCityWorks(name, lotsOf(index, city.at), memory, city);
+    const taken = markCityWorks(name, lotsOf(index, city.at), memory, index);
     // The families leave room to stand in front of their stone.
     const stones = memorials().filter((one) => one.city === index && one.at === city.at);
     const stone = stones.length && memorialSpot(index, city.at);

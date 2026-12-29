@@ -68,8 +68,8 @@ export function animateCities(seconds, time) {
         }
         model.up = lerp(model.up, 0, seconds * 0.9);
         model.st0.position.y = model.up;
-        model.head.visible = !city.statue.cut;
-        model.damage.visible = !!city.statue.cut;
+        model.head.visible = !torn;
+        model.damage.visible = !!torn;
         model.st0.visible = !great;
       } else {
         model.st0.visible = false;
