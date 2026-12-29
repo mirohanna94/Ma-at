@@ -2,7 +2,7 @@
 // followed little by little, so that a fire spreads from house to house and nothing is ever suddenly gone.
 import { drawFire, drawSmoke, finishFires, startFires } from "./city-ruins.js";
 import { clamp } from "../lib/maths.js";
-import { gateOf, healingOrder, raidOrder, revoltOrder } from "../map/city-harm.js";
+import { burnOn, firesIn, gateOf, healingOrder, raidOrder, revoltOrder } from "../map/city-harm.js";
 import { cityHarm } from "../rules/city-harm.js";
 import { livedCitySize } from "../rules/great-cities.js";
 import { state } from "../rules/state.js";
@@ -26,7 +26,10 @@ function begin(plan, kind, { size, side, turn }) {
   const [gate] = kind === "raid" ? gateOf(plan, size, side) : [0];
   return {
     turn,
+    size,
+    side,
     order,
+    fires: firesIn(plan, order),
     heal: healingOrder(plan, size),
     wall: kind === "raid" ? (side ? Math.sign(gate) : 0) : undefined,
     most: 0,
@@ -35,16 +38,6 @@ function begin(plan, kind, { size, side, turn }) {
     fire: 0,
     smoke: 0,
   };
-}
-
-// The houses that burn while the fire is on. More of them near where it has got to.
-function placesOfFire(plan, { order, most }) {
-  const burning = plan.plots
-    .map((plot, number) => ({ x: plot.x, z: plot.z, number, order: order[number] }))
-    .filter((one) => one.order < most)
-    .sort((one, other) => other.order - one.order);
-  const wanted = Math.min(44, Math.ceil(burning.length / 3));
-  return Array.from({ length: wanted }, (_, i) => burning[Math.floor((i / wanted) ** 1.6 * burning.length)]);
 }
 
 // Moves what is shown on towards what has happened. Says whether any house has changed.
@@ -61,7 +54,13 @@ export function followHarm(city, seconds, atOnce) {
   for (const kind of KINDS) {
     const now = harm[kind];
     let shown = city.harm[kind];
-    if (now && (!shown || (shown.turn !== now.turn && shown.healed > 0))) {
+    // It burns again, or it has come to a city that isn't as big as it was, or from another side. What still burns dies down.
+    const another =
+      shown &&
+      now &&
+      (shown.size !== now.size || shown.side !== now.side || (shown.turn !== now.turn && shown.healed > 0));
+    if (now && (!shown || another)) {
+      city.dying = [...(city.dying ?? []), ...(shown?.fires ?? [])];
       shown = city.harm[kind] = begin(plan, kind, now);
     }
     if (!shown) {
@@ -77,14 +76,19 @@ export function followHarm(city, seconds, atOnce) {
     const age = state.turn - goal.turn;
     shown.fire = towards(shown.fire, age === 0 ? 1 : 0, step * DIES_DOWN);
     shown.smoke = towards(shown.smoke, age < SMOKES_FOR ? 1 : 0, step * DIES_DOWN);
-    if (was !== shown.most + shown.healed + shown.scar || !shown.places) {
+    if (was !== shown.most + shown.healed + shown.scar) {
       changed = true;
-      shown.places = placesOfFire(plan, shown);
     }
+    burnOn(shown.fires, shown, city.lived, step * (atOnce ? 9 : 1));
     if (!now && shown.scar <= 0) {
+      city.dying = [...(city.dying ?? []), ...shown.fires];
       delete city.harm[kind];
       changed = true;
     }
+  }
+  if (city.dying) {
+    burnOn(city.dying, { most: 0, fire: 0, smoke: 0, healed: 1 }, 0, seconds);
+    city.dying = city.dying.filter(({ fire, smoke }) => fire > 0 || smoke > 0);
   }
   return changed;
 }
@@ -126,27 +130,35 @@ export const peopleGone = ({ harm }) =>
       }, 0)
     : 0;
 
+// Flames are drawn bigger from far away, so that they can be seen, but never too big for a small town.
+const FLAME_IN_TOWN = 0.13; // of how far the houses reach
+const reachOf = ({ plan, size }) =>
+  plan.plots.reduce(
+    (most, { x, z, from, until }) =>
+      from < size && until > size ? Math.max(most, Math.hypot(x - plan.middle.x, z - plan.middle.z)) : most,
+    0,
+  );
+
 export function animateFires(cities, floor, time) {
   startFires();
-  const size = 0.42 + clamp(view.d / 80, 0, 0.9);
-  for (const { harm = {} } of cities) {
-    for (const kind of KINDS) {
-      const { places = [], fire = 0, smoke = 0, healed = 0 } = harm[kind] ?? {};
-      places.forEach(({ x, z, number }, i) => {
-        const own = 0.75 + ((number * 0.37) % 1) * 0.5;
-        drawFire(x, floor + 0.06, z, size * own, fire, time, number);
-        if (i % 4 === 0) {
-          drawSmoke(
-            x,
-            floor + 0.2,
-            z,
-            0.5 + size * 0.5,
-            smoke * (1 - healed) * (fire * 0.5 + 0.5),
-            time,
-            number,
-          );
-        }
-      });
+  const wanted = 0.42 + clamp(view.d / 80, 0, 0.9);
+  for (const city of cities) {
+    const fires = [...KINDS.flatMap((kind) => city.harm?.[kind]?.fires ?? []), ...(city.dying ?? [])];
+    if (!fires.length) {
+      city.reach = undefined;
+      continue;
+    }
+    if (city.reachedAt !== city.size || !city.reach) {
+      city.reach = reachOf(city);
+      city.reachedAt = city.size;
+    }
+    const size = Math.min(wanted, Math.max(0.3, city.reach * FLAME_IN_TOWN));
+    for (const { x, z, number, fire, smoke, smokes } of fires) {
+      const own = 0.75 + ((number * 0.37) % 1) * 0.5;
+      drawFire(x, floor + 0.06, z, size * own, fire, time, number);
+      if (smokes) {
+        drawSmoke(x, floor + 0.2, z, 0.2 + size * 0.75, smoke, time, number);
+      }
     }
   }
   finishFires();

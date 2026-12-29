@@ -57,6 +57,17 @@ export const MINE_TRACK = [
   [mine.x - 2.3, mouthZ - 2.4],
 ];
 
+// The road that builders can lay over it begins at the north side of Thebes (src/map/road-lines.js), which leaves it room.
+export const MINE_ROAD = [[52.7, 4.4], [51.2, 6.2], ...[...MINE_TRACK].reverse().slice(2)];
+const HALF_STREET = 0.5;
+export const nearMineRoad = (x, z) =>
+  MINE_ROAD.slice(1).some(([toX, toZ], i) => {
+    const [fromX, fromZ] = MINE_ROAD[i];
+    const [dx, dz] = [toX - fromX, toZ - fromZ];
+    const share = Math.max(0, Math.min(1, ((x - fromX) * dx + (z - fromZ) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - fromX - dx * share, z - fromZ - dz * share) < HALF_STREET;
+  });
+
 // The copper mine is found later, in the hills on the way to the Red Sea. Its track keeps clear of the farms.
 const copper = workSpot("copper");
 const copperLanding = 15.8;
