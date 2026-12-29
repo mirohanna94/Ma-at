@@ -36,7 +36,7 @@ export function growCity(city, seconds) {
   const trying = globalThis.maatTrying?.citySize !== undefined;
   const wanted = trying ? city.goal : wantedNow(city);
   city.pace = Math.max(city.pace || 0, Math.abs(wanted - city.size) / CATCHES_UP, SLOWEST);
-  const step = (trying ? 0.2 : city.pace) * seconds;
+  const step = (trying ? (globalThis.maatTrying.cityPace ?? 0.2) : city.pace) * seconds;
   city.size += clamp(wanted - city.size, -step, step);
   if (city.size === wanted) {
     city.pace = 0;

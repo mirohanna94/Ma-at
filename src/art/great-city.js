@@ -16,16 +16,25 @@ import {
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { jar, LIMEWASH, townHouse } from "./city-parts.js";
+import { buildCopiesInRows, buildInRows } from "./being-built.js";
 import { growCity, newGoal, openCity } from "./city-pace.js";
 import { animateFires, followHarm, harmOfPlot, wallBroken } from "./city-harm.js";
 import { buildRuins, KINDS_OF_RUIN, ruins } from "./city-ruins.js";
 import { buildCityWall, buildTemple, buildTempleGods } from "./great-temple.js";
 import { addMesh, box, builtMaterial, copiesMade, material, models, paintedMaterial } from "./shapes.js";
 import { world } from "./stage.js";
+import { wallSoFar } from "./wall-rows.js";
 import { aged } from "./worn.js";
 import { chance, noise } from "../lib/chance.js";
 import { clamp } from "../lib/maths.js";
-import { FLOOR_HEIGHT, HOUSE_SIZE, KINDS_OF_HOUSE, LARGEST, TEMPLE_SIZE } from "../map/city-plan.js";
+import {
+  CITIZEN_SIZE,
+  FLOOR_HEIGHT,
+  HOUSE_SIZE,
+  KINDS_OF_HOUSE,
+  LARGEST,
+  TEMPLE_SIZE,
+} from "../map/city-plan.js";
 import { cityPlans, coveredBy } from "../map/growing-cities.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { homeOfGod } from "../gods/faith.js";
@@ -37,6 +46,8 @@ const FLOOR = FLOOR_HEIGHT + 0.03;
 export const STREET_LEVEL = FLOOR;
 const WALL_FROM = 0.5;
 const RISES = 0.012; // how much more it grows while one house comes up
+const REDRAW = RISES / 16; // how much a city grows before all its houses are drawn afresh
+const MOST_GOING_UP = 90; // of one kind of house
 const MOST_NEAR = 420; // houses in full, over all kinds
 const SEE_DOORS = 26; // from closer than this
 
@@ -79,6 +90,29 @@ function isOutline(part) {
   return size.x > 0.12 && size.z > 0.12;
 }
 
+// Looking down into a house without a roof you would see the undersides of what is laid last. Only the floor is needed.
+function withoutUndersides(merged) {
+  const shape = merged.index ? merged.toNonIndexed() : merged;
+  const { position } = shape.attributes;
+  const [a, b, c] = [0, 1, 2].map(() => new Vector3());
+  const kept = [];
+  for (let i = 0; i < position.count; i += 3) {
+    [a, b, c].forEach((corner, n) => corner.fromBufferAttribute(position, i + n));
+    const isLow = Math.max(a.y, b.y, c.y) < 0.02;
+    const down = b.sub(a).cross(c.sub(a)).normalize().y < -0.9;
+    if (isLow || !down) {
+      kept.push(i, i + 1, i + 2);
+    }
+  }
+  shape.setIndex(kept);
+  return shape.toNonIndexed();
+}
+
+function highest(shape) {
+  shape.computeBoundingBox();
+  return shape.boundingBox.max.y;
+}
+
 function buildHouses() {
   kinds = Array.from({ length: KINDS_OF_HOUSE }, (_, kind) => {
     const dice = chance(kind * 31 + 5);
@@ -100,8 +134,20 @@ function buildHouses() {
       (sum, { plots }) => sum + plots.filter((plot) => plot.kind === kind).length,
       0,
     );
+    const high = highest(plain);
+    const { rows } = wallSoFar({ wide, deep: 0.42, high: high * HOUSE_SIZE, size: CITIZEN_SIZE }, 0);
+    // A shape of its own, because each copy knows how far it is.
+    const goingUp = copiesOf(
+      aged(withoutUndersides(mergeGeometries(parts))),
+      builtMaterial,
+      Math.min(count, MOST_GOING_UP),
+    );
     return {
       wide,
+      high,
+      rows,
+      goingUp,
+      laid: buildCopiesInRows(goingUp, { rows, wall: 0.06, brick: 0.09 }),
       full: copiesOf(aged(mergeGeometries(parts)), builtMaterial, Math.min(count, 60)),
       plain: copiesOf(aged(plain), builtMaterial, count),
     };
@@ -183,7 +229,7 @@ function buildMarkets({ squares, stalls, toMap }) {
     }
     const mesh = addMesh(aged(mergeGeometries(parts)), builtMaterial, at.x, FLOOR, at.z);
     mesh.scale.setScalar(HOUSE_SIZE);
-    return { mesh, from, market: true };
+    return { mesh, from, market: true, laid: allInRows(mesh) };
   });
 }
 
@@ -215,7 +261,7 @@ export function buildGrowingCities() {
       group.rotation.y = facing;
       group.scale.setScalar(TEMPLE_SIZE * 0.52);
       world.add(group);
-      return { mesh: group, from };
+      return { mesh: group, from, laid: allInRows(group) };
     });
     city.sights = [...buildMarkets(plan), ...shrines];
     city.wall = wall && buildCityWall(plan, FLOOR);
@@ -235,6 +281,25 @@ function standGods(city) {
     city.gods.add(group);
     city.heads = heads;
   }
+}
+
+// Everything that a building is made of goes up together. Nothing is changed until something is missing.
+function allInRows(group) {
+  let works;
+  let before = 1;
+  return (share) => {
+    if (share === before) {
+      return;
+    }
+    before = share;
+    works ??= meshesIn(group).map((mesh) => buildInRows(mesh, { rows: 24, colour: "#d8bd8c" }));
+    works.forEach((work) => work.set(share));
+  };
+}
+function meshesIn(group) {
+  const meshes = [];
+  group.traverse((one) => one.isMesh && !one.isInstancedMesh && meshes.push(one));
+  return meshes;
 }
 
 function buildTempleOf(plan, stage) {
@@ -260,10 +325,12 @@ function showTemple(city) {
   const stage = plan.templeAt(size);
   if (city.temple?.stage !== stage) {
     [city.temple?.group, city.temple?.old].forEach((group) => group && world.remove(group));
-    city.temple = { stage, group: buildTempleOf(plan, stage), old: stage && buildTempleOf(plan, stage - 1) };
+    const group = buildTempleOf(plan, stage);
+    city.temple = { stage, group, laid: allInRows(group), old: stage && buildTempleOf(plan, stage - 1) };
   }
   const { temple } = city;
   temple.built = templeBuilt(plan, stage, size);
+  temple.laid(temple.built);
   temple.group.visible = size > 0;
   if (temple.old) {
     temple.old.visible = temple.built < 1;
@@ -277,6 +344,27 @@ function showTemple(city) {
 // How far something has come up, from 0 to 1.
 const risen = ({ from, until = Infinity }, size) =>
   Math.min(clamp((size - from) / RISES, 0, 1), clamp((until - size) / RISES, 0, 1));
+
+/** The houses of a city that are going up now: { plot, number, built, high }. */
+export function housesBeingBuilt({ plan, size, harm }) {
+  if (!size || harm?.raid || harm?.revolt) {
+    return [];
+  }
+  return plan.plots.flatMap((plot, number) => {
+    const built = risen(plot, size);
+    return built > 0 && built < 1 && plot.until - size > RISES
+      ? [
+          {
+            plot,
+            number,
+            built,
+            high: kinds[plot.kind].high * plot.tall * HOUSE_SIZE,
+            rows: kinds[plot.kind].rows,
+          },
+        ]
+      : [];
+  });
+}
 
 const seen = { x: 0, z: 0, d: 0, cities: "" };
 const inSight = ({ plan, size }) =>
@@ -298,6 +386,52 @@ function drawRuin(plot, { burned, empty }, up) {
   copies.setMatrixAt(copies.count++, place.matrix);
 }
 
+// First it turns black, and then it falls in.
+const standing = (harm, up) => up * (1 - Math.max(clamp((harm.burned - 0.35) / 0.65, 0, 1), harm.empty));
+const tintOf = (plan, harm) =>
+  tinted.copy(tints[plan.index]).lerp(SOOT, Math.min(1, harm.burned * 3 + harm.soot));
+
+function placeHouse(plot, wide) {
+  place.position.set(plot.x, FLOOR - 0.01, plot.z);
+  place.rotation.set(0, plot.turn, 0);
+  place.scale.set((plot.wide / wide) * HOUSE_SIZE, plot.tall * HOUSE_SIZE, HOUSE_SIZE);
+  place.updateMatrix();
+}
+
+/** The houses that people are building now. They lay the row that isn't finished themselves (city-builders.js). */
+export const withBuilders = new Set();
+
+// Those that are going up or falling in, row by row. They are few, so they are drawn afresh in every picture.
+function drawGoingUp(cities) {
+  kinds.forEach(({ goingUp }) => (goingUp.count = 0));
+  for (const city of cities) {
+    const { plan, size, goingUp: numbers = [] } = city;
+    for (const number of numbers) {
+      const plot = plan.plots[number];
+      const { goingUp, laid, wide, rows } = kinds[plot.kind];
+      const up = risen(plot, size);
+      const harm = harmOfPlot(city, number, plot);
+      const stands = standing(harm, up);
+      if (!stands || goingUp.count === goingUp.instanceMatrix.count) {
+        continue;
+      }
+      const wall = wallSoFar({ rows, high: 1, wide: 1, deep: 1, size: 1 }, stands);
+      const inRow = withBuilders.has(plan.index + "." + number) ? 0 : wall.inRow;
+      placeHouse(plot, wide);
+      laid.set(goingUp.count, stands === 1 ? 1 : Math.min(0.9999, (wall.row + inRow + 0.001) / rows));
+      goingUp.setColorAt(goingUp.count, tintOf(plan, harm));
+      goingUp.setMatrixAt(goingUp.count++, place.matrix);
+    }
+  }
+  for (const { goingUp } of kinds) {
+    goingUp.visible = goingUp.count > 0;
+    goingUp.instanceMatrix.needsUpdate = true;
+    if (goingUp.instanceColor) {
+      goingUp.instanceColor.needsUpdate = true;
+    }
+  }
+}
+
 function drawHouses(cities) {
   const reach = clamp(view.d * 0.55, 3.5, 11);
   const near = view.d < SEE_DOORS ? reach : 0;
@@ -309,29 +443,30 @@ function drawHouses(cities) {
   allRuins.forEach((copies) => (copies.count = 0));
   for (const city of cities) {
     const { plan, size } = city;
+    city.goingUp = [];
     for (const [number, plot] of plan.plots.entries()) {
       const up = risen(plot, size);
       if (!up) {
+        if (Math.abs(plot.from - size) < REDRAW * 2) {
+          city.goingUp.push(number); // it may begin before they are all drawn again
+        }
         continue;
       }
       const harm = harmOfPlot(city, number, plot);
       if (harm.burned > 0.3 || harm.empty > 0) {
         drawRuin(plot, harm, up);
       }
-      // First it turns black, and then it falls in.
-      const stands = up * (1 - Math.max(clamp((harm.burned - 0.35) / 0.65, 0, 1), harm.empty));
-      if (stands < 0.02) {
+      const stands = standing(harm, up);
+      if (stands < 1) {
+        city.goingUp.push(number);
         continue;
       }
-      const tint = tinted.copy(tints[plan.index]).lerp(SOOT, Math.min(1, harm.burned * 3 + harm.soot));
+      const tint = tintOf(plan, harm);
       const { full, plain, wide } = kinds[plot.kind];
       const close = near && Math.hypot(plot.x - seen.x, plot.z - seen.z) < near;
       const copies = close && left > 0 && full.count < full.instanceMatrix.count ? full : plain;
       left -= copies === full;
-      place.position.set(plot.x, FLOOR - 0.01, plot.z);
-      place.rotation.set(0, plot.turn, 0);
-      place.scale.set((plot.wide / wide) * HOUSE_SIZE, plot.tall * HOUSE_SIZE * stands, HOUSE_SIZE);
-      place.updateMatrix();
+      placeHouse(plot, wide);
       copies.setColorAt(copies.count, tint);
       copies.setMatrixAt(copies.count++, place.matrix);
     }
@@ -368,13 +503,10 @@ function drawPalms(cities) {
 function drawTheRest({ floor, sights, size, lived }) {
   const last = floor.squares.findLastIndex(({ from }) => from < size);
   floor.geometry.setDrawRange(0, size ? (last + 1) * 6 : 0);
-  for (const { mesh, from, market } of sights) {
-    mesh.visible = size > from;
-    if (market) {
-      const up = clamp((lived - from) / RISES, 0, 1); // nobody sells anything where nobody lives
-      mesh.visible = up > 0;
-      mesh.scale.y = Math.max(0.01, up) * HOUSE_SIZE;
-    }
+  for (const { mesh, from, market, laid } of sights) {
+    const up = clamp(((market ? lived : size) - from) / RISES, 0, 1); // nobody sells anything where nobody lives
+    laid(up);
+    mesh.visible = up > 0;
   }
 }
 
@@ -428,12 +560,13 @@ function animateCity(city) {
   if (city.wall) {
     const up = clamp((size - WALL_FROM) / 0.05, 0, 1);
     city.wall.group.visible = up > 0;
-    city.wall.group.scale.y = Math.max(up, 0.01) * HOUSE_SIZE;
-    for (const { side, whole, broken } of city.wall.parts) {
+    for (const part of city.wall.parts) {
+      const { side, whole, broken } = part;
       const down = wallBroken(city, side);
-      whole.visible = down < 1;
+      part.laid ??= allInRows(whole);
+      part.laid(up * (1 - down));
+      whole.visible = up > 0 && down < 1;
       broken.visible = down > 0;
-      whole.scale.y = Math.max(0.01, 1 - down);
     }
   }
 }
@@ -446,7 +579,13 @@ export function animateGrowingCities(seconds, time) {
   for (const city of grownCities) {
     growCity(city, seconds);
     const harmed = followHarm(city, seconds);
-    if (city.size !== city.shown || harmed) {
+    const settled = city.size === city.settledAt;
+    city.settledAt = city.size;
+    if (
+      Math.abs(city.size - (city.shown ?? -1)) > REDRAW ||
+      (settled && city.size !== city.shown) ||
+      harmed
+    ) {
       city.shown = city.size;
       grew = true;
       drawTheRest(city);
@@ -470,4 +609,5 @@ export function animateGrowingCities(seconds, time) {
     Object.assign(seen, { x: view.x, z: lookZ, d: view.d, cities: which });
     drawHouses(cities);
   }
+  drawGoingUp(cities);
 }
