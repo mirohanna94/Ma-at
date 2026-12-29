@@ -4,7 +4,6 @@ import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
-import { dogShape } from "./animal-models.js";
 import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
@@ -16,6 +15,8 @@ import { cone, dome } from "./round-shapes.js";
 import { oar } from "./sailing-boats.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
+import { putWild } from "./wild-models.js";
+import { TAU } from "../lib/maths.js";
 
 const WOOD = "#7a4a26";
 const PALE_WOOD = "#b98a55";
@@ -291,7 +292,6 @@ const BUILDERS = {
         cylinder(0.05, 0.08, 0.24, CLAY, (i % 3) * 0.17 - 0.17, -0.04, Math.floor(i / 3) * 0.16, 7),
       ),
   },
-  dog: { parts: () => [dogShape()] },
   // The god's own boat, covered in gold, with a cabin in the middle that hides the statue.
   shrineBoat: {
     parts: () => [
@@ -319,9 +319,6 @@ const BUILDERS = {
 
 // Things that src/art/land-models.js has already made.
 const BORROWED = [
-  "cow",
-  "goat",
-  "donkey",
   "felucca",
   "feluccaTiedUp",
   "cedarBoat",
@@ -333,6 +330,7 @@ const BORROWED = [
   "wheatRipe",
   "stall",
   "wineJar",
+  "chariot",
   "graniteBlock",
   "seatedPharaoh",
   "sphinx",
@@ -367,7 +365,52 @@ export function buildRiverLife() {
   }
 }
 
-export function startThings() {
+// ---- Tame animals ----
+// They walk by themselves: their legs go as far as they have come since the last frame. Standing still, they graze or look up.
+// The number is how big each is beside people.
+const TAME = {
+  cow: 1.3,
+  spottedCow: 1.3,
+  goat: 1.2,
+  sheep: 1.2,
+  donkey: 1.2,
+  dog: 1.2,
+  houseDog: 1.2,
+  horse: 1.2,
+};
+const GRAZES = { cow: 1.5, spottedCow: 1.5, goat: 1.45, sheep: 1.4 };
+const herds = Object.fromEntries(Object.keys(TAME).map((name) => [name, { count: 0, steps: [] }]));
+let clock = 0;
+let since = 0;
+
+function putTame(name, x, y, z, turn, size) {
+  const herd = herds[name];
+  const number = herd.count++;
+  const step = (herd.steps[number] ??= { x, z, walked: number * 0.37, going: 0 });
+  const far = Math.hypot(x - step.x, z - step.z);
+  const pace = far < 0.5 && since ? far / since : 0; // further than that, it is another animal
+  step.going += (Math.min(1, pace / 0.09) - step.going) * Math.min(1, since * 4);
+  step.walked += far < 0.5 ? far : 0;
+  step.x = x;
+  step.z = z;
+  const big = size * TAME[name];
+  const beat = (step.walked / (0.2 * big)) * TAU;
+  const still = 1 - step.going;
+  const down = Math.min(1, Math.max(0, Math.sin(clock * 0.31 + number * 2.4) * 3 + 0.9));
+  putWild(name, x, y, z, turn, big, {
+    legs: Math.sin(beat) * 0.42 * step.going,
+    lift: Math.cos(beat) * 0.8 * step.going,
+    neck: -(GRAZES[name] ?? 0.12) * down * still + Math.sin(beat * 2) * 0.03 * step.going,
+    swish: Math.sin(clock * 2.1 + number) * 0.35,
+  });
+}
+
+export function startThings(seconds = 0) {
+  clock += seconds;
+  since = seconds;
+  for (const name in herds) {
+    herds[name].count = 0;
+  }
   for (const name in pools) {
     pools[name].count = 0;
   }
@@ -386,6 +429,10 @@ export function finishThings() {
 
 // Size is one number, or how long, how high and how wide.
 export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0) {
+  if (TAME[name]) {
+    putTame(name, x, y, z, turn, size);
+    return;
+  }
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
   }

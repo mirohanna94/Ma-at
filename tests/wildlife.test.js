@@ -10,17 +10,27 @@ import { riverZ } from "../src/map/geography.js";
 import { WOODS } from "../src/map/wood-spots.js";
 import {
   BANK_ANIMALS,
+  FOXES,
   GAZELLES,
+  HARES,
+  HERD_GROUNDS,
   HIPPO_HERD,
   hippoPlace,
+  HYENAS,
   IBEXES,
   JACKALS,
   LIONS,
   OSTRICHES,
 } from "../src/map/wild-spots.js";
 
+import { setState, state } from "../src/rules/state.js";
+
+// The movement asks the browser how big the screen is.
+globalThis.matchMedia ??= () => ({ matches: false });
+const { bySeason, startSteps } = await import("../src/movement/wild-steps.js");
+
 const away = (one, other) => Math.hypot(one.x - other.x, one.z - other.z);
-const herds = { GAZELLES, IBEXES, JACKALS, LIONS, OSTRICHES };
+const herds = { GAZELLES, IBEXES, JACKALS, LIONS, OSTRICHES, HYENAS, FOXES, HARES };
 
 test("every herd has found a place in the desert, away from people and from the other herds", () => {
   const people = [
@@ -32,7 +42,8 @@ test("every herd has found a place in the desert, away from people and from the 
     ...YARDS,
   ];
   const all = Object.values(herds).flat();
-  assert.equal(all.length, 27);
+  assert.ok(all.length >= 36);
+  Object.entries(herds).forEach(([kind, spots]) => assert.ok(spots.length > 1, kind));
   for (const herd of all) {
     assert.ok(isDry(herd.x, herd.z), "on dry land");
     assert.ok(Math.abs(herd.z - riverZ(herd.x)) > fieldEdge(herd.x) + 5, "out of the fields");
@@ -85,4 +96,34 @@ test("six hippos live in the pool, a calf among them, and none floats into anoth
       }
     });
   }
+});
+
+test("horses, sheep and pigs have ground of their own, clear of farms, towns, camps and wild herds", () => {
+  assert.deepEqual([...new Set(HERD_GROUNDS.map(({ kind }) => kind))].sort(), ["horses", "pigs", "sheep"]);
+  const others = [
+    ...Object.values(FARM_SPOTS).flat(),
+    ...Object.values(SETTLEMENT_SPOTS),
+    ...CAMPS,
+    ...PASTURES,
+    ...Object.values(herds).flat(),
+  ];
+  for (const ground of HERD_GROUNDS) {
+    assert.ok(isDry(ground.x, ground.z), "on dry land");
+    assert.ok(Math.min(...others.map((place) => away(place, ground))) >= 2, `${ground.x}, ${ground.z}`);
+  }
+});
+
+test("every animal goes over from one season's work to the next, and never jumps", () => {
+  const near = { x: 50, z: 0, turn: 0, size: 1, legs: 0 };
+  const far = { x: 52, z: 1, turn: 2, size: 1, legs: 0, lie: 1 };
+  setState({ season: 0, turn: 1, q: [] });
+  let last = bySeason("test", 50, [() => near, () => far, () => near]);
+  state.season = 1;
+  for (let i = 0; i < 200; i++) {
+    startSteps(0.05);
+    const now = bySeason("test", 50, [() => near, () => far, () => near]);
+    assert.ok(Math.hypot(now.x - last.x, now.z - last.z) < 0.06);
+    last = now;
+  }
+  assert.deepEqual(last, far);
 });

@@ -2,7 +2,6 @@
 // The shapes come from real ones: the shrines of Buto and Nekheb are the two old signs for the shrines of Lower and Upper
 // Egypt, the jackal lies on its chest as in Tutankhamun's tomb, and the pillar of Osiris has its four crossbars.
 import { CylinderGeometry, TorusGeometry } from "three";
-import { dogShape } from "./animal-models.js";
 import { BLUE, LIMESTONE, RED, SANDSTONE } from "./palette.js";
 import { ball, cone, dome } from "./round-shapes.js";
 import { box, cylinder, paint, placeShape } from "./shapes.js";
@@ -200,7 +199,7 @@ export const SETTLEMENT_MODELS = {
       [-1, 1].map((sideZ) => box(0.02, 0.09, 0.02, "#a08a68", sideX * 0.07, 0, sideZ * 0.03)),
     ),
   ],
-  dog: () => [dogShape()],
+  dog: () => [wildShape("houseDog")],
 
   well: () => [
     cylinder(0.27, 0.3, 0.2, LIMESTONE, 0, -0.02, 0, 10),

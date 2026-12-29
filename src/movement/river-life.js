@@ -32,7 +32,10 @@ import { animatePlots } from "./river-fields.js";
 import { startRiverPeople } from "./river-people.js";
 import { animateYards } from "./river-yards.js";
 import { finishWild, startWild } from "../art/wild-models.js";
-import { animateBeasts } from "./wild-beasts.js";
+import { animateHerds } from "./desert-herds.js";
+import { animatePets } from "./pets.js";
+import { animateTameHerds } from "./tame-herds.js";
+import { animateWaterBeasts } from "./water-beasts.js";
 import { animateWaterBirds } from "./wild-birds.js";
 import { startSteps } from "./wild-steps.js";
 
@@ -59,7 +62,7 @@ export function animateRiverLife(seconds, time) {
   const busy = howBusy();
   passRiverTime(seconds);
   startRiverPeople(seconds);
-  startThings();
+  startThings(seconds);
   startFish();
   startWild();
   startSteps(seconds);
@@ -96,7 +99,10 @@ export function animateRiverLife(seconds, time) {
   animateAngryCities(seconds, time);
   animateCopperQueues(time);
   animateWaterBirds(time);
-  animateBeasts(time);
+  animateWaterBeasts(time);
+  animateHerds(time);
+  animateTameHerds(time, busy, keptClear);
+  animatePets(time);
   animateSky(time);
   finishWild();
   finishFish();

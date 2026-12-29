@@ -3,6 +3,7 @@
 // - Stone: hauled down to the water on a sledge in the flood, when there is nothing to do in the fields.
 // - Boats: a hull goes up plank by plank from one flood to the next.
 // - Pots: made, fired, stood out to dry and fetched away each month, beside a small market.
+import { drawCat } from "./pets.js";
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
 import { putThing } from "../art/river-life-models.js";
@@ -128,6 +129,8 @@ function thresh(yard, number, time, now) {
     number,
     { load: "stick", y: top },
   );
+  const [catX, catZ] = at(yard, 0.75, 0.25);
+  drawCat({ x: catX, z: catZ }, number + 8, time);
   put("grainHeap", yard, 0.78, -0.45, { size: 0.45 + done * 0.65 });
   work(yard, 0.75, -1.05, [0, 1], "winnow", number + 1, beat);
   const [heapX, heapZ] = at(yard, 0.78, -0.62);

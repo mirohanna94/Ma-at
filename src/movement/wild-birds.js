@@ -3,15 +3,16 @@
 import { groundHeight } from "../art/ground.js";
 import { beating, putWild } from "../art/wild-models.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
-import { riverZ } from "../map/geography.js";
+import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { BANK_ANIMALS, DUCK_WATERS, FLAMINGO_WATERS, PELICAN_WATERS } from "../map/wild-spots.js";
 import { state } from "../rules/state.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { view } from "./camera.js";
 import { drawRing } from "./fish.js";
+import { workAt } from "./river-clock.js";
 import { landShows, waterTop } from "./river-people.js";
-import { bargeIsNear, glide, inFlight, stroll } from "./wild-steps.js";
+import { bargeIsNear, glide, bySeason, inFlight, stroll } from "./wild-steps.js";
 import { waterEdge } from "./river-edge.js";
 
 const STREAM_TOP = 0.106;
@@ -78,7 +79,10 @@ export function ibises(spot, number, time, many = 5) {
   const size = birdSize() * 1.05;
   const round = (time + spot.chance * 60) % 46;
   const up = glide("ibis" + number, bargeIsNear(spot.x) || round < 7 ? 1 : 0, 0.42);
-  const middle = [spot.x, bankZ(spot, 0.05)];
+  // At planting they follow the plough, and eat what it turns up.
+  const byCity = CITY_SPOTS.some((city) => city.s === spot.side && Math.abs(city.x - spot.x) < 5.5); // canals there
+  const inland = glide("inland" + number, workAt(spot.x).season === 1 && !byCity ? 0.6 : 0.05, 0.15);
+  const middle = [spot.x, bankZ(spot, inland)];
   for (let i = 0; i < many; i++) {
     const home = {
       x: spot.x + (unevenness(i, number) - 0.5) * 1.3,
@@ -206,7 +210,8 @@ function pelicans(water, number, time, top) {
     const x = water.x + Math.cos(angle) * water.wide;
     const z = water.z + Math.sin(angle) * water.deep;
     const turn = -Math.atan2(Math.cos(angle) * water.deep, -Math.sin(angle) * water.wide);
-    const dip = stab(time - i * 0.12, number, 9, 1.8);
+    // The young are big enough in the harvest, and nobody has to fish so hard.
+    const dip = stab(time - i * 0.12, number, state.season === 2 ? 26 : 9, 1.8);
     putWild("pelican", x, top - 0.062 * size + Math.sin(time * 1.5 + i) * 0.004, z, turn, size, {
       neck: -dip * 0.75,
       tilt: -dip * 0.1,
@@ -217,22 +222,69 @@ function pelicans(water, number, time, top) {
   }
 }
 
+// They feed with their heads under water. At planting they march to and fro all together with their heads up, to choose each
+// other, and in the harvest many sit on nests of mud, with grey chicks beside them.
 function flamingos({ birds, lake }, number, time) {
   const size = birdSize() * 1.1;
+  const x = birds[0].x;
+  const nesting = glide("nesting" + number, workAt(x).season === 2 ? 1 : 0, 0.4);
+  const [middleX, middleZ] = ["x", "z"].map(
+    (key) => birds.reduce((sum, bird) => sum + bird[key], 0) / birds.length,
+  );
+  const height = (at) => Math.max(groundHeight(at.x, at.z), (lake ? LAKE_TOP : -0.1) - 0.11 * size);
   birds.forEach((bird, i) => {
-    const walk = stroll(bird, number + i, time, {
-      reach: [0.14, 0.2],
-      every: 15 + (i % 5),
-      walk: 6,
-      stride: 0.1,
+    const feed = () => {
+      const walk = stroll(bird, number + i, time, {
+        reach: [0.14, 0.2],
+        every: 15 + (i % 5),
+        walk: 6,
+        stride: 0.1,
+      });
+      // One in five has its head up to keep watch.
+      const watch = glide("flamingo" + number + i, (walk.step + i) % 5 ? 0 : 1, 0.7);
+      return { ...walk, neck: watch * 1.9 + Math.sin(time * 1.6 + i * 1.3) * 0.07 * (1 - watch) };
+    };
+    const march = () => {
+      const along = Math.sin(time * 0.3);
+      const speed = Math.cos(time * 0.3);
+      const beat = time * 9 + i;
+      return {
+        x: middleX + ((i % 3) - 1) * 0.2 + unevenness(i, 7) * 0.09,
+        z: middleZ + (Math.floor(i / 3) - birds.length / 6) * 0.24 + unevenness(7, i) * 0.12 + along * 0.9,
+        turn: -(Math.PI / 2) * clamp(speed * 6, -1, 1),
+        legs: Math.sin(beat) * 0.4 * Math.min(1, Math.abs(speed) * 2),
+        lift: Math.cos(beat) * 0.7 * Math.min(1, Math.abs(speed) * 2),
+        neck: 1.9 + Math.sin(time * 4 + i * 0.6) * 0.18,
+      };
+    };
+    const sits = i % 2 === 0;
+    const nest = () => ({
+      ...bird,
+      turn: i * 2.4,
+      legs: 0,
+      lie: 0.55,
+      neck: 2.05 + Math.sin(time * 0.5 + i) * 0.25,
     });
-    // One in five has its head up to keep watch.
-    const watch = glide("flamingo" + number + i, (walk.step + i) % 5 ? 0 : 1, 0.7);
-    const depth = Math.max(groundHeight(walk.x, walk.z), (lake ? LAKE_TOP : -0.1) - 0.11 * size);
-    putWild("flamingo", walk.x, depth, walk.z, walk.turn, size, {
-      legs: walk.legs,
-      neck: watch * 1.9 + Math.sin(time * 1.6 + i * 1.3) * 0.07 * (1 - watch),
-    });
+    const {
+      x: atX,
+      z: atZ,
+      turn,
+      ...pose
+    } = bySeason(`flamingo${number}.${i}`, x, [feed, march, sits ? nest : feed], 0.1);
+    const at = { x: atX, z: atZ };
+    putWild("flamingo", atX, height(at) + (sits ? 0.03 * nesting : 0), atZ, turn, size, pose);
+    if (sits) {
+      const bottom = height(bird);
+      putWild("mudNest", bird.x, bottom, bird.z, i, nesting * size);
+      const chick = stroll({ x: bird.x + 0.17, z: bird.z + 0.1 }, number + i, time, {
+        reach: 0.05,
+        every: 6,
+        walk: 2,
+      });
+      putWild("flamingoChick", chick.x, bottom + 0.05, chick.z, chick.turn, nesting * size, {
+        legs: chick.legs,
+      });
+    }
   });
 }
 

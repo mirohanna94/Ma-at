@@ -6,7 +6,8 @@ import { clamp, TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { CAMPS, PASTURES } from "../map/river-life-spots.js";
 import { landIsFree } from "./river-yards.js";
-import { gazelles } from "./wild-beasts.js";
+import { gazelles } from "./desert-herds.js";
+import { drawDog } from "./pets.js";
 import { roadZ } from "./road.js";
 import { desertShare } from "../rules/desert.js";
 import {
@@ -120,6 +121,7 @@ function herders(spot, number, time) {
   for (let i = 0; i < 6; i++) {
     wander("goat", { ...spot, x: x - 1.2, z: z + 0.5 }, i, time, 0.85);
   }
+  drawDog("houseDog", { x: x + 0.1, z: z + 1 }, number + 3, time);
   const herd = goBetween([x - 1.9, z + 1], [x - 0.5, z + 1.15], time, 0.3, 5);
   if (herd.resting) {
     drawAtWork(herd.x, herd.z, 0.3, "watch", number + 2, time * 3);
@@ -182,7 +184,7 @@ export function animateDesert(time, keptClear) {
 
 function cowsAtGrass(spot, number, time) {
   for (let i = 0; i < 5; i++) {
-    wander("cow", spot, i, time, 0.9);
+    wander(i % 3 ? "cow" : "spottedCow", spot, i, time, 0.9);
   }
   drawAtWork(spot.x - 1.1, spot.z + 0.5, 1.2, spot.chance < 0.5 ? "watch" : "sit", number, time * 3);
   drawCarrier([spot.x - 0.8, spot.z + 0.85], [spot.x + 1, spot.z + 0.8], number + 1, time, "stick", {
@@ -192,7 +194,7 @@ function cowsAtGrass(spot, number, time) {
 
 function goatsAndChildren(spot, number, time) {
   for (let i = 0; i < 7; i++) {
-    wander("goat", spot, i, time, 0.95);
+    wander(i % 3 ? "goat" : "sheep", spot, i, time, 0.95);
   }
   drawCarrier([spot.x - 1, spot.z + 0.6], [spot.x + 0.9, spot.z + 0.75], number, time, undefined, {
     child: true,

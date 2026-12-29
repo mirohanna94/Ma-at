@@ -65,9 +65,13 @@ export const HIPPO_HERD = [
   [0.93, 0.19, 3.26, 0.7],
   [0.06, 0.32, 0.24, 0.68],
   [-0.25, -0.04, 3.1, 0.38],
-].map(([along, across, looks, size]) => {
+].map(([along, across, looks, size], number) => {
   const x = HIPPO_POOL.x + along;
-  return { home: [x, HIPPO_POOL.z + riverZ(x) - riverZ(HIPPO_POOL.x) + across, looks], size };
+  const level = HIPPO_POOL.z + riverZ(x) - riverZ(HIPPO_POOL.x);
+  // At planting two of them come out to graze, one on each side of the pool.
+  const out = { 1: [-2.15, -0.2], 3: [2.05, 0.1] }[number];
+  const bank = out && { x: HIPPO_POOL.x + out[0], z: level + out[1] };
+  return { home: [x, level + across, looks], size, bank };
 });
 
 // Where a hippo floats: x, z and where it looks. Each time it has been under, it comes up a little further on.
@@ -230,6 +234,59 @@ export const GAZELLES = herds([
   [14, 18],
   [118, -14],
 ]);
+
+export const HYENAS = herds([
+  [50, -27],
+  [83, 21],
+  [12, -40],
+]);
+export const FOXES = herds([
+  [28, -15],
+  [64, -15],
+  [86, 14],
+  [48, 16],
+]);
+export const HARES = herds([
+  [34, 16],
+  [54, -16],
+  [80, 15],
+  [90, -15],
+  [16, 26],
+  [70, 17],
+]);
+
+// ---- Tame animals with ground of their own, just beyond the farms ----
+
+const crowded = [
+  [Object.values(FARM_SPOTS).flat(), 2],
+  [Object.values(WOODS).flat(), 1.7],
+  [Object.values(SETTLEMENT_SPOTS), 4.6],
+  [DESERT_PLACES, 4.6],
+  [CAMPS, 3.3],
+  [PASTURES, 2.6],
+  [YARDS, 2.7],
+  [tracks, 1.7],
+];
+const KEPT = ["sheep", "pigs", "horses"];
+// { x, z, side, kind, chance }
+export const HERD_GROUNDS = [];
+for (let n = 0; n < 1712; n++) {
+  const side = n % 2 ? 1 : -1;
+  const x = -17 + ((n * 37) % 214) * 0.5;
+  const z = riverZ(x) + side * (fieldEdge(x) + 4 + unevenness(n, side) * 10);
+  const free =
+    freeLand(x, z, 1.5) &&
+    isDry(x, z, 1.4) &&
+    !besideGiza(x, z) &&
+    crowded.every(([things, room]) => things.every((thing) => Math.hypot(thing.x - x, thing.z - z) > room)) &&
+    HERD_GROUNDS.every((other) => Math.hypot(other.x - x, other.z - z) > 7) &&
+    // Gazelles run up and down beside the camps.
+    CAMPS.every((camp) => Math.hypot(camp.x - x, camp.z - z) > 4.4) &&
+    taken.every((other) => Math.hypot(other.x - x, other.z - z) > 4.5);
+  if (free) {
+    HERD_GROUNDS.push({ x, z, side, kind: KEPT[HERD_GROUNDS.length % 3], chance: unevenness(z, x) });
+  }
+}
 
 // Where vultures turn over the cliffs behind Nekheb, the town of the vulture goddess.
 const { x: nekhebX, z: nekhebZ } = SETTLEMENT_SPOTS.nekheb;

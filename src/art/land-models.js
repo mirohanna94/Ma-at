@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { CITY_WORK_BUILDERS } from "./city-works.js";
 import { BLUE, RED } from "./palette.js";
 import { ball, cone, dome, smokePuff } from "./round-shapes.js";
-import { cowShape, donkeyShape, goatShape, horseShape } from "./animal-models.js";
+import { wildShape } from "./wild-models.js";
 import { rock } from "./rock-model.js";
 import { WOOD_LAND } from "./acacia-models.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
@@ -155,9 +155,9 @@ const BUILDERS = {
       box(0.13, 0.08, 0.015, RED, x + 0.065, 0.86, 0.24),
     ]),
   ],
-  cow: () => [cowShape()],
-  goat: () => [goatShape()],
-  donkey: () => [donkeyShape()],
+  cow: () => [wildShape("cow")],
+  goat: () => [wildShape("goat")],
+  donkey: () => [wildShape("donkey")],
   sheaves: () =>
     [0, 1, 2, 3].flatMap((i) => [
       cylinder(0.035, 0.09, 0.2, "#e6bd62", (i % 2) * 0.17, 0, Math.floor(i / 2) * 0.16, 6),
@@ -286,7 +286,7 @@ const BUILDERS = {
     box(0.025, 0.6, 0.025, WOOD, 0, 1, 0),
     box(0.26, 0.16, 0.02, RED, 0.13, 1.42, 0),
   ],
-  horse: () => [horseShape()],
+  horse: () => [wildShape("horse")],
   chariot: () => [
     box(0.2, 0.05, 0.24, WOOD, 0, 0.12, 0),
     box(0.03, 0.18, 0.24, "#c9893c", 0.1, 0.16, 0),
