@@ -5,7 +5,7 @@ import { riverHalfWidth } from "./river-shape.js";
 import { clamp } from "../lib/maths.js";
 
 const fromBank = (x, side) => [x, riverZ(x) + side * (riverHalfWidth(x) - 0.2)];
-const beside = (x, side, away) => [x, riverZ(x) + side * fromRiver(away)];
+const beside = (x, side, away) => [x, riverZ(x) + side * fromRiver(away, x)];
 
 export const CANAL_LINES = {
   // An arm that the Nile once had: behind Abydos, Hermopolis and Herakleopolis, and into the water that runs to the Fayum.
