@@ -1,6 +1,6 @@
 # Sixty more events from ancient writings
 
-**Status:** proposed. None of the 60 has been reviewed yet. 31 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
+**Status:** proposed. None of the 60 has been reviewed yet. 38 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
 
 These are numbers 64 to 123, and none repeats the first 63 or a scene that’s already in the game: 16 for sailing, 20 for time in cities, and 24 for court and its trials. Each one begins from something really written in or about ancient Egypt. **Written** says what the document tells. **In the game** and **Months later** are made up. For 46 of them we checked the passage in a translation. For the other 14 we only had a description of the document, and the source line says so. The same data is in `events.json`.
 
@@ -400,7 +400,7 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 102. The office that was sold
 
-**Written:** A governor owed a relative sixty deben of gold and couldn’t pay. So he handed over his office, for ever, by contract, and the contract was carved at Karnak.
+_Written in full._ **Written:** A governor owed a relative sixty deben of gold and couldn’t pay. So he handed over his office, for ever, by contract, and the contract was carved at Karnak.
 
 **In the game:** A city’s leader has sold his post to his cousin to pay a debt. The cousin has the contract and is rather good at it. The debt was for a wedding, for gambling, or for feeding the city in a bad year.
 
@@ -440,7 +440,7 @@ _Written in full._ **Written:** A man said that a dead official had left him his
 
 ### 106. Too fair by half
 
-**Written:** A new vizier was told about Khety, who was so afraid of seeming to favour his family that he ruled against them even when they were right. That, he was told, is more than justice.
+_Written in full._ **Written:** A new vizier was told about Khety, who was so afraid of seeming to favour his family that he ruled against them even when they were right. That, he was told, is more than justice.
 
 **In the game:** Your judge has ruled against his own brother, and everybody admires him for it. The brother was right. The judge knows it, and he’d rather lose a brother than hear people talk.
 
@@ -450,7 +450,7 @@ _Written in full._ **Written:** A man said that a dead official had left him his
 
 ### 107. The soldiers took the hides
 
-**Written:** Horemheb’s edict lists what soldiers and officials had been taking from the poor, hides among them. A soldier who did it was to have a hundred blows and give the hides back.
+_Written in full._ **Written:** Horemheb’s edict lists what soldiers and officials had been taking from the poor, hides among them. A soldier who did it was to have a hundred blows and give the hides back.
 
 **In the game:** A herdsman with no cattle left has brought you a list of the hides that soldiers took, and the marks that were on them. Your general is wearing sandals made of one. He bought them, or he was given them, or he was there.
 
@@ -460,7 +460,7 @@ _Written in full._ **Written:** A man said that a dead official had left him his
 
 ### 108. The man who spoke too well
 
-**Written:** A robbed peasant complained so beautifully that the pharaoh told the judge to keep silent, so that he’d go on talking and it could all be written down. The man was fed in secret, and thought that nobody was listening.
+_Written in full._ **Written:** A robbed peasant complained so beautifully that the pharaoh told the judge to keep silent, so that he’d go on talking and it could all be written down. The man was fed in secret, and thought that nobody was listening.
 
 **In the game:** Your vizier has kept a robbed man waiting for nine days because he likes to hear him talk. The man thinks that he’s losing. You’re handed the scroll, and it’s wonderful.
 
@@ -550,7 +550,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 117. What the river took
 
-**Written:** When the river carried off part of a man’s land, he could go to the pharaoh, who sent people to measure how much was gone, and he paid less from then on.
+_Written in full._ **Written:** When the river carried off part of a man’s land, he could go to the pharaoh, who sent people to measure how much was gone, and he paid less from then on.
 
 **In the game:** The river has taken a strip from one man and left it, wet and rich, against his neighbour’s side. One wants his tax lowered. The other doesn’t want to say how much land he has now.
 
@@ -600,7 +600,7 @@ _Written in full._ **Written:** Ankhsheshonq’s old friend told him of a plot. 
 
 ### 122. Whose dead man is he?
 
-**Written:** An embalmer went to court because another had taken a body from a family that was his by an old contract. When the contract was brought and read, the other man gave way.
+_Written in full._ **Written:** An embalmer went to court because another had taken a body from a family that was his by an old contract. When the contract was brought and read, the other man gave way.
 
 **In the game:** Two embalmers have a dead man between them. Both have been paid. The widow only wants somebody to begin, because it’s been hot.
 
@@ -610,7 +610,7 @@ _Written in full._ **Written:** Ankhsheshonq’s old friend told him of a plot. 
 
 ### 123. He didn’t hear what you said
 
-**Written:** The vizier Weshptah fell ill while the pharaoh was admiring his new building. The pharaoh spoke, and he didn’t answer. Doctors were called and a case of writings was brought, and they said that he couldn’t be saved. The pharaoh prayed, and paid for his burial.
+_Written in full._ **Written:** The vizier Weshptah fell ill while the pharaoh was admiring his new building. The pharaoh spoke, and he didn’t answer. Doctors were called and a case of writings was brought, and they said that he couldn’t be saved. The pharaoh prayed, and paid for his burial.
 
 **In the game:** One of your officials stops in the middle of a sentence. In the time that’s left you can send for the doctor, ask him the thing that only he knows, or hold his hand.
 

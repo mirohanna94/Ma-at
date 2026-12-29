@@ -1287,4 +1287,102 @@ export const PAGES = [
       },
     ],
   },
+  {
+    id: "two-embalmers",
+    part: "gods",
+    t: "Two embalmers in court",
+    opens: /two embalmers are holding on to it/i,
+    real: "In 111 BC an embalmer took another one to court, because he’d taken a dead man from a family that belonged to the first one by an old contract. The contract was brought and read out, and the other man gave way.",
+    made: "The baker, his widow, and his ring.",
+    from: [
+      {
+        t: "Attalus, two embalmers in court",
+        u: "https://www.attalus.org/egypt/sharunah.html",
+      },
+    ],
+  },
+  {
+    id: "what-the-river-took",
+    part: "land",
+    t: "What the river took",
+    opens: /The river’s taken twenty steps of my field/i,
+    real: "Herodotus was told that if the river carried off a part of somebody’s land, they could go to the pharaoh. He sent people to measure how much was gone, and from then on they paid less.",
+    made: "The neighbour whose field had grown. Herodotus doesn’t say what happened when the river gave land to somebody.",
+    from: [
+      {
+        t: "Herodotus, 2.109",
+        u: "https://lexundria.com/hdt/2.109/mcly",
+      },
+    ],
+  },
+  {
+    id: "judge-khety",
+    part: "book",
+    t: "The judge who was too fair",
+    opens: /because he wouldn’t favour his family/i,
+    real: "On the wall of Rekhmire’s tomb at Thebes, from about 1450 BC, a new vizier is told how to judge. He’s warned about one called Khety, who was so afraid that people would say he helped his own family that he ruled against them even when they were right. That, it says, is more than justice.",
+    made: "The two brothers and the house.",
+    from: [
+      {
+        t: "James Henry Breasted, “Development of Religion and Thought in Ancient Egypt”, 241 to 244",
+        u: "https://sacred-texts.com/egy/rtae/rtae11.htm",
+      },
+    ],
+  },
+  {
+    id: "stolen-hides",
+    part: "people",
+    t: "The hides that soldiers took",
+    opens: /said that the hides were for you/i,
+    real: "Around 1310 BC the pharaoh Horemheb had new laws carved at Karnak against people who robbed the poor in the pharaoh’s name. One is about soldiers who went from house to house and took hides. From then on, a soldier who did it was to have a hundred blows and give the hides back.",
+    made: "The herdsman, the officer and the white mark.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 3, 54 to 57",
+        u: "https://archive.org/details/ancientrecordsof03brea",
+      },
+    ],
+  },
+  {
+    id: "eloquent-peasant",
+    part: "book",
+    t: "The man who spoke too well",
+    opens: /at the gate whose donkeys were stolen/i,
+    real: "It’s from a story of about 1900 BC. A man from the country is robbed on the road, and he complains nine times. He speaks so well that the pharaoh tells the judge not to answer, so that he’ll go on, and has it all written down. The man’s family is fed in secret. In the end he wins.",
+    made: "Everything that he says here. The words in the old story are different, though the rudder and the scale are in it too.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 116 to 131",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "office-for-sale",
+    part: "people",
+    t: "A post that was sold",
+    opens: /and he’s sold it. I mean the post/i,
+    real: "Around 1650 BC a man called Kebsi owed sixty deben of gold to somebody in his family, and he couldn’t pay. So he gave him his post as governor of Elkab. The contract was carved on a stone and put up in the temple at Karnak, where it was found.",
+    made: "What the gold was for, and which of them was better at it.",
+    from: [
+      {
+        t: "Wikipedia, the Juridical Stela",
+        u: "https://en.wikipedia.org/wiki/Juridical_Stela",
+      },
+    ],
+  },
+  {
+    id: "weshptah",
+    part: "people",
+    t: "He didn’t hear",
+    opens: /He didn’t hear what you said/i,
+    real: "Around 2450 BC the pharaoh went to look at a new building with his vizier Weshptah, and praised him for it. Then he saw that Weshptah hadn’t heard him. He had doctors fetched, and a case of writings. They told him that nothing could be done, and he went to his room and prayed. He paid for the burial himself.",
+    made: "The sentence that he didn’t finish, and the third gate.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 242 to 249",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
 ];

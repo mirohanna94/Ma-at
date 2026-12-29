@@ -1454,7 +1454,7 @@
    "sources": [
     "piye"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "The horses first",
    "when": "During a stay in a city."
   },
@@ -1482,7 +1482,7 @@
    "sources": [
     "ikhernofret"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "The enemies of Osiris",
    "when": "During a stay in a city."
   },
@@ -1510,7 +1510,7 @@
    "sources": [
     "kubban"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "The road to the gold",
    "when": "During a stay in a city."
   },
@@ -1580,7 +1580,7 @@
    "sources": [
     "dream-book"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "Good if it’s a window",
    "when": "During a stay in a city."
   },
@@ -1594,7 +1594,7 @@
    "sources": [
     "setne-1"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "A game with a dead man",
    "when": "During a stay in a city."
   },
@@ -1650,7 +1650,7 @@
    "sources": [
     "saqqara-visitors"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "I was here",
    "when": "During a stay in a city."
   },
@@ -1678,7 +1678,7 @@
    "sources": [
     "taharqa-race"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "A race in the dark",
    "when": "During a stay in a city."
   },
@@ -1762,7 +1762,7 @@
    "sources": [
     "juridical-stela"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "The office that was sold",
    "when": "At court. Most of them are trials."
   },
@@ -1818,7 +1818,7 @@
    "sources": [
     "khety-vizier"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "Too fair by half",
    "when": "At court. Most of them are trials."
   },
@@ -1832,7 +1832,7 @@
    "sources": [
     "horemheb-edict"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "The soldiers took the hides",
    "when": "At court. Most of them are trials."
   },
@@ -1846,7 +1846,7 @@
    "sources": [
     "eloquent-peasant"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "The man who spoke too well",
    "when": "At court. Most of them are trials."
   },
@@ -1972,7 +1972,7 @@
    "sources": [
     "herodotus-fields"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "What the river took",
    "when": "At court. Most of them are trials."
   },
@@ -2042,7 +2042,7 @@
    "sources": [
     "embalmers"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "Whose dead man is he?",
    "when": "At court. Most of them are trials."
   },
@@ -2056,7 +2056,7 @@
    "sources": [
     "weshptah"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "He didn’t hear what you said",
    "when": "At court. Most of them are trials."
   }
