@@ -44,6 +44,28 @@ The fights of one against one and the fading wait for a verdict. The numbers, th
 
 ![Three gods, each broken in three ways](broken-gods.jpg)
 
+## A temple that was destroyed
+
+Yousef, 2026-12-29: "option to rebuild an even greater temple if one has been destroyed - or to build a small plaque to
+memorialize the loss". Built on the same branch, no verdict yet. Raiders now leave a temple as a ruin.
+
+- **Who comes.** The keeper of its keys, once nobody holds the city. He has the god at his sister's house, behind the flour. The
+  same talk can be had later from the temple's window on the map.
+- **Greater.** It takes 1.6 times the stone and counts for half as much again. The old carved blocks go inside the new walls,
+  which saves 50 blocks, or into the front where people can read them. People take the ruin down row by row, and then lay the
+  hall, the inner gate, the court and the great front. The obelisks and the flags are pulled up last.
+- **A small stone.** It costs 10 blocks. It can say what stood there, who destroyed it, who died, that nobody mended the roof, or
+  something that never happened. Four people pull it upright. It stays, even if a temple is built there again.
+- **Months later.** The masons find an older pit under the floor, the god is carried home, and somebody comes about what the
+  stone says: a girl who copies the signs, a salt trader from the enemy's side, the woman who knew the boy without a name. If
+  nothing is built, people begin to sing to the stone, and the greater temple is offered again.
+- It can also be mended as it was, or left.
+- Everything but the two things asked for is Claude's pick: prices, words, people and what each does to feelings.
+
+![The ruin, the work going on, and the greater temple](greater-temple.jpg)
+
+![The small stone being pulled upright](small-stone.jpg)
+
 ## The battles
 
 Each one is worked out before the first blow from a single number (`src/movement/battle/battle-plan.js`), so the next is always

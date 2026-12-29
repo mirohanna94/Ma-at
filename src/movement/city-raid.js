@@ -2,10 +2,11 @@
 // from (the burning itself is in src/art/city-harm.js). Outside Abydos the enemy put ropes round the great Osiris and pull
 // him over. None of them has ever cut stone, so they hit whatever they can reach. raid-clock.js says when.
 import { cityModels } from "../art/city-models.js";
+import { grownCities } from "../art/great-city.js";
 import { leanOsiris } from "../art/osiris-statue.js";
 import { putThing } from "../art/river-life-models.js";
 import { showState } from "../art/show-state.js";
-import { clamp } from "../lib/maths.js";
+import { clamp, lerp } from "../lib/maths.js";
 import { siteSpot } from "../art/spots.js";
 import { riverZ } from "../map/geography.js";
 import { cityPlans } from "../map/growing-cities.js";
@@ -198,7 +199,16 @@ export function animateRaid(seconds, time) {
   sendAway(runaway);
 }
 
-const middleOf = (city) => (state.cities[city].at ? cityModels[city] : cityPlans[city].middle);
+// A city that is still small stands at the river end of the ground that it could fill one day.
+function middleOf(city) {
+  const now = cityModels[city];
+  if (state.cities[city].at) {
+    return now;
+  }
+  const { size } = grownCities[city];
+  const { x, z } = cityPlans[city].middle;
+  return { x: lerp(now.x, x, size), z: lerp(now.z, z, size) };
+}
 
 // What is said, heard and felt at each moment. `raid.tell` moves the view and puts words on the map.
 function happens(city, age, falls) {

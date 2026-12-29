@@ -41,6 +41,9 @@ import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { buildingWall, wallFading } from "../text/walls.js";
 import { CARE } from "../text/upkeep.js";
 import { osiris, stillServes } from "../rules/upkeep.js";
+import { lostTemple } from "../events/lost-temple.js";
+import { canBeReached, hasItsStone, isDestroyed, stoneAt, wordsOnStone } from "../rules/lost-temples.js";
+import { GREATER_TEMPLE, LOSS_STONE, PANEL as LOST_PANEL } from "../text/lost-temple.js";
 import { careFor } from "./upkeep-panel.js";
 import { cityWorkFor } from "./city-work-panel.js";
 import { showDialog } from "./dialog.js";
@@ -209,7 +212,7 @@ export async function showBuildingInfo(building, index, x, y) {
   const kind = BUILDINGS[building.type];
   infoEl.replaceChildren(
     ...(picture ? [picture] : []),
-    make("h3", "", kind.n),
+    make("h3", "", building.great ? GREATER_TEMPLE.name : kind.n),
     make(
       "div",
       "",
@@ -239,6 +242,7 @@ export async function showBuildingInfo(building, index, x, y) {
         : building.type === "fort"
           ? [make("div", "", "The army fights better for it.")]
           : []),
+    ...(building.great ? [make("div", "", GREATER_TEMPLE.stones[building.stones])] : []),
     ...careFor(building, () => showBuildingInfo(building, index, x, y)),
     ...(building.bare
       ? [make("div", artisansThere() ? "" : "ill", SHARED.info[artisansThere() ? "going" : "waiting"])]
@@ -246,7 +250,47 @@ export async function showBuildingInfo(building, index, x, y) {
     ...(building.grudge
       ? [make("div", "ill", "Low on the back wall, somebody from Memphis has carved what they think of you.")]
       : []),
+    ...lossStoneLines(building),
+    ...decideLostTemple(building),
     buildingButton(building, index),
+  );
+  placePopup(infoEl, x, y);
+}
+
+// What is written on the stone that stands beside it.
+function lossStoneLines({ at }) {
+  const stone = stoneAt(at);
+  return stone ? [make("div", "", LOSS_STONE.beside + " " + wordsOnStone(stone))] : [];
+}
+
+// Its keeper comes to talk about it.
+function decideLostTemple(building) {
+  if (!isDestroyed(building) || !canBeReached(building)) {
+    return [];
+  }
+  const button = make("button", "goto", LOST_PANEL.decide);
+  button.type = "button";
+  button.append(make("small", "", LOST_PANEL[hasItsStone(building) ? "howAgain" : "how"]));
+  button.onclick = () => {
+    if (!busy) {
+      byId("info").hidden = true;
+      sound.sfx("page");
+      showDialog(lostTemple(building)).then(runQueue);
+    }
+  };
+  return [button];
+}
+
+export function showLossStoneInfo(stone, x, y) {
+  const infoEl = byId("info");
+  infoEl.replaceChildren(
+    make("h3", "", LOSS_STONE.name),
+    make("div", "", wordsOnStone(stone)),
+    make(
+      "div",
+      "",
+      stone.reign === state.reign ? LOSS_STONE.put : LOSS_STONE.putBy.replace("{by}", stone.by),
+    ),
   );
   placePopup(infoEl, x, y);
 }

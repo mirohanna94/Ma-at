@@ -3,7 +3,7 @@
 // see src/art/site-progress.js.
 import { buildingSpot } from "../../art/show-state.js";
 import { groundHeight } from "../../art/ground.js";
-import { layersOf, shareOfPart } from "../../art/monuments.js";
+import { drawingOf, layersOf, shareOfPart } from "../../art/monuments.js";
 import { shownShare } from "../../art/site-progress.js";
 import { HEAPING } from "../../art/wall-rows.js";
 import { clamp } from "../../lib/maths.js";
@@ -21,9 +21,9 @@ let drawnAt = 0;
 function masonsAtWork(x, z, hands, crowd, time) {
   const seconds = clamp(time - drawnAt, 0, 0.1);
   drawnAt = time;
-  const { type, at } = state.site;
-  const share = shownShare({ type, at });
-  layersOf(type).forEach((part, number) => {
+  const { at } = state.site;
+  const share = shownShare(state.site);
+  layersOf(drawingOf(state.site)).forEach((part, number) => {
     const done = shareOfPart(part, share);
     if (!crowd || !done || (done >= 1 && share > part.to + 0.08)) {
       return;
@@ -39,7 +39,7 @@ function masonsAtWork(x, z, hands, crowd, time) {
         size: PERSON_SIZE * 0.86,
         number: NUMBERS + number * 40,
         ...{ time, seconds, atOnce: true },
-        home: { x: 3.4, z: 2.4 },
+        home: { x: 3.4, z: state.site.great ? 3.1 : 2.4 },
       },
       HEAPING + (1 - HEAPING) * done,
     );
@@ -61,33 +61,38 @@ export function animateBuildingSite(time) {
   }
   const crowd = peopleShow(x, 4);
   const share = state.site.p / state.site.c;
-  const yardX = x + 1.75;
-  const yardZ = z + 2.1;
+  // A greater temple takes up more room.
+  const { great } = state.site;
+  const yardX = x + (great ? 2.6 : 1.75);
+  const yardZ = z + (great ? 2.7 : 2.1);
+  const rampX = x - (great ? 3 : 2.05);
+  const rampZ = z + (great ? 1.15 : 0.55);
+  const wallZ = z + (great ? 2.15 : 1.5);
   const laid = (inMonth(now, 2) + inMonth(now, 3)) / 2;
   const cleared = inMonth(now, 4);
-  if (share < 0.1 && now.month < 3) {
+  if (share < 0.1 && now.month < 3 && !great) {
     put("stakes", x, z, { size: [2.6, 1, 2.6] });
   }
   masonsAtWork(x, z, hands, crowd, time);
   const high = laid * (0.35 + share * 0.85) * (1 - cleared);
   if (high > 0.05) {
-    put("ramp", x - 2.05, z + 0.55, { size: [1.9, high, 1.3], lift: 0 });
+    put("ramp", rampX, rampZ, { size: [1.9, high, 1.3], lift: 0 });
     for (let i = 0; i < 3 && crowd; i++) {
       const climb = (time * 0.05 + i / 3) % 1;
-      const manX = x - 3 + climb * 1.75;
-      drawWalking(manX, z + 0.55 + (i - 1) * 0.12, Math.PI / 2, climb * 1.9 + i, JOB_NUMBERS + 300 + i, {
+      const manX = rampX - 0.95 + climb * 1.75;
+      drawWalking(manX, rampZ + (i - 1) * 0.12, Math.PI / 2, climb * 1.9 + i, JOB_NUMBERS + 300 + i, {
         load: "carriedStone",
         y: 0.1 + climb * high,
       });
       if (!i && now.month > 1 && now.month < 4) {
-        speaksFrom("site", manX, z + 0.55);
+        speaksFrom("site", manX, rampZ);
       }
     }
   }
   if (now.month === 4) {
-    put("paintPots", x + 0.75, z + 1.55);
-    put("ladder", x + 0.2, z + 1.32, { tilt: -0.25 });
-    put("mudHeap", x - 2.2, z + 0.5, { size: 1.5 * (1 - cleared * 0.7) });
+    put("paintPots", x + 0.75, wallZ + 0.05);
+    put("ladder", x + 0.2, wallZ - 0.18, { tilt: -0.25 });
+    put("mudHeap", rampX - 0.15, rampZ - 0.05, { size: 1.5 * (1 - cleared * 0.7) });
   }
   if (!crowd) {
     return;
@@ -108,10 +113,16 @@ export function animateBuildingSite(time) {
       );
     }
   } else if (now.month === 4) {
-    speaksFrom("site", x - 0.05, z + 1.5);
+    speaksFrom("site", x - 0.05, wallZ);
     for (let i = 0; i < 3; i++) {
-      worker(x - 0.55 + i * 0.5, z + 1.5, [x - 0.55 + i * 0.5, z], "pick", 312 + i, time);
+      worker(x - 0.55 + i * 0.5, wallZ, [x - 0.55 + i * 0.5, z], "pick", 312 + i, time);
     }
-    drawCarrier([x - 2, z + 0.9], [x - 3.1, z + 1.5], JOB_NUMBERS + 316, time, "basket");
+    drawCarrier(
+      [rampX + 0.05, rampZ + 0.35],
+      [rampX - 1.05, rampZ + 0.95],
+      JOB_NUMBERS + 316,
+      time,
+      "basket",
+    );
   }
 }

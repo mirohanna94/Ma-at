@@ -9,13 +9,16 @@ const KIND = {
   quay: "the quay",
 };
 
+// "the mouth of the western road"
+export const placeOf = ({ at }) =>
+  SITE_BY_ID[at].n.replace("The landing at ", "").replace("The landing in ", "").replace(/^The /, "the ");
+
 // "the temple at the mouth of the western road"
 export function nameOfMonument(thing) {
   if (!thing.type) {
     return "the great Osiris at Abydos";
   }
-  const place = SITE_BY_ID[thing.at].n.replace("The landing at ", "").replace("The landing in ", "");
-  return KIND[thing.type] + " at " + place.replace(/^The /, "the ");
+  return (thing.great ? "the greater temple" : KIND[thing.type]) + " at " + placeOf(thing);
 }
 
 export const CARE = {

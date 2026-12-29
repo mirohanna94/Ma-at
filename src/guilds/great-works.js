@@ -61,7 +61,9 @@ export function finishGreatWork(building, site) {
 
 // What everybody thinks of one, compared with how it was before it took two guilds. A bare one still gets half.
 export const isBare = (building) => building.bare > 0;
-export const worthOf = (building) => (isGreatWork(building) ? (isBare(building) ? 0.5 : 1.25) : 1);
+const GREATER = 1.5; // a greater temple on the ground of one that was destroyed
+export const worthOf = (building) =>
+  (isGreatWork(building) ? (isBare(building) ? 0.5 : 1.25) : 1) * (building.great ? GREATER : 1);
 
 // Artisans who are at home carve what was left bare. Returns the building that they finished.
 export function bareWallsAreCarved() {

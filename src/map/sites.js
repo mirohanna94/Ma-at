@@ -211,3 +211,8 @@ export function buildingCost(type, site) {
     BUILDING_COSTS[type].c + (type === "obelisks" ? Math.round((25 - site.x) / 6) : 0) + (site.more || 0)
   );
 }
+
+// A greater temple stands where an older one was destroyed (src/rules/lost-temples.js).
+const GREATER = 1.6;
+export const costOf = ({ type, at, great }) =>
+  Math.round(buildingCost(type, SITE_BY_ID[at]) * (great ? GREATER : 1));

@@ -518,6 +518,27 @@ export const PAGES = [
     ],
   },
   {
+    id: "lostTemples",
+    part: "people",
+    t: "New temples out of old ones",
+    opens: /greater temple|i kept the keys|i keep the keys|stone for a temple|adze in it/i,
+    real: "When a pharaoh built bigger, the old stones often went inside the new walls. Hundreds of blocks from older buildings were found inside one of the great gates at Karnak, and there were enough of them to put a whole chapel back together, about three and a half thousand years after it was taken apart. Builders buried things under a new temple too, such as an adze with a pharaoh’s name on it and a blade that is too thin to cut anything.",
+    guess:
+      "Nobody wrote down why the old blocks were kept inside. They may have been thought too holy to throw away, or they may have been good stone that was already there.",
+    made: "The keeper and his sister are ours, and so is the small stone for a temple that was lost. We don’t know of anybody who put one up. Pharaohs preferred to say that they had made it all new.",
+    from: [
+      {
+        t: "University of Memphis, “The Third Pylon”",
+        u: "https://www.memphis.edu/hypostyle/tour_hall/third_pylon.php",
+      },
+      wiki("White_Chapel", "White Chapel"),
+      {
+        t: "Metropolitan Museum of Art, “Carpenter’s adze”",
+        u: "https://www.metmuseum.org/art/collection/search/547562",
+      },
+    ],
+  },
+  {
     id: "life",
     part: "people",
     t: "The House of Life",

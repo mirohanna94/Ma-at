@@ -126,8 +126,7 @@ export function drawThing(person, thing) {
   }
 }
 
-function drawHeld(person, { name: usual, at, direction, size = 1 }) {
-  const name = usual;
+function drawHeld(person, { name, at, direction, size = 1 }) {
   if (counts[name] < MOST_TOOLS) {
     putTool(name, person, pointAlong(at, direction, 1).scale(sized.setScalar(size)));
   }

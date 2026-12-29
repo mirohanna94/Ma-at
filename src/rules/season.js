@@ -1,4 +1,8 @@
 // Ending a season: the harvest, the flood, building work and unrest.
+import { greaterTempleStands } from "../events/lost-temple.js";
+import { GREATER_TEMPLE } from "../text/lost-temple.js";
+import { placeOf } from "../text/upkeep.js";
+import { greaterFacts } from "./lost-temples.js";
 import { armyPassesSeason } from "../army/army-season.js";
 import { leadersCountTheirMen } from "../army/standoff.js";
 import { familiesPassSeason } from "../families/kinship.js";
@@ -159,6 +163,7 @@ export function passSeason() {
         king: state.king.n,
         r: state.reign,
         cut: 0,
+        ...greaterFacts(state.site),
       };
       finishGreatWork(finished, state.site);
       const worth = worthOf(finished);
@@ -191,10 +196,15 @@ export function passSeason() {
         note(CREW_NOTES.painted, "good");
       }
       state.site = null;
+      if (finished.great) {
+        greaterTempleStands(finished);
+      }
       note(
         isBare(finished)
           ? SHARED.bare[finished.type]
-          : BUILDINGS[finished.type].n + " stands finished, with your name on it.",
+          : finished.great
+            ? GREATER_TEMPLE.finished.replace("{place}", placeOf(finished))
+            : BUILDINGS[finished.type].n + " stands finished, with your name on it.",
         "good",
       );
       if (finished.type === "temple") {
