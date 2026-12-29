@@ -32,8 +32,8 @@ const MOVE = `
     if(limb>4.5&&limb<5.5) hide=!(kind==6.); if(limb>5.5&&limb<6.5) hide=!(kind==7.||kind==8.); if(limb>8.5&&limb<9.5) hide=!(kind==7.||kind==8.);
     if(limb>6.5&&limb<7.5) hide=robe<.5;
     // hair: a child has a sidelock, a priest none, and everybody else is different
-    bool child=from.w<.75; float look=fract(phase*7.31+from.x*.37), hair=child?12.:robe>2.5?0.:robe>.5?8.:look<.24?14.:look<.46?8.:look<.56?0.:11.;
-    if(!(BEAST)){ if((limb>7.5&&limb<8.5)||(limb>10.5&&limb<12.5)||(limb>13.5&&limb<14.5)) hide=abs(limb-hair)>.5; if(limb>14.5&&limb<15.5) hide=robe<.5||robe>1.5;
+    bool child=from.w<.75; float look=fract(phase*7.31+from.x*.37), hair=child?12.:robe>2.5?0.:robe>.5?8.:look<.1?14.:look<.46?8.:look<.56?0.:11.;
+    if(!(BEAST)){ if(limb<.5&&robe>.5) hide=true; if((limb>7.5&&limb<8.5)||(limb>10.5&&limb<12.5)||(limb>13.5&&limb<14.5)) hide=abs(limb-hair)>.5; if(limb>14.5&&limb<15.5) hide=robe<.5||robe>1.5;
       if(child&&(abs(limb-13.)<.5||abs(limb-12.)<.5)){ p.xz*=1.25; p.y=NECK+(p.y-NECK)*1.25; } }
     float swing=0., hip=HIP, sh=SHOULDER, low=step(20.,limb), part=limb-20.*low, fold=0.;
     if(BEAST){ hip=.8; sh=2.; }
