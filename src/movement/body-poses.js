@@ -204,14 +204,28 @@ function poseLeg(pose, side, body, fromRecording) {
 // Things that a hand closes around, and which way they lie if that isn't the way they point.
 const NOT_GRIPPED = [
   "basket",
+  "grainBasket",
   "fruitBasket",
   "breadBasket",
+  "fishBasket",
+  "clothBasket",
   "carriedJar",
+  "linenBale",
+  "papyrusRolls",
+  "tiedRoll",
+  "bowlStack",
+  "goldBag",
+  "potBasket",
+  "spearBundle",
+  "adzeBundle",
   "sheaf",
   "carriedStone",
   "plank",
   "seedBag",
   "copperPlate",
+  "copperPiece",
+  "foldedCloth",
+  "soldFish",
   "scroll",
   "workedStone",
   "grindstone",
@@ -270,7 +284,8 @@ function poseArm(pose, side, body, fromRecording) {
     placeBone(arm, body.joints);
 
     const grip = gripOf(pose, target, side);
-    const closed = pose.fists ? 1 : grip ? gripShare : 0;
+    // Nobody holds their fingers spread, least of all with folded arms.
+    const closed = pose.fists ? 1 : Math.max(grip ? gripShare : 0, 0.35 + pose.elbowsOut * 0.35);
     open[side] *= 1 - closed * (1 - fromRecording);
     let wristX = toX;
     let wristY = toY;
@@ -279,9 +294,10 @@ function poseArm(pose, side, body, fromRecording) {
     const high = smooth((toY - places[arm * 3 + 1] + 0.15) / 0.45);
     const own = pose.elbows[side];
     const usual = own.x || own.y || own.z ? 0 : 1;
-    const hintX = usual ? outwards * lerp(0.75, 1.1, high) : own.x;
-    const hintY = usual ? lerp(-0.7, -0.35, high) : own.y;
-    const hintZ = usual ? lerp(-0.5, 0.05, high) : own.z;
+    const folded = pose.elbowsOut;
+    const hintX = usual ? outwards * lerp(lerp(0.75, 1.1, high), 1, folded) : own.x;
+    const hintY = usual ? lerp(lerp(-0.7, -0.35, high), -0.55, folded) : own.y;
+    const hintZ = usual ? lerp(lerp(-0.5, 0.05, high), 0.25, folded) : own.z;
     const reach = () => bendLimb(arm, forearm, limb, wristX, wristY, wristZ, hintX, hintY, hintZ);
     // The wrist goes where the middle of the fist gets to the right place.
     const moveWrist = () => {

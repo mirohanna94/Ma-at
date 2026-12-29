@@ -4,6 +4,7 @@ import { animateArrivals } from "./arrival-people.js";
 import { animateWallBuilders } from "./wall-builders.js";
 import { animateSite } from "../art/show-state.js";
 import { animateCanals } from "../art/canals.js";
+import { blowSand } from "../art/blown-sand.js";
 import { animateChannels } from "../art/channels.js";
 import { animateCities } from "../art/city-models.js";
 import { animateGrowingCities } from "../art/great-city.js";
@@ -12,9 +13,11 @@ import { startThings } from "../art/river-life-models.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
 import { camera, renderer, stage } from "../art/stage.js";
 import { waterClock } from "../art/water.js";
+import { showWind } from "../art/wind.js";
 import { animateOvenSmoke } from "../art/workplaces.js";
+import { riverZ } from "../map/geography.js";
 import { animateArmyBoats, animateBarge, animateRiverBoats, barge } from "./boats.js";
-import { moveCamera } from "./camera.js";
+import { moveCamera, view } from "./camera.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
 import { animateCityBuilders } from "./city-builders.js";
@@ -31,6 +34,7 @@ export function drawFrame(seconds) {
   waterClock.value += seconds;
   const time = waterClock.value;
   moveCamera(seconds);
+  showWind(view.d);
   animateFlood(seconds, time);
   colourGrass(seconds);
   growCrops(seconds, time);
@@ -61,5 +65,6 @@ export function drawFrame(seconds) {
   animateLand(seconds, barge.st.x);
   animateGrowingCities(seconds, time);
   animateOvenSmoke(time);
+  blowSand(view.x, riverZ(view.x) * 0.6 + view.z);
   renderer.render(stage, camera);
 }

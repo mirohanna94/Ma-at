@@ -21,6 +21,7 @@ import { hidesPeoplePraying } from "../map/praying-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 import { fayumGreen, isDry } from "../map/waters.js";
+import { remember } from "../map/wild-things.js";
 
 const palmSpots = [[], [], []];
 
@@ -69,17 +70,20 @@ export function plantPalmsAndReeds() {
     addCopies(
       models[item],
       paintedMaterial,
-      palmSpots[index].filter(
-        ([x, , z]) =>
-          !(x > 9.2 && x < 14.6 && z < riverZ(x)) &&
-          !byAWorkplace(x, z) &&
-          !beforeThePalace(x, z) &&
-          isDry(x, z, 0.25) &&
-          !hidesAStatue(x, z) &&
-          !hidesOsiris(x, z) &&
-          !hidesPrayers(x, z) &&
-          // Room for the way down to each city's dock.
-          !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
+      remember(
+        "palm",
+        palmSpots[index].filter(
+          ([x, , z]) =>
+            !(x > 9.2 && x < 14.6 && z < riverZ(x)) &&
+            !byAWorkplace(x, z) &&
+            !beforeThePalace(x, z) &&
+            isDry(x, z, 0.25) &&
+            !hidesAStatue(x, z) &&
+            !hidesOsiris(x, z) &&
+            !hidesPrayers(x, z) &&
+            // Room for the way down to each city's dock.
+            !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
+        ),
       ),
     ),
   );
@@ -131,7 +135,10 @@ export function plantPalmsAndReeds() {
       addCopies(
         models[item],
         paintedMaterial,
-        tuftSpots[index].filter(([x, , z]) => !byAMemorial(x, z)),
+        remember(
+          "rock",
+          tuftSpots[index].filter(([x, , z]) => !byAMemorial(x, z)),
+        ),
       ),
     );
   }

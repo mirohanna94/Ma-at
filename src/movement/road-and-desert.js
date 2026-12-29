@@ -86,7 +86,10 @@ export function animateRoad(time, busy) {
       const slope = roadZ(x + 0.5, side) - roadZ(x - 0.5, side);
       if (kind === "person") {
         const turn = Math.atan2(ahead, slope * ahead);
-        drawWalking(x, z, turn, walked / COUNTRY + along, 2000 + i * 6 + member, options);
+        drawWalking(x, z, turn, walked / COUNTRY + along, 2000 + i * 6 + member, {
+          ...options,
+          group: 2000 + i * 6,
+        });
       } else {
         const step = Math.abs(Math.sin((walked / COUNTRY) * 11 + along * 5)) * 0.013;
         const turn = -Math.atan2(slope * ahead, ahead);

@@ -1,0 +1,77 @@
+// The daily life of the cities: the market, the boat that brings its goods, people who eat, drink, walk and laugh, and what
+// belongs to one season. None of it changes the numbers of the game. A city that suffers has less of it.
+import { cityModels } from "../art/city-models.js";
+import { hatesKing } from "../rules/cities.js";
+import { landMemory } from "../rules/land.js";
+import { state } from "../rules/state.js";
+import { landShows, peopleShow } from "../movement/river-people.js";
+import { workAt } from "../movement/river-clock.js";
+import { animateGoodsBoat, cargoProgress, kindOf, quayOf } from "./goods-boat.js";
+import { animateMarket, marketWay } from "./market.js";
+import { animateMeals, animateWalks } from "./meals.js";
+import { clearOldPlaces, startLooking } from "./places.js";
+import { drawPorters, movePorters, portersAt } from "./porters.js";
+import { animateSeason } from "./seasons.js";
+import { wallsAre } from "../movement/step-aside.js";
+import { blockedAround } from "../movement/town-ways.js";
+
+const NUMBERS = 12000; // tells these people apart from everybody else
+const CONTENT = 55;
+const FLOOD = 0;
+
+const isCalm = (city) => !city.dead && !city.held && city.stage !== 2 && !hatesKing(city);
+
+// Nobody steps aside into a house. The land is looked at in squares, afresh each season.
+const SQUARE = 6;
+const squares = new Map();
+let squaresFor = 0;
+wallsAre((x, z) => {
+  if (squaresFor !== state.turn) {
+    squaresFor = state.turn;
+    squares.clear();
+  }
+  const [i, j] = [Math.round(x / SQUARE), Math.round(z / SQUARE)];
+  const key = i * 4096 + j;
+  if (!squares.has(key)) {
+    squares.set(key, blockedAround({ x: i * SQUARE, z: j * SQUARE }));
+  }
+  return squares.get(key)(x, z);
+});
+
+export function animateDailyLife(time, keptClear) {
+  startLooking();
+  clearOldPlaces();
+  state.cities.forEach((city, index) => {
+    const { x } = cityModels[index];
+    if (x === undefined || !landShows(x) || !isCalm(city)) {
+      return;
+    }
+    const number = NUMBERS + index * 100;
+    const own = time + index * 23;
+    animateMarket(index, own, number, keptClear);
+    const { season, month, age } = workAt(x);
+    const market = state.hungryYear ? null : marketWay(index);
+    if (market) {
+      const { ashore } = cargoProgress(age);
+      const quay = market.fromTheBoat ? quayOf(index) : null;
+      const kind = kindOf(index, month);
+      movePorters(index, time, { ...market, quay, ashore, kind, month: state.turn + "." + month });
+      if (peopleShow(market.store.x, 3) || peopleShow(x, 3)) {
+        drawPorters(index, market.store, number + 16, time, market.fromTheBoat);
+      }
+    }
+    animateGoodsBoat(index, time, number + 20, portersAt(index));
+    if (!peopleShow(x, 6)) {
+      return;
+    }
+    const { size } = landMemory().cities[index];
+    const content = city.folk >= CONTENT;
+    if (content) {
+      animateSeason(index, own, number + 60, keptClear);
+    }
+    // At the start of the flood, the whole country drank for Hathor.
+    const feast = season === FLOOD && month === 1 && content ? 1 : 0;
+    animateMeals(index, own, number + 30, keptClear, Math.min(3, 1 + (content && size > 12 ? 1 : 0) + feast));
+    animateWalks(index, own, number + 48, Math.min(4, Math.floor(size / 7) + (content ? 1 : 0)));
+  });
+}

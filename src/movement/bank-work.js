@@ -58,6 +58,12 @@ function groundIsOpen({ x, z, side }) {
   );
 }
 
+// No arm of the river runs through the ground that they need.
+const staysDry = ({ x, z, side }) =>
+  [-1, -0.5, 0, 0.5, 1].every((share) =>
+    [-0.6, 0.2, 1, 1.8].every((back) => isDry(x + share * HALF_WIDTH, z + side * back, 0.1)),
+  );
+
 // `open` is for people who need more room: they settle further out, wherever nothing stands.
 function placeFor(city, along, open) {
   const model = cityModels[city];
@@ -87,7 +93,8 @@ function placeFor(city, along, open) {
   return (
     (open &&
       spots.find((spot) => apart(spot) && groundIsOpen(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH))) ||
-    spots.find((spot) => clear(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH)) ||
+    spots.find((spot) => clear(spot) && staysDry(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH)) ||
+    spots.find((spot) => apart(spot) && staysDry(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH)) ||
     spots.find(clear) ||
     spots.find(awayFromTemple) ||
     spots[0] ||
@@ -124,6 +131,17 @@ export function bankWork(shop, along, whose = null) {
 
 export const bankWorkStandsOn = (x, side) =>
   taken().some((place) => place.side === side && Math.abs(place.x - x) < HALF_WIDTH + 1.2);
+
+// The ground that they need, as far back as the smiths' awnings, for whoever has to walk around it.
+export const bankWorkCovers = (x, z) =>
+  taken().some(
+    (place) =>
+      Math.abs(place.x - x) < HALF_WIDTH && Math.abs(place.z + place.side * 0.4 - z) < HALF_DEPTH + 0.3,
+  );
+export const bankWorkKey = () =>
+  taken()
+    .map((place) => place.x.toFixed(1))
+    .join();
 
 // ---- Drawing at a place: `along` the river, and `away` from it ----
 

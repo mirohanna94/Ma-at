@@ -25,6 +25,7 @@ const pose = {
   })),
   held: 0,
   time: 0,
+  elbowsOut: 0, // how far the elbows point forwards and out, for arms that are folded
   fists: false, // hands that pull on something which isn't one of the things
   walk: { amount: 0, phase: 0, running: false },
   // How far the legs and arms move as in the recordings of real people, instead of going where this pose puts them.
@@ -100,6 +101,7 @@ function stand() {
   pose.seated = false;
   pose.held = 0;
   pose.fists = false;
+  pose.elbowsOut = 0;
   pose.elbows.forEach((elbow) => elbow.set(0, 0, 0));
   pose.walk.amount = 0;
   footA.set(-0.05, ANKLE, 0.02);
@@ -141,10 +143,21 @@ const onShoulder = [
   "carriedStone",
   "sheaf",
   "basket",
+  "grainBasket",
   "fruitBasket",
   "breadBasket",
+  "fishBasket",
+  "clothBasket",
   "carriedJar",
   "onHead",
+  "linenBale",
+  "papyrusRolls",
+  "tiedRoll",
+  "bowlStack",
+  "goldBag",
+  "potBasket",
+  "spearBundle",
+  "adzeBundle",
 ];
 
 function carry(load) {
@@ -163,7 +176,7 @@ function carry(load) {
     hold(load, 0, 0.605, -0.035);
     handA.set(-0.185, 0.605, -0.035);
     handB.set(0.185, 0.605, -0.035);
-  } else if (load === "plank") {
+  } else if (["plank", "spearBundle", "adzeBundle"].includes(load)) {
     hold(load, 0.11, 0.62, 0);
     handB.set(0.13, 0.62, 0.11);
   } else {
@@ -211,6 +224,278 @@ const STONE_LASTS = 130;
 const STONE_CHANGES = 0.05;
 const ROUGH = 1.25;
 const DRESSED = 0.9;
+
+// How long it takes, in beats, until both have had their say about a price.
+export const HAGGLE_ROUND = 14;
+// When the piece that somebody weighs out drops into the pan, as a share of the round.
+export const WEIGHED_AT = 0.5;
+const target = new Vector3();
+
+// Arms folded high across the chest, with each hand tucked against the other arm. People who sit have their chest lower and
+// further back.
+function foldArms(sits = false) {
+  pose.elbowsOut = 1;
+  handA.set(0.035, sits ? 0.265 : 0.56, sits ? 0.045 : 0.1);
+  handB.set(-0.035, sits ? 0.24 : 0.535, sits ? 0.06 : 0.115);
+}
+
+// 1 between two moments of a round, with a soft beginning and end.
+function hump(share, from, to) {
+  const now = share - Math.floor(share);
+  return smooth((now - from) / 0.06) * (1 - smooth((now - to) / 0.06));
+}
+
+const WAITS = 60; // in the time of a pose
+const hash = (number, seed) => (Math.abs(Math.sin(number * 12.9 + seed * 78.2)) * 437.5) % 1;
+
+// Whose turn it is to speak, what they do then, and how they listen. Each changes while the other one is seen.
+function haggling(time) {
+  const at = time / HAGGLE_ROUND;
+  return {
+    speaks: smooth(Math.sin(at * Math.PI * 2) * 2.4 + 0.5),
+    offer: Math.floor(hash(Math.floor(at + 0.25), 1) * 4),
+    listens: Math.floor(hash(Math.floor(at - 0.25), 2) * 4),
+  };
+}
+
+const listening = [new Vector3(), new Vector3()];
+// Goes from what the hands do now to what `next` makes them do. That starts from `usual`, whatever they did before.
+function changeTo(amount, next, usual = { bend: 0.1, nod: 0 }) {
+  listening.forEach((hand, side) => hand.copy(pose.hands[side]));
+  const { bend, twist, nod, elbowsOut } = pose;
+  Object.assign(pose, { elbowsOut: 0, twist: 0, ...usual });
+  next();
+  listening.forEach((hand, side) =>
+    pose.hands[side].lerpVectors(hand, target.copy(pose.hands[side]), amount),
+  );
+  pose.bend = lerp(bend, pose.bend, amount);
+  pose.twist = lerp(twist, pose.twist, amount);
+  pose.nod = lerp(nod, pose.nod, amount);
+  pose.elbowsOut = lerp(elbowsOut, pose.elbowsOut, amount);
+}
+
+const shakesHead = (time) => {
+  pose.twist = Math.sin(time * 1.7) * 0.16;
+};
+const WAYS_TO_LISTEN = [
+  // Folded arms, and no.
+  (time) => {
+    shakesHead(time);
+    foldArms();
+  },
+  // A hand on the chin, thinking it over.
+  (time) => {
+    pose.nod = 0.06 + Math.sin(time * 0.5) * 0.03;
+    handA.set(0.03, 0.45, 0.12);
+    handB.set(0.02, 0.6 + Math.sin(time * 0.9) * 0.006, 0.12);
+  },
+  // Hands on the hips.
+  (time) => {
+    pose.bend = -0.02;
+    pose.twist = Math.sin(time * 0.4) * 0.12;
+    pose.elbowsOut = 0.6;
+    handA.set(-0.105, 0.42, 0.02);
+    handB.set(0.105, 0.42, 0.02);
+  },
+  // Looks the goods over, with a hand on the knee.
+  (time) => {
+    pose.bend = 0.42 + Math.sin(time * 0.4) * 0.03;
+    pose.nod = 0.1;
+    handA.set(-0.08, 0.27, 0.14);
+    handB.set(0.06, 0.3 + Math.sin(time * 0.7) * 0.02, 0.24);
+  },
+];
+const WAYS_TO_OFFER = [
+  // Open hands.
+  (_, beat) => {
+    pose.nod = 0.05 + beat * 0.03;
+    handA.set(-0.15, 0.43 + beat * 0.03, 0.2);
+    handB.set(0.15, 0.43 + beat * 0.035, 0.2);
+  },
+  // Counts it out on the fingers of one hand.
+  (time, beat) => {
+    pose.nod = 0.12;
+    handA.set(-0.035, 0.46, 0.18);
+    handB.set(0.035 + beat * 0.012, 0.475 + Math.abs(Math.sin(time * 0.75)) * 0.035, 0.185);
+  },
+  // Points at what is wrong with it.
+  (_, beat) => {
+    pose.bend = 0.24;
+    handA.set(-0.105, 0.42, 0.03);
+    handB.set(0.08, 0.33 + beat * 0.03, 0.27);
+  },
+  // Throws up both hands.
+  (time) => {
+    pose.bend = -0.06;
+    pose.nod = -0.12;
+    pose.twist = Math.sin(time * 0.6) * 0.14;
+    handA.set(-0.17, 0.62 + Math.sin(time * 1.2) * 0.02, 0.12);
+    handB.set(0.17, 0.62 + Math.sin(time * 1.2) * 0.02, 0.12);
+  },
+];
+const WAYS_TO_LISTEN_SITTING = [
+  (time) => {
+    shakesHead(time);
+    foldArms(true);
+  },
+  // Hands in the lap, looking up at them.
+  (time) => {
+    pose.twist = Math.sin(time * 0.3) * 0.08;
+    handA.set(-0.05, 0.15, 0.1);
+    handB.set(0.05, 0.16, 0.1);
+  },
+  // The chin on a fist.
+  (time) => {
+    pose.bend = 0.3;
+    pose.nod = -0.22 + Math.sin(time * 0.5) * 0.03;
+    handA.set(-0.04, 0.17, 0.11);
+    handB.set(0.025, 0.31, 0.15);
+  },
+  // Waves the offer away.
+  (time) => {
+    shakesHead(time);
+    handA.set(-0.05, 0.15, 0.1);
+    handB.set(0.13 + Math.sin(time * 1.7) * 0.05, 0.36, 0.2);
+  },
+];
+const WAYS_TO_OFFER_SITTING = [
+  (_, beat) => {
+    pose.nod = -0.18 + beat * 0.03;
+    handA.set(-0.17, 0.3 + beat * 0.03, 0.2);
+    handB.set(0.17, 0.3 + beat * 0.035, 0.2);
+  },
+  (time, beat) => {
+    handA.set(-0.035, 0.24, 0.17);
+    handB.set(0.035 + beat * 0.012, 0.255 + Math.abs(Math.sin(time * 0.75)) * 0.035, 0.175);
+  },
+  // A hand on the heart: it's worth every grain of it.
+  (time) => {
+    pose.nod = -0.24;
+    pose.twist = Math.sin(time * 0.5) * 0.1;
+    handA.set(-0.15, 0.27, 0.19);
+    handB.set(0.01, 0.27, 0.105);
+  },
+  // Holds up a finger.
+  (time) => {
+    handA.set(-0.05, 0.15, 0.1);
+    handB.set(0.12 + Math.sin(time * 1.9) * 0.025, 0.42, 0.16);
+  },
+];
+
+// Every other time, the seller lifts something off the mat and holds it out to be looked at.
+function showsGoods(time, thing) {
+  const at = time / HAGGLE_ROUND;
+  const share = at - Math.floor(at);
+  jobs.haggleSitting(time);
+  if (Math.floor(at) % 2 || share > 0.56) {
+    return;
+  }
+  const shows = smooth(share / 0.06) * (1 - smooth((share - 0.48) / 0.06));
+  const lifts = smooth((share - 0.09) / 0.09) * (1 - smooth((share - 0.37) / 0.09));
+  pose.bend = lerp(pose.bend, lerp(0.42, 0.12, lifts), shows);
+  handB.lerp(target.set(0.07, lerp(0.1, 0.35, lifts), 0.25), shows);
+  handA.lerp(target.set(-0.05, 0.15, 0.1), shows);
+  if (share > 0.075 && share < 0.465) {
+    // It lies on the mat until the fingers have closed round it.
+    const closes = smooth((share - 0.075) / 0.02) * (1 - smooth((share - 0.445) / 0.02));
+    hold(thing, handB.x, handB.y + 0.012, handB.z + lerp(0.07, 0, closes), 0, 1, 0);
+  }
+}
+
+const SIDE_STEP = 0.2; // how far a wrestler gets with one step of each foot
+
+// How somebody holds a long pole: the front hand, the way the pole points, the hips, and how the body bends, turns and nods.
+const holds = (hand, way, hip, bend, twist = 0, nod = 0) => [...hand, ...way, ...hip, bend, twist, nod];
+const ON_GUARD = holds([0.05, 0.5, 0.25], [-0.13, 0.12, 1], [0, 0.34, 0], 0.16, -0.25);
+const move = (...stages) => [[0, ON_GUARD], ...stages, [1, ON_GUARD]];
+const WOUND_UP = holds([-0.1, 0.56, 0.15], [-1, 0.16, -0.15], [0, 0.36, -0.03], 0.02, -0.5);
+const BACK = [0.28, holds([0.07, 0.5, 0.17], [-0.13, 0.08, 1], [0, 0.32, -0.05], 0.03, -0.4)];
+const THRUST = holds([0.02, 0.53, 0.38], [-0.03, 0.05, 1], [0, 0.31, 0.06], 0.44, 0.1);
+const POKE = move(BACK, [0.44, THRUST], [0.56, THRUST]);
+const SWING = move(
+  [0.32, WOUND_UP],
+  [0.48, holds([0, 0.55, 0.28], [-0.1, 0.13, 1], [0, 0.34, 0.03], 0.22, 0.05)],
+  [0.6, holds([0.1, 0.54, 0.22], [0.8, 0.08, 0.6], [0, 0.34, 0.02], 0.2, 0.55)],
+);
+const SWING_LOW = move(
+  [0.32, holds([-0.1, 0.46, 0.17], [-1, -0.12, -0.05], [0, 0.32, -0.02], 0.35, -0.5)],
+  [0.48, holds([0, 0.38, 0.28], [-0.1, -0.24, 1], [0, 0.28, 0.02], 0.62, 0.05)],
+  [0.6, holds([0.1, 0.4, 0.22], [0.8, -0.2, 0.6], [0, 0.3, 0.02], 0.5, 0.5)],
+);
+const SWING_TOO_FAR = [
+  [0, ON_GUARD],
+  [0.32, WOUND_UP],
+  [0.48, holds([0, 0.55, 0.28], [-0.1, 0.13, 1], [0, 0.34, 0.05], 0.3, 0.05)],
+  [0.7, holds([0.12, 0.52, 0.16], [1, 0.05, 0.1], [0.05, 0.33, 0.02], 0.3, 0.8)],
+  [1, holds([0.13, 0.5, 0.1], [1, 0.1, -0.2], [0.07, 0.33, 0], 0.25, 0.95)],
+];
+const LOW = holds([0.06, 0.25, 0.25], [-0.13, 0.1, 1], [0, 0.17, -0.05], 0.75, -0.15, -0.2);
+const DUCK = move([0.4, LOW], [0.6, LOW]);
+const ASIDE = holds([0.1, 0.52, 0.18], [-0.35, 0.5, 0.8], [0.06, 0.33, -0.03], -0.05, 0.6);
+const SWAY = move([0.4, ASIDE], [0.6, ASIDE]);
+const PARRY = move(
+  [0.34, holds([-0.02, 0.55, 0.21], [-0.55, 0.75, 0.4], [0, 0.34, 0], 0.1, -0.3)],
+  [0.48, holds([0.04, 0.53, 0.25], [0.15, 0.75, 0.6], [0, 0.34, 0.02], 0.2, 0.3)],
+);
+const HOP = move(
+  [0.32, holds([0.05, 0.42, 0.24], [-0.13, 0.12, 1], [0, 0.26, 0], 0.35, -0.2)],
+  [0.46, holds([0.05, 0.58, 0.22], [-0.13, 0.3, 1], [0, 0.38, 0], 0.1, -0.2)],
+  [0.62, holds([0.05, 0.42, 0.24], [-0.13, 0.12, 1], [0, 0.27, 0], 0.35, -0.2)],
+);
+const HOLD_OUT = [
+  [0, holds([0.02, 0.4, 0.33], [-0.04, -0.3, 1], [0, 0.33, 0.02], 0.5)],
+  [0.35, holds([0.02, 0.4, 0.33], [-0.04, -0.3, 1], [0, 0.33, 0.02], 0.5)],
+  [1, holds([0.05, 0.42, 0.16], [-0.04, -0.2, 1], [0, 0.33, -0.05], 0.1)],
+];
+
+const HANDS_APART = 0.19;
+function poleMove(time, stages) {
+  const at = clamp(time, 0, 1);
+  const next = stages.findIndex(([when]) => when >= at);
+  const [to, after] = stages[Math.max(next, 0)];
+  const [from, before] = stages[Math.max(next - 1, 0)];
+  const share = to === from ? 1 : smooth((at - from) / (to - from));
+  const now = after.map((value, i) => lerp(before[i], value, share));
+  const [x, y, z, wayX, wayY, wayZ, hipX, hipY, hipZ, bend, twist, nod] = now;
+  const long = Math.hypot(wayX, wayY, wayZ);
+  pose.fists = true;
+  footA.set(-0.055, ANKLE, 0.11);
+  footB.set(0.055, ANKLE, -0.12);
+  pose.hip.set(hipX, hipY, hipZ);
+  Object.assign(pose, { bend, twist, nod });
+  const behind = HANDS_APART / long;
+  // The hand behind never comes so close to its own shoulder that the elbow has nowhere to go.
+  const low = 0.03 * smooth((0.24 - z + wayZ * behind) / 0.14);
+  const inFront = x - 0.07; // in the middle, where both hands can reach it
+  handA.set(inFront, y - low, z + low);
+  handB.set(inFront - wayX * behind, y - low - wayY * behind, Math.max(0.14, z + low - wayZ * behind));
+  pose.elbows[0].set(-1, -0.4, -0.1);
+  pose.elbows[1].set(1, -0.4, -0.1);
+  hold("longPole", handA.x, handA.y, handA.z, handA.x - handB.x, handA.y - handB.y, handA.z - handB.z);
+}
+
+// Takes a load off the head, bends down, puts it on the ground and stands up again, or the other way round.
+// `time` goes from 0 to 1. The load leaves the hands at PUT_DOWN_AT, and is in them from PICKED_UP_AT.
+export const PUT_DOWN_AT = 0.6;
+export const PICKED_UP_AT = 1 - PUT_DOWN_AT;
+// `high` is how far above the ground it goes, for what is put on a stack.
+function lowers(time, load, high = 0) {
+  const off = smooth(time / 0.28);
+  const down = smooth((time - 0.2) / 0.38);
+  const upAgain = smooth((time - PUT_DOWN_AT - 0.02) / 0.36);
+  const low = down * (1 - upAgain) * (1 - Math.min(high, 0.5) * 1.6);
+  brace(0.05 * (1 - upAgain));
+  pose.hip.y = STANDING_HIP - low * 0.15;
+  pose.bend = 0.03 + low * 0.85;
+  const y = lerp(lerp(0.79, 0.46, off), 0.13 + high, down);
+  const z = lerp(lerp(0.02, 0.2, off), 0.27, down);
+  const wide = lerp(0.07, 0.095, off);
+  handA.set(-wide, y, z).lerp(target.set(-0.12, 0.36, 0.04), upAgain);
+  handB.set(wide, y, z).lerp(target.set(0.12, 0.36, 0.04), upAgain);
+  if (time < PUT_DOWN_AT) {
+    hold(load, 0, y - 0.045 * off - 0.02, z, 0, 1, 0);
+  }
+}
 
 const jobs = {
   hoe(time) {
@@ -363,22 +648,18 @@ const jobs = {
   // Sits with folded arms and won't get up.
   sitFolded(time) {
     jobs.sit(time);
-    pose.bend = 0.08 + Math.sin(time * 0.35) * 0.015;
+    pose.bend = 0.06 + Math.sin(time * 0.35) * 0.015;
     pose.nod = -0.05;
     pose.twist = Math.sin(time * 0.17) * 0.12;
-    handA.set(0.07, 0.3, 0.1);
-    handB.set(-0.07, 0.33, 0.11);
+    foldArms(true);
   },
   // Sits, shakes their head, and waves somebody away.
   refuse(time) {
     const wave = smooth(Math.sin(time * 0.4) * 2 - 0.6);
     jobs.sitFolded(time);
     pose.twist = Math.sin(time * 2.2) * 0.2 * wave;
-    handB.set(
-      lerp(-0.07, 0.2, wave),
-      lerp(0.33, 0.5 + Math.sin(time * 2.2) * 0.05, wave),
-      lerp(0.11, 0.2, wave),
-    );
+    pose.elbowsOut = 1 - wave;
+    handB.lerp(target.set(0.2, 0.5 + Math.sin(time * 2.2) * 0.05, 0.2), wave);
   },
   // Speaks to a crowd with one arm up, and now and then both.
   speak(time) {
@@ -454,6 +735,35 @@ const jobs = {
     pose.nod = -0.02;
     handA.set(lerp(-0.095, -0.07, grown), high, 0.27);
     handB.set(lerp(0.095, 0.07, grown), high, 0.27);
+  },
+  // Treads two skins of air by turns, and pulls each one open again by its string.
+  tread(time) {
+    pose.fists = true;
+    const down = Math.sin(time * 0.9);
+    const [left, right] = [Math.max(0, down), Math.max(0, -down)];
+    footA.set(-0.075, ANKLE + 0.05 + left * 0.09, 0.03);
+    footB.set(0.075, ANKLE + 0.05 + right * 0.09, 0.03);
+    pose.hip.set(down * 0.02, STANDING_HIP + 0.02, 0);
+    pose.bend = 0.16;
+    pose.nod = -0.1;
+    handA.set(-0.1, 0.4 + left * 0.1, 0.12);
+    handB.set(0.1, 0.4 + right * 0.1, 0.12);
+  },
+  // Pulls a saw through an upright log. `time` is how far down the cut is, from 0 to 100, so the saw sinks as it goes.
+  saw(time) {
+    const depth = clamp(time / 100, 0, 1);
+    const pull = (1 + Math.sin(time * 0.62)) / 2;
+    const high = lerp(0.68, 0.2, depth);
+    brace(0.1);
+    pose.fists = true;
+    pose.hip.y = lerp(STANDING_HIP, 0.27, smooth(depth));
+    pose.bend = lerp(0.12, 0.6, depth);
+    pose.nod = -0.15;
+    pose.twist = lerp(-0.15, 0.2, pull);
+    const back = lerp(0.24, 0.1, pull);
+    handA.set(-0.025, high + 0.02, back + 0.035);
+    handB.set(0.025, high, back);
+    hold("saw", 0, high, back, 0, -0.12, 1);
   },
   // Lifts one end of something heavy. `time` is how high it is, in hundredths.
   lift(time) {
@@ -549,6 +859,474 @@ const jobs = {
     pose.nod = Math.sin(time * 0.7) * 0.08;
     pose.twist = Math.sin(time * 0.3) * 0.15;
     handB.set(0.13, 0.42 + Math.max(0, Math.sin(time * 0.8)) * 0.14, 0.13);
+  },
+  // Sits and eats bread. The loaf goes from the lap to the mouth and back.
+  eat(time) {
+    const share = (((time / 9) % 1) + 1) % 1;
+    const up = smooth(share / 0.14) * (1 - smooth((share - 0.24) / 0.16));
+    const chewing = share > 0.28 && share < 0.85 ? Math.sin(time * 5) * 0.025 : 0;
+    jobs.sit(time);
+    pose.bend = 0.2;
+    pose.nod = -0.05 + up * 0.1 + chewing;
+    pose.twist = Math.sin(time * 0.21) * 0.14 * (1 - up);
+    handA.set(-0.09, 0.17, 0.1);
+    handB.set(lerp(0.08, 0.002, up), lerp(0.2, 0.32, up), lerp(0.13, 0.048, up) + up * (1 - up) * 0.12);
+    hold("loaf", handB.x, handB.y, handB.z, 0, 1, 0.3);
+  },
+  // Sits and drinks beer from a cup, with the head back for the last of it.
+  drink(time) {
+    const share = (((time / 11) % 1) + 1) % 1;
+    const up = smooth(share / 0.14) * (1 - smooth((share - 0.42) / 0.16));
+    const last = smooth((share - 0.16) / 0.14) * (1 - smooth((share - 0.4) / 0.08));
+    jobs.sit(time);
+    pose.bend = 0.2 - last * 0.12;
+    pose.nod = -0.05 - last * 0.35;
+    pose.twist = Math.sin(time * 0.19) * 0.16 * (1 - up);
+    handA.set(-0.09, 0.17, 0.1);
+    handB.set(
+      lerp(0.09, 0, up),
+      lerp(0.2, 0.325, up) + last * 0.025,
+      lerp(0.13, 0.06, up) - last * 0.015 + up * (1 - up) * 0.12,
+    );
+    hold("cup", handB.x, handB.y, handB.z, 0, lerp(1, 0.45, up) - last * 0.35, -up * 0.75);
+  },
+  // Holds a jar up and pours from it.
+  pourBeer(time) {
+    const share = (((time / 14) % 1) + 1) % 1;
+    const pours = smooth((share - 0.1) / 0.14) * (1 - smooth((share - 0.62) / 0.14));
+    brace(0.04);
+    pose.bend = 0.1 + pours * 0.42;
+    pose.nod = 0.06;
+    handA.set(-0.035, 0.42 - pours * 0.02, 0.2 + pours * 0.03);
+    handB.set(0.055, 0.45 + pours * 0.03, 0.17);
+    hold("beerJar", 0.012, 0.43, 0.2 + pours * 0.03, 0, lerp(1, -0.12, pours), lerp(0.1, 1, pours));
+  },
+  // Leans back and laughs, then folds over with a hand on the stomach.
+  laugh(time) {
+    const over = smooth(Math.sin(time * 0.5) * 1.4 + 0.2);
+    const shake = Math.sin(time * 4.4) * 0.018;
+    brace(0.03);
+    pose.bend = lerp(-0.1, 0.34, over) + shake;
+    pose.nod = lerp(-0.34, 0.02, over);
+    pose.twist = Math.sin(time * 0.31) * 0.12;
+    handA.set(-0.035, 0.42 + shake * 0.5, 0.105 + over * 0.03);
+    handB.set(lerp(0.05, 0.08, over), lerp(0.46, 0.27, over), lerp(0.115, 0.13, over));
+  },
+  // The same, sitting down, with a slap on the knee.
+  laughSitting(time) {
+    const over = smooth(Math.sin(time * 0.5) * 1.4 + 0.2);
+    const shake = Math.sin(time * 4.4) * 0.018;
+    jobs.sit(time);
+    pose.bend = lerp(0.05, 0.3, over) + shake;
+    pose.nod = lerp(-0.34, 0.02, over);
+    handA.set(-0.07, 0.16 + shake * 0.5, 0.09);
+    handB.set(lerp(0.04, 0.09, over), lerp(0.2, 0.17, over), lerp(0.075, 0.11, over));
+  },
+  // Argues about a price: makes an offer, and then listens to the answer. Two people who are half a round apart
+  // (HAGGLE_ROUND) take turns, and nobody makes the same offer twice running.
+  haggle(time) {
+    const { speaks, offer, listens } = haggling(time);
+    const beat = Math.sin(time * 1.5);
+    brace(0.03);
+    pose.bend = 0.04 + speaks * 0.1;
+    WAYS_TO_LISTEN[listens](time);
+    changeTo(speaks, () => WAYS_TO_OFFER[offer](time, beat));
+  },
+  // The same, for somebody who sits behind their goods.
+  haggleSitting(time) {
+    const { speaks, offer, listens } = haggling(time);
+    const beat = Math.sin(time * 1.5);
+    jobs.sit(time);
+    pose.bend = 0.1 + speaks * 0.1;
+    pose.nod = -0.18;
+    WAYS_TO_LISTEN_SITTING[listens](time);
+    changeTo(speaks, () => WAYS_TO_OFFER_SITTING[offer](time, beat), { bend: 0.2, nod: -0.18 });
+  },
+  haggleWithBread: (time) => showsGoods(time, "loaf"),
+  haggleWithFish: (time) => showsGoods(time, "soldFish"),
+  haggleWithCloth: (time) => showsGoods(time, "foldedCloth"),
+  haggleWithGreens: (time) => showsGoods(time, "bunchOfOnions"),
+  // Sits behind their goods without a buyer: calls out, puts the goods straight, or just waits.
+  waitForBuyers(time) {
+    const share = time / WAITS;
+    const calls = hump(share, 0.12, 0.3) * (0.8 + 0.2 * Math.sin(time * 1.1));
+    const tidies = hump(share, 0.5, 0.78);
+    jobs.sit(time);
+    pose.bend = lerp(pose.bend, 0.05, calls) + tidies * 0.32;
+    pose.nod = lerp(-0.28, -0.3, calls) + tidies * 0.2;
+    pose.twist = Math.sin(time * 0.21) * 0.22 * (1 - tidies);
+    handA.lerp(target.set(-0.09, 0.09, 0.25 + Math.sin(time * 0.9) * 0.02), tidies);
+    handB.lerp(target.set(0.1 + Math.sin(time * 0.9) * 0.05, 0.09, 0.27), tidies);
+    handB.lerp(target.set(0.07, 0.43, 0.13), calls);
+  },
+  // The same, with a palm leaf to keep the flies off the fish.
+  fanFlies(time) {
+    const swing = Math.sin(time * 1.9);
+    jobs.sit(time);
+    pose.bend = 0.22;
+    pose.twist = Math.sin(time * 0.23) * 0.15 + swing * 0.05;
+    handA.set(-0.05, 0.15, 0.1);
+    handB.set(0.1 + swing * 0.05, 0.25, 0.2);
+    hold("palmFan", handB.x, handB.y, handB.z, swing * 0.55, 0.35, 0.9);
+  },
+  // Stands with folded arms, shifts from one leg to the other, and looks round.
+  foldedArms(time) {
+    brace(0.02);
+    pose.hip.x = Math.sin(time * 0.24) * 0.015;
+    pose.twist = Math.sin(time * 0.19) * 0.16;
+    foldArms();
+  },
+  // Ties up what lies in front of them. `time` goes from 0 to 100: the cord is brought round, crossed over and pulled tight.
+  tie(time) {
+    const share = clamp(time / 100, 0, 1);
+    const round = Math.sin(smooth(share / 0.35) * Math.PI);
+    const pulls = [0.4, 0.7].reduce(
+      (most, start) => Math.max(most, Math.sin(clamp((share - start) / 0.3, 0, 1) * Math.PI)),
+      0,
+    );
+    kneel();
+    pose.fists = true;
+    pose.bend = lerp(0.66, 0.42, pulls);
+    pose.nod = -0.1;
+    const apart = 0.03 + round * 0.12 + pulls * 0.17;
+    const high = 0.17 - round * 0.09 + pulls * 0.11;
+    handA.set(-apart, high, 0.25 - pulls * 0.05);
+    handB.set(apart, high, 0.25 - pulls * 0.05);
+  },
+  // The three below go once through while `time` goes from 0 to 100.
+  // Reaches over to a pile in front, and draws one thing from it towards the knees.
+  takeSheet(time) {
+    const share = clamp(time / 100, 0, 1);
+    const out = Math.sin(smooth(share / 0.85) * Math.PI);
+    kneel();
+    pose.bend = lerp(0.62, 0.95, out);
+    pose.nod = -0.15;
+    const [y, z] = [0.1 + Math.sin(share * Math.PI * 2) * 0.012, lerp(0.24, 0.42, out)];
+    handA.set(-0.1, y, z);
+    handB.set(0.1, y, z);
+  },
+  // Rolls a long strip up along the ground, hand over hand, from one side to the middle. Below 0 it is the other side.
+  rollUp(time) {
+    const share = clamp(Math.abs(time) / 100, 0, 1);
+    const from = Math.sign(time) * lerp(0.36, 0, smooth(share));
+    const over = share * Math.PI * 12;
+    kneel();
+    pose.bend = 0.72;
+    pose.nod = -0.15;
+    pose.twist = from * 0.9;
+    handA.set(from - 0.045 + Math.cos(over) * 0.022, 0.12 + Math.max(0, Math.sin(over)) * 0.035, 0.27);
+    handB.set(from + 0.045 - Math.cos(over) * 0.022, 0.12 + Math.max(0, -Math.sin(over)) * 0.035, 0.24);
+  },
+  // Bends down to the ground in front with both hands, and stands up again.
+  stoop(time) {
+    const low = Math.sin(smooth(clamp(time / 100, 0, 1)) * Math.PI);
+    brace(0.05 * low);
+    pose.hip.y = STANDING_HIP - low * 0.14;
+    pose.bend = 0.06 + low * 0.86;
+    handA.set(-0.085, lerp(0.44, 0.09, low), lerp(0.19, 0.28, low));
+    handB.set(0.085, lerp(0.44, 0.09, low), lerp(0.19, 0.28, low));
+  },
+  // Holds something out with both hands to whoever stands opposite.
+  handOver(time) {
+    stand();
+    pose.bend = 0.14;
+    pose.nod = -0.04 + Math.sin(time * 0.6) * 0.05;
+    handA.set(-0.07, 0.42, 0.24);
+    handB.set(0.07, 0.42, 0.24);
+  },
+  // Puts one piece after another into the pan of the scales in front of them, once for every full turn of `time`. It
+  // leaves the hand at WEIGHED_AT.
+  weighOut(time) {
+    const share = (((time / (Math.PI * 2)) % 1) + 1) % 1;
+    const fetches = smooth(share / 0.16) * (1 - smooth((share - 0.24) / 0.16));
+    const puts = smooth((share - 0.3) / 0.16) * (1 - smooth((share - WEIGHED_AT) / 0.22));
+    brace(0.05);
+    pose.bend = 0.16 + puts * 0.26 + fetches * 0.1;
+    pose.nod = 0.12;
+    pose.twist = fetches * 0.35;
+    handA.set(-0.1, 0.36, 0.16);
+    handB.set(
+      lerp(0.12, 0.03, puts) + fetches * 0.05,
+      lerp(0.42, 0.33, Math.max(fetches, puts)),
+      0.13 + puts * 0.12,
+    );
+    if (share > 0.18 && share < WEIGHED_AT) {
+      hold("copperPiece", handB.x, handB.y - 0.012, handB.z, 0, 1, 0);
+    }
+  },
+  // Plays a long flute, held down and to one side as in the tombs.
+  flute(time) {
+    const sway = Math.sin(time * 0.7);
+    brace(0.03);
+    pose.hip.x = sway * 0.012;
+    pose.bend = 0.05 + Math.sin(time * 1.4) * 0.02;
+    pose.nod = 0.1;
+    pose.twist = sway * 0.12;
+    handA.set(0, 0.565, 0.115);
+    handB.set(0.045, 0.46, 0.16);
+    hold("flute", 0.002, 0.555, 0.118, 0.22, -1, 0.35);
+  },
+  // Claps to the music.
+  clap(time) {
+    const apart = Math.abs(Math.sin(time * 1.5)) ** 0.8;
+    pose.hip.x = Math.sin(time * 1.5) * 0.012;
+    pose.twist = Math.sin(time * 0.75) * 0.1;
+    pose.nod = -0.06;
+    handA.set(-0.018 - apart * 0.06, 0.53, 0.165);
+    handB.set(0.018 + apart * 0.06, 0.54, 0.165);
+  },
+  // Dances on the spot with the arms over the head, one foot and then the other.
+  dance(time) {
+    const sway = Math.sin(time * 1.5);
+    const step = Math.sin(time * 1.5 + 0.6);
+    footA.set(-0.05, ANKLE + Math.max(0, step) * 0.075, 0.02 + Math.max(0, step) * 0.05);
+    footB.set(0.05, ANKLE + Math.max(0, -step) * 0.075, 0.02 + Math.max(0, -step) * 0.05);
+    pose.hip.set(sway * 0.025, STANDING_HIP - 0.018, 0);
+    pose.bend = -0.03;
+    pose.twist = sway * 0.22;
+    pose.nod = -0.08;
+    handA.set(-0.1 + sway * 0.04, 0.79, 0.07);
+    handB.set(0.1 + sway * 0.04, 0.79, 0.07);
+  },
+  // Two people who hold each other by the arms and push. Whoever is half a turn behind gives way.
+  wrestle(time) {
+    const push = Math.sin(time * 0.6) * 0.6 + Math.sin(time * 1.7) * 0.25;
+    pose.fists = true;
+    footA.set(-0.085, ANKLE, 0.1 + push * 0.02);
+    footB.set(0.085, ANKLE, -0.15 + push * 0.02);
+    pose.hip.set(push * 0.02, 0.315, -0.03 + push * 0.035);
+    pose.bend = 0.72 + push * 0.1;
+    pose.nod = -0.32;
+    pose.twist = Math.sin(time * 0.8) * 0.14;
+    handA.set(-0.1, 0.45 + push * 0.02, 0.27);
+    handB.set(0.1, 0.4 - push * 0.02, 0.27);
+  },
+  // Goes round another wrestler with bent knees and open hands, and looks for a hold. `time` is how far they have gone to
+  // their left, in steps, so that a foot on the ground stays where it is.
+  circle(time) {
+    const foot = (share) => {
+      const now = share - Math.floor(share);
+      return now < 0.5 ? [0.25 - now, 0] : [now - 0.75, Math.sin((now - 0.5) * Math.PI * 2)];
+    };
+    const [alongA, highA] = foot(time);
+    const [alongB, highB] = foot(time + 0.5);
+    const feints = smooth(Math.sin(time * 2.1) * 3 - 1.8);
+    footA.set(-0.08 + alongA * SIDE_STEP, ANKLE + highA * 0.055, 0.05);
+    footB.set(0.08 + alongB * SIDE_STEP, ANKLE + highB * 0.055, -0.04);
+    pose.hip.set(0, 0.32 + Math.abs(Math.sin(time * Math.PI * 2)) * 0.008, -0.03);
+    pose.bend = 0.42 + feints * 0.12;
+    pose.nod = -0.25;
+    pose.twist = -0.1 + feints * 0.3;
+    handA.set(-0.13, 0.46 + Math.sin(time * 5) * 0.015, 0.22);
+    handB.set(0.12 - feints * 0.05, 0.45, 0.22 + feints * 0.09);
+  },
+  // Three throws, of which `time` is how far each has come, from 0 to 1. This one goes over the hip and the back.
+  hipThrow(time) {
+    pose.fists = true;
+    const under = smooth(time / 0.3);
+    const over = smooth((time - 0.35) / 0.35);
+    const up = smooth((time - 0.8) / 0.2);
+    footA.set(-0.09, ANKLE, 0.06);
+    footB.set(0.09, ANKLE, 0.02);
+    pose.hip.set(0, lerp(lerp(0.315, 0.25, under), 0.37, Math.max(over * 0.6, up)), -0.02 - under * 0.03);
+    pose.bend = lerp(lerp(0.7, 0.55, under), 1.2, over) * (1 - up) + up * 0.1;
+    pose.twist = lerp(-0.4 * under, 0.5, over) * (1 - up);
+    handA.set(-0.09, lerp(lerp(0.45, 0.6, under), 0.24, over) + up * 0.12, lerp(0.2, 0.27, over));
+    handB.set(0.09, lerp(lerp(0.45, 0.62, under), 0.2, over) + up * 0.15, lerp(0.16, 0.28, over));
+  },
+  // This one takes both legs, lifts, and drops him.
+  legLift(time) {
+    pose.fists = true;
+    const low = smooth(time / 0.22) * (1 - smooth((time - 0.24) / 0.2));
+    const high = smooth((time - 0.24) / 0.22) * (1 - smooth((time - 0.52) / 0.18));
+    const down = smooth((time - 0.52) / 0.18) * (1 - smooth((time - 0.8) / 0.2));
+    const from = 1 - smooth(time / 0.2);
+    footA.set(-0.09, ANKLE, 0.12);
+    footB.set(0.09, ANKLE, -0.12);
+    pose.hip.set(0, 0.35 - low * 0.13 - down * 0.08, 0);
+    pose.bend = 0.1 + from * 0.6 + low * 0.8 - high * 0.25 + down * 0.75;
+    pose.nod = -0.2 * low;
+    const reach = 0.2 + low * 0.06 - high * 0.06 + down * 0.08;
+    handA.set(-0.08, 0.42 - low * 0.17 + high * 0.1 - down * 0.17, reach);
+    handB.set(0.08, 0.42 - low * 0.17 + high * 0.1 - down * 0.17, reach);
+  },
+  // And this one hooks a leg and pushes.
+  tripUp(time) {
+    pose.fists = true;
+    const hooks = smooth(time / 0.3) * (1 - smooth((time - 0.6) / 0.3));
+    const push = smooth((time - 0.2) / 0.3) * (1 - smooth((time - 0.75) / 0.25));
+    const from = 1 - smooth(time / 0.25);
+    footA.set(-0.07, ANKLE, -0.05);
+    footB.set(0.07 - hooks * 0.05, ANKLE + hooks * 0.05, 0.02 + hooks * 0.2);
+    pose.hip.set(-0.02 * hooks, 0.34, push * 0.05);
+    pose.bend = 0.08 + from * 0.62 + push * 0.55;
+    pose.twist = hooks * 0.3;
+    handA.set(-0.09, 0.44, 0.2 + push * 0.08);
+    handB.set(0.09, 0.46, 0.2 + push * 0.08);
+  },
+  // In the air, with arms and legs anywhere.
+  tossed(time) {
+    const kick = Math.sin(time * 9) * 0.05;
+    pose.bend = 0.35;
+    footA.set(-0.1, 0.1 + kick, 0.1);
+    footB.set(0.1, 0.06 - kick, -0.06);
+    handA.set(-0.2, 0.62 + kick, 0.1);
+    handB.set(0.21, 0.5 - kick, 0.08);
+  },
+  // Flat on the back, out of breath. Whoever draws this lays them down.
+  lying(time) {
+    pose.bend = Math.max(0, Math.sin(time * 1.2)) * 0.05;
+    pose.nod = 0.1;
+    pose.twist = Math.sin(time * 0.6) * 0.08;
+    footA.set(-0.08, 0.05, 0.13);
+    footB.set(0.07, 0.03, 0.02);
+    kneeA.set(-0.2, 0, 1);
+    handA.set(-0.2, 0.42, 0.0);
+    handB.set(0.05, 0.5 + Math.sin(time * 1.2) * 0.008, 0.1);
+  },
+  // Bends down with a hand out, and pulls somebody to their feet. `time` goes from 0 to 1.
+  helpUp(time) {
+    const down = smooth(time / 0.25) * (1 - smooth((time - 0.5) / 0.4));
+    brace(0.08);
+    pose.hip.y = 0.38 - down * 0.07;
+    pose.bend = 0.05 + down * 0.75;
+    handA.set(-0.1, 0.33 - down * 0.05, 0.05 + down * 0.08);
+    handB.set(0.07, lerp(0.42, 0.24, down), 0.24 + down * 0.05);
+  },
+  // The arms round another man's shoulders, after a good fight.
+  embrace() {
+    pose.bend = 0.12;
+    pose.nod = 0.1;
+    handA.set(-0.08, 0.56, 0.2);
+    handB.set(0.1, 0.5, 0.2);
+  },
+
+  // ---- A fight between two boats ----
+  // Each of these is one move with the long pole. `time` goes from 0 to 1, and it begins and ends on guard.
+  onGuard: (time) => {
+    poleMove(0, [[0, ON_GUARD]]);
+    pose.bend += Math.sin(time * 0.9) * 0.03;
+  },
+  poke: (time) => poleMove(time, POKE),
+  swing: (time) => poleMove(time, SWING),
+  swingLow: (time) => poleMove(time, SWING_LOW),
+  // Misses, and is pulled round by the weight of the pole.
+  swingTooFar: (time) => poleMove(time, SWING_TOO_FAR),
+  duck: (time) => poleMove(time, DUCK),
+  sway: (time) => poleMove(time, SWAY),
+  parry: (time) => poleMove(time, PARRY),
+  hopOver(time) {
+    const up = hump(clamp(time, 0, 0.999), 0.36, 0.56);
+    poleMove(time, HOP);
+    footA.y += up * 0.09;
+    footB.y += up * 0.11;
+  },
+  // Lets go of everything on the way down.
+  topple(time) {
+    const wild = Math.sin(time * 16) * 0.07;
+    pose.bend = -0.12 + time * 0.3;
+    pose.nod = -0.2;
+    footA.set(-0.07, ANKLE + 0.05 * time, 0.08);
+    footB.set(0.09, ANKLE + 0.12 * time, -0.02);
+    handA.set(-0.2, 0.62 + wild, 0.06 - wild);
+    handB.set(0.2, 0.62 - wild, 0.06 + wild);
+  },
+  // Up to the neck in the water.
+  treadWater(time) {
+    const swim = Math.sin(time * 1.4) * 0.05;
+    pose.nod = -0.24;
+    pose.twist = Math.sin(time * 0.7) * 0.2;
+    footA.set(-0.07, 0.08 + swim, 0.04);
+    footB.set(0.07, 0.08 - swim, -0.02);
+    handA.set(-0.17 + swim, 0.56, 0.13 + swim);
+    handB.set(0.17 + swim, 0.56, 0.13 - swim);
+  },
+  // Holds on to the side of a boat, and is pulled in. `time` goes from 0 to 1.
+  climbAboard(time) {
+    const pulls = smooth(time / 0.4);
+    const over = smooth((time - 0.3) / 0.3) * (1 - smooth((time - 0.7) / 0.3));
+    const stands = smooth((time - 0.7) / 0.3);
+    pose.fists = true;
+    pose.hip.y = 0.38 - over * 0.17;
+    pose.bend = lerp(0.1, 0.5, pulls) * (1 - stands) + over * 0.4;
+    pose.nod = -0.25 * (1 - stands);
+    footA.set(-0.06, ANKLE + over * 0.03, over * 0.1);
+    footB.set(0.06, ANKLE, -0.03 - over * 0.04);
+    const low = lerp(0.66, 0.3, pulls);
+    handA.set(-0.09, lerp(low, 0.34, stands), lerp(0.2, 0.06, stands));
+    handB.set(0.09, lerp(low, 0.34, stands), lerp(0.2, 0.06, stands));
+  },
+  // Kneels at the side of a boat, takes hold of somebody, and leans back. `time` goes from 0 to 1.
+  haulAboard(time) {
+    const down = 1 - smooth((time - 0.25) / 0.4);
+    const stands = smooth((time - 0.75) / 0.25);
+    pose.fists = true;
+    footA.set(-0.08, ANKLE, 0.03);
+    footB.set(0.08, ANKLE, -0.08);
+    pose.hip.set(0, 0.36 - down * 0.15, -0.06);
+    pose.bend = lerp(0.12, 0.95, down);
+    handA.set(-0.08, lerp(0.42, 0.2, down), lerp(0.2, 0.27, down) - stands * 0.1);
+    handB.set(0.08, lerp(0.42, 0.2, down), lerp(0.2, 0.27, down) - stands * 0.1);
+  },
+  // Holds a pole out over the water, and brings it in hand over hand. `time` goes from 0 to 1.
+  holdOutPole: (time) => poleMove(time, HOLD_OUT),
+  // The winner, with the pole over his head.
+  poleUp(time) {
+    const pump = Math.abs(Math.sin(time * 1.3)) * 0.05;
+    brace(0.04);
+    pose.fists = true;
+    pose.bend = -0.06;
+    pose.nod = -0.18;
+    pose.twist = Math.sin(time * 0.4) * 0.3;
+    handA.set(-0.1, 0.76 + pump, 0.05);
+    handB.set(0.1, 0.755 + pump, 0.05);
+    hold("longPole", 0.1, 0.755 + pump, 0.05, -1, 0.025, 0);
+  },
+  // Laughs so hard that he has to hold on to his pole.
+  laughOnPole(time) {
+    const over = smooth(Math.sin(time * 0.5) * 1.4 + 0.2);
+    const shake = Math.sin(time * 4.4) * 0.018;
+    pose.fists = true;
+    footA.set(-0.05, ANKLE, 0.07);
+    footB.set(0.05, ANKLE, -0.08);
+    pose.hip.y = 0.36;
+    pose.bend = lerp(-0.06, 0.32, over) + shake;
+    pose.nod = lerp(-0.3, 0, over);
+    handA.set(0.1, 0.62, 0.18);
+    handB.set(0.13, 0.46, 0.18);
+    hold("longPole", 0.115, 0.54, 0.18, 0.06, -1, -0.04);
+  },
+  // Stands in a boat and pushes it along with a pole against the bottom.
+  punt(time) {
+    const push = (1 + Math.sin(time * 0.7)) / 2;
+    pose.fists = true;
+    footA.set(-0.05, ANKLE, 0.07);
+    footB.set(0.05, ANKLE, -0.08);
+    pose.hip.y = 0.36;
+    pose.bend = lerp(0.04, 0.4, push);
+    pose.twist = 0.12;
+    handA.set(0.1, lerp(0.7, 0.48, push), lerp(0.17, 0.2, push));
+    handB.set(0.13, lerp(0.54, 0.3, push), lerp(0.13, 0.17, push));
+    hold("longPole", 0.115, lerp(0.62, 0.39, push), lerp(0.15, 0.185, push), 0.06, -1, -0.12);
+  },
+  // Knocks two sticks together over the head, to frighten birds.
+  clappers(time) {
+    const apart = Math.abs(Math.sin(time * 2)) ** 0.8;
+    pose.nod = -0.16;
+    pose.twist = Math.sin(time * 0.5) * 0.25;
+    handA.set(-0.03 - apart * 0.1, 0.72, 0.13);
+    handB.set(0.03 + apart * 0.1, 0.72, 0.13);
+    hold("clapStick", handA.x, handA.y, handA.z, 0.25 - apart * 0.5, 1, 0.1);
+    hold("clapStick", handB.x, handB.y, handB.z, -0.25 + apart * 0.5, 1, 0.1);
+  },
+  // Writes down what goes by, standing, with the roll on one arm.
+  count(time) {
+    const looks = smooth(Math.sin(time * 0.4) * 2);
+    pose.bend = 0.08;
+    pose.nod = lerp(0.3, -0.05, looks);
+    handA.set(-0.06, 0.43, 0.17);
+    handB.set(0.045 + Math.sin(time * 2) * 0.02 * (1 - looks), 0.47, 0.17);
+    hold("scroll", -0.02, 0.45, 0.185, 0, 1, -0.5);
   },
   watch() {},
   // Rests on the tool in the other hand, and wipes the sweat away.
@@ -733,15 +1511,48 @@ function breatherAt(time) {
 // Whether somebody with a heavy tool is getting their breath back.
 export const isResting = (job, time) => !!(TOOL_OF_WORK[job] && breatherAt(time));
 
+// "putDown:basket" and "pickUp:basket" work with everything that people carry, and "putDown:basket:0.2" puts it on a stack.
 export function jobPose(job, time) {
   const breather = TOOL_OF_WORK[job] && breatherAt(time);
   stand();
   pose.time = time;
   rememberLimbs();
   // While they rest, the tool waits where the last stroke ended.
-  jobs[job]?.(breather ? strokeOf(time) * 6.28 : time);
+  if (job in jobs) {
+    jobs[job](breather ? strokeOf(time) * 6.28 : time);
+  } else if (/^(putDown|pickUp):/.test(job)) {
+    const [what, load, high = 0] = job.split(":");
+    lowers(what === "putDown" ? time : 1 - time, load, +high);
+  }
   findRecordedLimbs();
   return breather ? watchPose(pose, breather.job, time, breather.amount, TOOL_OF_WORK[job]) : pose;
+}
+
+// Moves something heavy: leans into a rope over the shoulder, or pushes with straight arms. The feet push from behind the body.
+// With an `effort` near 0 they have stopped, and pant with their hands on their knees.
+function strain(tool, phase, effort, time) {
+  const pulls = smooth(effort / 0.45);
+  const hard = clamp((effort - 0.5) * 2, 0, 1);
+  const swing = Math.sin(phase);
+  const rise = Math.cos(phase);
+  const shakes = Math.sin(time * 5.3) * 0.004 * hard;
+  const breath = Math.sin(time * 1.5);
+  const back = tool === "haul" ? -0.105 : -0.115;
+  pose.fists = tool === "haul" && pulls > 0.5;
+  pose.twist = -swing * 0.1 * pulls;
+  pose.hip.set(0, lerp(0.35, 0.325 - hard * 0.015, pulls), lerp(-0.05, 0.01 + hard * 0.02, pulls));
+  pose.bend = lerp(0.72 + breath * 0.05, (tool === "haul" ? 0.92 : 0.86) + hard * 0.16, pulls) + shakes;
+  pose.nod = lerp(-0.12 + breath * 0.05, -0.45 + hard * 0.35, pulls);
+  const lifts = 0.055 * pulls;
+  footA.set(-0.055, ANKLE + Math.max(0, rise) * lifts, lerp(0.04, back + swing * 0.09, pulls));
+  footB.set(0.055, ANKLE + Math.max(0, -rise) * lifts, lerp(-0.03, back - swing * 0.09, pulls));
+  if (tool === "haul") {
+    handA.set(lerp(-0.07, -0.02, pulls), lerp(0.24, 0.41, pulls) + shakes, lerp(0.1, 0.27, pulls));
+    handB.set(lerp(0.07, 0.05, pulls), lerp(0.24, 0.35, pulls) + shakes, lerp(0.09, 0.22, pulls));
+  } else {
+    handA.set(lerp(-0.07, -0.09, pulls), lerp(0.24, 0.36, pulls) + shakes, lerp(0.1, 0.36, pulls));
+    handB.set(lerp(0.07, 0.09, pulls), lerp(0.24, 0.36, pulls) + shakes, lerp(0.09, 0.36, pulls));
+  }
 }
 
 export function walkPose(phase, amount, tool, time = 0, running = false) {
@@ -767,24 +1578,35 @@ export function walkPose(phase, amount, tool, time = 0, running = false) {
     pose.bend = 0.42;
     handA.set(-0.06, 0.33, 0.2);
     handB.set(0.06, 0.33, 0.2);
-  } else if (tool === "haul") {
-    // Leans into a rope over the shoulder.
+  } else if (tool === "haul" || tool === "push") {
+    strain(tool, phase, amount, time);
+  } else if (tool === "blockOnShoulder") {
     pose.fists = true;
-    pose.bend = 0.62;
-    pose.nod = -0.35;
-    handA.set(-0.05, 0.5, 0.2);
-    handB.set(0.04, 0.44, 0.13);
-  } else if (tool === "push") {
-    // Leans on something heavy with straight arms.
-    pose.bend = 0.55;
-    pose.nod = -0.3;
-    handA.set(-0.09, 0.42, 0.27);
-    handB.set(0.09, 0.42, 0.27);
+    pose.bend = 0.12;
+    handA.set(0.06, 0.6, 0.115);
+    handB.set(0.185, 0.62, 0.07);
+  } else if (tool === "lowInHands") {
+    // It hangs from the arms and pulls the back round.
+    pose.fists = true;
+    pose.bend = 0.3;
+    pose.nod = -0.2;
+    handA.set(-0.085, 0.29, 0.19);
+    handB.set(0.085, 0.29, 0.19);
   } else if (tool === "inHands") {
     // Holds something in front of them with both hands.
     pose.bend = 0.06;
     handA.set(-0.075, 0.44, 0.19);
     handB.set(0.075, 0.44, 0.19);
+  } else if (tool === "chatting") {
+    // Talks with one hand on the way.
+    pose.twist += Math.sin(time * 0.3) * 0.18;
+    pose.nod = Math.sin(time * 0.7) * 0.07;
+    handB.set(0.14, 0.42 + Math.max(0, Math.sin(time * 0.8)) * 0.12, 0.15);
+  } else if (tool === "laughing") {
+    const shake = Math.sin(time * 4.4) * 0.016;
+    pose.bend = -0.04 + shake;
+    pose.nod = -0.26;
+    handA.set(-0.045, 0.42 + shake * 0.5, 0.125);
   } else if (tool === "stick") {
     handB.set(0.15, 0.47, 0.13 + Math.sin(phase) * 0.03);
     hold("stick", 0.15, 0.4, handB.z - 0.014, 0, 1, 0.2);
@@ -832,6 +1654,7 @@ export function watchPose(current, job, time, amount, tool) {
   before.bend = current.bend;
   before.twist = current.twist;
   before.nod = current.nod;
+  before.elbowsOut = current.elbowsOut;
   before.usualBend = current.usualBend;
   before.usualTwist = current.usualTwist;
   before.legs = current.fromRecording.legs;
@@ -864,6 +1687,7 @@ export function watchPose(current, job, time, amount, tool) {
   pose.bend = lerp(before.bend, pose.bend, amount);
   pose.twist = lerp(before.twist, pose.twist, amount);
   pose.nod = lerp(before.nod, pose.nod, amount);
+  pose.elbowsOut = lerp(before.elbowsOut, pose.elbowsOut, amount);
   pose.usualBend = lerp(before.usualBend, pose.usualBend, amount);
   pose.usualTwist = lerp(before.usualTwist, pose.usualTwist, amount);
   const { fromRecording } = pose;
@@ -872,6 +1696,6 @@ export function watchPose(current, job, time, amount, tool) {
     fromRecording.arms[side] = lerp(share, fromRecording.arms[side], amount);
   });
   Object.assign(pose.walk, step, { amount: step.amount * (1 - amount) });
-  pose.seated = wasSeated && amount < 0.5;
+  pose.seated = amount < 0.5 ? wasSeated : pose.seated;
   return pose;
 }

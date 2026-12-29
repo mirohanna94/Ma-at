@@ -162,6 +162,18 @@ const feluccaFittings = () => [
   ...sailor(0.2, 0.46, -1.15),
 ];
 
+// Tied up to be loaded or emptied: nobody at the rudder, and room for goods in the middle.
+export const goodsBoat = () =>
+  mergeGeometries([
+    feluccaHull(),
+    ...feluccaFittings()
+      .slice(0, -sailor(0, 0, 0).length)
+      .filter((_, i) => i !== 2),
+    pole(between(TACK, PEAK, -0.05), between(TACK, PEAK, 1.04), 0.045, SPAR, { thin: 0.022 }),
+    pole(between(TACK, PEAK, 0.06), between(TACK, PEAK, 0.5), 0.07, LINEN, { thin: 0.12 }),
+    pole(between(TACK, PEAK, 0.5), between(TACK, PEAK, 0.96), 0.12, LINEN, { thin: 0.04 }),
+  ]);
+
 // The sail and the long yard that carries it.
 export function felucca() {
   const sail = cloth(

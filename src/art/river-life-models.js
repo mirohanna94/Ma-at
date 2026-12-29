@@ -12,16 +12,20 @@ import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
+import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
 import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
+import { PACKED_BUILDERS } from "./packed-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
+import { toolShapes } from "./people-models.js";
 import { cone, dome } from "./round-shapes.js";
-import { oar } from "./sailing-boats.js";
+import { goodsBoat, oar } from "./sailing-boats.js";
 import { BLOCK_BUILDERS } from "./small-blocks.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 import { WRECK_MODELS } from "./wreck-models.js";
 import { WORSHIP_MODELS } from "./worship-models.js";
+import { DAILY_LIFE_MODELS } from "../daily-life/models.js";
 import { YARD_BUILDERS } from "./yard-models.js";
 
 const WOOD = "#7a4a26";
@@ -65,9 +69,41 @@ const legs = (colour, length, spreadX, spreadZ, thickness = 0.018) =>
   );
 
 // Every entry: the parts of the model, and whether it throws a shadow.
+// Tools that somebody lays down. They look the same as in their hands, and lie on their side when they are tilted.
+const TOOLS_AT_REST = [
+  "maul",
+  "saw",
+  "mallet",
+  "chisel",
+  "hoe",
+  "stick",
+  "loaf",
+  "cup",
+  "beerJar",
+  "carriedStone",
+];
+// These have a name of their own on the ground, where another model is called the same.
+const LAID_DOWN = {
+  sheaf: "sheafLaidDown",
+  waterYoke: "yokeLaidDown",
+  plank: "plankLaidDown",
+  scroll: "scrollLaidDown",
+};
+export const onTheGroundIs = (name) => LAID_DOWN[name] ?? name;
+const LYING_TOOLS = Object.fromEntries(
+  [...TOOLS_AT_REST, ...Object.keys(LAID_DOWN)].map((name) => [
+    onTheGroundIs(name),
+    { parts: () => [toolShapes[name].clone()] },
+  ]),
+);
+
 const BUILDERS = {
   ...PAPYRUS_BUILDERS,
   ...LINEN_BUILDERS,
+  ...PACKED_BUILDERS,
+  ...CARRIED_BUILDERS,
+  ...LYING_TOOLS,
+  ...BLOCK_BUILDERS,
   ...CARVING_BUILDERS,
   ...ACACIA_BUILDERS,
   ...ANGRY_CITY_MODELS,
@@ -75,7 +111,7 @@ const BUILDERS = {
   ...GUILD_MODELS,
   ...WORSHIP_MODELS,
   ...WRECK_MODELS,
-  ...BLOCK_BUILDERS,
+  ...DAILY_LIFE_MODELS,
   ...YARD_BUILDERS,
   // What flies up when a tool lands (src/movement/strokes.js).
   earthPiece: { parts: () => [box(0.034, 0.026, 0.03, BLACK_LAND)], flat: true },
@@ -182,6 +218,7 @@ const BUILDERS = {
     parts: () => [box(0.13, 0.045, 0.07, "#c4633a"), box(0.09, 0.02, 0.05, "#e08a55", 0, 0.045, 0)],
   },
   oar: { parts: () => [oar()] },
+  goodsBoat: { parts: () => [goodsBoat()] },
   goldBar: { parts: () => [box(0.1, 0.04, 0.05, "#e8b53a"), box(0.07, 0.02, 0.035, "#ffe07a", 0, 0.04, 0)] },
   chaff: { parts: () => [box(0.022, 0.012, 0.012, "#f5dc91")], flat: true },
   sledge: {
@@ -447,11 +484,16 @@ const BORROWED = [
 const pools = {};
 const place = new Object3D();
 
+// What people pick up looks the same in their hands.
+const isGoods = (name) =>
+  name in CARRIED_BUILDERS || name in PACKED_BUILDERS || name in LYING_TOOLS || name === "papyrusRolls";
+
 function makePool(name, room) {
   const borrowed = BORROWED.includes(name) ? landKinds[name] : null;
   const shape = borrowed ? borrowed.shape : (pools[name]?.shape ?? mergeGeometries(BUILDERS[name].parts()));
-  const look = borrowed ? borrowed.look : paintedMaterial;
+  const look = borrowed ? borrowed.look : isGoods(name) ? goodsMaterial : paintedMaterial;
   const mesh = new InstancedMesh(shape, look, room);
+  mesh.name = name;
   mesh.castShadow = borrowed ? borrowed.castShadow : !BUILDERS[name].flat;
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
