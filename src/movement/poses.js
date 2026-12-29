@@ -169,6 +169,39 @@ function carry(load) {
   }
 }
 
+// Between standing and kneeling, without moving the feet. Every amount goes from 0 to 1.
+function pray(bowed, raised, knees, toTheGround) {
+  pose.hip.set(
+    0,
+    lerp(lerp(0.372, 0.35, bowed), lerp(0.175, 0.125, toTheGround), knees),
+    knees * 0.06 - toTheGround * 0.11,
+  );
+  footA.set(-0.045, ANKLE + knees * 0.02, -0.02 - knees * 0.1);
+  footB.set(0.045, ANKLE + knees * 0.02, -0.03 - knees * 0.1);
+  kneeA.set(-0.12, 0, 1);
+  kneeB.set(0.12, 0, 1);
+  pose.seated = knees > 0.5;
+  pose.bend = 0.03 + bowed * 1.05 + toTheGround * 1.3;
+  pose.nod = -0.1 * raised + toTheGround * 0.12;
+  handA.set(-0.075, 0.4, 0.12);
+  handB.set(0.075, 0.4, 0.12);
+  for (const [hand, side] of [
+    [handA, -1],
+    [handB, 1],
+  ]) {
+    hand.y = lerp(hand.y, 0.27, knees);
+    hand.x = lerp(hand.x, side * 0.06, bowed);
+    hand.y = lerp(hand.y, 0.1, bowed);
+    hand.z = lerp(hand.z, 0.27, bowed);
+    hand.x = lerp(hand.x, side * 0.1, raised);
+    hand.y = lerp(hand.y, lerp(0.66, 0.47, knees), raised);
+    hand.z = lerp(hand.z, 0.185, raised);
+    hand.x = lerp(hand.x, side * 0.08, toTheGround);
+    hand.y = lerp(hand.y, 0.05, toTheGround);
+    hand.z = lerp(hand.z, 0.3, toTheGround);
+  }
+}
+
 // A stone gets smaller under the chisel. These are beats, about three to a second.
 const STONE_LASTS = 130;
 const STONE_CHANGES = 0.05;
@@ -497,6 +530,91 @@ const jobs = {
     handB.set(lerp(0.05, 0.065, back), lerp(0.56, 0.65, back), lerp(0.22, 0.06, back));
     pose.elbows[1].set(1, 0.3, -0.3);
     hold("bow", handA.x, handA.y, handA.z, 0, 1, 0);
+  },
+  // One whole visit to a god, for a full turn of `time`: puts something down in front of him, raises both hands, kneels,
+  // bows to the ground twice, and gets up.
+  pray(time) {
+    const share = (((time / (Math.PI * 2)) % 1) + 1) % 1;
+    const between = (from, to) => smooth((share - from) / (to - from));
+    const bowed = between(0.02, 0.09) * (1 - between(0.11, 0.18));
+    const raised = between(0.2, 0.27) * (1 - between(0.45, 0.52));
+    const knees = between(0.44, 0.54) * (1 - between(0.88, 0.97));
+    const toTheGround = [0.57, 0.72].reduce(
+      (sum, from) => sum + between(from, from + 0.05) * (1 - between(from + 0.09, from + 0.14)),
+      0,
+    );
+    pray(bowed, raised, knees, toTheGround);
+    pose.nod += 0.25 * raised * Math.sin(share * 40) * 0.3;
+  },
+  // The same, with a basket of bread that they put down first, and that isn't there any more when they get up to go.
+  prayWithGift(time) {
+    jobs.pray(time);
+    const share = (((time / (Math.PI * 2)) % 1) + 1) % 1;
+    const down = smooth((share - 0.02) / 0.08);
+    const gift = hold("breadBasket", 0, lerp(0.4, 0.005, down), lerp(0.17, 0.4, down));
+    gift.size = Math.max(0.01, 1 - smooth((share - 0.86) / 0.1));
+  },
+  // Stands with both hands raised to somebody greater, as in the tombs.
+  adore(time) {
+    pray(0, 1, 0, 0);
+    pose.nod = -0.08 + Math.sin(time * 0.3) * 0.06;
+    handA.y += Math.sin(time * 0.4) * 0.015;
+    handB.y += Math.sin(time * 0.4) * 0.015;
+  },
+  // A priest sprinkles water with one hand and holds the other up.
+  bless(time) {
+    const swing = Math.sin(time * 0.5);
+    pose.twist = swing * 0.12;
+    pose.nod = 0.1;
+    handA.set(-0.13, 0.66, 0.17);
+    handB.set(0.12 + swing * 0.03, 0.47 + Math.sin(time) * 0.03, 0.2);
+  },
+  // Mourning, as women did it in the tombs. This one stands and beats her raised hands against her forehead.
+  wail(time) {
+    const beat = Math.max(0, Math.sin(time * 0.9)) ** 2;
+    brace(0.03);
+    pose.bend = 0.1 + Math.sin(time * 0.35) * 0.07;
+    pose.twist = Math.sin(time * 0.35) * 0.09;
+    pose.nod = 0.16;
+    handA.set(-0.075, 0.77 + beat * 0.045, 0.1 + beat * 0.03);
+    handB.set(0.075, 0.77 + beat * 0.045, 0.1 + beat * 0.03);
+  },
+  // Kneels, scoops dust off the ground and lets it fall on her hair.
+  dustOnHead(time) {
+    const share = (((time / 22) % 1) + 1) % 1;
+    const between = (from, to) => smooth((share - from) / (to - from));
+    const down = between(0.02, 0.14) * (1 - between(0.2, 0.34));
+    const up = between(0.22, 0.38) * (1 - between(0.62, 0.76));
+    pray(0, 0, 1, down * 0.72);
+    pose.nod = 0.22 - up * 0.1;
+    for (const [hand, side] of [
+      [handA, -1],
+      [handB, 1],
+    ]) {
+      hand.x = lerp(hand.x, side * 0.035, Math.max(up, down));
+      hand.y = lerp(hand.y, 0.61, up);
+      hand.z = lerp(hand.z, 0.09, up);
+      // Out in front of her face on the way, so that her elbows don't snap round.
+      hand.x += side * 0.05 * 4 * up * (1 - up);
+      hand.z += 0.09 * 4 * up * (1 - up);
+    }
+  },
+  // Kneels with her forehead near the ground, and rocks.
+  bowedDown(time) {
+    pray(0, 0, 1, 0.8 + Math.sin(time * 0.45) * 0.12);
+  },
+  // Holds a hand over their eyes.
+  weep(time) {
+    pose.bend = 0.12;
+    pose.nod = 0.3 + Math.sin(time * 0.8) * 0.03;
+    handB.set(0.03, 0.655 + Math.sin(time * 0.8) * 0.004, 0.105);
+    handA.set(-0.02, 0.44, 0.14);
+  },
+  // Stands with a bowed head and folded hands.
+  headDown(time) {
+    pose.nod = 0.32 + Math.sin(time * 0.25) * 0.04;
+    handA.set(0.015, 0.36, 0.135);
+    handB.set(-0.01, 0.365, 0.14);
   },
   // Both arms held out, begging somebody to stop.
   plead(time) {

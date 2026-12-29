@@ -74,6 +74,11 @@ export function hairOf(number) {
   return HAIR_STYLES[(number * 5 + Math.floor(number / 7)) % HAIR_STYLES.length];
 }
 
+// A woman is drawn a little smaller than a man. `townHair` is for the people of a town, where every other grown person is one.
+const WOMAN_SIZE = 0.93;
+export const sizeOf = (hair) => (hair === "longHair" || hair === "widow" ? WOMAN_SIZE : 1);
+export const townHair = (number) => ((number * 7) % 5 < 2 ? "longHair" : hairOf(number));
+
 // The same people do something else each month, from the flood to the harvest.
 const WATER = { carries: "waterYoke" };
 const VINE_WORK = {

@@ -13,7 +13,7 @@ import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { reachOfView, view } from "./camera.js";
-import { hairOf, PERSON_SIZE } from "./people.js";
+import { hairOf, PERSON_SIZE, sizeOf, townHair } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
 import { drawStroke } from "./strokes.js";
@@ -28,15 +28,15 @@ export const inView = (x) => Math.abs(x - view.x) < reachOfView() + 2;
 
 let lift = 0.03;
 
-export function drawAt(x, z, turn, pose, number, raised = 0) {
+export function drawAt(x, z, turn, pose, number, raised = 0, hair = hairOf(number)) {
   stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)) + raised, z);
   stamp.rotation.set(0, turn, 0);
-  stamp.scale.setScalar(SIZE * (0.94 + unevenness(number, 1) * 0.1));
+  stamp.scale.setScalar(SIZE * sizeOf(hair) * (0.94 + unevenness(number, 1) * 0.1));
   stamp.updateMatrix();
-  drawPerson(stamp.matrix, pose, hairOf(number));
+  drawPerson(stamp.matrix, pose, hair);
 }
 
-export function drawWalker(fromX, fromZ, toX, toZ, time, number, load) {
+export function drawWalker(fromX, fromZ, toX, toZ, time, number, load, hair) {
   const phase = time * 0.32 + number * 2.3;
   const travelled = (Math.sin(phase) + 1) / 2;
   const forward = Math.cos(phase);
@@ -48,7 +48,7 @@ export function drawWalker(fromX, fromZ, toX, toZ, time, number, load) {
     forward > 0 ? load : undefined,
     time + number,
   );
-  drawAt(fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled, turn, pose, number);
+  drawAt(fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled, turn, pose, number, 0, hair);
 }
 
 const STROLL = 0.45;
@@ -149,14 +149,25 @@ export function animateTownsfolk(time) {
           time,
           number,
           load,
+          load === "carriedStone" ? undefined : townHair(number),
         );
       } else {
         // By the water there is no room to go round the statues, so they turn back before them.
         const hemmedIn = byTheGate && !roundStatue;
         const reach =
           (hemmedIn ? 0.6 : 1.4) + unevenness(number, 2) * (hemmedIn ? 0.1 : works?.length ? 0.7 : 2.4);
-        const far = city.statue && !roundStatue ? 0.7 : reach * 0.8;
-        drawWalker(x - reach, z + ahead, x + far, z + ahead + 0.1, time * 0.7, number, load);
+        // They turn back before the people who pray to the golden god.
+        const far = city.statue ? 0.55 : reach * 0.8;
+        drawWalker(
+          x - reach,
+          z + ahead,
+          x + far,
+          z + ahead + 0.1,
+          time * 0.7,
+          number,
+          load,
+          townHair(number),
+        );
       }
     }
   });

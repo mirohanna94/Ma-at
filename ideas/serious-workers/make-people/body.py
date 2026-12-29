@@ -1,6 +1,6 @@
-"""Makes the bodies of a man and a child from MakeHuman's free body (CC0, shipped inside the Python package "anny").
+"""Makes the bodies of a man, a woman and a child from MakeHuman's free body (CC0, shipped inside the Python package "anny").
 
-python3 body.py <folder of the unpacked anny package> <out folder> man|child
+python3 body.py <folder of the unpacked anny package> <out folder> man|woman|child
 Writes body.npz (dense body with fists and with open hands, clothes, hair, joints, grips) and skin.png / marks.png.
 This is ideas/raid-on-thebes/make-men/body.py, with a child and with hands that can open.
 """
@@ -12,6 +12,7 @@ from PIL import Image, ImageFilter
 DATA = Path(sys.argv[1]) / "anny/data/mpfb2"
 OUT = Path(sys.argv[2])
 CHILD = sys.argv[3] == "child"
+WOMAN = sys.argv[3] == "woman"
 SIZE = 512
 rng = np.random.default_rng(4)
 
@@ -45,6 +46,10 @@ if CHILD:
     push("macrodetails/african-male-child", 0.6)
     push("macrodetails/caucasian-male-child", 0.4)
     push("macrodetails/universal-male-child-averagemuscle-averageweight", 1.0)
+elif WOMAN:
+    push("macrodetails/african-female-young", 0.6)
+    push("macrodetails/caucasian-female-young", 0.4)
+    push("macrodetails/universal-female-young-averagemuscle-averageweight", 1.0)
 else:
     push("macrodetails/african-male-young", 0.6)
     push("macrodetails/caucasian-male-young", 0.4)

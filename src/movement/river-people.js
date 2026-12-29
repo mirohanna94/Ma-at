@@ -8,7 +8,7 @@ import { state } from "../rules/state.js";
 import { facingBarge, watchAmount, watchingPose } from "./barge-watchers.js";
 import { landShows, peopleShow } from "./camera.js";
 import { turnBetween } from "./noticing.js";
-import { hairOf, PERSON_SIZE } from "./people.js";
+import { hairOf, PERSON_SIZE, sizeOf } from "./people.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
 import { drawPerson, drawThing, roomForMore } from "./skeleton.js";
 import { drawStroke } from "./strokes.js";
@@ -34,16 +34,17 @@ export function standingHeight(x, z) {
 // The top of the water, on the river and over the flooded fields.
 export const waterTop = () => (state.season === 0 ? Math.max(-0.1, floodWater.position.y + 0.02) : -0.1);
 
-function draw(x, y, z, turn, pose, number, child) {
+function draw(x, y, z, turn, pose, number, child, hair) {
   stamp.position.set(x, y, z);
   stamp.rotation.set(0, turn, 0);
-  stamp.scale.setScalar((child ? CHILD_SIZE : SIZE) * (0.94 + unevenness(number, 1) * 0.1));
+  stamp.scale.setScalar((child ? CHILD_SIZE : SIZE * sizeOf(hair)) * (0.94 + unevenness(number, 1) * 0.1));
   stamp.updateMatrix();
-  drawPerson(stamp.matrix, pose, child ? "sidelock" : hairOf(number), child ? CHILD_HEAD : 1);
+  drawPerson(stamp.matrix, pose, child ? "sidelock" : hair, child ? CHILD_HEAD : 1);
 }
 
 // Somebody who works, sits or stands in one place. `beat` is where they are in the movement of their work, and `of` is what
-// flies up when their tool lands, if it isn't the usual thing (src/movement/strokes.js).
+// flies up when their tool lands, if it isn't the usual thing (src/movement/strokes.js). Somebody `still` has no eyes for the
+// royal barge.
 export function drawAtWork(
   x,
   z,
@@ -51,7 +52,7 @@ export function drawAtWork(
   job,
   number,
   beat,
-  { y = standingHeight(x, z), child = false, of } = {},
+  { y = standingHeight(x, z), child = false, of, hair = hairOf(number), still = false } = {},
 ) {
   if (!roomForMore()) {
     return;
@@ -59,7 +60,7 @@ export function drawAtWork(
   const watcher = (watchers[number] ??= { x, z });
   watcher.x = x;
   watcher.z = z;
-  const watching = watchAmount(watcher, secondsNow, number);
+  const watching = still ? 0 : watchAmount(watcher, secondsNow, number);
   let pose = jobPose(job, beat);
   let facing = turn;
   if (watching) {
@@ -76,7 +77,7 @@ export function drawAtWork(
   } else {
     drawStroke(job, beat, x, y, z, turn, SIZE, of);
   }
-  draw(x, y, z, facing, pose, number, child);
+  draw(x, y, z, facing, pose, number, child, hair);
 }
 
 // Somebody who has walked this far, and whose feet should keep time with the ground.
@@ -86,11 +87,18 @@ export function drawWalking(
   turn,
   walked,
   number,
-  { load, amount = 1, child = false, y = standingHeight(x, z), beat = walked * 6 } = {},
+  {
+    load,
+    amount = 1,
+    child = false,
+    y = standingHeight(x, z),
+    beat = walked * 6,
+    hair = hairOf(number),
+  } = {},
 ) {
   if (roomForMore()) {
-    const size = child ? CHILD_SIZE : SIZE;
-    draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child);
+    const size = child ? CHILD_SIZE : SIZE * sizeOf(hair);
+    draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child, hair);
   }
 }
 

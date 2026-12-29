@@ -10,6 +10,7 @@ import { facingBarge } from "./barge-watchers.js";
 import { barge } from "./boats.js";
 import { drawAt, drawWalker, inView } from "./land-people.js";
 import { noticesBarge } from "./noticing.js";
+import { townHair } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
 
@@ -38,7 +39,15 @@ function drawCrowd(spot, people, time, number, turnOf) {
         jobPose("waveBoth", time * 3 + i),
       );
     } else {
-      drawAt(x, z, turnOf(x, z), jobPose(i % 3 ? "waveBoth" : "wave", time * 3 + i), number + i);
+      drawAt(
+        x,
+        z,
+        turnOf(x, z),
+        jobPose(i % 3 ? "waveBoth" : "wave", time * 3 + i),
+        number + i,
+        0,
+        townHair(number + i),
+      );
     }
   }
 }
@@ -60,10 +69,19 @@ function drawDailyLife(id, spot, homes, people, time, number) {
       time * 0.75,
       number + i,
       LOADS[(number + i) % LOADS.length],
+      townHair(number + i),
     );
   }
   if (homes.length > 3 && roomForMore()) {
-    drawAt(homes[1].x - 0.24, homes[1].z + 0.42, 0.3, jobPose("grind", time * 3 + number), number + 20);
+    drawAt(
+      homes[1].x - 0.24,
+      homes[1].z + 0.42,
+      0.3,
+      jobPose("grind", time * 3 + number),
+      number + 20,
+      0,
+      "longHair",
+    );
   }
   const children = homes.length > 14 ? 3 : homes.length > 4 ? 2 : 0;
   for (let i = 0; i < children && roomForMore(); i++) {

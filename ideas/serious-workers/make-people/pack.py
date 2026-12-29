@@ -1,6 +1,6 @@
 """Dresses the people of the map, makes simpler copies for further away, and packs everything into people.bin and people-shapes.json.
 
-python3 pack.py <folder with man/body.npz and child/body.npz> <out folder>
+python3 pack.py <folder with man/body.npz, woman/body.npz and child/body.npz> <out folder>
 This is ideas/raid-on-thebes/make-men/pack.py with the workers' hair, children, and hands that can open.
 """
 import json, sys
@@ -273,6 +273,85 @@ def child():
     return m.done()
 
 
+def dress(top, bottom, colour):
+    """A straight linen dress from under the arms to the ankles, on two straps."""
+    P, U, W, F = [], [], [], []
+    rows, knee, hip = 20, J[14][1], J[0][1]
+    rings = np.stack([outline(top + (bottom - top) * r / (rows - 1), 0.016)[0] for r in range(rows)])
+    angles = np.linspace(0, 2 * np.pi, 49)[:-1]
+    # Linen hangs straight from the hips. It doesn't follow the legs back in.
+    size = np.linalg.norm(rings, axis=2)
+    widest = min(range(rows), key=lambda r: abs(top + (bottom - top) * r / (rows - 1) - hip + 0.06))
+    for r in range(widest + 1, rows):
+        size[r] = np.maximum(size[r], size[r - 1] * 0.975)
+    for _ in range(3):
+        size[1:-1] = np.maximum(size[1:-1], (size[:-2] + 2 * size[1:-1] + size[2:]) / 4)
+    for r in range(rows):
+        t = r / (rows - 1)
+        y = top + (bottom - top) * t
+        low = np.clip((hip - y) / (hip - bottom), 0, 1)
+        folds = (np.sin(angles * 14) * 0.005 + np.sin(angles * 5 + 1) * 0.006) * low
+        for k in list(range(48)) + [0]:
+            x, z = np.sin(angles[k]) * (size[r][k] + folds[k]), np.cos(angles[k]) * (size[r][k] + folds[k])
+            P.append([x, y, z])
+            U.append([1.0 if len(P) % 49 == 0 else k / 48, t * 0.8])
+            w = np.zeros(len(BONES))
+            leg = np.clip((hip + 0.02 - y) / 0.3, 0, 1) * 0.9
+            shin = np.clip((knee + 0.09 - y) / 0.18, 0, 1)
+            left = np.clip(0.5 + x / 0.2, 0, 1)
+            w[13], w[16] = leg * left * (1 - shin), leg * (1 - left) * (1 - shin)
+            w[14], w[17] = leg * left * shin, leg * (1 - left) * shin
+            chest = np.clip((y - J[1][1]) / 0.12, 0, 1)
+            spine = np.clip((y - hip) / 0.1, 0, 1) * (1 - chest)
+            w[0], w[1], w[2] = (1 - leg) * (1 - chest - spine), (1 - leg) * spine, (1 - leg) * chest
+            W.append(w)
+    for r in range(rows - 1):
+        for k in range(48):
+            a = r * 49 + k
+            F += [[a, a + 49, a + 1], [a + 1, a + 49, a + 50]]
+    P, F = np.array(P), np.array(F)
+    return P, normals(P, F), np.array(U), np.array(W), F, CLOTH, colour
+
+
+def strap(side, top, colour):
+    """Over one shoulder, from the front of the dress to the back."""
+    p, n, w = b["body_p"], b["body_n"], b["body_w"]
+    near = (np.abs(p[:, 0] - side * 0.075) < 0.03) & (p[:, 1] > top - 0.05) & (w[:, [3, 4]].sum(1) < 0.5)
+    q, m = p[near], n[near]
+    round_ = np.arctan2(q[:, 1] - (top + 0.05), q[:, 2] - J[2][2] - 0.01)
+    P, U, W, F = [], [], [], []
+    steps = np.linspace(-0.15, np.pi + 0.15, 15)
+    for i, a in enumerate(steps):
+        d = np.abs((round_ - a + np.pi) % (2 * np.pi) - np.pi)
+        close = np.argsort(d)[:6]
+        at, out = q[close].mean(0), m[close].mean(0)
+        for x in (0.045, 0.105):
+            P.append([side * x, at[1], at[2]] + out / np.linalg.norm(out) * 0.014)
+            U.append([0.5 + x, i / 30])
+            v = np.zeros(len(BONES)); v[2] = 0.85; v[5 if side > 0 else 9] = 0.15
+            W.append(v)
+    for i in range(len(steps) - 1):
+        a = i * 2
+        F += [[a, a + 1, a + 2], [a + 1, a + 3, a + 2]]
+    P, F = np.array(P), np.array(F)
+    return P, normals(P, F), np.array(U), np.array(W), F, CLOTH, colour
+
+
+def woman(colour, hair):
+    """A long dress and long hair. No man on the map wears either."""
+    top, bottom = J[2][1] + 0.285, 0.13
+    m = Mesh()
+    hands = b["body_w"][:, [6, 7, 8, 10, 11, 12]].sum(1) > 0.3
+    m.add(*only("body", lambda p: (p[:, 1] < bottom + 0.12) | (p[:, 1] > top - 0.04) | hands), SKIN)
+    m.o[-1] = only.opened
+    m.add(b["eyes_p"], b["eyes_n"], b["eyes_u"], b["eyes_w"], b["eyes_f"], EYE)
+    m.add(*dress(top, bottom, colour))
+    for side in (-1, 1):
+        m.add(*strap(side, top, colour))
+    m.add(*wig(0, HAIR_COLOUR, hair))
+    return m.done()
+
+
 LOW, HIGH, OPEN = np.array([-1.0, -0.1, -1.0]), np.array([1.0, 2.15, 1.0]), 0.16
 blob, info = bytearray(), {"low": LOW.tolist(), "high": HIGH.tolist(), "open": OPEN, "bodies": {}, "kinds": {}}
 
@@ -314,12 +393,20 @@ measure("man")
 for name, make in {"bobbedHair": egyptian, "shortHair": cropped, "headcloth": officer, "shaven": townsman}.items():
     pack(name, make(), "man", (3600, 1000, 300))
 # A child is stretched to the height of a man here, so that one set of clothes and distances does for both.
+# So is a woman. The game draws them both smaller.
 grown = b["crown"][1]
-b = dict(np.load(WORK / "child/body.npz"))
-taller = grown / b["crown"][1]
-for k in b:
-    if k in ("joints", "toes", "crown", "eye", "gripatL", "gripatR") or k.endswith(("_p", "_o")):
-        b[k] = b[k] * taller
+
+
+def stretched(name):
+    body = dict(np.load(WORK / name / "body.npz"))
+    taller = grown / body["crown"][1]
+    for k in body:
+        if k in ("joints", "toes", "crown", "eye", "gripatL", "gripatR") or k.endswith(("_p", "_o")):
+            body[k] = body[k] * taller
+    return body
+
+
+b = stretched("child")
 # From far away a child reads as a child by its head, so the head is a little larger than life.
 neck = b["joints"][3]
 for name in ("body", "eyes"):
@@ -331,6 +418,12 @@ J, eye, crown = b["joints"], b["eye"], b["crown"]
 DROP = 0.964 - J[0][1]
 measure("child")
 pack("sidelock", child(), "child", (1800, 700, 250))
+b = stretched("woman")
+J, eye, crown = b["joints"], b["eye"], b["crown"]
+measure("woman")
+pack("longHair", woman((1, 1, 1), 0.45), "woman", (3000, 900, 300))
+# People in mourning wore pale blue-grey linen, and left their hair loose.
+pack("widow", woman((0.50, 0.57, 0.65), 0.75), "woman", (3000, 900, 300))
 OUT.mkdir(exist_ok=True)
 (OUT / "people.bin").write_bytes(blob)
 (OUT / "people-shapes.json").write_text(json.dumps(info, separators=(",", ":")) + "\n")

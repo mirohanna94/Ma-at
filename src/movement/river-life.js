@@ -32,6 +32,8 @@ import { animatePlots } from "./river-fields.js";
 import { drawFieldWork } from "./great-fields.js";
 import { startRiverPeople } from "./river-people.js";
 import { animateYards } from "./river-yards.js";
+import { animateMourners, memorialStandsOn } from "./mourners.js";
+import { animateWorship } from "./worship.js";
 
 // Nobody works beside a city with an enemy camped outside it, or inside it.
 const DANGER = 7;
@@ -74,6 +76,7 @@ export function animateRiverLife(seconds, time) {
     bankWorkStandsOn(x, side) ||
     woodcuttersStandOn(x, z) ||
     woodStandsOn(x, z) ||
+    memorialStandsOn(x, z) ||
     dangers.some((danger) => Math.abs(danger - x) < DANGER) ||
     taken.some(({ at }) => SITE_SPOTS[at].s === side && Math.abs(SITE_SPOTS[at].x - x) < 3.2);
   animateYards(time, busy, keptClear);
@@ -89,6 +92,8 @@ export function animateRiverLife(seconds, time) {
   animateBoatyard(time);
   animateFestivals(time, keptClear);
   animateAngryCities(seconds, time);
+  animateWorship(time);
+  animateMourners(time);
   animateCopperQueues(time);
   animateSky(time);
   finishFish();

@@ -66,6 +66,12 @@ jobs.
 
 None of this changes the numbers of the game.
 
+## Women
+
+Until 2026-12-29 every grown person on the map was a man. `make-people/` now makes a woman's body too, in the same way, with
+two ways to dress: a long white dress with straps, and the blue-grey dress and loose hair of somebody in mourning. A person's
+hair decides which body they get (`bodyNameOf` in `src/art/people-bodies.js`). They stand 7% shorter than the men.
+
 ## Code
 
 The poses come from the masons, carpenters, rope and vineyard scenes in [tomb paintings](../tomb-paintings/).

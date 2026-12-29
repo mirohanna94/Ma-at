@@ -3,8 +3,8 @@
 // there are more people than a phone can draw that way, the rest are small plain figures.
 // Nobody is left out, so nobody disappears when the player zooms out.
 import { Color, Frustum, Matrix4, Sphere, Vector3 } from "three";
-import { addBody, finishBodies, MOST_BODIES, startBodies } from "../art/people-bodies.js";
-import { farPeople, MOST_FAR_PEOPLE, MOST_TOOLS, tools } from "../art/people-models.js";
+import { addBody, bodyNameOf, finishBodies, MOST_BODIES, startBodies } from "../art/people-bodies.js";
+import { farPeople, farWomen, MOST_FAR_PEOPLE, MOST_TOOLS, tools } from "../art/people-models.js";
 import { camera, renderer, world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
 import { BODY_SCALE, open, places, poseBody, turns } from "./body-poses.js";
@@ -14,6 +14,7 @@ const counts = {};
 let peopleAsked = 0; // everybody, also those outside the view
 let peopleDrawn = 0;
 let farDrawn = 0;
+let farWomenDrawn = 0;
 let mostInFull = MOST_BODIES;
 let farSize = 1;
 
@@ -43,6 +44,7 @@ export function startPeople() {
   peopleAsked = 0;
   peopleDrawn = 0;
   farDrawn = 0;
+  farWomenDrawn = 0;
   startBodies();
   camera.updateMatrixWorld();
   seenFrom.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -60,6 +62,8 @@ export const roomForMore = () => peopleDrawn < mostInFull || farDrawn < MOST_FAR
 export function finishPeople() {
   farPeople.count = farDrawn;
   farPeople.instanceMatrix.needsUpdate = true;
+  farWomen.count = farWomenDrawn;
+  farWomen.instanceMatrix.needsUpdate = true;
   for (const name in tools) {
     tools[name].count = counts[name];
     tools[name].instanceMatrix.needsUpdate = true;
@@ -99,14 +103,20 @@ export function drawThing(person, { name, at, direction, size = 1 }) {
   }
 }
 
-function drawFromFar(person, { bend: lean, seated, hip }, headSize) {
-  if (farDrawn === MOST_FAR_PEOPLE) {
+function drawFromFar(person, { bend: lean, seated, hip }, headSize, body) {
+  const woman = body === "woman";
+  if ((woman ? farWomenDrawn : farDrawn) === MOST_FAR_PEOPLE) {
     return;
   }
   const size = farSize * (headSize > 1 ? 1.05 : 1);
   place.makeRotationX(lean * 0.7);
   place.multiply(result.makeScale(size, size * (seated ? 0.62 : clamp(hip.y / 0.35, 0.7, 1)), size));
-  farPeople.setMatrixAt(farDrawn++, result.multiplyMatrices(person, place));
+  result.multiplyMatrices(person, place);
+  if (woman) {
+    farWomen.setMatrixAt(farWomenDrawn++, result);
+  } else {
+    farPeople.setMatrixAt(farDrawn++, result);
+  }
 }
 
 const tone = new Color();
@@ -128,8 +138,10 @@ export function drawPerson(person, pose, hair, headSize = 1) {
   if (level < 0) {
     return;
   }
+  const child = headSize > 1;
+  const body = child ? "child" : bodyNameOf(hair || "shaven");
   if (peopleDrawn >= mostInFull) {
-    drawFromFar(person, pose, headSize);
+    drawFromFar(person, pose, headSize, body);
     return;
   }
   peopleDrawn++;
@@ -139,8 +151,6 @@ export function drawPerson(person, pose, hair, headSize = 1) {
     .copy(SKIN)
     .multiply(shade)
     .multiplyScalar(0.85 + 0.4 * unlike);
-  const child = headSize > 1;
-  const body = child ? "child" : "man";
   const joints = poseBody(pose, body);
   addBody(
     child ? "sidelock" : hair || "shaven",

@@ -202,6 +202,7 @@ export function buildBodies({ marks, shapes, shapesList, skin }) {
 }
 
 export const bodyOf = (hair) => bodies[kinds[hair]?.body];
+export const bodyNameOf = (hair) => kinds[hair]?.body;
 
 export function startBodies() {
   rowsUsed = 0;

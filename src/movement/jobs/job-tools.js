@@ -29,8 +29,9 @@ export const comingUp = (now, seconds = 4) => (now.month > 1 ? 1 : clamp(now.age
 // Where somebody stands who may call out to the pharaoh, by the place they work at. See src/ui/map-voices.js.
 export const speakers = {};
 
-export function speaksFrom(place, x, z) {
-  speakers[place] = { x, z };
+// `lift` is how high over the ground their words are written.
+export function speaksFrom(place, x, z, lift = 1.25) {
+  speakers[place] = { x, z, lift };
 }
 
 export function nobodySpeaks() {

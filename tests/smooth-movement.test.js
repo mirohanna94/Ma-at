@@ -16,19 +16,25 @@ loadRecordings({ moves: new Uint8Array(file("moves.bin")), movesList: JSON.parse
 
 const PICTURES = 60; // in a second
 const FASTEST = 9; // metres a second
+const TAU_A_SECOND = (Math.PI * 2) / 26;
 const MOST_TURN = 45; // degrees from one picture to the next
-const OWN_PACE = { drill: 1, throwMud: 1.5 };
+// People pray once through in the 26 seconds that they stay.
+const OWN_PACE = { drill: 1, throwMud: 1.5, pray: TAU_A_SECOND, prayWithGift: TAU_A_SECOND };
+const WOMEN = ["pray", "prayWithGift", "adore", "wail", "dustOnHead", "bowedDown", "weep", "headDown"];
 const JOBS = (
   "hoe maul chop chisel sickle pick guard grind sit sitFolded refuse speak throwMud wash mould winnow shaduf " +
-  "cast write talk watch wave draw plead protest drill offerPlate offerMirror"
+  "cast write talk watch wave draw plead protest drill offerPlate offerMirror " +
+  "pray prayWithGift adore bless wail dustOnHead bowedDown weep headDown"
 ).split(" ");
 
-for (const job of JOBS) {
-  test(`${job} moves smoothly`, () => {
+const EVERYBODY = [...JOBS.map((job) => [job, "man"]), ...WOMEN.map((job) => [job, "woman"])];
+
+for (const [job, body] of EVERYBODY) {
+  test(`${job} moves smoothly on the body of a ${body}`, () => {
     let before;
     for (let picture = 0; picture < PICTURES * 30; picture++) {
       const time = 100 + (picture / PICTURES) * (OWN_PACE[job] ?? 3);
-      poseBody(jobPose(job, time), "man");
+      poseBody(jobPose(job, time), body);
       const now = { places: places.slice(), turns: turns.slice() };
       if (before) {
         for (let bone = 0; bone < places.length / 3; bone++) {

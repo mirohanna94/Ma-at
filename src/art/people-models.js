@@ -192,6 +192,7 @@ const FACETED_TOOLS = ["maul", "carriedStone", "workedStone", "hoe"];
 
 export const tools = {};
 export let farPeople;
+export let farWomen;
 
 // One whole person in a few plain shapes, in the middle of a step.
 function farPersonShape() {
@@ -207,12 +208,29 @@ function farPersonShape() {
   ]);
 }
 
+// The same for a woman: a long dress, and hair to her shoulders.
+function farWomanShape() {
+  return mergeGeometries([
+    cylinder(0.085, 0.075, 0.5, LINEN, 0, 0.05, 0, 6),
+    placeShape(box(0.04, 0.24, 0.045, SKIN), -0.095, 0.32, 0.03, -0.25),
+    placeShape(box(0.04, 0.24, 0.045, SKIN), 0.095, 0.32, 0.03, -0.25),
+    box(0.09, 0.1, 0.1, SKIN, 0, 0.57, 0.012),
+    box(0.13, 0.17, 0.11, HAIR, 0, 0.54, -0.025),
+  ]);
+}
+
+function farMesh(shape) {
+  const mesh = new InstancedMesh(shape, facetedMaterial, MOST_FAR_PEOPLE);
+  mesh.castShadow = true;
+  mesh.frustumCulled = false;
+  mesh.count = 0;
+  world.add(mesh);
+  return mesh;
+}
+
 export function buildPeople() {
-  farPeople = new InstancedMesh(farPersonShape(), facetedMaterial, MOST_FAR_PEOPLE);
-  farPeople.castShadow = true;
-  farPeople.frustumCulled = false;
-  farPeople.count = 0;
-  world.add(farPeople);
+  farPeople = farMesh(farPersonShape());
+  farWomen = farMesh(farWomanShape());
   for (const name in toolShapes) {
     const look = FACETED_TOOLS.includes(name) ? facetedMaterial : smoothMaterial;
     const copies = new InstancedMesh(toolShapes[name], look, MOST_TOOLS);

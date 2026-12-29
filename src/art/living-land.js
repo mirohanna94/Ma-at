@@ -19,6 +19,7 @@ import { crewsOf } from "../rules/city-crews.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
+import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { monthNow } from "../rules/time.js";
 
@@ -158,6 +159,9 @@ export function showLand() {
     land.cities.map((city) => (city?.works ?? []).map(({ kind, fallen }) => kind + (fallen ?? 0))).join(),
     stonesOnTheMap()
       .map(({ id }) => id)
+      .join("+"),
+    memorials()
+      .map(({ city, men }) => city + "." + men)
       .join("+"),
     state.woods && Object.values(state.woods.trees).join(),
     crewsOf("wood").length && monthNow(),

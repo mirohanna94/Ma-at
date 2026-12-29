@@ -12,6 +12,8 @@ import {
 } from "../map/geography.js";
 import { cityLots } from "../map/city-lots.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
+import { byAMemorial } from "../map/memorial-spots.js";
+import { hidesPeoplePraying } from "../map/praying-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 import { fayumGreen, isDry } from "../map/waters.js";
@@ -37,6 +39,7 @@ const hidesAStatue = (x, z) =>
   CITY_SPOTS.some((city, index) =>
     cityLots(index).statues.some((lot) => Math.abs(lot.x - x) < 0.8 && z - lot.z > -0.5 && z - lot.z < 1.2),
   );
+const hidesPrayers = (x, z) => CITY_SPOTS.some((city, index) => hidesPeoplePraying(x, z, index));
 const hidesOsiris = (x, z) =>
   Math.abs(x - OSIRIS_SPOT.x) < 1.1 && z - OSIRIS_SPOT.z > -0.9 && z - OSIRIS_SPOT.z < 2.6;
 
@@ -67,6 +70,7 @@ export function plantPalmsAndReeds() {
           isDry(x, z, 0.25) &&
           !hidesAStatue(x, z) &&
           !hidesOsiris(x, z) &&
+          !hidesPrayers(x, z) &&
           // Room for the way down to each city's dock.
           !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
       ),
@@ -125,7 +129,11 @@ export function plantPalmsAndReeds() {
       ]);
     }
     ["rockA", "rockB", "rockC"].forEach((item, index) =>
-      addCopies(models[item], paintedMaterial, tuftSpots[index]),
+      addCopies(
+        models[item],
+        paintedMaterial,
+        tuftSpots[index].filter(([x, , z]) => !byAMemorial(x, z)),
+      ),
     );
   }
 }
