@@ -9,6 +9,8 @@ import { queueScene } from "../rules/chronicle.js";
 import { state } from "../rules/state.js";
 import { directRoad, roadOnward } from "../map/mine-road-ids.js";
 import { SEAMS } from "../map/mine-spots.js";
+import { riverZ } from "../map/geography.js";
+import { roadAt } from "../map/road-lines.js";
 import { settleMines } from "../mines/mines.js";
 import { askToTearUp, goTo, mineIsDry, seamIsThin, theyFoundSome } from "../mines/scenes.js";
 import { viewGoal } from "../movement/camera.js";
@@ -24,8 +26,8 @@ const FIRST_ROAD = directRoad(HERE);
 const SECOND_ROAD = roadOnward(HERE, NEXT);
 
 const upright = () => innerHeight > innerWidth;
-const lookAt = ({ x, z }, far) =>
-  Object.assign(viewGoal, { x, z, d: far * (upright() ? (far > 20 ? 2.1 : 1.5) : 1), el: 0.75, az: 0 });
+const lookAt = ({ x, z }, far, el = 0.75) =>
+  Object.assign(viewGoal, { x, z: z - riverZ(x) * 0.6, d: far * (upright() ? (far > 20 ? 2.1 : 1.5) : 1), el, az: 0 });
 const between = (one, other) => ({ x: (one.x + other.x) / 2, z: (one.z + other.z) / 2 });
 const quayOf = ({ track }) => ({ x: track.at(-1)[0], z: track.at(-1)[1] });
 
@@ -116,10 +118,13 @@ const MOMENTS = {
   },
 };
 
-const SECONDS = 40; // that it takes to lay the second road, or to tear up the first
+const SECONDS = 30; // that it takes to lay the second road, or to tear up the first
 let watched = 0;
+let following = false;
+addEventListener("pointerdown", () => (following = false), true);
 function watchIt(id, way) {
   cancelAnimationFrame(watched);
+  following = way > 0;
   let last = performance.now();
   const step = (now) => {
     const road = roadStore().list.find((one) => one.id === id);
@@ -129,6 +134,9 @@ function watchIt(id, way) {
     road.done = Math.min(1, Math.max(0, road.done + (way * Math.min(100, now - last)) / 1000 / SECONDS));
     last = now;
     showLand();
+    if (following) {
+      lookAt(roadAt(id, road.done), 14, 1.1); // along with the builders, until the player moves the view
+    }
     if (way > 0 ? road.done < 1 : road.done > 0) {
       watched = requestAnimationFrame(step);
     } else if (way < 0) {
@@ -149,6 +157,9 @@ if (globalThis.maatTrying) {
     await runQueue();
     if (moment === "torn" && roadStore().list[0]?.going) {
       watchIt(FIRST_ROAD, -1);
+    }
+    if (moment === "found" && roadStore().now === SECOND_ROAD) {
+      watchIt(SECOND_ROAD, 1);
     }
   };
   globalThis.maatTrying.look = (d, el, x = 0, z = 0) =>

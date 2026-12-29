@@ -89,6 +89,12 @@ export const ROAD_MODELS = {
       [-0.5, 0.5].map((x) => box(0.025, 0.13, 0.025, WOOD, x, -0.02, side * 0.27)),
     ),
   ],
+  // Where a road is going to be, before there is any of it.
+  roadStakes: () =>
+    [-1, 1].flatMap((side) => [
+      box(0.028, 0.42, 0.028, WOOD, 0, -0.02, side * 0.27),
+      box(0.15, 0.09, 0.012, RED, 0.08, 0.29, side * 0.27),
+    ]),
   roadFortBegun: () => [
     ...[-1, 1].flatMap((side) => [
       box(1.5, 0.17, 0.15, BRICK, 0, -0.03, side * 0.62),
@@ -178,4 +184,4 @@ export const ROAD_MODELS = {
     placeShape(cylinder(0.014, 0.022, 0.24, PALE, 0, 0, 0, 5), 0, 0.27, -0.33, -0.5),
   ],
 };
-export const ROAD_FLAT = ["roadLaid", "roadPaved", "roadSand", "roadCleared"];
+export const ROAD_FLAT = ["roadLaid", "roadPaved", "roadSand", "roadCleared", "roadStakes"];

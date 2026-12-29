@@ -113,7 +113,7 @@ function fitted(person) {
   }
   const most = inCity && size > CITIZEN_SIZE * 1.1 ? CITIZEN_SIZE / size : 1;
   const much = spot.size * most;
-  return much === 1
+  return much === 1 && spot.y === at[13]
     ? person
     : own.copy(person).scale(scale.setScalar(much)).setPosition(spot.x, spot.y, spot.z);
 }

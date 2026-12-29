@@ -2,6 +2,8 @@
 // has an opinion about a road that an enemy has walked on. Words: text.js.
 import { march, marching } from "../invasion/enemies.js";
 import { buildersGuild } from "../roads/roads.js";
+import { MINE_ROAD_LINES } from "../map/mine-road-ids.js";
+import { SEAMS } from "../map/mine-spots.js";
 import { note, shiftLoyalty } from "../rules/chronicle.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, guestPerson, newGuest, onLater } from "../rules/later.js";
@@ -154,13 +156,27 @@ export const nobodyDigs = (metal) =>
     { t: IDLE.no, f: () => says("vizier", "calm", IDLE.noAnswer) },
   ]);
 
+// Where the view goes: to the place itself before they talk about it, and to all of a new road, from high enough to see it behind the hills, once it has been ordered.
+const aboveTheWords = ({ x, z }) => ({ x, z: z + 4 });
+function wholeWay(road) {
+  const line = MINE_ROAD_LINES[road];
+  const [[fromX, fromZ], [toX, toZ]] = [line[0], line.at(-1)];
+  return {
+    x: (fromX + toX) / 2,
+    z: (fromZ + toZ) / 2,
+    d: 13 + Math.hypot(toX - fromX, toZ - fromZ),
+    el: 1.15,
+  };
+}
+
 export function theyFoundSome(metal, id, where) {
   const who = newGuest(LOOKER, { f: 0 });
   const facts = factsOf(metal, id);
   const dry = isDry(metal);
   const on = goesOnFrom(metal, id);
   const seam = minesNow().seams[id];
-  return withQuestions(
+  const look = { ...aboveTheWords(SEAMS[id]), d: 20 };
+  const scene = withQuestions(
     says(
       who,
       "pleased",
@@ -171,6 +187,7 @@ export function theyFoundSome(metal, id, where) {
           ...(dry ? {} : { sub: FOUND.moveSub }),
           f: () => {
             goTo(metal, id);
+            look.next = { ...SEAMS[id], d: 20 };
             return says(who, "pleased", FOUND.moveAnswer);
           },
         },
@@ -182,6 +199,7 @@ export function theyFoundSome(metal, id, where) {
                 f: () => {
                   goTo(metal, id);
                   begin(on);
+                  look.next = wholeWay(on);
                   return says(who, "pleased", FOUND.moveRoadAnswer);
                 },
               },
@@ -195,6 +213,7 @@ export function theyFoundSome(metal, id, where) {
       ]),
     ),
   );
+  return { ...scene, look };
 }
 
 export function theyFoundNothing(metal) {

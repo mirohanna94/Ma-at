@@ -6,7 +6,7 @@
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
 import { drawScene } from "../art/small-scenes.js";
-import { putThing } from "../art/river-life-models.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
 import { townStandsOn } from "../art/settlement-marks.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
@@ -115,12 +115,13 @@ function thresh(yard, number, time, now) {
   // The cows tread the ears, round and round.
   for (let i = 0; i < 3; i++) {
     const round = time * 0.55 - i * 0.72;
-    putThing(
+    putWalking(
       "cow",
       middleX + Math.cos(round) * 0.5,
       top + Math.abs(Math.sin(time * 5 + i)) * 0.012,
       middleZ + Math.sin(round) * 0.5,
       -round - Math.PI / 2,
+      round * 0.5,
       0.92,
     );
   }

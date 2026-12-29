@@ -37,5 +37,17 @@ Nothing of it is live.
 Every number, place and scene, the foreman who guesses, that only one gold mine is dug at a time, and that soldiers at the wells cost
 grain every season.
 
+## What Yousef saw in the copy (voice, 2026-12-29)
+
+"I like it", and three things that looked wrong. It isn't a yes to putting it in the game.
+
+- Legs disappeared into the road. Every piece of road now leans with the ground, and whoever is on one is lifted onto it
+  (`src/art/road-tops.js`), for all roads, tracks and bridges.
+- Donkeys walked without moving their legs. They step now, and so do cows, goats and dogs (`putWalking`). What a donkey carries
+  lies on its back instead of over it. Animals that graze stop, and walk the way they look.
+- The road didn't seem to move when a new mine opened. Now the view goes to the new place first, and once the road is ordered it
+  shows all of the way, with red cloths on poles to where it will end and the builders at work. The builders go along with
+  the road instead of jumping from piece to piece.
+
 Code: `src/mines/`, `src/map/mine-spots.js`, `src/map/mine-road-ids.js`, `src/ui/mine-lines.js`. `src/ui/try-mines.js` only runs in a
 copy made for trying it out.

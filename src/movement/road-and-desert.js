@@ -2,7 +2,8 @@
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
 import { COUNTRY, drawScene } from "../art/small-scenes.js";
-import { putThing } from "../art/river-life-models.js";
+import { turnBetween } from "./noticing.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { CAMPS, PASTURES } from "../map/river-life-spots.js";
@@ -88,7 +89,8 @@ export function animateRoad(time, busy) {
         drawWalking(x, z, turn, walked / COUNTRY + along, 2000 + i * 6 + member, options);
       } else {
         const step = Math.abs(Math.sin((walked / COUNTRY) * 11 + along * 5)) * 0.013;
-        putThing(kind, x, standingHeight(x, z) + step, z, -Math.atan2(slope * ahead, ahead));
+        const turn = -Math.atan2(slope * ahead, ahead);
+        putWalking(kind, x, standingHeight(x, z) + step, z, turn, walked / COUNTRY + along);
       }
       member++;
     };
@@ -99,13 +101,33 @@ export function animateRoad(time, busy) {
 export const ground = (name, x, z, turn = 0, size = 1, lift = 0) =>
   putThing(name, x, groundHeight(x, z) + lift, z, turn, size);
 
-// Animals that take a few steps, stop, and take a few more.
+// Animals that take a few steps, stop to graze, and take a few more. Each keeps to its own part of the place, so that they
+// don't walk through each other.
+const GRAZES = 13; // seconds from one time it walks to the next
+const WALKS = 0.22; // a second
+const ROOM = 0.62; // how much of the place is kept for its own part
 export function wander(kind, spot, i, time, reach, size = 1) {
-  const slow = time * 0.05 + i * 2.1;
-  const x = spot.x + Math.sin(slow * 1.3 + i) * reach + (unevenness(i, spot.x) - 0.5) * reach;
-  const z = spot.z + Math.cos(slow + i * 3) * reach * 0.6 + (unevenness(spot.x, i) - 0.5) * reach * 0.7;
-  const grazing = Math.sin(time * 0.9 + i * 2) * 0.12;
-  ground(kind, x, z, -Math.cos(slow * 1.3 + i) * 2 + grazing, size, 0.01);
+  const middle = [Math.cos(i * 2.4 + spot.x), Math.sin(i * 2.4 + spot.x) * 0.65];
+  const far = reach * ROOM * (0.55 + (i % 3) * 0.3);
+  const at = (n) => [
+    spot.x + middle[0] * far + (unevenness(i + n * 7, spot.x) - 0.5) * reach * 0.7,
+    spot.z + middle[1] * far + (unevenness(spot.x, i + n * 7) - 0.5) * reach * 0.5,
+  ];
+  const rounds = time / GRAZES + unevenness(i, 5.3);
+  const round = Math.floor(rounds) % 1000;
+  const [[beforeX, beforeZ], [fromX, fromZ], [toX, toZ]] = [at(round - 1), at(round), at(round + 1)];
+  const seconds = (rounds - Math.floor(rounds)) * GRAZES;
+  const length = Math.hypot(toX - fromX, toZ - fromZ);
+  const walked = Math.min(length, seconds * WALKS);
+  const share = walked / (length || 1);
+  const old = -Math.atan2(fromZ - beforeZ, fromX - beforeX);
+  const turn = turnBetween(old, -Math.atan2(toZ - fromZ, toX - fromX), clamp(seconds * 1.6, 0, 1));
+  const [x, z] = [fromX + (toX - fromX) * share, fromZ + (toZ - fromZ) * share];
+  if (walked < length) {
+    putWalking(kind, x, groundHeight(x, z) + 0.01, z, turn, walked, size);
+  } else {
+    ground(kind, x, z, turn + Math.sin(time * 0.9 + i * 2) * 0.12, size, 0.01);
+  }
 }
 
 function herders(spot, number, time) {
@@ -179,7 +201,12 @@ function patrol(spot, number, time) {
   const dogX = way.x + heading[0] * 0.5 + Math.sin(time * 0.7) * 0.2;
   const dogZ = way.z + heading[1] * 0.5 + 0.25 + Math.cos(time * 0.9) * 0.12;
   const trot = way.resting ? 0 : Math.abs(Math.sin(time * 9)) * 0.025;
-  ground("dog", dogX, dogZ, way.turn - Math.PI / 2 + Math.sin(time * 0.7) * 0.3, 1.1, trot);
+  const dogTurn = way.turn - Math.PI / 2 + Math.sin(time * 0.7) * 0.3;
+  if (way.resting) {
+    ground("dog", dogX, dogZ, dogTurn, 1.1);
+  } else {
+    putWalking("dog", dogX, groundHeight(dogX, dogZ) + trot, dogZ, dogTurn, way.walked, 1.1);
+  }
 }
 
 function well(spot, number, time) {

@@ -2,6 +2,7 @@
 // made up of people, animals and things that belong together. Here the whole of it is drawn smaller, around one point, and
 // there's room for more of it in the same place.
 import { groundHeight } from "./ground.js";
+import { roadRise } from "./road-tops.js";
 import { floodWater } from "./water.js";
 import { riverZ } from "../map/geography.js";
 import { state } from "../rules/state.js";
@@ -12,11 +13,16 @@ let frame = null;
 const land = (x, z) =>
   Math.max(groundHeight(x, z), state.season === 0 ? Math.max(-0.1, floodWater.position.y + 0.02) : -0.1);
 
-/** Where something is drawn, and how big, while a small scene is being drawn. Changes `spot` ({ x, y, z, size }). */
+/** Where something is drawn, and how big: on top of a road if there is one, and smaller while a small scene is being drawn.
+ * Changes `spot` ({ x, y, z, size }). */
 export function fitScene(spot) {
-  if (!frame) {
-    return spot;
+  if (frame) {
+    shrink(spot);
   }
+  spot.y += roadRise(spot.x, spot.z, land);
+  return spot;
+}
+function shrink(spot) {
   const { x, z } = spot;
   if (frame.x !== undefined) {
     spot.x = frame.toX + (x - frame.x) * frame.size;
@@ -24,7 +30,6 @@ export function fitScene(spot) {
   }
   spot.y = land(spot.x, spot.z) + (spot.y - land(x, z)) * frame.size;
   spot.size *= frame.size;
-  return spot;
 }
 /** How long people's steps are now. In a scene that shrinks around its middle the way they go shrinks too. */
 export const stepSize = () => (frame && frame.x === undefined ? frame.size : 1);

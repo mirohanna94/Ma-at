@@ -67,7 +67,7 @@ const KIND_WORK = {
       }
     }
     if (stage > 1) {
-      ground("dog", x + 0.5 + Math.sin(time * 0.4) * 0.5, z + side * 1.1, time * 0.4, 1.1);
+      wander("dog", { x: x + 0.5, z: z + side * 1.1 }, 0, time, 0.6, 1.1);
     }
   },
   traders({ x, z, side }, stage, number, time) {

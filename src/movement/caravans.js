@@ -3,7 +3,7 @@
 import { berth, headingOf, hullSize, sail } from "./river-traffic.js";
 import { cityModels } from "../art/city-models.js";
 import { drawSmall } from "../art/small-scenes.js";
-import { putThing } from "../art/river-life-models.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { DESERT_PLACES, wayToFields } from "../map/desert-spots.js";
 import { riverZ } from "../map/geography.js";
@@ -187,7 +187,13 @@ function drawBoat(caravan, sailed, loaded, seconds) {
 export function drawDonkey(at, back, walked, moving) {
   const way = back ? -1 : 1;
   const step = moving ? Math.abs(Math.sin(walked * 9)) * 0.014 : 0;
-  putThing("donkey", at.x, standingHeight(at.x, at.z) + step, at.z, -Math.atan2(at.dz * way, at.dx * way), 1);
+  const y = standingHeight(at.x, at.z) + step;
+  const turn = -Math.atan2(at.dz * way, at.dx * way);
+  if (moving) {
+    putWalking("donkey", at.x, y, at.z, turn, walked * way);
+  } else {
+    putThing("donkey", at.x, y, at.z, turn);
+  }
 }
 
 function animateCaravan(caravan, seconds, time) {
