@@ -6,6 +6,7 @@ import { farPeople } from "../../src/art/people-models.js";
 import { models } from "../../src/art/shapes.js";
 import { renderer, stage } from "../../src/art/stage.js";
 import { drawFrame } from "../../src/movement/frame.js";
+import { startSinking } from "../../src/movement/boat-sinks.js";
 import { barge } from "../../src/movement/boats.js";
 import { berthOf, longestWait, outOfLane } from "../../src/movement/river-traffic.js";
 import { view, viewGoal } from "../../src/movement/camera.js";
@@ -224,7 +225,7 @@ const pages = {
     return berthOf("wreck ");
   },
   // A busy river: every city works, metal and goods are on their way, and a boat has gone down.
-  begin(season, sunk) {
+  begin(season, sunk, cargo = "stone") {
     window.requestAnimationFrame = () => 0;
     paint ??= renderer.render.bind(renderer);
     renderer.render = () => {};
@@ -272,9 +273,13 @@ const pages = {
     sendLoad("acacia", 1, "palace", 1);
     if (sunk) {
       const [boat] = fleet().boats;
-      sink({ id: "check", from: 82, to: 4, metal: "stone", n: 0.4, of: 1, months: 1 }, boat);
-      comeBackSurely("boat-divers", 1, fleet().news);
+      sink({ id: "check", from: 82, to: 4, metal: cargo, n: 0.4, of: 1, months: 1 }, boat);
+      const { news } = fleet();
+      comeBackSurely("boat-divers", 1, news);
       delete fleet().news;
+      if (sunk === "now") {
+        startSinking(news);
+      }
     }
     placeEveryone();
     state.last[season] = { ...state.at };

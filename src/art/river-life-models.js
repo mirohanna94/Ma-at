@@ -14,8 +14,10 @@ import { LINEN_BUILDERS } from "./linen-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { cone, dome } from "./round-shapes.js";
 import { oar } from "./sailing-boats.js";
+import { BLOCK_BUILDERS } from "./small-blocks.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
+import { WRECK_MODELS } from "./wreck-models.js";
 import { WORSHIP_MODELS } from "./worship-models.js";
 import { YARD_BUILDERS } from "./yard-models.js";
 
@@ -69,6 +71,8 @@ const BUILDERS = {
   ...JOB_MODELS,
   ...GUILD_MODELS,
   ...WORSHIP_MODELS,
+  ...WRECK_MODELS,
+  ...BLOCK_BUILDERS,
   ...YARD_BUILDERS,
   // What flies up when a tool lands (src/movement/strokes.js).
   earthPiece: { parts: () => [box(0.034, 0.026, 0.03, BLACK_LAND)], flat: true },
@@ -480,4 +484,12 @@ export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) 
   }
   place.updateMatrix();
   pool.mesh.setMatrixAt(pool.count++, place.matrix);
+}
+
+// For something that leans on something else: its whole place in one matrix.
+export function putThingAt(name, matrix) {
+  if (pools[name].count === pools[name].room) {
+    makePool(name, pools[name].room * 2);
+  }
+  pools[name].mesh.setMatrixAt(pools[name].count++, matrix);
 }

@@ -94,7 +94,7 @@ export function animateRiverLife(seconds, time) {
   asSoldiers(() => animateCamps(seconds, time));
   rowStoneBoats(time);
   animateDonkeyTrains(seconds, time);
-  animateBoatyard(time);
+  animateBoatyard(seconds, time);
   animateFestivals(seconds, time, keptClear);
   animateAngryCities(seconds, time);
   animateWorship(time);

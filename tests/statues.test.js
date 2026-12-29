@@ -53,7 +53,7 @@ function finish(what) {
   return statues.carving().made[0];
 }
 
-test("the best carvers finish a statue in three seasons, and it uses 20 blocks of stone", () => {
+test("the best carvers finish a statue in three seasons, and it uses 200 blocks of stone", () => {
   start();
   assert.equal(shopSkill(crewFrom(ABYDOS), "statues"), "best");
   const piece = finish("pharaoh");

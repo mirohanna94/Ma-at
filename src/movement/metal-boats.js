@@ -30,7 +30,9 @@ const LOW = 0.07;
 // Rotten feluccas take in water, for anybody who looks.
 export const lowInTheWater = () => (feluccasKnown() && needMending() ? LOW : 0);
 
-const CARGO = {
+// Packed as the people who made them pack them. What floats off when a boat sinks is the same (boat-sinks.js).
+export const CARGO = {
+  stone: "smallBlock",
   gold: "goldBar",
   copper: "copperBar",
   papyrus: "papyrusRolls",
@@ -177,11 +179,14 @@ export function animateMetals(seconds, time) {
   hulls.forEach((hull) => (hull.visible = false));
   drawn = 0;
   for (const [id, boat] of boats) {
-    if (sankWith(id)) {
+    // Nobody at the palace knows yet that she has gone down.
+    if (sankWith(id) && state.fleet.news?.load !== id) {
       boats.delete(id); // only the wreck is left, and boatyard.js draws it
       continue;
     }
-    if (!loads.some((load) => load.id === id)) {
+    if (sankWith(id)) {
+      boat.wants = boat.x;
+    } else if (!loads.some((load) => load.id === id)) {
       boat.wants = boat.goal;
       boat.arrived = true;
     }

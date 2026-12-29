@@ -161,8 +161,12 @@ export function sink(load, boat) {
   ours.boats = ours.boats.filter((other) => other !== boat);
   ours.lost = boat.n;
   ours.calm = state.turn + PEACE;
-  ours.wrecks = [...ours.wrecks, { x, load: load.id, turn: state.turn }].slice(-3);
+  ours.wrecks = [
+    ...ours.wrecks,
+    { x, load: load.id, turn: state.turn, way: Math.sign(goalX(load.to) - load.from) || 1 },
+  ].slice(-3);
   ours.news = {
+    load: load.id,
     boat: boat.n,
     cause: whyItSank(boat),
     thing: load.metal,

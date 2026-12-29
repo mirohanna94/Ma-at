@@ -88,7 +88,8 @@ export function animateFarmers(seconds, time) {
       // Out in the black land between the house and the river.
       const workX = x - 0.4 + unevenness(x, 1) * 0.8;
       const workZ =
-        riverZ(workX) + side * (riverHalfWidth(workX) + 0.9 + unevenness(x, 2) * (fieldEdge(workX) - WIDER - 2.3));
+        riverZ(workX) +
+        side * (riverHalfWidth(workX) + 0.9 + unevenness(x, 2) * (fieldEdge(workX) - WIDER - 2.3));
       const turn = side > 0 ? 2.6 : 0.5;
       const field = greatFieldAt(workX);
       if (field) {

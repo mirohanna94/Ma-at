@@ -32,7 +32,13 @@ const HAIR = "#1d1a22";
 const UP = new Vector3(0, 1, 0);
 
 // A round pole or a rope from one place to another.
-function pole([fromX, fromY, fromZ], [toX, toY, toZ], thick, colour, { thin = thick, sides = 6 } = {}) {
+export function pole(
+  [fromX, fromY, fromZ],
+  [toX, toY, toZ],
+  thick,
+  colour,
+  { thin = thick, sides = 6 } = {},
+) {
   const from = new Vector3(fromX, fromY, fromZ);
   const way = new Vector3(toX, toY, toZ).sub(from);
   const shape = new CylinderGeometry(thin, thick, way.length(), sides);
@@ -41,10 +47,10 @@ function pole([fromX, fromY, fromZ], [toX, toY, toZ], thick, colour, { thin = th
   return paint(shape.translate(middle.x, middle.y, middle.z), colour);
 }
 
-const block = (width, height, depth, colour, x, y, z) =>
+export const block = (width, height, depth, colour, x, y, z) =>
   paint(new BoxGeometry(width, height, depth).translate(x, y + height / 2, z), colour);
 
-function shapeOf(faces) {
+export function shapeOf(faces) {
   const places = [];
   const colours = [];
   for (const { corners, colour } of faces) {
@@ -110,7 +116,7 @@ function hull({ from, to, steps, beam, foot, rim, planks, edge, deck, sink }) {
 }
 
 // Cloth that shows from both sides. `at` gives the place for `across` and `up`, both from 0 to 1.
-function cloth(at, acrossSteps, upSteps) {
+export function cloth(at, acrossSteps, upSteps) {
   const faces = [];
   for (let i = 0; i < acrossSteps; i++) {
     for (let j = 0; j < upSteps; j++) {
@@ -190,19 +196,21 @@ export const feluccaTiedUp = () =>
 // ---- The cargo boat ----
 
 export const CARGO_DECK = 0.74; // how high the deck is where the cargo stands
-const MAST_AT = 0.35;
-const rimOfCedar = (part) => 0.82 + 0.95 * Math.abs(along(part)) ** 3.4;
+export const MAST_AT = 0.35;
+export const CEDAR_END = 2.95;
+export const rimOfCedar = (part) => 0.82 + 0.95 * Math.abs(along(part)) ** 3.4;
+export const beamOfCedar = (part) => 0.84 * Math.max(0.04, 1 - Math.abs(along(part)) ** 2.7);
+export const footOfCedar = (part) => 1.5 * Math.abs(along(part)) ** 3.1;
 
 function cedarHull() {
-  const ends = [-2.95, 2.95];
-  const beam = (part) => 0.84 * Math.max(0.04, 1 - Math.abs(along(part)) ** 2.7);
+  const ends = [-CEDAR_END, CEDAR_END];
   return [
     hull({
       from: ends[0],
       to: ends[1],
       steps: 20,
-      beam,
-      foot: (part) => 1.5 * Math.abs(along(part)) ** 3.1,
+      beam: beamOfCedar,
+      foot: footOfCedar,
       rim: rimOfCedar,
       planks: CEDAR,
       edge: DARK_CEDAR,
@@ -212,7 +220,7 @@ function cedarHull() {
     // The beams that hold her sides together stick out through the planks.
     ...[-1.5, -1, -0.5, 0, 0.5, 1, 1.5].map((z) => {
       const part = (z - ends[0]) / (ends[1] - ends[0]);
-      return block(beam(part) * 2 + 0.1, 0.09, 0.11, CEDAR[3], 0, rimOfCedar(part) - 0.24, z);
+      return block(beamOfCedar(part) * 2 + 0.1, 0.09, 0.11, CEDAR[3], 0, rimOfCedar(part) - 0.24, z);
     }),
     // The posts at both ends.
     pole([0, 1.45, 2.8], [0, 2.15, 3.08], 0.1, DARK_CEDAR, { thin: 0.07 }),
@@ -221,7 +229,7 @@ function cedarHull() {
 }
 
 // A cabin of matting on a wooden frame.
-const cabin = (z, long, high) => [
+export const cabin = (z, long, high) => [
   block(0.92, high, long, MAT, 0, 0.72, z),
   block(1.02, 0.06, long + 0.1, MAT_EDGE, 0, 0.72 + high, z),
   ...[-0.5, 0, 0.5].flatMap((at) =>

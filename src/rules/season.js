@@ -108,7 +108,7 @@ export function passSeason() {
   };
   const working = Object.fromEntries(Object.keys(where).map((place) => [place, handsAt(place)]));
   const eaten = grainEaten();
-  state.stone = Math.round((state.stone + fetchStone(stoneFrom(working.quarry))) * 10) / 10;
+  state.stone = Math.round((state.stone + fetchStone(stoneFrom(working.quarry))) * 100) / 100;
   const dugNow = { gold: 0, copper: mineCopper(working.copper || 0) };
   if (!state.nomine) {
     dugNow.gold = mineGold(working.mine);
@@ -134,7 +134,7 @@ export function passSeason() {
       state.stone / stoneNeeded(),
       state.site.c - state.site.p,
     );
-    state.stone = Math.round((state.stone - work * stoneNeeded()) * 10) / 10;
+    state.stone = Math.round((state.stone - work * stoneNeeded()) * 100) / 100;
     state.site.p += work;
     if (state.site.p >= state.site.c - 0.01) {
       const finished = {

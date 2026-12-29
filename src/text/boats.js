@@ -24,7 +24,7 @@ export const BOAT_NOTES = {
 export const BAND = {
   title: "Cargo boats",
   about:
-    "One of them carries as much as ten feluccas, and she takes your metal first. When no boat has room, donkeys do it. They need about a season. For the rest of her time she fetches stone from Aswan, four big blocks at a time, because nothing else can carry it.",
+    "One of them carries as much as ten feluccas, and she takes your metal first. When no boat has room, donkeys do it. They need about a season. For the rest of her time she fetches stone from Aswan, thirty-six blocks at a time, because nothing else can carry so much weight.",
   none: "You have no cargo boat.",
   waiting: "The {boat} is tied up at Memphis",
   sailing: "The {boat} is carrying {things} to {city}",
@@ -57,7 +57,7 @@ export const SUNK = {
   ],
   whoWaits: "What does it mean for the builders?",
   builders:
-    "They’ll have to wait for their stone, Pharaoh. A donkey can’t carry a block that size, and a felucca would go straight to the bottom with it. If there’s another boat, she’ll bring what she can. If there isn’t, it stays at Aswan until you’ve built one.",
+    "They’ll have to wait for their stone, Pharaoh. A donkey can carry one of those blocks, perhaps, and they need hundreds. A felucca would go straight to the bottom with a load like that. If there’s another boat, she’ll bring what she can. If there isn’t, it stays at Aswan until you’ve built one.",
   dive: "Send divers down for the {thing}.",
   dived:
     "There are fishermen at {near} who can stay under for longer than I’d like to watch, Pharaoh, and I’ll have them there by tomorrow. It’s deep in that place and they won’t see their own hands, so don’t count on all of it. You’ll hear in a month. That leaves the families of the {dead} who drowned.",

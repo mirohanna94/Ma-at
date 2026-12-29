@@ -8,8 +8,11 @@ import { byId, make } from "../lib/dom.js";
 import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
-import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { lookAtPlace, screenHeight, screenWidth, view, viewGoal } from "../movement/camera.js";
 import { campsNow } from "../movement/soldiers-camps.js";
+import { SINKING_TAKES, startSinking } from "../movement/boat-sinks.js";
+import { wreckPlace } from "../movement/wreck-divers.js";
+import { wrecksNow } from "../rules/boats.js";
 import { carversYard } from "../movement/statue-carvers.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
@@ -120,6 +123,7 @@ function untilTapped(time) {
 const FIRST_LOOK = 2200;
 const LAST_LOOK = 2600;
 const CLOSE_LOOK = 14;
+const SINKING_LOOK = 11;
 const CAMP_LOOK = 21;
 const ABOVE_THE_WORDS = 5; // so that the river isn't behind whoever is speaking
 const TOWN_LOOK = 9000; // long enough to get there and read it
@@ -151,6 +155,23 @@ const spotOf = ({ city, carvers, grove, wood }) =>
         ? woodSpot(wood)
         : groveSpot(grove);
 
+// The view goes to where she was, sees her go down, and stays there while the vizier tells about it.
+async function watchHerSink(lost, facts) {
+  const spot = wreckPlace(lost);
+  if (!spot) {
+    return () => {};
+  }
+  const before = { ...viewGoal };
+  const far = Math.abs(viewGoal.x - spot.x) > 12;
+  startSinking(facts);
+  lookAtPlace({ x: spot.x, z: spot.z + 0.5, d: SINKING_LOOK });
+  view.x = far ? spot.x - Math.sign(spot.x - before.x) * 12 : view.x;
+  await untilTapped(SINKING_TAKES * 1000);
+  return () => {
+    Object.assign(viewGoal, before);
+  };
+}
+
 export async function lookWhere(look) {
   if (!look || farView || window.__fast) {
     return () => {};
@@ -162,6 +183,13 @@ export async function lookWhere(look) {
     // Where the soldiers of a city camp, with the water in front of them.
     const { x, z } = campsNow().find(({ city }) => city === look.camp)?.place ?? cityModels[look.camp];
     look = { x, z: Math.max(z, riverZ(x)) + ABOVE_THE_WORDS, d: CAMP_LOOK };
+  }
+  const lost = look.sinks && wrecksNow().find(({ load }) => load === look.sinks.load);
+  if (look.sinks && !lost) {
+    return () => {};
+  }
+  if (lost) {
+    return watchHerSink(lost, look.sinks);
   }
   if (look.x !== undefined) {
     const before = { ...viewGoal };

@@ -9,12 +9,12 @@ const { newGame } = await import("../src/rules/new-game.js");
 const game = await import("../src/rules/state.js");
 const { fleet, loadOf } = await import("../src/rules/boats.js");
 const { sendLoad } = await import("../src/rules/metals.js");
-const { BLOCKS_A_TRIP, fetchStone, stoneComing, TRIPS, waitingAtQuarry } =
+const { BLOCKS_A_TRIP, BLOCKS_IN_ONE, fetchStone, stoneComing, TRIPS, waitingAtQuarry } =
   await import("../src/rules/stone-boats.js");
 const { boatHasSunk } = await import("../src/events/boats.js");
 const { inUnits } = await import("../src/text/amounts.js");
 
-const ONE_BOAT = (TRIPS * BLOCKS_A_TRIP) / 10;
+const ONE_BOAT = (TRIPS * BLOCKS_A_TRIP) / BLOCKS_IN_ONE;
 
 function withDice(value, does) {
   dice = () => value;
@@ -35,7 +35,7 @@ function begin(boats = 1) {
   ours.id = boats;
 }
 
-test("a boat brings four big blocks at a time, and what she can’t bring waits at Aswan", () => {
+test("a boat brings thirty-six small blocks at a time, and what she can’t bring waits at Aswan", () => {
   begin();
   assert.deepEqual(stoneComing(10), { comes: ONE_BOAT, waits: 10 - ONE_BOAT });
   assert.equal(
@@ -86,9 +86,9 @@ test("a boat can go down with one trip’s blocks, and divers can bring some of 
   const { news, boats } = fleet();
   assert.equal(boats.length, 0);
   assert.equal(news.thing, "stone");
-  assert.equal(news.lost, BLOCKS_A_TRIP / 10);
+  assert.equal(news.lost, BLOCKS_A_TRIP / BLOCKS_IN_ONE);
   assert.ok(Math.abs(came + waitingAtQuarry() + news.lost - 10) < 0.11);
   const scene = boatHasSunk(news);
-  assert.match(inUnits(scene.text), /She was carrying 4 blocks of stone/);
+  assert.match(inUnits(scene.text), /She was carrying 36 blocks of stone/);
   assert.ok(scene.opts.some(({ t }) => /divers/.test(t)));
 });

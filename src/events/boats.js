@@ -43,8 +43,9 @@ export function boatIsMissed(queue) {
   if (!news || (state.away && state.away.king)) {
     return false;
   }
+  // Then the news stops being on its way, once the view has gone to where it happened (src/ui/land-news.js).
   delete state.fleet.news;
-  queue(boatHasSunk(news));
+  queue({ ...boatHasSunk(news), look: { sinks: news } });
   return true;
 }
 
@@ -228,9 +229,10 @@ onLater({
   "boat-divers": (facts) => {
     const say = words(facts);
     const share = RAISED[0] + random() * (RAISED[1] - RAISED[0]);
-    facts.found = Math.max(0.1, Math.round(facts.lost * share * 10) / 10);
+    const parts = facts.thing === "stone" ? 100 : 10; // whole blocks, or whole bars
+    facts.found = Math.max(1 / parts, Math.round(facts.lost * share * parts) / parts);
     if (facts.thing === "stone") {
-      state.stone = Math.round((state.stone + facts.found) * 10) / 10;
+      state.stone = Math.round((state.stone + facts.found) * 100) / 100;
     } else {
       receive(facts.thing, facts.found, facts.to);
     }

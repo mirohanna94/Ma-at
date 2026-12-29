@@ -107,7 +107,7 @@ function building(time) {
   buildHull(yard, fitted, A_MONTH, 3700, time, { scale: 1.6, pile: [1.15, 0.65] });
 }
 
-export function animateBoatyard(time) {
+export function animateBoatyard(seconds, time) {
   if (feluccasKnown()) {
     feluccasAtRest(time);
     if (feluccas().making && landShows(SMALL_YARD.x)) {
@@ -125,5 +125,5 @@ export function animateBoatyard(time) {
   }
   wrecksNow()
     .filter(({ x }) => landShows(x))
-    .forEach((lost) => animateWreck(lost, time));
+    .forEach((lost) => animateWreck(lost, seconds, time));
 }

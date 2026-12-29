@@ -56,7 +56,7 @@ export function carveBlock(crew, block) {
   if (state.stone < stone) {
     return false;
   }
-  state.stone = Math.round((state.stone - stone) * 10) / 10;
+  state.stone = Math.round((state.stone - stone) * 100) / 100;
   block.done = round(block.done + step);
   return true;
 }

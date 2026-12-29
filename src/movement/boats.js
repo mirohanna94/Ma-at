@@ -1,6 +1,8 @@
 // The river boats, the army's boats and the king's barge.
+import { BLOCK_BUILDERS } from "../art/small-blocks.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
-import { addMesh, box, models, paintedMaterial } from "../art/shapes.js";
+import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
@@ -12,6 +14,10 @@ import { followingBarge } from "./voyage.js";
 import { state } from "../rules/state.js";
 import { stoneBoats } from "../rules/stone-boats.js";
 
+const STONE_BOAT = 0.34;
+export const STONE_SIZE = 0.8; // so that the crew can still get past it
+// Behind the mast and in front of it, with the rowers on both sides.
+const STONE_ON_DECK = [-0.34, 1.02];
 export let barge;
 let riverBoats;
 let boatCargo;
@@ -117,17 +123,27 @@ export function buildBoats() {
   });
   riverBoats = [...Array(6)].map((item, index) => {
     const mesh = addMesh(models.felucca, paintedMaterial);
-    mesh.scale.setScalar(index % 3 === 2 ? 0.28 : 0.34);
+    mesh.scale.setScalar(index % 3 === 2 ? 0.28 : STONE_BOAT);
     mesh.userData = {
       x: -20 + index * 20,
       v: (index % 2 ? 1 : -1) * (0.5 + index * 0.07),
     };
     return mesh;
   });
+  // Two stacks of eighteen blocks: what is said about a load is what you can count on her deck.
+  const size = STONE_SIZE / STONE_BOAT;
+  const stacks = mergeGeometries(
+    STONE_ON_DECK.flatMap((along) =>
+      BLOCK_BUILDERS.blockStack.parts().map((part) =>
+        part
+          .rotateY(Math.PI / 2)
+          .scale(size, size, size)
+          .translate(0, CARGO_DECK, along),
+      ),
+    ),
+  );
   boatCargo = riverBoats.map((boat, index) =>
-    index % 3 === 2
-      ? null
-      : addMesh(box(0.75, 0.55, 1.1, "#c9735a", 0, CARGO_DECK, 0.05), paintedMaterial, 0, 0, 0, 0, boat),
+    index % 3 === 2 ? null : addMesh(stacks, paintedMaterial, 0, 0, 0, 0, boat),
   );
   armyBoats = [...Array(5)].map(() => {
     const mesh = addMesh(models.felucca, paintedMaterial);

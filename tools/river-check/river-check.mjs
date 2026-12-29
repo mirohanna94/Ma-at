@@ -18,7 +18,11 @@ const [page, style, script] = await Promise.all([
   bundle(root + "src/page/style.css", {
     loader: { ".woff2": "dataurl", ".webp": "dataurl", ".svg": "dataurl" },
   }),
-  bundle(root + "tools/river-check/watch.js", { format: "esm", target: "es2022" }),
+  bundle(root + "tools/river-check/watch.js", {
+    format: "esm",
+    target: "es2022",
+    loader: { ".bin": "binary", ".webp": "dataurl" },
+  }),
 ]);
 const file = join(await mkdtemp(join(tmpdir(), "river-")), "index.html");
 await writeFile(
