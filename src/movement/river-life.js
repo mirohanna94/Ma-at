@@ -29,6 +29,7 @@ import { animateCamps } from "./soldiers-camps.js";
 import { animateSky } from "./sky.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
+import { animateRiders } from "./riders.js";
 import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
 import { startRiverPeople } from "./river-people.js";
@@ -106,6 +107,7 @@ export function animateRiverLife(seconds, time) {
   animateTameHerds(time, busy, keptClear);
   animatePets(time);
   animateAttacks(time);
+  animateRiders(time);
   animateSky(time);
   finishWild();
   finishFish();

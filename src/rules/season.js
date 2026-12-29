@@ -57,6 +57,7 @@ import { winePassesSeason } from "./wine-season.js";
 import { copperGoodsPassSeason } from "./copper-goods-season.js";
 import { statuesPassSeason } from "./statues-season.js";
 import { WINE_NOTES } from "../text/wine.js";
+import { stablePassesSeason } from "../horses/scenes.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
@@ -376,6 +377,7 @@ export function passSeason() {
     feluccasPassSeason();
     guildsPassSeason();
     armyPassesSeason(stoneUsed > 0);
+    stablePassesSeason(stoneUsed > 0);
   }
   changeOfHeart();
   return state;

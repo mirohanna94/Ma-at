@@ -16,17 +16,17 @@ Private copy to look at: https://claude.ai/artifact/A42dtrgLzr8tNMgtfGo9H4
 
 ## What is in it
 
-| Place | States |
-| --- | --- |
+| Place                                                  | States                                                   |
+| ------------------------------------------------------ | -------------------------------------------------------- |
 | Giant temple and its hall of 134 columns, after Karnak | in its glory, being built, just robbed, lost to the sand |
-| City, streets, feast of Amun, harbour | any day, festival, after a raid, lost to the sand |
-| Temple under the cliffs, after Hatshepsut's | in its glory, lost to the sand |
-| Giants in the rock, after Abu Simbel | in its glory, being built, lost to the sand |
-| Desert fortress | in its glory, attacked, lost to the sand |
-| Moving a statue, granite quarry | at work |
-| Painters' village, with a funeral on the road | any day |
-| Pyramids | new, being built, stripped and worn |
-| Oasis | any day |
+| City, streets, feast of Amun, harbour                  | any day, festival, after a raid, lost to the sand        |
+| Temple under the cliffs, after Hatshepsut's            | in its glory, lost to the sand                           |
+| Giants in the rock, after Abu Simbel                   | in its glory, being built, lost to the sand              |
+| Desert fortress                                        | in its glory, attacked, lost to the sand                 |
+| Moving a statue, granite quarry                        | at work                                                  |
+| Painters' village, with a funeral on the road          | any day                                                  |
+| Pyramids                                               | new, being built, stripped and worn                      |
+| Oasis                                                  | any day                                                  |
 
 **Season change** is a flight of 38 seconds for each season: the river, the crowded city, a night, a sunrise over the
 fields and a sunset behind the pyramids. The fields are flooded, green or ripe. The page opens with it, and a tap skips it.
@@ -34,14 +34,14 @@ fields and a sunset behind the pyramids. The fields are flooded, green or ripe. 
 **Tap on Thebes** has no menu apart from the city. Signs mark what can be tapped, somebody comes out to talk, and the city
 shows what was decided:
 
-| Tap | Who talks | What you then see |
-| --- | --- | --- |
-| Granary, where the full bins are the count | Granary scribe | a bin empties, and donkeys leave or people come for grain |
-| Temple of Amun | A priest | poles and painters on the tower, or people bringing gifts |
-| Where people live | A baker, the women at the well, a girl who draws, two men with a donkey | see below |
-| The two guild quarters | The master of each guild | see below |
-| Harbour | Harbour master | a boat leaves for Byblos |
-| The mayor, waiting with families whose street may go | The mayor | the families cheer, or go |
+| Tap                                                  | Who talks                                                               | What you then see                                         |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------- |
+| Granary, where the full bins are the count           | Granary scribe                                                          | a bin empties, and donkeys leave or people come for grain |
+| Temple of Amun                                       | A priest                                                                | poles and painters on the tower, or people bringing gifts |
+| Where people live                                    | A baker, the women at the well, a girl who draws, two men with a donkey | see below                                                 |
+| The two guild quarters                               | The master of each guild                                                | see below                                                 |
+| Harbour                                              | Harbour master                                                          | a boat leaves for Byblos                                  |
+| The mayor, waiting with families whose street may go | The mayor                                                               | the families cheer, or go                                 |
 
 ### Where people live
 

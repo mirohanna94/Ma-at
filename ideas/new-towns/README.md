@@ -16,16 +16,16 @@
 
 All eight are real towns. Each belongs to the farming area it lies in, and does as well as the cities there do.
 
-| Town           | Area   | Known for                                                                            |
-| -------------- | ------ | ------------------------------------------------------------------------------------ |
-| Buto           | Delta  | The shrine of the cobra goddess, shaped like the old sign for it, and papyrus        |
-| Mendes         | Delta  | A temple with two stone rams, and sheep in the street                                |
-| Busiris        | Delta  | The pillar of Osiris, with the ropes that raise it                                   |
-| Heliopolis     | Delta  | The open court of the sun and its obelisks                                           |
-| Crocodilopolis | Middle | A temple above a lake with crocodiles in it                                          |
+| Town           | Area   | Known for                                                                             |
+| -------------- | ------ | ------------------------------------------------------------------------------------- |
+| Buto           | Delta  | The shrine of the cobra goddess, shaped like the old sign for it, and papyrus         |
+| Mendes         | Delta  | A temple with two stone rams, and sheep in the street                                 |
+| Busiris        | Delta  | The pillar of Osiris, with the ropes that raise it                                    |
+| Heliopolis     | Delta  | The open court of the sun and its obelisks                                            |
+| Crocodilopolis | Middle | A temple above a lake with crocodiles in it                                           |
 | Hardai         | Middle | The black jackal on its chest, as in Tutankhamun's tomb, and dogs. Burned before 1070 |
-| Nekheb         | South  | The shrine of the vulture goddess, shaped like the old sign for it                   |
-| Ombos          | South  | A temple on a terrace for two gods, the falcon and the crocodile                     |
+| Nekheb         | South  | The shrine of the vulture goddess, shaped like the old sign for it                    |
+| Ombos          | South  | A temple on a terrace for two gods, the falcon and the crocodile                      |
 
 - **Growing:** families settle where the area's fields are worked and its cities are content. Only one new town at a time.
   It starts with reed huts, finishes the thing it's known for at 8 houses, and is full at 22, after five years or so.

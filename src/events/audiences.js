@@ -38,6 +38,7 @@ import { state } from "../rules/state.js";
 import { chooseSuccessor } from "../rules/successors.js";
 import { tasterOptions } from "../rules/taster.js";
 import { monthsLeft, spendWholeSeason, spendMonth } from "../rules/time.js";
+import { stableOption } from "../horses/scenes.js";
 import { visitTrader } from "../rules/trade.js";
 import { watchTurnedPriest } from "../rules/turned.js";
 import { enemyStrength, planWar } from "../rules/war.js";
@@ -298,6 +299,7 @@ function talkWith(who, evening) {
               : []),
           ]
         : []),
+      ...stableOption(),
       ...(monthWithSoldiers() ? [{ t: ARMY_STONE.camp, sub: ARMY_STONE.campSub, f: liveWithSoldiers }] : []),
       {
         t: "I’ll train with the men this season.",

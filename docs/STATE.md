@@ -120,6 +120,11 @@ A child can also have `lean`, as the pharaoh has: how far what they saw has pull
 | `candor`                           | How safe people feel telling the king the truth                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
+`horses` is the pharaoh’s stable: `herd` horses that can carry somebody, `young` that can’t yet, `born` the turn they came and
+`slow` the turn they’ll have learned, `riders` soldiers who can ride, `duty` "scout", "border" or "home", `thin` 1 when they went
+hungry this year, `fed` the year in which the keeper last asked about hunger, `asked` 1 once the first ones were offered, and
+`keeper` who looks after them. Missing in older saves.
+
 `beasts` is about animals that attack people: `bold` 0 to 1 how little they fear people, `last` the turn they last came, `came[kind]`
 1 once somebody has asked for help against that kind, and `now` where they are (`kind`, `place`, `city`, `turn`, `met` 1 when
 soldiers or hunters are driving them off, `alone` 1 when nobody was there to stop them). Missing in older saves.

@@ -6,6 +6,7 @@ import { clamp, lerp } from "../lib/maths.js";
 import { PALACE_QUAY_X, riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { hatesKing } from "../rules/cities.js";
+import { isCircled } from "../rules/animal-attacks.js";
 import { state } from "../rules/state.js";
 import { barge } from "./boats.js";
 import { bargeZ, noticesBarge, stillToCome, turnBetween, WORKERS_NOTICE } from "./noticing.js";
@@ -185,7 +186,7 @@ function animateVisitor(key, seconds, time, { path, coming, child, number, indoo
 
 export function animateDockCrowds(seconds, time) {
   state.cities.forEach((city, index) => {
-    if (city.dead) {
+    if (city.dead || isCircled(index)) {
       return;
     }
     const dock = dockOf(index);

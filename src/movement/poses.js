@@ -244,6 +244,24 @@ const jobs = {
     handA.set(0.02, 0.17, 0.1);
     handB.set(-0.02, 0.185, 0.105);
   },
+  // Astride a horse, with a hand in its mane. The ground is where a standing rider's feet would be.
+  ride(time) {
+    pose.seated = true;
+    pose.hip.set(0, 0.3 + Math.max(0, Math.sin(time)) * 0.012, -0.02);
+    footA.set(-0.115, 0.07, 0.03);
+    footB.set(0.115, 0.07, 0.03);
+    kneeA.set(-0.45, 0.3, 1);
+    kneeB.set(0.45, 0.3, 1);
+    pose.bend = 0.16 + Math.sin(time) * 0.03;
+    pose.nod = -0.12;
+    handA.set(-0.03, 0.36, 0.17);
+    handB.set(0.03, 0.35, 0.18);
+  },
+  rideWithSpear(time) {
+    jobs.ride(time);
+    handB.set(0.16, 0.45, 0.08);
+    hold("spear", 0.16, 0.45, 0.08, 0, 1, 0.3);
+  },
   // Sits with folded arms and won't get up.
   sitFolded(time) {
     jobs.sit(time);

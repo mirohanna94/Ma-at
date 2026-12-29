@@ -1,90 +1,535 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>What Egypt could look like</title>
-<meta name="claude:search" content="A 3D showcase of ancient Egypt to fly over and walk through: a temple the size of Karnak with its hall of 134 columns, a crowded city, a harbour, a cliff temple, rock-cut giants, a desert fortress, a quarry, pyramids and an oasis. In Thebes you tap the granary, temple, workshops, harbour or mayor to give orders. It opens with a flight over the land while a season changes, with days, nights and a sunset behind the pyramids. Each place can be switched between states such as being built, at its best, robbed or buried in sand, at any hour of the day.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya+Sans:wght@500;700&display=swap">
-<style>
-:root{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#20160e;color:#f7ecd7;font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif}
-#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
-#view:active{cursor:grabbing}
-#wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#20160e;font:400 28px/1.3 Marcellus,Georgia,serif;padding:24px}
-#wait small{display:block;font:500 16px "Alegreya Sans",sans-serif;color:#cdb691;margin-top:10px}
-header{position:fixed;left:20px;top:16px;max-width:min(400px,calc(100% - 40px));pointer-events:none;text-shadow:0 1px 3px #000c,0 0 18px #0009}
-h1{font:400 34px/1.05 Marcellus,Georgia,serif;margin:0 0 6px}
-header p{margin:0}
-#top{position:fixed;right:16px;top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-footer{position:fixed;left:0;right:0;bottom:0;padding:34px 16px 14px;display:grid;gap:10px;background:linear-gradient(#0000,#170e07d9 45%)}
-button{font:700 16px/1 "Alegreya Sans",sans-serif;min-height:44px;padding:0 15px;border:0;border-radius:4px;background:#2b1d11d9;color:#f7ecd7;cursor:pointer;white-space:nowrap}
-button:hover{background:#4a3320}
-button:focus-visible,input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
-button[aria-pressed=true]{background:#e9c57a;color:#26180b}
-#places{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}
-#places button{flex:none}
-#row{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}
-#states{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:3px}
-#states button{border-radius:0;flex:none}
-#states button:first-child{border-radius:4px 0 0 4px}
-#states button:last-child{border-radius:0 4px 4px 0}
-label{display:flex;gap:10px;align-items:center;min-height:44px}
-label b{min-width:88px}
-input{accent-color:#e9c57a;width:clamp(110px,17vw,220px);height:30px}
-#speed{margin-left:auto;color:#d8c3a0;font-size:14px}
-#busy{position:fixed;left:50%;top:45%;translate:-50% 0;background:#20160ee6;padding:14px 22px;border-radius:4px;font:400 20px Marcellus,Georgia,serif}
-#stick{position:fixed;left:22px;bottom:190px;width:116px;height:116px;border-radius:50%;background:#20160e80;border:2px solid #f7ecd766;touch-action:none}
-#stick::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#e9c57a;transform:translate(calc(var(--x,0)*34px),calc(var(--y,0)*34px))}
-.bare header,.bare footer,.bare #tour,.bare #walk,.bare #stick{display:none}
-body:not(.ready) header,body:not(.ready) #top,body:not(.ready) footer{visibility:hidden}
-@media(max-width:700px){header{top:70px;left:16px}h1{font-size:26px}#top{left:16px;justify-content:flex-start}#top button{padding:0 11px}footer{padding:30px 12px 10px;gap:6px}#places{margin:0 -12px;padding:3px 12px}#row{gap:4px 14px}#states{width:100%}#states button{padding:0 11px}label{flex:1 1 45%}label b{min-width:76px}input{width:100%}#speed{width:100%;margin:0}}
-.sign{position:fixed;left:0;top:0;background:none;padding:0 0 22px;min-height:66px;display:flex;align-items:flex-end;font:400 19px/1 Marcellus,Georgia,serif;text-shadow:0 1px 3px #000,0 0 14px #000c}
-.sign:hover{background:none;color:#ffe2a0}
-.sign::after{content:"";position:absolute;left:50%;bottom:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#ffd98a;box-shadow:0 0 10px 4px #ff9d3acc,0 0 28px 10px #ff8a2466}
-.sign span{transform:translateY(calc(-1*var(--up,0px)))}
-.sign::before{content:"";position:absolute;left:50%;bottom:14px;width:1px;height:calc(var(--up,0px) + 6px);background:#ffd98aaa}
-.sign.off::after,.sign.off::before{opacity:0}
-.sign.needs::after{animation:call 1.3s ease-in-out infinite}
-@keyframes call{50%{transform:scale(1.7)}}
-@media(prefers-reduced-motion:reduce){.sign.needs::after{animation:none;transform:scale(1.4)}}
-#talk{position:fixed;left:0;right:0;bottom:0;padding:70px max(20px,calc(50% - 350px)) calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#170e07e0 40%)}
-#who{margin:0;color:#ffd98a;font:400 20px/1.2 Marcellus,Georgia,serif}
-#said{margin:4px 0 10px;font-size:19px;line-height:1.35;min-height:2.7em}
-#say{display:grid}
-#say button{background:none;text-align:left;white-space:normal;padding:6px 0;font:700 18px/1.25 "Alegreya Sans",sans-serif;border-radius:0;display:flex;justify-content:space-between;gap:16px;align-items:center;border-top:1px solid #f7ecd72e}
-#say button:hover{color:#ffd98a}
-#say small{font:500 15px/1.2 "Alegreya Sans",sans-serif;color:#d8c3a0;text-align:right;flex:0 1 46%}
-#talk:focus{outline:none}
-#say{max-height:52vh;overflow:auto}
-#veil{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#170e07;color:#f7ecd7;font:400 28px Marcellus,Georgia,serif;opacity:0;transition:opacity .6s}#veil.on{opacity:1}#veil[hidden]{display:none}
-@media (min-aspect-ratio:1/1){#talk{right:auto;top:0;width:min(46%,520px);box-sizing:border-box;padding:24px 90px 24px 28px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#170e07ea 62%,#0000)}#talk[hidden]{display:none}#said{min-height:0}}
-.talking header,.talking footer,.talking #top{display:none}
-#saying{position:fixed;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom));margin:0;padding:0 24px;text-align:center;font:400 clamp(22px,4vw,34px)/1.2 Marcellus,Georgia,serif;text-shadow:0 2px 6px #000c,0 0 26px #000a;pointer-events:none;opacity:0}
-body:not(.film) #saying{display:none}
-.film header,.film footer,.film #top{display:none}
-</style>
-</head>
-<body>
-<canvas id="view" tabindex="0" aria-label="A 3D view of ancient Egypt. Drag to look round, and use the arrow keys to move."></canvas>
-<header><h1 id="name"></h1><p id="note"></p></header>
-<div id="top"><button type="button" id="tour" aria-pressed="false">Show me everything</button><button type="button" id="walk" aria-pressed="false">Walk</button><button type="button" id="hide">Hide buttons</button></div>
-<div id="stick" hidden></div>
-<footer>
-<div id="row"><div id="states" role="group" aria-label="State of this place"></div>
-<label><b id="hourName">Morning</b><input id="hour" type="range" min="4.5" max="20.5" step="0.05" value="9.2" aria-label="Time of day"></label>
-<label id="fullRow"><b>How full</b><input id="full" type="range" min="0.15" max="1" step="0.05" value="0.8" aria-label="How full the city is"></label>
-<span id="speed"></span></div>
-<nav id="places" aria-label="Places"></nav>
-</footer>
-<div id="signs" hidden></div>
-<section id="talk" tabindex="-1" hidden aria-live="polite"><h2 id="who"></h2><p id="said"></p><div id="say"></div></section>
-<p id="saying" aria-live="polite"></p>
-<div id="veil" hidden></div>
-<div id="busy" hidden>Changing it</div>
-<div id="wait"><span>Opening Egypt</span><small>This takes a few seconds.</small></div>
-<script type="module" src="main.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>What Egypt could look like</title>
+    <meta
+      name="claude:search"
+      content="A 3D showcase of ancient Egypt to fly over and walk through: a temple the size of Karnak with its hall of 134 columns, a crowded city, a harbour, a cliff temple, rock-cut giants, a desert fortress, a quarry, pyramids and an oasis. In Thebes you tap the granary, temple, workshops, harbour or mayor to give orders. It opens with a flight over the land while a season changes, with days, nights and a sunset behind the pyramids. Each place can be switched between states such as being built, at its best, robbed or buried in sand, at any hour of the day."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya+Sans:wght@500;700&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        background: #20160e;
+        color: #f7ecd7;
+        font:
+          500 16px/1.4 "Alegreya Sans",
+          system-ui,
+          sans-serif;
+      }
+      #view {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        outline: none;
+        cursor: grab;
+      }
+      #view:active {
+        cursor: grabbing;
+      }
+      #wait {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        background: #20160e;
+        font:
+          400 28px/1.3 Marcellus,
+          Georgia,
+          serif;
+        padding: 24px;
+      }
+      #wait small {
+        display: block;
+        font:
+          500 16px "Alegreya Sans",
+          sans-serif;
+        color: #cdb691;
+        margin-top: 10px;
+      }
+      header {
+        position: fixed;
+        left: 20px;
+        top: 16px;
+        max-width: min(400px, calc(100% - 40px));
+        pointer-events: none;
+        text-shadow:
+          0 1px 3px #000c,
+          0 0 18px #0009;
+      }
+      h1 {
+        font:
+          400 34px/1.05 Marcellus,
+          Georgia,
+          serif;
+        margin: 0 0 6px;
+      }
+      header p {
+        margin: 0;
+      }
+      #top {
+        position: fixed;
+        right: 16px;
+        top: 16px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 34px 16px 14px;
+        display: grid;
+        gap: 10px;
+        background: linear-gradient(#0000, #170e07d9 45%);
+      }
+      button {
+        font:
+          700 16px/1 "Alegreya Sans",
+          sans-serif;
+        min-height: 44px;
+        padding: 0 15px;
+        border: 0;
+        border-radius: 4px;
+        background: #2b1d11d9;
+        color: #f7ecd7;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button:hover {
+        background: #4a3320;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #ffd27a;
+        outline-offset: 2px;
+      }
+      button[aria-pressed="true"] {
+        background: #e9c57a;
+        color: #26180b;
+      }
+      #places {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin: 0 -16px;
+        padding: 3px 16px;
+      }
+      #places button {
+        flex: none;
+      }
+      #row {
+        display: flex;
+        gap: 10px 22px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      #states {
+        display: flex;
+        gap: 2px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 3px;
+      }
+      #states button {
+        border-radius: 0;
+        flex: none;
+      }
+      #states button:first-child {
+        border-radius: 4px 0 0 4px;
+      }
+      #states button:last-child {
+        border-radius: 0 4px 4px 0;
+      }
+      label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        min-height: 44px;
+      }
+      label b {
+        min-width: 88px;
+      }
+      input {
+        accent-color: #e9c57a;
+        width: clamp(110px, 17vw, 220px);
+        height: 30px;
+      }
+      #speed {
+        margin-left: auto;
+        color: #d8c3a0;
+        font-size: 14px;
+      }
+      #busy {
+        position: fixed;
+        left: 50%;
+        top: 45%;
+        translate: -50% 0;
+        background: #20160ee6;
+        padding: 14px 22px;
+        border-radius: 4px;
+        font:
+          400 20px Marcellus,
+          Georgia,
+          serif;
+      }
+      #stick {
+        position: fixed;
+        left: 22px;
+        bottom: 190px;
+        width: 116px;
+        height: 116px;
+        border-radius: 50%;
+        background: #20160e80;
+        border: 2px solid #f7ecd766;
+        touch-action: none;
+      }
+      #stick::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 46px;
+        height: 46px;
+        margin: -23px;
+        border-radius: 50%;
+        background: #e9c57a;
+        transform: translate(calc(var(--x, 0) * 34px), calc(var(--y, 0) * 34px));
+      }
+      .bare header,
+      .bare footer,
+      .bare #tour,
+      .bare #walk,
+      .bare #stick {
+        display: none;
+      }
+      body:not(.ready) header,
+      body:not(.ready) #top,
+      body:not(.ready) footer {
+        visibility: hidden;
+      }
+      @media (max-width: 700px) {
+        header {
+          top: 70px;
+          left: 16px;
+        }
+        h1 {
+          font-size: 26px;
+        }
+        #top {
+          left: 16px;
+          justify-content: flex-start;
+        }
+        #top button {
+          padding: 0 11px;
+        }
+        footer {
+          padding: 30px 12px 10px;
+          gap: 6px;
+        }
+        #places {
+          margin: 0 -12px;
+          padding: 3px 12px;
+        }
+        #row {
+          gap: 4px 14px;
+        }
+        #states {
+          width: 100%;
+        }
+        #states button {
+          padding: 0 11px;
+        }
+        label {
+          flex: 1 1 45%;
+        }
+        label b {
+          min-width: 76px;
+        }
+        input {
+          width: 100%;
+        }
+        #speed {
+          width: 100%;
+          margin: 0;
+        }
+      }
+      .sign {
+        position: fixed;
+        left: 0;
+        top: 0;
+        background: none;
+        padding: 0 0 22px;
+        min-height: 66px;
+        display: flex;
+        align-items: flex-end;
+        font:
+          400 19px/1 Marcellus,
+          Georgia,
+          serif;
+        text-shadow:
+          0 1px 3px #000,
+          0 0 14px #000c;
+      }
+      .sign:hover {
+        background: none;
+        color: #ffe2a0;
+      }
+      .sign::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 2px;
+        width: 12px;
+        height: 12px;
+        margin-left: -6px;
+        border-radius: 50%;
+        background: #ffd98a;
+        box-shadow:
+          0 0 10px 4px #ff9d3acc,
+          0 0 28px 10px #ff8a2466;
+      }
+      .sign span {
+        transform: translateY(calc(-1 * var(--up, 0px)));
+      }
+      .sign::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 14px;
+        width: 1px;
+        height: calc(var(--up, 0px) + 6px);
+        background: #ffd98aaa;
+      }
+      .sign.off::after,
+      .sign.off::before {
+        opacity: 0;
+      }
+      .sign.needs::after {
+        animation: call 1.3s ease-in-out infinite;
+      }
+      @keyframes call {
+        50% {
+          transform: scale(1.7);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sign.needs::after {
+          animation: none;
+          transform: scale(1.4);
+        }
+      }
+      #talk {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 70px max(20px, calc(50% - 350px)) calc(16px + env(safe-area-inset-bottom));
+        background: linear-gradient(#0000, #170e07e0 40%);
+      }
+      #who {
+        margin: 0;
+        color: #ffd98a;
+        font:
+          400 20px/1.2 Marcellus,
+          Georgia,
+          serif;
+      }
+      #said {
+        margin: 4px 0 10px;
+        font-size: 19px;
+        line-height: 1.35;
+        min-height: 2.7em;
+      }
+      #say {
+        display: grid;
+      }
+      #say button {
+        background: none;
+        text-align: left;
+        white-space: normal;
+        padding: 6px 0;
+        font:
+          700 18px/1.25 "Alegreya Sans",
+          sans-serif;
+        border-radius: 0;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+        border-top: 1px solid #f7ecd72e;
+      }
+      #say button:hover {
+        color: #ffd98a;
+      }
+      #say small {
+        font:
+          500 15px/1.2 "Alegreya Sans",
+          sans-serif;
+        color: #d8c3a0;
+        text-align: right;
+        flex: 0 1 46%;
+      }
+      #talk:focus {
+        outline: none;
+      }
+      #say {
+        max-height: 52vh;
+        overflow: auto;
+      }
+      #veil {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: grid;
+        place-items: center;
+        background: #170e07;
+        color: #f7ecd7;
+        font:
+          400 28px Marcellus,
+          Georgia,
+          serif;
+        opacity: 0;
+        transition: opacity 0.6s;
+      }
+      #veil.on {
+        opacity: 1;
+      }
+      #veil[hidden] {
+        display: none;
+      }
+      @media (min-aspect-ratio: 1/1) {
+        #talk {
+          right: auto;
+          top: 0;
+          width: min(46%, 520px);
+          box-sizing: border-box;
+          padding: 24px 90px 24px 28px;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          background: linear-gradient(90deg, #170e07ea 62%, #0000);
+        }
+        #talk[hidden] {
+          display: none;
+        }
+        #said {
+          min-height: 0;
+        }
+      }
+      .talking header,
+      .talking footer,
+      .talking #top {
+        display: none;
+      }
+      #saying {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(9vh + env(safe-area-inset-bottom));
+        margin: 0;
+        padding: 0 24px;
+        text-align: center;
+        font:
+          400 clamp(22px, 4vw, 34px)/1.2 Marcellus,
+          Georgia,
+          serif;
+        text-shadow:
+          0 2px 6px #000c,
+          0 0 26px #000a;
+        pointer-events: none;
+        opacity: 0;
+      }
+      body:not(.film) #saying {
+        display: none;
+      }
+      .film header,
+      .film footer,
+      .film #top {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="view"
+      tabindex="0"
+      aria-label="A 3D view of ancient Egypt. Drag to look round, and use the arrow keys to move."
+    ></canvas>
+    <header>
+      <h1 id="name"></h1>
+      <p id="note"></p>
+    </header>
+    <div id="top">
+      <button type="button" id="tour" aria-pressed="false">Show me everything</button
+      ><button type="button" id="walk" aria-pressed="false">Walk</button
+      ><button type="button" id="hide">Hide buttons</button>
+    </div>
+    <div id="stick" hidden></div>
+    <footer>
+      <div id="row">
+        <div id="states" role="group" aria-label="State of this place"></div>
+        <label
+          ><b id="hourName">Morning</b
+          ><input
+            id="hour"
+            type="range"
+            min="4.5"
+            max="20.5"
+            step="0.05"
+            value="9.2"
+            aria-label="Time of day"
+        /></label>
+        <label id="fullRow"
+          ><b>How full</b
+          ><input
+            id="full"
+            type="range"
+            min="0.15"
+            max="1"
+            step="0.05"
+            value="0.8"
+            aria-label="How full the city is"
+        /></label>
+        <span id="speed"></span>
+      </div>
+      <nav id="places" aria-label="Places"></nav>
+    </footer>
+    <div id="signs" hidden></div>
+    <section id="talk" tabindex="-1" hidden aria-live="polite">
+      <h2 id="who"></h2>
+      <p id="said"></p>
+      <div id="say"></div>
+    </section>
+    <p id="saying" aria-live="polite"></p>
+    <div id="veil" hidden></div>
+    <div id="busy" hidden>Changing it</div>
+    <div id="wait"><span>Opening Egypt</span><small>This takes a few seconds.</small></div>
+    <script type="module" src="main.js"></script>
+  </body>
 </html>

@@ -40,6 +40,8 @@ const hidesAStatue = (x, z) =>
 const hidesOsiris = (x, z) =>
   Math.abs(x - OSIRIS_SPOT.x) < 1.1 && z - OSIRIS_SPOT.z > -0.9 && z - OSIRIS_SPOT.z < 2.6;
 
+export const ROCK_SPOTS = []; // [x, y, z, size, turn], once they have been put on the sand
+
 export function plantPalmsAndReeds() {
   for (let x = -22; x < RIVER_END; x += 0.95) {
     for (const side of [-1, 1]) {
@@ -124,6 +126,7 @@ export function plantPalmsAndReeds() {
         scatter() * 6,
       ]);
     }
+    ROCK_SPOTS.push(...tuftSpots.flat());
     ["rockA", "rockB", "rockC"].forEach((item, index) =>
       addCopies(models[item], paintedMaterial, tuftSpots[index]),
     );

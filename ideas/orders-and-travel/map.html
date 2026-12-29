@@ -1,679 +1,2166 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Orders along the Nile</title>
-<meta name="claude:search" content="A rough playable map of the Nile for the game Ma'at: Generations. The player moves farmers, builders and soldiers through one year of flood, planting and harvest while an army from Kush marches north, by listening to one of four advisers or giving orders to groups of people. Houses, silos and the quarry change with the work people do. A second mode controls every hundred separately, including the battle. Painted like a tomb wall. A strategy game prototype.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caudex:ital,wght@0,400;0,700;1,400&display=swap">
-<style>
-:root{color-scheme:light;--pap:#f1e0b6;--pap2:#e4cc94;--ink:#2b1d10;--dim:#66492a;--red:#a3341c;--blue:#203a7c;--teal:#2f7f7a;--sand:#deb573}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.4 Caudex,Georgia,serif}
-[hidden]{display:none!important}
-button,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1.5px solid #b08a4c;background:var(--pap2);border-radius:9px;padding:7px 13px;min-height:44px;text-align:center}
-button:hover:not(:disabled){background:#d9bb7a}
-button:disabled{opacity:.45;cursor:default}
-button.go{background:var(--red);border-color:#6f200e;color:#fff3d8;font-weight:700}
-button.go:hover:not(:disabled){background:#8b2a15}
-button.on{background:var(--blue);border-color:#101f4a;color:#fff3d8}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-select{width:100%;min-height:44px;border:1.5px solid #b08a4c;border-radius:9px;background:#fbf0d2;padding:6px 10px;font-size:16px}
-h1,h2,h3{margin:0;line-height:1.15}
-h1{font-size:22px}h2{font-size:21px;color:var(--red)}h3{font-size:17px}
-p{margin:6px 0}small{font-size:14px;color:var(--dim)}
-
-#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 390px;grid-template-rows:auto minmax(0,1fr)}
-header{grid-column:1/-1;background:var(--blue);color:#fff3d8;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:8px 16px}
-#modes{display:flex;border:1.5px solid #e3bb55;border-radius:10px;overflow:hidden}
-#modes button{border:0;border-radius:0;background:none;color:#fff3d8;min-height:44px}
-#modes button.on{background:#e3bb55;color:#1c1408;font-weight:700}
-#res{display:flex;flex-wrap:wrap;gap:4px 18px;margin-left:auto}
-#res div{line-height:1.1;font-size:14px}#res b{display:block;font-size:20px}
-#mapbox{position:relative;overflow:hidden}
-#map{display:block;width:100%;height:100%}
-#map text{font-family:Caudex,Georgia,serif}
-.pl,.tk{cursor:pointer}
-#time{position:absolute;left:14px;top:12px;background:var(--pap);border-radius:12px;padding:9px 14px;box-shadow:0 2px 0 #a97f3f;max-width:330px}
-#moons{display:flex;gap:4px;margin-top:6px}
-#moons i{width:15px;height:15px;border-radius:50%;border:2px solid var(--dim)}
-#moons i.f{border-color:var(--teal)}#moons i.p{border-color:#4a3420}#moons i.h{border-color:#b98312}
-#moons i.f.d{background:var(--teal)}#moons i.p.d{background:#4a3420}#moons i.h.d{background:#b98312}
-#moons i.now{box-shadow:0 0 0 2.5px var(--red)}
-#play{position:absolute;right:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-aside{background:var(--pap);border-left:3px solid #b08a4c;overflow:auto;padding:14px 16px 20px;display:flex;flex-direction:column;gap:14px}
-.f{display:grid;gap:5px;margin-bottom:10px}
-.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.row.eq>*{flex:1}
-.num{font-size:24px;font-weight:700;min-width:90px;text-align:center}
-.say{background:var(--pap2);border-radius:10px;padding:9px 12px}
-.bar{height:9px;border-radius:9px;background:#d2b377;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}.bar i.lo{background:var(--red)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:3px 9px;font-size:14px;line-height:1.2;text-align:left}
-#adv{display:grid;gap:8px;margin:8px 0}#adv button{text-align:left;padding:9px 13px;line-height:1.3}#adv span{display:block;margin:2px 0 4px}#adv .do{color:var(--red);display:block}#log p{margin:0;padding:6px 0;border-top:1px solid #d2b377;font-size:15px}#log .bad{color:#8b2a15}
-#ov{position:fixed;inset:0;background:#2b1d10b8;display:grid;place-items:center;padding:14px;overflow:auto;z-index:5}
-#box{background:var(--pap);border-top:12px solid var(--blue);border-radius:10px;padding:18px 22px 20px;width:min(780px,100%)}
-#box p{font-size:18px}
-table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px 6px;border-top:1px solid #d2b377;text-align:left;font-size:16px}th{color:var(--red)}
-#field{width:100%;display:block;touch-action:manipulation;border-radius:8px}
-@media(max-width:940px){
- html,body{height:auto}
- #app{height:auto;display:block}
- #res{margin-left:0}
- #mapbox{height:auto;overflow:visible}
- #scroll{overflow-x:auto;height:min(56vh,470px)}
- #map{min-width:860px}
- #time{position:static;border-radius:0;max-width:none;box-shadow:none}
- #play{position:sticky;bottom:0;background:var(--sand);padding:8px 14px;right:0}
- #play button{flex:1}
- aside{border-left:0;overflow:visible}
-}
-@media(min-width:941px){#scroll{height:100%}}
-@media(max-width:480px){#box{padding:14px 14px 16px}#box p{font-size:16.5px}#modes{width:100%}#modes button{flex:1;padding:6px 6px;font-size:15px}td,th{font-size:14.5px;padding:6px 3px}}
-</style>
-</head>
-<body>
-<div id="app">
-<header>
-  <h1>Orders along the Nile</h1>
-  <div id="modes" role="group" aria-label="Level of control">
-    <button id="m-orders" type="button">Orders to groups</button>
-    <button id="m-full" type="button">Full control</button>
-  </div>
-  <div id="res"></div>
-</header>
-<div id="mapbox">
-  <div id="time"><b id="when"></b><br><span id="whatseason"></span><div id="moons"></div></div>
-  <div id="scroll"><svg id="map" role="group" aria-label="Map of the Nile, south on the left and north on the right"></svg></div>
-  <div id="play">
-    <button id="b-war" type="button">Skip to the battle</button>
-    <button id="b-month" type="button">Next month</button>
-    <button id="b-season" class="go" type="button">Play the season</button>
-  </div>
-</div>
-<aside>
-  <section id="panel"></section>
-  <section id="log" aria-live="polite"></section>
-</aside>
-</div>
-<div id="ov" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
-
-<script>
-/* ---------- The land ---------- */
-// South is on the left, north on the right, the same way round as in the game.
-const CITY = {
-  ele:{n:'Elephantine', x:190, s:1,  pop:1, reg:'south'},
-  edf:{n:'Edfu',        x:285, s:-1, pop:1, reg:'south'},
-  wst:{n:'Thebes',      x:385, s:1,  pop:3, reg:'south'},
-  abd:{n:'Abydos',      x:480, s:-1, pop:1, reg:'south'},
-  hrm:{n:'Hermopolis',  x:590, s:1,  pop:2, reg:'middle'},
-  her:{n:'Herakleopolis',x:700,s:-1, pop:2, reg:'middle'},
-  mem:{n:'Memphis',     x:830, s:-1, pop:2, reg:'middle'},
-  bub:{n:'Bubastis',    x:925, s:1,  pop:2, reg:'north'},
-  sai:{n:'Sais',        x:1000,s:-1, pop:2, reg:'north'},
-  tan:{n:'Tanis',       x:1040,s:1,  pop:2, reg:'north'}
-};
-const ORDER = Object.keys(CITY), REGION = {south:'the south', middle:'the middle lands', north:'the Delta'};
-const riverY = x => 300 + 62*Math.sin(x/150) + 26*Math.sin(x/61+1);
-const SEASON = [
-  {n:'Flood',   t:'The fields are under water. Hands are free.', south:230, north:460},
-  {n:'Planting',t:'Whoever is home now plants the harvest.',     south:260, north:380},
-  {n:'Harvest', t:'Whoever is home now brings it in.',           south:200, north:300}
-];
-const ORD = ['First','Second','Third','Fourth'], season = m => Math.floor(m/4);
-const monthName = m => m>=12 ? 'next year' : ORD[m%4].toLowerCase()+' month of '+SEASON[season(m)].n.toLowerCase();
-const JOB = {farm:'in the fields', build:'building the temple', quarry:'cutting stone', army:'under arms'};
-const JOBN = {farm:'Farmers', build:'Builders', quarry:'Stonecutters', army:'Soldiers'};
-const NEED = 16;            // stone in the finished temple
-const KUSH_X = 62;
-
-/* ---------- State: one separate year for each way of playing ---------- */
-let id = 0;
-function newYear(mode){
-  const S = {mode, m:0, grain:60, stone:8, built:0, ppl:[], crop:{}, folk:{}, held:{}, log:[], why:{}, ruins:[], cut:0, orders:0, lost:0, time:0,
-    kush:{x:KUSH_X, loc:null, hp:20, st:'camp', next:0}, lead:'yuput', fled:0, over:false, late:0};
-  id = 0;
-  for(const c of ORDER){
-    S.crop[c] = 0; S.folk[c] = 56;
-    for(let i=0;i<CITY[c].pop;i++) S.ppl.push({id:id++, home:c, k:i+1, loc:c, x:CITY[c].x, px:CITY[c].x, dest:null, job:'farm', next:null, hp:4, tr:0, bow:i%2===1, until:'say'});
-  }
-  for(let i=0;i<2;i++) S.ppl.push({id:id++, home:'tan', k:i+1, pro:1, loc:'tan', x:1040, px:1040, dest:null, job:'army', next:null, hp:4, tr:1, bow:i===1, until:'say'});
-  say(S, 'A fair flood. The temple at Memphis needs '+NEED+' blocks of stone and you have 8. Everybody is at home, looking at the water.');
-  return S;
-}
-function say(S,t,bad){S.log.unshift({m:S.m,t,bad:!!bad}); if(S.log.length>40) S.log.pop();}
-const years = {orders:newYear('orders'), full:newYear('full')};
-let mode = 'orders', S = years.orders, sel = new Set(), place = null, order = {what:'build', n:2, from:'near', to:'ele', until:'planting'}, own = false, busy = false, clock = Date.now();
-
-const men = l => l.reduce((a,p)=>a+p.hp*25,0);
-const at = (S,c,j) => S.ppl.filter(p=>p.loc===c && (!j||p.job===j));
-const hname = p => p.pro ? "Yuput's "+(p.k===1?'spears':'bows') : CITY[p.home].n+(CITY[p.home].pop>1?', '+['1st','2nd','3rd'][p.k-1]+' hundred':' hundred');
-const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
-const mood = v => v>=72?'Glad':v>=52?'Settled':v>=38?'Uneasy':v>=22?'Bitter':'Close to revolt';
-// Every change carries its reason, because people remember why.
-function feel(S,c,d,why){
-  S.folk[c]=clamp(S.folk[c]+d,0,100); if(!why)return;
-  const L=S.why[c]??=[], w=L.find(q=>q.t===why); w?w.d+=d:L.push({t:why,d});
-}
-
-// How many months a journey takes if they leave now.
-function months(x0,x1,m){
-  let x=x0,k=0;
-  while(Math.abs(x-x1)>.5 && k<14){
-    const s=SEASON[season(Math.min(11,m+k))], v=x1<x?s.south:s.north;
-    x += Math.sign(x1-x)*Math.min(v,Math.abs(x1-x)); k++;
-  }
-  return k;
-}
-
-function send(S,list,to,job,until){
-  for(const p of list){
-    if(job==='army' && p.job!=='army' && p.next!=='army') feel(S,p.home,-4,'You called our people up to fight.');
-    p.until = until||'say';
-    if(p.loc===to){p.job=job; p.dest=null; p.next=null;}
-    else {p.dest=to; p.next=job; p.loc=null; p.job = job==='army'||p.job==='army'&&p.pro ? 'army' : p.job==='army'&&job!=='farm' ? job : p.job; if(job==='farm'&&!p.pro) p.job='farm';}
-  }
-}
-
-/* ---------- One month ---------- */
-// Returns true when something happened that the player should stop for.
-function step(S){
-  const m=S.m, sea=season(m), T=SEASON[sea]; let stop=false;
-  S.ppl.forEach(p=>p.px=p.x);
-  let cut=0, set=0, eat=0;
-  for(const p of S.ppl){
-    const w=p.hp/4, home=p.loc===p.home;
-    eat += w*(home&&p.job==='farm' ? .25 : .5);
-    if(p.loc && p.job==='army') p.tr=Math.min(1,p.tr+.12);
-    if(p.loc==='ele' && p.job==='quarry' && !S.held.ele) cut += w*(sea===0?1.6:.8);
-    if(p.loc==='mem' && p.job==='build') set += w*(sea===0?1.2:.8);
-    if(home && p.job==='farm' && !S.held[p.home]){
-      p.work=(p.work||0)+(sea===1?1:sea===2?10:0); // months planted, plus 10 for each month of harvest
-      if(sea===1) S.crop[p.home]+=w;
-      if(sea===2){const g=Math.min(S.crop[p.home],1.5*w); S.crop[p.home]-=g; S.grain+=g*1.1;}
-    } else if(sea>0 && !p.pro) feel(S,p.home,-1.5,sea===1?'You kept our people away from the planting.':'You kept our people away from the harvest.');
-  }
-  S.stone+=cut; S.cut+=cut;
-  if(S.built<NEED){
-    const put=Math.min(set,S.stone,NEED-S.built); S.stone-=put; S.built+=put;
-    if(S.built>=NEED-.01){S.built=NEED; stop=true; say(S,'The temple at Memphis is finished, with your name on it. The builders are asking what to do.'); ORDER.forEach(c=>feel(S,c,3,'The temple is finished.'));
-      S.ppl.filter(p=>p.until==='done'&&(p.job==='build'||p.job==='quarry'||p.next==='build'||p.next==='quarry')).forEach(p=>send(S,[p],p.home,'farm'));}
-    else if(set>.1 && put<set*.5) say(S,'The builders ran out of stone and sat down in the shade.');
-  }
-  S.grain-=eat;
-  if(S.grain<0){S.grain=0; ORDER.forEach(c=>feel(S,c,-6,'We went hungry.')); hurt(S,S.ppl,2); say(S,'There is no bread. Fifty people died, mostly the old ones.',1); stop=true;}
-
-  // Travel
-  for(const p of S.ppl) if(p.dest){
-    const X=CITY[p.dest].x, v=X<p.x?T.south:T.north, to=p.x+Math.sign(X-p.x)*Math.min(v,Math.abs(X-p.x)), K=S.kush;
-    if(p.next==='army' && K.loc && X<p.x && to<=K.x && p.x>=K.x){p.x=K.x; p.loc=K.loc; p.dest=null; p.job='army'; p.next=null; p.fresh=1; continue;}
-    p.x=to; p.fresh=0;
-    if(Math.abs(to-X)<.5){
-      p.loc=p.dest; p.dest=null; p.job=p.next; p.next=null; p.fresh=p.job==='army'?1:0;
-      if(p.loc===p.home && p.job==='farm' && !p.pro) feel(S,p.home,4,'Our people came home alive.');
-      if(p.job==='army'&&p.loc!=='tan') stop=true;
-    }
-  }
-  S.m++;
-
-  // "Be home in time for planting": they leave when they have to.
-  for(const p of S.ppl) if((p.until==='planting'||p.until==='harvest') && !p.pro && (p.loc||p.dest) && p.dest!==p.home && !(p.loc===p.home&&p.job==='farm')){
-    const t=p.until==='planting'?4:8;
-    if(S.m+months(p.x,CITY[p.home].x,S.m)>=t) send(S,[p],p.home,'farm');
-  }
-
-  // Kush
-  const K=S.kush;
-  if(S.m===1){stop=true; say(S,'Yuput: Kush is gathering 500 men above the rapids. They will be at Elephantine by the second month of planting.',1);}
-  if(K.st==='camp' && S.m===4){K.x=125; K.st='march'; say(S,'The men of Kush have broken camp.',1);}
-  else if(K.st==='march' && S.m===5){arrive(S,'ele'); stop=true;}
-  else if(K.st==='hold' && S.m>=K.next){const n=ORDER[ORDER.indexOf(K.loc)+1]; if(n&&n!=='mem'){arrive(S,n); stop=true;}}
-  if(S.m%4===0 && S.m<12){stop=true; if(S.m===4) say(S,'The water is going down. It is time to plant.'); if(S.m===8) say(S,'Harvest. Everyone knows you are rich.');}
-  if(S.m>=12){S.over=true; stop=true;}
-  return stop;
-}
-function arrive(S,c){
-  const K=S.kush; K.loc=c; K.x=CITY[c].x; K.st='hold'; K.next=S.m+2;
-  if(!at(S,c,'army').length) take(S,c);
-}
-function take(S,c){
-  if(S.held[c]) return;
-  S.held[c]=1; S.crop[c]=0; feel(S,c,-25,'You let Kush take our city.');
-  for(const d of ORDER) if(CITY[d].reg==='south') feel(S,d,-5,'Kush is in the south, and we are next.');
-  const near=S.ppl.some(p=>p.next==='army'&&p.dest);
-  if(near) S.late++;
-  say(S,'Kush has taken '+CITY[c].n+'.'+(near?' Your army is still on the river.':' Nobody was there to stop them.'),1);
-}
-const battleDue = S => S.kush.loc && S.kush.hp>0 && at(S,S.kush.loc,'army').length>0;
-
-// Takes n lots of 25 people, spread at random.
-function hurt(S,list,n){
-  for(let i=0;i<n;i++){
-    const l=list.filter(p=>p.hp>0); if(!l.length) return;
-    const p=l[Math.floor(Math.random()*l.length)]; p.hp--; S.lost+=25; feel(S,p.home,-3.5,'Our people died.');
-  }
-  bury(S);
-}
-function bury(S){S.ppl.forEach(p=>{if(p.hp<=0&&!p.pro)S.ruins.push({home:p.home,k:p.k});}); S.ppl=S.ppl.filter(p=>p.hp>0); for(const i of [...sel]) if(!S.ppl.some(p=>p.id===i)) sel.delete(i);}
-function warOver(S,won){
-  const K=S.kush, c=K.loc, A=at(S,c,'army');
-  if(won){
-    K.st='gone'; K.loc=null; K.x=KUSH_X; S.held={};
-    say(S,'You beat Kush at '+CITY[c].n+'. They have gone home over the rapids. The army is standing about, waiting to be told what to do.');
-    ORDER.forEach(d=>feel(S,d,4,'You beat Kush.')); S.won=1;
-  } else {
-    const back=ORDER[Math.min(ORDER.length-1,ORDER.indexOf(c)+1)];
-    A.forEach(p=>{p.loc=back; p.x=CITY[back].x;}); K.next=S.m+2; S.fled++;
-    take(S,c); say(S,A.length?'What is left of the army is at '+CITY[back].n+'.':'Nobody came back.',1);
-    if(K.hp<=0){K.st='gone';K.loc=null;K.x=KUSH_X;S.held={};}
-  }
-}
-
-/* ---------- Drawing the map ---------- */
-const $=i=>document.getElementById(i), svg=$('map');
-const FIG={ // small figures in the manner of a tomb wall, facing right
-  farm:'<path d="M8-16 15-3M15-3l-7 1" stroke="#5a3a1a" stroke-width="2" fill="none"/>',
-  build:'<path d="M5-14h9v7H5z" fill="#c9bfa8" stroke="#2b1d10" stroke-width=".8"/>',
-  quarry:'<path d="M5-9 13-16M10-18l5 4" stroke="#4a3420" stroke-width="2.2" fill="none"/>',
-  army:'<path d="M9 2V-25" stroke="#4a3420" stroke-width="1.6"/><path d="M9-30l2.4 6H6.6z" fill="#8a8f92"/><path d="M1-13q0-5 4.5-5T10-13V-1H1z" fill="#f4e9cf" stroke="#2b1d10" stroke-width="1"/><path d="M3-11h2v3H3zM6-6h2.5v3H6z" fill="#7a4522"/>',
-  bow:'<path d="M8-22q8 10 0 20M8-22V-2" stroke="#4a3420" stroke-width="1.5" fill="none"/>'
-};
-function fig(k,skin,cloth){return `<g><path d="M-4 1 -3-8H3L6 1H3.500L1-5-1.500 1z" fill="${skin}"/><path d="M-4-10H4L5-3-5-4z" fill="${cloth}"/><path d="M-4.500-17H5L3.500-9H-3.500z" fill="${skin}"/><circle cy="-20.500" r="3.700" fill="${skin}"/><path d="M-4.500-16v-5q0-4 4.500-4 3.500 0 4 2.500L0-21v5z" fill="#1c130b"/>${FIG[k]}</g>`;}
-const zig=(x,y,n,w)=>{let d=`M${x} ${y}`;for(let i=0;i<n;i++)d+=`l${w} ${i%2?w*.6:-w*.6}`;return d;};
-const path=(off=0,a=100,b=1105)=>{let d='';for(let x=a;x<=b;x+=12)d+=(d?'L':'M')+x+' '+(riverY(x)+off).toFixed(1);return d;};
-const palm=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2 0Q1-14 0-28H3Q4-12 3 0z" fill="#7a5228"/>${[-70,-35,0,35,70].map(a=>`<path d="M1-28q-5-11 0-19 6 8 0 19" fill="#3f7a45" transform="rotate(${a} 1 -28)"/>`).join('')}</g>`;
-const pyr=(x,y,s)=>`<path d="M${x} ${y-s}L${x+s*.95} ${y}H${x-s*.95}z" fill="#ecd3a0"/><path d="M${x} ${y-s}L${x+s*.95} ${y}H${x+s*.3}z" fill="#b98b4f"/>`;
-const cliff=(x,y,w)=>`<path d="M${x} ${y}l${w*.08}-26 ${w*.2}-5 ${w*.07} 10 ${w*.25}-13 ${w*.2} 4 ${w*.1}-6 ${w*.1} 36z" fill="#c4915a"/><path d="M${x} ${y}l${w*.08}-14 ${w*.84} 0 ${w*.08} 14z" fill="#a87443"/>`;
-function cityArt(c,C){
-  const y=riverY(C.x)+C.s*88, held=S.held[c], wall=held?'#8c6b4a':'#f0dcae';
-  return `<g transform="translate(${C.x} ${y})"><path d="M-24 8V-8h6v-6h9v6h5v-11h9v11h5v-5h8v5h6V8z" fill="${wall}" stroke="#6b4a26" stroke-width="1.300"/><path d="M-3.500 8v-9h7v9z" fill="#5a3a1a"/><path d="M-24-1H24" stroke="${held?'#3a2414':'#a3341c'}" stroke-width="2.500"/>${held?'<path d="M14-14v-24" stroke="#2b1d10" stroke-width="2"/><path d="M15-38h16l-5 6 5 6H15z" fill="#2b1d10"/>':''}</g>`;
-}
-// One house for every hundred: a hut, then a farmhouse, then a garden. Shut when they are away, a ruin when they are dead.
-function house(x,y,p){
-  if(!p) return `<g transform="translate(${x} ${y})"><path d="M-11 8V-2l4 2 3-5 5 6 3-3 6 1V8z" fill="#8c6b4a" stroke="#5a3a1a"/></g>`;
-  const lvl=(p.work||0)%10>=3||p.work>=10?(p.work>=20?2:1):0, home=p.loc===p.home, sh=home?'#2b1d10':'#6b4a26';
-  return `<g transform="translate(${x} ${y})"${home?'':' opacity=".62"'}>${lvl===2?`<g transform="translate(11 8) scale(.5)">${palm(0,0)}</g>`:''}${lvl?`<path d="M-12 8V-7H10V8z" fill="${home?'#fbf0d2':'#c9ae7c'}" stroke="#5a3a1a"/><path d="M-13-7H11" stroke="#a3341c" stroke-width="2.500"/><path d="M-9-8v-6h8v6z" fill="${home?'#fbf0d2':'#c9ae7c'}" stroke="#5a3a1a"/><path d="M2 8V0h5v8z" fill="${sh}"/>${home?'<path d="M-8-3h5v4h-5z" fill="#e3a42b" stroke="#5a3a1a" stroke-width=".7"/>':'<path d="M1 1l7 6M8 1 1 7" stroke="#2b1d10"/>'}`:`<path d="M-9 8Q-10-6 0-8 10-6 9 8z" fill="#b8994f" stroke="#5a3a1a"/><path d="M-2.500 8V0h5v8z" fill="${sh}"/>`}</g>`;
-}
-const silo=(x,y)=>`<path d="M${x-8} ${y}v-9q0-11 8-13 8 2 8 13v9z" fill="#fbf0d2" stroke="#5a3a1a"/><path d="M${x-2.5} ${y-12}h5v4h-5z" fill="#e3a42b" stroke="#5a3a1a" stroke-width=".7"/>`;
-let vb={y:0,h:600};
-function drawLand(){
-  const r=svg.getBoundingClientRect(), h=clamp(1200*r.height/Math.max(1,r.width),560,1150); vb={y:300-h/2,h};
-  svg.setAttribute('viewBox',`0 ${vb.y} 1200 ${h}`);
-  const sea=season(Math.min(11,S.m)), T=vb.y, B=vb.y+h;
-  const band=['#3a8f88','#54381f','#dba92c'][sea], bw=[96,96,96][sea], edge=['#2f7f7a','#3f7a45','#b98312'][sea];
-  let o=`<defs><pattern id="wv" width="24" height="13" patternUnits="userSpaceOnUse"><path d="M0 9 6 4 12 9 18 4 24 9" fill="none" stroke="#bfe0d4" stroke-width="1.500" opacity=".75"/></pattern></defs>
-  <rect x="-600" y="${T-50}" width="2400" height="${h+100}" fill="#deb573"/>
-  <path d="M0 ${T-9}H1200V${T+h*.13}Q1000 ${T+h*.07} 760 ${T+h*.14}T300 ${T+h*.1}T0 ${T+h*.15}z" fill="#e9c98d"/>
-  <path d="M0 ${B+9}H1200V${B-h*.1}Q960 ${B-h*.17} 700 ${B-h*.09}T250 ${B-h*.13}T0 ${B-h*.08}z" fill="#cf9d5c"/>`;
-  if(h>720) o+=cliff(330,T+h*.18,230)+cliff(80,T+h*.21,150)+cliff(520,B-h*.13,280)+cliff(240,B-h*.17,170)+pyr(905,T+h*.2+30,60)+pyr(985,T+h*.2+24,46)+pyr(1045,T+h*.2+24,30)+
-    `<text x="640" y="${T+h*.13}" font-size="19" font-style="italic" fill="#8a6233">The western desert</text><text x="860" y="${B-h*.13}" font-size="19" font-style="italic" fill="#7a5228">The eastern desert</text>`;
-  // sea and Delta
-  const arms=[-74,74].map(k=>`M900 ${riverY(900)}Q980 ${riverY(960)+k*.35} 1112 ${riverY(1090)+k}`);
-  o+=`<path d="M880 ${riverY(880)}L1108 ${riverY(1090)-104}Q1100 ${riverY(1090)} 1110 ${riverY(1090)+104}z" fill="${band}" stroke="${edge}" stroke-width="5" stroke-linejoin="round"/>`;
-  o+=`<path d="${path(0,150)}" fill="none" stroke="${edge}" stroke-width="${bw+7}" stroke-linecap="round"/><path d="${path(0,150)}" fill="none" stroke="${band}" stroke-width="${bw}" stroke-linecap="round"/>`;
-  if(sea===0) o+=`<path d="${path(0,150)}" fill="none" stroke="url(#wv)" stroke-width="${bw}" opacity=".55"/>`;
-  else for(let x=175;x<1085;x+=15) for(const k of [-38,-29,29,38]) o+= sea===1 ? `<path d="M${x} ${riverY(x)+k}v-6m-3 1 3 4 3-4" stroke="#7fae55" stroke-width="1.600" fill="none"/>` : `<path d="M${x} ${riverY(x)+k+2}v-9" stroke="#8a5f0c" stroke-width="1.700"/><path d="M${x} ${riverY(x)+k-10}l2.500 5h-5z" fill="#f3d676"/>`;
-  for(const d of [path(0,-20),...arms]) o+=`<path d="${d}" fill="none" stroke="#2b6f6b" stroke-width="${d[2]==='0'?20:44}"/><path d="${d}" fill="none" stroke="#3d9089" stroke-width="${d[2]==='0'?16:39}"/><path d="${d}" fill="none" stroke="url(#wv)" stroke-width="${d[2]==='0'?14:37}"/>`;
-  o+=`<path d="M1130 ${T-9}Q1088 ${riverY(1090)-90} 1112 ${riverY(1090)}T1120 ${B+9}H1300V${T-9}z" fill="#2f7f7a"/><path d="M1130 ${T-9}Q1088 ${riverY(1090)-90} 1112 ${riverY(1090)}T1120 ${B+9}H1300V${T-9}z" fill="url(#wv)"/>`;
-  // rapids
-  for(const [x,k] of [[132,-9],[142,6],[126,8],[151,-6]]) o+=`<ellipse cx="${x}" cy="${riverY(x)+k}" rx="6" ry="4" fill="#5a4636"/>`;
-  o+=`<text x="${KUSH_X}" y="${riverY(60)+62}" text-anchor="middle" font-size="18" font-weight="700" fill="#5a2414">Kush</text>`;
-  [[237,-122],[337,112],[400,-112],[538,130],[655,108],[765,82],[850,118],[540,-88],[920,-120]].forEach(([x,k],i)=>o+=palm(x,riverY(x)+k+(k>0?26:0),.8+i%3*.1));
-  // temple and quarry
-  const ty=riverY(765)-176, f=S.built/NEED;
-  o+=`<g transform="translate(806 ${ty})"><path d="M-46 30H46" stroke="#7a5228" stroke-width="4"/>${Array.from({length:8},(_,i)=>`<rect x="${-42+i*10.8}" y="${30-Math.max(2,38*clamp(f*8-i,0,1))}" width="7.500" height="${Math.max(2,38*clamp(f*8-i,0,1))}" fill="#f4e4bd" stroke="#7a5228"/>`).join('')}${f>=1?'<path d="M-46-9H46V-17H-46z" fill="#203a7c" stroke="#7a5228"/>':''}<text y="46" text-anchor="middle" font-size="15" fill="#5a3a1a">Temple, ${Math.round(f*100)}%</text></g>`;
-  o+=`<g transform="translate(96 ${riverY(150)+122})"><path d="M-34 14l8-32 18-8 14 6 12 34z" fill="#a8604a" stroke="#6b3524"/><path d="M-16 14V-8H2v22z" fill="#d08a70"/>${Array.from({length:Math.min(6,Math.floor(S.cut/4+.01))},(_,i)=>`<path d="M${22+i*13} 14V${-8+i*3}h13V14z" fill="${i%2?'#d99a80':'#c67c62'}" stroke="#6b3524"/>`).join('')}<text y="31" text-anchor="middle" font-size="15" fill="#5a3a1a">Quarry</text></g>`;
-  for(const c of ORDER){const C=CITY[c], y=riverY(C.x)+C.s*88, spots=[-40,40,-64]; for(let k=1;k<=C.pop;k++) o+=house(C.x+spots[k-1],y,S.ppl.find(p=>p.home===c&&!p.pro&&p.k===k));}
-  for(let i=0,n=Math.min(12,Math.floor(S.grain/10));i<n;i++) o+=silo(958+(i%6)*19+(i>5?9:0),riverY(1040)+88+(i>5?84:62));
-  for(const c of ORDER){const C=CITY[c], y=riverY(C.x)+C.s*88;
-    o+=`<g class="pl" data-c="${c}" tabindex="0" role="button" aria-label="${C.n}"><rect x="${C.x-46}" y="${y-(C.s>0?30:46)}" width="92" height="78" fill="#fff" opacity="0"/>${place===c?`<ellipse cx="${C.x}" cy="${y+4}" rx="40" ry="24" fill="none" stroke="#a3341c" stroke-width="3"/>`:''}${cityArt(c,C)}<text x="${C.x}" y="${y+(C.s>0?26:-20)}" text-anchor="middle" font-size="16.500" font-weight="700" fill="#2b1d10" stroke="#f1e0b6" stroke-width="4" paint-order="stroke">${C.n}</text></g>`;}
-  o+='<g id="tokens"></g>';
-  svg.innerHTML=o;
-}
-// People standing or sailing. Groups in one mode, every hundred in the other.
-function tokens(f=1){
-  const g=$('tokens'); if(!g) return; let o=''; const seen={}, items=[];
-  if(S.mode==='orders'){
-    const cl={};
-    for(const p of S.ppl){const k=p.loc?p.loc+p.job:Math.round(p.x)+p.dest+p.next; (cl[k]??=[]).push(p);}
-    Object.values(cl).forEach(l=>items.push(l));
-  } else S.ppl.forEach(p=>items.push([p]));
-  items.sort((a,b)=>a[0].job<b[0].job?-1:1);
-  for(const l of items){
-    const p=l[0], x=p.px+(p.x-p.px)*f, sail=p.loc===null||f<1&&p.px!==p.x, k=sail?'s'+Math.round(p.x):p.loc;
-    const n=seen[k]=(seen[k]??-1)+1, full=S.mode==='full', C=p.loc&&CITY[p.loc], job=p.loc?p.job:p.next||p.job;
-    const per=full?(sail?4:5):3, gap=full?19:33, col=n%per, row=Math.floor(n/per), cnt=Math.min(per,items.filter(i=>(i[0].loc===null?'s'+Math.round(i[0].x):i[0].loc)===k).length-row*per);
-    const X=x+(col-(Math.max(1,cnt)-1)/2)*gap, off=sail?6-row*24:C.s*(full?50:52)+10-C.s*row*24;
-    const Y=riverY(x)+off, on=l.some(q=>sel.has(q.id));
-    const cloth=p.pro?'#203a7c':'#f7efda', big=full?1:1.25;
-    o+=`<g class="tk" data-i="${l.map(q=>q.id)}" transform="translate(${X.toFixed(1)} ${Y.toFixed(1)})">`+
-      (sail?`<path d="M${-17*big} 0Q0 ${9*big} ${19*big}-7q-3 14-12 15H${-8*big}q-8-1-${10*big}-8z" fill="#c98a2e" stroke="#4a2c10"/>`:'')+
-      (on?'<circle cy="-11" r="17" fill="#fff3d8" stroke="#a3341c" stroke-width="3"/>':'')+
-      `<g transform="scale(${big*(full?.92:1)})">${fig(job==='army'&&p.bow&&full?'bow':job,'#9c4f2c',cloth)}</g>`+
-      (full?[0,1,2,3].slice(0,p.hp<4?4:0).map(i=>`<rect x="${-8+i*4}" y="3" width="3" height="3" fill="${i<p.hp?'#2f7f7a':'#8b2a15'}"/>`).join('')
-        :`<g transform="translate(${sail?15:12} -27)"><rect x="-11" y="-9" width="34" height="18" rx="9" fill="${job==='army'?'#a3341c':'#203a7c'}"/><text x="6" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff3d8">${men(l)}</text></g>`)+
-      `<rect x="${full?-9:-15}" y="-30" width="${full?18:30}" height="36" fill="#fff" opacity="0"/></g>`;
-  }
-  const K=S.kush;
-  if(K.st!=='gone'){
-    const kx0=K.px??K.x, kx=kx0+(K.x-kx0)*f, y=K.loc?riverY(kx)-CITY[K.loc].s*46+8:riverY(kx)-26;
-    for(let i=0;i<Math.min(5,Math.ceil(K.hp/4));i++) o+=`<g transform="translate(${kx-32+i*16} ${y})">${fig(i%2?'bow':'army','#3d2214','#c9862b')}</g>`;
-    o+=`<g transform="translate(${kx} ${y-40})"><rect x="-22" y="-10" width="44" height="20" rx="10" fill="#1c130b"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff3d8">${K.hp*25}</text></g>`;
-  }
-  g.innerHTML=o;
-}
-
-/* ---------- Panels ---------- */
-const opt=(v,t,cur,dis)=>`<option value="${v}"${v===cur?' selected':''}${dis?' disabled':''}>${t}</option>`;
-const free=(S,p)=>p.loc===p.home&&p.job==='farm'&&!S.held[p.home];
-function sources(){
-  const L=[], F=S.ppl.filter(p=>free(S,p)), add=(v,t,l)=>{if(l.length)L.push({v,t,l});};
-  add('near','Whoever is nearest',F); add('all','Every city, evenly',F);
-  for(const r in REGION) add(r,REGION[r][0].toUpperCase()+REGION[r].slice(1),F.filter(p=>CITY[p.home].reg===r));
-  if(place) add('c:'+place,'Only '+CITY[place].n,F.filter(p=>p.home===place));
-  const g={};
-  for(const p of S.ppl) if(!free(S,p)&&!(p.loc===p.home&&p.job==='farm')){const k=p.pro&&p.loc==='tan'?'y':p.loc?'g:'+p.loc+':'+p.job:'t:'+p.dest+':'+p.next; (g[k]??=[]).push(p);}
-  for(const k in g){const [a,c,j]=k.split(':'); add(k, a==='y'?"Yuput's soldiers, at Tanis":JOBN[j]+(a==='g'?' at ':' sailing to ')+CITY[c].n, g[k]);}
-  return L;
-}
-function pick(src,n){ // even spread: always take from the city with most people still at home
-  if(!src) return []; const l=[...src.l], out=[];
-  if(src.v==='near'){const X=CITY[target()[0]||'mem'].x; return l.sort((a,b)=>Math.abs(a.x-X)-Math.abs(b.x-X)).slice(0,n);}
-  while(out.length<n&&l.length){
-    const left={}; l.forEach(p=>left[p.home]=(left[p.home]||0)+1);
-    l.sort((a,b)=>left[b.home]-left[a.home]||a.x-b.x); out.push(l.shift());
-  }
-  return out;
-}
-const target=()=>order.what==='build'?['mem','build']:order.what==='quarry'?['ele','quarry']:order.what==='army'?[order.to,'army']:[null,'farm'];
-const eta=(l,to)=>{const k=l.map(p=>months(p.x,CITY[to||p.home].x,S.m)); return k.length?[Math.min(...k),Math.max(...k)]:[0,0];};
-const etaText=([a,b])=>b===0?'They start at once.':(a?'They arrive in ':'Some are there already. The rest arrive in ')+(a===b||!a?'':a+' to ')+b+(b===1?' month':' months')+', by the '+monthName(S.m+b)+'.';
-function costText(l){
-  const h={}; l.filter(p=>free(S,p)).forEach(p=>h[p.home]=(h[p.home]||0)+1);
-  const t=Object.keys(h).filter(c=>h[c]>=S.ppl.filter(p=>p.home===c&&!p.pro).length).map(c=>CITY[c].n);
-  return t.length&&order.what!=='home'?' That leaves nobody to farm at '+t.join(', ').replace(/, ([^,]*)$/,' or $1')+'.':'';
-}
-function drawPanel(){
-  const P=$('panel');
-  if(S.over){P.innerHTML='<h2>The year is over</h2><p>See how it went, then try it again with different orders.</p><div class="row"><button class="go" id="b-report">See the year</button><button id="b-again">Play it again</button></div>'; $('b-report').onclick=report; $('b-again').onclick=()=>reset(); return;}
-  let o='';
-  if(place){const c=CITY[place], l=S.ppl.filter(p=>p.home===place), here=at(S,place);
-    o+=`<div class="say" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3>${c.n}</h3><span>${S.held[place]?'Held by Kush':mood(S.folk[place])}</span></div><div class="bar" style="margin:6px 0"><i class="${S.folk[place]<38?'lo':''}" style="width:${S.folk[place]}%"></i></div><small>${men(l)} people are from here, ${men(l.filter(p=>p.loc===place))} of them at home. ${['farm','build','quarry','army'].filter(j=>here.some(p=>p.job===j)).map(j=>men(here.filter(p=>p.job===j))+' '+JOB[j]).join(', ')}.</small>${(S.why[place]||[]).length?`<p style="font-size:15px"><b>What they remember</b><br>${[...S.why[place]].sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,3).map(w=>w.t).join('<br>')}</p>`:''}</div>`;}
-  P.innerHTML=o+(S.mode==='orders'?ordersPanel():fullPanel());
-  S.mode==='orders'?wireOrders():wireFull();
-}
-/* Every adviser wants something. A plan is a list of [how many hundreds, what, from, where, until]. */
-const idle=()=>S.ppl.some(p=>!p.pro&&!(p.dest===p.home)&&(p.job==='army'&&S.kush.st==='gone'||(p.job==='build'||p.job==='quarry')&&S.built>=NEED));
-const armed=()=>S.ppl.filter(p=>p.job==='army'||p.next==='army');
-function plans(){
-  const flood=S.m<4, war=S.m>=1&&S.kush.st!=='gone', done=S.built>=NEED, more=Math.max(0,6-armed().filter(p=>!p.pro||p.loc!=='tan').length), front=S.kush.loc||'ele';
-  const works=n=>done?[]:[[n,'build','near','mem',flood?'planting':'say'],[n-1,'quarry','near','ele',flood?'planting':'say']];
-  return [
-    {who:'Nakhtmin',r:'Governor of the middle lands',t:flood?'Leave them at home, great lord. They have roofs to mend. So have I.':'The fields, great lord. Everybody. You cannot eat a temple.',o:[[99,'home']]},
-    {who:'Padiamun',r:'High priest of Amun',t:done?'The temple is lovely. Keep some people there, to look after it.':flood?'Build. The river gives us a whole season with nothing to do, and the god did not do that by accident.':'Build. Somebody will bring the harvest in. Somebody always does.',o:done?[[2,'build','near','mem','say']]:works(flood?5:4)},
-    {who:'Yuput',r:'Your commander',t:war?(S.kush.loc?'They are in our house, my king. Give me men, and give them to me today.':'Kush can count the days until planting as well as we can. Give me men now, before the river gets slow.'):S.kush.st==='gone'?'Keep some men in the south. Kush went home. Kush knows the way back.':'Give them to me for the season. They will complain, but they will do it in rows.',o:[[2,'army','y',front,'done'],[war?Math.max(more-2,2):2,'army','near',front,war?'done':'planting']]},
-    {who:'Khaemope',r:'Your vizier',t:idle()?'There are people standing about who have finished what you asked. Send them home before they notice.':war?'Send Yuput with his own men and four hundred more. Everyone else goes on as they are.':flood&&!done?'Build while the water is up, and have them all home for planting. Nobody will be pleased, but nobody will be angry.':'Leave everybody where they are. I have only just finished counting them.',
-      o:idle()?[[99,'idle']]:war?[[2,'army','y',front,'done'],[Math.max(0,more-2),'army','near',front,'done']]:flood&&!done&&S.m===0?works(4):[]}
-  ];
-}
-function people([n,what,from]){
-  if(what==='home')return S.ppl.filter(p=>!p.pro&&p.dest!==p.home&&!(p.loc===p.home&&p.job==='farm'));
-  if(what==='idle')return S.ppl.filter(p=>!p.pro&&p.dest!==p.home&&(p.job==='army'&&S.kush.st==='gone'||(p.job==='build'||p.job==='quarry')&&S.built>=NEED));
-  if(from==='y')return S.ppl.filter(p=>p.pro&&p.loc==='tan');
-  const old=order.what; order.what=what; const l=pick({v:'near',l:S.ppl.filter(p=>free(S,p))},n); order.what=old; return l;
-}
-const planText=o=>o.map(q=>[q,q[1]==='army'||q[1]==='build'||q[1]==='quarry'?Math.min(q[0],people(q).length)*100:men(people(q))]).filter(([,n])=>n).map(([q,n])=>n+' '+({build:'build at Memphis',quarry:'cut stone',home:'go home',idle:'go home'}[q[1]]||(q[2]==='y'?'of his own men':'more')+' go to '+CITY[q[3]].n)).join(', ')||'Everyone stays as they are';
-function follow(i){
-  const P=plans()[i]; let n=0;
-  for(const q of P.o){
-    if(q[1]==='quarry'&&S.held.ele)continue; const l=people(q); n+=l.length; l.forEach(p=>p.px=p.x);
-    if(q[1]==='home'||q[1]==='idle')l.forEach(p=>send(S,[p],p.home,'farm')); else send(S,l,q[3],q[1],q[4]);
-  }
-  S.orders++; S.heard=S.m; say(S,'You listened to '+P.who+'. '+(n?'':'Nobody moved.')); if(checkBattle())return; draw();
-}
-const rating=x=>clamp(Math.round(x/1.9),1,5);
-function advisersPanel(){
-  const A=S.kush.loc?at(S,S.kush.loc,'army'):armed();
-  return (S.heard===S.m?'<p class="say">The order has gone out. Play the season, or listen to somebody else.</p>':'')+
-  `<h2>Who do you listen to?</h2>${S.m>=1&&S.kush.st!=='gone'?`<p>We are a ${rating(power(A,S.lead))}. Yuput makes Kush a ${rating(foePower(S.kush))}.</p>`:''}<div id="adv">${plans().map((p,i)=>`<button data-i="${i}"><b>${p.who}</b> <small>${p.r}</small><span>${p.t}</span><small class="do">${planText(p.o)}.</small></button>`).join('')}</div><button id="o-own" style="width:100%">Give my own order</button>`;
-}
-function ordersPanel(){
-  if(!own) return advisersPanel();
-  const src=sources(); let s=src.find(q=>q.v===order.from)||src[0]; if(s) order.from=s.v;
-  const max=s?s.l.length:0; order.n=clamp(order.n,max?1:0,max);
-  const l=pick(s,order.n), [to]=target(), blocked=order.what==='quarry'&&S.held.ele, built=order.what==='build'&&S.built>=NEED;
-  return `<div class="row" style="justify-content:space-between"><h2>Your own order</h2><button id="o-adv">Back to advisers</button></div>
-  <div class="f" style="margin-top:8px"><div class="row eq" id="o-what">${[['build','Build'],['quarry','Cut stone'],['army','Send soldiers'],['home','Send home']].map(([k,t])=>`<button data-k="${k}" class="${order.what===k?'on':''}" style="padding:6px 4px">${t}</button>`).join('')}</div></div>
-  <div class="f"><label for="o-from">From</label><select id="o-from">${src.map(q=>opt(q.v,q.t+' ('+men(q.l)+')',order.from)).join('')}</select></div>
-  <div class="f"><span>How many people</span><div class="row"><button id="o-less" aria-label="Fewer">−</button><span class="num">${men(l)}</span><button id="o-more" aria-label="More">+</button><button id="o-all">All</button></div></div>
-  ${order.what==='army'?`<div class="f"><label for="o-to">To guard</label><select id="o-to">${ORDER.map(c=>opt(c,CITY[c].n+(S.held[c]?' (held by Kush)':''),order.to)).join('')}</select></div><div class="f"><label for="o-lead">Led by</label><select id="o-lead">${opt('yuput','Yuput, your commander',S.lead)}${opt('you','You',S.lead)}${opt('child','Your eldest child',S.lead)}</select><small>${{yuput:'Knows the work. Every win makes the soldiers more his.',you:'The men fight harder. You may be hurt, and nobody hears the court.',child:'Green, so the men fight a little worse. They will remember it if it goes well.'}[S.lead]}</small></div>`:''}
-  ${order.what!=='home'?`<div class="f"><label for="o-until">Until</label><select id="o-until">${opt('planting','They must be home for planting',order.until,S.m>=4)}${opt('harvest','They must be home for harvest',order.until,S.m>=8)}${opt('done',order.what==='army'?'Kush is beaten':'The temple is finished',order.until)}${opt('say','I call them back',order.until)}</select></div>`:''}
-  <p class="say">${blocked?'Kush holds the quarry.':built?'The temple is finished.':l.length?etaText(eta(l,to))+costText(l)+(order.what==='army'?` That makes us a ${rating(power([...new Set([...armed(),...l])],S.lead))} out of 5.${S.m>=1&&S.kush.st!=='gone'?' Yuput makes Kush a '+rating(foePower(S.kush))+'.':''}`:''):'Nobody is free to go.'}</p>
-  <button class="go" id="o-go" style="width:100%"${!l.length||blocked||built?' disabled':''}>Send them</button>`;
-}
-function wireOrders(){
-  const re=()=>drawPanel();
-  if(!own){$('adv').onclick=e=>{const b=e.target.closest('button'); if(b&&!busy)follow(+b.dataset.i);}; $('o-own').onclick=()=>{own=true;re();}; return;}
-  $('o-adv').onclick=()=>{own=false;re();};
-  $('o-what').onclick=e=>{const b=e.target.closest('button'); if(!b)return; order.what=b.dataset.k; if(order.what==='army'){if(order.until==='planting')order.until='done'; if(sources().some(q=>q.v==='y')){order.from='y';order.n=99;}} else if(order.from==='y'){order.from='near';order.n=2;} if(order.what==='home'){const q=sources().find(x=>/^[gt]:/.test(x.v)); if(q){order.from=q.v;order.n=q.l.length;}} re();};
-  $('o-from').onchange=e=>{order.from=e.target.value; if(/^[gty]/.test(order.from)) order.n=99; re();};
-  $('o-less').onclick=()=>{order.n--;re();}; $('o-more').onclick=()=>{order.n++;re();}; $('o-all').onclick=()=>{order.n=99;re();};
-  if($('o-to')){$('o-to').onchange=e=>{order.to=e.target.value;re();}; $('o-lead').onchange=e=>{S.lead=e.target.value;re();};}
-  if($('o-until')){if(S.m>=4&&order.until==='planting'||S.m>=8&&order.until==='harvest')order.until='done'; $('o-until').value=order.until; $('o-until').onchange=e=>{order.until=e.target.value;};}
-  $('o-go').onclick=()=>{
-    const l=pick(sources().find(q=>q.v===order.from),order.n), [to,job]=target(), n=men(l), until=job==='farm'?'say':order.until;
-    if(to) send(S,l,to,job,until);
-    else l.forEach(p=>send(S,[p],p.home,p.pro?'army':'farm'));
-    S.orders++; say(S,to?`${n} people ordered to ${job==='build'?'build at Memphis':job==='quarry'?'cut stone at the quarry':'guard '+CITY[to].n}.`:`${n} people told to go home.`);
-    l.forEach(p=>p.px=p.x); order.n=2; if(checkBattle()) return; draw();
-  };
-}
-function fullPanel(){
-  const l=S.ppl.filter(p=>sel.has(p.id)); let o='';
-  if(l.length){
-    const arm=l.filter(p=>p.job==='army'||p.next==='army');
-    o+=`<h2>${l.length===1?hname(l[0]):l.length+' hundreds chosen'}</h2>`;
-    if(l.length===1){const p=l[0]; o+=`<p>${p.hp*25} people. ${p.loc?'At '+CITY[p.loc].n+', '+JOB[p.job]:'Sailing to '+CITY[p.dest].n}. ${p.job==='army'?'Drilled '+Math.round(p.tr*100)+'%. ':''}</p>`;}
-    if(place){
-      const c=CITY[place], B=[];
-      if(l.some(p=>p.home===place&&!p.pro)) B.push(['farm','Go home and farm']);
-      if(place==='mem'&&S.built<NEED) B.push(['build','Build the temple']);
-      if(place==='ele'&&!S.held.ele) B.push(['quarry','Cut stone']);
-      B.push(['army',S.held[place]?'Attack Kush here':'Stand guard']);
-      o+=`<h3>At ${c.n}, they should</h3><div class="row" id="f-do" style="margin:8px 0">${B.map(([k,t])=>`<button class="go" data-k="${k}">${t}</button>`).join('')}</div><p class="say">${etaText(eta(l,place))}</p>`;
-    } else o+='<p class="say">Now tap the city where you want them.</p>';
-    o+='<div class="row" style="margin-bottom:12px"><button id="f-none">Choose nobody</button>'+(arm.length?'<button id="f-arm">Swap bows and spears</button>':'')+'</div>';
-  } else o+='<h2>Choose who moves</h2><p>Tap a hundred on the map or here, as many as you like. Then tap a city.</p>';
-  const g={}; for(const p of S.ppl)(g[p.loc||'~']??=[]).push(p);
-  o+=[...ORDER,'~'].filter(c=>g[c]).sort((a,b)=>(b===place)-(a===place)).map(c=>`<div style="margin-bottom:9px"><div class="row" style="justify-content:space-between"><h3>${c==='~'?'On the river':CITY[c].n}</h3><button class="chip" data-all="${c}">All ${g[c].length}</button></div><div class="chips" style="margin-top:4px">${g[c].map(p=>`<button class="chip ${sel.has(p.id)?'on':''}" data-p="${p.id}">${hname(p)}<br><small style="color:inherit">${p.loc?(p.job==='army'?(p.bow?'bows':'spears'):p.job==='farm'?'farming':p.job==='build'?'building':'cutting stone'):'to '+CITY[p.dest].n}${p.hp<4?', '+p.hp*25+' left':''}</small></button>`).join('')}</div></div>`).join('');
-  return o;
-}
-function wireFull(){
-  $('panel').onclick=e=>{
-    if(S.mode!=='full')return; const b=e.target.closest('button'); if(!b)return;
-    if(b.dataset.p){const i=+b.dataset.p; sel.has(i)?sel.delete(i):sel.add(i); draw();}
-    else if(b.dataset.all){const l=S.ppl.filter(p=>(p.loc||'~')===b.dataset.all), all=l.every(p=>sel.has(p.id)); l.forEach(p=>all?sel.delete(p.id):sel.add(p.id)); draw();}
-    else if(b.id==='f-none'){sel.clear(); draw();}
-    else if(b.id==='f-arm'){S.ppl.forEach(p=>{if(sel.has(p.id)&&(p.job==='army'||p.next==='army')){p.bow=!p.bow;S.orders++;}}); draw();}
-    else if(b.dataset.k){
-      const l=S.ppl.filter(p=>sel.has(p.id)&&(b.dataset.k!=='farm'||p.home===place&&!p.pro)&&(b.dataset.k==='army'||!p.pro));
-      if(!l.length){say(S,"Yuput's men do not do that sort of work."); draw(); return;}
-      send(S,l,place,b.dataset.k); S.orders+=l.length; l.forEach(p=>p.px=p.x); sel.clear(); place=null; if(checkBattle()) return; draw();
-    }
-  };
-}
-function drawTop(){
-  $('m-orders').classList.toggle('on',mode==='orders'); $('m-full').classList.toggle('on',mode==='full');
-  $('m-orders').setAttribute('aria-pressed',mode==='orders'); $('m-full').setAttribute('aria-pressed',mode==='full');
-  $('res').innerHTML=[['Grain',Math.round(S.grain)],['Stone',Math.floor(S.stone+.01)],['People',men(S.ppl)],['Under arms',men(S.ppl.filter(p=>p.job==='army'||p.next==='army'))]].map(([t,v])=>`<div><b>${v}</b>${t}</div>`).join('');
-  const m=Math.min(11,S.m), s=SEASON[season(m)];
-  $('when').textContent=S.over?'The end of the year':ORD[m%4]+' month of '+s.n.toLowerCase(); $('whatseason').textContent=S.over?'':s.t;
-  $('moons').innerHTML=Array.from({length:12},(_,i)=>`<i class="${'fph'[season(i)]} ${i<S.m?'d':''} ${i===S.m?'now':''}"></i>`).join('');
-  $('b-month').disabled=$('b-season').disabled=busy||S.over; $('b-war').hidden=S.over||S.m>=5||S.kush.st==='gone';
-  $('log').innerHTML='<h3>What has happened</h3>'+S.log.slice(0,S.mode==='orders'?5:8).map(l=>`<p class="${l.bad?'bad':''}"><small>${l.m>=12?'End of the year':ORD[l.m%4]+' month, '+SEASON[season(l.m)].n.toLowerCase()}</small><br>${l.t}</p>`).join('');
-}
-function draw(){drawTop(); drawLand(); tokens(); drawPanel();}
-svg.addEventListener('click',e=>{
-  if(busy)return; const t=e.target.closest('.tk'), c=e.target.closest('.pl');
-  if(t){
-    const ids=t.dataset.i.split(',').map(Number), p=S.ppl.find(q=>q.id===ids[0]);
-    if(S.mode==='full'){sel.has(ids[0])?sel.delete(ids[0]):sel.add(ids[0]);}
-    else {place=p.loc||place; const s=sources().find(q=>q.l.some(x=>x.id===p.id)&&!/^(near|all|south|middle|north)$/.test(q.v)); if(s){order.from=s.v; order.n=99;own=true;}}
-    draw();
-  } else if(c) choose(c.dataset.c);
-});
-svg.addEventListener('keydown',e=>{const c=e.target.closest('.pl'); if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault(); choose(c.dataset.c);}});
-function choose(c){place=place===c&&!sel.size?null:c; if(S.mode==='orders'&&order.what==='army'&&place) order.to=place; draw();}
-
-/* ---------- Time ---------- */
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches, wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function month(){
-  S.kush.px=S.kush.x; const stop=step(S), Y=S;
-  if(!still){await new Promise(done=>{const t0=performance.now(); drawTop(); (function f(t){const k=clamp((t-t0)/650,0,1); tokens(k); k<1&&Y===S?requestAnimationFrame(f):done();})(t0);});}
-  S.ppl.forEach(p=>p.px=p.x); S.kush.px=S.kush.x;
-  return stop;
-}
-async function play(all){
-  if(busy||S.over)return; busy=true;
-  const until=(season(S.m)+1)*4;
-  do{const stop=await month(); draw(); if(battleDue(S)||stop||!all)break; await wait(120);}while(S.m<until);
-  busy=false; draw();
-  if(checkBattle())return;
-  if(S.over){S.time+=Date.now()-clock; clock=Date.now(); report();}
-}
-function checkBattle(){if(!battleDue(S))return false; S.mode==='orders'?boardBattle():fieldBattle(); return true;}
-$('b-month').onclick=()=>play(false); $('b-season').onclick=()=>play(true);
-$('b-war').onclick=()=>{ // same army in both modes: Yuput's men and four hundred farmers
-  if(busy)return;
-  const l=[...S.ppl.filter(p=>p.pro),...['wst','wst','edf','abd'].map((c,i)=>S.ppl.filter(p=>p.home===c&&!p.pro)[i===1?1:0])].filter(Boolean);
-  l.forEach(p=>{p.loc='ele';p.x=p.px=190;p.dest=p.next=null;p.job='army';p.tr=Math.max(p.tr,.3);p.until='done';p.fresh=0;});
-  S.m=5; S.jumped=1; S.kush.st='march'; for(const p of S.ppl) if(p.loc===p.home&&p.job==='farm') S.crop[p.home]+=1; S.grain-=25;
-  say(S,'You skipped to the second month of planting. Yuput and 400 farmers are at Elephantine, and so is Kush.'); arrive(S,'ele'); draw(); checkBattle();
-};
-function reset(){years[mode]=newYear(mode); S=years[mode]; sel.clear(); own=false; place=null; order={what:'build',n:2,from:'near',to:'ele',until:'planting'}; clock=Date.now(); $('ov').hidden=true; draw();}
-function setMode(k){if(busy||!$('ov').hidden)return; S.time+=S.over?0:Date.now()-clock; clock=Date.now(); mode=k; S=years[k]; sel.clear(); place=null; draw(); checkBattle();}
-$('m-orders').onclick=()=>setMode('orders'); $('m-full').onclick=()=>setMode('full');
-
-/* ---------- Battle, by orders: a short stand-in for the senet board ---------- */
-const stick=()=>[0,1,1,2,2,3][Math.floor(Math.random()*6)];
-const power=(l,lead)=>l.reduce((a,p)=>a+p.hp/4*(1+.4*p.tr)*(p.fresh?.8:1),0)+({yuput:.4,you:.7,child:-.2}[lead]||0);
-const foePower=K=>K.hp/4*1.5;
-function throwOnce(B,push){ // one exchange of the throwing sticks
-  const d=B.me-B.foe, edge=()=>Math.random()<Math.min(.85,Math.abs(d)*.26)?1:0;
-  let a=stick()+(d>0?edge():0), b=stick()+(d<0?edge():0);
-  B.a=a; B.b=b; const mv=push?a-b:clamp(a-b,-1,1); B.f=clamp(B.f+mv,-5,5);
-  return {mine:push?Math.ceil(b*.8):Math.floor(b/2), theirs:push?Math.ceil(a*.9):Math.floor(a/2)};
-}
-function boardBattle(){
-  const K=S.kush, c=K.loc, A=()=>at(S,c,'army'), start=men(A());
-  const B={me:power(A(),S.lead),foe:foePower(K),a:null,b:null}; B.f=clamp(Math.round(B.me-B.foe),-2,2);
-  const who={yuput:'Yuput',you:'You',child:'Your eldest'}[S.lead];
-  let msg=`${who} ${S.lead==='you'?'have':'has'} ${start} men, and Kush has ${K.hp*25}. We are a ${rating(B.me)} and they are a ${rating(B.foe)}. ${B.me>B.foe+.4?'We are stronger, so we start further up the field.':B.me<B.foe-.4?'They are stronger, so they start ahead of us.':'We are about even.'}${A().some(p=>p.fresh)?' Some of the men got off the boats this month and are tired.':''}`;
-  function show(done){
-    $('ov').hidden=false;
-    $('box').innerHTML=`<h2>The battle at ${CITY[c].n}</h2><p>${msg}</p>${strip(B)}
-    <div class="row" style="justify-content:space-between"><b>Kush: ${K.hp*25}</b>${B.a!==null?`<span>You threw ${B.a}. They threw ${B.b}.</span>`:''}<b>You: ${men(A())}</b></div>
-    <div class="row eq" style="margin-top:14px">${done?'<button class="go" id="w-end">Back to the map</button>':'<button class="go" id="w-push">Push forward<br><small style="color:inherit">Win or lose more ground, and more men</small></button><button id="w-hold">Hold the line<br><small>Fewer dead on both sides</small></button><button id="w-back">Pull back<br><small>Lose the city, keep the army</small></button>'}</div>
-    <p><small>In the game, your senet board opens here. This quick stand-in uses the same throwing sticks.</small></p>`;
-    if(done)$('w-end').onclick=()=>{$('ov').hidden=true; draw();};
-    else{$('w-push').onclick=()=>go(true);$('w-hold').onclick=()=>go(false);$('w-back').onclick=()=>{S.orders++; hurt(S,A(),1); warOver(S,false); msg='You called them back while there were still men to call. Kush has '+CITY[c].n+'.'; draw(); final();};}
-    $('box').querySelector('button').focus();
-  }
-  const final=()=>show(true);
-  function go(push){
-    S.orders++; const r=throwOnce(B,push); hurt(S,A(),r.mine); K.hp=Math.max(0,K.hp-r.theirs);
-    B.me=power(A(),S.lead); B.foe=foePower(K);
-    if(!A().length||B.f<=-5||men(A())<start*.35){msg='The line broke. '+(S.lead==='you'?'They got you out on a shield.':'They ran for the boats.'); warOver(S,false); draw(); return final();}
-    if(B.f>=5||K.hp<=7){msg='Kush has broken. They are running for the rapids.'+(S.lead==='yuput'?" The men are singing Yuput's name.":S.lead==='child'?' Your eldest has not stopped shaking, and is smiling.':' The men are singing your name, badly.'); warOver(S,true); draw(); return final();}
-    msg=B.a>B.b?'You gained ground.':B.a<B.b?'You were pushed back.':'Nobody moved.'; show(false);
-  }
-  show(false);
-}
-const strip=B=>`<svg viewBox="0 0 660 96" style="width:100%;display:block;margin:10px 0" role="img" aria-label="The front line on an eleven square board">${Array.from({length:11},(_,i)=>{const k=5-i; return `<rect x="${i*60+2}" y="14" width="56" height="62" rx="5" fill="${k>B.f?'#8a5a3a':k===B.f?'#fbf0d2':'#3a8f88'}" stroke="#4a2c10" stroke-width="2"/>`;}).join('')}<g transform="translate(${(5-B.f)*60+20} 68) scale(1.35)"><g transform="translate(18 0)"><g transform="scale(-1 1)">${fig('army','#9c4f2c','#203a7c')}</g></g><g transform="translate(-6 0)">${fig('army','#3d2214','#c9862b')}</g></g><text x="4" y="93" font-size="14" fill="#5a2414">Kush</text><text x="656" y="93" font-size="14" text-anchor="end" fill="#203a7c">Egypt</text></svg>`;
-
-/* ---------- Battle, full control: you move every hundred on the field ---------- */
-const W=9,H=6;
-function fieldBattle(){
-  const K=S.kush, c=K.loc, A=at(S,c,'army'), start=men(A), rows=[2,3,1,4,0,5];
-  const rock=new Set(['4,1','4,4','3,2']), mud=new Set(); for(let x=0;x<W;x++) mud.add(x+',5');
-  const U=A.map((p,i)=>({p,me:1,bow:p.bow,x:W-1-Math.floor(i/6),y:rows[i%6],get hp(){return this.p.hp;},tr:p.tr,mv:p.fresh?1:2,acted:0,moved:0}));
-  // his bowmen stand behind his spearmen
-  let left=K.hp; for(let i=0;left>0;i++){const h=Math.min(4,left); left-=h; U.push({me:0,bow:i>=3,hp:h,x:i>=3?0:1,y:i>=3?[2,4][i-3]:[1,3,2][i],tr:.6,mv:2,acted:0,moved:0});}
-  const kstart=K.hp; let cur=null, msg='Tap one of your hundreds, then a square to move to or an enemy to strike. Spears strike next to them, bows strike up to three squares away. Two against one hits harder. Mud on the bottom row is slow.', over=false, fx=null;
-  const unit=(x,y)=>U.find(u=>u.hp>0&&u.x===x&&u.y===y), dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y), alive=me=>U.filter(u=>u.me===me&&u.hp>0);
-  function reach(u){const seen={[u.x+','+u.y]:0}, q=[[u.x,u.y,0]]; while(q.length){q.sort((a,b)=>a[2]-b[2]); const [x,y,d]=q.shift(); for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+i,Y=y+j,k=X+','+Y; if(X<0||Y<0||X>=W||Y>=H||rock.has(k)||unit(X,Y))continue; const n=d+(mud.has(k)?2:1); if(n<=u.mv&&!(seen[k]<=n)){seen[k]=n;q.push([X,Y,n]);}}} return seen;}
-  const canHit=(u,t)=>t.hp>0&&t.me!==u.me&&dist(u,t)<=(u.bow?3:1);
-  const chance=(u,t)=>clamp((u.bow?.5:.62)+.2*u.tr+(alive(u.me).some(f=>f!==u&&dist(f,t)===1)?.15:0)-(mud.has(u.x+','+u.y)?.15:0),.1,.95);
-  function strike(u,t){
-    u.acted=u.moved=1; const hit=Math.random()<chance(u,t); let dmg=hit?(!u.bow&&alive(u.me).some(f=>f!==u&&dist(f,t)===1)?2:1):0; dmg=Math.min(dmg,t.hp);
-    fx={x:t.x,y:t.y,t:dmg?'-'+dmg*25:'miss'};
-    if(dmg){if(t.me){t.p.hp-=dmg; S.lost+=dmg*25; feel(S,t.p.home,-3.5*dmg,'Our people died.');} else {t.hp-=dmg; K.hp=Math.max(0,K.hp-dmg);}}
-    return dmg;
-  }
-  function ended(){
-    if(over)return true;
-    if(K.hp<=7){finish(true,'Kush has broken. They are running for the rapids.');return true;}
-    if(!alive(1).length||men(A)<start*.35){finish(false,'The line broke. They ran for the boats.');return true;}
-    return false;
-  }
-  function finish(won,t){over=true; msg=t; bury(S); warOver(S,won); draw(); show();}
-  async function foeTurn(){
-    cur=null;
-    for(const u of alive(0)){
-      if(ended())return; let T=alive(1).filter(t=>canHit(u,t));
-      if(!T.length){
-        const R=reach(u), goal=alive(1).sort((a,b)=>dist(u,a)-dist(u,b)||a.hp-b.hp)[0]; let best=null;
-        for(const k in R){const [x,y]=k.split(',').map(Number), q={x,y}, d=dist(q,goal), v=Math.abs(d-(u.bow?3:1))+(mud.has(k)?.5:0)+R[k]*.01; if(!best||v<best.v)best={x,y,v};}
-        if(best){u.x=best.x;u.y=best.y;} T=alive(1).filter(t=>canHit(u,t));
+  <head>
+    <meta charset="utf-8" />
+    <title>Orders along the Nile</title>
+    <meta
+      name="claude:search"
+      content="A rough playable map of the Nile for the game Ma'at: Generations. The player moves farmers, builders and soldiers through one year of flood, planting and harvest while an army from Kush marches north, by listening to one of four advisers or giving orders to groups of people. Houses, silos and the quarry change with the work people do. A second mode controls every hundred separately, including the battle. Painted like a tomb wall. A strategy game prototype."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caudex:ital,wght@0,400;0,700;1,400&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --pap: #f1e0b6;
+        --pap2: #e4cc94;
+        --ink: #2b1d10;
+        --dim: #66492a;
+        --red: #a3341c;
+        --blue: #203a7c;
+        --teal: #2f7f7a;
+        --sand: #deb573;
       }
-      if(T.length){T.sort((a,b)=>a.hp-b.hp||chance(u,b)-chance(u,a)); strike(u,T[0]);}
-      else fx=null;
-      show(true); await wait(still?0:380);
-    }
-    if(ended())return; U.forEach(u=>{u.acted=u.moved=0;if(u.me)u.mv=2;}); fx=null; msg='Your turn.'; show();
-  }
-  function show(lock){
-    $('ov').hidden=false; const Z=70, R=cur&&!cur.moved?reach(cur):{};
-    let o=`<rect width="${W*Z}" height="${H*Z}" fill="#e3bf80"/><rect y="${5*Z}" width="${W*Z}" height="${Z}" fill="#8a6440"/>`;
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+','+y; o+=`<rect class="sq" data-x="${x}" data-y="${y}" x="${x*Z+1}" y="${y*Z+1}" width="${Z-2}" height="${Z-2}" rx="4" fill="${k in R?'#fbf0d2':'#fff'}" fill-opacity="${k in R?.75:.08}" stroke="#a97f3f" stroke-opacity=".45"/>`; if(rock.has(k))o+=`<path d="M${x*Z+10} ${y*Z+58}l8-34 18-12 18 12 8 34z" fill="#a8743f" stroke="#6b4a26" pointer-events="none"/>`;}
-    for(const u of U)if(u.hp>0){const hot=cur&&!cur.acted&&canHit(cur,u);
-      o+=`<g transform="translate(${u.x*Z} ${u.y*Z})" pointer-events="none">${u===cur?`<rect x="3" y="3" width="64" height="64" rx="6" fill="#fff3d8" stroke="#203a7c" stroke-width="4"/>`:hot?`<rect x="3" y="3" width="64" height="64" rx="6" fill="#a3341c" fill-opacity=".25" stroke="#a3341c" stroke-width="4"/><text x="35" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#6f200e">${Math.round(chance(cur,u)*100)}%</text>`:''}<g opacity="${u.me&&u.acted?.5:1}">${[0,1,2].map(i=>`<g transform="translate(${18+i*17} ${i%2?50:54}) scale(${u.me?-1.15:1.15} 1.15)">${i*25<u.hp*25-24?fig(u.bow?'bow':'army',u.me?'#9c4f2c':'#3d2214',u.me?(u.p.pro?'#203a7c':'#f7efda'):'#c9862b'):''}</g>`).join('')}</g>${[0,1,2,3].map(i=>`<rect x="${13+i*11.500}" y="59" width="9.500" height="6" rx="2" fill="${i<u.hp?(u.me?'#203a7c':'#1c130b'):'#fff3d8'}" stroke="#2b1d10" stroke-width=".7"/>`).join('')}</g>`;}
-    if(fx)o+=`<text x="${fx.x*Z+35}" y="${fx.y*Z+34}" text-anchor="middle" font-size="26" font-weight="700" fill="#a3341c" stroke="#fff3d8" stroke-width="5" paint-order="stroke" pointer-events="none">${fx.t}</text>`;
-    $('box').innerHTML=`<h2>The battle at ${CITY[c].n}</h2><p style="font-size:16px">${msg}</p><svg id="field" viewBox="0 0 ${W*Z} ${H*Z}">${o}</svg><div class="row" style="justify-content:space-between;margin-top:10px"><b>Kush: ${K.hp*25}</b><b>You: ${men(A.filter(p=>p.hp>0))}</b></div><div class="row eq" style="margin-top:8px">${over?'<button class="go" id="w-end">Back to the map</button>':`<button class="go" id="w-turn"${lock?' disabled':''}>End turn</button><button id="w-back"${lock?' disabled':''}>Pull back</button>`}</div>`;
-    if(over){$('w-end').onclick=()=>{$('ov').hidden=true;draw();};return;}
-    if(lock)return;
-    $('w-turn').onclick=()=>{S.orders++;foeTurn();};
-    $('w-back').onclick=()=>{S.orders++;finish(false,'You called them back while there were still men to call. Kush has '+CITY[c].n+'.');};
-    $('field').onclick=e=>{
-      const q=e.target.closest('.sq'); if(!q)return; const x=+q.dataset.x,y=+q.dataset.y,t=unit(x,y); fx=null;
-      if(t&&t.me){cur=t===cur?null:t;}
-      else if(cur&&t&&!cur.acted&&canHit(cur,t)){S.orders++; const d=strike(cur,t); msg=d?d*25+' of them went down.':'They missed.'; cur=null; if(ended())return;}
-      else if(cur&&!t&&!cur.moved&&(x+','+y) in R){S.orders++; cur.x=x;cur.y=y;cur.moved=1; if(!alive(0).some(v=>canHit(cur,v))){cur.acted=1;cur=null;}}
-      show(); if(!over&&alive(1).every(u=>u.acted)){msg='Everyone has moved.';show(true);setTimeout(foeTurn,still?0:350);}
-    };
-  }
-  show();
-}
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--sand);
+        color: var(--ink);
+        font:
+          16px/1.4 Caudex,
+          Georgia,
+          serif;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 1.5px solid #b08a4c;
+        background: var(--pap2);
+        border-radius: 9px;
+        padding: 7px 13px;
+        min-height: 44px;
+        text-align: center;
+      }
+      button:hover:not(:disabled) {
+        background: #d9bb7a;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button.go {
+        background: var(--red);
+        border-color: #6f200e;
+        color: #fff3d8;
+        font-weight: 700;
+      }
+      button.go:hover:not(:disabled) {
+        background: #8b2a15;
+      }
+      button.on {
+        background: var(--blue);
+        border-color: #101f4a;
+        color: #fff3d8;
+      }
+      :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      select {
+        width: 100%;
+        min-height: 44px;
+        border: 1.5px solid #b08a4c;
+        border-radius: 9px;
+        background: #fbf0d2;
+        padding: 6px 10px;
+        font-size: 16px;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        line-height: 1.15;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      h2 {
+        font-size: 21px;
+        color: var(--red);
+      }
+      h3 {
+        font-size: 17px;
+      }
+      p {
+        margin: 6px 0;
+      }
+      small {
+        font-size: 14px;
+        color: var(--dim);
+      }
 
-/* ---------- The end of the year ---------- */
-function report(){
-  const col=k=>{const Y=years[k]; if(!Y.over)return null; const f=Object.values(Y.folk).reduce((a,b)=>a+b,0)/ORDER.length, t=Math.max(1,Math.round(Y.time/60000));
-    return [Y.orders, t+(t===1?' minute':' minutes'), Math.round(Y.built/NEED*100)+'% built', Math.round(Y.grain)+' (you started with 60)', Y.lost, Y.kush.st==='gone'?'Beaten':'Still in '+(Y.kush.loc?CITY[Y.kush.loc].n:'the south'), mood(f)];};
-  const a=col('orders'), b=col('full'), L=['Orders you gave','Time it took','Temple','Grain','People who died','Kush','The cities, on the whole'], other=mode==='orders'?'full':'orders';
-  $('ov').hidden=false;
-  $('box').innerHTML=`<h2>How the year went</h2><table><tr><th></th><th>Orders to groups</th><th>Full control</th></tr>${L.map((t,i)=>`<tr><td>${t}</td><td>${a?a[i]:'Not played'}</td><td>${b?b[i]:'Not played'}</td></tr>`).join('')}</table>
-  <p>${a&&b?'Which year do you remember better, and which would you want to play again next year, and the year after?':'Try the year again with different orders, or play it with '+(other==='full'?'full control':'orders to groups')+' to compare.'}</p>
-  <div class="row"><button class="go" id="r-again">Play it again</button><button id="r-other">${years[other].over?'Look at the other map':'Play it with '+(other==='full'?'full control':'orders to groups')}</button><button id="r-close">Close</button></div>`;
-  $('r-again').onclick=()=>reset(); $('r-other').onclick=()=>{$('ov').hidden=true;setMode(other);}; $('r-close').onclick=()=>{$('ov').hidden=true;};
-}
+      #app {
+        height: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 390px;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+      header {
+        grid-column: 1/-1;
+        background: var(--blue);
+        color: #fff3d8;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 22px;
+        align-items: center;
+        padding: 8px 16px;
+      }
+      #modes {
+        display: flex;
+        border: 1.5px solid #e3bb55;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      #modes button {
+        border: 0;
+        border-radius: 0;
+        background: none;
+        color: #fff3d8;
+        min-height: 44px;
+      }
+      #modes button.on {
+        background: #e3bb55;
+        color: #1c1408;
+        font-weight: 700;
+      }
+      #res {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 18px;
+        margin-left: auto;
+      }
+      #res div {
+        line-height: 1.1;
+        font-size: 14px;
+      }
+      #res b {
+        display: block;
+        font-size: 20px;
+      }
+      #mapbox {
+        position: relative;
+        overflow: hidden;
+      }
+      #map {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #map text {
+        font-family: Caudex, Georgia, serif;
+      }
+      .pl,
+      .tk {
+        cursor: pointer;
+      }
+      #time {
+        position: absolute;
+        left: 14px;
+        top: 12px;
+        background: var(--pap);
+        border-radius: 12px;
+        padding: 9px 14px;
+        box-shadow: 0 2px 0 #a97f3f;
+        max-width: 330px;
+      }
+      #moons {
+        display: flex;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      #moons i {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        border: 2px solid var(--dim);
+      }
+      #moons i.f {
+        border-color: var(--teal);
+      }
+      #moons i.p {
+        border-color: #4a3420;
+      }
+      #moons i.h {
+        border-color: #b98312;
+      }
+      #moons i.f.d {
+        background: var(--teal);
+      }
+      #moons i.p.d {
+        background: #4a3420;
+      }
+      #moons i.h.d {
+        background: #b98312;
+      }
+      #moons i.now {
+        box-shadow: 0 0 0 2.5px var(--red);
+      }
+      #play {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      aside {
+        background: var(--pap);
+        border-left: 3px solid #b08a4c;
+        overflow: auto;
+        padding: 14px 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .f {
+        display: grid;
+        gap: 5px;
+        margin-bottom: 10px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+      }
+      .row.eq > * {
+        flex: 1;
+      }
+      .num {
+        font-size: 24px;
+        font-weight: 700;
+        min-width: 90px;
+        text-align: center;
+      }
+      .say {
+        background: var(--pap2);
+        border-radius: 10px;
+        padding: 9px 12px;
+      }
+      .bar {
+        height: 9px;
+        border-radius: 9px;
+        background: #d2b377;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--teal);
+      }
+      .bar i.lo {
+        background: var(--red);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        padding: 3px 9px;
+        font-size: 14px;
+        line-height: 1.2;
+        text-align: left;
+      }
+      #adv {
+        display: grid;
+        gap: 8px;
+        margin: 8px 0;
+      }
+      #adv button {
+        text-align: left;
+        padding: 9px 13px;
+        line-height: 1.3;
+      }
+      #adv span {
+        display: block;
+        margin: 2px 0 4px;
+      }
+      #adv .do {
+        color: var(--red);
+        display: block;
+      }
+      #log p {
+        margin: 0;
+        padding: 6px 0;
+        border-top: 1px solid #d2b377;
+        font-size: 15px;
+      }
+      #log .bad {
+        color: #8b2a15;
+      }
+      #ov {
+        position: fixed;
+        inset: 0;
+        background: #2b1d10b8;
+        display: grid;
+        place-items: center;
+        padding: 14px;
+        overflow: auto;
+        z-index: 5;
+      }
+      #box {
+        background: var(--pap);
+        border-top: 12px solid var(--blue);
+        border-radius: 10px;
+        padding: 18px 22px 20px;
+        width: min(780px, 100%);
+      }
+      #box p {
+        font-size: 18px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0;
+      }
+      td,
+      th {
+        padding: 7px 6px;
+        border-top: 1px solid #d2b377;
+        text-align: left;
+        font-size: 16px;
+      }
+      th {
+        color: var(--red);
+      }
+      #field {
+        width: 100%;
+        display: block;
+        touch-action: manipulation;
+        border-radius: 8px;
+      }
+      @media (max-width: 940px) {
+        html,
+        body {
+          height: auto;
+        }
+        #app {
+          height: auto;
+          display: block;
+        }
+        #res {
+          margin-left: 0;
+        }
+        #mapbox {
+          height: auto;
+          overflow: visible;
+        }
+        #scroll {
+          overflow-x: auto;
+          height: min(56vh, 470px);
+        }
+        #map {
+          min-width: 860px;
+        }
+        #time {
+          position: static;
+          border-radius: 0;
+          max-width: none;
+          box-shadow: none;
+        }
+        #play {
+          position: sticky;
+          bottom: 0;
+          background: var(--sand);
+          padding: 8px 14px;
+          right: 0;
+        }
+        #play button {
+          flex: 1;
+        }
+        aside {
+          border-left: 0;
+          overflow: visible;
+        }
+      }
+      @media (min-width: 941px) {
+        #scroll {
+          height: 100%;
+        }
+      }
+      @media (max-width: 480px) {
+        #box {
+          padding: 14px 14px 16px;
+        }
+        #box p {
+          font-size: 16.5px;
+        }
+        #modes {
+          width: 100%;
+        }
+        #modes button {
+          flex: 1;
+          padding: 6px 6px;
+          font-size: 15px;
+        }
+        td,
+        th {
+          font-size: 14.5px;
+          padding: 6px 3px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1>Orders along the Nile</h1>
+        <div id="modes" role="group" aria-label="Level of control">
+          <button id="m-orders" type="button">Orders to groups</button>
+          <button id="m-full" type="button">Full control</button>
+        </div>
+        <div id="res"></div>
+      </header>
+      <div id="mapbox">
+        <div id="time">
+          <b id="when"></b><br /><span id="whatseason"></span>
+          <div id="moons"></div>
+        </div>
+        <div id="scroll">
+          <svg
+            id="map"
+            role="group"
+            aria-label="Map of the Nile, south on the left and north on the right"
+          ></svg>
+        </div>
+        <div id="play">
+          <button id="b-war" type="button">Skip to the battle</button>
+          <button id="b-month" type="button">Next month</button>
+          <button id="b-season" class="go" type="button">Play the season</button>
+        </div>
+      </div>
+      <aside>
+        <section id="panel"></section>
+        <section id="log" aria-live="polite"></section>
+      </aside>
+    </div>
+    <div id="ov" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 
-let rs; const ro=new ResizeObserver(()=>{clearTimeout(rs); rs=setTimeout(()=>{if(!busy){drawLand();tokens();}},60);}); ro.observe($('scroll'));
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({v:1,years,mode}));
-const boot=d=>{if(d?.v===1){years.orders=d.years.orders;years.full=d.years.full;mode=d.mode;S=years[mode];} draw(); if(!$('ov').hidden)return; checkBattle();};
-hot?.ready?hot.ready(boot):boot(hot?.data);
-</script>
-</body>
+    <script>
+      /* ---------- The land ---------- */
+      // South is on the left, north on the right, the same way round as in the game.
+      const CITY = {
+        ele: { n: "Elephantine", x: 190, s: 1, pop: 1, reg: "south" },
+        edf: { n: "Edfu", x: 285, s: -1, pop: 1, reg: "south" },
+        wst: { n: "Thebes", x: 385, s: 1, pop: 3, reg: "south" },
+        abd: { n: "Abydos", x: 480, s: -1, pop: 1, reg: "south" },
+        hrm: { n: "Hermopolis", x: 590, s: 1, pop: 2, reg: "middle" },
+        her: { n: "Herakleopolis", x: 700, s: -1, pop: 2, reg: "middle" },
+        mem: { n: "Memphis", x: 830, s: -1, pop: 2, reg: "middle" },
+        bub: { n: "Bubastis", x: 925, s: 1, pop: 2, reg: "north" },
+        sai: { n: "Sais", x: 1000, s: -1, pop: 2, reg: "north" },
+        tan: { n: "Tanis", x: 1040, s: 1, pop: 2, reg: "north" },
+      };
+      const ORDER = Object.keys(CITY),
+        REGION = { south: "the south", middle: "the middle lands", north: "the Delta" };
+      const riverY = (x) => 300 + 62 * Math.sin(x / 150) + 26 * Math.sin(x / 61 + 1);
+      const SEASON = [
+        { n: "Flood", t: "The fields are under water. Hands are free.", south: 230, north: 460 },
+        { n: "Planting", t: "Whoever is home now plants the harvest.", south: 260, north: 380 },
+        { n: "Harvest", t: "Whoever is home now brings it in.", south: 200, north: 300 },
+      ];
+      const ORD = ["First", "Second", "Third", "Fourth"],
+        season = (m) => Math.floor(m / 4);
+      const monthName = (m) =>
+        m >= 12 ? "next year" : ORD[m % 4].toLowerCase() + " month of " + SEASON[season(m)].n.toLowerCase();
+      const JOB = {
+        farm: "in the fields",
+        build: "building the temple",
+        quarry: "cutting stone",
+        army: "under arms",
+      };
+      const JOBN = { farm: "Farmers", build: "Builders", quarry: "Stonecutters", army: "Soldiers" };
+      const NEED = 16; // stone in the finished temple
+      const KUSH_X = 62;
+
+      /* ---------- State: one separate year for each way of playing ---------- */
+      let id = 0;
+      function newYear(mode) {
+        const S = {
+          mode,
+          m: 0,
+          grain: 60,
+          stone: 8,
+          built: 0,
+          ppl: [],
+          crop: {},
+          folk: {},
+          held: {},
+          log: [],
+          why: {},
+          ruins: [],
+          cut: 0,
+          orders: 0,
+          lost: 0,
+          time: 0,
+          kush: { x: KUSH_X, loc: null, hp: 20, st: "camp", next: 0 },
+          lead: "yuput",
+          fled: 0,
+          over: false,
+          late: 0,
+        };
+        id = 0;
+        for (const c of ORDER) {
+          S.crop[c] = 0;
+          S.folk[c] = 56;
+          for (let i = 0; i < CITY[c].pop; i++)
+            S.ppl.push({
+              id: id++,
+              home: c,
+              k: i + 1,
+              loc: c,
+              x: CITY[c].x,
+              px: CITY[c].x,
+              dest: null,
+              job: "farm",
+              next: null,
+              hp: 4,
+              tr: 0,
+              bow: i % 2 === 1,
+              until: "say",
+            });
+        }
+        for (let i = 0; i < 2; i++)
+          S.ppl.push({
+            id: id++,
+            home: "tan",
+            k: i + 1,
+            pro: 1,
+            loc: "tan",
+            x: 1040,
+            px: 1040,
+            dest: null,
+            job: "army",
+            next: null,
+            hp: 4,
+            tr: 1,
+            bow: i === 1,
+            until: "say",
+          });
+        say(
+          S,
+          "A fair flood. The temple at Memphis needs " +
+            NEED +
+            " blocks of stone and you have 8. Everybody is at home, looking at the water.",
+        );
+        return S;
+      }
+      function say(S, t, bad) {
+        S.log.unshift({ m: S.m, t, bad: !!bad });
+        if (S.log.length > 40) S.log.pop();
+      }
+      const years = { orders: newYear("orders"), full: newYear("full") };
+      let mode = "orders",
+        S = years.orders,
+        sel = new Set(),
+        place = null,
+        order = { what: "build", n: 2, from: "near", to: "ele", until: "planting" },
+        own = false,
+        busy = false,
+        clock = Date.now();
+
+      const men = (l) => l.reduce((a, p) => a + p.hp * 25, 0);
+      const at = (S, c, j) => S.ppl.filter((p) => p.loc === c && (!j || p.job === j));
+      const hname = (p) =>
+        p.pro
+          ? "Yuput's " + (p.k === 1 ? "spears" : "bows")
+          : CITY[p.home].n +
+            (CITY[p.home].pop > 1 ? ", " + ["1st", "2nd", "3rd"][p.k - 1] + " hundred" : " hundred");
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const mood = (v) =>
+        v >= 72 ? "Glad" : v >= 52 ? "Settled" : v >= 38 ? "Uneasy" : v >= 22 ? "Bitter" : "Close to revolt";
+      // Every change carries its reason, because people remember why.
+      function feel(S, c, d, why) {
+        S.folk[c] = clamp(S.folk[c] + d, 0, 100);
+        if (!why) return;
+        const L = (S.why[c] ??= []),
+          w = L.find((q) => q.t === why);
+        w ? (w.d += d) : L.push({ t: why, d });
+      }
+
+      // How many months a journey takes if they leave now.
+      function months(x0, x1, m) {
+        let x = x0,
+          k = 0;
+        while (Math.abs(x - x1) > 0.5 && k < 14) {
+          const s = SEASON[season(Math.min(11, m + k))],
+            v = x1 < x ? s.south : s.north;
+          x += Math.sign(x1 - x) * Math.min(v, Math.abs(x1 - x));
+          k++;
+        }
+        return k;
+      }
+
+      function send(S, list, to, job, until) {
+        for (const p of list) {
+          if (job === "army" && p.job !== "army" && p.next !== "army")
+            feel(S, p.home, -4, "You called our people up to fight.");
+          p.until = until || "say";
+          if (p.loc === to) {
+            p.job = job;
+            p.dest = null;
+            p.next = null;
+          } else {
+            p.dest = to;
+            p.next = job;
+            p.loc = null;
+            p.job =
+              job === "army" || (p.job === "army" && p.pro)
+                ? "army"
+                : p.job === "army" && job !== "farm"
+                  ? job
+                  : p.job;
+            if (job === "farm" && !p.pro) p.job = "farm";
+          }
+        }
+      }
+
+      /* ---------- One month ---------- */
+      // Returns true when something happened that the player should stop for.
+      function step(S) {
+        const m = S.m,
+          sea = season(m),
+          T = SEASON[sea];
+        let stop = false;
+        S.ppl.forEach((p) => (p.px = p.x));
+        let cut = 0,
+          set = 0,
+          eat = 0;
+        for (const p of S.ppl) {
+          const w = p.hp / 4,
+            home = p.loc === p.home;
+          eat += w * (home && p.job === "farm" ? 0.25 : 0.5);
+          if (p.loc && p.job === "army") p.tr = Math.min(1, p.tr + 0.12);
+          if (p.loc === "ele" && p.job === "quarry" && !S.held.ele) cut += w * (sea === 0 ? 1.6 : 0.8);
+          if (p.loc === "mem" && p.job === "build") set += w * (sea === 0 ? 1.2 : 0.8);
+          if (home && p.job === "farm" && !S.held[p.home]) {
+            p.work = (p.work || 0) + (sea === 1 ? 1 : sea === 2 ? 10 : 0); // months planted, plus 10 for each month of harvest
+            if (sea === 1) S.crop[p.home] += w;
+            if (sea === 2) {
+              const g = Math.min(S.crop[p.home], 1.5 * w);
+              S.crop[p.home] -= g;
+              S.grain += g * 1.1;
+            }
+          } else if (sea > 0 && !p.pro)
+            feel(
+              S,
+              p.home,
+              -1.5,
+              sea === 1
+                ? "You kept our people away from the planting."
+                : "You kept our people away from the harvest.",
+            );
+        }
+        S.stone += cut;
+        S.cut += cut;
+        if (S.built < NEED) {
+          const put = Math.min(set, S.stone, NEED - S.built);
+          S.stone -= put;
+          S.built += put;
+          if (S.built >= NEED - 0.01) {
+            S.built = NEED;
+            stop = true;
+            say(
+              S,
+              "The temple at Memphis is finished, with your name on it. The builders are asking what to do.",
+            );
+            ORDER.forEach((c) => feel(S, c, 3, "The temple is finished."));
+            S.ppl
+              .filter(
+                (p) =>
+                  p.until === "done" &&
+                  (p.job === "build" || p.job === "quarry" || p.next === "build" || p.next === "quarry"),
+              )
+              .forEach((p) => send(S, [p], p.home, "farm"));
+          } else if (set > 0.1 && put < set * 0.5)
+            say(S, "The builders ran out of stone and sat down in the shade.");
+        }
+        S.grain -= eat;
+        if (S.grain < 0) {
+          S.grain = 0;
+          ORDER.forEach((c) => feel(S, c, -6, "We went hungry."));
+          hurt(S, S.ppl, 2);
+          say(S, "There is no bread. Fifty people died, mostly the old ones.", 1);
+          stop = true;
+        }
+
+        // Travel
+        for (const p of S.ppl)
+          if (p.dest) {
+            const X = CITY[p.dest].x,
+              v = X < p.x ? T.south : T.north,
+              to = p.x + Math.sign(X - p.x) * Math.min(v, Math.abs(X - p.x)),
+              K = S.kush;
+            if (p.next === "army" && K.loc && X < p.x && to <= K.x && p.x >= K.x) {
+              p.x = K.x;
+              p.loc = K.loc;
+              p.dest = null;
+              p.job = "army";
+              p.next = null;
+              p.fresh = 1;
+              continue;
+            }
+            p.x = to;
+            p.fresh = 0;
+            if (Math.abs(to - X) < 0.5) {
+              p.loc = p.dest;
+              p.dest = null;
+              p.job = p.next;
+              p.next = null;
+              p.fresh = p.job === "army" ? 1 : 0;
+              if (p.loc === p.home && p.job === "farm" && !p.pro)
+                feel(S, p.home, 4, "Our people came home alive.");
+              if (p.job === "army" && p.loc !== "tan") stop = true;
+            }
+          }
+        S.m++;
+
+        // "Be home in time for planting": they leave when they have to.
+        for (const p of S.ppl)
+          if (
+            (p.until === "planting" || p.until === "harvest") &&
+            !p.pro &&
+            (p.loc || p.dest) &&
+            p.dest !== p.home &&
+            !(p.loc === p.home && p.job === "farm")
+          ) {
+            const t = p.until === "planting" ? 4 : 8;
+            if (S.m + months(p.x, CITY[p.home].x, S.m) >= t) send(S, [p], p.home, "farm");
+          }
+
+        // Kush
+        const K = S.kush;
+        if (S.m === 1) {
+          stop = true;
+          say(
+            S,
+            "Yuput: Kush is gathering 500 men above the rapids. They will be at Elephantine by the second month of planting.",
+            1,
+          );
+        }
+        if (K.st === "camp" && S.m === 4) {
+          K.x = 125;
+          K.st = "march";
+          say(S, "The men of Kush have broken camp.", 1);
+        } else if (K.st === "march" && S.m === 5) {
+          arrive(S, "ele");
+          stop = true;
+        } else if (K.st === "hold" && S.m >= K.next) {
+          const n = ORDER[ORDER.indexOf(K.loc) + 1];
+          if (n && n !== "mem") {
+            arrive(S, n);
+            stop = true;
+          }
+        }
+        if (S.m % 4 === 0 && S.m < 12) {
+          stop = true;
+          if (S.m === 4) say(S, "The water is going down. It is time to plant.");
+          if (S.m === 8) say(S, "Harvest. Everyone knows you are rich.");
+        }
+        if (S.m >= 12) {
+          S.over = true;
+          stop = true;
+        }
+        return stop;
+      }
+      function arrive(S, c) {
+        const K = S.kush;
+        K.loc = c;
+        K.x = CITY[c].x;
+        K.st = "hold";
+        K.next = S.m + 2;
+        if (!at(S, c, "army").length) take(S, c);
+      }
+      function take(S, c) {
+        if (S.held[c]) return;
+        S.held[c] = 1;
+        S.crop[c] = 0;
+        feel(S, c, -25, "You let Kush take our city.");
+        for (const d of ORDER)
+          if (CITY[d].reg === "south") feel(S, d, -5, "Kush is in the south, and we are next.");
+        const near = S.ppl.some((p) => p.next === "army" && p.dest);
+        if (near) S.late++;
+        say(
+          S,
+          "Kush has taken " +
+            CITY[c].n +
+            "." +
+            (near ? " Your army is still on the river." : " Nobody was there to stop them."),
+          1,
+        );
+      }
+      const battleDue = (S) => S.kush.loc && S.kush.hp > 0 && at(S, S.kush.loc, "army").length > 0;
+
+      // Takes n lots of 25 people, spread at random.
+      function hurt(S, list, n) {
+        for (let i = 0; i < n; i++) {
+          const l = list.filter((p) => p.hp > 0);
+          if (!l.length) return;
+          const p = l[Math.floor(Math.random() * l.length)];
+          p.hp--;
+          S.lost += 25;
+          feel(S, p.home, -3.5, "Our people died.");
+        }
+        bury(S);
+      }
+      function bury(S) {
+        S.ppl.forEach((p) => {
+          if (p.hp <= 0 && !p.pro) S.ruins.push({ home: p.home, k: p.k });
+        });
+        S.ppl = S.ppl.filter((p) => p.hp > 0);
+        for (const i of [...sel]) if (!S.ppl.some((p) => p.id === i)) sel.delete(i);
+      }
+      function warOver(S, won) {
+        const K = S.kush,
+          c = K.loc,
+          A = at(S, c, "army");
+        if (won) {
+          K.st = "gone";
+          K.loc = null;
+          K.x = KUSH_X;
+          S.held = {};
+          say(
+            S,
+            "You beat Kush at " +
+              CITY[c].n +
+              ". They have gone home over the rapids. The army is standing about, waiting to be told what to do.",
+          );
+          ORDER.forEach((d) => feel(S, d, 4, "You beat Kush."));
+          S.won = 1;
+        } else {
+          const back = ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(c) + 1)];
+          A.forEach((p) => {
+            p.loc = back;
+            p.x = CITY[back].x;
+          });
+          K.next = S.m + 2;
+          S.fled++;
+          take(S, c);
+          say(S, A.length ? "What is left of the army is at " + CITY[back].n + "." : "Nobody came back.", 1);
+          if (K.hp <= 0) {
+            K.st = "gone";
+            K.loc = null;
+            K.x = KUSH_X;
+            S.held = {};
+          }
+        }
+      }
+
+      /* ---------- Drawing the map ---------- */
+      const $ = (i) => document.getElementById(i),
+        svg = $("map");
+      const FIG = {
+        // small figures in the manner of a tomb wall, facing right
+        farm: '<path d="M8-16 15-3M15-3l-7 1" stroke="#5a3a1a" stroke-width="2" fill="none"/>',
+        build: '<path d="M5-14h9v7H5z" fill="#c9bfa8" stroke="#2b1d10" stroke-width=".8"/>',
+        quarry: '<path d="M5-9 13-16M10-18l5 4" stroke="#4a3420" stroke-width="2.2" fill="none"/>',
+        army: '<path d="M9 2V-25" stroke="#4a3420" stroke-width="1.6"/><path d="M9-30l2.4 6H6.6z" fill="#8a8f92"/><path d="M1-13q0-5 4.5-5T10-13V-1H1z" fill="#f4e9cf" stroke="#2b1d10" stroke-width="1"/><path d="M3-11h2v3H3zM6-6h2.5v3H6z" fill="#7a4522"/>',
+        bow: '<path d="M8-22q8 10 0 20M8-22V-2" stroke="#4a3420" stroke-width="1.5" fill="none"/>',
+      };
+      function fig(k, skin, cloth) {
+        return `<g><path d="M-4 1 -3-8H3L6 1H3.500L1-5-1.500 1z" fill="${skin}"/><path d="M-4-10H4L5-3-5-4z" fill="${cloth}"/><path d="M-4.500-17H5L3.500-9H-3.500z" fill="${skin}"/><circle cy="-20.500" r="3.700" fill="${skin}"/><path d="M-4.500-16v-5q0-4 4.500-4 3.500 0 4 2.500L0-21v5z" fill="#1c130b"/>${FIG[k]}</g>`;
+      }
+      const zig = (x, y, n, w) => {
+        let d = `M${x} ${y}`;
+        for (let i = 0; i < n; i++) d += `l${w} ${i % 2 ? w * 0.6 : -w * 0.6}`;
+        return d;
+      };
+      const path = (off = 0, a = 100, b = 1105) => {
+        let d = "";
+        for (let x = a; x <= b; x += 12) d += (d ? "L" : "M") + x + " " + (riverY(x) + off).toFixed(1);
+        return d;
+      };
+      const palm = (x, y, s = 1) =>
+        `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2 0Q1-14 0-28H3Q4-12 3 0z" fill="#7a5228"/>${[-70, -35, 0, 35, 70].map((a) => `<path d="M1-28q-5-11 0-19 6 8 0 19" fill="#3f7a45" transform="rotate(${a} 1 -28)"/>`).join("")}</g>`;
+      const pyr = (x, y, s) =>
+        `<path d="M${x} ${y - s}L${x + s * 0.95} ${y}H${x - s * 0.95}z" fill="#ecd3a0"/><path d="M${x} ${y - s}L${x + s * 0.95} ${y}H${x + s * 0.3}z" fill="#b98b4f"/>`;
+      const cliff = (x, y, w) =>
+        `<path d="M${x} ${y}l${w * 0.08}-26 ${w * 0.2}-5 ${w * 0.07} 10 ${w * 0.25}-13 ${w * 0.2} 4 ${w * 0.1}-6 ${w * 0.1} 36z" fill="#c4915a"/><path d="M${x} ${y}l${w * 0.08}-14 ${w * 0.84} 0 ${w * 0.08} 14z" fill="#a87443"/>`;
+      function cityArt(c, C) {
+        const y = riverY(C.x) + C.s * 88,
+          held = S.held[c],
+          wall = held ? "#8c6b4a" : "#f0dcae";
+        return `<g transform="translate(${C.x} ${y})"><path d="M-24 8V-8h6v-6h9v6h5v-11h9v11h5v-5h8v5h6V8z" fill="${wall}" stroke="#6b4a26" stroke-width="1.300"/><path d="M-3.500 8v-9h7v9z" fill="#5a3a1a"/><path d="M-24-1H24" stroke="${held ? "#3a2414" : "#a3341c"}" stroke-width="2.500"/>${held ? '<path d="M14-14v-24" stroke="#2b1d10" stroke-width="2"/><path d="M15-38h16l-5 6 5 6H15z" fill="#2b1d10"/>' : ""}</g>`;
+      }
+      // One house for every hundred: a hut, then a farmhouse, then a garden. Shut when they are away, a ruin when they are dead.
+      function house(x, y, p) {
+        if (!p)
+          return `<g transform="translate(${x} ${y})"><path d="M-11 8V-2l4 2 3-5 5 6 3-3 6 1V8z" fill="#8c6b4a" stroke="#5a3a1a"/></g>`;
+        const lvl = (p.work || 0) % 10 >= 3 || p.work >= 10 ? (p.work >= 20 ? 2 : 1) : 0,
+          home = p.loc === p.home,
+          sh = home ? "#2b1d10" : "#6b4a26";
+        return `<g transform="translate(${x} ${y})"${home ? "" : ' opacity=".62"'}>${lvl === 2 ? `<g transform="translate(11 8) scale(.5)">${palm(0, 0)}</g>` : ""}${lvl ? `<path d="M-12 8V-7H10V8z" fill="${home ? "#fbf0d2" : "#c9ae7c"}" stroke="#5a3a1a"/><path d="M-13-7H11" stroke="#a3341c" stroke-width="2.500"/><path d="M-9-8v-6h8v6z" fill="${home ? "#fbf0d2" : "#c9ae7c"}" stroke="#5a3a1a"/><path d="M2 8V0h5v8z" fill="${sh}"/>${home ? '<path d="M-8-3h5v4h-5z" fill="#e3a42b" stroke="#5a3a1a" stroke-width=".7"/>' : '<path d="M1 1l7 6M8 1 1 7" stroke="#2b1d10"/>'}` : `<path d="M-9 8Q-10-6 0-8 10-6 9 8z" fill="#b8994f" stroke="#5a3a1a"/><path d="M-2.500 8V0h5v8z" fill="${sh}"/>`}</g>`;
+      }
+      const silo = (x, y) =>
+        `<path d="M${x - 8} ${y}v-9q0-11 8-13 8 2 8 13v9z" fill="#fbf0d2" stroke="#5a3a1a"/><path d="M${x - 2.5} ${y - 12}h5v4h-5z" fill="#e3a42b" stroke="#5a3a1a" stroke-width=".7"/>`;
+      let vb = { y: 0, h: 600 };
+      function drawLand() {
+        const r = svg.getBoundingClientRect(),
+          h = clamp((1200 * r.height) / Math.max(1, r.width), 560, 1150);
+        vb = { y: 300 - h / 2, h };
+        svg.setAttribute("viewBox", `0 ${vb.y} 1200 ${h}`);
+        const sea = season(Math.min(11, S.m)),
+          T = vb.y,
+          B = vb.y + h;
+        const band = ["#3a8f88", "#54381f", "#dba92c"][sea],
+          bw = [96, 96, 96][sea],
+          edge = ["#2f7f7a", "#3f7a45", "#b98312"][sea];
+        let o = `<defs><pattern id="wv" width="24" height="13" patternUnits="userSpaceOnUse"><path d="M0 9 6 4 12 9 18 4 24 9" fill="none" stroke="#bfe0d4" stroke-width="1.500" opacity=".75"/></pattern></defs>
+  <rect x="-600" y="${T - 50}" width="2400" height="${h + 100}" fill="#deb573"/>
+  <path d="M0 ${T - 9}H1200V${T + h * 0.13}Q1000 ${T + h * 0.07} 760 ${T + h * 0.14}T300 ${T + h * 0.1}T0 ${T + h * 0.15}z" fill="#e9c98d"/>
+  <path d="M0 ${B + 9}H1200V${B - h * 0.1}Q960 ${B - h * 0.17} 700 ${B - h * 0.09}T250 ${B - h * 0.13}T0 ${B - h * 0.08}z" fill="#cf9d5c"/>`;
+        if (h > 720)
+          o +=
+            cliff(330, T + h * 0.18, 230) +
+            cliff(80, T + h * 0.21, 150) +
+            cliff(520, B - h * 0.13, 280) +
+            cliff(240, B - h * 0.17, 170) +
+            pyr(905, T + h * 0.2 + 30, 60) +
+            pyr(985, T + h * 0.2 + 24, 46) +
+            pyr(1045, T + h * 0.2 + 24, 30) +
+            `<text x="640" y="${T + h * 0.13}" font-size="19" font-style="italic" fill="#8a6233">The western desert</text><text x="860" y="${B - h * 0.13}" font-size="19" font-style="italic" fill="#7a5228">The eastern desert</text>`;
+        // sea and Delta
+        const arms = [-74, 74].map(
+          (k) => `M900 ${riverY(900)}Q980 ${riverY(960) + k * 0.35} 1112 ${riverY(1090) + k}`,
+        );
+        o += `<path d="M880 ${riverY(880)}L1108 ${riverY(1090) - 104}Q1100 ${riverY(1090)} 1110 ${riverY(1090) + 104}z" fill="${band}" stroke="${edge}" stroke-width="5" stroke-linejoin="round"/>`;
+        o += `<path d="${path(0, 150)}" fill="none" stroke="${edge}" stroke-width="${bw + 7}" stroke-linecap="round"/><path d="${path(0, 150)}" fill="none" stroke="${band}" stroke-width="${bw}" stroke-linecap="round"/>`;
+        if (sea === 0)
+          o += `<path d="${path(0, 150)}" fill="none" stroke="url(#wv)" stroke-width="${bw}" opacity=".55"/>`;
+        else
+          for (let x = 175; x < 1085; x += 15)
+            for (const k of [-38, -29, 29, 38])
+              o +=
+                sea === 1
+                  ? `<path d="M${x} ${riverY(x) + k}v-6m-3 1 3 4 3-4" stroke="#7fae55" stroke-width="1.600" fill="none"/>`
+                  : `<path d="M${x} ${riverY(x) + k + 2}v-9" stroke="#8a5f0c" stroke-width="1.700"/><path d="M${x} ${riverY(x) + k - 10}l2.500 5h-5z" fill="#f3d676"/>`;
+        for (const d of [path(0, -20), ...arms])
+          o += `<path d="${d}" fill="none" stroke="#2b6f6b" stroke-width="${d[2] === "0" ? 20 : 44}"/><path d="${d}" fill="none" stroke="#3d9089" stroke-width="${d[2] === "0" ? 16 : 39}"/><path d="${d}" fill="none" stroke="url(#wv)" stroke-width="${d[2] === "0" ? 14 : 37}"/>`;
+        o += `<path d="M1130 ${T - 9}Q1088 ${riverY(1090) - 90} 1112 ${riverY(1090)}T1120 ${B + 9}H1300V${T - 9}z" fill="#2f7f7a"/><path d="M1130 ${T - 9}Q1088 ${riverY(1090) - 90} 1112 ${riverY(1090)}T1120 ${B + 9}H1300V${T - 9}z" fill="url(#wv)"/>`;
+        // rapids
+        for (const [x, k] of [
+          [132, -9],
+          [142, 6],
+          [126, 8],
+          [151, -6],
+        ])
+          o += `<ellipse cx="${x}" cy="${riverY(x) + k}" rx="6" ry="4" fill="#5a4636"/>`;
+        o += `<text x="${KUSH_X}" y="${riverY(60) + 62}" text-anchor="middle" font-size="18" font-weight="700" fill="#5a2414">Kush</text>`;
+        [
+          [237, -122],
+          [337, 112],
+          [400, -112],
+          [538, 130],
+          [655, 108],
+          [765, 82],
+          [850, 118],
+          [540, -88],
+          [920, -120],
+        ].forEach(([x, k], i) => (o += palm(x, riverY(x) + k + (k > 0 ? 26 : 0), 0.8 + (i % 3) * 0.1)));
+        // temple and quarry
+        const ty = riverY(765) - 176,
+          f = S.built / NEED;
+        o += `<g transform="translate(806 ${ty})"><path d="M-46 30H46" stroke="#7a5228" stroke-width="4"/>${Array.from({ length: 8 }, (_, i) => `<rect x="${-42 + i * 10.8}" y="${30 - Math.max(2, 38 * clamp(f * 8 - i, 0, 1))}" width="7.500" height="${Math.max(2, 38 * clamp(f * 8 - i, 0, 1))}" fill="#f4e4bd" stroke="#7a5228"/>`).join("")}${f >= 1 ? '<path d="M-46-9H46V-17H-46z" fill="#203a7c" stroke="#7a5228"/>' : ""}<text y="46" text-anchor="middle" font-size="15" fill="#5a3a1a">Temple, ${Math.round(f * 100)}%</text></g>`;
+        o += `<g transform="translate(96 ${riverY(150) + 122})"><path d="M-34 14l8-32 18-8 14 6 12 34z" fill="#a8604a" stroke="#6b3524"/><path d="M-16 14V-8H2v22z" fill="#d08a70"/>${Array.from({ length: Math.min(6, Math.floor(S.cut / 4 + 0.01)) }, (_, i) => `<path d="M${22 + i * 13} 14V${-8 + i * 3}h13V14z" fill="${i % 2 ? "#d99a80" : "#c67c62"}" stroke="#6b3524"/>`).join("")}<text y="31" text-anchor="middle" font-size="15" fill="#5a3a1a">Quarry</text></g>`;
+        for (const c of ORDER) {
+          const C = CITY[c],
+            y = riverY(C.x) + C.s * 88,
+            spots = [-40, 40, -64];
+          for (let k = 1; k <= C.pop; k++)
+            o += house(
+              C.x + spots[k - 1],
+              y,
+              S.ppl.find((p) => p.home === c && !p.pro && p.k === k),
+            );
+        }
+        for (let i = 0, n = Math.min(12, Math.floor(S.grain / 10)); i < n; i++)
+          o += silo(958 + (i % 6) * 19 + (i > 5 ? 9 : 0), riverY(1040) + 88 + (i > 5 ? 84 : 62));
+        for (const c of ORDER) {
+          const C = CITY[c],
+            y = riverY(C.x) + C.s * 88;
+          o += `<g class="pl" data-c="${c}" tabindex="0" role="button" aria-label="${C.n}"><rect x="${C.x - 46}" y="${y - (C.s > 0 ? 30 : 46)}" width="92" height="78" fill="#fff" opacity="0"/>${place === c ? `<ellipse cx="${C.x}" cy="${y + 4}" rx="40" ry="24" fill="none" stroke="#a3341c" stroke-width="3"/>` : ""}${cityArt(c, C)}<text x="${C.x}" y="${y + (C.s > 0 ? 26 : -20)}" text-anchor="middle" font-size="16.500" font-weight="700" fill="#2b1d10" stroke="#f1e0b6" stroke-width="4" paint-order="stroke">${C.n}</text></g>`;
+        }
+        o += '<g id="tokens"></g>';
+        svg.innerHTML = o;
+      }
+      // People standing or sailing. Groups in one mode, every hundred in the other.
+      function tokens(f = 1) {
+        const g = $("tokens");
+        if (!g) return;
+        let o = "";
+        const seen = {},
+          items = [];
+        if (S.mode === "orders") {
+          const cl = {};
+          for (const p of S.ppl) {
+            const k = p.loc ? p.loc + p.job : Math.round(p.x) + p.dest + p.next;
+            (cl[k] ??= []).push(p);
+          }
+          Object.values(cl).forEach((l) => items.push(l));
+        } else S.ppl.forEach((p) => items.push([p]));
+        items.sort((a, b) => (a[0].job < b[0].job ? -1 : 1));
+        for (const l of items) {
+          const p = l[0],
+            x = p.px + (p.x - p.px) * f,
+            sail = p.loc === null || (f < 1 && p.px !== p.x),
+            k = sail ? "s" + Math.round(p.x) : p.loc;
+          const n = (seen[k] = (seen[k] ?? -1) + 1),
+            full = S.mode === "full",
+            C = p.loc && CITY[p.loc],
+            job = p.loc ? p.job : p.next || p.job;
+          const per = full ? (sail ? 4 : 5) : 3,
+            gap = full ? 19 : 33,
+            col = n % per,
+            row = Math.floor(n / per),
+            cnt = Math.min(
+              per,
+              items.filter((i) => (i[0].loc === null ? "s" + Math.round(i[0].x) : i[0].loc) === k).length -
+                row * per,
+            );
+          const X = x + (col - (Math.max(1, cnt) - 1) / 2) * gap,
+            off = sail ? 6 - row * 24 : C.s * (full ? 50 : 52) + 10 - C.s * row * 24;
+          const Y = riverY(x) + off,
+            on = l.some((q) => sel.has(q.id));
+          const cloth = p.pro ? "#203a7c" : "#f7efda",
+            big = full ? 1 : 1.25;
+          o +=
+            `<g class="tk" data-i="${l.map((q) => q.id)}" transform="translate(${X.toFixed(1)} ${Y.toFixed(1)})">` +
+            (sail
+              ? `<path d="M${-17 * big} 0Q0 ${9 * big} ${19 * big}-7q-3 14-12 15H${-8 * big}q-8-1-${10 * big}-8z" fill="#c98a2e" stroke="#4a2c10"/>`
+              : "") +
+            (on ? '<circle cy="-11" r="17" fill="#fff3d8" stroke="#a3341c" stroke-width="3"/>' : "") +
+            `<g transform="scale(${big * (full ? 0.92 : 1)})">${fig(job === "army" && p.bow && full ? "bow" : job, "#9c4f2c", cloth)}</g>` +
+            (full
+              ? [0, 1, 2, 3]
+                  .slice(0, p.hp < 4 ? 4 : 0)
+                  .map(
+                    (i) =>
+                      `<rect x="${-8 + i * 4}" y="3" width="3" height="3" fill="${i < p.hp ? "#2f7f7a" : "#8b2a15"}"/>`,
+                  )
+                  .join("")
+              : `<g transform="translate(${sail ? 15 : 12} -27)"><rect x="-11" y="-9" width="34" height="18" rx="9" fill="${job === "army" ? "#a3341c" : "#203a7c"}"/><text x="6" y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff3d8">${men(l)}</text></g>`) +
+            `<rect x="${full ? -9 : -15}" y="-30" width="${full ? 18 : 30}" height="36" fill="#fff" opacity="0"/></g>`;
+        }
+        const K = S.kush;
+        if (K.st !== "gone") {
+          const kx0 = K.px ?? K.x,
+            kx = kx0 + (K.x - kx0) * f,
+            y = K.loc ? riverY(kx) - CITY[K.loc].s * 46 + 8 : riverY(kx) - 26;
+          for (let i = 0; i < Math.min(5, Math.ceil(K.hp / 4)); i++)
+            o += `<g transform="translate(${kx - 32 + i * 16} ${y})">${fig(i % 2 ? "bow" : "army", "#3d2214", "#c9862b")}</g>`;
+          o += `<g transform="translate(${kx} ${y - 40})"><rect x="-22" y="-10" width="44" height="20" rx="10" fill="#1c130b"/><text y="5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff3d8">${K.hp * 25}</text></g>`;
+        }
+        g.innerHTML = o;
+      }
+
+      /* ---------- Panels ---------- */
+      const opt = (v, t, cur, dis) =>
+        `<option value="${v}"${v === cur ? " selected" : ""}${dis ? " disabled" : ""}>${t}</option>`;
+      const free = (S, p) => p.loc === p.home && p.job === "farm" && !S.held[p.home];
+      function sources() {
+        const L = [],
+          F = S.ppl.filter((p) => free(S, p)),
+          add = (v, t, l) => {
+            if (l.length) L.push({ v, t, l });
+          };
+        add("near", "Whoever is nearest", F);
+        add("all", "Every city, evenly", F);
+        for (const r in REGION)
+          add(
+            r,
+            REGION[r][0].toUpperCase() + REGION[r].slice(1),
+            F.filter((p) => CITY[p.home].reg === r),
+          );
+        if (place)
+          add(
+            "c:" + place,
+            "Only " + CITY[place].n,
+            F.filter((p) => p.home === place),
+          );
+        const g = {};
+        for (const p of S.ppl)
+          if (!free(S, p) && !(p.loc === p.home && p.job === "farm")) {
+            const k =
+              p.pro && p.loc === "tan"
+                ? "y"
+                : p.loc
+                  ? "g:" + p.loc + ":" + p.job
+                  : "t:" + p.dest + ":" + p.next;
+            (g[k] ??= []).push(p);
+          }
+        for (const k in g) {
+          const [a, c, j] = k.split(":");
+          add(
+            k,
+            a === "y"
+              ? "Yuput's soldiers, at Tanis"
+              : JOBN[j] + (a === "g" ? " at " : " sailing to ") + CITY[c].n,
+            g[k],
+          );
+        }
+        return L;
+      }
+      function pick(src, n) {
+        // even spread: always take from the city with most people still at home
+        if (!src) return [];
+        const l = [...src.l],
+          out = [];
+        if (src.v === "near") {
+          const X = CITY[target()[0] || "mem"].x;
+          return l.sort((a, b) => Math.abs(a.x - X) - Math.abs(b.x - X)).slice(0, n);
+        }
+        while (out.length < n && l.length) {
+          const left = {};
+          l.forEach((p) => (left[p.home] = (left[p.home] || 0) + 1));
+          l.sort((a, b) => left[b.home] - left[a.home] || a.x - b.x);
+          out.push(l.shift());
+        }
+        return out;
+      }
+      const target = () =>
+        order.what === "build"
+          ? ["mem", "build"]
+          : order.what === "quarry"
+            ? ["ele", "quarry"]
+            : order.what === "army"
+              ? [order.to, "army"]
+              : [null, "farm"];
+      const eta = (l, to) => {
+        const k = l.map((p) => months(p.x, CITY[to || p.home].x, S.m));
+        return k.length ? [Math.min(...k), Math.max(...k)] : [0, 0];
+      };
+      const etaText = ([a, b]) =>
+        b === 0
+          ? "They start at once."
+          : (a ? "They arrive in " : "Some are there already. The rest arrive in ") +
+            (a === b || !a ? "" : a + " to ") +
+            b +
+            (b === 1 ? " month" : " months") +
+            ", by the " +
+            monthName(S.m + b) +
+            ".";
+      function costText(l) {
+        const h = {};
+        l.filter((p) => free(S, p)).forEach((p) => (h[p.home] = (h[p.home] || 0) + 1));
+        const t = Object.keys(h)
+          .filter((c) => h[c] >= S.ppl.filter((p) => p.home === c && !p.pro).length)
+          .map((c) => CITY[c].n);
+        return t.length && order.what !== "home"
+          ? " That leaves nobody to farm at " + t.join(", ").replace(/, ([^,]*)$/, " or $1") + "."
+          : "";
+      }
+      function drawPanel() {
+        const P = $("panel");
+        if (S.over) {
+          P.innerHTML =
+            '<h2>The year is over</h2><p>See how it went, then try it again with different orders.</p><div class="row"><button class="go" id="b-report">See the year</button><button id="b-again">Play it again</button></div>';
+          $("b-report").onclick = report;
+          $("b-again").onclick = () => reset();
+          return;
+        }
+        let o = "";
+        if (place) {
+          const c = CITY[place],
+            l = S.ppl.filter((p) => p.home === place),
+            here = at(S, place);
+          o += `<div class="say" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3>${c.n}</h3><span>${S.held[place] ? "Held by Kush" : mood(S.folk[place])}</span></div><div class="bar" style="margin:6px 0"><i class="${S.folk[place] < 38 ? "lo" : ""}" style="width:${S.folk[place]}%"></i></div><small>${men(l)} people are from here, ${men(l.filter((p) => p.loc === place))} of them at home. ${[
+            "farm",
+            "build",
+            "quarry",
+            "army",
+          ]
+            .filter((j) => here.some((p) => p.job === j))
+            .map((j) => men(here.filter((p) => p.job === j)) + " " + JOB[j])
+            .join(", ")}.</small>${
+            (S.why[place] || []).length
+              ? `<p style="font-size:15px"><b>What they remember</b><br>${[...S.why[place]]
+                  .sort((a, b) => Math.abs(b.d) - Math.abs(a.d))
+                  .slice(0, 3)
+                  .map((w) => w.t)
+                  .join("<br>")}</p>`
+              : ""
+          }</div>`;
+        }
+        P.innerHTML = o + (S.mode === "orders" ? ordersPanel() : fullPanel());
+        S.mode === "orders" ? wireOrders() : wireFull();
+      }
+      /* Every adviser wants something. A plan is a list of [how many hundreds, what, from, where, until]. */
+      const idle = () =>
+        S.ppl.some(
+          (p) =>
+            !p.pro &&
+            !(p.dest === p.home) &&
+            ((p.job === "army" && S.kush.st === "gone") ||
+              ((p.job === "build" || p.job === "quarry") && S.built >= NEED)),
+        );
+      const armed = () => S.ppl.filter((p) => p.job === "army" || p.next === "army");
+      function plans() {
+        const flood = S.m < 4,
+          war = S.m >= 1 && S.kush.st !== "gone",
+          done = S.built >= NEED,
+          more = Math.max(0, 6 - armed().filter((p) => !p.pro || p.loc !== "tan").length),
+          front = S.kush.loc || "ele";
+        const works = (n) =>
+          done
+            ? []
+            : [
+                [n, "build", "near", "mem", flood ? "planting" : "say"],
+                [n - 1, "quarry", "near", "ele", flood ? "planting" : "say"],
+              ];
+        return [
+          {
+            who: "Nakhtmin",
+            r: "Governor of the middle lands",
+            t: flood
+              ? "Leave them at home, great lord. They have roofs to mend. So have I."
+              : "The fields, great lord. Everybody. You cannot eat a temple.",
+            o: [[99, "home"]],
+          },
+          {
+            who: "Padiamun",
+            r: "High priest of Amun",
+            t: done
+              ? "The temple is lovely. Keep some people there, to look after it."
+              : flood
+                ? "Build. The river gives us a whole season with nothing to do, and the god did not do that by accident."
+                : "Build. Somebody will bring the harvest in. Somebody always does.",
+            o: done ? [[2, "build", "near", "mem", "say"]] : works(flood ? 5 : 4),
+          },
+          {
+            who: "Yuput",
+            r: "Your commander",
+            t: war
+              ? S.kush.loc
+                ? "They are in our house, my king. Give me men, and give them to me today."
+                : "Kush can count the days until planting as well as we can. Give me men now, before the river gets slow."
+              : S.kush.st === "gone"
+                ? "Keep some men in the south. Kush went home. Kush knows the way back."
+                : "Give them to me for the season. They will complain, but they will do it in rows.",
+            o: [
+              [2, "army", "y", front, "done"],
+              [war ? Math.max(more - 2, 2) : 2, "army", "near", front, war ? "done" : "planting"],
+            ],
+          },
+          {
+            who: "Khaemope",
+            r: "Your vizier",
+            t: idle()
+              ? "There are people standing about who have finished what you asked. Send them home before they notice."
+              : war
+                ? "Send Yuput with his own men and four hundred more. Everyone else goes on as they are."
+                : flood && !done
+                  ? "Build while the water is up, and have them all home for planting. Nobody will be pleased, but nobody will be angry."
+                  : "Leave everybody where they are. I have only just finished counting them.",
+            o: idle()
+              ? [[99, "idle"]]
+              : war
+                ? [
+                    [2, "army", "y", front, "done"],
+                    [Math.max(0, more - 2), "army", "near", front, "done"],
+                  ]
+                : flood && !done && S.m === 0
+                  ? works(4)
+                  : [],
+          },
+        ];
+      }
+      function people([n, what, from]) {
+        if (what === "home")
+          return S.ppl.filter((p) => !p.pro && p.dest !== p.home && !(p.loc === p.home && p.job === "farm"));
+        if (what === "idle")
+          return S.ppl.filter(
+            (p) =>
+              !p.pro &&
+              p.dest !== p.home &&
+              ((p.job === "army" && S.kush.st === "gone") ||
+                ((p.job === "build" || p.job === "quarry") && S.built >= NEED)),
+          );
+        if (from === "y") return S.ppl.filter((p) => p.pro && p.loc === "tan");
+        const old = order.what;
+        order.what = what;
+        const l = pick({ v: "near", l: S.ppl.filter((p) => free(S, p)) }, n);
+        order.what = old;
+        return l;
+      }
+      const planText = (o) =>
+        o
+          .map((q) => [
+            q,
+            q[1] === "army" || q[1] === "build" || q[1] === "quarry"
+              ? Math.min(q[0], people(q).length) * 100
+              : men(people(q)),
+          ])
+          .filter(([, n]) => n)
+          .map(
+            ([q, n]) =>
+              n +
+              " " +
+              ({ build: "build at Memphis", quarry: "cut stone", home: "go home", idle: "go home" }[q[1]] ||
+                (q[2] === "y" ? "of his own men" : "more") + " go to " + CITY[q[3]].n),
+          )
+          .join(", ") || "Everyone stays as they are";
+      function follow(i) {
+        const P = plans()[i];
+        let n = 0;
+        for (const q of P.o) {
+          if (q[1] === "quarry" && S.held.ele) continue;
+          const l = people(q);
+          n += l.length;
+          l.forEach((p) => (p.px = p.x));
+          if (q[1] === "home" || q[1] === "idle") l.forEach((p) => send(S, [p], p.home, "farm"));
+          else send(S, l, q[3], q[1], q[4]);
+        }
+        S.orders++;
+        S.heard = S.m;
+        say(S, "You listened to " + P.who + ". " + (n ? "" : "Nobody moved."));
+        if (checkBattle()) return;
+        draw();
+      }
+      const rating = (x) => clamp(Math.round(x / 1.9), 1, 5);
+      function advisersPanel() {
+        const A = S.kush.loc ? at(S, S.kush.loc, "army") : armed();
+        return (
+          (S.heard === S.m
+            ? '<p class="say">The order has gone out. Play the season, or listen to somebody else.</p>'
+            : "") +
+          `<h2>Who do you listen to?</h2>${S.m >= 1 && S.kush.st !== "gone" ? `<p>We are a ${rating(power(A, S.lead))}. Yuput makes Kush a ${rating(foePower(S.kush))}.</p>` : ""}<div id="adv">${plans()
+            .map(
+              (p, i) =>
+                `<button data-i="${i}"><b>${p.who}</b> <small>${p.r}</small><span>${p.t}</span><small class="do">${planText(p.o)}.</small></button>`,
+            )
+            .join("")}</div><button id="o-own" style="width:100%">Give my own order</button>`
+        );
+      }
+      function ordersPanel() {
+        if (!own) return advisersPanel();
+        const src = sources();
+        let s = src.find((q) => q.v === order.from) || src[0];
+        if (s) order.from = s.v;
+        const max = s ? s.l.length : 0;
+        order.n = clamp(order.n, max ? 1 : 0, max);
+        const l = pick(s, order.n),
+          [to] = target(),
+          blocked = order.what === "quarry" && S.held.ele,
+          built = order.what === "build" && S.built >= NEED;
+        return `<div class="row" style="justify-content:space-between"><h2>Your own order</h2><button id="o-adv">Back to advisers</button></div>
+  <div class="f" style="margin-top:8px"><div class="row eq" id="o-what">${[
+    ["build", "Build"],
+    ["quarry", "Cut stone"],
+    ["army", "Send soldiers"],
+    ["home", "Send home"],
+  ]
+    .map(
+      ([k, t]) =>
+        `<button data-k="${k}" class="${order.what === k ? "on" : ""}" style="padding:6px 4px">${t}</button>`,
+    )
+    .join("")}</div></div>
+  <div class="f"><label for="o-from">From</label><select id="o-from">${src.map((q) => opt(q.v, q.t + " (" + men(q.l) + ")", order.from)).join("")}</select></div>
+  <div class="f"><span>How many people</span><div class="row"><button id="o-less" aria-label="Fewer">−</button><span class="num">${men(l)}</span><button id="o-more" aria-label="More">+</button><button id="o-all">All</button></div></div>
+  ${order.what === "army" ? `<div class="f"><label for="o-to">To guard</label><select id="o-to">${ORDER.map((c) => opt(c, CITY[c].n + (S.held[c] ? " (held by Kush)" : ""), order.to)).join("")}</select></div><div class="f"><label for="o-lead">Led by</label><select id="o-lead">${opt("yuput", "Yuput, your commander", S.lead)}${opt("you", "You", S.lead)}${opt("child", "Your eldest child", S.lead)}</select><small>${{ yuput: "Knows the work. Every win makes the soldiers more his.", you: "The men fight harder. You may be hurt, and nobody hears the court.", child: "Green, so the men fight a little worse. They will remember it if it goes well." }[S.lead]}</small></div>` : ""}
+  ${order.what !== "home" ? `<div class="f"><label for="o-until">Until</label><select id="o-until">${opt("planting", "They must be home for planting", order.until, S.m >= 4)}${opt("harvest", "They must be home for harvest", order.until, S.m >= 8)}${opt("done", order.what === "army" ? "Kush is beaten" : "The temple is finished", order.until)}${opt("say", "I call them back", order.until)}</select></div>` : ""}
+  <p class="say">${blocked ? "Kush holds the quarry." : built ? "The temple is finished." : l.length ? etaText(eta(l, to)) + costText(l) + (order.what === "army" ? ` That makes us a ${rating(power([...new Set([...armed(), ...l])], S.lead))} out of 5.${S.m >= 1 && S.kush.st !== "gone" ? " Yuput makes Kush a " + rating(foePower(S.kush)) + "." : ""}` : "") : "Nobody is free to go."}</p>
+  <button class="go" id="o-go" style="width:100%"${!l.length || blocked || built ? " disabled" : ""}>Send them</button>`;
+      }
+      function wireOrders() {
+        const re = () => drawPanel();
+        if (!own) {
+          $("adv").onclick = (e) => {
+            const b = e.target.closest("button");
+            if (b && !busy) follow(+b.dataset.i);
+          };
+          $("o-own").onclick = () => {
+            own = true;
+            re();
+          };
+          return;
+        }
+        $("o-adv").onclick = () => {
+          own = false;
+          re();
+        };
+        $("o-what").onclick = (e) => {
+          const b = e.target.closest("button");
+          if (!b) return;
+          order.what = b.dataset.k;
+          if (order.what === "army") {
+            if (order.until === "planting") order.until = "done";
+            if (sources().some((q) => q.v === "y")) {
+              order.from = "y";
+              order.n = 99;
+            }
+          } else if (order.from === "y") {
+            order.from = "near";
+            order.n = 2;
+          }
+          if (order.what === "home") {
+            const q = sources().find((x) => /^[gt]:/.test(x.v));
+            if (q) {
+              order.from = q.v;
+              order.n = q.l.length;
+            }
+          }
+          re();
+        };
+        $("o-from").onchange = (e) => {
+          order.from = e.target.value;
+          if (/^[gty]/.test(order.from)) order.n = 99;
+          re();
+        };
+        $("o-less").onclick = () => {
+          order.n--;
+          re();
+        };
+        $("o-more").onclick = () => {
+          order.n++;
+          re();
+        };
+        $("o-all").onclick = () => {
+          order.n = 99;
+          re();
+        };
+        if ($("o-to")) {
+          $("o-to").onchange = (e) => {
+            order.to = e.target.value;
+            re();
+          };
+          $("o-lead").onchange = (e) => {
+            S.lead = e.target.value;
+            re();
+          };
+        }
+        if ($("o-until")) {
+          if ((S.m >= 4 && order.until === "planting") || (S.m >= 8 && order.until === "harvest"))
+            order.until = "done";
+          $("o-until").value = order.until;
+          $("o-until").onchange = (e) => {
+            order.until = e.target.value;
+          };
+        }
+        $("o-go").onclick = () => {
+          const l = pick(
+              sources().find((q) => q.v === order.from),
+              order.n,
+            ),
+            [to, job] = target(),
+            n = men(l),
+            until = job === "farm" ? "say" : order.until;
+          if (to) send(S, l, to, job, until);
+          else l.forEach((p) => send(S, [p], p.home, p.pro ? "army" : "farm"));
+          S.orders++;
+          say(
+            S,
+            to
+              ? `${n} people ordered to ${job === "build" ? "build at Memphis" : job === "quarry" ? "cut stone at the quarry" : "guard " + CITY[to].n}.`
+              : `${n} people told to go home.`,
+          );
+          l.forEach((p) => (p.px = p.x));
+          order.n = 2;
+          if (checkBattle()) return;
+          draw();
+        };
+      }
+      function fullPanel() {
+        const l = S.ppl.filter((p) => sel.has(p.id));
+        let o = "";
+        if (l.length) {
+          const arm = l.filter((p) => p.job === "army" || p.next === "army");
+          o += `<h2>${l.length === 1 ? hname(l[0]) : l.length + " hundreds chosen"}</h2>`;
+          if (l.length === 1) {
+            const p = l[0];
+            o += `<p>${p.hp * 25} people. ${p.loc ? "At " + CITY[p.loc].n + ", " + JOB[p.job] : "Sailing to " + CITY[p.dest].n}. ${p.job === "army" ? "Drilled " + Math.round(p.tr * 100) + "%. " : ""}</p>`;
+          }
+          if (place) {
+            const c = CITY[place],
+              B = [];
+            if (l.some((p) => p.home === place && !p.pro)) B.push(["farm", "Go home and farm"]);
+            if (place === "mem" && S.built < NEED) B.push(["build", "Build the temple"]);
+            if (place === "ele" && !S.held.ele) B.push(["quarry", "Cut stone"]);
+            B.push(["army", S.held[place] ? "Attack Kush here" : "Stand guard"]);
+            o += `<h3>At ${c.n}, they should</h3><div class="row" id="f-do" style="margin:8px 0">${B.map(([k, t]) => `<button class="go" data-k="${k}">${t}</button>`).join("")}</div><p class="say">${etaText(eta(l, place))}</p>`;
+          } else o += '<p class="say">Now tap the city where you want them.</p>';
+          o +=
+            '<div class="row" style="margin-bottom:12px"><button id="f-none">Choose nobody</button>' +
+            (arm.length ? '<button id="f-arm">Swap bows and spears</button>' : "") +
+            "</div>";
+        } else
+          o +=
+            "<h2>Choose who moves</h2><p>Tap a hundred on the map or here, as many as you like. Then tap a city.</p>";
+        const g = {};
+        for (const p of S.ppl) (g[p.loc || "~"] ??= []).push(p);
+        o += [...ORDER, "~"]
+          .filter((c) => g[c])
+          .sort((a, b) => (b === place) - (a === place))
+          .map(
+            (c) =>
+              `<div style="margin-bottom:9px"><div class="row" style="justify-content:space-between"><h3>${c === "~" ? "On the river" : CITY[c].n}</h3><button class="chip" data-all="${c}">All ${g[c].length}</button></div><div class="chips" style="margin-top:4px">${g[c].map((p) => `<button class="chip ${sel.has(p.id) ? "on" : ""}" data-p="${p.id}">${hname(p)}<br><small style="color:inherit">${p.loc ? (p.job === "army" ? (p.bow ? "bows" : "spears") : p.job === "farm" ? "farming" : p.job === "build" ? "building" : "cutting stone") : "to " + CITY[p.dest].n}${p.hp < 4 ? ", " + p.hp * 25 + " left" : ""}</small></button>`).join("")}</div></div>`,
+          )
+          .join("");
+        return o;
+      }
+      function wireFull() {
+        $("panel").onclick = (e) => {
+          if (S.mode !== "full") return;
+          const b = e.target.closest("button");
+          if (!b) return;
+          if (b.dataset.p) {
+            const i = +b.dataset.p;
+            sel.has(i) ? sel.delete(i) : sel.add(i);
+            draw();
+          } else if (b.dataset.all) {
+            const l = S.ppl.filter((p) => (p.loc || "~") === b.dataset.all),
+              all = l.every((p) => sel.has(p.id));
+            l.forEach((p) => (all ? sel.delete(p.id) : sel.add(p.id)));
+            draw();
+          } else if (b.id === "f-none") {
+            sel.clear();
+            draw();
+          } else if (b.id === "f-arm") {
+            S.ppl.forEach((p) => {
+              if (sel.has(p.id) && (p.job === "army" || p.next === "army")) {
+                p.bow = !p.bow;
+                S.orders++;
+              }
+            });
+            draw();
+          } else if (b.dataset.k) {
+            const l = S.ppl.filter(
+              (p) =>
+                sel.has(p.id) &&
+                (b.dataset.k !== "farm" || (p.home === place && !p.pro)) &&
+                (b.dataset.k === "army" || !p.pro),
+            );
+            if (!l.length) {
+              say(S, "Yuput's men do not do that sort of work.");
+              draw();
+              return;
+            }
+            send(S, l, place, b.dataset.k);
+            S.orders += l.length;
+            l.forEach((p) => (p.px = p.x));
+            sel.clear();
+            place = null;
+            if (checkBattle()) return;
+            draw();
+          }
+        };
+      }
+      function drawTop() {
+        $("m-orders").classList.toggle("on", mode === "orders");
+        $("m-full").classList.toggle("on", mode === "full");
+        $("m-orders").setAttribute("aria-pressed", mode === "orders");
+        $("m-full").setAttribute("aria-pressed", mode === "full");
+        $("res").innerHTML = [
+          ["Grain", Math.round(S.grain)],
+          ["Stone", Math.floor(S.stone + 0.01)],
+          ["People", men(S.ppl)],
+          ["Under arms", men(S.ppl.filter((p) => p.job === "army" || p.next === "army"))],
+        ]
+          .map(([t, v]) => `<div><b>${v}</b>${t}</div>`)
+          .join("");
+        const m = Math.min(11, S.m),
+          s = SEASON[season(m)];
+        $("when").textContent = S.over
+          ? "The end of the year"
+          : ORD[m % 4] + " month of " + s.n.toLowerCase();
+        $("whatseason").textContent = S.over ? "" : s.t;
+        $("moons").innerHTML = Array.from(
+          { length: 12 },
+          (_, i) => `<i class="${"fph"[season(i)]} ${i < S.m ? "d" : ""} ${i === S.m ? "now" : ""}"></i>`,
+        ).join("");
+        $("b-month").disabled = $("b-season").disabled = busy || S.over;
+        $("b-war").hidden = S.over || S.m >= 5 || S.kush.st === "gone";
+        $("log").innerHTML =
+          "<h3>What has happened</h3>" +
+          S.log
+            .slice(0, S.mode === "orders" ? 5 : 8)
+            .map(
+              (l) =>
+                `<p class="${l.bad ? "bad" : ""}"><small>${l.m >= 12 ? "End of the year" : ORD[l.m % 4] + " month, " + SEASON[season(l.m)].n.toLowerCase()}</small><br>${l.t}</p>`,
+            )
+            .join("");
+      }
+      function draw() {
+        drawTop();
+        drawLand();
+        tokens();
+        drawPanel();
+      }
+      svg.addEventListener("click", (e) => {
+        if (busy) return;
+        const t = e.target.closest(".tk"),
+          c = e.target.closest(".pl");
+        if (t) {
+          const ids = t.dataset.i.split(",").map(Number),
+            p = S.ppl.find((q) => q.id === ids[0]);
+          if (S.mode === "full") {
+            sel.has(ids[0]) ? sel.delete(ids[0]) : sel.add(ids[0]);
+          } else {
+            place = p.loc || place;
+            const s = sources().find(
+              (q) => q.l.some((x) => x.id === p.id) && !/^(near|all|south|middle|north)$/.test(q.v),
+            );
+            if (s) {
+              order.from = s.v;
+              order.n = 99;
+              own = true;
+            }
+          }
+          draw();
+        } else if (c) choose(c.dataset.c);
+      });
+      svg.addEventListener("keydown", (e) => {
+        const c = e.target.closest(".pl");
+        if (c && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          choose(c.dataset.c);
+        }
+      });
+      function choose(c) {
+        place = place === c && !sel.size ? null : c;
+        if (S.mode === "orders" && order.what === "army" && place) order.to = place;
+        draw();
+      }
+
+      /* ---------- Time ---------- */
+      const still = matchMedia("(prefers-reduced-motion:reduce)").matches,
+        wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      async function month() {
+        S.kush.px = S.kush.x;
+        const stop = step(S),
+          Y = S;
+        if (!still) {
+          await new Promise((done) => {
+            const t0 = performance.now();
+            drawTop();
+            (function f(t) {
+              const k = clamp((t - t0) / 650, 0, 1);
+              tokens(k);
+              k < 1 && Y === S ? requestAnimationFrame(f) : done();
+            })(t0);
+          });
+        }
+        S.ppl.forEach((p) => (p.px = p.x));
+        S.kush.px = S.kush.x;
+        return stop;
+      }
+      async function play(all) {
+        if (busy || S.over) return;
+        busy = true;
+        const until = (season(S.m) + 1) * 4;
+        do {
+          const stop = await month();
+          draw();
+          if (battleDue(S) || stop || !all) break;
+          await wait(120);
+        } while (S.m < until);
+        busy = false;
+        draw();
+        if (checkBattle()) return;
+        if (S.over) {
+          S.time += Date.now() - clock;
+          clock = Date.now();
+          report();
+        }
+      }
+      function checkBattle() {
+        if (!battleDue(S)) return false;
+        S.mode === "orders" ? boardBattle() : fieldBattle();
+        return true;
+      }
+      $("b-month").onclick = () => play(false);
+      $("b-season").onclick = () => play(true);
+      $("b-war").onclick = () => {
+        // same army in both modes: Yuput's men and four hundred farmers
+        if (busy) return;
+        const l = [
+          ...S.ppl.filter((p) => p.pro),
+          ...["wst", "wst", "edf", "abd"].map(
+            (c, i) => S.ppl.filter((p) => p.home === c && !p.pro)[i === 1 ? 1 : 0],
+          ),
+        ].filter(Boolean);
+        l.forEach((p) => {
+          p.loc = "ele";
+          p.x = p.px = 190;
+          p.dest = p.next = null;
+          p.job = "army";
+          p.tr = Math.max(p.tr, 0.3);
+          p.until = "done";
+          p.fresh = 0;
+        });
+        S.m = 5;
+        S.jumped = 1;
+        S.kush.st = "march";
+        for (const p of S.ppl) if (p.loc === p.home && p.job === "farm") S.crop[p.home] += 1;
+        S.grain -= 25;
+        say(
+          S,
+          "You skipped to the second month of planting. Yuput and 400 farmers are at Elephantine, and so is Kush.",
+        );
+        arrive(S, "ele");
+        draw();
+        checkBattle();
+      };
+      function reset() {
+        years[mode] = newYear(mode);
+        S = years[mode];
+        sel.clear();
+        own = false;
+        place = null;
+        order = { what: "build", n: 2, from: "near", to: "ele", until: "planting" };
+        clock = Date.now();
+        $("ov").hidden = true;
+        draw();
+      }
+      function setMode(k) {
+        if (busy || !$("ov").hidden) return;
+        S.time += S.over ? 0 : Date.now() - clock;
+        clock = Date.now();
+        mode = k;
+        S = years[k];
+        sel.clear();
+        place = null;
+        draw();
+        checkBattle();
+      }
+      $("m-orders").onclick = () => setMode("orders");
+      $("m-full").onclick = () => setMode("full");
+
+      /* ---------- Battle, by orders: a short stand-in for the senet board ---------- */
+      const stick = () => [0, 1, 1, 2, 2, 3][Math.floor(Math.random() * 6)];
+      const power = (l, lead) =>
+        l.reduce((a, p) => a + (p.hp / 4) * (1 + 0.4 * p.tr) * (p.fresh ? 0.8 : 1), 0) +
+        ({ yuput: 0.4, you: 0.7, child: -0.2 }[lead] || 0);
+      const foePower = (K) => (K.hp / 4) * 1.5;
+      function throwOnce(B, push) {
+        // one exchange of the throwing sticks
+        const d = B.me - B.foe,
+          edge = () => (Math.random() < Math.min(0.85, Math.abs(d) * 0.26) ? 1 : 0);
+        let a = stick() + (d > 0 ? edge() : 0),
+          b = stick() + (d < 0 ? edge() : 0);
+        B.a = a;
+        B.b = b;
+        const mv = push ? a - b : clamp(a - b, -1, 1);
+        B.f = clamp(B.f + mv, -5, 5);
+        return {
+          mine: push ? Math.ceil(b * 0.8) : Math.floor(b / 2),
+          theirs: push ? Math.ceil(a * 0.9) : Math.floor(a / 2),
+        };
+      }
+      function boardBattle() {
+        const K = S.kush,
+          c = K.loc,
+          A = () => at(S, c, "army"),
+          start = men(A());
+        const B = { me: power(A(), S.lead), foe: foePower(K), a: null, b: null };
+        B.f = clamp(Math.round(B.me - B.foe), -2, 2);
+        const who = { yuput: "Yuput", you: "You", child: "Your eldest" }[S.lead];
+        let msg = `${who} ${S.lead === "you" ? "have" : "has"} ${start} men, and Kush has ${K.hp * 25}. We are a ${rating(B.me)} and they are a ${rating(B.foe)}. ${B.me > B.foe + 0.4 ? "We are stronger, so we start further up the field." : B.me < B.foe - 0.4 ? "They are stronger, so they start ahead of us." : "We are about even."}${A().some((p) => p.fresh) ? " Some of the men got off the boats this month and are tired." : ""}`;
+        function show(done) {
+          $("ov").hidden = false;
+          $("box").innerHTML = `<h2>The battle at ${CITY[c].n}</h2><p>${msg}</p>${strip(B)}
+    <div class="row" style="justify-content:space-between"><b>Kush: ${K.hp * 25}</b>${B.a !== null ? `<span>You threw ${B.a}. They threw ${B.b}.</span>` : ""}<b>You: ${men(A())}</b></div>
+    <div class="row eq" style="margin-top:14px">${done ? '<button class="go" id="w-end">Back to the map</button>' : '<button class="go" id="w-push">Push forward<br><small style="color:inherit">Win or lose more ground, and more men</small></button><button id="w-hold">Hold the line<br><small>Fewer dead on both sides</small></button><button id="w-back">Pull back<br><small>Lose the city, keep the army</small></button>'}</div>
+    <p><small>In the game, your senet board opens here. This quick stand-in uses the same throwing sticks.</small></p>`;
+          if (done)
+            $("w-end").onclick = () => {
+              $("ov").hidden = true;
+              draw();
+            };
+          else {
+            $("w-push").onclick = () => go(true);
+            $("w-hold").onclick = () => go(false);
+            $("w-back").onclick = () => {
+              S.orders++;
+              hurt(S, A(), 1);
+              warOver(S, false);
+              msg = "You called them back while there were still men to call. Kush has " + CITY[c].n + ".";
+              draw();
+              final();
+            };
+          }
+          $("box").querySelector("button").focus();
+        }
+        const final = () => show(true);
+        function go(push) {
+          S.orders++;
+          const r = throwOnce(B, push);
+          hurt(S, A(), r.mine);
+          K.hp = Math.max(0, K.hp - r.theirs);
+          B.me = power(A(), S.lead);
+          B.foe = foePower(K);
+          if (!A().length || B.f <= -5 || men(A()) < start * 0.35) {
+            msg =
+              "The line broke. " +
+              (S.lead === "you" ? "They got you out on a shield." : "They ran for the boats.");
+            warOver(S, false);
+            draw();
+            return final();
+          }
+          if (B.f >= 5 || K.hp <= 7) {
+            msg =
+              "Kush has broken. They are running for the rapids." +
+              (S.lead === "yuput"
+                ? " The men are singing Yuput's name."
+                : S.lead === "child"
+                  ? " Your eldest has not stopped shaking, and is smiling."
+                  : " The men are singing your name, badly.");
+            warOver(S, true);
+            draw();
+            return final();
+          }
+          msg = B.a > B.b ? "You gained ground." : B.a < B.b ? "You were pushed back." : "Nobody moved.";
+          show(false);
+        }
+        show(false);
+      }
+      const strip = (B) =>
+        `<svg viewBox="0 0 660 96" style="width:100%;display:block;margin:10px 0" role="img" aria-label="The front line on an eleven square board">${Array.from(
+          { length: 11 },
+          (_, i) => {
+            const k = 5 - i;
+            return `<rect x="${i * 60 + 2}" y="14" width="56" height="62" rx="5" fill="${k > B.f ? "#8a5a3a" : k === B.f ? "#fbf0d2" : "#3a8f88"}" stroke="#4a2c10" stroke-width="2"/>`;
+          },
+        ).join(
+          "",
+        )}<g transform="translate(${(5 - B.f) * 60 + 20} 68) scale(1.35)"><g transform="translate(18 0)"><g transform="scale(-1 1)">${fig("army", "#9c4f2c", "#203a7c")}</g></g><g transform="translate(-6 0)">${fig("army", "#3d2214", "#c9862b")}</g></g><text x="4" y="93" font-size="14" fill="#5a2414">Kush</text><text x="656" y="93" font-size="14" text-anchor="end" fill="#203a7c">Egypt</text></svg>`;
+
+      /* ---------- Battle, full control: you move every hundred on the field ---------- */
+      const W = 9,
+        H = 6;
+      function fieldBattle() {
+        const K = S.kush,
+          c = K.loc,
+          A = at(S, c, "army"),
+          start = men(A),
+          rows = [2, 3, 1, 4, 0, 5];
+        const rock = new Set(["4,1", "4,4", "3,2"]),
+          mud = new Set();
+        for (let x = 0; x < W; x++) mud.add(x + ",5");
+        const U = A.map((p, i) => ({
+          p,
+          me: 1,
+          bow: p.bow,
+          x: W - 1 - Math.floor(i / 6),
+          y: rows[i % 6],
+          get hp() {
+            return this.p.hp;
+          },
+          tr: p.tr,
+          mv: p.fresh ? 1 : 2,
+          acted: 0,
+          moved: 0,
+        }));
+        // his bowmen stand behind his spearmen
+        let left = K.hp;
+        for (let i = 0; left > 0; i++) {
+          const h = Math.min(4, left);
+          left -= h;
+          U.push({
+            me: 0,
+            bow: i >= 3,
+            hp: h,
+            x: i >= 3 ? 0 : 1,
+            y: i >= 3 ? [2, 4][i - 3] : [1, 3, 2][i],
+            tr: 0.6,
+            mv: 2,
+            acted: 0,
+            moved: 0,
+          });
+        }
+        const kstart = K.hp;
+        let cur = null,
+          msg =
+            "Tap one of your hundreds, then a square to move to or an enemy to strike. Spears strike next to them, bows strike up to three squares away. Two against one hits harder. Mud on the bottom row is slow.",
+          over = false,
+          fx = null;
+        const unit = (x, y) => U.find((u) => u.hp > 0 && u.x === x && u.y === y),
+          dist = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y),
+          alive = (me) => U.filter((u) => u.me === me && u.hp > 0);
+        function reach(u) {
+          const seen = { [u.x + "," + u.y]: 0 },
+            q = [[u.x, u.y, 0]];
+          while (q.length) {
+            q.sort((a, b) => a[2] - b[2]);
+            const [x, y, d] = q.shift();
+            for (const [i, j] of [
+              [1, 0],
+              [-1, 0],
+              [0, 1],
+              [0, -1],
+            ]) {
+              const X = x + i,
+                Y = y + j,
+                k = X + "," + Y;
+              if (X < 0 || Y < 0 || X >= W || Y >= H || rock.has(k) || unit(X, Y)) continue;
+              const n = d + (mud.has(k) ? 2 : 1);
+              if (n <= u.mv && !(seen[k] <= n)) {
+                seen[k] = n;
+                q.push([X, Y, n]);
+              }
+            }
+          }
+          return seen;
+        }
+        const canHit = (u, t) => t.hp > 0 && t.me !== u.me && dist(u, t) <= (u.bow ? 3 : 1);
+        const chance = (u, t) =>
+          clamp(
+            (u.bow ? 0.5 : 0.62) +
+              0.2 * u.tr +
+              (alive(u.me).some((f) => f !== u && dist(f, t) === 1) ? 0.15 : 0) -
+              (mud.has(u.x + "," + u.y) ? 0.15 : 0),
+            0.1,
+            0.95,
+          );
+        function strike(u, t) {
+          u.acted = u.moved = 1;
+          const hit = Math.random() < chance(u, t);
+          let dmg = hit ? (!u.bow && alive(u.me).some((f) => f !== u && dist(f, t) === 1) ? 2 : 1) : 0;
+          dmg = Math.min(dmg, t.hp);
+          fx = { x: t.x, y: t.y, t: dmg ? "-" + dmg * 25 : "miss" };
+          if (dmg) {
+            if (t.me) {
+              t.p.hp -= dmg;
+              S.lost += dmg * 25;
+              feel(S, t.p.home, -3.5 * dmg, "Our people died.");
+            } else {
+              t.hp -= dmg;
+              K.hp = Math.max(0, K.hp - dmg);
+            }
+          }
+          return dmg;
+        }
+        function ended() {
+          if (over) return true;
+          if (K.hp <= 7) {
+            finish(true, "Kush has broken. They are running for the rapids.");
+            return true;
+          }
+          if (!alive(1).length || men(A) < start * 0.35) {
+            finish(false, "The line broke. They ran for the boats.");
+            return true;
+          }
+          return false;
+        }
+        function finish(won, t) {
+          over = true;
+          msg = t;
+          bury(S);
+          warOver(S, won);
+          draw();
+          show();
+        }
+        async function foeTurn() {
+          cur = null;
+          for (const u of alive(0)) {
+            if (ended()) return;
+            let T = alive(1).filter((t) => canHit(u, t));
+            if (!T.length) {
+              const R = reach(u),
+                goal = alive(1).sort((a, b) => dist(u, a) - dist(u, b) || a.hp - b.hp)[0];
+              let best = null;
+              for (const k in R) {
+                const [x, y] = k.split(",").map(Number),
+                  q = { x, y },
+                  d = dist(q, goal),
+                  v = Math.abs(d - (u.bow ? 3 : 1)) + (mud.has(k) ? 0.5 : 0) + R[k] * 0.01;
+                if (!best || v < best.v) best = { x, y, v };
+              }
+              if (best) {
+                u.x = best.x;
+                u.y = best.y;
+              }
+              T = alive(1).filter((t) => canHit(u, t));
+            }
+            if (T.length) {
+              T.sort((a, b) => a.hp - b.hp || chance(u, b) - chance(u, a));
+              strike(u, T[0]);
+            } else fx = null;
+            show(true);
+            await wait(still ? 0 : 380);
+          }
+          if (ended()) return;
+          U.forEach((u) => {
+            u.acted = u.moved = 0;
+            if (u.me) u.mv = 2;
+          });
+          fx = null;
+          msg = "Your turn.";
+          show();
+        }
+        function show(lock) {
+          $("ov").hidden = false;
+          const Z = 70,
+            R = cur && !cur.moved ? reach(cur) : {};
+          let o = `<rect width="${W * Z}" height="${H * Z}" fill="#e3bf80"/><rect y="${5 * Z}" width="${W * Z}" height="${Z}" fill="#8a6440"/>`;
+          for (let y = 0; y < H; y++)
+            for (let x = 0; x < W; x++) {
+              const k = x + "," + y;
+              o += `<rect class="sq" data-x="${x}" data-y="${y}" x="${x * Z + 1}" y="${y * Z + 1}" width="${Z - 2}" height="${Z - 2}" rx="4" fill="${k in R ? "#fbf0d2" : "#fff"}" fill-opacity="${k in R ? 0.75 : 0.08}" stroke="#a97f3f" stroke-opacity=".45"/>`;
+              if (rock.has(k))
+                o += `<path d="M${x * Z + 10} ${y * Z + 58}l8-34 18-12 18 12 8 34z" fill="#a8743f" stroke="#6b4a26" pointer-events="none"/>`;
+            }
+          for (const u of U)
+            if (u.hp > 0) {
+              const hot = cur && !cur.acted && canHit(cur, u);
+              o += `<g transform="translate(${u.x * Z} ${u.y * Z})" pointer-events="none">${u === cur ? `<rect x="3" y="3" width="64" height="64" rx="6" fill="#fff3d8" stroke="#203a7c" stroke-width="4"/>` : hot ? `<rect x="3" y="3" width="64" height="64" rx="6" fill="#a3341c" fill-opacity=".25" stroke="#a3341c" stroke-width="4"/><text x="35" y="17" text-anchor="middle" font-size="14" font-weight="700" fill="#6f200e">${Math.round(chance(cur, u) * 100)}%</text>` : ""}<g opacity="${u.me && u.acted ? 0.5 : 1}">${[0, 1, 2].map((i) => `<g transform="translate(${18 + i * 17} ${i % 2 ? 50 : 54}) scale(${u.me ? -1.15 : 1.15} 1.15)">${i * 25 < u.hp * 25 - 24 ? fig(u.bow ? "bow" : "army", u.me ? "#9c4f2c" : "#3d2214", u.me ? (u.p.pro ? "#203a7c" : "#f7efda") : "#c9862b") : ""}</g>`).join("")}</g>${[0, 1, 2, 3].map((i) => `<rect x="${13 + i * 11.5}" y="59" width="9.500" height="6" rx="2" fill="${i < u.hp ? (u.me ? "#203a7c" : "#1c130b") : "#fff3d8"}" stroke="#2b1d10" stroke-width=".7"/>`).join("")}</g>`;
+            }
+          if (fx)
+            o += `<text x="${fx.x * Z + 35}" y="${fx.y * Z + 34}" text-anchor="middle" font-size="26" font-weight="700" fill="#a3341c" stroke="#fff3d8" stroke-width="5" paint-order="stroke" pointer-events="none">${fx.t}</text>`;
+          $("box").innerHTML =
+            `<h2>The battle at ${CITY[c].n}</h2><p style="font-size:16px">${msg}</p><svg id="field" viewBox="0 0 ${W * Z} ${H * Z}">${o}</svg><div class="row" style="justify-content:space-between;margin-top:10px"><b>Kush: ${K.hp * 25}</b><b>You: ${men(A.filter((p) => p.hp > 0))}</b></div><div class="row eq" style="margin-top:8px">${over ? '<button class="go" id="w-end">Back to the map</button>' : `<button class="go" id="w-turn"${lock ? " disabled" : ""}>End turn</button><button id="w-back"${lock ? " disabled" : ""}>Pull back</button>`}</div>`;
+          if (over) {
+            $("w-end").onclick = () => {
+              $("ov").hidden = true;
+              draw();
+            };
+            return;
+          }
+          if (lock) return;
+          $("w-turn").onclick = () => {
+            S.orders++;
+            foeTurn();
+          };
+          $("w-back").onclick = () => {
+            S.orders++;
+            finish(
+              false,
+              "You called them back while there were still men to call. Kush has " + CITY[c].n + ".",
+            );
+          };
+          $("field").onclick = (e) => {
+            const q = e.target.closest(".sq");
+            if (!q) return;
+            const x = +q.dataset.x,
+              y = +q.dataset.y,
+              t = unit(x, y);
+            fx = null;
+            if (t && t.me) {
+              cur = t === cur ? null : t;
+            } else if (cur && t && !cur.acted && canHit(cur, t)) {
+              S.orders++;
+              const d = strike(cur, t);
+              msg = d ? d * 25 + " of them went down." : "They missed.";
+              cur = null;
+              if (ended()) return;
+            } else if (cur && !t && !cur.moved && x + "," + y in R) {
+              S.orders++;
+              cur.x = x;
+              cur.y = y;
+              cur.moved = 1;
+              if (!alive(0).some((v) => canHit(cur, v))) {
+                cur.acted = 1;
+                cur = null;
+              }
+            }
+            show();
+            if (!over && alive(1).every((u) => u.acted)) {
+              msg = "Everyone has moved.";
+              show(true);
+              setTimeout(foeTurn, still ? 0 : 350);
+            }
+          };
+        }
+        show();
+      }
+
+      /* ---------- The end of the year ---------- */
+      function report() {
+        const col = (k) => {
+          const Y = years[k];
+          if (!Y.over) return null;
+          const f = Object.values(Y.folk).reduce((a, b) => a + b, 0) / ORDER.length,
+            t = Math.max(1, Math.round(Y.time / 60000));
+          return [
+            Y.orders,
+            t + (t === 1 ? " minute" : " minutes"),
+            Math.round((Y.built / NEED) * 100) + "% built",
+            Math.round(Y.grain) + " (you started with 60)",
+            Y.lost,
+            Y.kush.st === "gone" ? "Beaten" : "Still in " + (Y.kush.loc ? CITY[Y.kush.loc].n : "the south"),
+            mood(f),
+          ];
+        };
+        const a = col("orders"),
+          b = col("full"),
+          L = [
+            "Orders you gave",
+            "Time it took",
+            "Temple",
+            "Grain",
+            "People who died",
+            "Kush",
+            "The cities, on the whole",
+          ],
+          other = mode === "orders" ? "full" : "orders";
+        $("ov").hidden = false;
+        $("box").innerHTML =
+          `<h2>How the year went</h2><table><tr><th></th><th>Orders to groups</th><th>Full control</th></tr>${L.map((t, i) => `<tr><td>${t}</td><td>${a ? a[i] : "Not played"}</td><td>${b ? b[i] : "Not played"}</td></tr>`).join("")}</table>
+  <p>${a && b ? "Which year do you remember better, and which would you want to play again next year, and the year after?" : "Try the year again with different orders, or play it with " + (other === "full" ? "full control" : "orders to groups") + " to compare."}</p>
+  <div class="row"><button class="go" id="r-again">Play it again</button><button id="r-other">${years[other].over ? "Look at the other map" : "Play it with " + (other === "full" ? "full control" : "orders to groups")}</button><button id="r-close">Close</button></div>`;
+        $("r-again").onclick = () => reset();
+        $("r-other").onclick = () => {
+          $("ov").hidden = true;
+          setMode(other);
+        };
+        $("r-close").onclick = () => {
+          $("ov").hidden = true;
+        };
+      }
+
+      let rs;
+      const ro = new ResizeObserver(() => {
+        clearTimeout(rs);
+        rs = setTimeout(() => {
+          if (!busy) {
+            drawLand();
+            tokens();
+          }
+        }, 60);
+      });
+      ro.observe($("scroll"));
+      const hot = window.claude?.hot;
+      hot?.snapshot?.(() => ({ v: 1, years, mode }));
+      const boot = (d) => {
+        if (d?.v === 1) {
+          years.orders = d.years.orders;
+          years.full = d.years.full;
+          mode = d.mode;
+          S = years[mode];
+        }
+        draw();
+        if (!$("ov").hidden) return;
+        checkBattle();
+      };
+      hot?.ready ? hot.ready(boot) : boot(hot?.data);
+    </script>
+  </body>
 </html>

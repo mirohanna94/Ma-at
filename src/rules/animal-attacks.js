@@ -2,6 +2,7 @@
 // the mines and to the walls of a city. A few soldiers nearby are enough to keep them off. In a long peace without any, the
 // animals get bolder every season. The numbers and what simulated games showed are in ideas/wildlife/README.md.
 import { AT_WAR, companies, companiesAt, strengthOfCompanies } from "../army/companies.js";
+import { ridersGuard } from "../horses/horses.js";
 import { clamp } from "../lib/maths.js";
 import { CITY_SPOTS, WORK_SPOTS } from "../map/geography.js";
 import { ANSWERS, ATTACKS, WHERE, WHY } from "../text/animal-attacks.js";
@@ -42,7 +43,8 @@ const enough = (strength) => clamp(strength, 0, 1);
 const atHome = () => companies().filter((company) => company.at !== AT_WAR && !company.way);
 
 // How well all of Egypt is watched over, from 0 to 1.
-export const watchOverEgypt = () => enough(barracks() + strengthOfCompanies(atHome()) / ENOUGH / 2);
+export const watchOverEgypt = () =>
+  enough(barracks() + ridersGuard() + strengthOfCompanies(atHome()) / ENOUGH / 2);
 // And one place: by the companies that stand there, those in the next city, the border guards, and the men in the barracks.
 export function watchOver(x, city) {
   const nearby = atHome().filter(
@@ -53,7 +55,8 @@ export function watchOver(x, city) {
     strengthOfCompanies(companiesAt(city)) / ENOUGH +
       strengthOfCompanies(nearby) / ENOUGH / 2 +
       border +
-      barracks(),
+      barracks() +
+      ridersGuard(),
   );
 }
 export const canSendSoldiers = () => barracks() > 0 || atHome().length > 0;

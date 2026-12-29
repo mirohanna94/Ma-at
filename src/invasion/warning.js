@@ -10,6 +10,7 @@ import { clamp } from "../lib/maths.js";
 import { pick } from "../rules/random.js";
 import { fill, march, ourStrength } from "./enemies.js";
 import { asked, byNature, order, queueMarch, speak } from "./scene.js";
+import { RIDER } from "../horses/text.js";
 import {
   CHILD_ASKS,
   COUNCIL,
@@ -23,8 +24,9 @@ import {
 
 export function warnPharaoh() {
   const { seenBy, foe, why, n } = march();
-  const counted = seenBy === "eyes";
-  const who = counted ? "eyes" : newGuest("Soldier from the last watchtower", { f: 0 });
+  const counted = seenBy !== "border";
+  const who =
+    seenBy === "eyes" ? "eyes" : newGuest(counted ? RIDER : "Soldier from the last watchtower", { f: 0 });
   const guess = clamp(n + pick([-1, 0, 1]), 1, 5);
   const { talk, fight, hide } = FIRST_ORDERS;
   if (counted) {
@@ -36,9 +38,13 @@ export function warnPharaoh() {
       asks: [
         asked(WHO_ARE_THEY, WHO_ARE_THEY[foe]),
         asked(WHAT_WAS_SEEN, WHAT_WAS_SEEN[why]),
-        asked(HOW_MANY, counted ? HOW_MANY.counted : HOW_MANY.guessed, {
-          more: { guess: sizeInWords(guess) },
-        }),
+        asked(
+          HOW_MANY,
+          seenBy === "riders" ? HOW_MANY.riders : counted ? HOW_MANY.counted : HOW_MANY.guessed,
+          {
+            more: { guess: sizeInWords(guess) },
+          },
+        ),
       ],
       opts: [
         order(
