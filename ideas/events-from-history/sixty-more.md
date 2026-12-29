@@ -1,6 +1,6 @@
 # Sixty more events from ancient writings
 
-**Status:** proposed. None of the 60 has been reviewed yet. Four are written in full, in `src/text/from-writings.js`.
+**Status:** proposed. None of the 60 has been reviewed yet. 12 are written in full, in `src/text/from-writings.js` and `src/text/trials-from-writings.js`.
 
 These are numbers 64 to 123, and none repeats the first 63 or a scene that’s already in the game: 16 for sailing, 20 for time in cities, and 24 for court and its trials. Each one begins from something really written in or about ancient Egypt. **Written** says what the document tells. **In the game** and **Months later** are made up. For 46 of them we checked the passage in a translation. For the other 14 we only had a description of the document, and the source line says so. The same data is in `events.json`.
 
@@ -410,7 +410,7 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 103. Two books that don’t agree
 
-**Written:** Mose’s family fought over the same land for generations. His mother’s name had vanished from the registers, and he won by bringing neighbours who remembered that his family had farmed it and paid the tax.
+_Written in full._ **Written:** Mose’s family fought over the same land for generations. His mother’s name had vanished from the registers, and he won by bringing neighbours who remembered that his family had farmed it and paid the tax.
 
 **In the game:** The palace’s book says that a family never owned its land. The village says that everybody knows they did. Somebody changed the book, and it was your clerk, or your father’s, or the family itself.
 
@@ -420,7 +420,7 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 104. Three who’ll swear
 
-**Written:** A man said that a dead official had left him his property to look after. The son said that his father never wrote it. The court wanted three witnesses who would swear to it, and without them he’d lose.
+_Written in full._ **Written:** A man said that a dead official had left him his property to look after. The son said that his father never wrote it. The court wanted three witnesses who would swear to it, and without them he’d lose.
 
 **In the game:** He has two witnesses. The third could swear, and hesitates, and won’t say why in front of the others. You can let two be enough, wait for him, or ask him alone.
 
@@ -490,7 +490,7 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 111. My brother’s wife
 
-**Written:** In a tale, a wife tried to win her husband’s younger brother. He refused. She told her husband that he had attacked her, and he waited behind the stable door with a spear.
+_Written in full._ **Written:** In a tale, a wife tried to win her husband’s younger brother. He refused. She told her husband that he had attacked her, and he waited behind the stable door with a spear.
 
 **In the game:** Two brothers who shared one house stand as far apart as the hall allows. She says one thing and he says another. Either may be true, and the older brother has already sharpened something.
 
@@ -520,7 +520,7 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 114. The stone that turns
 
-**Written:** A builder left one loose stone in the wall of a pharaoh’s treasury and told his two sons. The gold went down and the seals stayed whole. One was caught in a trap. The other was so clever that the pharaoh gave him his daughter.
+_Written in full._ **Written:** A builder left one loose stone in the wall of a pharaoh’s treasury and told his two sons. The gold went down and the seals stayed whole. One was caught in a trap. The other was so clever that the pharaoh gave him his daughter.
 
 **In the game:** Gold is missing, and every seal is whole. The builder is dead, and his sons are both in court, to help. You can set a trap, look at the wall, or ask their mother.
 
@@ -560,7 +560,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 118. Whose silver bought her?
 
-**Written:** Iry-nefret bought a servant girl from a merchant and paid in cloth and bronze. A soldier said that some of it belonged to another woman, Bakmut. She swore, and six witnesses came. The end of the papyrus is lost.
+_Written in full._ **Written:** Iry-nefret bought a servant girl from a merchant and paid in cloth and bronze. A soldier said that some of it belonged to another woman, Bakmut. She swore, and six witnesses came. The end of the papyrus is lost.
 
 **In the game:** She says that every piece was hers. Six people have been called, and each knows about one bowl. The girl who was bought was there, too, and nobody has thought of asking her.
 
@@ -570,7 +570,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 119. He swore, and went dark
 
-**Written:** Neferabu had a stone set up to say that he’d sworn falsely by Ptah, and that the god had made him see darkness by day. He told everybody to beware of it.
+_Written in full._ **Written:** Neferabu had a stone set up to say that he’d sworn falsely by Ptah, and that the god had made him see darkness by day. He told everybody to beware of it.
 
 **In the game:** A man who won his case last year has asked for it to be opened again, against himself. He has lost his sight. The doctor says that it would have come anyway.
 
@@ -580,7 +580,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 120. The singers were told to start
 
-**Written:** In a story, a man from Memphis came to complain, and every time that he opened his mouth, the singers and players drowned him out. He went away weeping. The story hints that his complaint was about the pharaoh’s own secret.
+_Written in full._ **Written:** In a story, a man from Memphis came to complain, and every time that he opened his mouth, the singers and players drowned him out. He went away weeping. The story hints that his complaint was about the pharaoh’s own secret.
 
 **In the game:** You notice that the musicians always begin when one particular man steps forward. Somebody pays them. It’s about the vizier, or your wife’s brother, or you.
 
@@ -590,7 +590,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 121. He heard, and said nothing
 
-**Written:** Ankhsheshonq’s old friend told him of a plot. He argued against it, but he didn’t report it, and a servant had been listening. He went to prison, and wrote a book of advice to his son on broken jars.
+_Written in full._ **Written:** Ankhsheshonq’s old friend told him of a plot. He argued against it, but he didn’t report it, and a servant had been listening. He went to prison, and wrote a book of advice to his son on broken jars.
 
 **In the game:** The plotters are caught. One man at court had known for a month. He says that he was trying to talk his friend out of it. That’s true, or it’s what he’d say.
 

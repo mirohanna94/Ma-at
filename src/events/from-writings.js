@@ -7,7 +7,10 @@ import { state } from "../rules/state.js";
 import { godOf } from "../rules/temples.js";
 import { CITIES } from "../text/cities.js";
 import { keepFace } from "./hear-later.js";
-import { STORIES } from "../text/from-writings.js";
+import { STORIES as FIRST } from "../text/from-writings.js";
+import { TRIAL_STORIES } from "../text/trials-from-writings.js";
+
+export const STORIES = { ...FIRST, ...TRIAL_STORIES };
 
 const MONTHS_UNTIL_HEARD = [3, 7];
 const ON_THE_RIVER = 0.35; // how often a trip home has a story in it
@@ -129,11 +132,15 @@ export function storyInTheCity(city) {
   return canTell("stone") && random() < IN_THE_CITY ? tell("stone", { city }) : null;
 }
 
-// The two trials join the other things that come up at court.
-export const TRIALS = ["judges", "pawned"].map((id) => ({
-  id,
-  w: 2,
-  max: 1,
-  ok: () => state.year > 1 && canTell(id),
-  run: () => tell(id),
-}));
+// A trial nobody has heard yet joins the other things that come up at court.
+const TRIAL_IDS = ["judges", "pawned", ...Object.keys(TRIAL_STORIES)];
+export const untoldTrials = () => TRIAL_IDS.filter(canTell);
+export const TRIALS = [
+  {
+    id: "trial",
+    w: 4,
+    max: TRIAL_IDS.length,
+    ok: () => state.year > 1 && untoldTrials().length > 0,
+    run: () => tell(pick(untoldTrials())),
+  },
+];

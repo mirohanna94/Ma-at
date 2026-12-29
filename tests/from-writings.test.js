@@ -1,13 +1,19 @@
 // The stories that begin from ancient writings: every path can be played, fits a phone, and is heard of again.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canTell, storyOnTheRiver, tell } from "../src/events/from-writings.js";
+import {
+  canTell,
+  STORIES,
+  storyOnTheRiver,
+  tell,
+  TRIALS,
+  untoldTrials,
+} from "../src/events/from-writings.js";
 import { matterStore } from "../src/matters/tools.js";
 import { chance, laterPassesMonth } from "../src/rules/later.js";
 import { newGame } from "../src/rules/new-game.js";
 import { findPerson } from "../src/rules/people-lookup.js";
 import { state } from "../src/rules/state.js";
-import { STORIES } from "../src/text/from-writings.js";
 import { COURT } from "../src/text/people.js";
 
 chance.begins = chance.goesOn = 1;
@@ -91,4 +97,16 @@ test("a story is told once in a game, and a game without the field can still be 
   tell("fish");
   assert.equal(canTell("fish"), false);
   assert.equal(storyOnTheRiver(), null);
+});
+
+test("a trial that has been heard isn’t drawn again", () => {
+  begin();
+  state.year = 3;
+  const heard = untoldTrials().length;
+  for (let count = 0; count < heard; count++) {
+    assert.ok(TRIALS[0].ok());
+    check(TRIALS[0].run());
+  }
+  assert.equal(new Set(state.written).size, heard);
+  assert.equal(TRIALS[0].ok(), false);
 });
