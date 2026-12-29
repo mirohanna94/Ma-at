@@ -1,0 +1,80 @@
+{
+  "court": {
+    "hello": {
+      "calm": ["Hello, my lord.", "Oh. Hello, my lord."],
+      "pleased": ["Pharaoh! It's good to see you.", "I was hoping you would come, my lord."],
+      "angry": ["So you've come.", "You wanted to see me."],
+      "afraid": ["My lord, what has happened?", "My lord, did I do something wrong?"],
+      "hurt": ["You remembered me, then.", "I didn't think you would come."]
+    },
+    "goodbye": {
+      "calm": ["Goodbye, my lord.", "I'll leave you now, my lord."],
+      "pleased": ["Until next time, Pharaoh!", "Thank you, my lord. Thank you."],
+      "angry": ["We're finished here.", "I would like to go now."],
+      "afraid": ["I must go, my lord, and quickly.", "Please, may I go now?"],
+      "hurt": ["Goodbye, then.", "I won't trouble you again."]
+    },
+    "yes": {
+      "calm": ["Yes, my lord.", "Yes, my lord, if you wish."],
+      "pleased": ["Yes! Gladly!", "Oh, yes, my lord."],
+      "angry": ["Fine. Have it your way.", "Yes. If I must."],
+      "afraid": ["Yes, my lord, right away!", "Yes, yes, whatever you say."],
+      "hurt": ["Yes. As you like.", "Yes, my lord. I suppose so."]
+    },
+    "no": {
+      "calm": ["No, my lord.", "I'm afraid not, my lord."],
+      "pleased": ["No, no, my lord, not at all!", "Oh no, my lord, please don't worry."],
+      "angry": ["No! I will not.", "No. I can't agree to that."],
+      "afraid": ["No, my lord, we can't!", "No, please, my lord."],
+      "hurt": ["No. Not after that.", "No, my lord. I'd rather not."]
+    },
+    "grumble": {
+      "angry": ["I've had enough of this.", "Nobody ever listens to me."],
+      "afraid": ["I don't like this at all.", "This is going to end badly."],
+      "hurt": ["After everything I've done.", "I should have expected it."]
+    },
+    "cheer": {
+      "calm": ["Life, prosperity and health!", "May the gods keep you, my lord."],
+      "pleased": ["Long live the pharaoh!", "Oh, that's wonderful news!"]
+    }
+  },
+  "family": {
+    "hello": {
+      "calm": ["Hello. Come and sit with me.", "Oh. Hello."],
+      "pleased": ["There you are! I missed you.", "I was hoping you would come."],
+      "angry": ["So you've come.", "You wanted to see me."],
+      "afraid": ["What is it? What has happened?", "Did I do something wrong?"],
+      "hurt": ["You remembered me, then.", "I didn't think you would come."]
+    },
+    "goodbye": {
+      "calm": ["Goodbye. Don't stay up too late.", "I'll leave you now."],
+      "pleased": ["Come back soon!", "Thank you. Thank you for coming."],
+      "angry": ["We're finished here.", "I would like to be alone now."],
+      "afraid": ["Go, and please be careful.", "Please don't be gone for long."],
+      "hurt": ["Goodbye, then.", "I won't trouble you again."]
+    },
+    "yes": {
+      "calm": ["Yes, of course.", "Yes, if you want to."],
+      "pleased": ["Yes! Gladly!", "Oh, yes. I'd like that."],
+      "angry": ["Fine. Have it your way.", "Yes. If I must."],
+      "afraid": ["Yes, and quickly!", "Yes, yes, whatever you say."],
+      "hurt": ["Yes. As you like.", "Yes. I suppose so."]
+    },
+    "no": {
+      "calm": ["No, I don't think so.", "I'm afraid not."],
+      "pleased": ["No, no, not at all!", "Oh no, please don't worry."],
+      "angry": ["No! I will not.", "No. I can't agree to that."],
+      "afraid": ["No, you can't do that!", "No, please don't."],
+      "hurt": ["No. Not after that.", "No. I'd rather not."]
+    },
+    "grumble": {
+      "angry": ["I've had enough of this.", "Nobody ever listens to me."],
+      "afraid": ["I don't like this at all.", "This is going to end badly."],
+      "hurt": ["After everything I've done.", "I should have expected it."]
+    },
+    "cheer": {
+      "calm": ["Well done. I'm proud of you.", "I'm so glad."],
+      "pleased": ["You did it! You really did it!", "Oh, that's wonderful news!"]
+    }
+  }
+}
