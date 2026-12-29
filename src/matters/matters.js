@@ -1,7 +1,9 @@
 // The matters people bring to the pharaoh. Each is put together from who came, who it's about, what it's about and what
 // is secretly true. What you decide comes back months later, and depends on that truth. See ideas/matters/README.md.
 import { armyPassesMonth } from "../army/army-season.js";
+import { animalsAreSeen } from "../events/animal-warnings.js";
 import { invasionPassesMonth } from "../invasion/march.js";
+import { animalsPassMonth } from "../rules/animal-attacks.js";
 import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
 import { nameOfPost } from "../rules/people-names.js";
@@ -9,6 +11,7 @@ import { queueScene } from "../rules/chronicle.js";
 import { newForemenStart, quarrelsPassMonth } from "../rules/quarrels.js";
 import { laterPassesMonth, storyBegins, storyGoesOn } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
+import { boatNeedsMending } from "../events/boat-mending.js";
 import { boatIsMissed } from "../events/boats.js";
 import { feluccaIsMissed } from "../events/headman.js";
 import { metalsAreMissed, metalsMove } from "../rules/metals.js";
@@ -500,18 +503,21 @@ function othersComeToCourt() {
 }
 
 // Call once a month. At most one thing is heard of in a month, so old matters don't crowd out new ones.
-export function mattersPassMonth() {
+export function mattersPassMonth({ closing = false } = {}) {
   matterStore().month++;
   newForemenStart();
   metalsMove();
   armyPassesMonth();
+  animalsPassMonth(closing);
   // One thing comes back in a month. Matters and everything else take turns at going first, so neither waits for ever.
   const matterFirst = matterStore().month % 2;
   const spoken =
     invasionPassesMonth() ||
+    animalsAreSeen(queueScene) ||
     othersComeToCourt() ||
     quarrelsPassMonth() ||
     boatIsMissed(queueScene) ||
+    boatNeedsMending(queueScene) ||
     feluccaIsMissed(queueScene) ||
     metalsAreMissed() ||
     (matterFirst && somethingComesBack());

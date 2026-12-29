@@ -3,6 +3,7 @@
 import { spymasterIs } from "../army/spy.js";
 import { visit } from "../events/audiences.js";
 import { nameOfPost } from "../rules/people-names.js";
+import { SECOND_WIFE, sitWithSecond } from "../marriage/second-wife.js";
 import { state } from "../rules/state.js";
 import { monthsSpent } from "../rules/time.js";
 import { CITIES } from "../text/cities.js";
@@ -28,6 +29,9 @@ export function sitWith(who) {
   known[key] = monthNow();
   if (who === "eyes") {
     return spymasterComes();
+  }
+  if (who === SECOND_WIFE) {
+    return sitWithSecond(known[key]);
   }
   const child = who.startsWith("kid") ? state.kids[+who.slice(3)] : null;
   const most = again

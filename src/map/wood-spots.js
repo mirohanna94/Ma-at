@@ -1,18 +1,36 @@
 // The four woods of acacia, outside cities at the edge of the farms, and beside each a piece of ground where a grove can be
 // planted in rows. Beside the river near each of them is where a big flood can bring up more, and further out there are dry
 // valleys where trees may come up by themselves one day. This says where each tree stands. The trees nearest the city come first, because they're the first to be cut.
-import { alongTrack, COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "./desert-spots.js";
-import { CITY_SPOTS, EAST_EDGE, FIRST_CITY_SPOTS, riverZ, VIEW_MIN_X } from "./geography.js";
 import {
-  DITCH_SPOTS,
-  FARM_SPOTS,
+  alongTrack,
+  COPPER_TRACK,
+  DESERT_PLACES,
+  MINE_HILLS,
+  MINE_TRACK,
+  wayToFields,
+} from "./desert-spots.js";
+import {
+  beforeIsland,
+  besideIsland,
+  CITY_SPOTS,
+  EAST_EDGE,
+  FIRST_CITY_SPOTS,
+  fromRiver,
+  riverZ,
+  VIEW_MIN_X,
+  WIDER,
+  workSpot,
+} from "./geography.js";
+import {
   FIRST_DITCH_SPOTS,
   FIRST_FARM_SPOTS,
-  freeLand,
+  freePlain,
+  PLAIN_DITCHES,
+  PLAIN_FARMS,
   unevenness,
-  wasFreeLand,
+  wasFreePlain,
 } from "./land-spots.js";
-import { fieldEdge } from "./river-shape.js";
+import { plainFieldEdge as fieldEdge } from "./river-shape.js";
 import { DITCHES_MINDED, SETTLEMENT_SPOTS } from "./settlement-spots.js";
 import { isDry, toDryLand } from "./waters.js";
 
@@ -37,16 +55,21 @@ const GROVE_APART = 1.1;
 
 const farms = Object.entries(FARMS_MINDED).flatMap(([field, most]) => FIRST_FARM_SPOTS[field].slice(0, most));
 const ditches = FIRST_DITCH_SPOTS.slice(0, DITCHES_MINDED);
-const tracks = [MINE_TRACK, COPPER_TRACK, ...DESERT_PLACES.map((place) => wayToFields(place))].flatMap(
-  (track) => alongTrack(track, 0.6),
-);
+const tracks = [
+  MINE_TRACK,
+  COPPER_TRACK,
+  ...DESERT_PLACES.map((place) => wayToFields(place, undefined, fieldEdge)),
+].flatMap((track) => alongTrack(track, 0.6));
 // Shedet has moved out into the Fayum since the woods were laid out around the towns.
-const FIRST_TOWNS = Object.values({ ...SETTLEMENT_SPOTS, crocodilopolis: { x: 27.6, z: -8.89882467231501 } });
+const FIRST_TOWNS = Object.values({
+  ...SETTLEMENT_SPOTS,
+  crocodilopolis: { x: 27.6, z: -8.89882467231501 - WIDER },
+}).map(({ x, z }) => ({ x, z: beforeIsland(x, z) }));
 const clearOf = (things, x, z, far) => things.every((thing) => Math.hypot(thing.x - x, thing.z - z) > far);
 const isFree = (x, z, side, farmRoom = 1.3) =>
   x > VIEW_MIN_X &&
   x < EAST_EDGE &&
-  wasFreeLand(x, z, 0.4) &&
+  wasFreePlain(x, z, 0.4) &&
   clearOf(farms, x, z, farmRoom) &&
   clearOf(tracks, x, z, 0.8) &&
   clearOf(FIRST_TOWNS, x, z, 4.4) &&
@@ -142,7 +165,7 @@ const VALLEYS = [
 ];
 
 function valleyWood([middleX, side, away]) {
-  const z = riverZ(middleX) + side * away;
+  const z = riverZ(middleX) + side * fromRiver(away);
   return Array.from({ length: VALLEY_TREES }, (_, i) => {
     const turn = i * 2.4;
     const far = 0.75 * Math.sqrt(i);
@@ -151,11 +174,21 @@ function valleyWood([middleX, side, away]) {
 }
 VALLEYS.forEach((valley, i) => (WOODS["valley" + i] = valleyWood(valley)));
 // The arms of the river were drawn later, so the trees that stood there have moved to their banks. The trees where Abydos and
-// its neighbours, or the farms that made way for them, stand now have moved to the nearest free ground.
-const farmsNow = Object.entries(FARMS_MINDED).flatMap(([field, most]) => FARM_SPOTS[field].slice(0, most));
+// its neighbours, or the farms that made way for them, stand now have moved to the nearest free ground, and so have those that
+// would have stood in a cliff.
+const farmsNow = Object.entries(FARMS_MINDED).flatMap(([field, most]) => PLAIN_FARMS[field].slice(0, most));
 const movedFarms = farmsNow.filter(({ moved }) => moved);
+// No tree stands in the rock of the cliffs beside the mines.
+const CLIFFS = ["mine", "copper"].map(workSpot).flatMap((mine) =>
+  MINE_HILLS.map(([along, away, width]) => ({
+    x: mine.x + along,
+    z: mine.z + away,
+    wide: width * 1.2 + 0.4,
+  })),
+);
+const onACliff = ({ x, z }) => CLIFFS.some((cliff) => Math.hypot(cliff.x - x, cliff.z - z) < cliff.wide);
 const inTheWay = ({ x, z }) =>
-  (!freeLand(x, z, 0.4) && wasFreeLand(x, z, 0.4)) || !clearOf(movedFarms, x, z, 1.2);
+  onACliff({ x, z }) || (!freePlain(x, z, 0.4) && wasFreePlain(x, z, 0.4)) || !clearOf(movedFarms, x, z, 1.2);
 for (const wood in WOODS) {
   WOODS[wood].forEach((tree, i, trees) => {
     if (inTheWay(tree)) {
@@ -168,7 +201,8 @@ for (const wood in WOODS) {
         .filter((other) => other !== tree);
       trees[i] = free.find(
         ({ x, z, side }) =>
-          freeLand(x, z, 0.4) &&
+          freePlain(x, z, 0.4) &&
+          !onACliff({ x, z }) &&
           isDry(x, z, 0.35) &&
           side * (z - riverZ(x)) > fieldEdge(x) &&
           clearOf(farmsNow, x, z, 1.2) &&
@@ -187,6 +221,10 @@ for (const wood in WOODS) {
     });
     trees[i] = places.find(({ x, z }) => clearOf(others, x, z, 0.62));
   });
+}
+// The banks move apart for the island at Elephantine, and the trees with them.
+for (const wood in WOODS) {
+  WOODS[wood] = WOODS[wood].map((tree) => ({ ...tree, z: besideIsland(tree.x, tree.z) }));
 }
 export const VALLEY_IDS = VALLEYS.map((valley, i) => "valley" + i);
 // The city that people name when they say where a valley is.

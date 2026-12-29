@@ -8,13 +8,13 @@ export const GUILD_PEOPLE = {
   },
   builders: {
     n: "builders",
-    note: "Best at building, at the quarry and at taking an old wall apart, and they waste less stone than anybody",
-    homeNote: "At home they carve bowls and tables to sell",
+    note: "Best at building, at the quarry, on the canals and at taking an old wall apart. While they’re at home, you can have them put a high wall round a city, or put it up again after a raid",
+    homeNote: "At home they look after the ditches, so a bad flood does less harm",
   },
   artists: {
-    n: "artists",
+    n: "artisans",
     paints: 1,
-    note: "Best at carving statues. What they help to build is loved more",
+    note: "Best at carving statues. They carve your temples and pyramids as the builders raise them",
     homeNote: "At home they paint and gild for the temples",
   },
   smiths: {
@@ -27,9 +27,14 @@ export const GUILD_PEOPLE = {
     note: "Best in the barracks and on the border, because they bring their own spears and know how to use them",
     homeNote: "At home they drill in the mornings and farm in the afternoons",
   },
+  woodcutters: {
+    n: "woodcutters",
+    note: "In the acacia woods they waste so little that they get twice as much out of every tree, and they plant new woods without being asked",
+    homeNote: "At home they sharpen their axes and sell firewood",
+  },
   boatmen: {
     n: "boatmen",
-    note: "While they’re at home, goods come faster and fewer boats sink. They’re also the best at cutting acacia, because they know what a plank should look like",
+    note: "While they’re at home, your boats are bigger and sink less often, goods come faster, cedar costs you less, and you hear when a boat needs mending",
     homeNote: "At home they build and sail boats",
   },
   merchants: {
@@ -51,11 +56,6 @@ export const GUILD_PEOPLE = {
     n: "winemakers",
     note: "Best in the vineyards, and their wine is better and keeps longer",
     homeNote: "At home they press their own wine",
-  },
-  canalmen: {
-    n: "canal men",
-    note: "Best on the canals, and a bad flood does less harm while you have them",
-    homeNote: "At home they look after the ditches",
   },
   papyrusmakers: {
     n: "papyrus makers",

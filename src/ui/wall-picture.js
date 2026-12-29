@@ -40,6 +40,9 @@ export async function readyWall(name) {
 // Any other picture in public/, ready to draw, or null.
 export const readyPicture = (file) => ready(file);
 
+// Starts fetching pictures that may be wanted soon.
+export const fetchPictures = (files) => files.forEach(load);
+
 // Waits until every picture in the hall of the weighing can be drawn.
 export const readyHall = () => Promise.all(HALL_PICTURES.map((name) => ready("hall/" + name)));
 

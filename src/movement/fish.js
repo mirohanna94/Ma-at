@@ -5,6 +5,7 @@ import { floodWater, waterSurface } from "../art/water.js";
 import { TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
+import { islandKeepsOff } from "../map/island.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { barge } from "./boats.js";
 import { besideBarge } from "./ferries.js";
@@ -43,10 +44,10 @@ export const startFish = startSwimming;
 export const finishFish = finishSwimming;
 
 // A ring that spreads and is gone. `share` is how far it has come, from 0 to 1. Rings that repeat start again after that.
-export function drawRing(x, z, share, size, repeats = true) {
+export function drawRing(x, z, share, size, repeats = true, y = waterSurface() + 0.012) {
   const now = repeats ? share - Math.floor(share) : share;
   if (now > 0 && now < 1) {
-    putFish("ring", x, waterSurface() + 0.012, z, 0, size * (0.25 + 0.75 * Math.sqrt(now)));
+    putFish("ring", x, y, z, 0, size * (0.25 + 0.75 * Math.sqrt(now)));
   }
 }
 
@@ -65,7 +66,9 @@ export function placeOfFish(shoal, fish, time, flooded = 0) {
   const middle = shoal.across * (river - 0.45);
   const home = shoal.toFields ? middle + (shoal.toFields * fields - middle) * flooded : middle;
   const reach = river - FROM_THE_BANK + (shoal.toFields ? (fieldEdge(x) - river) * flooded : 0);
-  const away = home + Math.sin(angle) * shoal.wide + beside;
+  let away = home + Math.sin(angle) * shoal.wide + beside;
+  const keepsOff = islandKeepsOff(x);
+  away = (away < 0 ? -1 : 1) * Math.max(keepsOff && keepsOff + 0.35 + Math.abs(beside), Math.abs(away));
   return { x, z: riverZ(x) + Math.max(-reach, Math.min(reach, away)) };
 }
 

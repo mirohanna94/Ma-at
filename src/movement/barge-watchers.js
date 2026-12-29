@@ -1,17 +1,22 @@
 // Who comes to see the royal barge: children and townspeople walk out onto the dock of their city as it passes,
 // farmers from the fields nearby join them, and everybody goes home afterwards.
+import { isSeenAsHeld } from "./raid-clock.js";
 import { cityModels, DOCK_TOP } from "../art/city-models.js";
+import { cityCovers } from "../art/great-city.js";
 import { stamp } from "../art/shapes.js";
 import { clamp, lerp } from "../lib/maths.js";
-import { PALACE_QUAY_X, riverZ } from "../map/geography.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fromRiver, PALACE_QUAY_X, riverZ } from "../map/geography.js";
+import { fieldEdge, quayEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { hatesKing } from "../rules/cities.js";
+import { isCircled } from "../rules/animal-attacks.js";
 import { state } from "../rules/state.js";
 import { barge } from "./boats.js";
 import { bargeZ, noticesBarge, stillToCome, turnBetween, WORKERS_NOTICE } from "./noticing.js";
-import { hairOf, PERSON_SIZE } from "./people.js";
+import { childLook, townLook } from "./looks.js";
+import { PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson } from "./skeleton.js";
+import { isHere, isWall, stepsAside } from "./step-aside.js";
 
 const CHILDREN = 3;
 const TOWNSPEOPLE = 5;
@@ -57,8 +62,8 @@ function dockOf(index) {
     x: city.x,
     middle,
     side: city.z > middle ? 1 : -1,
-    water: riverHalfWidth(city.x),
-    wall: Math.abs(city.z - middle) - 1.4,
+    water: quayEdge(city.x, city.z > middle ? 1 : -1),
+    wall: (city.z - middle) * (city.z > middle ? 1 : -1) - 1.4,
     cityZ: city.z,
   };
 }
@@ -69,7 +74,7 @@ function spotBy(dock, across, away) {
 
 // Nobody comes out for a pharaoh their city can't stand.
 function welcomes(city) {
-  return !city.dead && !city.held && city.stage !== 2 && !hatesKing(city);
+  return !city.dead && !isSeenAsHeld(city) && city.stage !== 2 && !hatesKing(city);
 }
 
 export function startFarmersCount() {
@@ -83,6 +88,9 @@ export function farmersPlaceAtDock(x, side, number) {
   state.cities.forEach((city, index) => {
     const model = cityModels[index];
     const distance = Math.abs(model.x - x);
+    if (standsOnIsland(model.x, model.z)) {
+      return;
+    }
     if (distance < nearest && welcomes(city) && model.z > riverZ(model.x) === side > 0) {
       best = index;
       nearest = distance;
@@ -131,6 +139,58 @@ function pointOn(path, walked) {
   }
 }
 
+// Open ground near the walls for a game of tag, with a free way down to the dock, or null. Looked for once a season.
+const PLAYS = 0.34;
+const GOODS_LIE = 3.1; // on that side of the dock (src/daily-life/goods-boat.js)
+const grounds = new Map();
+function playground(index, dock) {
+  const last = grounds.get(index);
+  if (last?.turn === state.turn) {
+    return last.at;
+  }
+  const free = (x, z) => !isWall(x, z);
+  const openTo = ([fromX, fromZ], [toX, toZ]) => {
+    const steps = Math.ceil(Math.hypot(toX - fromX, toZ - fromZ) / 0.12);
+    return Array.from({ length: steps + 1 }, (_, i) => i / steps).every((share) =>
+      free(lerp(fromX, toX, share), lerp(fromZ, toZ, share)),
+    );
+  };
+  const roomAround = (x, z) =>
+    Array.from({ length: 10 }, (_, i) => (i / 10) * Math.PI * 2).every(
+      (angle) => free(x + Math.cos(angle) * PLAYS, z + Math.sin(angle) * PLAYS) && free(x, z),
+    );
+  const landing = spotBy(dock, 0, dock.wall);
+  let best = null;
+  for (let across = -4.4; across <= 4.6; across += 0.2) {
+    for (let away = 0; away < 3; away += 0.2) {
+      const at = [dock.x + across, landing[1] + dock.side * (away - 0.8)];
+      if (across > 0 && across < GOODS_LIE) {
+        continue;
+      }
+      const far = Math.hypot(across, away);
+      if (
+        (best && far >= best.far) ||
+        Math.abs(across) < 1.3 ||
+        !roomAround(...at) ||
+        !roomAround(at[0] + Math.sign(across) * 0.62, at[1])
+      ) {
+        continue;
+      }
+      // Straight to the dock, or first along the walls.
+      const corner = [at[0], landing[1]];
+      const path = [
+        [at, landing],
+        [at, corner, landing],
+      ].find((points) => points.slice(1).every((point, i) => openTo(points[i], point)));
+      best = path ? { far, path } : best;
+    }
+  }
+  grounds.set(index, { turn: state.turn, at: best?.path ?? null });
+  return best?.path ?? null;
+}
+
+const NUMBERS = "watcher-"; // tells them apart from everybody else
+
 // Moves one person along their path to the dock or back, and draws them. They are out of sight indoors.
 function animateVisitor(key, seconds, time, { path, coming, child, number, indoors, deckFrom, deckTop }) {
   const person = crowd[key] || (crowd[key] = { walked: 0, turn: 0, play: 1, height: GROUND });
@@ -138,13 +198,15 @@ function animateVisitor(key, seconds, time, { path, coming, child, number, indoo
   const speed = child ? CHILD_SPEED : TOWN_SPEED * (0.92 + (number % 4) * 0.05);
   person.walked = clamp(person.walked + (coming ? 1 : -1) * speed * seconds, 0, length);
   const atHome = person.walked === 0;
-  if (atHome && indoors) {
+  // Where the city has grown over the place where the children play, they come out of its houses.
+  if (atHome && (indoors || cityCovers(...path[0], 0.02))) {
     return;
   }
   const there = person.walked === length;
   const spot = pointOn(path, person.walked);
   let { x, z, facing } = spot;
   let hop = 0;
+  let walks = false;
   let pose;
   person.play = clamp(person.play + (atHome ? 1 : -1) * seconds * 3, 0, 1);
   if (there && coming) {
@@ -169,23 +231,31 @@ function animateVisitor(key, seconds, time, { path, coming, child, number, indoo
         facing = -round;
       }
     }
-    pose = walkPose(time * (child ? 15 : 11) + number, 1);
+    walks = !atHome;
+    pose = walkPose(time * (child ? 12 : 9) + number, 1, undefined, time * 3 + number, true);
   }
-  const deck = Math.abs(z - deckFrom.middle) < deckFrom.away && Math.abs(x - deckFrom.x) < 0.7;
+  const deck = deckFrom.side * (z - deckFrom.middle) < deckFrom.away && Math.abs(x - deckFrom.x) < 0.7;
   person.height = lerp(person.height, deck ? deckTop : GROUND, 1 - Math.exp(-seconds * 14));
   person.turn = turnBetween(person.turn, facing, 1 - Math.exp(-seconds * 12));
+  const who = NUMBERS + key;
+  if (walks) {
+    const aside = stepsAside(who, x, person.height, z, facing);
+    x += Math.cos(facing) * aside;
+    z -= Math.sin(facing) * aside;
+  }
+  isHere(who, x, person.height, z, person.turn, who, walks);
   stamp.position.set(x, person.height + hop, z);
   stamp.rotation.set(0, person.turn, 0);
   stamp.scale.setScalar(
     child ? CHILD_SIZE * (0.92 + 0.1 * ((number * 0.37) % 1)) : PERSON_SIZE * (0.94 + 0.02 * (number % 4)),
   );
   stamp.updateMatrix();
-  drawPerson(stamp.matrix, pose, child ? "sidelock" : hairOf(number + 3), child ? CHILD_HEAD : 1);
+  drawPerson(stamp.matrix, pose, child ? childLook(number) : townLook(number + 3), child ? CHILD_HEAD : 1);
 }
 
 export function animateDockCrowds(seconds, time) {
   state.cities.forEach((city, index) => {
-    if (city.dead) {
+    if (city.dead || isCircled(index)) {
       return;
     }
     const dock = dockOf(index);
@@ -193,15 +263,15 @@ export function animateDockCrowds(seconds, time) {
     const visiting = state.port === index && !state.portOld && !barge.moving;
     const notices = (late) =>
       welcomes(city) && (visiting || noticesBarge(barge, dock.x, dock.middle, DOCK_NOTICE - late));
-    const deckFrom = { x: dock.x, middle: dock.middle, away: dock.wall + 0.15 };
+    const deckFrom = { x: dock.x, middle: dock.middle, side: dock.side, away: dock.wall + 0.15 };
     const beside = dock.x - 2.2;
     const front = dock.cityZ - dock.side * 1.45;
-    for (let member = 0; member < CHILDREN; member++) {
+    const plays = playground(index, dock);
+    for (let member = 0; member < (plays ? CHILDREN : 0); member++) {
       animateVisitor("child" + index + "-" + member, seconds, time, {
         path: [
-          [beside - (member < 2 ? 0.4 : 0.95), dock.cityZ + 0.1],
-          [beside, front],
-          spotBy(dock, 0, dock.wall),
+          [plays[0][0] + (member < 2 ? 0 : Math.sign(plays[0][0] - dock.x) * 0.62), plays[0][1]],
+          ...plays.slice(1),
           spotBy(dock, (member - 1) * 0.36, dock.water + 0.08),
         ],
         coming: notices(member * 2),
@@ -241,13 +311,13 @@ export function animateDockCrowds(seconds, time) {
   for (let member = 0; member < PALACE_PEOPLE; member++) {
     animateVisitor("palace" + member, seconds, time, {
       path: [
-        spotBy(quay, 0, 6),
+        spotBy(quay, 0, fromRiver(6)),
         spotBy(quay, member % 2 ? 0.32 : -0.32, water + 0.6 + Math.floor(member / 2) * 0.5),
       ],
       coming: noticesBarge(barge, quay.x, quay.middle, 26 - member * 1.5),
       number: member,
       indoors: true,
-      deckFrom: { x: quay.x, middle: quay.middle, away: 4.6 },
+      deckFrom: { x: quay.x, middle: quay.middle, away: fromRiver(4.6) },
       deckTop: 0.13,
     });
   }

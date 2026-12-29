@@ -23,6 +23,21 @@
   --pap: url("./images/papyrus.webp");
   --wall: url("./images/wall.webp");
   --maat: url("./images/maat.webp");
+  --band-zigzag: url("./images/bands/zigzag.webp");
+  --band-palmette: url("./images/bands/palmette.webp");
+  --band-spiral: url("./images/bands/spiral.webp");
+  --band-teeth: url("./images/bands/teeth.webp");
+  --band-triangles: url("./images/bands/triangles.webp");
+  --band-crosses: url("./images/bands/crosses.webp");
+  --band-checks: url("./images/bands/checks.webp");
+  --band-blocks: url("./images/bands/blocks.webp");
+  --band-diamonds: url("./images/bands/diamonds.webp");
+  --band-waves: url("./images/bands/waves.webp");
+  --band-drops: url("./images/bands/drops.webp");
+  --band-hathor: url("./images/bands/hathor.webp");
+  --band-rosettes: url("./images/bands/rosettes.webp");
+  --band-goldspiral: url("./images/bands/goldspiral.webp");
+  --band-stars: url("./images/bands/stars.webp");
   --night: #ecdab0;
   --deep: #dcc48c;
   --blue: #1f5fa8;
@@ -1276,20 +1291,19 @@ h1 {
   border: 4px solid #c9912a;
   border-radius: 3px;
 }
-/* Behind each person: painted blocks of stone with a painted border, or bare stone. The royal family has a night sky.
+/* A face from a real carving is cut off straight at the shoulders, so it reaches the edges of its stone. */
+#pic .face.real {
+  width: calc(100% + 12px);
+  max-width: none;
+  margin: 0 -6px;
+}
+/* Behind each person: painted blocks of stone, or bare stone. The royal family has a night sky. Most have a painted band
+   from a real tomb above them, below them or both: grounds.js sets --bandabove and --bandbelow.
    --piece runs from 0 to 1 and picks the part of the stone, so the cracks and joints fall in a new place each time. */
 #pic[data-ground] {
-  --border: repeating-linear-gradient(
-    90deg,
-    #17120f 0 2px,
-    #b5432b 2px 12px,
-    #17120f 12px 14px,
-    #e9d9b0 14px 20px,
-    #17120f 20px 22px,
-    #2f7f78 22px 32px,
-    #17120f 32px 34px,
-    #e9d9b0 34px 40px
-  );
+  --bandheight: 17px;
+  --above: 0px;
+  --below: 0px;
   --stone: var(--wall);
   --stonesize: 560px;
   --onface: 0.3;
@@ -1298,11 +1312,20 @@ h1 {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding-top: 20px;
+  padding-top: calc(var(--above) + 9px);
+  padding-bottom: var(--below);
   background:
-    linear-gradient(#17120f, #17120f) 0 9px / 100% 2px no-repeat,
-    var(--border) 0 0 / 40px 9px repeat-x,
+    linear-gradient(#17120f, #17120f) 0 calc(var(--above) - 2px) / 100% 2px no-repeat,
+    linear-gradient(#17120f, #17120f) 0 calc(100% - var(--below) + 2px) / 100% 2px no-repeat,
+    var(--bandabove, none) 50% 0 / auto var(--bandheight) repeat-x,
+    var(--bandbelow, none) 50% 100% / auto var(--bandheight) repeat-x,
     var(--ground);
+}
+#pic[data-above] {
+  --above: calc(var(--bandheight) + 2px);
+}
+#pic[data-below] {
+  --below: calc(var(--bandheight) + 2px);
 }
 /* The stone itself, and then a little of it again on top of the paint of the face. */
 #pic[data-ground]::before,
@@ -1321,8 +1344,7 @@ h1 {
   opacity: var(--onface);
 }
 #pic[data-ground="royal"] {
-  padding-top: 12px;
-  background: #2b4b8f var(--stars);
+  --ground: #2b4b8f var(--stars);
 }
 #pic[data-ground="gold"] {
   --ground: #d6a344;
@@ -1354,8 +1376,6 @@ h1 {
   --stone: url("./images/stone-grain.webp");
   --stonesize: 300px;
   --stonelight: none;
-  padding-top: 12px;
-  background: var(--ground);
 }
 #pic[data-ground="blocks"] {
   --ground: #f3e2bd;
@@ -1412,6 +1432,9 @@ h1 {
     margin: 4px 0 4px 2px;
     padding: 7px 3px 0;
     border-width: 3px;
+  }
+  #pic[data-ground] {
+    --bandheight: 14px;
   }
 }
 .tl {
@@ -4768,38 +4791,50 @@ canvas.signs {
   }
 }
 
-/* A city at its true size, behind the conversation (src/ui/city-view.js) */
+/* While a city is raided: closer to the fights, or on with the game. */
+#raidbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 6px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  z-index: 3;
+}
+.raided :is(#foot, #turn, #tags, #more) {
+  visibility: hidden;
+}
+.raided :is(#foot, #turn, #tags, #more) * {
+  visibility: hidden;
+}
+#raidbar[hidden],
+#raidbar [hidden] {
+  display: none;
+}
+#raidbar button {
+  min-height: 44px;
+  padding: 6px 18px;
+  border-radius: 22px;
+  font-size: 16px;
+  background: var(--night);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 2px 8px #2b170640;
+}
+/* A stay in the city that has its true size on the map (src/ui/city-view.js) */
 #city {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  opacity: 0;
-  background: #170e07;
-  transition: opacity 0.65s;
-}
-#city.on {
-  opacity: 1;
-}
-#city canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-}
-#cityveil {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #170e07;
-  color: #f7ecd7;
-  font-size: 34px;
-  opacity: 0;
   pointer-events: none;
-  transition: opacity 0.65s;
 }
-#cityveil.on {
-  opacity: 1;
+.citysign {
+  pointer-events: auto;
 }
 .incity :is(#tags, #news, #foot, #more, #turn, #marks, #landnews) {
   display: none !important;
@@ -4927,6 +4962,9 @@ canvas.signs {
     padding: 7px 3px 0;
     border-width: 3px;
   }
+  .incity #pic[data-ground] {
+    --bandheight: 14px;
+  }
   .incity #txt,
   .incity #opts {
     grid-column: 1/-1;
@@ -4939,5 +4977,432 @@ canvas.signs {
   .citysign.needs::after {
     animation: none;
     transform: scale(1.4);
+  }
+}
+/* at the quay, while boats are being loaded */
+#quay {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 2;
+  width: min(940px, calc(100% - 20px));
+  padding: 12px 16px;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 6px 24px #0006;
+  animation: familyTalk 0.4s ease-out;
+}
+#quay[hidden],
+.at-quay :is(#foot, #news, #turn) {
+  display: none;
+}
+#quay .qwho {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+#quay .qface .face {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#quay .qsays b {
+  color: var(--gold);
+  font-size: 15px;
+}
+#quay .qsays small {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--dim);
+}
+#quay .qsays p {
+  margin: 1px 0 0;
+  min-height: 2.7em;
+  font-size: 17px;
+  line-height: 1.35;
+}
+#quay .holds {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  padding-bottom: 3px;
+  overflow-x: auto;
+}
+#quay .hold {
+  flex: 1 0 186px;
+  max-width: 290px;
+  padding: 8px 10px 10px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+#quay .hold.on {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+#quay .head small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--dim);
+}
+#quay .seal {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  margin-top: 7px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+#quay .seal svg {
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border-radius: 48% 52% 50% 50% / 52% 49% 51% 48%;
+  background: var(--clay, #a8583a);
+  fill: #2c130a;
+  box-shadow:
+    inset 0 0 0 3px #0002,
+    inset 2px 3px 5px #fff4,
+    0 1px 3px #0007;
+}
+#quay .gold {
+  --clay: #d0a03c;
+}
+#quay .copper {
+  --clay: #bd6a42;
+}
+#quay .linen {
+  --clay: #d9ccab;
+}
+#quay .papyrus {
+  --clay: #9bab62;
+}
+#quay .acacia {
+  --clay: #a3805a;
+}
+#quay .seal[aria-pressed="true"] svg {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+#quay .seal small {
+  display: block;
+  color: var(--dim);
+}
+#quay .here,
+#quay .big {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--gold);
+  color: #fbeecb;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#quay .here {
+  width: 100%;
+  margin-top: 9px;
+}
+#quay .r {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 9px;
+}
+.settlement.quay {
+  pointer-events: auto;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  #quay {
+    padding: 9px 11px;
+  }
+  #quay .qwho {
+    grid-template-columns: 48px 1fr;
+    gap: 9px;
+  }
+  #quay .qsays p {
+    font-size: 15.5px;
+  }
+  #quay .hold {
+    flex-basis: 170px;
+  }
+}
+@media (max-height: 500px) {
+  #quay {
+    padding: 7px 11px;
+    bottom: 5px;
+  }
+  #quay .qwho {
+    grid-template-columns: 34px 1fr;
+  }
+  #quay .qsays p {
+    min-height: 0;
+    font-size: 15px;
+  }
+  #quay .head small:first-of-type {
+    display: none;
+  }
+  #quay .seal {
+    grid-template-columns: 30px 1fr;
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  #quay .seal svg {
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+  }
+  #quay .holds {
+    max-height: 34vh;
+    margin-top: 5px;
+  }
+  #quay .r {
+    margin-top: 5px;
+  }
+}
+/* The scroll of families: ink on papyrus, with the carved faces of those who hold a place. */
+#families {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: calc(14px + var(--st)) 14px 14px;
+  background: #2b1706a8;
+}
+#families[hidden] {
+  display: none;
+}
+#families .sheetof {
+  display: flex;
+  flex-direction: column;
+  width: min(1060px, 100%);
+  height: min(860px, 100%);
+  overflow: hidden;
+  background: #ecdab0 var(--pap) 0 0/460px;
+  background-blend-mode: multiply;
+  color: var(--ink);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 14px 14px -12px #6b4a20a0,
+    inset 0 -14px 14px -12px #6b4a20a0,
+    0 12px 40px #1d100480;
+}
+#families .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 20px 6px;
+}
+#families h2 {
+  color: var(--red);
+  font-size: 28px;
+  line-height: 1.1;
+}
+#families h3 {
+  color: var(--red);
+  font-size: 16px;
+}
+#families .everybody {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 22px;
+  overflow-x: auto;
+  padding: 4px 20px 10px;
+  border-bottom: 1.5px solid #8a6a3a;
+}
+#families .faces {
+  display: flex;
+  gap: 4px;
+}
+#families .one,
+#families .person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px;
+  background: none;
+  color: inherit;
+  text-align: center;
+  line-height: 1.12;
+  border: 0;
+  box-shadow: none;
+}
+#families .one {
+  flex: none;
+  min-width: 82px;
+}
+#families .one b {
+  white-space: nowrap;
+}
+#families .one small {
+  max-width: 78px;
+}
+#families b {
+  max-width: 100%;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#families small {
+  display: block;
+  color: #5b4022;
+  font-size: 13px;
+}
+#families .ground {
+  display: block;
+  flex: none;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 3px;
+  overflow: hidden;
+  border: 2.5px solid #7a5626;
+  border-radius: 3px;
+}
+#families .ground.palace {
+  background: #2b4b8f var(--stars);
+}
+#families .ground.court {
+  background: #c77a55;
+}
+#families .ground.cities {
+  background: #6d9a7c;
+}
+#families .ground > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+#families .chosen .ground {
+  border-color: #a3301c;
+  box-shadow: 0 0 0 2.5px #a3301c;
+}
+#families .chosen b {
+  color: #a3301c;
+}
+#families .body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+#families .view {
+  position: relative;
+  overflow-x: auto;
+  padding: 20px 20px 8px;
+}
+#families .tree {
+  position: relative;
+  margin: 0 auto;
+}
+#families .tree svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+#families .tree path {
+  fill: none;
+  stroke: #6b4a20;
+  stroke-width: 2.5;
+}
+#families .person {
+  position: absolute;
+}
+#families .person .ground {
+  width: 74px;
+  height: 74px;
+}
+#families .person b,
+#families .person small {
+  background: #ecdab0;
+}
+#families .person.only {
+  min-height: 56px;
+  justify-content: center;
+  padding: 5px 3px;
+  background: #ecdab0;
+  border: 1.5px solid #a9854b;
+  border-radius: 3px;
+}
+#families .person.only b,
+#families .person.only small {
+  background: none;
+}
+#families .person.only small {
+  font-size: 12px;
+}
+#families .person.dead {
+  border-style: dashed;
+}
+#families .words {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 20px 24px;
+}
+#families .says h3 {
+  font-size: 22px;
+}
+#families .says h3 small {
+  display: inline;
+  margin-left: 10px;
+  font-size: 16px;
+}
+#families .says p {
+  margin-top: 8px;
+  font-size: 18px;
+  line-height: 1.38;
+}
+#families .says p b {
+  font-size: inherit;
+}
+#families .says .gap,
+#families .says .asking {
+  font-style: italic;
+}
+#families .find {
+  margin-top: 12px;
+  padding: 9px 16px;
+  min-height: 44px;
+  background: #f4e6c2;
+  color: var(--red);
+  font-size: 17px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+@media (max-width: 760px) {
+  #families {
+    padding: calc(6px + var(--st)) 6px 6px;
+  }
+  #families .head {
+    padding: 10px 12px 4px;
+  }
+  #families h2 {
+    font-size: 22px;
+  }
+  #families .everybody {
+    padding: 2px 12px 8px;
+  }
+  #families .view {
+    padding: 16px 12px 6px;
   }
 }

@@ -2,12 +2,13 @@
 // people sit down in the road behind a heap of tools, somebody speaks to them, others throw mud at the pharaoh's
 // statue or at the poles they've pulled down from the gate, and a family leaves with everything it owns.
 import { cityModels } from "../art/city-models.js";
-import { putThing } from "../art/river-life-models.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
 import { stamp } from "../art/shapes.js";
-import { cityLots, NEW_WALL_Z } from "../map/city-lots.js";
+import { NEW_WALL_Z } from "../map/city-lots.js";
+import { lotsOf } from "../map/growing-cities.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, outOnRiver, standsOnIsland } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { refusesToWork } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
@@ -34,19 +35,22 @@ const FAR_AWAY = 17;
 const watchers = {};
 const ways = {};
 
-const isDry = (x, z) =>
-  Math.abs(z - riverZ(x)) > riverHalfWidth(x) - 0.05 && standingHeight(x, z) > waterTop() + 0.05;
+const isDry = (x, z) => outOnRiver(x, z) < 0.05 && standingHeight(x, z) > waterTop() + 0.05;
 
 // Some cities have fields, or a side channel, right up to the gate. There only the paved way to the water is left.
 const onlyThePavedWay = (index) => {
   const { x, z } = cityModels[index];
-  return z < riverZ(x) && (!state.season || (!state.cities[index].at && RIVERSIDE_CITIES.includes(index)));
+  return (
+    z < riverZ(x) &&
+    !standsOnIsland(x, z) &&
+    (!state.season || (!state.cities[index].at && RIVERSIDE_CITIES.includes(index)))
+  );
 };
 
 // Nobody sits or stands in a statue, or in the new wall.
 export function roomAt(index, x, z) {
   const { works = [], wall = 0 } = landMemory().cities[index];
-  const lots = cityLots(index, state.cities[index].at);
+  const lots = lotsOf(index, state.cities[index].at);
   const middle = cityModels[index];
   const clear = (spot, apart) => !spot || Math.hypot(spot.x - x, spot.z - z) > apart;
   return (
@@ -147,7 +151,7 @@ const POLE_PLACES = [
 // The nearest thing with the pharaoh's mark on it: his fallen statue, or the poles from the gate.
 function whatTheyPelt(index, x, z) {
   const fallen = landMemory().cities[index].works?.find((work) => work.kind === "pharaoh" && work.fallen);
-  const lot = fallen && cityLots(index, state.cities[index].at).statues[fallen.place];
+  const lot = fallen && lotsOf(index, state.cities[index].at).statues[fallen.place];
   if (lot) {
     return { x: lot.x - 0.05, z: lot.z, height: 0.33 };
   }
@@ -236,8 +240,8 @@ function leaveTown(index, x, z, number, time) {
   walk(0, (at, turn, walked) => drawWalking(at.x, at.z, turn, walked, number, { load: "stick" }));
   walk(0.6, (at, turn, walked) => {
     const y = standingHeight(at.x, at.z) + Math.abs(Math.sin(walked * 9)) * 0.014;
-    putThing("donkey", at.x, y, at.z, turn - Math.PI / 2, 1);
-    putThing("householdLoad", at.x, y + 0.36, at.z, turn - Math.PI / 2, 1);
+    putWalking("donkey", at.x, y, at.z, turn - Math.PI / 2, walked);
+    putThing("householdLoad", at.x, y + 0.2, at.z, turn - Math.PI / 2, 1);
   });
   walk(1.2, (at, turn, walked) => drawWalking(at.x, at.z, turn, walked, number + 1, { load: "basket" }));
   walk(1.45, (at, turn, walked) =>
@@ -254,7 +258,7 @@ export function animateAngryCities(seconds, time) {
       return;
     }
     const number = 6000 + index * 40;
-    if (peopleShow(x, FAR_AWAY)) {
+    if (peopleShow(x, FAR_AWAY) && !standsOnIsland(x, z)) {
       leaveTown(index, x, z, number + 30, time);
     }
     if (landShows(x)) {

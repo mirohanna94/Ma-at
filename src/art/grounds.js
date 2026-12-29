@@ -35,3 +35,30 @@ export function groundFor(who, name = "") {
 export function pieceOfStone(name, turn = 0) {
   return ((fromName(name) * 0.618034 + turn * 0.381966) % 1).toFixed(3);
 }
+
+// The painted bands above and below people, all copied from real tombs and palaces (tools/real-faces/make_bands.py).
+export const BANDS = [
+  ...["zigzag", "spiral", "teeth", "triangles", "crosses", "checks", "blocks"],
+  ...["diamonds", "waves", "drops", "rosettes", "goldspiral", "stars", "palmette"],
+];
+const ROYAL_BANDS = ["palmette", "goldspiral", "stars", "spiral", "rosettes"];
+
+// Which bands somebody has: { above, below }, with nothing where the stone is left bare. They come from the name, so a
+// person keeps them for life. A queen can have the heads of Hathor.
+export function bandsFor(who, name = "") {
+  const royal = groundFor(who, name) === "royal";
+  const choices = who === "queen" ? ["hathor", ...ROYAL_BANDS] : royal ? ROYAL_BANDS : BANDS;
+  let number = 7;
+  for (const letter of name) {
+    number = Math.imul(number ^ letter.charCodeAt(0), 16777619) >>> 0;
+  }
+  number = Math.imul(number ^ (number >>> 15), 2246822507) >>> 0; // so that names that look alike don't get the same bands
+  const above = number % choices.length;
+  const step = 1 + (Math.floor(number / choices.length) % (choices.length - 1)); // never the same one twice
+  const below = choices[(above + step) % choices.length];
+  const bare = royal ? 0 : Math.floor(number / 211) % 6; // one in six has bare stone above, one in six below
+  return {
+    above: bare === 1 ? "" : choices[above],
+    below: bare === 2 ? "" : below,
+  };
+}

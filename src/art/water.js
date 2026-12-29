@@ -6,14 +6,15 @@ import { waterMaterial } from "./water-look.js";
 import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
+import { fromBoulders, fromIslandShore, ISLAND, CATARACT_FROM } from "../map/island.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { BANK_FOOT, outAtSea } from "../map/shoreline.js";
 import { coastAt, FAYUM_LAKE, outInRedSea, STREAMS } from "../map/waters.js";
 
 export { waterClock, waterMaterial } from "./water-look.js";
 
-const RIVER_HEIGHT = -0.12;
-const FLOOD_HEIGHT = 0.1;
+export const RIVER_HEIGHT = -0.12;
+export const FLOOD_HEIGHT = 0.1;
 const SEA_HEIGHT = -0.1;
 // How far the flood hides the river below it, from 0 to 1. The river's own foam goes with it.
 const drowned = { value: 0 };
@@ -151,22 +152,76 @@ function giveShores(mesh, shoreAt, shelfAt) {
   mesh.geometry.setAttribute("shore", new Float32BufferAttribute(shores, 3));
 }
 
+// Beside the island and in the cataract the water has more than two shores, so it's made of small squares there, and each corner knows how far it is
+// from the nearest shore. `strip` ends where these begin.
+const ISLAND_FROM = ISLAND.x - ISLAND.long - 4;
+const ISLAND_TO = CATARACT_FROM + 8;
+function addIslandWater(river, { half, height, shoreAt, look }) {
+  const ACROSS = 64;
+  const ALONG = 150;
+  const places = [];
+  const shores = [];
+  const order = [];
+  for (let i = 0; i <= ALONG; i++) {
+    const x = lerp(ISLAND_FROM, ISLAND_TO, i / ALONG);
+    for (let j = 0; j <= ACROSS; j++) {
+      const d = lerp(-half(x), half(x), j / ACROSS);
+      places.push(x, height, riverZ(x) + d);
+      shores.push(0, ...shoreAt(x, d));
+      if (i && j) {
+        const at = i * (ACROSS + 1) + j;
+        const before = at - ACROSS - 1;
+        order.push(before - 1, before, at - 1, at - 1, before, at);
+      }
+    }
+  }
+  const shape = new BufferGeometry();
+  shape.setAttribute("position", new Float32BufferAttribute(places, 3));
+  shape.setAttribute("shore", new Float32BufferAttribute(shores, 3));
+  shape.setIndex(order);
+  shape.computeVertexNormals();
+  const mesh = new Mesh(shape, look);
+  mesh.receiveShadow = true;
+  mesh.renderOrder = river.renderOrder;
+  river.add(mesh);
+}
+// `up` is how much further up the island's edge the water comes in the flood.
+const nearestShore = (x, d, bank, shelf, up = 0) => {
+  const toBank = bank - Math.abs(d);
+  const toIsland = BANK_FOOT + up - fromIslandShore(x, d);
+  const toRock = 0.04 + fromBoulders(x, d) * 1.6; // the water is deep around them
+  const nearest = Math.min(toIsland, toRock);
+  return nearest < toBank ? [nearest, 0.1] : [toBank, shelf];
+};
+
 export function buildWater() {
-  const river = addRiverStrip(
-    (x) => -riverHalfWidth(x) - 0.35,
-    (x) => riverHalfWidth(x) + 0.35,
-    RIVER_HEIGHT,
-    waterMaterial({ shores: true, drowned }),
-    -30,
-    LAND_END,
-    450,
-  );
-  giveShores(
-    river,
-    (x) => riverHalfWidth(x) + BANK_FOOT,
-    () => 0.1,
-  );
-  river.material.opacity = 1;
+  const riverLook = waterMaterial({ shores: true, drowned });
+  riverLook.opacity = 1;
+  const pieceOfRiver = (from, to, steps) => {
+    const piece = addRiverStrip(
+      (x) => -riverHalfWidth(x) - 0.35,
+      (x) => riverHalfWidth(x) + 0.35,
+      RIVER_HEIGHT,
+      riverLook,
+      from,
+      to,
+      steps,
+    );
+    giveShores(
+      piece,
+      (x) => riverHalfWidth(x) + BANK_FOOT,
+      () => 0.1,
+    );
+    return piece;
+  };
+  const river = pieceOfRiver(-30, ISLAND_FROM, 190);
+  pieceOfRiver(ISLAND_TO, LAND_END, 220);
+  addIslandWater(river, {
+    half: (x) => riverHalfWidth(x) + 0.35,
+    height: RIVER_HEIGHT,
+    shoreAt: (x, d) => nearestShore(x, d, riverHalfWidth(x) + BANK_FOOT, 0.1),
+    look: riverLook,
+  });
   river.onBeforeRender = () => {
     drowned.value = floodWater.visible ? Math.min(1, floodWater.material.opacity / 0.8) : 0;
   };
@@ -184,30 +239,40 @@ export function buildWater() {
     (x) => riverHalfWidth(x) + 0.1,
     () => 0.1,
   );
-  floodWater = addRiverStrip(
-    (x) => -fieldEdge(x) - 0.5,
-    (x) => fieldEdge(x) + 0.5,
-    FLOOD_HEIGHT,
-    // Shallow over the fields, which show through, and brown with the mud that it brings.
-    waterMaterial({
-      shores: true,
-      shallow: "#3f8f86",
-      sand: "#7fa58d",
-      weed: "#4f7f68",
-      clear: 0.96,
-      light: 0.15,
-    }),
-    -26.2,
-  );
-  giveShores(
-    floodWater,
-    (x) => fieldEdge(x) + 0.5,
-    (x) => fieldEdge(x) + 0.5 - riverHalfWidth(x) - 0.3,
-  );
+  // Shallow over the fields, which show through, and brown with the mud that it brings.
+  const floodLook = waterMaterial({
+    shores: true,
+    shallow: "#3f8f86",
+    sand: "#7fa58d",
+    weed: "#4f7f68",
+    clear: 0.96,
+    light: 0.15,
+  });
+  const floodShelf = (x) => fieldEdge(x) + 0.5 - riverHalfWidth(x) - 0.3;
+  const pieceOfFlood = (from, to, steps) => {
+    const piece = addRiverStrip(
+      (x) => -fieldEdge(x) - 0.5,
+      (x) => fieldEdge(x) + 0.5,
+      FLOOD_HEIGHT,
+      floodLook,
+      from,
+      to,
+      steps,
+    );
+    giveShores(piece, (x) => fieldEdge(x) + 0.5, floodShelf);
+    piece.renderOrder = 1;
+    return piece;
+  };
+  floodWater = pieceOfFlood(-26.2, ISLAND_FROM, 200);
+  addIslandWater(floodWater, {
+    half: (x) => fieldEdge(x) + 0.5,
+    height: FLOOD_HEIGHT,
+    shoreAt: (x, d) => nearestShore(x, d, fieldEdge(x) + 0.5, floodShelf(x), 0.24),
+    look: floodLook,
+  });
   floodWater.material.opacity = 0;
   // Drawn over the river, and never hiding it, so the river stays blue while the flood drains away.
   floodWater.material.depthWrite = false;
-  floodWater.renderOrder = 1;
   buildBanks();
   buildSea();
   buildRedSea();
@@ -217,6 +282,9 @@ export function buildWater() {
 // How high the top of the water is where boats and fish are.
 export const waterSurface = () =>
   floodWater.visible ? Math.max(RIVER_HEIGHT, floodWater.position.y + FLOOD_HEIGHT) : RIVER_HEIGHT;
+// How high a boat is put, so that the river stays out of it at any height. Every boat goes by this.
+export const FLOATS = 0.02;
+export const boatHeight = () => waterSurface() + FLOATS;
 
 // The Red Sea, seen wherever the land beside it goes under. Fine near Egypt, and coarse beyond.
 function buildRedSea() {

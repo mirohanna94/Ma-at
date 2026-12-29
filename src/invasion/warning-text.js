@@ -4,6 +4,9 @@
 export const WARNING = {
   // Senu's people see them two seasons before they arrive.
   eyes: "I have something that can’t wait until supper, Pharaoh. A man of mine who sells salt at the wells has come in from {road}, and he walked for nine nights to do it. {Foe} are moving. They aren’t herding and they aren’t trading, because they’ve left the usual path, and he followed them until he was sure of where they were going. They mean to come to {city}. He thinks that they’ll need the rest of this season and most of the next.",
+  // The pharaoh’s own riders, who have been out beyond the wells.
+  riders:
+    "I’m sorry about the sand, my lord. I came straight in, and the horse is in your stable, and I think that she’ll live. We were four days beyond the last well on {road} when we saw smoke in the morning, a long line of it, where nobody has any reason to cook. {Foe} are moving, and they’re coming to {city}. The other rider has stayed to watch them. On foot they’ll need the rest of this season and most of the next.",
   // The border only sees them when they are close.
   border:
     "I’ve run from the last watchtower on {road}, my lord. We saw dust there for three days, and we argued about whether it was the wind, and on the fourth day we could see people under it. They’re {foe}, and the captain believes that they’ll be at {city} before the season turns. He asks what you want him to do, because there are only eleven of us in the tower.",
@@ -32,6 +35,8 @@ export const HOW_MANY = {
   t: "How many of them are there?",
   counted:
     "He counted their fires on two nights and got the same number both times, so I’d trust it. {weighed}",
+  riders:
+    "We rode round them in the night, my lord, and I counted the fires, and then we rode round the other way and he counted them, and we didn’t tell each other until we’d both finished. It came to the same. {weighed}",
   guessed:
     "The captain told me to say that they’re {guess}, my lord. But he counted them through the dust, and he’d been awake for three nights when he did it, so I’d be easier in my mind if somebody counted them again.",
 };
@@ -39,12 +44,16 @@ export const HOW_MANY = {
 export const FIRST_ORDERS = {
   talk: {
     t: "Send somebody out to ask them what they want.",
+    riders:
+      "I can take that back myself, my lord, as soon as there’s a horse who’s had some sleep. I’ll hold up a green branch, and I’ll stay further away from them than an arrow goes. If their chief is willing to come and talk, he can sit behind me. I don’t suppose that he’ll like it.",
     eyes: "I’ll send a man who has their language, with a green branch in his hand, so that they’ll see the branch before they see him. If their chief is willing to come here and talk, then he can walk beside my man and nobody will touch him. You’ll have an answer within the month, Pharaoh, unless they keep the messenger.",
     border:
       "I’ll take that back with me tonight, my lord. The captain has a man who used to trade with them, and he’ll go out with a green branch in his hand, so that they’ll see the branch before they see him. If their chief is willing to come and talk, we’ll bring him to you ourselves.",
   },
   fight: {
     t: "We’ve nothing to say to them. Send for {general}.",
+    riders:
+      "I’ll tell him on my way to the water, my lord. And I’ll go out again tonight. As long as one of us is near them, they can’t turn left or right without your hearing about it.",
     eyes: "{general} is already in the courtyard, Pharaoh, because the horses heard about it before I’d finished washing my feet. I’ll keep a man near their camp for as long as he can stand it.",
     border:
       "Then I’ll tell the captain that there’s an army behind us, my lord. He’ll be glad. He’d told us that there would be, but he said it in the voice that he uses for the new men.",
@@ -52,6 +61,8 @@ export const FIRST_ORDERS = {
   hide: {
     t: "Nobody else is to hear of this yet.",
     sub: "{city} won’t know that it has to get ready",
+    riders:
+      "Nobody will hear it from me, my lord. But people saw how I came in, and they saw the horse. I’d be surprised if they aren’t asking each other about it by now.",
     eyes: "There’s a whole city that would want to know it, Pharaoh. I’ll say nothing to anybody, since you’ve asked me not to. But news like this can walk about without being carried, and I’d sooner that they heard it from you than from the first farmer who comes in with his bed on his back.",
     border:
       "I won’t tell anybody, my lord. But I was asked about it at every landing on the way here, because of the way that I was running, and I’m not good at making things up.",

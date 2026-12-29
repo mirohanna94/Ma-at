@@ -2,11 +2,14 @@
 import { companiesAbroad, companiesComeHome, companiesMarch } from "../army/army-season.js";
 import { companiesAt, feelingOf, menIn, THEBES } from "../army/companies.js";
 import { comparedInWords, sizeInWords } from "../army/words.js";
+import { armyFindsStone, enemyStoneAbroad } from "../events/enemy-stone.js";
 import { victoryStela } from "../events/victory-stela.js";
 import { smitingWall } from "../text/walls.js";
 import { landIsTaken, WARS } from "../lands/all-lands.js";
 import { comeBackLater } from "./later.js";
 import { rememberWrong } from "../invasion/enemies.js";
+import { lostToTheirOwn, theirAttack, theyKneel } from "../marriage/hurt.js";
+import { partnerIs } from "../marriage/store.js";
 import { clamp } from "../lib/maths.js";
 import { spyAnswersForIt, spyRead, spyToCommander, wasMisled, whatWeBelieved } from "../army/spy.js";
 import { armyStrength, callBattle } from "./battle.js";
@@ -19,6 +22,7 @@ import { askForCrew, crewComesHome, crewMarches, crewWorthTaking } from "./crews
 import { peopleDie, someDead } from "./deaths.js";
 import { oathProgress } from "./king.js";
 import { commanderOnWeapons } from "./metals.js";
+import { putUpMemorial } from "./memorials.js";
 import { cheerEveryone } from "./moods.js";
 import { inTheirNames, nameOfPost } from "./people-names.js";
 import { plottersOnTheNight } from "./plotters.js";
@@ -153,7 +157,7 @@ function howSureIsHe() {
 function askWhoRules() {
   const choices = [
     {
-      t: inTheirNames(COURT.queen.n) + (state.king.f ? ", your husband" : ", your wife"),
+      t: inTheirNames(COURT.queen.n) + (", your " + partnerIs()),
       f: () => {
         marchOut(true, "queen");
         askWhichRoad();
@@ -343,11 +347,28 @@ function townsAfterWar(sent, won) {
   ];
 }
 
+// The city that most of the dead came from puts up the stone for all of them.
+function whoseDead(sent, companies) {
+  const lost = {};
+  for (const { crew, men } of sent) {
+    lost[crew.city] = (lost[crew.city] || 0) + men - crew.men;
+  }
+  for (const { home } of companies) {
+    lost[home] = (lost[home] || 0) + 1;
+  }
+  const [home] = Object.keys(lost)
+    .map(Number)
+    .filter((city) => lost[city] > 0 && !state.cities[city].dead && !state.cities[city].held)
+    .sort((one, other) => lost[other] - lost[one]);
+  return home ?? THEBES;
+}
+
 // `fallen` are the dead of the companies. The crews from the barracks have theirs counted here.
 function armyReturns(army, won, fallen) {
   const king = army.king;
   const from = WARS[army.take]?.place ?? "Kush";
   state.away = null;
+  const companies = companiesAbroad();
   companiesComeHome();
   state.foeAt = -9;
   const sent = crewsOf(MARCHING).map((crew) => ({ crew, men: crew.men }));
@@ -358,6 +379,7 @@ function armyReturns(army, won, fallen) {
     ? peopleDie(won ? someDead(10, 60) : someDead(50, Math.max(150, army.n * 50)), "barracks")
     : 0;
   const dead = ofCrews + fallen;
+  putUpMemorial(whoseDead(sent, companies), dead);
   const towns = townsAfterWar(sent, won);
   if (army.levy) {
     crewComesHome(army.levy, 1 - Math.min(1, ofCrews / (army.n * 100)));
@@ -418,7 +440,9 @@ function armyReturns(army, won, fallen) {
         },
       ],
     });
+    armyFindsStone(WARS[army.take]?.foe ?? "kush");
   } else {
+    enemyStoneAbroad({ foe: WARS[army.take]?.foe ?? "kush", led: king ? 1 : 0 });
     shiftLoyalty("army", -12);
     note("The army came home from " + from + " without the gold, and without " + dead + " men.", "bad");
     if (king) {
@@ -483,6 +507,7 @@ function companiesAtTheDoor(faction) {
 export function palaceAttack(faction) {
   const faction2 = state.fac[faction];
   const theirs = plottersOnTheNight(faction);
+  const home = faction === "family" ? theirAttack() : null;
   const guard =
     state.at.barracks * 6 +
     state.training * 20 +
@@ -496,14 +521,15 @@ export function palaceAttack(faction) {
   state.q = [];
   callBattle({
     me: sticks,
-    foe: (faction === "army" ? 4 : 3) + theirs.more,
+    foe: (faction === "army" ? 4 : 3) + theirs.more + (home?.more ?? 0),
     self: 1,
     place: "the palace",
     who: "eyes",
     text:
-      "Wake up, Pharaoh, and don’t light the lamp. There are armed people in the corridor, and it’s " +
-      FACTION_NAMES[faction] +
-      " who sent them. I’ve brought the guards from the east door, but I don’t know which of the others we can trust." +
+      (home?.text ??
+        "Wake up, Pharaoh, and don’t light the lamp. There are armed people in the corridor, and it’s " +
+          FACTION_NAMES[faction] +
+          " who sent them. I’ve brought the guards from the east door, but I don’t know which of the others we can trust.") +
       theirs.text,
     done: (won) => attackDecided(faction, won),
   });
@@ -520,6 +546,11 @@ function attackDecided(faction, won) {
     faction2.exposed = 0;
     state.king.nick = state.king.nick || "who did not die in the night";
     note("They came for you in the night, and they failed.", "odd");
+    const kneeling = faction === "family" ? theyKneel() : null;
+    if (kneeling) {
+      queueScene(kneeling);
+      return;
+    }
     queueScene({
       kind: "coup",
       who: faction === "family" ? "queen" : FACTION_LEADER[faction],
@@ -577,7 +608,7 @@ function attackDecided(faction, won) {
       ],
     });
   } else {
-    state.usurp = faction;
+    state.usurp = faction === "family" && lostToTheirOwn() ? "partner" : faction;
     reignEnds("coup");
   }
 }

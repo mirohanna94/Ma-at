@@ -161,11 +161,12 @@ export function setUpTurnButtons() {
         setTimeout(() => float.remove(), 1500 + resultIndex * 130);
         resultIndex++;
       });
-    const before = [state.grain, Math.floor(state.stone), state.gold];
+    const before = [state.grain, state.stone, state.gold];
     setTimeout(
       () => {
         passSeason();
-        const abroad = state.port != null;
+        const { port } = state;
+        const abroad = port != null;
         state.port = null;
         if (!(state.away && state.away.king)) {
           crewsCarryOn();
@@ -177,7 +178,7 @@ export function setUpTurnButtons() {
         }
         refreshHud();
         [...byId("res").children].slice(0, 3).forEach((element, index) => {
-          const after = [state.grain, Math.floor(state.stone), state.gold][index];
+          const after = [state.grain, state.stone, state.gold][index];
           if (after !== before[index]) {
             element.classList.add(after > before[index] ? "up" : "dn");
           }
@@ -185,7 +186,7 @@ export function setUpTurnButtons() {
         // The pharaoh comes home from a city before anything happens at the palace.
         if (sailing) {
           // Now and then something happens on the boat first.
-          const story = storyOnTheRiver();
+          const story = storyOnTheRiver(port);
           const setOff = () => sailHome(() => lookAtLand().then(runQueue));
           if (story) {
             showDialog(story).then(setOff);
