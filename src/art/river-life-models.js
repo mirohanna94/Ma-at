@@ -229,6 +229,15 @@ const BUILDERS = {
     ],
     flat: true,
   },
+  // Held at the thick end, and leaning out over the water, with the line and its float.
+  fishingRod: {
+    parts: () => [
+      placeShape(box(0.014, 0.014, 0.7, WOOD), 0, 0.12, 0.33, -0.36),
+      box(0.005, 0.45, 0.005, "#efe6cf", 0, -0.22, 0.66),
+      box(0.03, 0.03, 0.03, RED, 0, -0.24, 0.66),
+    ],
+    flat: true,
+  },
   raft: {
     parts: () => [
       box(0.62, 0.09, 1.5, WOOD, 0, -0.02, 0),

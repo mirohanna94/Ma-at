@@ -74,8 +74,9 @@ is: what is missing, shared between the empty places, to the nearest hundred. Th
 ## The pause menu, approved and in the game
 
 It is an upright stone with a round top, like those the pharaohs set up beside the river, with a sun in the round part. Each
-line has a sign that fits it: a boat, a scribe's pen and palette, a sistrum, a house. The button in the corner has three
-strokes, which is how Egyptians wrote "many". `pause.jpg` shows it.
+line has a sign that fits it: a boat, a scribe's pen and palette, a sistrum, a house. The button in the corner has two
+strokes, so that it reads as a pause. It had three at first, the Egyptian sign for "many", which looked like a pause sign with
+one line too many. `pause.jpg` shows it.
 
 ## What still looks digital
 
