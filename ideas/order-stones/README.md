@@ -39,6 +39,7 @@ effects on loyalty switched off, the ends of the games were within 8 points of t
 by chance, so listening helps a little and never decides a reign.
 
 The hallways out of the room lead into the [palace](../palace-walk/). Not built: guarding the border and raiding.
+
 - When a stone has more on it than fits, `fitJobs()` in `src/ui/court-stones.js` makes it smaller step by step, `tight-1` to
   `tight-5` in `court-stones.css`, until every word and banner can be seen. It measures the stone, so new jobs need no
   sizes of their own. On a small phone the last step lets the stone be pushed up.
