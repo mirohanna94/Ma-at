@@ -1453,6 +1453,33 @@ export function jobPose(job, time) {
   return breather ? watchPose(pose, breather.job, time, breather.amount, TOOL_OF_WORK[job]) : pose;
 }
 
+// Moves something heavy: leans into a rope over the shoulder, or pushes with straight arms. The feet push from behind the body.
+// With an `effort` near 0 they have stopped, and pant with their hands on their knees.
+function strain(tool, phase, effort, time) {
+  const pulls = smooth(effort / 0.45);
+  const hard = clamp((effort - 0.5) * 2, 0, 1);
+  const swing = Math.sin(phase);
+  const rise = Math.cos(phase);
+  const shakes = Math.sin(time * 5.3) * 0.004 * hard;
+  const breath = Math.sin(time * 1.5);
+  const back = tool === "haul" ? -0.105 : -0.115;
+  pose.fists = tool === "haul" && pulls > 0.5;
+  pose.twist = -swing * 0.1 * pulls;
+  pose.hip.set(0, lerp(0.35, 0.325 - hard * 0.015, pulls), lerp(-0.05, 0.01 + hard * 0.02, pulls));
+  pose.bend = lerp(0.72 + breath * 0.05, (tool === "haul" ? 0.92 : 0.86) + hard * 0.16, pulls) + shakes;
+  pose.nod = lerp(-0.12 + breath * 0.05, -0.45 + hard * 0.35, pulls);
+  const lifts = 0.055 * pulls;
+  footA.set(-0.055, ANKLE + Math.max(0, rise) * lifts, lerp(0.04, back + swing * 0.09, pulls));
+  footB.set(0.055, ANKLE + Math.max(0, -rise) * lifts, lerp(-0.03, back - swing * 0.09, pulls));
+  if (tool === "haul") {
+    handA.set(lerp(-0.07, -0.02, pulls), lerp(0.24, 0.41, pulls) + shakes, lerp(0.1, 0.27, pulls));
+    handB.set(lerp(0.07, 0.05, pulls), lerp(0.24, 0.35, pulls) + shakes, lerp(0.09, 0.22, pulls));
+  } else {
+    handA.set(lerp(-0.07, -0.09, pulls), lerp(0.24, 0.36, pulls) + shakes, lerp(0.1, 0.36, pulls));
+    handB.set(lerp(0.07, 0.09, pulls), lerp(0.24, 0.36, pulls) + shakes, lerp(0.09, 0.36, pulls));
+  }
+}
+
 export function walkPose(phase, amount, tool, time = 0, running = false) {
   stand();
   pose.time = time;
@@ -1476,19 +1503,20 @@ export function walkPose(phase, amount, tool, time = 0, running = false) {
     pose.bend = 0.42;
     handA.set(-0.06, 0.33, 0.2);
     handB.set(0.06, 0.33, 0.2);
-  } else if (tool === "haul") {
-    // Leans into a rope over the shoulder.
+  } else if (tool === "haul" || tool === "push") {
+    strain(tool, phase, amount, time);
+  } else if (tool === "blockOnShoulder") {
     pose.fists = true;
-    pose.bend = 0.62;
-    pose.nod = -0.35;
-    handA.set(-0.05, 0.5, 0.2);
-    handB.set(0.04, 0.44, 0.13);
-  } else if (tool === "push") {
-    // Leans on something heavy with straight arms.
-    pose.bend = 0.55;
-    pose.nod = -0.3;
-    handA.set(-0.09, 0.42, 0.27);
-    handB.set(0.09, 0.42, 0.27);
+    pose.bend = 0.12;
+    handA.set(0.06, 0.6, 0.115);
+    handB.set(0.185, 0.62, 0.07);
+  } else if (tool === "lowInHands") {
+    // It hangs from the arms and pulls the back round.
+    pose.fists = true;
+    pose.bend = 0.3;
+    pose.nod = -0.2;
+    handA.set(-0.085, 0.29, 0.19);
+    handB.set(0.085, 0.29, 0.19);
   } else if (tool === "inHands") {
     // Holds something in front of them with both hands.
     pose.bend = 0.06;

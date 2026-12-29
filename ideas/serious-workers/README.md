@@ -51,9 +51,14 @@ obtained from mocap.cs.cmu.edu. The database was created with funding from NSF E
 `make-people/` makes the files in `src/assets/people/`: `body.py` (once each for `man`, `woman` and `child`), then `pack.py`, and
 `moves.py` for the movement. Each says how to run it.
 
-**Thicker arms (2026-12-29, not in the live game yet):** the author found the arms too thin, above all when they are folded. `ARMS` in
-`pack.py` says how much thicker each body's are: half as thick again in the middle of a man's muscles, less for women and
-children. Elbows, wrists and hands stay as they were, so whatever people hold still fits.
+**Thicker arms and better shirts (2026-12-29, not in the live game yet):** the author found the arms too thin, above all when they are
+folded. `ARMS` in `pack.py` says how much thicker each body's are: half as thick again in the middle of a man's muscles, less for
+women and children. Elbows, wrists and hands stay as they were, so whatever people hold still fits. The author also found the man in
+the tunic bad: he had puffed shoulders, a waist, and a hole down his back. Shirts now hang straight with wide sleeves. The hole came
+from the seam in the body's picture, where the cloth was smoothed as if it ended there (`shell` in `pack.py`).
+
+**Everybody's own pace:** `pace` on a look (`src/movement/looks.js`) is 1 for most, about 0.7 for the old, less for the heavy and more
+for children. `worker` in `job-tools.js` and `drawCarrier` in `river-people.js` use it.
 
 ## Work that leaves its mark (in the live game since 2026-12-29)
 
@@ -154,6 +159,16 @@ The tools are simple shapes made in code.
 - `src/movement/jobs/quarry.js`, `great-stone.js`: the small blocks, and the one great stone for obelisks
 - `src/movement/shipwrights.js` and `src/art/hull-parts.js`: building and launching a boat, and where each piece goes
 - `src/movement/strokes.js`: when a tool lands, what flies up, and how a cut plant falls
+
+## The quarry crews (2026-12-29, not in the live game yet)
+
+**Asked for:** men who drag stone should struggle; the sledges must not move by themselves; people should take turns at sitting down to
+eat and drink beer; and the three teams must not move in step.
+
+Every team has four men. Two push the empty sledge over and sit down on the mat, two work, and twice they change places, each team at
+another time. A block is carried on the shoulder, against the chest or low in front. On the way to the river two pull and two push, in
+heaves: hardly any way at the first pull after a stop, and twice a rest with the hands on the knees. The times are in
+`src/movement/quarry-times.js`, the poses in `strain` in `poses.js`.
 
 ## Judging movement
 

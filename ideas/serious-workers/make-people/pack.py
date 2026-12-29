@@ -49,7 +49,7 @@ def stronger_arms(body, much):
     `much` is how much further out the skin of the upper arm lies: 0.5 is half as thick again."""
     joints = body["joints"]
     along = [0, 0.18, 0.5, 0.82, 1], [0, 0.22, 0.6, 1]
-    thicker = [0.45, 0.8, 1, 0.45, 0.3], [0.3, 0.85, 0.4, 0]
+    thicker = [0.1, 0.35, 1, 0.5, 0.3], [0.3, 0.85, 0.4, 0]
     p, w = body["body_p"], body["body_w"]
     out = np.zeros_like(p)
     for shoulder in (BONES.index("arml"), BONES.index("armr")):
@@ -88,6 +88,7 @@ def normals(p, f):
     return n / (np.linalg.norm(n, axis=1)[:, None] + 1e-12)
 
 
+UNPLEATED = 0.5034  # a place across the cloth where the game draws no pleat. The same everywhere means no pleats at all.
 COLUMNS = 96  # how many points go round a piece of cloth
 
 
@@ -262,8 +263,8 @@ def simpler(mesh, target):
     return [e[used] for e in (p, n, u, w, c, o)] + [new[out.reshape(-1, 3)]]
 
 
-def dress(top, bottom, puff=0.016, wide=0.0, seed=5):
-    """Linen that hangs straight, from under the arms or from the waist."""
+def dress(top, bottom, puff=0.016, wide=0.0, seed=5, shirt=False):
+    """Linen that hangs straight, from under the arms or from the waist. A `shirt` is wide: it hangs from the chest and shows no waist."""
     P, U, W = [], [], []
     rows, knee, hip = 26, J[14][1], J[0][1]
     rings = np.stack([outline(top + (bottom - top) * r / (rows - 1), puff, COLUMNS)[0] for r in range(rows)])
@@ -271,10 +272,13 @@ def dress(top, bottom, puff=0.016, wide=0.0, seed=5):
     # Linen hangs straight from the hips. It doesn't follow the legs back in.
     size = np.linalg.norm(rings, axis=2)
     widest = min(range(rows), key=lambda r: abs(top + (bottom - top) * r / (rows - 1) - hip + 0.06))
+    widest = 2 if shirt else widest
     for r in range(widest + 1, rows):
-        size[r] = np.maximum(size[r], size[r - 1] * 0.98)
+        size[r] = np.maximum(size[r], size[r - 1] * (0.995 if shirt else 0.98))
     for _ in range(4):
         size[1:-1] = np.maximum(size[1:-1], (size[:-2] + 2 * size[1:-1] + size[2:]) / 4)
+    if shirt:
+        size[:3] -= np.array([0.014, 0.012, 0.006])[:, None]  # its upper edge lies under the cloth of the shoulders
     fold = folds(angles, 19, seed)
     for r in range(rows + 1):
         inside = r == rows  # the last row turns in, so that the cloth has an edge
@@ -287,7 +291,7 @@ def dress(top, bottom, puff=0.016, wide=0.0, seed=5):
         for k in list(range(COLUMNS)) + [0]:
             x, z = np.sin(angles[k]) * (size[r][k] + out[k]), np.cos(angles[k]) * (size[r][k] + out[k])
             P.append([x, y + 0.012 * inside, z])
-            U.append([1.0 if len(P) % (COLUMNS + 1) == 0 else k / COLUMNS, t * 0.8])
+            U.append([UNPLEATED if shirt else 1.0 if len(P) % (COLUMNS + 1) == 0 else k / COLUMNS, t * 0.8])
             w = np.zeros(len(BONES))
             leg = np.clip((hip + 0.02 - y) / 0.3, 0, 1) * 0.9
             shin = np.clip((knee + 0.09 - y) / 0.18, 0, 1)
@@ -362,6 +366,9 @@ def shell(puff, wanted, squeeze, kind=CLOTH, picture=None, smooth=14):
     """Cloth that lies on the body. `wanted` says of each point how much of it is on the part of the body that is meant, and
     `squeeze` moves points beyond the edge back onto it, so that the edge is straight."""
     p, n, w, f = (b["body_" + k] for k in "pnwf")
+    # The body has a seam where its picture meets itself, down the back and round the shoulders. Cloth must not come apart there.
+    _, first, same = np.unique(p.round(5), axis=0, return_index=True, return_inverse=True)
+    f = first[same.reshape(-1)][f]
     keep = wanted(p, w)
     q = p + n * puff
     moved, inside = squeeze(q)
@@ -442,29 +449,33 @@ def one_shoulder(side, top, puff=0.014):
     return shell(puff, wanted, squeeze)
 
 
-def sleeves(top, long, puff=0.017):
-    """The shoulders and short sleeves of a tunic, with a round hole for the neck. The sleeves are cut square to the arms."""
-    middle = J[3][[0, 2]] + [0, 0.012]
+def sleeves(top, long, puff=0.010):
+    """The shoulders and wide short sleeves of a shirt, with a round hole for the neck. The sleeves are cut square to the arms."""
+    middle = J[3][[0, 2]] + [0, 0.03]
     down = J[7] - J[6]
     down /= np.linalg.norm(down)
-
-    def along(q):
-        far = q * [1, 1, 1]
-        far[:, 0] = np.abs(far[:, 0])
-        return (far - J[6]) @ down
+    mirror = lambda q: np.stack([np.sign(q[:, 0]), np.ones(len(q)), np.ones(len(q))], 1)
+    along = lambda q: (q * mirror(q) - J[6]) @ down
 
     def squeeze(q):
         d = q[:, [0, 2]] - middle
         far = np.linalg.norm(d, axis=1)
-        high = q[:, 1] > J[2][1] + 0.2
+        high = q[:, 1] > J[3][1] - 0.07
         out = q.copy()
         out[:, [0, 2]] = np.where(high[:, None], middle + d * (np.maximum(far, 0.09) / far)[:, None], out[:, [0, 2]])
-        back = np.maximum(along(out) - long, 0)[:, None] * down
-        out -= back * np.stack([np.sign(q[:, 0]), np.ones(len(q)), np.ones(len(q))], 1)
+        out -= np.maximum(along(out) - long, 0)[:, None] * down * mirror(q)
         return out, (along(q) < long) & ((far > 0.09) | ~high)
 
-    wanted = lambda p, w: (w[:, TORSO + LEFT_ARM + RIGHT_ARM].sum(1) > 0.5) & (p[:, 1] > top - 0.06) & (w[:, 3] < 0.35)
-    return shell(puff, wanted, squeeze)
+    wanted = lambda p, w: (w[:, TORSO + LEFT_ARM + RIGHT_ARM].sum(1) > 0.5) & (p[:, 1] > top - 0.11) & (w[:, 3] < 0.6)
+    q, n, u, w, f, kind = shell(puff, wanted, squeeze, picture=lambda q: np.stack([np.full(len(q), UNPLEATED), np.zeros(len(q))], 1), smooth=45)
+    on_arm = w[:, LEFT_ARM + RIGHT_ARM].sum(1)
+    # A sleeve gets wider towards its end, and the lower edge of the shoulders goes in under the shirt.
+    side = q * mirror(q) - J[6]
+    round_ = side - (side @ down)[:, None] * down
+    round_ /= np.linalg.norm(round_, axis=1)[:, None] + 1e-9
+    q = q + round_ * mirror(q) * (0.034 * np.clip(along(q) / long, 0, 1) ** 1.5 * on_arm)[:, None]
+    q += n * (0.018 * np.clip((q[:, 1] - top + 0.10) / 0.05, 0, 1) * np.clip((J[3][1] - 0.02 - q[:, 1]) / 0.06, 0, 1) * (1 - on_arm))[:, None]
+    return q, normals(q, f), u, w, f, kind
 
 
 def collar(inner=0.066, outer=0.135, puff=0.024):
@@ -657,7 +668,7 @@ pack("man.feather", together(feather()), (60, 40, 40, 16))
 pack("man.loincloth", together(kilt(1.03, 0.70, 0.016, False)), (1500, 500, 200, 80), (0.74, 0.99))
 pack("man.kilt", together(kilt(1.045, 0.60, 0.030), belt(1.035, 0.042, 0.024, BELT)), (1900, 600, 220, 90), (0.64, 1.0))
 pack("man.longkilt", together(dress(1.05, 0.30, 0.018, 0.012), belt(1.035, 0.05, 0.03, BELT)), (2000, 640, 240, 100), (0.40, 1.0))
-pack("man.tunic", together(dress(under, 0.56, 0.02, 0.012), sleeves(under, 0.12)), (2800, 900, 340, 130), (0.62, 1.47))
+pack("man.tunic", together(dress(under, 0.56, 0.02, 0.012, shirt=True), sleeves(under, 0.21)), (2800, 900, 340, 130), (0.62, 1.47))
 pack("man.robe", together(dress(under, 0.22, 0.02, 0.012), one_shoulder(1, under)), (2700, 850, 330, 130), (0.34, under - 0.03))
 pack("man.sash", together(band(1)), SMALL)
 pack("man.sash2", together(band(-1, puff=0.018)), SMALL)
@@ -714,7 +725,7 @@ pack("woman.scarf", together(wig(-0.26, CLOTH, 0.022)), HAIRS)
 pack("woman.headcloth", together(wig(0.40, CLOTH, 0.021)), HAIRS)
 pack("woman.ribbon", together(skull_ring(eye[1] + 0.066, 0.02)), (48, 48, 48, 24))
 pack("woman.dress", together(dress(under, 0.13), strap(-1, under), strap(1, under)), (2400, 760, 290, 110), (0.25, under - 0.04))
-pack("woman.workdress", together(dress(under, 0.40, 0.018, 0.012), sleeves(under, 0.10)), (2800, 900, 340, 130), (0.52, 1.45))
+pack("woman.workdress", together(dress(under, 0.40, 0.018, 0.012, shirt=True), sleeves(under, 0.16)), (2800, 900, 340, 130), (0.52, 1.45))
 pack("woman.robe", together(dress(under, 0.13, 0.022, 0.018), one_shoulder(-1, under)), (2700, 850, 330, 130), (0.25, under - 0.03))
 pack("woman.belt", together(belt(J[1][1] + 0.06, 0.05, 0.046, (1, 1, 1), CLOTH, 1)), (96, 96, 60, 40))
 pack("woman.collar", together(collar(0.062, 0.128)), SMALL)

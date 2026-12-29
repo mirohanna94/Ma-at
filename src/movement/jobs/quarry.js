@@ -4,14 +4,18 @@
 import { blockInStack } from "../../art/small-blocks.js";
 import { groundHeight } from "../../art/ground.js";
 import { putThing } from "../../art/river-life-models.js";
+import { mealThings } from "../../daily-life/meals.js";
 import { riverZ, workSpot } from "../../map/geography.js";
 import { riverHalfWidth } from "../../map/river-shape.js";
 import { state } from "../../rules/state.js";
 import {
   A_LOAD,
+  AT_WORK,
   blocksCutOff,
   blocksOnSledge,
   CARRIED,
+  EMPTIES_LEFT_AT,
+  emptySledgeAt,
   HALF_A_LOAD,
   HANDED_EVERY,
   haulAt,
@@ -21,12 +25,13 @@ import {
   SPLIT,
   SPLIT_TAKES,
   SQUARED,
-  squaringAt,
+  teamAt,
   TEAMS,
   TIED,
   TIED_FROM,
 } from "../quarry-times.js";
 import { workAt } from "../river-clock.js";
+import { workerLook } from "../looks.js";
 import { drawAtWork, drawCarrier, drawWalking, landShows, peopleShow, waterTop } from "../river-people.js";
 import { A_MONTH, worked } from "../trade-times.js";
 import { shareOf } from "../yard-months.js";
@@ -52,15 +57,31 @@ const between = (from, to, share) => from + (to - from) * share;
 const smooth = (share) => share * share * (3 - 2 * share);
 const toward = ([x, z], [toX, toZ]) => Math.atan2(toX - x, toZ - z);
 
+// Three ways to carry a block: against the chest, on the shoulder, or low in front with the arms hanging. `up`, `ahead` and
+// `right` say where the block is then.
+const WAYS_TO_CARRY = [
+  { load: "inHands", up: 0.37, ahead: 0.2, right: 0 },
+  { load: "blockOnShoulder", up: 0.545, ahead: 0.02, right: 0.1 },
+  { load: "lowInHands", up: 0.25, ahead: 0.19, right: 0 },
+];
+
 function walk(from, to, share, number, { holding, ...more } = {}) {
   const x = between(from[0], to[0], share);
   const z = between(from[1], to[1], share);
   const turn = toward(from, to);
-  const load = holding ? "inHands" : more.load;
+  const way = WAYS_TO_CARRY[number % 3];
+  const load = holding ? way.load : more.load;
   drawWalking(x, z, turn, Math.hypot(to[0] - from[0], to[1] - from[1]) * share, number, { ...more, load });
   if (holding) {
-    const y = groundHeight(x, z) + 0.37;
-    putThing(holding, x + Math.sin(turn) * 0.2, y, z + Math.cos(turn) * 0.2, turn);
+    const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+    const lies = way.right ? turn + Math.PI / 2 : turn;
+    putThing(
+      holding,
+      x + sin * way.ahead - cos * way.right,
+      groundHeight(x, z) + way.up,
+      z + cos * way.ahead + sin * way.right,
+      lies,
+    );
   }
 }
 
@@ -140,8 +161,8 @@ function drawGroove(x, z, long, alongX, since) {
 function drawPieces({ x, z }, seconds) {
   const inTwo = smooth(shareOf(seconds, SPLIT.done - 1.5, SPLIT.done));
   const second = shareOf(seconds, SPLIT.second + SPLIT_TAKES - 1, SPLIT.second + SPLIT_TAKES);
-  const gone = blocksCutOff(seconds);
   for (let team = 0; team < TEAMS; team++) {
+    const gone = blocksCutOff(seconds, team);
     // The last piece holds on to the middle one until it has been split off too.
     const middle = pieceAt(x, team, seconds) - (team === 2 ? GAP * (1 - second) : 0);
     for (const [row, side] of [0.5, -0.5].entries()) {
@@ -165,20 +186,17 @@ function squareAndStack(quarry, seconds) {
   put("trench", x, z, { lift: 0.065, size: [1.24, 1, 1] });
   drawPieces({ x, z }, seconds);
   const people = peopleShow(x, 4);
-  const { block, into } = squaringAt(seconds);
   for (let team = 0; team < TEAMS; team++) {
+    const { block, into, shift, squaring, changing, carrying } = teamAt(seconds, team);
     const middle = pieceAt(x, team, seconds);
     const sledgeZ = z + SLEDGE_AWAY;
-    if (seconds > SPLIT.apart) {
-      const comes = smooth(shareOf(seconds, SPLIT.apart, SPLIT.spread));
-      drawSledge(
-        blocksOnSledge(seconds),
-        x + (team - 1) * APART,
-        sledgeZ + (1 - comes) * 2,
-        0,
-        smooth(shareOf(seconds, TIED_FROM, TIED)),
-      );
-    }
+    drawSledge(
+      blocksOnSledge(seconds, team),
+      sledgeX(x, team, seconds),
+      sledgeZ,
+      0,
+      smooth(shareOf(seconds, TIED_FROM, TIED)),
+    );
     const number = FIRST + team * 2;
     const row = Math.floor(block / HALF_A_LOAD);
     const face = z + DEEP / 2 - row * (DEEP / 2 + 0.02);
@@ -186,7 +204,7 @@ function squareAndStack(quarry, seconds) {
     const lies = [works[0], face + 0.13];
     const takes = [middle + 0.21, face + 0.3];
     const brings = [middle + 0.21, sledgeZ - 0.36];
-    if (seconds >= SPLIT.done && block < A_LOAD) {
+    if (seconds >= SPLIT.done && squaring) {
       const rough = 1 + 0.3 * (1 - shareOf(into, 0, SQUARED));
       const size = BLOCK.map((side) => side * rough);
       put(into < SQUARED ? "roughGranite" : "smallBlock", ...lies, {
@@ -226,30 +244,53 @@ function squareAndStack(quarry, seconds) {
     } else {
       const rests = [middle - 0.12, z + 0.5];
       if (seconds > TIED_FROM - 2) {
-        crewGathers(quarry, team, seconds, [rests, brings]);
+        crewGathers(quarry, team, seconds, [brings, rests]);
       }
       if (seconds > TIED) {
         continue;
       }
-      if (block < A_LOAD) {
-        worker(...works, lies, "dress", 140 + team * 2, time);
-      } else if (seconds < TIED_FROM) {
-        worker(...works, [middle, sledgeZ], "watch", 140 + team * 2, time);
+      const [masonIs, carrierIs] = AT_WORK[shift];
+      if (changing) {
+        changePlaces(quarry, { team, shift, into, works, takes, brings });
       } else {
-        worker(...rests, [middle, sledgeZ], "sit", 140 + team * 2, time);
+        const itsMason = crewNumber(team, masonIs);
+        if (squaring) {
+          drawAtWork(...works, toward(works, lies), "dress", itsMason, beatOf(itsMason, time));
+        } else {
+          const job = seconds < TIED_FROM ? "watch" : "sit";
+          drawAtWork(
+            ...(job === "sit" ? rests : works),
+            toward(works, [middle, sledgeZ]),
+            job,
+            itsMason,
+            time * 3,
+          );
+        }
       }
-      carryBlocks({ takes, brings, middle, sledgeZ, time, number: number + 1, block, into }, seconds);
+      const its = { takes, brings, middle, sledgeZ, time, into, carrying, changing };
+      carryBlocks({ ...its, number: crewNumber(team, carrierIs) }, seconds);
     }
   }
 }
 
+// Old men are slower at it than young ones.
+const beatOf = (number, time) => time * 3 * workerLook(number).pace + number * 1.7;
+
 // Takes the block that the mason has just finished to the sledge, and is back before the next one is ready.
-function carryBlocks({ takes, brings, middle, sledgeZ, time, number, block, into }, seconds) {
+function carryBlocks({ takes, brings, middle, sledgeZ, time, number, into, carrying, changing }, seconds) {
   if (seconds > TIED_FROM) {
     const beat = shareOf(seconds, TIED_FROM, TIED) * 100;
     drawAtWork(...brings, toward(brings, [middle, sledgeZ]), "tie", number, beat);
-  } else if (block < 1 || block > A_LOAD || into > 4.2) {
-    worker(...takes, [middle - 0.08, takes[1] - 0.2], "watch", number - JOB_NUMBERS, time);
+  } else if (!carrying || into > 4.2) {
+    if (!changing) {
+      drawAtWork(
+        ...takes,
+        toward(takes, [middle - 0.08, takes[1] - 0.2]),
+        "watch",
+        number,
+        time * 3 + number,
+      );
+    }
   } else if (into < CARRIED) {
     walk(takes, brings, into / CARRIED, number, { holding: "smallBlock" });
   } else if (into < LAID_DOWN + 0.4) {
@@ -259,8 +300,122 @@ function carryBlocks({ takes, brings, middle, sledgeZ, time, number, block, into
       const z = brings[1] + 0.2;
       putThing("smallBlock", brings[0], groundHeight(brings[0], z) + down / 100, z);
     }
-  } else {
+  } else if (!changing) {
     walk(brings, takes, shareOf(into, LAID_DOWN + 0.4, 4.2), number);
+  }
+}
+
+// ---- Sitting down in between ----
+
+// Two mats with bread and beer, one at each end of the stone. Two of every team sit there while the other two work.
+const MATS = [
+  [-1.8, 0.62],
+  [1.85, 0.5],
+];
+const SEATS = [
+  [MATS[0], 0.37, 0],
+  [MATS[0], -0.16, -0.32],
+  [MATS[0], -0.37, 0.02],
+  [MATS[0], 0.18, -0.32],
+  [MATS[1], -0.37, 0.02],
+  [MATS[1], 0.16, -0.32],
+];
+const seatOf = ({ x, z }, team, i) => {
+  const [mat, right, away] = SEATS[team * 2 + (i % 2)];
+  return { at: [x + mat[0] + right, z + mat[1] + away], mat: [x + mat[0], z + mat[1] + 0.1] };
+};
+const MEAL = ["eat", "drink", "eat", "laughSitting", "drink"];
+
+function sitAndEat(quarry, team, i) {
+  const { at, mat } = seatOf(quarry, team, i);
+  const number = crewNumber(team, i);
+  // Everybody eats and drinks in an order of their own.
+  const helping = Math.floor(quarry.time / 11 + number * 0.37);
+  const job = MEAL[(helping + number) % MEAL.length];
+  drawAtWork(...at, toward(at, mat), job, number, quarry.time * 3 + number * 5.3, { eases: true });
+}
+
+function drawMeals(quarry, seconds) {
+  MATS.forEach(([right, away], i) =>
+    mealThings({ x: quarry.x + right, z: quarry.z + away }, FIRST + i, quarry.time),
+  );
+  if (!peopleShow(quarry.x, 4)) {
+    return;
+  }
+  for (let team = 0; team < TEAMS; team++) {
+    const { shift, changing } = teamAt(seconds, team);
+    for (let i = 0; i < CREW.length; i++) {
+      const pushing = i > 1 && seconds < EMPTIES_LEFT_AT(team) + SITS_DOWN;
+      if (seconds < SPLIT.done ? i < 2 || pushing : changing || AT_WORK[shift].includes(i)) {
+        continue;
+      }
+      if (seconds <= TIED_FROM - 2) {
+        sitAndEat(quarry, team, i);
+      }
+    }
+  }
+}
+
+// The two who have eaten get up and take over. The carrier puts down his last block before he goes to sit down.
+function changePlaces(quarry, { team, shift, into, works, takes, brings }) {
+  const goes = (i, from, to, start, end) => {
+    const share = shareOf(into, start, end);
+    const number = crewNumber(team, i);
+    const { at, mat } = seatOf(quarry, team, i);
+    if (share <= 0 && from === at) {
+      sitAndEat(quarry, team, i);
+    } else if (share <= 0) {
+      drawAtWork(...from, toward(from, works), "watch", number, quarry.time * 3);
+    } else if (share < 1) {
+      walk(from, to, share, number, { group: number });
+    } else {
+      drawAtWork(...to, to === at ? toward(at, mat) : toward(to, works), "watch", number, quarry.time * 3);
+    }
+  };
+  const [mason, carrier] = AT_WORK[shift];
+  const [nextMason, nextCarrier] = AT_WORK[shift + 1];
+  goes(mason, works, seatOf(quarry, team, mason).at, 0.3, 4.4);
+  if (into > LAID_DOWN + 0.4) {
+    goes(carrier, brings, seatOf(quarry, team, carrier).at, LAID_DOWN + 0.4, 5);
+  }
+  const [masonSat, carrierSat] = [seatOf(quarry, team, nextMason), seatOf(quarry, team, nextCarrier)];
+  goes(nextMason, masonSat.at, works, 0.8, 4.9);
+  goes(nextCarrier, carrierSat.at, takes, 0.4, 4.6);
+}
+
+// ---- The empty sledges ----
+
+const PARKED = 2.35;
+const PARKED_APART = 1.15;
+const PUSHES_FROM = 0.6;
+const SITS_DOWN = 5; // seconds, on the way from the sledge to the mat
+const sledgeX = (x, team, seconds) =>
+  between(x + PARKED + team * PARKED_APART, x + (team - 1) * APART, emptySledgeAt(seconds, team));
+
+// Two men push each empty sledge from where it stood to its team, and then sit down to eat.
+function bringEmpties(quarry, seconds) {
+  const { x, z, time } = quarry;
+  for (let team = 0; team < TEAMS; team++) {
+    const at = sledgeX(x, team, seconds);
+    const come = emptySledgeAt(seconds, team);
+    const since = seconds - EMPTIES_LEFT_AT(team);
+    if (come <= 0 || since > SITS_DOWN) {
+      continue;
+    }
+    for (const i of [2, 3]) {
+      const number = crewNumber(team, i);
+      const place = [at + PUSHES_FROM, z + SLEDGE_AWAY + (i === 2 ? 0.12 : -0.12)];
+      if (come < 1) {
+        const pushed = x + PARKED + team * PARKED_APART - at;
+        drawWalking(...place, HEADS_OUT, pushed + i * 0.05, number, {
+          load: "push",
+          amount: 0.7,
+          beat: time * 3,
+        });
+      } else {
+        walk(place, seatOf(quarry, team, i).at, since / SITS_DOWN, number, { group: number });
+      }
+    }
   }
 }
 
@@ -276,12 +431,12 @@ const CREW = [
 const HEADS_OUT = -Math.PI / 2;
 const crewNumber = (team, i) => (i < 2 ? FIRST + team * 2 + i : FIRST + 10 + team * 2 + i);
 
-// Once a load is tied, two men go to its rope. Two more have come round the rock to push.
-function crewGathers({ x, z, spot, time }, team, seconds, starts) {
+// Once a load is tied, two men go to its rope. The two who sat on the mat come to push.
+function crewGathers({ x, z, time }, team, seconds, starts) {
   CREW.forEach(([ahead, side], i) => {
     const place = [x + (team - 1) * APART - ahead, z + SLEDGE_AWAY + side];
     const pusher = i > 1;
-    const from = pusher ? [spot.x + 1.9, z - 0.9 + side + team * 0.3] : starts[i];
+    const from = pusher ? seatOf({ x, z }, team, i).at : starts[i];
     const share = pusher
       ? shareOf(seconds, TIED_FROM - 2, GATHERED - (2 - team) * 0.8)
       : shareOf(seconds, TIED, GATHERED);
@@ -329,7 +484,7 @@ function haulToTheRaft({ x, z, spot, time }, seconds) {
   putThing("raft", raftX, deck, raftZ, Math.PI / 2, 1.2);
   const people = peopleShow(spot.x, 4);
   for (let sledge = 0; sledge < TEAMS; sledge++) {
-    const { way, linedUp, handing, onSledge, onRaft } = haulAt(seconds, sledge);
+    const { way, effort, linedUp, handing, onSledge, onRaft } = haulAt(seconds, sledge);
     const lane = raftX + (sledge - 1) * LANE;
     const follow = roadAlong([
       [x + (sledge - 1) * APART, z + SLEDGE_AWAY],
@@ -360,8 +515,9 @@ function haulToTheRaft({ x, z, spot, time }, seconds) {
       if (way <= 0) {
         drawAtWork(...at, heading, i % 2 ? "watch" : "talk", number, time * 3 + i);
       } else if (way < 1) {
-        const load = ahead > 0 ? "haul" : "inHands";
-        drawWalking(...at, heading, gone, number, { load, amount: 0.7 });
+        const load = ahead > 0 ? "haul" : "push";
+        const beat = time * 3 + i * 2.1;
+        drawWalking(...at, heading, gone + i * 0.06, number, { load, amount: effort, beat });
       } else if (linedUp < 1) {
         const beside = [place[0] + (i % 2 ? 0.2 : -0.2), at[1]];
         const from = ahead > 0 ? at : linedUp < 0.3 ? at : beside;
@@ -397,7 +553,7 @@ function haulToTheRaft({ x, z, spot, time }, seconds) {
 function drawRope([fromX, fromZ], [toX, toZ]) {
   const long = Math.hypot(toX - fromX, toZ - fromZ);
   const [x, z] = [(fromX + toX) / 2, (fromZ + toZ) / 2];
-  putThing("rope", x, groundHeight(x, z) + 0.28, z, Math.atan2(fromZ - toZ, toX - fromX), [long, 1, 1]);
+  putThing("rope", x, groundHeight(x, z) + 0.27, z, Math.atan2(fromZ - toZ, toX - fromX), [long, 1, 1]);
 }
 
 export function animateQuarry(time) {
@@ -431,16 +587,23 @@ export function animateQuarry(time) {
     haulToTheRaft(quarry, seconds);
     return;
   }
+  drawMeals(quarry, seconds);
   if (now.month === 1) {
     freeTheStone(quarry, seconds);
+    for (let team = 0; team < TEAMS; team++) {
+      drawSledge(0, sledgeX(x, team, seconds), z + SLEDGE_AWAY, 0, 0);
+    }
   } else {
     squareAndStack(quarry, seconds);
+    if (peopleShow(x, 4)) {
+      bringEmpties(quarry, seconds);
+    }
   }
   if (peopleShow(spot.x, 4)) {
     speaksFrom("quarry", x - 0.75, z - 0.62);
     const roadX = spot.x - ROAD;
     const quay = [roadX, riverZ(roadX) + riverHalfWidth(roadX) + 0.45];
-    drawCarrier([x + 1.35, z + 0.4], [x + 1.9, z + 1.3], JOB_NUMBERS + 160, time, "basket");
+    drawCarrier([x + 1.35, z - 0.35], [x + 2.4, z - 0.75], JOB_NUMBERS + 160, time, "basket");
     drawCarrier(quay, [x - 1.3, z - 0.75], JOB_NUMBERS + 161, time, "waterYoke");
   }
 }

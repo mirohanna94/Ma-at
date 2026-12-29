@@ -56,7 +56,7 @@ function draw(x, y, z, turn, pose, number, child, look, { tilt = 0, roll = 0, hi
 
 // Women on the farms winnowed the grain, and ground it into flour.
 const WOMENS_WORK = ["grind", "winnow"];
-function lookAtWork(job, number, child) {
+export function lookAtWork(job, number, child) {
   if (child) {
     return childLook(number);
   }
@@ -197,16 +197,9 @@ export function drawCarrier(
   number,
   time,
   load,
-  { speed = 0.5, rest = 1.6, child = false, look } = {},
+  { speed = 0.5, rest = 1.6, child = false, look = child ? childLook(number) : workerLook(number) } = {},
 ) {
-  const at = goBetween(
-    from,
-    to,
-    time,
-    speed * (0.9 + unevenness(number, 3) * 0.2),
-    rest,
-    unevenness(number, 5),
-  );
+  const at = goBetween(from, to, time, speed * look.pace, rest, unevenness(number, 5));
   const loaded = at.back ? undefined : load;
   if (at.resting) {
     drawAtWork(at.x, at.z, at.turn, at.back ? "talk" : "watch", number, time * 3, { child, look });

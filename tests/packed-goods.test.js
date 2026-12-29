@@ -12,10 +12,14 @@ import {
 } from "../src/movement/packing-times.js";
 import {
   A_LOAD,
+  AT_WORK,
   blocksCutOff,
   blocksOnSledge,
+  emptySledgeAt,
   haulAt,
+  heavesAt,
   SPLIT,
+  teamAt,
   TEAMS,
   TIED,
   TIED_FROM,
@@ -65,16 +69,47 @@ test("the blocks of a stack fill it without lying in one another", () => {
 
 test("every block that the masons square ends on the sledge, and every load on the raft", () => {
   assert.equal(A_LOAD, IN_A_STACK);
-  for (const seconds of everyMoment(A_MONTH * 3)) {
-    const [cut, stacked] = [blocksCutOff(seconds), blocksOnSledge(seconds)];
-    assert.ok(stacked <= cut && cut - stacked <= 2, `${seconds}`);
-  }
-  assert.ok(SPLIT.done < TIED_FROM);
-  assert.equal(blocksOnSledge(TIED_FROM), A_LOAD);
-  assert.ok(TIED < A_MONTH * 3);
-  for (let sledge = 0; sledge < TEAMS; sledge++) {
-    assert.equal(haulAt(A_MONTH * 3, sledge).onSledge, A_LOAD);
-    const last = haulAt(A_MONTH * 4 - 2, sledge);
+  assert.ok(SPLIT.done < TIED_FROM && TIED < A_MONTH * 3);
+  for (let team = 0; team < TEAMS; team++) {
+    let before = [0, 0];
+    for (const seconds of everyMoment(A_MONTH * 3)) {
+      const now = [blocksCutOff(seconds, team), blocksOnSledge(seconds, team)];
+      assert.ok(now[1] <= now[0] && now[0] - now[1] <= 2, `${seconds}`);
+      assert.ok(now[0] - before[0] >= 0 && now[0] - before[0] <= 1, `${seconds}`);
+      assert.ok(now[1] - before[1] >= 0 && now[1] - before[1] <= 1, `${seconds}`);
+      before = now;
+    }
+    assert.equal(blocksOnSledge(TIED_FROM, team), A_LOAD);
+    assert.equal(emptySledgeAt(SPLIT.done, team), 1);
+    assert.equal(haulAt(A_MONTH * 3, team).onSledge, A_LOAD);
+    const last = haulAt(A_MONTH * 4 - 2, team);
     assert.deepEqual([last.onSledge, last.onRaft], [0, A_LOAD]);
+  }
+});
+
+test("every man of a team works and rests, and no two teams keep the same time", () => {
+  assert.deepEqual([...new Set(AT_WORK.flat())].sort(), [0, 1, 2, 3]);
+  let together = 0;
+  const moments = everyMoment(80).map((since) => SPLIT.done + 5 + since);
+  for (const seconds of moments) {
+    const [one, two, three] = [0, 1, 2].map((team) => teamAt(seconds, team).into);
+    together += Math.abs(one - two) < 0.3 && Math.abs(two - three) < 0.3 ? 1 : 0;
+  }
+  assert.ok(together / moments.length < 0.05);
+});
+
+test("a sledge moves in pulls, stops twice, and never slides back", () => {
+  for (let team = 0; team < TEAMS; team++) {
+    let before = 0;
+    let rests = 0;
+    for (const since of everyMoment(40)) {
+      const { way, effort } = heavesAt(since, team);
+      assert.ok(way >= before && way - before < 0.02 && effort >= 0 && effort <= 1, `${since}`);
+      assert.ok(effort > 0.4 || way - before < 1e-3, `${since}`);
+      rests += effort === 0 && way > 0 && way < 1 ? 0.1 : 0;
+      before = way;
+    }
+    assert.equal(before, 1);
+    assert.ok(rests > 4, `${rests}`);
   }
 });

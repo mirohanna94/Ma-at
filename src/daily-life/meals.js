@@ -24,7 +24,8 @@ const SEATS = [
   { x: 0.18, z: -0.32, job: "eat" },
 ];
 
-export function mealAt({ x, z }, number, time, people = SEATS.length) {
+// The mat, with what there is to eat and drink.
+export function mealThings({ x, z }, number, time) {
   const y = standingHeight(x, z) - 0.02;
   putThing("mealMat", x, y, z, 0.06);
   putThing("dishOfOnions", x + 0.02, y + 0.012, z + 0.09, number);
@@ -39,6 +40,11 @@ export function mealAt({ x, z }, number, time, people = SEATS.length) {
       putThing("oneLoaf", x - 0.13 + (i % 3) * 0.08, y + 0.012, z - 0.06 + Math.floor(i / 3) * 0.08, i, size);
     }
   }
+}
+
+export function mealAt(place, number, time, people = SEATS.length) {
+  const { x, z } = place;
+  mealThings(place, number, time);
   SEATS.slice(0, people).forEach((seat, i) => {
     const turn = Math.atan2(-seat.x, 0.02 - seat.z + 0.1);
     const look = i % 2 ? womanLook(number + i) : manLook(number + i);
