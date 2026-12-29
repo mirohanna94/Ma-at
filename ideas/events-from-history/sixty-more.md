@@ -1,6 +1,6 @@
 # Sixty more events from ancient writings
 
-**Status:** proposed. None of the 60 has been reviewed yet. 18 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
+**Status:** proposed. None of the 60 has been reviewed yet. 24 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
 
 These are numbers 64 to 123, and none repeats the first 63 or a scene that’s already in the game: 16 for sailing, 20 for time in cities, and 24 for court and its trials. Each one begins from something really written in or about ancient Egypt. **Written** says what the document tells. **In the game** and **Months later** are made up. For 46 of them we checked the passage in a translation. For the other 14 we only had a description of the document, and the source line says so. The same data is in `events.json`.
 
@@ -186,7 +186,7 @@ During a stay in a city.
 
 ### 81. On the wrong side of the stones
 
-**Written:** A pharaoh set up stones round the god’s ground at Abydos. Anybody found inside was to be punished by branding, and an official who built a tomb there would lose it. Ordinary people had their own place outside.
+_Written in full._ **Written:** A pharaoh set up stones round the god’s ground at Abydos. Anybody found inside was to be punished by branding, and an official who built a tomb there would lose it. Ordinary people had their own place outside.
 
 **In the game:** A family has buried their grandmother inside the stones, at night. They say that the stones were moved, or that a priest took money for it, or simply that she asked to be near the god.
 
@@ -206,7 +206,7 @@ During a stay in a city.
 
 ### 83. Water for the herds
 
-**Written:** A frontier official reported that he’d let herding people through the fortress to the pools, to keep them and their animals alive.
+_Written in full._ **Written:** A frontier official reported that he’d let herding people through the fortress to the pools, to keep them and their animals alive.
 
 **In the game:** There are two hundred thirsty people at the edge of the Delta with their goats. The town says that there’s water for the town. The officer has already let the children in and hopes that you won’t ask.
 
@@ -246,7 +246,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 87. The night of lamps
 
-**Written:** At one feast at Sais everybody burned lamps in a circle round the house all night, and those who couldn’t come lit them at home, all over Egypt.
+_Written in full._ **Written:** At one feast at Sais everybody burned lamps in a circle round the house all night, and those who couldn’t come lit them at home, all over Egypt.
 
 **In the game:** You’re in a city on the night when every house is lit. One is dark. They’ve run out of oil, or they’re in mourning, or they’ve quarrelled with the god, and the neighbours have seen you looking.
 
@@ -326,7 +326,7 @@ _Written in full._ **Written:** A village club wrote down its rules: fines for i
 
 ### 95. Laughing at the blind man
 
-**Written:** A book of advice says not to laugh at a blind man or tease a dwarf, because a person is clay and straw and the god is the builder.
+_Written in full._ **Written:** A book of advice says not to laugh at a blind man or tease a dwarf, because a person is clay and straw and the god is the builder.
 
 **In the game:** A harpist who can’t see has been made to walk into a table for a joke, by somebody important. Everybody laughed. He knows exactly who laughed, by voice, and you were in the room.
 
@@ -346,7 +346,7 @@ _Written in full._ **Written:** A village club wrote down its rules: fines for i
 
 ### 97. The door that stayed shut
 
-**Written:** Isis came to a rich woman’s house as a poor stranger and the door was shut on her. A poor girl took her in. The scorpions stung the rich woman’s child, and Isis healed him all the same.
+_Written in full._ **Written:** Isis came to a rich woman’s house as a poor stranger and the door was shut on her. A poor girl took her in. The scorpions stung the rich woman’s child, and Isis healed him all the same.
 
 **In the game:** You’ve gone out in plain clothes and it’s started to rain. One door shuts and one opens. In the morning the first house sends to the palace, because their child is ill.
 
@@ -356,7 +356,7 @@ _Written in full._ **Written:** A village club wrote down its rules: fines for i
 
 ### 98. The harder sum
 
-**Written:** One scribe mocks another in a long letter: how many bricks for this ramp, how many men for that obelisk, how much bread for soldiers digging a lake?
+_Written in full._ **Written:** One scribe mocks another in a long letter: how many bricks for this ramp, how many men for that obelisk, how much bread for soldiers digging a lake?
 
 **In the game:** Two teachers in the city have been insulting each other in writing, and the whole school has copies. Now they want you to set the sum that settles it. The best answer comes from a pupil sweeping the floor.
 
