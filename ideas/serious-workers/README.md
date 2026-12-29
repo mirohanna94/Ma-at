@@ -54,7 +54,7 @@ obtained from mocap.cs.cmu.edu. The database was created with funding from NSF E
 **Thicker arms and better shirts (2026-12-29, not in the live game yet):** the author found the arms too thin, above all when they are
 folded. `ARMS` in `pack.py` says how much thicker each body's are: half as thick again in the middle of a man's muscles, less for
 women and children. Elbows, wrists and hands stay as they were, so whatever people hold still fits. The author also found the man in
-the tunic bad: he had puffed shoulders, a waist, and a hole down his back. Shirts now hang straight with wide sleeves. The hole came
+the tunic bad: he had puffed shoulders, a waist, and a hole down his back. Shirts are now made in one piece and hang straight, with wide sleeves (`shirt` in `pack.py`, which needs scipy and scikit-image). The hole came
 from the seam in the body's picture, where the cloth was smoothed as if it ended there (`shell` in `pack.py`).
 
 **Everybody's own pace:** `pace` on a look (`src/movement/looks.js`) is 1 for most, about 0.7 for the old, less for the heavy and more
