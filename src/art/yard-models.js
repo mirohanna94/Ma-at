@@ -1,7 +1,7 @@
 // What the stonecutters and the potter work with: a block and the rough lumps on it, clay, a wheel, and pots wet and fired.
 import { BoxGeometry } from "three";
 import { ball, dome } from "./round-shapes.js";
-import { box, cylinder, paint } from "./shapes.js";
+import { box, cylinder, paint, placeShape } from "./shapes.js";
 
 const WET = "#6f4f35";
 
@@ -33,6 +33,22 @@ export const YARD_BUILDERS = {
     parts: () => [box(1, 0.96, 1, "#e6d3ab"), box(0.985, 0.04, 0.985, "#f3e5c3", 0, 0.96, 0)],
   },
   stoneLump: { parts: () => [brokenStone()] },
+  // A unit big and about their own middle, for the boats in hull-parts.js.
+  boatPlank: { parts: () => [box(1, 1, 1, "#bd8c53", 0, -0.5, 0)] },
+  darkPlank: { parts: () => [box(1, 1, 1, "#9a6a3a", 0, -0.5, 0)] },
+  rolledSail: {
+    parts: () => [
+      placeShape(cylinder(0.035, 0.035, 1, "#f0e4c8", 0, -0.5, 0, 8), 0, 0, 0, 0, 0, Math.PI / 2),
+      ...[-0.32, 0, 0.32].map((x) => box(0.018, 0.078, 0.078, "#a98a52", x, -0.039, 0)),
+    ],
+  },
+  boatBlock: { parts: () => [box(0.09, 0.06, 0.34, "#7a5230")] },
+  roller: {
+    parts: () => [
+      placeShape(cylinder(0.025, 0.025, 0.9, "#8d6236", 0, -0.45, 0, 7), 0, 0.02, 0, 0, 0, Math.PI / 2),
+    ],
+    flat: true,
+  },
   wetPot: potIn(WET, "#7f5c40"),
   firedPot: potIn("#c06238", "#dd8a58"),
   clayHeap: { parts: () => [dome(0.16, 0.15, WET, 0, 0, 0, 8), ball(0.05, "#7f5c40", 0.15, 0.03, 0.07)] },

@@ -34,21 +34,6 @@ const legs = (colour, length, spreadX, spreadZ, thickness = 0.018) =>
     [-1, 1].map((sideZ) => box(thickness, length, thickness, colour, sideX * spreadX, 0, sideZ * spreadZ)),
   );
 
-// The ribs of a boat, longest in the middle.
-const ribs = (height) =>
-  [-0.36, -0.18, 0, 0.18, 0.36].flatMap((z) => {
-    const reach = 0.17 * (1 - Math.abs(z) * 1.2);
-    return [-1, 1].map((side) =>
-      placeShape(box(0.025, height, 0.03, PALE_WOOD), side * reach, 0.1, z, 0, 0, side * -0.35),
-    );
-  });
-const keel = () => [
-  box(0.06, 0.06, 1.1, WOOD, 0, 0.06, 0),
-  placeShape(box(0.05, 0.26, 0.05, WOOD), 0, 0.09, 0.55, 0.5),
-  placeShape(box(0.05, 0.26, 0.05, WOOD), 0, 0.09, -0.55, -0.5),
-  ...[-0.35, 0.35].map((z) => box(0.34, 0.07, 0.08, "#8d6236", 0, 0, z)),
-];
-
 // Every entry: the parts of the model, and whether it throws a shadow.
 const BUILDERS = {
   ...PAPYRUS_BUILDERS,
@@ -176,19 +161,6 @@ const BUILDERS = {
   },
   rope: { parts: () => [box(1, 0.012, 0.012, "#cdb380")], flat: true },
   wetTrack: { parts: () => [box(1, 0.03, 0.42, "#a37b4b")], flat: true },
-  keel: { parts: keel },
-  ribs: { parts: () => [...keel(), ...ribs(0.28)] },
-  hull: {
-    parts: () => [
-      ...keel(),
-      ...ribs(0.3),
-      ...[-1, 1].flatMap((side) =>
-        [0, 1, 2].map((row) =>
-          box(0.025, 0.075, 0.92 - row * -0.05, PALE_WOOD, side * (0.13 + row * 0.03), 0.09 + row * 0.08, 0),
-        ),
-      ),
-    ],
-  },
   planks: {
     parts: () =>
       [0, 1, 2, 3, 4].map((i) =>
@@ -465,13 +437,13 @@ export function finishThings() {
 }
 
 // Size is one number, or how long, how high and how wide.
-export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0) {
+export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) {
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
   }
   const pool = pools[name];
   place.position.set(x, y, z);
-  place.rotation.set(tilt, turn, 0, "YXZ");
+  place.rotation.set(tilt, turn, lean, "YXZ");
   if (typeof size === "number") {
     place.scale.setScalar(size);
   } else {

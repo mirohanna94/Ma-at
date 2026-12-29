@@ -68,6 +68,10 @@ jobs.
   to a heap, and the smooth block goes across to the stack.
 - **Potters:** clay grows into a pot on the wheel, a child sets it out to dry, and it goes from dark to pale. The kiln is
   filled, lit and emptied, and somebody buys the red pots and packs them on a donkey.
+- **Boats:** a hull is made of 48 pieces, and each is carried over from the pile, held in place and hammered in: the keel, the
+  sides row by row, the beams, then mast, sail and oar. The sides come before the beams, in short planks "like bricks", as
+  Herodotus describes it (book 2, chapter 96). When the flood comes, six people push last year's boat to the water on rollers.
+  The feluccas and the pharaoh's cedar boats at Memphis are built the same way, in one season.
 - **Every stroke:** earth, chips, straw, water or sparks fly up where the tool lands.
 
 None of this changes the numbers of the game.
@@ -75,9 +79,8 @@ None of this changes the numbers of the game.
 Yousef then asked whether the other jobs go this deep (2026-12-29). Going through all of them gave three groups:
 
 - **The whole story:** wheat, woods, canals, the quarry's great stone, vines, papyrus, linen, bricks, the old temple being
-  pulled down, and now the stonecutters and the potters.
-- **Half a story:** the mine, copper, the bakery, building sites, statue carvers, metal shops, and boats, which jump from one
-  stage to the next.
+  pulled down, and now the stonecutters, the potters and the boats.
+- **Half a story:** the mine, copper, the bakery, building sites, statue carvers and metal shops.
 - **Mostly just moving:** wall painters, physicians, the keepers of the dead and parts of the training ground.
 
 ## Code
@@ -94,6 +97,7 @@ The tools are simple shapes made in code.
 - `src/movement/great-fields.js`: which plant each person works at, and the stubble, sheaves and furrows
 - `src/movement/clearing-up.js`: the gleaners and the goats
 - `src/movement/stone-and-clay.js` and `yard-months.js`: the stonecutters and the potter, and what happens when
+- `src/movement/shipwrights.js` and `src/art/hull-parts.js`: building and launching a boat, and where each piece goes
 - `src/movement/strokes.js`: when a tool lands, what flies up, and how a cut plant falls
 
 ## Judging movement

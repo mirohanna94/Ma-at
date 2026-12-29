@@ -618,6 +618,12 @@ export function walkPose(phase, amount, tool, time = 0, running = false) {
     pose.nod = -0.35;
     handA.set(-0.05, 0.5, 0.2);
     handB.set(0.04, 0.44, 0.13);
+  } else if (tool === "push") {
+    // Leans on something heavy with straight arms.
+    pose.bend = 0.55;
+    pose.nod = -0.3;
+    handA.set(-0.09, 0.42, 0.27);
+    handB.set(0.09, 0.42, 0.27);
   } else if (tool === "inHands") {
     // Holds something in front of them with both hands.
     pose.bend = 0.06;

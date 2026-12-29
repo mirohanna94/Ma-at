@@ -1,7 +1,7 @@
 // What people make beyond the road, and what becomes of it through the year.
 // - Bricks: moulded from the mud of the flood, built into a storeroom while the seed grows, filled in the harvest.
 // - Stone: hauled down to the water on a sledge in the flood, when there is nothing to do in the fields.
-// - Boats: a hull goes up plank by plank from one flood to the next.
+// - Boats: a hull goes up plank by plank from one flood to the next, and is launched (shipwrights.js).
 // - Pots: shaped, dried, fired and sold each month, beside a small market. Those and the cut stone: stone-and-clay.js.
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
@@ -16,6 +16,7 @@ import { landMemory } from "../rules/land.js";
 import { settlements } from "../rules/settlements.js";
 import { workAt, workDone } from "./river-clock.js";
 import { drawAtWork, drawCarrier, drawWalking, peopleShow, waterTop } from "./river-people.js";
+import { buildHull, LAUNCH, launchBoat, PIECES, piecesFitted } from "./shipwrights.js";
 import { cutStone, makePots } from "./stone-and-clay.js";
 
 const BRICKS_A_MONTH = 20;
@@ -215,28 +216,17 @@ function haulStone(yard, number, time, now) {
   }
 }
 
-const WOODWORK = { of: "wood" };
-const HULLS = ["keel", "ribs", "ribs", "hull"];
-
+// A year's work: four pieces a month. When the flood comes, last year's boat goes down to the water.
 function buildBoat(yard, number, time, now) {
-  const year = (now.season * 4 + now.month - 1) / 3;
-  const stage = Math.min(3, Math.floor(year));
-  const beat = time * 3 + number;
-  const turn = Math.PI / 2;
-  put(HULLS[stage], yard, 0, 0, { turn, size: 1.25 });
-  if (stage === 1) {
-    put("scaffold", yard, 0.1, 0.15, { size: 0.8 });
+  const aMonth = PIECES / 12;
+  const months = now.season * 4 + now.month - 1;
+  const launching = months === 0 && now.age < LAUNCH.ends;
+  if (now.season === 0) {
+    const water = fieldEdge(yard.x) + 0.1 - Math.abs(yard.z - riverZ(yard.x));
+    launchBoat(yard, water, number + 4, time, months ? 1000 : now.age);
   }
-  for (let i = 0; i < 3 - Math.floor(year % 3); i++) {
-    put("planks", yard, -0.55, 0.95 + i * 0.05, { lift: 0.02 + i * 0.06, turn: 0.1 * i });
-  }
-  work(yard, -0.4, -0.42, [0, 1], "maul", number, beat, WOODWORK);
-  work(yard, 0.35, 0.45, [0, -1], "hoe", number + 1, beat + 2, WOODWORK);
-  work(yard, 0.45, -0.45, [-0.2, 1], stage === 3 ? "pick" : "maul", number + 2, beat + 4, WOODWORK);
-  drawCarrier(at(yard, -0.45, 0.8), at(yard, 0.75, 0.5), number + 3, time, "plank", {
-    speed: 0.4,
-    rest: 2.5,
-  });
+  const fitted = piecesFitted(months, now.age, aMonth, months ? 0 : LAUNCH.ends);
+  buildHull(yard, fitted, aMonth, number, time, { pile: [-0.75, 0.95], working: !launching });
 }
 
 function potsAndMarket(yard, number, time, now) {

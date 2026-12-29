@@ -41,7 +41,7 @@ const turnOf = (place, [along, away], [toAlong, toAway]) =>
   Math.atan2(toAlong - along, place.side * (toAway - away));
 
 // Walks from one place in the yard to another between two moments. What they hold in front of them goes along.
-function walks(place, from, to, share, number, { holding, size = 1, ...more } = {}) {
+export function walks(place, from, to, share, number, { holding, size = 1, ...more } = {}) {
   const [along, away] = spotBetween(from, to, share);
   const [x, z] = at(place, along, away);
   const turn = turnOf(place, from, to);
