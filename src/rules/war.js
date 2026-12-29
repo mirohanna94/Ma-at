@@ -1,4 +1,5 @@
 // Raids, marching out, and the army coming home.
+import { armyFindsStone, enemyStoneAbroad } from "../events/enemy-stone.js";
 import { victoryStela } from "../events/victory-stela.js";
 import { smitingWall } from "../text/walls.js";
 import { landIsTaken, WARS } from "../lands/all-lands.js";
@@ -404,7 +405,9 @@ function armyReturns(army, won) {
         },
       ],
     });
+    armyFindsStone(WARS[army.take]?.foe ?? "kush");
   } else {
+    enemyStoneAbroad({ foe: WARS[army.take]?.foe ?? "kush", led: king ? 1 : 0 });
     shiftLoyalty("army", -12);
     note("The army came home from " + from + " without the gold, and without " + dead + " men.", "bad");
     if (king) {
