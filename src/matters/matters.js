@@ -20,6 +20,7 @@ import { bringBack, rememberHearing } from "./familiar.js";
 import { favour } from "./favour.js";
 import { plotsPassMonth } from "./plots.js";
 import { husband } from "./husband.js";
+import { nobles } from "./nobles.js";
 import { oathEcho } from "./oath.js";
 import { oracle } from "./oracle.js";
 import { pleaDeed, pleaEcho, pleaOptions } from "./pleading.js";
@@ -29,9 +30,9 @@ import { short } from "./short.js";
 import { SMALL_THINGS } from "./small-things.js";
 import { thief } from "./thief.js";
 import { will } from "./will.js";
-import { draw, fill, matterStore, months, roll, speaker, stranger, words } from "./tools.js";
+import { draw, fill, learned, matterStore, months, roll, speaker, stranger, words } from "./tools.js";
 
-const MADE = { thief, quarrel, favour, short, will, oracle, husband, runaway };
+const MADE = { thief, quarrel, favour, short, will, oracle, husband, runaway, nobles };
 const SMALL_WEIGHT = 4;
 const SEEN_LATELY = 0.25; // how likely a kind is, compared with usual, when it has just been
 const STILL_KNOWN = 12; // settled matters whose people the game remembers
@@ -239,6 +240,39 @@ function settle(matter, way) {
 
 // A phone has room for about six choices. When there are more, everything to do with one person goes behind one of them.
 const ROOM = 6;
+const MOST = 7;
+const LAST = ["night", "judge"];
+
+// If there are still too many, the last few questions go behind one choice. `key` is where the choices keep their names.
+export function foldQuestions(scene, key) {
+  const name = (option) => option[key];
+  if (scene.opts.length <= MOST) {
+    return scene;
+  }
+  const last = scene.opts.filter((option) => LAST.includes(name(option)));
+  const questions = scene.opts.filter((option) => !LAST.includes(name(option)));
+  const shown = questions.slice(0, MOST - 1 - last.length);
+  const folded = {
+    ...scene,
+    opts: [
+      ...shown,
+      {
+        [key]: "more",
+        t: "There’s something else that I want to ask.",
+        f: () => ({
+          ...scene,
+          opts: [
+            ...questions.slice(shown.length),
+            { [key]: "else", t: "Something else first.", f: () => folded },
+          ],
+        }),
+      },
+      ...last,
+    ],
+  };
+  return folded;
+}
+
 function fewer(scene) {
   const { opts } = scene;
   const about = (role) => opts.filter((option) => option.role === role);
@@ -270,7 +304,7 @@ function hearing(matter) {
       ...scene,
       ...(scene.opts
         ? {
-            opts: fewer(scene).map(({ way, name, t, f }) => ({
+            opts: foldQuestions({ ...scene, opts: fewer(scene) }, "name").opts.map(({ way, name, t, f }) => ({
               way: way || name, // the name of the choice, for comparing with adviceFrom
               t: fill(matter, t || ways[way].t),
               sub: way ? costLine(ways[way].cost) : "",
@@ -339,6 +373,23 @@ function smallChoice(matter, who, option, path, chosen) {
 // The pharaoh hears it: first what they say, then as many questions as they like, then the decision.
 export function openMatter(matter) {
   return matter.kind === "small" ? openSmallThing(matter) : hearing(matter);
+}
+
+// For the night before a judgement (src/evening/night.js): settling it before anybody has woken up, going on with it in the
+// morning, and what the kind says about the people in it.
+export const settleNow = (matter, way) => settle(matter, way);
+export const kindOf = (matter) => MADE[matter.kind];
+export function goOnHearing(matter, line) {
+  return { ...hearing(matter), ...line };
+}
+export const matterById = (id) => matterStore().known.find((item) => item.id === id);
+export function cameOutAtNight(matter) {
+  const { cameOut } = MADE[matter.kind];
+  if (cameOut) {
+    cameOut(matter);
+  } else {
+    learned(matter).known = 1;
+  }
 }
 
 function wayOf(matter, post) {
