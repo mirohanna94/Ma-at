@@ -1,11 +1,16 @@
 // "Go to war", on the war stone: the commander says where the army could march, or why it can't yet.
 import { inWords } from "../text/childhood.js";
 import { heldCity, marching } from "../invasion/enemies.js";
+import { planRaid, raidIsOut, whoCouldRaid } from "../guilds/border.js";
+import { RAID } from "../guilds/border-text.js";
 import { state } from "../rules/state.js";
 import { planWar } from "../rules/war.js";
 import { canConquerCanaan } from "./canaan.js";
 import { canConquerLibya } from "./libya.js";
 import { canConquerNubia, nubia } from "./nubia.js";
+
+const FEW_MEN =
+  "I’d need two hundred men in the barracks before I could march anywhere, Pharaoh. But the spearmen’s guild could be over the border and home again in one season, if all that you want is somebody else’s gold.";
 
 const notNow = (text) => ({
   who: "general",
@@ -24,6 +29,12 @@ export function goToWar() {
     return notNow(
       "There’s an enemy inside our own country, Pharaoh. Until that’s settled, I won’t take a single man out of it to fight somewhere else.",
     );
+  }
+  const raiders = whoCouldRaid();
+  const raid =
+    raiders && !raidIsOut() ? [{ t: RAID.option, sub: RAID.optionSub, f: () => planRaid(raiders) }] : [];
+  if (state.at.barracks < 2 && raid.length) {
+    return { ...notNow(FEW_MEN), opts: [...raid, ...notNow("").opts] };
   }
   if (state.at.barracks < 2) {
     return notNow(
@@ -60,6 +71,7 @@ export function goToWar() {
             ]
           : [],
       ),
+      ...raid,
       { t: "Not this season.", f: () => null },
     ],
   };

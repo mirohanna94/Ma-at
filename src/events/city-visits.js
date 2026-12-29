@@ -17,6 +17,7 @@ import {
   payOrGain,
   replaceNoble,
 } from "../rules/cities.js";
+import { remembers } from "../rules/city-moods.js";
 import { peopleDie, someDead } from "../rules/deaths.js";
 import { arrangeMatch, kinInCity } from "../rules/kin.js";
 import { inTheirNames } from "../rules/people-names.js";
@@ -288,6 +289,7 @@ export function visitCity(cityIndex) {
             sub: "Costs " + place.amt + " " + place.gives + " at harvest",
             f: () => {
               city.free = 1;
+              remembers(cityIndex, "taxLet", 1);
               addFolk(city, 13);
               addTrust(city, 12);
               addBond(city, 5);
@@ -303,6 +305,7 @@ export function visitCity(cityIndex) {
               addFolk(city, -15);
               addTrust(city, -12);
               addBond(city, -3);
+              remembers(cityIndex, "taxMore", 0);
               recordDeed("greed");
               return fromSomeone("hurt", pick(CITY_LINES.heavy));
             },
@@ -614,6 +617,7 @@ function angryCrowd(cityIndex) {
                   addBond(city, 22);
                   city.folk = 34;
                   addTrust(city, -30);
+                  remembers(cityIndex, "gateCleared", 0);
                   city.calm = 3;
                   city.stage = 0;
                   city.hot = 0;

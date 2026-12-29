@@ -1,5 +1,6 @@
 // The gold mine. There is no fixed limit on who can work there. The desert is the limit: all the food and water is
 // carried in, so past the first two hundred every hundred eats more than the last, and people start to die.
+import { minersDie } from "../guilds/benefits.js";
 import { crewsOf } from "./city-crews.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { peopleDie } from "./deaths.js";
@@ -34,7 +35,7 @@ export function mineCost(hands) {
 }
 
 export function desertTakesItsShare(hands) {
-  const deaths = mineDeaths(hands);
+  const deaths = Math.round(mineDeaths(hands) * minersDie(crewsOf("mine")));
   if (!deaths) {
     return;
   }

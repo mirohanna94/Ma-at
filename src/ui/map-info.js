@@ -14,7 +14,7 @@ import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
-import { moodText, whyText } from "../rules/city-moods.js";
+import { moodText, whyLines } from "../rules/city-moods.js";
 import { refusesToWork } from "../rules/cities.js";
 import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
@@ -68,9 +68,8 @@ const shopText = (index) =>
     .filter((crew) => crew.city === index)
     .map((crew) => `${CITY_WORKS[crew.place]} ${craftText(crew)}`);
 
-// What people there think of the pharaoh, and the last thing that changed it. Never as a number.
-const feelingLines = (city) =>
-  state.childhood || city.held ? [] : [moodText(city), whyText(city)].filter(Boolean);
+// What people there think of the pharaoh, and what they remember. Never as a number.
+const feelingLines = (city) => (state.childhood || city.held ? [] : [moodText(city), ...whyLines(city)]);
 
 export function showCityInfo(index, x, y) {
   const place = CITIES[index];

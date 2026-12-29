@@ -1,6 +1,7 @@
 // What the stones say about specialists: crews who refine gold, make weapons or papyrus, weave, cut acacia or carve stone in their own
 // city. They stay there until the pharaoh takes them out, so they are kept apart from the season's orders.
 import { byId, make } from "../lib/dom.js";
+import { furnaceBurns } from "../guilds/benefits.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
 import {
   copperFound,
@@ -285,7 +286,7 @@ const whatTheFurnacesBurn = () =>
   );
 
 // A row of carved choices. What is chosen holds until the pharaoh changes it.
-function carvedChoice(question, choices, words, chosen, choose) {
+export function carvedChoice(question, choices, words, chosen, choose, after = afterChoice) {
   const row = make("div", "wall-choice");
   row.append(make("p", "", question));
   for (const choice of choices) {
@@ -293,12 +294,12 @@ function carvedChoice(question, choices, words, chosen, choose) {
     const button = make("button", "", name);
     button.type = "button";
     button.setAttribute("aria-pressed", String(choice === chosen()));
-    button.append(make("small", "", fill(about, { acacia: inBars("acacia", BURNS) })));
+    button.append(make("small", "", fill(about, { acacia: inBars("acacia", furnaceBurns(BURNS)) })));
     button.onclick = () => {
       choose(choice);
       sound.sfx("drop");
       saveGame();
-      afterChoice();
+      after();
     };
     row.append(button);
   }

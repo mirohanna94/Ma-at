@@ -33,6 +33,7 @@ export async function showPage(title, paragraphs, button, verdict, wall, other) 
             dug: "You dug for the men, and not for the gold.",
             sat: "You sat with strangers in the dark and listened.",
             carried: "You carried the ones who couldn’t walk.",
+            unburied: "Nobody in your country was put in the ground without linen.",
             dug2: "You dug until the water came back.",
           }[item],
         ]),

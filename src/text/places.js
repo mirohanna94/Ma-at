@@ -61,6 +61,11 @@ export const WORKPLACES = {
     t: "In the eastern hills, four days from the river on the way to the Red Sea. The copper is melted beside the mine, and the bars go by donkey and by boat to the people who work it.",
     cap: 4,
   },
+  border: {
+    n: "The border",
+    t: "The last camp in Egypt, where the river comes out of Kush. The guards stop smugglers, and now and then the smugglers have gold.",
+    cap: 6,
+  },
   barracks: {
     n: "The barracks",
     t: "Men who drill and eat and do not farm. They win wars, and they guard doors.",

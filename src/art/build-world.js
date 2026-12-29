@@ -12,6 +12,7 @@ import { buildOldTemple } from "./old-temple.js";
 import { buildPalace, buildPalaceQuay } from "./palace.js";
 import { buildPeople } from "./people-models.js";
 import { plantPalmsAndReeds } from "./plants.js";
+import { buildOsiris } from "./osiris-statue.js";
 import { buildPyramids } from "./pyramids.js";
 import { loadModels } from "./shapes.js";
 import { buildSphinx } from "./sphinx.js";
@@ -40,6 +41,7 @@ export function buildWorld() {
   buildOldTemple();
   buildPalace();
   buildThebesTemple();
+  buildOsiris();
   buildCities();
   buildWorkplaces();
   makeRoomForMonuments();
