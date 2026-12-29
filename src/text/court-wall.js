@@ -16,6 +16,19 @@ const FIGURES = [
   "daughter1",
   "daughter2",
 ];
+
+// How many figures take turns in each place. The leader of the caravans never changes, so there is only one of him.
+export const FIGURES_FOR = {
+  priest: 3,
+  general: 3,
+  governor: 3,
+  queen: 3, // and as many husbands
+  vizier: 3,
+  doctor: 3,
+  eyes: 3,
+  scribe: 3,
+};
+
 const TITLES = [
   "priest",
   "general",
@@ -30,10 +43,18 @@ const TITLES = [
   "daughter",
 ];
 
+// The same people without their paint, once you've seen them.
+const bothWays = (figures) => figures.flatMap((figure) => [figure, figure + "-bare"]);
+
+// The figures that come when somebody new does.
+const LATER_FIGURES = Object.entries({ ...FIGURES_FOR, husband: FIGURES_FOR.queen }).flatMap(
+  ([place, count]) => Array.from({ length: count - 1 }, (_, index) => place + (index + 2)),
+);
+export const LATER_COURT_PICTURES = bothWays(LATER_FIGURES);
+
 export const COURT_PICTURES = [
-  ...FIGURES,
+  ...bothWays(FIGURES),
   ...TITLES.map((title) => "title-" + title),
-  ...FIGURES.map((figure) => figure + "-bare"), // the same people without their paint, once you've seen them
   // For the wall of a hungry year: a village woman, and a basket of grain when it's full, missing or cut away.
   "villager",
   "basket",

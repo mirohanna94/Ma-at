@@ -54,6 +54,35 @@ Font License).
 | Daughters   | A daughter of Menna                   | [Menna's Daughter Offering to her Parents](https://www.metmuseum.org/art/collection/search/557746)    | Nina de Garis Davies   | 30.4.46          |
 |             | A woman playing the lyre              | [Female Musicians](https://www.metmuseum.org/art/collection/search/557727)                            | Charles K. Wilkinson   | 30.4.9           |
 
+### When somebody new comes
+
+Each place has two more figures, for whoever comes after the first. They are cut and carved in the same way. The old paint
+is damaged in places, so `PAINT` in `court_outlines.py` closes the holes with the colour beside them, and `LINES` draws a
+few lost lines again, as museums do when they restore a wall. The worst were the skin of Ameneminet, the dress of Seniseneb
+and the arm of the draughtsman. Another man's hand was taken off the soldier's kilt, and a red that was far too strong was
+brought down on the man with the bow case.
+
+| At court      | Who it really shows                          | Met picture                                                                                                             | Copied by              | Accession number |
+| ------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------- |
+| High priest 2 | A son of Ipuy, in a priest's leopard skin    | [Ipuy and Wife Receive Offerings from Their Children](https://www.metmuseum.org/art/collection/search/548567)           | Norman de Garis Davies | 30.4.114         |
+| High priest 3 | Ameneminet with incense and water            | [Deceased Censing and Libating to the Deified Mentuhotep](https://www.metmuseum.org/art/collection/search/557844)       | Charles K. Wilkinson   | 30.4.124         |
+| Commander 2   | A soldier carrying a standard                | [Military Musicians Showing Nubian and Egyptian Styles](https://www.metmuseum.org/art/collection/search/557733)         | Nina de Garis Davies   | 31.6.3           |
+| Commander 3   | A man carrying a bow case                    | [Attendants for a Hunting Expedition](https://www.metmuseum.org/art/collection/search/557715)                           | Hugh R. Hopgood        | 30.4.68          |
+| Governor 2    | An overseer of the treasuries                | [Wine and Papyrus for the Treasuries of Amun, Tomb of Rekhmire](https://www.metmuseum.org/art/collection/search/544627) | Charles K. Wilkinson   | 30.4.151         |
+| Governor 3    | Nakht, seated                                | [East Wall, South Side of Nakht's Offering Chapel](https://www.metmuseum.org/art/collection/search/548438)              | Norman de Garis Davies | 15.5.19b         |
+| Vizier 2      | Djehuty                                      | [Djehuty and his Mother Receiving Offerings](https://www.metmuseum.org/art/collection/search/557685)                    | Norman de Garis Davies | 15.5.8           |
+| Vizier 3      | Ipuy                                         | [Ipuy and Wife Receive Offerings from Their Children](https://www.metmuseum.org/art/collection/search/548567)           | Norman de Garis Davies | 30.4.114         |
+| Queen 2       | Seniseneb, the mother of Thutmose I          | [Thutmose I and His Mother Seniseneb](https://www.metmuseum.org/art/collection/search/544561)                           | Nina de Garis Davies   | 30.4.137         |
+| Queen 3       | Queen Nefertari                              | [Queen Nefertari Playing Senet](https://www.metmuseum.org/art/collection/search/548355)                                 | Nina de Garis Davies   | 30.4.145         |
+| Husband 2     | Neferhotep                                   | [Neferhotep and Wife Offering](https://www.metmuseum.org/art/collection/search/557787)                                  | Nina de Garis Davies   | 31.6.39          |
+| Husband 3     | A man bringing papyrus and flowers           | [Banquet Scene with Musicians, Tomb of Nakht](https://www.metmuseum.org/art/collection/search/548576)                   | Norman de Garis Davies | 15.5.19d, j-k    |
+| Doctor 2      | A barber with his bowl                       | [A Barber at Work and Men Waiting Their Turn](https://www.metmuseum.org/art/collection/search/557688)                   | Nina de Garis Davies   | 30.4.40          |
+| Doctor 3      | A metalworker blowing on his fire            | [Metal Working, Tomb of Rekhmire](https://www.metmuseum.org/art/collection/search/544647)                               | Nina de Garis Davies   | 31.6.22          |
+| Spy 2         | A man waiting for the barber                 | [A Barber at Work and Men Waiting Their Turn](https://www.metmuseum.org/art/collection/search/557688)                   | Nina de Garis Davies   | 30.4.40          |
+| Spy 3         | A man asleep, or not, waiting for the barber | [A Barber at Work and Men Waiting Their Turn](https://www.metmuseum.org/art/collection/search/557688)                   | Nina de Garis Davies   | 30.4.40          |
+| Scribe 2      | A draughtsman with his brush and palette     | [Sculptors at Work, Tomb of Rekhmire](https://www.metmuseum.org/art/collection/search/544655)                           | Nina de Garis Davies   | 30.4.90          |
+| Scribe 3      | A scribe writing down the harvest            | [Harvest Scenes, Tomb of Menna](https://www.metmuseum.org/art/collection/search/548574)                                 | Charles K. Wilkinson   | 30.4.44          |
+
 ## The wall of a hungry year
 
 The village woman and the baskets of grain are in the same folder. She brings food to the harvesters in

@@ -1,4 +1,6 @@
 // Ending a season: the harvest, the flood, building work and unrest.
+import { armyPassesSeason } from "../army/army-season.js";
+import { leadersCountTheirMen } from "../army/standoff.js";
 import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
@@ -372,6 +374,7 @@ export function passSeason() {
     copperGoodsPassSeason();
     feluccasPassSeason();
     guildsPassSeason();
+    armyPassesSeason(stoneUsed > 0);
   }
   changeOfHeart();
   return state;
@@ -393,6 +396,7 @@ function seasonHappenings() {
   faithIsAsked();
   settlementsSendSomebody();
   landsPassSeason();
+  leadersCountTheirMen();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }

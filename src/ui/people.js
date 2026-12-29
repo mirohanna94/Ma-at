@@ -13,7 +13,7 @@ export const TITLES = {
   governor: "Governor",
   queen: "Queen",
   vizier: "Vizier",
-  eyes: "Spy",
+  eyes: "Spymaster",
   scribe: "Scribe",
   trader: "Caravans",
   doctor: "Doctor",

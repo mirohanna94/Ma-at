@@ -341,6 +341,24 @@ export const PAGES = [
     ],
   },
   {
+    id: "thebes",
+    part: "people",
+    t: "Thebes, street by street",
+    opens:
+      /they’re still holding the chair for you|the priests want to pull down a whole street|most of Thebes lives like this/i,
+    wall: "masons-fresh",
+    real: "The temple of Amun at Karnak had a gate between great towers, a hall of 134 stone columns, a road lined with rams, and a harbour in front for the boat of the god. Egyptian towns were built of mud brick and packed closely together, with flat roofs that people used. Grit from the grindstones got into the bread, and it wore people’s teeth down. Cedar for the largest boats came by sea from Byblos.",
+    guess:
+      "Nobody knows exactly where the houses stood, or how many people lived there. We drew about ten thousand houses. The walls of the temple show gods who really belong on temple walls, but the scenes come from several temples and tombs, and not all of them from Thebes.",
+    made: "The two quarters for guilds, the granary beside the road, the street that the priests want, the baker, the donkey and the girl who draws geese. So is everything that anybody there says to you.",
+    from: [
+      wiki("Karnak"),
+      wiki("Great_Hypostyle_Hall", "Great Hypostyle Hall"),
+      wiki("Ancient_Egyptian_cuisine", "Ancient Egyptian cuisine"),
+      wiki("Byblos"),
+    ],
+  },
+  {
     id: "linen",
     part: "people",
     t: "Linen and the people who wove it",
@@ -419,7 +437,7 @@ export const PAGES = [
     part: "people",
     t: "Armies at the border",
     opens:
-      /aren’t herding and they aren’t trading|last watchtower on|out of five, and that’s with everybody/i,
+      /aren’t herding and they aren’t trading|last watchtower on|with everybody whom I could bring/i,
     real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones.",
     made: "Every invasion in the game is invented, with its reasons and its battles. So is the custom of hacking the god of a city that has been taken.",
     from: [wiki("Meshwesh")],
@@ -1097,6 +1115,190 @@ export const PAGES = [
       {
         t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927",
         u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "boundary-stones",
+    part: "gods",
+    t: "The stones that nobody could pass",
+    opens: /stones around the god’s ground/i,
+    real: "Around 1740 BC the pharaoh Neferhotep set up stones at the two ends of a part of the graveyard at Abydos. They say that nobody may walk there. Anybody who’s found between them, even a priest, is to be branded, and an official who has a tomb made there is to be reported. Other people had a place of their own to be buried in.",
+    made: "The grandmother, the money, and the night when the stones moved.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 766 to 772",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "frontier-pools",
+    part: "land",
+    t: "Letting the herders in to drink",
+    opens: /two hundred herding people outside/i,
+    real: "In a letter from about 1200 BC, a frontier official reports that he’s let the tribes of the Shasu, who were herders, pass through a fortress to the pools of Pithom. He says that it was done to keep them and their animals alive.",
+    made: "The officer who let the children in before he was told to, the sick goats, and the three strangers.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 3, 638",
+        u: "https://archive.org/details/ancientrecordsof03brea",
+      },
+    ],
+  },
+  {
+    id: "night-of-lamps",
+    part: "gods",
+    t: "The night of lamps",
+    opens: /the night of lamps/i,
+    real: "Herodotus, a Greek who came to Egypt about 450 BC, says that at one feast at Sais everybody burned lamps around their houses all night. They were flat dishes of oil and salt, with the wick floating on top. People who couldn’t come to Sais lit lamps at home, so there were lights all over Egypt.",
+    guess:
+      "We don’t know how old the feast was. Herodotus says that there was a sacred story behind it, and he doesn’t tell it.",
+    made: "The dark house, and everybody who lives in that street.",
+    from: [{ t: "Herodotus 2.62 in English", u: "https://lexundria.com/hdt/2.62/mcly" }],
+  },
+  {
+    id: "scribes-insults",
+    part: "people",
+    t: "The letter full of sums",
+    opens: /insulting each other by letter/i,
+    real: "In a long letter that was copied out in schools, a scribe named Hori makes fun of another scribe. He asks him how many bricks a ramp needs, how many men it takes to move an obelisk, and how much food to give to soldiers who are digging a lake. He clearly doesn’t think that he’ll get the right answers.",
+    made: "The two teachers, and the boy who sweeps the school.",
+    from: [wiki("Papyrus_Anastasi_I", "Papyrus Anastasi I")],
+  },
+  {
+    id: "clay-and-straw",
+    part: "people",
+    t: "Don’t laugh at a blind man",
+    opens: /the blind harpist who walked into the table/i,
+    real: "A book of advice by a man named Amenemope tells you not to laugh at a blind man, tease a dwarf, or make life hard for somebody who’s lame. It says that a person is clay and straw, and the god is the builder. Blind harpists are often shown in tombs, and some of the songs beside them say that nobody can take what they own with them.",
+    made: "The feast, the table, and the people who moved it.",
+    from: [
+      {
+        t: "The Instruction of Amenemope in English",
+        u: "https://crcc.org/wp-content/uploads/2024/01/The-Instruction-of-Amenemope.pdf",
+      },
+      {
+        t: "Ancient Egypt Online, the song of the harper",
+        u: "https://ancientegyptonline.co.uk/harper-song/",
+      },
+    ],
+  },
+  {
+    id: "seven-scorpions",
+    part: "gods",
+    t: "Isis at the door",
+    opens: /the house with the red door/i,
+    real: "It’s from a story about Isis. She came to a rich woman’s house with seven scorpions, dressed as a poor stranger, and the door was shut on her. A poor girl took her in. The scorpions were angry, and one of them stung the rich woman’s child. Isis heard him crying, and she made him well. Then the rich woman gave the poor girl everything she had.",
+    made: "That it happened to you. In the story nobody asks why the door was shut, so we did.",
+    from: [
+      {
+        t: "Ancient Egypt Online, Isis and the seven scorpions",
+        u: "https://ancientegyptonline.co.uk/isisscor/",
+      },
+    ],
+  },
+  {
+    id: "hungry-horses",
+    part: "people",
+    t: "The hungry horses",
+    opens: /your stables on the way up from the boat/i,
+    real: "Around 730 BC Piye, who ruled from Napata in the south, took Hermopolis after a siege. On his victory stone it says that he went to the stables, and saw that the horses had been left to go hungry. He swore that it hurt him more than anything else that the beaten ruler had done.",
+    made: "The keeper, the street beside the wall, and what became of the grain.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 4, 850",
+        u: "https://archive.org/details/in.ernet.dli.2015.231361",
+      },
+    ],
+  },
+  {
+    id: "enemies-of-osiris",
+    part: "gods",
+    t: "Fighting for the boat of Osiris",
+    opens: /the enemies of Osiris, and run at his boat/i,
+    real: "Around 1860 BC an official called Ikhernofret was sent to Abydos to look after the feast of Osiris. He wrote that he drove back those who attacked the god’s boat, and struck down the enemies of Osiris.",
+    guess:
+      "Most people who study it think that this was acted out, with people playing the two sides. Nobody wrote down who had to be the enemies.",
+    made: "That it was always one poor street.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 669",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "road-without-water",
+    part: "land",
+    t: "The road without water",
+    opens: /there’s no water on the road/i,
+    real: "Around 1277 BC the second Ramesses was told about a land with a lot of gold in it. When the gold-washers went there, only half of them arrived, because the rest died of thirst on the road with their donkeys. Earlier pharaohs had dug for water there and found none. He had another well dug, and the stone says that the water came.",
+    made: "The young man, his father, and the donkey that pulls to the left.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 3, 286 and after",
+        u: "https://archive.org/details/ancientrecordsof03brea",
+      },
+    ],
+  },
+  {
+    id: "book-of-dreams",
+    part: "gods",
+    t: "The book of dreams",
+    opens: /The reader of dreams looked it up in her book/i,
+    real: "There’s a papyrus from about 1220 BC with a long list of dreams, and each is marked as good or bad. The word for bad is written in red. To look out of a window is good. To see your own bed on fire is bad.",
+    made: "The judge, his reader, and the sixty people on the steps.",
+    from: [
+      {
+        t: "British Museum, the Dream Book",
+        u: "https://artsandculture.google.com/asset/the-dream-book/MwFiHsBS2T_Qug?hl=en",
+      },
+    ],
+  },
+  {
+    id: "game-in-a-tomb",
+    part: "gods",
+    t: "A game against a dead man",
+    opens: /down in front of the senet board/i,
+    real: "In a story written down around 250 BC, a prince called Setne goes into a tomb at Memphis to take a magic book. The dead man who owns it says that they should play a board game for it. The dead man wins, three times.",
+    made: "The girl, the ring, and whoever it was that she played with.",
+    from: [
+      {
+        t: "Attalus, the story of Setne and the book of Thoth",
+        u: "https://www.attalus.org/egypt/setne.html",
+      },
+    ],
+  },
+  {
+    id: "i-was-here",
+    part: "people",
+    t: "“I was here”",
+    opens: /written on Djoser’s wall/i,
+    real: "Djoser’s monuments at Saqqara were already more than a thousand years old when people began to visit them for pleasure. Some of them wrote on the walls in ink that they’d come, and you can still read it there. One was a scribe who’d gone for a walk with his brother.",
+    made: "The young scribe, and the old woman with her broom.",
+    from: [
+      {
+        t: "Steven Snape, “The Complete Cities of Ancient Egypt”, on tourism",
+        u: "https://erenow.org/ancient/the-complete-cities-of-ancient-egypt/22.php",
+      },
+      {
+        t: "Atlas Obscura, the visitors’ writing at Saqqara",
+        u: "https://www.atlasobscura.com/places/south-pavilion-graffiti",
+      },
+    ],
+  },
+  {
+    id: "race-by-night",
+    part: "people",
+    t: "The race by night",
+    opens: /from Memphis to the Fayum and back/i,
+    real: "Around 685 BC the pharaoh Taharqa had soldiers who trained by running every day. He had a stone put up beside the road about their race from Memphis to the Fayum and back, which is about a hundred kilometres. They ran the first half in the dark, when it’s cooler, and got there at sunrise. He drove out in his chariot to watch, and ran a part of it with them, and the first ones home were given prizes.",
+    made: "The runners, the bets, and the boy who carries the water. In the game it can happen long before Taharqa.",
+    from: [
+      {
+        t: "Immortal Egypt, an article on Taharqa’s race",
+        u: "https://www.immortalegypt.co.uk/post/ancient-egypt-at-the-olympics",
       },
     ],
   },

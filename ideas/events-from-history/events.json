@@ -1454,7 +1454,7 @@
    "sources": [
     "piye"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "The horses first",
    "when": "During a stay in a city."
   },
@@ -1468,7 +1468,7 @@
    "sources": [
     "neferhotep-abydos"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "On the wrong side of the stones",
    "when": "During a stay in a city."
   },
@@ -1482,7 +1482,7 @@
    "sources": [
     "ikhernofret"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "The enemies of Osiris",
    "when": "During a stay in a city."
   },
@@ -1496,7 +1496,7 @@
    "sources": [
     "anastasi-6"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Water for the herds",
    "when": "During a stay in a city."
   },
@@ -1510,7 +1510,7 @@
    "sources": [
     "kubban"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "The road to the gold",
    "when": "During a stay in a city."
   },
@@ -1524,7 +1524,7 @@
    "sources": [
     "absence-register"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "Everybody’s reason",
    "when": "During a stay in a city."
   },
@@ -1552,7 +1552,7 @@
    "sources": [
     "herodotus-lamps"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The night of lamps",
    "when": "During a stay in a city."
   },
@@ -1566,7 +1566,7 @@
    "sources": [
     "longing-for-memphis"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "His heart has gone to Memphis",
    "when": "During a stay in a city."
   },
@@ -1580,7 +1580,7 @@
    "sources": [
     "dream-book"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "Good if it’s a window",
    "when": "During a stay in a city."
   },
@@ -1594,7 +1594,7 @@
    "sources": [
     "setne-1"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "A game with a dead man",
    "when": "During a stay in a city."
   },
@@ -1608,7 +1608,7 @@
    "sources": [
     "setne-2"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "Two funerals in one morning",
    "when": "During a stay in a city."
   },
@@ -1622,7 +1622,7 @@
    "sources": [
     "ibis-archive"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "The empty jars",
    "when": "During a stay in a city."
   },
@@ -1636,7 +1636,7 @@
    "sources": [
     "club-rules"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "The club that fined its own",
    "when": "During a stay in a city."
   },
@@ -1650,7 +1650,7 @@
    "sources": [
     "saqqara-visitors"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "I was here",
    "when": "During a stay in a city."
   },
@@ -1664,7 +1664,7 @@
    "sources": [
     "amenemope"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Laughing at the blind man",
    "when": "During a stay in a city."
   },
@@ -1678,7 +1678,7 @@
    "sources": [
     "taharqa-race"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "A race in the dark",
    "when": "During a stay in a city."
   },
@@ -1692,7 +1692,7 @@
    "sources": [
     "seven-scorpions"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The door that stayed shut",
    "when": "During a stay in a city."
   },
@@ -1706,7 +1706,7 @@
    "sources": [
     "anastasi-1"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The harder sum",
    "when": "During a stay in a city."
   },
@@ -1720,7 +1720,7 @@
    "sources": [
     "six-days"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "Six days for a new shirt",
    "when": "During a stay in a city."
   },
