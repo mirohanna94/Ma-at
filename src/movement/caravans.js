@@ -2,6 +2,7 @@
 // Traders cross the desert at the same time, once there are wells to stop at. Between one month and the next there are none on the way: it is never a constant line.
 import { berth, headingOf, hullSize, sail } from "./river-traffic.js";
 import { cityModels } from "../art/city-models.js";
+import { drawSmall } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "../map/desert-spots.js";
@@ -235,7 +236,7 @@ export function animateCaravans(seconds, time) {
   for (const caravan of caravans) {
     caravan.age += seconds;
     if (caravan.age > 0 && landShows(caravan.landingX ?? caravan.points[0][0])) {
-      animateCaravan(caravan, seconds, time);
+      drawSmall(() => animateCaravan(caravan, seconds, time), 0.6);
     }
   }
   caravans = caravans.filter((caravan) => caravan.age < (caravan.length * 2) / PACE + 40);

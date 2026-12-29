@@ -1,5 +1,6 @@
 // Grass and crops along the river.
 import { DoubleSide } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { addCopies, material, models } from "./shapes.js";
 import { addRiverStrip } from "./water.js";
 import { wearDown } from "./worn.js";
@@ -18,6 +19,23 @@ export let crops;
 
 // North of this the whole land is green, and the ground itself is coloured (ground.js).
 const STRIPS_FROM = -4;
+
+// Four small plants where there was a big one.
+const fourOf = (plant) =>
+  mergeGeometries(
+    [
+      [-0.24, -0.22],
+      [0.25, -0.26],
+      [-0.27, 0.25],
+      [0.22, 0.24],
+    ].map(([x, z], i) =>
+      plant
+        .clone()
+        .scale(0.5, 0.5, 0.5)
+        .rotateY(i * 1.4)
+        .translate(x, 0, z),
+    ),
+  );
 
 export function buildFields() {
   grassStrips = [
@@ -65,7 +83,7 @@ export function buildFields() {
   }
   crops = ["wheatA", "wheatB"].map((item) =>
     addCopies(
-      models[item],
+      fourOf(models[item]),
       material("#ffffff", {
         vertexColors: true,
       }),

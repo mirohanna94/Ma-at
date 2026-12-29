@@ -20,11 +20,13 @@ import { buildPyramids } from "./pyramids.js";
 import { loadModels } from "./shapes.js";
 import { buildSphinx } from "./sphinx.js";
 import { buildStage } from "./stage.js";
-import { buildThebesTemple } from "./thebes-temple.js";
+import { buildGrowingCities } from "./great-city.js";
 import { plantWateredLand } from "./watered-land.js";
+import { buildCanals } from "./canals.js";
 import { buildStreams, buildWater } from "./water.js";
 import { buildWorkplaces } from "./workplaces.js";
 import { buildBoats } from "../movement/boats.js";
+import { buildCityPeople } from "../movement/city-people.js";
 import { buildFerries } from "../movement/ferries.js";
 import { buildDust } from "../movement/dust.js";
 
@@ -36,6 +38,7 @@ export function buildWorld() {
   buildDesertEdge();
   buildFields();
   buildStreams();
+  buildCanals();
   buildChannels();
   plantPalmsAndReeds();
   plantWateredLand();
@@ -43,7 +46,6 @@ export function buildWorld() {
   buildSphinx();
   buildOldTemple();
   buildPalace();
-  buildThebesTemple();
   buildOsiris();
   buildCities();
   buildWorkplaces();
@@ -59,4 +61,6 @@ export function buildWorld() {
   buildRiverLife();
   buildForeignLands();
   buildFish();
+  buildGrowingCities();
+  buildCityPeople();
 }

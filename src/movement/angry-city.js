@@ -4,7 +4,8 @@
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { stamp } from "../art/shapes.js";
-import { cityLots, NEW_WALL_Z } from "../map/city-lots.js";
+import { NEW_WALL_Z } from "../map/city-lots.js";
+import { lotsOf } from "../map/growing-cities.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
@@ -46,7 +47,7 @@ const onlyThePavedWay = (index) => {
 // Nobody sits or stands in a statue, or in the new wall.
 export function roomAt(index, x, z) {
   const { works = [], wall = 0 } = landMemory().cities[index];
-  const lots = cityLots(index, state.cities[index].at);
+  const lots = lotsOf(index, state.cities[index].at);
   const middle = cityModels[index];
   const clear = (spot, apart) => !spot || Math.hypot(spot.x - x, spot.z - z) > apart;
   return (
@@ -147,7 +148,7 @@ const POLE_PLACES = [
 // The nearest thing with the pharaoh's mark on it: his fallen statue, or the poles from the gate.
 function whatTheyPelt(index, x, z) {
   const fallen = landMemory().cities[index].works?.find((work) => work.kind === "pharaoh" && work.fallen);
-  const lot = fallen && cityLots(index, state.cities[index].at).statues[fallen.place];
+  const lot = fallen && lotsOf(index, state.cities[index].at).statues[fallen.place];
   if (lot) {
     return { x: lot.x - 0.05, z: lot.z, height: 0.33 };
   }

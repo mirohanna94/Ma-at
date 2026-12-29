@@ -14,8 +14,8 @@ import { followingBarge } from "./voyage.js";
 import { state } from "../rules/state.js";
 import { stoneBoats } from "../rules/stone-boats.js";
 
-const STONE_BOAT = 0.34;
-export const STONE_SIZE = 0.8; // so that the crew can still get past it
+const STONE_BOAT = 0.26;
+export const STONE_SIZE = 0.61; // so that the crew can still get past it
 // Behind the mast and in front of it, with the rowers on both sides.
 const STONE_ON_DECK = [-0.34, 1.02];
 export let barge;
@@ -123,7 +123,7 @@ export function buildBoats() {
   });
   riverBoats = [...Array(6)].map((item, index) => {
     const mesh = addMesh(models.felucca, paintedMaterial);
-    mesh.scale.setScalar(index % 3 === 2 ? 0.28 : STONE_BOAT);
+    mesh.scale.setScalar(index % 3 === 2 ? 0.2 : STONE_BOAT);
     mesh.userData = {
       x: -20 + index * 20,
       v: (index % 2 ? 1 : -1) * (0.5 + index * 0.07),

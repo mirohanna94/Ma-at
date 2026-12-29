@@ -1,5 +1,6 @@
 // The guilds whose work is done in their own city: scribes, artists, merchants, keepers of the dead and physicians. While nobody
 // has sent them anywhere else, they have a place on the bank, and each month of the season they do something different there.
+import { drawScene } from "../art/small-scenes.js";
 import { GOODS_BOAT_OUT, goodsBoat } from "./river-traffic.js";
 import { putThing } from "../art/river-life-models.js";
 import { allGuilds, crewOfGuild } from "../guilds/guilds.js";
@@ -296,7 +297,9 @@ export function animateGuilds(time) {
       if (landShows(place.x) && peopleShow(place.x, 6)) {
         const { month, age } = workAt(place.x);
         const done = clamp(age / A_MONTH, 0.05, 1);
-        WORK[trade][month - 1](place, 3100 + kind * 40 + index * 10, time + index * 7, done);
+        drawScene(place, () =>
+          WORK[trade][month - 1](place, 3100 + kind * 40 + index * 10, time + index * 7, done),
+        );
       }
     });
   });

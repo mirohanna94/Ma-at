@@ -45,6 +45,7 @@ import { landPassesSeason } from "./land.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
 import { harbourPassSeason } from "./harbour-season.js";
 import { inventionsCome } from "./learning.js";
+import { roadsPassSeason } from "../roads/roads-season.js";
 import { spiesInFamily } from "./marriage.js";
 import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
@@ -377,6 +378,7 @@ export function passSeason() {
     feluccasPassSeason();
     harbourPassSeason();
     guildsPassSeason();
+    roadsPassSeason();
     armyPassesSeason(stoneUsed > 0);
   }
   changeOfHeart();

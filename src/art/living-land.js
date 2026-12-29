@@ -3,6 +3,7 @@
 import { headingOf, hullSize, sail } from "../movement/river-traffic.js";
 import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
 import { cropSpots, crops } from "./fields.js";
+import { cityCovers, grownCities, showGrowingCities } from "./great-city.js";
 import { groundHeight } from "./ground.js";
 import { landMarks } from "./land-marks.js";
 import { buildLandModels, landKinds, watered } from "./land-models.js";
@@ -18,6 +19,7 @@ import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
+import { allRoads } from "../roads/roads.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { memorials } from "../rules/memorials.js";
@@ -136,7 +138,10 @@ function clearCrops() {
   const { age } = landMemory().farms.delta;
   const farms = FARM_SPOTS.delta.slice(0, age.length).filter((spot) => spot.row < 0);
   cropSpots.forEach(([x, , z], index) => {
-    if (farms.some((spot) => Math.abs(spot.x - x) < 0.95 && Math.abs(spot.z - z - 0.1) < 0.85)) {
+    if (
+      cityCovers(x, z, 0.02) ||
+      farms.some((spot) => Math.abs(spot.x - x) < 0.95 && Math.abs(spot.z - z - 0.1) < 0.85)
+    ) {
       cropsBuiltOver.add(index);
     }
   });
@@ -147,6 +152,7 @@ export function showLand() {
     return;
   }
   const land = landMemory();
+  showGrowingCities(land !== shownLand);
   const key = [
     state.turn,
     state.season,
@@ -157,6 +163,10 @@ export function showLand() {
     state.at.barracks,
     state.at.quarry,
     state.built.length,
+    allRoads()
+      .map(({ id, done, sand, face }) => [id, done, sand, face].join())
+      .join("+"),
+    grownCities.map(({ goal }) => goal).join(),
     land.cities.map((city) => (city?.works ?? []).map(({ kind, fallen }) => kind + (fallen ?? 0))).join(),
     stonesOnTheMap()
       .map(({ id }) => id)
@@ -298,7 +308,8 @@ function countLife(land) {
     const { age, idle } = land.farms[field];
     age.forEach((seasons, index) => {
       const spot = FARM_SPOTS[field][index];
-      if (spot && farmDecay(idle[index]) < 2 && !townStandsOn(spot.x, spot.z)) {
+      const covered = spot && (townStandsOn(spot.x, spot.z) || cityCovers(spot.x, spot.z, 0.06));
+      if (spot && farmDecay(idle[index]) < 2 && !covered) {
         lived.push({ ...spot, size: farmSize(seasons) });
       }
     });
@@ -341,7 +352,7 @@ function animateBoats(seconds) {
       boat.x = clamp(boat.x, -24, RIVER_END - 1);
       boat.speed = Math.abs(boat.speed) * (boat.x > 0 ? -1 : 1);
     }
-    const size = 0.2 + (index % 3) * 0.04;
+    const size = 0.15 + (index % 3) * 0.03;
     const [long, wide] = hullSize("felucca", size);
     const ship = sail("village" + index, { x: boat.x, speed: boat.speed, long, wide, seconds });
     boat.x = ship.x;
@@ -401,6 +412,10 @@ function growFarmCrops(seconds) {
 export function animateLand(seconds, bargeX) {
   if (!shownLand) {
     return;
+  }
+  if (globalThis.maatTrying?.changed) {
+    globalThis.maatTrying.changed = false; // see src/rules/great-cities.js
+    showLand();
   }
   const time = waterClock.value;
   animateGrowth(seconds, bargeX);

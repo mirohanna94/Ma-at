@@ -2,6 +2,7 @@
 // In the flood the edge moves up to the end of the fields, and people and boats move with it.
 import { godGoesBy } from "./festivals.js";
 import { groundHeight } from "../art/ground.js";
+import { drawScene } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
@@ -127,6 +128,11 @@ const SCENES = { wash: washing, water: fetchingWater, shaduf, fish: fishingFromB
 // Which of the fishermen are out, always the same ones first.
 const fishes = (index) => unevenness(index, 11) < shareFishing();
 
+const ALONG_THE_BANK = [
+  [-0.4, 0],
+  [0.45, 0.1],
+];
+
 export function animateBanks(time, busy) {
   BANK_SPOTS.forEach((spot, index) => {
     if (!peopleShow(spot.x) || spot.chance > busy + 0.1 || bankWorkStandsOn(spot.x, spot.side)) {
@@ -135,7 +141,13 @@ export function animateBanks(time, busy) {
     const { season } = workAt(spot.x);
     const planned = (season === 1 ? SOWING : DAILY)[(index * 3 + season) % DAILY.length];
     const scene = planned === "fish" && !fishes(index) ? "water" : planned;
-    SCENES[scene](spot, waterEdge(spot.x, season), 900 + index * 4, time);
+    const edge = waterEdge(spot.x, season);
+    const middle = { x: spot.x, z: riverZ(spot.x) + spot.side * edge, side: spot.side };
+    drawScene(
+      middle,
+      (copy) => SCENES[scene](spot, edge, 900 + index * 4 + copy * 400, time + copy * 5),
+      ALONG_THE_BANK,
+    );
   });
 }
 
@@ -180,23 +192,25 @@ export function animateFishingBoats(time, busy) {
     const z = riverZ(x) + spot.side * away;
     const y = waterTop() + 0.03 + Math.sin(time * 1.3 + index) * 0.012;
     const heading = Math.atan2(ahead, ahead * (riverZ(x + 0.5) - riverZ(x - 0.5)));
-    if (felucca) {
-      putThing("feluccaTiedUp", x, y, z, heading, 0.34);
-    } else {
-      putThing("canoe", x, y - 0.03, z, heading, [1.25, 1.1, 1.05]);
-    }
-    const deck = y + (felucca ? 0.1 : 0.04);
-    if (peopleShow(spot.x)) {
-      const beat = time * 3 + number;
-      twoFishermen({ x, ahead, away: spot.side * away, heading, deck, number, beat });
-      const share = (((beat / 14) % 1) + 1) % 1;
-      if (share > 0.12) {
-        // The net drifts in towards the boat as they pull.
-        const out = long + 0.05 + (1 - clamp((share - 0.3) / 0.7, 0, 1)) * (NET_REACHES - 0.1);
-        const netX = x - ahead * out;
-        putThing("net", netX, waterTop() + 0.01, riverZ(netX) + spot.side * away, 0, 0.5);
+    drawScene({ x, z, side: spot.side }, () => {
+      if (felucca) {
+        putThing("feluccaTiedUp", x, y, z, heading, 0.34);
+      } else {
+        putThing("canoe", x, y - 0.03, z, heading, [1.25, 1.1, 1.05]);
       }
-    }
+      const deck = y + (felucca ? 0.1 : 0.04);
+      if (peopleShow(spot.x)) {
+        const beat = time * 3 + number;
+        twoFishermen({ x, ahead, away: spot.side * away, heading, deck, number, beat });
+        const share = (((beat / 14) % 1) + 1) % 1;
+        if (share > 0.12) {
+          // The net drifts in towards the boat as they pull.
+          const out = long + 0.05 + (1 - clamp((share - 0.3) / 0.7, 0, 1)) * (NET_REACHES - 0.1);
+          const netX = x - ahead * out;
+          putThing("net", netX, waterTop() + 0.01, riverZ(netX) + spot.side * away, 0, 0.5);
+        }
+      }
+    });
     if (season === 0) {
       leapingFish(x + 0.8, spot.side * (away - 0.2), number, time);
     }

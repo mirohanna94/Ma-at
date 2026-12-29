@@ -6,6 +6,7 @@ import { victoryStela } from "../events/victory-stela.js";
 import { armyStrength, callBattle } from "../rules/battle.js";
 import { newNoble } from "../rules/characters.js";
 import { addBond, addFolk, addTrust } from "../rules/cities.js";
+import { raidersBurn } from "../rules/city-harm.js";
 import { remembers } from "../rules/city-moods.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { peopleJoin, someDead } from "../rules/deaths.js";
@@ -37,6 +38,7 @@ export function cityFalls(dead, text, traitor) {
     city.god = clamp(city.god - 18, 0, 100);
   }
   city.held = { turn: state.turn };
+  raidersBurn(index, march().foe);
   march().fell = dead;
   city.stage = city.hot = 0;
   march().traitor = traitor ? 1 : 0;

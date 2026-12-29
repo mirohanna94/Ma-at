@@ -26,6 +26,7 @@ import { animatePapyrus } from "./papyrus-makers.js";
 import { asSoldiers } from "./looks.js";
 import { animateCamps } from "./soldiers-camps.js";
 import { animateSky } from "./sky.js";
+import { animateRoads } from "./road-people.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
 import { passRiverTime } from "./river-clock.js";
@@ -90,6 +91,7 @@ export function animateRiverLife(seconds, time) {
   animateRoad(time, busy);
   animateDesert(time, keptClear);
   animateDesertPlaces(time, keptClear);
+  animateRoads(time);
   animateMetals(seconds, time);
   asSoldiers(() => animateCamps(seconds, time));
   rowStoneBoats(time);

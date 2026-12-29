@@ -4,6 +4,9 @@ import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
+import { fitScene } from "./small-scenes.js";
+import { canalRuns } from "./canals.js";
+import { cityCovers } from "./great-city.js";
 import { dogShape } from "./animal-models.js";
 import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
@@ -471,17 +474,22 @@ export function finishThings() {
 
 // Size is one number, or how long, how high and how wide.
 export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) {
+  const spot = fitScene({ x, y, z, size: 1 });
+  if (cityCovers(spot.x, spot.z) || canalRuns(spot.x, spot.z, 0.25)) {
+    return; // the city has been built over the place
+  }
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
   }
   const pool = pools[name];
-  place.position.set(x, y, z);
+  place.position.set(spot.x, spot.y, spot.z);
   place.rotation.set(tilt, turn, lean, "YXZ");
   if (typeof size === "number") {
     place.scale.setScalar(size);
   } else {
     place.scale.set(...size);
   }
+  place.scale.multiplyScalar(spot.size);
   place.updateMatrix();
   pool.mesh.setMatrixAt(pool.count++, place.matrix);
 }

@@ -12,7 +12,9 @@ import {
   WIDER,
   workSpot,
 } from "../map/geography.js";
-import { cityLots } from "../map/city-lots.js";
+import { roadMayPass } from "../map/road-lines.js";
+
+import { lotsOf, sizeNear } from "../map/growing-cities.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { byAMemorial } from "../map/memorial-spots.js";
 import { hidesPeoplePraying } from "../map/praying-spots.js";
@@ -39,11 +41,13 @@ const byAWorkplace = (x, z) =>
 // The places where cities have statues, and the ground in front of each, as the pharaoh sees it.
 const hidesAStatue = (x, z) =>
   CITY_SPOTS.some((city, index) =>
-    cityLots(index).statues.some((lot) => Math.abs(lot.x - x) < 0.8 && z - lot.z > -0.5 && z - lot.z < 1.2),
+    lotsOf(index).statues.some((lot) => Math.abs(lot.x - x) < 0.8 && z - lot.z > -0.5 && z - lot.z < 1.2),
   );
 const hidesPrayers = (x, z) => CITY_SPOTS.some((city, index) => hidesPeoplePraying(x, z, index));
 const hidesOsiris = (x, z) =>
   Math.abs(x - OSIRIS_SPOT.x) < 1.1 && z - OSIRIS_SPOT.z > -0.9 && z - OSIRIS_SPOT.z < 2.6;
+
+const PALMS = 0.62; // as big as they are next to the houses
 
 export function plantPalmsAndReeds() {
   for (let x = -22; x < RIVER_END; x += 0.95) {
@@ -54,7 +58,7 @@ export function plantPalmsAndReeds() {
           x + scatter() * 0.5,
           0.05,
           riverZ(x) + side * away,
-          0.75 + scatter() * 0.45,
+          (0.75 + scatter() * 0.45) * Math.min(sizeNear(x, 0.5), PALMS),
           scatter() * TAU,
         ]);
       }
@@ -116,6 +120,7 @@ export function plantPalmsAndReeds() {
           spot[2] < riverZ(-11 + GIZA_SHIFT) - fromRiver(7)
         ) &&
         x > 3 &&
+        !roadMayPass(x, spot[2]) &&
         !fayumGreen(x, spot[2])
       ) {
         tuftSpots[i % 3].push(spot);

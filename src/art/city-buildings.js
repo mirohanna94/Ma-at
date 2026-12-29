@@ -287,7 +287,7 @@ function greatTemple({ wealth, stone }) {
 }
 
 // Abydos: no towers, but two terraces with a ramp up the middle and a row of square white pillars along each.
-function terracedTemple({ stone }) {
+export function terracedTemple({ stone }) {
   const parts = [];
   const terrace = (width, from, to, floor, height) => {
     const depth = to - from;
@@ -502,6 +502,8 @@ const OWN_THINGS = {
     palm(0.7, 0.3, 0.6, "palmB"),
   ],
 };
+
+export const ownThings = (cityId) => OWN_THINGS[cityId]();
 
 // Streets of houses: a back row, a middle row and a low front row, packed in on both sides of the temple.
 function streets(cityId, { wealth, houses }, seed) {

@@ -1,4 +1,5 @@
 // Touch, mouse and keyboard on the map: moving people, panning, turning and zooming.
+import { coveredByCity } from "../art/great-city.js";
 import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { fromRiver, PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
@@ -149,8 +150,8 @@ function pointerUp(event) {
               const spot = citySpot(index);
               return (
                 !state.cities[index].dead &&
-                Math.abs(ground.x - spot.x) < 1.9 &&
-                Math.abs(ground.z - spot.z) < 1.4
+                ((Math.abs(ground.x - spot.x) < 1.9 && Math.abs(ground.z - spot.z) < 1.4) ||
+                  coveredByCity(index, ground.x, ground.z))
               );
             })
           : -1;

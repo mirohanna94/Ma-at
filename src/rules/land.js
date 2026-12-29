@@ -4,6 +4,8 @@ import { clamp } from "../lib/maths.js";
 import { cityBuildsForItself } from "./city-growth.js";
 import { desertPassesSeason } from "./desert.js";
 import { settlementsPassSeason } from "./settlements.js";
+import { harmPassesSeason } from "./city-harm.js";
+import { greatCityPassesSeason } from "./great-cities.js";
 import { state } from "./state.js";
 import { FIELD_LANDS, LAND_NEWS } from "../text/land.js";
 import { WORKPLACES } from "../text/places.js";
@@ -248,6 +250,8 @@ function citiesPassSeason(report) {
       home.size = home.most = 4;
       home.works = [];
       home.wall = 0;
+      delete home.harm;
+      delete home.stood;
     }
     const dry = state.river && state.river.i === index;
     const goal = city.dead
@@ -258,6 +262,8 @@ function citiesPassSeason(report) {
     const before = home.size;
     home.size += clamp((goal - home.size) * 0.07, -2.5, 2);
     home.most = Math.max(home.most, home.size);
+    greatCityPassesSeason(home);
+    harmPassesSeason(home, city);
     const passed = (step) => before < step && home.size >= step;
     if (!city.dead) {
       if ([12, 24, 36].some(passed)) {

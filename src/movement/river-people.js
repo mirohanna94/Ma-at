@@ -1,6 +1,7 @@
 // Draws the people who live along the river. They stop and look when the royal barge goes by.
 import { dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
+import { stepSize } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
 import { floodWater } from "../art/water.js";
 import { unevenness } from "../map/land-spots.js";
@@ -128,7 +129,16 @@ export function drawWalking(
 ) {
   if (roomForMore()) {
     const size = child ? CHILD_SIZE : SIZE * look.size;
-    draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child, look);
+    draw(
+      x,
+      y,
+      z,
+      turn,
+      walkPose(walked / (STRIDE * size * stepSize()), amount, load, beat + number),
+      number,
+      child,
+      look,
+    );
   }
 }
 

@@ -1,0 +1,71 @@
+// The country along the Nile, at a size that fits its great cities. What people do at one place (a yard, a farm, a camp) is
+// made up of people, animals and things that belong together. Here the whole of it is drawn smaller, around one point, and
+// there's room for more of it in the same place.
+import { groundHeight } from "./ground.js";
+import { floodWater } from "./water.js";
+import { riverZ } from "../map/geography.js";
+import { state } from "../rules/state.js";
+
+export const COUNTRY = 0.42; // as big as people outside the cities are now, next to what they were
+let frame = null;
+
+const land = (x, z) =>
+  Math.max(groundHeight(x, z), state.season === 0 ? Math.max(-0.1, floodWater.position.y + 0.02) : -0.1);
+
+/** Where something is drawn, and how big, while a small scene is being drawn. Changes `spot` ({ x, y, z, size }). */
+export function fitScene(spot) {
+  if (!frame) {
+    return spot;
+  }
+  const { x, z } = spot;
+  if (frame.x !== undefined) {
+    spot.x = frame.toX + (x - frame.x) * frame.size;
+    spot.z = frame.toZ + (z - frame.z) * frame.size;
+  }
+  spot.y = land(spot.x, spot.z) + (spot.y - land(x, z)) * frame.size;
+  spot.size *= frame.size;
+  return spot;
+}
+/** How long people's steps are now. In a scene that shrinks around its middle the way they go shrinks too. */
+export const stepSize = () => (frame && frame.x === undefined ? frame.size : 1);
+
+function within(next, draw) {
+  const before = frame;
+  frame = next;
+  try {
+    draw();
+  } finally {
+    frame = before;
+  }
+}
+
+/** Everybody in it stays where they are, and is only smaller. */
+export const drawSmall = (draw, size = COUNTRY) => within({ size }, draw);
+
+/** The whole scene shrinks around its own middle. `copies` says how far along the river and away from it each more of them lies. */
+export function drawScene({ x, z, side = 1 }, draw, copies = [[0, 0]], size = COUNTRY) {
+  copies.forEach(([along, away], number) => {
+    const toX = x + along;
+    const toZ = z + riverZ(toX) - riverZ(x) + side * away;
+    within({ x, z, toX, toZ, size }, () => draw(number));
+  });
+}
+
+/** The same for what stands on the land. Gives back a `mark` for land-marks.js that puts everything where it belongs. */
+export function smallMark(mark, { x, z, side = 1 }, copies = [[0, 0]], size = COUNTRY) {
+  return (name, kind, atX, atZ, much = 1, turn = 0, lift = 0) =>
+    copies.forEach(([along, away], number) => {
+      const toX = x + along;
+      const toZ = z + riverZ(toX) - riverZ(x) + side * away;
+      const own = number ? name + "~" + number : name;
+      mark(
+        own,
+        kind,
+        toX + (atX - x) * size,
+        toZ + (atZ - z) * size,
+        (much ?? 1) * size,
+        turn + number * 0.7 * (/^palm|^cow|^goat|^donkey/.test(kind) ? 1 : 0),
+        lift * size,
+      );
+    });
+}

@@ -1,0 +1,132 @@
+// The roads that a pharaoh has laid, and the canals, which are the same people's work. Only a builders' guild can lay one, one
+// at a time, and the desert takes back one that nobody looks after. This file knows which roads there are and what each is worth, and imports as little as it can, because the
+// mine, the border and the drawing all ask it. roads-season.js is what happens as a season ends, and scenes.js what people say.
+import { crewOfGuild, guildPower, guildsOf } from "../guilds/guilds.js";
+import { state } from "../rules/state.js";
+
+// `each` is what the crews use up in a season, and `first` what it takes to begin. The seasons are for a full guild that has
+// nothing else to do.
+export const ROAD_KINDS = {
+  desert: { seasons: 4, each: { stone: 1, grain: 2 }, first: {} },
+  army: { seasons: 6, each: { stone: 2, grain: 2 }, first: {} },
+  canal: { seasons: 5, each: { grain: 3 }, first: {} },
+  sphinx: { seasons: 9, each: { stone: 2, grain: 1 }, first: { gold: 3 } },
+};
+// `long` is how much work it is, next to others of its kind. `cities` are the ones a canal brings water to
+// (src/canals/canals.js). `foe` is who comes that way (src/invasion/enemies.js), and `city` whose god walks on it.
+export const ROADS = {
+  mine: { kind: "desert" },
+  libya: { kind: "army", foe: "libya" },
+  kush: { kind: "army", foe: "kush" },
+  coast: { kind: "army", foe: "coast" },
+  thebes: { kind: "sphinx", city: 4 },
+  abydos: { kind: "sphinx", city: 6 },
+  arm: { kind: "canal", long: 1.6 },
+  edfu: { kind: "canal" },
+};
+export const ROAD_IDS = Object.keys(ROADS);
+export const PAVED = 0.35; // of a sphinx road's work is the road itself, and the rest is the sphinxes
+const SLOWER_WITH_A_BUILDING = 0.6;
+const WITHOUT_CARVERS = 0.55;
+
+// Missing in games saved before there were roads.
+const look = () => state?.roads?.list || [];
+export const roadStore = () => (state.roads ??= { list: [], now: null });
+export const allRoads = look;
+export const roadOf = (id) => look().find((road) => road.id === id);
+export const kindOf = (road) => ROADS[road.id].kind;
+export const isFinished = (road) => road.done >= 1;
+// One job at a time: true while they're on a road or a canal.
+export const buildersAreLaying = () => !!roadBeingLaid() && paceOf(roadBeingLaid()) > 0;
+export const seasonsOf = ({ id }) => ROAD_KINDS[ROADS[id].kind].seasons * (ROADS[id].long ?? 1);
+export const roadBeingLaid = () => (state?.roads?.now ? roadOf(state.roads.now) : undefined);
+
+// How much good a road does, from 0 to 1. Sand takes it away.
+export function roadIsWorth(id) {
+  const road = roadOf(id);
+  return road && isFinished(road) ? 1 - road.sand : 0;
+}
+
+export const buildersGuild = () =>
+  guildsOf("builders")
+    .filter((guild) => guild.how !== "learning" && !guild.closed && crewOfGuild(guild))
+    .sort((one, other) => crewOfGuild(other).men - crewOfGuild(one).men)[0];
+
+export const buildersLove = () => crewOfGuild(buildersGuild() || {})?.love ?? 0;
+export const LOVED = 70;
+export const DISLIKED = 38;
+
+// How much of a full guild's work goes into the road.
+export function paceOf(road) {
+  const guild = buildersGuild();
+  if (!guild) {
+    return 0;
+  }
+  const love = buildersLove();
+  const carving = kindOf(road) === "sphinx" && road.done >= PAVED;
+  return (
+    Math.min(1.2, guildPower("builders")) *
+    (love >= LOVED ? 1.2 : love < DISLIKED ? 0.6 : 1) *
+    (crewOfGuild(guild).place === "site" ? SLOWER_WITH_A_BUILDING : 1) *
+    (carving && guildPower("artists") < 0.3 ? WITHOUT_CARVERS : 1)
+  );
+}
+
+// In seasons, if nothing changes, or null if nobody is working on it.
+export function seasonsToGo(road) {
+  const pace = paceOf(road);
+  return pace ? Math.max(1, Math.ceil(((1 - road.done) * seasonsOf(road)) / pace)) : null;
+}
+
+export const canLay = (id) =>
+  !!buildersGuild() &&
+  !roadBeingLaid() &&
+  !(roadOf(id) && isFinished(roadOf(id))) &&
+  Object.entries(ROAD_KINDS[ROADS[id].kind].first).every(
+    ([thing, amount]) => roadOf(id) || state[thing] >= amount,
+  );
+
+export function layRoad(id) {
+  if (!canLay(id)) {
+    return null;
+  }
+  const store = roadStore();
+  let road = roadOf(id);
+  if (!road) {
+    const { first } = ROAD_KINDS[ROADS[id].kind];
+    for (const thing in first) {
+      state[thing] -= first[thing];
+    }
+    road = { id, done: 0, sand: 0, begun: state.turn, reign: state.reign, king: state.king.n };
+    store.list.push(road);
+  }
+  store.now = id;
+  return road;
+}
+
+export function stopLaying() {
+  roadStore().now = null;
+}
+
+// A row of sphinxes that somebody else paid for. It's there at once, and everybody who can read knows whose it was.
+export function takeOldSphinxes(id) {
+  const road = {
+    id,
+    done: 1,
+    sand: 0,
+    begun: state.turn,
+    finished: state.turn,
+    reign: state.reign,
+    king: state.king.n,
+    taken: 1,
+  };
+  roadStore().list.push(road);
+  return road;
+}
+
+// ---- What they do for you ----
+
+const FEWER_DIE = 0.5;
+const MORE_GOLD = 0.15; // what used to be lost with the donkeys on the way
+export const desertRoadKills = () => 1 - FEWER_DIE * roadIsWorth("mine");
+export const desertRoadBrings = () => 1 + MORE_GOLD * roadIsWorth("mine");

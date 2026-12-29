@@ -1,6 +1,7 @@
 // The strips of black land beside the river. After the flood they are ploughed and sown furrow by furrow, a quarter of
 // each strip a month. In the harvest they are cut in the same way, and nothing is left but stubble and sheaves.
 import { groundHeight } from "../art/ground.js";
+import { drawScene } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
@@ -247,16 +248,37 @@ function carrySheaf(from, to, number, age) {
   );
 }
 
+// Four small fields lie where there was one.
+const STRIPS = [
+  [-0.48, -0.25],
+  [0.48, -0.25],
+  [-0.48, 0.25],
+  [0.48, 0.25],
+];
+
 export function animatePlots(time, busy) {
   PLOTS.forEach((plot, index) => {
     if (!landShows(plot.x) || !plotIsWorked(plot, busy) || bankWorkStandsOn(plot.x, plot.side)) {
       return;
     }
     const work = workAt(plot.x);
-    if (work.season === 1) {
-      ploughAndSow(plot, index, work, time);
-    } else if (work.season === 2) {
-      reap(plot, index, work, time);
-    }
+    const middle = {
+      x: plot.x,
+      z: riverZ(plot.x) + plot.side * (riverHalfWidth(plot.x) + PLOT_START + PLOT_DEPTH / 2),
+      side: plot.side,
+    };
+    drawScene(
+      middle,
+      (copy) => {
+        const number = index + copy * PLOTS.length;
+        if (work.season === 1) {
+          ploughAndSow(plot, number, work, time + copy * 3);
+        } else if (work.season === 2) {
+          reap(plot, number, work, time + copy * 3);
+        }
+      },
+      STRIPS,
+      0.48,
+    );
   });
 }
