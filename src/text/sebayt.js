@@ -324,6 +324,23 @@ export const PAGES = [
     ],
   },
   {
+    id: "guilds",
+    part: "people",
+    t: "People who taught a trade to their children",
+    opens: /\bguilds?\b/i,
+    real: "The village where the royal tomb builders lived, opposite Thebes, is the best example that we have of a place with a trade. About 120 workmen lived there at its largest, with their families, and the palace kept them supplied with water, food, wood and pots, because nothing grew there. Foremen were often the sons of foremen. There were fewer places than sons, though, and people kept lists of the presents that they’d given to whoever did the choosing.",
+    guess:
+      "We don’t know much about how most trades were taught. It must often have been at home, by a parent, which is something that nobody writes down.",
+    made: "Egypt had no guilds like those of Europe two thousand years later. That word is ours, and so are the schools, the two years of learning, the rule about how many trades a city has room for, and what each one costs. We also chose which city has which. The masters and everything they say are made up.",
+    from: [
+      {
+        t: "Encyclopedia.com, “Skilled Workers at Deir el Medina”",
+        u: "https://encyclopedia.com/history/news-wires-white-papers-and-books/skilled-workers-deir-el-medina",
+      },
+      wiki("Deir_el-Medina", "Deir el-Medina"),
+    ],
+  },
+  {
     id: "linen",
     part: "people",
     t: "Linen and the people who wove it",

@@ -33,6 +33,7 @@ const forSites = (sites) =>
     });
 reserved.push(...forCities(CITY_SPOTS), ...forSites(SITE_SPOTS));
 const nowKept = reserved.length;
+export const THEBAN_TEMPLE = [62.6, 1, 6.5, 2.6, 3.4]; // x, side, how far from the river, half as wide and as deep
 const WORK_ROOM = { barracks: 3.6, ovens: 3.5, vines: 3.9, mine: 4.8, old: 2.4 };
 for (const place in WORK_ROOM) {
   const [x, away] = WORK_SPOTS[place];
@@ -43,7 +44,7 @@ reserve(VALLEY_MOUTH[0], 1, VALLEY_MOUTH[1] + 1.2, 4.8, 4);
 reserve(WORK_SPOTS.quarry[0] + 1.6, 1, 6, 4.9, 4.2);
 // The palace and its stores, the temple at Thebes, and the pyramids at Giza.
 reserve(stretchX(-16.6) - 1, -1, 6, 7, 3.4);
-reserve(62.6, 1, 6.5, 2.6, 3.4);
+reserve(...THEBAN_TEMPLE);
 reserve(GIZA_SHIFT - 7, -1, 16.5, 9.5, 8.5);
 
 const outsideOf = (areas, x, z, halfWidth, halfDepth, except) =>

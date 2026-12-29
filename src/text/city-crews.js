@@ -1,53 +1,39 @@
-// The crews that each city sends: what they are best at, and what their foremen say when the pharaoh gives them a job.
+// The crews that each city sends: how they live at home, and what their foremen say when the pharaoh gives them a job.
 
-// `best` is the work they were raised to, and `good` is close to it. `n` is what the people are called. `home` is what
-// they send the palace each season that they're left at home, and `homeNote` says how they live there. `find` is what they come across by themselves now and then.
+// `home` is what a city's people send the palace each season that they're left at home, and `homeNote` says how they live
+// there. `find` is what they come across by themselves now and then. What they're skilled at comes from their guild, if they
+// have one (src/guilds/).
 export const CREW_TRADES = {
   bub: [
     {
-      n: "vine growers",
-      best: ["vines"],
-      good: ["canals"],
       home: { wine: 0.5 },
       homeNote: "At home they press their own wine",
       find: {
         gives: { wine: 1 },
         text: "A family in Bubastis has planted old vines behind the temple, and the first pressing was better than anybody expected. They’ve sent you {things}.",
       },
-      note: "Best in the vineyards",
     },
   ],
   mem: [
     {
-      n: "masons",
-      best: ["site"],
-      good: ["quarry", "old", "statues"],
       home: { gold: 0.2 },
       homeNote: "At home they carve bowls and tables to sell",
       find: {
         gives: { stone: 2 },
-        text: "The masons of Memphis have found good limestone under their own rubbish heap. They’ve sent you {things}.",
+        text: "Some boys in Memphis have found good limestone under the town’s rubbish heap. They’ve sent you {things}.",
       },
-      note: "Best at building",
     },
     {
-      n: "goldsmiths",
-      best: ["refine"],
-      good: ["smithy", "crafts"],
       home: { gold: 0.3 },
       homeNote: "At home they make rings and collars to sell",
       find: {
         gives: { gold: 1 },
-        text: "The goldsmiths of Memphis have swept their floors, as they do every few years, and burned the dust to see what was in it. They’ve sent you {things}.",
+        text: "An old jeweller in Memphis has swept his floor, as he does every few years, and burned the dust to see what was in it. He’s sent you {things}.",
       },
-      note: "Best at refining gold",
     },
   ],
   her: [
     {
-      n: "canal builders",
-      best: ["canals"],
-      good: ["vines", "wood"],
       home: { grain: 1 },
       homeNote:
         "They have some of the widest farmland in Egypt, so at home they grow something in every season",
@@ -55,108 +41,85 @@ export const CREW_TRADES = {
         gives: { grain: 3 },
         text: "The people of Herakleopolis have drained a piece of marsh by themselves and sown it. They’ve sent you {things} from it.",
       },
-      note: "Best on the canals",
     },
   ],
   hrm: [
     {
-      n: "papyrus makers",
-      best: ["scrolls"],
-      good: [],
-      counts: 1,
       home: { grain: 0.75 },
       homeNote: "At home they farm good black land, which gives them something in every season",
       find: {
         gives: { gold: 1 },
         text: "A captain from the coast bought every roll of papyrus that Hermopolis had. The town has sent you {things} as your part of it.",
       },
-      note: "Best at making papyrus. They also write down who ate what, so any job they join needs less grain",
     },
   ],
   wst: [
     {
-      n: "tomb painters",
-      best: [],
-      good: ["site", "refine"],
-      paints: 1,
       home: { gold: 0.3 },
       homeNote: "At home they paint coffins for the rich",
       find: {
         gives: { gold: 1 },
-        text: "A rich widow in Thebes wanted her whole tomb painted before she died, and she paid for it. The painters have sent you {things} in tax.",
+        text: "A rich widow in Thebes wanted her whole tomb painted before she died, and she paid for it. The painter has sent you {things} in tax.",
       },
-      note: "What they help to build is loved more, and they know how to handle gold",
     },
     {
-      n: "archers",
-      best: ["barracks"],
-      good: [],
       home: { grain: 0.25 },
       homeNote: "At home they farm a little and hunt at the edge of the desert",
       find: {
         gives: { grain: 2 },
-        text: "The archers of Thebes have had a good month of hunting in the desert. They’ve sent you meat worth {things}.",
+        text: "Thebes has had a good month of hunting in the desert. The hunters have sent you meat worth {things}.",
       },
-      note: "Best as soldiers",
     },
   ],
   sai: [
     {
-      n: "weavers",
-      best: ["looms"],
-      good: ["quarry", "scrolls"],
       weaves: 1,
       home: { linen: 0.5 },
       homeNote: "At home they weave linen, and they sell most of it after the harvest",
       find: {
         gives: { gold: 1 },
-        text: "The weavers of Sais sold a sail to a ship from Byblos, and they’ve sent you {things} as your part of it.",
+        text: "A family of weavers in Sais sold a sail to a ship from Byblos, and they’ve sent you {things} as your part of it.",
       },
-      note: "Best at weaving linen, and quick with their hands",
     },
   ],
   abd: [
     {
-      n: "stone carvers",
-      best: ["old", "statues"],
-      good: ["site"],
       home: { grain: 0.5 },
       homeNote: "At home they work the temple’s fields",
       find: {
         gives: { stone: 2 },
-        text: "A wall that nobody remembers has come out of the sand at Abydos, with nothing written on it. The carvers have sent you {things} from it.",
+        text: "A wall that nobody remembers has come out of the sand at Abydos, with nothing written on it. The town has sent you {things} from it.",
       },
-      note: "Best at carving statues, and at taking an old wall apart",
     },
   ],
   edf: [
     {
-      n: "coppersmiths",
-      best: ["barracks", "smithy", "crafts"],
-      good: ["mine", "copper", "refine", "wood"],
       home: { gold: 0.2 },
       homeNote: "At home they dig in the hills east of the town, where there’s a little gold",
       find: {
         gives: { gold: 2 },
         text: "Two brothers from Edfu found a small vein of gold a day’s walk from the town. It didn’t last long, and they’ve sent you {things}.",
       },
-      note: "Best at making weapons and anything else out of copper, and best as soldiers, because they bring their own spears",
     },
   ],
   ele: [
     {
-      n: "granite cutters",
-      best: ["quarry"],
-      good: ["old", "statues"],
       home: { stone: 0.5 },
       homeNote: "At home they cut stone from the rocks beside the town",
       find: {
         gives: { stone: 3 },
-        text: "The river has washed the sand off a shelf of granite beside Elephantine. The cutters have sent you {things} from it.",
+        text: "The river has washed the sand off a shelf of granite beside Elephantine. The people there have sent you {things} from it.",
       },
-      note: "Best at the quarry",
     },
   ],
+};
+
+// People of a city that has no guild. What they send home is above.
+export const FARMERS = {
+  n: "farmers",
+  note: "Farmers, who can do a bit of everything",
+  counts: 0,
+  paints: 0,
 };
 
 // Said by the foreman as his banner is put into its place.
@@ -176,6 +139,8 @@ export const FOREMAN_SAYS = {
     old: "We’ll take it down if you tell us to, Pharaoh. I only hope that somebody there will show {trade} which stone to begin with, so that the rest doesn’t come down on us.",
     canals:
       "It’s only mud, Pharaoh, so I expect that {trade} can learn it. It’s a pity, though, because there’s nobody at home now to do the work that we’re good at.",
+    border:
+      "They’re {trade}, Pharaoh, and you want them to sit on a hill in the dark and wait for robbers. We’ll light fires, so that it looks as if there are more of us. I only hope that nobody comes near enough to count.",
     vines:
       "I like wine as much as anybody, Pharaoh, but I’ve never cut a vine in my life, and neither have they. You’re sending {trade} into a vineyard, and I’m a little sorry for the vineyard.",
     barracks:
@@ -197,6 +162,10 @@ export const FOREMAN_SAYS = {
     wood: "They’re {trade}, Pharaoh, and you want them to cut acacia. It’s all thorns, and it’s harder than the axe is. We’ll manage. But I’d like you to know that when we come back, nobody will want to sit next to us.",
     mine: "My people have never lived without the river beside them, Pharaoh. They’re {trade}. They’ll go, because you’ve asked them to, but I’d like you to know what it is that you’ve asked.",
   },
+  proud: [
+    "We’ll do it, Pharaoh, and we’ll do it properly. But my people spent years learning to be {trade}, and I’ve just had to tell them that somebody wants them for this.",
+    "You’ll have no complaints about the work, Pharaoh. You may hear a few about whose work it is, because they’re {trade}, and they thought that you knew.",
+  ],
   unhappy:
     "We’ll go, Pharaoh, because it’s an order. I won’t tell you that they’re glad about it. They haven’t been glad about anything that came from the palace for a good while now.",
   home: "They’ll be home before dark if the wind’s good, Pharaoh, and the fields can use them.",
