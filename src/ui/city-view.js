@@ -4,8 +4,8 @@
 import { cutTheWay, cuttingTakes, placesInTheWay } from "../canals/woods-in-the-way.js";
 import { wayCutSoFar } from "../roads/road-progress.js";
 import { GROWN, woods } from "../rules/acacia.js";
-import { grownCities } from "../art/great-city.js";
 import { camera } from "../art/stage.js";
+import { grownCities, housesBeingBuilt } from "../art/great-city.js";
 import { showLand } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
@@ -265,7 +265,7 @@ if (globalThis.maatTrying) {
   };
   // Builds the whole of a road in front of you, in less than two minutes.
   const WATCHED = 110; // seconds
-  const CUTTING = 28; // of them at most for the trees in the way
+  const CUTTING = 60; // of them at most for the trees in the way
   let watching = 0;
   globalThis.maatTrying.watchRoad = (id) => {
     cancelAnimationFrame(watching);
@@ -283,7 +283,7 @@ if (globalThis.maatTrying) {
     const step = (now) => {
       const passed = Math.max(0, Math.min(0.1, (now - last) / 1000));
       if (cut < 1) {
-        cut += passed / Math.min(CUTTING, 6 + trees.length * 1.6);
+        cut += passed / Math.min(CUTTING, 8 + trees.length * 5);
         globalThis.maatTrying.cuts = Math.min(1, cut) * cuttingTakes(id);
         if (cut >= 1) {
           cutTheWay(id);
@@ -379,6 +379,42 @@ if (globalThis.maatTrying) {
       el: 0.62,
       az: plan.facing,
     });
+  };
+  // Looks closely at a house that is being built. It takes about two minutes, and more of them follow.
+  globalThis.maatTrying.watchHouses = (index = GREAT_CITY) => {
+    const city = grownCities[index];
+    const sizes = grownCities.map(({ size }) => size);
+    const pick = () => {
+      const open = housesBeingBuilt(city).filter(({ built }) => built > 0.05 && built < 0.45);
+      const near = open.filter(({ plot }) => Math.cos(plot.turn - city.plan.facing) > 0.5);
+      // The one with the fewest houses between it and whoever looks.
+      const [aheadX, aheadZ] = [Math.sin(city.plan.facing), Math.cos(city.plan.facing)];
+      const hiddenBy = ({ plot }) =>
+        city.plan.plots.filter(({ x, z, from }) => {
+          const [dx, dz] = [x - plot.x, z - plot.z];
+          const ahead = dx * aheadX + dz * aheadZ;
+          return from < city.size && ahead > 0.1 && ahead < 1 && Math.abs(dx * aheadZ - dz * aheadX) < 0.3;
+        }).length;
+      return (near.length ? near : open).sort((one, other) => hiddenBy(one) - hiddenBy(other))[0];
+    };
+    sizes[index] = Math.min(0.79, sizes[index] + 0.05);
+    Object.assign(globalThis.maatTrying, { citySize: sizes, cityPace: 0.002 });
+    Object.assign(landMemory().cities[index], { harm: {}, tryEmpty: 0 }); // nobody builds in a city that has burned
+    globalThis.maatTrying.goThere(index); // only a city in sight has houses to choose from
+    showLand();
+    const look = (tries) => {
+      const house = pick();
+      if (house) {
+        // The city grows quickly until there is a house to look at, and then at a pace to watch.
+        globalThis.maatTrying.cityPace = 0.0001;
+        const { x, z } = house.plot;
+        const d = upright() ? 4.2 : 3;
+        Object.assign(viewGoal, { x, z: z - riverZ(x) * 0.6, d, el: 0.75, az: city.plan.facing });
+      } else if (tries) {
+        setTimeout(look, 400, tries - 1);
+      }
+    };
+    look(60);
   };
   globalThis.maatTrying.allOfEgypt = () =>
     Object.assign(viewGoal, { x: 52, z: 6, d: upright() ? 110 : 62, el: 0.85, az: 0 });
