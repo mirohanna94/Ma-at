@@ -1,7 +1,35 @@
 # Guilds
 
-**Status:** being planned. Nothing is built, and nothing here is in the game. `draft-words.js` holds first-draft scenes for
-one example, a farming town whose children learn to be scribes. No code uses it, and it was written before the plan was agreed.
+**Status:** built, in `src/guilds/`. `draft-words.js` holds first-draft scenes from before the plan was agreed. No code uses it.
+
+## How it works in the game
+
+- Each guild belongs to a city. Its people are one of the city's crews, with a banner that shrinks as they leave.
+- "The guilds", beside the season's orders, is the stone where a school is opened, supplies are stopped or put first, the
+  scribes are given something to work on, and the pharaoh says which land is sown first and who the honey is for.
+- Supplies are taken once a year, at the flood. A guild is given whatever there is. One short year is survived. In the second
+  one people begin to leave, 20 a season, or 30 if it had next to nothing. A full year stops that, but only new children fill it up.
+- A crew that nobody taught are farmers. They do other work a little worse than the crews did before there were guilds.
+- What each guild gives is in `benefits.js`, `year.js`, `findings.js`, `spreading.js` and `border.js`.
+- Five trades work at home and never on a stone: scribes, artists, merchants, keepers of the dead and physicians. The map shows them on
+  the bank beside their city (`src/movement/guild-work.js`), with other work each month.
+- The yearly question about what Memphis's children should learn is gone. A craft that they learned in an older game stays.
+
+## What whole games showed
+
+`node tools/guilds-over-time.mjs` plays 60 games of 20 years, with scenes answered at random:
+
+| Player                                     | Guilds | Thriving | Gold in store | Grain in store |
+| ------------------------------------------ | ------ | -------- | ------------- | -------------- |
+| Only follows the vizier                    | 2.9    | 2.7      | 44            | 27             |
+| Weaves and quarries for the first three    | 3.0    | 3.0      | 33            | 23             |
+| Average: adds a papyrus makers' guild      | 3.8    | 3.7      | 29            | 17             |
+| Keen: tries for seven, as fast as they can | 4.8    | 4.1      | 22            | 11             |
+
+- Three or four can be kept by an average player. Whoever wants seven begins to lose some, because the harvests get smaller while
+  children learn and nobody is left to farm.
+- Without anybody weaving, the keepers of the dead fail first. They need 30 bolts a year, and the first 50 bolts are soon gone.
+- Over 60 years about two guilds are left if nobody replaces those that fall apart.
 
 ## Asked for
 
@@ -36,7 +64,7 @@ one example, a farming town whose children learn to be scribes. No code uses it,
 - The game begins with three guilds: soldiers at Edfu, builders at Memphis, and keepers of the dead at Abydos, the city of
   Osiris. The other cities have none.
 
-## How it would fit the game as it is
+## How it fitted the game before it was built
 
 - Every city already sends a crew with a trade, so today no city has none. Thebes already has two, painters and archers.
 - A crew already counts its people, 0 to 200, and does less work when it has fewer. A banner can take its size from that.
@@ -75,7 +103,9 @@ Whether an average player can keep three or four has to be tested with whole gam
 Nobody is charged twice: in the code today (`grainEaten` in `src/rules/work.js`) crews aren't counted among the people of the
 towns, and a crew at home costs nothing. What a crew eats away on an order stays a separate cost.
 
-## Proposed, waiting for an answer
+## Proposed, and built this way
+
+These were shown and nobody objected, but only the ones marked as agreed were said yes to.
 
 - Learning a trade takes two years.
 - Both workforces are at full strength for about a year and a half, and the old one is gone two or three years later.
@@ -119,7 +149,8 @@ towns, and a crew at home costs nothing. What a crew eats away on an order stays
 - Keepers of the dead bury the people who served you, and build your tomb. Sickness can spread by boat.
 - Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
 
-## To settle
+## Not built yet
 
-1. Everything under "Proposed" that isn't marked as decided or agreed, above all the two learning years and the weavers.
-2. Whether to build it, as a test copy first.
+- Royal children who grow more devout after visiting the city of the keepers of the dead.
+- A clue in honey or wax during a plot.
+- Your name kept alive at the weighing because the keepers looked after your tomb.
