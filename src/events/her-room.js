@@ -3,6 +3,7 @@
 // `room` on a scene is the picture behind it (src/ui/palace-room.js). The words are in src/text/her-room.js.
 // What she decides comes from how she really feels. What her face says comes from loyaltyShown, and the two can differ.
 import { clamp } from "../lib/maths.js";
+import { cannotHaveChild } from "../marriage/store.js";
 import { queueScene, shiftBond, shiftLoyalty } from "../rules/chronicle.js";
 import { followPerson, loyaltyOf, loyaltyShown, memoriesOf, spyFindings } from "../rules/feelings.js";
 import { FACTION_LEADER } from "../rules/factions.js";
@@ -478,6 +479,7 @@ function warning(night) {
 // ---- Staying the night. She decides, and it takes more than one kind word.
 
 const canHaveChild = () =>
+  !cannotHaveChild() &&
   !state.due &&
   state.king.age >= GROWN_UP &&
   state.king.age < TOO_OLD &&
