@@ -6,7 +6,7 @@ import { brokenStoneLook, godShapes, goldenLook, tornGod } from "../../src/art/g
 import { monumentModel } from "../../src/art/monuments.js";
 import { osirisModel } from "../../src/art/osiris-statue.js";
 import { SANDSTONE } from "../../src/art/palette.js";
-import { beginRaid, endRaid, RAID_LASTS } from "../../src/movement/raid-clock.js";
+import { beginRaid, RAID_LASTS } from "../../src/movement/raid-clock.js";
 import { state } from "../../src/rules/state.js";
 import { ABYDOS, enemiesWreck } from "../../src/rules/upkeep.js";
 import { CITIES } from "../../src/text/cities.js";
@@ -25,18 +25,19 @@ function god(index, torn) {
   if (!torn) {
     return onStand(plinth, [body, goldenLook], [head, goldenLook]);
   }
-  const left = tornGod(id, torn === "headGone");
+  const left = tornGod(id, torn);
   return onStand(plinth, [left.gold, goldenLook], [left.stone, brokenStoneLook]);
 }
 export const gods = GODS.map((name, index) => ({
   id: "god-" + CITIES[index].id,
   group: "gods",
   name: `${name} of ${CITIES[index].n}`,
-  note: "The broken ones aren’t in the game yet.",
+  note: "The broken ones aren’t in the game yet. An angry crowd or an enemy can cause any of them.",
   forms: [
     ["Whole", ""],
-    ["Broken by an angry crowd", "headGone"],
-    ["Broken by raiders", "torn"],
+    ["Battered", "battered"],
+    ["Toppled", "toppled"],
+    ["In pieces", "pieces"],
   ].map(([form, torn]) => ({ name: form, model: () => god(index, torn), el: 0.22 })),
 }));
 
@@ -88,25 +89,30 @@ const wear = [
 // ---- A raid on every city. The whole of it takes RAID_LASTS seconds ----
 
 const FROM_NUBIA = ["wst", "edf", "ele"];
+const FOE_NAMES = { kush: "the Nubians", coast: "the people of the coast", libya: "the Libyans" };
+const foeOf = (id) => (FROM_NUBIA.includes(id) ? "kush" : id === "bub" ? "coast" : "libya");
 function loseCity(index) {
   growCity(index, 75);
   const city = state.cities[index];
-  const nubians = FROM_NUBIA.includes(city.id ?? CITIES[index].id);
-  state.invasion = { id: 1, foe: nubians ? "kush" : "libya", city: index, over: 1 };
-  enemiesWreck(index, nubians ? "the Nubians" : "the Libyans");
+  const foe = foeOf(CITIES[index].id);
+  state.invasion = { id: 1, foe, city: index, over: 1 };
+  enemiesWreck(index, FOE_NAMES[foe]);
   city.held = { turn: state.turn };
   Object.assign(city.statue, { cut: 1, enemy: 1 });
 }
 const raids = CITIES.map((city, index) => {
-  const camera = {
-    at: () => {
-      const [x, z] = frontOf(index)();
-      // At Abydos the great Osiris has to be in the picture too.
-      return index === ABYDOS ? [x + 1, z + 1] : [x, z];
-    },
-    d: index === ABYDOS ? 23 : 15,
-    el: 0.6,
-    az: 0.12,
+  // The picture goes with what is happening, as it does in the game: first to where the enemy comes from.
+  let aside = 0;
+  let goal = 0;
+  const middle = () => {
+    const [x, z] = frontOf(index)();
+    aside += (goal - aside) * 0.08;
+    return [x + aside, index === ABYDOS ? z - 0.4 : z + 0.2];
+  };
+  const camera = { at: middle, d: index === ABYDOS ? 19.5 : 14.5, el: 0.6, az: 0.12 };
+  const lose = () => {
+    aside = goal = 0;
+    loseCity(index);
   };
   return {
     id: "raid-" + city.id,
@@ -118,25 +124,24 @@ const raids = CITIES.map((city, index) => {
         ...camera,
         name: "From start to finish",
         seconds: RAID_LASTS,
+        follows: true,
         set() {
-          loseCity(index);
+          lose();
           // The map shows it whole until somebody has come and told the pharaoh.
           state.q = [{ look: { raid: index } }];
         },
         then() {
+          const { x } = cityModels[index];
           state.q = [];
-          beginRaid(index, cityModels[index].x);
+          beginRaid(index, x, (what, where) => {
+            if (what && what !== "flee") {
+              goal = (where.x - x) * 0.5;
+            }
+          });
         },
         wait: 0,
       },
-      {
-        ...camera,
-        name: "What is left",
-        set() {
-          endRaid();
-          loseCity(index);
-        },
-      },
+      { ...camera, name: "What is left", set: lose },
     ],
   };
 });

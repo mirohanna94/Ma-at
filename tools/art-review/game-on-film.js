@@ -53,7 +53,18 @@ function fitTo(models) {
   const reach = models.map((model) => new Box3().setFromObject(model).getBoundingSphere(new Sphere()));
   const radius = Math.max(...reach.map((ball) => ball.radius));
   const top = Math.max(...models.map((model) => new Box3().setFromObject(model).max.y));
-  return { d: (1.08 * radius) / Math.sin((14 * Math.PI) / 180), look: top * 0.46 };
+  // A statue that has fallen over lies far out to one side of the middle that it turns round.
+  const aside = Math.max(
+    ...models.map((model) => {
+      const { min, max } = new Box3().setFromObject(model);
+      return Math.max(-min.x, max.x, -min.z, max.z);
+    }),
+  );
+  const lens = Math.tan((14 * Math.PI) / 180);
+  return {
+    d: Math.max((1.08 * radius) / Math.sin((14 * Math.PI) / 180), (1.02 * aside) / ((lens * WIDE) / HIGH)),
+    look: top * 0.46,
+  };
 }
 
 // A model on the stand. `pieces` are [shape, look] or groups that are already made.
