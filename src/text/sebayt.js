@@ -1183,4 +1183,108 @@ export const PAGES = [
       },
     ],
   },
+  {
+    id: "hungry-horses",
+    part: "people",
+    t: "The hungry horses",
+    opens: /your stables on the way up from the boat/i,
+    real: "Around 730 BC Piye, who ruled from Napata in the south, took Hermopolis after a siege. On his victory stone it says that he went to the stables, and saw that the horses had been left to go hungry. He swore that it hurt him more than anything else that the beaten ruler had done.",
+    made: "The keeper, the street beside the wall, and what became of the grain.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 4, 850",
+        u: "https://archive.org/details/in.ernet.dli.2015.231361",
+      },
+    ],
+  },
+  {
+    id: "enemies-of-osiris",
+    part: "gods",
+    t: "Fighting for the boat of Osiris",
+    opens: /the enemies of Osiris, and run at his boat/i,
+    real: "Around 1860 BC an official called Ikhernofret was sent to Abydos to look after the feast of Osiris. He wrote that he drove back those who attacked the god’s boat, and struck down the enemies of Osiris.",
+    guess:
+      "Most people who study it think that this was acted out, with people playing the two sides. Nobody wrote down who had to be the enemies.",
+    made: "That it was always one poor street.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 669",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "road-without-water",
+    part: "land",
+    t: "The road without water",
+    opens: /there’s no water on the road/i,
+    real: "Around 1277 BC the second Ramesses was told about a land with a lot of gold in it. When the gold-washers went there, only half of them arrived, because the rest died of thirst on the road with their donkeys. Earlier pharaohs had dug for water there and found none. He had another well dug, and the stone says that the water came.",
+    made: "The young man, his father, and the donkey that pulls to the left.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 3, 286 and after",
+        u: "https://archive.org/details/ancientrecordsof03brea",
+      },
+    ],
+  },
+  {
+    id: "book-of-dreams",
+    part: "gods",
+    t: "The book of dreams",
+    opens: /The reader of dreams looked it up in her book/i,
+    real: "There’s a papyrus from about 1220 BC with a long list of dreams, and each is marked as good or bad. The word for bad is written in red. To look out of a window is good. To see your own bed on fire is bad.",
+    made: "The judge, his reader, and the sixty people on the steps.",
+    from: [
+      {
+        t: "British Museum, the Dream Book",
+        u: "https://artsandculture.google.com/asset/the-dream-book/MwFiHsBS2T_Qug?hl=en",
+      },
+    ],
+  },
+  {
+    id: "game-in-a-tomb",
+    part: "gods",
+    t: "A game against a dead man",
+    opens: /down in front of the senet board/i,
+    real: "In a story written down around 250 BC, a prince called Setne goes into a tomb at Memphis to take a magic book. The dead man who owns it says that they should play a board game for it. The dead man wins, three times.",
+    made: "The girl, the ring, and whoever it was that she played with.",
+    from: [
+      {
+        t: "Attalus, the story of Setne and the book of Thoth",
+        u: "https://www.attalus.org/egypt/setne.html",
+      },
+    ],
+  },
+  {
+    id: "i-was-here",
+    part: "people",
+    t: "“I was here”",
+    opens: /written on Djoser’s wall/i,
+    real: "Djoser’s monuments at Saqqara were already more than a thousand years old when people began to visit them for pleasure. Some of them wrote on the walls in ink that they’d come, and you can still read it there. One was a scribe who’d gone for a walk with his brother.",
+    made: "The young scribe, and the old woman with her broom.",
+    from: [
+      {
+        t: "Steven Snape, “The Complete Cities of Ancient Egypt”, on tourism",
+        u: "https://erenow.org/ancient/the-complete-cities-of-ancient-egypt/22.php",
+      },
+      {
+        t: "Atlas Obscura, the visitors’ writing at Saqqara",
+        u: "https://www.atlasobscura.com/places/south-pavilion-graffiti",
+      },
+    ],
+  },
+  {
+    id: "race-by-night",
+    part: "people",
+    t: "The race by night",
+    opens: /from Memphis to the Fayum and back/i,
+    real: "Around 685 BC the pharaoh Taharqa had soldiers who trained by running every day. He had a stone put up beside the road about their race from Memphis to the Fayum and back, which is about a hundred kilometres. They ran the first half in the dark, when it’s cooler, and got there at sunrise. He drove out in his chariot to watch, and ran a part of it with them, and the first ones home were given prizes.",
+    made: "The runners, the bets, and the boy who carries the water. In the game it can happen long before Taharqa.",
+    from: [
+      {
+        t: "Immortal Egypt, an article on Taharqa’s race",
+        u: "https://www.immortalegypt.co.uk/post/ancient-egypt-at-the-olympics",
+      },
+    ],
+  },
 ];
