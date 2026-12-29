@@ -2,6 +2,7 @@
 // only which roads there are and how far they have come, so a line can be moved.
 import { alongTrack, MINE_TRACK } from "./desert-spots.js";
 import { CITY_SPOTS, fromRiver, riverZ, stretchX } from "./geography.js";
+import { CANAL_LINES } from "./canal-lines.js";
 import { toMap } from "./great-city.js";
 
 const plan = (list) => list.map(([u, v]) => toMap(u, v)).map(({ x, z }) => [x, z]);
@@ -39,6 +40,7 @@ const LINES = {
     [17.6, 14],
     [17.85, 20],
   ]),
+  ...CANAL_LINES,
   // From behind the temple of Osiris at Abydos, out over the desert to the tombs of the first pharaohs.
   abydos: [
     [abydos.x - 2.6, riverZ(abydos.x) - fromRiver(6.4)],
@@ -60,7 +62,7 @@ function rounded(line) {
 }
 const lineOf = (id) => (id === "thebes" ? LINES[id] : rounded(rounded(LINES[id])));
 
-const APART = { mine: 0.95, libya: 1, coast: 1, kush: 1, thebes: 0.62, abydos: 0.86 };
+const APART = { arm: 0.5, edfu: 0.5, mine: 0.95, libya: 1, coast: 1, kush: 1, thebes: 0.62, abydos: 0.86 };
 // How big the sphinxes are, and how far each row is from the middle of the road.
 export const SPHINX_ROWS = {
   thebes: { apart: 0.42, size: 0.44, out: 0.24 },
@@ -80,7 +82,7 @@ export const sphinxPairs = (id) =>
   once(id + "pairs", () => alongTrack(lineOf(id), SPHINX_ROWS[id].apart).slice(1).map(withTurn));
 
 // Forts or wells beside it: how far along each stands, from 0 to 1.
-export const STOPS = { desert: [0.12, 0.62, 0.9], army: [0.3, 0.64, 0.97], sphinx: [] };
+export const STOPS = { desert: [0.12, 0.62, 0.9], army: [0.3, 0.64, 0.97], sphinx: [], canal: [] };
 export function roadAt(id, share) {
   const pieces = roadPieces(id);
   return pieces[Math.min(pieces.length - 1, Math.floor(share * pieces.length))];

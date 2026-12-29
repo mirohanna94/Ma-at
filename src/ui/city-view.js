@@ -13,7 +13,7 @@ import { cityPlans } from "../map/growing-cities.js";
 import { roadAt } from "../map/road-lines.js";
 import { viewGoal } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
-import { roadStore } from "../roads/roads.js";
+import { kindOf, roadStore } from "../roads/roads.js";
 import { state } from "../rules/state.js";
 
 const greatCity = grownCities[GREAT_CITY];
@@ -228,11 +228,14 @@ if (globalThis.maatTrying) {
     }
     Object.assign(road, { done, sand });
     showLand();
-    const { x, z } = roadAt(id, id === "thebes" ? 0.45 : 0.5);
-    const far = { thebes: 14, abydos: 20, mine: 22 }[id] ?? 34;
+    const { x, z } = roadAt(id, { thebes: 0.45, edfu: 0.75 }[id] ?? 0.5);
+    const far = { thebes: 14, abydos: 20, mine: 22, arm: 36, edfu: 24 }[id] ?? 34;
     Object.assign(viewGoal, {
       x,
-      z: Math.abs(z) > 14 ? z : z - riverZ(x) * 0.6,
+      z:
+        Math.abs(z) > 14 || kindOf(road) === "canal"
+          ? z + (kindOf(road) === "canal" ? 4 : 0)
+          : z - riverZ(x) * 0.6,
       d: far * (upright() ? 1.5 : 1),
       el: 0.75,
       az: z > riverZ(x) ? Math.PI : 0,

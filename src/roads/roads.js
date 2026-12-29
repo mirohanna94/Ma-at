@@ -1,5 +1,5 @@
-// The roads that a pharaoh has laid. Only a builders' guild can lay one, one at a time, and the desert takes back a road that
-// nobody looks after. This file knows which roads there are and what each is worth, and imports as little as it can, because the
+// The roads that a pharaoh has laid, and the canals, which are the same people's work. Only a builders' guild can lay one, one
+// at a time, and the desert takes back one that nobody looks after. This file knows which roads there are and what each is worth, and imports as little as it can, because the
 // mine, the border and the drawing all ask it. roads-season.js is what happens as a season ends, and scenes.js what people say.
 import { crewOfGuild, guildPower, guildsOf } from "../guilds/guilds.js";
 import { state } from "../rules/state.js";
@@ -9,9 +9,11 @@ import { state } from "../rules/state.js";
 export const ROAD_KINDS = {
   desert: { seasons: 4, each: { stone: 1, grain: 2 }, first: {} },
   army: { seasons: 6, each: { stone: 2, grain: 2 }, first: {} },
+  canal: { seasons: 5, each: { grain: 3 }, first: {} },
   sphinx: { seasons: 9, each: { stone: 2, grain: 1 }, first: { gold: 3 } },
 };
-// `foe` is who comes that way (src/invasion/enemies.js), and `city` whose god walks on it.
+// `long` is how much work it is, next to others of its kind. `cities` are the ones a canal brings water to
+// (src/canals/canals.js). `foe` is who comes that way (src/invasion/enemies.js), and `city` whose god walks on it.
 export const ROADS = {
   mine: { kind: "desert" },
   libya: { kind: "army", foe: "libya" },
@@ -19,6 +21,8 @@ export const ROADS = {
   coast: { kind: "army", foe: "coast" },
   thebes: { kind: "sphinx", city: 4 },
   abydos: { kind: "sphinx", city: 6 },
+  arm: { kind: "canal", long: 1.6 },
+  edfu: { kind: "canal" },
 };
 export const ROAD_IDS = Object.keys(ROADS);
 export const PAVED = 0.35; // of a sphinx road's work is the road itself, and the rest is the sphinxes
@@ -32,6 +36,9 @@ export const allRoads = look;
 export const roadOf = (id) => look().find((road) => road.id === id);
 export const kindOf = (road) => ROADS[road.id].kind;
 export const isFinished = (road) => road.done >= 1;
+// One job at a time: true while they're on a road or a canal.
+export const buildersAreLaying = () => !!roadBeingLaid() && paceOf(roadBeingLaid()) > 0;
+export const seasonsOf = ({ id }) => ROAD_KINDS[ROADS[id].kind].seasons * (ROADS[id].long ?? 1);
 export const roadBeingLaid = () => (state?.roads?.now ? roadOf(state.roads.now) : undefined);
 
 // How much good a road does, from 0 to 1. Sand takes it away.
@@ -68,7 +75,7 @@ export function paceOf(road) {
 // In seasons, if nothing changes, or null if nobody is working on it.
 export function seasonsToGo(road) {
   const pace = paceOf(road);
-  return pace ? Math.max(1, Math.ceil(((1 - road.done) * ROAD_KINDS[kindOf(road)].seasons) / pace)) : null;
+  return pace ? Math.max(1, Math.ceil(((1 - road.done) * seasonsOf(road)) / pace)) : null;
 }
 
 export const canLay = (id) =>

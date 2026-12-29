@@ -19,6 +19,7 @@ import { buildSphinx } from "./sphinx.js";
 import { buildStage } from "./stage.js";
 import { buildGrowingCities } from "./great-city.js";
 import { plantWateredLand } from "./watered-land.js";
+import { buildCanals } from "./canals.js";
 import { buildStreams, buildWater } from "./water.js";
 import { buildWorkplaces } from "./workplaces.js";
 import { buildBoats } from "../movement/boats.js";
@@ -34,6 +35,7 @@ export function buildWorld() {
   buildDesertEdge();
   buildFields();
   buildStreams();
+  buildCanals();
   buildChannels();
   plantPalmsAndReeds();
   plantWateredLand();

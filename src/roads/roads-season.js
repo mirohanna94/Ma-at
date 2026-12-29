@@ -20,6 +20,7 @@ import {
   roadBeingLaid,
   ROADS,
   roadStore,
+  seasonsOf,
 } from "./roads.js";
 import {
   askAboutRoads,
@@ -29,6 +30,9 @@ import {
   theyCarvedDogs,
   theyCarvedYourFace,
 } from "./scenes.js";
+import { citiesReached } from "../canals/canals.js";
+import { CITIES } from "../text/cities.js";
+import { CANAL_NOTES } from "../canals/text.js";
 import { ROAD_NOTES } from "./text.js";
 
 const QUIET_START = 5; // seasons before the master builder comes to court about roads
@@ -39,8 +43,9 @@ const LYING = 0.5;
 const FIRST_CARVED = 0.55; // of the work, before anybody carves something of their own
 
 const atHome = () => !(state.away && state.away.king);
+const notesOf = (road) => ({ ...ROAD_NOTES, ...(kindOf(road) === "canal" ? CANAL_NOTES : {}) });
 const tell = (road, name, kind, more) =>
-  note(fill(ROAD_NOTES[name], { ...roadFacts(road.id), ...more }), kind);
+  note(fill(notesOf(road)[name], { ...roadFacts(road.id), ...more }), kind);
 
 export function roadsPassSeason() {
   if (atHome() && !state.q.length) {
@@ -78,7 +83,7 @@ function workGoesOn() {
   if (!pace) {
     return;
   }
-  const { each, seasons } = ROAD_KINDS[kindOf(road)];
+  const { each } = ROAD_KINDS[kindOf(road)];
   const missing = Object.keys(each).find((thing) => state[thing] < each[thing]);
   if (missing) {
     tell(road, "short", "bad", { thing: missing });
@@ -88,7 +93,13 @@ function workGoesOn() {
     state[thing] = Math.round((state[thing] - each[thing]) * 10) / 10;
   }
   const before = road.done;
-  road.done = Math.min(1, road.done + pace / seasons);
+  road.done = Math.min(1, road.done + pace / seasonsOf(road));
+  if (kindOf(road) === "canal") {
+    for (const index of citiesReached(road.id, before, road.done)) {
+      tell(road, "reached", "good", { city: CITIES[index].n });
+      pleaseCity(index, 8);
+    }
+  }
   if (road.done > 0.995) {
     road.done = 1;
     road.finished = state.turn;

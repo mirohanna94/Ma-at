@@ -11,6 +11,7 @@ import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { DITCH_SPOTS, unevenness } from "../map/land-spots.js";
 import { fieldEdge } from "../map/river-shape.js";
+import { canalRuns } from "../art/canals.js";
 import { YARD_HALF_DEPTH, YARDS } from "../map/river-life-spots.js";
 import { landMemory } from "../rules/land.js";
 import { settlements } from "../rules/settlements.js";
@@ -315,7 +316,13 @@ const SEASON_WORK = {
 
 export function animateYards(time, busy, builtNear) {
   YARDS.forEach((yard, index) => {
-    if (!peopleShow(yard.x, 4) || yard.chance > busy || builtNear(yard) || !landIsFree(yard)) {
+    if (
+      !peopleShow(yard.x, 4) ||
+      yard.chance > busy ||
+      builtNear(yard) ||
+      !landIsFree(yard) ||
+      canalRuns(yard.x, yard.z, 1.8)
+    ) {
       return;
     }
     const now = workAt(yard.x);

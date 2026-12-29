@@ -8,15 +8,17 @@ export const ROAD_NAMES = {
   coast: "the soldiers’ road along the sea",
   thebes: "the road of the sphinxes at Thebes",
   abydos: "the road of the sphinxes at Abydos",
+  arm: "the old arm of the river",
+  edfu: "the canal behind Edfu",
 };
 
 // On the guilds' stone, under the builders.
 export const ROAD_STONE = {
-  title: "Roads",
+  title: "Roads and canals",
   about:
-    "Your builders can lay a road, one at a time. The Nile carries nearly everything, so a road is for the places where the river doesn’t go.",
-  ask: "Ask the master builder about a road",
-  laying: "They’re laying {road}. {time}",
+    "Your builders can lay a road or dig a canal, one at a time. A road goes where the river doesn’t, and a canal takes the river to land that has never been green.",
+  ask: "Ask the master builder about a road or a canal",
+  laying: "They’re working on {road}. {time}",
   waiting: "Nobody is working on {road}",
   time: {
     soon: "It should be finished this season",
@@ -29,13 +31,13 @@ export const ROAD_STONE = {
   finished: "{Road} is finished",
   sandy: "{Road} is finished, and sand is lying on parts of it",
   covered: "{Road} is under the sand",
-  needsBuilders: "Without a builders’ guild nobody can lay a road, or keep the sand off one.",
+  needsBuilders: "Without a builders’ guild nobody can lay a road or dig a canal, or keep them clear.",
 };
 
 export const TALK = {
   first:
     "When my grandfather was young, Pharaoh, there were still people at Memphis who knew how to lay a road, and he learned it from them. You clear the ground down to something hard, you set stones along both edges, and you dig a well wherever a donkey would lie down. I’ve got the people for it now. We could lay you one, if there’s somewhere that you’d like to go.",
-  open: "We can lay one at a time, Pharaoh, and I’d like it to be one that somebody walks on. Where is it for?",
+  open: "We can lay one at a time, Pharaoh, and it’s the same people who’d dig you a canal, so it’s one or the other. What do you need?",
   asks: [
     {
       t: "Why do we need roads, when we have the river?",
@@ -47,11 +49,12 @@ export const TALK = {
     },
   ],
   kinds: {
+    canal: "A canal, to turn dry land green.",
     desert: "A road with wells, to the gold mine.",
     army: "A road for the soldiers, to the border.",
     sphinx: "A road for a god, with sphinxes along it.",
   },
-  other: "Let me think about another road.",
+  other: "Let me think about something else.",
   ok: "Tell me where you could lay one.",
   none: "Not this year.",
   noneAnswer: "Then we’ll go on with what we’re doing, Pharaoh. The desert isn’t going anywhere.",

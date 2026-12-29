@@ -275,7 +275,10 @@ test("every road runs over dry land, and sphinxes stand beside the two that have
   for (const id of roads.ROAD_IDS) {
     assert.ok(roadPieces(id).length > 10, id);
     assert.ok(
-      roadPieces(id).every(({ x, z }) => isDry(x, z, 0.1)),
+      // A canal begins in the river, and one of them ends in the water that runs to the Fayum.
+      roadPieces(id)
+        .slice(...(roads.ROADS[id].kind === "canal" ? [3, -4] : [0]))
+        .every(({ x, z }) => isDry(x, z, 0.1)),
       id,
     );
   }

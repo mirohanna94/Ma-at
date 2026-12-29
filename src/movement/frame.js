@@ -1,4 +1,5 @@
 // One frame of the map. Each moving thing has its own function; this calls them in order.
+import { animateCanals } from "../art/canals.js";
 import { animateChannels } from "../art/channels.js";
 import { animateCities } from "../art/city-models.js";
 import { animateGrowingCities } from "../art/great-city.js";
@@ -34,6 +35,7 @@ export function drawFrame(seconds) {
   animateDropRing(seconds, time);
   animateDust(seconds);
   animateChannels(seconds);
+  animateCanals(seconds);
   animateCities(seconds, time);
   animateFarmers(time);
   animateTownsfolk(time);

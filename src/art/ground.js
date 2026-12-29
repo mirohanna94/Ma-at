@@ -7,6 +7,7 @@ import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { EAST_EDGE, fromRiver, GIZA_SHIFT, riverZ, WIDER } from "../map/geography.js";
 import { FLOOR_HEIGHT } from "../map/city-plan.js";
+import { besideCanal, canalBed } from "../map/canal-lines.js";
 import { levelGround } from "../map/growing-cities.js";
 import { easternHills, qattaraDrop, thebanHill, westernSand } from "../map/heights.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
@@ -66,7 +67,8 @@ export function groundHeight(x, z) {
     y = Math.min(y, (inFayumLake(x, z) - 1) * 0.9);
   }
   y = Math.min(y, canaanLakes(x, z));
-  y = lerp(y, FLOOR_HEIGHT, levelGround(x, z));
+  y = lerp(y, 0.06, besideCanal(x, z)); // so that water could run there one day
+  y = lerp(y, FLOOR_HEIGHT, levelGround(x, z) * (1 - canalBed(x, z)));
   if (x < coast) {
     y = Math.min(y, -0.02 - (coast - x) * 0.14);
   }

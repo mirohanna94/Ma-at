@@ -23,10 +23,13 @@ import {
   ROAD_KINDS,
   roadOf,
   ROADS,
+  seasonsOf,
   seasonsToGo,
   stopLaying,
   takeOldSphinxes,
 } from "./roads.js";
+import { wateredBy } from "../canals/canals.js";
+import { CANAL_NOTES, CANAL_PLANS, CANAL_SCENES } from "../canals/text.js";
 import { PLANS, ROAD_NAMES, ROAD_NOTES, SCENES, TALK } from "./text.js";
 
 export const capital = (text) => text[0].toUpperCase() + text.slice(1);
@@ -51,6 +54,8 @@ export const buildersFeel = (change) => {
 };
 
 // ---- Where to? ----
+
+const planFor = (id) => CANAL_PLANS[id] ?? PLANS[id];
 
 export function askAboutRoads(first) {
   const guild = buildersGuild();
@@ -81,18 +86,25 @@ export function askAboutRoads(first) {
       ),
     );
   const whereTo = (kind) =>
-    says(who, "calm", PLANS[kind === "army" ? "border" : "sphinx"].text, [
-      ...open(kind).map((id) => ({ t: PLANS[id].pick + ".", f: () => planOf(id) })),
-      other,
-    ]);
+    says(
+      who,
+      "calm",
+      (kind === "canal" ? CANAL_PLANS.where : PLANS[kind === "army" ? "border" : "sphinx"]).text,
+      [...open(kind).map((id) => ({ t: planFor(id).pick + ".", f: () => planOf(id) })), other],
+    );
   const planOf = (id) => {
     const { kind } = ROADS[id];
-    const words = kind === "desert" ? PLANS.mine : PLANS[kind === "army" ? "army" : "sphinxes"];
+    const words =
+      kind === "canal"
+        ? CANAL_PLANS.dig
+        : kind === "desert"
+          ? PLANS.mine
+          : PLANS[kind === "army" ? "army" : "sphinxes"];
     return withQuestions(
       says(
         who,
         "calm",
-        PLANS[id].text,
+        planFor(id).text,
         [
           {
             t: words.begin,
@@ -146,7 +158,7 @@ export function costOf(id) {
   const { first, each } = ROAD_KINDS[ROADS[id].kind];
   const road = roadOf(id) || { id, done: 0 };
   const things = Object.entries(first);
-  const months = (seasonsToGo(road) ?? ROAD_KINDS[ROADS[id].kind].seasons) * 4;
+  const months = (seasonsToGo(road) ?? Math.ceil(seasonsOf(road))) * 4;
   return fill(TALK.cost, {
     first: things.length && !roadOf(id) ? fill(TALK.firstCost, { things: inWords(things) }) : "",
     each: inWords(Object.entries(each)),
@@ -156,7 +168,7 @@ export function costOf(id) {
 
 export function begin(id) {
   if (layRoad(id)) {
-    note(fill(ROAD_NOTES.begun, roadFacts(id)), "good");
+    note(fill((ROADS[id].kind === "canal" ? CANAL_NOTES : ROAD_NOTES).begun, roadFacts(id)), "good");
   }
 }
 
@@ -256,6 +268,11 @@ const DONE = {
     doDeed("You laid a road for the soldiers, with forts on it", { soldiers: 2 });
     shiftLoyalty("army", 9);
   },
+  canal: (road) => {
+    doDeed("You dug a canal, and dry land turned green", { bread: 2, wealth: 1 });
+    wateredBy(road.id).forEach((index) => pleaseCity(index, 6));
+    cheerEveryone(2);
+  },
   sphinx: (road) => {
     doDeed("You gave the god a road with sphinxes along it", { gods: 2 });
     shiftLoyalty("priests", 10);
@@ -270,6 +287,14 @@ const FEELS = {
   toll: () => {
     bringGold(2);
     shiftLoyalty("army", -3);
+  },
+  field: () => doDeed("You gave a field to a herder who had lost his grazing", { justice: 1, bread: 1 }),
+  stubble: () => doDeed("You let the herds into the fields after the harvest", { mercy: 1 }),
+  away: () => doDeed("You sent the herders away from the green land", { mercy: -1, justice: -1 }),
+  thanks: () => buildersFeel(6),
+  tax: () => {
+    bringGold(1);
+    doDeed("You taxed the new fields in their first year", { wealth: 1, mercy: -1 });
   },
   walk: () => {
     buildersFeel(8);
@@ -323,7 +348,10 @@ export function roadIsFinished(road) {
   const kind = kindOf(road);
   DONE[kind](road);
   comeBackLater("road-has-a-price", [3, 6], { road: road.id });
-  return reaction(SCENES.finished[kind === "desert" ? "mine" : kind], "pleased");
+  return reaction(
+    kind === "canal" ? CANAL_SCENES.finished : SCENES.finished[kind === "desert" ? "mine" : kind],
+    "pleased",
+  );
 }
 
 // ---- Somebody new finds it half done ----
@@ -388,7 +416,8 @@ onLater({
       return null;
     }
     const kind = kindOf(road);
-    return reaction(SCENES.against[kind === "desert" ? "mine" : kind], "hurt", (effect) => {
+    const words = kind === "canal" ? CANAL_SCENES.against : SCENES.against[kind === "desert" ? "mine" : kind];
+    return reaction(words, "hurt", (effect) => {
       if (effect in AFTER) {
         comeBackLater("road-again", [4, 9], { effect });
       }

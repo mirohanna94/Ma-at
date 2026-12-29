@@ -9,7 +9,7 @@ const LITTLE = { thebes: 0.58, abydos: 0.85 }; // how wide the road is, next to 
 
 export function markRoads(mark) {
   for (const road of allRoads()) {
-    if (ROAD_LINES[road.id]) {
+    if (ROAD_LINES[road.id] && kindOf(road) !== "canal") {
       markRoad(mark, road);
     }
   }

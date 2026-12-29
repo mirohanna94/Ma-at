@@ -62,6 +62,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Egypt showcase](egypt-showcase/)                  | A giant temple, a crowded city and desert places at true size, a flight for each season, and Thebes as its own menu                | Yes to the look, and "put it all in" for Thebes, which is in the game. The desert places and the flights are still a draft. The other cities are paused |
 | [Cities on the Nile](cities-on-the-nile/)          | All nine cities big and dense on the banks, and the same city on the map and up close                                              | Asked for. Six drawings. A growing Thebes is being built in a copy                                                                                      |
 | [Roads](roads/)                                    | A builders' guild lays roads through the desert, for soldiers, and for a god with sphinxes along it                                | Asked for. Built on a branch, waiting for a verdict                                                                                                     |
+| [Canals](canals/)                                  | A builders' guild digs canals that turn a dry city's land green, and mud fills them if nobody clears them                          | Asked for. Built on a branch, waiting for a verdict                                                                                                     |
 
 ## Decided for the whole game
 

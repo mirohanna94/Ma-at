@@ -4,6 +4,7 @@ import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
+import { canalRuns } from "./canals.js";
 import { cityCovers } from "./great-city.js";
 import { dogShape } from "./animal-models.js";
 import { GUILD_MODELS } from "./guild-models.js";
@@ -466,7 +467,7 @@ export function finishThings() {
 
 // Size is one number, or how long, how high and how wide.
 export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0) {
-  if (cityCovers(x, z)) {
+  if (cityCovers(x, z) || canalRuns(x, z, 0.25)) {
     return; // the city has been built over the place
   }
   if (pools[name].count === pools[name].room) {

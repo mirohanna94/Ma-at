@@ -4,6 +4,7 @@
 import { berth, clearBerths, hullSize } from "../movement/river-traffic.js";
 import { WOODS, woodSpot } from "../map/wood-spots.js";
 import { cityModels } from "./city-models.js";
+import { canalRuns, markCanals } from "./canals.js";
 import { cityCovers } from "./great-city.js";
 import { groundHeight } from "./ground.js";
 import { markWoods } from "./acacia-marks.js";
@@ -44,6 +45,9 @@ const MOST_BINS = 15;
 let marks = [];
 
 function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
+  if (canalRuns(x, z, /acacia/i.test(kind) ? 1.4 : 0.6) && !/^(canal|city)/.test(name)) {
+    return;
+  }
   if (cityCovers(x, z, 0.03) && !/^city\d/.test(name)) {
     return;
   }
@@ -722,6 +726,7 @@ export function landMarks() {
   clearBerths("land ");
   markFarms(land);
   markDitches(land);
+  markCanals(mark);
   markCities(land);
   markEnemyStones();
   markMemphisYard();
