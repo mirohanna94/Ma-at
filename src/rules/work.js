@@ -1,5 +1,6 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
 import { stoneComing } from "./stone-boats.js";
+import { soldiersEat } from "../army/companies.js";
 import { floodWithCanalMen } from "../guilds/benefits.js";
 import { clamp } from "../lib/maths.js";
 import {
@@ -181,7 +182,8 @@ export function grainEaten() {
       crewsEat() +
       Math.max(0, hardWork) * share +
       (state.away ? state.away.n * 2 : 0) +
-      (state.at.ovens || 0) * 2,
+      (state.at.ovens || 0) * 2 +
+      soldiersEat(),
   );
 }
 

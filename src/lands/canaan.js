@@ -1,5 +1,6 @@
 // Canaan, the coast to the north-east: walled towns that each have a king, and Byblos, which sells the cedar. Its prince
 // trades hard, its Lady is a goddess whom Egypt calls Hathor, and a governor at Gaza can hold it for the pharaoh.
+import { stoneOnVisit } from "../events/enemy-stone.js";
 import { ENEMIES } from "../invasion/enemies.js";
 import { CANAAN_TOWNS } from "../map/foreign-lands.js";
 import { note, queueScene, shiftLoyalty } from "../rules/chronicle.js";
@@ -318,6 +319,7 @@ export function visitCanaan() {
       : { t: "Dine with the prince.", go: withThePrince },
     { t: "Go up to the house of the Lady of Byblos.", go: atTheTemple },
     { t: "Walk through the shipyard.", go: atTheShipyard },
+    ...stoneOnVisit("coast"),
   ];
   return {
     who: guide(),

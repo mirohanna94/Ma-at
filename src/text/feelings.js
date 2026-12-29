@@ -180,8 +180,8 @@ export const PLACES_ON_SCALE = [
 // What the spy says about someone he has followed.
 export const SPY_FINDINGS = {
   hides:
-    "There’s anger there that you won’t see when you’re in the room, because it’s put away before you come in. I had to wait outside a window for four nights to hear it.",
-  cold: "I heard nothing behind your back that you wouldn’t hear to your face, Pharaoh, and it isn’t friendly. I’d take somebody with you when you go to talk.",
-  even: "I followed for a week and I found nothing hidden, neither a grudge nor any great love for you.",
-  warm: "That one is truly yours, Pharaoh. I didn’t believe it at first, so I had a friend say something against you in the beer house, and there was very nearly a fight.",
+    "There’s anger there that you won’t see when you’re in the room, because it’s put away before you come in. My man had to wait outside a window for four nights to hear it.",
+  cold: "We heard nothing behind your back that you wouldn’t hear to your face, Pharaoh, and it isn’t friendly. I’d take somebody with you when you go to talk.",
+  even: "I had somebody follow for a week, and there was nothing hidden, neither a grudge nor any great love for you.",
+  warm: "That one is truly yours, Pharaoh. I didn’t believe it at first, so I paid a man to say something against you in the beer house, and there was very nearly a fight.",
 };

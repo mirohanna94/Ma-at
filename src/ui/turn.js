@@ -165,7 +165,8 @@ export function setUpTurnButtons() {
     setTimeout(
       () => {
         passSeason();
-        const abroad = state.port != null;
+        const { port } = state;
+        const abroad = port != null;
         state.port = null;
         if (!(state.away && state.away.king)) {
           crewsCarryOn();
@@ -185,7 +186,7 @@ export function setUpTurnButtons() {
         // The pharaoh comes home from a city before anything happens at the palace.
         if (sailing) {
           // Now and then something happens on the boat first.
-          const story = storyOnTheRiver();
+          const story = storyOnTheRiver(port);
           const setOff = () => sailHome(() => lookAtLand().then(runQueue));
           if (story) {
             showDialog(story).then(setOff);

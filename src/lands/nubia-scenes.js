@@ -1,5 +1,6 @@
 // Everybody who speaks about Nubia or in it: the envoy, the king in Napata, the priest of the mountain, the woman at the
 // quay, and the Egyptian whom the pharaoh sends to rule it.
+import { stoneOnVisit } from "../events/enemy-stone.js";
 import { ENEMIES } from "../invasion/enemies.js";
 import { draw, stranger } from "../matters/tools.js";
 import { note, queueScene, shiftLoyalty } from "../rules/chronicle.js";
@@ -332,6 +333,7 @@ export function visitNapata() {
       : { t: "Sit down with the king.", go: withTheKing },
     { t: "Go up to the house of Amun, under the mountain.", go: atTheTemple },
     { t: "Walk along the quay, where the traders are.", go: atTheQuay },
+    ...stoneOnVisit("kush"),
   ];
   const welcome = land.under
     ? `The river narrows above the last rapids, Pharaoh, and then the mountain stands up out of the sand by itself, as flat on top as a table. ${land.under.gov.n} has had the quay swept for you. The round houses with the straw roofs belong to the people of the country, and the square ones are ours.`

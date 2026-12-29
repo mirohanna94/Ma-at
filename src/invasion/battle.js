@@ -8,6 +8,7 @@ import { catchIllness } from "../rules/doctor.js";
 import { FACTIONS } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater } from "../rules/later.js";
+import { putUpMemorial } from "../rules/memorials.js";
 import { cheerEveryone } from "../rules/moods.js";
 import { state } from "../rules/state.js";
 import { clamp } from "../lib/maths.js";
@@ -15,6 +16,7 @@ import { CITIES } from "../text/cities.js";
 import { ARRIVAL, AT_THE_WALL, BATTLE, LAST_CHOICE, LOST, PRICE, PRISONER, WON } from "./battle-text.js";
 import {
   deathsText,
+  defenders,
   fill,
   loseFighters,
   march,
@@ -118,19 +120,22 @@ function fight(self) {
   }
   callBattle({
     me: ourStrength(),
+    companies: defenders(),
+    defend: true,
     foe: march().n,
     see: march().counted,
     self,
     place: CITIES[city].n,
     text: fill((self ? BATTLE.self : BATTLE.sent) + (opened ? BATTLE.opened : "")),
-    done: (won) => (won ? enemyBeaten(self) : cityLost(self, opened)),
+    done: (won, fallen) => (won ? enemyBeaten(self, fallen) : cityLost(self, opened, fallen)),
   });
   return null;
 }
 
-function enemyBeaten(self) {
+function enemyBeaten(self, fallen) {
   const { plan, why } = march();
-  const dead = loseFighters(someDead(10, 50));
+  const dead = loseFighters(someDead(10, 50)) + fallen;
+  putUpMemorial(march().city, dead);
   const loot = plan === "open" ? 3 : 0;
   state.gold += loot;
   addBond(cityOfMarch(), 10);
@@ -232,8 +237,8 @@ function chiefOnHisKnees(self) {
   });
 }
 
-function cityLost(self, opened) {
-  const dead = loseFighters(someDead(40, 120));
+function cityLost(self, opened, fallen) {
+  const dead = loseFighters(someDead(40, 120)) + fallen;
   shiftLoyalty("army", -8);
   if (self) {
     state.king.left -= 2;

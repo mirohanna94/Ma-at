@@ -10,7 +10,9 @@ import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
 import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
+import { ENEMY_STONE_SPOTS } from "../map/foreign-lands.js";
 import { fromRiver, riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
+import { memorialSpot } from "../map/memorial-spots.js";
 import {
   alongTrack,
   COPPER_DEPOT,
@@ -29,13 +31,18 @@ import { toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
+import { stonesOnTheMap } from "../rules/enemy-stones.js";
+import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { memphisTown } from "../rules/towns.js";
 
 const GRAIN_IN_BIN = 10;
 const MOST_BINS = 15;
+const MANY_DEAD = 100; // on one memorial
 
 let marks = [];
+// Everything that stands on the land since it was last worked out.
+export const standingMarks = () => marks;
 
 function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
   marks.push({ name, kind, x, z, size, turn, lift });
@@ -237,6 +244,7 @@ const STATUE_SIZE = {
   lionGoddess: 1.35,
   scribeStatue: 1.4,
   victoryStela: 1.3,
+  enemyStone: 1.3,
 };
 
 // What a city has put up for itself outside its walls. Gives back what houses have to make way for.
@@ -258,8 +266,8 @@ function markCityWorks(name, lots, memory, city) {
       mark(name + "fire", "towerFire", x, z);
     }
     const room = list === "buildings" ? [LOT_WIDTH + 0.28, LOT_DEPTH + 0.28] : [0.5, 0.55];
-    // Nobody builds a house in front of the pharaoh's victory, so that the picture can be seen.
-    const inFront = kind === "victoryStela" ? 1.45 : room[1];
+    // Nobody builds a house in front of a stela, so that the picture can be seen.
+    const inFront = kind === "victoryStela" || kind === "enemyStone" ? 1.45 : room[1];
     taken.push((spot) => Math.abs(spot.x - x) < room[0] && spot.z - z > -room[1] && spot.z - z < inFront);
   }
   lots.wall.slice(0, memory.wall ?? 0).forEach((piece, i) => {
@@ -283,6 +291,12 @@ function markCities(land) {
     const size = Math.round(memory.size);
     const most = Math.round(memory.most);
     const taken = markCityWorks(name, cityLots(index, city.at), memory, city);
+    // The families leave room to stand in front of their stone.
+    const stones = memorials().filter((one) => one.city === index && one.at === city.at);
+    const stone = stones.length && memorialSpot(index, city.at);
+    if (stone) {
+      taken.push(({ x, z }) => Math.abs(x - stone.x) < 0.95 && z > stone.z - 0.65 && z < stone.z + 1.5);
+    }
     const open = spots.filter((spot) => !taken.some((spaces) => spaces(spot)));
     open.slice(0, Math.max(size, most)).forEach((spot) => {
       const { x, z, chance } = spot;
@@ -689,6 +703,25 @@ function markStores() {
   }
 }
 
+// The stones for the men who died in a war. They stay when the city is gone.
+function markMemorials() {
+  for (const { city, at, men } of memorials()) {
+    const spot = memorialSpot(city, at);
+    if (spot) {
+      const kind = men >= MANY_DEAD ? "memorialStoneTall" : "memorialStone";
+      mark("memorial" + city + (at ?? ""), kind, spot.x, spot.z, men >= MANY_DEAD ? 0.95 : 1.15);
+    }
+  }
+}
+
+// The stones that enemies have put up in their own countries, once the pharaoh has heard of them.
+function markEnemyStones() {
+  for (const { id, foe } of stonesOnTheMap()) {
+    const { x, z } = ENEMY_STONE_SPOTS[foe];
+    mark("enemyStone" + id, "enemyStone", x, z, 1.5);
+  }
+}
+
 export function landMarks() {
   const land = landMemory();
   marks = [];
@@ -696,6 +729,8 @@ export function landMarks() {
   markFarms(land);
   markDitches(land);
   markCities(land);
+  markEnemyStones();
+  markMemorials();
   markMemphisYard();
   markSettlements(mark);
   markQuarry();
