@@ -21,6 +21,7 @@ WORK, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 b = dict(np.load(WORK / "man/body.npz"))
 BONES = [str(e) for e in b["bones"]]
 J = b["joints"]
+ARMS = {"man": 0.5, "woman": 0.28, "child": 0.22}  # how much thicker than MakeHuman's they are
 SKIN, CLOTH, FIXED, HAIR, EYE, LEATHER = 0, 1, 2, 3, 4, 5
 COLLAR = 6  # rows of beads in several colours
 
@@ -41,6 +42,24 @@ class Mesh:
 
     def done(self):
         return [np.concatenate(e) for e in (self.p, self.n, self.u, self.w, self.c, self.o, self.f)]
+
+
+def stronger_arms(body, much):
+    """Thicker shoulders, upper arms and forearms, thickest in the middle of a muscle. Elbows, wrists and hands stay as they were.
+    `much` is how much further out the skin of the upper arm lies: 0.5 is half as thick again."""
+    joints = body["joints"]
+    along = [0, 0.18, 0.5, 0.82, 1], [0, 0.22, 0.6, 1]
+    thicker = [0.45, 0.8, 1, 0.45, 0.3], [0.3, 0.85, 0.4, 0]
+    p, w = body["body_p"], body["body_w"]
+    out = np.zeros_like(p)
+    for shoulder in (BONES.index("arml"), BONES.index("armr")):
+        for bone, at, how in zip((shoulder, shoulder + 1), along, thicker):
+            start, way = joints[bone], joints[bone + 1] - joints[bone]
+            t = (p - start) @ way / (way @ way)
+            aside = p - start - t[:, None] * way
+            out += aside * (np.interp(t, at, how) * w[:, bone])[:, None] * much
+    body["body_p"] = p + out
+    return body
 
 
 def only(name, keep, puff=0.0):
@@ -622,6 +641,7 @@ HAIRS, SMALL = (1100, 400, 160, 70), (700, 220, 90, 40)
 BELT = (0.70, 0.62, 0.47)
 
 # ---- men
+b = stronger_arms(b, ARMS["man"])
 measure("man")
 under = J[2][1] + 0.285  # under the arms
 pack("man", bare(), (6500, 1900, 700, 230))
@@ -649,7 +669,7 @@ grown = b["crown"][1]
 
 
 def stretched(name):
-    body = dict(np.load(WORK / name / "body.npz"))
+    body = stronger_arms(dict(np.load(WORK / name / "body.npz")), ARMS[name])
     taller = grown / body["crown"][1]
     for k in body:
         if k in ("joints", "toes", "crown", "eye", "gripatL", "gripatR") or k.endswith(("_p", "_o")):

@@ -48,8 +48,12 @@ slowed four times). Never tried on a real phone. The page grows from 6.7 to 7.6 
 
 **Where it comes from:** bodies from MakeHuman (CC0), through the Python package `anny`. "The data used in this project was
 obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." No AI art.
-`make-people/` makes the files in `src/assets/people/`: `body.py` (once for `man`, once for `child`), then `pack.py`, and
+`make-people/` makes the files in `src/assets/people/`: `body.py` (once each for `man`, `woman` and `child`), then `pack.py`, and
 `moves.py` for the movement. Each says how to run it.
+
+**Thicker arms (2026-12-29, not in the live game yet):** the author found the arms too thin, above all when they are folded. `ARMS` in
+`pack.py` says how much thicker each body's are: half as thick again in the middle of a man's muscles, less for women and
+children. Elbows, wrists and hands stay as they were, so whatever people hold still fits.
 
 ## Work that leaves its mark (in the live game since 2026-12-29)
 
