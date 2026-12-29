@@ -1,4 +1,7 @@
 // Raids, marching out, and the army coming home.
+import { companiesAbroad, companiesComeHome, companiesMarch } from "../army/army-season.js";
+import { companiesAt, feelingOf, menIn, THEBES } from "../army/companies.js";
+import { comparedInWords, sizeInWords } from "../army/words.js";
 import { landIsTaken, WARS } from "../lands/all-lands.js";
 import { comeBackLater } from "./later.js";
 import { rememberWrong } from "../invasion/enemies.js";
@@ -54,16 +57,14 @@ export function warCouncil() {
     mood: "pleased",
     text:
       (WARS[state.conquest]?.council ?? "There’s gold in Kush, Pharaoh, and there isn’t a wall around it.") +
-      " With the men that we have in the barracks, I’d call us a " +
-      strength +
-      " out of five." +
+      " With the men that we have, I’d call us " +
+      sizeInWords(strength) +
+      "." +
       commanderOnWeapons() +
       " " +
       (state.foeSeen
-        ? "Senu sent somebody to count them, and they’re a " + foe + "."
-        : "I’d say that they’re a " +
-          foe +
-          ", but that’s my own guess, because nobody has been there to count them.") +
+        ? "Senu sent somebody to count them. " + comparedInWords(strength, foe)
+        : "Nobody has been there to count them, so this is my own guess. " + comparedInWords(strength, foe)) +
       " If we go, will you lead them yourself, or shall I?",
     asks: [howSureIsHe()],
     opts: [
@@ -116,6 +117,7 @@ function marchOut(kingLeads, regent) {
     see: state.foeSeen,
     take: state.conquest || undefined,
   };
+  companiesMarch();
   state.conquest = null;
   state.levy = null;
   state.at.barracks = 0;
@@ -288,13 +290,14 @@ export function battleOfKush() {
     foe: clamp(away.foe + (away.take ? 1 : 0), 1, 5),
     see: away.see,
     self: king,
+    companies: companiesAbroad(),
     place: WARS[away.take]?.place ?? "Kush",
     text: king
       ? (WARS[away.take]?.meet ??
         "That’s their camp, Pharaoh, on the other side of the wadi. They’ve seen us, and they’ve put their fires out, so I don’t think that they mean to wait until morning.")
       : (WARS[away.take]?.runner ??
         "A runner has come from Kush, Pharaoh. The two armies have met at the wadi, and Yuput has sent him to ask what you want done."),
-    done: (won) => armyReturns(away, won),
+    done: (won, fallen) => armyReturns(away, won, fallen),
   });
 }
 
@@ -332,19 +335,24 @@ function townsAfterWar(sent, won) {
   ];
 }
 
-function armyReturns(army, won) {
+// `fallen` are the dead of the companies. The crews from the barracks have theirs counted here.
+function armyReturns(army, won, fallen) {
   const king = army.king;
   const from = WARS[army.take]?.place ?? "Kush";
   state.away = null;
+  companiesComeHome();
   state.foeAt = -9;
   const sent = crewsOf(MARCHING).map((crew) => ({ crew, men: crew.men }));
   sent.forEach(({ crew }) => (crew.place = "barracks"));
   state.at.barracks = Math.min(8, army.n);
   fitWorkers();
-  const dead = peopleDie(won ? someDead(10, 60) : someDead(50, Math.max(150, army.n * 50)), "barracks");
+  const ofCrews = army.n
+    ? peopleDie(won ? someDead(10, 60) : someDead(50, Math.max(150, army.n * 50)), "barracks")
+    : 0;
+  const dead = ofCrews + fallen;
   const towns = townsAfterWar(sent, won);
   if (army.levy) {
-    crewComesHome(army.levy, 1 - Math.min(1, dead / (army.n * 100)));
+    crewComesHome(army.levy, 1 - Math.min(1, ofCrews / (army.n * 100)));
   }
   if (king) {
     state.barge = 1;
@@ -452,6 +460,14 @@ function armyReturns(army, won) {
   }
 }
 
+// The companies at Thebes come running for a pharaoh whom they know. If it's their own commander who has come for you, then
+// it depends on which of you they'd rather follow.
+function companiesAtTheDoor(faction) {
+  const list = companiesAt(THEBES);
+  const { you, his } = feelingOf(list);
+  return (menIn(list) / 100) * (faction === "army" ? (you - his) / 8 : 3 + (you - 40) / 10);
+}
+
 export function palaceAttack(faction) {
   const faction2 = state.fac[faction];
   const theirs = plottersOnTheNight(faction);
@@ -461,6 +477,7 @@ export function palaceAttack(faction) {
     (faction === "army" ? -14 : (state.fac.army.L - 40) * 0.35) +
     (faction2.exposed ? 22 : 0) +
     helpAtTheDoor() +
+    companiesAtTheDoor(faction) +
     theirs.guard +
     random() * 34;
   const sticks = guard > 62 ? 5 : guard > 46 ? 4 : guard > 32 ? 3 : guard > 18 ? 2 : 1;

@@ -31,9 +31,9 @@ export const WHAT_WAS_SEEN = {
 export const HOW_MANY = {
   t: "How many of them are there?",
   counted:
-    "He counted their fires on two nights and got the same number both times, so I’d trust it. If our army on its best day were a five, Pharaoh, then I’d call them a {n}.",
+    "He counted their fires on two nights and got the same number both times, so I’d trust it. I’d call them {n}, Pharaoh.",
   guessed:
-    "The captain told me to say that they’re a {guess} out of five, my lord. But he counted them through the dust, and he’d been awake for three nights when he did it, so I’d be easier in my mind if somebody counted them again.",
+    "The captain told me to say that they’re {guess}, my lord. But he counted them through the dust, and he’d been awake for three nights when he did it, so I’d be easier in my mind if somebody counted them again.",
 };
 
 export const FIRST_ORDERS = {
@@ -60,7 +60,7 @@ export const FIRST_ORDERS = {
 
 export const COUNCIL = {
   ready:
-    "So {foe} are coming to {city}, Pharaoh. If it were today, I’d call us a {us} out of five, and that’s with everybody whom I have in the barracks. Give me more men this season and I’ll give you a better number. What I need from you now is where you want us to stand. We can go out and meet them on open ground, or we can wait for them behind the wall.",
+    "So {foe} are coming to {city}, Pharaoh. If it were today, I’d call us {us}, and that’s with everybody whom I could bring. Give me more men this season and I’ll give you a better answer. What I need from you now is where you want us to stand. We can go out and meet them on open ground, or we can wait for them behind the wall.",
   empty:
     "So {foe} are coming to {city}, Pharaoh, and I have to tell you that there’s nobody in the barracks except for the cook and me. I can’t drill men whom I haven’t got. If you put people there this season, then I can make something of them before it begins. And I need to know where you’ll want them to stand, because we can meet the enemy on open ground, or we can wait for them behind the wall.",
   inside: {

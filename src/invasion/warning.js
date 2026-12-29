@@ -1,4 +1,6 @@
 // An enemy has been seen: what is known about them, the commander's council, and who else has to be told.
+import { hundredsToMarch } from "../army/companies.js";
+import { sizeInWords } from "../army/words.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { doDeed } from "../rules/feelings.js";
 import { newGuest } from "../rules/later.js";
@@ -34,7 +36,9 @@ export function warnPharaoh() {
       asks: [
         asked(WHO_ARE_THEY, WHO_ARE_THEY[foe]),
         asked(WHAT_WAS_SEEN, WHAT_WAS_SEEN[why]),
-        asked(HOW_MANY, counted ? HOW_MANY.counted : HOW_MANY.guessed, { more: { guess } }),
+        asked(HOW_MANY, counted ? HOW_MANY.counted : HOW_MANY.guessed, {
+          more: { guess: sizeInWords(guess) },
+        }),
       ],
       opts: [
         order(
@@ -59,8 +63,7 @@ export function holdCouncil() {
   };
   const cousins = march().foe === "libya" && !state.court.general;
   queueMarch(
-    speak("general", "calm", state.at.barracks ? COUNCIL.ready : COUNCIL.empty, {
-      more: { us: ourStrength() },
+    speak("general", "calm", hundredsToMarch() ? COUNCIL.ready : COUNCIL.empty, {
       asks: [
         ...(cousins ? [asked(COUNCIL.cousins, byNature(general, COUNCIL.cousins))] : []),
         asked(COUNCIL.choose, byNature(general, COUNCIL.choose)),

@@ -1,4 +1,8 @@
 // What happens when you call an official or a child in to talk.
+import { liveWithSoldiers, monthWithSoldiers } from "../army/camp.js";
+import { hundredsToMarch } from "../army/companies.js";
+import { sizeInWords } from "../army/words.js";
+import { ARMY_STONE } from "../army/text.js";
 import { canConquerNubia } from "../lands/nubia.js";
 import { seenByPrince } from "./as-a-child.js";
 import { ask, enough } from "./asking.js";
@@ -259,11 +263,11 @@ export function visit(who) {
   if (who === "general") {
     answer.opts = [
       ...takeBackOption(),
-      ...(state.at.barracks >= 2 && !state.away && !marching() && heldCity() < 0
+      ...(hundredsToMarch() >= 2 && !state.away && !marching() && heldCity() < 0
         ? [
             {
               t: "I want the gold of Kush.",
-              sub: state.at.barracks + " hundred men in the barracks",
+              sub: hundredsToMarch() + " hundred men ready to march",
               f: () => planWar(),
             },
             ...(canConquerNubia()
@@ -280,6 +284,7 @@ export function visit(who) {
               : []),
           ]
         : []),
+      ...(monthWithSoldiers() ? [{ t: ARMY_STONE.camp, sub: ARMY_STONE.campSub, f: liveWithSoldiers }] : []),
       {
         t: "I’ll train with the men this season.",
         sub: "All your time this season",
@@ -841,15 +846,15 @@ export function visit(who) {
                   ? {
                       mood: "calm",
                       text:
-                        "I’d say that they were about a " +
-                        clamp(state.foe + pick([-1, 1]), 1, 5) +
+                        "I’d say that they had " +
+                        sizeInWords(state.foe + pick([-1, 1])) +
                         ", Pharaoh. I’d like to be surer of it than I am, because the man whom I sent didn’t get as close as I’d asked him to, and he didn’t want to talk about why.",
                     }
                   : {
                       mood: "calm",
                       text:
-                        "They’re a " +
-                        state.foe +
+                        "They have " +
+                        sizeInWords(state.foe) +
                         ", Pharaoh, and I’m sure of it, because my man has been taken on there as a cook, and he knows how many bowls he fills. If it should come to a fight, then he’ll hear what they mean to do at breakfast, and you’ll know of it before they’ve done it.",
                     };
               },

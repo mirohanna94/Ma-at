@@ -1,4 +1,6 @@
 // A city that the enemy holds: what they break, how it goes on without you, and three ways to get it back.
+import { hundredsToMarch } from "../army/companies.js";
+import { sizeInWords } from "../army/words.js";
 import { armyStrength, callBattle } from "../rules/battle.js";
 import { newNoble } from "../rules/characters.js";
 import { addBond, addFolk, addTrust } from "../rules/cities.js";
@@ -268,17 +270,17 @@ const oursNow = () => clamp(armyStrength() + (state.cities[heldCity()].you >= 45
 
 // What the pharaoh can say to the commander while a city is held. One try a season.
 export function takeBackOption() {
-  if (heldCity() < 0 || state.at.barracks < 2 || state.away || march().tried === state.turn) {
+  if (heldCity() < 0 || hundredsToMarch() < 2 || state.away || march().tried === state.turn) {
     return [];
   }
   return [
     {
       t: fill(TAKE_BACK.t),
-      sub: state.at.barracks + " hundred men in the barracks",
+      sub: hundredsToMarch() + " hundred men ready to march",
       f: () => {
         const helped = state.cities[heldCity()].you >= 45 ? TAKE_BACK.with : fill(TAKE_BACK.without);
         return speak("general", "pleased", TAKE_BACK.ready, {
-          more: { us: oursNow(), foes: theirsNow(), helped },
+          more: { us: sizeInWords(oursNow()), foes: sizeInWords(theirsNow()), helped },
           opts: [
             { t: TAKE_BACK.lead, sub: "Takes a month. You may be hurt", f: () => storm(true) },
             { t: TAKE_BACK.send, f: () => storm(false) },
