@@ -479,7 +479,7 @@ onLater({
             lose("gold", 1);
             folkFeel(facts, -4);
           },
-          costs("gold", 1),
+          {}, // so that there is always something to answer
         ],
       ]),
     };
