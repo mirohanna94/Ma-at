@@ -1,11 +1,11 @@
 // What people pick up is the same thing, and as large, on the ground as in their hands.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CARRIED_BUILDERS } from "../src/art/carried-goods.js";
-import { PACKED_BUILDERS } from "../src/art/packed-models.js";
-import { PAPYRUS_BUILDERS } from "../src/art/papyrus-models.js";
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
+const { CARRIED_BUILDERS } = await import("../src/art/carried-goods.js");
+const { PACKED_BUILDERS } = await import("../src/art/packed-models.js");
+const { PAPYRUS_BUILDERS } = await import("../src/art/papyrus-models.js");
 const { ALL_BUNDLES, CARGOES } = await import("../src/daily-life/goods-boat.js");
 const { FROM_VILLAGES } = await import("../src/daily-life/porters.js");
 
