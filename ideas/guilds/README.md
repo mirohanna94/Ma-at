@@ -174,6 +174,15 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
 
 Woodcutters who cut everything do badly in the end, because they clear each new wood before it can seed itself.
 
+## What takes generations
+
+**Status:** decided, not built. It waits for what each guild's great thing is, which is still being talked through.
+
+- Every guild should offer something that a player can feel. "More of the same" isn't enough.
+- Some of what a guild gives comes only after it has been looked after for generations. No scribes are needed for that.
+- If a guild dies, its secrets die with it. A good scribes' guild can later spend a year on the old masters' texts in place of
+  research, choose one of the dead guilds, and maybe bring a secret back for a guild that there is now.
+
 ## Not built yet
 
 - Royal children who grow more devout after visiting the city of the keepers of the dead.
