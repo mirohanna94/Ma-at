@@ -341,6 +341,24 @@ export const PAGES = [
     ],
   },
   {
+    id: "thebes",
+    part: "people",
+    t: "Thebes, street by street",
+    opens:
+      /they’re still holding the chair for you|the priests want to pull down a whole street|most of Thebes lives like this/i,
+    wall: "masons-fresh",
+    real: "The temple of Amun at Karnak had a gate between great towers, a hall of 134 stone columns, a road lined with rams, and a harbour in front for the boat of the god. Egyptian towns were built of mud brick and packed closely together, with flat roofs that people used. Grit from the grindstones got into the bread, and it wore people’s teeth down. Cedar for the largest boats came by sea from Byblos.",
+    guess:
+      "Nobody knows exactly where the houses stood, or how many people lived there. We drew about ten thousand houses. The walls of the temple show gods who really belong on temple walls, but the scenes come from several temples and tombs, and not all of them from Thebes.",
+    made: "The two quarters for guilds, the granary beside the road, the street that the priests want, the baker, the donkey and the girl who draws geese. So is everything that anybody there says to you.",
+    from: [
+      wiki("Karnak"),
+      wiki("Great_Hypostyle_Hall", "Great Hypostyle Hall"),
+      wiki("Ancient_Egyptian_cuisine", "Ancient Egyptian cuisine"),
+      wiki("Byblos"),
+    ],
+  },
+  {
     id: "linen",
     part: "people",
     t: "Linen and the people who wove it",

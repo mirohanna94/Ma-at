@@ -108,6 +108,7 @@ function problemIn(cityIndex, year) {
 
 test("a city brings one of its own problems in each reign, and ones that could happen anywhere", () => {
   state.kids = [];
+  state.thebes = { street: { how: "keep", turn: 0 } }; // the leader isn’t waiting for an answer about that
   const own = () => state.cities[4].solved?.length || 0;
   const anywhere = () => Object.keys(state.heardAnywhere || {}).length;
   for (let year = 1; year <= 9; year++) {
