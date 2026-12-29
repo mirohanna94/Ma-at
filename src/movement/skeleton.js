@@ -30,6 +30,7 @@ const DOTS_FOR_DETAIL = [170, 65];
 const across = new Vector3();
 const along = new Vector3();
 const front = new Vector3();
+const sized = new Vector3();
 const place = new Matrix4();
 const result = new Matrix4();
 const toMetres = new Matrix4().makeScale(BODY_SCALE, BODY_SCALE, BODY_SCALE);
@@ -92,9 +93,9 @@ function pointAlong(from, direction, sideways) {
   return place.makeBasis(across, along, front).setPosition(from);
 }
 
-export function drawThing(person, { name, at, direction }) {
+export function drawThing(person, { name, at, direction, size = 1 }) {
   if (counts[name] < MOST_TOOLS) {
-    putTool(name, person, pointAlong(at, direction, 1));
+    putTool(name, person, pointAlong(at, direction, 1).scale(sized.setScalar(size)));
   }
 }
 

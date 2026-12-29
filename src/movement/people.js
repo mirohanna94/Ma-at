@@ -25,9 +25,11 @@ import {
   homeSpot,
   stepAlongRiver,
 } from "./crew-banners.js";
+import { passFieldTime, workInField } from "./great-fields.js";
 import { turnBetween } from "./noticing.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
 import { drawPerson, drawThing, finishPeople, roomForMore, startPeople } from "./skeleton.js";
+import { drawStroke } from "./strokes.js";
 
 export const PERSON_SIZE = 1.18;
 const walkers = [];
@@ -65,6 +67,8 @@ const HAIR_STYLES = ["shortHair", "bobbedHair", null, "shortHair", "headcloth", 
 
 const PACE_LENGTH = 0.42;
 const STRIDE = 0.093;
+const NEARBY = 2.5;
+const STROLL = 0.55;
 
 export function hairOf(number) {
   return HAIR_STYLES[(number * 5 + Math.floor(number / 7)) % HAIR_STYLES.length];
@@ -205,6 +209,9 @@ function groupsAtWork(crews) {
   return groups;
 }
 
+// What flies up under their tools.
+const hits = (place) => (place === "barracks" ? "nothing" : undefined);
+
 // Where their feet are: on the ground where it rises, and level where it dips.
 const footing = (x, z) => Math.max(0.07, groundHeight(x, z) + 0.03);
 
@@ -218,6 +225,7 @@ export function animateWalkers(seconds, time) {
   const season = game.season;
   let walkerCount = 0;
   startFarmersCount();
+  passFieldTime(seconds);
   const crews = crewsOnTheMap();
   let ordinary = 0;
   for (const group of groupsAtWork(crews)) {
@@ -233,6 +241,14 @@ export function animateWalkers(seconds, time) {
         [walker.x, walker.z] = homeSpot(crew.crew, group.first + j);
       }
       const farming = place === "delta" || place === "middle" || place === "thebes";
+      const beat = time * 3 + walkerCount * 1.7;
+      const planned = place ? workOf(place, j, season) : "stand";
+      const inField =
+        farming && season ? workInField(place, walker, planned, beat, goalX, goalZ, seconds) : null;
+      if (inField) {
+        ({ x: goalX, z: goalZ, turn: goalTurn } = inField);
+      }
+      const work = inField ? inField.job : planned;
       const bank = goalZ - riverZ(goalX);
       // Somebody still crossing the river to a new field gets there first.
       const across = walker.x != null && walker.z - riverZ(walker.x) > 0 !== bank > 0;
@@ -258,7 +274,10 @@ export function animateWalkers(seconds, time) {
       const dx = goalX - walker.x;
       const dz = goalZ - walker.z;
       const distance = Math.hypot(dx, dz);
-      const stride = Math.min(distance, seconds * (walker.visiting ? 3.3 : Math.max(3, distance * 2.4)));
+      // From one plant to the next they walk, and don't run.
+      const strolling = inField && !called && distance < NEARBY;
+      const speed = walker.visiting ? 3.3 : strolling ? STROLL : Math.max(3, distance * 2.4);
+      const stride = Math.min(distance, seconds * speed);
       if (crew && stepAlongRiver(walker, goalX, goalZ, seconds)) {
         // still on the road
       } else if (distance > 0.02) {
@@ -266,7 +285,8 @@ export function animateWalkers(seconds, time) {
         walker.z += (dz / distance) * stride;
       }
       walker.h = Math.max(0, (walker.h || 0) - seconds * 4.5);
-      const walking = distance > 0.12;
+      const walking = distance > (strolling ? 0.04 : 0.12);
+      walker.strolled = (walker.strolled ?? 0) + (strolling ? stride : 0);
       walker.walking = walking;
       if (!walking && !called) {
         walker.visiting = false;
@@ -277,8 +297,6 @@ export function animateWalkers(seconds, time) {
         drawFerry(ferry);
       }
       const [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
-      const work = place ? workOf(place, j, season) : "stand";
-      const beat = time * 3 + walkerCount * 1.7;
       const watching = walking || ferry ? 0 : watchAmount(walker, seconds, walkerCount);
       // Carriers stand still while they watch, and then go on from there.
       walker.pace = (walker.pace ?? walkerCount * 1.7) + (watching ? 0 : seconds * 0.75);
@@ -293,7 +311,9 @@ export function animateWalkers(seconds, time) {
         // People with a load on their head or shoulder hurry without running.
         const running = !work.carries;
         const step = time * (running ? 9 : 10.5) + walkerCount * 1.7;
-        pose = walkPose(step, 1, work.carries || TOOL_ON_THE_ROAD[work], beat, running);
+        pose = strolling
+          ? walkPose(walker.strolled / (STRIDE * PERSON_SIZE), 1, TOOL_ON_THE_ROAD[planned], beat)
+          : walkPose(step, 1, work.carries || TOOL_ON_THE_ROAD[work], beat, running);
       } else if (work.carries) {
         const pace = walker.pace;
         const speed = Math.cos(pace);
@@ -328,6 +348,17 @@ export function animateWalkers(seconds, time) {
           work.carries || TOOL_ON_THE_ROAD[work],
         );
         facing = turnBetween(facing, facingBarge(x, walker.z), watching);
+      } else if (!walking && !ferry && !work.carries) {
+        drawStroke(
+          work,
+          beat,
+          x,
+          footing(x, placeZ),
+          placeZ,
+          facing,
+          size,
+          inField ? undefined : hits(place),
+        );
       }
       stamp.position.set(x, footing(x, placeZ) + walker.h, placeZ);
       stamp.rotation.set(0, facing, 0);

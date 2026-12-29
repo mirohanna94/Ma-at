@@ -6,11 +6,12 @@ import { floodWater } from "../art/water.js";
 import { unevenness } from "../map/land-spots.js";
 import { state } from "../rules/state.js";
 import { facingBarge, watchAmount, watchingPose } from "./barge-watchers.js";
-import { reachOfView, view } from "./camera.js";
+import { landShows, peopleShow } from "./camera.js";
 import { turnBetween } from "./noticing.js";
 import { hairOf, PERSON_SIZE } from "./people.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
 import { drawPerson, drawThing, roomForMore } from "./skeleton.js";
+import { drawStroke } from "./strokes.js";
 
 const SIZE = PERSON_SIZE * 0.86;
 const CHILD_SIZE = 0.74;
@@ -24,9 +25,7 @@ export function startRiverPeople(seconds) {
   secondsNow = seconds;
 }
 
-export const peopleShow = (x, margin = 2) => Math.abs(x - view.x) < reachOfView() + margin;
-// Things on the ground are drawn a little beyond the edge of the view.
-export const landShows = (x) => Math.abs(x - view.x) < Math.max(view.d * 0.62, reachOfView()) + 5;
+export { landShows, peopleShow };
 
 export function standingHeight(x, z) {
   return Math.max(groundHeight(x, z) + 0.03, dockHeight(x, z));
@@ -43,8 +42,17 @@ function draw(x, y, z, turn, pose, number, child) {
   drawPerson(stamp.matrix, pose, child ? "sidelock" : hairOf(number), child ? CHILD_HEAD : 1);
 }
 
-// Somebody who works, sits or stands in one place. `beat` is where they are in the movement of their work.
-export function drawAtWork(x, z, turn, job, number, beat, { y = standingHeight(x, z), child = false } = {}) {
+// Somebody who works, sits or stands in one place. `beat` is where they are in the movement of their work, and `of` is what
+// flies up when their tool lands, if it isn't the usual thing (src/movement/strokes.js).
+export function drawAtWork(
+  x,
+  z,
+  turn,
+  job,
+  number,
+  beat,
+  { y = standingHeight(x, z), child = false, of } = {},
+) {
   if (!roomForMore()) {
     return;
   }
@@ -65,6 +73,8 @@ export function drawAtWork(x, z, turn, job, number, beat, { y = standingHeight(x
     }
     pose = watchPose(pose, child ? "waveBoth" : watchingPose(number), beat, watching);
     facing = turnBetween(turn, facingBarge(x, z), watching);
+  } else {
+    drawStroke(job, beat, x, y, z, turn, SIZE, of);
   }
   draw(x, y, z, facing, pose, number, child);
 }

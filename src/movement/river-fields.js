@@ -13,12 +13,14 @@ import { MONTHS } from "../rules/time.js";
 import { workAt } from "./river-clock.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { drawAtWork, drawWalking, landShows, peopleShow } from "./river-people.js";
+import { fallen } from "./strokes.js";
 
 const FURROWS = 16;
 const FURROWS_A_MONTH = FURROWS / MONTHS;
 const SECONDS_A_FURROW = 9;
 const BANDS = MONTHS;
 const TUFTS = 7;
+const SECONDS_A_TUFT = 6;
 const GRASS_TOP = 0.09;
 const COW_LENGTH = 0.3;
 
@@ -130,7 +132,7 @@ function ploughAndSow(plot, index, { month, age }, time) {
 }
 
 function reap(plot, index, { month, age }, time) {
-  const reaped = Math.min(TUFTS, (age + plot.chance * 6) / 6);
+  const reaped = Math.min(TUFTS, (age + plot.chance * 6) / SECONDS_A_TUFT);
   const band = month - 1;
   const ripe = 0.95 * (state.flood === "low" ? 0.7 : 1);
   for (let row = band; row < BANDS; row++) {
@@ -143,6 +145,12 @@ function reap(plot, index, { month, age }, time) {
       );
       if (row === band && i < reaped) {
         putThing("stubble", x, GRASS_TOP - 0.02, z, chance * 6);
+        const down = fallen((reaped - i) * SECONDS_A_TUFT);
+        if (down) {
+          const { size, tilt } = down;
+          const high = size * ripe * (0.9 + chance * 0.2);
+          putThing("wheatRipe", x, GRASS_TOP, z, chance * 6, [0.62 * size, high, 0.62 * size], tilt);
+        }
         if (i % 2 === 0) {
           putThing(
             "sheaf",
@@ -150,7 +158,7 @@ function reap(plot, index, { month, age }, time) {
             GRASS_TOP - 0.01,
             z + 0.05,
             chance * 6,
-            Math.min(1, (reaped - i) * 1.2),
+            clamp((reaped - i - 0.4) * 2, 0.01, 1),
           );
         }
       } else {
@@ -187,7 +195,7 @@ function reap(plot, index, { month, age }, time) {
     // When the month's band is down they sit in what shade there is, or go over the ground for what was dropped.
     const along = cutting ? front - who * 0.1 : -0.45 + who * 0.5 + Math.sin(age * 0.06 + who * 2) * 0.25;
     const [x, z] = inPlot(plot, along, (band + 0.25 + who * 0.6) / BANDS);
-    const job = cutting || (who + index) % 3 ? "sickle" : "sit";
+    const job = cutting ? "sickle" : (who + index) % 3 ? "mould" : "sit";
     drawAtWork(x, z, Math.atan2(1, slope(x)), job, number + who, time * 3 + number + who * 2, {
       y: GRASS_TOP,
     });

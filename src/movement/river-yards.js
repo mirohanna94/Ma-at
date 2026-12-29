@@ -56,9 +56,9 @@ function put(name, yard, along, away, { turn = 0, size = 1, lift = 0.02, tilt = 
   putThing(name, x, groundHeight(x, z) + lift, z, turn, size, tilt);
 }
 
-function work(yard, along, away, [lookAlong, lookAway], job, number, beat) {
+function work(yard, along, away, [lookAlong, lookAway], job, number, beat, more) {
   const [x, z] = at(yard, along, away);
-  drawAtWork(x, z, facing(yard, lookAlong, lookAway), job, number, beat);
+  drawAtWork(x, z, facing(yard, lookAlong, lookAway), job, number, beat, more);
 }
 
 function makeBricks(yard, number, time, now) {
@@ -94,7 +94,7 @@ function buildStoreroom(yard, number, time, now) {
   }
   put("mudPit", yard, 0.75, -0.5, { size: 0.75 });
   work(yard, -0.35, 0.12, [0.1, 1], "mould", number, beat);
-  work(yard, 0.62, 0.3, [-0.6, 1], "maul", number + 1, beat + 2);
+  work(yard, 0.62, 0.3, [-0.6, 1], "maul", number + 1, beat + 2, { of: "earth" });
   work(yard, 0.75, -0.1, [0, -1], "hoe", number + 2, beat + 4);
   drawCarrier(at(yard, -0.2, -0.7), at(yard, 0.1, 0.1), number + 3, time, "carriedStone", { rest: 2.2 });
 }
@@ -229,6 +229,7 @@ function dressStone(yard, number, time, now) {
   drawCarrier(at(yard, 0.4, 1.2), at(yard, -0.4, 0.1), number + 5, time, "basket");
 }
 
+const WOODWORK = { of: "wood" };
 const HULLS = ["keel", "ribs", "ribs", "hull"];
 
 function buildBoat(yard, number, time, now) {
@@ -243,9 +244,9 @@ function buildBoat(yard, number, time, now) {
   for (let i = 0; i < 3 - Math.floor(year % 3); i++) {
     put("planks", yard, -0.55, 0.95 + i * 0.05, { lift: 0.02 + i * 0.06, turn: 0.1 * i });
   }
-  work(yard, -0.4, -0.42, [0, 1], "maul", number, beat);
-  work(yard, 0.35, 0.45, [0, -1], "hoe", number + 1, beat + 2);
-  work(yard, 0.45, -0.45, [-0.2, 1], stage === 3 ? "pick" : "maul", number + 2, beat + 4);
+  work(yard, -0.4, -0.42, [0, 1], "maul", number, beat, WOODWORK);
+  work(yard, 0.35, 0.45, [0, -1], "hoe", number + 1, beat + 2, WOODWORK);
+  work(yard, 0.45, -0.45, [-0.2, 1], stage === 3 ? "pick" : "maul", number + 2, beat + 4, WOODWORK);
   drawCarrier(at(yard, -0.45, 0.8), at(yard, 0.75, 0.5), number + 3, time, "plank", {
     speed: 0.4,
     rest: 2.5,

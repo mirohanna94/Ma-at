@@ -91,6 +91,7 @@ function buildingFeluccas(time) {
       i % 2 ? "hoe" : "maul",
       3720 + i,
       time * 3 + i * 2,
+      { of: "wood" },
     );
   }
 }
@@ -115,6 +116,7 @@ function building(time) {
       job,
       3700 + number,
       beat + number * 2,
+      { of: "wood" },
     );
   work(-0.4, -0.45, [0, 1], "maul", 0);
   work(0.3, 0.5, [0, -1], "hoe", 1);

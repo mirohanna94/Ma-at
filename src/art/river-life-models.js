@@ -57,6 +57,31 @@ const BUILDERS = {
   ...ANGRY_CITY_MODELS,
   ...JOB_MODELS,
   ...GUILD_MODELS,
+  // What flies up when a tool lands (src/movement/strokes.js).
+  earthPiece: { parts: () => [box(0.034, 0.026, 0.03, BLACK_LAND)], flat: true },
+  stonePiece: { parts: () => [box(0.026, 0.02, 0.03, "#e6d3aa")], flat: true },
+  woodPiece: { parts: () => [box(0.04, 0.01, 0.018, "#d9ae74")], flat: true },
+  strawPiece: { parts: () => [box(0.008, 0.008, 0.1, "#efc968")], flat: true },
+  reedPiece: { parts: () => [box(0.008, 0.008, 0.1, "#7f9a48")], flat: true },
+  grainPiece: { parts: () => [box(0.018, 0.012, 0.018, GRAIN)], flat: true },
+  waterPiece: { parts: () => [box(0.016, 0.02, 0.016, "#cfe3e0")], flat: true },
+  sparkPiece: { parts: () => [box(0.014, 0.014, 0.014, "#ffd27a")], flat: true },
+  woodChips: {
+    parts: () =>
+      [0, 1, 2, 3, 4, 5, 6].map((i) =>
+        box(
+          0.05,
+          0.012,
+          0.024,
+          i % 2 ? "#e0b980" : "#b98a55",
+          Math.cos(i * 2.4) * 0.05 * i,
+          0,
+          Math.sin(i * 2.4) * 0.05 * i,
+          i,
+        ),
+      ),
+    flat: true,
+  },
   // One pass of the plough, a unit long.
   furrow: { parts: () => [box(1, 0.05, 0.046, BLACK_LAND, 0, 0, 0)], flat: true },
   stubble: {
@@ -383,6 +408,7 @@ const BORROWED = [
   "smoke",
   "wheatGreen",
   "wheatRipe",
+  "acacia",
   "stall",
   "wineJar",
   "graniteBlock",

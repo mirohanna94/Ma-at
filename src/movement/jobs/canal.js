@@ -18,7 +18,9 @@ import {
   speaksFrom,
   turnOf,
   worker,
+  A_MONTH,
 } from "./job-tools.js";
+import { fallen } from "../strokes.js";
 
 const PIECE = 0.42;
 const LONG = 14;
@@ -95,12 +97,14 @@ export function animateCanal(time) {
       const ripple = Math.sin(time * 1.6 - i * 0.7) * 0.006;
       put("canalWater", x, z, { turn, lift: 0.02 + water * 0.05 + ripple });
     }
-    const growth = choking * (1 - turnOf(cut, i, pieces.length));
+    const down = cut < 1 ? fallen(((cut * pieces.length - i - 1) * A_MONTH) / pieces.length) : null;
+    const growth = choking * (down?.size ?? 0);
     if (chance > 0.25) {
       put(hands || worked ? "reeds" : "deadReeds", x + (chance - 0.5) * 0.2, z + (chance - 0.6) * 0.5, {
         turn: chance * 6,
         size: growth * (0.8 + chance * 0.5),
         lift: 0.06,
+        tilt: down?.tilt,
       });
     }
     if (feeder) {
@@ -162,6 +166,7 @@ export function animateCanal(time) {
         now.month === 1 ? "sickle" : now.month === 2 ? "hoe" : i % 2 ? "maul" : "mould",
         i,
         time,
+        { of: now.month === 1 ? "reed" : "earth" },
       );
       drawCarrier(
         [x, z + 0.1],

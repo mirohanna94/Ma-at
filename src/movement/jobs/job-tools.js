@@ -6,7 +6,7 @@ import { state } from "../../rules/state.js";
 import { drawAtWork } from "../river-people.js";
 
 export const JOB_NUMBERS = 2600; // the first of the numbers that tell these people apart
-const A_MONTH = 45; // seconds of watching in which a month's work is done
+export const A_MONTH = 45; // seconds of watching in which a month's work is done
 
 // While the barge sails home, land it hasn't passed still shows last season and the people who were there then.
 export function handsIn(place, now) {

@@ -3,7 +3,7 @@
 import { animateAngryCities } from "./angry-city.js";
 import { animateCopperQueues } from "./copper-queue.js";
 import { cityModels } from "../art/city-models.js";
-import { finishThings, startThings } from "../art/river-life-models.js";
+import { finishThings } from "../art/river-life-models.js";
 import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
 import { rowStoneBoats } from "./boats.js";
@@ -28,6 +28,7 @@ import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.j
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
 import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
+import { drawFieldWork } from "./great-fields.js";
 import { startRiverPeople } from "./river-people.js";
 import { animateYards } from "./river-yards.js";
 
@@ -54,7 +55,6 @@ export function animateRiverLife(seconds, time) {
   const busy = howBusy();
   passRiverTime(seconds);
   startRiverPeople(seconds);
-  startThings();
   startFish();
   animatePapyrus(time);
   animateLinen(time);
@@ -63,6 +63,7 @@ export function animateRiverLife(seconds, time) {
   animateWoodcutters(time);
   animateJobs(time);
   animatePlots(time, busy);
+  drawFieldWork();
   animateBanks(time, busy);
   animateFishingBoats(time, busy);
   animateFish(time);

@@ -15,9 +15,11 @@ import { barge } from "../movement/boats.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
 import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
+import { crewsOf } from "../rules/city-crews.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
+import { monthNow } from "../rules/time.js";
 
 const pools = {};
 const things = new Map();
@@ -151,6 +153,7 @@ export function showLand() {
     state.built.length,
     land.cities.map((city) => (city?.works ?? []).map(({ kind, fallen }) => kind + (fallen ?? 0))).join(),
     state.woods && Object.values(state.woods.trees).join(),
+    crewsOf("wood").length && monthNow(),
     livingSettlements()
       .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))
       .join(),
@@ -174,7 +177,9 @@ export function showLand() {
   for (const mark of landMarks()) {
     wanted.add(mark.name);
     const old = things.get(mark.name);
-    const wait = atOnce ? -1 : 0.5 + unevenness(mark.x, mark.z) * 1.1;
+    // A tree that is cut down in the middle of a season is seen falling (src/movement/woodcutters.js).
+    const falls = old?.kind === "acacia" && mark.kind === "stump" && monthNow() > 1;
+    const wait = atOnce || falls ? -1 : 0.5 + unevenness(mark.x, mark.z) * 1.1;
     if (old && old.kind === mark.kind && old.x === mark.x && old.z === mark.z) {
       old.liftGoal = mark.lift;
       old.sizeGoal = mark.size;
@@ -189,7 +194,7 @@ export function showLand() {
       continue;
     }
     if (old) {
-      retire(old, atOnce, wait);
+      retire(old, atOnce || falls, wait);
     }
     const thing = add(mark, wait);
     things.set(mark.name, thing);

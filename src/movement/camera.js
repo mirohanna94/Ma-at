@@ -248,3 +248,8 @@ export function watchWindowSize() {
     viewGoal.x = PALACE_X;
   }
 }
+
+// Whether people at x are in the view.
+export const peopleShow = (x, margin = 2) => Math.abs(x - view.x) < reachOfView() + margin;
+// Things on the ground are drawn a little beyond the edge of the view.
+export const landShows = (x) => Math.abs(x - view.x) < Math.max(view.d * 0.62, reachOfView()) + 5;

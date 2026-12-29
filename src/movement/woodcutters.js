@@ -2,6 +2,7 @@
 // carried down to the river. While they plant, they dig holes and carry water out to the young trees.
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
+import { felledSoFar, treeSize, treeTurn } from "../art/acacia-marks.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { fieldEdge } from "../map/river-shape.js";
@@ -14,9 +15,20 @@ import { drawAtWork, drawCarrier, landShows, peopleShow } from "./river-people.j
 const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
 const FIRST_NUMBER = 3100;
 const EACH = 14;
+const FALLS_IN = 1.7; // seconds
+const LIES_UNTIL = 9;
 
 const put = (name, x, z, turn = 0, size = 1) => putThing(name, x, groundHeight(x, z) + 0.02, z, turn, size);
 const face = (x, z, goal) => Math.atan2(goal.x - x, goal.z - z);
+
+// The tree that has just been cut through comes down, lies there, and is cut up.
+function fallingTree(tree, age, seasons) {
+  if (age < LIES_UNTIL) {
+    const tilt = Math.PI * 0.47 * Math.min(1, age / FALLS_IN) ** 2.4;
+    const size = treeSize(seasons, tree) * clamp((LIES_UNTIL - age) / 1.5, 0.01, 1);
+    putThing("acacia", tree.x, groundHeight(tree.x, tree.z), tree.z, treeTurn(tree), size, tilt);
+  }
+}
 
 // Two with axes at one tree, one on each side of it.
 function chopAt(tree, number, beat) {
@@ -37,13 +49,20 @@ export const woodcuttersStandOn = (x, z) =>
 function cutting(wood, spots, edge, number, time, { month, age }, count) {
   const beat = time * 3 + number;
   const done = clamp(age / A_MONTH, 0.05, 1);
-  const grown = treesToCut(wood).map((place) => spots[place]);
-  const now = grown[Math.min(count - 1, month - 1)] ?? grown[0];
-  const next = grown.find((tree) => tree !== now && Math.hypot(tree.x - now.x, tree.z - now.z) < 4) ?? now;
-  chopAt(now, number, beat);
-  if (next !== now) {
-    chopAt(next, number + 2, beat + 2);
+  const places = treesToCut(wood).slice(0, count);
+  const felled = felledSoFar(wood);
+  const standing = places.slice(felled.length).map((place) => spots[place]);
+  const now = standing[0] ?? spots[places[places.length - 1]];
+  if (felled.length === month - 1 && felled.length) {
+    const last = felled[felled.length - 1];
+    fallingTree(spots[last], age, treesAt(wood)[last]);
   }
+  const near = standing.filter((tree) => Math.hypot(tree.x - now.x, tree.z - now.z) < 4).slice(0, 2);
+  near.forEach((tree, i) => {
+    chopAt(tree, number + i * 2, beat + i * 2);
+    // The chips pile up at its foot as they get through it.
+    put("woodChips", tree.x, tree.z + 0.16, treeTurn(tree), 0.3 + 0.7 * done);
+  });
   // Beside the wood, towards the river: a tree that has come down, and what has been made of others.
   const { side } = now;
   const yard = yardFor(now);
@@ -51,6 +70,12 @@ function cutting(wood, spots, edge, number, time, { month, age }, count) {
   put("fallenAcacia", yard.x - 0.6, yard.z, 0.2);
   drawAtWork(yard.x - 0.95, yard.z + 0.34, Math.PI * 0.95, "chop", number + 4, beat + 1);
   drawAtWork(yard.x - 0.35, yard.z + 0.42, Math.PI, "mould", number + 5, beat + 3);
+  // Whoever has no tree left helps with the logs.
+  for (let i = near.length * 2; i < 4; i++) {
+    const x = yard.x - 1.15 + (i % 2) * 0.75;
+    const z = yard.z - 0.34 - Math.floor(i / 2) * 0.1;
+    drawAtWork(x, z, 0.1, i % 2 ? "mould" : "chop", number + i, beat + i * 2);
+  }
   const heaps = Math.ceil(done * 2) + Math.min(2, month - 1);
   for (let i = 0; i < heaps; i++) {
     put("logHeap", yard.x + 0.55 + (i % 2) * 0.62, yard.z + side * -0.35 * Math.floor(i / 2));

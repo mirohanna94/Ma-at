@@ -8,6 +8,7 @@ import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
+import { greatFieldAt, workInField } from "./great-fields.js";
 import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
@@ -15,6 +16,7 @@ import { reachOfView, view } from "./camera.js";
 import { hairOf, PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
+import { drawStroke } from "./strokes.js";
 
 const SIZE = PERSON_SIZE * 0.86;
 const WORK = [
@@ -49,7 +51,30 @@ export function drawWalker(fromX, fromZ, toX, toZ, time, number, load) {
   drawAt(fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled, turn, pose, number);
 }
 
-export function animateFarmers(time) {
+const STROLL = 0.45;
+const inTheFields = {};
+
+// A farmer whose land is part of a great field, going from plant to plant.
+function drawInField(field, job, homeX, homeZ, homeTurn, number, seconds, time) {
+  const person = (inTheFields[number] ??= { x: homeX, z: homeZ, walked: 0 });
+  const beat = time * 3 + number;
+  const found = workInField(field, person, job, beat, homeX, homeZ, seconds);
+  const goal = found ?? { x: homeX, z: homeZ, turn: homeTurn, job: "watch" };
+  const far = Math.hypot(goal.x - person.x, goal.z - person.z);
+  if (far > 0.04) {
+    const step = Math.min(far, seconds * STROLL);
+    const turn = Math.atan2(goal.x - person.x, goal.z - person.z);
+    person.x += Math.sin(turn) * step;
+    person.z += Math.cos(turn) * step;
+    person.walked += step;
+    drawAt(person.x, person.z, turn, walkPose(person.walked / (0.093 * SIZE), 1, job, beat), number);
+  } else {
+    drawAt(person.x, person.z, goal.turn, jobPose(goal.job, beat), number);
+    drawStroke(goal.job, beat, person.x, groundHeight(person.x, person.z) + lift, person.z, goal.turn, SIZE);
+  }
+}
+
+export function animateFarmers(seconds, time) {
   farmsLived.forEach((farm, index) => {
     if (!roomForMore() || !inView(farm.x)) {
       return;
@@ -63,7 +88,17 @@ export function animateFarmers(time) {
       const workX = x - 0.4 + unevenness(x, 1) * 0.8;
       const workZ =
         riverZ(workX) + side * (riverHalfWidth(workX) + 0.9 + unevenness(x, 2) * (fieldEdge(workX) - 2.3));
-      drawAt(workX, workZ, side > 0 ? 2.6 : 0.5, jobPose(first, time * 3 + number), number);
+      const turn = side > 0 ? 2.6 : 0.5;
+      const field = greatFieldAt(workX);
+      if (field) {
+        drawInField(field, first, workX, workZ, turn, number, seconds, time);
+      } else {
+        // Their own strip is reaped by river-fields.js, and they bind the sheaves.
+        const job = first === "sickle" ? "mould" : first;
+        const beat = time * 3 + number;
+        drawAt(workX, workZ, turn, jobPose(job, beat), number);
+        drawStroke(job, beat, workX, groundHeight(workX, workZ) + lift, workZ, turn, SIZE);
+      }
       if (farm.size >= 1) {
         const load = state.season === 1 ? "seedBag" : "sheaf";
         drawWalker(workX + 0.5, workZ, x + 0.3, z - side * 0.55, time, number + 1, load);

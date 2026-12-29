@@ -51,6 +51,21 @@ obtained from mocap.cs.cmu.edu. The database was created with funding from NSF E
 `make-people/` makes the files in `src/assets/people/`: `body.py` (once for `man`, once for `child`), then `pack.py`, and
 `moves.py` for the movement. Each says how to run it.
 
+## Work that leaves its mark (built, waits for a verdict, not in the live game)
+
+**Asked for:** when they cut the wheat with the sickle it should really be cut, a living world, and the same for the other
+jobs.
+
+- **Great fields:** people go from plant to plant. The wheat tips over after a few strokes, is gathered up and leaves stubble
+  and here and there a sheaf. A quarter falls each month. After the flood they hoe one spot after another, and sprouts come up
+  behind them. Where nobody works, wheat stays standing and nothing is sown.
+- **Woods:** a tree comes down each month and leaves a stump, and chips pile up under the next one.
+- **Papyrus, flax and canal reeds** tip over one clump at a time.
+- **Quarry and masons:** the block gets smaller, slides away, and a rough one takes its place.
+- **Every stroke:** earth, chips, straw, water or sparks fly up where the tool lands.
+
+None of this changes the numbers of the game.
+
 ## Code
 
 The poses come from the masons, carpenters, rope and vineyard scenes in [tomb paintings](../tomb-paintings/).
@@ -62,6 +77,8 @@ The tools are simple shapes made in code.
 - `src/movement/recordings.js`, `body-poses.js` and `bones.js`: turn a pose and the recordings into bones
 - `src/movement/skeleton.js`: draws a person from a pose
 - `src/movement/people.js`: who stands where
+- `src/movement/great-fields.js`: which plant each person works at, and the stubble, sheaves and furrows
+- `src/movement/strokes.js`: when a tool lands, what flies up, and how a cut plant falls
 
 ## Judging movement
 

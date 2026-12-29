@@ -16,10 +16,12 @@ const pose = {
   elbows: [new Vector3(), new Vector3()], // which way each elbow points, or all zero for the usual way
   feet: [new Vector3(), new Vector3()],
   knees: [new Vector3(), new Vector3()],
-  things: Array.from({ length: 3 }, () => ({
+  things: Array.from({ length: 4 }, () => ({
     name: "",
     at: new Vector3(),
     direction: new Vector3(),
+    thumb: 1,
+    size: 1,
   })),
   held: 0,
   time: 0,
@@ -67,6 +69,8 @@ function hold(name, x, y, z, directionX = 0, directionY = 1, directionZ = 0, thu
   thing.at.set(x, y, z);
   thing.direction.set(directionX, directionY, directionZ);
   thing.thumb = thumb;
+  thing.size = 1;
+  return thing;
 }
 
 // A small tool in a bent arm, pointing forwards and up, so that it never dangles.
@@ -165,6 +169,12 @@ function carry(load) {
   }
 }
 
+// A stone gets smaller under the chisel. These are beats, about three to a second.
+const STONE_LASTS = 130;
+const STONE_CHANGES = 0.05;
+const ROUGH = 1.25;
+const DRESSED = 0.9;
+
 const jobs = {
   hoe(time) {
     const down = strike(time);
@@ -220,7 +230,10 @@ const jobs = {
     hold("axe", x, y, z, toX, toY, toZ);
   },
   chisel(time) {
-    const down = strike(time * 1.7);
+    // Every so often the stone is done. It slides away, and the next rough one takes its place.
+    const share = (((time / STONE_LASTS) % 1) + 1) % 1;
+    const next = clamp((share - 1 + STONE_CHANGES) / STONE_CHANGES, 0, 1);
+    const down = strike(time * 1.7) * (1 - smooth(next * 8) * (1 - smooth(next * 8 - 7)));
     kneel();
     pose.bend = 0.3 + down * 0.06;
     pose.twist = lerp(0.12, -0.04, down);
@@ -229,7 +242,13 @@ const jobs = {
     hold("chisel", -0.01, 0.27, 0.21, 0, -0.75, 0.66, -1);
     handB.set(lerp(0.11, 0.03, down), lerp(0.45, 0.375, down), lerp(0.08, 0.13, down));
     hold("mallet", handB.x, handB.y, handB.z, -0.45, lerp(0.8, -0.05, down), lerp(0.3, 0.35, down));
-    hold("workedStone", 0, 0, 0.33);
+    const away = smooth(next * 2);
+    if (next < 0.5) {
+      hold("workedStone", away * 0.42, 0, 0.33).size = lerp(ROUGH, DRESSED, share) * (1 - away * 0.99);
+    } else {
+      const here = smooth(next * 2 - 1);
+      hold("workedStone", (here - 1) * 0.42, 0, 0.33).size = ROUGH * Math.max(0.01, here);
+    }
   },
   sickle(time) {
     const cut = (1 + Math.sin(time)) / 2;
@@ -529,6 +548,9 @@ function breatherAt(time) {
   return { job: BREATHERS[((turn % 3) + 3) % 3], amount };
 }
 
+// Whether somebody with a heavy tool is getting their breath back.
+export const isResting = (job, time) => !!(TOOL_OF_WORK[job] && breatherAt(time));
+
 export function jobPose(job, time) {
   const breather = TOOL_OF_WORK[job] && breatherAt(time);
   stand();
@@ -593,11 +615,12 @@ export function groundThing(current) {
 const onTheGround = ["workedStone", "grindstone"];
 const before = {
   places: Array.from({ length: 7 }, () => new Vector3()),
-  things: Array.from({ length: 3 }, () => ({
+  things: Array.from({ length: 4 }, () => ({
     name: "",
     at: new Vector3(),
     direction: new Vector3(),
     thumb: 1,
+    size: 1,
   })),
 };
 
@@ -611,6 +634,7 @@ export function watchPose(current, job, time, amount, tool) {
     thing.at.copy(at);
     thing.direction.copy(direction);
     thing.thumb = current.things[index].thumb;
+    thing.size = current.things[index].size;
   });
   before.bend = current.bend;
   before.twist = current.twist;
