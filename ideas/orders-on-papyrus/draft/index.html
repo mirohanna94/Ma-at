@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Orders on papyrus</title>
-<meta name="claude:search" content="A playable draft of a game screen where a pharaoh gives out work on a long papyrus scroll. You press a city's seal onto a column, a brush writes the city's name there, and what the work costs and brings is written below in red ink. Tapping a name takes it off, and a lump of clay closes the scroll. Looks like a real Egyptian Book of the Dead papyrus on a wooden table.">
+<meta name="claude:search" content="A playable draft of a game screen where a pharaoh gives out work on a long papyrus scroll. It opens city by city: how many people each city has, what they are doing, and a heap of grain that gets smaller with every group you take from the fields. Touch a group to see every job, press the city's seal onto one, and a brush writes the new order. Looks like a real Egyptian Book of the Dead papyrus on a wooden table.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="papyrus.css">
 </head>
@@ -20,7 +20,11 @@
   <div id="told">
     <p id="say" aria-live="polite"></p>
     <p id="tally" aria-live="polite"></p>
+    <button id="home" hidden>Send them home to their fields</button>
+    <button id="turn"></button>
     <button id="later"></button>
+    <button id="egypt">Another Egypt</button>
+    <button id="next" hidden>On to the next season</button>
   </div>
   <div id="seals"></div>
   <img id="palette" src="palette.webp" alt="A scribe's palette with black and red ink">
@@ -29,6 +33,7 @@
 <img id="pen" src="brush.webp" alt="">
 <script src="strokes.js"></script>
 <script src="numbers.js"></script>
+<script src="cities.js"></script>
 <script src="papyrus.js"></script>
 </body>
 </html>

@@ -17,11 +17,38 @@ const { papyrusMade } = await from("rules/papyrus.js");
 const { linenMade } = await from("rules/linen.js");
 const statues = await from("rules/statues.js");
 const { inUnits, hundredsOfSacks } = await from("text/amounts.js");
+const { awayFrom, harvestOfCity } = await from("rules/city-crews.js");
+const { areaOf, landPassSeason, rollLand } = await from("rules/city-land.js");
+const { harvestByField } = await from("rules/work.js");
 const { guildOf, makeGuildOf } = await from("guilds/guilds.js");
 const now = await from("rules/state.js");
 
-const CITIES = ["Sais", "Bubastis", "Memphis", "Herakleopolis", "Hermopolis", "Abydos", "Thebes", "Edfu", "Elephantine"];
-const JOBS = ["barracks", "smithy", "site", "quarry", "wood", "statues", "canals", "vines", "scrolls", "looms", "mine", "copper", "refine"];
+const CITIES = [
+  "Sais",
+  "Bubastis",
+  "Memphis",
+  "Herakleopolis",
+  "Hermopolis",
+  "Abydos",
+  "Thebes",
+  "Edfu",
+  "Elephantine",
+];
+const JOBS = [
+  "barracks",
+  "smithy",
+  "site",
+  "quarry",
+  "wood",
+  "statues",
+  "canals",
+  "vines",
+  "scrolls",
+  "looms",
+  "mine",
+  "copper",
+  "refine",
+];
 newGame();
 beginTowns();
 const { state } = now;
@@ -32,11 +59,19 @@ state.metals = { id: 0, loads: [], store: {}, heap: 0, found: 1, arms: { men: 0,
 for (let city = 0; city < 9; city++) {
   state.metals.store[city] = { gold: 6, copper: 6 };
 }
-const crews = CITIES.map((name) => cityCrews().find((crew) => cityName(crew) === name && !crew.nth));
+// Every crew that a new game has, from north to south. Thebes sends two.
+const crews = CITIES.flatMap((name) => cityCrews().filter((crew) => cityName(crew) === name));
 cityCrews().forEach((crew) => orders.sendCrew(crew, null));
-const LATER = { Memphis: "smiths", Thebes: "artists", Sais: "weavers", Hermopolis: "papyrusmakers", Bubastis: "winemakers" };
+const LATER = {
+  Memphis: "smiths",
+  Thebes: "artists",
+  Sais: "weavers",
+  Hermopolis: "papyrusmakers",
+  Bubastis: "winemakers",
+};
 const sum = (list) => list.reduce((all, one) => all + one, 0);
-const thing = (amount, what) => (amount ? "+" + inUnits(`${Math.round(amount * 10) / 10} ${what}`) : "Nothing");
+const thing = (amount, what) =>
+  amount ? "+" + inUnits(`${Math.round(amount * 10) / 10} ${what}`) : "Nothing";
 
 function brings(job, there) {
   if (job === "wood") return thing(sum(there.map((crew) => woodWork(crew).cut)), "acacia");
@@ -45,7 +80,11 @@ function brings(job, there) {
   if (job === "smithy") return `+weapons for ${Math.max(1, Math.round(shopWillMake(job)))}00 men`;
   if (job === "refine") return thing(shopWillMake(job), "gold");
   if (job === "statues") {
-    const left = Math.min(...there.map((crew) => statues.seasonsLeft(crew, { what: statues.WHAT_TO_CARVE?.[0] ?? "statue", done: 0 })));
+    const left = Math.min(
+      ...there.map((crew) =>
+        statues.seasonsLeft(crew, { what: statues.WHAT_TO_CARVE?.[0] ?? "statue", done: 0 }),
+      ),
+    );
     return `${there.length > 1 ? there.length + " statues" : "A statue"} in ${left > 1 ? left + " seasons" : "a season"}`;
   }
   const { v, u, t } = orders.crewResult(job).result;
@@ -54,22 +93,27 @@ function brings(job, there) {
   if (job === "canals") return `+${v}% flood walls`;
   return thing(v, u) + (t ? " " + t : "");
 }
-const workOut = () => JOBS.map((job) => {
-  const cells = {};
-  for (let mask = 1; mask < 512; mask++) {
-    const there = crews.filter((_, city) => mask & (1 << city));
-    if (there.length > 3) continue;
-    there.forEach((crew) => orders.sendCrew(crew, job));
-    const deaths = job === "mine" ? /About (\d+)/.exec(orders.crewResult(job).cost)?.[1] : null;
-    cells[mask] = [+hundredsOfSacks(crewsEat()), brings(job, there), ...(deaths ? [`About ${deaths} will die of thirst`] : [])];
-    there.forEach((crew) => orders.sendCrew(crew, null));
-  }
-  const best = crews.map((crew) => skillAt(crew, job));
-  return { cells, best };
-});
+const workOut = () =>
+  JOBS.map((job) => {
+    const cells = {};
+    for (let mask = 1; mask < 1 << crews.length; mask++) {
+      const there = crews.filter((_, index) => mask & (1 << index));
+      if (there.length > 3) continue;
+      there.forEach((crew) => orders.sendCrew(crew, job));
+      const deaths = job === "mine" ? /About (\d+)/.exec(orders.crewResult(job).cost)?.[1] : null;
+      cells[mask] = [
+        +hundredsOfSacks(crewsEat()),
+        brings(job, there),
+        ...(deaths ? [`About ${deaths} will die of thirst`] : []),
+      ];
+      there.forEach((crew) => orders.sendCrew(crew, null));
+    }
+    const best = crews.map((crew) => skillAt(crew, job));
+    return { cells, best };
+  });
 const times = [];
 for (const teach of [{}, LATER]) {
-  crews.forEach((crew, city) => teach[CITIES[city]] && makeGuildOf(crew, teach[CITIES[city]]));
+  crews.forEach((crew) => !crew.nth && teach[cityName(crew)] && makeGuildOf(crew, teach[cityName(crew)]));
   const table = workOut();
   times.push({
     guilds: crews.map((crew) => guildOf(crew)?.trade ?? null),
@@ -77,8 +121,51 @@ for (const teach of [{}, LATER]) {
     brings: table.map((job) => job.cells),
     suits: table.map((job) => job.best),
   });
-  table.forEach((job, i) => console.log(JOBS[i].padEnd(9), job.best.map((best) => best[0]).join(""), JSON.stringify([1, 2, 4, 16, 64, 128].map((mask) => job.cells[mask]))));
+  table.forEach((job, i) =>
+    console.log(
+      JOBS[i].padEnd(9),
+      job.best.map((best) => best[0]).join(""),
+      JSON.stringify([1, 2, 4, 16, 64, 128].map((mask) => job.cells[mask])),
+    ),
+  );
 }
-const out = `// Made by ../making/numbers.mjs from the game's own rules: now, and two years later. \`brings\` is by job, and then by which\n// cities are there (a bit for each one).\nconst TIMES = ${JSON.stringify(times)};\n`;
+// The harvest of every city, with everybody at home, in six new games, and again two years later under the orders that the
+// draft begins with.
+const STANDING = {
+  Memphis: "site",
+  Hermopolis: "canals",
+  Thebes: "barracks",
+  Edfu: "mine",
+  Elephantine: "quarry",
+};
+state.flood = "fair";
+const harvests = () => {
+  crews.forEach((crew) => orders.sendCrew(crew, null));
+  Object.assign(state, { season: 1 });
+  orders.placeEveryone();
+  const { delta, middle, thebes } = state.at;
+  Object.assign(state, { season: 2, planted: { delta, middle, thebes } });
+  const areas = harvestByField();
+  return CITIES.map((_, at) => {
+    const { city } = crews.find((crew) => cityName(crew) === CITIES[at]);
+    return Math.max(1, Math.round(harvestOfCity(city, areas[areaOf(city)]) * 4));
+  });
+};
+const lands = [];
+for (let game = 0; game < 6; game++) {
+  rollLand();
+  const first = harvests();
+  crews.forEach(
+    (crew) => !crew.nth && STANDING[cityName(crew)] && orders.sendCrew(crew, STANDING[cityName(crew)]),
+  );
+  for (let season = 0; season < 6; season++) landPassSeason(awayFrom);
+  lands.push([first, harvests()]);
+}
+lands.push(lands.shift()); // the draft begins with a green Sais and a dry Edfu
+console.log(lands.map((land) => land.join("  ")).join("\n"));
+const out = `// Made by ../making/numbers.mjs from the game's own rules: now, and two years later. \`brings\` is by job, and then by which\n// crews are there (a bit for each one). CREW_CITIES says which city each crew is from.\nconst CREW_CITIES = ${JSON.stringify(crews.map((crew) => CITIES.indexOf(cityName(crew))))};\nconst TIMES = ${JSON.stringify(times)};\n// What each city would bring in at the harvest, in hundreds of sacks, in six games: now, and two years later.\nconst LANDS = ${JSON.stringify(lands)};\n`;
 fs.writeFileSync(new URL("../draft/numbers.js", import.meta.url), out);
-console.log(out.length, times.map((time) => [time.spare, time.guilds.join()]));
+console.log(
+  out.length,
+  times.map((time) => [time.spare, time.guilds.join()]),
+);

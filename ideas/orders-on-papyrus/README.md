@@ -14,24 +14,29 @@ They liked the first version. They weren't sure about pulling it sideways on a l
 for the cities (which looked like ripped paper), and it didn't show what anything costs. Whether papyrus or stone is better
 is still open. Then they asked for the seals to change with what a city's people specialise in.
 
-## What the draft does (second version)
+About the second version they said that the resource is spent where you place people, so that part should stay in your hands.
+They asked for the scroll to open city by city, with how many workers each city has, and for the grain to go down each time
+you take somebody away, more in a green place than in a dry one.
 
-- One scroll. On a laptop all of it is open at once. On a phone you pull it sideways. War, Building, The land and The desert
-  follow each other, each under a winged sun, and every job is a ruled column.
-- Each city has a round seal of blue or green faience. Press it onto a column, or drag it there. It leaves its mark in clay,
-  and the brush writes the city's name below, stroke by stroke, and runs dry between dips.
-- A city without a guild has its own sign on its seal. With a guild, the guild's sign (`src/guilds/text.js`) stands below it.
-  "See the seals two years later" shows them after more cities have learned a trade, and Memphis has changed from building to
-  metal. That button is only for the draft.
-- Red ink is for grain and results: what a city eats at each job, and at the foot of a column what its orders eat and bring.
-  With a seal in your hand, every column shows what it would come to with that city there.
-- Tap a name to take it off. A faint trace stays, as it did on real papyrus.
-- The lump of clay rolls the scroll up and closes it. Break it to open the scroll again.
+## What the draft does (third version)
 
-The numbers are the game's own, for one sample sowing season. The coil of rope is a hundred sacks, as in the game.
+- The scroll opens on the nine cities, from north to south. Each shows its groups of 200 people, what they do now, and what
+  that eats and brings, in red.
+- At the foot is the city's harvest, as a heap of grain. Take people away and the heap gets smaller. A dotted line shows how
+  big it could be.
+- An order stands until you change it, so a season is a move or two. This is Claude's suggestion, and the live game already
+  carries orders over in the same way.
+- Touch a group and the scroll turns to the jobs, with that city's seal in your hand. Every job shows what it would come to.
+  Press the seal onto one, and the scroll turns back: the brush strikes out the old order and writes the new one.
+- "See it job by job" is the scroll of the second version, where you can place several seals after each other.
+- "Another Egypt" shows how the land differs from game to game (`ideas/city-land/`). "Two years later" shows the seals of
+  cities that have learned a trade. "On to the next season" comes up when the scroll is closed. These are for the draft.
+- On a laptop the whole scroll is open. On a phone you pull it sideways.
 
-Left out: the people who want something, and the other crews of a city. A column holds three. Nobody has tried it on a real
-laptop or phone yet, only in a browser at those sizes.
+The numbers are the game's own, for one sample sowing season, and "the next season" keeps them. The harvest is for a normal
+flood. The coil of rope is a hundred sacks, as in the game.
+
+Left out: the people who want something. Nobody has tried it on a real laptop or phone yet, only in a browser at those sizes.
 
 ## How it's made
 

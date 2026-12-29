@@ -226,6 +226,10 @@ export function seasonsToFinish() {
 
 // Grain that the harvest will bring because of the crews who are at home to sow it or cut it.
 export function harvestBecauseOfHome() {
-  const coming = FIELDS.reduce((sum, field) => sum + workResult(field).v, 0);
-  return Math.round((coming / handsInTheFields()) * harvestFromHome());
+  return Math.round(
+    FIELDS.reduce(
+      (sum, field) => sum + (workResult(field).v / handsInTheFields(field)) * harvestFromHome(field),
+      0,
+    ),
+  );
 }

@@ -2,6 +2,7 @@
 // an order stays at home, farms, and works at its own trade. This file knows who the crews are; orders.js gives them work.
 import { note, shiftBond } from "./chronicle.js";
 import { remembers } from "./city-moods.js";
+import { areaOf, citiesIn, landOf, landPassSeason, shareOfArea } from "./city-land.js";
 import { landMemory } from "./land.js";
 import { random, rollTraits } from "./random.js";
 import { state } from "./state.js";
@@ -30,8 +31,10 @@ const BEFORE_IT_SHRINKS = 4;
 const SKILL = { best: 1.35, good: 1.1, other: 0.95 };
 const HUNGRY = 0.75;
 const QUARREL = [1, 0.85, 0.7, 0.6]; // by how far the quarrel has gone, see quarrels.js
-const HARVEST_LOST = 0.02; // for each crew away while the fields are sown, and again while they are cut
-const MOST_LOST = 0.6;
+// Of a city's harvest, when all of its people are away while the fields are sown, and again while they are cut. The rest is
+// brought in by the villages.
+const HARVEST_LOST = 0.2;
+const CREWS_AT_FIRST = 10;
 const LONG_AWAY = 4; // seasons
 const LOVES = 75; // how fond a city is of the pharaoh before its tax becomes a tribute
 const TRIBUTE = 1.5; // times its tax
@@ -245,20 +248,56 @@ export const crewsDifference = (place) =>
 export const hungryCrewAt = (place) => crewsOf(place).some((crew) => crew.hungry === state.turn);
 export const crewsCount = (place) => crewsOf(place).some((crew) => tradeOf(crew).counts);
 
-// The part of a full harvest that the crews at home bring in this season.
-export function harvestFromHome() {
-  const home = crewsAtHome().length * HARVEST_LOST;
-  return state.season === 0 ? 0 : state.season === 1 ? home * 2 : home;
+// How many of a city's crews aren't at home, from none (0) to all of them (1). Children at a new school are missed too.
+export function awayFrom(city) {
+  const own = all().filter((crew) => crew.city === city);
+  const away =
+    own.filter((crew) => crew.place).length + learningNow().filter((guild) => guild.city === city).length;
+  return own.length ? Math.min(1, away / own.length) : 0;
+}
+const everyCity = () => CITIES.map((_, city) => awayFrom(city));
+// Who was away when the fields were sown. Games saved before each city had its own land only have the number of crews.
+function awayAtSowing() {
+  const { away } = state.planted;
+  return state.season === 1 || away === undefined
+    ? everyCity()
+    : Array.isArray(away)
+      ? away
+      : CITIES.map(() => Math.min(1, away / CREWS_AT_FIRST));
+}
+const citiesOf = (field) => (field ? citiesIn(field) : CITIES.map((_, city) => city));
+// Green land counts for more than dry land does.
+function byLand(field, partOf) {
+  const cities = citiesOf(field);
+  const whole = cities.reduce((sum, city) => sum + landOf(city), 0);
+  return cities.reduce((sum, city) => sum + landOf(city) * partOf(city), 0) / whole;
 }
 
-// The part of the harvest that is left when these crews aren't there to sow it and cut it.
-export function handsInTheFields() {
+// The part of a farming area's harvest that is left when these crews aren't there to sow it and cut it. Without an area,
+// of all Egypt's.
+export function handsInTheFields(field) {
   if (!hasCrews()) {
     return 1;
   }
-  const away = all().filter((crew) => crew.place).length + learningNow().length;
-  const sowing = state.season === 1 ? away : (state.planted.away ?? away);
-  return Math.max(1 - MOST_LOST, 1 - HARVEST_LOST * (sowing + away));
+  const [sowing, now] = [awayAtSowing(), everyCity()];
+  return 1 - HARVEST_LOST * byLand(field, (city) => sowing[city] + now[city]);
+}
+
+// The part of a full harvest that the crews at home bring in this season.
+export function harvestFromHome(field) {
+  const home = HARVEST_LOST * byLand(field, (city) => (standing(city) ? 1 - awayFrom(city) : 0));
+  return state.season === 0 ? 0 : state.season === 1 ? home * 2 : home;
+}
+
+// What a city's fields will bring in, with these people at home. Part of its area's harvest.
+export function harvestOfCity(city, areaHarvest) {
+  const field = areaOf(city);
+  const sowing = awayAtSowing()[city];
+  return (
+    (areaHarvest / handsInTheFields(field)) *
+    shareOfArea(city) *
+    (1 - HARVEST_LOST * (sowing + awayFrom(city)))
+  );
 }
 
 export function crewsFeel(crew, change) {
@@ -305,8 +344,9 @@ export function cityCrewsPassSeason() {
     return;
   }
   if (state.season === 1) {
-    state.planted.away = all().filter((crew) => crew.place).length + learningNow().length;
+    state.planted.away = everyCity();
   }
+  landPassSeason(awayFrom);
   homeSendsIn();
   homeFindsSomething();
   for (const crew of all()) {

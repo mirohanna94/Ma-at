@@ -10,8 +10,16 @@ const { beginTowns } = await import("../src/rules/towns.js");
 const orders = await import("../src/rules/orders.js");
 const { changeCrews, crewsCarryOn, sendCrew } = orders;
 const crewRules = await import("../src/rules/city-crews.js");
-const { cityCrews, cityCrewsPassSeason, crewById, crewsAtHome, crewsOf, crewWorth, handsInTheFields } =
-  crewRules;
+const {
+  cityCrews,
+  cityCrewsPassSeason,
+  crewById,
+  crewsAtHome,
+  crewsOf,
+  crewWorth,
+  handsInTheFields,
+  harvestFromHome,
+} = crewRules;
 const { peopleDie } = await import("../src/rules/deaths.js");
 const { armyStrength } = await import("../src/rules/battle.js");
 const { forecastHarvest } = await import("../src/rules/work.js");
@@ -82,11 +90,7 @@ test("crews who are away aren't there to sow or to cut, and in the flood nothing
     .slice(0, 5)
     .forEach((crew) => sendCrew(crew, "canals"));
   assert.ok(forecastHarvest() < full * 0.95);
-  assert.ok(
-    Math.abs(
-      orders.harvestBecauseOfHome() - full * 0.02 * crewsAtHome().length * (now().season === 1 ? 2 : 1),
-    ) <= 2,
-  );
+  assert.ok(Math.abs(orders.harvestBecauseOfHome() - full * harvestFromHome()) <= 2);
   cityCrews().forEach((crew) => (crew.place = "canals"));
   now().planted.away = 10;
   assert.ok(Math.abs(handsInTheFields() - 0.6) < 0.001);

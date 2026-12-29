@@ -10,7 +10,7 @@ import { peopleDie, someDead } from "./deaths.js";
 import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
 import { deltaFarmers } from "./towns.js";
-import { CITIES } from "../text/cities.js";
+import { AREAS, areaLand, citiesIn } from "./city-land.js";
 import { FARMLAND_LINES } from "../text/farmland.js";
 
 const TAKES_THE_FLOOD = {
@@ -19,26 +19,18 @@ const TAKES_THE_FLOOD = {
   thebes: { low: 1.35, fair: 0.9, good: 0.9, over: 1.2 },
 };
 
-const TOWNS = {
-  delta: ["bub", "sai", "mem"],
-  middle: ["her", "hrm"],
-  thebes: ["abd", "wst", "edf", "ele"],
-};
-
 const NEEDS = 10; // grain a harvest, for the towns of one area
 
 export function landYield(field) {
-  return TAKES_THE_FLOOD[field][state.flood] * (field === "delta" ? deltaFarmers() : 1);
+  return TAKES_THE_FLOOD[field][state.flood] * areaLand(field) * (field === "delta" ? deltaFarmers() : 1);
 }
 
 export const townsOf = (field) =>
-  TOWNS[field]
-    .map((id) => CITIES.findIndex((city) => city.id === id))
-    .filter((index) => !state.cities[index].dead && !state.cities[index].held);
+  citiesIn(field).filter((index) => !state.cities[index].dead && !state.cities[index].held);
 
 // `harvest` holds what each area brought in. An area that can't feed its own towns asks for grain from the royal store.
 export function townsEatFirst(harvest) {
-  for (const field in TOWNS) {
+  for (const field in AREAS) {
     const missing = NEEDS - harvest[field];
     if (missing > 0 && townsOf(field).length) {
       queueScene(askForGrain(field, missing));
