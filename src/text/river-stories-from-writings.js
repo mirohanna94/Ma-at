@@ -231,7 +231,7 @@ export const RIVER_STORIES = {
         cost: { wine: 1 },
         who: "a",
         mood: "pleased",
-        text: "He’s sent us wine! The pharaoh’s own! We’ll pour some of it out for the goddess, Pharaoh, and I’ll make sure that it’s not too much. Lift them up, girls, one more time, for the pharaoh. {b}, you can open your eyes again now.",
+        text: "We’ve been sent wine! The pharaoh’s own! We’ll pour some of it out for the goddess, Pharaoh, and I’ll make sure that it’s not too much. Lift them up, girls, one more time, for the pharaoh. {b}, you can open your eyes again now.",
         deed: ["You sent wine to the women on their way to the feast at Bubastis", { gods: 2, kin: 1 }],
         later: "wine",
       },
@@ -253,7 +253,7 @@ export const RIVER_STORIES = {
           song: "We’ve made it, Pharaoh, the song about you. It’s got nineteen verses. They were singing it in the temple itself, and the priest pretended that he couldn’t hear the words. The beard’s in the fourth one. I’ve come to ask if we may call you by your name in it, because it’s easier to rhyme.",
           widow:
             "They call me the one with the beard now, Pharaoh, in the whole of Bubastis. I’ve had it painted on my door. I hadn’t laughed since he died, and then I couldn’t stop, and in the night I cried, and that was the first time too. I just thought that I’d come and say so.",
-          late: "They’ve been seen at Elephantine, Pharaoh, those women. They went the whole way south. They’ve told everybody there that the pharaoh’s got a sharp tongue, and that he should have used it to tell them where Bubastis was. They’re on their way back now. I thought I ought to warn you.",
+          late: "They’ve been seen at Elephantine, Pharaoh, those women. They went the whole way south. They’ve told everybody there that the pharaoh’s got a sharp tongue, and ought to have used it to tell them where Bubastis was. They’re on their way back now. I thought I ought to warn you.",
         },
       },
       wine: {
@@ -269,7 +269,7 @@ export const RIVER_STORIES = {
       past: {
         who: "b",
         mood: "calm",
-        text: "Do you remember those women, Pharaoh? The song’s all over the river now. It’s about a pharaoh who’s in such a hurry that he leaves his wig behind. The ferrymen sing it, and so do the washerwomen. I’m sorry to say that it’s a very good beat for rowing. My own lot do it when they think that you’re asleep.",
+        text: "Do you remember those women, Pharaoh? The song’s all over the river now. It’s about a pharaoh in such a hurry that the wig gets left behind. The ferrymen sing it, and so do the washerwomen. I’m sorry to say that it’s a very good beat for rowing. My own lot do it when they think that you’re asleep.",
       },
     },
   },
@@ -474,7 +474,7 @@ export const RIVER_STORIES = {
         mood: { pride: "calm", other: "pleased" },
         text: {
           pride:
-            "Everybody, Pharaoh? They’ve eaten. I mean, they’d be honoured. Yes. Come back, all of you, and sit down. He wants to watch you do it. Try to look as if it’s the first time today.",
+            "Everybody, Pharaoh? They’ve eaten. I mean, they’d be honoured. Yes. Come back, all of you, and sit down. The pharaoh wants to watch you do it. Try to look as if it’s the first time today.",
           other:
             "All of us, Pharaoh, at the same table? There aren’t enough plates. No, we don’t need plates. Go and fetch your grandmother, quickly, and tell her that there’s goose.",
         },
@@ -669,7 +669,7 @@ export const RIVER_STORIES = {
           stone:
             "The stone’s up, Pharaoh, and I wanted to tell you. It went the whole way without a crack. When we were putting it on its base, somebody scratched a small barge into the bottom of it, stuck on a sandbank. You can’t see it now. Nobody ever will. But we all know that it’s there.",
           tired:
-            "They still talk about it, Pharaoh. They’d been pulling since the middle of the night, and they looked up, and the pharaoh was sitting on a sandbank, and he waved. Nobody’s ever waved at them before. They pulled that stone as if it was a basket. When it gets hard now, somebody says, “He waved.”",
+            "They still talk about it, Pharaoh. They’d been pulling since the middle of the night, and they looked up, and the pharaoh was sitting on a sandbank, and waved. Nobody’s ever waved at them before. They pulled that stone as if it was a basket. When it gets hard now, somebody says, “The pharaoh waved.”",
           calf: "She’s called Sandbank, Pharaoh, the calf. She’s nearly as big as her mother. The woman who owns her walks down to the landing whenever there’s a barge, in case it’s your captain. She’s got a cheese for him. He told her that he’d only been doing his duty, and then he asked how the calf was.",
         },
       },

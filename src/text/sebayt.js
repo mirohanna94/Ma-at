@@ -1626,7 +1626,7 @@ export const PAGES = [
     real: "The Instruction of Amenemope, from about 1100 BC, has advice about ferries. Don’t stop people from crossing if there’s room in your boat. If you’re given an oar, then row. Take the fare from somebody who has it, and let somebody who has nothing cross for nothing.",
     made: "The ferryman, the old woman, and the price of a loaf.",
     from: [
-      { t: "The Instruction of Amenemope, chapter 29", u: "http://www.sofiatopia.org/maat/amen_em_apt.htm" },
+      { t: "The Instruction of Amenemope, chapter 29", u: "https://www.sofiatopia.org/maat/amen_em_apt.htm" },
     ],
   },
   {

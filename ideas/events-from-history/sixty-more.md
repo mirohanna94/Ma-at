@@ -1,6 +1,6 @@
 # Sixty more events from ancient writings
 
-**Status:** proposed. None of the 60 has been reviewed yet. 45 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
+**Status:** proposed. None of the 60 has been reviewed yet. 60 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
 
 These are numbers 64 to 123, and none repeats the first 63 or a scene that’s already in the game: 16 for sailing, 20 for time in cities, and 24 for court and its trials. Each one begins from something really written in or about ancient Egypt. **Written** says what the document tells. **In the game** and **Months later** are made up. For 46 of them we checked the passage in a translation. For the other 14 we only had a description of the document, and the source line says so. The same data is in `events.json`.
 
@@ -22,7 +22,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 65. A thief of your own
 
-**Written:** Wenamun was robbed by one of his own crew. The local ruler wouldn’t pay: if the thief had come from his land he would have, but this one belonged to Wenamun’s ship.
+_Written in full._ **Written:** Wenamun was robbed by one of his own crew. The local ruler wouldn’t pay: if the thief had come from his land he would have, but this one belonged to Wenamun’s ship.
 
 **In the game:** You’ve tied up at a town, and a merchant says that one of your rowers has robbed him. The rower is good and well liked. He did it, or another rower did, or the merchant is trying his luck.
 
@@ -32,7 +32,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 66. The man who’s afraid to land
 
-**Written:** A sailor tells an official the story of his shipwreck, because the official’s voyage has gone badly and he has to face the pharaoh. He tells him to wash, to keep his wits about him, and to answer without stammering.
+_Written in full._ **Written:** A sailor tells an official the story of his shipwreck, because the official’s voyage has gone badly and he has to face the pharaoh. He tells him to wash, to keep his wits about him, and to answer without stammering.
 
 **In the game:** A small boat has been keeping behind yours all morning. In it is an official who has failed at something and can’t bring himself to come aboard. You can hear his rower telling him a story to cheer him up.
 
@@ -42,7 +42,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 67. The boats full of women
 
-**Written:** Whole boatloads sailed to the feast at Bubastis with rattles and flutes. At every town on the way they pulled in, shouted jokes at the women on the bank, danced, and pulled up their clothes.
+_Written in full._ **Written:** Whole boatloads sailed to the feast at Bubastis with rattles and flutes. At every town on the way they pulled in, shouted jokes at the women on the bank, danced, and pulled up their clothes.
 
 **In the game:** They’ve seen the royal barge and they’re not going to stop for it. Your wife laughs, or your priest hides his face, or your daughter asks what the joke was. You can shout something back.
 
@@ -52,7 +52,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 68. Mud on the line
 
-**Written:** A day’s sail out from the coast, a weight dropped on a line already comes up with mud on it, although the land can’t be seen.
+_Written in full._ **Written:** A day’s sail out from the coast, a weight dropped on a line already comes up with mud on it, although the land can’t be seen.
 
 **In the game:** The old pilot lets your child drop the line, and shows how he knows where he is by the smell and colour of the mud. He can’t see any longer, and only the child has noticed.
 
@@ -62,7 +62,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 69. A spear in the river
 
-**Written:** A pharaoh lost his temper with a flood that was too high and threw his spear into it. The story says that he went blind for ten years.
+_Written in full._ **Written:** A pharaoh lost his temper with a flood that was too high and threw his spear into it. The story says that he went blind for ten years.
 
 **In the game:** In a bad flood your child, or your general, throws something at the river in a rage, and the rowers stop dead. They want it put right before they’ll go on. The pilot says how, the priest says something else.
 
@@ -72,7 +72,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 70. The poor town’s turn
 
-**Written:** When a princess sailed to Thebes, the voyage took sixteen days, and the nobles of each district on the way had to feed her whole fleet in turn.
+_Written in full._ **Written:** When a princess sailed to Thebes, the voyage took sixteen days, and the nobles of each district on the way had to feed her whole fleet in turn.
 
 **In the game:** Tonight it’s the turn of a town that has nothing. They’ve set a wonderful table. The bread came from the seed grain, or they’ve borrowed it all from the next town, or it’s the leader’s pride and not hunger at all.
 
@@ -82,7 +82,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 71. The fishermen’s rocks
 
-**Written:** A pharaoh found the canal at the cataract blocked with stones. He had it cleared, named it after himself, and ordered the fishermen of Elephantine to clear it every year.
+_Written in full._ **Written:** A pharaoh found the canal at the cataract blocked with stones. He had it cleared, named it after himself, and ordered the fishermen of Elephantine to clear it every year.
 
 **In the game:** Your barge has to wait while thirty fishermen lift rocks out of the way. Their grandfathers were given this job by a pharaoh they can’t name. They’d like to know when it ends.
 
@@ -92,7 +92,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 72. Nobody can turn round
 
-**Written:** Hatshepsut’s two obelisks came down the river on one huge barge, pulled by three rows of oared boats.
+_Written in full._ **Written:** Hatshepsut’s two obelisks came down the river on one huge barge, pulled by three rows of oared boats.
 
 **In the game:** A stone barge is coming down the narrow channel towards you. It can’t stop. Your captain says that nobody makes a pharaoh give way, and the towing crews are shouting something that you can’t quite hear.
 
@@ -102,7 +102,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 73. The monkey on the mast
 
-**Written:** Hatshepsut’s ships came home from Punt with incense trees, gold, dogs, apes and monkeys on board.
+_Written in full._ **Written:** Hatshepsut’s ships came home from Punt with incense trees, gold, dogs, apes and monkeys on board.
 
 **In the game:** A trading ship passes with a monkey loose in the rigging, and it jumps across to yours. It has something shiny in its hand. The trader says that it’s his monkey and that the shiny thing isn’t his.
 
@@ -112,7 +112,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 74. The ferryman’s fare
 
-**Written:** A book of advice says that a ferryman shouldn’t stop a traveller who has nothing. He should take the fare from those who can pay.
+_Written in full._ **Written:** A book of advice says that a ferryman shouldn’t stop a traveller who has nothing. He should take the fare from those who can pay.
 
 **In the game:** You cross in a ferry dressed as nobody. The ferryman turns an old woman away, or he lets her on and glares at you to pay for both. He doesn’t know who you are until you do something about it.
 
@@ -122,7 +122,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 75. The boy at the third oar
 
-**Written:** A father at Thebes wrote to a son who had gone off to join a ship and wouldn’t listen to anything that he was told.
+_Written in full._ **Written:** A father at Thebes wrote to a son who had gone off to join a ship and wouldn’t listen to anything that he was told.
 
 **In the game:** One of your rowers was meant to be a scribe, and his father has written to every harbour. The boy asks you not to say that you’ve seen him. He left because of a debt, a girl, or his father.
 
@@ -132,7 +132,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 76. A boat with no rudder
 
-**Written:** Sinuhe ran away when he overheard that the pharaoh was dead. He hid in the bushes, and crossed the river at dusk in a boat without a rudder, carried by the wind.
+_Written in full._ **Written:** Sinuhe ran away when he overheard that the pharaoh was dead. He hid in the bushes, and crossed the river at dusk in a boat without a rudder, carried by the wind.
 
 **In the game:** A man is drifting across your bow with no rudder and no oar, and he says that he’s fishing. He’s running from something that he heard. He may have understood it wrongly.
 
@@ -142,7 +142,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 77. Not today
 
-**Written:** The Egyptians kept calendars that marked each day as good or bad, and on a bad day it was forbidden to set out on a journey.
+_Written in full._ **Written:** The Egyptians kept calendars that marked each day as good or bad, and on a bad day it was forbidden to set out on a journey.
 
 **In the game:** The pilot won’t untie the rope, because today is a day when nobody travels. You’re expected at a city by tonight. He believes it, or he has seen a crack in the hull and doesn’t want to say so in front of your family.
 
@@ -152,7 +152,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 78. Words for a crocodile
 
-**Written:** On tomb walls, herdsmen point at the water while their cattle cross, and say words that make the crocodile blind.
+_Written in full._ **Written:** On tomb walls, herdsmen point at the water while their cattle cross, and say words that make the crocodile blind.
 
 **In the game:** Cattle are swimming across in front of you, and an old man is standing in the bow of a reed boat with his finger out, speaking. He asks for the barge to be quiet until they’re over. One calf is behind the rest.
 
@@ -162,7 +162,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 79. The long boat with one passenger
 
-**Written:** Sabni went into Nubia to fetch the body of his father, who had died there on a journey. He made him a coffin and wouldn’t trade it or anything else for goods on the way home.
+_Written in full._ **Written:** Sabni went into Nubia to fetch the body of his father, who had died there on a journey. He made him a coffin and wouldn’t trade it or anything else for goods on the way home.
 
 **In the game:** A man is taking a coffin home, slowly, against the wind, and he won’t take a tow, because he promised to do it himself. His father worked for yours. He may ask what his father died for.
 
