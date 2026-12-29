@@ -26,7 +26,7 @@ const GROW_UNTIL = 190;
 const LARGEST = 1.6;
 
 // How tall somebody is on the screen, in dots, above which they get more detail.
-const DOTS_FOR_DETAIL = [170, 65];
+const DOTS_FOR_DETAIL = [230, 105, 50];
 
 const across = new Vector3();
 const along = new Vector3();

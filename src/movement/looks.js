@@ -32,6 +32,13 @@ const DYES = [
   ["#4f7f86", 20],
   ["#46608f", 20],
 ];
+// A sand-coloured cap would look like fair hair from high up.
+const CAPS = [
+  ["#ffffff", 60],
+  ["#b3bfc4", 18],
+  ["#4f7f86", 12],
+  ["#b5442e", 10],
+];
 const LEATHER = [
   ["#7a4a2a", 60],
   ["#a8713f", 40],
@@ -125,27 +132,18 @@ function manWith(dice, clothes, hairs, howManyOld) {
       ["curls", him.hair, 1],
       ["ribbon", pick(dice, DYES)],
     ],
-    cap: [["cap", pick(dice, LINENS)]],
+    cap: [["cap", pick(dice, CAPS)]],
     headcloth: [
       [
         "headcloth",
-        pick(dice, LINENS),
+        pick(dice, CAPS),
         patterned(dice, [
-          [PLAIN, 60],
-          [STRIPES, 40],
+          [PLAIN, 40],
+          [STRIPES, 60],
         ]),
       ],
     ],
-    longcloth: [
-      [
-        "longcloth",
-        dice() < 0.4 ? "#d8b765" : "#ffffff",
-        patterned(dice, [
-          [PLAIN, 55],
-          [STRIPES, 45],
-        ]),
-      ],
-    ],
+    longcloth: [["longcloth", "#ffffff", STRIPES + COLOURS_OF_A_PATTERN * Math.floor(dice() * 4)]],
   }[hair];
   const chin = dice() < (him.old ? 0.5 : 0.28) ? STUBBLE : 0;
   return makeLook({
@@ -297,7 +295,7 @@ function aWoman(dice) {
       [
         "scarf",
         pick(dice, [
-          ["#d8b765", 35],
+          ["#a8713f", 35],
           ["#ffffff", 35],
           ["#4f9a94", 30],
         ]),
@@ -308,7 +306,7 @@ function aWoman(dice) {
       [
         "headcloth",
         pick(dice, [
-          ["#d8b765", 50],
+          ["#b3bfc4", 50],
           ["#ffffff", 50],
         ]),
         STRIPES + COLOURS_OF_A_PATTERN * 3,

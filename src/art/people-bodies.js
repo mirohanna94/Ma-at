@@ -1,4 +1,4 @@
-// The people's bodies, hair and clothes: shapes in three sizes of detail, bent on the graphics card. What each person
+// The people's bodies, hair and clothes: shapes in four sizes of detail, bent on the graphics card. What each person
 // wears comes from src/movement/looks.js. Everything on one person bends with the same bones.
 // Everybody drawn is one row of a picture that holds how each of their bones is turned and where it is.
 // The shapes come from ideas/serious-workers/make-people. The soldiers of the raid are made from the same body.
@@ -24,9 +24,11 @@ import { world } from "./stage.js";
 export const BONE_COUNT = 19;
 export const MOST_BODIES = 430;
 const NUMBERS_IN_A_ROW = BONE_COUNT * 2 * 4;
-const LEVELS = 3;
+const LEVELS = 4;
+const CLOSE_LEVELS = 2; // this many of them show folds, braids, eyes and sheen; the rest are plain
 
 const LINEN = "#f3ead6";
+const METRE = 0.42; // how long a metre is on the map
 
 export const bodies = {}; // the joints and hands of a man and of a child, in metres
 const parts = {}; // for each body, way of wearing hair and piece of clothing, one mesh for every level of detail
@@ -58,6 +60,7 @@ const BEND = `
   varying float vLinen;
   varying float vStyle;
   varying vec3 vStands;
+  varying vec2 vCovered;
   vec3 turned(vec4 turn, vec3 at) {
     return at + 2.0 * cross(turn.xyz, cross(turn.xyz, at) + turn.w * at);
   }
@@ -88,15 +91,24 @@ const BEND = `
   }`;
 
 // What each part is made of, as the shapes give it: 0 skin, 1 linen, 2 a painted belt, 3 hair, 4 eyes, 5 leather, 6 a collar
-// of beads. `vStyle` is for skin 1 with a stubbly chin, 2 with a shaved head, 4 with grey hair, added up. For hair it is 1 with
-// curls and 0 with strands. For cloth it is the pattern, plus 4 for every step along the colours of it.
+// of beads. On skin, linen and hair the paint holds how much of the sky a point sees. `vStyle` is for skin 1 with a stubbly
+// chin, 2 with a shaved head, 4 with grey hair, added up. For hair it is 1 with curls and 0 with braids. For cloth it is the
+// pattern, plus 4 for every step along the colours of it.
+// `peopleHigh` is how far the surface stands out, in metres: folds, braids and beads. It turns the light, not the shape.
 const COLOUR = `
   {
     vec3 colour = vPaint.rgb;
-    int madeOf = int(vPaint.w * 255.0 / 40.0 + 0.5);
-    if (madeOf == 0) {
+    peopleIs = int(vPaint.w * 255.0 / 40.0 + 0.5);
+    if (peopleIs == 0 || peopleIs == 1 || peopleIs == 3) {
+      peopleShade = vPaint.r;
+      colour = vec3(1.0);
+    }
+    if (peopleIs == 0) {
+      // Skin well under the clothes is left out, so that no knee comes through a dress when somebody kneels.
+      if (vStands.y > vCovered.x + 0.05 && vStands.y < vCovered.y - 0.02) discard;
       vec3 marks = texture2D(peopleMarks, vPicture).rgb;
-      colour = vTone.rgb * texture2D(peopleSkin, vPicture).rgb / 0.8;
+      vec3 spots = texture2D(peopleSkin, vPicture).rgb / 0.8;
+      colour = vTone.rgb * spots;
       float style = floor(vStyle + 0.5);
       bool grey = style > 3.5;
       style = mod(style, 4.0);
@@ -106,10 +118,18 @@ const COLOUR = `
       colour = mix(colour, hair, marks.r * 0.93 * (1.0 - shaved * 0.88));
       colour = mix(colour, vec3(0.015, 0.012, 0.012), marks.g * 0.8);
       colour = mix(colour, hair, mod(style, 2.0) * marks.b * 0.55);
-      peopleRoughness = 0.62;
-    } else if (madeOf == 1) {
-      float folds = 0.955 + 0.045 * sin(vPicture.x * 96.0 + sin(vPicture.y * 3.0 + vTone.w * 9.0) * 2.0);
-      colour *= vTone.rgb * linen * folds * vLinen;
+      // Clothes throw shade on the legs below them.
+      peopleShade *= 1.0 - 0.5 * smoothstep(vCovered.x - 0.13, vCovered.x, vStands.y) * step(vCovered.x, 5.0) * step(vStands.y, vCovered.x + 0.05);
+      peopleRoughness = 0.6;
+      #ifdef CLOSE
+        // Dusty feet, and skin that shines a little where it is worn smooth.
+        float dust = smoothstep(0.42, 0.02, vStands.y) * (0.25 + 0.55 * soft(vStands * vec3(30.0, 18.0, 30.0) + vTone.w * 40.0));
+        colour = mix(colour, vec3(0.50, 0.33, 0.17), dust * 0.6);
+        peopleRoughness = 0.44 + 0.3 * dust + 0.16 * soft(vStands * 45.0) + marks.r * 0.3;
+        peopleHigh = 0.0016 * soft(vStands * 60.0) + 0.002 * dot(spots, vec3(0.33));
+      #endif
+    } else if (peopleIs == 1) {
+      colour = vTone.rgb * linen * vLinen;
       float pattern = mod(floor(vStyle + 0.5), 4.0);
       float wanted = floor((vStyle + 0.5) / 4.0);
       vec3 dye = wanted < 0.5 ? vec3(0.34, 0.06, 0.035) : wanted < 1.5 ? vec3(0.05, 0.10, 0.25)
@@ -119,33 +139,136 @@ const COLOUR = `
         // A net of beads over the linen.
         vec2 net = vec2(vPicture.x * 18.0, down * 15.0);
         vec2 lines = abs(fract(vec2(net.x + net.y, net.x - net.y)) - 0.5);
-        float beads = smoothstep(0.38, 0.44, max(lines.x, lines.y));
-        colour = mix(colour, dye, beads * step(0.06, down) * 0.85);
+        float beads = smoothstep(0.38, 0.44, max(lines.x, lines.y)) * step(0.06, down);
+        colour = mix(colour, dye, beads * 0.85);
+        peopleHigh += beads * 0.004;
       } else if (pattern > 1.5) {
         colour = mix(colour, dye, step(0.72, fract(vPicture.x * 22.0)) * step(0.001, down) * 0.8);
       } else if (pattern > 0.5) {
         float hem = step(0.62, down) * step(fract(down * 11.0), 0.5);
         colour = mix(colour, dye, hem * 0.85);
       }
-      colour = mix(colour, vec3(0.36, 0.26, 0.17), smoothstep(0.3, 1.0, vPicture.y) * 0.16);
-    } else if (madeOf == 3) {
-      float rows = vPicture.y * 13.0;
-      float curls = 0.55 + 0.9 * abs(sin(vPicture.x * 75.0 + floor(rows) * 1.57)) * sin(fract(rows) * 3.1416);
-      float strands = 0.85 + 0.35 * sin(vPicture.x * 340.0);
-      colour = vTone.rgb * (vStyle > 0.5 ? curls : strands);
-    } else if (madeOf == 4) {
-      colour = vec3(0.05, 0.035, 0.03);
-    } else if (madeOf == 5) {
+      colour = mix(colour, vec3(0.36, 0.26, 0.17), smoothstep(0.3, 1.0, down) * 0.16);
+      #ifdef CLOSE
+        // Creases that run down the cloth, and on about a third of the pieces the narrow pleats of good linen.
+        vec3 at = vStands * vec3(21.0, 4.0, 21.0) + vTone.w * 50.0;
+        float creases = soft(at + 0.9 * soft(vStands * 9.0));
+        peopleHigh += 0.0065 * creases + 0.0012 * soft(vStands * vec3(70.0, 24.0, 70.0));
+        float pleats = vPicture.x * 58.0;
+        if (fract(vTone.w * 7.0) < 0.36 && pattern < 1.5) {
+          peopleHigh += 0.0045 * abs(sin(pleats * 3.1416)) * fades(pleats);
+          colour *= mix(1.0, 0.86 + 0.18 * abs(sin(pleats * 3.1416)), fades(pleats));
+        }
+        colour *= 0.93 + 0.12 * creases;
+      #endif
+    } else if (peopleIs == 3) {
+      #ifdef CLOSE
+        peopleRoughness = 0.66;
+        if (vStyle > 0.5) {
+          // Rows of small curls, each row half a curl further along.
+          float row = vPicture.y * 13.0;
+          // Fewer fit round the head near the crown.
+          float many = max(4.0, floor(34.0 * sin(min((floor(row) + 0.5) / 13.0 / 0.55, 1.0) * 1.5)));
+          vec2 curl = vec2(vPicture.x * many + 0.5 * mod(floor(row), 2.0), row);
+          vec2 off = fract(curl) - 0.5;
+          float round_ = 1.0 - smoothstep(0.1, 0.62, length(off));
+          float seen = fades(vPicture.x * many) * fades(row);
+          peopleHigh = 0.011 * round_ * seen;
+          colour = vTone.rgb * mix(0.95, 0.45 + 0.95 * round_ + 0.2 * sin(length(off) * 34.0 + atan(off.y, off.x)), seen);
+        } else {
+          // Braids: every one is two strands over each other, all the way down.
+          float braid = vPicture.x * (vPicture.y > 0.24 ? 32.0 : vPicture.y > 0.11 ? 16.0 : 8.0);
+          float across = fract(braid) - 0.5;
+          float strand = abs(sin((vPicture.y * 30.0 + sign(across) * 0.25 + across * 1.2) * 3.1416));
+          float round_ = sqrt(max(0.0, 1.0 - 4.0 * across * across));
+          float seen = fades(braid);
+          peopleHigh = (0.009 * round_ + 0.003 * strand * round_) * seen;
+          colour = vTone.rgb * mix(0.95, 0.3 + 0.75 * round_ + 0.35 * strand, seen);
+        }
+      #else
+        float rows = vPicture.y * 13.0;
+        float curls = 0.55 + 0.9 * abs(sin(vPicture.x * 75.0 + floor(rows) * 1.57)) * sin(fract(rows) * 3.1416);
+        colour = vTone.rgb * (vStyle > 0.5 ? curls : 0.95);
+      #endif
+    } else if (peopleIs == 4) {
+      float middle = length((vPicture - 0.5) * 0.04);
+      colour = mix(vec3(0.03, 0.016, 0.01), vec3(0.62, 0.56, 0.48), smoothstep(0.0058, 0.0068, middle));
+      peopleRoughness = 0.25;
+    } else if (peopleIs == 5) {
       colour *= vTone.rgb;
-    } else if (madeOf == 6) {
-      float row = floor(vPicture.y * 5.0);
-      colour = row < 0.5 ? vec3(0.60, 0.36, 0.07) : row < 1.5 ? vec3(0.05, 0.12, 0.32)
-        : row < 2.5 ? vec3(0.42, 0.06, 0.04) : row < 3.5 ? vec3(0.72, 0.66, 0.52) : vec3(0.04, 0.28, 0.24);
-      colour *= 0.75 + 0.35 * abs(sin(vPicture.x * 150.0));
+      #ifdef CLOSE
+        colour *= 0.8 + 0.35 * soft(vStands * 40.0);
+        peopleRoughness = 0.55;
+      #endif
+    } else if (peopleIs == 6) {
+      float row = vPicture.y * 5.0;
+      colour = row < 1.0 ? vec3(0.60, 0.36, 0.07) : row < 2.0 ? vec3(0.05, 0.12, 0.32)
+        : row < 3.0 ? vec3(0.42, 0.06, 0.04) : row < 4.0 ? vec3(0.72, 0.66, 0.52) : vec3(0.04, 0.28, 0.24);
+      float bead = abs(sin(vPicture.x * 150.0)) * sin(fract(row) * 3.1416);
+      colour *= 0.6 + 0.6 * bead;
       colour = mix(colour, vTone.rgb, vStyle);
+      peopleHigh = 0.006 * bead;
+      peopleRoughness = 0.35;
     }
     diffuseColor.rgb = colour;
   }`;
+
+const HELPERS = `
+  uniform sampler2D peopleSkin, peopleMarks;
+  uniform vec3 linen;
+  float peopleRoughness = 0.9;
+  float peopleHigh = 0.0;
+  float peopleShade = 1.0;
+  int peopleIs = 0;
+  // A thing that repeats is left out once it is finer than the dots of the screen.
+  float fades(float repeats) {
+    return 1.0 - smoothstep(0.22, 0.5, fwidth(repeats));
+  }
+  float dice(vec3 at) {
+    at = fract(at * 0.3183099 + 0.1);
+    at *= 17.0;
+    return fract(at.x * at.y * at.z * (at.x + at.y + at.z));
+  }
+  // Soft random hills, from 0 to 1.
+  float soft(vec3 at) {
+    vec3 from = floor(at);
+    vec3 way = at - from;
+    way = way * way * (3.0 - 2.0 * way);
+    vec2 o = vec2(0.0, 1.0);
+    return mix(
+      mix(mix(dice(from), dice(from + o.yxx), way.x), mix(dice(from + o.xyx), dice(from + o.yyx), way.x), way.y),
+      mix(mix(dice(from + o.xxy), dice(from + o.yxy), way.x), mix(dice(from + o.xyy), dice(from + 1.0), way.x), way.y),
+      way.z);
+  }
+  // Turns the light as if the surface stood out by \`high\`.
+  vec3 raised(vec3 place, vec3 facing, float high, float side) {
+    vec3 right = dFdx(place), up = dFdy(place);
+    vec3 a = cross(up, facing), b = cross(facing, right);
+    float size = dot(right, a) * side;
+    vec3 slope = sign(size) * (dFdx(high) * a + dFdy(high) * b);
+    return normalize(abs(size) * facing - slope);
+  }`;
+
+const RAISE = `
+  #include <normal_fragment_maps>
+  #ifdef CLOSE
+    normal = raised(-vViewPosition, normal, peopleHigh * METRE, faceDirection);
+  #endif`;
+
+// Little sky reaches the hollows. Close by, some sunlight also comes through skin and linen at the edge of the shade.
+const LIGHTEN = `
+  #include <lights_fragment_end>
+  reflectedLight.indirectDiffuse *= mix(0.3, 1.0, peopleShade);
+  reflectedLight.directDiffuse *= mix(0.72, 1.0, peopleShade);
+  reflectedLight.directSpecular *= peopleShade;
+  #if defined(CLOSE) && NUM_DIR_LIGHTS > 0
+    if (peopleIs < 2) {
+      float towards = dot(normal, directionalLights[0].direction);
+      float through = max(0.0, (towards + 0.4) / 1.4) - max(0.0, towards);
+      vec3 passes = peopleIs == 0 ? vec3(0.42, 0.12, 0.05) : vec3(0.26, 0.21, 0.13);
+      reflectedLight.directDiffuse += diffuseColor.rgb * passes * directionalLights[0].color * through * peopleShade * RECIPROCAL_PI;
+    }
+  #endif`;
 
 function bendVertices(shader, reach) {
   Object.assign(shader.uniforms, shared);
@@ -155,15 +278,18 @@ function bendVertices(shader, reach) {
   );
 }
 
-function bodyLook(reach) {
+function bodyLook(reach, close) {
   const look = new MeshStandardMaterial({ roughness: 0.9, side: DoubleSide });
+  if (close) {
+    look.defines.CLOSE = "";
+  }
   look.onBeforeCompile = (shader) => {
     bendVertices(shader, reach);
     shader.vertexShader = shader.vertexShader
       .replace(
         "#include <beginnormal_vertex>",
         `vec3 bentPlace = position; vec3 objectNormal = normal; bendBody(bentPlace, objectNormal);
-        vPaint = paint; vTone = tone; vPicture = uv; vLinen = person.w; vStyle = looks.w; vStands = position;`,
+        vPaint = paint; vTone = tone; vPicture = uv; vLinen = person.w; vStyle = looks.w; vStands = position; vCovered = opened.w > 0.0 ? looks.yz : vec2(9.0);`,
       )
       .replace("#include <begin_vertex>", "vec3 transformed = bentPlace;");
     shader.fragmentShader = shader.fragmentShader
@@ -171,15 +297,17 @@ function bodyLook(reach) {
         "#include <common>",
         `#include <common>
         varying vec4 vPaint; varying vec4 vTone; varying vec2 vPicture; varying float vLinen;
-        varying float vStyle; varying vec3 vStands;
-        const float eyeHeight = EYE_HEIGHT;
-        uniform sampler2D peopleSkin, peopleMarks; uniform vec3 linen;
-        float peopleRoughness = 0.9;`.replace("EYE_HEIGHT", bodies.man.eye[1].toFixed(4)),
+        varying float vStyle; varying vec3 vStands; varying vec2 vCovered;
+        const float eyeHeight = ${bodies.man.eye[1].toFixed(4)};
+        const float METRE = ${METRE.toFixed(4)};
+        ${HELPERS}`,
       )
       .replace("#include <color_fragment>", COLOUR)
-      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = peopleRoughness;");
+      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = peopleRoughness;")
+      .replace("#include <normal_fragment_maps>", RAISE)
+      .replace("#include <lights_fragment_end>", LIGHTEN);
   };
-  look.customProgramCacheKey = () => "people";
+  look.customProgramCacheKey = () => (close ? "people-close" : "people");
   return look;
 }
 
@@ -226,16 +354,18 @@ export function buildBodies({ marks, shapes, shapesList, skin }) {
   Object.assign(bodies, shapesList.bodies);
   // The numbers inside need a start that divides by two, which a slice of the file always has.
   const bytes = shapes.buffer.slice(shapes.byteOffset, shapes.byteOffset + shapes.byteLength);
-  const look = bodyLook(shapesList.open);
+  const looksOfLevels = Array.from({ length: LEVELS }, (_, level) =>
+    bodyLook(shapesList.open, level < CLOSE_LEVELS),
+  );
   const shadow = shadowLook(shapesList.open);
   for (const [name, { covers, levels }] of Object.entries(shapesList.parts)) {
     parts[name] = { covers, levels: [] };
-    for (const level of levels) {
+    for (const [detail, level] of levels.entries()) {
       const shape = readShape(bytes, level, shapesList);
       const person = eachPerson(shape, "person");
       const tone = eachPerson(shape, "tone");
       const looks = eachPerson(shape, "looks");
-      const mesh = new InstancedMesh(shape, look, MOST_BODIES);
+      const mesh = new InstancedMesh(shape, looksOfLevels[detail], MOST_BODIES);
       mesh.instanceMatrix.setUsage(DynamicDrawUsage);
       mesh.customDepthMaterial = shadow;
       mesh.castShadow = mesh.receiveShadow = true;
