@@ -84,3 +84,19 @@ that breaking the god of a taken city was made up. That was too strong, and has 
 
 `tools/upkeep-over-time.mjs`: left alone for 15 years, nearly everything is a ruin. Looked after, nothing changes, and a
 temple, a quay and Osiris together cost 300 blocks a year.
+
+## Breaking for real, once
+
+Asked for on 2026-12-29: a statue of the pharaoh that is pulled down should break in a different way each time, crumbling
+after it topples, and the result should be kept as still geometry instead of drawing the loose pieces forever.
+
+- `src/art/break-once.js` does it for any closed model that stands with its foot at y = 0. It cuts the model into 9 to 19
+  rough pieces, tips it over, breaks it into a few lumps when it lands, and those into pieces if they land hard.
+  `still()` gives the heap as one shape. The seed decides everything, so a saved game keeps one number and no pieces.
+- Working out a whole fall takes about a tenth of a second. Watched live, it is spread over three or four seconds.
+- `src/movement/falling-statues.js` uses it on the map: six people come out of the gate with two ropes, and go back in.
+  It falls away from other statues, buildings and the gate. `fallen` holds the turn it came down, and that is the seed.
+- Not done: people who work in the fields don't step out of the way of the pieces.
+
+Battered golden gods had dark mud on them, which read as the gold turning black. Now they have dents, torn gold with pale
+stone under it, and drifted sand (`src/art/battered-gods.js`). Nothing on them is dark.

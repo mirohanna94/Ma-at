@@ -2,6 +2,7 @@
 // the land. The happier people are, the more of them are out. Nothing here changes the numbers of the game.
 import { isSeenAsHeld } from "./raid-clock.js";
 import { animateAngryCities } from "./angry-city.js";
+import { animateFallingStatues } from "./falling-statues.js";
 import { animateRaid } from "./city-raid.js";
 import { animateCopperQueues } from "./copper-queue.js";
 import { cityModels } from "../art/city-models.js";
@@ -92,6 +93,7 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   animateFestivals(time, keptClear);
   animateAngryCities(seconds, time);
   animateRaid(realSeconds, realTime);
+  animateFallingStatues(realSeconds, realTime);
   animateCopperQueues(time);
   animateSky(realTime);
   finishFish();

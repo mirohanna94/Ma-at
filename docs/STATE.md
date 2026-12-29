@@ -77,8 +77,8 @@ workplace and building site. `cities` holds how many houses stand outside the wa
 and the site the city had moved to (`at`). `news` is what changed last season.
 A city's own building is in `cities[]` too, all of it missing in older saves (`src/rules/city-growth.js`): `works` is what it
 put up, each with its `kind` and its place, as `list` (`buildings` or `statues`) and `place`, a number in `cityLots()` in
-`src/map/city-lots.js`, so the order there can't change. A statue of the pharaoh also has `king`, `reign` and `fallen` (1 once
-the city pulled it down). A statue has `wear` too. `wall` is how many pieces of the new wall stand, `rested` the seasons since the city last built, and
+`src/map/city-lots.js`, so the order there can't change. A statue of the pharaoh also has `king`, `reign` and `fallen` (the
+turn it was pulled down, which also decides how it broke; 1 in older saves). A statue has `wear` too. `wall` is how many pieces of the new wall stand, `rested` the seasons since the city last built, and
 `fell` the last turn an enemy held it. `toolsDown` is 1 while its people refuse to work for a pharaoh they hate.
 
 `land.desert` is how far the desert has come to life (`src/rules/desert.js`): `alive` now and `most` ever, from 0 to 30,

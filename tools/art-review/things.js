@@ -116,16 +116,6 @@ const models = (id, group, name, list, camera) => ({
 });
 const statues = [
   models(
-    "statue-pharaoh",
-    "statues",
-    "A city’s statue of you",
-    [
-      ["Standing", "seatedPharaoh"],
-      ["Pulled down", "fallenPharaoh"],
-    ],
-    {},
-  ),
-  models(
     "town-statues",
     "statues",
     "Other statues in the cities",

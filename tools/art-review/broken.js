@@ -1,12 +1,18 @@
 // What time and enemies do to things: monuments and statues wearing away, and a raid on every city.
 import { box, builtMaterial, landModel, onStand } from "./game-on-film.js";
+import { breakOnce } from "../../src/art/break-once.js";
 import { brokenMonument } from "../../src/art/broken-monuments.js";
 import { cityModels } from "../../src/art/city-models.js";
 import { brokenStoneLook, godShapes, goldenLook, tornGod } from "../../src/art/gods.js";
+import { landKinds } from "../../src/art/land-models.js";
 import { monumentModel } from "../../src/art/monuments.js";
 import { osirisModel } from "../../src/art/osiris-statue.js";
 import { SANDSTONE } from "../../src/art/palette.js";
 import { beginRaid, raid, RAID_LASTS } from "../../src/movement/raid-clock.js";
+import { cityLots } from "../../src/map/city-lots.js";
+import { showLand } from "../../src/art/living-land.js";
+import { cityBuildsForItself } from "../../src/rules/city-growth.js";
+import { landMemory } from "../../src/rules/land.js";
 import { state } from "../../src/rules/state.js";
 import { RAID_VIEWS, RAID_WIDE } from "../../src/ui/raid-view.js";
 import { ABYDOS, enemiesWreck } from "../../src/rules/upkeep.js";
@@ -86,6 +92,82 @@ const wear = [
   }),
   ...STATUES.map(([kind, name]) => wears(kind, name, (stage) => landModel(kind + (stage || "")))),
 ];
+
+// ---- Your statue pulled down. Each fall is worked out as it happens, and then kept as one still shape ----
+
+const SIZE = 1.5; // as on the map, where the plinth keeps its own size
+const STATUE_PLINTH = { foot: 0.12 / SIZE, ledge: [0.31 / SIZE, 0.43 / SIZE] };
+const FALLS = [3, 8, 14, 21, 30, 34];
+const falling = {
+  id: "statue-pharaoh",
+  group: "statues",
+  name: "Your statue is pulled down",
+  note: `${NOT_YET} It breaks differently each time.`,
+  forms: FALLS.map((seed, i) => {
+    let fall;
+    let lying = false;
+    return {
+      name: `Fall ${i + 1}`,
+      seconds: 6,
+      turns: 0.12,
+      el: 0.42,
+      az: 0.35,
+      fits: { d: 6, look: 0.35 },
+      model() {
+        const { shape, look } = landKinds.seatedPharaoh;
+        fall = breakOnce(shape, { seed, ...STATUE_PLINTH });
+        lying = false;
+        const group = onStand([landKinds.statuePlinth.shape, landKinds.statuePlinth.look]);
+        const pieces = fall.group(look);
+        pieces.scale.setScalar(SIZE);
+        group.add(pieces);
+        return group;
+      },
+      step(seconds, shown) {
+        fall.step(seconds);
+        if (fall.done && !lying) {
+          lying = true;
+          shown.remove(shown.children[1]);
+          const heap = onStand([fall.still(), landKinds.seatedPharaoh.look]);
+          heap.scale.setScalar(SIZE);
+          shown.add(heap);
+        }
+      },
+    };
+  }),
+};
+
+// The same on the map: a city that can't stand you any more pulls it down.
+const pulledOver = {
+  id: "statue-ropes",
+  group: "statues",
+  name: "A city pulls your statue down",
+  note: NOT_YET,
+  forms: [7, 5, 3, 2].map((index) => {
+    const statueOf = () => landMemory().cities[index].works.find(({ kind }) => kind === "pharaoh");
+    return {
+      name: CITIES[index].n,
+      seconds: 11,
+      d: 6,
+      el: 0.45,
+      set() {
+        growCity(index, 40, { you: 95 });
+        for (let i = 0; i < 6 && !statueOf(); i++) {
+          cityBuildsForItself(index, landMemory().cities[index], () => {});
+        }
+      },
+      at() {
+        const { x, z } = cityLots(index, state.cities[index].at).statues[statueOf().place];
+        return [x, z + 0.3];
+      },
+      wait: 3,
+      last() {
+        statueOf().fallen = state.turn;
+        showLand();
+      },
+    };
+  }),
+};
 
 // ---- A raid on every city. The whole of it takes RAID_LASTS seconds ----
 
@@ -231,4 +313,4 @@ const raids = CITIES.map((city, index) => {
   };
 });
 
-export const BROKEN_THINGS = [...raids, ...wear];
+export const BROKEN_THINGS = [...raids, falling, pulledOver, ...wear];

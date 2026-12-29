@@ -34,7 +34,7 @@ const FAR_AWAY = 17;
 const watchers = {};
 const ways = {};
 
-const isDry = (x, z) =>
+export const isDry = (x, z) =>
   Math.abs(z - riverZ(x)) > riverHalfWidth(x) - 0.05 && standingHeight(x, z) > waterTop() + 0.05;
 
 // Some cities have fields, or a side channel, right up to the gate. There only the paved way to the water is left.

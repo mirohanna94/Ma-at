@@ -162,7 +162,7 @@ globalThis.film = {
       shown = null;
     }
     if (form.model) {
-      fits = fitTo(forms.map((each) => each.model()));
+      fits = form.fits ?? fitTo(forms.map((each) => each.model()));
       shown = form.model();
       shown.rotation.order = "YXZ";
       stand.add(shown);
@@ -187,6 +187,7 @@ globalThis.film = {
       for (let i = 0; i < 4; i++) {
         drawMap(form, 0, 0.05);
       }
+      form.last?.();
     });
     return { kind: "map", seconds: form.seconds, rate: form.rate };
   },
@@ -196,7 +197,8 @@ globalThis.film = {
     const swing = Math.sin(part * Math.PI * 2);
     if (form.model) {
       renderer.shadowMap.autoUpdate = true;
-      drawStand(form, swing * TURNS);
+      form.step?.(seconds, shown);
+      drawStand(form, swing * (form.turns ?? TURNS));
     } else {
       renderer.shadowMap.autoUpdate = shadowsNext = !shadowsNext;
       drawMap(form, swing * SWAYS, seconds);
