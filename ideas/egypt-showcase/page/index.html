@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What Egypt could look like</title>
+<meta name="claude:search" content="A 3D showcase of ancient Egypt to fly over and walk through: a temple the size of Karnak with its hall of 134 columns, a crowded city, a harbour, a cliff temple, rock-cut giants, a desert fortress, a quarry, pyramids and an oasis. Each place can be switched between states such as being built, at its best, robbed or buried in sand, at any hour of the day.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#20160e;color:#f7ecd7;font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
+#view:active{cursor:grabbing}
+#wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#20160e;font:400 28px/1.3 Marcellus,Georgia,serif;padding:24px}
+#wait small{display:block;font:500 16px "Alegreya Sans",sans-serif;color:#cdb691;margin-top:10px}
+header{position:fixed;left:20px;top:16px;max-width:min(400px,calc(100% - 40px));pointer-events:none;text-shadow:0 1px 3px #000c,0 0 18px #0009}
+h1{font:400 34px/1.05 Marcellus,Georgia,serif;margin:0 0 6px}
+header p{margin:0}
+#top{position:fixed;right:16px;top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+footer{position:fixed;left:0;right:0;bottom:0;padding:34px 16px 14px;display:grid;gap:10px;background:linear-gradient(#0000,#170e07d9 45%)}
+button{font:700 16px/1 "Alegreya Sans",sans-serif;min-height:44px;padding:0 15px;border:0;border-radius:4px;background:#2b1d11d9;color:#f7ecd7;cursor:pointer;white-space:nowrap}
+button:hover{background:#4a3320}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+button[aria-pressed=true]{background:#e9c57a;color:#26180b}
+#places{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}
+#places button{flex:none}
+#row{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}
+#states{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:3px}
+#states button{border-radius:0;flex:none}
+#states button:first-child{border-radius:4px 0 0 4px}
+#states button:last-child{border-radius:0 4px 4px 0}
+label{display:flex;gap:10px;align-items:center;min-height:44px}
+label b{min-width:88px}
+input{accent-color:#e9c57a;width:clamp(110px,17vw,220px);height:30px}
+#speed{margin-left:auto;color:#d8c3a0;font-size:14px}
+#busy{position:fixed;left:50%;top:45%;translate:-50% 0;background:#20160ee6;padding:14px 22px;border-radius:4px;font:400 20px Marcellus,Georgia,serif}
+#stick{position:fixed;left:22px;bottom:190px;width:116px;height:116px;border-radius:50%;background:#20160e80;border:2px solid #f7ecd766;touch-action:none}
+#stick::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#e9c57a;transform:translate(calc(var(--x,0)*34px),calc(var(--y,0)*34px))}
+.bare header,.bare footer,.bare #tour,.bare #walk,.bare #stick{display:none}
+body:not(.ready) header,body:not(.ready) #top,body:not(.ready) footer{visibility:hidden}
+@media(max-width:700px){header{top:70px;left:16px}h1{font-size:26px}#top{left:16px;justify-content:flex-start}#top button{padding:0 11px}footer{padding:30px 12px 10px;gap:6px}#places{margin:0 -12px;padding:3px 12px}#row{gap:4px 14px}#states{width:100%}#states button{padding:0 11px}label{flex:1 1 45%}label b{min-width:76px}input{width:100%}#speed{width:100%;margin:0}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="A 3D view of ancient Egypt. Drag to look round, and use the arrow keys to move."></canvas>
+<header><h1 id="name"></h1><p id="note"></p></header>
+<div id="top"><button type="button" id="tour" aria-pressed="false">Show me everything</button><button type="button" id="walk" aria-pressed="false">Walk</button><button type="button" id="hide">Hide buttons</button></div>
+<div id="stick" hidden></div>
+<footer>
+<div id="row"><div id="states" role="group" aria-label="State of this place"></div>
+<label><b id="hourName">Morning</b><input id="hour" type="range" min="4.5" max="20.5" step="0.05" value="9.2" aria-label="Time of day"></label>
+<label id="fullRow"><b>How full</b><input id="full" type="range" min="0.15" max="1" step="0.05" value="0.8" aria-label="How full the city is"></label>
+<span id="speed"></span></div>
+<nav id="places" aria-label="Places"></nav>
+</footer>
+<div id="busy" hidden>Changing it</div>
+<div id="wait"><span>Opening Egypt</span><small>This takes a few seconds.</small></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
