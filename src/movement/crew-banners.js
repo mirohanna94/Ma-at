@@ -8,7 +8,7 @@ import { lerp } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { ordersGiven } from "../rules/changed-orders.js";
-import { MARCHING } from "../rules/city-crews.js";
+import { bannerSize, MARCHING } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
 import { isShop } from "../rules/workshops.js";
 import { CITIES } from "../text/cities.js";
@@ -147,6 +147,7 @@ export function drawBanners(crews, time) {
     if (bearer && bearer.x != null) {
       const { group, cloth } = bannerOf(crew);
       group.visible = true;
+      group.scale.setScalar(BANNER_SIZE * bannerSize(crew));
       group.position.set(bearer.x - 0.3, bearer.walking ? 0.12 : 0.05, bearer.z - 0.12);
       group.rotation.z = bearer.walking ? Math.sin(time * 9 + crew.id) * 0.05 : 0;
       cloth.rotation.x = Math.sin(time * 1.7 + crew.id) * 0.05 - 0.04;

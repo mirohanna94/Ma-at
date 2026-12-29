@@ -1,7 +1,9 @@
 // A city that the enemy holds: what they break, how it goes on without you, and three ways to get it back.
+import { victoryStela } from "../events/victory-stela.js";
 import { armyStrength, callBattle } from "../rules/battle.js";
 import { newNoble } from "../rules/characters.js";
 import { addBond, addFolk, addTrust } from "../rules/cities.js";
+import { remembers } from "../rules/city-moods.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { peopleJoin, someDead } from "../rules/deaths.js";
 import { catchIllness } from "../rules/doctor.js";
@@ -116,6 +118,7 @@ function letterFromInside(city, why) {
           () => {
             recordDeed("deaf");
             addTrust(city, -10);
+            remembers(state.cities.indexOf(city), "noAnswer", 0);
           },
           { mood: "hurt" },
         ),
@@ -185,6 +188,9 @@ function regain(how) {
   }
   city.folk = Math.max(city.folk, 32);
   addTrust(city, how === "fought" ? 16 : 6);
+  if (how === "fought") {
+    remembers(index, "wonBack", 1);
+  }
   addBond(city, how === "fought" ? 14 : 4);
   if (how !== "emptied") {
     cheerEveryone(2);
@@ -305,7 +311,9 @@ function cityTakenBack(self) {
   loseFighters(someDead(20, 60));
   shiftLoyalty("army", self ? 14 : 9);
   FACTIONS.forEach((faction) => shiftLoyalty(faction, 3));
+  const { foe, city } = march();
   regain("fought");
+  victoryStela({ foe, city, led: self ? 1 : 0 });
 }
 
 function stillTheirs(self) {

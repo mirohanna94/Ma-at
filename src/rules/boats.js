@@ -4,6 +4,8 @@
 //
 // metals.js asks carryAway() for every load that sets off, and passes each month's loads through boatsPassMonth().
 import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
+import { boatsAreFaster, boatsSinkLess } from "../guilds/benefits.js";
+import { isHeldUp } from "../guilds/harbours.js";
 import { note } from "./chronicle.js";
 import { CARRIES, feluccas, feluccasPassMonth, takeAboard } from "./feluccas.js";
 import { pick, randInt, random } from "./random.js";
@@ -58,7 +60,7 @@ export const freeBoats = () => fleet().boats.filter((boat) => !loadOf(boat));
 
 // Who takes this amount, how many months they need, and how much of it is left for somebody else to take.
 export function carryAway(thing, amount, from, to) {
-  const far = Math.abs(goalX(to) - from) > FAR ? 1 : 0;
+  const far = Math.abs(goalX(to) - from) > FAR && !boatsAreFaster() ? 1 : 0;
   const ways = [byCedarBoat, byFelucca];
   if (FELUCCAS_FIRST.includes(thing)) {
     ways.reverse();
@@ -91,7 +93,7 @@ function byFelucca(thing, amount) {
 }
 
 // Whether a load that is still on its way will be there before this season's work is done.
-export const comesInTime = (load) => load.by !== "donkey" || load.turn < state.turn;
+export const comesInTime = (load) => (load.by !== "donkey" || load.turn < state.turn) && !isHeldUp(load);
 
 // ---- Building one ----
 
@@ -126,7 +128,8 @@ export function chanceOfSinking(boat) {
     (state.season === 0 ? FLOOD : 1) *
     (1 + seasonsOld(boat) / OLD) *
     (careless ? CARELESS : 1) *
-    (marked ? MARKED : 1)
+    (marked ? MARKED : 1) *
+    boatsSinkLess()
   );
 }
 
@@ -170,7 +173,7 @@ function sink(load, boat) {
 export function boatsPassMonth(loads) {
   return feluccasPassMonth(loads, whereIs).filter((load) => {
     const boat = boatOf(load);
-    if (!boat || state.turn < (fleet().calm || 0) || random() >= chanceOfSinking(boat)) {
+    if (!boat || isHeldUp(load) || state.turn < (fleet().calm || 0) || random() >= chanceOfSinking(boat)) {
       return true;
     }
     sink(load, boat);

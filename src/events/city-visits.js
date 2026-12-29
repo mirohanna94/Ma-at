@@ -17,6 +17,7 @@ import {
   payOrGain,
   replaceNoble,
 } from "../rules/cities.js";
+import { remembers } from "../rules/city-moods.js";
 import { peopleDie, someDead } from "../rules/deaths.js";
 import { arrangeMatch, kinInCity } from "../rules/kin.js";
 import { inTheirNames } from "../rules/people-names.js";
@@ -26,6 +27,7 @@ import { mattersPassMonth } from "../matters/matters.js";
 import { visitRuins } from "../rules/river.js";
 import { state } from "../rules/state.js";
 import { godOf, visitTemple } from "../rules/temples.js";
+import { THEBES } from "../rules/thebes.js";
 import { canSailTo, spendMonth } from "../rules/time.js";
 import { sendNobleAwayOption } from "../rules/characters.js";
 import { kindFrom, rollNature } from "../rules/sliders.js";
@@ -36,7 +38,9 @@ import { CITIES, CITY_LINES } from "../text/cities.js";
 import { ANY_CITY, CITY_PROBLEMS } from "../text/city-problems.js";
 import { REMEMBERS_CHILD } from "../text/city-stays.js";
 import { COURT } from "../text/people.js";
-import { playThen, stayInCity } from "./city-stay.js";
+import { stayInCity } from "./city-stay.js";
+import { comeAshore } from "./thebes-look.js";
+import { playThen } from "./play-then.js";
 
 // Which of a city's problems have been brought to the pharaoh. Older saves only know about the first.
 const solvedIn = (city) => city.solved || (city.caseDone ? [0] : []);
@@ -96,7 +100,8 @@ export function visitCity(cityIndex) {
   city.seen = state.turn;
   addBond(city, 3);
   if (city.dead) {
-    return visitRuins(cityIndex);
+    const ruins = visitRuins(cityIndex);
+    return cityIndex === THEBES ? { ...ruins, city: comeAshore() } : ruins;
   }
   if (city.stage === 2) {
     return angryCrowd(cityIndex);
@@ -288,6 +293,7 @@ export function visitCity(cityIndex) {
             sub: "Costs " + place.amt + " " + place.gives + " at harvest",
             f: () => {
               city.free = 1;
+              remembers(cityIndex, "taxLet", 1);
               addFolk(city, 13);
               addTrust(city, 12);
               addBond(city, 5);
@@ -303,6 +309,7 @@ export function visitCity(cityIndex) {
               addFolk(city, -15);
               addTrust(city, -12);
               addBond(city, -3);
+              remembers(cityIndex, "taxMore", 0);
               recordDeed("greed");
               return fromSomeone("hurt", pick(CITY_LINES.heavy));
             },
@@ -614,6 +621,7 @@ function angryCrowd(cityIndex) {
                   addBond(city, 22);
                   city.folk = 34;
                   addTrust(city, -30);
+                  remembers(cityIndex, "gateCleared", 0);
                   city.calm = 3;
                   city.stage = 0;
                   city.hot = 0;

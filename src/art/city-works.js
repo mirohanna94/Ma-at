@@ -455,6 +455,54 @@ function namingStone() {
   ];
 }
 
+// The pharaoh's victory stela: a tall stone with a round top, and on it the pharaoh with a mace, holding an enemy by the hair.
+const STELA_SKIN = "#a4502c";
+const STELA_WHITE = "#f7f0dc";
+function victoryStela() {
+  const front = 0.052;
+  // A piece of the picture, raised a little from the stone. `lean` tips it to the right.
+  const cut = (x, y, wide, high, color, lean = 0, deep = 0.012) =>
+    placeShape(box(wide, high, deep, color, 0, -high / 2, 0), x, y, front, 0, 0, -lean);
+  return [
+    box(0.46, 0.66, 0.1, "#efe0c2", 0, 0, 0),
+    placeShape(cylinder(0.23, 0.23, 0.1, "#efe0c2", 0, -0.05, 0, 18), 0, 0.66, 0, Math.PI / 2),
+    // A winged sun over everything.
+    ball(0.024, "#b5502e", 0, 0.83, front, 1, 1, 0.3),
+    ...pair((side) => cut(side * 0.075, 0.832, 0.11, 0.018, BLUE, side * 0.12)),
+    cut(0, 0.3, 0.4, 0.01, CUT),
+    // The pharaoh, striding to the right.
+    cut(-0.105, 0.36, 0.028, 0.13, STELA_SKIN, 0.42),
+    cut(-0.03, 0.36, 0.028, 0.13, STELA_SKIN, -0.36),
+    cut(-0.068, 0.445, 0.085, 0.07, STELA_WHITE),
+    cut(-0.068, 0.525, 0.062, 0.11, STELA_SKIN),
+    cut(-0.068, 0.57, 0.08, 0.022, GOLD),
+    ball(0.027, STELA_SKIN, -0.064, 0.61, front, 1, 1.1, 0.35),
+    cut(-0.074, 0.655, 0.036, 0.075, STELA_WHITE, -0.1),
+    ball(0.015, STELA_WHITE, -0.078, 0.7, front, 1, 1, 0.5),
+    // The arm with the mace, up behind his head.
+    cut(-0.128, 0.585, 0.02, 0.085, STELA_SKIN, -0.75),
+    cut(-0.152, 0.645, 0.018, 0.075, STELA_SKIN, 0.15),
+    cut(-0.115, 0.69, 0.009, 0.13, CEDAR, 1.15),
+    ball(0.019, STELA_WHITE, -0.054, 0.717, front, 1, 1, 0.5),
+    // The arm that holds the enemy, and the enemy on his knees, looking back.
+    cut(-0.005, 0.54, 0.018, 0.11, STELA_SKIN, 1.75),
+    cut(0.062, 0.512, 0.02, 0.05, DARK),
+    ball(0.023, "#6e3f27", 0.066, 0.472, front, 1, 1.1, 0.35),
+    cut(0.082, 0.415, 0.05, 0.09, "#6e3f27", -0.28),
+    cut(0.09, 0.35, 0.062, 0.045, "#d08a3c"),
+    cut(0.108, 0.318, 0.1, 0.024, "#6e3f27"),
+    cut(0.142, 0.44, 0.015, 0.09, "#6e3f27", -0.7),
+    // The writing underneath.
+    ...count(5, (i) =>
+      count(11, (k) =>
+        (i * 5 + k * 3) % 7
+          ? box(0.018, 0.012 + ((i + k) % 3) * 0.006, 0.006, CUT, -0.165 + k * 0.033, 0.05 + i * 0.045, 0.051)
+          : [],
+      ),
+    ),
+  ];
+}
+
 // What a statue stands on.
 const statuePlinth = () => [
   box(0.6, 0.24, 0.84, SANDSTONE, 0, -0.12, 0),
@@ -532,6 +580,7 @@ export const CITY_WORK_BUILDERS = {
     look: () => material("#ffffff", { vertexColors: true, emissive: "#ff8a2c", emissiveIntensity: 0.9 }),
   },
   namingStone: standing(namingStone),
+  victoryStela: standing(victoryStela),
   statuePlinth: standing(statuePlinth),
   pool: standing(pool),
   cityWall: standing(wall),

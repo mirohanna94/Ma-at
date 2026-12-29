@@ -1,9 +1,16 @@
 // "Go to war", on the war stone: the commander says where the army could march, or why it can't yet.
 import { inWords } from "../text/childhood.js";
 import { heldCity, marching } from "../invasion/enemies.js";
+import { planRaid, raidIsOut, whoCouldRaid } from "../guilds/border.js";
+import { RAID } from "../guilds/border-text.js";
 import { state } from "../rules/state.js";
 import { planWar } from "../rules/war.js";
+import { canConquerCanaan } from "./canaan.js";
+import { canConquerLibya } from "./libya.js";
 import { canConquerNubia, nubia } from "./nubia.js";
+
+const FEW_MEN =
+  "I’d need two hundred men in the barracks before I could march anywhere, Pharaoh. But the spearmen’s guild could be over the border and home again in one season, if all that you want is somebody else’s gold.";
 
 const notNow = (text) => ({
   who: "general",
@@ -23,6 +30,12 @@ export function goToWar() {
       "There’s an enemy inside our own country, Pharaoh. Until that’s settled, I won’t take a single man out of it to fight somewhere else.",
     );
   }
+  const raiders = whoCouldRaid();
+  const raid =
+    raiders && !raidIsOut() ? [{ t: RAID.option, sub: RAID.optionSub, f: () => planRaid(raiders) }] : [];
+  if (state.at.barracks < 2 && raid.length) {
+    return { ...notNow(FEW_MEN), opts: [...raid, ...notNow("").opts] };
+  }
   if (state.at.barracks < 2) {
     return notNow(
       "I’d need two hundred men in the barracks before I could march anywhere, Pharaoh. Carve crews under the barracks on this stone, and ask me again when they’ve learned which end of a spear to hold.",
@@ -32,7 +45,7 @@ export function goToWar() {
     who: "general",
     mood: "pleased",
     text:
-      `There are ${inWords(state.at.barracks)} hundred men in the barracks, Pharaoh, and they’d rather march than drill. Kush is the war that I know how to fight. We can go up the river for its gold and come home again, or we can go to stay.` +
+      `There are ${inWords(state.at.barracks)} hundred men in the barracks, Pharaoh, and they’d rather march than drill. We can go up the river for the gold of Kush and come home again. Or we can go to stay, there or in the west or along the coast.` +
       (nubia().wed
         ? " I won’t take Napata itself, though, while your own family lives in the king’s house."
         : nubia().under
@@ -40,18 +53,25 @@ export function goToWar() {
           : ""),
     opts: [
       { t: "March for the gold of Kush.", sub: "A raid. They will be gone two seasons", f: () => planWar() },
-      ...(canConquerNubia()
-        ? [
-            {
-              t: "Take Kush itself, and keep it.",
-              sub: "A harder war. If you win, you choose who rules it",
-              f: () => {
-                state.conquest = "nubia";
-                return planWar();
+      ...[
+        [canConquerNubia(), "nubia", "Take Kush itself, and keep it."],
+        [canConquerLibya(), "libya", "March west, and break the Meshwesh."],
+        [canConquerCanaan(), "canaan", "Take Gaza, and the coast behind it."],
+      ].flatMap(([can, land, t]) =>
+        can
+          ? [
+              {
+                t,
+                sub: "A harder war. If you win, you choose who holds it",
+                f: () => {
+                  state.conquest = land;
+                  return planWar();
+                },
               },
-            },
-          ]
-        : []),
+            ]
+          : [],
+      ),
+      ...raid,
       { t: "Not this season.", f: () => null },
     ],
   };

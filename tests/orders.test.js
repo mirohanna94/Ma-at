@@ -17,8 +17,7 @@ const {
   seasonsToFinish,
   spareGrain,
 } = await import("../src/rules/orders.js");
-const { beginTowns, townLevel, townsPassSeason, childrenReadyToLearn } =
-  await import("../src/rules/towns.js");
+const { beginTowns, townLevel, townsPassSeason } = await import("../src/rules/towns.js");
 const { teachChildren } = await import("../src/rules/teachers.js");
 const { crewBonus, crewComesHome } = await import("../src/rules/crews.js");
 const { landYield } = await import("../src/rules/farmland.js");
@@ -38,12 +37,8 @@ function ordinaryCrews() {
   cityCrews();
 }
 
-const lesson = () => now().q.findLast((scene) => scene.kind === "learn");
-
-const choose = (craft) =>
-  lesson()
-    .opts.find((option) => option.t === TOWN_CRAFTS[craft].learn)
-    .f();
+// What the children of Memphis were learning when a game was saved before there were guilds.
+const choose = (craft) => (now().towns.memphis.learning = { craft, left: 6 });
 
 function learn(craft, seasons = 6) {
   choose(craft);
@@ -198,7 +193,6 @@ test("each trade changes something different", () => {
   assert.equal(landYield("delta"), delta);
   now().season = 0;
   now().q = [];
-  childrenReadyToLearn();
   learn("farmers");
   assert.ok(landYield("delta") > delta);
   assert.equal(townLevel("boats"), 0);
@@ -217,7 +211,6 @@ test("masons who die in a war leave nobody to teach the next ones", () => {
 test("a game without towns, such as an older save, is left alone", () => {
   newGame();
   townsPassSeason();
-  childrenReadyToLearn();
   assert.equal(now().towns, undefined);
   assert.equal(crewBonus("site"), 1);
 });

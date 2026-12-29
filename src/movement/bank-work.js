@@ -3,27 +3,64 @@
 import { cityModels } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
-import { PALACE_X, RIVER_END, riverZ, SITE_SPOTS, VIEW_MIN_X, workSpot } from "../map/geography.js";
-import { freeLand } from "../map/land-spots.js";
+import {
+  PALACE_X,
+  RIVER_END,
+  riverZ,
+  SITE_SPOTS,
+  VIEW_MIN_X,
+  WORK_SPOTS,
+  workSpot,
+} from "../map/geography.js";
+import { cityLots } from "../map/city-lots.js";
+import { freeLand, THEBAN_TEMPLE } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { isDry } from "../map/waters.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
 import { drawAtWork } from "./river-people.js";
 import { landIsFree } from "./river-yards.js";
 
 export const HALF_WIDTH = 1.35;
+const BEHIND_THE_PALMS = 1.35;
 const HALF_DEPTH = 1.05;
 const BEYOND_THE_FIELDS = 1.25;
 const PALACE_LAND = 7; // the palace and its grain bins
+const CITY_WALLS = 5;
+const WORKING = 4;
+const FAR_OFF = 12; // the mines, out in the desert
 const OLD_TEMPLE = 2.8; // half as wide, with room for a yard beside it
 
 const everybody = []; // one for each trade: { places }
 const taken = () => everybody.flatMap(({ list }) => list);
 
-function placeFor(city, along) {
+// Open ground: no house of any city, and no place where the pharaoh's crews work.
+const LOT = 0.75;
+function groundIsOpen({ x, z, side }) {
+  const houses = state.cities.flatMap(({ at: place }, index) => cityLots(index, place).buildings);
+  const [templeX, templeSide, , templeWide] = THEBAN_TEMPLE;
+  return (
+    [-HALF_WIDTH, 0, HALF_WIDTH].every((along) => isDry(x + along, z)) &&
+    (side !== templeSide || Math.abs(x - templeX) > HALF_WIDTH + templeWide) &&
+    houses.every(
+      (house) => Math.abs(house.x - x) > HALF_WIDTH + LOT || Math.abs(house.z - z) > HALF_DEPTH + LOT,
+    ) &&
+    cityModels.every(
+      (model) => Math.abs(model.x - x) > CITY_WALLS || Math.sign(model.z - riverZ(model.x)) !== side,
+    ) &&
+    Object.values(WORK_SPOTS).every(
+      ([spotX, away]) =>
+        Math.sign(away) !== side || Math.abs(away) > FAR_OFF || Math.abs(spotX - x) > WORKING,
+    )
+  );
+}
+
+// `open` is for people who need more room: they settle further out, wherever nothing stands.
+function placeFor(city, along, open) {
   const model = cityModels[city];
   const side = model.z > riverZ(model.x) ? 1 : -1;
-  const spotAt = (x) => ({ x, side, z: riverZ(x) + side * (fieldEdge(x) + BEYOND_THE_FIELDS) });
+  const beyond = BEYOND_THE_FIELDS + (open ? BEHIND_THE_PALMS : 0);
+  const spotAt = (x) => ({ x, side, z: riverZ(x) + side * (fieldEdge(x) + beyond) });
   const spots = along
     .map((far) => spotAt(model.x + far))
     .filter(
@@ -40,7 +77,13 @@ function placeFor(city, along) {
     freeLand(spot.x, spot.z, HALF_WIDTH, HALF_DEPTH) &&
     built.every((site) => Math.abs(site.x - spot.x) > 3) &&
     taken().every((other) => other.side !== side || Math.abs(other.x - spot.x) > 3);
+  const apart = (spot) =>
+    awayFromTemple(spot) &&
+    built.every((site) => Math.abs(site.x - spot.x) > 3) &&
+    taken().every((other) => other.side !== side || Math.abs(other.x - spot.x) > 3);
   return (
+    (open &&
+      spots.find((spot) => apart(spot) && groundIsOpen(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH))) ||
     spots.find((spot) => clear(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH)) ||
     spots.find(clear) ||
     spots.find(awayFromTemple) ||
@@ -51,13 +94,14 @@ function placeFor(city, along) {
 
 // `along` is how far along the river from the city's gate they may settle, best first. Nobody moves in the middle of a
 // season: places() chooses again when the season turns or the crews change.
-export function bankWork(shop, along) {
+// `whose` gives the crews, if they aren't the ones that the pharaoh sent to a workshop.
+export function bankWork(shop, along, whose = null) {
   const ours = { list: [] };
   let known = "";
   everybody.push(ours);
   return {
     places() {
-      const crews = crewsOf(shop);
+      const crews = whose ? whose() : crewsOf(shop);
       const key = [state.turn, state.reign, ...crews.map((crew) => crew.id)].join();
       if (key !== known) {
         known = key;
@@ -66,7 +110,7 @@ export function bankWork(shop, along) {
         for (const crew of crews) {
           const old = before.find((place) => place.id === crew.id && place.city === crew.city);
           const stays = old && landIsFree(old, HALF_WIDTH, HALF_DEPTH);
-          const spot = stays ? old : placeFor(crew.city, along);
+          const spot = stays ? old : placeFor(crew.city, along, !!whose);
           ours.list.push({ ...spot, id: crew.id, city: crew.city });
         }
       }

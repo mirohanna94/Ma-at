@@ -30,6 +30,7 @@ export const SENT_TO = {
   quarry: "to cut stone at Aswan",
   old: "to take stone from the old temple",
   canals: "to clear the canals",
+  border: "to guard the border",
   barracks: "to be trained as soldiers",
   mine: "to dig for gold",
 };

@@ -206,7 +206,8 @@ export function refreshHud() {
     placeKey.hidden =
       (place === "old" && state.old <= 0 && !place2) ||
       (place === "site" && !state.site && !place2) ||
-      (place === "copper" && !copperFound() && !place2);
+      (place === "copper" && !copperFound() && !place2) ||
+      (place === "border" && !place2);
     placeKey.firstChild.textContent = place2;
     placeKey._n.textContent =
       place === "site" && state.site
