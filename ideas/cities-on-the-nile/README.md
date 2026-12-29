@@ -7,8 +7,11 @@ black screen in between. Other cities wait until these drawings have a verdict. 
 2. `2-one-way-down-into-thebes.jpg`: the view sinks from the map into the same city. The last picture is from the game.
 3. `3-how-different-they-are.jpg`: six cities at one scale, each with its own shape.
 4. `4-big-thebes-in-our-style.jpg`: Thebes on the real map in the map's own art style, today and big, then closer.
+5. `5-endless-thebes-in-our-style.jpg`: the same style with about 10,000 houses, after "Looks great - why are we having to lose the
+   endless feeling?" and "It can be a big map! It can be a big game!!!!!" Waiting for a verdict. The map gets longer to make room (about
+   twice, a guess); in the picture the neighbouring cities are hidden. `mock-up-endless.js` draws it.
 
-## The newest proposal, waiting for a verdict
+## The proposal with picture 4
 
 Picture 4. Thebes is about 23 map units wide with 500 houses from the game's own parts, and it's the same city from the boat and
 in the streets. People are about a third of today's size. The Thebes that can be visited now would be redone this way.
