@@ -1,0 +1,155 @@
+// The temples of a city drawn at the size a city had: a small one that is pulled down and built bigger, up to a great house of
+// the god with two gates, a hall full of columns, a holy lake and stores. Its front is at +z.
+import { Group } from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { column, cornice, GOLD, LIMEWASH, mast, obelisk, pylon, silo, sloping } from "./city-parts.js";
+import { godShapes, goldenLook } from "./gods.js";
+import { addMesh, box, builtMaterial } from "./shapes.js";
+import { aged } from "./worn.js";
+
+const STONE = "#f0d6a2";
+const BRICK = "#e6c48d";
+const PAVING = "#ecd5a6";
+const RED = "#b5482f";
+const BLUE = "#2f5da0";
+const HALF = 3.5; // half as wide as the walls around it
+const BACK = -8.8;
+
+function wall(x0, z0, x1, z1) {
+  const long = Math.hypot(x1 - x0, z1 - z0);
+  const across = z0 === z1;
+  const [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2];
+  const parts = [
+    across
+      ? sloping(long, 0.62, 0.24, 0.03, BRICK, x, 0, z)
+      : sloping(0.24, 0.62, long, 0.03, BRICK, x, 0, z),
+  ];
+  const teeth = Math.round(long / 0.24);
+  for (let i = 0; i < teeth; i++) {
+    const at = ((i + 0.5) / teeth - 0.5) * long;
+    parts.push(
+      across ? box(0.13, 0.09, 0.1, BRICK, x + at, 0.62, z) : box(0.1, 0.09, 0.13, BRICK, x, 0.62, z + at),
+    );
+  }
+  return parts;
+}
+
+function greatTemple() {
+  const parts = [
+    ...wall(-HALF, 0, -1.9, 0),
+    ...wall(1.9, 0, HALF, 0),
+    ...wall(-HALF, BACK, HALF, BACK),
+    ...wall(-HALF, 0, -HALF, BACK),
+    ...wall(HALF, 0, HALF, BACK),
+    box(7, 0.02, 8.8, PAVING, 0, 0, -4.4),
+    ...pylon({ z: 0, width: 4, height: 2.5, depth: 0.62, stone: STONE, fine: 1 }),
+    ...pylon({ z: -2.9, width: 3.3, height: 1.9, depth: 0.5, stone: STONE, fine: 1 }),
+  ];
+  for (const side of [-1, 1]) {
+    parts.push(
+      ...mast(side * 0.5, 0.42, 3.05, BLUE),
+      ...mast(side * 1.45, 0.42, 3.05, RED),
+      ...obelisk(side * 0.72, 0.95, 2.1),
+      box(0.06, 0.95, 2.3, STONE, side * 1.62, 0, -1.6),
+      box(0.5, 0.07, 2.3, "#ead5a8", side * 1.4, 0.95, -1.6),
+      box(0.08, 0.98, 2.2, STONE, side * 1.52, 0, -4.3),
+      ...obelisk(side * 0.8, -5.5, 2.5),
+    );
+    for (let i = 0; i < 7; i++) {
+      parts.push(...column(side * 1.2, 0.02, -0.6 - i * 0.32, 0.93, 0.055));
+    }
+    // The rows of sphinxes on the way from the river.
+    for (let i = 0; i < 9; i++) {
+      const z = 1.35 + i * 0.29;
+      parts.push(
+        box(0.13, 0.09, 0.32, "#e3cfa4", side * 0.42, 0, z),
+        box(0.09, 0.09, 0.22, "#f0dfb8", side * 0.42, 0.09, z - 0.02),
+        box(0.08, 0.1, 0.08, "#e8bd77", side * 0.42, 0.16, z + 0.1),
+      );
+    }
+  }
+  // The hall of columns. The middle of its roof is raised, to let in the light.
+  for (let i = 0; i < 6; i++) {
+    for (const x of [-1.25, -0.85, -0.45, 0.45, 0.85, 1.25]) {
+      const middle = Math.abs(x) < 0.5;
+      parts.push(...column(x, 0.02, -3.45 - i * 0.34, middle ? 1.35 : 0.98, middle ? 0.085 : 0.06));
+    }
+  }
+  parts.push(
+    box(3.1, 0.09, 2.2, STONE, 0, 1, -4.3),
+    box(1.15, 0.3, 2.2, STONE, 0, 1.09, -4.3),
+    ...cornice(1.15, 2.2, BLUE, 0, 1.39, -4.3),
+    box(3.1, 0.98, 0.08, STONE, 0, 0, -5.4),
+    // The god's own rooms, at the back.
+    sloping(2.3, 0.9, 2, 0.04, STONE, 0, 0, -6.45),
+    ...cornice(2.3, 2, RED, 0, 0.9, -6.45),
+    box(0.8, 0.22, 0.9, GOLD, 0, 1, -6.6),
+    // The holy lake.
+    box(1.35, 0.04, 1.9, "#e8d2a2", 2.5, 0.01, -6.3),
+    box(1.15, 0.05, 1.7, "#3f9a97", 2.5, 0.012, -6.3),
+    // The way down to the river, and the quay.
+    box(0.62, 0.025, 3.9, PAVING, 0, 0, 2.2),
+    box(1.7, 0.14, 1, "#e6cb95", 0, -0.03, 4.25),
+    box(1.9, 0.09, 0.3, "#dcbb84", 0, -0.03, 4.8),
+  );
+  for (let i = 0; i < 4; i++) {
+    for (const x of [-2.95, -2.5]) {
+      parts.push(...silo(x, -5.6 - i * 0.55, 1.35));
+    }
+  }
+  for (let i = 0; i < 3; i++) {
+    parts.push(
+      box(0.55, 0.38, 0.9, LIMEWASH, -2.6, 0, -1.6 - i * 1.1),
+      box(0.5, 0.02, 0.85, "#a87b48", -2.6, 0.38, -1.6 - i * 1.1),
+    );
+  }
+  return parts;
+}
+
+function smallTemple(stone) {
+  const parts = [
+    box(4.6, 0.02, 6, PAVING, 0, 0, -2.2),
+    ...pylon({ z: 0, width: 3.2, height: 1.9, depth: 0.5, stone, fine: 0.9 }),
+    box(2.6, 0.95, 1.7, STONE, 0, 0, -2.9),
+    ...cornice(2.6, 1.7, BLUE, 0, 0.95, -2.9),
+    box(1.7, 0.7, 1.1, STONE, 0, 0, -4.2),
+    sloping(4.6, 0.55, 0.18, 0.02, BRICK, 0, 0, -5.2),
+  ];
+  for (const side of [-1, 1]) {
+    parts.push(
+      ...obelisk(side * 0.8, 0.8, 1.6),
+      ...mast(side * 0.8, 0.36, 2.4, side > 0 ? RED : BLUE),
+      sloping(0.18, 0.55, 6, 0.02, BRICK, side * 2.25, 0, -2.2),
+    );
+    for (let i = 0; i < 5; i++) {
+      parts.push(...column(side, 0.02, -0.55 - i * 0.32, 0.85, 0.06));
+    }
+  }
+  return parts;
+}
+
+const shapes = {};
+const STONES = [STONE, "#f1e6cc", "#e2a78f"];
+export function buildTemple(small, number = 0) {
+  const name = small ? "small" + (number % 3) : "great";
+  shapes[name] ??= aged(mergeGeometries(small ? smallTemple(STONES[number % 3]) : greatTemple()));
+  const group = new Group();
+  addMesh(shapes[name], builtMaterial, 0, 0, 0, 0, group);
+  return group;
+}
+
+// The golden god on both sides of the gate, once the pharaoh has given the city its statue. Without heads, if they've been cut off.
+export function buildTempleGods() {
+  const { body, head } = godShapes("wst");
+  const group = new Group();
+  group.heads = [-1, 1].map((side) => {
+    const one = new Group();
+    one.position.set(side * 1.15, 0.02, 0.72);
+    one.scale.setScalar(1.15);
+    group.add(one);
+    addMesh(box(0.5, 0.2, 0.5, "#e6cb95"), builtMaterial, 0, 0, 0, 0, one);
+    addMesh(body, goldenLook, 0, 0, 0, 0, one);
+    return addMesh(head, goldenLook, 0, 0, 0, 0, one);
+  });
+  return group;
+}

@@ -2,6 +2,7 @@
 // From high up, and when there are more people than a phone can draw joint by joint, the rest are small whole figures.
 // Nobody is left out, so nobody disappears when the player zooms out.
 import { Color, Matrix4, Vector3 } from "three";
+import { cityCovers } from "../art/great-city.js";
 import { BONES, farPeople, MOST_FAR_PEOPLE, MOST_PEOPLE, parts, tools } from "../art/people-models.js";
 import { clamp } from "../lib/maths.js";
 import { view } from "./camera.js";
@@ -117,7 +118,16 @@ function drawLimb(person, upper, lower, sideways) {
   put(parts, lower, person, pointAlong(joint, reach, sideways));
 }
 
-export function drawThing(person, { name, at, direction }) {
+// Inside the city that has its true size, everybody else who comes by is drawn smaller too.
+const VISITOR = 0.3;
+const own = new Matrix4();
+const smaller = new Vector3(VISITOR, VISITOR, VISITOR);
+const fitted = (person) =>
+  cityCovers(person.elements[12], person.elements[14], 0.02) ? own.copy(person).scale(smaller) : person;
+
+export const drawThing = (person, thing) => drawHeld(fitted(person), thing);
+
+function drawHeld(person, { name, at, direction }) {
   if (counts[name] < MOST_PEOPLE) {
     put(tools, name, person, pointAlong(at, direction, 1));
   }
@@ -133,7 +143,10 @@ function drawFromFar(person, { bend: lean, seated, hip }, headSize) {
   farPeople.setMatrixAt(farDrawn++, result.multiplyMatrices(person, place));
 }
 
-export function drawPerson(person, pose, hair, headSize = 1) {
+export const drawPerson = (person, pose, hair, headSize) =>
+  drawTownsperson(fitted(person), pose, hair, headSize);
+
+export function drawTownsperson(person, pose, hair, headSize = 1) {
   if (peopleDrawn >= mostInFull) {
     drawFromFar(person, pose, headSize);
     return;
@@ -177,6 +190,6 @@ export function drawPerson(person, pose, hair, headSize = 1) {
   }
 
   for (let i = 0; i < pose.held; i++) {
-    drawThing(person, pose.things[i]);
+    drawHeld(person, pose.things[i]);
   }
 }

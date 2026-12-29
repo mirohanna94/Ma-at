@@ -77,6 +77,9 @@ put up, each with its `kind` and its place, as `list` (`buildings` or `statues`)
 the city pulled it down). `wall` is how many pieces of the new wall stand, `rested` the seasons since the city last built, and
 `fell` the last turn an enemy held it. `toolsDown` is 1 while its people refuse to work for a pharaoh they hate.
 
+`land.cities[index].built` is how far a city that has its true size on the map has grown, from 0.24 to 0.8
+(`src/rules/great-cities.js`). Only Thebes has it. Missing in older saves, which work it out from `size`.
+
 `land.desert` is how far the desert has come to life (`src/rules/desert.js`): `alive` now and `most` ever, from 0 to 30,
 shared out over the places in `src/map/desert-spots.js` in that order. Older games get one from how Egypt is doing.
 

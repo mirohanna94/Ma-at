@@ -32,3 +32,20 @@ it, which pleases the older farmers, and displeases the young and the army. Not 
 
 The shapes are rough guesses from what is known of each place, not researched plans. `mock-up.js` is the page that draws them: bundle
 it with esbuild, open it with the pictures from `public/`, call `start(canvas, "/thebes/")`, and then `shot(...)`.
+
+## Thebes that grows, on the real map
+
+Built on this branch to be tried in a copy, and not in the live game. Yousef's verdict on the drawings: 10,000 houses is too big
+for every city, "maybe like one city ever gets that big", the Nile should be longer and "especially wider", and a city should
+build up to its size.
+
+- `src/map/great-city.js` is the plan. Every plot, street and square is fixed, with the size at which it is built, so nothing moves.
+- `src/art/great-city.js` and `great-temple.js` draw it. Far houses are plain shapes, and near ones have doors and jars.
+- `src/movement/city-people.js` is the crowd, and `src/rules/great-cities.js` is how fast it grows: about 28 good years from a
+  small town (150 houses) to a great city (1,800). The numbers are guesses.
+- `src/ui/city-view.js` brings the camera down into the same city for a stay, with no dark screen. `src/cities/`, the older
+  Thebes with 10,000 houses, is still built but no longer opened.
+- The fields of Thebes that the crews work are now on the west bank, across from the city.
+
+Not done yet: what a stay changes (bread, the fight, painters, guild districts) can't be seen in the new city, battles there still
+use the old plan, and the other eight cities are as they were. Not tried on a real phone.

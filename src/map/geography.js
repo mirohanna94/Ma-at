@@ -67,7 +67,7 @@ export const viewMinX = (z) => VIEW_MIN_X - 39 * Math.min(1, Math.max(0, (z - 34
 const WORK_PLACES = {
   delta: [-14, 3.6],
   middle: [35.5, 3.1],
-  thebes: [59.7, 3.1],
+  thebes: [59.7, -3.1], // on the west bank, because the city takes up the other one
   canals: [18.6, 3.7],
   site: [12, -5.6],
   old: [-8.4 + GIZA_SHIFT, -4.1],

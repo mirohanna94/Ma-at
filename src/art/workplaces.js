@@ -8,6 +8,7 @@ import { rock } from "./rock-model.js";
 import { TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { groundHeight } from "./ground.js";
+import { mayBeCity } from "../map/great-city.js";
 import { workSpot } from "../map/geography.js";
 import { scatter } from "../map/scatter.js";
 import { state } from "../rules/state.js";
@@ -31,7 +32,8 @@ const GOLD_HILLS = [
 const HILL_COLOURS = ["#a8583a", "#bb6d48", "#c98258"];
 const GREEN_HILLS = ["#a4694a", "#6f8f6a", "#b98258"]; // streaked with copper
 function goldHills(spot, colours = HILL_COLOURS) {
-  return GOLD_HILLS.flatMap(([along, away, width, height], i) => {
+  const free = GOLD_HILLS.filter(([along, away]) => !mayBeCity(spot.x + along, spot.z + away));
+  return free.flatMap(([along, away, width, height], i) => {
     const foot = groundHeight(spot.x + along, spot.z + away) - 0.1;
     return [0, 1, 2].map((step) => {
       const across = width * (1 - step * 0.24) * (0.92 + unevenness(i, step) * 0.16);

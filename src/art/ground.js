@@ -6,6 +6,7 @@ import { world } from "./stage.js";
 import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { EAST_EDGE, fromRiver, GIZA_SHIFT, riverZ, WIDER } from "../map/geography.js";
+import { FLOOR_HEIGHT, levelGround } from "../map/great-city.js";
 import { easternHills, qattaraDrop, thebanHill, westernSand } from "../map/heights.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { COURT, FLOOR, PALACE_SPOT } from "../map/palace-spot.js";
@@ -64,6 +65,7 @@ export function groundHeight(x, z) {
     y = Math.min(y, (inFayumLake(x, z) - 1) * 0.9);
   }
   y = Math.min(y, canaanLakes(x, z));
+  y = lerp(y, FLOOR_HEIGHT, levelGround(x, z));
   if (x < coast) {
     y = Math.min(y, -0.02 - (coast - x) * 0.14);
   }

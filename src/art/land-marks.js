@@ -4,11 +4,13 @@
 import { berth, clearBerths, hullSize } from "../movement/river-traffic.js";
 import { WOODS, woodSpot } from "../map/wood-spots.js";
 import { cityModels } from "./city-models.js";
+import { cityCovers } from "./great-city.js";
 import { groundHeight } from "./ground.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
+import { GREAT_CITY, sizeNear } from "../map/great-city.js";
 import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
 import { fromRiver, riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import {
@@ -38,6 +40,9 @@ const MOST_BINS = 15;
 let marks = [];
 
 function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
+  if (cityCovers(x, z, 0.03) && !name.startsWith("city" + GREAT_CITY)) {
+    return;
+  }
   marks.push({ name, kind, x, z, size, turn, lift });
 }
 
@@ -69,6 +74,7 @@ const FARM_HOUSES = [
   [0.64, -0.3, 6],
   [-0.7, 1.1, 6],
 ];
+const SMALL_FARM = 0.62; // near the great city
 const COMMON_HOUSES = ["houseLow", "houseAwning", "houseLow", "houseTall"];
 
 function markFarm(name, spot, age, idle, hasPlot) {
@@ -79,10 +85,12 @@ function markFarm(name, spot, age, idle, hasPlot) {
   const flip = chance < 0.5 ? -1 : 1;
   // Farms among the fields stand on mounds, above the flood.
   const raised = row < 0 ? 0.1 : 0;
-  const place = (part, kind, along, away, scale = 1, turn = 0, lift = raised) => {
+  const near = sizeNear(x, SMALL_FARM);
+  const place = (part, kind, alongFull, awayFull, scale = 1, turn = 0, lift = raised) => {
+    const [along, away] = [alongFull * near, awayFull * near];
     // On its own side of any arm of the river that runs past the farm.
     const dry = toDryLand({ x: x + along * flip, z: z + side * away }, part === "yard" ? 0.75 : 0.32);
-    mark(name + part, kind, dry.x, dry.z, scale, turn, lift);
+    mark(name + part, kind, dry.x, dry.z, scale * near, turn, lift);
   };
   if (raised) {
     place("mound", "mound", 0, 0.2, 1, chance * 6, 0);
@@ -170,7 +178,7 @@ function markFarms(land) {
     const { age, idle } = land.farms[field];
     age.forEach((seasons, index) => {
       const spot = FARM_SPOTS[field][index];
-      if (spot && !townStandsOn(spot.x, spot.z)) {
+      if (spot && !townStandsOn(spot.x, spot.z) && !cityCovers(spot.x, spot.z, 0.06)) {
         markFarm(field + index + ".", spot, seasons, idle[index], Boolean(plotOf(field, index)));
         if (idle[index] < 6 && spot.row <= 0) {
           const roadZ = riverZ(spot.x) + spot.side * (fieldEdge(spot.x) + 1.02);
@@ -251,11 +259,12 @@ function markCityWorks(name, lots, memory, city) {
     const drawn = kind === "pharaoh" ? (fallen ? "fallenPharaoh" : "seatedPharaoh") : kind;
     const onPlinth = STATUE_SIZE[kind] && !fallen;
     if (STATUE_SIZE[kind]) {
-      mark(name + "plinth" + place, "statuePlinth", x, z);
+      mark(name + "plinth" + place, "statuePlinth", x, z, lot.size);
     }
-    mark(name + list + place, drawn, x, z, STATUE_SIZE[kind] ?? 1, 0, onPlinth ? 0.12 : 0);
+    const much = lot.size ?? 1;
+    mark(name + list + place, drawn, x, z, (STATUE_SIZE[kind] ?? 1) * much, 0, onPlinth ? 0.12 * much : 0);
     if (kind === "fireTower") {
-      mark(name + "fire", "towerFire", x, z);
+      mark(name + "fire", "towerFire", x, z, lot.size);
     }
     const room = list === "buildings" ? [LOT_WIDTH + 0.28, LOT_DEPTH + 0.28] : [0.5, 0.55];
     // Nobody builds a house in front of the pharaoh's victory, so that the picture can be seen.
@@ -283,6 +292,9 @@ function markCities(land) {
     const size = Math.round(memory.size);
     const most = Math.round(memory.most);
     const taken = markCityWorks(name, cityLots(index, city.at), memory, city);
+    if (index === GREAT_CITY && !city.at) {
+      return; // its houses, boats and yards are in src/art/great-city.js
+    }
     const open = spots.filter((spot) => !taken.some((spaces) => spaces(spot)));
     open.slice(0, Math.max(size, most)).forEach((spot) => {
       const { x, z, chance } = spot;

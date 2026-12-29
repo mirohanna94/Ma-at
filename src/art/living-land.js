@@ -3,6 +3,7 @@
 import { headingOf, hullSize, sail } from "../movement/river-traffic.js";
 import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
 import { cropSpots, crops } from "./fields.js";
+import { cityCovers, greatCity, showGreatCity } from "./great-city.js";
 import { groundHeight } from "./ground.js";
 import { landMarks } from "./land-marks.js";
 import { buildLandModels, landKinds, watered } from "./land-models.js";
@@ -129,7 +130,10 @@ function clearCrops() {
   const { age } = landMemory().farms.delta;
   const farms = FARM_SPOTS.delta.slice(0, age.length).filter((spot) => spot.row < 0);
   cropSpots.forEach(([x, , z], index) => {
-    if (farms.some((spot) => Math.abs(spot.x - x) < 0.95 && Math.abs(spot.z - z - 0.1) < 0.85)) {
+    if (
+      cityCovers(x, z, 0.02) ||
+      farms.some((spot) => Math.abs(spot.x - x) < 0.95 && Math.abs(spot.z - z - 0.1) < 0.85)
+    ) {
       cropsBuiltOver.add(index);
     }
   });
@@ -140,6 +144,7 @@ export function showLand() {
     return;
   }
   const land = landMemory();
+  showGreatCity(land !== shownLand);
   const key = [
     state.turn,
     state.season,
@@ -150,6 +155,7 @@ export function showLand() {
     state.at.barracks,
     state.at.quarry,
     state.built.length,
+    greatCity.goal,
     land.cities.map((city) => (city?.works ?? []).map(({ kind, fallen }) => kind + (fallen ?? 0))).join(),
     state.woods && Object.values(state.woods.trees).join(),
     livingSettlements()
@@ -282,7 +288,8 @@ function countLife(land) {
     const { age, idle } = land.farms[field];
     age.forEach((seasons, index) => {
       const spot = FARM_SPOTS[field][index];
-      if (spot && farmDecay(idle[index]) < 2 && !townStandsOn(spot.x, spot.z)) {
+      const covered = spot && (townStandsOn(spot.x, spot.z) || cityCovers(spot.x, spot.z, 0.06));
+      if (spot && farmDecay(idle[index]) < 2 && !covered) {
         lived.push({ ...spot, size: farmSize(seasons) });
       }
     });
@@ -385,6 +392,10 @@ function growFarmCrops(seconds) {
 export function animateLand(seconds, bargeX) {
   if (!shownLand) {
     return;
+  }
+  if (globalThis.maatTrying?.changed) {
+    globalThis.maatTrying.changed = false; // see src/rules/great-cities.js
+    showLand();
   }
   const time = waterClock.value;
   animateGrowth(seconds, bargeX);

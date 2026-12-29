@@ -12,6 +12,7 @@ import {
   WIDER,
   workSpot,
 } from "../map/geography.js";
+import { sizeNear } from "../map/great-city.js";
 import { cityLots } from "../map/city-lots.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
@@ -51,7 +52,7 @@ export function plantPalmsAndReeds() {
           x + scatter() * 0.5,
           0.05,
           riverZ(x) + side * away,
-          0.75 + scatter() * 0.45,
+          (0.75 + scatter() * 0.45) * sizeNear(x, 0.5),
           scatter() * TAU,
         ]);
       }

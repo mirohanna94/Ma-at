@@ -1,6 +1,7 @@
 // Where a city that has outgrown its walls can put up its own buildings and statues, and where its new wall runs.
 // The order of these lists is part of the saved game: src/rules/city-growth.js keeps their numbers. Don't change it.
 import { CITY_SPOTS, riverZ, SITE_SPOTS } from "./geography.js";
+import { GREAT_CITY, greatCityLots } from "./great-city.js";
 import { DITCH_SPOTS, FARM_SPOTS, freeLand, reservedAround } from "./land-spots.js";
 import { fieldEdge } from "./river-shape.js";
 
@@ -58,6 +59,9 @@ const STATUES = [
 const known = {};
 
 export function cityLots(index, at) {
+  if (index === GREAT_CITY && !at) {
+    return greatCityLots;
+  }
   const key = index + (at ?? "");
   if (!known[key]) {
     const { x, z, side } = cityMiddle(index, at);
