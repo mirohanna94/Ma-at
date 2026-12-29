@@ -1,4 +1,4 @@
-// The four standing stones in the court. You can look at one, two or all four of them, and whoever at court wants
+// The four standing stones in the court, on the page. Going there is in stones-visit.js. You can look at one, two or all four of them, and whoever at court wants
 // something looks out from behind the stone they care about. banner-wall.js fills the stones with the season's work.
 import { drawFace } from "../art/faces.js";
 import { byId, make } from "../lib/dom.js";
@@ -32,8 +32,8 @@ export function lookAt(howMany, index = focus) {
 export const stepCloser = (index = focus) => shown > 1 && lookAt(shown / 2, index);
 export const stepBack = () => shown < 4 && lookAt(shown * 2);
 
-// Where each stone stands: [left, top, width, height] in pixels.
-function places() {
+// Where each stone stands on the page: [left, top, width, height] in pixels.
+export function places() {
   const aside = shown === 4 && hasDoorways() ? DOORWAYS_TAKE : 0;
   const width = innerWidth - 2 * aside;
   const height = byId("room").clientHeight;

@@ -5,6 +5,8 @@ import { workSpot } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { cityNear, groveSpot, woodSpot } from "../map/wood-spots.js";
 import { SITE_BY_ID } from "../map/sites.js";
+import { flight, riverLens } from "../movement/court-flight.js";
+import { ride, riding } from "../movement/river-camera.js";
 import { screenHeight, screenWidth, view } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
 import { groveAt, groveIsKnown, wildStanding } from "../rules/acacia.js";
@@ -21,6 +23,8 @@ import { positionLandNews } from "./land-news.js";
 import { cityTags, placeTags, settlementTags, woodTags } from "./map-tags.js";
 
 export function positionLabels() {
+  // Nothing hangs over the picture while the camera is down on the river.
+  document.body.classList.toggle("on-the-river", Math.max(ride.amount, flight.at ? riverLens() : 0) > 0.25);
   refreshFarView();
   positionLandNews();
   positionBoatLabels();
@@ -28,7 +32,7 @@ export function positionLabels() {
   {
     const turn = view.az;
     const turned = Math.abs(Math.sin(turn / 2)) > 0.03 || Math.abs(view.el - 0.72) > 0.05;
-    byId("turn").hidden = !turned || farView;
+    byId("turn").hidden = !turned || farView || flight.at > 0 || riding();
     byId("ndl").style.transform = `rotate(${turn}rad)`;
   }
   for (const mark of siteMarks) {

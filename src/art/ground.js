@@ -14,6 +14,7 @@ import { world } from "./stage.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { EAST_EDGE, GIZA_SHIFT, riverZ, unstretchX } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { COURT, FLOOR, PALACE_SPOT } from "../map/palace-spot.js";
 import { scatter } from "../map/scatter.js";
 
 // How high the land is at a point, river bed and dunes included.
@@ -49,7 +50,17 @@ export function groundHeight(x, z) {
       y = y > 0 ? y * keep : y;
     }
   }
-  return y;
+  return Math.min(y, highestInPalace(x, z));
+}
+
+// The palace stands on level ground, so that no sand lies in its court.
+function highestInPalace(x, z) {
+  const middle = PALACE_SPOT.z + COURT.back / 2;
+  const outside = Math.max(
+    Math.abs(x - PALACE_SPOT.x) - COURT.halfWidth - 0.6,
+    Math.abs(z - middle) + COURT.back / 2 - 0.6,
+  );
+  return FLOOR - 0.05 + Math.max(0, outside) * 1.5;
 }
 
 export function buildGround() {

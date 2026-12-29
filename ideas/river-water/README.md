@@ -4,7 +4,7 @@ Asked for by Yousef on 28 December 2026: cartoon-like water in the manner of Win
 and foam close to the shore, deeper water further out, fish in the river, and fishermen by the shore, but only while there
 are feluccas.
 
-Built on a branch, waiting for a verdict. The colours, the kinds of fish and how many there are were Claude's pick.
+In the game. The colours, the kinds of fish and how many there are were Claude's pick.
 
 ![The first version and the second](before-and-after.jpg)
 
@@ -13,7 +13,7 @@ Built on a branch, waiting for a verdict. The colours, the kinds of fish and how
 The first version had three flat blues and a pale perch with an outline. Yousef liked the water but found it too much like a
 children's TV show, called the big fish terrible and the small ones inoffensive, and said that it only looked like gradients
 of blue: it should look truly deep, not photoreal, in the art style that the game has. The version below is the answer, and
-is waiting for a verdict. The picture shows the version before it above the new one.
+went into the game on 2026-12-29. The picture shows the version before it above the new one.
 
 ## What it does
 

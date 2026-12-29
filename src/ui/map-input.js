@@ -1,8 +1,8 @@
 // Touch, mouse and keyboard on the map: moving people, panning, turning and zooming.
 import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
-import { PALACE_SPOT } from "../art/palace.js";
 import { byId } from "../lib/dom.js";
 import { PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
+import { COURT, PALACE_SPOT } from "../map/palace-spot.js";
 import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
 import { groundAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
@@ -186,7 +186,7 @@ function pointerUp(event) {
 }
 
 const onPalace = ({ x, z }) =>
-  Math.abs(x - PALACE_SPOT.x) < 2.4 && z > PALACE_SPOT.z - 2.9 && z < PALACE_SPOT.z + 0.5;
+  Math.abs(x - PALACE_SPOT.x) < COURT.halfWidth && z > PALACE_SPOT.z + COURT.back && z < PALACE_SPOT.z + 0.5;
 
 export function setUpMapInput() {
   byId("c").addEventListener("pointerdown", (event) => {

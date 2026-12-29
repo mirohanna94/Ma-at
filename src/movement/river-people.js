@@ -26,7 +26,7 @@ export function startRiverPeople(seconds) {
 
 export const peopleShow = (x, margin = 2) => Math.abs(x - view.x) < reachOfView() + margin;
 // Things on the ground are drawn a little beyond the edge of the view.
-export const landShows = (x) => Math.abs(x - view.x) < view.d * 0.62 + 5;
+export const landShows = (x) => Math.abs(x - view.x) < Math.max(view.d * 0.62, reachOfView()) + 5;
 
 export function standingHeight(x, z) {
   return Math.max(groundHeight(x, z) + 0.03, dockHeight(x, z));

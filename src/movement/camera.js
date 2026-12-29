@@ -1,6 +1,16 @@
 // Moving, turning and zooming the view.
 import { camera, renderer, stage, sunLight } from "../art/stage.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
+import {
+  advanceFlight,
+  atTheWall,
+  flight,
+  flyTo,
+  nearTheWater,
+  riverLens,
+  viewFromFlight,
+} from "./court-flight.js";
+import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
 import { PALACE_X, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 
 export const view = {
@@ -28,6 +38,9 @@ function resizeScene() {
 }
 
 export function panView(right, down) {
+  if (atTheWall()) {
+    return;
+  }
   const span = (viewGoal.d * 2 * Math.tan((14 * Math.PI) / 180)) / screenHeight;
   const cosTurn = Math.cos(viewGoal.az);
   const sinTurn = Math.sin(viewGoal.az);
@@ -45,6 +58,9 @@ export function panView(right, down) {
 }
 
 export function turnView(around, tilt = 0) {
+  if (atTheWall()) {
+    return;
+  }
   viewGoal.az += around;
   viewGoal.el = clamp(viewGoal.el + tilt, 0.34, 1.32);
 }
@@ -70,6 +86,9 @@ function farZoomStart() {
 }
 
 export function zoomView(factor) {
+  if (atTheWall()) {
+    return;
+  }
   const startZoom = viewGoal.d;
   const limit = farthestZoom();
   viewGoal.d = clamp(viewGoal.d * factor, 13, limit);
@@ -126,22 +145,71 @@ export function farness() {
 }
 
 // How far along the river from the middle of the view people and animals are drawn. From high up, all of the way.
-export const reachOfView = () => view.d * lerp(0.42, 0.62, clamp((view.d - 40) / 20, 0, 1));
+// A camera low over the river sees far along it, and nobody may appear out of nowhere on the way.
+const ALONG_THE_RIVER = 34;
+const ON_THE_WAY = 16;
+
+const onTheRiver = () => Math.max(nearTheWater(), ride.amount);
+
+export const reachOfView = () =>
+  Math.max(
+    view.d * lerp(0.42, 0.62, clamp((view.d - 40) / 20, 0, 1)),
+    flight.at || riding() ? lerp(ON_THE_WAY, ALONG_THE_RIVER, onTheRiver()) : 0,
+  );
+
+const FARTHEST_NEAR = 2; // nothing on the map ever comes closer than this
+const SHARPER = 0.6; // how much smaller the patch of land with shadows gets on the way to the court
+
+// The gate of the palace passes close by, so the camera has to see things that are nearer than on the map.
+function seeFrom(nearest, lens) {
+  if (Math.abs(camera.near - nearest) > 0.001 || Math.abs(camera.fov - lens) > 0.001) {
+    camera.near = nearest;
+    camera.fov = lens;
+    camera.updateProjectionMatrix();
+  }
+}
+
+// Both finish once the camera is there.
+export function flyToCourt(stones = false) {
+  if (!flight.at) {
+    Object.assign(viewGoal, view); // it leaves from what you see, even if the view was still gliding
+  }
+  return flyTo(1, viewGoal, stones);
+}
+
+export const flyBack = () => flyTo(0, viewGoal);
+
+const above = { ...view }; // where the camera would be, if it weren't down behind the barge
 
 export function moveCamera(seconds) {
-  const ease = 1 - Math.exp(-seconds * 6);
-  for (const key in view) {
-    view[key] = lerp(view[key], viewGoal[key], ease);
+  let lift = 0;
+  if (advanceFlight(seconds)) {
+    rideOn(seconds, above); // a skipped trip still has to come to its end
+    lift = viewFromFlight(view, viewGoal);
+  } else {
+    if (!ride.amount) {
+      Object.assign(above, view);
+    }
+    const ease = 1 - Math.exp(-seconds * 6);
+    for (const key in view) {
+      above[key] = lerp(above[key], viewGoal[key], ease);
+    }
+    Object.assign(view, rideOn(seconds, above));
+    lift = ride.lift;
   }
+  seeFrom(
+    flight.at || ride.amount ? clamp((view.d - 3) * 0.12, 0.05, FARTHEST_NEAR) : FARTHEST_NEAR,
+    lerp(MAP_LENS, RIVER_LENS, Math.max(flight.at ? riverLens() : 0, ride.amount)),
+  );
   const lookZ = riverZ(view.x) * 0.6 + view.z;
   const flat = Math.cos(view.el) * view.d;
   camera.position.set(
     -view.x + Math.sin(view.az) * flat,
-    Math.sin(view.el) * view.d,
+    lift + Math.sin(view.el) * view.d,
     lookZ + Math.cos(view.az) * flat,
   );
-  camera.lookAt(-view.x, 0, lookZ);
-  const zoomScale = Math.max(1, view.d / 40);
+  camera.lookAt(-view.x, lift, lookZ);
+  const zoomScale = Math.max(1 - SHARPER * flight.at ** 4 + onTheRiver() * (1 - flight.at ** 4), view.d / 40);
   stage.fog.near = view.d * 1.3 + 14;
   stage.fog.far = view.d * 2.6 + 60;
   sunLight.position.set(-view.x - 13 * zoomScale, 20 * zoomScale, lookZ + 9 * zoomScale);

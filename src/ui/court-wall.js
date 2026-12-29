@@ -1,13 +1,15 @@
 // The people in the court menu, carved and painted on one stone wall. The pictures are in public/court/, made by
 // tools/carve-walls/court_figures.py. They belong to the office, not the person, because the person can change.
-import { make } from "../lib/dom.js";
+import { byId, make } from "../lib/dom.js";
 import { state } from "../rules/state.js";
+import { carveWords } from "./big-stone.js";
 import { carveText } from "./carving.js";
 import { courtPicture } from "./wall-picture.js";
 import { evenRows, mostInARow } from "./wall-rows.js";
 
 const BLUE = [24, 66, 124]; // the royal family, as behind their portraits
 const RED = [140, 38, 20];
+const BROWN = [92, 50, 20];
 
 const drawings = new Map();
 
@@ -106,5 +108,12 @@ export function inRegisters(everybody, makeButton) {
 export function carveNames(people) {
   for (const { name, colour } of people) {
     carveText(name, { rgb: colour, keep: 1, fat: 0.02, mid: 1 });
+  }
+}
+
+// The words around the people, cut into the same stone.
+export function carveSigns() {
+  for (const element of byId("court").querySelectorAll("h3, .x, #walk, #night")) {
+    carveWords(element, { rgb: element.tagName === "H3" ? RED : BROWN, keep: 0.9, fat: 0.02 });
   }
 }

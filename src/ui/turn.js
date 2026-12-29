@@ -3,6 +3,7 @@ import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { atTheWall } from "../movement/court-flight.js";
 import { crewsAskForMore } from "../rules/hungry-crews.js";
 import { crewsCarryOn, followOrdersFrom } from "../rules/orders.js";
 import { passSeason } from "../rules/season.js";
@@ -56,9 +57,15 @@ export async function playBattle(scene) {
   refreshHud();
 }
 
+// What happens out on the river or the land has to be seen from there, and not from in front of the wall of the court.
+const needsTheMap = ({ kind, look }) => look || ["battle", "place", "sail", "end", "crown"].includes(kind);
+
 export async function runQueue() {
   for (setBusy(true); state.q.length;) {
     const next = state.q.shift();
+    if (needsTheMap(next) && atTheWall()) {
+      await openSheet(null);
+    }
     if (next.kind === "battle") {
       await playBattle(next);
       continue;

@@ -17,11 +17,13 @@ import { setBusy } from "./session.js";
 import { openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
 
-// Seconds for each unit of river on the way home. It is slow enough to watch the season change.
-const HOMEWARD = 0.14;
-// A trip from a city nearby still lasts about this long, but the barge never crawls.
-const SHORTEST_TRIP = 6;
-const SLOWEST = 0.36;
+// Seconds for each unit of river. The way home at the end of a season is slow enough to watch the season change.
+const OUTWARD = 0.13;
+const HOMEWARD = 0.18;
+// A trip to a place nearby still lasts about this long, but the barge never crawls.
+const SHORTEST_TRIP = 8;
+const SLOWEST = 0.4;
+const SKIPPED = 900; // after a skipped trip the camera has further to rise
 
 const palaceQuay = () => ({ x: PALACE_QUAY_X, z: riverZ(PALACE_QUAY_X) - 1 });
 
@@ -56,7 +58,7 @@ function goByRiver(spot, cityIndex, ruined, arrived) {
   );
 }
 
-// Court is held at the palace, so a pharaoh who is in a city goes home first. No season turns, so it is a quick trip.
+// Court is held at the palace, so a pharaoh who is in a city goes home first. No season turns, so it is a quicker trip.
 export function fromThePalace(then) {
   if (state.port == null) {
     then();
@@ -79,7 +81,7 @@ export function sailHome(then) {
       comeAshore();
     },
     then,
-    clamp((SHORTEST_TRIP - 2.6) / Math.abs(PALACE_QUAY_X - fromX), HOMEWARD, SLOWEST),
+    HOMEWARD,
   );
   startFamilyTalk(fromX, PALACE_QUAY_X, seconds);
 }
@@ -92,7 +94,8 @@ function comeAshore() {
   backToPalace(PALACE_X);
 }
 
-function sail(spot, title, hint, lookAround, then, slowness) {
+function sail(spot, title, hint, lookAround, then, usual = OUTWARD) {
+  const slowness = clamp((SHORTEST_TRIP - 2.6) / Math.abs(spot.x - barge.st.x), usual, SLOWEST);
   setBusy(true);
   openSheet(null);
   backToPalace(barge.st.x);
@@ -108,7 +111,7 @@ function sail(spot, title, hint, lookAround, then, slowness) {
   sound.sfx("page");
   let skipped = 0;
   let timer = 0;
-  const arrive = () => {
+  const arrive = (early) => {
     if (!skipped) {
       skipped = 1;
       clearTimeout(timer);
@@ -118,13 +121,13 @@ function sail(spot, title, hint, lookAround, then, slowness) {
       lookAround();
       hudEl.classList.remove("sailing");
       byId("sailc").hidden = true;
-      setTimeout(then, window.__fast ? 5 : 550);
+      setTimeout(then, window.__fast ? 5 : early === true ? SKIPPED : 550);
     }
   };
   const skip = (event) => {
     event.preventDefault();
     event.stopPropagation();
-    arrive();
+    arrive(true);
   };
   setTimeout(() => {
     if (!skipped) {

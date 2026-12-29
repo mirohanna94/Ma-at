@@ -125,7 +125,9 @@ export function walkThePalace() {
   }
   sound.start();
   sound.sfx("page");
-  openSheet(null);
+  if (state.port != null || byId("court").hidden) {
+    openSheet(null); // otherwise you are in the court already, and come back to it
+  }
   byId("info").hidden = true;
   fromThePalace(() => {
     setBusy(false);
