@@ -59,7 +59,9 @@ function addPlot(x, side, farm = null) {
   const taken = PLOTS.some((plot) => plot.side === side && Math.abs(plot.x - x) < PLOT_LENGTH - 0.05);
   const deepEnough = fieldEdge(x) - riverHalfWidth(x) > PLOT_START + PLOT_DEPTH - 0.02;
   const wet = atLanding(x, side, room) || byChannel(x, side) || nearDitch(x, side, room + 0.3);
-  if (taken || !deepEnough || inGreatField(x) || wet) {
+  const z = riverZ(x) + side * (riverHalfWidth(x) + PLOT_START + PLOT_DEPTH / 2);
+  const inAnArm = [-1, 0, 1].some((end) => !isDry(x + end * room, z, 0.35));
+  if (taken || !deepEnough || inGreatField(x) || wet || inAnArm) {
     return;
   }
   PLOTS.push({ x, side, farm, chance: unevenness(x * 3.1, side * 7) });

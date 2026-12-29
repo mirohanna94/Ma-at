@@ -7,6 +7,7 @@ import { SPOTS } from "../src/cities/spots.js";
 import { visitCity } from "../src/events/city-visits.js";
 import { thebesLook } from "../src/events/thebes-look.js";
 import { addGuild, guildsIn } from "../src/guilds/guilds.js";
+import { TRADES } from "../src/guilds/trades.js";
 import { chance, laterPassesMonth, stillToCome } from "../src/rules/later.js";
 import { newGame } from "../src/rules/new-game.js";
 import { matterStore } from "../src/matters/tools.js";
@@ -123,7 +124,7 @@ test("the street is decided once, moves what people feel, and somebody comes bac
 });
 
 test("a guild keeps its quarter, and its great work costs what it says and is done once in a reign", () => {
-  for (const trade of Object.keys(QUARTERS)) {
+  for (const trade of Object.keys(TRADES)) {
     newGame();
     plenty();
     Object.assign(state, { q: [], aud: 4, kids: [] });
@@ -196,7 +197,7 @@ test("random stays in Thebes never get stuck, and never show an unfilled word", 
       newGame();
       Object.assign(state, count % 20 ? RICH : { grain: 3, gold: 1 });
       if (count % 30 === 0) {
-        addGuild(THEBES, Object.keys(QUARTERS)[(count / 10) % 14]);
+        addGuild(THEBES, Object.keys(TRADES)[(count / 10) % 14]);
       }
     }
     state.q = [];

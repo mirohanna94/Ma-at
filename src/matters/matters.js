@@ -9,6 +9,7 @@ import { queueScene } from "../rules/chronicle.js";
 import { newForemenStart, quarrelsPassMonth } from "../rules/quarrels.js";
 import { laterPassesMonth, storyBegins, storyGoesOn } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
+import { boatNeedsMending } from "../events/boat-mending.js";
 import { boatIsMissed } from "../events/boats.js";
 import { feluccaIsMissed } from "../events/headman.js";
 import { metalsAreMissed, metalsMove } from "../rules/metals.js";
@@ -512,6 +513,7 @@ export function mattersPassMonth() {
     othersComeToCourt() ||
     quarrelsPassMonth() ||
     boatIsMissed(queueScene) ||
+    boatNeedsMending(queueScene) ||
     feluccaIsMissed(queueScene) ||
     metalsAreMissed() ||
     (matterFirst && somethingComesBack());

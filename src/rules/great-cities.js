@@ -31,6 +31,14 @@ export function livedCitySize(index) {
   return greatCityGoal(index) - (stood - built || 0) - tryEmpty;
 }
 
+/** What the builders added in the season that is over, as far as the city still grows. */
+export function addedLastSeason(index) {
+  const home = landMemory().cities[index];
+  const { built, stood } = home;
+  const grows = trying() === undefined && built !== undefined && stood === undefined;
+  return grows && built > SMALLEST && wantedSize(home) > built ? BUILT_A_SEASON : 0;
+}
+
 export function greatCityPassesSeason(home) {
   const wanted = wantedSize(home);
   home.built ??= wanted;

@@ -1,4 +1,8 @@
 // One frame of the map. Each moving thing has its own function; this calls them in order.
+import { animateGreatWalls } from "../art/great-wall.js";
+import { animateArrivals } from "./arrival-people.js";
+import { animateWallBuilders } from "./wall-builders.js";
+import { animateSite } from "../art/show-state.js";
 import { animateCanals } from "../art/canals.js";
 import { animateChannels } from "../art/channels.js";
 import { animateCities } from "../art/city-models.js";
@@ -13,6 +17,7 @@ import { animateArmyBoats, animateBarge, animateRiverBoats, barge } from "./boat
 import { moveCamera } from "./camera.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
+import { animateCityBuilders } from "./city-builders.js";
 import { animateCityPeople } from "./city-people.js";
 import { animateFarmers, animateTownsfolk } from "./land-people.js";
 import { animateRiverLife } from "./river-life.js";
@@ -38,10 +43,15 @@ export function drawFrame(seconds) {
   animateDust(seconds);
   animateChannels(seconds);
   animateCanals(seconds);
+  animateSite(seconds);
   animateCities(seconds, time);
   animateFarmers(seconds, time);
   animateTownsfolk(time);
   animateSettlements(time);
+  animateCityBuilders(seconds, time);
+  animateGreatWalls(seconds);
+  animateWallBuilders(seconds, time);
+  animateArrivals(seconds, time);
   animateRiverLife(seconds, time);
   animateCityPeople(time);
   finishCrowd();

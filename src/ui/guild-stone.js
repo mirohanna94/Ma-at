@@ -18,7 +18,7 @@ import { inWords } from "../guilds/in-words.js";
 import { inOrder, yearlyNeeds } from "../guilds/guilds-season.js";
 import { closedHarbours, openHarbour } from "../guilds/harbours.js";
 import { closeGuild, openGuildAgain } from "../guilds/keeping.js";
-import { inStore, missingInTurn, missingToStart } from "../guilds/supplies.js";
+import { goldToStart, inStore, missingInTurn, missingToStart } from "../guilds/supplies.js";
 import {
   canTeach,
   canTeachIn,
@@ -31,10 +31,14 @@ import {
   teachMore,
 } from "../guilds/teaching.js";
 import { GUILD_STONE as WORDS, GUILDS } from "../guilds/text.js";
+import { buildersFree, cityWork, seasonsLeft } from "../guilds/city-walls.js";
+import { CITY_WORK } from "../guilds/city-walls-text.js";
+import { workTime } from "./city-work-panel.js";
 import { TRADE_IDS, TRADES } from "../guilds/trades.js";
 import { learningNow } from "../guilds/guilds.js";
 import {
   allRoads,
+  buildersAreFree,
   buildersGuild,
   canLay,
   isFinished,
@@ -192,6 +196,9 @@ function guildRow(guild, missing, index = 0, count = 0) {
     if (!TRADES[guild.trade].best.length && crew?.place) {
       about.append(line(WORDS.away, "cost"));
     }
+    if (guild === buildersGuild()) {
+      about.append(...buildersNow());
+    }
     if (guild.teaching) {
       about.append(line(fill(WORDS.teaching, { time: timeUntil(guild.teaching) })));
     }
@@ -199,6 +206,20 @@ function guildRow(guild, missing, index = 0, count = 0) {
   }
   row.append(make("i", "hg", sign), about);
   return row;
+}
+
+// Walls and wrecked cities are chosen on the map, by tapping the city.
+function buildersNow() {
+  const work = cityWork();
+  if (!work) {
+    return [line(CITY_WORK.ask), line(CITY_WORK.asked)];
+  }
+  const facts = { city: CITIES[work.city].n, time: workTime(seasonsLeft(work.what, work.city)) };
+  return [
+    buildersFree()
+      ? line(fill(CITY_WORK.now[work.what], facts), "gain")
+      : line(fill(CITY_WORK.stands, facts), "cost"),
+  ];
 }
 
 function buttonsFor(guild, index, count) {
@@ -238,7 +259,7 @@ function roadsNow() {
   const parts = [make("h4", "", ROAD_STONE.title), line(ROAD_STONE.about), ...roads.map(roadRow)];
   if (!buildersGuild()) {
     parts.push(line(ROAD_STONE.needsBuilders, "cost"));
-  } else if (!roadBeingLaid()) {
+  } else if (buildersAreFree()) {
     const ask = make("button", "", ROAD_STONE.ask);
     ask.type = "button";
     ask.onclick = () => leaveAndAsk(askAboutRoads());
@@ -385,6 +406,15 @@ function whatItCosts() {
       missing.length > 0,
     ),
   );
+  const gold = goldToStart(trade, needs);
+  if (gold) {
+    about.append(
+      button(WORDS.buy, fill(WORDS.buySub, { things: inWords([["gold", gold]]) }), () => {
+        startGuild(city, trade, true);
+        city = trade = null;
+      }),
+    );
+  }
   box.append(make("i", "hg", GUILDS[trade].sign), about);
   return box;
 }
@@ -425,7 +455,7 @@ function scrollRow(subject) {
   }
   if (canCopy(subject)) {
     about.append(
-      button(WORDS.copy, fill(WORDS.copySub, { things: oneThing("papyrus", 1) }), () => copyScroll(subject)),
+      button(WORDS.copy, fill(WORDS.copySub, { things: inWords([["papyrus", 1]]) }), () => copyScroll(subject)),
     );
   }
   row.append(make("i", "hg", GUILDS.scribes.sign), about);

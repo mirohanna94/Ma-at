@@ -18,12 +18,16 @@ import { putUpMemorial } from "../rules/memorials.js";
 import { cheerEveryone } from "../rules/moods.js";
 import { state } from "../rules/state.js";
 import { enemiesBreakStatue } from "../rules/statue-damage.js";
+import { ABYDOS, enemiesWreck, osiris } from "../rules/upkeep.js";
 import { spendMonth } from "../rules/time.js";
 import { clamp } from "../lib/maths.js";
 import { CITIES } from "../text/cities.js";
+import { OSIRIS_FALLS } from "../text/upkeep.js";
+import { piecesOfOsiris } from "../events/upkeep.js";
 import { LOST } from "./battle-text.js";
 import { deathsText, fill, heldCity, loseFighters, march } from "./enemies.js";
 import { CHIEF_WRITES, HOME_AGAIN, LETTER_OUT, TAKE_BACK } from "./lost-city-text.js";
+import { buildersOffer, theWallIsBroken } from "../guilds/city-walls-scenes.js";
 import { asked, order, queueMarch, speak } from "./scene.js";
 import { endMarch, factsOfMarch, goldPrice } from "./talks.js";
 
@@ -37,6 +41,8 @@ export function cityFalls(dead, text, traitor) {
   if (!hadStatue) {
     city.god = clamp(city.god - 18, 0, 100);
   }
+  enemiesWreck(index, fill("{foe}"));
+  theWallIsBroken(index);
   city.held = { turn: state.turn };
   raidersBurn(index, march().foe);
   march().fell = dead;
@@ -60,8 +66,9 @@ export function cityFalls(dead, text, traitor) {
   queueMarch(
     speak(who, "hurt", text, {
       ...story,
+      look: { raid: index },
       asks: [
-        asked(god, hadStatue ? god.statue : god.shrine, { mood: "hurt" }),
+        asked(god, index === ABYDOS ? OSIRIS_FALLS : hadStatue ? god.statue : god.shrine, { mood: "hurt" }),
         asked(left, left[why], { mood: "hurt" }),
       ],
       opts: [
@@ -222,6 +229,10 @@ function regain(how) {
       opts: [{ t: "What is it?", f: () => spoken }],
     }),
   );
+  if (index === ABYDOS && osiris().down) {
+    piecesOfOsiris();
+  }
+  buildersOffer(index);
 }
 
 function judgeHer(city) {

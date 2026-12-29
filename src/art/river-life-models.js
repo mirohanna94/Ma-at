@@ -125,6 +125,12 @@ const BUILDERS = {
   },
   brick: { parts: () => [box(0.13, 0.05, 0.075, MUD)], flat: true },
   wetBrick: { parts: () => [box(0.13, 0.05, 0.075, WET_MUD)], flat: true },
+  // What a wall is built of, and what the mason stands on (src/movement/builders-at-work.js).
+  layBrick: { parts: () => [box(0.21, 0.08, 0.12, "#c2925a")] },
+  layStone: { parts: () => [box(0.3, 0.16, 0.17, "#dcc08e")] },
+  workBoard: { parts: () => [-0.13, 0, 0.13].map((z) => box(0.56, 0.02, 0.12, PALE_WOOD, 0, 0, z)) },
+  hoistRope: { parts: () => [box(0.018, 1, 0.018, "#8a6d3b")], flat: true },
+  boardPoles: { parts: () => legs(WOOD, 1, 0.25, 0.17, 0.02) },
   brickStack: {
     parts: () => [
       box(0.42, 0.1, 0.24, MUD),
@@ -193,6 +199,7 @@ const BUILDERS = {
     parts: () => [box(0.46, 0.27, 0.3, "#e2cda3"), box(0.47, 0.012, 0.31, "#f0e0ba", 0, 0.27, 0)],
   },
   rope: { parts: () => [box(1, 0.012, 0.012, "#cdb380")], flat: true },
+  ropeAlong: { parts: () => [box(0.012, 0.012, 1, "#cdb380")], flat: true },
   wetTrack: { parts: () => [box(1, 0.03, 0.42, "#a37b4b")], flat: true },
   planks: {
     parts: () =>
@@ -489,6 +496,14 @@ export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) 
   if (cityCovers(spot.x, spot.z) || canalIsDug(spot.x, spot.z, 0.25)) {
     return; // the city has been built over the place
   }
+  put(name, spot, turn, size, tilt, lean);
+}
+
+/** Exactly here, also in the streets of a city that has grown. */
+export const putInPlace = (name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) =>
+  put(name, { x, y, z, size: 1 }, turn, size, tilt, lean);
+
+function put(name, spot, turn, size, tilt, lean) {
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
   }

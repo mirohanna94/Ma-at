@@ -2,6 +2,7 @@
 // itself a little, and now and then somebody comes to talk about it.
 import { cityNear, VALLEY_IDS, VALLEY_TREES, WOOD_CITIES, WOODS } from "../map/wood-spots.js";
 import {
+  cityOfWood,
   cutAt,
   cutTheWoods,
   floodPlantsBanks,
@@ -16,7 +17,8 @@ import {
   treesAt,
   treesToCut,
   wildGrown,
-  woodOf,
+  oldWoodOf,
+  plantNewWood,
   woods,
   woodWork,
   youngAt,
@@ -115,25 +117,40 @@ function treesComeUp(store) {
 // Somebody asks about a valley once its trees are big, and again years later if there is something left to decide.
 const valleyToAskAbout = (store) =>
   Object.keys(store.valleys).find((id) => {
-    const { asked, reign } = store.valleys[id];
+    const { asked, reign, planted } = store.valleys[id];
     const waited = asked === undefined || reign !== state.reign || state.turn - asked >= ASK_AGAIN;
-    return waited && wildGrown(id) >= WORTH_CUTTING;
+    return !planted && waited && wildGrown(id) >= WORTH_CUTTING;
   });
+
+function newWoodGrows(newWood, crew) {
+  const { begun, full } = plantNewWood(newWood);
+  const facts = { city: cityName(crew), near: cityName({ city: cityOfWood(newWood.id) }) };
+  if (begun) {
+    note(fill(ACACIA_NOTES.newWood, facts), "good");
+    showOnMap(ACACIA_NOTES.newWoodShort, ["wood", newWood.id], VALLEY_NEWS);
+  } else if (full) {
+    note(fill(ACACIA_NOTES.newWoodFull, facts), "good");
+  }
+}
 
 function cutAndPlant() {
   for (const crew of crewsOf("wood")) {
-    const { wood, cut, planted } = woodWork(crew);
+    const { wood, cut, logs, planted, newWood } = woodWork(crew, state.turn - 1); // the season that has just ended
     cutAt(wood, treesToCut(wood).slice(0, cut));
     plantAt(wood, placesToPlant(wood).slice(0, planted));
-    const facts = { city: cityName(crew), wood: cityName({ city: wood }), cut, planted: planted * 10 };
+    const near = cityOfWood(wood);
+    const facts = { city: cityName(crew), wood: cityName({ city: near }), cut: logs, planted: planted * 10 };
     if (cut) {
-      sendLoad("acacia", cut, TO_THE_PALACE, wood);
+      sendLoad("acacia", logs, TO_THE_PALACE, near);
       note(fill(ACACIA_NOTES.cut, facts), "good");
     }
     if (planted) {
       note(fill(ACACIA_NOTES.planted, facts), "good");
     }
-    if (!cut && !planted) {
+    if (newWood) {
+      newWoodGrows(newWood, crew);
+    }
+    if (!cut && !planted && !newWood) {
       const full = howWoodsAreCut() === "plant";
       note(fill(ACACIA_NOTES[full ? "full" : "nothing"], facts), full ? "" : "bad");
       continue;
@@ -152,13 +169,13 @@ function somebodyComes(store) {
   if (store.came && !store.asked && crew) {
     store.asked = 1;
     store.quiet = state.turn + 1;
-    queueScene(firstLogs(woodOf(crew), cutTheWoods));
+    queueScene(firstLogs(oldWoodOf(crew), cutTheWoods));
     return;
   }
   if (state.turn < (store.quiet || 0) || random() >= COMES) {
     return;
   }
-  const wood = crew && woodOf(crew);
+  const wood = crew && oldWoodOf(crew);
   const [smith] = metalIsWorked();
   const all = howWoodsAreCut() === "all";
   const inherited = WOOD_CITIES.find((city) => groveAt(city) && !groveIsKnown(city) && groveGrown(city) >= 4);

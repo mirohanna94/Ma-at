@@ -1,7 +1,8 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
-import { stoneComing } from "./stone-boats.js";
 import { soldiersEat } from "../army/companies.js";
-import { floodWithCanalMen } from "../guilds/benefits.js";
+import { floodWithCanalsKept } from "../guilds/benefits.js";
+import { greatWorkPace } from "../guilds/great-works.js";
+import { stoneComing } from "./stone-boats.js";
 import { clamp } from "../lib/maths.js";
 import {
   crewsAt,
@@ -42,6 +43,8 @@ export const CREW_GRAIN = {
   looms: 2,
   wood: 2,
   statues: 2,
+  works: 3,
+  shipyard: 2,
 };
 
 // What one more crew would eat there. Everything is carried out to the gold mine, so each crew there costs more.
@@ -127,7 +130,8 @@ export function workRate(place) {
     (state.sick && (state.sick.g === "all" || state.sick.g === kindOfWork(place)) ? state.sick.eff : 1) *
     (state.stand === place ? 1.2 : 1) *
     crewBonus(place) *
-    toolsHelp(place)
+    toolsHelp(place) *
+    (place === "site" ? greatWorkPace() : 1)
   );
 }
 
@@ -188,7 +192,7 @@ export function grainEaten() {
 }
 
 export function floodYield() {
-  return floodWithCanalMen(
+  return floodWithCanalsKept(
     {
       low: 0.5 + 0.3 * state.dyke,
       fair: 1,

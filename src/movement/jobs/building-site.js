@@ -1,12 +1,50 @@
 // The building site. Stakes and string mark the ground, stone comes by sledge, a ramp of earth and brick climbs beside
 // the walls, and at the end the ramp is dug away and the painters come. The walls themselves rise a little each month:
-// see src/art/show-state.js.
+// see src/art/site-progress.js.
 import { buildingSpot } from "../../art/show-state.js";
+import { groundHeight } from "../../art/ground.js";
+import { layersOf, shareOfPart } from "../../art/monuments.js";
+import { shownShare } from "../../art/site-progress.js";
+import { HEAPING } from "../../art/wall-rows.js";
+import { clamp } from "../../lib/maths.js";
+import { PERSON_SIZE } from "../people.js";
+import { drawBuilders } from "../builders-at-work.js";
 import { SITE_SPOTS } from "../../map/geography.js";
 import { state } from "../../rules/state.js";
 import { workAt } from "../river-clock.js";
 import { drawCarrier, drawWalking, landShows, peopleShow } from "../river-people.js";
 import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-tools.js";
+
+// Those who lay the stones, on every part of the building that is going up now. src/art/monuments.js draws what they have done.
+const NUMBERS = 32000;
+let drawnAt = 0;
+function masonsAtWork(x, z, hands, crowd, time) {
+  const seconds = clamp(time - drawnAt, 0, 0.1);
+  drawnAt = time;
+  const { type, at } = state.site;
+  const share = shownShare({ type, at });
+  layersOf(type).forEach((part, number) => {
+    const done = shareOfPart(part, share);
+    if (!crowd || !done || (done >= 1 && share > part.to + 0.08)) {
+      return;
+    }
+    const { wide, deep, high, rows } = part;
+    drawBuilders(
+      "site" + at + number,
+      {
+        x: x + part.at[0],
+        y: groundHeight(x, z) + 0.05,
+        z: z + part.at[1],
+        ...{ wide, deep, high, rows, of: "stone", solid: true, gangs: Math.min(2, hands) },
+        size: PERSON_SIZE * 0.86,
+        number: NUMBERS + number * 40,
+        ...{ time, seconds, atOnce: true },
+        home: { x: 3.4, z: 2.4 },
+      },
+      HEAPING + (1 - HEAPING) * done,
+    );
+  });
+}
 
 export function animateBuildingSite(time) {
   if (!state.site || !buildingSpot) {
@@ -25,17 +63,12 @@ export function animateBuildingSite(time) {
   const share = state.site.p / state.site.c;
   const yardX = x + 1.75;
   const yardZ = z + 2.1;
-  const brought = inMonth(now, 1);
   const laid = (inMonth(now, 2) + inMonth(now, 3)) / 2;
   const cleared = inMonth(now, 4);
   if (share < 0.1 && now.month < 3) {
     put("stakes", x, z, { size: [2.6, 1, 2.6] });
   }
-  for (let i = 0; i < Math.round((3 + hands * 2) * brought * (1 - laid * 0.8)); i++) {
-    put("carvedBlock", yardX + (i % 3) * 0.52, yardZ + Math.floor((i % 6) / 3) * 0.36, {
-      lift: 0.02 + Math.floor(i / 6) * 0.28,
-    });
-  }
+  masonsAtWork(x, z, hands, crowd, time);
   const high = laid * (0.35 + share * 0.85) * (1 - cleared);
   if (high > 0.05) {
     put("ramp", x - 2.05, z + 0.55, { size: [1.9, high, 1.3], lift: 0 });
@@ -80,8 +113,5 @@ export function animateBuildingSite(time) {
       worker(x - 0.55 + i * 0.5, z + 1.5, [x - 0.55 + i * 0.5, z], "pick", 312 + i, time);
     }
     drawCarrier([x - 2, z + 0.9], [x - 3.1, z + 1.5], JOB_NUMBERS + 316, time, "basket");
-  } else {
-    drawCarrier([yardX, yardZ - 0.2], [x - 2.9, z + 1.15], JOB_NUMBERS + 317, time, "carriedStone");
-    drawCarrier([yardX + 0.4, yardZ - 0.2], [x - 2.9, z + 1.3], JOB_NUMBERS + 318, time, "carriedStone");
   }
 }

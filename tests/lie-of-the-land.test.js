@@ -6,14 +6,23 @@ import { cityLots } from "../src/map/city-lots.js";
 import { DESERT_PLACES } from "../src/map/desert-spots.js";
 import { easternHills, hillRoom, thebanHill, westernSand } from "../src/map/heights.js";
 import { FARM_SPOTS, FIRST_FARM_SPOTS, freeLand, OSIRIS_SPOT, wasFreePlain } from "../src/map/land-spots.js";
-import { CAMPS, PASTURES, YARDS } from "../src/map/river-life-spots.js";
-import { fieldEdge, standsOnIsland } from "../src/map/river-shape.js";
+import {
+  CAMPS,
+  PASTURES,
+  YARDS,
+  PLOT_DEPTH,
+  PLOT_LENGTH,
+  PLOT_START,
+  PLOTS,
+} from "../src/map/river-life-spots.js";
+import { fieldEdge, riverHalfWidth, standsOnIsland } from "../src/map/river-shape.js";
 import { SETTLEMENT_SPOTS } from "../src/map/settlement-spots.js";
 import { WOODS } from "../src/map/wood-spots.js";
 import {
   ARMS,
   coastAt,
   deltaGreen,
+  dryStretch,
   farFromStreams,
   FAYUM,
   fayumGreen,
@@ -48,6 +57,24 @@ test("nothing stands in the arms of the river or in the lake", () => {
   for (const site of Object.values(SITE_SPOTS).filter(({ d }) => d !== "ch" && d > 2)) {
     assert.ok(isDry(site.x, riverZ(site.x) + site.s * site.d, 0.8), site.n);
   }
+});
+
+test("farm roads and the strips of wheat between them lie on dry land from end to end", () => {
+  for (const { x, side } of PLOTS) {
+    const z = riverZ(x) + side * (riverHalfWidth(x) + PLOT_START + PLOT_DEPTH / 2);
+    assert.ok(
+      [-1, 0, 1].every((end) => isDry(x + (end * PLOT_LENGTH) / 2, z, 0.3)),
+      `wheat in the water at ${x}`,
+    );
+  }
+  let moved = 0;
+  for (const { x, side } of FARM_SPOTS.delta.filter(({ row }) => row <= 0)) {
+    const zAt = (at) => riverZ(at) + side * (fieldEdge(at) + 1.02);
+    const at = dryStretch(x, zAt, 1);
+    moved += at !== x;
+    assert.ok(at === null || [-1, 0, 1].every((end) => isDry(at + end, zAt(at + end))), `a road at ${x}`);
+  }
+  assert.ok(moved > 0);
 });
 
 test("the Delta is a fan: narrow by Memphis, wide at the sea, and every arm reaches the coast", () => {

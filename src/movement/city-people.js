@@ -142,14 +142,16 @@ export function animateCityPeople(time) {
   const reach = view.d < JOINTS_FROM ? Math.min(6, view.d * 0.42) : 0;
   const inSight = 6 + view.d * 1.1;
   let withJoints = 0;
-  const show = (one, { lived, size: citySize, plan }, away) => {
+  const show = (one, { lived, size: citySize, plan }, away, isBuilding) => {
     if (lived < one.from || citySize >= one.until || Math.abs(one.way.points[0][0] - view.x) > inSight) {
       return;
     }
     const { x, z, turn, walked, job, load, atHome } = whereNow(one, time, plan.facing);
     // Whoever has lost their house, or is afraid, stays inside the next time they get home.
-    if (one.luck < away !== !!one.gone && (atHome || one.goal === "stay" || !one.seen)) {
-      one.gone = one.luck < away;
+    // While builders are at work on the temple, nobody goes there to pray.
+    const stays = one.luck < away || (one.goal === "temple" && isBuilding);
+    if (stays !== !!one.gone && (atHome || one.goal === "stay" || !one.seen)) {
+      one.gone = stays;
     }
     one.seen = true;
     if (one.gone) {
@@ -176,7 +178,8 @@ export function animateCityPeople(time) {
     const { middle } = city.plan;
     if (city.size && Math.abs(middle.x - view.x) < inSight + middle.reach) {
       const away = peopleGone(city) * 1.2;
-      people.forEach((one) => show(one, city, away));
+      const isBuilding = city.temple?.built < 1;
+      people.forEach((one) => show(one, city, away, isBuilding));
     }
   }
   for (const crowd of [men, women]) {

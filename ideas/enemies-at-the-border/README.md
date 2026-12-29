@@ -1,7 +1,7 @@
 # Enemies at the border
 
 **Status:** decided by Yousef on 2026-12-28: "Yes, rarely, with warning". Every so often an enemy marches, the spy or the border
-warns you first, and a lost city has its god hacked. How it works below is Claude's, built in `src/invasion/` and waiting for a
+warns you first, and a lost city has its god broken. How it works below is Claude's, built in `src/invasion/` and waiting for a
 verdict.
 
 ![The enemy's camp, a lost city in the north and south, and people who were given land](on-the-map.jpg)
@@ -33,7 +33,7 @@ children. The chief may lie. A guarded thief says he's hungry, and a proud hungr
    or has tried to buy the enemy off with the family silver and is ashamed. Judging it wrong costs you either way.
 5. **The battle.** It uses the battle there is today. The new [war game](../war-game/) can take its place.
 6. **After a victory,** the chief is on his knees. Land, bread and a way home, the mine, or death. Each comes back later.
-7. **A lost city** has its god hacked, sends no taxes and can't be visited. Its leader lives in exile at court.
+7. **A lost city** is raided in front of you, has its god broken, sends no taxes and can't be visited. Its leader lives in exile at court.
    - Thieves strip it and leave after three seasons.
    - The hungry stay, and their chief offers to hold the city in your name.
    - Those with a grudge will leave for the gold you took, or after nine seasons.
