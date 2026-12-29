@@ -962,7 +962,7 @@ export const PAGES = [
     wall: "smiting-kush-fresh",
     real: "The picture is one of the oldest in Egypt. Narmer holds a man by the hair and lifts a mace on a palette made about 3100 BC, 2,000 years before this game, and Roman emperors were still being carved in the same pose more than 1,000 years after it. By then nobody had fought with a mace for a very long time. It didn’t have to show something that had happened. It said that the pharaoh wins, because that was what a pharaoh was for. The pictures on your stelae were copied in the 1820s from two temples of Ramesses II in Nubia.",
     guess: "It’s often hard to say whether one of these scenes was carved after a real battle.",
-    made: "The carver, the trader, the mother and everybody else who talks about your stela are ours. For Libya, we put together the pharaoh from one side of a doorway and the prisoner from the other side. We left out the writing, because it names Ramesses. So is the commander’s name on it. We’ve found no victory stone that gives a commander the credit.",
+    made: "The carver, the trader, the mother and everybody else who talks about your stela are ours. For Libya, we put together the pharaoh from one side of a doorway and the prisoner from the other side. We left out the writing, because it names Ramesses. The commander’s name is ours too. We’ve found no victory stone that gives a commander the credit.",
     from: [
       {
         t: "Alice Stevenson, Mace, UCLA Encyclopedia of Egyptology",
@@ -974,6 +974,21 @@ export const PAGES = [
       },
       wiki("Narmer_Palette", "Narmer Palette"),
       wiki("Temple_of_Beit_el-Wali", "Temple of Beit el-Wali"),
+    ],
+  },
+  {
+    id: "enemy-stone",
+    part: "people",
+    t: "The pharaoh on the ground",
+    opens: /There’s a stone (beside|at|outside)|put up a stone/,
+    wall: "beaten-by-kush-fresh",
+    real: "About 350 years after this game begins, King Piye of Kush came down the river and took Egypt. He put up a stone in his own temple at Napata, and on it the rulers of Egypt lie on their bellies in front of him, with the royal snake on their foreheads. The pharaoh in our picture is one of them. About fifty years later the Assyrians took Memphis, and their king put up a stone with an Egyptian kneeling on a rope. He may be the pharaoh Taharqa, or his son.",
+    guess:
+      "Egyptians hardly ever carved a battle that they had lost, so we mostly hear about those from the other side.",
+    made: "Finding the stone, the person who sits beside it, and the mother who touches the writing. As far as we know, no Libyan chief ever put up a stone like this. The men who stand over him are traced from Egyptian tomb paintings, and the Libyan was some other foreign ruler until we gave him a feather and a side lock. The colours on the pharaoh are ours too, because the drawing of Piye’s stone has only lines.",
+    from: [
+      wiki("Stele_of_Piye", "Stele of Piye"),
+      wiki("Victory_stele_of_Esarhaddon", "Victory stele of Esarhaddon"),
     ],
   },
   {

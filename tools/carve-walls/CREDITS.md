@@ -105,3 +105,17 @@ names Ramesses II, and carves the rest into the game's stone.
 
 Rosellini called the prisoner on plate 63 an emblem of Asia. We use him for Libya, because of his side lock, his pointed
 beard, the crossed bands and the tail, which is how Egyptians drew Libyans. Somebody who knows should check that.
+
+The pharaoh on the ground (`public/walls/beaten-by-*.webp`, made by `beaten.py`) is one of the rulers of Egypt on the victory
+stela of Piye, king of Kush, about 727 BC. The drawing is Mariette's, from 1872, on Wikimedia Commons as
+[Stele Piye submission Mariette](https://commons.wikimedia.org/wiki/File:Stele_Piye_submission_Mariette.jpg), and old enough to
+be in the public domain. It has only lines, so the colours are ours. The men who stand over him were traced by hand over copies
+of paintings in Theban tombs, which the Metropolitan Museum gives away under CC0. Their colours are simplified.
+
+| Wall            | The man who won was traced from                                                                                                           | We changed                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| beaten-by-kush  | [30.4.21](https://www.metmuseum.org/art/collection/search/548571), a man of Nubia, tomb of Huy, by Charles K. Wilkinson                   | His fan is a plain staff, and he has a feather like the chiefs beside him                             |
+| beaten-by-coast | [30.4.55](https://www.metmuseum.org/art/collection/search/544600), a Syrian, tomb of Menkheperraseneb, by Nina de Garis Davies            | He is turned round, and the child in his arms is left out                                             |
+| beaten-by-libya | [30.4.13](https://www.metmuseum.org/art/collection/search/544596), one of four foreign rulers, tomb of Puyemre, by Norman de Garis Davies | He is turned round, and his broken nose is mended. We added the feather and the side lock of a Libyan |
+
+The man on the wall for Libya isn't a Libyan in the painting. We found no standing Libyan that is clearly free to use.
