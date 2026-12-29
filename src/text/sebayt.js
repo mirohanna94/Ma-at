@@ -345,6 +345,24 @@ export const PAGES = [
     ],
   },
   {
+    id: "thebes",
+    part: "people",
+    t: "Thebes, street by street",
+    opens:
+      /they’re still holding the chair for you|the priests want to pull down a whole street|most of Thebes lives like this/i,
+    wall: "masons-fresh",
+    real: "The temple of Amun at Karnak had a gate between great towers, a hall of 134 stone columns, a road lined with rams, and a harbour in front for the boat of the god. Egyptian towns were built of mud brick and packed closely together, with flat roofs that people used. Grit from the grindstones got into the bread, and it wore people’s teeth down. Cedar for the largest boats came by sea from Byblos.",
+    guess:
+      "Nobody knows exactly where the houses stood, or how many people lived there. We drew about ten thousand houses. The walls of the temple show gods who really belong on temple walls, but the scenes come from several temples and tombs, and not all of them from Thebes.",
+    made: "The two quarters for guilds, the granary beside the road, the street that the priests want, the baker, the donkey and the girl who draws geese. So is everything that anybody there says to you.",
+    from: [
+      wiki("Karnak"),
+      wiki("Great_Hypostyle_Hall", "Great Hypostyle Hall"),
+      wiki("Ancient_Egyptian_cuisine", "Ancient Egyptian cuisine"),
+      wiki("Byblos"),
+    ],
+  },
+  {
     id: "linen",
     part: "people",
     t: "Linen and the people who wove it",
@@ -1086,6 +1104,86 @@ export const PAGES = [
       {
         t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927",
         u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "boundary-stones",
+    part: "gods",
+    t: "The stones that nobody could pass",
+    opens: /stones around the god’s ground/i,
+    real: "Around 1740 BC the pharaoh Neferhotep set up stones at the two ends of a part of the graveyard at Abydos. They say that nobody may walk there. Anybody who’s found between them, even a priest, is to be branded, and an official who has a tomb made there is to be reported. Other people had a place of their own to be buried in.",
+    made: "The grandmother, the money, and the night when the stones moved.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 766 to 772",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "frontier-pools",
+    part: "land",
+    t: "Letting the herders in to drink",
+    opens: /two hundred herding people outside/i,
+    real: "In a letter from about 1200 BC, a frontier official reports that he’s let the tribes of the Shasu, who were herders, pass through a fortress to the pools of Pithom. He says that it was done to keep them and their animals alive.",
+    made: "The officer who let the children in before he was told to, the sick goats, and the three strangers.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 3, 638",
+        u: "https://archive.org/details/ancientrecordsof03brea",
+      },
+    ],
+  },
+  {
+    id: "night-of-lamps",
+    part: "gods",
+    t: "The night of lamps",
+    opens: /the night of lamps/i,
+    real: "Herodotus, a Greek who came to Egypt about 450 BC, says that at one feast at Sais everybody burned lamps around their houses all night. They were flat dishes of oil and salt, with the wick floating on top. People who couldn’t come to Sais lit lamps at home, so there were lights all over Egypt.",
+    guess:
+      "We don’t know how old the feast was. Herodotus says that there was a sacred story behind it, and he doesn’t tell it.",
+    made: "The dark house, and everybody who lives in that street.",
+    from: [{ t: "Herodotus 2.62 in English", u: "https://lexundria.com/hdt/2.62/mcly" }],
+  },
+  {
+    id: "scribes-insults",
+    part: "people",
+    t: "The letter full of sums",
+    opens: /insulting each other by letter/i,
+    real: "In a long letter that was copied out in schools, a scribe named Hori makes fun of another scribe. He asks him how many bricks a ramp needs, how many men it takes to move an obelisk, and how much food to give to soldiers who are digging a lake. He clearly doesn’t think that he’ll get the right answers.",
+    made: "The two teachers, and the boy who sweeps the school.",
+    from: [wiki("Papyrus_Anastasi_I", "Papyrus Anastasi I")],
+  },
+  {
+    id: "clay-and-straw",
+    part: "people",
+    t: "Don’t laugh at a blind man",
+    opens: /the blind harpist who walked into the table/i,
+    real: "A book of advice by a man named Amenemope tells you not to laugh at a blind man, tease a dwarf, or make life hard for somebody who’s lame. It says that a person is clay and straw, and the god is the builder. Blind harpists are often shown in tombs, and some of the songs beside them say that nobody can take what they own with them.",
+    made: "The feast, the table, and the people who moved it.",
+    from: [
+      {
+        t: "The Instruction of Amenemope in English",
+        u: "https://crcc.org/wp-content/uploads/2024/01/The-Instruction-of-Amenemope.pdf",
+      },
+      {
+        t: "Ancient Egypt Online, the song of the harper",
+        u: "https://ancientegyptonline.co.uk/harper-song/",
+      },
+    ],
+  },
+  {
+    id: "seven-scorpions",
+    part: "gods",
+    t: "Isis at the door",
+    opens: /the house with the red door/i,
+    real: "It’s from a story about Isis. She came to a rich woman’s house with seven scorpions, dressed as a poor stranger, and the door was shut on her. A poor girl took her in. The scorpions were angry, and one of them stung the rich woman’s child. Isis heard him crying, and she made him well. Then the rich woman gave the poor girl everything she had.",
+    made: "That it happened to you. In the story nobody asks why the door was shut, so we did.",
+    from: [
+      {
+        t: "Ancient Egypt Online, Isis and the seven scorpions",
+        u: "https://ancientegyptonline.co.uk/isisscor/",
       },
     ],
   },

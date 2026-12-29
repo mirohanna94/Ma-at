@@ -27,6 +27,7 @@ import { mattersPassMonth } from "../matters/matters.js";
 import { visitRuins } from "../rules/river.js";
 import { state } from "../rules/state.js";
 import { godOf, visitTemple } from "../rules/temples.js";
+import { THEBES } from "../rules/thebes.js";
 import { canSailTo, spendMonth } from "../rules/time.js";
 import { sendNobleAwayOption } from "../rules/characters.js";
 import { kindFrom, rollNature } from "../rules/sliders.js";
@@ -37,7 +38,9 @@ import { CITIES, CITY_LINES } from "../text/cities.js";
 import { ANY_CITY, CITY_PROBLEMS } from "../text/city-problems.js";
 import { REMEMBERS_CHILD } from "../text/city-stays.js";
 import { COURT } from "../text/people.js";
-import { playThen, stayInCity } from "./city-stay.js";
+import { stayInCity } from "./city-stay.js";
+import { comeAshore } from "./thebes-look.js";
+import { playThen } from "./play-then.js";
 
 // Which of a city's problems have been brought to the pharaoh. Older saves only know about the first.
 const solvedIn = (city) => city.solved || (city.caseDone ? [0] : []);
@@ -97,7 +100,8 @@ export function visitCity(cityIndex) {
   city.seen = state.turn;
   addBond(city, 3);
   if (city.dead) {
-    return visitRuins(cityIndex);
+    const ruins = visitRuins(cityIndex);
+    return cityIndex === THEBES ? { ...ruins, city: comeAshore() } : ruins;
   }
   if (city.stage === 2) {
     return angryCrowd(cityIndex);

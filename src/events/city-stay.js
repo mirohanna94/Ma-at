@@ -6,6 +6,7 @@ import { clamp } from "../lib/maths.js";
 import { pick } from "../rules/random.js";
 import { state } from "../rules/state.js";
 import { godOf } from "../rules/temples.js";
+import { THEBES } from "../rules/thebes.js";
 import { monthsLeft, spendMonth } from "../rules/time.js";
 import { CITIES } from "../text/cities.js";
 import {
@@ -21,6 +22,8 @@ import { childrenAtHome } from "./events.js";
 import { storyInTheCity } from "./from-writings.js";
 import { housePlace, visitHouseOfLife } from "./house-of-life.js";
 import { visitLessons } from "./lessons.js";
+import { playThen } from "./play-then.js";
+import { visitThebes } from "./thebes.js";
 import { whatTheyRemember } from "./town-memories.js";
 
 const WEEKS = 3;
@@ -29,29 +32,6 @@ const OLD_ENOUGH = 5;
 // The child who came along on the last voyage, if one did and they are still at home.
 export function childAboard() {
   return childrenAtHome().find((child) => child.id === state.aboard) || null;
-}
-
-// Plays a scene to its end, whatever the player picks, and then carries on with the stay.
-export function playThen(scene, next) {
-  if (!scene) {
-    return next();
-  }
-  if (scene.read) {
-    const { read } = scene;
-    scene = { ...scene, read: { ...read, done: (result) => playThen(read.done(result), next) } };
-  }
-  const options = scene.opts && scene.opts.length ? scene.opts : [{ t: "Go on.", f: () => null }];
-  return {
-    ...scene,
-    opts: options.map((option) => ({
-      ...option,
-      t: option.t === "Back to the boat." ? "Go on." : option.t,
-      f: () => {
-        const answer = option.f();
-        return playThen(answer && { who: scene.who, wall: scene.wall, ...answer }, next);
-      },
-    })),
-  };
 }
 
 // `greeting` is what the leader says at the quay. `scenes` gives what happens at the house, the market and the temple,
@@ -66,19 +46,25 @@ export function stayInCity(cityIndex, greeting, scenes) {
   let started = false;
   let looked = false; // whether one of the stories from ancient writings has had its chance
 
-  const places = {
+  const everywhere = {
     ...scenes,
     quay: atTheQuay,
     lessons: () => visitLessons(cityIndex, child),
     streets: inTheStreets,
     life: () => visitHouseOfLife(cityIndex, child),
   };
+  // A city that is drawn at its true size has more to it, and you choose from the city itself.
+  const drawn = cityIndex === THEBES ? visitThebes(everywhere) : null;
+  const places = drawn ? drawn.places : everywhere;
   const placeNames = () => ({
     ...PLACE_NAMES,
     ...(housePlace(cityIndex) ? { life: housePlace(cityIndex) } : {}),
+    ...(drawn ? drawn.names : {}),
   });
 
-  return playThen(whoCame(), () => playThen({ ...greeting, opts: [] }, whereNext));
+  return playThen(whoCame(), () =>
+    playThen({ ...greeting, ...(drawn ? { city: drawn.city } : {}), opts: [] }, () => whereNext()),
+  );
 
   function whoCame() {
     const children = childrenAtHome().filter((item) => item.age >= OLD_ENOUGH);
@@ -104,12 +90,17 @@ export function stayInCity(cityIndex, greeting, scenes) {
     };
   }
 
-  function whereNext() {
+  // `onlyLooked` is after somewhere that didn't take a week.
+  function whereNext(onlyLooked) {
     const plot = plotIn(cityIndex);
     const over = been.length >= WEEKS;
-    const text = pick(over ? SCRIBE_SAYS.over : started ? SCRIBE_SAYS.later : SCRIBE_SAYS.first);
+    const text =
+      onlyLooked && !over
+        ? drawn.stillTime()
+        : pick(over ? SCRIBE_SAYS.over : started ? SCRIBE_SAYS.later : SCRIBE_SAYS.first);
     started = true;
     return {
+      ...(drawn ? { signs: drawn.signs } : {}),
       who: "scribe",
       mood: "calm",
       text,
@@ -119,12 +110,19 @@ export function stayInCity(cityIndex, greeting, scenes) {
           : Object.entries(placeNames())
               .filter(([key]) => !been.includes(key))
               .map(([key, [name, about]]) => ({
+                ...(drawn ? { at: key, sign: drawn.signFor(key), needs: drawn.needs(key) } : {}),
                 t: name.replace("{god}", godOf(cityIndex).g),
                 sub: about,
                 f: () => goTo(key),
               }))),
+        ...(drawn ? drawn.looks(() => whereNext(true)) : []),
         ...(plot && heardSomething
-          ? [{ t: "I think I know who’s behind it.", f: () => playThen(nameSomebody(plot), whereNext) }]
+          ? [
+              {
+                t: "I think I know who’s behind it.",
+                f: () => playThen(nameSomebody(plot), () => whereNext()),
+              },
+            ]
           : []),
         ...(over && monthsLeft()
           ? [{ t: "We’ll stay another month.", sub: "Takes a month", f: stayOn }]
@@ -137,10 +135,11 @@ export function stayInCity(cityIndex, greeting, scenes) {
   function goTo(key) {
     been.push(key);
     return playThen(places[key](), () => {
+      drawn?.weekPasses();
       const plot = plotIn(cityIndex);
       const clue = plot && clueAt(plot, key);
       heardSomething = heardSomething || !!clue;
-      return playThen(clue, () => playThen(childSpeaks(), () => playThen(cityStory(), whereNext)));
+      return playThen(clue, () => playThen(childSpeaks(), () => playThen(cityStory(), () => whereNext())));
     });
   }
 
@@ -155,7 +154,7 @@ export function stayInCity(cityIndex, greeting, scenes) {
     mattersPassMonth();
     been = [];
     addBond(city, 2);
-    return playThen({ who: "scribe", mood: "calm", text: pick(SCRIBE_SAYS.again) }, whereNext);
+    return playThen({ who: "scribe", mood: "calm", text: pick(SCRIBE_SAYS.again) }, () => whereNext());
   }
 
   function nameSomebody(plot) {

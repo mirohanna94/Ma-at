@@ -11,6 +11,7 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { SEASONS } from "../text/places.js";
+import { loadCityEarly } from "./city-view.js";
 import { showDialog } from "./dialog.js";
 import { hideFamilyTalk, startFamilyTalk } from "./on-the-water.js";
 import { setBusy } from "./session.js";
@@ -46,6 +47,7 @@ function goByRiver(spot, cityIndex, ruined, arrived) {
   const eastward = spot.x > barge.st.x;
   state.port = cityIndex;
   state.portOld = ruined ? 1 : 0;
+  loadCityEarly(cityIndex);
   sail(
     spot,
     (eastward ? "Upriver to " : "Downriver to ") + CITIES[cityIndex].n,

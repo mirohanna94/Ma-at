@@ -152,6 +152,21 @@ month it comes `at`, the `reign` and the `facts` it needs, and `guests` holds pe
 
 A story waiting in `later` can hold a second person in `facts.otherGuest`.
 
+## Thebes
+
+`thebes` is missing until something has happened there. The rules are in `src/rules/thebes.js`.
+
+| Name       | Meaning                                                                                                                                                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `street`   | The street the priests wanted: `how` it was decided (`keep`, `build`, `god`) and the `turn`                                                                                                                                                                                                    |
+| `quarters` | The `id` of the guild that has the `south` and the `north` quarter                                                                                                                                                                                                                             |
+| `painted`  | The turn when painters last went up the front towers                                                                                                                                                                                                                                           |
+| `byblos`   | The turn when the boat for cedar left, until it is heard of again                                                                                                                                                                                                                              |
+| `faces`    | The people met there by the names used in `src/events/thebes-street.js`, so that they look the same next time                                                                                                                                                                                  |
+| `home`     | Where people live: `bread` and `shared` (the turn), `checked`, `well`, `fight` (`back`, `stands`, `half`) and `fightTurn`, `lame` whether the donkey was, `goose`, and for the girl who draws `child` (a trade, `pen` or `home`), `childYear`, `childReign`, `childBy`, `childByF` and `grown` |
+
+`guilds.list[].work` is the last large thing the pharaoh asked a guild to make in its quarter: `reign` and `turn`.
+
 ## Feelings
 
 `feel` is missing in saves made before it existed, and is emptied when a new reign begins. Loyalty itself is still in

@@ -6,6 +6,7 @@ import { groundFor, pieceOfStone } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
+import { cityIsOpen, cityMakesRoom, goToPlace, leaveCity, openCityView, showInCity } from "./city-view.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
 import { meetIn, pageLink } from "./sebayt.js";
@@ -17,6 +18,7 @@ import { readyWall } from "./wall-picture.js";
 let speaker;
 let closeDialog;
 let wallShown;
+let shown; // the scene that is on the card
 
 export function showDialog(scene) {
   setBusy(true);
@@ -68,11 +70,18 @@ async function fillDialog(scene) {
     const after = scene.read.done(await openScroll(scene.read));
     refreshHud();
     if (!after || !after.text) {
+      leaveCity();
       closeDialog();
       return;
     }
     scene = { who: scene.who, wall: scene.wall, ...after };
   }
+  if (scene.city && !cityIsOpen()) {
+    byId("dlg").hidden = true;
+    // If the graphics card gives up, the same conversation goes on without the city behind it.
+    await openCityView(scene.city, () => fillDialog(shown));
+  }
+  shown = scene;
   const showRoom = await readyRoom(scene.room);
   if (scene.wall !== wallShown) {
     // Nothing on the page changes until the new wall can be drawn with it.
@@ -108,39 +117,47 @@ async function fillDialog(scene) {
     // Every answer costs something that the pharaoh hasn't got, and without a button the game would stop here.
     choices.push({ t: "I have nothing to give.", f: () => null });
   }
+  const choose = (option) => {
+    byId("opts")
+      .querySelectorAll("button")
+      .forEach((other) => (other.disabled = true));
+    sound.sfx("page");
+    goToPlace(option.at);
+    const answer = option.f();
+    refreshHud();
+    if (answer && answer.text) {
+      fillDialog({
+        who: scene.who,
+        wall: scene.wall,
+        room: scene.room,
+        ...answer,
+      });
+    } else {
+      byId("dlg").hidden = true;
+      leaveRoom();
+      leaveCity();
+      closeDialog();
+    }
+  };
+  // In a city that you can see, the places are chosen by the signs on them.
+  const onSigns = showInCity(scene.signs, choices, choose);
   byId("opts").replaceChildren(
-    ...choices.map((option) => {
-      const button = make("button");
-      button.type = "button";
-      button.append(scene.kind === "crown" ? option.t : say(option.t));
-      if (option.sub) {
-        button.append(make("small", "", inUnits(option.sub)));
-      }
-      button.onclick = () => {
-        byId("opts")
-          .querySelectorAll("button")
-          .forEach((other) => (other.disabled = true));
-        sound.sfx("page");
-        const answer = option.f();
-        refreshHud();
-        if (answer && answer.text) {
-          fillDialog({
-            who: scene.who,
-            wall: scene.wall,
-            room: scene.room,
-            ...answer,
-          });
-        } else {
-          byId("dlg").hidden = true;
-          leaveRoom();
-          closeDialog();
+    ...choices
+      .filter((option) => !onSigns.includes(option))
+      .map((option) => {
+        const button = make("button");
+        button.type = "button";
+        button.append(scene.kind === "crown" ? option.t : say(option.t));
+        if (option.sub) {
+          button.append(make("small", "", inUnits(option.sub)));
         }
-      };
-      return button;
-    }),
+        button.onclick = () => choose(option);
+        return button;
+      }),
   );
   pageLink(byId("opts"), meetIn(byId("txt").textContent, scene.who, scene.story));
   byId("card").scrollTop = 0;
+  cityMakesRoom();
   if (["angry", "hurt", "afraid"].includes(scene.mood)) {
     sound.sfx("heavy");
   }
