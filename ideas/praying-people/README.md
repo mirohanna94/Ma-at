@@ -44,6 +44,23 @@ Bodies, hair and clothes are separate shapes that move with the same bones (`src
 people together. New clothes are one more shape in `ideas/serious-workers/make-people/pack.py` and one more line there. It
 costs about a tenth more pieces to draw. Which soldiers wear what is simplified from tomb models and paintings.
 
+## Up close
+
+Asked for next: people may stay simple from high up, but should look better when the player zooms in.
+
+![Soldiers, women, widows and boat builders up close](up-close.jpg)
+
+- **Cloth** hangs in folds, one end of a kilt lies over the other, and about a third of the pieces have the narrow pleats of
+  good linen. Sleeves lie flat, and every edge has a thickness.
+- **Hair** is braided or in rows of small curls. **Eyes** have a white and an iris. Beads and belts stand out.
+- **Skin** is darker under the chin, in the armpits and below the hem, shines a little, and is dusty at the feet.
+- **Zoom:** the player can come twice as close as before (`CLOSEST` in `src/movement/camera.js`).
+- **Light when far away:** there are four sizes of detail now, and only the two closest have the folds and braids. Measured on
+  the map near Thebes, along the river and from high up, a picture takes as long as before. The page grew by 1.4 MB.
+
+How: `pack.py` works out how much sky each point sees and stores it with the shape, and `src/art/people-bodies.js` turns the light
+along folds and braids without adding any shape. Skin under clothes is not drawn, so no knee comes through a dress.
+
 ## What it is based on
 
 - Mourning women in tomb paintings raise their arms, tear at their hair and throw dust on their heads, in pale blue-grey or
@@ -65,6 +82,7 @@ costs about a tenth more pieces to draw. Which soldiers wear what is simplified 
 ## Not done
 
 - Not tried on a real phone.
+- Animals, pots and stones are plainer than the people now that the player can come closer.
 - People who walk through walls elsewhere in the cities still do. That waits until the cities stop changing. The people here find
   their way round.
 - Thebes at its true size, once that is on the map, needs its own places to pray and its own stone.

@@ -21,6 +21,7 @@ import { roadZ } from "./road.js";
 import { drawAtWork, drawWalking, landShows, peopleShow, standingHeight, waterTop } from "./river-people.js";
 import { blockedAround, doorsNear, visitNow, wayBetween } from "./town-ways.js";
 
+const KEEPS_ASIDE = 0.17; // how far from the middle of the path people walk
 const NUMBERS = 9000; // tells these people apart from everybody else
 const PACE = 0.42;
 const STAY = 26; // seconds
@@ -112,9 +113,14 @@ function member(way, time, number, { behind = 0, beside = 0, child, look, gift }
   const now = visitNow(way, time, { pace: PACE, stay: STAY, home: AT_HOME, facing: way.facing, behind });
   const more = { child, look };
   // They walk one behind the other and kneel next to each other.
-  const x = now.x + Math.cos(now.turn) * beside * (now.doing === "there" ? -1 : 1);
-  const z = now.z - Math.sin(now.turn) * beside * (now.doing === "there" ? -1 : 1);
-  if (now.doing === "going" || now.doing === "leaving") {
+  // On the way they keep to one side of the path, so that they pass the families who come the other way.
+  const walks = now.doing === "going" || now.doing === "leaving";
+  const onTheWay = walks ? Math.min(1, Math.max(0, Math.min(now.walked, way.length - now.walked)) / 0.5) : 0;
+  const aside =
+    (now.doing === "there" ? -beside : beside) * (1 - onTheWay) + (KEEPS_ASIDE + beside * 0.25) * onTheWay;
+  const x = now.x + Math.cos(now.turn) * aside;
+  const z = now.z - Math.sin(now.turn) * aside;
+  if (walks) {
     const load = now.doing === "going" && gift ? "breadBasket" : undefined;
     drawWalking(x, z, now.turn, now.walked, number, { ...more, load });
   } else if (now.doing === "there") {
