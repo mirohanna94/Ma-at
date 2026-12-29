@@ -170,6 +170,17 @@ another time. A block is carried on the shoulder, against the chest or low in fr
 heaves: hardly any way at the first pull after a stop, and twice a rest with the hands on the knees. The times are in
 `src/movement/quarry-times.js`, the poses in `strain` in `poses.js`.
 
+## Wind (2026-12-29, not in the live game yet)
+
+**Asked for:** cloth and hair that visibly flow with the wind, and blown sand, only at the closest zoom.
+
+The gusts come from the north, as they do for the sails, and travel over the map, so a robe fills as the sand that passes it does
+(`src/art/wind.js`). Cloth moves more the lower it hangs. It fills on the side turned away from the wind and lies against the
+body on the other, and waves run down to the hem. Hair moves from the ears down, so short curls hardly do. Cloth on the lap of
+somebody who sits stays there. Shadows move along. The sand (`src/art/blown-sand.js`) is three thin sheets over dry ground, the lowest one
+darker, because sand can't be seen on sand without its shade. All of it is there at a distance of 7.5 and gone at 10.5.
+Without a graphics card, a picture takes about a fifth longer with the wind than without. Not measured on a phone.
+
 ## Judging movement
 
 Still pictures hide jumps. In the first version a hand could turn right round between two pictures in the middle of a stroke,

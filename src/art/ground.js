@@ -146,7 +146,7 @@ function landColour(colour, x, y, z) {
 }
 
 // How green the ground is, from the river's water. These parts change colour through the year with the fields.
-function lushness(x, z) {
+export function lushness(x, z) {
   const green = Math.max(deltaGreen(x, z), fayumGreen(x, z), nubiaGreen(x, z));
   const nearStream = x < 1 ? 1 - (farFromStreams(x, z, ARMS) - 0.7) / 1.1 : 0;
   const shore = clamp((x - coastAt(z)) * 0.9, 0, 1);

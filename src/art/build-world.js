@@ -10,6 +10,7 @@ import { buildRiverLife } from "./river-life-models.js";
 import { makeRoomForMonuments } from "./monuments.js";
 import { buildOldTemple } from "./old-temple.js";
 import { buildPalace, buildPalaceQuay } from "./palace.js";
+import { buildBlownSand } from "./blown-sand.js";
 import { buildBodies } from "./people-bodies.js";
 import { peopleFiles } from "./people-files.js";
 import { buildPeople } from "./people-models.js";
@@ -52,6 +53,7 @@ export function buildWorld() {
   buildBodies(peopleFiles);
   loadRecordings(peopleFiles);
   buildDust();
+  buildBlownSand();
   buildPalaceQuay();
   buildBoats();
   buildFerries();
