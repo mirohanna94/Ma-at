@@ -1,7 +1,7 @@
 # Praying and mourning
 
 Asked for on 2026-12-29: show people going to the temple to pray, or widows crying beside memorials, and more life on the map.
-Built on a branch. Waiting for a verdict.
+Approved and in the game since the same day.
 
 ![Families praying at Memphis, widows at the stone near Thebes, and people asking the river to rise](praying-and-mourning.jpg)
 
