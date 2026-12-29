@@ -208,6 +208,12 @@ const STONE_CHANGES = 0.05;
 const ROUGH = 1.25;
 const DRESSED = 0.9;
 
+// How long it takes, in beats, until both have had their say about a price.
+export const HAGGLE_ROUND = 14;
+// When the piece that somebody weighs out drops into the pan, as a share of the round.
+export const WEIGHED_AT = 0.5;
+const target = new Vector3();
+
 const jobs = {
   hoe(time) {
     const down = strike(time);
@@ -512,6 +518,219 @@ const jobs = {
     pose.twist = Math.sin(time * 0.3) * 0.15;
     handB.set(0.13, 0.42 + Math.max(0, Math.sin(time * 0.8)) * 0.14, 0.13);
   },
+  // Sits and eats bread. The loaf goes from the lap to the mouth and back.
+  eat(time) {
+    const share = (((time / 9) % 1) + 1) % 1;
+    const up = smooth(share / 0.14) * (1 - smooth((share - 0.24) / 0.16));
+    const chewing = share > 0.28 && share < 0.85 ? Math.sin(time * 5) * 0.025 : 0;
+    jobs.sit(time);
+    pose.bend = 0.2;
+    pose.nod = -0.05 + up * 0.1 + chewing;
+    pose.twist = Math.sin(time * 0.21) * 0.14 * (1 - up);
+    handA.set(-0.09, 0.17, 0.1);
+    handB.set(lerp(0.08, 0.002, up), lerp(0.2, 0.32, up), lerp(0.13, 0.048, up) + up * (1 - up) * 0.12);
+    hold("loaf", handB.x, handB.y, handB.z, 0, 1, 0.3);
+  },
+  // Sits and drinks beer from a cup, with the head back for the last of it.
+  drink(time) {
+    const share = (((time / 11) % 1) + 1) % 1;
+    const up = smooth(share / 0.14) * (1 - smooth((share - 0.42) / 0.16));
+    const last = smooth((share - 0.16) / 0.14) * (1 - smooth((share - 0.4) / 0.08));
+    jobs.sit(time);
+    pose.bend = 0.2 - last * 0.12;
+    pose.nod = -0.05 - last * 0.35;
+    pose.twist = Math.sin(time * 0.19) * 0.16 * (1 - up);
+    handA.set(-0.09, 0.17, 0.1);
+    handB.set(
+      lerp(0.09, 0, up),
+      lerp(0.2, 0.325, up) + last * 0.025,
+      lerp(0.13, 0.06, up) - last * 0.015 + up * (1 - up) * 0.12,
+    );
+    hold("cup", handB.x, handB.y, handB.z, 0, lerp(1, 0.45, up) - last * 0.35, -up * 0.75);
+  },
+  // Holds a jar up and pours from it.
+  pourBeer(time) {
+    const share = (((time / 14) % 1) + 1) % 1;
+    const pours = smooth((share - 0.1) / 0.14) * (1 - smooth((share - 0.62) / 0.14));
+    brace(0.04);
+    pose.bend = 0.1 + pours * 0.42;
+    pose.nod = 0.06;
+    handA.set(-0.035, 0.42 - pours * 0.02, 0.2 + pours * 0.03);
+    handB.set(0.055, 0.45 + pours * 0.03, 0.17);
+    hold("beerJar", 0.012, 0.43, 0.2 + pours * 0.03, 0, lerp(1, -0.12, pours), lerp(0.1, 1, pours));
+  },
+  // Leans back and laughs, then folds over with a hand on the stomach.
+  laugh(time) {
+    const over = smooth(Math.sin(time * 0.5) * 1.4 + 0.2);
+    const shake = Math.sin(time * 4.4) * 0.018;
+    brace(0.03);
+    pose.bend = lerp(-0.1, 0.34, over) + shake;
+    pose.nod = lerp(-0.34, 0.02, over);
+    pose.twist = Math.sin(time * 0.31) * 0.12;
+    handA.set(-0.035, 0.42 + shake * 0.5, 0.105 + over * 0.03);
+    handB.set(lerp(0.05, 0.08, over), lerp(0.46, 0.27, over), lerp(0.115, 0.13, over));
+  },
+  // The same, sitting down, with a slap on the knee.
+  laughSitting(time) {
+    const over = smooth(Math.sin(time * 0.5) * 1.4 + 0.2);
+    const shake = Math.sin(time * 4.4) * 0.018;
+    jobs.sit(time);
+    pose.bend = lerp(0.05, 0.3, over) + shake;
+    pose.nod = lerp(-0.34, 0.02, over);
+    handA.set(-0.07, 0.16 + shake * 0.5, 0.09);
+    handB.set(lerp(0.04, 0.09, over), lerp(0.2, 0.17, over), lerp(0.075, 0.11, over));
+  },
+  // Argues about a price: makes an offer with open hands and points at the goods, then shakes the head at the answer.
+  // Two people who are half a round apart (HAGGLE_ROUND) take turns.
+  haggle(time) {
+    const turn = Math.sin((time * Math.PI * 2) / HAGGLE_ROUND);
+    const speaks = smooth(turn * 2.4 + 0.5);
+    const beat = Math.sin(time * 1.5);
+    const points = smooth(Math.sin(time * 0.37 + 1) * 2) * speaks;
+    brace(0.03);
+    pose.bend = 0.05 + speaks * 0.14;
+    pose.nod = speaks * 0.05 + beat * 0.03 * speaks;
+    pose.twist = Math.sin(time * 1.7) * 0.16 * (1 - speaks);
+    // Listening, the arms are folded.
+    handA.set(lerp(0.055, -0.15, speaks), lerp(0.45, 0.43 + beat * 0.03, speaks), lerp(0.12, 0.2, speaks));
+    handB.set(lerp(-0.055, 0.15, speaks), lerp(0.48, 0.43 + beat * 0.035, speaks), lerp(0.13, 0.2, speaks));
+    handB.lerp(target.set(0.09, 0.32, 0.26), points);
+  },
+  // The same, for somebody who sits behind their goods.
+  haggleSitting(time) {
+    const turn = Math.sin((time * Math.PI * 2) / HAGGLE_ROUND);
+    const speaks = smooth(turn * 2.4 + 0.5);
+    const beat = Math.sin(time * 1.5);
+    jobs.sit(time);
+    pose.bend = 0.1 + speaks * 0.12;
+    pose.nod = -0.18 + beat * 0.03 * speaks;
+    pose.twist = Math.sin(time * 1.7) * 0.16 * (1 - speaks);
+    handA.set(lerp(-0.05, -0.17, speaks), lerp(0.15, 0.3 + beat * 0.03, speaks), lerp(0.1, 0.2, speaks));
+    handB.set(lerp(0.05, 0.17, speaks), lerp(0.16, 0.3 + beat * 0.035, speaks), lerp(0.1, 0.2, speaks));
+  },
+  // Holds something out with both hands to whoever stands opposite.
+  handOver(time) {
+    stand();
+    pose.bend = 0.14;
+    pose.nod = -0.04 + Math.sin(time * 0.6) * 0.05;
+    handA.set(-0.07, 0.42, 0.24);
+    handB.set(0.07, 0.42, 0.24);
+  },
+  // Puts one piece after another into the pan of the scales in front of them, once for every full turn of `time`. It
+  // leaves the hand at WEIGHED_AT.
+  weighOut(time) {
+    const share = (((time / (Math.PI * 2)) % 1) + 1) % 1;
+    const fetches = smooth(share / 0.16) * (1 - smooth((share - 0.24) / 0.16));
+    const puts = smooth((share - 0.3) / 0.16) * (1 - smooth((share - WEIGHED_AT) / 0.22));
+    brace(0.05);
+    pose.bend = 0.16 + puts * 0.26 + fetches * 0.1;
+    pose.nod = 0.12;
+    pose.twist = fetches * 0.35;
+    handA.set(-0.1, 0.36, 0.16);
+    handB.set(
+      lerp(0.12, 0.03, puts) + fetches * 0.05,
+      lerp(0.42, 0.33, Math.max(fetches, puts)),
+      0.13 + puts * 0.12,
+    );
+    if (share > 0.18 && share < WEIGHED_AT) {
+      hold("copperPiece", handB.x, handB.y - 0.012, handB.z, 0, 1, 0);
+    }
+  },
+  // Plays a long flute, held down and to one side as in the tombs.
+  flute(time) {
+    const sway = Math.sin(time * 0.7);
+    brace(0.03);
+    pose.hip.x = sway * 0.012;
+    pose.bend = 0.05 + Math.sin(time * 1.4) * 0.02;
+    pose.nod = 0.1;
+    pose.twist = sway * 0.12;
+    handA.set(0, 0.565, 0.115);
+    handB.set(0.045, 0.46, 0.16);
+    hold("flute", 0.002, 0.555, 0.118, 0.22, -1, 0.35);
+  },
+  // Claps to the music.
+  clap(time) {
+    const apart = Math.abs(Math.sin(time * 1.5)) ** 0.8;
+    pose.hip.x = Math.sin(time * 1.5) * 0.012;
+    pose.twist = Math.sin(time * 0.75) * 0.1;
+    pose.nod = -0.06;
+    handA.set(-0.018 - apart * 0.06, 0.53, 0.165);
+    handB.set(0.018 + apart * 0.06, 0.54, 0.165);
+  },
+  // Dances on the spot with the arms over the head, one foot and then the other.
+  dance(time) {
+    const sway = Math.sin(time * 1.5);
+    const step = Math.sin(time * 1.5 + 0.6);
+    footA.set(-0.05, ANKLE + Math.max(0, step) * 0.075, 0.02 + Math.max(0, step) * 0.05);
+    footB.set(0.05, ANKLE + Math.max(0, -step) * 0.075, 0.02 + Math.max(0, -step) * 0.05);
+    pose.hip.set(sway * 0.025, STANDING_HIP - 0.018, 0);
+    pose.bend = -0.03;
+    pose.twist = sway * 0.22;
+    pose.nod = -0.08;
+    handA.set(-0.1 + sway * 0.04, 0.79, 0.07);
+    handB.set(0.1 + sway * 0.04, 0.79, 0.07);
+  },
+  // Two people who hold each other by the arms and push. Whoever is half a turn behind gives way.
+  wrestle(time) {
+    const push = Math.sin(time * 0.6) * 0.6 + Math.sin(time * 1.7) * 0.25;
+    pose.fists = true;
+    footA.set(-0.085, ANKLE, 0.1 + push * 0.02);
+    footB.set(0.085, ANKLE, -0.15 + push * 0.02);
+    pose.hip.set(push * 0.02, 0.315, -0.03 + push * 0.035);
+    pose.bend = 0.72 + push * 0.1;
+    pose.nod = -0.32;
+    pose.twist = Math.sin(time * 0.8) * 0.14;
+    handA.set(-0.1, 0.45 + push * 0.02, 0.27);
+    handB.set(0.1, 0.4 - push * 0.02, 0.27);
+  },
+  // Stands in a reed boat and thrusts at another with a long pole, once for every full turn of `time`.
+  joust(time) {
+    const share = (((time / (Math.PI * 2)) % 1) + 1) % 1;
+    const thrust = smooth((share - 0.3) / 0.12) * (1 - smooth((share - 0.5) / 0.3));
+    const back = smooth(share / 0.26) * (1 - smooth((share - 0.3) / 0.1));
+    pose.fists = true;
+    footA.set(-0.05, ANKLE, 0.11);
+    footB.set(0.05, ANKLE, -0.12);
+    pose.hip.set(0, 0.34, thrust * 0.03 - back * 0.04);
+    pose.bend = 0.16 + thrust * 0.3 - back * 0.1;
+    pose.twist = -0.3 + thrust * 0.4 - back * 0.2;
+    const reach = thrust * 0.09 - back * 0.05;
+    handA.set(-0.05, 0.53, 0.25 + reach);
+    handB.set(0.11, 0.49, 0.06 + reach);
+    hold("longPole", handA.x + 0.02, handA.y, handA.z, -0.75 * 0.2, 0.18, 1);
+  },
+  // Stands in a boat and pushes it along with a pole against the bottom.
+  punt(time) {
+    const push = (1 + Math.sin(time * 0.7)) / 2;
+    pose.fists = true;
+    footA.set(-0.05, ANKLE, 0.07);
+    footB.set(0.05, ANKLE, -0.08);
+    pose.hip.y = 0.36;
+    pose.bend = lerp(0.04, 0.4, push);
+    pose.twist = 0.12;
+    handA.set(0.1, lerp(0.7, 0.48, push), lerp(0.17, 0.2, push));
+    handB.set(0.13, lerp(0.54, 0.3, push), lerp(0.13, 0.17, push));
+    hold("longPole", 0.115, lerp(0.62, 0.39, push), lerp(0.15, 0.185, push), 0.06, -1, -0.12);
+  },
+  // Knocks two sticks together over the head, to frighten birds.
+  clappers(time) {
+    const apart = Math.abs(Math.sin(time * 2)) ** 0.8;
+    pose.nod = -0.16;
+    pose.twist = Math.sin(time * 0.5) * 0.25;
+    handA.set(-0.03 - apart * 0.1, 0.72, 0.13);
+    handB.set(0.03 + apart * 0.1, 0.72, 0.13);
+    hold("clapStick", handA.x, handA.y, handA.z, 0.25 - apart * 0.5, 1, 0.1);
+    hold("clapStick", handB.x, handB.y, handB.z, -0.25 + apart * 0.5, 1, 0.1);
+  },
+  // Writes down what goes by, standing, with the roll on one arm.
+  count(time) {
+    const looks = smooth(Math.sin(time * 0.4) * 2);
+    pose.bend = 0.08;
+    pose.nod = lerp(0.3, -0.05, looks);
+    handA.set(-0.06, 0.43, 0.17);
+    handB.set(0.045 + Math.sin(time * 2) * 0.02 * (1 - looks), 0.47, 0.17);
+    hold("scroll", -0.02, 0.45, 0.185, 0, 1, -0.5);
+  },
   watch() {},
   // Rests on the tool in the other hand, and wipes the sweat away.
   wipeBrow(time) {
@@ -747,6 +966,16 @@ export function walkPose(phase, amount, tool, time = 0, running = false) {
     pose.bend = 0.06;
     handA.set(-0.075, 0.44, 0.19);
     handB.set(0.075, 0.44, 0.19);
+  } else if (tool === "chatting") {
+    // Talks with one hand on the way.
+    pose.twist += Math.sin(time * 0.3) * 0.18;
+    pose.nod = Math.sin(time * 0.7) * 0.07;
+    handB.set(0.14, 0.42 + Math.max(0, Math.sin(time * 0.8)) * 0.12, 0.15);
+  } else if (tool === "laughing") {
+    const shake = Math.sin(time * 4.4) * 0.016;
+    pose.bend = -0.04 + shake;
+    pose.nod = -0.26;
+    handA.set(-0.045, 0.42 + shake * 0.5, 0.125);
   } else if (tool === "stick") {
     handB.set(0.15, 0.47, 0.13 + Math.sin(phase) * 0.03);
     hold("stick", 0.15, 0.4, handB.z - 0.014, 0, 1, 0.2);
@@ -834,6 +1063,6 @@ export function watchPose(current, job, time, amount, tool) {
     fromRecording.arms[side] = lerp(share, fromRecording.arms[side], amount);
   });
   Object.assign(pose.walk, step, { amount: step.amount * (1 - amount) });
-  pose.seated = wasSeated && amount < 0.5;
+  pose.seated = amount < 0.5 ? wasSeated : pose.seated;
   return pose;
 }

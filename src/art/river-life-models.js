@@ -13,10 +13,11 @@ import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { cone, dome } from "./round-shapes.js";
-import { oar } from "./sailing-boats.js";
+import { goodsBoat, oar } from "./sailing-boats.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 import { WORSHIP_MODELS } from "./worship-models.js";
+import { DAILY_LIFE_MODELS } from "../daily-life/models.js";
 import { YARD_BUILDERS } from "./yard-models.js";
 
 const WOOD = "#7a4a26";
@@ -45,6 +46,7 @@ const BUILDERS = {
   ...JOB_MODELS,
   ...GUILD_MODELS,
   ...WORSHIP_MODELS,
+  ...DAILY_LIFE_MODELS,
   ...YARD_BUILDERS,
   // What flies up when a tool lands (src/movement/strokes.js).
   earthPiece: { parts: () => [box(0.034, 0.026, 0.03, BLACK_LAND)], flat: true },
@@ -145,6 +147,7 @@ const BUILDERS = {
     parts: () => [box(0.13, 0.045, 0.07, "#c4633a"), box(0.09, 0.02, 0.05, "#e08a55", 0, 0.045, 0)],
   },
   oar: { parts: () => [oar()] },
+  goodsBoat: { parts: () => [goodsBoat()] },
   goldBar: { parts: () => [box(0.1, 0.04, 0.05, "#e8b53a"), box(0.07, 0.02, 0.035, "#ffe07a", 0, 0.04, 0)] },
   chaff: { parts: () => [box(0.022, 0.012, 0.012, "#f5dc91")], flat: true },
   sledge: {
