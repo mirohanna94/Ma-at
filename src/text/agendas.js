@@ -1,7 +1,7 @@
 // The four stones in the court where the season's work is given out, and what people at court say about them.
 
 export const STONES = [
-  { n: "War", places: ["barracks", "smithy"] },
+  { n: "War", places: ["barracks", "border", "smithy"] },
   { n: "Building", places: ["site", "quarry", "old", "wood", "statues"] },
   { n: "The land", places: ["canals", "vines", "scrolls", "looms"] },
   { n: "The desert", places: ["mine", "copper", "refine", "crafts"] },

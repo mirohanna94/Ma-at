@@ -238,7 +238,7 @@ export const CITIES = [
   {
     id: "hrm",
     n: "Hermopolis",
-    x: 9.6,
+    x: 7.4,
     s: -1,
     t: "The city of Thoth. More scribes than fishermen, and nobody can find anything.",
     gives: "grain",
@@ -474,7 +474,7 @@ export const CITIES = [
   {
     id: "abd",
     n: "Abydos",
-    x: 13.5,
+    x: 11.2,
     s: -1,
     t: "Where Osiris is buried. Everybody comes here in the end, and most of them come early to look around.",
     gives: "grain",

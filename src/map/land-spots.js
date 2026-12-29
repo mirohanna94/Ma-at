@@ -1,6 +1,8 @@
 // Where farms, ditches and the houses outside a city's walls can stand, nearest and best first.
 import {
   CITY_SPOTS,
+  FIRST_CITY_SPOTS,
+  FIRST_SITE_SPOTS,
   GIZA_SHIFT,
   riverZ,
   SITE_SPOTS,
@@ -18,18 +20,20 @@ const FARM_LANDS = { delta: [-21.5, 26, -14], middle: [26, 48.5, 35.5], thebes: 
 // Rectangles nobody may build on: x, z, half the width, half the depth.
 const reserved = [];
 
-const reserve = (x, side, away, halfWidth, halfDepth) =>
-  reserved.push([x, riverZ(x) + side * away, halfWidth, halfDepth]);
+const around = (x, side, away, halfWidth, halfDepth) => [x, riverZ(x) + side * away, halfWidth, halfDepth];
+const reserve = (...area) => reserved.push(around(...area));
 
-for (const spot of CITY_SPOTS) {
-  reserve(spot.x, spot.s, fieldEdge(spot.x) + 2.6, 4.1, 3);
-}
-for (const site of Object.values(SITE_SPOTS)) {
-  if (site.d !== "ch") {
-    const reach = site.k.includes("pyramid") ? 2.1 : site.k.includes("quay") ? 0.9 : 1.9;
-    reserve(site.x, site.s, site.d, reach, reach);
-  }
-}
+const forCities = (cities) => cities.map(({ x, s }) => around(x, s, fieldEdge(x) + 2.6, 4.1, 3));
+const forSites = (sites) =>
+  Object.values(sites)
+    .filter((site) => site.d !== "ch")
+    .map((site) => {
+      const reach = site.k.includes("pyramid") ? 2.1 : site.k.includes("quay") ? 0.9 : 1.9;
+      return around(site.x, site.s, site.d, reach, reach);
+    });
+reserved.push(...forCities(CITY_SPOTS), ...forSites(SITE_SPOTS));
+const nowKept = reserved.length;
+export const THEBAN_TEMPLE = [62.6, 1, 6.5, 2.6, 3.4]; // x, side, how far from the river, half as wide and as deep
 const WORK_ROOM = { barracks: 3.6, ovens: 3.5, vines: 3.9, mine: 4.8, old: 2.4 };
 for (const place in WORK_ROOM) {
   const [x, away] = WORK_SPOTS[place];
@@ -40,17 +44,18 @@ reserve(VALLEY_MOUTH[0], 1, VALLEY_MOUTH[1] + 1.2, 4.8, 4);
 reserve(WORK_SPOTS.quarry[0] + 1.6, 1, 6, 4.9, 4.2);
 // The palace and its stores, the temple at Thebes, and the pyramids at Giza.
 reserve(stretchX(-16.6) - 1, -1, 6, 7, 3.4);
-reserve(62.6, 1, 6.5, 2.6, 3.4);
+reserve(...THEBAN_TEMPLE);
 reserve(GIZA_SHIFT - 7, -1, 16.5, 9.5, 8.5);
 
-export function freeLand(x, z, halfWidth, halfDepth = halfWidth, except = null) {
-  return !reserved.some(
+const outsideOf = (areas, x, z, halfWidth, halfDepth, except) =>
+  !areas.some(
     (area) =>
       area !== except &&
       Math.abs(x - area[0]) < area[2] + halfWidth &&
       Math.abs(z - area[1]) < area[3] + halfDepth,
   );
-}
+export const freeLand = (x, z, halfWidth, halfDepth = halfWidth, except = null) =>
+  outsideOf(reserved, x, z, halfWidth, halfDepth, except);
 
 // The same uneven number every time for the same spot, so that nothing moves between games.
 export function unevenness(x, z) {
@@ -60,6 +65,23 @@ export function unevenness(x, z) {
 
 // The Sphinx, and the road up to it.
 reserved.push([GIZA_SHIFT - 4.4, riverZ(GIZA_SHIFT - 11) - 5.6, 2.6, 4]);
+
+// What was free before Abydos and its neighbours moved. The farms and woods are laid out on this, so that each keeps its number.
+const firstReserved = [
+  ...forCities(FIRST_CITY_SPOTS),
+  ...forSites(FIRST_SITE_SPOTS),
+  ...reserved.slice(nowKept),
+];
+export const wasFreeLand = (x, z, halfWidth, halfDepth = halfWidth) =>
+  outsideOf(firstReserved, x, z, halfWidth, halfDepth);
+
+// The great statue of Osiris at Abydos, between the city's walls and Hermopolis. Nothing else is put on its ground.
+const abydos = CITY_SPOTS.find((city) => city.id === "abd");
+export const OSIRIS_SPOT = {
+  x: abydos.x - 2.8,
+  z: riverZ(abydos.x) + abydos.s * (fieldEdge(abydos.x) + 1.25),
+};
+reserved.push([OSIRIS_SPOT.x, OSIRIS_SPOT.z, 0.75, 0.85]);
 
 // Every third strip of land beyond the fields is left for a ditch, and the farms stand on the others.
 export const FARM_SPOTS = {};
@@ -77,7 +99,7 @@ for (const field in FARM_LANDS) {
       const river = riverZ(x);
       const uneven = unevenness(x, side);
       if (strip % 3 === (side > 0 ? 2 : 0)) {
-        const clear = [1, 2, 3, 4, 5].every((away) => freeLand(x, river + side * (near + away), 0.6, 0.4));
+        const clear = [1, 2, 3, 4, 5].every((away) => wasFreeLand(x, river + side * (near + away), 0.6, 0.4));
         if (clear) {
           DITCH_SPOTS.push({ x, side, near, far: Math.abs(x - middle) + uneven * 9 });
         }
@@ -87,7 +109,7 @@ for (const field in FARM_LANDS) {
       const inner = Math.max(0, Math.floor((near - 3.2) / 2));
       for (let row = -inner; row < FARM_ROWS; row++) {
         const z = river + side * (near + 1.7 + row * (row < 0 ? 2 : 2.35));
-        if (freeLand(x, z, 0.75, 0.7)) {
+        if (wasFreeLand(x, z, 0.75, 0.7)) {
           spots.push({
             x: x + (unevenness(z, x) - 0.5) * 0.5,
             z: z + side * (unevenness(x, z) - 0.3) * (row < 0 ? 0.2 : 0.7),
@@ -100,9 +122,65 @@ for (const field in FARM_LANDS) {
     }
   }
   FIRST_FARM_SPOTS[field] = spots.sort((one, other) => one.far - other.far);
-  FARM_SPOTS[field] = FIRST_FARM_SPOTS[field].map((spot) => toDryLand(spot, 0.7));
+  FARM_SPOTS[field] = FIRST_FARM_SPOTS[field].map((spot) => ({ ...toDryLand(spot, 0.7) }));
 }
 DITCH_SPOTS.sort((one, other) => one.far - other.far);
+export const FIRST_DITCH_SPOTS = DITCH_SPOTS.map((ditch) => ({ ...ditch }));
+
+// Farms and ditches where a city or a site stands now have moved to the nearest free ground on the same bank.
+const OTHER_ROWS = [...Array(FARM_ROWS).keys()].map((row) => 1.7 + row * 2.35);
+function nearestGround(spot, aways, isGood) {
+  const places = [];
+  for (const away of aways) {
+    for (let step = -100; step <= 100; step++) {
+      const x = spot.x + step * 0.2;
+      const z = riverZ(x) + spot.side * (fieldEdge(x) + away);
+      places.push({ x, z, away, far: Math.abs(step * 0.2) + Math.abs(away - aways[0]) * 2 });
+    }
+  }
+  const ground = places.sort((one, other) => one.far - other.far).find(({ x, z }) => isGood(x, z));
+  if (!ground) {
+    throw new Error("There's no room left along the river");
+  }
+  return ground;
+}
+const canDig = (x, side) =>
+  [1, 2, 3, 4, 5].every((away) => freeLand(x, riverZ(x) + side * (fieldEdge(x) + away), 0.6, 0.4));
+const movedDitches = DITCH_SPOTS.filter((ditch) => !canDig(ditch.x, ditch.side));
+for (const ditch of movedDitches) {
+  const alone = (x) =>
+    DITCH_SPOTS.every(
+      (other) => other === ditch || other.side !== ditch.side || Math.abs(other.x - x) > FARM_WIDTH + 0.6,
+    );
+  ditch.x = nearestGround(ditch, [1], (x) => canDig(x, ditch.side) && alone(x)).x;
+  ditch.near = fieldEdge(ditch.x);
+}
+const byDitch = (ditches, x, side) =>
+  ditches.some((ditch) => ditch.side === side && Math.abs(ditch.x - x) < 1.1);
+const farms = Object.values(FARM_SPOTS).flat();
+for (const farm of farms) {
+  const { x, z, side } = farm;
+  const builtOn = !freeLand(x, z, 0.5) && wasFreeLand(x, z, 0.5);
+  if (!builtOn && !byDitch(movedDitches, x, side)) {
+    continue;
+  }
+  const away = side * (z - riverZ(x)) - fieldEdge(x);
+  const alone = (atX, atZ) =>
+    farms.every(
+      (other) => other === farm || Math.abs(other.x - atX) > 1.75 || Math.abs(other.z - atZ) > 1.75,
+    );
+  const ground = nearestGround(
+    farm,
+    [away, ...OTHER_ROWS],
+    (atX, atZ) =>
+      freeLand(atX, atZ, 0.75, 0.7) &&
+      isDry(atX, atZ, 0.7) &&
+      !byDitch(DITCH_SPOTS, atX, side) &&
+      alone(atX, atZ),
+  );
+  Object.assign(farm, { x: ground.x, z: ground.z, moved: true });
+  farm.row = farm.row === 0 && ground.away !== away ? 1 : farm.row;
+}
 
 // The piece of land that was kept free for a city or a building site, so that its own things may stand on it.
 export const reservedAround = (x, z) =>

@@ -1,6 +1,7 @@
 # Neighbouring lands: Nubia, Libya and Canaan
 
-Status: in the game since 2026-12-29, with Yousef's yes. Nubia can be played. Libya and Canaan are on the map with a description, and their own stories come next.
+Status: the map of all three, Nubia in full and "Go to war" are in the game since 2026-12-29, with Yousef's yes. Libya
+and Canaan are built to the same depth on a branch, and wait for a verdict.
 
 ## What was asked for
 
@@ -25,7 +26,7 @@ for each.
 - **Canaan** runs north-east along the coast: walled towns of pale flat-roofed houses (Gaza, Jerusalem, Byblos), olive
   hills, the Jordan and the Dead Sea, and the snow-topped cedar mountains with log stacks on the quay at Byblos.
 
-Nubia can be played in full. Libya and Canaan have only their descriptions so far.
+All three can be played in full. The table is Nubia; what differs in the other two follows it.
 
 | Path         | How it works in Nubia                                                                                                                                                                   |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,6 +39,38 @@ Nubia can be played in full. Libya and Canaan have only their descriptions so fa
 | Side by side | If their king is bold and has grown cold, the spy reports men gathering, and Kush may march on your southern cities through the existing invasion rules                                 |
 | Keeping it   | A governor sends 5 gold a year and the garrison eats 3 grain. A greedy one keeps some. A harsh one, strange priests and broken idols raise unrest. A bold, guarded one may stop sending |
 | Losing it    | Unrest ends in a rising. A governor who keeps the gold can be won back with a letter, or declared a rebel                                                                               |
+
+### Libya: people who can't be ruled from a house
+
+They have no town to take, so everything goes through the chief of the Meshwesh, and word is carried by your commander,
+whose own grandfather was one of them.
+
+- Trade: 5 grain for 2 gold a year (ostrich feathers, cattle and hides sold on).
+- Visit: ride to the chief's camp. His tent, the standing stones of Ash, or the well, where a woman tells you what the
+  chief or your fort commander hides.
+- Marry: his daughter to you or your son. Or his eldest son is raised at your court, which no priest minds, and when the
+  old chief dies the boy goes home as your man.
+- Conquer, then choose: a fort commander picked from three, or settle the fighters in the Delta as your soldiers (a
+  better army at once, a prouder army later, and peace in the west for eight years), or the chief kneels.
+- Their god: leave the stones, raise a shrine of Amun beside them for 1 stone, or pull them down. There is nothing to
+  carry off, and it costs the most.
+- Tribute 3 gold, the fort eats 2 grain.
+
+### Canaan: a merchant prince and many small kings
+
+- Trade: 2 gold for 3 cedar a year, with the prince of Byblos, who keeps two thousand years of accounts.
+- Visit: sail to Byblos. Dinner with the prince, the house of the Lady of Byblos (whom Egypt calls Hathor), or the
+  shipyard, where a shipwright tells the truth and can be hired to teach your boat builders.
+- Marry: as in Nubia. Your daughter married to his son brings Byblos to you when the old prince dies.
+- Conquer Gaza, then choose a governor from three, or let the prince bow. Tribute 4 cedar, the garrison eats 3 grain.
+- Holding it: the town kings write to accuse each other, and one begs for archers. Sending them weakens the army at
+  home for a year and settles the coast. Ignoring him lets it slide.
+- Their gods: leave both houses, send Hathor's priests to the Lady, or pull down Baal's house for 4 gold and 3 cedar.
+  Some months later a storm wrecks that year's timber ships, and every sailor says why.
+
+`node tools/lands-over-time.mjs` (300 tries of 20 years, nobody visiting or answering): Libya is still held 151 times
+with their god left alone, 84 with the shrine and 36 with the stones pulled down. Canaan: 147, 84 and 37. The cause is
+the same as in Nubia: unrest rises every season under a harsh or grasping man and under strange gods.
 
 How their king feels is never shown as a number. You read his letters (a guarded king's are always polite), and the
 woman at the quay tells the truth about him or about your governor.

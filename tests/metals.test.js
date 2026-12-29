@@ -22,6 +22,7 @@ const { inUnits } = await import("../src/text/amounts.js");
 const { COPPER_TRACK, DESERT_PLACES } = await import("../src/map/desert-spots.js");
 const { FARM_SPOTS } = await import("../src/map/land-spots.js");
 const { workSpot } = await import("../src/map/geography.js");
+const { makeGuildOf } = await import("../src/guilds/guilds.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -34,6 +35,9 @@ function start() {
   cityCrews();
   Object.assign(now(), { q: [], season: 1, grain: 200, gold: 0, dust: 0 });
   now().cities.forEach((city) => (city.bond = 60));
+  delete now().metals; // nothing is left of his father's weapons
+  now().guilds.list = [];
+  crewFrom(EDFU).metal = { refine: 4 };
 }
 function findCopper(herders = "paid") {
   metals.herderComes().opts[0].f();
@@ -86,6 +90,7 @@ test("the further city takes two months, and gold whose refiners have left isn't
 
 test("copper waits at the river until somebody makes weapons, and good weapons win battles", () => {
   start();
+  makeGuildOf(crewFrom(EDFU), "smiths");
   findCopper();
   metals.metalsPassSeason({ gold: 0, copper: 2 });
   assert.equal(metals.copperWaiting(), 2);
@@ -107,15 +112,18 @@ test("anybody can do it, but it takes years to be good at it, and the dead take 
   const crew = crewFrom(HERMOPOLIS);
   sendCrew(crew, "refine");
   assert.equal(shopSkill(crew, "refine"), "other");
-  assert.equal(shopSkill(crewFrom(THEBES), "refine"), "good");
+  assert.equal(shopSkill(crewFrom(EDFU), "refine"), "good");
   const skills = [];
   for (let season = 0; season < 11; season++) {
     metals.metalsPassSeason({ gold: 2, copper: 0 });
     months(4);
     skills.push(shopSkill(crew, "refine"));
   }
-  assert.deepEqual([skills[2], skills[5], skills[10]], ["other", "good", "best"]);
-  assert.match(notes(), /Hermopolis has become known for its goldsmiths/);
+  assert.deepEqual(
+    [skills[2], skills[5], skills[10]],
+    ["other", "good", "good"],
+    "only a guild makes them the best",
+  );
   crewsLosePeople("refine", 150);
   assert.equal(shopSkill(crew, "refine"), "other");
 });

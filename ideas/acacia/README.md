@@ -7,6 +7,7 @@
 - Farm acacia, or go out and chop it in wooded areas outside the cities. It goes into feluccas, with papyrus and linen: about
   3 or 4 acacia, 2 papyrus and 1 linen for 5 boats.
 - Other uses for it.
+- One job on the workers' wall, not one for cutting and one for planting, called "Work the acacia woods".
 - After trying it: a way to use a grove and plant for the next pharaoh too, or to take half of it. Groves that show on the map
   once somebody tells you of them, and woods that are easy to find.
 - Growth over the years, and farming more or less sustainably. A big flood brings up trees on the river banks. Other pockets

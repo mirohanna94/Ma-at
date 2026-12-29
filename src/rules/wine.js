@@ -2,6 +2,8 @@
 // and who made it. The pharaoh decides who the wine is for. `state.wine` is still how much there is altogether, because
 // people all over the game take wine from it, and the lots are brought into step with it here. One amount is 50 jars. What
 // happens as a season ends is in wine-season.js.
+import { wineKeeps, wineLuck } from "../guilds/benefits.js";
+import { guildsNeed } from "../guilds/guilds.js";
 import { crewLevel } from "./crews.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
@@ -72,7 +74,7 @@ export function drink(lot, amount = 1) {
 export function pressWine(amount) {
   countCellar();
   state.wine += amount;
-  const luck = crewLevel("vines") * 0.45 + FLOOD_HELPS[state.flood] + random() * 1.3;
+  const luck = wineLuck() + crewLevel("vines") * 0.45 + FLOOD_HELPS[state.flood] + random() * 1.3;
   const q = luck < 0.75 ? PLAIN : luck < 1.75 ? GOOD : BEST;
   return addLot({
     left: amount,
@@ -86,7 +88,7 @@ export function pressWine(amount) {
 
 // What has turned to vinegar since last year.
 export function wineTurns() {
-  const turned = countCellar().filter((lot) => ageOf(lot) > LASTS[lot.q]);
+  const turned = countCellar().filter((lot) => ageOf(lot) > LASTS[lot.q] * wineKeeps());
   turned.forEach((lot) => drink(lot, lot.left));
   return turned;
 }
@@ -97,7 +99,7 @@ export const goldFor = (lot) => GOLD * (lot.said || lot.q) * (1 + Math.min(1, Ma
 // One amount goes out to whoever it's for, if there is more than the palace keeps. Returns the lot that it came from.
 export function wineGoesOut() {
   const [lot] = inOrder(countCellar());
-  if (wineGoesTo() === "cellar" || state.wine < KEPT + 1 || !lot) {
+  if (wineGoesTo() === "cellar" || state.wine < KEPT + 1 + guildsNeed("wine") || !lot) {
     return null;
   }
   const from = { ...lot };

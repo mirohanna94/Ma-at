@@ -1,6 +1,9 @@
 // Plagues in the land.
+import { breaksOutNow, isBrewing, physiciansSeeIt } from "../guilds/spreading.js";
 import { comeBackLater } from "./later.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
+import { crewsOf } from "./city-crews.js";
+import { remembers, standingCities } from "./city-moods.js";
 import { peopleDie, someDead } from "./deaths.js";
 import { answer } from "./family.js";
 import { cheerEveryone } from "./moods.js";
@@ -30,6 +33,13 @@ const PLAGUES = {
   ],
 };
 
+// The towns whose crews were there. If it was everybody, or the farmers, then all of them.
+function everyTownRemembers(why, liked) {
+  const place = whereTheyWork(state.sick.g);
+  const theirs = place ? crewsOf(place).map(({ city }) => city) : standingCities();
+  new Set(theirs).forEach((city) => remembers(city, why, liked));
+}
+
 function whereTheyWork(group) {
   return group === "army" ? "barracks" : group === "build" ? (state.at.site ? "site" : "quarry") : null;
 }
@@ -42,16 +52,23 @@ export function sicknessPasses() {
     );
     state.sick = null;
   }
+  // After a warning from the physicians, it comes in the next season or not at all.
+  const seen = breaksOutNow();
   if (
     state.sick ||
-    state.q.length > 1 ||
-    state.turn < 4 ||
-    random() > 0.055 + (state.season === 1 ? 0.03 : 0)
+    (!seen &&
+      (isBrewing() ||
+        state.q.length > 1 ||
+        state.turn < 4 ||
+        random() > 0.055 + (state.season === 1 ? 0.03 : 0)))
   ) {
     return;
   }
-  const choice = random() < 0.1 ? "all" : pick(["fields", "fields", "build", "army"]);
-  if (!(choice === "army" && state.at.barracks < 1)) {
+  const choice = seen ?? (random() < 0.1 ? "all" : pick(["fields", "fields", "build", "army"]));
+  if (!seen && physiciansSeeIt(choice)) {
+    return;
+  }
+  if (seen || !(choice === "army" && state.at.barracks < 1)) {
     state.sick = {
       g: choice,
       eff: choice === "all" ? 0.68 : 0.75,
@@ -101,6 +118,7 @@ export function sicknessPasses() {
             state.sick.eff = 0.35;
             state.sick.left = 1;
             cheerEveryone(4);
+            everyTownRemembers("restedSick", 1);
             return answer(
               "calm",
               "Nobody has ever told them to rest before, and some of them didn’t believe it, so they went and stood beside the work in case it was a trick. I’ve sent their own foremen round to tell them to go home.",
@@ -112,6 +130,7 @@ export function sicknessPasses() {
           f: () => {
             comeBackLater("foreman-counts-his-men", 1, { sickness: state.sick.n });
             cheerEveryone(-4);
+            everyTownRemembers("workedSick", 0);
             state.sick.left++;
             const dead = peopleDie(
               choice === "all" ? someDead(60, 140) : someDead(20, 60),
