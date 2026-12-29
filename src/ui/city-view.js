@@ -1,6 +1,9 @@
 // A stay in the city that has its true size on the map (src/art/great-city.js). The camera comes down into it, the places to go
 // have signs, and it flies to where the pharaoh is going. It is the same city that you see from far away, so nothing opens or
 // closes. What happens there is in src/events/thebes.js.
+import { cutTheWay, cuttingTakes, placesInTheWay } from "../canals/woods-in-the-way.js";
+import { wayCutSoFar } from "../roads/road-progress.js";
+import { GROWN, woods } from "../rules/acacia.js";
 import { grownCities } from "../art/great-city.js";
 import { camera } from "../art/stage.js";
 import { showLand } from "../art/living-land.js";
@@ -231,9 +234,24 @@ if (globalThis.maatTrying) {
       list.push(road);
     }
     Object.assign(road, { done, sand });
+    if (done) {
+      cutTheWay(id);
+    }
     showLand();
-    const { x, z } = roadAt(id, { thebes: 0.45, edfu: 0.75 }[id] ?? 0.5);
-    const far = { thebes: 14, abydos: 20, mine: 22, arm: 36, edfu: 24 }[id] ?? 34;
+    const { x, z } = roadAt(id, { thebes: 0.45, edfu: 0.75, karnak: 0.6 }[id] ?? 0.5);
+    const far =
+      {
+        thebes: 14,
+        abydos: 20,
+        mine: 22,
+        arm: 36,
+        edfu: 24,
+        wadi: 22,
+        sais: 24,
+        memphis: 28,
+        karnak: 32,
+        fayum: 26,
+      }[id] ?? 34;
     Object.assign(viewGoal, {
       x,
       z:
@@ -247,6 +265,7 @@ if (globalThis.maatTrying) {
   };
   // Builds the whole of a road in front of you, in less than two minutes.
   const WATCHED = 110; // seconds
+  const CUTTING = 28; // of them at most for the trees in the way
   let watching = 0;
   globalThis.maatTrying.watchRoad = (id) => {
     cancelAnimationFrame(watching);
@@ -254,10 +273,26 @@ if (globalThis.maatTrying) {
     globalThis.maatTrying.showRoad(id, 0);
     const road = store.list.find((one) => one.id === id);
     store.now = id;
+    const trees =
+      kindOf(road) === "canal" ? placesInTheWay(id).filter(({ wood }) => woods().trees[wood]) : [];
+    trees.forEach(({ wood, place }) => (woods().trees[wood][place] = GROWN));
+    showLand();
+    let cut = trees.length ? 0 : 1;
     globalThis.maatTrying.watching = ROADS[id].kind === "sphinx" ? 3 : 1;
     let last = performance.now();
     const step = (now) => {
-      road.done = Math.min(1, road.done + Math.max(0, Math.min(0.1, (now - last) / 1000)) / WATCHED);
+      const passed = Math.max(0, Math.min(0.1, (now - last) / 1000));
+      if (cut < 1) {
+        cut += passed / Math.min(CUTTING, 6 + trees.length * 1.6);
+        globalThis.maatTrying.cuts = Math.min(1, cut) * cuttingTakes(id);
+        if (cut >= 1) {
+          cutTheWay(id);
+          delete globalThis.maatTrying.cuts;
+          showLand();
+        }
+      } else {
+        road.done = Math.min(1, road.done + passed / WATCHED);
+      }
       last = now;
       const share =
         ROADS[id].kind === "sphinx"
@@ -265,7 +300,7 @@ if (globalThis.maatTrying) {
             ? road.done / PAVED
             : (road.done - PAVED) / (1 - PAVED)
           : road.done;
-      const { x, z } = roadAt(id, share);
+      const { x, z } = (cut < 1 && wayCutSoFar().standing[0]) || roadAt(id, share);
       if (!globalThis.maatTrying.held) {
         Object.assign(viewGoal, {
           x,

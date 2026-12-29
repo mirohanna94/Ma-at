@@ -4,14 +4,17 @@ import { clamp } from "../lib/maths.js";
 import { roadAt } from "../map/road-lines.js";
 import { landHasTurned } from "../movement/season-turn.js";
 import { workAt, workDone } from "../movement/river-clock.js";
+import { cutSoFar, cuttingTakes } from "../canals/woods-in-the-way.js";
 import { allRoads, nextShare, roadBeingLaid } from "./roads.js";
 
 const MONTH = 40; // seconds that a month's work takes while you watch
 const CATCHES_UP = 0.03; // of a road, in a second, when a month was over sooner than that
 const roads = new Map();
+let worked = 0; // the share of this season's work that is done
 
 // What this season's work will bring, and how much of that is done by now.
 export function measureRoads() {
+  worked = 0;
   const laying = roadBeingLaid();
   for (const road of allRoads()) {
     const known = roads.get(road.id);
@@ -19,7 +22,12 @@ export function measureRoads() {
     const { x } = roadAt(road.id, road.done);
     // While the barge sails home the season's work has already been counted.
     const share = next && landHasTurned(x) ? workDone(workAt(x), MONTH) : 0;
-    const goal = Math.min(1, road.done + next * share);
+    if (road === laying) {
+      worked = share;
+    }
+    // Nobody digs until the trees are out of the way.
+    const cutting = next ? cuttingTakes(road.id) : 0;
+    const goal = Math.min(1, road.done + next * clamp((share - cutting) / (1 - cutting), 0, 1));
     if (known?.road !== road || road.done < known.done) {
       roads.set(road.id, { road, shown: goal, done: road.done, going: false, goal, ends: road.done + next });
     } else {
@@ -48,3 +56,5 @@ export const shownOf = (road) => about(road)?.shown ?? road.done;
 export const isGoingOn = (road) => about(road)?.going ?? false;
 /** How far it will be when this season ends. */
 export const endsAt = (road) => Math.max(about(road)?.ends ?? road.done, shownOf(road));
+/** The trees in the way of a canal that have come down by now, and those that still stand. */
+export const wayCutSoFar = () => cutSoFar(globalThis.maatTrying?.cuts ?? worked);

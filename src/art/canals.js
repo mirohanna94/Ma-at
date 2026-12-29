@@ -8,16 +8,19 @@ import { world } from "./stage.js";
 import { waterMaterial } from "./water.js";
 import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
-import { CANAL_HALF, insideCanal } from "../map/canal-lines.js";
+import { CANAL_HALF, CANAL_LINES, insideCanal } from "../map/canal-lines.js";
 import { freeLand, unevenness } from "../map/land-spots.js";
+import { alongTrack, COPPER_TRACK } from "../map/desert-spots.js";
+import { riverZ } from "../map/geography.js";
 import { roadPieces } from "../map/road-lines.js";
 import { endsAt, shownOf } from "../roads/road-progress.js";
 import { roadOf } from "../roads/roads.js";
+import { craftSize } from "../rules/land.js";
 import { state } from "../rules/state.js";
 
-const IDS = ["arm", "edfu"];
+const IDS = Object.keys(CANAL_LINES);
 const GREEN = 2.35; // how far the fields reach on each side
-const POND = { edfu: 7 }; // how many pieces at its end widen into a pond
+const POND = { edfu: 7, wadi: 8, sais: 6, karnak: 7, fayum: 7 }; // how many pieces at its end widen into a pond
 const BEHIND = 0.07; // the fields are a little way behind the water
 const GROWS = 0.16; // of its length, in a second
 const canals = {}; // { green, land, mud, water, dug, wet }: `dug` and `wet` are what is shown now
@@ -80,7 +83,10 @@ function landInside(id, pieces, look) {
   const squares = [];
   const xs = pieces.map(({ x }) => x);
   for (let x = Math.min(...xs); x < Math.max(...xs); x += SQUARE) {
-    for (let z = -16; z < 2; z += SQUARE) {
+    // Between the canal and the middle of the river there.
+    const zs = [...pieces.filter((piece) => Math.abs(piece.x - x) < 1).map(({ z }) => z), riverZ(x)];
+    const start = SQUARE * Math.floor((Math.min(...zs) - 1) / SQUARE);
+    for (let z = start; z < Math.max(...zs) + 1; z += SQUARE) {
       const edge = 0.9 + Math.sin(z * 1.3) * 0.45 + Math.sin(z * 3.1) * 0.2;
       const past = POND[id] && x < pieces.at(-1).x + edge;
       if (!past && insideCanal(id, x + SQUARE / 2, z + SQUARE / 2)) {
@@ -139,8 +145,13 @@ export function buildCanals() {
       const step = Math.floor(at);
       return lerp(unevenness(step, way * 3.3), unevenness(step + 1, way * 3.3), at - step);
     };
+    const ends = (way) => [
+      Math.min(...pieces.map((piece) => piece[way])) - 4,
+      Math.max(...pieces.map((piece) => piece[way])) + 4,
+    ];
     canals[id] = {
       pieces,
+      box: { x: ends("x"), z: ends("z") },
       green: strip(pieces, 0.076, grass, (i, way) => {
         const ends = Math.min(1, (i + 2) / 8, (last - i + 3) / 5);
         return GREEN * ends * (0.7 + uneven(i, way) * 0.45) + pondAt(id, i, last);
@@ -182,7 +193,7 @@ export function animateCanals(seconds) {
     canal.wet += clamp(wet - canal.wet, -GROWS * seconds, GROWS * seconds);
     const { green, land, mud, water, pieces, dug } = canal;
     upTo(mud, pieces, dug);
-    upTo(water, pieces, dug - 0.01);
+    upTo(water, pieces, dug >= 1 ? 1 : dug - 0.01);
     upTo(green, pieces, dug >= 1 ? 1 : dug - BEHIND);
     green.material.color.copy(grassLooks[0].color);
     green.material.opacity = canal.wet;
@@ -196,8 +207,12 @@ export function animateCanals(seconds) {
 }
 
 // Whether a canal has been dug here, so that nothing stands in the water.
-export function canalRuns(x, z, margin = 0.6) {
-  if (z > 1 || z < -17 || x < 30 || !state?.roads) {
+export const canalRuns = (x, z, margin = 0.6) => reaches(x, z, margin, endsAt);
+// Whether its water or its digging has already come this far.
+export const canalIsDug = (x, z, margin) => reaches(x, z, margin, shownOf);
+
+function reaches(x, z, margin, howFar) {
+  if (!state?.roads) {
     return false;
   }
   return IDS.some((id) => {
@@ -205,8 +220,11 @@ export function canalRuns(x, z, margin = 0.6) {
     if (!road) {
       return false;
     }
-    const { pieces } = canals[id];
-    const last = pieces.length * endsAt(road);
+    const { pieces, box } = canals[id];
+    if (x < box.x[0] || x > box.x[1] || z < box.z[0] || z > box.z[1]) {
+      return false;
+    }
+    const last = pieces.length * howFar(road);
     return pieces.some(
       (piece, i) =>
         i < last && Math.hypot(piece.x - x, piece.z - z) < margin + pondAt(id, i, pieces.length - 1),
@@ -216,6 +234,22 @@ export function canalRuns(x, z, margin = 0.6) {
 
 // What stands on the green land: crops, palms, and the houses of the people who got a field there.
 export function markCanals(mark) {
+  // The donkeys from the copper mine still have to get to the river.
+  if (craftSize("copper")) {
+    for (const { x, z, dx, dz } of alongTrack(COPPER_TRACK, 0.5)) {
+      if (canalIsDug(x, z, 0.5)) {
+        mark(
+          `canalBridge${x.toFixed(1)}.${z.toFixed(1)}`,
+          "roadBridge",
+          x,
+          z,
+          0.8,
+          -Math.atan2(dz, dx),
+          0.07,
+        );
+      }
+    }
+  }
   for (const id of IDS) {
     const road = roadOf(id);
     if (!road) {

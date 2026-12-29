@@ -2,6 +2,7 @@
 // at a time, and the desert takes back one that nobody looks after. This file knows which roads there are and what each is worth, and imports as little as it can, because the
 // mine, the border and the drawing all ask it. roads-season.js is what happens as a season ends, and scenes.js what people say.
 import { crewOfGuild, guildPower, guildsOf } from "../guilds/guilds.js";
+import { cuttingTakes } from "../canals/woods-in-the-way.js";
 import { state } from "../rules/state.js";
 
 // `each` is what the crews use up in a season, and `first` what it takes to begin. The seasons are for a full guild that has
@@ -24,6 +25,12 @@ export const ROADS = {
   abydos: { kind: "sphinx", city: 6 },
   arm: { kind: "canal", long: 1.6 },
   edfu: { kind: "canal" },
+  wadi: { kind: "canal" },
+  sais: { kind: "canal", long: 1.1 },
+  memphis: { kind: "canal", long: 1.3 },
+  karnak: { kind: "canal", long: 1.4 },
+  // The old arm, dug further, so it has to be there first.
+  fayum: { kind: "canal", long: 1.2, after: "arm" },
 };
 export const ROAD_IDS = Object.keys(ROADS);
 export const PAVED = 0.35; // of a sphinx road's work is the road itself, and the rest is the sphinxes
@@ -91,7 +98,10 @@ export function nextShare(road) {
     return 0;
   }
   const stopsAt = kindOf(road) !== "sphinx" || road.taken || carversAreReady() ? 1 : PAVED;
-  return Math.max(0, Math.min(stopsAt - road.done, paceOf(road) / seasonsOf(road)));
+  return Math.max(
+    0,
+    Math.min(stopsAt - road.done, (paceOf(road) * (1 - cuttingTakes(road.id))) / seasonsOf(road)),
+  );
 }
 
 // In seasons, if nothing changes, or null if nobody is working on it.

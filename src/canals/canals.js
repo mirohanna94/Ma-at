@@ -12,9 +12,15 @@ const WATERS = {
     [2, 0.86],
   ],
   edfu: [[7, 0.55]],
+  wadi: [[0, 0.4]],
+  sais: [[5, 0.35]],
+  memphis: [[1, 0.5]],
+  karnak: [[4, 0.55]],
+  fayum: [],
 };
 const SPREADS = 0.14; // how much more has to be dug until all of a city's land there is green
-const FIELDS = { middle: [2, 3], thebes: [6, 7] };
+const FIELDS = { delta: [0, 1, 5], middle: [2, 3], thebes: [4, 6, 7] };
+const NEW_LAND = { fayum: { field: "middle", share: 0.12 } }; // fields where there was no city
 const MORE_GRAIN = 0.2;
 const MORE_IN_A_BAD_FLOOD = 0.15;
 
@@ -40,6 +46,10 @@ export function canalGreens(city) {
 export function canalsBring(field) {
   const cities = FIELDS[field] ?? [];
   const green = cities.reduce((sum, city) => sum + canalGreens(city), 0) / (cities.length || 1);
+  const added = Object.entries(NEW_LAND).reduce((sum, [id, land]) => {
+    const road = land.field === field && roadOf(id);
+    return road ? sum + land.share * road.done * (1 - road.sand) : sum;
+  }, 0);
   const bad = state.flood === "low" || state.flood === "over";
-  return 1 + green * (MORE_GRAIN + (bad ? MORE_IN_A_BAD_FLOOD : 0));
+  return 1 + added + green * (MORE_GRAIN + (bad ? MORE_IN_A_BAD_FLOOD : 0));
 }

@@ -10,6 +10,11 @@ export const ROAD_NAMES = {
   abydos: "the road of the sphinxes at Abydos",
   arm: "the old arm of the river",
   edfu: "the canal behind Edfu",
+  wadi: "the canal down the valley behind Bubastis",
+  sais: "the canal behind Sais",
+  memphis: "the canal opposite Memphis",
+  karnak: "the canal behind Thebes",
+  fayum: "the canal round the back of the Fayum",
 };
 
 // On the guilds' stone, under the builders.
