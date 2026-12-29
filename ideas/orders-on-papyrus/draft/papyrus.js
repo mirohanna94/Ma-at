@@ -1,5 +1,7 @@
-// A draft of the season's orders as one long papyrus. A flake of stone stands for a city's people. Touch it to a column
-// and a brush writes the city's name there, one stroke after another. SIGNS, from strokes.js, holds the strokes.
+// A draft of the season's orders as one long papyrus. Each city has a seal. Press it onto a column, and a brush writes the
+// city's name below the clay, one stroke after another, and then what the work costs and brings, in red.
+// SIGNS, from strokes.js, holds the strokes. TIMES, from numbers.js, comes from the game's own rules: now, and two years
+// later, when more cities have a guild. A city's seal has its guild's sign under its own.
 
 const BLACK = [30, 20, 14];
 const RED = [158, 42, 22];
@@ -12,7 +14,7 @@ const PARTS = [
   ["Building", [
     ["Build a temple", ["𓀨", "𓊹", "𓉗"]],
     ["Bring stone", ["𓇋", "𓈖𓂋", "𓊌"]],
-    ["Cut acacia", ["𓈙𓈖", "𓆓𓏏", "𓆭"]],
+    ["Work the acacia woods", ["𓈙𓈖", "𓆓𓏏", "𓆭"]],
     ["Carve statues", ["𓏏𓏏", "𓅱", "𓀾"]],
   ]],
   ["The land", [
@@ -27,7 +29,6 @@ const PARTS = [
     ["Refine gold", ["𓋞", "𓏭", "𓀀"]],
   ]],
 ];
-const PEOPLE = ["𓊖", "𓀀", "𓏥"]; // the town, and its people
 const CITIES = [
   ["Sais", "𓈤", ["𓊃𓏏", "𓄿", "𓅱"]],
   ["Bubastis", "𓈳", ["𓉐", "𓎯", "𓏏"]],
@@ -40,8 +41,23 @@ const CITIES = [
   ["Elephantine", "𓈶", ["𓍋", "𓃀", "𓃰"]],
 ];
 const JOBS = PARTS.flatMap(([, jobs]) => jobs.map(([name]) => name));
+const GUILDS = {
+  builders: "builders",
+  soldiers: "spearmen",
+  keepers: "keepers",
+  smiths: "smiths",
+  artists: "artists",
+  weavers: "weavers",
+  papyrusmakers: "papyrus makers",
+  winemakers: "winemakers",
+};
+let time = 0; // 0 is now, 1 is two years later
+const pictureOf = (what, city, when = time) =>
+  [what, CITIES[city][0].toLowerCase(), TIMES[when].guilds[city]].filter(Boolean).join("-") + ".webp";
 const SLOTS = 3;
-const HINT = "Pick up a stone and touch it to a column. Pull the papyrus sideways to see the rest.";
+const COIL = "𓍢"; // a coil of rope is a hundred
+const HINT = ["Press a city’s seal onto the work you want its people to do.", "Pull the papyrus sideways to see the rest."];
+const hint = () => HINT.slice(0, open ? 1 : 2).join(" ");
 
 const $ = (id) => document.getElementById(id);
 const view = $("view");
@@ -130,11 +146,14 @@ function inkNow(ctx, strokes, thick, colour) {
 }
 
 function words(ctx, text, x, y, size, colour, align = "center") {
-  ctx.font = `${size}px Hand`;
+  ctx.font = `${size}px Hand, Coil`;
   ctx.textAlign = align;
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = `rgb(${colour.join()})`;
   ctx.fillText(text, x, y);
+  if (text.includes(COIL)) {
+    ctx.fillText(text, x + 0.45, y); // the coil is a thin sign
+  }
 }
 function wideCanvas(canvas, width, height) {
   canvas.width = Math.round(width * sharp);
@@ -147,6 +166,7 @@ function wideCanvas(canvas, width, height) {
 
 // ---------- the sound of the brush ----------
 let scratch = () => {};
+let thud = () => {};
 addEventListener(
   "pointerdown",
   () => {
@@ -161,6 +181,16 @@ addEventListener(
       loud.gain.value = 0;
       source.connect(band).connect(loud).connect(audio.destination);
       source.start();
+      thud = () => {
+        const [low, fades] = [audio.createOscillator(), audio.createGain()];
+        low.frequency.setValueAtTime(130, audio.currentTime);
+        low.frequency.exponentialRampToValueAtTime(48, audio.currentTime + 0.12);
+        fades.gain.setValueAtTime(0.16, audio.currentTime);
+        fades.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.16);
+        low.connect(fades).connect(audio.destination);
+        low.start();
+        low.stop(audio.currentTime + 0.2);
+      };
       scratch = (on) => loud.gain.setTargetAtTime(on ? 0.035 + Math.random() * 0.03 : 0, audio.currentTime, 0.012);
     } catch {
       // no sound then
@@ -170,23 +200,33 @@ addEventListener(
 );
 
 // ---------- the papyrus ----------
-let H, wide, columns; // columns: [{ left, box }]
+let H, wide, columns, open; // columns: [{ left, box }]. `open` is when the whole scroll fits on the screen
 const written = CITIES.map(() => null); // where each city's people are: { job, slot, box }
+const SPACES = [0.24, 0.2]; // at both ends, and between two parts, in columns
+const ACROSS = SPACES[0] * 2 + SPACES[1] * (PARTS.length - 1) + JOBS.length;
+const NARROWEST = 82;
 
 function layOut() {
   H = view.clientHeight;
-  wide = Math.max(102, Math.min(150, H * 0.17));
-  const small = H < 600;
+  const room = (innerWidth - 32) / ACROSS;
+  open = room >= NARROWEST;
+  $("scroll").classList.toggle("open", open);
+  wide = open ? Math.min(150, room) : Math.max(104, Math.min(140, H * 0.17));
+  const small = H < 700;
   const edge = small ? 15 : 20; // the painted border
-  const sunTall = small ? 38 : 60;
-  const titleAt = edge + sunTall + (small ? 34 : 44);
-  const signsAt = titleAt + (small ? 12 : 16);
-  const signsTall = small ? 46 : 62;
-  const jobAt = signsAt + signsTall + 20;
-  const top = jobAt + 10;
-  const each = (H - edge - 4 - top) / SLOTS;
-  const [margin, between] = [wide * 0.42, wide * 0.3];
-  const long = margin * 2 + between * (PARTS.length - 1) + wide * JOBS.length;
+  const sunTall = small ? 32 : 54;
+  const titleAt = edge + sunTall + (small ? 29 : 42);
+  const signsAt = titleAt + (small ? 10 : 15);
+  const signsTall = small ? 36 : 50;
+  const letters = Math.min(17, wide * 0.165, small ? 15 : 17); // how big the small writing is
+  const line = letters * 1.1;
+  const jobAt = signsAt + signsTall + 3;
+  const top = jobAt + line * 3 + 9;
+  const foot = line * 5;
+  const each = Math.min(124, (H - edge - 2 - foot - top) / SLOTS);
+  const [margin, between] = SPACES.map((share) => share * wide);
+  const long = wide * ACROSS;
+  $("scroll").style.setProperty("--long", long + 32 - 8 + "px");
   sheet.style.width = long + "px";
   const ctx = wideCanvas($("ink"), long, H);
   const roll = dice(7);
@@ -216,9 +256,8 @@ function layOut() {
     }
   }
 
-  const longest = Math.max(...JOBS.map((name) => widthOf(name, 19)));
-  const jobSize = Math.min(20, (19 * (wide - 9)) / longest);
   columns = [];
+  layOut.letters = letters;
   let x = margin;
   let job = 0;
   for (const [title, jobs] of PARTS) {
@@ -227,10 +266,17 @@ function layOut() {
     ctx.drawImage(sun, (x + right - sunWide) / 2, edge + 3 + (sunTall - sunWide / 4.33) / 2, sunWide, sunWide / 4.33);
     words(ctx, title, (x + right) / 2, titleAt, small ? 27 : 35, BLACK);
     rule(x, signsAt - 5, right, signsAt - 5, 1.2, BLACK);
+    rule(x, top - 4, right, top - 4, 0.8, BLACK);
     for (const [name, signs] of jobs) {
       rule(x, signsAt - 5, x, H - edge, 1.2, BLACK);
-      inkNow(ctx, layRow(signs, [x + 9, signsAt, wide - 18, signsTall], roll), small ? 1.6 : 2, RED);
-      words(ctx, name, x + wide / 2, jobAt, jobSize, RED);
+      inkNow(ctx, layRow(signs, [x + 9, signsAt, wide - 18, signsTall], roll), small ? 1.4 : 1.8, BLACK);
+      let size = letters;
+      while (wrap(name, size, wide - 7).length > 2) {
+        size -= 0.5;
+      }
+      const lines = wrap(name, size, wide - 7);
+      lines.forEach((text, at) => words(ctx, text, x + wide / 2, jobAt + line * (at + 1 + (2 - lines.length) / 2), size, BLACK));
+      words(ctx, `${TIMES[time].brings[job][1][0]} ${COIL} a city`, x + wide / 2, jobAt + line * 3, letters * 0.95, RED);
       columns.push({ left: x, box: columnBox(job, x, top, H - edge - top) });
       job++;
       x += wide;
@@ -238,19 +284,31 @@ function layOut() {
     rule(x, signsAt - 5, x, H - edge, 1.2, BLACK);
     x += between;
   }
-  layOut.each = each;
-  layOut.small = small;
+  Object.assign(layOut, { each, small, letters, line, foot });
   written.forEach((place, city) => {
     if (place) {
       place.box = crewBox(city, place.job, place.slot);
       finish(city, place.box);
     }
   });
+  JOBS.forEach((_, at) => sumNow(at));
   thicken();
+}
+function wrap(text, size, room) {
+  const lines = [""];
+  for (const word of text.split(" ")) {
+    const longer = (lines.at(-1) + " " + word).trim();
+    if (lines.at(-1) && widthOf(longer, size) > room) {
+      lines.push(word);
+    } else {
+      lines[lines.length - 1] = longer;
+    }
+  }
+  return lines;
 }
 const measure = document.createElement("canvas").getContext("2d");
 function widthOf(text, size) {
-  measure.font = `${size}px Hand`;
+  measure.font = `${size}px Hand, Coil`;
   return measure.measureText(text).width;
 }
 
@@ -265,6 +323,12 @@ function columnBox(job, left, top, height) {
   Object.assign(box.style, { left: left + "px", top: top + "px", width: wide + "px", height: height + "px" });
   box.onclick = () => !pulled && held !== null && place(held, job);
   box.onkeydown = (event) => event.target === box && event.key === "Enter" && box.onclick();
+  const sum = document.createElement("canvas");
+  sum.className = "sum";
+  const would = document.createElement("p");
+  would.className = "would";
+  would.style.fontSize = layOut.letters + "px";
+  box.append(sum, would);
   sheet.append(box);
   return box;
 }
@@ -272,9 +336,15 @@ function columnBox(job, left, top, height) {
 function crewBox(city, job, slot) {
   const box = document.createElement("button");
   box.className = "crew";
-  box.setAttribute("aria-label", `${CITIES[city][0]}. Wash it off`);
+  box.setAttribute("aria-label", `${CITIES[city][0]}. Take it off`);
   Object.assign(box.style, { top: slot * layOut.each + "px", height: layOut.each + "px" });
-  box.append(document.createElement("canvas"));
+  const clay = new Image();
+  clay.src = pictureOf("clay", city);
+  clay.alt = "";
+  clay.className = "clay";
+  clay.draggable = false;
+  clay.style.width = claySize() + "px";
+  box.append(document.createElement("canvas"), clay);
   box.onclick = (event) => {
     if (held === null && !pulled) {
       event.stopPropagation();
@@ -286,23 +356,21 @@ function crewBox(city, job, slot) {
   return box;
 }
 
+const claySize = () => Math.min(60, layOut.each * 0.44, wide * 0.6);
 // What the brush writes for a city: strokes for the signs, then its name in our letters.
 function crewInk(city) {
   const roll = dice(city + 11);
   const tall = layOut.each;
-  const nameTall = layOut.small ? 17 : 21;
-  const row = (tall - nameTall - 12) / 2;
+  const nameTall = Math.min(layOut.small ? 15 : 19, wide * 0.18);
   const [name, , signs] = CITIES[city];
-  const size = Math.min(nameTall, (nameTall * (wide - 10)) / widthOf(name, nameTall));
+  const size = Math.min(nameTall, (nameTall * (wide - 8)) / widthOf(name, nameTall));
+  const from = claySize() + 4;
   return {
-    strokes: [
-      ...layRow(signs, [10, 5, wide - 20, row], roll),
-      ...layRow(PEOPLE, [10, 8 + row, wide - 20, row], roll),
-    ],
-    thick: layOut.small ? 1.5 : 1.9,
+    strokes: layRow(signs, [9, from, wide - 18, tall - from - nameTall - 7], roll),
+    thick: layOut.small ? 1.3 : 1.7,
     name,
     size,
-    nameAt: tall - 7,
+    nameAt: tall - 8,
   };
 }
 function finish(city, box) {
@@ -342,8 +410,12 @@ async function writeAll() {
   writing = true;
   pen.style.opacity = 1;
   while (waiting.length) {
-    const { city, box } = waiting.shift();
-    if (!box.isConnected || box.classList.contains("washed")) {
+    const { city, box, job } = waiting.shift();
+    if (box && (!box.isConnected || box.classList.contains("washed"))) {
+      continue;
+    }
+    if (!box) {
+      await (still ? sumNow(job) : writeSum(job));
       continue;
     }
     if (still) {
@@ -422,24 +494,125 @@ async function writeOne(city, box) {
   scratch(false);
 }
 
+// ---------- the red ink ----------
+const crewsIn = (job) => written.reduce((mask, there, city) => mask | (there?.job === job ? 1 << city : 0), 0);
+const costOf = (job) => TIMES[time].brings[job][crewsIn(job)]?.[0] || 0;
+// The column says what it's about already, so "+300 blocks of stone" is only "+300 blocks".
+const short = (text) =>
+  text
+    .replace(/ of (stone|acacia|wine|papyrus|linen|gold|copper)/, "")
+    .replace(/^The overseer (says|thinks it’ll be|thinks it’ll take|would rather not say.*) ?/, "")
+    .replace(/^./, (letter) => letter.toUpperCase());
+function sumLines(job, mask = crewsIn(job)) {
+  if (!mask) {
+    return [];
+  }
+  const [eats, brings, dies] = TIMES[time].brings[job][mask];
+  return [`Eats ${eats} ${COIL}`, short(brings), dies].filter(Boolean).flatMap((text) => wrap(text, layOut.letters, wide - 8));
+}
+function sumCanvas(job) {
+  const canvas = columns[job].box.querySelector(".sum");
+  const lines = sumLines(job);
+  const tall = Math.max(1, lines.length) * layOut.line + 8;
+  canvas.style.height = tall + "px";
+  return { canvas, lines, ctx: wideCanvas(canvas, wide, tall) };
+}
+function sumNow(job) {
+  const { lines, ctx } = sumCanvas(job);
+  lines.forEach((text, at) => words(ctx, text, wide / 2, layOut.line * (at + 1) - 1, layOut.letters, RED));
+}
+async function writeSum(job) {
+  const { canvas, lines, ctx } = sumCanvas(job);
+  if (!lines.length) {
+    return;
+  }
+  const well = inkwell();
+  if (well) {
+    await carryPen(well[0] + 42, well[1], 220); // the red ink is beside the black
+  }
+  for (const [at, text] of lines.entries()) {
+    const long = widthOf(text, layOut.letters);
+    const left = (wide - long) / 2;
+    const low = layOut.line * (at + 1) - 1;
+    let spot = canvas.getBoundingClientRect();
+    await carryPen(spot.left + left, spot.top + low, at ? 90 : 260);
+    let before = performance.now();
+    for (let done = 0; done < long; ) {
+      await frame();
+      if (!canvas.isConnected) {
+        return;
+      }
+      const now = performance.now();
+      done = Math.min(long, done + Math.min(50, now - before) * 0.3);
+      before = now;
+      spot = canvas.getBoundingClientRect();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, low - layOut.line * 0.84, left + done + 1, layOut.line * 1.16);
+      ctx.clip();
+      ctx.clearRect(0, low - layOut.line * 0.84, wide, layOut.line * 1.16);
+      words(ctx, text, wide / 2, low, layOut.letters, RED);
+      ctx.restore();
+      holdPen(spot.left + left + done, spot.top + low - 3 + Math.sin(done * 0.9) * 3);
+      scratch(true);
+    }
+    scratch(false);
+  }
+}
+// What each column would be like with this city's people too.
+function showWhatIf(city) {
+  columns.forEach(({ box }, job) => {
+    const would = box.querySelector(".would");
+    would.replaceChildren();
+    const mask = crewsIn(job);
+    const more = mask | (1 << city);
+    if (mask === more) {
+      would.textContent = "They’re here now";
+    } else if (!TIMES[time].brings[job][more]) {
+      would.textContent = "No room";
+    } else {
+      const skill = TIMES[time].suits[job][city];
+      if (skill !== "other") {
+        const note = document.createElement("b");
+        note.textContent = skill === "best" ? "Best at this" : "Good at this";
+        would.append(note);
+      }
+      const [eats, brings, dies] = TIMES[time].brings[job][more];
+      would.append(`Eats ${eats} ${COIL}`, document.createElement("br"), short(brings), ...(dies ? [document.createElement("br"), dies] : []));
+    }
+  });
+}
+function tally() {
+  const eaten = JOBS.reduce((sum, _, job) => sum + costOf(job), 0);
+  const left = TIMES[time].spare - eaten;
+  $("tally").classList.toggle("short", left < 0);
+  $("tally").textContent =
+    left < 0
+      ? `These orders eat ${eaten} ${COIL} of grain, ${-left} ${COIL} too much.`
+      : `These orders eat ${eaten} ${COIL} of grain. ${left} ${COIL} to spare.`;
+}
+
 // ---------- giving and taking back ----------
-let held = null; // the city whose flake is in your hand
-const flakes = [];
+let held = null; // the city whose seal is in your hand
+const seals = [];
 let quiet;
 function say(text) {
   $("say").textContent = text;
   clearTimeout(quiet);
-  quiet = setTimeout(() => ($("say").textContent = held === null ? HINT : $("say").textContent), 5000);
+  quiet = setTimeout(() => ($("say").textContent = held === null ? hint() : $("say").textContent), 5000);
 }
 function pick(city) {
   held = city;
   document.body.classList.toggle("holding", city !== null);
-  flakes.forEach((flake, index) => {
-    flake.classList.toggle("picked", index === city);
-    flake.classList.toggle("used", !!written[index] && index !== city);
+  seals.forEach((seal, index) => {
+    seal.classList.toggle("picked", index === city);
+    seal.classList.toggle("used", !!written[index] && index !== city);
   });
+  if (city !== null) {
+    showWhatIf(city);
+  }
 }
-function place(city, job) {
+function place(city, job, from) {
   const now = written[city];
   if (now?.job === job) {
     pick(null);
@@ -458,11 +631,47 @@ function place(city, job) {
   const box = crewBox(city, job, slot);
   written[city] = { job, slot, box };
   pick(null);
+  tally();
+  press(city, box, from);
   say(`${CITIES[city][0]}: ${JOBS[job].toLowerCase()}.`);
   waiting.push({ city, box });
+  writeSums(job);
+}
+function writeSums(...jobs) {
+  for (const job of jobs) {
+    if (!waiting.some((task) => task.job === job)) {
+      waiting.push({ job });
+    }
+  }
   writeAll();
 }
-// Scribes wiped ink away with something wet, and a trace of it stayed.
+// The seal comes down on a bit of wet clay, and leaves the city's sign in it.
+async function press(city, box, from) {
+  const seal = seals[city].firstChild;
+  const start = from || seal.getBoundingClientRect();
+  if (still) {
+    return;
+  }
+  box.classList.add("waiting");
+  const flying = seal.cloneNode();
+  flying.className = "pressing";
+  document.body.append(flying);
+  const size = start.width;
+  const small = (claySize() * 1.12) / size;
+  flying.style.cssText = `left:0;top:0;width:${size}px;height:${size}px`;
+  const goal = box.querySelector(".clay").getBoundingClientRect();
+  const at = (x, y, scale) => `translate(${x}px, ${y}px) scale(${scale})`;
+  const [x, y] = [goal.left + goal.width / 2 - size / 2, goal.top + goal.height / 2 - size / 2];
+  const move = (frames, ms, easing) => flying.animate(frames, { duration: ms, easing, fill: "forwards" }).finished;
+  await move([{ transform: at(start.left, start.top, 1) }, { transform: at(x, y - 22, small * 1.35) }], from ? 170 : 380, "ease-in-out");
+  await move([{ transform: at(x, y - 22, small * 1.35) }, { transform: at(x, y, small) }], 110, "ease-in");
+  thud();
+  box.classList.remove("waiting");
+  await rest(150);
+  await move([{ transform: at(x, y, small), opacity: 1 }, { transform: at(x, y - 40, small * 1.5), opacity: 0 }], 330, "ease-out");
+  flying.remove();
+}
+// The clay is broken off. Scribes wiped ink away with something wet, and a trace of it stayed.
 function wash(city) {
   const { box, job, slot } = written[city];
   written[city] = null;
@@ -470,30 +679,28 @@ function wash(city) {
   box.dataset.slot = slot;
   box.tabIndex = -1;
   box.classList.add("washed");
+  tally();
+  writeSums(job);
   pick(held);
 }
 
 const columnAt = (x, y) => document.elementFromPoint(x, y)?.closest(".column");
-CITIES.forEach(([name, emblem], city) => {
-  const flake = document.createElement("button");
-  flake.className = "flake";
-  flake.style.cssText = `--turn:${[-3, 2, -1, 3, -2, 2, -3, 1, 3][city]}deg;--flip:${city % 2 ? -1 : 1}`;
-  const stone = new Image();
-  stone.src = `o${[1, 3, 2, 3, 1, 2, 3, 1, 2][city]}.webp`;
-  stone.alt = "";
-  stone.className = "stone";
-  stone.draggable = false;
-  const canvas = document.createElement("canvas");
-  const label = document.createElement("span");
-  label.textContent = name;
-  flake.append(stone, canvas, label);
-  $("flakes").append(flake);
-  flakes.push(flake);
+CITIES.forEach(([name], city) => {
+  const seal = document.createElement("button");
+  seal.className = "seal";
+  const face = new Image();
+  face.src = pictureOf("seal", city);
+  face.alt = "";
+  face.draggable = false;
+  seal.append(face, name, document.createElement("small"));
+  $("seals").append(seal);
+  seals.push(seal);
 
   let from = null;
   let flying = null;
   let over = null;
   let last = null;
+  let dragged = false;
   const drop = () => {
     over?.classList.remove("over");
     flying?.remove();
@@ -506,30 +713,26 @@ CITIES.forEach(([name, emblem], city) => {
       requestAnimationFrame(edge);
     }
   };
-  flake.onpointerdown = (event) => {
+  seal.onpointerdown = (event) => {
     from = { x: event.clientX, y: event.clientY };
-    flake.setPointerCapture(event.pointerId);
+    seal.setPointerCapture(event.pointerId);
   };
-  flake.onpointermove = (event) => {
+  seal.onpointermove = (event) => {
     if (!from) {
       return;
     }
     last = { x: event.clientX, y: event.clientY };
     if (!flying && Math.hypot(last.x - from.x, last.y - from.y) > 7) {
       pick(city);
-      const { width, height } = flake.getBoundingClientRect();
-      flying = flake.cloneNode(true);
-      flying.classList.remove("used");
-      flying.classList.add("flying");
-      flying.lastChild.remove();
-      flying.querySelector("canvas").replaceWith(copyOf(canvas));
-      Object.assign(flying.style, { width: width + "px", height: height + "px" });
+      flying = face.cloneNode();
+      flying.className = "pressing";
+      flying.style.width = face.offsetWidth + "px";
       document.body.append(flying);
       edge();
     }
     if (flying) {
       flying.style.left = last.x - flying.offsetWidth / 2 + "px";
-      flying.style.top = last.y - flying.offsetHeight * 0.6 + "px";
+      flying.style.top = last.y - flying.offsetHeight * 0.7 + "px";
       const now = columnAt(last.x, last.y);
       if (now !== over) {
         over?.classList.remove("over");
@@ -538,47 +741,31 @@ CITIES.forEach(([name, emblem], city) => {
       }
     }
   };
-  let dragged = false;
-  flake.onpointerup = () => {
+  seal.onpointerup = () => {
     dragged = !!flying;
     if (flying) {
       const job = over?.dataset.job;
+      const spot = flying.getBoundingClientRect();
       drop();
-      job === undefined ? pick(null) : place(city, +job);
+      job === undefined ? pick(null) : place(city, +job, spot);
     }
     from = null;
   };
-  flake.onpointercancel = () => {
+  seal.onpointercancel = () => {
     drop();
     pick(null);
   };
-  flake.onclick = () => {
+  seal.onclick = () => {
     if (dragged) {
       dragged = false;
       return;
     }
     pick(held === city ? null : city);
     if (held !== null) {
-      say(`${name}. Touch the column where you want its people.`);
+      say(`What each job would come to with ${name} there is in red.`);
     }
   };
 });
-function copyOf(canvas) {
-  const copy = document.createElement("canvas");
-  [copy.width, copy.height] = [canvas.width, canvas.height];
-  copy.style.cssText = canvas.style.cssText;
-  copy.getContext("2d").drawImage(canvas, 0, 0);
-  return copy;
-}
-function markFlakes() {
-  flakes.forEach((flake, city) => {
-    const size = Math.min(flake.clientWidth, flake.clientHeight) * 0.56;
-    const canvas = flake.querySelector("canvas");
-    canvas.style.width = canvas.style.height = size + "px";
-    const ctx = wideCanvas(canvas, size, size);
-    inkNow(ctx, layRow([CITIES[city][1]], [2, 2, size - 4, size - 4], dice(city + 40)), size < 46 ? 0.9 : 1.3, BLACK);
-  });
-}
 
 // ---------- pulling, rolling up and sealing ----------
 let pulled = false;
@@ -623,7 +810,7 @@ function thicken() {
   }
   const far = sheet.offsetWidth - view.clientWidth;
   const along = far > 0 ? view.scrollLeft / far : 0.5;
-  const [thin, more] = innerWidth < 760 ? [16, 16] : [26, 28];
+  const [thin, more] = open ? [16, 0] : innerWidth < 760 ? [16, 16] : [26, 28];
   $("rollA").style.width = thin + more * along + "px";
   $("rollB").style.width = thin + more * (1 - along) + "px";
 }
@@ -646,39 +833,85 @@ $("clay").onclick = async () => {
   await rest(still ? 0 : 1500);
   $("sealed").hidden = false;
   clearTimeout(quiet);
-  $("say").textContent = "The orders are sealed. Break the seal if you want to change them.";
+  $("say").textContent = "The orders are sealed. Break the clay if you want to change them.";
 };
 $("sealed").onclick = async () => {
   $("sealed").hidden = true;
   $("scroll").classList.remove("shut");
   await rest(still ? 0 : 1500);
   thicken();
-  say(HINT);
+  say(hint());
+};
+
+// ---------- two years later ----------
+function nameGuilds() {
+  seals.forEach((seal, city) => {
+    seal.lastChild.textContent = GUILDS[TIMES[time].guilds[city]] || "";
+  });
+  $("later").textContent = time ? "Back to now" : "See the seals two years later";
+}
+$("later").onclick = async () => {
+  if ($("scroll").classList.contains("shut")) {
+    return;
+  }
+  pick(null);
+  while (writing) {
+    await rest(60);
+  }
+  time = 1 - time;
+  nameGuilds();
+  seals.forEach((seal, city) => {
+    const next = pictureOf("seal", city);
+    if (!seal.firstChild.src.endsWith("/" + next)) {
+      seal.firstChild.src = next;
+      if (!still) {
+        seal.firstChild.animate([{ filter: "brightness(2.2)" }, { filter: "none" }], 900);
+      }
+    }
+    const clay = written[city]?.box.querySelector(".clay");
+    if (clay) {
+      clay.src = pictureOf("clay", city);
+    }
+  });
+  JOBS.forEach((_, job) => sumNow(job));
+  tally();
+  say(time ? "The people of Memphis are smiths now, and four more cities have learned a trade." : hint());
 };
 
 // ---------- start ----------
+// Every picture is ready before anything shows, so that none of them comes in late.
+const ready = [0, 1].flatMap((when) =>
+  CITIES.flatMap((_, city) =>
+    ["seal", "clay"].map((what) => {
+      const picture = new Image();
+      picture.src = pictureOf(what, city, when);
+      return picture;
+    }),
+  ),
+);
 const sun = new Image();
 sun.src = "sun.webp";
 let size = "";
 function fit() {
-  const now = innerWidth + "x" + innerHeight;
+  const now = innerWidth + "x" + view.clientHeight;
   if (now !== size && !$("scroll").classList.contains("shut")) {
     size = now;
     waiting.length = 0;
     layOut();
-    markFlakes();
+    tally();
   }
 }
 (async () => {
-  $("say").textContent = HINT;
-  await Promise.all([sun.decode(), document.fonts.load("20px Hand"), ...[...document.images].map((image) => image.decode().catch(() => {}))]);
+  await Promise.all([sun.decode(), document.fonts.load("20px Hand"), document.fonts.load("20px Coil", COIL), ...[...document.images, ...ready].map((image) => image.decode().catch(() => {}))]);
   // Some orders are there already, and one is being written as you arrive.
   [[7, 0], [2, 2], [3, 6], [4, 6]].forEach(([city, job]) => {
     written[city] = { job, slot: written.filter((there) => there?.job === job).length };
   });
+  nameGuilds();
   fit();
+  $("say").textContent = hint();
   pick(null);
-  addEventListener("resize", fit);
+  new ResizeObserver(fit).observe(view);
   await rest(700);
   if (!written[6]) {
     place(6, 0);
