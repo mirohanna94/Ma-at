@@ -1,4 +1,5 @@
 // Starts the game: builds the map, connects the buttons, then draws a frame over and over.
+import { cityIsOpen } from "./ui/city-view.js";
 import { buildLandButtons } from "./ui/land-info.js";
 import { buildWorld } from "./art/build-world.js";
 import { watchWindowSize } from "./movement/camera.js";
@@ -26,7 +27,7 @@ let framesDrawn = 0;
 let lastFrame = 0;
 
 function loop(now) {
-  if ((senetTable && senetTable.open) || scrollIsOpen()) {
+  if ((senetTable && senetTable.open) || scrollIsOpen() || cityIsOpen()) {
     lastFrame = now;
     requestAnimationFrame(loop);
     return;
