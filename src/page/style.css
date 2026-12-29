@@ -4309,7 +4309,7 @@ canvas.signs {
   object-position: 50% 40%;
   animation: whole-wall 45s ease-in-out infinite alternate;
 }
-/* on a phone these start part of the way along, where the pharaoh, the gardener and the calf's head are */
+/* on a phone these start part of the way along, where the pharaoh, the gardener and the cat are */
 .room.throne img {
   animation-delay: -16s;
 }
@@ -4317,7 +4317,7 @@ canvas.signs {
   animation-delay: -22s;
 }
 .room.children img {
-  animation-delay: -30s;
+  animation-delay: -21s;
 }
 @keyframes whole-wall {
   to {

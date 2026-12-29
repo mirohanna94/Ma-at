@@ -26,12 +26,14 @@ verdict. Which places there are, the layout and the words are Claude's picks.
 | The court    | [Amenhotep III and his mother in a kiosk](https://www.metmuseum.org/art/collection/search/557768)                      | Give out the season's work, or see who has come |
 | Your rooms   | [Ceiling from the palace of Amenhotep III](https://www.metmuseum.org/art/collection/search/566618) at Malqata          | Talk to the barber, or slip out at night        |
 | Her rooms    | [The Green Room](https://www.metmuseum.org/art/collection/search/548565) of the North Palace at Amarna                 | See [her rooms](../her-room/)                   |
-| The children | [A calf in the marsh](https://www.metmuseum.org/art/collection/search/566620), also from the palace of Amenhotep III   | Sit with one of them                            |
+| The children | [A cat killing a serpent](https://www.metmuseum.org/art/collection/search/548564), from the tomb of Sennedjem          | Sit with one of them                            |
 | Kitchens     | [Bakers preparing dough](https://www.metmuseum.org/art/collection/search/544622), from the tomb of the vizier Rekhmire | Talk to the cook                                |
 | Garden       | [A man raising water beside a pool](https://www.metmuseum.org/art/collection/search/557816), from the tomb of Ipuy     | Nothing yet                                     |
 
-Three of the walls come from real palaces. No painted throne hall, kitchen or garden wall from a palace was found that is
-free to use, so those three come from tombs. All are painted copies marked Public Domain (CC0) by the Met, restored to look newly painted. What was redrawn is
+Two of the walls come from real palaces. No painted throne hall, kitchen or garden wall from a palace was found that is
+free to use, so those three come from tombs. The children had a calf from the palace of Amenhotep III at first. So little
+of its paint survives that Yousef found the room plain (2026-12-29), so they now have the great cat of the sun god fighting
+the serpent, also from a tomb. All are painted copies marked Public Domain (CC0) by the Met, restored to look newly painted. What was redrawn is
 listed in `tools/palace-room/README.md`.
 
 The model has a hall with columns in the middle, the pharaoh's rooms behind the throne and the family along the side,
