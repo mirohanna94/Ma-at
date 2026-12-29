@@ -656,7 +656,7 @@ export const PAGES = [
     opens: /put my son’s name in the land book/i,
     real: "A scribe named Mose, who lived under Ramesses II, had his law case carved in his tomb. His family had fought over the same land for generations. When the official registers were brought out, they’d been changed, and his family’s name was missing. He called neighbours to swear that his family had farmed the land and paid its tax.",
     guess: "The end is damaged, but he had it carved in his tomb, so he probably won.",
-    made: "Khay’s story, the bread oven full of receipts, and the reading of the book in every village.",
+    made: "The other man’s story, the bread oven full of receipts, and the reading of the book in every village.",
     from: [{ t: "Wikipedia, “Mose (scribe)”", u: "https://en.wikipedia.org/wiki/Mose_(scribe)" }],
   },
   {
@@ -1005,6 +1005,84 @@ export const PAGES = [
       wiki("Rib-Hadda"),
       { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
       wiki("Baalat_Gebal", "Baalat Gebal"),
+    ],
+  },
+  {
+    id: "quarry-shirts",
+    part: "people",
+    t: "Six days for a new shirt",
+    opens: /in the street outside the leader’s house/i,
+    real: "An officer who was in charge of quarry workers wrote to the vizier about 2300 BC. His men had been called to the capital so that they could be given clothes, and it was going to take six days. He said that it only needed one, and that it was getting in the way of his work. The letter was found torn in two.",
+    guess: "It’s been suggested that the vizier tore it up himself.",
+    made: "Where the clothes had gone, and everybody in the scene except for the angry officer.",
+    from: [
+      {
+        t: "Nigel Strudwick, “Texts from the Pyramid Age”, no. 94",
+        u: "https://www.sbl-site.org/wp-content/uploads/2024/11/StrudwickPyramid.pdf",
+      },
+    ],
+  },
+  {
+    id: "days-off",
+    part: "people",
+    t: "The list of days off",
+    opens: /the reason beside each name/i,
+    real: "A big piece of limestone from about 1250 BC lists forty workmen and the days when they stayed away, with the reasons. Most of them were ill. Two had trouble with their eyes, and one had been stung by a scorpion. Others had a burial or a feast to see to. One was away because he was carrying stones for the scribe.",
+    made: "The eleven men with the same excuse, and what was behind it.",
+    from: [
+      {
+        t: "University of Hamburg, an ancient Egyptian attendance list",
+        u: "https://www.csmc.uni-hamburg.de/publications/aom/mom/54-en.html",
+      },
+    ],
+  },
+  {
+    id: "two-funerals",
+    part: "gods",
+    t: "The rich man and the man in the mat",
+    opens: /the other man’s wrapped in a mat/i,
+    real: "In a story written down about AD 50, a prince named Setne sees a rich man carried out to his grave with loud crying, and then a poor man wrapped in a mat with nobody behind him. He says how much better off the rich man will be. His son takes him to see the next world. The poor man is there in the rich man’s fine linen, because he’d done more good than evil.",
+    made: "The meeting at the ferry, the old woman, and who the two men were. The story was written about eleven hundred years after your time.",
+    from: [
+      { t: "The story of Setne and Si-Osire in English", u: "https://www.attalus.org/egypt/khamuas.html" },
+    ],
+  },
+  {
+    id: "ibis-jars",
+    part: "gods",
+    t: "One god in one jar",
+    opens: /one of the god’s own birds inside/i,
+    real: "People gave the god Thoth wrapped ibises, his own birds, and there were huge numbers of them in underground galleries. In 172 BC a temple scribe named Hor wrote that the work had been done dishonestly for years. Six men were locked up, and there was a new rule: one god in one jar.",
+    guess: "The papers don’t say just what the men had done.",
+    made: "The jar full of reeds, and the woman who opened it. All of this is much later than your time.",
+    from: [{ t: "The archive of Hor in English", u: "https://www.attalus.org/egypt/ibis_cult.html" }],
+  },
+  {
+    id: "village-club",
+    part: "people",
+    t: "The rules of a club",
+    opens: /nobody may eat with a man who’s been put out/i,
+    real: "A club at Thebes wrote down its rules between 109 and 106 BC. There were fines for insults, and for drinking more than your share of the wine. When a member died, the others helped with the burial. Nobody could eat or drink with somebody who’d been put out, or go to his burial, until he came back to the club.",
+    made: "The joke, the boat and the beer money. The rules are about a thousand years later than your time.",
+    from: [
+      {
+        t: "The rules of the club in English",
+        u: "https://www.attalus.org/egypt/religious_association_documents.html",
+      },
+    ],
+  },
+  {
+    id: "heart-to-memphis",
+    part: "people",
+    t: "His heart has gone to Memphis",
+    opens: /his heart had gone off to Memphis without him/i,
+    real: "It’s from a letter in a schoolbook, copied about 1200 BC. The writer says that his heart has slipped away and is sailing to a place that it knows. He sits and waits for news from Memphis, and he can’t do any of his work. At the end he asks the god Ptah to come and take him there.",
+    made: "The grain, the woman with the onions, and the letter that somebody else opened.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
     ],
   },
 ];
