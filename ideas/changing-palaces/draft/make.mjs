@@ -29,9 +29,8 @@ const script = await bundle(
   {
     resolveDir: root,
     contents: `import "/mnt/project-files/palace-camera/test-copy.js";
-import { onScreen } from "./src/movement/palace-camera.js";
-import { ROOMS } from "./src/map/palace-spot.js";
-window.draft = { onScreen, ROOMS };`,
+import { putUpSigns, readySigns } from "./src/art/room-signs.js";
+window.draft = { putUpSigns, readySigns };`,
   },
   { format: "esm", plugins: [swap], nodePaths: [root + "node_modules"] },
 );
@@ -72,6 +71,7 @@ const SIGNS = {
   children: "𓄟𓀔",
   kitchen: "𓏐𓏊",
   garden: "𓈙𓆭",
+  throne: "𓊨𓏏𓉐",
   shrine: "𓊹𓉐",
   commander: "𓅓𓂋𓀎",
   spymaster: "𓁹𓄔",
@@ -85,6 +85,7 @@ const NAMES = {
   children: "The children",
   kitchen: "Kitchens",
   garden: "Garden",
+  throne: "The court",
   shrine: "Shrine",
   commander: "The commander",
   spymaster: "The spymaster",
@@ -127,7 +128,6 @@ const drawPalace = async ([who, plan]) => {
       ([place, NAMES, SIGNS, plan]) => {
         document.body.classList.add("at-court", "in-palace");
         for (const id of ["hud", "tags"]) document.getElementById(id).style.display = "none";
-        document.querySelectorAll(".draft-name").forEach((name) => name.remove());
         Object.assign(maat.flight, { at: 1, goal: 1 });
         Object.assign(maat.rise, { at: 1, goal: 1 });
         Object.assign(maat.visit, {
@@ -137,19 +137,15 @@ const drawPalace = async ([who, plan]) => {
           from: 0,
           atTheDoor: false,
         });
-        if (place) return;
-        for (const what of [...Object.values(plan), "kitchen", "garden"]) {
-          const { near, wall, left, right } = draft.ROOMS[what];
-          const [x, y] = draft.onScreen(
-            { x: near + (wall - near) * (wall > 5 ? 0.7 : 0.45), y: 0, z: (left + right) / 2 },
-            innerWidth / innerHeight,
+        const places = [...Object.values(plan), "kitchen", "garden", "throne"];
+        return draft
+          .readySigns()
+          .then(() =>
+            draft.putUpSigns(
+              Object.fromEntries(places.map((what) => [what, { sign: SIGNS[what], name: NAMES[what] }])),
+              false,
+            ),
           );
-          const name = document.createElement("div");
-          name.className = "draft-name";
-          name.style.cssText = "position:fixed;inset:0;z-index:9;pointer-events:none";
-          name.innerHTML = `<span class="place-name" style="left:${x * 100}%;top:${y * 100}%"><i data-sign="${SIGNS[what]}">${SIGNS[what]}</i>${NAMES[what]}</span>`;
-          document.body.append(name);
-        }
       },
       [place, NAMES, SIGNS, plan],
     );

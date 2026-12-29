@@ -4362,21 +4362,47 @@ canvas.signs {
   position: absolute;
   inset: 0;
 }
+/* the names are carved in the palace itself, so this is only read aloud */
 #palace h2 {
   position: absolute;
-  top: calc(12px + var(--st));
-  left: 14px;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  padding: 5px 4px;
-  font-size: 27px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
+/* cut into the same stone as the names of the rooms */
 #pout {
   position: absolute;
   top: calc(10px + var(--st));
   right: 14px;
-  min-width: 64px;
-  min-height: 44px;
-  color: #4a2a12;
+  min-width: 92px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 0;
+  border-top: 4px solid #f2d9a4;
+  border-radius: 1px;
+  background:
+    linear-gradient(#fff2cf80, #6b3a1530),
+    var(--wall) 30% 40% / 500px;
+  box-shadow:
+    inset 0 0 0 5px #e3c48c00,
+    0 5px 0 #a97c47,
+    0 9px 10px #2b170680;
+  outline: 1.5px solid #9c3a22;
+  outline-offset: -8px;
+  color: #5b2410;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 #fff3d2;
+}
+#pout:is(:hover, :focus-visible) {
+  background: #4a1f0b;
+  color: #ffd86b;
+  outline-color: #ffd86b;
+  text-shadow: 0 0 8px #ffb43c;
 }
 .place {
   position: absolute;
@@ -4387,59 +4413,24 @@ canvas.signs {
   border: 0;
   border-radius: 0;
   background: #ffe9b800;
-  transition: background 0.2s;
+  transition: background 0.25s;
 }
-.place:hover,
-.place:focus-visible {
+.place:is(:hover, :focus-visible, :active) {
   outline: none;
-  background: #ffe9b83d;
 }
-.place:active {
-  background: #ffe9b866;
-}
-/* gold laid into the floor, with a dark edge so that it can be read on stone, water and leaves */
-.place-name,
-#palace h2 {
-  color: #fff0c9;
-  font-weight: 700;
-  font-variant-caps: small-caps;
-  letter-spacing: 0.07em;
-  -webkit-text-stroke: 0.24em #3a1d0c;
-  paint-order: stroke fill;
-  filter: drop-shadow(0 2px 2px #2b170680);
-}
-.place-name {
-  position: absolute;
-  pointer-events: none;
-  translate: -50% -50%;
-  font-size: clamp(13px, var(--wide, 14vw) * 0.105, 20px);
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-  transition: scale 0.2s;
-}
-.place-name i {
-  position: relative;
-  display: block;
-  margin-bottom: 0.13em;
-  font: 400 2.7em/1 Glyph;
-  letter-spacing: 0.04em;
-  color: #ffd15c;
-  -webkit-text-stroke-width: 0;
-}
-.place-name i::before {
-  content: attr(data-sign);
+/* the light around the room that is pointed at */
+.lamp {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  font-family: GlyphSolid;
-  color: #1f5c86;
-  -webkit-text-stroke: 0.13em #3a1d0c;
-  paint-order: stroke fill;
+  background:
+    radial-gradient(ellipse var(--wide) var(--high) at var(--at), #ffd27a3d 30%, #ffd27a00 62%),
+    radial-gradient(ellipse var(--wide) var(--high) at var(--at), #1a0c0400 50%, #1a0c0480 100%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
 }
-.place:hover + .place-name,
-.place:focus-visible + .place-name {
-  scale: 1.08;
+.lamp.lit {
+  opacity: 1;
 }
 #palace:not([hidden]) ~ #dlg {
   z-index: 8;

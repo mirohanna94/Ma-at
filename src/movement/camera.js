@@ -1,4 +1,5 @@
 // Moving, turning and zooming the view.
+import { moveSigns } from "../art/room-signs.js";
 import { groundHeight } from "../art/ground.js";
 import { camera, renderer, stage, sunLight } from "../art/stage.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
@@ -12,7 +13,7 @@ import {
   turn,
   viewFromFlight,
 } from "./court-flight.js";
-import { advancePalace, awayInPalace, palaceLens, rise, viewInPalace } from "./palace-camera.js";
+import { advancePalace, awayInPalace, palaceLens, rise, viewInPalace, signsUp } from "./palace-camera.js";
 import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
 import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, viewMinX, VIEW_WEST } from "../map/geography.js";
 
@@ -215,6 +216,7 @@ export function moveCamera(seconds) {
     lift = ride.lift;
   }
   advancePalace(seconds);
+  moveSigns(signsUp(), seconds);
   lift = viewInPalace(view, lift, camera.aspect);
   seeFrom(
     flight.at || rise.at || ride.amount ? clamp((view.d - 3) * 0.12, 0.05, FARTHEST_NEAR) : FARTHEST_NEAR,

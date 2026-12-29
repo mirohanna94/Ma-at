@@ -1,6 +1,7 @@
 // Walking through the palace. The camera rises over its rooms (src/movement/palace-camera.js), and here are their names and
 // what to tap. In a room it goes up to the painted wall, and the page shows the same painting behind the conversation.
 import { paintingIn } from "../art/palace-rooms.js";
+import { lightNoSign, lightSign, putUpSigns, readySigns } from "../art/room-signs.js";
 import { canWalkThePalace, goInto, placeName, placeSign } from "../events/palace.js";
 import { byId, make } from "../lib/dom.js";
 import { clamp } from "../lib/maths.js";
@@ -58,32 +59,51 @@ const PLACES = {
   }),
 };
 
-// One place to go into: a button with the outline of the room. Its sign and its name are painted on the floor, as large as the
-// room is wide, and lie over the button, because its outline would cut them off.
+// Lamplight falls into the room that you point at, and everything around it grows dim.
+function lightRoom(place, corners) {
+  const [xs, ys] = [0, 1].map((axis) => corners.map((corner) => corner[axis]));
+  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const lamp = page().querySelector(".lamp");
+  lamp.style.setProperty("--at", `${(left + right) / 2}% ${(top + bottom) / 2}%`);
+  lamp.style.setProperty("--wide", (right - left) * 0.95 + "vw");
+  lamp.style.setProperty("--high", (bottom - top) * 1.05 + "vh");
+  lamp.classList.add("lit");
+  lightNoSign();
+  lightSign(place, true);
+}
+
+function lightNoRoom() {
+  page().querySelector(".lamp").classList.remove("lit");
+  lightNoSign();
+}
+
+// One place to go into: a button with the outline of the room. The name of the place is on a stone in the palace itself, which
+// lights up together with the room (see src/art/room-signs.js).
 function placeButton(place, corners) {
   const button = make("button", "place");
   button.type = "button";
   button.ariaLabel = placeName(place);
   button.style.clipPath = "polygon(" + corners.map(([x, y]) => x + "% " + y + "%").join(",") + ")";
+  button.onpointerenter = button.onpointerdown = button.onfocus = () => lightRoom(place, corners);
+  button.onpointerleave = button.onblur = lightNoRoom;
   button.onclick = () => enter(place);
-  const name = make("span", "place-name", placeName(place));
-  const sign = make("i", "", placeSign(place));
-  sign.dataset.sign = sign.textContent;
-  name.prepend(sign);
-  name.ariaHidden = true;
-  const [[x0, front], [x1], , [, back]] = corners;
-  name.style.left = clamp((x0 + x1) / 2, 12, 88) + "%";
-  name.style.top = `min(${front - (front - back) * 0.42}%, 100% - 2.8em)`;
-  name.style.setProperty("--wide", x1 - x0 + "vw");
-  return [button, name];
+  return button;
 }
+
+const putUpNames = () =>
+  putUpSigns(
+    Object.fromEntries(
+      Object.keys(PLACES).map((place) => [place, { sign: placeSign(place), name: placeName(place) }]),
+    ),
+    innerWidth / innerHeight < 1,
+  );
 
 function showPlaces() {
   const aspect = innerWidth / innerHeight;
   page()
     .querySelector(".view")
     .replaceChildren(
-      ...Object.entries(PLACES).flatMap(([place, corners]) =>
+      ...Object.entries(PLACES).map(([place, corners]) =>
         placeButton(
           place,
           corners.map((corner) => onScreen(corner, aspect).map((share) => share * 100)),
@@ -94,7 +114,8 @@ function showPlaces() {
 
 // Rises over the rooms, from the wall of the court or from the Nile.
 export async function riseOverPalace() {
-  await readyRooms();
+  await Promise.all([readyRooms(), readySigns()]);
+  putUpNames();
   if (!byId("court").hidden) {
     turnAway();
   }
@@ -133,6 +154,7 @@ async function enter(place) {
   if (busy) {
     return;
   }
+  lightNoRoom();
   sound.sfx("page");
   const walking = !page().hidden;
   if (place === "throne") {
@@ -211,7 +233,7 @@ function enterFromTheCourt(place) {
 export function setUpPalace() {
   setUpDoorways(enterFromTheCourt);
   byId("walk").onclick = walkThePalace;
-  page().prepend(make("div", "view"));
+  page().prepend(make("div", "lamp"), make("div", "view"));
   const leave = async () => {
     if (!busy && !page().hidden) {
       sound.sfx("page");
@@ -224,5 +246,10 @@ export function setUpPalace() {
   byId("pout").onclick = leave;
   addEventListener("keydown", (event) => event.key === "Escape" && byId("sebayt").hidden && leave());
   page().addEventListener("pointerdown", () => palaceMoving() && hurryPalace());
-  addEventListener("resize", () => page().hidden || showPlaces());
+  addEventListener("resize", () => {
+    if (!page().hidden) {
+      putUpNames();
+      showPlaces();
+    }
+  });
 }

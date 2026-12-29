@@ -15,7 +15,8 @@ built on a branch, waiting for a verdict. Which places there are, the layout and
 - Each place is a flat painted wall, copied straight from a real one. You come to know a room by its wall.
 - The court is the middle of the palace, and hallways lead out of it to the other places. The season's work is given out
   there, on the four [stones in the court](../order-stones/).
-- No box of text over a room. Each has its hieroglyphs, with the English under them in a fitting style (2026-12-29).
+- No box of text over a room. Each has its hieroglyphs, with the English in a fitting style (2026-12-29). Yousef's verdict on
+  the first try, signs that floated over the rooms like stickers: "do better in terms of the UI".
 - Human artists make the proper rooms later. Until then nothing is invented to fill the space.
 
 ## Built
@@ -30,7 +31,13 @@ built on a branch, waiting for a verdict. Which places there are, the layout and
   fifteen, because the garden begins behind them, so a bin holds more.
 - The camera is `src/movement/palace-camera.js`. From the map it rises straight from the Nile, and goes back there. A tap
   hurries it. For her rooms it stops before going in when she is praying, and you are still outside the door.
-- The signs over the rooms are filled with blue between gold lines, and grow with the room. They are words of the time: "great
+- The names are carved into stones that lean on the walls, in the palace itself (`src/art/room-signs.js`). They get up as the
+  camera arrives and lie down when it goes into a room. Point at a room, and lamplight falls into it, its name turns to gold
+  and everything else grows dim. The way out is cut from the same stone.
+
+  ![The names in stone, and one room lit](carved-names.jpg)
+
+- They are words of the time: "great
   house" (which became "pharaoh") for your rooms, "wife", "child", "bread and beer", and "seat" for the court. The garden has
   a pool and a tree, which isn't a word. Nobody who reads Egyptian has checked them. How they are made: `tools/palace-signs/`.
 - "The court" goes down to the real court wall, so the painting of Amenhotep III and his mother isn't shown any more.

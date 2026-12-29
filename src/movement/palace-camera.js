@@ -46,6 +46,9 @@ export const palaceMoving = () => rise.at !== rise.goal || visit.at !== visit.go
 export const palaceLens = () => lens;
 export const awayInPalace = () => rise.at > 0 || rise.goal > 0;
 
+// How far the stones with the names have risen: only near the top, and not while you go into a room.
+export const signsUp = () => part(0.78, 1, rise.at) * part(0.3, 0, visit.at);
+
 const arrive = () => landed.splice(0).forEach((done) => done());
 
 function setOff() {

@@ -1,8 +1,8 @@
 # Signs of the palace
 
-The names over the rooms of the palace are hieroglyphs with the English under them (`sign` in `src/text/palace.js`). The gold
-lines come from `src/page/fonts/hieroglyphs.woff2`. The colour under them comes from `hieroglyphs-solid.woff2`, which has the same
-signs without the lines inside. After choosing a new sign, make that font again with all of the signs:
+The names of the rooms of the palace are carved in hieroglyphs and in English (`sign` in `src/text/palace.js`, drawn by
+`src/art/room-signs.js`). The lines come from `src/page/fonts/hieroglyphs.woff2`, and the paint inside them from
+`hieroglyphs-solid.woff2`, which has the same signs without the lines inside. After choosing a new sign, make that font again with all of the signs:
 
 ```
 pip install fonttools brotli

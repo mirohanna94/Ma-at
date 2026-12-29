@@ -55,3 +55,15 @@ export const GARDEN_MIDDLE = (GARDEN_FROM + ROOMS_SIDE.to) / 2;
 
 // The painting on the wall of a room: how high it hangs, how high it is, and the most of the wall that it may take.
 export const PAINTING = { foot: 0.1, height: 0.78, widest: WIDE - 0.16 };
+
+// Where the stones with the names stand (see src/art/room-signs.js).
+const inTheMiddle = ({ left, right }) => (left + right) / 2;
+const onTheWall = (room) =>
+  room.wall > MIDDLE_WALL
+    ? { x: MIDDLE_WALL + 0.02, y: ROOMS_SIDE.height + 0.07, z: inTheMiddle(room), widest: WIDE - 0.05 }
+    : { x: ROOMS_SIDE.near, y: 0.49, z: inTheMiddle(room) };
+export const SIGN_SPOTS = Object.fromEntries(
+  Object.entries(ROOMS).map(([what, room]) => [what, onTheWall(room)]),
+);
+SIGN_SPOTS.garden = { x: COURT.halfWidth, y: 1.21, z: GARDEN_MIDDLE };
+SIGN_SPOTS.throne = { x: COURT.open + 0.05, y: 1.19, z: GARDEN_MIDDLE };

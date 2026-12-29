@@ -44,3 +44,26 @@ export const GARDEN_MIDDLE = (GARDEN_FROM + ROOMS_SIDE.to) / 2;
 
 // The painting on the wall of a room: how high it hangs, how high it is, and the most of the wall that it may take.
 export const PAINTING = { foot: 0.1, height: 0.78, widest: WIDE - 0.16 };
+
+// Where the stone with the name of each place stands: on the wall in front of it. The three in a row can't be wider than their
+// rooms. A tall screen sees the whole court, so the court's name stands on its front wall there, and otherwise over the columns.
+const inTheMiddle = ({ left, right }) => (left + right) / 2;
+const inTheRow = (room) => ({
+  x: MIDDLE_WALL + 0.02,
+  y: ROOMS_SIDE.height + 0.07,
+  z: inTheMiddle(room),
+  widest: WIDE - 0.05,
+});
+export const SIGN_SPOTS = {
+  hers: inTheRow(ROOMS.hers),
+  yours: inTheRow(ROOMS.yours),
+  children: inTheRow(ROOMS.children),
+  kitchen: { x: ROOMS_SIDE.near, y: 0.49, z: inTheMiddle(ROOMS.kitchen) },
+  garden: { x: COURT.halfWidth, y: 1.21, z: GARDEN_MIDDLE },
+  throne: {
+    x: COURT.open + 0.05,
+    y: 1.19,
+    z: GARDEN_MIDDLE,
+    tall: { x: -COURT.halfWidth, y: COURT.wallHeight + 0.08, z: COURT.back / 2 },
+  },
+};
