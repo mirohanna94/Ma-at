@@ -11,6 +11,7 @@ import { siteSpot } from "./spots.js";
 import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
 import { ENEMY_STONE_SPOTS } from "../map/foreign-lands.js";
 import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
+import { memorialSpot } from "../map/memorial-spots.js";
 import {
   alongTrack,
   COPPER_DEPOT,
@@ -30,13 +31,17 @@ import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
+import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { memphisTown } from "../rules/towns.js";
 
 const GRAIN_IN_BIN = 10;
 const MOST_BINS = 15;
+const MANY_DEAD = 100; // on one memorial
 
 let marks = [];
+// Everything that stands on the land since it was last worked out.
+export const standingMarks = () => marks;
 
 function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
   marks.push({ name, kind, x, z, size, turn, lift });
@@ -275,6 +280,12 @@ function markCities(land) {
     const size = Math.round(memory.size);
     const most = Math.round(memory.most);
     const taken = markCityWorks(name, cityLots(index, city.at), memory, city);
+    // The families leave room to stand in front of their stone.
+    const stones = memorials().filter((one) => one.city === index && one.at === city.at);
+    const stone = stones.length && memorialSpot(index, city.at);
+    if (stone) {
+      taken.push(({ x, z }) => Math.abs(x - stone.x) < 0.95 && z > stone.z - 0.65 && z < stone.z + 1.5);
+    }
     const open = spots.filter((spot) => !taken.some((spaces) => spaces(spot)));
     open.slice(0, Math.max(size, most)).forEach((spot) => {
       const { x, z, chance } = spot;
@@ -690,6 +701,17 @@ function markStores() {
   }
 }
 
+// The stones for the men who died in a war. They stay when the city is gone.
+function markMemorials() {
+  for (const { city, at, men } of memorials()) {
+    const spot = memorialSpot(city, at);
+    if (spot) {
+      const kind = men >= MANY_DEAD ? "memorialStoneTall" : "memorialStone";
+      mark("memorial" + city + (at ?? ""), kind, spot.x, spot.z, men >= MANY_DEAD ? 0.95 : 1.15);
+    }
+  }
+}
+
 // The stones that enemies have put up in their own countries, once the pharaoh has heard of them.
 function markEnemyStones() {
   for (const { id, foe } of stonesOnTheMap()) {
@@ -705,6 +727,7 @@ export function landMarks() {
   markDitches(land);
   markCities(land);
   markEnemyStones();
+  markMemorials();
   markMemphisYard();
   markSettlements(mark);
   markQuarry();

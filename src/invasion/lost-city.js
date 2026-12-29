@@ -13,6 +13,7 @@ import { catchIllness } from "../rules/doctor.js";
 import { FACTIONS } from "../rules/factions.js";
 import { doDeed, forgetPerson } from "../rules/feelings.js";
 import { comeBackLater, guestPerson, newGuest } from "../rules/later.js";
+import { putUpMemorial } from "../rules/memorials.js";
 import { cheerEveryone } from "../rules/moods.js";
 import { state } from "../rules/state.js";
 import { enemiesBreakStatue } from "../rules/statue-damage.js";
@@ -36,6 +37,7 @@ export function cityFalls(dead, text, traitor) {
     city.god = clamp(city.god - 18, 0, 100);
   }
   city.held = { turn: state.turn };
+  march().fell = dead;
   city.stage = city.hot = 0;
   march().traitor = traitor ? 1 : 0;
   addFolk(city, -18);
@@ -202,6 +204,8 @@ function regain(how) {
   }
   endMarch(how === "fought" ? "won" : "gone");
   note(fill("{city} is yours again."), "good");
+  // Nobody could put up a stone while the enemy was inside.
+  putUpMemorial(index, march().fell ?? 0);
   enemyStoneRemains(index, how);
   const woman = newGuest(fill("Bakes at {city}"), { f: 1 });
   const { accused, hear } = HOME_AGAIN;
@@ -314,7 +318,7 @@ function storm(self) {
 }
 
 function cityTakenBack(self) {
-  loseFighters(someDead(20, 60));
+  march().fell = (march().fell ?? 0) + loseFighters(someDead(20, 60));
   shiftLoyalty("army", self ? 14 : 9);
   FACTIONS.forEach((faction) => shiftLoyalty(faction, 3));
   const { foe, city } = march();
@@ -324,6 +328,7 @@ function cityTakenBack(self) {
 
 function stillTheirs(self) {
   const dead = loseFighters(someDead(40, 110));
+  march().fell = (march().fell ?? 0) + dead;
   shiftLoyalty("army", -8);
   if (self) {
     state.king.left -= 1;

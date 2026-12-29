@@ -231,8 +231,8 @@ function goatsAndChildren(spot, number, time) {
 // Dry brush and dung for the ovens, piled on a donkey.
 function firewood(spot, number, time) {
   ground("donkey", spot.x + 0.2, spot.z, 0.4 + Math.sin(time * 0.3) * 0.1);
-  drawAtWork(spot.x + 0.95, spot.z + 0.35, 1, "sickle", number, time * 2);
-  drawAtWork(spot.x - 0.85, spot.z - 0.35, -1.2, "sickle", number + 1, time * 2 + 2);
+  drawAtWork(spot.x + 0.95, spot.z + 0.35, 1, "mould", number, time * 2);
+  drawAtWork(spot.x - 0.85, spot.z - 0.35, -1.2, "mould", number + 1, time * 2 + 2);
   drawCarrier([spot.x - 0.8, spot.z + 0.35], [spot.x - 0.1, spot.z + 0.2], number + 2, time, "sheaf", {
     speed: 0.4,
   });

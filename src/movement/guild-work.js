@@ -126,7 +126,7 @@ const artists = [
     });
     put("goldBar", place, 0, 0.5);
     put("goldBar", place, 0.12, 0.55, 0.6);
-    work(place, 0.05, 0.85, [0, -1], "maul", number + 2, beat);
+    work(place, 0.05, 0.85, [0, -1], "maul", number + 2, beat, { of: "spark" });
     work(place, -1.2, 0.9, [1, -1], "talk", number + 3, beat);
   },
 ];
