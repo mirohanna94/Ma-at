@@ -1,6 +1,7 @@
 // Playing on as the wife who took the throne. What becomes of the child whom she spared, whether she marries or rules
 // alone, and a husband who, sooner or later, wants what the last one wanted.
 import { ask } from "../events/asking.js";
+import { setFate } from "../families/families.js";
 import { note, queueScene, shiftBond, shiftLoyalty } from "../rules/chronicle.js";
 import { doDeed } from "../rules/feelings.js";
 import { cheerEveryone } from "../rules/moods.js";
@@ -194,6 +195,7 @@ function marry(man) {
     wanted: 0,
     suitors: null,
   });
+  setFate("queen", "away"); // the brother, who goes back to his archers
   state.consort = man.n;
   state.pers.queen = natureFrom(man.tr, man.age);
   Object.assign(state.fac.family, { L: 62, plot: 0, clue: 0, exposed: 0, seen: 0 });

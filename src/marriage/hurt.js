@@ -1,6 +1,7 @@
 // What becomes of somebody who has been put aside: the great wife when there is a second one, or the husband of a woman who
 // killed her last one. It can be noticed three times, and it can be mended in between. If nobody does, they come at night.
 import { ask, enough } from "../events/asking.js";
+import { familyHears } from "../families/kinship.js";
 import { note, queueScene, recordDeed, shiftBond, shiftLoyalty } from "../rules/chronicle.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, onLater } from "../rules/later.js";
@@ -383,6 +384,7 @@ function sheLeaves() {
   note(name + " has left the palace, and lives at the Fayum.", "bad");
   recordDeed("scorn");
   doDeed("You sent away your great wife", { kin: -2, mercy: -1 });
+  familyHears("queen", "dismiss");
   secondTakesHerPlace();
   comeBackLater("wife-writes", [3, 5], { wife: name });
 }
@@ -449,11 +451,13 @@ export function theyKneel() {
       over("kill", () => {
         recordDeed("blood");
         note("You had " + f.wife + " put to death.", "bad");
+        familyHears("queen", "execute");
         theyAreGone();
       }),
       over("exile", () => {
         recordDeed("mercy", 1);
         note(f.wife + " was sent out of Egypt.", "bad");
+        familyHears("queen", "exile");
         theyAreGone();
       }),
       {
