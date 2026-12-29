@@ -21,6 +21,7 @@ import { piecesOfOsiris } from "../events/upkeep.js";
 import { LOST } from "./battle-text.js";
 import { deathsText, fill, heldCity, loseFighters, march } from "./enemies.js";
 import { CHIEF_WRITES, HOME_AGAIN, LETTER_OUT, TAKE_BACK } from "./lost-city-text.js";
+import { buildersOffer, theWallIsBroken } from "../guilds/city-walls-scenes.js";
 import { asked, order, queueMarch, speak } from "./scene.js";
 import { endMarch, factsOfMarch, goldPrice } from "./talks.js";
 
@@ -35,6 +36,7 @@ export function cityFalls(dead, text, traitor) {
     city.god = clamp(city.god - 18, 0, 100);
   }
   enemiesWreck(index, fill("{foe}"));
+  theWallIsBroken(index);
   city.held = { turn: state.turn };
   city.stage = city.hot = 0;
   march().traitor = traitor ? 1 : 0;
@@ -217,6 +219,7 @@ function regain(how) {
   if (index === ABYDOS && osiris().down) {
     piecesOfOsiris();
   }
+  buildersOffer(index);
 }
 
 function judgeHer(city) {

@@ -7,6 +7,8 @@ import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { clamp } from "../lib/maths.js";
 import { CITIES } from "../text/cities.js";
 import { UPKEEP_NOTES } from "../text/upkeep.js";
+import { wreckedCityMends } from "../guilds/city-walls.js";
+import { CITY_WORK_NOTES } from "../guilds/city-walls-text.js";
 import { note, shiftLoyalty } from "./chronicle.js";
 import { buildingCost } from "../map/sites.js";
 import { state } from "./state.js";
@@ -22,7 +24,6 @@ const MENDING = 0.6; // of what it took to build, for a complete ruin
 const OSIRIS_COST = 16;
 const CONTENT = 46;
 const RAID_REACH = 9; // how far from a lost city the enemy goes looking for things to break
-const REBUILDS = 0.2; // how much of a wrecked city is put up again in a season
 export const ABYDOS = CITIES.findIndex((city) => city.id === "abd");
 
 const round = (number) => Math.round(number * 1000) / 1000;
@@ -129,8 +130,8 @@ export function cityStatuesPassSeason() {
       const cared = !city.dead && !city.held && city.folk >= CONTENT;
       work.wear = round(clamp((work.wear || 0) + (cared ? -0.12 : 1 / STATUE_LASTS), 0, 1));
     }
-    if (city.wrecked && !city.held) {
-      city.wrecked = Math.max(0, round(city.wrecked - REBUILDS));
+    if (city.wrecked && !city.held && !city.dead && wreckedCityMends(index)) {
+      note(CITY_WORK_NOTES.healed.replace("{city}", CITIES[index].n), "good");
     }
   });
 }

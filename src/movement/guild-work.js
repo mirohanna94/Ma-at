@@ -1,13 +1,17 @@
 // The guilds whose work is done in their own city: scribes, artists, merchants, keepers of the dead, physicians and boatmen. While nobody
 // has sent them anywhere else, they have a place on the bank, and each month of the season they do something different there.
+import { cityModels } from "../art/city-models.js";
+import { HALF_DEPTH, HALF_WIDTH } from "../art/city-buildings.js";
+import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { allGuilds, crewOfGuild } from "../guilds/guilds.js";
+import { buildersFree, cityWork } from "../guilds/city-walls.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { at, bankOf, bankWork, put, work } from "./bank-work.js";
 import { workAt } from "./river-clock.js";
-import { drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
+import { drawAtWork, drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
 
 const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
 const ALONG = Array.from({ length: 28 }, (_, i) => (5.4 + Math.floor(i / 2) * 0.8) * (i % 2 ? -1 : 1));
@@ -318,7 +322,96 @@ const boatmen = [
   },
 ];
 
-const WORK = { scribes, artists, merchants, keepers, physicians, boatmen };
+// ---- Builders, while they work on a city: mixing mud, pressing bricks, carrying them up, and laying them ----
+
+const bricksDry = (place, count, last = 0) => {
+  for (let i = 0; i < count; i++) {
+    put(
+      i >= count - last ? "wetBrick" : "brick",
+      place,
+      -1.05 + (i % 6) * 0.19,
+      -0.6 + Math.floor(i / 6) * 0.17,
+      0.04,
+    );
+  }
+};
+const builders = [
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    put("mudPit", place, 0.6, -0.3);
+    put("sheaf", place, 1.15, 0.1);
+    put("sheaf", place, 1.05, 0.3, 1);
+    work(place, 0.6, 0.12, [0, -1], "hoe", number, beat);
+    work(place, 0.15, -0.3, [1, 0], "hoe", number + 1, beat + 2);
+    bricksDry(place, 2 + Math.floor(done * 10), 6);
+    drawCarrier(bankOf(place, 0.9), at(place, 0.8, -0.6), number + 2, time, "waterYoke");
+    work(place, -0.5, 0.35, [0, -1], "mould", number + 3, beat + 1);
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    put("mudPit", place, 0.75, -0.3);
+    bricksDry(place, 12 + Math.floor(done * 18), 6);
+    work(place, 0.75, 0.12, [0, -1], "hoe", number, beat);
+    work(place, -0.9, 0.5, [0, -1], "mould", number + 1, beat);
+    work(place, -0.2, 0.55, [0, -1], "mould", number + 2, beat + 2);
+    drawCarrier(at(place, 0.6, 0.1), at(place, 0.05, 0.4), number + 3, time, "basket", { speed: 0.3 });
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    bricksDry(place, Math.ceil((1 - done) * 24));
+    for (let i = 0; i < 4; i++) {
+      put("brickStack", place, 0.45 + (i % 2) * 0.5, -0.5 + Math.floor(i / 2) * 0.38);
+    }
+    work(place, 0.4, 0.55, [0, -1], "mould", number, beat);
+    work(place, 1.15, 0.5, [-1, -0.4], "talk", number + 1, beat);
+    drawCarrier(at(place, -0.5, 0.5), at(place, 0.35, 0.4), number + 2, time, "carriedStone", { speed: 0.3 });
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    put("mudPit", place, -0.7, -0.3);
+    const left = Math.ceil((1 - done) * 5);
+    for (let i = 0; i < left; i++) {
+      put("brickStack", place, 0.3 + (i % 3) * 0.48, -0.5 + Math.floor(i / 3) * 0.38);
+    }
+    work(place, -0.7, 0.12, [0, -1], "hoe", number, beat);
+    work(place, 0.6, 0.5, [0, -1], "mould", number + 1, beat);
+    drawCarrier(at(place, -0.4, 0.1), at(place, 0.2, 0.6), number + 2, time, "basket", { speed: 0.3 });
+  },
+];
+
+// The ones at the wall itself, on both sides of the city's gate.
+function atTheWalls(time) {
+  const work = cityWork();
+  if (!work || !buildersFree()) {
+    return;
+  }
+  const { x, z } = cityModels[work.city];
+  if (x === undefined || !landShows(x) || !peopleShow(x, 6)) {
+    return;
+  }
+  const front = z + HALF_DEPTH + 0.5;
+  [-1.55, -1.05, -0.7].forEach((along, i) => {
+    const beat = time * 3 + i * 2;
+    putThing(
+      "brickStack",
+      x + along + 0.24,
+      groundHeight(x + along, front) + 0.02,
+      front + 0.06,
+      0.1 * i,
+      0.8,
+    );
+    drawAtWork(x + along, front, Math.PI, i === 1 ? "maul" : "mould", 3900 + i, beat);
+  });
+  drawCarrier([x - 2.2, front + 0.55], [x - 0.8, front + 0.3], 3904, time, "carriedStone", { speed: 0.3 });
+  [-0.5, 0.45].forEach((on, i) =>
+    drawAtWork(x - HALF_WIDTH - 0.42, z + on, Math.PI / 2, i ? "maul" : "mould", 3906 + i, time * 3 + i),
+  );
+}
+
+const WORK = { scribes, artists, merchants, keepers, physicians, boatmen, builders };
+// Builders settle beside the city that they're working on, and not beside their own.
+const whereabouts = (trade, crew) =>
+  trade !== "builders" ? crew : cityWork() && { id: crew.id, city: cityWork().city };
 const yards = Object.fromEntries(
   Object.keys(WORK).map((trade) => [
     trade,
@@ -326,12 +419,15 @@ const yards = Object.fromEntries(
       allGuilds()
         .filter((guild) => guild.trade === trade && guild.how !== "learning")
         .map(crewOfGuild)
-        .filter((crew) => crew && !crew.place),
+        .filter((crew) => crew && !crew.place)
+        .map((crew) => whereabouts(trade, crew))
+        .filter(Boolean),
     ),
   ]),
 );
 
 export function animateGuilds(time) {
+  atTheWalls(time);
   Object.keys(WORK).forEach((trade, kind) => {
     yards[trade].places().forEach((place, index) => {
       if (landShows(place.x) && peopleShow(place.x, 6)) {

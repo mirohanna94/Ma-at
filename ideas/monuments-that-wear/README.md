@@ -18,7 +18,8 @@ cleanly cut, and the game shouldn't say "hack".
 - The overseer of works comes when something starts to crumble, at most once in five seasons.
 - A contented city looks after its own statues. The golden gods don't wear, because priests tend them every day.
 - When a city is lost, the view goes there and you see it happen, for 15 seconds. A tap ends it. The enemy breaks whatever the
-  pharaoh built nearby too. Once the city is free it is built up again over five seasons.
+  pharaoh built nearby too. Once the city is free it is built up again, over ten seasons, or two with the builders’ guild
+  (`ideas/guilds/README.md`).
 - At Abydos they put ropes round Osiris and pull him over. Afterwards somebody comes about the pieces, as Isis did.
 - Abydos, Hermopolis and Thebes can now be attacked, which they couldn't be before.
 

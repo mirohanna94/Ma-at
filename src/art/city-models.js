@@ -4,6 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { smokePuff } from "./round-shapes.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
 import { breakDown } from "./breaking.js";
+import { highWallShape } from "./high-wall.js";
 import { brokenStoneLook, godShapes, goldenLook, tornGod } from "./gods.js";
 import { SANDSTONE } from "./palette.js";
 import { addMesh, box, cylinder, material, paint, builtMaterial, placeShape, stamp } from "./shapes.js";
@@ -34,7 +35,8 @@ export function animateCities(seconds, time) {
       const rioting = city.stage === 2;
       // Still smoking for a while after it fell.
       const burning = city.held && state.turn - city.held.turn < 2 && !beforeFire(index);
-      wreckCity(model, index, raidWrecks(index) ?? city.wrecked ?? 0);
+      breakPart(model, index, raidWrecks(index) ?? city.wrecked ?? 0);
+      showHighWall(model, index, city.highWall);
       if (model.rise) {
         model.rise = Math.min(0, lerp(model.rise, 0.08, seconds * 1.3));
         model.o.position.y = 0.04 + model.rise;
@@ -106,7 +108,26 @@ const WRECKED = {
 };
 const FALLS_IN = 0.16;
 
-function wreckCity(model, index, share) {
+// The builders' high wall goes up over the old one, in the same place. `broken` is how high it was when it was dug through.
+function showHighWall(model, index, wall) {
+  if (!wall) {
+    if (model.high) {
+      model.high.walls.visible = false;
+    }
+    return;
+  }
+  model.high ??= {
+    walls: addMesh(highWallShape(CITY_SPOTS[index].id), builtMaterial, 0, 0, 0, 0, model.o),
+  };
+  const { walls } = model.high;
+  const goal = wall.broken || wall.done;
+  walls.visible = goal > 0;
+  walls.scale.y = 0.12 + 0.88 * goal;
+  breakPart(model.high, index + 20, wall.broken ? (raidWrecks(index) ?? 1) : 0);
+}
+
+// Something that can come down: `walls` is the mesh. Both the city and its high wall are one.
+function breakPart(model, index, share) {
   if ((model.wreck ?? 0) === share) {
     return;
   }

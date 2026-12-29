@@ -37,6 +37,7 @@ import { buildingWall, wallFading } from "../text/walls.js";
 import { CARE } from "../text/upkeep.js";
 import { osiris, stillServes } from "../rules/upkeep.js";
 import { careFor } from "./upkeep-panel.js";
+import { cityWorkFor } from "./city-work-panel.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { personFor } from "./people.js";
@@ -114,7 +115,16 @@ export function showCityInfo(index, x, y) {
     ...(city.held
       ? [make("div", "ill", capital(enemyName()) + " have taken it. Your commander can try to win it back.")]
       : marching() && march().city === index && !march().quiet
-        ? [make("div", "ill", capital(enemyName()) + " are on their way here.")]
+        ? [
+            make(
+              "div",
+              "ill",
+              capital(enemyName()) +
+                (march().siege
+                  ? " are camped outside its wall, and can’t get in."
+                  : " are on their way here."),
+            ),
+          ]
         : []),
     ...(refusesToWork(city) ? [make("div", "ill", REFUSING)] : []),
     ...(city.moved
@@ -141,6 +151,14 @@ export function showCityInfo(index, x, y) {
           ),
         ]
       : []),
+    ...cityWorkFor(index, () => {
+      if (state.q.length) {
+        infoEl.hidden = true;
+        runQueue();
+      } else {
+        showCityInfo(index, x, y);
+      }
+    }),
     button,
   );
   placePopup(infoEl, x, y);

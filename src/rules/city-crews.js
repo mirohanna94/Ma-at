@@ -18,6 +18,7 @@ import {
   learningNow,
   setUpGuilds,
 } from "../guilds/guilds.js";
+import { workFrom } from "../guilds/city-walls.js";
 import { MINERS_WORTH, TRADES } from "../guilds/trades.js";
 import { GUILD_PEOPLE } from "../guilds/people-text.js";
 import { CITIES } from "../text/cities.js";
@@ -235,6 +236,7 @@ export function crewWorth(crew, place = crew.place) {
   const fighting = quarrel && quarrel.place === place && [quarrel.one, quarrel.other].includes(crew.id);
   return (
     skillWorth(crew, place) *
+    workFrom(crew.city) *
     (0.85 + crew.love * 0.003) *
     (crew.men / FULL_CREW) *
     (crew.hungry === state.turn ? HUNGRY : 1) *

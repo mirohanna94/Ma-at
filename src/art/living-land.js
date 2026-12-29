@@ -170,7 +170,13 @@ export function showLand() {
       )
       .join(),
     state.invasion &&
-      [state.invasion.id, state.invasion.over, state.invasion.quiet, state.invasion.here].join("."),
+      [
+        state.invasion.id,
+        state.invasion.over,
+        state.invasion.quiet,
+        state.invasion.here,
+        state.invasion.siege,
+      ].join("."),
   ].join();
   if (land === shownLand && key === shownKey) {
     return;

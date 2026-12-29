@@ -30,6 +30,9 @@ import {
   teachMore,
 } from "../guilds/teaching.js";
 import { GUILD_STONE as WORDS, GUILDS } from "../guilds/text.js";
+import { buildersFree, buildersGuild, cityWork, seasonsLeft } from "../guilds/city-walls.js";
+import { CITY_WORK } from "../guilds/city-walls-text.js";
+import { workTime } from "./city-work-panel.js";
 import { TRADE_IDS, TRADES } from "../guilds/trades.js";
 import { learningNow } from "../guilds/guilds.js";
 import { inAList } from "../rules/city-crews.js";
@@ -181,6 +184,9 @@ function guildRow(guild, missing, index = 0, count = 0) {
     if (!TRADES[guild.trade].best.length && crew?.place) {
       about.append(line(WORDS.away, "cost"));
     }
+    if (guild === buildersGuild()) {
+      about.append(...buildersNow());
+    }
     if (guild.teaching) {
       about.append(line(fill(WORDS.teaching, { time: timeUntil(guild.teaching) })));
     }
@@ -188,6 +194,20 @@ function guildRow(guild, missing, index = 0, count = 0) {
   }
   row.append(make("i", "hg", sign), about);
   return row;
+}
+
+// Walls and wrecked cities are chosen on the map, by tapping the city.
+function buildersNow() {
+  const work = cityWork();
+  if (!work) {
+    return [line(CITY_WORK.ask), line(CITY_WORK.asked)];
+  }
+  const facts = { city: CITIES[work.city].n, time: workTime(seasonsLeft(work.what, work.city)) };
+  return [
+    buildersFree()
+      ? line(fill(CITY_WORK.now[work.what], facts), "gain")
+      : line(fill(CITY_WORK.stands, facts), "cost"),
+  ];
 }
 
 function buttonsFor(guild, index, count) {

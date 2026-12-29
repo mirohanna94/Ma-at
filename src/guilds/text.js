@@ -23,7 +23,7 @@ export const GUILDS = {
     n: "Builders",
     sign: "𓊨",
     gives:
-      "Your buildings are finished sooner, and less stone is wasted. They’re the best at the quarry and at taking old walls apart as well",
+      "They can put a high wall round a city, which nobody else can, and they can put a city up again after an enemy has been there. Your own buildings are finished sooner too, and with less stone",
     master: "Master builder",
     teach:
       "The first thing they learn is to carry water, Pharaoh, and the second is to stay out from under things. I’ve let them each choose a stone and write their name on it. When they can lift it, we’ll find a wall to put it in, and they’ll show it to their grandchildren.",

@@ -8,7 +8,7 @@ export const GUILD_PEOPLE = {
   },
   builders: {
     n: "builders",
-    note: "Best at building, at the quarry and at taking an old wall apart, and they waste less stone than anybody",
+    note: "Best at building, at the quarry and at taking an old wall apart. While they’re at home, you can have them put a high wall round a city, or put it up again after a raid",
     homeNote: "At home they carve bowls and tables to sell",
   },
   artists: {

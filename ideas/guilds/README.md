@@ -149,6 +149,31 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
 - Keepers of the dead bury the people who served you, and build your tomb. Sickness can spread by boat.
 - Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
 
+## Builders and cities
+
+**Built on a branch, waiting for a verdict.** Asked for: "I like the wall around the city. I like rebuild the city." Obelisks
+were talked about for the builders too, and dropped, because they're a stonemason's work. The rest, and the numbers, are Claude's.
+
+- Tap a city to send the builders there. They do one city at a time, and only while they have no other work.
+- **A high wall** costs 800 blocks of stone and 800 sacks, and takes a year. Only the guild can build one. The pharaoh chooses
+  whose name is pressed into the bricks.
+- With a high wall, a battle outside it is easier, and a lost one doesn't cost you the city. The enemy camps outside, and each
+  season you can fight again or pay, or they may give up. The third lost battle is the end. Then half of the wall is left.
+- It doesn't help if somebody opens the gate, or if you had let the enemy camp inside.
+- **A ruined city** is put up again in 8 months for 400 blocks. Without the builders its people need over three years (it was five
+  seasons before). Until then its people get up to 40% less done for you.
+- This uses the raids and ruins from `ideas/monuments-that-wear/`, which weren't live either when it was built.
+
+`node tools/city-walls-over-time.mjs 500` plays 20 years, with nobody giving a city away on purpose:
+
+| Builders               | Cities lost | Seasons that a city lay in ruins | Stone left |
+| ---------------------- | ----------- | -------------------------------- | ---------- |
+| Leave the cities alone | 0.60        | 3.2                              | 20,250     |
+| Wall them, and rebuild | 0.31        | 0.7                              | 13,200     |
+
+Of the 0.16 cities lost from behind a high wall, 0.14 were let in by somebody. So the wall does its work, and what is left to
+worry about is the leader of the city. Of the 0.35 sieges, 0.28 ended with the enemy beaten or gone.
+
 ## Woodcutters and boatmen
 
 **Status:** built, waiting for a verdict. Asked for: felling trees and building boats are different trades, so each has its own guild.

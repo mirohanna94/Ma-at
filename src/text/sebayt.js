@@ -324,6 +324,25 @@ export const PAGES = [
     ],
   },
   {
+    id: "high-walls",
+    part: "people",
+    t: "Walls with a name on every brick",
+    opens: /high wall|press a stamp into each one/i,
+    real: "In the very years of this game, somebody was walling cities. El-Hiba, on the Nile between Memphis and Thebes, was a town on the border between the kings of the north and the high priests of the south, and it had a huge wall of mud brick round it. The bricks were stamped with the names of two of those high priests, Pinedjem and Menkheperre. More of Menkheperre’s bricks were found at Gebelein, near Thebes, in a fortress round a temple of Hathor, and one that names him together with Isetemkheb is in the Brooklyn Museum.",
+    made: "The rest is ours: that a guild builds the walls, how long it takes, what it costs, and that a city behind one can hold out after a lost battle. As far as we know, nobody ever let the builders press their own names into the bricks.",
+    from: [
+      wiki("El_Hiba", "El Hiba"),
+      {
+        t: "The Metropolitan Museum, a brick stamped for Menkheperre",
+        u: "https://www.metmuseum.org/art/collection/search/553672",
+      },
+      {
+        t: "Brooklyn Museum, a brick with the names of Menkheperre and Isetemkheb",
+        u: "https://www.brooklynmuseum.org/objects/118427",
+      },
+    ],
+  },
+  {
     id: "guilds",
     part: "people",
     t: "People who taught a trade to their children",
