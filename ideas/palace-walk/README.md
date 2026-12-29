@@ -16,7 +16,8 @@ built on a branch, waiting for a verdict. Which places there are, the layout and
 - The court is the middle of the palace, and hallways lead out of it to the other places. The season's work is given out
   there, on the four [stones in the court](../order-stones/).
 - No box of text over a room. Each has its hieroglyphs, with the English in a fitting style (2026-12-29). Yousef's verdict on
-  the first try, signs that floated over the rooms like stickers: "do better in terms of the UI".
+  the first try, signs that floated over the rooms like stickers: "do better in terms of the UI". On the second, names carved into stones in the palace: yes, but with only the English on
+  the stone, so that it's narrower, and the hieroglyphs sticking up from the top of it.
 - Human artists make the proper rooms later. Until then nothing is invented to fill the space.
 
 ## Built
