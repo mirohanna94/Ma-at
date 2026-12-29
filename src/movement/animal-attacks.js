@@ -29,22 +29,25 @@ const smooth = (share) => share * share * (3 - 2 * share);
 
 // ---- Round a city or a camp ----
 
-// Three sides of a city, and never the side where the river is; all the way round a camp in the desert.
-function wayRound({ kind, place, city }) {
+// From one side of a city's gate round the back to the other side, where they turn. In the flood the gate is by the water; all the way round a camp in the desert.
+function wayRound({ kind, place, city }, wet) {
   if (kind === "walls") {
     const { x, z } = cityModels[city];
     const inland = Math.sign(z - riverZ(x)) || CITY_SPOTS[city].s;
-    const [wide, near, far] = [3.3, -0.7 * inland, 3.1 * inland];
+    const [wide, near, far] = [3.3, (wet ? -0.7 : -1.85) * inland, 2.35 * inland];
+    const gate = wet ? wide : 1.15;
     return {
       x,
       z,
       out: inland,
       closed: false,
       corners: [
+        [x - gate, z + near],
         [x - wide, z + near],
         [x - wide, z + far],
         [x + wide, z + far],
         [x + wide, z + near],
+        [x + gate, z + near],
       ],
     };
   }
@@ -67,7 +70,7 @@ function along({ corners, closed }, far) {
   while (side < sides.length - 1 && left > sides[side]) {
     left -= sides[side++];
   }
-  const share = clamp(left / sides[side], 0, 1);
+  const share = clamp(left / (sides[side] || 1), 0, 1);
   return [
     lerp(corners[side][0], corners[side + 1][0], share),
     lerp(corners[side][1], corners[side + 1][1], share),
@@ -76,7 +79,7 @@ function along({ corners, closed }, far) {
 
 // They go in a row, one behind the other, and now and then one stops and looks at the wall.
 function circle(attack, pack, here, met, time) {
-  const way = wayRound(attack);
+  const way = wayRound(attack, shown.wet);
   const outward = 1 + met * 0.32;
   const placeAt = (far) => {
     const [x, z] = along(way, far);
@@ -84,7 +87,9 @@ function circle(attack, pack, here, met, time) {
     const [nextX, nextZ] = along(way, far + 0.7);
     return [
       way.x + ((x + nextX) / 2 - way.x) * outward,
-      way.z + ((z + nextZ) / 2 - way.z) * outward + (1 - here) * way.out * 9,
+      way.z +
+        ((z + nextZ) / 2 - way.z) * ((z - way.z) * way.out > 0 ? outward : 1) +
+        (1 - here) * way.out * 9,
     ];
   };
   pack.kinds.forEach((kind, i) => {
@@ -269,7 +274,13 @@ export function animateAttacks(time) {
     if (!now) {
       return;
     }
-    shown = { attack: now, game: state.beasts, name: "attack" + now.turn + now.kind, first: true };
+    shown = {
+      attack: now,
+      game: state.beasts,
+      name: "attack" + now.turn + now.kind,
+      first: true,
+      wet: state.season === 0,
+    };
   }
   const { attack, name } = shown;
   const here = glide(name, wanted && !shown.first ? 1 : 0, COMES);
