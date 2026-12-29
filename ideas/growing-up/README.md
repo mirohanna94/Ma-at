@@ -46,6 +46,17 @@ throne.
 - **It isn't saved half way.** An older saved game is safe until the new reign has begun.
 - **All the words** are in `src/text/childhood.js`.
 
+## The first season of the reign (2026-12-29, waiting for a verdict)
+
+Yousef said that it may be too much to start with so many workers to place, and that in the first season it should be "do this", which
+you accept or turn down. So once you've sworn your oath and chosen what to build, the vizier comes with one finished plan and his
+reason for it (`src/rules/first-plan.js`, words in `src/text/first-plan.js`).
+
+- **Yes** sends everybody out, and the stones never open.
+- **No** brings the general, who wants soldiers. You can take his plan, take the vizier's after all, or choose for yourself. Choosing
+  opens the stones with the vizier's plan on them, ready to be changed.
+- **Only the first season of a new game** begins like this. From the second on, the crews carry on and you open Crews yourself.
+
 ## The jump after senet
 
 Your father lives on for 4 to 12 more years, each as likely as the others, so you're crowned at 21 to 29. A few words over the map say how many years

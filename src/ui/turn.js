@@ -3,8 +3,9 @@ import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { firstPlan, firstPlanIsDue } from "../rules/first-plan.js";
 import { crewsAskForMore } from "../rules/hungry-crews.js";
-import { crewsCarryOn, followOrdersFrom } from "../rules/orders.js";
+import { crewsCarryOn } from "../rules/orders.js";
 import { passSeason } from "../rules/season.js";
 import { state } from "../rules/state.js";
 import { workResult } from "../rules/work.js";
@@ -90,17 +91,23 @@ export async function runQueue() {
     await showDialog(next);
     await lookAgain();
   }
-  setBusy(false);
-  if (state.put !== state.turn && !(state.away && state.away.king)) {
-    // On the first day the vizier has already sent out crews, once it's known what will be built.
-    if (state.turn === 0) {
-      followOrdersFrom("vizier");
-    } else {
-      crewsCarryOn();
+  let choosing = false;
+  if (firstPlanIsDue()) {
+    const plan = firstPlan(() => (choosing = true));
+    if (plan) {
+      await showDialog(plan);
     }
+  }
+  setBusy(false);
+  // The plan that is on the stones stays there until it has been looked at.
+  if (!choosing && state.put !== state.turn && !(state.away && state.away.king)) {
+    crewsCarryOn();
   }
   refreshHud();
   saveGame();
+  if (choosing) {
+    byId("s1").click();
+  }
   playerDid(state.childhood?.next === "go" ? "season" : "visit");
 }
 
