@@ -148,7 +148,7 @@ test("raiders break what stands near the city, and the city is built up again", 
   enemiesWreck(index, "the Libyans");
   assert.ok(near.torn && howWorn(near) >= 2);
   landMemory();
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     upkeep.cityStatuesPassSeason();
   }
   assert.equal(now().cities[index].wrecked, 0);

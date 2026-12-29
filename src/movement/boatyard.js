@@ -4,7 +4,7 @@ import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
-import { boatsKnown, fleet, loadOf, wrecksNow } from "../rules/boats.js";
+import { boatIsDone, boatReadyIn, boatsKnown, fleet, loadOf, wrecksNow } from "../rules/boats.js";
 import { feluccas, feluccasKnown, needed, spareFeluccas } from "../rules/feluccas.js";
 import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
@@ -98,13 +98,18 @@ function buildingFeluccas(time) {
   }
 }
 
-// The pharaoh's cedar boat takes one season.
+// The pharaoh's cedar boat, piece by piece for as many seasons as she takes. Nobody is there while she waits for a crew.
 function building(time) {
   const { x, side } = YARD;
   const { month, age } = workAt(x);
   const yard = { x, side, z: riverZ(x) + side * (fieldEdge(x) + 0.75) };
-  const fitted = piecesFitted(month - 1, age, A_MONTH);
-  buildHull(yard, fitted, A_MONTH, 3700, time, { scale: 1.6, pile: [1.15, 0.65] });
+  const [before, now] = fleet().yard ? [month - 1, month].map((months) => boatIsDone(months) * PIECES) : [];
+  const aMonth = now > before ? now - before : A_MONTH;
+  const fitted = fleet().yard
+    ? before + piecesFitted(0, age, now - before)
+    : piecesFitted(month - 1, age, A_MONTH);
+  const working = !fleet().yard || now > before;
+  buildHull(yard, fitted, aMonth, 3700, time, { scale: 1.6, pile: [1.15, 0.65], working });
 }
 
 export function animateBoatyard(time) {
@@ -120,7 +125,7 @@ export function animateBoatyard(time) {
   if (landShows(MOORED.x)) {
     tiedUp(time);
   }
-  if (fleet().building && landShows(YARD.x)) {
+  if ((fleet().building || fleet().yard) && landShows(YARD.x)) {
     building(time);
   }
   wrecksNow()

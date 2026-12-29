@@ -17,6 +17,8 @@ import { marriagePassesSeason } from "../marriage/marriage-season.js";
 import { invasionPassesSeason } from "../invasion/march.js";
 import { wallsKept } from "../guilds/benefits.js";
 import { farmsSendExtras } from "../guilds/farm-goods.js";
+import { artisansKeepUp, finishGreatWork, isBare, worthOf } from "../guilds/great-works.js";
+import { SHARED } from "../guilds/great-works-text.js";
 import { guildsPassSeason } from "../guilds/guilds-season.js";
 import { sicknessSpreads } from "../guilds/spreading.js";
 import { grainStoresKeep } from "../guilds/findings.js";
@@ -148,6 +150,7 @@ export function passSeason() {
       state.site.c - state.site.p,
     );
     state.stone = Math.round((state.stone - work * stoneNeeded()) * 10) / 10;
+    artisansKeepUp(work);
     state.site.p += work;
     if (state.site.p >= state.site.c - 0.01) {
       const finished = {
@@ -157,6 +160,8 @@ export function passSeason() {
         r: state.reign,
         cut: 0,
       };
+      finishGreatWork(finished, state.site);
+      const worth = worthOf(finished);
       const isMonument = MONUMENTS.includes(finished.type);
       {
         const site = SITE_BY_ID[finished.at];
@@ -169,7 +174,7 @@ export function passSeason() {
               : soFar,
           1,
         );
-        pleaseCity(proud, isMonument ? 9 : 12);
+        pleaseCity(proud, (isMonument ? 9 : 12) * worth);
         if (finished.type === "fort") {
           shiftLoyalty("army", 12);
         }
@@ -186,12 +191,17 @@ export function passSeason() {
         note(CREW_NOTES.painted, "good");
       }
       state.site = null;
-      note(BUILDINGS[finished.type].n + " stands finished, with your name on it.", "good");
+      note(
+        isBare(finished)
+          ? SHARED.bare[finished.type]
+          : BUILDINGS[finished.type].n + " stands finished, with your name on it.",
+        "good",
+      );
       if (finished.type === "temple") {
-        shiftLoyalty("priests", 18);
+        shiftLoyalty("priests", 18 * worth);
       }
       if (isMonument) {
-        FACTIONS.forEach((faction) => shiftLoyalty(faction, 3));
+        FACTIONS.forEach((faction) => shiftLoyalty(faction, 3 * worth));
         oathProgress("build");
       }
       state.wantBuild = 1;

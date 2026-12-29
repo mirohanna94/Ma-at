@@ -17,7 +17,7 @@ import { sendOnJourney } from "./journeys.js";
 import { clamp } from "../lib/maths.js";
 import { heldCity, marching } from "../invasion/enemies.js";
 import { takeBackOption } from "../invasion/lost-city.js";
-import { callBattle } from "../rules/battle.js";
+import { armyStrength, callBattle } from "../rules/battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { herHeirOptions } from "../marriage/her-reign.js";
 import { mendingOptions } from "../marriage/hurt.js";

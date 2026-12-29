@@ -2,7 +2,7 @@
 // Near the camera they are whole bodies, as detailed as their size on the screen asks for. From high up, and when
 // there are more people than a phone can draw that way, the rest are small plain figures.
 // Nobody is left out, so nobody disappears when the player zooms out.
-import { Color, Frustum, Matrix4, Sphere, Vector3 } from "three";
+import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3 } from "three";
 import { cityCovers, insideAHouse } from "../art/great-city.js";
 import { fitScene } from "../art/small-scenes.js";
 import { CITIZEN_SIZE } from "../map/city-plan.js";
@@ -12,6 +12,7 @@ import { camera, renderer, world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
 import { BODY_SCALE, open, places, poseBody, turns } from "./body-poses.js";
 import { view } from "./camera.js";
+import { BONES } from "./bones.js";
 import { LOOKS, SKIN } from "./looks.js";
 
 const counts = {};
@@ -125,7 +126,8 @@ export function drawThing(person, thing) {
   }
 }
 
-function drawHeld(person, { name, at, direction, size = 1 }) {
+function drawHeld(person, { name: usual, at, direction, size = 1 }) {
+  const name = usual;
   if (counts[name] < MOST_TOOLS) {
     putTool(name, person, pointAlong(at, direction, 1).scale(sized.setScalar(size)));
   }

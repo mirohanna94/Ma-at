@@ -28,12 +28,13 @@ The fights of one against one and the fading wait for a verdict. The numbers, th
 - The overseer of works comes when something starts to crumble, at most once in five seasons.
 - A contented city looks after its own statues. The golden gods don't wear, because priests tend them every day.
 - What wears or is mended fades from one look into the next for about three seconds, as the barge goes by.
-- When a city is lost, the view goes there and you see it happen, for 28 seconds. "Go on" ends it. The enemy runs in from
-  outside and fights the guard, and only when the last of the guard is down does anything burn or break. A few words over the
-  map say who is who. The city's name, the news and the enemy's tents wait until it's over. The enemy breaks whatever the
-  pharaoh built nearby too. Once the city is free it is built up again over five seasons.
-- Nobody vanishes. Everybody near the city sees them coming, runs away round it, and walks back to their work afterwards. The
-  people across the river stand and watch.
+- When a city is lost, the view goes there and you see it burn, for 17 seconds, from the side that the enemy came from. "Go on"
+  ends it. The fight itself isn't drawn: The verdict on the small fighters was that it "should look either crazy real or
+  not at all", and the crazy real one is `ideas/raid-on-thebes/`. The city's name, the news and the enemy's tents wait until
+  it's over. The enemy breaks whatever the pharaoh built nearby too. Once the city is free it is built up again, over ten
+  seasons, or two with the builders’ guild (`ideas/guilds/README.md`).
+- Nobody vanishes. Everybody near the city runs away round it, and walks back to their work afterwards. The people across
+  the river stand and watch.
 - A golden god comes out broken in one of three ways, whoever did it: battered but standing, toppled beside his plinth, or in
   pieces. For a while the only difference between a crowd's work and an enemy's was a missing head, which told you nothing.
 - At Abydos they put ropes round Osiris and pull him over. Afterwards somebody comes about the pieces, as Isis did.

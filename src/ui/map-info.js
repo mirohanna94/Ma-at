@@ -12,6 +12,8 @@ import { byId, make } from "../lib/dom.js";
 import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
+import { artisansThere, whoRaisesIt } from "../guilds/great-works.js";
+import { SHARED } from "../guilds/great-works-text.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
@@ -40,6 +42,7 @@ import { buildingWall, wallFading } from "../text/walls.js";
 import { CARE } from "../text/upkeep.js";
 import { osiris, stillServes } from "../rules/upkeep.js";
 import { careFor } from "./upkeep-panel.js";
+import { cityWorkFor } from "./city-work-panel.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { personFor } from "./people.js";
@@ -118,7 +121,16 @@ export function showCityInfo(index, x, y) {
     ...(city.held
       ? [make("div", "ill", capital(enemyName()) + " have taken it. Your commander can try to win it back.")]
       : marching() && march().city === index && !march().quiet
-        ? [make("div", "ill", capital(enemyName()) + " are on their way here.")]
+        ? [
+            make(
+              "div",
+              "ill",
+              capital(enemyName()) +
+                (march().siege
+                  ? " are camped outside its wall, and can’t get in."
+                  : " are on their way here."),
+            ),
+          ]
         : []),
     ...(refusesToWork(city) ? [make("div", "ill", REFUSING)] : []),
     ...(city.moved
@@ -145,6 +157,14 @@ export function showCityInfo(index, x, y) {
           ),
         ]
       : []),
+    ...cityWorkFor(index, () => {
+      if (state.q.length) {
+        infoEl.hidden = true;
+        runQueue();
+      } else {
+        showCityInfo(index, x, y);
+      }
+    }),
     button,
   );
   placePopup(infoEl, x, y);
@@ -180,7 +200,7 @@ export function showRuinInfo(index, x, y) {
 
 export async function showBuildingInfo(building, index, x, y) {
   const asked = ++popupsAsked;
-  const picture = await readyWall(buildingWall(building, state.reign));
+  const picture = building.bare ? null : await readyWall(buildingWall(building, state.reign));
   if (busy || asked !== popupsAsked) {
     return; // the player has moved on to something else
   }
@@ -220,7 +240,9 @@ export async function showBuildingInfo(building, index, x, y) {
           ? [make("div", "", "The army fights better for it.")]
           : []),
     ...careFor(building, () => showBuildingInfo(building, index, x, y)),
-    ...wallHistory(building),
+    ...(building.bare
+      ? [make("div", artisansThere() ? "" : "ill", SHARED.info[artisansThere() ? "going" : "waiting"])]
+      : wallHistory(building)),
     ...(building.grudge
       ? [make("div", "ill", "Low on the back wall, somebody from Memphis has carved what they think of you.")]
       : []),
@@ -320,6 +342,9 @@ export function showPlaceInfo(place, x, y) {
   infoEl.append(...mineLines(place));
   if (place === "site" && state.site) {
     infoEl.append(make("div", "", estimateText() + "."));
+    if (whoRaisesIt()) {
+      infoEl.append(make("div", "", whoRaisesIt() + "."));
+    }
   }
   if (townspeopleText(place)) {
     infoEl.append(make("div", "ill", townspeopleText(place) + "."));

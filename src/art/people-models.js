@@ -11,6 +11,7 @@ import {
   Vector2,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { enemyClothes, enemyThings } from "./enemy-models.js";
 import { box, cylinder, material, paint, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 
@@ -187,6 +188,8 @@ const toolShapes = {
     placeShape(box(0.12, 0.05, 0.26, "#a89a88"), 0, 0.0, 0, 0.14),
     placeShape(cylinder(0.018, 0.018, 0.13, "#8d8072", 0, -0.065, 0, 7), 0, 0.075, -0.02, 0, 0, Math.PI / 2),
   ]),
+  ...enemyThings,
+  ...enemyClothes,
 };
 
 const FACETED_TOOLS = ["maul", "carriedStone", "workedStone", "hoe"];

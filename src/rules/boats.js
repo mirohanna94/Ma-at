@@ -4,7 +4,14 @@
 //
 // metals.js asks carryAway() for every load that sets off, and passes each month's loads through boatsPassMonth().
 import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
-import { boatsAreFaster, boatsSinkLess } from "../guilds/benefits.js";
+import {
+  acaciaCanBeBoats,
+  boatmenAtWork,
+  boatsAreFaster,
+  boatsSinkLess,
+  savedFromTheRiver,
+} from "../guilds/benefits.js";
+import { expertsGoTo, nobodyStaysForNothing, taskPower } from "../guilds/guild-tasks.js";
 import { isHeldUp } from "../guilds/harbours.js";
 import { note } from "./chronicle.js";
 import { CARRIES, feluccas, feluccasPassMonth, takeAboard } from "./feluccas.js";
@@ -15,6 +22,17 @@ import { BOAT_NAMES, BOAT_NOTES } from "../text/boats.js";
 import { CITIES } from "../text/cities.js";
 
 export const TO_BUILD = { cedar: 4, linen: 2 };
+// It takes twice as much wood, because the pieces are so short.
+export const TO_BUILD_FROM_ACACIA = { acacia: 8, linen: 2 };
+// Carpenters who aren't boatmen waste wood, take longer, and build a smaller boat that is easier to lose. She is `plain`.
+const WASTE = 1.5;
+const PLAIN = { holds: 0.6, sinks: 1.5, aSeason: 0.34 };
+// A boat is worn after four years, and from then on every season makes her a good deal weaker. Either wood mends her as well.
+const WORN = 12;
+const EACH_SEASON_WORN = 0.1;
+export const TO_MEND = { cedar: 0.4, acacia: 2 };
+const WARN_AGAIN = 3; // seasons after the pharaoh chose to risk it
+const A_SEASON = 0.5; // of a boat, by a full guild without any help
 const FELUCCAS_FIRST = ["papyrus", "linen", "acacia"];
 const HOLDS = 10 * CARRIES; // as much as ten feluccas
 const FAR = 30; // along the map. Further than this takes a month longer
@@ -86,13 +104,14 @@ export function carryAway(thing, amount, from, to) {
   return { by: "donkey", n: amount, left: 0, months: MONTHS + 1 + far, turn: state.turn };
 }
 
+const holds = (boat) => (boat.plain ? Math.round(HOLDS * PLAIN.holds * 10) / 10 : HOLDS);
 function byCedarBoat(thing, amount, months) {
-  const [boat] = freeBoats();
+  const [boat] = freeBoats().sort((one, other) => holds(other) - holds(one));
   if (!boat) {
     return;
   }
-  Object.assign(boat, { sent: state.turn, away: months });
-  return { by: "boat", boat: boat.id, n: Math.min(amount, HOLDS) };
+  Object.assign(boat, { sailed: 1, sent: state.turn, away: months });
+  return { by: "boat", boat: boat.id, n: Math.min(amount, holds(boat)) };
 }
 function byFelucca(thing, amount) {
   const n = takeAboard(thing, amount);
@@ -104,23 +123,53 @@ export const comesInTime = (load) => (load.by !== "donkey" || load.turn < state.
 
 // ---- Building one ----
 
-export const canBuild = () =>
-  !fleet().building && Object.entries(TO_BUILD).every(([thing, amount]) => (state[thing] || 0) >= amount);
+export function boatTakes(wood) {
+  const { linen, ...timber } = wood === "acacia" ? TO_BUILD_FROM_ACACIA : TO_BUILD;
+  return { [wood]: timber[wood] * (boatmenAtWork() ? 1 : WASTE), linen };
+}
+export const canBuild = (wood = "cedar") =>
+  (wood !== "acacia" || acaciaCanBeBoats()) &&
+  !fleet().building &&
+  !fleet().yard &&
+  Object.entries(boatTakes(wood)).every(([thing, amount]) => (state[thing] || 0) >= amount);
 
-export function buildBoat() {
-  if (canBuild()) {
-    for (const thing in TO_BUILD) {
-      state[thing] -= TO_BUILD[thing];
+const yardPace = () => (fleet().yard?.plain ? PLAIN.aSeason : A_SEASON * taskPower("shipyard"));
+// From 0 to 1, for the map. `month` is from 1 to 4.
+export const boatIsDone = (month) => Math.min(1, fleet().yard.done + (yardPace() * month) / 4);
+
+// Seasons until the boat in the yard is ready, or null if nobody is working on her.
+export function boatReadyIn() {
+  const pace = yardPace();
+  return fleet().yard && pace ? Math.max(1, Math.ceil((1 - fleet().yard.done) / pace - 0.01)) : null;
+}
+
+export function buildBoat(wood = "cedar") {
+  if (canBuild(wood)) {
+    for (const [thing, amount] of Object.entries(boatTakes(wood))) {
+      state[thing] -= amount;
     }
-    fleet().building = state.turn + 1;
+    fleet().yard = { done: 0, ...(boatmenAtWork() ? {} : { plain: 1 }) };
+    if (!fleet().yard.plain) {
+      expertsGoTo("shipyard");
+    }
   }
 }
 
 // As a season ends, after the turn has been counted.
 export function boatsPassSeason() {
-  if (state.fleet?.building <= state.turn) {
-    delete state.fleet.building;
-    note(BOAT_NOTES.built.replace("{boat}", launch(state.turn).n), "good");
+  const yard = state.fleet?.yard;
+  if (yard) {
+    yard.done = Math.round((yard.done + yardPace()) * 100) / 100;
+  }
+  // `building` is the turn when one is ready that was begun in an older game.
+  if (yard?.done >= 0.98 || state.fleet?.building <= state.turn) {
+    delete state.fleet[yard ? "yard" : "building"];
+    nobodyStaysForNothing();
+    const boat = launch(state.turn);
+    if (yard?.plain) {
+      boat.plain = 1;
+    }
+    note(BOAT_NOTES.built.replace("{boat}", boat.n), "good");
   }
 }
 
@@ -128,12 +177,38 @@ export function boatsPassSeason() {
 
 export const seasonsOld = (boat) => state.turn - Math.max(boat.built, boat.mended ?? boat.built);
 
+export const isWorn = (boat) => seasonsOld(boat) >= WORN;
+
+// Only boatmen see that a boat is going, and they look at her when she's home from a journey.
+export const boatToMend = () =>
+  boatmenAtWork()
+    ? freeBoats()
+        .sort((one, other) => seasonsOld(other) - seasonsOld(one))
+        .find(isWorn)
+    : undefined;
+export const boatToWarnOf = () =>
+  boatmenAtWork()
+    ? freeBoats().find((boat) => boat.sailed && isWorn(boat) && !(state.turn - boat.warned < WARN_AGAIN))
+    : undefined;
+export const canMendWith = (wood) => (state[wood] || 0) >= TO_MEND[wood];
+export function mendBoat(boat, wood) {
+  if (canMendWith(wood)) {
+    state[wood] = Math.round((state[wood] - TO_MEND[wood]) * 10) / 10;
+    isMended(boat);
+  }
+}
+export function isMended(boat) {
+  boat.mended = state.turn;
+  delete boat.warned;
+}
+
 export function chanceOfSinking(boat) {
   const { careless, marked } = fleet();
   return (
     SINKS *
     (state.season === 0 ? FLOOD : 1) *
-    (1 + seasonsOld(boat) / OLD) *
+    (1 + seasonsOld(boat) / OLD + EACH_SEASON_WORN * Math.max(0, seasonsOld(boat) - WORN)) *
+    (boat.plain ? PLAIN.sinks : 1) *
     (careless ? CARELESS : 1) *
     (marked ? MARKED : 1) *
     boatsSinkLess()
@@ -155,8 +230,10 @@ function whyItSank(boat) {
   return Object.keys(why).find((cause) => (ticket -= why[cause]) < 0) || "river";
 }
 
+// Gives back what the boatmen swam to the bank with. It goes on by donkey.
 export function sink(load, boat) {
   const ours = fleet();
+  const saved = Math.round(load.n * savedFromTheRiver(load.metal) * 10) / 10;
   const x = whereIs(load);
   ours.boats = ours.boats.filter((other) => other !== boat);
   ours.lost = boat.n;
@@ -166,25 +243,39 @@ export function sink(load, boat) {
     boat: boat.n,
     cause: whyItSank(boat),
     thing: load.metal,
-    lost: load.n,
+    lost: Math.round((load.n - saved) * 10) / 10, // to the river
+    ...(saved ? { saved, aboard: load.n } : {}),
+    ...(boat.warned === undefined ? {} : { warned: 1 }),
     to: load.to,
     home: load.to in CITIES ? load.to : nearestCity(load.from), // where her crew live
     near: nearestCity(x),
     dead: randInt(2, 7),
     crew: CREW,
   };
-  note(BOAT_NOTES.sank.replace("{boat}", boat.n).replace("{city}", CITIES[ours.news.near].n), "bad");
+  note(
+    BOAT_NOTES[saved ? "sankInTime" : "sank"]
+      .replace("{boat}", boat.n)
+      .replace("{city}", CITIES[ours.news.near].n),
+    "bad",
+  );
+  return saved && onFoot(load, saved, x);
+}
+
+function onFoot({ metal, to }, n, from) {
+  const months = Math.abs(goalX(to) - from) > FAR ? 3 : 2;
+  // An id of its own, because the old one is with the wreck.
+  const id = ++state.metals.id;
+  return { id, metal, to, from, n, months, of: months, by: "donkey", turn: state.turn };
 }
 
 // Once a month. Gives back the loads that are still on their way.
 export function boatsPassMonth(loads) {
-  return feluccasPassMonth(loads, whereIs).filter((load) => {
+  return feluccasPassMonth(loads, whereIs).flatMap((load) => {
     const boat = boatOf(load);
     if (!boat || isHeldUp(load) || state.turn < (fleet().calm || 0) || random() >= chanceOfSinking(boat)) {
-      return true;
+      return [load];
     }
-    sink(load, boat);
-    return false;
+    return sink(load, boat) || [];
   });
 }
 

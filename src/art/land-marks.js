@@ -7,6 +7,7 @@ import { cityModels } from "./city-models.js";
 import { canalRuns, markCanals } from "./canals.js";
 import { cityCovers } from "./great-city.js";
 import { groundHeight } from "./ground.js";
+import { boatHeightThisSeason } from "./seasons.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
@@ -23,7 +24,7 @@ import { alongTrack, DESERT_PLACES } from "../map/desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
-import { toDryLand } from "../map/waters.js";
+import { dryStretch, farFromStreams, isDry as isLand, toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, craftSizeOf, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
@@ -56,16 +57,19 @@ function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
 
 // Tied-up boats rise and sink with the river, however deep it is under them.
 function markBoat(name, kind, x, z, size, turn) {
-  const water = state.season === 0 ? 0.04 : -0.08;
-  mark(name, kind, x, z, size, turn, water - groundHeight(x, z));
+  mark(name, kind, x, z, size, turn, boatHeightThisSeason() + 0.02 - groundHeight(x, z));
 }
 
 // At the bank, where there's room between the others that are tied up there.
 function tieUp(name, kind, wanted, side, size) {
   const [half, wide] = hullSize(kind === "canoe" ? "canoe" : kind.replace("TiedUp", ""), size);
   const x = berth("land " + name, { x: wanted, side, half, wide, stays: true });
-  if (x !== null) {
-    const z = riverZ(x) + side * (riverHalfWidth(x) - 0.12);
+  if (x === null) {
+    return;
+  }
+  const z = riverZ(x) + side * (riverHalfWidth(x) - 0.12);
+  // Where an arm leaves the river its water lies higher, and would come over the side.
+  if (farFromStreams(x, z) > half) {
     markBoat(name, kind, x, z, size, Math.PI / 2 + roadTurn(x));
   }
 }
@@ -212,6 +216,8 @@ const FOUR_PLANTS = [
   [0.13, 0.13],
 ];
 
+const ROAD_HALF = 1; // of the piece of road that runs past a farm
+
 function markFarms(land) {
   for (const field in land.farms) {
     const { age, idle } = land.farms[field];
@@ -220,8 +226,16 @@ function markFarms(land) {
       if (spot && !townStandsOn(spot.x, spot.z) && !cityCovers(spot.x, spot.z, 0.06)) {
         markFarm(field + index + ".", spot, seasons, idle[index], Boolean(plotOf(field, index)));
         if (idle[index] < 6 && spot.row <= 0) {
-          const roadZ = riverZ(spot.x) + spot.side * (fieldEdge(spot.x) + 1.02);
-          mark("road" + field + index, "road", spot.x, roadZ, 1, roadTurn(spot.x));
+          const zAt = (x) => riverZ(x) + spot.side * (fieldEdge(x) + 1.02);
+          const x = dryStretch(
+            spot.x,
+            zAt,
+            ROAD_HALF,
+            (atX, atZ) => isLand(atX, atZ) && !canalRuns(atX, atZ),
+          );
+          if (x !== null) {
+            mark("road" + field + index, "road", x, zAt(x), 1, roadTurn(x));
+          }
         }
       }
     });
@@ -422,7 +436,11 @@ function markCamps() {
         chance * 0.3;
       const row = Math.floor(i / (city.held ? 6 : far ? 5 : 3));
       const z =
-        model.z + side * ((far ? 5.6 : city.held ? (built ? 3.9 : 2.5) : 1.1) + row * 0.85 + chance * 0.25);
+        model.z +
+        side *
+          ((far ? (march().siege ? (built ? 4.6 : 3.2) : 5.6) : city.held ? (built ? 3.9 : 2.5) : 1.1) +
+            row * 0.85 +
+            chance * 0.25);
       mark("camp" + index + "." + i, "woolTent", x, z, 0.95 + chance * 0.3, chance * 6);
       if (!guests && i % 3 === 0) {
         mark("campSpears" + index + "." + i, "spears", x + 0.5, z + 0.1, 0.9, chance * 6);

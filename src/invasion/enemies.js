@@ -1,4 +1,5 @@
 // Who marches on Egypt, and why. The state of a march is kept in state.invasion, explained in docs/STATE.md.
+import { isWalled } from "../guilds/city-walls.js";
 import { companiesAt, THEBES } from "../army/companies.js";
 import { spyWeighs } from "../army/spy.js";
 import { comparedInWords, sizeInWords } from "../army/words.js";
@@ -184,9 +185,11 @@ export const defenders = () => [...new Set([...companiesAt(march().city), ...com
 export function ourStrength() {
   const { plan, opened, brave } = march();
   const wall = plan === "walls" || plan === "shelter";
+  const high = wall && !opened && isWalled(march().city);
   return clamp(
     armyStrength(undefined, defenders()) +
-      (wall && !opened && (plan === "shelter" || withThePeople()) ? 1 : 0) +
+      (wall && !opened && (high || plan === "shelter" || withThePeople()) ? 1 : 0) +
+      (high ? 1 : 0) +
       (brave ? 1 : 0) -
       (opened ? 1 : 0) -
       (march().hidden ? 1 : 0),

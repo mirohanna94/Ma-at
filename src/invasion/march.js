@@ -65,7 +65,7 @@ export function invasionPassesSeason() {
 
 // Once a month, while they are on the way. Returns whether somebody has spoken.
 export function invasionPassesMonth() {
-  if (!marching() || state.turn >= march().at || marchWaits()) {
+  if (!marching() || march().siege || state.turn >= march().at || marchWaits()) {
     return false;
   }
   const { envoy, look, brother, hidden, quiet, warnedAgain, rumour, child } = march();

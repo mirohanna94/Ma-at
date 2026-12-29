@@ -12,6 +12,10 @@ export const ACACIA_NOTES = {
   valley:
     "People who came in from the desert near {city} say that young trees have come up in a dry valley, where there were only stones.",
   valleyShort: "Trees have come up in a dry valley",
+  newWood:
+    "{city} has planted the first trees of a new wood, in a dry valley near {near} where nothing grew before. They’ll need about six years.",
+  newWoodShort: "The first trees of a new wood",
+  newWoodFull: "The new wood near {near} has as many trees as the valley can feed.",
   hotter: "The furnaces of {city} burned {acacia} acacia, and more metal came out of them.",
 };
 
@@ -45,6 +49,16 @@ export const ACACIA_SHOP = {
     few: ["Cut a few", "A little wood every season, for ever, and the wood still spreads"],
     plant: ["Only plant", "No wood now. A grove that can be cut in six years"],
   },
+  newWoods: "Should they plant new woods as well?",
+  newWoodsHere: "New woods",
+  noTime: "No wood this season, because the young trees take up all of their time",
+  grow: {
+    no: ["No, only work the woods we have", "They have all of their time for it"],
+    yes: ["Yes, in the dry valleys", "They bring in half as much wood. The trees can be cut in six years"],
+  },
+  newWood: "+{trees} trees a season in a new wood near {near}, which has {count} so far",
+  itself: "The guild plants new woods beside its other work, and it costs you nothing",
+  noGround: "Trees are growing in every valley that can feed them, so there’s no room for another new wood",
   furnaces: "What do the furnaces burn?",
   fires: {
     no: ["Reeds and dung", "It costs you nothing"],

@@ -3,7 +3,9 @@ import { BufferGeometry, Color, Group, IcosahedronGeometry, SphereGeometry } fro
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { smokePuff } from "./round-shapes.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
+import { buildInRows } from "./being-built.js";
 import { breakDown } from "./breaking.js";
+import { highWallShape } from "./high-wall.js";
 import { BROKEN_LOOKS, brokenStoneLook, godShapes, goldenLook, tornGod } from "./gods.js";
 import { STREET_LEVEL } from "./great-city.js";
 import { SANDSTONE } from "./palette.js";
@@ -50,7 +52,8 @@ export function animateCities(seconds, time) {
       // People put up their walls while you watch, and not between two seasons.
       const mending = model.wreck > wrecked && raidWrecks(index) === undefined;
       const rises = landHasTurned(model.x) ? seconds * 0.12 : 0;
-      wreckCity(model, index, mending ? Math.max(wrecked, model.wreck - rises) : wrecked);
+      breakPart(model, index, mending ? Math.max(wrecked, model.wreck - rises) : wrecked);
+      showHighWall(model, index, city.at ? city.highWall : null); // great-wall.js has those of the others
       if (model.rise) {
         model.rise = Math.min(0, lerp(model.rise, 0.08, seconds * 1.3));
         model.o.position.y = 0.04 + model.rise;
@@ -125,7 +128,27 @@ const WRECKED = {
 };
 const FALLS_IN = 0.16;
 
-function wreckCity(model, index, share) {
+// The builders' high wall goes up over the old one, in the same place. `broken` is how high it was when it was dug through.
+function showHighWall(model, index, wall) {
+  if (!wall) {
+    if (model.high) {
+      model.high.walls.visible = false;
+    }
+    return;
+  }
+  model.high ??= {
+    walls: addMesh(highWallShape(CITY_SPOTS[index].id), builtMaterial, 0, 0, 0, 0, model.o),
+  };
+  const { walls } = model.high;
+  const goal = wall.broken || wall.done;
+  walls.visible = goal > 0;
+  model.high.work ??= buildInRows(walls, { rows: 16, brick: 0.12 });
+  model.high.work.set(goal);
+  breakPart(model.high, index + 20, wall.broken ? (raidWrecks(index) ?? 1) : 0);
+}
+
+// Something that can come down: `walls` is the mesh. Both the city and its high wall are one.
+function breakPart(model, index, share) {
   if ((model.wreck ?? 0) === share) {
     return;
   }

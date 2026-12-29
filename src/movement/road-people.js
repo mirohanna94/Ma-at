@@ -10,7 +10,7 @@ import { leadsToWork } from "../mines/mine-roads.js";
 import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
 import { workAt } from "./river-clock.js";
-import { wayIsCut } from "./canal-woods.js";
+import { animateFelledTrees, wayIsCut } from "./canal-woods.js";
 import { sphinxesAreMade } from "./sphinx-carvers.js";
 import {
   drawAtWork,
@@ -35,6 +35,7 @@ function peopleOnRoads(time) {
   if (road && (nextShare(road) || globalThis.maatTrying?.watching)) {
     builders(road, time);
   }
+  animateFelledTrees(time);
   for (const one of allRoads()) {
     const kind = kindOf(one);
     if (one.going) {

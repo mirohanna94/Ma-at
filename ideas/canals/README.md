@@ -56,3 +56,9 @@ counted twice.
 ## Not done
 
 - Boats on the canals, and people drawing water from them.
+
+## Trees that fall (2026-12-29)
+
+Yousef: "chop the tree down. drag it away and chop it up". Trees in the way of a canal are chopped with axes, fall, are dragged to a
+yard beside the canal, lose their branches and are sawn into logs, which are carried off. In a copy, not live.
+Code: `src/movement/canal-woods.js`, with `src/movement/tree-felling.js` from the guilds branch.

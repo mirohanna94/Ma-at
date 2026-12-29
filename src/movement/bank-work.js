@@ -102,7 +102,7 @@ export function bankWork(shop, along, whose = null) {
   return {
     places() {
       const crews = whose ? whose() : crewsOf(shop);
-      const key = [state.turn, state.reign, ...crews.map((crew) => crew.id)].join();
+      const key = [state.turn, state.reign, ...crews.map((crew) => crew.id + "@" + crew.city)].join();
       if (key !== known) {
         known = key;
         const before = ours.list;
