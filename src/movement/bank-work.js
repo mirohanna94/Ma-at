@@ -119,7 +119,12 @@ export function bankWork(shop, along, whose = null) {
   };
 }
 
+// Where wild animals have come into the fields, the ordinary work on that piece of the bank makes way for the people who run.
+let attacked = null; // { x, side, long }
+export const clearBank = (piece) => (attacked = piece);
+
 export const bankWorkStandsOn = (x, side) =>
+  (attacked && attacked.side === side && Math.abs(attacked.x - x) < attacked.long) ||
   taken().some((place) => place.side === side && Math.abs(place.x - x) < HALF_WIDTH + 1.2);
 
 // ---- Drawing at a place: `along` the river, and `away` from it ----

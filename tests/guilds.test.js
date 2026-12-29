@@ -307,7 +307,7 @@ test("everybody can be heard to the end, and nothing that was written is never s
   const borderText = await import("../src/guilds/border-text.js");
   const spreadingText = await import("../src/guilds/spreading-text.js");
   const keepersText = await import("../src/guilds/keepers-text.js");
-  for (let game = 0; game < 300; game++) {
+  for (let game = 0; game < 400; game++) {
     start();
     now().guilds.list = [];
     cityCrews().forEach((crew) => delete crew.guild);

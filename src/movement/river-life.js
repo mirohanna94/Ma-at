@@ -1,10 +1,12 @@
 // Everybody who lives along the river and belongs to nobody's plan: what they do in each season, and what it does to
 // the land. The happier people are, the more of them are out. Nothing here changes the numbers of the game.
+import { animateAttacks } from "./animal-attacks.js";
 import { animateAngryCities } from "./angry-city.js";
 import { animateCopperQueues } from "./copper-queue.js";
 import { cityModels } from "../art/city-models.js";
 import { finishThings, startThings } from "../art/river-life-models.js";
 import { march, marching } from "../invasion/enemies.js";
+import { isCircled } from "../rules/animal-attacks.js";
 import { state } from "../rules/state.js";
 import { rowStoneBoats } from "./boats.js";
 import { animateBoatyard } from "./boatyard.js";
@@ -39,13 +41,13 @@ import { animateWaterBeasts } from "./water-beasts.js";
 import { animateWaterBirds } from "./wild-birds.js";
 import { startSteps } from "./wild-steps.js";
 
-// Nobody works beside a city with an enemy camped outside it, or inside it.
+// Nobody works beside a city with an enemy camped outside it, or inside it, or with lions round its walls.
 const DANGER = 7;
 function dangerousPlaces() {
   // Their fires are seen on the hills a season before they come down.
   const camped = marching() && (march().here || march().at - state.turn <= 1) ? march().city : -1;
   return state.cities.flatMap((city, index) =>
-    city.held || index === camped ? [cityModels[index].x ?? CITY_SPOTS[index].x] : [],
+    city.held || index === camped || isCircled(index) ? [cityModels[index].x ?? CITY_SPOTS[index].x] : [],
   );
 }
 
@@ -103,6 +105,7 @@ export function animateRiverLife(seconds, time) {
   animateHerds(time);
   animateTameHerds(time, busy, keptClear);
   animatePets(time);
+  animateAttacks(time);
   animateSky(time);
   finishWild();
   finishFish();

@@ -120,6 +120,10 @@ A child can also have `lean`, as the pharaoh has: how far what they saw has pull
 | `candor`                           | How safe people feel telling the king the truth                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
+`beasts` is about animals that attack people: `bold` 0 to 1 how little they fear people, `last` the turn they last came, `came[kind]`
+1 once somebody has asked for help against that kind, and `now` where they are (`kind`, `place`, `city`, `turn`, `met` 1 when
+soldiers or hunters are driving them off, `alone` 1 when nobody was there to stop them). Missing in older saves.
+
 `hippos` is `"gone"` once the pharaoh has had them driven out of the pool at Thebes. Missing while they’re there.
 
 `written` lists the ids of the stories in the `from-writings` files of `src/text/` that have been told, in any reign. Missing in older saves.

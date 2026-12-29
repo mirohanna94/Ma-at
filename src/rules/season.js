@@ -22,6 +22,7 @@ import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
 import { agendasPassSeason } from "./agendas.js";
+import { animalsPassSeason } from "./animal-attacks.js";
 import { boatsPassSeason } from "./boats.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
@@ -389,6 +390,7 @@ function seasonHappenings() {
   lettersArrive();
   sicknessPasses();
   sicknessSpreads();
+  animalsPassSeason();
   medjayPassSeason();
   copperPassSeason();
   grownChildrenPassSeason();

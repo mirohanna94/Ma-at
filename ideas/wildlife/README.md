@@ -62,6 +62,32 @@ driven out (`state.hippos` is `"gone"`) they go under and don't come back. The p
 It moved one wild tree across the road and took one garden plot and one place on the bank. All farms, ditches, yards and cities keep
 their places and numbers, so saved games are safe.
 
+## Animals that attack people
+
+Yousef (2026-12-29): "Animals can also attack people working in the fields or the mines, even circling around city walls / More
+reason to keep at least a small army during peace time". Built, waiting for a verdict. The rules are in
+`src/rules/animal-attacks.js`, the words in `src/text/animal-attacks.js`, the map in `src/movement/animal-attacks.js`.
+
+- **Where:** crocodiles in the flooded fields, hippos in the young barley, hyenas on the threshing floors, lions at the mines, the
+  quarry and round the walls of a city.
+- **Why soldiers help:** every season without soldiers in Egypt makes the animals bolder. One company keeps its own city safe and the
+  next one a little safer. Men in the barracks and guards at the border help too. An army that is abroad helps nobody.
+- **With soldiers** the animals are driven off, usually without anybody dying. **Without**, ten or twenty die, people there grow
+  unhappy, and the city's leader asks for help: send soldiers, hunt them yourself (you may be hurt), pay hunters, or wait.
+- **What simulated games showed** (`node tools/attacks-over-time.mjs`, twenty years, 60 games each): with nobody, about 10 attacks
+  and 150 dead. With one hundred in the barracks, about 3 attacks and 25 dead. With three hundred, 2 attacks and 5 dead. The first
+  hundred matters most, because the animals stay shy, so a small army is enough.
+- **Sources:** the [Satire of the Trades](https://worldhistory.org/article/1074) is about a washerman and a fisherman beside the
+  crocodiles, and Amenhotep III told of the lions that he had killed on
+  [scarabs](https://www.liverpoolmuseums.org.uk/artifact/lion-hunt-scarab-0). Herdsmen singing against crocodiles is from general
+  knowledge. Lions at mines and round city walls are made up.
+- Claude's picks: all numbers, the four answers and every line.
+
+## Knees
+
+Yousef (2026-12-29), on the ibexes: "The ibex rearing has straight knees, looks vexing", then "Similar logic to all creatures". So
+every leg has a joint that bends as it is lifted, also the heels of birds. Rearing and jumping animals fold their front legs.
+
 ## What is known, and what is a guess
 
 - Hippos lived in the Egyptian Nile until the early nineteenth century
@@ -90,5 +116,5 @@ their places and numbers, so saved games are safe.
 - Not tried on a real phone. On a test machine a frame takes about 0.3 to 1.6 thousandths of a second longer to prepare than before
   there was any wildlife, and draws about a third more triangles.
 - Mongooses and baboons, which were also kept, aren't here.
-- Nobody hunts them, and no choice in the game changes them, apart from the hippos in the pool.
+- The animals that wander on the map are not the ones that attack, and no choice changes them, apart from the hippos in the pool.
 - When Thebes grows to its true size (another branch), birds on that stretch of bank have to make way for its houses.

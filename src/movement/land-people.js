@@ -10,6 +10,7 @@ import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
+import { isCircled } from "../rules/animal-attacks.js";
 import { state } from "../rules/state.js";
 import { reachOfView, view } from "./camera.js";
 import { hairOf, PERSON_SIZE } from "./people.js";
@@ -89,7 +90,15 @@ export function animateTownsfolk(time) {
   state.cities.forEach((city, index) => {
     const { x, z } = cityModels[index];
     // The people of a city that hates the pharaoh are drawn by angry-city.js.
-    if (city.dead || city.held || city.stage === 2 || hatesKing(city) || x === undefined || !inView(x)) {
+    if (
+      city.dead ||
+      city.held ||
+      city.stage === 2 ||
+      hatesKing(city) ||
+      isCircled(index) ||
+      x === undefined ||
+      !inView(x)
+    ) {
       return;
     }
     // On the west bank the gate opens on the fields, which are under water in the flood, or on a side channel.
