@@ -83,6 +83,8 @@ function farthestZoom() {
     : Math.min(260, 74 / ((Math.tan((14 * Math.PI) / 180) * screenWidth) / screenHeight));
 }
 
+const CLOSEST = 6; // from here a person is about a quarter as tall as the screen
+
 function farZoomStart() {
   return isPortrait() ? 62 : 46;
 }
@@ -93,7 +95,7 @@ export function zoomView(factor) {
   }
   const startZoom = viewGoal.d;
   const limit = farthestZoom();
-  viewGoal.d = clamp(viewGoal.d * factor, 13, limit);
+  viewGoal.d = clamp(viewGoal.d * factor, CLOSEST, limit);
   const amount = clamp((viewGoal.d - farZoomStart()) / (limit - farZoomStart()), 0, 1);
   if (viewGoal.d > startZoom && amount > 0) {
     if (!viewBeforeFar) {
