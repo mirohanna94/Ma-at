@@ -67,7 +67,7 @@ import { childrenReadyToLearn, stoneNeeded, townsPassSeason } from "./towns.js";
 import { monthsNextSeason, monthsSpent } from "./time.js";
 import { TURNED, turnedPriestActs, willPlot } from "./turned.js";
 import { caravansReturn } from "./trade.js";
-import { landsPassSeason } from "../lands/nubia-scenes.js";
+import { landsPassSeason } from "../lands/all-lands.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
 import {
   FIELDS,

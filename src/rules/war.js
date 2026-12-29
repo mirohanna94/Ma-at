@@ -1,5 +1,5 @@
 // Raids, marching out, and the army coming home.
-import { nubiaIsTaken } from "../lands/nubia-scenes.js";
+import { landIsTaken, WARS } from "../lands/all-lands.js";
 import { comeBackLater } from "./later.js";
 import { rememberWrong } from "../invasion/enemies.js";
 import { clamp } from "../lib/maths.js";
@@ -52,7 +52,8 @@ export function warCouncil() {
     who: "general",
     mood: "pleased",
     text:
-      "There’s gold in Kush, Pharaoh, and there isn’t a wall around it. With the men that we have in the barracks, I’d call us a " +
+      (WARS[state.conquest]?.council ?? "There’s gold in Kush, Pharaoh, and there isn’t a wall around it.") +
+      " With the men that we have in the barracks, I’d call us a " +
       strength +
       " out of five." +
       commanderOnWeapons() +
@@ -121,7 +122,8 @@ function marchOut(kingLeads, regent) {
   if (kingLeads) {
     spendWholeSeason();
   }
-  note(kingLeads ? "You marched south with the army." : "Yuput marched south with the army.");
+  const way = WARS[state.away.take]?.marched ?? "south";
+  note(kingLeads ? `You marched ${way} with the army.` : `Yuput marched ${way} with the army.`);
   fitWorkers();
 }
 
@@ -245,8 +247,8 @@ export function letterFromHome() {
       mood: kind ? "afraid" : "pleased",
       letter: 1,
       text: kind
-        ? "To my father the pharaoh, in the south. Everything is very well here, and nobody is ill. We had a feast, because everyone looked sad when the army had gone, and more people came to it than I thought would come. If the vizier writes to you about the granary, please read my letter first. Come home soon."
-        : "To my father the pharaoh, in the south. I sat in the chair all day, and I listened to eleven people. I think that nine of them were lying, because they told me how clever I was before they told me what they wanted. I gave them nothing, and I said that you would hear about it. Come home soon.",
+        ? "To my father the pharaoh, with the army. Everything is very well here, and nobody is ill. We had a feast, because everyone looked sad when the army had gone, and more people came to it than I thought would come. If the vizier writes to you about the granary, please read my letter first. Come home soon."
+        : "To my father the pharaoh, with the army. I sat in the chair all day, and I listened to eleven people. I think that nine of them were lying, because they told me how clever I was before they told me what they wanted. I gave them nothing, and I said that you would hear about it. Come home soon.",
       opts: [
         {
           t: "Fold the letter away.",
@@ -285,10 +287,12 @@ export function battleOfKush() {
     foe: clamp(away.foe + (away.take ? 1 : 0), 1, 5),
     see: away.see,
     self: king,
-    place: "Kush",
+    place: WARS[away.take]?.place ?? "Kush",
     text: king
-      ? "That’s their camp, Pharaoh, on the other side of the wadi. They’ve seen us, and they’ve put their fires out, so I don’t think that they mean to wait until morning."
-      : "A runner has come from Kush, Pharaoh. The two armies have met at the wadi, and Yuput has sent him to ask what you want done.",
+      ? (WARS[away.take]?.meet ??
+        "That’s their camp, Pharaoh, on the other side of the wadi. They’ve seen us, and they’ve put their fires out, so I don’t think that they mean to wait until morning.")
+      : (WARS[away.take]?.runner ??
+        "A runner has come from Kush, Pharaoh. The two armies have met at the wadi, and Yuput has sent him to ask what you want done."),
     done: (won) => armyReturns(away, won),
   });
 }
@@ -306,6 +310,7 @@ function whyWeLost(army) {
 
 function armyReturns(army, won) {
   const king = army.king;
+  const from = WARS[army.take]?.place ?? "Kush";
   state.away = null;
   state.foeAt = -9;
   crewsOf(MARCHING).forEach((crew) => (crew.place = "barracks"));
@@ -322,9 +327,9 @@ function armyReturns(army, won) {
   if (won) {
     state.gold += 8;
     cheerEveryone(3);
-    note("The army came home from Kush with gold, and without " + dead + " men.", "good");
+    note("The army came home from " + from + " with gold, and without " + dead + " men.", "good");
     oathProgress("war");
-    rememberWrong("kush", { led: king ? 1 : 0 });
+    rememberWrong(WARS[army.take]?.foe ?? "kush", { led: king ? 1 : 0 });
     if (king) {
       shiftLoyalty("army", 14);
       state.king.nick = state.king.nick || "who came out of the rocks";
@@ -335,7 +340,7 @@ function armyReturns(army, won) {
       state.glory = 1;
     }
     if (army.take) {
-      nubiaIsTaken();
+      landIsTaken(army.take);
     }
     queueScene({
       who: "general",
@@ -371,7 +376,7 @@ function armyReturns(army, won) {
     });
   } else {
     shiftLoyalty("army", -12);
-    note("The army came home from Kush without the gold, and without " + dead + " men.", "bad");
+    note("The army came home from " + from + " without the gold, and without " + dead + " men.", "bad");
     if (king) {
       state.king.left -= 2;
       state.king.hurt = 1;
