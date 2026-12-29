@@ -12,16 +12,24 @@ import { keepFace } from "./hear-later.js";
 import { CITY_STORIES as FIRST_IN_CITIES } from "../text/city-stories-from-writings.js";
 import { STORIES as FIRST } from "../text/from-writings.js";
 import { MORE_CITY_STORIES } from "../text/more-city-stories-from-writings.js";
+import { LAST_TRIAL_STORIES } from "../text/last-trials-from-writings.js";
 import { MORE_TRIAL_STORIES } from "../text/more-trials-from-writings.js";
 import { TRIAL_STORIES as FIRST_TRIALS } from "../text/trials-from-writings.js";
 
 const CITY_STORIES = { ...FIRST_IN_CITIES, ...MORE_CITY_STORIES };
-const TRIAL_STORIES = { ...FIRST_TRIALS, ...MORE_TRIAL_STORIES };
+const TRIAL_STORIES = { ...FIRST_TRIALS, ...MORE_TRIAL_STORIES, ...LAST_TRIAL_STORIES };
 export const STORIES = { ...FIRST, ...TRIAL_STORIES, ...CITY_STORIES };
 
 const MONTHS_UNTIL_HEARD = [3, 7];
 const ON_THE_RIVER = 0.35; // how often a trip home has a story in it
 const IN_THE_CITY = 0.5; // how often a stay has one
+
+const ONLY_ONE = {
+  t: "Only one of you is to blame.",
+  text: "Which of them, Pharaoh? If you’ve made up your mind, then I’ll tell the others that nothing will happen to them.",
+  back: "Wait. I’m not sure yet.",
+  wait: "Then I’ll put the pen down again, Pharaoh. They’re all still here.",
+};
 
 export const canTell = (id) => !state.written?.includes(id);
 
@@ -70,7 +78,7 @@ const line = (part, story, opts) => {
 
 export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
   (state.written ??= []).push(id);
-  const { cast, asks, decide, leave, named: talkedAbout = {}, ...opening } = STORIES[id];
+  const { cast, asks, decide, blame, leave, named: talkedAbout = {}, ...opening } = STORIES[id];
   const story = { id, truth, city, people: {}, names: {} };
   for (const who in talkedAbout) {
     story.names[who] = stranger("", talkedAbout[who]).n;
@@ -83,6 +91,38 @@ export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
 
   // Asking never ends it. What can be decided is always there, under what is left to ask.
   // A question marked `then` only comes up once another has been asked.
+  const deciding = (choice) => ({
+    t: named(choice.t, story),
+    ...withCost(choice.cost),
+    f: () => {
+      pay(choice.cost);
+      doDeed(...choice.deed);
+      comeBackLater("from-writings", MONTHS_UNTIL_HEARD, {
+        ...story,
+        part: choice.later,
+        face: { ...guestPerson(story.people.c) },
+        guest: story.people.a,
+        otherGuest: story.people.b,
+      });
+      return line(choice, story);
+    },
+  });
+  // Punishing one of them and nobody else. It comes up once something has been asked, so that there's room on a phone.
+  const blaming = (left) => ({
+    t: ONLY_ONE.t,
+    f: () => ({
+      who: "scribe",
+      mood: "calm",
+      text: ONLY_ONE.text,
+      opts: [
+        ...blame.map(deciding),
+        {
+          t: ONLY_ONE.back,
+          f: () => ({ ...line(opening, story, choices(left)), text: ONLY_ONE.wait, who: "scribe" }),
+        },
+      ],
+    }),
+  });
   const choices = (left) => [
     ...left
       .filter((ask) => !ask.then || left.length < asks.length)
@@ -91,22 +131,8 @@ export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
         ...withCost(ask.cost),
         f: () => line(ask, story, choices(left.filter((other) => other !== ask))),
       })),
-    ...decide.map((choice) => ({
-      t: named(choice.t, story),
-      ...withCost(choice.cost),
-      f: () => {
-        pay(choice.cost);
-        doDeed(...choice.deed);
-        comeBackLater("from-writings", MONTHS_UNTIL_HEARD, {
-          ...story,
-          part: choice.later,
-          face: { ...guestPerson(story.people.c) },
-          guest: story.people.a,
-          otherGuest: story.people.b,
-        });
-        return line(choice, story);
-      },
-    })),
+    ...decide.map(deciding),
+    ...(blame && left.length < asks.length ? [blaming(left)] : []),
     ...(leave ? [{ t: leave, f: () => null }] : []),
   ];
   return line(opening, story, choices(asks));

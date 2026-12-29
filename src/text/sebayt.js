@@ -1385,4 +1385,105 @@ export const PAGES = [
       },
     ],
   },
+  {
+    id: "heard-in-secret",
+    part: "people",
+    t: "Heard in secret",
+    opens: /because this is about somebody in your own house/i,
+    real: "Around 2300 BC an official called Weni wrote in his tomb that there’d been a charge against a queen. The pharaoh had him hear it alone, with one other judge. No vizier was told. He wrote it down himself. He was very proud of having been trusted, and he never says what she’d done.",
+    made: "The cousin, the girl with the comb, and all of the letters.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 310",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "punished-for-ever",
+    part: "people",
+    t: "From son to son, for ever",
+    opens: /anybody who asks for mercy for him will be punished/i,
+    real: "Around 1600 BC a man called Teti, son of Minhotep, was put out of the temple at Coptos, because he’d sheltered an enemy there. The pharaoh’s order was carved on the gate. He lost his post and his food, from son to son. If any ruler ever forgave him, that ruler wouldn’t be crowned, and any official who asked for him would lose his land.",
+    made: "His daughter, and why he did it. The order doesn’t say.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 777 to 780",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "head-of-a-goose",
+    part: "book",
+    t: "The head of a goose",
+    opens: /what he did with the goose/i,
+    real: "It’s from an old story about the pharaoh Khufu. An old man called Djedi could join a cut-off head back on. The pharaoh wanted to see it done with a prisoner. Djedi told him that it wasn’t allowed to do that to people, so they brought him a goose. It stood up and cackled.",
+    made: "The nobleman, the cloak, and who the prisoner was.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 41 to 43",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "loud-hippos",
+    part: "book",
+    t: "The hippos were too loud",
+    opens: /the hippos in your pool/i,
+    real: "In an old story, a ruler in the north sent a message to Thebes to say that the hippos there kept him awake at night. They were hundreds of kilometres away. The ruler of Thebes was silent for a long time, because he didn’t know what to answer. The end of the story is lost. In real life the two sides did go to war.",
+    made: "Byblos, the messenger, and the three reasons for it.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 165 and after",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "the-lent-god",
+    part: "gods",
+    t: "The god who was lent",
+    opens: /So we lent him Khonsu/i,
+    real: "A stone from about 350 BC says that a pharaoh once lent a statue of Khonsu to a foreign ruler, whose daughter was ill. She got well. The ruler kept the god for three years and nine months. Then he dreamed that it flew away to Egypt as a golden falcon, and he sent it home with many gifts.",
+    guess:
+      "The stone pretends to be about a thousand years older than it is. Priests of Khonsu probably made it to show how strong their god was.",
+    made: "Tyre, the figs, and what had happened to the statue.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 3, 429 to 447",
+        u: "https://archive.org/details/ancientrecordsof03brea",
+      },
+    ],
+  },
+  {
+    id: "send-me-a-son",
+    part: "people",
+    t: "Send me one of your sons",
+    opens: /I won’t marry one of my own servants/i,
+    real: "Around 1325 BC a pharaoh’s widow wrote to the ruler of the Hittites. She said that her husband was dead, that she had no son, and that she’d never marry one of her servants, and she asked him for one of his sons. He thought that it was a trick, and sent somebody to find out. In the end he sent a prince, who died on the way.",
+    guess: "Many people think that she was the widow of Tutankhamun, but nobody is sure.",
+    made: "Here it’s the other way round, and somebody writes to Egypt. The cousin and the merchant are made up.",
+    from: [
+      {
+        t: "Wikipedia, Dakhamunzu",
+        u: "https://en.wikipedia.org/wiki/Dakhamunzu",
+      },
+    ],
+  },
+  {
+    id: "the-gods-let-him-off",
+    part: "gods",
+    t: "The gods who let him off",
+    opens: /The god at the hill let me off/i,
+    real: "Herodotus says that the pharaoh Amasis used to steal when he was young. The people he’d robbed took him to the oracles. Some of the gods said that he’d done it, and some let him off. When he was pharaoh, he gave nothing to the temples of the gods who’d let him off, because they’d been wrong.",
+    made: "The treasurer, the cooking pot, and the old woman.",
+    from: [
+      {
+        t: "Herodotus, 2.174",
+        u: "https://lexundria.com/hdt/2.172-2.174/mcly",
+      },
+    ],
+  },
 ];

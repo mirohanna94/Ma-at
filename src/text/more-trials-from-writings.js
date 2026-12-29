@@ -83,7 +83,63 @@ export const MORE_TRIAL_STORIES = {
         later: "together",
       },
     ],
+    blame: [
+      {
+        t: "{a}, you’ll wrap nobody for a year. Leave him.",
+        who: "a",
+        mood: "hurt",
+        text: {
+          ring: "For a year, Pharaoh? At my age that’s for good. I know what it’s for. You’ve been looking at my hands since I came in, and I’ve been trying to keep them still.",
+          other:
+            "For a year, Pharaoh? I brought you a contract, and I told you what it said. I’ll go. But I’d like somebody to tell me, before I’m dead, what it was that I did.",
+        },
+        deed: ["You punished an old embalmer over a dead man", { justice: 1, mercy: -1 }],
+        later: "oldpays",
+      },
+      {
+        t: "{b}, you took what wasn’t yours. Pay for the burial.",
+        who: "b",
+        mood: "angry",
+        text: "All of it, Pharaoh, the oil and the linen and the tomb? A boy came to my door crying, and I ran. The next time that somebody comes, I’ll ask to see their papers first.",
+        deed: ["You made a young embalmer pay for taking a body too soon", { justice: 1 }],
+        later: "youngpays",
+      },
+    ],
     later: {
+      oldpays: {
+        who: { ring: "a", other: "c" },
+        mood: "hurt",
+        text: {
+          ring: "I’ve brought it to you, Pharaoh. It was in my workshop, in the jar with the salt. I’d told myself that I was keeping it safe for her. She’s got to have it back, and I can’t make myself go to her door. We’ve been friends for forty years.",
+          other:
+            "It’s about the old embalmer, Pharaoh. He hadn’t done anything. I should have said so louder. His whole trade was those contracts, and nobody will renew one with a man whom you’ve punished. He came to the funeral, and he stood at the back with his hands behind him.",
+        },
+        opts: [
+          {
+            only: ["contract", "wish"],
+            t: "I was wrong about him. Tell him to open his door again.",
+            text: "I’ll tell him today, Pharaoh. He’ll say that it’s of no importance, and then he’ll have to go into the other room for a while. I’ll wait for him.",
+            deed: ["You took back a punishment that an old embalmer hadn’t earned", { truth: 3, mercy: 1 }],
+          },
+        ],
+      },
+      youngpays: {
+        who: "c",
+        mood: "hurt",
+        text: {
+          ring: "The young one paid for everything, Pharaoh, and he never complained. Then I met a girl who had my husband’s ring on, and she’d bought it from the old one. So you had the two of them in front of you, and it was the other one. I’d been afraid to say anything.",
+          other:
+            "He’s paid for all of it, Pharaoh, and it’s nearly finished him. Last week a child died in our street, at night, and they ran to his door. He called out from the window and asked them whose family they were. He was crying when he said it. He used to just come.",
+        },
+        opts: [
+          {
+            only: ["ring"],
+            t: "Then the old man will give back every deben to the young one.",
+            text: "And the ring, Pharaoh? I’ve got that already, thank you. I’d like to be there when they settle it. I sat between them for a whole day, on a cart, and I let the wrong one hold my hand.",
+            deed: ["You found out which embalmer was the thief, and put it right", { justice: 3, truth: 1 }],
+          },
+        ],
+      },
       old: {
         who: { ring: "c", other: "a" },
         mood: { contract: "calm", other: "hurt" },
@@ -207,7 +263,57 @@ export const MORE_TRIAL_STORIES = {
         later: "poor",
       },
     ],
+    blame: [
+      {
+        t: "{b}, you hid it. You’ll pay for three years on that strip.",
+        who: "b",
+        mood: "angry",
+        text: "Three years, Pharaoh, for a piece of mud that arrived in the spring? I see. He complains and I pay. I should have come here first. I’ll remember that.",
+        deed: ["You punished a farmer for hiding how much her field had grown", { justice: 2 }],
+        later: "shepays",
+      },
+      {
+        t: "{a}, you haven’t told me everything. You’ll go on paying.",
+        who: "a",
+        mood: "hurt",
+        text: {
+          both: "No, Pharaoh, I haven’t. I thought that I could get her into trouble and keep my own feet dry. I’ll pay it. It’s the most expensive goat that I’ve ever had.",
+          other:
+            "On land that’s at the bottom of the river, Pharaoh? I came here because I thought that somebody would measure it. I’ll pay. I don’t know what it is that you think I’ve hidden.",
+        },
+        deed: ["You made a farmer go on paying for land that he’d lost", { justice: -1, bread: -1 }],
+        later: "hepays",
+      },
+    ],
     later: {
+      shepays: {
+        who: { ditch: "b", other: "a" },
+        mood: "calm",
+        text: {
+          river:
+            "She’s paid it, Pharaoh, and she won’t speak to me. Then the river took the strip away from her in the last flood. So she’s paying for three years, and she’s had it for one summer. I’ve started leaving a basket on her side. I didn’t come out of this as well as I thought.",
+          ditch:
+            "I’ve paid it, Pharaoh, and I’ve pulled out the stakes as well. You never found out about those, or perhaps you did. I turned the water onto his field myself. When you said three years, I thought that you’d let me off lightly.",
+          both: "She paid, Pharaoh, and she never told anybody that I’d been in it too. She could have. I waited all summer for somebody to come and get me. In the end I took her half of the money. She counted it, and she said that it was short by one goat.",
+        },
+      },
+      hepays: {
+        who: "c",
+        mood: "hurt",
+        text: {
+          both: "He’s paid all of it, Pharaoh, and he’s told me why. They’d planned to hide the strip between them. So I went and asked her, and she gave me her half to bring to you. I’ve learned to look at the lunch when somebody gives me lunch.",
+          other:
+            "He couldn’t pay it, Pharaoh. He’s sold the field, what was left of it, and she’s bought it. I measured it for them. I kept thinking that I should say something to somebody, and then I thought, well, it’s you that I’d have to say it to.",
+        },
+        opts: [
+          {
+            only: ["river", "ditch"],
+            t: "He’ll have his field back, and what I took from him.",
+            text: "I can do that today, Pharaoh. I’ve kept the old measurements. I’ll need somebody to come with me when I tell her, though. She’s already put a fence up.",
+            deed: ["You gave a farmer back the field that you’d cost him", { truth: 2, justice: 2 }],
+          },
+        ],
+      },
       measured: {
         who: { ditch: "a", other: "b" },
         mood: { ditch: "angry", other: "calm" },
@@ -337,7 +443,66 @@ export const MORE_TRIAL_STORIES = {
         later: "again",
       },
     ],
+    blame: [
+      {
+        t: "{a}, you knew better. You’ll judge nobody from today.",
+        who: "a",
+        mood: "hurt",
+        text: "Yes, Pharaoh. Here’s the seal. I’ve carried it for nineteen years, and it’s left a dent in me. I’d ask you to look at who comes after me very closely, and at who’s pleased about it.",
+        deed: ["You took the seal from a judge who’d wronged his own brother", { justice: 2, mercy: -1 }],
+        later: "sealgone",
+      },
+      {
+        t: "{c}, you took a house that you knew wasn’t yours.",
+        who: "c",
+        mood: "afraid",
+        text: {
+          threat:
+            "It was my husband, Pharaoh. I only came here to say thank you. You can have the house. Please don’t send me home to tell him, not by myself.",
+          other:
+            "I didn’t, Pharaoh. The judge said that it was mine, and he had the seal in his hand. What was I supposed to do, tell him that he’d got it wrong? I’ll go. I’d only just painted the door.",
+        },
+        deed: ["You punished the woman who’d been given somebody else’s house", { justice: 1, mercy: -1 }],
+        later: "shepaid",
+      },
+    ],
     later: {
+      sealgone: {
+        who: "b",
+        mood: { pride: "calm", other: "hurt" },
+        text: {
+          pride:
+            "I’ve got my house, Pharaoh, and I’ve got my brother in it. He had nowhere to go without the judge’s rooms. He gets up in the morning and puts on his good belt, and then he remembers. Yesterday two children asked him whose ball it was. He heard both sides. I hadn’t seen him so happy for years.",
+          threat:
+            "He’d been threatened, Pharaoh. He’s told me now. A man had been counting how many steps his girls take to the well. When you took the seal away, that man sent him a goose. The new judge has had one as well, and he’s eaten it.",
+          sure: "I’ve found out that he was right, Pharaoh. The house was never mine. Our father had sold it. My brother lost his seal rather than say that out loud, and I stood here and helped you to take it. I’ve been to his door every day. He says that he likes the rest.",
+        },
+        opts: [
+          {
+            only: ["threat"],
+            t: "Give me that man’s name. Your brother will have his seal again.",
+            text: "I’ve got it here, Pharaoh. My brother wrote it down, and I carried it, so that nobody would see him come. We used to do it that way with Father’s wine jar. I’ll tell him to get his belt out.",
+            deed: ["You gave a threatened judge back his seal", { justice: 3, truth: 1 }],
+          },
+          {
+            only: ["sure"],
+            t: "Then I was wrong. The seal is his, if he’ll take it.",
+            text: "He’ll ask if you’re sure, Pharaoh, and then he’ll ask if I am. I’ll carry it to him myself. I’ll tell him in front of the whole street why he lost it. That’s the part that I owe him.",
+            deed: ["You admitted that you’d been wrong about a judge", { truth: 3, kin: 1 }],
+          },
+        ],
+      },
+      shepaid: {
+        who: { threat: "c", other: "a" },
+        mood: "hurt",
+        text: {
+          pride:
+            "I let you punish her, Pharaoh, and I said nothing. She’d never asked for that house. I gave it to her, because people were watching me. I’ve paid for the damage myself. I still sit in the chair, and I hear every case twice now, and I look at the wall while I do it.",
+          threat:
+            "I didn’t go home, Pharaoh. I went to the temple, and I slept there, and I told the judge my husband’s name. It was he who’d frightened him. They’ve got him now. I’ve been given a room with a window on the river. I only wish that you’d asked me one more question, on that day.",
+          sure: "She’d done nothing wrong, Pharaoh. It was her mother’s house, and I had the paper, and I didn’t speak up, because of my brother. So you put her out in the street for a thing that my father did. I’m reading the paper out at the gate tomorrow. I’d like you to know about it before I do.",
+        },
+      },
       back: {
         who: { threat: "a", sure: "c", pride: "b" },
         mood: { pride: "calm", other: "hurt" },
@@ -495,7 +660,97 @@ export const MORE_TRIAL_STORIES = {
         later: "shoes",
       },
     ],
+    blame: [
+      {
+        t: "{b}, it was your company. You alone will answer for it.",
+        who: "b",
+        mood: { ordered: "afraid", other: "hurt" },
+        text: {
+          ordered:
+            "Only me, Pharaoh? And the men who did it are to go free? Yes, I see. They were told to. I’d hoped that you wouldn’t get as far as asking who’d told them.",
+          other:
+            "I didn’t know, Pharaoh, and I’m not saying it to get out of it. They’re my men, and I had the thing on my feet. If somebody’s got to stand up for it, then it ought to be me. {c}, be quiet. I said that I’d do it.",
+        },
+        deed: [
+          "You punished the officer for his soldiers’ theft, and nobody else",
+          { justice: 2, soldiers: -1 },
+        ],
+        later: "onlyofficer",
+      },
+      {
+        t: "{c}, you took them. You’ll be beaten, and then work for him.",
+        who: "c",
+        mood: "afraid",
+        text: {
+          ordered:
+            "Yes, Pharaoh. I did take them. I’d just like to say, no, it doesn’t matter. He’s looking at me. I’ll go with the old man. I know the way.",
+          bought:
+            "Yes, Pharaoh. It was us, and I chose the animals. I thought that the officer was going to get it instead, because of his sandals, and I didn’t know how I was going to stand there. I’d rather have it like this.",
+          cold: "Yes, Pharaoh. Could I give my sandals to somebody first? They’re good ones, and there’s a man in my tent who’s got none. I know that they aren’t really mine to give.",
+        },
+        deed: ["You punished the soldier who’d taken the cattle, and nobody else", { justice: 2, mercy: -1 }],
+        later: "onlysoldier",
+      },
+    ],
     later: {
+      onlyofficer: {
+        who: "c",
+        mood: { ordered: "calm", other: "hurt" },
+        text: {
+          ordered:
+            "We’ve got a new officer, Pharaoh, and he asks us things. On the first day he asked us if there was anything that we’d been told to do that we were ashamed of. Nobody spoke for a long time. Then we all did. We’re at the old man’s place on our free days, building him a shed.",
+          bought:
+            "He never told you that it was us, Pharaoh. There were five of us, and we did it for beer, and he took it all on himself, and he’s lost his company. I can’t look at the others. I thought that I’d wait until somebody asked me, and nobody has, so I’ve come here by myself.",
+          cold: "It was for our feet, Pharaoh. He’d written to you five times for sandals. The new officer hasn’t written at all, and he says that the last one was soft. We think about him on the wall at night. Somebody’s cut his name in the stone where he used to stand.",
+        },
+        opts: [
+          {
+            only: ["bought"],
+            t: "Then he’ll have his company back, and you five will pay.",
+            text: "Yes, Pharaoh. I’ll go and get the other four. They’re outside. We’d agreed that if I didn’t come out again, then they’d come in. I’d like to be the one who tells him.",
+            deed: ["You put right a punishment that had fallen on the wrong man", { justice: 3, truth: 1 }],
+          },
+          {
+            only: ["cold"],
+            t: "Bring him back. And every one of you will have sandals.",
+            cost: { gold: 1 },
+            text: "Him and the sandals, Pharaoh? I’ll tell them the part about him first. I think that they’ll shout louder for that. No, I’m not sure. It’s very cold up there.",
+            deed: ["You brought back an officer whose men had been left barefoot", { soldiers: 3, truth: 1 }],
+          },
+        ],
+      },
+      onlysoldier: {
+        who: { bought: "c", other: "a" },
+        mood: { bought: "calm", other: "hurt" },
+        text: {
+          ordered:
+            "He works hard, that boy, Pharaoh, and he doesn’t say much. I had to get it out of him. He’d been told to do it, forty hides or no bread, by the one with my white cow on his feet. I asked him why he hadn’t told you. He said that he’d tried to, and that he’d lost his nerve.",
+          bought:
+            "I’m still at the old man’s, Pharaoh. My time was up at the new moon, and I didn’t go. I’ve got the other four to come on their free days, too, because it was all of us. He’s let me name a calf. I’m learning the marks. I didn’t know that you could be this tired and sleep so well.",
+          cold: "He told me about the wall in winter, Pharaoh, and the two men’s toes. He’d taken my cattle for their feet, and he’d left me his own bread. I’d wanted somebody to be punished, and it was him that I got. I’ve been up there with some straw. That officer of theirs showed me his letters to you.",
+        },
+        opts: [
+          {
+            only: ["ordered"],
+            t: "Then it’s the officer’s turn. Send the boy to me.",
+            text: "He’s behind the door, Pharaoh. He’s holding my hat. Don’t shout, or he’ll say that it was all his own idea. He’s a good boy, and he’s very bad at being asked things.",
+            deed: [
+              "You found the officer who’d let a young soldier take his punishment",
+              { justice: 3, soldiers: 1 },
+            ],
+          },
+          {
+            only: ["cold"],
+            t: "I’ll read those letters. And they’ll have sandals.",
+            cost: { gold: 1 },
+            text: "Then I’ll tell them, Pharaoh. I’ll keep the boy for a bit longer, if he’ll stay. He says that he’d like to go back to his friends. But he keeps on finding something else here that needs mending.",
+            deed: [
+              "You sent sandals to soldiers who’d been stealing to keep their feet warm",
+              { soldiers: 3, mercy: 1 },
+            ],
+          },
+        ],
+      },
       pays: {
         who: { ordered: "c", bought: "a", cold: "b" },
         mood: { bought: "calm", other: "hurt" },
@@ -663,7 +918,78 @@ export const MORE_TRIAL_STORIES = {
         later: "chair",
       },
     ],
+    blame: [
+      {
+        t: "{b}, you left him hungry on my step. You’ll sit there now.",
+        who: "b",
+        mood: "hurt",
+        text: {
+          hiding:
+            "On the step, Pharaoh? For nine days? Yes. And if you’re sending somebody to my house, then I’ll save them some time. Look behind the second wall.",
+          other:
+            "On the step, Pharaoh? Then I’ll need a mat, because of my back. No. He didn’t have one. I’ll do it as he did it.",
+        },
+        deed: ["You made a judge sit on the step where he’d kept a man waiting", { justice: 3 }],
+        later: "step",
+      },
+      {
+        t: "{c}, you wrote it down and told nobody. Put down your pen.",
+        who: "c",
+        mood: "hurt",
+        text: {
+          scribe:
+            "Yes, Pharaoh. I’m glad that it’s over. The answer’s here, in my sleeve. It’s got rather creased. He won, seven days ago. I wanted to hear how it would end.",
+          other:
+            "But I was told to, Pharaoh. I’m only a pupil. I don’t decide who gets an answer. No. I could have told him that somebody was reading it. Nobody had said that I couldn’t.",
+        },
+        deed: ["You took the pen away from a young scribe who’d kept quiet", { justice: 1, truth: 1 }],
+        later: "pen",
+      },
+    ],
     later: {
+      step: {
+        who: { scribe: "c", other: "b" },
+        mood: { scribe: "hurt", other: "calm" },
+        text: {
+          listening:
+            "I did my nine days, Pharaoh. On the third one I tried to make a speech, and I hadn’t got one. The man brought me some bread. He’d got his donkeys back, and he could have gone home. He sat down next to me, and he told me that it gets better after the fifth day.",
+          hiding:
+            "I did my nine days, Pharaoh, and they found the donkeys behind the wall, and my steward with them. People asked me what I was doing there, and I told them. I told it so often that I got good at it. The man I’d kept waiting came by, and he listened, and he said that I’d left out the green stick.",
+          scribe:
+            "It was me, Pharaoh. The judge had given his answer on the second day, and I’d hidden it. He sat on that step for nine days, at his age, and he never understood what for. He thinks that he forgot. He’s been apologising to people. I can’t sleep.",
+        },
+        opts: [
+          {
+            only: ["scribe"],
+            t: "You’ll go and tell him yourself, today, and loudly.",
+            text: "He’s deaf, Pharaoh, so I’ll have to shout it. The whole street’s going to hear. Yes, I suppose that that’s what you mean. I’ll go now, before I start to think about how to put it.",
+            deed: ["You made a young scribe own up to an old judge", { truth: 3 }],
+          },
+        ],
+      },
+      pen: {
+        who: { scribe: "a", other: "c" },
+        mood: { hiding: "hurt", other: "calm" },
+        text: {
+          listening:
+            "I sell onions now, Pharaoh, on the corner by the gate. The old judge buys more of them than he can eat. The man got his donkeys back in the end, because somebody had to tell him, once there was nobody there to write. I say his speeches over to myself when it’s quiet. People stop to listen. They think that it’s about the onions.",
+          hiding:
+            "I’ve come without a pen, Pharaoh. I’d written down whose yard the donkeys were in, and I was told to leave it out, and I did. And then I was the one you sent away. The judge is still in his chair, and the man’s still on the step. I’ve got the page here. I kept it.",
+          scribe:
+            "I got my donkeys, Pharaoh, and I was very angry with that girl. But I couldn’t stop thinking about it. She’d listened to me for nine days. My wife’s never managed more than one. I went and found her. She’s writing our letters for us in the village. I’ve given her a pen. I hope that you don’t mind.",
+        },
+        opts: [
+          {
+            only: ["hiding"],
+            t: "Give me the page, and take your pen back.",
+            text: "It’s this one, Pharaoh, and the part about the dung is at the bottom. I’ve never been so happy to have bad handwriting. The judge had looked at it once, and he’d thought that it said “coughed”.",
+            deed: [
+              "You believed a young scribe at last, and found a thief in a judge’s yard",
+              { truth: 3, justice: 2 },
+            ],
+          },
+        ],
+      },
       told: {
         who: "a",
         mood: { hiding: "angry", other: "calm" },
@@ -796,7 +1122,79 @@ export const MORE_TRIAL_STORIES = {
         later: "shared",
       },
     ],
+    blame: [
+      {
+        t: "{a}, you sold what was mine. You’ll never lead a town again.",
+        who: "a",
+        mood: "hurt",
+        text: {
+          bread:
+            "No, Pharaoh. I don’t suppose that I will. I’ll only say that they’re all still alive there, and you can count them, and I’d do it again tomorrow. I’ll get my hat.",
+          other:
+            "No, Pharaoh. I wouldn’t give me one either. My mother kept your letter, you know, the one where you gave it to me. I’ll have to think what to tell her.",
+        },
+        deed: ["You sent away the leader who’d sold his town", { justice: 2 }],
+        later: "sellerout",
+      },
+      {
+        t: "{b}, a town can’t be bought. You’ve lost it, and your gold.",
+        who: "b",
+        mood: "angry",
+        text: "He owes it, and he sells it, and I’m the one who’s punished, Pharaoh? Very well. The stores are full, and here’s the list of what’s in them. I’d keep it away from him, if I were you.",
+        deed: [
+          "You took a town and sixty deben of gold from the woman who’d bought it",
+          { justice: 1, wealth: -3 },
+        ],
+        later: "buyerout",
+      },
+    ],
     later: {
+      sellerout: {
+        who: { bread: "c", other: "b" },
+        mood: { bread: "hurt", other: "calm" },
+        text: {
+          bread:
+            "He’s in my back room, Pharaoh. He hasn’t got a house any more. He’d sold that first, in the bad year, before he borrowed a single deben. None of us knew. We’ve been taking it in turns to feed him, and he keeps on asking if there’s enough. I think you should know what it was that you sent him away for.",
+          dice: "I’ve got the chair, Pharaoh, and he’s got a bucket. He’s cleaning boats. He came to me last month with his whole pay, and he asked me to lock it up and not to give it to him, whatever he said. He came back that same night and shouted at the door. In the morning he thanked me.",
+          wedding:
+            "It’s going well, Pharaoh, and I’m sick of it. Nobody ever tells you how many people want to talk about wells. My cousin’s got a stall at the harbour, and he sells garlands, and there’s always a crowd round it. I sent him to talk to some angry people for me, and they went home singing.",
+        },
+        opts: [
+          {
+            only: ["bread"],
+            t: "He’ll have his house back, and his letter answered at last.",
+            cost: { gold: 1 },
+            text: "He’ll say that we need it more, Pharaoh. I’ll tell him that you’ve counted us. Could you write that? That you’ve counted us, and that we’re all here. He’d put it up on the wall.",
+            deed: ["You thanked a leader who’d sold everything to feed his town", { truth: 2, bread: 2 }],
+          },
+        ],
+      },
+      buyerout: {
+        who: { bread: "a", other: "c" },
+        mood: "hurt",
+        text: {
+          bread:
+            "I’m paying her back, Pharaoh, whatever you told her. It’s a ring here and a ring there. She’d lent me that gold when nobody else would, and it fed four hundred people. You took it off her as if she’d stolen it. She won’t see me. I leave it under her mat, and she’s stopped sending it back.",
+          dice: "She’s gone, Pharaoh, and he’s got the chair, and he’s played the seed grain. All of it, in one night. She’d locked it up, and you gave him the key. I’m eighty. I’ve got a handful of barley in a sock, and I’m the richest woman in the street.",
+          wedding:
+            "The ditch is full of mud, Pharaoh, and we’ve had two feasts. She came back once, at night, with a shovel. I saw her from my window. She’d cleaned as far as the bridge by the time it got light, and then she went away, so that nobody would see her.",
+        },
+        opts: [
+          {
+            only: ["dice"],
+            t: "I’ll send seed today. And she’ll have the key again.",
+            cost: { grain: 2 },
+            text: "Send her the key first, Pharaoh, and then the seed. If you do it in the other order, he’ll have a feeling about it. I’ll put my barley back in with the rest. I’ll keep the sock.",
+            deed: ["You sent seed to a town that you’d left with a gambler", { bread: 3, truth: 1 }],
+          },
+          {
+            only: ["wedding"],
+            t: "Find her. Tell her that the town needs her, and so do I.",
+            text: "She’ll want it in writing, Pharaoh. I’m not joking. She’ll read it twice, and then she’ll ask who’s going to pay for the shovel. I’ll be so glad to hear somebody ask that.",
+            deed: ["You asked a woman whom you’d punished to come back and lead", { truth: 2, justice: 1 }],
+          },
+        ],
+      },
       returned: {
         who: { bread: "b", other: "c" },
         mood: { bread: "calm", other: "hurt" },
