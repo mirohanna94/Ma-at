@@ -4,7 +4,7 @@
 past the Nile from wherever it is, without a cut, to the building that stands for the court. It ends facing a wall that has
 everybody on it, just as in the court menu. Backing out goes back to the view of the Nile.
 
-**Status:** built on a branch, waiting for a verdict. Nothing is live.
+**Status:** in the game since 2026-12-29, after a yes.
 
 ## How it works now
 
