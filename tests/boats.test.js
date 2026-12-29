@@ -72,6 +72,7 @@ test("light things go by felucca first, and one cedar boat holds as much as ten 
 test("with no room on any boat donkeys take a season, and nothing is lost", () => {
   boats.fleet().boats = [];
   feluccas.feluccas().n = 10; // enough to fish from
+  crewFrom(EDFU).metal = { refine: 4 };
   sendCrew(crewFrom(EDFU), "refine");
   dig(6);
   const [load] = metals.loadsOnTheRiver();
