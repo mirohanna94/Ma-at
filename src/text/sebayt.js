@@ -341,6 +341,24 @@ export const PAGES = [
     ],
   },
   {
+    id: "thebes",
+    part: "people",
+    t: "Thebes, street by street",
+    opens:
+      /they’re still holding the chair for you|the priests want to pull down a whole street|most of Thebes lives like this/i,
+    wall: "masons-fresh",
+    real: "The temple of Amun at Karnak had a gate between great towers, a hall of 134 stone columns, a road lined with rams, and a harbour in front for the boat of the god. Egyptian towns were built of mud brick and packed closely together, with flat roofs that people used. Grit from the grindstones got into the bread, and it wore people’s teeth down. Cedar for the largest boats came by sea from Byblos.",
+    guess:
+      "Nobody knows exactly where the houses stood, or how many people lived there. We drew about ten thousand houses. The walls of the temple show gods who really belong on temple walls, but the scenes come from several temples and tombs, and not all of them from Thebes.",
+    made: "The two quarters for guilds, the granary beside the road, the street that the priests want, the baker, the donkey and the girl who draws geese. So is everything that anybody there says to you.",
+    from: [
+      wiki("Karnak"),
+      wiki("Great_Hypostyle_Hall", "Great Hypostyle Hall"),
+      wiki("Ancient_Egyptian_cuisine", "Ancient Egyptian cuisine"),
+      wiki("Byblos"),
+    ],
+  },
+  {
     id: "linen",
     part: "people",
     t: "Linen and the people who wove it",
@@ -418,8 +436,7 @@ export const PAGES = [
     id: "enemies",
     part: "people",
     t: "Armies at the border",
-    opens:
-      /aren’t herding and they aren’t trading|last watchtower on|out of five, and that’s with everybody/i,
+    opens: /aren’t herding and they aren’t trading|last watchtower on|with everybody whom I could bring/i,
     real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones.",
     made: "Every invasion in the game is invented, with its reasons and its battles. So is the custom of hacking the god of a city that has been taken.",
     from: [wiki("Meshwesh")],
@@ -944,7 +961,7 @@ export const PAGES = [
     wall: "smiting-kush-fresh",
     real: "The picture is one of the oldest in Egypt. Narmer holds a man by the hair and lifts a mace on a palette made about 3100 BC, 2,000 years before this game, and Roman emperors were still being carved in the same pose more than 1,000 years after it. By then nobody had fought with a mace for a very long time. It didn’t have to show something that had happened. It said that the pharaoh wins, because that was what a pharaoh was for. The pictures on your stelae were copied in the 1820s from two temples of Ramesses II in Nubia.",
     guess: "It’s often hard to say whether one of these scenes was carved after a real battle.",
-    made: "The carver, the trader, the mother and everybody else who talks about your stela are ours. For Libya, we put together the pharaoh from one side of a doorway and the prisoner from the other side. We left out the writing, because it names Ramesses. So is the commander’s name on it. We’ve found no victory stone that gives a commander the credit.",
+    made: "The carver, the trader, the mother and everybody else who talks about your stela are ours. For Libya, we put together the pharaoh from one side of a doorway and the prisoner from the other side. We left out the writing, because it names Ramesses. The commander’s name is ours too. We’ve found no victory stone that gives a commander the credit.",
     from: [
       {
         t: "Alice Stevenson, Mace, UCLA Encyclopedia of Egyptology",
@@ -956,6 +973,21 @@ export const PAGES = [
       },
       wiki("Narmer_Palette", "Narmer Palette"),
       wiki("Temple_of_Beit_el-Wali", "Temple of Beit el-Wali"),
+    ],
+  },
+  {
+    id: "enemy-stone",
+    part: "people",
+    t: "The pharaoh on the ground",
+    opens: /There’s a stone (beside|at|outside)|put up a stone/,
+    wall: "beaten-by-kush-fresh",
+    real: "About 350 years after this game begins, King Piye of Kush came down the river and took Egypt. He put up a stone in his own temple at Napata, and on it the rulers of Egypt lie on their bellies in front of him, with the royal snake on their foreheads. The pharaoh in our picture is one of them. About fifty years later the Assyrians took Memphis, and their king put up a stone with an Egyptian kneeling on a rope. He may be the pharaoh Taharqa, or his son.",
+    guess:
+      "Egyptians hardly ever carved a battle that they had lost, so we mostly hear about those from the other side.",
+    made: "Finding the stone, the person who sits beside it, and the mother who touches the writing. As far as we know, no Libyan chief ever put up a stone like this. The men who stand over him are traced from Egyptian tomb paintings, and the Libyan was some other foreign ruler until we gave him a feather and a side lock. The colours on the pharaoh are ours too, because the drawing of Piye’s stone has only lines.",
+    from: [
+      wiki("Stele_of_Piye", "Stele of Piye"),
+      wiki("Victory_stele_of_Esarhaddon", "Victory stele of Esarhaddon"),
     ],
   },
   {
@@ -1082,6 +1114,590 @@ export const PAGES = [
       {
         t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927",
         u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "boundary-stones",
+    part: "gods",
+    t: "The stones that nobody could pass",
+    opens: /stones around the god’s ground/i,
+    real: "Around 1740 BC the pharaoh Neferhotep set up stones at the two ends of a part of the graveyard at Abydos. They say that nobody may walk there. Anybody who’s found between them, even a priest, is to be branded, and an official who has a tomb made there is to be reported. Other people had a place of their own to be buried in.",
+    made: "The grandmother, the money, and the night when the stones moved.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 766 to 772",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "frontier-pools",
+    part: "land",
+    t: "Letting the herders in to drink",
+    opens: /two hundred herding people outside/i,
+    real: "In a letter from about 1200 BC, a frontier official reports that he’s let the tribes of the Shasu, who were herders, pass through a fortress to the pools of Pithom. He says that it was done to keep them and their animals alive.",
+    made: "The officer who let the children in before he was told to, the sick goats, and the three strangers.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 3, 638",
+        u: "https://archive.org/details/ancientrecordsof03brea",
+      },
+    ],
+  },
+  {
+    id: "night-of-lamps",
+    part: "gods",
+    t: "The night of lamps",
+    opens: /the night of lamps/i,
+    real: "Herodotus, a Greek who came to Egypt about 450 BC, says that at one feast at Sais everybody burned lamps around their houses all night. They were flat dishes of oil and salt, with the wick floating on top. People who couldn’t come to Sais lit lamps at home, so there were lights all over Egypt.",
+    guess:
+      "We don’t know how old the feast was. Herodotus says that there was a sacred story behind it, and he doesn’t tell it.",
+    made: "The dark house, and everybody who lives in that street.",
+    from: [{ t: "Herodotus 2.62 in English", u: "https://lexundria.com/hdt/2.62/mcly" }],
+  },
+  {
+    id: "scribes-insults",
+    part: "people",
+    t: "The letter full of sums",
+    opens: /insulting each other by letter/i,
+    real: "In a long letter that was copied out in schools, a scribe named Hori makes fun of another scribe. He asks him how many bricks a ramp needs, how many men it takes to move an obelisk, and how much food to give to soldiers who are digging a lake. He clearly doesn’t think that he’ll get the right answers.",
+    made: "The two teachers, and the boy who sweeps the school.",
+    from: [wiki("Papyrus_Anastasi_I", "Papyrus Anastasi I")],
+  },
+  {
+    id: "clay-and-straw",
+    part: "people",
+    t: "Don’t laugh at a blind man",
+    opens: /the blind harpist who walked into the table/i,
+    real: "A book of advice by a man named Amenemope tells you not to laugh at a blind man, tease a dwarf, or make life hard for somebody who’s lame. It says that a person is clay and straw, and the god is the builder. Blind harpists are often shown in tombs, and some of the songs beside them say that nobody can take what they own with them.",
+    made: "The feast, the table, and the people who moved it.",
+    from: [
+      {
+        t: "The Instruction of Amenemope in English",
+        u: "https://crcc.org/wp-content/uploads/2024/01/The-Instruction-of-Amenemope.pdf",
+      },
+      {
+        t: "Ancient Egypt Online, the song of the harper",
+        u: "https://ancientegyptonline.co.uk/harper-song/",
+      },
+    ],
+  },
+  {
+    id: "seven-scorpions",
+    part: "gods",
+    t: "Isis at the door",
+    opens: /the house with the red door/i,
+    real: "It’s from a story about Isis. She came to a rich woman’s house with seven scorpions, dressed as a poor stranger, and the door was shut on her. A poor girl took her in. The scorpions were angry, and one of them stung the rich woman’s child. Isis heard him crying, and she made him well. Then the rich woman gave the poor girl everything she had.",
+    made: "That it happened to you. In the story nobody asks why the door was shut, so we did.",
+    from: [
+      {
+        t: "Ancient Egypt Online, Isis and the seven scorpions",
+        u: "https://ancientegyptonline.co.uk/isisscor/",
+      },
+    ],
+  },
+  {
+    id: "hungry-horses",
+    part: "people",
+    t: "The hungry horses",
+    opens: /your stables on the way up from the boat/i,
+    real: "Around 730 BC Piye, who ruled from Napata in the south, took Hermopolis after a siege. On his victory stone it says that he went to the stables, and saw that the horses had been left to go hungry. He swore that it hurt him more than anything else that the beaten ruler had done.",
+    made: "The keeper, the street beside the wall, and what became of the grain.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 4, 850",
+        u: "https://archive.org/details/in.ernet.dli.2015.231361",
+      },
+    ],
+  },
+  {
+    id: "enemies-of-osiris",
+    part: "gods",
+    t: "Fighting for the boat of Osiris",
+    opens: /the enemies of Osiris, and run at his boat/i,
+    real: "Around 1860 BC an official called Ikhernofret was sent to Abydos to look after the feast of Osiris. He wrote that he drove back those who attacked the god’s boat, and struck down the enemies of Osiris.",
+    guess:
+      "Most people who study it think that this was acted out, with people playing the two sides. Nobody wrote down who had to be the enemies.",
+    made: "That it was always one poor street.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 669",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "road-without-water",
+    part: "land",
+    t: "The road without water",
+    opens: /there’s no water on the road/i,
+    real: "Around 1277 BC the second Ramesses was told about a land with a lot of gold in it. When the gold-washers went there, only half of them arrived, because the rest died of thirst on the road with their donkeys. Earlier pharaohs had dug for water there and found none. He had another well dug, and the stone says that the water came.",
+    made: "The young man, his father, and the donkey that pulls to the left.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 3, 286 and after",
+        u: "https://archive.org/details/ancientrecordsof03brea",
+      },
+    ],
+  },
+  {
+    id: "book-of-dreams",
+    part: "gods",
+    t: "The book of dreams",
+    opens: /The reader of dreams looked it up in her book/i,
+    real: "There’s a papyrus from about 1220 BC with a long list of dreams, and each is marked as good or bad. The word for bad is written in red. To look out of a window is good. To see your own bed on fire is bad.",
+    made: "The judge, his reader, and the sixty people on the steps.",
+    from: [
+      {
+        t: "British Museum, the Dream Book",
+        u: "https://artsandculture.google.com/asset/the-dream-book/MwFiHsBS2T_Qug?hl=en",
+      },
+    ],
+  },
+  {
+    id: "game-in-a-tomb",
+    part: "gods",
+    t: "A game against a dead man",
+    opens: /down in front of the senet board/i,
+    real: "In a story written down around 250 BC, a prince called Setne goes into a tomb at Memphis to take a magic book. The dead man who owns it says that they should play a board game for it. The dead man wins, three times.",
+    made: "The girl, the ring, and whoever it was that she played with.",
+    from: [
+      {
+        t: "Attalus, the story of Setne and the book of Thoth",
+        u: "https://www.attalus.org/egypt/setne.html",
+      },
+    ],
+  },
+  {
+    id: "i-was-here",
+    part: "people",
+    t: "“I was here”",
+    opens: /written on Djoser’s wall/i,
+    real: "Djoser’s monuments at Saqqara were already more than a thousand years old when people began to visit them for pleasure. Some of them wrote on the walls in ink that they’d come, and you can still read it there. One was a scribe who’d gone for a walk with his brother.",
+    made: "The young scribe, and the old woman with her broom.",
+    from: [
+      {
+        t: "Steven Snape, “The Complete Cities of Ancient Egypt”, on tourism",
+        u: "https://erenow.org/ancient/the-complete-cities-of-ancient-egypt/22.php",
+      },
+      {
+        t: "Atlas Obscura, the visitors’ writing at Saqqara",
+        u: "https://www.atlasobscura.com/places/south-pavilion-graffiti",
+      },
+    ],
+  },
+  {
+    id: "race-by-night",
+    part: "people",
+    t: "The race by night",
+    opens: /from Memphis to the Fayum and back/i,
+    real: "Around 685 BC the pharaoh Taharqa had soldiers who trained by running every day. He had a stone put up beside the road about their race from Memphis to the Fayum and back, which is about a hundred kilometres. They ran the first half in the dark, when it’s cooler, and got there at sunrise. He drove out in his chariot to watch, and ran a part of it with them, and the first ones home were given prizes.",
+    made: "The runners, the bets, and the boy who carries the water. In the game it can happen long before Taharqa.",
+    from: [
+      {
+        t: "Immortal Egypt, an article on Taharqa’s race",
+        u: "https://www.immortalegypt.co.uk/post/ancient-egypt-at-the-olympics",
+      },
+    ],
+  },
+  {
+    id: "two-embalmers",
+    part: "gods",
+    t: "Two embalmers in court",
+    opens: /two embalmers are holding on to it/i,
+    real: "In 111 BC an embalmer took another one to court, because he’d taken a dead man from a family that belonged to the first one by an old contract. The contract was brought and read out, and the other man gave way.",
+    made: "The baker, his widow, and his ring.",
+    from: [
+      {
+        t: "Attalus, two embalmers in court",
+        u: "https://www.attalus.org/egypt/sharunah.html",
+      },
+    ],
+  },
+  {
+    id: "what-the-river-took",
+    part: "land",
+    t: "What the river took",
+    opens: /The river’s taken twenty steps of my field/i,
+    real: "Herodotus was told that if the river carried off a part of somebody’s land, they could go to the pharaoh. He sent people to measure how much was gone, and from then on they paid less.",
+    made: "The neighbour whose field had grown. Herodotus doesn’t say what happened when the river gave land to somebody.",
+    from: [
+      {
+        t: "Herodotus, 2.109",
+        u: "https://lexundria.com/hdt/2.109/mcly",
+      },
+    ],
+  },
+  {
+    id: "judge-khety",
+    part: "book",
+    t: "The judge who was too fair",
+    opens: /because he wouldn’t favour his family/i,
+    real: "On the wall of Rekhmire’s tomb at Thebes, from about 1450 BC, a new vizier is told how to judge. He’s warned about one called Khety, who was so afraid that people would say he helped his own family that he ruled against them even when they were right. That, it says, is more than justice.",
+    made: "The two brothers and the house.",
+    from: [
+      {
+        t: "James Henry Breasted, “Development of Religion and Thought in Ancient Egypt”, 241 to 244",
+        u: "https://sacred-texts.com/egy/rtae/rtae11.htm",
+      },
+    ],
+  },
+  {
+    id: "stolen-hides",
+    part: "people",
+    t: "The hides that soldiers took",
+    opens: /said that the hides were for you/i,
+    real: "Around 1310 BC the pharaoh Horemheb had new laws carved at Karnak against people who robbed the poor in the pharaoh’s name. One is about soldiers who went from house to house and took hides. From then on, a soldier who did it was to have a hundred blows and give the hides back.",
+    made: "The herdsman, the officer and the white mark.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 3, 54 to 57",
+        u: "https://archive.org/details/ancientrecordsof03brea",
+      },
+    ],
+  },
+  {
+    id: "eloquent-peasant",
+    part: "book",
+    t: "The man who spoke too well",
+    opens: /at the gate whose donkeys were stolen/i,
+    real: "It’s from a story of about 1900 BC. A man from the country is robbed on the road, and he complains nine times. He speaks so well that the pharaoh tells the judge not to answer, so that he’ll go on, and has it all written down. The man’s family is fed in secret. In the end he wins.",
+    made: "Everything that he says here. The words in the old story are different, though the rudder and the scale are in it too.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 116 to 131",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "office-for-sale",
+    part: "people",
+    t: "A post that was sold",
+    opens: /and he’s sold it. I mean the post/i,
+    real: "Around 1650 BC a man called Kebsi owed sixty deben of gold to somebody in his family, and he couldn’t pay. So he gave him his post as governor of Elkab. The contract was carved on a stone and put up in the temple at Karnak, where it was found.",
+    made: "What the gold was for, and which of them was better at it.",
+    from: [
+      {
+        t: "Wikipedia, the Juridical Stela",
+        u: "https://en.wikipedia.org/wiki/Juridical_Stela",
+      },
+    ],
+  },
+  {
+    id: "weshptah",
+    part: "people",
+    t: "He didn’t hear",
+    opens: /He didn’t hear what you said/i,
+    real: "Around 2450 BC the pharaoh went to look at a new building with his vizier Weshptah, and praised him for it. Then he saw that Weshptah hadn’t heard him. He had doctors fetched, and a case of writings. They told him that nothing could be done, and he went to his room and prayed. He paid for the burial himself.",
+    made: "The sentence that he didn’t finish, and the third gate.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 242 to 249",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "heard-in-secret",
+    part: "people",
+    t: "Heard in secret",
+    opens: /because this is about somebody in your own house/i,
+    real: "Around 2300 BC an official called Weni wrote in his tomb that there’d been a charge against a queen. The pharaoh had him hear it alone, with one other judge. No vizier was told. He wrote it down himself. He was very proud of having been trusted, and he never says what she’d done.",
+    made: "The cousin, the girl with the comb, and all of the letters.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 310",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "punished-for-ever",
+    part: "people",
+    t: "From son to son, for ever",
+    opens: /anybody who asks for mercy for him will be punished/i,
+    real: "Around 1600 BC a man called Teti, son of Minhotep, was put out of the temple at Coptos, because he’d sheltered an enemy there. The pharaoh’s order was carved on the gate. He lost his post and his food, from son to son. If any ruler ever forgave him, that ruler wouldn’t be crowned, and any official who asked for him would lose his land.",
+    made: "His daughter, and why he did it. The order doesn’t say.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 1, 777 to 780",
+        u: "https://archive.org/details/JamesHenryBreastedAncientRecordsOfEgyptTheFirstThroughTheSeventeenthDynasties.Vo",
+      },
+    ],
+  },
+  {
+    id: "head-of-a-goose",
+    part: "book",
+    t: "The head of a goose",
+    opens: /what he did with the goose/i,
+    real: "It’s from an old story about the pharaoh Khufu. An old man called Djedi could join a cut-off head back on. The pharaoh wanted to see it done with a prisoner. Djedi told him that it wasn’t allowed to do that to people, so they brought him a goose. It stood up and cackled.",
+    made: "The nobleman, the cloak, and who the prisoner was.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 41 to 43",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "loud-hippos",
+    part: "book",
+    t: "The hippos were too loud",
+    opens: /the hippos in the pool at Thebes/i,
+    real: "In an old story, a ruler in the north sent a message to Thebes and asked for its hippo pool to be cleared, because the noise kept him awake day and night. He was hundreds of kilometres away. The ruler of Thebes was silent for a long time, because he didn’t know what to answer. The end of the story is lost. In real life the two sides did go to war.",
+    guess:
+      "Nobody knows for certain what the message meant. It may have been an insult, a riddle, or an excuse to start a war.",
+    made: "The leader of Coptos, and his three reasons. In the story it’s a far-off ruler who complains, and not a neighbour.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 165 and after",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "the-lent-god",
+    part: "gods",
+    t: "The god who was lent",
+    opens: /So we lent him Khonsu/i,
+    real: "A stone from about 350 BC says that a pharaoh once lent a statue of Khonsu to a foreign ruler, whose daughter was ill. She got well. The ruler kept the god for three years and nine months. Then he dreamed that it flew away to Egypt as a golden falcon, and he sent it home with many gifts.",
+    guess:
+      "The stone pretends to be about a thousand years older than it is. Priests of Khonsu probably made it to show how strong their god was.",
+    made: "Tyre, the figs, and what had happened to the statue.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 3, 429 to 447",
+        u: "https://archive.org/details/ancientrecordsof03brea",
+      },
+    ],
+  },
+  {
+    id: "send-me-a-son",
+    part: "people",
+    t: "Send me one of your sons",
+    opens: /I won’t marry one of my own servants/i,
+    real: "Around 1325 BC a pharaoh’s widow wrote to the ruler of the Hittites. She said that her husband was dead, that she had no son, and that she’d never marry one of her servants, and she asked him for one of his sons. He thought that it was a trick, and sent somebody to find out. In the end he sent a prince, who died on the way.",
+    guess: "Many people think that she was the widow of Tutankhamun, but nobody is sure.",
+    made: "Here it’s the other way round, and somebody writes to Egypt. The cousin and the merchant are made up.",
+    from: [
+      {
+        t: "Wikipedia, Dakhamunzu",
+        u: "https://en.wikipedia.org/wiki/Dakhamunzu",
+      },
+    ],
+  },
+  {
+    id: "the-gods-let-him-off",
+    part: "gods",
+    t: "The gods who let him off",
+    opens: /The god at the hill let me off/i,
+    real: "Herodotus says that the pharaoh Amasis used to steal when he was young. The people he’d robbed took him to the oracles. Some of the gods said that he’d done it, and some let him off. When he was pharaoh, he gave nothing to the temples of the gods who’d let him off, because they’d been wrong.",
+    made: "The treasurer, the cooking pot, and the old woman.",
+    from: [
+      {
+        t: "Herodotus, 2.174",
+        u: "https://lexundria.com/hdt/2.172-2.174/mcly",
+      },
+    ],
+  },
+  {
+    id: "thief-of-your-own",
+    part: "people",
+    t: "A thief of your own",
+    opens: /he’s your thief, and not theirs/i,
+    real: "Around 1070 BC, just when this game begins, an Egyptian called Wenamun was robbed in a harbour abroad by one of his own crew. He asked the ruler there to pay for it. The ruler said that he would have, if the thief had come from his land, but this one belonged to Wenamun’s own ship.",
+    guess: "Many people think that the report is a story, and not a real report.",
+    made: "The merchant, the cup, and the rower.",
+    from: [
+      {
+        t: "Robert Ritner, “The Libyan Anarchy”, no. 18",
+        u: "https://www.sbl-site.org/wp-content/uploads/2024/11/Ritner.pdf",
+      },
+    ],
+  },
+  {
+    id: "man-under-the-mat",
+    part: "book",
+    t: "The man on the island with the snake",
+    opens: /the one about the man on the island with the snake/i,
+    real: "It’s one of the oldest stories in the world, from about 1900 BC. An official is coming home from a journey that went badly, and he’s afraid to face the pharaoh. One of his men tells him how he was once shipwrecked on an island, where a huge snake was kind to him. The official isn’t comforted at all.",
+    made: "The man under the mat, and what he’d done.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927, page 30",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "boats-to-bubastis",
+    part: "gods",
+    t: "The boats to Bubastis",
+    opens: /full of women with rattles and flutes/i,
+    real: "Herodotus says that men and women sailed together to the feast at Bubastis, with rattles and flutes. At every town on the way they pulled in to the bank. Some of the women shouted jokes at the women there, some danced, and some lifted up their clothes. He says that more wine was drunk there than in all the rest of the year.",
+    guess: "He was a Greek traveller, and he wrote it about 600 years after this game begins.",
+    made: "The women in the three boats, and everything that they shout.",
+    from: [{ t: "Herodotus, 2.60", u: "https://lexundria.com/hdt/2.60/mcly" }],
+  },
+  {
+    id: "mud-on-the-line",
+    part: "land",
+    t: "Mud on the line",
+    opens: /lets down a weight on a line/i,
+    real: "Herodotus says that when you sail to Egypt, and you’re still a day’s journey from land, a weight let down on a line will bring up mud. He used it to show that the river carries its mud a long way out to sea, and that Egypt is a gift of the river.",
+    made: "The pilot, the girl who holds the line, and smelling the mud.",
+    from: [{ t: "Herodotus, 2.5", u: "https://lexundria.com/hdt/2.5/mcly" }],
+  },
+  {
+    id: "spear-in-the-river",
+    part: "gods",
+    t: "The spear in the river",
+    opens: /he went blind for ten years/i,
+    real: "Herodotus tells of a pharaoh called Pheros. The flood was higher than ever before, and a wind made it rough, so he took a spear and threw it into the water. At once his eyes became ill, and he was blind for ten years.",
+    guess:
+      "It’s a tale and not history. Pheros is probably just the word “pharaoh”, which Herodotus took for a name.",
+    made: "The soldier, and his reasons.",
+    from: [{ t: "Herodotus, 2.111", u: "https://lexundria.com/hdt/2.111/mcly" }],
+  },
+  {
+    id: "feeding-the-fleet",
+    part: "people",
+    t: "Whose turn it is to feed the barge",
+    opens: /It’s our turn to feed the barge tonight/i,
+    real: "In 656 BC a princess sailed to Thebes to take up a high office in the temple of Amun. The voyage took sixteen days. The leaders of the districts along the river had been told in advance, and each of them had to give her and everybody with her bread, beer, meat and vegetables, one after the other.",
+    made: "The small town, and where its bread had come from.",
+    from: [
+      {
+        t: "The Adoption Stela of Nitocris, lines 8 to 11",
+        u: "https://www.attalus.org/egypt/adoption_stela.html",
+      },
+    ],
+  },
+  {
+    id: "clearing-the-channel",
+    part: "land",
+    t: "The stones in the channel",
+    opens: /the fishermen of Elephantine take them out again/i,
+    real: "Around 1430 BC the pharaoh Thutmose III found the canal at the cataract blocked with stones, so that no ship could sail through. He had it cleared, and gave it a new name. The words carved on the rock there say that the fishermen of Elephantine are to clear it every year.",
+    guess: "Nobody knows how long they really went on with it.",
+    made: "The people who lift the stones, and how long it takes them.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 2, 649 and 650",
+        u: "https://archive.org/details/ancientrecordsof02brea",
+      },
+    ],
+  },
+  {
+    id: "stone-coming-down",
+    part: "land",
+    t: "The stone barge",
+    opens: /thirty boats pulling it/i,
+    real: "Around 1470 BC two obelisks were brought down the river to Thebes on one enormous barge. A temple wall shows it, pulled by three rows of boats, with about thirty in all and hundreds of men at the oars.",
+    made: "The narrow channel, and whether to move over.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 2, 322 to 330",
+        u: "https://archive.org/details/ancientrecordsof02brea",
+      },
+    ],
+  },
+  {
+    id: "monkey-on-board",
+    part: "land",
+    t: "Monkeys on board",
+    opens: /a monkey at the top of our mast/i,
+    real: "Around 1470 BC Egyptian ships came home from Punt, a land far to the south. The wall that tells of it lists what was on board: incense trees, ebony, ivory, gold, dogs, skins of the southern panther, and apes and monkeys. In the pictures, monkeys walk about on the ropes.",
+    made: "The trader, and what the monkey was holding.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 2, 265",
+        u: "https://archive.org/details/ancientrecordsof02brea",
+      },
+    ],
+  },
+  {
+    id: "ferrymans-fare",
+    part: "people",
+    t: "Who has to pay the ferryman",
+    opens: /It’s one loaf to cross/i,
+    real: "The Instruction of Amenemope, from about 1100 BC, has advice about ferries. Don’t stop people from crossing if there’s room in your boat. If you’re given an oar, then row. Take the fare from somebody who has it, and let somebody who has nothing cross for nothing.",
+    made: "The ferryman, the old woman, and the price of a loaf.",
+    from: [
+      { t: "The Instruction of Amenemope, chapter 29", u: "https://www.sofiatopia.org/maat/amen_em_apt.htm" },
+    ],
+  },
+  {
+    id: "son-on-the-boats",
+    part: "people",
+    t: "The son who went off to the boats",
+    opens: /He’s written to all of the harbours/i,
+    real: "Around 1250 BC a man called Menna, who drew for the royal tombs at Thebes, wrote a long letter to his son on a piece of broken stone. His son had gone off to join a ship, and he wouldn’t listen to anything that he was told.",
+    guess: "It’s written so well that some people think that it was also copied out as a lesson.",
+    made: "The rower, and his three reasons.",
+    from: [
+      {
+        t: "The Egyptian History Podcast, “The Lost Son”",
+        u: "https://www.egyptianhistorypodcast.com/mini-episode-the-lost-son-a-lament/",
+      },
+    ],
+  },
+  {
+    id: "no-rudder",
+    part: "book",
+    t: "A boat with no rudder",
+    opens: /he hasn’t got a rudder/i,
+    real: "The story of Sinuhe is from about 1900 BC. He overheard that the pharaoh was dead, and he was so frightened that he ran away. He hid in the bushes, and he crossed the river in the evening in a boat with no rudder, carried by the wind. He stayed abroad until he was old, and even then he couldn’t explain why he’d run.",
+    made: "The man who says that he’s fishing, and what he’d heard.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927, pages 16 and 17",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "red-days",
+    part: "gods",
+    t: "The red days",
+    opens: /It’s in the calendar, in red/i,
+    real: "The Egyptians kept calendars that marked every day as good or bad. Many days were split into three parts. The bad ones were written in red, and on some of them it was forbidden to set out on a journey.",
+    guess: "We don’t know how many people really stayed at home on those days.",
+    made: "The pilot, and why he didn’t want to sail.",
+    from: [
+      {
+        t: "St Petersburg University, on the calendars of lucky and unlucky days",
+        u: "https://anefest.spbu.ru/en/articles/ancient-minor-asia/141-calendar-of-lucky-and-unlucky-days-egypt.html",
+      },
+    ],
+  },
+  {
+    id: "words-for-a-crocodile",
+    part: "gods",
+    t: "Words for a crocodile",
+    opens: /say the words that make it blind/i,
+    real: "On the walls of tombs from about 2350 BC, cattle swim across the water with a crocodile below them. The herdsmen in the boats point a finger at it, and the words beside them are a spell to keep it away and make it blind.",
+    made: "The old man, and the mistake in his words.",
+    from: [
+      {
+        t: "Nigel Strudwick, “Texts from the Pyramid Age”, no. 302",
+        u: "https://www.sbl-site.org/wp-content/uploads/2024/11/StrudwickPyramid.pdf",
+      },
+    ],
+  },
+  {
+    id: "bringing-him-home",
+    part: "people",
+    t: "Bringing his father home",
+    opens: /rowing against the wind with a coffin/i,
+    real: "Around 2250 BC an official called Sabni heard that his father had died on a journey in Nubia. He went to fetch him, with a hundred donkeys carrying oil, honey and cloth as gifts for the people there. He made a coffin for him, and brought him home to Aswan, and buried him. It’s written on the wall of the tomb that they share.",
+    made: "The man in the boat, and rowing beside him.",
+    from: [
+      {
+        t: "Nigel Strudwick, “Texts from the Pyramid Age”, no. 243",
+        u: "https://www.sbl-site.org/wp-content/uploads/2024/11/StrudwickPyramid.pdf",
       },
     ],
   },

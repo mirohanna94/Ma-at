@@ -1,10 +1,5 @@
 // What the pharaoh's partner says about the day's hearing, in private. How warm they are decides how it begins, and what
 // they'd do comes from the matter itself (adviceFrom in src/matters/matters.js).
-export const PUT_OFF = {
-  t: "That’s enough for today. I’ll decide in the morning.",
-  sub: "Talk it over at home first",
-};
-
 export const EVENING = {
   warm: [
     "You’ve hardly touched your food, so I suppose it’s those people who came to see you today. The whole house had heard about it before you’d even taken your sandals off. Do you want to talk about it, or shall I go on pretending that I don’t know?",
@@ -40,9 +35,4 @@ export const STANDS_BY_IT = {
   cold: ["Then I wonder why you asked. Put out the lamp when you’ve finished with it."],
 };
 
-export const SLEEP_ON_IT = "I’ll sleep on it.";
-
-export const MORNING = [
-  "They’ve all come back, Pharaoh, and they were waiting at the gate before it was light. I don’t think that any of them slept. Do you want to ask them anything else, or have you made up your mind?",
-  "Good morning, Pharaoh. I’ve had them all brought in again and stood where they were yesterday, so that we can go on from where we stopped.",
-];
+export const THINK_ABOUT_IT = "I’ll think about it.";

@@ -1244,7 +1244,7 @@
    "sources": [
     "wenamun"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "A thief of your own",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1258,7 +1258,7 @@
    "sources": [
     "shipwrecked-sailor"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The man who’s afraid to land",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1272,7 +1272,7 @@
    "sources": [
     "herodotus-bubastis"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The boats full of women",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1286,7 +1286,7 @@
    "sources": [
     "herodotus-sounding"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Mud on the line",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1300,7 +1300,7 @@
    "sources": [
     "herodotus-pheros"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "A spear in the river",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1314,7 +1314,7 @@
    "sources": [
     "nitocris-adoption"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The poor town’s turn",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1328,7 +1328,7 @@
    "sources": [
     "thutmose-canal"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The fishermen’s rocks",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1342,7 +1342,7 @@
    "sources": [
     "hatshepsut-obelisks"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Nobody can turn round",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1356,7 +1356,7 @@
    "sources": [
     "punt"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The monkey on the mast",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1370,7 +1370,7 @@
    "sources": [
     "amenemope"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The ferryman’s fare",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1384,7 +1384,7 @@
    "sources": [
     "menna-letter"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The boy at the third oar",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1398,7 +1398,7 @@
    "sources": [
     "sinuhe"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "A boat with no rudder",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1412,7 +1412,7 @@
    "sources": [
     "unlucky-days"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Not today",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1426,7 +1426,7 @@
    "sources": [
     "crossing-cattle"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Words for a crocodile",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1440,7 +1440,7 @@
    "sources": [
     "sabni"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The long boat with one passenger",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1454,7 +1454,7 @@
    "sources": [
     "piye"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The horses first",
    "when": "During a stay in a city."
   },
@@ -1468,7 +1468,7 @@
    "sources": [
     "neferhotep-abydos"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "On the wrong side of the stones",
    "when": "During a stay in a city."
   },
@@ -1482,7 +1482,7 @@
    "sources": [
     "ikhernofret"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The enemies of Osiris",
    "when": "During a stay in a city."
   },
@@ -1496,7 +1496,7 @@
    "sources": [
     "anastasi-6"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Water for the herds",
    "when": "During a stay in a city."
   },
@@ -1510,7 +1510,7 @@
    "sources": [
     "kubban"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The road to the gold",
    "when": "During a stay in a city."
   },
@@ -1524,7 +1524,7 @@
    "sources": [
     "absence-register"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "Everybody’s reason",
    "when": "During a stay in a city."
   },
@@ -1552,7 +1552,7 @@
    "sources": [
     "herodotus-lamps"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The night of lamps",
    "when": "During a stay in a city."
   },
@@ -1566,7 +1566,7 @@
    "sources": [
     "longing-for-memphis"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "His heart has gone to Memphis",
    "when": "During a stay in a city."
   },
@@ -1580,7 +1580,7 @@
    "sources": [
     "dream-book"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Good if it’s a window",
    "when": "During a stay in a city."
   },
@@ -1594,7 +1594,7 @@
    "sources": [
     "setne-1"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "A game with a dead man",
    "when": "During a stay in a city."
   },
@@ -1608,7 +1608,7 @@
    "sources": [
     "setne-2"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "Two funerals in one morning",
    "when": "During a stay in a city."
   },
@@ -1622,7 +1622,7 @@
    "sources": [
     "ibis-archive"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "The empty jars",
    "when": "During a stay in a city."
   },
@@ -1636,7 +1636,7 @@
    "sources": [
     "club-rules"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "The club that fined its own",
    "when": "During a stay in a city."
   },
@@ -1650,7 +1650,7 @@
    "sources": [
     "saqqara-visitors"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "I was here",
    "when": "During a stay in a city."
   },
@@ -1664,7 +1664,7 @@
    "sources": [
     "amenemope"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Laughing at the blind man",
    "when": "During a stay in a city."
   },
@@ -1678,7 +1678,7 @@
    "sources": [
     "taharqa-race"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "A race in the dark",
    "when": "During a stay in a city."
   },
@@ -1692,7 +1692,7 @@
    "sources": [
     "seven-scorpions"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The door that stayed shut",
    "when": "During a stay in a city."
   },
@@ -1706,7 +1706,7 @@
    "sources": [
     "anastasi-1"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The harder sum",
    "when": "During a stay in a city."
   },
@@ -1720,7 +1720,7 @@
    "sources": [
     "six-days"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "Six days for a new shirt",
    "when": "During a stay in a city."
   },
@@ -1748,7 +1748,7 @@
    "sources": [
     "weni"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "One judge for the queen",
    "when": "At court. Most of them are trials."
   },
@@ -1762,7 +1762,7 @@
    "sources": [
     "juridical-stela"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The office that was sold",
    "when": "At court. Most of them are trials."
   },
@@ -1804,7 +1804,7 @@
    "sources": [
     "coptos-decree"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "No one may ask for mercy",
    "when": "At court. Most of them are trials."
   },
@@ -1818,7 +1818,7 @@
    "sources": [
     "khety-vizier"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Too fair by half",
    "when": "At court. Most of them are trials."
   },
@@ -1832,7 +1832,7 @@
    "sources": [
     "horemheb-edict"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The soldiers took the hides",
    "when": "At court. Most of them are trials."
   },
@@ -1846,7 +1846,7 @@
    "sources": [
     "eloquent-peasant"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The man who spoke too well",
    "when": "At court. Most of them are trials."
   },
@@ -1860,13 +1860,13 @@
    "sources": [
     "westcar"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Not on a man",
    "when": "At court. Most of them are trials."
   },
   {
    "id": "the-hippos-are-too-loud",
-   "about": "Documented: A ruler in the north sent a messenger to Thebes to say that the hippos there kept him awake, day and night. They were hundreds of kilometres away. Thebes didn’t know what to answer. Idea (made up): A messenger brings a complaint so silly that everybody laughs, except for the general. It’s a joke, an insult or an excuse for war, and he has to take back an answer. Months later (made up): The answer to your answer arrives, and it’s about frogs. Passage: Erman, p. 165 and following.",
+   "about": "Documented: A ruler in the north sent a messenger to Thebes to ask for its hippo pool to be cleared, because the noise kept him awake, day and night. He was hundreds of kilometres away. Thebes didn’t know what to answer. Idea (made up): The leader of the next city says that the hippos at Thebes are too loud, and wants Thebes to do something about them. He may be grieving, or ashamed that a hippo eats his city’s barley, or after the land under the pool. You can humour him, move him, send him home, or have the hippos driven out, and people die of that. It waits until the pool is on the map. Months later (made up): The fisherwoman from the pool comes to say what it cost, or why he really asked. Passage: Erman, p. 165 and following.",
    "chapter": "court",
    "lines": [],
    "order": 1798530000046,
@@ -1874,7 +1874,7 @@
    "sources": [
     "apophis"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The hippos are too loud",
    "when": "At court. Most of them are trials."
   },
@@ -1902,7 +1902,7 @@
    "sources": [
     "bentresh"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The god who was lent",
    "when": "At court. Most of them are trials."
   },
@@ -1916,7 +1916,7 @@
    "sources": [
     "dakhamunzu"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Send me a son",
    "when": "At court. Most of them are trials."
   },
@@ -1958,7 +1958,7 @@
    "sources": [
     "herodotus-amasis"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The gods who let him off",
    "when": "At court. Most of them are trials."
   },
@@ -1972,7 +1972,7 @@
    "sources": [
     "herodotus-fields"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "What the river took",
    "when": "At court. Most of them are trials."
   },
@@ -2042,7 +2042,7 @@
    "sources": [
     "embalmers"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Whose dead man is he?",
    "when": "At court. Most of them are trials."
   },
@@ -2056,7 +2056,7 @@
    "sources": [
     "weshptah"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "He didn’t hear what you said",
    "when": "At court. Most of them are trials."
   }
@@ -3069,7 +3069,7 @@
    "date": "about 1200 BC",
    "translator": "Adolf Erman, English by A. M. Blackman, 1927",
    "url": "https://archive.org/details/in.ernet.dli.2015.532519",
-   "shows": "A ruler in the north sent a messenger to Thebes to say that the hippos there kept him awake, day and night. They were hundreds of kilometres away. Thebes didn’t know what to answer. Checked: checked in a translation.",
+   "shows": "A ruler in the north sent a messenger to Thebes to ask for its hippo pool to be cleared, because the noise kept him awake, day and night. He was hundreds of kilometres away. Thebes didn’t know what to answer. Checked: checked in a translation.",
    "quotes": []
   },
   {

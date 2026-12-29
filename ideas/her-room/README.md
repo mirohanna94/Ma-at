@@ -46,5 +46,5 @@ Pictures: `tools/palace-room/README.md`.
 
 ## Not decided
 
-- Whether she leaves the court wall and is only met here. For now you still reach her from the court, and it takes a month.
+- Whether she leaves the court wall and is only met here. For now you can also see her from the court, and only that takes a month.
 - The other rooms of the palace, and walking between them.

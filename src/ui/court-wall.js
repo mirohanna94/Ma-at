@@ -1,6 +1,7 @@
 // The people in the court menu, carved and painted on one stone wall. The pictures are in public/court/, made by
-// tools/carve-walls/court_figures.py. They belong to the office, not the person, because the person can change.
+// tools/carve-walls/court_figures.py. Each place has a few figures that take turns when somebody new comes.
 import { byId, make } from "../lib/dom.js";
+import { figureFor } from "../rules/court-figures.js";
 import { state } from "../rules/state.js";
 import { carveWords } from "./big-stone.js";
 import { carveText } from "./carving.js";
@@ -26,7 +27,7 @@ function figureName(who) {
   if (isChild(who)) {
     return childFigure(+who.slice(3));
   }
-  return who === "queen" && state.king.f ? "husband" : who;
+  return figureFor(who);
 }
 
 function titleName(who) {

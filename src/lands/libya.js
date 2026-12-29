@@ -1,5 +1,6 @@
 // Libya, the grass country west of the Delta: herders in tents under a chief of the Meshwesh. They can be fed, visited,
 // married into and fought, but nobody rules them from a house, and their god has no house either.
+import { stoneOnVisit } from "../events/enemy-stone.js";
 import { ENEMIES } from "../invasion/enemies.js";
 import { LIBYAN_CAMPS } from "../map/foreign-lands.js";
 import { note, queueScene, shiftLoyalty } from "../rules/chronicle.js";
@@ -298,6 +299,7 @@ export function visitLibya() {
       : { t: "Eat with the great chief, in his tent.", go: withTheChief },
     { t: "Go to the standing stones of Ash.", go: atTheStones },
     { t: "Walk to the well, where the goats are watered.", go: atTheWell },
+    ...stoneOnVisit("libya"),
   ];
   return {
     who: guide(),

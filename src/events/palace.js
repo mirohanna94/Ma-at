@@ -1,11 +1,10 @@
 // Walking through the palace. Each place is a painted wall, and whoever is there to talk to. The picture that you walk in, and
 // what `go` leads to, are in src/ui/palace.js.
 import { ordersGiven } from "../rules/changed-orders.js";
-import { monthsLeft } from "../rules/time.js";
 import { canTalkTo, servantName, talkToServant } from "../rules/staff.js";
 import { state } from "../rules/state.js";
 import { PALACE } from "../text/palace.js";
-import { visit } from "./audiences.js";
+import { isUp, sitWith, spymasterName } from "../evening/visits.js";
 
 export const canWalkThePalace = () => !state.childhood && !(state.away && state.away.king);
 
@@ -42,16 +41,16 @@ const ENTER = {
   yours: () =>
     quietly("yours", PALACE.yours.text, [
       ...talkTo("barber", "Send for {name}, and be shaved."),
+      ...(isUp("eyes")
+        ? [{ t: `Send for ${spymasterName()}, your spymaster.`, f: () => sitWith("eyes") }]
+        : []),
       ...(state.out ? [] : [{ t: "Slip out of the palace tonight.", go: "night", f: () => null }]),
     ]),
 
   hers: () => {
-    if (state.seen.queen) {
-      return quietly("dark", PALACE.hers[state.king.f ? "hisAgain" : "again"]);
-    }
-    return monthsLeft()
-      ? { room: "room", ...visit("queen") }
-      : quietly("dark", PALACE.hers[state.king.f ? "hisLate" : "late"]);
+    return isUp("queen")
+      ? { room: "room", ...sitWith("queen") }
+      : quietly("dark", PALACE.hers[state.king.f ? "hisAgain" : "again"]);
   },
 
   children: () => {
@@ -61,8 +60,8 @@ const ENTER = {
     if (!home.length) {
       return quietly("children", PALACE.children.empty);
     }
-    const awake = home.filter(({ index }) => !state.seen["kid" + index]);
-    if (!monthsLeft() || !awake.length) {
+    const awake = home.filter(({ index }) => isUp("kid" + index));
+    if (!awake.length) {
       return quietly("children", PALACE.children.late);
     }
     return quietly(
@@ -70,9 +69,8 @@ const ENTER = {
       PALACE.children[home.length > 1 ? "text" : "one"],
       awake.map(({ child, index }) => ({
         t: "Sit with " + child.n + ".",
-        sub:
-          (child.f ? "Your daughter" : "Your son") + ", " + (child.age || "still a baby") + ". Takes a month",
-        f: () => ({ ...visit("kid" + index), unseen: false }),
+        sub: (child.f ? "Your daughter" : "Your son") + ", " + (child.age || "still a baby"),
+        f: () => ({ ...sitWith("kid" + index), unseen: false }),
       })),
     );
   },

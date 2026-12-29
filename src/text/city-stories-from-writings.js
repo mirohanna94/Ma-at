@@ -920,4 +920,886 @@ export const CITY_STORIES = {
       },
     },
   },
+
+  // Neferhotep’s stones at Abydos, about 1740 BC: anybody found inside them was to be branded.
+  stones: {
+    cities: [6],
+    truths: ["asked", "paid", "moved"],
+    cast: {
+      a: ["Buried his grandmother at night", { f: 0, young: true }],
+      b: ["Watches the god’s boundary stones", { f: 0 }],
+      c: ["Digs graves for the poor", { f: 0, old: 1 }],
+    },
+    who: "b",
+    text: "There are stones around the god’s ground here, Pharaoh, and the law’s cut into each of them. Nobody may be buried inside. This morning I found fresh earth, thirty steps in. His grandmother’s under it, and he doesn’t deny it. He’s to be marked for that with a hot iron. I’ve never had to do it to anybody, and I’d like you to tell me if I must.",
+    asks: [
+      {
+        t: "Why did you bury her there, {a}?",
+        who: "a",
+        mood: { any: "hurt", timid: "afraid" },
+        text: {
+          asked: {
+            any: "She asked me to, Pharaoh. She’d carried water up this road for the god’s feast for fifty years, and in all that time she’d never been past the stones. She thought that he wouldn’t mind if she was a little nearer. I couldn’t see whom it would hurt, so I took a lamp and a spade.",
+            timid:
+              "I know that it’s forbidden, my lord. I can’t read the stones, but everybody knows what they say. She asked me, and she was dying, and I said that I would. Then she’d died, and I’d said it.",
+          },
+          paid: {
+            any: "Because I’d paid for it, Pharaoh. I sold our donkey. I was told that the law’s only for people who don’t pay, and that I should come after dark so that the others wouldn’t be jealous. I can tell you who it was that told me. He’s standing nearer to you than I am.",
+            timid:
+              "I’d rather not say how it was arranged, my lord. I was told that if I ever talked about it, she’d be dug up again. So now you know that there’s something to talk about, and I daren’t go any further than that.",
+          },
+          moved:
+            "Because my grandfather’s there, Pharaoh, and his mother, and all of the rest of us. We’ve always been there. When I was small the stones were down by the tamarisk tree, and I used to sit on one of them. I never crossed the stones. They crossed us.",
+        },
+      },
+      {
+        t: "How long have you been here, {b}?",
+        who: "b",
+        mood: { paid: "afraid", other: "calm" },
+        text: {
+          asked: {
+            any: "For twenty years, Pharaoh, and I knew her. She used to give me what was left of the water on her way down. I did see a lamp in here last night. I told myself that I was tired, and I went back to bed. So if anybody’s going to be marked, I suppose that I ought to stand in the line.",
+            guarded:
+              "For twenty years, my lord. I sleep very soundly. If you want to know whether I saw a lamp in here last night, then I’d have to say that I sleep very soundly.",
+          },
+          paid: {
+            any: "For twenty years, Pharaoh, and nobody’s ever said a word against me. People will tell you anything once they’ve been caught. Look at him. Does he look like somebody who’d have a donkey to sell?",
+            timid:
+              "For twenty years, my lord. It isn’t well paid, and I’ve got four daughters. I told him to put the earth back properly. I mean that I would have told him, if I’d seen him.",
+          },
+          moved:
+            "Only since the flood, Pharaoh. The man before me went to live in a very good house. He told me that he’d had the stones put straight in his time, because the god’s ground ought to be square. I never thought of asking him which way they’d gone.",
+        },
+      },
+      {
+        t: "You know this ground, {c}. What’s under it?",
+        who: "c",
+        text: {
+          asked:
+            "Nobody, in that part, Pharaoh. The great families didn’t want it, because the wind gets at it. He came and asked me where she’d be least in anybody’s way, and I told him. I didn’t dig it. But I lent him the spade, and you’d better hear that from me.",
+          paid: "A good many more than there ought to be, Pharaoh. I’ve dug nineteen in there myself since the last flood, all of them at night. I’m told where, and I’m given my bread for it, by the man who watches the stones. I thought that he must have had leave from somebody.",
+          moved:
+            "His whole family, Pharaoh. I put half of them there, and my father put in the others, and it was outside in those days. Then the stones went past them, all in one night. In the morning we were told that we’d been burying people in the god’s ground for a hundred years.",
+        },
+      },
+    ],
+    decide: [
+      {
+        t: "It’s the law. Mark him, and move her.",
+        who: "a",
+        mood: "afraid",
+        text: "Could I move her first, Pharaoh, and have it done afterwards? I’d like to carry her out myself, and I’ve heard that you can’t hold anything for a while. I’ll come back. You can send somebody with me if you think that I won’t.",
+        deed: [
+          "You had a man burned with the mark for burying his grandmother",
+          { old: 2, gods: 1, mercy: -3 },
+        ],
+        later: "marked",
+      },
+      {
+        t: "Let her lie there, and nobody’s to speak of it.",
+        who: "b",
+        mood: "calm",
+        text: "Then I’ll go and smooth the earth again, Pharaoh, and make a better job of it than he did. I have to walk past there every evening. I suppose that I’ll end up saying good night to her.",
+        deed: ["You let a poor woman lie in ground that belonged to a god", { mercy: 2, old: -1, truth: -1 }],
+        later: "lies",
+      },
+      {
+        t: "Move the stones, and let the poor lie near him.",
+        who: "c",
+        mood: "pleased",
+        text: "How far, Pharaoh? Wherever you put them, there’ll be somebody who lives just on the other side. But I’ll fetch the ropes. I’ve been digging along the edge of that line all my life, and I never thought that I’d see it go the other way.",
+        deed: [
+          "You moved a god’s boundary stones to let the poor lie near him",
+          { bread: 2, mercy: 1, old: -2 },
+        ],
+        later: "wider",
+      },
+    ],
+    later: {
+      marked: {
+        who: "c",
+        mood: { moved: "hurt", other: "calm" },
+        text: {
+          asked:
+            "He can use his hand again, Pharaoh. He’s been carrying the water up for the feast, in her place, and he ties a cloth round his arm so that nobody has to look at the mark. The other carriers have all started to wear a cloth in the same place. If you went to {city} now, you couldn’t tell which one of them it was.",
+          paid: "They’ve caught the man who watched the stones, Pharaoh. He’d taken money from thirty families. All of them have come here with me to tell you so, and they’re outside, and not one of them will come in. They’d like to know about the iron first.",
+          moved:
+            "We found the old holes, Pharaoh, down by the tamarisk tree, one for each stone. So he’d told you the truth, and he’s got your mark on his arm for it. He hasn’t asked for anything. I found the holes, and I thought that I’d better be the one to tell you.",
+        },
+        opts: [
+          {
+            only: ["paid"],
+            t: "Nobody else will be marked, and they’ll have their money back.",
+            text: "I’ll go out and tell them, Pharaoh. He’s there as well, the first one. He’s been telling them that it’s safe to come in, because he says that you can’t be as angry as that twice.",
+            deed: ["You gave thirty families back what they’d paid for a grave", { justice: 3, mercy: 1 }],
+          },
+          {
+            only: ["moved"],
+            t: "I was wrong. I’ll go to him and say so.",
+            text: "He won’t know what to do, Pharaoh. If you’re going to come, then come in the evening, when it’s cooler. That’s when he goes out to sit with her, and I think that he’d sooner hear it there.",
+            deed: [
+              "You went to a man whom you’d had marked, and told him that you were wrong",
+              { truth: 3, justice: 1 },
+            ],
+          },
+        ],
+      },
+      lies: {
+        who: { asked: "b", paid: "c", moved: "a" },
+        mood: "calm",
+        text: {
+          asked:
+            "There’s another one inside the stones, Pharaoh. It’s very small, no longer than my arm, with a ring of pebbles round it. Nobody has said anything, and I haven’t asked. I let it be for a week. Then I thought that I shouldn’t be deciding a thing like that by myself, so I’ve come to ask you.",
+          paid: "That man’s charging more for the graves now, Pharaoh. He tells people that you came and saw one of them, and that you let it lie. I’ve told him that I won’t dig for him any longer. I said that it was my back, and it isn’t my back.",
+          moved:
+            "I came to thank you, Pharaoh, and to ask you for something else. You let her lie there. But my grandfather’s there too, and all my uncles, and it’s the time of year when we take them their bread. I’m not allowed past the stones to do it.",
+        },
+        opts: [
+          {
+            only: ["asked"],
+            t: "Leave it, and put a lamp there, so that they can find it.",
+            text: "I’ll see to the oil myself, Pharaoh. I’d been hoping that you’d say something like that. I bought the lamp on the way here.",
+            deed: ["You had a lamp put by a child’s grave in a god’s ground", { mercy: 3, kin: 1 }],
+          },
+          {
+            only: ["paid"],
+            t: "Take him away from those stones, and give the money back.",
+            text: "I’ll show them which graves they are, Pharaoh. I’ve kept count. I didn’t know what I was keeping it for, but I thought that somebody ought to know who was down there.",
+            deed: ["You stopped a man from selling graves in a god’s ground", { justice: 3, gods: 1 }],
+          },
+          {
+            only: ["moved"],
+            t: "Go in whenever you like. Nobody will stop you.",
+            text: "All of us, Pharaoh? There are about sixty of us. We don’t stay for long. We eat with them, and we tell them the news, and my aunts sweep the place before we leave.",
+            deed: ["You let a family take bread to its dead inside a god’s boundary", { kin: 3, mercy: 1 }],
+          },
+        ],
+      },
+      wider: {
+        who: "scribe",
+        mood: "calm",
+        text: {
+          asked:
+            "There are four hundred new graves at {city} since you had those stones moved, Pharaoh. At first people came by night, because they couldn’t believe it, and now they come by day, from as far off as the Delta. The priests complained to me every week until they noticed that everybody brings the god a loaf.",
+          paid: "The man who used to watch the stones at {city} has asked to be sent somewhere else, Pharaoh. A lot of families have been to see him since you moved them. They’d paid him a great deal for something that everybody else can have now, and they’d like to talk to him about it.",
+          moved:
+            "There were holes at {city} already, Pharaoh, down by the tamarisk tree, where those stones used to stand. So your men only had to put them back. The whole of that family came out to hold the ropes. When it was done, the young man lifted up his small cousins and let each of them sit on one.",
+        },
+      },
+    },
+  },
+
+  // Papyrus Anastasi VI, about 1200 BC: a frontier officer let herding people in to the pools, to keep them alive.
+  herders: {
+    cities: [0, 5],
+    truths: ["thirst", "sick", "strangers"],
+    cast: {
+      a: ["Speaks for the herding people", { f: 1, old: 1 }],
+      b: ["Officer of the frontier fort", { f: 0 }],
+      c: ["Measures the town’s water", { f: 1 }],
+    },
+    who: "b",
+    text: "I want to tell you this myself, Pharaoh. There are two hundred herding people outside {city}, with their goats. Their own pools have dried up, and they’ve walked for nine days. My orders are to keep them behind the line, because the town’s water is for the town. But last night I let their children through to drink. I haven’t put that in the report yet.",
+    asks: [
+      {
+        t: "What’s happened to your own pools, {a}?",
+        who: "a",
+        mood: { thirst: "calm", other: "afraid" },
+        text: {
+          thirst:
+            "They’re cracked right across, Pharaoh. You could put your arm down. We’ve buried four people on the road. I’m not asking you for land. We’ve come this way in bad years since before my grandmother’s time, and when the water comes back we go home, and your farmers are glad of what the goats leave behind.",
+          sick: {
+            any: "They’re dry, Pharaoh, and there’s something else that I’d better tell you. Some of the goats are ill. They go down on their front knees, and they don’t get up again. I haven’t told the officer. He’d been so good to the children, and I thought that if he knew, he’d have to stop.",
+            guarded:
+              "They’re dry, my lord. We’d like the people to drink first, if you’ll let us, and the goats by themselves afterwards, further down. No, there’s no reason for it. It’s only how we do things.",
+          },
+          strangers: {
+            any: "They’re dry, Pharaoh, and that’s the truth. But there are three young men with us who don’t belong to us. They joined us on the road. None of them knows how to pick up a goat, and one of them has asked me twice how many soldiers live in that fort.",
+            timid:
+              "They’re dry, my lord. There are some people with us that I can’t answer for. I’d rather not turn round and point. They were talking all the way here, and since we came in sight of the fort they haven’t said a word.",
+          },
+        },
+      },
+      {
+        t: "Is there enough water for everybody, {c}?",
+        who: "c",
+        text: {
+          thirst:
+            "I measure it with a knotted string every morning, Pharaoh. If we’re careful, there’s enough for us until the flood. If they drink too, then it stops twenty days short. I can tell you that much. I can’t tell you who’s going to go without for those twenty days.",
+          sick: "There’s just enough, Pharaoh, if it’s a good flood. But I’d want to look into the mouths of those goats before they came near it. My grandmother’s village shared a well with some herders once. She used to tell us the story, and there isn’t a village there now.",
+          strangers:
+            "There’s plenty, Pharaoh. I told the town that there wasn’t, because I was up on the wall last night, and I didn’t like what I saw. There was a man down there who wasn’t looking at the water at all. He was looking at the gate, and he was counting something on his fingers.",
+        },
+      },
+      {
+        t: "Tell me about the children you let in, {b}.",
+        who: "b",
+        text: {
+          thirst:
+            "I’d thought that they’d run, Pharaoh, and they didn’t. The biggest girl held the cup for the small ones, and she counted out loud how many swallows each of them had, so that it would be fair. She drank last. Then she said thank you to the wall, because nobody had told her whom to thank.",
+          sick: "They drank, Pharaoh, and then one little boy filled his mouth and wouldn’t swallow. He ran back to the line with it, to give it to his goat. His mother pulled him away from the animal, and he cried. I couldn’t understand why she’d do that, after they’d walked so far to save them.",
+          strangers:
+            "There was one grown man who came in with them, Pharaoh, carrying a little girl. I let him through because of her. He walked the whole way round the yard before he drank anything. And she kept on leaning away from him. I’ve got children, and I know what that means, and I only thought of it afterwards.",
+        },
+      },
+    ],
+    decide: [
+      {
+        t: "Open the line. Let them all come in and drink.",
+        who: "a",
+        mood: "pleased",
+        text: "May your own children never be thirsty, Pharaoh. There’s a good deal more that I ought to say, but they’d all have to stand there and wait while I said it. I’ll come back and do it properly when they’ve had some water.",
+        deed: ["You let two hundred thirsty people in to the town’s water", { mercy: 3, bread: -1 }],
+        later: "let",
+      },
+      {
+        t: "Dig them a pool of their own, outside the line.",
+        who: "b",
+        mood: "pleased",
+        text: "We’ll begin now, Pharaoh. My men have been standing on that wall for two days, watching children lick the dew off the stones. I think that if you’d waited until tomorrow, you’d have found them out there with the spades already.",
+        deed: ["You had soldiers dig a pool for thirsty strangers", { mercy: 2, soldiers: 1, justice: 1 }],
+        later: "pool",
+      },
+      {
+        t: "It’s the town’s water. Send them back.",
+        who: "b",
+        mood: "hurt",
+        text: "I’ll tell them, Pharaoh. It took them nine days to get here from a dry pool, and it’ll be nine days back to it. I’ll write in the report that they moved on, because that’s the word that we use for it.",
+        deed: ["You sent thirsty people back into the desert", { mercy: -3, old: 1, wealth: 1 }],
+        later: "sent",
+      },
+    ],
+    later: {
+      let: {
+        who: { thirst: "a", sick: "c", strangers: "b" },
+        mood: { thirst: "pleased", other: "hurt" },
+        text: {
+          thirst:
+            "I told you that I’d come back and say it properly, Pharaoh, and I’ve brought you some cheese. We’re going home now. Two of our girls are staying at {city}, because they’ve got married, and so has one of our boys, and he’s learning to be a baker. We’d never had a baker. I don’t know how we’ll get him to come home for the summer.",
+          sick: "We’ve lost most of the cattle at {city}, Pharaoh. It came in with those goats. The herders sat up at night with our animals as if they’d been their own, and when they left they gave us every goat that was still alive. I’m not angry with them. But I do think that somebody should have told us before we opened the line.",
+          strangers:
+            "Forty men came to {city} in the night, Pharaoh, and they knew which gate to try. But the herders had put up their tents in front of it. That old woman had set her dogs all round, and they woke the whole town. She says that she’d been worried about three of the men who came with her. She hadn’t known how to tell me.",
+        },
+        opts: [
+          {
+            only: ["sick"],
+            t: "Then I’ll send you cattle out of my own herds.",
+            text: "Thank you, Pharaoh. I’ll measure the water for them. And I’ll tell people where they came from, because there are some at {city} who say that you opened the line and never thought about us again.",
+            deed: ["You gave your own cattle to a town that had lost its herds", { bread: 2, justice: 1 }],
+          },
+          {
+            only: ["strangers"],
+            t: "They can camp at that gate every year, and eat with your men.",
+            text: "I’ll tell her so, Pharaoh. My men will be pleased, and so will the dogs. They’ve been eating with us since that night anyway. I hadn’t put that in the report either.",
+            deed: [
+              "You gave herding people a place at the gate that they’d saved",
+              { soldiers: 2, mercy: 1 },
+            ],
+          },
+        ],
+      },
+      pool: {
+        who: "b",
+        mood: "calm",
+        text: {
+          thirst:
+            "They’ve gone home, Pharaoh, and they left that pool cleaner than my men keep the yard. There’s a stone beside it with some scratches on it. The girl who’d counted the swallows told me what they mean. It says that the pool belongs to whoever’s thirsty. I haven’t taken it down.",
+          sick: "It’s a good thing that they had their own pool, Pharaoh. All of their goats died beside it, and not one of the town’s. People could see it from the wall every day. In the end they went round from door to door at {city}, and they sent those people home with sixty young goats.",
+          strangers:
+            "Three men ran off in the night while we were digging, Pharaoh, and the old woman showed us which way they’d gone. They’d drawn the whole fort on a piece of goatskin, with every gate. They’d drawn my men too, with their spades. Beside that it says, “They don’t sleep, and there are more of them than we were told.”",
+        },
+      },
+      sent: {
+        who: "b",
+        mood: "hurt",
+        text: {
+          thirst:
+            "I followed them for a day, Pharaoh, after I’d sent them away. Nobody had ordered me to. I took every water skin that we had in the fort. It was enough for some of them, and the old woman had to tell me which. I’d like to be sent to a place that hasn’t got a gate, if there is one.",
+          sick: "All of their goats died out there, Pharaoh, and then a good many of the people did. The town says that you saved it, and I suppose that you did. They’ve put up a stone about it at {city}. I had to stand beside it while it was read out, and it doesn’t mention the children.",
+          strangers:
+            "Forty men came to {city} in the night, Pharaoh, and they knew which gate to try. There’d been three of their people among those herders. We’d sent away the only person who could have told us so. I lost six of my men. One of the raiders whom we caught was wearing her shawl.",
+        },
+        opts: [
+          {
+            only: ["thirst"],
+            t: "I want you at a gate. Next time, open it.",
+            text: "Yes, Pharaoh. I was going to ask you to have that written down for me, so that I could show it to somebody. But I don’t think that I’ll need to. I’ll just open it.",
+            deed: ["You told an officer to open the gate to thirsty people", { mercy: 2, truth: 1 }],
+          },
+        ],
+      },
+    },
+  },
+
+  // Herodotus, about 440 BC: on one night every house in Egypt burned lamps until the morning.
+  lamps: {
+    truths: ["oil", "grief", "anger"],
+    cast: {
+      a: ["Lives in the dark house", { f: 1 }],
+      b: ["Lives next door", { f: 0 }],
+      c: ["Her son", { f: 0, young: true }],
+    },
+    who: "scribe",
+    text: "It’s the night of lamps, Pharaoh, and every house in {city} is lit, all the way down to the water. They’ll burn until the morning. There’s only one house that’s dark. You slowed down when you saw it, and now the neighbours have noticed you looking, and they’ve begun to knock at the door. I think that somebody’s going to have to come out.",
+    asks: [
+      {
+        t: "Why is there no lamp, {a}?",
+        who: "a",
+        mood: { anger: "angry", other: "hurt" },
+        text: {
+          oil: {
+            any: "I haven’t got any oil, Pharaoh. I had a little, and I put it in the bread, because he’s growing. I told him that we’d light the lamps in our heads this year instead. He’s been sitting there in the dark, telling me what his look like.",
+            guarded:
+              "The wind blew it out, my lord. I was just going to see to it. There’s no need for anybody to come in and look, and there’s no need for all these people to be standing here.",
+          },
+          grief:
+            "Because my husband always lit it, Pharaoh. He used to make a speech first, and it was much too long. He died at the new moon. The lamp’s filled. It’s on the table. I’ve gone up to it four times with a light, and each time I find that I’m waiting for the speech.",
+          anger: {
+            any: "Because I don’t want the gods to find their way here, Pharaoh. I lit nine lamps last year, one for each month that I’d carried her, and I asked them for one thing. They’ve got the whole of {city} to look at tonight. They can do without my house.",
+            guarded:
+              "I forgot about it, my lord. It’s only a lamp. I’d be glad if everybody would go home now.",
+          },
+        },
+      },
+      {
+        t: "You live next door, {b}. What do you know?",
+        who: "b",
+        text: {
+          oil: "I know that she’s proud, Pharaoh. I’ve offered her some of ours, and she told me that she had plenty and was saving it for later. She put the jar down while she was saying it, and I heard it ring. She must have heard it too. Neither of us said anything.",
+          grief:
+            "He used to sing the prayer after his speech, Pharaoh, very badly, and the whole street would come out and wait for the high part. We all came out again tonight, and there wasn’t anything to wait for. I think that we only knocked because we couldn’t bear it.",
+          anger:
+            "She stood out here and cursed them, Pharaoh, at the top of her voice. I’ve got children. If the gods pass over this street because of her, then it isn’t only she who’ll pay for it. I’ve been sorry for her all year, and I’m still sorry for her. I just want her to light it.",
+        },
+      },
+      {
+        t: "And what would you like, {c}?",
+        who: "c",
+        text: {
+          oil: "I’d like it if you didn’t tell anybody, Pharaoh. I’ve told the other boys that we’ve got a blue one from Thebes, and that it’s too good to put outside.",
+          grief:
+            "I know the speech, Pharaoh. I know all of it. I didn’t like to say so, because she might think that I was trying to be him.",
+          anger:
+            "I did light one, Pharaoh. It’s under my bed, inside a pot, so that she won’t see it. My sister was only here for a little while, and I thought that she might be looking for the house. I don’t know if it counts when it’s in a pot.",
+        },
+      },
+    ],
+    decide: [
+      {
+        t: "Bring me a light. I’ll put a lamp here myself.",
+        who: "a",
+        mood: { anger: "angry", other: "calm" },
+        text: {
+          oil: "Well, now everybody’s seen it, Pharaoh. I’d sooner that they’d gone on thinking I was wicked. But look at him. He’s got as close to it as he can without burning his nose. Leave it there, then, and thank you.",
+          grief:
+            "You did that very quickly, Pharaoh. He’d have been shocked. He’d have had you standing out here until the middle of the night. It’s easier to look at than I’d thought it would be. Thank you.",
+          anger:
+            "That’s your lamp, Pharaoh, and not mine, and I hope that they know the difference. I won’t put it out. I’m too tired to put it out.",
+        },
+        deed: ["You lit a lamp at a stranger’s dark door", { gods: 2, mercy: 1 }],
+        later: "lit",
+      },
+      {
+        t: "Go home, all of you. It’s her door.",
+        who: "b",
+        mood: "hurt",
+        text: "Yes, Pharaoh. Come along, everybody. We didn’t mean any harm by it. It’s only that when one of them’s dark, you can’t help looking at it, and then you can’t see any of the others.",
+        deed: ["You sent the neighbours away from a dark house", { mercy: 2, gods: -1 }],
+        later: "home",
+      },
+      {
+        t: "Put out every lamp in this street. We’ll stand here with her.",
+        who: "b",
+        mood: "afraid",
+        text: "All of them, Pharaoh? On this night? I don’t know what the gods will make of it. There, that was the last one. It’s very dark, isn’t it? You can see the stars. I’d forgotten that there were so many of them.",
+        deed: ["You had a whole street put out its lamps for one dark house", { mercy: 3, gods: -2 }],
+        later: "dark",
+      },
+    ],
+    later: {
+      lit: {
+        who: "c",
+        mood: "calm",
+        text: {
+          oil: "I’ve got work at the oil press, Pharaoh. I went and asked for it on the next morning, because everybody knew by then, and there wasn’t any point in not asking. I’m allowed to take home what’s left at the bottom of the jars. My mother says that next time you’ll be able to see our house from the river.",
+          grief:
+            "I did the speech, Pharaoh, after you’d gone. She didn’t turn round until I’d got to the end, and then she sang the high part. The neighbours come in most evenings now. They say that I’m not as loud as he was, but that it’ll come.",
+          anger:
+            "She’s kept your lamp, Pharaoh. She won’t light it, and she won’t let anybody else have it either. Last week I found her filling it up. She told me that it was only to stop it from drying out.",
+        },
+      },
+      home: {
+        who: "a",
+        mood: { anger: "hurt", other: "calm" },
+        text: {
+          oil: "After you’d sent them home, Pharaoh, they all came back, one at a time, and in the morning there were fourteen little pots of oil on my step. Nobody would own up to it. I was so angry that I went round to every house to give them back, and I had to sit down and eat something in each of them.",
+          grief:
+            "I lit it on the next night, Pharaoh, when it didn’t count, and there wasn’t anybody looking. I tried to do his speech, and I left out a word. Then somebody on the other side of the wall said it for me. I think that they must all have known it by heart.",
+          anger:
+            "Nobody’s talked to me since you were there, Pharaoh. A wall fell down at the end of the street, and a baby was ill, and they say that they know why. Somebody has painted an eye on my door. I came to ask if you know of a city where I could be left alone to be angry.",
+        },
+        opts: [
+          {
+            only: ["anger"],
+            t: "Come and live here. There’s room to be angry in.",
+            text: "Would I have to light anything, Pharaoh? Then we’ll come. My son will want to bring a pot with him, and he thinks that I don’t know what it’s for. I’d be glad if nobody mentioned it.",
+            deed: ["You took in a woman who was angry with the gods", { mercy: 3, gods: -1 }],
+          },
+        ],
+      },
+      dark: {
+        who: "scribe",
+        mood: "calm",
+        text: {
+          oil: "It’s spread, Pharaoh. In the middle of the night of lamps, the whole of {city} means to put them all out, and then light them again from one flame, so that nobody can tell whose oil it is. The priests have written to ask who gave them leave to do it.",
+          grief:
+            "That street in {city} has asked if it may do the same thing every year, Pharaoh. They want to stand there in the dark until somebody sings, and only then light the lamps. I’ve heard about the singing. I’m told that it’s dreadful, and that people have begun to come from other streets for it.",
+          anger:
+            "There was a lamp burning outside your door this morning, Pharaoh, and none of us put it there. The guard says that a woman brought it, with a boy. She told him that it wasn’t for the gods. It was for you, and she said that you’d know what it meant.",
+        },
+        opts: [
+          {
+            only: ["oil"],
+            t: "I did. Tell the priests to try it for themselves.",
+            text: "I’ll put it a little more gently than that, Pharaoh. I might tell them that it saves oil. It’s true, and it’s the only kind of argument that I’ve ever known to work on them.",
+            deed: ["You let a city share one flame on the night of lamps", { bread: 1, mercy: 1 }],
+          },
+        ],
+      },
+    },
+  },
+
+  // Papyrus Anastasi I, about 1250 BC: one scribe mocks another in a long letter full of sums.
+  sums: {
+    truths: ["friends", "sweeper", "chair"],
+    cast: {
+      a: ["Teaches writing and sums", { f: 0, old: 1 }],
+      b: ["Teaches at the same school", { f: 1, old: 1 }],
+      c: ["Sweeps the school", { f: 0, young: true }],
+    },
+    who: "scribe",
+    mood: "pleased",
+    text: "The whole school at {city} has copies of these, Pharaoh, and so has the garrison. Two of the teachers have been insulting each other by letter. He says that she couldn’t work out how much bread to give a donkey. She says that he once planned a ramp, and that it came out inside the temple. Now they want you to set them a sum in front of everybody, and whoever gets it wrong is to give up being a teacher.",
+    asks: [
+      {
+        t: "Who began this, {a}?",
+        who: "a",
+        mood: { chair: "hurt", other: "calm" },
+        text: {
+          friends: {
+            any: "She did, Pharaoh. I’d been ill for a month, and nobody had come to see me. Then a letter arrived which said that I’d only gone to bed because I was afraid of the seven times table. I laughed until I had to sit up, and then I had to answer it.",
+            guarded:
+              "That’s between the two of us, my lord, and we can’t stand each other. I’ve kept every one of her letters, so that I’ll be able to prove it. They’re in a box. They’re in order.",
+          },
+          sweeper: {
+            any: "She did, Pharaoh, and I’ve answered every letter, and people have been kind about the style. The sums? They’re all correct. You can have anybody you like check them. I’d rather not do one here, standing up, with all this noise going on.",
+            timid:
+              "She did, my lord. My eyes aren’t what they were. I say the words out loud, and somebody else puts in the numbers for me. I’ve been meaning to mention it.",
+          },
+          chair:
+            "She did, Pharaoh, on the day when we were told that there’d only be one teacher here after the harvest. We’d shared a desk for twenty-two years. I’d have let her have it. But my wife can’t get out of bed any more, and somebody has to pay for the woman who sits with her. So I wrote back.",
+        },
+      },
+      {
+        t: "What do you say about him, {b}?",
+        who: "b",
+        text: {
+          friends:
+            "That he’s an old fool, Pharaoh. He put the wrong number of bricks into his last letter on purpose, because he knows that I can’t leave a thing like that alone. Is he eating? I thought that he looked thin when he came in. You needn’t tell him that I asked.",
+          sweeper:
+            "That he’s never been so good, Pharaoh. I’ve known his work for years, and it’s careful, and it’s slow. But there’s a way of sharing by seven in these letters that I’d never seen before. I lay awake over it. I’d very much like to meet whoever thought of that, and I don’t believe that I’m looking at him.",
+          chair:
+            "That I’d like it to be over, Pharaoh. One of us has to go. I thought that if we made a joke of it, then nobody would have to watch it happen. I wrote the first letter, and it was the worst thing that I’ve ever had to write, and everybody laughed.",
+        },
+      },
+      {
+        t: "Do you understand these letters, {c}?",
+        who: "c",
+        mood: { sweeper: "afraid", other: "calm" },
+        text: {
+          friends:
+            "I carry them, Pharaoh. They both ask me how the other one looked while they were reading it, and I’m not to say that they asked. I get a loaf from each of them, every time. So I hope that nobody wins.",
+          sweeper: {
+            any: "Yes, Pharaoh. I do the numbers. He found me working something out in the dust with the broom, and he didn’t shout. He lets me sit by the window, and he taught me all of it. He can’t see the page any more. Please don’t let them take his place away from him because of me.",
+            guarded:
+              "No, my lord. I only sweep. The sand’s easier to clear if you do it in rows of seven, that’s all, and anybody would notice that.",
+          },
+          chair:
+            "Yes, Pharaoh. They cry, you know, when they’ve sent one. He does it in the store room, and she does it in the yard, and I have to sweep round them. I could do your sum, if you like. Then neither of them would have lost.",
+        },
+      },
+    ],
+    decide: [
+      {
+        t: "Then here’s a sum. How many bricks will this ramp need?",
+        who: "scribe",
+        mood: "calm",
+        text: {
+          friends:
+            "They’ve both got it wrong, Pharaoh, and they’re wrong by exactly the same amount. I don’t believe that it was an accident. Each of them was looking across to see what the other one would put. So nobody’s won, and I suppose that the letters will have to go on. They’re both trying to look sorry about it.",
+          sweeper:
+            "He’s asked for the question four times, Pharaoh, and she’s turned her own answer over and is looking at the floor. The boy with the broom has written it in the dust. It’s right. The whole school’s looking at it, and he’s trying to sweep it away.",
+          chair:
+            "She had it before he’d begun, Pharaoh. Then she looked across at him, and she rubbed something out. So he’s won. She’s congratulated him very nicely. I’ve got her tablet here, and you can still read what was on it before.",
+        },
+        deed: ["You set two teachers a sum in front of their whole school", { truth: 1, old: 1 }],
+        later: "sum",
+      },
+      {
+        t: "Nobody’s giving up anything. You’ll both go on teaching.",
+        who: "a",
+        mood: "pleased",
+        text: {
+          friends:
+            "Both of us, Pharaoh? After what she’s called me? Well, if it’s an order. She’ll want to have the last word about it, of course. I’d better go home and get my pens ready.",
+          sweeper:
+            "That’s generous, Pharaoh. In that case I’d like to ask you for a third place, a small one, by the window. I’ll explain whom it’s for. I ought to have done it a good while ago, so you’ll have to give me a moment.",
+          chair:
+            "There can be two of us, Pharaoh? I think that I’d better sit down. She’s going to tell you that there’s something in her eye. I’d be grateful if you’d pretend to believe her.",
+        },
+        deed: ["You let two quarrelling teachers both keep their places", { mercy: 2, justice: 1 }],
+        later: "both",
+      },
+      {
+        t: "Put the broom down, {c}. You try it.",
+        who: "c",
+        mood: { sweeper: "pleased", other: "calm" },
+        text: {
+          friends:
+            "Me, Pharaoh? I can do the first half. They’re both pointing at it behind your back, and they aren’t pointing at the same thing. Now they’ve come over here to look. They’ve got their heads together. I don’t think that they’ve noticed.",
+          sweeper:
+            "It’s four fewer than you’d think, Pharaoh, because of the corner. There. He isn’t angry. He’s telling everybody that he always knew it. He’s got his hand on my shoulder, and I think that he’s holding on.",
+          chair:
+            "I’ve got it wrong, Pharaoh. I forgot to carry the ten. They both said so at once, and they both laughed. I haven’t heard them do that since the letter came about there only being one of them.",
+        },
+        deed: ["You let the boy who sweeps a school answer the teachers’ sum", { bread: 1, justice: 2 }],
+        later: "broom",
+      },
+    ],
+    later: {
+      sum: {
+        who: "b",
+        mood: { friends: "calm", other: "hurt" },
+        text: {
+          friends:
+            "It’s got quite out of hand, Pharaoh. Three other cities have asked us to come and do it for them. We go in the same boat, and we don’t speak to each other, and he brings the cushions. I came to ask if you’d set us a harder one, because people have begun to notice that we never win.",
+          sweeper:
+            "He gave up teaching on the next day, Pharaoh, because he’d said that he would, and he won’t see anybody. I’ve got the best pupil in Egypt in my class, and he won’t pick up a pen. He says that he’d sooner sweep. I won, and I’ve never been so sorry about anything.",
+          chair:
+            "He found my tablet, Pharaoh. I’d thought that I’d rubbed it out. He came to my house and put the key to the school down on the table, and he said that he wouldn’t be given things. So I pushed it back. It’s been going from one side of that table to the other for weeks, and nobody’s teaching the children.",
+        },
+        opts: [
+          {
+            only: ["sweeper"],
+            t: "Take the boy to his door, and leave them there together.",
+            text: "I’ll do it today, Pharaoh. I’ll give the boy one of my sums to take with him, one that has a mistake in it. I don’t think that either of them could keep quiet about that for long.",
+            deed: ["You sent a boy back to the old teacher who’d taught him", { kin: 1, mercy: 2 }],
+          },
+          {
+            only: ["chair"],
+            t: "Have two keys cut. I want both of you there tomorrow.",
+            text: "Two keys, Pharaoh. We’ve got a hundred and forty years between us, and neither of us thought of that. I’ll go and tell him. I’ll let him say that it was his idea.",
+            deed: ["You gave two old teachers a key each", { mercy: 2, justice: 1 }],
+          },
+        ],
+      },
+      both: {
+        who: "a",
+        mood: { chair: "hurt", other: "calm" },
+        text: {
+          friends:
+            "The letters have stopped, Pharaoh. Once neither of us could lose, there didn’t seem to be any reason for them, and I found that I missed them more than I can say. So I went and knocked on her door, and I’d brought a sum. She told me that it was the rudest thing I’d ever done, and that I’d better come in.",
+          sweeper:
+            "I can’t see the page at all now, Pharaoh. I say good morning to them, and I sit down, and he does the teaching. If he’s impatient with the slow ones, then I cough. He’s found out something new about circles. He had to explain it to me twice, and I’ve never enjoyed anything so much.",
+          chair:
+            "My wife has died, Pharaoh. I wasn’t at the school for most of a month. Nobody told me that my classes were being taught, because they thought that I’d worry about it. I came back, and the work was all done, in the other hand. I wanted you to know what it was that you’d paid for.",
+        },
+      },
+      broom: {
+        who: "c",
+        mood: "pleased",
+        text: {
+          friends:
+            "I’m in the school now, Pharaoh. I sit at the front, and they both teach me, and each of them tells me that the other one’s way is wrong. So I know two ways to do everything. They always come out the same, and I’ve stopped telling them that, because it spoils it for them.",
+          sweeper:
+            "I’ve got my own place, Pharaoh, by the window. He still comes in every morning. He asks me what’s on the page, and I read it to him, and then he tells me what it means. I sweep as well. Nobody makes me do it. It’s just that I think better with a broom.",
+          chair:
+            "The temple still said that there could only be one teacher, Pharaoh, so they’ve told it that there is. He comes in the morning and she comes in the afternoon, and they share the one wage. I’m there for both halves. I take his wife her water in the middle of the day.",
+        },
+        opts: [
+          {
+            only: ["chair"],
+            t: "Tell the temple that I say there are two.",
+            text: "I’ll tell them, Pharaoh. They won’t believe me, because I’m the one who sweeps. Would you write it down? I’ll check it for you, if you like.",
+            deed: ["You told a temple to pay two teachers", { justice: 2, bread: 1 }],
+          },
+        ],
+      },
+    },
+  },
+
+  // The Instruction of Amenemope, about 1100 BC: don’t laugh at a blind man, for a person is clay and straw.
+  harpist: {
+    truths: ["host", "rival", "himself"],
+    cast: {
+      a: ["The blind harpist", { f: 0 }],
+      b: ["Pours the wine at the feasts", { f: 1, young: true }],
+      c: ["Plays the flute beside him", { f: 0 }],
+    },
+    who: "scribe",
+    text: "You’ll remember the feast last night, Pharaoh, and the blind harpist who walked into the table. Somebody had moved it, and everybody laughed. He’s asked to see you this morning. He says that he knows who laughed, from the voices, and in what order. He wanted me to tell you that before you decided whether to let him in. I’ve let him in.",
+    asks: [
+      {
+        t: "Who moved the table, {a}?",
+        who: "a",
+        mood: { any: "calm", timid: "afraid" },
+        text: {
+          host: {
+            any: "Somebody with four rings on one hand, Pharaoh. I heard them click on the wood. There’s only one person at {city} who wears four, and it’s the one whose house we were in. I play there every week, so I thought about whether I should tell you, and then I thought that I was tired of thinking about it.",
+            timid:
+              "I couldn’t say, my lord. I can’t see. People often remind me of that before I say anything. I eat in that house, you know, and there isn’t another one that’ll have me.",
+          },
+          rival: {
+            any: "The man who plays beside me, Pharaoh. We’ve sat next to each other for nine years. He always breathes in before he does something that he’s ashamed of, and I heard him breathe in.",
+            gentle:
+              "I’d rather that you didn’t ask me, my lord. He has a new baby, and he isn’t sleeping, and they’ve told him that they can only keep one of us. I came to talk about the laughing. I didn’t come about him.",
+          },
+          himself: {
+            any: "I did, Pharaoh. I have it moved. I do it at every feast. My hands aren’t as good as they were, and nobody sends for an old harpist, but they’ll always send for the one who walks into things.",
+            guarded:
+              "It’s only a bit of fun, my lord. People enjoy it. I came because I’d heard that you were asking about it, and I don’t want anybody to be in trouble over a table.",
+          },
+        },
+      },
+      {
+        t: "Did I laugh?",
+        who: "a",
+        text: {
+          himself:
+            "You did, Pharaoh. You were the fourth. And then you stopped before the others, and I heard you put down your cup. That’s what I can’t get over. I’d been doing it for years, and it had never cost me anything. Then I heard that cup, and I thought, somebody’s sorry for me. I’d forgotten that anybody could be.",
+          other:
+            "You did, Pharaoh. You were the fourth. And then you stopped before the others, and I heard you put down your cup. I’ve been thinking about that cup all night. It’s the reason that I came to you, and didn’t just go home.",
+        },
+      },
+      {
+        t: "You were pouring, {b}. What did you see?",
+        who: "b",
+        text: {
+          host: "All of it, Pharaoh. They’d made a bet on how many steps he’d take, and the table was moved while he was tuning. I was told to keep on pouring. Afterwards I was given a ring, so that I’d forget about it. I’ve got it here. I haven’t forgotten about it.",
+          rival:
+            "The one with the flute put out his foot, Pharaoh, and pulled the table round with it. Everybody else was watching the dancers. When they all laughed, he didn’t. He went quite white, and he played the whole of the next song wrong.",
+          himself:
+            "He asks me where the table is, Pharaoh, every time, before they come in. We walk it twice, with his hand on my shoulder. But last night I’d put it a bit too near, and he really was hurt. I helped him to wash the cut. He told me not to mind, because it had got a better laugh.",
+        },
+      },
+    ],
+    decide: [
+      {
+        t: "You’ll play tonight, and nobody eats until you’ve finished.",
+        who: "a",
+        mood: "pleased",
+        text: "Then I’ll play them the long one, Pharaoh. It’s about how everybody goes into the ground in the end, and how nobody has ever taken his rings with him. There are forty verses. I should think that they’ll begin to smell the goose at about the twentieth.",
+        deed: ["You made a whole feast wait, hungry, for a blind harpist", { mercy: 2, justice: 1 }],
+        later: "song",
+      },
+      {
+        t: "Whoever moved it will walk round that table blindfolded.",
+        who: { host: "b", rival: "c", himself: "a" },
+        mood: { himself: "pleased", other: "calm" },
+        text: {
+          host: "I tied the cloth myself, Pharaoh. It only took four steps. Then our host stood still, with both hands out, and asked if there was anybody left in the room. Nobody answered, and nobody laughed either. I think that was the worst part of it.",
+          rival:
+            "I’d have done it without being told to, Pharaoh. I went from the door to where he sits. It took me a long time, and I’d never known that it was so far. When I’d nearly got there, he put out his hand and told me to mind the step.",
+          himself:
+            "But I’m wearing one already, Pharaoh, in a manner of speaking. That’s the first time that I’ve laughed about it myself. Do you want me to do it now? It’s hardly worth it, with so few people in.",
+        },
+        deed: ["You had a man walk blindfolded, as he’d made a blind man walk", { justice: 2, mercy: -1 }],
+        later: "cloth",
+      },
+      {
+        t: "I laughed at you, and I’m sorry for it.",
+        who: "a",
+        mood: "calm",
+        text: "Thank you, Pharaoh. I don’t know what one says. I’d got something ready in case you were angry, and something else in case you told me that you couldn’t remember it. I hadn’t got anything ready for this. I’ll play for you, shall I? I’m better at that.",
+        deed: ["You told a blind harpist that you were sorry for laughing", { truth: 3, mercy: 1 }],
+        later: "sorry",
+      },
+    ],
+    later: {
+      song: {
+        who: "scribe",
+        mood: "calm",
+        text: {
+          host: "The harpist at {city} has made a new song, Pharaoh, and it’s about a table. There’s a place in it where a name ought to come, and he stops there and leaves it out, and the whole room holds its breath. The leader of the city has written to you and wants it forbidden.",
+          rival:
+            "The two of them play that long song together now at {city}, Pharaoh. There’s a part in it for the flute that wasn’t there before. It always comes in a little late, as if it were asking to be let in. People think that it was written that way.",
+          himself:
+            "That harpist at {city} has never walked into a table again, Pharaoh, and he’s sent for more than he ever was. It turns out that he’d been very good all those years, and that nobody had been listening. His hands are bad now. The girl who pours the wine has learned to play the low strings for him.",
+        },
+        opts: [
+          {
+            only: ["host"],
+            t: "I can’t forbid a name that isn’t in it.",
+            text: "I’ll write that, Pharaoh, just as you’ve said it. I might add that anybody who objects to the gap must know what goes in it. No, I’ll leave that out as well.",
+            deed: ["You refused to forbid a harpist’s song", { truth: 2, justice: 1 }],
+          },
+        ],
+      },
+      cloth: {
+        who: { host: "b", rival: "a", himself: "b" },
+        mood: { himself: "hurt", other: "calm" },
+        text: {
+          host: "It’s a strange house to work in now, Pharaoh. Our host walks about in it at night with the cloth on, holding on to the wall. I thought that it was for shame, and I asked about it, and I was told that it was to learn. The harpist’s been given a room there. I hear them counting the steps together.",
+          rival:
+            "He leads me home after the feasts now, Pharaoh. He tells me what everybody was wearing, and he does it badly, because he’s never noticed what anybody wears. They kept both of us on in the end. I go in and play for the baby. If I stop before it’s asleep, then it knows.",
+          himself:
+            "He did it that morning, Pharaoh, because you’d told him to, and he made everybody laugh. So he did it again at the next feast, and he fell badly. He can’t hold the harp any more. He asked me if they’d laughed, and I told him that they had. They hadn’t.",
+        },
+        opts: [
+          {
+            only: ["himself"],
+            t: "Bring him to me. He can teach somebody else to play.",
+            text: "I’d like it to be me, Pharaoh, if you don’t mind. I know where he likes the harp to stand. I’ll tell him that you’re short of a teacher, because he wouldn’t come if he thought that you were being kind.",
+            deed: ["You brought a hurt harpist to court to teach", { mercy: 3 }],
+          },
+        ],
+      },
+      sorry: {
+        who: { rival: "c", other: "a" },
+        mood: "calm",
+        text: {
+          host: "They’ve all been to see me, Pharaoh, since they heard what you’d said. The one with the rings came, and then the cook, and then two people who hadn’t even been at the feast. I’ve been trying to be gracious about it. By the end of the day I’d run out of things to say, so now I let them carry the harp.",
+          rival:
+            "I told him that it was me, Pharaoh. I thought that if you could say it, then I’d better. He said that he knew, because I always breathe in. Nine years I’ve sat beside him, and he’d never told me that. Then he asked how the baby was.",
+          himself:
+            "I’ve stopped doing it, Pharaoh. At the first feast without it they were all waiting, and I could hear them waiting. So I told them that I’d known where the table was all along. Then I played. I’d thought that I knew every kind of silence there is, but I hadn’t heard that one for years.",
+        },
+      },
+    },
+  },
+
+  // Isis and the seven scorpions, about 350 BC: one door shut on a stranger, and one opened.
+  door: {
+    truths: ["fear", "pride", "poor"],
+    cast: {
+      a: ["Shut her door on you", { f: 1 }],
+      b: ["Opened her door to you", { f: 1, young: true }],
+      c: ["Servant at the house with the red door", { f: 0, young: true }],
+    },
+    who: "c",
+    mood: "afraid",
+    text: "I’ve come from the house with the red door, Pharaoh. You knocked there last night, in the rain, in an old cloak, and nobody let you in. I was the one who looked through the crack. We didn’t know who you were. Now her little girl’s been stung by a scorpion, and the doctor here can’t bring the fever down, and yours is with you on the boat. She’s standing outside. She says that she’s got no right to ask.",
+    asks: [
+      {
+        t: "Why did you shut the door on me, {a}?",
+        who: "a",
+        mood: { fear: "afraid", other: "hurt" },
+        text: {
+          fear: {
+            any: "I was frightened, Pharaoh. Somebody knocked on another wet night, and I opened the door to them, and that’s how I lost my husband. I heard you. I stood there with my hand on the bar, and I listened to you go away down the steps.",
+            guarded:
+              "We were asleep, my lord. No, we weren’t asleep. I don’t open the door after dark, and I have a reason for it, and I’d rather not go into it now. Please, she’s very hot.",
+          },
+          pride: {
+            any: "Because you looked poor, Pharaoh. I could dress it up, but that’s what it was. I saw a wet cloak, and I thought about my floor. I’ve been sitting beside her all night with nothing to do but think of a better reason, and I haven’t found one.",
+            timid:
+              "I didn’t know that it was you, my lord. If I’d known who it was, I’d have had every lamp in the house lit. I know what I’ve just said. I heard it as well.",
+          },
+          poor: "I knew who you were, Pharaoh. I’ve seen you go by on the barge. There’s nothing in that house. We’ve sold all of it, even the beds, and the red door’s the only thing that we’ve got left. I thought that if you came in and saw, then the whole city would know by the morning.",
+        },
+      },
+      {
+        t: "You let me in, {b}. Do you know her?",
+        who: "b",
+        text: {
+          fear: "I wash her sheets, Pharaoh. She used to sing, and you could hear it from the street. She lent me the money for the roof that you were sitting under, and she’s never asked me for it. I don’t think that it was you she shut the door on.",
+          pride:
+            "I’ve knocked at that door myself, Pharaoh, when my own little boy had a fever, and it was about the same time of night. But hers is only four. She waves to me from the roof. Would your doctor go, if you asked him? I could hold the lamp for him.",
+          poor: "I know that the cook has left, Pharaoh, and the gardener, and that there’s only smoke from that house on one day in three. I leave a loaf on the wall. It’s always gone in the morning, and neither of us has ever mentioned it. I wouldn’t have told you, but you asked me.",
+        },
+      },
+      {
+        t: "What’s it like in that house, {c}?",
+        who: "c",
+        text: {
+          fear: "There are four bars on the door, Pharaoh, and she counts them every night. I sleep on the floor inside it. She’s never been unkind to anybody. It’s only that she can’t bear the sound of rain.",
+          pride:
+            "It’s very clean, Pharaoh. The little girl isn’t allowed to play in the yard, because of the dust. So she went out there by herself, at night, to see what it was like, and that’s when she was stung.",
+          poor: "It echoes, Pharaoh. I don’t get paid. I only stayed because there’d have been nobody to answer the door. We’ve got a game that we play with the little one, where we go from room to room and say what’s in them.",
+        },
+      },
+    ],
+    decide: [
+      {
+        t: "Get my doctor to her. Run.",
+        who: "a",
+        mood: "calm",
+        text: "I don’t know what to say, Pharaoh. I’ve opened my mouth twice, and there’s nothing in it. He’s gone already, hasn’t he? Then I’ll go too, if I may. I’ll leave the door open for him.",
+        deed: ["You sent your own doctor to a house that had shut you out", { mercy: 3 }],
+        later: "doctor",
+      },
+      {
+        t: "First ask her pardon, the one who let me in.",
+        who: "a",
+        mood: "hurt",
+        text: "Now, Pharaoh, while she’s lying there? Yes. I’ve asked her. She says that there isn’t time for it, and that we should go. She’s got hold of my sleeve. She’s brought a lamp.",
+        deed: ["You made a mother ask for pardon before you’d send a doctor", { justice: 2, mercy: -2 }],
+        later: "pardon",
+      },
+      {
+        t: "You had no room for me. I have no doctor for you.",
+        who: "a",
+        mood: "hurt",
+        text: "No, Pharaoh. I told them that you’d say that. I only came so that I’d be able to tell myself I’d asked. I’ll go back to her now. I’ve been away for longer than I meant to be.",
+        deed: ["You kept your doctor from a child because of a shut door", { mercy: -3, kin: -2 }],
+        later: "refused",
+      },
+    ],
+    later: {
+      doctor: {
+        who: { pride: "b", other: "a" },
+        mood: "calm",
+        text: {
+          fear: "She’s well, Pharaoh. She’s got a mark on her foot, and she shows it to everybody. I’ve had three of the bars taken off the door. People do knock when it rains, because they’ve heard about you. I open it as wide as my hand, and I look, and then I open it the rest of the way. So far it’s always been somebody wet.",
+          pride:
+            "She’s well, Pharaoh, and the two of them are at my house every day, with their dusty feet. But I’ve got a complaint. It’s got about that somebody holy sat on my floor in the rain, and people came in the night and dug it up, to take some home. I haven’t got a floor any more.",
+          poor: "She’s well, Pharaoh. There was nowhere for your doctor to sit, so he sat on the ground beside her, and he never told a soul about it. I told them myself, in the end. It was like putting down something heavy. I’ve sold the red door. We live with the one who took you in, and there’s smoke every day.",
+        },
+        opts: [
+          {
+            only: ["pride"],
+            t: "I’ll send you a floor, and a guard until they’ve forgotten.",
+            text: "A plain one, please, Pharaoh. If it’s a good one, then they’ll only want that as well. And could you ask the guard to come in when it rains? I wouldn’t like him to stand out there.",
+            deed: ["You mended the floor of the house that had taken you in", { mercy: 1, justice: 2 }],
+          },
+        ],
+      },
+      pardon: {
+        who: "b",
+        mood: "hurt",
+        text: {
+          fear: "The little girl lived, Pharaoh, but she limps. Your doctor says that he came to her an hour too late. Her mother asked for my pardon that morning, as you’d told her to, and on the way there she told me why she never opens the door. Then I felt that I ought to have been the one who was asking.",
+          other:
+            "The little girl lived, Pharaoh, but she limps. Your doctor says that he came to her an hour too late. Her mother opens the door to everybody now, and she’s very polite, and I can see her thinking about that hour. I’d forgiven her before she’d got across the street. I wish that you’d asked me first.",
+        },
+      },
+      refused: {
+        who: "c",
+        mood: { poor: "calm", other: "hurt" },
+        text: {
+          poor: "She lived, Pharaoh. The young woman who’d let you in went from door to door all night, until she found an old man who catches snakes, and he knew what to do. By the morning there were forty people in that empty house, and they’d all brought something to sit on. They don’t talk about you there.",
+          other:
+            "She died, Pharaoh, on the same night. The young woman who’d let you in sat with them until it got light. The house is shut up now. Somebody’s written “No room” on the red door. I used to think that it was meant for my mistress. I’m not sure that it is.",
+        },
+        opts: [
+          {
+            only: ["fear", "pride"],
+            t: "It was meant for me. I’ll go there, and knock.",
+            text: "I’d go in the evening, Pharaoh, and I’d go by yourself. I don’t know if she’ll come to the door. But she’ll be behind it. She always is.",
+            deed: ["You went to the door of a mother whom you’d turned away", { truth: 2, kin: 1 }],
+          },
+        ],
+      },
+    },
+  },
 };
