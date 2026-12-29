@@ -1,6 +1,6 @@
 // What can follow a temple that was destroyed: a greater one on the same ground, or a small stone that says what stood there.
 // The models came with "A destroyed temple can be built again greater, or remembered with a small stone".
-// They are in PR 59, not here yet: add LOST_TEMPLE_THINGS to things.js once that has been merged into this branch.
+// They are in PR 59, not here yet: add LOST_TEMPLE_THINGS and FALLS (falls.js) to things.js once that has been merged into this branch.
 import { landModel } from "./game-on-film.js";
 import { brokenMonument, RUINED } from "../../src/art/broken-monuments.js";
 import { monumentModel } from "../../src/art/monuments.js";
