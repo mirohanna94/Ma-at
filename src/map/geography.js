@@ -14,9 +14,11 @@ export const CITY_SPOTS = CITIES.map((place) => ({
 }));
 
 const SITE_X = {
+  hawara: 28.6,
+  mouth: 60.7,
   saqqara: 0.4 + GIZA_SHIFT,
   sphinx: -1.2 + GIZA_SHIFT,
-  abyhill: 59.1,
+  abyhill: 54,
   west: 64,
   edfhill: 72,
   qwst: 60.6,
@@ -33,6 +35,15 @@ export const SITE_SPOTS = Object.fromEntries(
       x: SITE_X[siteId] ?? stretchX(spot.x),
     },
   ]),
+);
+
+// Where Hermopolis, Abydos and the sites near them were at first. The farms and woods were laid out around these, and saved
+// games know each farm and tree by its number, so the lists are still made from here (land-spots.js, wood-spots.js).
+const FIRST_CITY_X = { hrm: stretchX(9.6), abd: stretchX(13.5) };
+const FIRST_SITE_X = { hawara: stretchX(6.6), mouth: stretchX(6.6), abyhill: 59.1 };
+export const FIRST_CITY_SPOTS = CITY_SPOTS.map((spot) => ({ ...spot, x: FIRST_CITY_X[spot.id] ?? spot.x }));
+export const FIRST_SITE_SPOTS = Object.fromEntries(
+  Object.entries(SITE_SPOTS).map(([id, spot]) => [id, { ...spot, x: FIRST_SITE_X[id] ?? spot.x }]),
 );
 
 export const PALACE_X = -5.2;

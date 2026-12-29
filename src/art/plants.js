@@ -11,6 +11,7 @@ import {
   workSpot,
 } from "../map/geography.js";
 import { cityLots } from "../map/city-lots.js";
+import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 import { fayumGreen, isDry } from "../map/waters.js";
@@ -35,6 +36,8 @@ const hidesAStatue = (x, z) =>
   CITY_SPOTS.some((city, index) =>
     cityLots(index).statues.some((lot) => Math.abs(lot.x - x) < 0.8 && z - lot.z > -0.5 && z - lot.z < 1.2),
   );
+const hidesOsiris = (x, z) =>
+  Math.abs(x - OSIRIS_SPOT.x) < 1.1 && z - OSIRIS_SPOT.z > -0.9 && z - OSIRIS_SPOT.z < 2.6;
 
 export function plantPalmsAndReeds() {
   for (let x = -22; x < RIVER_END; x += 0.95) {
@@ -62,6 +65,7 @@ export function plantPalmsAndReeds() {
           !beforeThePalace(x, z) &&
           isDry(x, z, 0.25) &&
           !hidesAStatue(x, z) &&
+          !hidesOsiris(x, z) &&
           // Room for the way down to each city's dock.
           !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
       ),
