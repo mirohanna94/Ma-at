@@ -1,5 +1,7 @@
 // "Go to war", on the war stone: the commander says where the army could march, or why it can't yet.
-import { inWords } from "../text/childhood.js";
+import { hundredsToMarch } from "../army/companies.js";
+import { sizeInWords } from "../army/words.js";
+import { armyStrength } from "../rules/battle.js";
 import { heldCity, marching } from "../invasion/enemies.js";
 import { planRaid, raidIsOut, whoCouldRaid } from "../guilds/border.js";
 import { RAID } from "../guilds/border-text.js";
@@ -33,10 +35,10 @@ export function goToWar() {
   const raiders = whoCouldRaid();
   const raid =
     raiders && !raidIsOut() ? [{ t: RAID.option, sub: RAID.optionSub, f: () => planRaid(raiders) }] : [];
-  if (state.at.barracks < 2 && raid.length) {
+  if (hundredsToMarch() < 2 && raid.length) {
     return { ...notNow(FEW_MEN), opts: [...raid, ...notNow("").opts] };
   }
-  if (state.at.barracks < 2) {
+  if (hundredsToMarch() < 2) {
     return notNow(
       "I’d need two hundred men in the barracks before I could march anywhere, Pharaoh. Carve crews under the barracks on this stone, and ask me again when they’ve learned which end of a spear to hold.",
     );
@@ -45,7 +47,7 @@ export function goToWar() {
     who: "general",
     mood: "pleased",
     text:
-      `There are ${inWords(state.at.barracks)} hundred men in the barracks, Pharaoh, and they’d rather march than drill. We can go up the river for the gold of Kush and come home again. Or we can go to stay, there or in the west or along the coast.` +
+      `What we have is ${sizeInWords(armyStrength())}, Pharaoh, and the men would rather march than drill. We can go up the river for the gold of Kush and come home again. Or we can go to stay, there or in the west or along the coast.` +
       (nubia().wed
         ? " I won’t take Napata itself, though, while your own family lives in the king’s house."
         : nubia().under

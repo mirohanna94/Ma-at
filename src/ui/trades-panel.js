@@ -29,6 +29,7 @@ export function setUpTrades() {
   byId("tradesb").onclick = () => {
     sound.sfx("page");
     byId("guilds").hidden = true;
+    byId("armies").hidden = true;
     byId("trades").hidden = !byId("trades").hidden;
     byId("trades").scrollTop = 0;
   };
