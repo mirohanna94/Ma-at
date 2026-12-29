@@ -112,6 +112,7 @@ let failures = 0;
 for (const thing of things) {
   const { id, forms } = thing;
   const began = Date.now();
+  const failedBefore = failures;
   for (const index of forms.keys()) {
     const name = join(folder, `${id}-${index + 1}`);
     try {
@@ -124,7 +125,10 @@ for (const thing of things) {
       console.log(`  ${id} ${index + 1} FAILED: ${error.message.slice(0, 300)}`);
     }
   }
-  await writeFile(join(folder, id + ".json"), JSON.stringify(thing));
+  // gather.mjs only takes a thing once this is there, so every form has to be.
+  if (failures === failedBefore) {
+    await writeFile(join(folder, id + ".json"), JSON.stringify(thing));
+  }
   console.log(id, forms.length, Math.round((Date.now() - began) / 1000) + "s");
 }
 await browser.close();

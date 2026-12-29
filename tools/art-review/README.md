@@ -16,7 +16,7 @@ can be seen, put it on the page. The page's address and its folder are in projec
 
 1. Add it to `things.js`, or add a form to a thing that is there already. The top of the file explains the fields.
 2. Check the camera: `node tools/art-review/film.mjs --stills /tmp/look <id>` makes one picture of each form in seconds.
-3. Film it: `node tools/art-review/film.mjs /tmp/forms <id>`. A form on the map takes about 20 seconds, a single model about 6.
+3. Film it: `node tools/art-review/film.mjs /tmp/forms <id>`. A form on the map takes about 20 seconds, a single model about 10, and a raid two minutes or more.
 4. Get the live `things.json` first, because others add to it too. Then
    `node tools/art-review/gather.mjs /tmp/forms <page folder>`.
 5. Publish only `things.json` and the new `clips/<id>.mp4` and `clips/<id>.jpg` to the page.

@@ -22,10 +22,10 @@ await mkdir(join(page, "clips"), { recursive: true });
 
 // In the order that the page shows them.
 const GROUPS = [
-  ["gods", "Golden gods"],
-  ["statues", "Statues"],
   ["raids", "Raids"],
   ["wear", "Wearing away"],
+  ["gods", "Golden gods"],
+  ["statues", "Statues"],
   ["cities", "Cities"],
   ["buildings", "Buildings"],
   ["towns", "Farms and towns"],
@@ -74,7 +74,7 @@ async function sideBySide(id, files, wide, high, films) {
     await stack(
       films,
       join(page, "clips", id + ".mp4"),
-      "-c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart -an"
+      "-c:v libx264 -preset fast -crf 27 -pix_fmt yuv420p -movflags +faststart -an"
         .split(" ")
         .concat("-t", Math.max(...lengths)),
       ["-stream_loop", "-1"],
