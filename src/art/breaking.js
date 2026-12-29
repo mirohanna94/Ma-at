@@ -238,8 +238,10 @@ function closeUp(places, colours, before, left, raw, seed) {
     const middle = [0, 1, 2].map(
       (axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / corners.length,
     );
-    const wide = Math.max(
-      ...corners.map((corner) => Math.hypot(corner[0] - middle[0], corner[2] - middle[2])),
+    // A wide break is rough, but it isn't a mountain.
+    const wide = Math.min(
+      0.13,
+      Math.max(...corners.map((corner) => Math.hypot(corner[0] - middle[0], corner[2] - middle[2]))),
     );
     middle[1] += (chanceAt(middle[0], middle[2], seed) - 0.25) * wide * 0.7;
     const inside = (corner) => {

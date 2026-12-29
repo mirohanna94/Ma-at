@@ -530,7 +530,7 @@ test("everybody can be heard to the end, and nothing that was written is never s
   talkToAll();
   now().metals.found = 1;
   const { theyAskForASchool } = await import("../src/guilds/scenes.js");
-  for (const place of ["copper", "crafts", "border"]) {
+  for (const place in SCENES.seed.doing) {
     talk(theyAskForASchool(crewFrom(0), place));
   }
   // Each way that a scroll can be lost, so that hearing of it doesn't hang on the dice either.

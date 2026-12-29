@@ -7,7 +7,7 @@ globalThis.matchMedia ??= () => ({ matches: false });
 const { buildLandModels, landKinds } = await import("../src/art/land-models.js");
 const { osirisModel } = await import("../src/art/osiris-statue.js");
 const { TOWN_STATUE_BUILDERS } = await import("../src/art/town-statues.js");
-const { tornGod } = await import("../src/art/gods.js");
+const { BROKEN_LOOKS, tornGod } = await import("../src/art/gods.js");
 const { loadModels } = await import("../src/art/shapes.js");
 const { monumentModel } = await import("../src/art/monuments.js");
 const { brokenMonument } = await import("../src/art/broken-monuments.js");
@@ -37,8 +37,8 @@ test("Osiris has all his looks, and every golden god can be torn", () => {
     osirisModel(look).children.forEach((part) => isSolid(part.geometry, "Osiris " + look));
   }
   for (const { id } of CITY_SPOTS) {
-    for (const headGone of [false, true]) {
-      const { gold, stone } = tornGod(id, headGone);
+    for (const look of BROKEN_LOOKS) {
+      const { gold, stone } = tornGod(id, look);
       isSolid(gold, id);
       isSolid(stone, id);
     }

@@ -4,16 +4,21 @@ import { clamp } from "../lib/maths.js";
 import { state } from "../rules/state.js";
 import { ABYDOS, isNearCity } from "../rules/upkeep.js";
 
-export const RAID_LASTS = 15;
-export const FIRE = 2.8;
-export const WALLS = [3.6, 11]; // when the walls start to come down, and when they are down
-export const GOD = 9.4; // the golden god, and the pharaoh's buildings nearby
-export const OSIRIS = [4.5, 8.6]; // the ropes are pulled tight, and he comes down
+// First they come, then the guard of the city tries to hold them, and only then does anything get broken.
+export const RAID_LASTS = 21;
+export const SEEN = 1.6; // the people see them coming
+export const CLASH = [4.6, 8.4]; // the guard fights, and the last of them goes down
+export const FIRE = 8.8;
+export const WALLS = [9.4, 17]; // when the walls start to come down, and when they are down
+export const GOD = 15.6; // the golden god, and the pharaoh's buildings nearby
+export const OSIRIS = [11.6, 15.6]; // the ropes are pulled tight, and he comes down
 
-export const raid = { city: -1, age: 0, x: 0 };
+// `tell` is called with what is happening and where, so that the page can say it in words.
+export const raid = { city: -1, age: 0, x: 0, tell: null };
 
-export function beginRaid(city, x) {
+export function beginRaid(city, x, tell = null) {
   raid.x = x;
+  raid.tell = tell;
   raid.city = city;
   raid.age = 0;
 }
@@ -38,6 +43,10 @@ export function raidWrecks(index) {
   const { city, age } = now();
   return city === index ? clamp((age - WALLS[0]) / (WALLS[1] - WALLS[0]), 0, 1) : undefined;
 }
+
+// The news waits, and the city keeps its own name, until it has been seen to fall.
+export const isFallingNow = (index) => now().city === index;
+export const aCityIsFalling = () => now().city >= 0;
 
 export const beforeFire = (index) => now().city === index && now().age < FIRE;
 export const beforeGodFalls = (index) => now().city === index && now().age < GOD;
