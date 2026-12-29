@@ -1,5 +1,6 @@
 // Keeps the farms, houses, stores and ruins on the map in step with what the land remembers.
 // New things rise out of the ground, old ones sink back, and stores fill and empty while you watch.
+import { headingOf, hullSize, sail } from "../movement/river-traffic.js";
 import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
 import { cropSpots, crops } from "./fields.js";
 import { groundHeight } from "./ground.js";
@@ -316,31 +317,25 @@ function startMovers(name, kind, most) {
   return pools[name];
 }
 
-function animateBoats(seconds, bargeX) {
+function animateBoats(seconds) {
   const sails = startMovers("sailing", "felucca", 32);
   const water = state.season === 0 ? 0.02 : -0.1;
   boats.forEach((boat, index) => {
-    boat.x += boat.speed * seconds;
     if (boat.x > RIVER_END - 1 || boat.x < -24) {
       boat.x = clamp(boat.x, -24, RIVER_END - 1);
-      boat.speed = -boat.speed;
+      boat.speed = Math.abs(boat.speed) * (boat.x > 0 ? -1 : 1);
     }
-    const nearBarge = clamp(1 - Math.abs(boat.x - bargeX) / 3.6, 0, 1);
-    // Boats keep to their own side, but go round the barge when it is tied up at that bank.
-    const roundBarge = clamp(nearBarge * 3, 0, 1) * clamp(Math.abs(barge.st.d) * 1.6, 0, 1);
-    const across = lerp(
-      (boat.speed > 0 ? 1 : -1) * (0.66 + nearBarge * 0.3),
-      -Math.sign(barge.st.d) * 0.6,
-      roundBarge,
-    );
-    const slope = riverZ(boat.x + 0.1) - riverZ(boat.x);
+    const size = 0.2 + (index % 3) * 0.04;
+    const [long, wide] = hullSize("felucca", size);
+    const ship = sail("village" + index, { x: boat.x, speed: boat.speed, long, wide, seconds });
+    boat.x = ship.x;
     placeMover(
       sails,
       boat.x,
       water + Math.sin(waterClock.value * 1.4 + index * 2) * 0.02,
-      riverZ(boat.x) + across,
-      (0.2 + (index % 3) * 0.04) * (1 - nearBarge * 0.4),
-      Math.atan2(boat.speed > 0 ? 1 : -1, (boat.speed > 0 ? 1 : -1) * slope * 10),
+      riverZ(boat.x) + ship.d,
+      size,
+      headingOf(ship, Math.sign(boat.speed)),
     );
   });
   sails.mesh.instanceMatrix.needsUpdate = true;
@@ -393,7 +388,7 @@ export function animateLand(seconds, bargeX) {
   }
   const time = waterClock.value;
   animateGrowth(seconds, bargeX);
-  animateBoats(seconds, bargeX);
+  animateBoats(seconds);
   animateSmoke(time);
   growFarmCrops(seconds);
 }

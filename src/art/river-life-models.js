@@ -26,6 +26,30 @@ const CLAY = "#9e6450";
 const LIMEWASH = "#f1e6cd";
 const LINEN = "#f3ead6";
 const REED = "#b98a4e";
+
+// Bundles of papyrus tied side by side, with both ends bent up, as in the scenes of fowlers and fishermen.
+function reedRaft() {
+  const parts = [];
+  for (let i = -2; i <= 2; i++) {
+    const colour = i % 2 ? "#b9a257" : "#a7984c";
+    const x = i * 0.125;
+    parts.push(
+      cylinder(0.07, 0.07, 1.3, colour, 0, -0.65, 0, 8)
+        .rotateX(Math.PI / 2)
+        .translate(x, 0, 0),
+    );
+    for (const end of [1, -1]) {
+      const [front, back] = end > 0 ? [0.02, 0.07] : [0.07, 0.02];
+      const tip = cylinder(back, front, 0.24, colour, 0, -0.12, 0, 8);
+      parts.push(tip.rotateX(Math.PI / 2 - end * 0.5).translate(x, 0.045, end * 0.73));
+    }
+  }
+  for (const z of [-0.55, -0.18, 0.18, 0.55]) {
+    parts.push(box(0.66, 0.15, 0.035, "#6f5a2c", 0, -0.073, z));
+  }
+  return parts;
+}
+
 const GRAIN = "#ecc569";
 
 const legs = (colour, length, spreadX, spreadZ, thickness = 0.018) =>
@@ -249,6 +273,8 @@ const BUILDERS = {
       box(0.66, 0.05, 0.1, PALE_WOOD, 0, 0.07, -0.68),
     ],
   },
+  reedRaft: { parts: reedRaft },
+  waterDrop: { parts: () => [box(0.035, 0.05, 0.035, "#e6f3f2")], flat: true },
   stoneOnRaft: {
     parts: () => [box(0.3, 0.27, 0.42, "#e2cda3"), box(0.32, 0.012, 0.44, "#f0e0ba", 0, 0.27, 0)],
   },
@@ -403,6 +429,7 @@ function makePool(name, room) {
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   mesh.count = 0;
+  mesh.name = name;
   const old = pools[name];
   if (old) {
     mesh.instanceMatrix.array.set(old.mesh.instanceMatrix.array);

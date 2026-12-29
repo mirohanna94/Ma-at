@@ -1,6 +1,7 @@
 // Turns what the land remembers into a list of things standing on it.
 // Each thing has a name that stays the same from season to season, so that src/art/living-land.js can tell
 // what is new, what changed and what is gone.
+import { berth, clearBerths, hullSize } from "../movement/river-traffic.js";
 import { WOODS, woodSpot } from "../map/wood-spots.js";
 import { cityModels } from "./city-models.js";
 import { groundHeight } from "./ground.js";
@@ -44,6 +45,16 @@ function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
 function markBoat(name, kind, x, z, size, turn) {
   const water = state.season === 0 ? 0.04 : -0.08;
   mark(name, kind, x, z, size, turn, water - groundHeight(x, z));
+}
+
+// At the bank, where there's room between the others that are tied up there.
+function tieUp(name, kind, wanted, side, size) {
+  const [half, wide] = hullSize(kind === "canoe" ? "canoe" : kind.replace("TiedUp", ""), size);
+  const x = berth("land " + name, { x: wanted, side, half, wide, stays: true });
+  if (x !== null) {
+    const z = riverZ(x) + side * (riverHalfWidth(x) - 0.12);
+    markBoat(name, kind, x, z, size, Math.PI / 2 + roadTurn(x));
+  }
 }
 
 const roadTurn = (x) => -Math.atan2(riverZ(x + 0.5) - riverZ(x - 0.5), 1);
@@ -297,16 +308,8 @@ function markCities(land) {
       const boats = Math.min(5, Math.floor(size / 7));
       for (let i = 0; i < boats; i++) {
         // The middle is left clear for the city's landing.
-        const boatX = model.x + [-1.8, -1, 1, 1.8, 2.6][i];
-        const boatZ = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.12);
-        markBoat(
-          name + "boat" + i,
-          i % 2 ? "canoe" : "feluccaTiedUp",
-          boatX,
-          boatZ,
-          i % 2 ? 0.62 : 0.2,
-          1.5 + i * 0.1,
-        );
+        const boatX = model.x + [-1.9, -2.8, 1.9, 2.8, 3.7][i];
+        tieUp(name + "boat" + i, i % 2 ? "canoe" : "feluccaTiedUp", boatX, side, i % 2 ? 0.62 : 0.2);
       }
     }
   });
@@ -611,8 +614,7 @@ function markMemphisYard() {
       }
     } else if (craft === "boats") {
       const boatX = model.x + 5 - i * 0.55;
-      const water = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.35 - (i % 2) * 0.45);
-      markBoat(name, i % 3 ? "canoe" : "cedarBoatTiedUp", boatX, water, i % 3 ? 0.8 : 0.42, 1.5 + i * 0.1);
+      tieUp(name, i % 3 ? "canoe" : "cedarBoatTiedUp", boatX, side, i % 3 ? 0.8 : 0.36);
     } else {
       mark(name, i % 3 ? "grainHeap" : "bin", x, z, i % 3 ? 0.9 : 1.1, i);
     }
@@ -690,6 +692,7 @@ function markStores() {
 export function landMarks() {
   const land = landMemory();
   marks = [];
+  clearBerths("land ");
   markFarms(land);
   markDitches(land);
   markCities(land);

@@ -15,6 +15,7 @@ import { YARD_HALF_DEPTH, YARDS } from "../map/river-life-spots.js";
 import { landMemory } from "../rules/land.js";
 import { settlements } from "../rules/settlements.js";
 import { workAt, workDone } from "./river-clock.js";
+import { passes } from "./river-traffic.js";
 import { drawAtWork, drawCarrier, drawWalking, peopleShow, waterTop } from "./river-people.js";
 
 const BRICKS_A_MONTH = 20;
@@ -170,6 +171,7 @@ function haulStone(yard, number, time, now) {
   }
   const water = waterTop();
   const [raftX, raftZ] = at(yard, 0.1, waterAway - 0.55);
+  passes("raft " + yard.x, raftX, raftZ - riverZ(raftX), 0.8, 0.34, 0);
   putThing("raft", raftX, water + 0.05 + Math.sin(time * 1.1) * 0.01, raftZ, Math.PI / 2);
   for (let i = 0; i < Math.min(3, now.month - 1); i++) {
     putThing("stoneOnRaft", raftX - 0.45 + i * 0.42, water + 0.12, raftZ, 0, [0.9, 1, 0.9]);

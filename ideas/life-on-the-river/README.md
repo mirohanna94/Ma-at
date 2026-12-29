@@ -34,6 +34,20 @@ In the game since 28 December 2026. What people do, and how much of it, was Clau
 - Everybody still stops to look when the royal barge goes by, and the ibises take off.
 - None of it changes the numbers of the game, and nothing new is saved. The work shown comes from the season and month.
 
+## Nothing goes through anything else
+
+The owner of the game saw a boat sail through somebody who stood in the Nile, and a diver who only bobbed up and down (2026-12-29).
+
+- Whatever is tied up or works at the bank asks for a **berth** of its own (`berth()` in `src/movement/river-traffic.js`).
+  The royal barge's places are always kept free.
+- Whatever sails uses `sail()`. Boats that go south keep to one side and boats that go north to the other. They look a few
+  seconds ahead, steer around what is in the way, or wait. Anything new on the river should use one of these two.
+- A festival's golden boat comes out only when the river is clear.
+- `node tools/river-check/river-check.mjs 80` plays a very busy river in every season and lists what overlaps. Before: 2,348
+  seconds in 240. After: about 11, nearly all of them a light brush.
+- **The divers** (`src/movement/wreck-divers.js`) work from a reed raft beside the wreck. They fill their chests, jump in
+  head first, stay out of sight, come up with what the boat carried, swim back and climb out, and the pile on the raft grows.
+
 ## What it costs to draw
 
 At the usual zoom the map draws about a third more than before (755,000 triangles became 1,009,000 in a grown game). Since then nobody

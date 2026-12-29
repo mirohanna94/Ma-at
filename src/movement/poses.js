@@ -346,6 +346,40 @@ const jobs = {
     handA.set(-0.03, lerp(0.72, 0.2, down), 0.2);
     handB.set(0.03, lerp(0.63, 0.12, down), 0.2);
   },
+  // Arms over the head and legs together, as somebody goes into the water.
+  dive() {
+    handA.set(-0.035, 0.98, 0.03);
+    handB.set(0.035, 0.98, 0.03);
+    pose.nod = 0.25;
+    footA.set(-0.04, ANKLE, -0.02);
+    footB.set(0.04, ANKLE, -0.03);
+  },
+  // Hand over hand with the legs kicking. Up is ahead for somebody who lies in the water.
+  swim(time) {
+    pose.nod = -0.75;
+    [handA, handB].forEach((hand, i) => {
+      const round = time + i * Math.PI;
+      hand.set(i ? 0.11 : -0.11, 0.62 + Math.cos(round) * 0.32, -0.02 - Math.sin(round) * 0.17);
+    });
+    footA.set(-0.045, ANKLE, Math.sin(time * 2.6) * 0.07);
+    footB.set(0.045, ANKLE, -Math.sin(time * 2.6) * 0.07);
+  },
+  // Holds up what was found, with the head out of the water.
+  holdUp(time) {
+    pose.nod = -0.2;
+    handA.set(-0.07, 0.86, 0.1);
+    handB.set(0.07, 0.86, 0.1);
+    footA.set(-0.06, ANKLE + 0.03, Math.sin(time) * 0.08);
+    footB.set(0.06, ANKLE + 0.03, -Math.sin(time) * 0.08);
+  },
+  // Fills the chest before going down.
+  breathe(time) {
+    const full = (1 + Math.sin(time)) / 2;
+    pose.bend = -0.06 * full;
+    pose.nod = -0.12 * full;
+    handA.set(-0.17 - full * 0.03, 0.4 + full * 0.05, 0.04);
+    handB.set(0.17 + full * 0.03, 0.4 + full * 0.05, 0.04);
+  },
   // Throws a net, and pulls it in hand over hand.
   cast(time) {
     const share = (((time / 14) % 1) + 1) % 1;
