@@ -15,8 +15,20 @@ const pose = {
   hands: [new Vector3(), new Vector3()],
   feet: [new Vector3(), new Vector3()],
   knees: [new Vector3(), new Vector3()],
-  things: Array.from({ length: 3 }, () => ({ name: "", at: new Vector3(), direction: new Vector3() })),
+  things: Array.from({ length: 3 }, () => ({
+    name: "",
+    at: new Vector3(),
+    direction: new Vector3(),
+    inHand: null,
+  })),
   held: 0,
+  time: 0,
+  fists: false, // hands that pull on something which isn't one of the things
+  walk: { amount: 0, phase: 0, running: false },
+  // How far the legs and arms move as in the recordings of real people, instead of going where this pose puts them.
+  fromRecording: { legs: 1, arms: [1, 1] },
+  usualBend: 0,
+  usualTwist: 0,
 };
 const [handA, handB] = pose.hands;
 const [footA, footB] = pose.feet;
@@ -39,11 +51,28 @@ function strike(time) {
   return share < 0.78 ? smooth((share - 0.62) / 0.16) : 1;
 }
 
+const strokeOf = (time) => Math.floor(time / 6.28);
+
+// A number from -1 to 1 that is different for every stroke, and moves to its next value as the tool is raised.
+function unlike(time, seed) {
+  const of = (stroke) => ((Math.abs(Math.sin(stroke * 12.9 + seed * 78.2)) * 437.5) % 1) * 2 - 1;
+  const stroke = strokeOf(time);
+  return lerp(of(stroke - 1), of(stroke), smooth((time / 6.28 - stroke) / 0.5));
+}
+
 function hold(name, x, y, z, directionX = 0, directionY = 1, directionZ = 0) {
   const thing = pose.things[pose.held++];
   thing.name = name;
   thing.at.set(x, y, z);
   thing.direction.set(directionX, directionY, directionZ);
+  thing.inHand = null;
+}
+
+// Something that hangs from a hand, and swings with it.
+function holdInHand(name, side) {
+  const hand = pose.hands[side];
+  hold(name, hand.x, hand.y - 0.01, hand.z, 0, 0.1, 1);
+  pose.things[pose.held - 1].inHand = side;
 }
 
 function stand() {
@@ -53,6 +82,8 @@ function stand() {
   pose.nod = 0;
   pose.seated = false;
   pose.held = 0;
+  pose.fists = false;
+  pose.walk.amount = 0;
   footA.set(-0.05, ANKLE, 0.02);
   footB.set(0.05, ANKLE, -0.02);
   kneeA.set(-0.15, 0, 1);
@@ -125,15 +156,18 @@ const jobs = {
     const angle = lerp(1.75, -0.95, down);
     const reachY = Math.sin(angle);
     const reachZ = Math.cos(angle);
-    const y = lerp(0.52, 0.29, down);
+    const x = unlike(time, 1) * 0.045;
+    const y = lerp(0.52 + unlike(time, 2) * 0.03, 0.29, down);
     const z = lerp(0.17, 0.25, down);
-    brace(0.09);
-    pose.hip.set(0, 0.355, -0.03 - down * 0.02);
-    pose.bend = lerp(0.35, 0.95, down);
-    pose.nod = lerp(0.1, -0.2, down);
-    handA.set(-0.012, y + reachY * 0.045, z + reachZ * 0.045);
-    handB.set(0.012, y - reachY * 0.045, z - reachZ * 0.045);
-    hold("hoe", 0, y, z, 0, reachY, reachZ);
+    // The weight goes back as the hoe comes up, and onto the front foot as it falls.
+    brace(0.1);
+    pose.hip.set(x * 0.4, lerp(0.372, 0.335, down), lerp(-0.05, 0.005, down));
+    pose.bend = lerp(0.12, 0.92, down);
+    pose.twist = lerp(0.3, 0.02, down) - x * 2;
+    pose.nod = lerp(0.18, -0.15, down);
+    handA.set(x - 0.004, y + reachY * 0.075, z + reachZ * 0.075);
+    handB.set(x + 0.004, y - reachY * 0.075, z - reachZ * 0.075);
+    hold("hoe", x, y, z, 0, reachY, reachZ);
   },
   // Dresses the same stone that the person with the chisel is working on.
   maul(time) {
@@ -141,25 +175,29 @@ const jobs = {
     const angle = lerp(2.3, -0.2, down);
     const reachY = Math.sin(angle);
     const reachZ = Math.cos(angle);
-    const y = lerp(0.66, 0.32, down);
+    const x = unlike(time, 3) * 0.03;
+    const y = lerp(0.66 + unlike(time, 4) * 0.03, 0.32, down);
     const z = lerp(0.1, 0.22, down);
-    brace(0.085);
-    pose.hip.set(0, 0.355, -0.02);
-    pose.bend = lerp(0, 0.72, down);
-    pose.nod = lerp(0.05, -0.15, down);
-    handA.set(-0.012, y + reachY * 0.045, z + reachZ * 0.045);
-    handB.set(0.012, y - reachY * 0.045, z - reachZ * 0.045);
-    hold("maul", 0, y, z, 0, reachY, reachZ);
+    // The far hand slides up the handle as the maul rises, and down again for the blow.
+    const apart = lerp(0.1, 0.04, down);
+    brace(0.095);
+    pose.hip.set(x * 0.4, lerp(0.375, 0.335, down), lerp(-0.045, 0, down));
+    pose.bend = lerp(-0.12, 0.72, down);
+    pose.twist = lerp(0.35, -0.05, down);
+    pose.nod = lerp(0.2, -0.1, down);
+    handA.set(x - 0.004, y + reachY * apart, z + reachZ * apart);
+    handB.set(x + 0.004, y - reachY * 0.05, z - reachZ * 0.05);
+    hold("maul", x, y, z, 0, reachY, reachZ);
   },
   // Swings an axe from the side into the foot of a tree.
   chop(time) {
     const cut = strike(time);
     brace(0.1);
-    pose.hip.set(0, 0.35, -0.02);
-    pose.bend = lerp(0.05, 0.4, cut);
-    pose.twist = lerp(0.55, -0.35, cut);
+    pose.hip.set(lerp(0.025, -0.025, cut), lerp(0.37, 0.34, cut), lerp(-0.04, 0, cut));
+    pose.bend = lerp(0.02, 0.4, cut);
+    pose.twist = lerp(0.65, -0.4, cut);
     const x = lerp(0.17, -0.02, cut);
-    const y = lerp(0.6, 0.33, cut);
+    const y = lerp(0.6 + unlike(time, 5) * 0.04, 0.33 + unlike(time, 6) * 0.015, cut);
     const z = lerp(0.03, 0.21, cut);
     const [toX, toY, toZ] = [lerp(0.5, -0.45, cut), lerp(0.8, -0.1, cut), lerp(-0.35, 0.85, cut)];
     handA.set(x - toX * 0.05, y - toY * 0.05, z - toZ * 0.05);
@@ -169,7 +207,8 @@ const jobs = {
   chisel(time) {
     const down = strike(time * 1.7);
     kneel();
-    pose.bend = 0.3 + down * 0.05;
+    pose.bend = 0.3 + down * 0.06;
+    pose.twist = lerp(0.12, -0.04, down);
     pose.nod = 0.12;
     handA.set(-0.01, 0.27, 0.21);
     hold("chisel", -0.01, 0.27, 0.21, 0, -0.75, 0.66);
@@ -180,11 +219,12 @@ const jobs = {
   sickle(time) {
     const cut = (1 + Math.sin(time)) / 2;
     brace(0.1);
-    pose.hip.set(0, 0.35, -0.05);
-    pose.bend = 1.02;
-    pose.twist = lerp(-0.2, 0.2, cut);
+    pose.hip.set(lerp(0.015, -0.015, cut), 0.345, -0.05);
+    pose.bend = lerp(0.98, 1.05, cut);
+    pose.twist = lerp(-0.25, 0.2, cut);
     pose.nod = -0.3;
-    handA.set(-0.07, 0.25, 0.27);
+    // The other hand gathers the stalks, and pulls them away as they are cut.
+    handA.set(-0.05 - cut * 0.035, 0.24 + cut * 0.02, lerp(0.28, 0.24, cut));
     handB.set(lerp(0.2, 0.02, cut), 0.2, lerp(0.2, 0.26, cut));
     hold("sickle", handB.x, handB.y, handB.z, lerp(0.1, -0.8, cut), 0.05, 0.7);
   },
@@ -192,6 +232,8 @@ const jobs = {
     const pull = (1 + Math.sin(time * 0.8)) / 2;
     stand();
     pose.bend = -0.06;
+    pose.twist = lerp(0.12, -0.12, pull);
+    pose.hip.x = lerp(-0.01, 0.01, pull);
     pose.nod = -0.35;
     handA.set(-0.05, lerp(0.75, 0.66, pull), 0.13);
     handB.set(0.06, lerp(0.66, 0.76, pull), 0.14);
@@ -309,6 +351,7 @@ const jobs = {
   },
   // Beats linen on a stone at the water's edge, then wrings it out.
   wash(time) {
+    pose.fists = true;
     const down = strike(time * 1.2);
     kneel();
     pose.bend = lerp(0.35, 0.8, down);
@@ -339,6 +382,7 @@ const jobs = {
   },
   // Pulls the thin end of the shaduf down to the water and lets the weight bring it up.
   shaduf(time) {
+    pose.fists = true;
     const down = (1 + Math.sin(time * 0.5)) / 2;
     brace(0.06);
     pose.bend = lerp(0, 0.6, down);
@@ -348,6 +392,7 @@ const jobs = {
   },
   // Throws a net, and pulls it in hand over hand.
   cast(time) {
+    pose.fists = true;
     const share = (((time / 14) % 1) + 1) % 1;
     const thrown = smooth(share / 0.1) * (1 - smooth((share - 0.2) / 0.15));
     const pull = Math.sin(time * 1.6) * 0.08 * (share > 0.35 ? 1 : 0);
@@ -373,6 +418,24 @@ const jobs = {
     handB.set(0.13, 0.42 + Math.max(0, Math.sin(time * 0.8)) * 0.14, 0.13);
   },
   watch() {},
+  // Rests on the tool in the other hand, and wipes the sweat away.
+  wipeBrow(time) {
+    pose.nod = 0.08;
+    pose.twist = Math.sin(time * 0.3) * 0.1;
+    handB.set(0.035 + Math.sin(time * 1.3) * 0.035, 0.69, 0.085);
+  },
+  // Leans back with a hand in the small of the back.
+  stretch(time) {
+    const back = (1 + Math.sin(time * 0.6)) / 2;
+    pose.bend = -0.05 - back * 0.16;
+    pose.nod = -0.15 * back;
+    handB.set(0.1, 0.44, -0.055);
+  },
+  // Looks up to see how the others are getting on.
+  lookAbout(time) {
+    pose.twist = Math.sin(time * 0.45) * 0.5;
+    pose.nod = -0.05;
+  },
   shadeEyes() {
     pose.nod = -0.08;
     handB.set(0.05, 0.73, 0.1);
@@ -416,16 +479,57 @@ const jobs = {
   },
 };
 
-export function jobPose(job, time) {
-  stand();
-  jobs[job]?.(time);
-  return pose;
+// Limbs that a job leaves where they were move as in the recordings.
+const untouched = [handA, handB, footA, footB].map(() => new Vector3());
+function rememberLimbs() {
+  [handA, handB, footA, footB].forEach((limb, index) => untouched[index].copy(limb));
+  pose.usualBend = pose.bend;
+  pose.usualTwist = pose.twist;
+}
+function findRecordedLimbs() {
+  const same = [handA, handB, footA, footB].map((limb, index) => limb.equals(untouched[index]));
+  pose.fromRecording.arms[0] = same[0] ? 1 : 0;
+  pose.fromRecording.arms[1] = same[1] ? 1 : 0;
+  pose.fromRecording.legs = same[2] && same[3] ? 1 : 0;
 }
 
-export function walkPose(phase, amount, tool, time = 0) {
+// Heavy work with one of these tools stops for two strokes in every eleven, to get their breath back.
+const TOOL_OF_WORK = { hoe: "hoe", maul: "maul", chop: "axe" };
+const BREATHERS = ["wipeBrow", "lookAbout", "stretch"];
+const STROKES = 11;
+const BREATHER = 2;
+
+function breatherAt(time) {
+  const stroke = strokeOf(time);
+  const turn = Math.floor(stroke / STROKES);
+  const into = time / 6.28 - turn * STROKES - (STROKES - BREATHER);
+  if (into <= 0) {
+    return null;
+  }
+  const amount = smooth(into / 0.35) * (1 - smooth((into - BREATHER + 0.35) / 0.35));
+  return { job: BREATHERS[((turn % 3) + 3) % 3], amount };
+}
+
+export function jobPose(job, time) {
+  const breather = TOOL_OF_WORK[job] && breatherAt(time);
   stand();
+  pose.time = time;
+  rememberLimbs();
+  // While they rest, the tool waits where the last stroke ended.
+  jobs[job]?.(breather ? strokeOf(time) * 6.28 : time);
+  findRecordedLimbs();
+  return breather ? watchPose(pose, breather.job, time, breather.amount, TOOL_OF_WORK[job]) : pose;
+}
+
+export function walkPose(phase, amount, tool, time = 0, running = false) {
+  stand();
+  pose.time = time;
+  pose.walk.phase = phase;
+  pose.walk.amount = amount;
+  pose.walk.running = running;
   step(phase, amount);
   pose.bend = 0.03 + 0.09 * amount;
+  rememberLimbs();
   if (onShoulder.includes(tool)) {
     carry(tool);
   } else if (tool === "seedBag") {
@@ -436,11 +540,13 @@ export function walkPose(phase, amount, tool, time = 0) {
     handB.set(lerp(-0.02, 0.22, cast), lerp(0.43, 0.5, cast), lerp(0.13, 0.17, cast));
   } else if (tool === "plough") {
     // Leans on the handles behind the cows.
+    pose.fists = true;
     pose.bend = 0.42;
     handA.set(-0.06, 0.33, 0.2);
     handB.set(0.06, 0.33, 0.2);
   } else if (tool === "haul") {
     // Leans into a rope over the shoulder.
+    pose.fists = true;
     pose.bend = 0.62;
     pose.nod = -0.35;
     handA.set(-0.05, 0.5, 0.2);
@@ -457,8 +563,9 @@ export function walkPose(phase, amount, tool, time = 0) {
     handB.set(0.1, 0.5, 0.13);
     hold(tool, 0.1, 0.51, 0.13, 0, 0.5, -0.87);
   } else if (tool) {
-    hold(tool, handB.x, handB.y - 0.01, handB.z, 0, 0.1, 1);
+    holdInHand(tool, 1);
   }
+  findRecordedLimbs();
   return pose;
 }
 
@@ -468,15 +575,29 @@ export function groundThing(current) {
 }
 
 const onTheGround = ["workedStone", "grindstone"];
-const before = { places: Array.from({ length: 7 }, () => new Vector3()) };
+const before = {
+  places: Array.from({ length: 7 }, () => new Vector3()),
+  things: Array.from({ length: 3 }, () => ({ name: "", at: new Vector3(), direction: new Vector3() })),
+};
 
 // Goes from the pose somebody has now to one of the watching poses. An amount of 1 is all the way there.
 export function watchPose(current, job, time, amount, tool) {
   const joints = [pose.hip, ...pose.hands, ...pose.feet, ...pose.knees];
   joints.forEach((joint, index) => before.places[index].copy(joint));
+  before.things.forEach((thing, index) => {
+    const { name, at, direction } = current.things[index];
+    thing.name = index < current.held ? name : "";
+    thing.at.copy(at);
+    thing.direction.copy(direction);
+  });
   before.bend = current.bend;
   before.twist = current.twist;
   before.nod = current.nod;
+  before.usualBend = current.usualBend;
+  before.usualTwist = current.usualTwist;
+  before.legs = current.fromRecording.legs;
+  before.arms = [...current.fromRecording.arms];
+  const step = { ...current.walk };
   const wasSeated = current.seated;
   jobPose(onShoulder.includes(tool) || tool === "spear" ? "watch" : job, time);
   if (onShoulder.includes(tool)) {
@@ -491,12 +612,29 @@ export function watchPose(current, job, time, amount, tool) {
     handA.set(-0.13, 0.4, 0.1);
     hold(tool, -0.13, tool === "hoe" ? 0.28 : 0.27, 0.11, 0, -1, 0.05);
   } else if (tool) {
-    hold(tool, handA.x, handA.y - 0.01, handA.z, 0, 0.1, 1);
+    holdInHand(tool, 0);
   }
+  findRecordedLimbs();
   joints.forEach((joint, index) => joint.lerpVectors(before.places[index], joint, amount));
+  // A tool goes with the hand to its new place.
+  for (const thing of pose.things.slice(0, pose.held)) {
+    const same = before.things.find((one) => one.name === thing.name);
+    if (same) {
+      thing.at.lerpVectors(same.at, thing.at, amount);
+      thing.direction.lerpVectors(same.direction, thing.direction, amount);
+    }
+  }
   pose.bend = lerp(before.bend, pose.bend, amount);
   pose.twist = lerp(before.twist, pose.twist, amount);
   pose.nod = lerp(before.nod, pose.nod, amount);
+  pose.usualBend = lerp(before.usualBend, pose.usualBend, amount);
+  pose.usualTwist = lerp(before.usualTwist, pose.usualTwist, amount);
+  const { fromRecording } = pose;
+  fromRecording.legs = lerp(before.legs, fromRecording.legs, amount);
+  before.arms.forEach((share, side) => {
+    fromRecording.arms[side] = lerp(share, fromRecording.arms[side], amount);
+  });
+  Object.assign(pose.walk, step, { amount: step.amount * (1 - amount) });
   pose.seated = wasSeated && amount < 0.5;
   return pose;
 }

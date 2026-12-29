@@ -1,5 +1,6 @@
 // Where the people stand and how they walk to work.
 import { channels } from "../art/channels.js";
+import { groundHeight } from "../art/ground.js";
 import { stamp } from "../art/shapes.js";
 import { buildingSpot, diggingCity } from "../art/show-state.js";
 import { lerp } from "../lib/maths.js";
@@ -204,6 +205,9 @@ function groupsAtWork(crews) {
   return groups;
 }
 
+// Where their feet are: on the ground where it rises, and level where it dips.
+const footing = (x, z) => Math.max(0.07, groundHeight(x, z) + 0.03);
+
 export function startCrowd() {
   startPeople();
   startFerries();
@@ -286,7 +290,10 @@ export function animateWalkers(seconds, time) {
         pose = jobPose("sit", beat);
       } else if (walking) {
         facing = Math.atan2(dx, dz);
-        pose = walkPose(time * 13 + walkerCount * 1.7, 1, work.carries || TOOL_ON_THE_ROAD[work]);
+        // People with a load on their head or shoulder hurry without running.
+        const running = !work.carries;
+        const step = time * (running ? 9 : 10.5) + walkerCount * 1.7;
+        pose = walkPose(step, 1, work.carries || TOOL_ON_THE_ROAD[work], beat, running);
       } else if (work.carries) {
         const pace = walker.pace;
         const speed = Math.cos(pace);
@@ -307,7 +314,7 @@ export function animateWalkers(seconds, time) {
         // The stone they were working on stays where it is while they turn.
         const left = groundThing(pose);
         if (left) {
-          stamp.position.set(x, 0.07, walker.z);
+          stamp.position.set(x, footing(x, walker.z), walker.z);
           stamp.rotation.set(0, facing, 0);
           stamp.scale.setScalar(size);
           stamp.updateMatrix();
@@ -322,7 +329,7 @@ export function animateWalkers(seconds, time) {
         );
         facing = turnBetween(facing, facingBarge(x, walker.z), watching);
       }
-      stamp.position.set(x, 0.07 + walker.h, placeZ);
+      stamp.position.set(x, footing(x, placeZ) + walker.h, placeZ);
       stamp.rotation.set(0, facing, 0);
       stamp.scale.setScalar(size);
       stamp.updateMatrix();

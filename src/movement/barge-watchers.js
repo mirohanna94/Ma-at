@@ -169,7 +169,7 @@ function animateVisitor(key, seconds, time, { path, coming, child, number, indoo
         facing = -round;
       }
     }
-    pose = walkPose(time * (child ? 15 : 11) + number, 1);
+    pose = walkPose(time * (child ? 12 : 9) + number, 1, undefined, time * 3 + number, true);
   }
   const deck = Math.abs(z - deckFrom.middle) < deckFrom.away && Math.abs(x - deckFrom.x) < 0.7;
   person.height = lerp(person.height, deck ? deckTop : GROUND, 1 - Math.exp(-seconds * 14));

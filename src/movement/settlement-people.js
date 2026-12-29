@@ -70,7 +70,7 @@ function drawDailyLife(id, spot, homes, people, time, number) {
     const round = time * 1.5 + (i * TAU) / children;
     const x = spot.x - 0.5 + Math.cos(round) * 0.42;
     const z = spot.z + 1.75 + Math.sin(round) * 0.3;
-    drawChild(x, z, 0, -round, walkPose(time * 13 + i, 0.9));
+    drawChild(x, z, 0, -round, walkPose(time * 10 + i, 0.9, undefined, time, true));
   }
 }
 

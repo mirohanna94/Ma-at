@@ -15,8 +15,48 @@ The people on the map were toys with big heads. This makes them look like the wo
 - Farmers sit on the bank during the flood. Soldiers stand at attention and drill together, with cowhide shields.
 - An angry crowd shakes its fists.
 
-The poses come from the masons, carpenters, rope and vineyard scenes in [tomb paintings](../tomb-paintings/).
-All of it is made from simple shapes in code, with no AI art.
+## As real as the soldiers (built, waits for a verdict, not in the live game)
 
-Code: `src/art/people-models.js` (body parts and tools), `src/movement/poses.js` (how each job moves),
-`src/movement/skeleton.js` (joins a pose into a person), `src/movement/people.js` (who stands where).
+![Before and after](like-the-soldiers.jpg)
+
+**Asked for:** the soldiers of the [raid on Thebes](../raid-on-thebes/) wear the workers' clothes and colours but have
+real bodies and move like real people. Yousef agreed that the workers come up to the soldiers, not the other way round.
+
+- Everybody on the map has the soldiers' body, with a face, muscles and hands. Children have a child's body.
+- Hands close around what they hold, and are open when they wave, knead or carry.
+- Walking, running, standing and hanging arms are recordings of real people. Work follows the hands: the back, shoulders,
+  elbows and knees go where the tool takes them.
+- No two strokes of a hoe, maul or axe are the same. After nine strokes people rest on the tool, and wipe their brow,
+  look around or stretch.
+- Workers stand on top of the sand where it rises. Their feet used to sink into it at the quarry and the ovens.
+- Clothes, hair and colours are the ones they had.
+
+**Speed**, on a phone-sized screen with every workplace full: about 1.45 million triangles a frame instead of 2.3 to 2.9
+million, because people outside the view are no longer drawn, and people further away are simpler. Working out the
+movement takes a little less time than before when close, and about a millisecond more from high up (with the processor
+slowed four times). Never tried on a real phone. The page grows from 6.7 to 7.6 MB.
+
+**Findings:**
+
+- The recordings never straighten the knee, not even when somebody stands still. `make-people/moves.py` takes that out.
+  The soldiers of the raid still have it.
+- The library has no digging or hammering, so those come from the poses. The website of the recordings
+  (mocap.cs.cmu.edu) could not be reached.
+- The people of Thebes, in the city's own menu (`src/cities/person.js`), still have the older figures.
+
+**Where it comes from:** bodies from MakeHuman (CC0), through the Python package `anny`. "The data used in this project was
+obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." No AI art.
+`make-people/` makes the files in `src/assets/people/`: `body.py` (once for `man`, once for `child`), then `pack.py`, and
+`moves.py` for the movement. Each says how to run it.
+
+## Code
+
+The poses come from the masons, carpenters, rope and vineyard scenes in [tomb paintings](../tomb-paintings/).
+The tools are simple shapes made in code.
+
+- `src/art/people-bodies.js`: the bodies, and how the graphics card bends them
+- `src/art/people-models.js`: tools, loads, and the plain figures seen from high up
+- `src/movement/poses.js`: how each job moves
+- `src/movement/recordings.js`, `body-poses.js` and `bones.js`: turn a pose and the recordings into bones
+- `src/movement/skeleton.js`: draws a person from a pose
+- `src/movement/people.js`: who stands where
