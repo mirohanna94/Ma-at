@@ -1,6 +1,6 @@
 # Sixty more events from ancient writings
 
-**Status:** proposed. None of the 60 has been reviewed yet. 24 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
+**Status:** proposed. None of the 60 has been reviewed yet. 31 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
 
 These are numbers 64 to 123, and none repeats the first 63 or a scene that’s already in the game: 16 for sailing, 20 for time in cities, and 24 for court and its trials. Each one begins from something really written in or about ancient Egypt. **Written** says what the document tells. **In the game** and **Months later** are made up. For 46 of them we checked the passage in a translation. For the other 14 we only had a description of the document, and the source line says so. The same data is in `events.json`.
 
@@ -176,7 +176,7 @@ During a stay in a city.
 
 ### 80. The horses first
 
-**Written:** Piye took Hermopolis after a siege and went to see the stables. He swore that the hungry horses made him angrier than any crime the beaten ruler had committed.
+_Written in full._ **Written:** Piye took Hermopolis after a siege and went to see the stables. He swore that the hungry horses made him angrier than any crime the beaten ruler had committed.
 
 **In the game:** The leader of a city that defied you is on the ground in front of you, and the horses are starving. So are some people, who’ve noticed which of them you looked at first.
 
@@ -196,7 +196,7 @@ _Written in full._ **Written:** A pharaoh set up stones round the god’s ground
 
 ### 82. The enemies of Osiris
 
-**Written:** An official wrote that in the festival at Abydos he fought off the attackers of the god’s boat and struck down the enemies of Osiris.
+_Written in full._ **Written:** An official wrote that in the festival at Abydos he fought off the attackers of the god’s boat and struck down the enemies of Osiris.
 
 **In the game:** Somebody has to play the enemies, and it’s always the same poor street. The blows have been getting real. This year they’ve refused, and the feast can’t happen without anybody to defeat.
 
@@ -216,7 +216,7 @@ _Written in full._ **Written:** A frontier official reported that he’d let her
 
 ### 84. The road to the gold
 
-**Written:** Miners told a pharaoh that when the gold-washers went out to one mine, half of them died of thirst on the road, and their donkeys as well. Earlier wells had failed. He had another dug.
+_Written in full._ **Written:** Miners told a pharaoh that when the gold-washers went out to one mine, half of them died of thirst on the road, and their donkeys as well. Earlier wells had failed. He had another dug.
 
 **In the game:** A mine that would pay for everything lies nine days out on a road with no water. A man says that he knows where to dig. The last man who said so is still out there.
 
@@ -266,7 +266,7 @@ _Written in full._ **Written:** A scribe in the wrong town wrote that his heart 
 
 ### 89. Good if it’s a window
 
-**Written:** A book of dreams lists what a man may see in his sleep and marks it good or bad. Looking out of a window is good. His own bed on fire is bad.
+_Written in full._ **Written:** A book of dreams lists what a man may see in his sleep and marks it good or bad. Looking out of a window is good. His own bed on fire is bad.
 
 **In the game:** The city’s leader has done nothing for a month, because of a dream. The reader of dreams has told him to wait. You can ask what he really saw, and who pays the reader.
 
@@ -276,7 +276,7 @@ _Written in full._ **Written:** A scribe in the wrong town wrote that his heart 
 
 ### 90. A game with a dead man
 
-**Written:** In a tale, a prince of Memphis went into a tomb to take a magic book. The dead man said that they should play a board game for it, and won, and won again.
+_Written in full._ **Written:** In a tale, a prince of Memphis went into a tomb to take a magic book. The dead man said that they should play a board game for it, and won, and won again.
 
 **In the game:** Your child has come back from the tombs with something that isn’t theirs, and says that they won it. They won’t say who from. They keep looking at the game board.
 
@@ -316,7 +316,7 @@ _Written in full._ **Written:** A village club wrote down its rules: fines for i
 
 ### 94. I was here
 
-**Written:** Visitors to Djoser’s monuments at Saqqara, which were already well over a thousand years old, wrote on the walls that they had come and found it beautiful.
+_Written in full._ **Written:** Visitors to Djoser’s monuments at Saqqara, which were already well over a thousand years old, wrote on the walls that they had come and found it beautiful.
 
 **In the game:** A name has been scratched on a pharaoh’s wall, quite freshly. It’s a scribe’s, or your child’s. Beside it, very old and nearly gone, is another in handwriting that your family knows.
 
@@ -336,7 +336,7 @@ _Written in full._ **Written:** A book of advice says not to laugh at a blind ma
 
 ### 96. A race in the dark
 
-**Written:** Taharqa’s soldiers trained by running every day. He raced them by night from Memphis to the Fayum and back, about a hundred kilometres, and gave a feast and prizes.
+_Written in full._ **Written:** Taharqa’s soldiers trained by running every day. He raced them by night from Memphis to the Fayum and back, about a hundred kilometres, and gave a feast and prizes.
 
 **In the game:** The soldiers at Memphis want you to hold the race again. The favourite is hiding an injury. Somebody has bet a great deal, and a water-carrier’s son has asked to run.
 
