@@ -99,6 +99,86 @@ export const PLACES = {
     },
   },
 
+  nobles: {
+    t: "I’ll go down and see the boats that you both came in.",
+    who: "vizier",
+    arrive: [
+      "These are the boats, my lord, and I think that we’ve surprised them. They’re the two largest on the quay. I can keep the servants talking for long enough for you to look at two things, and after that somebody’s bound to offer us wine.",
+    ],
+    spots: {
+      chest: {
+        t: "Let me see what {other} has brought.",
+        text: {
+          caller: [
+            "There’s a box here with a lock on it, my lord, and the steward says that he doesn’t know what’s in it. I asked whether it was papers. He said that it couldn’t be, because of the mice, and then he looked as if he wished that he hadn’t.",
+          ],
+          other: [
+            "It’s mostly gifts, my lord, with a list. There’s something here for {caller}’s daughter. It’s a pair of earrings, and it’s been packed by somebody who was fond of her.",
+          ],
+          both: [
+            "There are some reed pens, my lord, and a cake of ink, and several pages that somebody has begun and thrown away. The writing gets better as they go on.",
+          ],
+          plot: [
+            "There’s very little here, my lord, for somebody who’s come so far to win a {estate}. There isn’t one paper about it. They’ve packed for one night, and they haven’t packed anything heavy.",
+          ],
+        },
+      },
+      rowers: {
+        t: "Ask the rowers what they think of it all.",
+        text: {
+          caller: [
+            "{caller}’s rowers say that the girl came home with one bag, my lord, and that nobody has dared to sing on the boat since then. {other}’s rowers wouldn’t talk to me at all.",
+          ],
+          other: [
+            "They were all at the wedding, my lord, on both sides. {other}’s rowers did the speech for me, with the arms. {caller}’s rowers laughed, and then remembered whose rowers they were.",
+          ],
+          both: [
+            "They’ve got money on it, my lord, both crews. They’re not betting on who’s right. They’re betting on which of the two contracts you’ll notice first.",
+          ],
+          plot: [
+            "They’re all eating out of one pot, my lord, both crews. I said that I’d expected them to be throwing things at each other. One of them began to laugh, and another one trod on his foot.",
+          ],
+        },
+      },
+      ropes: {
+        t: "Look at how the boats are tied up.",
+        text: {
+          plot: [
+            "They’re tied with one loop each, my lord, and the oars have been left lying ready. The other boats on this quay have been put to bed for the night. These two look as though they’d like to leave in a hurry.",
+          ],
+          any: [
+            "They’re moored at opposite ends of the quay, my lord, and each of them has put a man to watch the other. They’ve been here for two days. I’d say that they were tied up by people who meant to stay until they’d won.",
+          ],
+        },
+      },
+    },
+    faced: {
+      other: {
+        t: "I’ve been aboard your boat, {other}. Is there something that you’d like to add?",
+        lying: ["caller", "both", "plot"],
+        breaks: {
+          caller: [
+            "You’ve seen the box, then, Pharaoh. The contract’s in it. It says that the {estate} goes home with the bride. I couldn’t bring myself to burn it, and I couldn’t bring myself to show it to you.",
+          ],
+          both: [
+            "I should have thrown those pages into the river, Pharaoh. Yes, it’s a false one. I wrote it out nine times before it looked old enough.",
+          ],
+          plot: [
+            "I told {him:caller} that we ought to have brought some papers. ... There’s no {estate}, Pharaoh, or there is, but nobody’s fighting over it. I’d like to sit down now, and I’d like your men to take their hands off me.",
+          ],
+        },
+        holds: [
+          "Only that I’d have had it swept, Pharaoh, if I’d known. I’ve told you what I came to tell you. I hope that they offered you some wine.",
+        ],
+        truths: {
+          any: [
+            "There was a present in there for {caller}’s daughter, Pharaoh. I’d be glad if you didn’t mention it. She was the best thing that ever came with a {estate}.",
+          ],
+        },
+      },
+    },
+  },
+
   husband: {
     t: "I’ll come and see this {house} for myself.",
     who: "vizier",
