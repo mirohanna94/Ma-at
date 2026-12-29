@@ -83,6 +83,11 @@ export const GUILD_WORK = [
 const EVERYBODYS = PARTS.flatMap(([, jobs], part) => jobs.map(([name, signs]) => ({ part, name, signs })));
 export const WORK = [...EVERYBODYS, ...GUILD_WORK];
 export const JOBS = WORK.map(({ name }) => name);
+// The same in a word, for under an empty place in a city's row.
+export const JOB_WORDS = [
+  ...["Training", "Weapons", "Temple", "Stone", "Wood", "Statues", "Canals", "Vines", "Papyrus", "Linen"],
+  ...["Gold", "Copper", "Refining", "Raid", "Wall", "Boat"],
+];
 export const GUILDS = {
   builders: "builders",
   soldiers: "spearmen",

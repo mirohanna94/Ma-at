@@ -5,10 +5,11 @@ import test from "node:test";
 const { newGame } = await import("../src/rules/new-game.js");
 const { beginTowns } = await import("../src/rules/towns.js");
 const stateModule = await import("../src/rules/state.js");
-const { cityCrews, crewsAtHome, handsInTheFields, harvestOfCity } =
+const { awayFrom, cityCrews, crewsAtHome, handsInTheFields, harvestOfCity } =
   await import("../src/rules/city-crews.js");
 const { AREAS, areaOf, landOf, landPassSeason, rollLand } = await import("../src/rules/city-land.js");
 const { sendCrew } = await import("../src/rules/orders.js");
+const { makeGuildOf } = await import("../src/guilds/guilds.js");
 const { forecastHarvest, harvestByField } = await import("../src/rules/work.js");
 const { CITIES } = await import("../src/text/cities.js");
 const now = () => stateModule.state;
@@ -96,5 +97,21 @@ test("land dries out when the river leaves, and older saved games have the real 
   assert.equal(game.soil.now[SAIS], 2);
   game.season = 2;
   game.planted.away = 10; // the way it was saved before
+  cityCrews().forEach((crew) => delete crew.guild);
   assert.ok(Math.abs(handsInTheFields() - 0.8) < 0.001);
+});
+
+test("a craftsman who leaves the fields is missed less than a farmer, and grows less at home", () => {
+  const game = start();
+  game.season = 1;
+  const [one] = cityCrews().filter((crew) => crew.city === SAIS);
+  one.place = null;
+  delete one.guild;
+  const farmer = awayFrom(SAIS);
+  makeGuildOf(one, "weavers");
+  const craftsman = awayFrom(SAIS);
+  one.place = "canals";
+  const gone = awayFrom(SAIS);
+  assert.ok(gone > craftsman && craftsman > farmer);
+  assert.ok(gone - craftsman < gone - farmer);
 });

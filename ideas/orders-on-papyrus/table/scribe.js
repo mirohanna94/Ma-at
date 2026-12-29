@@ -158,6 +158,17 @@ export const POSES = {
     ],
     spread: 0.9,
   },
+  // About to take a seal, or having just let go of it.
+  open: {
+    thumb: [36, 12, 14, 34],
+    fingers: [
+      [26, 24, 12],
+      [28, 26, 14],
+      [32, 34, 18],
+      [36, 38, 20],
+    ],
+    spread: 1.1,
+  },
   seal: {
     thumb: [30, 24, 31, 54],
     fingers: [
@@ -434,14 +445,15 @@ export class Scribe {
   constructor(left, right) {
     this.group = new THREE.Group();
     const wool = braids();
+    const skin = new THREE.MeshPhysicalMaterial({
+      color: SKIN,
+      roughness: 0.6,
+      sheen: 0.25,
+      sheenColor: "#ffb58a",
+      sheenRoughness: 0.5,
+    });
     this.body = bodyParts({
-      body: new THREE.MeshPhysicalMaterial({
-        color: SKIN,
-        roughness: 0.6,
-        sheen: 0.25,
-        sheenColor: "#ffb58a",
-        sheenRoughness: 0.5,
-      }),
+      body: skin,
       hair: new THREE.MeshStandardMaterial({
         color: "#19130f",
         roughness: 0.7,
@@ -465,11 +477,21 @@ export class Scribe {
         [0.0215, 0.0042, gold],
       ]) {
         const ring = new THREE.Mesh(new THREE.TorusGeometry(1, thick / 0.03, 10, 40), look);
-        ring.scale.set(0.0335, 0.0265, 0.03);
+        ring.scale.set(0.0315, 0.0255, 0.03);
         ring.position.z = z + 0.004;
         ring.castShadow = true;
         hand.band.add(ring);
       }
+      // The arm of the body ends raggedly where its own hand was, so a piece of arm fills it.
+      const filler = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0295, 0.0262, 0.115, 28, 1, true)
+          .rotateX(Math.PI / 2)
+          .translate(0, 0, 0.05),
+        skin,
+      );
+      filler.scale.y = 0.8;
+      filler.receiveShadow = true;
+      hand.band.add(filler);
       this.group.add(hand.group);
     }
     this.lean = 0.2;
@@ -507,11 +529,17 @@ export class Scribe {
       new THREE.Quaternion().setFromEuler(new THREE.Euler(this.lean + this.nod, 0, this.aside * 0.4)),
       NECK,
     );
-    // Sitting on the heels.
-    for (const thigh of [13, 16]) {
-      put(thigh, new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.45, 0, 0)), HIPS);
-      put(thigh + 1, new THREE.Quaternion().setFromEuler(new THREE.Euler(1.5, 0, 0)), thigh);
-      put(thigh + 2, new THREE.Quaternion().setFromEuler(new THREE.Euler(2.4, 0, 0)), thigh + 1);
+    // Sitting cross-legged on the ground, as scribes did.
+    for (const [thigh, side] of [
+      [13, 1],
+      [16, -1],
+    ]) {
+      const [knee, foot] = [thigh + 1, thigh + 2];
+      const turnTo = (i, next, way) =>
+        new THREE.Quaternion().setFromUnitVectors(at(next).sub(at(i)).normalize(), way.normalize());
+      put(thigh, turnTo(thigh, knee, V(side * 0.8, -0.1, 0.62)), HIPS);
+      put(knee, turnTo(knee, foot, V(-side * 0.93, -0.1, side > 0 ? 0.36 : 0.2)), thigh);
+      put(foot, turns[knee].clone(), knee);
     }
     group.updateMatrixWorld(true);
     const inBody = group.matrixWorld.clone().invert();

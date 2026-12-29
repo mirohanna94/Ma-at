@@ -5,7 +5,7 @@
     <title>Orders on papyrus</title>
     <meta
       name="claude:search"
-      content="A playable draft of a game screen: the office of a scribe in ancient Egypt, seen over the scribe's shoulder. Five papyrus scrolls lie on a table of old boards: the cities and their grain, war, building, the land and the desert. Each group of workers has its own guild seal, lying by its city until the scribe's hand presses it onto a job."
+      content="A playable draft of a game screen: a scribe in ancient Egypt sits cross-legged on an alabaster floor, seen from behind, with five papyrus scrolls around them: the cities, war, building, the land and the desert. Each city has a row of seals, one for each group of its people, and the grain they grow. The scribe's hands move the seals onto jobs, and people from court come in with advice."
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="stylesheet" href="table.css" />
@@ -13,9 +13,14 @@
   <body>
     <canvas
       id="room"
-      aria-label="A scribe at a table with five scrolls: the cities, war, building, the land and the desert"
+      aria-label="A scribe on the floor with five scrolls: the cities, war, building, the land and the desert"
     ></canvas>
     <p id="say" aria-live="polite"></p>
+    <section id="visitor" hidden aria-live="polite">
+      <p></p>
+      <div><button id="yes">Send them</button><button id="no">Not this season</button></div>
+      <img alt="" />
+    </section>
     <button id="back" hidden>Look at all five</button>
     <button id="done">Seal the season</button>
     <button id="egypt">Another Egypt</button>

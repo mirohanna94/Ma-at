@@ -1,5 +1,5 @@
 // The scratch of the brush, the thud of a seal, and papyrus being unrolled. All made from noise.
-export const sound = { scratch() {}, thud() {}, rustle() {}, tap() {} };
+export const sound = { scratch() {}, thud() {}, rustle() {}, tap() {}, grip() {} };
 addEventListener(
   "pointerdown",
   () => {
@@ -24,14 +24,26 @@ addEventListener(
       const [brush, paper] = [hiss(2600), hiss(900)];
       sound.scratch = (on) =>
         brush.setTargetAtTime(on ? 0.035 + Math.random() * 0.03 : 0, audio.currentTime, 0.012);
-      sound.rustle = (seconds) => {
+      // Papyrus unrolls in pulls, not all at once.
+      sound.rustle = (seconds, pulls = 1) => {
         const now = audio.currentTime;
+        const each = seconds / pulls;
         paper.cancelScheduledValues(now);
-        paper.setTargetAtTime(0.05, now, 0.06);
-        paper.setTargetAtTime(0, now + seconds * 0.7, 0.09);
+        for (let pull = 0; pull < pulls; pull++) {
+          paper.setTargetAtTime(0.06, now + pull * each, 0.07);
+          paper.setTargetAtTime(0.004, now + (pull + 0.62) * each, 0.08);
+        }
+        paper.setTargetAtTime(0, now + seconds, 0.06);
       };
-      sound.tap = () => knock(260, 0.05);
-      sound.thud = () => knock(130, 0.16);
+      sound.grip = () => knock(420, 0.03);
+      sound.tap = () => {
+        knock(900, 0.035);
+        knock(240, 0.07);
+      };
+      sound.thud = () => {
+        knock(105, 0.3);
+        knock(320, 0.06);
+      };
       const knock = (high, loud) => {
         const [low, fades] = [audio.createOscillator(), audio.createGain()];
         const now = audio.currentTime;

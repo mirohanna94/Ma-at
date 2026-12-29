@@ -21,6 +21,8 @@ came from. So it didn't matter for the grain which city you sent. That's also wh
   the rest is luck, so Sais and Herakleopolis are often green, and sometimes they aren't.
 - Each area's harvest is shared between its cities by their land. When all of a city's people are away it loses 40 in 100 of
   its own harvest. With everybody in Egypt away, that comes to what it was before.
+- A guild's people grow 0.4 of what ordinary people do when they're at home, so taking one of them away costs less grain. Yousef asked
+  for this, and for no text that explains it.
 - Land goes to sand by 3 in 100 a season while all of a city's people are away, and comes back slowly once some are home.
 - When the river leaves a city (already in the game), its land dries out too.
 - Canals that turn dry land green are being built on another branch. `canalGreens` in the file is where they come in.

@@ -5,6 +5,7 @@ export const PEOPLE = 200;
 export const ROOM_FOR = 3; // groups at one job
 export const FARMING = "Farming at home";
 const LEFT_WITH_NOBODY = 0.6; // the villages bring in this much of a city's harvest by themselves
+const CRAFTSMEN_FARM = 0.4; // a guild's people grow this much, where ordinary people grow 1
 
 export const state = {
   egypt: 0,
@@ -12,11 +13,11 @@ export const state = {
   jobs: CREW_CITIES.map(() => null), // each group's job, or null at home
 };
 [
-  [2, 2],
-  [4, 6],
-  [6, 0],
-  [8, 10],
-  [9, 3],
+  [4, 2],
+  [9, 6],
+  [14, 10],
+  [16, 0],
+  [19, 3],
 ].forEach(([crew, job]) => (state.jobs[crew] = job));
 
 export const crewsFrom = (city) => CREW_CITIES.flatMap((from, crew) => (from === city ? [crew] : []));
@@ -55,14 +56,21 @@ export const leftWithoutExperts = () =>
 export const sealFile = (crew) => `seal-${nameOf(crew).toLowerCase()}-${guildOf(crew) || "farmers"}.webp`;
 
 export const BEST_LAND = Math.max(...LANDS.flat(2));
-export const landOf = (city) => LANDS[state.egypt][state.time][city];
-export function harvestOf(city, jobs = state.jobs) {
-  const crews = crewsFrom(city);
-  const away = crews.filter((crew) => jobs[crew] !== null).length;
-  return Math.round(landOf(city) * (1 - ((1 - LEFT_WITH_NOBODY) * away) / crews.length));
+const landOf = (city) => LANDS[state.egypt][state.time][city];
+const farms = (crew) => (guildOf(crew) ? CRAFTSMEN_FARM : 1);
+// What a city grows with these people at home.
+function grownBy(city, home) {
+  const hands = home.reduce((sum, crew) => sum + farms(crew), 0) / crewsFrom(city).length;
+  return Math.round(landOf(city) * (LEFT_WITH_NOBODY + (1 - LEFT_WITH_NOBODY) * hands));
 }
+export const atMost = (city) => grownBy(city, crewsFrom(city));
+export const harvestOf = (city, without = null) =>
+  grownBy(
+    city,
+    crewsFrom(city).filter((crew) => state.jobs[crew] === null && crew !== without),
+  );
 export const harvestNow = () => CITIES.reduce((sum, _, city) => sum + harvestOf(city), 0);
-export const fullHarvest = () => CITIES.reduce((sum, _, city) => sum + landOf(city), 0);
+export const fullHarvest = () => CITIES.reduce((sum, _, city) => sum + atMost(city), 0);
 export const eatenNow = () =>
   JOBS.reduce((sum, _, job) => {
     const crews = crewsAt(job);
@@ -73,7 +81,12 @@ export const leftNow = () => now().spare - eatenNow();
 const workOf = (job, crews) =>
   WORK[job].guild
     ? [crews.length * WORK[job].eats, WORK[job].does[crews.length - 1]]
-    : now().brings[job][crews.reduce((all, crew) => all | (1 << crew), 0)];
+    : now().brings[job][
+        crews
+          .map((crew) => now().kinds[crew])
+          .sort((a, b) => a - b)
+          .join()
+      ];
 // What a job eats and brings with these groups on it: ["Eats 8 𓍢", "+20 logs"], and how many will die of it.
 export function comesTo(job, crews) {
   const [eats, brings, dies] = workOf(job, crews);
@@ -87,11 +100,13 @@ export function comesTo(job, crews) {
     Boolean,
   );
 }
-// How the harvest of its city changes if this group goes there.
-export function harvestChange(crew, job) {
-  const jobs = [...state.jobs];
-  jobs[crew] = job;
-  return harvestOf(cityOf(crew), jobs) - harvestOf(cityOf(crew));
+// Whether there would still be grain to feed everybody.
+export function canFeed(crew, job) {
+  const was = state.jobs[crew];
+  state.jobs[crew] = job;
+  const left = leftNow();
+  state.jobs[crew] = was;
+  return left >= 0;
 }
 // The draft jumps two years, so that you see other cities learn a trade. Work whose guild has gone is given up.
 export function nextSeason() {

@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { LABEL, UNIT } from "./sheet.js";
 
+const UP = new THREE.Vector3(0, 1, 0);
 const SHUT = 0.02;
 const STEPS = 56;
 const CURL = 0.055; // how far from a roll the sheet begins to rise
@@ -73,9 +74,10 @@ export class Scroll {
   thickness(long) {
     return Math.sqrt(0.0007 + ((this.whole - long) * THICK) / Math.PI);
   }
-  // Puts its upper left corner at a place on the table.
-  put([x, y]) {
-    this.place = [x, y];
+  // Puts its upper left corner at a place on the floor, and turns it round the middle of its upper edge.
+  put([x, y, turn = 0]) {
+    this.place = [x, y, turn];
+    this.group.rotation.y = turn;
     this.group.position.x = x / UNIT + this.across / 2;
     this.group.position.z = y / UNIT;
   }
@@ -140,9 +142,17 @@ export class Scroll {
     this.label.visible = share < 0.01;
   }
 
+  // And back: a place in the room, in the sheet's own numbers.
+  under(point) {
+    const { x, z } = point.clone().sub(this.group.position).applyAxisAngle(UP, -this.group.rotation.y);
+    return [(x + this.across / 2) * UNIT, z * UNIT];
+  }
+
   // A place on the sheet, in its own numbers, as a place in the room.
   spot(x, y, above = 0.012) {
-    return new THREE.Vector3(x / UNIT - this.across / 2, above, y / UNIT).add(this.group.position);
+    return new THREE.Vector3(x / UNIT - this.across / 2, above, y / UNIT)
+      .applyAxisAngle(UP, this.group.rotation.y)
+      .add(this.group.position);
   }
 }
 

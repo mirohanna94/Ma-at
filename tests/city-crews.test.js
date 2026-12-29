@@ -83,6 +83,7 @@ test("crews who are away aren't there to sow or to cut, and in the flood nothing
   start();
   now().season = 2;
   now().planted = { delta: 5, middle: 4, thebes: 4, away: 0 };
+  now().guilds = []; // a guild's people don't farm as well
   crewsCarryOn();
   const full = forecastHarvest();
   assert.equal(handsInTheFields(), 1);

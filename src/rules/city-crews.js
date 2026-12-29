@@ -34,6 +34,7 @@ const QUARREL = [1, 0.85, 0.7, 0.6]; // by how far the quarrel has gone, see qua
 // Of a city's harvest, when all of its people are away while the fields are sown, and again while they are cut. The rest is
 // brought in by the villages.
 const HARVEST_LOST = 0.2;
+const CRAFTSMEN_FARM = 0.4; // how much a guild's people grow at home, where ordinary people grow 1
 const CREWS_AT_FIRST = 10;
 const LONG_AWAY = 4; // seasons
 const LOVES = 75; // how fond a city is of the pharaoh before its tax becomes a tribute
@@ -248,12 +249,15 @@ export const crewsDifference = (place) =>
 export const hungryCrewAt = (place) => crewsOf(place).some((crew) => crew.hungry === state.turn);
 export const crewsCount = (place) => crewsOf(place).some((crew) => tradeOf(crew).counts);
 
-// How many of a city's crews aren't at home, from none (0) to all of them (1). Children at a new school are missed too.
+// How much of a city's farming isn't being done, from none (0) to all of it (1). Whoever is on an order is missed, and so are
+// children at a new school. A guild's people farm too when they're at home, but they aren't good at it.
+const farms = (crew) => (crew.place ? 0 : guildOf(crew) ? CRAFTSMEN_FARM : 1);
 export function awayFrom(city) {
   const own = all().filter((crew) => crew.city === city);
-  const away =
-    own.filter((crew) => crew.place).length + learningNow().filter((guild) => guild.city === city).length;
-  return own.length ? Math.min(1, away / own.length) : 0;
+  const farming =
+    own.reduce((sum, crew) => sum + farms(crew), 0) -
+    learningNow().filter((guild) => guild.city === city).length;
+  return own.length ? 1 - Math.max(0, farming) / own.length : 0;
 }
 const everyCity = () => CITIES.map((_, city) => awayFrom(city));
 // Who was away when the fields were sown. Games saved before each city had its own land only have the number of crews.

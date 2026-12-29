@@ -77,7 +77,53 @@ button {
   right: 0;
   opacity: 0.75;
 }
-[hidden] {
+/* Somebody from court leans in from the right. */
+#visitor {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: 560px;
+  height: 100%;
+  padding: 0 22px 268px 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: linear-gradient(to left, #140b05fa 72%, transparent);
+  font-size: 20px;
+  line-height: 1.32;
+  pointer-events: none;
+  animation: comes 0.7s ease-out;
+}
+#visitor.leaves {
+  opacity: 0;
+  transform: translateX(60px);
+  transition: 0.6s ease-in;
+}
+#visitor p {
+  margin: 0 0 10px;
+}
+#visitor button {
+  position: static;
+  padding: 8px 18px 8px 0;
+  font-size: 18px;
+  pointer-events: auto;
+}
+#visitor img {
+  position: absolute;
+  right: -14px;
+  bottom: 0;
+  width: 262px;
+  transform: scaleX(-1);
+}
+@keyframes comes {
+  from {
+    opacity: 0;
+    transform: translateX(90px);
+  }
+}
+[hidden],
+#visitor[hidden] {
   display: none;
 }
 @media (max-width: 760px) {
@@ -93,5 +139,20 @@ button {
     font-size: 14.5px;
     padding: 6px 12px;
     bottom: env(safe-area-inset-bottom);
+  }
+  #visitor {
+    width: 100%;
+    height: auto;
+    min-height: 210px;
+    padding: 70px 148px calc(34px + env(safe-area-inset-bottom)) 12px;
+    background: linear-gradient(to top, #140b05f5 72%, transparent);
+    font-size: 16.5px;
+  }
+  #visitor img {
+    width: 168px;
+    right: -20px;
+  }
+  #visitor button {
+    font-size: 16px;
   }
 }

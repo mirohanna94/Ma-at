@@ -6,40 +6,52 @@ import { METRE, POSES } from "./scribe.js";
 const mix = THREE.MathUtils.lerp;
 const turned = new THREE.Euler(0, 0, 0, "YXZ");
 
+// A hand is heavy: it takes a while to get going, and slows down before it arrives.
+const heavy = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+
 export class Reach {
   constructor(hand, animate) {
     Object.assign(this, { hand, animate, count: 0, settled: true });
   }
   // A goal gives { point, yaw, pitch, roll, pose, by }: `by` is the part of the hand that comes to that point.
-  go(goal, ms, lift = 0) {
+  go(goal, ms, lift = 0, ease = heavy) {
     const from = this.now ?? goal();
     const count = ++this.count;
     this.goal = goal;
     this.settled = false;
-    return this.animate(ms, (t) => {
-      if (count !== this.count) {
-        return;
-      }
-      const to = goal();
-      const between = (name) => mix(from[name] ?? 0, to[name] ?? 0, t);
-      this.hand.between(POSED(from), POSED(to), t);
-      // Where the wrist has to be, for the part that matters to be at the point.
-      const wrist = this.wristOf(from).lerp(this.wristOf(to), t);
-      wrist.y += Math.sin(t * Math.PI) * lift;
-      this.put(wrist, between("yaw"), between("pitch"), between("roll"));
-      this.now =
-        t === 1
-          ? to
-          : {
-              ...to,
-              wrist,
-              yaw: between("yaw"),
-              pitch: between("pitch"),
-              roll: between("roll"),
-              posed: this.hand.pose,
-            };
-      this.settled = t === 1;
-    });
+    return this.animate(
+      ms,
+      (t) => {
+        if (count !== this.count) {
+          return;
+        }
+        const to = goal();
+        const between = (name) => mix(from[name] ?? 0, to[name] ?? 0, t);
+        this.hand.between(POSED(from), POSED(to), t);
+        // Where the wrist has to be, for the part that matters to be at the point.
+        const wrist = this.wristOf(from).lerp(this.wristOf(to), t);
+        wrist.y += Math.sin(t * Math.PI) * lift;
+        this.put(wrist, between("yaw"), between("pitch"), between("roll"));
+        this.now =
+          t === 1
+            ? to
+            : {
+                ...to,
+                wrist,
+                yaw: between("yaw"),
+                pitch: between("pitch"),
+                roll: between("roll"),
+                posed: this.hand.pose,
+              };
+        this.settled = t === 1;
+      },
+      ease,
+    );
+  }
+  // Closes or opens the hand where it is.
+  grip(pose, ms) {
+    const goal = this.goal;
+    return this.go(() => ({ ...goal(), pose }), ms);
   }
   wristOf(goal) {
     if (goal.wrist) {

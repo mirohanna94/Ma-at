@@ -1,14 +1,17 @@
-// The office where the season's orders are written. You stand behind the scribe. Five scrolls lie on the table: one for the cities, and
+// The office where the season's orders are written. You stand behind the scribe. Five scrolls lie on the floor around them: one for the cities, and
 // one for each kind of work. You work on two at once, the cities and the orders you're giving, while the other three lie rolled up
 // within reach. Before you seal the season you step back and look at all five.
 /* global CREW_CITIES */
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { courtFaces, newCourt, whoComesIn } from "./court.js";
 import { BLACK, dab, JOBS, PARTS, RED, wetness, widthOf, words } from "./ink.js";
 import { Office } from "./office.js";
 import { makeBrush, NIB, overNib, Reach } from "./reach.js";
 import { POSES, Scribe } from "./scribe.js";
 import { Patch, Scroll, setPaper } from "./scroll.js";
 import {
+  canFeed,
   cannotGo,
   cityOf,
   crewsAt,
@@ -27,7 +30,7 @@ import {
 import {
   CITIES_SCROLL,
   clayBox,
-  crewAt,
+  rowAt,
   drawCities,
   drawCityHeap,
   drawLabel,
@@ -35,7 +38,6 @@ import {
   drawWork,
   heapBox,
   jobAt,
-  onGrain,
   orderBox,
   orderInk,
   page,
@@ -181,32 +183,42 @@ let office = null;
 
 // Where each scroll lies, and how much of the table you see: [left, top, wide, tall].
 const besideCities = () => (narrow ? [[231, 0], [0, 668], 231, 62] : [[552, 0], [1016, 74], 0, 164]);
+// With all five open they lie in a bow round the scribe, each turned to where they sit.
+const BOW = 4600;
+function inTheBow(index) {
+  const step = [-0.232, -0.116, 0, 0.116, 0.232][(index + 1) % 5] - (index === CITIES_SCROLL ? 0.012 : 0);
+  const [wide] = sizeOf(index);
+  return [1190 + BOW * Math.sin(step) - wide / 2, BOW * (1 - Math.cos(step)), -step];
+}
 function placeOf(index) {
+  if (!narrow && open === null) {
+    return inTheBow(index);
+  }
   if (index === CITIES_SCROLL) {
     return [0, 0];
   }
   if (open === null) {
-    return narrow
-      ? [
-          [231, 0],
-          [472, 0],
-          [0, 690],
-          [241, 690],
-        ][index]
-      : [552 + index * 462, 0];
+    return [
+      [231, 0],
+      [472, 0],
+      [0, 690],
+      [241, 690],
+    ][index];
   }
   const [working, [x, y], dx, dy] = besideCities();
   if (index === open) {
     return working;
   }
-  return narrow ? [x + (index % 2) * dx, y + Math.floor(index / 2) * dy] : [x, y + index * dy];
+  return narrow
+    ? [x + (index % 2) * dx, y + Math.floor(index / 2) * dy]
+    : [x + [0, 9, -5, 6][index], y + index * dy, [0.03, -0.035, 0.02, -0.025][index]];
 }
 function view() {
   const [left, top, wide, tall] =
     open === null
       ? narrow
         ? [-6, -24, 712, 1366]
-        : [-12, -24, 2392, 782]
+        : [-195, -24, 2675, 850]
       : narrow
         ? [-7, -24, 470, 800]
         : [-12, -24, 1474, 782];
@@ -214,11 +226,11 @@ function view() {
   const pads = narrow
     ? [4, 6, open === null ? 62 : 58]
     : open === null
-      ? [14, high * 0.17, high * 0.24]
+      ? [14, high * 0.23, high * 0.31]
       : [14, 34, 58];
   return seeing(
     [left / UNIT, top / UNIT, wide / UNIT, tall / UNIT],
-    narrow ? 1.42 : open === null ? 1.02 : 1.3,
+    narrow ? 1.42 : open === null ? 0.94 : 1.3,
     pads,
   );
 }
@@ -242,6 +254,8 @@ function isHidden(crew) {
   const [, y] = job === null ? homeSpot(crew) : jobSpot(job, crewsAt(job).indexOf(crew));
   return y / UNIT > scroll.long - 0.08;
 }
+const lyingOn = (crew) => (state.jobs[crew] === null ? CITIES_SCROLL : PART_OF[state.jobs[crew]]);
+const swing = new THREE.Vector3();
 const sliding = new Set();
 function settle() {
   if (!scribe) {
@@ -251,22 +265,65 @@ function settle() {
   right.follow();
   seals.forEach((seal, crew) => {
     if (crew === inHand) {
+      // It hangs from the fingers, so it swings behind them a little.
+      const was = seal.position.clone();
       seal.position.copy(left.pinch).y -= 0.02;
+      swing.lerp(seal.position.clone().sub(was), 0.25);
+      seal.rotation.set(
+        THREE.MathUtils.clamp(swing.z * 5, -0.35, 0.35),
+        seal.rotation.y,
+        THREE.MathUtils.clamp(-swing.x * 5, -0.35, 0.35),
+      );
       seal.visible = true;
     } else if (!sliding.has(crew)) {
       seal.position.copy(sealPlace(crew));
+      seal.rotation.set(0, Math.PI / 2 + scrolls[lyingOn(crew)].group.rotation.y, 0);
       seal.visible = !isHidden(crew);
     }
   });
   brush.position.copy(right.pinch).sub(overNib(new THREE.Vector3()));
+  // The further away the hands are, the more the scribe leans over.
+  const far = Math.max(...[left, right].map((one) => scribe.seat.z - one.hand.group.position.z));
+  const lean = THREE.MathUtils.clamp(0.24 + (far - 1.9) * 0.2, 0.24, 0.62);
+  scribe.lean += (lean - scribe.lean) * 0.2;
   scribe.sit();
+}
+// The heap of one city can be on a patch of its own, so that you see it get smaller or bigger.
+let heapOf = null;
+let heapNow = 0;
+let harvestBefore = 0;
+let heapCount = 0;
+async function growHeap(city) {
+  const count = ++heapCount;
+  if (heapOf !== city) {
+    heapOf = city;
+    heapNow = harvestBefore;
+    patches.heap.lay(scrolls[CITIES_SCROLL], heapBox(city));
+    drawCityHeap(patches.heap.ctx, city, heapNow);
+  }
+  const [from, to] = [heapNow, harvestOf(city, held)];
+  await animate(1100, (t) => {
+    if (count !== heapCount) {
+      return;
+    }
+    heapNow = from + (to - from) * t;
+    patches.heap.clear();
+    drawCityHeap(patches.heap.ctx, city, heapNow);
+  });
+}
+function heapDone() {
+  heapCount++;
+  heapOf = null;
+  patches.heap.mesh.visible = false;
 }
 function write(index, more = {}) {
   scrolls[index].draw(
     sharp,
     pictures["papyrus.webp"],
     (ctx) =>
-      index === CITIES_SCROLL ? drawCities(ctx, { held, ...more }) : drawWork(ctx, index, { held, ...more }),
+      index === CITIES_SCROLL
+        ? drawCities(ctx, { held, growing: heapOf, ...more })
+        : drawWork(ctx, index, { held, ...more }),
     index === CITIES_SCROLL ? null : (ctx) => drawLabel(ctx, index),
   );
   dirty = true;
@@ -282,29 +339,24 @@ let left = null; // the hand that fetches scrolls and seals
 let right = null; // the hand with the brush
 const brush = makeBrush();
 const at = (x, y, above = 0) => new THREE.Vector3(x / UNIT, above, y / UNIT);
-const seatFor = () => {
-  const [wide, deep] = narrow
-    ? open === null
-      ? [700, 1400]
-      : [460, 1400]
-    : open === null
-      ? [2360, 880]
-      : [1450, 880];
-  return at(wide / 2, deep, open === null ? -1.4 : -0.9).add(
-    new THREE.Vector3(0, 0, open === null ? 1.2 : 1.7),
-  );
-};
+// Where the scribe sits. When you lean in you look past them, so only their hands are left.
+const sitsAt = () =>
+  (narrow ? at(350, 1480, 0.36) : at(1190, 744, 0.36)).add(new THREE.Vector3(0, 0, narrow ? 2.4 : 3));
+const seatFor = () =>
+  open === null
+    ? sitsAt()
+    : (narrow ? at(230, 1400, 0.36) : at(725, 880, 0.36)).add(new THREE.Vector3(0, 0, 2.2));
 // The palette and the water lie by the hand that writes.
 const toolsFor = () =>
-  narrow ? (open === null ? at(585, 1130) : at(340, 890)) : open === null ? at(1640, 810) : at(1230, 715);
+  narrow ? (open === null ? at(585, 1130) : at(340, 890)) : open === null ? at(1640, 890) : at(1230, 715);
 // An arm comes from its shoulder, so a hand that reaches far across turns with it.
 const yawTo = (point, side) =>
   -Math.atan2(point.x - (scribe.seat.x + side * 0.65), scribe.seat.z - point.z) * 0.75;
 const resting = (side) => () => {
   const middle = scribe.seat.x * UNIT;
   const point = narrow
-    ? at(middle + side * 150, open === null ? 1330 : 850, 0.02)
-    : at(middle + side * (open === null ? 210 : 400), open === null ? 800 : 778, 0.02);
+    ? at(middle + side * 150, open === null ? 1440 : 850, 0.02)
+    : at(middle + side * (open === null ? 330 : 400), open === null ? 1010 : 778, 0.02);
   return side < 0
     ? { point, yaw: -0.18, pitch: 0.05, pose: POSES.rest, by: "tip" }
     : {
@@ -325,7 +377,7 @@ const taking =
   (crew, above = 0) =>
   () => {
     const point = sealPlace(crew).add(new THREE.Vector3(0, 0.02 + above, 0));
-    return { point, yaw: yawTo(point, -1), pose: POSES.seal };
+    return { point, yaw: yawTo(point, -1), pose: above ? POSES.open : POSES.seal };
   };
 // On the lower roll of a scroll, where it's pulled open or pushed shut.
 const rolling = (index, side) => () => {
@@ -343,18 +395,32 @@ const rolling = (index, side) => () => {
   };
 };
 const letGo = () =>
-  Promise.all([left.go(inHand === null ? resting(-1) : holding, 380, 0.12), right.go(resting(1), 380, 0.12)]);
+  Promise.all([left.go(inHand === null ? resting(-1) : holding, 650, 0.12), right.go(resting(1), 650, 0.12)]);
+
+const smooth = (t) => t * t * (3 - 2 * t);
 
 // ---------- moving round the table ----------
 // Everything goes to where it belongs now: the scrolls slide and roll in the scribe's hands, and you lean in or step back.
-async function arrange(ms = 900) {
+// Papyrus wants to stay rolled up: it opens in three pulls, and gives back a little after each one.
+function inPulls(t) {
+  const pull = Math.min(2, Math.floor(t * 3));
+  const part = t * 3 - pull;
+  const eased = part * part * (3 - 2 * part);
+  return (pull + eased + Math.sin(Math.PI * Math.max(0, part - 0.62) * 2.6) * 0.035 * (pull < 2 ? 1 : 0)) / 3;
+}
+async function arrange(ms = 1900) {
   busy = true;
+  if (heapOf !== null) {
+    heapDone();
+    write(CITIES_SCROLL);
+  }
   $("back").hidden = open === null;
   $("done").hidden = $("egypt").hidden = open !== null;
   const [seat, seatTo] = [scribe.seat.clone(), seatFor()];
   const [tools, toolsTo] = [office.tools.position.clone(), toolsFor()];
   const moving = scrolls.flatMap((scroll, index) => {
-    const [from, to, share] = [scroll.place, placeOf(index), scroll.share];
+    const [x, y, turn = 0] = placeOf(index);
+    const [from, to, share] = [scroll.place, [x, y, turn], scroll.share];
     const goal = open === null || index === open || index === CITIES_SCROLL ? 1 : 0;
     const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
     return far || share !== goal ? [{ scroll, index, from, to, share, goal, far }] : [];
@@ -363,31 +429,38 @@ async function arrange(ms = 900) {
   const near = ({ index }) => Math.abs(scrolls[index].group.position.x - seatTo.x);
   const order = [...moving].sort((a, b) => (open === null ? 0 : b.goal - a.goal) || near(a) - near(b));
   if (order[0]) {
-    left.go(rolling(order[0].index, -1), 200, 0.1);
+    left.go(rolling(order[0].index, -1), 420, 0.12);
   }
   if (order[1]) {
-    right.go(rolling(order[1].index, 1), 200, 0.1);
+    right.go(rolling(order[1].index, 1), 420, 0.12);
   }
   const looking = Promise.all([
-    flyTo(view(), ms + 150),
-    animate(ms, (t) => {
+    flyTo(view(), ms * 0.8),
+    animate(ms * 0.8, (t) => {
       scribe.seat.lerpVectors(seat, seatTo, t);
       office.tools.position.lerpVectors(tools, toolsTo, t);
     }),
   ]);
-  await rest(150);
-  sound.rustle(ms / 1000);
+  await rest(360);
+  sound.rustle(ms / 1000, 3);
   await Promise.all([
     looking,
     ...moving.map(({ scroll, from, to, share, goal, far }) =>
-      animate(ms - 150, (t) => {
-        // One that comes to you unrolls once it's there, and one that leaves rolls up first.
-        const slid = goal > share ? Math.min(1, t * 1.8) : Math.max(0, t * 1.8 - 0.8);
-        const rolled = goal > share ? Math.max(0, t * 1.8 - 0.8) : Math.min(1, t * 1.8);
-        scroll.put([from[0] + (to[0] - from[0]) * slid, from[1] + (to[1] - from[1]) * slid]);
-        scroll.group.position.y = far ? Math.sin(slid * Math.PI) * (goal ? 0.2 : 0.1) : 0;
-        scroll.open(share + (goal - share) * rolled);
-      }),
+      animate(
+        ms,
+        (t) => {
+          // One that comes to you unrolls once it's there, and one that leaves rolls up first.
+          const opens = goal > share;
+          const first = Math.min(1, t / 0.4);
+          const then = Math.max(0, (t - 0.4) / 0.6);
+          const slid = smooth(opens || goal === share ? first : then);
+          const rolled = inPulls(opens ? then : Math.min(1, t / 0.6));
+          scroll.put(from.map((one, i) => one + (to[i] - one) * slid));
+          scroll.group.position.y = far ? Math.sin(slid * Math.PI) * (goal ? 0.16 : 0.09) : 0;
+          scroll.open(share + (goal - share) * rolled);
+        },
+        (t) => t,
+      ),
     ),
   ]);
   letGo();
@@ -397,7 +470,7 @@ async function arrange(ms = 900) {
 function done() {
   writing = busy = hurry = false;
   while (waiting.length && !busy) {
-    tap(waiting.shift());
+    waiting.shift()();
   }
   hurry = waiting.length > 0;
 }
@@ -407,6 +480,12 @@ async function workOn(part) {
   await arrange();
 }
 async function stepBack() {
+  if (open === null) {
+    return;
+  }
+  if (visitor) {
+    visitorLeaves(0);
+  }
   if (held !== null) {
     putDown();
   }
@@ -423,7 +502,7 @@ function hint() {
     say(
       state.jobs[held] === null
         ? `Touch the work you want for the ${groupName(held)}.`
-        : `Touch other work for the ${groupName(held)}, or their city’s grain to send them home.`,
+        : `Touch other work for the ${groupName(held)}, or their empty place to send them home.`,
     );
   }
 }
@@ -433,28 +512,42 @@ async function fetchSeal(crew) {
   if (held !== crew) {
     return;
   }
-  await left.go(taking(crew), 260, 0.14);
+  // The hand comes over it, closes round it, and only then lifts it.
+  await left.go(taking(crew, 0.13), 520, 0.14);
+  await left.go(taking(crew), 210);
+  sound.grip();
+  await rest(110);
   if (held === crew) {
     inHand = crew;
-    await left.go(holding, 300, 0.16);
+    await left.go(holding, 640, 0.2);
   }
 }
 async function letDown() {
   if (inHand !== null) {
-    await left.go(taking(inHand), 220, 0.14);
+    const crew = inHand;
+    await left.go(taking(crew), 560, 0.2);
     sound.tap();
     inHand = null;
+    await left.go(taking(crew, 0.13), 200);
   }
 }
 function pickUp(crew) {
+  const city = cityOf(crew);
+  const before = held;
+  if (city !== heapOf) {
+    harvestBefore = harvestOf(city, before);
+  }
   held = crew;
   picking = picking.then(() => fetchSeal(crew));
+  growHeap(city);
   writeAll();
   hint();
 }
 function putDown() {
+  const city = cityOf(held);
   held = null;
-  picking = picking.then(letDown).then(() => held === null && left.go(resting(-1), 260, 0.08));
+  picking = picking.then(letDown).then(() => held === null && left.go(resting(-1), 480, 0.1));
+  growHeap(city);
   writeAll();
   hint();
 }
@@ -474,8 +567,26 @@ function holdPen(point, lift = 0) {
 const penAt = (patch, x, y) => patch.scroll.spot(x, y, 0.012);
 const putAway = () => right.go(resting(1), 420, 0.12);
 
+// The brush is dipped in the ink first, and wiped on the edge.
+async function dip() {
+  const ink = office.tools.position.clone().add(new THREE.Vector3(narrow ? -0.24 : -0.36, 0.05, 0.02));
+  await carryPen(ink.clone().setY(0.16), 460);
+  for (const [aside, ms] of [
+    [0, 150],
+    [0.05, 130],
+    [0.09, 130],
+  ]) {
+    await right.go(
+      () => writingAt(ink.clone().add(new THREE.Vector3(aside, aside ? 0.012 : 0, 0))),
+      ms,
+      aside ? 0.035 : 0,
+    );
+    sound.scratch(true);
+  }
+  sound.scratch(false);
+}
 async function inkStrokes(patch, strokes, thick, colour, speed) {
-  await carryPen(penAt(patch, ...strokes[0][0]), 260);
+  await carryPen(penAt(patch, ...strokes[0][0]), 420);
   let budget = 0;
   let last = performance.now();
   for (const [count, stroke] of strokes.entries()) {
@@ -498,11 +609,12 @@ async function inkStrokes(patch, strokes, thick, colour, speed) {
   patch.texture.needsUpdate = dirty = true;
   sound.scratch(false);
 }
-async function inkWords(patch, text, [x, y, size, room], colour) {
+async function inkWords(patch, text, [x0, y, size, room], colour, align = "left") {
   const wide = Math.min(room, widthOf(text, size));
-  await carryPen(penAt(patch, x, y), 130);
+  const x = align === "center" ? x0 - wide / 2 : x0;
+  await carryPen(penAt(patch, x, y), 260);
   await animate(
-    wide * 3.4,
+    wide * 5.2,
     (t) => {
       const { ctx } = patch;
       ctx.save();
@@ -527,10 +639,34 @@ async function press(spot) {
     const point = spot().add(new THREE.Vector3(0, above, 0));
     return { point, yaw: yawTo(point, -1), pose: POSES.seal };
   };
-  await left.go(over(0.3), 380, 0.12);
-  await left.go(over(0.02), 110);
+  const down = (t) => t * t * t;
+  await left.go(over(0.34), 620, 0.16);
+  await rest(120);
+  await left.go(over(0.02), 170, 0, down);
   sound.thud();
-  await rest(110);
+  shake();
+  // The hand leans on it and rocks it, so that the whole seal takes.
+  await animate(420, (t) => {
+    const lean = Math.sin(t * Math.PI);
+    left.goal = () => ({
+      ...over(0.02 - 0.012 * lean)(),
+      roll: Math.sin(t * Math.PI * 2) * 0.09,
+      pitch: -0.08 * lean,
+    });
+  });
+  left.goal = over(0.02);
+}
+// The floor gives a little under a heavy seal.
+function shake() {
+  const from = eye.at.clone();
+  animate(
+    260,
+    (t) => {
+      eye.at.y = from.y - Math.sin(t * Math.PI * 3) * (1 - t) * 0.012;
+      look(eye);
+    },
+    (t) => t,
+  );
 }
 function placeAmong(crew, job) {
   const was = state.jobs[crew];
@@ -549,6 +685,10 @@ async function giveOrder(crew, job) {
     say(`${cannotGo(crew, job)}.`);
     return;
   }
+  if (job !== null && !canFeed(crew, job)) {
+    say("There isn’t enough grain to feed them there. Bring somebody home first.");
+    return;
+  }
   writing = busy = true;
   const [city, cities] = [cityOf(crew), scrolls[CITIES_SCROLL]];
   const grain = harvestOf(city);
@@ -556,9 +696,8 @@ async function giveOrder(crew, job) {
   const place = job === null ? null : jobSpot(job, placeAmong(crew, job));
   await press(() => (place ? scrolls[open].spot(...place, 0.024) : cities.spot(...homeSpot(crew), 0.024)));
   // The old order and the heap go onto patches, and the rest of the sheets are written again under them.
-  const { order, heap, result } = patches;
-  drawOrder(order.lay(cities, orderBox(page.order, crew)), crew, was);
-  drawCityHeap(heap.lay(cities, heapBox(city)), city, grain);
+  const { order, result } = patches;
+  drawOrder(order.lay(cities, orderBox(crew)), crew, was);
   state.jobs[crew] = job;
   const helpers = leftWithoutExperts();
   for (const one of helpers) {
@@ -569,57 +708,64 @@ async function giveOrder(crew, job) {
       seals[one].position.lerpVectors(from, sealPlace(one), t).y += Math.sin(t * Math.PI) * 0.3;
     }).then(() => sliding.delete(one));
   }
-  inHand = held = null;
+  inHand = null;
+  await left.go(() => ({ ...taking(crew, 0.13)(), yaw: left.now.yaw }), 260);
+  held = null;
   write(CITIES_SCROLL, { writing: crew });
   PARTS.forEach((_, part) => write(part, { writing: job }));
-  left.go(resting(-1), 420, 0.16);
+  left.go(resting(-1), 760, 0.16);
   const goal = harvestOf(city);
-  const shrinking = animate(1300, (t) => {
-    heap.clear();
-    drawCityHeap(heap.ctx, city, grain + (goal - grain) * t);
-  });
+  const shrinking = growHeap(city);
   tell(crew, job, goal - grain, helpers);
+  await dip();
   if (job !== null) {
     result.lay(scrolls[open], redBox(job));
     for (const { text, at } of redInk(job)) {
       await inkWords(result, text, at, RED);
     }
   }
-  const old = orderInk(crew, was).at;
-  const [x1, x2] = [old[0] - 2, old[0] + Math.min(old[3], widthOf(orderInk(crew, was).text, old[2])) + 2];
-  const y = old[1] - old[2] * 0.25;
-  await inkStrokes(
-    order,
-    [Array.from({ length: 12 }, (_, i) => [x1 + ((x2 - x1) * i) / 11, y + Math.sin(i) * 0.8, 0])],
-    narrow ? 1.7 : 2.4,
-    RED,
-    0.5,
-  );
-  await rest(200);
+  // What stood at their place is struck out, and what they do now is written there.
+  const old = orderInk(crew, was);
+  if (old.text) {
+    const wide = Math.min(old.at[3], widthOf(old.text, old.at[2])) / 2 + 2;
+    const y = old.at[1] - old.at[2] * 0.25;
+    const line = Array.from({ length: 12 }, (_, i) => [
+      old.at[0] - wide + (2 * wide * i) / 11,
+      y + Math.sin(i) * 0.6,
+      0,
+    ]);
+    await inkStrokes(order, [line], 1.9, RED, 0.25);
+    await rest(260);
+  }
   order.clear();
   const ink = orderInk(crew, job);
   if (ink.signs) {
-    await inkStrokes(order, ink.signs, 1.25, BLACK, 0.6);
+    await inkStrokes(order, ink.signs, 1, BLACK, 0.16);
   }
-  await inkWords(order, ink.text, ink.at, BLACK);
+  if (ink.text) {
+    await inkWords(order, ink.text, ink.at, ink.colour, "center");
+  }
   await shrinking;
+  heapOf = null;
   writeAll();
   await frame();
   Object.values(patches).forEach(({ mesh }) => (mesh.visible = false));
   dirty = true;
   putAway();
   done();
+  somebodyComes();
 }
 function tell(crew, job, change, helpers) {
   const what =
     job === null
       ? `The ${groupName(crew)} are going home`
       : `The ${groupName(crew)}: ${JOBS[job].toLowerCase()}`;
+  const sacks = (hundreds) => `${hundreds === 1 ? "a" : hundreds} hundred sacks`;
   const grain =
     change < 0
-      ? `The harvest loses ${-change} hundred sacks.`
+      ? `The harvest loses ${sacks(-change)}.`
       : change > 0
-        ? `The harvest gains ${change} hundred sacks.`
+        ? `The harvest gains ${sacks(change)}.`
         : "The harvest stays the same.";
   const lost = helpers.length
     ? ` With nobody to lead them, ${helpers.map((one) => `the ${groupName(one)}`).join(" and ")} went home too.`
@@ -627,22 +773,94 @@ function tell(crew, job, change, helpers) {
   say(`${what}. ${grain}${lost}`);
 }
 
+// ---------- somebody from court ----------
+let visitor = null;
+let cameIn = false; // one of them each season, so that it stays something
+let visits = 0;
+async function somebodyComes() {
+  await rest(1600);
+  if (cameIn || busy || held !== null || open === null || sealed) {
+    return;
+  }
+  visitor = whoComesIn();
+  if (!visitor) {
+    return;
+  }
+  cameIn = true;
+  visits++;
+  showVisitor(visitor.text, "calm");
+  $("visitor").querySelector("div").hidden = false;
+  $("visitor").classList.remove("leaves");
+  $("visitor").hidden = false;
+}
+function showVisitor(text, mood) {
+  $("visitor").querySelector("p").textContent = text;
+  $("visitor").querySelector("img").src = `face-${visitor.face}-${mood}.webp`;
+}
+async function visitorLeaves(wait) {
+  const visit = visits;
+  visitor = null;
+  await rest(wait);
+  if (visit !== visits) {
+    return;
+  }
+  $("visitor").classList.add("leaves");
+  await rest(600);
+  if (visit === visits) {
+    $("visitor").hidden = true;
+  }
+}
+async function answer(yes) {
+  if (!visitor || busy) {
+    return;
+  }
+  const { answers, crew, job } = visitor;
+  showVisitor(answers[yes ? "yes" : "no"], yes ? "pleased" : "calm");
+  $("visitor").querySelector("div").hidden = true;
+  visitorLeaves(3200);
+  if (!yes) {
+    return;
+  }
+  await rest(900);
+  if (busy || held !== null) {
+    return;
+  }
+  if (open !== PART_OF[job]) {
+    await workOn((last = PART_OF[job]));
+  }
+  if (!busy && held === null && !cannotGo(crew, job)) {
+    pickUp(crew);
+    await picking;
+    if (held === crew && !busy) {
+      giveOrder(crew, job);
+    }
+  }
+}
+$("yes").onclick = () => answer(true);
+$("no").onclick = () => answer(false);
+
 // ---------- closing the season ----------
 async function rollAll(share) {
-  sound.rustle(1);
-  left.go(rolling(1, -1), 200, 0.1);
-  right.go(rolling(2, 1), 200, 0.1);
+  sound.rustle(1.6, 3);
+  left.go(rolling(0, -1), 420, 0.1);
+  right.go(rolling(2, 1), 420, 0.1);
   await Promise.all(
     scrolls.map((scroll, index) => {
       const from = scroll.share;
       return rest(((index + 1) % scrolls.length) * 90).then(() =>
-        animate(700, (t) => scroll.open(from + (share - from) * t)),
+        animate(
+          1300,
+          (t) => scroll.open(from + (share - from) * inPulls(t)),
+          (t) => t,
+        ),
       );
     }),
   );
 }
 async function sealAll() {
   busy = true;
+  heapDone();
+  writeAll();
   $("done").hidden = $("egypt").hidden = true;
   say("");
   await rollAll(0);
@@ -656,12 +874,12 @@ async function sealAll() {
   await animate(300, (t) => lumps.forEach((lump) => lump.scale.setScalar(1.5 - 0.5 * t)));
   sealed = true;
   busy = false;
-  say("The orders are on their way. Touch the table for the next season.");
+  say("The orders are on their way. Touch the floor for the next season.");
 }
 async function nextOne() {
   const jump = state.time === 0;
   busy = true;
-  sealed = false;
+  sealed = cameIn = false;
   nextSeason();
   lumps.forEach((lump) => (lump.visible = false));
   paintSeals();
@@ -693,14 +911,18 @@ function touched(event) {
     return null;
   }
   const index = scrolls.findIndex(({ group }) => group === hit.object.parent);
-  const spot = hit.point.clone().sub(scrolls[index].group.position);
-  return { index, x: spot.x * UNIT + scrolls[index].wide / 2, y: spot.z * UNIT };
+  const [x, y] = scrolls[index].under(hit.point);
+  return { index, x, y };
 }
 let last = 0; // the work you were on before you stepped back
 function tap(event) {
+  // You go on working, so whoever came in goes away again.
+  if (visitor) {
+    visitorLeaves(0);
+  }
   if (busy) {
     if (scribe && (writing || !sealed)) {
-      waiting.push(event);
+      waiting.push(() => tap(event));
       hurry = true;
     }
     return;
@@ -720,15 +942,13 @@ function tap(event) {
       putDown();
     }
   } else if (hit.index === CITIES_SCROLL) {
-    const crew = crewAt(hit.y);
-    if (crew === null) {
-      return;
-    }
-    if (crew !== held) {
-      pickUp(crew);
-    } else if (state.jobs[crew] !== null && onGrain(hit.x)) {
-      giveOrder(crew, null);
-    } else {
+    const row = rowAt(hit.x, hit.y);
+    const home = held !== null && state.jobs[held] !== null && row?.city === cityOf(held);
+    if (row?.crew != null && row.crew !== held) {
+      pickUp(row.crew);
+    } else if (home) {
+      giveOrder(held, null);
+    } else if (held !== null) {
       putDown();
     }
   } else if (hit.index !== open) {
@@ -798,11 +1018,21 @@ addEventListener("keydown", (event) => {
     workOn(last);
   }
 });
-$("back").onclick = () => !busy && stepBack();
+$("back").onclick = () => {
+  if (busy) {
+    waiting.push(stepBack);
+    hurry = true;
+  } else {
+    stepBack();
+  }
+};
 $("done").onclick = () => !busy && sealAll();
 $("egypt").onclick = () => {
   if (!busy) {
+    heapDone();
     nextEgypt();
+    newCourt();
+    cameIn = false;
     writeAll();
     say("Another game, another Egypt. Look at the grain.");
   }
@@ -833,12 +1063,12 @@ function layScrolls() {
     patches[name] = new Patch(sharp);
     scene.add(patches[name].mesh);
   }
-  seals.forEach((seal) => seal.scale.setScalar(page.seal[2]));
-  // [left, top, wide, deep] of the table.
-  const tableAt = narrow ? [-90, -90, 900, 1530] : [-120, -110, 2620, 990];
+  seals.forEach((seal) => seal.scale.setScalar(page.seals[3]));
+  // [left, top, wide, deep] of the floor that the scrolls cover.
+  const covered = narrow ? [-90, -90, 900, 1530] : [-190, -60, 2670, 960];
   office.lay(
-    tableAt.map((one) => one / UNIT),
-    narrow,
+    covered.map((one) => one / UNIT),
+    sitsAt(),
     narrow ? 0.62 : 0.95,
   );
   office.tools.position.copy(toolsFor());
@@ -883,14 +1113,7 @@ const asTexture = (file, repeat) => {
   state.time = 0;
   await Promise.all([
     ...[
-      ...new Set([
-        ...files,
-        "papyrus.webp",
-        "table.webp",
-        "table-normal.webp",
-        "palette.webp",
-        "closing.webp",
-      ]),
+      ...new Set([...files, ...courtFaces, "papyrus.webp", "floor.webp", "palette.webp", "closing.webp"]),
     ].map(loadPicture),
     document.fonts.load("20px Hand"),
     document.fonts.load("20px Coil", "𓍢"),
@@ -901,11 +1124,9 @@ const asTexture = (file, repeat) => {
   right = new Reach(scribe.hands.right, animate);
   left.goal = resting(-1);
   right.goal = resting(1);
-  const bumps = asTexture("table-normal.webp");
-  bumps.colorSpace = THREE.NoColorSpace;
   office = new Office({
-    boards: asTexture("table.webp"),
-    bumps,
+    stone: asTexture("floor.webp", [1, 1]),
+    shine: new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture,
     paper: asTexture("papyrus.webp", [1, 0.2]),
     palette: asTexture("palette.webp"),
   });

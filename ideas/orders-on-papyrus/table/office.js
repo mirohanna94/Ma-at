@@ -1,8 +1,10 @@
-// The room round the table: the boards of the table itself, the wall with its shelves of scrolls, jars, and what a scribe keeps at hand.
+// The room that the scribe works in: a floor of alabaster, a reed mat, the wall with its shelves of scrolls, jars, and what a scribe keeps
+// at hand.
 import * as THREE from "three";
 
 const PLASTER = "#a98a63";
-export const FLOOR = -1.25;
+const FLOOR = 0;
+const SLABS = 5.4; // how much of the floor one picture covers
 
 // Plaster, earth and matting are drawn: a picture of how light each point is, and how far it stands out.
 function drawn(size, paint) {
@@ -65,9 +67,15 @@ const turned = (points, look) => {
 };
 
 export class Office {
-  constructor({ boards, bumps, paper, palette }) {
+  constructor({ stone, shine, paper, palette }) {
     this.group = new THREE.Group();
-    this.boards = [boards, bumps];
+    this.stone = new THREE.MeshStandardMaterial({
+      map: stone,
+      color: "#b5a796",
+      roughness: 0.4,
+      envMap: shine,
+      envMapIntensity: 0.3,
+    });
     this.paper = new THREE.MeshStandardMaterial({ map: paper, color: "#d9bd86", roughness: 0.92 });
     this.end = new THREE.MeshStandardMaterial({ color: "#6f4a22", roughness: 1 });
     this.clay = new THREE.MeshStandardMaterial({
@@ -86,7 +94,7 @@ export class Office {
       this.end,
       this.end,
     ]);
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.receiveShadow = true;
     return mesh;
   }
   // A tall jar with scrolls standing in it.
@@ -146,55 +154,22 @@ export class Office {
     return pot;
   }
 
-  // Lays it all out round a table that covers [left, top, wide, deep]. On a phone the boards run away from you.
-  lay([left, top, wide, deep], upright, paletteLong) {
+  // Lays it all out round the scrolls, which cover [left, top, wide, deep] of the floor. The scribe sits at `seat`.
+  lay([left, top, wide, deep], seat, paletteLong) {
     this.group.clear();
-    const [boards, bumps] = this.boards;
-    const thick = 0.16;
-    const shape = new THREE.BoxGeometry(wide, thick, deep, 1, 1, 1);
-    if (upright) {
-      const { uv } = shape.attributes;
-      for (let i = 0; i < uv.count; i++) {
-        uv.setXY(i, uv.getY(i), 1 - uv.getX(i));
-      }
-    } else {
-      // The sides show a strip of a board, not all of them.
-      const { uv, normal } = shape.attributes;
-      for (let i = 0; i < uv.count; i++) {
-        if (normal.getY(i) < 0.5) {
-          uv.setY(i, uv.getY(i) * 0.06 + 0.2);
-        }
-      }
-    }
-    const wood = new THREE.MeshStandardMaterial({
-      map: boards,
-      normalMap: bumps,
-      normalScale: new THREE.Vector2(1.1, 1.1),
-      roughness: 0.78,
-      color: "#d2b797",
-    });
-    const table = new THREE.Mesh(shape, wood);
-    table.position.set(left + wide / 2, -thick / 2, top + deep / 2);
-    table.receiveShadow = table.castShadow = true;
-    this.group.add(table);
-    const [middle, back] = [left + wide / 2, top - 1.35];
-
-    const earth = drawn(512, (ctx, size) => speckled(ctx, size, "#7d6242", 2600, 6));
-    earth.repeat.set(8, 6);
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(26, 20).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ map: earth, roughness: 1 }),
-    );
-    floor.position.set(middle, FLOOR, back + 10);
+    const [middle, back] = [left + wide / 2, top - 0.75];
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 20).rotateX(-Math.PI / 2), this.stone);
+    floor.position.set(middle, FLOOR - 0.004, back + 9.5);
+    this.stone.map.repeat.set(26 / SLABS, 20 / SLABS);
     floor.receiveShadow = true;
     const woven = matting();
     woven.repeat.set(7, 5);
     const mat = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.6, 3.2).rotateX(-Math.PI / 2),
+      new THREE.BoxGeometry(4.4, 0.05, 3),
       new THREE.MeshStandardMaterial({ map: woven, bumpMap: woven, bumpScale: 3, roughness: 1 }),
     );
-    mat.position.set(middle, FLOOR + 0.02, top + deep + 1.2);
-    mat.receiveShadow = true;
+    mat.position.set(seat.x, FLOOR + 0.02, seat.z - 0.35);
+    mat.receiveShadow = mat.castShadow = true;
     this.group.add(floor, mat);
 
     // The wall, with low openings that hold scrolls. A painted band runs over them.
@@ -208,7 +183,7 @@ export class Office {
         [-13, 5],
       ].map(([x, y]) => new THREE.Vector2(x, y)),
     );
-    const [holeWide, holeLow, holeHigh] = [1.9, -1.02, 0.02];
+    const [holeWide, holeLow, holeHigh] = [1.9, 0.28, 1.35];
     const holes = [-5, -2.5, 0, 2.5, 5];
     for (const x of holes) {
       wall.holes.push(
@@ -275,10 +250,10 @@ export class Office {
       }
     }
     for (const [x, z, size] of [
-      [left - 0.75, top + 0.2, 1.15],
-      [left + wide + 0.75, top + 0.1, 1.2],
-      [left - 0.7, top + 1.25, 0.95],
-      [left + wide + 0.8, top + 1.3, 1],
+      [left - 0.75, top - 0.3, 1.1],
+      [left + wide + 0.75, top - 0.3, 1.15],
+      [left - 1.6, top + 0.1, 0.9],
+      [left + wide + 1.6, top + 0.1, 0.95],
     ]) {
       const jar = this.jar(size);
       jar.position.set(x, FLOOR, z);
