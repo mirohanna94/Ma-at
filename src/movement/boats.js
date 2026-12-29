@@ -4,12 +4,16 @@ import { addMesh, box, models, paintedMaterial } from "../art/shapes.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
+import { attackNear } from "./bank-work.js";
+import { noteBoat, noteHull } from "./boats-afloat.js";
+import { bargeZ } from "./noticing.js";
 import { createBarge } from "./barge.js";
 import { viewGoal } from "./camera.js";
 import { drawOars } from "./metal-boats.js";
 import { followingBarge } from "./voyage.js";
 import { state } from "../rules/state.js";
 
+const BARGE_HULL = [1.7, 0.5]; // half as long and half as wide as it is
 export let barge;
 let riverBoats;
 let boatCargo;
@@ -30,8 +34,9 @@ export function animateRiverBoats(seconds, time) {
       userData.v = -userData.v;
     }
     const nearBarge = Math.max(0, 1 - Math.abs(userData.x - barge.st.x) / 3.2);
-    const acrossRiver =
-      riverZ(userData.x) + userData.d + nearBarge * ((barge.st.d > 0 ? -0.75 : 0.75) - userData.d);
+    // Further out where a fishing boat has crocodiles round it.
+    const lane = userData.d - attackNear(userData.x, Math.sign(userData.d)) * Math.sign(userData.d) * 0.3;
+    const acrossRiver = riverZ(userData.x) + lane + nearBarge * ((barge.st.d > 0 ? -0.75 : 0.75) - lane);
     const slope = riverZ(userData.x + 0.1) - riverZ(userData.x);
     boat.position.set(
       userData.x,
@@ -39,6 +44,7 @@ export function animateRiverBoats(seconds, time) {
       acrossRiver,
     );
     boat.rotation.y = Math.atan2(userData.v > 0 ? 1 : -1, (userData.v > 0 ? 1 : -1) * slope * 10);
+    noteBoat("felucca", userData.x, acrossRiver, boat.rotation.y, boat.scale.x);
     if (boatCargo[index]) {
       // The quarry's stone goes north on cedar boats, which come back for more under sail.
       const forStone = game.at.quarry > index;
@@ -60,6 +66,7 @@ export function animateBarge(seconds) {
   const game = state;
   const season = game.season;
   barge.frame(seconds, season === 0 ? 0.02 : -0.1);
+  noteHull(barge.st.x, bargeZ(barge), Math.PI / 2, BARGE_HULL[0], BARGE_HULL[1]);
   const atHome = game.port == null;
   const spot = atHome ? null : game.portOld ? oldCitySpot(game.port) : citySpot(game.port);
   if (barge.placed) {

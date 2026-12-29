@@ -39,7 +39,7 @@ export function monthInCity(cityIndex) {
 // The months nobody asked anything of the pharaoh still pass, and old matters come back in them.
 export function passUnspentMonths(spent) {
   for (let month = spent; month < MONTHS; month++) {
-    mattersPassMonth();
+    mattersPassMonth({ closing: true });
   }
 }
 

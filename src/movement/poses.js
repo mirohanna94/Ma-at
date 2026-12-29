@@ -374,6 +374,57 @@ const jobs = {
     handB.set(0.16, 0.45, 0.08);
     hold("spear", 0.16, 0.45, 0.08, 0, 1, 0.3);
   },
+  // Swims on their front, one arm after the other. Drawn lying down by drawTumbling.
+  swim(time) {
+    const kick = Math.sin(time * 2) * 0.06;
+    footA.set(-0.05, ANKLE, 0.02 + kick);
+    footB.set(0.05, ANKLE, 0.02 - kick);
+    pose.nod = -0.7;
+    [handA, handB].forEach((hand, i) => {
+      const stroke = time + i * Math.PI;
+      hand.set((i ? 1 : -1) * (0.13 + 0.05 * Math.sin(stroke)), 0.62 + Math.cos(stroke) * 0.24, -0.02);
+      hand.z += Math.max(0, Math.sin(stroke)) * 0.16;
+    });
+  },
+  // Arms and legs in every direction: thrown through the air, or pulled along by a leg.
+  flail(time) {
+    footA.set(-0.12, ANKLE + 0.06, 0.1 * Math.sin(time * 1.3));
+    footB.set(0.12, ANKLE + 0.04, -0.12 * Math.sin(time * 1.1 + 1));
+    pose.bend = 0.12 * Math.sin(time * 0.9);
+    pose.nod = -0.25;
+    pose.twist = Math.sin(time * 0.8) * 0.3;
+    handA.set(-0.22, 0.68 + 0.1 * Math.sin(time * 1.4), 0.09 * Math.cos(time * 1.2));
+    handB.set(0.22, 0.66 + 0.1 * Math.cos(time * 1.5), 0.09 * Math.sin(time * 1.3));
+  },
+  // On their back with an animal over them, pushing it away with both hands.
+  fendOff(time) {
+    const push = Math.sin(time * 1.5) * 0.04;
+    footA.set(-0.08, ANKLE + 0.1, 0.12 + push);
+    footB.set(0.09, ANKLE + 0.02, 0.02 - push);
+    pose.nod = 0.25;
+    handA.set(-0.1, 0.52 + push, 0.22);
+    handB.set(0.1, 0.5 - push, 0.23);
+  },
+  // Nothing moves any more.
+  limp() {
+    footA.set(-0.09, ANKLE, 0);
+    footB.set(0.07, ANKLE + 0.05, 0.04);
+    pose.nod = 0.1;
+    pose.twist = 0.15;
+    handA.set(-0.2, 0.6, 0.02);
+    handB.set(0.18, 0.4, 0.03);
+  },
+  // Both hands on the spear, which goes forward and back.
+  stab(time) {
+    const strike = Math.max(0, Math.sin(time)) ** 3;
+    brace(0.08);
+    pose.fists = true;
+    pose.bend = 0.18 + strike * 0.22;
+    pose.twist = 0.35 - strike * 0.3;
+    handA.set(-0.02, 0.42, 0.17 + strike * 0.1);
+    handB.set(0.13, 0.43, 0.02 + strike * 0.12);
+    hold("spear", 0.05, 0.42, 0.12 + strike * 0.12, -0.1, -0.12, 1);
+  },
   // Sits with folded arms and won't get up.
   sitFolded(time) {
     jobs.sit(time);

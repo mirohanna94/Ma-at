@@ -12,6 +12,7 @@ import {
 } from "../map/geography.js";
 import { cityLots } from "../map/city-lots.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
+import { hidesAnAttack } from "../map/attack-fields.js";
 import { byAMemorial } from "../map/memorial-spots.js";
 import { hidesPeoplePraying } from "../map/praying-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
@@ -71,6 +72,7 @@ export function plantPalmsAndReeds() {
           !beforeThePalace(x, z) &&
           isDry(x, z, 0.25) &&
           !hidesAStatue(x, z) &&
+          !hidesAnAttack(x, Math.sign(z - riverZ(x))) &&
           !hidesOsiris(x, z) &&
           !hidesPrayers(x, z) &&
           // Room for the way down to each city's dock.

@@ -10,7 +10,7 @@ import { BANK_SPOTS } from "../map/river-life-spots.js";
 import { barge } from "./boats.js";
 import { besideBarge } from "./ferries.js";
 import { bargeZ } from "./noticing.js";
-import { bankWorkStandsOn } from "./bank-work.js";
+import { attackedAt, bankWorkStandsOn } from "./bank-work.js";
 import { shareFishing } from "../rules/feluccas.js";
 import { drawRing } from "./fish.js";
 import { workAt } from "./river-clock.js";
@@ -116,7 +116,7 @@ export function animateFishingBoats(time, busy) {
   BANK_SPOTS.forEach((spot, index) => {
     const { season } = workAt(spot.x);
     const out = season === 0 ? spot.chance < busy + 0.15 : index % 3 === 0;
-    if (!out || !fishes(index) || !landShows(spot.x)) {
+    if (!out || !fishes(index) || !landShows(spot.x) || attackedAt(spot.x, spot.side)) {
       return;
     }
     const drift = Math.sin(time * 0.09 + spot.chance * TAU);

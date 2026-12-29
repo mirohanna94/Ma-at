@@ -65,18 +65,40 @@ their places and numbers, so saved games are safe.
 ## Animals that attack people
 
 Yousef (2026-12-29): "Animals can also attack people working in the fields or the mines, even circling around city walls / More
-reason to keep at least a small army during peace time". Built, waiting for a verdict. The rules are in
-`src/rules/animal-attacks.js`, the words in `src/text/animal-attacks.js`, the map in `src/movement/animal-attacks.js`.
+reason to keep at least a small army during peace time". Then, the same day: warnings first, because it shouldn't be "totally
+random" ("the month before a crocodile attack, there could be a lot of crocodiles in the water around your fishermen"), a harbour
+master who tells you if he likes you, and more problems than anybody can solve ("you're going to have to feel losses somewhere").
+And about how it looks: crocodiles must swim round a boat and never through it, and an attack "should look physical", so that it
+turns over the boat and eats a man. "Other animals should also have physicality and the ability to cause problems."
 
-- **Where:** crocodiles in the flooded fields, hippos in the young barley, hyenas on the threshing floors, lions at the mines, the
+Built, waiting for a verdict. The rules are in `src/rules/animal-attacks.js`, who warns the pharaoh in
+`src/events/animal-warnings.js`, the words in `src/text/animal-attacks.js`, the map in `src/movement/animal-attacks.js` and
+`src/movement/attacks/`.
+
+- **They gather first**, for two or three months, where anybody can see them on the map. A tap on them asks the commander.
+- **Whoever likes the pharaoh comes and says so:** the headman of the river (who plays the part of the harbour master) for crocodiles
+  and hippos, kind or rude by nature, and the city's leader for hyenas and lions. Whoever doesn't like the pharaoh says nothing, and
+  afterwards the pharaoh hears that there had been signs.
+- **In time you can** send soldiers, pay hunters (they don't always win), or keep everybody away from there and feed them. Or leave it.
+- **Losses somewhere:** each hundred men in the barracks, each company and the riders can go to one place in a season, and whoever
+  is sent out doesn't watch over anything else. Often two places are in danger at once.
+- **What it costs besides people:** a felucca, grain, gold or a month of market.
+- **What is seen:** a crocodile comes up under a boat and turns it over, one man swims ashore and the other is taken, or somebody is
+  pulled from the bank. A hippo throws a farmer over the barley and flattens it. Hyenas and lions knock somebody down and drag them
+  off, or two others come running with spears in time. The rounds take turns. Everything that swims goes round every boat
+  (`src/movement/boats-afloat.js`).
+
+- **Where:** crocodiles round the fishing boats, hippos in the young barley, hyenas on the threshing floors, lions at the mines, the
   quarry and round the walls of a city.
 - **Why soldiers help:** every season without soldiers in Egypt makes the animals bolder. One company keeps its own city safe and the
   next one a little safer. Men in the barracks and guards at the border help too. An army that is abroad helps nobody.
 - **With soldiers** the animals are driven off, usually without anybody dying. **Without**, ten or twenty die, people there grow
   unhappy, and the city's leader asks for help: send soldiers, hunt them yourself (you may be hurt), pay hunters, or wait.
-- **What simulated games showed** (`node tools/attacks-over-time.mjs`, twenty years, 60 games each): with nobody, about 10 attacks
-  and 150 dead. With one hundred in the barracks, about 3 attacks and 25 dead. With three hundred, 2 attacks and 5 dead. The first
-  hundred matters most, because the animals stay shy, so a small army is enough.
+- **What simulated games showed** (`node tools/attacks-over-time.mjs`, twenty years, 60 games each): with nobody, they
+  gather 19 times, strike every time, and 300 die. With one hundred in the barracks they gather 9 times. A pharaoh who never looks
+  loses 80 people in 6 attacks, and one who sends them whenever possible loses 30 in 2, because sometimes two places need them at
+  once. Three hundred who are always sent in time stop everything, but those are three hundred who don't farm. The boldness is why:
+  without soldiers it reaches its highest after about three years, and with them it stays near nothing.
 - **Sources:** the [Satire of the Trades](https://worldhistory.org/article/1074) is about a washerman and a fisherman beside the
   crocodiles, and Amenhotep III told of the lions that he had killed on
   [scarabs](https://www.liverpoolmuseums.org.uk/artifact/lion-hunt-scarab-0). Herdsmen singing against crocodiles is from general

@@ -16,6 +16,7 @@ import { oar } from "./sailing-boats.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 import { putWild } from "./wild-models.js";
+import { isBoat, noteBoat } from "../movement/boats-afloat.js";
 import { TAU } from "../lib/maths.js";
 import { WORSHIP_MODELS } from "./worship-models.js";
 import { YARD_BUILDERS } from "./yard-models.js";
@@ -437,6 +438,9 @@ export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) 
   }
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
+  }
+  if (isBoat(name)) {
+    noteBoat(name, x, z, turn, size);
   }
   const pool = pools[name];
   place.position.set(x, y, z);

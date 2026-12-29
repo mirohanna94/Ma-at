@@ -125,9 +125,12 @@ A child can also have `lean`, as the pharaoh has: how far what they saw has pull
 hungry this year, `fed` the year in which the keeper last asked about hunger, `asked` 1 once the first ones were offered, and
 `keeper` who looks after them. Missing in older saves.
 
-`beasts` is about animals that attack people: `bold` 0 to 1 how little they fear people, `last` the turn they last came, `came[kind]`
-1 once somebody has asked for help against that kind, and `now` where they are (`kind`, `place`, `city`, `turn`, `met` 1 when
-soldiers or hunters are driving them off, `alone` 1 when nobody was there to stop them). Missing in older saves.
+`beasts` is about animals that attack people: `bold` 0 to 1 how little they fear people, `last` the turn they last gathered, `count`
+the last id, `came[kind]` 1 once somebody has asked for help against that kind, and `sent` how many places soldiers were sent to
+(`turn`, `many`). `near` lists where they are only gathering: `id`, `kind`, `place`, `city`, `since` the turn, `months` so far, `due`
+the month they strike, `told` 1 when somebody has warned the pharaoh, `silent` 1 when somebody chose not to, `kept` 1 when people stay
+away from there. `now` lists where they have come this season: the same, with `turn`, `met` 1 when soldiers or hunters are driving
+them off, and `alone` 1 when nobody was there to stop them. Missing in older saves.
 
 `hippos` is `"gone"` once the pharaoh has had them driven out of the pool at Thebes. Missing while they’re there.
 

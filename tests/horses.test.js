@@ -144,12 +144,12 @@ test("riders on the border keep enemies away, and riders at home keep lions away
 
 test("a caravan can bring horses, and the stable never holds more than there is room for", () => {
   begin({ herd: 0, riders: 0 });
-  const real = Math.random;
-  Math.random = () => 0.5;
-  state.caravan = { k: "horses", n: 4, t: 1, from: "gold" };
-  caravansReturn();
-  Math.random = real;
-  assert.equal(stable().herd, 4);
+  // Now and then a caravan is robbed, or brings more than was asked for.
+  for (let i = 0; i < 60 && !stable().herd; i++) {
+    state.caravan = { k: "horses", n: 4, t: 1, from: "gold" };
+    caravansReturn();
+  }
+  assert.ok([4, 7].includes(stable().herd));
   addHorses(100);
   assert.equal(stable().herd, 24);
 });

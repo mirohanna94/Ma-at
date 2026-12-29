@@ -1,4 +1,5 @@
 // Draws the people who live along the river. They stop and look when the royal barge goes by.
+import { Vector3 } from "three";
 import { dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { stamp } from "../art/shapes.js";
@@ -35,10 +36,12 @@ export function standingHeight(x, z) {
 // The top of the water, on the river and over the flooded fields.
 export const waterTop = () => (state.season === 0 ? Math.max(-0.1, floodWater.position.y + 0.02) : -0.1);
 
-function draw(x, y, z, turn, pose, number, child, look) {
+function draw(x, y, z, turn, pose, number, child, look, share = 1) {
   stamp.position.set(x, y, z);
   stamp.rotation.set(0, turn, 0);
-  stamp.scale.setScalar((child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1));
+  stamp.scale.setScalar(
+    (child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1) * share,
+  );
   stamp.updateMatrix();
   drawPerson(stamp.matrix, pose, look, child ? CHILD_HEAD : 1);
 }
@@ -104,12 +107,39 @@ export function drawWalking(
     y = standingHeight(x, z),
     beat = walked * 6,
     look = child ? childLook(number) : workerLook(number),
+    size: share = 1,
   } = {},
 ) {
-  if (roomForMore()) {
+  if (roomForMore() && share > 0.03) {
     const size = child ? CHILD_SIZE : SIZE * look.size;
-    draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child, look);
+    const pose = walkPose(walked / (STRIDE * size), amount, load, beat + number);
+    draw(x, y, z, turn, pose, number, child, look, share);
   }
+}
+
+// Somebody who isn't on their feet: in the water, in the air, or on the ground with an animal over them. The place is where
+// their hips are. `pitch` tips them forward onto their face, or back below zero, and `roll` over to a side.
+const HIPS = 0.38;
+const hips = new Vector3();
+export function drawTumbling(
+  [x, y, z],
+  { turn = 0, pitch = 0, roll = 0, size = 1 },
+  job,
+  number,
+  beat,
+  look = workerLook(number),
+) {
+  if (!roomForMore() || size < 0.03) {
+    return;
+  }
+  const scale = SIZE * look.size * size;
+  stamp.rotation.set(pitch, turn, roll, "YXZ");
+  hips.set(0, HIPS * scale, 0).applyEuler(stamp.rotation);
+  stamp.position.set(x, y, z).sub(hips);
+  stamp.scale.setScalar(scale);
+  stamp.updateMatrix();
+  drawPerson(stamp.matrix, jobPose(job, beat), look, 1);
+  stamp.rotation.set(0, 0, 0, "XYZ");
 }
 
 // Back and forth between two places, with a rest at each end. Gives the place, the way ahead and the distance walked.

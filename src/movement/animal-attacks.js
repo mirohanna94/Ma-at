@@ -1,28 +1,58 @@
-// Wild animals that have come after people, for as long as the season lasts: at the fields, round a mine, and round the walls
-// of a city. Without soldiers they come close and people run from them. With soldiers a row of spears stands in between, and
-// each time the animals come nearer the row steps forward and they give way. They come out of the desert or the river, and go
-// back there when it's over.
-import { clearBank } from "./bank-work.js";
+// Wild animals that come after people. First they gather where they can be seen: crocodiles swim round a fishing boat, hippos lie
+// in the water in front of the barley, hyenas walk up and down at the edge of the fields, and lions go round a mine or a city.
+// If nobody stops them, they strike, again and again for as long as the season lasts (attacks/river.js and attacks/land.js).
+// With soldiers a row of spears stands in between. They come out of the desert or the river, and go back there when it's over.
 import { cityModels } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
-import { putWild } from "../art/wild-models.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
-import { CITY_SPOTS, riverZ, SITE_SPOTS, WORK_SPOTS } from "../map/geography.js";
-import { DITCH_SPOTS, unevenness } from "../map/land-spots.js";
-import { HIPPO_POOL } from "../map/waters.js";
-import { beastsNow } from "../rules/animal-attacks.js";
+import { fieldFor, LONG } from "../map/attack-fields.js";
+import { CITY_SPOTS, riverZ, WORK_SPOTS } from "../map/geography.js";
+import { riverHalfWidth } from "../map/river-shape.js";
+import { beastsNow, gatherings } from "../rules/animal-attacks.js";
 import { state } from "../rules/state.js";
+import { LAND_ROUND, landScene } from "./attacks/land.js";
+import { RIVER_ROUND, riverScene } from "./attacks/river.js";
+import { clearBank } from "./bank-work.js";
 import { putAnimal } from "./herd-steps.js";
+import { waterEdge } from "./river-edge.js";
 import { drawAtWork, drawWalking, landShows, waterTop } from "./river-people.js";
-import { glide, stepping } from "./wild-steps.js";
+import { glide, stepping, stroll } from "./wild-steps.js";
 
 const NUMBERS = 9100; // the first of the numbers that tell these people apart
 const COMES = 0.16; // how fast they come and go: about six seconds
+const QUIET = 9; // seconds at the start of each round in which nothing happens yet
+const FLOATS = 0.222; // how much of a hippo is under water
+// The first two are those that strike. `waits` is how far from people they stay before that.
 const PACKS = {
-  crocodile: { kinds: ["crocodile", "crocodile", "crocodile"], size: 1, stride: 0.3, pace: 0.22 },
-  hippo: { kinds: ["hippo", "hippo", "hippo"], size: 0.9, stride: 0.3, pace: 0.2 },
-  hyena: { kinds: ["hyena", "hyena", "hyena", "hyena"], size: 1.05, stride: 0.2, pace: 0.45 },
-  lion: { kinds: ["lion", "lioness", "lioness", "lioness"], size: 1.1, stride: 0.26, pace: 0.42 },
+  hippo: {
+    kind: "hippo",
+    kinds: ["hippo", "hippo", "hippo"],
+    sizes: [1.45, 1.25, 1.2],
+    stride: 0.42,
+    waits: 2.3,
+    job: "hoe",
+  },
+  hyena: {
+    kind: "hyena",
+    kinds: ["hyena", "hyena", "hyena", "hyena", "hyena"],
+    sizes: [1.3, 1.2, 1.15, 1.2, 1.1],
+    stride: 0.24,
+    waits: 2.7,
+    job: "winnow",
+    aside: true,
+    room: 0.6,
+    carries: "basket",
+  },
+  lion: {
+    kind: "lion",
+    kinds: ["lioness", "lioness", "lion", "lioness"],
+    sizes: [1.35, 1.3, 1.45, 1.3],
+    stride: 0.32,
+    waits: 2.2,
+    pace: 0.42,
+    job: "shadeEyes",
+    carries: "waterYoke",
+  },
 };
 const packOf = (kind) => PACKS[kind] ?? PACKS.lion;
 const smooth = (share) => share * share * (3 - 2 * share);
@@ -78,8 +108,10 @@ function along({ corners, closed }, far) {
 }
 
 // They go in a row, one behind the other, and now and then one stops and looks at the wall.
-function circle(attack, pack, here, met, time) {
-  const way = wayRound(attack, shown.wet);
+function circle(attack, scene) {
+  const { here, met, time } = scene;
+  const pack = PACKS.lion;
+  const way = wayRound(attack, scene.wet);
   const outward = 1 + met * 0.32;
   const placeAt = (far) => {
     const [x, z] = along(way, far);
@@ -92,25 +124,35 @@ function circle(attack, pack, here, met, time) {
         (1 - here) * way.out * 9,
     ];
   };
-  pack.kinds.forEach((kind, i) => {
+  const idle = (i) => {
     const far = time * pack.pace - i * 1.25 + 100;
     const [x, z] = placeAt(far);
     const [toX, toZ] = placeAt(far + 0.15);
-    putAnimal(kind, {
+    return {
       x,
       z,
       turn: -Math.atan2(toZ - z, toX - x),
-      size: pack.size * smooth(clamp(here * 2.5, 0, 1)) * (i ? 1 : 1.08),
       ...stepping(far, pack.stride),
       neck: -0.12 + Math.sin(time * 0.6 + i * 2) * 0.12,
       jaw: clamp(Math.sin(time * 0.9 + i * 2.4) * 5 - 4, 0, 1) * 0.5,
       swish: Math.sin(time * 1.7 + i) * 0.4,
-    });
-  });
+    };
+  };
+  // Whoever still has to go out, for water or for wood, is caught just outside, on the way that they go round.
+  const walls = attack.kind === "walls";
+  const [wide, front] = way.corners[1];
+  const out = walls ? (scene.wet ? [0, way.out] : [1, 0]) : [Math.SQRT1_2, way.out * Math.SQRT1_2];
+  const spot = !walls
+    ? [way.x + 1.9, way.z + way.out * 1.6]
+    : scene.wet
+      ? [2 * way.x - wide, way.z]
+      : [way.x + 1.7, front + way.out * 0.1];
+  const caught = walls ? { ...pack, narrow: 0.3, room: 1 } : pack;
+  landScene({ spot, out }, caught, idle, { ...scene, met: 0, people: met < 0.5 });
   if (met > 0.02 && here > 0.3) {
     // The soldiers walk the same way, closer in, and look outward.
     for (let i = 0; i < 6; i++) {
-      const far = time * 0.3 + i * (attack.kind === "walls" ? 4 : 3) + 50;
+      const far = time * 0.3 + i * (walls ? 4 : 3) + 50;
       const [x, z] = along(way, far);
       const [toX, toZ] = along(way, far + 0.12);
       const inward = 0.97;
@@ -120,190 +162,149 @@ function circle(attack, pack, here, met, time) {
         Math.atan2(toX - x, toZ - z),
         far,
         NUMBERS + i,
-        { load: "spear" },
+        { load: "spear", size: met },
       );
     }
-  } else if (here > 0.5) {
-    peopleInside(attack, way, time);
-  }
-}
-
-// Nobody dares to go out. They stand close together and watch.
-function peopleInside(attack, way, time) {
-  const many = attack.kind === "walls" ? 0 : 6;
-  for (let i = 0; i < many; i++) {
-    const angle = (i / many) * TAU;
-    const x = way.x + Math.cos(angle) * 1.5;
-    const z = way.z + Math.sin(angle) * 1.1;
-    const job = ["shadeEyes", "guard", "plead"][i % 3];
-    drawAtWork(x, z, Math.atan2(x - way.x, z - way.z), job, NUMBERS + 20 + i, time + i);
   }
 }
 
 // ---- In the fields ----
 
-// The piece of field nearest to a farming area that has no city, canal or building on it.
-const LONG = 3.4; // half of what they need along the river
-const found = {};
-export function fieldFor(place) {
-  if (!found[place]) {
-    const [middle] = WORK_SPOTS[place];
-    const built = ({ x, side }) =>
-      CITY_SPOTS.some((city) => city.s === side && Math.abs(city.x - x) < LONG + 3.5) ||
-      Object.values(SITE_SPOTS).some((site) => site.s === side && Math.abs(site.x - x) < LONG + 1.5) ||
-      (side > 0 && Math.abs(HIPPO_POOL.x - x) < LONG + 3);
-    const dug = ({ x, side }) =>
-      DITCH_SPOTS.some((ditch) => ditch.side === side && Math.abs(ditch.x - x) < LONG + 0.5);
-    const spots = Array.from({ length: 160 }, (_, i) => ({
-      x: middle + (Math.floor(i / 4) + 1) * 0.4 * (i % 4 < 2 ? 1 : -1),
-      side: i % 2 ? 1 : -1,
-    }));
-    found[place] =
-      spots.find((spot) => !built(spot) && !dug(spot)) ?? spots.find((spot) => !built(spot)) ?? spots[0];
-  }
-  return found[place];
-}
-
-const ROUND = 13; // seconds from one rush to the next
-const RUSH = 2.2;
-// How near they are, from 0 to 1: they creep up, rush, and go back.
-function nearness(now) {
-  if (now < 5) {
-    return smooth(now / 5) * 0.45;
-  }
-  return now < 5 + RUSH
-    ? 0.45 + 0.55 * smooth((now - 5) / RUSH)
-    : 1 - smooth((now - 5 - RUSH) / (ROUND - 5 - RUSH));
-}
-
-function field(attack, pack, here, met, time) {
+// Hippos lie in the river and look at the barley. Hyenas walk up and down where the desert begins.
+function field(attack, scene) {
   const { x, side } = fieldFor(attack.place);
-  const water = attack.kind !== "hyena";
-  // Crocodiles and hippos come up from the river, hyenas down from the desert.
-  const from = water ? 1 : -1;
-  const middle = riverZ(x) + side * 3.1;
-  const swims = attack.kind === "crocodile";
-  pack.kinds.forEach((kind, i) => {
-    const now = (time + i * 2.6) % ROUND;
-    const near = nearness(now) * (1 - met * 0.45);
-    const before = nearness(Math.max(0, now - 0.1)) * (1 - met * 0.45);
-    const lane = (i - (pack.kinds.length - 1) / 2) * 1.5;
-    const z = middle - side * from * (1.75 - near * 1.5 + (1 - here) * 3.2);
-    const goesBack = now > 5 + RUSH;
-    const turned = goesBack
-      ? smooth(clamp((now - 5 - RUSH) / 0.9, 0, 1))
-      : 1 - smooth(clamp(now / 0.9, 0, 1));
-    const ahead = -Math.atan2(side * from, 0.25);
-    const size = pack.size * smooth(clamp(here * 2.5, 0, 1));
-    const moving = clamp(Math.abs(near - before) * 60, 0, 1);
-    const pose = {
-      ...stepping(near * 1.5, pack.stride, moving),
-      jaw: hopeful(now) * 0.6,
-      swish: Math.sin(time * (swims ? 3 : 1.6) + i) * 0.45,
-      neck: swims ? 0 : -0.1 - 0.2 * hopeful(now),
+  const { here, met, time } = scene;
+  const pack = packOf(attack.kind);
+  const away = (1 - here) * 3.5 + met * 1.1;
+  if (attack.kind === "hippo") {
+    const people = waterEdge(x) + 1.05;
+    const idle = (i) => {
+      const along = [0, 1.25, -1.2][i] + Math.sin(time * 0.13 + i * 2) * 0.2;
+      const z = riverZ(x + along) + side * (riverHalfWidth(x) - 0.35 - (i % 2) * 0.25 - away);
+      const yawn = Math.max(0, Math.sin(time * 0.35 + i * 2.1) * 4 - 3);
+      return {
+        x: x + along,
+        z,
+        y: waterTop() - (FLOATS - yawn * 0.06) * pack.sizes[i] + Math.sin(time * 1.1 + i) * 0.006,
+        dips: 1,
+        turn: side * -Math.PI * 0.5 + Math.sin(time * 0.2 + i * 2) * 0.5,
+        jaw: yawn * 0.6,
+        tilt: yawn * 0.12,
+      };
     };
-    const place = { x: x + lane, z, turn: ahead + turned * Math.PI * (i % 2 ? 1 : -1) };
-    if (swims) {
-      const top = Math.max(waterTop() - 0.084 * size, groundHeight(place.x, z) + 0.01);
-      putWild(kind, place.x, top, z, place.turn, size, { ...pose, legs: 0, lift: 0 });
-    } else {
-      putAnimal(kind, { ...place, ...pose, size });
-    }
-    if (here > 0.4) {
-      const home = middle + side * from * (water ? 0.35 : 0);
-      if (met > 0.5) {
-        spears(
-          place.x,
-          home - side * from * (0.25 + (near > 0.25 ? 0.15 : 0)),
-          Math.atan2(0, -side * from),
-          i,
-          time,
-        );
-      } else {
-        runAway(place.x + 0.35, home, side * from, i, now);
-      }
-    }
-  });
-}
-const hopeful = (now) => clamp(Math.sin(clamp((now - 4.6) / (RUSH + 1), 0, 1) * Math.PI) * 1.6, 0, 1);
-
-function spears(x, z, turn, i, time) {
-  for (let man = 0; man < 2; man++) {
-    drawAtWork(x + (man - 0.5) * 0.42, z, turn, "guard", NUMBERS + 40 + i * 2 + man, time + man);
+    const spot = [x, riverZ(x) + side * people];
+    landScene({ spot, out: [0, -side] }, { ...pack, waits: people - riverHalfWidth(x) + 0.35 }, idle, scene);
+    return;
   }
-}
-
-// Somebody works, sees it come, runs, looks round from further off, and walks back.
-function runAway(x, z, away, i, now) {
-  const number = NUMBERS + 60 + i;
-  const far = (away * Math.sign(z - riverZ(x)) > 0 ? 1.7 : 0.9) + unevenness(i, 4) * 0.4; // not into the river
-  const flight = clamp((now - 5) / 1.7, 0, 1);
-  const home = clamp((now - 9.2) / 3.4, 0, 1);
-  const goes = away > 0 ? 0 : Math.PI;
-  if (now < 5) {
-    drawAtWork(x, z, goes + Math.PI, now > 3.6 ? "shadeEyes" : "hoe", number, now);
-  } else if (flight < 1) {
-    drawWalking(x, z + away * far * flight, goes, far * flight, number, { amount: 1.5 });
-  } else if (home === 0) {
-    drawAtWork(x, z + away * far, goes + Math.PI, "waveBoth", number, now);
-  } else if (home < 1) {
-    drawWalking(x, z + away * far * (1 - home), goes + Math.PI, far * home, number);
-  } else {
-    drawAtWork(x, z, goes + Math.PI, "shadeEyes", number, now);
-  }
+  const people = Math.max(3.1, waterEdge(x) - 0.3 + (waterEdge(x) > riverHalfWidth(x) + 0.5 ? 0.9 : 0));
+  const idle = (i) => {
+    const home = {
+      x: x + (i - 2) * 0.95,
+      z: riverZ(x) + side * (people + pack.waits + (i % 2) * 0.55 + away),
+    };
+    const walk = stroll(home, 80 + i, time, { reach: [0.42, 0.2], every: 9, walk: 4.5, stride: pack.stride });
+    const rests = 1 - walk.moving;
+    const looks = side * Math.PI * 0.5; // at the people
+    const turned = clamp(walk.resting * 0.8, 0, 1) * (1 - clamp((walk.since - 8.2) * 1.4, 0, 1));
+    return {
+      ...walk,
+      turn: walk.turn + Math.atan2(Math.sin(looks - walk.turn), Math.cos(looks - walk.turn)) * turned,
+      neck: -0.25 * rests,
+      swish: Math.sin(time * 1.6 + i) * 0.4,
+      jaw: Math.max(0, Math.sin(time * 1.3 + i * 1.7)) * 0.3,
+    };
+  };
+  landScene({ spot: [x, riverZ(x) + side * people], out: [0, side] }, pack, idle, scene);
 }
 
 // ---- All of them ----
 
-let shown = null; // the attack that is on the map, which goes on for a while after it's over
+const onRiver = ({ kind }) => kind === "crocodile";
+const goesRound = ({ kind }) => kind === "walls" || kind === "mine";
+export const whereIs = (attack) => {
+  if (attack.kind === "walls") {
+    const { x, z } = cityModels[attack.city];
+    return { x, z, long: 3.8, wide: 2.8 };
+  }
+  if (attack.kind === "mine") {
+    const [x, z] = WORK_SPOTS[attack.place];
+    return { x, z, long: 3.8, wide: 3 };
+  }
+  const { x, side } = fieldFor(attack.place);
+  const far = onRiver(attack) ? riverHalfWidth(x) : attack.kind === "hippo" ? riverHalfWidth(x) + 0.6 : 5;
+  return { x, z: riverZ(x) + side * far, long: 2.6, wide: 1.5 };
+};
+// The animals that the pharaoh taps on, while they are only gathering.
+export const gatheringAt = ({ x, z }) =>
+  gatherings().find((gathering) => {
+    const spot = whereIs(gathering);
+    return Math.abs(spot.x - x) < spot.long && Math.abs(spot.z - z) < spot.wide;
+  });
+
+let shown = new Map(); // what is on the map by its id, which goes on for a while after it's over
+let game = null;
+let before = 0;
 export function animateAttacks(time) {
-  const now = beastsNow();
-  clearBank(null);
-  if (state.beasts !== shown?.game) {
-    shown = null;
+  const seconds = clamp(time - before, 0, 0.5);
+  before = time;
+  clearBank([]);
+  if (state.beasts !== game) {
+    shown = new Map();
+    game = state.beasts;
   }
-  const wanted = now && (!shown || shown.attack === now);
-  const x =
-    shown &&
-    (shown.attack.kind === "walls"
-      ? cityModels[shown.attack.city].x
-      : shown.attack.kind === "mine"
-        ? WORK_SPOTS[shown.attack.place][0]
-        : fieldFor(shown.attack.place).x);
-  if (!shown) {
-    if (!now) {
-      return;
+  const strikes = beastsNow();
+  const wanted = new Map([...gatherings(), ...strikes].map((attack) => [attack.id, attack]));
+  for (const [id, attack] of wanted) {
+    if (!shown.has(id)) {
+      shown.set(id, {
+        clock: attack.alone ? 5 : 0,
+        wet: state.season === 0,
+        name: `attack${id}.${attack.kind}`,
+        first: true,
+      });
     }
-    shown = {
-      attack: now,
-      game: state.beasts,
-      name: "attack" + now.turn + now.kind,
-      first: true,
-      wet: state.season === 0,
-    };
+    shown.get(id).attack = attack;
   }
-  const { attack, name } = shown;
-  const here = glide(name, wanted && !shown.first ? 1 : 0, COMES);
-  const met = glide(name + "met", attack.met ? 1 : 0, 0.3);
-  if (shown.first) {
-    shown.first = false;
-    return;
-  }
-  if (!here && !wanted) {
-    shown = null;
-    return;
-  }
-  if (attack.kind !== "walls" && attack.kind !== "mine") {
-    clearBank({ ...fieldFor(attack.place), long: LONG + 0.6 });
-  }
-  if (landShows(x)) {
-    const pack = packOf(attack.kind);
-    (attack.kind === "walls" || attack.kind === "mine" ? circle : field)(
-      attack,
-      pack,
-      smooth(here),
-      met,
-      time,
-    );
+  for (const [id, scene] of shown) {
+    const { attack, name } = scene;
+    const stays = wanted.has(id);
+    const ROUND = onRiver(attack) ? RIVER_ROUND : LAND_ROUND;
+    // Whatever has begun goes on to its end, so nobody disappears out of the middle of it.
+    const now = scene.clock % ROUND;
+    const strikesNow = stays && !!attack.alone && !attack.met;
+    scene.clock =
+      strikesNow || now >= QUIET
+        ? scene.clock + seconds
+        : Math.min(scene.clock + seconds, scene.clock - now + QUIET - 0.01);
+    const quiet = now < QUIET;
+    const here = glide(name, (stays || !quiet) && !scene.first ? 1 : 0, COMES);
+    const met = glide(name + "met", attack.met && quiet ? 1 : 0, 0.3);
+    if (scene.first) {
+      scene.first = false;
+      continue;
+    }
+    if (!here && !stays) {
+      shown.delete(id);
+      continue;
+    }
+    if (!goesRound(attack)) {
+      clearBank([{ ...fieldFor(attack.place), long: LONG + 0.3 }]);
+    }
+    if (landShows(whereIs(attack).x)) {
+      const drawn = {
+        now,
+        round: Math.floor(scene.clock / ROUND),
+        here: smooth(here),
+        met,
+        time,
+        number: id,
+        wet: scene.wet,
+      };
+      if (onRiver(attack)) {
+        riverScene(fieldFor(attack.place), attack.kind, drawn);
+      } else {
+        (goesRound(attack) ? circle : field)(attack, drawn);
+      }
+    }
   }
 }

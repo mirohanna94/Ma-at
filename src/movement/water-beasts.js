@@ -10,6 +10,7 @@ import { riverHalfWidth } from "../map/river-shape.js";
 import { HIPPO_POOL } from "../map/waters.js";
 import { BANK_ANIMALS, HIPPO_HERD, hippoPlace, LAKE_CROCODILES, RIVER_HIPPOS } from "../map/wild-spots.js";
 import { state } from "../rules/state.js";
+import { roundBoats } from "./boats-afloat.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { drawRing } from "./fish.js";
 import { landShows, waterTop } from "./river-people.js";
@@ -161,7 +162,8 @@ function crocodile(spot, number, time) {
       swish: Math.sin(time * 1.6 + number) * 0.5 * swim.moving,
     };
   };
-  const { x, y, z, turn: looks, ...pose } = bySeason("crocodile" + number, spot.x, [drift, bask, bask]);
+  const { turn: looks, y, ...pose } = bySeason("crocodile" + number, spot.x, [drift, bask, bask]);
+  const [x, z] = roundBoats(pose.x, pose.z, size * 0.4);
   putWild("crocodile", x, y, z, looks, size, pose);
   if (slid > 0.35 && slid < 1) {
     drawRing(x, z, (slid - 0.35) * 1.5, 0.5, false);
