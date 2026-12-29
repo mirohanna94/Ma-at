@@ -56,22 +56,31 @@ function launch(turn) {
 const loadsNow = () => state.metals?.loads || [];
 export const boatOf = (load) => state.fleet?.boats.find((boat) => boat.id === load.boat);
 export const loadOf = (boat) => loadsNow().find((load) => load.boat === boat.id);
+// She may carry several things at once.
+export const loadsOn = (boat) => loadsNow().filter((load) => load.boat === boat.id);
+// Until the first month has passed she's still tied up, and what is on her can be changed (loading.js).
+export const notGoneYet = (load) => load.months === load.of;
+const tenths = (number) => Math.round(number * 10) / 10;
+export const roomOn = (boat) => tenths(HOLDS - loadsOn(boat).reduce((sum, { n }) => sum + n, 0));
 export const freeBoats = () => fleet().boats.filter((boat) => !loadOf(boat));
 
 // How many months of this season she needs for the goods that she set off with when it began.
 export const monthsAway = (boat) => (boat.sent === state.turn ? boat.away : 0);
 
+export const monthsByBoat = (from, to) => (Math.abs(goalX(to) - from) > FAR && !boatsAreFaster() ? 2 : 1);
+
 // Who takes this amount, how many months they need, and how much of it is left for somebody else to take.
 export function carryAway(thing, amount, from, to) {
-  const far = Math.abs(goalX(to) - from) > FAR && !boatsAreFaster() ? 1 : 0;
+  const months = monthsByBoat(from, to);
   const ways = [byCedarBoat, byFelucca];
   if (FELUCCAS_FIRST.includes(thing)) {
     ways.reverse();
   }
+  ways.push(besideOtherGoods);
   for (const way of ways) {
-    const taken = way(thing, amount, 1 + far);
+    const taken = way(thing, amount, months, from, to);
     if (taken) {
-      return { ...taken, left: Math.round((amount - taken.n) * 10) / 10, months: 1 + far };
+      return { ...taken, left: Math.round((amount - taken.n) * 10) / 10, months };
     }
   }
   const store = fleet();
@@ -83,7 +92,7 @@ export function carryAway(thing, amount, from, to) {
     }
     store.walked = state.turn;
   }
-  return { by: "donkey", n: amount, left: 0, months: MONTHS + 1 + far, turn: state.turn };
+  return { by: "donkey", n: amount, left: 0, months: MONTHS + months, turn: state.turn };
 }
 
 function byCedarBoat(thing, amount, months) {
@@ -93,6 +102,28 @@ function byCedarBoat(thing, amount, months) {
   }
   Object.assign(boat, { sent: state.turn, away: months });
   return { by: "boat", boat: boat.id, n: Math.min(amount, HOLDS) };
+}
+// When nothing else is free, a boat that hasn't left yet takes it along, if there's room beside what is on her already.
+const isOnHerWay = (load, from, to) => {
+  const way = Math.sign(goalX(load.to) - load.from);
+  return (
+    way === Math.sign(goalX(to) - from) &&
+    (from - goalX(load.to)) * way < 0 &&
+    (load.from - goalX(to)) * way < 0
+  );
+};
+function besideOtherGoods(thing, amount, months, from, to) {
+  const boat = fleet().boats.find(
+    (one) =>
+      loadOf(one) &&
+      loadsOn(one).every((load) => notGoneYet(load) && isOnHerWay(load, from, to)) &&
+      roomOn(one) >= Math.min(0.5, amount),
+  );
+  if (!boat) {
+    return null;
+  }
+  boat.away = Math.max(boat.away, months);
+  return { by: "boat", boat: boat.id, n: Math.min(amount, roomOn(boat)) };
 }
 function byFelucca(thing, amount) {
   const n = takeAboard(thing, amount);
@@ -128,6 +159,19 @@ export function boatsPassSeason() {
 
 export const seasonsOld = (boat) => state.turn - Math.max(boat.built, boat.mended ?? boat.built);
 
+// Either wood mends her as well: a little cedar, or a good deal of acacia.
+const WORN = 12; // seasons
+export const TO_MEND = { cedar: 0.4, acacia: 2 };
+export const isWorn = (boat) => seasonsOld(boat) >= WORN;
+export const canMendWith = (wood) => (state[wood] || 0) >= TO_MEND[wood];
+export function mendBoat(boat, wood) {
+  if (canMendWith(wood)) {
+    state[wood] = tenths(state[wood] - TO_MEND[wood]);
+    boat.mended = state.turn;
+    delete boat.warned;
+  }
+}
+
 export function chanceOfSinking(boat) {
   const { careless, marked } = fleet();
   return (
@@ -155,7 +199,8 @@ function whyItSank(boat) {
   return Object.keys(why).find((cause) => (ticket -= why[cause]) < 0) || "river";
 }
 
-export function sink(load, boat) {
+// `also` is whatever else was on board.
+export function sink(load, boat, also = []) {
   const ours = fleet();
   const x = whereIs(load);
   ours.boats = ours.boats.filter((other) => other !== boat);
@@ -171,6 +216,7 @@ export function sink(load, boat) {
     cause: whyItSank(boat),
     thing: load.metal,
     lost: load.n,
+    ...(also.length ? { also: also.map(({ metal, n, to }) => ({ thing: metal, n, to })) } : {}),
     to: load.to,
     home: load.to in CITIES ? load.to : nearestCity(load.from), // where her crew live
     near: nearestCity(x),
@@ -180,16 +226,30 @@ export function sink(load, boat) {
   note(BOAT_NOTES.sank.replace("{boat}", boat.n).replace("{city}", CITIES[ours.news.near].n), "bad");
 }
 
+const PRECIOUS = ["gold", "copper", "acacia", "linen", "papyrus"];
+
 // Once a month. Gives back the loads that are still on their way.
 export function boatsPassMonth(loads) {
-  return feluccasPassMonth(loads, whereIs).filter((load) => {
+  const left = feluccasPassMonth(loads, whereIs);
+  const gone = new Set();
+  const asked = new Set();
+  for (const load of left) {
     const boat = boatOf(load);
-    if (!boat || isHeldUp(load) || state.turn < (fleet().calm || 0) || random() >= chanceOfSinking(boat)) {
-      return true;
+    if (!boat || asked.has(boat)) {
+      continue;
     }
-    sink(load, boat);
-    return false;
-  });
+    asked.add(boat);
+    const aboard = left.filter((other) => other.boat === boat.id);
+    if (aboard.some(isHeldUp) || state.turn < (fleet().calm || 0) || random() >= chanceOfSinking(boat)) {
+      continue;
+    }
+    const [most, ...also] = aboard.sort(
+      (one, other) => PRECIOUS.indexOf(one.metal) - PRECIOUS.indexOf(other.metal) || other.n - one.n,
+    );
+    sink(most, boat, also);
+    aboard.forEach((lost) => gone.add(lost));
+  }
+  return left.filter((load) => !gone.has(load));
 }
 
 export const sankWith = (loadId) => !!state.fleet?.wrecks.some((wreck) => wreck.load === loadId);

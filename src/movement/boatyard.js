@@ -9,7 +9,8 @@ import { feluccas, feluccasKnown, needed, spareFeluccas } from "../rules/felucca
 import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { fetchesStone } from "../rules/stone-boats.js";
-import { CEDAR_SIZE, lowInTheWater } from "./metal-boats.js";
+import { CEDAR_SIZE, lowWhenWorn } from "./cargo.js";
+import { lowInTheWater } from "./metal-boats.js";
 import { workAt } from "./river-clock.js";
 import { berth, hullSize } from "./river-traffic.js";
 import { animateWreck } from "./wreck-divers.js";
@@ -38,7 +39,7 @@ function tiedUp(time) {
       if (x === null) {
         return;
       }
-      const y = waterTop() + Math.sin(time * 1.4 + index * 2) * 0.015;
+      const y = waterTop() + Math.sin(time * 1.4 + index * 2) * 0.015 - lowWhenWorn(boat);
       const slope = riverZ(x + 0.1) - riverZ(x - 0.1);
       putThing(
         "cedarBoatTiedUp",

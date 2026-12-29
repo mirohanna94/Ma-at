@@ -31,6 +31,21 @@ const words = (facts) => (text) =>
     name === "to" ? goalName(facts.to) : CITY.includes(name) ? CITIES[facts[name]].n : (facts[name] ?? whole),
   );
 
+// What else was on board, in words: "0.5 copper and 1 linen".
+const list = (goods) =>
+  goods
+    .map(({ thing, n }) => `${n} ${thing}`)
+    .join(", ")
+    .replace(/, ([^,]*)$/, " and $1");
+function alsoLost({ also = [] }) {
+  const sank = also.filter(({ thing }) => HEAVY.includes(thing));
+  const spoiled = also.filter(({ thing }) => !HEAVY.includes(thing));
+  return (
+    (sank.length ? " " + SUNK.alsoSank.replace("{also}", list(sank)) : "") +
+    (spoiled.length ? " " + SUNK.alsoSpoiled.replace("{also}", list(spoiled)) : "")
+  );
+}
+
 const folkFeel = ({ home }, change) => {
   const city = state.cities[home];
   city.folk = Math.max(0, Math.min(100, city.folk + change));
@@ -102,7 +117,7 @@ export function boatHasSunk(facts) {
   return withQuestions({
     who: "vizier",
     mood: "hurt",
-    text: say(heavy ? SUNK.open : SUNK.ruined),
+    text: say(heavy ? SUNK.open : SUNK.ruined) + alsoLost(facts),
     asks: asks.map((ask) => ({ ...ask, t: say(ask.t), text: say(ask.text) })),
     opts: heavy
       ? [
@@ -235,6 +250,11 @@ onLater({
       state.stone = Math.round((state.stone + facts.found) * 100) / 100;
     } else {
       receive(facts.thing, facts.found, facts.to);
+      for (const { thing, n, to } of facts.also || []) {
+        if (HEAVY.includes(thing)) {
+          receive(thing, Math.round(n * share * 10) / 10, to);
+        }
+      }
     }
     note(say(BOAT_NOTES.raised), "good");
     const drowned = random() < DIVER_DROWNS;

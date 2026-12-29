@@ -43,6 +43,8 @@ export const SUNK = {
   open: "I’ve bad news from the river, Pharaoh. The {boat} has gone down near {near}, on her way to {to}. There were {crew} men with her, and {dead} of them have drowned. The rest walked into {near} yesterday. She was carrying {lost} {thing}, and all of it’s on the bottom.",
   ruined:
     "I’ve bad news from the river, Pharaoh. The {boat} has gone down near {near}, on her way to {to}. There were {crew} men with her, and {dead} of them have drowned. The rest walked into {near} yesterday. She was carrying {lost} {thing}, and the river has spoiled all of it.",
+  alsoSank: "There was {also} on board as well, and that went down with her.",
+  alsoSpoiled: "There was {also} on board as well. Some of it floated ashore, but nobody can use it now.",
   asks: [
     {
       t: "Who were the men who drowned?",

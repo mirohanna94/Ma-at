@@ -4,11 +4,26 @@ import { donkeyTrains } from "../movement/donkey-trains.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { metalBoats } from "../movement/metal-boats.js";
 import { screenAt } from "../movement/picking.js";
-import { goalName } from "../rules/boats.js";
+import { boatOf, goalName } from "../rules/boats.js";
 import { amountOf, unitOf } from "../text/amounts.js";
+import { QUAY_PANEL } from "../text/harbour-master.js";
 import { farView } from "./far-view.js";
+import { openQuay } from "./quay-view.js";
 
 const labels = [];
+
+// "30 deben of gold and 5 bolts of linen for Edfu"
+function cargoText(loads) {
+  const goals = [...new Set(loads.map(({ to }) => to))];
+  return goals
+    .map((goal) => {
+      const things = loads
+        .filter(({ to }) => to === goal)
+        .map(({ metal, n }) => `${amountOf(metal, n)} ${unitOf(metal)} of ${metal}`);
+      return `${things.join(" and ")} for ${goalName(goal)}`;
+    })
+    .join(", ");
+}
 
 export function positionBoatLabels() {
   const boats = farView ? [] : [...metalBoats(), ...donkeyTrains()];
@@ -22,8 +37,13 @@ export function positionBoatLabels() {
     if (!boat) {
       return;
     }
-    const { x, z, metal, amount, to, donkeys } = boat;
-    const text = `${amountOf(metal, amount)} ${unitOf(metal)} of ${metal} for ${goalName(to)}${donkeys ? ", by donkey" : ""}`;
+    const { x, z, loads, donkeys, quay } = boat;
+    const text =
+      quay === undefined
+        ? cargoText(loads) + (donkeys ? ", by donkey" : "")
+        : QUAY_PANEL.loading.replace("{boat}", boatOf({ boat: quay })?.n);
+    label.classList.toggle("quay", quay !== undefined);
+    label.onclick = quay === undefined ? null : () => openQuay(quay);
     if (label.textContent !== text) {
       label.textContent = text;
     }

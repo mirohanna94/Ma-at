@@ -4,6 +4,7 @@ import { byId } from "../lib/dom.js";
 import { fromRiver, PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
 import { COURT, PALACE_SPOT } from "../map/palace-spot.js";
 import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
+import { metalBoats } from "../movement/metal-boats.js";
 import { groundAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
@@ -12,6 +13,7 @@ import { WORKPLACES } from "../text/places.js";
 import { showBuildingInfo, showCityInfo, showPlaceInfo, showRuinInfo } from "./map-info.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { walkThePalace } from "./palace.js";
+import { openQuay } from "./quay-view.js";
 import { busy } from "./session.js";
 
 export let drag = null;
@@ -46,6 +48,10 @@ function placeNear(x, y, reach = 2.6) {
   }
   return nearest;
 }
+
+// The cedar boat that is being loaded here, if there is one.
+const boatAt = ({ x, z }) =>
+  metalBoats().find((boat) => boat.quay && Math.abs(boat.x - x) < 1.2 && Math.abs(boat.z - z) < 0.8)?.quay;
 
 function pointerDown(event, place) {
   sound.start();
@@ -166,7 +172,10 @@ function pointerUp(event) {
               );
             })
           : -1;
-      if (ground && !drag.k && onPalace(ground)) {
+      const loading = ground && !drag.k && boatAt(ground);
+      if (loading) {
+        openQuay(loading);
+      } else if (ground && !drag.k && onPalace(ground)) {
         walkThePalace();
       } else if (placeIndex2 >= 0) {
         showRuinInfo(placeIndex2, event.clientX, event.clientY);

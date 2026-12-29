@@ -73,7 +73,7 @@ export function levelView() {
   viewGoal.el = 0.72;
 }
 
-function isPortrait() {
+export function isPortrait() {
   return screenWidth < screenHeight;
 }
 

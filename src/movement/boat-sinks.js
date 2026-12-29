@@ -12,7 +12,7 @@ import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { state } from "../rules/state.js";
 import { drawRing } from "./fish.js";
-import { CARGO, CEDAR_SIZE } from "./metal-boats.js";
+import { CARGO, CEDAR_SIZE, sizeAboard } from "./cargo.js";
 import { workAt } from "./river-clock.js";
 import {
   drawAtWork,
@@ -433,7 +433,7 @@ export function animateSinking({ load, x: wreckX, z: wreckZ, side, way }, second
       wreckX + along + (unevenness(i, 51) - 0.5) * 0.5,
       wreckZ - side * (0.42 + unevenness(i, 53) * 0.4),
     ];
-    const size = story.thing === "gold" || story.thing === "copper" ? 1.6 : story.thing === "stone" ? 0.8 : 1;
+    const size = sizeAboard(story.thing);
     if (
       !overboard(CARGO[story.thing], { from: start, to, at, size, floats: floating, seed: i }, now, time) &&
       now < at

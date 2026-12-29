@@ -66,7 +66,7 @@ function draw({ path, walked, donkeys, load, moving }, time) {
 export const donkeyTrains = () =>
   [...trains.values()].map(({ path, walked, load }) => {
     const { x, z } = onPath(path, walked);
-    return { x, z, metal: load.metal, amount: load.n, to: load.to, donkeys: true };
+    return { x, z, loads: [load], donkeys: true };
   });
 
 export function animateDonkeyTrains(seconds, time) {

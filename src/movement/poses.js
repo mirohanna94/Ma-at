@@ -144,10 +144,14 @@ const onShoulder = [
   "fruitBasket",
   "breadBasket",
   "carriedJar",
+  "onHead",
 ];
 
 function carry(load) {
-  if (load === "sheaf") {
+  if (load === "onHead") {
+    // Whatever it is, somebody else draws it, on their head and held with one hand (quayside.js).
+    handB.set(0.085, 0.77, 0.02);
+  } else if (load === "sheaf") {
     hold(load, 0.1, 0.665, 0.0);
     handB.set(0.12, 0.62, 0.12);
   } else if (load === "carriedStone") {

@@ -21,6 +21,7 @@ import { setUpStart } from "./ui/start-game.js";
 import { setUpTitle, titleOpen } from "./ui/title-wall.js";
 import { loadWallsEarly } from "./ui/wall-picture.js";
 import { senetTable, setUpTurnButtons } from "./ui/turn.js";
+import { setUpQuay } from "./ui/quay-view.js";
 import { setUpWorkersSheet } from "./ui/workers-sheet.js";
 
 let framesDrawn = 0;
@@ -50,6 +51,7 @@ buildLandButtons();
 setUpMapInput();
 setUpSheets();
 setUpWorkersSheet();
+setUpQuay();
 setUpBook();
 setUpSebayt();
 setUpNightButton();
