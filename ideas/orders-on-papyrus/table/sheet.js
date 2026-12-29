@@ -6,6 +6,7 @@ import {
   BLUE,
   CITIES,
   COIL,
+  dateOf,
   dice,
   GUILDS,
   inkNow,
@@ -56,6 +57,7 @@ const WIDE = {
   row: 66, // a city
   title: [14, 40, 36],
   note: [176, 40, 17],
+  date: { signs: [170, 11, 122, 33], words: [303, 35, 17, 120] }, // [left, top, wide, tall] and [left, down, size, room]
   name: [14, 40, 23, 116],
   seals: [162, 27, 62, 0.8], // the first one's place, the step to the next, and how big they are
   word: [61, 14.5, 58], // what each group is, or what it's doing
@@ -73,10 +75,11 @@ const WIDE = {
 const NARROW = {
   cities: [215, 620],
   work: [225, 620],
-  first: 38,
-  row: 59,
-  title: [9, 28, 25],
+  first: 47,
+  row: 58,
+  title: [9, 32, 25],
   note: null,
+  date: { signs: [108, 8, 100, 20], words: [108, 42, 13.5, 100], middle: true },
   name: [9, 17, 17.5, 110],
   seals: [24, 38, 35, 0.52],
   word: null,
@@ -85,7 +88,7 @@ const NARROW = {
   grain: [209, 17, 17.5, 13],
   heapBox: [152, 62],
   foot: [16, 18],
-  cell: 114,
+  cell: 113,
   jobName: [10, 21, 20, 206],
   jobSigns: [10, 28, 92, 38],
   clay: [8, 73, 32, 35],
@@ -238,6 +241,15 @@ export function drawCityHeap(ctx, city, grain) {
   }
 }
 
+// The season these orders are for.
+function drawDate(ctx) {
+  const { signs, words: at, middle } = page.date;
+  const date = dateOf(state.year, state.season);
+  inkNow(ctx, layRow(date.signs, signs, dice(state.year * 3 + 1)), 0.9, RED);
+  const [left, down, size, room] = at;
+  const align = middle ? "center" : "left";
+  words(ctx, date.text, middle ? left + room / 2 : left, down, size, RED, { align, room });
+}
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 // What stands at a group's place in the row, as ink that can be written stroke by stroke: what they are, or the sign and the word
 // for where they've gone.
@@ -269,8 +281,8 @@ export function drawCities(ctx, { held = null, writing = null, growing = null } 
   const [wide, tall] = page.cities;
   const rule = ruler(ctx, dice(9));
   words(ctx, "The cities", ...page.title, BLACK);
+  drawDate(ctx);
   if (page.note) {
-    words(ctx, "Each seal is 200 people", ...page.note, BLACK);
     words(ctx, "Grain", page.grain[0], page.note[1], page.note[2], BLACK, { align: "right" });
   }
   CITIES.forEach(([name], city) => {
@@ -303,12 +315,17 @@ export function drawCities(ctx, { held = null, writing = null, growing = null } 
   words(ctx, eats, wide / 2, Math.min(end + step * 2, tall - 8), size, RED, middle);
 }
 
+// The vizier wrote the plan, so until you change that job yourself, it says what the vizier wrote.
+function asWritten(job, crews) {
+  const lines = comesTo(job, crews);
+  return state.claims[job] ? [lines[0], state.claims[job], ...lines.slice(2)] : lines;
+}
 // The red ink of a job: what it eats and brings, or what it would with the people whose seal you hold.
 export function redInk(job, held = null) {
   const crews = crewsAt(job);
   const [x, y, size, step, room] = page.red;
   const { guild } = WORK[job];
-  let lines = crews.length ? comesTo(job, crews) : guild ? [`Led by ${GUILDS[guild]}`] : [];
+  let lines = crews.length ? asWritten(job, crews) : guild ? [`Led by ${GUILDS[guild]}`] : [];
   if (guild && crews.length) {
     lines.unshift(`Led by ${page === WIDE ? groupName(crews[0]) : nameOf(crews[0])}`);
   }
@@ -323,6 +340,7 @@ export function drawWork(ctx, part, { held = null, writing = null } = {}) {
   const [wide] = page.work;
   const rule = ruler(ctx, dice(part + 21));
   words(ctx, PARTS[part][0], ...page.title, BLACK);
+  drawDate(ctx);
   for (const job of jobsOn(part)) {
     const top = cellTop(job);
     const crews = crewsAt(job);

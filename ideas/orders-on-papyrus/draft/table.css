@@ -69,13 +69,71 @@ button {
   text-underline-offset: 3px;
   cursor: pointer;
 }
-#back,
-#done {
+#aside {
+  position: fixed;
   left: 0;
+  bottom: calc(4px + env(safe-area-inset-bottom));
+}
+#aside button {
+  position: static;
+  padding: 9px 14px;
 }
 #egypt {
-  right: 0;
   opacity: 0.75;
+}
+/* A slip of papyrus with the name of whoever you're holding. */
+#tag {
+  position: fixed;
+  left: 0;
+  top: 0;
+  margin: 0;
+  padding: 3px 11px 5px;
+  background: #e6c88c url("papyrus.webp") center / 420px;
+  box-shadow: 0 2px 7px #1a0d04b0;
+  color: #1d120a;
+  font-size: 20px;
+  white-space: nowrap;
+  text-shadow: none;
+  pointer-events: none;
+}
+/* What the signs mean. It's only there when you ask for it. */
+#key {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: min(440px, 100%);
+  padding: 16px 20px;
+  overflow: auto;
+  background: #e6c88c url("papyrus.webp") center / cover;
+  box-shadow: 0 0 30px #1a0d04;
+  color: #1d120a;
+  text-shadow: none;
+  cursor: pointer;
+  animation: comes 0.4s ease-out;
+}
+#key div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+#key p {
+  margin: 0 0 8px;
+}
+#key ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#key li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: clamp(44px, 8.4vh, 62px);
+}
+#key img {
+  height: 88%;
 }
 /* Somebody from court leans in from the right. */
 #visitor {
@@ -83,15 +141,14 @@ button {
   right: 0;
   bottom: 0;
   box-sizing: border-box;
-  width: 560px;
-  height: 100%;
-  padding: 0 22px 268px 180px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  background: linear-gradient(to left, #140b05fa 72%, transparent);
-  font-size: 20px;
-  line-height: 1.32;
+  width: 690px;
+  min-height: 285px;
+  padding: 70px 262px 26px 90px;
+  background: linear-gradient(to top, #140b05f7 74%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 90px);
+  mask-image: linear-gradient(to right, transparent, #000 90px);
+  font-size: 19px;
+  line-height: 1.3;
   pointer-events: none;
   animation: comes 0.7s ease-out;
 }
@@ -140,10 +197,18 @@ button {
     padding: 6px 12px;
     bottom: env(safe-area-inset-bottom);
   }
+  #aside {
+    bottom: env(safe-area-inset-bottom);
+    white-space: nowrap;
+  }
+  #aside button {
+    padding: 6px 9px;
+  }
   #visitor {
     width: 100%;
-    height: auto;
     min-height: 210px;
+    -webkit-mask-image: none;
+    mask-image: none;
     padding: 70px 148px calc(34px + env(safe-area-inset-bottom)) 12px;
     background: linear-gradient(to top, #140b05f5 72%, transparent);
     font-size: 16.5px;

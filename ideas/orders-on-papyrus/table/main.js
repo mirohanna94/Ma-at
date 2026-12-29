@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { courtFaces, newCourt, whoComesIn } from "./court.js";
 import { BLACK, dab, JOBS, PARTS, RED, wetness, widthOf, words } from "./ink.js";
+import { familyFaces, whoAsksAtHome } from "./family.js";
 import { Office } from "./office.js";
 import { makeBrush, NIB, overNib, Reach } from "./reach.js";
 import { POSES, Scribe } from "./scribe.js";
@@ -26,6 +27,7 @@ import {
   nextSeason,
   sealFile,
   state,
+  tagName,
 } from "./season.js";
 import {
   CITIES_SCROLL,
@@ -53,6 +55,7 @@ import {
   UNIT,
 } from "./sheet.js";
 import { sound } from "./sound.js";
+import { explain, goalMovesOn, goals, greeting, invites, setGoal, VIZIER_FACE, writePlan } from "./vizier.js";
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -195,7 +198,7 @@ function placeOf(index) {
     return inTheBow(index);
   }
   if (index === CITIES_SCROLL) {
-    return [0, 0];
+    return [0, 0, open === null ? 0 : -0.006];
   }
   if (open === null) {
     return [
@@ -207,7 +210,7 @@ function placeOf(index) {
   }
   const [working, [x, y], dx, dy] = besideCities();
   if (index === open) {
-    return working;
+    return [...working, [0.009, -0.007, 0.006, -0.009][index]]; // nobody lays them down quite straight
   }
   return narrow
     ? [x + (index % 2) * dx, y + Math.floor(index / 2) * dy]
@@ -236,6 +239,7 @@ function view() {
 }
 // The seal of a group lies by its city while they're at home, and otherwise at their work. The scribe can have one in hand.
 let inHand = null;
+let pressed = null; // or it has just been put down: { crew, spot, deep }
 function sealPlace(crew) {
   const job = state.jobs[crew];
   if (job === null) {
@@ -275,18 +279,43 @@ function settle() {
         THREE.MathUtils.clamp(-swing.x * 5, -0.35, 0.35),
       );
       seal.visible = true;
+    } else if (pressed?.crew === crew) {
+      seal.position.copy(pressed.spot()).y -= pressed.deep || 0;
+      seal.rotation.set(0, Math.PI / 2 + scrolls[open].group.rotation.y, 0);
     } else if (!sliding.has(crew)) {
       seal.position.copy(sealPlace(crew));
       seal.rotation.set(0, Math.PI / 2 + scrolls[lyingOn(crew)].group.rotation.y, 0);
       seal.visible = !isHidden(crew);
     }
   });
+  hangTag();
   brush.position.copy(right.pinch).sub(overNib(new THREE.Vector3()));
   // The further away the hands are, the more the scribe leans over.
   const far = Math.max(...[left, right].map((one) => scribe.seat.z - one.hand.group.position.z));
   const lean = THREE.MathUtils.clamp(0.24 + (far - 1.9) * 0.2, 0.24, 0.62);
   scribe.lean += (lean - scribe.lean) * 0.2;
   scribe.sit();
+}
+// The name of whoever you're holding goes along with their seal, and on a laptop you can also read it by pointing at a seal.
+let pointed = null; // { crew, x, y }
+const onScreen = new THREE.Vector3();
+function hangTag() {
+  const tag = $("tag");
+  const crew = inHand ?? held ?? pointed?.crew ?? null;
+  tag.hidden = crew === null || sealed || !!pressed;
+  if (tag.hidden) {
+    return;
+  }
+  tag.textContent = tagName(crew);
+  let { x, y } = pointed || {};
+  if (crew === inHand || crew === held) {
+    onScreen.copy(seals[crew].position).project(camera);
+    x = ((onScreen.x + 1) / 2) * innerWidth;
+    y = ((1 - onScreen.y) / 2) * innerHeight;
+  }
+  const half = tag.offsetWidth / 2 + 6;
+  x = THREE.MathUtils.clamp(x, half, innerWidth - half);
+  tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y - (narrow ? 30 : 38))}px) translate(-50%, -100%)`;
 }
 // The heap of one city can be on a patch of its own, so that you see it get smaller or bigger.
 let heapOf = null;
@@ -416,6 +445,7 @@ async function arrange(ms = 1900) {
   }
   $("back").hidden = open === null;
   $("done").hidden = $("egypt").hidden = open !== null;
+  $("ask").hidden = open === null;
   const [seat, seatTo] = [scribe.seat.clone(), seatFor()];
   const [tools, toolsTo] = [office.tools.position.clone(), toolsFor()];
   const moving = scrolls.flatMap((scroll, index) => {
@@ -478,11 +508,13 @@ async function workOn(part) {
   open = part;
   hint();
   await arrange();
+  somebodyComes(5000);
 }
 async function stepBack() {
   if (open === null) {
     return;
   }
+  asking = false;
   if (visitor) {
     visitorLeaves(0);
   }
@@ -495,7 +527,7 @@ async function stepBack() {
 }
 function hint() {
   if (open === null) {
-    say("Everybody carries on until you move them. Touch a scroll to work on it.");
+    say("Touch a scroll to go through it, or put your seal on all of it.");
   } else if (held === null) {
     say("Touch a seal, and then the work for those people.");
   } else {
@@ -634,39 +666,31 @@ async function inkWords(patch, text, [x0, y, size, room], colour, align = "left"
 }
 
 // ---------- giving an order ----------
-async function press(spot) {
+// The seal is put down gently, and then the thumb leans on it, slowly and firmly.
+async function press(spot, crew) {
   const over = (above) => () => {
     const point = spot().add(new THREE.Vector3(0, above, 0));
     return { point, yaw: yawTo(point, -1), pose: POSES.seal };
   };
-  const down = (t) => t * t * t;
-  await left.go(over(0.34), 620, 0.16);
-  await rest(120);
-  await left.go(over(0.02), 170, 0, down);
-  sound.thud();
-  shake();
-  // The hand leans on it and rocks it, so that the whole seal takes.
-  await animate(420, (t) => {
+  const softly = (t) => 1 - (1 - t) ** 3;
+  await left.go(over(0.2), 700, 0.14);
+  await left.go(over(0.02), 520, 0, softly);
+  sound.set();
+  pressed = { crew, spot };
+  inHand = null;
+  const thumb = (above) => () => {
+    const point = spot().add(new THREE.Vector3(0.01, above, 0.01));
+    return { point, yaw: yawTo(point, -1) - 0.25, pitch: -0.12, pose: POSES.thumb, by: "thumb" };
+  };
+  await left.go(thumb(0.1), 380);
+  await left.go(thumb(0.036), 240, 0, softly);
+  sound.lean();
+  await animate(620, (t) => {
     const lean = Math.sin(t * Math.PI);
-    left.goal = () => ({
-      ...over(0.02 - 0.012 * lean)(),
-      roll: Math.sin(t * Math.PI * 2) * 0.09,
-      pitch: -0.08 * lean,
-    });
+    pressed.deep = lean * 0.011;
+    left.goal = () => ({ ...thumb(0.036 - 0.011 * lean)(), pitch: -0.12 - 0.07 * lean });
   });
-  left.goal = over(0.02);
-}
-// The floor gives a little under a heavy seal.
-function shake() {
-  const from = eye.at.clone();
-  animate(
-    260,
-    (t) => {
-      eye.at.y = from.y - Math.sin(t * Math.PI * 3) * (1 - t) * 0.012;
-      look(eye);
-    },
-    (t) => t,
-  );
+  left.goal = thumb(0.036);
 }
 function placeAmong(crew, job) {
   const was = state.jobs[crew];
@@ -694,11 +718,17 @@ async function giveOrder(crew, job) {
   const grain = harvestOf(city);
   await picking;
   const place = job === null ? null : jobSpot(job, placeAmong(crew, job));
-  await press(() => (place ? scrolls[open].spot(...place, 0.024) : cities.spot(...homeSpot(crew), 0.024)));
+  await press(
+    () => (place ? scrolls[open].spot(...place, 0.024) : cities.spot(...homeSpot(crew), 0.024)),
+    crew,
+  );
   // The old order and the heap go onto patches, and the rest of the sheets are written again under them.
   const { order, result } = patches;
   drawOrder(order.lay(cities, orderBox(crew)), crew, was);
   state.jobs[crew] = job;
+  state.yours.add(crew);
+  delete state.claims[was];
+  delete state.claims[job];
   const helpers = leftWithoutExperts();
   for (const one of helpers) {
     const from = sealPlace(one);
@@ -708,8 +738,8 @@ async function giveOrder(crew, job) {
       seals[one].position.lerpVectors(from, sealPlace(one), t).y += Math.sin(t * Math.PI) * 0.3;
     }).then(() => sliding.delete(one));
   }
-  inHand = null;
-  await left.go(() => ({ ...taking(crew, 0.13)(), yaw: left.now.yaw }), 260);
+  pressed = null;
+  await left.go(() => ({ ...taking(crew, 0.16)(), yaw: left.now.yaw, by: "thumb", pose: POSES.thumb }), 340);
   held = null;
   write(CITIES_SCROLL, { writing: crew });
   PARTS.forEach((_, part) => write(part, { writing: job }));
@@ -775,11 +805,12 @@ function tell(crew, job, change, helpers) {
 
 // ---------- somebody from court ----------
 let visitor = null;
-let cameIn = false; // one of them each season, so that it stays something
+let asking = false; // you're going through the plan with your vizier
+let cameIn = Math.random() < 0.35; // at most one of them each season, and often nobody
 let visits = 0;
-async function somebodyComes() {
-  await rest(1600);
-  if (cameIn || busy || held !== null || open === null || sealed) {
+async function somebodyComes(wait = 1600) {
+  await rest(wait);
+  if (cameIn || visitor || asking || busy || held !== null || open === null || sealed) {
     return;
   }
   visitor = whoComesIn();
@@ -789,13 +820,90 @@ async function somebodyComes() {
   cameIn = true;
   visits++;
   showVisitor(visitor.text, "calm");
+  $("yes").textContent = visitor.job === null ? "Bring them home" : "Send them";
+  $("no").textContent = visitor.job === null ? "Leave them there" : "Not this season";
   $("visitor").querySelector("div").hidden = false;
-  $("visitor").classList.remove("leaves");
-  $("visitor").hidden = false;
+}
+// In the evening it's somebody from your own family, now and then.
+async function atHome() {
+  state.wish = null;
+  await rest(1400);
+  const one = sealed && !busy && Math.random() < 0.75 && whoAsksAtHome();
+  if (one) {
+    visitor = one;
+    visits++;
+    showVisitor(one.text, "calm");
+    $("yes").textContent = "I’ll see to it";
+    $("no").textContent = "Not this time";
+    $("visitor").querySelector("div").hidden = false;
+  }
+}
+// ---------- your vizier ----------
+function vizierSays(text) {
+  visits++;
+  visitor = { face: VIZIER_FACE };
+  showVisitor(text, "calm");
+  $("visitor").querySelector("div").hidden = true;
+  $("talk").hidden = !asking;
+}
+function newPlan() {
+  writePlan();
+  writeAll();
+  vizierSays(greeting());
+}
+function askAway(on) {
+  if (on === asking) {
+    return;
+  }
+  if (on && held !== null) {
+    putDown();
+  }
+  asking = on;
+  $("ask").hidden = on;
+  if (on) {
+    vizierSays(invites);
+    say("Touch a seal, a city or any work, and ask why.");
+  } else {
+    visitorLeaves(0);
+    hint();
+  }
+}
+// What you'd like to see in your Egypt one day.
+function tellWishes() {
+  vizierSays("Tell me what you’d like to see, my lord, and I’ll plan for it.");
+  $("talk").hidden = true;
+  $("wants").hidden = false;
+}
+goals.forEach((want, which) => {
+  const button = document.createElement("button");
+  button.textContent = want;
+  button.onclick = () => {
+    if (!busy) {
+      heapDone();
+      const answer = setGoal(which);
+      writeAll();
+      vizierSays(answer);
+    }
+  };
+  $("wants").append(button);
+});
+$("want").onclick = tellWishes;
+// What you touched, for the vizier to explain.
+function askAbout(hit) {
+  if (hit.index !== CITIES_SCROLL) {
+    const crew = sealAt(hit);
+    const where = jobAt(hit.index, hit.y);
+    return crew !== undefined ? { crew } : where !== null ? { where } : null;
+  }
+  const row = rowAt(hit.x, hit.y);
+  return row ? (row.crew === null ? { city: row.city } : { crew: row.crew }) : hit.y > 100 ? {} : null;
 }
 function showVisitor(text, mood) {
   $("visitor").querySelector("p").textContent = text;
   $("visitor").querySelector("img").src = `face-${visitor.face}-${mood}.webp`;
+  $("talk").hidden = $("wants").hidden = true;
+  $("visitor").classList.remove("leaves");
+  $("visitor").hidden = false;
 }
 async function visitorLeaves(wait) {
   const visit = visits;
@@ -811,13 +919,17 @@ async function visitorLeaves(wait) {
   }
 }
 async function answer(yes) {
-  if (!visitor || busy) {
+  if (!visitor?.answers || busy) {
     return;
   }
-  const { answers, crew, job } = visitor;
+  const { answers, crew, job, who, home } = visitor;
   showVisitor(answers[yes ? "yes" : "no"], yes ? "pleased" : "calm");
   $("visitor").querySelector("div").hidden = true;
-  visitorLeaves(3200);
+  visitorLeaves(home ? 4200 : 3200);
+  if (home) {
+    state.wish = yes ? { who, job } : null;
+    return;
+  }
   if (!yes) {
     return;
   }
@@ -825,10 +937,11 @@ async function answer(yes) {
   if (busy || held !== null) {
     return;
   }
-  if (open !== PART_OF[job]) {
-    await workOn((last = PART_OF[job]));
+  const part = PART_OF[job ?? state.jobs[crew]];
+  if (part !== undefined && open !== part) {
+    await workOn((last = part));
   }
-  if (!busy && held === null && !cannotGo(crew, job)) {
+  if (!busy && held === null && (job === null || !cannotGo(crew, job))) {
     pickUp(crew);
     await picking;
     if (held === crew && !busy) {
@@ -838,6 +951,8 @@ async function answer(yes) {
 }
 $("yes").onclick = () => answer(true);
 $("no").onclick = () => answer(false);
+$("ask").onclick = () => askAway(true);
+$("enough").onclick = () => askAway(false);
 
 // ---------- closing the season ----------
 async function rollAll(share) {
@@ -875,12 +990,16 @@ async function sealAll() {
   sealed = true;
   busy = false;
   say("The orders are on their way. Touch the floor for the next season.");
+  atHome();
 }
 async function nextOne() {
   const jump = state.time === 0;
   busy = true;
-  sealed = cameIn = false;
+  sealed = false;
+  cameIn = Math.random() < 0.35;
   nextSeason();
+  goalMovesOn();
+  writePlan();
   lumps.forEach((lump) => (lump.visible = false));
   paintSeals();
   writeAll();
@@ -895,8 +1014,9 @@ async function nextOne() {
   say(
     jump
       ? `Two years on, there are ${learned[0]}, and no builders in Memphis.`
-      : "A new season. Everybody carries on with what they were doing.",
+      : "A new season, and your vizier has written it out again.",
   );
+  vizierSays(greeting());
 }
 
 // ---------- touching ----------
@@ -914,10 +1034,20 @@ function touched(event) {
   const [x, y] = scrolls[index].under(hit.point);
   return { index, x, y };
 }
+// The group whose seal lies there on a scroll of work.
+function sealAt({ index, x, y }) {
+  const job = jobAt(index, y);
+  return job === null
+    ? undefined
+    : crewsAt(job).find((_, at) => {
+        const [left, top, size] = clayBox(job, at);
+        return x > left && x < left + size && y > top - 6 && y < top + size + 6;
+      });
+}
 let last = 0; // the work you were on before you stepped back
 function tap(event) {
   // You go on working, so whoever came in goes away again.
-  if (visitor) {
+  if (visitor && !asking) {
     visitorLeaves(0);
   }
   if (busy) {
@@ -936,6 +1066,14 @@ function tap(event) {
     if (hit) {
       last = hit.index === CITIES_SCROLL ? last : hit.index;
       workOn(last);
+    }
+  } else if (asking) {
+    const about = hit && askAbout(hit);
+    if (hit && hit.index !== CITIES_SCROLL && hit.index !== open) {
+      last = hit.index;
+      workOn(last);
+    } else if (about) {
+      vizierSays(explain(about));
     }
   } else if (!hit) {
     if (held !== null) {
@@ -963,10 +1101,7 @@ function tap(event) {
       giveOrder(held, job);
       return;
     }
-    const crew = crewsAt(job).find((_, at) => {
-      const [x, y, size] = clayBox(job, at);
-      return hit.x > x && hit.x < x + size && hit.y > y - 6 && hit.y < y + size + 6;
-    });
+    const crew = sealAt(hit);
     if (crew === undefined) {
       say("First touch the seal of the people you want to send.");
     } else {
@@ -984,7 +1119,13 @@ $("room").addEventListener("pointerup", (event) => {
 });
 $("room").addEventListener("pointermove", (event) => {
   if (event.pointerType === "mouse") {
-    $("room").style.cursor = !busy && touched(event) ? "pointer" : "";
+    const hit = !busy && !sealed && touched(event);
+    $("room").style.cursor = hit ? "pointer" : "";
+    const crew = !hit ? null : hit.index === CITIES_SCROLL ? rowAt(hit.x, hit.y)?.crew : sealAt(hit);
+    if (crew != null || pointed) {
+      pointed = crew == null ? null : { crew, x: event.clientX, y: event.clientY };
+      dirty = true;
+    }
   }
 });
 let wheel = 0;
@@ -1008,6 +1149,10 @@ $("room").addEventListener(
   { passive: false },
 );
 addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !$("key").hidden) {
+    openKey(false);
+    return;
+  }
   if (busy || open === null) {
     return;
   }
@@ -1026,14 +1171,47 @@ $("back").onclick = () => {
     stepBack();
   }
 };
-$("done").onclick = () => !busy && sealAll();
+// The key: a seal of each trade that there is now, and one of each city.
+function openKey(show) {
+  $("key").hidden = !show;
+  $("keyopen").setAttribute("aria-expanded", show);
+  if (!show) {
+    return;
+  }
+  const line = (crew, name, file = sealFile(crew)) => `<li><img src="${file}" alt="">${name}</li>`;
+  const all = CREW_CITIES.map((_, crew) => crew);
+  const first = (nameFor) =>
+    all.filter((crew, i) => all.findIndex((one) => nameFor(one) === nameFor(crew)) === i);
+  const big = (text) => text[0].toUpperCase() + text.slice(1);
+  const trades = first(guildName).sort((a, b) => !!guildOf(a) - !!guildOf(b));
+  const cities = first(cityOf).sort((a, b) => cityOf(a) - cityOf(b));
+  $("key").innerHTML =
+    `<p>Each seal is 200 people. Its colour and its lower sign are their trade, and the small sign above is their city.</p><div><ul>${trades
+      .map((crew) => line(crew, big(guildName(crew))))
+      .join("")}</ul><ul>${cities
+      .map((crew) => line(crew, nameOf(crew), `seal-${nameOf(crew).toLowerCase()}-farmers.webp`))
+      .join("")}</ul></div>`;
+}
+$("keyopen").onclick = () => openKey(true);
+$("key").onclick = () => openKey(false);
+$("done").onclick = () => {
+  if (!busy) {
+    if (visitor) {
+      visitorLeaves(0);
+    }
+    sealAll();
+  }
+};
 $("egypt").onclick = () => {
   if (!busy) {
     heapDone();
     nextEgypt();
+    Object.assign(state, { year: 3, season: 1 });
+    state.yours.clear();
+    state.wish = state.goal = null;
     newCourt();
-    cameIn = false;
-    writeAll();
+    cameIn = Math.random() < 0.35;
+    newPlan();
     say("Another game, another Egypt. Look at the grain.");
   }
 };
@@ -1051,8 +1229,7 @@ function layScrolls() {
   setPage(narrow);
   sharp = narrow ? 2.8 : 2;
   for (let index = 0; index <= CITIES_SCROLL; index++) {
-    const scroll = new Scroll(sizeOf(index));
-    scroll.shift = index;
+    const scroll = new Scroll(sizeOf(index), index);
     scroll.put(placeOf(index));
     scroll.open(sealed || !(open === null || index === open || index === CITIES_SCROLL) ? 0 : 1);
     scrolls.push(scroll);
@@ -1113,7 +1290,15 @@ const asTexture = (file, repeat) => {
   state.time = 0;
   await Promise.all([
     ...[
-      ...new Set([...files, ...courtFaces, "papyrus.webp", "floor.webp", "palette.webp", "closing.webp"]),
+      ...new Set([
+        ...files,
+        ...courtFaces,
+        ...familyFaces,
+        "papyrus.webp",
+        "floor.webp",
+        "palette.webp",
+        "closing.webp",
+      ]),
     ].map(loadPicture),
     document.fonts.load("20px Hand"),
     document.fonts.load("20px Coil", "𓍢"),
@@ -1160,6 +1345,7 @@ const asTexture = (file, repeat) => {
   fit();
   addEventListener("resize", fit);
   hint();
+  newPlan();
   busy = false;
   requestAnimationFrame(loop);
   await frame();

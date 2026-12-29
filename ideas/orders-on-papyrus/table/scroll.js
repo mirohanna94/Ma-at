@@ -1,10 +1,12 @@
 // A papyrus that lies on the table. It's rolled up at both ends, and the lower roll runs down the table to open it further.
 import * as THREE from "three";
+import { dice } from "./ink.js";
 import { LABEL, UNIT } from "./sheet.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
 const SHUT = 0.02;
-const STEPS = 56;
+const STEPS = 72;
+const ACROSS = 18;
 const CURL = 0.055; // how far from a roll the sheet begins to rise
 const THICK = 0.0058;
 
@@ -18,22 +20,34 @@ const inkTexture = (canvas) => {
 };
 
 export class Scroll {
-  constructor([wide, tall]) {
+  constructor([wide, tall], index) {
+    const roll = dice(index * 7 + 3);
+    this.shift = index;
+    this.odd = Array.from({ length: 8 }, roll); // what makes this one different from the others
     Object.assign(this, { wide, tall, across: wide / UNIT, whole: tall / UNIT });
     this.group = new THREE.Group();
     this.canvas = document.createElement("canvas");
     this.texture = inkTexture(this.canvas);
     this.sheet = new THREE.Mesh(
-      new THREE.PlaneGeometry(1, 1, 1, STEPS),
-      new THREE.MeshStandardMaterial({ map: this.texture, roughness: 0.95, side: THREE.DoubleSide }),
+      new THREE.PlaneGeometry(1, 1, ACROSS, STEPS),
+      new THREE.MeshStandardMaterial({
+        map: this.texture,
+        alphaTest: 0.5,
+        roughness: 0.95,
+        side: THREE.DoubleSide,
+      }),
     );
     this.sheet.castShadow = this.sheet.receiveShadow = true;
     this.sheet.frustumCulled = false;
-    const skin = new THREE.MeshStandardMaterial({ map: skins.map, roughness: 0.9, color: "#e9cf9c" });
-    const end = new THREE.MeshStandardMaterial({ color: "#7d5527", roughness: 1 });
-    const round = new THREE.CylinderGeometry(1, 1, this.across + 0.024, 28, 1).rotateZ(Math.PI / 2);
-    this.rolls = [0, 1].map(() => {
-      const roll = new THREE.Mesh(round, [skin, end, end]);
+    const skin = new THREE.MeshStandardMaterial({
+      map: skins.map,
+      roughness: 0.9,
+      color: "#e9cf9c",
+      side: THREE.DoubleSide,
+    });
+    const end = new THREE.MeshStandardMaterial({ color: "#8d6331", roughness: 1, side: THREE.DoubleSide });
+    this.rolls = [0, 1].map((which) => {
+      const roll = new THREE.Mesh(unevenRoll(this.across, dice(index * 2 + which + 40)), [skin, end]);
       roll.castShadow = roll.receiveShadow = true;
       this.group.add(roll);
       return roll;
@@ -92,6 +106,7 @@ export class Scroll {
     }
     const ctx = canvas.getContext("2d");
     ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
+    ctx.clearRect(0, 0, wide, tall);
     ctx.lineCap = ctx.lineJoin = "round";
     const height = tall * 1.05; // each scroll shows another part of the real sheet
     ctx.drawImage(
@@ -101,7 +116,9 @@ export class Scroll {
       (height * background.width) / background.height,
       height,
     );
+    this.age(ctx);
     write(ctx);
+    this.fray(ctx);
     this.texture.needsUpdate = true;
     if (name) {
       this.labelCanvas.width = wide * sharp;
@@ -114,6 +131,101 @@ export class Scroll {
     }
   }
 
+  // A roll was glued together from sheets, so you see where they join, and it has been rolled and handled.
+  age(ctx) {
+    const { wide, tall, odd } = this;
+    const roll = dice(this.shift + 11);
+    for (const join of [0.3 + odd[0] * 0.12, 0.74 + odd[1] * 0.12]) {
+      const y = tall * join;
+      const slant = (odd[2] - 0.5) * 7;
+      ctx.fillStyle = "#7a4d1626";
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(wide, y + slant);
+      ctx.lineTo(wide, y + slant + 11);
+      ctx.lineTo(0, y + 12);
+      ctx.fill();
+      ctx.strokeStyle = "#5a340d66";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, y + 12);
+      for (let x = 0; x <= wide; x += 9) {
+        ctx.lineTo(x, y + 12 + ((slant - 1) * x) / wide + (roll() - 0.5) * 1.6);
+      }
+      ctx.stroke();
+    }
+    // Stains, and creases that caught the dirt.
+    for (let i = 0; i < 7; i++) {
+      const [x, y, size] = [roll() * wide, roll() * tall, (0.08 + roll() * 0.22) * wide];
+      const stain = ctx.createRadialGradient(x, y, 0, x, y, size);
+      stain.addColorStop(0, i % 3 ? "#8a561a24" : "#fff0c82e");
+      stain.addColorStop(0.75, i % 3 ? "#8a561a1a" : "#fff0c81a");
+      stain.addColorStop(1, "#8a561a00");
+      ctx.fillStyle = stain;
+      ctx.fillRect(x - size, y - size, size * 2, size * 2);
+    }
+    for (let i = 0; i < 9; i++) {
+      let [x, y] = [roll() * wide, roll() * tall];
+      const down = roll() < 0.35;
+      const long = (0.1 + roll() * 0.4) * wide;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let gone = 0; gone < long; gone += 12) {
+        x += down ? (roll() - 0.5) * 3 : 12;
+        y += down ? 12 : (roll() - 0.5) * 3;
+        ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = roll() < 0.5 ? "#5a340d2e" : "#fff3d040";
+      ctx.lineWidth = 0.7 + roll() * 0.8;
+      ctx.stroke();
+    }
+  }
+  // Its sides are worn: frayed, with a nick here and there.
+  fray(ctx) {
+    const { wide, tall } = this;
+    const most = Math.min(5, wide * 0.011);
+    const roll = dice(this.shift + 71);
+    for (const right of [false, true]) {
+      const edge = [];
+      let nick = 0;
+      let drift = 0.5;
+      for (let y = 0; y <= tall + 3; y += 2.5) {
+        drift = Math.min(1, Math.max(0, drift + (roll() - 0.5) * 0.24));
+        nick = nick > 0.2 ? nick * 0.62 : roll() < 0.012 ? 1.1 + roll() * 1.1 : 0;
+        const into = most * (drift * 0.75 + roll() * 0.3 + nick);
+        edge.push([right ? wide - into : into, y]);
+      }
+      const trace = () => {
+        ctx.beginPath();
+        edge.forEach(([x, y]) => ctx.lineTo(x, y));
+      };
+      trace();
+      ctx.strokeStyle = "#5a340d70";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.globalCompositeOperation = "destination-out";
+      trace();
+      ctx.lineTo(right ? wide + 9 : -9, tall + 9);
+      ctx.lineTo(right ? wide + 9 : -9, -9);
+      ctx.fillStyle = "#000";
+      ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+    }
+  }
+
+  // How high the papyrus stands there, as it never lies quite flat. It's a sheet that wants to roll up, so its sides lift.
+  height(x, s) {
+    const [a, b, c, d, e, f] = this.odd.map((one) => one * 6.3);
+    const across = x / this.across; // from -0.5 to 0.5
+    const waves =
+      Math.sin(s * 3.1 + a) * 0.003 +
+      Math.sin(s * 1.7 + across * 4.2 + b) * 0.004 +
+      Math.sin(across * 7.5 + s * 0.8 + c) * 0.002;
+    const side = Math.max(0, Math.abs(across) - 0.43) / 0.07;
+    const lifts = 0.5 + 0.5 * Math.sin(s * (across < 0 ? 2.6 : 3.3) + (across < 0 ? d : e));
+    return 0.0115 + waves + side * side * (0.004 + 0.021 * lifts) * (0.7 + 0.05 * f);
+  }
+
   // 0 is rolled up, and 1 is all of it.
   open(share) {
     this.share = share;
@@ -123,11 +235,11 @@ export class Scroll {
     for (let step = 0; step <= STEPS; step++) {
       const s = (long * step) / STEPS;
       const near = Math.max(0, 1 - Math.min(s, long - s) / CURL);
-      const y = 0.004 + near * near * 0.022 + Math.sin(s * 5.1 + this.wide) * 0.0016 + 0.0016;
-      for (const side of [0, 1]) {
-        const at = step * 2 + side;
-        position.setXYZ(at, (side - 0.5) * this.across, y, s);
-        uv.setXY(at, side, 1 - s / this.whole);
+      for (let i = 0; i <= ACROSS; i++) {
+        const at = step * (ACROSS + 1) + i;
+        const x = (i / ACROSS - 0.5) * this.across;
+        position.setXYZ(at, x, this.height(x, s) * (1 - near) + near * 0.026, s);
+        uv.setXY(at, i / ACROSS, 1 - s / this.whole);
       }
     }
     position.needsUpdate = uv.needsUpdate = true;
@@ -150,10 +262,65 @@ export class Scroll {
 
   // A place on the sheet, in its own numbers, as a place in the room.
   spot(x, y, above = 0.012) {
-    return new THREE.Vector3(x / UNIT - this.across / 2, above, y / UNIT)
+    const [left, down] = [x / UNIT - this.across / 2, y / UNIT];
+    const lies = above > 0.1 ? 0 : this.height(left, down) - 0.0095;
+    return new THREE.Vector3(left, above + lies, down)
       .applyAxisAngle(UP, this.group.rotation.y)
       .add(this.group.position);
   }
+}
+
+// Nobody rolls a papyrus up quite straight: the turns stick out unevenly at the ends, and it isn't quite round.
+function unevenRoll(across, roll) {
+  const [turns, around, along] = [5, 30, 12];
+  const [position, uv, index] = [[], [], []];
+  const parts = [[], []];
+  const [a, b] = [roll() * 6, roll() * 6];
+  const ring = (radius, x, u) => {
+    for (let i = 0; i <= around; i++) {
+      const angle = (i / around) * Math.PI * 2;
+      const r = radius * (1 + 0.05 * Math.sin(angle * 2 + a) + 0.035 * Math.sin(x * 4 + b) - 0.085);
+      position.push(x, Math.sin(angle) * r, Math.cos(angle) * r);
+      uv.push(u, i / around);
+    }
+  };
+  const join = (first, second, part) => {
+    for (let i = 0; i < around; i++) {
+      parts[part].push(first + i, second + i, first + i + 1, second + i, second + i + 1, first + i + 1);
+    }
+  };
+  const count = () => position.length / 3;
+  const half = across / 2 + 0.008;
+  for (let i = 0; i <= along; i++) {
+    ring(1, (i / along - 0.5) * 2 * half, i / along);
+    if (i) {
+      join((i - 1) * (around + 1), i * (around + 1), 0);
+    }
+  }
+  for (const side of [-1, 1]) {
+    let out = half;
+    for (let turn = 0; turn < turns; turn++) {
+      const [big, small] = [1 - turn / turns, 1 - (turn + 1) / turns];
+      const from = count();
+      ring(big, side * out, 0);
+      ring(small + 0.03, side * out, 0.05);
+      join(from, from + around + 1, 1);
+      const next = half + (roll() - 0.35) * 0.03;
+      ring(small + 0.03, side * next, 0);
+      join(from + around + 1, from + 2 * (around + 1), 0);
+      out = next;
+    }
+  }
+  const shape = new THREE.BufferGeometry();
+  shape.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  shape.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  parts.forEach((part, i) => {
+    shape.addGroup(index.length, part.length, i);
+    index.push(...part);
+  });
+  shape.setIndex(index);
+  shape.computeVertexNormals();
+  return shape;
 }
 
 // A small sheet of nothing but ink, lying on a scroll, for what is being written there now.
@@ -163,7 +330,7 @@ export class Patch {
     this.canvas = document.createElement("canvas");
     this.texture = inkTexture(this.canvas);
     this.mesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+      new THREE.PlaneGeometry(1, 1, 12, 10).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({
         map: this.texture,
         transparent: true,
@@ -175,6 +342,7 @@ export class Patch {
     );
     this.mesh.renderOrder = 2;
     this.mesh.visible = false;
+    this.mesh.frustumCulled = false;
   }
   // Lays it over [x, y, wide, tall] of a scroll. What is drawn on it uses the scroll's own numbers.
   lay(scroll, [x, y, wide, tall]) {
@@ -182,8 +350,16 @@ export class Patch {
     this.canvas.width = wide * this.sharp;
     this.canvas.height = tall * this.sharp;
     this.texture.dispose();
-    this.mesh.scale.set(wide / UNIT, 1, tall / UNIT);
-    this.mesh.position.copy(scroll.spot(x + wide / 2, y + tall / 2, 0.0095));
+    // It bends along with the sheet that it lies on.
+    const { position } = this.mesh.geometry.attributes;
+    this.mesh.scale.set(1, 1, 1);
+    this.mesh.position.set(0, 0, 0);
+    for (let i = 0; i < position.count; i++) {
+      const [across, down] = [i % 13, Math.floor(i / 13)];
+      const point = scroll.spot(x + (wide * across) / 12, y + (tall * down) / 10, 0.0115);
+      position.setXYZ(i, point.x, point.y, point.z);
+    }
+    position.needsUpdate = true;
     this.mesh.visible = true;
     const ctx = this.canvas.getContext("2d");
     ctx.setTransform(this.sharp, 0, 0, this.sharp, -x * this.sharp, -y * this.sharp);

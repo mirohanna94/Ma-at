@@ -179,6 +179,17 @@ export const POSES = {
     ],
     spread: 0.6,
   },
+  // Pressing down on a seal with the thumb, and the other fingers out of the way.
+  thumb: {
+    thumb: [20, 16, 6, 40],
+    fingers: [
+      [12, 34, 20],
+      [22, 44, 26],
+      [30, 52, 30],
+      [36, 56, 32],
+    ],
+    spread: 1.3,
+  },
   pen: {
     thumb: [22, 14, 14, 60],
     fingers: [

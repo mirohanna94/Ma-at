@@ -93,12 +93,22 @@ export const GUILDS = {
   soldiers: "spearmen",
   keepers: "keepers",
   smiths: "smiths",
-  artists: "artists",
+  artists: "artisans",
   weavers: "weavers",
   winemakers: "winemakers",
   papyrusmakers: "papyrus makers",
   boatmen: "boatmen",
 };
+// Every scroll is dated at the top, as real ones were: the year of the reign and the season, with one stroke for each year.
+const SEASONS = [
+  ["Flood", ["𓆷", "𓏏𓇳"]],
+  ["Planting", ["𓉐𓂋", "𓏏𓇳"]],
+  ["Harvest", ["𓈙𓈗", "𓇳"]],
+];
+export const dateOf = (year, season) => ({
+  text: `${SEASONS[season][0]}, year ${year}`,
+  signs: ["𓆳", "𓏏𓊗", ...Array.from({ length: year }, () => "𓏺"), ...SEASONS[season][1]],
+});
 export const COIL = "𓍢"; // a coil of rope is a hundred
 
 export function dice(seed) {

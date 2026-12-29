@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { METRE, POSES } from "./scribe.js";
 
 const mix = THREE.MathUtils.lerp;
+const TIPS = { tip: "middle-fingerTip", thumb: "thumbTip" };
 const turned = new THREE.Euler(0, 0, 0, "YXZ");
 
 // A hand is heavy: it takes a while to get going, and slows down before it arrives.
@@ -59,7 +60,7 @@ export class Reach {
     }
     const pose = this.hand.pose;
     this.hand.between(goal.pose, goal.pose, 1);
-    const offset = (goal.by === "tip" ? this.hand["middle-fingerTip"] : this.hand.pinch).clone();
+    const offset = (goal.by ? this.hand[TIPS[goal.by]] : this.hand.pinch).clone();
     this.hand.pose = pose;
     this.hand.bend();
     offset

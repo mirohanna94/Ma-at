@@ -10,16 +10,14 @@ const CRAFTSMEN_FARM = 0.4; // a guild's people grow this much, where ordinary p
 export const state = {
   egypt: 0,
   time: 0, // now, or two years later
+  year: 3,
+  season: 1, // the flood, planting or harvest
   jobs: CREW_CITIES.map(() => null), // each group's job, or null at home
+  yours: new Set(), // the groups that you placed yourself. The vizier leaves them where you put them.
+  goal: null, // what you told the vizier that you want to see: { which, seasons }
+  wish: null, // what somebody at home asked for: { who, job }
+  claims: {}, // what the vizier wrote that a job will bring, where that isn't true
 };
-[
-  [4, 2],
-  [9, 6],
-  [14, 10],
-  [16, 0],
-  [19, 3],
-].forEach(([crew, job]) => (state.jobs[crew] = job));
-
 export const crewsFrom = (city) => CREW_CITIES.flatMap((from, crew) => (from === city ? [crew] : []));
 export const cityOf = (crew) => CREW_CITIES[crew];
 export const nameOf = (crew) => CITIES[cityOf(crew)][0];
@@ -27,6 +25,8 @@ const now = () => TIMES[state.time];
 export const guildOf = (crew) => now().guilds[crew];
 export const guildName = (crew) => GUILDS[guildOf(crew)] || "farmers";
 export const groupName = (crew) => `${guildName(crew)} of ${nameOf(crew)}`;
+// What is written on the tag of a seal: "Theban builders", "Memphis artisans".
+export const tagName = (crew) => `${nameOf(crew) === "Thebes" ? "Theban" : nameOf(crew)} ${guildName(crew)}`;
 const isExpert = (crew, job) => guildOf(crew) === WORK[job].guild;
 // Who is at a job. At a guild's work its own people come first, because they lead.
 export const crewsAt = (job) =>
@@ -110,6 +110,12 @@ export function canFeed(crew, job) {
 }
 // The draft jumps two years, so that you see other cities learn a trade. Work whose guild has gone is given up.
 export function nextSeason() {
+  if (state.time === 0) {
+    state.year += 2;
+  } else {
+    state.season = (state.season + 1) % 3;
+    state.year += state.season ? 0 : 1;
+  }
   state.time = 1;
   leftWithoutExperts().forEach((crew) => (state.jobs[crew] = null));
 }

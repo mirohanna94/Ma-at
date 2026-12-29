@@ -14,6 +14,7 @@ import {
   isOpen,
   state,
 } from "./season.js";
+import { newVizier, vizier, whatIsHidden } from "./vizier.js";
 
 const COURT = [
   {
@@ -31,11 +32,11 @@ const COURT = [
     cold: "I hope that I’m not disturbing Pharaoh’s writing. The god is still waiting for his roof, and all of Thebes can see him waiting. The {people} would do. It’s for you to decide how long he should be kept.",
   },
   {
-    who: "vizier",
-    face: "stout",
+    who: "canals",
+    face: "gatekeeper",
     job: JOBS.indexOf("Mend the canals"),
     fond: "May I, my lord? I walked along the big canal this morning and came home muddy to the knees. Send the {people} to dig it out before the water rises. Nobody will ever thank you for it except me.",
-    cold: "As Pharaoh wishes, of course, and I’ve written down everything that he has wished so far. I’d only mention the canals. The {people} could be spared, I’m told, and then nobody could say afterwards that I hadn’t mentioned it.",
+    cold: "I’m sure that your vizier has thought of everything, so I’d only mention the canals. The {people} could be spared, I’m told, and then nobody could say afterwards that I hadn’t mentioned it.",
   },
   {
     who: "governor",
@@ -48,7 +49,7 @@ const COURT = [
 const ANSWERS = {
   fond: {
     yes: "Thank you, my lord. I’ll go and tell them myself, before it gets dark.",
-    no: "Then they’ll stay where they are, my lord, and I won’t ask again this season. You look tired.",
+    no: "As you like, my lord, and I won’t ask again this season. You look tired.",
   },
   cold: {
     yes: "Pharaoh is wise. I’ll see to it that people hear whose idea it was.",
@@ -65,13 +66,42 @@ export function newCourt() {
   // Two of the four mean well, whoever they are this time.
   const shuffled = COURT.map(({ who }) => [Math.random(), who]).sort(([a], [b]) => a - b);
   shuffled.forEach(([, who], place) => (fond[who] = place < 2));
+  newVizier();
+  if (vizier === "army") {
+    // Then the commander has turned against you, and somebody else means well.
+    fond.general = false;
+    fond.governor = true;
+  }
 }
 newCourt();
+
+// Whoever likes you may come and tell you what they saw, if something is wrong with the plan. Never what it means.
+const SEEN = {
+  gold: "My lord, I was at the quay when the last gold came in, and it took four men to carry it. The scroll makes it sound like a purse. I’d have the {people} home again, at least until somebody has counted it.",
+  army: "My cousin keeps the gate at Elephantine, my lord, and nothing has come down from Kush all year but ebony and monkeys. I only mention it because the {people} are learning to fight when they should be sowing.",
+};
+function whoSawIt() {
+  const hidden = whatIsHidden();
+  const friend = hidden && COURT.find(({ who }) => fond[who] && who !== "general");
+  return friend
+    ? {
+        face: friend.face,
+        job: null,
+        crew: hidden.crew,
+        text: SEEN[hidden.kind].replace("{people}", groupName(hidden.crew)),
+        answers: ANSWERS.fond,
+      }
+    : null;
+}
 
 let next = Math.floor(Math.random() * COURT.length);
 // Somebody with something to ask for, or null. A friend asks for people who are good at it or won't be missed in the fields. The
 // others ask for the farmers whom you can least spare.
 export function whoComesIn() {
+  const warning = Math.random() < 0.7 && whoSawIt();
+  if (warning) {
+    return warning;
+  }
   for (let turn = 0; turn < COURT.length; turn++) {
     const { who, face, job, ...lines } = COURT[(next + turn) % COURT.length];
     const kind = fond[who] ? "fond" : "cold";

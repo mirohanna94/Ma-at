@@ -35,27 +35,38 @@ that a royal scribe would work at a wooden table, and they were right. Scribes a
 on their laps. The scrolls lie on the ground instead, so that you can read them. They also asked for people from court to come in with
 suggestions, in a tone that depends on how they feel about you.
 
-## What the draft does (sixth version)
+They tried the sixth version on a phone. They didn't know what the seals mean, and wanted a seal to say "Theban builders" when you pick
+it up, with a key only for those who ask for it. The scribe shouldn't thump the seals down, but place them gently and press with the
+thumb. The papyrus looked too neat to be real, and every scroll should say which season it's for, in hieroglyphs too. The best parts of
+the game happen over years and not in moving people about, so the vizier should fill in the scrolls and you'd look them over. You can
+ask why, which teaches you the game if the vizier is honest, and shows you a snake in the grass if not. You can also say what you want to
+see built one day. Anybody can try to get in your ear, your wife and children too, and what they want depends on who they are.
 
-- You stand behind your scribe, who sits cross-legged on a mat on an alabaster floor. Five scrolls lie in a bow round them. Touch one
-  and you lean in on two: the cities on the left, and that work on the right. The others lie rolled up within reach.
-- Each city has a row: its name, a seal for each of its groups, and its heap of grain. A seal has the sign of the city and of the
-  trade, with its own colour. Each one is 200 people. The sample game has more groups than a new game does (20, not 10), so that you
-  can see cities with one to four of them.
-- Touch a seal, and the scribe takes hold of it and lifts it out. The city's grain drops at once. Every job shows what it would come
-  to with them. Touch a job, and the scribe leans on the seal there, dips the brush and writes. The empty place in the row then has
-  the sign and a word for where they went. Touch it to call them home.
+## What the draft does (seventh version)
+
+- You stand behind your scribe, who sits cross-legged on a mat on an alabaster floor. Five scrolls lie in a bow round them, dated in
+  red: "Planting, year 3". Touch one and you lean in on two: the cities on the left, and that work on the right.
+- **Your vizier has written the plan already** (`table/vizier.js`). You can put your seal on it as it is, or change it. Whoever you
+  placed yourself stays there in the next plan.
+- **Ask your vizier**, and then touch a seal, a city or any work. An honest one tells you why, with the numbers. One in three wants the
+  gold: the scroll says less than two groups really dig up, and says that people won't be missed while the row beside it says how much
+  is lost. One in three helps a commander who is turning against you. Kush is said to be coming, but ask about Elephantine, on the
+  border with Kush, and it's quiet there. Every lie goes against something that you can see. "Another Egypt" goes through all three.
+- **"I'd like to see…"** gives the vizier a big wish: a canal, a temple, a fleet, full stores. The plans then work towards it, and you hear
+  what has to wait.
+- **Court** (`table/court.js`): at most one visitor a season, and often nobody. Friends may tell you what they saw, never what it means.
+- **Home** (`table/family.js`): in the evening, after you've sealed the season, your wife, daughter or son may ask for something. If you say
+  yes, it's in the next plan. In the game this belongs in the free evenings (`ideas/night-before-judging/`).
+- Each city has a row: its name, a seal for each of its groups, and its heap of grain. Lift a seal out and the grain drops at once. A slip
+  of papyrus with their name goes along with it. On a laptop you can also point at a seal. "The seals" opens the key.
 - A guild's people grow 0.4 of what farmers do (`CRAFTSMEN_FARM` in `src/rules/city-crews.js`). This is in the game's rules on this
   branch, not live. In a year with a fair flood the harvest comes to 74 where it was 78.
-- Once a season somebody from court comes in after an order and asks for certain people at a certain job. Two of the four mean well
-  and ask for people who won't be missed in the fields. The others ask for the farmers you can least spare. The draft
-  never says which is which. You can agree, refuse, or go on working, and then they leave. See `table/court.js`.
+- Guild work is in blue ink, with a blue ring for the experts. The rule comes from the guilds' branch (`claude/project-thread-22hfxf`).
 - You never have to wait for the scribe: touch something else, and what's unfinished is finished at once.
-- You can't send more people than there's grain to feed.
-- Guild work is in blue ink, with a blue ring for the experts. The rule and its numbers come from the guilds' branch
-  (`claude/project-thread-22hfxf`): a raid, a wall round a city, a cedar boat. Everything else stays open to anybody.
-- "Look at all five" steps back. "Seal the season" rolls them up. The draft then jumps two years, so that you see a guild's work
-  come and go with it. "Another Egypt" shows how the land differs from game to game (`ideas/city-land/`).
+- The draft jumps two years after the first season. The sample game has 20 groups, more than a new game does.
+
+Nothing happens yet to a crooked vizier whom you find out, or to a pharaoh who doesn't. The spelling of the dates, like the other signs,
+hasn't been checked by anybody who reads Egyptian.
 
 What is real: Khafre's valley temple is paved with alabaster. The palace at Malqata had painted plaster floors, so a stone floor in an
 office is borrowed from the temple.
@@ -63,7 +74,7 @@ office is borrowed from the temple.
 The numbers are the game's own, for one sample sowing season, except for guild work. The harvest is for a normal flood. The coil of
 rope is a hundred sacks, as in the game.
 
-Left out: guarding the border, and the real people of the court with their real feelings. Nobody has tried it on a real laptop or phone yet, only in a
+Left out: guarding the border, and the real people of the court and the family with their real feelings. Nobody has tried it on a real laptop or phone yet, only in a
 browser at those sizes.
 
 ## How it's made
