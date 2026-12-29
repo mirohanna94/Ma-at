@@ -24,6 +24,8 @@ export const NUBIAN_PLACES = {
   kerma: beside(129, 1, 5),
   napata: beside(147, -1, 3.7),
 };
+// The soldiers' road to Kush ends on the east bank, where the ferry crosses to the old fort.
+export const KUSH_LANDING = beside(110.9, 1, 3.3);
 // The flat-topped mountain where Amun was believed to live, behind his temple at Napata.
 export const HOLY_MOUNTAIN = beside(147.5, -1, 9.6);
 // Where the river breaks over rocks: the second, third and fourth cataracts.
@@ -52,17 +54,22 @@ export const LIBYA_HILLS = (x, z) =>
   z < -72 && x < 8
     ? smooth((-z - 72) / 6) * smooth((x + 21) / 6) * smooth((8 - x) / 8) * (1 + ridge(x * 0.4 + z * 0.2))
     : 0;
+// The first camp stands where the soldiers' road from Sais ends (src/map/road-lines.js), and the chief's is the big one.
 export const LIBYAN_CAMPS = [
-  { x: -13, z: -63, tents: 9 },
+  { x: -12.4, z: -59.4, tents: 9 },
   { x: -3, z: -70, tents: 12, chief: true },
   { x: -15, z: -75, tents: 6 },
 ];
+// Where they pray to Ash, a walk from the chief's camp.
+export const STONES_OF_ASH = { x: 1.6, z: -74.2 };
 
 // ---- Canaan: a plain beside the sea, hills behind it, the valley of the Jordan, and in the north the mountains where the
 // cedars grow.
 export const CANAAN_LAND = { fromX: -84, fromZ: 50 };
+// The coast road from Egypt ends at the south gate of Gaza.
+export const GAZA_GATE = { x: -25.6, z: 56.4 };
 export const CANAAN_TOWNS = {
-  gaza: { x: -26.5, z: 57.6 },
+  gaza: { x: -27.25, z: 58.6 },
   jerusalem: { x: -32, z: 68.3 },
   byblos: { x: -61, z: 67 },
 };
