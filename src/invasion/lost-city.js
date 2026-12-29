@@ -1,6 +1,7 @@
 // A city that the enemy holds: what they break, how it goes on without you, and three ways to get it back.
 import { hundredsToMarch } from "../army/companies.js";
 import { comparedInWords, readyToMarch } from "../army/words.js";
+import { enemyStoneInCity, enemyStoneRemains } from "../events/enemy-stone.js";
 import { victoryStela } from "../events/victory-stela.js";
 import { armyStrength, callBattle } from "../rules/battle.js";
 import { newNoble } from "../rules/characters.js";
@@ -44,6 +45,7 @@ export function cityFalls(dead, text, traitor) {
   cheerEveryone(-4);
   shiftLoyalty("gov", -5);
   FACTIONS.forEach((faction) => shiftLoyalty(faction, -3));
+  enemyStoneInCity(march().foe, index);
   endMarch("held");
   note(
     fill("{city} was lost to {foe}. ") + (dead ? dead + " people died." : "Everybody was taken off by boat."),
@@ -179,6 +181,7 @@ function chiefBecomesLeader() {
   endMarch("settled");
   note(fill("{chief} knelt to you, and holds {city} in your name."), "good");
   comeBackLater("settlers-son", 9, factsOfMarch());
+  enemyStoneRemains(index, "settled");
 }
 
 function regain(how) {
@@ -199,6 +202,7 @@ function regain(how) {
   }
   endMarch(how === "fought" ? "won" : "gone");
   note(fill("{city} is yours again."), "good");
+  enemyStoneRemains(index, how);
   const woman = newGuest(fill("Bakes at {city}"), { f: 1 });
   const { accused, hear } = HOME_AGAIN;
   const spoken = {

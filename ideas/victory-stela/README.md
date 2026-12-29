@@ -9,7 +9,7 @@
 Yousef, 2026-12-29: if we go to battle and win, do we get a victory stela, with the victory pose where the pharaoh holds the
 victim by the hair?
 
-Approved 2026-12-29: "Put it in". Yousef also asked if there should be defeat pieces when a city is destroyed. Open.
+Approved 2026-12-29: "Put it in". What the enemy puts up when you lose is in [the enemy's stone](../enemy-stone/).
 
 ## What is built
 
