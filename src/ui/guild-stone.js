@@ -425,7 +425,9 @@ function scrollRow(subject) {
   }
   if (canCopy(subject)) {
     about.append(
-      button(WORDS.copy, fill(WORDS.copySub, { things: oneThing("papyrus", 1) }), () => copyScroll(subject)),
+      button(WORDS.copy, fill(WORDS.copySub, { things: inWords([["papyrus", 1]]) }), () =>
+        copyScroll(subject),
+      ),
     );
   }
   row.append(make("i", "hg", GUILDS.scribes.sign), about);
