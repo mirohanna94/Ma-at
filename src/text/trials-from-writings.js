@@ -16,24 +16,21 @@ export const TRIAL_STORIES = {
       {
         t: "Why would her father choose you, {a}?",
         who: "a",
-        mood: { brave: "hurt", timid: "afraid" },
+        mood: { any: "hurt", timid: "afraid" },
         text: {
           honest: {
-            brave:
-              "Because I told him the truth about his brother, Pharaoh, and nobody else would. His brother would have sold the house within a year. He asked me to keep it from him, and to say nothing about the reason to the girl, and I’ve kept to that even though she’s called me a thief for it.",
-            timid:
+            any: "Because I told him the truth about his brother, Pharaoh, and nobody else would. His brother would have sold the house within a year. He asked me to keep it from him, and to say nothing about the reason to the girl, and I’ve kept to that even though she’s called me a thief for it.",
+            guarded:
               "I’d rather not say, my lord, with her standing there. He had his reasons, and they were about his own family. I promised him that she wouldn’t hear it from me. I didn’t think then that I’d be asked by you.",
           },
           forged: {
-            brave:
-              "We were like brothers, Pharaoh. Anybody will tell you so. He’d no head for business, and he knew that I had, so what could be more natural? I’ve already had some offers for the house, as it happens, and they’re very good ones.",
+            any: "We were like brothers, Pharaoh. Anybody will tell you so. He’d no head for business, and he knew that I had, so what could be more natural? I’ve already had some offers for the house, as it happens, and they’re very good ones.",
             timid:
               "He just did, my lord. He was ill at the time. I think that he may have been a little confused, but it’s written down, and I’ve got it here, and two people have sworn to it. I don’t see what else I can bring you.",
           },
           debt: {
-            brave:
-              "Because he owed me for four years’ grain, Pharaoh, and he couldn’t pay it. This was how he meant to settle it. I didn’t want to say that in front of his daughter. I thought that she might as well go on thinking well of him.",
-            timid:
+            any: "Because he owed me for four years’ grain, Pharaoh, and he couldn’t pay it. This was how he meant to settle it. I didn’t want to say that in front of his daughter. I thought that she might as well go on thinking well of him.",
+            guarded:
               "There was some money between us, my lord. It isn’t in the paper. I should have had it put in, and I see that now. I didn’t want people to say that I’d taken a house from a dying man.",
           },
         },
@@ -175,23 +172,18 @@ export const TRIAL_STORIES = {
       {
         t: "You live next to him, {b}. Whose land is it?",
         who: "b",
-        mood: { brave: "calm", timid: "afraid" },
+        mood: { any: "calm", timid: "afraid" },
         text: {
           clerk: {
-            brave:
-              "His, Pharaoh, and his mother’s before that, and I could tell you what they grew on it in every year since I was married. I’ve seen the tax man take away their grain. Did the book think that he was doing it for the exercise?",
-            timid:
-              "I’ve always known them there, my lord. I don’t understand books. But I saw his mother pay the tax the year that my husband died, because she paid ours as well, and she’d never let me say anything about it.",
+            any: "His, Pharaoh, and his mother’s before that, and I could tell you what they grew on it in every year since I was married. I’ve seen the tax man take away their grain. Did the book think that he was doing it for the exercise?",
           },
           family: {
-            brave:
-              "They farm it, Pharaoh. But my mother used to say that his grandmother had sold it in the hungry year, and then went on farming it because nobody came. I never told him. He was so proud of those five generations, and he kept on telling my children about them.",
-            timid:
+            any: "They farm it, Pharaoh. But my mother used to say that his grandmother had sold it in the hungry year, and then went on farming it because nobody came. I never told him. He was so proud of those five generations, and he kept on telling my children about them.",
+            guarded:
               "They farm it, my lord. I did hear something, once, but it was a long time ago and everybody who knew about it is dead. I shouldn’t like to be the one to say. He’s been a good neighbour.",
           },
           father: {
-            brave:
-              "Theirs, Pharaoh, until a man came with soldiers when I was a girl, and looked at it, and went away again. We were told not to talk about it. So we didn’t, and after a few years there didn’t seem to be anything to talk about.",
+            any: "Theirs, Pharaoh, until a man came with soldiers when I was a girl, and looked at it, and went away again. We were told not to talk about it. So we didn’t, and after a few years there didn’t seem to be anything to talk about.",
             timid:
               "I was told not to say, my lord. No, not by him. It was a long time ago, by somebody from the palace, and I don’t know if it still counts. Would you be able to find out for me whether it still counts?",
           },
@@ -328,25 +320,20 @@ export const TRIAL_STORIES = {
       {
         t: "What did you pay with, {a}?",
         who: "a",
-        mood: { brave: "angry", timid: "afraid" },
+        mood: { any: "angry", timid: "afraid" },
         text: {
           stolen: {
-            brave:
-              "With my own things, Pharaoh, every one of them, and I’ll swear to that by your life. I wrote a list. If she can show me one mark on those bowls that says they’re hers, I’ll give her a hundred. She’s never liked me, and the whole street knows why.",
+            any: "With my own things, Pharaoh, every one of them, and I’ll swear to that by your life. I wrote a list. If she can show me one mark on those bowls that says they’re hers, I’ll give her a hundred. She’s never liked me, and the whole street knows why.",
             timid:
               "With what I had in the house, my lord. I didn’t look at each piece. I may have picked up something that I ought to have given back. I don’t remember. There was such a lot of it, and the merchant was in a hurry.",
           },
           lent: {
-            brave:
-              "With my things, Pharaoh, and with hers, and she knew it. She said, “Take them, and pay me when you can.” She said it at my gate, with her hand on my arm. I’ve been waiting for her to remember that since we came in.",
+            any: "With my things, Pharaoh, and with hers, and she knew it. She said, “Take them, and pay me when you can.” She said it at my gate, with her hand on my arm. I’ve been waiting for her to remember that since we came in.",
             timid:
               "She told me that I could, my lord. She did say it. But nobody else was there, and she looks so certain now that I’ve begun to wonder if I dreamed it.",
           },
           merchant: {
-            brave:
-              "With four bowls and a roll of linen, Pharaoh, and they were mine. Hers are at home. I’ve been keeping them for her on a shelf. I sent word to her twice that she could fetch them. Go and look, if you don’t believe me.",
-            timid:
-              "They were mine, my lord. Hers are on the shelf at home. I did say so, but nobody was listening to me. They’d all started shouting about shawls.",
+            any: "With four bowls and a roll of linen, Pharaoh, and they were mine. Hers are at home. I’ve been keeping them for her on a shelf. I sent word to her twice that she could fetch them. Go and look, if you don’t believe me.",
           },
         },
       },
@@ -501,9 +488,8 @@ export const TRIAL_STORIES = {
             "Yes, Pharaoh. She left it to both of us. I’d painted the rooms, and I thought that he’d never cared about it. When I said the words I felt nothing at all, and that surprised me. I went home and slept. It was three months before it started, at the edges.",
           true: "I didn’t think so, Pharaoh. She told me that it was mine. She said it in the kitchen. But I’ve gone over and over it since the dark came, and now I can’t hear her voice in it any longer. I can only hear my own. If I was right, then why would he do this to me?",
           brother: {
-            brave:
-              "No, Pharaoh. But I knew that he’d swear against me if I didn’t get up first, and I never told you that he had a paper. I let you think that he’d brought nothing. I said true words, and I used them to lie with.",
-            timid:
+            any: "No, Pharaoh. But I knew that he’d swear against me if I didn’t get up first, and I never told you that he had a paper. I let you think that he’d brought nothing. I said true words, and I used them to lie with.",
+            guarded:
               "Not in the words, my lord. The words were true. But there was something that I ought to have told you, and I thought, well, nobody’s asked me. I’ve had a great deal of time to think about that since.",
           },
         },
@@ -638,25 +624,20 @@ export const TRIAL_STORIES = {
       {
         t: "Who tells you when to begin, {b}?",
         who: "b",
-        mood: { brave: "calm", timid: "afraid" },
+        mood: { any: "calm", timid: "afraid" },
         text: {
           steward: {
-            brave:
-              "The kitchen steward does, Pharaoh. He nods, and we get an extra jar for it. I asked him what he had against that man, and he told me that he was mad and would frighten you. I’ve been looking at him over my harp for nine weeks, and I’ve never seen anybody less mad.",
+            any: "The kitchen steward does, Pharaoh. He nods, and we get an extra jar for it. I asked him what he had against that man, and he told me that he was mad and would frighten you. I’ve been looking at him over my harp for nine weeks, and I’ve never seen anybody less mad.",
             timid:
               "Somebody nods to us, my lord. I’d rather not say who, because he decides what we eat. I thought that it was so you wouldn’t be troubled. I’ve been singing louder and louder. I was hoping that somebody would complain.",
           },
           yours: {
-            brave:
-              "The old man who orders the music, Pharaoh. He told me that it was to spare you. He says that a pharaoh who hears everything can’t sleep. I’ve got a song about a flooded village, as it happens. He’s asked me not to sing that one.",
-            timid:
+            any: "The old man who orders the music, Pharaoh. He told me that it was to spare you. He says that a pharaoh who hears everything can’t sleep. I’ve got a song about a flooded village, as it happens. He’s asked me not to sing that one.",
+            gentle:
               "I can’t say, my lord. It was kindly meant. He loves you, and he’s been here since you were small. He asked us to do it for your sake. I don’t want him to be hurt over it.",
           },
           signal: {
-            brave:
-              "You do, Pharaoh. At least, I thought that you did. We were told to begin when somebody steps out from the painted pillar. It’s where the dancers used to come on. I did wonder why the dancing had got so poor.",
-            timid:
-              "It’s the pillar, my lord. We start when somebody comes out from the pillar. I thought that he was a dancer with something the matter with his knees. Oh, that poor man. I’ve been smiling at him to encourage him.",
+            any: "You do, Pharaoh. At least, I thought that you did. We were told to begin when somebody steps out from the painted pillar. It’s where the dancers used to come on. I did wonder why the dancing had got so poor.",
           },
         },
       },
@@ -775,23 +756,20 @@ export const TRIAL_STORIES = {
       {
         t: "Did your father tell you anything about that wall, {a}?",
         who: "a",
-        mood: { brave: "calm", timid: "afraid" },
+        mood: { any: "calm", timid: "afraid" },
         text: {
           sons: {
-            brave:
-              "He told us that it was the best wall he’d ever built, Pharaoh, and that there was a secret to it. He never said what it was. He liked to have secrets. You could put me in the room for a night, if you want, and I’ll see if I can find it for you.",
+            any: "He told us that it was the best wall he’d ever built, Pharaoh, and that there was a secret to it. He never said what it was. He liked to have secrets. You could put me in the room for a night, if you want, and I’ll see if I can find it for you.",
             timid:
               "No, my lord. He never talked about his work. My brother might know. No, he doesn’t either. He’s ill. He couldn’t come today, because he’s ill, and I don’t think that anybody should go and see him.",
           },
           guard: {
-            brave:
-              "He told me that no wall’s any better than the man who stands in front of it, Pharaoh. I thought at the time that it was a proverb. I’ve been standing next to your guard for an hour now, and he smells of a very expensive oil.",
+            any: "He told me that no wall’s any better than the man who stands in front of it, Pharaoh. I thought at the time that it was a proverb. I’ve been standing next to your guard for an hour now, and he smells of a very expensive oil.",
             timid:
               "Only that it was a good one, my lord. He was proud of it. He used to walk us past the palace on feast days so that we could look at the outside. I’d hate to think that there was anything wrong with it.",
           },
           builder: {
-            brave:
-              "He told me on the day that he died, Pharaoh. There’s a stone in the north corner that turns if you know where to push. I told him that I’d never use it, and I haven’t. I should have come to you then. I didn’t want people to know it about him.",
+            any: "He told me on the day that he died, Pharaoh. There’s a stone in the north corner that turns if you know where to push. I told him that I’d never use it, and I haven’t. I should have come to you then. I didn’t want people to know it about him.",
             timid:
               "He said something at the end, my lord, about a stone. We thought that he was wandering. I’ve been hoping ever since that he was.",
           },
@@ -962,23 +940,20 @@ export const TRIAL_STORIES = {
       {
         t: "What happened in that room, {c}?",
         who: "c",
-        mood: { brave: "hurt", timid: "afraid" },
+        mood: { any: "hurt", timid: "afraid" },
         text: {
           younger: {
-            brave:
-              "Nothing did, Pharaoh. She’s wanted me out of that house for years, and now she’s found a way to do it. I bit my own hand, if you’re looking at it. I do that when I’m angry. Ask anybody.",
+            any: "Nothing did, Pharaoh. She’s wanted me out of that house for years, and now she’s found a way to do it. I bit my own hand, if you’re looking at it. I do that when I’m angry. Ask anybody.",
             timid:
               "I don’t know why she says it, my lord. I only went in for the seed. It was dark. She’s made a mistake. I’d never do that to him. Please don’t let him look at me like that.",
           },
           wife: {
-            brave:
-              "She told me that I was strong, Pharaoh, and that she’d make me fine clothes if I stayed with her for an hour. I said that she was like a mother to me, and I picked up the seed and went out. I didn’t tell him. I thought that it would be kinder not to. I see now that it wasn’t.",
-            timid:
+            any: "She told me that I was strong, Pharaoh, and that she’d make me fine clothes if I stayed with her for an hour. I said that she was like a mother to me, and I picked up the seed and went out. I didn’t tell him. I thought that it would be kinder not to. I see now that it wasn’t.",
+            gentle:
               "I’d rather that you asked her, my lord. I don’t want to say what she said to me. He’ll never be able to go home again if I say it. I’d sooner that he thought it was me.",
           },
           neither: {
-            brave:
-              "I was in the top field until after dark, Pharaoh, and I had only a shirt on, because my cloak’s been gone since the market. I’d told them that it was gone. Has everybody forgotten? I went about for three days asking who’d seen it.",
+            any: "I was in the top field until after dark, Pharaoh, and I had only a shirt on, because my cloak’s been gone since the market. I’d told them that it was gone. Has everybody forgotten? I went about for three days asking who’d seen it.",
             timid:
               "I wasn’t there, my lord. I was up in the top field, by myself, so I can’t prove it. And I lost my cloak, and I can’t prove that either. I know how it sounds. I’d think that it was me, too.",
           },
@@ -1109,25 +1084,18 @@ export const TRIAL_STORIES = {
       {
         t: "Why didn’t you tell me, {a}?",
         who: "a",
-        mood: { brave: "hurt", timid: "afraid" },
+        mood: { any: "hurt", timid: "afraid" },
         text: {
           friend: {
-            brave:
-              "Because you’d have killed him, Pharaoh. We learned to read from the same page. I thought that if I had another week I could talk him out of it. I sat beside your door every night, in case I couldn’t. You asked me once why I looked so tired.",
-            timid:
-              "I tried to, my lord. I came to your door eleven times. I had it all ready, and then I’d think of his children. I can’t give you a reason that will do. I haven’t been able to give myself one.",
+            any: "Because you’d have killed him, Pharaoh. We learned to read from the same page. I thought that if I had another week I could talk him out of it. I sat beside your door every night, in case I couldn’t. You asked me once why I looked so tired.",
           },
           waiting: {
-            brave:
-              "I was considering it, Pharaoh. These things are often only talk, and I’d have looked very foolish. I made a few notes. I thought it best to see how matters developed, so that I could give you a full account.",
+            any: "I was considering it, Pharaoh. These things are often only talk, and I’d have looked very foolish. I made a few notes. I thought it best to see how matters developed, so that I could give you a full account.",
             timid:
               "I was going to, my lord. I was waiting for the right moment. I didn’t know which way it would, I mean, I didn’t know if it was serious. You mustn’t think that I wanted it to happen. I only didn’t want to be the one who’d said.",
           },
           tried: {
-            brave:
-              "I did tell you, Pharaoh. I wrote it down and put it with the morning letters, on the top, with a red mark. You were ill that day, and the vizier took the letters. I waited for somebody to say something. Nobody ever did, and I began to think that you knew and had your reasons.",
-            timid:
-              "I did write to you, my lord. It was in with the letters. Nobody ever spoke to me about it, and I was afraid to ask. I thought that perhaps I’d been told not to by not being told.",
+            any: "I did tell you, Pharaoh. I wrote it down and put it with the morning letters, on the top, with a red mark. You were ill that day, and the vizier took the letters. I waited for somebody to say something. Nobody ever did, and I began to think that you knew and had your reasons.",
           },
         },
       },

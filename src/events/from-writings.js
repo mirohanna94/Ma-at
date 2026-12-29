@@ -3,6 +3,7 @@
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, guestPerson, newGuest, onLater } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
+import { lineFor } from "../rules/sliders.js";
 import { state } from "../rules/state.js";
 import { godOf } from "../rules/temples.js";
 import { CITIES } from "../text/cities.js";
@@ -18,11 +19,11 @@ const IN_THE_CITY = 0.5; // how often a stay has one
 
 export const canTell = (id) => !state.written?.includes(id);
 
-// Words, or a mood, or who speaks: the one for this truth, and then for how brave the speaker is.
-function choose(words, { truth, bold }) {
+// Words, or a mood, or who speaks: the one for this truth, and then the one that suits the speaker's character.
+function choose(words, { truth }, speaker) {
   let chosen = words;
   while (chosen && typeof chosen === "object") {
-    chosen = chosen[truth] ?? chosen[bold ? "brave" : "timid"] ?? chosen.other;
+    chosen = chosen.any ? lineFor(speaker, chosen) : (chosen[truth] ?? chosen.other);
   }
   return chosen;
 }
@@ -49,10 +50,11 @@ const pay = (cost = {}) => Object.keys(cost).forEach((goods) => (state[goods] -=
 
 const line = (part, story, opts) => {
   const who = choose(part.who, story);
+  const speaker = guestPerson(story.people[who]);
   return {
     who: story.people[who] || who,
-    mood: choose(part.mood, story) || "calm",
-    text: named(choose(part.text, story), story),
+    mood: choose(part.mood, story, speaker) || "calm",
+    text: named(choose(part.text, story, speaker), story),
     ...(opts ? { opts } : {}),
   };
 };
@@ -60,7 +62,7 @@ const line = (part, story, opts) => {
 export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
   (state.written ??= []).push(id);
   const { cast, asks, decide, leave, ...opening } = STORIES[id];
-  const story = { id, truth, bold: pick([0, 1]), city, people: {} };
+  const story = { id, truth, city, people: {} };
   for (const who in cast) {
     const [role, more] = cast[who];
     story.people[who] = newGuest(place(role, city), more);

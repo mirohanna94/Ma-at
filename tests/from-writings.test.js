@@ -13,6 +13,7 @@ import { matterStore } from "../src/matters/tools.js";
 import { chance, laterPassesMonth } from "../src/rules/later.js";
 import { newGame } from "../src/rules/new-game.js";
 import { findPerson } from "../src/rules/people-lookup.js";
+import { ENDS } from "../src/rules/sliders.js";
 import { state } from "../src/rules/state.js";
 import { COURT } from "../src/text/people.js";
 
@@ -41,13 +42,23 @@ function later() {
   return state.q.shift();
 }
 
+// Somebody in the middle, who says the plain line, and then one at each end of each slider.
+const PLAIN = [1, 1, 1, 1, 1];
+const CHARACTERS = [
+  PLAIN,
+  ...ENDS.flatMap((ends, slider) => [0, 3].map((notch) => PLAIN.with(slider, notch))),
+];
+const makeEverybody = (character) =>
+  Object.values(state.later.guests).forEach((guest) => (guest.tr = [...character]));
+
 for (const [id, story] of Object.entries(STORIES)) {
   test(id + ": every question, decision and ending can be played, whatever is true", () => {
     for (const truth of story.truths) {
-      for (let round = 0; round < 4; round++) {
+      for (const character of CHARACTERS) {
         for (let index = 0; index < story.decide.length; index++) {
           begin();
           let scene = check(tell(id, { truth, city: 1 }));
+          makeEverybody(character);
           for (let count = 0; count < story.asks.length; count++) {
             scene = check(scene.opts[0].f());
           }
@@ -65,7 +76,11 @@ for (const [id, story] of Object.entries(STORIES)) {
     const wordsFor = (words) =>
       words && typeof words === "object"
         ? Object.entries(words).forEach(([key, inner]) => {
-            assert.ok([...story.truths, "brave", "timid", "other"].includes(key), key + " is never true");
+            assert.ok(
+              [...story.truths, "any", "other", ...ENDS.flat()].includes(key),
+              key + " is never true",
+            );
+            assert.ok(!ENDS.flat().includes(key) || words.any, "no plain line beside " + key);
             wordsFor(inner);
           })
         : null;
@@ -80,6 +95,19 @@ for (const [id, story] of Object.entries(STORIES)) {
     assert.deepEqual(new Set(story.decide.map((choice) => choice.later)), new Set(Object.keys(story.later)));
   });
 }
+
+test("the speaker’s own character chooses the words, and anybody else says the plain line", () => {
+  const { honest } = STORIES.witnesses.asks[0].text;
+  for (const [character, words] of [
+    [PLAIN, honest.any],
+    [PLAIN.with(4, 3), honest.guarded],
+  ]) {
+    begin();
+    const scene = tell("witnesses", { truth: "honest" });
+    makeEverybody(character);
+    assert.equal(scene.opts[0].f().text, words);
+  }
+});
 
 test("somebody who only spoke at the first hearing comes back with the same name", () => {
   begin();
