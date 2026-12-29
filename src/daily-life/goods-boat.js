@@ -1,11 +1,14 @@
 // A boat that brings goods to a city. Each month another one comes in beside the dock. Its crew carries everything ashore
-// over a plank while a scribe counts, loads it with what the city sends away, and then sits down to eat.
+// over a plank while a scribe counts, loads it with what the city sends away, and then sits down to eat. What goes away is
+// what the city's own trades have made, packed as they packed it (src/movement/packing.js).
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { crewsOf } from "../rules/city-crews.js";
+import { copperMakes } from "../rules/copper-goods.js";
 import { manLook, workerLook } from "../movement/looks.js";
 import { workAt } from "../movement/river-clock.js";
 import {
@@ -36,7 +39,39 @@ const CARGOES = [
   { thing: "basketOfGrain", load: "basket", size: 0.95 },
   { thing: "basketOfFigs", load: "fruitBasket", size: 0.95 },
 ];
-const GOES_BACK = { thing: "basketOfBread", load: "breadBasket", size: 0.9 };
+const BREAD = { thing: "basketOfBread", load: "breadBasket", size: 0.9 };
+// Bundles are stacked: how many along the boat and across it, the distances between them, and how they are turned.
+const bundles = (thing, along, across, apart, turn = 0) => ({
+  thing,
+  load: thing,
+  size: 0.85,
+  stack: { along, across, apart, turn },
+});
+const POTS = bundles("potBasket", 3, 1, [0.25, 0.2, 0.17]);
+const CLOTH = bundles("linenBale", 3, 1, [0.18, 0.2, 0.125]);
+const ROLLS = bundles("papyrusRolls", 4, 1, [0.13, 0.2, 0.105], Math.PI / 2);
+const SPEARS = bundles("spearBundle", 1, 3, [0.4, 0.08, 0.05]);
+const GOLD = bundles("goldBag", 3, 2, [0.15, 0.14, 0.09]);
+const FROM_COPPER = {
+  homes: bundles("bowlStack", 3, 2, [0.16, 0.16, 0.1]),
+  tools: bundles("adzeBundle", 1, 3, [0.36, 0.08, 0.055]),
+};
+const TRADES = [
+  ["looms", () => CLOTH],
+  ["scrolls", () => ROLLS],
+  ["smithy", () => SPEARS],
+  ["crafts", () => FROM_COPPER[copperMakes()] || POTS], // the doors of temples stay where they are
+  ["refine", () => GOLD],
+];
+
+// A city without such a trade sends pots and bread.
+function sentFrom(index, month) {
+  const made = TRADES.filter(([trade]) => crewsOf(trade).some((crew) => crew.city === index)).map(
+    ([, goods]) => goods(),
+  );
+  const all = made.length ? made : [POTS, BREAD];
+  return all[(index + month) % all.length];
+}
 
 const inWater = (x, season) => (season === 0 ? fieldEdge(x) - 0.3 : riverHalfWidth(x) - 0.06);
 
@@ -73,18 +108,31 @@ export function cargoProgress(age) {
 
 const kindOf = (index, month) => CARGOES[(index + month) % CARGOES.length];
 
-function drawBoat({ x, z, turn, bob, size: far = 1 }, pieces, { thing, size }) {
+// Row after row, and then the next layer on top.
+function inStack(i, { along, across, apart: [step, beside, high] }) {
+  const layer = i % (along * across);
+  return [
+    ((layer % along) - (along - 1) / 2) * step,
+    (Math.floor(layer / along) - (across - 1) / 2) * beside,
+    Math.floor(i / (along * across)) * high,
+  ];
+}
+
+function drawBoat({ x, z, turn, bob, size: far = 1 }, pieces, { thing, size, stack }) {
   const y = waterTop() + bob;
   putThing("goodsBoat", x, y, z, turn, SIZE * far);
   for (let i = 0; i < pieces; i++) {
-    const along = (((i % 5) - 2) * 0.115 + 0.03) * far;
-    const across = (Math.floor(i / 5) - 1) * 0.11 * far;
+    const [lengthwise, sideways, up] = stack
+      ? inStack(i, stack)
+      : [((i % 5) - 2) * 0.115, (Math.floor(i / 5) - 1) * 0.11, 0];
+    const along = (lengthwise + 0.03) * far;
+    const across = sideways * far;
     putThing(
       thing,
       x + Math.sin(turn) * along + Math.cos(turn) * across,
-      y + DECK * far,
+      y + (DECK + up) * far,
       z + Math.cos(turn) * along - Math.sin(turn) * across,
-      i,
+      stack ? turn + stack.turn : i,
       size * 0.85 * far,
     );
   }
@@ -107,21 +155,27 @@ function pathOf(index, quay, share, leaving) {
   return { x, z, turn: -Math.PI / 2 - Math.atan(slope * 5), size };
 }
 
-function piles(quay, index, kind, ashore, aboard, taken) {
-  const stack = (thing, many, along, size) => {
+function piles(quay, index, kind, goesBack, ashore, aboard, taken) {
+  const pile = ({ thing, size, stack }, many, along) => {
     for (let i = 0; i < many; i++) {
+      if (stack) {
+        const [side, back, up] = inStack(i, stack);
+        const [x, z] = [quay.pile.x + along + side, quay.pile.z + back];
+        putThing(thing, x, standingHeight(x, z) - 0.02 + up, z, stack.turn + Math.PI / 2, size);
+        continue;
+      }
       const x = quay.pile.x + along + (i % 3) * 0.15 - 0.15;
       const z = quay.pile.z + (Math.floor(i / 3) % 3) * 0.14 - 0.12;
       const higher = Math.floor(i / 9);
       putThing(thing, x + higher * 0.05, standingHeight(x, z) - 0.02 + higher * 0.11, z, i * 1.7, size);
     }
   };
-  stack(kind.thing, Math.max(Math.min(ashore, 4), ashore - taken), 0, kind.size);
-  stack(GOES_BACK.thing, SENT - aboard, 0.52, GOES_BACK.size);
+  pile(kind, Math.max(Math.min(ashore, 4), ashore - taken), 0);
+  pile(goesBack, SENT - aboard, 0.56);
 }
 
 // Three men between the deck and the bank, one behind the other.
-function carriers(index, quay, number, now, kind, y) {
+function carriers(index, quay, number, now, kind, goesBack, y) {
   const plankAt = quay.boat.x - 0.28;
   const { side } = quay;
   const deck = [plankAt, quay.boat.z + side * 0.02];
@@ -157,7 +211,7 @@ function carriers(index, quay, number, now, kind, y) {
       drawWalking(at.x, at.z, at.turn, at.walked, number + i, {
         look,
         y: height,
-        load: at.back ? undefined : loadingShip ? GOES_BACK.load : kind.load,
+        load: at.back ? undefined : loadingShip ? goesBack.load : kind.load,
       });
     }
   }
@@ -167,21 +221,22 @@ export function animateGoodsBoat(index, time, number, taken) {
   const quay = quayOf(index);
   const { month, age } = workAt(quay.boat.x);
   const kind = kindOf(index, month);
+  const goesBack = sentFrom(index, month);
   const now = { ...cargoProgress(age), time };
   const bob = Math.sin(time * 1.3 + index) * 0.012;
   const arriving = clamp(age / ARRIVES, 0, 1);
   const place = { ...pathOf(index, quay, arriving, false), bob };
   const y = waterTop() + bob;
   const pieces = now.loading > 0 ? now.aboard : BROUGHT - now.ashore;
-  drawBoat(place, pieces, now.loading > 0 ? GOES_BACK : kind);
+  drawBoat(place, pieces, now.loading > 0 ? goesBack : kind);
   if (arriving < 1) {
     const gone = pathOf(index, quay, arriving, true);
-    drawBoat({ ...gone, bob }, SENT, GOES_BACK);
+    drawBoat({ ...gone, bob }, SENT, sentFrom(index, month - 1));
   }
   if (!quay.dry) {
     return;
   }
-  piles(quay, index, kind, now.ashore, now.aboard, taken);
+  piles(quay, index, kind, goesBack, now.ashore, now.aboard, taken);
   if (arriving === 1) {
     const edge = Math.abs(quay.pile.z - quay.boat.z);
     const middle = quay.boat.z + quay.side * edge * 0.42;
@@ -201,7 +256,7 @@ export function animateGoodsBoat(index, time, number, taken) {
       });
     }
   } else {
-    carriers(index, quay, number, now, kind, y);
+    carriers(index, quay, number, now, kind, goesBack, y);
   }
   // He writes down every basket.
   const looksAt = Math.atan2(quay.boat.x - quay.pile.x, quay.boat.z - quay.pile.z);

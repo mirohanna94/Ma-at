@@ -5,10 +5,12 @@ import { putThing } from "../art/river-life-models.js";
 import { at, put, work } from "./bank-work.js";
 import { smokeOf } from "./desert-life.js";
 import { walks } from "./stone-and-clay.js";
+import { metalPacked, PIECES_TOGETHER, RUBBED, TIED_ON } from "./packing-times.js";
 import { PIECES_A_SEASON, piecesMade, SMITHY, smithyAt } from "./trade-times.js";
 import { shareOf } from "./yard-months.js";
 
 const BEATS = 3;
+const PACKERS = 11000; // tells the packers apart from everybody else
 const FIRE = [0.72, -0.12];
 const MOULD = [0.04, 0.28];
 const ANVIL = [-0.38, 0.36];
@@ -28,33 +30,87 @@ const beyond = (spot, far) => [spot[0] + AHEAD[0] * far, spot[1] + AHEAD[1] * fa
 const between = (from, to, share) => from + (to - from) * share;
 const spotBetween = (from, to, share) => [between(from[0], to[0], share), between(from[1], to[1], share)];
 
-// What each smithy makes: the rough casting, and the piece as it lies finished. `spot` is where the finished ones go.
-const inRows = (across, step, deep) => (i) => [(i % across) * step, Math.floor(i / across) * deep];
+// What each smithy makes: the metal, one finished piece, the bundle that they become, and where each lies in it.
+const crossed = (i) => [i < 2 ? i * 0.036 - 0.018 : 0, i < 2 ? 0 : 0.024];
+const nested = (i) => [0, i * 0.028];
 const MAKES = {
-  gold: { metal: "gold", piece: "goldPiece", size: 1, row: inRows(4, 0.13, 0.11) },
-  spears: { metal: "copper", piece: "spearPiece", size: 1, row: inRows(8, 0.075, 0) },
-  homes: { metal: "copper", piece: "bowlPiece", size: 1, row: inRows(4, 0.17, 0.17) },
-  tools: { metal: "copper", piece: "adzePiece", size: 1, row: inRows(8, 0.08, 0) },
-  temples: { metal: "copper", piece: "doorPiece", size: 1, row: inRows(2, 0.19, 0) },
+  gold: { metal: "gold", piece: "goldPiece", bundle: "goldBag", lies: nested },
+  spears: { metal: "copper", piece: "oneSpear", bundle: "spearBundle", lies: crossed },
+  homes: { metal: "copper", piece: "bowlPiece", bundle: "bowlStack", lies: nested },
+  tools: { metal: "copper", piece: "oneAdze", bundle: "adzeBundle", lies: crossed },
+  temples: { metal: "copper", piece: "doorPiece" },
 };
+const PUT_DOWN = [-0.52, -0.2];
+const PACKED = [-0.92, -0.2];
+const PACKER = [-1.2, -0.16];
 
-// The finished pieces: panels on a temple door, or things on a mat.
-function drawFinished(place, making, count) {
-  const { piece, size, row } = MAKES[making];
+// Somebody at the end of the mat rubs each new piece bright and ties it to the ones before it. Gold goes into a bag.
+function drawPacked(place, making, number, beat, seconds, crowd) {
+  const { piece, bundle, lies } = MAKES[making];
   if (making === "temples") {
-    const [x, z] = at(place, -0.82, -0.3);
-    putThing("bareDoor", x, groundHeight(x, z) + 0.02, z, 0.12, 1);
-    for (let i = 0; i < count; i++) {
-      const [across] = row(i);
-      const high = 0.05 + Math.floor(i / 2) * 0.215;
-      putThing(piece, x - 0.095 + across, groundHeight(x, z) + 0.02 + high, z + 0.035, 0.12, 1);
-    }
+    drawDoor(place, piecesMade(seconds));
     return;
   }
   put("goodsMat", place, -0.72, -0.26);
+  const { begun, into, tied } = metalPacked(seconds);
+  const full = Math.floor(tied / PIECES_TOGETHER);
+  for (let i = 0; i < full; i++) {
+    put(bundle, place, -0.94 + i * 0.22, -0.43, making === "gold" ? i : Math.PI / 2, 1, 0.035);
+  }
+  const together = tied - full * PIECES_TOGETHER;
+  const tying = begun > tied && into > RUBBED ? shareOf(into, RUBBED, TIED_ON) : 0;
+  if (making === "gold") {
+    const inside = 0.45 + (together + tying) * 0.18;
+    put(
+      bundle,
+      place,
+      PACKED[0],
+      PACKED[1] + 0.12,
+      0,
+      [0.7 + inside * 0.3, inside, 0.7 + inside * 0.3],
+      0.035,
+    );
+  } else {
+    for (let i = 0; i < together; i++) {
+      const [across, up] = lies(i);
+      put(piece, place, PACKED[0], PACKED[1] + across, Math.PI / 2, 1, 0.035 + up);
+    }
+    if (together + tying > 1 || (tying && together)) {
+      put("cordAcross", place, PACKED[0], PACKED[1], 0, [0.018, 0.05 + tying * 0.01, 0.085], 0.033);
+    }
+  }
+  if (begun > tied) {
+    // It is pulled closer, held while it's rubbed, and joins the others.
+    const comes = shareOf(into, 0.6, 1.8);
+    const held = [PACKED[0] + 0.04, PACKED[1] + 0.13];
+    const [across, up] = lies(together);
+    const joins = shareOf(into, RUBBED, RUBBED + 1.5);
+    const spot = joins
+      ? spotBetween(held, [PACKED[0], PACKED[1] + across], joins)
+      : spotBetween(PUT_DOWN, held, comes);
+    if (making !== "gold" || joins < 1) {
+      put(piece, place, ...spot, making === "gold" ? 0.2 : Math.PI / 2, 1, 0.035 + joins * up);
+    }
+  }
+  if (!crowd) {
+    return;
+  }
+  if (begun === tied) {
+    work(place, ...PACKER, [1, 0.3], "sit", number, beat);
+  } else if (into < RUBBED + 1.5) {
+    work(place, ...PACKER, [1, 0], "mould", number, beat * 1.6);
+  } else {
+    work(place, ...PACKER, [1, 0], "tie", number, tying * 100);
+  }
+}
+
+// The finished pieces are the panels of a temple's door.
+function drawDoor(place, count) {
+  const [x, z] = at(place, -0.82, -0.3);
+  putThing("bareDoor", x, groundHeight(x, z) + 0.02, z, 0.12, 1);
   for (let i = 0; i < count; i++) {
-    const [across, deep] = row(i);
-    put(piece, place, -0.98 + across, -0.34 + deep, 0, size, 0.035);
+    const high = 0.05 + Math.floor(i / 2) * 0.215;
+    putThing("doorPiece", x - 0.095 + (i % 2) * 0.19, groundHeight(x, z) + 0.02 + high, z + 0.035, 0.12, 1);
   }
 }
 
@@ -250,7 +306,7 @@ export function drawSmithy(place, making, number, time, seconds, crowd) {
       0.02 + Math.floor(i / 3) * 0.05,
     );
   }
-  drawFinished(place, making, piecesMade(seconds));
+  drawPacked(place, making, number + PACKERS, beat, seconds, crowd);
   if (crowd) {
     work(
       place,

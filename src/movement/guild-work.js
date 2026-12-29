@@ -72,7 +72,7 @@ const scribes = [
     pile("papyrusRolls", place, Math.ceil((1 - done) * 9), -0.9, -0.2);
     work(place, -1.2, 0.4, [1, -0.6], "write", number, beat);
     work(place, -0.4, 0.7, [0, -1], "talk", number + 1, beat);
-    drawCarrier(at(place, -0.2, -0.1), bankOf(place, 0.8), number + 2, time, "basket");
+    drawCarrier(at(place, -0.2, -0.1), bankOf(place, 0.8), number + 2, time, "papyrusRolls");
     boatWaits(place, 0.8, time, "papyrusRolls", Math.ceil(done * 3));
   },
 ];
@@ -141,7 +141,7 @@ const merchants = [
     work(place, 0.5, 0.4, [-1, -0.3], "write", number + 1, beat);
     put("pot", place, 0.95, -0.35);
     put("pot", place, 1.12, -0.2);
-    drawCarrier(at(place, 1.2, 1), at(place, 0.1, -0.1), number + 2, time, "basket");
+    drawCarrier(at(place, 1.2, 1), at(place, 0.1, -0.1), number + 2, time, "linenBale");
   },
   (place, number, time) => {
     const beat = time * 3 + number;
@@ -158,8 +158,8 @@ const merchants = [
     pile("linenBale", place, Math.ceil((1 - done) * 8), -0.9, 0, { step: 0.32 });
     put("scales", place, 0.8, 0.5);
     work(place, 0.8, 0.85, [0, -1], "write", number, beat);
-    drawCarrier(at(place, -0.2, -0.1), bankOf(place, 0.5), number + 1, time, "basket");
-    drawCarrier(at(place, -0.6, -0.2), bankOf(place, 0.1), number + 2, time, "basket");
+    drawCarrier(at(place, -0.2, -0.1), bankOf(place, 0.5), number + 1, time, "linenBale");
+    drawCarrier(at(place, -0.6, -0.2), bankOf(place, 0.1), number + 2, time, "linenBale");
     boatWaits(place, 0.4, time, "linenBale", Math.ceil(done * 3));
   },
   (place, number, time, done) => {

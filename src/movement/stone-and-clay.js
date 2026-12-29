@@ -1,10 +1,12 @@
 // The stonecutters' yard and the potter's, each told as one story a month: a rough block is hauled in, cut until it is
 // smooth and stacked, and a lump of clay becomes a pot that is dried, fired and sold. A month ends as the next one begins.
 import { groundHeight } from "../art/ground.js";
+import { PLACES_IN_BASKET } from "../art/packed-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { at, put, work } from "./bank-work.js";
+import { potDonkeyAt, POTS_GO } from "./packing-times.js";
 import { drawWalking } from "./river-people.js";
 import {
   shareOf,
@@ -57,6 +59,7 @@ export function walks(place, from, to, share, number, { holding, size = 1, ...mo
 // ---- Stonecutters ----
 
 const BLOCK = [0.46, 0.28, 0.3];
+const AS_A_STACK = [1.02, 0.91, 0.87]; // the same size
 const ON_SLEDGE = 0.07;
 const FALLS = 0.5;
 
@@ -117,7 +120,12 @@ function drawBench(place, bench, index, number, time, seconds, before) {
     ? between(ON_SLEDGE, stackHeight(slot), smooth(shareOf(lifted, 0.1, 0.9))) +
       Math.sin(lifted * Math.PI) * 0.2
     : ON_SLEDGE;
-  put("smoothBlock", place, blockAlong, blockAway, 0, BLOCK, height);
+  // Once it is smooth, it is split into small blocks that stay together until somebody builds with them.
+  if (seconds < STONE_IS_CUT) {
+    put("smoothBlock", place, blockAlong, blockAway, 0, BLOCK, height);
+  } else {
+    put("paleStack", place, blockAlong, blockAway, 0, AS_A_STACK, height);
+  }
   drawLumps(place, [blockAlong, blockAway], height, seconds);
 
   const mallet = [spot[0] - 0.55, spot[1]];
@@ -235,7 +243,7 @@ function gatherRubble(place, { spot, heap }, number, seconds, beat) {
 export function cutStone(place, number, time, now) {
   const before = (now.month - 1) * BLOCKS_A_MONTH;
   for (let i = 0; i < before; i++) {
-    put("smoothBlock", place, ...stackSpot(i), 0, BLOCK, stackHeight(i));
+    put("paleStack", place, ...stackSpot(i), 0, AS_A_STACK, stackHeight(i));
   }
   BENCHES.forEach((bench, index) =>
     drawBench(place, bench, index, number + index * 3, time, Math.max(0, now.age - bench.later), before),
@@ -361,21 +369,102 @@ function tendKiln(place, number, time, seconds) {
   }
 }
 
-// Somebody buys the pots one by one and packs them on a donkey.
+// Somebody buys the pots one by one, sets them in a basket of straw and ties a cord over them. The donkey takes them down the
+// road, and comes back for the next.
+const BASKET = [DONKEY[0] + 0.42, DONKEY[1] + 0.34];
+const BY_BASKET = [BASKET[0] - 0.02, BASKET[1] + 0.3];
+const DOWN_THE_ROAD = 2.4;
+const ON_DONKEY = 0.31;
+
+function drawBasket(place, seconds) {
+  if (seconds >= POTS_GO.onDonkey) {
+    return;
+  }
+  if (seconds >= POTS_GO.tied) {
+    const up = smooth(shareOf(seconds, POTS_GO.tied, POTS_GO.onDonkey));
+    const [along, away] = spotBetween(BASKET, DONKEY, up);
+    put("potBasket", place, along, away, 0, 1, 0.02 + up * (ON_DONKEY - 0.02) + Math.sin(up * Math.PI) * 0.1);
+    return;
+  }
+  put("strawBasket", place, ...BASKET);
+  PLACES_IN_BASKET.forEach(([along, deep], i) => {
+    if (seconds > soldAt(i) + timeToBasket(i)) {
+      put("firedPot", place, BASKET[0] + along, BASKET[1] + deep * place.side, i, potSize(i) * 0.8, 0.09);
+    }
+  });
+  const tying = smooth(shareOf(seconds, POTS_GO.tiedFrom, POTS_GO.tied));
+  if (tying > 0) {
+    put("cordAcross", place, ...BASKET, 0, [0.28 * tying, 0.012, 0.012], 0.2);
+    put("cordAcross", place, ...BASKET, 0, [0.012, 0.012, 0.28 * tying], 0.205);
+  }
+}
+
+const nearPot = (n) => [sellingSpot(n)[0], sellingSpot(n)[1] - 0.2];
+const timeToBasket = (n) => Math.hypot(nearPot(n)[0] - BY_BASKET[0], nearPot(n)[1] - BY_BASKET[1]) / PACE;
+
+function drawPotDonkey(place, number, beat, seconds) {
+  const { far, returns } = potDonkeyAt(seconds);
+  const moves = far > 0 && far < 1;
+  const along = DONKEY[0] - far * DOWN_THE_ROAD;
+  const turn = returns && far > 0 ? 0 : Math.PI;
+  const step = moves ? Math.abs(Math.sin(seconds * 6)) * 0.012 : 0;
+  put("donkey", place, along, DONKEY[1], turn, 0.95, 0.02 + step);
+  if (seconds >= POTS_GO.onDonkey && seconds < POTS_GO.unloaded) {
+    put("potBasket", place, along, DONKEY[1], 0, 1, ON_DONKEY + step);
+  } else if (seconds >= POTS_GO.unloaded) {
+    put("potBasket", place, DONKEY[0] - DOWN_THE_ROAD, DONKEY[1] + 0.4);
+  }
+  const ahead = returns ? 0.5 : -0.5;
+  if (moves) {
+    const start = [DONKEY[0] + ahead, DONKEY[1]];
+    const end = [start[0] - DOWN_THE_ROAD, DONKEY[1]];
+    const share = returns ? 1 - far : far;
+    walks(place, returns ? end : start, returns ? start : end, share, number, { load: "stick" });
+  } else if (far >= 1) {
+    work(place, along + 0.1, DONKEY[1] + 0.3, [0, -1], "handOver", number, beat);
+  } else {
+    work(place, DONKEY[0] + 0.5, DONKEY[1] + 0.1, [-0.4, 1], "talk", number, beat);
+  }
+}
+
 function sellPots(place, number, time, seconds) {
   const beat = time * BEATS + number;
-  put("donkey", place, ...DONKEY, 0.1, 0.95);
-  const beside = [DONKEY[0] + 0.05, DONKEY[1] + 0.25];
+  drawBasket(place, seconds);
+  const { tiedFrom, tied, onDonkey, leaves, back } = POTS_GO;
+  if (seconds >= leaves && seconds < back) {
+    drawPotDonkey(place, number, beat, seconds);
+    return;
+  }
+  put("donkey", place, ...DONKEY, Math.PI, 0.95);
+  if (seconds >= back) {
+    put("potBasket", place, DONKEY[0] - DOWN_THE_ROAD, DONKEY[1] + 0.4);
+    work(place, DONKEY[0] + 0.5, DONKEY[1], [-0.4, 1], "talk", number, beat);
+    return;
+  }
+  if (seconds >= onDonkey) {
+    const share = shareOf(seconds, onDonkey, leaves);
+    put("potBasket", place, ...DONKEY, 0, 1, ON_DONKEY);
+    walks(place, BY_BASKET, [DONKEY[0] - 0.5, DONKEY[1]], share, number);
+    return;
+  }
+  if (seconds >= tied) {
+    const up = shareOf(seconds, tied, onDonkey);
+    work(place, ...BY_BASKET, [-0.5, -1], "lift", number, between(10, 60, up));
+    return;
+  }
+  if (seconds >= tiedFrom) {
+    work(place, ...BY_BASKET, [0, -1], "tie", number, shareOf(seconds, tiedFrom, tied) * 100);
+    return;
+  }
   const i = Math.floor((seconds - soldAt(0)) / SOLD_EVERY + 0.5);
   const since = seconds - soldAt(Math.max(0, i));
-  const near = (n) => [sellingSpot(n)[0], sellingSpot(n)[1] - 0.2];
-  const steps = Math.hypot(near(i)[0] - beside[0], near(i)[1] - beside[1]) / PACE;
+  const steps = timeToBasket(clamp(i, 0, POTS - 1));
   if (i < 0 || i >= POTS || Math.abs(since) > steps) {
-    work(place, ...beside, i >= POTS ? [0, -1] : [0.2, 1], i >= POTS ? "talk" : "watch", number, beat);
+    work(place, ...BY_BASKET, [0.1, 1], "watch", number, beat);
   } else if (since < 0) {
-    walks(place, beside, near(i), 1 + since / steps, number);
+    walks(place, BY_BASKET, nearPot(i), 1 + since / steps, number);
   } else {
-    walks(place, near(i), beside, since / steps, number, { holding: "firedPot", size: potSize(i) });
+    walks(place, nearPot(i), BY_BASKET, since / steps, number, { holding: "firedPot", size: potSize(i) });
   }
 }
 

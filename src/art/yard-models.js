@@ -1,4 +1,5 @@
 // What the stonecutters and the potter work with: a block and the rough lumps on it, clay, a wheel, and pots wet and fired.
+import { blockInStack, IN_A_STACK, SMALL_BLOCK } from "./small-blocks.js";
 import { BoxGeometry } from "three";
 import { RED } from "./palette.js";
 import { ball, cone, dome } from "./round-shapes.js";
@@ -33,6 +34,15 @@ export const YARD_BUILDERS = {
   // Both are a unit big, so that they can be drawn as wide, high and deep as they are.
   smoothBlock: {
     parts: () => [box(1, 0.96, 1, "#e6d3ab"), box(0.985, 0.04, 0.985, "#f3e5c3", 0, 0.96, 0)],
+  },
+  // As big as a smooth block, but split into small ones that one man can carry.
+  paleStack: {
+    parts: () =>
+      Array.from({ length: IN_A_STACK }, (_, i) => {
+        const [x, y, z] = blockInStack(i);
+        const [long, high, deep] = SMALL_BLOCK;
+        return box(long, high, deep, i % 5 === 1 ? "#dcc79c" : i % 3 ? "#ead9b3" : "#e3cfa5", x, y, z);
+      }),
   },
   stoneLump: { parts: () => [brokenStone()] },
   // A unit big and about their own middle, for the boats in hull-parts.js.
@@ -128,22 +138,10 @@ export const YARD_BUILDERS = {
   goldPiece: {
     parts: () => [box(0.1, 0.035, 0.075, "#e0a92e"), box(0.085, 0.008, 0.06, "#f6cf62", 0, 0.034, 0)],
   },
-  spearPiece: {
-    parts: () => [
-      placeShape(cone(0.032, 0.17, "#c9743f", 0, 0, 0, 4), 0, 0.02, 0.1, Math.PI / 2),
-      box(0.016, 0.016, 0.42, "#b98a55", 0, 0.012, 0.32),
-    ],
-  },
   bowlPiece: {
     parts: () => [
       cylinder(0.08, 0.04, 0.05, "#c9743f", 0, 0, 0, 12),
       cylinder(0.066, 0.066, 0.008, "#7c3f20", 0, 0.045, 0, 12),
-    ],
-  },
-  adzePiece: {
-    parts: () => [
-      box(0.045, 0.014, 0.13, "#c9743f", 0, 0.012, 0.02),
-      box(0.022, 0.024, 0.3, "#b98a55", 0, 0.008, 0.22),
     ],
   },
   bareDoor: {

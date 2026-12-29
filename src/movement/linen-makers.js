@@ -1,19 +1,17 @@
 // The people who make linen, on the bank beside their own city. Each month of a season has its own work: the flax is pulled,
-// it soaks and is beaten and spun, it's woven, and the cloth whitens in the sun before it goes down to a boat.
-import { putThing } from "../art/river-life-models.js";
+// it soaks and is beaten and spun, it's woven, and the cloth whitens in the sun, is folded and tied (packing.js), and goes down to a boat.
 import { clamp } from "../lib/maths.js";
-import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { riverHalfWidth } from "../map/river-shape.js";
-import { at, bankOf, bankWork, put, work } from "./bank-work.js";
+import { at, bankWork, put, work } from "./bank-work.js";
+import { foldCloth, loadTheBoat } from "./packing.js";
+import { BUNDLE_TAKES, BUNDLES } from "./packing-times.js";
 import { workAt } from "./river-clock.js";
-import { drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
+import { drawCarrier, landShows, peopleShow } from "./river-people.js";
 import { fallen } from "./strokes.js";
 
 const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
 const COLUMNS = 7;
 const PLANTS = 28;
-const LENGTHS = 6;
 const weavers = bankWork("looms", [-5.6, -6.6, -7.6, -8.6, -3.9, 8.2, 9.2, 10.2]);
 
 const plantAt = (i) => [-1.2 + (i % COLUMNS) * 0.38, -0.55 + Math.floor(i / COLUMNS) * 0.4];
@@ -84,27 +82,25 @@ function weave(place, number, time, done) {
   drawCarrier(at(place, 1.2, 1), at(place, 1.15, 0.35), number + 4, time, "basket");
 }
 
-function whitenAndLoad(place, number, time, done) {
-  const gone = Math.floor(done * LENGTHS * 0.85);
-  for (let i = gone; i < LENGTHS; i++) {
-    put("clothOnGrass", place, -0.75 + (i % 2) * 0.12, 0.95 - i * 0.32);
-  }
-  for (let i = 0; i < Math.ceil(done * 6); i++) {
-    put("linenBale", place, 0.5 + (i % 3) * 0.32, 0.75 + Math.floor(i / 3) * 0.26);
-  }
+const clothAt = (i) => [-0.75 + (i % 2) * 0.12, 0.95 - i * 0.32];
+
+// One length after another is taken off the grass, folded and tied, and goes on board.
+function whitenAndLoad(place, number, time, done, seconds) {
   const beat = time * 3 + number;
-  work(place, -0.75, 0.95 - gone * 0.32 + 0.24, [0, -1], "mould", number, beat);
-  work(place, 0.35, 0.4, [0.4, 1], "mould", number + 1, beat + 2);
-  work(place, 1.35, 0.45, [-1, 0.4], "write", number + 2, beat);
-  drawCarrier(at(place, 0.8, 0.35), bankOf(place, 0.9), number + 3, time, "basket");
-  // The boat that will take it to the palace.
-  const x = place.x + 0.9;
-  const z = riverZ(x) + place.side * (riverHalfWidth(x) - 0.42);
-  const y = waterTop() + Math.sin(time * 1.3) * 0.012;
-  putThing("canoe", x, y, z, Math.PI / 2, [1.6, 1.3, 1.6]);
-  for (let i = 0; i < Math.ceil(done * 3); i++) {
-    putThing("linenBale", x - 0.3 + i * 0.3, y + 0.09, z, 0, 0.8);
+  const taken = seconds >= BUNDLES * BUNDLE_TAKES ? BUNDLES : Math.floor(seconds / BUNDLE_TAKES) + 1;
+  for (let i = taken; i < BUNDLES; i++) {
+    put("clothOnGrass", place, ...clothAt(i));
   }
+  foldCloth(
+    place,
+    number,
+    beat,
+    seconds,
+    clothAt(Math.min(BUNDLES, taken) - 1),
+    clothAt(Math.min(BUNDLES - 1, taken)),
+  );
+  loadTheBoat(place, "linenBale", number + 3, beat, seconds, time);
+  work(place, 1.35, 0.62, [-0.7, -1], "write", number + 2, beat);
 }
 
 const MONTHS_WORK = [pullFlax, soakAndSpin, weave, whitenAndLoad];
@@ -116,6 +112,6 @@ export function animateLinen(time) {
     }
     const { month, age } = workAt(place.x);
     const done = clamp(age / A_MONTH, 0.05, 1);
-    MONTHS_WORK[month - 1](place, 2900 + index * 8, time + index * 7, done);
+    MONTHS_WORK[month - 1](place, 2900 + index * 8, time + index * 7, done, age);
   });
 }

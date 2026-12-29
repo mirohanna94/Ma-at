@@ -37,6 +37,7 @@ const STACK = [0.62, -0.62];
 const BY_STACK = [-0.08, -0.62];
 const DONKEY = [0.55, -1.32];
 const ROAD_AHEAD = 2.5;
+const ROPED = [TRIPS_START + TRIP_TAKES * 3.5, TRIPS_START + TRIP_TAKES * 3.5 + 1.6];
 const CHIPS = [-0.95, -0.55];
 
 const between = (from, to, share) => from + (to - from) * share;
@@ -202,6 +203,16 @@ function drawDonkey(place, number, beat, seconds, resting) {
     const side = i % 2 ? 1 : -1;
     const high = top + step + 0.3 + Math.floor(i / 2) * 0.035;
     putThing("freshBoard", x, high, z + side * 0.13, turn, [0.8, 0.028, 0.11]);
+  }
+  // Once the last one is on, a rope holds them against its sides.
+  if (load === BOARDS) {
+    const tight = shareOf(seconds % LOG_TAKES, ROPED[0], ROPED[1]) || (far > 0 ? 1 : 0);
+    for (const along of tight > 0 ? [-0.2, 0.2] : []) {
+      putThing("cordAcross", x + along, top + step + 0.364, z, turn, [0.016, 0.01, 0.39 * tight]);
+      for (const side of [-0.19, 0.19]) {
+        putThing("cordAcross", x + along, top + step + 0.294, z + side * tight, turn, [0.016, 0.076, 0.01]);
+      }
+    }
   }
   if (far >= 1 || (returns && far > 0.5) || (seconds > 36 && far > 0)) {
     // What has been set down waits there for whoever is building.

@@ -97,6 +97,33 @@ Yousef asked to see "smiths making stuff" and "lumber being processed".
 - Found on the way: the road ran through the smithy at Memphis, and some yards by the river stood in an arm of the Nile. The
   road now goes round that smithy, visitors to the temples go round every such yard, and the yards look for dry ground.
 
+### Finished goods, packed (built, waits for a verdict, not in the live game)
+
+Yousef: "the finished product of whatever they're doing, that's what it should look like going into the boat", with somebody
+at the end who lays the cloth out and ties it up. And the stone should be "pallets of like little stones" instead of one big
+hunk. So each trade ends with somebody packing, and the same things lie in the yard, are carried and fill the boats.
+
+- **Cloth:** two men lay a length on a mat, one folds it three times, ties it with a cord and puts it with the others.
+  [Laundry scenes](https://meketre.org/theme/425992) show cloth folded and knotted in bundles.
+- **Papyrus:** sheets [glued into one length](https://www.metmuseum.org/en/essays/papyrus-making-in-egypt) are rolled up, and
+  three rolls are tied together.
+- **Metal:** spears, tools and bowls are rubbed bright and tied in threes. Gold goes into
+  [small bags](https://escholarship.org/content/qt6b66g1gq/qt6b66g1gq.pdf). The threes are a guess.
+- **Pots:** six in a basket of straw with a cord over them. No source was found for the straw.
+- **Boards:** roped on the donkey.
+- **Granite at Aswan:** month 1 frees one big stone, month 2 splits it into six pieces, months 2 and 3 square those into 54
+  small blocks on three sledges, and month 4 drags the sledges to the river, where the blocks go from hand to hand on to a
+  raft. While the pharaoh is raising obelisks, the great stone still leaves in one piece.
+- **Stonecutters by the river:** each smooth block is split into the same small ones.
+- **Goods boats at the cities** leave with what that city's own trades make, or with pots and bread.
+
+The small block is a [talatat](https://en.wikipedia.org/wiki/Talatat), about 27 by 27 by 54 cm. Two liberties: those were
+limestone or sandstone, not granite, and pharaohs after Akhenaten mostly went back to big blocks. Iron wedges only came
+[much later](https://escholarship.org/content/qt3fd124g0/qt3fd124g0.pdf), so the big stone is split by pounding.
+
+One block and one stack are shared with the cargo boats: `src/art/small-blocks.js`. The timetables are in
+`src/movement/packing-times.js` and `quarry-times.js`.
+
 ## Women
 
 Until 2026-12-29 every grown person on the map was a man. `make-people/` now makes a woman's body too, in the same way.
@@ -119,6 +146,8 @@ The tools are simple shapes made in code.
 - `src/movement/clearing-up.js`: the gleaners and the goats
 - `src/movement/stone-and-clay.js` and `yard-months.js`: the stonecutters and the potter, and what happens when
 - `src/movement/smiths.js`, `sawyers.js` and `trade-times.js`: the smiths and the sawyers, and what happens when
+- `src/movement/packing.js`, `src/art/packed-models.js`: folding, rolling and loading, and the goods once they are packed
+- `src/movement/jobs/quarry.js`, `great-stone.js`: the small blocks, and the one great stone for obelisks
 - `src/movement/shipwrights.js` and `src/art/hull-parts.js`: building and launching a boat, and where each piece goes
 - `src/movement/strokes.js`: when a tool lands, what flies up, and how a cut plant falls
 

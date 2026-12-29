@@ -11,9 +11,11 @@ import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
 import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
+import { PACKED_BUILDERS } from "./packed-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { cone, dome } from "./round-shapes.js";
 import { goodsBoat, oar } from "./sailing-boats.js";
+import { BLOCK_BUILDERS } from "./small-blocks.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 import { WORSHIP_MODELS } from "./worship-models.js";
@@ -40,6 +42,8 @@ const legs = (colour, length, spreadX, spreadZ, thickness = 0.018) =>
 const BUILDERS = {
   ...PAPYRUS_BUILDERS,
   ...LINEN_BUILDERS,
+  ...PACKED_BUILDERS,
+  ...BLOCK_BUILDERS,
   ...CARVING_BUILDERS,
   ...ACACIA_BUILDERS,
   ...ANGRY_CITY_MODELS,

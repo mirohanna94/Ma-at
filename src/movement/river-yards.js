@@ -168,15 +168,19 @@ function haulStone(yard, number, time, now) {
     const [x, z] = at(yard, 0, away + track / 2);
     putThing("wetTrack", x, groundHeight(x, z) + 0.005, z, Math.PI / 2, [track, 1, 1]);
   }
-  put("sledge", yard, 0, away, { turn, size: 1.15 });
+  put("stoneSledge", yard, 0, away, { size: [0.72, 0.9, 0.7] });
+  put("paleStack", yard, 0, away, { turn, lift: 0.11 });
+  for (const along of [-0.12, 0.12]) {
+    put("cordAcross", yard, 0, away + along, { turn, size: [0.02, 0.322, 0.36], lift: 0.11 });
+  }
   for (let i = 0; i < Math.max(0, 5 - now.month); i++) {
-    put("carvedBlock", yard, -0.72 + (i % 2) * 0.05, 0.3 + i * 0.36);
+    put("paleStack", yard, -0.72 + (i % 2) * 0.05, 0.3 + i * 0.36);
   }
   const water = waterTop();
   const [raftX, raftZ] = at(yard, 0.1, waterAway - 0.55);
   putThing("raft", raftX, water + 0.05 + Math.sin(time * 1.1) * 0.01, raftZ, Math.PI / 2);
   for (let i = 0; i < Math.min(3, now.month - 1); i++) {
-    putThing("stoneOnRaft", raftX - 0.45 + i * 0.42, water + 0.12, raftZ, 0, [0.9, 1, 0.9]);
+    putThing("paleStack", raftX - 0.48 + i * 0.48, water + 0.12, raftZ, 0);
   }
   if (pulling) {
     const reach = Math.min(1.5, away - waterAway - 0.1);

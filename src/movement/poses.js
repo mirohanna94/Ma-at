@@ -144,6 +144,13 @@ const onShoulder = [
   "fruitBasket",
   "breadBasket",
   "carriedJar",
+  "linenBale",
+  "papyrusRolls",
+  "bowlStack",
+  "goldBag",
+  "potBasket",
+  "spearBundle",
+  "adzeBundle",
 ];
 
 function carry(load) {
@@ -159,7 +166,7 @@ function carry(load) {
     hold(load, 0, 0.605, -0.035);
     handA.set(-0.185, 0.605, -0.035);
     handB.set(0.185, 0.605, -0.035);
-  } else if (load === "plank") {
+  } else if (["plank", "spearBundle", "adzeBundle"].includes(load)) {
     hold(load, 0.11, 0.62, 0);
     handB.set(0.13, 0.62, 0.11);
   } else {
@@ -636,6 +643,23 @@ const jobs = {
     pose.twist = Math.sin(time * 1.7) * 0.16 * (1 - speaks);
     handA.set(lerp(-0.05, -0.17, speaks), lerp(0.15, 0.3 + beat * 0.03, speaks), lerp(0.1, 0.2, speaks));
     handB.set(lerp(0.05, 0.17, speaks), lerp(0.16, 0.3 + beat * 0.035, speaks), lerp(0.1, 0.2, speaks));
+  },
+  // Ties up what lies in front of them. `time` goes from 0 to 100: the cord is brought round, crossed over and pulled tight.
+  tie(time) {
+    const share = clamp(time / 100, 0, 1);
+    const round = Math.sin(smooth(share / 0.35) * Math.PI);
+    const pulls = [0.4, 0.7].reduce(
+      (most, start) => Math.max(most, Math.sin(clamp((share - start) / 0.3, 0, 1) * Math.PI)),
+      0,
+    );
+    kneel();
+    pose.fists = true;
+    pose.bend = lerp(0.66, 0.42, pulls);
+    pose.nod = -0.1;
+    const apart = 0.03 + round * 0.12 + pulls * 0.17;
+    const high = 0.17 - round * 0.09 + pulls * 0.11;
+    handA.set(-apart, high, 0.25 - pulls * 0.05);
+    handB.set(apart, high, 0.25 - pulls * 0.05);
   },
   // Holds something out with both hands to whoever stands opposite.
   handOver(time) {
