@@ -13,7 +13,7 @@ import { roadLooks } from "./road-marks.js";
 import { isRoad, layOnGround, putRoad, takeRoad } from "./road-tops.js";
 import { townStandsOn } from "./settlement-marks.js";
 import { world } from "./stage.js";
-import { waterClock } from "./water.js";
+import { boatHeight, waterClock } from "./water.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
 import { barge } from "../movement/boats.js";
@@ -417,7 +417,7 @@ function startMovers(name, kind, most) {
 
 function animateBoats(seconds) {
   const sails = startMovers("sailing", "felucca", 32);
-  const water = state.season === 0 ? 0.02 : -0.1;
+  const water = boatHeight();
   boats.forEach((boat, index) => {
     if (boat.x > RIVER_END - 1 || boat.x < -24) {
       boat.x = clamp(boat.x, -24, RIVER_END - 1);
