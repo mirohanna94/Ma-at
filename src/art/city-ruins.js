@@ -1,5 +1,5 @@
-// What is left of a house in a growing city: burned, with black walls and beams that have come down, or empty, without its roof
-// and with the sand in it. And the fires and the smoke while it burns.
+// What is left of a house in a growing city that people have moved out of: no roof, and the sand in it. And the fires and the
+// smoke when a city burns. The houses that fall in then are in fallen-houses.js.
 import { ConeGeometry, InstancedMesh, MeshBasicMaterial, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { dome, smokePuff } from "./round-shapes.js";
@@ -14,7 +14,6 @@ const WIDE = 0.44; // as wide as the ruins are made
 const DEEP = 0.42;
 const THICK = 0.045;
 const PIECES = 4; // each wall has broken off at as many heights
-const CHARRED = ["#4a3a30", "#6b5341", "#38302b", "#8a6c51", "#574437"];
 const MUD = ["#c99f69", "#bf9460", "#d3aa75"];
 const SAND = "#dcb57c";
 const MOST_FIRES = 120;
@@ -56,22 +55,6 @@ function brokenWalls(dice, colours, least, most) {
   return parts;
 }
 
-const beam = (long, dice) =>
-  box(long, 0.022, 0.022, CHARRED[2])
-    .rotateZ((dice() - 0.5) * 1.1)
-    .rotateY(dice() * TAU)
-    .translate((dice() - 0.5) * 0.2, 0.1 + dice() * 0.05, (dice() - 0.5) * 0.2);
-
-function burnedHouse(kind) {
-  const dice = chance(kind * 17 + 3);
-  return [
-    ...brokenWalls(dice, CHARRED, 0.05, 0.34),
-    box(WIDE * 0.86, 0.03, DEEP * 0.86, "#4b4039"),
-    dome(0.13, 0.08, "#5c5048", (dice() - 0.5) * 0.15, 0.02, (dice() - 0.5) * 0.12, 7),
-    ...Array.from({ length: 4 }, () => beam(0.24 + dice() * 0.12, dice)),
-  ];
-}
-
 function emptyHouse(kind) {
   const dice = chance(kind * 23 + 9);
   const side = dice() < 0.5 ? -1 : 1;
@@ -96,7 +79,7 @@ function copiesOf(shape, look, most) {
   return copies;
 }
 
-export const ruins = { burned: [], empty: [] };
+export const ruins = { empty: [] };
 let flames;
 let smoke;
 let flameLook;
@@ -104,14 +87,9 @@ let flameLook;
 // `most` is how many houses there are altogether.
 export function buildRuins(most) {
   for (let kind = 0; kind < KINDS_OF_RUIN; kind++) {
-    for (const [name, parts] of [
-      ["burned", burnedHouse(kind)],
-      ["empty", emptyHouse(kind)],
-    ]) {
-      const copies = copiesOf(aged(mergeGeometries(parts)), builtMaterial, most);
-      copies.castShadow = copies.receiveShadow = true;
-      ruins[name].push(copies);
-    }
+    const copies = copiesOf(aged(mergeGeometries(emptyHouse(kind))), builtMaterial, most);
+    copies.castShadow = copies.receiveShadow = true;
+    ruins.empty.push(copies);
   }
   const tongue = (wide, high, colour, x, z) =>
     paint(new ConeGeometry(wide, high, 5).translate(x, high / 2, z), colour);
