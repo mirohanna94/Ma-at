@@ -22,7 +22,7 @@ built on a branch, waiting for a verdict. Which places there are, the layout and
   (`src/art/palace-rooms.js`, laid out in `src/map/palace-spot.js`). The farms there moved, and so did the new town of
   Busiris, which now stands further back.
 - The camera is `src/movement/palace-camera.js`. From the map it rises straight from the Nile, and goes back there. A tap
-  hurries it. For her rooms it stops before going in when she is praying, because you are still outside the door.
+  hurries it. For her rooms it stops before going in when she is praying, and you are still outside the door.
 - "The court" goes down to the real court wall, so the painting of Amenhotep III and his mother isn't shown any more.
 - One room is empty and can't be entered. It is kept for guest rooms.
 - The four stones have a doorway on each side for her rooms, the children, the kitchens and the garden
@@ -32,15 +32,17 @@ built on a branch, waiting for a verdict. Which places there are, the layout and
 
 | Place        | Its wall                                                                                                               | What you can do there                                     |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| The court    | [Amenhotep III and his mother in a kiosk](https://www.metmuseum.org/art/collection/search/557768)                      | Give out the season's work, or see who has come           |
+| The court    | [Amenhotep III and his mother in a kiosk](https://www.metmuseum.org/art/collection/search/557768)                      | See who has come to court                                 |
 | Your rooms   | [Ceiling from the palace of Amenhotep III](https://www.metmuseum.org/art/collection/search/566618) at Malqata          | Talk to the barber or the spymaster, or slip out at night |
 | Her rooms    | [The Green Room](https://www.metmuseum.org/art/collection/search/548565) of the North Palace at Amarna                 | See [her rooms](../her-room/)                             |
-| The children | [A calf in the marsh](https://www.metmuseum.org/art/collection/search/566620), also from the palace of Amenhotep III   | Sit with one of them                                      |
+| The children | [A cat killing a serpent](https://www.metmuseum.org/art/collection/search/548564), from the tomb of Sennedjem          | Sit with one of them                                      |
 | Kitchens     | [Bakers preparing dough](https://www.metmuseum.org/art/collection/search/544622), from the tomb of the vizier Rekhmire | Talk to the cook                                          |
 | Garden       | [A man raising water beside a pool](https://www.metmuseum.org/art/collection/search/557816), from the tomb of Ipuy     | Nothing yet                                               |
 
-Three of the walls come from real palaces. No painted throne hall, kitchen or garden wall from a palace was found that is
-free to use, so those three come from tombs. All are painted copies marked Public Domain (CC0) by the Met, restored to look newly painted. What was redrawn is
+Two of the walls come from real palaces. No painted throne hall, kitchen or garden wall from a palace was found that is
+free to use, so those three come from tombs. The children had a calf from the palace of Amenhotep III at first. So little
+of its paint survives that Yousef found the room plain (2026-12-29), so they now have the great cat of the sun god fighting
+the serpent, also from a tomb. All are painted copies marked Public Domain (CC0) by the Met, restored to look newly painted. What was redrawn is
 listed in `tools/palace-room/README.md`.
 
 The family's rooms are in the back row and the kitchens and garden in the front one. That is a guess, and not the plan of a

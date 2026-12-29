@@ -19,6 +19,6 @@ export const PAINTED_ROOMS = {
   kitchen: "kitchen",
   garden: "garden",
 };
-export const BEGINS_AT = { garden: 0.48, children: 0.78 };
+export const BEGINS_AT = { garden: 0.48, children: 0.32 };
 
 export const roomPictures = () => [...new Set(Object.values(ROOM_WALLS))].map((name) => "rooms/" + name);
