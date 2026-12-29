@@ -83,7 +83,7 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
 
 - The verdict on the first version was that the way it works feels fine and that it looked hideous. It was a flat drawing with
   a grid. So the loading is the same now, but it happens at the quay itself, and the goods lie on the paving until they go on
-  board. The new look hasn't been reviewed.
+  board. The verdict on the new look: much better, but the divers had to be shown.
 - The goods follow the tribute painted in Rekhmire's tomb at Thebes: copper in slabs with four corners to hold them by, and
   gold in rings, heaped in baskets. The stone has a mason's mark in red. The mast is down while she's loaded.
 
@@ -95,6 +95,25 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
 - Dropped: a boat that tips over when the stone is all on one side.
 - Made up for the trial: the sizes, a boat with 30 squares and a bigger one with 50, stone waiting on the quay because donkeys
   can't take it, and one more thing brought up on every dive, with more danger each time.
+
+![Divers and a reed raft at the wreck](divers-at-the-wreck.jpg)
+
+- The divers are in `divers.js`: a reed raft comes out, two men swim down and tie a rope around one thing, and two others haul
+  it onto the raft. If one drowns, he sinks out of sight and a new man comes with the raft next time.
+  Opening the built page with `?hold` stops the clock, and `trial.run(seconds)` moves it on, for taking pictures.
+
+### How much stone a boat carries (a proposal, not reviewed)
+
+- In the trial the 3 blocks of stone were only made up. The boat has room for 4, and the bigger one for 6.
+- Real: ostraca from the time of Ramesses II list ten boats that brought 64 blocks of sandstone from Gebel el-Silsila in one
+  day, five to seven on each, about 15 to 20 tons a boat
+  ([Digital Karnak](https://digitalkarnak.ucsc.edu/wp-content/uploads/2020/11/Construction.pdf)). Another reading of them is 12
+  to 20 tons, on boats about 9 to 13 m long and 3 to 4 m wide.
+- In the game stone is counted in hundreds of blocks and arrives from the quarry by itself. A temple takes 1,900 blocks.
+- Proposal: one block in the hold stands for 100. So a boat takes up to 400 a trip, and the bigger one 600, if nothing else
+  goes along. A temple is then about five trips, or a little over three with the bigger boat.
+- Feluccas take no building stone. No source was found for what a felucca could carry, so this is a choice for the game: stone
+  is what makes cedar boats worth having. Without one, stone waits at the quarry.
 
 ## Claude's choice, not reviewed
 

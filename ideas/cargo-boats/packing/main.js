@@ -1,5 +1,6 @@
 // The loading trial: goods move between the quay and the hold, and then she sails.
 import { Mesh, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from "three";
+import { clearDivers, diversNear, drawDivers, moveDivers, sendDown, sendHome, WRECK } from "./divers.js";
 import { boatShape, HEIGHT, makeGoods, QUAY } from "./models.js";
 import {
   cells,
@@ -139,6 +140,9 @@ function moveThings(passed) {
   for (const kind of NAMES) {
     for (const thing of things[kind]) {
       const data = thing.userData;
+      if (data.hauled) {
+        continue; // the divers have it
+      }
       const held = grip?.thing === thing && grip.at;
       if (held) {
         goalAt.copy(grip.at);
@@ -159,7 +163,7 @@ function moveThings(passed) {
       const gone = data.piece?.gone;
       data.size += ((gone ? 0 : 1) - data.size) * (calm ? 1 : Math.min(1, passed * (gone ? 1.1 : 8)));
       if (gone) {
-        data.at.y += passed * (gone === "up" ? 2.2 : -0.6);
+        data.at.y -= passed * 0.6;
       }
       thing.scale.setScalar(Math.max(0.001, data.size));
       thing.visible = data.size > 0.03;
@@ -430,17 +434,38 @@ function moveShip() {
   } else {
     const out = eased(gone / 3.6);
     const under = eased((gone - 3) / 3.6);
-    const [x, z] = [out * 6.5, -out * 12];
+    const [x, z] = [out * WRECK.x, out * WRECK.z];
     moveBoat({
       x,
       z,
-      y: -2.5 * under,
+      y: WRECK.y * under,
       roll: under * 0.3 + Math.sin(gone * 2) * 0.02 * (1 - under),
       pitch: under * 0.1,
     });
-    followBoat(x + out * 2.2, z);
+    // The mast breaks and goes over the bow, and leaves the hold open to look into.
+    boat.mast.rotation.x = -1.5 * eased((gone - 3.4) / 1.8) ** 2;
+    boat.mast.userData.stays.forEach((stay) => (stay.visible = boat.mast.rotation.x > -0.3));
+    const close = diversNear();
+    if (upright()) {
+      followBoat(x + out * 2.2 - close * 1.3, z + close * 0.8, close * 0.27);
+    } else {
+      followBoat(x + out * 2.2 + close * 1.4, z, close * 0.13);
+    }
     clearWater(under);
   }
+}
+
+const waits = [];
+const later = (wait, does) => (calm ? does() : waits.push({ at: seconds + wait, does }));
+function forward(passed) {
+  seconds += passed;
+  for (const one of waits.filter(({ at }) => at <= seconds)) {
+    waits.splice(waits.indexOf(one), 1);
+    one.does();
+  }
+  moveShip();
+  moveThings(passed);
+  moveDivers(seconds);
 }
 
 // ---- The voyage ----
@@ -481,7 +506,6 @@ function say(text, ...choices) {
     }),
   );
 }
-const later = (wait, does) => (calm ? does() : setTimeout(does, wait));
 
 const upTo = (most, least = 0) => least + Math.floor(Math.random() * (most - least + 1));
 const leftOver = () => NAMES.some(waiting);
@@ -502,8 +526,11 @@ const goOn = () => [
       };
     }
     now.over = null;
+    clearDivers();
     boat.all.visible = true;
     cast(false);
+    boat.mast.rotation.x = 0;
+    boat.mast.userData.stays.forEach((stay) => (stay.visible = true));
     goes("in");
     shipIn = seconds + (calm ? 0 : 1.6);
     packHerself();
@@ -533,12 +560,12 @@ function leave(sinks) {
   say("She’s out on the river.");
   if (!now.over.sank) {
     const told = whatIsLeft();
-    later(2600, () => say(`She got there in a month, with ${listOf(now.load)}.${told}`, goOn()));
+    later(2.6, () => say(`She got there in a month, with ${listOf(now.load)}.${told}`, goOn()));
     return;
   }
   const spoiled = now.load.filter((piece) => KINDS[piece.kind].spoils);
   now.over.down = now.load.filter((piece) => !KINDS[piece.kind].spoils);
-  later(5200, () => {
+  later(6.4, () => {
     spoiled.forEach((piece) => vanish(piece));
     say(
       "She’s sunk. " +
@@ -556,8 +583,8 @@ function leave(sinks) {
   });
 }
 
-function vanish(piece, way = "down") {
-  piece.gone = way;
+function vanish(piece) {
+  piece.gone = true;
 }
 
 const take = (list) => list.splice(Math.floor(Math.random() * list.length), 1)[0];
@@ -567,30 +594,38 @@ function dive() {
   now.over.dives++;
   const found = take(now.over.down);
   now.over.up.push(found);
-  vanish(found, "up");
+  let slides = null;
+  let drowns = false;
   let text = `They brought up a ${KINDS[found.kind].one}. `;
   if (now.over.down.length && Math.random() < 0.35) {
     const lost = take(now.over.down);
     now.over.mud.push(lost);
-    vanish(lost);
+    slides = lost;
     text += `A ${KINDS[lost.kind].one} slid down into the mud, and it’s gone. `;
   }
   if (Math.random() < 0.04 + 0.05 * now.over.dives) {
     now.over.drowned++;
+    drowns = true;
     text += "One of the divers didn’t come up. ";
   }
-  if (!now.over.down.length) {
-    finish(text);
-    return;
-  }
-  say(
-    `${text}Still down there: ${listOf(now.over.down)}. ${now.over.dives > 2 ? "The men are very tired." : "The men are getting tired."}`,
-    ["Send them down again", dive, true],
-    ["Call them back", finish],
-  );
+  say("The divers are going down.");
+  sendDown({
+    thing: found.thing,
+    drowns,
+    lose: () => slides && vanish(slides),
+    done: () =>
+      now.over.down.length
+        ? say(
+            `${text}Still down there: ${listOf(now.over.down)}. ${now.over.dives > 2 ? "The men are very tired." : "The men are getting tired."}`,
+            ["Send them down again", dive, true],
+            ["Call them back", finish],
+          )
+        : finish(text),
+  });
 }
 
 function finish(before) {
+  sendHome();
   const lost = [...now.over.mud, ...now.over.down];
   const men =
     now.over.drowned === 0
@@ -657,14 +692,24 @@ try {
     new ResizeObserver(layOut).observe($("slab"));
     let before = 0;
     const tick = (stamp) => {
-      const passed = Math.min(0.1, (stamp - before) / 1000);
+      forward(Math.min(0.1, (stamp - before) / 1000));
       before = stamp;
-      seconds += passed;
-      moveShip();
-      moveThings(passed);
-      drawScene(seconds);
+      drawScene(seconds, drawDivers);
       requestAnimationFrame(tick);
     };
+    if (location.search === "?hold") {
+      // For taking pictures of a certain moment: time stands still until it's told to go on.
+      window.trial = {
+        run(time) {
+          for (let i = 0; i < time * 30; i++) {
+            forward(1 / 30);
+          }
+          drawScene(seconds, drawDivers);
+        },
+      };
+      window.trial.run(0.1);
+      return;
+    }
     requestAnimationFrame(tick);
   });
 } catch (error) {

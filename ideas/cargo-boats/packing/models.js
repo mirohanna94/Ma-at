@@ -669,8 +669,9 @@ export function raisedMast(size) {
   for (const y of [high * 0.63 + tall / 2, high * 0.63 - tall / 2]) {
     all.add(pole([-wide - 0.3, y, -0.22], [wide + 0.3, y, -0.22], 0.09, LOOKS.dark));
   }
+  all.userData.stays = [];
   for (const side of [-1, 1]) {
-    all.add(
+    all.userData.stays.push(
       rope(
         [
           [0, high * 0.98, 0],
@@ -681,6 +682,7 @@ export function raisedMast(size) {
       ),
     );
   }
+  all.add(...all.userData.stays);
   return all;
 }
 
@@ -705,4 +707,37 @@ export function mudHouse(x, z, wide, long, high) {
     house.add(mesh(new BoxGeometry(0.06, 0.5, 0.42), LOOKS.dark, front, QUAY + high * 0.68, z + long * part));
   }
   return house;
+}
+
+// A raft of papyrus bundles, tied together, with a deck of mats.
+export function reedRaft() {
+  const raft = new Group();
+  const reeds = look({ ...pictures.mat, bumpScale: 3, color: "#c9b06f" });
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * 0.5;
+    const curve = new CatmullRomCurve3(
+      [-4.1, -3.4, 0, 3.4, 4.1].map((z, at) => new Vector3(x * (at % 4 ? 1 : 0.55), at % 4 ? 0.1 : 0.75, z)),
+    );
+    const bundle = new TubeGeometry(curve, 30, 0.29, 10);
+    const { uv } = bundle.attributes;
+    for (let at = 0; at < uv.count; at++) {
+      uv.setXY(at, uv.getY(at) * 0.8, uv.getX(at) * 1.5); // the reeds run along it
+    }
+    raft.add(mesh(bundle, reeds));
+  }
+  for (const z of [-3, -1.6, 0, 1.6, 3]) {
+    raft.add(
+      rope(
+        [
+          [-1.3, 0.12, z],
+          [-0.9, 0.42, z],
+          [0.9, 0.42, z],
+          [1.3, 0.12, z],
+        ],
+        0.045,
+      ),
+    );
+  }
+  raft.add(mesh(new BoxGeometry(2, 0.05, 5.2), LOOKS.mat, 0, 0.4, 0));
+  return raft;
 }

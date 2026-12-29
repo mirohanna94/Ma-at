@@ -49,7 +49,7 @@ import { now } from "./rules.js";
 
 export const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TURNED = 4.2; // how much bigger the palms are drawn than in the game
-const PERSON = 2.7;
+export const PERSON = 2.7;
 const HAIR = ["shortHair", "bobbedHair", null, "headcloth"];
 const hairOf = (number) => HAIR[number % HAIR.length];
 
@@ -118,7 +118,11 @@ const PALMS = [
 ];
 
 export function buildScene(canvas) {
-  renderer = new WebGLRenderer({ canvas, antialias: true });
+  renderer = new WebGLRenderer({
+    canvas,
+    antialias: true,
+    preserveDrawingBuffer: location.search === "?hold",
+  });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -215,7 +219,7 @@ export function moveBoat({ x = 0, y = 0, z = 0, roll = 0, pitch = 0 }) {
   boat.at.copy(boat.all.matrix).multiply(rest.makeTranslation(-boat.x, 0, 0));
 }
 
-export const clearWater = (much) => (water.material.opacity = 0.94 - much * 0.36);
+export const clearWater = (much) => (water.material.opacity = 0.94 - much * 0.55);
 
 // ---- The people ----
 
@@ -238,12 +242,13 @@ const WALKERS = [
 const stand = new Matrix4();
 const turned = new Matrix4();
 const where = new Vector3();
-function person(x, y, z, turn, pose, number) {
+export const personAt = (matrix, pose, number) => drawPerson(matrix, pose, hairOf(number));
+export function person(x, y, z, turn, pose, number) {
   stand.makeRotationY(turn).scale(where.setScalar(PERSON * (0.96 + ((number * 7) % 5) * 0.02)));
   stand.setPosition(x, y, z);
   drawPerson(stand, pose, hairOf(number));
 }
-function drawPeople(time) {
+function drawPeople(time, others) {
   startPeople();
   for (const [x, z, turn, job, number] of AT_WORK) {
     person(x, QUAY, z, turn, jobPose(job, time + number), number);
@@ -274,6 +279,7 @@ function drawPeople(time) {
       }
     }
   }
+  others();
   finishPeople();
 }
 
@@ -302,6 +308,7 @@ export function frame({ top, bottom, right: taken = 0 }) {
   looking.way.set(upright() ? 0 : Math.cos(tilt), Math.sin(tilt), upright() ? Math.cos(tilt) : 0);
   looking.target.set((left + right) / 2, 0, 0);
   looking.far = 40;
+  near = 1;
   const point = new Vector3();
   const free = { left: 6, right: width - 6 - taken, top, bottom: height - bottom };
   const across = new Vector3();
@@ -332,14 +339,18 @@ export function frame({ top, bottom, right: taken = 0 }) {
   aim(follow);
 }
 const eye = new Vector3();
+let near = 1;
 function aim(aside) {
   const target = eye.copy(looking.target).add(aside).clone();
-  eye.copy(target).addScaledVector(looking.way, looking.far);
+  eye.copy(target).addScaledVector(looking.way, looking.far * near);
   camera.position.copy(place.localToWorld(eye));
   camera.lookAt(place.localToWorld(target));
   camera.updateMatrixWorld();
 }
-export const followBoat = (x, z) => aim(follow.set(x, 0, z));
+export function followBoat(x, z, closer = 0) {
+  near = 1 - closer;
+  aim(follow.set(x, 0, z));
+}
 
 // ---- Between the screen and the place ----
 
@@ -366,8 +377,8 @@ export function onScreen(x, y, z) {
   return [((shown.x + 1) / 2) * innerWidth, ((1 - shown.y) / 2) * innerHeight];
 }
 
-export function drawScene(time) {
+export function drawScene(time, others) {
   waterClock.value = time;
-  drawPeople(calm ? 0.6 : time);
+  drawPeople(calm ? 0.6 : time, others);
   renderer.render(scene, camera);
 }
