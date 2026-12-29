@@ -45,9 +45,10 @@ const LINES = {
     beside(80.8, 1, 10),
     beside(83.6, 1, 8.6),
     ...Array.from({ length: 12 }, (_, i) =>
-      beside(stretchX(21.6) + 8 + i * 2.35, 1, 5.4 + Math.sin(i * 1.3) * 0.5),
+      beside(stretchX(21.6) + 8 + i * 2.13, 1, 5.4 + Math.sin(i * 1.3) * 0.5),
     ),
-    beside(stretchX(21.6) + 35.4, 1, 1.4), // down to the landing opposite the fort at Buhen
+    beside(111.1, 1, 4.4),
+    beside(111.1, 1, 1.4), // down to the landing opposite the fort at Buhen
   ],
   // From the side gate of Amun's temple, along the widest streets, to his smaller temple in the south.
   thebes: plan([
