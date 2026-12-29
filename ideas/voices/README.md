@@ -1,7 +1,7 @@
 # Voices
 
 People at court say something short out loud, such as a hello, a goodbye, a yes, a no, a grumble or a cheer. The text
-still carries the story. Status: stand-in recordings made on 2026-12-29 to judge the idea. **Not in the game.**
+still carries the story. Status: **set aside on 2026-12-29**, after stand-in recordings were made. Not in the game.
 
 ## How a voice is picked
 
