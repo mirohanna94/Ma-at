@@ -1,6 +1,7 @@
 // Ending a season: the harvest, the flood, building work and unrest.
 import { armyPassesSeason } from "../army/army-season.js";
 import { leadersCountTheirMen } from "../army/standoff.js";
+import { familiesPassSeason } from "../families/kinship.js";
 import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
@@ -388,6 +389,7 @@ export function passSeason() {
     guildsPassSeason();
     roadsPassSeason();
     armyPassesSeason(stoneUsed > 0);
+    familiesPassSeason();
   }
   changeOfHeart();
   return state;

@@ -5,6 +5,8 @@ import { spyLooks } from "../army/spy.js";
 import { readyToMarch } from "../army/words.js";
 import { ARMY_STONE } from "../army/text.js";
 import { canConquerNubia } from "../lands/nubia.js";
+import { familyOptions, spysOwnFamily } from "../families/kinship.js";
+import { SCROLL } from "../families/text.js";
 import { seenByPrince } from "./as-a-child.js";
 import { ask, enough } from "./asking.js";
 import { hearLater } from "./hear-later.js";
@@ -165,7 +167,7 @@ function talkWith(who, evening) {
   }
   if (who === "doctor") {
     const checkUp = visitDoctor();
-    checkUp.opts.push(sendAwayOption("doctor"));
+    checkUp.opts.push(...familyOptions("doctor"), sendAwayOption("doctor"));
     return checkUp;
   }
   if (who === "trader") {
@@ -677,6 +679,9 @@ function talkWith(who, evening) {
       },
     ];
   }
+  if (who === "queen") {
+    answer.opts.push(...familyOptions("queen"));
+  }
   if (who === "queen" && !state.king.f) {
     const family = answer.opts.filter((option) => !/should fear/.test(option.t)); // she says that by herself
     return atHerDoor({ mood: answer.mood, text: answer.text }, family, evening);
@@ -834,18 +839,24 @@ function talkWith(who, evening) {
         t: "Watch " + FACTION_NAMES[faction] + ".",
         f: () => {
           const faction2 = state.fac[faction];
+          const own = faction2.plot > 22 && spysOwnFamily(FACTION_LEADER[faction]);
+          if (own?.lies) {
+            return { mood: "calm", text: own.text };
+          }
           if (faction2.plot > 22) {
             faction2.exposed = 1;
             return {
               mood: "afraid",
-              text: {
-                priests:
-                  "There’s a store of bronze under the temple floor, Pharaoh, and a man of mine had a look at it while they were singing. It’s been made into axes. Padiamun also has a list, which has been read to me, of who’s to be given which province, and it begins with the words “after the burial”. I asked whose burial it was, and it’s yours.",
-                army: "I’ve had Yuput followed, Pharaoh. In the past month he’s sat down with three of his captains, one at a time, and asked each of them what he’d do if you were to fall ill. Two of them said that they’d send for the doctor. The third said that it would depend on who was giving the orders by then, and a week later somebody gave him a horse.",
-                gov: "The governors met at an inn, Pharaoh, and told the landlord that they’d come for the fishing. They hadn’t brought any lines. The boy who carried in the goose works for me, and he saw them put their hands on the table, one on top of another, and swear that whatever happened to you, none of them would ask the others about it.",
-                family:
-                  "I’ve found a cup in the women’s house, Pharaoh, which has been made to look exactly like yours, down to the chip in the rim. Two of the dogs in that courtyard have died since the new moon, and I don’t believe that it was the heat. Somebody in there has been trying to find out how much it takes.",
-              }[faction],
+              text:
+                (own ? own.text : "") +
+                {
+                  priests:
+                    "There’s a store of bronze under the temple floor, Pharaoh, and a man of mine had a look at it while they were singing. It’s been made into axes. Padiamun also has a list, which has been read to me, of who’s to be given which province, and it begins with the words “after the burial”. I asked whose burial it was, and it’s yours.",
+                  army: "I’ve had Yuput followed, Pharaoh. In the past month he’s sat down with three of his captains, one at a time, and asked each of them what he’d do if you were to fall ill. Two of them said that they’d send for the doctor. The third said that it would depend on who was giving the orders by then, and a week later somebody gave him a horse.",
+                  gov: "The governors met at an inn, Pharaoh, and told the landlord that they’d come for the fishing. They hadn’t brought any lines. The boy who carried in the goose works for me, and he saw them put their hands on the table, one on top of another, and swear that whatever happened to you, none of them would ask the others about it.",
+                  family:
+                    "I’ve found a cup in the women’s house, Pharaoh, which has been made to look exactly like yours, down to the chip in the rim. Two of the dogs in that courtyard have died since the new moon, and I don’t believe that it was the heat. Somebody in there has been trying to find out how much it takes.",
+                }[faction],
               opts: whatToDo(faction),
             };
           }
@@ -1013,10 +1024,15 @@ function talkWith(who, evening) {
         },
       },
       ...(study ? [study] : []),
+      {
+        t: SCROLL.ask,
+        sub: SCROLL.askSub,
+        f: () => ({ mood: "calm", text: SCROLL.title, families: 1 }),
+      },
     ];
   }
   if (who !== "queen") {
-    answer.opts.push(sendAwayOption(who));
+    answer.opts.push(...familyOptions(who), sendAwayOption(who));
   }
   answer.opts = answer.opts.filter((option) => !option.ok || option.ok());
   return answer;
