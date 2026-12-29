@@ -87,3 +87,16 @@ export function alongTrack(points, apart) {
   }
   return found;
 }
+
+// Red cliffs on both sides of the dry valley that the gold road comes down, and of the copper valley, worn into steps by the wind.
+// Each: along, away, how wide and how high.
+export const MINE_HILLS = [
+  [-7, 0.2, 2, 2.1],
+  [-5.6, -2.4, 1.4, 1.4],
+  [-6.6, -4.6, 1.5, 1.1],
+  [6, -1.6, 1.9, 2.3],
+  [7.9, 0.8, 1.7, 1.5],
+  [5, -4.2, 1.2, 1.3],
+  [6.4, -6.4, 1.3, 0.8],
+  [-7.6, 2.8, 1.1, 0.8],
+];

@@ -185,7 +185,7 @@ function linenLines() {
 function acaciaLines() {
   const line = (text, kind = "") => make("small", kind, text);
   const crews = crewsOf("wood");
-  const work = crews.map(woodWork);
+  const work = crews.map((crew) => woodWork(crew));
   const total = (what) => work.reduce((sum, one) => sum + one[what], 0);
   const woodsNow = [...new Set(crews.map(woodOf))];
   return [
@@ -204,16 +204,20 @@ function acaciaLines() {
     ...(total("cut")
       ? [line(fill(ACACIA_SHOP.gain, { things: inBars("acacia", total("cut")) }), "gain")]
       : []),
+    ...(!total("cut") && howWoodsAreCut() !== "plant" && work.some(({ newWood }) => newWood?.costsTime)
+      ? [line(ACACIA_SHOP.noTime)]
+      : []),
     ...woodsNow.flatMap(howLong),
     ...(howWoodsAreCut() === "plant" ? woodsNow.filter((city) => !placesToPlant(city).length) : []).map(
       (city) => line(fill(ACACIA_SHOP.full, { wood: cityName({ city: cityOfWood(city) }) })),
     ),
     ...(total("planted") ? [line(fill(ACACIA_SHOP.planting, { trees: total("planted") * 10 }), "gain")] : []),
-    ...newWoodLines(work),
   ];
 }
 
-function newWoodLines(work) {
+// Said beside the choice, because there's little room on the stone.
+function newWoodLines() {
+  const work = crewsOf("wood").map((crew) => woodWork(crew));
   const line = (text, kind = "") => make("small", kind, text);
   const theirs = work.flatMap(({ newWood }) => newWood || []);
   const [first] = theirs;
@@ -268,7 +272,7 @@ const choicesNow = () => [
   ...(!state.dry && (crewsOf("vines").length || state.cellar) ? [whatTheJarsSay(), whoTheWineIsFor()] : []),
   ...(crewsOf("looms").length ? [whoTheLinenIsFor()] : []),
   ...(crewsOf("wood").length ? [howTheWoodsAreCut()] : []),
-  ...(crewsOf("wood").some((crew) => shopSkill(crew, "wood") !== "best") ? [whetherNewWoodsAreGrown()] : []),
+  ...(crewsOf("wood").length ? [aboutNewWoods()] : []),
   ...(crewsOf("statues").length ? [whatToCarveNext()] : []),
   ...(crewsOf("crafts").length ? [whatCopperIsFor()] : []),
   ...((state.acacia || furnacesBurnIt()) && ["refine", "smithy", "crafts"].flatMap(crewsOf).length
@@ -299,15 +303,24 @@ const whoTheLinenIsFor = () =>
   carvedChoice(LINEN_SHOP.whoFor, WHO_IT_IS_FOR, LINEN_SHOP.goes, linenGoesTo, sendLinenTo);
 const howTheWoodsAreCut = () =>
   carvedChoice(ACACIA_SHOP.how, HOW, ACACIA_SHOP.ways, howWoodsAreCut, cutTheWoods);
-// The guild does it anyway, so this is only asked about other people.
-const whetherNewWoodsAreGrown = () =>
-  carvedChoice(
-    ACACIA_SHOP.newWoods,
-    ["no", "yes"],
-    ACACIA_SHOP.grow,
-    () => (newWoodsWanted() ? "yes" : "no"),
-    (answer) => growNewWoods(answer === "yes"),
-  );
+// The guild plants them anyway, so the question is only for other people.
+function aboutNewWoods() {
+  const others = crewsOf("wood").some((crew) => shopSkill(crew, "wood") !== "best");
+  const box = others
+    ? carvedChoice(
+        ACACIA_SHOP.newWoods,
+        ["no", "yes"],
+        ACACIA_SHOP.grow,
+        () => (newWoodsWanted() ? "yes" : "no"),
+        (answer) => growNewWoods(answer === "yes"),
+      )
+    : make("div", "wall-choice");
+  if (!others) {
+    box.append(make("p", "", ACACIA_SHOP.newWoodsHere));
+  }
+  box.append(...newWoodLines());
+  return box;
+}
 const whatTheFurnacesBurn = () =>
   carvedChoice(
     ACACIA_SHOP.furnaces,

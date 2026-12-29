@@ -9,6 +9,7 @@ import { TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { groundHeight } from "./ground.js";
 import { workSpot } from "../map/geography.js";
+import { MINE_HILLS } from "../map/desert-spots.js";
 import { scatter } from "../map/scatter.js";
 import { state } from "../rules/state.js";
 import { monthNow } from "../rules/time.js";
@@ -16,22 +17,11 @@ import { monthNow } from "../rules/time.js";
 const ovenSmoke = [];
 let copperMine;
 
-// Red cliffs on both sides of the dry valley that the gold road comes down, worn into steps by the wind.
-// Each: along, away, how wide and how high.
-const GOLD_HILLS = [
-  [-7, 0.2, 2, 2.1],
-  [-5.6, -2.4, 1.4, 1.4],
-  [-6.6, -4.6, 1.5, 1.1],
-  [6, -1.6, 1.9, 2.3],
-  [7.9, 0.8, 1.7, 1.5],
-  [5, -4.2, 1.2, 1.3],
-  [6.4, -6.4, 1.3, 0.8],
-  [-7.6, 2.8, 1.1, 0.8],
-];
+// The red cliffs beside the mines, worn into steps by the wind.
 const HILL_COLOURS = ["#a8583a", "#bb6d48", "#c98258"];
 const GREEN_HILLS = ["#a4694a", "#6f8f6a", "#b98258"]; // streaked with copper
 function goldHills(spot, colours = HILL_COLOURS) {
-  return GOLD_HILLS.flatMap(([along, away, width, height], i) => {
+  return MINE_HILLS.flatMap(([along, away, width, height], i) => {
     const foot = groundHeight(spot.x + along, spot.z + away) - 0.1;
     return [0, 1, 2].map((step) => {
       const across = width * (1 - step * 0.24) * (0.92 + unevenness(i, step) * 0.16);

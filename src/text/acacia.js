@@ -50,6 +50,8 @@ export const ACACIA_SHOP = {
     plant: ["Only plant", "No wood now. A grove that can be cut in six years"],
   },
   newWoods: "Should they plant new woods as well?",
+  newWoodsHere: "New woods",
+  noTime: "No wood this season, because the young trees take up all of their time",
   grow: {
     no: ["No, only work the woods we have", "They have all of their time for it"],
     yes: ["Yes, in the dry valleys", "They bring in half as much wood. The trees can be cut in six years"],

@@ -745,6 +745,14 @@
   font-size: 16px;
   font-weight: 700;
 }
+.wall-choice > small {
+  flex-basis: 100%;
+  margin: 0 2px;
+  font-size: 14px;
+}
+.wall-choice > .gain {
+  color: #44601c;
+}
 .overstone .wall-choice button {
   flex: 1 1 150px;
 }
