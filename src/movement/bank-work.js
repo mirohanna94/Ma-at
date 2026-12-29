@@ -14,7 +14,7 @@ import {
 } from "../map/geography.js";
 import { lotsOf } from "../map/growing-cities.js";
 import { freeLand, THEBAN_TEMPLE } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { isDry } from "../map/waters.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
@@ -46,7 +46,10 @@ function groundIsOpen({ x, z, side }) {
       (house) => Math.abs(house.x - x) > HALF_WIDTH + LOT || Math.abs(house.z - z) > HALF_DEPTH + LOT,
     ) &&
     cityModels.every(
-      (model) => Math.abs(model.x - x) > CITY_WALLS || Math.sign(model.z - riverZ(model.x)) !== side,
+      (model) =>
+        Math.abs(model.x - x) > CITY_WALLS ||
+        standsOnIsland(model.x, model.z) ||
+        Math.sign(model.z - riverZ(model.x)) !== side,
     ) &&
     Object.values(WORK_SPOTS).every(
       ([spotX, away]) =>

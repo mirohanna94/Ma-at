@@ -232,7 +232,7 @@ function toTheBank(x, z) {
   if (Math.abs(d) > bank - ROW * 2) {
     return river + side * (bank - STEEP);
   }
-  const shore = islandShore(x, side) - 0.201;
+  const shore = islandShore(x, side) - 0.28;
   const out = Math.abs(d) - shore;
   if (shore < 0.3 || out < 0 || out > ROW * 2) {
     return z;

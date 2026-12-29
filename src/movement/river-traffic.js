@@ -79,7 +79,7 @@ export function berth(
 // People who are rowed across the river land between the boats that are tied up, not on top of them, and keep outside them
 // when they go along the bank. `heading` is where they're going, 0 straight across. Gives back { x, d }.
 const landings = new Map();
-const OUTSIDE = 1.45;
+const OUTSIDE = 0.65; // from the bank
 export function landBetween(name, x, d, heading, seconds) {
   const old = landings.get(name);
   const known = old && old.seen >= frame - 1;
@@ -89,7 +89,7 @@ export function landBetween(name, x, d, heading, seconds) {
   const goesAlong = along > 0.6;
   // Boats lie at the bank, so in the middle of the river there's nothing to go around.
   const wanted = goesAlong ? 0 : (free - x) * clamp((Math.abs(d) - 0.1) / 0.4, 0, 1);
-  const wantedOut = goesAlong && free !== x ? Math.max(0, Math.abs(d) - OUTSIDE) : 0;
+  const wantedOut = goesAlong && free !== x ? Math.max(0, Math.abs(d) - riverHalfWidth(x) + OUTSIDE) : 0;
   const ease = (from, to) => (known ? from + clamp(to - from, -seconds * 3, seconds * 3) : to);
   const aside = ease(old?.aside, wanted);
   const out = ease(old?.out, wantedOut);

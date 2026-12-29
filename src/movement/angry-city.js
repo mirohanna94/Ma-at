@@ -40,7 +40,11 @@ const isDry = (x, z) => outOnRiver(x, z) < 0.05 && standingHeight(x, z) > waterT
 // Some cities have fields, or a side channel, right up to the gate. There only the paved way to the water is left.
 const onlyThePavedWay = (index) => {
   const { x, z } = cityModels[index];
-  return z < riverZ(x) && (!state.season || (!state.cities[index].at && RIVERSIDE_CITIES.includes(index)));
+  return (
+    z < riverZ(x) &&
+    !standsOnIsland(x, z) &&
+    (!state.season || (!state.cities[index].at && RIVERSIDE_CITIES.includes(index)))
+  );
 };
 
 // Nobody sits or stands in a statue, or in the new wall.

@@ -39,7 +39,7 @@ const results = await Promise.all(
   [0, 1, 2].map(async (season) => {
     const tab = await browser.newPage({ viewport: { width: 400, height: 300 } });
     tab.on("pageerror", (error) => console.log("Page error:", error.message));
-    await tab.goto("file://" + file);
+    await tab.goto("file://" + file, { timeout: 180000 });
     await tab.waitForFunction(() => window.riverCheck);
     await tab.evaluate((which) => window.riverCheck.begin(which, true), season);
     return tab.evaluate((long) => window.riverCheck.run(long, 0.05), seconds);

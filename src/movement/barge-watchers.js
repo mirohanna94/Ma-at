@@ -1,6 +1,7 @@
 // Who comes to see the royal barge: children and townspeople walk out onto the dock of their city as it passes,
 // farmers from the fields nearby join them, and everybody goes home afterwards.
 import { cityModels, DOCK_TOP } from "../art/city-models.js";
+import { cityCovers } from "../art/great-city.js";
 import { stamp } from "../art/shapes.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { fromRiver, PALACE_QUAY_X, riverZ } from "../map/geography.js";
@@ -142,7 +143,8 @@ function animateVisitor(key, seconds, time, { path, coming, child, number, indoo
   const speed = child ? CHILD_SPEED : TOWN_SPEED * (0.92 + (number % 4) * 0.05);
   person.walked = clamp(person.walked + (coming ? 1 : -1) * speed * seconds, 0, length);
   const atHome = person.walked === 0;
-  if (atHome && indoors) {
+  // Where the city has grown over the place where the children play, they come out of its houses.
+  if (atHome && (indoors || cityCovers(...path[0], 0.02))) {
     return;
   }
   const there = person.walked === length;
@@ -175,7 +177,7 @@ function animateVisitor(key, seconds, time, { path, coming, child, number, indoo
     }
     pose = walkPose(time * (child ? 12 : 9) + number, 1, undefined, time * 3 + number, true);
   }
-  const deck = Math.abs(z - deckFrom.middle) < deckFrom.away && Math.abs(x - deckFrom.x) < 0.7;
+  const deck = deckFrom.side * (z - deckFrom.middle) < deckFrom.away && Math.abs(x - deckFrom.x) < 0.7;
   person.height = lerp(person.height, deck ? deckTop : GROUND, 1 - Math.exp(-seconds * 14));
   person.turn = turnBetween(person.turn, facing, 1 - Math.exp(-seconds * 12));
   stamp.position.set(x, person.height + hop, z);
@@ -197,7 +199,7 @@ export function animateDockCrowds(seconds, time) {
     const visiting = state.port === index && !state.portOld && !barge.moving;
     const notices = (late) =>
       welcomes(city) && (visiting || noticesBarge(barge, dock.x, dock.middle, DOCK_NOTICE - late));
-    const deckFrom = { x: dock.x, middle: dock.middle, away: dock.wall + 0.15 };
+    const deckFrom = { x: dock.x, middle: dock.middle, side: dock.side, away: dock.wall + 0.15 };
     const beside = dock.x - 2.2;
     const front = dock.cityZ - dock.side * 1.45;
     for (let member = 0; member < CHILDREN; member++) {

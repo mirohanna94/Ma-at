@@ -11,7 +11,8 @@ import { barge } from "../../src/movement/boats.js";
 import { berthOf, longestWait, outOfLane } from "../../src/movement/river-traffic.js";
 import { view, viewGoal } from "../../src/movement/camera.js";
 import { riverZ } from "../../src/map/geography.js";
-import { fieldEdge } from "../../src/map/river-shape.js";
+import { fromBoulders, onIsland } from "../../src/map/island.js";
+import { fieldEdge, outOnRiver } from "../../src/map/river-shape.js";
 import { newGame } from "../../src/rules/new-game.js";
 import { beginTowns } from "../../src/rules/towns.js";
 import { state } from "../../src/rules/state.js";
@@ -169,6 +170,25 @@ function compare(before, now, seconds) {
     return old && [(thing.x - old.x) / seconds, (thing.z - old.z) / seconds];
   };
   const boats = now.boats.map((boat) => ({ ...shorter(boat), v: speed(before.boats, boat, 0.8) }));
+  const alone = ({ x, z }) => now.boats.every((boat) => Math.hypot(boat.x - x, boat.z - z) > 1.6);
+  for (const person of now.people) {
+    const { x, z } = person;
+    if (x > 68 && outOnRiver(x, z) > 0.15 && alone(person)) {
+      whoIsWet.set(person.who, (whoIsWet.get(person.who) ?? 0) + seconds);
+      found.push({ kind: "person on the water", x, z: z - riverZ(x), deep: outOnRiver(x, z), size: [] });
+    }
+  }
+  for (const { name, x, z, a, b } of boats) {
+    // Bow, stern and both sides against the island and the boulders.
+    for (const [dx, dz] of [a, b, a.map((far) => -far), b.map((far) => -far)]) {
+      const [atX, d] = [x + dx, z + dz - riverZ(x + dx)];
+      const deep = Math.max(onIsland(atX, d), -fromBoulders(atX, d));
+      if (deep > 0.05) {
+        found.push({ kind: `${name} + the island`, x: atX, z: d, deep, size: [] });
+        break;
+      }
+    }
+  }
   for (let i = 0; i < boats.length; i++) {
     for (let j = i + 1; j < boats.length; j++) {
       const [one, other] = [boats[i], boats[j]];

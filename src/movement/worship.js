@@ -9,7 +9,7 @@ import { faith, kindness, templePriest } from "../gods/faith.js";
 import { march, marching } from "../invasion/enemies.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { riverHalfWidth } from "../map/river-shape.js";
+import { quayEdge } from "../map/river-shape.js";
 import { prayingSpot } from "../map/praying-spots.js";
 import { refusesToWork } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
@@ -216,7 +216,7 @@ function askTheRiver(index, number, time) {
   }
   for (let i = 0; i < 8; i++) {
     const px = x + (i < 4 ? -1 : 1) * (0.95 + (i % 4) * 0.42) + (unevenness(number, i) - 0.5) * 0.12;
-    const away = riverHalfWidth(px) + 0.3 + (i % 3) * 0.16;
+    const away = quayEdge(px, side) + 0.3 + (i % 3) * 0.16;
     const pz = riverZ(px) + side * away;
     if (bankWorkStandsOn(px, side) || standingHeight(px, pz) < waterTop() + 0.03) {
       continue;

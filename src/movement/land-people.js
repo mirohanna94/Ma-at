@@ -8,7 +8,7 @@ import { drawScene, drawSmall, stepSize } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
 import { riverZ, WIDER } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { greatFieldAt, workInField } from "./great-fields.js";
 import { hatesKing } from "../rules/cities.js";
@@ -150,7 +150,10 @@ export function animateTownsfolk(time) {
       return;
     }
     // On the west bank the gate opens on the fields, which are under water in the flood, or on a side channel.
-    const wet = z < riverZ(x) && (!state.season || (!city.at && RIVERSIDE_CITIES.includes(index)));
+    const wet =
+      z < riverZ(x) &&
+      !standsOnIsland(x, z) &&
+      (!state.season || (!city.at && RIVERSIDE_CITIES.includes(index)));
     const doorstep = wet ? 1.62 : 2.6;
     // Nobody walks over the feet of a golden god, or through what the city has put up beside its gate.
     const { works } = cities[index];
