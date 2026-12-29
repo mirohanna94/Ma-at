@@ -39,7 +39,7 @@ export const gods = GODS.map((name, index) => ({
   id: "god-" + CITIES[index].id,
   group: "gods",
   name: `${name} of ${CITIES[index].n}`,
-  note: "The broken ones aren’t in the game yet. An angry crowd or an enemy can cause any of them.",
+  note: "“Battered” is new. The game still has the older one, which looks darker.",
   forms: [
     ["Whole", ""],
     ["Battered", "battered"],
@@ -54,7 +54,7 @@ const wears = (id, name, modelAt, more = [], camera = {}) => ({
   id: "worn-" + id,
   group: "wear",
   name,
-  note: NOT_YET,
+  note: id === "osiris" ? "What raiders leave of him is new, and not in the game yet." : undefined,
   forms: [...WEAR.map((form, stage) => [form, () => modelAt(stage)]), ...more].map(([form, model]) => ({
     name: form,
     model,
@@ -269,7 +269,7 @@ const raids = CITIES.map((city, index) => {
     id: "raid-" + city.id,
     group: "raids",
     name: `The raid on ${city.n}`,
-    note: `${NOT_YET} ${ENDS[end]}`,
+    note: `Not in the game yet, which has an older raid. ${ENDS[end]}`,
     forms: [
       moving({
         name: "From start to finish",
