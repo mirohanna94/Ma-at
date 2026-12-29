@@ -7,6 +7,7 @@ import { riverZ } from "../map/geography.js";
 import { fieldEdge } from "../map/river-shape.js";
 import { state } from "../rules/state.js";
 import { barge } from "./boats.js";
+import { townLook } from "./looks.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawWalking, goBetween, landShows, peopleShow, waterTop } from "./river-people.js";
 
@@ -58,7 +59,10 @@ function crowd(x, side, number, time, boatX) {
     const near = Math.abs(place - boatX) < 2.6;
     const turn = Math.atan2(clamp(boatX - place, -3, 3), -side * 1.6);
     const child = i % 4 === 1;
-    drawAtWork(place, z, turn, near ? "waveBoth" : "watch", number + 4 + i, time * 3 + i * 2, { child });
+    drawAtWork(place, z, turn, near ? "waveBoth" : "watch", number + 4 + i, time * 3 + i * 2, {
+      child,
+      look: townLook(number + i),
+    });
   }
   // Somebody late runs along the bank to keep up.
   const runner = clamp(boatX, x - 4.4, x + 4.4);

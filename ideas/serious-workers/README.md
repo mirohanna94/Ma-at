@@ -15,8 +15,103 @@ The people on the map were toys with big heads. This makes them look like the wo
 - Farmers sit on the bank during the flood. Soldiers stand at attention and drill together, with cowhide shields.
 - An angry crowd shakes its fists.
 
-The poses come from the masons, carpenters, rope and vineyard scenes in [tomb paintings](../tomb-paintings/).
-All of it is made from simple shapes in code, with no AI art.
+## As real as the soldiers (built, waits for a verdict, not in the live game)
 
-Code: `src/art/people-models.js` (body parts and tools), `src/movement/poses.js` (how each job moves),
-`src/movement/skeleton.js` (joins a pose into a person), `src/movement/people.js` (who stands where).
+![Before and after](like-the-soldiers.jpg)
+
+**Asked for:** the soldiers of the [raid on Thebes](../raid-on-thebes/) wear the workers' clothes and colours but have
+real bodies and move like real people. Yousef agreed that the workers come up to the soldiers, not the other way round.
+
+- Everybody on the map has the soldiers' body, with a face, muscles and hands. Children have a child's body.
+- Hands close around what they hold, and are open when they wave, knead or carry.
+- Walking, running, standing and hanging arms are recordings of real people. Work follows the hands: the back, shoulders,
+  elbows and knees go where the tool takes them.
+- Nothing hangs from a limp arm (asked for by Yousef, 2026-12-29). Shields have a handle and are held up in front of the
+  chest with a bent elbow, spears and small tools are carried in a firm fist, and a stone is steadied with both hands.
+- No two strokes of a hoe, maul or axe are the same. After nine strokes people rest on the tool, and wipe their brow,
+  look around or stretch.
+- Workers stand on top of the sand where it rises. Their feet used to sink into it at the quarry and the ovens.
+- Clothes, hair and colours are the ones they had.
+
+**Speed**, on a phone-sized screen with every workplace full: about 1.45 million triangles a frame instead of 2.3 to 2.9
+million, because people outside the view are no longer drawn, and people further away are simpler. Working out the
+movement takes a little less time than before when close, and about a millisecond more from high up (with the processor
+slowed four times). Never tried on a real phone. The page grows from 6.7 to 7.6 MB.
+
+**Findings:**
+
+- The recordings never straighten the knee, not even when somebody stands still. `make-people/moves.py` takes that out.
+  The soldiers of the raid still have it.
+- The library has no digging or hammering, so those come from the poses. The website of the recordings
+  (mocap.cs.cmu.edu) could not be reached.
+- The people of Thebes, in the city's own menu (`src/cities/person.js`), still have the older figures.
+
+**Where it comes from:** bodies from MakeHuman (CC0), through the Python package `anny`. "The data used in this project was
+obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." No AI art.
+`make-people/` makes the files in `src/assets/people/`: `body.py` (once for `man`, once for `child`), then `pack.py`, and
+`moves.py` for the movement. Each says how to run it.
+
+## Work that leaves its mark (built, waits for a verdict, not in the live game)
+
+**Asked for:** when they cut the wheat with the sickle it should really be cut, a living world, and the same for the other
+jobs.
+
+- **Great fields:** people go from plant to plant. The wheat tips over after a few strokes, is gathered up and leaves stubble
+  and here and there a sheaf. A quarter falls each month. After the flood they hoe one spot after another, and sprouts come up
+  behind them. Where nobody works, wheat stays standing and nothing is sown.
+- **Clearing up:** a gleaner carries the sheaves to a stack beside the field, a child follows and picks up what was dropped,
+  goats eat the stubble, and a child at the woods gathers the chips. (Asked for: "should someone clean up the left over stubble".)
+- **Woods:** a tree comes down each month and leaves a stump, and chips pile up under the next one.
+- **Papyrus, flax and canal reeds** tip over one clump at a time.
+- **Quarry and masons:** the block gets smaller, slides away, and a rough one takes its place.
+- **Stonecutters' yards:** a rough block comes in on a sledge, nine lumps are knocked off it one by one, a child carries them
+  to a heap, and the smooth block goes across to the stack.
+- **Potters:** clay grows into a pot on the wheel, a child sets it out to dry, and it goes from dark to pale. The kiln is
+  filled, lit and emptied, and somebody buys the red pots and packs them on a donkey.
+- **Boats:** a hull is made of 48 pieces, and each is carried over from the pile, held in place and hammered in: the keel, the
+  sides row by row, the beams, then mast, sail and oar. The sides come before the beams, in short planks "like bricks", as
+  Herodotus describes it (book 2, chapter 96). When the flood comes, six people push last year's boat to the water on rollers.
+  The feluccas and the pharaoh's cedar boats at Memphis are built the same way, in one season.
+- **Every stroke:** earth, chips, straw, water or sparks fly up where the tool lands.
+
+None of this changes the numbers of the game.
+
+Yousef then asked whether the other jobs go this deep (2026-12-29). Going through all of them gave three groups:
+
+- **The whole story:** wheat, woods, canals, the quarry's great stone, vines, papyrus, linen, bricks, the old temple being
+  pulled down, and now the stonecutters, the potters and the boats.
+- **Half a story:** the mine, copper, the bakery, building sites, statue carvers and metal shops.
+- **Mostly just moving:** wall painters, physicians, the keepers of the dead and parts of the training ground.
+
+## Women
+
+Until 2026-12-29 every grown person on the map was a man. `make-people/` now makes a woman's body too, in the same way.
+They stand 7% shorter than the men. Hair and clothes are separate shapes for men, women and children, and
+`src/movement/looks.js` decides who wears what ([different looking people](../praying-people/README.md#different-looking-people)).
+
+## Code
+
+The poses come from the masons, carpenters, rope and vineyard scenes in [tomb paintings](../tomb-paintings/).
+The tools are simple shapes made in code.
+
+- `src/art/people-bodies.js`: the bodies, and how the graphics card bends them
+- `src/art/people-models.js`: tools, loads, and the plain figures seen from high up
+- `src/movement/poses.js`: how each job moves
+- `src/movement/recordings.js`, `body-poses.js` and `bones.js`: turn a pose and the recordings into bones
+- `src/movement/looks.js`: skin, hair, build and clothes of everybody
+- `src/movement/skeleton.js`: draws a person from a pose
+- `src/movement/people.js`: who stands where
+- `src/movement/great-fields.js`: which plant each person works at, and the stubble, sheaves and furrows
+- `src/movement/clearing-up.js`: the gleaners and the goats
+- `src/movement/stone-and-clay.js` and `yard-months.js`: the stonecutters and the potter, and what happens when
+- `src/movement/shipwrights.js` and `src/art/hull-parts.js`: building and launching a boat, and where each piece goes
+- `src/movement/strokes.js`: when a tool lands, what flies up, and how a cut plant falls
+
+## Judging movement
+
+Still pictures hide jumps. In the first version a hand could turn right round between two pictures in the middle of a stroke,
+and an elbow could swing to the other side of the body. `tests/smooth-movement.test.js` now plays every job at 60 pictures a
+second and fails if a hand, elbow or any other joint jumps. Three things caused it: working out the grip again and again until
+the arm fidgeted, an elbow pointing exactly along the way the arm reached, and a hand going too close to its own shoulder.
+
+People also walk through walls in the cities. That waits until the cities themselves have stopped changing.
