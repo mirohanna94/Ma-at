@@ -431,7 +431,7 @@ const BORROWED = [
 ];
 
 const CROPS = new Set(["wheatGreen", "wheatRipe", "stubble", "sheaf"]);
-const ON_THE_MOVE = new Set(["cow", "goat", "donkey", "plough"]);
+const GOES_ROUND = /^(cow|goat|donkey|plough)/;
 
 const pools = {};
 const place = new Object3D();
@@ -539,7 +539,7 @@ export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) 
   if (CROPS.has(name) && inRubble(spot.x, spot.z)) {
     return;
   }
-  if (ON_THE_MOVE.has(name)) {
+  if (GOES_ROUND.test(name)) {
     goRoundRubble(spot, turn + Math.PI / 2);
   }
   put(name, spot, turn, size, tilt, lean);
