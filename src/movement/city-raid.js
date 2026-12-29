@@ -3,7 +3,7 @@
 // him over. None of them has ever cut stone, so they hit whatever they can reach. raid-clock.js says when.
 import { cityModels } from "../art/city-models.js";
 import { grownCities } from "../art/great-city.js";
-import { osirisLandsAfter, pullOsiris } from "../art/osiris-statue.js";
+import { osirisFall, pullOsiris } from "../art/osiris-statue.js";
 import { putThing } from "../art/river-life-models.js";
 import { showState } from "../art/show-state.js";
 import { clamp, lerp } from "../lib/maths.js";
@@ -76,13 +76,15 @@ const NECK = 1.93; // above his feet
 const ROPES = [-0.55, 0, 0.55];
 const MEN_ON_A_ROPE = 4;
 // Three lines of men beside him, on the dry ground along the bank. The ropes hang from his neck to their hands, and he
-// comes down on his side towards them.
+// comes down on his side towards them. They let go in time.
 function pullOsirisDown(age, time, seconds) {
   const { x, z } = OSIRIS_SPOT;
   const [tight, down] = OSIRIS;
   const share = clamp((age - tight) / (down - tight), 0, 1);
   const { seed, worn } = howOsirisFell();
-  const goes = down - osirisLandsAfter(seed, worn);
+  const { lands, outline } = osirisFall(seed, worn);
+  const goes = down - lands;
+  const letGo = goes + 0.35;
   // He rocks a little further each time, and then he goes.
   const rock = Math.max(0, Math.sin(share * 19)) * 0.13 * share * clamp((goes - age) * 3, 0, 1);
   const neck = pullOsiris({ rock, since: age - goes, seconds, seed, worn, high: NECK });
@@ -99,14 +101,17 @@ function pullOsirisDown(age, time, seconds) {
       if (arriving < 0 || runs([from, [x - 1.5, z - 2.4], at], arriving, number, "axe")) {
         continue;
       }
-      if (age < down) {
+      if (age < letGo) {
         const pose = walkPose(pulled * 9 + i + Math.sin(time * 5) * 0.3, 0.9, "haul");
         drawRunner(...at, -Math.PI / 2, pose, number);
       } else {
-        // Then they go at the pieces.
+        // They let go, run out from under him to both sides, and then go at the pieces from there.
         const side = (line + i) % 2 ? 1 : -1;
-        const place = [x - 0.85 - ((i * 3 + line) / 11) * 1.9, z + side * (0.62 + line * 0.08)];
-        const since = (age - down - 0.35) * RUNNING;
+        const place = [
+          x + outline.x + ((i * 3 + line) / 11 - 0.5) * outline.long * 1.7,
+          z + outline.z + side * (Math.min(outline.wide, 1.05) + 0.12 + line * 0.1),
+        ];
+        const since = (age - letGo) * RUNNING;
         const leaves = age - RAID_LASTS - 0.5 - unevenness(number, 3) * 1.5;
         if (leaves > 0) {
           runs(
@@ -122,7 +127,7 @@ function pullOsirisDown(age, time, seconds) {
         }
       }
     }
-    if (age > tight - 0.4 && age < down) {
+    if (age > tight - 0.4 && age < letGo) {
       const handY = standingHeight(handX, z + across) + 0.36;
       const [dx, dy, dz] = [handX - neckX, handY - neckY, across];
       const flat = Math.hypot(dx, dz);
