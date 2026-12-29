@@ -1,0 +1,154 @@
+// Guilds. A city's children can be taught a trade, and then its people are the best in Egypt at it, for as long as the
+// pharaoh keeps them supplied. This file knows which guilds there are and what they can do. It imports as little as it can,
+// because the crews and the workshops ask it who is skilled. guilds-season.js is what happens as a season ends.
+//
+// A guild's people are a crew (src/rules/city-crews.js) with the guild's number on it, so how many are left is `crew.men`.
+import { TRADE_IDS, TRADES, FIRST_GUILDS } from "./trades.js";
+import { state } from "../rules/state.js";
+import { CITIES } from "../text/cities.js";
+
+export const SEASONS_TO_LEARN = 6;
+export const FULL_GUILD = 200;
+export const MOST_IN_A_CITY = 2; // and only in the biggest cities
+const WORKS = { thriving: 1, struggling: 0.6, fading: 0.4 }; // how well, by how it is supplied
+
+// `how` is learning, thriving, struggling or fading.
+const look = () => state.guilds?.list || [];
+export const allGuilds = look;
+export const guildsAreOpen = () => !!state.guilds;
+export const guildById = (id) => look().find((guild) => guild.id === id);
+export const guildOf = (crew) => (crew.guild ? guildById(crew.guild) : undefined);
+export const guildsIn = (city) => look().filter((guild) => guild.city === city);
+export const guildsOf = (trade) => look().filter((guild) => guild.trade === trade);
+export const learningNow = () => look().filter((guild) => guild.how === "learning");
+export const grownIn = (city) => guildsIn(city).filter((guild) => guild.how !== "learning");
+export const crewOfGuild = (guild) => (state.cityCrews || []).find((crew) => crew.guild === guild.id);
+export const peopleIn = (guild) => crewOfGuild(guild)?.men ?? 0;
+
+// Missing in games saved before there were guilds. setUpGuilds in guilds-start.js fills it.
+export function guildStore() {
+  return (state.guilds ??= { id: 0, list: [], gone: {}, scrolls: {}, honey: 0, herbs: 0, myrrh: 0 });
+}
+
+const NAMES = [
+  "Hori",
+  "Nebamun",
+  "Khay",
+  "Ipuy",
+  "Sennedjem",
+  "Amennakht",
+  "Paser",
+  "Huy",
+  "Djehuty",
+  "Meryre",
+];
+export const masterFor = (id, age = 52) => ({ n: NAMES[id % NAMES.length], age });
+
+export function addGuild(city, trade, more = {}) {
+  const store = guildStore();
+  const guild = {
+    id: ++store.id,
+    city,
+    trade,
+    how: "thriving",
+    since: state.turn,
+    most: FULL_GUILD, // how many it can grow back to
+    master: masterFor(store.id + city, 40 + ((store.id * 7) % 18)),
+    ...more,
+  };
+  store.list.push(guild);
+  return guild;
+}
+
+// The part of a guild's skill that is at work now. Its people do nothing for you at home if they've been sent elsewhere.
+export function strengthOf(guild) {
+  const crew = crewOfGuild(guild);
+  const { best } = TRADES[guild.trade];
+  const city = state.cities[guild.city];
+  if (!crew || city.dead || city.held || (crew.place && !best.includes(crew.place))) {
+    return 0;
+  }
+  const soft = guild.soft === undefined ? 1 : 0.6 + 0.4 * guild.soft;
+  return WORKS[guild.how] * (crew.men / FULL_GUILD) * soft;
+}
+
+// All of Egypt's guilds of one trade together, where 1 is one full guild that wants for nothing.
+export const guildPower = (trade) =>
+  Math.min(
+    1.5,
+    guildsOf(trade)
+      .filter((guild) => guild.how !== "learning")
+      .reduce((sum, guild) => sum + strengthOf(guild), 0),
+  );
+
+// How good a guild's people are at a place, or null if they weren't taught it.
+export function guildSkill(crew, place) {
+  const guild = guildOf(crew);
+  return guild && TRADES[guild.trade].best.includes(place)
+    ? guild.how === "thriving"
+      ? "best"
+      : "good"
+    : null;
+}
+
+// How many people a crew grows back to. A guild that isn't thriving doesn't grow, and a fading one gets smaller.
+export function growsBackTo(crew) {
+  const guild = guildOf(crew);
+  return !guild ? FULL_GUILD : guild.how === "thriving" ? guild.most : crew.men;
+}
+
+// What the guilds will take of one thing at the new year, so that nobody gives it away or sells it before then.
+export const guildsNeed = (thing) =>
+  look()
+    .filter((guild) => guild.how !== "learning" && !guild.closed)
+    .reduce((sum, guild) => sum + (TRADES[guild.trade].yearly[thing] || 0), 0);
+
+// Turns a crew into the people of a guild. If they were another guild's, that one is gone.
+export function makeGuildOf(crew, trade) {
+  const store = guildStore();
+  store.list = store.list.filter((guild) => guild.id !== crew.guild);
+  const guild = addGuild(crew.city, trade, { fed: state.turn });
+  crew.guild = guild.id;
+  return guild;
+}
+
+// Sets up the guilds that a new game begins with. In a game that was saved before there were any, people who have long been
+// at one trade are a guild too, so that nothing the pharaoh relies on is gone.
+export function setUpGuilds() {
+  const store = guildStore();
+  const crews = state.cityCrews;
+  const cityOf = (id) => CITIES.findIndex((city) => city.id === id);
+  const standing = (city) => !state.cities[city].dead;
+  for (const crew of crews) {
+    const trades = LONG_AT[CITIES[crew.city].id];
+    const known = trades[crew.nth % trades.length];
+    const works = TRADE_IDS.find(
+      (trade) =>
+        TRADES[trade].best.includes(crew.place) && (known === trade || (crew.metal?.[crew.place] || 0) >= 9),
+    );
+    if (works && state.turn > 0 && guildsIn(crew.city).length < MOST_IN_A_CITY) {
+      makeGuildOf(crew, works);
+    }
+  }
+  for (const id in FIRST_GUILDS) {
+    const city = cityOf(id);
+    const crew = crews.find((one) => one.city === city && !one.guild);
+    if (standing(city) && !guildsOf(FIRST_GUILDS[id]).length && crew) {
+      makeGuildOf(crew, FIRST_GUILDS[id]);
+    }
+  }
+  return store;
+}
+
+// What each city was known for before there were guilds, for games that were saved then.
+const LONG_AT = {
+  bub: ["winemakers"],
+  mem: ["builders", "smiths"],
+  her: ["canalmen"],
+  hrm: ["papyrusmakers"],
+  wst: ["artists", "soldiers"],
+  sai: ["weavers"],
+  abd: ["artists"],
+  edf: ["smiths"],
+  ele: ["builders"],
+};

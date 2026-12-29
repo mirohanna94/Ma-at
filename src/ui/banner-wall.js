@@ -3,6 +3,7 @@
 // has a place for each job. A banner can be dragged, or tapped and then the place tapped.
 import { byId, make } from "../lib/dom.js";
 import {
+  bannerSize,
   cityCrews,
   citiesSendingTribute,
   cityName,
@@ -105,7 +106,7 @@ export function showWall(carved) {
 }
 
 function banner(crew, carved, index) {
-  const { n, best } = tradeOf(crew);
+  const { n } = tradeOf(crew);
   const button = make("button", "banner stays");
   button.type = "button";
   button.dataset.crew = crew.id;
@@ -120,7 +121,9 @@ function banner(crew, carved, index) {
   if (twins.some((other) => tradeOf(other).n !== n)) {
     button.append(make("em", "", n));
   }
-  button.title = best ? tradeOf(crew).note : "";
+  button.title = tradeOf(crew).note;
+  // The fewer they are, the smaller their banner.
+  button.style.setProperty("--people", bannerSize(crew));
   return button;
 }
 
@@ -275,6 +278,8 @@ function whatHeSays(crew, place, index) {
     ? FOREMAN_SAYS.home
     : crew.love < 30
       ? FOREMAN_SAYS.unhappy
+      : crew.guild && skill !== "best"
+        ? fill(FOREMAN_SAYS.proud[index % 2], { trade: n })
       : skill === "other"
         ? fill(FOREMAN_SAYS.other[place], { trade: n })
         : FOREMAN_SAYS[skill][index % 2];

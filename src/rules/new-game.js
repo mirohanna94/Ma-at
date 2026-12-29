@@ -2,6 +2,7 @@
 import { citiesRemember } from "../events/city-stay.js";
 import { SITE_BY_ID, SITES } from "../map/sites.js";
 import { askWhatToBuild } from "./building.js";
+import { addWeapons } from "./metals.js";
 import { rollNature } from "./sliders.js";
 import { newDoctor } from "./doctor.js";
 import { resetFactions } from "./factions.js";
@@ -19,6 +20,7 @@ import { ROYAL_NAMES } from "../text/people.js";
 // younger he is, the smaller his children are and the longer he rules, so that he gets to know them before he dies.
 export const LAST_LESSON_AT = 17;
 export const YEARS_TO_WAIT = [4, 12];
+const FATHERS_WEAPONS = 2; // for as many hundreds of men, and not very sharp
 const FIRST_CHILD_AT = 16;
 const SEASONS_TO_LIVE = [21, 29]; // when he is crowned as early as he can be, and one fewer for each year after that
 
@@ -76,6 +78,7 @@ function setUpReign(saved, childhood) {
     state.at.middle = 4;
     state.at.thebes = 4;
     state.at.ovens = 1;
+    addWeapons(FATHERS_WEAPONS, 0.35);
     state.next = rollFlood();
     state.flood = "fair";
     citiesRemember(state.king);

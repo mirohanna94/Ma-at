@@ -3,6 +3,7 @@
 // of logs, and one tree on the map gives one of them. What happens as a season ends is in acacia-season.js.
 import { CITY_SPOTS } from "../map/geography.js";
 import { AT_THE_START, BANK_TREES, GROVE_TREES, WILD_TREES, WOOD_CITIES } from "../map/wood-spots.js";
+import { furnaceBurns } from "../guilds/benefits.js";
 import { FULL_CREW } from "./city-crews.js";
 import { loadsOnTheRiver } from "./metals.js";
 import { state } from "./state.js";
@@ -142,7 +143,7 @@ export function feedTheFurnaces(yes) {
   woods().burn = yes ? 1 : 0;
 }
 // How many crews there is enough wood for.
-export const furnacesFed = () => (furnacesBurnIt() ? Math.floor((state.acacia || 0) / BURNS) : 0);
+export const furnacesFed = () => (furnacesBurnIt() ? Math.floor((state.acacia || 0) / furnaceBurns(BURNS)) : 0);
 export function burnForOneCrew() {
-  state.acacia = Math.round((state.acacia - BURNS) * 10) / 10;
+  state.acacia = Math.round((state.acacia - furnaceBurns(BURNS)) * 10) / 10;
 }

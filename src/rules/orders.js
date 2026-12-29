@@ -14,6 +14,7 @@ import {
   harvestFromHome,
 } from "./city-crews.js";
 import { crewText } from "./crews.js";
+import { MORE_FIELDS, sownFirst } from "../guilds/farm-goods.js";
 import { landYield } from "./farmland.js";
 import { copperFound } from "./metals.js";
 import { mineCost } from "./mine.js";
@@ -32,7 +33,7 @@ import {
 import { ADVISER_LINES, CREWS_WENT_HOME, ESTIMATES, NO_BUILDERS } from "../text/orders.js";
 import { WORKPLACES } from "../text/places.js";
 
-export const CREW_PLACES = ["site", "quarry", "old", "canals", "vines", "barracks", "mine", "copper"];
+export const CREW_PLACES = ["site", "quarry", "old", "canals", "vines", "barracks", "border", "mine", "copper"];
 
 // What farmers do in the season when their fields are under water, in hundreds. The rest stay at home.
 const FLOOD_WORK = [
@@ -65,7 +66,8 @@ export function placeEveryone() {
   const at = Object.fromEntries(Object.keys(state.at).map((place) => [place, 0]));
   let hands = state.people + state.guests - farmersAway();
   const send = (place, wanted) => {
-    const going = Math.max(0, Math.min(hands, wanted, roomFor(place) - at[place]));
+    const room = roomFor(place) + (place === sownFirst() ? MORE_FIELDS : 0);
+    const going = Math.max(0, Math.min(hands, wanted, room - at[place]));
     at[place] += going;
     hands -= going;
   };
@@ -73,9 +75,16 @@ export function placeEveryone() {
     FLOOD_WORK.forEach(([place, wanted]) => send(place, wanted));
   } else {
     send("ovens", 1);
-    const fields = [...FIELDS].sort((one, other) => landYield(other) - landYield(one));
+    const fields = [...FIELDS].sort(
+      (one, other) => (other === sownFirst()) - (one === sownFirst()) || landYield(other) - landYield(one),
+    );
     for (const field of fields) {
-      send(field, state.season === 1 ? WORKPLACES[field].cap : Math.ceil(state.planted[field] || 0));
+      send(
+        field,
+        state.season === 1
+          ? WORKPLACES[field].cap + (field === sownFirst() ? MORE_FIELDS : 0)
+          : Math.ceil(state.planted[field] || 0),
+      );
     }
     send("canals", 2);
     send("barracks", 1);

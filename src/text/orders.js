@@ -6,6 +6,7 @@ export const CREW_WORK = {
   canals: "Mend the canals",
   vines: "Tend the vineyards",
   barracks: "Train soldiers",
+  border: "Guard the border",
   mine: "Dig for gold",
   copper: "Dig for copper",
 };

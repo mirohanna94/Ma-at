@@ -1,6 +1,7 @@
 // What the stones say about specialists: crews who refine gold, make weapons or papyrus, weave, cut acacia or carve stone in their own
 // city. They stay there until the pharaoh takes them out, so they are kept apart from the season's orders.
 import { byId, make } from "../lib/dom.js";
+import { furnaceBurns } from "../guilds/benefits.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
 import {
   copperFound,
@@ -293,7 +294,7 @@ function carvedChoice(question, choices, words, chosen, choose) {
     const button = make("button", "", name);
     button.type = "button";
     button.setAttribute("aria-pressed", String(choice === chosen()));
-    button.append(make("small", "", fill(about, { acacia: inBars("acacia", BURNS) })));
+    button.append(make("small", "", fill(about, { acacia: inBars("acacia", furnaceBurns(BURNS)) })));
     button.onclick = () => {
       choose(choice);
       sound.sfx("drop");

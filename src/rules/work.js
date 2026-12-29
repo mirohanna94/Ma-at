@@ -1,4 +1,5 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
+import { floodWithCanalMen } from "../guilds/benefits.js";
 import { clamp } from "../lib/maths.js";
 import {
   crewsAt,
@@ -27,6 +28,7 @@ export const CREW_GRAIN = {
   vines: 2,
   old: 3,
   barracks: 3,
+  border: 3,
   quarry: 4,
   site: 5,
   mine: 4,
@@ -183,12 +185,12 @@ export function grainEaten() {
 }
 
 export function floodYield() {
-  return {
+  return floodWithCanalMen({
     low: 0.5 + 0.3 * state.dyke,
     fair: 1,
     good: 1.24,
     over: 0.66 + 0.32 * state.dyke,
-  }[state.flood];
+  }[state.flood]);
 }
 
 // What each farming area will bring in.

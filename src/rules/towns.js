@@ -1,5 +1,6 @@
 // Towns that learn. Once every two years the pharaoh chooses what Memphis's children learn, and the town becomes known
 // for it. Only Memphis so far. Nothing here does anything in a game that didn't start with beginTowns().
+import { stoneSaved } from "../guilds/benefits.js";
 import { cityCrews, crewsOf, hasCrews } from "./city-crews.js";
 import { note, queueScene } from "./chronicle.js";
 import { peopleJoin } from "./deaths.js";
@@ -37,7 +38,7 @@ export const masonsAtHome = () =>
   !(state.away && state.away.levy && state.away.levy.place === "site");
 
 // Good masons waste less, so a building needs less stone while they are at it.
-export const stoneNeeded = () => (masonsAtHome() ? 0.65 : 1);
+export const stoneNeeded = () => (masonsAtHome() ? 0.65 : 1) * stoneSaved();
 export const stoneByBoat = () => 1 + 0.2 * townLevel("boats");
 export const deltaFarmers = () => (townLevel("farmers") ? 1.15 + 0.1 * townLevel("farmers") : 1);
 

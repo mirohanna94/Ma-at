@@ -21,6 +21,7 @@ const { inUnits } = await import("../src/text/amounts.js");
 const { passSeason } = await import("../src/rules/season.js");
 const { matterStore } = await import("../src/matters/tools.js");
 await import("../src/events/coming-back.js");
+const { makeGuildOf } = await import("../src/guilds/guilds.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 chance.begins = chance.goesOn = 1;
@@ -32,6 +33,8 @@ function start() {
   beginTowns();
   cityCrews();
   Object.assign(now(), { q: [], grain: 100, gold: 6, dust: 0, log: [], linen: 0 });
+  now().guilds.list = []; // nobody else needs any
+  makeGuildOf(crewFrom(SAIS), "weavers");
 }
 const months = (count) => Array.from({ length: count }, metalsMove);
 
