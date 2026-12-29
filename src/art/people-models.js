@@ -11,6 +11,8 @@ import {
   Vector2,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { PACKED_BUILDERS } from "./packed-models.js";
+import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { box, cylinder, material, paint, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 
@@ -86,6 +88,8 @@ function sheafShape() {
   return mergeGeometries(stalks);
 }
 
+const packed = (name) => mergeGeometries({ ...PACKED_BUILDERS, ...PAPYRUS_BUILDERS }[name].parts());
+
 // Tools lie along the upright line, with the hand at 0 and the working end up.
 const toolShapes = {
   hoe: mergeGeometries([
@@ -123,6 +127,11 @@ const toolShapes = {
     cylinder(0.011, 0.011, 0.12, "#6b4423", 0, -0.04, 0, 6),
     placeShape(cylinder(0.075, 0.075, 0.012, "#e08e55", 0, 0, 0, 14), 0, 0.15, -0.006, Math.PI / 2),
   ]),
+  // Held level: the blade runs out from the fists, its teeth down.
+  saw: mergeGeometries([
+    cylinder(0.012, 0.01, 0.13, WOOD, 0, -0.05, 0, 6),
+    box(0.006, 0.46, 0.05, COPPER, 0, 0.07, 0),
+  ]),
   mallet: mergeGeometries([
     cylinder(0.01, 0.01, 0.09, WOOD, 0, -0.03, 0, 6),
     cylinder(0.024, 0.036, 0.09, "#8d6236", 0, 0.05, 0, 9),
@@ -159,6 +168,14 @@ const toolShapes = {
     cylinder(0.03, 0.07, 0.05, "#c77a55", 0, 0.17, 0, 9),
     ball(0.036, 0.026, 0.036, "#8a7358", 0, 0.225, 0, 7, 5),
   ]),
+  // Finished goods on their way to a boat, the same as in the yards and on board.
+  linenBale: packed("linenBale"),
+  papyrusRolls: packed("papyrusRolls"),
+  bowlStack: packed("bowlStack"),
+  goldBag: packed("goldBag"),
+  potBasket: packed("potBasket"),
+  spearBundle: packed("spearBundle"),
+  adzeBundle: packed("adzeBundle"),
   seedBag: mergeGeometries([
     ball(0.05, 0.055, 0.035, LINEN_SHADE, 0, 0, 0),
     placeShape(box(0.012, 0.25, 0.006, LINEN_SHADE), 0.03, 0.02, -0.02, 0, 0, 0.55),

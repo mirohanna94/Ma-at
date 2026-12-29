@@ -2,6 +2,7 @@
 // - Bricks: moulded from the mud of the flood, built into a storeroom while the seed grows, filled in the harvest.
 // - Stone: hauled down to the water on a sledge in the flood, when there is nothing to do in the fields.
 // - Boats: a hull goes up plank by plank from one flood to the next, and is launched (shipwrights.js).
+// - Timber: logs are sawn into boards, smoothed, stacked and taken away on a donkey (sawyers.js).
 // - Pots: shaped, dried, fired and sold each month, beside a small market. Those and the cut stone: stone-and-clay.js.
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
@@ -16,6 +17,7 @@ import { landMemory } from "../rules/land.js";
 import { settlements } from "../rules/settlements.js";
 import { workAt, workDone } from "./river-clock.js";
 import { drawAtWork, drawCarrier, drawWalking, peopleShow, waterTop } from "./river-people.js";
+import { sawTimber } from "./sawyers.js";
 import { buildHull, LAUNCH, launchBoat, PIECES, piecesFitted } from "./shipwrights.js";
 import { cutStone, makePots } from "./stone-and-clay.js";
 
@@ -166,15 +168,19 @@ function haulStone(yard, number, time, now) {
     const [x, z] = at(yard, 0, away + track / 2);
     putThing("wetTrack", x, groundHeight(x, z) + 0.005, z, Math.PI / 2, [track, 1, 1]);
   }
-  put("sledge", yard, 0, away, { turn, size: 1.15 });
+  put("stoneSledge", yard, 0, away, { size: [0.72, 0.9, 0.7] });
+  put("paleStack", yard, 0, away, { turn, lift: 0.11 });
+  for (const along of [-0.12, 0.12]) {
+    put("cordAcross", yard, 0, away + along, { turn, size: [0.02, 0.322, 0.36], lift: 0.11 });
+  }
   for (let i = 0; i < Math.max(0, 5 - now.month); i++) {
-    put("carvedBlock", yard, -0.72 + (i % 2) * 0.05, 0.3 + i * 0.36);
+    put("paleStack", yard, -0.72 + (i % 2) * 0.05, 0.3 + i * 0.36);
   }
   const water = waterTop();
   const [raftX, raftZ] = at(yard, 0.1, waterAway - 0.55);
   putThing("raft", raftX, water + 0.05 + Math.sin(time * 1.1) * 0.01, raftZ, Math.PI / 2);
   for (let i = 0; i < Math.min(3, now.month - 1); i++) {
-    putThing("stoneOnRaft", raftX - 0.45 + i * 0.42, water + 0.12, raftZ, 0, [0.9, 1, 0.9]);
+    putThing("paleStack", raftX - 0.48 + i * 0.48, water + 0.12, raftZ, 0);
   }
   if (pulling) {
     const reach = Math.min(1.5, away - waterAway - 0.1);
@@ -248,6 +254,7 @@ const SEASON_WORK = {
   stone: [haulStone, cutStone, cutStone],
   masons: [cutStone, cutStone, cutStone],
   boats: [buildBoat, buildBoat, buildBoat],
+  timber: [sawTimber, sawTimber, sawTimber],
   pots: [potsAndMarket, potsAndMarket, potsAndMarket],
 };
 

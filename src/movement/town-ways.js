@@ -7,6 +7,7 @@ import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { channelOffset, riverHalfWidth } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { isDry } from "../map/waters.js";
+import { bankWorkCovers } from "./bank-work.js";
 import { turnBetween } from "./noticing.js";
 import { measured, onPath } from "./caravans.js";
 import { standingHeight, waterTop } from "./river-people.js";
@@ -119,6 +120,7 @@ export function blockedAround(middle, except = []) {
     Math.abs(z - riverZ(x)) < riverHalfWidth(x) + 0.12 ||
     !isDry(x, z, 0.1) ||
     inChannel(x, z) ||
+    bankWorkCovers(x, z) ||
     standingHeight(x, z) < waterTop() + 0.04 ||
     things.some((thing) => Math.abs(thing.x - x) < thing.wide && Math.abs(thing.z - z) < thing.deep) ||
     cities.some(

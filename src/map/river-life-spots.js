@@ -100,7 +100,7 @@ for (const beyond of [2.95, 7]) {
 }
 
 // What each yard is for. Boats and hauled stone need a clear way down to the river, so they are beside the road.
-const ROAD_TRADES = ["bricks", "pots", "stone", "boats"];
+const ROAD_TRADES = ["bricks", "pots", "stone", "boats", "timber"];
 const FAR_TRADES = ["pots", "bricks", "masons"];
 for (const yard of YARDS) {
   const byTheRoad = Math.abs(yard.z - riverZ(yard.x)) < fieldEdge(yard.x) + 3.6;

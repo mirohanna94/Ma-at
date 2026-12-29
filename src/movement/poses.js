@@ -146,6 +146,13 @@ const onShoulder = [
   "fruitBasket",
   "breadBasket",
   "carriedJar",
+  "linenBale",
+  "papyrusRolls",
+  "bowlStack",
+  "goldBag",
+  "potBasket",
+  "spearBundle",
+  "adzeBundle",
 ];
 
 function carry(load) {
@@ -161,7 +168,7 @@ function carry(load) {
     hold(load, 0, 0.605, -0.035);
     handA.set(-0.185, 0.605, -0.035);
     handB.set(0.185, 0.605, -0.035);
-  } else if (load === "plank") {
+  } else if (["plank", "spearBundle", "adzeBundle"].includes(load)) {
     hold(load, 0.11, 0.62, 0);
     handB.set(0.13, 0.62, 0.11);
   } else {
@@ -713,6 +720,35 @@ const jobs = {
     handA.set(lerp(-0.095, -0.07, grown), high, 0.27);
     handB.set(lerp(0.095, 0.07, grown), high, 0.27);
   },
+  // Treads two skins of air by turns, and pulls each one open again by its string.
+  tread(time) {
+    pose.fists = true;
+    const down = Math.sin(time * 0.9);
+    const [left, right] = [Math.max(0, down), Math.max(0, -down)];
+    footA.set(-0.075, ANKLE + 0.05 + left * 0.09, 0.03);
+    footB.set(0.075, ANKLE + 0.05 + right * 0.09, 0.03);
+    pose.hip.set(down * 0.02, STANDING_HIP + 0.02, 0);
+    pose.bend = 0.16;
+    pose.nod = -0.1;
+    handA.set(-0.1, 0.4 + left * 0.1, 0.12);
+    handB.set(0.1, 0.4 + right * 0.1, 0.12);
+  },
+  // Pulls a saw through an upright log. `time` is how far down the cut is, from 0 to 100, so the saw sinks as it goes.
+  saw(time) {
+    const depth = clamp(time / 100, 0, 1);
+    const pull = (1 + Math.sin(time * 0.62)) / 2;
+    const high = lerp(0.68, 0.2, depth);
+    brace(0.1);
+    pose.fists = true;
+    pose.hip.y = lerp(STANDING_HIP, 0.27, smooth(depth));
+    pose.bend = lerp(0.12, 0.6, depth);
+    pose.nod = -0.15;
+    pose.twist = lerp(-0.15, 0.2, pull);
+    const back = lerp(0.24, 0.1, pull);
+    handA.set(-0.025, high + 0.02, back + 0.035);
+    handB.set(0.025, high, back);
+    hold("saw", 0, high, back, 0, -0.12, 1);
+  },
   // Lifts one end of something heavy. `time` is how high it is, in hundredths.
   lift(time) {
     const high = clamp(time / 100, 0, 0.6);
@@ -889,6 +925,23 @@ const jobs = {
     pose.hip.x = Math.sin(time * 0.24) * 0.015;
     pose.twist = Math.sin(time * 0.19) * 0.16;
     foldArms();
+  },
+  // Ties up what lies in front of them. `time` goes from 0 to 100: the cord is brought round, crossed over and pulled tight.
+  tie(time) {
+    const share = clamp(time / 100, 0, 1);
+    const round = Math.sin(smooth(share / 0.35) * Math.PI);
+    const pulls = [0.4, 0.7].reduce(
+      (most, start) => Math.max(most, Math.sin(clamp((share - start) / 0.3, 0, 1) * Math.PI)),
+      0,
+    );
+    kneel();
+    pose.fists = true;
+    pose.bend = lerp(0.66, 0.42, pulls);
+    pose.nod = -0.1;
+    const apart = 0.03 + round * 0.12 + pulls * 0.17;
+    const high = 0.17 - round * 0.09 + pulls * 0.11;
+    handA.set(-apart, high, 0.25 - pulls * 0.05);
+    handB.set(apart, high, 0.25 - pulls * 0.05);
   },
   // Holds something out with both hands to whoever stands opposite.
   handOver(time) {

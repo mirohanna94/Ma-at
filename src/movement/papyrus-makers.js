@@ -7,6 +7,8 @@ import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { at, bankOf, bankWork, HALF_WIDTH, put, work } from "./bank-work.js";
+import { loadTheBoat, rollPapyrus } from "./packing.js";
+import { bundlesTied, BUNDLES } from "./packing-times.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
 import { fallen } from "./strokes.js";
@@ -16,6 +18,7 @@ const A_MONTH = 60; // seconds that they need for a month's work while the phara
 const SECONDS_A_CLUMP = A_MONTH / REEDS;
 const LONG_AGO = 2; // clumps
 const MOST_SHEETS = 24;
+const SHEETS_TO_ROLL = 17;
 // How far along the river from the city's gate they may settle, best first. Gold and weapons are worked at 3.6 and 5.5.
 const makers = bankWork("scrolls", [-5.6, -6.6, -7.6, -8.6, -3.9, 8.2, 9.2, 10.2]);
 
@@ -101,26 +104,19 @@ function dryInTheSun(place, number, time, done) {
   drawCarrier(at(place, 1.2, 0.9), at(place, 0.9, -0.85), number + 3, time, "basket");
 }
 
-function rollAndLoad(place, number, time, done) {
+function rollAndLoad(place, number, time, done, seconds) {
   reedBed(place, 0, 0.8, time);
-  drawSheets(place, Math.ceil((1 - done) * MOST_SHEETS * 0.7), () => "papyrusSheet");
-  const stacks = Math.ceil(done * 6);
-  for (let i = 0; i < stacks; i++) {
-    put("papyrusRolls", place, 0.55 + (i % 3) * 0.32, 0.72 + Math.floor(i / 3) * 0.27, 0, 1.15);
-  }
+  // The sheets nearest to the mat go last.
+  const left = Math.ceil((1 - Math.min(1, (bundlesTied(seconds) + 1) / BUNDLES)) * SHEETS_TO_ROLL);
+  drawSheets(place, left, () => "papyrusSheet");
   const beat = time * 3 + number;
-  work(place, 0.35, 0.35, [0.3, 1], "mould", number, beat);
-  work(place, 0.95, 0.35, [0, 1], "mould", number + 1, beat + 2);
-  work(place, 1.35, 0.55, [-1, 0.3], "write", number + 2, beat);
-  drawCarrier(at(place, 1.15, 0.25), bankOf(place, 0.9), number + 3, time, "basket");
-  // The boat that will take them to the palace.
-  const x = place.x + 0.9;
-  const z = riverZ(x) + place.side * (riverHalfWidth(x) - 0.42);
-  const y = waterTop() + Math.sin(time * 1.3) * 0.012;
-  putThing("canoe", x, y, z, Math.PI / 2, [1.6, 1.3, 1.6]);
-  for (let i = 0; i < Math.ceil(done * 3); i++) {
-    putThing("papyrusRolls", x - 0.3 + i * 0.3, y + 0.09, z, 0, 0.9);
-  }
+  rollPapyrus(place, number, beat, seconds);
+  loadTheBoat(place, "papyrusRolls", number + 3, beat, seconds, time);
+  const [along, away] = sheetAt(Math.max(0, left - 1));
+  drawCarrier(at(place, along, away + 0.25), at(place, 0.55, 0.12), number + 1, time, "inHands", {
+    speed: 0.4,
+  });
+  work(place, 1.35, 0.62, [-0.7, -1], "write", number + 2, beat);
 }
 
 const MONTHS_WORK = [cutReeds, layStrips, dryInTheSun, rollAndLoad];
@@ -132,6 +128,6 @@ export function animatePapyrus(time) {
     }
     const { month, age } = workAt(place.x);
     const done = clamp(age / A_MONTH, 0.05, 1);
-    MONTHS_WORK[month - 1](place, 2600 + index * 8, time + index * 7, done);
+    MONTHS_WORK[month - 1](place, 2600 + index * 8, time + index * 7, done, age);
   });
 }
