@@ -1,21 +1,14 @@
-// The crowds of the city that is drawn at its true size (src/art/great-city.js): people in its streets, at its markets and on the
+// The crowds of the growing cities (src/art/great-city.js): people in its streets, at its markets and on the
 // way to its temple. They are there as soon as the street is. From close by they walk joint by joint, like everybody else.
-import { InstancedMesh, Object3D, Sphere, Vector3 } from "three";
-import { greatCity, STREET_LEVEL } from "../art/great-city.js";
+import { InstancedMesh, Object3D } from "three";
+import { grownCities, STREET_LEVEL } from "../art/great-city.js";
 import { farPeople } from "../art/people-models.js";
 import { world } from "../art/stage.js";
 import { chance } from "../lib/chance.js";
 import { TAU } from "../lib/maths.js";
-import {
-  FACING_RIVER,
-  HOUSE_SIZE,
-  SQUARES,
-  streets,
-  TEMPLE_FRONT,
-  TEMPLES,
-  toMap,
-} from "../map/great-city.js";
+import { HOUSE_SIZE, TEMPLE_SIZE } from "../map/city-plan.js";
 import { riverZ } from "../map/geography.js";
+import { cityPlans } from "../map/growing-cities.js";
 import { state } from "../rules/state.js";
 import { view } from "./camera.js";
 import { hairOf } from "./people.js";
@@ -30,12 +23,12 @@ const MOST_WITH_JOINTS = 150;
 const APART = 1.5; // one person for so much street, in houses
 
 const place = new Object3D();
-let folk; // { from, until, x, z, toX, toZ, turn, size, luck, walks }
+let folk; // for each city, a list of { from, until, x, z, toX, toZ, turn, size, luck, walks }
 let crowd;
 
-function gather() {
+function gather({ toMap, streets, squares, temples, templeFront, templeSize, index }) {
   const dice = chance(4);
-  folk = [];
+  const folk = [];
   const add = (from, [u, v], [toU, toV], walks, until = Infinity) => {
     const start = toMap(u, v);
     const end = toMap(toU, toV);
@@ -56,7 +49,7 @@ function gather() {
       add(from, at(0), at(1), dice() < 0.8, until);
     }
   }
-  for (const { u, v, wide, deep, stalls, from } of SQUARES) {
+  for (const { u, v, wide, deep, stalls, from } of squares) {
     const inside = () => {
       const angle = dice() * TAU;
       const far = Math.sqrt(dice());
@@ -67,27 +60,29 @@ function gather() {
     }
   }
   // Between the river and the gate of the temple, more of them with every bigger temple.
-  for (let i = 0; i < 240; i++) {
-    const [u, toU] = [(dice() - 0.5) * 2.2, (dice() - 0.5) * 2.2];
-    const from = TEMPLES[Math.floor((i / 240) * TEMPLES.length)].from;
-    add(from, [u, 0.6 + dice() * 1.5], [toU, TEMPLE_FRONT - 1 - dice() * 2], dice() < 0.7);
+  const share = templeSize / TEMPLE_SIZE;
+  const most = Math.round(240 * share * share);
+  for (let i = 0; i < most; i++) {
+    const [u, toU] = [(dice() - 0.5) * 2.2 * share, (dice() - 0.5) * 2.2 * share];
+    const { from } = temples[Math.floor((i / most) * temples.length)];
+    add(from, [u, 0.6 + dice() * 1.5 * share], [toU, templeFront - 1 - dice() * 2 * share], dice() < 0.7);
   }
+  return { folk, city: grownCities[index] };
 }
 
 export function buildCityPeople() {
-  gather();
-  crowd = new InstancedMesh(farPeople.geometry, farPeople.material, folk.length);
+  folk = cityPlans.map(gather);
+  const most = folk.reduce((sum, one) => sum + one.folk.length, 0);
+  crowd = new InstancedMesh(farPeople.geometry, farPeople.material, most);
   crowd.count = 0;
   crowd.castShadow = true;
-  const middle = toMap(0, 16);
-  crowd.boundingSphere = new Sphere(new Vector3(middle.x, 0, middle.z), 19);
+  crowd.frustumCulled = false; // nobody out of sight is put in it
   world.add(crowd);
 }
 
 export function animateCityPeople(time) {
   crowd.count = 0;
-  const { size: citySize } = greatCity;
-  if (!state.cities || !citySize || view.d > TOO_HIGH_TO_SEE) {
+  if (!state.cities || view.d > TOO_HIGH_TO_SEE) {
     crowd.visible = false;
     return;
   }
@@ -95,7 +90,7 @@ export function animateCityPeople(time) {
   const reach = view.d < JOINTS_FROM ? Math.min(5, view.d * 0.36) : 0;
   const inSight = 6 + view.d * 1.1;
   let withJoints = 0;
-  folk.forEach((one, number) => {
+  const show = (one, number, { size: citySize, plan }) => {
     if (citySize < one.from || citySize >= one.until || Math.abs(one.x - view.x) > inSight) {
       return;
     }
@@ -108,7 +103,7 @@ export function animateCityPeople(time) {
       z += (one.toZ - z) * share;
       turn += way < 1 ? 0 : Math.PI;
     } else {
-      turn = one.luck * TAU + FACING_RIVER;
+      turn = one.luck * TAU + plan.facing;
     }
     place.position.set(x, STREET_LEVEL, z);
     place.rotation.set(0, turn, 0);
@@ -124,7 +119,13 @@ export function animateCityPeople(time) {
     } else {
       crowd.setMatrixAt(crowd.count++, place.matrix);
     }
-  });
+  };
+  for (const { folk: people, city } of folk) {
+    const { middle } = city.plan;
+    if (city.size && Math.abs(middle.x - view.x) < inSight + middle.reach) {
+      people.forEach((one, number) => show(one, number, city));
+    }
+  }
   crowd.visible = crowd.count > 0;
   crowd.instanceMatrix.needsUpdate = true;
 }

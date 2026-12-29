@@ -8,7 +8,7 @@ import { rock } from "./rock-model.js";
 import { TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { groundHeight } from "./ground.js";
-import { mayBeCity } from "../map/great-city.js";
+import { mayBeCity } from "../map/growing-cities.js";
 import { workSpot } from "../map/geography.js";
 import { scatter } from "../map/scatter.js";
 import { state } from "../rules/state.js";

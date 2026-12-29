@@ -4,11 +4,11 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { smokePuff } from "./round-shapes.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
 import { brokenStoneLook, godShapes, goldenLook } from "./gods.js";
+import { STREET_LEVEL } from "./great-city.js";
 import { SANDSTONE } from "./palette.js";
 import { addMesh, box, cylinder, material, paint, builtMaterial, placeShape, stamp } from "./shapes.js";
 import { world } from "./stage.js";
 import { homeOfGod } from "../gods/faith.js";
-import { GREAT_CITY } from "../map/great-city.js";
 import { lerp, TAU } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
@@ -25,7 +25,7 @@ import { state } from "../rules/state.js";
 export let cityModels;
 export const ruins = {};
 
-// The great city has no walls and houses here: src/art/great-city.js draws them. Its smoke and its place stay.
+// A city that grows has no walls and houses here: src/art/great-city.js draws them. Its smoke and its place stay.
 function hideTheSmallCity({ o, dock, smoke }, hide) {
   if (hide || o.hidden) {
     o.children.filter((part) => !smoke.includes(part)).forEach((part) => (part.visible = !hide));
@@ -45,10 +45,8 @@ export function animateCities(seconds, time) {
         model.rise = Math.min(0, lerp(model.rise, 0.08, seconds * 1.3));
         model.o.position.y = 0.04 + model.rise;
       }
-      const great = index === GREAT_CITY && !city.at && !city.dead;
-      if (index === GREAT_CITY) {
-        hideTheSmallCity(model, great);
-      }
+      const great = !city.at && !city.dead;
+      hideTheSmallCity(model, great);
       model.flag.visible = !great && !city.held && !hatesKing(city);
       if (city.statue) {
         standGod(model, homeOfGod(index));
@@ -86,8 +84,8 @@ export function animateCities(seconds, time) {
         for (let i = 0; i < 16; i++) {
           stamp.position.set(
             model.x - 1 + (i % 6) * 0.4 + (i % 2) * 0.1,
-            0.08,
-            model.z + (great ? -1 : 1) * (1.45 + Math.floor(i / 6) * 0.38),
+            great ? STREET_LEVEL : 0.08,
+            model.z + (great && model.s > 0 ? -1 : 1) * (1.45 + Math.floor(i / 6) * 0.38),
           );
           stamp.rotation.set(0, Math.sin(i * 2.3) * 0.9, 0);
           stamp.scale.setScalar(PERSON_SIZE * 0.95);

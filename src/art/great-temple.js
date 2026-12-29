@@ -3,9 +3,11 @@
 import { Group } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { column, cornice, GOLD, LIMEWASH, mast, obelisk, pylon, silo, sloping } from "./city-parts.js";
+import { CITY_LOOKS, ownThings, terracedTemple } from "./city-buildings.js";
 import { godShapes, goldenLook } from "./gods.js";
 import { addMesh, box, builtMaterial } from "./shapes.js";
 import { aged } from "./worn.js";
+import { HOUSE_SIZE } from "../map/city-plan.js";
 
 const STONE = "#f0d6a2";
 const BRICK = "#e6c48d";
@@ -130,19 +132,56 @@ function smallTemple(stone) {
 
 const shapes = {};
 const STONES = [STONE, "#f1e6cc", "#e2a78f"];
-export function buildTemple(small, number = 0) {
-  const name = small ? "small" + (number % 3) : "great";
-  shapes[name] ??= aged(mergeGeometries(small ? smallTemple(STONES[number % 3]) : greatTemple()));
+// `kind` is "small" or "great". The temple of one of the other cities has that city's own things in front of it: `city` is its id.
+export function buildTemple(kind, number = 0, city = "wst") {
+  const own = city !== "wst";
+  const name = kind + (kind === "small" ? number % 3 : "") + (own ? city : "");
+  if (!shapes[name]) {
+    const stone = own ? CITY_LOOKS[city].stone : STONES[number % 3];
+    const parts = kind === "small" ? (city === "abd" ? stepsOfOsiris() : smallTemple(stone)) : greatTemple();
+    if (own) {
+      parts.push(...inFront(city, kind === "small" ? 1.5 : 1.9), ...landing(kind));
+    }
+    shapes[name] = aged(mergeGeometries(parts));
+  }
   const group = new Group();
   addMesh(shapes[name], builtMaterial, 0, 0, 0, 0, group);
   return group;
 }
 
+const resized = (parts, size, z) => parts.map((part) => part.scale(size, size, size).translate(0, 0, z));
+const inFront = (city, size) => resized(ownThings(city), size, 0.35);
+// The temple of Abydos climbs the slope in steps, and has no gate.
+const stepsOfOsiris = () => [
+  box(4.6, 0.02, 6, PAVING, 0, 0, -2.2),
+  ...resized(terracedTemple(CITY_LOOKS.abd), 3.4, 0),
+];
+// The paved way to the river.
+const landing = (kind) => (kind === "great" ? [] : [box(0.7, 0.025, 2.6, PAVING, 0, 0, 1.8)]);
+
+// A brick wall around the whole city, open towards the river.
+export function buildCityWall({ wall: { wide, deep }, toMap, facing }, floor) {
+  const at = toMap(0, 0);
+  const parts = [
+    ...wall(-wide, -deep, wide, -deep),
+    ...wall(-wide, -deep, -wide, -0.6),
+    ...wall(wide, -deep, wide, -0.6),
+    ...[-wide, -wide / 2, 0, wide / 2, wide].map((x) => sloping(0.7, 1.05, 0.7, 0.05, BRICK, x, 0, -deep)),
+    ...[-wide, wide].flatMap((x) =>
+      [0.66, 0.36, 0.06].map((share) => sloping(0.7, 1.05, 0.7, 0.05, BRICK, x, 0, -deep * share - 0.4)),
+    ),
+  ];
+  const mesh = addMesh(aged(mergeGeometries(parts)), builtMaterial, at.x, floor, at.z);
+  mesh.rotation.y = facing;
+  mesh.scale.setScalar(HOUSE_SIZE);
+  return mesh;
+}
+
 // The golden god on both sides of the gate, once the pharaoh has given the city its statue. Without heads, if they've been cut off.
-export function buildTempleGods() {
-  const { body, head } = godShapes("wst");
+export function buildTempleGods(city) {
+  const { body, head } = godShapes(city);
   const group = new Group();
-  group.heads = [-1, 1].map((side) => {
+  const heads = [-1, 1].map((side) => {
     const one = new Group();
     one.position.set(side * 1.15, 0.02, 0.72);
     one.scale.setScalar(1.15);
@@ -151,5 +190,5 @@ export function buildTempleGods() {
     addMesh(body, goldenLook, 0, 0, 0, 0, one);
     return addMesh(head, goldenLook, 0, 0, 0, 0, one);
   });
-  return group;
+  return { group, heads };
 }

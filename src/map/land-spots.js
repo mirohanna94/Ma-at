@@ -60,6 +60,16 @@ const outsideOf = (areas, x, z, halfWidth, halfDepth, except) =>
 export const freeLand = (x, z, halfWidth, halfDepth = halfWidth, except = null) =>
   outsideOf(reserved, x, z, halfWidth, halfDepth, except);
 
+// The same, for a city that may come closer to some places than a farm may: `room` says how much of
+// it is kept, along the river and away from it.
+export const freeForCity = (x, z, except, room) =>
+  !reserved.some((area) => {
+    const [along, away] = room(area);
+    return (
+      area !== except && Math.abs(x - area[0]) < area[2] * along && Math.abs(z - area[1]) < area[3] * away
+    );
+  });
+
 // The same uneven number every time for the same spot, so that nothing moves between games.
 export function unevenness(x, z) {
   const value = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;

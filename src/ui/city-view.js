@@ -1,19 +1,22 @@
 // A stay in the city that has its true size on the map (src/art/great-city.js). The camera comes down into it, the places to go
 // have signs, and it flies to where the pharaoh is going. It is the same city that you see from far away, so nothing opens or
 // closes. What happens there is in src/events/thebes.js.
-import { greatCity } from "../art/great-city.js";
+import { grownCities } from "../art/great-city.js";
 import { camera } from "../art/stage.js";
 import { showLand } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
-import { FACING_RIVER, FLOOR_HEIGHT, GREAT_CITY, LARGEST, TEMPLE_FRONT, toMap } from "../map/great-city.js";
+import { FLOOR_HEIGHT, LARGEST } from "../map/city-plan.js";
+import { FACING_RIVER, GREAT_CITY, TEMPLE_FRONT, toMap } from "../map/great-city.js";
 import { riverZ } from "../map/geography.js";
+import { cityPlans } from "../map/growing-cities.js";
 import { roadAt } from "../map/road-lines.js";
 import { viewGoal } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
 import { roadStore } from "../roads/roads.js";
 import { state } from "../rules/state.js";
 
+const greatCity = grownCities[GREAT_CITY];
 const FLIGHT = 2600;
 const FROM_THE_RIVER = FACING_RIVER; // which way the camera looks at the city
 const BY_ITSELF = 1100; // the city alone for a moment, before anybody speaks
@@ -235,14 +238,18 @@ if (globalThis.maatTrying) {
       az: z > riverZ(x) ? Math.PI : 0,
     });
   };
-  globalThis.maatTrying.goThere = () => {
-    const { x, z } = toMap(0, 6);
+  globalThis.maatTrying.goThere = (index = GREAT_CITY) => {
+    const plan = cityPlans[index];
+    const { x, z } = plan.toMap(0, index === GREAT_CITY ? 6 : 4);
+    const far = index === GREAT_CITY ? 24 : 15;
     Object.assign(viewGoal, {
       x,
       z: z - riverZ(x) * 0.6,
-      d: upright() ? 40 : 24,
+      d: far * (upright() ? 1.65 : 1),
       el: 0.62,
-      az: FROM_THE_RIVER,
+      az: plan.facing,
     });
   };
+  globalThis.maatTrying.allOfEgypt = () =>
+    Object.assign(viewGoal, { x: 52, z: 6, d: upright() ? 110 : 62, el: 0.85, az: 0 });
 }

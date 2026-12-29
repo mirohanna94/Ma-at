@@ -12,7 +12,7 @@ import {
   viewFromFlight,
 } from "./court-flight.js";
 import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
-import { mayBeCity } from "../map/great-city.js";
+import { mayBeCity } from "../map/growing-cities.js";
 import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, viewMinX, VIEW_WEST } from "../map/geography.js";
 
 export const view = {

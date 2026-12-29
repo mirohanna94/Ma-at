@@ -49,3 +49,16 @@ build up to its size.
 
 Not done yet: what a stay changes (bread, the fight, painters, guild districts) can't be seen in the new city, battles there still
 use the old plan, and the other eight cities are as they were. Not tried on a real phone.
+
+## All nine cities that grow
+
+Asked for on 2026-12-29: "I'd like to see what that looks like", a map where all the cities have grown the way Thebes does. A first
+look, on the same branch and in the same copy, not live.
+
+- `src/map/city-plan.js` makes a plan, `great-city.js` is the one for Thebes and `growing-cities.js` has the other eight and all
+  that asks about any of them. Each stops at the river's arms, other towns, building sites, roads and its neighbours.
+- At their biggest: Thebes about 1,800 houses, Memphis 310, Hermopolis and Bubastis 270, Herakleopolis 260, Edfu 200, Sais 190,
+  Abydos and Elephantine 135. Claude's picks. Memphis is hemmed in by the palace, Giza and the old temple that is quarried.
+- Hermopolis is square inside a brick wall, Abydos has its temple in steps, and each has its own stone, god and house colours.
+- Not done: visits, raids and riots in the other eight still use their old places, a new wall of a city's own isn't drawn, and a
+  city that has moved to a new site or died looks as it did before. Whether another city could become the great one is open.

@@ -3,7 +3,7 @@
 import { headingOf, hullSize, sail } from "../movement/river-traffic.js";
 import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
 import { cropSpots, crops } from "./fields.js";
-import { cityCovers, greatCity, showGreatCity } from "./great-city.js";
+import { cityCovers, grownCities, showGrowingCities } from "./great-city.js";
 import { groundHeight } from "./ground.js";
 import { landMarks } from "./land-marks.js";
 import { buildLandModels, landKinds, watered } from "./land-models.js";
@@ -149,7 +149,7 @@ export function showLand() {
     return;
   }
   const land = landMemory();
-  showGreatCity(land !== shownLand);
+  showGrowingCities(land !== shownLand);
   const key = [
     state.turn,
     state.season,
@@ -163,7 +163,7 @@ export function showLand() {
     allRoads()
       .map(({ id, done, sand, face }) => [id, done, sand, face].join())
       .join("+"),
-    greatCity.goal,
+    grownCities.map(({ goal }) => goal).join(),
     land.cities.map((city) => (city?.works ?? []).map(({ kind, fallen }) => kind + (fallen ?? 0))).join(),
     stonesOnTheMap()
       .map(({ id }) => id)

@@ -11,8 +11,9 @@ import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { markRoads } from "./road-marks.js";
 import { siteSpot } from "./spots.js";
-import { GREAT_CITY, sizeNear } from "../map/great-city.js";
-import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
+import { LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
+import { GREAT_CITY } from "../map/great-city.js";
+import { lotsOf, sizeNear } from "../map/growing-cities.js";
 import { ENEMY_STONE_SPOTS } from "../map/foreign-lands.js";
 import { fromRiver, riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import {
@@ -43,7 +44,7 @@ const MOST_BINS = 15;
 let marks = [];
 
 function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
-  if (cityCovers(x, z, 0.03) && !name.startsWith("city" + GREAT_CITY)) {
+  if (cityCovers(x, z, 0.03) && !/^city\d/.test(name)) {
     return;
   }
   marks.push({ name, kind, x, z, size, turn, lift });
@@ -275,7 +276,8 @@ function markCityWorks(name, lots, memory, city) {
     const inFront = kind === "victoryStela" || kind === "enemyStone" ? 1.45 : room[1];
     taken.push((spot) => Math.abs(spot.x - x) < room[0] && spot.z - z > -room[1] && spot.z - z < inFront);
   }
-  lots.wall.slice(0, memory.wall ?? 0).forEach((piece, i) => {
+  // A city that grows past its walls doesn’t show the new one yet.
+  lots.wall.slice(0, city.at || city.dead ? (memory.wall ?? 0) : 0).forEach((piece, i) => {
     mark(name + "wall" + i, city.dead ? "cityWallRuin" : piece.kind, piece.x, piece.z, 1, piece.turn);
     taken.push((spot) => Math.abs(spot.x - piece.x) < 0.42 && Math.abs(spot.z - piece.z) < 0.42);
   });
@@ -295,12 +297,13 @@ function markCities(land) {
     const name = "city" + key + ".";
     const size = Math.round(memory.size);
     const most = Math.round(memory.most);
-    const taken = markCityWorks(name, cityLots(index, city.at), memory, city);
-    if (index === GREAT_CITY && !city.at) {
-      return; // its houses, boats and yards are in src/art/great-city.js
+    const taken = markCityWorks(name, lotsOf(index, city.at), memory, city);
+    const grows = !city.at && !city.dead; // its houses and yards are in src/art/great-city.js
+    if (grows && index === GREAT_CITY) {
+      return;
     }
     const open = spots.filter((spot) => !taken.some((spaces) => spaces(spot)));
-    open.slice(0, Math.max(size, most)).forEach((spot) => {
+    open.slice(0, grows ? 0 : Math.max(size, most)).forEach((spot) => {
       const { x, z, chance } = spot;
       const i = spots.indexOf(spot);
       const order = open.indexOf(spot);

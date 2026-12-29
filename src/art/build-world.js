@@ -17,7 +17,7 @@ import { buildPyramids } from "./pyramids.js";
 import { loadModels } from "./shapes.js";
 import { buildSphinx } from "./sphinx.js";
 import { buildStage } from "./stage.js";
-import { buildGreatCity } from "./great-city.js";
+import { buildGrowingCities } from "./great-city.js";
 import { plantWateredLand } from "./watered-land.js";
 import { buildStreams, buildWater } from "./water.js";
 import { buildWorkplaces } from "./workplaces.js";
@@ -54,6 +54,6 @@ export function buildWorld() {
   buildRiverLife();
   buildForeignLands();
   buildFish();
-  buildGreatCity();
+  buildGrowingCities();
   buildCityPeople();
 }

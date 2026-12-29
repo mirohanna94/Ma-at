@@ -259,7 +259,7 @@ function citiesPassSeason(report) {
     const before = home.size;
     home.size += clamp((goal - home.size) * 0.07, -2.5, 2);
     home.most = Math.max(home.most, home.size);
-    greatCityPassesSeason(index, home);
+    greatCityPassesSeason(home);
     const passed = (step) => before < step && home.size >= step;
     if (!city.dead) {
       if ([12, 24, 36].some(passed)) {

@@ -1,7 +1,7 @@
 // One frame of the map. Each moving thing has its own function; this calls them in order.
 import { animateChannels } from "../art/channels.js";
 import { animateCities } from "../art/city-models.js";
-import { animateGreatCity } from "../art/great-city.js";
+import { animateGrowingCities } from "../art/great-city.js";
 import { animateLand } from "../art/living-land.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
 import { camera, renderer, stage } from "../art/stage.js";
@@ -45,7 +45,7 @@ export function drawFrame(seconds) {
   animateBarge(seconds);
   animateArmyBoats(seconds, time);
   animateLand(seconds, barge.st.x);
-  animateGreatCity(seconds);
+  animateGrowingCities(seconds);
   animateOvenSmoke(time);
   renderer.render(stage, camera);
 }
