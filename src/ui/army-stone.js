@@ -1,6 +1,8 @@
 // The stone of the army: what each soldiers' guild can train, and every company with how it looks, who leads it and where it
 // could be sent. Nobody's loyalty is shown here, because nobody could tell the pharaoh. A button beside the orders opens it.
-import { sendCompany, monthsTo } from "../army/army-season.js";
+import { sendCompany, monthsTo, sendPay } from "../army/army-season.js";
+import { canPay, payFor, wasPaidNow } from "../army/character.js";
+import { PAY } from "../army/character-text.js";
 import { liveWithSoldiers, monthWithSoldiers } from "../army/camp.js";
 import {
   AT_WAR,
@@ -125,6 +127,7 @@ function companiesNow() {
       make("h4", "", fill(WORDS.at, { city: nameOfCity(city), leader: leaderOf(city).n })),
       ...companiesAt(city).map(companyRow),
       livingWithThem(city),
+      payThem(city),
     ]),
     ...(onTheRiver().length ? [make("h4", "", WORDS.river), ...onTheRiver().map(companyRow)] : []),
     ...(abroad.length ? [make("h4", "", WORDS.war), ...abroad.map(companyRow)] : []),
@@ -147,6 +150,13 @@ function livingWithThem(city) {
     },
     !monthWithSoldiers(),
   );
+}
+
+// The gold goes through whoever leads them, and what becomes of it there is found out in the camp.
+function payThem(city) {
+  const facts = { gold: payFor(city), Leader: capital(leaderOf(city).n) };
+  const about = wasPaidNow(city) ? PAY.done : fill(canPay(city) ? PAY.sub : PAY.short, facts);
+  return button(PAY.button, about, () => sendPay(city), !canPay(city));
 }
 
 function companyRow(company) {

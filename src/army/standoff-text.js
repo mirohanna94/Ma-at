@@ -105,8 +105,8 @@ export const ALONE = {
 };
 
 export const SPLIT = {
-  open: "I’ve counted twice, Pharaoh. {Gone} men have gone with {leader}, and {stayed} of us are still here. It wasn’t done in anger. {He} asked, and they began to get up, one here and two there, and they went round the camp saying goodbye to people. There were brothers who went one each way. They took their spears with them, and some of them left their shields, and I don’t know if that was meant as a kindness.",
-  all: "They’ve gone, Pharaoh. All of them. {He} hardly had to ask, because their bundles were tied already. {Gone} men walked down to the boats behind {leader}, and the last of them put out the cooking fires before he left, so that nothing would burn. There’s nobody in that camp now but an old man and a dog, and the dog is upset.",
+  open: "{Part} us have gone with {leader}, Pharaoh. I’ve counted twice. The rest of us are still here. It wasn’t done in anger. {He} asked, and they began to get up, one here and two there, and they went round the camp saying goodbye to people. There were brothers who went one each way. They took their spears with them, and some of them left their shields, and I don’t know if that was meant as a kindness.",
+  all: "They’ve gone, Pharaoh. All of them. {He} hardly had to ask, because their bundles were tied already. They walked down to the boats behind {leader}, and the last of them put out the cooking fires before he left, so that nothing would burn. There’s nobody in that camp now but an old man and a dog, and the dog is upset.",
   asks: [
     {
       t: "What made them go with {him}?",
@@ -143,7 +143,7 @@ export const SPLIT = {
   battle:
     "We’ve caught up with them, Pharaoh, at a bend in the river. {Leader} has them drawn up in a line, and they’ve done it very well, because it’s what we taught them. Our men can see faces that they know.",
   caught:
-    "It’s over, Pharaoh. When the line broke, most of them sat down where they were, and they threw their spears towards us and not at us. {Leader} is dead. I’ve got {back} of them here who’d like to come home, and they’re asking me what you’ll do with them, and I said that I’d ask you.",
+    "It’s over, Pharaoh. When the line broke, most of them sat down where they were, and they threw their spears towards us and not at us. {Leader} is dead. There are a good many of them here who’d like to come home, and they’re asking me what you’ll do with them, and I said that I’d ask you.",
   caughtOpts: [
     [
       "They may come home. It’s finished.",
@@ -171,7 +171,7 @@ export const CHAINED = {
     ],
   },
   freed:
-    "They came for {him}, Pharaoh. I’ve never heard anything like it. They didn’t shout, they only walked, and your guards looked at how many there were and stepped to one side. They broke the door and carried {him} out. And then they went on walking, down to the boats. {Gone} of them. Two of your guards went as well.",
+    "They came for {him}, Pharaoh. I’ve never heard anything like it. They didn’t shout, they only walked, and your guards looked at how many there were and stepped to one side. They broke the door and carried {him} out. And then they went on walking, down to the boats, every one of them. Two of your guards went as well.",
   freedAnswer: ["Count who’s left, and shut the gate.", "It won’t take me long to count them, Pharaoh."],
 };
 
@@ -179,9 +179,9 @@ export const CHAINED = {
 
 export const THREAT = {
   noble:
-    "I’ve sailed here to say this to your face, Pharaoh, because it isn’t something for a letter. You’ve put {men} soldiers in {city}, and I’ve looked after them for you, and I’ve never complained about it. But a city that keeps an army ought to keep its own taxes. I’d like ours to stay at home this year. I think that the men would like it too.",
+    "I’ve sailed here to say this to your face, Pharaoh, because it isn’t something for a letter. You’ve put soldiers in {city}, and I’ve looked after them for you, and I’ve never complained about it. But a city that keeps an army ought to keep its own taxes. I’d like ours to stay at home this year. I think that the men would like it too.",
   general:
-    "I’ve been your commander for a good while now, Pharaoh, and I’ve {men} men at Thebes who get up when I tell them to and lie down when I tell them to. I think that a man in my place should have more to show for it than a new belt every flood. I want forty deben of gold. I’d rather that you gave it to me than that I had to explain to them why you hadn’t.",
+    "I’ve been your commander for a good while now, Pharaoh, and there’s an army at Thebes that gets up when I tell it to and lies down when I tell it to. I think that a man in my place should have more to show for it than a new belt every flood. I want forty deben of gold. I’d rather that you gave it to me than that I had to explain to them why you hadn’t.",
   asks: [
     {
       t: "Is that a threat?",
@@ -219,7 +219,7 @@ export const THREAT = {
   },
   finish: {
     t: "You don’t lead anybody any more. Get out of Egypt.",
-    sub: "{He} has {men} soldiers who may see it differently",
+    sub: "{He} has soldiers who may see it differently",
   },
 };
 
@@ -253,7 +253,7 @@ export const LATER = {
     },
   },
   letter: {
-    open: "To the pharaoh, from {leader}, who used to be of {city}. The king here has given me a house with a tree. I have {gone} men, and they are well, although they complain about the bread, as they did in your time. I wake in the night and think that I can hear the river, and it is only the wind in that tree. I will come home with all of them if you give me your word that nobody will be punished for it. If you do not, I will come home anyway.",
+    open: "To the pharaoh, from {leader}, who used to be of {city}. The king here has given me a house with a tree. The men are with me, and they are well, although they complain about the bread, as they did in your time. I wake in the night and think that I can hear the river, and it is only the wind in that tree. I will come home with all of them if you give me your word that nobody will be punished for it. If you do not, I will come home anyway.",
     asks: [
       {
         who: "vizier",
@@ -275,13 +275,13 @@ export const LATER = {
       text: "It’s burned, Pharaoh. I noticed that it was good papyrus. Somebody over there means to go on writing letters.",
     },
     homeCame:
-      "{Leader} came home as {he}’d said, Pharaoh, with {back} men walking behind {him}, and {he} gave me {his} sword with the handle towards me. {He}’s asked for nothing but a field. The men have gone back to their old camp, and they’ve found that somebody kept their pots.",
+      "{Leader} came home as {he}’d said, Pharaoh, with all the men walking behind {him}, and {he} gave me {his} sword with the handle towards me. {He}’s asked for nothing but a field. The men have gone back to their old camp, and they’ve found that somebody kept their pots.",
     menCame:
-      "They’ve been coming in all week, Pharaoh, by twos and threes, mostly after dark. I make it {back} so far. The first ones asked for bread, and the later ones asked whether it was true that the first ones had been given any.",
+      "They’ve been coming in all week, Pharaoh, by twos and threes, mostly after dark. I’ve stopped counting them. The first ones asked for bread, and the later ones asked whether it was true that the first ones had been given any.",
     fine: "Good. Let them sleep.",
   },
   returns: {
-    open: "{Leader} is coming home, Pharaoh, and {he} hasn’t asked. A shepherd saw them on {road}, walking in step, with our own standards in front. {He} has the {gone} men who left with {him}, and the ones whom {he}’s been given since then. They’re going to {city}. They’ll be there tomorrow, and they know every door in it.",
+    open: "{Leader} is coming home, Pharaoh, and {he} hasn’t asked. A shepherd saw them on {road}, walking in step, with our own standards in front. {He} has the men who left with {him}, and the ones whom {he}’s been given since then. They’re going to {city}. They’ll be there tomorrow, and they know every door in it.",
     asks: [
       {
         t: "What does {he} want?",
@@ -335,7 +335,7 @@ export const SUCCEEDED = {
 export const STANDOFF_NOTES = {
   killed: "{Leader} tried to take the soldiers of {city} with {him}, and they killed {him} as a traitor.",
   alone: "{Leader} was sent away, and asked the soldiers of {city} to come. Nobody did.",
-  split: "{Leader} was sent away from {city}, and {gone} soldiers went too.",
+  split: "{Leader} was sent away from {city}, and {part} the soldiers there went too.",
   chained: "{Leader} was put in chains, and the soldiers of {city} stayed in their camp.",
   backed: "You told {leader} to go, and then you told {him} to stay.",
   threat: "{Leader} came to you to talk about how many soldiers {he} has.",

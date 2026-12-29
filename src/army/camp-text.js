@@ -1,6 +1,7 @@
 // What happens while you live with your soldiers. Each scene is what somebody there says, questions that you can ask, and
 // what you do about it. `you` and `his` are what the men think of you and of whoever leads them afterwards, `remember` is
-// what they'll say about you one day, and `later` is what comes back. {leader} leads them, and {he}, {him} and {his} are
+// what they'll say about you one day, `nature` is what kind of men it makes of them (character.js), and `later` is what
+// comes back. {leader} leads them, and {he}, {him} and {his} are
 // the leader's. A question with sliders in it is answered by the leader.
 
 export const CAMP = {
@@ -51,6 +52,7 @@ export const CAMP_SCENES = {
     opts: [
       {
         t: "Pass me the pot when it’s my turn.",
+        nature: { brothers: 5 },
         you: 7,
         remember: "supper",
         mood: "pleased",
@@ -82,6 +84,7 @@ export const CAMP_SCENES = {
       },
       {
         t: "Tonight you’ll eat what I eat. Bring it all from my boat.",
+        nature: { paid: 4 },
         sub: "Costs 2 grain",
         grain: 2,
         you: 6,
@@ -113,6 +116,7 @@ export const CAMP_SCENES = {
     opts: [
       {
         t: "Give him bread for the road, and let him go back to her until it’s over.",
+        nature: { brothers: 5 },
         you: 7,
         remember: "boy",
         later: ["boy-who-ran-comes-back", [2, 5]],
@@ -122,6 +126,7 @@ export const CAMP_SCENES = {
       },
       {
         t: "Beat him. The others have to be able to count on him.",
+        nature: { vicious: 6 },
         you: -4,
         his: 1,
         deed: ["You had a boy beaten for going home", { justice: 1, mercy: -2 }],
@@ -130,6 +135,7 @@ export const CAMP_SCENES = {
       },
       {
         t: "Ask the men who stand next to him. It’s their backs that he left.",
+        nature: { brothers: 6 },
         you: 4,
         deed: ["You let the soldiers judge one of their own", { justice: 2 }],
         text: "They talked for longer than I’d expected, Pharaoh. They want him to dig the ditches for a month, and one of them is going to walk home with him on the rest days, so that he doesn’t have to run. I’d never have thought of that. I don’t think that you would have either, if you’ll let me say so.",
@@ -138,6 +144,7 @@ export const CAMP_SCENES = {
   },
 
   bread: {
+    notUnder: ["keepsPay", "loots", "cruel"], // because none of them would have done this
     mood: "calm",
     open: "I wasn’t going to say anything, Pharaoh, but you’ve been eating with us, so you’ve seen it. It’s ten loaves for each man, and it’s been eight since the flood. {Leader} has been making up the difference from {his} own house. {He} never talks about it. One of the bakers told us.",
     asks: [
@@ -169,6 +176,7 @@ export const CAMP_SCENES = {
       },
       {
         t: "Open the next sacks here, in front of everybody, and weigh them.",
+        nature: { paid: 3 },
         you: 5,
         remember: "bread",
         later: ["light-sacks", [1, 3]],
@@ -261,6 +269,7 @@ export const CAMP_SCENES = {
       },
       {
         t: "Nobody lays a hand on the pharaoh. Take him away.",
+        nature: { vicious: 4 },
         you: -8,
         his: 4,
         deed: ["You punished a soldier for doing what you’d told him to", { justice: -2, mercy: -1 }],
@@ -282,6 +291,7 @@ export const CAMP_SCENES = {
     opts: [
       {
         t: "I’ll hold him.",
+        nature: { brothers: 6 },
         you: 9,
         remember: "hand",
         later: ["man-with-one-hand", [3, 7]],
@@ -344,6 +354,7 @@ export const CAMP_SCENES = {
     opts: [
       {
         t: "From tomorrow they change places. Spearmen shoot, and archers stand in the line.",
+        nature: { brothers: 8 },
         you: 7,
         remember: "quarrel",
         mood: "pleased",
@@ -377,6 +388,7 @@ export const CAMP_SCENES = {
     opts: [
       {
         t: "Leave the donkey alone. I’ll carry my own, and a skin for somebody else.",
+        nature: { brothers: 5 },
         you: 8,
         remember: "water",
         mood: "pleased",
@@ -412,6 +424,7 @@ export const CAMP_SCENES = {
     opts: [
       {
         t: "Give me one of the spades.",
+        nature: { brothers: 6 },
         you: 9,
         remember: "grave",
         deed: ["You dug a soldier’s grave", { kin: 1, soldiers: 2, gods: 1 }],
@@ -451,6 +464,83 @@ export const CAMP_SCENES = {
         you: -3,
         his: 3,
         text: "It’s done, Pharaoh. {Leader} said a few words. {He}’d known him.",
+      },
+    ],
+  },
+
+  thief: {
+    mood: "angry",
+    open: "We’ve caught a man in the stores, Pharaoh. He isn’t one of ours. He came over the wall for flour, and there was a boy on guard, and he pushed him, and the boy hit his head. He’s awake now, but he doesn’t know what day it is. The others have got the man out by the fire. They’d like to know whether you’re going to bed soon.",
+    asks: [
+      {
+        t: "Who is he?",
+        text: "He’s a shepherd, he says. His sheep died, and he’d walked for four days, and he smelled bread. I’m not saying that he’s lying, Pharaoh. I’m saying that the boy is nineteen, and he’s just asked me twice where his mother is.",
+      },
+      {
+        t: "What do they want to do to him?",
+        text: "I didn’t ask, Pharaoh. They’d stopped talking about it when I got there. They were only standing round him, and one of them was putting his ring in his pocket so that it wouldn’t get scratched.",
+      },
+    ],
+    opts: [
+      {
+        t: "I’m going to bed now.",
+        you: 3,
+        nature: { vicious: 12 },
+        deed: ["You let your soldiers do as they liked with a thief", { mercy: -3, justice: -2 }],
+        mood: "calm",
+        text: "Good night, Pharaoh. Nobody will ever come over that wall again, I can promise you that. They were very pleased with themselves this morning. I noticed that they didn’t look at each other much.",
+      },
+      {
+        t: "He’ll sit with the boy until he’s well, and do his work for him.",
+        you: 5,
+        nature: { brothers: 7 },
+        deed: ["You made a thief look after the boy he had hurt", { mercy: 2, justice: 2 }],
+        text: "They didn’t like it, Pharaoh, for about two days. Then the boy remembered what day it was, and it was the shepherd who came running to tell us, and he was crying so much that nobody could understand him. He’s still here. He’s very good with the donkey.",
+      },
+      {
+        t: "Tie him up. In the morning I’ll hear him, and I’ll hear the boy.",
+        you: 2,
+        nature: { vicious: -4 },
+        deed: ["You judged a thief in the soldiers’ camp by daylight", { justice: 2 }],
+        text: "It’s different in the daylight, Pharaoh. I’d never thought about it before. They all came to listen, and they’d brought their sticks with them, and by noon most of them were leaning on them.",
+      },
+    ],
+  },
+
+  counting: {
+    mood: "calm",
+    open: "They’ve been doing sums, Pharaoh, and that’s never a good sign. There’s a man here whose cousin fought for a prince in Libya for one summer, and he came home with a gold ring and a second wife. They’ve worked out what each of them has cost you since he was trained, and what he’d be worth over there. They asked me to say that it’s only a sum.",
+    asks: [
+      {
+        t: "Would they go?",
+        text: "Some would talk about it until they were old, Pharaoh. One or two would go. But that isn’t what worries me. A man who knows his price starts to wonder every morning whether he’s getting it.",
+      },
+    ],
+    opts: [
+      {
+        t: "Then let’s make the sum come out better. Give them this.",
+        sub: "Costs 2 gold",
+        gold: 2,
+        you: 5,
+        nature: { paid: 10 },
+        pays: 1,
+        mood: "pleased",
+        text: "You put it into their hands yourself, Pharaoh, so there was nobody in between, and they noticed that. They’d fight anybody for you tonight. I’d only say that they’ve already begun on the next sum, and it starts where this one ended.",
+      },
+      {
+        t: "What did the cousin’s friends get, the ones who didn’t come home?",
+        you: 4,
+        nature: { brothers: 6, paid: -5 },
+        text: "Nobody had asked him that, Pharaoh. They went and did. It turns out that there’d been nine of them, and that he’d taken the ring off one of the others. They’ve been quiet since, and somebody’s rubbed out the sum.",
+      },
+      {
+        t: "Whoever is best with a spear this month gets a gold ring from me.",
+        sub: "Costs 1 gold",
+        gold: 1,
+        you: 3,
+        nature: { vicious: 5, paid: 5 },
+        skill: 0.05,
+        text: "They’ve never worked so hard, Pharaoh, and there are three broken arms, and two of those weren’t accidents. A man from the second company won it. He sleeps with his hand under him.",
       },
     ],
   },

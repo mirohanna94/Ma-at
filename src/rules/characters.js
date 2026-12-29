@@ -1,5 +1,6 @@
 // The people who hold the jobs: what kind of person each one is, growing old, dying, being sent away and replaced.
 import { commandsSoldiers, placesAreEmptiedBy, somebodyElseLeads, theyDefyYou } from "../army/standoff.js";
+import { spiesArePunishedBy } from "../army/spy.js";
 import { clamp } from "../lib/maths.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { newDoctor } from "./doctor.js";
@@ -394,6 +395,19 @@ placesAreEmptiedBy((who) => {
   const { replace } = nobleLeaves(+who.slice(5), "exile");
   return { replace, next: () => somebodyElseLeads(+who.slice(5)) };
 });
+
+// For a spy whose word has cost you an army. Nobody asks what they did.
+spiesArePunishedBy((fate, guilty) =>
+  sendAway({
+    name: nameOfPost("eyes"),
+    post: "eyes",
+    fate,
+    guilty,
+    last: "It’s decided.",
+    replace: () => void newHolder("eyes"),
+    next: () => chooseSuccessor("eyes"),
+  }),
+);
 
 // The same for the leader of a city, on a visit there.
 export function sendNobleAwayOption(cityIndex) {

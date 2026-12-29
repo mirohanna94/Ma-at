@@ -14,6 +14,8 @@ import {
   THEBES,
 } from "./companies.js";
 import { citiesWithSoldiers, sendCompany } from "./army-season.js";
+import { characterOf, paidLately } from "./character.js";
+import { gladToBeRid, leadersAreFiredBy, menHate, willBeMissed } from "./leader-talk.js";
 import { exileBegins, menCameHome } from "./exile.js";
 import {
   ALONE,
@@ -26,7 +28,7 @@ import {
   THREAT,
   WAITING,
 } from "./standoff-text.js";
-import { fill, lineOf, nameOfCity, withCapitals } from "./words.js";
+import { fill, lineOf, nameOfCity, partInWords, withCapitals } from "./words.js";
 import { MEMORIES } from "./camp-text.js";
 import { armyStrength, callBattle } from "../rules/battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
@@ -59,7 +61,6 @@ export function factsOf(leader, more = {}) {
     him: her ? "her" : "him",
     his: her ? "her" : "his",
     himself: her ? "herself" : "himself",
-    men: menIn(companiesAt(leader.city)),
     ...more,
   });
 }
@@ -72,8 +73,11 @@ export const commandsSoldiers = (who) => {
 // The part of each company that would leave with somebody. `for you` is anything done at the last moment.
 function whoWouldGo(list, forYou = 0) {
   return list.map((company) => {
-    const lean = company.you + forYou - company.his + (random() - 0.5) * 2 * LUCK;
-    return { company, share: Math.max(0, Math.min(1, 0.5 - lean / EVEN_SPREAD)) };
+    const kind = characterOf([company]);
+    const gold = kind === "paid" ? (paidLately(company) ? 10 : -6) : 0; // they look at who paid them last
+    const lean = company.you + forYou + gold - company.his + (random() - 0.5) * 2 * LUCK;
+    const together = kind === "brothers" ? 1.5 : 1; // men who look after each other go, or stay, together
+    return { company, share: Math.max(0, Math.min(1, 0.5 - (lean / EVEN_SPREAD) * together)) };
   });
 }
 
@@ -129,12 +133,14 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
     ...(opts ? { opts } : {}),
     ...more,
   });
-  const emptied = () => {
+  const emptied = (sorry = true) => {
+    const afterwards = willBeMissed(city);
     leaves.replace();
     companiesAt(city).forEach((company) => {
       company.his = NEW_LEADER;
       company.led = leaderOf(city).n;
     });
+    afterwards(sorry);
   };
   // Whatever is said last, the empty place is talked about after it.
   const then = (scene) => ({
@@ -176,7 +182,7 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
   }
 
   function killedByYourMen() {
-    emptied();
+    emptied(false);
     recordDeed("kill");
     shiftLoyalty("army", 6);
     note(say(STANDOFF_NOTES.killed), "odd");
@@ -222,18 +228,20 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
   }
 
   function someHaveGone(each, everybody) {
+    const before = menIn(list);
     const gone = theyLeave(leader, each, everybody);
+    const part = partInWords(gone, before);
     emptied();
     shiftLoyalty("army", -8);
     const left = companiesAt(city);
     const stayed = menIn(left);
-    note(say(STANDOFF_NOTES.split, { gone }), "bad");
+    note(say(STANDOFF_NOTES.split, { part }), "bad");
     const teller = stayed ? soldier() : watcher;
     const [why, where] = SPLIT.asks;
     return withQuestions({
       who: teller,
       mood: "hurt",
-      text: say(stayed ? SPLIT.open : SPLIT.all, { gone, stayed }),
+      text: say(stayed ? SPLIT.open : SPLIT.all, { part }),
       asks: [
         { t: say(why.t), mood: "hurt", text: say(why.text) },
         { t: where.t, mood: "calm", text: where[foe] },
@@ -304,7 +312,7 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
         queueScene({
           who: watcher,
           mood: "hurt",
-          text: say(SPLIT.caught, { back }),
+          text: say(SPLIT.caught),
           opts: [
             { t: forgive[0], f: () => answer("calm", forgive[1]) },
             {
@@ -329,15 +337,15 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
     doDeed(say("You had {leader} put in chains"), { justice: -1, mercy: -1 });
     if (his > you + 4) {
       const each = list.map((company) => ({ company, share: 1 }));
-      const gone = theyLeave(leader, each, true);
+      theyLeave(leader, each, true);
       emptied();
       shiftLoyalty("army", -12);
-      note(say(STANDOFF_NOTES.split, { gone }), "bad");
+      note(say(STANDOFF_NOTES.split, { part: "all of" }), "bad");
       const [t, text] = CHAINED.freedAnswer;
       return {
         who: watcher,
         mood: "afraid",
-        text: say(CHAINED.freed, { gone }),
+        text: say(CHAINED.freed),
         opts: [{ t, f: () => then({ who: watcher, ...answer("hurt", text) }) }],
       };
     }
@@ -366,6 +374,9 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
     };
   }
 
+  if (menHate(city)) {
+    return gladToBeRid({ city, facts, fate, soldier: soldier(), emptied, then });
+  }
   // Words from somebody they know are worth something, and from a stranger they aren't.
   const yourWords = feelingOf(list).you >= ADORED ? 12 : -4;
   return withQuestions({
@@ -410,7 +421,7 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
 const TIRED_OF_YOU = 48; // what they think of the pharaoh, below which they begin to count
 const MANY = 180; // men
 const NOT_AGAIN = 6; // seasons
-const SAYS_SO = 0.4;
+const SAYS_SO = 0.6;
 const GOLD = 4;
 
 // Somewhere else for them to be: Thebes, or from there a city with a guild of its own.
@@ -541,3 +552,10 @@ let placeOf;
 export const placesAreEmptiedBy = (how) => {
   placeOf = how;
 };
+
+// You're in the camp with them, or somebody has brought you the news of it.
+export function toldToGo(city) {
+  const { who } = leaderOf(city);
+  return theyDefyYou({ who, leaves: placeOf(who) });
+}
+leadersAreFiredBy(toldToGo);

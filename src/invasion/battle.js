@@ -120,6 +120,7 @@ function fight(self) {
   callBattle({
     me: ourStrength(),
     companies: defenders(),
+    defend: true,
     foe: march().n,
     see: march().counted,
     self,

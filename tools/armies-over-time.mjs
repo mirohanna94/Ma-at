@@ -13,6 +13,7 @@ const army = await import("../src/army/companies.js");
 const { guildsThatTrain, train, whyNot } = await import("../src/army/training.js");
 const { sendCompany } = await import("../src/army/army-season.js");
 const { visitCamp } = await import("../src/army/camp.js");
+const character = await import("../src/army/character.js");
 const { theyDefyYou } = await import("../src/army/standoff.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -30,7 +31,7 @@ const PLANS = {
   "four companies, a month there each season": { most: 4, camp: 1 },
   "four companies, sent on to Thebes": { most: 4, camp: 0, home: 1 },
 };
-const COUNTS = ["threats", "killed", "alone", "some", "all", "hungry"];
+const COUNTS = ["vicious", "brothers", "paid", "glad", "threats", "killed", "alone", "some", "all", "hungry"];
 
 const rows = {};
 for (const [name, { most, camp, home }] of Object.entries(PLANS)) {
@@ -40,6 +41,9 @@ for (const [name, { most, camp, home }] of Object.entries(PLANS)) {
   const watch = (text) => {
     total.threats += /isn’t something for a letter|commander for a good while now/.test(text);
     total.killed += /We killed (him|her) there/.test(text);
+    total.glad += /already packed (his|her) bag|stood there and let it happen|we wouldn’t stand there/.test(
+      text,
+    );
     total.alone += /asked who was coming, Pharaoh, and nobody said yes/.test(text);
     total.some += /I’ve counted twice/.test(text);
     total.all += /^They’ve gone, Pharaoh/.test(text);
@@ -113,6 +117,10 @@ for (const [name, { most, camp, home }] of Object.entries(PLANS)) {
       passSeason();
       total.seasons++;
       total.men += army.menIn(army.companies());
+      const kind = character.characterOf(army.companies());
+      if (kind) {
+        total[kind]++;
+      }
       total.grain += now().grain;
       total.gold += now().gold;
       total.hungry += now().hungryYear;
@@ -129,6 +137,13 @@ for (const [name, { most, camp, home }] of Object.entries(PLANS)) {
     "went alone": each(total.alone),
     "took some": each(total.some),
     "took all": each(total.all),
+    "glad to see one go": each(total.glad),
+    ...Object.fromEntries(
+      ["vicious", "brothers", "paid"].map((kind) => [
+        kind,
+        Math.round((100 * total[kind]) / total.seasons) + "%",
+      ]),
+    ),
     "battles won": Math.round((100 * total.won) / (total.wars || 1)) + "%",
     "short of bread": each(total.hungry),
   };
@@ -145,6 +160,7 @@ for (const seasons of [2, 4, 8, 16]) {
       newGame();
       beginTowns();
       const city = 7;
+      character.leading(city).way = "plain";
       for (let i = 0; i < 3; i++) {
         army.addCompany(i % 2 ? "bow" : "spear", city, {
           his: army.NEW_LEADER + Math.min(9, seasons) * 5 + Math.max(0, seasons - 9) * 2,

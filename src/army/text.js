@@ -44,7 +44,7 @@ export const ARMY_STONE = {
   campSub: "Takes a month. You’ll live in their camp",
   campAway: "Sail there to visit them. Their camp is one of the places that you can go to in the city.",
   whose:
-    "Nobody can tell you for certain whom they’d follow. Men think most of whoever feeds them, and leads them, and is there.",
+    "Nobody can tell you for certain whom they’d follow. Men think most of whoever feeds them, and leads them, and is there. In time they also become like whoever leads them, so go and see for yourself what sort of men they’re turning into.",
   hungry: "They went short of bread last season.",
 };
 

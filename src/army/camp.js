@@ -1,7 +1,9 @@
 // Living with your soldiers, for a week on a visit to their city or for a whole month. What you do there is what they
 // think of you afterwards, and nobody tells you for certain what that is. The words are in camp-text.js.
 import { armyStore, companiesAt, feel, feelingOf, leaderOf, shoots, THEBES } from "./companies.js";
-import { factsOf } from "./standoff.js";
+import { leading, menArePaid, shapeAll } from "./character.js";
+import { menTalkAboutTheirLeader } from "./leader-talk.js";
+import { factsOf, toldToGo } from "./standoff.js";
 import { CAMP, CAMP_LATER, CAMP_NOTES, CAMP_SCENES, CLUES, LEADER_ASKS } from "./camp-text.js";
 import { fill, lineOf } from "./words.js";
 import { mattersPassMonth } from "../matters/matters.js";
@@ -37,7 +39,10 @@ function nextScene(city) {
   const been = ((store.been ??= {})[city] ??= []);
   const list = companiesAt(city);
   const both = list.some(shoots) && list.some((company) => !shoots(company));
-  const fits = Object.keys(CAMP_SCENES).filter((id) => both || !CAMP_SCENES[id].both);
+  const { way } = leading(city);
+  const fits = Object.keys(CAMP_SCENES).filter(
+    (id) => (both || !CAMP_SCENES[id].both) && !CAMP_SCENES[id].notUnder?.includes(way),
+  );
   let left = fits.filter((id) => !been.includes(id));
   if (!left.length) {
     been.length = 0;
@@ -57,12 +62,24 @@ export function visitCamp(city, long, evenings = long === "month" ? 3 : 1) {
   const { you, his } = feelingOf(companiesAt(city));
   const how = his > you + CLEARLY ? "his" : you > WELL_KNOWN ? "known" : "stranger";
   let still = evenings;
+  let talked = false;
   const askedByLeader = his > you && random() < 0.6;
   everybody(city, { you: BEING_THERE[long] });
   note(say(CAMP_NOTES[long]), "good");
   state.fac.army.seen = 0;
 
   const goOn = () => {
+    // The first evening is when somebody comes to talk about whoever leads them, if anybody does.
+    const said =
+      !talked &&
+      still > 0 &&
+      menTalkAboutTheirLeader(city, { soldier, facts, fire: () => toldToGo(city), then: onward });
+    if (said) {
+      talked = true;
+      still--;
+      return said;
+    }
+    talked = true;
     if (still-- > 0) {
       const id = nextScene(city);
       return play(CAMP_SCENES[id]);
@@ -106,6 +123,10 @@ export function visitCamp(city, long, evenings = long === "month" ? 3 : 1) {
         state.grain -= grain;
         state.stone -= stone;
         everybody(city, { you: Math.round((given.you ?? 0) * 0.75), his: given.his });
+        shapeAll(city, given.nature);
+        if (given.pays) {
+          menArePaid(city);
+        }
         if (given.skill) {
           companiesAt(city).forEach((company) => (company.q = Math.min(1, company.q + given.skill)));
         }

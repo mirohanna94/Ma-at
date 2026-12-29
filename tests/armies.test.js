@@ -20,6 +20,7 @@ const guilds = await import("../src/guilds/guilds.js");
 const army = await import("../src/army/companies.js");
 const training = await import("../src/army/training.js");
 const season = await import("../src/army/army-season.js");
+const character = await import("../src/army/character.js");
 const standoff = await import("../src/army/standoff.js");
 const camp = await import("../src/army/camp.js");
 const { campText } = await import("../src/army/words.js");
@@ -251,6 +252,76 @@ test("companies march with the army and come home with it", () => {
   assert.ok(army.companiesAt(THEBES).every(({ fights }) => fights === 1));
 });
 
+// Somebody who leads the men in one way, whoever they are.
+const leads = (city, way) => Object.assign(character.leading(city), { way });
+
+test("men become like whoever leads them, and one who keeps their pay is never loved for it", () => {
+  for (const [way, kind] of [
+    ["cares", "brothers"],
+    ["cruel", "vicious"],
+    ["keepsPay", "paid"],
+  ]) {
+    start();
+    const list = troops(EDFU, 2);
+    leads(EDFU, way);
+    for (let i = 0; i < 9; i++) {
+      season.armyPassesSeason(false);
+      now().turn++;
+    }
+    assert.equal(character.characterOf(list), kind);
+    assert.ok(way === "cares" ? list[0].his > 40 : list[0].his < army.NEW_LEADER, way);
+  }
+});
+
+test("gold that is sent to the men stops at a leader who keeps it", () => {
+  for (const [way, arrives] of [
+    ["plain", true],
+    ["keepsPay", false],
+  ]) {
+    start();
+    const list = troops(EDFU, 2);
+    leads(EDFU, way);
+    const { gold } = now();
+    season.sendPay(EDFU);
+    season.sendPay(EDFU);
+    assert.equal(now().gold, gold - 2, "once a season, and it costs the same either way");
+    assert.equal(character.paidLately(list[0]), arrives);
+  }
+});
+
+test("the men love you for sending away somebody they hate, and miss somebody good", () => {
+  const thinks = (way, his, ...words) => {
+    start();
+    const list = troops(EDFU, 3, { you: 56, his });
+    leads(EDFU, way);
+    const { who } = army.leaderOf(EDFU);
+    talk(standoff.toldToGo(EDFU), choose(...words), who);
+    return list[0];
+  };
+  const glad = thinks("cruel", 8, "Go back to your fires");
+  assert.ok(glad.you > 66 && !glad.sad);
+  const sorry = thinks("cares", 45, "go and ask them", "Wait.");
+  assert.ok(sorry.you < 56 && character.missTheirLeader([sorry]));
+});
+
+test("each kind of men has a battle that suits it and one that doesn't", () => {
+  start();
+  const [one] = troops(THEBES, 1);
+  const lead = (kind, defend, paid) => {
+    Object.assign(one, { nature: { vicious: 0, brothers: 0, paid: 0, [kind]: 70 }, paid });
+    return character.characterInBattle([one], defend).lead;
+  };
+  assert.ok(lead("vicious", false) > 0 && lead("vicious", true) < 0);
+  assert.ok(lead("brothers", false) < 0 && lead("brothers", true) > 0);
+  assert.ok(lead("paid", false, now().turn) > 0 && lead("paid", false, now().turn - 9) < 0);
+  delete one.nature;
+  assert.equal(
+    lead.length && character.characterInBattle([one], true).lead,
+    0,
+    "soldiers from an older save",
+  );
+});
+
 test("games saved before there were companies go on, and a random reign can begin", async () => {
   start();
   delete now().armies;
@@ -265,6 +336,8 @@ test("games saved before there were companies go on, and a random reign can begi
 test("everybody can be heard to the end, and nothing that was written is never said", async () => {
   const text = await import("../src/army/standoff-text.js");
   const camps = await import("../src/army/camp-text.js");
+  const { LEADER_NOTES: said, ...leaders } = await import("../src/army/leader-text.js");
+  const { PAY: pay, KINDS_OF_MEN: kinds, ...before } = await import("../src/army/character-text.js");
   const words = await import("../src/army/text.js");
   const battles = () => {
     for (let i = 0; i < 20 && now().q.length; i++) {
@@ -277,7 +350,7 @@ test("everybody can be heard to the end, and nothing that was written is never s
       }
     }
   };
-  for (let game = 0; game < 1200; game++) {
+  for (let game = 0; game < 3000; game++) {
     start();
     now().at.barracks = game % 3;
     const city = [THEBES, EDFU, SAIS, MEMPHIS][game % 4];
@@ -286,6 +359,9 @@ test("everybody can be heard to the end, and nothing that was written is never s
       you,
       his: Math.random() * 90,
       shared: Object.keys(camps.MEMORIES)[game % 10],
+      nature: { vicious: 0, brothers: 0, paid: 0, [["vicious", "brothers", "paid"][game % 7]]: 60 },
+      paid: game % 2 ? now().turn : -9,
+      sad: game % 11 ? -1 : now().turn + 1,
     });
     const { person } = army.leaderOf(city);
     person.tr.forEach((_, i) => (person.tr[i] = Math.floor(Math.random() * 4)));
@@ -294,6 +370,8 @@ test("everybody can be heard to the end, and nothing that was written is never s
     }
     now().king.f = game % 5 === 0 ? 1 : 0;
     const who = army.leaderOf(city).who;
+    callBattle({ foe: 3, text: "", companies: army.companiesAt(city), defend: game % 4 > 1, done() {} });
+    battles();
     if (game % 3 === 0) {
       talk(camp.campInTheCity(city, { weeksLeft: 1 + (game % 2), takeAll() {} }));
       talk(camp.visitCamp(city, "month"));
@@ -321,7 +399,7 @@ test("everybody can be heard to the end, and nothing that was written is never s
   const lines = (one) => (typeof one === "string" ? [one] : one ? Object.values(one).flatMap(lines) : []);
   const known = (line) => line.split(/\{\w+\}/).sort((one, other) => other.length - one.length)[0];
   const all = [...heard].join("\n");
-  const elsewhere = /^(role|remember|later|place|deed|mood|who)$/;
+  const elsewhere = /^(role|remember|notUnder|later|place|deed|mood|who)$/;
   const spoken = (one) =>
     typeof one !== "object" || !one
       ? one
@@ -332,12 +410,12 @@ test("everybody can be heard to the end, and nothing that was written is never s
         );
   const { STANDOFF_NOTES: notes, ...scenes } = text;
   const { CAMP_NOTES: more, MEMORIES: memories, ...evenings } = camps;
-  const silent = [scenes, evenings]
+  const silent = [scenes, evenings, leaders, before]
     .map(spoken)
     .flatMap(lines)
     .filter((line) => !all.includes(inUnits(known(line))));
   assert.deepEqual([...new Set(silent)], []);
-  [scenes, evenings, notes, more, memories, words]
+  [scenes, evenings, leaders, before, said, pay, kinds, notes, more, memories, words]
     .flatMap(lines)
     .forEach((line) => assert.doesNotMatch(line, /—|camel|\bhack/i));
 });

@@ -1,6 +1,6 @@
 // A city that the enemy holds: what they break, how it goes on without you, and three ways to get it back.
 import { hundredsToMarch } from "../army/companies.js";
-import { sizeInWords } from "../army/words.js";
+import { comparedInWords, readyToMarch } from "../army/words.js";
 import { victoryStela } from "../events/victory-stela.js";
 import { armyStrength, callBattle } from "../rules/battle.js";
 import { newNoble } from "../rules/characters.js";
@@ -277,11 +277,11 @@ export function takeBackOption() {
   return [
     {
       t: fill(TAKE_BACK.t),
-      sub: hundredsToMarch() + " hundred men ready to march",
+      sub: readyToMarch(oursNow()),
       f: () => {
         const helped = state.cities[heldCity()].you >= 45 ? TAKE_BACK.with : fill(TAKE_BACK.without);
         return speak("general", "pleased", TAKE_BACK.ready, {
-          more: { us: sizeInWords(oursNow()), foes: sizeInWords(theirsNow()), helped },
+          more: { matched: comparedInWords(oursNow(), theirsNow()), helped },
           opts: [
             { t: TAKE_BACK.lead, sub: "Takes a month. You may be hurt", f: () => storm(true) },
             { t: TAKE_BACK.send, f: () => storm(false) },

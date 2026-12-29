@@ -1,5 +1,6 @@
 // How strong the army is, and calling a battle.
 import { companiesAt, mixOf, steadyMen, strengthOfCompanies, THEBES } from "../army/companies.js";
+import { characterInBattle } from "../army/character.js";
 import { afterTheBattle } from "../army/army-season.js";
 import { armyInWords, comparedInWords } from "../army/words.js";
 import { clamp } from "../lib/maths.js";
@@ -30,12 +31,13 @@ export function armyStrength(men = handsAt("barracks"), list = companiesAt(THEBE
 // Spears and bows together are worth more than either alone.
 const MIX = { both: 0.5, noSpears: -0.5, noBows: -0.5 };
 
-// `companies` are those who fight in it. `done` gets whether it was won, and how many of those men died.
+// `companies` are those who fight in it, and `defend` is true when they stand in front of their own city. `done` gets whether it was won, and how many of those men died.
 export function callBattle(battle) {
   const inPalace = battle.place === "the palace";
   const list = battle.companies ?? (inPalace ? [] : companiesAt(THEBES));
   const strength = battle.me ?? armyStrength();
-  const lead = clamp(strength - battle.foe + (MIX[mixOf(list)] ?? 0), -2, 2);
+  const men = characterInBattle(list, battle.defend);
+  const lead = clamp(strength - battle.foe + (MIX[mixOf(list)] ?? 0) + men.lead, -2, 2);
   const support = state.cities.reduce(
     (soFar, city, index) => (city.god > (soFar < 0 ? 58 : state.cities[soFar].god) ? index : soFar),
     -1,
@@ -45,7 +47,7 @@ export function callBattle(battle) {
     me: strength,
     foe: battle.foe,
     see: !!battle.see,
-    redo: (battle.self ? 1 : 0) + (state.tactic ? 1 : 0) + (steadyMen(list) ? 1 : 0),
+    redo: (battle.self ? 1 : 0) + (state.tactic ? 1 : 0) + (steadyMen(list) ? 1 : 0) + men.again,
     safe:
       support >= 0
         ? {
@@ -71,6 +73,9 @@ export function callBattle(battle) {
   );
   if (armyInWords(list)) {
     parts.push(armyInWords(list));
+  }
+  if (men.says) {
+    parts.push(men.says);
   }
   if (summary.see) {
     parts.push("Senu’s man is in their camp. You’ll see their throw before they make it.");

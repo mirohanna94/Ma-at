@@ -1,6 +1,7 @@
 // "Go to war", on the war stone: the commander says where the army could march, or why it can't yet.
 import { hundredsToMarch } from "../army/companies.js";
-import { inWords } from "../text/childhood.js";
+import { sizeInWords } from "../army/words.js";
+import { armyStrength } from "../rules/battle.js";
 import { heldCity, marching } from "../invasion/enemies.js";
 import { planRaid, raidIsOut, whoCouldRaid } from "../guilds/border.js";
 import { RAID } from "../guilds/border-text.js";
@@ -46,7 +47,7 @@ export function goToWar() {
     who: "general",
     mood: "pleased",
     text:
-      `There are ${inWords(hundredsToMarch())} hundred men ready to march, Pharaoh, and they’d rather march than drill. We can go up the river for the gold of Kush and come home again. Or we can go to stay, there or in the west or along the coast.` +
+      `What we have is ${sizeInWords(armyStrength())}, Pharaoh, and the men would rather march than drill. We can go up the river for the gold of Kush and come home again. Or we can go to stay, there or in the west or along the coast.` +
       (nubia().wed
         ? " I won’t take Napata itself, though, while your own family lives in the king’s house."
         : nubia().under

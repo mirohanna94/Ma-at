@@ -1,6 +1,7 @@
 // Who marches on Egypt, and why. The state of a march is kept in state.invasion, explained in docs/STATE.md.
 import { companiesAt, THEBES } from "../army/companies.js";
-import { sizeInWords } from "../army/words.js";
+import { spyWeighs } from "../army/spy.js";
+import { comparedInWords, sizeInWords } from "../army/words.js";
 import { kushKeepsPeace } from "../lands/nubia.js";
 import { armyStrength } from "../rules/battle.js";
 import { peopleDie } from "../rules/deaths.js";
@@ -215,6 +216,8 @@ export function fill(text, more = {}) {
     general: COURT.general.n,
     us: sizeInWords(ourStrength()),
     n: sizeInWords(n),
+    matched: comparedInWords(ourStrength(), n),
+    weighed: spyWeighs(ourStrength(), n, "defend"),
     ...more,
   };
   for (const word of Object.keys(words)) {

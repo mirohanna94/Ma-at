@@ -16,6 +16,8 @@ import {
   soldiersGuildAt,
   THEBES,
 } from "./companies.js";
+import { PAY } from "./character-text.js";
+import { canPay, goldIsSent, growsLikeItsLeader, likesOf, lostByCharacter, shape } from "./character.js";
 import { ARMY_NOTES } from "./text.js";
 import { recruitsAreReady } from "./training.js";
 import { capital, fill, menInWords, nameOfCity } from "./words.js";
@@ -30,7 +32,6 @@ const A_LONG_WAY = 45; // further than this along the river takes two months
 const FEWEST = 25; // fewer than this aren't a company any more
 const GROW_BACK = 10; // men a season, in the city that trained them
 const KNOWN_WELL = 55; // after this it takes longer
-const GETS_USED_TO = 5; // how much more men think of the same leader after each season
 const KNOWN_ABROAD = 5; // companies, before neighbours send gifts
 
 export const monthsTo = (from, to) => (Math.abs(CITY_SPOTS[from].x - CITY_SPOTS[to].x) > A_LONG_WAY ? 2 : 1);
@@ -50,6 +51,14 @@ export function sendCompany(company, to) {
     }),
   );
   return true;
+}
+
+// It costs a unit of gold for each company, and it doesn't have to be done.
+export function sendPay(city) {
+  if (canPay(city)) {
+    const gold = goldIsSent(city);
+    note(fill(PAY.note, { gold, city: nameOfCity(city), Leader: capital(leaderOf(city).n) }));
+  }
 }
 
 // Once they have new orders from somebody else, whoever led them before is only a man whom they used to know.
@@ -112,11 +121,11 @@ function companyPassesSeason(company, hungry) {
   }
   meetTheirLeader(company);
   const { person } = leaderOf(company.at);
-  // Whoever is generous, or goes first, is liked sooner.
-  const liked =
-    (is(person, "generous") ? 1 : 0) + (is(person, "brave") ? 1 : 0) - (is(person, "timid", true) ? 2 : 0);
+  // They get used to whoever treats them well enough, and sooner to somebody who goes first.
+  const liked = likesOf(company.at) + (is(person, "brave") ? 1 : 0) - (is(person, "timid", true) ? 2 : 0);
+  growsLikeItsLeader(company);
   feel(company, {
-    his: company.his < 90 ? (GETS_USED_TO + liked) * (company.his > KNOWN_WELL ? 0.4 : 1) : 0,
+    his: liked < 0 ? liked : company.his < 90 ? liked * (company.his > KNOWN_WELL ? 0.4 : 1) : 0,
     you: company.you > 36 ? -1.5 : 0,
   });
   if (hungry) {
@@ -201,10 +210,14 @@ export function companiesComeHome() {
 export function afterTheBattle(list, won, ledBy) {
   let dead = 0;
   for (const company of list) {
-    const lost = Math.min(company.men, won ? randInt(3, 12) : randInt(18, 40));
+    const lost = Math.min(
+      company.men,
+      (won ? randInt(3, 12) : randInt(18, 40)) + lostByCharacter(company, won),
+    );
     dead += lost;
     company.men -= lost;
     company.fights++;
+    shape(company, { brothers: 3 });
     company.q = Math.max(0.3, company.q - 0.05); // spears break
     feel(company, ledBy === "you" ? { you: won ? 16 : 6, his: -4 } : { you: won ? 1 : -6, his: won ? 9 : 2 });
   }

@@ -1,5 +1,6 @@
 // Puts the army into words, so that nobody in the game ever has to give a number for how strong it is.
-import { companiesAt, isVeteran, menIn, mixOf, shoots, steadyMen, trainingNow } from "./companies.js";
+import { companiesAt, isVeteran, mixOf, shoots, steadyMen, trainingNow } from "./companies.js";
+import { characterInWords } from "./character.js";
 import { IN_WORDS, LOOKS, TRAINING } from "./text.js";
 import { inAList } from "../rules/city-crews.js";
 import { ENDS, lineFor, slidersOf } from "../rules/sliders.js";
@@ -9,6 +10,7 @@ export const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) =>
 export const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 export const sizeInWords = (strength) => IN_WORDS.sizes[Math.max(1, Math.min(5, Math.round(strength))) - 1];
+export const readyToMarch = (strength) => `What’s ready to march is ${sizeInWords(strength)}`;
 export const comparedInWords = (us, them) =>
   IN_WORDS.compared[Math.max(-2, Math.min(2, Math.round(us - them)))];
 
@@ -22,7 +24,7 @@ export const menInWords = ({ kind, men }) =>
 export function looksOf(company) {
   const { q, fights } = company;
   const [, weapons] = LOOKS.weapons[shoots(company) ? "bow" : "spear"].find(([below]) => q < below);
-  return `${weapons}. ${fill(LOOKS.fights[Math.min(2, fights)], { n: fights })}.`;
+  return `${weapons}. ${fill(LOOKS.fights[Math.min(2, fights)], { n: fights })}.${characterInWords([company]) && ` ${characterInWords([company])}.`}`;
 }
 
 // "two companies of spearmen and one of Nubian archers"
@@ -38,6 +40,18 @@ export function companiesInWords(list) {
     ),
   );
 }
+
+// How many of them left, said as somebody would who had only looked: "about half of".
+export const partInWords = (some, all) => {
+  const share = some / (all || 1);
+  return share < 0.4
+    ? "fewer than half of"
+    : share < 0.6
+      ? "about half of"
+      : share < 0.85
+        ? "most of"
+        : "nearly all of";
+};
 
 // What the commander adds about the men who will be there.
 export function armyInWords(list) {
@@ -61,7 +75,7 @@ export function campText(city) {
   const seen = here.some(isVeteran)
     ? "Some of them have been in a battle."
     : "None of them has been in a battle.";
-  return `${capital(companiesInWords(here))} ${here.length > 1 ? "are" : "is"} camped here, ${menIn(here)} men. ${seen}`;
+  return `${capital(companiesInWords(here))} ${here.length > 1 ? "are" : "is"} camped here. ${seen}`;
 }
 export const nameOfCity = (city) => CITIES[city].n;
 

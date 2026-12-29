@@ -31,7 +31,7 @@ export const WHAT_WAS_SEEN = {
 export const HOW_MANY = {
   t: "How many of them are there?",
   counted:
-    "He counted their fires on two nights and got the same number both times, so I’d trust it. I’d call them {n}, Pharaoh.",
+    "He counted their fires on two nights and got the same number both times, so I’d trust it. {weighed}",
   guessed:
     "The captain told me to say that they’re {guess}, my lord. But he counted them through the dust, and he’d been awake for three nights when he did it, so I’d be easier in my mind if somebody counted them again.",
 };
