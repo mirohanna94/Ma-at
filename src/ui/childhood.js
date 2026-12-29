@@ -1,12 +1,10 @@
-// Plays the childhood: the pharaoh's son learns one thing at a time from his father, with the game's own buttons, and only
-// the buttons he has learned about are on the screen.
-import { leftWaiting } from "../events/as-a-child.js";
+// Plays the childhood: the pharaoh's son learns one thing at a time, with the game's own buttons, while his father stands
+// beside him and talks. Egypt stays in view the whole time, and only the buttons he has learned about are on the screen.
 import { byId } from "../lib/dom.js";
 import { PALACE_X } from "../map/geography.js";
 import { backToPalace } from "../movement/camera.js";
 import { beginChildhood, grownUp, growTo, leanTowards } from "../rules/childhood.js";
 import { MEMPHIS } from "../rules/masons.js";
-import { nameOfPost } from "../rules/people-names.js";
 import { withQuestions } from "../rules/questions.js";
 import { state } from "../rules/state.js";
 import { createCoach } from "../senet/coach.js";
@@ -14,7 +12,6 @@ import { winner } from "../senet/rules.js";
 import {
   AGES,
   FATHER_AT_SENET,
-  HINTS,
   ON_THE_ROOF,
   SENET_LESSONS,
   THE_BOARD,
@@ -22,16 +19,19 @@ import {
   THE_COURT,
   THE_WORKERS,
 } from "../text/childhood.js";
+import { isTalking, standBeside, stepAway, talkBeside } from "./beside-you.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
-import { untilPlayer } from "./lesson-steps.js";
+import { clearLandNews } from "./land-news.js";
+import { stopWaiting, untilPlayer } from "./lesson-steps.js";
 import { cityTags } from "./map-tags.js";
 import { setNewsSeen } from "./news.js";
-import { setBusy } from "./session.js";
+import { sayOnBoard } from "./on-the-water.js";
+import { busy, setBusy } from "./session.js";
 import { fromThePalace } from "./sailing.js";
 import { openSheet } from "./sheets.js";
-import { showPage } from "./story-page.js";
 import { playBattle, senetTable } from "./turn.js";
+import { yearsPass } from "./years-pass.js";
 
 // Gives back what the new reign needs to know about him, or null if the player went straight to the throne.
 export async function playChildhood() {
@@ -39,41 +39,46 @@ export async function playChildhood() {
   setNewsSeen(0);
   byId("news").replaceChildren();
   byId("hud").hidden = false;
-  byId("tags").hidden = true;
+  byId("tags").hidden = false;
   backToPalace(PALACE_X);
-  refreshHud();
-  await onTheRoof();
-  for (const [lesson, play] of [
-    ["workers", theWorkers],
-    ["court", theCourt],
-    ["city", theCity],
-    ["senet", theBoard],
-  ]) {
-    if (!(await becomes(lesson))) {
-      return null;
-    }
-    await play();
-  }
+  const skipped = new Promise((skip) => {
+    byId("skip").onclick = () => {
+      // Not while a season is turning, because that has to finish first.
+      if (busy && !isTalking()) {
+        return;
+      }
+      stopWaiting();
+      stepAway();
+      openSheet(null);
+      cityTags[MEMPHIS].classList.remove("wanted");
+      setBusy(true);
+      skip(null);
+    };
+  });
+  return Promise.race([skipped, growUp()]);
+}
+
+async function growUp() {
+  await theWorkers();
+  await becomes("court");
+  await theCourt();
+  await theCity();
+  await becomes("senet");
+  await theBoard();
   return grownUp();
 }
 
-// A page says how old he is now. It gives back false if the player would rather go straight to the throne.
 async function becomes(lesson) {
-  const { age, title, wall, text } = AGES[lesson];
-  setBusy(true);
-  let skipped = false;
-  growTo(age);
+  const { age, title, text } = AGES[lesson];
+  const { age: before } = state.childhood;
+  stepAway();
+  clearLandNews();
   byId("news").replaceChildren();
-  await showPage(title, [text], "Go on", null, wall, {
-    t: "Skip to the throne",
-    f: () => (skipped = true),
-  });
-  refreshHud();
-  return !skipped;
+  let now = before;
+  await yearsPass({ title, text, years: age - before }, () => growTo(++now));
 }
 
-const fatherSays = (scene) => showDialog(withQuestions({ who: "father", mood: "calm", ...scene }));
-const closing = (t) => [{ t, f: () => null }];
+const father = (scene) => ({ who: "father", mood: "calm", ...scene });
 
 // Shows one more thing on the screen, and keeps it there.
 function reveal(...things) {
@@ -81,74 +86,59 @@ function reveal(...things) {
   refreshHud();
 }
 
-// Hands the game to the player until they've done what the lesson is about.
-async function letThem(what, hint, next) {
-  Object.assign(state.childhood, { hint, next });
+// His father says what to do, and the player does it with the button `next`.
+async function letThem(what, next, scene) {
+  state.childhood.next = next;
+  standBeside(father(scene));
   setBusy(false);
-  refreshHud();
   await untilPlayer(what);
   setBusy(true);
-  Object.assign(state.childhood, { hint: "", next: "" });
-  refreshHud();
-}
-
-async function onTheRoof() {
-  const words = ON_THE_ROOF;
-  const theRiver = (before = "") => ({
-    text: before + words.answer,
-    opts: closing(words.whatDoWeEat),
-  });
-  await fatherSays({
-    text: words.river(state.childhood.n),
-    opts: [
-      { t: words.willWe, f: () => theRiver() },
-      {
-        t: words.notAfraid,
-        f: () => {
-          leanTowards(-1);
-          return theRiver(words.notAfraidAnswer);
-        },
-      },
-    ],
-  });
-  reveal("grain");
-  await fatherSays({
-    text: words.grain,
-    asks: [
-      { t: words.whatIfEmpty, mood: "hurt", text: words.empty },
-      { t: words.otherSigns, text: words.signs, does: () => reveal("stores") },
-    ],
-    opts: closing(words.done),
-  });
+  state.childhood.next = "";
 }
 
 async function theWorkers() {
+  const roof = ON_THE_ROOF;
   const words = THE_WORKERS;
   const before = state.grain;
+  let answer = roof.willWeAnswer;
+  await talkBeside(
+    father({
+      text: roof.river(state.childhood.n),
+      opts: [
+        { t: roof.willWe, f: () => null },
+        {
+          t: roof.notAfraid,
+          f: () => {
+            leanTowards(-1);
+            answer = roof.notAfraidAnswer;
+          },
+        },
+      ],
+    }),
+  );
+  state.childhood.pointAt = "grain";
+  reveal("grain", "s1");
   const countBefore = grainCount();
-  byId("tags").hidden = false;
-  reveal("stores");
-  await fatherSays({
-    text: words.ask,
-    asks: [{ t: words.whatIfWrong, text: words.wrong }],
-    opts: closing(words.go),
+  await letThem("workers", "s1", {
+    text: answer + words.ask,
+    asks: [
+      { t: words.whatIfEmpty, mood: "hurt", text: words.empty },
+      { t: words.otherSigns, mood: "calm", text: words.signs, does: () => reveal("stores") },
+    ],
   });
-  reveal("s1");
-  await letThem("workers", HINTS.workers, "s1");
-  const adviser = state.advice;
-  await fatherSays({ text: adviser ? words.followed(nameOfPost(adviser)) : words.ownWay });
-  reveal("go");
-  await letThem("season", HINTS.endFlood, "go");
-  await fatherSays({ text: words.planting });
-  await letThem("season", HINTS.endPlanting, "go");
-  await fatherSays({ mood: "pleased", text: words.harvest });
-  await letThem("season", HINTS.endHarvest, "go");
+  state.childhood.pointAt = "";
+  reveal("stores", "go");
+  await letThem("season", "go", { text: words.flood });
+  await letThem("season", "go", { text: words.planting });
+  await letThem("season", "go", { mood: "pleased", text: words.harvest });
   const fuller = state.grain >= before;
-  await fatherSays({
-    mood: fuller ? "pleased" : "calm",
-    text: (fuller ? words.more : words.less)(countBefore, grainCount()),
-    opts: closing(words.done),
-  });
+  await talkBeside(
+    father({
+      mood: fuller ? "pleased" : "calm",
+      text: (fuller ? words.more : words.less)(countBefore, grainCount()),
+      opts: [{ t: words.done, f: () => null }],
+    }),
+  );
 }
 
 // The count of grain as the top corner shows it.
@@ -156,75 +146,63 @@ const grainCount = () => byId("res").querySelector("b").textContent;
 
 async function theCourt() {
   const words = THE_COURT;
-  await fatherSays({
-    text: words.ask,
-    asks: [{ t: words.whoFirst, text: words.first }],
-    opts: closing(words.go),
-  });
   state.aud = state.audM = 2;
   state.seen = {};
   reveal("s2");
-  await letThem("visit", HINTS.court, "s2");
-  await letThem("visit", HINTS.courtAgain, "s2");
-  await fatherSays({
-    text: words.after(nameOfPost(leftWaiting())),
-    opts: closing(words.noTime),
-  });
-  await fatherSays({
-    text: words.never,
-    asks: [{ t: words.howChoose, text: words.choose }],
-    opts: closing(words.done),
+  await letThem("visit", "s2", {
+    text: words.ask,
+    asks: [{ t: words.whoFirst, mood: "calm", text: words.first }],
   });
 }
 
 async function theCity() {
-  await fatherSays({ text: THE_CITY.ask, opts: closing(THE_CITY.go) });
-  state.aud = state.audM = 1;
+  const words = THE_CITY;
   state.barge = 1;
   reveal("s3");
   cityTags[MEMPHIS].classList.add("wanted");
-  await letThem("visit", HINTS.city, "s3");
+  await letThem("visit", "s3", {
+    text: words.ask,
+    asks: [{ t: words.others, mood: "calm", text: words.never }],
+  });
   cityTags[MEMPHIS].classList.remove("wanted");
-  await new Promise((done) => fromThePalace(done));
+  stepAway();
+  await new Promise((done) => {
+    fromThePalace(done);
+    sayOnBoard(father({ text: words.goingHome }));
+  });
 }
 
 async function theBoard() {
   const words = THE_BOARD;
+  const wall = "senet-fresh";
   let won = false;
   await playBattle({
     who: "father",
     mood: "pleased",
-    wall: "senet-fresh",
+    wall,
     practice: 1,
     text: words.ask,
     go: words.go,
     cfg: {
       practice: 1,
       lead: 0,
+      from: 17,
+      needed: 1,
       coach: createCoach(SENET_LESSONS),
       lines: FATHER_AT_SENET,
     },
     done: (result) => (won = result),
   });
   const stopped = winner(senetTable.st) < 0;
-  await fatherSays({
-    wall: "senet-fresh",
-    mood: won ? "pleased" : "calm",
-    text: won ? words.won : stopped ? words.stopped : words.lost,
-    asks: [
-      { t: words.lastSquare, text: words.sun },
-      { t: words.afraid, text: words.notAfraid },
-    ],
-    opts: [
-      {
-        t: words.done,
-        f: () => ({
-          wall: "senet-fresh",
-          mood: "pleased",
-          text: words.goodnight,
-          opts: closing(words.goodnightDone),
-        }),
-      },
-    ],
-  });
+  await showDialog(
+    withQuestions({
+      ...father({ wall, mood: won ? "pleased" : "calm" }),
+      text: won ? words.won : stopped ? words.stopped : words.lost,
+      asks: [
+        { t: words.lastSquare, mood: "calm", text: words.sun },
+        { t: words.afraid, mood: "calm", text: words.notAfraid },
+      ],
+      opts: [{ t: words.done, f: () => null }],
+    }),
+  );
 }

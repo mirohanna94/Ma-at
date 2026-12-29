@@ -1,6 +1,9 @@
 // The small windows about a city, a ruin, a building or a workplace.
 import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
+import { THE_CITY } from "../text/childhood.js";
+import { stepAway } from "./beside-you.js";
+import { sayOnBoard } from "./on-the-water.js";
 import { firstVisit } from "../events/as-a-child.js";
 import { visitCity } from "../events/city-visits.js";
 import { enemyName, march, marching } from "../invasion/enemies.js";
@@ -90,6 +93,10 @@ export function showCityInfo(index, x, y) {
     infoEl.hidden = true;
     sound.sfx("drop");
     sailTo(citySpot(index), () => (state.childhood ? firstVisit() : visitCity(index)), index);
+    if (state.childhood) {
+      stepAway();
+      sayOnBoard({ who: "father", mood: "calm", text: THE_CITY.onTheWay });
+    }
   };
   infoEl.replaceChildren(
     box,

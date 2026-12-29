@@ -12,11 +12,12 @@ export function goToWarButton() {
   const button = make("button", "gowar stays", "Go to war");
   button.type = "button";
   button.hidden = !!state.childhood;
-  button.onclick = () => {
+  button.onclick = async () => {
     sound.sfx("page");
-    openSheet(null);
     backToPalace();
-    showDialog(goToWar()).then(runQueue);
+    await openSheet(null); // the camera leaves the court first
+    await showDialog(goToWar());
+    runQueue();
   };
   return button;
 }

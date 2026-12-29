@@ -33,6 +33,14 @@ function show({ who, mood, text }) {
   panel.hidden = false;
 }
 
+// One line on the way to somewhere. Whoever arrives hides it.
+export function sayOnBoard(remark) {
+  hideFamilyTalk();
+  if (!window.__fast) {
+    timers.push(setTimeout(() => show(remark), FIRST_WORD * 500));
+  }
+}
+
 export function startFamilyTalk(fromX, toX, seconds) {
   hideFamilyTalk();
   const stretches = Math.min(2, Math.floor((seconds - FIRST_WORD) / TIME_TO_READ));
