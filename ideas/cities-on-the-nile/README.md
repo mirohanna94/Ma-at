@@ -104,7 +104,7 @@ different look", where "the fires begin from the cities. Spread out." In the gam
 ## Built, not popping up (2026-12-29)
 
 Yousef: "the way things pop out of the ground, im not crazy about that - like verything should be bbuilt, it should feel tactile".
-In a copy, not live, waits for a verdict.
+In the game.
 
 - A season's houses are built all through its four months (`src/art/city-pace.js`). One house takes about two seasons.
 - Walls go up a row at a time (`src/art/being-built.js`, from the guilds branch). A mason and two carriers lay each brick by hand,
