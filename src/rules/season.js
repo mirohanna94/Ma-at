@@ -49,7 +49,7 @@ import { minesPassSeason } from "../mines/mines-season.js";
 import { spiesInFamily } from "./marriage.js";
 import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
-import { desertTakesItsShare, goldFromRock, mineGold } from "./mine.js";
+import { desertTakesItsShare, rockDug, mineGold } from "./mine.js";
 import {
   copperFromRock,
   copperPassSeason,
@@ -120,7 +120,7 @@ export function passSeason() {
   const dugNow = { gold: 0, copper: mineCopper(working.copper || 0) };
   const fromTheRock = { gold: 0, copper: copperFromRock(working.copper || 0) };
   if (!state.nomine) {
-    fromTheRock.gold = goldFromRock(working.mine);
+    fromTheRock.gold = rockDug(working.mine);
     dugNow.gold = mineGold(working.mine);
     // Part of a gold is kept back until it makes a whole one. What the refiners can take goes to them by boat.
     const dug = Math.round((goldForThePalace(dugNow.gold) + (state.dust || 0)) * 100) / 100;

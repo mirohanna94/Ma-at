@@ -24,7 +24,7 @@ const factsOf = (metal, id = minesNow().at[metal]) => ({
   where: WHERE[id],
 });
 
-// `dug` is what came out of the rock, before anything was lost or saved on the way.
+// `dug` is what they took out of the ground, whether or not all of it reached the river.
 export function minesPassSeason(dug) {
   for (const metal in PLACE_OF) {
     const now = digFrom(metal, dug[metal]);

@@ -19,6 +19,10 @@ export function mineGold(hands) {
   return Math.round(goldFromRock(hands) * desertRoadBrings() * 100) / 100;
 }
 
+// What that takes out of the ground (src/mines/). A crowd also gets at the side seams that two hundred would have to leave, so for
+// them a mine is worth more, although it's over much sooner. Without that a gold rush would leave the pharaoh poorer.
+export const rockDug = (hands) => hands * richness("gold");
+
 // Before any of it is lost on the way. There's less when the seam gets thin (src/mines/).
 export const goldFromRock = (hands) => (hands + Math.max(0, hands - SAFE)) * richness("gold");
 
