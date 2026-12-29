@@ -18,6 +18,7 @@ import { animateJobs } from "./jobs/all-jobs.js";
 import { animateMetals } from "./metal-boats.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { animateLinen } from "./linen-makers.js";
+import { animateGuilds } from "./guild-work.js";
 import { animateCarvers } from "./statue-carvers.js";
 import { woodStandsOn } from "../map/wood-spots.js";
 import { animateWoodcutters, woodcuttersStandOn } from "./woodcutters.js";
@@ -58,6 +59,7 @@ export function animateRiverLife(seconds, time) {
   animatePapyrus(time);
   animateLinen(time);
   animateCarvers(time);
+  animateGuilds(time);
   animateWoodcutters(time);
   animateJobs(time);
   animatePlots(time, busy);

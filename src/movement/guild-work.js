@@ -1,0 +1,299 @@
+// The guilds whose work is done in their own city: scribes, artists, merchants, keepers of the dead and physicians. While nobody
+// has sent them anywhere else, they have a place on the bank, and each month of the season they do something different there.
+import { putThing } from "../art/river-life-models.js";
+import { allGuilds, crewOfGuild } from "../guilds/guilds.js";
+import { clamp } from "../lib/maths.js";
+import { riverZ } from "../map/geography.js";
+import { riverHalfWidth } from "../map/river-shape.js";
+import { at, bankOf, bankWork, put, work } from "./bank-work.js";
+import { workAt } from "./river-clock.js";
+import { drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
+
+const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
+const ALONG = Array.from({ length: 28 }, (_, i) => (5.4 + Math.floor(i / 2) * 0.8) * (i % 2 ? -1 : 1));
+
+// A row of things that grows while they work.
+function pile(name, place, count, along, away, { across = 3, step = 0.28, deep = 0.26, turn = 0 } = {}) {
+  for (let i = 0; i < count; i++) {
+    put(name, place, along + (i % across) * step, away + Math.floor(i / across) * deep, turn);
+  }
+}
+
+function boatWaits(place, along, time, cargo, count) {
+  const x = place.x + along;
+  const z = riverZ(x) + place.side * (riverHalfWidth(x) - 0.42);
+  const y = waterTop() + Math.sin(time * 1.3) * 0.012;
+  putThing("canoe", x, y, z, Math.PI / 2, [1.6, 1.3, 1.6]);
+  for (let i = 0; i < count; i++) {
+    putThing(cargo, x - 0.3 + i * 0.3, y + 0.09, z, 0, 0.8);
+  }
+}
+
+// ---- Scribes: letters in the sand, sheets of papyrus, copying, and rolls for the palace ----
+
+const scribes = [
+  (place, number, time) => {
+    const beat = time * 3 + number;
+    work(place, 0, -0.75, [0, 1], "speak", number, beat);
+    for (let i = 0; i < 6; i++) {
+      const along = -0.85 + (i % 3) * 0.85;
+      const away = -0.05 + Math.floor(i / 3) * 0.75;
+      put("sandWriting", place, along, away - 0.12);
+      work(place, along, away + 0.18, [0, -1], i === 4 ? "talk" : "sit", number + 1 + i, beat + i * 2);
+    }
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    put("papyrusTable", place, -0.6, -0.2);
+    work(place, -0.6, 0.15, [0, -1], "mould", number, beat);
+    pile("papyrusSheet", place, 1 + Math.floor(done * 7), 0.25, -0.5, { step: 0.36, deep: 0.3 });
+    work(place, 0.6, 0.7, [0, -1], "mould", number + 1, beat + 2);
+    drawCarrier(at(place, -0.4, 0.2), at(place, 0.1, -0.2), number + 2, time, "basket", { speed: 0.3 });
+    work(place, -1.1, 0.8, [1, -1], "write", number + 3, beat);
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    for (let i = 0; i < 6; i++) {
+      work(
+        place,
+        -1 + (i % 3) * 0.75,
+        -0.45 + Math.floor(i / 3) * 0.7,
+        [0, -1],
+        "write",
+        number + i,
+        beat + i * 3,
+      );
+    }
+    pile("papyrusRolls", place, Math.floor(done * 6), 0.9, 0.55, { across: 2 });
+    drawCarrier(at(place, 0.7, -0.7), at(place, 1.05, 0.4), number + 6, time, "scroll", { speed: 0.3 });
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    pile("papyrusRolls", place, Math.ceil((1 - done) * 9), -0.9, -0.2);
+    work(place, -1.2, 0.4, [1, -0.6], "write", number, beat);
+    work(place, -0.4, 0.7, [0, -1], "talk", number + 1, beat);
+    drawCarrier(at(place, -0.2, -0.1), bankOf(place, 0.8), number + 2, time, "basket");
+    boatWaits(place, 0.8, time, "papyrusRolls", Math.ceil(done * 3));
+  },
+];
+
+// ---- Artists: grinding colours, cutting the figures, painting them, and the gold ----
+
+// The pharaoh sees the front of the walls from the river or from the south, and the painters stand in front of them.
+const wallAt = (i) => [-0.75 + i * 1.35, -0.35];
+const front = (place) => (place.side > 0 ? place : { ...place, z: place.z + 0.2, side: 1 });
+const twoWalls = (place, name, size) => [0, 1].forEach((i) => put(name, place, ...wallAt(i), 0, size));
+const artists = [
+  (yard, number, time) => {
+    const place = front(yard);
+    const beat = time * 3 + number;
+    twoWalls(place, "uncutStone", [0.95, 0.75, 0.2]);
+    put("paintPots", place, 0, 0.75);
+    [-0.75, 0.75].forEach((along, i) =>
+      work(place, along, 0.8, [-along, 0], "grind", number + i, beat + i * 2),
+    );
+    work(place, 0, 1.1, [0, -1], "sit", number + 2, beat);
+  },
+  (yard, number, time) => {
+    const place = front(yard);
+    const beat = time * 3 + number;
+    twoWalls(place, "relief");
+    [0, 1].forEach((i) => {
+      const [along, away] = wallAt(i);
+      work(place, along - 0.2, away + 0.4, [0, -1], "chisel", number + i * 2, beat + i);
+      work(place, along + 0.25, away + 0.42, [0, -1], "chisel", number + i * 2 + 1, beat + i * 3);
+      put("chips", place, along, away + 0.25);
+    });
+  },
+  (yard, number, time, done) => {
+    const place = front(yard);
+    const beat = time * 3 + number;
+    [0, 1].forEach((i) => {
+      const [along, away] = wallAt(i);
+      put(done > (i + 1) * 0.45 ? "reliefPainted" : "relief", place, along, away);
+      work(place, along - 0.1, away + 0.42, [0, -1], "pick", number + i, beat + i);
+      put("paintPots", place, along + 0.35, away + 0.5);
+    });
+    drawCarrier(at(place, 1.2, 1), at(place, 0.9, 0.3), number + 3, time, "basket", { speed: 0.3 });
+  },
+  (yard, number, time, done) => {
+    const place = front(yard);
+    const beat = time * 3 + number;
+    [0, 1].forEach((i) => {
+      const [along, away] = wallAt(i);
+      put(done > (i + 1) * 0.45 ? "reliefGold" : "reliefPainted", place, along, away);
+      work(place, along, away + 0.42, [0, -1], "pick", number + i, beat + i);
+    });
+    put("goldBar", place, 0, 0.5);
+    put("goldBar", place, 0.12, 0.55, 0.6);
+    work(place, 0.05, 0.85, [0, -1], "maul", number + 2, beat);
+    work(place, -1.2, 0.9, [1, -1], "talk", number + 3, beat);
+  },
+];
+
+// ---- Merchants: packing, bargaining, sailing, and what they come home with ----
+
+const merchants = [
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    pile("linenBale", place, 2 + Math.floor(done * 7), -0.9, -0.3, { step: 0.32 });
+    work(place, -0.6, 0.75, [0, -1], "mould", number, beat);
+    work(place, 0.5, 0.4, [-1, -0.3], "write", number + 1, beat);
+    put("pot", place, 0.95, -0.35);
+    put("pot", place, 1.12, -0.2);
+    drawCarrier(at(place, 1.2, 1), at(place, 0.1, -0.1), number + 2, time, "basket");
+  },
+  (place, number, time) => {
+    const beat = time * 3 + number;
+    put("scales", place, 0, -0.1);
+    [-0.85, 0.85].forEach((along, i) => {
+      put("marketMat", place, along, -0.2);
+      work(place, along, -0.65, [0, 1], "talk", number + i, beat + i * 2);
+      work(place, along + 0.2, 0.35, [-0.2, -1], i ? "refuse" : "talk", number + 2 + i, beat + i * 4);
+    });
+    work(place, 0, 0.35, [0, -1], "watch", number + 4, beat);
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    pile("linenBale", place, Math.ceil((1 - done) * 8), -0.9, 0, { step: 0.32 });
+    put("scales", place, 0.8, 0.5);
+    work(place, 0.8, 0.85, [0, -1], "write", number, beat);
+    drawCarrier(at(place, -0.2, -0.1), bankOf(place, 0.5), number + 1, time, "basket");
+    drawCarrier(at(place, -0.6, -0.2), bankOf(place, 0.1), number + 2, time, "basket");
+    boatWaits(place, 0.4, time, "linenBale", Math.ceil(done * 3));
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    pile("planks", place, 1 + Math.floor(done * 3), -0.9, -0.35, { across: 1, deep: 0.35 });
+    pile("goldBar", place, Math.floor(done * 6), 0.5, 0.05, { step: 0.14, deep: 0.1 });
+    pile("pot", place, 1 + Math.floor(done * 4), 0.5, 0.55, { step: 0.2 });
+    work(place, 0.55, -0.35, [0, 1], "write", number, beat);
+    work(place, 1.15, 0.1, [-1, 0], "talk", number + 1, beat);
+    drawCarrier(bankOf(place, 0.2), at(place, -0.2, 0.1), number + 2, time, "plank");
+    boatWaits(place, 0.1, time, "pot", 2 - Math.floor(done * 2));
+  },
+];
+
+// ---- Keepers of the dead: washing, wrapping, the coffins, and the last journey ----
+
+const keepers = [
+  (place, number, time) => {
+    const beat = time * 3 + number;
+    put("linenDrying", place, 0.6, 0.55);
+    put("layingTable", place, -0.55, -0.1);
+    put("pot", place, -1.15, 0.1);
+    work(place, -0.55, 0.3, [0, -1], "mould", number, beat);
+    work(place, 0.6, -0.4, [0, -1], "wash", number + 1, beat + 2);
+    drawCarrier(bankOf(place, -0.9), at(place, -1.1, 0.3), number + 2, time, "waterYoke");
+  },
+  (place, number, time) => {
+    const beat = time * 3 + number;
+    [-0.65, 0.65].forEach((along, i) => {
+      put("layingTable", place, along, -0.15);
+      put("wrapped", place, along, -0.15, 0, 1, 0.26);
+      work(place, along - 0.15, 0.25, [0, -1], "mould", number + i * 2, beat + i);
+      work(place, along + 0.2, -0.55, [0, 1], "mould", number + i * 2 + 1, beat + i * 3);
+    });
+    put("linenPile", place, 0, 0.75);
+    work(place, 0, 1.05, [0, -1], "sit", number + 4, beat);
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    pile("coffin", place, 1 + Math.floor(done * 2), -0.6, -0.4, { across: 2, step: 1.15, deep: 0.6 });
+    put("paintPots", place, 0, 0.1);
+    work(place, -0.6, 0.05, [0, -1], "pick", number, beat);
+    work(place, 0.55, 0.05, [0, -1], "pick", number + 1, beat + 2);
+    put("offerings", place, 0.9, 0.7);
+    work(place, 0.2, 0.75, [1, 0], "write", number + 2, beat);
+  },
+  (place, number, time, done) => {
+    // A priest with his hands up, the coffin, the food for the dead, and the family.
+    const beat = time * 3 + number;
+    put("coffin", place, 0, -0.1, 0, 1.1, 0.25);
+    put("layingTable", place, 0, -0.1, 0, 1.05);
+    pile("offerings", place, 1 + Math.floor(done * 2), 0.95, -0.2, { across: 1, deep: 0.5 });
+    work(place, -0.95, -0.1, [1, 0], "speak", number, beat);
+    [-0.35, 0, 0.35].forEach((along, i) =>
+      work(place, along, 0.6, [0, -1], i === 1 ? "sit" : "plead", number + 1 + i, beat + i * 2),
+    );
+    drawCarrier(at(place, 1.2, 1.1), at(place, 1.1, 0.4), number + 4, time, "basket", { speed: 0.3 });
+  },
+];
+
+// ---- Physicians: herbs, the people who wait, medicines on the fire, and clean linen ----
+
+const physicians = [
+  (place, number, time) => {
+    const beat = time * 3 + number;
+    put("herbRack", place, -0.55, -0.5);
+    put("herbRack", place, 0.7, -0.5);
+    work(place, -0.6, 0.1, [0, -1], "grind", number, beat);
+    work(place, 0.5, -0.1, [0, -1], "pick", number + 1, beat + 1);
+    put("pot", place, 0, 0.3);
+    drawCarrier(at(place, 1.2, 1), at(place, 0.8, -0.1), number + 2, time, "basket", { speed: 0.3 });
+  },
+  (place, number, time) => {
+    const beat = time * 3 + number;
+    put("herbRack", place, -0.9, -0.55);
+    put("linenPile", place, -0.95, 0.05);
+    work(place, -0.45, -0.1, [1, 0], "mould", number, beat);
+    work(place, -0.05, -0.1, [-1, 0], "sit", number + 1, beat);
+    // The others wait their turn in the shade.
+    [0.45, 0.8, 1.15].forEach((along, i) =>
+      work(
+        place,
+        along,
+        0.15 + i * 0.15,
+        [-1, -0.2],
+        i === 1 ? "watch" : "sit",
+        number + 2 + i,
+        beat + i * 3,
+      ),
+    );
+    work(place, 0.1, 0.6, [0.6, -0.4], "talk", number + 5, beat);
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    put("campFire", place, 0, -0.1);
+    pile("pot", place, 1 + Math.floor(done * 8), 0.65, -0.3, { step: 0.2, deep: 0.22 });
+    work(place, -0.4, -0.05, [1, 0], "mould", number, beat);
+    work(place, 0.05, 0.4, [0, -1], "watch", number + 1, beat);
+    work(place, -0.95, 0.45, [1, -0.5], "write", number + 2, beat);
+    drawCarrier(at(place, 0.3, 0.1), at(place, 0.75, 0.35), number + 3, time, "basket", { speed: 0.25 });
+  },
+  (place, number, time) => {
+    const beat = time * 3 + number;
+    put("linenDrying", place, -0.6, 0.5);
+    put("linenPile", place, 0.35, 0.1);
+    work(place, -0.6, -0.55, [0, -1], "wash", number, beat);
+    work(place, 0.35, 0.45, [0, -1], "mould", number + 1, beat + 2);
+    work(place, 0.95, -0.1, [0, 1], "sit", number + 2, beat);
+    work(place, 0.95, 0.3, [0, -1], "mould", number + 3, beat);
+    drawCarrier(bankOf(place, -0.3), at(place, -0.5, 0.2), number + 4, time, "basket");
+  },
+];
+
+const WORK = { scribes, artists, merchants, keepers, physicians };
+const yards = Object.fromEntries(
+  Object.keys(WORK).map((trade) => [
+    trade,
+    bankWork(trade, ALONG, () =>
+      allGuilds()
+        .filter((guild) => guild.trade === trade && guild.how !== "learning")
+        .map(crewOfGuild)
+        .filter((crew) => crew && !crew.place),
+    ),
+  ]),
+);
+
+export function animateGuilds(time) {
+  Object.keys(WORK).forEach((trade, kind) => {
+    yards[trade].places().forEach((place, index) => {
+      if (landShows(place.x) && peopleShow(place.x, 6)) {
+        const { month, age } = workAt(place.x);
+        const done = clamp(age / A_MONTH, 0.05, 1);
+        WORK[trade][month - 1](place, 3100 + kind * 40 + index * 10, time + index * 7, done);
+      }
+    });
+  });
+}

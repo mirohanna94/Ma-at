@@ -1,0 +1,156 @@
+# Guilds
+
+**Status:** built, in `src/guilds/`. `draft-words.js` holds first-draft scenes from before the plan was agreed. No code uses it.
+
+## How it works in the game
+
+- Each guild belongs to a city. Its people are one of the city's crews, with a banner that shrinks as they leave.
+- "The guilds", beside the season's orders, is the stone where a school is opened, supplies are stopped or put first, the
+  scribes are given something to work on, and the pharaoh says which land is sown first and who the honey is for.
+- Supplies are taken once a year, at the flood. A guild is given whatever there is. One short year is survived. In the second
+  one people begin to leave, 20 a season, or 30 if it had next to nothing. A full year stops that, but only new children fill it up.
+- A crew that nobody taught are farmers. They do other work a little worse than the crews did before there were guilds.
+- What each guild gives is in `benefits.js`, `year.js`, `findings.js`, `spreading.js` and `border.js`.
+- Five trades work at home and never on a stone: scribes, artists, merchants, keepers of the dead and physicians. The map shows them on
+  the bank beside their city (`src/movement/guild-work.js`), with other work each month.
+- The yearly question about what Memphis's children should learn is gone. A craft that they learned in an older game stays.
+
+## What whole games showed
+
+`node tools/guilds-over-time.mjs` plays 60 games of 20 years, with scenes answered at random:
+
+| Player                                     | Guilds | Thriving | Gold in store | Grain in store |
+| ------------------------------------------ | ------ | -------- | ------------- | -------------- |
+| Only follows the vizier                    | 2.9    | 2.7      | 44            | 27             |
+| Weaves and quarries for the first three    | 3.0    | 3.0      | 33            | 23             |
+| Average: adds a papyrus makers' guild      | 3.8    | 3.7      | 29            | 17             |
+| Keen: tries for seven, as fast as they can | 4.8    | 4.1      | 22            | 11             |
+
+- Three or four can be kept by an average player. Whoever wants seven begins to lose some, because the harvests get smaller while
+  children learn and nobody is left to farm.
+- Without anybody weaving, the keepers of the dead fail first. They need 30 bolts a year, and the first 50 bolts are soon gone.
+- Over 60 years about two guilds are left if nobody replaces those that fall apart.
+
+## Asked for
+
+- A city can change its trade. For a while it sends two workforces, and then the old one fades out. A smaller workforce has a
+  smaller banner on the workers' wall.
+- A fading house is a moment when you have to decide whether to bring it back.
+- At most two guilds in a city, never three, and two only in the biggest cities. Most cities have one, and some have none.
+- Guilds are expensive in resources. Linen and cedar were named as examples, things you have to trade for.
+- All the guilds get built, not one as a trial. What each one needs is talked through first.
+- Plan it together and ask questions before building.
+- A guild starts when you teach a city's children, bring in a master and pay a large amount of resources. After that it costs
+  a smaller amount every year.
+- Without a guild, a city sends ordinary workers. Skilled units, such as Edfu's spearmen, only come from a guild. A few cities
+  can start the game with one, and Edfu is an example.
+- A guild's people will do other work, and do it well, but they grumble about it. They're proud of their own work.
+- Miners don't need copper tools, because they're the ones who bring the metal in. Good physicians make a sickness kill fewer.
+- Work that a city keeps doing plants the seed for a guild, and so can the pharaoh's own decision.
+- Soldiers can guard a border or raid another land. A guard may seize smugglers' gold or find nothing, and a border that is no
+  longer guarded can be attacked.
+- Grain shouldn't be the punishing part. These people eat already, and specialists eat only a little more. What the food really
+  costs is that the children study and don't farm. The other resources are what should hurt.
+- An average player should be able to run three or four guilds.
+- Builders need food as well as stone, because it's heavy work. Artists need gold, linen and stone.
+- Boatmen are agreed, with only a little linen. Merchants are agreed. Keepers of the dead are agreed, with the depth described
+  under "Proposed". Letting their guild fall into disrepair looks bad for the pharaoh's faith.
+- Physicians are agreed. They help the people as well as the royal family, so sicknesses pass more easily and fewer die. They
+  need herbs and spices as well as wine, some of which may come from trade, and definitely linen.
+- The price for scribes in the table below is agreed, and other guilds work the same way with goods of their own.
+- In a year when you don't make enough, you can give a guild whatever you have. That keeps it going, but it doesn't thrive. If
+  you let it down again the next year, it starts to fall apart: a gradual death.
+- How much grain a guild costs depends on the guild.
+- The game begins with three guilds: soldiers at Edfu, builders at Memphis, and keepers of the dead at Abydos, the city of
+  Osiris. The other cities have none.
+
+## How it fitted the game before it was built
+
+- Every city already sends a crew with a trade, so today no city has none. Thebes already has two, painters and archers.
+- A crew already counts its people, 0 to 200, and does less work when it has fewer. A banner can take its size from that.
+- Grain, gold, stone, wine and copper are goods in the game. Papyrus, linen, acacia and
+  cedar are being built on other branches. Honey and jars don't exist. Weapons exist only as arms for the army.
+
+## What a guild costs (scribes agreed, the rest first numbers)
+
+Every guild costs the same three things, and then its own goods:
+
+- 50 deben of gold for the master, once. That's most of a year from one crew at the gold mine.
+- 400 sacks a year, as the little more that specialists eat.
+- A smaller harvest in the two years that the children learn, as if one crew were away at sowing and at cutting. That's 4%, or
+  about 900 sacks a year.
+
+| Guild               | Goods to start                                                    | Goods each year                                  |
+| ------------------- | ----------------------------------------------------------------- | ------------------------------------------------ |
+| Scribes             | 400 rolls of papyrus                                              | 300 rolls                                        |
+| Builders            | 1,000 blocks                                                      | 300 blocks, and 1,600 sacks in place of 400      |
+| Artists             | 50 more deben of gold, 20 bolts of linen, 200 blocks              | 20 deben, 10 bolts, 100 blocks                   |
+| Smiths              | 40 bars of copper, 20 logs of acacia                              | 20 bars, 10 logs                                 |
+| Soldiers            | Weapons for 200 men                                               | Weapons for 50 men                               |
+| Boatmen             | 30 logs, 200 rolls, 5 bolts of linen                              | 10 logs, 2 bolts                                 |
+| Merchants           | 60 bolts of linen, or 200 jars of wine                            | 20 bolts, or 50 jars                             |
+| Keepers of the dead | 60 bolts of linen                                                 | 30 bolts                                         |
+| Physicians          | 100 jars of wine, 20 jars of myrrh and incense, 15 bolts of linen | 25 jars of wine, 5 of myrrh and incense, 5 bolts |
+| Winemakers          | 20 logs, for frames and the press                                 | 10 logs                                          |
+| Canal men           | 20 logs                                                           | 10 logs                                          |
+| Papyrus makers      | Nothing more                                                      | Nothing more                                     |
+| Weavers             | 20 logs, for looms                                                | 5 logs                                           |
+| Miners              | Open: bread and water that donkeys carry out                      | Open                                             |
+
+The sizes come from what one good crew makes in a season on the branches: 280 rolls of papyrus, 20 bolts of linen or 30 logs.
+Whether an average player can keep three or four has to be tested with whole games before anybody relies on it.
+
+Nobody is charged twice: in the code today (`grainEaten` in `src/rules/work.js`) crews aren't counted among the people of the
+towns, and a crew at home costs nothing. What a crew eats away on an order stays a separate cost.
+
+## Proposed, and built this way
+
+These were shown and nobody objected, but only the ones marked as agreed were said yes to.
+
+- Learning a trade takes two years.
+- Both workforces are at full strength for about a year and a half, and the old one is gone two or three years later.
+- One full year of supplies makes a struggling guild thrive again. Once it's falling apart, that stops the loss, but the people
+  who left are only replaced by teaching new children.
+- Other heavy work could need more food too: miners, canal men and soldiers.
+- Keepers of the dead, in more depth (agreed):
+  - Devout people feel closer to you when the dead are buried well, and doubting people hardly care. Priests warm to you too.
+  - Your legacy grows, because they keep up the offerings at your father's tomb and later at yours.
+  - It never changes how devout somebody is, except for children who grow up in that city, who lean devout.
+  - If you let them down, bodies go unwrapped, families are angry, and some keepers start robbing the tombs they guard.
+  - Once the guild is falling apart, priests and devout people start to doubt your faith, and it counts against you when your
+    heart is weighed (the weighing part is proposed).
+  - If their city turns to another god, the new priest may want his own people to bury the dead, and you choose.
+- Physicians: common herbs, honey, garlic and onions grow at home and come with the yearly grain. Myrrh and incense are a new
+  good that merchants bring from the south. Without them the physicians still help, but more people die than with them.
+  Use the yearly trade with Nubia in `src/lands/nubia.js` (pull request 47) for this, not a second trading system.
+- Farming gives a smaller good as well as grain, and each farming area has its own, so where you farm is a real decision
+  (Yousef's idea, and he likes it). Proposed: honey in the Delta, garlic, onions and herbs in the middle of Egypt, flax around
+  Thebes. A bad flood makes everything smaller. No separate order to plant more: you send more farmers there.
+- The scribes' guild finds things out, and you choose what it works on (Yousef's idea): making wine last longer, more grain, or
+  cheaper smithing, for example. Proposed:
+  - Decided: there's no tech tree, only improvements, and they come from training more scribes.
+  - One subject at a time, for about a year, using extra papyrus.
+    A full guild of scribes takes about a year, a half-empty one about two, and nothing opens or blocks anything else.
+  - Wine: resin in the jars keeps it from turning to vinegar. Smithing: a better furnace burns less acacia. Grain: drier stores
+    lose less to mice and damp. Physicians: a book of cures, so fewer people die.
+  - Decided: what they find is lost only over a very long time, because anybody who can read can still use a scribe's writing
+    unless the document itself is damaged.
+  - So each finding is a real scroll, kept in one place. A working guild copies old scrolls onto new papyrus. Without a guild a
+    scroll wears out after a generation or more, and a fire, a flood, damp or a thief can take it sooner. Any new scribe who
+    can read it brings the finding back, and a second copy in another city keeps it safe.
+- Honey, being talked through: for wounds, gifts to temples, sweet things at court, and wax for casting statues.
+- What the first four give back. Builders finish sooner and waste less stone. Artists make temples richer, and people love you
+  for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
+- Miners from a guild are much better at it than ordinary people, enough that you feel it (Yousef's). Proposed: about twice the
+  gold and copper from the same number of people, with about half as many deaths.
+- Weavers and stone carvers were missing from the list. Linen is wanted by five guilds, so weavers become a guild of their own.
+  They need 20 logs of acacia for their looms, and then 5 a year. Stone carvers belong to the artists.
+- The last old master can teach another city. After that the skill is gone from Egypt.
+- Keepers of the dead bury the people who served you, and build your tomb. Sickness can spread by boat.
+- Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
+
+## Not built yet
+
+- Royal children who grow more devout after visiting the city of the keepers of the dead.
+- A clue in honey or wax during a plot.
+- Your name kept alive at the weighing because the keepers looked after your tomb.

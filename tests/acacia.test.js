@@ -65,6 +65,7 @@ test("a crew cuts outside its own city, or at the nearest wood", () => {
 
 test("cutting everything leaves stumps, and the logs come to the palace", () => {
   start();
+  crewFrom(HERAKLEOPOLIS).metal = { wood: 4 };
   sendCrew(crewFrom(HERAKLEOPOLIS), "wood");
   acaciaPassesSeason();
   assert.equal(acacia.wildGrown(HERAKLEOPOLIS), WILD - 3);

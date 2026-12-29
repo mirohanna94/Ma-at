@@ -1,4 +1,5 @@
 // Plagues in the land.
+import { breaksOutNow, isBrewing, physiciansSeeIt } from "../guilds/spreading.js";
 import { comeBackLater } from "./later.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { peopleDie, someDead } from "./deaths.js";
@@ -42,16 +43,23 @@ export function sicknessPasses() {
     );
     state.sick = null;
   }
+  // After a warning from the physicians, it comes in the next season or not at all.
+  const seen = breaksOutNow();
   if (
     state.sick ||
-    state.q.length > 1 ||
-    state.turn < 4 ||
-    random() > 0.055 + (state.season === 1 ? 0.03 : 0)
+    (!seen &&
+      (isBrewing() ||
+        state.q.length > 1 ||
+        state.turn < 4 ||
+        random() > 0.055 + (state.season === 1 ? 0.03 : 0)))
   ) {
     return;
   }
-  const choice = random() < 0.1 ? "all" : pick(["fields", "fields", "build", "army"]);
-  if (!(choice === "army" && state.at.barracks < 1)) {
+  const choice = seen ?? (random() < 0.1 ? "all" : pick(["fields", "fields", "build", "army"]));
+  if (!seen && physiciansSeeIt(choice)) {
+    return;
+  }
+  if (seen || !(choice === "army" && state.at.barracks < 1)) {
     state.sick = {
       g: choice,
       eff: choice === "all" ? 0.68 : 0.75,

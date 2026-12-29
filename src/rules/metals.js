@@ -3,6 +3,8 @@
 //
 // Raw gold that nobody refines comes straight to the palace, as it always has. Copper that nobody works waits at the river.
 import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
+import { isHeldUp } from "../guilds/harbours.js";
+import { furnaceBurns } from "../guilds/benefits.js";
 import { boatsPassMonth, carryAway, comesInTime } from "./boats.js";
 import { COPPER_TRACK, MINE_TRACK } from "../map/desert-spots.js";
 import { note, queueScene, recordDeed, shiftBond } from "./chronicle.js";
@@ -65,6 +67,21 @@ export const loadsOnTheRiver = () => look().loads;
 export const copperWaiting = () => look().heap;
 export const metalIn = (city, metal) => look().store[city]?.[metal] || 0;
 export const weapons = () => look().arms;
+
+// All the copper there is, wherever it's waiting, and taking some of it.
+export const copperHeld = () =>
+  round(look().heap + Object.values(look().store).reduce((sum, here) => sum + (here.copper || 0), 0));
+export function takeCopper(amount) {
+  const { store } = metals();
+  const fromHeap = Math.min(metals().heap, amount);
+  metals().heap = round(metals().heap - fromHeap);
+  amount -= fromHeap;
+  for (const here of Object.values(store)) {
+    const taken = Math.min(here.copper || 0, amount);
+    here.copper = round((here.copper || 0) - taken);
+    amount -= taken;
+  }
+}
 export const inHundreds = (men) => Math.max(1, Math.round(men)) * 100;
 
 const standing = (city) => !state.cities[city].dead && !state.cities[city].held;
@@ -248,6 +265,9 @@ export function metalsMove() {
   }
   state.metals.loads = boatsPassMonth(state.metals.loads);
   for (const load of state.metals.loads) {
+    if (isHeldUp(load)) {
+      continue; // the harbour is closed
+    }
     load.months--;
     if (load.months <= 0) {
       arrives(load);
@@ -316,7 +336,7 @@ function workMetal(crew, shop, metal, store) {
   const made = hot ? round(plain * HOTTER) : plain;
   if (hot) {
     burnForOneCrew();
-    note(fill(ACACIA_NOTES.hotter, { city: cityName(crew), acacia: BURNS }), "good");
+    note(fill(ACACIA_NOTES.hotter, { city: cityName(crew), acacia: furnaceBurns(BURNS) }), "good");
   }
   store[crew.city][metal] = round(store[crew.city][metal] - used);
   const facts = { city: cityName(crew), craftsmen: CRAFTSMEN[shop] };

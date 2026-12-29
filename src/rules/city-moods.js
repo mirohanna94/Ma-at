@@ -3,13 +3,14 @@
 import { pleaseCity } from "./moods.js";
 import { state } from "./state.js";
 import { CITIES } from "../text/cities.js";
-import { CREW_TRADES } from "../text/city-crews.js";
+import { guildsIn } from "../guilds/guilds.js";
 import { CITY_MOODS, REMEMBERED } from "../text/city-moods.js";
 
+const RAISES_SOLDIERS = ["edf", "wst"]; // they have always done it, with a guild or without one
 const REMEMBERS = 9; // seasons
 
 export const isWarriorTown = (index) =>
-  CREW_TRADES[CITIES[index].id].some(({ best }) => best.includes("barracks"));
+  RAISES_SOLDIERS.includes(CITIES[index].id) || guildsIn(index).some(({ trade }) => trade === "soldiers");
 
 const standing = (index) => !state.cities[index].dead && !state.cities[index].held;
 export const standingCities = () => state.cities.map((_, index) => index).filter(standing);

@@ -113,6 +113,11 @@ export const CONFESSIONS = {
     m: "They were sick, and you sent them back to the fields.",
     w: 1,
   },
+  unburied: {
+    d: "I have not taken from the dead what was theirs.",
+    m: "There were people lying in the sand with nothing around them, and you knew.",
+    w: 1.2,
+  },
   water: {
     d: "I have not turned back the water when it should flow.",
     m: "You let a city go dry.",
