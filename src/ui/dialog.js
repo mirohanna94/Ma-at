@@ -1,8 +1,9 @@
 // The dialog where people speak and you choose an answer.
 import { inUnits } from "../text/amounts.js";
 import { drawFace } from "../art/faces.js";
+import { carvedFace } from "../art/forty-faces.js";
 import { addCarving } from "../art/carved-face.js";
-import { groundFor, pieceOfStone } from "../art/grounds.js";
+import { bandsFor, groundFor, pieceOfStone } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
@@ -13,7 +14,7 @@ import { meetIn, pageLink } from "./sebayt.js";
 import { setBusy } from "./session.js";
 import { leaveRoom, readyRoom } from "./palace-room.js";
 import { openScroll } from "./scroll.js";
-import { readyWall } from "./wall-picture.js";
+import { fetchPictures, readyPicture, readyWall } from "./wall-picture.js";
 
 let speaker;
 let closeDialog;
@@ -56,12 +57,23 @@ function drawStanding(found) {
 }
 
 // The face, carved into its own piece of stone. The piece is a new one each season, and stays put while they talk.
-function drawPortrait({ who, mood }, person) {
+function drawPortrait({ who, mood }, person, picture) {
   const portrait = byId("pic");
-  addCarving();
-  portrait.innerHTML = drawFace(person.look, mood, { carved: true });
+  if (picture) {
+    const face = picture.cloneNode();
+    face.className = "face real";
+    face.decoding = "sync"; // drawn together with the words, not a moment later
+    portrait.replaceChildren(face);
+  } else {
+    addCarving();
+    portrait.innerHTML = drawFace(person.look, mood, { carved: true });
+  }
   portrait.dataset.ground = groundFor(who, person.n);
   portrait.style.setProperty("--piece", pieceOfStone(person.n, state.turn));
+  for (const [place, band] of Object.entries(bandsFor(who, person.n))) {
+    portrait.toggleAttribute("data-" + place, !!band);
+    portrait.style.setProperty("--band" + place, band ? `var(--band-${band})` : "none");
+  }
 }
 
 async function fillDialog(scene) {
@@ -92,12 +104,18 @@ async function fillDialog(scene) {
     }
     wallShown = picture ? scene.wall : undefined;
   }
+  const person = personFor(scene.who) || personFor("vizier");
+  const faceIn = (mood) => carvedFace(scene.who, person, mood);
+  const face = faceIn(scene.mood);
+  const picture = face && (await readyPicture(face));
+  if (face) {
+    fetchPictures(["calm", "pleased", "angry", "afraid", "hurt"].map(faceIn)); // for whatever they feel next
+  }
   speaker = scene.who;
   showRoom();
   byId("card").classList.toggle("unseen", !!scene.unseen);
   byId("dlg").hidden = false;
-  const person = personFor(scene.who) || personFor("vizier");
-  drawPortrait(scene, person);
+  drawPortrait(scene, person, picture);
   byId("nm").textContent = person.n;
   byId("nm").append(make("small", "", person.r + (person.nick ? ", “" + person.nick + "”" : "")));
   byId("txt").textContent = inUnits(scene.kind === "crown" ? scene.text : say(scene.text));
