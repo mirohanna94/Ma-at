@@ -24,6 +24,7 @@ const TRUTHS = {
   oracle: ["did", "paid", "stumbled", "told"],
   husband: ["himself", "stranger", "forgotten", "friend"],
   runaway: ["beaten", "love", "stole", "saw"],
+  nobles: ["caller", "other", "both", "plot"],
 };
 const BRAVE_DOUBTER = [0, 1, 3, 1, 1];
 const TIMID_BELIEVER = [3, 1, 0, 1, 1];

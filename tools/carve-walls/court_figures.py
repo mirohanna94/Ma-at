@@ -10,7 +10,7 @@ import os,re,sys,unicodedata,cv2,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 from scipy import ndimage as nd
 import make_walls
-from court_outlines import WHERE,OUTLINE,HOLES,KEEP,GROW,MEND,TURN,TALL
+from court_outlines import WHERE,OUTLINE,HOLES,KEEP,GROW,MEND,TURN,TALL,PAINT,LINES,CALM
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../public/court')
 H=700
 FULL=420 # how tall a standing figure is saved, in pixels
@@ -36,7 +36,12 @@ def cut(n,folder):
     return m>0
   if n in MEND:
     im=cv2.inpaint(im,cv2.dilate(sh(MEND[n]).astype(np.uint8),np.ones((5,5))),7,cv2.INPAINT_TELEA)
-  m=sh(OUTLINE[n])&~sh(HOLES.get(n,[]));keep=sh(KEEP.get(n,[]))
+  m=sh(OUTLINE[n])&~sh(HOLES.get(n,[]));keep=m if KEEP.get(n)=='all' else sh(KEEP.get(n,[]))
+  if n in CALM:
+    hsv=cv2.cvtColor(im,cv2.COLOR_BGR2HSV).astype(np.float32);hsv[...,0]=(hsv[...,0]+7)%180;hsv[...,1]*=CALM[n];hsv[...,2]*=.93
+    im=cv2.cvtColor(hsv.astype(np.uint8),cv2.COLOR_HSV2BGR)
+  for place,shape,what in PAINT.get(n,[]):im=fill(im,sh([shape])&m,np.int32(np.round(np.array(place)*q+o)),what)
+  for line in LINES.get(n,[]):cv2.polylines(im,[np.int32(np.round(np.array(line)*q+o))],False,(18,38,78),3,cv2.LINE_AA)
   sm=cv2.bilateralFilter(im,7,24,5)
   lab=cv2.cvtColor(sm.astype(np.float32)/255,cv2.COLOR_BGR2LAB)
   k=lambda u:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*u+1,2*u+1))
@@ -51,6 +56,15 @@ def cut(n,folder):
   lb,c=nd.label(r);z=np.bincount(lb.ravel());z[0]=0;r=np.isin(lb,np.nonzero(z>250)[0])
   r=nd.binary_fill_holes(r)&~(sh(HOLES.get(n,[]))) if HOLES.get(n) else r|(nd.binary_fill_holes(r)&m)
   return sm,r
+def fill(im,where,place,what):
+  # Closes a hole in the old plaster with the colour found beside it. `what` goes: 0 what is paler, 1 everything, 2 all
+  # that isn't nearly that colour already.
+  x,y=place;colour=np.median(im[max(y-6,0):y+7,max(x-6,0):x+7].reshape(-1,3),0)
+  a=im.astype(np.float32);off=np.abs(a-colour).max(2)
+  bad=[(off>38)&(a.mean(2)>colour.mean()-25),off>-1,off>30][what]&where
+  bad=cv2.dilate(bad.astype(np.uint8),np.ones((5,5)))>0;soft=cv2.GaussianBlur((bad&where).astype(np.float32),(0,0),1.2)[...,None]
+  grain=cv2.GaussianBlur(np.random.default_rng(6).normal(0,1,im.shape[:2]).astype(np.float32),(0,0),2.5)[...,None]*14
+  return np.clip(a*(1-soft)+(colour+grain)*soft,0,255).astype(np.uint8)
 def repaint(im,m):
   # The painted basket is a hand high in the museum's photo. Its weave and the grain on top are drawn again, the way the
   # same painter drew them on the heaps of grain in the row below.

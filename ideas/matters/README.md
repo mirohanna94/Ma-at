@@ -40,6 +40,7 @@ Yousef wants decisions to be heard of again 1, 3 and 9 months later, more than o
 | The god's answer | Court and cities | `src/matters/oracle.js`       |
 | A husband home   | Court and cities | `src/matters/husband.js`      |
 | A runaway        | Court and cities | `src/matters/runaway.js`      |
+| Two nobles       | Court            | `src/matters/nobles.js`       |
 | Peacetime        | Court            | `src/matters/small-things.js` |
 
 Mixing keeps one kind fresh for a while, but a player notices the shape in the end. What makes it feel endless is more

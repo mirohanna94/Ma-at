@@ -12,6 +12,7 @@ const WRONGED = {
   will: { lied: ["left", "heir"], forged: ["left", "heir"] },
   oracle: { paid: ["caller", "owner"] },
   husband: { himself: ["caller", "wife"], stranger: ["wife", "caller"] },
+  nobles: { caller: ["caller", "other"], other: ["other", "caller"] },
   runaway: { beaten: ["runner", "caller"], saw: ["runner", "caller"], stole: ["caller", "runner"] },
 };
 
@@ -78,6 +79,18 @@ const PUNISHES = {
       who: "caller",
       earned: ["stranger", "friend"],
       less: "Then you may stay in the town, as long as you leave her alone.",
+    },
+  },
+  nobles: {
+    callerPays: {
+      who: "caller",
+      earned: ["other", "both", "plot"],
+      less: "Then pay half of it, and we’ll call it settled.",
+    },
+    otherPays: {
+      who: "other",
+      earned: ["caller", "both", "plot"],
+      less: "Then pay half of it, and we’ll call it settled.",
     },
   },
   runaway: {
