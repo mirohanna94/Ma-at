@@ -200,6 +200,7 @@ export const thief = {
   open: { who: "caller", mood: "angry", text: say.OPENING },
 
   oaths: say.OATHS,
+  cameOut: (matter) => nowKnown(matter),
 
   // The whole hearing. `table` gives { tell, settle, again }, and every scene leads on until the pharaoh gives judgement.
   hearing(matter, table) {

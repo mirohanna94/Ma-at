@@ -114,6 +114,18 @@ A child can also have `lean`, as the pharaoh has: how far what they saw has pull
 | `candor`                           | How safe people feel telling the king the truth                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `nights`, `out`                    | How often the king has been slipping out, and whether they did this season                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
+## Evenings
+
+`evenings` is what this pharaoh is known for at night, and is missing in older saves. The rules are in `src/evening/`. It holds
+the `reign` it belongs to, `taught` 1 once the night has been explained, `hosted` how often nobles have stayed, `waryUntil` the
+turn before which no noble will, `attacked` 1 once guests have come to kill the pharaoh, `with` whom the pharaoh last sat
+with, and when, and `night` the `matter` being slept on and its `month`.
+
+A matter that has been slept on has a `night`: `guests` 1 if they stayed, `met` who has been talked to, `step` how often the
+pharaoh has come back to their rooms, `advice` the `way` the partner advised, `childAsked` the id of the child who said what
+they'd do, `askedDoor`, `posted` and `searched` for the doorkeeper, and `spy`: the `role` followed, `how` true the report is
+(`true`, `mis`, `afraid` or `lied`), `sentAt`, `heard` and `confronted`.
+
 ## Matters
 
 `matters` holds what people bring to the pharaoh, and is missing in older saves. The rules are in `src/matters/`.

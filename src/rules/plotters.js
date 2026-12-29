@@ -65,7 +65,7 @@ function buyTheGuard(faction) {
   return true;
 }
 
-const medjayAtTheDoor = () => state.turn < (state.king.medjayUntil || 0);
+export const medjayAtTheDoor = () => state.turn < (state.king.medjayUntil || 0);
 
 function bringTheMedjay() {
   state.king.medjayUntil = state.turn + MEDJAY_STAY;
