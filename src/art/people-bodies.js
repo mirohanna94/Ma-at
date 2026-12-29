@@ -60,7 +60,7 @@ const BEND = `
   varying float vLinen;
   varying float vStyle;
   varying vec3 vStands;
-  varying vec2 vCovered;
+  varying vec3 vCovered;
   vec3 turned(vec4 turn, vec3 at) {
     return at + 2.0 * cross(turn.xyz, cross(turn.xyz, at) + turn.w * at);
   }
@@ -105,7 +105,7 @@ const COLOUR = `
     }
     if (peopleIs == 0) {
       // Skin well under the clothes is left out, so that no knee comes through a dress when somebody kneels.
-      if (vStands.y > vCovered.x + 0.05 && vStands.y < vCovered.y - 0.02) discard;
+      if (vCovered.z < 0.5 && vStands.y > vCovered.x + 0.03 && vStands.y < vCovered.y - 0.02) discard;
       vec3 marks = texture2D(peopleMarks, vPicture).rgb;
       vec3 spots = texture2D(peopleSkin, vPicture).rgb / 0.8;
       colour = vTone.rgb * spots;
@@ -289,7 +289,7 @@ function bodyLook(reach, close) {
       .replace(
         "#include <beginnormal_vertex>",
         `vec3 bentPlace = position; vec3 objectNormal = normal; bendBody(bentPlace, objectNormal);
-        vPaint = paint; vTone = tone; vPicture = uv; vLinen = person.w; vStyle = looks.w; vStands = position; vCovered = opened.w > 0.0 ? looks.yz : vec2(9.0);`,
+        vPaint = paint; vTone = tone; vPicture = uv; vLinen = person.w; vStyle = looks.w; vStands = position; vCovered = vec3(looks.yz, opened.w > 0.0 ? 0.0 : 1.0);`,
       )
       .replace("#include <begin_vertex>", "vec3 transformed = bentPlace;");
     shader.fragmentShader = shader.fragmentShader
@@ -297,7 +297,7 @@ function bodyLook(reach, close) {
         "#include <common>",
         `#include <common>
         varying vec4 vPaint; varying vec4 vTone; varying vec2 vPicture; varying float vLinen;
-        varying float vStyle; varying vec3 vStands; varying vec2 vCovered;
+        varying float vStyle; varying vec3 vStands; varying vec3 vCovered;
         const float eyeHeight = ${bodies.man.eye[1].toFixed(4)};
         const float METRE = ${METRE.toFixed(4)};
         ${HELPERS}`,
