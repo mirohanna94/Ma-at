@@ -150,7 +150,7 @@ function ringShape() {
   return shape;
 }
 
-const ROOM = { tilapia: 420, mullet: 420, perch: 60, ring: 160 };
+const ROOM = { tilapia: 420, mullet: 420, perch: 60, ring: 320 };
 const pools = {};
 const place = new Object3D();
 

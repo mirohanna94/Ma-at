@@ -6,6 +6,7 @@ import { clamp, TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { CAMPS, PASTURES } from "../map/river-life-spots.js";
 import { landIsFree } from "./river-yards.js";
+import { gazelles } from "./wild-beasts.js";
 import { roadZ } from "./road.js";
 import { desertShare } from "../rules/desert.js";
 import {
@@ -124,33 +125,6 @@ function herders(spot, number, time) {
     drawAtWork(herd.x, herd.z, 0.3, "watch", number + 2, time * 3);
   } else {
     drawWalking(herd.x, herd.z, herd.turn, herd.walked, number + 2, { load: "stick" });
-  }
-}
-
-// They graze, lift their heads, and are gone over the next dune and back.
-function gazelles(spot, number, time) {
-  const round = (time + spot.chance * 50) % 52;
-  const running = clamp(round / 7, 0, 1) * (round < 7 ? 1 : 0);
-  const ahead = Math.floor((time + spot.chance * 50) / 52) % 2 ? -1 : 1;
-  const run = round < 7 ? running * running * (3 - 2 * running) : 1;
-  const middle = spot.x + ahead * (run - 0.5) * 5;
-  for (let i = 0; i < 6; i++) {
-    if (round < 7) {
-      const x = middle + (unevenness(i, 3) - 0.5) * 1.9;
-      const z = spot.z + (unevenness(3, i) - 0.5) * 1.3;
-      const bound = Math.max(0, Math.sin(time * 9 + i * 1.7)) * 0.2 * Math.sin(running * Math.PI);
-      ground("gazelle", x, z, ahead > 0 ? 0 : Math.PI, 1.05, bound);
-    } else {
-      const x = middle + (unevenness(i, 3) - 0.5) * 1.9;
-      const z = spot.z + (unevenness(3, i) - 0.5) * 1.3;
-      ground(
-        "gazelle",
-        x,
-        z,
-        (ahead > 0 ? 0 : Math.PI) + Math.sin(time * 0.25 + i * 2) * 0.9 * clamp((round - 7) / 3, 0, 1),
-        1.05,
-      );
-    }
   }
 }
 

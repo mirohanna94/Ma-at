@@ -8,6 +8,7 @@ import { ball, cone, dome } from "./round-shapes.js";
 import { box, cylinder, paint, placeShape } from "./shapes.js";
 import { columnHall, obelisk, pylon } from "./temple-parts.js";
 import { waterMaterial } from "./water.js";
+import { wildShape } from "./wild-models.js";
 
 const MUD = "#d3a468";
 const DARK_MUD = "#bd8a52";
@@ -176,13 +177,7 @@ export const SETTLEMENT_MODELS = {
     box(0.12, 0.09, 0.3, GREEN, 0.62, 0.57, 0.25),
     box(0.08, 0.05, 0.18, GREEN, 0.62, 0.59, 0.47),
   ],
-  crocodile: () => [
-    box(0.42, 0.07, 0.15, "#5f7044", 0, 0.01, 0),
-    box(0.2, 0.05, 0.1, "#6b7c4c", 0.3, 0.02, 0),
-    box(0.3, 0.05, 0.07, "#566640", -0.34, 0.01, 0.02, 0.2),
-    box(0.34, 0.03, 0.06, "#48562f", 0, 0.08, 0),
-    ...[-0.12, 0.14].map((x) => box(0.05, 0.03, 0.25, "#566640", x, 0, 0)),
-  ],
+  crocodile: () => [wildShape("crocodile").scale(0.8, 0.8, 0.8)],
   lakeEdge: () => [cylinder(1.3, 1.38, 0.2, "#c9a06a", 0, -0.1, 0, 14)],
   lakeWater: {
     parts: () => [cylinder(1.12, 1.12, 0.05, "#ffffff", 0, 0.075, 0, 14)],

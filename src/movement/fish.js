@@ -43,10 +43,10 @@ export const startFish = startSwimming;
 export const finishFish = finishSwimming;
 
 // A ring that spreads and is gone. `share` is how far it has come, from 0 to 1. Rings that repeat start again after that.
-export function drawRing(x, z, share, size, repeats = true) {
+export function drawRing(x, z, share, size, repeats = true, y = waterSurface() + 0.012) {
   const now = repeats ? share - Math.floor(share) : share;
   if (now > 0 && now < 1) {
-    putFish("ring", x, waterSurface() + 0.012, z, 0, size * (0.25 + 0.75 * Math.sqrt(now)));
+    putFish("ring", x, y, z, 0, size * (0.25 + 0.75 * Math.sqrt(now)));
   }
 }
 

@@ -31,6 +31,10 @@ import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
 import { startRiverPeople } from "./river-people.js";
 import { animateYards } from "./river-yards.js";
+import { finishWild, startWild } from "../art/wild-models.js";
+import { animateBeasts } from "./wild-beasts.js";
+import { animateWaterBirds } from "./wild-birds.js";
+import { startSteps } from "./wild-steps.js";
 
 // Nobody works beside a city with an enemy camped outside it, or inside it.
 const DANGER = 7;
@@ -57,6 +61,8 @@ export function animateRiverLife(seconds, time) {
   startRiverPeople(seconds);
   startThings();
   startFish();
+  startWild();
+  startSteps(seconds);
   animatePapyrus(time);
   animateLinen(time);
   animateCarvers(time);
@@ -89,7 +95,10 @@ export function animateRiverLife(seconds, time) {
   animateFestivals(time, keptClear);
   animateAngryCities(seconds, time);
   animateCopperQueues(time);
+  animateWaterBirds(time);
+  animateBeasts(time, keptClear);
   animateSky(time);
+  finishWild();
   finishFish();
   finishThings();
 }

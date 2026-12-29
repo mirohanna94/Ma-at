@@ -23,15 +23,9 @@ const MUD = "#b98650";
 const WET_MUD = "#7d5a36";
 const BLACK_LAND = "#5d4327";
 const CLAY = "#9e6450";
-const LIMEWASH = "#f1e6cd";
 const LINEN = "#f3ead6";
 const REED = "#b98a4e";
 const GRAIN = "#ecc569";
-
-const legs = (colour, length, spreadX, spreadZ, thickness = 0.018) =>
-  [-1, 1].flatMap((sideX) =>
-    [-1, 1].map((sideZ) => box(thickness, length, thickness, colour, sideX * spreadX, 0, sideZ * spreadZ)),
-  );
 
 // The ribs of a boat, longest in the middle.
 const ribs = (height) =>
@@ -297,53 +291,7 @@ const BUILDERS = {
         cylinder(0.05, 0.08, 0.24, CLAY, (i % 3) * 0.17 - 0.17, -0.04, Math.floor(i / 3) * 0.16, 7),
       ),
   },
-  gazelle: {
-    parts: () => [
-      box(0.19, 0.08, 0.07, "#c98d52", 0, 0.16, 0),
-      box(0.17, 0.03, 0.074, LIMEWASH, 0, 0.145, 0),
-      placeShape(box(0.035, 0.13, 0.035, "#c98d52"), 0.1, 0.27, 0, 0, 0, -0.3),
-      box(0.08, 0.045, 0.04, "#c98d52", 0.145, 0.31, 0),
-      placeShape(box(0.012, 0.11, 0.012, "#2a1a10"), 0.12, 0.4, 0.015, 0, 0, 0.35),
-      placeShape(box(0.012, 0.11, 0.012, "#2a1a10"), 0.12, 0.4, -0.015, 0, 0, 0.35),
-      ...legs("#b37a44", 0.17, 0.075, 0.022, 0.014),
-    ],
-  },
   dog: { parts: () => [dogShape()] },
-  ibis: {
-    parts: () => [
-      dome(0.055, 0.06, "#ffffff", 0, 0.1, 0, 6),
-      box(0.07, 0.03, 0.03, "#1d1a1a", -0.05, 0.1, 0),
-      placeShape(box(0.016, 0.09, 0.016, "#1d1a1a"), 0.05, 0.18, 0, 0, 0, -0.2),
-      box(0.03, 0.026, 0.024, "#1d1a1a", 0.065, 0.215, 0),
-      placeShape(box(0.06, 0.009, 0.009, "#1d1a1a"), 0.1, 0.205, 0, 0, 0, -0.6),
-      box(0.009, 0.11, 0.009, "#1d1a1a", 0, 0, 0.015),
-      box(0.009, 0.11, 0.009, "#1d1a1a", 0, 0, -0.015),
-    ],
-    flat: true,
-  },
-  // One wing each side. The bird beats them by being drawn taller and flatter in turn.
-  ibisFlying: {
-    parts: () => [
-      box(0.14, 0.035, 0.04, "#ffffff"),
-      box(0.09, 0.014, 0.014, "#1d1a1a", 0.11, 0.01, 0),
-      ...[-1, 1].flatMap((side) => [
-        placeShape(box(0.08, 0.01, 0.15, "#ffffff"), 0, 0.055, side * 0.085, side * -0.5),
-        placeShape(box(0.06, 0.01, 0.05, "#1d1a1a"), -0.01, 0.115, side * 0.17, side * -0.5),
-      ]),
-    ],
-    flat: true,
-  },
-  vulture: {
-    parts: () => [
-      box(0.2, 0.04, 0.06, "#4a3527"),
-      box(0.05, 0.03, 0.03, "#d8b9a0", 0.12, 0.01, 0),
-      ...[-1, 1].flatMap((side) => [
-        placeShape(box(0.11, 0.012, 0.24, "#5a4030"), 0, 0.045, side * 0.14, side * -0.15),
-        placeShape(box(0.08, 0.012, 0.12, "#2a1d16"), -0.02, 0.075, side * 0.31, side * -0.2),
-      ]),
-    ],
-    flat: true,
-  },
   // The god's own boat, covered in gold, with a cabin in the middle that hides the statue.
   shrineBoat: {
     parts: () => [

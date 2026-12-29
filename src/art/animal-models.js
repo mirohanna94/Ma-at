@@ -7,13 +7,15 @@ const HORN = "#d8cbb0";
 const HOOF = "#2f2520";
 const DARK = "#1d1613";
 
-// A rounded shape through a row of rings. Each ring is [x, y, z, half its height, half its width].
-function body(rings, colour, { sides = 8, spots = null, below = null } = {}) {
+// A rounded shape through a row of rings. Each ring is [x, y, z, half its height, half its width]. `bands` gives each piece
+// between two rings a colour of its own.
+export function body(rings, colour, { sides = 8, spots = null, below = null, bands = null } = {}) {
   const places = [];
   const colours = [];
   const base = new Color(colour);
   const spot = spots && new Color(spots);
   const under = below && new Color(below);
+  const striped = bands?.map((band) => new Color(band));
   const points = rings.map(([x, y, z, tall, wide], i) => {
     const before = rings[Math.max(0, i - 1)];
     const after = rings[Math.min(rings.length - 1, i + 1)];
@@ -31,22 +33,23 @@ function body(rings, colour, { sides = 8, spots = null, below = null } = {}) {
     }
   };
   for (let i = 0; i < points.length - 1; i++) {
+    const main = striped?.[i] ?? base;
     for (let k = 0; k < sides; k++) {
       const next = (k + 1) % sides;
       const onBack = Math.cos(((k + 0.5) / sides) * Math.PI * 2);
       const patchy = i > rings.length / 2;
-      const tint = under && onBack < -0.6 ? under : spot && patchy ? spot : base;
+      const tint = under && onBack < -0.6 ? under : spot && patchy ? spot : main;
       face(points[i][k], points[i + 1][next], points[i][next], tint);
       face(points[i][k], points[i + 1][k], points[i + 1][next], tint);
     }
   }
-  const close = (ring, turned) => {
+  const close = (ring, turned, tint) => {
     for (let k = 1; k < sides - 1; k++) {
-      face(ring[0], ring[turned ? k + 1 : k], ring[turned ? k : k + 1], base);
+      face(ring[0], ring[turned ? k + 1 : k], ring[turned ? k : k + 1], tint);
     }
   };
-  close(points[0], false);
-  close(points.at(-1), true);
+  close(points[0], false, striped?.[0] ?? base);
+  close(points.at(-1), true, striped?.at(-1) ?? base);
   const shape = new BufferGeometry();
   shape.setAttribute("position", new BufferAttribute(new Float32Array(places), 3));
   shape.setAttribute("color", new BufferAttribute(new Float32Array(colours), 3));
@@ -55,7 +58,7 @@ function body(rings, colour, { sides = 8, spots = null, below = null } = {}) {
 }
 
 // An upright limb: rings that go down instead of along, so they lie flat.
-function leg(x, z, top, thick, colour, { back = false } = {}) {
+export function leg(x, z, top, thick, colour, { back = false } = {}) {
   const ring = (height, size, shift) => [x + shift, height, z, size];
   const bend = back ? -0.018 : 0.006;
   const rows = [

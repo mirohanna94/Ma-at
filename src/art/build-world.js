@@ -20,6 +20,8 @@ import { buildStage } from "./stage.js";
 import { buildThebesTemple } from "./thebes-temple.js";
 import { plantWateredLand } from "./watered-land.js";
 import { buildStreams, buildWater } from "./water.js";
+import { buildWildAnimals } from "./wild-models.js";
+import { buildHippoPool } from "./hippo-pool.js";
 import { buildWorkplaces } from "./workplaces.js";
 import { buildBoats } from "../movement/boats.js";
 import { buildFerries } from "../movement/ferries.js";
@@ -54,4 +56,6 @@ export function buildWorld() {
   buildRiverLife();
   buildForeignLands();
   buildFish();
+  buildHippoPool();
+  buildWildAnimals();
 }

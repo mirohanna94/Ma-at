@@ -167,7 +167,29 @@ export function inFayumLake(x, z) {
 }
 
 const lakeRoom = (room) => 1 + room / FAYUM_LAKE.deep;
-export const isDry = (x, z, room = 0.3) => farFromStreams(x, z) > room && inFayumLake(x, z) > lakeRoom(room);
+
+// The pool north of Thebes where hippos live, between the river and the road. A short channel joins it to the river.
+const poolX = 40.1;
+export const HIPPO_POOL = {
+  x: poolX,
+  z: riverZ(poolX) + riverHalfWidth(poolX) + 1.4,
+  side: 1,
+  wide: 1.5,
+  deep: 0.82,
+};
+// Its shore is uneven.
+export const poolShape = (turn) =>
+  1 + 0.07 * Math.sin(turn * 3 + 2) + 0.045 * Math.sin(turn * 5) + 0.02 * Math.sin(turn * 9 + 1);
+// Less than 1 in the pool, and 1 on its shore. It bends with the river.
+export function inHippoPool(x, z) {
+  const dx = (x - HIPPO_POOL.x) / HIPPO_POOL.wide;
+  const dz = (z - HIPPO_POOL.z - (riverZ(x) - riverZ(HIPPO_POOL.x))) / HIPPO_POOL.deep;
+  return Math.hypot(dx, dz) / poolShape(Math.atan2(dz, dx));
+}
+const poolRoom = (room) => 1 + room / HIPPO_POOL.deep;
+
+export const isDry = (x, z, room = 0.3) =>
+  farFromStreams(x, z) > room && inFayumLake(x, z) > lakeRoom(room) && inHippoPool(x, z) > poolRoom(room);
 
 // Whatever would stand in one of these waters stands on its bank instead. Everything keeps its place in its list.
 export function toDryLand(spot, room = 0.35) {
@@ -188,6 +210,11 @@ export function toDryLand(spot, room = 0.35) {
       const out = (lakeRoom(room) + 0.02) / Math.max(inside, 0.05);
       x = FAYUM_LAKE.x + (x - FAYUM_LAKE.x) * out;
       z = FAYUM_LAKE.z + (z - FAYUM_LAKE.z) * out;
+    }
+    if (inHippoPool(x, z) < poolRoom(room)) {
+      // Across the road, because there's hardly any ground on the side of the river.
+      const back = riverZ(x) - riverZ(HIPPO_POOL.x);
+      z = HIPPO_POOL.z + back + HIPPO_POOL.side * (HIPPO_POOL.deep * poolRoom(room) * 1.07 + 0.5);
     }
   }
   return x === spot.x && z === spot.z ? spot : { ...spot, x, z };
