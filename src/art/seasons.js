@@ -86,14 +86,19 @@ export function growCrops(seconds, time) {
       if (plant.season !== season) {
         // What was cut last year is gone, and nothing is sown yet. What was sown is all up by the harvest.
         plant.height = season === 2 ? plant.height : plant.worked && plant.season === 2 ? 0 : plant.height;
-        plant.worked = 0;
+        plant.worked = plant.cleared = 0;
+        plant.sheafTaken = false;
         plant.season = season;
       }
       const sown = season === 1 ? smoothly(plant.worked / SPROUTS_IN) : 1;
       plant.height = lerp(plant.height, cropGoal * sown, seconds * GROWTH_SPEED);
       plant.tilled = season === 1;
       // Stubble and turned earth, from 0 to 1.
-      plant.left = lerp(plant.left, plant.worked > 0 && plant.growing ? 1 : 0, Math.min(1, seconds * 5));
+      plant.left = lerp(
+        plant.left,
+        plant.worked > 0 && plant.growing ? 1 - (plant.cleared || 0) : 0,
+        Math.min(1, seconds * 5),
+      );
     }
     if (plant.worked) {
       plant.worked += seconds;

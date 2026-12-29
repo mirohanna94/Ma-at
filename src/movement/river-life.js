@@ -29,6 +29,7 @@ import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.j
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
 import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
+import { clearTheFields } from "./clearing-up.js";
 import { drawFieldWork } from "./great-fields.js";
 import { startRiverPeople } from "./river-people.js";
 import { animateYards } from "./river-yards.js";
@@ -65,6 +66,7 @@ export function animateRiverLife(seconds, time) {
   animateJobs(time);
   animatePlots(time, busy);
   drawFieldWork();
+  clearTheFields(seconds, time);
   animateBanks(time, busy);
   animateFishingBoats(time, busy);
   animateFish(time);

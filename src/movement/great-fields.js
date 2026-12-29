@@ -17,7 +17,7 @@ export const LONG_AGO = 1000; // seconds
 const BLOWS_A_PLANT = 4;
 const REACH = 0.42; // from somebody's feet to where their tool lands
 const SHEAF_FROM = 2.6;
-const SHEAF_UNTIL = 45;
+const EATEN_BEFORE = 0.75; // how much of the older stubble is gone when a game is opened
 const SHEAF_EVERY = 3;
 const GATHERING = 7; // seconds bent over what they have just cut
 const SECONDS_A_PLANT = 6; // so that a field is worked through the whole month, and not in one rush
@@ -40,6 +40,8 @@ export function greatFieldAt(x) {
 }
 
 const sideOf = (x, z) => (z > riverZ(x) ? 1 : -1);
+export const plantsAt = (place) => fields[place]?.list ?? [];
+export const hasSheaf = (index) => index % SHEAF_EVERY === 0;
 const isDone = (index) => plants[index].worked !== 0;
 
 // How many plants should have been worked at the start of this month, and by the end of it.
@@ -87,6 +89,9 @@ export function passFieldTime(seconds) {
     let behind = least - list.filter(isDone).length;
     for (const index of list) {
       if (behind > 0 && !isDone(index)) {
+        if (opened && state.season === 2 && unevenness(index, 11) < EATEN_BEFORE) {
+          Object.assign(plants[index], { cleared: 1, sheafTaken: true });
+        }
         plants[index].worked = opened ? LONG_AGO : -0.01 - unevenness(index, 7) * CATCHING_UP;
         behind--;
       }
@@ -196,9 +201,8 @@ export function drawFieldWork() {
       return;
     }
     putThing("stubble", x, y - 0.01, z, turn, [1.3 * plant.left, plant.left * near, 1.3 * plant.left]);
-    if (index % SHEAF_EVERY === 0) {
-      const size =
-        clamp((plant.worked - SHEAF_FROM) * 2, 0, 1) * clamp((SHEAF_UNTIL - plant.worked) / 2, 0, 1);
+    if (hasSheaf(index) && !plant.sheafTaken) {
+      const size = clamp((plant.worked - SHEAF_FROM) * 2, 0, 1);
       if (size > 0.02) {
         putThing("sheaf", x + 0.1, y - 0.01, z + 0.08, turn, size * near * 1.15);
       }
