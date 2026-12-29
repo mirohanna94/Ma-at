@@ -55,6 +55,7 @@ const WORK_AT_PLACE = {
   quarry: STONE_WORK,
   old: STONE_WORK,
   barracks: ["drill", "drill", "drill"],
+  border: ["guard", "shadeEyes", "guard"],
 };
 
 const TOOL_ON_THE_ROAD = { hoe: "hoe", maul: "maul", chisel: "mallet", sickle: "sickle", drill: "spear" };
@@ -132,6 +133,10 @@ function standingSpot(place, group, member) {
       spot.z - 0.55 + Math.floor(group / 4) * 0.8,
       0,
     ];
+  }
+  if (place === "border") {
+    // In a line along the edge of Egypt, looking south.
+    return [spot.x + 1.1, spot.z - 1.1 + group * 0.75 + (member - 1) * 0.25, Math.PI / 2];
   }
   if (place === "old") {
     return [spot.x - 1.2 + group * 1.05 + stoneX, spot.z + 0.95 + stoneZ, stoneTurn];

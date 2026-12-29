@@ -23,6 +23,7 @@ const { matterStore } = await import("../src/matters/tools.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
 const { CREW_PLACES } = orders;
 const { CREW_TRADES, FOREMAN_SAYS } = await import("../src/text/city-crews.js");
+const { makeGuildOf } = await import("../src/guilds/guilds.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -57,6 +58,7 @@ test("crews are best at their own trade, and changeCrews sends the one that suit
   start();
   const masons = crewFrom(MEMPHIS);
   assert.ok(crewWorth(masons, "site") > crewWorth(crewFrom(BUBASTIS), "site"));
+  makeGuildOf(crewFrom(HERAKLEOPOLIS), "canalmen");
   changeCrews("canals", 1);
   assert.equal(crewsOf("canals")[0].city, HERAKLEOPOLIS);
   sendCrew(crewFrom(EDFU), "barracks");

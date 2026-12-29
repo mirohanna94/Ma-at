@@ -4,7 +4,7 @@ import { foremanPerson } from "./city-crews.js";
 import { grownPerson } from "./grown-children.js";
 import { guestPerson } from "./later.js";
 import { medjayPerson } from "./medjay.js";
-import { landPerson } from "../lands/nubia-scenes.js";
+import { landPerson } from "../lands/all-lands.js";
 import { state } from "./state.js";
 import { servantPerson } from "./staff.js";
 import { teacherPerson } from "./teachers.js";

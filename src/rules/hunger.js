@@ -15,6 +15,14 @@ import {
   TOO_MANY,
   WHO,
 } from "../text/hunger.js";
+import {
+  isTempleTown,
+  isWarriorTown,
+  movesCity,
+  poorestOf,
+  standingCities,
+  townHears,
+} from "./city-moods.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
 import { peopleDie } from "./deaths.js";
 import { doDeed } from "./feelings.js";
@@ -107,6 +115,7 @@ export function takeGrain(taken, missing) {
     (one, other) => share[other] - share[one],
   );
   comeBackLater("hungry-year", [2, 4], { worst, shared: palace ? 1 : 0 });
+  const towns = townsAfterHunger(share);
   const question = (key) => {
     const [t, text, mood] = ASK[key];
     return { t, text: text.replace("{dead}", aboutHowMany(dead)), mood };
@@ -120,9 +129,39 @@ export function takeGrain(taken, missing) {
     who: "vizier",
     mood: worst === "palace" ? "calm" : "hurt",
     text: DONE[worst],
+    look: { towns },
     asks: asks.map(question),
     opts: [{ t: LET_IT_STAND, f: () => null }],
   });
+}
+
+const A_LOT = 0.25; // of what was missing, for a town to remember whose it was
+
+// Each town remembers what touched it: its own grain, the bread of its soldiers or its god, and a palace that went hungry
+// too. Gives back what the view goes to look at: where it hurt most, and somewhere that has heard about the palace.
+function townsAfterHunger({ villages, gods, soldiers, palace }) {
+  const cities = standingCities();
+  const minds = (list, share, change, why) => {
+    if (share < A_LOT || !list.length) {
+      return [];
+    }
+    list.forEach((city) => movesCity(city, change * share, why));
+    return [{ share, seen: townHears(poorestOf(list), why, 1) }];
+  };
+  const hurt = [
+    ...minds(cities, villages, -10, "grainTaken"),
+    ...minds(cities.filter(isTempleTown), gods, -14, "grainGods"),
+    ...minds(cities.filter(isWarriorTown), soldiers, -14, "grainSoldiers"),
+  ].sort((one, other) => other.share - one.share);
+  const seen = hurt.slice(0, 1).map((town) => town.seen);
+  if (palace >= A_LOT) {
+    cities.forEach((city) => movesCity(city, 6, "grainPalace"));
+    const other = poorestOf(cities.filter((city) => city !== seen[0]?.city));
+    if (other !== undefined) {
+      seen.push(townHears(other, "grainPalace"));
+    }
+  }
+  return seen;
 }
 
 function buyGrain(price) {
@@ -131,6 +170,7 @@ function buyGrain(price) {
   doDeed("You bought grain so that nobody went hungry", { bread: 2 });
   state.king.fed = 1;
   state.fedSave = 1;
+  standingCities().forEach((city) => movesCity(city, 4, "grainBought"));
   return {
     who: "vizier",
     mood: "pleased",

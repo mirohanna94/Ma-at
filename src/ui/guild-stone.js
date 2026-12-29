@@ -1,0 +1,370 @@
+// The stone where the guilds are looked after: how each one is doing and what it needs at the new year, teaching a city a new
+// trade, what the scribes work on, and what the farms grow besides grain. A button beside the season's orders opens it.
+import { byId, make } from "../lib/dom.js";
+import { crewOfGuild, guildPower, guildsOf, peopleIn, FULL_GUILD } from "../guilds/guilds.js";
+import { HONEY_FOR, honeyGoesTo, sendHoneyTo, SOW, sowFirst, sownFirst } from "../guilds/farm-goods.js";
+import {
+  canCopy,
+  copyScroll,
+  knows,
+  leftToStudy,
+  scrolls,
+  studyNow,
+  studyThis,
+  SUBJECTS,
+} from "../guilds/findings.js";
+import { FINDINGS } from "../guilds/findings-text.js";
+import { inOrder, yearlyNeeds } from "../guilds/guilds-season.js";
+import { closedHarbours, openHarbour } from "../guilds/harbours.js";
+import { closeGuild, openGuildAgain } from "../guilds/keeping.js";
+import { inStore, missingInTurn, missingToStart } from "../guilds/supplies.js";
+import {
+  canTeach,
+  canTeachIn,
+  canTeachMore,
+  givesWay,
+  knowsAlready,
+  moreChildrenNeed,
+  startGuild,
+  startNeeds,
+  teachMore,
+} from "../guilds/teaching.js";
+import { GUILD_STONE as WORDS, GUILDS } from "../guilds/text.js";
+import { TRADE_IDS, TRADES } from "../guilds/trades.js";
+import { learningNow } from "../guilds/guilds.js";
+import { inAList } from "../rules/city-crews.js";
+import { state } from "../rules/state.js";
+import { sound } from "../sound/music.js";
+import { amountOf, COIL, hundredsOfSacks, unitOf } from "../text/amounts.js";
+import { CITIES } from "../text/cities.js";
+import { saveGame } from "./saves.js";
+import { carvedChoice } from "./workshop-lines.js";
+
+const MONTHS = 4; // in a season
+
+const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name] ?? whole);
+const line = (text, kind = "") => make("small", kind, text);
+const lower = (text) => text[0].toLowerCase() + text.slice(1);
+
+function oneThing(thing, amount) {
+  if (thing === "weapons") {
+    return fill(WORDS.weapons, { men: Math.round(amount * 100) });
+  }
+  return thing === "grain"
+    ? `${hundredsOfSacks(amount)} ${COIL} of grain`
+    : `${amountOf(thing, amount)} ${unitOf(thing)} of ${thing}`;
+}
+const inWords = (needs) => inAList(needs.map(([thing, amount]) => oneThing(thing, amount)));
+
+function timeUntil(turn) {
+  const months = Math.max(1, turn - state.turn) * MONTHS;
+  return months >= 24
+    ? fill(WORDS.time.long, { years: months === 24 ? "two" : (months / 12).toFixed(1).replace(".0", "") })
+    : months === 12
+      ? WORDS.time.year
+      : fill(WORDS.time.months, { months });
+}
+
+// Which city and which trade the pharaoh is looking at, before the school is opened.
+let city = null;
+let trade = null;
+let redrawAll = () => {};
+
+export function closeGuilds() {
+  byId("guilds").hidden = true;
+}
+
+// `redrawStones` is called when something here changes what the court shows.
+export function showGuilds(redrawStones) {
+  redrawAll = redrawStones;
+  const open = !state.childhood && !!state.cityCrews;
+  byId("guildsb").hidden = !open;
+  if (!open) {
+    closeGuilds();
+    return;
+  }
+  byId("gutitle").textContent = WORDS.title;
+  byId("guildsb").textContent = WORDS.button;
+  const { scrollTop } = byId("guilds"); // it would jump to the top otherwise
+  byId("gulist").replaceChildren(
+    line(WORDS.about, "about"),
+    ...harboursNow(),
+    guildsNow(),
+    ...newGuild(),
+    ...scribesNow(),
+    ...farmsNow(),
+  );
+  byId("guilds").scrollTop = scrollTop;
+}
+
+export function setUpGuildStone() {
+  byId("guildsb").onclick = () => {
+    sound.sfx("page");
+    byId("trades").hidden = true;
+    byId("guilds").hidden = !byId("guilds").hidden;
+    byId("guilds").scrollTop = 0;
+  };
+  byId("guildsx").onclick = () => {
+    sound.sfx("page");
+    closeGuilds();
+  };
+}
+
+function button(text, about, act, disabled = false) {
+  const element = make("button", "", text);
+  element.type = "button";
+  element.disabled = disabled;
+  if (about) {
+    element.append(line(about));
+  }
+  element.onclick = () => {
+    act();
+    sound.sfx("drop");
+    saveGame();
+    redrawAll();
+  };
+  return element;
+}
+
+const harboursNow = () =>
+  closedHarbours().map((place) => {
+    const row = make("div", "guild");
+    row.append(
+      make("p", "", fill(WORDS.closedHarbour, { city: CITIES[place].n })),
+      button(WORDS.openHarbour, "", () => openHarbour(place)),
+    );
+    return row;
+  });
+
+function guildsNow() {
+  const grown = inOrder();
+  const missing = missingInTurn(grown.map((guild) => ({ trade: guild.trade, needs: yearlyNeeds(guild) })));
+  const box = make("div", "guildlist");
+  box.append(
+    ...grown.map((guild, index) => guildRow(guild, guild.closed ? [] : missing[index], index, grown.length)),
+    ...learningNow().map((guild) => guildRow(guild, [])),
+  );
+  if (!box.childElementCount) {
+    box.append(line(WORDS.none));
+  }
+  return box;
+}
+
+function guildRow(guild, missing, index = 0, count = 0) {
+  const { sign, n } = GUILDS[guild.trade];
+  const row = make("div", `guild ${guild.leaves ? "leaving" : guild.how}`);
+  row.dataset.trade = guild.trade;
+  const learning = guild.how === "learning";
+  const people = peopleIn(guild) / FULL_GUILD;
+  const how = guild.closed ? "closed" : guild.leaves ? "leaving" : guild.how;
+  const needs = Object.entries(yearlyNeeds(guild));
+  const hard = missing.filter(([, , soft]) => !soft);
+  const crew = crewOfGuild(guild);
+  const about = make("div");
+  about.append(
+    make("b", "", fill(WORDS.guildOf, { trade: n, city: CITIES[guild.city].n })),
+    line(
+      fill(WORDS.how[how], { time: learning ? timeUntil(guild.ready) : "" }),
+      { thriving: "gain", learning: "" }[how] ?? "cost",
+    ),
+  );
+  if (!learning) {
+    about.append(line(WORDS.people[people > 0.9 ? "full" : people > 0.35 ? "some" : "few"]));
+    if (!guild.closed) {
+      about.append(
+        line(fill(WORDS.nextYear, { things: inWords(needs) })),
+        hard.length
+          ? line(fill(WORDS.willMiss, { things: inWords(hard) }), "cost")
+          : line(WORDS.willHave, "gain"),
+      );
+    }
+    if (!TRADES[guild.trade].best.length && crew?.place) {
+      about.append(line(WORDS.away, "cost"));
+    }
+    if (guild.teaching) {
+      about.append(line(fill(WORDS.teaching, { time: timeUntil(guild.teaching) })));
+    }
+    about.append(buttonsFor(guild, index, count));
+  }
+  row.append(make("i", "hg", sign), about);
+  return row;
+}
+
+function buttonsFor(guild, index, count) {
+  const row = make("div", "wall-choice");
+  if (count > 1 && !guild.closed) {
+    row.append(
+      index === 0 && guild.first
+        ? line(WORDS.isFirst)
+        : button(WORDS.first, "", () => (guild.first = state.turn + 1)),
+    );
+  }
+  if (canTeachMore(guild)) {
+    const needs = moreChildrenNeed(guild);
+    row.append(
+      button(
+        WORDS.teach,
+        fill(WORDS.teachSub, { things: inWords(Object.entries(needs)) || "nothing" }),
+        () => teachMore(guild),
+        missingToStart(guild.trade, needs).length > 0,
+      ),
+    );
+  }
+  row.append(
+    guild.closed
+      ? button(WORDS.reopen, "", () => openGuildAgain(guild))
+      : button(WORDS.close, "", () => closeGuild(guild)),
+  );
+  return row;
+}
+
+// First the city, then the trade, then what it costs. Nothing is paid until the school is opened.
+function newGuild() {
+  const cities = CITIES.map((_, index) => index).filter(canTeachIn);
+  if (!cities.length) {
+    return [];
+  }
+  if (!cities.includes(city)) {
+    city = trade = null;
+  }
+  const nothing = () => showGuilds(redrawAll);
+  const names = Object.fromEntries(cities.map((index) => [index, [CITIES[index].n, whatIsThere(index)]]));
+  const parts = [
+    make("h4", "", WORDS.start),
+    carvedChoice(
+      WORDS.whichCity,
+      cities,
+      names,
+      () => city,
+      (index) => {
+        city = index;
+        trade = null;
+      },
+      nothing,
+    ),
+  ];
+  if (city === null) {
+    return parts;
+  }
+  const trades = TRADE_IDS.filter((one) => canTeach(city, one));
+  const words = Object.fromEntries(trades.map((one) => [one, [GUILDS[one].n, ""]]));
+  parts.push(
+    carvedChoice(
+      fill(WORDS.whichTrade, { city: CITIES[city].n }),
+      trades,
+      words,
+      () => trade,
+      (one) => (trade = one),
+      nothing,
+    ),
+  );
+  if (trade) {
+    parts.push(whatItCosts());
+  }
+  return parts;
+}
+
+const whatIsThere = (index) =>
+  inOrder()
+    .filter((guild) => guild.city === index)
+    .map((guild) => GUILDS[guild.trade].n)
+    .join(", ");
+
+function whatItCosts() {
+  const needs = startNeeds(city, trade);
+  const isSoft = ([thing]) => !!TRADES[trade].soft?.includes(thing);
+  const all = Object.entries(needs);
+  const missing = missingToStart(trade, needs);
+  const older = givesWay(city);
+  const box = make("div", "guild new");
+  const about = make("div");
+  about.append(
+    make("b", "", fill(WORDS.guildOf, { trade: GUILDS[trade].n, city: CITIES[city].n })),
+    line(GUILDS[trade].gives),
+    line(fill(WORDS.takes, { things: inWords(all.filter((need) => !isSoft(need))) || "nothing" })),
+  );
+  const soft = all.filter(isSoft);
+  if (soft.length) {
+    about.append(line(fill(WORDS.helps, { things: inWords(soft) })));
+  }
+  about.append(line(fill(WORDS.yearly, { things: inWords(Object.entries(TRADES[trade].yearly)) })));
+  if (knowsAlready(city, trade)) {
+    about.append(line(WORDS.freeMaster, "gain"));
+  }
+  if (older) {
+    about.append(
+      line(fill(WORDS.replaces, { city: CITIES[city].n, old: lower(GUILDS[older.trade].n) }), "cost"),
+    );
+  }
+  if (missing.length) {
+    about.append(line(fill(WORDS.missing, { things: inWords(missing) }), "cost"));
+  }
+  about.append(
+    button(
+      WORDS.begin,
+      "",
+      () => {
+        startGuild(city, trade);
+        city = trade = null;
+      },
+      missing.length > 0,
+    ),
+  );
+  box.append(make("i", "hg", GUILDS[trade].sign), about);
+  return box;
+}
+
+function scribesNow() {
+  const parts = [];
+  if (guildPower("scribes") > 0 && guildsOf("scribes").length && leftToStudy().length) {
+    const words = Object.fromEntries(
+      leftToStudy().map((subject) => [subject, [FINDINGS[subject].n, FINDINGS[subject].gives]]),
+    );
+    parts.push(make("h4", "", GUILDS.scribes.n));
+    parts.push(carvedChoice(WORDS.study, leftToStudy(), words, studyNow, studyThis, redrawAll));
+  }
+  const known = SUBJECTS.filter(knows);
+  if (known.length) {
+    parts.push(make("h4", "", WORDS.scrolls), ...known.map(scrollRow));
+  }
+  return parts;
+}
+
+function scrollRow(subject) {
+  const { city: place, copy, worn } = scrolls()[subject];
+  const row = make("div", "guild scroll");
+  const about = make("div");
+  about.append(
+    make(
+      "p",
+      "",
+      fill(copy === null ? WORDS.scroll : WORDS.scrollCopy, {
+        what: FINDINGS[subject].n,
+        city: CITIES[place].n,
+        copy: CITIES[copy]?.n,
+      }),
+    ),
+  );
+  if (worn > 20) {
+    about.append(line(WORDS.scrollWorn, "cost"));
+  }
+  if (canCopy(subject)) {
+    about.append(
+      button(WORDS.copy, fill(WORDS.copySub, { things: oneThing("papyrus", 1) }), () => copyScroll(subject)),
+    );
+  }
+  row.append(make("i", "hg", GUILDS.scribes.sign), about);
+  return row;
+}
+
+function farmsNow() {
+  const own = ["honey", "herbs", "myrrh"].filter((thing) => inStore(thing) > 0);
+  return [
+    make("h4", "", WORDS.farms),
+    carvedChoice(WORDS.sowFirst, SOW, WORDS.sow, sownFirst, sowFirst, redrawAll),
+    ...(own.length
+      ? [line(fill(WORDS.store, { things: inWords(own.map((thing) => [thing, inStore(thing)])) }))]
+      : []),
+    carvedChoice(WORDS.honeyFor, HONEY_FOR, WORDS.honey, honeyGoesTo, sendHoneyTo, redrawAll),
+  ];
+}

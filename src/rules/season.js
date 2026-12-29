@@ -11,6 +11,11 @@ import { lettersArrive } from "../events/journeys.js";
 import { faithPassSeason } from "../gods/faith.js";
 import { faithIsAsked } from "../gods/scenes.js";
 import { invasionPassesSeason } from "../invasion/march.js";
+import { wallsKept } from "../guilds/benefits.js";
+import { farmsSendExtras } from "../guilds/farm-goods.js";
+import { guildsPassSeason } from "../guilds/guilds-season.js";
+import { sicknessSpreads } from "../guilds/spreading.js";
+import { grainStoresKeep } from "../guilds/findings.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
@@ -63,11 +68,11 @@ import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
-import { childrenReadyToLearn, stoneNeeded, townsPassSeason } from "./towns.js";
+import { stoneNeeded, townsPassSeason } from "./towns.js";
 import { monthsNextSeason, monthsSpent } from "./time.js";
 import { TURNED, turnedPriestActs, willPlot } from "./turned.js";
 import { caravansReturn } from "./trade.js";
-import { landsPassSeason } from "../lands/nubia-scenes.js";
+import { landsPassSeason } from "../lands/all-lands.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
 import {
   FIELDS,
@@ -204,7 +209,8 @@ export function passSeason() {
     const harvest = Object.values(byField).reduce((sum, grain) => sum + grain, 0);
     townsEatFirst(byField);
     state.lastYield = harvest;
-    state.grain += harvest;
+    state.grain += harvest + grainStoresKeep(harvest);
+    farmsSendExtras(byField);
     note("The harvest came to " + harvest + ".", harvest >= 58 ? "good" : harvest < 38 ? "bad" : "");
     state.planted = {};
   }
@@ -290,7 +296,7 @@ export function passSeason() {
     if (state.flood === "over") {
       state.dyke *= state.know.canal ? 0.85 : 0.6;
     }
-    state.dyke *= state.know.canal ? 0.9 : 0.75;
+    state.dyke *= wallsKept(state.know.canal ? 0.9 : 0.75);
     state.reading = null;
     state.pop = populationPassYear() > 0 && state.grain > 52 && state.people < 20 && random() < 0.62;
   }
@@ -330,7 +336,6 @@ export function passSeason() {
     keepSeasonQuiet();
     return state;
   }
-  childrenReadyToLearn();
   riverPasses(state.last[(state.season + 2) % 3].canals || 0);
   if (
     state.wantBuild ||
@@ -366,6 +371,7 @@ export function passSeason() {
     statuesPassSeason();
     copperGoodsPassSeason();
     feluccasPassSeason();
+    guildsPassSeason();
   }
   changeOfHeart();
   return state;
@@ -379,6 +385,7 @@ function seasonHappenings() {
   spiesInFamily();
   lettersArrive();
   sicknessPasses();
+  sicknessSpreads();
   medjayPassSeason();
   copperPassSeason();
   grownChildrenPassSeason();

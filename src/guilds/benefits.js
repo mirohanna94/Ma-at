@@ -1,0 +1,43 @@
+// What each guild gives back as a season ends, or changes in the rest of the game while it's at work. How good a guild's
+// people are at a job on the stones is in city-crews.js and workshops.js. This file is asked by the rules of boats, wine,
+// building and the flood, so it only looks at guilds.js and never at scenes.
+import { crewOfGuild, guildPower, guildsOf } from "./guilds.js";
+import { state } from "../rules/state.js";
+
+const LESS_STONE = 0.25;
+const FEWER_SINK = 0.6;
+const FLOOD_HURTS_LESS = 0.4;
+const WALLS_HOLD = 0.5; // of what a year takes from the flood walls
+const BETTER_WINE = 0.8;
+const KEEPS_LONGER = 0.5;
+const FEWER_DIE = 0.5;
+
+const atWork = (trade, place) => guildsOf(trade).some((guild) => crewOfGuild(guild)?.place === place);
+
+// Builders waste less, but only where they're the ones building.
+export const stoneSaved = () =>
+  atWork("builders", "site") ? 1 - LESS_STONE * Math.min(1, guildPower("builders")) : 1;
+
+export const boatsSinkLess = () => 1 - FEWER_SINK * Math.min(1, guildPower("boatmen"));
+export const boatsAreFaster = () => guildPower("boatmen") >= 0.5;
+
+// `yields` is what a flood does to the harvest, where 1 is an ordinary year. It only helps in a bad one.
+export const floodWithCanalMen = (yields) =>
+  yields < 1 ? yields + (1 - yields) * FLOOD_HURTS_LESS * Math.min(1, guildPower("canalmen")) : yields;
+export const wallsKept = (left) => left + (1 - left) * WALLS_HOLD * Math.min(1, guildPower("canalmen"));
+
+export const wineLuck = () => BETTER_WINE * Math.min(1, guildPower("winemakers"));
+export const wineKeeps = () =>
+  (1 + KEEPS_LONGER * Math.min(1, guildPower("winemakers"))) * (state.know.resin ? 2 : 1);
+
+// The part of the deaths at a mine that still happen, by how many of the crews there are miners.
+export function minersDie(crewsThere) {
+  const miners = crewsThere.filter((crew) => guildsOf("miners").some((guild) => guild.id === crew.guild));
+  return 1 - FEWER_DIE * (crewsThere.length ? miners.length / crewsThere.length : 0);
+}
+
+// How much of a sickness's harm is left once there are physicians, and what they know from the scribes.
+export const sicknessKills = () =>
+  (1 - 0.65 * Math.min(1, guildPower("physicians"))) * (state.know.cures ? 0.75 : 1);
+
+export const furnaceBurns = (usual) => (state.know.furnace ? usual / 2 : usual);
