@@ -144,10 +144,18 @@ export function buildTemple(kind, number = 0, city = "wst") {
     if (own) {
       parts.push(...inFront(city, kind === "small" ? 1.5 : 1.9), ...landing(kind));
     }
-    shapes[name] = aged(mergeGeometries(parts));
+    const trees = parts.filter(({ userData }) => userData.isTree);
+    shapes[name] = {
+      built: aged(mergeGeometries(parts.filter(({ userData }) => !userData.isTree))),
+      trees: trees.length ? aged(mergeGeometries(trees)) : null,
+    };
   }
   const group = new Group();
-  addMesh(shapes[name], builtMaterial, 0, 0, 0, 0, group);
+  const { built, trees } = shapes[name];
+  addMesh(built, builtMaterial, 0, 0, 0, 0, group);
+  if (trees) {
+    addMesh(trees, builtMaterial, 0, 0, 0, 0, group).userData.isTree = true;
+  }
   return group;
 }
 

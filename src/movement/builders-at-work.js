@@ -15,7 +15,7 @@ const HEAP = { along: 4, deep: 3, high: 4 };
 const IN_HEAP = HEAP.along * HEAP.deep * HEAP.high;
 const PACE = 0.62; // in a second
 const HURRY = 1.15;
-const LAYS = 0.95; // seconds for one brick, when there are more to come
+const LAYS = { brick: 0.95, stone: 2.6 }; // seconds for one of them, when there are more to come
 const LOADS = 1.5; // seconds to take a load off the heap
 const LIFTS = 0.5;
 const TIRED = 4; // seconds without work before they sit down
@@ -283,12 +283,23 @@ function masonWorks(site, gang, wall) {
   const down = gang.brick > 0.45;
   const share = smooth(down ? (gang.brick - 0.45) / 0.55 : gang.brick / 0.45);
   const [one, other] = down ? [hands, { x: place.x, y: top, z: place.z }] : [from, hands];
+  // Nobody can hand up a block of stone above their head, so it's pulled up the wall on a rope.
+  const onRope = !down && site.of === "stone" && hands.y - from.y > 0.6 * size;
+  const across = onRope ? smooth(clamp((gang.brick / 0.45 - 0.8) / 0.2, 0, 1)) : share;
+  if (onRope) {
+    const y = lerp(from.y, hands.y, share) + kind.high * size;
+    putHere(site, "hoistRope", lerp(from.x, hands.x, across), y, lerp(from.z, hands.z, across), 0, [
+      size,
+      Math.max(0.001, hands.y + 0.25 * size - y),
+      size,
+    ]);
+  }
   putHere(
     site,
     kind.thing,
-    lerp(one.x, other.x, share),
-    lerp(one.y, other.y, share) + (down ? 0 : Math.sin(share * Math.PI) * 0.12 * size),
-    lerp(one.z, other.z, share),
+    lerp(one.x, other.x, down ? share : across),
+    lerp(one.y, other.y, share) + (down || onRope ? 0 : Math.sin(share * Math.PI) * 0.12 * size),
+    lerp(one.z, other.z, down ? share : across),
     down ? (place.side % 2 ? Math.PI / 2 : 0) : mason.turn,
     size * lerp(1, block, down ? share : 0),
   );
@@ -336,6 +347,7 @@ function begin(site, key, built) {
  *   `gangs`  1, 2 or 4, each a mason and two carriers, `mixer` for somebody who makes mortar,
  *   `number` the first number of these people, `time` and `seconds`,
  *   `home`   where they come from and go to, and `heapAt` the heap, both from the middle of the building,
+ *   `wallHasRow` if the wall is drawn with the row that isn't finished,
  *   `atOnce` for a game that has just been opened in the middle of it.
  * `built` goes from 0 to 1. Gives back true when it's done and everybody has gone. */
 export function drawBuilders(key, spot, built) {
@@ -388,7 +400,7 @@ export function drawBuilders(key, spot, built) {
         gang.brick = 0.001;
       }
       const [before] = [gang.brick];
-      gang.brick += site.seconds / Math.max(0.25, Math.min(LAYS, LAYS / Math.max(1, owed)));
+      gang.brick += site.seconds / Math.max(0.25, LAYS[site.of] / Math.max(1, owed));
       if (giver && before <= 0.05 && gang.brick > 0.05 && !gang.taken) {
         giver.bricks--;
         gang.taken = true;
@@ -399,7 +411,9 @@ export function drawBuilders(key, spot, built) {
         gang.laid++;
       }
     }
-    drawRow(site, gang, wall, done);
+    if (!site.wallHasRow) {
+      drawRow(site, gang, wall, done);
+    }
     drawHeap(site, gang, wall.heaped * (1 - clamp((built - HEAPING) / (1 - HEAPING), 0, 1)));
     masonWorks(site, gang, wall);
     gang.carriers.forEach((carrier, index) => carrierWorks(site, gang, carrier, index));

@@ -125,6 +125,7 @@ const BUILDERS = {
   layBrick: { parts: () => [box(0.21, 0.08, 0.12, "#c2925a")] },
   layStone: { parts: () => [box(0.3, 0.16, 0.17, "#dcc08e")] },
   workBoard: { parts: () => [-0.13, 0, 0.13].map((z) => box(0.56, 0.02, 0.12, PALE_WOOD, 0, 0, z)) },
+  hoistRope: { parts: () => [box(0.018, 1, 0.018, "#8a6d3b")], flat: true },
   boardPoles: { parts: () => legs(WOOD, 1, 0.25, 0.17, 0.02) },
   brickStack: {
     parts: () => [
