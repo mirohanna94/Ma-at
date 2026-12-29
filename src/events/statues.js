@@ -40,7 +40,7 @@ const answer = (t, who, mood, text, act, more) => ({
 const nameOf = (city) => CITIES[city].n;
 
 // The same master for as long as the game lasts.
-function master() {
+export function master() {
   const guest = newGuest(FACE.carver, { f: 0, old: 1 });
   const known = carving().master;
   if (known) {
