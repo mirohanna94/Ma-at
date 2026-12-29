@@ -68,9 +68,15 @@ export function hairOf(number) {
   return HAIR_STYLES[(number * 5 + Math.floor(number / 7)) % HAIR_STYLES.length];
 }
 
-// The same people do something else each month, first in the planting and then in the harvest.
+// The same people do something else each month, from the flood to the harvest.
 const WATER = { carries: "waterYoke" };
 const VINE_WORK = {
+  0: [
+    ["pick", "talk", WATER],
+    ["pick", "pick", WATER],
+    ["pick", "pick", WATER],
+    ["pick", "hoe", WATER],
+  ],
   1: [
     ["hoe", "hoe", WATER],
     ["pick", "pick", WATER],

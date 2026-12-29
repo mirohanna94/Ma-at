@@ -1,6 +1,6 @@
 # Random reign
 
-**Status:** asked for by Yousef on 2026-12-28. Built on a branch, waiting for a verdict.
+**Status:** in the game since 2026-12-28. Asked for by Yousef on the same day.
 
 What Yousef asked for: a second button beside the one that starts a new game, always there, which starts in the middle of a
 randomly made reign, such as a third or a fourth. You're much closer to a death, so you can try the weighing of the heart, and

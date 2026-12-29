@@ -10,7 +10,7 @@ import { rollTraits } from "./random.js";
 import { state } from "./state.js";
 import { FATHER, MOTHER } from "../text/childhood.js";
 
-const FIRST_LESSON_AT = 7;
+const FIRST_LESSON_AT = 10;
 
 export function beginChildhood() {
   newGame();
@@ -31,7 +31,8 @@ export function beginChildhood() {
       knows: {},
       shown: [],
       next: "",
-      hint: "",
+      talking: false, // whether somebody is speaking beside him
+      pointAt: "",
     },
   });
   state.king = { ...makeKing(FATHER, false, [1, 1, 1, 1, 1], 46, "heir"), left: 999 };
@@ -53,6 +54,8 @@ export function growTo(age) {
   state.year += age - state.childhood.age;
   state.childhood.age = age;
 }
+
+export const isOut = () => Object.values(state.at).some(Boolean);
 
 export function leanTowards(...pulls) {
   pulls.forEach((pull, trait) => (state.childhood.lean[trait] += pull));

@@ -1,4 +1,4 @@
-// What the stones say about specialists: crews who refine gold, make weapons or papyrus, weave, or cut acacia in their own
+// What the stones say about specialists: crews who refine gold, make weapons or papyrus, weave, cut acacia or carve stone in their own
 // city. They stay there until the pharaoh takes them out, so they are kept apart from the season's orders.
 import { byId, make } from "../lib/dom.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
@@ -36,6 +36,12 @@ import {
 } from "../rules/linen.js";
 import { papyrusMade, papyrusOnTheWay, seasonsOfPapyrus } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
+import { countCellar, JARS, sendWineTo, WHO_DRINKS, wineGoesTo } from "../rules/wine.js";
+import { blockOf, carvedNext, carveNext, seasonsLeft, WHAT_TO_CARVE } from "../rules/statues.js";
+import { copperMakes, makeFromCopper, toolsAddNow, WHAT_COPPER_MAKES } from "../rules/copper-goods.js";
+import { GOODS_SHOP } from "../text/copper-goods.js";
+import { STATUE_SHOP } from "../text/statues.js";
+import { nameOfLot, WINE_SHOP } from "../text/wine.js";
 import { isShop, SHOPS, shopSkill } from "../rules/workshops.js";
 import { amountOf, unitOf } from "../text/amounts.js";
 import { ACACIA_SHOP } from "../text/acacia.js";
@@ -51,11 +57,11 @@ const inBars = (metal, amount) => `${amountOf(metal, amount)} ${unitOf(metal)} o
 export const shopsNow = () =>
   state.childhood
     ? []
-    : Object.keys(SHOPS).filter((shop) => shop !== "smithy" || copperFound() || crewsOf(shop).length);
+    : Object.keys(SHOPS).filter((shop) => SHOPS[shop] !== "copper" || copperFound() || crewsOf(shop).length);
 
 let afterChoice = () => {};
 
-// The choices that belong to these trades: who linen is for, how the woods are cut, and what the furnaces burn. They hold
+// The choices that belong to these trades: who linen and wine are for, how the woods are cut, and what the furnaces burn. They hold
 // until they're changed, so they can be made after the season's orders are carved too. `redraw` shows the stones again.
 export function showChoices(redraw) {
   afterChoice = redraw;
@@ -80,6 +86,9 @@ function linesOf(shop) {
   if (shop === "wood") {
     return acaciaLines();
   }
+  if (shop === "statues") {
+    return statueLines();
+  }
   const metal = SHOPS[shop];
   const crews = crewsOf(shop);
   const line = (text, kind = "") => make("small", kind, text);
@@ -89,7 +98,9 @@ function linesOf(shop) {
       line(
         metal === "copper" && copperWaiting()
           ? fill(WORDS.waiting, { things: inBars(metal, copperWaiting()) })
-          : WORDS[shop + "Empty"],
+          : shop === "crafts"
+            ? GOODS_SHOP.empty
+            : WORDS[shop + "Empty"],
       ),
     );
   }
@@ -112,8 +123,23 @@ function linesOf(shop) {
   const made = shopWillMake(shop);
   if (made) {
     lines.push(
-      line(metal === "gold" ? `+${inBars(metal, made)}` : `+weapons for ${inHundreds(made)} men`, "gain"),
+      line(
+        shop === "crafts"
+          ? fill(GOODS_SHOP.gain[copperMakes()], { things: inBars(metal, made) })
+          : metal === "gold"
+            ? `+${inBars(metal, made)}`
+            : `+weapons for ${inHundreds(made)} men`,
+        "gain",
+      ),
     );
+  }
+  if (shop === "crafts") {
+    if (crews.length && crewsOf("smithy").length) {
+      lines.push(line(GOODS_SHOP.share));
+    }
+    if (toolsAddNow()) {
+      lines.push(line(fill(GOODS_SHOP.tools, { more: toolsAddNow() })));
+    }
   }
   const { men, q } = weapons();
   if (shop === "smithy" && men >= 1) {
@@ -179,6 +205,30 @@ function acaciaLines() {
   ];
 }
 
+// The stone that each crew has in its yard, and how long until it's a statue.
+function statueLines() {
+  const line = (text, kind = "") => make("small", kind, text);
+  const crews = crewsOf("statues");
+  if (!crews.length) {
+    return [line(STATUE_SHOP.empty)];
+  }
+  return [
+    ...crews.map((crew) => {
+      const block = blockOf(crew);
+      if (!block) {
+        return line(STATUE_SHOP.begins[carvedNext()], "gain");
+      }
+      const seasons = seasonsLeft(crew, block);
+      const words = seasons === 1 ? STATUE_SHOP.lastOne : STATUE_SHOP.left;
+      return line(fill(words, { what: STATUE_SHOP.going[block.what], seasons }), "gain");
+    }),
+    ...(state.stone < 0.5 ? [line(STATUE_SHOP.noStone, "cost")] : []),
+  ];
+}
+
+const whatToCarveNext = () =>
+  carvedChoice(STATUE_SHOP.what, WHAT_TO_CARVE, STATUE_SHOP.makes, carvedNext, carveNext);
+
 // What the way of cutting does to a wood, said while there is still time to change it.
 function howLong(city) {
   const line = (text, kind) => make("small", kind, text);
@@ -192,12 +242,34 @@ function howLong(city) {
 }
 
 const choicesNow = () => [
+  ...(!state.dry && (crewsOf("vines").length || state.cellar) ? [whatTheJarsSay(), whoTheWineIsFor()] : []),
   ...(crewsOf("looms").length ? [whoTheLinenIsFor()] : []),
   ...(crewsOf("wood").length ? [howTheWoodsAreCut()] : []),
-  ...((state.acacia || furnacesBurnIt()) && [...crewsOf("refine"), ...crewsOf("smithy")].length
+  ...(crewsOf("statues").length ? [whatToCarveNext()] : []),
+  ...(crewsOf("crafts").length ? [whatCopperIsFor()] : []),
+  ...((state.acacia || furnacesBurnIt()) && ["refine", "smithy", "crafts"].flatMap(crewsOf).length
     ? [whatTheFurnacesBurn()]
     : []),
 ];
+
+const whatCopperIsFor = () =>
+  carvedChoice(GOODS_SHOP.what, WHAT_COPPER_MAKES, GOODS_SHOP.makes, copperMakes, makeFromCopper);
+
+const whoTheWineIsFor = () =>
+  carvedChoice(WINE_SHOP.whoFor, WHO_DRINKS, WINE_SHOP.goes, wineGoesTo, sendWineTo);
+
+// The cellar, as somebody with a lamp would read it. A label may say more than is true.
+function whatTheJarsSay() {
+  const list = make("ul", "jars");
+  for (const lot of [...countCellar()].reverse()) {
+    const row = make("li", "", nameOfLot(lot));
+    row.append(make("small", "", fill(WINE_SHOP.lot, { jars: Math.round(lot.left * JARS) })));
+    list.append(row);
+  }
+  const box = make("div", "wall-choice");
+  box.append(make("p", "", list.childElementCount ? WINE_SHOP.title : WINE_SHOP.nothing), list);
+  return box;
+}
 
 const whoTheLinenIsFor = () =>
   carvedChoice(LINEN_SHOP.whoFor, WHO_IT_IS_FOR, LINEN_SHOP.goes, linenGoesTo, sendLinenTo);

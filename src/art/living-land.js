@@ -149,6 +149,7 @@ export function showLand() {
     state.at.barracks,
     state.at.quarry,
     state.built.length,
+    land.cities.map((city) => (city?.works ?? []).map(({ kind, fallen }) => kind + (fallen ?? 0))).join(),
     state.woods && Object.values(state.woods.trees).join(),
     livingSettlements()
       .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))

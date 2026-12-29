@@ -1,4 +1,5 @@
 // Moving, turning and zooming the view.
+import { groundHeight } from "../art/ground.js";
 import { camera, renderer, stage, sunLight } from "../art/stage.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import {
@@ -11,7 +12,7 @@ import {
   viewFromFlight,
 } from "./court-flight.js";
 import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
-import { PALACE_X, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
+import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, viewMinX, VIEW_WEST } from "../map/geography.js";
 
 export const view = {
   x: PALACE_X,
@@ -49,12 +50,13 @@ export function panView(right, down) {
   const dx = -moveX * cosTurn + moveZ * -sinTurn;
   const dz = moveX * sinTurn - moveZ * cosTurn;
   const startX = viewGoal.x;
-  viewGoal.x = clamp(viewGoal.x - dx, VIEW_MIN_X, VIEW_MAX_X);
+  viewGoal.x = clamp(viewGoal.x - dx, viewMinX(viewGoal.z), VIEW_MAX_X);
   viewGoal.z = clamp(
     viewGoal.z + dz - (riverZ(viewGoal.x) - riverZ(startX)) * 0.6 * Math.abs(sinTurn),
-    -13,
-    14,
+    VIEW_WEST,
+    VIEW_EAST,
   );
+  viewGoal.x = Math.max(viewGoal.x, viewMinX(viewGoal.z));
 }
 
 export function turnView(around, tilt = 0) {
@@ -78,7 +80,7 @@ function isPortrait() {
 function farthestZoom() {
   return isPortrait()
     ? Math.max(120, 66 / (Math.tan((14 * Math.PI) / 180) * 0.8))
-    : Math.min(260, 62 / ((Math.tan((14 * Math.PI) / 180) * screenWidth) / screenHeight));
+    : Math.min(260, 74 / ((Math.tan((14 * Math.PI) / 180) * screenWidth) / screenHeight));
 }
 
 function farZoomStart() {
@@ -104,7 +106,7 @@ export function zoomView(factor) {
     }
     const eased = amount * amount * (3 - 2 * amount);
     viewGoal.x = lerp(viewBeforeFar.x, 33, eased);
-    viewGoal.z = lerp(viewBeforeFar.z, isPortrait() ? 0 : 0.6, eased);
+    viewGoal.z = lerp(viewBeforeFar.z, isPortrait() ? 0 : 5, eased);
     viewGoal.el = lerp(viewBeforeFar.el, isPortrait() ? 1.02 : 0.92, eased);
     if (isPortrait()) {
       viewGoal.az = lerp(
@@ -138,6 +140,13 @@ export function backToPalace(x) {
   if (x != null) {
     viewGoal.x = x;
   }
+}
+
+// To a place that may be far from the river. `z` is a place on the map, and not a distance from the river.
+export function lookAtPlace({ x, z, d }) {
+  viewBeforeFar = null;
+  Object.assign(viewGoal, { x, z: z - riverZ(x) * 0.6, d: isPortrait() ? d * 1.25 : d, el: 0.78 });
+  viewGoal.az = Math.round((viewGoal.az + (isPortrait() ? Math.PI / 2 : 0)) / TAU) * TAU;
 }
 
 export function farness() {
@@ -203,11 +212,12 @@ export function moveCamera(seconds) {
   );
   const lookZ = riverZ(view.x) * 0.6 + view.z;
   const flat = Math.cos(view.el) * view.d;
-  camera.position.set(
-    -view.x + Math.sin(view.az) * flat,
-    lift + Math.sin(view.el) * view.d,
-    lookZ + Math.cos(view.az) * flat,
-  );
+  const cameraX = view.x - Math.sin(view.az) * flat;
+  const cameraZ = lookZ + Math.cos(view.az) * flat;
+  // Over the hills, and never inside one. Low over the river and in the court it may come much closer to the ground.
+  const clearOfGround = lerp(2.5, 0.2, Math.max(clamp(flight.at * 4, 0, 1), ride.amount));
+  const height = Math.max(lift + Math.sin(view.el) * view.d, groundHeight(cameraX, cameraZ) + clearOfGround);
+  camera.position.set(-cameraX, height, cameraZ);
   camera.lookAt(-view.x, lift, lookZ);
   const zoomScale = Math.max(1 - SHARPER * flight.at ** 4 + onTheRiver() * (1 - flight.at ** 4), view.d / 40);
   stage.fog.near = view.d * 1.3 + 14;

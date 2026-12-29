@@ -21,7 +21,7 @@ export const CREW_TRADES = {
     {
       n: "masons",
       best: ["site"],
-      good: ["quarry", "old"],
+      good: ["quarry", "old", "statues"],
       home: { gold: 0.2 },
       homeNote: "At home they carve bowls and tables to sell",
       find: {
@@ -33,7 +33,7 @@ export const CREW_TRADES = {
     {
       n: "goldsmiths",
       best: ["refine"],
-      good: ["smithy"],
+      good: ["smithy", "crafts"],
       home: { gold: 0.3 },
       homeNote: "At home they make rings and collars to sell",
       find: {
@@ -118,7 +118,7 @@ export const CREW_TRADES = {
   abd: [
     {
       n: "stone carvers",
-      best: ["old"],
+      best: ["old", "statues"],
       good: ["site"],
       home: { grain: 0.5 },
       homeNote: "At home they work the temple’s fields",
@@ -126,13 +126,13 @@ export const CREW_TRADES = {
         gives: { stone: 2 },
         text: "A wall that nobody remembers has come out of the sand at Abydos, with nothing written on it. The carvers have sent you {things} from it.",
       },
-      note: "Best at taking an old wall apart",
+      note: "Best at carving statues, and at taking an old wall apart",
     },
   ],
   edf: [
     {
       n: "coppersmiths",
-      best: ["barracks", "smithy"],
+      best: ["barracks", "smithy", "crafts"],
       good: ["mine", "copper", "refine", "wood"],
       home: { gold: 0.2 },
       homeNote: "At home they dig in the hills east of the town, where there’s a little gold",
@@ -140,14 +140,14 @@ export const CREW_TRADES = {
         gives: { gold: 2 },
         text: "Two brothers from Edfu found a small vein of gold a day’s walk from the town. It didn’t last long, and they’ve sent you {things}.",
       },
-      note: "Best at making weapons, and best as soldiers, because they bring their own spears",
+      note: "Best at making weapons and anything else out of copper, and best as soldiers, because they bring their own spears",
     },
   ],
   ele: [
     {
       n: "granite cutters",
       best: ["quarry"],
-      good: ["old"],
+      good: ["old", "statues"],
       home: { stone: 0.5 },
       homeNote: "At home they cut stone from the rocks beside the town",
       find: {
@@ -186,10 +186,14 @@ export const FOREMAN_SAYS = {
       "They’re {trade}, Pharaoh, and you want them to melt gold. We’ll be careful with it. I can’t promise that none of it will go up with the smoke, at least until they’ve learned what they’re looking at.",
     smithy:
       "We’ll build a fire and see what comes out of it, Pharaoh. My people are {trade}, so I wouldn’t like to stand behind the first spear that they make. Give them a few years, and it may be different.",
+    crafts:
+      "A bowl, Pharaoh? We can try. My people are {trade}, and I’ve only ever bought a bowl. I expect that the first ones will hold soup if you’re quick about it. I’m only glad that nobody has to fight with them.",
     scrolls:
       "They’re {trade}, Pharaoh, and none of us has ever made papyrus. I’m told that the reeds have to be cut green and pressed the same day, so we’ll try it. I’d ask your scribes to be patient with us, because the first sheets are going to have holes in them.",
     looms:
       "They’re {trade}, Pharaoh, and most of them have never sat at a loom. My wife has, and she laughed when I told her. We’ll make you something that covers a man, and in a few years it may even be something that he’d choose to wear.",
+    statues:
+      "They’re {trade}, Pharaoh, and you want them to carve somebody’s face. We can cut stone up, I think. It’s knowing when to stop that worries me. I’d begin with something that’s far away from the road.",
     wood: "They’re {trade}, Pharaoh, and you want them to cut acacia. It’s all thorns, and it’s harder than the axe is. We’ll manage. But I’d like you to know that when we come back, nobody will want to sit next to us.",
     mine: "My people have never lived without the river beside them, Pharaoh. They’re {trade}. They’ll go, because you’ve asked them to, but I’d like you to know what it is that you’ve asked.",
   },

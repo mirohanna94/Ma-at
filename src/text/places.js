@@ -58,7 +58,7 @@ export const WORKPLACES = {
   },
   copper: {
     n: "The copper mine",
-    t: "In the eastern hills, four days from the river on the way to the Red Sea. The copper is melted beside the mine, and the bars go by donkey and by boat to the people who make your weapons.",
+    t: "In the eastern hills, four days from the river on the way to the Red Sea. The copper is melted beside the mine, and the bars go by donkey and by boat to the people who work it.",
     cap: 4,
   },
   barracks: {

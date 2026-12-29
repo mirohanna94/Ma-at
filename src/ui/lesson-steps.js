@@ -8,6 +8,10 @@ export function untilPlayer(what) {
   });
 }
 
+export function stopWaiting() {
+  waiting = null;
+}
+
 // The buttons call this. Outside a lesson nothing is waiting, and nothing happens.
 export function playerDid(what) {
   if (waiting && waiting.what === what) {

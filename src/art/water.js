@@ -1,13 +1,14 @@
 // The Nile, the flood water and the sea.
-import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh } from "three";
-import { material } from "./shapes.js";
+import { BufferGeometry, CircleGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh } from "three";
+import { addMesh, material } from "./shapes.js";
 import { world } from "./stage.js";
 import { waterMaterial } from "./water-look.js";
 import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
-import { EAST_EDGE, riverZ } from "../map/geography.js";
+import { riverZ } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
-import { BANK_FOOT, coastAt, outAtSea } from "../map/shoreline.js";
+import { BANK_FOOT, outAtSea } from "../map/shoreline.js";
+import { coastAt, FAYUM_LAKE, outInRedSea, STREAMS } from "../map/waters.js";
 
 export { waterClock, waterMaterial } from "./water-look.js";
 
@@ -18,6 +19,7 @@ const SEA_HEIGHT = -0.1;
 const drowned = { value: 0 };
 
 export let floodWater;
+const LAND_END = 200; // LAND.toX in ground.js. Beyond it the land is flat
 
 export function addRiverStrip(near, far, height, look, fromX = -30, toX = 97, steps = 250) {
   const parts = [];
@@ -59,9 +61,9 @@ function buildBanks() {
     const places = [];
     const colours = [];
     const order = [];
-    const steps = 480;
+    const steps = 800;
     for (let i = 0; i <= steps; i++) {
-      const x = lerp(-25.4, EAST_EDGE + 0.4, i / steps);
+      const x = lerp(-25.4, LAND_END, i / steps);
       rows.forEach(([away, height, wetness], row) => {
         // The upper part is uneven, and the edge of the water is not, because the foam follows it.
         const uneven = row === 1 ? Math.sin(x * 5.3 + side) * 0.02 + Math.sin(x * 2.1) * 0.02 : 0;
@@ -156,8 +158,8 @@ export function buildWater() {
     RIVER_HEIGHT,
     waterMaterial({ shores: true, drowned }),
     -30,
-    EAST_EDGE + 0.5,
-    270,
+    LAND_END,
+    450,
   );
   giveShores(
     river,
@@ -173,7 +175,7 @@ export function buildWater() {
     (x) => riverHalfWidth(x) + 0.1,
     -0.02,
     waterMaterial({ shores: true }),
-    EAST_EDGE - 0.4,
+    LAND_END - 0.8,
     700,
     330,
   );
@@ -195,6 +197,7 @@ export function buildWater() {
       clear: 0.96,
       light: 0.15,
     }),
+    -26.2,
   );
   giveShores(
     floodWater,
@@ -207,8 +210,113 @@ export function buildWater() {
   floodWater.renderOrder = 1;
   buildBanks();
   buildSea();
+  buildRedSea();
+  buildLake();
 }
 
 // How high the top of the water is where boats and fish are.
 export const waterSurface = () =>
   floodWater.visible ? Math.max(RIVER_HEIGHT, floodWater.position.y + FLOOD_HEIGHT) : RIVER_HEIGHT;
+
+// The Red Sea, seen wherever the land beside it goes under. Fine near Egypt, and coarse beyond.
+function buildRedSea() {
+  const across = [];
+  for (let z = 26; z < 110; z += 0.7) {
+    across.push(z);
+  }
+  across.push(150, 250, 500, 1256);
+  const along = [];
+  for (let x = -6; x < 206; x += 0.7) {
+    along.push(x);
+  }
+  along.push(300, 600, 1300);
+  const places = [];
+  const shores = [];
+  const order = [];
+  along.forEach((x, column) =>
+    across.forEach((z, row) => {
+      places.push(x, SEA_HEIGHT, z);
+      shores.push(0, outInRedSea(x, z) - 0.3, 0.2);
+      if (column && row) {
+        const at = column * across.length + row;
+        const before = at - across.length;
+        order.push(before - 1, before, at - 1, at - 1, before, at);
+      }
+    }),
+  );
+  const shape = new BufferGeometry();
+  shape.setAttribute("position", new Float32BufferAttribute(places, 3));
+  shape.setAttribute("shore", new Float32BufferAttribute(shores, 3));
+  shape.setAttribute(
+    "normal",
+    new Float32BufferAttribute(
+      places.map((_, i) => (i % 3 === 1 ? 1 : 0)),
+      3,
+    ),
+  );
+  shape.setIndex(order);
+  const mesh = new Mesh(shape, waterMaterial({ shores: true, shallows: 4, foam: 0.2, flow: 0.03 }));
+  mesh.receiveShadow = true;
+  world.add(mesh);
+}
+
+function buildLake() {
+  const reach = 1.2;
+  const shape = new CircleGeometry(1, 40).rotateX(-Math.PI / 2);
+  shape.scale(FAYUM_LAKE.wide * reach, 1, FAYUM_LAKE.deep * reach);
+  // Its corners lie outside the shore, and only the one in the middle is out on the lake.
+  const deep = Math.min(FAYUM_LAKE.wide, FAYUM_LAKE.deep);
+  const { count } = shape.attributes.position;
+  const shores = Array.from({ length: count }, (_, i) => [0, i ? deep * (1 - reach) : deep, 0.1]).flat();
+  shape.setAttribute("shore", new Float32BufferAttribute(shores, 3));
+  const look = waterMaterial({ shores: true, shallows: 1.1, foam: 0.1, flow: 0.02 });
+  addMesh(shape, look, FAYUM_LAKE.x, -0.015, FAYUM_LAKE.z).castShadow = false;
+}
+
+// The arms of the river in the Delta, and the channel to the Fayum: water on a bed of mud, laid on the flat green land.
+export function buildStreams() {
+  const mud = material("#8f7546", { side: DoubleSide, flatShading: false });
+  const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.06 });
+  for (const { line, half } of STREAMS) {
+    addRibbon(line, half + 0.13, 0.094, mud);
+    addRibbon(line, half, 0.106, water).renderOrder = 1;
+  }
+}
+
+export function addRibbon(line, half, height, look) {
+  const parts = [];
+  const shores = [];
+  const order = [];
+  line.forEach(([x, z], i) => {
+    const [fromX, fromZ] = line[Math.max(0, i - 1)];
+    const [toX, toZ] = line[Math.min(line.length - 1, i + 1)];
+    const length = Math.hypot(toX - fromX, toZ - fromZ);
+    // A little wider here and narrower there, like any river.
+    const wide = (half * (1 + 0.12 * Math.sin(i * 0.9))) / length;
+    const acrossX = -(toZ - fromZ) * wide;
+    const acrossZ = (toX - fromX) * wide;
+    // It dips under the river where it begins, and under the sea where it ends.
+    const y = i === 0 || x < coastAt(z) - 0.3 ? -0.13 : height;
+    parts.push(x + acrossX, y, z + acrossZ, x - acrossX, y, z - acrossZ);
+    shores.push(-half, half, 0, half, half, 0);
+    if (i) {
+      const at = i * 2;
+      order.push(at - 2, at, at - 1, at - 1, at, at + 1);
+    }
+  });
+  const shape = new BufferGeometry();
+  shape.setAttribute("position", new Float32BufferAttribute(parts, 3));
+  shape.setAttribute("shore", new Float32BufferAttribute(shores, 3));
+  shape.setAttribute(
+    "normal",
+    new Float32BufferAttribute(
+      parts.map((_, i) => (i % 3 === 1 ? 1 : 0)),
+      3,
+    ),
+  );
+  shape.setIndex(order);
+  const mesh = new Mesh(shape, look);
+  mesh.receiveShadow = true;
+  world.add(mesh);
+  return mesh;
+}
