@@ -2,6 +2,7 @@
 import { askWhoComes } from "../gods/temple-talk.js";
 import { godFrom, homeOfGod, templeWasGiven } from "../gods/faith.js";
 import { clamp } from "../lib/maths.js";
+import { forgets, remembers } from "./city-moods.js";
 import { note, shiftLoyalty } from "./chronicle.js";
 import { answer, writeInBook } from "./family.js";
 import { oathProgress } from "./king.js";
@@ -177,6 +178,7 @@ export function visitTemple(cityIndex) {
           cut: 0,
         };
         cheerEveryone(1);
+        remembers(cityIndex, "templeGold", 1);
         city.you = clamp(city.you + 14, 0, 100);
         city.folk = clamp(city.folk + 9, 0, 100);
         note("A golden " + god.g + " stands at " + place.n + " now.", "good");
@@ -321,10 +323,12 @@ export function godsPassSeason() {
       city.you = clamp(city.you - 1.6, 0, 100);
       if (!city.cursed) {
         city.cursed = 1;
+        remembers(index, "templeLeft", 0);
         note("They’re saying at " + CITIES[index].n + " that " + god.g + " has turned away from you.", "bad");
       }
     } else if (city.god > 30) {
       city.cursed = 0;
+      forgets(index, "templeLeft");
     }
   });
   if (!state.wife && state.next2 && random() < 0.07) {

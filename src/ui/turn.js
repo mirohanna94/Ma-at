@@ -77,7 +77,10 @@ export async function runQueue() {
       continue;
     }
     if (next.kind === "hunger") {
-      await showDialog(await shareOutHunger(next));
+      const shared = await shareOutHunger(next);
+      const hearTowns = await lookWhere(shared.look);
+      await showDialog(shared);
+      await hearTowns();
       continue;
     }
     if (next.kind === "sail") {

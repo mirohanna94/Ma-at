@@ -21,6 +21,7 @@ import { childrenAtHome } from "./events.js";
 import { storyInTheCity } from "./from-writings.js";
 import { housePlace, visitHouseOfLife } from "./house-of-life.js";
 import { visitLessons } from "./lessons.js";
+import { whatTheyRemember } from "./town-memories.js";
 
 const WEEKS = 3;
 const OLD_ENOUGH = 5;
@@ -192,7 +193,11 @@ export function stayInCity(cityIndex, greeting, scenes) {
       opts: [
         {
           t: STREETS_SAY.more,
-          f: () => ({ mood: "calm", text: STREETS_SAY.people[moodLevel(city.you)] }),
+          f: () =>
+            whatTheyRemember(cityIndex) ?? {
+              mood: "calm",
+              text: STREETS_SAY.people[moodLevel(city.you)],
+            },
         },
         {
           t: STREETS_SAY.beer,
