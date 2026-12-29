@@ -9,9 +9,9 @@ import { state } from "../rules/state.js";
 
 export const PLACE_OF = { gold: "mine", copper: "copper" };
 // How much is in the ground, in gold or copper as it's dug. A crew digs about 6 in a year.
-const FATHERS = [36, 76]; // left in the mine that the game begins with
-const NEAR = [24, 70];
-const FAR = [45, 120];
+const FATHERS = [28, 66]; // left in the mine that the game begins with
+const NEAR = [16, 62];
+const FAR = [36, 110];
 const COPPER = [18, 50];
 const OLD_SAVE = [40, 80];
 const DEEPER = 0.5; // of that, if people go back to a place that was dug out

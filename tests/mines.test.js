@@ -16,7 +16,6 @@ const { warnPharaoh } = await import("../src/invasion/warning.js");
 const { makeGuildOf, crewOfGuild, guildsOf } = await import("../src/guilds/guilds.js");
 const { passSeason } = await import("../src/rules/season.js");
 const { mineDeaths, mineGold } = await import("../src/rules/mine.js");
-const { landMarks } = await import("../src/art/land-marks.js");
 const { landMemory } = await import("../src/rules/land.js");
 const { inUnits } = await import("../src/text/amounts.js");
 const { workSpot, riverZ } = await import("../src/map/geography.js");
@@ -50,7 +49,6 @@ function start(id = "thebes") {
   cityCrews();
   rich();
   Object.assign(now(), { q: [], turn: 10, season: 1, log: [] });
-  now().later = [];
   digAt(id);
 }
 const finish = (id) => {
@@ -207,18 +205,18 @@ test("an enemy comes down the road, faster than by the border, and guards make t
 
 test("the camp moves with the miners, and the old one is left as ruins where it was", () => {
   landMemory().crafts.mine = { work: 20, idle: 0 };
-  const huts = () => landMarks().filter(({ name }) => name.includes("mineHut"));
-  const before = huts();
-  assert.ok(before.length && before.every(({ kind }) => kind === "stoneHut"));
+  assert.deepEqual(mines.leftBehind(), []);
   now().mines.seams.south = seam(40);
   scenes.goTo("gold", "south");
-  assert.deepEqual(workSpot("mine").x, SEAMS.south.x);
+  assert.equal(workSpot("mine").x, SEAMS.south.x);
   assert.deepEqual(
-    huts().map(({ name, x, kind }) => [name, x, kind]),
-    before.map(({ name, x }) => [name, x, "ruin"]),
+    mines.leftBehind().map(({ id, work }) => [id, work]),
+    [["thebes", 20]],
   );
-  landMemory().crafts.mine.work = 5;
-  assert.ok(huts().some(({ x, kind }) => kind === "stoneHut" && Math.abs(x - SEAMS.south.x) < 5));
+  assert.equal(landMemory().crafts.mine.work, 0);
+  now().mines.seams.thebes.dry = undefined;
+  scenes.goTo("gold", "thebes");
+  assert.equal(landMemory().crafts.mine.work, 20);
 });
 
 test("older saves keep both mines where they were, and go on", () => {
@@ -240,7 +238,7 @@ test("everything about the mines can be heard to the end, and nothing that was w
       return;
     }
     for (const text of [scene.text, ...(scene.opts || []).flatMap(({ t, sub }) => [t, sub ?? ""])]) {
-      assert.doesNotMatch(text, /undefined|NaN|\[object|[{}]|—|camel|king\b/, text);
+      assert.doesNotMatch(text, /undefined|NaN|\[object|[{}]|—|camel|\bking/, text);
       heard.add(inUnits(text));
     }
     const open = (scene.opts || []).filter((one) => !one.ok || one.ok());
@@ -253,6 +251,37 @@ test("everything about the mines can be heard to the end, and nothing that was w
       hear(now().q.shift());
     }
   };
+  // While people are still digging.
+  for (let game = 0; game < 60; game++) {
+    start();
+    now().at.mine = 2;
+    const road = directRoad("thebes");
+    finish(road);
+    setOut();
+    Object.assign(march(), { foe: "coast", byRoad: undefined });
+    if (comeByMineRoad()) {
+      now().invasion.over = "won";
+    } else {
+      scenes.startTearing(road);
+    }
+    for (let month = 0; month < 14; month++) {
+      matterStore().month++;
+      laterPassesMonth(false);
+      hearAll();
+    }
+  }
+  start();
+  makeGuildOf(
+    cityCrews().find(({ guild }) => !guild),
+    "builders",
+  );
+  now().metals = { ...(now().metals ?? { loads: [], store: {}, heap: 0, arms: { men: 0, q: 0 } }), found: 1 };
+  mines.copperIsFound();
+  for (let i = 0; i < 30; i++) {
+    hear(askAboutRoads());
+    now().roads = undefined;
+    rich();
+  }
   for (let game = 0; game < 700; game++) {
     start(["thebes", "west", "south"][game % 3]);
     const metal = game % 4 === 3 ? "copper" : "gold";

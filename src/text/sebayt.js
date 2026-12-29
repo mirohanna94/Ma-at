@@ -133,7 +133,7 @@ export const PAGES = [
     opens: /gold mine|dig(ging)? for gold/i,
     wall: "smiths-worn1",
     real: "Egypt’s gold came partly from the eastern desert, and one of the oldest maps in the world shows the way to it. It was drawn about eighty years before this game begins, and it marks the roads, the hills in different colours, and where the gold was. The desert killed people. When Ramesses IV sent 8,368 men there for stone, the record that he carved says that 900 of them died.",
-    made: "This mine, how much gold it gives and how many die in it are ours. We used that record as a guide to how deadly it should feel.",
+    made: "The mines, where each of them is, how long they last and how many die in them are ours. We used that record as a guide to how deadly it should feel.",
     from: [wiki("Turin_Papyrus_Map", "Turin Papyrus Map"), wiki("Ramesses_IV", "Ramesses IV")],
   },
   {

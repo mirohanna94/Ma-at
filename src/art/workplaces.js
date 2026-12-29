@@ -36,11 +36,34 @@ const GOLD_HILLS = [
 ];
 const HILL_COLOURS = ["#a8583a", "#bb6d48", "#c98258"];
 const GREEN_HILLS = ["#a4694a", "#6f8f6a", "#b98258"]; // streaked with copper
+// Where one of them would stand on a road or in a city, there is another a little further round.
+const MORE_HILLS = [
+  ...GOLD_HILLS,
+  ...GOLD_HILLS.map(([along, away, width, height]) => [-along, away + 0.6, width * 0.85, height * 0.9]),
+  ...GOLD_HILLS.map(([along, away, width, height]) => [along * 0.9, -away - 5.5, width * 0.8, height * 0.8]),
+  ...GOLD_HILLS.map(([along, away, width, height]) => [along * 1.35, away - 1.5, width * 0.9, height]),
+  ...GOLD_HILLS.map(([along, away, width, height]) => [along, away, width * 0.55, height * 0.6]),
+];
+// Two of the places are close together, and nobody could see into a mine with a hill of the other one in front of it.
+const beforeAnotherMine = (x, z, here) =>
+  Object.values(SEAMS).some(
+    (seam) => seam.id !== here.id && Math.abs(seam.x - x) < 4.8 && Math.abs(seam.z + 2.5 - z) < 4.5,
+  );
 function goldHills(spot, colours = HILL_COLOURS) {
-  const free = GOLD_HILLS.filter(([along, away, width]) => {
+  const free = [];
+  for (const hill of MORE_HILLS) {
+    const [along, away, width] = hill;
     const [x, z] = [spot.x + along, spot.z + away];
-    return !mayBeCity(x, z) && !roadMayPass(x, z, width * 1.1 + 0.5) && outInRedSea(x, z) < -2.5;
-  });
+    const clear = !mayBeCity(x, z) && !roadMayPass(x, z, width * 1.15 + 0.25) && outInRedSea(x, z) < -2.5;
+    if (
+      clear &&
+      !beforeAnotherMine(x, z, spot) &&
+      free.length < GOLD_HILLS.length &&
+      free.every((other) => Math.hypot(along - other[0], away - other[1]) > (width + other[2]) * 0.55)
+    ) {
+      free.push(hill);
+    }
+  }
   return free.flatMap(([along, away, width, height], i) => {
     const foot = groundHeight(spot.x + along, spot.z + away) - 0.1;
     return [0, 1, 2].map((step) => {
@@ -160,13 +183,10 @@ export function buildWorkplaces() {
     }
   }
   for (const [id, seam] of Object.entries(SEAMS)) {
-    addMesh(
-      mergeGeometries(goldHills(seam, id === "copper" ? GREEN_HILLS : HILL_COLOURS)),
-      paintedMaterial,
-      seam.x,
-      0.02,
-      seam.z,
-    );
+    const hills = goldHills(seam, id === "copper" ? GREEN_HILLS : HILL_COLOURS);
+    if (hills.length) {
+      addMesh(mergeGeometries(hills), paintedMaterial, seam.x, 0.02, seam.z);
+    }
   }
   mouths.gold = goldMouth();
   mouths.copper = copperMouth();

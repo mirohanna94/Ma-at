@@ -214,17 +214,17 @@ export function theyFoundNothing(metal) {
 
 // ---- Tearing up a road ----
 
-// Whether somebody who digs would miss it.
-const isUsed = (id) =>
-  Object.keys(minesNow().at).some((metal) => !isDry(metal) && roadFor(metal).used.includes(id));
+// Who would miss it: those who dig for this metal.
+const usedBy = (id) =>
+  Object.keys(minesNow().at).find((metal) => !isDry(metal) && roadFor(metal).used.includes(id));
 
 export function startTearing(id) {
-  const used = isUsed(id);
+  const metal = usedBy(id); // before it's gone
   tearUp(id);
   note(fill(NOTES.tornBegun, roadFacts(id)));
-  if (used) {
+  if (metal) {
     doDeed("You tore up the road to a mine where people were still digging", { mercy: -2, soldiers: 1 });
-    comeBackLater("wells-are-gone", [4, 7], { metal: roadFor("gold").used.includes(id) ? "gold" : "copper" });
+    comeBackLater("wells-are-gone", [4, 7], { metal });
   }
 }
 
@@ -295,13 +295,13 @@ onLater({
             },
           },
         ],
-        calm([{ t: words.mine.t, text: isUsed(id) ? words.mine.working : words.mine.dry }]),
+        calm([{ t: words.mine.t, text: usedBy(id) ? words.mine.working : words.mine.dry }]),
       ),
     );
   },
   "road-to-nowhere": ({ road: id }) => {
     const road = roadOf(id);
-    if (!road || road.going || isUsed(id)) {
+    if (!road || road.going || usedBy(id)) {
       return null;
     }
     const words = TO_NOWHERE;

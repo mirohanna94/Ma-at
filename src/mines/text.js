@@ -88,7 +88,7 @@ export const IDLE = {
 
 export const FOUND = {
   open: {
-    near: "Smell this, Pharaoh. Well, it doesn’t smell of anything, but look at the edge of it, there, where it’s broken. That’s {metal}. It came out of a hill {where}. We’d walked past it twice, and then the donkey sat down, and I sat down as well, and it was behind my head.",
+    near: "Smell this, Pharaoh. Well, it doesn’t smell of anything, but look at the edge of it, there, where it’s broken. That’s {metal}. We found it {where}. We’d walked past it twice, and then the donkey sat down, and I sat down as well, and it was behind my head.",
     far: "I’ve been gone so long that my wife had given my bed to her mother, Pharaoh. But look at this. It’s {metal}, and there’s a whole hillside of it {where}. One of us didn’t come home. We put the first piece that we broke off into his hands, and we covered him with stones.",
   },
   deeper:
@@ -177,7 +177,7 @@ export const TEAR = {
 
 export const WELLS_GONE = {
   who: "Water carrier from the {metal} mine",
-  open: "I’m the one who told you that I’d stopped counting, Pharaoh, when your road was new. Or it was somebody like me. We’re on the old track again, and I’ve started again. It was nineteen this time. They understand why you did it. They saw the soldiers as well. They only asked me to tell you the number.",
+  open: "I’m the one who told you that I’d stopped counting, Pharaoh, when your road was new. Or it was somebody like me. We’re on the old track again, and I’ve started again. It was nineteen this time. They say that they understand why you did it. They only asked me to tell you the number.",
   skins: "Send more donkeys, with water for all of them.",
   skinsSub: "Costs 3 grain",
   skinsAnswer: "That’ll help, Pharaoh. A donkey drinks half of what it carries, but the other half’s ours.",

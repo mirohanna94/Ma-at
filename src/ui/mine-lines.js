@@ -24,8 +24,11 @@ function button(text, act) {
   return element;
 }
 
+const metalOf = (place) => Object.keys(PLACE_OF).find((name) => PLACE_OF[name] === place);
+export const isEmptyMine = (place) => !!metalOf(place) && isDry(metalOf(place));
+
 export function mineLines(place) {
-  const metal = Object.keys(PLACE_OF).find((name) => PLACE_OF[name] === place);
+  const metal = metalOf(place);
   if (!metal) {
     return [];
   }

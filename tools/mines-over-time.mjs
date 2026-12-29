@@ -96,10 +96,15 @@ for (let game = 1; game <= games; game++) {
     count("seasons with gold to dig", isDry("gold") ? 0 : 1);
     if (now().at.mine) {
       dug++;
+      count("seasons that somebody dug");
     }
+    count("hundreds digging, all seasons together", now().at.mine);
     const wasDry = isDry("gold");
     const { gold } = now();
+    const seam = minesNow().seams[where];
+    const { left } = seam;
     passSeason();
+    count("dug out of the ground", left - seam.left);
     count("gold more or less in the treasury", Math.max(0, now().gold - gold));
     if (isDry("gold") && !wasDry) {
       lasted.push(dug);

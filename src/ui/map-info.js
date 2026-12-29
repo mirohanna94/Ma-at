@@ -18,7 +18,8 @@ import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
 import { moodText, whyLines } from "../rules/city-moods.js";
 import { refusesToWork } from "../rules/cities.js";
 import { mineCost } from "../rules/mine.js";
-import { mineLines } from "./mine-lines.js";
+import { WINDOW } from "../mines/text.js";
+import { isEmptyMine, mineLines } from "./mine-lines.js";
 import { siteHasWater } from "../rules/river.js";
 import { estimateText } from "../rules/orders.js";
 import { standWith } from "../rules/stand.js";
@@ -282,18 +283,21 @@ function wallHistory(building) {
 export function showPlaceInfo(place, x, y) {
   const workplace = WORKPLACES[place];
   const infoEl = byId("info");
+  const empty = isEmptyMine(place);
   infoEl.replaceChildren(
-    make("h3", "", workplace.n),
-    make("div", "", inUnits(workplace.t)),
+    make("h3", "", empty ? WINDOW.name : workplace.n),
+    ...(empty ? [] : [make("div", "", inUnits(workplace.t))]),
     make(
       "div",
       "",
-      state.at[place] +
-        " hundred here" +
-        (workplace.safe
-          ? ", water for " + workplace.safe + " hundred."
-          : ", room for " + workplace.cap + ".") +
-        (place === "old" ? inUnits(" About " + state.old + " stone left.") : ""),
+      empty
+        ? ""
+        : state.at[place] +
+            " hundred here" +
+            (workplace.safe
+              ? ", water for " + workplace.safe + " hundred."
+              : ", room for " + workplace.cap + ".") +
+            (place === "old" ? inUnits(" About " + state.old + " stone left.") : ""),
     ),
   );
   const cost = place === "mine" && mineCost(state.at.mine);

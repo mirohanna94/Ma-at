@@ -40,6 +40,10 @@ export function comeByMineRoad() {
   ) {
     return false;
   }
+  return comeDown(road);
+}
+
+export function comeDown(road) {
   const city = cityBy(road);
   if (city === undefined) {
     return false;

@@ -14,6 +14,9 @@ export const roadFor = (metal) => {
   const used = roadTo(minesNow().at[metal])?.pieces ?? [];
   return { used, there: used.length > 0 };
 };
+// Whether people walk along it to dig, or nobody has a reason to any more.
+export const leadsToWork = (id) =>
+  Object.keys(minesNow().at).some((metal) => !isDry(metal) && roadFor(metal).used.includes(id));
 export const startsAt = (id, parent) =>
   MINE_ROADS[id]?.on !== undefined && MINE_ROADS[id].on === MINE_ROADS[parent]?.to;
 

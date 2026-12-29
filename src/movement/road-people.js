@@ -6,6 +6,7 @@ import { allRoads, isFinished, isPaved, kindOf, nextShare, PAVED, roadBeingLaid 
 import { soldiersOnTheRoad } from "../roads/enemies-on-the-road.js";
 import { COUNTRY, drawSmall } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
+import { leadsToWork } from "../mines/mine-roads.js";
 import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
 import { workAt } from "./river-clock.js";
@@ -54,7 +55,9 @@ function peopleOnRoads(time) {
       continue;
     }
     if (kind === "desert") {
-      travellers(one.id, time);
+      if (leadsToWork(one.id)) {
+        travellers(one.id, time);
+      }
     } else if (kind === "army" && soldiersOnTheRoad(one.id) > 0) {
       patrol(one.id, time);
     } else if (kind === "sphinx" && state.season === 0) {
