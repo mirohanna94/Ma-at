@@ -14,6 +14,11 @@
   font-family: Glyph;
   src: url("./fonts/hieroglyphs.woff2") format("woff2");
 }
+/* a few of them without the lines inside, to put a colour under the outline: see tools/palace-signs/ */
+@font-face {
+  font-family: GlyphSolid;
+  src: url("./fonts/hieroglyphs-solid.woff2") format("woff2");
+}
 :root {
   --pap: url("./images/papyrus.webp");
   --wall: url("./images/wall.webp");
@@ -4362,12 +4367,8 @@ canvas.signs {
   top: calc(12px + var(--st));
   left: 14px;
   margin: 0;
-  padding: 5px 14px 7px;
-  border-radius: 4px;
-  background: #f0dcb2e6;
-  font-size: 23px;
-  color: #3d210e;
-  box-shadow: 0 1px 4px #2b170666;
+  padding: 5px 4px;
+  font-size: 27px;
 }
 #pout {
   position: absolute;
@@ -4396,22 +4397,49 @@ canvas.signs {
 .place:active {
   background: #ffe9b866;
 }
-.place span {
-  position: absolute;
-  translate: -50% -50%;
-  padding: 2px 10px 3px;
-  border-radius: 3px;
-  background: #f0dcb2e6;
-  color: #3d210e;
-  font-size: clamp(15px, 1.35vw, 21px);
+/* gold laid into the floor, with a dark edge so that it can be read on stone, water and leaves */
+.place-name,
+#palace h2 {
+  color: #fff0c9;
   font-weight: 700;
-  line-height: 1.25;
-  white-space: nowrap;
-  box-shadow: 0 1px 4px #2b170666;
+  font-variant-caps: small-caps;
+  letter-spacing: 0.07em;
+  -webkit-text-stroke: 0.24em #3a1d0c;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 2px 2px #2b170680);
 }
-.place:hover span,
-.place:focus-visible span {
-  background: #fff3d4;
+.place-name {
+  position: absolute;
+  pointer-events: none;
+  translate: -50% -50%;
+  font-size: clamp(13px, var(--wide, 14vw) * 0.105, 20px);
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  transition: scale 0.2s;
+}
+.place-name i {
+  position: relative;
+  display: block;
+  margin-bottom: 0.13em;
+  font: 400 2.7em/1 Glyph;
+  letter-spacing: 0.04em;
+  color: #ffd15c;
+  -webkit-text-stroke-width: 0;
+}
+.place-name i::before {
+  content: attr(data-sign);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  font-family: GlyphSolid;
+  color: #1f5c86;
+  -webkit-text-stroke: 0.13em #3a1d0c;
+  paint-order: stroke fill;
+}
+.place:hover + .place-name,
+.place:focus-visible + .place-name {
+  scale: 1.08;
 }
 #palace:not([hidden]) ~ #dlg {
   z-index: 8;

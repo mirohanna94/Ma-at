@@ -39,9 +39,16 @@ const style = await bundle(
   { entryPoints: [root + "src/page/style.css"] },
   { loader: { ".woff2": "dataurl", ".webp": "dataurl", ".svg": "dataurl" } },
 );
+const glyphs = (await readFile(here + "glyphs.woff2")).toString("base64");
+const solid = (await readFile(here + "glyphs-solid.woff2")).toString("base64");
 const page = (await readFile(root + "src/page/index.html", "utf8"))
   .replace("%BUILD_TIME%", "0")
   .replace("%STYLE%", () => style)
+  .replace(
+    "</style>",
+    () =>
+      `@font-face{font-family:Glyph;src:url(data:font/woff2;base64,${glyphs})}@font-face{font-family:GlyphSolid;src:url(data:font/woff2;base64,${solid})}</style>`,
+  )
   .replace("%SCRIPT%", () => script.replaceAll("</script", "<\\/script"));
 await mkdir(out, { recursive: true });
 await writeFile(root + "dist/draft.html", page);
@@ -57,6 +64,20 @@ const PALACES = {
   spymaster: { left: "hers", middle: "yours", right: "shrine", wingBack: "spymaster", wingFront: "scrolls" },
   heir: { left: "empty", middle: "yours", right: "children", wingBack: "hers", wingFront: "guards" },
   army: { left: "commander", middle: "yours", right: "children", wingBack: "hers", wingFront: "guards" },
+};
+// Words of the time, except for the garden, which is a pool and a tree. The spymaster is "the eyes and ears".
+const SIGNS = {
+  hers: "𓈞𓏏𓁐",
+  yours: "𓉐𓉻",
+  children: "𓄟𓀔",
+  kitchen: "𓏐𓏊",
+  garden: "𓈙𓆭",
+  shrine: "𓊹𓉐",
+  commander: "𓅓𓂋𓀎",
+  spymaster: "𓁹𓄔",
+  scrolls: "𓉐𓏛",
+  guards: "𓀎𓏥",
+  empty: "𓆄𓅱",
 };
 const NAMES = {
   hers: "Her rooms",
@@ -87,7 +108,7 @@ const views = [
     .filter(Boolean)
     .map((v) => ["in-" + v, 1, v]),
 ];
-for (const [who, plan] of Object.entries(PALACES)) {
+const drawPalace = async ([who, plan]) => {
   const tab = await browser.newPage({ viewport: { width: 1000, height: 640 }, deviceScaleFactor: 2 });
   tab.on("pageerror", (error) => console.log("ERR", error.message));
   await tab.addInitScript(
@@ -103,7 +124,7 @@ for (const [who, plan] of Object.entries(PALACES)) {
   for (const [tag, , place] of views) {
     if (place && !Object.values(plan).includes(place)) continue;
     await tab.evaluate(
-      ([place, NAMES, plan]) => {
+      ([place, NAMES, SIGNS, plan]) => {
         document.body.classList.add("at-court", "in-palace");
         for (const id of ["hud", "tags"]) document.getElementById(id).style.display = "none";
         document.querySelectorAll(".draft-name").forEach((name) => name.remove());
@@ -120,22 +141,28 @@ for (const [who, plan] of Object.entries(PALACES)) {
         for (const what of [...Object.values(plan), "kitchen", "garden"]) {
           const { near, wall, left, right } = draft.ROOMS[what];
           const [x, y] = draft.onScreen(
-            { x: near + (wall - near) * (wall > 5 ? 0.62 : 0.4), y: 0, z: (left + right) / 2 },
+            { x: near + (wall - near) * (wall > 5 ? 0.7 : 0.45), y: 0, z: (left + right) / 2 },
             innerWidth / innerHeight,
           );
           const name = document.createElement("div");
           name.className = "draft-name";
-          name.textContent = NAMES[what];
-          name.style.cssText = `position:fixed;z-index:9;left:${x * 100}%;top:${y * 100}%;transform:translate(-50%,-50%);background:#f0e2c4ee;color:#3d2719;padding:3px 9px;border-radius:3px;font:600 14px Alegreya,Georgia,serif;white-space:nowrap`;
+          name.style.cssText = "position:fixed;inset:0;z-index:9;pointer-events:none";
+          name.innerHTML = `<span class="place-name" style="left:${x * 100}%;top:${y * 100}%"><i data-sign="${SIGNS[what]}">${SIGNS[what]}</i>${NAMES[what]}</span>`;
           document.body.append(name);
         }
       },
-      [place, NAMES, plan],
+      [place, NAMES, SIGNS, plan],
     );
     await tab.waitForTimeout(2500);
-    await tab.screenshot({ path: `${out}/${who}-${tag}.jpg`, type: "jpeg", quality: 90 });
+    await tab.screenshot({ path: `${out}/${who}-${tag}.jpg`, type: "jpeg", quality: 90, timeout: 90000 });
   }
   await tab.close();
+};
+// One after the other, because each needs the whole computer. The fifth word says which of them to draw.
+for (const palace of Object.entries(PALACES)) {
+  if (!process.argv[5] || process.argv[5].split(",").includes(palace[0])) {
+    await drawPalace(palace);
+  }
 }
 await browser.close();
 server.close();

@@ -1,7 +1,7 @@
 // Walking through the palace. The camera rises over its rooms (src/movement/palace-camera.js), and here are their names and
 // what to tap. In a room it goes up to the painted wall, and the page shows the same painting behind the conversation.
 import { paintingIn } from "../art/palace-rooms.js";
-import { canWalkThePalace, goInto, placeName } from "../events/palace.js";
+import { canWalkThePalace, goInto, placeName, placeSign } from "../events/palace.js";
 import { byId, make } from "../lib/dom.js";
 import { clamp } from "../lib/maths.js";
 import { COURT, ROOMS } from "../map/palace-spot.js";
@@ -58,18 +58,24 @@ const PLACES = {
   }),
 };
 
-// One place to go into: a button with the outline of the room, and its name on the floor.
+// One place to go into: a button with the outline of the room. Its sign and its name are painted on the floor, as large as the
+// room is wide, and lie over the button, because its outline would cut them off.
 function placeButton(place, corners) {
   const button = make("button", "place");
   button.type = "button";
+  button.ariaLabel = placeName(place);
   button.style.clipPath = "polygon(" + corners.map(([x, y]) => x + "% " + y + "%").join(",") + ")";
-  const name = make("span", "", placeName(place));
+  button.onclick = () => enter(place);
+  const name = make("span", "place-name", placeName(place));
+  const sign = make("i", "", placeSign(place));
+  sign.dataset.sign = sign.textContent;
+  name.prepend(sign);
+  name.ariaHidden = true;
   const [[x0, front], [x1], , [, back]] = corners;
   name.style.left = clamp((x0 + x1) / 2, 12, 88) + "%";
-  name.style.top = Math.min(front - (front - back) * 0.42, 95) + "%";
-  button.append(name);
-  button.onclick = () => enter(place);
-  return button;
+  name.style.top = `min(${front - (front - back) * 0.42}%, 100% - 2.8em)`;
+  name.style.setProperty("--wide", x1 - x0 + "vw");
+  return [button, name];
 }
 
 function showPlaces() {
@@ -77,7 +83,7 @@ function showPlaces() {
   page()
     .querySelector(".view")
     .replaceChildren(
-      ...Object.entries(PLACES).map(([place, corners]) =>
+      ...Object.entries(PLACES).flatMap(([place, corners]) =>
         placeButton(
           place,
           corners.map((corner) => onScreen(corner, aspect).map((share) => share * 100)),
