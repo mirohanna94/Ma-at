@@ -7,7 +7,8 @@ import { clamp } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { at, put, work } from "./bank-work.js";
 import { potDonkeyAt, POTS_GO } from "./packing-times.js";
-import { drawErrand, errand } from "./errands.js";
+import { errand } from "./errand-plans.js";
+import { drawErrand } from "./errands.js";
 import { drawWalking } from "./river-people.js";
 import {
   shareOf,

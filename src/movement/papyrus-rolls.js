@@ -2,7 +2,8 @@
 // end, rolls them up, ties the roll and hands it over. Two others take turns to carry the rolls down to the boat.
 import { putThing } from "../art/river-life-models.js";
 import { put } from "./bank-work.js";
-import { drawErrand, errand, handsAt, moves, onGround } from "./errands.js";
+import { errand } from "./errand-plans.js";
+import { drawErrand, handsAt, moves, onGround } from "./errands.js";
 import { PAPYRUS } from "./packing-times.js";
 import { PICKED_UP_AT } from "./poses.js";
 import { carryToBoat } from "./to-the-boat.js";

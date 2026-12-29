@@ -156,6 +156,7 @@ The tools are simple shapes made in code.
 - `src/movement/stone-and-clay.js` and `yard-months.js`: the stonecutters and the potter, and what happens when
 - `src/movement/smiths.js`, `sawyers.js` and `trade-times.js`: the smiths and the sawyers, and what happens when
 - `src/movement/packing.js`, `src/art/packed-models.js`: folding, rolling and loading, and the goods once they are packed
+- `src/movement/errand-plans.js`, `errands.js`, `supplies.js` and `to-the-boat.js`: people who fetch, carry and hand over
 - `src/movement/jobs/quarry.js`, `great-stone.js`: the small blocks, and the one great stone for obelisks
 - `src/movement/shipwrights.js` and `src/art/hull-parts.js`: building and launching a boat, and where each piece goes
 - `src/movement/strokes.js`: when a tool lands, what flies up, and how a cut plant falls
@@ -178,8 +179,33 @@ The gusts come from the north, as they do for the sails, and travel over the map
 (`src/art/wind.js`). Cloth moves more the lower it hangs. It fills on the side turned away from the wind and lies against the
 body on the other, and waves run down to the hem. Hair moves from the ears down, so short curls hardly do. Cloth on the lap of
 somebody who sits stays there. Shadows move along. The sand (`src/art/blown-sand.js`) is three thin sheets over dry ground, the lowest one
-darker, because sand can't be seen on sand without its shade. All of it is there at a distance of 7.5 and gone at 10.5.
+darker, because sand can't be seen on sand without its shade. The sand blows for a few seconds about once in 75 seconds, because Yousef found it too frequent. All of it is there at a distance of 7.5 and gone at 10.5.
 Without a graphics card, a picture takes about a fifth longer with the wind than without. Not measured on a phone.
+
+## Nothing vanishes (2026-12-29, not in the live game yet)
+
+Yousef on the papyrus: "The papyrus is rolled and then disappears / It should be tied then handed off to the next person / Then
+he goes to get the next papyrus roll / And someone should be replenishing the pile that he is rolling", and then "Apply similar
+logic to other scenes please". So every thing in the yards is now always somewhere: on a pile, in somebody's hands, or where
+they put it.
+
+- Papyrus and cloth: rolled or folded, tied, handed to one of two carriers, who take turns down to the boat. Somebody refills
+  the pile, or spreads out the next length on the grass. The flax goes sheaf by sheaf from the field to the pool.
+- Metal: a porter brings bars from a store and takes the finished bundles there. The rods, the tongs and the hammer lie on
+  the ground until somebody needs them, and the crucible is carried back to the fire.
+- Boards: the donkey takes the boards away and comes back with a new log. The saw and the adze are laid down in between.
+- Pots: two at a time into the kiln and out of it, and somebody brings fresh clay. Stone: rough blocks wait in the yard, and a
+  child takes away the pieces that fall off, one by one.
+- Quarry: masons lay their tools down when they change places. Loaves and cups stand beside whoever eats. Ropes lie on the
+  ground until they're pulled.
+- Everybody on the map who carries a basket, a yoke or a load puts it down and picks it up (`drawCarrier`).
+- What people hold and what lies on the ground is one drawing, so nothing changes its colour or size as it's lifted.
+
+How: `errand-plans.js` and `errands.js` take a list of steps, with `takes` and `puts`, and draw the thing all the way. `supplies.js` moves a whole
+pile with it, and `to-the-boat.js` has the carriers who take turns. Found by listing, ten times a second, everything that
+appears or disappears between two moments, which showed far more than looking did.
+
+Left as they were: small chips that fly off, and what changes as a month or a season turns.
 
 ## Judging movement
 

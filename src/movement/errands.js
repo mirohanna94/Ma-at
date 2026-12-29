@@ -1,56 +1,19 @@
-// Somebody who goes about a piece of work step by step: walks somewhere, does something there, and walks on. What they
-// carry goes with them, and they turn round before your eyes.
+// Draws somebody who goes about a piece of work step by step, as planned in errand-plans.js. What they carry goes with them, and
+// they turn round before your eyes.
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { at } from "./bank-work.js";
+import { apart } from "./errand-plans.js";
 import { turnBetween } from "./noticing.js";
 import { drawAtWork, drawWalking } from "./river-people.js";
 
-export const PACE = 0.52;
 const TURNS_IN = 0.4; // seconds
 const HANDS = { out: 0.2, up: 0.37, child: 0.27 }; // where hands hold something in front of somebody, on the map
 
 const smooth = (share) => share * share * (3 - 2 * share);
-const apart = (from, to) => Math.hypot(to[0] - from[0], to[1] - from[1]);
 
-const listOf = (one) => (one === undefined ? [] : Array.isArray(one) ? one : [one]);
 const WHEN = { stoop: { takes: [0.5, 1], puts: [0, 0.5] } }; // the part of a movement in which the thing is on its way
-
-// A step is { to } for a walk, or { does, lasts, faces } for work in one place, with `faces` as [along, away] from the
-// person. With `until` it ends at that moment. `takes` picks something up and `puts` puts it down:
-// { thing, from or to, size, turned, lift, across, over }. In between they carry it, unless a step has `busy` because their hands are
-// needed. Work that `loops` goes on for as long as it lasts, by the `clock` given to drawErrand. `carries` is a list of [thing, turn, lift, size, across]. Gives every step its beginning and its end.
-export function errand(start, steps, begin = 0) {
-  let [here, begins, facing, holds] = [start, begin, null, []];
-  const planned = steps.map((step) => {
-    const far = step.to ? apart(here, step.to) : 0;
-    const lasts = step.until !== undefined ? step.until - begins : step.to ? far / PACE : step.lasts;
-    const faces =
-      step.to && far > 0.01 ? [step.to[0] - here[0], step.to[1] - here[1]] : (step.faces ?? facing);
-    const [takes, puts] = [listOf(step.takes), listOf(step.puts)];
-    holds = holds.filter(([thing]) => !puts.some((put) => put.thing === thing));
-    const carries = [...(step.carries ?? []), ...(step.busy ? [] : holds)];
-    const whole = {
-      ...step,
-      ...{ takes, puts, carries, from: here, begins, ends: begins + Math.max(0, lasts), faces },
-      faced: facing ?? faces,
-    };
-    holds = [
-      ...holds,
-      ...takes.map(({ thing, turned, lift, size, across }) => [thing, turned, lift, size, across]),
-    ];
-    here = step.to ?? here;
-    begins = whole.ends;
-    facing = faces;
-    return whole;
-  });
-  return {
-    steps: planned,
-    lasts: begins,
-    named: Object.fromEntries(planned.map((step) => [step.name, step])),
-  };
-}
 
 const angle = (place, [along, away]) => Math.atan2(along, place.side * away);
 

@@ -54,8 +54,19 @@ const TOOLS_AT_REST = [
   "beerJar",
   "carriedStone",
 ];
+// These have a name of their own on the ground, where another model is called the same.
+const LAID_DOWN = {
+  sheaf: "sheafLaidDown",
+  waterYoke: "yokeLaidDown",
+  plank: "plankLaidDown",
+  scroll: "scrollLaidDown",
+};
+export const onTheGroundIs = (name) => LAID_DOWN[name] ?? name;
 const LYING_TOOLS = Object.fromEntries(
-  TOOLS_AT_REST.map((name) => [name, { parts: () => [toolShapes[name].clone()] }]),
+  [...TOOLS_AT_REST, ...Object.keys(LAID_DOWN)].map((name) => [
+    onTheGroundIs(name),
+    { parts: () => [toolShapes[name].clone()] },
+  ]),
 );
 
 const BUILDERS = {

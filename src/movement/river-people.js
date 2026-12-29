@@ -2,6 +2,7 @@
 import { Vector3 } from "three";
 import { dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
+import { onTheGroundIs, putThing } from "../art/river-life-models.js";
 import { stamp } from "../art/shapes.js";
 import { floodWater } from "../art/water.js";
 import { unevenness } from "../map/land-spots.js";
@@ -11,7 +12,7 @@ import { landShows, peopleShow } from "./camera.js";
 import { turnBetween } from "./noticing.js";
 import { childLook, womanLook, workerLook } from "./looks.js";
 import { PERSON_SIZE } from "./people.js";
-import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
+import { groundThing, jobPose, PICKED_UP_AT, PUT_DOWN_AT, walkPose, watchPose } from "./poses.js";
 import { drawPerson, drawThing, roomForMore } from "./skeleton.js";
 import { isHere, startSteppingAside, stepsAside } from "./step-aside.js";
 import { drawStroke } from "./strokes.js";
@@ -186,11 +187,33 @@ export function goBetween([fromX, fromZ], [toX, toZ], time, speed, rest, start =
     turn: Math.atan2((toX - fromX) * (back ? -1 : 1), (toZ - fromZ) * (back ? -1 : 1)),
     walked: share * length,
     resting: since > walk,
+    rested: Math.max(0, since - walk),
+    leftToWalk: Math.max(0, walk - since),
+    since,
     back,
   };
 }
 
-// Somebody who carries things from one place to another and comes back for more.
+// Baskets and yokes go back with whoever brought them, and so do weapons, which never leave the hand.
+const VESSELS = [
+  "basket",
+  "breadBasket",
+  "grainBasket",
+  "fruitBasket",
+  "fishBasket",
+  "clothBasket",
+  "waterYoke",
+];
+const WEAPONS = ["spear", "stick"];
+const PUTS_DOWN = 0.9; // seconds
+const COMES = 1.5; // in which something is made ready, or taken away by others
+const YOKE_HANGS = 0.25;
+const REACHES = 0.27;
+const eased = (share) => share * share * (3 - 2 * share);
+const part = (share) => eased(Math.max(0, Math.min(1, share)));
+
+// Somebody who carries things from one place to another and comes back for more. What they carry is put down and picked up
+// before your eyes.
 export function drawCarrier(
   from,
   to,
@@ -200,10 +223,10 @@ export function drawCarrier(
   { speed = 0.5, rest = 1.6, child = false, look = child ? childLook(number) : workerLook(number) } = {},
 ) {
   const at = goBetween(from, to, time, speed * look.pace, rest, unevenness(number, 5));
-  const loaded = at.back ? undefined : load;
-  if (at.resting) {
-    drawAtWork(at.x, at.z, at.turn, at.back ? "talk" : "watch", number, time * 3, { child, look });
-  } else {
+  const vessel = VESSELS.includes(load);
+  const loaded = at.back && !vessel && !WEAPONS.includes(load) ? undefined : load;
+  const handles = load && !WEAPONS.includes(load);
+  if (!at.resting) {
     drawWalking(at.x, at.z, at.turn, at.walked, number, {
       load: loaded,
       child,
@@ -212,4 +235,46 @@ export function drawCarrier(
       group: number,
     });
   }
+  const takes = Math.min(PUTS_DOWN, rest / 2);
+  const down = at.rested / takes;
+  const up = 1 - (rest - at.rested) / takes;
+  const puts = vessel || !at.back; // at this end
+  const lifts = vessel || at.back;
+  const high = load === "waterYoke" ? YOKE_HANGS : 0;
+  if (at.resting) {
+    const name = `${load}:${high}`;
+    const more = { child, look };
+    if (handles && puts && down < 1) {
+      drawAtWork(at.x, at.z, at.turn, `putDown:${name}`, number, down, { ...more, still: true });
+    } else if (handles && lifts && up > 0) {
+      drawAtWork(at.x, at.z, at.turn, `pickUp:${name}`, number, up, { ...more, still: true });
+    } else {
+      drawAtWork(at.x, at.z, at.turn, at.back ? "talk" : "watch", number, time * 3, more);
+    }
+  }
+  if (!handles) {
+    return;
+  }
+  const lies = ([x, z], turn, size) => {
+    if (size > 0.02) {
+      const big = child ? CHILD_SIZE : SIZE * look.size;
+      const [thereX, thereZ] = [x + Math.sin(turn) * REACHES * big, z + Math.cos(turn) * REACHES * big];
+      const lift = (0.065 + high) * big;
+      putThing(onTheGroundIs(load), thereX, standingHeight(x, z) + lift, thereZ, turn, size * big);
+    }
+  };
+  const ahead = Math.atan2(to[0] - from[0], to[1] - from[1]);
+  const isDown = !puts || down > PUT_DOWN_AT;
+  const isUp = lifts && up > PICKED_UP_AT;
+  if (vessel) {
+    if (at.resting && isDown && !isUp) {
+      lies([at.x, at.z], at.turn, 1);
+    }
+    return;
+  }
+  // At the far end each load lies there until they have gone for the next one, and that one is ready when they come for it.
+  const brought = at.back ? 1 : at.resting ? (isDown ? 1 : 0) : 1 - part(at.since / COMES);
+  const ready = !at.back ? 0 : at.resting ? (isUp ? 0 : 1) : part(1 - at.leftToWalk / COMES);
+  lies(to, ahead, brought);
+  lies(from, ahead + Math.PI, ready);
 }

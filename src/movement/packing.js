@@ -3,7 +3,8 @@
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { at, put, work } from "./bank-work.js";
-import { drawErrand, errand } from "./errands.js";
+import { errand } from "./errand-plans.js";
+import { drawErrand } from "./errands.js";
 import {
   BUNDLE_TAKES,
   BUNDLES,

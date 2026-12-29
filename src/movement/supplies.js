@@ -2,7 +2,8 @@
 // drawn here too, and every thing is always somewhere: on the first pile, in their arms, or on the second one.
 import { clamp } from "../lib/maths.js";
 import { put } from "./bank-work.js";
-import { drawErrand, errand } from "./errands.js";
+import { errand } from "./errand-plans.js";
+import { drawErrand } from "./errands.js";
 
 const BENDS = 1;
 

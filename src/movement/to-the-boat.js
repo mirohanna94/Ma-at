@@ -3,7 +3,8 @@ import { putThing } from "../art/river-life-models.js";
 import { riverZ } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { bankOf } from "./bank-work.js";
-import { drawErrand, errand, handsAt } from "./errands.js";
+import { errand, PACE } from "./errand-plans.js";
+import { drawErrand, handsAt } from "./errands.js";
 import { waterTop } from "./river-people.js";
 
 const TAKES = 0.5; // seconds from hand to hand
@@ -32,7 +33,7 @@ export function carryToBoat(place, carrying, seconds, first, time) {
   };
   const watches = { does: "watch", lasts: 9999, faces: [-1, -0.3], loops: true };
   waits.forEach((waiting, who) => {
-    const walksOver = Math.hypot(waiting[0] - gets[0], waiting[1] - gets[1]) / 0.52;
+    const walksOver = Math.hypot(waiting[0] - gets[0], waiting[1] - gets[1]) / PACE;
     const trip = (n) => {
       const ready = n * every + handed;
       return errand(
