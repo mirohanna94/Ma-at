@@ -24,19 +24,19 @@ const put = (name, x, z, turn = 0, size = 1) => putThing(name, x, groundHeight(x
 const face = (x, z, goal) => Math.atan2(goal.x - x, goal.z - z);
 
 // The tree that has just been cut through comes down, lies there, and is cut up.
-function fallingTree(tree, age, seasons) {
+export function fallingTree(tree, age, seasons, bigger = 1) {
   if (age < LIES_UNTIL) {
     const tilt = Math.PI * 0.47 * Math.min(1, age / FALLS_IN) ** 2.4;
-    const size = treeSize(seasons, tree) * clamp((LIES_UNTIL - age) / 1.5, 0.01, 1);
+    const size = treeSize(seasons, tree) * clamp((LIES_UNTIL - age) / 1.5, 0.01, 1) * bigger;
     putThing("acacia", tree.x, groundHeight(tree.x, tree.z), tree.z, treeTurn(tree), size, tilt);
   }
 }
 
 // Two with axes at one tree, one on each side of it.
-function chopAt(tree, number, beat) {
+export function chopAt(tree, number, beat, out = 0.3) {
   for (const side of [-1, 1]) {
-    const x = tree.x + side * 0.3;
-    const z = tree.z + 0.12;
+    const x = tree.x + side * out;
+    const z = tree.z + out * 0.4;
     drawAtWork(x, z, face(x, z, tree), "chop", number + (side + 1) / 2, beat + side * 1.6);
   }
 }

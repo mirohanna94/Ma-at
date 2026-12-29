@@ -2,7 +2,31 @@
 
 export const CANAL_PLANS = {
   where: {
-    text: "I’d dig where there’s good soil and no water on it, Pharaoh, and I know two places like that. In a few years you wouldn’t recognise either of them.",
+    text: "I’d dig where there’s good soil and no water on it, Pharaoh, and there’s more of that than you’d think. These are the places that I’d look at first, because my people could walk there from home.",
+  },
+  elsewhere: {
+    pick: "Where else could you dig?",
+    text: "Further off, Pharaoh, so we’d be sleeping in tents, but the ground doesn’t care where we come from.",
+  },
+  wadi: {
+    pick: "Behind Bubastis, down the dry valley towards the Red Sea",
+    text: "There’s a valley behind Bubastis that runs east, Pharaoh, as straight as if somebody had meant it. It’s dry now, but you can see from the soil that the river used to spill into it. We’d let the water in at the top and stop at a lake before the sea. My father always said that a man could go on digging there and sail from the Nile to the Red Sea, and my mother always said that he should finish the roof first.",
+  },
+  sais: {
+    pick: "Behind Sais, along the edge of the Libyan desert",
+    text: "Sais has water on three sides, Pharaoh, and people there still fight over fields, because every handful of soil has somebody’s name on it. West of the last arm of the river there’s nothing but sand, and the Libyans bring their goats there in the winter. We’d lead the water out along the edge of it. It’s easy digging, but I’d like a few soldiers to stand beside us while we do it.",
+  },
+  memphis: {
+    pick: "Opposite Memphis, past Heliopolis",
+    text: "On the bank opposite Memphis, Pharaoh, where the vines are. The fields there stop after a few steps, and then it’s sand all the way to the hills. We’d take the water out of the river above the vines and bring it back into the long arm, past Heliopolis, so the priests of Ra could wash without sending anybody down to the bank with a jar.",
+  },
+  karnak: {
+    pick: "Behind Thebes, below the hills",
+    text: "Thebes has the richest god in Egypt, Pharaoh, and it buys its onions from other people. Behind the city there’s nothing between the last house and the hills. We’d go round the back of it with the water, and you’d have fields where they throw their broken pots now. It’s the longest way round that I’ve ever paced out, and if the city goes on growing you’ll have people asking to build on it before the first harvest.",
+  },
+  fayum: {
+    pick: "Further on from the old arm, round the back of the Fayum",
+    text: "Now that the old arm’s running, Pharaoh, there’s more water going into the Fayum than it knows what to do with. We could lead it on round the back of the lake, where nobody has ever lived. There’s no city there to thank you. But it’s a lot of land, and there are plenty of younger sons in Herakleopolis.",
   },
   arm: {
     pick: "Behind Hermopolis, where the river used to have another arm",
@@ -23,11 +47,17 @@ export const CANAL_PLANS = {
         text: "The herders, Pharaoh. They’ve grazed their goats along there since their grandfathers’ time, and nobody can graze a goat on somebody else’s wheat for long.",
       },
       {
+        t: "What happens to the trees that are in the way?",
+        text: "They come down before anybody digs, Pharaoh, all of them. You’ll get the wood for your store, and the people who live beside them will tell you that their grandmothers sat under them. Nothing will grow there again but reeds.",
+      },
+      {
         t: "Couldn’t you dig one at Elephantine?",
         text: "It’s an island of granite with some more granite beside it, Pharaoh. I could dig there for the rest of my life, and you’d have a very fine hole.",
       },
     ],
     begin: "Dig it.",
+    trees:
+      "There are trees in the way, so first we’ll cut those down, Pharaoh, every one of them, and pull the roots up, or they’ll drink the canal dry before anybody else gets to it. You’ll have the wood. After that we’ll start at the water and work inland.",
     begun:
       "We’ll start at the river and work inland, Pharaoh, and we’ll leave a bank of earth standing at the front until the end. I’ve seen what happens to people who take that away too early.",
   },
@@ -35,6 +65,9 @@ export const CANAL_PLANS = {
 
 export const CANAL_NOTES = {
   begun: "The builders have begun to dig out {road}.",
+  cut: "The builders cut down every tree in the way of {road} and pulled up the roots. It gave you {wood} acacia.",
+  cutYoung:
+    "The builders cut down the young trees in the way of {road}, and wove baskets out of them for the earth.",
   short: "There was no {thing} for the people digging {road}, so they put down their hoes.",
   finished: "Water is running the whole length of {road}.",
   reached: "The water has come as far as {city}, and the land there is turning green.",

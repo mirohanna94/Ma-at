@@ -6,11 +6,34 @@ The wish: canals shouldn't only soften a bad flood. They should reshape the land
 very green can be made greener, which gives more value to having a builders' guild. The river on the map also needed something
 like a branch.
 
-## The two canals
+## The canals
+
+The first two were only examples. On 29 December 2026 the wish was for more, and that woods in the way are cut down completely
+before the digging. Every city has one now except Elephantine, which is granite.
 
 - **The old arm of the river.** It leaves the Nile beside Abydos and runs behind Hermopolis and Herakleopolis into the water of
   the Fayum. It's modelled on Bahr Yussef, the real second arm. It takes about eight seasons, and Abydos has water first.
 - **The canal behind Edfu.** It goes round the back of the city and ends in a pond. It takes about five seasons.
+- **Bubastis:** down the dry valley (Wadi Tumilat) towards the Red Sea, to a lake. There was a real one, probably begun by Necho.
+- **Sais:** along the edge of the Libyan desert.
+- **Memphis:** on the opposite bank, past Heliopolis, and into the long arm.
+- **Thebes:** round the back of the city, below the hills. When Thebes grows, its houses take part of that land back.
+- **Fayum:** the old arm dug further, round the back of the lake. It's only offered once the old arm is there.
+- The master builder names three places at a time, the nearest to the guild's city first.
+
+## Woods in the way
+
+- Every tree within reach of the water is cut and its roots are pulled up before anybody digs. It takes 0.2 to 0.75 of the first
+  season, depending on how many there are, and you see them come down one by one.
+- Picks, not decisions: each grown tree gives its wood to your store, and nothing grows again where the water is. Woods can still
+  be planted beside it.
+- Code: `src/canals/woods-in-the-way.js`, `src/movement/canal-woods.js`.
+
+## How many are possible
+
+The map's land is the limit, not the speed of a phone: a canal that hasn't been dug isn't drawn, and one that has is five
+shapes. An idea that isn't built: a channel past the rapids at Elephantine, for boats and not for fields. A real one was
+cleared there by Senusret III and Thutmose III (from memory, not checked).
 
 ## How they work
 
@@ -33,4 +56,3 @@ counted twice.
 ## Not done
 
 - Boats on the canals, and people drawing water from them.
-- Other cities that could have one. Elephantine is granite, and the delta has its own arms already.

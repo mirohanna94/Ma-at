@@ -1,4 +1,5 @@
 // What the map shows of each road (src/roads/roads.js), a stretch at a time while it's being laid.
+import { canalIsDug } from "./canals.js";
 import { markMineCamp } from "./mine-camp.js";
 import { craftSize } from "../rules/land.js";
 import { ROAD_LINES, roadAt, roadPieces, SPHINX_ROWS, sphinxPairs, STOPS } from "../map/road-lines.js";
@@ -52,13 +53,13 @@ export function markRoads(mark) {
   }
 }
 
-// Where the road comes to one of the river's arms it goes on over a bridge. Seti had one like it carved on a wall at Karnak.
+// Where the road comes to a canal or one of the river's arms it goes on over a bridge. Seti had one like it carved on a wall at Karnak.
 const wet = {};
 const pieceAt = (id, i, x, z) =>
-  kindOf({ id }) === "sphinx"
-    ? "roadPaved"
-    : (wet[id + i] ??= !isDry(x, z, 0.45))
-      ? "roadBridge"
+  (wet[id + i] ??= !isDry(x, z, 0.45)) || canalIsDug(x, z, 0.5)
+    ? "roadBridge"
+    : kindOf({ id }) === "sphinx"
+      ? "roadPaved"
       : "roadLaid";
 
 function markRoad(mark, road) {

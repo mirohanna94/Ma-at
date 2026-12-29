@@ -12,6 +12,7 @@ const { chance } = await import("../src/rules/later.js");
 const { landYield } = await import("../src/rules/farmland.js");
 const { canalGreens, wateredBy } = await import("../src/canals/canals.js");
 const { CANAL_LINES, insideCanal } = await import("../src/map/canal-lines.js");
+const { roadPieces } = await import("../src/map/road-lines.js");
 const { askAboutRoads, heirFindsRoad } = await import("../src/roads/scenes.js");
 const { roadsPassSeason } = await import("../src/roads/roads-season.js");
 const { laterPassesMonth } = await import("../src/rules/later.js");
@@ -79,6 +80,12 @@ test("a canal brings more grain, and helps most in a bad flood", () => {
   assert.ok(good > 1.1 && low > good && over > good, [good, low, over].join());
   assert.ok(after[1][1] > before[1][1], "Abydos is farmed with Thebes");
   after.forEach(([, , delta], i) => assert.equal(delta, before[i][2]));
+  const add = (id) => roads.roadStore().list.push({ id, done: 1, sand: 0, begun: 1, reign: 1 });
+  ["sais", "fayum", "karnak"].forEach(add);
+  const more = harvests();
+  more.forEach((all, i) =>
+    all.forEach((grain, field) => assert.ok(grain > after[i][field], i + " " + field)),
+  );
 });
 
 test("builders do one thing at a time, and digging takes no stone", () => {
@@ -104,11 +111,66 @@ test("a game saved before there were roads has no canals and the harvest it alwa
 test("the cities lie between their canal and the river", async () => {
   const { cityPlans } = await import("../src/map/growing-cities.js");
   for (const id in CANAL_LINES) {
-    for (const city of wateredBy(id)) {
+    // Those in the Delta run from one of its arms into the desert, and Memphis is on the other bank.
+    for (const city of ["arm", "edfu"].includes(id) ? wateredBy(id) : []) {
       const { x, z } = cityPlans[city].toMap(0, 3);
       assert.ok(insideCanal(id, x, z), id + " " + city);
     }
+    const inTheWater = cityPlans.flatMap(({ plots }) =>
+      plots.filter((plot) => roadPieces(id).some(({ x, z }) => Math.hypot(plot.x - x, plot.z - z) < 0.6)),
+    );
+    assert.equal(inTheWater.length, 0, id);
   }
+  assert.ok(insideCanal("karnak", 66, 14), "the land behind Thebes");
+});
+
+test("every tree in the way comes down before anybody digs, and none grows there again", async () => {
+  const { cutSoFar, cuttingTakes, isUnderCanal, treesInTheWay } =
+    await import("../src/canals/woods-in-the-way.js");
+  const { GROWN, placesToPlant, treesAt, woods } = await import("../src/rules/acacia.js");
+  woods();
+  now().acacia = 0;
+  roads.layRoad("edfu");
+  const trees = treesInTheWay("edfu");
+  const grown = trees.filter(({ wood, place }) => treesAt(wood)[place] >= GROWN).length;
+  assert.ok(trees.length > 5);
+  const takes = cuttingTakes("edfu");
+  assert.deepEqual(
+    [0, takes / 2, takes].map((share) => cutSoFar(share).standing.length),
+    [trees.length, trees.length - Math.floor(trees.length / 2), 0],
+  );
+  const { nextShare, roadOf } = roads;
+  const slow = nextShare(roadOf("edfu"));
+  season();
+  assert.ok(Math.abs(roadOf("edfu").done - slow) < 1e-9);
+  assert.ok(nextShare(roadOf("edfu")) > slow * 1.3, "digging goes faster once the trees are gone");
+  assert.equal(now().acacia, grown);
+  assert.equal(treesInTheWay("edfu").length, 0);
+  for (const { wood, place } of trees) {
+    assert.equal(treesAt(wood)[place], -1);
+    assert.ok(isUnderCanal(wood, place) && !placesToPlant(wood, "few").includes(place));
+  }
+  assert.ok(now().log.some(({ t }) => t.includes("cut down every tree")));
+});
+
+test("the builders name three places at a time, and the Fayum only once the old arm is there", () => {
+  const all = Object.keys(CANAL_LINES);
+  const offered = () => {
+    const names = [];
+    let scene = askAboutRoads()
+      .opts.find(({ t }) => t.startsWith("A canal"))
+      .f();
+    while (scene) {
+      const here = all.filter((id) => scene.opts.some(({ t }) => t === CANAL_PLANS[id].pick + "."));
+      assert.ok(here.length <= 3);
+      names.push(...here);
+      scene = scene.opts.find(({ t }) => t === CANAL_PLANS.elsewhere.pick)?.f();
+    }
+    return names.sort();
+  };
+  assert.deepEqual(offered(), all.filter((id) => id !== "fayum").sort());
+  roads.roadStore().list.push({ id: "arm", done: 1, sand: 0, begun: 1, reign: 1 });
+  assert.deepEqual(offered(), all.filter((id) => id !== "arm").sort());
 });
 
 test("everything about the canals can be heard to the end, and nothing that was written is never said", () => {
@@ -128,8 +190,14 @@ test("everything about the canals can be heard to the end, and nothing that was 
   };
   for (let game = 0; game < 200; game++) {
     now().roads = undefined;
+    now().woods = undefined;
+    if (game % 2) {
+      roads.roadStore().list.push({ id: "arm", done: 1, sand: 0, begun: 1, reign: 1, king: "Pinedjem" });
+    }
     rich();
-    hear(askAboutRoads());
+    for (let talk = 0; talk < 4 && !roads.roadBeingLaid(); talk++) {
+      hear(askAboutRoads());
+    }
     for (const id of Object.keys(CANAL_LINES)) {
       if (!roads.roadOf(id)) {
         roads.stopLaying();

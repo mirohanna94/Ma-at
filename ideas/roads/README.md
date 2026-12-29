@@ -16,10 +16,17 @@ The Nile is the main road, so there are only a few, and each goes where the rive
 - Only a **builders' guild** can lay one, one at a time. Their master comes to court about it once, in the second year, and you can
   ask from the guilds' stone at any time. You pick the place, and nobody draws a line.
 - It uses stone and grain every season. A full guild takes about 16 months for the desert road, two years for a soldiers' road and
-  three years for the sphinxes. It's slower while they're also on a building, slower without a stone carvers' guild, faster if the
+  three years for the sphinxes. It's slower while they're also on a building, faster if the
   builders love you and much slower if they can't stand you.
 - **Sand** covers a road that nobody sweeps, in four years. A builders' guild does it by itself. A lost guild means lost roads.
-- **Sphinxes** come two by two. Builders who love you give two of them your face without asking. Builders who don't carve a dog.
+- **Bit by bit** (asked for on 29 December 2026): the road grows all through the season while the crew works at the end of it.
+- **Every road goes from somewhere to somewhere** (asked for the same day). The mine road and the soldiers' roads begin at a gate
+  at the edge of a city: Thebes, Memphis, Elephantine and Bubastis. They end at huts, a well and the mouth of the mine, among the
+  tents of the Libyans, at the south gate of Gaza, and at a landing opposite Buhen. Bridges cross water.
+- **Sphinxes need artists too**. The builders lay the road and drag the blocks in, roughly cut at the quarry. Artists carve them
+  where they stand, in three stages. Without a guild of artists the work stops at the paved road, and goes on by itself once
+  there is one. Ramses II's rams are already carved, so they only have to be dragged in, over three seasons.
+- They come two by two. Builders who love you give two of them your face without asking. Builders who don't carve a dog.
   You can also take Ramses II's rams and add your name, which costs nothing and is noticed.
 - **An heir** who finds a road half done chooses whether to finish it, and with whose name.
 - **An enemy on a soldiers' road** (Yousef: "Enemies march down unless you have strong patrol and border presence, in which case

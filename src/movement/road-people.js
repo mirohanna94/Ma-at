@@ -8,6 +8,7 @@ import { COUNTRY, drawSmall } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
 import { state } from "../rules/state.js";
 import { workAt } from "./river-clock.js";
+import { wayIsCut } from "./canal-woods.js";
 import { sphinxesAreMade } from "./sphinx-carvers.js";
 import {
   drawAtWork,
@@ -58,6 +59,9 @@ function builders(road, time) {
     if (peopleShow(roadAt(road.id, 0.5).x, 9)) {
       sphinxesAreMade(road, time);
     }
+    return;
+  }
+  if (wayIsCut(time)) {
     return;
   }
   const share = sphinxes ? shown / PAVED : shown;

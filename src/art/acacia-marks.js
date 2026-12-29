@@ -2,6 +2,7 @@
 import { WOODS } from "../map/wood-spots.js";
 import { unevenness } from "../map/land-spots.js";
 import { GROWN, treesAt, treesToCut, woodWork } from "../rules/acacia.js";
+import { wayCutSoFar } from "../roads/road-progress.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { monthNow } from "../rules/time.js";
 
@@ -20,13 +21,16 @@ export function felledSoFar(wood) {
   return cut ? treesToCut(wood).slice(0, Math.min(cut, monthNow() - 1)) : [];
 }
 
+/** The woods, and in them the stumps of what the builders have cut to make way for a canal. */
 export function markWoods(mark) {
+  const cutForCanal = wayCutSoFar().down;
   for (const city in WOODS) {
     const wood = isNaN(city) ? city : +city;
     const trees = treesAt(wood);
     const felled = felledSoFar(wood);
+    const cleared = new Set(cutForCanal.filter((tree) => tree.wood === wood).map(({ place }) => place));
     WOODS[city].forEach(({ x, z }, i) => {
-      const age = felled.includes(i) ? 0 : trees[i];
+      const age = felled.includes(i) || cleared.has(i) ? 0 : trees[i];
       if (!(age >= 0)) {
         return;
       }
