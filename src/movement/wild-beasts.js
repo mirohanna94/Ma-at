@@ -257,13 +257,13 @@ const HERDS = [
   [LIONS, lions],
 ];
 
-export function animateBeasts(time, keptClear) {
+export function animateBeasts(time) {
   animatePool(time);
   animateRiverHippos(time);
   animateCrocodiles(time);
   HERDS.forEach(([spots, draw], kind) =>
     spots.forEach((spot, index) => {
-      if (landShows(spot.x) && !keptClear({ ...spot, side: Math.sign(spot.z - riverZ(spot.x)) })) {
+      if (landShows(spot.x)) {
         draw(spot, 300 + kind * 100 + index * 9, time);
       }
     }),

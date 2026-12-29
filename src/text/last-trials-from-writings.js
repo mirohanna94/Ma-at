@@ -515,9 +515,8 @@ export const LAST_TRIAL_STORIES = {
   },
 
   // Apophis and Seqenenre, about 1200 BC: a ruler complained that hippos hundreds of kilometres away kept him awake.
-  // It waits until the pool at Thebes is on the map, with hippos that can be seen in it.
+  // The pool is on the map, and its hippos go once they have been driven out: src/map/waters.js, src/movement/wild-beasts.js.
   hippos: {
-    waits: true,
     needs: [4],
     truths: ["grief", "fields", "land"],
     cast: {

@@ -96,7 +96,7 @@ export function animateRiverLife(seconds, time) {
   animateAngryCities(seconds, time);
   animateCopperQueues(time);
   animateWaterBirds(time);
-  animateBeasts(time, keptClear);
+  animateBeasts(time);
   animateSky(time);
   finishWild();
   finishFish();

@@ -204,7 +204,7 @@ export const IBEXES = herds(
 export const OSTRICHES = herds([
   [36, -29],
   [75, -21],
-  [-4, -31],
+  [4, -37],
   [93, -18],
   [57, -34],
   [110, 14],
@@ -216,7 +216,7 @@ export const LIONS = herds([
 export const JACKALS = herds([
   [57, -15],
   [74, -14],
-  [3, -19],
+  [9, -23],
   [30, 17],
   [44, -14],
   [96, -13],
