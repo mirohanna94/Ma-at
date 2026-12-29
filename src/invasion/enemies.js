@@ -1,5 +1,8 @@
 // Who marches on Egypt, and why. The state of a march is kept in state.invasion, explained in docs/STATE.md.
 import { isWalled } from "../guilds/city-walls.js";
+import { companiesAt, THEBES } from "../army/companies.js";
+import { spyWeighs } from "../army/spy.js";
+import { comparedInWords, sizeInWords } from "../army/words.js";
 import { kushKeepsPeace } from "../lands/nubia.js";
 import { armyStrength } from "../rules/battle.js";
 import { peopleDie } from "../rules/deaths.js";
@@ -175,13 +178,16 @@ export function rememberWrong(foe, more = {}) {
 const withThePeople = () => state.cities[march().city].you >= 34;
 export const peopleHelp = withThePeople;
 
+// The companies who would be there: those in the city, and those that the commander brings from Thebes.
+export const defenders = () => [...new Set([...companiesAt(march().city), ...companiesAt(THEBES)])];
+
 // How strong you'd be at the city today.
 export function ourStrength() {
   const { plan, opened, brave } = march();
   const wall = plan === "walls" || plan === "shelter";
   const high = wall && !opened && isWalled(march().city);
   return clamp(
-    armyStrength() +
+    armyStrength(undefined, defenders()) +
       (wall && !opened && (high || plan === "shelter" || withThePeople()) ? 1 : 0) +
       (high ? 1 : 0) +
       (brave ? 1 : 0) -
@@ -211,8 +217,10 @@ export function fill(text, more = {}) {
     him: her ? "her" : "him",
     his: her ? "her" : "his",
     general: COURT.general.n,
-    us: ourStrength(),
-    n,
+    us: sizeInWords(ourStrength()),
+    n: sizeInWords(n),
+    matched: comparedInWords(ourStrength(), n),
+    weighed: spyWeighs(ourStrength(), n, "defend"),
     ...more,
   };
   for (const word of Object.keys(words)) {

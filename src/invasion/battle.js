@@ -1,5 +1,6 @@
 // The day that the enemy arrives: the last choice, the battle, and what to do with the ones who gave up.
 import { addBond, addFolk, addTrust } from "../rules/cities.js";
+import { victoryStela } from "../events/victory-stela.js";
 import { callBattle } from "../rules/battle.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { someDead } from "../rules/deaths.js";
@@ -14,6 +15,7 @@ import { CITIES } from "../text/cities.js";
 import { ARRIVAL, AT_THE_WALL, BATTLE, LAST_CHOICE, LOST, PRICE, PRISONER, WON } from "./battle-text.js";
 import {
   deathsText,
+  defenders,
   fill,
   loseFighters,
   march,
@@ -142,19 +144,21 @@ function fight(self) {
   }
   callBattle({
     me: ourStrength(),
+    companies: defenders(),
+    defend: true,
     foe: march().n,
     see: march().counted,
     self,
     place: CITIES[city].n,
     text: fill((self ? BATTLE.self : BATTLE.sent) + (opened ? BATTLE.opened : "")),
-    done: (won) => (won ? enemyBeaten(self) : cityLost(self, opened)),
+    done: (won, fallen) => (won ? enemyBeaten(self, fallen) : cityLost(self, opened, fallen)),
   });
   return null;
 }
 
-function enemyBeaten(self) {
+function enemyBeaten(self, fallen) {
   const { plan, why } = march();
-  const dead = loseFighters(someDead(10, 50));
+  const dead = loseFighters(someDead(10, 50)) + fallen;
   const loot = plan === "open" ? 3 : 0;
   state.gold += loot;
   addBond(cityOfMarch(), 10);
@@ -179,7 +183,7 @@ function enemyBeaten(self) {
           ...(loot ? { sub: "Brought home " + loot + " gold" } : {}),
           f: () => {
             recordDeed("names", 1);
-            queueMarch(chiefOnHisKnees());
+            queueMarch(chiefOnHisKnees(self));
             return null;
           },
         },
@@ -188,10 +192,15 @@ function enemyBeaten(self) {
   );
 }
 
+const inFacts = ({ guest, chief }) => ({ guest, chief });
+
 const capitalDead = (dead) => (dead ? dead + " of your people died." : "Nobody of yours died.");
 
-function chiefOnHisKnees() {
-  const { chief, why, foe } = march();
+function chiefOnHisKnees(self) {
+  const { chief, why, foe, city } = march();
+  // The carver comes with his drawing once it's known what became of the chief.
+  const stela = (fate) =>
+    victoryStela({ foe, city, led: self ? 1 : 0, fate, ...(fate === "land" ? inFacts(factsOfMarch()) : {}) });
   const { ask, land, home, mine, kill } = PRISONER;
   const text = chief.r.startsWith("Brother") ? PRISONER.brother : PRISONER.open;
   return speak("chief", "calm", text, {
@@ -200,10 +209,17 @@ function chiefOnHisKnees() {
       asked(PRISONER.why, PRISONER.why[why], { mood: why === "gold" ? "calm" : "hurt" }),
     ],
     opts: [
-      order(land, () => void giveThemLand(why === "hunger" ? 200 : 100), {
-        says: wordsFor(land, why === "hunger" ? "hunger" : "any"),
-        mood: why === "hunger" ? "hurt" : "calm",
-      }),
+      order(
+        land,
+        () => {
+          giveThemLand(why === "hunger" ? 200 : 100);
+          stela("land");
+        },
+        {
+          says: wordsFor(land, why === "hunger" ? "hunger" : "any"),
+          mood: why === "hunger" ? "hurt" : "calm",
+        },
+      ),
       order(
         home,
         () => {
@@ -215,6 +231,7 @@ function chiefOnHisKnees() {
             soldiers: -1,
           });
           comeBackLater("bow-from-the-chief", 9, factsOfMarch());
+          stela("home");
         },
         { ok: () => state.grain >= 3 },
       ),
@@ -225,6 +242,7 @@ function chiefOnHisKnees() {
           recordDeed("gold");
           doDeed(fill("You sent {foe} to die in the gold mine"), { mercy: -3, wealth: 2 });
           rememberWrong(foe, { killed: 1 });
+          stela("dead");
         },
         { mood: "hurt" },
       ),
@@ -234,6 +252,7 @@ function chiefOnHisKnees() {
           recordDeed("kill");
           doDeed(fill("You had {chief} killed on his knees"), { mercy: -3, soldiers: 1 });
           rememberWrong(foe, { killed: 1 });
+          stela("dead");
         },
         { mood: "angry" },
       ),
@@ -241,10 +260,10 @@ function chiefOnHisKnees() {
   });
 }
 
-function cityLost(self, opened) {
+function cityLost(self, opened, fallen) {
   const { city, siege, quiet } = march();
   const held = !opened && quiet !== "within" && wallHolds(city, siege);
-  const dead = loseFighters(held ? someDead(20, 70) : someDead(40, 120));
+  const dead = loseFighters(held ? someDead(20, 70) : someDead(40, 120)) + fallen;
   shiftLoyalty("army", -8);
   if (self) {
     state.king.left -= 2;

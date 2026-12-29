@@ -1,14 +1,17 @@
-// Putting off a judgment and talking it over at home.
+// Talking a judgement over with your wife or husband, on the night before it.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { adviceFrom, mattersFor, openMatter } from "../src/matters/matters.js";
-import { withEvening } from "../src/rules/evening-talk.js";
+import { evenings } from "../src/evening/hosting.js";
+import { withNight } from "../src/evening/night.js";
 import { loyaltyOf } from "../src/rules/feelings.js";
 import { newGame } from "../src/rules/new-game.js";
 import { state } from "../src/rules/state.js";
 import { ASK } from "../src/text/evening-talk.js";
 
 const take = (scene, words) => scene.opts.find((option) => option.t.includes(words)).f();
+const evening = (matter) => take(atHome(matter), "Talk to");
+const atHome = (matter) => take(way(withNight(matter, openMatter(matter)), "night"), "Return to your homes");
 const way = (scene, name) => scene.opts.find((option) => option.way === name).f();
 
 function theft() {
@@ -24,16 +27,7 @@ function theft() {
 beforeEach(() => {
   newGame();
   state.q = [];
-});
-
-test("the evening comes once, in private, and the hearing goes on in the morning", () => {
-  const matter = theft();
-  const evening = take(withEvening(matter, openMatter(matter)), "decide in the morning");
-  assert.equal(evening.who, "queen");
-  const morning = take(evening, "not talk about it");
-  assert.equal(morning.who, "vizier");
-  assert.ok(!morning.opts.some((option) => option.t.includes("decide in the morning")));
-  assert.ok(way(morning, "count").text);
+  evenings().taught = 1;
 });
 
 test("taking the advice is noticed, and so is going against it", () => {
@@ -42,6 +36,7 @@ test("taking the advice is noticed, and so is going against it", () => {
     [false, -1],
   ]) {
     newGame();
+    evenings().taught = 1;
     state.fac.family.L = 50;
     state.pers.queen.kind = "soldier";
     state.pers.queen.honest = 1;
@@ -49,8 +44,8 @@ test("taking the advice is noticed, and so is going against it", () => {
     const matter = theft();
     const advised = adviceFrom(matter, "queen").way;
     assert.equal(advised, "sack");
-    let scene = take(take(withEvening(matter, openMatter(matter)), "decide in the morning"), ASK.polite);
-    scene = take(take(scene, "not sure"), "sleep on it");
+    let scene = take(evening(matter), ASK.polite);
+    scene = take(take(take(scene, "not sure"), "think about it"), "Put out the lamp");
     const before = loyaltyOf("family");
     scene = way(way(scene, "judge"), follows ? "sack" : "leave");
     if (scene.opts) {
@@ -64,7 +59,7 @@ test("a cold partner has to be asked twice", () => {
   state.fac.family.L = 5;
   state.pers.queen.honest = 1;
   const matter = theft();
-  const evening = take(withEvening(matter, openMatter(matter)), "decide in the morning");
-  assert.equal(evening.mood, "hurt");
-  assert.ok(take(evening, ASK.cold).text);
+  const talk = evening(matter);
+  assert.equal(talk.mood, "hurt");
+  assert.ok(take(talk, ASK.cold).text);
 });

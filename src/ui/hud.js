@@ -147,7 +147,8 @@ export function refreshHud() {
       " left this season." +
       (courtOrder().some((who) => state.seen[who])
         ? " Whoever you’ve already seen has lost their paint."
-        : "")
+        : "") +
+      " An evening in the palace takes no time."
     : "There’s no time left this season.";
   const scrollLeft = byId("people").scrollLeft;
   const onTheWall = [];

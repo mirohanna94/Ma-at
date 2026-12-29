@@ -6,6 +6,7 @@ import { byId, make } from "../lib/dom.js";
 import { finishReign, reignVerdict, succession } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
+import { ATTACK } from "../text/night.js";
 import { inScribesWords } from "../text/scribe-words.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
@@ -22,6 +23,7 @@ const DEATH_LINES = {
   coup: (name) => name + " did not wake up.",
   ill: (name) => name + " has died in the palace, in the afternoon, with the shutters closed.",
   night: (name) => name + " went out in an eel seller’s cloak and did not come back.",
+  guests: (name) => name + " asked two people to stay the night.",
 };
 
 export async function endReign() {
@@ -50,7 +52,9 @@ export async function endReign() {
         ? "They got as far as your room. You’d put up a fight, and everyone says so. "
         : verdict.how === "night"
           ? "They found you by the harbour. Nobody there knew who you were until they washed your face. "
-          : "") + crowdLine,
+          : verdict.how === "guests"
+            ? ATTACK.died + " "
+            : "") + crowdLine,
       verdict.mon
         ? (verdict.mon === 1 ? "One monument stands" : verdict.mon + " monuments stand") +
           " with your name on " +

@@ -6,7 +6,9 @@ import {
   STORIES,
   storyOnTheRiver,
   tell,
+  storyInTheCity,
   TRIALS,
+  untoldIn,
   untoldTrials,
 } from "../src/events/from-writings.js";
 import { matterStore } from "../src/matters/tools.js";
@@ -55,15 +57,26 @@ for (const [id, story] of Object.entries(STORIES)) {
   test(id + ": every question, decision and ending can be played, whatever is true", () => {
     for (const truth of story.truths) {
       for (const character of CHARACTERS) {
-        for (let index = 0; index < story.decide.length; index++) {
+        const blame = story.blame || [];
+        for (let index = 0; index < story.decide.length + blame.length; index++) {
           begin();
-          let scene = check(tell(id, { truth, city: 1 }));
+          let scene = check(tell(id, { truth, city: (story.cities || [2]).at(-1) }));
           makeEverybody(character);
           for (let count = 0; count < story.asks.length; count++) {
             scene = check(scene.opts[0].f());
           }
-          assert.equal(scene.opts.length, story.decide.length + (story.leave ? 1 : 0));
-          check(scene.opts[index].f());
+          assert.equal(
+            scene.opts.length,
+            story.decide.length + (story.leave ? 1 : 0) + (story.blame ? 1 : 0),
+          );
+          const which = index - story.decide.length;
+          if (which >= 0) {
+            const whom = check(scene.opts[story.decide.length].f());
+            assert.equal(check(whom.opts.at(-1).f()).opts.length, scene.opts.length);
+            check(whom.opts[which].f());
+          } else {
+            check(scene.opts[index].f());
+          }
           const back = check(later());
           assert.ok(back.opts.length >= 1);
           back.opts.slice(0, -1).forEach((option) => check(option.f()));
@@ -84,7 +97,12 @@ for (const [id, story] of Object.entries(STORIES)) {
             wordsFor(inner);
           })
         : null;
-    for (const part of [...story.asks, ...story.decide, ...Object.values(story.later)]) {
+    for (const part of [
+      ...story.asks,
+      ...story.decide,
+      ...(story.blame || []),
+      ...Object.values(story.later),
+    ]) {
       wordsFor(part.text);
       wordsFor(part.mood);
       wordsFor(part.who);
@@ -92,7 +110,10 @@ for (const [id, story] of Object.entries(STORIES)) {
         only.forEach((key) => assert.ok(story.truths.includes(key))),
       );
     }
-    assert.deepEqual(new Set(story.decide.map((choice) => choice.later)), new Set(Object.keys(story.later)));
+    assert.deepEqual(
+      new Set([...story.decide, ...(story.blame || [])].map((choice) => choice.later)),
+      new Set(Object.keys(story.later)),
+    );
   });
 }
 
@@ -133,7 +154,22 @@ test("a story is told once in a game, and a game without the field can still be 
   assert.ok(canTell("fish"));
   tell("fish");
   assert.equal(canTell("fish"), false);
-  assert.equal(storyOnTheRiver(), null);
+});
+
+test("the way home never tells the same story twice, and the cataract only comes after Elephantine", () => {
+  const ELEPHANTINE = 8;
+  begin();
+  for (let count = 0; count < 300; count++) {
+    const scene = storyOnTheRiver(1);
+    scene && check(scene);
+  }
+  assert.ok(!state.written.includes("rocks"));
+  assert.equal(new Set(state.written).size, state.written.length);
+  for (let count = 0; count < 40; count++) {
+    storyOnTheRiver(ELEPHANTINE);
+  }
+  assert.ok(state.written.includes("rocks"));
+  assert.equal(storyOnTheRiver(ELEPHANTINE), null);
 });
 
 test("a trial that has been heard isn’t drawn again", () => {
@@ -146,4 +182,35 @@ test("a trial that has been heard isn’t drawn again", () => {
   }
   assert.equal(new Set(state.written).size, heard);
   assert.equal(TRIALS[0].ok(), false);
+});
+
+test("a stay hears only what fits the city, and never the same story twice", () => {
+  begin();
+  const [MEMPHIS, HERAKLEOPOLIS] = [1, 2];
+  assert.ok(untoldIn(MEMPHIS).includes("jars") && !untoldIn(MEMPHIS).includes("heart"));
+  assert.ok(!untoldIn(HERAKLEOPOLIS).includes("jars") && untoldIn(HERAKLEOPOLIS).includes("heart"));
+  for (let count = 0; count < 200; count++) {
+    const scene = storyInTheCity(HERAKLEOPOLIS);
+    scene && check(scene);
+  }
+  assert.equal(untoldIn(HERAKLEOPOLIS).length, 0);
+  assert.equal(new Set(state.written).size, state.written.length);
+});
+
+test("somebody who is only talked about keeps the same name months later", () => {
+  begin();
+  const scene = tell("registers", { truth: "clerk" });
+  const name = scene.text.match(/somebody called (\S+)\./)[1];
+  scene.opts.find(({ t }) => t.startsWith("The book decides")).f();
+  assert.ok(later().text.includes(name));
+});
+
+test("only one of them can be punished, once something has been asked", () => {
+  begin();
+  const scene = tell("hides", { truth: "ordered" });
+  const onlyOne = ({ opts }) => opts.find(({ t }) => t.startsWith("Only one of you"));
+  assert.equal(onlyOne(scene), undefined);
+  const whom = onlyOne(scene.opts[0].f()).f();
+  assert.equal(whom.opts.length, STORIES.hides.blame.length + 1);
+  assert.equal(whom.opts[0].f().who, scene.opts[0].f().who);
 });

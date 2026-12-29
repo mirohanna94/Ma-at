@@ -1,6 +1,7 @@
 // The small windows about a city, a ruin, a building or a workplace.
 import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
+import { campText } from "../army/words.js";
 import { THE_CITY } from "../text/childhood.js";
 import { stepAway } from "./beside-you.js";
 import { sayOnBoard } from "./on-the-water.js";
@@ -112,6 +113,7 @@ export function showCityInfo(index, x, y) {
     ...(townText(index) ? [make("div", "", townText(index))] : []),
     ...feelingLines(city).map((text) => make("div", "", text)),
     ...shopText(index).map((text) => make("div", "", text)),
+    ...(!city.held && campText(index) ? [make("div", "", campText(index))] : []),
     ...(city.held
       ? [make("div", "ill", capital(enemyName()) + " have taken it. Your commander can try to win it back.")]
       : marching() && march().city === index && !march().quiet

@@ -14,6 +14,7 @@ import {
   SUBJECTS,
 } from "../guilds/findings.js";
 import { FINDINGS } from "../guilds/findings-text.js";
+import { inWords } from "../guilds/in-words.js";
 import { inOrder, yearlyNeeds } from "../guilds/guilds-season.js";
 import { closedHarbours, openHarbour } from "../guilds/harbours.js";
 import { closeGuild, openGuildAgain } from "../guilds/keeping.js";
@@ -35,10 +36,8 @@ import { CITY_WORK } from "../guilds/city-walls-text.js";
 import { workTime } from "./city-work-panel.js";
 import { TRADE_IDS, TRADES } from "../guilds/trades.js";
 import { learningNow } from "../guilds/guilds.js";
-import { inAList } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
-import { amountOf, COIL, hundredsOfSacks, unitOf } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
 import { saveGame } from "./saves.js";
 import { carvedChoice } from "./workshop-lines.js";
@@ -48,16 +47,6 @@ const MONTHS = 4; // in a season
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name] ?? whole);
 const line = (text, kind = "") => make("small", kind, text);
 const lower = (text) => text[0].toLowerCase() + text.slice(1);
-
-function oneThing(thing, amount) {
-  if (thing === "weapons") {
-    return fill(WORDS.weapons, { men: Math.round(amount * 100) });
-  }
-  return thing === "grain"
-    ? `${hundredsOfSacks(amount)} ${COIL} of grain`
-    : `${amountOf(thing, amount)} ${unitOf(thing)} of ${thing}`;
-}
-const inWords = (needs) => inAList(needs.map(([thing, amount]) => oneThing(thing, amount)));
 
 function timeUntil(turn) {
   const months = Math.max(1, turn - state.turn) * MONTHS;
@@ -104,6 +93,7 @@ export function setUpGuildStone() {
   byId("guildsb").onclick = () => {
     sound.sfx("page");
     byId("trades").hidden = true;
+    byId("armies").hidden = true;
     byId("guilds").hidden = !byId("guilds").hidden;
     byId("guilds").scrollTop = 0;
   };

@@ -18,6 +18,7 @@ import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
+import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { state } from "../rules/state.js";
 import { howWorn } from "../rules/upkeep.js";
 
@@ -31,16 +32,19 @@ let shownKey = "";
 // Every kind of thing is drawn in stretches of the river, so that stretches out of sight cost nothing.
 const STRETCH = 18;
 
-// Beyond this the desert is drawn separately, on each side.
+// Beyond this the desert and the countries around Egypt are drawn separately, in strips on each side.
 const FAR_FROM_RIVER = 18;
+const STRIP = 25;
 
 function poolFor(kind, x, z) {
   const stretch = Math.floor(x / STRETCH);
-  const far = Math.abs(z) > FAR_FROM_RIVER ? Math.sign(z) : 0;
-  const name = kind + stretch + (far ? (far > 0 ? "east" : "west") : "");
+  const beyond = Math.abs(z) - FAR_FROM_RIVER;
+  const strip = beyond > 0 ? Math.floor(beyond / STRIP) : -1;
+  const name = kind + stretch + (strip < 0 ? "" : (z > 0 ? "east" : "west") + strip);
   if (!pools[name]) {
     const middle = (stretch + 0.5) * STRETCH;
-    const around = new Sphere(new Vector3(middle, 0, far ? far * 24 : riverZ(middle)), 21);
+    const away = strip < 0 ? riverZ(middle) : Math.sign(z) * (FAR_FROM_RIVER + (strip + 0.5) * STRIP);
+    const around = new Sphere(new Vector3(middle, 0, away), 21);
     pools[name] = { mesh: null, members: [], room: 0, kind, around };
     makeRoom(pools[name], 16);
   }
@@ -159,6 +163,9 @@ export function showLand() {
         [beforeFire, beforeGodFalls, isFallingNow].map((check) => Number(check(index))).join(""),
       )
       .join(""),
+    stonesOnTheMap()
+      .map(({ id }) => id)
+      .join("+"),
     state.woods && Object.values(state.woods.trees).join(),
     livingSettlements()
       .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))

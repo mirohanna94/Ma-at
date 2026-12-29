@@ -9,6 +9,7 @@ import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
 import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
+import { ENEMY_STONE_SPOTS } from "../map/foreign-lands.js";
 import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import {
   alongTrack,
@@ -29,6 +30,7 @@ import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
+import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { state } from "../rules/state.js";
 import { howWorn } from "../rules/upkeep.js";
 import { memphisTown } from "../rules/towns.js";
@@ -227,6 +229,8 @@ const STATUE_SIZE = {
   sphinx: 1.05,
   lionGoddess: 1.35,
   scribeStatue: 1.4,
+  victoryStela: 1.3,
+  enemyStone: 1.3,
 };
 
 // What a city has put up for itself outside its walls. Gives back what houses have to make way for.
@@ -252,7 +256,9 @@ function markCityWorks(name, lots, memory, index) {
       mark(name + "fire", "towerFire", x, z);
     }
     const room = list === "buildings" ? [LOT_WIDTH + 0.28, LOT_DEPTH + 0.28] : [0.5, 0.55];
-    taken.push((spot) => Math.abs(spot.x - x) < room[0] && Math.abs(spot.z - z) < room[1]);
+    // Nobody builds a house in front of a stela, so that the picture can be seen.
+    const inFront = kind === "victoryStela" || kind === "enemyStone" ? 1.45 : room[1];
+    taken.push((spot) => Math.abs(spot.x - x) < room[0] && spot.z - z > -room[1] && spot.z - z < inFront);
   }
   lots.wall.slice(0, memory.wall ?? 0).forEach((piece, i) => {
     mark(name + "wall" + i, city.dead ? "cityWallRuin" : piece.kind, piece.x, piece.z, 1, piece.turn);
@@ -696,12 +702,21 @@ function markStores() {
   }
 }
 
+// The stones that enemies have put up in their own countries, once the pharaoh has heard of them.
+function markEnemyStones() {
+  for (const { id, foe } of stonesOnTheMap()) {
+    const { x, z } = ENEMY_STONE_SPOTS[foe];
+    mark("enemyStone" + id, "enemyStone", x, z, 1.5);
+  }
+}
+
 export function landMarks() {
   const land = landMemory();
   marks = [];
   markFarms(land);
   markDitches(land);
   markCities(land);
+  markEnemyStones();
   markMemphisYard();
   markSettlements(mark);
   markQuarry();
