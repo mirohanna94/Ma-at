@@ -937,6 +937,28 @@ export const PAGES = [
     from: [wiki("Battle_of_Kadesh", "Battle of Kadesh")],
   },
   {
+    id: "smiting",
+    part: "people",
+    t: "Why is the pharaoh holding him by the hair?",
+    opens: /victory stela/,
+    wall: "smiting-kush-fresh",
+    real: "The picture is one of the oldest in Egypt. Narmer holds a man by the hair and lifts a mace on a palette made about 3100 BC, 2,000 years before this game, and Roman emperors were still being carved in the same pose more than 1,000 years after it. By then nobody had fought with a mace for a very long time. It didn’t have to show something that had happened. It said that the pharaoh wins, because that was what a pharaoh was for. The pictures on your stelae were copied in the 1820s from two temples of Ramesses II in Nubia.",
+    guess: "It’s often hard to say whether one of these scenes was carved after a real battle.",
+    made: "The carver, the trader, the mother and everybody else who talks about your stela are ours. For Libya, we put together the pharaoh from one side of a doorway and the prisoner from the other side. We left out the writing, because it names Ramesses. So is the commander’s name on it. We’ve found no victory stone that gives a commander the credit.",
+    from: [
+      {
+        t: "Alice Stevenson, Mace, UCLA Encyclopedia of Egyptology",
+        u: "https://journalpub.escholarship.org/nelc_uee/article/3967/galley/2543/download",
+      },
+      {
+        t: "Reed College, a stock scene that was used for three thousand years",
+        u: "https://www.reed.edu/reed-magazine/articles/2017/object-of-study-landvatter.html",
+      },
+      wiki("Narmer_Palette", "Narmer Palette"),
+      wiki("Temple_of_Beit_el-Wali", "Temple of Beit el-Wali"),
+    ],
+  },
+  {
     id: "nubia",
     part: "land",
     t: "Nubia, and the King’s Son of Kush",
