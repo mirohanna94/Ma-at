@@ -29,6 +29,7 @@ const AMOUNT = new RegExp(
 );
 const valueOf = (number) => (NUMBERS.includes(number) ? NUMBERS.indexOf(number) + 1 : Number(number));
 
+// "Costs 6 grain" becomes "Costs 24 𓍢 of grain".
 // "Costs 2 gold" becomes "Costs 20 deben of gold", and "2 to 4 gold" becomes "20 to 40 deben of gold".
 export function inUnits(text) {
   return typeof text !== "string"
@@ -37,7 +38,10 @@ export function inUnits(text) {
         .replace(/\b(\d+) jars of wine\b/g, "$1 wine")
         .replace(/The harvest came to (\d+)\./, "The harvest came to $1 grain.")
         .replace(AMOUNT, (whole, low, between, number, more = "", thing) => {
-          const from = low ? `${amountOf(thing, valueOf(low))} ${between} ` : "";
-          return `${from}${amountOf(thing, valueOf(number))} ${more}${unitOf(thing)} of ${thing}`;
+          // Grain is counted in hundreds of sacks, with the coil after it, as in the top corner.
+          const shown = (amount) =>
+            thing === "grain" ? hundredsOfSacks(valueOf(amount)) : amountOf(thing, valueOf(amount));
+          const from = low ? `${shown(low)} ${between} ` : "";
+          return `${from}${shown(number)} ${more}${thing === "grain" ? COIL : unitOf(thing)} of ${thing}`;
         });
 }

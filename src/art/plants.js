@@ -12,6 +12,7 @@ import {
 } from "../map/geography.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
+import { fayumGreen, isDry } from "../map/waters.js";
 
 const palmSpots = [[], [], []];
 
@@ -52,6 +53,7 @@ export function plantPalmsAndReeds() {
           !(x > 9.2 && x < 14.6 && z < riverZ(x)) &&
           !byAWorkplace(x, z) &&
           !beforeThePalace(x, z) &&
+          isDry(x, z, 0.25) &&
           // Room for the way down to each city's dock.
           !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
       ),
@@ -89,7 +91,13 @@ export function plantPalmsAndReeds() {
       const spot = [x, 0.1, riverZ(x) + side * away, 0.5 + scatter() * 1.1, scatter() * 6];
       if (
         Math.hypot(x + 5.5 - GIZA_SHIFT, spot[2] - riverZ(-11 + GIZA_SHIFT) + 6.5) > 3.6 &&
-        !(Math.abs(x + 7 - GIZA_SHIFT) < 9 && spot[2] < riverZ(x) && spot[2] < riverZ(-11 + GIZA_SHIFT) - 7)
+        !(
+          Math.abs(x + 7 - GIZA_SHIFT) < 9 &&
+          spot[2] < riverZ(x) &&
+          spot[2] < riverZ(-11 + GIZA_SHIFT) - 7
+        ) &&
+        x > 3 &&
+        !fayumGreen(x, spot[2])
       ) {
         tuftSpots[i % 3].push(spot);
       }

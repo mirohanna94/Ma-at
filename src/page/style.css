@@ -39,6 +39,7 @@ body {
   color: var(--ink);
   font:
     400 17px/1.38 Caudex,
+    Glyph,
     Georgia,
     serif;
   -webkit-user-select: none;
@@ -826,6 +827,56 @@ h1 {
 }
 .settlement.small {
   background: #f6dfad8c;
+}
+.land-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-size: 16px;
+  font-style: italic;
+  color: #6b4423;
+  text-shadow:
+    0 0 4px #fbeccb,
+    0 0 9px #fbeccb;
+}
+.land-name.foreign {
+  font: inherit;
+  font-size: 21px;
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7a2f1c;
+  background: none;
+  border: 0;
+  padding: 6px 10px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.land-name.town {
+  font-style: normal;
+  font-size: 14px;
+}
+#rl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0 2px;
+  font-size: 15px;
+}
+.land-name.water {
+  color: #f3fbf6;
+  text-shadow: 0 1px 4px #16444c;
+}
+#tags.placing .land-name {
+  visibility: hidden !important;
+}
+@media (max-width: 760px) {
+  .land-name {
+    font-size: 13px;
+  }
 }
 #tags.far .settlement {
   font-size: 12px;

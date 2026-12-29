@@ -3,7 +3,6 @@ import { DoubleSide } from "three";
 import { addCopies, material, models } from "./shapes.js";
 import { addRiverStrip } from "./water.js";
 import { wearDown } from "./worn.js";
-import { clamp } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
@@ -17,30 +16,28 @@ let grassStrips;
 export const cropSpots = [];
 export let crops;
 
-function grassEdge(x) {
-  const bank = riverHalfWidth(x) + 0.3;
-  return bank + (fieldEdge(x) - bank) * Math.sqrt(clamp((x + 25.6) / 8, 0, 1));
-}
+// North of this the whole land is green, and the ground itself is coloured (ground.js).
+const STRIPS_FROM = -4;
 
 export function buildFields() {
   grassStrips = [
     addRiverStrip(
-      (x) => -grassEdge(x),
+      (x) => -fieldEdge(x),
       (x) => -riverHalfWidth(x) - 0.3,
       0.085,
       grassLooks[0],
-      -25.6,
+      STRIPS_FROM,
       97,
-      260,
+      215,
     ),
     addRiverStrip(
       (x) => riverHalfWidth(x) + 0.3,
-      (x) => grassEdge(x),
+      (x) => fieldEdge(x),
       0.085,
       grassLooks[1],
-      -25.6,
+      STRIPS_FROM,
       97,
-      260,
+      215,
     ),
   ];
   for (const [field, fromX, toX] of [

@@ -3,7 +3,8 @@ import test from "node:test";
 import { newGame } from "../src/rules/new-game.js";
 import { state } from "../src/rules/state.js";
 import { shareFishing } from "../src/rules/feluccas.js";
-import { coastAt, outAtSea } from "../src/map/shoreline.js";
+import { outAtSea } from "../src/map/shoreline.js";
+import { coastAt } from "../src/map/waters.js";
 import { riverZ } from "../src/map/geography.js";
 
 test("fishermen are out while they have feluccas, and only looking never starts the count", () => {

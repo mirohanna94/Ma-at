@@ -20,7 +20,7 @@ import { siteMarks } from "./choose-site.js";
 import { farView, refreshFarView } from "./far-view.js";
 import { positionVoices } from "./map-voices.js";
 import { positionLandNews } from "./land-news.js";
-import { cityTags, placeTags, settlementTags, woodTags } from "./map-tags.js";
+import { cityTags, landTags, placeTags, settlementTags, woodTags } from "./map-tags.js";
 
 export function positionLabels() {
   // Nothing hangs over the picture while the camera is down on the river.
@@ -116,6 +116,7 @@ function positionSettlementTags() {
     }
   }
   positionWoodTags(taken);
+  positionLandTags(taken);
 }
 
 // A wood has its name on the map for as long as anything stands in it, and a grove once the pharaoh knows about it.
@@ -132,6 +133,25 @@ function nameOfWood(city, kind) {
     : grove.reign === state.reign
       ? WOOD_NAMES.yours
       : WOOD_NAMES.theirs.replace("{by}", grove.by);
+}
+
+// The names of the lands around the valley give way to every other name.
+function positionLandTags(taken) {
+  const realm = byId("realm");
+  const panel = realm.hidden ? null : realm.getBoundingClientRect();
+  for (const { element, x, z } of landTags) {
+    const [left, top] = screenAt({ x, y: 0, z }, 0);
+    const here = boxOf(element, left, top);
+    const half = here.width / 2;
+    const covered = panel && left + half > panel.left && left - half < panel.right && top + 12 > panel.top;
+    const inside = left > half && left < screenWidth - half && top > 70 && top < screenHeight - 24;
+    const fits = inside && !covered && !taken.some((other) => overlap(here, other));
+    element.style.transform = `translate(-50%,-50%) translate(${left}px,${top}px)`;
+    element.style.visibility = fits ? "" : "hidden";
+    if (fits) {
+      taken.push(here);
+    }
+  }
 }
 
 // Under the trees if the name fits there, and otherwise among them or beside them.

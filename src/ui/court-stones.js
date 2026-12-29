@@ -4,6 +4,7 @@ import { drawFace } from "../art/faces.js";
 import { byId, make } from "../lib/dom.js";
 import { agendasNow } from "../rules/agendas.js";
 import { state } from "../rules/state.js";
+import { goToWarButton } from "./go-to-war.js";
 import { STONES } from "../text/agendas.js";
 import { carveText } from "./carving.js";
 import { DOORWAYS_TAKE, hasDoorways, showDoorways } from "./court-doors.js";
@@ -99,7 +100,9 @@ export function showStones(fill) {
     stele.classList.toggle("aside", !isInView(index));
     const name = make("h2");
     name.append(make("span", "", stone.n));
-    stele.querySelector(".in").replaceChildren(name, ...fill(index));
+    stele
+      .querySelector(".in")
+      .replaceChildren(name, ...fill(index), ...(stone.n === "War" ? [goToWarButton()] : []));
     stele
       .querySelector(".behind")
       .replaceChildren(...peopleBehind(agendas.filter((agenda) => agenda.stone === stone.n)));

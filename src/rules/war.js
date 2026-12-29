@@ -1,4 +1,5 @@
 // Raids, marching out, and the army coming home.
+import { nubiaIsTaken } from "../lands/nubia-scenes.js";
 import { comeBackLater } from "./later.js";
 import { rememberWrong } from "../invasion/enemies.js";
 import { clamp } from "../lib/maths.js";
@@ -87,6 +88,7 @@ export function warCouncil() {
         t: "Not yet.",
         f: () => {
           state.levy = null;
+          state.conquest = null;
           shiftLoyalty("army", -3);
           return {
             mood: "angry",
@@ -110,7 +112,9 @@ function marchOut(kingLeads, regent) {
     levy,
     foe: enemyStrength(),
     see: state.foeSeen,
+    take: state.conquest || undefined,
   };
+  state.conquest = null;
   state.levy = null;
   state.at.barracks = 0;
   crewsOf("barracks").forEach((crew) => (crew.place = MARCHING));
@@ -277,7 +281,8 @@ export function battleOfKush() {
   const king = away.king;
   callBattle({
     me: clamp(away.me + (away.lead > 0.2 ? 1 : away.lead < 0 ? -1 : 0), 1, 5),
-    foe: away.foe,
+    // Taking the country means taking Napata, which has walls.
+    foe: clamp(away.foe + (away.take ? 1 : 0), 1, 5),
     see: away.see,
     self: king,
     place: "Kush",
@@ -328,6 +333,9 @@ function armyReturns(army, won) {
       shiftLoyalty("army", 8);
       state.fac.army.amb = Math.min(1.6, state.fac.army.amb + 0.25);
       state.glory = 1;
+    }
+    if (army.take) {
+      nubiaIsTaken();
     }
     queueScene({
       who: "general",
