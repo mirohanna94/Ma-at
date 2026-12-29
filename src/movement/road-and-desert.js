@@ -7,6 +7,7 @@ import { putThing, putWalking } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { CAMPS, PASTURES } from "../map/river-life-spots.js";
+import { roadUnsafe } from "./bank-work.js";
 import { landIsFree } from "./river-yards.js";
 import { gazelles } from "./desert-herds.js";
 import { drawDog } from "./pets.js";
@@ -85,17 +86,23 @@ export function animateRoad(time, busy) {
     const company = COMPANIES[i % COMPANIES.length];
     const walk = (along, kind, options = {}, across = 0) => {
       const [x, z] = roadSpot(middle + along * ahead, side, across + ahead * 0.06);
+      const size = 1 - roadUnsafe(x, side); // nobody walks where wild animals attack
+      if (size < 0.03) {
+        member++;
+        return;
+      }
       const slope = roadZ(x + 0.5, side) - roadZ(x - 0.5, side);
       if (kind === "person") {
         const turn = Math.atan2(ahead, slope * ahead);
         drawWalking(x, z, turn, walked / COUNTRY + along, 2000 + i * 6 + member, {
+          size,
           ...options,
           group: 2000 + i * 6,
         });
       } else {
         const step = Math.abs(Math.sin((walked / COUNTRY) * 11 + along * 5)) * 0.013;
         const turn = -Math.atan2(slope * ahead, ahead);
-        putWalking(kind, x, standingHeight(x, z) + step, z, turn, walked / COUNTRY + along);
+        putWalking(kind, x, standingHeight(x, z) + step, z, turn, walked / COUNTRY + along, size);
       }
       member++;
     };

@@ -98,10 +98,6 @@ export const ANSWERS = {
   },
   pay: {
     t: "Find hunters, and pay them well.",
-    won: "They were three brothers from the edge of the desert, Pharaoh, and they asked for beer first and didn’t want to be watched. They came back with what they’d gone for. I paid them, and they counted it, and that’s all that I ever heard them say.",
-    lost: "They took the gold and went out, Pharaoh, and two of them came home. They said that it wasn’t enough gold, and I didn’t think that I could argue with them about it. The animals are still there.",
-    note: "Hunters killed the animals near {city}.",
-    failed: "The hunters who went out near {city} came back with nothing.",
     deed: "You paid hunters when animals were killing people near {city}",
   },
   keep: {
@@ -117,6 +113,39 @@ export const ANSWERS = {
     note: "People near {city} were told to stay inside until the animals have gone.",
     deed: "You left people near {city} to the animals",
   },
+};
+
+// Hunters go out, and afterwards somebody tells the pharaoh what everybody has just seen.
+export const HUNTS = {
+  starts: {
+    river:
+      "There are four brothers above the bend who do this, Pharaoh, as their father did, and he had eight fingers. They’ve asked for beer first, and for new rope. They’ll have both of their boats out before the sun is high. Everybody is going down to the bank to see it, so you’ll have to stand on something.",
+    land: "There are three brothers at the edge of the desert who do this, Pharaoh, as their father did, and he had eight fingers. They’ve asked for beer first, and they’re bringing their own dogs. They’re going out now. Everybody has been told to stay a long way back, and nobody will.",
+  },
+  go: "Tell them that I saw it.",
+  report: {
+    killed: [
+      "They didn’t kill anything, Pharaoh, but they didn’t have to. An animal wants to eat without being hurt, and once it had seen that it couldn’t do that here, it took the others with it.",
+      "One of them is dead, Pharaoh, and as soon as it had stopped moving the others remembered that they lived somewhere else. I don’t think that we’ll see them again this year.",
+      "Two of them are dead, Pharaoh, and what was left ran without looking round. My grandchildren will be told that there were ten.",
+    ],
+    dead: [
+      "All of the brothers walked home. People at {city} have been singing about it since, and your name is in the song, because you paid for it before anybody had to beg you.",
+      "People at {city} had begun to sing before the brothers were home, and then they saw that one was missing. They’re grateful to you, Pharaoh, and they say so, and then they go and sit with his mother.",
+      "Two of the brothers are dead as well. People at {city} know what you paid for them to be safe, and they know what the brothers paid, and nobody has decided yet whether to sing or to weep.",
+    ],
+    lost: [
+      "They’re still there, Pharaoh. It went well for as long as it takes to say so, and then one of the brothers was gone, and the others came home without him and without their gold’s worth. People at {city} saw that you tried. They’re still afraid to go out.",
+      "They’re still there, Pharaoh, and two of the brothers are dead. The ones who came home say that it wasn’t enough gold, and I didn’t think that I could argue with them about it. People at {city} saw that you tried. They’re still afraid to go out.",
+    ],
+  },
+  bread: {
+    t: "Send bread to the families of the dead.",
+    text: "I’ll carry it there myself, Pharaoh. It won’t fill the place at the table, but they’ll know that somebody in the palace has counted who’s missing. People will talk about that for longer than about the hunt.",
+    deed: "You sent bread to the families of hunters who died near {city}",
+  },
+  note: "Hunters drove the animals away near {city}. People are happier because you paid for it.",
+  failed: "The hunters who went out near {city} were beaten, and the animals are still there.",
 };
 
 // ---- Before anything has happened, when they are only gathering ----

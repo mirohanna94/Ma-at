@@ -79,7 +79,18 @@ Built, waiting for a verdict. The rules are in `src/rules/animal-attacks.js`, wh
 - **Whoever likes the pharaoh comes and says so:** the headman of the river (who plays the part of the harbour master) for crocodiles
   and hippos, kind or rude by nature, and the city's leader for hyenas and lions. Whoever doesn't like the pharaoh says nothing, and
   afterwards the pharaoh hears that there had been signs.
-- **In time you can** send soldiers, pay hunters (they don't always win), or keep everybody away from there and feed them. Or leave it.
+- **In time you can** send soldiers, pay hunters (see below), or keep everybody away from there and feed them. Or leave it.
+- **A hunt that has been paid for is seen.** Yousef (2026-12-29): "the hippos just receded back into the water! and hunting the hippos
+  should increase the happiness of the people - i paid for their wellbeing afterall", and "doesn have to kill all 3 hippos, can
+  chase and attack an they start to run away, maybe only one dies - amybe its random, maybe some hunters get killed too". So the
+  view goes there. Two reed boats come with harpoons and ropes for hippos and crocodiles, and three men with spears and two dogs for
+  hyenas and lions. Seven times in ten they win: usually one animal dies and the rest run, sometimes two die or none, and in four
+  of ten won hunts one or two hunters die as well. When they lose, one or two of them die and the animals stay. Out of 100, people in that city are
+  8 happier after a hunt that was won, a little more for each dead animal and a little less for each dead hunter. After one that was
+  lost they are 1 or 2 happier, because the pharaoh tried, and after a win every other city is 2 happier. Bread for the families makes up for the dead. `src/rules/animal-hunts.js`,
+  `src/movement/attacks/hunt-on-water.js` and `hunt-on-land.js`. Numbers and scenes are Claude's picks.
+- **Nothing slides sideways.** Yousef: "just dont let them strafe at all, but fix how they turn around". They turn on the spot with small
+  steps, and only walk where they look (`follow` and `stroll` in `src/movement/wild-steps.js`).
 - **Losses somewhere:** each hundred men in the barracks, each company and the riders can go to one place in a season, and whoever
   is sent out doesn't watch over anything else. Often two places are in danger at once.
 - **What it costs besides people:** a felucca, grain, gold or a month of market.

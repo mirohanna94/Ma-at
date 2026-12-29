@@ -15,6 +15,7 @@ import { wreckPlace } from "../movement/wreck-divers.js";
 import { wrecksNow } from "../rules/boats.js";
 import { beginRaid, endRaid, raid } from "../movement/raid-clock.js";
 import { carversYard } from "../movement/statue-carvers.js";
+import { watchHunt, whereHunted } from "../movement/animal-attacks.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
 import { enemyName } from "../invasion/enemies.js";
@@ -165,6 +166,17 @@ const spotOf = ({ city, carvers, grove, wood }) =>
         ? woodSpot(wood)
         : groveSpot(grove);
 
+// From close by, until the hunters are done or the player has seen enough.
+const HUNT_LOOK = { crocodile: 5.5, hippo: 5.5, hyena: 6, mine: 6.5, walls: 6.5 };
+async function watchTheHunt(id) {
+  const spot = whereHunted(id);
+  if (spot && !window.__fast) {
+    lookAtPlace({ x: spot.x, z: spot.z, d: HUNT_LOOK[spot.kind] });
+    await Promise.race([watchHunt(id), untilTapped(40000)]);
+  }
+  return () => {};
+}
+
 // The view goes to where she was, sees her go down, and stays there while the vizier tells about it.
 async function watchHerSink(lost, facts) {
   const spot = wreckPlace(lost);
@@ -209,6 +221,9 @@ async function watchRaid(city) {
 }
 
 export async function lookWhere(look) {
+  if (look?.hunt) {
+    return watchTheHunt(look.hunt);
+  }
   if (!look || farView || window.__fast) {
     if (look?.raid !== undefined) {
       refreshHud();

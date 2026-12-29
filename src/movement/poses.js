@@ -637,6 +637,37 @@ const jobs = {
     handB.set(0.13, 0.43, 0.02 + strike * 0.12);
     hold("spear", 0.05, 0.42, 0.12 + strike * 0.12, -0.1, -0.12, 1);
   },
+  // A harpoon or a spear held high, ready to throw. It leaves the hand when `time` is 0, and just before that the arm goes back.
+  aim(time) {
+    const back = smooth((time + 1.6) / 1);
+    const throws = smooth((time + 0.18) / 0.18);
+    brace(0.09);
+    pose.bend = -0.08 * back + 0.3 * throws;
+    pose.twist = 0.5 * back - 0.7 * throws;
+    handA.set(-0.1, 0.6, 0.2);
+    handB.set(0.13, lerp(0.62, 0.74, back), lerp(0.05, -0.08, back) + 0.3 * throws);
+    hold("spear", handB.x, handB.y, handB.z + 0.1, 0, -0.12, 1);
+  },
+  // Leans back on a rope with something strong at the other end.
+  holdRope(time) {
+    const pull = Math.sin(time * 1.3) * 0.05;
+    brace(0.1);
+    pose.fists = true;
+    pose.bend = -0.22 + pull;
+    handA.set(-0.03, 0.44, 0.2 - pull);
+    handB.set(0.04, 0.42, 0.13 - pull);
+  },
+  // Kneels in a small boat and paddles, now on one side and now on the other.
+  paddle(time) {
+    const side = Math.sin(time * 0.25) > 0 ? 1 : -1;
+    const stroke = Math.sin(time * 1.2);
+    jobs.sit(time);
+    pose.bend = 0.35 + stroke * 0.12;
+    pose.twist = side * 0.25;
+    handA.set(side * 0.1 - 0.03, side < 0 ? 0.2 : 0.42, 0.16 + stroke * 0.09);
+    handB.set(side * 0.1 + 0.03, side > 0 ? 0.2 : 0.42, 0.16 + stroke * 0.09);
+    hold("stick", side * 0.14, 0.22, 0.17 + stroke * 0.09, side * 0.25, 1, -0.1);
+  },
   // Sits with folded arms and won't get up.
   sitFolded(time) {
     jobs.sit(time);

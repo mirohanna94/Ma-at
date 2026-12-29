@@ -139,9 +139,9 @@ function thresh(yard, number, time, now) {
   );
   const [catX, catZ] = at(yard, 0.75, 0.25);
   drawCat({ x: catX, z: catZ }, number + 8, time);
-  put("grainHeap", yard, 0.78, -0.45, { size: 0.45 + done * 0.65 });
-  work(yard, 0.75, -1.05, [0, 1], "winnow", number + 1, beat);
-  const [heapX, heapZ] = at(yard, 0.78, -0.62);
+  put("grainHeap", yard, 1.06, -0.45, { size: 0.4 + done * 0.5 }); // so that no cow walks into it
+  work(yard, 1, -1.05, [0, 1], "winnow", number + 1, beat);
+  const [heapX, heapZ] = at(yard, 1.02, -0.62);
   for (let i = 0; i < 9; i++) {
     const fall = (time * 0.45 + i / 9) % 1;
     putThing(
@@ -152,11 +152,11 @@ function thresh(yard, number, time, now) {
       i + time * 3,
     );
   }
-  work(yard, 0.98, 0.12, [-0.4, -1], "write", number + 2, beat);
+  work(yard, 1.1, 0.22, [-0.2, -1], "write", number + 2, beat);
   for (let i = 0; i < Math.ceil(done * 8); i++) {
     put("sack", yard, -0.75 + (i % 4) * 0.15, 0.62 + Math.floor(i / 4) * 0.16);
   }
-  drawCarrier(at(yard, 0.55, -0.15), at(yard, -0.45, 0.55), number + 3, time, "basket", { speed: 0.42 });
+  drawCarrier(at(yard, 0.8, 0.12), at(yard, 0, 0.62), number + 3, time, "basket", { speed: 0.42 });
 }
 
 // From the yard to the water: how far the sledge has come, with its rope, its team and the man who wets the ground.

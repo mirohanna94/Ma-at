@@ -5,7 +5,6 @@
 import { cityModels } from "../art/city-models.js";
 import { coveredByCity, grownCities } from "../art/great-city.js";
 import { drawScene, drawSmall, inTheScene } from "../art/small-scenes.js";
-import { groundHeight } from "../art/ground.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { fieldFor, LONG } from "../map/attack-fields.js";
 import { CITY_SPOTS, riverZ, WORK_SPOTS } from "../map/geography.js";
@@ -16,9 +15,10 @@ import { LAND_ROUND, landScene } from "./attacks/land.js";
 import { RIVER_ROUND, riverScene } from "./attacks/river.js";
 import { passes } from "./river-traffic.js";
 import { clearBank } from "./bank-work.js";
-import { putAnimal } from "./herd-steps.js";
 import { waterEdge } from "./river-edge.js";
-import { drawAtWork, drawWalking, landShows, waterTop } from "./river-people.js";
+import { HUNT_ON_LAND } from "./attacks/hunt-on-land.js";
+import { HUNT_ON_WATER } from "./attacks/hunt-on-water.js";
+import { drawWalking, landShows, waterTop } from "./river-people.js";
 import { glide, stepping, stroll } from "./wild-steps.js";
 
 const NUMBERS = 9100; // the first of the numbers that tell these people apart
@@ -126,6 +126,13 @@ function along({ corners, closed }, far) {
 }
 
 // They go in a row, one behind the other, and now and then one stops and looks at the wall.
+function caughtAt(attack) {
+  // Whoever still has to go out, for water or for wood, is caught just outside, on the way that they go round.
+  const way = wayRound(attack);
+  return attack.kind === "walls"
+    ? { spot: [way.corners[2][0], way.corners[2][1] - way.out * 0.3], out: [-1, 0] }
+    : { spot: [way.x + 1.9, way.z + way.out * 1.6], out: [Math.SQRT1_2, way.out * Math.SQRT1_2] };
+}
 function circle(attack, scene) {
   const { here, met, time } = scene;
   const pack = PACKS.lion;
@@ -156,12 +163,8 @@ function circle(attack, scene) {
       swish: Math.sin(time * 1.7 + i) * 0.4,
     };
   };
-  // Whoever still has to go out, for water or for wood, is caught just outside, on the way that they go round.
   const walls = attack.kind === "walls";
-  const spot = walls
-    ? [way.corners[2][0], way.corners[2][1] - way.out * 0.3]
-    : [way.x + 1.9, way.z + way.out * 1.6];
-  const out = walls ? [-1, 0] : [Math.SQRT1_2, way.out * Math.SQRT1_2];
+  const { spot, out } = caughtAt(attack);
   const caught = walls ? { ...pack, narrow: 0.3, room: 1 } : pack;
   drawScene({ x: spot[0], z: spot[1] }, () =>
     landScene(
@@ -201,9 +204,7 @@ function circle(attack, scene) {
 
 // Hippos lie in the river and look at the barley. Hyenas walk up and down where the desert begins.
 const peopleAt = ({ kind }, x) =>
-  kind === "hippo"
-    ? waterEdge(x) + 1.05
-    : Math.max(3.1, waterEdge(x) - 0.3 + (waterEdge(x) > riverHalfWidth(x) + 0.5 ? 0.9 : 0));
+  kind === "hippo" ? waterEdge(x) + 1.05 : Math.max(3.1, waterEdge(x) + 1.2); // with room behind them, so that nobody stands in the river
 function whereItHappens(attack) {
   const { x, side } = fieldFor(attack.place);
   // Hippos come out of the water, so the scene shrinks around the bank.
@@ -232,7 +233,12 @@ function field(attack, scene) {
       };
     };
     const spot = [x, riverZ(x) + side * people];
-    landScene({ spot, out: [0, -side] }, { ...pack, waits: people - riverHalfWidth(x) + 0.35 }, idle, scene);
+    landScene(
+      { spot, out: [0, -side] },
+      { ...pack, waits: people - riverHalfWidth(x) + 0.35, edge: people - waterEdge(x) },
+      idle,
+      scene,
+    );
     return;
   }
   const people = peopleAt(attack, x);
@@ -281,6 +287,44 @@ export const gatheringAt = ({ x, z }) =>
     return Math.abs(spot.x - x) < spot.long && Math.abs(spot.z - z) < spot.wide;
   });
 
+// ---- Hunts ----
+
+// Somebody wants to see the hunt that has been paid for. Finishes when it's over.
+const watched = new Map();
+const LONGEST_HUNT = 40;
+export function watchHunt(id) {
+  return new Promise((done) => {
+    watched.set(id, done);
+    setTimeout(() => endHunt(id), LONGEST_HUNT * 1000);
+  });
+}
+function endHunt(id) {
+  const done = watched.get(id);
+  watched.delete(id);
+  done?.();
+}
+export const whereHunted = (id) => {
+  const attack = [...beastsNow(), ...gatherings()].find((one) => one.id === id);
+  if (!attack || !goesRound(attack)) {
+    return attack && { ...(onRiver(attack) ? whereIs(attack) : whereItHappens(attack)), kind: attack.kind };
+  }
+  const { spot, out } = caughtAt(attack);
+  return { x: spot[0] + out[0] * 0.5, z: spot[1] + out[1] * 0.5, kind: attack.kind };
+};
+
+// An attack that was going on fades first, and the hunters find everybody standing there as if nothing had begun.
+const STANDING = 7.5; // seconds into a round when everybody has come and nothing has happened yet
+function goOnHunting(scene, round, seconds) {
+  const now = scene.clock % round;
+  if (!scene.since && now >= QUIET && scene.fades > 0) {
+    scene.fades = Math.max(0, scene.fades - seconds / 0.8);
+    return;
+  }
+  scene.clock += STANDING - now + (now >= QUIET ? round : 0);
+  scene.fades = Math.min(1, scene.fades + seconds / 0.8);
+  scene.since += scene.fades === 1 ? seconds : 0;
+}
+
 let shown = new Map(); // what is on the map by its id, which goes on for a while after it's over
 let game = null;
 let before = 0;
@@ -296,10 +340,16 @@ export function animateAttacks(time) {
   const wanted = new Map([...gatherings(), ...strikes].map((attack) => [attack.id, attack]));
   for (const [id, attack] of wanted) {
     if (!shown.has(id)) {
+      if (attack.hunt?.won && !watched.has(id)) {
+        continue; // that was before the game was opened
+      }
       shown.set(id, {
+        hunted: watched.has(id) ? null : attack.hunt,
+        since: 0, // how long the hunt has gone on
+        fades: 1,
         clock: attack.alone ? 5 : 0,
-        wet: state.season === 0,
         name: `attack${id}.${attack.kind}`,
+        walkers: {}, // where each of them is and which way it looks
         first: true,
       });
     }
@@ -307,11 +357,23 @@ export function animateAttacks(time) {
   }
   for (const [id, scene] of shown) {
     const { attack, name } = scene;
-    const stays = wanted.has(id);
+    const long = attack.kind === "crocodile" || attack.kind === "hippo" ? HUNT_ON_WATER : HUNT_ON_LAND;
     const ROUND = onRiver(attack) ? RIVER_ROUND : LAND_ROUND;
+    if (attack.hunt && attack.hunt !== scene.hunted && (watched.has(id) || scene.since)) {
+      goOnHunting(scene, ROUND, seconds);
+      if (scene.since >= long) {
+        endHunt(id);
+        if (!attack.hunt.won) {
+          Object.assign(scene, { hunted: attack.hunt, since: 0 });
+        }
+      }
+    }
+    // After a hunt that was won, nobody has to be there any more.
+    const won = !!attack.hunt?.won && scene.since >= long;
+    const stays = wanted.has(id) && !won;
     // Whatever has begun goes on to its end, so nobody disappears out of the middle of it.
     const now = scene.clock % ROUND;
-    const strikesNow = stays && !!attack.alone && !attack.met;
+    const strikesNow = stays && !!attack.alone && !attack.met && !scene.since;
     scene.clock =
       strikesNow || now >= QUIET
         ? scene.clock + seconds
@@ -328,22 +390,32 @@ export function animateAttacks(time) {
       continue;
     }
     if (!goesRound(attack)) {
-      clearBank([{ ...fieldFor(attack.place), long: LONG + 0.3 }]);
+      const unsafe = onRiver(attack) ? 0 : smooth(here);
+      clearBank([{ ...fieldFor(attack.place), long: LONG + 0.3, unsafe }]);
     }
     if (landShows(whereIs(attack).x)) {
       const drawn = {
         now,
         round: Math.floor(scene.clock / ROUND),
-        here: smooth(here),
+        here: smooth(here) * smooth(scene.fades),
+        hunt: scene.since ? attack.hunt : null,
+        since: scene.since,
         met,
         time,
         number: id,
-        wet: scene.wet,
+        walkers: scene.walkers,
       };
+      const byTheWater = onRiver(attack) || attack.kind === "hippo";
+      if (onRiver(attack) || (byTheWater && drawn.hunt)) {
+        // The boats that go past keep away from it, and further still when there are hunters in boats.
+        const { x, side } = fieldFor(attack.place);
+        const [long, wide, out] = drawn.hunt
+          ? [2.6, 0.95, riverHalfWidth(x) - 0.4]
+          : [1.3, 0.75, riverHalfWidth(x)];
+        passes("attack" + id, x, side * out, long, wide, 0);
+      }
       if (onRiver(attack)) {
         const { x, z } = whereIs(attack);
-        // The boats that go past keep away from it.
-        passes("attack" + id, x, z - riverZ(x), 1.3, 0.75, 0);
         drawScene({ x, z }, () => riverScene(fieldFor(attack.place), attack.kind, drawn));
       } else if (goesRound(attack)) {
         circle(attack, drawn);
