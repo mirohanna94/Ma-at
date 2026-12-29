@@ -1,15 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  BUNDLE_TAKES,
-  BUNDLES,
-  bundlesOnBoard,
-  bundlesTaken,
-  bundlesTied,
-  metalPacked,
-  POTS_GO,
-  potDonkeyAt,
-} from "../src/movement/packing-times.js";
+import { metalPacked, POTS_GO, potDonkeyAt } from "../src/movement/packing-times.js";
 import {
   A_LOAD,
   AT_WORK,
@@ -30,14 +21,6 @@ globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 const { blockInStack, IN_A_STACK, SMALL_BLOCK } = await import("../src/art/small-blocks.js");
 
 const everyMoment = (until, step = 0.1) => Array.from({ length: until / step }, (_, i) => i * step);
-
-test("no bundle is carried off before it is tied, or on board before it was carried off", () => {
-  for (const seconds of everyMoment(120)) {
-    assert.ok(bundlesTaken(seconds) <= bundlesTied(seconds), `${seconds}`);
-    assert.ok(bundlesOnBoard(seconds) <= bundlesTaken(seconds), `${seconds}`);
-  }
-  assert.equal(bundlesOnBoard((BUNDLES + 1) * BUNDLE_TAKES), BUNDLES);
-});
 
 test("every piece from the smithy is packed one after another", () => {
   let before = 0;

@@ -73,7 +73,7 @@ function sheafShape() {
 const packed = (name) => mergeGeometries({ ...PACKED_BUILDERS, ...PAPYRUS_BUILDERS }[name].parts());
 
 // Tools lie along the upright line, with the hand at 0 and the working end up.
-const toolShapes = {
+export const toolShapes = {
   hoe: mergeGeometries([
     cylinder(0.0095, 0.0095, 0.42, WOOD, 0, -0.09, 0, 6),
     placeShape(box(0.075, 0.17, 0.014, "#8d6236"), 0, 0.335, 0, Math.PI - 0.75),

@@ -14,6 +14,7 @@ import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
 import { PACKED_BUILDERS } from "./packed-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
+import { toolShapes } from "./people-models.js";
 import { cone, dome } from "./round-shapes.js";
 import { goodsBoat, oar } from "./sailing-boats.js";
 import { BLOCK_BUILDERS } from "./small-blocks.js";
@@ -40,11 +41,29 @@ const legs = (colour, length, spreadX, spreadZ, thickness = 0.018) =>
   );
 
 // Every entry: the parts of the model, and whether it throws a shadow.
+// Tools that somebody lays down. They look the same as in their hands, and lie on their side when they are tilted.
+const TOOLS_AT_REST = [
+  "maul",
+  "saw",
+  "mallet",
+  "chisel",
+  "hoe",
+  "stick",
+  "loaf",
+  "cup",
+  "beerJar",
+  "carriedStone",
+];
+const LYING_TOOLS = Object.fromEntries(
+  TOOLS_AT_REST.map((name) => [name, { parts: () => [toolShapes[name].clone()] }]),
+);
+
 const BUILDERS = {
   ...PAPYRUS_BUILDERS,
   ...LINEN_BUILDERS,
   ...PACKED_BUILDERS,
   ...CARRIED_BUILDERS,
+  ...LYING_TOOLS,
   ...BLOCK_BUILDERS,
   ...CARVING_BUILDERS,
   ...ACACIA_BUILDERS,
@@ -406,7 +425,8 @@ const pools = {};
 const place = new Object3D();
 
 // What people pick up looks the same in their hands.
-const isGoods = (name) => name in CARRIED_BUILDERS || name in PACKED_BUILDERS || name === "papyrusRolls";
+const isGoods = (name) =>
+  name in CARRIED_BUILDERS || name in PACKED_BUILDERS || name in LYING_TOOLS || name === "papyrusRolls";
 
 function makePool(name, room) {
   const borrowed = BORROWED.includes(name) ? landKinds[name] : null;

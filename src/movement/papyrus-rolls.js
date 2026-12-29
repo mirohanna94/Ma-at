@@ -1,14 +1,11 @@
 // The last month of the papyrus makers. One gathers the dry sheets and keeps the pile full. One lays three of them end to
 // end, rolls them up, ties the roll and hands it over. Two others take turns to carry the rolls down to the boat.
 import { putThing } from "../art/river-life-models.js";
-import { clamp } from "../lib/maths.js";
-import { riverZ } from "../map/geography.js";
-import { riverHalfWidth } from "../map/river-shape.js";
-import { bankOf, put } from "./bank-work.js";
+import { put } from "./bank-work.js";
 import { drawErrand, errand, handsAt, moves, onGround } from "./errands.js";
 import { PAPYRUS } from "./packing-times.js";
 import { PICKED_UP_AT } from "./poses.js";
-import { waterTop } from "./river-people.js";
+import { carryToBoat } from "./to-the-boat.js";
 import { shareOf } from "./yard-months.js";
 
 const { ROLLS, ROLL_TAKES, TAKES, TAKING, ROLL_FROM, ROLLED, TIED_FROM, TIED, HANDED_FROM, HANDED } = PAPYRUS;
@@ -201,72 +198,25 @@ function roll(place, number, seconds) {
   };
   const steps = rolling.steps.map((step) => ({ ...step, beat: beats[step.name] ?? step.beat }));
   const { step, hands } = drawErrand(place, { steps }, into, number);
-  if (step.name === "gives") {
-    const others = handsAt(place, TAKES_IT, [-towards[0], -towards[1]]);
-    moves("tiedRoll", hands, others, shareOf(into, HANDED_FROM, HANDED));
+  if (step.name === "gives" && into < HANDED_FROM) {
+    putThing("tiedRoll", hands.x, hands.y, hands.z, hands.turn);
   }
 }
 
 // ---- The two who carry ----
 
-function carry(place, first, seconds, time) {
-  const x = place.x + BESIDE_THE_BOAT;
-  const boat = {
-    x,
-    z: riverZ(x) + place.side * (riverHalfWidth(x) - 0.3),
-    y: waterTop() + Math.sin(time * 1.3) * 0.012,
-  };
-  putThing("canoe", boat.x, boat.y, boat.z, Math.PI / 2, [1.6, 1.3, 1.6]);
-  const bank = bankOf(place, BESIDE_THE_BOAT);
-  const edge = [BESIDE_THE_BOAT, place.side * (bank[1] - place.z)];
-  const back = [-towards[0], -towards[1]];
-  const roll = [["tiedRoll"]];
-  const slot = (n) => ({
-    x: boat.x - 0.3 + (n % 3) * 0.3,
-    y: boat.y + 0.1 + Math.floor(n / 3) * 0.08,
-    z: boat.z,
-    turn: Math.PI / 2,
-  });
-
-  WAITS.forEach((waits, who) => {
-    const works = errand(waits, [
-      { to: TAKES_IT },
-      { does: "handOver", lasts: HANDED - HANDED_FROM + 0.5, faces: back, name: "gets" },
-      { to: ROUND_THE_MAT, carries: roll },
-      { to: edge, carries: roll },
-      { does: "stoop", lasts: 1.3, faces: away, name: "stows" },
-      { to: [ROUND_THE_MAT[0] + 0.3, ROUND_THE_MAT[1]] },
-      { to: waits },
-      { does: "watch", lasts: 999, faces: [-1, -0.3], beat: () => seconds * 3 },
-    ]);
-    // They come when the roll is ready to be given.
-    const comes = HANDED_FROM - 0.4 - works.named.gets.begins;
-    const mine = Array.from({ length: ROLLS }, (_, n) => n).filter((n) => n % WAITS.length === who);
-    const begins = (n) => n * ROLL_TAKES + comes;
-    for (const n of mine) {
-      const into = seconds - begins(n);
-      const { stows } = works.named;
-      const leaves = stows.begins + 0.5 * (stows.ends - stows.begins);
-      if (into >= stows.begins) {
-        const hands = handsAt(place, edge, away);
-        moves("tiedRoll", hands, slot(n), clamp((into - stows.begins) / (leaves - stows.begins), 0, 1));
-      }
-    }
-    const n = mine.findLast((one) => seconds >= begins(one));
-    if (n === undefined) {
-      const early = errand(waits, [
-        { does: "watch", lasts: 999, faces: [-1, -0.3], beat: () => seconds * 3 },
-      ]);
-      drawErrand(place, early, seconds, first + who);
-      return;
-    }
-    const into = seconds - begins(n);
-    const { step, hands } = drawErrand(place, works, into, first + who);
-    if (step.name === "gets" && seconds >= n * ROLL_TAKES + HANDED) {
-      putThing("tiedRoll", hands.x, hands.y, hands.z, hands.turn);
-    }
-  });
-}
+const TO_THE_BOAT = {
+  thing: "tiedRoll",
+  count: ROLLS,
+  every: ROLL_TAKES,
+  handed: HANDED_FROM,
+  gives: SITS,
+  gets: TAKES_IT,
+  waits: WAITS,
+  past: ROUND_THE_MAT,
+  along: BESIDE_THE_BOAT,
+  slot: (n) => [-0.3 + (n % 3) * 0.3, 0.1 + Math.floor(n / 3) * 0.08],
+};
 
 export function rollPapyrus(place, number, seconds, time) {
   put("goodsMat", place, SITS[0], 0.36, 0, [1.12, 1, 0.62], 0.014);
@@ -275,5 +225,5 @@ export function rollPapyrus(place, number, seconds, time) {
     put("papyrusSheet", place, ...PILE, 0, SHEET_SIZE, lift(i));
   }
   roll(place, number, seconds);
-  carry(place, number + 3, seconds, time);
+  carryToBoat(place, TO_THE_BOAT, seconds, number + 3, time);
 }

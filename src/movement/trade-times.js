@@ -16,9 +16,11 @@ export const SMITHY = {
   lifted: 16,
   atTheMould: 19,
   poured: 22,
-  onTheAnvil: 27,
-  finished: 45,
-  putAway: 50,
+  backAtFire: 25,
+  onTheAnvil: 31,
+  shaped: 43.5, // from here on the lump turns into what it is going to be
+  finished: 46,
+  putAway: 49,
 };
 export const smithyAt = (seconds) => ({
   piece: Math.floor(seconds / PIECE_TAKES),
@@ -37,16 +39,24 @@ export const CUT_TAKES = 8;
 export const BOARD_TAKES = LOG_TAKES / BOARDS;
 export const FIRST_BOARD = LOG_STANDS + CUT_TAKES + 0.5;
 export const STACKED_BEFORE = 9;
-export const TRIPS_START = 7;
-export const TRIP_TAKES = 6.5;
+export const TRIPS_START = 8.6;
+export const TRIP_TAKES = 6.2;
+export const LOADED_BY = 0.45; // the part of a trip after which the board is on the donkey
 // The donkey takes the boards of each log down the road, and is back before the next ones are ready.
 export const DONKEY = { leaves: 33.5, arrives: 38.5, unloaded: 41, back: 46 };
+
+const LIFTS_SAW = 0.12; // the part of a cut in which the saw is lifted out of the one before it
 
 // How far down the saw is in this cut, and how many boards it has cut free. The last cut frees two.
 export function sawAt(into) {
   const cuts = clamp((into - LOG_STANDS) / CUT_TAKES, 0, BOARDS - 1);
   const cut = Math.min(Math.floor(cuts), BOARDS - 2);
-  return { cut, depth: cuts - cut, free: cuts === BOARDS - 1 ? BOARDS : Math.floor(cuts) };
+  return {
+    cut,
+    depth: clamp((cuts - cut - LIFTS_SAW) / (1 - LIFTS_SAW), 0, 1),
+    lifting: clamp((cuts - cut) / LIFTS_SAW, 0, 1),
+    free: cuts === BOARDS - 1 ? BOARDS : Math.floor(cuts),
+  };
 }
 
 // Boards that somebody has smoothed and put on the stack, and boards that have gone to the donkey.
@@ -66,6 +76,6 @@ export function donkeyAt(seconds) {
   const out = clamp((away - DONKEY.leaves) / (DONKEY.arrives - DONKEY.leaves), 0, 1);
   const home = clamp((away - DONKEY.unloaded) / (DONKEY.back - DONKEY.unloaded), 0, 1);
   const unloading = clamp((away - DONKEY.arrives) / (DONKEY.unloaded - DONKEY.arrives), 0, 1);
-  const loaded = clamp(Math.floor((away - TRIPS_START - TRIP_TAKES * 0.45) / TRIP_TAKES) + 1, 0, BOARDS);
+  const loaded = clamp(Math.floor((away - TRIPS_START - TRIP_TAKES * LOADED_BY) / TRIP_TAKES) + 1, 0, BOARDS);
   return { far: out - home, returns: home > 0, unloading, load: loaded - Math.floor(unloading * BOARDS) };
 }

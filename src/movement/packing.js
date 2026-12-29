@@ -1,35 +1,29 @@
-// The last work of the weavers: cloth is laid out, folded and tied, and somebody takes each bundle down to the boat as soon as it is ready.
+// The last work of the weavers: cloth is laid out, folded and tied, and each bundle is
+// handed to somebody who takes it down to the boat.
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
-import { riverZ } from "../map/geography.js";
-import { riverHalfWidth } from "../map/river-shape.js";
-import { at, bankOf, put, work } from "./bank-work.js";
+import { at, put, work } from "./bank-work.js";
+import { drawErrand, errand } from "./errands.js";
 import {
   BUNDLE_TAKES,
   BUNDLES,
   bundleAt,
-  bundlesOnBoard,
-  bundlesTaken,
-  bundlesTied,
   FOLD_TAKES,
   FOLDS,
+  HANDED_ON,
   LAID,
-  ON_BOARD,
   TIED,
   TIED_FROM,
-  TO_THE_BOAT,
 } from "./packing-times.js";
-import { waterTop } from "./river-people.js";
 import { walks } from "./stone-and-clay.js";
+import { carryToBoat } from "./to-the-boat.js";
 import { shareOf } from "./yard-months.js";
 
 const MAT = [0.3, 0.42];
-const STACK = [1.05, 0.3];
 const LONG = 1.12;
 const DEEP = 0.2;
 const LAYER = 0.018; // how thick one layer of cloth looks
 const BALE = [0.26, 0.145, 0.19];
-const BESIDE_THE_BOAT = 0.9; // along the bank
 
 const between = (from, to, share) => from + (to - from) * share;
 const smooth = (share) => share * share * (3 - 2 * share);
@@ -111,96 +105,84 @@ function drawFolding(place, from, into) {
   }
 }
 
-const TIES_AT = MAT[0] - LONG / 2 + LONG / 16;
-const BY_STACK = [STACK[0] - 0.36, STACK[1] + 0.12];
+const END = LONG / 2 + 0.12;
+const LEFT = [MAT[0] - END, MAT[1]];
+const RIGHT = [MAT[0] + END, MAT[1]];
+const TIES = [MAT[0] - LONG / 2 + LONG / 16, MAT[1] + 0.28];
+const GETS = [TIES[0] + 0.52, TIES[1] + 0.06];
+const LOWERS = LAID - 0.7;
 
-// `from` is where the cloth of this turn lies, and `after` where the next one does.
-export function foldCloth(place, number, beat, seconds, from, after) {
+const TO_THE_BOAT = {
+  thing: "linenBale",
+  count: BUNDLES,
+  every: BUNDLE_TAKES,
+  handed: HANDED_ON,
+  gives: TIES,
+  gets: GETS,
+  waits: [
+    [0.72, 0.98],
+    [1.02, 1.08],
+  ],
+  past: [1.14, 0.66],
+  along: 0.9,
+  slot: (n) => [-0.42 + (n % 4) * 0.28, 0.09 + Math.floor(n / 4) * 0.13],
+};
+
+// Once the cloth lies on the mat. The one on the left folds, ties and hands over. The other brings the far end across, and
+// both go on to the next length.
+const folds = (after) =>
+  errand(
+    LEFT,
+    [
+      { does: "mould", until: LAID, faces: [1, 0], loops: true },
+      { to: TIES, until: FOLDS[0] },
+      { does: "mould", until: TIED_FROM, faces: [0, -1], loops: true },
+      { does: "tie", until: TIED, faces: [0, -1] },
+      {
+        does: "stoop",
+        until: HANDED_ON - 0.5,
+        faces: [0, -1],
+        takes: { thing: "linenBale", from: [TIES[0], MAT[1], 0.032] },
+      },
+      { does: "handOver", until: HANDED_ON, faces: [GETS[0] - TIES[0], GETS[1] - TIES[1]] },
+      { does: "handOver", lasts: 0.5, puts: { thing: "linenBale" } },
+      after ? { to: [after[0] - END, after[1]] } : { to: LEFT },
+      { does: "watch", lasts: 99, faces: [1, 0], loops: true },
+    ],
+    LOWERS,
+  );
+const bringsOver = (after) =>
+  errand(
+    RIGHT,
+    [
+      { does: "mould", until: FOLDS[0], faces: [-1, 0], loops: true },
+      { to: [MAT[0], MAT[1] - 0.3], until: FOLDS[0] + FOLD_TAKES, load: "inHands" },
+      { does: "mould", until: FOLDS[1] + 0.4, faces: [0, 1], loops: true },
+      after ? { to: [after[0] + END, after[1]] } : { to: RIGHT },
+      { does: "watch", lasts: 99, faces: [-1, 0], loops: true },
+    ],
+    LOWERS,
+  );
+
+// `clothAt` says where each length of cloth lies on the grass.
+export function foldCloth(place, number, beat, seconds, clothAt, time) {
   const { bundle, into } = bundleAt(seconds);
   put("goodsMat", place, MAT[0] - 0.06, MAT[1] - 0.14, 0, [1.42, 1, 0.72], 0.014);
-  const end = LONG / 2 + 0.12;
-  const [left, right] = [
-    [MAT[0] - end, MAT[1]],
-    [MAT[0] + end, MAT[1]],
-  ];
+  carryToBoat(place, TO_THE_BOAT, seconds, number + 3, time);
   if (bundle >= BUNDLES) {
-    work(place, ...left, [1, -0.3], "sit", number, beat);
-    work(place, ...right, [-1, -0.3], "sit", number + 1, beat + 3);
+    work(place, ...LEFT, [1, -0.3], "sit", number, beat);
+    work(place, ...RIGHT, [-1, -0.3], "sit", number + 1, beat + 3);
     return;
   }
+  const from = clothAt(bundle);
   drawFolding(place, from, into);
-  const ties = [TIES_AT, MAT[1] + 0.28];
-  const lying = into < LAID ? shareOf(into, 0, LAID - 0.7) : 1;
-  const holds = { load: "inHands", facing: true };
-  // The one on the left folds, ties and puts away. The other brings the far end over to the first.
-  if (into < LAID - 0.7) {
-    walks(place, [from[0] - end, from[1]], left, lying, number, holds);
-    walks(place, [from[0] + end, from[1]], right, lying, number + 1, holds);
+  if (into < LOWERS) {
+    const holds = { load: "inHands" };
+    walks(place, [from[0] - END, from[1]], LEFT, into / LOWERS, number, holds);
+    walks(place, [from[0] + END, from[1]], RIGHT, into / LOWERS, number + 1, holds);
     return;
   }
-  if (into < LAID) {
-    work(place, ...left, [1, 0], "mould", number, beat);
-    work(place, ...right, [-1, 0], "mould", number + 1, beat);
-    return;
-  }
-  const comesOver = shareOf(into, FOLDS[0], FOLDS[0] + FOLD_TAKES);
-  const goesBack = shareOf(into, FOLDS[1] + 0.4, BUNDLE_TAKES);
-  if (goesBack > 0) {
-    walks(place, [MAT[0], MAT[1] - 0.3], [after[0] + end, after[1]], goesBack, number + 1);
-  } else if (comesOver > 0) {
-    walks(place, [right[0], right[1] - 0.06], [MAT[0], MAT[1] - 0.3], comesOver, number + 1, {
-      load: "inHands",
-    });
-  } else {
-    work(place, ...right, [-1, 0], "mould", number + 1, beat);
-  }
-  if (into < FOLDS[0]) {
-    walks(place, left, ties, shareOf(into, LAID, FOLDS[0]), number);
-  } else if (into < TIED_FROM) {
-    work(place, ...ties, [0, -1], "mould", number, beat);
-  } else if (into < TIED) {
-    work(place, ...ties, [0, -1], "tie", number, shareOf(into, TIED_FROM, TIED) * 100);
-  } else {
-    const share = shareOf(into, TIED, BUNDLE_TAKES);
-    if (share < 0.62) {
-      walks(place, ties, BY_STACK, share / 0.62, number, { holding: "linenBale", size: 1 });
-    } else {
-      walks(place, BY_STACK, [after[0] - end, after[1]], (share - 0.62) / 0.38, number);
-    }
-  }
-}
-
-// ---- Down to the boat ----
-
-// The bundles that wait, the ones on board, and the person in between. The same things all the way.
-export function loadTheBoat(place, thing, number, beat, seconds, time) {
-  const waiting = bundlesTied(seconds) - bundlesTaken(seconds);
-  for (let i = 0; i < waiting; i++) {
-    put(thing, place, STACK[0], STACK[1], i * 0.2, 1, 0.02 + i * 0.15);
-  }
-  const x = place.x + BESIDE_THE_BOAT;
-  const z = riverZ(x) + place.side * (riverHalfWidth(x) - 0.3);
-  const y = waterTop() + Math.sin(time * 1.3) * 0.012;
-  putThing("canoe", x, y, z, Math.PI / 2, [1.6, 1.3, 1.6]);
-  const aboard = bundlesOnBoard(seconds);
-  for (let i = 0; i < aboard; i++) {
-    putThing(thing, x - 0.42 + (i % 4) * 0.28, y + 0.09 + Math.floor(i / 4) * 0.13, z, Math.PI / 2, 0.85);
-  }
-  const bank = bankOf(place, BESIDE_THE_BOAT);
-  const edge = [bank[0] - place.x, place.side * (bank[1] - place.z)];
-  const from = [STACK[0] + 0.05, STACK[1] - 0.3];
-  const into = seconds % BUNDLE_TAKES;
-  const trip = Math.floor(seconds / BUNDLE_TAKES);
-  if (trip < 1 || trip > BUNDLES || seconds >= (BUNDLES + 1) * BUNDLE_TAKES) {
-    work(place, ...from, [-1, 0.2], "watch", number, beat);
-  } else if (into < 0.4) {
-    work(place, ...from, [0, 1], "lift", number, 30);
-  } else if (into < TO_THE_BOAT) {
-    walks(place, from, edge, shareOf(into, 0.4, TO_THE_BOAT), number, { load: thing });
-  } else if (into < ON_BOARD) {
-    work(place, ...edge, [0, -1], "handOver", number, beat, { still: true });
-    putThing(thing, bank[0], y + 0.42, bank[1] - place.side * 0.24, 0, 0.9);
-  } else {
-    walks(place, edge, from, shareOf(into, ON_BOARD, BUNDLE_TAKES - 0.3), number);
-  }
+  const after = bundle + 1 < BUNDLES ? clothAt(bundle + 1) : undefined;
+  drawErrand(place, folds(after), into, number, { clock: beat });
+  drawErrand(place, bringsOver(after), into, number + 1, { clock: beat });
 }

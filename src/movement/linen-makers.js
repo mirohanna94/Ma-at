@@ -2,12 +2,13 @@
 // it soaks and is beaten and spun, it's woven, and the cloth whitens in the sun, is folded and tied (packing.js), and goes down to a boat.
 import { clamp } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
-import { at, bankWork, put, work } from "./bank-work.js";
-import { foldCloth, loadTheBoat } from "./packing.js";
+import { bankWork, put, work } from "./bank-work.js";
+import { foldCloth } from "./packing.js";
 import { BUNDLE_TAKES, BUNDLES } from "./packing-times.js";
 import { workAt } from "./river-clock.js";
-import { drawCarrier, landShows, peopleShow } from "./river-people.js";
+import { landShows, peopleShow } from "./river-people.js";
 import { fallen } from "./strokes.js";
+import { drawSupply, supply } from "./supplies.js";
 
 const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
 const COLUMNS = 7;
@@ -16,14 +17,45 @@ const weavers = bankWork("looms", [-5.6, -6.6, -7.6, -8.6, -3.9, 8.2, 9.2, 10.2]
 
 const plantAt = (i) => [-1.2 + (i % COLUMNS) * 0.38, -0.55 + Math.floor(i / COLUMNS) * 0.4];
 
-function sheaves(place, count) {
-  for (let i = 0; i < count; i++) {
-    put("flaxSheaf", place, -1.15 + (i % 6) * 0.24, 1.05 + Math.floor(i / 6) * 0.24, i * 1.7);
-  }
-}
+// Each armful of flax is carried from the field to the heap, and in the next month from the heap to the pool.
+const SHEAVES = 8;
+const heapSpot = (n) => [-1.15 + (n % 4) * 0.26, 1.05 + Math.floor(n / 4) * 0.24, 0.02, { turn: n * 1.7 }];
+const LIFTED = -0.12; // a sheaf is held about its middle
+const ROW_OF = (n) => -0.55 + Math.floor(((n + 0.6) / SHEAVES) * (PLANTS / COLUMNS)) * 0.4;
+const gathers = supply({
+  ...{ thing: "flaxSheaf", count: SHEAVES, every: 7.3, starts: 1.5, lift: LIFTED, grows: true },
+  waits: [0.1, 1.05],
+  from: (n) => [-0.55 + (n % 3) * 0.2, ROW_OF(n), 0.02, { size: 0.05 }],
+  near: (n) => [-0.55 + (n % 3) * 0.2, ROW_OF(n) + 0.32],
+  to: heapSpot,
+  beside: (n) => [heapSpot(n)[0], heapSpot(n)[1] - 0.3],
+});
+const intoThePool = (n) => [-0.95 + (n % 4) * 0.17, -0.5 + Math.floor(n / 4) * 0.16];
+const soaks = supply({
+  ...{ thing: "flaxSheaf", count: SHEAVES, every: 6.8, starts: 1, lift: LIFTED },
+  waits: [-0.35, 0.95],
+  from: heapSpot,
+  near: (n) => [heapSpot(n)[0], heapSpot(n)[1] - 0.3],
+  to: (n) => [...intoThePool(n), -0.02, { size: 0.55, tilt: 1.3 }],
+  beside: (n) => [intoThePool(n)[0], 0.08],
+});
+
+// Cloth that is cut from the looms, and spread out on the grass a month later.
+const LENGTHS = 3;
+const FOLDED = [0.3, 0.05, 0.2];
+const clothPile = (n) => [1.22, -0.5, 0.02 + n * 0.05, { size: FOLDED }];
+const loomAt = (n) => [-0.95 + (n % 2) * 1.15, -0.45];
+const cuts = supply({
+  ...{ thing: "looseCloth", count: LENGTHS, every: 19, starts: 14, size: FOLDED, grows: true },
+  waits: [0.72, 0.1],
+  from: (n) => [...loomAt(n), 0.06, { size: [0.5, 0.01, 0.34] }],
+  near: (n) => [loomAt(n)[0] + 0.42, -0.2],
+  to: clothPile,
+  beside: () => [0.95, -0.35],
+});
 
 // Row by row, away from the river. It's pulled up by the roots, so nothing is left standing.
-function pullFlax(place, number, time, done) {
+function pullFlax(place, number, time, done, seconds) {
   const pulled = Math.floor(done * PLANTS);
   for (let i = 0; i < PLANTS; i++) {
     const [along, away] = plantAt(i);
@@ -33,7 +65,6 @@ function pullFlax(place, number, time, done) {
       put("flaxStanding", place, across, away, i * 1.9, down.size, 0.02, down.tilt);
     }
   }
-  sheaves(place, Math.floor(done * 12));
   const beat = time * 3 + number;
   const [, row] = plantAt(Math.min(PLANTS - 1, pulled));
   for (const [i, column] of [pulled % COLUMNS, (pulled + 3) % COLUMNS, (pulled + 5) % COLUMNS].entries()) {
@@ -41,12 +72,11 @@ function pullFlax(place, number, time, done) {
       of: "earth",
     });
   }
-  drawCarrier(at(place, 0.2, row - 0.2), at(place, -0.4, 1.35), number + 3, time, "sheaf");
+  drawSupply(place, gathers, seconds, number + 3, { clock: beat });
 }
 
-function soakAndSpin(place, number, time, done) {
+function soakAndSpin(place, number, time, _, seconds) {
   put("flaxPool", place, -0.7, -0.4);
-  sheaves(place, Math.ceil((1 - done) * 12));
   const beat = time * 3 + number;
   work(place, -1.4, -0.4, [1, 0], "wash", number, beat);
   work(place, 0.35, -0.3, [0, -1], "maul", number + 1, beat + 2, { of: "straw" });
@@ -64,10 +94,10 @@ function soakAndSpin(place, number, time, done) {
       beat + i,
     );
   }
-  drawCarrier(at(place, -0.6, 1.2), at(place, -0.65, 0.05), number + 5, time, "sheaf");
+  drawSupply(place, soaks, seconds, number + 5, { clock: beat });
 }
 
-function weave(place, number, time, done) {
+function weave(place, number, time, _, seconds) {
   const beat = time * 3 + number;
   for (let i = 0; i < 2; i++) {
     const along = -0.95 + i * 1.15;
@@ -76,31 +106,32 @@ function weave(place, number, time, done) {
     put("standingLoom", place, along + 0.1, 0.5);
     work(place, along + 0.1, 0.82, [0, -1], "drill", number + 2 + i, beat + i * 3);
   }
-  for (let i = 0; i < Math.floor(done * 5); i++) {
-    put("linenBale", place, 1.25, -0.5 + (i % 3) * 0.26);
-  }
-  drawCarrier(at(place, 1.2, 1), at(place, 1.15, 0.35), number + 4, time, "basket");
+  drawSupply(place, cuts, seconds, number + 4, { clock: beat });
 }
 
 const clothAt = (i) => [-0.75 + (i % 2) * 0.12, 0.95 - i * 0.32];
 
-// One length after another is taken off the grass, folded and tied, and goes on board.
-function whitenAndLoad(place, number, time, done, seconds) {
+const ON_THE_GRASS = BUNDLES - LENGTHS; // before the others are spread out
+const spreads = supply({
+  ...{ thing: "looseCloth", count: LENGTHS, every: BUNDLE_TAKES, starts: 1.5, size: FOLDED },
+  waits: [0.42, -0.42],
+  from: (n) => clothPile(LENGTHS - 1 - n),
+  near: () => [0.95, -0.35],
+  to: (n) => [...clothAt(n + ON_THE_GRASS), 0.02, { size: [1.15, 0.018, 0.24] }],
+  beside: (n) => [clothAt(n + ON_THE_GRASS)[0] + 0.2, clothAt(n + ON_THE_GRASS)[1] - 0.3],
+});
+
+// One length after another is taken off the grass, folded and tied, and goes on board. Fresh ones are spread out to whiten.
+function whitenAndLoad(place, number, time, _, seconds) {
   const beat = time * 3 + number;
-  const taken = seconds >= BUNDLES * BUNDLE_TAKES ? BUNDLES : Math.floor(seconds / BUNDLE_TAKES) + 1;
-  for (let i = taken; i < BUNDLES; i++) {
+  const taken = Math.floor(seconds / BUNDLE_TAKES) + 1;
+  for (let i = taken; i < ON_THE_GRASS; i++) {
     put("clothOnGrass", place, ...clothAt(i));
   }
-  foldCloth(
-    place,
-    number,
-    beat,
-    seconds,
-    clothAt(Math.min(BUNDLES, taken) - 1),
-    clothAt(Math.min(BUNDLES - 1, taken)),
-  );
-  loadTheBoat(place, "linenBale", number + 3, beat, seconds, time);
-  work(place, 1.35, 0.62, [-0.7, -1], "write", number + 2, beat);
+  const keeps = (n) => n + ON_THE_GRASS >= taken;
+  drawSupply(place, spreads, seconds, number + 6, { clock: beat, keeps });
+  foldCloth(place, number, beat, seconds, clothAt, time);
+  work(place, 1.42, 0.3, [-1, 0.3], "write", number + 2, beat);
 }
 
 const MONTHS_WORK = [pullFlax, soakAndSpin, weave, whitenAndLoad];
