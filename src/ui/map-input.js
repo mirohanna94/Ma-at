@@ -6,6 +6,7 @@ import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { COURT, PALACE_SPOT } from "../map/palace-spot.js";
 import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
 import { groundAt } from "../movement/picking.js";
+import { raid } from "../movement/raid-clock.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
@@ -13,6 +14,7 @@ import { WORKPLACES } from "../text/places.js";
 import { showBuildingInfo, showCityInfo, showOsirisInfo, showPlaceInfo, showRuinInfo } from "./map-info.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { walkThePalace } from "./palace.js";
+import { raidIsSteered, tapInRaid } from "./raid-view.js";
 import { busy } from "./session.js";
 
 export let drag = null;
@@ -61,7 +63,7 @@ function pointerDown(event, place) {
     return;
   }
   const choosing = !byId("placeb").hidden;
-  if (!(busy && !choosing)) {
+  if (!(busy && !choosing) || raid.city >= 0) {
     byId("mpop").hidden = true;
     pointers.set(event.pointerId, [event.clientX, event.clientY]);
     if (pointers.size > 1) {
@@ -80,6 +82,7 @@ function pointerDown(event, place) {
 
 function pointerMove(event) {
   if (turning && turning.id === event.pointerId) {
+    raidIsSteered();
     turnView(-(event.clientX - turning.x) * 0.0062, (event.clientY - turning.y) * 0.0045);
     turning.x = event.clientX;
     turning.y = event.clientY;
@@ -98,6 +101,7 @@ function pointerMove(event) {
     const angle = Math.atan2(second[1] - first[1], second[0] - first[0]);
     const midX = (first[1] + second[1]) / 2;
     if (pinchGap) {
+      raidIsSteered();
       zoomView(pinchGap / distance);
     }
     if (pinchGap && pinchTurn) {
@@ -121,6 +125,7 @@ function pointerMove(event) {
     drag.pan = 1;
   }
   if (drag.pan) {
+    raidIsSteered();
     panView(dx, dy);
   }
 }
@@ -136,7 +141,11 @@ function pointerUp(event) {
   }
   pinchGap = 0;
   if (drag) {
-    if (!drag.pan && !drag.city && event.type === "pointerup" && !busy) {
+    if (raid.city >= 0) {
+      if (!drag.pan && event.type === "pointerup") {
+        tapInRaid(event.clientX, event.clientY);
+      }
+    } else if (!drag.pan && !drag.city && event.type === "pointerup" && !busy) {
       const ground = groundAt(event.clientX, event.clientY);
       const placeIndex =
         ground && !drag.k
@@ -235,6 +244,7 @@ export function setUpMapInput() {
     "wheel",
     (event) => {
       event.preventDefault();
+      raidIsSteered();
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey) {
         panView(-(event.deltaX || event.deltaY), 0);
       } else {

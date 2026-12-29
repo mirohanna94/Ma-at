@@ -14,7 +14,10 @@ cleanly cut, and the game shouldn't say "hack".
   are seen many times, there should be various battles and deaths, especially for different armies.
 - Monuments should fade into their next look as the season changes, and not cut to it.
 
-The third raid and the fading wait for a verdict. The numbers, the words and the scenes are Claude's.
+- The third raid is better. They should fight one against one, with more space, spread all over the city, on rooftops and in
+  streets, and the player should be able to zoom in.
+
+The fights of one against one and the fading wait for a verdict. The numbers, the words and the scenes are Claude's.
 
 ## How it works
 
@@ -25,7 +28,7 @@ The third raid and the fading wait for a verdict. The numbers, the words and the
 - The overseer of works comes when something starts to crumble, at most once in five seasons.
 - A contented city looks after its own statues. The golden gods don't wear, because priests tend them every day.
 - What wears or is mended fades from one look into the next for about three seconds, as the barge goes by.
-- When a city is lost, the view goes there and you see it happen, for 25 seconds. A tap ends it. The enemy runs in from
+- When a city is lost, the view goes there and you see it happen, for 28 seconds. "Go on" ends it. The enemy runs in from
   outside and fights the guard, and only when the last of the guard is down does anything burn or break. A few words over the
   map say who is who. The city's name, the news and the enemy's tents wait until it's over. The enemy breaks whatever the
   pharaoh built nearby too. Once the city is free it is built up again over five seasons.
@@ -55,6 +58,19 @@ another one.
   shields and run.
 
 ![Men of Kush at Thebes, men of the coast at Bubastis, Libyans at Memphis](three-armies.jpg)
+
+### One against one
+
+![Fights on the roofs and before the walls](one-against-one.jpg)
+
+- The lines meet, and then every pair drives apart to ground of its own. Meanwhile others climb the wall and run from roof to
+  roof, to the guards who wait on the houses, on the gate and in the streets. `rooftops.js` reads off the shape of each city
+  where two men have room, so every city has its own places, and other ones each time.
+- Every blow has an answer that fits it: a thrust is knocked aside with the shield, an axe is caught over the head, a swing
+  goes over someone who ducks. Now and then they grab hold of each other. Whoever wins goes to look for the next man.
+- Men are knocked off the wall and the roofs, and fall in front of the city.
+- The view goes to one fight on the roofs and one on the ground by itself. Tap a fight, pinch, scroll or drag, and it stays
+  where you put it. "Next fight" goes to another pair, and "See it all" lets the view follow by itself again.
 
 There is no blood. What the enemies wear and carry follows Egyptian pictures; how they fight is made up from that.
 

@@ -55,7 +55,7 @@ for (const { costume } of Object.values(ARMIES)) {
 }
 
 export const GUARD = {
-  blows: ["stab", "stab", "ram"],
+  blows: ["stab", "ram", "stab", "sweep"],
   deaths: ["folds", "staggers", "topples", "thrown", "spins"],
 };
 

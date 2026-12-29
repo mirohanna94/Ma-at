@@ -11,6 +11,7 @@ import {
   riverLens,
   viewFromFlight,
 } from "./court-flight.js";
+import { raid } from "./raid-clock.js";
 import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
 import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, viewMinX, VIEW_WEST } from "../map/geography.js";
 
@@ -29,6 +30,9 @@ export const viewGoal = {
 export let screenWidth = 1;
 export let screenHeight = 1;
 let viewBeforeFar = null;
+const CLOSEST = 13;
+const CLOSEST_IN_RAID = 4.2; // one pair of fighters fills the screen
+const FARTHEST_IN_RAID = 34;
 
 function resizeScene() {
   screenWidth = innerWidth;
@@ -93,7 +97,11 @@ export function zoomView(factor) {
   }
   const startZoom = viewGoal.d;
   const limit = farthestZoom();
-  viewGoal.d = clamp(viewGoal.d * factor, 13, limit);
+  viewGoal.d = clamp(
+    viewGoal.d * factor,
+    raid.city < 0 ? CLOSEST : CLOSEST_IN_RAID,
+    raid.city < 0 ? limit : FARTHEST_IN_RAID,
+  );
   const amount = clamp((viewGoal.d - farZoomStart()) / (limit - farZoomStart()), 0, 1);
   if (viewGoal.d > startZoom && amount > 0) {
     if (!viewBeforeFar) {
