@@ -639,6 +639,116 @@ export const PAGES = [
     ],
   },
   {
+    id: "three-witnesses",
+    part: "people",
+    t: "Three people who’ll swear",
+    opens: /the old rule is that he must bring three/i,
+    real: "A papyrus from Elephantine, written about 2300 BC, has a case like this one. A man said that a dead official had left him his property to look after, and the son said that his father had never written it. The court wanted three good witnesses who’d swear to the paper. If he couldn’t bring them, the property would go to the son.",
+    guess: "We don’t know who won, because the papyrus only says what the court would do.",
+    made: "The people, the reasons they had, and the third witness who wouldn’t speak.",
+    from: [
+      {
+        t: "Nigel Strudwick, “Texts from the Pyramid Age”, no. 103",
+        u: "https://www.sbl-site.org/wp-content/uploads/2024/11/StrudwickPyramid.pdf",
+      },
+    ],
+  },
+  {
+    id: "changed-registers",
+    part: "land",
+    t: "The name that went missing from the book",
+    opens: /put my son’s name in the land book/i,
+    real: "A scribe named Mose, who lived under Ramesses II, had his law case carved in his tomb. His family had fought over the same land for generations. When the official registers were brought out, they’d been changed, and his family’s name was missing. He called neighbours to swear that his family had farmed the land and paid its tax.",
+    guess: "The end is damaged, but he had it carved in his tomb, so he probably won.",
+    made: "The other man’s story, the bread oven full of receipts, and the reading of the book in every village.",
+    from: [{ t: "Wikipedia, “Mose (scribe)”", u: "https://en.wikipedia.org/wiki/Mose_(scribe)" }],
+  },
+  {
+    id: "bowls-and-cloth",
+    part: "people",
+    t: "The trial over some bronze bowls",
+    opens: /two bronze bowls and a good shawl/i,
+    real: "It’s in a papyrus that’s now in Cairo, from about 1280 BC. Iry-nefret had bought a girl from a merchant, and paid in cloth and bronze. A man said that some of it belonged to another woman, named Bakmut. She swore that it didn’t, and said that she’d take a hundred blows if she was lying. Then six witnesses were called, three men and three women. The end of the papyrus is lost.",
+    made: "How it ended, and everything that the girl says. Nobody wrote down what she said.",
+    from: [
+      {
+        t: "University of Chicago, “Women in the ancient Near East”",
+        u: "https://fathom.lib.uchicago.edu/1/777777190170/",
+      },
+    ],
+  },
+  {
+    id: "neferabu",
+    part: "gods",
+    t: "He made me see darkness by day",
+    opens: /swore by Ptah that our mother’s house/i,
+    real: "Neferabu, who worked on the royal tombs about 1250 BC, set up a stone that’s now in London. It says that he’d sworn falsely by Ptah, and that the god had made him see darkness by day. He warns everybody, great and small, to beware of Ptah.",
+    guess:
+      "He may really have gone blind, or it may have been a way of saying that he felt cut off from the god.",
+    made: "The brother, the house and the granddaughter.",
+    from: [
+      {
+        t: "British Museum, stela of Neferabu",
+        u: "https://www.britishmuseum.org/collection/object/Y_EA589",
+      },
+    ],
+  },
+  {
+    id: "drowned-out",
+    part: "people",
+    t: "The man who was drowned out by singers",
+    opens: /each time he steps forward and opens his mouth, the singers start/i,
+    real: "It’s from a story about a pharaoh named Neferkare, and only broken pieces of it are left. A man from Memphis comes to court to complain, and the singers and musicians drown him out every time, until he goes away in tears. One of the pieces is a papyrus that’s now in the Louvre, and it was written after this game begins.",
+    guess:
+      "The story goes on to a secret that the pharaoh was keeping, so the man may have been silenced because he knew it.",
+    made: "What he’d come to say. In our game it’s different each time.",
+    from: [
+      {
+        t: "The Louvre, the papyrus with the story on it (Papyrus Chassinat 1)",
+        u: "https://collections.louvre.fr/en/ark:/53355/cl010001173",
+      },
+    ],
+  },
+  {
+    id: "loose-stone",
+    part: "people",
+    t: "The stone that turned",
+    opens: /the seal on the door’s whole/i,
+    real: "Herodotus was told this story in Egypt about 440 BC. A builder left one loose stone in the wall of a pharaoh’s treasury, and told his two sons about it as he was dying. They robbed it at night, and the seals stayed whole. When one was caught in a trap, the other took his head away so that nobody would know him. In the end the pharaoh pardoned the clever one, and gave him his daughter.",
+    guess: "It’s a folk tale. Nobody has found a treasury like that.",
+    made: "The unpaid wages, the widow, and the guard with a warm thread.",
+    from: [{ t: "Herodotus, “Histories”, book 2, chapter 121", u: "https://lexundria.com/hdt/2.121/mcly" }],
+  },
+  {
+    id: "two-brothers",
+    part: "people",
+    t: "The tale of two brothers",
+    opens: /there wasn’t a lamp lit/i,
+    real: "It’s from a story that was copied out about 1200 BC. A young man lives with his older brother, who has brought him up. The brother’s wife asks him to lie with her, and he refuses. She’s afraid that he’ll tell, so she puts out the lamp and tells her husband that he attacked her. The husband sharpens his spear and waits for him behind the stable door. The cows warn the young man, and he runs.",
+    made: "That she may be telling the truth. In the old story she’s lying, and in our game it’s different each time.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "broken-jars",
+    part: "people",
+    t: "A book written on broken jars",
+    opens: /is his oldest friend, and told him everything/i,
+    real: "It’s a story from about 100 BC, a thousand years after this game begins. A priest named Ankhsheshonq was told of a plot by his old friend, the pharaoh’s doctor. He argued against it, but he didn’t report it, and a servant had heard them. The friend was put to death and he went to prison. He was allowed a pen there but no papyrus, so he wrote his advice to his son on broken wine jars.",
+    guess: "The pharaoh in the story isn’t one that we can name for certain.",
+    made: "The letter with the red mark, the goat, and the advice about not saying “tomorrow”. That one’s ours.",
+    from: [
+      {
+        t: "The Instruction of Ankhsheshonq in English",
+        u: "https://www.attalus.org/egypt/ankhsheshonq.html",
+      },
+    ],
+  },
+  {
     id: "weighing",
     part: "gods",
     t: "The weighing of the heart",
@@ -831,6 +941,28 @@ export const PAGES = [
     from: [wiki("Battle_of_Kadesh", "Battle of Kadesh")],
   },
   {
+    id: "smiting",
+    part: "people",
+    t: "Why is the pharaoh holding him by the hair?",
+    opens: /victory stela/,
+    wall: "smiting-kush-fresh",
+    real: "The picture is one of the oldest in Egypt. Narmer holds a man by the hair and lifts a mace on a palette made about 3100 BC, 2,000 years before this game, and Roman emperors were still being carved in the same pose more than 1,000 years after it. By then nobody had fought with a mace for a very long time. It didn’t have to show something that had happened. It said that the pharaoh wins, because that was what a pharaoh was for. The pictures on your stelae were copied in the 1820s from two temples of Ramesses II in Nubia.",
+    guess: "It’s often hard to say whether one of these scenes was carved after a real battle.",
+    made: "The carver, the trader, the mother and everybody else who talks about your stela are ours. For Libya, we put together the pharaoh from one side of a doorway and the prisoner from the other side. We left out the writing, because it names Ramesses. So is the commander’s name on it. We’ve found no victory stone that gives a commander the credit.",
+    from: [
+      {
+        t: "Alice Stevenson, Mace, UCLA Encyclopedia of Egyptology",
+        u: "https://journalpub.escholarship.org/nelc_uee/article/3967/galley/2543/download",
+      },
+      {
+        t: "Reed College, a stock scene that was used for three thousand years",
+        u: "https://www.reed.edu/reed-magazine/articles/2017/object-of-study-landvatter.html",
+      },
+      wiki("Narmer_Palette", "Narmer Palette"),
+      wiki("Temple_of_Beit_el-Wali", "Temple of Beit el-Wali"),
+    ],
+  },
+  {
     id: "nubia",
     part: "land",
     t: "Nubia, and the King’s Son of Kush",
@@ -877,6 +1009,84 @@ export const PAGES = [
       wiki("Rib-Hadda"),
       { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
       wiki("Baalat_Gebal", "Baalat Gebal"),
+    ],
+  },
+  {
+    id: "quarry-shirts",
+    part: "people",
+    t: "Six days for a new shirt",
+    opens: /in the street outside the leader’s house/i,
+    real: "An officer who was in charge of quarry workers wrote to the vizier about 2300 BC. His men had been called to the capital so that they could be given clothes, and it was going to take six days. He said that it only needed one, and that it was getting in the way of his work. The letter was found torn in two.",
+    guess: "It’s been suggested that the vizier tore it up himself.",
+    made: "Where the clothes had gone, and everybody in the scene except for the angry officer.",
+    from: [
+      {
+        t: "Nigel Strudwick, “Texts from the Pyramid Age”, no. 94",
+        u: "https://www.sbl-site.org/wp-content/uploads/2024/11/StrudwickPyramid.pdf",
+      },
+    ],
+  },
+  {
+    id: "days-off",
+    part: "people",
+    t: "The list of days off",
+    opens: /the reason beside each name/i,
+    real: "A big piece of limestone from about 1250 BC lists forty workmen and the days when they stayed away, with the reasons. Most of them were ill. Two had trouble with their eyes, and one had been stung by a scorpion. Others had a burial or a feast to see to. One was away because he was carrying stones for the scribe.",
+    made: "The eleven men with the same excuse, and what was behind it.",
+    from: [
+      {
+        t: "University of Hamburg, an ancient Egyptian attendance list",
+        u: "https://www.csmc.uni-hamburg.de/publications/aom/mom/54-en.html",
+      },
+    ],
+  },
+  {
+    id: "two-funerals",
+    part: "gods",
+    t: "The rich man and the man in the mat",
+    opens: /the other man’s wrapped in a mat/i,
+    real: "In a story written down about AD 50, a prince named Setne sees a rich man carried out to his grave with loud crying, and then a poor man wrapped in a mat with nobody behind him. He says how much better off the rich man will be. His son takes him to see the next world. The poor man is there in the rich man’s fine linen, because he’d done more good than evil.",
+    made: "The meeting at the ferry, the old woman, and who the two men were. The story was written about eleven hundred years after your time.",
+    from: [
+      { t: "The story of Setne and Si-Osire in English", u: "https://www.attalus.org/egypt/khamuas.html" },
+    ],
+  },
+  {
+    id: "ibis-jars",
+    part: "gods",
+    t: "One god in one jar",
+    opens: /one of the god’s own birds inside/i,
+    real: "People gave the god Thoth wrapped ibises, his own birds, and there were huge numbers of them in underground galleries. In 172 BC a temple scribe named Hor wrote that the work had been done dishonestly for years. Six men were locked up, and there was a new rule: one god in one jar.",
+    guess: "The papers don’t say just what the men had done.",
+    made: "The jar full of reeds, and the woman who opened it. All of this is much later than your time.",
+    from: [{ t: "The archive of Hor in English", u: "https://www.attalus.org/egypt/ibis_cult.html" }],
+  },
+  {
+    id: "village-club",
+    part: "people",
+    t: "The rules of a club",
+    opens: /nobody may eat with a man who’s been put out/i,
+    real: "A club at Thebes wrote down its rules between 109 and 106 BC. There were fines for insults, and for drinking more than your share of the wine. When a member died, the others helped with the burial. Nobody could eat or drink with somebody who’d been put out, or go to his burial, until he came back to the club.",
+    made: "The joke, the boat and the beer money. The rules are about a thousand years later than your time.",
+    from: [
+      {
+        t: "The rules of the club in English",
+        u: "https://www.attalus.org/egypt/religious_association_documents.html",
+      },
+    ],
+  },
+  {
+    id: "heart-to-memphis",
+    part: "people",
+    t: "His heart has gone to Memphis",
+    opens: /his heart had gone off to Memphis without him/i,
+    real: "It’s from a letter in a schoolbook, copied about 1200 BC. The writer says that his heart has slipped away and is sailing to a place that it knows. He sits and waits for news from Memphis, and he can’t do any of his work. At the end he asks the god Ptah to come and take him there.",
+    made: "The grain, the woman with the onions, and the letter that somebody else opened.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
     ],
   },
 ];

@@ -1,6 +1,6 @@
 # Sixty more events from ancient writings
 
-**Status:** proposed. None of the 60 has been reviewed yet. Four are written in full, in `src/text/from-writings.js`.
+**Status:** proposed. None of the 60 has been reviewed yet. 18 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
 
 These are numbers 64 to 123, and none repeats the first 63 or a scene that’s already in the game: 16 for sailing, 20 for time in cities, and 24 for court and its trials. Each one begins from something really written in or about ancient Egypt. **Written** says what the document tells. **In the game** and **Months later** are made up. For 46 of them we checked the passage in a translation. For the other 14 we only had a description of the document, and the source line says so. The same data is in `events.json`.
 
@@ -226,7 +226,7 @@ During a stay in a city.
 
 ### 85. Everybody’s reason
 
-**Written:** Somebody kept a list of the workmen who stayed away, day by day, with the reason for each beside the name.
+_Written in full._ **Written:** Somebody kept a list of the workmen who stayed away, day by day, with the reason for each beside the name.
 
 **In the game:** The leader of the work wants half of the men punished, and shows you the list. The same excuse is there eleven times in one week. If you ask around, it’s true, and it’s the first sign of a sickness.
 
@@ -256,7 +256,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 88. His heart has gone to Memphis
 
-**Written:** A scribe in the wrong town wrote that his heart had slipped away without him and sailed to Memphis, and that he sat waiting for news of it and couldn’t do his work.
+_Written in full._ **Written:** A scribe in the wrong town wrote that his heart had slipped away without him and sailed to Memphis, and that he sat waiting for news of it and couldn’t do his work.
 
 **In the game:** A very good official can’t work, sleep or follow a sentence. He’s homesick. The city needs him. The person he misses may not be missing him.
 
@@ -286,7 +286,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 91. Two funerals in one morning
 
-**Written:** A prince saw a rich man carried out with great crying, and a poor man wrapped in a mat with nobody behind him. His son told him that he’d rather have the poor man’s place in the next world.
+_Written in full._ **Written:** A prince saw a rich man carried out with great crying, and a poor man wrapped in a mat with nobody behind him. His son told him that he’d rather have the poor man’s place in the next world.
 
 **In the game:** Two funerals reach the ferry together. You can walk behind one. The rich man’s family is watching, and the poor man may have been the better of the two, or a thief.
 
@@ -296,7 +296,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 92. The empty jars
 
-**Written:** The keepers of the sacred ibises had been cheating for years. Somebody complained, and six men were locked up.
+_Written in full._ **Written:** The keepers of the sacred ibises had been cheating for years. Somebody complained, and six men were locked up.
 
 **In the game:** Pilgrims pay for a wrapped bird to give to the god. One woman has opened hers, and there’s nothing in it but reeds and a feather. The priest says that the god counts the prayer and not the bird.
 
@@ -306,7 +306,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 93. The club that fined its own
 
-**Written:** A village club wrote down its rules: fines for insulting each other, days for drinking together, help when somebody died, and nobody to eat with a man who’d been put out.
+_Written in full._ **Written:** A village club wrote down its rules: fines for insulting each other, days for drinking together, help when somebody died, and nobody to eat with a man who’d been put out.
 
 **In the game:** A man asks you to make his club take him back. Nobody has spoken to him for a year. He says that it was over a joke. They say, all together, that it wasn’t.
 
@@ -366,7 +366,7 @@ _Written in full._ **Written:** Priests near Elephantine had a stone carved whic
 
 ### 99. Six days for a new shirt
 
-**Written:** An officer in charge of quarry workers complained to the vizier. His men had been called to the capital to be given clothes, and had been kept waiting six days for something that takes one. The letter was found torn in two.
+_Written in full._ **Written:** An officer in charge of quarry workers complained to the vizier. His men had been called to the capital to be given clothes, and had been kept waiting six days for something that takes one. The letter was found torn in two.
 
 **In the game:** Two hundred men are sitting outside the leader’s house, waiting for the clothes that you promised them. The linen is there, or it was sold, or nobody dares to begin before the leader has made his speech. Their officer has written to you, very rudely, and he’s right.
 
@@ -410,17 +410,17 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 103. Two books that don’t agree
 
-**Written:** Mose’s family fought over the same land for generations. His mother’s name had vanished from the registers, and he won by bringing neighbours who remembered that his family had farmed it and paid the tax.
+_Written in full._ **Written:** Mose’s family fought over the same land for generations. His mother’s name had vanished from the registers, and he won by bringing neighbours who remembered that his family had farmed it and paid the tax.
 
 **In the game:** The palace’s book says that a family never owned its land. The village says that everybody knows they did. Somebody changed the book, and it was your clerk, or your father’s, or the family itself.
 
 **Months later:** The page that was taken out has been found in use as a wrapping.
 
-**Source:** [The case of Mose](<https://en.wikipedia.org/wiki/Mose_(scribe)>), about 1260 BC. Carved in his tomb at Saqqara. Passage: the account in the tomb. Wikipedia summary. Page or article that describes it.
+**Source:** [The case of Mose](https://en.wikipedia.org/wiki/Mose_(scribe)), about 1260 BC. Carved in his tomb at Saqqara. Passage: the account in the tomb. Wikipedia summary. Page or article that describes it.
 
 ### 104. Three who’ll swear
 
-**Written:** A man said that a dead official had left him his property to look after. The son said that his father never wrote it. The court wanted three witnesses who would swear to it, and without them he’d lose.
+_Written in full._ **Written:** A man said that a dead official had left him his property to look after. The son said that his father never wrote it. The court wanted three witnesses who would swear to it, and without them he’d lose.
 
 **In the game:** He has two witnesses. The third could swear, and hesitates, and won’t say why in front of the others. You can let two be enough, wait for him, or ask him alone.
 
@@ -490,7 +490,7 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 111. My brother’s wife
 
-**Written:** In a tale, a wife tried to win her husband’s younger brother. He refused. She told her husband that he had attacked her, and he waited behind the stable door with a spear.
+_Written in full._ **Written:** In a tale, a wife tried to win her husband’s younger brother. He refused. She told her husband that he had attacked her, and he waited behind the stable door with a spear.
 
 **In the game:** Two brothers who shared one house stand as far apart as the hall allows. She says one thing and he says another. Either may be true, and the older brother has already sharpened something.
 
@@ -520,7 +520,7 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 114. The stone that turns
 
-**Written:** A builder left one loose stone in the wall of a pharaoh’s treasury and told his two sons. The gold went down and the seals stayed whole. One was caught in a trap. The other was so clever that the pharaoh gave him his daughter.
+_Written in full._ **Written:** A builder left one loose stone in the wall of a pharaoh’s treasury and told his two sons. The gold went down and the seals stayed whole. One was caught in a trap. The other was so clever that the pharaoh gave him his daughter.
 
 **In the game:** Gold is missing, and every seal is whole. The builder is dead, and his sons are both in court, to help. You can set a trap, look at the wall, or ask their mother.
 
@@ -560,7 +560,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 118. Whose silver bought her?
 
-**Written:** Iry-nefret bought a servant girl from a merchant and paid in cloth and bronze. A soldier said that some of it belonged to another woman, Bakmut. She swore, and six witnesses came. The end of the papyrus is lost.
+_Written in full._ **Written:** Iry-nefret bought a servant girl from a merchant and paid in cloth and bronze. A soldier said that some of it belonged to another woman, Bakmut. She swore, and six witnesses came. The end of the papyrus is lost.
 
 **In the game:** She says that every piece was hers. Six people have been called, and each knows about one bowl. The girl who was bought was there, too, and nobody has thought of asking her.
 
@@ -570,7 +570,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 119. He swore, and went dark
 
-**Written:** Neferabu had a stone set up to say that he’d sworn falsely by Ptah, and that the god had made him see darkness by day. He told everybody to beware of it.
+_Written in full._ **Written:** Neferabu had a stone set up to say that he’d sworn falsely by Ptah, and that the god had made him see darkness by day. He told everybody to beware of it.
 
 **In the game:** A man who won his case last year has asked for it to be opened again, against himself. He has lost his sight. The doctor says that it would have come anyway.
 
@@ -580,7 +580,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 120. The singers were told to start
 
-**Written:** In a story, a man from Memphis came to complain, and every time that he opened his mouth, the singers and players drowned him out. He went away weeping. The story hints that his complaint was about the pharaoh’s own secret.
+_Written in full._ **Written:** In a story, a man from Memphis came to complain, and every time that he opened his mouth, the singers and players drowned him out. He went away weeping. The story hints that his complaint was about the pharaoh’s own secret.
 
 **In the game:** You notice that the musicians always begin when one particular man steps forward. Somebody pays them. It’s about the vizier, or your wife’s brother, or you.
 
@@ -590,7 +590,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 121. He heard, and said nothing
 
-**Written:** Ankhsheshonq’s old friend told him of a plot. He argued against it, but he didn’t report it, and a servant had been listening. He went to prison, and wrote a book of advice to his son on broken jars.
+_Written in full._ **Written:** Ankhsheshonq’s old friend told him of a plot. He argued against it, but he didn’t report it, and a servant had been listening. He went to prison, and wrote a book of advice to his son on broken jars.
 
 **In the game:** The plotters are caught. One man at court had known for a month. He says that he was trying to talk his friend out of it. That’s true, or it’s what he’d say.
 

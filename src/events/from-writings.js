@@ -1,13 +1,19 @@
 // Plays the stories in src/text/from-writings.js. What really happened is rolled at the start and never shown. The
 // pharaoh can ask, and then decides, and hears by chance months later what came of it. Each story comes once in a game.
 import { doDeed } from "../rules/feelings.js";
+import { stranger } from "../matters/tools.js";
 import { comeBackLater, guestPerson, newGuest, onLater } from "../rules/later.js";
-import { pick, random } from "../rules/random.js";
+import { pick, random, rollTraits } from "../rules/random.js";
+import { lineFor } from "../rules/sliders.js";
 import { state } from "../rules/state.js";
 import { godOf } from "../rules/temples.js";
 import { CITIES } from "../text/cities.js";
 import { keepFace } from "./hear-later.js";
-import { STORIES } from "../text/from-writings.js";
+import { CITY_STORIES } from "../text/city-stories-from-writings.js";
+import { STORIES as FIRST } from "../text/from-writings.js";
+import { TRIAL_STORIES } from "../text/trials-from-writings.js";
+
+export const STORIES = { ...FIRST, ...TRIAL_STORIES, ...CITY_STORIES };
 
 const MONTHS_UNTIL_HEARD = [3, 7];
 const ON_THE_RIVER = 0.35; // how often a trip home has a story in it
@@ -15,11 +21,11 @@ const IN_THE_CITY = 0.5; // how often a stay has one
 
 export const canTell = (id) => !state.written?.includes(id);
 
-// Words, or a mood, or who speaks: the one for this truth, and then for how brave the speaker is.
-function choose(words, { truth, bold }) {
+// Words, or a mood, or who speaks: the one for this truth, and then the one that suits the speaker's character.
+function choose(words, { truth }, speaker) {
   let chosen = words;
   while (chosen && typeof chosen === "object") {
-    chosen = chosen[truth] ?? chosen[bold ? "brave" : "timid"] ?? chosen.other;
+    chosen = chosen.any ? lineFor(speaker, chosen) : (chosen[truth] ?? chosen.other);
   }
   return chosen;
 }
@@ -27,8 +33,11 @@ function choose(words, { truth, bold }) {
 const place = (text, city) =>
   city === undefined ? text : text.replaceAll("{city}", CITIES[city].n).replaceAll("{god}", godOf(city).g);
 
-const named = (text, { city, people }) =>
-  place(text, city).replace(/\{([abc])\}/g, (whole, who) => guestPerson(people[who])?.n ?? whole);
+const named = (text, { city, people, names }) =>
+  place(text, city).replace(
+    /\{([abc]|other)\}/g,
+    (whole, who) => guestPerson(people[who])?.n ?? names?.[who] ?? "Khay", // his name in games from before `names`
+  );
 
 const costOf = (cost) =>
   Object.keys(cost)
@@ -46,21 +55,26 @@ const pay = (cost = {}) => Object.keys(cost).forEach((goods) => (state[goods] -=
 
 const line = (part, story, opts) => {
   const who = choose(part.who, story);
+  const speaker = guestPerson(story.people[who]);
   return {
     who: story.people[who] || who,
-    mood: choose(part.mood, story) || "calm",
-    text: named(choose(part.text, story), story),
+    mood: choose(part.mood, story, speaker) || "calm",
+    text: named(choose(part.text, story, speaker), story),
     ...(opts ? { opts } : {}),
   };
 };
 
 export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
   (state.written ??= []).push(id);
-  const { cast, asks, decide, leave, ...opening } = STORIES[id];
-  const story = { id, truth, bold: pick([0, 1]), city, people: {} };
+  const { cast, asks, decide, leave, named: talkedAbout = {}, ...opening } = STORIES[id];
+  const story = { id, truth, city, people: {}, names: {} };
+  for (const who in talkedAbout) {
+    story.names[who] = stranger("", talkedAbout[who]).n;
+  }
   for (const who in cast) {
     const [role, more] = cast[who];
     story.people[who] = newGuest(place(role, city), more);
+    guestPerson(story.people[who]).tr = rollTraits();
   }
 
   // Asking never ends it. What can be decided is always there, under what is left to ask.
@@ -125,15 +139,27 @@ export function storyOnTheRiver() {
   return canTell("fish") && random() < ON_THE_RIVER ? tell("fish") : null;
 }
 
+// The ones that could happen in this city and haven't yet.
+export const untoldIn = (city) =>
+  ["stone", ...Object.keys(CITY_STORIES)].filter((id) => {
+    const { cities, notIn } = STORIES[id];
+    return canTell(id) && (!cities || cities.includes(city)) && !notIn?.includes(city);
+  });
+
 export function storyInTheCity(city) {
-  return canTell("stone") && random() < IN_THE_CITY ? tell("stone", { city }) : null;
+  const untold = untoldIn(city);
+  return untold.length && random() < IN_THE_CITY ? tell(pick(untold), { city }) : null;
 }
 
-// The two trials join the other things that come up at court.
-export const TRIALS = ["judges", "pawned"].map((id) => ({
-  id,
-  w: 2,
-  max: 1,
-  ok: () => state.year > 1 && canTell(id),
-  run: () => tell(id),
-}));
+// A trial nobody has heard yet joins the other things that come up at court.
+const TRIAL_IDS = ["judges", "pawned", ...Object.keys(TRIAL_STORIES)];
+export const untoldTrials = () => TRIAL_IDS.filter(canTell);
+export const TRIALS = [
+  {
+    id: "trial",
+    w: 4,
+    max: TRIAL_IDS.length,
+    ok: () => state.year > 1 && untoldTrials().length > 0,
+    run: () => tell(pick(untoldTrials())),
+  },
+];

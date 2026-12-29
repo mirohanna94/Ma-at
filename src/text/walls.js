@@ -22,6 +22,14 @@ const BUILDING_WALLS = {
   quay: "fishermen",
 };
 
+// The pharaoh holding an enemy by the hair, for a victory stela. Kush, Libya and Canaan each have their own.
+const SMITING_WALLS = {
+  kush: "smiting-kush-fresh",
+  libya: "smiting-libya-fresh",
+  coast: "smiting-coast-fresh",
+};
+export const smitingWall = (foe) => SMITING_WALLS[foe];
+
 // Walls that belong to one scene each.
 const SCENE_WALLS = ["masons-fresh", "heart-old", "vineyard-fresh", "senet-fresh", "abydos-fresh"];
 
@@ -62,6 +70,7 @@ export function everyWall() {
     ...new Set([
       ...Object.values(TEMPLE_WALLS),
       ...SCENE_WALLS,
+      ...Object.values(SMITING_WALLS),
       ...[...AGES, "hacked", "over-fresh", "over-worn2"].flatMap((look) =>
         firsts.map((first) => first + "-" + look),
       ),

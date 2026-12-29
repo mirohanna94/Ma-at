@@ -1230,7 +1230,7 @@
    "sources": [
     "westcar"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "The fish that fell in the water",
    "when": "On the river. Short, and can always be skipped."
   },
@@ -1524,7 +1524,7 @@
    "sources": [
     "absence-register"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "Everybody’s reason",
    "when": "During a stay in a city."
   },
@@ -1538,7 +1538,7 @@
    "sources": [
     "famine-stela"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "The stone that agrees with them",
    "when": "During a stay in a city."
   },
@@ -1566,7 +1566,7 @@
    "sources": [
     "longing-for-memphis"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "His heart has gone to Memphis",
    "when": "During a stay in a city."
   },
@@ -1608,7 +1608,7 @@
    "sources": [
     "setne-2"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "Two funerals in one morning",
    "when": "During a stay in a city."
   },
@@ -1622,7 +1622,7 @@
    "sources": [
     "ibis-archive"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "The empty jars",
    "when": "During a stay in a city."
   },
@@ -1636,7 +1636,7 @@
    "sources": [
     "club-rules"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "The club that fined its own",
    "when": "During a stay in a city."
   },
@@ -1720,7 +1720,7 @@
    "sources": [
     "six-days"
    ],
-   "status": "idea",
+   "status": "draft",
    "title": "Six days for a new shirt",
    "when": "During a stay in a city."
   },
@@ -1734,7 +1734,7 @@
    "sources": [
     "harem-trial"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "The judges went drinking",
    "when": "At court. Most of them are trials."
   },
@@ -1776,7 +1776,7 @@
    "sources": [
     "mose"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Two books that don’t agree",
    "when": "At court. Most of them are trials."
   },
@@ -1790,7 +1790,7 @@
    "sources": [
     "berlin-9010"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Three who’ll swear",
    "when": "At court. Most of them are trials."
   },
@@ -1888,7 +1888,7 @@
    "sources": [
     "two-brothers"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "My brother’s wife",
    "when": "At court. Most of them are trials."
   },
@@ -1930,7 +1930,7 @@
    "sources": [
     "herodotus-treasury"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The stone that turns",
    "when": "At court. Most of them are trials."
   },
@@ -1944,7 +1944,7 @@
    "sources": [
     "herodotus-mummy"
    ],
-   "status": "draft",
+   "status": "live",
    "title": "A father in pawn",
    "when": "At court. Most of them are trials."
   },
@@ -1986,7 +1986,7 @@
    "sources": [
     "slave-sale"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "Whose silver bought her?",
    "when": "At court. Most of them are trials."
   },
@@ -2000,7 +2000,7 @@
    "sources": [
     "neferabu"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "He swore, and went dark",
    "when": "At court. Most of them are trials."
   },
@@ -2014,7 +2014,7 @@
    "sources": [
     "neferkare"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "The singers were told to start",
    "when": "At court. Most of them are trials."
   },
@@ -2028,7 +2028,7 @@
    "sources": [
     "ankhsheshonq"
    ],
-   "status": "idea",
+   "status": "live",
    "title": "He heard, and said nothing",
    "when": "At court. Most of them are trials."
   },
