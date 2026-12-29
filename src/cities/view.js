@@ -126,7 +126,15 @@ export async function openCity(settings) {
   const nothing = () => ({ group: new THREE.Group() });
   const PARTS = {
     square: {
-      from: () => [look.city, look.bins, look.books, look.street, look.today, Object.keys(times.met)],
+      from: () => [
+        look.city,
+        look.bins,
+        look.books,
+        look.tents,
+        look.street,
+        look.today,
+        Object.keys(times.met),
+      ],
       make: (life) => (gone() ? nothing() : square(look, times, life)),
     },
     south: {

@@ -9,6 +9,7 @@ import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
 import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { campsNow } from "../movement/soldiers-camps.js";
 import { carversYard } from "../movement/statue-carvers.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
@@ -119,6 +120,8 @@ function untilTapped(time) {
 const FIRST_LOOK = 2200;
 const LAST_LOOK = 2600;
 const CLOSE_LOOK = 14;
+const CAMP_LOOK = 21;
+const ABOVE_THE_WORDS = 5; // so that the river isn't behind whoever is speaking
 const TOWN_LOOK = 9000; // long enough to get there and read it
 const FAR_LOOK = 5200; // the other end of Egypt takes a while to come into view
 
@@ -148,6 +151,11 @@ export async function lookWhere(look) {
   }
   if (look.towns) {
     return () => hearTowns(look.towns);
+  }
+  if (look.camp !== undefined) {
+    // Where the soldiers of a city camp, with the water in front of them.
+    const { x, z } = campsNow().find(({ city }) => city === look.camp)?.place ?? cityModels[look.camp];
+    look = { x, z: Math.max(z, riverZ(x)) + ABOVE_THE_WORDS, d: CAMP_LOOK };
   }
   if (look.x !== undefined) {
     const before = { ...viewGoal };

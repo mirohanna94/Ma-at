@@ -3706,7 +3706,7 @@ canvas.signs {
 }
 
 /* a small phone, or one on its side, has room only for the wall */
-@media (max-height: 480px), (max-width: 760px) and (max-height: 700px) {
+@media (max-height: 620px), (max-width: 760px) and (max-height: 700px) {
   .at-court :is(#top, #more) {
     visibility: hidden;
   }

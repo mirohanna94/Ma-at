@@ -79,7 +79,7 @@ const facingTheStones = () =>
   openSheetName === "work" &&
   !busy &&
   !byId("work").classList.contains("settling") &&
-  ["palace", "mpop", "book", "sebayt", "trades", "guilds"].every((id) => byId(id).hidden);
+  ["palace", "mpop", "book", "sebayt", "trades", "guilds", "armies"].every((id) => byId(id).hidden);
 
 export function setUpSheets() {
   for (const button of document.querySelectorAll(".sheet .x")) {

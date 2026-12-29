@@ -1,5 +1,6 @@
 // Enemies who march on Egypt: rarely, and never without a warning. This file says when things happen. enemies.js says who
 // marches and why, warning.js, talks.js, gate.js, battle.js and lost-city.js hold the scenes, and the words are beside them.
+import { armyKeepsPeace } from "../army/army-season.js";
 import { random } from "../rules/random.js";
 import { state } from "../rules/state.js";
 import "./afterwards.js";
@@ -31,10 +32,11 @@ export function chanceOfMarch() {
   return Math.max(
     0.01,
     CHANCE -
-    (crewsAt("border") ? 0.03 : 0) +
-    (state.grudge && since(state.grudge.turn) >= 3 ? 0.05 : 0) +
-    (since(state.easyMark) < 24 ? 0.03 : 0) -
-    Math.min(0.02, forts * 0.01),
+      (crewsAt("border") ? 0.03 : 0) +
+      (state.grudge && since(state.grudge.turn) >= 3 ? 0.05 : 0) +
+      (since(state.easyMark) < 24 ? 0.03 : 0) -
+      Math.min(0.02, forts * 0.01) -
+      armyKeepsPeace(),
   );
 }
 

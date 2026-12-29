@@ -23,7 +23,7 @@ const wall = () => byId("court");
 const floorShown = () => (innerHeight > 480 && innerWidth > 760 ? 0.045 : 0.015);
 
 // On a small screen the top corners make way for the wall. The same sizes are in style.css.
-const cramped = matchMedia("(max-height: 480px), (max-width: 760px) and (max-height: 700px)");
+const cramped = matchMedia("(max-height: 620px), (max-width: 760px) and (max-height: 700px)");
 const SMALLEST = 0.6; // how far the people may shrink to fit
 
 // Works out where to stand, so that everything carved fits between the columns, and where on the screen it goes.

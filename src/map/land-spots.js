@@ -10,7 +10,7 @@ import {
   VALLEY_MOUTH,
   WORK_SPOTS,
 } from "./geography.js";
-import { PALACE_SPOT, ROOMS_SIDE } from "./palace-spot.js";
+import { ORCHARD, PALACE_SPOT, ROOMS_SIDE } from "./palace-spot.js";
 import { fieldEdge } from "./river-shape.js";
 import { isDry, toDryLand } from "./waters.js";
 
@@ -83,12 +83,13 @@ export const OSIRIS_SPOT = {
   z: riverZ(abydos.x) + abydos.s * (fieldEdge(abydos.x) + 1.25),
 };
 reserved.push([OSIRIS_SPOT.x, OSIRIS_SPOT.z, 0.75, 0.85]);
-// The rooms of the palace.
+// The rooms of the palace and its orchard. Farms keep some distance, or their animals would stand in the kitchens.
+const NEXT_TO_ROOMS = 0.7;
 reserved.push([
-  PALACE_SPOT.x - (ROOMS_SIDE.near + ROOMS_SIDE.far) / 2,
+  PALACE_SPOT.x - (ORCHARD.near + ROOMS_SIDE.far) / 2,
   PALACE_SPOT.z + (ROOMS_SIDE.from + ROOMS_SIDE.to) / 2,
-  (ROOMS_SIDE.far - ROOMS_SIDE.near) / 2,
-  (ROOMS_SIDE.to - ROOMS_SIDE.from) / 2,
+  (ROOMS_SIDE.far - ORCHARD.near) / 2 + NEXT_TO_ROOMS,
+  (ROOMS_SIDE.to - ROOMS_SIDE.from) / 2 + NEXT_TO_ROOMS,
 ]);
 
 // Every third strip of land beyond the fields is left for a ditch, and the farms stand on the others.

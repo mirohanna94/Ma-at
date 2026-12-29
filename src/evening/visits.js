@@ -1,5 +1,6 @@
 // Sitting with somebody in the evening, in the palace. It takes no time, because Yousef wants the months at court to be for
 // what happens there. Each of them has one evening a month for you.
+import { spymasterIs } from "../army/spy.js";
 import { visit } from "../events/audiences.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { state } from "../rules/state.js";
@@ -8,7 +9,7 @@ import { CITIES } from "../text/cities.js";
 import { EVENING } from "../text/night-spy.js";
 import { FACTIONS } from "../rules/factions.js";
 import { evenings } from "./hosting.js";
-import { spymasterIs, spySays } from "./spymaster.js";
+import { spySays } from "./spymaster.js";
 
 const MOST_GAINED = 3; // on a second evening in the same season, so that nobody can be won by sitting there
 const COLD = 44;
@@ -60,7 +61,8 @@ function whatIsHeard() {
     .filter(({ city }) => !city.dead && !city.held && city.folk < UNHAPPY)
     .sort((one, other) => one.city.folk - other.city.folk)[0];
   // Somebody who has been bought, or is afraid, says that it's all quiet.
-  if (spymasterIs() !== "true") {
+  const badNews = fac[coldest].L < COLD || !!unhappy;
+  if (spymasterIs(badNews) !== "true") {
     return EVENING.quiet;
   }
   if (fac[coldest].L < COLD) {

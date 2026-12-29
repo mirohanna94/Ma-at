@@ -8,7 +8,7 @@ import { clamp, lerp } from "../lib/maths.js";
 import { EAST_EDGE, GIZA_SHIFT, riverZ } from "../map/geography.js";
 import { easternHills, qattaraDrop, thebanHill, westernSand } from "../map/heights.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
-import { COURT, FLOOR, PALACE_SPOT, ROOMS_SIDE } from "../map/palace-spot.js";
+import { COURT, FLOOR, ORCHARD, PALACE_SPOT, ROOMS_SIDE } from "../map/palace-spot.js";
 import {
   CANAAN_LAND,
   canaanGreen,
@@ -83,7 +83,8 @@ function highestInPalace(x, z) {
     Math.abs(x - PALACE_SPOT.x) - COURT.halfWidth - 0.6,
     Math.abs(z - middle) + COURT.back / 2 - 0.6,
   );
-  const { near, far, from, to } = ROOMS_SIDE;
+  const { near } = ORCHARD;
+  const { far, from, to } = ROOMS_SIDE;
   const outsideRooms = Math.max(
     Math.abs(PALACE_SPOT.x - x - (near + far) / 2) - (far - near) / 2 - 0.4,
     Math.abs(z - PALACE_SPOT.z - (from + to) / 2) - (to - from) / 2 - 0.4,

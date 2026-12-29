@@ -51,7 +51,7 @@ const PLACES = {
   ),
   throne: outlineOf({
     near: -COURT.halfWidth,
-    far: COURT.halfWidth - 0.3,
+    far: COURT.halfWidth,
     left: COURT.back,
     right: 0,
     high: 0,

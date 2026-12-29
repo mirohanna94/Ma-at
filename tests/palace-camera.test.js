@@ -14,6 +14,7 @@ import {
 import {
   aboveTheRooms,
   advancePalace,
+  beforeTheGarden,
   comeDown,
   comeOutside,
   goInside,
@@ -21,7 +22,7 @@ import {
   palaceMoving,
   rise,
   riseOver,
-  SEEN,
+  SEEN_INSIDE,
   viewInPalace,
   visit,
 } from "../src/movement/palace-camera.js";
@@ -66,16 +67,22 @@ function* flying(home, aspect) {
   }
 }
 
+const inside = (value, from, to, room = 0.05) => value > from - room && value < to + room;
+
 function outOfTheWalls({ x, y, z }) {
   const { near, far, from, to, height } = ROOMS_SIDE;
-  if (x > near - 0.1 && x < far + 0.1 && z > from - 0.1 && z < to + 0.1 && y < height + 0.05) {
-    const room = Object.values(ROOMS).find((one) => x > one.near - 0.36 && x < one.wall - 0.1);
-    assert.ok(room, `not in a back wall: ${x} ${y} ${z}`);
-    assert.ok(y > 0.25, "above the low walls");
+  const { garden, hers, yours } = ROOMS;
+  const where = `${x} ${y} ${z}`;
+  assert.ok(y > 0.25, "above the furniture: " + where);
+  if (y < height + 0.1 && inside(x, near, far) && inside(z, from, to)) {
+    assert.ok(!inside(x, garden.wall, hers.near), "in the wall behind the garden: " + where);
+    assert.ok(x < hers.wall - 0.1, "in the back wall: " + where);
+    const sides = x < garden.wall ? [from, garden.left, to] : [from, hers.right, yours.right, to];
+    assert.ok(!sides.some((side) => inside(z, side - 0.06, side + 0.06)), "in a side wall: " + where);
   }
-  // Out of the court it goes over the columns on its right side.
-  if (Math.abs(x) < COURT.halfWidth + 0.3 && x > COURT.open - 0.1 && z > COURT.back && z < 0.3) {
-    assert.ok(y > COURT.wallHeight + 0.15, `over the columns: ${x} ${y} ${z}`);
+  // The columns and beams on the right of the court.
+  if (inside(x, COURT.open, COURT.halfWidth, 0.12) && inside(z, COURT.back, 0)) {
+    assert.ok(y > 1.25, "over the beams: " + where);
   }
 }
 
@@ -107,7 +114,7 @@ for (const [from, home] of Object.entries(HOMES)) {
           goInside(name, painting, 0.5);
           const inside = fly(home, aspect, above);
           assert.ok(Math.abs(inside.el) < 1e-6 && Math.abs(Math.cos(inside.az)) < 1e-6, "square on");
-          const seen = (room.wall - inside.x) * SEEN;
+          const seen = (room.wall - inside.x) * SEEN_INSIDE;
           const middle = (room.left + room.right) / 2;
           const reach = Math.abs(inside.z - middle) + (seen * aspect) / 2;
           assert.ok(reach <= painting.wide / 2 + 1e-6, "nothing beside the painting");
@@ -126,19 +133,36 @@ for (const [from, home] of Object.entries(HOMES)) {
   }
 }
 
-test("from the wall it turns to the right before it leaves the court", () => {
-  Object.assign(rise, { at: 0, goal: 0 });
-  Object.assign(visit, { at: 0, goal: 0 });
-  const [home] = Object.values(HOMES);
-  const start = eye(home, 1.78);
-  riseOver();
-  for (const now of flying(home, 1.78)) {
-    assert.ok(now.az <= start.az + 1e-9, "never to the left");
-    if (now.x > COURT.open) {
-      assert.ok(now.az < -1, "it is facing the rooms by then");
-    }
-  }
-});
+for (const [screen, aspect] of Object.entries(SCREENS)) {
+  test(
+    "from the wall it turns right and stands still before the garden, and only then rises, on " + screen,
+    () => {
+      Object.assign(rise, { at: 0, goal: 0 });
+      Object.assign(visit, { at: 0, goal: 0 });
+      const [home] = Object.values(HOMES);
+      let last = eye(home, aspect);
+      let still = 0;
+      const stop = beforeTheGarden(aspect);
+      riseOver();
+      for (const now of flying(home, aspect)) {
+        const moved = Math.hypot(now.x - last.x, now.y - last.y, now.z - last.z);
+        assert.ok(now.az <= last.az + 1e-9, "never to the left");
+        if (moved < 1e-9 && rise.at < 0.9) {
+          still += FRAME;
+          assert.ok(Math.abs(Math.cos(now.az)) < 1e-6, "square on to the garden");
+          assert.ok(
+            Math.abs(now.z - (stop.z - PALACE_SPOT.z)) < 1e-6 && now.y < 0.9,
+            "at the height of somebody standing",
+          );
+        } else if (!still) {
+          assert.ok(now.y < 0.9 && Math.abs(now.x) < COURT.halfWidth, "it stays down in the court");
+        }
+        last = now;
+      }
+      assert.ok(still > 1.4, "long enough to see it: " + still);
+    },
+  );
+}
 
 test("every room is on the screen from above, on any screen", () => {
   for (const aspect of [...Object.values(SCREENS), 0.45, 2.3]) {

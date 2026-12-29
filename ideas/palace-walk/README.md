@@ -3,13 +3,15 @@
 **Status:** the painted walls are live. The camera that rises over the rooms was asked for by Yousef on 2026-12-29, and is
 built on a branch, waiting for a verdict. Which places there are, the layout and the words are Claude's picks.
 
-![Over the rooms, and on the way into one](palace-walk.jpg)
+![The garden, up over it, the rooms, and on the way into one](palace-walk.jpg)
 
 ## Decided
 
-- When you walk the palace, the camera turns to the right from the court wall, lifts up and goes over, and you look down on
-  the places you can go to. Tap one, and it zooms into that room, so that you feel you are inside something. You still end
-  up in front of the painted wall. This replaces the drawn picture of the whole palace.
+- When you walk the palace, there are two steps. First the camera turns to the right from the court wall and stops, so that
+  you fully see a space. Then it lifts up and goes over, and you look down on the places you can go to. Tap one, and it
+  zooms into that room. You still end up in front of the painted wall.
+- Yousef's verdict on the first try (2026-12-29): it went straight up without a space to turn to, and the bare, roofless
+  boxes looked "busted" next to everything else.
 - Each place is a flat painted wall, copied straight from a real one. You come to know a room by its wall.
 - The court is the middle of the palace, and hallways lead out of it to the other places. The season's work is given out
   there, on the four [stones in the court](../order-stones/).
@@ -18,13 +20,17 @@ built on a branch, waiting for a verdict. Which places there are, the layout and
 ## Built
 
 - Tap the palace on the map, or "Walk through the palace" on the court wall.
-- The rooms are real rooms on the map, without roofs, on the right side of the court, with their paintings on the back walls
-  (`src/art/palace-rooms.js`, laid out in `src/map/palace-spot.js`). The farms there moved, and so did the new town of
-  Busiris, which now stands further back.
+- What you turn to is a garden court on the right side of the court, seen between two rows of columns: a pool, palms,
+  covered walks, and its painting on the far wall. The kitchens and an orchard lie beside it, and the family's three rooms
+  behind it (`src/art/palace-rooms.js`, laid out in `src/map/palace-spot.js`).
+- The furniture is simple and copied in shape from what was found in tombs and at Amarna: low beds, chests, stools, mats,
+  jars and clay ovens. It stays low, so that it never hides the painting.
+- Farms near the rooms moved, and the new town of Busiris stands further back. The grain stands in ten bins and not
+  fifteen, because the garden begins behind them, so a bin holds more.
 - The camera is `src/movement/palace-camera.js`. From the map it rises straight from the Nile, and goes back there. A tap
   hurries it. For her rooms it stops before going in when she is praying, and you are still outside the door.
 - "The court" goes down to the real court wall, so the painting of Amenhotep III and his mother isn't shown any more.
-- One room is empty and can't be entered. It is kept for guest rooms.
+- There is no guest room yet, for the [night before a judgement](../night-before-judging/).
 - The four stones have a doorway on each side for her rooms, the children, the kitchens and the garden
   (`src/ui/court-doors.js`). They show with all four stones in view, on a screen at least 1320 pixels wide. If nothing
   happens in the room, you come back to the stones.
@@ -45,8 +51,7 @@ of its paint survives that Yousef found the room plain (2026-12-29), so they now
 the serpent, also from a tomb. All are painted copies marked Public Domain (CC0) by the Met, restored to look newly painted. What was redrawn is
 listed in `tools/palace-room/README.md`.
 
-The family's rooms are in the back row and the kitchens and garden in the front one. That is a guess, and not the plan of a
-real palace.
+The plan is a guess, and not that of a real palace.
 
 The code is `src/ui/palace.js` (the names over the rooms, and going in), `src/events/palace.js` (who is where) and
 `src/text/palace.js` (words).

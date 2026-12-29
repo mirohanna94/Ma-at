@@ -31,8 +31,8 @@ import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from ".
 import { state } from "../rules/state.js";
 import { memphisTown } from "../rules/towns.js";
 
-const GRAIN_IN_BIN = 10;
-const MOST_BINS = 15;
+const GRAIN_IN_BIN = 15;
+const MOST_BINS = 10; // two rows, because the garden of the palace begins behind them
 
 let marks = [];
 

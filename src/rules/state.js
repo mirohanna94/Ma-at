@@ -92,6 +92,7 @@ export function freshState() {
     over: 0,
     ends: [],
     court: {},
+    figures: {},
     barge: 1,
     cities: CITIES.map((place) => ({
       id: place.id,

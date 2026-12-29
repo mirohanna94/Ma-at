@@ -12,7 +12,7 @@ import {
   turn,
   viewFromFlight,
 } from "./court-flight.js";
-import { advancePalace, awayInPalace, rise, viewInPalace } from "./palace-camera.js";
+import { advancePalace, awayInPalace, palaceLens, rise, viewInPalace } from "./palace-camera.js";
 import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
 import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, viewMinX, VIEW_WEST } from "../map/geography.js";
 
@@ -218,7 +218,7 @@ export function moveCamera(seconds) {
   lift = viewInPalace(view, lift, camera.aspect);
   seeFrom(
     flight.at || rise.at || ride.amount ? clamp((view.d - 3) * 0.12, 0.05, FARTHEST_NEAR) : FARTHEST_NEAR,
-    lerp(MAP_LENS, RIVER_LENS, Math.max(flight.at ? riverLens() : 0, ride.amount)),
+    rise.at ? palaceLens() : lerp(MAP_LENS, RIVER_LENS, Math.max(flight.at ? riverLens() : 0, ride.amount)),
   );
   const lookZ = riverZ(view.x) * 0.6 + view.z;
   const flat = Math.cos(view.el) * view.d;
