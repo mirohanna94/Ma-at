@@ -586,6 +586,24 @@ const toolShapes = {
     placeShape(cylinder(0.105, 0.105, 0.014, "#c23a22", 0, -0.007, 0, 16), 0, 0, 0.005, Math.PI / 2),
     ball(0.034, 0.034, 0.02, "#d9a441", 0, 0, 0.012, 9, 6),
   ]),
+  // A long blade with a round pommel, from over the sea.
+  sword: mergeGeometries([
+    cylinder(0.012, 0.012, 0.09, "#5a3c20", 0, -0.045, 0, 6),
+    box(0.075, 0.016, 0.024, "#d9a441", 0, 0.045, 0),
+    placeShape(box(0.034, 0.36, 0.009, "#e8b36a"), 0, 0.06, 0),
+    placeShape(paint(new ConeGeometry(0.024, 0.09, 4), "#e8b36a"), 0, 0.46, 0, 0, Math.PI / 4),
+    ball(0.02, 0.02, 0.02, "#d9a441", 0, -0.055, 0, 7, 5),
+  ]),
+  club: mergeGeometries([
+    cylinder(0.018, 0.011, 0.34, "#4a2f1b", 0, -0.08, 0, 7),
+    ball(0.046, 0.062, 0.046, "#3a2416", 0, 0.28, 0, 8, 6),
+  ]),
+  arrow: mergeGeometries([
+    cylinder(0.006, 0.006, 0.36, "#c9a873", 0, -0.18, 0, 4),
+    placeShape(paint(new ConeGeometry(0.014, 0.06, 4), COPPER), 0, 0.2, 0),
+    box(0.034, 0.075, 0.004, "#f4ead2", 0, -0.17, 0),
+    box(0.004, 0.075, 0.034, "#f4ead2", 0, -0.17, 0),
+  ]),
   torch: mergeGeometries([
     cylinder(0.01, 0.013, 0.3, WOOD, 0, -0.08, 0, 6),
     ball(0.026, 0.03, 0.026, "#3a241a", 0, 0.23, 0, 7, 5),

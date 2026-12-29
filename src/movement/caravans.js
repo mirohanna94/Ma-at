@@ -1,5 +1,6 @@
 // As a month turns, a few donkeys leave the gold mine and each city, load a boat at the river and go home again.
 // Traders cross the desert at the same time, once there are wells to stop at. Between one month and the next there are none on the way: it is never a constant line.
+import { isSeenAsHeld } from "./raid-clock.js";
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
@@ -35,7 +36,7 @@ function cityDonkeys(index) {
   const city = state.cities[index];
   const size = landMemory().cities[index]?.size ?? 0;
   // A city that an enemy holds, or that hates the pharaoh, sends nothing.
-  return city.dead || city.held || hatesKing(city)
+  return city.dead || isSeenAsHeld(city) || hatesKing(city)
     ? 0
     : clamp(1 + Math.floor(size / 13), 1, MOST_DONKEYS - 1);
 }

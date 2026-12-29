@@ -1,6 +1,7 @@
 // Keeps the farms, houses, stores and ruins on the map in step with what the land remembers.
 // New things rise out of the ground, old ones sink back, and stores fill and empty while you watch.
-import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
+import { Color, InstancedMesh, Mesh, Object3D, Sphere, Vector3 } from "three";
+import { fadeInto } from "./fading.js";
 import { cropSpots, crops } from "./fields.js";
 import { groundHeight } from "./ground.js";
 import { landMarks } from "./land-marks.js";
@@ -68,7 +69,7 @@ function makeRoom(pool, room) {
 }
 
 function draw(thing) {
-  const size = Math.max(0.001, thing.size * thing.grown);
+  const size = thing.fading ? 0.001 : Math.max(0.001, thing.size * thing.grown);
   place.position.set(thing.x, thing.y + thing.lift, thing.z);
   place.rotation.set(0, thing.turn, 0);
   place.scale.setScalar(size);
@@ -201,10 +202,14 @@ export function showLand() {
       }
       continue;
     }
+    const wears = old && !atOnce && isTheSameWorn(old, mark);
     if (old) {
-      retire(old, atOnce, wait);
+      retire(old, atOnce || wears, wait);
     }
-    const thing = add(mark, wait);
+    const thing = add(mark, wears ? -1 : wait);
+    if (wears) {
+      fadeThing(old, thing);
+    }
     things.set(mark.name, thing);
     if (!atOnce) {
       moving.add(thing);
@@ -218,6 +223,37 @@ export function showLand() {
   }
   clearCrops();
   countLife(land);
+}
+
+// The same statue, only more worn, or mended.
+const isTheSameWorn = (old, mark) =>
+  old.kind.replace(/[123]$/, "") === mark.kind.replace(/[123]$/, "") && old.x === mark.x && old.z === mark.z;
+
+// Copies of these are drawn together, and those can't be made see-through one at a time. So while it fades, this one is
+// drawn by itself.
+function fadeThing(old, thing) {
+  const [goes, comes] = [old, thing].map(({ kind, x, y, z, lift, turn, size }) => {
+    const { shape, look, castShadow } = landKinds[kind];
+    const model = new Mesh(shape, look);
+    model.position.set(x, y + lift, z);
+    model.rotation.y = turn;
+    model.scale.setScalar(size);
+    model.castShadow = castShadow;
+    model.receiveShadow = true;
+    world.add(model);
+    return model;
+  });
+  thing.fading = true;
+  draw(thing);
+  fadeInto(world, goes, comes, thing.x, {
+    whenDone() {
+      world.remove(comes);
+      thing.fading = false;
+      if (thing.pool.members[thing.index] === thing) {
+        draw(thing);
+      }
+    },
+  });
 }
 
 function retire(thing, atOnce, wait) {

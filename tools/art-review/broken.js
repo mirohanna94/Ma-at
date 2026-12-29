@@ -6,8 +6,9 @@ import { brokenStoneLook, godShapes, goldenLook, tornGod } from "../../src/art/g
 import { monumentModel } from "../../src/art/monuments.js";
 import { osirisModel } from "../../src/art/osiris-statue.js";
 import { SANDSTONE } from "../../src/art/palette.js";
-import { beginRaid, RAID_LASTS } from "../../src/movement/raid-clock.js";
+import { beginRaid, raid, RAID_LASTS } from "../../src/movement/raid-clock.js";
 import { state } from "../../src/rules/state.js";
+import { RAID_VIEWS, RAID_WIDE } from "../../src/ui/land-news.js";
 import { ABYDOS, enemiesWreck } from "../../src/rules/upkeep.js";
 import { CITIES } from "../../src/text/cities.js";
 import { frontOf, growCity } from "./grown-city.js";
@@ -100,31 +101,49 @@ function loseCity(index) {
   city.held = { turn: state.turn };
   Object.assign(city.statue, { cut: 1, enemy: 1 });
 }
+// Between them the nine cities show each army, and each way that the last of the guard can end.
+const ENDS = [
+  "The captain of the guard fights on alone.",
+  "The last four guards stand back to back.",
+  "The guard breaks and runs.",
+];
+const END_OF = { wst: 0, edf: 1, ele: 2, mem: 0, her: 1, hrm: 2, sai: 1, abd: 0, bub: 2 };
+const SLOWED = 2.5; // the seconds that the two slowed-down moments add
+
 const raids = CITIES.map((city, index) => {
-  // The picture goes with what is happening, as it does in the game: first to where the enemy comes from.
-  let aside = 0;
-  let goal = 0;
-  const middle = () => {
-    const [x, z] = frontOf(index)();
-    aside += (goal - aside) * 0.08;
-    return [x + aside, index === ABYDOS ? z - 0.4 : z + 0.2];
-  };
-  const camera = { at: middle, d: index === ABYDOS ? 19.5 : 14.5, el: 0.6, az: 0.12 };
+  // The picture goes with what is happening, as watchRaid in src/ui/land-news.js does: close in for the fight.
+  const view = {};
+  let goal = {};
   const lose = () => {
-    aside = goal = 0;
+    const [x, z] = frontOf(index)();
+    goal = index === ABYDOS ? { x: x + 1, z, d: 20, el: 0.6 } : { x, z, d: 17, el: 0.6 };
+    Object.assign(view, goal);
     loseCity(index);
   };
+  const end = END_OF[city.id];
   return {
     id: "raid-" + city.id,
     group: "raids",
     name: `The raid on ${city.n}`,
-    note: NOT_YET,
+    note: `${NOT_YET} ${ENDS[end]}`,
     forms: [
       {
-        ...camera,
         name: "From start to finish",
-        seconds: RAID_LASTS,
+        seconds: RAID_LASTS + SLOWED,
         follows: true,
+        at() {
+          for (const part in goal) {
+            view[part] += (goal[part] - view[part]) * 0.16;
+          }
+          return [view.x, view.z];
+        },
+        get d() {
+          return view.d;
+        },
+        get el() {
+          return view.el;
+        },
+        az: 0.05,
         set() {
           lose();
           // The map shows it whole until somebody has come and told the pharaoh.
@@ -134,14 +153,24 @@ const raids = CITIES.map((city, index) => {
           const { x } = cityModels[index];
           state.q = [];
           beginRaid(index, x, (what, where) => {
-            if (what && what !== "flee") {
-              goal = (where.x - x) * 0.5;
+            if (what) {
+              const look = RAID_VIEWS[what] ?? RAID_WIDE;
+              const close = what in RAID_VIEWS;
+              goal = { ...look, x: close ? where.x : x + (where.x - x) * 0.5, z: where.z - 0.2 };
             }
           });
+          raid.seed = end + 3 * index;
         },
         wait: 0,
       },
-      { ...camera, name: "What is left", set: lose },
+      {
+        name: "What is left",
+        set: lose,
+        at: () => [view.x, view.z],
+        d: index === ABYDOS ? 20 : 17,
+        el: 0.6,
+        wait: 6,
+      },
     ],
   };
 });

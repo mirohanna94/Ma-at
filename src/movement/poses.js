@@ -6,7 +6,7 @@ import { clamp, lerp } from "../lib/maths.js";
 const STANDING_HIP = 0.38;
 const ANKLE = 0.03;
 
-const pose = {
+export const pose = {
   hip: new Vector3(),
   bend: 0,
   twist: 0,
@@ -22,7 +22,7 @@ const [handA, handB] = pose.hands;
 const [footA, footB] = pose.feet;
 const [kneeA, kneeB] = pose.knees;
 
-function smooth(amount) {
+export function smooth(amount) {
   const share = clamp(amount, 0, 1);
   return share * share * (3 - 2 * share);
 }
@@ -39,14 +39,14 @@ function strike(time) {
   return share < 0.78 ? smooth((share - 0.62) / 0.16) : 1;
 }
 
-function hold(name, x, y, z, directionX = 0, directionY = 1, directionZ = 0) {
+export function hold(name, x, y, z, directionX = 0, directionY = 1, directionZ = 0) {
   const thing = pose.things[pose.held++];
   thing.name = name;
   thing.at.set(x, y, z);
   thing.direction.set(directionX, directionY, directionZ);
 }
 
-function stand() {
+export function stand() {
   pose.hip.set(0, STANDING_HIP, 0);
   pose.bend = 0.03;
   pose.twist = 0;
@@ -66,7 +66,7 @@ function brace(spread) {
   footB.set(0.065, ANKLE, -spread);
 }
 
-function step(phase, amount) {
+export function step(phase, amount) {
   const swing = Math.sin(phase);
   const rise = Math.cos(phase);
   footA.set(-0.035, ANKLE + Math.max(0, rise) * 0.07 * amount, swing * 0.125 * amount);

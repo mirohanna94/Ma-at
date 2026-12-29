@@ -141,13 +141,18 @@ function drawFromFar(person, { bend: lean, seated, hip }, headSize) {
   farPeople.setMatrixAt(farDrawn++, result.multiplyMatrices(person, place));
 }
 
-// While a city is being taken, nobody goes on calmly with their work beside it. `isEmpty` says where nobody is drawn.
-let isEmpty = null;
-export const emptyTheLand = (check) => (isEmpty = check);
+// While a city is being taken, `whereTo` sends everybody away from it: it gives where somebody is and how they move, or
+// null for somebody who stays as they are, or false for somebody who is far away by now. See runaways.js.
+let whereTo = null;
+export const sendAway = (find) => (whereTo = find);
 
 export function drawPerson(person, pose, hair, headSize = 1) {
-  if (isEmpty?.(person.elements[12], person.elements[14])) {
+  const sent = whereTo?.(person);
+  if (sent === false) {
     return;
+  }
+  if (sent) {
+    ({ person, pose } = sent);
   }
   if (peopleDrawn >= mostInFull) {
     drawFromFar(person, pose, headSize);

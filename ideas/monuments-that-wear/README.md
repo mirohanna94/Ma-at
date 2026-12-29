@@ -5,11 +5,16 @@ same goes for everything that gets built: "decaying and decaying more and fully 
 tear him down. Every city should have a scene of being destroyed. Broken things should look torn at by warriors, not
 cleanly cut, and the game shouldn't say "hack".
 
-**Built on a branch.** The verdict on the decay and the broken looks (2026-12-29) was that they are good. The first raid was
-called ridiculous: it looked as if the people ran out of their own town and then broke down its walls. It has been made again,
-and that version waits for a verdict. The numbers, the words and the scenes are Claude's.
+**Built on a branch.** What was said about it (2026-12-29):
 
-![The raid on Abydos](raid-on-abydos.jpg)
+- The decay and the broken looks are good.
+- The first raid was ridiculous: it looked as if the people ran out of their own town and then broke down its walls. It was
+  made again, with an enemy who comes from outside.
+- The battle in that second one was pitiful, and people disappeared and came back before and during it. Because these scenes
+  are seen many times, there should be various battles and deaths, especially for different armies.
+- Monuments should fade into their next look as the season changes, and not cut to it.
+
+The third raid and the fading wait for a verdict. The numbers, the words and the scenes are Claude's.
 
 ## How it works
 
@@ -19,17 +24,39 @@ and that version waits for a verdict. The numbers, the words and the scenes are 
   stone a year, who hold it as it is. A ruined quay brings no gold, and a ruined fort is no help to the army.
 - The overseer of works comes when something starts to crumble, at most once in five seasons.
 - A contented city looks after its own statues. The golden gods don't wear, because priests tend them every day.
-- When a city is lost, the view goes there and you see it happen, for 21 seconds. A tap ends it. The enemy runs in from
-  outside, in their own clothes: Libyans in dark red cloaks with two feathers, men of Kush in orange with a red feather, men of
-  the coast in purple. The people flee the other way, the guard comes out and is beaten, and only then does anything burn or
-  break. A few words over the map say who is who. The city's name, the news and the enemy's tents wait until it's over. The enemy breaks whatever the
+- What wears or is mended fades from one look into the next for about three seconds, as the barge goes by.
+- When a city is lost, the view goes there and you see it happen, for 25 seconds. A tap ends it. The enemy runs in from
+  outside and fights the guard, and only when the last of the guard is down does anything burn or break. A few words over the
+  map say who is who. The city's name, the news and the enemy's tents wait until it's over. The enemy breaks whatever the
   pharaoh built nearby too. Once the city is free it is built up again over five seasons.
+- Nobody vanishes. Everybody near the city sees them coming, runs away round it, and walks back to their work afterwards. The
+  people across the river stand and watch.
 - A golden god comes out broken in one of three ways, whoever did it: battered but standing, toppled beside his plinth, or in
   pieces. For a while the only difference between a crowd's work and an enemy's was a missing head, which told you nothing.
 - At Abydos they put ropes round Osiris and pull him over. Afterwards somebody comes about the pieces, as Isis did.
 - Abydos, Hermopolis and Thebes can now be attacked, which they couldn't be before.
 
+![Osiris and a temple, fading from whole to crumbling](fading.jpg)
+
 ![Three gods, each broken in three ways](broken-gods.jpg)
+
+## The battles
+
+Each one is worked out before the first blow from a single number (`src/movement/battle/battle-plan.js`), so the next is always
+another one.
+
+- **Libyans**, in dark red cloaks with two feathers, come in a wild run with axes, and leap at the shields.
+- **Men of Kush**, in orange with a red feather, stop first and shoot. Then they run in with clubs and spears.
+- **Men of the coast**, in purple, come in step behind a wall of round shields, beat on them, and push.
+- The guard has spears, big shields and archers, and takes some of them down on the way.
+- There are nine ways to fall: thrown back, folding up, spinning round, staggering, toppling, tumbling while running, head over
+  heels, crawling away, and begging on his knees.
+- It ends in one of three ways: the captain stands alone, four of them fight back to back, or the last ones throw down their
+  shields and run.
+
+![Men of Kush at Thebes, men of the coast at Bubastis, Libyans at Memphis](three-armies.jpg)
+
+There is no blood. What the enemies wear and carry follows Egyptian pictures; how they fight is made up from that.
 
 ## What is real
 

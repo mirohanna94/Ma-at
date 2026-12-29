@@ -1,6 +1,7 @@
 // One frame of the map. Each moving thing has its own function; this calls them in order.
 import { animateChannels } from "../art/channels.js";
 import { animateCities } from "../art/city-models.js";
+import { animateFading } from "../art/fading.js";
 import { animateLand } from "../art/living-land.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
 import { camera, renderer, stage } from "../art/stage.js";
@@ -13,6 +14,7 @@ import { animateDropRing, animateDust } from "./dust.js";
 import { animateFarmers, animateTownsfolk } from "./land-people.js";
 import { animateRiverLife } from "./river-life.js";
 import { animateSettlements } from "./settlement-people.js";
+import { landHoldsStill, landTime } from "./raid-clock.js";
 import { animateHeldPeople, animateWalkers, finishCrowd, startCrowd } from "./people.js";
 
 export let frameCount = 0;
@@ -25,23 +27,27 @@ export function drawFrame(seconds) {
   animateFlood(seconds, time);
   colourGrass(seconds);
   growCrops(seconds, time);
+  // While a city is being taken the people nearby have other things to do than their work.
+  const theirTime = landTime(seconds, time);
+  const theirSeconds = landHoldsStill() ? 0 : seconds;
   startCrowd();
-  animateWalkers(seconds, time);
+  animateWalkers(theirSeconds, theirTime);
   animateHeldPeople(time);
-  animateDockCrowds(seconds, time);
+  animateDockCrowds(theirSeconds, theirTime);
   animateDropRing(seconds, time);
   animateDust(seconds);
   animateChannels(seconds);
   animateCities(seconds, time);
-  animateFarmers(time);
-  animateTownsfolk(time);
-  animateSettlements(time);
-  animateRiverLife(seconds, time);
+  animateFarmers(theirTime);
+  animateTownsfolk(theirTime);
+  animateSettlements(theirTime);
+  animateRiverLife(theirSeconds, theirTime, seconds, time);
   finishCrowd();
   animateRiverBoats(seconds, time);
   animateBarge(seconds);
   animateArmyBoats(seconds, time);
   animateLand(seconds, barge.st.x);
+  animateFading(seconds);
   animateOvenSmoke(time);
   renderer.render(stage, camera);
 }

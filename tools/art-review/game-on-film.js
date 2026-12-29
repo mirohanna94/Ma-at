@@ -20,7 +20,8 @@ import { renderer } from "../../src/art/stage.js";
 import { view, viewGoal } from "../../src/movement/camera.js";
 import { drawFrame } from "../../src/movement/frame.js";
 import { riverZ } from "../../src/map/geography.js";
-import { endRaid } from "../../src/movement/raid-clock.js";
+import { endRaid, raid } from "../../src/movement/raid-clock.js";
+import { sendAway } from "../../src/movement/skeleton.js";
 import { newGame } from "../../src/rules/new-game.js";
 import { state } from "../../src/rules/state.js";
 import { landMemory } from "../../src/rules/land.js";
@@ -112,6 +113,8 @@ function drawStand(form, turn) {
 
 function freshReign() {
   endRaid();
+  raid.scene = -1; // nobody waits for the people to walk home
+  sendAway(null);
   newGame();
   beginTowns();
   Object.assign(state, { q: [], log: [], turn: 24, year: 9, season: 1, grain: 90, gold: 20, stone: 20 });
