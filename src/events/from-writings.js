@@ -13,12 +13,15 @@ import { CITY_STORIES as FIRST_IN_CITIES } from "../text/city-stories-from-writi
 import { STORIES as FIRST } from "../text/from-writings.js";
 import { MORE_CITY_STORIES } from "../text/more-city-stories-from-writings.js";
 import { LAST_TRIAL_STORIES } from "../text/last-trials-from-writings.js";
+import { MORE_RIVER_STORIES } from "../text/more-river-stories-from-writings.js";
 import { MORE_TRIAL_STORIES } from "../text/more-trials-from-writings.js";
+import { RIVER_STORIES as FIRST_ON_THE_RIVER } from "../text/river-stories-from-writings.js";
 import { TRIAL_STORIES as FIRST_TRIALS } from "../text/trials-from-writings.js";
 
 const CITY_STORIES = { ...FIRST_IN_CITIES, ...MORE_CITY_STORIES };
 const TRIAL_STORIES = { ...FIRST_TRIALS, ...MORE_TRIAL_STORIES, ...LAST_TRIAL_STORIES };
-export const STORIES = { ...FIRST, ...TRIAL_STORIES, ...CITY_STORIES };
+const RIVER_STORIES = { ...FIRST_ON_THE_RIVER, ...MORE_RIVER_STORIES };
+export const STORIES = { ...FIRST, ...TRIAL_STORIES, ...CITY_STORIES, ...RIVER_STORIES };
 
 const MOST_CHOICES = 7; // on a phone
 const MONTHS_UNTIL_HEARD = [3, 7];
@@ -137,7 +140,7 @@ export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
     ...(blame && left.length < asks.length && left.length + decide.length < MOST_CHOICES
       ? [blaming(left)]
       : []),
-    ...(leave ? [{ t: leave, f: () => null }] : []),
+    ...(leave ? [{ t: named(leave, story), f: () => null }] : []),
   ];
   return line(opening, story, choices(asks));
 }
@@ -168,17 +171,20 @@ onLater({
   },
 });
 
-// One of them on the way home, now and then. It can always be left to the crew.
-export function storyOnTheRiver() {
-  return canTell("fish") && random() < ON_THE_RIVER ? tell("fish") : null;
+// One of them on the way home from a city, now and then. It can always be left to the crew.
+export function storyOnTheRiver(from) {
+  const untold = ["fish", ...Object.keys(RIVER_STORIES)].filter((id) => canTell(id) && fits(id, from));
+  return untold.length && random() < ON_THE_RIVER ? tell(pick(untold)) : null;
 }
+
+const fits = (id, city) => {
+  const { cities, notIn } = STORIES[id];
+  return (!cities || cities.includes(city)) && !notIn?.includes(city);
+};
 
 // The ones that could happen in this city and haven't yet.
 export const untoldIn = (city) =>
-  ["stone", ...Object.keys(CITY_STORIES)].filter((id) => {
-    const { cities, notIn } = STORIES[id];
-    return canTell(id) && (!cities || cities.includes(city)) && !notIn?.includes(city);
-  });
+  ["stone", ...Object.keys(CITY_STORIES)].filter((id) => canTell(id) && fits(id, city));
 
 export function storyInTheCity(city) {
   const untold = untoldIn(city);

@@ -154,7 +154,22 @@ test("a story is told once in a game, and a game without the field can still be 
   assert.ok(canTell("fish"));
   tell("fish");
   assert.equal(canTell("fish"), false);
-  assert.equal(storyOnTheRiver(), null);
+});
+
+test("the way home never tells the same story twice, and the cataract only comes after Elephantine", () => {
+  const ELEPHANTINE = 8;
+  begin();
+  for (let count = 0; count < 300; count++) {
+    const scene = storyOnTheRiver(1);
+    scene && check(scene);
+  }
+  assert.ok(!state.written.includes("rocks"));
+  assert.equal(new Set(state.written).size, state.written.length);
+  for (let count = 0; count < 40; count++) {
+    storyOnTheRiver(ELEPHANTINE);
+  }
+  assert.ok(state.written.includes("rocks"));
+  assert.equal(storyOnTheRiver(ELEPHANTINE), null);
 });
 
 test("a trial that has been heard isn’t drawn again", () => {

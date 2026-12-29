@@ -1487,4 +1487,203 @@ export const PAGES = [
       },
     ],
   },
+  {
+    id: "thief-of-your-own",
+    part: "people",
+    t: "A thief of your own",
+    opens: /he’s your thief, and not theirs/i,
+    real: "Around 1070 BC, just when this game begins, an Egyptian called Wenamun was robbed in a harbour abroad by one of his own crew. He asked the ruler there to pay for it. The ruler said that he would have, if the thief had come from his land, but this one belonged to Wenamun’s own ship.",
+    guess: "Many people think that the report is a story, and not a real report.",
+    made: "The merchant, the cup, and the rower.",
+    from: [
+      {
+        t: "Robert Ritner, “The Libyan Anarchy”, no. 18",
+        u: "https://www.sbl-site.org/wp-content/uploads/2024/11/Ritner.pdf",
+      },
+    ],
+  },
+  {
+    id: "man-under-the-mat",
+    part: "book",
+    t: "The man on the island with the snake",
+    opens: /the one about the man on the island with the snake/i,
+    real: "It’s one of the oldest stories in the world, from about 1900 BC. An official is coming home from a journey that went badly, and he’s afraid to face the pharaoh. One of his men tells him how he was once shipwrecked on an island, where a huge snake was kind to him. The official isn’t comforted at all.",
+    made: "The man under the mat, and what he’d done.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927, page 30",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "boats-to-bubastis",
+    part: "gods",
+    t: "The boats to Bubastis",
+    opens: /full of women with rattles and flutes/i,
+    real: "Herodotus says that men and women sailed together to the feast at Bubastis, with rattles and flutes. At every town on the way they pulled in to the bank. Some of the women shouted jokes at the women there, some danced, and some lifted up their clothes. He says that more wine was drunk there than in all the rest of the year.",
+    guess: "He was a Greek traveller, and he wrote it about 600 years after this game begins.",
+    made: "The women in the three boats, and everything that they shout.",
+    from: [{ t: "Herodotus, 2.60", u: "https://lexundria.com/hdt/2.60/mcly" }],
+  },
+  {
+    id: "mud-on-the-line",
+    part: "land",
+    t: "Mud on the line",
+    opens: /lets down a weight on a line/i,
+    real: "Herodotus says that when you sail to Egypt, and you’re still a day’s journey from land, a weight let down on a line will bring up mud. He used it to show that the river carries its mud a long way out to sea, and that Egypt is a gift of the river.",
+    made: "The pilot, the girl who holds the line, and smelling the mud.",
+    from: [{ t: "Herodotus, 2.5", u: "https://lexundria.com/hdt/2.5/mcly" }],
+  },
+  {
+    id: "spear-in-the-river",
+    part: "gods",
+    t: "The spear in the river",
+    opens: /he went blind for ten years/i,
+    real: "Herodotus tells of a pharaoh called Pheros. The flood was higher than ever before, and a wind made it rough, so he took a spear and threw it into the water. At once his eyes became ill, and he was blind for ten years.",
+    guess:
+      "It’s a tale and not history. Pheros is probably just the word “pharaoh”, which Herodotus took for a name.",
+    made: "The soldier, and his reasons.",
+    from: [{ t: "Herodotus, 2.111", u: "https://lexundria.com/hdt/2.111/mcly" }],
+  },
+  {
+    id: "feeding-the-fleet",
+    part: "people",
+    t: "Whose turn it is to feed the barge",
+    opens: /It’s our turn to feed the barge tonight/i,
+    real: "In 656 BC a princess sailed to Thebes to take up a high office in the temple of Amun. The voyage took sixteen days. The leaders of the districts along the river had been told in advance, and each of them had to give her and everybody with her bread, beer, meat and vegetables, one after the other.",
+    made: "The small town, and where its bread had come from.",
+    from: [
+      {
+        t: "The Adoption Stela of Nitocris, lines 8 to 11",
+        u: "https://www.attalus.org/egypt/adoption_stela.html",
+      },
+    ],
+  },
+  {
+    id: "clearing-the-channel",
+    part: "land",
+    t: "The stones in the channel",
+    opens: /the fishermen of Elephantine take them out again/i,
+    real: "Around 1430 BC the pharaoh Thutmose III found the canal at the cataract blocked with stones, so that no ship could sail through. He had it cleared, and gave it a new name. The words carved on the rock there say that the fishermen of Elephantine are to clear it every year.",
+    guess: "Nobody knows how long they really went on with it.",
+    made: "The people who lift the stones, and how long it takes them.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 2, 649 and 650",
+        u: "https://archive.org/details/ancientrecordsof02brea",
+      },
+    ],
+  },
+  {
+    id: "stone-coming-down",
+    part: "land",
+    t: "The stone barge",
+    opens: /thirty boats pulling it/i,
+    real: "Around 1470 BC two obelisks were brought down the river to Thebes on one enormous barge. A temple wall shows it, pulled by three rows of boats, with about thirty in all and hundreds of men at the oars.",
+    made: "The narrow channel, and whether to move over.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 2, 322 to 330",
+        u: "https://archive.org/details/ancientrecordsof02brea",
+      },
+    ],
+  },
+  {
+    id: "monkey-on-board",
+    part: "land",
+    t: "Monkeys on board",
+    opens: /a monkey at the top of our mast/i,
+    real: "Around 1470 BC Egyptian ships came home from Punt, a land far to the south. The wall that tells of it lists what was on board: incense trees, ebony, ivory, gold, dogs, skins of the southern panther, and apes and monkeys. In the pictures, monkeys walk about on the ropes.",
+    made: "The trader, and what the monkey was holding.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 2, 265",
+        u: "https://archive.org/details/ancientrecordsof02brea",
+      },
+    ],
+  },
+  {
+    id: "ferrymans-fare",
+    part: "people",
+    t: "Who has to pay the ferryman",
+    opens: /It’s one loaf to cross/i,
+    real: "The Instruction of Amenemope, from about 1100 BC, has advice about ferries. Don’t stop people from crossing if there’s room in your boat. If you’re given an oar, then row. Take the fare from somebody who has it, and let somebody who has nothing cross for nothing.",
+    made: "The ferryman, the old woman, and the price of a loaf.",
+    from: [
+      { t: "The Instruction of Amenemope, chapter 29", u: "http://www.sofiatopia.org/maat/amen_em_apt.htm" },
+    ],
+  },
+  {
+    id: "son-on-the-boats",
+    part: "people",
+    t: "The son who went off to the boats",
+    opens: /He’s written to all of the harbours/i,
+    real: "Around 1250 BC a man called Menna, who drew for the royal tombs at Thebes, wrote a long letter to his son on a piece of broken stone. His son had gone off to join a ship, and he wouldn’t listen to anything that he was told.",
+    guess: "It’s written so well that some people think that it was also copied out as a lesson.",
+    made: "The rower, and his three reasons.",
+    from: [
+      {
+        t: "The Egyptian History Podcast, “The Lost Son”",
+        u: "https://www.egyptianhistorypodcast.com/mini-episode-the-lost-son-a-lament/",
+      },
+    ],
+  },
+  {
+    id: "no-rudder",
+    part: "book",
+    t: "A boat with no rudder",
+    opens: /he hasn’t got a rudder/i,
+    real: "The story of Sinuhe is from about 1900 BC. He overheard that the pharaoh was dead, and he was so frightened that he ran away. He hid in the bushes, and he crossed the river in the evening in a boat with no rudder, carried by the wind. He stayed abroad until he was old, and even then he couldn’t explain why he’d run.",
+    made: "The man who says that he’s fishing, and what he’d heard.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927, pages 16 and 17",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "red-days",
+    part: "gods",
+    t: "The red days",
+    opens: /It’s in the calendar, in red/i,
+    real: "The Egyptians kept calendars that marked every day as good or bad. Many days were split into three parts. The bad ones were written in red, and on some of them it was forbidden to set out on a journey.",
+    guess: "We don’t know how many people really stayed at home on those days.",
+    made: "The pilot, and why he didn’t want to sail.",
+    from: [
+      {
+        t: "St Petersburg University, on the calendars of lucky and unlucky days",
+        u: "https://anefest.spbu.ru/en/articles/ancient-minor-asia/141-calendar-of-lucky-and-unlucky-days-egypt.html",
+      },
+    ],
+  },
+  {
+    id: "words-for-a-crocodile",
+    part: "gods",
+    t: "Words for a crocodile",
+    opens: /say the words that make it blind/i,
+    real: "On the walls of tombs from about 2350 BC, cattle swim across the water with a crocodile below them. The herdsmen in the boats point a finger at it, and the words beside them are a spell to keep it away and make it blind.",
+    made: "The old man, and the mistake in his words.",
+    from: [
+      {
+        t: "Nigel Strudwick, “Texts from the Pyramid Age”, no. 302",
+        u: "https://www.sbl-site.org/wp-content/uploads/2024/11/StrudwickPyramid.pdf",
+      },
+    ],
+  },
+  {
+    id: "bringing-him-home",
+    part: "people",
+    t: "Bringing his father home",
+    opens: /rowing against the wind with a coffin/i,
+    real: "Around 2250 BC an official called Sabni heard that his father had died on a journey in Nubia. He went to fetch him, with a hundred donkeys carrying oil, honey and cloth as gifts for the people there. He made a coffin for him, and brought him home to Aswan, and buried him. It’s written on the wall of the tomb that they share.",
+    made: "The man in the boat, and rowing beside him.",
+    from: [
+      {
+        t: "Nigel Strudwick, “Texts from the Pyramid Age”, no. 243",
+        u: "https://www.sbl-site.org/wp-content/uploads/2024/11/StrudwickPyramid.pdf",
+      },
+    ],
+  },
 ];
