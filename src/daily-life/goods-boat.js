@@ -21,7 +21,7 @@ const SIZE = 0.46;
 const DECK = 0.36 * SIZE;
 const BESIDE_THE_DOCK = 1.62;
 const COMES_FROM = 6;
-const ARRIVES = 12; // seconds
+export const ARRIVES = 12; // seconds
 const ALONGSIDE = 0.3; // the share of that in which a boat only moves towards the bank, or away from it
 const SAILS_AT = 0.7; // from the middle of the river
 

@@ -7,6 +7,7 @@ import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map
 import { createBarge } from "./barge.js";
 import { viewGoal } from "./camera.js";
 import { drawOars } from "./metal-boats.js";
+import { mayGoOn } from "./river-shows.js";
 import { followingBarge } from "./voyage.js";
 import { state } from "../rules/state.js";
 
@@ -20,7 +21,7 @@ export function animateRiverBoats(seconds, time) {
   const season = game.season;
   riverBoats.forEach((boat, index) => {
     const userData = boat.userData;
-    userData.x += userData.v * seconds;
+    userData.x += userData.v * seconds * mayGoOn(index, userData.x, userData.v);
     if (userData.x > RIVER_END - 2) {
       userData.x = RIVER_END - 2;
       userData.v = -userData.v;

@@ -91,9 +91,10 @@ export function makeTracks(usual) {
       ready = false;
       return all;
     },
-    read(second, out = {}) {
+    read(second, out = {}, names = Object.keys(tracks)) {
       prepare();
-      for (const [name, parts] of Object.entries(tracks)) {
+      for (const name of names) {
+        const parts = tracks[name];
         if (Array.isArray(usual[name])) {
           out[name] ??= [];
           parts.forEach((part, i) => {
@@ -104,6 +105,20 @@ export function makeTracks(usual) {
         }
       }
       return out;
+    },
+    // For something that goes round and round: whatever has nothing to do at the beginning is there as it will be at the
+    // `end`, and between these two seconds it comes to where its own movements begin.
+    beginAsItEnds(end, from, to) {
+      prepare();
+      for (const part of Object.values(tracks).flat()) {
+        const [first] = part.moments;
+        if (first && first.at > to) {
+          const value = one(part, end);
+          part.moments.push({ at: 0, value }, { at: from, value }, { at: to, value: first.value });
+        }
+      }
+      ready = false;
+      return all;
     },
     // Stays from one second to the other as it is at the first of them.
     hold(from, to, ...names) {

@@ -1,24 +1,44 @@
 // Two reed boats meet on the flooded fields, and the men in front fight with long poles, as in the tombs of the Old
-// Kingdom. One swings and the other ducks, one thrusts and the other sways aside, by turns. Then somebody goes into the
-// water, his friend pulls him out, everybody laughs, and they go back to work until the next month.
+// Kingdom. It goes on until the big one is in the water. His mate laughs at him, pulls him out, he dries himself off, and they
+// all go back to work until the next month. What happens is in boat-fight-script.js, second by second.
+import { Vector3 } from "three";
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
-import { clamp, lerp } from "../lib/maths.js";
+import { waterSurface } from "../art/water.js";
+import { clamp, TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
-import { unevenness } from "../map/land-spots.js";
 import { BANK_SPOTS } from "../map/river-life-spots.js";
 import { fieldEdge } from "../map/river-shape.js";
 import { reachOfView, view } from "../movement/camera.js";
+import { drawKeyedPerson, heldPole } from "../movement/keyed-people.js";
 import { workerLook } from "../movement/looks.js";
 import { workAt } from "../movement/river-clock.js";
-import { drawAtWork, waterTop } from "../movement/river-people.js";
+import { nobodyInTheWay, showAt, showIsOver } from "../movement/river-shows.js";
+import { waterTop } from "../movement/river-people.js";
 import { state } from "../rules/state.js";
+import {
+  BEATS,
+  BOATS,
+  CLOTH_CAUGHT,
+  CLOTH_DROPPED,
+  CLOTH_FOUND,
+  CLOTH_THROWN,
+  DROPS_POLE,
+  LASTS,
+  POLE_FOUND,
+  POLE_GIVEN,
+  when,
+  WORK_LASTS,
+  handOnTheRope,
+} from "./boat-fight-script.js";
+import { CANOE, deckAt, makeScene, sceneAt, smooth } from "./boat-fight-scene.js";
+import { drawWater, makeWater } from "./boat-fight-water.js";
+import { ARRIVES } from "./goods-boat.js";
 import { treesBefore, treesNear } from "./places.js";
-import { drawSplash } from "./splash.js";
 
 // Clear of the dock, and of the fishermen, who drift up and down beside their own place on the bank.
 const PLACES = [-3.3, 3.9, -4.4, 5, -5.5, 6.1, -2.8];
-const ROOM = 2.7;
+const ROOM = 2.9;
 const FROM_A_CITY = 2.6;
 const known = new Map();
 export function boatFightAt(index) {
@@ -46,352 +66,237 @@ export function boatFightAt(index) {
   return places[0] ?? null;
 }
 
-const smooth = (value) => {
-  const share = clamp(value, 0, 1);
-  return share * share * (3 - 2 * share);
-};
-
-// ---- The moves ----
-
-const ATTACKS = [
-  { attack: "poke", answer: "sway" },
-  { attack: "swing", answer: "duck" },
-  { attack: "poke", answer: "parry" },
-  { attack: "swingLow", answer: "hopOver" },
-];
-// How it ends. `falls` says who goes in: the one who is attacked, the attacker himself, or both.
-const ENDINGS = [
-  { attack: "poke", falls: "other", rescue: "hand" },
-  { attack: "swing", falls: "other", rescue: "pole" },
-  { attack: "swingTooFar", answer: "duck", falls: "self", rescue: "hand" },
-  { attack: "poke", answer: "poke", falls: "both", rescue: "pole" },
-];
-const MOVES = 7;
-const MOVE = 2.3; // seconds
-const REST = 0.5;
-const LANDS = 0.46; // when in a move the pole gets there
-
-// Everything that happens in one fight, by the number of the fight. The two take turns, so that nobody sees it repeat.
-export function fightPlan(number) {
-  const first = unevenness(number, 1) < 0.5 ? 0 : 1;
-  const moves = [];
-  let last = -1;
-  for (let i = 0; i < MOVES; i++) {
-    let which = Math.floor(unevenness(number + 0.3, i + 2) * ATTACKS.length);
-    which = which === last ? (which + 1) % ATTACKS.length : which;
-    last = which;
-    moves.push({ ...ATTACKS[which], by: (first + i) % 2 });
-  }
-  const ending = ENDINGS[((number % ENDINGS.length) + ENDINGS.length) % ENDINGS.length];
-  const by = (first + MOVES) % 2;
-  const falls = { other: [1 - by], self: [by], both: [0, 1] }[ending.falls];
-  return { moves, ending: { ...ending, by }, falls };
-}
-
 // ---- When ----
-
-const PICKS_UP = 2.4;
-const COMES = 6;
-const DUEL = PICKS_UP + COMES;
-const LAST = DUEL + MOVES * (MOVE + REST);
-const HIT = LAST + MOVE * LANDS; // when the last blow lands, or misses
-const STEPS_OVER = HIT + 1.9;
-const REACHES = HIT + 2.9;
-const CLIMBS = HIT + 5.2;
-const ABOARD = CLIMBS + 2;
-const GOES_BACK = ABOARD + 3.4;
-const APART = GOES_BACK + 7;
 
 const fights = new Map();
 
-// The fight begins when somebody looks, so that nobody comes too late for it. There's one every month.
-function clockOf(index, x, time) {
-  const { season, month } = workAt(x);
+// The fight begins when somebody looks, so that nobody comes too late for it. There's one every month, once the goods boats
+// have sailed past. Until then, and when it's over, they are at work, round and round.
+function fightOf(index, place, time) {
+  const { season, month, age } = workAt(place.x);
   const key = [season, month].join();
   let fight = fights.get(index);
-  if (fight?.key !== key) {
-    fight = { key, seconds: 0, was: time, number: (fight?.number ?? index * 3 + month) + 1 };
+  const working = !fight || fight.seconds >= LASTS;
+  if (fight?.key !== key && working) {
+    fight = { ...fight, key, fought: false, seconds: LASTS, was: time, speed: 1 };
     fights.set(index, fight);
+  }
+  if (fight.x !== place.x || fight.top !== waterTop()) {
+    const scene = makeScene({ ...place, top: waterTop(), water: waterSurface() }, LOOKS);
+    Object.assign(fight, { x: place.x, top: waterTop(), scene, water: makeWater(scene) });
   }
   const passed = clamp(time - fight.was, 0, 0.25);
   fight.was = time;
-  const seen = view.d < 32 && Math.abs(x - view.x) < Math.max(3, reachOfView() * 0.9);
-  if (fight.seconds > 0 || seen) {
-    fight.seconds += passed;
+  fight.seconds += passed * fight.speed;
+  const seen = view.d < 32 && Math.abs(place.x - view.x) < Math.max(3, reachOfView() * 0.9);
+  const wanted = seen && age > ARRIVES + 1 && !fight.fought;
+  const begins = wanted && nobodyInTheWay(place.x);
+  if (seen && (wanted || fight.repeats || fight.seconds < LASTS)) {
+    showAt(index, place.x);
+  } else {
+    showIsOver(index);
+  }
+  if (fight.seconds >= LASTS + WORK_LASTS) {
+    // The work and the first moments of the fight are the same, so here one can go on as the other.
+    fight.seconds -= begins || fight.repeats ? LASTS + WORK_LASTS : WORK_LASTS;
+    fight.fought ||= begins;
   }
   return fight;
 }
 
-// For test copies: begins another fight at once.
-export function fightAgain(index, { seconds = 0.01, number } = {}) {
-  const fight = fights.get(index);
-  if (fight) {
-    Object.assign(fight, { seconds, number: number ?? fight.number + 1 });
-  }
-}
+/** For test copies: the fight of a city, whose `seconds` and `speed` may be changed, and what each beat is. */
+export const theFight = (index) => fights.get(index);
+export { BEATS, LASTS };
 
 // ---- Drawing ----
 
-const NEAR = 0.8; // boats, from the middle to each of them while they fight
-const AT_WORK = 1.12;
-const FRONT = 0.2; // where the fighter stands, from the middle of his boat
-const BACK = 0.26;
-
-// A pole that somebody has let go of falls over and lies in the boat. `flat` goes from 0 to 1.
-function drawPole(boat, flat, lies) {
-  if (flat <= 0) {
-    return;
-  }
-  const fallen = smooth(flat);
-  const height = lerp(0.42, 0.05, fallen);
-  const lean = (1 - fallen) * (lies > 0 ? 0.9 : 1.3) * -boat.end;
-  putThing("restingPole", boat.x, boat.deck + height, boat.z + lies * 0.05, 0, 1, 0, lean);
-}
-
-function drawNet(x, z, beat, side) {
-  const share = (((beat / 14) % 1) + 1) % 1;
-  if (share > 0.12) {
-    const reach = 0.3 + (1 - clamp((share - 0.3) / 0.7, 0, 1)) * 0.45;
-    putThing("net", x, waterTop() + 0.01, z - side * reach, Math.PI / 2, 0.7);
-  }
-}
-
-// Off the boat, under the water, up again, and back to the side of the boat. He falls towards whoever is looking.
-function drawFallen(boat, number, look, since, time, rescue) {
-  const { frontX, z, deck } = boat;
-  const top = waterTop();
-  const facing = -boat.end * (Math.PI / 2);
-  if (since < 0.75) {
-    const down = clamp(since / 0.75, 0, 1);
-    drawAtWork(frontX, z + 0.08 + down * 0.16, facing, "topple", number, down, {
-      look,
-      still: true,
-      eases: true,
-      y: deck + Math.sin(down * Math.PI) * 0.06 - smooth((down - 0.35) / 0.65) * 0.4,
-      falling: { roll: -boat.end * smooth(down * 1.05) * 1.75 },
-    });
-    return;
-  }
-  const floats = top - 0.56;
-  const out = rescue === "pole" ? 0.72 : 0.5;
-  if (since < CLIMBS - HIT) {
-    if (since < 1.25) {
-      return; // under the water
-    }
-    const up = smooth((since - 1.25) / 0.45);
-    const comes = smooth((since - (REACHES - HIT)) / (CLIMBS - REACHES));
-    const at = lerp(out, 0.33, comes);
-    drawAtWork(
-      frontX,
-      z + at,
-      Math.PI,
-      since > REACHES - HIT + 1.6 ? "climbAboard" : "treadWater",
-      number,
-      since > REACHES - HIT + 1.6 ? 0 : time * 3,
-      {
+const MANY = 256; // looks, in looks.js
+function find(wanted) {
+  for (let number = 0; number < MANY; number++) {
+    const look = workerLook(number, "mine");
+    if (
+      wanted(
         look,
-        still: true,
-        eases: since > 1.4,
-        y: floats - (1 - up) * 0.4 + Math.sin(time * 2.2) * 0.015,
-      },
-    );
-    return;
-  }
-  const climbs = (since - CLIMBS + HIT) / (ABOARD - CLIMBS);
-  if (climbs < 1) {
-    const rises = smooth((climbs - 0.05) / 0.55);
-    const over = smooth((climbs - 0.3) / 0.4);
-    drawAtWork(frontX, z + lerp(0.33, 0.02, over), Math.PI, "climbAboard", number, climbs, {
-      look,
-      still: true,
-      eases: true,
-      y: lerp(floats, deck, rises),
-    });
-    return;
-  }
-  const after = since - ABOARD + HIT;
-  const turns = smooth(after / 0.7);
-  drawAtWork(
-    frontX,
-    z,
-    lerp(boat.end > 0 ? Math.PI * 1.5 : Math.PI * 0.5, Math.PI, 1 - turns),
-    after < 1.5 ? "wipeBrow" : "laugh",
-    number,
-    time * 3,
-    {
-      look,
-      still: true,
-      eases: true,
-      y: deck,
-    },
-  );
-}
-
-// The man at the back holds the boat still, and helps his friend.
-function drawBoatman(boat, number, look, now, time, plan) {
-  const { seconds } = now;
-  const falls = plan.falls.includes(boat.which);
-  const forward = -boat.end * (Math.PI / 2);
-  const work = { look, still: true, eases: true, y: boat.deck };
-  const since = seconds - HIT;
-  const { rescue } = plan.ending;
-  if (!falls || since < 1.6) {
-    const laughs = since > 0.8 && seconds < GOES_BACK;
-    const moving = seconds < DUEL || seconds > GOES_BACK;
-    drawAtWork(
-      boat.backX,
-      boat.z,
-      forward,
-      laughs ? "laughOnPole" : "punt",
-      number,
-      time * (moving ? 3 : 1.2),
-      work,
-    );
-    return;
-  }
-  const beside = boat.backX - boat.end * 0.14;
-  const steps = smooth((seconds - STEPS_OVER) / 0.8);
-  const returns = smooth((seconds - ABOARD - 0.9) / 0.8);
-  const x = lerp(boat.backX, beside, steps * (1 - returns));
-  const toHim = Math.atan2(boat.frontX - x, 0.34);
-  drawPole(
-    boat,
-    rescue === "hand"
-      ? Math.min(since - 1.6, 1) * (returns < 1 ? 1 : 0)
-      : (seconds - CLIMBS + 0.5) * (returns < 1 ? 2 : 0),
-    1,
-  );
-  const turned = steps * (1 - returns);
-  const turn = lerp(forward, toHim, turned);
-  if (returns > 0) {
-    drawAtWork(x, boat.z, turn, returns < 1 ? "watch" : "laughOnPole", number, time * 3, work);
-  } else if (seconds < REACHES) {
-    drawAtWork(x, boat.z, turn, rescue === "pole" ? "holdOutPole" : "watch", number, 0, work);
-  } else if (rescue === "pole" && seconds < CLIMBS - 0.5) {
-    drawAtWork(x, boat.z, turn, "holdOutPole", number, (seconds - REACHES) / (CLIMBS - REACHES - 0.5), work);
-  } else {
-    drawAtWork(
-      x,
-      boat.z,
-      turn,
-      "haulAboard",
-      number,
-      clamp((seconds - CLIMBS) / (ABOARD - CLIMBS), 0, 1),
-      work,
-    );
-  }
-}
-
-function drawFighter(boat, number, look, now, time, plan) {
-  const { seconds } = now;
-  const forward = -boat.end * (Math.PI / 2);
-  const falls = plan.falls.includes(boat.which);
-  const { frontX: x, z, deck } = boat;
-  const own = time * 3 + number * 5;
-  const work = { look, still: true, eases: true, y: deck };
-  if (falls && seconds > HIT && seconds < GOES_BACK) {
-    drawPole(boat, (seconds - HIT) / 0.5, -1);
-    drawFallen(boat, number, look, seconds - HIT, time, plan.ending.rescue);
-    return;
-  }
-  // Before the fight and after it, he throws his net on the side of the river.
-  const toRiver = boat.side > 0 ? Math.PI : 0;
-  if (seconds < PICKS_UP * 0.5 || seconds > GOES_BACK) {
-    const puts = seconds > GOES_BACK && !falls ? (seconds - GOES_BACK) / 0.5 : 1;
-    drawPole(boat, puts, -1);
-    const settled = seconds < PICKS_UP * 0.5 || seconds > APART;
-    drawAtWork(
-      x,
-      z,
-      settled ? toRiver : lerp(forward, toRiver, smooth((seconds - APART + 1.5) / 1.5)),
-      settled ? "cast" : "watch",
-      number,
-      own,
-      work,
-    );
-    if (settled) {
-      drawNet(x, z, own, boat.side);
+        look.wears.map(({ part }) => part.split(".")[1]),
+      )
+    ) {
+      return look;
     }
-    return;
   }
-  if (seconds < DUEL) {
-    drawPole(boat, 1 - (seconds - PICKS_UP * 0.5) / 0.4, -1);
-    const turn = lerp(toRiver, forward, smooth((seconds - PICKS_UP * 0.5) / 0.8));
-    drawAtWork(x, z, turn, seconds < PICKS_UP ? "watch" : "onGuard", number, time * 3, work);
-    return;
-  }
-  if (seconds > HIT + MOVE * (1 - LANDS)) {
-    const cheers = seconds < HIT + 5.5;
-    drawAtWork(x, z, forward, cheers ? "poleUp" : "laughOnPole", number, time * 3, work);
-    return;
-  }
-  // The moves.
-  const which = Math.floor((seconds - DUEL) / (MOVE + REST));
-  const into = seconds - DUEL - which * (MOVE + REST);
-  const step = which < MOVES ? plan.moves[which] : plan.ending;
-  const attacks = step.by === boat.which;
-  const share = clamp(into / MOVE, 0, 1);
-  // Whoever is about to be hit doesn't see it coming.
-  const job = attacks ? step.attack : (step.answer ?? "onGuard");
-  if (share === 1) {
-    drawAtWork(x, z, forward, "onGuard", number, time * 3, work);
-    return;
-  }
-  const reaches = Math.sin(clamp((share - 0.3) / 0.45, 0, 1) * Math.PI);
-  const lunge = attacks || step.answer === "poke" ? reaches * 0.07 : 0;
-  const leans = { sway: 0.34, swingTooFar: 0 }[job] ?? 0;
-  const hop = job === "hopOver" ? Math.sin(clamp((share - 0.36) / 0.2, 0, 1) * Math.PI) * 0.09 : 0;
-  drawAtWork(x - boat.end * lunge, z, forward, job, number, job === "onGuard" ? time * 3 : share, {
-    ...work,
-    y: deck + hop,
-    falling: leans
-      ? { roll: boat.end * leans * Math.sin(clamp((share - 0.2) / 0.6, 0, 1) * Math.PI) }
-      : undefined,
-  });
+  return workerLook(1);
+}
+// So that nobody mixes them up from far off: a heavy man with a bald or shaven head, and a slim one with curls and a red ribbon.
+const LOOKS = {
+  big: find((look, wears) => look.build > 0.45 && !wears.includes("bald") && wears.length === 1),
+  small: find((look, wears) => look.build < 0 && wears.includes("ribbon")),
+  mateOfBig: find((look, wears) => wears.includes("headcloth") && Math.abs(look.build) < 0.4),
+  mateOfSmall: find(
+    (look, wears) => wears.includes("curls") && !wears.includes("ribbon") && Math.abs(look.build) < 0.4,
+  ),
+};
+
+const middle = new Vector3();
+const way = new Vector3();
+const end = new Vector3();
+function putPole(at, along) {
+  putThing(
+    "restingPole",
+    at.x,
+    at.y,
+    at.z,
+    Math.atan2(-along.z, along.x),
+    1,
+    0,
+    Math.asin(clamp(along.y, -1, 1)),
+  );
 }
 
-export function animateBoatFight(index, time, number) {
+// While somebody takes a pole or lets it go, it's on its way between its own place and their hands.
+const [held, heldWay] = [new Vector3(), new Vector3()];
+function putLoosePole(person, at, along) {
+  if (person.has > 0) {
+    heldPole(person, held, heldWay);
+    at.lerp(held, person.has);
+    along.lerp(heldWay.multiplyScalar(heldWay.dot(along) < 0 ? -1 : 1), person.has).normalize();
+  }
+  putPole(at, along);
+}
+
+// Where a pole lies when nobody has it.
+function lyingPole(boat) {
+  const { mirror } = boat;
+  way.set(-mirror, 0, 0.05).normalize();
+  way.y = -boat.nose;
+  middle.set(boat.x - mirror * 0.02, deckAt(boat, 0.02, -0.03) + 0.008, boat.z - 0.03);
+}
+
+const [was, fellFrom] = [new Vector3(), new Vector3()];
+const fromHand = new Vector3();
+function drawLoosePoles(scene, second) {
+  const { people, boats } = scene;
+  for (const name of ["small", "big"]) {
+    if (people[name].has === 1) {
+      continue;
+    }
+    const boat = boats[name === "big" ? 1 : 0];
+    lyingPole(boat);
+    if (name === "big" && second > DROPS_POLE && second < LASTS - 6) {
+      const since = second - DROPS_POLE;
+      if (second > POLE_FOUND) {
+        // His mate stands it up, and holds it out to him.
+        const up = smooth((second - POLE_FOUND) / 0.45);
+        const mate = people.mateOfBig;
+        fromHand.copy(mate.hands[0]).applyMatrix4(mate.at);
+        end.set(0.12, 1, 0.05).normalize();
+        way.lerp(end, up).normalize();
+        middle.lerp(fromHand.addScaledVector(way, 0.08), Math.min(1, up * 3));
+      } else if (since < 0.75) {
+        // It slides out of his hands, falls over, jumps once, and lies still.
+        const share = clamp(since / 0.42, 0, 1);
+        const jump = since > 0.42 ? Math.sin(((since - 0.42) / 0.33) * Math.PI) * 0.035 : 0;
+        const { mirror } = boat;
+        was.set(-mirror * 0.45, 0.85, -0.1).normalize();
+        fellFrom.set(boat.x - mirror * 0.42, middle.y + 0.42, boat.z + 0.02);
+        way.lerpVectors(was, end.copy(way), share * share).normalize();
+        middle.lerpVectors(fellFrom, end.copy(middle), share * share);
+        middle.y += jump;
+      }
+    }
+    putLoosePole(people[name], middle, way);
+  }
+  if (people.mateOfBig.has < 1) {
+    // It stays in the mud where he left it.
+    const boat = boats[1];
+    middle.set(scene.place.x - boatApart(second) - 0.2, scene.place.top + 0.3, boat.z + 0.14);
+    putLoosePole(people.mateOfBig, middle, way.set(0.06 + boat.side * 0.1, 1, 0.03).normalize());
+  }
+}
+const apartNow = {};
+const boatApart = (second) => BOATS.read(second, apartNow).apart;
+
+function drawCloth(scene, second) {
+  const { mateOfBig: mate, big } = scene.people;
+  const boat = scene.boats[1];
+  const lies = (out) => out.set(boat.x - 0.17, deckAt(boat, -0.17, 0.03) + 0.012, boat.z + 0.03);
+  let [turn, tilt] = [0.4, 0];
+  if (second < CLOTH_FOUND || second > CLOTH_DROPPED + 0.45) {
+    lies(middle);
+  } else if (second < CLOTH_THROWN) {
+    lies(middle).lerp(inHand(mate, 1, end), smooth((second - CLOTH_FOUND) / 0.15));
+    tilt = 1.1;
+  } else if (second < CLOTH_CAUGHT) {
+    const share = (second - CLOTH_THROWN) / (CLOTH_CAUGHT - CLOTH_THROWN);
+    inHand(mate, 1, middle).lerp(inHand(big, 0, end).lerp(inHand(big, 1, was), 0.5), share);
+    middle.y += Math.sin(share * Math.PI) * 0.13;
+    turn = share * 5;
+    tilt = 1.1 + share * 4;
+  } else if (second < CLOTH_DROPPED) {
+    inHand(big, 0, middle).lerp(inHand(big, 1, end), 0.5);
+    tilt = 1.1;
+  } else {
+    const share = (second - CLOTH_DROPPED) / 0.45;
+    inHand(big, 0, middle)
+      .lerp(inHand(big, 1, end), 0.5)
+      .lerp(lies(end), smooth(share));
+    middle.y += Math.sin(share * Math.PI) * 0.12;
+    tilt = 1.1 * (1 - share);
+  }
+  putThing("dryingCloth", middle.x, middle.y, middle.z, turn, 1, tilt);
+}
+
+const inHand = (person, which, out) => out.copy(person.hands[which]).applyMatrix4(person.at);
+
+// A rope goes from each net to the hand that pulls, on to the other hand, and the rest of it lies in the boat.
+function drawNets(scene, second) {
+  for (const [i, name] of ["small", "big"].entries()) {
+    const person = scene.people[name];
+    const boat = scene.boats[i];
+    const { at, close } = scene.nets[i];
+    const { rope } = person.now;
+    putThing("net", at.x, at.y, at.z, Math.PI / 2 + 0.12 * boat.mirror, 0.7);
+    end.set(at.x, at.y + 0.008, at.z - 0.06);
+    was.set(boat.x - boat.mirror * 0.36, deckAt(boat, 0.36, 0.1) + 0.02, boat.z + 0.1);
+    inHand(person, handOnTheRope(second), middle);
+    middle.lerpVectors(was, middle, rope);
+    drawRope(middle, end);
+    if (rope > 0.01) {
+      close.lerpVectors(was, close, rope);
+      drawRope(close, middle);
+      end.set(was.x - boat.mirror * 0.07, was.y - 0.012, was.z - 0.08);
+      drawRope(close, end);
+    }
+  }
+}
+function drawRope(from, to) {
+  way.subVectors(to, from);
+  const long = Math.max(way.length(), 1e-4);
+  way.divideScalar(long);
+  putThing("thinRope", from.x, from.y, from.z, Math.atan2(-way.z, way.x), [long, 1, 1], 0, Math.asin(way.y));
+}
+
+function drawScene(scene, water, second) {
+  for (const boat of scene.boats) {
+    putThing("canoe", boat.x, boat.y, boat.z, Math.PI / 2, CANOE, -boat.mirror * boat.nose, boat.side);
+  }
+  for (const name in scene.people) {
+    const person = scene.people[name];
+    if (person.head.y > scene.place.top - 0.15) {
+      drawKeyedPerson(person, second * 3);
+    }
+  }
+  drawLoosePoles(scene, second);
+  drawCloth(scene, second);
+  drawNets(scene, second);
+  drawWater(water, second, scene);
+}
+
+export function animateBoatFight(index, time) {
   const place = boatFightAt(index);
   if (!place) {
     return;
   }
-  const now = clockOf(index, place.x, time);
-  const plan = fightPlan(now.number);
-  const { seconds } = now;
-  const comes =
-    smooth((seconds - PICKS_UP) / COMES) * (1 - smooth((seconds - GOES_BACK) / (APART - GOES_BACK)));
-  const since = seconds - HIT;
-  const top = waterTop();
-  for (const [which, end] of [-1, 1].entries()) {
-    const falls = plan.falls.includes(which);
-    const drift = Math.sin(time * 0.33 + which * 2) * 0.03;
-    const x = place.x + end * (lerp(AT_WORK, NEAR, comes) + drift);
-    const middle = riverZ(x) + place.side * (fieldEdge(x) - 0.75);
-    // A boat rocks when somebody goes over the side, and when he climbs back in.
-    const shaken = (from) =>
-      falls && seconds > from ? Math.exp((from - seconds) * 0.9) * Math.sin((seconds - from) * 6) : 0;
-    const rock = Math.sin(time * 1.9 + which * 2) * 0.035;
-    const tips = (shaken(HIT + 0.2) + shaken(CLIMBS + 0.4)) * 0.2;
-    const z = middle + end * 0.04 * comes;
-    putThing("canoe", x, top + 0.045, z, Math.PI / 2, 0.8, tips, rock);
-    const boat = {
-      which,
-      end,
-      side: place.side,
-      x,
-      z,
-      deck: top + 0.09,
-      frontX: x - end * FRONT,
-      backX: x + end * BACK,
-    };
-    const fighter = number + which;
-    const boatman = number + 2 + which;
-    drawFighter(boat, fighter, workerLook(fighter), now, time, plan);
-    drawBoatman(boat, boatman, workerLook(boatman), now, time, plan);
-    if (falls) {
-      drawSplash(boat.frontX, z + 0.38, since - 0.5);
-      drawSplash(boat.frontX, z + 0.5, since - 1.3, 0.45);
-      drawSplash(boat.frontX, z + 0.32, seconds - CLIMBS - 0.5, 0.35);
-    }
-  }
+  const fight = fightOf(index, place, time);
+  const { seconds } = fight;
+  sceneAt(fight.scene, seconds);
+  drawScene(fight.scene, fight.water, seconds);
 }

@@ -37,6 +37,10 @@ export const PERSON = {
   backFree: 0,
   backHand: [0.02, -0.27, 0.12],
   fist: 0,
+  // How much they have a rope, and where each hand is on it: from close by (0) to as far as they reach (1), above it, and beside it.
+  rope: 0,
+  frontRope: [1, 0, 0],
+  backRope: [0, 0, 0],
   root: [0, 0, 0],
   face: 0, // the whole body turns to the player
   fall: 0, // the whole body tips over towards the player, round the feet
@@ -77,7 +81,7 @@ export function makeKeyedPerson({ tracks, mirror, look, scale = 1, seed = 0 }) {
     shoulders: [new Vector3(), new Vector3()],
     hands: [new Vector3(), new Vector3()],
     pole: { front: new Vector3(), way: new Vector3(), tip: new Vector3(), end: new Vector3() },
-    hasPole: true,
+    has: 1, // how much of the pole is in their hands, while they take it or let go
   };
   return person;
 }
@@ -158,40 +162,35 @@ const poleWay = ([round, up], mirror) =>
   way.set(mirror * Math.sin(round) * Math.cos(up), Math.sin(up), Math.cos(round) * Math.cos(up));
 
 // Keeps a hand where its arm can get to, by moving `pull` along.
+const away = new Vector3();
 function tooFar(hand, shoulder, pull) {
-  step.copy(shoulder).sub(hand);
-  const far = step.length();
+  away.copy(shoulder).sub(hand);
+  const far = away.length();
   if (far > ARM) {
-    pull.addScaledVector(step, (far - ARM) / far);
+    pull.addScaledVector(away, (far - ARM) / far);
   } else if (far < SHORTEST_ARM) {
-    pull.addScaledVector(step, (far - SHORTEST_ARM) / Math.max(far, 0.01));
+    pull.addScaledVector(away, (far - SHORTEST_ARM) / Math.max(far, 0.01));
   }
 }
 
-/** Where the pole is and what the hands do. `target` is a place on the map that the pole has to touch or cross. */
-export function placePole(person, target) {
+// Finds where the pole can be, within reach of both arms. With `meets`, it's also turned until it goes through that place, or
+// touches it.
+function solvePole(person, meets) {
   const { now, mirror } = person;
   poleWay(now.pole, mirror);
   front.set(mirror * now.grip[2], now.grip[1], now.grip[0]).add(person.middle);
-  shoulders[0].copy(person.shoulders[sideOf(person, 0)]);
-  shoulders[1].copy(person.shoulders[sideOf(person, 1)]);
-  let { reach } = now;
-  let { apart } = now;
-  const aims = target && now.aim > 0;
-  if (aims) {
-    toTarget.copy(target.at).applyMatrix4(back.copy(person.at).invert());
-  }
+  let { reach, apart } = now;
   for (let round = 0; round < 14; round++) {
-    if (aims) {
+    if (meets) {
       // Turn round the hand behind until the pole goes through the target.
       rear.copy(front).addScaledVector(way, -apart);
       step.copy(toTarget).sub(rear);
       const far = step.length();
-      way.lerp(step.divideScalar(far), now.aim).normalize();
+      way.copy(step).divideScalar(far);
       front.copy(rear).addScaledVector(way, apart);
-      if (target.touches) {
+      if (meets.touches) {
         // The pole slides through the hands, and then the arms go along.
-        const missing = (far - apart - reach) * now.aim;
+        const missing = far - apart - reach;
         const slides = clamp(missing, -0.05, 0.05);
         reach += slides * 0.5;
         front.addScaledVector(way, missing - slides * 0.5);
@@ -205,13 +204,34 @@ export function placePole(person, target) {
       tooFar(rear.copy(front).addScaledVector(way, -apart), shoulders[1], pushed);
     }
     const least = pushed.length();
-    if (least < 1e-4 && !aims) {
+    if (least < 1e-4 && !meets) {
       break;
     }
     front.addScaledVector(pushed, 0.55);
     if (round > 6 && least > 0.004) {
       apart = Math.max(0.1, apart - 0.008);
     }
+  }
+  return { reach, apart };
+}
+
+const looseFront = new Vector3();
+const looseWay = new Vector3();
+/** Where the pole is and what the hands do. `target` is a place on the map that the pole has to touch or cross. */
+export function placePole(person, target) {
+  const { now, mirror } = person;
+  shoulders[0].copy(person.shoulders[sideOf(person, 0)]);
+  shoulders[1].copy(person.shoulders[sideOf(person, 1)]);
+  let { reach, apart } = solvePole(person, null);
+  if (target && now.aim > 0) {
+    looseFront.copy(front);
+    looseWay.copy(way);
+    toTarget.copy(target.at).applyMatrix4(back.copy(person.at).invert());
+    const aimed = solvePole(person, target);
+    front.lerpVectors(looseFront, front, now.aim);
+    way.lerpVectors(looseWay, way, now.aim).normalize();
+    reach = lerp(reach, aimed.reach, now.aim);
+    apart = lerp(apart, aimed.apart, now.aim);
   }
   reach = Math.min(reach, POLE_LONG - (now.backFree < 0.5 ? apart + 0.03 : 0.03));
   person.apart = apart;
@@ -226,13 +246,39 @@ export function placePole(person, target) {
     step.set(mirror * own[2], own[1], own[0]).add(person.middle);
     pushed.set(0, 0, 0);
     tooFar(step, shoulders[which], pushed);
-    hand.lerp(step.add(pushed), person.hasPole ? free : 1);
+    hand.lerp(step.add(pushed), 1 - (1 - free) * person.has);
   }
   pole.tip.copy(front).addScaledVector(way, reach).applyMatrix4(person.at);
   pole.end
     .copy(front)
     .addScaledVector(way, reach - POLE_LONG)
     .applyMatrix4(person.at);
+}
+
+const CLOSE = new Vector3(0, 0.31, 0.125); // where a rope comes to them
+const ROPE_ARM = 0.17; // how far out along it they take hold
+/** Puts the hands of whoever pulls on a rope that goes to `far`. Says in `close` where it comes to them. */
+export function holdRope(person, far, close) {
+  const { now, hands, mirror } = person;
+  way.copy(far).applyMatrix4(back.copy(person.at).invert()).sub(CLOSE).normalize();
+  for (const which of [0, 1]) {
+    const [along, above, aside] = which ? now.backRope : now.frontRope;
+    step.copy(CLOSE).addScaledVector(way, along * ROPE_ARM);
+    step.x += mirror * aside;
+    step.y += above;
+    pushed.set(0, 0, 0);
+    tooFar(step, person.shoulders[sideOf(person, which)], pushed);
+    hands[which].lerp(step.add(pushed), now.rope);
+  }
+  close.copy(CLOSE).applyMatrix4(person.at);
+}
+
+/** The middle of the pole as somebody holds it, and its way, on the map. */
+export function heldPole(person, middle, along) {
+  const { front: from, way: goes } = person.pole;
+  middle.copy(from).addScaledVector(goes, person.reach - POLE_LONG / 2);
+  middle.applyMatrix4(person.at);
+  along.copy(goes).transformDirection(person.at);
 }
 
 const spot = new Vector3();
@@ -246,8 +292,8 @@ export function drawKeyedPerson(person, time, held) {
       free.hands[side].copy(hands[which]);
       free.elbows[side].set(side ? 1 : -1, -0.75, -0.35);
     }
-    free.fists = now.fist > 0.5 || (person.hasPole && now.frontFree < 0.5 && now.backFree < 0.5);
-    if (person.hasPole) {
+    free.fists = now.fist > 0.5 || (person.has > 0.5 && now.frontFree < 0.5 && now.backFree < 0.5);
+    if (person.has === 1) {
       const from = spot.copy(pole.front).addScaledVector(pole.way, person.reach - POLE_LONG + POLE_BEHIND);
       hold("longPole", from.x, from.y, from.z, pole.way.x, pole.way.y, pole.way.z);
     }

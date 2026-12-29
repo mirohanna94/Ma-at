@@ -150,7 +150,7 @@ export function animateSeason(index, time, number, keptClear) {
       animateWrestling(place, index, time, number);
     }
     if (peopleShow(x, 7)) {
-      animateBoatFight(index, time, number + 20);
+      animateBoatFight(index, time);
     }
   } else if (season === SOWING) {
     scaringBirds(index, time, number);

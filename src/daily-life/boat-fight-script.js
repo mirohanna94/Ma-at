@@ -38,7 +38,12 @@ export const BEATS = [
   const at = beats.length ? beats.at(-1).at + beats.at(-1).lasts : 0;
   return [...beats, { name, at, lasts, what, number: beats.length + 1 }];
 }, []);
-export const LASTS = BEATS.at(-1).at + BEATS.at(-1).lasts;
+const PULL = 0.85; // seconds for one pull of one hand
+const PUSH = PULL * 3; // and for one push of a mate's pole
+/** Their work goes round in so many seconds. The whole fight is a number of times that long, so it ends the way it begins. */
+export const WORK_LASTS = PUSH * 2;
+export const LASTS = WORK_LASTS * 9;
+BEATS.at(-1).lasts = LASTS - BEATS.at(-1).at;
 
 const starts = Object.fromEntries(BEATS.map(({ name, at }) => [name, at]));
 /** The second in the fight that comes so long after the beginning of a beat. */
@@ -61,6 +66,19 @@ export const COMES_UP = when("up", 0.12);
 export const SLIPS = when("heave", 0.95);
 export const ABOARD = when("again", 1.0);
 
+export const PICKS_UP = { small: when("seen", 1.45), big: when("seen", 1.27) };
+export const LAYS_DOWN = { small: when("back", 1.0), big: when("back", 0.8) };
+export const POLE_FOUND = when("dries", 2.32); // his mate picks up the pole that he dropped
+export const POLE_GIVEN = when("friends", 0.36);
+export const LEAVES_HIS_POLE = when("hand", 0.15);
+export const TAKES_HIS_POLE = when("friends", 1.2);
+export const CLOTH_FOUND = when("stands", 1.22);
+export const CLOTH_THROWN = when("dries", 0.1);
+export const CLOTH_CAUGHT = when("dries", 0.42);
+export const CLOTH_DROPPED = when("friends", 0.12);
+export const SPITS = when("up", 0.45);
+export const SLAPS_WATER = when("laugh", 1.88);
+
 const EDGE = 0.125; // from the middle of the boat to its side
 const IN_THE_WATER = 0.36;
 
@@ -79,6 +97,8 @@ function steps(tracks, foot, from, to, [forward, out], high = 0.045) {
   tracks.key(to, { [foot]: [forward, 0.03, out] });
 }
 
+const pick = (from, ...names) => Object.fromEntries(names.map((name) => [name, from[name]]));
+
 const GUARD = {
   hip: [0, 0.325, 0],
   bend: 0.2,
@@ -96,43 +116,61 @@ const GUARD = {
 };
 // Both of them pull in their nets, hand over hand, turned to the water on the player's side.
 const AT_THE_NET = {
-  face: 0.75,
-  hip: [-0.03, 0.31, 0.0],
-  bend: 0.72,
+  face: 1.15,
+  hip: [-0.02, 0.295, 0.0],
+  bend: 0.9,
   lean: 0,
   twist: 0,
   hipTurn: 0,
-  front: [0.05, 0.03, -0.05],
-  back: [-0.06, 0.03, 0.06],
+  front: [0.045, 0.03, -0.075],
+  back: [-0.05, 0.03, 0.075],
   frontFree: 1,
   backFree: 1,
   fist: 1,
   eyes: 1,
+  rope: 1,
+  frontRope: [1, 0, 0],
+  backRope: [0, 0, 0],
 };
-const PULL = 0.85; // seconds for one pull of one hand
+const STANDS_THERE = pick(AT_THE_NET, "front", "back", "hipTurn", "frontFree", "backFree");
+// One hand takes hold far out while the other keeps the rope close, then the whole back pulls, and the arm only follows.
 function pullsNet(tracks, from, to) {
-  const hand = (turn) => (turn ? "backHand" : "frontHand");
-  const out = (turn) => (turn ? 0.045 : -0.045);
-  for (let i = 0, at = from; at < to - 0.2; i++, at += PULL / 2) {
-    const one = i % 2;
-    tracks.key(at, { [hand(one)]: [0.21, -0.17, out(one)] }); // takes hold far out
-    tracks.key(at + PULL / 2, { [hand(one)]: [0.05, -0.17, out(one) * 1.7] });
-    tracks.key(at + PULL * 0.75, { [hand(one)]: [0.14, -0.1, out(one) * 1.8] });
-    tracks.key(at + 0.04, { hip: [-0.015, 0.31, 0], bend: 0.76, twist: one ? 0.12 : -0.12 });
-    tracks.key(at + PULL * 0.32, { hip: [-0.045, 0.315, 0], bend: 0.66, twist: one ? -0.08 : 0.08 });
+  for (let i = 0, at = from; at < to - 0.2; i++, at += PULL) {
+    const [hand, aside] = i % 2 ? ["backRope", 0.05] : ["frontRope", -0.05];
+    const turn = i % 2 ? 0.16 : -0.16;
+    tracks.key(at, { [hand]: [1, 0, 0], hip: [0.0, 0.28, 0], bend: 0.98, twist: turn });
+    tracks.key(at + PULL * 0.2, { [hand]: [0.93, 0, 0] });
+    tracks.key(at + PULL * 0.5, { hip: [-0.065, 0.3, 0], bend: 0.52, twist: -turn * 0.7 });
+    tracks.key(at + PULL * 0.62, { [hand]: [0, 0, 0] });
+    if (at + PULL * 2 < to) {
+      tracks.key(at + PULL, { [hand]: [0, 0, 0] });
+      tracks.key(at + PULL * 1.5, { [hand]: [0.55, 0.06, aside] });
+    }
   }
 }
+/** Which hand has the weight of the net: 0 is the front one. */
+export const handOnTheRope = (second) =>
+  second < LASTS - PULL * 6 && second > PULL * 4 ? 0 : Math.floor(second / PULL + 1e-6) & 1;
+/** How far they have it out of the river, going up and down with every pull. */
+export const netComes = (second) => {
+  const share = (((second / PULL) % 1) + 1) % 1;
+  return share < 0.62
+    ? 0.5 - 0.5 * Math.cos((share / 0.62) * Math.PI)
+    : 0.5 + 0.5 * Math.cos(((share - 0.62) / 0.38) * Math.PI);
+};
 
 // ---- The big one ----
 
 function big() {
   const t = person({ ...GUARD, ...AT_THE_NET });
-  t.key(0, AT_THE_NET);
-  pullsNet(t, 0, when("seen", 0.1));
+  t.key(-PULL * 2, AT_THE_NET);
+  pullsNet(t, -PULL * 2, when("seen", 0.1));
+  t.key(when("seen", 0.1), STANDS_THERE);
 
   during(t, "seen", (k) => {
     // Straightens up and nudges his mate with his chin: look who's there.
-    k(0.0, { hip: [-0.03, 0.31, 0], bend: 0.7, face: 0.75, nod: 0 });
+    k(0.0, { bend: 0.8, face: 1.15, nod: 0, rope: 1 });
+    k(0.34, { rope: 0 });
     k(0.5, { hip: [0, 0.372, 0], bend: -0.02, face: 0.35, twist: 0, frontHand: [0.08, -0.24, -0.13] });
     k(0.5, { backHand: [0.08, -0.24, 0.13], fist: 1 });
     k(0.75, { hip: [0, 0.372, 0], bend: -0.04, face: 0.3, fist: 0 });
@@ -184,9 +222,9 @@ function big() {
     k(0.42, { twist: -0.5 });
     k(0.03, { pole: [3.0, 0.04], grip: [-0.02, 0.03, 0.18] });
     k(0.13, { pole: [2.2, 0.03], grip: [0.12, 0.035, 0.16] });
-    k(0.22, { pole: [1.05, 0.0], grip: [0.22, 0.03, 0.08] });
-    k(0.3, { pole: [0.0, -0.01], grip: [0.24, 0.02, -0.01] });
-    k(0.38, { pole: [-0.95, 0.0], grip: [0.18, 0.02, -0.11] });
+    k(0.22, { pole: [1.05, 0.08], grip: [0.22, 0.05, 0.08] });
+    k(0.3, { pole: [0.0, 0.1], grip: [0.24, 0.045, -0.01] });
+    k(0.38, { pole: [-0.95, 0.13], grip: [0.18, 0.04, -0.11] });
     k(0.5, { pole: [-1.75, 0.03], grip: [0.08, 0.01, -0.17] });
     k(0.72, { pole: [-2.2, 0.0], grip: [0.03, -0.02, -0.18], twist: -0.75, bend: 0.3 });
     k(0.55, { hip: [0.12, 0.32, -0.02], hipTurn: -0.4 });
@@ -221,19 +259,19 @@ function big() {
     k(0.18, { pole: [0.22, 1.25], grip: [0.11, 0.2, 0.03], hip: [-0.05, 0.375, 0], bend: -0.05 });
     k(0.4, { pole: [0.02, -0.12], grip: [0.23, -0.12, 0.05], hip: [0.06, 0.3, 0], bend: 0.42, twist: 0.15 });
     k(0.52, { pole: [-0.02, -0.3], grip: [0.21, -0.16, 0.05], hip: [0.07, 0.29, 0], bend: 0.5 });
-    k(0.95, { pole: [0.3, -0.22], grip: [0.2, -0.13, 0.08], hip: [0.0, 0.3, 0], bend: 0.42 });
+    k(0.95, { pole: [0.35, -0.12], grip: [0.2, -0.13, 0.08], hip: [0.0, 0.3, 0], bend: 0.42 });
     k(0.95, { twist: 0.4, hipTurn: 0.4 });
   });
   steps(t, "back", when("slap", 0.1), when("slap", 0.34), [-0.12, 0.04], 0.03);
 
   during(t, "sweep", (k) => {
     // Drawn back low on the player's side, and then across just above the deck of the other boat.
-    k(0.22, { pole: [1.35, -0.28], grip: [0.13, -0.17, 0.16], twist: 0.85, hipTurn: 0.6 });
+    k(0.22, { pole: [1.35, 0.1], grip: [0.13, -0.17, 0.16], twist: 0.85, hipTurn: 0.6 });
     k(0.22, { hip: [-0.04, 0.265, 0.01], bend: 0.62, reach: 0.84, apart: 0.14 });
-    k(0.3, { pole: [1.45, -0.3], grip: [0.12, -0.18, 0.16] });
-    k(0.45, { pole: [0.0, -0.36], grip: [0.23, -0.16, 0.0], twist: 0.1, hipTurn: 0.05 });
+    k(0.3, { pole: [1.45, 0.08], grip: [0.12, -0.18, 0.16] });
+    k(0.45, { pole: [0.0, -0.02], grip: [0.23, -0.135, 0.0], twist: 0.1, hipTurn: 0.05 });
     k(0.45, { hip: [0.08, 0.245, 0], bend: 0.78 });
-    k(0.55, { pole: [-0.9, -0.28], grip: [0.17, -0.14, -0.1], twist: -0.35 });
+    k(0.55, { pole: [-0.9, -0.04], grip: [0.17, -0.14, -0.1], twist: -0.35 });
     k(0.78, { pole: [-1.5, -0.1], grip: [0.08, -0.12, -0.15], twist: -0.6, hipTurn: -0.3 });
     k(0.78, { hip: [0.08, 0.28, -0.01], bend: 0.55 });
     k(1.05, { pole: [-1.35, 0.1], grip: [0.08, -0.08, -0.13], hip: [0.05, 0.31, 0], bend: 0.32 });
@@ -280,8 +318,8 @@ function big() {
     // There's suddenly nothing to push against.
     k(0.05, { hip: [0.18, 0.285, 0], bend: 0.62, twist: 0.15, nod: 0 });
     k(0.38, {
-      hip: [0.25, 0.3, 0.02],
-      bend: 0.95,
+      hip: [0.22, 0.305, 0.02],
+      bend: 0.78,
       twist: -0.1,
       pole: [-0.25, -0.12],
       grip: [0.22, -0.08, 0.0],
@@ -579,7 +617,8 @@ function big() {
     k(1.45, {
       hip: [0, 0.355, 0],
       bend: 0.25,
-      face: 0.65,
+      face: 0.95,
+      rope: 0,
       frontHand: [0.13, -0.18, -0.09],
       backHand: [0.13, -0.18, 0.09],
     });
@@ -587,8 +626,7 @@ function big() {
   });
   steps(t, "front", when("back", 0.9), when("back", 1.15), [0.05, -0.05]);
   steps(t, "back", when("back", 1.15), when("back", 1.4), [-0.06, 0.06]);
-  pullsNet(t, LASTS - PULL * 3, LASTS);
-  t.key(LASTS, { frontHand: [0.21, -0.17, -0.045] });
+  pullsNet(t, LASTS - PULL * 6, LASTS + WORK_LASTS + PULL);
   return t;
 }
 
@@ -596,10 +634,12 @@ function big() {
 
 function small() {
   const t = person({ ...GUARD, ...AT_THE_NET });
-  t.key(0, AT_THE_NET);
-  pullsNet(t, 0, when("seen", 0.35));
+  t.key(-PULL * 2, AT_THE_NET);
+  pullsNet(t, -PULL * 2, when("seen", 0.35));
+  t.key(when("seen", 0.35), STANDS_THERE);
   during(t, "seen", (k) => {
-    k(0.35, { hip: [-0.03, 0.31, 0], bend: 0.72, face: 0.75 });
+    k(0.35, { bend: 0.8, face: 1.15, rope: 1 });
+    k(0.7, { rope: 0 });
     k(0.8, {
       hip: [0, 0.365, 0],
       bend: 0.04,
@@ -674,8 +714,8 @@ function small() {
       bend: 0.55,
       twist: -0.05,
       hipTurn: 0.0,
-      grip: [0.26, -0.04, 0.09],
-      pole: [0.045, 0.015],
+      grip: [0.26, -0.07, 0.09],
+      pole: [0.045, -0.04],
     });
     k(0.42, { reach: 0.8, apart: 0.2 });
     k(0.55, {
@@ -687,7 +727,7 @@ function small() {
     });
     // It isn't there. He pokes about a little to be sure.
     k(0.85, { hip: [0.12, 0.275, 0], pole: [0.03, 0.0], bend: 0.5 });
-    k(1.1, { hip: [0.12, 0.275, 0], pole: [0.06, 0.02], bend: 0.5 });
+    k(1.1, { hip: [0.12, 0.275, 0], pole: [0.06, -0.03], bend: 0.5 });
     k(1.35, { hip: [0.1, 0.285, 0], pole: [0.045, 0.03], bend: 0.45, grip: [0.25, -0.05, 0.09] });
   });
   steps(t, "front", when("jab", 0.2), when("jab", 0.41), [0.24, -0.03], 0.04);
@@ -732,15 +772,18 @@ function small() {
       backHand: [-0.02, 0.06, 0.22],
       pole: [0.15, 0.4],
     });
-    k(0.22, { apart: 0.22, grip: [0.18, -0.02, -0.04] });
+    k(0.0, { reach: 0.62 });
+    k(0.55, { reach: 0.5 });
+    k(1.2, { reach: 0.55 });
+    k(0.22, { reach: 0.5, apart: 0.22, grip: [0.18, -0.02, -0.04] });
     k(0.6, {
-      lean: -0.3,
+      lean: -0.42,
       hip: [0.0, 0.325, 0.03],
       bend: 0.1,
       backHand: [0.05, 0.16, 0.18],
       pole: [-0.35, 0.05],
     });
-    k(0.6, { back: [-0.16, 0.13, 0.12], grip: [0.18, -0.02, -0.12] });
+    k(0.6, { back: [-0.2, 0.19, 0.15], grip: [0.18, -0.02, -0.12] });
     k(0.95, { lean: 0.2, hip: [0.0, 0.31, -0.02], backHand: [-0.03, 0.02, 0.23], pole: [0.1, 0.35] });
     k(0.95, { back: [-0.14, 0.05, 0.06] });
     k(1.05, { back: [-0.13, 0.03, 0.045] });
@@ -938,7 +981,8 @@ function small() {
     k(1.65, {
       hip: [0, 0.35, 0],
       bend: 0.25,
-      face: 0.65,
+      face: 0.95,
+      rope: 0,
       frontHand: [0.13, -0.18, -0.09],
       backHand: [0.13, -0.18, 0.09],
     });
@@ -946,8 +990,7 @@ function small() {
   });
   steps(t, "front", when("back", 1.1), when("back", 1.35), [0.05, -0.05]);
   steps(t, "back", when("back", 1.35), when("back", 1.6), [-0.06, 0.06]);
-  pullsNet(t, LASTS - PULL * 3, LASTS);
-  t.key(LASTS, { frontHand: [0.21, -0.17, -0.045] });
+  pullsNet(t, LASTS - PULL * 6, LASTS + WORK_LASTS + PULL);
   return t;
 }
 
@@ -968,8 +1011,7 @@ const AT_THE_POLE = {
 };
 // Pushes the boat along: the hands go up the pole and the body leans on it.
 function punts(t, from, to) {
-  const ONE = 2.3;
-  for (let at = from; at < to - 0.4; at += ONE) {
+  for (let at = from; at < to - 0.4; at += PUSH) {
     t.key(at, {
       ...AT_THE_POLE,
       hip: [0.02, 0.372, 0.01],
@@ -977,14 +1019,14 @@ function punts(t, from, to) {
       grip: [0.14, 0.1, 0.12],
       pole: [0.0, 1.45],
     });
-    t.key(at + ONE * 0.45, {
+    t.key(at + PUSH * 0.45, {
       hip: [-0.03, 0.33, 0.01],
       bend: 0.36,
       grip: [0.13, -0.02, 0.12],
       pole: [0.0, 1.3],
       reach: 0.42,
     });
-    t.key(at + ONE * 0.7, {
+    t.key(at + PUSH * 0.7, {
       hip: [-0.01, 0.345, 0.01],
       bend: 0.22,
       grip: [0.13, 0.0, 0.12],
@@ -1003,7 +1045,7 @@ function punts(t, from, to) {
 
 function mateOfBig() {
   const t = person(AT_THE_POLE);
-  punts(t, 0, 2.3);
+  punts(t, -PUSH, PUSH);
   during(t, "seen", (k) => {
     k(1.4, { ...AT_THE_POLE });
     k(2.2, { ...AT_THE_POLE, hip: [0.01, 0.36, 0.01] });
@@ -1091,7 +1133,7 @@ function mateOfBig() {
   });
   during(t, "hand", (k) => {
     // Lets the pole lean, comes forward, kneels and reaches down.
-    k(0.0, { frontFree: 0, backFree: 1, nod: 0 });
+    k(0.0, { frontFree: 0, backFree: 1, nod: 0, root: [0, 0, 0] });
     k(0.1, { frontFree: 0.4 });
     k(0.2, { frontFree: 1, frontHand: [0.1, -0.16, -0.12], backHand: [0.08, -0.15, 0.13], face: 0.4 });
     k(0.5, { root: [0.16, 0, -0.02], bend: 0.2, hip: [0, 0.35, 0], face: 0.75, twist: 0, hipTurn: 0 });
@@ -1146,13 +1188,16 @@ function mateOfBig() {
   steps(t, "front", when("again", 1.1), when("again", 1.35), [0.06, -0.05], 0.05);
   steps(t, "back", when("again", 1.4), when("again", 1.6), [-0.06, 0.05], 0.04);
   during(t, "stands", (k) => {
-    // A pat on the back of whoever is still down there.
-    k(0.3, { bend: 0.15, root: [0.0, 0, 0] });
-    k(0.6, { bend: 0.4, root: [0.05, 0, 0], frontHand: [0.22, -0.1, -0.02] });
-    k(0.72, { frontHand: [0.22, -0.17, -0.02] });
-    k(0.84, { frontHand: [0.22, -0.1, -0.02] });
-    k(0.96, { frontHand: [0.22, -0.17, -0.02] });
-    k(1.4, { bend: 0.05, root: [0, 0, 0], frontHand: [0.05, -0.23, -0.13] });
+    // A pat on the back of whoever is still down there, and then he bends for the cloth that lies behind him.
+    k(0.1, { bend: 0.15, root: [0.0, 0, 0] });
+    k(0.35, { bend: 0.45, root: [0.05, 0, 0], frontHand: [0.22, -0.1, -0.02] });
+    k(0.47, { frontHand: [0.22, -0.17, -0.02] });
+    k(0.59, { frontHand: [0.22, -0.1, -0.02] });
+    k(0.71, { frontHand: [0.22, -0.17, -0.02] });
+    k(0.8, { bend: 0.4, hip: [0, 0.35, 0], frontHand: [0.12, -0.18, -0.1], backHand: [0.08, -0.22, 0.12] });
+    k(1.2, { bend: 1.02, hip: [-0.02, 0.24, 0], root: [0, 0, 0], backHand: [0.13, -0.27, 0.05], fist: 1 });
+    k(1.25, { bend: 1.02, frontHand: [0.05, -0.23, -0.13] });
+    k(1.5, { bend: 0.4, hip: [0, 0.34, 0], backHand: [0.1, -0.2, 0.1] });
   });
   during(t, "shake", (k) => {
     // Both arms up in front of his face.
@@ -1189,18 +1234,33 @@ function mateOfBig() {
     k(1.55, { look: -0.25 });
     k(1.8, { look: 0.2 });
     k(2.1, { look: 0 });
-    k(2.4, { frontHand: [0.05, -0.23, -0.12], backHand: [0.05, -0.23, 0.13], bend: 0.05 });
-    // Bends for the pole that was dropped, and gives it back.
+  });
+  during(t, "dries", (k) => {
+    // Then he bends for the pole that was dropped, and gives it back.
+    k(1.9, { hip: [0, 0.365, 0], bend: 0.05 });
+    k(2.3, {
+      hip: [-0.02, 0.23, 0],
+      bend: 1.05,
+      frontHand: [0.14, -0.27, -0.02],
+      backHand: [0.03, -0.22, 0.13],
+      fist: 1,
+    });
   });
   during(t, "friends", (k) => {
-    k(0.0, { frontHand: [0.16, -0.08, -0.05], backHand: [0.06, -0.2, 0.13], fist: 1 });
+    k(0.0, {
+      frontHand: [0.16, -0.08, -0.05],
+      backHand: [0.06, -0.2, 0.13],
+      fist: 1,
+      bend: 0.1,
+      hip: [0, 0.36, 0],
+    });
     k(0.28, { frontHand: [0.22, -0.05, -0.02], bend: 0.12, twist: 0.0 });
     k(0.6, { frontHand: [0.08, -0.15, -0.08], bend: 0.04, twist: 0.2, face: 0.1 });
     k(1.0, { frontHand: [0.1, 0.0, 0.08], backHand: [0.12, -0.1, 0.15] });
     k(1.1, { frontFree: 1, backFree: 1, ...pick(AT_THE_POLE, "grip", "pole", "reach", "apart") });
     k(1.3, { frontFree: 0, backFree: 0, face: 0 });
   });
-  punts(t, when("back", 0.3), LASTS);
+  punts(t, LASTS - PUSH * 2, LASTS + WORK_LASTS + PUSH);
   return t;
 }
 
@@ -1215,11 +1275,9 @@ function holdsOn(t, late) {
   });
 }
 
-const pick = (from, ...names) => Object.fromEntries(names.map((name) => [name, from[name]]));
-
 function mateOfSmall() {
   const t = person(AT_THE_POLE);
-  punts(t, 0, 2.3);
+  punts(t, -PUSH, PUSH);
   during(t, "seen", (k) => k(1.8, { ...AT_THE_POLE }));
   during(t, "swing", (k) => {
     k(0.1, { ...AT_THE_POLE });
@@ -1285,11 +1343,12 @@ function mateOfSmall() {
     k(0.8, { bend: -0.04, hip: [-0.02, 0.365, 0.01] });
     k(1.4, { bend: 0.06, hip: [0, 0.36, 0.01] });
   });
-  punts(t, when("back", 0.0), LASTS);
+  punts(t, LASTS - PUSH * 2, LASTS + WORK_LASTS + PUSH);
   return t;
 }
 
 export const CAST = { big: big(), small: small(), mateOfBig: mateOfBig(), mateOfSmall: mateOfSmall() };
+Object.values(CAST).forEach((tracks) => tracks.beginAsItEnds(LASTS, when("seen"), when("seen", 0.9)));
 
 // ---- Who looks at what, from when. A place is somebody's head or chest, the end of a pole, or a spot on the water. ----
 const looks = (list) => list.map(([at, target]) => ({ at, target }));
@@ -1387,8 +1446,8 @@ export const TOUCHES = [
     who: "both",
     at,
     until: at,
-    before: 0.1,
-    after: 0.07,
+    before: 0.17,
+    after: 0.16,
     meets: [along, high, 0.06],
   })),
   { who: "both", at: LOCKED, until: LETS_GO, before: 0.4, after: 0.15, meets: [0, 0.82, 0.05] },
@@ -1397,7 +1456,7 @@ export const TOUCHES = [
 // How far the middle of each boat is from the middle between them.
 export const BOATS = makeTracks({ apart: 1.5 })
   .key(0, { apart: 1.5 })
-  .key(0.9, { apart: 1.47 })
+  .key(when("seen", 0.3), { apart: 1.47 })
   .key(when("seen", 1.9), { apart: 0.93 })
   .key(when("taunt", 0.6), { apart: 0.895 })
   .key(when("clacks", 0.9), { apart: 0.895 })
