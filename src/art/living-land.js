@@ -5,9 +5,10 @@ import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
 import { cropSpots, crops } from "./fields.js";
 import { cityCovers, grownCities, showGrowingCities } from "./great-city.js";
 import { groundHeight } from "./ground.js";
-import { landMarks } from "./land-marks.js";
+import { isOfRoad, landMarks, roadMarks } from "./land-marks.js";
 import { buildLandModels, landKinds, watered } from "./land-models.js";
 import { cropsBuiltOver } from "./seasons.js";
+import { roadLooks } from "./road-marks.js";
 import { townStandsOn } from "./settlement-marks.js";
 import { world } from "./stage.js";
 import { waterClock } from "./water.js";
@@ -19,6 +20,7 @@ import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { farmDecay, farmSize, landMemory } from "../rules/land.js";
+import { measureRoads, passRoadTime } from "../roads/road-progress.js";
 import { allRoads } from "../roads/roads.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
@@ -152,6 +154,7 @@ export function showLand() {
     return;
   }
   const land = landMemory();
+  measureRoads();
   showGrowingCities(land !== shownLand);
   const key = [
     state.turn,
@@ -195,13 +198,42 @@ export function showLand() {
   const atOnce = land !== shownLand;
   shownLand = land;
   shownKey = key;
+  shownRoads = roadLooks();
+  putUp(landMarks(), { atOnce });
+  clearCrops();
+  countLife(land);
+}
+
+// The builders have come a little further along their road.
+let shownRoads = "";
+function showRoads(seconds) {
+  passRoadTime(seconds);
+  const looks = roadLooks();
+  if (looks !== shownRoads) {
+    shownRoads = looks;
+    putUp(roadMarks(), { among: isOfRoad, soon: true });
+  }
+}
+
+const UNCARVED = ["sphinxRough", "sphinxHalf"];
+const CHIPPING = 7; // seconds until the stone around a sphinx has been cut away
+
+// Brings what stands on the land in step with `marks`. What isn't among them goes, if its name is one of `among`.
+function putUp(marks, { atOnce = false, among = () => true, soon = false }) {
   const wanted = new Set();
-  for (const mark of landMarks()) {
+  for (const mark of marks) {
     wanted.add(mark.name);
     const old = things.get(mark.name);
     // A tree that is cut down in the middle of a season is seen falling (src/movement/woodcutters.js).
     const falls = old?.kind === "acacia" && mark.kind === "stump" && monthNow() > 1;
-    const wait = atOnce || falls ? -1 : 0.5 + unevenness(mark.x, mark.z) * 1.1;
+    // The next shape of a sphinx is already inside the stone, and a block has come on a sledge.
+    const carved = UNCARVED.includes(old?.kind);
+    const wait =
+      atOnce || falls || carved || (soon && mark.kind === "sphinxRough")
+        ? -1
+        : soon
+          ? 0.05
+          : 0.5 + unevenness(mark.x, mark.z) * 1.1;
     if (old && old.kind === mark.kind && old.x === mark.x && old.z === mark.z) {
       old.liftGoal = mark.lift;
       old.sizeGoal = mark.size;
@@ -216,7 +248,7 @@ export function showLand() {
       continue;
     }
     if (old) {
-      retire(old, atOnce || falls, wait);
+      retire(old, atOnce || falls, Math.max(0, wait), carved ? CHIPPING : GROW_SECONDS);
     }
     const thing = add(mark, wait);
     things.set(mark.name, thing);
@@ -225,22 +257,21 @@ export function showLand() {
     }
   }
   for (const [name, thing] of things) {
-    if (!wanted.has(name)) {
+    if (!wanted.has(name) && among(name)) {
       things.delete(name);
       retire(thing, atOnce, 0.3);
     }
   }
-  clearCrops();
-  countLife(land);
 }
 
-function retire(thing, atOnce, wait) {
+function retire(thing, atOnce, wait, lasts = GROW_SECONDS) {
   if (atOnce) {
     moving.delete(thing);
     remove(thing);
   } else {
     thing.wanted = 0;
     thing.wait = wait;
+    thing.lasts = lasts;
     thing.age = 0;
     moving.add(thing);
   }
@@ -267,7 +298,7 @@ function animateGrowth(seconds, bargeX) {
       continue;
     }
     thing.age += seconds;
-    const share = Math.min(1, thing.age / GROW_SECONDS);
+    const share = Math.min(1, thing.age / (thing.lasts ?? GROW_SECONDS));
     if (thing.wanted) {
       // Comes up a little too big and settles.
       const left = share - 1;
@@ -417,6 +448,7 @@ export function animateLand(seconds, bargeX) {
     globalThis.maatTrying.changed = false; // see src/rules/great-cities.js
     showLand();
   }
+  showRoads(seconds);
   const time = waterClock.value;
   animateGrowth(seconds, bargeX);
   animateBoats(seconds);

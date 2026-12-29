@@ -14,17 +14,22 @@ import {
   isFinished,
   kindOf,
   LOVED,
+  isPaved,
+  missingFor,
+  needsCarvers,
+  nextShare,
   PAVED,
   paceOf,
   ROAD_KINDS,
   roadBeingLaid,
   ROADS,
   roadStore,
-  seasonsOf,
 } from "./roads.js";
 import {
   askAboutRoads,
   heirFindsRoad,
+  noCarvers,
+  ramsWillBeRead,
   roadFacts,
   roadIsFinished,
   theyCarvedDogs,
@@ -74,26 +79,52 @@ function somebodyOffers() {
   }
 }
 
+// The road stays as it is until there are carvers again, and meanwhile the builders are free for something else.
+function stopForCarvers(road) {
+  road.waits = 1;
+  roadStore().now = null;
+  if (atHome() && !road.toldCarvers) {
+    road.toldCarvers = 1;
+    queueScene(noCarvers(road));
+  } else {
+    tell(road, "carversGone", "bad");
+  }
+}
+
+function carversComeBack() {
+  const road = allRoads().find((one) => one.waits && !needsCarvers(one));
+  if (road && !roadBeingLaid() && buildersGuild()) {
+    delete road.waits;
+    roadStore().now = road.id;
+    tell(road, "carversBack", "good");
+  }
+}
+
 function workGoesOn() {
+  carversComeBack();
   const road = roadBeingLaid();
   if (!road) {
     return;
   }
-  const pace = paceOf(road);
-  if (!pace) {
+  if (needsCarvers(road)) {
+    stopForCarvers(road);
+    return;
+  }
+  if (!paceOf(road)) {
     return;
   }
   const { each } = ROAD_KINDS[kindOf(road)];
-  const missing = Object.keys(each).find((thing) => state[thing] < each[thing]);
+  const missing = missingFor(road);
   if (missing) {
     tell(road, "short", "bad", { thing: missing });
     return;
   }
+  const further = nextShare(road);
   for (const thing in each) {
     state[thing] = Math.round((state[thing] - each[thing]) * 10) / 10;
   }
   const before = road.done;
-  road.done = Math.min(1, road.done + pace / seasonsOf(road));
+  road.done = Math.min(1, road.done + further);
   if (kindOf(road) === "canal") {
     for (const index of citiesReached(road.id, before, road.done)) {
       tell(road, "reached", "good", { city: CITIES[index].n });
@@ -106,13 +137,21 @@ function workGoesOn() {
     road.king2 = state.king.n;
     roadStore().now = null;
     tell(road, "finished", "good");
-    queueScene(roadIsFinished(road));
+    if (road.taken) {
+      ramsWillBeRead(road);
+    } else {
+      queueScene(roadIsFinished(road));
+    }
     return;
   }
-  if (kindOf(road) !== "sphinx") {
+  if (kindOf(road) !== "sphinx" || road.taken) {
     return;
   }
   if (before < PAVED && road.done >= PAVED) {
+    if (needsCarvers(road)) {
+      stopForCarvers(road);
+      return;
+    }
     tell(road, "paved", "good");
   }
   if (!road.told && road.done >= FIRST_CARVED && atHome()) {
@@ -142,16 +181,17 @@ function sandBlows() {
 function godIsCarried() {
   for (const road of allRoads()) {
     const { city } = ROADS[road.id];
-    if (city === undefined || !isFinished(road) || road.sand >= LYING) {
+    if (city === undefined || !isPaved(road) || road.sand >= LYING) {
       continue;
     }
     const home = state.cities[city];
     if (home.dead || home.held) {
       continue;
     }
-    home.god = clamp(home.god + 5, 0, 100);
-    pleaseCity(city, 3);
-    shiftLoyalty("priests", 2);
-    tell(road, "festival", "good");
+    const lined = isFinished(road);
+    home.god = clamp(home.god + (lined ? 5 : 2), 0, 100);
+    pleaseCity(city, lined ? 3 : 1);
+    shiftLoyalty("priests", lined ? 2 : 1);
+    tell(road, lined ? "festival" : "festivalPlain", "good");
   }
 }

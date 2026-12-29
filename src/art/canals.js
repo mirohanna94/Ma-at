@@ -11,6 +11,7 @@ import { clamp, lerp } from "../lib/maths.js";
 import { CANAL_HALF, insideCanal } from "../map/canal-lines.js";
 import { freeLand, unevenness } from "../map/land-spots.js";
 import { roadPieces } from "../map/road-lines.js";
+import { endsAt, shownOf } from "../roads/road-progress.js";
 import { roadOf } from "../roads/roads.js";
 import { state } from "../rules/state.js";
 
@@ -174,7 +175,7 @@ export function animateCanals(seconds) {
   for (const id of IDS) {
     const canal = canals[id];
     const road = roadOf(id);
-    const done = road?.done ?? 0;
+    const done = road ? shownOf(road) : 0;
     const wet = 1 - (road?.sand ?? 0);
     // A game that has just been opened shows it as it is.
     canal.dug = canal.dug === null ? done : canal.dug + clamp(done - canal.dug, -1, GROWS * seconds);
@@ -205,7 +206,7 @@ export function canalRuns(x, z, margin = 0.6) {
       return false;
     }
     const { pieces } = canals[id];
-    const last = pieces.length * road.done;
+    const last = pieces.length * endsAt(road);
     return pieces.some(
       (piece, i) =>
         i < last && Math.hypot(piece.x - x, piece.z - z) < margin + pondAt(id, i, pieces.length - 1),

@@ -32,7 +32,7 @@ function burn(home, kind, share, side) {
     healed: 0,
     scar: 1,
     turn: state.turn,
-    size: home.built ?? 0.3,
+    size: left ? old.size : (home.built ?? 0.3), // the same fire goes on where it was
     ...(side !== undefined && { side }),
   };
 }

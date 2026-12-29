@@ -14,15 +14,16 @@ const { matterStore } = await import("../src/matters/tools.js");
 const { march, marching, setOut, ENEMIES } = await import("../src/invasion/enemies.js");
 const { warnPharaoh } = await import("../src/invasion/warning.js");
 const { mineCost, mineDeaths, mineGold } = await import("../src/rules/mine.js");
-const { crewOfGuild, guildsOf } = await import("../src/guilds/guilds.js");
+const { crewOfGuild, guildsOf, makeGuildOf } = await import("../src/guilds/guilds.js");
 const { passSeason } = await import("../src/rules/season.js");
 const { inUnits } = await import("../src/text/amounts.js");
 const { isDry } = await import("../src/map/waters.js");
 const { roadPieces, sphinxPairs } = await import("../src/map/road-lines.js");
 const { CITIES } = await import("../src/text/cities.js");
+const { cityPlans } = await import("../src/map/growing-cities.js");
 const roads = await import("../src/roads/roads.js");
 const { roadsPassSeason } = await import("../src/roads/roads-season.js");
-const { askAboutRoads, heirFindsRoad, theyCarvedDogs, theyCarvedYourFace } =
+const { askAboutRoads, heirFindsRoad, noCarvers, theyCarvedDogs, theyCarvedYourFace } =
   await import("../src/roads/scenes.js");
 const { chanceOfStopping, meetOnTheRoad } = await import("../src/roads/enemies-on-the-road.js");
 const words = await import("../src/roads/text.js");
@@ -45,6 +46,11 @@ function seasons(count) {
     roadsPassSeason();
   }
 }
+const carversCome = () =>
+  makeGuildOf(
+    cityCrews().find(({ guild, city }) => !guild && city === 4),
+    "artists",
+  );
 const finish = (id) => {
   now().roads ??= { list: [], now: null, offered: 1 };
   now().roads.list.push({ id, done: 1, sand: 0, begun: 1, finished: 9, reign: 1, king: "Ramses" });
@@ -188,6 +194,8 @@ function hearAll() {
 test("everything about the roads can be heard to the end, and nothing that was written is never said", () => {
   for (let game = 0; game < 260; game++) {
     start();
+    carversCome();
+    hear(noCarvers({ id: "thebes" }));
     hear(askAboutRoads(game % 2 === 0));
     hear(askAboutRoads());
     for (const id of roads.ROAD_IDS) {
@@ -233,6 +241,7 @@ test("everything about the roads can be heard to the end, and nothing that was w
 });
 
 test("an heir is asked once about a road that isn't finished", () => {
+  carversCome();
   roads.layRoad("thebes");
   seasons(2);
   now().reign++;
@@ -250,12 +259,61 @@ test("builders who love you carve your face, and those who don't carve a dog", (
     [20, "look like dogs"],
   ]) {
     start();
+    carversCome();
     roads.layRoad("thebes");
     roads.roadOf("thebes").done = 0.5;
     builders().love = love;
     seasons(2);
     assert.ok(now().q.some(({ text }) => text.includes(line)));
   }
+});
+
+test("without artists a god gets a road and no sphinxes, and the work goes on by itself once they come", () => {
+  roads.layRoad("thebes");
+  seasons(9);
+  const road = roads.roadOf("thebes");
+  assert.equal(road.done, roads.PAVED);
+  assert.equal(now().roads.now, null, "the builders are free for something else");
+  assert.equal(now().q.filter(({ text }) => text.includes("can’t make it look back at you")).length, 1);
+  assert.equal(roads.canLay("thebes"), false);
+  assert.ok(roads.canLay("mine"));
+  assert.ok(
+    now().log.some(({ t }) => t.includes("nothing standing beside it")),
+    "the god is carried along it anyway",
+  );
+  carversCome();
+  rich();
+  seasons(1);
+  assert.equal(now().roads.now, "thebes");
+  rich();
+  seasons(12);
+  assert.equal(road.done, 1);
+});
+
+test("the rams of Ramses have to be dragged here, and need no carvers", () => {
+  roads.takeOldSphinxes("thebes");
+  seasons(1);
+  const road = roads.roadOf("thebes");
+  assert.ok(road.done > 0.1 && road.done < 1);
+  seasons(5);
+  assert.equal(road.done, 1);
+  assert.equal(now().q.length, 0);
+});
+
+test("every sphinx comes as a rough block, is half carved and then finished, one after the other", async () => {
+  const { sphinxAges, stageOf } = await import("../src/roads/sphinx-stages.js");
+  const order = [null, "rough", "half", "finished"];
+  let last = sphinxAges(20, 0).map(stageOf);
+  assert.ok(last.every((stage) => stage === null));
+  for (let share = 0; share <= 1; share += 0.005) {
+    const stages = sphinxAges(20, share).map(stageOf);
+    stages.forEach((stage, i) => {
+      const step = order.indexOf(stage) - order.indexOf(last[i]);
+      assert.ok(step === 0 || step === 1);
+    });
+    last = stages;
+  }
+  assert.ok(sphinxAges(20, 1).every((age) => stageOf(age) === "finished"));
 });
 
 test("the master builder comes once by himself, and older saves have no roads and go on", () => {
@@ -271,16 +329,28 @@ test("the master builder comes once by himself, and older saves have no roads an
   assert.equal(now().q.length, 0);
 });
 
-test("every road runs over dry land, and sphinxes stand beside the two that have them", () => {
+test("every road begins in a city and runs over dry land, and sphinxes stand beside the two that have them", () => {
   for (const id of roads.ROAD_IDS) {
     assert.ok(roadPieces(id).length > 10, id);
     assert.ok(
       // A canal begins in the river, and one of them ends in the water that runs to the Fayum.
       roadPieces(id)
         .slice(...(roads.ROADS[id].kind === "canal" ? [3, -4] : [0]))
-        .every(({ x, z }) => isDry(x, z, 0.1)),
+        .filter(({ x, z }) => !isDry(x, z, 0.1)).length <= (id === "coast" ? 3 : 0), // it goes over an arm on a bridge
       id,
     );
+  }
+  for (const id of ["mine", "libya", "coast", "kush"]) {
+    const home = cityPlans[roads.ROADS[id].from];
+    const [start] = roadPieces(id);
+    const near = home.plots
+      .filter(({ from }) => from < 0.26)
+      .map(({ x, z }) => Math.hypot(x - start.x, z - start.z));
+    assert.ok(Math.min(...near) < 1.8, id + " begins at the edge of a small town: " + Math.min(...near));
+    const inTheWay = cityPlans.flatMap(({ plots }) =>
+      plots.filter((plot) => roadPieces(id).some(({ x, z }) => Math.hypot(plot.x - x, plot.z - z) < 0.4)),
+    );
+    assert.equal(inTheWay.length, 0, id + " has houses on it");
   }
   assert.ok(sphinxPairs("thebes").length > 20 && sphinxPairs("abydos").length > 9);
 });

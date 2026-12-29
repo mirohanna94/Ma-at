@@ -1,0 +1,50 @@
+// How far the map shows each road and canal. The rules count in seasons, but the builders work every day, so what is shown
+// grows a little at a time, all through the season, and has caught up with the rules when the season ends.
+import { clamp } from "../lib/maths.js";
+import { roadAt } from "../map/road-lines.js";
+import { landHasTurned } from "../movement/season-turn.js";
+import { workAt, workDone } from "../movement/river-clock.js";
+import { allRoads, nextShare, roadBeingLaid } from "./roads.js";
+
+const MONTH = 40; // seconds that a month's work takes while you watch
+const CATCHES_UP = 0.03; // of a road, in a second, when a month was over sooner than that
+const roads = new Map();
+
+// What this season's work will bring, and how much of that is done by now.
+export function measureRoads() {
+  const laying = roadBeingLaid();
+  for (const road of allRoads()) {
+    const known = roads.get(road.id);
+    const next = road === laying ? nextShare(road) : 0;
+    const { x } = roadAt(road.id, road.done);
+    // While the barge sails home the season's work has already been counted.
+    const share = next && landHasTurned(x) ? workDone(workAt(x), MONTH) : 0;
+    const goal = Math.min(1, road.done + next * share);
+    if (known?.road !== road || road.done < known.done) {
+      roads.set(road.id, { road, shown: goal, done: road.done, going: false, goal, ends: road.done + next });
+    } else {
+      Object.assign(known, { goal, done: road.done, ends: road.done + next });
+    }
+  }
+}
+
+export function passRoadTime(seconds) {
+  measureRoads();
+  for (const one of roads.values()) {
+    const before = one.shown;
+    // Nothing that was laid is taken away again, even when the stone ran out before the season did.
+    const step = globalThis.maatTrying?.watching ? 1 : CATCHES_UP * seconds;
+    one.shown += clamp(one.goal - one.shown, 0, step);
+    one.going = one.shown > before;
+  }
+}
+
+const about = (road) => {
+  const known = roads.get(road.id);
+  return known?.road === road ? known : null;
+};
+export const shownOf = (road) => about(road)?.shown ?? road.done;
+/** Whether anything is being added now. */
+export const isGoingOn = (road) => about(road)?.going ?? false;
+/** How far it will be when this season ends. */
+export const endsAt = (road) => Math.max(about(road)?.ends ?? road.done, shownOf(road));

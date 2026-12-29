@@ -57,7 +57,46 @@ const pharaohHead = (skin, cloth, stripe) => [
   box(0.022, 0.06, 0.022, stripe, 0, 0.29, 0.155),
 ];
 
+const LINE = "#a5442c";
+// The stone as it comes: a long block, and a higher one at the front where the head will be. The red lines are the carver's.
+const roughStone = () => [
+  box(0.33, 0.34, 0.68, "#cdb27d", 0, 0, 0),
+  box(0.31, 0.012, 0.66, "#dcc594", 0, 0.335, 0),
+  box(0.27, 0.22, 0.3, "#cdb27d", 0, 0.33, 0.12),
+  box(0.25, 0.012, 0.28, "#dcc594", 0, 0.545, 0.12),
+  ...[-1, 1].flatMap((side) => [
+    box(0.004, 0.01, 0.66, LINE, side * 0.166, 0.14, 0),
+    box(0.004, 0.33, 0.01, LINE, side * 0.166, 0.01, -0.12),
+    box(0.004, 0.2, 0.01, LINE, side * 0.136, 0.34, 0.12),
+  ]),
+];
+
 export const ROAD_MODELS = {
+  sphinxRough: () => roughStone(),
+  // The body is there, and the head is still a square lump.
+  sphinxHalf: () => [
+    ...lion(),
+    box(0.27, 0.14, 0.3, "#d3b984", 0, 0.13, 0.15),
+    box(0.2, 0.26, 0.24, "#d3b984", 0, 0.27, 0.12),
+    box(0.004, 0.24, 0.008, LINE, 0.102, 0.28, 0.12),
+    box(0.004, 0.24, 0.008, LINE, -0.102, 0.28, 0.12),
+    box(0.204, 0.008, 0.004, LINE, 0, 0.4, 0.242),
+  ],
+  roadCleared: () => [
+    box(1.14, 0.025, 0.5, "#c79f66", 0, -0.02, 0),
+    ...[-1, 1].map((side) => box(1.1, 0.012, 0.012, "#8d6236", 0, 0.05, side * 0.27)),
+    ...[-1, 1].flatMap((side) =>
+      [-0.5, 0.5].map((x) => box(0.025, 0.13, 0.025, WOOD, x, -0.02, side * 0.27)),
+    ),
+  ],
+  roadFortBegun: () => [
+    ...[-1, 1].flatMap((side) => [
+      box(1.5, 0.17, 0.15, BRICK, 0, -0.03, side * 0.62),
+      box(0.15, 0.17, 1.2, BRICK, side * 0.7, -0.03, 0),
+      ...[-1, 1].map((end) => box(0.34, 0.24, 0.34, "#c99c60", side * 0.7, -0.03, end * 0.62)),
+    ]),
+    ...[-0.3, 0, 0.3].map((x) => box(0.24, 0.14, 0.18, BRICK_TOP, x, -0.03, -0.1)),
+  ],
   roadLaid: () => [
     box(1.12, 0.06, 0.4, "#ddb87e", 0, -0.02, 0),
     ...[-1, 1].flatMap((side) =>
@@ -72,6 +111,28 @@ export const ROAD_MODELS = {
       [-0.15, 0.15].map((z, j) => box(0.33, 0.012, 0.27, (i + j) % 2 ? "#eddcb4" : "#e6d2a6", x, 0.04, z)),
     ),
     ...[-1, 1].map((side) => box(1.1, 0.075, 0.04, "#cdb27d", 0, -0.02, side * 0.31)),
+  ],
+  roadBridge: () => [
+    box(1.14, 0.05, 0.56, "#a87a48", 0, 0.06, 0),
+    ...[-0.48, -0.32, -0.16, 0, 0.16, 0.32, 0.48].map((x) => box(0.13, 0.02, 0.6, "#c2935a", x, 0.11, 0)),
+    ...[-1, 1].flatMap((side) => [
+      box(1.14, 0.03, 0.03, WOOD, 0, 0.29, side * 0.28),
+      ...[-0.45, 0, 0.45].map((x) => box(0.05, 0.72, 0.05, WOOD, x, -0.42, side * 0.28)),
+    ]),
+  ],
+  // Two towers of brick with a beam across, for the end of a street.
+  roadGate: () => [
+    ...[-1, 1].flatMap((side) => [
+      box(0.42, 0.95, 0.4, BRICK, 0, -0.03, side * 0.56),
+      box(0.48, 0.07, 0.46, BRICK_TOP, 0, 0.92, side * 0.56),
+      box(0.03, 0.34, 0.16, RED, 0.215, 0.35, side * 0.56),
+      box(0.03, 0.34, 0.16, RED, -0.215, 0.35, side * 0.56),
+      cylinder(0.014, 0.014, 0.5, WOOD, 0, 0.98, side * 0.56, 5),
+      box(0.2, 0.1, 0.012, side > 0 ? RED : BLUE, 0.11, 1.36, side * 0.56),
+      box(0.16, 0.5, 1.1, BRICK, 0, -0.03, side * 1.28),
+    ]),
+    box(0.26, 0.09, 0.8, WOOD, 0, 0.72, 0),
+    box(0.3, 0.04, 0.84, BRICK_TOP, 0, 0.8, 0),
   ],
   roadSand: () => [
     dome(0.42, 0.11, "#e9c78f", 0, -0.02, 0.05),
@@ -117,4 +178,4 @@ export const ROAD_MODELS = {
     placeShape(cylinder(0.014, 0.022, 0.24, PALE, 0, 0, 0, 5), 0, 0.27, -0.33, -0.5),
   ],
 };
-export const ROAD_FLAT = ["roadLaid", "roadPaved", "roadSand"];
+export const ROAD_FLAT = ["roadLaid", "roadPaved", "roadSand", "roadCleared"];

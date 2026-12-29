@@ -1,6 +1,7 @@
 // The plan of Thebes, the greatest of the cities (city-plan.js makes it). Sizes go from 0.24, a small town, to 0.8, a great city
 // of about 2,200 houses.
 import { HOUSE_SIZE, planCity, TEMPLE_SIZE } from "./city-plan.js";
+import { nearMineRoad } from "./desert-spots.js";
 import { CITY_SPOTS } from "./geography.js";
 import { SETTLEMENT_SPOTS } from "./settlement-spots.js";
 import { clouds } from "../lib/chance.js";
@@ -17,6 +18,10 @@ let otherTowns;
 
 // Its edge is uneven, and more so once it is big.
 function reach(u, v, toMap, toPlan) {
+  const { x, z } = toMap(u, v);
+  if (nearMineRoad(x, z)) {
+    return Infinity;
+  }
   otherTowns ??= NEIGHBOURS.map(({ x, z }) => toPlan(x, z));
   const far = Math.hypot(u / 30, v / 40);
   const uneven = (clouds(u * 0.1 + 5, v * 0.1) - 0.5) * 0.42 * Math.min(1, far + 0.2);
