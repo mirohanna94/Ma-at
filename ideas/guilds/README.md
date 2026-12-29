@@ -163,7 +163,7 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
 **Built on a branch, waiting for a verdict.** Asked for: "I like the wall around the city. I like rebuild the city." Obelisks
 were talked about for the builders too, and dropped, because they're a stonemason's work. The rest, and the numbers, are Claude's.
 
-- Tap a city to send the builders there. They do one city at a time, and only while they have no other work.
+- Tap a city to send the builders there. They do one city at a time, and only while a crew of theirs is there.
 - **A high wall** costs 800 blocks of stone and 800 sacks, and takes a year. Only the guild can build one. The pharaoh chooses
   whose name is pressed into the bricks.
 - With a high wall, a battle outside it is easier, and a lost one doesn't cost you the city. The enemy camps outside, and each
@@ -248,3 +248,21 @@ Seasons that it takes with everything else in plenty (`node tools/great-works-ov
 | Obelisks | 3.0, 2.2    | 3.0, 3.0            | 6.0, 3.8      | 6.0, 3.9      |
 
 Woodcutters have a quarter of their own in Thebes too, with a yard of logs, and trees in the middle that nobody may cut.
+
+## Work that a guild leads
+
+**Built on a branch, waiting for a verdict.** Asked for: guild work "will only appear if the guild is active in your Egypt",
+"you must put at least one specialized unit into those tasks, but you can add other nonspecialized units to help make the work
+go faster", "as if they’re being directed by the experts". Which work it is, and the numbers, are Claude's. The code is
+`src/guilds/guild-tasks.js`. Another guild task is one more line in `GUILD_TASKS`.
+
+- Builders lead walls and ruined cities (`works`), and boatmen lead big cedar boats (`shipyard`). They're places in the
+  season's orders, on the stones for Building and The land, and only while that guild is alive.
+- A crew of the guild has to be there. It can lead two other crews, and each of those does half as much as the guild's own.
+- When the last crew of the guild leaves, the helpers go home. When the work is done, everybody does.
+- A full guild walls a city in three seasons, or two with help. A big boat takes two, or one with two crews helping.
+- The guild's people go by themselves when the work is ordered, if they're at home. They're away from their fields while they
+  do it, and they eat from the store, which wasn't so before.
+- Research, raids and training soldiers are for the guild alone. Everything else is open to anybody, only less well done.
+- In games of 60 seasons (`node tools/city-walls-over-time.mjs`), a player who walls and rebuilds loses 0.36 cities instead of
+  0.62, and spends 0.9 city-seasons in ruins instead of 3.3. Those builders worked without any helpers.

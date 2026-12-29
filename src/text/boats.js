@@ -30,8 +30,10 @@ export const BAND = {
   sailing: "The {boat} is carrying {things} to {city}",
   donkeys: "Donkeys are carrying {things} to {city}, {when}",
   building: "A new one is being built at Memphis, and she’ll be ready when this season ends.",
+  inTheYard: "The boatmen are building a new one. They’ll need {time}.",
+  yardWaits: "There’s a boat half built, and nobody is working on her. Send a crew of boatmen to finish her.",
   build: "Build another boat",
-  needs: "Takes {cedar} and {linen}, and a season",
+  needs: "Takes {cedar} and {linen}. The boatmen need two seasons, or one with two crews to help them",
   have: "You have {cedar} and {linen}.",
   boatmen:
     "Only a guild of boatmen can build a boat as big as this. You can open a school for them under “The guilds”.",

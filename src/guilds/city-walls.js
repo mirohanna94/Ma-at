@@ -1,12 +1,13 @@
 // What only the builders' guild can do for a city: put a high wall round it, and put it up again after an enemy has been there.
-// They do one of these at a time, while they have no other work. A city that nobody helps mends by itself, but slowly.
+// They do one of these at a time, with other crews to help them if the pharaoh sends any (guild-tasks.js). A city that nobody helps mends by itself, but slowly.
 // The scenes are in city-walls-scenes.js. This file is asked by the battle and the map, so it knows nothing of either.
-import { crewOfGuild, guildsOf, strengthOf } from "./guilds.js";
+import { expertsGoTo, taskPower } from "./guild-tasks.js";
+import { guildsOf, strengthOf } from "./guilds.js";
 import { inStore, round, take } from "./supplies.js";
 import { state } from "../rules/state.js";
 
 const COSTS = { wall: { stone: 8, grain: 4 }, rebuild: { stone: 4 } };
-const A_SEASON = { wall: 1 / 3, rebuild: 0.4 }; // what a full guild gets done
+const A_SEASON = { wall: 1 / 3, rebuild: 0.45 }; // what a full guild gets done alone
 const BY_THEMSELVES = 0.1; // of a wrecked city, each season
 const LEFT_STANDING = 0.5; // of a high wall, once an enemy has been through it
 const HOLDS = 2; // battles that can be lost outside a high wall before the city is
@@ -66,16 +67,17 @@ export function workCosts(what, city) {
 }
 export const canPay = (costs) => costs.every(([thing, amount]) => inStore(thing) >= amount);
 
-// How much of a full guild is free to do it: whoever isn't at the quarry or on the pharaoh's own building.
-export const buildersFree = () =>
-  Math.min(
-    1.5,
-    grown()
-      .filter((guild) => !crewOfGuild(guild)?.place)
-      .reduce((sum, guild) => sum + strengthOf(guild), 0),
-  );
+// How much gets done by the builders who were sent there, and by whoever is helping them.
+export const buildersFree = () => taskPower("works");
 
-// Seasons until it's done, if all of the builders are at it.
+// Everything that they could be asked to do now, for somebody who wants to choose from a list.
+export const cityJobs = () =>
+  state.cities.flatMap((_, city) => {
+    const what = workNeeded(city);
+    return what ? [{ what, city, costs: workCosts(what, city), seasons: seasonsLeft(what, city) }] : [];
+  });
+
+// Seasons until it's done with the people who are at it, or with the whole guild if they haven't gone yet.
 export function seasonsLeft(what, city) {
   const power =
     buildersFree() ||
@@ -102,7 +104,8 @@ export function startCityWork(what, city) {
     wall.by = state.king.n;
     delete wall.broken;
   }
-  state.guilds.cityWork = { what, city };
+  state.guilds.cityWork = { what, city, led: 1 };
+  expertsGoTo("works");
   return true;
 }
 

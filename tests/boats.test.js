@@ -101,10 +101,13 @@ test("a boat costs cedar and linen and is ready when the season ends", () => {
   assert.deepEqual([now().cedar, now().linen], [0, 0]);
   Object.assign(now(), { cedar: 4, linen: 2 });
   assert.ok(!boats.canBuild(), "one at a time");
+  assert.equal(crewFrom(EDFU).place, "shipyard");
+  assert.equal(boats.boatReadyIn(), 2);
   boats.boatsPassSeason();
   assert.equal(boats.fleet().boats.length, 1);
   now().turn++;
   boats.boatsPassSeason();
+  assert.equal(crewFrom(EDFU).place, null, "they go home when she's ready");
   assert.equal(boats.fleet().boats.length, 2);
   assert.equal(new Set(boats.fleet().boats.map(({ n }) => n)).size, 2);
 });

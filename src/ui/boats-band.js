@@ -1,10 +1,12 @@
 // The boats, on the stone beside the season's orders: the river people's feluccas, how to get more of them and keep them sound, where each
 // cedar boat is, what the donkeys carry instead, and building another.
+import { workTime } from "./city-work-panel.js";
 import { byId, make } from "../lib/dom.js";
 import { bigBoatsCanBeBuilt } from "../guilds/benefits.js";
 import {
   boatOf,
   boatsKnown,
+  boatReadyIn,
   buildBoat,
   canBuild,
   fleet,
@@ -134,9 +136,12 @@ export function showBoats() {
     ...(fleet().boats.length ? [] : [BAND.none]),
     ...loads.filter(({ by }) => by === "donkey").map((load) => fill(BAND.donkeys, about(load))),
     ...(fleet().building ? [BAND.building] : []),
+    ...(fleet().yard
+      ? [boatReadyIn() ? fill(BAND.inTheYard, { time: workTime(boatReadyIn()) }) : BAND.yardWaits]
+      : []),
   ].map(line);
   band.replaceChildren(...(feluccasKnown() ? riverPeople() : []), words, ...lines);
-  if (!fleet().building) {
+  if (!fleet().building && !fleet().yard) {
     band.append(
       choice(BAND.build, fill(BAND.needs, wood(TO_BUILD)), canBuild(), buildBoat),
       line(`${fill(BAND.have, wood(state))} ${canBuild() || !bigBoatsCanBeBuilt() ? "" : BAND.where}`),

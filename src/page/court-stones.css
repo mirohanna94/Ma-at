@@ -487,7 +487,7 @@
   }
   /* narrow banners, so that the words beside them get the room */
   .in:has(.job:nth-child(5)) .job:not(.nobody, .many) {
-    grid-template-columns: minmax(0, 1fr) 64px;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .in:has(.job:nth-child(5)) .job h4 small {
     display: inline;

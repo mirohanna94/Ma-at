@@ -440,6 +440,8 @@ export const SCENES = {
       looms: "weaving",
       wood: "cutting acacia",
       statues: "carving statues",
+      works: "carrying bricks for your builders",
+      shipyard: "carrying planks for your boatmen",
     },
     ask: {
       t: "What would it cost me?",

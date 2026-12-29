@@ -60,7 +60,7 @@ const WAYS = {
   "boats, never replaced": () => {},
   "a new boat for each one lost": () => {
     boatmenAtHome();
-    if (boats.fleet().boats.length < 2 && !boats.fleet().building) {
+    if (boats.fleet().boats.length < 2 && !boats.fleet().building && !boats.fleet().yard) {
       if (boats.canBuild()) {
         boats.buildBoat();
       } else if (!now().caravan && (now().cedar || 0) < boats.TO_BUILD.cedar && now().gold >= 3) {

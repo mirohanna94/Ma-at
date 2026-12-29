@@ -57,7 +57,7 @@ function workOnCities() {
   if (!guild) {
     return;
   }
-  crewOfGuild(guild).place = null;
+  crewOfGuild(guild).place = cityWork() ? "works" : null;
   placeEveryone();
   if (!cityWork()) {
     const wanted = (what) => MOST_WANTED.find((city) => workNeeded(city) === what);

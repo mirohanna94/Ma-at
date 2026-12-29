@@ -10,7 +10,7 @@ export const CITY_WORK = {
   byThemselves: "Its people are doing it by themselves, and they’ll need {time}.",
   rebuilding: "The builders’ guild is putting it up again. They’ll need {time}.",
   walling: "The builders’ guild is putting a high wall round it. They’ll need {time}.",
-  waiting: "The builders’ guild has begun here, but they’ve been sent to do something else.",
+  waiting: "The builders’ guild has begun here, but nobody has been sent to go on with it.",
   stopped: "A high wall was begun here, and nobody is working on it.",
   broken: "What’s left of its high wall still stands on both sides of the gate.",
   wall: {
@@ -30,9 +30,9 @@ export const CITY_WORK = {
     wall: "They’re putting a high wall round {city}. It’ll take them {time}",
     rebuild: "They’re putting {city} up again. It’ll take them {time}",
   },
-  stands: "{city} is waiting for them. They’ll go on once they have no other work",
+  stands: "{city} is waiting for them. They’ll go on once a crew of theirs is sent there",
   ask: "Tap a city on the map to have them put a high wall round it, or put it up again if an enemy has been there",
-  asked: "They’ll do it while they have no other work",
+  asked: "A crew of theirs has to go, and other crews can help them",
 };
 
 export const CITY_WORK_NOTES = {

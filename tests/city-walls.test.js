@@ -81,7 +81,7 @@ beforeEach(() => {
   crew().place = null;
 });
 
-test("the builders wall a city in a year, and only while they have no other work", () => {
+test("the builders wall a city in a year, and only while a crew of theirs is there", () => {
   const stone = now().stone;
   assert.ok(orderCityWork("wall", SAIS));
   assert.equal(now().stone, stone - 8);
@@ -93,7 +93,7 @@ test("the builders wall a city in a year, and only while they have no other work
   const before = walls.highWall(SAIS).done;
   pass();
   assert.equal(walls.highWall(SAIS).done, before);
-  crew().place = null;
+  crew().place = "works";
   pass();
   assert.ok(!walls.isWalled(SAIS));
   pass();
@@ -189,7 +189,7 @@ test("the builders ask to be sent to a city that is free again", async () => {
   march().over = "won";
   buildersOffer(SAIS);
   assert.match(answer("Go, and put"), /old man/);
-  assert.deepEqual(walls.cityWork(), { what: "rebuild", city: SAIS });
+  assert.deepEqual(walls.cityWork(), { what: "rebuild", city: SAIS, led: 1 });
 });
 
 test("work stops for a raid, and ends if the city falls", () => {

@@ -1,4 +1,5 @@
 // Saving to and loading from the browser. Never change the save name, or saved games are lost.
+import { buildersAreSentToTheirWork } from "../guilds/guild-tasks.js";
 import { canalMenAreBuilders } from "../guilds/guilds.js";
 import { savedGame } from "../rules/saving.js";
 import { state } from "../rules/state.js";
@@ -27,6 +28,7 @@ function load(key) {
     const game = saved && JSON.parse(withNewNames(saved));
     if (game) {
       canalMenAreBuilders(game);
+      buildersAreSentToTheirWork(game);
     }
     return game;
   } catch {

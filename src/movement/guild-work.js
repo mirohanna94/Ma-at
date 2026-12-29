@@ -6,6 +6,7 @@ import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { allGuilds, crewOfGuild } from "../guilds/guilds.js";
 import { buildersFree, cityWork } from "../guilds/city-walls.js";
+import { crewsOf } from "../rules/city-crews.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
@@ -416,10 +417,13 @@ const yards = Object.fromEntries(
   Object.keys(WORK).map((trade) => [
     trade,
     bankWork(trade, ALONG, () =>
-      allGuilds()
-        .filter((guild) => guild.trade === trade && guild.how !== "learning")
-        .map(crewOfGuild)
-        .filter((crew) => crew && !crew.place)
+      (trade === "builders"
+        ? crewsOf("works")
+        : allGuilds()
+            .filter((guild) => guild.trade === trade && guild.how !== "learning")
+            .map(crewOfGuild)
+            .filter((crew) => crew && (!crew.place || crew.place === "shipyard"))
+      )
         .map((crew) => whereabouts(trade, crew))
         .filter(Boolean),
     ),

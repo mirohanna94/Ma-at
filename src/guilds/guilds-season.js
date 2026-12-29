@@ -18,6 +18,7 @@ import {
   wordWasKept,
 } from "./scenes.js";
 import { borderPassesSeason } from "./border.js";
+import { nobodyStaysForNothing } from "./guild-tasks.js";
 import { cityWorkEnds } from "./city-walls-scenes.js";
 import { give } from "./supplies.js";
 import { childrenAreGrown, endGuild, hardlyAnybody, newMaster, canTeachIn } from "./teaching.js";
@@ -54,6 +55,7 @@ export function guildsPassSeason() {
   scribesWork();
   borderPassesSeason();
   cityWorkEnds();
+  nobodyStaysForNothing();
   somebodyWantsASchool();
 }
 

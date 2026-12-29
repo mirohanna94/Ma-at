@@ -5,6 +5,7 @@
 // metals.js asks carryAway() for every load that sets off, and passes each month's loads through boatsPassMonth().
 import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
 import { boatsAreFaster, boatsSinkLess, bigBoatsCanBeBuilt } from "../guilds/benefits.js";
+import { expertsGoTo, nobodyStaysForNothing, taskPower } from "../guilds/guild-tasks.js";
 import { isHeldUp } from "../guilds/harbours.js";
 import { note } from "./chronicle.js";
 import { CARRIES, feluccas, feluccasPassMonth, takeAboard } from "./feluccas.js";
@@ -15,6 +16,7 @@ import { BOAT_NAMES, BOAT_NOTES } from "../text/boats.js";
 import { CITIES } from "../text/cities.js";
 
 export const TO_BUILD = { cedar: 4, linen: 2 };
+const A_SEASON = 0.5; // of a boat, by a full guild without any help
 const FELUCCAS_FIRST = ["papyrus", "linen", "acacia"];
 const HOLDS = 10 * CARRIES; // as much as ten feluccas
 const FAR = 30; // along the map. Further than this takes a month longer
@@ -100,21 +102,35 @@ export const comesInTime = (load) => (load.by !== "donkey" || load.turn < state.
 export const canBuild = () =>
   bigBoatsCanBeBuilt() &&
   !fleet().building &&
+  !fleet().yard &&
   Object.entries(TO_BUILD).every(([thing, amount]) => (state[thing] || 0) >= amount);
+
+// Seasons until the boat in the yard is ready, or null if nobody is working on her.
+export function boatReadyIn() {
+  const pace = A_SEASON * taskPower("shipyard");
+  return fleet().yard && pace ? Math.max(1, Math.ceil((1 - fleet().yard.done) / pace - 0.01)) : null;
+}
 
 export function buildBoat() {
   if (canBuild()) {
     for (const [thing, amount] of Object.entries(TO_BUILD)) {
       state[thing] -= amount;
     }
-    fleet().building = state.turn + 1;
+    fleet().yard = { done: 0 };
+    expertsGoTo("shipyard");
   }
 }
 
 // As a season ends, after the turn has been counted.
 export function boatsPassSeason() {
-  if (state.fleet?.building <= state.turn) {
-    delete state.fleet.building;
+  const yard = state.fleet?.yard;
+  if (yard) {
+    yard.done = Math.round((yard.done + A_SEASON * taskPower("shipyard")) * 100) / 100;
+  }
+  // `building` is the turn when one is ready that was begun in an older game.
+  if (yard?.done >= 0.98 || state.fleet?.building <= state.turn) {
+    delete state.fleet[yard ? "yard" : "building"];
+    nobodyStaysForNothing();
     note(BOAT_NOTES.built.replace("{boat}", launch(state.turn).n), "good");
   }
 }

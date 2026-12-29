@@ -10,7 +10,7 @@ export const MASTERS_GOLD = 2;
 export const TRADES = {
   scribes: { best: [], start: { papyrus: 1.5 }, yearly: { papyrus: 3, grain: 1 } },
   builders: {
-    best: ["site", "quarry", "old", "canals"],
+    best: ["site", "quarry", "old", "canals", "works"],
     start: { stone: 3 },
     yearly: { stone: 3, grain: 4 },
   },
@@ -38,7 +38,7 @@ export const TRADES = {
     or: { copper: { gold: 1 } }, // axes can be bought, if nobody has found any copper
   },
   boatmen: {
-    best: [],
+    best: ["shipyard"],
     start: { acacia: 1, linen: 0.2 },
     yearly: { acacia: 1, linen: 0.2, grain: 1 },
   },
