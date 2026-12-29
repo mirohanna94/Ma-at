@@ -5,6 +5,7 @@ import { rememberWrong } from "../invasion/enemies.js";
 import { clamp } from "../lib/maths.js";
 import { armyStrength, callBattle } from "./battle.js";
 import { crewsOf, MARCHING } from "./city-crews.js";
+import { isWarriorTown, movesCity, remembers, townHears } from "./city-moods.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catchIllness } from "./doctor.js";
 import { FACTION_LEADER, FACTIONS } from "./factions.js";
@@ -304,14 +305,39 @@ function whyWeLost(army) {
         : "I don’t know, Pharaoh, and I’ve thought about nothing else on the way home. We had the men and we had the ground that we wanted, and then one part of the line stepped back, and the men beside them saw it. After that I couldn’t make myself heard.";
 }
 
+// The towns whose men went. A warrior town is proud of a victory, and none of them forgets the men who aren't there. Gives
+// back what the view goes to look at.
+function townsAfterWar(sent, won) {
+  const lost = {};
+  for (const { crew, men } of sent) {
+    lost[crew.city] = (lost[crew.city] || 0) + men - crew.men;
+  }
+  const cities = Object.keys(lost)
+    .map(Number)
+    .filter((city) => !state.cities[city].dead && !state.cities[city].held)
+    .sort((one, other) => lost[other] - lost[one]);
+  const proud = won ? cities.filter(isWarriorTown) : [];
+  proud.forEach((city) => movesCity(city, 8, "menWon"));
+  const mourning = cities.find((city) => lost[city] && !proud.includes(city));
+  if (mourning !== undefined && state.cities[mourning].recalls?.menLost?.turn !== state.turn) {
+    remembers(mourning, "menLost", 0, lost[mourning]);
+  }
+  return [
+    ...(mourning === undefined ? [] : [townHears(mourning, "menLost", 1, lost[mourning])]),
+    ...(proud.length ? [townHears(proud[0], "menWon")] : []),
+  ];
+}
+
 function armyReturns(army, won) {
   const king = army.king;
   state.away = null;
   state.foeAt = -9;
-  crewsOf(MARCHING).forEach((crew) => (crew.place = "barracks"));
+  const sent = crewsOf(MARCHING).map((crew) => ({ crew, men: crew.men }));
+  sent.forEach(({ crew }) => (crew.place = "barracks"));
   state.at.barracks = Math.min(8, army.n);
   fitWorkers();
   const dead = peopleDie(won ? someDead(10, 60) : someDead(50, Math.max(150, army.n * 50)), "barracks");
+  const towns = townsAfterWar(sent, won);
   if (army.levy) {
     crewComesHome(army.levy, 1 - Math.min(1, dead / (army.n * 100)));
   }
@@ -339,6 +365,7 @@ function armyReturns(army, won) {
     }
     queueScene({
       who: "general",
+      look: { towns },
       mood: "pleased",
       text: king
         ? "They’ve been singing your name since we came in sight of the first houses, Pharaoh. I’ve fought beside some of these men for twenty years, and I’ve never known them to sing about a pharaoh before, because they’d never seen one so close."
@@ -379,6 +406,7 @@ function armyReturns(army, won) {
     }
     queueScene({
       who: "general",
+      look: { towns },
       mood: "hurt",
       asks: [{ t: "What went wrong?", mood: "hurt", text: whyWeLost(army) }],
       text:

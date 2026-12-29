@@ -1,6 +1,7 @@
 // Is somebody going to open the gate? A frightened woman has seen something, and it can mean two things.
 import { newNoble } from "../rules/characters.js";
 import { addBond } from "../rules/cities.js";
+import { remembers } from "../rules/city-moods.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { comeBackLater, guestPerson, newGuest } from "../rules/later.js";
 import { random } from "../rules/random.js";
@@ -84,6 +85,9 @@ function judgements(guest) {
         note(name + " no longer leads " + CITIES[march().city].n + ".", guilty ? "" : "bad");
         newNoble(march().city);
         cityOfMarch().you = Math.max(0, cityOfMarch().you - (guilty ? 0 : 10));
+        if (!guilty) {
+          remembers(march().city, "leaderPunished", 0);
+        }
         return { mood, text, who: "eyes", ...lastWords(name, text) };
       },
       { mood },
