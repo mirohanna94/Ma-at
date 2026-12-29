@@ -162,6 +162,9 @@ const spotOf = ({ city, carvers, grove, wood }) =>
         ? woodSpot(wood)
         : groveSpot(grove);
 
+// The first way of showing a raid wasn't good enough, so for now the view only goes to the ruined city. Whoever brings the
+// new raids into the game takes this out again.
+const RAIDS_ARE_SHOWN = false;
 const RAID_LOOK = 21;
 // A phone held upright sees less to the sides, so there the view has to be placed with more care.
 const NARROW_LEAN = { coming: 0.4, guard: 0.6, breaking: 0, osiris: 1.35 };
@@ -201,9 +204,16 @@ export async function lookWhere(look) {
     }
     return () => {};
   }
-  if (look.raid !== undefined) {
+  if (look.raid !== undefined && RAIDS_ARE_SHOWN) {
     await watchRaid(look.raid);
     return () => {};
+  }
+  if (look.raid !== undefined) {
+    refreshHud();
+    showLand();
+    const goBack = glideTo(cityModels[look.raid]);
+    await untilTapped(FIRST_LOOK);
+    return goBack;
   }
   if (look.towns) {
     return () => hearTowns(look.towns);

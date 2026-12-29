@@ -5,9 +5,10 @@ same goes for everything that gets built: "decaying and decaying more and fully 
 tear him down. Every city should have a scene of being destroyed. Broken things should look torn at by warriors, not
 cleanly cut, and the game shouldn't say "hack".
 
-**Built on a branch.** The verdict on the decay and the broken looks (2026-12-29) was that they are good. The first raid was
+**In the game, except for the raid scene.** The verdict on the decay and the broken looks (2026-12-29) was that they are good. The first raid was
 called ridiculous: it looked as if the people ran out of their own town and then broke down its walls. It has been made again,
-and that version waits for a verdict. The numbers, the words and the scenes are Claude's.
+and again after that, and the newest version waits for a verdict on a branch. Until then `RAIDS_ARE_SHOWN` in
+`src/ui/land-news.js` is off, and the view goes to the ruined city without a scene. The numbers, the words and the scenes are Claude's.
 
 ![The raid on Abydos](raid-on-abydos.jpg)
 
