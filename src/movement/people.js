@@ -15,6 +15,7 @@ import {
   watchAmount,
   watchingPose,
 } from "./barge-watchers.js";
+import { landBetween, passes } from "./river-traffic.js";
 import { besideBarge, drawFerry, finishFerries, placeOnFerry, startFerries } from "./ferries.js";
 import {
   crewIsHome,
@@ -269,8 +270,11 @@ export function animateWalkers(seconds, time) {
       }
       const onRiver = Math.abs(walker.z - riverZ(walker.x)) < riverHalfWidth(walker.x) + 0.1;
       if (j === 0 && walking && onRiver && !walker.h) {
-        ferry = { x: walker.x, z: besideBarge(walker.x, walker.z), heading: Math.atan2(dx, dz) };
+        const heading = Math.atan2(dx, dz);
+        const at = landBetween(`ferry ${number}`, walker.x, walker.z - riverZ(walker.x), heading, seconds);
+        ferry = { x: at.x, z: besideBarge(at.x, riverZ(at.x) + at.d), heading };
         drawFerry(ferry);
+        passes(`ferry ${number}`, ferry.x, ferry.z - riverZ(ferry.x), 0.6, 0.6, seconds);
       }
       const [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
       const work = place ? workOf(place, j, season) : "stand";

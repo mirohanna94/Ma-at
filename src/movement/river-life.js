@@ -29,6 +29,7 @@ import { animateBanks, animateFishingBoats } from "./river-banks.js";
 import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
 import { startRiverPeople } from "./river-people.js";
+import { startTraffic } from "./river-traffic.js";
 import { animateYards } from "./river-yards.js";
 
 // Nobody works beside a city with an enemy camped outside it, or inside it.
@@ -53,6 +54,7 @@ export function animateRiverLife(seconds, time) {
   }
   const busy = howBusy();
   passRiverTime(seconds);
+  startTraffic();
   startRiverPeople(seconds);
   startThings();
   startFish();
@@ -84,7 +86,7 @@ export function animateRiverLife(seconds, time) {
   rowStoneBoats(time);
   animateDonkeyTrains(seconds, time);
   animateBoatyard(time);
-  animateFestivals(time, keptClear);
+  animateFestivals(seconds, time, keptClear);
   animateAngryCities(seconds, time);
   animateCopperQueues(time);
   animateSky(time);

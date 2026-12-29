@@ -2,7 +2,7 @@
 // and cedars of Canaan.
 import { CircleGeometry, CylinderGeometry, DoubleSide } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { riverZ } from "../map/geography.js";
+import { fromRiver, riverZ } from "../map/geography.js";
 import {
   CANAAN_TOWNS,
   canaanGreen,
@@ -127,7 +127,7 @@ function buildNubia() {
   for (let i = 0; i < 260; i++) {
     const x = between(90, 172);
     const side = chance() < 0.5 ? -1 : 1;
-    const z = riverZ(x) + side * between(riverHalfWidth(x) + 0.45, 3.4);
+    const z = riverZ(x) + side * between(riverHalfWidth(x) + 0.45, fromRiver(3.4));
     if (
       nubiaGreen(x, z) > 0.35 &&
       Object.values(NUBIAN_PLACES).every((place) => Math.hypot(place.x - x, place.z - z) > 2.2)
@@ -181,7 +181,7 @@ function buildNubia() {
   waiting.feluccaTiedUp.at(-1)[1] = -0.06;
   for (let x = 92; x < 170; x += 5.5) {
     const side = Math.sin(x * 7) > 0 ? 1 : -1;
-    const spot = { x, z: riverZ(x) + side * 4.2 };
+    const spot = { x, z: riverZ(x) + side * fromRiver(4.2) };
     if (
       nubiaGreen(x, spot.z - side * 1.8) > 0.4 &&
       Object.values(NUBIAN_PLACES).every((place) => Math.abs(place.x - x) > 6)

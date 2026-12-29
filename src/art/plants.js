@@ -4,10 +4,12 @@ import { TAU } from "../lib/maths.js";
 import {
   CITY_SPOTS,
   EAST_EDGE,
+  fromRiver,
   GIZA_SHIFT,
   PALACE_QUAY_X,
   RIVER_END,
   riverZ,
+  WIDER,
   workSpot,
 } from "../map/geography.js";
 import { cityLots } from "../map/city-lots.js";
@@ -100,14 +102,14 @@ export function plantPalmsAndReeds() {
     for (let i = 0; i < 70; i++) {
       const x = 0 + scatter() * (EAST_EDGE - 4);
       const side = scatter() < 0.5 ? -1 : 1;
-      const away = 6.5 + scatter() * 7;
+      const away = fromRiver(6.5) + scatter() * 7;
       const spot = [x, 0.1, riverZ(x) + side * away, 0.5 + scatter() * 1.1, scatter() * 6];
       if (
-        Math.hypot(x + 5.5 - GIZA_SHIFT, spot[2] - riverZ(-11 + GIZA_SHIFT) + 6.5) > 3.6 &&
+        Math.hypot(x + 5.5 - GIZA_SHIFT, spot[2] - riverZ(-11 + GIZA_SHIFT) + fromRiver(6.5)) > 3.6 &&
         !(
           Math.abs(x + 7 - GIZA_SHIFT) < 9 &&
           spot[2] < riverZ(x) &&
-          spot[2] < riverZ(-11 + GIZA_SHIFT) - 7
+          spot[2] < riverZ(-11 + GIZA_SHIFT) - fromRiver(7)
         ) &&
         x > 3 &&
         !fayumGreen(x, spot[2])
@@ -119,7 +121,7 @@ export function plantPalmsAndReeds() {
       tuftSpots[i % 3].push([
         RIVER_END - 1 + scatter() * 7,
         -0.1,
-        riverZ(RIVER_END + 2) + (scatter() - 0.5) * 3.4,
+        riverZ(RIVER_END + 2) + (scatter() - 0.5) * (3.4 + WIDER * 2),
         0.4 + scatter() * 0.5,
         scatter() * 6,
       ]);

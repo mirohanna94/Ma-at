@@ -8,27 +8,36 @@ import { boatsKnown, fleet, loadOf, wrecksNow } from "../rules/boats.js";
 import { feluccas, feluccasKnown, needed, spareFeluccas } from "../rules/feluccas.js";
 import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
+import { fetchesStone } from "../rules/stone-boats.js";
 import { CEDAR_SIZE, lowInTheWater } from "./metal-boats.js";
 import { workAt } from "./river-clock.js";
+import { berth, hullSize } from "./river-traffic.js";
+import { animateWreck } from "./wreck-divers.js";
 import { drawAtWork, drawCarrier, landShows, waterTop } from "./river-people.js";
 
 const MEMPHIS = CITY_SPOTS[1];
 const MOORED = { x: MEMPHIS.x + 3.4, apart: 2.5 };
 const YARD = { x: MEMPHIS.x + 6.6, side: MEMPHIS.s };
 // Beside the town as far as the palace quay, and the others on the bank across from it.
-const AT_REST = { x: MEMPHIS.x - 3.2, apart: 1.1, beside: 4 };
+const AT_REST = { x: MEMPHIS.x - 3.2, apart: 1.3, beside: 4 };
 const MOST_AT_REST = 14;
+const FAR = 7; // they may lie this far from where they'd like to be
 const FELUCCA_SIZE = 0.3;
 const SMALL_YARD = { x: MEMPHIS.x + 9, side: MEMPHIS.s };
 const STAGES = ["keel", "ribs", "ribs", "hull"];
 
 function tiedUp(time) {
   fleet()
-    .boats.filter((boat) => !loadOf(boat))
+    .boats.filter((boat) => !loadOf(boat) && !fetchesStone(boat))
     .forEach((boat, index) => {
-      const x = MOORED.x + index * MOORED.apart;
-      const { season } = workAt(x);
-      const away = season === 0 ? fieldEdge(x) - 0.3 : riverHalfWidth(x) - 0.12;
+      const wanted = MOORED.x + index * MOORED.apart;
+      const { season } = workAt(wanted);
+      const away = season === 0 ? fieldEdge(wanted) - 0.3 : riverHalfWidth(wanted) - 0.08;
+      const [half, wide] = hullSize("cedarBoat", CEDAR_SIZE);
+      const x = berth("moored " + boat.id, { x: wanted, side: MEMPHIS.s, half, wide, d: away, far: FAR });
+      if (x === null) {
+        return;
+      }
       const y = waterTop() + Math.sin(time * 1.4 + index * 2) * 0.015;
       const slope = riverZ(x + 0.1) - riverZ(x - 0.1);
       putThing(
@@ -50,20 +59,22 @@ function feluccasAtRest(time) {
   const waiting = Math.min(MOST_AT_REST, Math.max(0, spareFeluccas() - away));
   for (let i = 0; i < waiting; i++) {
     const across = i >= AT_REST.beside;
-    const x = AT_REST.x + (across ? i - AT_REST.beside + 1 : -i) * AT_REST.apart;
+    const wanted = AT_REST.x + (across ? i - AT_REST.beside + 1 : -i) * AT_REST.apart;
     const side = across ? -MEMPHIS.s : MEMPHIS.s;
-    if (!landShows(x)) {
+    const { season } = workAt(wanted);
+    const bank = season === 0 ? fieldEdge(wanted) - 0.25 : riverHalfWidth(wanted) - 0.1;
+    const [half, wide] = hullSize("felucca", FELUCCA_SIZE);
+    const x = berth("at rest " + i, { x: wanted, side, half, wide, d: bank, far: FAR });
+    if (x === null || !landShows(x)) {
       continue;
     }
-    const { season } = workAt(x);
-    const bank = season === 0 ? fieldEdge(x) - 0.25 : riverHalfWidth(x) - 0.1;
     const slope = riverZ(x + 0.1) - riverZ(x - 0.1);
     putThing(
       "feluccaTiedUp",
       x,
       waterTop() + Math.sin(time * 1.6 + i * 1.3) * 0.012 - lowInTheWater(),
       riverZ(x) + side * bank,
-      Math.PI / 2 - Math.atan(slope * 5) + Math.sin(i * 7) * 0.12,
+      Math.PI / 2 - Math.atan(slope * 5) + Math.sin(i * 7) * 0.05,
       FELUCCA_SIZE,
     );
   }
@@ -122,25 +133,6 @@ function building(time) {
   drawCarrier(at(0.95, 0.6), at(0.55, 0.05), 3703, time, "plank", { speed: 0.4, rest: 2.5 });
 }
 
-// She lies over on her side with one end out of the water, and settles a little more each season. While divers are looking
-// for what she carried, their canoe is beside her.
-const diversAreDown = () => !!state.later?.due.some((item) => item.name === "boat-divers");
-
-function wreck({ x, turn }, time) {
-  const deeper = (state.turn - turn) * 0.06;
-  const z = riverZ(x) + 0.35 * riverHalfWidth(x);
-  putThing("cedarBoatTiedUp", x, waterTop() - 0.3 - deeper, z, Math.PI / 2 + 0.7, CEDAR_SIZE, -0.5);
-  putThing("planks", x + 0.55, waterTop() + 0.005, z + 0.3, 0.9, 0.45);
-  if (diversAreDown() && state.turn === turn) {
-    const top = waterTop();
-    putThing("canoe", x - 1, top + 0.02, z - 0.2, Math.PI / 2, 0.75);
-    drawAtWork(x - 0.8, z - 0.2, 1.4, "watch", 3710, time, { y: top + 0.08 });
-    // One of them comes up for air, and goes down again.
-    const under = Math.max(-0.34, Math.sin(time * 0.7) * 0.4 - 0.2);
-    drawAtWork(x - 0.35, z + 0.1, 1.2, "watch", 3711, time * 3, { y: top - 0.16 + under * 0.6 });
-  }
-}
-
 export function animateBoatyard(time) {
   if (feluccasKnown()) {
     feluccasAtRest(time);
@@ -159,5 +151,5 @@ export function animateBoatyard(time) {
   }
   wrecksNow()
     .filter(({ x }) => landShows(x))
-    .forEach((lost) => wreck(lost, time));
+    .forEach((lost) => animateWreck(lost, time));
 }

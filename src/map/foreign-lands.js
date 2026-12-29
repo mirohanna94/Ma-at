@@ -1,7 +1,7 @@
 // The lands around Egypt: Nubia up the river, Libya along the coast to the west, and Canaan along the coast to the
 // north-east. They lie nearer than they really are, and their rivers, hills and towns are in the right order.
 import { clamp } from "../lib/maths.js";
-import { riverZ } from "./geography.js";
+import { fromRiver, riverZ, WIDER } from "./geography.js";
 import { canaanCoastZ, coastAt } from "./waters.js";
 
 const smooth = (value) => {
@@ -18,7 +18,7 @@ export const FOREIGN_LANDS = {
 };
 
 // ---- Nubia. `side` is the bank, -1 for the west, and `away` how far from the river.
-const beside = (x, side, away) => ({ x, side, z: riverZ(x) + side * away });
+const beside = (x, side, away) => ({ x, side, z: riverZ(x) + side * fromRiver(away) });
 export const NUBIAN_PLACES = {
   buhen: beside(112, -1, 3.4),
   kerma: beside(129, 1, 5),
@@ -34,7 +34,7 @@ export function nubiaGreen(x, z) {
   if (x < 88 || x > 176) {
     return 0;
   }
-  const wide = 2.5 + 0.9 * Math.sin(x * 0.31 + (z > riverZ(x) ? 2 : 0)) + 0.8 * Math.sin(x * 0.083);
+  const wide = WIDER + 2.5 + 0.9 * Math.sin(x * 0.31 + (z > riverZ(x) ? 2 : 0)) + 0.8 * Math.sin(x * 0.083);
   const rocky = Math.min(...RAPIDS.map((at) => smooth((Math.abs(x - at) - 2) / 3)));
   return smooth((wide - Math.abs(z - riverZ(x))) / 0.8) * rocky;
 }

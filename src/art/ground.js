@@ -5,7 +5,7 @@ import { material } from "./shapes.js";
 import { world } from "./stage.js";
 import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
-import { EAST_EDGE, GIZA_SHIFT, riverZ } from "../map/geography.js";
+import { EAST_EDGE, fromRiver, GIZA_SHIFT, riverZ, WIDER } from "../map/geography.js";
 import { easternHills, qattaraDrop, thebanHill, westernSand } from "../map/heights.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { COURT, FLOOR, PALACE_SPOT } from "../map/palace-spot.js";
@@ -86,7 +86,7 @@ function highestInPalace(x, z) {
   return FLOOR - 0.05 + Math.max(0, outside) * 1.5;
 }
 
-const besideGiza = (x, z) => Math.abs(x + 7 - GIZA_SHIFT) < 11 && z > -26;
+const besideGiza = (x, z) => Math.abs(x + 7 - GIZA_SHIFT) < 11 && z > -26 - WIDER;
 
 // Places along a line: evenly spaced between two of them, and further and further apart outside.
 function steps(from, fineFrom, fineTo, to, apart, most) {
@@ -130,7 +130,7 @@ function landColour(colour, x, y, z) {
   const out = outInRedSea(x, z);
   const uneven = clamp(Math.sin(x * 2.1 + z * 3.7) * 0.2 + 0.15, 0, 0.3);
   if (z > river) {
-    const stony = clamp((z - river - 6) / 8, 0, 1);
+    const stony = clamp((z - river - fromRiver(6)) / 8, 0, 1);
     colour
       .copy(SAND.west)
       .lerp(SAND.east, stony)

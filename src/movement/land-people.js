@@ -4,7 +4,7 @@ import { cityModels, dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
 import { stamp } from "../art/shapes.js";
-import { riverZ } from "../map/geography.js";
+import { riverZ, WIDER } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
@@ -62,7 +62,8 @@ export function animateFarmers(time) {
       // Out in the black land between the house and the river.
       const workX = x - 0.4 + unevenness(x, 1) * 0.8;
       const workZ =
-        riverZ(workX) + side * (riverHalfWidth(workX) + 0.9 + unevenness(x, 2) * (fieldEdge(workX) - 2.3));
+        riverZ(workX) +
+        side * (riverHalfWidth(workX) + 0.9 + unevenness(x, 2) * (fieldEdge(workX) - WIDER - 2.3));
       drawAt(workX, workZ, side > 0 ? 2.6 : 0.5, jobPose(first, time * 3 + number), number);
       if (farm.size >= 1) {
         const load = state.season === 1 ? "seedBag" : "sheaf";

@@ -1,0 +1,317 @@
+@font-face {
+  font-family: Caudex;
+  src: url("../../../src/page/fonts/caudex-regular.woff2");
+}
+@font-face {
+  font-family: Caudex;
+  font-weight: 700;
+  src: url("../../../src/page/fonts/caudex-bold.woff2");
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #d9c08f;
+}
+body {
+  color: #38200c;
+  font:
+    17px/1.35 Caudex,
+    Georgia,
+    serif;
+}
+[hidden] {
+  display: none !important;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#view.holding {
+  cursor: grabbing;
+}
+
+/* a slab of sandstone: a lit edge at the top left, a dark one at the bottom right, and then its face */
+.stone {
+  --chipped: polygon(
+    0 10px,
+    7px 4px,
+    18px 0,
+    31% 2px,
+    33% 0,
+    68% 0,
+    70% 3px,
+    73% 1px,
+    calc(100% - 20px) 0,
+    calc(100% - 6px) 6px,
+    100% 18px,
+    100% calc(100% - 22px),
+    calc(100% - 6px) calc(100% - 7px),
+    calc(100% - 18px) 100%,
+    62% 100%,
+    60% calc(100% - 3px),
+    56% 100%,
+    14px 100%,
+    4px calc(100% - 6px),
+    0 calc(100% - 17px)
+  );
+  position: fixed;
+  left: 50%;
+  isolation: isolate;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 3px 2px #2b140680) drop-shadow(0 10px 18px #2b140680);
+}
+.stone::before,
+.stone::after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: var(--chipped);
+  background: linear-gradient(150deg, #fff0cd 8%, #d9af78 45%, #7d4c22 92%);
+  content: "";
+}
+.stone::after {
+  inset: 3px 4px 5px 3px;
+  z-index: -1;
+  background:
+    linear-gradient(150deg, #fbe0ad99, #f0cb9173 45%, #cf985c80),
+    #f0c78b url("../../../src/page/images/stone-grain.webp") 0 0/420px;
+  background-blend-mode: normal, multiply;
+}
+#slab {
+  bottom: max(10px, env(safe-area-inset-bottom));
+  width: min(900px, calc(100% - 16px));
+  padding: 13px 18px 12px;
+  text-align: center;
+}
+#sizes {
+  top: max(10px, env(safe-area-inset-top));
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px 8px;
+}
+p {
+  margin: 0 0 9px;
+  text-shadow: 0 1px 0 #ffeec4b0;
+}
+small {
+  display: block;
+  margin-top: 8px;
+  color: #5b3a1a;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* a choice is painted on the stone inside a royal ring, and what is chosen is cut into it */
+button {
+  position: relative;
+  min-height: 42px;
+  padding: 6px 17px 7px;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: #8c2a14;
+  box-shadow:
+    inset 0 0 0 2px #9a622699,
+    0 1px 0 #fff0cb90;
+  font:
+    700 17px/1.2 Caudex,
+    Georgia,
+    serif;
+  text-shadow: 0 1px 0 #fff0cba0;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover:not(:disabled) {
+  background: #fff0cb66;
+}
+button:focus-visible {
+  outline: 3px solid #1f5a86;
+  outline-offset: 3px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.main:not(:disabled)::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 18px #ffe9a8,
+    0 0 14px 1px #ffe08ab0;
+  opacity: 0;
+  animation: glimmer 3.4s ease-in-out infinite;
+  pointer-events: none;
+  content: "";
+}
+@keyframes glimmer {
+  50% {
+    opacity: 0.85;
+  }
+}
+#sizes button {
+  box-shadow: none;
+}
+#sizes button[aria-pressed="true"] {
+  background: #8f5a2a2e;
+  box-shadow:
+    inset 0 2px 4px #5d331066,
+    0 1px 0 #fff0cb;
+  color: #5a1c0c;
+  opacity: 1;
+  text-shadow: 0 1px 0 #fff0cba0;
+}
+
+/* a potsherd with ink on it lies by each pile */
+#tags button {
+  position: fixed;
+  top: 0;
+  left: 0;
+  min-height: 0;
+  padding: 5px 11px 6px 10px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #2a140a;
+  font-size: 15px;
+  line-height: 1.05;
+  opacity: 1;
+  text-align: left;
+  text-shadow: none;
+  touch-action: none;
+  filter: drop-shadow(0 2px 1px #2b1406a0);
+}
+#tags button::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(6% 12%, 38% 0, 71% 7%, 97% 2%, 100% 58%, 91% 96%, 52% 100%, 20% 93%, 0 100%, 3% 52%);
+  background: linear-gradient(140deg, #ecb98a, #cf8a5c 60%, #a9623a), #cf8a5c;
+  content: "";
+}
+#tags button:hover:not(:disabled)::before {
+  filter: brightness(1.1);
+}
+#tags button:disabled::before {
+  filter: saturate(0.6) brightness(0.92);
+}
+#tags i {
+  display: block;
+  color: #5a2412;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 400;
+}
+#aboard button {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+.plain #tags,
+.plain #aboard,
+.plain #sizes {
+  display: none;
+}
+@media (max-width: 600px) {
+  #tags button {
+    padding: 4px 9px 5px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  #tags i {
+    display: inline;
+  }
+  body {
+    font-size: 16px;
+  }
+  #slab {
+    padding: 11px 12px 10px;
+  }
+  .row {
+    gap: 7px 6px;
+  }
+  button {
+    min-height: 40px;
+    padding: 5px 13px 6px;
+    font-size: 16px;
+  }
+  small {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+
+/* a phone on its side: the slab stands beside the boat */
+@media (max-height: 520px) and (orientation: landscape) {
+  body {
+    font-size: 15px;
+  }
+  #slab {
+    right: 8px;
+    bottom: 8px;
+    left: auto;
+    width: 232px;
+    padding: 10px 12px;
+    transform: none;
+  }
+  #sizes {
+    left: 8px;
+    top: 6px;
+    padding: 3px 6px 5px;
+    transform: none;
+  }
+  .row {
+    gap: 6px;
+  }
+  button {
+    min-height: 38px;
+    padding: 4px 13px 5px;
+    font-size: 15px;
+  }
+  #tags button {
+    padding: 3px 8px 4px;
+    font-size: 13px;
+  }
+  #tags i {
+    font-size: 11px;
+  }
+  small {
+    margin-top: 5px;
+    font-size: 11.5px;
+  }
+}

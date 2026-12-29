@@ -1,5 +1,5 @@
 // The desert far from the river: the places where people settle when Egypt does well, and the track to the gold mine.
-import { riverZ, stretchX, VALLEY_MOUTH, workSpot } from "./geography.js";
+import { fromRiver, riverZ, stretchX, VALLEY_MOUTH, WIDER, workSpot } from "./geography.js";
 import { fieldEdge } from "./river-shape.js";
 
 // How far the desert has come to life at one place: a well, then trees and a hut, then a garden, then all of it.
@@ -18,7 +18,10 @@ export const DESERT_PLACES = [
   { x: -9, z: -22.5, kind: "wells" },
   { x: 80, z: -24.5, kind: "medjay" },
   { x: 95, z: 9, kind: "traders" },
-].map((place) => ({ ...place, side: Math.sign(place.z - riverZ(place.x)) }));
+].map((place) => {
+  const side = Math.sign(place.z - riverZ(place.x));
+  return { ...place, z: place.z + side * WIDER, side };
+});
 
 // The way from a place to where the fields begin, with a bend in it.
 export function wayToFields({ x, z, side }, bend = 3) {
@@ -58,7 +61,7 @@ export const MINE_TRACK = [
 const copper = workSpot("copper");
 const copperLanding = 15.8;
 export const COPPER_WELL = { x: copper.x + 1.5, z: copper.z - 5 };
-export const COPPER_DEPOT = { x: copperLanding, z: riverZ(copperLanding) + 7 };
+export const COPPER_DEPOT = { x: copperLanding, z: riverZ(copperLanding) + fromRiver(7) };
 export const COPPER_TRACK = [
   [copper.x - 1.8, copper.z - 1.8],
   [copper.x - 1.2, copper.z - 3.4],

@@ -1,5 +1,6 @@
 // The guilds whose work is done in their own city: scribes, artists, merchants, keepers of the dead and physicians. While nobody
 // has sent them anywhere else, they have a place on the bank, and each month of the season they do something different there.
+import { GOODS_BOAT_OUT, goodsBoat } from "./river-traffic.js";
 import { putThing } from "../art/river-life-models.js";
 import { allGuilds, crewOfGuild } from "../guilds/guilds.js";
 import { clamp } from "../lib/maths.js";
@@ -20,8 +21,11 @@ function pile(name, place, count, along, away, { across = 3, step = 0.28, deep =
 }
 
 function boatWaits(place, along, time, cargo, count) {
-  const x = place.x + along;
-  const z = riverZ(x) + place.side * (riverHalfWidth(x) - 0.42);
+  const x = goodsBoat("guild", place, along);
+  if (x === null) {
+    return;
+  }
+  const z = riverZ(x) + place.side * (riverHalfWidth(x) - GOODS_BOAT_OUT);
   const y = waterTop() + Math.sin(time * 1.3) * 0.012;
   putThing("canoe", x, y, z, Math.PI / 2, [1.6, 1.3, 1.6]);
   for (let i = 0; i < count; i++) {

@@ -2,7 +2,15 @@
 // planted in rows. Beside the river near each of them is where a big flood can bring up more, and further out there are dry
 // valleys where trees may come up by themselves one day. This says where each tree stands. The trees nearest the city come first, because they're the first to be cut.
 import { alongTrack, COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "./desert-spots.js";
-import { CITY_SPOTS, EAST_EDGE, FIRST_CITY_SPOTS, riverZ, VIEW_MIN_X } from "./geography.js";
+import {
+  CITY_SPOTS,
+  EAST_EDGE,
+  FIRST_CITY_SPOTS,
+  fromRiver,
+  riverZ,
+  VIEW_MIN_X,
+  WIDER,
+} from "./geography.js";
 import {
   DITCH_SPOTS,
   FARM_SPOTS,
@@ -41,7 +49,10 @@ const tracks = [MINE_TRACK, COPPER_TRACK, ...DESERT_PLACES.map((place) => wayToF
   (track) => alongTrack(track, 0.6),
 );
 // Shedet has moved out into the Fayum since the woods were laid out around the towns.
-const FIRST_TOWNS = Object.values({ ...SETTLEMENT_SPOTS, crocodilopolis: { x: 27.6, z: -8.89882467231501 } });
+const FIRST_TOWNS = Object.values({
+  ...SETTLEMENT_SPOTS,
+  crocodilopolis: { x: 27.6, z: -8.89882467231501 - WIDER },
+});
 const clearOf = (things, x, z, far) => things.every((thing) => Math.hypot(thing.x - x, thing.z - z) > far);
 const isFree = (x, z, side, farmRoom = 1.3) =>
   x > VIEW_MIN_X &&
@@ -142,7 +153,7 @@ const VALLEYS = [
 ];
 
 function valleyWood([middleX, side, away]) {
-  const z = riverZ(middleX) + side * away;
+  const z = riverZ(middleX) + side * fromRiver(away);
   return Array.from({ length: VALLEY_TREES }, (_, i) => {
     const turn = i * 2.4;
     const far = 0.75 * Math.sqrt(i);

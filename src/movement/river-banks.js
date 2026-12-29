@@ -1,5 +1,6 @@
 // Life at the water's edge and on the water: washing, fetching water, the shaduf, fishing, children and wading birds.
 // In the flood the edge moves up to the end of the fields, and people and boats move with it.
+import { godGoesBy } from "./festivals.js";
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
@@ -8,8 +9,7 @@ import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { BANK_SPOTS } from "../map/river-life-spots.js";
 import { barge } from "./boats.js";
-import { besideBarge } from "./ferries.js";
-import { bargeZ } from "./noticing.js";
+import { berth, hullSize } from "./river-traffic.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { shareFishing } from "../rules/feluccas.js";
 import { drawRing } from "./fish.js";
@@ -139,6 +139,16 @@ export function animateBanks(time, busy) {
   });
 }
 
+// One steers and the other throws the net.
+function twoFishermen({ x, ahead, away, heading, deck, number, beat }) {
+  const at = (along) => [x + along * ahead, riverZ(x + along * ahead) + away];
+  drawAtWork(...at(0.2), heading, "sit", number, beat, { y: deck + 0.01 });
+  drawAtWork(...at(-0.24), heading + Math.PI, "cast", number + 1, beat, { y: deck });
+}
+
+const DRIFTS = 0.25;
+const NET_REACHES = 0.8;
+
 // Feluccas with the sail rolled up, and the reed boats that go with them. Two people are in each: one steers and the other
 // throws the net. When the fields are under water there are many more fish to be had, and more boats go out for them, over
 // the drowned fields. All of them stay at home when the fishermen have no feluccas left, or lent them to the pharaoh.
@@ -146,24 +156,30 @@ export function animateFishingBoats(time, busy) {
   BANK_SPOTS.forEach((spot, index) => {
     const { season } = workAt(spot.x);
     const out = season === 0 ? spot.chance < busy + 0.15 : index % 3 === 0;
-    if (!out || !fishes(index) || !landShows(spot.x)) {
+    if (!out || !fishes(index) || !landShows(spot.x) || godGoesBy(spot.x)) {
       return;
     }
-    const drift = Math.sin(time * 0.09 + spot.chance * TAU);
-    const x = spot.x + 0.9 + drift * 1.1;
-    const away = season === 0 ? riverHalfWidth(x) + 0.75 : riverHalfWidth(x) - 0.12;
+    const felucca = unevenness(index, 7) < 0.55;
+    const [long, wide] = felucca ? hullSize("felucca", 0.34) : [0.63, 0.17];
+    const away = season === 0 ? riverHalfWidth(spot.x) + 0.75 : riverHalfWidth(spot.x) - 0.1;
+    const reach = long + DRIFTS + NET_REACHES / 2;
+    const mine = berth("fishing " + index, {
+      x: spot.x + 0.9,
+      side: spot.side,
+      half: reach,
+      wide: wide + 0.05,
+      d: away,
+    });
+    if (mine === null) {
+      return;
+    }
+    // The net goes out behind them, along the bank, where nobody sails.
+    const ahead = index % 2 ? 1 : -1;
+    const x = mine + ahead * (NET_REACHES / 2) + Math.sin(time * 0.25 + spot.chance * TAU) * DRIFTS;
     const number = 1100 + index * 3;
-    let z = riverZ(x) + spot.side * away;
-    if (Math.sign(z - bargeZ(barge)) === spot.side || Math.abs(x - barge.st.x) > 3.5) {
-      z = besideBarge(x, z);
-    }
-    if (season !== 0 && Math.abs(z - riverZ(x)) > away + 0.05) {
-      return;
-    }
-    const ahead = Math.cos(time * 0.09 + spot.chance * TAU) > 0 ? 1 : -1;
+    const z = riverZ(x) + spot.side * away;
     const y = waterTop() + 0.03 + Math.sin(time * 1.3 + index) * 0.012;
     const heading = Math.atan2(ahead, ahead * (riverZ(x + 0.5) - riverZ(x - 0.5)));
-    const felucca = unevenness(index, 7) < 0.55;
     if (felucca) {
       putThing("feluccaTiedUp", x, y, z, heading, 0.34);
     } else {
@@ -172,14 +188,13 @@ export function animateFishingBoats(time, busy) {
     const deck = y + (felucca ? 0.1 : 0.04);
     if (peopleShow(spot.x)) {
       const beat = time * 3 + number;
-      const toMiddle = spot.side > 0 ? Math.PI : 0;
-      drawAtWork(x - 0.26 * ahead, z, heading, "sit", number, beat, { y: deck + 0.01 });
-      drawAtWork(x + 0.18 * ahead, z, toMiddle, "cast", number + 1, beat, { y: deck });
+      twoFishermen({ x, ahead, away: spot.side * away, heading, deck, number, beat });
       const share = (((beat / 14) % 1) + 1) % 1;
       if (share > 0.12) {
         // The net drifts in towards the boat as they pull.
-        const reach = 0.3 + (1 - clamp((share - 0.3) / 0.7, 0, 1)) * 0.55;
-        putThing("net", x + 0.18 * ahead, waterTop() + 0.01, z - spot.side * reach, Math.PI / 2, 0.8);
+        const out = long + 0.05 + (1 - clamp((share - 0.3) / 0.7, 0, 1)) * (NET_REACHES - 0.1);
+        const netX = x - ahead * out;
+        putThing("net", netX, waterTop() + 0.01, riverZ(netX) + spot.side * away, 0, 0.5);
       }
     }
     if (season === 0) {

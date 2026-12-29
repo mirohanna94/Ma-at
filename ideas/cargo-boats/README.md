@@ -75,7 +75,17 @@ nine, since his love is hard to win. He only falls silent with a pharaoh who ref
 
 ## Loading a boat, being tried out
 
-[packing/index.html](packing/index.html) is a trial that isn't connected to the game.
+![The cedar boat beside the quay, half loaded](loading-at-the-quay.jpg)
+
+[packing](packing/) is a trial that isn't connected to the game. `node ideas/cargo-boats/packing/build.mjs out.html` builds it
+into one page. `rules.js` holds how things fit, `models.js` and `textures.js` the goods, the boat and the quay, `scene.js` the
+light and the camera, and `main.js` the loading and the voyage. The water, the people and the palms are the game's own.
+
+- The verdict on the first version was that the way it works feels fine and that it looked hideous. It was a flat drawing with
+  a grid. So the loading is the same now, but it happens at the quay itself, and the goods lie on the paving until they go on
+  board. The verdict on the new look: much better, but the divers had to be shown.
+- The goods follow the tribute painted in Rekhmire's tomb at Thebes: copper in slabs with four corners to hold them by, and
+  gold in rings, heaped in baskets. The stone has a mason's mark in red. The mast is down while she's loaded.
 
 - Asked for: goods have to fit on the boat, a bigger boat holds more, and running out of room is a reason to build another.
   She packs herself, and the player is asked only when something has to stay behind.
@@ -86,12 +96,53 @@ nine, since his love is hard to win. He only falls silent with a pharaoh who ref
 - Made up for the trial: the sizes, a boat with 30 squares and a bigger one with 50, stone waiting on the quay because donkeys
   can't take it, and one more thing brought up on every dive, with more danger each time.
 
+![Divers and a reed raft at the wreck](divers-at-the-wreck.jpg)
+
+- The divers are in `divers.js`: a reed raft comes out, two men swim down and tie a rope around one thing, and two others haul
+  it onto the raft. If one drowns, he sinks out of sight and a new man comes with the raft next time.
+  Opening the built page with `?hold` stops the clock, and `trial.run(seconds)` moves it on, for taking pictures.
+
+### How much stone a boat carries (in a test copy, waiting for a verdict)
+
+- In the trial the 3 blocks of stone were only made up. The boat has room for 4, and the bigger one for 6.
+- Real: ostraca from the time of Ramesses II list ten boats that brought 64 blocks of sandstone from Gebel el-Silsila in one
+  day, five to seven on each, about 15 to 20 tons a boat
+  ([Digital Karnak](https://digitalkarnak.ucsc.edu/wp-content/uploads/2020/11/Construction.pdf)). Another reading of them is 12
+  to 20 tons, on boats about 9 to 13 m long and 3 to 4 m wide.
+- Before this, stone was counted in hundreds of blocks and arrived from the quarry by itself. A temple took 1,900 blocks, which
+  is our own guess.
+- Turned down: one block in the hold standing for 100, so 400 a trip. Too high, when a full boat really took five or so.
+- Now: she carries what you see, four big blocks, or six in the bigger boat. She's loaded once and makes the same trip
+  about ten times in a season (a guess, and the number that sets the pace), so she brings 40. Stone is counted in big blocks,
+  and a temple takes 190. One boat then supplies a temple in about five seasons, the bigger one in a bit over three.
+- Feluccas take no building stone. No source was found for what a felucca could carry, so this is a choice for the game.
+- The rules are in `src/rules/stone-boats.js`. `TRIPS`, at the top, sets the pace. What is cut waits at Aswan (`atQuarry`)
+  until a boat has room. Metal goes first, and she fetches stone in the months that are left. Without a boat it all waits.
+- Fetching stone is half as dangerous as another journey, because she's empty on the way back. Only one trip's four blocks go
+  down with her, and divers can bring up some of them. What hurts is having no boat until there's cedar for another.
+- Not in the game yet: the bigger boat, and loading her by hand at the quay.
+
+`node tools/stone-over-time.mjs` played 150 reigns in each way, with two crews building and one cutting:
+
+| One boat                     | Seasons for a temple (middle, slowest tenth) | Boats lost in a reign |
+| ---------------------------- | -------------------------------------------- | --------------------- |
+| With 10 trips                | 3, 4                                         | 0.8                   |
+| Also carrying copper         | 4, 5                                         | 0.5                   |
+| Never replaced once she sank | 4, 6                                         | 0.7                   |
+| With 8 trips                 | 4, 4                                         | 0.8                   |
+| With 6 trips                 | 4, 5                                         | 0.8                   |
+
+- That's quicker than the five that were worked out, because stone also comes from tax and gifts, a game begins with
+  some, and good masons waste less.
+- A second boat only helps when there's metal to carry or more than one crew cutting. Otherwise the builders are the limit.
+- Fetching stone at full danger lost a boat more than once in most reigns, so it was halved.
+
 ## Claude's choice, not reviewed
 
 - A loaded boat has about 2 chances in 100 of sinking each month, more in the flood and more as it ages. After one has sunk,
   none can for six seasons.
 - Nobody plans a route. Boats go first, and donkeys take the rest.
-- Raw gold for the palace, grain, stone and wine still arrive by themselves.
+- Raw gold for the palace, grain and wine still arrive by themselves. So does stone from the old temple, which is close by.
 
 ## What the test games showed
 

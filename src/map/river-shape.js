@@ -1,14 +1,22 @@
 // How wide the river is, where the fields end and where the side channels run.
 import { clamp, lerp } from "../lib/maths.js";
-import { CITY_SPOTS, unstretchX } from "./geography.js";
+import { CITY_SPOTS, unstretchX, WIDER } from "./geography.js";
 
 export function riverHalfWidth(x) {
+  return WIDER + firstHalfWidth(x);
+}
+
+function firstHalfWidth(x) {
   const at = unstretchX(x);
   // Only a little wider towards the sea, because the river has split into its arms by then (waters.js).
   return at < -15 ? 1.15 + (-15 - at) * 0.1 + clamp((-23.5 - x) / 4, 0, 1) * 1.6 : 1.15;
 }
 
 export function fieldEdge(x) {
+  return WIDER + firstFieldEdge(x);
+}
+
+function firstFieldEdge(x) {
   const at = unstretchX(x);
   return at < -14
     ? 3 + (-14 - at) * 0.52

@@ -5,10 +5,10 @@ import { LIMESTONE, SANDSTONE } from "./palette.js";
 import { addMesh, box, builtMaterial } from "./shapes.js";
 import { world } from "./stage.js";
 import { columnHall, obelisk, pylon } from "./temple-parts.js";
-import { riverZ } from "../map/geography.js";
+import { fromRiver, riverZ } from "../map/geography.js";
 
 export function buildThebesTemple() {
-  const z = riverZ(62.6) + 5.6;
+  const z = riverZ(62.6) + fromRiver(5.6);
   const group = new Group();
   group.position.set(62.6, 0.05, z);
   group.rotation.y = 0.35 + Math.PI;

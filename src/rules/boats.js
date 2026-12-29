@@ -1,6 +1,6 @@
 // Who carries goods between towns. A boat takes a month or two. With no room on any boat, donkeys take a season.
 // Light things go by felucca if there's room (feluccas.js), and metal goes on the pharaoh's cedar boats first.
-// Those are built from cedar and linen, and now and then one sinks. What people say about that is in src/events/boats.js.
+// Those also fetch the stone from Aswan (stone-boats.js). They're built from cedar and linen, and now and then one sinks. What people say about that is in src/events/boats.js.
 //
 // metals.js asks carryAway() for every load that sets off, and passes each month's loads through boatsPassMonth().
 import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
@@ -18,7 +18,7 @@ export const TO_BUILD = { cedar: 4, linen: 2 };
 const FELUCCAS_FIRST = ["papyrus", "linen", "acacia"];
 const HOLDS = 10 * CARRIES; // as much as ten feluccas
 const FAR = 30; // along the map. Further than this takes a month longer
-const FIRST_BOATS = [18]; // the father's one boat, and how many seasons old it is
+export const FIRST_BOATS = [18]; // the father's one boat, and how many seasons old it is
 
 const SINKS = 0.018; // for each month that a loaded boat is on the river
 const FLOOD = 1.6; // times that, while the river is high
@@ -58,6 +58,9 @@ export const boatOf = (load) => state.fleet?.boats.find((boat) => boat.id === lo
 export const loadOf = (boat) => loadsNow().find((load) => load.boat === boat.id);
 export const freeBoats = () => fleet().boats.filter((boat) => !loadOf(boat));
 
+// How many months of this season she needs for the goods that she set off with when it began.
+export const monthsAway = (boat) => (boat.sent === state.turn ? boat.away : 0);
+
 // Who takes this amount, how many months they need, and how much of it is left for somebody else to take.
 export function carryAway(thing, amount, from, to) {
   const far = Math.abs(goalX(to) - from) > FAR && !boatsAreFaster() ? 1 : 0;
@@ -66,7 +69,7 @@ export function carryAway(thing, amount, from, to) {
     ways.reverse();
   }
   for (const way of ways) {
-    const taken = way(thing, amount);
+    const taken = way(thing, amount, 1 + far);
     if (taken) {
       return { ...taken, left: Math.round((amount - taken.n) * 10) / 10, months: 1 + far };
     }
@@ -83,9 +86,13 @@ export function carryAway(thing, amount, from, to) {
   return { by: "donkey", n: amount, left: 0, months: MONTHS + 1 + far, turn: state.turn };
 }
 
-function byCedarBoat(thing, amount) {
+function byCedarBoat(thing, amount, months) {
   const [boat] = freeBoats();
-  return boat && { by: "boat", boat: boat.id, n: Math.min(amount, HOLDS) };
+  if (!boat) {
+    return;
+  }
+  Object.assign(boat, { sent: state.turn, away: months });
+  return { by: "boat", boat: boat.id, n: Math.min(amount, HOLDS) };
 }
 function byFelucca(thing, amount) {
   const n = takeAboard(thing, amount);
@@ -148,7 +155,7 @@ function whyItSank(boat) {
   return Object.keys(why).find((cause) => (ticket -= why[cause]) < 0) || "river";
 }
 
-function sink(load, boat) {
+export function sink(load, boat) {
   const ours = fleet();
   const x = whereIs(load);
   ours.boats = ours.boats.filter((other) => other !== boat);
