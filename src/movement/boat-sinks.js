@@ -122,7 +122,7 @@ const headingAt = (x, way) => {
 // The wreck, for as many seasons as she lasts. She settles a little more in each.
 export function drawWreck({ x, z, way, deeper }, time) {
   setBase(x, waterTop() + 0.02, z, headingAt(x, way));
-  const flood = workAt(x).season === 0 ? 0.12 : 0;
+  const flood = workAt(x).season === 0 ? 0.33 : 0; // she lies on the bed, and the river rises over her
   halves(1, 0, deeper / CEDAR_SIZE + flood);
   if (deeper < 0.05) {
     mastAndSail(1, 0, flood, time);
@@ -321,7 +321,7 @@ function sailor(index, story, place, now, time) {
       const risen = share(inWater, 0.4, 0.9);
       drawSwimmer(
         lerp(ax, bx, at),
-        lerp(top - 0.5, top - 0.03 + (place.season === 0 ? 0.08 : 0), risen),
+        lerp(top - 0.5, top - 0.03, risen),
         lerp(az, bz, at),
         Math.atan2(bx - ax, bz - az),
         1.5,

@@ -3,9 +3,8 @@ import { dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { stepSize } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
-import { floodWater } from "../art/water.js";
+import { boatHeight } from "../art/water.js";
 import { unevenness } from "../map/land-spots.js";
-import { state } from "../rules/state.js";
 import { facingBarge, watchAmount, watchingPose } from "./barge-watchers.js";
 import { landShows, peopleShow } from "./camera.js";
 import { turnBetween } from "./noticing.js";
@@ -34,7 +33,7 @@ export function standingHeight(x, z) {
 }
 
 // The top of the water, on the river and over the flooded fields.
-export const waterTop = () => (state.season === 0 ? Math.max(-0.1, floodWater.position.y + 0.02) : -0.1);
+export const waterTop = boatHeight;
 
 function draw(x, y, z, turn, pose, number, child, look) {
   stamp.position.set(x, y, z);

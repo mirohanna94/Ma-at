@@ -13,8 +13,8 @@ import { coastAt, FAYUM_LAKE, outInRedSea, STREAMS } from "../map/waters.js";
 
 export { waterClock, waterMaterial } from "./water-look.js";
 
-const RIVER_HEIGHT = -0.12;
-const FLOOD_HEIGHT = 0.1;
+export const RIVER_HEIGHT = -0.12;
+export const FLOOD_HEIGHT = 0.1;
 const SEA_HEIGHT = -0.1;
 // How far the flood hides the river below it, from 0 to 1. The river's own foam goes with it.
 const drowned = { value: 0 };
@@ -282,6 +282,9 @@ export function buildWater() {
 // How high the top of the water is where boats and fish are.
 export const waterSurface = () =>
   floodWater.visible ? Math.max(RIVER_HEIGHT, floodWater.position.y + FLOOD_HEIGHT) : RIVER_HEIGHT;
+// How high a boat is put, so that the river stays out of it at any height. Every boat goes by this.
+export const FLOATS = 0.02;
+export const boatHeight = () => waterSurface() + FLOATS;
 
 // The Red Sea, seen wherever the land beside it goes under. Fine near Egypt, and coarse beyond.
 function buildRedSea() {

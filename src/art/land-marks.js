@@ -7,6 +7,7 @@ import { cityModels } from "./city-models.js";
 import { canalRuns, markCanals } from "./canals.js";
 import { cityCovers } from "./great-city.js";
 import { groundHeight } from "./ground.js";
+import { boatHeightThisSeason } from "./seasons.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
@@ -23,7 +24,7 @@ import { alongTrack, DESERT_PLACES } from "../map/desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
-import { toDryLand } from "../map/waters.js";
+import { farFromStreams, toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, craftSizeOf, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
@@ -54,16 +55,19 @@ function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
 
 // Tied-up boats rise and sink with the river, however deep it is under them.
 function markBoat(name, kind, x, z, size, turn) {
-  const water = state.season === 0 ? 0.04 : -0.08;
-  mark(name, kind, x, z, size, turn, water - groundHeight(x, z));
+  mark(name, kind, x, z, size, turn, boatHeightThisSeason() + 0.02 - groundHeight(x, z));
 }
 
 // At the bank, where there's room between the others that are tied up there.
 function tieUp(name, kind, wanted, side, size) {
   const [half, wide] = hullSize(kind === "canoe" ? "canoe" : kind.replace("TiedUp", ""), size);
   const x = berth("land " + name, { x: wanted, side, half, wide, stays: true });
-  if (x !== null) {
-    const z = riverZ(x) + side * (riverHalfWidth(x) - 0.12);
+  if (x === null) {
+    return;
+  }
+  const z = riverZ(x) + side * (riverHalfWidth(x) - 0.12);
+  // Where an arm leaves the river its water lies higher, and would come over the side.
+  if (farFromStreams(x, z) > half) {
     markBoat(name, kind, x, z, size, Math.PI / 2 + roadTurn(x));
   }
 }

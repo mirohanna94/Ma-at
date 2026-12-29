@@ -3,8 +3,10 @@
 import "../../src/main.js";
 import { landKinds } from "../../src/art/land-models.js";
 import { farPeople } from "../../src/art/people-models.js";
+import { CARGO_DECK } from "../../src/art/sailing-boats.js";
 import { models } from "../../src/art/shapes.js";
 import { renderer, stage } from "../../src/art/stage.js";
+import { waterSurface } from "../../src/art/water.js";
 import { drawFrame } from "../../src/movement/frame.js";
 import { startSinking } from "../../src/movement/boat-sinks.js";
 import { barge } from "../../src/movement/boats.js";
@@ -40,6 +42,18 @@ const BOATS = [
 ];
 const HULL = 0.22; // what is higher than this above the water can pass over somebody else's side
 const PERSON = 0.05;
+// How high the floor of each boat is in its own size, where the river must never come.
+const DECKS = {
+  felucca: 0.36,
+  feluccaTiedUp: 0.36,
+  cedarBoat: CARGO_DECK,
+  cedarBoatTiedUp: CARGO_DECK,
+  cedarBoatRowing: CARGO_DECK,
+  canoe: 0.065,
+  raft: 0.025,
+};
+const DRY = 0.015; // over the water at least
+const FLOOD_ENDS = 105; // the river of Nubia, further south, never rises
 
 const names = new Map();
 const nameOf = (geometry) => {
@@ -82,7 +96,8 @@ function hullFrom(name, geometry, matrix) {
   const middle = corner((box.minX + box.maxX) / 2, (box.minZ + box.maxZ) / 2);
   const end = corner(box.maxX, (box.minZ + box.maxZ) / 2).sub(middle);
   const side = corner((box.minX + box.maxX) / 2, box.maxZ).sub(middle);
-  return { name, x: middle.x, z: middle.z, a: [end.x, end.z], b: [side.x, side.z] };
+  const floor = matrix.elements[13] + DECKS[name] * scale.y;
+  return { name, floor, x: middle.x, z: middle.z, a: [end.x, end.z], b: [side.x, side.z] };
 }
 
 // Who drew whom: the last few functions of the game that led to each person.
@@ -90,7 +105,7 @@ const drawnBy = [];
 function rememberWho() {
   const place = farPeople.setMatrixAt.bind(farPeople);
   farPeople.setMatrixAt = (index, matrix) => {
-    const calls = new Error().stack.split("\n").slice(3, 7);
+    const calls = new Error().stack.split("\n").slice(3, 9);
     drawnBy[index] = calls.map((line) => line.trim().split(" ")[1]).join(" < ");
     place(index, matrix);
   };
@@ -163,6 +178,7 @@ const nearest = (list, thing, far) =>
   ).other;
 
 const whoIsWet = new Map();
+const goingDown = (x) => Math.abs((berthOf("wreck ")?.x ?? 999) - x) < 1.5;
 function compare(before, now, seconds) {
   const found = [];
   const speed = (list, thing, far) => {
@@ -173,12 +189,18 @@ function compare(before, now, seconds) {
   const alone = ({ x, z }) => now.boats.every((boat) => Math.hypot(boat.x - x, boat.z - z) > 1.6);
   for (const person of now.people) {
     const { x, z } = person;
-    if (x > 68 && outOnRiver(x, z) > 0.15 && alone(person)) {
+    const diving = person.who?.includes("raftAndDivers");
+    if (!diving && x > 68 && outOnRiver(x, z) > 0.15 && alone(person)) {
       whoIsWet.set(person.who, (whoIsWet.get(person.who) ?? 0) + seconds);
       found.push({ kind: "person on the water", x, z: z - riverZ(x), deep: outOnRiver(x, z), size: [] });
     }
   }
-  for (const { name, x, z, a, b } of boats) {
+  for (const { name, floor, x, z, a, b } of boats) {
+    // One that is going down fills up, of course.
+    if (floor < waterSurface() + DRY && x < FLOOD_ENDS && !goingDown(x)) {
+      const deep = waterSurface() + DRY - floor;
+      found.push({ kind: `water inside a ${name}`, x, z: z - riverZ(x), deep, size: [] });
+    }
     // Bow, stern and both sides against the island and the boulders.
     for (const [dx, dz] of [a, b, a.map((far) => -far), b.map((far) => -far)]) {
       const [atX, d] = [x + dx, z + dz - riverZ(x + dx)];
@@ -255,6 +277,7 @@ const pages = {
     beginTowns();
     document.getElementById("hud").hidden = false;
     Object.assign(state, { q: [], turn: 7, year: 3, season, grain: 200, gold: 20, stone: 5, atQuarry: 30 });
+    state.flood = "over"; // the highest that the water comes
     state.cities.forEach((city) => (city.folk = 80));
     state.metals = {
       id: 0,

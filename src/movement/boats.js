@@ -4,6 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { CARGO_DECK } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
+import { boatHeight } from "../art/water.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { createBarge } from "./barge.js";
@@ -26,7 +27,6 @@ let armyBoats;
 
 export function animateRiverBoats(seconds, time) {
   const game = state;
-  const season = game.season;
   riverBoats.forEach((boat, index) => {
     const userData = boat.userData;
     if (userData.x > RIVER_END - 2) {
@@ -44,7 +44,7 @@ export function animateRiverBoats(seconds, time) {
     userData.x = ship.x;
     boat.position.set(
       userData.x,
-      (season === 0 ? 0.02 : -0.1) + Math.sin(time * 1.5 + index) * 0.02 + 0.02,
+      boatHeight() + Math.sin(time * 1.5 + index) * 0.02 + 0.02,
       riverZ(userData.x) + ship.d,
     );
     boat.rotation.y = headingOf(ship, way);
@@ -66,8 +66,7 @@ export function rowStoneBoats(time) {
 
 export function animateBarge(seconds) {
   const game = state;
-  const season = game.season;
-  barge.frame(seconds, season === 0 ? 0.02 : -0.1);
+  barge.frame(seconds, boatHeight());
   bargeSails(barge.ahead);
   const atHome = game.port == null;
   const spot = atHome ? null : game.portOld ? oldCitySpot(game.port) : citySpot(game.port);
