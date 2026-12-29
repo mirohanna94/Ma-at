@@ -62,3 +62,21 @@ look, on the same branch and in the same copy, not live.
 - Hermopolis is square inside a brick wall, Abydos has its temple in steps, and each has its own stone, god and house colours.
 - Not done: visits, raids and riots in the other eight still use their old places, a new wall of a city's own isn't drawn, and a
   city that has moved to a new site or died looks as it did before. Whether another city could become the great one is open.
+
+## People in the streets, and a country that fits its cities
+
+Asked for on 2026-12-29: people "walking through the little cities that we're making", and "this is obviously going to affect the
+way that everything else looks, like the farmland and the way that the smaller towns look out in the desert, even the
+unclickable ones". Built on this branch, not live.
+
+- `src/map/city-ways.js` works out where people can walk, against everything that will ever stand in a city, and
+  `src/movement/city-people.js` sends them from their doors to the market, the temple, the river and home. 80 to 190 people in a
+  small city, about 1,000 in Thebes. `tests/growing-cities.test.js` checks that no way goes through a wall. People who belong to
+  something else and pass through a city are not drawn while they would be inside a house.
+- People outside the cities used to be five to seven times as big as those inside. `src/art/small-scenes.js` draws whole scenes
+  (a farm, a yard, a camp, a harvest) smaller around their own middle, and several of them where there was one. Saved games know
+  farms, houses and fields by number, and those haven't changed.
+- A farm is now a hamlet of up to four houses, and a small town has four times as many houses. Their temples stay big, so that
+  they can be told apart from high up.
+- Still at the old size: crews at the quarry, mine and building sites, the royal barge, the pharaoh's cedar boats and acacias.
+- The stones for the dead are now placed outside the ground that a city can grow over.

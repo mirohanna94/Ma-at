@@ -1,6 +1,7 @@
 // Draws the cities at the size they have grown to (their plans are src/map/growing-cities.js).
 // Far away its houses are a few plain shapes. The ones near the middle of the view get their doors, windows and jars, so that
 // a phone never has to draw all of that at once, and nothing changes its outline when you come closer.
+import { GONE } from "../map/city-ways.js";
 import {
   BufferGeometry,
   Color,
@@ -41,6 +42,13 @@ const SEE_DOORS = 26; // from closer than this
 export const grownCities = cityPlans.map((plan) => ({ plan, size: 0, goal: 0 }));
 export const cityCovers = (x, z, margin = 0) =>
   grownCities.some(({ plan, goal }) => goal && plan.coveredFrom(x, z) < goal + margin);
+
+// Whether somebody at this place would be inside a house or a wall. Those who live in the cities never are: they have ways
+// of their own (src/map/city-ways.js). Everybody else who passes through goes behind the houses.
+export const insideAHouse = (x, z) =>
+  grownCities.some(
+    ({ plan, goal, isFree }) => goal && isFree && plan.coveredFrom(x, z) < goal && !isFree(x, z, GONE),
+  );
 
 export const coveredByCity = (index, x, z) =>
   grownCities[index].goal > 0 && cityPlans[index].coveredFrom(x, z) < grownCities[index].goal;
@@ -156,26 +164,19 @@ function buildFloor({ floorSquares, toMap, side }) {
 }
 
 const CLOTHS = ["#b5482f", "#f3ead6", "#2f5da0", "#d9a441", "#f3ead6"];
-function buildMarkets({ squares, toMap }) {
-  const dice = chance(21);
-  return squares.map(({ u, v, wide, deep, stalls, from }) => {
+function buildMarkets({ squares, stalls, toMap }) {
+  return squares.map(({ u, v, from }, number) => {
     const parts = [];
     const at = toMap(u, v);
-    for (let i = 0; i < stalls; i++) {
-      const angle = dice() * Math.PI * 2;
-      const far = Math.sqrt(dice()) * 0.85;
-      const x = Math.cos(angle) * wide * far;
-      const z = Math.sin(angle) * deep * far;
-      parts.push(box(0.36, 0.015, 0.28, CLOTHS[Math.floor(dice() * CLOTHS.length)], x, 0.23, z));
+    for (const { x, z, cloth, jars } of stalls[number]) {
+      parts.push(box(0.36, 0.015, 0.28, CLOTHS[Math.floor(cloth * CLOTHS.length)], x, 0.23, z));
       for (const side of [-1, 1]) {
         for (const end of [-1, 1]) {
           parts.push(box(0.014, 0.23, 0.014, "#6d4629", x + side * 0.16, 0, z + end * 0.12));
         }
       }
       parts.push(box(0.3, 0.07, 0.12, "#a87b48", x, 0, z));
-      for (let jars = 0; jars < 3; jars++) {
-        parts.push(jar(x + (dice() - 0.5) * 0.4, 0, z + 0.2 + dice() * 0.05, 0.8));
-      }
+      jars.forEach(([dx, dz]) => parts.push(jar(x + dx, 0, z + dz, 0.8)));
     }
     const mesh = addMesh(aged(mergeGeometries(parts)), builtMaterial, at.x, FLOOR, at.z);
     mesh.scale.setScalar(HOUSE_SIZE);

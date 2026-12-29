@@ -10,10 +10,26 @@ import { chance } from "../lib/chance.js";
 export const SMALLEST = 0.24;
 export const LARGEST = 0.8;
 export const HOUSE_SIZE = 0.48; // one house of the city, next to a house of the old small cities
+export const CITIZEN_SIZE = 0.4 * HOUSE_SIZE;
 export const TEMPLE_SIZE = 0.76;
 export const KINDS_OF_HOUSE = 32;
 // The land that a city may cover one day is level, and stands above every flood, as their towns did.
 export const FLOOR_HEIGHT = 0.2;
+
+// The stalls of the markets, counted in houses from the middle of each.
+function stallsOn({ wide, deep, stalls }, number) {
+  const dice = chance(21 + number);
+  return Array.from({ length: stalls }, () => {
+    const angle = dice() * Math.PI * 2;
+    const far = Math.sqrt(dice()) * 0.85;
+    return {
+      x: Math.cos(angle) * wide * far,
+      z: Math.sin(angle) * deep * far,
+      cloth: dice(),
+      jars: Array.from({ length: 3 }, () => [(dice() - 0.5) * 0.4, 0.2 + dice() * 0.05]),
+    };
+  });
+}
 
 // spec: `index` of the city, `seed`, `reach(u, v, toMap, toPlan)` is how big the city is when it gets there, `along` and `deep` are the
 // ground that is laid out, `streets` are the two long ones, `open(u, v)` is what else stays clear, `templeShare` is how big its
@@ -280,7 +296,10 @@ export function planCity(spec) {
     side: SIDE,
     facing,
     toMap,
+    toPlan,
     squares: SQUARES,
+    stalls: SQUARES.map(stallsOn),
+    works: WORKS,
     smallTemples: SMALL_TEMPLES,
     temples: TEMPLES,
     templeSize,

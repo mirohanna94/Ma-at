@@ -3,6 +3,7 @@
 import { roadAt, roadPieces, STOPS } from "../map/road-lines.js";
 import { allRoads, isFinished, kindOf, paceOf, PAVED, roadBeingLaid } from "../roads/roads.js";
 import { soldiersOnTheRoad } from "../roads/enemies-on-the-road.js";
+import { drawSmall } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
 import { state } from "../rules/state.js";
 import { workAt } from "./river-clock.js";
@@ -16,13 +17,15 @@ import {
 } from "./river-people.js";
 
 const NUMBERS = 5200; // the first of the numbers that tell these people apart
-const APART = 0.4;
+const APART = 0.22;
 const FESTIVAL_MONTH = 2;
 const PRIESTS = 14;
 const WATCHERS = 26;
 const SHOULDERS = 0.56;
 
-export function animateRoads(time) {
+export const animateRoads = (time) => drawSmall(() => peopleOnRoads(time));
+
+function peopleOnRoads(time) {
   const road = roadBeingLaid();
   if (road && paceOf(road)) {
     builders(road, time);

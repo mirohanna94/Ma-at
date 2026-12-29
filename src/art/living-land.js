@@ -352,7 +352,7 @@ function animateBoats(seconds) {
       boat.x = clamp(boat.x, -24, RIVER_END - 1);
       boat.speed = Math.abs(boat.speed) * (boat.x > 0 ? -1 : 1);
     }
-    const size = 0.2 + (index % 3) * 0.04;
+    const size = 0.15 + (index % 3) * 0.03;
     const [long, wide] = hullSize("felucca", size);
     const ship = sail("village" + index, { x: boat.x, speed: boat.speed, long, wide, seconds });
     boat.x = ship.x;

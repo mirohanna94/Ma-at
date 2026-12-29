@@ -47,6 +47,8 @@ const hidesPrayers = (x, z) => CITY_SPOTS.some((city, index) => hidesPeoplePrayi
 const hidesOsiris = (x, z) =>
   Math.abs(x - OSIRIS_SPOT.x) < 1.1 && z - OSIRIS_SPOT.z > -0.9 && z - OSIRIS_SPOT.z < 2.6;
 
+const PALMS = 0.62; // as big as they are next to the houses
+
 export function plantPalmsAndReeds() {
   for (let x = -22; x < RIVER_END; x += 0.95) {
     for (const side of [-1, 1]) {
@@ -56,7 +58,7 @@ export function plantPalmsAndReeds() {
           x + scatter() * 0.5,
           0.05,
           riverZ(x) + side * away,
-          (0.75 + scatter() * 0.45) * sizeNear(x, 0.5),
+          (0.75 + scatter() * 0.45) * Math.min(sizeNear(x, 0.5), PALMS),
           scatter() * TAU,
         ]);
       }

@@ -1,9 +1,10 @@
 // Where the people stand and how they walk to work.
 import { channels } from "../art/channels.js";
 import { groundHeight } from "../art/ground.js";
+import { drawScene, drawSmall } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
 import { buildingSpot, diggingCity } from "../art/show-state.js";
-import { lerp } from "../lib/maths.js";
+import { clamp, lerp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { crewsAt } from "../rules/city-crews.js";
@@ -69,6 +70,7 @@ const PACE_LENGTH = 0.42;
 const STRIDE = 0.093;
 const NEARBY = 2.5;
 const STROLL = 0.55;
+const FARMING_SIZE = 0.4;
 
 const FOR_SOLDIERS = ["barracks", "border"];
 const lookFor = (place, number) =>
@@ -251,6 +253,12 @@ export function animateWalkers(seconds, time) {
       const work = inField ? inField.job : planned;
       const bank = goalZ - riverZ(goalX);
       // Somebody still crossing the river to a new field gets there first.
+      // Whoever goes to the fields becomes as small as everybody else there on the way.
+      walker.farming = clamp(
+        (walker.farming ?? (farming ? 1 : 0)) + (farming ? 1 : -1) * seconds * 0.6,
+        0,
+        1,
+      );
       const across = walker.x != null && walker.z - riverZ(walker.x) > 0 !== bank > 0;
       const called = farming && !across && farmersPlaceAtDock(goalX, bank, walkerCount);
       if (called) {
@@ -352,22 +360,29 @@ export function animateWalkers(seconds, time) {
         );
         facing = turnBetween(facing, facingBarge(x, walker.z), watching);
       } else if (!walking && !ferry && !work.carries) {
-        drawStroke(
-          work,
-          beat,
-          x,
-          footing(x, placeZ),
-          placeZ,
-          facing,
-          size,
-          inField ? undefined : hits(place),
+        drawScene(
+          { x, z: placeZ },
+          () =>
+            drawStroke(
+              work,
+              beat,
+              x,
+              footing(x, placeZ),
+              placeZ,
+              facing,
+              size,
+              inField ? undefined : hits(place),
+            ),
+          undefined,
+          1 - (1 - FARMING_SIZE) * walker.farming,
         );
       }
+      const small = 1 - (1 - FARMING_SIZE) * walker.farming;
       stamp.position.set(x, footing(x, placeZ) + walker.h, placeZ);
       stamp.rotation.set(0, facing, 0);
       stamp.scale.setScalar(size);
       stamp.updateMatrix();
-      drawPerson(stamp.matrix, pose, lookFor(place, walkerCount));
+      drawSmall(() => drawPerson(stamp.matrix, pose, lookFor(place, walkerCount)), small);
     }
   }
   walkers.length = ordinary;

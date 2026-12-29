@@ -10,6 +10,7 @@ import { groundHeight } from "./ground.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
+import { smallMark } from "./small-scenes.js";
 import { markRoads } from "./road-marks.js";
 import { siteSpot } from "./spots.js";
 import { LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
@@ -90,6 +91,14 @@ const FARM_HOUSES = [
 const SMALL_FARM = 0.62; // near the great city
 const COMMON_HOUSES = ["houseLow", "houseAwning", "houseLow", "houseTall"];
 
+// A farm is a hamlet of a few families, with its doors to the river.
+const FAMILIES = [
+  [0, 0],
+  [-0.62, 0.3],
+  [0.62, 0.22],
+  [0.06, 0.85],
+];
+
 function markFarm(name, spot, age, idle, hasPlot) {
   const { x, z, side, row } = spot;
   const size = farmSize(age);
@@ -99,8 +108,24 @@ function markFarm(name, spot, age, idle, hasPlot) {
   // Farms among the fields stand on mounds, above the flood.
   const raised = row < 0 ? 0.1 : 0;
   const near = sizeNear(x, SMALL_FARM);
+  const hamlet = smallMark(mark, spot, FAMILIES, 0.48);
+  const oneTree = smallMark(mark, spot, FAMILIES.slice(0, 1), 0.62);
   const place = (part, kind, alongFull, awayFull, scale = 1, turn = 0, lift = raised) => {
     const [along, away] = [alongFull * near, awayFull * near];
+    // Not every family has a palm of its own.
+    const palm = part.startsWith("palm");
+    if (part !== "mound" && part !== "drift") {
+      (palm ? oneTree : hamlet)(
+        name + part,
+        kind,
+        x + along * flip,
+        z + side * away,
+        scale * near,
+        turn,
+        lift / 0.48,
+      );
+      return;
+    }
     // On its own side of any arm of the river that runs past the farm.
     const dry = toDryLand({ x: x + along * flip, z: z + side * away }, part === "yard" ? 0.75 : 0.32);
     mark(name + part, kind, dry.x, dry.z, scale * near, turn, lift);
@@ -179,12 +204,19 @@ function markFarm(name, spot, age, idle, hasPlot) {
 const plantedAlready = (x) => (x > -20.3 && x < -8.7) || (x > 31.2 && x < 39.8) || (x > 55.4 && x < 64);
 
 function markCrop(name, x, z, decay, chance, size) {
+  const small = smallMark(mark, { x, z }, FOUR_PLANTS, 0.5);
   if (decay) {
-    mark(name, "weeds", x, z, size * (1 + chance * 0.6), chance * 6);
+    small(name, "weeds", x, z, size * (1 + chance * 0.6), chance * 6);
   } else if (state.season) {
-    mark(name, state.season === 1 ? "wheatGreen" : "wheatRipe", x, z, size, chance * 6);
+    small(name, state.season === 1 ? "wheatGreen" : "wheatRipe", x, z, size, chance * 6);
   }
 }
+const FOUR_PLANTS = [
+  [-0.12, -0.12],
+  [0.12, -0.1],
+  [-0.1, 0.12],
+  [0.13, 0.13],
+];
 
 function markFarms(land) {
   for (const field in land.farms) {
@@ -201,6 +233,17 @@ function markFarms(land) {
     });
   }
 }
+
+// Little gardens beside a ditch, each with its own shape.
+const BEDS = [
+  [-0.24, -0.3],
+  [0.05, -0.12],
+  [0.3, -0.32],
+  [-0.3, 0.04],
+  [0.32, 0.06],
+  [-0.12, 0.27],
+  [0.2, 0.36],
+];
 
 function markDitches(land) {
   for (let i = 0; i < Math.floor(land.ditches); i++) {
@@ -227,7 +270,14 @@ function markDitches(land) {
         continue;
       }
       if (wet) {
-        mark(name + "green" + j, "green", x + along, patchZ, 0.54, j);
+        smallMark(mark, { x: x + along, z: patchZ }, BEDS, 0.5)(
+          name + "green" + j,
+          "green",
+          x + along,
+          patchZ,
+          0.62,
+          j,
+        );
       }
       for (let k = 0; k < 3; k++) {
         const chance = unevenness(j + k, x);
@@ -242,8 +292,8 @@ function markDitches(land) {
       }
     }
     if (wet) {
-      mark(name + "palm", "palmA", x + 1.1, riverZ(x) + side * (near + 0.6), 0.8, i);
-      mark(name + "palm2", "palmB", x - 1.05, riverZ(x) + side * (near + 2.9), 0.9, i * 2);
+      mark(name + "palm", "palmA", x + 1.1, riverZ(x) + side * (near + 0.6), 0.56, i);
+      mark(name + "palm2", "palmB", x - 1.05, riverZ(x) + side * (near + 2.9), 0.62, i * 2);
     }
   }
 }
@@ -729,7 +779,7 @@ function markMemorials() {
     const spot = memorialSpot(city, at);
     if (spot) {
       const kind = men >= MANY_DEAD ? "memorialStoneTall" : "memorialStone";
-      mark("memorial" + city + (at ?? ""), kind, spot.x, spot.z, men >= MANY_DEAD ? 0.95 : 1.15);
+      mark("memorial" + city + (at ?? ""), kind, spot.x, spot.z, men >= MANY_DEAD ? 0.6 : 0.7);
     }
   }
 }

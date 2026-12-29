@@ -5,6 +5,7 @@
 // - Pots: shaped, dried, fired and sold each month, beside a small market. Those and the cut stone: stone-and-clay.js.
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
+import { drawScene } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
 import { townStandsOn } from "../art/settlement-marks.js";
 import { clamp } from "../lib/maths.js";
@@ -254,6 +255,15 @@ const SEASON_WORK = {
   pots: [potsAndMarket, potsAndMarket, potsAndMarket],
 };
 
+// Those who don't need the water work side by side.
+const SIDE_BY_SIDE = [
+  [-0.5, -0.5],
+  [0.48, -0.2],
+  [-0.25, 0.65],
+];
+const WORKSHOPS = { bricks: SIDE_BY_SIDE, masons: SIDE_BY_SIDE, pots: SIDE_BY_SIDE };
+const ONE = [[0, 0]];
+
 export function animateYards(time, busy, builtNear) {
   YARDS.forEach((yard, index) => {
     if (
@@ -266,6 +276,16 @@ export function animateYards(time, busy, builtNear) {
       return;
     }
     const now = workAt(yard.x);
-    SEASON_WORK[yard.trade][now.season](yard, 1500 + index * 12, time + yard.chance * 50, now);
+    drawScene(
+      yard,
+      (copy) =>
+        SEASON_WORK[yard.trade][now.season](
+          yard,
+          1500 + index * 12 + copy * 1200,
+          time + yard.chance * 50 + copy * 7,
+          now,
+        ),
+      WORKSHOPS[yard.trade] ?? ONE,
+    );
   });
 }

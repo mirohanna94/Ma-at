@@ -117,7 +117,7 @@ export function buildBoats() {
   });
   riverBoats = [...Array(6)].map((item, index) => {
     const mesh = addMesh(models.felucca, paintedMaterial);
-    mesh.scale.setScalar(index % 3 === 2 ? 0.28 : 0.34);
+    mesh.scale.setScalar(index % 3 === 2 ? 0.2 : 0.26);
     mesh.userData = {
       x: -20 + index * 20,
       v: (index % 2 ? 1 : -1) * (0.5 + index * 0.07),

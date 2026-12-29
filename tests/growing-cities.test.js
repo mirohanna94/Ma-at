@@ -1,6 +1,8 @@
 // The cities that grow on the map: every house on dry land and on its own city's ground, and nothing that saved games know lost.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { placeOnWay, waysThrough } from "../src/map/city-ways.js";
+import { memorialSpot } from "../src/map/memorial-spots.js";
 import { cityLots } from "../src/map/city-lots.js";
 import { LARGEST, SMALLEST } from "../src/map/city-plan.js";
 import { CITY_SPOTS } from "../src/map/geography.js";
@@ -46,5 +48,33 @@ test("the places for a city's own buildings keep their numbers", () => {
       assert.equal(lotsOf(index).buildings.length, cityLots(index).buildings.length);
       assert.equal(lotsOf(index).statues.length, cityLots(index).statues.length);
     }
+  });
+});
+
+test("nobody's way through a city goes through a house, and there are people from the start", () => {
+  cityPlans.forEach((plan, index) => {
+    const { id } = CITY_SPOTS[index];
+    const { ways, isFree } = waysThrough(plan);
+    assert.ok(ways.filter(({ from }) => from < SMALLEST).length >= 15, `${id} begins without people`);
+    const goals = new Set(ways.map(({ goal }) => goal));
+    for (const goal of ["temple", "river"]) {
+      assert.ok(goals.has(goal), `nobody in ${id} goes to the ${goal}`);
+    }
+    for (const { way } of ways) {
+      for (let walked = 0; walked <= way.long; walked += 0.05) {
+        const [x, z] = placeOnWay(way, walked);
+        // The ground is known in squares, so a corner may be cut by less than one of them.
+        const near = [0, 0.03, -0.03].some((dx) => [0, 0.03, -0.03].some((dz) => isFree(x + dx, z + dz)));
+        assert.ok(near, `somebody in ${id} walks through a wall`);
+      }
+    }
+  });
+});
+
+test("the stones for the dead stand outside the cities, however big those grow", () => {
+  cityPlans.forEach((plan, index) => {
+    const spot = memorialSpot(index);
+    assert.ok(spot, `${CITY_SPOTS[index].id} has no place for its dead`);
+    assert.ok(!cityPlans.some((other) => other.mayBeCity(spot.x, spot.z)));
   });
 });

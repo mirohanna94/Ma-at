@@ -2,6 +2,7 @@
 // picks up what was dropped, and goats eat the stubble. Every field has such a party on each bank of the river.
 import { cropSpots } from "../art/fields.js";
 import { groundHeight } from "../art/ground.js";
+import { drawSmall } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
 import { plants } from "../art/seasons.js";
 import { clamp } from "../lib/maths.js";
@@ -158,7 +159,9 @@ function newParty({ x, z }, side) {
   };
 }
 
-function drawParty(party, number, time) {
+const drawParty = (party, number, time) => drawSmall(() => drawGroup(party, number, time));
+
+function drawGroup(party, number, time) {
   const { gleaner, child, goats } = party;
   if (!landShows(party.x)) {
     return;

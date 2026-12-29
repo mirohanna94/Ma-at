@@ -14,7 +14,10 @@ import { roadAt } from "../map/road-lines.js";
 import { viewGoal } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
 import { kindOf, roadStore } from "../roads/roads.js";
+import { landMemory, MOST_DITCHES, MOST_FARMS } from "../rules/land.js";
+import { LANDMARK_AT, MOST_SETTLED } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
+import { SETTLEMENTS } from "../text/settlements.js";
 
 const greatCity = grownCities[GREAT_CITY];
 const FLIGHT = 2600;
@@ -240,6 +243,29 @@ if (globalThis.maatTrying) {
       el: 0.75,
       az: z > riverZ(x) ? Math.PI : 0,
     });
+  };
+  // The farms, small towns and gardens of `share` of the best years, from 0 to 1.
+  globalThis.maatTrying.settleLand = (share) => {
+    const land = landMemory();
+    for (const [field, most] of Object.entries(MOST_FARMS)) {
+      const farms = land.farms[field];
+      farms.age = Array.from(
+        { length: Math.round(most * share * 0.8) },
+        (_, i) => 6 + ((i * 7) % 30) * share,
+      );
+      farms.idle = farms.age.map(() => 0);
+    }
+    land.ditches = land.wet = Math.round(MOST_DITCHES * share);
+    land.settlements = Object.fromEntries(
+      Object.keys(SETTLEMENTS)
+        .map((id, i) => [id, Math.round(MOST_SETTLED * share * (1 - (i % 4) * 0.12))])
+        .filter(([, size]) => size > 2)
+        .map(([id, size]) => [
+          id,
+          { size, most: size, idle: 0, ...(size >= LANDMARK_AT && { landmark: 1 }) },
+        ]),
+    );
+    showLand();
   };
   globalThis.maatTrying.goThere = (index = GREAT_CITY) => {
     const plan = cityPlans[index];

@@ -1,6 +1,7 @@
 // Travellers on the road beside the fields, and those who live in the desert: herders, Medjay on patrol and gazelles.
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
+import { COUNTRY, drawScene } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
@@ -69,7 +70,7 @@ export function animateRoad(time, busy) {
   for (let i = 0; i < travellers; i++) {
     const side = i % 2 ? 1 : -1;
     const ahead = unevenness(i, 11) < 0.5 ? 1 : -1;
-    const speed = 0.34 + unevenness(i, 12) * 0.2;
+    const speed = (0.34 + unevenness(i, 12) * 0.2) * COUNTRY;
     const walked = time * speed + unevenness(i, 13) * length;
     const share = ((walked % length) + length) % length;
     const middle = ahead > 0 ? ROAD_START + share : ROAD_END - share;
@@ -77,18 +78,21 @@ export function animateRoad(time, busy) {
       continue;
     }
     let member = 0;
-    COMPANIES[i % COMPANIES.length]((along, kind, options = {}, across = 0) => {
+    const [middleX, middleZ] = roadSpot(middle, side);
+    const company = COMPANIES[i % COMPANIES.length];
+    const walk = (along, kind, options = {}, across = 0) => {
       const [x, z] = roadSpot(middle + along * ahead, side, across + ahead * 0.06);
       const slope = roadZ(x + 0.5, side) - roadZ(x - 0.5, side);
       if (kind === "person") {
         const turn = Math.atan2(ahead, slope * ahead);
-        drawWalking(x, z, turn, walked + along, 2000 + i * 6 + member, options);
+        drawWalking(x, z, turn, walked / COUNTRY + along, 2000 + i * 6 + member, options);
       } else {
-        const step = Math.abs(Math.sin(walked * 11 + along * 5)) * 0.013;
+        const step = Math.abs(Math.sin((walked / COUNTRY) * 11 + along * 5)) * 0.013;
         putThing(kind, x, standingHeight(x, z) + step, z, -Math.atan2(slope * ahead, ahead));
       }
       member++;
-    });
+    };
+    drawScene({ x: middleX, z: middleZ }, () => company(walk));
   }
 }
 
@@ -201,7 +205,9 @@ export function animateDesert(time, keptClear) {
   CAMPS.forEach((spot, index) => {
     const wild = DESERT_LIFE[index % DESERT_LIFE.length] === gazelles;
     if (peopleShow(spot.x, 3) && (wild || (spot.chance < 0.3 + desertShare() * 0.8 && !keptClear(spot)))) {
-      DESERT_LIFE[index % DESERT_LIFE.length](spot, 2600 + index * 6, time + spot.chance * TAU);
+      drawScene(spot, () =>
+        DESERT_LIFE[index % DESERT_LIFE.length](spot, 2600 + index * 6, time + spot.chance * TAU),
+      );
     }
   });
 }
@@ -264,11 +270,25 @@ function restingTravellers(spot, number, time) {
 
 const OPEN_GROUND = [cowsAtGrass, firewood, goatsAndChildren, restingTravellers];
 
+const TWO_HERDS = [
+  [-0.55, 0.1],
+  [0.6, -0.15],
+];
+
 export function animatePastures(time, busy, builtNear) {
   PASTURES.forEach((spot, index) => {
     if (spot.chance > busy + 0.1 || !peopleShow(spot.x, 3) || builtNear(spot) || !landIsFree(spot, 1, 0.8)) {
       return;
     }
-    OPEN_GROUND[index % OPEN_GROUND.length](spot, 4000 + index * 5, time + spot.chance * 40);
+    drawScene(
+      spot,
+      (copy) =>
+        OPEN_GROUND[(index + copy) % OPEN_GROUND.length](
+          spot,
+          4000 + index * 5 + copy * 500,
+          time + spot.chance * 40 + copy * 9,
+        ),
+      TWO_HERDS,
+    );
   });
 }

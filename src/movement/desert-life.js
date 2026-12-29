@@ -1,4 +1,6 @@
 // The people at the wells, springs, watchtowers and markets in the far desert, and those who bring water to the miners.
+import { HOMESTEADS } from "../art/desert-marks.js";
+import { drawScene } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
 import {
   alongTrack,
@@ -159,7 +161,7 @@ export function animateDesertPlaces(time, keptClear) {
     }
     smokeOf(place.x - 0.8, place.z + place.side * 0.7, time + index * 3, 0.6 + stage * 0.25);
     if (peopleShow(place.x, 4)) {
-      animatePlace(place, index, stage, time);
+      drawScene(place, (copy) => animatePlace(place, index, stage, time + copy * 13), HOMESTEADS, 0.5);
     }
   });
 }
