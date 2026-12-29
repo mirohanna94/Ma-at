@@ -11,7 +11,7 @@ const FOLDER = "src/movement/jobs/";
 const code = readdirSync(FOLDER).map((file) => readFileSync(FOLDER + file, "utf8"));
 // These people come by themselves.
 const visitors = ["worship", "mourners"].map((name) => readFileSync(`src/movement/${name}.js`, "utf8"));
-const models = ["src/art/job-models.js", "src/art/river-life-models.js"]
+const models = ["src/art/job-models.js", "src/art/river-life-models.js", "src/art/yard-models.js"]
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");
 

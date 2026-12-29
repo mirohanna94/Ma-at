@@ -13,7 +13,7 @@ import { prayingSpot } from "../map/praying-spots.js";
 import { refusesToWork } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
-import { bankWorkStandsOn } from "./bank-work.js";
+import { bankWorkKey, bankWorkStandsOn } from "./bank-work.js";
 import { speaksFrom } from "./jobs/job-tools.js";
 import { LOOKS, manLook, townLook, womanLook } from "./looks.js";
 import { workAt } from "./river-clock.js";
@@ -70,7 +70,7 @@ function waysTo(name, front, most) {
   const toTheGod = front.turn;
   // The table lies across the way to the god.
   const [tableWide, tableDeep] = Math.abs(Math.sin(toTheGod)) > 0.5 ? [0.28, 0.6] : [0.6, 0.28];
-  const key = name + state.turn;
+  const key = [name, state.turn, bankWorkKey()].join();
   if (!known.has(key)) {
     const blockedLand = blockedAround(front);
     const blocked = (x, z) =>

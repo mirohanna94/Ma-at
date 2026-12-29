@@ -2,6 +2,7 @@
 // - Bricks: moulded from the mud of the flood, built into a storeroom while the seed grows, filled in the harvest.
 // - Stone: hauled down to the water on a sledge in the flood, when there is nothing to do in the fields.
 // - Boats: a hull goes up plank by plank from one flood to the next, and is launched (shipwrights.js).
+// - Timber: logs are sawn into boards, smoothed, stacked and taken away on a donkey (sawyers.js).
 // - Pots: shaped, dried, fired and sold each month, beside a small market. Those and the cut stone: stone-and-clay.js.
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
@@ -16,6 +17,7 @@ import { landMemory } from "../rules/land.js";
 import { settlements } from "../rules/settlements.js";
 import { workAt, workDone } from "./river-clock.js";
 import { drawAtWork, drawCarrier, drawWalking, peopleShow, waterTop } from "./river-people.js";
+import { sawTimber } from "./sawyers.js";
 import { buildHull, LAUNCH, launchBoat, PIECES, piecesFitted } from "./shipwrights.js";
 import { cutStone, makePots } from "./stone-and-clay.js";
 
@@ -248,6 +250,7 @@ const SEASON_WORK = {
   stone: [haulStone, cutStone, cutStone],
   masons: [cutStone, cutStone, cutStone],
   boats: [buildBoat, buildBoat, buildBoat],
+  timber: [sawTimber, sawTimber, sawTimber],
   pots: [potsAndMarket, potsAndMarket, potsAndMarket],
 };
 

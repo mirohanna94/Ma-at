@@ -15,7 +15,7 @@ The people on the map were toys with big heads. This makes them look like the wo
 - Farmers sit on the bank during the flood. Soldiers stand at attention and drill together, with cowhide shields.
 - An angry crowd shakes its fists.
 
-## As real as the soldiers (built, waits for a verdict, not in the live game)
+## As real as the soldiers (in the live game since 2026-12-29)
 
 ![Before and after](like-the-soldiers.jpg)
 
@@ -51,7 +51,7 @@ obtained from mocap.cs.cmu.edu. The database was created with funding from NSF E
 `make-people/` makes the files in `src/assets/people/`: `body.py` (once for `man`, once for `child`), then `pack.py`, and
 `moves.py` for the movement. Each says how to run it.
 
-## Work that leaves its mark (built, waits for a verdict, not in the live game)
+## Work that leaves its mark (in the live game since 2026-12-29)
 
 **Asked for:** when they cut the wheat with the sickle it should really be cut, a living world, and the same for the other
 jobs.
@@ -80,8 +80,22 @@ Yousef then asked whether the other jobs go this deep (2026-12-29). Going throug
 
 - **The whole story:** wheat, woods, canals, the quarry's great stone, vines, papyrus, linen, bricks, the old temple being
   pulled down, and now the stonecutters, the potters and the boats.
-- **Half a story:** the mine, copper, the bakery, building sites, statue carvers and metal shops.
+- **Half a story:** the mine, copper, the bakery, building sites and statue carvers.
 - **Mostly just moving:** wall painters, physicians, the keepers of the dead and parts of the training ground.
+
+### Smiths and sawyers (built, waits for a verdict, not in the live game)
+
+Yousef asked to see "smiths making stuff" and "lumber being processed".
+
+- **Smiths** (gold refiners, weapon makers, coppersmiths): a bar goes from the stock into the crucible, somebody treads the
+  bellows until it melts, two men lift it off between rods and pour it into a mould, and the casting is hammered while it
+  cools. Eight pieces a season join the spears, bowls, tools, gold bars or the panels of a temple door. After the tombs of
+  Rekhmire and of Nebamun and Ipuky.
+- **Sawyers** (a new yard beside the road): a log is stood up against a post and sawn from the top down into four boards.
+  Another man smooths each board with an adze, a third loads a donkey, and a child gathers the sawdust. After the same tomb
+  of Nebamun and Ipuky and the model carpenters' shop of Meketre.
+- Found on the way: the road ran through the smithy at Memphis, and some yards by the river stood in an arm of the Nile. The
+  road now goes round that smithy, visitors to the temples go round every such yard, and the yards look for dry ground.
 
 ## Women
 
@@ -104,6 +118,7 @@ The tools are simple shapes made in code.
 - `src/movement/great-fields.js`: which plant each person works at, and the stubble, sheaves and furrows
 - `src/movement/clearing-up.js`: the gleaners and the goats
 - `src/movement/stone-and-clay.js` and `yard-months.js`: the stonecutters and the potter, and what happens when
+- `src/movement/smiths.js`, `sawyers.js` and `trade-times.js`: the smiths and the sawyers, and what happens when
 - `src/movement/shipwrights.js` and `src/art/hull-parts.js`: building and launching a boat, and where each piece goes
 - `src/movement/strokes.js`: when a tool lands, what flies up, and how a cut plant falls
 

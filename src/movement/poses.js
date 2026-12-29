@@ -451,6 +451,35 @@ const jobs = {
     handA.set(lerp(-0.095, -0.07, grown), high, 0.27);
     handB.set(lerp(0.095, 0.07, grown), high, 0.27);
   },
+  // Treads two skins of air by turns, and pulls each one open again by its string.
+  tread(time) {
+    pose.fists = true;
+    const down = Math.sin(time * 0.9);
+    const [left, right] = [Math.max(0, down), Math.max(0, -down)];
+    footA.set(-0.075, ANKLE + 0.05 + left * 0.09, 0.03);
+    footB.set(0.075, ANKLE + 0.05 + right * 0.09, 0.03);
+    pose.hip.set(down * 0.02, STANDING_HIP + 0.02, 0);
+    pose.bend = 0.16;
+    pose.nod = -0.1;
+    handA.set(-0.1, 0.4 + left * 0.1, 0.12);
+    handB.set(0.1, 0.4 + right * 0.1, 0.12);
+  },
+  // Pulls a saw through an upright log. `time` is how far down the cut is, from 0 to 100, so the saw sinks as it goes.
+  saw(time) {
+    const depth = clamp(time / 100, 0, 1);
+    const pull = (1 + Math.sin(time * 0.62)) / 2;
+    const high = lerp(0.68, 0.2, depth);
+    brace(0.1);
+    pose.fists = true;
+    pose.hip.y = lerp(STANDING_HIP, 0.27, smooth(depth));
+    pose.bend = lerp(0.12, 0.6, depth);
+    pose.nod = -0.15;
+    pose.twist = lerp(-0.15, 0.2, pull);
+    const back = lerp(0.24, 0.1, pull);
+    handA.set(-0.025, high + 0.02, back + 0.035);
+    handB.set(0.025, high, back);
+    hold("saw", 0, high, back, 0, -0.12, 1);
+  },
   // Lifts one end of something heavy. `time` is how high it is, in hundredths.
   lift(time) {
     const high = clamp(time / 100, 0, 0.6);

@@ -12,6 +12,11 @@ const PAST_A_CITY = 0.14;
 const OLD_WALLS = 2.3;
 const BEND = 1.3;
 
+// Yards beside the road that need the ground up to it: each function gives a list of { x, side }.
+const yardsBeside = [];
+const PAST_A_YARD = 1.3;
+export const roadGoesRound = (places) => yardsBeside.push(places);
+
 // How far the road is from the edge of the fields.
 function fromFields(x, side) {
   const { cities } = landMemory();
@@ -25,6 +30,11 @@ function fromFields(x, side) {
     const past = Math.abs(x - model.x) - (grown ? NEW_WALL_X + 0.3 : OLD_WALLS);
     bent = Math.max(bent, clamp(1 - past / BEND, 0, 1));
   });
+  for (const yard of yardsBeside.flatMap((places) => places())) {
+    if (yard.side === side) {
+      bent = Math.max(bent, clamp(1 - (Math.abs(x - yard.x) - PAST_A_YARD) / BEND, 0, 1));
+    }
+  }
   return lerp(FROM_FIELDS, PAST_A_CITY, bent * bent * (3 - 2 * bent));
 }
 
