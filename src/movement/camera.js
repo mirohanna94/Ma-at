@@ -1,7 +1,7 @@
 // Moving, turning and zooming the view.
 import { camera, renderer, stage, sunLight } from "../art/stage.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
-import { advanceFlight, atTheWall, flight, flyTo, viewFromFlight } from "./court-flight.js";
+import { advanceFlight, atTheWall, flight, flyTo, nearTheWater, viewFromFlight } from "./court-flight.js";
 import { PALACE_X, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 
 export const view = {
@@ -136,7 +136,15 @@ export function farness() {
 }
 
 // How far along the river from the middle of the view people and animals are drawn. From high up, all of the way.
-export const reachOfView = () => view.d * lerp(0.42, 0.62, clamp((view.d - 40) / 20, 0, 1));
+// A camera low over the river sees far along it, and nobody may appear out of nowhere on the way to the court.
+const ALONG_THE_RIVER = 34;
+const ON_THE_WAY = 16;
+
+export const reachOfView = () =>
+  Math.max(
+    view.d * lerp(0.42, 0.62, clamp((view.d - 40) / 20, 0, 1)),
+    flight.at ? lerp(ON_THE_WAY, ALONG_THE_RIVER, nearTheWater()) : 0,
+  );
 
 const FARTHEST_NEAR = 2; // nothing on the map ever comes closer than this
 const SHARPER = 0.6; // how much smaller the patch of land with shadows gets on the way to the court
@@ -178,7 +186,10 @@ export function moveCamera(seconds) {
     lookZ + Math.cos(view.az) * flat,
   );
   camera.lookAt(-view.x, lift, lookZ);
-  const zoomScale = Math.max(1 - SHARPER * flight.at, view.d / 40);
+  const zoomScale = Math.max(
+    1 - SHARPER * flight.at ** 4 + nearTheWater() * (1 - flight.at ** 4),
+    view.d / 40,
+  );
   stage.fog.near = view.d * 1.3 + 14;
   stage.fog.far = view.d * 2.6 + 60;
   sunLight.position.set(-view.x - 13 * zoomScale, 20 * zoomScale, lookZ + 9 * zoomScale);

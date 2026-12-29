@@ -3,7 +3,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PALACE_QUAY_X, PALACE_X, riverZ } from "../src/map/geography.js";
 import { COURT_WALL, FLOOR, GATE, PALACE_SPOT } from "../src/map/palace-spot.js";
-import { advanceFlight, flight, flyTo, standBefore, viewFromFlight } from "../src/movement/court-flight.js";
+import {
+  advanceFlight,
+  chooseWay,
+  flight,
+  flyTo,
+  standBefore,
+  viewFromFlight,
+} from "../src/movement/court-flight.js";
 
 globalThis.window = { __fast: false };
 globalThis.matchMedia = () => ({ matches: false });
@@ -15,11 +22,14 @@ const HOMES = {
   "close by": { x: PALACE_X, z: 0, d: 13, el: 0.72, az: 0 },
   "low down": { x: -9, z: 4, d: 25, el: 0.34, az: 0.4 },
   "far up the river": { x: 80, z: 3, d: 38, el: 0.72, az: 0 },
+  "down by the sea": { x: -22, z: 1, d: 30, el: 0.72, az: 0.3 },
+  "up the river on a phone": { x: 60, z: 1.8, d: 48, el: 0.72, az: -Math.PI / 2 },
   "high up": { x: 33, z: 0.6, d: 140, el: 1.02, az: -Math.PI / 2 },
   "behind the palace": { x: -10, z: -4, d: 30, el: 0.9, az: Math.PI * 0.9 },
 };
 
 function cameraAt(home, at) {
+  chooseWay(1, home);
   flight.at = at;
   const view = { ...home };
   const lift = viewFromFlight(view, home);
@@ -82,4 +92,18 @@ test("you can turn back on the way, and whoever was waiting hears about it", asy
   }
   await back;
   assert.equal(flight.at, 0);
+});
+
+test("from far along the river it comes down to the water and follows the river", () => {
+  const home = HOMES["far up the river"];
+  let low = 0;
+  for (let i = 0; i <= 400; i++) {
+    const here = cameraAt(home, i / 400);
+    if (-here.x > 12 && here.y < 2.6) {
+      low++;
+      assert.ok(here.y > MAST, "into a sail: " + here.y);
+      assert.ok(Math.abs(here.z - riverZ(-here.x)) < 1.2, "over the land: " + (here.z - riverZ(-here.x)));
+    }
+  }
+  assert.ok(low > 100, "only low for " + low);
 });
