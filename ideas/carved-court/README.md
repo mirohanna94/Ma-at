@@ -20,7 +20,7 @@ The code is in `src/ui/court-wall.js` and `src/text/court-wall.js`.
 ## New people, new figures
 
 Asked for on 2026-12-29: the wall should look different as people are fired or die, by rotating between three or four
-versions of each position. Built on a branch, waiting for a verdict.
+versions of each position. Approved the same day ("Love em - put it in"), and in the game.
 
 - Every place at court has three figures, and so does the pharaoh's wife or husband. Somebody new gets the next one, so
   they never look like the person before. After the third it starts again with the first.
