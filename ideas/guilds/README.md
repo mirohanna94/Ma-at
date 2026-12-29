@@ -283,3 +283,19 @@ go faster", "as if they’re being directed by the experts". Which work it is, a
 - Research, raids and training soldiers are for the guild alone. Everything else is open to anybody, only less well done.
 - In games of 60 seasons (`node tools/city-walls-over-time.mjs`), a player who walls and rebuilds loses 0.36 cities instead of
   0.62, and spends 0.9 city-seasons in ruins instead of 3.3. Those builders worked without any helpers.
+
+## Everything is built, and nothing pops up
+
+**Built on a branch, waiting for a verdict.** Asked for: "everything should be built, it should feel tactile", and "seeing people do
+the labor justifies the expenditure on the guild". Buildings go up "layer by layer by workmen", a tree is chopped down, dragged
+away and cut up, buns come out of the oven a few at a time, and earth doesn't appear from nowhere. The pace of each is Claude's.
+
+- `src/art/being-built.js` draws any closed shape as far as it has been laid, a row at a time, and
+  `src/movement/builders-at-work.js` has the people who lay it. Monuments (`src/art/monuments.js`), houses and walls all use it.
+- `src/art/arrivals.js` says how each kind of thing on the land comes and goes: laid, spread from baskets, pitched, pulled
+  upright, carried in, walked in or planted. A new kind without a line there is laid in rows.
+- The high wall of a growing city (`src/art/great-wall.js`) follows its edge as it was when the work began, and leaves the river
+  side and the roads open. It's built one length after the other.
+- `src/movement/guild-stores.js` shows a guild's yearly supplies being carried up from the river and used up over the season. A
+  guild that goes short has a shorter row.
+- Not done: the painters' walls and the boat on the stocks still change from one stage to the next at once.

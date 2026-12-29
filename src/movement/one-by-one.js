@@ -69,7 +69,8 @@ export function carryOneByOne(
         groundHeight(x, z) + hands,
       ];
       const lies = ([x, z, high = 0.02]) => [x, z, groundHeight(x, z) + high];
-      const put = ([x, z, y], way = 0) => putThing(name, x, y, z, way, size);
+      const put = ([x, z, y], way = 0) =>
+        putThing(name, x, y, z, way, typeof size === "function" ? size(n) : size);
       const mix = (one, other, share) => one.map((value, i) => lerp(value, other[i], smooth(share)));
       if (now < picks) {
         if (drawn.from !== false) {
