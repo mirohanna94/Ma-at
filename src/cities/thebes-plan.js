@@ -9,6 +9,13 @@
 //   squares   { name, x, z, wide, deep }: open ground where many people have room
 //   places    { temple, granary, quay, house, market }: { x, z, wide, deep, door: [x, z] }
 //   comesFrom where an enemy can arrive: { river: [[x, z]], desert: [[x, z]] }
+//   road      { from: [x, z], to: [x, z], wide }: the great road, from the quay to the temple gate
+//   guard     [x, z]: where the guard stands, across the road
+//   wallLine  { x0, z0, x1, z1 }: where a city wall crosses, or would if the city had one
+//   behind    { x, z, wide, deep }: the first room behind the temple gate
+//   bins      [[x, z]]: the granary's bins, each 9 metres square
+//   wayRound  [[x, z]]: from the river to the granary without using the great road
+//   blocks    { x, z, wide, deep }: whatever nobody can walk through, apart from the houses, which are under the roofs
 //   ground    (x, z) => y
 import { height, HOMES, river } from "./land.js";
 import { townPlan } from "./houses.js";
@@ -85,6 +92,27 @@ export function thebesPlan() {
         [250, 900],
       ],
     },
+    road: { from: [-236, 0], to: [-2, 0], wide: 21 },
+    guard: [-150, 0],
+    wallLine: { x0: -250, z0: -620, x1: -250, z1: 700 },
+    behind: { x: 42, z: 0, wide: 54, deep: 100 },
+    bins: Array.from({ length: 6 }, (_, k) => [-35 - (k % 2) * 11, 43 + Math.floor(k / 2) * 13]),
+    wayRound: [
+      [-440, 121.4],
+      [-323.4, 121.4],
+      [-323.4, 113.8],
+      [-220.7, 113.8],
+      [-118, 113.8],
+      [-90, 84],
+      [-62, 56],
+    ],
+    blocks: [
+      { x: 146, z: -48, wide: 278, deep: 4 },
+      { x: 146, z: 48, wide: 278, deep: 4 },
+      { x: 7, z: -26.5, wide: 13, deep: 45 },
+      { x: 7, z: 26.5, wide: 13, deep: 45 },
+      { x: -34, z: -72, wide: 30, deep: 13 }, // the House of Life
+    ],
     ground: height,
   };
   return plan;
