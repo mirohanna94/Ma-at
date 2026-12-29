@@ -2227,10 +2227,10 @@ h1 {
     0 2px 6px #3a220a60;
   pointer-events: auto;
 }
-/* three strokes cut in the stone, the Egyptian sign for "many" */
+/* two strokes cut in the stone, so that it reads as a pause */
 #more i {
-  width: 5px;
-  height: 19px;
+  width: 6px;
+  height: 20px;
   border-radius: 3px 3px 4px 4px;
   background: linear-gradient(90deg, #5e1c0d, #a8432b);
   box-shadow:
