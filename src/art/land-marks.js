@@ -823,6 +823,17 @@ export function landMarks() {
   return marks;
 }
 
+/** Only the roads, for when the builders have come a little further. */
+export const isOfRoad = (name) => /^(city\d\.)?laid/.test(name);
+export function roadMarks() {
+  const others = marks.filter(({ name }) => !isOfRoad(name));
+  marks = [];
+  markRoads(mark);
+  const roads = marks;
+  marks = [...others, ...roads];
+  return roads;
+}
+
 // The place on the map that a piece of news is about.
 export function newsSpot([type, id, index]) {
   if (type === "farm") {

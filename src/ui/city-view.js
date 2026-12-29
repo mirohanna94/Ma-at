@@ -13,7 +13,7 @@ import { cityPlans } from "../map/growing-cities.js";
 import { roadAt } from "../map/road-lines.js";
 import { viewGoal } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
-import { kindOf, roadStore } from "../roads/roads.js";
+import { kindOf, PAVED, ROADS, roadStore, seasonsOf } from "../roads/roads.js";
 import { landMemory, MOST_DITCHES, MOST_FARMS } from "../rules/land.js";
 import { LANDMARK_AT, MOST_SETTLED } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
@@ -223,6 +223,7 @@ export function cityMakesRoom() {
 if (globalThis.maatTrying) {
   // Lays a road as far as `done`, from 0 to 1, and looks at it.
   globalThis.maatTrying.showRoad = (id, done, sand = 0) => {
+    globalThis.maatTrying.watching = 0;
     const { list } = roadStore();
     let road = list.find((one) => one.id === id);
     if (!road) {
@@ -243,6 +244,46 @@ if (globalThis.maatTrying) {
       el: 0.75,
       az: z > riverZ(x) ? Math.PI : 0,
     });
+  };
+  // Builds the whole of a road in front of you, in less than two minutes.
+  const WATCHED = 110; // seconds
+  let watching = 0;
+  globalThis.maatTrying.watchRoad = (id) => {
+    cancelAnimationFrame(watching);
+    const store = roadStore();
+    globalThis.maatTrying.showRoad(id, 0);
+    const road = store.list.find((one) => one.id === id);
+    store.now = id;
+    globalThis.maatTrying.watching = ROADS[id].kind === "sphinx" ? 3 : 1;
+    let last = performance.now();
+    const step = (now) => {
+      road.done = Math.min(1, road.done + Math.max(0, Math.min(0.1, (now - last) / 1000)) / WATCHED);
+      last = now;
+      const share =
+        ROADS[id].kind === "sphinx"
+          ? road.done < PAVED
+            ? road.done / PAVED
+            : (road.done - PAVED) / (1 - PAVED)
+          : road.done;
+      const { x, z } = roadAt(id, share);
+      if (!globalThis.maatTrying.held) {
+        Object.assign(viewGoal, {
+          x,
+          z,
+          d: 9 * (upright() ? 1.4 : 1),
+          el: 0.72,
+          az: z > riverZ(x) ? Math.PI : 0,
+        });
+      }
+      globalThis.maatTrying.watched?.(road.done, road.done * seasonsOf(road) * 4);
+      if (road.done < 1 && store.now === id && globalThis.maatTrying.watching) {
+        watching = requestAnimationFrame(step);
+      } else {
+        store.now = null;
+        globalThis.maatTrying.watching = 0;
+      }
+    };
+    watching = requestAnimationFrame(step);
   };
   // Breaks a city down as a raid from the `north`, the `south` or the `desert`, a `revolt` or `hunger` would, or lets it `heal`.
   const SIDES = { north: -1, south: 1, desert: 0 };
@@ -268,6 +309,10 @@ if (globalThis.maatTrying) {
   // The farms, small towns and gardens of `share` of the best years, from 0 to 1.
   globalThis.maatTrying.settleLand = (share) => {
     const land = landMemory();
+    // Another size is another city, and nothing has happened to it yet.
+    for (const home of land.cities) {
+      Object.assign(home, { harm: {}, tryEmpty: 0 });
+    }
     for (const [field, most] of Object.entries(MOST_FARMS)) {
       const farms = land.farms[field];
       farms.age = Array.from(

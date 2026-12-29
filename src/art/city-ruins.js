@@ -152,7 +152,7 @@ export function drawFire(x, y, z, size, strong, time, number) {
   flames.setMatrixAt(flames.count++, place.matrix);
 }
 
-// The wind comes from the north, and blows it south.
+// The wind comes from the north, and blows it south. A thin smoke is made of smaller puffs that don’t rise as high.
 export function drawSmoke(x, y, z, size, strong, time, number) {
   if (smoke.count + PUFFS > MOST_SMOKES * PUFFS || strong < 0.02) {
     return;
@@ -161,8 +161,8 @@ export function drawSmoke(x, y, z, size, strong, time, number) {
     const rise = (time * 0.09 + i / PUFFS + number * 0.37) % 1;
     const swell = (1.6 + rise * 6.5) * Math.min(1, rise * 6) * (rise > 0.65 ? (1 - rise) / 0.35 : 1);
     place.position.set(
-      x + rise * rise * 2.1 * size,
-      y + rise * 2.6 * size,
+      x + rise * rise * 2.1 * size * strong,
+      y + rise * 2.6 * size * (0.4 + strong * 0.6),
       z + Math.sin(rise * 5 + number) * 0.12,
     );
     place.rotation.set(0, i + number, 0);

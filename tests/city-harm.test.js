@@ -1,7 +1,7 @@
 // How a growing city breaks down: from the enemy's side in a raid, from the middle in a revolt, from the edge in hunger.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { healingOrder, raidOrder, revoltOrder, revoltStarts } from "../src/map/city-harm.js";
+import { burnOn, firesIn, healingOrder, raidOrder, revoltOrder, revoltStarts } from "../src/map/city-harm.js";
 import { cityPlans } from "../src/map/growing-cities.js";
 import { crowdBurns, harmPassesSeason, raidersBurn } from "../src/rules/city-harm.js";
 import { landMemory } from "../src/rules/land.js";
@@ -94,4 +94,35 @@ test("houses that are left stay as ruins for a while", () => {
     season(4);
   }
   assert.equal(home.stood, home.built);
+});
+
+test("flames stay inside the town as it is that day, each in its own place, and none of them jumps up or cuts out", () => {
+  for (const plan of cityPlans) {
+    for (const size of [0.24, 0.3, 0.45, 0.7, 1]) {
+      const fires = firesIn(plan, revoltOrder(plan, size));
+      const houses = plan.plots.filter(({ from, until }) => from < size && until > size);
+      assert.ok(fires.length >= 1 && fires.length <= Math.max(1, houses.length / 3 + 1));
+      assert.ok(fires.every(({ x, z }) => houses.some((house) => house.x === x && house.z === z)));
+      const places = fires.map(({ x, z }) => [x, z].join());
+      for (let second = 0, most = 0; second < 60; second += 0.1) {
+        const before = fires.map(({ fire, smoke }) => [fire, smoke]);
+        most = Math.min(0.42, most + 0.009);
+        burnOn(fires, { most, fire: second < 30 ? 1 : 0, smoke: 1, healed: second < 40 ? 0 : 1 }, size, 0.1);
+        assert.ok(
+          fires.every(
+            ({ fire, smoke }, i) =>
+              Math.abs(fire - before[i][0]) < 0.05 && Math.abs(smoke - before[i][1]) < 0.05,
+          ),
+        );
+      }
+      assert.deepEqual(
+        fires.map(({ x, z }) => [x, z].join()),
+        places,
+      );
+      assert.ok(fires.every(({ fire, smoke }) => fire === 0 && smoke === 0));
+      // A city that has shrunk since then doesn't burn where nothing stands any more.
+      burnOn(fires, { most: 1, fire: 1, smoke: 1, healed: 0 }, size * 0.8, 9);
+      assert.ok(fires.every(({ fire, plot }) => fire === 0 || plot.from < size * 0.8));
+    }
+  }
 });

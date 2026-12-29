@@ -38,6 +38,7 @@ import {
   buildersGuild,
   canLay,
   isFinished,
+  needsCarvers,
   roadBeingLaid,
   seasonsToGo,
   stopLaying,
@@ -274,7 +275,7 @@ function roadRow(road) {
     );
   } else {
     about.append(
-      line(fill(ROAD_STONE.waiting, facts), "cost"),
+      line(fill(needsCarvers(road) ? ROAD_STONE.needsCarvers : ROAD_STONE.waiting, facts), "cost"),
       button(ROAD_STONE.goOn, "", () => begin(road.id), !canLay(road.id)),
     );
   }

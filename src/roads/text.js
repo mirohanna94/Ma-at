@@ -28,6 +28,7 @@ export const ROAD_STONE = {
   },
   stop: "Stop the work",
   goOn: "Go on with it",
+  needsCarvers: "{Road} is laid, but only a guild of artists can carve the sphinxes",
   finished: "{Road} is finished",
   sandy: "{Road} is finished, and sand is lying on parts of it",
   covered: "{Road} is under the sand",
@@ -112,7 +113,7 @@ export const PLANS = {
       "Then we’ll carry the stone out while the weather is cool, Pharaoh. I’d be glad of a few of your soldiers to stand about looking dangerous while we work.",
   },
   sphinx: {
-    text: "Whose god is it for, Pharaoh? The road is my people’s work. The sphinxes are for the stone carvers, and if you have a guild of them it’ll go twice as fast and look twice as good.",
+    text: "Whose god is it for, Pharaoh? The road is my people’s work, and so is dragging the stones in. Then it’s the turn of the artists. They carve each sphinx where it’s going to lie, because by the time you’ve pulled a finished one across half of Egypt it hasn’t got any ears. If there’s no guild of artists who can come, you’ll have a good road and nothing beside it.",
   },
   thebes: {
     pick: "At Thebes, for Amun",
@@ -156,7 +157,12 @@ export const ROAD_NOTES = {
   sand: "Sand is lying on {road}, and nobody has been sent to sweep it.",
   covered: "The desert has taken back {road}.",
   clean: "The builders swept the sand off {road}.",
-  paved: "The way at {city} is laid, and the first sphinxes are lying beside it.",
+  paved: "The way at {city} is laid, and the first stones for the sphinxes are being dragged in.",
+  ramsComing: "The builders have gone to fetch the rams of Ramses the Great for {city}.",
+  carversGone:
+    "There are no artists to carve the sphinxes at {city}, so the builders have left them as they are.",
+  carversBack: "There are artists for {road} again, and the builders are dragging in the next stones.",
+  festivalPlain: "{God} was carried along your road at {city}. There’s nothing standing beside it yet.",
   festival:
     "{God} was carried along your road at {city}, between the sphinxes, and people sat on the walls to see it.",
   stopped: "{Foe} came along your road, and your soldiers were waiting for them. They never reached a city.",
@@ -164,6 +170,22 @@ export const ROAD_NOTES = {
 };
 
 export const SCENES = {
+  // The road for a god is laid, and nobody can carve what should stand beside it.
+  noCarvers: {
+    open: "The road at {city} is laid, Pharaoh, and you can walk along it without getting sand in your sandals, but that’s where my people have to stop. We can drag a stone in and stand it up straight. We can’t make it look back at you. For that we need a guild of artists, and there isn’t one in Egypt that can send us anybody.",
+    asks: [
+      {
+        t: "Can’t your people try?",
+        text: "One of them has, Pharaoh. He made a ram for his daughter out of a broken doorstep, and he was very proud of it. She thinks it’s a loaf of bread, and she’s asked him for another one.",
+      },
+    ],
+    teach: "Then we’ll have some taught, and you can go on when they’re ready.",
+    teachAnswer:
+      "We’ll come back the same season, Pharaoh, and you won’t have to send for us. Until then my people are free, if there’s anything else that you’d like laid.",
+    plain: "Leave it as it is. The god can walk along a road without being looked at.",
+    plainAnswer:
+      "I’m sure he’d say so, Pharaoh. The priests will carry him down it at the next flood in any case. If you change your mind, the places for the stones are marked.",
+  },
   // They're fond of you, and nobody told them to.
   face: {
     open: "You should come and look at the third pair on the left, Pharaoh. I didn’t give the order, and I only found out when the cloth came off. The carvers were meant to give them the same face as all the others, and they’ve given those two yours. They’ve even got your ears right.",

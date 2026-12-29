@@ -15,6 +15,7 @@ import { godOf } from "../rules/temples.js";
 import { CITIES } from "../text/cities.js";
 import {
   buildersGuild,
+  buildersAreFree,
   canLay,
   isFinished,
   kindOf,
@@ -127,16 +128,16 @@ export function askAboutRoads(first) {
     says(who, "calm", PLANS.taken.text, [
       {
         t: PLANS.taken.yes,
+        ok: buildersAreFree,
         f: () => {
           takeOldSphinxes(id);
-          note(fill(ROAD_NOTES.finished, roadFacts(id)), "good");
+          note(fill(ROAD_NOTES.ramsComing, roadFacts(id)), "good");
           recordDeed("name");
           doDeed("You cut your name into sphinxes that Ramses the Great had made", {
             gods: -1,
             truth: -2,
             old: -2,
           });
-          comeBackLater("rams-are-read", [3, 7], { road: id });
           return says(who, "calm", PLANS.taken.yesAnswer);
         },
       },
@@ -173,6 +174,31 @@ export function begin(id) {
 }
 
 // ---- While it's being made ----
+
+export const ramsWillBeRead = ({ id }) => comeBackLater("rams-are-read", [1, 4], { road: id });
+
+export function noCarvers(road) {
+  const who = masterOf(buildersGuild());
+  const words = SCENES.noCarvers;
+  return withQuestions(
+    says(
+      who,
+      "calm",
+      fill(words.open, roadFacts(road.id)),
+      [
+        { t: words.teach, f: () => says(who, "pleased", words.teachAnswer) },
+        {
+          t: words.plain,
+          f: () => {
+            delete road.waits;
+            return says(who, "calm", words.plainAnswer);
+          },
+        },
+      ],
+      calmAsks(words.asks),
+    ),
+  );
+}
 
 export function theyCarvedYourFace(road) {
   const who = masterOf(buildersGuild());

@@ -424,6 +424,9 @@ const BORROWED = [
   "seatedPharaoh",
   "sphinx",
   "namingStone",
+  "sphinxRough",
+  "ramSphinx",
+  "pharaohSphinx",
 ];
 
 const pools = {};

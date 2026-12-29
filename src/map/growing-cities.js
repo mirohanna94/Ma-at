@@ -100,12 +100,13 @@ const [oldX] = WORK_SPOTS.old;
 function room([x]) {
   return x === PALACE_GROUND ? [0.7, 2.2] : x === oldX ? [0.62, 0.62] : [1, 1];
 }
+const BESIDE_A_ROAD = 0.5; // from its middle to the middle of the nearest house
 const OTHER_TOWNS = Object.values(SETTLEMENT_SPOTS);
 function staysClear(x, z, own, earlier) {
   return (
     !isDry(x, z, 0.35) ||
     !freeForCity(x, z, own, room) ||
-    roadMayPass(x, z) ||
+    roadMayPass(x, z, BESIDE_A_ROAD) ||
     Math.hypot(x - OSIRIS_SPOT.x, z - OSIRIS_SPOT.z) < 1.5 ||
     OTHER_TOWNS.some((town) => Math.hypot(town.x - x, town.z - z) < 3.4) ||
     earlier.some((city) => city.mayBeCity(x, z))

@@ -1,6 +1,6 @@
 // Where each road that the pharaoh can lay runs, as a line of points, and the shape of what stands beside it. Saved games keep
 // only which roads there are and how far they have come, so a line can be moved.
-import { alongTrack, MINE_TRACK } from "./desert-spots.js";
+import { alongTrack, MINE_ROAD } from "./desert-spots.js";
 import { CITY_SPOTS, fromRiver, riverZ, stretchX } from "./geography.js";
 import { CANAL_LINES } from "./canal-lines.js";
 import { toMap } from "./great-city.js";
@@ -10,8 +10,12 @@ const beside = (x, side, away) => [x, riverZ(x) + side * fromRiver(away)];
 const abydos = CITY_SPOTS.find(({ id }) => id === "abd");
 
 const LINES = {
-  mine: [...MINE_TRACK].reverse(), // from the river, where the stone is unloaded
+  // Each begins in a city, where its gate stands, and ends at a place where somebody lives.
+  mine: MINE_ROAD,
   libya: [
+    [-0.8, -3.8], // Memphis
+    [-0.8, -8.4],
+    [-1.2, -13],
     [-3, -17],
     [-5.5, -23],
     [-4.5, -30],
@@ -19,19 +23,33 @@ const LINES = {
     [-6.5, -44],
     [-9, -51],
     [-10.5, -57],
+    [-10.2, -60], // the tents of the Libyans
   ],
   coast: [
-    [-3.2, 21.5],
+    [-6.5, 4.5], // Bubastis
+    [-6.8, 8.5],
+    [-6.8, 13],
+    [-6.6, 19],
     [-6.5, 24.5],
     [-11, 29],
     [-13.5, 36],
     [-17, 43],
     [-20, 49],
     [-22.6, 53],
+    [-24.4, 55.1],
+    [-25.6, 56.4], // the south gate of Gaza
   ],
-  kush: Array.from({ length: 12 }, (_, i) =>
-    beside(stretchX(21.6) + 8 + i * 2.35, 1, 5.4 + Math.sin(i * 1.3) * 0.5),
-  ),
+  kush: [
+    beside(78.5, 1, 4.8), // Elephantine
+    beside(78.6, 1, 8),
+    beside(80.8, 1, 10),
+    beside(83.6, 1, 8.6),
+    ...Array.from({ length: 12 }, (_, i) =>
+      beside(stretchX(21.6) + 8 + i * 2.13, 1, 5.4 + Math.sin(i * 1.3) * 0.5),
+    ),
+    beside(111.1, 1, 4.4),
+    beside(111.1, 1, 1.4), // down to the landing opposite the fort at Buhen
+  ],
   // From the side gate of Amun's temple, along the widest streets, to his smaller temple in the south.
   thebes: plan([
     [6.3, 9.2],
@@ -82,12 +100,14 @@ export const sphinxPairs = (id) =>
   once(id + "pairs", () => alongTrack(lineOf(id), SPHINX_ROWS[id].apart).slice(1).map(withTurn));
 
 // Forts or wells beside it: how far along each stands, from 0 to 1.
-export const STOPS = { desert: [0.12, 0.62, 0.9], army: [0.3, 0.64, 0.97], sphinx: [], canal: [] };
+export const STOPS = { desert: [0.3, 0.66], army: [0.3, 0.6, 0.87], sphinx: [], canal: [] };
 export function roadAt(id, share) {
   const pieces = roadPieces(id);
-  return pieces[Math.min(pieces.length - 1, Math.floor(share * pieces.length))];
+  return pieces[Math.max(0, Math.min(pieces.length - 1, Math.floor(share * pieces.length)))];
 }
 
 // No rock lies where a road could be laid one day.
-export const roadMayPass = (x, z) =>
-  Object.keys(LINES).some((id) => roadPieces(id).some((piece) => Math.hypot(piece.x - x, piece.z - z) < 1.3));
+export const roadMayPass = (x, z, room = 1.3) =>
+  Object.keys(LINES).some((id) =>
+    roadPieces(id).some((piece) => Math.hypot(piece.x - x, piece.z - z) < room),
+  );
