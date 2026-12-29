@@ -75,7 +75,17 @@ nine, since his love is hard to win. He only falls silent with a pharaoh who ref
 
 ## Loading a boat, being tried out
 
-[packing/index.html](packing/index.html) is a trial that isn't connected to the game.
+![The cedar boat beside the quay, half loaded](loading-at-the-quay.jpg)
+
+[packing](packing/) is a trial that isn't connected to the game. `node ideas/cargo-boats/packing/build.mjs out.html` builds it
+into one page. `rules.js` holds how things fit, `models.js` and `textures.js` the goods, the boat and the quay, `scene.js` the
+light and the camera, and `main.js` the loading and the voyage. The water, the people and the palms are the game's own.
+
+- The verdict on the first version was that the way it works feels fine and that it looked hideous. It was a flat drawing with
+  a grid. So the loading is the same now, but it happens at the quay itself, and the goods lie on the paving until they go on
+  board. The new look hasn't been reviewed.
+- The goods follow the tribute painted in Rekhmire's tomb at Thebes: copper in slabs with four corners to hold them by, and
+  gold in rings, heaped in baskets. The stone has a mason's mark in red. The mast is down while she's loaded.
 
 - Asked for: goods have to fit on the boat, a bigger boat holds more, and running out of room is a reason to build another.
   She packs herself, and the player is asked only when something has to stay behind.
