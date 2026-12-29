@@ -12,7 +12,7 @@ import { floatsAt, waterClock } from "./water.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
 import { barge } from "../movement/boats.js";
-import { beforeFire, beforeGodFalls } from "../movement/raid-clock.js";
+import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
 import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
@@ -154,7 +154,11 @@ export function showLand() {
     land.cities
       .map((city) => (city?.works ?? []).map((work) => work.kind + (work.fallen ?? 0) + howWorn(work)))
       .join(),
-    state.cities.map((city, index) => Number(beforeFire(index)) + Number(beforeGodFalls(index))).join(""),
+    state.cities
+      .map((city, index) =>
+        [beforeFire, beforeGodFalls, isFallingNow].map((check) => Number(check(index))).join(""),
+      )
+      .join(""),
     state.woods && Object.values(state.woods.trees).join(),
     livingSettlements()
       .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))

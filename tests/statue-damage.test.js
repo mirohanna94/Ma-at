@@ -1,4 +1,4 @@
-// A city that throws out its leader and hates the pharaoh takes the head off the god the pharaoh gave it.
+// A city that throws out its leader and hates the pharaoh breaks the god the pharaoh gave it.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { cityRevolts } from "../src/rules/cities.js";
@@ -27,7 +27,7 @@ test("a crowd that hates the pharaoh breaks the statue, and can be asked why", (
     .f();
   assert.match(answer.text, /his|His/);
   assert.ok(answer.opts.some((option) => option.t === "I hear you."));
-  assert.ok(canBeGivenStatue(city), "the pharaoh can give the god a new head");
+  assert.ok(canBeGivenStatue(city), "the pharaoh can give the god again");
 });
 
 test("a crowd that only hated its leader leaves the statue alone", () => {

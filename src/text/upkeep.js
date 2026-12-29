@@ -76,6 +76,15 @@ export const CARE = {
 
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
+// Said over the map while a city is being taken.
+export const RAID = {
+  coming: "{foe} are coming!",
+  guard: "The guard of {city} tries to hold them",
+  flee: "The people of {city} run for their lives",
+  breaking: "{foe} are tearing the city down",
+  osiris: "{foe} have ropes round the great Osiris",
+};
+
 export const UPKEEP_NOTES = {
   worse: {
     2: (thing) =>

@@ -56,43 +56,87 @@ export function godShapes(cityId) {
   return { body: part(0, model.broken), neck: part(model.broken, model.head), head: part(model.head), depth };
 }
 
-// What is left when people who are no stonecutters have been at a god with axes: no clean cut anywhere, the gold pulled off
-// in strips as high as they could reach, and the head lying where it fell. `headGone` is for a crowd that has sold it.
-export function tornGod(cityId, headGone) {
+// What is left when people who are no stonecutters have been at a god with axes, stones and ropes. A crowd and an enemy do
+// it alike, and it comes out differently each time: he still stands but is battered all over, or he lies beside his plinth,
+// or he is in pieces. There is no clean cut anywhere, and the gold has been pulled off in strips.
+export const BROKEN_LOOKS = ["toppled", "battered", "pieces"];
+
+export function tornGod(cityId, look) {
   const model = MODELS[cityId];
   const { part } = unpackFigure(model, 0, IN_THE_FOLDS);
   const figure = mergeGeometries([part(0, model.broken), part(model.head)].map(plain));
-  const headShape = part(model.head);
-  headShape.computeBoundingBox();
   figure.computeBoundingBox();
   const height = figure.boundingBox.max.y;
-  // Only the corners that the head really uses tell where the neck is.
-  const at = headShape.attributes.position;
-  let neck = height;
-  for (const corner of headShape.index.array) {
-    neck = Math.min(neck, at.getY(corner));
-  }
-  neck = Math.min(neck / height, 0.86);
-  const how = { seed: cityId.charCodeAt(0) % 9, jag: 0.2, dent: 0.03, bare: 0, grain: 4, raw: RAW_STONE };
-  const body = breakDown(figure, { ...how, level: height, low: neck - 0.2, high: neck + 0.03, keep: -1 });
-  const { gold, stone } = strip(body.shape, body.cut, how.seed);
-  const shapes = { gold: gold.translate(0, PLINTH_TOP, 0), stone: [stone.translate(0, PLINTH_TOP, 0)] };
-  if (!headGone) {
-    const head = chunkOf(figure, height, neck, 1.02, { ...how, seed: how.seed + 4 });
-    const lying = strip(head, null, how.seed + 2);
-    for (const shape of [lying.gold, lying.stone]) {
-      shape.rotateZ(1.9).rotateY(0.7).translate(0.4, 0.09, 0.36);
+  const seed = cityId.charCodeAt(0) % 9;
+  const how = { seed, jag: 0.2, dent: 0.03, bare: 0, grain: 4, raw: RAW_STONE };
+  const standing = (low, high, more) =>
+    breakDown(figure, { ...how, level: height, low, high, keep: -1, ...more });
+  const gold = [];
+  const stone = [];
+  const add = (shape, cut, number, bare, place) => {
+    const stripped = strip(shape, cut, seed + number, bare);
+    for (const [name, list] of Object.entries({ gold, stone })) {
+      place(stripped[name]);
+      list.push(stripped[name]);
     }
-    shapes.gold = mergeGeometries([shapes.gold, lying.gold]);
-    shapes.stone.push(lying.stone);
+  };
+  const onPlinth = (shape) => shape.translate(0, PLINTH_TOP, 0);
+  // Lays a piece on the ground. `turn` is which way it points, and [x, z] is where its middle is.
+  const lay = (from, to, number, turn, x, z) => {
+    const chunk = chunkOf(figure, height, from, to, { ...how, jag: 0.12, seed: seed + number });
+    chunk.rotateY(0.6).rotateZ(-Math.PI / 2 + 0.07);
+    chunk.rotateY(turn);
+    chunk.computeBoundingBox();
+    const down = -chunk.boundingBox.min.y - 0.02;
+    add(chunk, null, number, 0.53, (shape) => shape.translate(x, down, z));
+  };
+  if (look === "battered") {
+    const { shape, cut } = standing(0.9, 1.12, { jag: 0.16, dent: 0.05 });
+    throwMud(batterFace(shape, height), seed);
+    add(shape, cut, 0, 0.47, onPlinth);
+  } else if (look === "toppled") {
+    const { shape, cut } = standing(0.06, 0.14, { jag: 0.1 });
+    add(shape, cut, 0, 0.5, onPlinth);
+    const far = 0.3 + height / 2;
+    lay(0.1, 1.03, 3, -0.45, Math.cos(0.45) * far, Math.sin(0.45) * far);
+  } else {
+    const { shape, cut } = standing(0.24, 0.42, {});
+    add(shape, cut, 0, 0.5, onPlinth);
+    lay(0.36, 0.7, 4, -0.5, 0.52, 0.3);
+    lay(0.72, 1.03, 7, 2.3, -0.42, 0.46);
   }
-  return { gold: shapes.gold, stone: mergeGeometries(shapes.stone) };
+  return { gold: mergeGeometries(gold), stone: mergeGeometries(stone) };
+}
+
+// Stones and hammers have been at the front of the head, so there is no nose and no smile left.
+function batterFace(shape, height) {
+  const { position } = shape.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    const near = Math.min(1, Math.max(0, (y / height - 0.68) * 8));
+    const blow = hills(x * 26, y * 26, 3) * near;
+    position.setXYZ(i, x * (1 - blow * 0.22), y, z - Math.max(0, z) * blow * 0.75);
+  }
+  shape.computeVertexNormals();
+  return shape;
+}
+
+const MUD = new Color("#4a3320");
+
+function throwMud(shape, seed) {
+  const { position, color } = shape.attributes;
+  const shade = new Color();
+  for (let i = 0; i < position.count; i++) {
+    const splash = hills(position.getX(i) * 11 + 3, position.getY(i) * 9, seed + 12);
+    shade.fromBufferAttribute(color, i).lerp(MUD, Math.min(0.9, Math.max(0, (splash - 0.6) * 7)));
+    color.setXYZ(i, shade.r, shade.g, shade.b);
+  }
 }
 
 const RAW_STONE = new Color("#d9c7a2");
 
-// Takes the gold off in patches. What is under it is pale, and a little lower.
-function strip(shape, cut, seed) {
+// Takes the gold off in patches: the lower `bare` is, the more of it. What is under it is pale.
+function strip(shape, cut, seed, bare) {
   const { position, color } = shape.attributes;
   const sides = { gold: [[], []], stone: [[], []] };
   for (let i = 0; i < position.count; i += 3) {
@@ -100,7 +144,7 @@ function strip(shape, cut, seed) {
       (get) => (position[get](i) + position[get](i + 1) + position[get](i + 2)) / 3,
     );
     const taken = (hills((x + z) * 7, y * 3.4, seed) + hills(x * 15 - z * 9, y * 12, seed + 1) * 0.5) / 1.5;
-    const side = cut?.[i / 3] || taken > 0.53 ? sides.stone : sides.gold;
+    const side = cut?.[i / 3] || taken > bare ? sides.stone : sides.gold;
     for (let k = i; k < i + 3; k++) {
       side[0].push(position.getX(k), position.getY(k), position.getZ(k));
       side[1].push(color.getX(k), color.getY(k), color.getZ(k));
