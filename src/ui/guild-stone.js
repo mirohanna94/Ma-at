@@ -44,6 +44,9 @@ import {
   stopLaying,
 } from "../roads/roads.js";
 import { askAboutRoads, begin, roadFacts } from "../roads/scenes.js";
+import { MINE_ROADS } from "../map/mine-road-ids.js";
+import { askToTearUp } from "../mines/scenes.js";
+import { WINDOW } from "../mines/text.js";
 import { ROAD_STONE } from "../roads/text.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
@@ -238,28 +241,35 @@ function roadsNow() {
   } else if (!roadBeingLaid()) {
     const ask = make("button", "", ROAD_STONE.ask);
     ask.type = "button";
-    ask.onclick = async () => {
-      if (!busy) {
-        sound.sfx("page");
-        backToPalace();
-        await openSheet(null); // the camera leaves the court first
-        await showDialog(askAboutRoads());
-        saveGame();
-        runQueue();
-      }
-    };
+    ask.onclick = () => leaveAndAsk(askAboutRoads());
     parts.push(ask);
   }
   return parts;
+}
+
+async function leaveAndAsk(scene) {
+  if (!busy) {
+    sound.sfx("page");
+    backToPalace();
+    await openSheet(null); // the camera leaves the court first
+    await showDialog(scene);
+    saveGame();
+    runQueue();
+  }
 }
 
 function roadRow(road) {
   const facts = roadFacts(road.id);
   const row = make("div", "guild");
   const about = make("div");
-  if (isFinished(road)) {
+  if (road.going) {
+    about.append(line(fill(WINDOW.tearing, facts), "cost"));
+  } else if (isFinished(road)) {
     const how = road.sand >= 1 ? "covered" : road.sand > 0.2 ? "sandy" : "finished";
     about.append(line(fill(ROAD_STONE[how], facts), how === "finished" ? "gain" : "cost"));
+    if (MINE_ROADS[road.id] && !road.going) {
+      about.append(button(WINDOW.tear, "", () => leaveAndAsk(askToTearUp(road.id))));
+    }
   } else if (roadBeingLaid() === road) {
     const seasons = seasonsToGo(road);
     const months = seasons * MONTHS;

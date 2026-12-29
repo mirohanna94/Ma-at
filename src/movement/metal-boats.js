@@ -4,7 +4,7 @@ import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { CARGO_DECK, OARS } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
-import { showCopperMine } from "../art/workplaces.js";
+import { showMines } from "../art/workplaces.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
 import { crewsInShops } from "../rules/city-crews.js";
@@ -170,7 +170,7 @@ export function animateMetals(seconds, time) {
     boats = new Map();
   }
   const found = copperFound();
-  showCopperMine(found);
+  showMines(seconds);
   // What goes by donkey is in donkey-trains.js.
   const loads = loadsOnTheRiver().filter((load) => load.by !== "donkey");
   loads.forEach(follow);

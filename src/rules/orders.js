@@ -17,6 +17,7 @@ import { crewText } from "./crews.js";
 import { MORE_FIELDS, sownFirst } from "../guilds/farm-goods.js";
 import { landYield } from "./farmland.js";
 import { copperFound } from "./metals.js";
+import { isDry } from "../mines/mines.js";
 import { mineCost } from "./mine.js";
 import { state } from "./state.js";
 import {
@@ -71,7 +72,8 @@ const canWorkAt = {
   site: () => !!state.site,
   old: () => state.old > 0,
   vines: () => state.season > 0 && !state.dry,
-  copper: copperFound,
+  copper: () => copperFound() && !isDry("copper"),
+  mine: () => !isDry("gold"),
 };
 export const crewPlacesNow = () => CREW_PLACES.filter((place) => !canWorkAt[place] || canWorkAt[place]());
 

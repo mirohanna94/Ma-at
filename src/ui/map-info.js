@@ -18,6 +18,7 @@ import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
 import { moodText, whyLines } from "../rules/city-moods.js";
 import { refusesToWork } from "../rules/cities.js";
 import { mineCost } from "../rules/mine.js";
+import { mineLines } from "./mine-lines.js";
 import { siteHasWater } from "../rules/river.js";
 import { estimateText } from "../rules/orders.js";
 import { standWith } from "../rules/stand.js";
@@ -299,6 +300,7 @@ export function showPlaceInfo(place, x, y) {
   if (cost) {
     infoEl.append(make("div", "ill", inUnits(cost) + "."));
   }
+  infoEl.append(...mineLines(place));
   if (place === "site" && state.site) {
     infoEl.append(make("div", "", estimateText() + "."));
   }

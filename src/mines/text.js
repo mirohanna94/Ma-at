@@ -37,6 +37,10 @@ export const GUESS = [
 ];
 
 export const LOOK = {
+  open: "You want another {metal} mine, Pharaoh? I’d be glad of one. I don’t like living off a single hill. Where should we begin?",
+  no: "Let’s wait a little longer.",
+  noAnswer:
+    "As you like, Pharaoh. The hills will be there tomorrow. I can’t say the same for what’s inside this one.",
   near: "Look in the hills near here.",
   nearSub: "Costs 2 grain. A road could be carried on to it",
   far: "Go a long way out, where nobody has looked.",
@@ -69,7 +73,8 @@ export const DRY = {
     text: "It’s still a good road, Pharaoh, and it’s got water on it. It just doesn’t go anywhere now. If we find something in the hills near it, you’d only have to lay the last piece. If we don’t, then I can’t tell you who’ll be using it.",
   },
   known: "Go to the other place we know of, {where}.",
-  knownAnswer: "I’ve wanted to get at that hill for a long time, Pharaoh. We’ll go as soon as the water skins are full.",
+  knownAnswer:
+    "I’ve wanted to get at that hill for a long time, Pharaoh. We’ll go as soon as the water skins are full.",
   leave: "Let everybody rest. We’ll do without it.",
   leaveAnswer:
     "Then I’m going to sleep in a house, Pharaoh. If you want to look again one day, you’ll find me in it.",
@@ -151,7 +156,8 @@ export const TO_NOWHERE = {
     t: "What would you do with it?",
     text: "I’d fill in the wells, Pharaoh, and nobody could walk there any more, them or us. But a miner told me that where there’s been one seam there’s often another, and then you’d wish that you had your road back.",
   },
-  tearAnswer: "We’ll do it on the way home, Pharaoh. It’s a pity. It’s the only good water between here and the sea.",
+  tearAnswer:
+    "We’ll do it on the way home, Pharaoh. It’s a pity. It’s the only good water between here and the sea.",
   leave: "Leave it. There may be something else out there.",
   leaveAnswer: "Then we’ll look in on it now and then, Pharaoh, and make a lot of noise when we’re coming.",
 };
@@ -163,7 +169,8 @@ export const TEAR = {
     text: "It does, Pharaoh, and that one would start in the middle of the desert. It’d be no use to anybody.",
   },
   yes: "Yes. Tear it up.",
-  yesAnswer: "It takes a year and a half to lay one, Pharaoh, and about a month to lose it. We’ll start in the morning.",
+  yesAnswer:
+    "It takes a year and a half to lay one, Pharaoh, and about a month to lose it. We’ll start in the morning.",
   no: "No. Leave it where it is.",
   noAnswer: "I’m glad, Pharaoh. I dug one of those wells.",
 };
@@ -180,6 +187,7 @@ export const WELLS_GONE = {
 
 // In the small window over the mine on the map, and on the guilds' stone.
 export const WINDOW = {
+  name: "An empty mine",
   dry: "It has run dry. There’s nothing left to dig.",
   thin: "The seam is getting thin.",
   looking: "People are out looking for another place.",

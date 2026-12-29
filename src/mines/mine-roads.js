@@ -14,7 +14,8 @@ export const roadFor = (metal) => {
   const used = roadTo(minesNow().at[metal])?.pieces ?? [];
   return { used, there: used.length > 0 };
 };
-export const startsAt = (id, parent) => MINE_ROADS[id]?.on !== undefined && MINE_ROADS[id].on === MINE_ROADS[parent]?.to;
+export const startsAt = (id, parent) =>
+  MINE_ROADS[id]?.on !== undefined && MINE_ROADS[id].on === MINE_ROADS[parent]?.to;
 
 // A road that could be carried on to this place from one that is there already. The shortest, if there are several.
 function onwardTo(seam) {
@@ -32,12 +33,15 @@ export function roadsWanted() {
     if (!seam || isDry(metal) || (metal === "copper" && !copperFound()) || roadTo(seam)) {
       return [];
     }
-    const begun = allRoads().find((road) => !isFinished(road) && MINE_ROADS[road.id]?.to === seam && !road.going);
+    const begun = allRoads().find(
+      (road) => !isFinished(road) && MINE_ROADS[road.id]?.to === seam && !road.going,
+    );
     return [begun?.id ?? onwardTo(seam) ?? directRoad(seam)];
   });
 }
 
-export const stoneBack = (id) => Math.max(1, Math.round((ROAD_KINDS.desert.each.stone * 4 * lengthOfRoad(id)) / 2));
+export const stoneBack = (id) =>
+  Math.max(1, Math.round((ROAD_KINDS.desert.each.stone * 4 * lengthOfRoad(id)) / 2));
 export function tearUp(id) {
   roadOf(id).going = 1;
   if (roadStore().now === id) {
@@ -59,5 +63,9 @@ const OPEN = 0.4; // how clear of sand it must be
 export const waysIn = () =>
   allRoads().filter(
     (road) =>
-      isMineRoad(road) && isFinished(road) && !road.going && road.sand < 1 - OPEN && MINE_ROADS[road.id].on === undefined,
+      isMineRoad(road) &&
+      isFinished(road) &&
+      !road.going &&
+      road.sand < 1 - OPEN &&
+      MINE_ROADS[road.id].on === undefined,
   );

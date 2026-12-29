@@ -94,6 +94,20 @@ const knownPlaces = (who, metal) =>
       },
     }));
 
+// Asked for by the pharaoh, from the map.
+export function whereToLook(metal) {
+  const who = foreman(metal);
+  return withQuestions(
+    says(
+      who,
+      "calm",
+      fill(LOOK.open, { metal }),
+      [...lookFor(who, metal), { t: LOOK.no, f: () => says(who, "calm", LOOK.noAnswer) }],
+      calm([{ t: THIN.long, text: isDry(metal) ? DRY.why.text : GUESS[guessOf(minesNow().at[metal])] }]),
+    ),
+  );
+}
+
 export function seamIsThin(metal) {
   const who = foreman(metal);
   return withQuestions(
@@ -201,7 +215,8 @@ export function theyFoundNothing(metal) {
 // ---- Tearing up a road ----
 
 // Whether somebody who digs would miss it.
-const isUsed = (id) => Object.keys(minesNow().at).some((metal) => !isDry(metal) && roadFor(metal).used.includes(id));
+const isUsed = (id) =>
+  Object.keys(minesNow().at).some((metal) => !isDry(metal) && roadFor(metal).used.includes(id));
 
 export function startTearing(id) {
   const used = isUsed(id);

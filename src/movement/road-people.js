@@ -6,6 +6,7 @@ import { allRoads, isFinished, isPaved, kindOf, nextShare, PAVED, roadBeingLaid 
 import { soldiersOnTheRoad } from "../roads/enemies-on-the-road.js";
 import { COUNTRY, drawSmall } from "../art/small-scenes.js";
 import { putThing } from "../art/river-life-models.js";
+import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
 import { workAt } from "./river-clock.js";
 import { sphinxesAreMade } from "./sphinx-carvers.js";
@@ -37,6 +38,17 @@ function peopleOnRoads(time) {
   }
   for (const one of allRoads()) {
     const kind = kindOf(one);
+    if (one.going) {
+      tearers(one, time);
+      continue;
+    }
+    if (marching() && march().mineRoad === one.id) {
+      enemies(one.id, time);
+      continue; // everybody else has run away
+    }
+    if (one.guard && kind === "desert") {
+      guardsAtTheWells(one.id, time);
+    }
     const walkedOn = isFinished(one) || (isPaved(one) && one !== road);
     if (!walkedOn || one.sand >= 0.6) {
       continue;
@@ -78,6 +90,78 @@ function builders(road, time) {
   drawAtWork(guardX, guardZ, facing + 2.4, "shadeEyes", NUMBERS + 7, time);
   const [donkeyX, donkeyZ] = at(-0.6, 0.95);
   putThing("donkey", donkeyX, standingHeight(donkeyX, donkeyZ), donkeyZ, turn);
+}
+
+// Where it ends now, they lever up the stones and carry them off to the river.
+function tearers(road, time) {
+  const shown = shownOf(road);
+  const { x, z, side, turn } = roadAt(road.id, shown);
+  if (shown <= 0.02 || !peopleShow(x, 4)) {
+    return;
+  }
+  const back = [-Math.cos(turn), Math.sin(turn)];
+  const at = (behind, out) => [x + back[0] * behind + side[0] * out, z + back[1] * behind + side[1] * out];
+  ["maul", "pick", "maul", "pick"].forEach((job, i) => {
+    const [workX, workZ] = at(0.1 + (i % 2) * 0.4, (i - 1.5) * 0.26);
+    drawAtWork(
+      workX,
+      workZ,
+      Math.atan2(...back) + (i % 2 ? 0.8 : -0.8),
+      job,
+      NUMBERS + 300 + i,
+      time * 3 + i,
+    );
+  });
+  for (let i = 0; i < 3; i++) {
+    const out = 0.1 + i * 0.16;
+    drawCarrier(at(0.2, out), at(3 + i * 0.4, out), NUMBERS + 304 + i, time + i * 4, "carriedStone", {
+      speed: 0.42,
+    });
+  }
+}
+
+// They go on coming for as long as the camp at the river is growing, three beside each other. Each comes out from between
+// the hills, and is with the others in the camp by the time the road ends.
+const FILES = 3;
+const ROW = 0.3;
+const GROUP = 9; // rows, and then a gap
+const THEIR_PACE = 0.5;
+function enemies(id, time) {
+  const pieces = roadPieces(id);
+  const length = pieces.length - 1;
+  const step = Math.hypot(pieces[1].x - pieces[0].x, pieces[1].z - pieces[0].z) || 1;
+  const rows = Math.floor((length * step) / ROW);
+  for (let row = 0; row < rows; row++) {
+    if (row % (GROUP + 4) >= GROUP) {
+      continue;
+    }
+    const walked = (time * THEIR_PACE + row * ROW) % (rows * ROW);
+    const spot = along(id, length - walked / step);
+    if (!peopleShow(spot.x)) {
+      continue;
+    }
+    const turn = spot.turn + Math.PI;
+    for (let i = 0; i < FILES; i++) {
+      const out = (i - 1) * 0.15;
+      const [x, z] = [spot.x + Math.cos(spot.turn) * out, spot.z - Math.sin(spot.turn) * out];
+      drawWalking(x, z, turn, walked, NUMBERS + 400 + row * FILES + i, {
+        load: "spear",
+        y: onRoad(id, x, z),
+      });
+    }
+  }
+}
+
+function guardsAtTheWells(id, time) {
+  STOPS.desert.forEach((share, stop) => {
+    const { x, z, side, turn } = roadAt(id, share);
+    if (peopleShow(x)) {
+      for (const [i, pose] of ["guard", "shadeEyes", "guard"].entries()) {
+        const spot = [x + side[0] * 0.5 + (i - 1) * 0.4, z + side[1] * 0.5];
+        drawAtWork(...spot, turn + i, pose, NUMBERS + 370 + stop * 3 + i, time + i);
+      }
+    }
+  });
 }
 
 // Where somebody is who has walked this far along a road.

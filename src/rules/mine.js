@@ -8,6 +8,7 @@ import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
 import { CREW_HUNDREDS, fitWorkers } from "./work.js";
 import { desertRoadBrings, desertRoadKills } from "../roads/roads.js";
+import { richness } from "../mines/mines.js";
 import { WORKPLACES } from "../text/places.js";
 
 const SAFE = WORKPLACES.mine.safe;
@@ -15,8 +16,11 @@ const SAFE = WORKPLACES.mine.safe;
 // Gold a season: 1 for each of the first two hundred, then 2 for every hundred after. Going for broke pays. The price
 // is paid in people. A road with wells brings more of it home (src/roads/).
 export function mineGold(hands) {
-  return Math.round((hands + Math.max(0, hands - SAFE)) * desertRoadBrings() * 100) / 100;
+  return Math.round(goldFromRock(hands) * desertRoadBrings() * 100) / 100;
 }
+
+// Before any of it is lost on the way. There's less when the seam gets thin (src/mines/).
+export const goldFromRock = (hands) => (hands + Math.max(0, hands - SAFE)) * richness("gold");
 
 // Extra grain a season for this many hundreds: 1 each for the first two, then 2 for the third, 3 for the fourth...
 export function mineGrain(hands) {

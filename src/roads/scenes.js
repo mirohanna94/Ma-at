@@ -29,6 +29,7 @@ import {
   stopLaying,
   takeOldSphinxes,
 } from "./roads.js";
+import { roadsWanted } from "../mines/mine-roads.js";
 import { wateredBy } from "../canals/canals.js";
 import { CANAL_NOTES, CANAL_PLANS, CANAL_SCENES } from "../canals/text.js";
 import { PLANS, ROAD_NAMES, ROAD_NOTES, SCENES, TALK } from "./text.js";
@@ -56,7 +57,14 @@ export const buildersFeel = (change) => {
 
 // ---- Where to? ----
 
-const planFor = (id) => CANAL_PLANS[id] ?? PLANS[id];
+const planFor = (id) =>
+  ROADS[id].kind === "desert"
+    ? {
+        ...PLANS.mine,
+        pick: `To ${ROAD_NAMES[id].replace(/^the road (on )?to /, "")}`,
+        text: ROADS[id].on ? PLANS.onward : PLANS.mine.text,
+      }
+    : (CANAL_PLANS[id] ?? PLANS[id]);
 
 export function askAboutRoads(first) {
   const guild = buildersGuild();
@@ -64,7 +72,7 @@ export function askAboutRoads(first) {
   const leave = { t: TALK.none, f: () => says(who, "calm", TALK.noneAnswer) };
   const other = { t: TALK.other, f: () => which() };
   const open = (kind) =>
-    ROAD_IDS.filter(
+    (kind === "desert" ? roadsWanted() : ROAD_IDS).filter(
       (id) => ROADS[id].kind === kind && !(roadOf(id) && isFinished(roadOf(id))) && standing(ROADS[id]),
     );
 
@@ -79,7 +87,7 @@ export function askAboutRoads(first) {
             .filter((kind) => open(kind).length)
             .map((kind) => ({
               t: TALK.kinds[kind],
-              f: () => (kind === "desert" ? planOf("mine") : whereTo(kind)),
+              f: () => (kind === "desert" && open(kind).length === 1 ? planOf(open(kind)[0]) : whereTo(kind)),
             })),
           leave,
         ],
@@ -90,7 +98,10 @@ export function askAboutRoads(first) {
     says(
       who,
       "calm",
-      (kind === "canal" ? CANAL_PLANS.where : PLANS[kind === "army" ? "border" : "sphinx"]).text,
+      (kind === "canal"
+        ? CANAL_PLANS.where
+        : PLANS[kind === "army" ? "border" : kind === "desert" ? "whichMine" : "sphinx"]
+      ).text,
       [...open(kind).map((id) => ({ t: planFor(id).pick + ".", f: () => planOf(id) })), other],
     );
   const planOf = (id) => {

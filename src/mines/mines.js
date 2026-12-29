@@ -95,7 +95,9 @@ function unknown(ids) {
 // `where` is "near", so that a road could be carried on, or "far", where there may be more of it.
 export function findSeam(metal, where) {
   const near = nearHere(metal);
-  const free = unknown(SEAM_IDS.filter((id) => id !== minesNow().at[metal]));
+  // The oldest gold mine has a road named after it, and the green hills only ever have copper in them.
+  const never = metal === "gold" ? "copper" : "first";
+  const free = unknown(SEAM_IDS.filter((id) => id !== minesNow().at[metal] && id !== never));
   const wanted = free.filter((id) => near.includes(id) === (where === "near"));
   const id = pick(wanted.length ? wanted : free);
   if (!id) {
@@ -140,6 +142,7 @@ export const leftBehind = () =>
 
 // How long a crew could dig there, as the foreman sees it: 0 for a year or two, 1 for some years, 2 for a very long time.
 export function guessOf(id) {
+  store();
   const { guess, left, was } = minesNow().seams[id];
   const years = Math.max(left ? 1 : 0, guess - (was - left)) / 6;
   return years < 3 ? 0 : years < 9 ? 1 : 2;
@@ -183,3 +186,7 @@ export function copperIsFound() {
     settleMines();
   }
 }
+
+// What people dig for at this place now, if they do.
+export const metalDugAt = (seam) =>
+  Object.keys(minesNow().at).find((metal) => minesNow().at[metal] === seam && !isDry(metal));

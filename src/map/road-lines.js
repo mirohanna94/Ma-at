@@ -1,6 +1,7 @@
 // Where each road that the pharaoh can lay runs, as a line of points, and the shape of what stands beside it. Saved games keep
 // only which roads there are and how far they have come, so a line can be moved.
 import { alongTrack, MINE_ROAD } from "./desert-spots.js";
+import { MINE_ROAD_LINES } from "./mine-road-ids.js";
 import { CITY_SPOTS, fromRiver, riverZ, stretchX } from "./geography.js";
 import { CANAL_LINES } from "./canal-lines.js";
 import { toMap } from "./great-city.js";
@@ -12,6 +13,7 @@ const abydos = CITY_SPOTS.find(({ id }) => id === "abd");
 const LINES = {
   // Each begins in a city, where its gate stands, and ends at a place where somebody lives.
   mine: MINE_ROAD,
+  ...MINE_ROAD_LINES, // these begin where boats are loaded, or where another road to a mine ends
   libya: [
     [-0.8, -3.8], // Memphis
     [-0.8, -8.4],
@@ -94,7 +96,8 @@ const made = {};
 const once = (name, make) => (made[name] ??= make());
 
 // The pieces of the road itself, in the order they are laid.
-export const roadPieces = (id) => once(id, () => alongTrack(lineOf(id), APART[id]).map(withTurn));
+export const roadPieces = (id) =>
+  once(id, () => alongTrack(lineOf(id), APART[id] ?? APART.mine).map(withTurn));
 export const sphinxPairs = (id) =>
   once(id + "pairs", () => alongTrack(lineOf(id), SPHINX_ROWS[id].apart).slice(1).map(withTurn));
 

@@ -1,6 +1,7 @@
 // What the map shows of each road (src/roads/roads.js), a stretch at a time while it's being laid.
 import { markMineCamp } from "./mine-camp.js";
 import { craftSize } from "../rules/land.js";
+import { metalDugAt, PLACE_OF } from "../mines/mines.js";
 import { ROAD_LINES, roadAt, roadPieces, SPHINX_ROWS, sphinxPairs, STOPS } from "../map/road-lines.js";
 import { unevenness } from "../map/land-spots.js";
 import { isDry } from "../map/waters.js";
@@ -50,6 +51,12 @@ export function markRoads(mark) {
       markRoad(mark, road);
     }
   }
+}
+
+// People are meant to dig there, and nobody has begun.
+function nobodyYet(seam) {
+  const metal = metalDugAt(seam);
+  return !!metal && !craftSize(PLACE_OF[metal]);
 }
 
 // Where the road comes to one of the river's arms it goes on over a bridge. Seti had one like it carved on a wall at Karnak.
@@ -110,11 +117,11 @@ function markRoad(mark, road) {
       }
     }
   });
-  if (kind !== "sphinx" && laid > 1) {
+  if (kind !== "sphinx" && laid > 1 && !ROADS[id].on) {
     markBeginning(mark, pieces[1], name);
   }
   // Where people already dig there is a camp of their own (markMine in land-marks.js).
-  if (kind === "desert" && done > ALMOST_THERE && sand < 1 && !craftSize("mine")) {
+  if (kind === "desert" && done > ALMOST_THERE && sand < 1 && nobodyYet(ROADS[id].to)) {
     markMineCamp(mark, name, pieces.at(-1), (done - ALMOST_THERE) / (1 - ALMOST_THERE));
   }
   if (kind === "sphinx") {

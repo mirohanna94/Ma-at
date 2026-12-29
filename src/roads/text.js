@@ -1,7 +1,16 @@
 // Everything that is said and written about the roads. What the real ones were like, and where that was checked, is in the
 // Sebayt (src/text/sebayt.js) and ideas/roads/README.md.
 
+import { MINE_ROADS } from "../map/mine-road-ids.js";
+import { RUNNER, WHERE } from "../mines/text.js";
+
 export const ROAD_NAMES = {
+  ...Object.fromEntries(
+    Object.entries(MINE_ROADS).map(([id, { to, on }]) => [
+      id,
+      `the road ${on ? "on " : ""}to the mine ${WHERE[to]}`,
+    ]),
+  ),
   mine: "the road to the gold mine",
   libya: "the soldiers’ road to the west",
   kush: "the soldiers’ road to the south",
@@ -51,7 +60,7 @@ export const TALK = {
   ],
   kinds: {
     canal: "A canal, to turn dry land green.",
-    desert: "A road with wells, to the gold mine.",
+    desert: "A road with wells, to a mine.",
     army: "A road for the soldiers, to the border.",
     sphinx: "A road for a god, with sphinxes along it.",
   },
@@ -82,6 +91,9 @@ export const PLANS = {
     begun:
       "We’ll start with the wells, Pharaoh, because my people have to drink as well. I’ll send you the first cup from each of them, if it’s fit to be drunk.",
   },
+  whichMine: { text: "Which mine is it for, Pharaoh? People are digging at both of them." },
+  onward:
+    "Your road already goes most of the way, Pharaoh. We’d carry it on from where it ends, with a well or two, and it’d be done in a good deal less time than the first one. But if anything happens to the first road, this one only leads from nowhere to nowhere.",
   border: {
     text: "Which border is it for, Pharaoh? They’re all a long way from anywhere, so we can only do one of them at a time.",
   },
@@ -170,6 +182,7 @@ export const ROAD_NOTES = {
 };
 
 export const SCENES = {
+  byMine: RUNNER, // an enemy on the road to a mine
   // The road for a god is laid, and nobody can carve what should stand beside it.
   noCarvers: {
     open: "The road at {city} is laid, Pharaoh, and you can walk along it without getting sand in your sandals, but that’s where my people have to stop. We can drag a stone in and stand it up straight. We can’t make it look back at you. For that we need a guild of artists, and there isn’t one in Egypt that can send us anybody.",

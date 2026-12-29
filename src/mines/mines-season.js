@@ -61,7 +61,7 @@ function everybodyGoesHome(place) {
 
 function somebodyComesBack() {
   const { looking } = minesNow();
-  if (!looking || looking.back > state.turn + 1) {
+  if (!looking || looking.back > state.turn) {
     return;
   }
   const { metal, where } = looking;
