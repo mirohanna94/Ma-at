@@ -113,7 +113,7 @@ const GROUND = `
 const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, ...o });
 const made = {};
 // Tile sizes are in metres: one stone tile is 8 courses of a metre each.
-export const TILE = { stone: 8, mud: 7, walls: 16, ceiling: 5, plain: 4, granite: 8, gold: 4, cloth: 3, wood: 3, paving: 9 };
+export const TILE = { stone: 8, mud: 7, walls: 16, walls2: 16, maat: 8, ceiling: 5, plain: 4, granite: 8, gold: 4, cloth: 3, wood: 3, paving: 9 };
 export function look(name) {
   if (made[name]) return made[name];
   const [base, wear] = name.split("-");
@@ -123,7 +123,7 @@ export function look(name) {
     stone: () => dress(std({ map: T("stone", 1), ...n("stone", 0.9), vertexColors: true })),
     paving: () => dress(std({ map: T("stone", 1), ...n("stone", 0.7), vertexColors: true })),
     mud: () => dress(std({ map: T("mud", 1), ...n("mud", 1.1), vertexColors: true })),
-    walls: () => dress(std({ map: T("walls", 1), ...n("walls", 1.5), vertexColors: true, roughness: 0.88 }), { worn }),
+    ...Object.fromEntries(["walls", "walls2", "maat"].map((t) => [t, () => dress(std({ map: T(t, 1), ...n(t, 1.5), vertexColors: true, roughness: 0.88 }), { worn })])),
     column: () => dress(std({ map: T("column", 1), ...n("column", 1.4), vertexColors: true, roughness: 0.88 }), { worn }),
     capital: () => dress(std({ map: T("capital", 1), vertexColors: true, roughness: 0.88 }), { worn }),
     ceiling: () => dress(std({ map: T("ceiling", 1), vertexColors: true })),

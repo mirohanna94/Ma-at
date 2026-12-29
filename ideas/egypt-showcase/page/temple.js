@@ -7,9 +7,9 @@ export const HALL = { x0: 15, x1: 69, z: 51.5, side: 16.3, top: 23.6 };
 
 // A gate of two towers. It looks along +z before it is turned. `ruin` 0 is whole, 1 is nearly gone.
 export function pylon(b, r, { w, h, d, door = 7, doorH = h * 0.6, ruin = 0, wear = "", masts = 2, plain = false, unbuilt = 0 }) {
-  const skin = plain ? "stone" : "walls" + wear, tw = (w - door) / 2 - 1.2;
+  const tw = (w - door) / 2 - 1.2; // the two towers carry different pictures
   for (const side of [-1, 1]) {
-    const cx = side * (door / 2 + 1.2 + tw / 2);
+    const cx = side * (door / 2 + 1.2 + tw / 2), skin = plain ? "stone" : (side < 0 ? "walls" : "walls2") + wear;
     if (!ruin && !unbuilt) {
       b.use(skin, "#ffffff").box(cx, 0, 0, tw, h, d, { top: [tw - h * 0.09, d - h * 0.09], fit: h > 20 ? 1 : 1, noTop: true, shift: side * 0.23 });
       const W = tw - h * 0.09, D = d - h * 0.09;
@@ -122,7 +122,7 @@ export function buildTemple(state, life, city, ground) {
   const rest = small.filter((c) => !standing.includes(c)).concat(making ? big.filter((c) => c[2] > 0) : []);
   if (rest.length) for (const top of [0.55, 0.3]) copies(budColumn(14, making ? "" : wear, top), rest.filter((c) => (noise(c[0] * 5, c[2] * 5) > 0.5) === (top === 0.55)).map((c) => [c[0], 0, c[2], 1]), g);
   if (old) for (let k = 0; k < 46; k++) { const x = r.between(HALL.x0 + 3, HALL.x1 - 3), z = r.between(-48, 48); b.use("column-old", "#ffffff").at(x, r.between(0.6, 1.4), z, r() * TAU, () => b.add(new THREE.CylinderGeometry(1.25, 1.25, 2.1, 16).rotateX(Math.PI / 2), 0, 0, 0, { uv: [1, 0.14] }), r.between(-0.3, 0.3)); }
-  const hw = (z) => longWall(b, HALL.x0 - 1, z, HALL.x1 + 1, z, making ? 7 : HALL.side, 2.4, making ? "stone" : "walls" + wear, old ? 0.45 : hurt && z > 0 ? 0.2 : making ? 0.3 : 0, making ? 0 : 1);
+  const hw = (z) => longWall(b, HALL.x0 - 1, z, HALL.x1 + 1, z, making ? 7 : HALL.side, 2.4, making ? "stone" : (z > 0 ? "walls" : "walls2") + wear, old ? 0.45 : hurt && z > 0 ? 0.2 : making ? 0.3 : 0, making ? 0 : 1);
   hw(-HALL.z); hw(HALL.z);
   const roofed = (x, z) => fresh || (hurt && noise(x * 0.09 + 3, z * 0.09) < 0.62) || (old && noise(x * 0.11, z * 0.13) > 0.74);
   if (!making) {
@@ -144,12 +144,14 @@ export function buildTemple(state, life, city, ground) {
 
   // Behind it: four more gates, the obelisks, the holy rooms, and the festival hall at the back
   gate(77, 0, W, { w: 96, h: 29, d: 13, door: 7, doorH: 18, ruin: old ? 0.8 : ruin, masts: fresh ? 2 : 0 });
+  // The winged goddess Ma'at, only here: on both sides of the doorway out of the hall, facing it
+  if (!old) for (const z of [-8.6, 8.6]) { const x = 70.2, h = 6.4, u = z < 0 ? 0 : 0.5; b.use("stone", RED).box(x + 0.45, 2.6, z, 0.8, h + 0.5, h + 0.5); b.use("maat" + wear, "#ffffff").quad([x, 2.85, z - h / 2], [x, 2.85, z + h / 2], [x, 2.85 + h, z + h / 2], [x, 2.85 + h, z - h / 2], [[u, 0], [u + 0.5, 0], [u + 0.5, 1], [u, 1]]); }
   const needle = (x, z, h) => b.at(x, 0, z, 0, () => obelisk(b, h));
   needle(91, -9, 20); needle(91, 9, 20); if (!making) { needle(97, -8, 22); if (!old) needle(97, 8, 22); else b.at(100, 1.2, 14, 0.4, () => b.at(0, 0, 0, 0, () => obelisk(b, 22), 0, 1.55)); }
   gate(107, 0, W, { w: 66, h: 22, d: 7, door: 6, doorH: 14, masts: 0 }); needle(117, -9, 29.6); needle(117, 9, 29.6); gate(128, 0, W, { w: 58, h: 19, d: 6, door: 6, doorH: 12, masts: 0 }); gate(148, 0, W, { w: 42, h: 13, d: 4, door: 5, doorH: 9, masts: 0 });
-  for (const s of [-1, 1]) { longWall(b, 84, s * 46, 284, s * 46, 11, 2, "walls" + wear, old ? 0.55 : ruin, 0.7); copies(squarePillar(7, wear), Array.from({ length: 24 }, (_, k) => [112 + (k % 12) * 3.2 + (k % 12 > 4 ? 6 : 0), 0, s * (k < 12 ? 19 : 25)]).filter((c) => keep(c)), g); }
+  for (const s of [-1, 1]) { longWall(b, 84, s * 46, 284, s * 46, 11, 2, (s > 0 ? "walls2" : "walls") + wear, old ? 0.55 : ruin, 0.7); copies(squarePillar(7, wear), Array.from({ length: 24 }, (_, k) => [112 + (k % 12) * 3.2 + (k % 12 > 4 ? 6 : 0), 0, s * (k < 12 ? 19 : 25)]).filter((c) => keep(c)), g); }
   longWall(b, 284, -46, 284, 46, 11, 2, "walls" + wear, old ? 0.5 : 0, 0.7);
-  const room = (x, z, w, d, h, tint = SAND) => { if (old) { longWall(b, x - w / 2, z - d / 2, x + w / 2, z - d / 2, h, 1, "walls-old", 0.6, 0.6); longWall(b, x - w / 2, z + d / 2, x + w / 2, z + d / 2, h, 1, "walls-old", 0.7, 0.6); return; } b.use("walls" + wear, "#ffffff").box(x, 0, z, w, h, d, { fit: 0.6, noTop: true }); b.use("stone", PALE).box(x, h, z, w + 1, 0.7, d + 1, { under: true }).use("stone", tint).box(x, h + 0.7, z, w - 1, 0.25, d - 1); };
+  const room = (x, z, w, d, h, tint = SAND) => { if (old) { longWall(b, x - w / 2, z - d / 2, x + w / 2, z - d / 2, h, 1, "walls-old", 0.6, 0.6); longWall(b, x - w / 2, z + d / 2, x + w / 2, z + d / 2, h, 1, "walls-old", 0.7, 0.6); return; } b.use((noise(x, z) > 0.5 ? "walls2" : "walls") + wear, "#ffffff").box(x, 0, z, w, h, d, { fit: 0.6, noTop: true }); b.use("stone", PALE).box(x, h, z, w + 1, 0.7, d + 1, { under: true }).use("stone", tint).box(x, h + 0.7, z, w - 1, 0.25, d - 1); };
   room(176, 0, 34, 13, 11); for (const s of [-1, 1]) for (let k = 0; k < 5; k++) room(158 + k * 9.6, s * 24, 8, 30 - (k % 2) * 6, 7 + (k % 3)); for (const s of [-1, 1]) for (let k = 0; k < 6; k++) room(162 + k * 7, s * 42, 6.4, 6, 5);
   copies(budColumn(8, wear), Array.from({ length: 20 }, (_, k) => [208 + (k % 10) * 2.9, 0, (k < 10 ? -1 : 1) * 17]).filter(keep), g);
   // festival hall
@@ -159,14 +161,14 @@ export function buildTemple(state, life, city, ground) {
   // The second road, to the south: four more gates with giants in front
   const south = [[104, 72, 58, 19], [100, 126, 48, 18], [92, 184, 60, 25], [86, 246, 54, 24]];
   south.forEach(([x, z, w, h], k) => { gate(x, z, 0, { w, h, d: 8, door: 6, doorH: h * 0.62, masts: k > 1 ? 2 : 0, ruin: old ? 0.6 + k * 0.08 : hurt && k === 3 ? 0.35 : 0, unbuilt: making && k > 1 ? 0.4 : 0 });
-    const next = south[k + 1]; if (next) for (const s of [-1, 1]) longWall(b, x + s * w * 0.42, z, next[0] + s * next[2] * 0.42, next[1], 9, 2, "walls" + wear, old ? 0.6 : 0, 0.55); });
+    const next = south[k + 1]; if (next) for (const s of [-1, 1]) longWall(b, x + s * w * 0.42, z, next[0] + s * next[2] * 0.42, next[1], 9, 2, ((k + (s > 0)) % 2 ? "walls2" : "walls") + wear, old ? 0.6 : 0, 0.55); });
   if (!making) copies((() => { const q = new Builder(); return q.use("granite", "#cfae86").add(statue("seated", 11, {})).use("stone", SAND).box(0, -1.4, 0, 6, 1.4, 7.6); })(), south.flatMap(([x, z], k) => [-1, 1].map((s) => [x + s * 8.5, old ? -1 : 1.4, z + 9, 0, k > 1 ? 1 : 0.8])).filter((_, k) => !old || k % 3), g);
   copies(ramSphinx(), Array.from({ length: 196 }, (_, k) => [86 + (k % 2 ? 11 : -11), old ? -1.6 : 0, 268 + Math.floor(k / 2) * 6.5, (k % 2 ? -1 : 1) * Math.PI / 2]), g);
   b.use("paving", "#d6c098").box(86, -0.35, 590, 17, 0.42, 680, { low: 1 });
 
   // The temple of Khonsu in the corner
   gate(8, 262, 0, { w: 33, h: 18, d: 7, door: 4, doorH: 10, masts: 2, ruin: old ? 0.3 : 0 });
-  for (const s of [-1, 1]) longWall(b, 8 + s * 14, 258, 8 + s * 14, 190, 9, 1.6, "walls" + wear, old ? 0.4 : 0, 0.55); longWall(b, -6, 190, 22, 190, 9, 1.6, "walls" + wear, old ? 0.4 : 0, 0.55);
+  for (const s of [-1, 1]) longWall(b, 8 + s * 14, 258, 8 + s * 14, 190, 9, 1.6, (s > 0 ? "walls2" : "walls") + wear, old ? 0.4 : 0, 0.55); longWall(b, -6, 190, 22, 190, 9, 1.6, "walls" + wear, old ? 0.4 : 0, 0.55);
   copies(budColumn(7.5, wear), Array.from({ length: 28 }, (_, k) => [8 + (k % 2 ? 9 : -9) + (k % 4 > 1 ? 0 : k % 2 ? -3.6 : 3.6), 0, 251 - Math.floor(k / 4) * 4.4]).filter(keep), g); if (!old) { b.use("ceiling", "#ffffff"); for (const s of [-1, 1]) b.box(8 + s * 10, 7.5, 238, 8, 0.8, 33, { under: true }); b.use("stone", SAND).box(8, 8.4, 205, 27, 0.8, 32, { under: true }); }
 
   // The holy lake

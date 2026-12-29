@@ -45,7 +45,7 @@ Asked for: visit the homes and not only the guilds, taste the bread, talk to loc
 - Tasting the bread leads to a sack that gets lighter every month. You can have the measures checked, or bring a full sack.
 - In the quarrel you ask both men and a neighbour, look at the donkey, and then judge. Who is right is drawn by chance each time
   the page opens, and a wrong judgement is held against you.
-- The girl can be sent to a guild that stands in your Thebes, given your pen, or told to stop drawing.
+- The girl can be sent to a guild that stands in your Thebes, given the reed pen that you sign orders with, or told to stop drawing.
 - The women at the well talk about what you decided about the grain, the sixty families and the guilds.
 - "Let ten years go by" shows what became of it, after the earlier wish that a visit pays off years later.
 - Real: grit from the grindstones was in the bread and wore teeth down. The people and what they say are made up.
@@ -91,6 +91,10 @@ The hour can be changed everywhere, and the city can be made fuller or emptier.
   ([UCLA Encyclopedia of Egyptology](https://escholarship.org/uc/item/1q346284)), so there is open ground around its walls. The
   granary and workshops on that ground are a guess.
 - The pyramids stand far closer to the temple than they really do.
+- The temple has two wall pictures, so the same scene doesn't stand side by side. They show the pharaoh with Amun, Isis, Hathor,
+  Horus and Anubis, Seth killing a serpent, and incense for the boats of Amun, Mut and Khonsu. The winged Ma'at is only beside one
+  doorway, at the end of the hall. Several scenes come from tombs or from other temples, and one is from about 500 BC, so this is
+  the right kind of wall but not a copy of Karnak's.
 - The city plan, the fortress, the oasis and how each place falls apart are guesses. Distances between places are far
   shorter than the real ones.
 - The great temple of the giants and the cliff temple were older than 1070 BC, so "being built" shows an earlier time.

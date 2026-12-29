@@ -30,9 +30,10 @@ def noise(n, cells, octaves=5, m=None):
         out += z[py:py+n, px:px+m] / 2**o; w += 1 / 2**o
     return out / w
 
-def save(a, name, q=86):
+def save(a, name, q=86, size=None):
     if ONLY and name not in ONLY: return
-    Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(f"{OUT}/{name}.webp", quality=q, method=5)
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+    (im.resize(size, Image.LANCZOS) if size else im).save(f"{OUT}/{name}.webp", quality=q, method=5)
 
 def normal(h, strength):
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * strength
@@ -102,11 +103,12 @@ def lift(img, box, size, gain=1.0):
     paint = np.clip((dark * 2.6 + np.clip(sat - .16, 0, 1) * 2.4 - .16) * gain, 0, 1)
     return rel, nd.gaussian_filter(paint, .6)
 
-def paste(rgb, mask, img, box, x, y, w, hh, gain=1.0):
+def paste(rgb, mask, img, box, x, y, w, hh, gain=1.0, deep=1.0):
     r, p = lift(img, box, (w, hh), gain)
+    r = np.clip(r, 0, 1) ** deep  # stronger colour for a pale original
     rgb[y:y+hh, x:x+w] = r; mask[y:y+hh, x:x+w] = p
 
-def finish(rgb, mask, name, rows, seed, cut=3.0, white=(.965, .915, .80)):
+def finish(rgb, mask, name, rows, seed, cut=3.0, white=(.965, .915, .80), size=None):
     H, W = mask.shape
     hb, shb = blocks(max(H, W), rows, seed, 2.5); hb, shb = hb[:H, :W], shb[:H, :W]
     f = noise(max(H, W), 80, 4)[:H, :W]; c = noise(max(H, W), 4, 5)[:H, :W]
@@ -121,30 +123,75 @@ def finish(rgb, mask, name, rows, seed, cut=3.0, white=(.965, .915, .80)):
     height = hb * .7 + body * cut + solid * cut * .5 + f * .7
     groove = np.clip(solid - nd.gaussian_filter(mask, 6), -1, 1)
     col *= (1 + groove * .10)[..., None]
-    save(col, name, 86); save(normal(height, 1.5), name + "-n", 88)
+    save(col, name, 86, size); save(normal(height, 1.5), name + "-n", 88, size)
     Image.fromarray((np.clip(mask, 0, 1) * 255).astype(np.uint8)).save(f"/tmp/art/{name}-m.png")
 
-# --- temple walls: two registers, 2048 across
+# --- temple walls: two pictures, each with two rows of scenes, 2048 across
 W = 2048
-rgb, mask = np.ones((W, W, 3), np.float32), np.zeros((W, W), np.float32)
-def band(y, hh, img, box, repeat):
+def sheet(h=W, w=W): return np.ones((h, w, 3), np.float32), np.zeros((h, w), np.float32)
+def band(y, hh, img, box, repeat, gain=1.3):
     w = W // repeat
-    r, p = lift(img, box, (w, hh), 1.3)
+    r, p = lift(img, box, (w, hh), gain)
     for k in range(repeat):
         rgb[y:y+hh, k*w:(k+1)*w] = r; mask[y:y+hh, k*w:(k+1)*w] = p
 def stripe(y, hh, col):
     rgb[y:y+hh] = col; mask[y:y+hh] = .9
+def rule(x, y, hh):
+    for dx, wd, col in ((0, 4, BLUE), (6, 8, GOLD), (16, 4, BLUE)): rgb[y:y+hh, x+dx:x+dx+wd] = col; mask[y:y+hh, x+dx:x+dx+wd] = .85
 RED, BLUE, GOLD, GREEN = (.62,.20,.12), (.16,.33,.46), (.80,.56,.18), (.24,.42,.33)
+
+# the pharaoh before Amun, with Isis, and before Hathor; below, incense for the boat of Amun
+rgb, mask = sheet()
 band(0, 100, 557794, (.045, .035, .97, .125), 3)
 stripe(104, 12, BLUE)
-paste(rgb, mask, 548357, (.03, .12, .97, .945), 20, 126, 700, 846)
-paste(rgb, mask, 557794, (.04, .175, .96, .955), 740, 126, 512, 846)
-paste(rgb, mask, 566408, (.03, .03, .97, .97), 1268, 126, 760, 846)
+paste(rgb, mask, 557848, (.23, .125, .96, .94), 14, 126, 610, 846, 1.9, 1.7)
+rule(634, 126, 846)
+paste(rgb, mask, 557794, (.04, .175, .96, .955), 668, 126, 556, 846)
+rule(1234, 126, 846)
+paste(rgb, mask, 548357, (.03, .12, .97, .945), 1270, 126, 740, 846)
+rule(2020, 126, 846)
 for y, c in ((976, BLUE), (988, GOLD), (1000, RED)): stripe(y, 10, c)
 paste(rgb, mask, 557839, (.03, .05, .97, .95), 40, 1022, 1968, 880, 1.25)
 for y, c in ((1908, BLUE), (1922, GOLD), (1936, RED)): stripe(y, 12, c)
 stripe(1956, 92, (.36, .27, .21))
 finish(rgb, mask, "walls", 16, 11)
+
+# the pharaoh with Horus and Anubis, and Seth killing the serpent; below, the boats of Amun, Khonsu and Mut
+def photo(i, quad, size):
+    """A photograph of a painted relief: squared up, evenly lit, and cut as deep as its own shadows say."""
+    im = Image.open(f"{SRC}/{i}.jpg").convert("RGB")
+    w, h = im.size
+    im = im.transform(size, Image.QUAD, [v * (w if k % 2 == 0 else h) for k, v in enumerate(quad)], Image.BICUBIC)
+    a = np.asarray(im.filter(ImageFilter.UnsharpMask(3, 45, 2))).astype(np.float32) / 255
+    lum = a.mean(2)
+    light = nd.gaussian_filter(nd.percentile_filter(nd.zoom(lum, .125, order=1), 75, 30), 16)
+    light = nd.zoom(light, (lum.shape[0] / light.shape[0], lum.shape[1] / light.shape[1]), order=1)[..., None]
+    a = np.clip(a / np.maximum(light, .12) * np.array([.90, .885, .93]), 0, 1)
+    grey = a.mean(2, keepdims=True)
+    return np.clip(grey + (a - grey) * 1.05, 0, 1), np.clip(.80 + (lum - nd.gaussian_filter(lum, 9)) * 2.2, .45, 1)
+rgb, mask = sheet()
+band(0, 100, 557794, (.045, .035, .97, .125), 3)
+stripe(104, 12, BLUE)
+paste(rgb, mask, 557795, (.055, .165, .955, .925), 14, 126, 580, 846)
+rule(604, 126, 846)
+paste(rgb, mask, 557847, (.03, .105, .92, .965), 640, 126, 806, 846, 1.2)
+rule(1456, 126, 846)
+paste(rgb, mask, 557793, (.03, .155, .945, .93), 1490, 126, 530, 846)
+for y, c in ((976, BLUE), (988, GOLD), (1000, RED)): stripe(y, 10, c)
+barques = (.066, .425, .030, .955, .975, .955, .938, .430) # its corners: top left, bottom left, bottom right, top right
+rgb[1022:1722, 20:2028], mask[1022:1722, 20:2028] = photo("barques", barques, (2008, 700))
+for y, c in ((1732, BLUE), (1746, GOLD), (1760, RED)): stripe(y, 12, c)
+band(1782, 110, 557795, (.055, .165, .52, .325), 4)
+for y, c in ((1908, BLUE), (1922, GOLD), (1936, RED)): stripe(y, 12, c)
+stripe(1956, 92, (.36, .27, .21))
+finish(rgb, mask, "walls2", 16, 12)
+
+# the winged goddess Ma'at, twice, facing each other: for the two sides of one doorway
+rgb, mask = sheet(1024, 2048)
+paste(rgb, mask, 566408, (.03, .03, .97, .97), 90, 60, 844, 900)
+rgb[:, 1024:], mask[:, 1024:] = rgb[:, 1023::-1], mask[:, 1023::-1]
+for y, c in ((10, BLUE), (24, GOLD), (38, BLUE), (976, BLUE), (990, GOLD), (1004, RED)): stripe(y, 11, c)
+finish(rgb, mask, "maat", 16, 13, size=(1536, 768))
 
 # --- columns: one time round is the width
 Wc, Hc = 1024, 2048
@@ -161,7 +208,7 @@ paste(rgb, mask, 557794, (.04, .06, .96, .60), 10, 350, 500, 520)
 paste(rgb, mask, 557811, (.05, .03, .95, .58), 520, 350, 494, 520)
 for y, c in ((880, GOLD), (896, BLUE), (912, RED)): cstripe(y, 14, c)
 paste(rgb, mask, 548357, (.03, .19, .97, .945), 10, 936, 500, 540)
-paste(rgb, mask, 566408, (.03, .20, .97, .97), 516, 936, 500, 540)
+paste(rgb, mask, 557848, (.23, .13, .96, .72), 516, 936, 500, 540, 1.9, 1.7)
 for y, c in ((1484, RED), (1500, GOLD), (1516, BLUE)): cstripe(y, 14, c)
 # the leaves that wrap the foot of a papyrus stem
 yy, xx = np.mgrid[0:508, 0:Wc]
