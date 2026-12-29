@@ -1718,4 +1718,31 @@ export const PAGES = [
       },
     ],
   },
+  {
+    id: "adopting-an-heir",
+    part: "people",
+    t: "Adopting somebody to come after you",
+    opens: /stable master/i,
+    real: "A papyrus from the time of Ramesses XI, who is your father when this game begins, tells of a stable master named Nebnefer and his wife, who had no children. He adopted her as his own daughter in front of witnesses, so that everything would go to her. Later the two of them bought a servant girl, who had three children. The wife brought them up, set them free, and made them her heirs, together with her own younger brother, who had married the eldest. The papyrus is in the Ashmolean Museum in Oxford.",
+    guess:
+      "The papyrus doesn’t say who the father of the three children was. Many people think that it was Nebnefer, and that this is why his wife went to so much trouble for them.",
+    made: "We don’t know of a pharaoh who took in a child from the streets like this. The children whom you can meet, and what they say, are ours.",
+    from: [
+      {
+        t: "Encyclopedia.com, “Nanefer (Rennefer)”",
+        u: "https://www.encyclopedia.com/history/news-wires-white-papers-and-books/nanefer-rennefer",
+      },
+    ],
+  },
+  {
+    id: "ruling-alone",
+    part: "people",
+    t: "The woman who ruled alone",
+    opens: /whose name was Tausret/i,
+    real: "More than a hundred years before this game begins, Tausret was the wife of a pharaoh. After him came a boy named Siptah, and she ruled for him. When he died she took the throne herself, and ruled alone for somewhere between one and three years. The next pharaoh was a man named Setnakhte. He used her tomb in the Valley of the Kings for himself, and put his own pictures over hers.",
+    guess:
+      "Siptah was probably her stepson. Setnakhte probably took the throne from her in a war between Egyptians, because he did so much to make people forget her.",
+    made: "A wife who kills her husband and sits down in his chair. We don’t know of one who did.",
+    from: [wiki("Tausret", "Twosret"), wiki("KV14")],
+  },
 ];

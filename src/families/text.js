@@ -130,6 +130,13 @@ export const SCROLL = {
   close: "Roll it up",
   groups: { palace: "The palace", court: "The court", cities: "The cities" },
   own: "This is your own house. Those with a face hold a place today, and the others are only written down.",
+  taken: {
+    street:
+      "{name} was an orphan from the streets of Thebes, and is your child by a contract with two witnesses.",
+    city: "{name} was born in the ruling house of {city}, and is your child by a contract with two witnesses.",
+    boy: "{name} is the child of the pharaoh before you and his second wife, and is yours by a contract with two witnesses.",
+    husband: "{name} was born to another woman, and is brought up in the palace as one of the family.",
+  },
   nobody:
     "As far as anybody has written down, none of {name}’s family holds a place at court or leads a city.",
   gap: "There’s a space left beside {name}. The scribe has written in the margin: “He calls somebody in the letters his brother, but people say that of cousins and uncles too, and he didn’t like it when I asked.”",

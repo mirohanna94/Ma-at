@@ -21,6 +21,7 @@ import { layOutTree } from "../families/layout.js";
 import { SCROLL } from "../families/text.js";
 import { fill } from "../guilds/scenes.js";
 import { byId, make } from "../lib/dom.js";
+import { partnerIs } from "../marriage/store.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
@@ -50,6 +51,7 @@ const FATES = {
   dismiss: "sent home",
   lost: "gone",
   away: "gone",
+  kept: "in the palace",
 };
 
 let close;
@@ -75,7 +77,7 @@ function titleOf(key) {
     : isCity(key)
       ? CITIES[+key.slice(4)].n
       : key === "queen"
-        ? "Your " + (state.king.f ? "husband" : "wife")
+        ? "Your " + partnerIs()
         : TITLES[key] || speakerFor(key).person.r.split(",")[0];
 }
 
@@ -228,6 +230,10 @@ function whatItSays(id) {
     );
     line.classList.toggle("cold", !!relative.tie.cold);
     words.append(line);
+  }
+  if (person.taken && key?.startsWith("kid")) {
+    const text = SCROLL.taken[person.taken];
+    words.append(make("p", "", fill(text, { name: person.n, city: person.town || "another city" })));
   }
   if (hasGap(id)) {
     words.append(make("p", "gap", fill(person.f ? SCROLL.gapHer : SCROLL.gap, { name: person.n })));

@@ -19,6 +19,7 @@ import { fill } from "../guilds/scenes.js";
 import { note, queueScene, shiftBond, shiftLoyalty } from "../rules/chronicle.js";
 import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
+import { partnerIs } from "../marriage/store.js";
 import { comeBackLater, comeBackSurely, onLater } from "../rules/later.js";
 import { formerly } from "../rules/people-names.js";
 import { is, lineFor } from "../rules/sliders.js";
@@ -34,6 +35,7 @@ const SCRIBES_GUILD = 0.75;
 const BODY_ASKED_FOR = 0.6; // how close somebody has to be to come and ask for the body
 
 const JOBS = {
+  king: "the pharaoh",
   priest: "your high priest",
   general: "your commander",
   governor: "your governor",
@@ -43,11 +45,7 @@ const JOBS = {
   scribe: "your scribe",
 };
 export const placeOf = (key) =>
-  isCity(key)
-    ? "who leads " + CITIES[+key.slice(4)].n
-    : key === "queen"
-      ? "your " + (state.king.f ? "husband" : "wife")
-      : JOBS[key];
+  isCity(key) ? "who leads " + CITIES[+key.slice(4)].n : key === "queen" ? "your " + partnerIs() : JOBS[key];
 
 export const relationWord = (is, female) => RELATION[is][female ? 1 : 0];
 export const whoSpeaks = (key) => (isCity(key) ? "noble" + key.slice(4) : key);
@@ -274,7 +272,7 @@ const factionBehind = (key) => state.fac[FACTION_OF[key] || (key === "queen" ? "
 // What can be said to somebody at court about a relative that the scroll has. Each is only spoken of once.
 export function familyOptions(key) {
   return relativesOf(key)
-    .filter(({ tie }) => tie.known && !tie.said)
+    .filter(({ tie, key: other }) => tie.known && !tie.said && other !== "king")
     .map((relative) => ({
       t: fill(relative.tie.secret ? TALK.askSecret : TALK.ask, facts(idOf(key), relative)),
       f: () => talkAboutFamily(key, relative),

@@ -4,6 +4,7 @@
 // The people are kept as a tree: each has up to two parents (`up`) and somebody they married (`wed`). A `tie` joins two who
 // hold places now. Until a tie is known, the scroll leaves out the one link that would give it away (`cut`).
 // The dice here are its own, so that nothing else in a game turns out differently because of them.
+import { ours, rulesAlone } from "../marriage/store.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { state } from "../rules/state.js";
 import { CITIES } from "../text/cities.js";
@@ -72,7 +73,7 @@ function holdersNow() {
     .filter((leader) => !leader.away);
   return [
     { key: "king", n: king.n, f: !!king.f, age: king.age },
-    { key: "queen", n: state.consort, f: !king.f, age: king.age - 2 },
+    { key: "queen", n: state.consort, f: !king.f, age: partnerAge() },
     ...state.kids
       .filter((child) => child.at !== "dead" && child.at !== "gone")
       .map((child) => ({ key: "kid" + child.id, n: child.n, f: !!child.f, age: child.age, child })),
@@ -80,6 +81,13 @@ function holdersNow() {
     ...court,
     ...cities,
   ].filter((holder) => holder.n);
+}
+
+// Somebody whom the pharaoh married on the throne has an age of their own.
+function partnerAge() {
+  const { people, husband, alone } = ours();
+  const own = people.second?.n === state.consort || husband || alone;
+  return (own && state.pers.queen?.age) || state.king.age - 2;
 }
 
 function add(person) {
@@ -238,7 +246,7 @@ function firstTies() {
 const related = (one, other) => tiesOf(one).some((item) => item.a === other || item.b === other);
 
 // The pharaoh's own family is written down already, by the rest of the game.
-function placeRoyal({ key, child, relative }, id) {
+function placeRoyal({ key, n, child, relative }, id) {
   const { holders, people } = store;
   if (key === "king") {
     if (!people[id].up && state.king.from === "heir") {
@@ -248,9 +256,17 @@ function placeRoyal({ key, child, relative }, id) {
       people[id].up = [father, mother];
     }
   } else if (key === "queen") {
-    marry(holders.king, id);
+    if (rulesAlone()) {
+      people[id].up ??= [...parentsOf(holders.king)]; // her brother sits where a husband would
+    } else {
+      const last = people[people[holders.king].wed];
+      if (last && last.n !== n) {
+        delete last.wed;
+      }
+      marry(holders.king, id);
+    }
   } else if (child) {
-    people[id].up = state.king.f ? [holders.queen, holders.king] : [holders.king, holders.queen];
+    placeChild(child, id);
   } else if (relative.rel === "brother" || relative.rel === "sister") {
     people[id].up ??= [...parentsOf(holders.king)];
   } else {
@@ -258,6 +274,42 @@ function placeRoyal({ key, child, relative }, id) {
     store.sibling ??= siblingOf(holders.king, roll() < 0.5);
     people[id].up = coupleOf(store.sibling);
   }
+}
+
+function placeChild(child, id) {
+  const { holders, people } = store;
+  const both = state.king.f ? [holders.queen, holders.king] : [holders.king, holders.queen];
+  if (child.adopted) {
+    people[id].taken = child.adopted;
+    if (child.adopted === "city") {
+      people[id].town = CITIES[ours().people.city?.city]?.n;
+    }
+    people[id].up = child.adopted === "husband" ? [holders.queen] : rulesAlone() ? [holders.king] : both;
+  } else if (child.mother && child.mother !== people[holders.queen]?.n) {
+    people[id].up = [holders.king, secondWife(child.mother)];
+  } else {
+    people[id].up = both;
+  }
+}
+
+// She has no place at court of her own, so she is written down once she's a mother.
+function secondWife(name) {
+  const { second } = ours().people;
+  const known = Object.keys(store.people).find((id) => store.people[id].n === name && !keyOf(+id));
+  if (known) {
+    return +known;
+  }
+  const { age = 25, kind, city } = second?.n === name ? second : {};
+  const house = kind === "governor" && store.holders["city" + city];
+  return add({
+    n: name,
+    f: 1,
+    born: state.year - age,
+    work: "the second wife",
+    left: state.year,
+    was: "royal", // she may still get the first one's place
+    ...(house ? { up: coupleOf(siblingOf(house, false)) } : {}),
+  });
 }
 
 // Somebody in the family who has married into the ruling house of a city.
@@ -355,6 +407,10 @@ export function familiesNow() {
       } else if (child?.at === "gone") {
         person.fate = "away";
       }
+      const boy = ours().past?.boy;
+      if (!holder && !child && boy && key === "kid" + boy.id && boy.fate !== "dead") {
+        person.fate = boy.fate === "kept" ? "kept" : "away";
+      }
     }
   }
   const fresh = [];
@@ -372,7 +428,8 @@ export function familiesNow() {
         .map(Number)
         .find((id) => {
           const { n, left: since, dead, was } = store.people[id];
-          const sameHouse = isRoyal(holder.key) === (was === "royal") || holder.key === "king";
+          const sameHouse =
+            (isRoyal(holder.key) || holder.key === "queen") === (was === "royal") || holder.key === "king";
           return n === name && since > state.year - LONG_GONE && !dead && sameHouse && !keyOf(id);
         });
     const id = known || add({ n: name, ...(holder.f ? { f: 1 } : {}), born: state.year - (holder.age || 0) });
@@ -399,6 +456,10 @@ export function familiesNow() {
     }
   }
   store.ties = store.ties.filter((item) => keyOf(item.a) && keyOf(item.b));
+  // Whoever takes the throne knows their own family.
+  store.ties
+    .filter((item) => item.a === store.holders.king || item.b === store.holders.king)
+    .forEach(writeDown);
   if (begun) {
     firstTies();
   } else {

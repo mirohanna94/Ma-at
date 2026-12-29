@@ -1,6 +1,6 @@
 # Family trees
 
-Asked for by Yousef, 2026-12-29. Built in `src/families/` and `src/ui/family-scroll.js`. Waiting for a verdict.
+Asked for by Yousef, 2026-12-29. Built in `src/families/` and `src/ui/family-scroll.js`. Approved ("Put it in", 2026-12-29). In the game.
 
 ## Asked for by Yousef
 
@@ -27,6 +27,8 @@ Asked for by Yousef, 2026-12-29. Built in `src/families/` and `src/ui/family-scr
 - **You can speak to them about it** at court: have them write well of you, pay for a feast to end a quarrel, read their
   letters, or only let them know that you know. Most of it comes back months later.
 - **Somebody who asks for a place** can be asked about their family. Those who aren't honest leave it out.
+- **Second wives and adopted children** are written down as what they are. A pharaoh's widow on the throne has her brother
+  beside her in the tree, and adopted children have a line that says where they came from.
 
 ## Real
 

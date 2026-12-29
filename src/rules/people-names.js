@@ -108,8 +108,8 @@ export function inTheirNames(text) {
   for (const post in state.court) {
     text = text.replaceAll(COURT[post].n, state.court[post].n);
   }
+  text = text.replaceAll("Merytamun", state.consort || "Merytamun");
   if (state.reign > 1) {
-    text = text.replaceAll("Merytamun", state.consort);
     if (state.king.f) {
       text = text
         .replace(

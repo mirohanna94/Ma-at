@@ -13,6 +13,7 @@ import { edfuPassesSeason } from "../events/hathor.js";
 import { lettersArrive } from "../events/journeys.js";
 import { faithPassSeason } from "../gods/faith.js";
 import { faithIsAsked } from "../gods/scenes.js";
+import { marriagePassesSeason } from "../marriage/marriage-season.js";
 import { invasionPassesSeason } from "../invasion/march.js";
 import { wallsKept } from "../guilds/benefits.js";
 import { farmsSendExtras } from "../guilds/farm-goods.js";
@@ -385,6 +386,7 @@ export function passSeason() {
 function seasonHappenings() {
   wineAndVineyards();
   births();
+  marriagePassesSeason();
   edfuPassesSeason();
   healthPasses();
   spiesInFamily();
