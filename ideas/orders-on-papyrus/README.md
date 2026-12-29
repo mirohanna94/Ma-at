@@ -42,6 +42,10 @@ the game happen over years and not in moving people about, so the vizier should 
 ask why, which teaches you the game if the vizier is honest, and shows you a snake in the grass if not. You can also say what you want to
 see built one day. Anybody can try to get in your ear, your wife and children too, and what they want depends on who they are.
 
+Of the seventh version they said that "the switching between scrolls has a moment where it looks unconvincing - when the scrolls are
+switching hands". The arms crossed, and one scroll passed through the other. Now both hands roll up the old one, the right hand puts it
+back in its own place, and only then fetches the next.
+
 ## What the draft does (seventh version)
 
 - You stand behind your scribe, who sits cross-legged on a mat on an alabaster floor. Five scrolls lie in a bow round them, dated in

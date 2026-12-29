@@ -423,6 +423,15 @@ const rolling = (index, side) => () => {
     pose: side > 0 ? POSES.pen : POSES.roll,
   };
 };
+// On the upper roll, to keep it where it is while the other hand pulls the lower one open.
+const pinning = (index) => () => {
+  const scroll = scrolls[index];
+  const [upper] = scroll.rolls;
+  const point = upper.getWorldPosition(new THREE.Vector3());
+  point.y += upper.scale.y * 0.8;
+  point.x -= scroll.across * 0.4;
+  return { point, yaw: yawTo(point, -1), pitch: 0.05, pose: POSES.rest, by: "tip" };
+};
 const letGo = () =>
   Promise.all([left.go(inHand === null ? resting(-1) : holding, 650, 0.12), right.go(resting(1), 650, 0.12)]);
 
@@ -437,7 +446,41 @@ function inPulls(t) {
   const eased = part * part * (3 - 2 * part);
   return (pull + eased + Math.sin(Math.PI * Math.max(0, part - 0.62) * 2.6) * 0.035 * (pull < 2 ? 1 : 0)) / 3;
 }
-async function arrange(ms = 1900) {
+// Carries a rolled up scroll through the air to where it belongs, over whatever lies in between.
+async function carry(scroll, to, ms) {
+  const from = scroll.place;
+  sound.grip();
+  await animate(ms, (t) => {
+    const swing = Math.sin(t * Math.PI);
+    scroll.put(from.map((one, i) => one + (to[i] - one) * t + (i === 2 ? swing * 0.07 : 0)));
+    scroll.group.position.y = Math.min(1, swing * 1.5) * 0.34;
+  });
+  scroll.put(to);
+  scroll.group.position.y = 0;
+  sound.tap();
+}
+// One scroll is put away before the next is fetched, so there is never more than one in the scribe's hands.
+async function swap(away, next) {
+  const [old, fresh] = [scrolls[away], scrolls[next]];
+  const [home, beside] = [away, next].map(placeOf).map(([x, y, turn = 0]) => [x, y, turn]);
+  const straight = (t) => t;
+  await Promise.all([left.go(rolling(away, -1), 340, 0.1), right.go(rolling(away, 1), 340, 0.1)]);
+  sound.rustle(0.6, 2);
+  await animate(620, (t) => old.open(1 - t));
+  left.go(resting(-1), 520, 0.1);
+  await carry(old, home, 520);
+  await right.go(rolling(next, 1), 300, 0.16);
+  const coming = carry(fresh, beside, 520);
+  await rest(230);
+  left.go(pinning(next), 420, 0.1);
+  await coming;
+  await rest(60);
+  sound.rustle(0.8, 3);
+  // Once it lies open far enough, it stays where it is by itself.
+  rest(480).then(() => left.go(resting(-1), 620, 0.12));
+  await animate(820, (t) => fresh.open(inPulls(t)), straight);
+}
+async function arrange(ms = 2200) {
   busy = true;
   if (heapOf !== null) {
     heapDone();
@@ -455,14 +498,34 @@ async function arrange(ms = 1900) {
     const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
     return far || share !== goal ? [{ scroll, index, from, to, share, goal, far }] : [];
   });
-  // The hands take the one that opens and the one that closes, or the two nearest to them.
-  const near = ({ index }) => Math.abs(scrolls[index].group.position.x - seatTo.x);
-  const order = [...moving].sort((a, b) => (open === null ? 0 : b.goal - a.goal) || near(a) - near(b));
-  if (order[0]) {
-    left.go(rolling(order[0].index, -1), 420, 0.12);
+  const [away, next] = [moving.find(({ goal }) => !goal), moving.find(({ goal }) => goal)];
+  if (moving.length === 2 && away?.share === 1 && next?.share === 0) {
+    await swap(away.index, next.index);
+    right.go(resting(1), 600, 0.12);
+    done();
+    return;
   }
-  if (order[1]) {
-    right.go(rolling(order[1].index, 1), 420, 0.12);
+  // The left hand takes whatever ends up furthest to the left, so the arms never cross. When you lean in, the right hand
+  // clears away the scroll that has to pass over the open one.
+  const near = ({ index }) => Math.abs(scrolls[index].group.position.x - seatTo.x);
+  const ends = (a, b) => a.to[0] - b.to[0];
+  const leaving = moving.filter(({ goal }) => !goal).sort((a, b) => a.from[0] - b.from[0]);
+  const staying = moving
+    .filter(({ goal }) => goal)
+    .sort((a, b) => (narrow ? b.far - a.far : near(a) - near(b)));
+  const cities = staying.find(({ index }) => index === CITIES_SCROLL);
+  const [first, second] = !leaving.length
+    ? staying.slice(0, 2).sort(ends)
+    : cities
+      ? [cities, leaving[0]]
+      : [[...leaving].sort((a, b) => b.far - a.far)[0], staying[0] ?? leaving[0]].sort(
+          (a, b) => a.from[0] - b.from[0],
+        );
+  if (first) {
+    left.go(rolling(first.index, -1), 420, 0.12);
+  }
+  if (second) {
+    right.go(rolling(second.index, 1), 420, 0.12);
   }
   const looking = Promise.all([
     flyTo(view(), ms * 0.8),
@@ -479,14 +542,15 @@ async function arrange(ms = 1900) {
       animate(
         ms,
         (t) => {
-          // One that comes to you unrolls once it's there, and one that leaves rolls up first.
+          // One that comes to you unrolls once it's there, and one that leaves rolls up before it goes anywhere.
+          const half = (start, long) => Math.min(1, Math.max(0, (t - start) / long));
           const opens = goal > share;
-          const first = Math.min(1, t / 0.4);
-          const then = Math.max(0, (t - 0.4) / 0.6);
-          const slid = smooth(opens || goal === share ? first : then);
-          const rolled = inPulls(opens ? then : Math.min(1, t / 0.6));
+          const slid = smooth(opens ? half(0, 0.45) : leaving.length ? half(0.48, 0.52) : half(0, 0.6));
+          const rolled = opens ? inPulls(half(0.45, 0.55)) : smooth(half(0, 0.46));
           scroll.put(from.map((one, i) => one + (to[i] - one) * slid));
-          scroll.group.position.y = far ? Math.sin(slid * Math.PI) * (goal ? 0.16 : 0.09) : 0;
+          // Rolled up it is carried over the others. One that lies open is only pulled across the floor.
+          const swing = Math.min(1, Math.sin(slid * Math.PI) * 1.5);
+          scroll.group.position.y = far ? swing * (share && goal ? 0.05 : 0.34) : 0;
           scroll.open(share + (goal - share) * rolled);
         },
         (t) => t,
