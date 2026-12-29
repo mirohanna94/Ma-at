@@ -52,6 +52,7 @@ export const SPOTS = {
     from: [-52, 0, 56],
     stand: [-66.5, 0, 58.6],
   },
+  camp: { at: [-33, 6, 107], eye: [-60, 5.4, 112], look: [-34, 1.4, 106] },
   south: quarterSpot("south"),
   north: quarterSpot("north"),
   streets: { at: inStreet(0, 9, 0), eye: inStreet(-9, 21, 42), look: inStreet(0, 0, 0), wide: true },

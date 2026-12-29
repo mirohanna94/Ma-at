@@ -34,7 +34,7 @@ export const JOB_NAMES = {
   general: "commander",
   governor: "governor",
   vizier: "vizier",
-  eyes: "spy",
+  eyes: "spymaster",
   scribe: "scribe",
   doctor: "doctor",
 };

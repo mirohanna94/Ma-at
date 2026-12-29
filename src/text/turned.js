@@ -11,7 +11,7 @@ export const THIEF_SIGNS = [
 ];
 
 export const THIEF_FOUND =
-  "I didn’t find any weapons, Pharaoh, but I did find out why Padiamun won’t let the servants move his bed. The frame is hollow, and there are {gold} deben of your gold inside it. He’s been keeping back a little of what you send to the god ever since he turned against you.";
+  "My people didn’t find any weapons, Pharaoh, but they did find out why Padiamun won’t let the servants move his bed. The frame is hollow, and there are {gold} deben of your gold inside it. He’s been keeping back a little of what you send to the god ever since he turned against you.";
 
 export const THIEF_ASKS = {
   why: {
@@ -20,7 +20,7 @@ export const THIEF_ASKS = {
     devout:
       "He’s kept an account of every piece, Pharaoh, and at the top of it he’s written that it belongs to Amun. I think he’s persuaded himself that he isn’t stealing at all, because he believes that the god can’t trust you with it any more.",
     gentle:
-      "Some of it has already gone to the families who live behind the temple, Pharaoh, because I found two women there who’d been paid in gold for a day’s washing. I expect that he tells himself it’s all for them, although most of it is still in the bed.",
+      "Some of it has already gone to the families who live behind the temple, Pharaoh, because my people found two women there who’d been paid in gold for a day’s washing. I expect that he tells himself it’s all for them, although most of it is still in the bed.",
     timid:
       "He’s afraid of you, Pharaoh. He’s been asking the boatmen what it costs to live in Byblos, and I think he wants enough to leave on if you ever send soldiers for him.",
     harsh:
@@ -28,7 +28,7 @@ export const THIEF_ASKS = {
   },
   sure: {
     t: "Are you certain that it’s mine?",
-    any: "Yes, Pharaoh. Your treasury puts its mark on each piece, and he hasn’t melted them down. I counted them twice, and then I put them back exactly as they were, so he doesn’t know that anybody has been there.",
+    any: "Yes, Pharaoh. Your treasury puts its mark on each piece, and he hasn’t melted them down. My girl counted them twice while she was making the bed, and then she put them back exactly as they were, so he doesn’t know that anybody has been there.",
   },
 };
 
@@ -40,7 +40,7 @@ export const THIEF_SHAMED = {
     "We carried the bed out in front of everybody, Pharaoh, and Padiamun had shut himself in the storeroom before we reached the gate. His own servants had to talk to him through the door until he came out.",
 };
 export const THIEF_WARNED =
-  "I’ve put it all back in your treasury, Pharaoh, and I left the bed open so that he’d know somebody had been there. He hasn’t said a word about it to anybody. But he’s begun to count things in front of witnesses, so I think that he’ll be careful for a while.";
+  "It’s all back in your treasury, Pharaoh, and I had them leave the bed open so that he’d know somebody had been there. He hasn’t said a word about it to anybody. But he’s begun to count things in front of witnesses, so I think that he’ll be careful for a while.";
 export const THIEF_BOUGHT =
   "I told him that you hoped he was sleeping well, Pharaoh, and he understood me at once, because he sat down. Since then he’s told four different people what a good pharaoh you are. I’d expect that to last for as long as he believes you might change your mind.";
 
@@ -52,11 +52,11 @@ export const PREACHER_SIGNS = [
 ];
 
 export const PREACHER_WATCHED = {
-  any: "I didn’t find any weapons, Pharaoh. What I found is that Padiamun has written a speech for the festival, and he walks up and down at night and practises it. It’s about what becomes of Egypt when the god turns away from a pharaoh, and I’m sorry to say that he believes it.",
+  any: "My people didn’t find any weapons, Pharaoh. What they found is that Padiamun has written a speech for the festival, and he walks up and down at night and practises it. It’s about what becomes of Egypt when the god turns away from a pharaoh, and I’m sorry to say that he believes it.",
   harsh:
-    "I didn’t find any weapons, Pharaoh, but Padiamun has written a speech for the festival, and your name is in it eleven times. He means to tell the crowd that the god has turned away from you, and that they shouldn’t obey you until he turns back.",
+    "My people didn’t find any weapons, Pharaoh, but Padiamun has written a speech for the festival, and your name is in it eleven times. He means to tell the crowd that the god has turned away from you, and that they shouldn’t obey you until he turns back.",
   gentle:
-    "I didn’t find any weapons, Pharaoh. Padiamun has written a speech for the festival that says the god has turned away from you, and he cries when he practises it. I think that he’d be glad if somebody gave him a reason not to make it.",
+    "My people didn’t find any weapons, Pharaoh. Padiamun has written a speech for the festival that says the god has turned away from you, and he cries when he practises it. I think that he’d be glad if somebody gave him a reason not to make it.",
 };
 
 export const SERMONS = {
@@ -105,7 +105,7 @@ export const ASKS_TO_GO = {
     "I’ve been trying to say this to you since the last new moon, Pharaoh, and each time I’ve gone home again. I’m not happy here, and I’m afraid of what happens to people who aren’t happy here. Would you let me go back to my village, if I promise never to speak about you?",
   gentle:
     "I don’t want to be angry with you, Pharaoh, but I find that I am, and it’s been going on for so long that I say the prayers badly. I’d like to go home before it turns into something worse. I wouldn’t say anything against you there.",
-  open: "I’d sooner tell you this to your face than have you hear it from your spy, Pharaoh. I’ve stopped believing in what you’re doing, and I won’t work against you, but I can’t work for you either. I’m asking you to let me go.",
+  open: "I’d sooner tell you this to your face than have you hear it from your spymaster, Pharaoh. I’ve stopped believing in what you’re doing, and I won’t work against you, but I can’t work for you either. I’m asking you to let me go.",
 };
 export const WHY_GO = {
   t: "What have I done, that you want to leave?",

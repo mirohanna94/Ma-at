@@ -66,7 +66,7 @@ export const FIRST = {
   doctor: "My doctor will go and look at him.",
   doctorGoes:
     "At his teeth, Pharaoh? I only want to be sure that the doctor knows who it is that he’ll be visiting. Then we’ll go home and get the lake ready, and I’ll tell everybody that it was you who sent him.",
-  spy: "A spy will go and listen in the town.",
+  spy: "Senu will send somebody to listen in the town.",
   spyGoes:
     "I’m sure that he’ll be welcome, Pharaoh. I’ll have a bed made up for him. Oh, I see. You mean that I’m not to know who he is.",
   blame: "{keeper} is to go to the quarry.",
@@ -82,7 +82,7 @@ export const FOUND = {
   tight: {
     doctor:
       "I’ve been up to my elbows in a god, Pharaoh, and I’ve still got both of them. There’s a wound all the way round his left foot, as if he’d been tied with wire. It’s old, and it’s healing, because somebody’s been putting honey and grease on it every night. The bracelet had grown into him. She took it off. She has it under her bed, and she’s been too frightened to tell anybody, and he isn’t eating because it still hurts.",
-    spy: "I sat with the goldsmith at {town} for two evenings, Pharaoh, and on the second he began to cry. She’d brought him the bracelet and asked if he could make it wider. It had been cutting into the creature’s leg. He said that he couldn’t touch the god’s gold without the priest, and then he couldn’t tell the priest that he’d been asked. It’s been under her bed ever since.",
+    spy: "A man of mine sat with the goldsmith at {town} for two evenings, Pharaoh, and on the second the goldsmith began to cry. She’d brought him the bracelet and asked if he could make it wider. It had been cutting into the creature’s leg. He said that he couldn’t touch the god’s gold without the priest, and then he couldn’t tell the priest that he’d been asked. It’s been under her bed ever since.",
     opts: [
       {
         t: "She did right. Have it made wider, and thank her for it.",
@@ -136,7 +136,7 @@ export const FOUND = {
   another: {
     doctor:
       "I’ve looked in his mouth, Pharaoh, and I don’t want to do it twice. They told me that he’s been in that lake since the priest’s grandfather was a boy. This one’s ten years old, or twelve, and he’s hardly worn his teeth. The old one died in his sleep. They put a young one from the river in his place the same night, and he doesn’t know what a cake is.",
-    spy: "Nobody at {town} would say anything to me, Pharaoh, so I went and looked at the ground. Nine men had carried something very heavy out of the back gate, and they’d stopped twice to rest. There’s a new grave behind the temple as long as a boat. The old crocodile died twenty days ago. They wrapped him in good linen and they all wept, and then they went and caught another, and told nobody.",
+    spy: "Nobody at {town} would say anything to my man, Pharaoh, so he went and looked at the ground. Nine men had carried something very heavy out of the back gate, and they’d stopped twice to rest. There’s a new grave behind the temple as long as a boat. The old crocodile died twenty days ago. They wrapped him in good linen and they all wept, and then they went and caught another, and told nobody.",
     opts: [
       {
         t: "Tell the town, and let them bury the old one properly.",
@@ -162,7 +162,7 @@ export const FOUND = {
   cold: {
     doctor:
       "I’ve never been paid so much to say this, Pharaoh, but he’s cold. I put my hand on him at sunrise, and he was like a jar that’s stood out all night. They don’t eat when the water’s cold. They can’t. She’s been telling the priest so since it began. And I found the bracelet, because I stood on it. It was in the mud beside the step, with the pin still in it.",
-    spy: "I read their book, Pharaoh, since nobody there seems to have done it. It’s written down every winter for forty years. “He does not eat.” Then in the spring it says, “He eats.” The priest came at harvest and he never turned back that far. And the boys at {town} have the bracelet. They found it in the mud, and they’ve been taking turns to wear it on their heads, and they were afraid to say so.",
+    spy: "I had their book brought to me, Pharaoh, and I read it, since nobody there seems to have done it. It’s written down every winter for forty years. “He does not eat.” Then in the spring it says, “He eats.” The priest came at harvest and he never turned back that far. And the boys at {town} have the bracelet. They found it in the mud, and they’ve been taking turns to wear it on their heads, and they were afraid to say so.",
     opts: [
       {
         t: "Then tell them all that he’s cold.",
