@@ -88,7 +88,11 @@ function chooseEnemy() {
     return [grudge.foe, "grudge"];
   }
   // The more welcome the coast's harvest workers have been, the less anybody there wants a war.
-  const weights = { libya: 5, kush: kushKeepsPeace() ? 0 : 2, coast: clamp(2 - state.host, 0.5, 3) };
+  const weights = {
+    libya: landKeepsPeace("libya") ? 0 : 5,
+    kush: kushKeepsPeace() ? 0 : 2,
+    coast: landKeepsPeace("canaan") ? 0 : clamp(2 - state.host, 0.5, 3),
+  };
   for (const foe in weights) {
     weights[foe] = Object.keys(targets(foe)).length ? weights[foe] : 0;
   }
@@ -100,6 +104,12 @@ function chooseEnemy() {
 }
 
 // Somebody sets out. Returns null if there is nowhere they could go.
+// A neighbour that is ruled, married into, warm or newly settled does not march (lands/neighbour.js keeps these).
+const landKeepsPeace = (id) => {
+  const land = state.lands?.[id];
+  return !!land && (!!land.under || !!land.wed || land.tie >= 60 || (land.quiet || 0) > state.turn);
+};
+
 export function setOut() {
   const chosen = chooseEnemy();
   if (!chosen) {

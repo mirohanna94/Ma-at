@@ -28,7 +28,7 @@ import { toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
-import { beforeFire, beforeGodFalls } from "../movement/raid-clock.js";
+import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
 import { state } from "../rules/state.js";
 import { howWorn } from "../rules/upkeep.js";
 import { memphisTown } from "../rules/towns.js";
@@ -323,7 +323,7 @@ function markCamps() {
     const model = cityModels[index];
     const onTheWay = marching() && march().city === index && (march().here || march().at - state.turn <= 1);
     const guests = city.settlers || (marching() && march().quiet === "within" && march().city === index);
-    if (model.x === undefined || city.dead || !(onTheWay || city.held || guests)) {
+    if (model.x === undefined || city.dead || isFallingNow(index) || !(onTheWay || city.held || guests)) {
       return;
     }
     const side = city.at ? SITE_SPOTS[city.at].s : model.s;

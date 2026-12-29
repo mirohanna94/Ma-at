@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { smokePuff } from "./round-shapes.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
 import { breakDown } from "./breaking.js";
-import { brokenStoneLook, godShapes, goldenLook, tornGod } from "./gods.js";
+import { BROKEN_LOOKS, brokenStoneLook, godShapes, goldenLook, tornGod } from "./gods.js";
 import { SANDSTONE } from "./palette.js";
 import { addMesh, box, cylinder, material, paint, builtMaterial, placeShape, stamp } from "./shapes.js";
 import { world } from "./stage.js";
@@ -41,10 +41,10 @@ export function animateCities(seconds, time) {
       }
       model.flag.visible = !city.held && !hatesKing(city);
       if (city.statue) {
-        // Whoever only cut the name out left the god whole. A crowd sells the head, and an enemy leaves it lying there.
+        // Whoever only cut the name out left the god whole.
         const { crowd, enemy } = city.statue;
         const torn = (crowd || enemy) && !beforeGodFalls(index);
-        standGod(model, homeOfGod(index), torn ? (crowd ? "headGone" : "torn") : "");
+        standGod(model, homeOfGod(index), torn ? howBroken(index, city.statue) : "");
         if (!model.st0.visible) {
           model.st0.visible = true;
           if (frameCount > 30) {
@@ -136,7 +136,7 @@ function wreckCity(model, index, share) {
   place.needsUpdate = colour.needsUpdate = true;
 }
 
-// Bits of stone and gold round the feet of a god who has lost his head.
+// Bits of stone and gold round the feet of a god who has been broken.
 function brokenPieces() {
   const pieces = [];
   for (let i = 0; i < 22; i++) {
@@ -161,6 +161,10 @@ function brokenPieces() {
   return mergeGeometries(pieces);
 }
 
+// Not the same in every city, nor when the same god is broken again in another reign.
+const howBroken = (index, { r = 0, enemy }) =>
+  BROKEN_LOOKS[(index + r + (enemy ? 1 : 0)) % BROKEN_LOOKS.length];
+
 // Puts a city's god on the plinth. A city can turn to another god, who comes from another city.
 function standGod(model, home, torn = "") {
   if (model.god === home + torn) {
@@ -177,7 +181,7 @@ function standGod(model, home, torn = "") {
   model.st0.position.z = HALF_DEPTH + 0.55 + ((plinthDepth - 0.5) / 2) * 1.25;
   put(model.plinth, box(0.62, 0.2, plinthDepth, SANDSTONE));
   if (torn) {
-    const left = tornGod(CITY_SPOTS[home].id, torn === "headGone");
+    const left = tornGod(CITY_SPOTS[home].id, torn);
     put(model.body, left.gold);
     put(model.neck, left.stone);
   } else {

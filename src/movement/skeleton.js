@@ -63,9 +63,13 @@ export function finishPeople() {
 const SKIN_PARTS = ["torso", "head", "upperArm", "forearm", "thigh", "shin"];
 const USUAL = new Color(1, 1, 1);
 let shade = USUAL;
-export function withSkin(colour, draw) {
-  shade = colour;
+// What everybody wears who is drawn meanwhile: { skin, head, chest, kilt, shield, far }. Without one they're Egyptians.
+let clothes = null;
+export function dressedAs(costume, draw) {
+  clothes = costume;
+  shade = costume.skin;
   draw();
+  clothes = null;
   shade = USUAL;
 }
 
@@ -110,7 +114,7 @@ function drawLimb(person, upper, lower, sideways) {
   bend(start, end, BONES[upper], BONES[lower]);
   reach.subVectors(joint, start);
   put(parts, upper, person, pointAlong(start, reach, sideways));
-  if (upper === "thigh") {
+  if (upper === "thigh" && !clothes) {
     put(parts, "lap", person, place);
   }
   reach.subVectors(end, joint);
@@ -119,7 +123,7 @@ function drawLimb(person, upper, lower, sideways) {
 
 export function drawThing(person, { name, at, direction }) {
   if (counts[name] < MOST_PEOPLE) {
-    put(tools, name, person, pointAlong(at, direction, 1));
+    put(tools, name === "shield" && clothes ? clothes.shield : name, person, pointAlong(at, direction, 1));
   }
 }
 
@@ -130,10 +134,21 @@ function drawFromFar(person, { bend: lean, seated, hip }, headSize) {
   const size = farSize * (headSize > 1 ? 1.05 : 1);
   place.makeRotationX(lean * 0.7);
   place.multiply(result.makeScale(size, size * (seated ? 0.62 : clamp(hip.y / 0.35, 0.7, 1)), size));
+  if (clothes || farPeople.instanceColor) {
+    farPeople.setColorAt(farDrawn, clothes?.far ?? USUAL);
+    farPeople.instanceColor.needsUpdate = true;
+  }
   farPeople.setMatrixAt(farDrawn++, result.multiplyMatrices(person, place));
 }
 
+// While a city is being taken, nobody goes on calmly with their work beside it. `isEmpty` says where nobody is drawn.
+let isEmpty = null;
+export const emptyTheLand = (check) => (isEmpty = check);
+
 export function drawPerson(person, pose, hair, headSize = 1) {
+  if (isEmpty?.(person.elements[12], person.elements[14])) {
+    return;
+  }
   if (peopleDrawn >= mostInFull) {
     drawFromFar(person, pose, headSize);
     return;
@@ -153,7 +168,10 @@ export function drawPerson(person, pose, hair, headSize = 1) {
   }
   put(parts, "head", person, headTurn);
   if (hair) {
-    put(parts, hair, person, headTurn);
+    put(parts, clothes?.head ?? hair, person, headTurn);
+  }
+  if (clothes) {
+    put(parts, clothes.chest, person, spine);
   }
 
   place.makeRotationX(pose.seated ? pose.bend * 0.5 : pose.bend * 0.25);
@@ -161,7 +179,7 @@ export function drawPerson(person, pose, hair, headSize = 1) {
     const stride = Math.abs(pose.feet[0].z - pose.feet[1].z);
     place.multiply(result.makeScale(1, 1, 1 + stride * 1.3));
   }
-  put(parts, pose.seated ? "seat" : "kilt", person, place.setPosition(hip));
+  put(parts, pose.seated ? "seat" : (clothes?.kilt ?? "kilt"), person, place.setPosition(hip));
 
   for (let i = 0; i < 2; i++) {
     const left = i ? 1 : -1;
