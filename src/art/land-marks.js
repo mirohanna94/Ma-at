@@ -9,6 +9,7 @@ import { groundHeight } from "./ground.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
+import { markRoads } from "./road-marks.js";
 import { siteSpot } from "./spots.js";
 import { GREAT_CITY, sizeNear } from "../map/great-city.js";
 import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
@@ -726,6 +727,7 @@ export function landMarks() {
   markMine(land, "mine");
   markMine(land, "copper");
   markDesert(mark);
+  markRoads(mark);
   markWoods(mark);
   markVines();
   markOvens();

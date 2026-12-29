@@ -8,6 +8,7 @@ import { state } from "../rules/state.js";
 import { addBond, addTrust } from "../rules/cities.js";
 import { clamp } from "../lib/maths.js";
 import { pick } from "../rules/random.js";
+import { SCENES as ROAD_SCENES } from "../roads/text.js";
 import { fill, march, ourStrength } from "./enemies.js";
 import { asked, byNature, order, queueMarch, speak } from "./scene.js";
 import {
@@ -24,7 +25,9 @@ import {
 export function warnPharaoh() {
   const { seenBy, foe, why, n } = march();
   const counted = seenBy === "eyes";
-  const who = counted ? "eyes" : newGuest("Soldier from the last watchtower", { f: 0 });
+  // Somebody who ran along the soldiers' road (src/roads/), if there is one.
+  const runner = ROAD_SCENES[march().byRoad];
+  const who = counted ? "eyes" : newGuest(runner?.who ?? "Soldier from the last watchtower", { f: 0 });
   const guess = clamp(n + pick([-1, 0, 1]), 1, 5);
   const { talk, fight, hide } = FIRST_ORDERS;
   if (counted) {
@@ -32,8 +35,9 @@ export function warnPharaoh() {
   }
   note(fill("{Foe} were seen on the way to {city}."), "bad");
   queueMarch(
-    speak(who, "afraid", WARNING[seenBy], {
+    speak(who, "afraid", runner?.open ?? WARNING[seenBy], {
       asks: [
+        ...(runner ? [asked(runner.ask, runner.ask.text)] : []),
         asked(WHO_ARE_THEY, WHO_ARE_THEY[foe]),
         asked(WHAT_WAS_SEEN, WHAT_WAS_SEEN[why]),
         asked(HOW_MANY, counted ? HOW_MANY.counted : HOW_MANY.guessed, {

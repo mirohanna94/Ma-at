@@ -1,0 +1,443 @@
+// What people say about the roads: the master builder who can lay one, the first who walk on it, those who are worse off for it,
+// and the heir's choice about one that isn't finished. Runners from the soldiers' road are in enemies-on-the-road.js.
+import { crewOfGuild } from "../guilds/guilds.js";
+import { inWords } from "../guilds/in-words.js";
+import { calmAsks, fill, masterOf, says } from "../guilds/scenes.js";
+import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
+import { crewsFeel } from "../rules/city-crews.js";
+import { doDeed } from "../rules/feelings.js";
+import { comeBackLater, newGuest, onLater } from "../rules/later.js";
+import { bringGold } from "../rules/metals.js";
+import { cheerEveryone, pleaseCity } from "../rules/moods.js";
+import { withQuestions } from "../rules/questions.js";
+import { state } from "../rules/state.js";
+import { godOf } from "../rules/temples.js";
+import { CITIES } from "../text/cities.js";
+import {
+  buildersGuild,
+  canLay,
+  isFinished,
+  kindOf,
+  layRoad,
+  ROAD_IDS,
+  ROAD_KINDS,
+  roadOf,
+  ROADS,
+  seasonsToGo,
+  stopLaying,
+  takeOldSphinxes,
+} from "./roads.js";
+import { PLANS, ROAD_NAMES, ROAD_NOTES, SCENES, TALK } from "./text.js";
+
+export const capital = (text) => text[0].toUpperCase() + text.slice(1);
+export const roadFacts = (id) => ({
+  road: ROAD_NAMES[id],
+  Road: capital(ROAD_NAMES[id]),
+  ...(ROADS[id].city === undefined ? {} : { city: CITIES[ROADS[id].city].n, God: godOf(ROADS[id].city).g }),
+});
+const spend = (things) => {
+  for (const thing in things) {
+    state[thing] = Math.round((state[thing] - things[thing]) * 10) / 10;
+  }
+};
+const has = (things) => () =>
+  Object.entries(things).every(([thing, amount]) => (state[thing] || 0) >= amount);
+const standing = ({ city }) => city === undefined || (!state.cities[city].dead && !state.cities[city].held);
+export const buildersFeel = (change) => {
+  const guild = buildersGuild();
+  if (guild) {
+    crewsFeel(crewOfGuild(guild), change);
+  }
+};
+
+// ---- Where to? ----
+
+export function askAboutRoads(first) {
+  const guild = buildersGuild();
+  const who = masterOf(guild);
+  const leave = { t: TALK.none, f: () => says(who, "calm", TALK.noneAnswer) };
+  const other = { t: TALK.other, f: () => which() };
+  const open = (kind) =>
+    ROAD_IDS.filter(
+      (id) => ROADS[id].kind === kind && !(roadOf(id) && isFinished(roadOf(id))) && standing(ROADS[id]),
+    );
+
+  const which = () =>
+    withQuestions(
+      says(
+        who,
+        "calm",
+        TALK.open,
+        [
+          ...Object.keys(TALK.kinds)
+            .filter((kind) => open(kind).length)
+            .map((kind) => ({
+              t: TALK.kinds[kind],
+              f: () => (kind === "desert" ? planOf("mine") : whereTo(kind)),
+            })),
+          leave,
+        ],
+        calmAsks(TALK.asks),
+      ),
+    );
+  const whereTo = (kind) =>
+    says(who, "calm", PLANS[kind === "army" ? "border" : "sphinx"].text, [
+      ...open(kind).map((id) => ({ t: PLANS[id].pick + ".", f: () => planOf(id) })),
+      other,
+    ]);
+  const planOf = (id) => {
+    const { kind } = ROADS[id];
+    const words = kind === "desert" ? PLANS.mine : PLANS[kind === "army" ? "army" : "sphinxes"];
+    return withQuestions(
+      says(
+        who,
+        "calm",
+        PLANS[id].text,
+        [
+          {
+            t: words.begin,
+            sub: costOf(id),
+            ok: () => canLay(id),
+            f: () => {
+              begin(id);
+              return says(who, "pleased", words.begun);
+            },
+          },
+          ...(kind === "sphinx" && !roadOf(id) ? [{ t: PLANS.taken.t, f: () => oldSphinxes(id) }] : []),
+          other,
+          leave,
+        ],
+        calmAsks(words.asks),
+      ),
+    );
+  };
+  const oldSphinxes = (id) =>
+    says(who, "calm", PLANS.taken.text, [
+      {
+        t: PLANS.taken.yes,
+        f: () => {
+          takeOldSphinxes(id);
+          note(fill(ROAD_NOTES.finished, roadFacts(id)), "good");
+          recordDeed("name");
+          doDeed("You cut your name into sphinxes that Ramses the Great had made", {
+            gods: -1,
+            truth: -2,
+            old: -2,
+          });
+          comeBackLater("rams-are-read", [3, 7], { road: id });
+          return says(who, "calm", PLANS.taken.yesAnswer);
+        },
+      },
+      {
+        t: PLANS.taken.no,
+        f: () => {
+          buildersFeel(3);
+          return { ...planOf(id), text: PLANS.taken.noAnswer };
+        },
+      },
+    ]);
+
+  return first
+    ? says(who, "pleased", TALK.first, [{ t: TALK.ok, f: which }, leave], calmAsks(TALK.asks))
+    : which();
+}
+
+export function costOf(id) {
+  const { first, each } = ROAD_KINDS[ROADS[id].kind];
+  const road = roadOf(id) || { id, done: 0 };
+  const things = Object.entries(first);
+  const months = (seasonsToGo(road) ?? ROAD_KINDS[ROADS[id].kind].seasons) * 4;
+  return fill(TALK.cost, {
+    first: things.length && !roadOf(id) ? fill(TALK.firstCost, { things: inWords(things) }) : "",
+    each: inWords(Object.entries(each)),
+    time: months >= 24 ? `${Math.round(months / 12)} years` : `${months} months`,
+  });
+}
+
+export function begin(id) {
+  if (layRoad(id)) {
+    note(fill(ROAD_NOTES.begun, roadFacts(id)), "good");
+  }
+}
+
+// ---- While it's being made ----
+
+export function theyCarvedYourFace(road) {
+  const who = masterOf(buildersGuild());
+  const words = SCENES.face;
+  return withQuestions(
+    says(
+      who,
+      "pleased",
+      words.open,
+      [
+        {
+          t: words.keep,
+          sub: words.keepSub,
+          ok: has({ wine: 1 }),
+          f: () => {
+            spend({ wine: 1 });
+            road.face = "two";
+            buildersFeel(6);
+            return says(who, "pleased", words.kept);
+          },
+        },
+        {
+          t: words.all,
+          f: () => {
+            road.face = "all";
+            doDeed("You had your own face put on every sphinx along the god’s road", { gods: -2, wealth: 1 });
+            return says(who, "calm", words.allAnswer);
+          },
+        },
+        {
+          t: words.away,
+          f: () => {
+            doDeed("You gave up your own face on the god’s road", { gods: 1, truth: 1 });
+            buildersFeel(-4);
+            return says(who, "hurt", words.awayAnswer);
+          },
+        },
+      ],
+      calmAsks([words.ask]),
+    ),
+  );
+}
+
+export function theyCarvedDogs(road) {
+  const who = masterOf(buildersGuild());
+  const words = SCENES.ugly;
+  return withQuestions(
+    says(
+      who,
+      "afraid",
+      words.open,
+      [
+        {
+          t: words.pay,
+          sub: words.paySub,
+          ok: has({ grain: 3, wine: 1 }),
+          f: () => {
+            spend({ grain: 3, wine: 1 });
+            buildersFeel(22);
+            return says(who, "pleased", words.payAnswer);
+          },
+        },
+        {
+          t: words.beat,
+          f: () => {
+            buildersFeel(-12);
+            doDeed("You wanted a carver beaten for making a joke", { mercy: -2, justice: -1 });
+            return says(who, "hurt", words.beatAnswer);
+          },
+        },
+        {
+          t: words.laugh,
+          f: () => {
+            road.dogs = 1;
+            buildersFeel(12);
+            return says(who, "pleased", words.laughAnswer);
+          },
+        },
+      ],
+      calmAsks([words.ask]),
+    ),
+  );
+}
+
+// ---- When it's finished ----
+
+const DONE = {
+  desert: () => {
+    doDeed("You laid a road with wells to the gold mine", { mercy: 2, wealth: 1 });
+    shiftLoyalty("gov", 5);
+  },
+  army: () => {
+    doDeed("You laid a road for the soldiers, with forts on it", { soldiers: 2 });
+    shiftLoyalty("army", 9);
+  },
+  sphinx: (road) => {
+    doDeed("You gave the god a road with sphinxes along it", { gods: 2 });
+    shiftLoyalty("priests", 10);
+    pleaseCity(ROADS[road.id].city, 12);
+    cheerEveryone(2);
+  },
+};
+// What an answer does, by the word beside it in text.js.
+const FEELS = {
+  harder: () =>
+    doDeed("You told the miners to dig faster, now that they weren’t dying", { wealth: 1, mercy: -2 }),
+  toll: () => {
+    bringGold(2);
+    shiftLoyalty("army", -3);
+  },
+  walk: () => {
+    buildersFeel(8);
+    doDeed("You let builders walk behind the god", { justice: 1 });
+  },
+  lead: () => shiftLoyalty("priests", -2),
+  keeper: () => doDeed("You gave work to a man whom your road had ruined", { mercy: 1, justice: 1 }),
+  scold: () => doDeed("You laughed at a man whom your road had ruined", { mercy: -1 }),
+  pay: () => {
+    spend({ gold: Math.min(1, state.gold) });
+    doDeed("You paid a village for what your soldiers took", { justice: 2 });
+  },
+  beat: () => {
+    shiftLoyalty("army", -5);
+    doDeed("You had soldiers beaten for stealing from a village", { justice: 1, soldiers: -1 });
+  },
+  nothing: () =>
+    doDeed("You let your soldiers steal from the people beside their road", { justice: -2, soldiers: 1 }),
+  feast: () => {
+    spend({ grain: Math.min(2, state.grain) });
+    shiftLoyalty("army", 7);
+  },
+  gods: () => shiftLoyalty("army", -6),
+};
+const PRICE = { pay: "Costs 1 gold", feast: "Costs 2 grain" };
+
+function reaction({ who: role, open, ask, options }, mood, then) {
+  const who = role === "general" || role === "priest" ? role : newGuest(role, { f: 0, old: 1 });
+  return withQuestions(
+    says(
+      who,
+      mood,
+      open,
+      options.map(([t, answer, effect]) => ({
+        t,
+        ...(PRICE[effect]
+          ? { sub: PRICE[effect], ok: has(effect === "pay" ? { gold: 1 } : { grain: 2 }) }
+          : {}),
+        f: () => {
+          FEELS[effect]?.();
+          then?.(effect);
+          return says(who, mood === "pleased" ? "pleased" : "calm", answer);
+        },
+      })),
+      calmAsks([ask]),
+    ),
+  );
+}
+
+export function roadIsFinished(road) {
+  const kind = kindOf(road);
+  DONE[kind](road);
+  comeBackLater("road-has-a-price", [3, 6], { road: road.id });
+  return reaction(SCENES.finished[kind === "desert" ? "mine" : kind], "pleased");
+}
+
+// ---- Somebody new finds it half done ----
+
+export function heirFindsRoad(road) {
+  const who = masterOf(buildersGuild());
+  const words = SCENES.heir;
+  const facts = {
+    ...roadFacts(road.id),
+    name: road.king,
+    share: road.done < 0.35 ? "a quarter" : road.done < 0.65 ? "half" : "three quarters",
+  };
+  const say = (text) => fill(text, facts);
+  return withQuestions(
+    says(
+      who,
+      "calm",
+      say(words.open),
+      [
+        {
+          t: words.finish,
+          f: () => {
+            doDeed("You finished a road and left another pharaoh’s name on it", { old: 2, truth: 1 });
+            buildersFeel(6);
+            return says(who, "pleased", say(words.finishAnswer));
+          },
+        },
+        {
+          t: words.mine,
+          f: () => {
+            road.also = state.king.n;
+            return says(who, "calm", words.mineAnswer);
+          },
+        },
+        {
+          t: words.stop,
+          f: () => {
+            stopLaying();
+            doDeed("You left a road unfinished that another pharaoh had begun", { old: -1 });
+            return says(who, "hurt", words.stopAnswer);
+          },
+        },
+      ],
+      calmAsks([{ t: words.ask.t, text: say(words.ask.text) }]),
+    ),
+  );
+}
+
+// ---- Months later ----
+
+const AFTER = {
+  keeper: ["grain", 1],
+  scold: ["linen", 1],
+  nothing: ["grain", 2],
+  feast: null,
+};
+
+onLater({
+  "road-has-a-price": ({ road: id }) => {
+    const road = roadOf(id);
+    if (!road || !standing(ROADS[id])) {
+      return null;
+    }
+    const kind = kindOf(road);
+    return reaction(SCENES.against[kind === "desert" ? "mine" : kind], "hurt", (effect) => {
+      if (effect in AFTER) {
+        comeBackLater("road-again", [4, 9], { effect });
+      }
+    });
+  },
+  "road-again": ({ effect }) => {
+    const { who: role, open, reply, sub, answer } = SCENES.after[effect];
+    const who = role === "general" ? role : newGuest(role, { f: effect === "nothing" ? 1 : 0 });
+    const cost = AFTER[effect] && { [AFTER[effect][0]]: AFTER[effect][1] };
+    return says(who, effect === "keeper" || effect === "feast" ? "pleased" : "hurt", open, [
+      {
+        t: reply,
+        ...(cost ? { sub, ok: has(cost) } : {}),
+        f: () => {
+          if (cost) {
+            spend(cost);
+            doDeed("You remembered people who had been hurt or helped by your road", { mercy: 1 });
+          }
+          return says(who, "calm", answer);
+        },
+      },
+      ...(cost ? [{ t: SCENES.nothingNow, f: () => null }] : []),
+    ]);
+  },
+  "rams-are-read": () => {
+    const { who, open, ask, truth, truthAnswer, lie, lieAnswer } = SCENES.after.taken;
+    return withQuestions(
+      says(
+        who,
+        "calm",
+        open,
+        [
+          {
+            t: truth,
+            f: () => {
+              doDeed("You had people told that your sphinxes were made by Ramses", { truth: 2, old: 2 });
+              return says(who, "pleased", truthAnswer);
+            },
+          },
+          {
+            t: lie,
+            f: () => {
+              doDeed("You had people told that you made the sphinxes of Ramses", { truth: -2, old: -1 });
+              return says(who, "hurt", lieAnswer);
+            },
+          },
+        ],
+        calmAsks([ask]),
+      ),
+    );
+  },
+});

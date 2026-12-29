@@ -112,10 +112,16 @@ export const greatCityLots = {
 };
 
 const PROCESSION = 0.95 * T; // half as wide as the way from the river to the temple
+// The way from the temple to the smaller one in the south is wide enough for a road with sphinxes (src/map/road-lines.js).
+const SOUTH_ROAD = 0.78;
+const onSouthRoad = (u, v) =>
+  (Math.abs(v - 9.2) < SOUTH_ROAD && u > 3.7 * T && u < 18.1) ||
+  (Math.abs(u - 17 - v * 0.04) < SOUTH_ROAD && v > 9 && v < 21);
 const keptOpen = (u, v) =>
   (Math.abs(u) < PROCESSION && v < 4 * T) ||
   (Math.abs(u) < 0.4 && v > 13 * T) ||
   (Math.abs(v - 9.2) < 0.4 && Math.abs(u) > 3.7 * T) ||
+  onSouthRoad(u, v) ||
   Math.abs(u + 18 - v * 0.05) < 0.36 ||
   Math.abs(u - 17 - v * 0.04) < 0.36 ||
   SMALL_TEMPLES.some((temple) => Math.abs(u - temple.u) < 2.5 && v > temple.v - 1 && v < temple.v + 6) ||

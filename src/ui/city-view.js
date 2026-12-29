@@ -3,12 +3,15 @@
 // closes. What happens there is in src/events/thebes.js.
 import { greatCity } from "../art/great-city.js";
 import { camera } from "../art/stage.js";
+import { showLand } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { FACING_RIVER, FLOOR_HEIGHT, GREAT_CITY, LARGEST, TEMPLE_FRONT, toMap } from "../map/great-city.js";
 import { riverZ } from "../map/geography.js";
+import { roadAt } from "../map/road-lines.js";
 import { viewGoal } from "../movement/camera.js";
 import { screenAt } from "../movement/picking.js";
+import { roadStore } from "../roads/roads.js";
 import { state } from "../rules/state.js";
 
 const FLIGHT = 2600;
@@ -212,6 +215,26 @@ export function cityMakesRoom() {
 
 // Only for a copy of the game that is made for trying out how the city grows (src/rules/great-cities.js).
 if (globalThis.maatTrying) {
+  // Lays a road as far as `done`, from 0 to 1, and looks at it.
+  globalThis.maatTrying.showRoad = (id, done, sand = 0) => {
+    const { list } = roadStore();
+    let road = list.find((one) => one.id === id);
+    if (!road) {
+      road = { id, begun: state.turn, reign: state.reign, king: state.king.n };
+      list.push(road);
+    }
+    Object.assign(road, { done, sand });
+    showLand();
+    const { x, z } = roadAt(id, id === "thebes" ? 0.45 : 0.5);
+    const far = { thebes: 14, abydos: 20, mine: 22 }[id] ?? 34;
+    Object.assign(viewGoal, {
+      x,
+      z: Math.abs(z) > 14 ? z : z - riverZ(x) * 0.6,
+      d: far * (upright() ? 1.5 : 1),
+      el: 0.75,
+      az: z > riverZ(x) ? Math.PI : 0,
+    });
+  };
   globalThis.maatTrying.goThere = () => {
     const { x, z } = toMap(0, 6);
     Object.assign(viewGoal, {

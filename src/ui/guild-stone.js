@@ -33,10 +33,26 @@ import {
 import { GUILD_STONE as WORDS, GUILDS } from "../guilds/text.js";
 import { TRADE_IDS, TRADES } from "../guilds/trades.js";
 import { learningNow } from "../guilds/guilds.js";
+import {
+  allRoads,
+  buildersGuild,
+  canLay,
+  isFinished,
+  roadBeingLaid,
+  seasonsToGo,
+  stopLaying,
+} from "../roads/roads.js";
+import { askAboutRoads, begin, roadFacts } from "../roads/scenes.js";
+import { ROAD_STONE } from "../roads/text.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
+import { backToPalace } from "../movement/camera.js";
+import { showDialog } from "./dialog.js";
 import { saveGame } from "./saves.js";
+import { busy } from "./session.js";
+import { openSheet } from "./sheets.js";
+import { runQueue } from "./turn.js";
 import { carvedChoice } from "./workshop-lines.js";
 
 const MONTHS = 4; // in a season
@@ -79,6 +95,7 @@ export function showGuilds(redrawStones) {
     line(WORDS.about, "about"),
     ...harboursNow(),
     guildsNow(),
+    ...roadsNow(),
     ...newGuild(),
     ...scribesNow(),
     ...farmsNow(),
@@ -205,6 +222,63 @@ function buttonsFor(guild, index, count) {
       ? button(WORDS.reopen, "", () => openGuildAgain(guild))
       : button(WORDS.close, "", () => closeGuild(guild)),
   );
+  return row;
+}
+
+// The roads that the builders have laid, and asking them for another.
+function roadsNow() {
+  const roads = allRoads();
+  if (!buildersGuild() && !roads.length) {
+    return [];
+  }
+  const parts = [make("h4", "", ROAD_STONE.title), line(ROAD_STONE.about), ...roads.map(roadRow)];
+  if (!buildersGuild()) {
+    parts.push(line(ROAD_STONE.needsBuilders, "cost"));
+  } else if (!roadBeingLaid()) {
+    const ask = make("button", "", ROAD_STONE.ask);
+    ask.type = "button";
+    ask.onclick = async () => {
+      if (!busy) {
+        sound.sfx("page");
+        backToPalace();
+        await openSheet(null); // the camera leaves the court first
+        await showDialog(askAboutRoads());
+        saveGame();
+        runQueue();
+      }
+    };
+    parts.push(ask);
+  }
+  return parts;
+}
+
+function roadRow(road) {
+  const facts = roadFacts(road.id);
+  const row = make("div", "guild");
+  const about = make("div");
+  if (isFinished(road)) {
+    const how = road.sand >= 1 ? "covered" : road.sand > 0.2 ? "sandy" : "finished";
+    about.append(line(fill(ROAD_STONE[how], facts), how === "finished" ? "gain" : "cost"));
+  } else if (roadBeingLaid() === road) {
+    const seasons = seasonsToGo(road);
+    const months = seasons * MONTHS;
+    const time = seasons === null ? "never" : seasons === 1 ? "soon" : months < 24 ? "some" : "long";
+    about.append(
+      line(
+        fill(ROAD_STONE.laying, {
+          ...facts,
+          time: fill(ROAD_STONE.time[time], { months, years: Math.round(months / 12) }),
+        }),
+      ),
+      button(ROAD_STONE.stop, "", stopLaying),
+    );
+  } else {
+    about.append(
+      line(fill(ROAD_STONE.waiting, facts), "cost"),
+      button(ROAD_STONE.goOn, "", () => begin(road.id), !canLay(road.id)),
+    );
+  }
+  row.append(about);
   return row;
 }
 

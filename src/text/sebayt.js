@@ -440,8 +440,7 @@ export const PAGES = [
     id: "enemies",
     part: "people",
     t: "Armies at the border",
-    opens:
-      /aren’t herding and they aren’t trading|last watchtower on|with everybody whom I could bring/i,
+    opens: /aren’t herding and they aren’t trading|last watchtower on|with everybody whom I could bring/i,
     real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones.",
     made: "Every invasion in the game is invented, with its reasons and its battles. So is the custom of hacking the god of a city that has been taken.",
     from: [wiki("Meshwesh")],
@@ -1304,6 +1303,42 @@ export const PAGES = [
         t: "Immortal Egypt, an article on Taharqa’s race",
         u: "https://www.immortalegypt.co.uk/post/ancient-egypt-at-the-olympics",
       },
+    ],
+  },
+  {
+    id: "desert-roads",
+    part: "land",
+    t: "Roads through the desert",
+    opens: /how to lay a road|we can lay one at a time/i,
+    real: "Nearly everything went by river, but the gold didn’t lie beside it. About two hundred years before this game begins, the pharaoh Seti went out to look at the way to the gold mines east of Edfu. In a small temple that he had cut into the cliff there, he says how bad a road is when there’s no water on it, and that he had a well dug for the people who had to walk it. The way to Canaan ran along the coast from the edge of the Delta to where Rafah is now, with forts and wells about a day’s walk apart. Seti had them carved on a wall at Karnak, most of them with their names.",
+    guess:
+      "Ramses the Great had forts in the west as well. The furthest one that we know of is on the coast, near Marsa Matruh, and its writing says that it stands on the land of the Libyans. Whether a laid road joined them isn’t known.",
+    made: "That builders of a guild laid these roads, how long it took them, and everybody whom you hear from about it.",
+    from: [
+      {
+        t: "Eastern-desert.com, the temple at Kanais",
+        u: "https://www.eastern-desert.com/kanais_temple_.html",
+      },
+      wiki("Way_of_Horus_(Ancient_Egypt)", "Way of Horus"),
+      wiki("Zawyet_Umm_El_Rakham", "Zawyet Umm El Rakham"),
+    ],
+  },
+  {
+    id: "sphinx-roads",
+    part: "gods",
+    t: "Roads lined with sphinxes",
+    opens: /with sphinxes along it|sphinxes of Ramses/i,
+    real: "The road from Karnak to the temple at Luxor is 2.7 kilometres long, and more than a thousand statues have been counted along it. Some are rams, and some are lions with a person’s head. It took about a thousand years, and it was only finished under Nectanebo I, who came long after this game. In front of Karnak stand rams with a small pharaoh between their front feet. Ramses the Great put his name on them, though they were probably made before him. Around the time when this game begins the high priest Pinedjem seems to have brought them over from Luxor, about a hundred of them, and he added his own name.",
+    guess:
+      "Every year a procession left the temple of Osiris at Abydos and went out through the desert to an old tomb that people believed was his. We don’t know that anybody ever put sphinxes beside that way.",
+    made: "The carvers’ jokes, the dog, and the names that the soldiers gave to the sphinxes.",
+    from: [
+      {
+        t: "Digital Karnak, the western processional way",
+        u: "https://digitalkarnak.ucsc.edu/western-processional-way",
+      },
+      wiki("Avenue_of_Sphinxes", "Avenue of Sphinxes"),
+      { t: "Brown University, Abydos", u: "https://sites.brown.edu/archaeology/?p=626" },
     ],
   },
 ];

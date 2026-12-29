@@ -12,6 +12,7 @@ import {
   WIDER,
   workSpot,
 } from "../map/geography.js";
+import { roadMayPass } from "../map/road-lines.js";
 import { sizeNear } from "../map/great-city.js";
 import { cityLots } from "../map/city-lots.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
@@ -113,6 +114,7 @@ export function plantPalmsAndReeds() {
           spot[2] < riverZ(-11 + GIZA_SHIFT) - fromRiver(7)
         ) &&
         x > 3 &&
+        !roadMayPass(x, spot[2]) &&
         !fayumGreen(x, spot[2])
       ) {
         tuftSpots[i % 3].push(spot);

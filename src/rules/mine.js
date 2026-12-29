@@ -7,14 +7,15 @@ import { peopleDie } from "./deaths.js";
 import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
 import { CREW_HUNDREDS, fitWorkers } from "./work.js";
+import { desertRoadBrings, desertRoadKills } from "../roads/roads.js";
 import { WORKPLACES } from "../text/places.js";
 
 const SAFE = WORKPLACES.mine.safe;
 
 // Gold a season: 1 for each of the first two hundred, then 2 for every hundred after. Going for broke pays. The price
-// is paid in people.
+// is paid in people. A road with wells brings more of it home (src/roads/).
 export function mineGold(hands) {
-  return hands + Math.max(0, hands - SAFE);
+  return Math.round((hands + Math.max(0, hands - SAFE)) * desertRoadBrings() * 100) / 100;
 }
 
 // Extra grain a season for this many hundreds: 1 each for the first two, then 2 for the third, 3 for the fourth...
@@ -25,7 +26,7 @@ export function mineGrain(hands) {
 // People who die in a season: 10 with three hundred there, 30 with four, 60 with five, 100 with six...
 export function mineDeaths(hands) {
   const over = Math.max(0, hands - SAFE);
-  return 5 * over * (over + 1);
+  return Math.round(5 * over * (over + 1) * desertRoadKills());
 }
 
 // What the player is told before they send anyone.
