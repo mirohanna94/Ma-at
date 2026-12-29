@@ -9,6 +9,7 @@ import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
+import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
 import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
 import { PACKED_BUILDERS } from "./packed-models.js";
@@ -43,6 +44,7 @@ const BUILDERS = {
   ...PAPYRUS_BUILDERS,
   ...LINEN_BUILDERS,
   ...PACKED_BUILDERS,
+  ...CARRIED_BUILDERS,
   ...BLOCK_BUILDERS,
   ...CARVING_BUILDERS,
   ...ACACIA_BUILDERS,
@@ -403,11 +405,15 @@ const BORROWED = [
 const pools = {};
 const place = new Object3D();
 
+// What people pick up looks the same in their hands.
+const isGoods = (name) => name in CARRIED_BUILDERS || name in PACKED_BUILDERS || name === "papyrusRolls";
+
 function makePool(name, room) {
   const borrowed = BORROWED.includes(name) ? landKinds[name] : null;
   const shape = borrowed ? borrowed.shape : (pools[name]?.shape ?? mergeGeometries(BUILDERS[name].parts()));
-  const look = borrowed ? borrowed.look : paintedMaterial;
+  const look = borrowed ? borrowed.look : isGoods(name) ? goodsMaterial : paintedMaterial;
   const mesh = new InstancedMesh(shape, look, room);
+  mesh.name = name;
   mesh.castShadow = borrowed ? borrowed.castShadow : !BUILDERS[name].flat;
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;

@@ -1,5 +1,4 @@
-// The last work of the weavers and the papyrus makers: cloth is laid out, folded and tied, sheets are rolled up and tied, and
-// somebody takes each bundle down to the boat as soon as it is ready.
+// The last work of the weavers: cloth is laid out, folded and tied, and somebody takes each bundle down to the boat as soon as it is ready.
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { riverZ } from "../map/geography.js";
@@ -168,69 +167,6 @@ export function foldCloth(place, number, beat, seconds, from, after) {
     } else {
       walks(place, BY_STACK, [after[0] - end, after[1]], (share - 0.62) / 0.38, number);
     }
-  }
-}
-
-// ---- Papyrus ----
-
-const THREE = [0.2, 2.7, 5.2]; // when each of the three rolls is begun
-const ROLL_TAKES = 2.3;
-const ROLLED = 0.066;
-const SHEET = [0.95, 0.24];
-
-// Sheets glued into one long strip are rolled up from one end, and three rolls are tied together.
-export function rollPapyrus(place, number, beat, seconds) {
-  const { bundle, into } = bundleAt(seconds);
-  put("goodsMat", place, MAT[0] - 0.06, MAT[1] - 0.14, 0, [1.42, 1, 0.72], 0.014);
-  const rolls = [MAT[0] - 0.36, MAT[1]];
-  const sits = [rolls[0], rolls[1] + 0.3];
-  if (bundle >= BUNDLES) {
-    work(place, ...sits, [0.4, -1], "sit", number, beat);
-    return;
-  }
-  let done = 0;
-  for (const start of THREE) {
-    const share = shareOf(into, start, start + ROLL_TAKES);
-    if (share >= 1) {
-      done++;
-    } else if (share > 0) {
-      const left = SHEET[0] * (1 - share);
-      const thick = 0.02 + (ROLLED - 0.02) * Math.sqrt(share);
-      const x = rolls[0] - 0.02 + SHEET[0] * share * 0.12;
-      put("looseSheet", place, x + left / 2, MAT[1], 0, [Math.max(0.01, left), 0.006, SHEET[1]], 0.034);
-      put("looseRoll", place, x, MAT[1], 0, [thick, thick, SHEET[1]], 0.034);
-    }
-  }
-  const tying = shareOf(into, TIED_FROM, TIED);
-  if (into < TIED) {
-    for (let i = 0; i < done; i++) {
-      const [along, up] = i < 2 ? [i * ROLLED, 0] : [ROLLED / 2, ROLLED * 0.86];
-      put("looseRoll", place, rolls[0] - 0.16 + along, MAT[1], 0, [ROLLED, ROLLED, SHEET[1]], 0.034 + up);
-    }
-    const middle = [rolls[0] - 0.16 + ROLLED / 2, MAT[1]];
-    if (tying > 0) {
-      put(
-        "cordAcross",
-        place,
-        middle[0],
-        middle[1],
-        0,
-        [0.14 * smooth(Math.min(1, tying * 2)), 0.13, 0.016],
-        0.03,
-      );
-    }
-    if (tying > 0) {
-      work(place, ...sits, [-0.3, -1], "tie", number, tying * 100);
-    } else {
-      work(place, ...sits, [0.15, -1], "mould", number, into * 7);
-    }
-    return;
-  }
-  const share = shareOf(into, TIED, BUNDLE_TAKES);
-  if (share < 0.55) {
-    walks(place, sits, BY_STACK, share / 0.55, number, { holding: "papyrusRolls", size: 1 });
-  } else {
-    walks(place, BY_STACK, sits, (share - 0.55) / 0.45, number);
   }
 }
 

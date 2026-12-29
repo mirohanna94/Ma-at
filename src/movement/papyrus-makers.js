@@ -7,8 +7,7 @@ import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { at, bankOf, bankWork, HALF_WIDTH, put, work } from "./bank-work.js";
-import { loadTheBoat, rollPapyrus } from "./packing.js";
-import { bundlesTied, BUNDLES } from "./packing-times.js";
+import { rollPapyrus, sheetAt } from "./papyrus-rolls.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
 import { fallen } from "./strokes.js";
@@ -18,7 +17,6 @@ const A_MONTH = 60; // seconds that they need for a month's work while the phara
 const SECONDS_A_CLUMP = A_MONTH / REEDS;
 const LONG_AGO = 2; // clumps
 const MOST_SHEETS = 24;
-const SHEETS_TO_ROLL = 17;
 // How far along the river from the city's gate they may settle, best first. Gold and weapons are worked at 3.6 and 5.5.
 const makers = bankWork("scrolls", [-5.6, -6.6, -7.6, -8.6, -3.9, 8.2, 9.2, 10.2]);
 
@@ -41,8 +39,6 @@ function reedBed(place, cut, grown, time) {
     }
   }
 }
-
-const sheetAt = (i) => [-1.05 + (i % 6) * 0.42, -0.7 + Math.floor(i / 6) * 0.36];
 
 function drawSheets(place, count, name) {
   for (let i = 0; i < count; i++) {
@@ -106,17 +102,8 @@ function dryInTheSun(place, number, time, done) {
 
 function rollAndLoad(place, number, time, done, seconds) {
   reedBed(place, 0, 0.8, time);
-  // The sheets nearest to the mat go last.
-  const left = Math.ceil((1 - Math.min(1, (bundlesTied(seconds) + 1) / BUNDLES)) * SHEETS_TO_ROLL);
-  drawSheets(place, left, () => "papyrusSheet");
-  const beat = time * 3 + number;
-  rollPapyrus(place, number, beat, seconds);
-  loadTheBoat(place, "papyrusRolls", number + 3, beat, seconds, time);
-  const [along, away] = sheetAt(Math.max(0, left - 1));
-  drawCarrier(at(place, along, away + 0.25), at(place, 0.55, 0.12), number + 1, time, "inHands", {
-    speed: 0.4,
-  });
-  work(place, 1.35, 0.62, [-0.7, -1], "write", number + 2, beat);
+  rollPapyrus(place, number, seconds, time);
+  work(place, 1.3, 0.5, [-0.9, 0.2], "write", number + 2, time * 3 + number);
 }
 
 const MONTHS_WORK = [cutReeds, layStrips, dryInTheSun, rollAndLoad];

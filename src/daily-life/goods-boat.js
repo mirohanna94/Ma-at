@@ -36,18 +36,18 @@ const SENT = 9;
 export const REACH = 0.27; // how far in front of somebody a thing is put down
 
 // What comes, by the month, and what goes back.
-const CARGOES = [
-  { thing: "bigJar", load: "carriedJar", size: 0.72 },
-  { thing: "basketOfGrain", load: "basket", size: 0.95 },
-  { thing: "basketOfFigs", load: "fruitBasket", size: 0.95 },
+export const CARGOES = [
+  { thing: "carriedJar", load: "carriedJar", size: 1 },
+  { thing: "grainBasket", load: "grainBasket", size: 1 },
+  { thing: "fruitBasket", load: "fruitBasket", size: 1 },
 ];
-const BREAD = { thing: "basketOfBread", load: "breadBasket", size: 0.9 };
+const BREAD = { thing: "breadBasket", load: "breadBasket", size: 1 };
 // Bundles are stacked: how many along the boat and across it, the distances between them, and how they are turned.
 const bundles = (thing, along, across, apart, turn = 0) => ({
   thing,
   load: thing,
-  size: 0.85,
-  stack: { along, across, apart, turn },
+  size: 1,
+  stack: { along, across, apart: apart.map((far) => far * 1.14), turn },
 });
 const POTS = bundles("potBasket", 3, 1, [0.25, 0.2, 0.17]);
 const CLOTH = bundles("linenBale", 3, 1, [0.18, 0.2, 0.125]);
@@ -58,6 +58,7 @@ const FROM_COPPER = {
   homes: bundles("bowlStack", 3, 2, [0.16, 0.16, 0.1]),
   tools: bundles("adzeBundle", 1, 3, [0.36, 0.08, 0.055]),
 };
+export const ALL_BUNDLES = [POTS, CLOTH, ROLLS, SPEARS, GOLD, ...Object.values(FROM_COPPER), BREAD];
 const TRADES = [
   ["looms", () => CLOTH],
   ["scrolls", () => ROLLS],

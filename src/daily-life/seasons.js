@@ -109,7 +109,7 @@ function harvestFeast(index, time, number, keptClear, month) {
   for (let i = 0; i < 2 + month * 2; i++) {
     const [dx, dz] = [(i % 2 ? 1 : -1) * (0.3 + Math.floor(i / 2) * 0.13), -0.52 + (i % 3) * 0.05];
     putThing(
-      i % 3 === 1 ? "sheaf" : "basketOfGrain",
+      i % 3 === 1 ? "sheaf" : "grainBasket",
       place.x + dx,
       y,
       place.z + dz,

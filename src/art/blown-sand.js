@@ -20,7 +20,7 @@ import { riverZ } from "../map/geography.js";
 import { fieldEdge } from "../map/river-shape.js";
 import { groundHeight, lushness } from "./ground.js";
 import { stage, world } from "./stage.js";
-import { WIND, wind } from "./wind.js";
+import { squallNear, WIND, wind } from "./wind.js";
 
 const STEP = 0.5; // how far apart the corners of a sheet are
 const CORNERS = 49;
@@ -97,7 +97,8 @@ const PAINT = `
     float there = vDry * edge * windShows;
     if (there < 0.004) discard;
     float along = dot(vAt, downwind.xz), across = dot(vAt, vec2(-downwind.z, downwind.x));
-    float gust = gustAt(vAt);
+    float gust = squallAt(vAt);
+    if (gust < 0.01) discard;
     // The sand snakes from side to side as it goes, and what is higher up goes faster.
     across += 0.16 * sin(along * 1.1 - windTime * 1.7 + vLevel * 2.0) + 0.07 * sin(along * 2.9 - windTime * 3.1);
     float run = windTime * (2.3 + vLevel * 0.5);
@@ -107,7 +108,7 @@ const PAINT = `
     float grains = texture2D(clouds, vec2((along - run * 1.3) * 0.75, across * 3.1) + own).r;
     float thick = smoothstep(0.48, 0.72, ropes * 0.5 + threads * 0.5 + gust * 0.1);
     thick *= 0.45 + 0.9 * smoothstep(0.42, 0.72, grains);
-    thick *= (0.22 + 0.78 * smoothstep(0.1, 0.7, gust)) * (1.0 - 0.28 * vLevel);
+    thick *= smoothstep(0.0, 0.8, gust) * (1.0 - 0.28 * vLevel);
     float clear = 1.0 - smoothstep(haze.x, haze.y, vFar);
     // The lowest sheet is the shade under the streaks, which shows them on sand of their own colour.
     vec3 colour = vLevel < 0.5 ? shaded : sunlit;
@@ -186,7 +187,7 @@ function layOver(x, z) {
 
 // `x` and `z` are the middle of the view on the map.
 export function blowSand(x, z) {
-  sheet.visible = wind.windShows.value > 0;
+  sheet.visible = wind.windShows.value > 0 && squallNear(x, z, REACH);
   if (!sheet.visible) {
     return;
   }

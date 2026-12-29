@@ -68,6 +68,16 @@ export const PACKED_BUILDERS = {
       placeShape(cylinder(0.3, 0.3, 1.01, "#d8c68c", 0, -0.505, 0, 10), 0, 0.5, 0, Math.PI / 2),
     ],
   },
+  // Three sheets of papyrus rolled up together, with two cords round them.
+  tiedRoll: {
+    parts: () => [
+      placeShape(cylinder(0.0425, 0.0425, 0.24, "#efe2b4", 0, -0.12, 0, 10), 0, 0.0425, 0, Math.PI / 2),
+      placeShape(cylinder(0.0255, 0.0255, 0.2424, "#d8c68c", 0, -0.1212, 0, 10), 0, 0.0425, 0, Math.PI / 2),
+      ...[-0.055, 0.055].map((z) =>
+        placeShape(cylinder(0.045, 0.045, 0.014, CORD, 0, -0.007, 0, 10), 0, 0.0425, z, Math.PI / 2),
+      ),
+    ],
+  },
   spearBundle: { parts: () => [...three(spear), ...cordsAlong(0.062, 0.05, [-0.13, 0.08])] },
   adzeBundle: { parts: () => [...three(adze), ...cordsAlong(0.07, 0.056, [-0.09, 0.05])] },
   oneSpear: { parts: spear },

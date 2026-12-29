@@ -16,10 +16,10 @@ const INDOORS = 2.5;
 const KEEP_RIGHT = 0.14;
 const STORED = 6; // pieces that lie at the market at the same time
 const SOLD_IN = 2.5; // seconds
-const FROM_VILLAGES = [
-  { thing: "basketOfGrain", load: "basket", size: 0.92 },
-  { thing: "basketOfFigs", load: "fruitBasket", size: 0.92 },
-  { thing: "basketOfBread", load: "breadBasket", size: 0.92 },
+export const FROM_VILLAGES = [
+  { thing: "grainBasket", load: "grainBasket", size: 1 },
+  { thing: "fruitBasket", load: "fruitBasket", size: 1 },
+  { thing: "breadBasket", load: "breadBasket", size: 1 },
 ];
 
 const crews = new Map(); // city → what its porters are doing

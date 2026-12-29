@@ -11,6 +11,7 @@ import {
   Vector2,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
 import { PACKED_BUILDERS } from "./packed-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { box, cylinder, material, paint, placeShape } from "./shapes.js";
@@ -22,7 +23,6 @@ const LINEN_SHADE = "#dccfb2";
 const HAIR = "#17110f";
 const WOOD = "#7a4a26";
 const COPPER = "#b06a3a";
-const REED = "#b98a4e";
 const REED_DARK = "#7d5630";
 const STONE = "#e2cda3";
 
@@ -51,24 +51,6 @@ function roundedShield(width, height, depth, colour, z) {
       height / 2 - width / 2,
       z,
     ),
-  ]);
-}
-
-function basketShape(filling) {
-  return mergeGeometries([
-    turned(
-      [
-        [0, 0],
-        [0.05, 0],
-        [0.075, 0.05],
-        [0.08, 0.09],
-        [0.07, 0.09],
-      ],
-      REED,
-      10,
-    ),
-    placeShape(paint(new TorusGeometry(0.078, 0.007, 4, 12), REED_DARK), 0, 0.088, 0, Math.PI / 2),
-    ball(0.072, 0.035, 0.072, filling, 0, 0.085, 0),
   ]);
 }
 
@@ -160,17 +142,14 @@ const toolShapes = {
     placeShape(cylinder(0.032, 0.032, 0.02, "#7a4526", 0, -0.01, 0, 7), -0.05, -0.07, 0.006, Math.PI / 2),
     placeShape(cylinder(0.028, 0.028, 0.02, "#7a4526", 0, -0.01, 0, 7), 0.05, -0.12, 0.006, Math.PI / 2),
   ]),
-  basket: basketShape("#8a5a34"),
-  fruitBasket: basketShape("#4b2a4a"),
-  breadBasket: basketShape("#d9a65c"),
-  carriedJar: mergeGeometries([
-    cylinder(0.07, 0.025, 0.17, "#c77a55", 0, 0, 0, 9),
-    cylinder(0.03, 0.07, 0.05, "#c77a55", 0, 0.17, 0, 9),
-    ball(0.036, 0.026, 0.036, "#8a7358", 0, 0.225, 0, 7, 5),
-  ]),
+  // Baskets and jars, the same as on the ground.
+  ...Object.fromEntries(
+    Object.entries(CARRIED_BUILDERS).map(([name, { parts }]) => [name, mergeGeometries(parts())]),
+  ),
   // Finished goods on their way to a boat, the same as in the yards and on board.
   linenBale: packed("linenBale"),
   papyrusRolls: packed("papyrusRolls"),
+  tiedRoll: packed("tiedRoll"),
   bowlStack: packed("bowlStack"),
   goldBag: packed("goldBag"),
   potBasket: packed("potBasket"),
@@ -279,9 +258,12 @@ export function buildPeople() {
   farPeople = farMesh(farPersonShape());
   farWomen = farMesh(farWomanShape());
   for (const name in toolShapes) {
-    const look = FACETED_TOOLS.includes(name) ? facetedMaterial : smoothMaterial;
+    const isGoods = name in CARRIED_BUILDERS || name in PACKED_BUILDERS || name in PAPYRUS_BUILDERS;
+    const look = isGoods ? goodsMaterial : FACETED_TOOLS.includes(name) ? facetedMaterial : smoothMaterial;
     const copies = new InstancedMesh(toolShapes[name], look, MOST_TOOLS);
+    copies.name = name;
     copies.castShadow = true;
+    copies.receiveShadow = isGoods; // as it does on the ground
     copies.frustumCulled = false;
     copies.count = 0;
     world.add(copies);

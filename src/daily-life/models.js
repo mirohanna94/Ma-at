@@ -136,9 +136,6 @@ export const DAILY_LIFE_MODELS = {
   },
   stoneWeight: { parts: () => [dome(0.032, 0.05, STONE, 0, 0, 0, 8)] },
   copperBit: { parts: () => [box(0.045, 0.02, 0.028, COPPER)], flat: true },
-  basketOfGrain: { parts: () => basket(0, 0, 1, "#e2b95c") },
-  basketOfFigs: { parts: () => basket(0, 0, 1, "#7a3b57") },
-  basketOfBread: { parts: () => basket(0, 0, 1, BREAD) },
   // For those who eat together: the mat, one loaf, and the jar that they all drink from.
   mealMat: { parts: () => mat(0.42, 0.32, RED) },
   oneLoaf: { parts: () => [dome(0.036, 0.04, BREAD, 0, 0, 0, 8)] },

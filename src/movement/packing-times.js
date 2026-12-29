@@ -3,11 +3,11 @@
 import { clamp } from "../lib/maths.js";
 import { PIECE_TAKES, PIECES_A_SEASON, SMITHY } from "./trade-times.js";
 
-// ---- Cloth and papyrus: one bundle after another, in the last month of a season ----
+// ---- Cloth: one bundle after another, in the last month of a season ----
 
 export const BUNDLES = 6;
 export const BUNDLE_TAKES = 11.5;
-// Within the time of one bundle: brought to the mat, laid down flat, folded or rolled, tied, and put with the others.
+// Within the time of one bundle: brought to the mat, laid down flat, folded, tied, and put with the others.
 export const LAID = 3.2;
 export const FOLDS = [4.2, 5.4, 6.6]; // when each fold begins
 export const FOLD_TAKES = 1;
@@ -25,6 +25,24 @@ export const ON_BOARD = 6.2;
 export const bundlesTaken = (seconds) =>
   seconds < BUNDLE_TAKES ? 0 : clamp(Math.floor((seconds - 0.4) / BUNDLE_TAKES), 0, BUNDLES);
 export const bundlesOnBoard = (seconds) => clamp(Math.floor((seconds - ON_BOARD) / BUNDLE_TAKES), 0, BUNDLES);
+
+// ---- Papyrus: one thick roll after another, each from three sheets ----
+
+export const PAPYRUS = {
+  ROLLS: 6,
+  ROLL_TAKES: 11.5,
+  // Within the time of one roll: three sheets are taken from the pile, laid end to end, rolled up and tied, and the roll goes
+  // from hand to hand.
+  TAKES: [0.1, 0.9, 1.7],
+  TAKING: 0.7,
+  ROLL_FROM: 2.5,
+  ROLLED: 5.2,
+  TIED_FROM: 5.5,
+  TIED: 7.4,
+  LIFTED: 8.6,
+  HANDED_FROM: 9.1,
+  HANDED: 9.6,
+};
 
 // ---- Metal: each finished piece is rubbed bright and tied to the ones before it ----
 

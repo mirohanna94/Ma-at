@@ -27,7 +27,7 @@ const JOBS = (
   "hoe maul chop chisel dress sickle pick guard grind sit sitFolded refuse speak throwMud wash mould winnow shaduf " +
   "cast write talk watch wave draw plead protest drill offerPlate offerMirror " +
   "pray prayWithGift adore bless wail dustOnHead bowedDown weep headDown " +
-  "eat drink pourBeer laugh laughSitting haggle haggleSitting handOver weighOut flute clap dance wrestle punt " +
+  "eat drink pourBeer laugh laughSitting haggle haggleSitting takeSheet rollUp stoop handOver weighOut flute clap dance wrestle punt " +
   "clappers count " +
   "haggleWithBread haggleWithFish haggleWithCloth haggleWithGreens waitForBuyers fanFlies foldedArms circle lying " +
   "embrace onGuard treadWater poleUp laughOnPole"

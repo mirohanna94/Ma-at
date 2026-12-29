@@ -108,7 +108,7 @@ test("porters take nothing that isn't there yet, and lose nothing on the way", (
     [2, 4],
   ]);
   const store = { x: 2, z: 4, first: -0.5 };
-  const kind = { thing: "basketOfFigs", load: "fruitBasket", size: 1 };
+  const kind = { thing: "fruitBasket", load: "fruitBasket", size: 1 };
   let crew;
   let put = 0;
   for (let time = 0; time < 400; time += 0.1) {

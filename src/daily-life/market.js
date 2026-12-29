@@ -26,11 +26,11 @@ const PAYS = 0.735;
 const TO_THE_BASKET = 0.38; // which way it stands from the buyer
 
 const PITCHES = [
-  { goods: "weigh", col: 0, row: 0, buys: undefined },
+  { goods: "weigh", col: 0, row: 0, buys: "goldBag" },
   { goods: "bread", col: 1, row: 1, buys: "breadBasket", thing: "breadOnMat", shows: "haggleWithBread" },
   { goods: "beer", col: 1, row: 0, buys: "carriedJar", thing: "jarsInStand" },
-  { goods: "fish", col: 0, row: 1, buys: "basket", thing: "fishOnMat", shows: "haggleWithFish" },
-  { goods: "cloth", col: 2, row: 0, buys: "basket", thing: "clothOnMat", shows: "haggleWithCloth" },
+  { goods: "fish", col: 0, row: 1, buys: "fishBasket", thing: "fishOnMat", shows: "haggleWithFish" },
+  { goods: "cloth", col: 2, row: 0, buys: "clothBasket", thing: "clothOnMat", shows: "haggleWithCloth" },
   { goods: "greens", col: 2, row: 1, buys: "fruitBasket", thing: "greensOnMat", shows: "haggleWithGreens" },
 ];
 const WIDE = { halfWide: 1.95, halfDeep: 0.82, cols: 3 };
@@ -178,7 +178,7 @@ function pitchAt(place, pitch, way, number, time) {
       still: busy,
       eases: true,
     });
-    putThing("basketOfFigs", sellerX - 0.02, ground(sellerX, z + 0.24), z + 0.24, 0, 0.7);
+    putThing("fruitBasket", sellerX - 0.02, ground(sellerX, z + 0.24), z + 0.24, 0, 0.7);
   } else {
     putThing(pitch.thing, x, y, z, 0);
     if (pitch.goods === "beer") {
@@ -199,7 +199,7 @@ function pitchAt(place, pitch, way, number, time) {
   const buyer = number + 1;
   const look = townLook(buyer);
   if (now.doing === "going" || now.doing === "leaving") {
-    const load = now.doing === "going" ? "basket" : pitch.buys;
+    const load = now.doing === "going" ? "grainBasket" : pitch.buys;
     drawWalking(now.x, now.z, now.turn, now.walked, buyer, { look, load, group: buyer });
     return;
   }
@@ -207,8 +207,7 @@ function pitchAt(place, pitch, way, number, time) {
     return; // indoors
   }
   // The grain that pays for it: put down beside the buyer, handed over, and then it stands beside the seller.
-  const pays = (px, pz, size) =>
-    size > 0.02 && putThing("basketOfGrain", px, ground(px, pz), pz, 0, size * 0.85);
+  const pays = (px, pz, size) => size > 0.02 && putThing("grainBasket", px, ground(px, pz), pz, 0, size);
   const beside = [now.x + Math.sin(TO_THE_BASKET) * REACH, now.z + Math.cos(TO_THE_BASKET) * REACH];
   const lifted = PAYS + LIFTS * PICKED_UP_AT;
   if (share > LIFTS * PUT_DOWN_AT && share < lifted) {
@@ -216,6 +215,12 @@ function pitchAt(place, pitch, way, number, time) {
   } else if (share > PAYS + LIFTS) {
     const sold = clamp((share - 0.95) / 0.05, 0, 1);
     pays(sellerX + 0.05, z + 0.27, Math.min(clamp((share - PAYS - LIFTS) / 0.02, 0, 1), 1 - sold));
+  }
+  // What was bought stands ready until the buyer has it in hand.
+  const ready = clamp((share - PAYS - LIFTS) / 0.02, 0, 1);
+  if (ready > 0.02 && share < 1 - LIFTS + LIFTS * PICKED_UP_AT) {
+    const [px, pz] = [now.x + Math.sin(now.turn) * REACH, now.z + Math.cos(now.turn) * REACH];
+    putThing(pitch.buys, px, ground(px, pz), pz, now.turn, ready);
   }
   const lifts = (what, load, from, turn) =>
     drawAtWork(
@@ -231,15 +236,15 @@ function pitchAt(place, pitch, way, number, time) {
       },
     );
   if (share < LIFTS) {
-    lifts("putDown", "basket", 0, TO_THE_BASKET);
+    lifts("putDown", "grainBasket", 0, TO_THE_BASKET);
     return;
   }
   if (share > PAYS && share < PAYS + LIFTS) {
-    lifts("pickUp", "basket", PAYS, TO_THE_BASKET);
+    lifts("pickUp", "grainBasket", PAYS, TO_THE_BASKET);
     return;
   }
   if (share > 1 - LIFTS) {
-    lifts("pickUp", pitch.buys ?? "basket", 1 - LIFTS, now.turn);
+    lifts("pickUp", pitch.buys, 1 - LIFTS, now.turn);
     return;
   }
   let job = "haggle";

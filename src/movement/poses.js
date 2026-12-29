@@ -143,11 +143,15 @@ const onShoulder = [
   "carriedStone",
   "sheaf",
   "basket",
+  "grainBasket",
   "fruitBasket",
   "breadBasket",
+  "fishBasket",
+  "clothBasket",
   "carriedJar",
   "linenBale",
   "papyrusRolls",
+  "tiedRoll",
   "bowlStack",
   "goldBag",
   "potBasket",
@@ -950,6 +954,39 @@ const jobs = {
     const high = 0.17 - round * 0.09 + pulls * 0.11;
     handA.set(-apart, high, 0.25 - pulls * 0.05);
     handB.set(apart, high, 0.25 - pulls * 0.05);
+  },
+  // The three below go once through while `time` goes from 0 to 100.
+  // Reaches over to a pile in front, and draws one thing from it towards the knees.
+  takeSheet(time) {
+    const share = clamp(time / 100, 0, 1);
+    const out = Math.sin(smooth(share / 0.85) * Math.PI);
+    kneel();
+    pose.bend = lerp(0.62, 0.95, out);
+    pose.nod = -0.15;
+    const [y, z] = [0.1 + Math.sin(share * Math.PI * 2) * 0.012, lerp(0.24, 0.42, out)];
+    handA.set(-0.1, y, z);
+    handB.set(0.1, y, z);
+  },
+  // Rolls a long strip up along the ground, hand over hand, from one side to the middle. Below 0 it is the other side.
+  rollUp(time) {
+    const share = clamp(Math.abs(time) / 100, 0, 1);
+    const from = Math.sign(time) * lerp(0.36, 0, smooth(share));
+    const over = share * Math.PI * 12;
+    kneel();
+    pose.bend = 0.72;
+    pose.nod = -0.15;
+    pose.twist = from * 0.9;
+    handA.set(from - 0.045 + Math.cos(over) * 0.022, 0.12 + Math.max(0, Math.sin(over)) * 0.035, 0.27);
+    handB.set(from + 0.045 - Math.cos(over) * 0.022, 0.12 + Math.max(0, -Math.sin(over)) * 0.035, 0.24);
+  },
+  // Bends down to the ground in front with both hands, and stands up again.
+  stoop(time) {
+    const low = Math.sin(smooth(clamp(time / 100, 0, 1)) * Math.PI);
+    brace(0.05 * low);
+    pose.hip.y = STANDING_HIP - low * 0.14;
+    pose.bend = 0.06 + low * 0.86;
+    handA.set(-0.085, lerp(0.44, 0.09, low), lerp(0.19, 0.28, low));
+    handB.set(0.085, lerp(0.44, 0.09, low), lerp(0.19, 0.28, low));
   },
   // Holds something out with both hands to whoever stands opposite.
   handOver(time) {

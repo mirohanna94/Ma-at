@@ -204,11 +204,15 @@ function poseLeg(pose, side, body, fromRecording) {
 // Things that a hand closes around, and which way they lie if that isn't the way they point.
 const NOT_GRIPPED = [
   "basket",
+  "grainBasket",
   "fruitBasket",
   "breadBasket",
+  "fishBasket",
+  "clothBasket",
   "carriedJar",
   "linenBale",
   "papyrusRolls",
+  "tiedRoll",
   "bowlStack",
   "goldBag",
   "potBasket",
