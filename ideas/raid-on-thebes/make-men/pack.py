@@ -1,6 +1,6 @@
 """Dresses the bodies, makes simpler copies for men further away, and packs it all into men.bin and men.json.
 
-python3 pack.py <folder with body.npz> <out folder>
+python3 pack.py <folder with the soldiers' body.npz> <out folder> <folder with the body.npz of ordinary people>
 """
 import json, sys
 from pathlib import Path
@@ -315,7 +315,13 @@ def put(a):
     return at
 
 
+people = dict(np.load(Path(sys.argv[3]) / "body.npz"))
 for name, make in {"egyptian": egyptian, "cropped": cropped, "officer": officer, "libyan": libyan, "townsman": townsman}.items():
+    if name == "townsman":  # another body on the same bones: every part is moved to where the soldiers have theirs
+        shift = J - people["joints"]
+        for part in ("body", "eyes", "skirt", "hair", "tights"):
+            people[part + "_p"] = people[part + "_p"] + people[part + "_w"] / np.maximum(people[part + "_w"].sum(1, keepdims=True), 1e-9) @ shift
+        b.update(people)
     whole, levels = make(), []
     for target in (15000, 4200, 1100, 330):
         p, n, u, w, c, f = simpler(whole, target)

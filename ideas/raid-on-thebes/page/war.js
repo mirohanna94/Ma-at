@@ -36,8 +36,9 @@ export function raid(set, seed, tell, F, plan_ = null) {
   for (let rank = 0; n < ours; rank++) for (let k = 0; k < width + 6 && n < ours; k++) {
     let z, x; if (k < width) { z = (k - (width - 1) / 2) * 1.42 + r.between(-0.15, 0.15); x = LINE + rank * 1.55 + r.between(-0.2, 0.2); } else { const s = k % 2 ? 1 : -1; z = s * (F.road.rams + 4.1 + Math.floor((k - width) / 2) * 1.45); x = LINE + 1 + rank * 1.55 + r.between(-0.3, 0.3); }
     if (set.wall && rank === 0) x -= 1.5; const spear = rank < 2 ? r() < 0.8 : r() < 0.45;
+    if (none) { x += r.between(-0.7, 0.7); z += r.between(-0.5, 0.5); }
     if (ways) [x, z] = ways.clearOf(x, z);
-    const m = none ? b.add(OURS, x, z, WEST, { task: "hold", post: [x, z, WEST], kind: "townsman", weapon: r.pick(["axe", "club", "club", "spear", "torch"]), skill: r.between(0.45, 0.8) }) : b.add(OURS, x, z, WEST, { task: "hold", post: [x, z, WEST], weapon: spear ? "spear" : r.pick(["khopesh", "axe"]) }); if (none) { m.shield = null; m.cloth.setStyle(r.pick(["#e4d6b8", "#f1e9d6", "#cdb27c", "#b5553a", "#3f7391", "#d8c39a"])); } m.rank = rank; line.push(m); n++;
+    const m = none ? b.add(OURS, x, z, WEST, { task: "hold", post: [x, z, WEST], kind: "townsman", weapon: r.pick(["axe", "club", "club", "spear", "torch"]), skill: r.between(0.45, 0.8) }) : b.add(OURS, x, z, WEST, { task: "hold", post: [x, z, WEST], weapon: spear ? "spear" : r.pick(["khopesh", "axe"]) }); if (none) { m.shield = null; m.cloth.setStyle(r.pick(["#e4d6b8", "#f1e9d6", "#cdb27c", "#b5553a", "#3f7391", "#d8c39a"])); } m.rank = rank; line.push(m); n++; if (none) { m.post[2] = WEST + r.between(-0.5, 0.5); m.leanTo = m.lean = r.between(0, 0.14); m.slack = true; }
   }
   const bows = many ? 40 : none ? 6 : 20;
   for (let k = 0; k < bows; k++) {
@@ -108,6 +109,8 @@ export function raid(set, seed, tell, F, plan_ = null) {
     if (w.asked === 0 && w.front > LINE - 50) ask(set.wall ? "“They’re off the boats and coming up the road, more than I can count. We have the wall.”" : "“They’re off the boats and coming up the road, more than I can count. There’s no wall to stop them.”", proud ? ["hold", "charge"] : ["hold", "charge", "shut"]);
     if (w.restless && b.now > w.restless) for (const m of line) if (m.task === "hold" && !m.fight && m.rank < 3 && w.front > LINE - 40 && r() < dt * 0.22) { m.task = "charge"; m.goal = [LINE - 14 - m.seed * 8, m.z * 0.9, 4.4]; m.goal.done = () => (m.task = "seek"); w.broke = (w.broke || 0) + 1; }
     if (w.sobers && b.now > w.sobers) { b.power[OURS] /= 1.45; spirit("now"); w.sobers = 0; }
+    // a trained line brings its shields and spears down together, one rank after the other, when the enemy is near
+    if (w.front > LINE - 46 && !none) for (const m of line) if (m.task === "hold" && !m.fight && !(m.speed > 1.9)) { m.ordered ??= b.now + m.rank * 0.16; if (b.now > m.ordered) m.alert = b.now + 0.4; }
     // the line lets go of its places once it has met them
     if (w.contact && b.now > w.contact + 2.5) for (const m of line) if (m.task === "hold" && !m.fight && r() < dt * (0.12 + 0.3 / (1 + (m.rank || 0)))) m.task = "seek";
 

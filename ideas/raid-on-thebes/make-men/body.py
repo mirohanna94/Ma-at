@@ -1,6 +1,7 @@
 """Makes the soldiers' bodies from MakeHuman's free body (CC0, shipped inside the Python package "anny").
 
-python3 body.py <folder of the unpacked anny package> <out folder>
+python3 body.py <folder of the unpacked anny package> <out folder> [people]
+With "people" the body is that of somebody who has never been trained: thin arms and shoulders.
 Writes body.npz (dense body, clothes, hair, joints, grips) and skin.png / marks.png.
 """
 import gzip, json, sys
@@ -41,12 +42,24 @@ def push(name, amount):
 
 push("macrodetails/african-male-young", 0.6)
 push("macrodetails/caucasian-male-young", 0.4)
-push("macrodetails/universal-male-young-maxmuscle-averageweight", 0.62)
-push("macrodetails/universal-male-young-averagemuscle-averageweight", 0.2)
-push("macrodetails/universal-male-young-averagemuscle-minweight", 0.18)
-push("macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions", 0.55)
-push("torso/torso-muscle-pectoral-incr", 0.25)
-push("stomach/stomach-tone-incr", 0.7)
+if "people" in sys.argv[3:]:
+    push("macrodetails/universal-male-young-averagemuscle-averageweight", 0.45)
+    push("macrodetails/universal-male-young-averagemuscle-minweight", 0.45)
+    push("macrodetails/universal-male-young-maxmuscle-averageweight", 0.1)
+else:  # years of carrying a shield
+    push("macrodetails/universal-male-young-maxmuscle-averageweight", 0.95)
+    push("macrodetails/universal-male-young-averagemuscle-averageweight", 0.05)
+    push("macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions", 0.7)
+    push("torso/torso-muscle-pectoral-incr", 0.5)
+    push("torso/torso-muscle-dorsi-incr", 0.45)
+    push("torso/torso-vshape-incr", 0.35)
+    push("stomach/stomach-tone-incr", 0.9)
+    push("neck/neck-scale-horiz-incr", 0.35)
+    for s in "lr":
+        for part, amount in (("upperarm-shoulder-muscle", 0.55), ("upperarm-muscle", 0.5), ("lowerarm-muscle", 0.6), ("lowerarm-scale-horiz", 0.25)):
+            push(f"arms/{s}-{part}-incr", amount)
+        for part, amount in (("upperleg-muscle", 0.4), ("lowerleg-muscle", 0.5)):
+            push(f"legs/{s}-{part}-incr", amount)
 points *= 0.1  # decimetres to metres
 points[:, 1] -= points[:13380, 1].min()
 

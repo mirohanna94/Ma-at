@@ -73,8 +73,8 @@ export function toward(fx, fy, fz, tx, ty, tz, most = 9, share = 1) {
   const h = Math.sin(angle / 2) / s;
   return [Math.cos(angle / 2), x * h, y * h, z * h];
 }
-/** Bends an arm or a leg so that its end gets to a place. The bend stays on the side where the recording has it. */
-export function reach(pose, at, upper, lower, end, x, y, z, amount = 1) {
+/** Bends an arm or a leg so that its end gets to a place. The bend stays on the side where the recording has it, or goes towards `pole`. */
+export function reach(pose, at, upper, lower, end, x, y, z, amount = 1, pole = null) {
   const A = upper * 3, B = lower * 3, C = end * 3;
   x = at[C] + (x - at[C]) * amount; y = at[C + 1] + (y - at[C + 1]) * amount; z = at[C + 2] + (z - at[C + 2]) * amount;
   const la = Math.hypot(at[B] - at[A], at[B + 1] - at[A + 1], at[B + 2] - at[A + 2]), lb = Math.hypot(at[C] - at[B], at[C + 1] - at[B + 1], at[C + 2] - at[B + 2]);
@@ -83,6 +83,7 @@ export function reach(pose, at, upper, lower, end, x, y, z, amount = 1) {
   dx /= d; dy /= d; dz /= d; d = Math.max(far, Math.abs(la - lb) * 1.02);
   // where the elbow or knee is now, seen from the line between the ends
   let ex = at[B] - at[A], ey = at[B + 1] - at[A + 1], ez = at[B + 2] - at[A + 2];
+  if (pole) { const n = Math.hypot(ex, ey, ez) || 1; ex = (ex / n) * (1 - amount) + pole[0] * amount; ey = (ey / n) * (1 - amount) + pole[1] * amount; ez = (ez / n) * (1 - amount) + pole[2] * amount; }
   const along = ex * dx + ey * dy + ez * dz; ex -= along * dx; ey -= along * dy; ez -= along * dz;
   const el = Math.hypot(ex, ey, ez) || 1, u = (la * la + d * d - lb * lb) / (2 * d), v = Math.sqrt(Math.max(0, la * la - u * u));
   const bx = at[A] + dx * u + (ex / el) * v, by = at[A + 1] + dy * u + (ey / el) * v, bz = at[A + 2] + dz * u + (ez / el) * v;

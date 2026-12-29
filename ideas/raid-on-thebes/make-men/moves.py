@@ -98,6 +98,12 @@ def read(clip):
     q = w["body_quaternions"][:].T.reshape(-1, 31, 4)
     p = w["body_positions"][:].T.reshape(-1, 31, 3)
     r = np.einsum("ij,tbjk,bkl->tbil", UP, matrix(q[:, index]), back)
+    # The recorded knees never come straight, not even when somebody stands at rest, so this takes out what is always there.
+    for name, angle in (("thigh", 6), ("shin", -18)):
+        a = np.radians(angle)
+        less = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+        for s in "lr":
+            r[:, BONES.index(name + s)] = r[:, BONES.index(name + s)] @ less
     root = p[:, 0] @ UP.T * SCALE
     # the hips of our body sit lower than theirs, where the thighs begin
     off = r[:, 0] @ (0.5 * (at("lfemur") + at("rfemur")) * 1.0)

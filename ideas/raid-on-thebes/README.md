@@ -13,7 +13,12 @@ gateway, the run for the granary, the choices and the cutting camera were liked.
 more kinds of clashes between fighters, more decisions, holding or rushing that turns out differently "depending on the nature
 of your army", and a city without an army that defends itself.
 
-**Second draft (same day), not yet judged:** all of those are in.
+**Verdict on the second draft (spoken, 2026-12-29):** the people "aren't even running; they're just like kind of floating with
+stiff legs", the way they hold their shields is "super janky", and they have "super flimsy arms". Trained soldiers have to look
+like what was spent on them. Ordinary people may look poorer.
+
+**Third draft (same day), not yet judged:** they run again, soldiers have a strong body and the people of the city a thin one,
+shields are held close, and a guard stands and lowers its spears together, rank after rank.
 
 ## What happens
 
@@ -46,6 +51,7 @@ of your army", and a city without an army that defends itself.
 - The page also needs the showcase's own files beside it (three.js, lib.js, land.js, city.js, temple.js, quarters.js, thebes.js,
   life.js, homes.js, guild-words.js, statues.json and tex/), as they were at commit 98500d5.
 - `make-men/` makes the bodies and the moves again: `body.py`, `pack.py`, `moves.py`. The first lines of each say how.
+- `shoot-steps.cjs` follows one man and lays the pictures side by side, and `measure-running.mjs` measures how well they run.
 - `shoot-raid.cjs` plays a raid and takes pictures of it, `shoot-screens.cjs` takes the screen with its words on a computer and
   a phone, and `shoot-studio.cjs` looks at one man or one fight.
 
@@ -63,18 +69,28 @@ of your army", and a city without an army that defends itself.
 - With archers who hit too often, the battle is over before anybody meets. They now hit about one man in five arrows.
 - Men ran against walls because they went straight for their goal, the list of walls was missing half the city, and their legs
   moved with what they wanted instead of with how far they got. All three had to change.
-- Dead men of ours, on average over three or four raids each, always saving the grain (W: raids won):
+- The floating in the second draft was a comment put in the middle of a line of code, which switched off the line that tells a man
+  how fast he goes. Every man slid along while standing. Still pictures didn't show it. Look at movement as a row of pictures
+  0.05 seconds apart, and measure it: how much of the time a moving man is not running (now 1%), and how far the foot that stands
+  slides (4.4 m/s in the second draft, 1.4 in the first, 0.4 now that the foot is held where it was put).
+- An arm looks weak when its hand is told where to be in the world. The shield hand is now told where to be before his own chest,
+  with the elbow down, so the shield moves with the man.
+- The recorded knees never come straight. Turning the shins 18 degrees forward and the thighs 6 back takes the crouch away.
+- Dead men of ours, on average over five raids each, always saving the grain (W: raids won):
 
-  | Guard                     | Hold      | Run at them |
-  | ------------------------- | --------- | ----------- |
-  | Strong, no character      | 117, W3/4 | 150, W0/4   |
-  | Strong, vicious           | 137, W1/3 | 93, W3/3    |
-  | Strong, brothers          | 52, W3/3  | 158, W0/3   |
-  | Strong, paid              | 93, W4/4  | 151, W0/3   |
-  | Small, brothers, smiths   | 55, W2/3  | 74, W0/3    |
-  | Small, no character, smiths | 74, W0/4 | 74, W0/4   |
+  | Guard                       | Hold      | Run at them |
+  | --------------------------- | --------- | ----------- |
+  | Strong, no character        | 78, W5/5  | 140, W1/5   |
+  | Strong, vicious             | 110, W5/5 | 56, W5/5    |
+  | Strong, brothers            | 37, W5/5  | 155, W0/5   |
+  | Strong, paid                | 65, W5/5  | 137, W2/5   |
+  | Strong, paid late           | 91, W5/5  |             |
+  | Small, brothers, smiths     | 44, W4/5  | 75, W0/5    |
+  | Small, no character, smiths | 66, W2/5  | 74, W0/5    |
+  | None, the people alone      | 101, W0/5 |             |
 
-  Without weapon makers in the first four rows. Small guards of plain soldiers need a wall as well. The people alone lost all six.
+  Without weapon makers in the first five rows. The second draft's numbers were wrong, because nobody ran.
+
 ## Guessed
 
 Every number, all the words, how a general's character changes his choices (a proud one never offers to shut the gate, a greedy
