@@ -10,11 +10,8 @@ export const PALACE = {
   },
   hers: {
     name: "Her rooms",
-    again: "The lamp is out, and she’s asleep. You’ve sat with her once already this season.",
-    late: "The lamp is out, and she’s asleep. The season is nearly over, and there’s no time left in it for the two of you.",
-    hisAgain: "The lamp is out, and he’s asleep. You’ve sat with him once already this season.",
-    hisLate:
-      "The lamp is out, and he’s asleep. The season is nearly over, and there’s no time left in it for the two of you.",
+    again: "The lamp is out, and she’s asleep. You’ve sat with her once already this month.",
+    hisAgain: "The lamp is out, and he’s asleep. You’ve sat with him once already this month.",
   },
   children: {
     name: "The children",

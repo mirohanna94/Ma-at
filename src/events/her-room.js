@@ -151,8 +151,9 @@ export function isPraying() {
 
 // Outside her door. `greeting` is how she looks and what she says when you
 // come in, and `family` what you can say about the children.
-export function atHerDoor(greeting, family) {
-  const night = { close: 0, subjects: 0, used: [], family };
+export function atHerDoor(greeting, family, { again } = {}) {
+  // On a second evening in the same season, you talk and go home.
+  const night = { close: 0, subjects: 0, used: [], family, askedToStay: again ? 1 : 0 };
   const goIn = (scene) => ({ who: "queen", room: "room", ...scene, opts: subjects(night) });
   if (!isPraying()) {
     return goIn(greeting);

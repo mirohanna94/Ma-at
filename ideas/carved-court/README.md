@@ -8,8 +8,7 @@ Asked for on 2026-12-28: the court menu should look like a stone carving, with t
   those who govern first, then those who serve the palace, and the family last. The rows are always even
   (`src/ui/wall-rows.js`), because a small family alone on the bottom row looked wrong.
 - The figures are real ones from tomb walls, cut out and carved with ordinary image work. The list is in
-  `tools/carve-walls/CREDITS.md`. They belong to the office and not to the person, so a new high priest needs no new
-  picture.
+  `tools/carve-walls/CREDITS.md`. At first they belonged to the office and not to the person. See the next part.
 - Under each figure is their real title in hieroglyphs, and then the name in English. The family's names are blue, like
   the blue behind their portraits. Everybody else's are red.
 - Children are carved smaller and grow with age. The heir's name is underlined.
@@ -17,6 +16,20 @@ Asked for on 2026-12-28: the court menu should look like a stone carving, with t
 - The wall opens only when every picture on it is ready.
 
 The code is in `src/ui/court-wall.js` and `src/text/court-wall.js`.
+
+## New people, new figures
+
+Asked for on 2026-12-29: the wall should look different as people are fired or die, by rotating between three or four
+versions of each position. Approved the same day ("Love em - put it in"), and in the game.
+
+- Every place at court has three figures, and so does the pharaoh's wife or husband. Somebody new gets the next one, so
+  they never look like the person before. After the third it starts again with the first.
+- The first people of a game look as they always did, and so does everybody in an older saved game.
+- The leader of the caravans has one figure, because he never changes. Sons and daughters already had two each.
+- All 18 new figures are real ones from tomb walls (`all-the-figures.jpg`). A few stand for a job they didn't have: the
+  second doctor is a barber, the third a metalworker at his fire, and two of the spies are men waiting for the barber.
+
+The rule is in `src/rules/court-figures.js`.
 
 ## The faces in the dialogs, carved as well
 
