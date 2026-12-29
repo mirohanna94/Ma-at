@@ -429,6 +429,12 @@ test("everybody can be heard to the end, and nothing that was written is never s
   for (const place of ["copper", "crafts", "border"]) {
     talk(theyAskForASchool(crewFrom(0), place));
   }
+  // Each way that a scroll can be lost, so that hearing of it doesn't hang on the dice either.
+  ["fire", "flood", "thief"].forEach((why, i) => {
+    const subject = Object.keys(findings.scrolls())[i];
+    findings.scrollIsGone(subject, findings.scrolls()[subject], why, false);
+  });
+  talkToAll();
   const all = [...heard].join("\n");
   // These are read on a stone, or stand under a face.
   const elsewhere = /^(role|n|about)$/;

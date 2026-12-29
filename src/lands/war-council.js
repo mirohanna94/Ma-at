@@ -5,6 +5,8 @@ import { planRaid, raidIsOut, whoCouldRaid } from "../guilds/border.js";
 import { RAID } from "../guilds/border-text.js";
 import { state } from "../rules/state.js";
 import { planWar } from "../rules/war.js";
+import { canConquerCanaan } from "./canaan.js";
+import { canConquerLibya } from "./libya.js";
 import { canConquerNubia, nubia } from "./nubia.js";
 
 const FEW_MEN =
@@ -29,7 +31,8 @@ export function goToWar() {
     );
   }
   const raiders = whoCouldRaid();
-  const raid = raiders && !raidIsOut() ? [{ t: RAID.option, sub: RAID.optionSub, f: () => planRaid(raiders) }] : [];
+  const raid =
+    raiders && !raidIsOut() ? [{ t: RAID.option, sub: RAID.optionSub, f: () => planRaid(raiders) }] : [];
   if (state.at.barracks < 2 && raid.length) {
     return { ...notNow(FEW_MEN), opts: [...raid, ...notNow("").opts] };
   }
@@ -42,7 +45,7 @@ export function goToWar() {
     who: "general",
     mood: "pleased",
     text:
-      `There are ${inWords(state.at.barracks)} hundred men in the barracks, Pharaoh, and they’d rather march than drill. Kush is the war that I know how to fight. We can go up the river for its gold and come home again, or we can go to stay.` +
+      `There are ${inWords(state.at.barracks)} hundred men in the barracks, Pharaoh, and they’d rather march than drill. We can go up the river for the gold of Kush and come home again. Or we can go to stay, there or in the west or along the coast.` +
       (nubia().wed
         ? " I won’t take Napata itself, though, while your own family lives in the king’s house."
         : nubia().under
@@ -50,18 +53,24 @@ export function goToWar() {
           : ""),
     opts: [
       { t: "March for the gold of Kush.", sub: "A raid. They will be gone two seasons", f: () => planWar() },
-      ...(canConquerNubia()
-        ? [
-            {
-              t: "Take Kush itself, and keep it.",
-              sub: "A harder war. If you win, you choose who rules it",
-              f: () => {
-                state.conquest = "nubia";
-                return planWar();
+      ...[
+        [canConquerNubia(), "nubia", "Take Kush itself, and keep it."],
+        [canConquerLibya(), "libya", "March west, and break the Meshwesh."],
+        [canConquerCanaan(), "canaan", "Take Gaza, and the coast behind it."],
+      ].flatMap(([can, land, t]) =>
+        can
+          ? [
+              {
+                t,
+                sub: "A harder war. If you win, you choose who holds it",
+                f: () => {
+                  state.conquest = land;
+                  return planWar();
+                },
               },
-            },
-          ]
-        : []),
+            ]
+          : [],
+      ),
       ...raid,
       { t: "Not this season.", f: () => null },
     ],

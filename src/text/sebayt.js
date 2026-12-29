@@ -967,7 +967,9 @@ export const PAGES = [
     t: "Libya and its herders",
     opens: /Libya/,
     real: "The Meshwesh and the Libu were herders who lived west of the Delta. Egyptian artists drew them with long hair, tattoos and feathers. Ramesses III fought them and settled his captives in army camps inside Egypt, and by your time their chiefs commanded many of the pharaoh’s soldiers. About a hundred years after this game begins, a family of Meshwesh chiefs became pharaohs. Ash was a god of the western desert and its oases.",
-    made: "The camps on our map and where they stand.",
+    guess:
+      "Nobody knows how the Libyans worshipped Ash. The standing stones in our camp are a guess, taken from stone rings that herders raised across the Sahara long before.",
+    made: "The camps on our map and where they stand, the chief and his people, and what he asks of you. Sending a chief’s son to be raised at the pharaoh’s court is what pharaohs really did with the sons of foreign rulers.",
     from: [wiki("Meshwesh"), wiki("Ash_(deity)", "Ash (deity)")],
   },
   {
@@ -975,9 +977,10 @@ export const PAGES = [
     part: "land",
     t: "Canaan and the cedar of Byblos",
     opens: /Canaan|Byblos/,
-    real: "Egypt had governed Canaan from Gaza and lost it not long before your father’s time. A story written in these very years tells how a priest named Wenamun sailed to Byblos to buy cedar for the boat of Amun. He was robbed on the way, and the prince of Byblos kept him waiting for months and made him pay in gold, silver, linen, papyrus, hides and rope, where earlier pharaohs had simply been sent the wood. The goddess of Byblos was called the Lady of the town, and Egyptians thought of her as Hathor.",
-    made: "The towns on our map are in the right order along the coast, and far closer to Egypt and to each other than they really are.",
+    real: "Egypt had governed Canaan from Gaza and lost it not long before your father’s time. A story written in these very years tells how a priest named Wenamun sailed to Byblos to buy cedar for the boat of Amun. He was robbed on the way, and the prince of Byblos kept him waiting for months and made him pay in gold, silver, linen, papyrus, hides and rope, where earlier pharaohs had simply been sent the wood. The goddess of Byblos was called the Lady of the town, and Egyptians thought of her as Hathor. Three hundred years earlier, a prince of Byblos named Rib-Hadda wrote to the pharaoh about sixty times, begging for archers against his neighbours. His letters were kept, and so were the neighbours’ letters, which swore that they were the loyal ones. He was driven out of his town in the end.",
+    made: "The towns on our map are in the right order along the coast, and far closer to Egypt and to each other than they really are. The prince in the story of Wenamun was named Zakar-Baal, and some of what ours says at dinner is what he said. The priestess, the shipwright and the storm are invented.",
     from: [
+      wiki("Rib-Hadda"),
       { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
       wiki("Baalat_Gebal", "Baalat Gebal"),
     ],
