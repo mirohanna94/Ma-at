@@ -2,6 +2,7 @@
 // at a time, and the desert takes back one that nobody looks after. This file knows which roads there are and what each is worth, and imports as little as it can, because the
 // mine, the border and the drawing all ask it. roads-season.js is what happens as a season ends, and scenes.js what people say.
 import { crewOfGuild, guildPower, guildsOf } from "../guilds/guilds.js";
+import { expertsGoTo, jobAt, nobodyStaysForNothing, taskPower } from "../guilds/guild-tasks.js";
 import { cuttingTakes } from "../canals/woods-in-the-way.js";
 import { state } from "../rules/state.js";
 import { MINE_ROADS } from "../map/mine-road-ids.js";
@@ -74,17 +75,18 @@ export const buildersLove = () => crewOfGuild(buildersGuild() || {})?.love ?? 0;
 export const LOVED = 70;
 export const DISLIKED = 38;
 
-// How much of a full guild's work goes into the road.
+// How much of a full guild's work goes into the road. Those who were sent there do it, with whoever helps them, or else the ones
+// who are at a building do a little beside that.
 export function paceOf(road) {
   const guild = buildersGuild();
   if (!guild) {
     return 0;
   }
   const love = buildersLove();
+  const beside = crewOfGuild(guild).place === "site" ? SLOWER_WITH_A_BUILDING * guildPower("builders") : 0;
   return (
-    Math.min(1.2, guildPower("builders")) *
+    (taskPower("works") || Math.min(1.2, beside)) *
     (love >= LOVED ? 1.2 : love < DISLIKED ? 0.6 : 1) *
-    (crewOfGuild(guild).place === "site" ? SLOWER_WITH_A_BUILDING : 1) *
     (needsCarvers(road) ? 0 : 1)
   );
 }
@@ -113,7 +115,7 @@ export function seasonsToGo(road) {
   return pace ? Math.max(1, Math.ceil(((1 - road.done) * seasonsOf(road)) / pace)) : null;
 }
 
-export const buildersAreFree = () => !!buildersGuild() && !roadBeingLaid();
+export const buildersAreFree = () => !!buildersGuild() && !jobAt("works");
 export const canLay = (id) =>
   buildersAreFree() &&
   !roadOf(id)?.going &&
@@ -137,12 +139,15 @@ export function layRoad(id) {
     store.list.push(road);
   }
   store.now = id;
+  store.led = 1;
+  expertsGoTo("works");
   delete road.waits;
   return road;
 }
 
 export function stopLaying() {
   roadStore().now = null;
+  nobodyStaysForNothing();
 }
 
 // A row of sphinxes that somebody else paid for. They only have to be dragged here, and everybody who can read knows whose
@@ -151,6 +156,8 @@ export function takeOldSphinxes(id) {
   const road = { id, done: 0, sand: 0, begun: state.turn, reign: state.reign, king: state.king.n, taken: 1 };
   roadStore().list.push(road);
   roadStore().now = id;
+  roadStore().led = 1;
+  expertsGoTo("works");
   return road;
 }
 

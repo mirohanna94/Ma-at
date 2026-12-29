@@ -349,6 +349,8 @@ function begin(site, key, built) {
  *   `home`   where they come from and go to, and `heapAt` the heap, both from the middle of the building,
  *   `wallHasRow` if the wall is drawn with the row that isn't finished,
  *   `atOnce` for a game that has just been opened in the middle of it.
+ *   `solid`  for a building without rooms. Its layers are drawn as far as they are by whoever draws it (`oneWay` in
+ *            src/art/being-built.js), and the builders walk along with the edge.
  * `built` goes from 0 to 1. Gives back true when it's done and everybody has gone. */
 export function drawBuilders(key, spot, built) {
   const site = { of: "brick", block: 1, gangs: 1, turn: 0, ...spot };
@@ -430,7 +432,7 @@ export function drawBuilders(key, spot, built) {
 
 // The bricks of the row that isn't finished yet.
 function drawRow(site, gang, wall, done) {
-  if (done || gang.heaping) {
+  if (done || gang.heaping || site.solid) {
     return;
   }
   const inRow = gang.laid - wall.row * gang.places.length;

@@ -2,7 +2,7 @@
 // Near the camera they are whole bodies, as detailed as their size on the screen asks for. From high up, and when
 // there are more people than a phone can draw that way, the rest are small plain figures.
 // Nobody is left out, so nobody disappears when the player zooms out.
-import { Color, Frustum, Matrix4, Sphere, Vector3 } from "three";
+import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3 } from "three";
 import { cityCovers, insideAHouse } from "../art/great-city.js";
 import { fitScene } from "../art/small-scenes.js";
 import { CITIZEN_SIZE } from "../map/city-plan.js";
@@ -12,6 +12,7 @@ import { camera, renderer, world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
 import { BODY_SCALE, open, places, poseBody, turns } from "./body-poses.js";
 import { view } from "./camera.js";
+import { BONES } from "./bones.js";
 import { LOOKS, SKIN } from "./looks.js";
 
 const counts = {};
@@ -77,9 +78,13 @@ export function finishPeople() {
 // People of other lands. Their skin is drawn in this shade of the usual colour.
 const USUAL = new Color(1, 1, 1);
 let shade = USUAL;
-export function withSkin(colour, draw) {
-  shade = colour;
+// What everybody wears who is drawn meanwhile: { skin, head, chest, kilt, shield, far }. Without one they're Egyptians.
+let clothes = null;
+export function dressedAs(costume, draw) {
+  clothes = costume;
+  shade = costume.skin;
   draw();
+  clothes = null;
   shade = USUAL;
 }
 
@@ -125,7 +130,8 @@ export function drawThing(person, thing) {
   }
 }
 
-function drawHeld(person, { name, at, direction, size = 1 }) {
+function drawHeld(person, { name: usual, at, direction, size = 1 }) {
+  const name = usual === "shield" && clothes ? clothes.shield : usual;
   if (counts[name] < MOST_TOOLS) {
     putTool(name, person, pointAlong(at, direction, 1).scale(sized.setScalar(size)));
   }
@@ -144,7 +150,7 @@ function drawFromFar(person, { bend: lean, seated, hip }, headSize, look) {
     farWomen.setColorAt(farWomenDrawn, look.fromFar);
     farWomen.setMatrixAt(farWomenDrawn++, result);
   } else {
-    farPeople.setColorAt(farDrawn, look.fromFar);
+    farPeople.setColorAt(farDrawn, clothes?.far ?? look.fromFar);
     farPeople.setMatrixAt(farDrawn++, result);
   }
 }
@@ -162,8 +168,32 @@ function detailFor(person) {
   return level < 0 ? DOTS_FOR_DETAIL.length : level;
 }
 
+// While a city is being taken, nobody goes on calmly with their work beside it. `isEmpty` says where nobody is drawn.
+let isEmpty = null;
+export const emptyTheLand = (check) => (isEmpty = check);
+
+// What an enemy wears goes over the body: [what, the bone it hangs from, how far above that].
+const CHEST_DOWN = -0.05;
+const HEAD_DOWN = -0.02;
+const boneTurn = new Quaternion();
+const boneAt = new Vector3();
+const bigger = new Vector3(1 / BODY_SCALE, 1 / BODY_SCALE, 1 / BODY_SCALE);
+const lifted = new Matrix4();
+function wear(person, name, bone, up) {
+  if (counts[name] < MOST_TOOLS) {
+    boneTurn.fromArray(turns, bone * 4);
+    boneAt.fromArray(places, bone * 3);
+    place.multiplyMatrices(person, toMetres);
+    place.multiply(result.compose(boneAt, boneTurn, bigger)).multiply(lifted.makeTranslation(0, up, 0));
+    tools[name].setMatrixAt(counts[name]++, place);
+  }
+}
+
 // `look` is one from src/movement/looks.js, or nothing for a plain worker.
 export function drawPerson(person, pose, look, headSize) {
+  if (isEmpty?.(person.elements[12], person.elements[14])) {
+    return;
+  }
   const there = fitted(person);
   if (there) {
     drawTownsperson(there, pose, look, headSize);
@@ -191,6 +221,11 @@ export function drawTownsperson(person, pose, look = LOOKS.plain, headSize = 1) 
   }
   const joints = poseBody(pose, look.body);
   addBody(look, level, place.multiplyMatrices(person, toMetres), turns, places, joints, open, tone);
+  if (clothes) {
+    wear(person, clothes.kilt, BONES.hips, 0);
+    wear(person, clothes.chest, BONES.spine, CHEST_DOWN);
+    wear(person, clothes.head, BONES.head, HEAD_DOWN);
+  }
   for (let i = 0; i < pose.held; i++) {
     drawHeld(person, pose.things[i]);
   }

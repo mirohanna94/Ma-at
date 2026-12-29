@@ -84,7 +84,7 @@ export const PAGES = [
     opens: "always",
     wall: "masons-fresh",
     real: "The carved scenes are real Egyptian paintings, nearly all of them from tombs. About a hundred years ago, artists sat in front of the walls and copied them line by line, and the Metropolitan Museum lets everybody use the copies. These masons are from the tomb of the vizier Rekhmire.",
-    made: "We made the paintings look as though they were cut into stone, and we chose how worn each one should be. When a wall in the game is hacked or carved over, we did that too, and the real one wasn’t harmed.",
+    made: "We made the paintings look as though they were cut into stone, and we chose how worn each one should be. When a wall in the game is broken or carved over, we did that too, and the real one wasn’t harmed.",
     from: [
       { t: "The Met, masons squaring a block", u: "https://www.metmuseum.org/art/collection/search/571901" },
     ],
@@ -195,14 +195,19 @@ export const PAGES = [
     id: "cargo-boats",
     part: "land",
     t: "Boats, donkeys and wood",
-    opens: /gone down near|build a good boat from|cargo boat|felucca/i,
+    opens: /gone down near|daylight through her side|build a good boat from|cargo boat|felucca/i,
     wall: "ships-worn2",
-    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis. Pieces of pottery from the time of Ramesses the Second list ten boats that brought 64 blocks of sandstone to a temple, with five to seven blocks on each.",
+    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. An official called Weni, more than a thousand years before this game, wrote that he built a cargo boat of acacia, about thirty metres long, in only seventeen days. Boats made of cedar had acacia in them too, because the long tongues that held their planks together were cut from it. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis. Pieces of pottery from the time of Ramesses the Second list ten boats that brought 64 blocks of sandstone to a temple, with five to seven blocks on each.",
     guess:
       "Cedar gives longer and straighter planks than acacia, so it was wanted for the finest boats. How many ordinary cargo boats had any of it in them, nobody can say.",
-    made: "In the game every big cargo boat needs cedar and a linen sail, so that you have to trade for one. In truth most were built from the wood at home. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. How often a boat goes to Aswan for stone, and that she takes four blocks each time, are our guesses as well. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
+    made: "In the game a big cargo boat takes cedar, and only woodcutters can get timbers for one out of acacia. In truth most were built from the wood at home. How soon a boat wears out, and how much wood mends her, are ours. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. How often a boat goes to Aswan for stone, and that she takes four blocks each time, are our guesses as well. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
     from: [
       wiki("Baris_(ship)", "Baris (ship)"),
+      { t: "The autobiography of Weni", u: "https://www.ganino.com/anteanus/autobiography_weni" },
+      {
+        t: "“From river to sea: evidence for ancient Egyptian seafaring ships”",
+        u: "https://brewminate.com/from-river-to-sea-evidence-for-ancient-egyptian-seafaring-ships/",
+      },
       wiki("Lateen", "Lateen, the slanted sail"),
       {
         t: "Ancient Egypt Online, “Ahmose son of Ebana”",
@@ -345,6 +350,25 @@ export const PAGES = [
     ],
   },
   {
+    id: "high-walls",
+    part: "people",
+    t: "Walls with a name on every brick",
+    opens: /high wall|press a stamp into each one/i,
+    real: "In the very years of this game, somebody was walling cities. El-Hiba, on the Nile between Memphis and Thebes, was a town on the border between the kings of the north and the high priests of the south, and it had a huge wall of mud brick round it. The bricks were stamped with the names of two of those high priests, Pinedjem and Menkheperre. More of Menkheperre’s bricks were found at Gebelein, near Thebes, in a fortress round a temple of Hathor, and one that names him together with Isetemkheb is in the Brooklyn Museum.",
+    made: "The rest is ours: that a guild builds the walls, how long it takes, what it costs, and that a city behind one can hold out after a lost battle. As far as we know, nobody ever let the builders press their own names into the bricks.",
+    from: [
+      wiki("El_Hiba", "El Hiba"),
+      {
+        t: "The Metropolitan Museum, a brick stamped for Menkheperre",
+        u: "https://www.metmuseum.org/art/collection/search/553672",
+      },
+      {
+        t: "Brooklyn Museum, a brick with the names of Menkheperre and Isetemkheb",
+        u: "https://www.brooklynmuseum.org/objects/118427",
+      },
+    ],
+  },
+  {
     id: "guilds",
     part: "people",
     t: "People who taught a trade to their children",
@@ -458,9 +482,40 @@ export const PAGES = [
     part: "people",
     t: "Armies at the border",
     opens: /aren’t herding and they aren’t trading|last watchtower on|with everybody whom I could bring/i,
-    real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones.",
-    made: "Every invasion in the game is invented, with its reasons and its battles. So is the custom of hacking the god of a city that has been taken.",
-    from: [wiki("Meshwesh")],
+    real: "Egypt really was attacked from the west, and Ramesses III fought the Meshwesh there about a hundred years before this game. Some of the Libyan chiefs in the game have the names of real ones. Armies who took a city did rob its temples. About four hundred years after the game begins, the Assyrians took Thebes, and their king boasts of carrying off its silver and gold, and two tall obelisks covered in shining metal that he tore from the gate of a temple.",
+    guess:
+      "It’s hard to say how much they broke. When the Persians came, a letter from Elephantine says that all the temples of Egypt were knocked down, but other writings from that time don’t mention it, and the people who dug at Thebes haven’t found clear signs that the Assyrians wrecked it. Winners liked to boast, and the people who lost had reasons to make it sound worse.",
+    made: "Every invasion in the game is invented, with its reasons and its battles. So is the great painted Osiris outside Abydos, and we don’t know of anybody who pulled down one like him.",
+    from: [
+      wiki("Meshwesh"),
+      {
+        t: "The annals of Ashurbanipal, in translation",
+        u: "https://oracc.museum.upenn.edu/rinap/rinap5/Q003708",
+      },
+      wiki("Sack_of_Thebes", "Sack of Thebes"),
+      {
+        t: "The letter from Elephantine, in translation",
+        u: "https://courses.lsa.umich.edu/israel-palestine/wp-content/uploads/sites/142/2013/12/040.-ANET-491-492.pdf",
+      },
+      wiki("Cambyses_II", "Cambyses II"),
+    ],
+  },
+  {
+    id: "upkeep",
+    part: "people",
+    t: "Buildings that fall down",
+    opens: /crumbling|fallen into ruin|picking up osiris/i,
+    real: "Temples did fall apart when nobody looked after them. About two hundred and fifty years before this game, Tutankhamun had a stone put up at Karnak that says he found the temples of the gods in ruins, and that he mended what was broken. The story that the woman from Abydos tells is real too. Osiris was cut into pieces by his brother, and Isis went and found them.",
+    guess:
+      "A new pharaoh liked to say that everything was in ruins before he came, so it may not have been as bad as the stone makes out.",
+    made: "How long each building lasts is ours, and so is what it costs to mend. Real stone lasts a good deal longer than ours does.",
+    from: [
+      {
+        t: "Digital Karnak, “Restoration Stela of Tutankhamen”",
+        u: "https://digitalkarnak.ucsc.edu/restoration-stela-of-tutankhamen",
+      },
+      wiki("Osiris_myth", "Osiris myth"),
+    ],
   },
   {
     id: "life",

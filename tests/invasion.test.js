@@ -205,7 +205,7 @@ test("a leader who has made an agreement opens the gate, unless somebody stops i
   assert.ok(opened.cfg.me < stopped.cfg.me);
 });
 
-test("a lost city has its golden god hacked, sends nothing and can't be visited", () => {
+test("a lost city has its golden god broken, sends nothing and can't be visited", () => {
   send("libya", "grudge");
   const city = now().cities[5];
   city.statue = { k: "Smendes", r: 1, cut: 0 };

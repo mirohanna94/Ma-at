@@ -3,6 +3,7 @@
 import { armyKeepsPeace } from "../army/army-season.js";
 import { random } from "../rules/random.js";
 import { state } from "../rules/state.js";
+import { stillServes } from "../rules/upkeep.js";
 import "./afterwards.js";
 import { crewsAt } from "../rules/city-crews.js";
 import { enemyArrives } from "./battle.js";
@@ -30,7 +31,7 @@ export function chanceOfMarch() {
     return 0;
   }
   const since = (turn) => state.turn - (turn ?? -Infinity);
-  const forts = state.built.filter((building) => building.type === "fort").length;
+  const forts = state.built.filter((building) => building.type === "fort" && stillServes(building)).length;
   return Math.max(
     0.01,
     CHANCE -
@@ -64,7 +65,7 @@ export function invasionPassesSeason() {
 
 // Once a month, while they are on the way. Returns whether somebody has spoken.
 export function invasionPassesMonth() {
-  if (!marching() || state.turn >= march().at || marchWaits()) {
+  if (!marching() || march().siege || state.turn >= march().at || marchWaits()) {
     return false;
   }
   const { envoy, look, brother, hidden, quiet, warnedAgain, rumour, child } = march();

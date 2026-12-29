@@ -83,6 +83,13 @@ export function planCity(spec) {
   const templeGround = (u, v) =>
     TEMPLES.find(({ ground }) => Math.abs(u) < 3.75 * T * ground && v < 4 * T + 9.2 * T * ground);
 
+  // Whether the temple of a city this big stands here, with the wall around it.
+  const templeStandsOn = (x, z, size) => {
+    const { ground } = TEMPLES[Math.max(0, templeAt(size))];
+    const [u, v] = toPlan(x, z);
+    return Math.abs(u) < 3.75 * T * ground && v > 0 && v < 4 * T + 9.2 * T * ground;
+  };
+
   const WORKS = spec.works(toPlan, T);
   const lot = ([u, v]) => ({ ...toMap(u, v), size: 0.5 });
   const lots = {
@@ -305,6 +312,7 @@ export function planCity(spec) {
     templeSize,
     templeFront: TEMPLE_FRONT,
     templeAt,
+    templeStandsOn,
     lots,
     plots,
     trees,

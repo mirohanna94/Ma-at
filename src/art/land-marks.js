@@ -7,6 +7,7 @@ import { cityModels } from "./city-models.js";
 import { canalRuns, markCanals } from "./canals.js";
 import { cityCovers } from "./great-city.js";
 import { groundHeight } from "./ground.js";
+import { boatHeightThisSeason } from "./seasons.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
@@ -23,14 +24,16 @@ import { alongTrack, DESERT_PLACES } from "../map/desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
-import { dryStretch, isDry as isLand, toDryLand } from "../map/waters.js";
+import { dryStretch, farFromStreams, isDry as isLand, toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
+import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
 import { craftSize, craftSizeOf, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { isDry, leftBehind, PLACE_OF, seamOf } from "../mines/mines.js";
 import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
+import { howWorn } from "../rules/upkeep.js";
 import { memphisTown } from "../rules/towns.js";
 
 const GRAIN_IN_BIN = 10;
@@ -54,16 +57,19 @@ function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
 
 // Tied-up boats rise and sink with the river, however deep it is under them.
 function markBoat(name, kind, x, z, size, turn) {
-  const water = state.season === 0 ? 0.04 : -0.08;
-  mark(name, kind, x, z, size, turn, water - groundHeight(x, z));
+  mark(name, kind, x, z, size, turn, boatHeightThisSeason() + 0.02 - groundHeight(x, z));
 }
 
 // At the bank, where there's room between the others that are tied up there.
 function tieUp(name, kind, wanted, side, size) {
   const [half, wide] = hullSize(kind === "canoe" ? "canoe" : kind.replace("TiedUp", ""), size);
   const x = berth("land " + name, { x: wanted, side, half, wide, stays: true });
-  if (x !== null) {
-    const z = riverZ(x) + side * (riverHalfWidth(x) - 0.12);
+  if (x === null) {
+    return;
+  }
+  const z = riverZ(x) + side * (riverHalfWidth(x) - 0.12);
+  // Where an arm leaves the river its water lies higher, and would come over the side.
+  if (farFromStreams(x, z) > half) {
     markBoat(name, kind, x, z, size, Math.PI / 2 + roadTurn(x));
   }
 }
@@ -314,15 +320,19 @@ const STATUE_SIZE = {
 };
 
 // What a city has put up for itself outside its walls. Gives back what houses have to make way for.
-function markCityWorks(name, lots, memory, city) {
+function markCityWorks(name, lots, memory, index) {
+  const city = state.cities[index];
   const taken = [];
-  for (const { kind, list, place, fallen } of memory.works ?? []) {
+  for (const work of memory.works ?? []) {
+    const { kind, list, place } = work;
+    const fallen = work.fallen && !beforeGodFalls(index);
     const lot = lots[list][place];
     if (!lot || city.dead) {
       continue;
     }
     const { x, z } = lot;
-    const drawn = kind === "pharaoh" ? (fallen ? "fallenPharaoh" : "seatedPharaoh") : kind;
+    const whole = kind === "pharaoh" ? (fallen ? "fallenPharaoh" : "seatedPharaoh") : kind;
+    const drawn = list === "statues" && !fallen && howWorn(work) ? whole + howWorn(work) : whole;
     const onPlinth = STATUE_SIZE[kind] && !fallen;
     if (STATUE_SIZE[kind]) {
       mark(name + "plinth" + place, "statuePlinth", x, z, lot.size);
@@ -358,7 +368,7 @@ function markCities(land) {
     const name = "city" + key + ".";
     const size = Math.round(memory.size);
     const most = Math.round(memory.most);
-    const taken = markCityWorks(name, lotsOf(index, city.at), memory, city);
+    const taken = markCityWorks(name, lotsOf(index, city.at), memory, index);
     // The families leave room to stand in front of their stone.
     const stones = memorials().filter((one) => one.city === index && one.at === city.at);
     const stone = stones.length && memorialSpot(index, city.at);
@@ -374,11 +384,13 @@ function markCities(land) {
       const { x, z, chance } = spot;
       const i = spots.indexOf(spot);
       const order = open.indexOf(spot);
-      const lived = order < size;
+      // An enemy who holds the city has burnt two houses out of three.
+      const burnt = city.wrecked > 0.3 && i % 3 && !beforeFire(index);
+      const lived = order < size && !burnt;
       const rich = city.folk > 62;
       const special = lived && i % 9 === 8 ? (i % 2 ? "stall" : "shrine") : null;
       const kind = !lived
-        ? order - size < 4 && !city.dead
+        ? order - size < 4 && !city.dead && !burnt
           ? "houseEmpty"
           : "ruin"
         : (special ?? (rich && chance > 0.7 ? "houseWhite" : COMMON_HOUSES[Math.floor(chance * 4)]));
@@ -407,7 +419,7 @@ function markCamps() {
     const model = cityModels[index];
     const onTheWay = marching() && march().city === index && (march().here || march().at - state.turn <= 1);
     const guests = city.settlers || (marching() && march().quiet === "within" && march().city === index);
-    if (model.x === undefined || city.dead || !(onTheWay || city.held || guests)) {
+    if (model.x === undefined || city.dead || isFallingNow(index) || !(onTheWay || city.held || guests)) {
       return;
     }
     const side = city.at ? SITE_SPOTS[city.at].s : model.s;
@@ -424,7 +436,11 @@ function markCamps() {
         chance * 0.3;
       const row = Math.floor(i / (city.held ? 6 : far ? 5 : 3));
       const z =
-        model.z + side * ((far ? 5.6 : city.held ? (built ? 3.9 : 2.5) : 1.1) + row * 0.85 + chance * 0.25);
+        model.z +
+        side *
+          ((far ? (march().siege ? (built ? 4.6 : 3.2) : 5.6) : city.held ? (built ? 3.9 : 2.5) : 1.1) +
+            row * 0.85 +
+            chance * 0.25);
       mark("camp" + index + "." + i, "woolTent", x, z, 0.95 + chance * 0.3, chance * 6);
       if (!guests && i % 3 === 0) {
         mark("campSpears" + index + "." + i, "spears", x + 0.5, z + 0.1, 0.9, chance * 6);

@@ -9,11 +9,16 @@ import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
 import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { beginRaid, endRaid, raid, RAID_LASTS } from "../movement/raid-clock.js";
 import { campsNow } from "../movement/soldiers-camps.js";
 import { carversYard } from "../movement/statue-carvers.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
+import { enemyName } from "../invasion/enemies.js";
+import { CITIES } from "../text/cities.js";
+import { RAID } from "../text/upkeep.js";
 import { farView } from "./far-view.js";
+import { refreshHud } from "./hud.js";
 
 const MOST_LABELS = 3;
 const LOOK_TIME = 2600;
@@ -29,6 +34,8 @@ export function clearLandNews() {
   labels.forEach(({ element }) => element.remove());
   labels = [];
 }
+
+const HIGHEST = 150; // in a raid the words are always shown, below the signs at the top
 
 function addLabel(text, { x, z }, bad) {
   const element = make("div", "land" + (bad ? " bad" : ""), text);
@@ -52,7 +59,8 @@ function addLabels(time = LABEL_TIME) {
 export function positionLandNews() {
   const covered = farView || !byId("dlg").hidden || byId("hud").hidden;
   for (const { element, spot } of labels) {
-    const [left, top] = screenAt(spot, 1.7);
+    const [left, above] = screenAt(spot, 1.7);
+    const top = raid.city < 0 ? above : Math.max(above, HIGHEST);
     const half = element.offsetWidth / 2 + 8;
     const inside = left > -half && left < screenWidth + half && top > 120 && top < screenHeight - 40;
     element.style.transform = `translate(-50%,-100%) translate(${clamp(left, half, screenWidth - half)}px,${top}px)`;
@@ -100,7 +108,7 @@ function glideTo({ x, z }, share = 1) {
   };
 }
 
-function untilTapped(time) {
+function untilTapped(time, isOver = () => false) {
   return new Promise((done) => {
     const finish = (event) => {
       if (event) {
@@ -108,10 +116,12 @@ function untilTapped(time) {
         event.stopPropagation();
       }
       clearTimeout(timer);
+      clearInterval(looking);
       removeEventListener("pointerdown", finish, true);
       done();
     };
     const timer = setTimeout(() => finish(), time);
+    const looking = setInterval(() => isOver() && finish(), 100);
     setTimeout(() => addEventListener("pointerdown", finish, true), 300);
   });
 }
@@ -152,9 +162,58 @@ const spotOf = ({ city, carvers, grove, wood }) =>
         ? woodSpot(wood)
         : groveSpot(grove);
 
+// The first way of showing a raid wasn't good enough, so for now the view only goes to the ruined city. Whoever brings the
+// new raids into the game takes this out again.
+const RAIDS_ARE_SHOWN = false;
+const RAID_LOOK = 21;
+// A phone held upright sees less to the sides, so there the view has to be placed with more care.
+const NARROW_LEAN = { coming: 0.4, guard: 0.6, breaking: 0, osiris: 1.35 };
+
+// The view goes to the city that is being lost, and stays until it has come down. It looks towards where the enemy comes
+// from first, and says in a few words who is who.
+async function watchRaid(city) {
+  clearLandNews();
+  const { x, z } = cityModels[city];
+  const goBack = glideTo({ x, z: z + 1 });
+  viewGoal.d = Math.min(viewGoal.d, RAID_LOOK);
+  const names = { foe: enemyName(), city: CITIES[city].n };
+  const tell = (what, where) => {
+    clearLandNews();
+    if (what) {
+      const words = RAID[what].replace("{foe}", names.foe).replace("{city}", names.city);
+      addLabel(words[0].toUpperCase() + words.slice(1), where, what !== "guard" && what !== "flee");
+    }
+    // The view leans towards what is happening, and stays with the enemy while the people run.
+    if (what && what !== "flee") {
+      viewGoal.x = x + (where.x - x) * (screenWidth < screenHeight ? NARROW_LEAN[what] : 0.5);
+    }
+  };
+  beginRaid(city, x, tell);
+  // On a slow phone the raid plays slower than the clock, and should still be seen to the end.
+  await untilTapped(RAID_LASTS * 4000, () => raid.age >= RAID_LASTS);
+  endRaid();
+  clearLandNews();
+  refreshHud();
+  await goBack();
+}
+
 export async function lookWhere(look) {
   if (!look || farView || window.__fast) {
+    if (look?.raid !== undefined) {
+      refreshHud();
+    }
     return () => {};
+  }
+  if (look.raid !== undefined && RAIDS_ARE_SHOWN) {
+    await watchRaid(look.raid);
+    return () => {};
+  }
+  if (look.raid !== undefined) {
+    refreshHud();
+    showLand();
+    const goBack = glideTo(cityModels[look.raid]);
+    await untilTapped(FIRST_LOOK);
+    return goBack;
   }
   if (look.towns) {
     return () => hearTowns(look.towns);

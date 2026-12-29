@@ -58,7 +58,7 @@ test("crews are best at their own trade, and changeCrews sends the one that suit
   start();
   const masons = crewFrom(MEMPHIS);
   assert.ok(crewWorth(masons, "site") > crewWorth(crewFrom(BUBASTIS), "site"));
-  makeGuildOf(crewFrom(HERAKLEOPOLIS), "canalmen");
+  makeGuildOf(crewFrom(HERAKLEOPOLIS), "builders");
   changeCrews("canals", 1);
   assert.equal(crewsOf("canals")[0].city, HERAKLEOPOLIS);
   sendCrew(crewFrom(EDFU), "barracks");

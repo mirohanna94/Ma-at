@@ -15,6 +15,7 @@ import { unevenness } from "../map/land-spots.js";
 import { groundHeight } from "./ground.js";
 import { mayBeCity } from "../map/growing-cities.js";
 import { workSpot } from "../map/geography.js";
+import { MINE_HILLS as GOLD_HILLS } from "../map/desert-spots.js";
 import { scatter } from "../map/scatter.js";
 import { state } from "../rules/state.js";
 import { monthNow } from "../rules/time.js";
@@ -22,18 +23,7 @@ import { monthNow } from "../rules/time.js";
 const ovenSmoke = [];
 const mouths = {};
 
-// Red cliffs on both sides of the dry valley that the gold road comes down, worn into steps by the wind.
-// Each: along, away, how wide and how high.
-const GOLD_HILLS = [
-  [-7, 0.2, 2, 2.1],
-  [-5.6, -2.4, 1.4, 1.4],
-  [-6.6, -4.6, 1.5, 1.1],
-  [6, -1.6, 1.9, 2.3],
-  [7.9, 0.8, 1.7, 1.5],
-  [5, -4.2, 1.2, 1.3],
-  [6.4, -6.4, 1.3, 0.8],
-  [-7.6, 2.8, 1.1, 0.8],
-];
+// The red cliffs beside the mines, worn into steps by the wind.
 const HILL_COLOURS = ["#a8583a", "#bb6d48", "#c98258"];
 const GREEN_HILLS = ["#a4694a", "#6f8f6a", "#b98258"]; // streaked with copper
 // Where one of them would stand on a road or in a city, there is another a little further round.

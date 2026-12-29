@@ -10,10 +10,13 @@
 //   const work = buildCopiesInRows(copies, { rows: 12, wall: 0.06 });   work.set(copyNumber, 0.4);
 //
 // `wall` is how thick the walls are, so that you look down into a house that has no roof yet, and see an earth floor. Leave it
-// out for whatever is solid all through, such as a pyramid. The shape has to be closed, with an underside too. The people who do the work are in src/movement/builders-at-work.js.
+// out for whatever is solid all through, such as a pyramid. The shape has to be closed, with an underside too. With `shell` it is only a skin over something
+// else, such as the smooth casing of a pyramid. With `oneWay` every row begins at the same corner,
+// and `joints: false` is for earth, which has no bricks in it. The people who do the work are in src/movement/builders-at-work.js.
 import {
   Color,
   DoubleSide,
+  FrontSide,
   InstancedBufferAttribute,
   MeshDepthMaterial,
   RGBADepthPacking,
@@ -26,14 +29,14 @@ const EARTH = "#8a6a45";
 
 // Whether something has been laid yet, for a place in the shape's own measurements. `shareOf` is where the number comes from.
 const HELPERS = `
-uniform vec3 rowsFrom; uniform vec3 rowsSize; uniform float rowCount; uniform float brickLength;
+uniform vec3 rowsFrom; uniform vec3 rowsSize; uniform float rowCount; uniform float brickLength; uniform float oneWay;
 varying vec3 vLaidAt; varying float vLaid;
 vec2 rowsLaid() { float all = clamp(vLaid, 0.0, 1.0) * rowCount; return vec2(floor(all), fract(all)); }
 // How far along its row a place is, from 0 to 1. Every second row starts at the other end.
 float alongRow(vec3 at, float row) {
   vec2 brick = floor((at.xz - rowsFrom.xz) / brickLength + 0.5 * mod(row, 2.0)) * brickLength;
   float along = clamp(dot(brick / max(rowsSize.xz, vec2(1e-4)), vec2(0.5)), 0.0, 0.999);
-  return mod(row, 2.0) < 0.5 ? along : 0.999 - along;
+  return oneWay > 0.5 || mod(row, 2.0) < 0.5 ? along : 0.999 - along;
 }
 bool isLaid(vec3 at) {
   float row = floor(clamp((at.y - rowsFrom.y) / rowsSize.y, 0.0, 0.9999) * rowCount);
@@ -43,13 +46,15 @@ bool isLaid(vec3 at) {
 `;
 
 const VERTEX = (shareOf) => `#include <begin_vertex>
-vLaidAt = position; vLaid = ${shareOf};`;
+vLaidAt = position; vLaid = ${shareOf};
+// The underside is lifted a little, because the ground isn't level and would show through it.
+if (vLaid < 1.0 && normal.y < -0.9 && position.y < rowsFrom.y + rowsSize.y * 0.01) transformed.y += 0.12;`;
 
 // Looking down into the work you see the back of a wall. If the line of sight crosses the top of a wall on the way there, then
 // that's what is drawn: the top of the bricks that were laid last.
 const TOPS = `
 varying vec3 vEyeAt; varying vec3 vUpwards;
-uniform float wallThick; uniform vec3 brickColour; uniform vec3 earthColour;
+uniform float wallThick; uniform float joints; uniform vec3 brickColour; uniform vec3 earthColour;
 bool isWall(vec3 at) {
   vec2 edge = min(at.xz - rowsFrom.xz, rowsFrom.xz + rowsSize.xz - at.xz);
   return min(edge.x, edge.y) > -1e-3 && (wallThick <= 0.0 || min(edge.x, edge.y) < wallThick);
@@ -83,6 +88,7 @@ vUpwards = normalize((viewMatrix * wholePlace * vec4(0.0, 1.0, 0.0, 0.0)).xyz);`
   shader.vertexShader =
     "varying vec3 vLaidAt; varying float vLaid;\n" +
     attribute +
+    "uniform vec3 rowsFrom; uniform vec3 rowsSize;\n" +
     (close ? "varying vec3 vEyeAt; varying vec3 vUpwards;\n" : "") +
     shader.vertexShader.replace("#include <begin_vertex>", () => VERTEX(shareOf) + (close ? eye : ""));
   shader.fragmentShader =
@@ -105,7 +111,7 @@ ${close ? WHERE : ""}`,
   vec2 joint = smoothstep(vec2(0.86, 0.8), vec2(0.96, 0.95), fract(brick));
   float shade = fract(sin(dot(floor(brick), vec2(12.99, 78.23))) * 43758.5);
   float clear = 1.0 - smoothstep(0.25, 0.8, max(fwidth(brick.x), fwidth(brick.y)));
-  diffuseColor.rgb = brickColour * (1.0 + ((shade - 0.5) * 0.16 - max(joint.x, joint.y) * 0.22) * clear);
+  diffuseColor.rgb = brickColour * (1.0 + ((shade - 0.5) * 0.16 - max(joint.x, joint.y) * 0.22) * clear * joints);
 }
 else if (within && wallThick <= 0.0) diffuseColor.rgb = brickColour;
 else if (within) diffuseColor.rgb = vLaidAt.y < rowsFrom.y + rowsSize.y * 0.02 ? earthColour : brickColour * 0.62;
@@ -123,10 +129,10 @@ else if (within) diffuseColor.rgb = vLaidAt.y < rowsFrom.y + rowsSize.y * 0.02 ?
 }
 
 // A copy of a material, or of the one that shadows are drawn with, that leaves out whatever hasn't been laid yet.
-function rowsLook(look, uniforms, shareOf) {
+function rowsLook(look, uniforms, shareOf, shell) {
   const rows = look ? look.clone() : new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   const before = look?.onBeforeCompile;
-  rows.side = DoubleSide;
+  rows.side = shell ? FrontSide : DoubleSide;
   // The floor lies on the ground, so it has to be drawn a little nearer than it is.
   Object.assign(rows, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 });
   rows.onBeforeCompile = (shader, renderer) => {
@@ -138,7 +144,7 @@ function rowsLook(look, uniforms, shareOf) {
   return rows;
 }
 
-function uniformsFor(shape, { rows = 14, wall = 0, brick, colour = BRICK }) {
+function uniformsFor(shape, { rows = 14, wall = 0, brick, colour = BRICK, oneWay = false, joints = true }) {
   shape.computeBoundingBox();
   const { min, max } = shape.boundingBox;
   const size = new Vector3().subVectors(max, min);
@@ -147,6 +153,8 @@ function uniformsFor(shape, { rows = 14, wall = 0, brick, colour = BRICK }) {
     rowsSize: { value: size },
     rowCount: { value: rows },
     brickLength: { value: brick ?? Math.max(size.x, size.z) / 14 },
+    oneWay: { value: oneWay ? 1 : 0 },
+    joints: { value: joints ? 1 : 0.35 },
     wallThick: { value: wall },
     brickColour: { value: new Color(colour) },
     earthColour: { value: new Color(EARTH) },
@@ -158,7 +166,7 @@ function uniformsFor(shape, { rows = 14, wall = 0, brick, colour = BRICK }) {
 export function buildInRows(mesh, options = {}) {
   const uniforms = uniformsFor(mesh.geometry, options);
   const finished = mesh.material;
-  const rows = rowsLook(finished, uniforms, "laidShare_");
+  const rows = rowsLook(finished, uniforms, "laidShare_", options.shell);
   const shadow = rowsLook(null, uniforms, "laidShare_");
   const set = (share) => {
     uniforms.laidShare_.value = share;

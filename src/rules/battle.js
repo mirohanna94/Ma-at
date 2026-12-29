@@ -7,6 +7,7 @@ import { clamp } from "../lib/maths.js";
 import { queueScene } from "./chronicle.js";
 import { weaponsAfterBattle, weaponsHelp } from "./metals.js";
 import { state } from "./state.js";
+import { stillServes } from "./upkeep.js";
 import { godOf } from "./temples.js";
 import { handsAt } from "./work.js";
 
@@ -19,7 +20,10 @@ export function armyStrength(men = handsAt("barracks"), list = companiesAt(THEBE
         state.training * 2.2 +
         (state.know.bow ? 0.6 : 0) +
         weaponsHelp(men) +
-        Math.min(1.2, state.built.filter((building) => building.type === "fort").length * 0.6) +
+        Math.min(
+          1.2,
+          state.built.filter((building) => building.type === "fort" && stillServes(building)).length * 0.6,
+        ) +
         (state.fac.army.L > 66 ? 0.6 : 0) * (state.sick && state.sick.g === "army" ? 0.5 : 1) -
         (state.sick && state.sick.g === "army" ? 0.8 : 0),
     ),

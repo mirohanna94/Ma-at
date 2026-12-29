@@ -195,6 +195,7 @@ const BUILDERS = {
     parts: () => [box(0.46, 0.27, 0.3, "#e2cda3"), box(0.47, 0.012, 0.31, "#f0e0ba", 0, 0.27, 0)],
   },
   rope: { parts: () => [box(1, 0.012, 0.012, "#cdb380")], flat: true },
+  ropeAlong: { parts: () => [box(0.012, 0.012, 1, "#cdb380")], flat: true },
   wetTrack: { parts: () => [box(1, 0.03, 0.42, "#a37b4b")], flat: true },
   planks: {
     parts: () =>

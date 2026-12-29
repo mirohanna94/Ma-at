@@ -1,5 +1,7 @@
 // The pharaoh's orders. Farming runs by itself. Everything big is done by crews, and grain is what limits them: the towns
 // eat first, and whatever is left over can feed a crew. Crews stay at their work until they are sent home.
+import { greatWorkPace } from "../guilds/great-works.js";
+import { canSendTo, isGuildTask, nobodyStaysForNothing } from "../guilds/guild-tasks.js";
 import { roomFor } from "./advisers.js";
 import { note } from "./chronicle.js";
 import {
@@ -117,7 +119,11 @@ export function placeEveryone() {
 // Sends one crew to a place, or home to the fields if there is none. Only the pharaoh does this, so no adviser's plan is
 // being followed any more.
 export function sendCrew(crew, place) {
+  if (isGuildTask(place) && !canSendTo(crew, place)) {
+    return;
+  }
   crew.place = place;
+  nobodyStaysForNothing();
   placeEveryone();
   state.advice = null;
   state.plan0 = null;
@@ -169,6 +175,7 @@ export function crewsCarryOn() {
       sentHome++;
     }
   }
+  nobodyStaysForNothing();
   if (sentHome) {
     note(CREWS_WENT_HOME[sentHome > 1 ? 1 : 0], "bad");
   }
@@ -226,7 +233,7 @@ export function estimateText() {
 // How long the building will still take, in seasons, if nothing changes.
 export function seasonsToFinish() {
   const { site } = state;
-  const aSeason = state.at.site * 1.1 * workRate("site");
+  const aSeason = state.at.site * 1.1 * workRate("site") * greatWorkPace();
   if (!site || !aSeason) {
     return null;
   }

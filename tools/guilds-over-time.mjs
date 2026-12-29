@@ -1,4 +1,4 @@
-// Can an average player keep three or four guilds? Plays the same games with players who look after them in different ways.
+// How many cities have a trade by the second and third reign, and how many keep it? Plays the same games with players who look after them in different ways.
 // Run: node tools/guilds-over-time.mjs [games] [seasons]
 let dice = 1;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
@@ -9,9 +9,10 @@ const { beginTowns } = await import("../src/rules/towns.js");
 const { followOrdersFrom, sendCrew, spareGrain } = await import("../src/rules/orders.js");
 const { mattersPassMonth } = await import("../src/matters/matters.js");
 const { cityCrews, crewsAtHome } = await import("../src/rules/city-crews.js");
-const { allGuilds, guildOf } = await import("../src/guilds/guilds.js");
-const { TRADES } = await import("../src/guilds/trades.js");
-const { canTeach, startGuild } = await import("../src/guilds/teaching.js");
+const { allGuilds, guildOf, guildsIn, guildsOf } = await import("../src/guilds/guilds.js");
+const { CITIES } = await import("../src/text/cities.js");
+const { TRADE_IDS, TRADES } = await import("../src/guilds/trades.js");
+const { canTeach, canTeachIn, startGuild } = await import("../src/guilds/teaching.js");
 const { finishReign, reignVerdict, succession } = await import("../src/rules/reign.js");
 const { sendLinenTo } = await import("../src/rules/linen.js");
 const stateModule = await import("../src/rules/state.js");
@@ -46,7 +47,7 @@ function answerScenes() {
       continue;
     }
     while (scene && scene.opts) {
-      scene = pick(allowed(scene.opts)).f();
+      scene = pick(allowed(scene.opts))?.f();
     }
   }
   return false;
@@ -63,6 +64,10 @@ const PLANS = {
     ],
     start: [],
   },
+  // `every` is how many seasons go by before they think of another school, and `until` the last reign in which they do.
+  "ordinary player": { shops: [], every: 3 },
+  "in a hurry": { shops: [], every: 1 },
+  "stops after two reigns": { shops: [], every: 3, until: 2 },
   "average player": {
     shops: [
       [SAIS, "looms"],
@@ -86,16 +91,53 @@ const PLANS = {
       [ELEPHANTINE, "scribes"],
     ],
   },
+  "lives by its woods": {
+    shops: [
+      [SAIS, "looms"],
+      [HERAKLEOPOLIS, "wood"],
+      [ELEPHANTINE, "copper"],
+    ],
+    start: [
+      [HERAKLEOPOLIS, "woodcutters"],
+      [ELEPHANTINE, "boatmen"],
+    ],
+  },
 };
 
+const CAREFUL = { gold: 6, grain: 14 }; // what an ordinary player keeps back
+
+// Opens a school in the first city that has no trade. It's any trade that they can pay for
+// and that nobody has yet, which isn't clever of them.
+function opensASchool() {
+  const city = CITIES.findIndex((_, index) => canTeachIn(index) && !guildsIn(index).length);
+  if (city < 0 || now().gold < CAREFUL.gold || now().grain < CAREFUL.grain) {
+    return 0;
+  }
+  const trades = TRADE_IDS.filter((trade) => !guildsOf(trade).length);
+  return startGuild(city, pick(trades.length ? trades : TRADE_IDS), true) ? 1 : 0;
+}
+
+// Cities with a grown guild, and with one that wants for nothing, as each reign ends.
+function countReign(name, reign) {
+  const grown = allGuilds().filter(({ how }) => how !== "learning");
+  const cities = (list) => new Set(list.map(({ city }) => city)).size;
+  const sums = ((reigns[name] ??= {})[reign] ??= { games: 0, cities: 0, thriving: 0, standing: 0 });
+  sums.games++;
+  sums.cities += cities(grown);
+  sums.thriving += cities(grown.filter(({ how }) => how === "thriving"));
+  sums.standing += now().cities.filter((city) => !city.dead && !city.held).length;
+}
+
 const rows = {};
-for (const [name, { shops, start }] of Object.entries(PLANS)) {
+const reigns = {};
+for (const [name, { shops, start = [], every, until = Infinity }] of Object.entries(PLANS)) {
   const total = {
     seasons: 0,
     gold: 0,
     grain: 0,
     folk: 0,
     linen: 0,
+    acacia: 0,
     stone: 0,
     hungry: 0,
     spare: 0,
@@ -109,9 +151,14 @@ for (const [name, { shops, start }] of Object.entries(PLANS)) {
     newGame();
     beginTowns();
     const wanted = [...start];
+    let reign = now().reign;
     for (let season = 0; season < SEASONS; season++) {
       if (answerScenes()) {
         break;
+      }
+      if (now().reign !== reign) {
+        countReign(name, reign);
+        reign = now().reign;
       }
       sendLinenTo("palace");
       const working = new Map(cityCrews().map((crew) => [crew, crew.place]));
@@ -124,6 +171,9 @@ for (const [name, { shops, start }] of Object.entries(PLANS)) {
         if (crew && !working.get(crew)?.startsWith("mar") && spareGrain() > 6) {
           sendCrew(crew, place);
         }
+      }
+      if (every && season % every === 0 && now().reign <= until) {
+        begun += opensASchool();
       }
       const [next] = wanted;
       if (next && canTeach(...next) && now().grain > 25 && startGuild(...next)) {
@@ -148,6 +198,7 @@ for (const [name, { shops, start }] of Object.entries(PLANS)) {
       total.spare += spareGrain();
       total.folk += now().cities.reduce((sum, city) => sum + city.you, 0) / now().cities.length;
       total.linen += now().linen || 0;
+      total.acacia += now().acacia || 0;
       total.hungry += now().grain <= 0 ? 1 : 0;
     }
     for (const guild of allGuilds()) {
@@ -165,6 +216,7 @@ for (const [name, { shops, start }] of Object.entries(PLANS)) {
     grain: each(total.grain),
     spare: each(total.spare),
     linen: each(total.linen),
+    acacia: each(total.acacia),
     stone: each(total.stone),
     people: each(total.folk),
     "empty stores": each(total.hungry),
@@ -173,3 +225,17 @@ for (const [name, { shops, start }] of Object.entries(PLANS)) {
   console.log(name, JSON.stringify(ends));
 }
 console.table(rows);
+for (const [name, list] of Object.entries(reigns)) {
+  console.log(`Cities with a trade as each reign ends: ${name}`);
+  console.table(
+    Object.fromEntries(
+      Object.entries(list).map(([reign, { games, ...sums }]) => [
+        `reign ${reign}`,
+        {
+          games,
+          ...Object.fromEntries(Object.entries(sums).map(([key, sum]) => [key, +(sum / games).toFixed(1)])),
+        },
+      ]),
+    ),
+  );
+}

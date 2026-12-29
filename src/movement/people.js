@@ -54,7 +54,7 @@ const FIELD_WORK = [["sit", "sit", "sit"], SOWING, HARVEST];
 
 const WORK_AT_PLACE = {
   canals: ["hoe", "hoe", { carries: "basket" }],
-  ovens: ["grind", "grind", { carries: "breadBasket" }],
+  ovens: ["grind", "grind", { carries: "basket" }],
   vines: ["pick", "pick", { carries: "fruitBasket" }],
   copper: ["chisel", "maul", { carries: "basket" }],
   mine: ["chisel", "maul", { carries: "basket" }],
@@ -148,7 +148,7 @@ function standingSpot(place, group, member) {
     return [spot.x - 1.2 + group * 1.05 + stoneX, spot.z + 0.95 + stoneZ, stoneTurn];
   }
   if (place === "ovens") {
-    return [spot.x - 1 + group * 0.85 + nudgeX, spot.z + 1.45 + nudgeZ, Math.PI + (member - 1) * 0.4];
+    return [spot.x - 1 + group * 0.85 + nudgeX, spot.z + 3 + nudgeZ, Math.PI + (member - 1) * 0.4];
   }
   if (place === "vines") {
     return [spot.x - 0.8 + group * 0.8 + nudgeX, spot.z + 1.75 + nudgeZ * 0.6, Math.PI + (member - 1) * 0.5];

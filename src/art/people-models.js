@@ -11,6 +11,7 @@ import {
   Vector2,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { enemyClothes, enemyThings } from "./enemy-models.js";
 import { box, cylinder, material, paint, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 
@@ -151,6 +152,24 @@ const toolShapes = {
     placeShape(cylinder(0.032, 0.032, 0.02, "#7a4526", 0, -0.01, 0, 7), -0.05, -0.07, 0.006, Math.PI / 2),
     placeShape(cylinder(0.028, 0.028, 0.02, "#7a4526", 0, -0.01, 0, 7), 0.05, -0.12, 0.006, Math.PI / 2),
   ]),
+  // What an enemy carries: a round shield, a torch, and the pole that they follow.
+  roundShield: mergeGeometries([
+    placeShape(cylinder(0.125, 0.125, 0.014, "#5b1a12", 0, -0.007, 0, 16), 0, 0, 0, Math.PI / 2),
+    placeShape(cylinder(0.105, 0.105, 0.014, "#c23a22", 0, -0.007, 0, 16), 0, 0, 0.005, Math.PI / 2),
+    ball(0.034, 0.034, 0.02, "#d9a441", 0, 0, 0.012, 9, 6),
+  ]),
+  torch: mergeGeometries([
+    cylinder(0.01, 0.013, 0.3, WOOD, 0, -0.08, 0, 6),
+    ball(0.026, 0.03, 0.026, "#3a241a", 0, 0.23, 0, 7, 5),
+    placeShape(paint(new ConeGeometry(0.042, 0.15, 7), "#f07a1e"), 0, 0.31, 0),
+    placeShape(paint(new ConeGeometry(0.022, 0.1, 6), "#ffd75a"), 0, 0.3, 0.012),
+  ]),
+  warPole: mergeGeometries([
+    cylinder(0.011, 0.011, 1.3, WOOD, 0, -0.42, 0, 6),
+    box(0.34, 0.24, 0.012, "#b3261a", 0.17, 0.6, 0),
+    box(0.34, 0.035, 0.016, "#f0b93a", 0.17, 0.7, 0),
+    ball(0.05, 0.035, 0.05, "#1d1512", 0, 0.88, 0, 8, 6),
+  ]),
   basket: basketShape("#8a5a34"),
   fruitBasket: basketShape("#4b2a4a"),
   breadBasket: basketShape("#d9a65c"),
@@ -187,6 +206,8 @@ const toolShapes = {
     placeShape(box(0.12, 0.05, 0.26, "#a89a88"), 0, 0.0, 0, 0.14),
     placeShape(cylinder(0.018, 0.018, 0.13, "#8d8072", 0, -0.065, 0, 7), 0, 0.075, -0.02, 0, 0, Math.PI / 2),
   ]),
+  ...enemyThings,
+  ...enemyClothes,
 };
 
 const FACETED_TOOLS = ["maul", "carriedStone", "workedStone", "hoe"];
