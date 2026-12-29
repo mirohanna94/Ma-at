@@ -2,7 +2,7 @@
 // pharaoh can ask, and then decides, and hears by chance months later what came of it. Each story comes once in a game.
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, guestPerson, newGuest, onLater } from "../rules/later.js";
-import { pick, random } from "../rules/random.js";
+import { pick, random, rollTraits } from "../rules/random.js";
 import { lineFor } from "../rules/sliders.js";
 import { state } from "../rules/state.js";
 import { godOf } from "../rules/temples.js";
@@ -66,6 +66,7 @@ export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
   for (const who in cast) {
     const [role, more] = cast[who];
     story.people[who] = newGuest(place(role, city), more);
+    guestPerson(story.people[who]).tr = rollTraits();
   }
 
   // Asking never ends it. What can be decided is always there, under what is left to ask.

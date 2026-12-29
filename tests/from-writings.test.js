@@ -109,6 +109,15 @@ test("the speaker’s own character chooses the words, and anybody else says the
   }
 });
 
+test("the people in a story aren’t all alike", () => {
+  begin();
+  const texts = new Set();
+  for (let count = 0; count < 60; count++) {
+    texts.add(tell("witnesses", { truth: "forged" }).opts[0].f().text);
+  }
+  assert.equal(texts.size, 2);
+});
+
 test("somebody who only spoke at the first hearing comes back with the same name", () => {
   begin();
   const scene = tell("stone", { truth: "forged", city: 1 });
