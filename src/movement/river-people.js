@@ -52,9 +52,25 @@ function lookAtWork(job, number, child) {
   return WOMENS_WORK.includes(job) && number % 4 ? womanLook(number) : workerLook(number);
 }
 
+// Somebody who goes from one thing to the next, without their hands jumping there.
+const EASES_IN = 0.45; // seconds
+function easedPose(person, job, beat) {
+  if (person.job !== job) {
+    // Whoever has just come walks up with empty hands.
+    Object.assign(person, { from: person.job ?? "watch", fromBeat: person.beat ?? beat, job, eased: 0 });
+  }
+  person.beat = beat;
+  person.eased = Math.min(1, person.eased + secondsNow / EASES_IN);
+  if (person.eased === 1) {
+    return jobPose(job, beat);
+  }
+  const share = person.eased * person.eased * (3 - 2 * person.eased);
+  return watchPose(jobPose(person.from, person.fromBeat), job, beat, share);
+}
+
 // Somebody who works, sits or stands in one place. `beat` is where they are in the movement of their work, and `of` is what
 // flies up when their tool lands, if it isn't the usual thing (src/movement/strokes.js). Somebody `still` has no eyes for the
-// royal barge.
+// royal barge. Somebody who `eases` changes from one job to another before your eyes.
 export function drawAtWork(
   x,
   z,
@@ -62,7 +78,14 @@ export function drawAtWork(
   job,
   number,
   beat,
-  { y = standingHeight(x, z), child = false, of, look = lookAtWork(job, number, child), still = false } = {},
+  {
+    y = standingHeight(x, z),
+    child = false,
+    of,
+    look = lookAtWork(job, number, child),
+    still = false,
+    eases = false,
+  } = {},
 ) {
   if (!roomForMore()) {
     return;
@@ -71,7 +94,7 @@ export function drawAtWork(
   watcher.x = x;
   watcher.z = z;
   const watching = still ? 0 : watchAmount(watcher, secondsNow, number);
-  let pose = jobPose(job, beat);
+  let pose = eases ? easedPose(watcher, job, beat) : jobPose(job, beat);
   let facing = turn;
   if (watching) {
     const left = groundThing(pose);
@@ -106,6 +129,9 @@ export function drawWalking(
     look = child ? childLook(number) : workerLook(number),
   } = {},
 ) {
+  if (watchers[number]) {
+    watchers[number].job = undefined;
+  }
   if (roomForMore()) {
     const size = child ? CHILD_SIZE : SIZE * look.size;
     draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child, look);

@@ -20,11 +20,15 @@ const TAU_A_SECOND = (Math.PI * 2) / 26;
 const MOST_TURN = 45; // degrees from one picture to the next
 // People pray once through in the 26 seconds that they stay.
 const OWN_PACE = { drill: 1, throwMud: 1.5, pray: TAU_A_SECOND, prayWithGift: TAU_A_SECOND };
-const WOMEN = ["pray", "prayWithGift", "adore", "wail", "dustOnHead", "bowedDown", "weep", "headDown"];
+const WOMEN = ["pray", "prayWithGift", "adore", "wail", "dustOnHead", "bowedDown", "weep", "headDown"].concat(
+  "eat drink pourBeer laugh laughSitting haggle haggleSitting weighOut clap dance".split(" "),
+);
 const JOBS = (
   "hoe maul chop chisel dress sickle pick guard grind sit sitFolded refuse speak throwMud wash mould winnow shaduf " +
   "cast write talk watch wave draw plead protest drill offerPlate offerMirror " +
-  "pray prayWithGift adore bless wail dustOnHead bowedDown weep headDown"
+  "pray prayWithGift adore bless wail dustOnHead bowedDown weep headDown " +
+  "eat drink pourBeer laugh laughSitting haggle haggleSitting handOver weighOut flute clap dance wrestle joust punt " +
+  "clappers count"
 ).split(" ");
 
 const EVERYBODY = [...JOBS.map((job) => [job, "man"]), ...WOMEN.map((job) => [job, "woman"])];

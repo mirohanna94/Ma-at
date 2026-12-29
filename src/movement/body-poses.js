@@ -212,6 +212,7 @@ const NOT_GRIPPED = [
   "plank",
   "seedBag",
   "copperPlate",
+  "copperPiece",
   "scroll",
   "workedStone",
   "grindstone",

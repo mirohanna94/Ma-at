@@ -1,5 +1,7 @@
 // Everybody who lives along the river and belongs to nobody's plan: what they do in each season, and what it does to
 // the land. The happier people are, the more of them are out. Nothing here changes the numbers of the game.
+import { animateDailyLife } from "../daily-life/all.js";
+import { inDailyPlace } from "../daily-life/places.js";
 import { animateAngryCities } from "./angry-city.js";
 import { animateCopperQueues } from "./copper-queue.js";
 import { cityModels } from "../art/city-models.js";
@@ -82,9 +84,11 @@ export function animateRiverLife(seconds, time) {
     memorialStandsOn(x, z) ||
     dangers.some((danger) => Math.abs(danger - x) < DANGER) ||
     taken.some(({ at }) => SITE_SPOTS[at].s === side && Math.abs(SITE_SPOTS[at].x - x) < 3.2);
-  animateYards(time, busy, keptClear);
+  // A market or a feast beside a city needs the ground of a yard or a herd now and then.
+  const yardKeptClear = (spot) => keptClear(spot) || inDailyPlace(spot);
+  animateYards(time, busy, yardKeptClear);
   animateCaravans(seconds, time);
-  animatePastures(time, busy, keptClear);
+  animatePastures(time, busy, yardKeptClear);
   animateRoad(time, busy);
   animateDesert(time, keptClear);
   animateDesertPlaces(time, keptClear);
@@ -95,6 +99,8 @@ export function animateRiverLife(seconds, time) {
   animateBoatyard(time);
   animateFestivals(time, keptClear);
   animateAngryCities(seconds, time);
+  // Before those who walk to the temples, because they go round the market.
+  animateDailyLife(time, keptClear);
   animateWorship(time);
   animateMourners(time);
   animateCopperQueues(time);

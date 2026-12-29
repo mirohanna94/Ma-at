@@ -181,6 +181,21 @@ const toolShapes = {
   plank: box(0.055, 0.022, 0.72, "#b98a55", 0, 0, 0),
   stick: cylinder(0.007, 0.008, 0.66, WOOD, 0, -0.38, 0, 5),
   winnowFan: box(0.07, 0.17, 0.02, "#8d6236", 0, 0.02, 0),
+  // What people eat, drink and play with (src/daily-life/).
+  loaf: ball(0.034, 0.026, 0.026, "#c98d4a", 0, 0.004, 0, 8, 6),
+  cup: mergeGeometries([
+    cylinder(0.016, 0.027, 0.045, "#b8623c", 0, -0.02, 0, 9),
+    cylinder(0.022, 0.022, 0.003, "#d9a650", 0, 0.021, 0, 9),
+  ]),
+  beerJar: mergeGeometries([
+    ball(0.05, 0.068, 0.05, "#a8603f", 0, -0.02, 0, 9, 7),
+    cylinder(0.024, 0.03, 0.06, "#a8603f", 0, 0.03, 0, 9),
+    cylinder(0.028, 0.024, 0.012, "#c77a55", 0, 0.088, 0, 9),
+  ]),
+  copperPiece: box(0.045, 0.02, 0.028, COPPER, 0, 0, 0),
+  flute: cylinder(0.0065, 0.0065, 0.5, "#b98a4e", 0, -0.13, 0, 6),
+  longPole: cylinder(0.008, 0.01, 1.05, "#c9a266", 0, -0.32, 0, 6),
+  clapStick: cylinder(0.009, 0.007, 0.17, "#e8dcc0", 0, -0.02, 0, 6),
   scroll: box(0.13, 0.008, 0.09, "#efe0b4", 0, 0, 0),
   // Things that stay on the ground in front of the person using them.
   workedStone: mergeGeometries([
