@@ -59,7 +59,8 @@ const MOVE = `
     float speed=how.x, phase=how.y, kind=floor(how.z+.5), extra=floor(how.w/10.), size=from.w; float robe=mod(how.w,10.);
     vec3 way=to.xyz-from.xyz; float len=max(length(way.xz),.001); vec2 dir=way.xz/len; float t=0.;
     vec3 at=from.xyz;
-    if(speed>0.){ float d=uTime*speed+phase*len*2.; if(to.w>.5){ t=fract(d/len); } else { float k=mod(d,2.*len); t=k<len?k/len:2.-k/len; if(k>=len) dir=-dir; } at=mix(from.xyz,to.xyz,t); if(to.w>.5) size*=smoothstep(0.,.02,t)*(1.-smoothstep(.98,1.,t)); }
+    if(to.w>1.5){ t=clamp((uTime-phase)*speed/len,0.,1.); at=mix(from.xyz,to.xyz,t); if(to.w>2.5) size*=smoothstep(0.,.02,t)*(1.-smoothstep(.97,1.,t)); else if(t>=1.) speed=0.; } // goes once, and then stays or is gone
+    else if(speed>0.){ float d=uTime*speed+phase*len*2.; if(to.w>.5){ t=fract(d/len); } else { float k=mod(d,2.*len); t=k<len?k/len:2.-k/len; if(k>=len) dir=-dir; } at=mix(from.xyz,to.xyz,t); if(to.w>.5) size*=smoothstep(0.,.02,t)*(1.-smoothstep(.98,1.,t)); }
     float beat=uTime*(speed>0.?speed*3.4:2.6)/max(from.w,.4)+phase*40.;
     bool hide=false;
     if(limb>4.5&&limb<5.5) hide=!(kind==6.); if(limb>5.5&&limb<6.5) hide=!(kind==7.||kind==8.); if(limb>8.5&&limb<9.5) hide=!(kind==7.||kind==8.);
@@ -116,9 +117,9 @@ export class Life {
     const r = this.r, pose = POSE[o.pose || "walk"], woman = o.woman ?? (o.pose === undefined && r() < 0.42), priest = o.priest;
     const moving = [0, 3, 6, 8].includes(pose) && !o.still;
     const robe = priest ? 3 : woman ? 2 : o.robe ? 1 : 0;
-    this.list.push({ kind: "person", from, to, speed: moving ? o.speed ?? r.between(0.9, 1.5) : 0, phase: o.phase ?? r(), pose, loop: o.loop ? 1 : 0, robe, size: (o.size ?? r.between(0.93, 1.05)) * (woman ? 0.95 : 1), skin: o.skin || r.pick(SKINS), cloth: o.cloth || (woman ? r.pick(DRESS) : r.pick(LINEN)) });
+    this.list.push({ kind: "person", from, to, speed: moving ? o.speed ?? r.between(0.9, 1.5) : 0, phase: o.phase ?? r(), pose, loop: +(o.loop || 0), robe, size: (o.size ?? r.between(0.93, 1.05)) * (woman ? 0.95 : 1), skin: o.skin || r.pick(SKINS), cloth: o.cloth || (woman ? r.pick(DRESS) : r.pick(LINEN)) });
   }
-  beast(kind, from, to, o = {}) { const r = this.r; this.list.push({ kind, from, to, speed: o.still ? 0 : o.speed ?? r.between(0.5, 0.9), phase: o.phase ?? r(), pose: o.load ? 6 : o.still ? 1 : 0, loop: o.loop ? 1 : 0, robe: 0, size: (o.size ?? 1) * r.between(0.9, 1.08), skin: "#ffffff", cloth: r.pick(HIDE[kind]) }); }
+  beast(kind, from, to, o = {}) { const r = this.r; this.list.push({ kind, from, to, speed: o.still ? 0 : o.speed ?? r.between(0.5, 0.9), phase: o.phase ?? r(), pose: o.load ? 6 : o.still ? 1 : 0, loop: +(o.loop || 0), robe: 0, size: (o.size ?? 1) * r.between(0.9, 1.08), skin: "#ffffff", cloth: r.pick(HIDE[kind]) }); }
   // People standing about in an area, facing a point if there is one
   gather(x, y, z, rx, rz, count, o = {}) {
     for (let k = 0; k < count; k++) {

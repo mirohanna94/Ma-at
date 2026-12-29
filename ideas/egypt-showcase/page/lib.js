@@ -22,7 +22,7 @@ export const clouds = (x, z) => noise(x, z) * 0.55 + noise(x * 2.1 + 9, z * 2.1)
 // Light and time, shared by every shader
 export const shared = {
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0.4, 0.7, 0.5) }, uGlow: { value: new THREE.Color() },
-  uNight: { value: 0 }, uHall: { value: new THREE.Vector4(0, 0, 0, 0) }, uHallTop: { value: 0 }, uHaze: { value: 0.00016 },
+  uNight: { value: 0 }, uSeason: { value: new THREE.Vector3(0, 0, 0) }, uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uLight: { value: new THREE.Color() }, uHall: { value: new THREE.Vector4(0, 0, 0, 0) }, uHallTop: { value: 0 }, uHaze: { value: 0.00016 },
   uShade: { value: 0.35 }, uEmpty: { value: 0 },
 };
 
@@ -52,7 +52,7 @@ export function dress(material, { worn = 0, ground = false, stencil = false } = 
         #endif
         vW = (modelMatrix*atW).xyz;` + (ground ? "vLand=land; vUp=normal;" : ""));
     let f = s.fragmentShader.replace("#include <common>", `#include <common>
-      varying vec3 vW; uniform float uTime,uNight,uHallTop,uHaze,uShade,uEmpty; uniform vec3 uSun,uGlow; uniform vec4 uHall; uniform sampler2D tNoise;
+      varying vec3 vW; uniform float uTime,uNight,uHallTop,uHaze,uShade,uEmpty; uniform vec3 uSun,uGlow,uSeason,uZenith,uHorizon,uLight; uniform vec4 uHall; uniform sampler2D tNoise;
       ${ground ? "varying vec3 vLand; varying vec3 vUp;" : ""}
       float insideHall(vec3 p){ if(uHallTop<=0.) return 0.; vec2 a=smoothstep(uHall.xy-vec2(1.,1.),uHall.xy+vec2(9.,3.),p.xz)*(1.-smoothstep(uHall.zw-vec2(9.,3.),uHall.zw+vec2(1.,1.),p.xz)); return a.x*a.y*(1.-smoothstep(uHallTop-.6,uHallTop+.4,p.y)); }`);
     f = f.replace("#include <lights_fragment_end>", `
@@ -65,7 +65,17 @@ export function dress(material, { worn = 0, ground = false, stencil = false } = 
       { vec2 q=vec2(vW.x+vW.z,vW.y); float n=texture2D(tNoise,q*.019).r*.55+texture2D(tNoise,q*.07+.3).r*.45; float bare=smoothstep(${(1.02 - worn * 0.36).toFixed(3)},${(0.86 - worn * 0.36).toFixed(3)},n);
         float lum=dot(diffuseColor.rgb,vec3(.3,.5,.2)); vec3 stone=vec3(.70,.55,.37)*(.62+.45*lum); diffuseColor.rgb=mix(mix(diffuseColor.rgb,stone,${(worn * 0.42).toFixed(3)}),stone,bare); }`);
     if (ground) f = f.replace("#include <map_fragment>", GROUND).replace("#include <normal_fragment_maps>", THREE.ShaderChunk.normal_fragment_maps.replace("texture2D( normalMap, vNormalMapUv )", "mix(texture2D(normalMap,vNormalMapUv),mix(texture2D(normalMap,vec2((vW.x+vW.z)*.034,vW.y*.02)),texture2D(normalMap,vec2(vW.y*.05,(vW.x+vW.z)*.02).yx*vec2(.4,2.)),.5),1.-smoothstep(.62,.9,normalize(vUp).y))"));
+    // In the flood the fields are shallow water, and only the banks between them stay dry.
     f = f.replace("#include <fog_fragment>", `
+      ${ground ? `{ vec2 cell=vec2(vW.x/46.,vW.z/17.+floor(vW.x/46.)*.37),in_=fract(cell); float kept=step(.62,fract(sin(dot(floor(cell),vec2(12.9898,78.233)))*43758.5453)); float bank=(1.-kept)*3.+min(min(in_.x,1.-in_.x)*46.,min(in_.y,1.-in_.y)*17.); float far=length(vW-cameraPosition);
+        float level=texture2D(tNoise,vW.xz*.004).r*.5+texture2D(tNoise,vW.xz*.0013+.3).r*.5; float wet=smoothstep(.98,.72,level+1.-uSeason.x*1.3)*smoothstep(.75,.95,vLand.y)*mix(smoothstep(.4,1.,bank),.94,smoothstep(350.,1200.,far));
+        vec3 way=(vW-cameraPosition)/far; float w=texture2D(tNoise,vW.xz*.045+uTime*.006).r-texture2D(tNoise,vW.xz*.052-uTime*.005+.4).r; vec3 nn=normalize(vec3(w*.10,1.,w*.07)); vec3 r=reflect(way,nn); r.y=abs(r.y);
+        float f=.05+.95*pow(1.-max(dot(-way,nn),0.),4.); vec3 sea=mix(vec3(.15,.125,.07)*(uLight*.85+.05),mix(uHorizon,uZenith,pow(r.y,.5)),f*.9)+uLight*(pow(max(dot(r,uSun),0.),220.)*3.+pow(max(dot(r,uSun),0.),24.)*.12);
+        // this runs after the picture's colours are made ready for the screen, so the water needs the same
+        #ifdef TONE_MAPPING
+          sea=toneMapping(sea);
+        #endif
+        gl_FragColor.rgb=mix(gl_FragColor.rgb,linearToOutputTexel(vec4(sea,1.)).rgb,wet); }` : ""}
       { vec3 way=vW-cameraPosition; float far=length(way); way/=max(far,.001);
         float low=exp(-max(vW.y,0.)/260.);
         float haze=1.-exp(-pow(far*uHaze,1.25)*(.35+.65*low));
@@ -88,9 +98,11 @@ const GROUND = `
     float h=fract(sin(dot(id,vec2(12.9898,78.233)))*43758.5453);
     float rows=.86+.14*sin(p.y*7.)+.1*(near-.8);
     vec3 crop=h<.42?vec3(.17,.28,.07):h<.66?vec3(.30,.37,.10):h<.84?vec3(.60,.47,.18):vec3(.24,.16,.09);
+    // x is the flood, y the growing, z the harvest. Without any of them every field is in its own state.
+    crop=mix(crop,vec3(.20,.15,.09),uSeason.x); crop=mix(crop,mix(vec3(.13,.29,.05),vec3(.25,.40,.09),h),uSeason.y); crop=mix(crop,mix(vec3(.72,.50,.15),vec3(.56,.40,.13),h),uSeason.z);
     crop=mix(crop*rows*(.42+.5*g),sand,uEmpty*.0);
-    float ditch=min(min(in_.x,1.-in_.x)*46.,min(in_.y,1.-in_.y)*17.);
-    crop=mix(vec3(.10,.17,.14),mix(vec3(.30,.27,.12)*g*1.2,crop,smoothstep(1.,2.2,ditch)),smoothstep(.25,.7,ditch));
+    float ditch=min(min(in_.x,1.-in_.x)*46.,min(in_.y,1.-in_.y)*17.); ditch=mix(ditch,9.,uSeason.x*.8);
+    crop=mix(vec3(.09,.12,.07),mix(vec3(.30,.27,.12)*g*1.2,crop,smoothstep(1.,2.2,ditch)),smoothstep(.25,.7,ditch));
     float steep=1.-smoothstep(.62,.90,normalize(vUp).y);
     float bed=texture2D(map,vec2(p.x+p.y,vW.y*3.1)*.0065).r*.6+texture2D(map,vec2(vW.y*.031,(p.x-p.y)*.0012)).r*.4;
     float gully=texture2D(map,vec2((p.x+p.y)*.011,vW.y*.0012)).r; vec3 rock=mix(vec3(.30,.18,.10),vec3(.66,.44,.26),smoothstep(.66,1.,bed))*(.5+.6*g)*mix(.45,1.12,smoothstep(.62,.95,gully));

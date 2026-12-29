@@ -23,8 +23,10 @@ function lie(x, z) {
   y = mix(y, 14, flat(x, z, -1830, -100, 130, 100, 40)); y = mix(y, 17, flat(x, z, -1770, 520, 80, 55, 50)); y = mix(y, 20, flat(x, z, -1880, -1180, 330, 240, 120));
   y = mix(y, 3, flat(x, z, -985, 1560, 140, 100, 50)); y = mix(y, 2, flat(x, z, -230, 1560, 170, 170, 60)); y = mix(y, 9, flat(x, z, 1500, -420, 190, 130, 80)); { const dx = x - 1500, dz = (z + 420) / 0.8, far = Math.hypot(dx, dz), side = Math.abs(Math.atan2(dz, dx)); y += (smooth(146, 236, far) * 46 - smooth(300, 560, far) * 40) * (1 - smooth(1.55, 2.15, side)); }
   { const o = Math.hypot((x - 1530) / 1.25, z - 620); y = mix(1.5, y, smooth(70, 230, o)); y -= 4.5 * (1 - smooth(12, 38, Math.hypot((x - 1530) / 1.7, z - 620))); }
+  // the pyramids stand on an open plateau, with only low hills behind them
+  const open = 1 - 0.93 * smooth(-420, -760, z) * (1 - smooth(-1900, -2250, z));
   // western cliffs, in two steps, and red hills in the east
-  const q = cliffEdge(z) - x; const steep = mix(46, 9, flat(x, z, 0, 1560, 1e9, 70, 60)); if (q > -10) y += smooth(0, steep, q) * (62 + 24 * clouds(x * 0.01, z * 0.01)) + smooth(70, 150, q) * (52 + 60 * clouds(x * 0.006, z * 0.006)) + smooth(0, 60, q) * (Math.abs(noise(x * 0.012, z * 0.024) - 0.5) * -46 + 12);
+  const q = cliffEdge(z) - x; const steep = mix(46, 9, flat(x, z, 0, 1560, 1e9, 70, 60)); if (q > -10) y += open * (smooth(0, steep, q) * (62 + 24 * clouds(x * 0.01, z * 0.01)) + smooth(70, 150, q) * (52 + 60 * clouds(x * 0.006, z * 0.006)) + smooth(0, 60, q) * (Math.abs(noise(x * 0.012, z * 0.024) - 0.5) * -46 + 12));
   const e = x - 1720 - 90 * (clouds(z * 0.007, 5) - 0.5); if (e > 0) y += smooth(0, 120, e) * (30 + 110 * clouds(x * 0.004, z * 0.005)) + smooth(40, 500, e) * 40;
   { const hill = Math.exp(-(((x + 1905) / 60) ** 2) - ((z - 520) / 120) ** 2); y += 34 * hill * (1 - flat(x, z, -1770, 520, 80, 55, 20)); }
   // the river, its banks and islands of reeds
@@ -34,7 +36,7 @@ function lie(x, z) {
 }
 // Where the town can be. 0 is outside, and more is nearer the middle.
 export function townAt(x, z) {
-  if (x > -26 && x < 352 && z > -204 && z < 274) return 0; if (Math.abs(z) < 24 && x < 0) return 0; if (Math.abs(x - 86) < 17 && z > 260) return 0; if (Math.abs(x + 268) < 36 && Math.abs(z) < 42) return 0; if (x > -238 && x < -118 && z > 22 && z < 118) return 0;
+  if (x > -122 && x < -50 && z > 22 && z < 190) return 0; if (x > -58 && x < 384 && z > -236 && z < 306) return 0; if (Math.abs(z) < 24 && x < 0) return 0; if (Math.abs(x - 86) < 17 && z > 260) return 0; if (Math.abs(x + 268) < 36 && Math.abs(z) < 42) return 0; if (x > -238 && x < -118 && z > 22 && z < 118) return 0;
   if (Math.abs(x - 350) > 700) return 0; const c = river(z); if (x < c + HALF + 34) return 0; if (Math.abs(z) < 20 && x < -230) return 0;
   const d = Math.hypot((x - 250) / 700, (z - 40) / 930) + (clouds(x * 0.006, z * 0.006) - 0.5) * 0.42; return clamp(1 - d) > 0.04 ? 1 - d : 0;
 }
@@ -42,7 +44,7 @@ export function buildLand() {
   const xs = [], zs = []; for (let x = -3500; x <= 2700; x += Math.abs(x - river(0)) < 190 || (x < -1900 && x > -2150) || (x < -1100 && x > -1220) || (x > -310 && x < -230) ? 8 : 17) xs.push(x); for (let z = -2700; z <= 2800; z += Math.abs(z) < 50 ? 6 : 17) zs.push(z);
   const W = xs.length, H = zs.length, p = new Float32Array(W * H * 3), land = new Float32Array(W * H * 3), uv = new Float32Array(W * H * 2), index = new Uint32Array((W - 1) * (H - 1) * 6); let k = 0, q = 0;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++, k++) {
-    const x = xs[i], z = zs[j], y = height(x, z), c = river(z), town = townAt(x, z) > 0 || (x > -30 && x < 356 && z > -210 && z < 280) || (Math.abs(z) < 120 && x > -460 && x < 0) || (Math.abs(x - 86) < 22 && z > 200 && z < 960);
+    const x = xs[i], z = zs[j], y = height(x, z), c = river(z), town = townAt(x, z) > 0 || (x > -62 && x < 390 && z > -242 && z < 312) || (x > -124 && x < -50 && z > 20 && z < 194) || (Math.abs(z) < 120 && x > -460 && x < 0) || (Math.abs(x - 86) < 22 && z > 200 && z < 960);
     const west = -1490 + 640 * smooth(950, 1300, z), east = 1030 - 1000 * smooth(1150, 1450, z), oasis = 1 - smooth(60, 105, Math.hypot((x - 1530) / 1.25, z - 620));
     const inValley = smooth(west - 25, west + 25, x) * (1 - smooth(east - 25, east + 25, x)) * (1 - flat(x, z, -985, 1560, 130, 90, 30)) * (1 - flat(x, z, -230, 1560, 150, 190, 60));
     p.set([x, y, z], k * 3); uv.set([x / 9, z / 9], k * 2); land.set([town ? 1 : 0, Math.max(town ? 0 : inValley * (y > -1 ? 1 : 0), oasis * 0.8), 1 - smooth(WATER, WATER + 1.7, y)], k * 3); if (Math.abs(x - c) > 400 && land[k * 3 + 2] > 0 && y > -2) land[k * 3 + 2] = 0;
@@ -53,9 +55,9 @@ export function buildLand() {
 }
 
 // ---- water and sky share the same colours
-export const air = { zenith: new THREE.Color(), horizon: new THREE.Color(), light: new THREE.Color() };
+export const air = { zenith: shared.uZenith.value, horizon: shared.uHorizon.value, light: shared.uLight.value };
 const waterLook = new THREE.ShaderMaterial({
-  uniforms: { ...shared, uZenith: { value: air.zenith }, uHorizon: { value: air.horizon }, uLight: { value: air.light } },
+  uniforms: shared,
   vertexShader: "varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }",
   fragmentShader: `varying vec3 vW; uniform float uTime,uHaze,uNight; uniform vec3 uSun,uGlow,uZenith,uHorizon,uLight;
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.54); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
@@ -71,13 +73,13 @@ const waterLook = new THREE.ShaderMaterial({
 });
 export function pool({ x, z, w, d, y }) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), waterLook); m.position.set(x, y, z); return m; }
 export function buildSky() {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(8000, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...shared, uZenith: { value: air.zenith }, uHorizon: { value: air.horizon }, uLight: { value: air.light } },
+  const m = new THREE.Mesh(new THREE.SphereGeometry(8000, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: shared,
     vertexShader: "varying vec3 vD; void main(){ vD=normalize(position); vec4 p=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.); gl_Position=p.xyww; }",
     fragmentShader: `varying vec3 vD; uniform vec3 uSun,uGlow,uZenith,uHorizon,uLight; uniform float uNight,uTime; float h(vec3 p){ return fract(sin(dot(p,vec3(12.98,78.23,37.7)))*43758.54); }
       float h2(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.54); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
       void main(){ vec3 d=normalize(vD); float up=max(d.y,0.); vec3 c=mix(uHorizon,uZenith,pow(up,.52)); float s=max(dot(d,uSun),0.); c=mix(c,uGlow,pow(s,5.)*.62*(1.-up*.6)); c+=uLight*(pow(s,900.)*6.+pow(s,60.)*.14)*(1.-uNight);
         vec2 q=d.xz/(d.y+.16); float w=n(q*vec2(1.1,3.2)+uTime*.004)*.5+n(q*vec2(2.7,8.)+3.)*.3+n(q*vec2(7.,19.))*.2; c=mix(c,mix(uHorizon*1.15,uGlow,.25)+.04,smoothstep(.52,.86,w)*.42*smoothstep(.02,.25,d.y)*(1.-uNight*.8));
-        vec3 g=floor(d*260.); float st=step(.9972,h(g))*smoothstep(.02,.3,d.y); c+=st*uNight*(.35+.65*h(g+3.))*(.75+.25*sin(uTime*3.+h(g)*50.)); gl_FragColor=vec4(c,1.);
+        vec3 g=floor(d*260.); float st=step(.9972,h(g))*smoothstep(.42,.12,length(fract(d*260.)-.5))*1.6*smoothstep(.02,.3,d.y); c+=st*uNight*(.35+.65*h(g+3.))*(.75+.25*sin(uTime*3.+h(g)*50.)); gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` }));

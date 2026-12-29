@@ -3,7 +3,11 @@
 A draft to look at, not part of the game. It came from a wish for a giant temple like Karnak, for wilder things in cities and
 deserts, for things in different states, and for life. Nothing here is approved for the game yet.
 
-Private copy to fly and walk through: https://claude.ai/artifact/A42dtrgLzr8tNMgtfGo9H4
+The verdict on the look was yes: this is the level wanted, for the scale and density of the people and for the day and night
+cycles. Walking through on foot is not wanted. A camera flight is, and so is a try at using the city itself as the menu, on
+Thebes only.
+
+Private copy to look at: https://claude.ai/artifact/A42dtrgLzr8tNMgtfGo9H4
 
 ## What is in it
 
@@ -18,6 +22,22 @@ Private copy to fly and walk through: https://claude.ai/artifact/A42dtrgLzr8tNMg
 | Painters' village, with a funeral on the road | any day |
 | Pyramids | new, being built, stripped and worn |
 | Oasis | any day |
+
+**Season change** is a flight of 38 seconds for each season: the river, the crowded city, a night, a sunrise over the
+fields and a sunset behind the pyramids. The fields are flooded, green or ripe. The page opens with it, and a tap skips it.
+
+**Tap on Thebes** has no menu apart from the city. Signs mark what can be tapped, somebody comes out to talk, and the city
+shows what was decided:
+
+| Tap | Who talks | What you then see |
+| --- | --- | --- |
+| Granary, where the full bins are the count | Granary scribe | a bin empties, and donkeys leave or people come for grain |
+| Temple of Amun | A priest | poles and painters on the tower, or people bringing gifts |
+| Workshops | The master of each one | more work outside, or painters moving into the empty one |
+| Harbour | Harbour master | a boat leaves for Byblos |
+| The mayor, waiting with families whose street may go | The mayor | the families cheer, or go |
+
+The amounts and most of the words are made up for the draft, and nothing is saved or counted.
 
 The hour can be changed everywhere, and the city can be made fuller or emptier.
 
@@ -38,6 +58,10 @@ The hour can be changed everywhere, and the city can be made fuller or emptier.
   [Karnak hypostyle hall project](https://www.memphis.edu/hypostyle/). The front gate is the second pylon, as it was around
   1070 BC, with rows of ram sphinxes ([Digital Karnak](https://digitalkarnak.ucsc.edu/)).
 - The 172 men on four ropes, and the man pouring water, follow the painting in the tomb of Djehutihotep.
+- The great temple grew over the old town, and houses were probably kept back from it
+  ([UCLA Encyclopedia of Egyptology](https://escholarship.org/uc/item/1q346284)), so there is open ground around its walls. The
+  granary and workshops on that ground are a guess.
+- The pyramids stand far closer to the temple than they really do.
 - The city plan, the fortress, the oasis and how each place falls apart are guesses. Distances between places are far
   shorter than the real ones.
 - The great temple of the giants and the cliff temple were older than 1070 BC, so "being built" shows an earlier time.
@@ -45,10 +69,12 @@ The hour can be changed everywhere, and the city can be made fuller or emptier.
 ## Files
 
 - `page/`: the page. `main.js` holds the list of places, the camera, the light and the buttons. `temple.js`, `city.js`,
-  `desert.js` and `land.js` build the places, `life.js` the people, animals, smoke and lamps, and `lib.js` the shared tools.
+  `desert.js` and `land.js` build the places, `life.js` the people, animals, smoke and lamps, and `lib.js` the shared tools. `flyover.js` is the season flight, and `thebes.js` the places and people to tap.
 - `page/three.js` is not kept here. Run `npm ci`, then
   `cp ../../node_modules/three/build/three.module.min.js page/three.js` from this folder.
 - `page/statues.json` comes from the game's own statues: `node export-statues.mjs`.
 - `page/tex/` comes from museum pictures: `python3 make-textures.py <folder of originals> page/tex`. See [credits](credits.md).
 - `run.cjs` plays with the page and reports errors. `shoot.cjs` takes pictures:
-  `node shoot.cjs <folder> 1000x600 temple:new:10 hall:sand`.
+  `node shoot.cjs <folder> 1000x600 temple:new:10 hall:sand`. It also takes `film:<season>:<seconds>`
+  and `visit:<place>:<answer number>`. `taps.cjs` taps every place in Thebes and gives every answer: `node taps.cjs 0`, `1` and
+  `2` each do a third.
