@@ -6,8 +6,20 @@ black screen in between. Other cities wait until these drawings have a verdict. 
 1. `1-all-nine-on-the-nile.jpg`: all nine cities on a shortened, wider Nile, at the size they'd be next to Thebes.
 2. `2-one-way-down-into-thebes.jpg`: the view sinks from the map into the same city. The last picture is from the game.
 3. `3-how-different-they-are.jpg`: six cities at one scale, each with its own shape.
+4. `4-big-thebes-in-our-style.jpg`: Thebes on the real map in the map's own art style, today and big, then closer.
 
-## The proposal
+## The newest proposal, waiting for a verdict
+
+Picture 4. Thebes is about 23 map units wide with 500 houses from the game's own parts, and it's the same city from the boat and
+in the streets. People are about a third of today's size. The Thebes that can be visited now would be redone this way.
+`mock-up-in-our-style.js` draws it; it was made on the branch with the wider Nile.
+
+## Another idea from the same talk
+
+A strong city pulls on the towns round it: young people leave a farming town for its guild or its army. The pharaoh can forbid
+it, which pleases the older farmers, and displeases the young and the army. Not built.
+
+## The first proposal
 
 - One Thebes at every height, drawn simply from far away and in full close by, and loaded while the boat is on its way.
 - The map is laid out again, because the cities take land that farms and new towns use now. Two or three cities fit in a view.
