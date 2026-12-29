@@ -36,9 +36,9 @@ export function clearLandNews() {
 
 const HIGHEST = 150; // in a raid the words are always shown, below the signs at the top
 
-function addLabel(text, { x, z }, bad) {
+function addLabel(text, { x, z }, bad, wait = 0.5) {
   const element = make("div", "land" + (bad ? " bad" : ""), text);
-  element.style.animationDelay = 0.5 + labels.length * 0.35 + "s";
+  element.style.animationDelay = wait + labels.length * 0.35 + "s";
   byId("landnews").append(element);
   labels.push({ element, spot: { x, y: groundHeight(x, z), z } });
 }
@@ -152,36 +152,54 @@ async function hearTowns(towns) {
 const spotOf = ({ carvers, grove, wood }) =>
   carvers !== undefined ? carversYard(carvers) : grove === undefined ? woodSpot(wood) : groveSpot(grove);
 
-const RAID_LOOK = 21;
-// A phone held upright sees less to the sides, so there the view has to be placed with more care.
-const NARROW_LEAN = { coming: 0.4, guard: 0.6, breaking: 0, osiris: 1.35 };
+// How far away the view is, and how low, for each part of a raid. It comes in close for the fight.
+const WIDE = { d: 21, el: 0.66 };
+const CLOSE = { d: 9.6, el: 0.46 };
+const VIEWS = {
+  coming: { d: 19, el: 0.52 },
+  comescharge: { d: 17, el: 0.5 },
+  comesarrows: { d: 17, el: 0.5 },
+  comeswall: { d: 16, el: 0.5 },
+  clash: CLOSE,
+  lastMan: { d: 8.6, el: 0.42 },
+  backToBack: { d: 8.6, el: 0.42 },
+  rout: { d: 11, el: 0.46 },
+};
+// A phone held upright sees less to the sides, so it has to stand further back.
+const NARROW = 1.45;
 
-// The view goes to the city that is being lost, and stays until it has come down. It looks towards where the enemy comes
-// from first, and says in a few words who is who.
+// The view goes to the city that is being lost, and stays until it has come down. A few words say who is who.
 async function watchRaid(city) {
   clearLandNews();
   const { x, z } = cityModels[city];
+  const { el } = viewGoal;
   const goBack = glideTo({ x, z: z + 1 });
-  viewGoal.d = Math.min(viewGoal.d, RAID_LOOK);
   const names = { foe: enemyName(), city: CITIES[city].n };
   const tell = (what, where) => {
     clearLandNews();
-    if (what) {
-      const words = RAID[what].replace("{foe}", names.foe).replace("{city}", names.city);
-      addLabel(words[0].toUpperCase() + words.slice(1), where, what !== "guard" && what !== "flee");
+    if (!what) {
+      return;
     }
-    // The view leans towards what is happening, and stays with the enemy while the people run.
-    if (what && what !== "flee") {
-      viewGoal.x = x + (where.x - x) * (screenWidth < screenHeight ? NARROW_LEAN[what] : 0.5);
-    }
+    const words = RAID[what].replace("{foe}", names.foe).replace("{city}", names.city);
+    const bad = ["coming", "breaking", "osiris"].includes(what);
+    addLabel(words[0].toUpperCase() + words.slice(1), where, bad, 0.1);
+    const narrow = screenWidth < screenHeight;
+    const look = VIEWS[what] ?? WIDE;
+    viewGoal.d = narrow ? Math.max(15, look.d * NARROW) * (look === WIDE ? 0.72 : 1) : look.d;
+    viewGoal.el = look.el;
+    // In the fight the view is on the fight. Afterwards it takes in the city, and leans towards Osiris.
+    viewGoal.z = where.z - 0.2 - riverZ(where.x) * 0.6;
+    viewGoal.x = VIEWS[what] || narrow ? where.x : x + (where.x - x) * 0.5;
   };
   beginRaid(city, x, tell);
   // On a slow phone the raid plays slower than the clock, and should still be seen to the end.
   await untilTapped(RAID_LASTS * 4000, () => raid.age >= RAID_LASTS);
-  endRaid();
   clearLandNews();
-  refreshHud();
+  viewGoal.el = el;
   await goBack();
+  // The enemy goes off with what they took, and it's only then that the city is called theirs.
+  endRaid();
+  refreshHud();
 }
 
 export async function lookWhere(look) {

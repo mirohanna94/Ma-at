@@ -5,30 +5,42 @@ import { state } from "../rules/state.js";
 import { ABYDOS, isNearCity } from "../rules/upkeep.js";
 
 // First they come, then the guard of the city tries to hold them, and only then does anything get broken.
-export const RAID_LASTS = 21;
-export const SEEN = 1.6; // the people see them coming
-export const CLASH = [4.6, 8.4]; // the guard fights, and the last of them goes down
-export const FIRE = 8.8;
-export const WALLS = [9.4, 17]; // when the walls start to come down, and when they are down
-export const GOD = 15.6; // the golden god, and the pharaoh's buildings nearby
-export const OSIRIS = [11.6, 15.6]; // the ropes are pulled tight, and he comes down
+export const RAID_LASTS = 25;
+export const SEEN = 1.5; // the people see them coming
+export const OVER = 12.8; // the last of the guard goes down
+export const FIRE = 10.8;
+export const WALLS = [12.4, 20]; // when the walls start to come down, and when they are down
+export const GOD = 18.6; // the golden god, and the pharaoh's buildings nearby
+export const OSIRIS = [15.4, 19.4]; // the ropes are pulled tight, and he comes down
 
 // `tell` is called with what is happening and where, so that the page can say it in words.
-export const raid = { city: -1, age: 0, x: 0, tell: null };
+// `scene` is the city where it is still being drawn, because when it has been seen the enemy goes off with what they took,
+// and the people from round about come home. `seed` decides how the battle goes, and is another one each time.
+export const raid = { city: -1, scene: -1, age: 0, x: 0, side: 1, seed: 0, tell: null };
+export const HOME_AGAIN = RAID_LASTS + 10;
 
 export function beginRaid(city, x, tell = null) {
   raid.x = x;
   raid.tell = tell;
-  raid.city = city;
+  raid.city = raid.scene = city;
   raid.age = 0;
+  raid.seed = (raid.seed * 5 + city + 1 + (state.turn ?? 0)) % 9973;
 }
 export function endRaid() {
   raid.city = -1;
+  raid.age = Math.max(raid.age, RAID_LASTS);
 }
 
-// Nobody goes on ploughing next to it.
-const EARSHOT = 8;
-export const runsFromRaid = (x) => raid.city >= 0 && Math.abs(x - raid.x) < EARSHOT;
+// Everybody drops what they're doing, from when the enemy is seen until they have all come home. It is the same moment for
+// the land all that time, so that each of them comes back to the place and the work they ran away from.
+export const landHoldsStill = () => raid.scene >= 0 && raid.age >= SEEN;
+let heldStill = 0;
+export function landTime(seconds, time) {
+  if (landHoldsStill()) {
+    heldStill += seconds;
+  }
+  return time - heldStill;
+}
 
 // A city that has fallen still stands on the map until somebody has come and told the pharaoh.
 function untold() {
@@ -46,6 +58,7 @@ export function raidWrecks(index) {
 
 // The news waits, and the city keeps its own name, until it has been seen to fall.
 export const isFallingNow = (index) => now().city === index;
+export const isSeenAsHeld = (city) => !!city.held && !isFallingNow(state.cities.indexOf(city));
 export const aCityIsFalling = () => now().city >= 0;
 
 export const beforeFire = (index) => now().city === index && now().age < FIRE;

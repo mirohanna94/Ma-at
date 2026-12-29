@@ -3,6 +3,7 @@
 import { Color, Group } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { breakDown, chunkOf, drifts, plain, rubble } from "./breaking.js";
+import { fadeInto } from "./fading.js";
 import { unpackFigure } from "./gods.js";
 import { LIMESTONE, SANDSTONE } from "./palette.js";
 import { addMesh, box, builtMaterial, cylinder, material } from "./shapes.js";
@@ -208,6 +209,7 @@ function osirisLooking(how) {
 let osiris;
 let smoothLook;
 let shown = null;
+let finishFade = () => {};
 
 // Gives a model of him, for the map and for pictures.
 export function osirisModel(how) {
@@ -235,17 +237,28 @@ export function buildOsiris() {
 }
 
 export function showOsiris(how) {
-  if (how !== shown) {
-    shown = how;
-    osiris.clear();
-    osiris.add(osirisModel(how));
+  if (how === shown) {
+    return;
+  }
+  const old = osiris.children.at(-1);
+  // He fades as he wears and as he is mended. When he comes down with a crash, he is down.
+  const fades = shown !== null && how !== "down" && old;
+  shown = how;
+  finishFade();
+  osiris.clear();
+  const next = osirisModel(how);
+  if (fades) {
+    osiris.add(old, next);
+    finishFade = fadeInto(osiris, old, next, OSIRIS_SPOT.x);
+  } else {
+    osiris.add(next);
   }
 }
 
 // While they pull at him with ropes he leans, and then he goes, feet and all, and leaves his plinth behind. `lean` is
 // from 0 to 1.
 export function leanOsiris(lean) {
-  const [figure] = osiris.children[0].children;
+  const [figure] = osiris.children.at(-1).children;
   const angle = lean * 1.5;
   const off = Math.max(0, lean - 0.6) / 0.4;
   // He turns on the edge of the plinth, and not on the ground under it.

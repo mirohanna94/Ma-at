@@ -1,5 +1,6 @@
 // Everybody who lives along the river and belongs to nobody's plan: what they do in each season, and what it does to
 // the land. The happier people are, the more of them are out. Nothing here changes the numbers of the game.
+import { isSeenAsHeld } from "./raid-clock.js";
 import { animateAngryCities } from "./angry-city.js";
 import { animateRaid } from "./city-raid.js";
 import { animateCopperQueues } from "./copper-queue.js";
@@ -38,7 +39,7 @@ function dangerousPlaces() {
   // Their fires are seen on the hills a season before they come down.
   const camped = marching() && (march().here || march().at - state.turn <= 1) ? march().city : -1;
   return state.cities.flatMap((city, index) =>
-    city.held || index === camped ? [cityModels[index].x ?? CITY_SPOTS[index].x] : [],
+    isSeenAsHeld(city) || index === camped ? [cityModels[index].x ?? CITY_SPOTS[index].x] : [],
   );
 }
 
@@ -48,7 +49,8 @@ export function howBusy() {
   return 0.3 + 0.7 * Math.min(1, content / state.cities.length / 75);
 }
 
-export function animateRiverLife(seconds, time) {
+// `seconds` and `time` stand still while everybody has run away. The water, the birds and the enemy go on in real time.
+export function animateRiverLife(seconds, time, realSeconds, realTime) {
   if (!state.cities || !state.king) {
     return;
   }
@@ -65,8 +67,8 @@ export function animateRiverLife(seconds, time) {
   animateJobs(time);
   animatePlots(time, busy);
   animateBanks(time, busy);
-  animateFishingBoats(time, busy);
-  animateFish(time);
+  animateFishingBoats(realTime, busy);
+  animateFish(realTime);
   const taken = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
   const dangers = dangerousPlaces();
   const keptClear = ({ x, z, side }) =>
@@ -87,9 +89,9 @@ export function animateRiverLife(seconds, time) {
   animateBoatyard(time);
   animateFestivals(time, keptClear);
   animateAngryCities(seconds, time);
-  animateRaid(seconds, time);
+  animateRaid(realSeconds, realTime);
   animateCopperQueues(time);
-  animateSky(time);
+  animateSky(realTime);
   finishFish();
   finishThings();
 }

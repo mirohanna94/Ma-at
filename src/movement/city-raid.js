@@ -1,66 +1,40 @@
-// A city being taken. The enemy runs in along the bank from outside, in their own clothes and behind their own pole. The
-// people of the city see them, and run the other way. The guard comes out to stop them, and is beaten. Then the enemy
-// burns the houses and breaks the walls from the gate backwards. Outside Abydos they put ropes round the great Osiris
-// and pull him over. None of them has ever cut stone, so they hit whatever they can reach. raid-clock.js says when.
-import { Color } from "three";
+// A city being taken. The enemy comes along the bank from outside, in their own clothes and behind their own pole. The
+// people of the city see them, and run the other way. The guard comes out to stop them, and is beaten: battle/ has the
+// fight. Then the enemy burns the houses and breaks the walls from the gate backwards. Outside Abydos they put ropes round
+// the great Osiris and pull him over. None of them has ever cut stone, so they hit whatever they can reach.
+// raid-clock.js says when.
 import { cityModels } from "../art/city-models.js";
 import { HALF_DEPTH, HALF_WIDTH } from "../art/city-buildings.js";
 import { leanOsiris } from "../art/osiris-statue.js";
-import { stamp } from "../art/shapes.js";
 import { putThing } from "../art/river-life-models.js";
 import { showState } from "../art/show-state.js";
 import { clamp } from "../lib/maths.js";
-import { riverZ } from "../map/geography.js";
+import { siteSpot } from "../art/spots.js";
+import { CITY_SPOTS, riverZ, SITE_SPOTS } from "../map/geography.js";
 import { OSIRIS_SPOT, unevenness } from "../map/land-spots.js";
 import { farFromStreams } from "../map/waters.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { ABYDOS } from "../rules/upkeep.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
-import { puffAt } from "./dust.js";
+import { drawBattle, drawDust, floorOf } from "./battle/battle.js";
+import { IMPACT, planBattle } from "./battle/battle-plan.js";
+import { runaway } from "./battle/runaways.js";
+import { shakeView } from "./camera.js";
 import { drawAt } from "./land-people.js";
-import { hairOf, PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
-import { CLASH, FIRE, GOD, OSIRIS, raid, RAID_LASTS, runsFromRaid, SEEN, WALLS } from "./raid-clock.js";
+import { FIRE, GOD, HOME_AGAIN, OSIRIS, OVER, raid, RAID_LASTS, SEEN, WALLS } from "./raid-clock.js";
 import { standingHeight, waterTop } from "./river-people.js";
-import { dressedAs, drawPerson, emptyTheLand } from "./skeleton.js";
+import { dressedAs, sendAway } from "./skeleton.js";
 
 const NUMBER = 9000;
-const RUNNING = 2.9; // how fast they come
-const FLEEING = 1.7;
+const RUNNING = 2.9;
+const FLEEING = 2.1;
 const KNEES = 0.11;
 const STRIDE = 0.075;
-// Nobody could take them for Egyptians. src/art/people-models.js says where the clothes come from.
-const COSTUMES = {
-  libya: {
-    skin: new Color(1.14, 1.08, 1.02),
-    head: "libyanHead",
-    chest: "libyanCloak",
-    kilt: "libyanKilt",
-    far: new Color(0.95, 0.35, 0.28),
-  },
-  kush: {
-    skin: new Color(0.5, 0.42, 0.38),
-    head: "kushHead",
-    chest: "kushSash",
-    kilt: "kushKilt",
-    far: new Color(0.8, 0.4, 0.2),
-  },
-  coast: {
-    skin: new Color(1.04, 0.98, 0.94),
-    head: "coastHead",
-    chest: "coastCorslet",
-    kilt: "coastKilt",
-    far: new Color(0.65, 0.45, 0.85),
-  },
-};
-for (const costume of Object.values(COSTUMES)) {
-  costume.shield = "roundShield";
-}
 const JOBS = ["chop", "maul", "chop", "drill"];
 const CARRIED = { chop: "axe", maul: "maul", drill: "spear" };
 const LOADS = ["basket", "stick", "carriedJar", undefined, "sheaf"];
-const FIGHTING = [0.56, 0.9]; // the part of the drill where the spear is down and thrusts
 
 // Whoever goes through a ditch or an arm of the river is in it to the knees.
 const drawRunner = (x, z, ...how) => drawAt(x, z, ...how, farFromStreams(x, z) > 0 ? 0 : -KNEES);
@@ -68,15 +42,26 @@ const drawRunner = (x, z, ...how) => drawAt(x, z, ...how, farFromStreams(x, z) >
 const isDry = (x, z) =>
   Math.abs(z - riverZ(x)) > riverHalfWidth(x) + 0.1 && standingHeight(x, z) > waterTop() + 0.05;
 
-// Which side they come from: 1 or -1, whichever has more dry ground to run over. At Abydos it's the side away from
-// Osiris and Hermopolis.
+// Which side they come from: 1 or -1, whichever has more dry ground to run over and less of what the pharaoh has built.
+// Osiris stands on one side of Abydos, and Karnak on one side of Thebes, and the red rocks on
+// one side of Elephantine, so they come from the other.
+const FROM = { abd: 1, wst: -1, ele: -1 };
 function sideTheyComeFrom({ x, z }, city) {
-  if (city === ABYDOS) {
-    return 1;
+  const known = FROM[CITY_SPOTS[city].id];
+  if (known && !state.cities[city].at) {
+    return known;
   }
-  const dry = (side) =>
-    [3, 4, 5, 6, 7, 8, 9, 10].filter((away) => isDry(x + side * away, z + HALF_DEPTH + 0.9)).length;
-  return dry(-1) > dry(1) ? -1 : 1;
+  const buildings = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
+  const inTheWay = (side) =>
+    buildings.filter(({ at }) => {
+      const [siteX, siteZ] = siteSpot(at);
+      const away = (siteX - x) * side;
+      return away > 1 && away < 11 && Math.abs(siteZ - z - 1.5) < 3;
+    }).length;
+  const room = (side) =>
+    [3, 4, 5, 6, 7, 8, 9, 10].filter((away) => isDry(x + side * away, z + HALF_DEPTH + 0.9)).length -
+    inTheWay(side) * 3;
+  return room(-1) > room(1) ? -1 : 1;
 }
 
 // Where they stand to break things: along the front, at both ends, and round the golden god if there is one.
@@ -130,127 +115,77 @@ function runs(points, gone, number, load, amount = 1.35) {
   return false;
 }
 
-// Where the fight in front of the gate is, and how the enemy stands there: three deep, facing the guard.
+// Where the two sides meet, beside the gate.
 const LINE = HALF_WIDTH + 1.15;
 const frontZ = (z) => z + HALF_DEPTH + 0.95;
-const rankOf = (i) => ({ deep: Math.floor(i / 6), across: (i % 6) - 2.5 });
 
-function fightingPose(time, i) {
-  const share = FIGHTING[0] + ((((time * 0.17 + i * 0.37) % 1) + 1) % 1) * (FIGHTING[1] - FIGHTING[0]);
-  return jobPose("drill", share * 9);
+let battle = null;
+function battleNow(model, side, city) {
+  const foe = state.invasion?.foe;
+  const name = [city, side, foe, raid.seed, model.x, model.z].join();
+  if (battle?.name !== name) {
+    const places = posts(model, !!state.cities[city].statue);
+    battle = { name, ...planBattle({ seed: raid.seed, foe, posts: places }) };
+  }
+  return battle;
 }
 
-function raiders(model, side, places, age, time) {
+// What one of them does when there's nobody left to fight: breaks things, and then goes off with what he can carry.
+// `since` is when he was done with fighting, and `from` is where he stood.
+function breakThings(model, side, floor, age, time) {
   const { x, z } = model;
-  const spots = places.map((post, i) => {
-    const { deep, across } = rankOf(i);
+  return ({ post, number: i, weapon }, from, since) => {
     const number = NUMBER + i;
     const uneven = unevenness(i, 4.3);
-    const inLine = [x + side * (LINE + 0.55 + deep * 0.5 + uneven * 0.15), frontZ(z) + across * 0.3];
-    const from = [inLine[0] + side * 8.5, inLine[1] + across * 0.12];
-    return { post, i, number, uneven, inLine, from, deep };
-  });
-  for (const { post, i, number, uneven, inLine, from, deep } of spots) {
-    const job = post.god ? JOBS[i % 2] : JOBS[i % 4];
-    const carried = i === 8 ? "warPole" : i % 5 === 2 ? "torch" : deep ? CARRIED[job] : "spear";
-    const start = deep * 0.12 + uneven * 0.25;
-    if (runs([from, inLine], (age - start) * RUNNING, number, carried)) {
-      continue;
+    const job = weapon === "axe" || weapon === "sword" ? "chop" : post.god ? JOBS[i % 2] : JOBS[i % 4];
+    const nearCorner = [x + side * (HALF_WIDTH + 0.95), frontZ(z)];
+    const round =
+      Math.sign(post.x - x) !== side && Math.abs(post.x - x) > HALF_WIDTH
+        ? [nearCorner, [x - side * (HALF_WIDTH + 0.95), frontZ(z)]]
+        : [nearCorner];
+    const held = weapon === "torch" || weapon === "warPole" ? weapon : CARRIED[job];
+    if (runs([floor.at(from), ...round, [post.x, post.z]], (age - since) * RUNNING, number, held)) {
+      return;
     }
-    const breaksThrough = CLASH[1] - 0.4 + deep * 0.15 + uneven * 0.4;
-    if (age < breaksThrough) {
-      // The front rank fights. Behind them they shout and shake what they're holding.
-      const pose = deep ? walkPose(time * 5 + i, 0.35, carried, time) : fightingPose(time, i);
-      drawRunner(...inLine, (-side * Math.PI) / 2, pose, number);
-      continue;
-    }
-    const round = [
-      [x + side * (HALF_WIDTH + 0.95), frontZ(z)],
-      ...(Math.sign(post.x - x) !== side && Math.abs(post.x - x) > HALF_WIDTH
-        ? [[x - side * (HALF_WIDTH + 0.95), frontZ(z)]]
-        : []),
-    ];
-    if (runs([inLine, ...round, [post.x, post.z]], (age - breaksThrough) * RUNNING, number, carried)) {
-      continue;
-    }
-    // When there's nothing left to hit, some shout about it, and others carry off what they can.
-    const done = (post.god ? GOD : WALLS[1]) + 0.5 + uneven;
-    if (age > done && i % 3 === 0) {
-      runs([[post.x, post.z], ...round.reverse(), from], (age - done) * 1.3, number, "basket", 0.9);
-    } else {
-      const pose = jobPose(age > done ? "protest" : job, time * (age > done ? 1.6 : 4.4 + uneven) + i * 1.9);
+    const done = Math.max(since + 3, (post.god ? GOD : WALLS[1]) + 0.4) + uneven * 1.6;
+    if (age < done) {
+      const pose = jobPose(job, time * (4.4 + uneven) + i * 1.9);
       drawRunner(post.x, post.z, post.facing + (unevenness(i, 8) - 0.5) * 0.6, pose, number);
-    }
-  }
-}
-
-// The city's own soldiers, with their spears and their big shields of cowhide. They come out of the gate, stand in a line
-// in front of the enemy, and go down one after the other.
-const GUARDS = 7;
-function guard({ x, z }, side, age, time) {
-  for (let i = 0; i < GUARDS; i++) {
-    const number = NUMBER + 200 + i;
-    const across = i - (GUARDS - 1) / 2;
-    const place = [x + side * (LINE - 0.12 - (i % 2) * 0.12), frontZ(z) + across * 0.3];
-    const gate = [x + across * 0.05, z + HALF_DEPTH];
-    const out = (age - SEEN - i * 0.12) * RUNNING;
-    if (out < 0 || runs([gate, [x + side * 0.4, frontZ(z)], place], out, number, "spear")) {
-      continue;
-    }
-    const falls = CLASH[0] + 1.2 + ((i * 3) % GUARDS) * ((CLASH[1] - CLASH[0] - 1.2) / GUARDS);
-    const down = clamp((age - falls) / 0.5, 0, 1);
-    const facing = (side * Math.PI) / 2;
-    if (down === 0) {
-      drawRunner(...place, facing, fightingPose(time + 1.3, i), number);
+    } else if (age < done + 1.4) {
+      drawRunner(post.x, post.z, post.facing + (age - done) * 2, jobPose("protest", time * 1.6 + i), number);
     } else {
-      fallen(place, facing, down * down, number);
+      const away = [16, 9, 4].map((far) => [
+        x + side * (LINE + far),
+        bank(floor, far) + frontZ(z) + uneven - 0.5,
+      ]);
+      const path = [[post.x, post.z], ...[...round].reverse(), ...away.reverse()];
+      runs(path, (age - done - 1.4) * 2.2, number, i % 3 ? LOADS[i % LOADS.length] : held, 1.1);
     }
-  }
+  };
 }
 
-// On his back, with his feet towards whoever did it.
-function fallen([x, z], turn, down, number) {
-  stamp.position.set(x, standingHeight(x, z) + down * 0.06, z);
-  stamp.rotation.set((-down * Math.PI) / 2, turn, 0, "YXZ");
-  stamp.scale.setScalar(PERSON_SIZE * 0.86);
-  stamp.updateMatrix();
-  drawPerson(stamp.matrix, jobPose("watch", 0), hairOf(number));
-  stamp.rotation.set(0, 0, 0, "XYZ");
-}
+// The river bends, and they keep to its bank: how far the bank has moved at this distance from the line.
+const bank = (floor, u) => riverZ(floor.x + floor.side * u) - riverZ(floor.x);
 
-// They're going about their day when somebody points. Then they run away from the enemy, along the river, with their
-// children and whatever they were carrying.
-const PEOPLE = 20;
-function people({ x, z }, side, age, time) {
+// They come out of the gate with their children and whatever they were carrying, and run away from the enemy along the
+// river. runaways.js does the same for everybody who was outside already.
+const PEOPLE = 22;
+function people({ x, z }, side, age) {
   for (let i = 0; i < PEOPLE; i++) {
     const uneven = unevenness(i, 6.1);
-    const number = NUMBER + 60 + i;
-    const child = i % 4 === 3;
-    const outside = i < 9;
-    const at = outside
-      ? [x + side * (1.5 - uneven * 1.5) * (i % 2 ? 1 : -0.6), frontZ(z) - 0.15 + unevenness(i, 2.7) * 0.8]
-      : [x, z + HALF_DEPTH];
-    const starts = SEEN + 0.5 + (outside ? uneven * 0.7 : 0.6 + (i - 9) * 0.2);
-    const front = frontZ(z) + (uneven - 0.4) * 0.6;
-    const far = x - side * 7;
-    const river = riverZ(far);
-    const beside = river + Math.sign(z - river) * (riverHalfWidth(far) + 0.9 + uneven);
-    const points = [at, [x - side * 2.6, front], [far, beside], [x - side * 15, beside]];
+    const starts = SEEN + 0.35 + i * 0.17;
     if (age < starts) {
-      if (outside && isDry(...at)) {
-        const sees = age > SEEN - 0.5 + uneven * 0.4;
-        const pose = sees
-          ? jobPose(i % 3 ? "shadeEyes" : "protest", time)
-          : jobPose(i % 3 ? "talk" : "grind", time * 2 + i);
-        drawRunner(...at, sees ? (side * Math.PI) / 2 : uneven * 6, pose, number);
-      }
       continue;
     }
-    const gone = (age - starts) * FLEEING * (0.9 + uneven * 0.3);
-    runs(points, gone, number, i % 5 === 0 || child ? undefined : LOADS[i % LOADS.length]);
-    if (outside && i % 3 === 0 && isDry(...at)) {
-      putThing("emptyBasket", at[0], standingHeight(...at), at[1], i, 1.1, 0.9);
-    }
+    const child = i % 4 === 3;
+    const front = frontZ(z) + (uneven - 0.4) * 0.7;
+    const along = [2.6, 7, 12, 19].map((far) => {
+      const atX = x - side * far;
+      return [atX, front + riverZ(atX) - riverZ(x)];
+    });
+    const gone = (age - starts) * FLEEING * (0.92 + uneven * 0.25);
+    const load = i % 5 === 0 || child ? undefined : LOADS[i % LOADS.length];
+    runs([[x, z + HALF_DEPTH], ...along], gone, NUMBER + 60 + i, load);
   }
 }
 
@@ -266,10 +201,11 @@ const BURNING = [
 function flames({ x, z }, age, time) {
   BURNING.forEach(([across, on], i) => {
     const grown = clamp((age - FIRE - i * 0.7) / 1.6, 0, 1);
-    if (grown > 0) {
+    const dies = clamp((RAID_LASTS + 8 - age) / 3, 0, 1);
+    if (grown * dies > 0) {
       const flicker = 1 + Math.sin(time * 11 + i * 2) * 0.16 + Math.sin(time * 17 + i) * 0.1;
       const [fireX, fireZ] = [x + across, z + on];
-      const size = grown * (0.95 + (i % 3) * 0.25);
+      const size = grown * dies * (0.95 + (i % 3) * 0.25);
       putThing("fire", fireX, standingHeight(fireX, fireZ), fireZ, i, [size, size * flicker, size]);
     }
   });
@@ -296,8 +232,8 @@ function pullOsirisDown(age, time) {
     for (let i = 0; i < MEN_ON_A_ROPE; i++) {
       const number = NUMBER + 100 + line * 10 + i;
       const at = [handX - 0.1 - i * 0.34, z + across * (1 + i * 0.12)];
-      // They come round the back of the city, once the guard is down.
-      const arriving = (age - CLASH[1] - unevenness(number, 1) * 0.8) * RUNNING;
+      // They come round the back of the city, while the last of the guard is still fighting.
+      const arriving = (age - FIRE - unevenness(number, 1) * 0.8) * RUNNING;
       const from = [x + 5.5, z - 3.6];
       if (arriving < 0 || runs([from, [x - 1.5, z - 2.4], at], arriving, number, "axe")) {
         continue;
@@ -310,6 +246,16 @@ function pullOsirisDown(age, time) {
         const side = (line + i) % 2 ? 1 : -1;
         const place = [x - 0.85 - ((i * 3 + line) / 11) * 1.9, z + side * (0.62 + line * 0.08)];
         const since = (age - down - 0.35) * RUNNING;
+        const leaves = age - RAID_LASTS - 0.5 - unevenness(number, 3) * 1.5;
+        if (leaves > 0) {
+          runs(
+            [place, [x - 1.5, z - 2.4], [x + 5.5, z - 3.6], [x + 22, z - 3.6]],
+            leaves * 2.4,
+            number,
+            "axe",
+          );
+          continue;
+        }
         if (!runs([at, place], Math.max(0, since), number, "axe")) {
           drawRunner(...place, side > 0 ? Math.PI : 0, jobPose(JOBS[i % 2], time * 5 + i * 2), number);
         }
@@ -329,63 +275,121 @@ function pullOsirisDown(age, time) {
 let shownAt = 0;
 const since = (moment, age) => shownAt < moment && age >= moment;
 
+// Time nearly stops for a moment when the lines meet, and when the last man falls.
+const SLOW = [
+  [IMPACT - 0.12, IMPACT + 0.22],
+  [OVER - 0.2, OVER + 0.25],
+];
+const pace = (age) => (raid.city >= 0 && SLOW.some(([from, to]) => age > from && age < to) ? 0.3 : 1);
+
 export function animateRaid(seconds, time) {
-  if (raid.city < 0) {
-    shownAt = 0;
-    emptyTheLand(null);
+  if (raid.scene < 0) {
     return;
   }
-  const { city } = raid;
-  const age = (raid.age = Math.min(RAID_LASTS, raid.age + Math.min(seconds, 0.4)));
+  const city = raid.scene;
   const model = cityModels[city];
   const { x, z } = model;
+  if (!shownAt || raid.age < shownAt) {
+    shownAt = 0;
+    raid.side = sideTheyComeFrom(model, city);
+  }
+  const age = (raid.age += Math.min(seconds, 0.4) * pace(raid.age));
+  if (raid.city >= 0) {
+    raid.age = Math.min(raid.age, RAID_LASTS + 1);
+  } else if (age > HOME_AGAIN) {
+    raid.scene = -1;
+    battle = null;
+    shownAt = 0;
+    sendAway(null);
+    return;
+  }
+  const { side } = raid;
   const atAbydos = city === ABYDOS;
-  const side = sideTheyComeFrom(model, city);
-  const tell = (moment, what, where) => since(moment, age) && raid.tell?.(what, where);
-  tell(0.05, "coming", { x: x + side * 4.2, z: frontZ(z) });
-  tell(SEEN + 1.5, "flee", { x: x - side * 0.8, z: frontZ(z) });
-  tell(CLASH[0], "guard", { x: x + side * LINE, z: frontZ(z) });
-  tell(FIRE, "breaking", { x, z });
-  tell(FIRE + 2.6, null);
+  const plan = battleNow(model, side, city);
+  const floor = floorOf(side, x + side * LINE, frontZ(z));
+  sendAway(null);
+  if (raid.city >= 0) {
+    happens(plan, floor, model, age, atAbydos);
+  }
+  const gate = floor.from({ x, z: z + HALF_DEPTH });
+  drawBattle(
+    plan,
+    floor,
+    gate,
+    age,
+    (u) => bank(floor, u),
+    (one, from, when) => breakThings(model, side, floor, age, time)(one, from, when),
+  );
   if (atAbydos) {
-    tell(OSIRIS[0] - 0.4, "osiris", OSIRIS_SPOT);
-    tell(OSIRIS[0] + 2.4, null);
+    dressedAs(plan.army.costume, () => pullOsirisDown(age, time));
+  }
+  people(model, side, age);
+  flames(model, age, time);
+  for (const [moment, dustX, dustZ, size] of fallingWalls(model, city)) {
+    drawDust(dustX, dustZ, age - moment, size, moment);
+  }
+  shownAt = age;
+  sendAway(runaway);
+}
+
+// Where and when something heavy comes down.
+function fallingWalls({ x, z }, city) {
+  const falls = [];
+  for (let moment = WALLS[0]; moment < WALLS[1]; moment += 0.55) {
+    const across = unevenness(moment, 3) - 0.5;
+    falls.push([moment, x + across * 3.4, z + HALF_DEPTH + 0.1 - ((moment - WALLS[0]) / 8) * 2, 2]);
+  }
+  if (state.cities[city].statue) {
+    falls.push([GOD - 0.05, x + 1.25, z + HALF_DEPTH + 0.62, 2.6], [GOD, x + 1.7, z + HALF_DEPTH + 0.9, 2.2]);
+  }
+  if (city === ABYDOS) {
+    for (let i = 0; i < 4; i++) {
+      falls.push([OSIRIS[1] - 0.05 + i * 0.05, OSIRIS_SPOT.x - 0.4 - i * 0.7, OSIRIS_SPOT.z + 0.3, 2.6]);
+    }
+  }
+  return falls;
+}
+
+// What is said, heard and felt at each moment. `raid.tell` moves the view and puts words on the map.
+function happens(plan, floor, model, age, atAbydos) {
+  const { x, z } = model;
+  const tell = (moment, what, where) => since(moment, age) && raid.tell?.(what, where);
+  const at = (u, v = 0) => {
+    const [placeX, placeZ] = floor.at({ u, v });
+    return { x: placeX, z: placeZ };
+  };
+  tell(0.02, "coming", at(1.6));
+  tell(SEEN + 1.2, "comes" + plan.army.comes, at(1.4));
+  tell(IMPACT - 0.5, "clash", at(0.6));
+  tell(OVER - 2.6, plan.ending, at(0.5));
+  tell(OVER + 0.7, "breaking", { x, z });
+  tell(OVER + 3.4, null);
+  if (atAbydos) {
+    tell(OSIRIS[0] + 0.2, "osiris", OSIRIS_SPOT);
+    tell(OSIRIS[0] + 2.8, null);
   }
   if (since(FIRE, age) || since(GOD, age) || (atAbydos && since(OSIRIS[1], age))) {
     showState();
   }
   if (since(SEEN, age)) {
-    sound.sfx("gong");
+    sound.sfx("horn");
   }
-  // Dust where the walls are coming down.
-  for (let moment = WALLS[0]; moment < WALLS[1]; moment += 1.1) {
-    if (since(moment, age)) {
-      const across = unevenness(moment, 3) - 0.5;
-      puffAt(x + across * 2.6, z + HALF_DEPTH - ((moment - WALLS[0]) / 8) * 2);
+  plan.sounds.forEach((one) => since(one.at, age) && sound.sfx(one.name));
+  if (plan.arrows.some((arrow) => since(arrow.at, age))) {
+    sound.sfx("arrows");
+  }
+  if (since(IMPACT, age)) {
+    sound.sfx("heavy");
+    shakeView(0.16);
+  }
+  if (since(OVER, age)) {
+    sound.sfx("heavy");
+    shakeView(0.06);
+  }
+  fallingWalls(model, raid.scene).forEach(([moment, , , size], i) => {
+    if (since(moment, age) && (i % 2 || size > 2.3)) {
       sound.sfx("heavy");
-    }
-  }
-  if (atAbydos && since(OSIRIS[1], age)) {
-    puffAt(OSIRIS_SPOT.x - 1.5, OSIRIS_SPOT.z);
-    sound.sfx("heavy");
-  }
-  if (state.cities[city].statue && since(GOD, age)) {
-    puffAt(x + 1.25, z + HALF_DEPTH + 0.62);
-    sound.sfx("heavy");
-  }
-  shownAt = age;
-  emptyTheLand(null);
-  dressedAs(COSTUMES[state.invasion?.foe] ?? COSTUMES.libya, () => {
-    raiders(model, side, posts(model, !!state.cities[city].statue), age, time);
-    if (atAbydos) {
-      pullOsirisDown(age, time);
+      shakeView(size > 2.3 ? 0.13 : 0.03);
     }
   });
-  guard(model, side, age, time);
-  people(model, side, age, time);
-  flames(model, age, time);
-  // Everybody else nearby has run away, but the boatmen are safe on the water.
-  emptyTheLand(
-    (atX, atZ) => age > SEEN && runsFromRaid(atX) && Math.abs(atZ - riverZ(atX)) > riverHalfWidth(atX),
-  );
 }

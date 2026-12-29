@@ -17,8 +17,9 @@ import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { frameCount } from "../movement/frame.js";
 import { hairOf, PERSON_SIZE } from "../movement/people.js";
-import { beforeFire, beforeGodFalls, raidWrecks } from "../movement/raid-clock.js";
+import { beforeFire, beforeGodFalls, isSeenAsHeld, raidWrecks } from "../movement/raid-clock.js";
 import { jobPose } from "../movement/poses.js";
+import { landHasTurned } from "../movement/season-turn.js";
 import { drawPerson } from "../movement/skeleton.js";
 import { hatesKing } from "../rules/cities.js";
 import { state } from "../rules/state.js";
@@ -34,12 +35,16 @@ export function animateCities(seconds, time) {
       const rioting = city.stage === 2;
       // Still smoking for a while after it fell.
       const burning = city.held && state.turn - city.held.turn < 2 && !beforeFire(index);
-      wreckCity(model, index, raidWrecks(index) ?? city.wrecked ?? 0);
+      const wrecked = raidWrecks(index) ?? city.wrecked ?? 0;
+      // People put up their walls while you watch, and not between two seasons.
+      const mending = model.wreck > wrecked && raidWrecks(index) === undefined;
+      const rises = landHasTurned(model.x) ? seconds * 0.12 : 0;
+      wreckCity(model, index, mending ? Math.max(wrecked, model.wreck - rises) : wrecked);
       if (model.rise) {
         model.rise = Math.min(0, lerp(model.rise, 0.08, seconds * 1.3));
         model.o.position.y = 0.04 + model.rise;
       }
-      model.flag.visible = !city.held && !hatesKing(city);
+      model.flag.visible = !isSeenAsHeld(city) && !hatesKing(city);
       if (city.statue) {
         // Whoever only cut the name out left the god whole.
         const { crowd, enemy } = city.statue;

@@ -10,7 +10,6 @@ import { PLOT_DEPTH, PLOT_LENGTH, PLOT_START, PLOTS } from "../map/river-life-sp
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { MONTHS } from "../rules/time.js";
-import { runsFromRaid } from "./raid-clock.js";
 import { workAt } from "./river-clock.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { drawAtWork, drawWalking, landShows, peopleShow } from "./river-people.js";
@@ -215,12 +214,7 @@ function carrySheaf(from, to, number, age) {
 
 export function animatePlots(time, busy) {
   PLOTS.forEach((plot, index) => {
-    if (
-      !landShows(plot.x) ||
-      runsFromRaid(plot.x) ||
-      !plotIsWorked(plot, busy) ||
-      bankWorkStandsOn(plot.x, plot.side)
-    ) {
+    if (!landShows(plot.x) || !plotIsWorked(plot, busy) || bankWorkStandsOn(plot.x, plot.side)) {
       return;
     }
     const work = workAt(plot.x);
