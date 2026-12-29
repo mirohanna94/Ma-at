@@ -386,6 +386,20 @@ test("everybody can be heard to the end, and nothing that was written is never s
       talk(wentShort(guild, [["grain", 1]]));
     }
   }
+  // The keeper who robbed a tomb comes back only a few times in all those games, so every answer is given here.
+  const { comeBackSurely, newGuest } = await import("../src/rules/later.js");
+  for (const spared of [1, undefined]) {
+    for (const answer of [0, 1]) {
+      start();
+      const { id } = guilds.makeGuildOf(crewFrom(ABYDOS), "keepers");
+      now().q = [];
+      comeBackSurely("keeper-who-robbed", 0, { id, guest: newGuest("Robbed a tomb"), spared });
+      laterPassesMonth(false);
+      const [scene] = now().q.splice(0);
+      hear(scene.text);
+      scene.opts?.[answer] && talk(scene.opts[answer].f());
+    }
+  }
   start();
   const keep = () => {
     talkToAll();

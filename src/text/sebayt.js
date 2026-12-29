@@ -611,6 +611,61 @@ export const PAGES = [
     ],
   },
   {
+    id: "drinking-judges",
+    part: "people",
+    t: "The judges who went drinking",
+    opens: /drinking her beer/i,
+    real: "It’s written in a court record that’s now in Turin. When people were tried for plotting against Ramesses III, about eighty years before this game begins, some of the judges went drinking with women who were accused. Those judges were tried as well. They lost their noses and ears, and one of them took his own life. Another man, who’d quarrelled with the rest, was let off.",
+    made: "The grain store, the woman who keeps it, and the old judge with bad knees.",
+    from: [
+      {
+        t: "James Henry Breasted, “Ancient Records of Egypt”, volume 4, sections 451 to 453",
+        u: "https://archive.org/details/in.ernet.dli.2015.231361",
+      },
+    ],
+  },
+  {
+    id: "pledged-father",
+    part: "gods",
+    t: "Borrowing against your father",
+    opens: /the feast of the dead in nine days/i,
+    real: "A Greek named Herodotus wrote that there was once a time in Egypt when silver was short, and a man could borrow by pledging his own father’s mummy. The lender got the whole tomb with it. If the man didn’t pay, neither he nor anybody in his family could be buried.",
+    guess:
+      "Herodotus came about six hundred years after this game begins, and he was told it about a pharaoh who lived long before the game. No Egyptian paper about such a loan has been found that we know of, so it may only be a story.",
+    made: "The weaver, her brother, the lender, and what became of the silver.",
+    from: [{ t: "Herodotus, “Histories”, book 2, chapter 136", u: "https://lexundria.com/hdt/2.136/mcly" }],
+  },
+  {
+    id: "old-stone",
+    part: "gods",
+    t: "The stone that was older than it was",
+    opens: /Djoser himself gave/i,
+    real: "There’s a long inscription on a rock near Elephantine that says Djoser gave the god Khnum all the land around, after seven years of hunger. Djoser lived about 1,600 years before this game begins. But the writing was cut about 200 BC, nearly 2,500 years after he died.",
+    guess:
+      "Most scholars think that the priests of Khnum had it made to support their claim. Some of what it says may still have come from something older.",
+    made: "The forty fields, the mason and the beans. In the game it can happen at any city, and long before the real stone was cut.",
+    from: [
+      { t: "The Famine Stela in English", u: "https://www.attalus.org/egypt/famine_stele.html" },
+      wiki("Famine_Stela", "Famine Stela"),
+    ],
+  },
+  {
+    id: "green-fish",
+    part: "land",
+    t: "The green fish in the river",
+    opens: /little green fish/i,
+    real: "It’s from a story that was copied out about 1600 BC. The pharaoh Snefru is bored, so twenty young women row him about on a lake. The one who sets the beat drops a green stone fish from her hair and stops rowing. He offers her another, and she says that she’d like her own. So a magician folds the water back, and there it is, lying on a piece of broken pot. Fish like that were real, and children wore them in their hair.",
+    guess: "They’re often said to have been a charm against drowning.",
+    made: "Who gave it to her. We left the magician out.",
+    from: [
+      {
+        t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927, pages 38 to 40",
+        u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+      wiki("Westcar_Papyrus", "Westcar Papyrus"),
+    ],
+  },
+  {
     id: "weighing",
     part: "gods",
     t: "The weighing of the heart",

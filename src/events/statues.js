@@ -1,6 +1,7 @@
 // Scenes about stone carving: which face the pharaoh's statue should have, a crack in the stone, a drawing that somebody made
 // of the pharaoh, a much older statue under the sand, and a name that was left off a stone. Most are heard of again later.
 import { note, shiftLoyalty } from "../rules/chronicle.js";
+import { movesCity } from "../rules/city-moods.js";
 import { addLove, kidsAtHome, whoIs } from "../rules/family.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, guestPerson, newGuest, onLater } from "../rules/later.js";
@@ -105,7 +106,7 @@ function putThere(piece, index) {
   standIn(piece, index);
   note(fill(STATUE_NOTES.put[piece.what], { city: nameOf(index) }), "good");
   if (piece.what === "pharaoh") {
-    pleaseCity(index, city.you >= LIKES ? 16 : -4);
+    movesCity(index, city.you >= LIKES ? 16 : -4, "statueOfYou");
     shiftLoyalty("army", 3);
     shiftLoyalty("gov", 2);
     const story = carving().faceStory;
@@ -118,7 +119,7 @@ function putThere(piece, index) {
     shiftLoyalty("priests", 4);
     doDeed("You gave a sphinx to the temple at " + nameOf(index), { gods: 1 });
   } else {
-    pleaseCity(index, 10);
+    movesCity(index, 10, "namesCut");
     doDeed("You had the names of poor people cut in stone", { mercy: 1 });
   }
   if (piece.mend) {

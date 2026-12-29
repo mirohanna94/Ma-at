@@ -1,0 +1,139 @@
+// Plays the stories in src/text/from-writings.js. What really happened is rolled at the start and never shown. The
+// pharaoh can ask, and then decides, and hears by chance months later what came of it. Each story comes once in a game.
+import { doDeed } from "../rules/feelings.js";
+import { comeBackLater, guestPerson, newGuest, onLater } from "../rules/later.js";
+import { pick, random } from "../rules/random.js";
+import { state } from "../rules/state.js";
+import { godOf } from "../rules/temples.js";
+import { CITIES } from "../text/cities.js";
+import { keepFace } from "./hear-later.js";
+import { STORIES } from "../text/from-writings.js";
+
+const MONTHS_UNTIL_HEARD = [3, 7];
+const ON_THE_RIVER = 0.35; // how often a trip home has a story in it
+const IN_THE_CITY = 0.5; // how often a stay has one
+
+export const canTell = (id) => !state.written?.includes(id);
+
+// Words, or a mood, or who speaks: the one for this truth, and then for how brave the speaker is.
+function choose(words, { truth, bold }) {
+  let chosen = words;
+  while (chosen && typeof chosen === "object") {
+    chosen = chosen[truth] ?? chosen[bold ? "brave" : "timid"] ?? chosen.other;
+  }
+  return chosen;
+}
+
+const place = (text, city) =>
+  city === undefined ? text : text.replaceAll("{city}", CITIES[city].n).replaceAll("{god}", godOf(city).g);
+
+const named = (text, { city, people }) =>
+  place(text, city).replace(/\{([abc])\}/g, (whole, who) => guestPerson(people[who])?.n ?? whole);
+
+const costOf = (cost) =>
+  Object.keys(cost)
+    .map((goods) => cost[goods] + " " + goods)
+    .join(" and ");
+
+const withCost = (cost) =>
+  cost
+    ? {
+        sub: "Costs " + costOf(cost),
+        ok: () => Object.keys(cost).every((goods) => state[goods] >= cost[goods]),
+      }
+    : {};
+const pay = (cost = {}) => Object.keys(cost).forEach((goods) => (state[goods] -= cost[goods]));
+
+const line = (part, story, opts) => {
+  const who = choose(part.who, story);
+  return {
+    who: story.people[who] || who,
+    mood: choose(part.mood, story) || "calm",
+    text: named(choose(part.text, story), story),
+    ...(opts ? { opts } : {}),
+  };
+};
+
+export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
+  (state.written ??= []).push(id);
+  const { cast, asks, decide, leave, ...opening } = STORIES[id];
+  const story = { id, truth, bold: pick([0, 1]), city, people: {} };
+  for (const who in cast) {
+    const [role, more] = cast[who];
+    story.people[who] = newGuest(place(role, city), more);
+  }
+
+  // Asking never ends it. What can be decided is always there, under what is left to ask.
+  // A question marked `then` only comes up once another has been asked.
+  const choices = (left) => [
+    ...left
+      .filter((ask) => !ask.then || left.length < asks.length)
+      .map((ask) => ({
+        t: named(ask.t, story),
+        ...withCost(ask.cost),
+        f: () => line(ask, story, choices(left.filter((other) => other !== ask))),
+      })),
+    ...decide.map((choice) => ({
+      t: named(choice.t, story),
+      ...withCost(choice.cost),
+      f: () => {
+        pay(choice.cost);
+        doDeed(...choice.deed);
+        comeBackLater("from-writings", MONTHS_UNTIL_HEARD, {
+          ...story,
+          part: choice.later,
+          face: { ...guestPerson(story.people.c) },
+          guest: story.people.a,
+          otherGuest: story.people.b,
+        });
+        return line(choice, story);
+      },
+    })),
+    ...(leave ? [{ t: leave, f: () => null }] : []),
+  ];
+  return line(opening, story, choices(asks));
+}
+
+onLater({
+  "from-writings": (story) => {
+    const part = STORIES[story.id]?.later[story.part];
+    if (!part) {
+      return null;
+    }
+    // Only two people are kept between the parts, so the third is remembered by the face and name in the facts.
+    if (story.people.c && !guestPerson(story.people.c)) {
+      story.people.c = keepFace(story.face);
+    }
+    const answers = (part.opts || []).filter(({ only }) => !only || only.includes(story.truth));
+    return line(part, story, [
+      ...answers.map((answer) => ({
+        t: named(answer.t, story),
+        ...withCost(answer.cost),
+        f: () => {
+          pay(answer.cost);
+          doDeed(...answer.deed);
+          return line({ who: part.who, text: answer.text }, story);
+        },
+      })),
+      ...(answers.length > 1 ? [] : [{ t: "I’m glad that you told me.", f: () => null }]),
+    ]);
+  },
+});
+
+// One of them on the way home, now and then. It can always be left to the crew.
+export function storyOnTheRiver() {
+  return canTell("fish") && random() < ON_THE_RIVER ? tell("fish") : null;
+}
+
+export function storyInTheCity(city) {
+  return canTell("stone") && random() < IN_THE_CITY ? tell("stone", { city }) : null;
+}
+
+// The two trials join the other things that come up at court.
+export const TRIALS = ["judges", "pawned"].map((id) => ({
+  id,
+  w: 2,
+  max: 1,
+  ok: () => state.year > 1 && canTell(id),
+  run: () => tell(id),
+}));

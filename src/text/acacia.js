@@ -25,7 +25,8 @@ export const WOOD_NAMES = {
 
 // The part of the workers' wall for the people who cut wood.
 export const ACACIA_SHOP = {
-  empty: "Nobody cuts acacia. It grows wild outside Bubastis, Herakleopolis, Abydos and Edfu.",
+  empty:
+    "Nobody works the acacia woods. The trees grow wild outside Bubastis, Herakleopolis, Abydos and Edfu.",
   have: "The palace has {things}",
   coming: "{things} on the way to the palace, {when}",
   gain: "+{things} a season",

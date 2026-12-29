@@ -1,6 +1,7 @@
 // Crews that come from the cities. Each has a banner, a trade, a foreman and its own opinion of the pharaoh. A crew without
 // an order stays at home, farms, and works at its own trade. This file knows who the crews are; orders.js gives them work.
 import { note, shiftBond } from "./chronicle.js";
+import { remembers } from "./city-moods.js";
 import { landMemory } from "./land.js";
 import { random, rollTraits } from "./random.js";
 import { state } from "./state.js";
@@ -34,6 +35,7 @@ const MOST_LOST = 0.6;
 const LONG_AWAY = 4; // seasons
 const LOVES = 75; // how fond a city is of the pharaoh before its tax becomes a tribute
 const TRIBUTE = 1.5; // times its tax
+const MOURNED = 20; // how many dead at once a city speaks of for years
 const FINDS_SOMETHING = 0.04; // for each crew at home, each season
 
 // "wine", "wine and stone", "wine, stone and gold"
@@ -286,6 +288,10 @@ export function crewsLosePeople(place, dead) {
     const home = state.cities[city];
     shiftBond(+city, -Math.min(8, number * 0.08));
     home.folk = Math.max(0, home.folk - Math.min(8, number * 0.08));
+    const mourns = { mine: "menMine", barracks: "menLost" }[place];
+    if (mourns && number >= MOURNED) {
+      remembers(+city, mourns, 0, number);
+    }
     if (number >= 5) {
       note(lines(CREW_NOTES.dead, { dead: number, city: CITIES[city].n }), "bad");
     }
