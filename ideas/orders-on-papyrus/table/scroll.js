@@ -116,6 +116,7 @@ export class Scroll {
   open(share) {
     this.share = share;
     const long = SHUT + (this.whole - SHUT) * share;
+    this.long = long;
     const { position, uv } = this.sheet.geometry.attributes;
     for (let step = 0; step <= STEPS; step++) {
       const s = (long * step) / STEPS;

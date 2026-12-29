@@ -24,14 +24,22 @@ asked for real scrolls on a table that you zoom up to: five of them, the cities 
 you finalize. The special work of a guild is on the scrolls only while that guild is active. At least one of its groups has to be
 there, and others can help, "as if they're being directed by the experts".
 
-## What the draft does (fourth version)
+About the fourth version they said that you couldn't see how many units each city has or which one you're moving, that every working
+group should have a seal of its own, and that the table had to look a lot more real. They suggested the scribe's office, where you
+stand behind your scribe and see the scrolls being taken and opened.
 
-- Five scrolls lie on a real 3D table. You begin with all of them in view. Touch one and you lean in on two: the cities on the
-  left, and that work on the right. The other three lie rolled up within reach, with the seals of whoever is in them.
-- The cities scroll never leaves: each group of 200 people, what they're doing, and their city's heap of grain. Take people away
-  and the heap gets smaller. A dotted line shows how big it could be.
-- Touch a city to pick up its seal. Every job then shows what it would come to with them, on whichever scroll you open. Touch a job,
-  and the seal is pressed there, the brush strikes out the old order and writes the new one. Touch their grain to send them home.
+## What the draft does (fifth version)
+
+- You stand behind your scribe, in an office with scrolls along the wall. Five scrolls lie open on the table. Touch one and you
+  lean in on two: the cities on the left, and that work on the right. The scribe pulls it open and pushes the other one aside. The
+  others lie rolled up within reach, with the seals of whoever is in them.
+- The cities scroll has the name of each city and then its groups, with "1 of 2 at home". Every group has a seal with the
+  sign of its city and its trade, such as the builders of Memphis. It lies by the city while they farm at home. When
+  they're sent out it lies at their work, and a dotted ring stays behind. Each seal is 200 people.
+- Touch a seal, and the scribe picks it up. Every job then shows what it would come to with them. Touch a job, and the scribe
+  presses the seal there and writes the order with a rush brush. Touch their city's grain to send them home.
+- Taking people away makes their city's heap of grain smaller. A dotted line shows how big it could be.
+- You never have to wait for the scribe: touch something else, and what's unfinished is finished at once.
 - Guild work is in blue ink, with a blue ring for the experts. The rule and its numbers come from the guilds' branch
   (`claude/project-thread-22hfxf`): a raid, a wall round a city, a cedar boat. Everything else stays open to anybody.
 - "Look at all five" steps back. "Seal the season" rolls them up. The draft then jumps two years, so that you see a guild's work
@@ -47,19 +55,23 @@ browser at those sizes.
 ## How it's made
 
 - `table/` is the code. `draft/table.js` is made from it, with three.js:
-  `npx esbuild ideas/orders-on-papyrus/table/main.js --bundle --minify --format=iife --charset=utf8 --outfile=ideas/orders-on-papyrus/draft/table.js`
+  `npx esbuild ideas/orders-on-papyrus/table/main.js --bundle --minify --format=iife --charset=utf8 --loader:.bin=binary --loader:.glb=binary --outfile=ideas/orders-on-papyrus/draft/table.js`
 - `making/strokes.py` turns the signs of Noto Sans Egyptian Hieroglyphs into pen strokes. `signs.txt` lists them.
 - `making/numbers.mjs` works out the numbers. Run it again if the rules change: `node ideas/orders-on-papyrus/making/numbers.mjs`.
-- `making/seals.py` makes the seals and the clay. For more guilds, add them to `drawn`.
+- `making/seals.py` makes a seal for every group. For more guilds, add them to `drawn`.
+- `making/table.py` makes the table from the boards of a real coffin.
+- `making/scribe.mjs` takes the scribe's body from the people in the game. The hands are the generic hands of the WebXR Input Profiles
+  (MIT licence, Copyright (c) 2019 Amazon), with skin, nails and creases drawn by `table/scribe.js`.
 - `making/cut.py` and `pictures.py` cut out the pictures. They expect the museum's pictures in `/tmp/pap/dl`.
 - The words in hieroglyphs were put together by Claude and nobody who reads Egyptian has checked them.
-- Letters: Fondamento (Open Font License). Table: ambientCG Wood099 (CC0).
+- Letters: Fondamento (Open Font License).
 
 All pictures are public domain, from the Metropolitan Museum of Art:
 
-| Picture    | What it is                                                                                              | Object |
-| ---------- | ------------------------------------------------------------------------------------------------------- | ------ |
-| Papyrus    | A blank sheet, 664 to 332 BC, made lighter, with its holes filled                                       | 550134 |
-| Brush      | The brush from the palette of Smendes, High Priest of Amun, about 1000 BC                               | 545113 |
-| City seals | Seal amulet of blue faience, about 1386 to 1347 BC. Recoloured, and the signs were drawn in by a script | 551390 |
-| Clay       | Sealing of one of Heqanakht's letters, about 1956 to 1953 BC                                            | 572490 |
+| Picture     | What it is                                                                                              | Object |
+| ----------- | ------------------------------------------------------------------------------------------------------- | ------ |
+| Papyrus     | A blank sheet, 664 to 332 BC, made lighter, with its holes filled                                       | 550134 |
+| Table       | Coniferous boards from the coffin of Khety, about 1919 to 1800 BC                                       | 555675 |
+| Seals       | Seal amulet of blue faience, about 1386 to 1347 BC. Recoloured, and the signs were drawn in by a script | 551390 |
+| Tied scroll | Sealing of one of Heqanakht's letters, about 1956 to 1953 BC                                            | 572490 |
+| Palette     | Palette of Smendes, High Priest of Amun, about 1000 BC                                                  | 545113 |

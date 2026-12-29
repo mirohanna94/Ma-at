@@ -17,7 +17,11 @@ body {
 body {
   color-scheme: dark;
   color: #f3dfb8;
-  font: 18px/1.2 Hand, Coil, Georgia, serif;
+  font:
+    18px/1.2 Hand,
+    Coil,
+    Georgia,
+    serif;
   text-shadow:
     0 1px 3px #000,
     0 0 9px #000;
@@ -39,9 +43,14 @@ body {
 }
 #say {
   position: fixed;
+  text-shadow:
+    0 0 3px #1a0d04,
+    0 0 8px #1a0d04,
+    0 1px 14px #1a0d04,
+    0 0 22px #1a0d04;
   left: 0;
   right: 0;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  top: 9px;
   margin: 0;
   text-align: center;
   pointer-events: none;
@@ -71,21 +80,12 @@ button {
 [hidden] {
   display: none;
 }
-#pen {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 300px;
-  transform-origin: 0 50%;
-  pointer-events: none;
-  opacity: 0;
-  filter: drop-shadow(-7px 9px 3px #0006);
-}
 @media (max-width: 760px) {
   body {
     font-size: 15.5px;
   }
   #say {
+    top: auto;
     bottom: calc(30px + env(safe-area-inset-bottom));
     padding: 0 10px;
   }
@@ -93,8 +93,5 @@ button {
     font-size: 14.5px;
     padding: 6px 12px;
     bottom: env(safe-area-inset-bottom);
-  }
-  #pen {
-    width: 210px;
   }
 }

@@ -27,6 +27,7 @@ import {
   eatenNow,
   FARMING,
   fullHarvest,
+  groupName,
   guildName,
   harvestChange,
   harvestNow,
@@ -36,7 +37,6 @@ import {
   landOf,
   leftNow,
   nameOf,
-  PEOPLE,
   ROOM_FOR,
   sealFile,
   state,
@@ -45,27 +45,29 @@ import {
 export const UNIT = 360; // so many of a sheet's own numbers make one step on the table
 export const CITIES_SCROLL = PARTS.length;
 const SIGNS_OF = WORK.map(({ signs }) => signs);
-const PART_OF = WORK.map(({ part }) => part);
+export const PART_OF = WORK.map(({ part }) => part);
 // The guilds' work comes after what anybody can do.
 const jobsOn = (part) => PART_OF.flatMap((its, job) => (its === part && isOpen(job) ? [job] : []));
 const FARM_SIGNS = ["𓍁", "𓇏"];
 
 // A phone is narrow, so its sheets are too, and the two that you work on still fit beside each other.
 const WIDE = {
-  cities: [480, 720],
+  cities: [520, 720],
   work: [430, 720],
   first: 54,
   line: 60,
-  title: [16, 40, 36],
-  seal: [32, 30, 0.8],
-  name: [64, 28, 25, 126],
-  people: [64, 48, 16],
-  signs: [192, 6, 146, 25],
-  job: [192, 50, 19, 152],
-  order: [188, 1, 160, 58], // the patch for a new order
-  heap: [380, 52, 42],
-  grain: [472, 28, 24, 17],
-  heapBox: [350, 126],
+  title: [14, 40, 36],
+  note: [176, 40, 17],
+  seal: [170, 30, 0.8],
+  name: [14, 0, 25, 126], // the city, in the middle of its lines, and under it how many of its groups are at home
+  home: [14, 20, 16],
+  group: [200, 23, 20, 170],
+  signs: [200, 31, 50, 20],
+  job: [256, 48, 16.5, 128],
+  order: [194, 28, 194, 30], // the patch for a new order
+  heap: [424, 52, 42],
+  grain: [512, 28, 24, 17],
+  heapBox: [392, 126],
   foot: [20, 24],
   cell: 130,
   jobName: [178, 29, 26, 244],
@@ -80,10 +82,12 @@ const NARROW = {
   line: 52,
   title: [9, 28, 25],
   seal: [18, 25, 0.5],
-  name: [37, 22, 18.5, 106],
-  people: null,
+  note: null,
+  name: null,
+  home: null,
+  group: [37, 22, 18.5, 104],
   signs: null,
-  job: [37, 41, 14.5, 104],
+  job: [37, 41, 14.5, 102],
   order: [34, 25, 110, 23],
   heap: [156, 27, 27],
   grain: [211, 22, 17.5, 13],
@@ -101,7 +105,12 @@ export const sizeOf = (index) => (index === CITIES_SCROLL ? page.cities : page.w
 
 // ---------- where things are ----------
 const lineTop = (crew) => page.first + crew * page.line;
-export const sealSpot = (crew) => [page.seal[0], lineTop(crew) + page.seal[1]];
+// Where a group's seal lies while its people are at home, and where it lies at a job.
+export const homeSpot = (crew) => [page.seal[0], lineTop(crew) + page.seal[1]];
+export function jobSpot(job, at) {
+  const [x, y, size] = clayBox(job, at);
+  return [x + size / 2, y + size / 2];
+}
 export const orderBox = ([x, y, wide, tall], crew) => [x, lineTop(crew) + y, wide, tall];
 export const heapBox = (city) => [
   page.heapBox[0],
@@ -130,13 +139,23 @@ export function clayBox(job, at) {
 
 // ---------- drawing ----------
 export const pictures = {};
-function clay(ctx, crew, x, y, size) {
+function sealInk(ctx, crew, x, y, size) {
   ctx.save();
   ctx.shadowColor = "#3a200a90";
   ctx.shadowBlur = size * 0.09;
   ctx.shadowOffsetY = size * 0.06;
-  ctx.drawImage(pictures[sealFile("clay", crew)], x, y, size, size);
+  ctx.drawImage(pictures[sealFile(crew)], x, y, size, size);
   ctx.restore();
+}
+// Where a seal can lie.
+function ring(ctx, x, y, size, leads) {
+  ctx.setLineDash(leads ? [] : [3, 5]);
+  ctx.lineWidth = leads ? 2 : 1.2;
+  ctx.strokeStyle = leads ? `rgb(${BLUE.join()})` : `rgb(${BLACK.join(" ")} / 0.5)`;
+  ctx.beginPath();
+  ctx.arc(x, y, size, 0, 7);
+  ctx.stroke();
+  ctx.setLineDash([]);
 }
 const wash = (ctx, [x, y, wide, tall], colour) => {
   ctx.fillStyle = colour;
@@ -220,6 +239,7 @@ export function drawCityHeap(ctx, city, grain, risk = 0) {
   words(ctx, red, right, middle + small * 1.1, small, RED, { align: "right" });
 }
 
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
 // What a group is doing, as ink that can be written stroke by stroke.
 export function orderInk(crew, job) {
   const signs =
@@ -230,7 +250,11 @@ export function orderInk(crew, job) {
       dice(crew * 20 + (job ?? 19)),
     );
   const [x, y, size, room] = page.job;
-  return { signs, text: job === null ? FARMING : JOBS[job], at: [x, lineTop(crew) + y, size, room] };
+  return {
+    signs,
+    text: job !== null ? JOBS[job] : page === WIDE ? FARMING : `${capital(guildName(crew))}, at home`,
+    at: [x, lineTop(crew) + y, size, room],
+  };
 }
 export function drawOrder(ctx, crew, job) {
   const { signs, text, at } = orderInk(crew, job);
@@ -246,6 +270,10 @@ export function drawCities(ctx, { held = null, writing = null } = {}) {
   const [wide, tall] = page.cities;
   const rule = ruler(ctx, dice(9));
   words(ctx, "The cities", ...page.title, BLACK);
+  if (page.note) {
+    words(ctx, "Each seal is 200 people", ...page.note, BLACK);
+    words(ctx, "Grain", page.grain[0], page.note[1], page.note[2], BLACK, { align: "right" });
+  }
   CREW_CITIES.forEach((city, crew) => {
     const top = lineTop(crew);
     const second = crew !== crewsFrom(city)[0];
@@ -255,19 +283,24 @@ export function drawCities(ctx, { held = null, writing = null } = {}) {
     if (crew === held) {
       wash(ctx, [3, top + 1, wide - 6, page.line - 2], "#d9a22e66");
     }
-    const [x, y, size, room] = page.name;
-    words(ctx, nameOf(crew), x, top + y, size, BLACK, { room });
-    if (page.people) {
+    ring(ctx, ...homeSpot(crew), page.clay[2] * 0.42);
+    const crews = crewsFrom(city);
+    if (page.name && !second) {
+      const middle = top + (page.line * crews.length) / 2;
+      const [x, down, size, room] = page.name;
+      words(ctx, nameOf(crew), x, middle + down, size, BLACK, { room });
+      const home = crews.filter(isHome).length;
       words(
         ctx,
-        `${PEOPLE} ${guildName(crew)}`,
-        page.people[0],
-        top + page.people[1],
-        page.people[2],
-        BLACK,
-        { room: 118 },
+        `${home} of ${crews.length} at home`,
+        page.home[0],
+        middle + page.home[1],
+        page.home[2],
+        home ? BLACK : RED,
       );
     }
+    const [x, y, size, room] = page.group;
+    words(ctx, page.name ? capital(guildName(crew)) : nameOf(crew), x, top + y, size, BLACK, { room });
     if (crew !== writing) {
       drawOrder(ctx, crew, state.jobs[crew]);
     }
@@ -314,15 +347,12 @@ export function redInk(job, held = null) {
   const { guild } = WORK[job];
   let lines = crews.length ? comesTo(job, crews) : guild ? [`Led by ${GUILDS[guild]}`] : [];
   if (guild && crews.length) {
-    lines.unshift(`Led by ${nameOf(crews[0])}`);
+    lines.unshift(`Led by ${page === WIDE ? groupName(crews[0]) : nameOf(crews[0])}`);
   }
   if (held !== null && !crews.includes(held)) {
     lines = cannotGo(held, job)
       ? [cannotGo(held, job)]
-      : [
-          `With ${nameOf(held)}${isBest(held, job) && page === WIDE ? ", the best" : ""}:`,
-          ...comesTo(job, [...crews, held]),
-        ];
+      : [`With ${page === WIDE ? groupName(held) : nameOf(held)}:`, ...comesTo(job, [...crews, held])];
   }
   return lines.map((text, line) => ({ text, at: [x, cellTop(job) + y + line * step, size, room] }));
 }
@@ -348,17 +378,8 @@ export function drawWork(ctx, part, { held = null, writing = null } = {}) {
     words(ctx, JOBS[job], nameX, top + nameY, size, WORK[job].guild ? BLUE : BLACK, { room });
     for (let at = 0; at < ROOM_FOR; at++) {
       const [left, above, big] = clayBox(job, at);
-      if (at < crews.length) {
-        clay(ctx, crews[at], left, above, big);
-      } else if (at === 0 || !WORK[job].alone) {
-        const leads = at === 0 && WORK[job].guild; // the place of the experts
-        ctx.setLineDash(leads ? [] : [3, 5]);
-        ctx.lineWidth = leads ? 2 : 1.2;
-        ctx.strokeStyle = leads ? `rgb(${BLUE.join()})` : `rgb(${BLACK.join(" ")} / 0.5)`;
-        ctx.beginPath();
-        ctx.arc(left + big / 2, above + big / 2, big * 0.42, 0, 7);
-        ctx.stroke();
-        ctx.setLineDash([]);
+      if (at === 0 || !WORK[job].alone) {
+        ring(ctx, left + big / 2, above + big / 2, big * 0.42, at === 0 && WORK[job].guild); // the first is for the experts
       }
     }
     if (job !== writing) {
@@ -377,6 +398,6 @@ export function drawLabel(ctx, part) {
   const crews = jobsOn(part).flatMap(crewsAt);
   const big = Math.min(36, (wide * 0.56) / Math.max(4, crews.length));
   crews.forEach((crew, at) =>
-    clay(ctx, crew, wide * 0.95 - (crews.length - at) * big, (LABEL - big) / 2, big * 0.94),
+    sealInk(ctx, crew, wide * 0.95 - (crews.length - at) * big, (LABEL - big) / 2, big * 0.94),
   );
 }

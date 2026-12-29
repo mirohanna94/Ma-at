@@ -24,7 +24,8 @@ export const cityOf = (crew) => CREW_CITIES[crew];
 export const nameOf = (crew) => CITIES[cityOf(crew)][0];
 const now = () => TIMES[state.time];
 export const guildOf = (crew) => now().guilds[crew];
-export const guildName = (crew) => GUILDS[guildOf(crew)] || "people";
+export const guildName = (crew) => GUILDS[guildOf(crew)] || "farmers";
+export const groupName = (crew) => `${guildName(crew)} of ${nameOf(crew)}`;
 const isExpert = (crew, job) => guildOf(crew) === WORK[job].guild;
 // Who is at a job. At a guild's work its own people come first, because they lead.
 export const crewsAt = (job) =>
@@ -51,8 +52,7 @@ export const leftWithoutExperts = () =>
   state.jobs.flatMap((job, crew) =>
     job !== null && WORK[job].guild && !crewsAt(job).some((one) => isExpert(one, job)) ? [crew] : [],
   );
-export const sealFile = (what, crew) =>
-  [what, nameOf(crew).toLowerCase(), guildOf(crew)].filter(Boolean).join("-") + ".webp";
+export const sealFile = (crew) => `seal-${nameOf(crew).toLowerCase()}-${guildOf(crew) || "farmers"}.webp`;
 
 export const BEST_LAND = Math.max(...LANDS.flat(2));
 export const landOf = (city) => LANDS[state.egypt][state.time][city];

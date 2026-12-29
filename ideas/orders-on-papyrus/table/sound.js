@@ -1,5 +1,5 @@
 // The scratch of the brush, the thud of a seal, and papyrus being unrolled. All made from noise.
-export const sound = { scratch() {}, thud() {}, rustle() {} };
+export const sound = { scratch() {}, thud() {}, rustle() {}, tap() {} };
 addEventListener(
   "pointerdown",
   () => {
@@ -30,12 +30,14 @@ addEventListener(
         paper.setTargetAtTime(0.05, now, 0.06);
         paper.setTargetAtTime(0, now + seconds * 0.7, 0.09);
       };
-      sound.thud = () => {
+      sound.tap = () => knock(260, 0.05);
+      sound.thud = () => knock(130, 0.16);
+      const knock = (high, loud) => {
         const [low, fades] = [audio.createOscillator(), audio.createGain()];
         const now = audio.currentTime;
-        low.frequency.setValueAtTime(130, now);
+        low.frequency.setValueAtTime(high, now);
         low.frequency.exponentialRampToValueAtTime(48, now + 0.12);
-        fades.gain.setValueAtTime(0.16, now);
+        fades.gain.setValueAtTime(loud, now);
         fades.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         low.connect(fades).connect(audio.destination);
         low.start();

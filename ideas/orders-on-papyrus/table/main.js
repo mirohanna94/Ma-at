@@ -1,14 +1,18 @@
-// The table in the palace where the season's orders lie on five scrolls: one for the cities, and one for each kind of work. You work on
-// two at once, the cities and the orders you're giving, while the other three lie rolled up within reach. Before you seal the season
-// you step back and look at all five.
+// The office where the season's orders are written. You stand behind the scribe. Five scrolls lie on the table: one for the cities, and
+// one for each kind of work. You work on two at once, the cities and the orders you're giving, while the other three lie rolled up
+// within reach. Before you seal the season you step back and look at all five.
 /* global CREW_CITIES */
 import * as THREE from "three";
 import { BLACK, dab, JOBS, PARTS, RED, wetness, widthOf, words } from "./ink.js";
+import { Office } from "./office.js";
+import { makeBrush, NIB, overNib, Reach } from "./reach.js";
+import { POSES, Scribe } from "./scribe.js";
 import { Patch, Scroll, setPaper } from "./scroll.js";
 import {
   cannotGo,
   cityOf,
   crewsAt,
+  groupName,
   guildName,
   guildOf,
   harvestOf,
@@ -38,7 +42,10 @@ import {
   pictures,
   redBox,
   redInk,
-  sealSpot,
+  homeSpot,
+  jobSpot,
+  LABEL,
+  PART_OF,
   setPage,
   sizeOf,
   UNIT,
@@ -91,6 +98,7 @@ function loop(now) {
   running.forEach((run) => run(now));
   if (dirty) {
     dirty = false;
+    settle();
     renderer.render(scene, camera);
   }
   requestAnimationFrame(loop);
@@ -169,9 +177,10 @@ let busy = true;
 let sealed = false;
 let writing = false;
 let sharp = 2;
+let office = null;
 
 // Where each scroll lies, and how much of the table you see: [left, top, wide, tall].
-const besideCities = () => (narrow ? [[231, 0], [0, 668], 231, 62] : [[512, 0], [976, 74], 0, 164]);
+const besideCities = () => (narrow ? [[231, 0], [0, 668], 231, 62] : [[552, 0], [1016, 74], 0, 164]);
 function placeOf(index) {
   if (index === CITIES_SCROLL) {
     return [0, 0];
@@ -184,7 +193,7 @@ function placeOf(index) {
           [0, 690],
           [241, 690],
         ][index]
-      : [512 + index * 462, 0];
+      : [552 + index * 462, 0];
   }
   const [working, [x, y], dx, dy] = besideCities();
   if (index === open) {
@@ -197,19 +206,61 @@ function view() {
     open === null
       ? narrow
         ? [-6, -24, 712, 1366]
-        : [-12, -24, 2352, 782]
+        : [-12, -24, 2392, 782]
       : narrow
         ? [-7, -24, 470, 800]
-        : [-12, -24, 1432, 782];
-  const pads = narrow ? [4, 6, open === null ? 62 : 58] : [16, 12, 46];
+        : [-12, -24, 1474, 782];
+  const high = innerHeight;
+  const pads = narrow
+    ? [4, 6, open === null ? 62 : 58]
+    : open === null
+      ? [14, high * 0.17, high * 0.24]
+      : [14, 34, 58];
   return seeing(
     [left / UNIT, top / UNIT, wide / UNIT, tall / UNIT],
-    narrow ? 1.42 : open === null ? 1.2 : 1.32,
+    narrow ? 1.42 : open === null ? 1.02 : 1.3,
     pads,
   );
 }
-const sealPlace = (crew) => scrolls[CITIES_SCROLL].spot(...sealSpot(crew), crew === held ? 0.085 : 0.024);
-const restSeals = () => seals.forEach((seal, crew) => seal.position.copy(sealPlace(crew)));
+// The seal of a group lies by its city while they're at home, and otherwise at their work. The scribe can have one in hand.
+let inHand = null;
+function sealPlace(crew) {
+  const job = state.jobs[crew];
+  if (job === null) {
+    return scrolls[CITIES_SCROLL].spot(...homeSpot(crew), 0.024);
+  }
+  const scroll = scrolls[PART_OF[job]];
+  const [x, y] = jobSpot(job, crewsAt(job).indexOf(crew));
+  // One that is rolled up is reached from the outside.
+  return y / UNIT < scroll.long - 0.08
+    ? scroll.spot(x, y, 0.024)
+    : scroll.spot(scroll.wide * 0.85, LABEL / 4, 0.16);
+}
+function isHidden(crew) {
+  const job = state.jobs[crew];
+  const scroll = scrolls[job === null ? CITIES_SCROLL : PART_OF[job]];
+  const [, y] = job === null ? homeSpot(crew) : jobSpot(job, crewsAt(job).indexOf(crew));
+  return y / UNIT > scroll.long - 0.08;
+}
+const sliding = new Set();
+function settle() {
+  if (!scribe) {
+    return;
+  }
+  left.follow();
+  right.follow();
+  seals.forEach((seal, crew) => {
+    if (crew === inHand) {
+      seal.position.copy(left.pinch).y -= 0.02;
+      seal.visible = true;
+    } else if (!sliding.has(crew)) {
+      seal.position.copy(sealPlace(crew));
+      seal.visible = !isHidden(crew);
+    }
+  });
+  brush.position.copy(right.pinch).sub(overNib(new THREE.Vector3()));
+  scribe.sit();
+}
 function write(index, more = {}) {
   scrolls[index].draw(
     sharp,
@@ -225,35 +276,130 @@ function say(text) {
   $("say").textContent = text;
 }
 
+// ---------- the scribe ----------
+let scribe = null;
+let left = null; // the hand that fetches scrolls and seals
+let right = null; // the hand with the brush
+const brush = makeBrush();
+const at = (x, y, above = 0) => new THREE.Vector3(x / UNIT, above, y / UNIT);
+const seatFor = () => {
+  const [wide, deep] = narrow
+    ? open === null
+      ? [700, 1400]
+      : [460, 1400]
+    : open === null
+      ? [2360, 880]
+      : [1450, 880];
+  return at(wide / 2, deep, open === null ? -1.4 : -0.9).add(
+    new THREE.Vector3(0, 0, open === null ? 1.2 : 1.7),
+  );
+};
+// The palette and the water lie by the hand that writes.
+const toolsFor = () =>
+  narrow ? (open === null ? at(585, 1130) : at(340, 890)) : open === null ? at(1640, 810) : at(1230, 715);
+// An arm comes from its shoulder, so a hand that reaches far across turns with it.
+const yawTo = (point, side) =>
+  -Math.atan2(point.x - (scribe.seat.x + side * 0.65), scribe.seat.z - point.z) * 0.75;
+const resting = (side) => () => {
+  const middle = scribe.seat.x * UNIT;
+  const point = narrow
+    ? at(middle + side * 150, open === null ? 1330 : 850, 0.02)
+    : at(middle + side * (open === null ? 210 : 400), open === null ? 800 : 778, 0.02);
+  return side < 0
+    ? { point, yaw: -0.18, pitch: 0.05, pose: POSES.rest, by: "tip" }
+    : {
+        point: overNib(point.add(new THREE.Vector3(0, 0.05, 0))),
+        yaw: 0.35,
+        pitch: 0.05,
+        roll: -0.5,
+        pose: POSES.pen,
+      };
+};
+const holding = () => ({
+  point: narrow ? at(228, 812, 0.12) : at(531, 764, 0.12),
+  yaw: -0.1,
+  pitch: 0,
+  pose: POSES.seal,
+});
+const taking =
+  (crew, above = 0) =>
+  () => {
+    const point = sealPlace(crew).add(new THREE.Vector3(0, 0.02 + above, 0));
+    return { point, yaw: yawTo(point, -1), pose: POSES.seal };
+  };
+// On the lower roll of a scroll, where it's pulled open or pushed shut.
+const rolling = (index, side) => () => {
+  const scroll = scrolls[index];
+  const [, lower] = scroll.rolls;
+  const point = lower.getWorldPosition(new THREE.Vector3());
+  point.y += lower.scale.y * 0.6;
+  point.z -= lower.scale.y * 0.4;
+  point.x += side * scroll.across * 0.16;
+  return {
+    point,
+    yaw: yawTo(point, side),
+    roll: side > 0 ? -0.2 : 0.1,
+    pose: side > 0 ? POSES.pen : POSES.roll,
+  };
+};
+const letGo = () =>
+  Promise.all([left.go(inHand === null ? resting(-1) : holding, 380, 0.12), right.go(resting(1), 380, 0.12)]);
+
 // ---------- moving round the table ----------
-// Everything goes to where it belongs now: the scrolls slide and roll, and the camera leans in or steps back.
+// Everything goes to where it belongs now: the scrolls slide and roll in the scribe's hands, and you lean in or step back.
 async function arrange(ms = 900) {
   busy = true;
   $("back").hidden = open === null;
   $("done").hidden = $("egypt").hidden = open !== null;
-  sound.rustle(ms / 1000);
-  await Promise.all([
-    flyTo(view(), ms),
-    ...scrolls.map((scroll, index) => {
-      const [from, to, share, goal] = [
-        scroll.place,
-        placeOf(index),
-        scroll.share,
-        open === null || index === open || index === CITIES_SCROLL ? 1 : 0,
-      ];
-      const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
-      return far || share !== goal
-        ? animate(ms, (t) => {
-            scroll.put([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t]);
-            scroll.group.position.y = far ? Math.sin(t * Math.PI) * (goal ? 0.16 : 0.05) : 0;
-            // One that comes to you unrolls once it's there, and one that leaves rolls up first.
-            const rolled = goal > share ? Math.max(0, t * 1.7 - 0.7) : Math.min(1, t * 1.7);
-            scroll.open(share + (goal - share) * rolled);
-          })
-        : null;
+  const [seat, seatTo] = [scribe.seat.clone(), seatFor()];
+  const [tools, toolsTo] = [office.tools.position.clone(), toolsFor()];
+  const moving = scrolls.flatMap((scroll, index) => {
+    const [from, to, share] = [scroll.place, placeOf(index), scroll.share];
+    const goal = open === null || index === open || index === CITIES_SCROLL ? 1 : 0;
+    const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return far || share !== goal ? [{ scroll, index, from, to, share, goal, far }] : [];
+  });
+  // The hands take the one that opens and the one that closes, or the two nearest to them.
+  const near = ({ index }) => Math.abs(scrolls[index].group.position.x - seatTo.x);
+  const order = [...moving].sort((a, b) => (open === null ? 0 : b.goal - a.goal) || near(a) - near(b));
+  if (order[0]) {
+    left.go(rolling(order[0].index, -1), 200, 0.1);
+  }
+  if (order[1]) {
+    right.go(rolling(order[1].index, 1), 200, 0.1);
+  }
+  const looking = Promise.all([
+    flyTo(view(), ms + 150),
+    animate(ms, (t) => {
+      scribe.seat.lerpVectors(seat, seatTo, t);
+      office.tools.position.lerpVectors(tools, toolsTo, t);
     }),
   ]);
-  busy = false;
+  await rest(150);
+  sound.rustle(ms / 1000);
+  await Promise.all([
+    looking,
+    ...moving.map(({ scroll, from, to, share, goal, far }) =>
+      animate(ms - 150, (t) => {
+        // One that comes to you unrolls once it's there, and one that leaves rolls up first.
+        const slid = goal > share ? Math.min(1, t * 1.8) : Math.max(0, t * 1.8 - 0.8);
+        const rolled = goal > share ? Math.max(0, t * 1.8 - 0.8) : Math.min(1, t * 1.8);
+        scroll.put([from[0] + (to[0] - from[0]) * slid, from[1] + (to[1] - from[1]) * slid]);
+        scroll.group.position.y = far ? Math.sin(slid * Math.PI) * (goal ? 0.2 : 0.1) : 0;
+        scroll.open(share + (goal - share) * rolled);
+      }),
+    ),
+  ]);
+  letGo();
+  done();
+}
+// Whatever you touched meanwhile happens now.
+function done() {
+  writing = busy = hurry = false;
+  while (waiting.length && !busy) {
+    tap(waiting.shift());
+  }
+  hurry = waiting.length > 0;
 }
 async function workOn(part) {
   open = part;
@@ -272,60 +418,64 @@ function hint() {
   if (open === null) {
     say("Everybody carries on until you move them. Touch a scroll to work on it.");
   } else if (held === null) {
-    say("Touch a city to pick up its seal.");
+    say("Touch a seal, and then the work for those people.");
   } else {
     say(
       state.jobs[held] === null
-        ? `Touch the work you want for ${nameOf(held)}.`
-        : `Touch other work for ${nameOf(held)}, or their grain to send them home.`,
+        ? `Touch the work you want for the ${groupName(held)}.`
+        : `Touch other work for the ${groupName(held)}, or their city’s grain to send them home.`,
     );
   }
 }
-function moveSeal(crew) {
-  const [from, to] = [seals[crew].position.clone(), sealPlace(crew)];
-  return animate(220, (t) => seals[crew].position.lerpVectors(from, to, t));
+let picking = Promise.resolve();
+async function fetchSeal(crew) {
+  await letDown();
+  if (held !== crew) {
+    return;
+  }
+  await left.go(taking(crew), 260, 0.14);
+  if (held === crew) {
+    inHand = crew;
+    await left.go(holding, 300, 0.16);
+  }
+}
+async function letDown() {
+  if (inHand !== null) {
+    await left.go(taking(inHand), 220, 0.14);
+    sound.tap();
+    inHand = null;
+  }
 }
 function pickUp(crew) {
-  const before = held;
   held = crew;
-  if (before !== null) {
-    moveSeal(before);
-  }
-  moveSeal(crew);
+  picking = picking.then(() => fetchSeal(crew));
   writeAll();
   hint();
 }
 function putDown() {
-  const crew = held;
   held = null;
-  moveSeal(crew);
+  picking = picking.then(letDown).then(() => held === null && left.go(resting(-1), 260, 0.08));
   writeAll();
   hint();
 }
 
 // ---------- the brush ----------
-const pen = $("pen");
-const nib = { x: innerWidth * 0.9, y: innerHeight + 80 };
-const onScreen = (point) => {
-  const p = point.clone().project(camera);
-  return [((p.x + 1) / 2) * innerWidth, ((1 - p.y) / 2) * innerHeight];
-};
-function holdPen(x, y, lift = 0) {
-  Object.assign(nib, { x, y });
-  pen.style.transform = `translate(${x}px, ${y - 3 - lift}px) rotate(-58deg)`;
+async function carryPen(point, ms) {
+  await right.go(() => writingAt(point), ms, 0.12);
 }
-async function carryPen(x, y, ms) {
-  const from = { ...nib };
-  pen.style.opacity = 1;
-  await animate(ms, (t) =>
-    holdPen(from.x + (x - from.x) * t, from.y + (y - from.y) * t, Math.sin(t * Math.PI) * 22),
-  );
+const writingAt = (nib) => ({ point: overNib(nib), yaw: 0.62, pitch: 0.06, roll: -0.62, pose: POSES.pen });
+function holdPen(point, lift = 0) {
+  const goal = writingAt(point.clone().setY(point.y + lift));
+  right.count++;
+  right.goal = () => goal;
+  right.settled = true;
+  dirty = true;
 }
-const penAt = (patch, x, y) => onScreen(patch.scroll.spot(x, y));
-const putAway = () => carryPen(innerWidth * 0.9, innerHeight + 260, 420).then(() => (pen.style.opacity = 0));
+const penAt = (patch, x, y) => patch.scroll.spot(x, y, 0.012);
+const putAway = () => right.go(resting(1), 420, 0.12);
 
 async function inkStrokes(patch, strokes, thick, colour, speed) {
-  await carryPen(...penAt(patch, ...strokes[0][0]), 260);
+  await carryPen(penAt(patch, ...strokes[0][0]), 260);
   let budget = 0;
   let last = performance.now();
   for (const [count, stroke] of strokes.entries()) {
@@ -338,7 +488,7 @@ async function inkStrokes(patch, strokes, thick, colour, speed) {
         const now = performance.now();
         budget += Math.min(50, now - last) * speed;
         last = now;
-        holdPen(...penAt(patch, from[0], from[1]), i === 1 ? 4 : 0);
+        holdPen(penAt(patch, from[0], from[1]), i === 1 ? 0.02 : 0);
         sound.scratch(i > 1);
       }
       budget -= Math.hypot(to[0] - from[0], to[1] - from[1]);
@@ -350,7 +500,7 @@ async function inkStrokes(patch, strokes, thick, colour, speed) {
 }
 async function inkWords(patch, text, [x, y, size, room], colour) {
   const wide = Math.min(room, widthOf(text, size));
-  await carryPen(...penAt(patch, x, y), 130);
+  await carryPen(penAt(patch, x, y), 130);
   await animate(
     wide * 3.4,
     (t) => {
@@ -363,7 +513,7 @@ async function inkWords(patch, text, [x, y, size, room], colour) {
       words(ctx, text, x, y, size, colour, { room });
       ctx.restore();
       patch.texture.needsUpdate = true;
-      holdPen(...penAt(patch, x + wide * t, y - size * 0.25 + Math.sin(wide * t * 0.8) * size * 0.25));
+      holdPen(penAt(patch, x + wide * t, y - size * 0.25 + Math.sin(wide * t * 0.8) * size * 0.25));
       sound.scratch(true);
     },
     (t) => t,
@@ -372,28 +522,15 @@ async function inkWords(patch, text, [x, y, size, room], colour) {
 }
 
 // ---------- giving an order ----------
-async function press(crew, x, y) {
-  const seal = seals[crew];
-  const from = seal.position.clone();
-  const [over, down] = [scrolls[open].spot(x, y, 0.3), scrolls[open].spot(x, y, 0.028)];
-  await animate(420, (t) => {
-    seal.position.lerpVectors(from, over, t);
-    seal.position.y += Math.sin(t * Math.PI) * 0.1;
-  });
-  await animate(
-    120,
-    (t) => seal.position.lerpVectors(over, down, t),
-    (t) => t * t,
-  );
+async function press(spot) {
+  const over = (above) => () => {
+    const point = spot().add(new THREE.Vector3(0, above, 0));
+    return { point, yaw: yawTo(point, -1), pose: POSES.seal };
+  };
+  await left.go(over(0.3), 380, 0.12);
+  await left.go(over(0.02), 110);
   sound.thud();
-  await rest(130);
-}
-async function goHome(crew) {
-  const [from, to] = [seals[crew].position.clone(), sealPlace(crew)];
-  await animate(480, (t) => {
-    seals[crew].position.lerpVectors(from, to, t);
-    seals[crew].position.y += Math.sin(t * Math.PI) * 0.22;
-  });
+  await rest(110);
 }
 function placeAmong(crew, job) {
   const was = state.jobs[crew];
@@ -405,7 +542,7 @@ function placeAmong(crew, job) {
 async function giveOrder(crew, job) {
   const was = state.jobs[crew];
   if (job === was) {
-    say(`${nameOf(crew)} ${job === null ? "is at home already" : "is doing that now"}.`);
+    say(`The ${groupName(crew)} are ${job === null ? "at home already" : "doing that now"}.`);
     return;
   }
   if (job !== null && cannotGo(crew, job)) {
@@ -415,21 +552,27 @@ async function giveOrder(crew, job) {
   writing = busy = true;
   const [city, cities] = [cityOf(crew), scrolls[CITIES_SCROLL]];
   const grain = harvestOf(city);
-  if (job !== null) {
-    const [x, y, size] = clayBox(job, placeAmong(crew, job));
-    await press(crew, x + size / 2, y + size / 2);
-  }
+  await picking;
+  const place = job === null ? null : jobSpot(job, placeAmong(crew, job));
+  await press(() => (place ? scrolls[open].spot(...place, 0.024) : cities.spot(...homeSpot(crew), 0.024)));
   // The old order and the heap go onto patches, and the rest of the sheets are written again under them.
   const { order, heap, result } = patches;
   drawOrder(order.lay(cities, orderBox(page.order, crew)), crew, was);
   drawCityHeap(heap.lay(cities, heapBox(city)), city, grain);
   state.jobs[crew] = job;
   const helpers = leftWithoutExperts();
-  helpers.forEach((one) => (state.jobs[one] = null));
-  held = null;
+  for (const one of helpers) {
+    const from = sealPlace(one);
+    state.jobs[one] = null;
+    sliding.add(one);
+    animate(500, (t) => {
+      seals[one].position.lerpVectors(from, sealPlace(one), t).y += Math.sin(t * Math.PI) * 0.3;
+    }).then(() => sliding.delete(one));
+  }
+  inHand = held = null;
   write(CITIES_SCROLL, { writing: crew });
   PARTS.forEach((_, part) => write(part, { writing: job }));
-  goHome(crew);
+  left.go(resting(-1), 420, 0.16);
   const goal = harvestOf(city);
   const shrinking = animate(1300, (t) => {
     heap.clear();
@@ -464,18 +607,14 @@ async function giveOrder(crew, job) {
   await frame();
   Object.values(patches).forEach(({ mesh }) => (mesh.visible = false));
   dirty = true;
-  writing = busy = hurry = false;
   putAway();
-  while (waiting.length && !busy) {
-    tap(waiting.shift());
-  }
-  hurry = writing && waiting.length > 0;
+  done();
 }
 function tell(crew, job, change, helpers) {
   const what =
     job === null
-      ? `The ${guildName(crew)} of ${nameOf(crew)} are going home`
-      : `${nameOf(crew)}: ${JOBS[job].toLowerCase()}`;
+      ? `The ${groupName(crew)} are going home`
+      : `The ${groupName(crew)}: ${JOBS[job].toLowerCase()}`;
   const grain =
     change < 0
       ? `The harvest loses ${-change} hundred sacks.`
@@ -483,7 +622,7 @@ function tell(crew, job, change, helpers) {
         ? `The harvest gains ${change} hundred sacks.`
         : "The harvest stays the same.";
   const lost = helpers.length
-    ? ` With nobody to lead them, ${helpers.map(nameOf).join(" and ")} went home too.`
+    ? ` With nobody to lead them, ${helpers.map((one) => `the ${groupName(one)}`).join(" and ")} went home too.`
     : "";
   say(`${what}. ${grain}${lost}`);
 }
@@ -491,6 +630,8 @@ function tell(crew, job, change, helpers) {
 // ---------- closing the season ----------
 async function rollAll(share) {
   sound.rustle(1);
+  left.go(rolling(1, -1), 200, 0.1);
+  right.go(rolling(2, 1), 200, 0.1);
   await Promise.all(
     scrolls.map((scroll, index) => {
       const from = scroll.share;
@@ -504,8 +645,8 @@ async function sealAll() {
   busy = true;
   $("done").hidden = $("egypt").hidden = true;
   say("");
-  seals.forEach((seal) => (seal.visible = false));
   await rollAll(0);
+  letGo();
   for (const [index, lump] of lumps.entries()) {
     const { group } = scrolls[index];
     lump.position.set(group.position.x, 0.16, group.position.z + 0.04);
@@ -526,8 +667,7 @@ async function nextOne() {
   paintSeals();
   writeAll();
   await rollAll(1);
-  seals.forEach((seal) => (seal.visible = true));
-  restSeals();
+  letGo();
   $("done").hidden = $("egypt").hidden = false;
   dirty = true;
   busy = false;
@@ -559,7 +699,7 @@ function touched(event) {
 let last = 0; // the work you were on before you stepped back
 function tap(event) {
   if (busy) {
-    if (writing) {
+    if (scribe && (writing || !sealed)) {
       waiting.push(event);
       hurry = true;
     }
@@ -603,13 +743,12 @@ function tap(event) {
       giveOrder(held, job);
       return;
     }
-    // With nothing in your hand, touching somebody's clay picks up their seal.
     const crew = crewsAt(job).find((_, at) => {
       const [x, y, size] = clayBox(job, at);
       return hit.x > x && hit.x < x + size && hit.y > y - 6 && hit.y < y + size + 6;
     });
     if (crew === undefined) {
-      say("First touch a city, to pick up its seal.");
+      say("First touch the seal of the people you want to send.");
     } else {
       pickUp(crew);
     }
@@ -673,7 +812,7 @@ $("egypt").onclick = () => {
 const faces = {}; // a seal shows its city, and its guild once there is one
 function paintSeals() {
   seals.forEach((seal, crew) => {
-    const file = sealFile("seal", crew);
+    const file = sealFile(crew);
     seal.material[1].map = faces[file] ||= asTexture(file);
   });
 }
@@ -695,7 +834,14 @@ function layScrolls() {
     scene.add(patches[name].mesh);
   }
   seals.forEach((seal) => seal.scale.setScalar(page.seal[2]));
-  restSeals();
+  // [left, top, wide, deep] of the table.
+  const tableAt = narrow ? [-90, -90, 900, 1530] : [-120, -110, 2620, 990];
+  office.lay(
+    tableAt.map((one) => one / UNIT),
+    narrow,
+    narrow ? 0.62 : 0.95,
+  );
+  office.tools.position.copy(toolsFor());
   writeAll();
 }
 function fit() {
@@ -707,6 +853,7 @@ function fit() {
     narrow = tall;
     layScrolls();
   }
+  scribe.seat.copy(seatFor());
   Object.assign(eye, view());
   look(eye);
   dirty = true;
@@ -731,25 +878,38 @@ const asTexture = (file, repeat) => {
 (async () => {
   const files = [0, 1].flatMap((time) => {
     state.time = time;
-    return CREW_CITIES.flatMap((_, crew) => [sealFile("seal", crew), sealFile("clay", crew)]);
+    return CREW_CITIES.flatMap((_, crew) => sealFile(crew));
   });
   state.time = 0;
   await Promise.all([
-    ...[...new Set([...files, "papyrus.webp", "wood.webp", "closing.webp"])].map(loadPicture),
+    ...[
+      ...new Set([
+        ...files,
+        "papyrus.webp",
+        "table.webp",
+        "table-normal.webp",
+        "palette.webp",
+        "closing.webp",
+      ]),
+    ].map(loadPicture),
     document.fonts.load("20px Hand"),
     document.fonts.load("20px Coil", "𓍢"),
-    pen.decode(),
+    Scribe.make().then((one) => (scribe = one)),
   ]);
-  const table = new THREE.Mesh(
-    new THREE.PlaneGeometry(34, 34).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({
-      map: asTexture("wood.webp", [9, 9]),
-      roughness: 0.75,
-      color: "#8a6a4e",
-    }),
-  );
-  table.receiveShadow = true;
-  scene.add(table);
+  scene.add(scribe.group, brush);
+  left = new Reach(scribe.hands.left, animate);
+  right = new Reach(scribe.hands.right, animate);
+  left.goal = resting(-1);
+  right.goal = resting(1);
+  const bumps = asTexture("table-normal.webp");
+  bumps.colorSpace = THREE.NoColorSpace;
+  office = new Office({
+    boards: asTexture("table.webp"),
+    bumps,
+    paper: asTexture("papyrus.webp", [1, 0.2]),
+    palette: asTexture("palette.webp"),
+  });
+  scene.add(office.group);
   lamp.position.x += 3;
   lamp.target.position.set(3, 0, 1);
   scene.add(lamp.target);

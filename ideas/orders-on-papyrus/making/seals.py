@@ -1,17 +1,15 @@
-# City seals of blue and green faience, the clay they leave on the papyrus, and the clay that closes the scroll.
+# A faience seal for every group: the sign of its guild, or a plough for farmers, under the sign of its city. And the clay that closes a scroll.
 import json,cv2,numpy as np
 from PIL import Image
 G=json.load(open('seal-strokes.json'));N=220
 cities=dict(sais='𓈤',bubastis='𓈳',memphis='𓈠',herakleopolis='𓉌',hermopolis='𓉆',abydos='𓈽',thebes='𓈹',edfu='𓈷',elephantine='𓈶')
 # The signs of the guilds, from src/guilds/text.js, and the guilds that are in the draft: now, and two years later.
 guilds=dict(scribes='𓏞',builders='𓊨',artists='𓏟',smiths='𓋊',soldiers='𓀎',boatmen='𓊞',merchants='𓍝',keepers='𓃢',physicians='𓄿',winemakers='𓋆',canalmen='𓈘',papyrusmakers='𓇅',weavers='𓋲',miners='𓈋')
+guilds['farmers']='𓍁'
 drawn=dict(memphis=['builders','smiths'],edfu=['soldiers'],abydos=['keepers'],thebes=['artists'],sais=['weavers'],hermopolis=['papyrusmakers'],bubastis=['winemakers'],elephantine=['boatmen'])
-def emblem(ch,box,thick,top=False,guild=None):
-    if guild:  # the city's own sign above, and the guild's below a line
-        u=one(ch,box*.80,thick,True,-.21,.42);v=one(guilds[guild],box*.80,thick,False,.25,.44)
-        line=np.zeros((N*4,N*4),np.uint8);w=int(box*.40*4);cv2.line(line,(N*2-w,int(N*2.09)),(N*2+w,int(N*2.09)),255,int(thick*3.4),cv2.LINE_AA)
-        return np.maximum(np.maximum(u,v),cv2.resize(line,(N,N),interpolation=cv2.INTER_AREA).astype(np.float32)/255)
-    return one(ch,box,thick,top)
+def emblem(city,guild,box,thick):
+    line=np.zeros((N*4,N*4),np.uint8);w=int(box*.30*4);cv2.line(line,(N*2-w,int(N*1.5)),(N*2+w,int(N*1.5)),255,int(thick*2.4),cv2.LINE_AA)
+    return np.maximum(np.maximum(one(cities[city],box*.62,thick*.75,True,-.41,.36),one(guilds[guild],box*.94,thick,False,.13,.74)),cv2.resize(line,(N,N),interpolation=cv2.INTER_AREA).astype(np.float32)/255)
 def one(ch,box,thick,top=False,down=0,tall=1):
     g=G[ch]
     if top:  # only the sign itself, without the standard it's carried on, so that it can be read when it's small
@@ -39,32 +37,22 @@ def mottle(s,k): n=rng.normal(size=(N,N)).astype(np.float32);n=cv2.GaussianBlur(
 rim=d.astype(np.float32)
 def tint(img,hue,sat,val):
     h=cv2.cvtColor(np.clip(img,0,255).astype(np.uint8),cv2.COLOR_BGR2HSV).astype(np.float32);h[...,0]=(h[...,0]+hue)%180;h[...,1]*=sat;h[...,2]*=val;return cv2.cvtColor(np.clip(h,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR)
-tints=[(0,1,1),(-38,.85,.92),(14,1.25,.72),(-14,.9,.9),(-66,.75,.95)]
-clay=cv2.imread('dl/heq.jpg')[1040:1230,1620:1810].astype(np.float32);clay=cv2.resize(clay,(N,N));cd=clay-cv2.GaussianBlur(clay,(0,0),14)
+# (turn of the colour, strength, brightness): every trade has its own
+tints=dict(farmers=(-78,.42,1.02),builders=(12,1.3,.78),soldiers=(82,1.05,.80),keepers=(20,.35,.62),smiths=(-86,1.0,.86),artists=(0,1.15,1.08),weavers=(-72,.95,1.05),winemakers=(72,.8,.62),papyrusmakers=(-44,1.0,.86),boatmen=(-12,1.1,.74))
 def save(img,al,f,w=N,q=86):
     im=Image.fromarray(np.dstack([cv2.cvtColor(np.clip(img,0,255).astype(np.uint8),cv2.COLOR_BGR2RGB),al.astype(np.uint8)]));im.thumbnail((w,w),Image.LANCZOS);im.save(f'out/{f}.webp',quality=q)
-every=[(i,n,ch,g) for i,(n,ch) in enumerate(cities.items()) for g in [None]+drawn.get(n,[])]
-for i,n,ch,g in every:
-    e=emblem(ch,128,3.4) if not g else emblem(ch,154,3.6,guild=g);n+='-'+g if g else ''
+every=[(n,g) for n in cities for g in ['farmers']+drawn.get(n,[])]
+for n,g in every:
+    e=emblem(n,g,150,4.4)
     ground=flat+(mottle(9,5)+mottle(1.2,2.5))[...,None]
     ground=ground*(1+.10*((N-xx-yy)/N))[...,None]
     img=rim*(1-inner)+ground*inner
     # the step down from the rim, and the cut lines with old dirt in them
     step=light(cv2.GaussianBlur((r>.80).astype(np.float32),(0,0),2.2));cut=-cv2.GaussianBlur(e,(0,0),1.0)
     img=img*(1+1.0*step+1.5*light(cut))[...,None]
-    img=tint(img,*tints[[0,1,2,3,0,4,2,3,1][i]]).astype(np.float32)
-    dirt=(e*.72)[...,None];img=img*(1-dirt)+np.array([38,52,60],np.float32)*dirt
-    save(img,a,'seal-'+n)
-    # clay: lines stand up, edge is uneven
-    ang=np.arctan2(yy-N/2,xx-N/2);ph=rng.uniform(0,6,4)
-    edge=.90+.035*np.sin(2*ang+ph[0])+.025*np.sin(3*ang+ph[1])+.014*np.sin(7*ang+ph[2])
-    al=np.clip((edge-r)/.012,0,1)*255
-    dome=np.sqrt(np.clip(1-(r/edge)**4,0,1));stamp=(r<.72).astype(np.float32)
-    h=dome*9-cv2.GaussianBlur(stamp,(0,0),2)*3.2+cv2.GaussianBlur(emblem(ch,112 if not g else 138,6,True,g),(0,0),1.6)*5
-    base=np.array([98,122,146],np.float32)+cd*.55+mottle(12,4)[...,None]
-    img=base*np.clip(1+.55*light(h),.35,1.7)[...,None]
-    e2=emblem(ch,112 if not g else 138,5,True,g)[...,None];img=img*(1+.10*e2)
-    save(img,al,'clay-'+n,150)
+    img=tint(img,*tints[g]).astype(np.float32)
+    dirt=(e*.85)[...,None];img=img*(1-dirt)+np.array([24,34,42],np.float32)*dirt
+    save(img,a,f'seal-{n}-{g}')
 # the clay that closed a real letter
 im=cv2.imread('dl/heq.jpg');im=cv2.resize(im,(0,0),fx=.3,fy=.3,interpolation=cv2.INTER_AREA)
 lab=cv2.cvtColor(im,cv2.COLOR_BGR2LAB).astype(np.float32);bg=cv2.GaussianBlur(lab,(0,0),1)
@@ -72,8 +60,7 @@ al=np.clip((lab[...,2]-133)/6,0,1);body=np.clip((178-lab[...,0])/12,0,1);al=np.m
 al[640:, :]*=(lab[640:,:,2]>136);bin=(al>.4).astype(np.uint8);n,l,s,_=cv2.connectedComponentsWithStats(cv2.dilate(bin,np.ones((3,3))));k=1+np.argmax(s[1:,4])
 core=cv2.morphologyEx(((l==k)&(bin>0)).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((15,15)));core[:185]=0;core[690:]=0;al=np.maximum(al*(l==k),core)
 P=Image.fromarray(np.dstack([im[...,::-1],(cv2.GaussianBlur(al.astype(np.float32),(3,3),0)*255).astype(np.uint8)]));P=P.crop(P.getchannel('A').point(lambda v:255*(v>60)).getbbox());P.thumbnail((400,480));P.save('out/closing.webp',quality=86);print(P.size)
-S=Image.new('RGB',(1440,760),'#4a3424');S.paste((226,200,150),(0,380,1440,760))
-for i,(_,n,_,g) in enumerate(every):
-    f=n+('-'+g if g else '');x=Image.open(f'out/seal-{f}.webp').resize((150,150));S.paste(x,(i%9*158,10+i//9*170),x)
-    x=Image.open(f'out/clay-{f}.webp').resize((110,110),Image.LANCZOS);S.paste(x,(i%9*158,390+i//9*180),x);x=x.resize((50,50),Image.LANCZOS);S.paste(x,(i%9*158+105,390+i//9*180),x)
+S=Image.new('RGB',(1440,560),'#4a3424')
+for i,(n,g) in enumerate(every):
+    x=Image.open(f'out/seal-{n}-{g}.webp').resize((150,150));S.paste(x,(i%9*158,10+i//9*185),x);x=x.resize((44,44),Image.LANCZOS);S.paste(x,(i%9*158+110,130+i//9*185),x)
 S.save('x/s2.png')

@@ -1,21 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Orders on papyrus</title>
-<meta name="claude:search" content="A playable draft of a game screen: five real papyrus scrolls on a wooden table, one for the cities of Egypt and their grain, and one each for war, building, the land and the desert. You lean in on two at once, press a city's seal onto a job, and a brush writes the order while the grain shrinks. Then you step back and look at all five before you seal the season.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="table.css">
-</head>
-<body>
-<canvas id="room" aria-label="A table with five scrolls: the cities, war, building, the land and the desert"></canvas>
-<img id="pen" src="brush.webp" alt="">
-<p id="say" aria-live="polite"></p>
-<button id="back" hidden>Look at all five</button>
-<button id="done">Seal the season</button>
-<button id="egypt">Another Egypt</button>
-<script src="strokes.js"></script>
-<script src="numbers.js"></script>
-<script src="table.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Orders on papyrus</title>
+    <meta
+      name="claude:search"
+      content="A playable draft of a game screen: the office of a scribe in ancient Egypt, seen over the scribe's shoulder. Five papyrus scrolls lie on a table of old boards: the cities and their grain, war, building, the land and the desert. Each group of workers has its own guild seal, lying by its city until the scribe's hand presses it onto a job."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="stylesheet" href="table.css" />
+  </head>
+  <body>
+    <canvas
+      id="room"
+      aria-label="A scribe at a table with five scrolls: the cities, war, building, the land and the desert"
+    ></canvas>
+    <p id="say" aria-live="polite"></p>
+    <button id="back" hidden>Look at all five</button>
+    <button id="done">Seal the season</button>
+    <button id="egypt">Another Egypt</button>
+    <script src="strokes.js"></script>
+    <script src="numbers.js"></script>
+    <script src="table.js"></script>
+  </body>
 </html>
