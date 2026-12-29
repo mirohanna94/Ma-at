@@ -36,8 +36,8 @@
 
 ## Findings (`tools/memories-over-time.mjs`, 60 random reigns)
 
-- A city has one memory at a time on average, and slightly more bad ones than good ones.
-- Over all cities it hardly changes how people feel (40.2 of 100, and 40.4 without). It matters for a single town that
+- A city has one memory at a time on average, and more bad ones than good ones (about 6 in 10).
+- Over all cities it hardly changes how people feel (40.3 of 100, and 40.5 without). It matters for a single town that
   was badly treated, and in what people say.
 - Hunger makes most of the memories, because random reigns run out of grain often. A careful player will see fewer.
 

@@ -1,4 +1,5 @@
 // The doctor: honest or not, cures and trials.
+import { sicknessKills } from "../guilds/benefits.js";
 import { comeBackLater } from "./later.js";
 import { clamp } from "../lib/maths.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
@@ -86,7 +87,7 @@ export function healthPasses() {
         ],
       });
     }
-  } else if (random() < 0.012 + Math.max(0, age - 30) * 0.0016) {
+  } else if (random() < (0.012 + Math.max(0, age - 30) * 0.0016) * (0.5 + 0.5 * sicknessKills())) {
     catchIllness(pick(["tooth", "fever", "cough", "worm", "eyes"]));
   }
   if (scribeAges(1 / 3)) {

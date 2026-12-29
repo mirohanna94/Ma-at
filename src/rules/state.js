@@ -24,7 +24,7 @@ export function freshState() {
     guests: 0,
     host: 0,
     wine: 2,
-    linen: 0,
+    linen: 5,
     acacia: 0,
     cedar: 0,
     used: [],

@@ -5,7 +5,7 @@ import { clamp } from "../lib/maths.js";
 import { pleaseCity } from "./moods.js";
 import { state } from "./state.js";
 import { CITIES } from "../text/cities.js";
-import { CREW_TRADES } from "../text/city-crews.js";
+import { guildsIn } from "../guilds/guilds.js";
 import { CITY_MOODS, REMEMBERED, TOWNS_HEAR } from "../text/city-moods.js";
 
 const PULL = 1.2; // how far one point of a memory's weight moves what a city goes back to thinking of the pharaoh
@@ -13,9 +13,10 @@ const FURTHEST = 12;
 const NOT_MINE = 0.4; // how much of what the last pharaoh did is held against this one, or for them
 const EASED = 0.5; // what is left of a memory once the pharaoh has owned up to it
 const TEMPLE_TOWNS = ["wst", "abd"]; // half of the people there live by the temple
+const RAISES_SOLDIERS = ["edf", "wst"]; // they have always done it, with a guild or without one
 
 export const isWarriorTown = (index) =>
-  CREW_TRADES[CITIES[index].id].some(({ best }) => best.includes("barracks"));
+  RAISES_SOLDIERS.includes(CITIES[index].id) || guildsIn(index).some(({ trade }) => trade === "soldiers");
 export const isTempleTown = (index) => TEMPLE_TOWNS.includes(CITIES[index].id);
 
 const standing = (index) => !state.cities[index].dead && !state.cities[index].held;

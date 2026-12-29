@@ -1,5 +1,6 @@
 // What happens to linen as each season ends: some of what's in the palace goes to whoever the pharaoh chose, the crews send
 // more, and now and then somebody comes to talk about it.
+import { guildsNeed } from "../guilds/guilds.js";
 import { note, queueScene } from "./chronicle.js";
 import { cityName, crewsOf } from "./city-crews.js";
 import { doDeed } from "./feelings.js";
@@ -22,7 +23,8 @@ const LITTLE_GRAIN = 35;
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name] ?? whole);
 
 function handItOut(store) {
-  const spare = round((state.linen || 0) - KEPT[store.goes]);
+  // The guilds are supplied at the new year, and what they need stays here until then.
+  const spare = round((state.linen || 0) - KEPT[store.goes] - guildsNeed("linen"));
   if (spare < 0.5) {
     return;
   }

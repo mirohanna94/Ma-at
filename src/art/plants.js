@@ -21,6 +21,7 @@ const palmSpots = [[], [], []];
 const KEPT_CLEAR = [
   ["canals", 3.1, 1.3],
   ["old", 2.5, 1.9],
+  ["border", 2.4, 2.4],
 ];
 // The camera flies through here to the court.
 const beforeThePalace = (x, z) => Math.abs(x - PALACE_QUAY_X) < 1.3 && z < riverZ(x);

@@ -1,5 +1,6 @@
 // What happens to the palace's papyrus as each season ends: the scribes use some, crews send more, and when there's none
 // left, things go missing from the stores.
+import { guildsNeed } from "../guilds/guilds.js";
 import { note, queueScene } from "./chronicle.js";
 import { cityName, crewsAtHome, crewsOf } from "./city-crews.js";
 import { bringGold, sendLoad, TO_THE_PALACE } from "./metals.js";
@@ -45,11 +46,12 @@ function nobodyIsWriting(store) {
 }
 
 function sellTheRest(store) {
-  const spare = round(store.n - KEPT);
+  const keeps = KEPT + guildsNeed("papyrus");
+  const spare = round(store.n - keeps);
   if (spare < 1) {
     return;
   }
-  store.n = KEPT;
+  store.n = keeps;
   const gold = round(spare * WORTH);
   bringGold(gold);
   note(fill(PAPYRUS_NOTES.sold, { spare, gold }), "good");
