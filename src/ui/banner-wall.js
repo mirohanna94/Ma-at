@@ -54,6 +54,7 @@ import {
   stonesShown,
 } from "./court-stones.js";
 import { personFor } from "./people.js";
+import { followStones } from "./stones-visit.js";
 import { yieldText } from "./hud.js";
 import { craftText, shopLines, shopsNow } from "./workshop-lines.js";
 import { coils } from "./workers-sheet.js";
@@ -305,6 +306,7 @@ export function setUpWall(changed) {
   setUpStones(() => {
     if (!wall.hidden) {
       showWall(wall.classList.contains("given"));
+      followStones();
     }
   });
 

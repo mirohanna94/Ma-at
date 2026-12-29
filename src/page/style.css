@@ -3368,13 +3368,13 @@ body::after {
   transition: opacity 0.5s;
 }
 :is(.at-court, .on-the-river) :is(#tags, #landnews, #marks, #realm),
-.on-the-river :is(#top, #more),
+:is(.on-the-river, .at-stones) :is(#top, #more),
 #hud.sailing #top {
   opacity: 0;
   pointer-events: none;
 }
 :is(.at-court, .on-the-river) :is(#tags, #landnews, #marks, #realm) *,
-.on-the-river :is(#top, #more) *,
+:is(.on-the-river, .at-stones) :is(#top, #more) *,
 #hud.sailing #top * {
   pointer-events: none !important;
 }

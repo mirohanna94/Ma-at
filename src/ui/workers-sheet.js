@@ -29,6 +29,7 @@ import { personFor, say, TITLES } from "./people.js";
 import { saveGame } from "./saves.js";
 import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
+import { flyToStones, followStones } from "./stones-visit.js";
 import { readyCourt } from "./wall-picture.js";
 
 const TIME_TO_READ = 2600; // the carved banners stay in view this long before the menu closes
@@ -77,6 +78,7 @@ export function openWorkers() {
           ? "These are your own orders."
           : WHOSE_PLAN,
   );
+  flyToStones();
 }
 
 export function refreshWorkers(text) {
@@ -94,6 +96,7 @@ export function refreshWorkers(text) {
   refreshPopulation();
   refreshSpareGrain(carved);
   showWall(carved);
+  followStones();
   showTrades(() => showWall(ordersGiven()));
 }
 

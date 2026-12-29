@@ -32,7 +32,7 @@ serves that branch at the address above. So only merge into `main` what is ready
 | Where places are              | `src/map/`                  | The river, cities, building sites and workplaces                                                          |
 | How the map looks             | `src/art/`                  | The 3D models, colours, water, fields and faces                                                           |
 | How things move               | `src/movement/`             | People walking, boats, the barge, the camera                                                              |
-| Going to court                | `src/ui/court-visit.js`     | The flight to the wall in the palace court. The camera is in `src/movement/court-flight.js`, the wall in `src/art/court-wall.js` |
+| Going to court                | `src/ui/court-visit.js`     | The flight to the wall in the palace court, and to the four stones (`stones-visit.js`). The camera is in `src/movement/court-flight.js` and, low over the Nile, `river-camera.js`, the wall in `src/art/court-wall.js` |
 | What each job does to the map | `src/movement/jobs/`        | One file for each workplace: what every month of the work there looks like                                |
 | What people call out          | `src/text/map-voices.js`    | The words over people on the map. Who speaks is in `src/rules/map-voices.js`                              |
 | Growing up, and the lessons   | `src/text/childhood.js`     | What your father teaches you. The lessons run in `src/ui/childhood.js`                                    |

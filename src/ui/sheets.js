@@ -7,16 +7,20 @@ import { state } from "../rules/state.js";
 import { fitWorkers } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { flyIn, flyOut, leavePage, setUpFlight, straighten } from "./court-visit.js";
+import { leaveStones } from "./stones-visit.js";
 import { refreshHud } from "./hud.js";
 import { busy } from "./session.js";
 import { readyCourt } from "./wall-picture.js";
 
 let openSheetName = null;
 
-// Without a name, closes whatever is open. From the court, that sends the camera back to the Nile.
+// Without a name, closes whatever is open. That sends the camera back to the Nile.
 export function openSheet(name) {
   if (openSheetName === "court" && name !== "court") {
     leavePage();
+  }
+  if (openSheetName === "work" && name !== "work") {
+    leaveStones();
   }
   byId("mpop").hidden = true;
   byId("info").hidden = true;
@@ -71,6 +75,12 @@ const leaveSheet = () => {
 const facingTheWall = () =>
   openSheetName === "court" && !busy && ["palace", "mpop", "book", "sebayt"].every((id) => byId(id).hidden);
 
+const facingTheStones = () =>
+  openSheetName === "work" &&
+  !busy &&
+  !byId("work").classList.contains("settling") &&
+  ["palace", "mpop", "book", "sebayt", "trades"].every((id) => byId(id).hidden);
+
 export function setUpSheets() {
   for (const button of document.querySelectorAll(".sheet .x")) {
     button.onclick = leaveSheet;
@@ -78,7 +88,10 @@ export function setUpSheets() {
   byId("s2").onclick = openCourt;
   setUpFlight();
   // Backing out works as on the map: zoom out, or press Escape.
-  addEventListener("keydown", (event) => event.key === "Escape" && facingTheWall() && leaveSheet());
+  addEventListener(
+    "keydown",
+    (event) => event.key === "Escape" && (facingTheWall() || facingTheStones()) && leaveSheet(),
+  );
   addEventListener("wheel", (event) => {
     const page = byId("court");
     if (event.deltaY > 20 && facingTheWall() && page.scrollHeight <= page.clientHeight + 1) {

@@ -1,29 +1,37 @@
 // Draws part of the page into a canvas, exactly as it looks on the screen, so that it can be put on something in the 3D world.
-// It knows only what the wall of the court is made of: words, drawings, lines under things and plain colours.
+// It knows only words, drawings, lines above and under things, and plain colours. `also` can draw more: it is asked about each
+// element first, and says "skip" to leave it out, "clip" when it has set the edges for what is inside, or nothing.
 import { make } from "../lib/dom.js";
 
 const seeThrough = (colour) => colour === "transparent" || /, 0\)$/.test(colour);
 
-export function drawPagePart(part, sharpness) {
-  const frame = part.getBoundingClientRect();
+export function drawPagePart(
+  part,
+  sharpness,
+  { frame = part.getBoundingClientRect(), also = () => {} } = {},
+) {
   const canvas = make("canvas");
   canvas.width = Math.round(frame.width * sharpness);
   canvas.height = Math.round(frame.height * sharpness);
   const pen = canvas.getContext("2d");
   pen.scale(canvas.width / frame.width, canvas.height / frame.height);
   pen.translate(-frame.left, -frame.top);
-  drawInside(pen, part, 1);
+  drawInside(pen, part, 1, also);
   return canvas;
 }
 
-function drawInside(pen, parent, solid) {
+function drawInside(pen, parent, solid, also) {
   for (const node of parent.childNodes) {
     if (node.nodeType === Node.TEXT_NODE) {
       drawWords(pen, node, solid);
     } else if (node.nodeType === Node.ELEMENT_NODE) {
       const style = getComputedStyle(node);
       const place = node.getBoundingClientRect();
-      if (style.display === "none" || !place.width) {
+      if (
+        style.display === "none" ||
+        style.visibility === "hidden" ||
+        (!place.width && !node.children.length)
+      ) {
         continue;
       }
       const opacity = solid * Number(style.opacity);
@@ -32,8 +40,15 @@ function drawInside(pen, parent, solid) {
         pen.drawImage(node, place.left, place.top, place.width, place.height);
         continue;
       }
-      drawBehind(pen, node, style, place);
-      drawInside(pen, node, opacity);
+      pen.save();
+      const answer = also(pen, node, style, place);
+      if (answer !== "skip") {
+        if (answer !== "clip") {
+          drawBehind(pen, node, style, place);
+        }
+        drawInside(pen, node, opacity, also);
+      }
+      pen.restore();
     }
   }
 }

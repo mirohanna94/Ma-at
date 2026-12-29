@@ -8,15 +8,30 @@ everybody on it, just as in the court menu. Backing out goes back to the view of
 
 ## How it works now
 
-- The palace was rebuilt with an open gate, a court with columns on both sides, and the great wall at the back.
+- The palace was rebuilt with an open gate, a court with columns on the right, and the great wall at the back.
 - The people are carved on that wall in the 3D world. You can already make them out through the gate from the river.
 - The flight takes about three seconds, and up to four and a half from far away. A tap hurries it. It passes over the royal barge
   and in through the gate.
-- From further along the river, the camera first comes down to the water, follows the bends of the river to the palace, just above
-  the sails, and then turns in through the gate. That was asked for after the first version. From the far end of Egypt it takes
-  nine or ten seconds. The way back is straight and quick.
+- From anywhere else, also with all of Egypt in view, the camera comes down to the Nile, turns to face along it and flies
+  up the middle just above the sails, with both banks going past, and then turns in through the gate. It was asked to be
+  cinematic, looking along the river and not across it. It sees wider down there, and nothing hangs over the picture. From
+  the far end of Egypt it takes nine or ten seconds. The way back is straight and quick.
+- The same camera follows the royal barge whenever the pharaoh sails, from behind and a little to one side
+  (`src/movement/river-camera.js`). Sailing is slower than it was: about eleven seconds from the palace to Thebes, and
+  fourteen home at the end of a season. A tap skips it. Making choices on the way was mentioned as a maybe, for later.
 - Once the camera stands still, the page lies over the wall, to the pixel, so that people can be pressed as before.
 - “Back to the Nile”, Escape, or zooming out with the wheel flies back to the view you left from.
+
+## The four stones
+
+Asked for after the flight: the stones where the season’s work is given out should be a physical place that you go to as well.
+
+- They stand in a row along the left side of the same court, where the left columns were, with whoever wants something looking
+  out from behind them. “Crews” flies in through the gate and turns left to them. Closing goes out the same way.
+- What is on them, and the people, are drawn on the 3D stones on the way in and out (`src/ui/draw-stones.js`), and the page lies
+  over them while you work (`src/ui/stones-visit.js`). Everything on the page works as before, and stepping closer moves the
+  camera closer too.
+- Where they stand is a pick that hasn’t been reviewed. A job added to a stone needs nothing here.
 
 ## Chosen on the way, not reviewed
 
@@ -28,6 +43,7 @@ everybody on it, just as in the court menu. Backing out goes back to the view of
 
 ## Could come next
 
-- The crews’ four stones, and the walk through the palace, still open as pages of their own. They could stand in this same court.
+- The walk through the palace still opens as a picture of its own.
+- Choices to make while sailing.
 
-The path is checked in `tests/court-flight.test.js`, from nine different views.
+The path is checked in `tests/court-flight.test.js`, from eleven different views.

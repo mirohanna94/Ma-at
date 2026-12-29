@@ -99,6 +99,7 @@ export function keepWallFresh() {
 
 // Finishes in front of the wall. Says whether you got there, because you can turn back on the way.
 export async function flyIn() {
+  document.body.classList.remove("at-stones");
   document.body.classList.add("at-court");
   carveIntoWall();
   showPage(false);
@@ -118,9 +119,12 @@ export function leavePage() {
   showWriting(true);
 }
 
-export function flyOut() {
-  document.body.classList.remove("at-court");
-  return flyBack();
+export async function flyOut() {
+  document.body.classList.remove("at-stones");
+  await flyBack();
+  if (!atTheWall()) {
+    document.body.classList.remove("at-court"); // the names on the map come back once the map is there again
+  }
 }
 
 // After the window has changed, or somebody has lost their paint.

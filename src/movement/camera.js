@@ -170,11 +170,11 @@ function seeFrom(nearest, lens) {
 }
 
 // Both finish once the camera is there.
-export function flyToCourt() {
+export function flyToCourt(stones = false) {
   if (!flight.at) {
     Object.assign(viewGoal, view); // it leaves from what you see, even if the view was still gliding
   }
-  return flyTo(1, viewGoal);
+  return flyTo(1, viewGoal, stones);
 }
 
 export const flyBack = () => flyTo(0, viewGoal);

@@ -1,7 +1,8 @@
-// The palace: a gate with two towers, an open court with columns on both sides, and at the back of it the great wall where
-// everybody at court is carved (see court-wall.js). The camera flies in through the gate, so nothing may stand in the way.
+// The palace: a gate with two towers, an open court, and at the back of it the great wall where everybody at court is carved
+// (see court-wall.js). There are columns on the right, and the four stones for the season's work on the left. The camera flies in through the gate, so nothing may stand in the way.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CEDAR, column, cornice, GOLD, mast, sloping } from "./city-parts.js";
+import { buildCourtStones } from "./court-stones.js";
 import { buildCourtWall } from "./court-wall.js";
 import { BLUE, RED, SANDSTONE } from "./palette.js";
 import { addMesh, box, builtMaterial } from "./shapes.js";
@@ -30,10 +31,10 @@ function gate() {
     box(0.09, 1.45, 0.05, RED, side * TOWER.x - 0.27, 0.12, front - 0.02),
     box(0.09, 1.45, 0.05, BLUE, side * TOWER.x + 0.27, 0.12, front - 0.02),
     ...mast(side * 1.52, front + 0.12, 2.5, side > 0 ? BLUE : RED),
-    // The doors stand open against the sides of the gate.
-    box(0.035, GATE.height - 0.05, 0.4, CEDAR, side * GATE.halfWidth, 0.02, -front - 0.18),
-    box(0.04, 0.03, 0.4, GOLD, side * GATE.halfWidth, 0.3, -front - 0.18),
-    box(0.04, 0.03, 0.4, GOLD, side * GATE.halfWidth, 0.85, -front - 0.18),
+    // The doors stand open inside the gate, so that nothing sticks out into the court.
+    box(0.035, GATE.height - 0.05, 0.4, CEDAR, side * GATE.halfWidth, 0.02, -front + 0.22),
+    box(0.04, 0.03, 0.4, GOLD, side * GATE.halfWidth, 0.3, -front + 0.22),
+    box(0.04, 0.03, 0.4, GOLD, side * GATE.halfWidth, 0.85, -front + 0.22),
   ];
   return [
     ...tower(-1),
@@ -62,10 +63,17 @@ function court() {
     const over = side * (open + aisle / 2);
     parts.push(
       box(0.16, wallHeight, deep, STONE, side * halfWidth, 0, middle),
+      box(0.45, wallHeight * 0.98, 0.16, STONE, side * (halfWidth - 0.2), 0, front - 0.06),
+    );
+    // The left side is open to the sky, for the four stones (see court-stones.js). The world is mirrored, so it is on the right here.
+    if (side > 0) {
+      parts.push(...cornice(0.16, deep, PALE, side * halfWidth, wallHeight, middle, 0.05));
+      continue;
+    }
+    parts.push(
       box(0.17, 0.11, deep, PALE, inner, 0.96, middle),
       box(0.175, 0.03, deep, BLUE, inner, 0.985, middle),
       box(aisle, 0.06, deep, SANDSTONE, over, 1.07, middle),
-      box(0.45, wallHeight * 0.98, 0.16, STONE, side * (halfWidth - 0.2), 0, front - 0.06),
     );
     for (let i = 0; i < 5; i++) {
       parts.push(...column(inner, 0, back + 0.2 + i * 0.5, 0.96, 0.066));
@@ -79,6 +87,7 @@ export function buildPalace() {
   // Built dead straight, because crooked pieces leave cracks that show from close by.
   addMesh(aged(mergeGeometries([...gate(), ...court()]), { much: 0 }), builtMaterial, x, FLOOR, z);
   buildCourtWall();
+  buildCourtStones();
 }
 
 export function buildPalaceQuay() {

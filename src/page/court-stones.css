@@ -12,10 +12,29 @@
   overflow: hidden;
   border-radius: 0;
   color: #4a2d12;
-  background:
-    linear-gradient(#0002, #0007),
-    var(--wall) 0 0/620px;
+  /* behind it is the court itself */
+  background: linear-gradient(#0000 40%, #0003);
+  opacity: 1;
+  transition: opacity 0.35s;
   z-index: 5;
+}
+#work.on-the-way,
+#work.on-the-way * {
+  pointer-events: none !important;
+}
+#work.on-the-way {
+  opacity: 0;
+  transition: none;
+}
+#work.on-the-way .stele {
+  transition: none;
+}
+#orders {
+  transition: translate 0.45s ease-out;
+}
+#work.on-the-way #orders {
+  translate: 0 100%;
+  transition: none;
 }
 #work[hidden] {
   display: none;
@@ -23,17 +42,6 @@
 #work .painted {
   flex: none;
   height: calc(14px + var(--st, 0px));
-  z-index: 4;
-  background: repeating-linear-gradient(
-    90deg,
-    #1f5fa8 0 22px,
-    #e3c06a 22px 26px,
-    #a3341c 26px 48px,
-    #e3c06a 48px 52px,
-    #2f8f86 52px 74px,
-    #e3c06a 74px 78px
-  );
-  box-shadow: 0 3px 5px #0008;
 }
 #room {
   flex: 1;
