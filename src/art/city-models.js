@@ -174,6 +174,30 @@ export function dockHeight(x, z) {
   return away > 0 && away < Math.abs(model.z - middle) - 1.1 ? DOCK_TOP : 0;
 }
 
+// Nobody works the fields on a quay, or where the boats put down their goods beside it. Gives the nearest x that is clear.
+const QUAY = { before: 0.95, after: 2.6 };
+export function clearOfQuays(x, z) {
+  const model = cityModels?.find(
+    (city) => city.dock?.visible && x > city.x - QUAY.before && x < city.x + QUAY.after,
+  );
+  if (!model) {
+    return x;
+  }
+  const middle = riverZ(model.x);
+  const away = (z - middle) * (model.z > middle ? 1 : -1);
+  if (away < 0 || away > Math.abs(model.z - middle)) {
+    return x;
+  }
+  return x - model.x < (QUAY.after - QUAY.before) / 2 ? model.x - QUAY.before : model.x + QUAY.after;
+}
+
+// Whether somebody would have to cross the ground between a city and its quay to get from one x to the other.
+export const quayBetween = (x, otherX, side) =>
+  !!cityModels?.some(
+    (city) =>
+      city.dock?.visible && (city.z > riverZ(city.x) ? 1 : -1) === side && x < city.x !== otherX < city.x,
+  );
+
 export function buildCities() {
   cityModels = CITY_SPOTS.map((spot, index) => {
     const group = new Group();

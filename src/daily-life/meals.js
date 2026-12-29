@@ -7,7 +7,8 @@ import { state } from "../rules/state.js";
 import { manLook, townLook, womanLook } from "../movement/looks.js";
 import { turnBetween } from "../movement/noticing.js";
 import { drawAtWork, drawWalking, standingHeight } from "../movement/river-people.js";
-import { blockedAround, doorsNear, visitNow, wayBetween } from "../movement/town-ways.js";
+import { stepsAside } from "../movement/step-aside.js";
+import { blockedAround, doorsNear, takenNear, visitNow, wayBetween } from "../movement/town-ways.js";
 import { mayLook, placeFor } from "./places.js";
 
 const SIZE = { halfWide: 0.62, halfDeep: 0.55 };
@@ -70,12 +71,12 @@ export function animateMeals(index, time, number, keptClear, many) {
 const PACE = 0.3;
 const TALKS = 11; // seconds that they stand still halfway
 const HOME = 3;
-const BESIDE = 0.15;
+const BESIDE = 0.18;
 const MOST_TRIES = 3; // for each of them
 const known = new Map();
 
 function walksOf(index, many) {
-  const key = index + "." + state.turn + "." + many;
+  const key = [index, state.turn, many, takenNear(cityModels[index])].join();
   let mine = known.get(index);
   if (mine?.key !== key) {
     const middle = cityModels[index];
@@ -84,19 +85,24 @@ function walksOf(index, many) {
     // There has to be room for two next to each other.
     const blocked = (x, z) => land(x, z) || land(x - 0.16, z) || land(x + 0.16, z);
     const doors = doorsNear(front).filter(({ x, z }) => !land(x, z));
-    mine = { key, ways: [], doors, blocked, next: 0 };
+    mine = { key, ways: [], doors, blocked, next: 0, used: new Set() };
     known.set(index, mine);
   }
   const { ways, doors, blocked } = mine;
   while (mine.next < Math.min(doors.length, many * MOST_TRIES) && ways.length < many && mayLook()) {
     const i = mine.next++;
     const from = doors[i];
+    if (mine.used.has(from)) {
+      continue;
+    }
     const to = doors
-      .filter((door) => Math.hypot(door.x - from.x, door.z - from.z) > 2.2)
+
+      .filter((door) => !mine.used.has(door) && Math.hypot(door.x - from.x, door.z - from.z) > 2.2)
       .at(Math.floor(unevenness(index, i + 3) * 4));
     const way = to && wayBetween([from.x, from.z + 0.1], [to.x, to.z + 0.22], blocked);
     if (way && way.length > 1.8 && way.length < 9) {
       ways.push(way);
+      mine.used.add(from).add(to); // one door for each group
     }
   }
   return ways;
@@ -110,9 +116,20 @@ function together(way, number, time) {
   }
   const walks = now.doing !== "there";
   const near = walks ? clamp(Math.min(now.walked, way.length - now.walked) / 0.4, 0, 1) : 1;
+  // They step aside for others together.
+  const wider = BESIDE * (people - 1);
+  const aside = stepsAside(
+    "walk" + number,
+    now.x,
+    standingHeight(now.x, now.z),
+    now.z,
+    now.turn,
+    number,
+    wider,
+  );
   for (let i = 0; i < people; i++) {
     const beside = (i - (people - 1) / 2) * 2 * BESIDE * (people === 3 ? 0.95 : 1);
-    const spread = beside * (0.35 + near * 0.65);
+    const spread = aside + beside * (0.35 + near * 0.65);
     const x = now.x + Math.cos(now.turn) * spread;
     const z = now.z - Math.sin(now.turn) * spread;
     const look = i % 2 ? womanLook(number + i) : townLook(number + i);
@@ -123,6 +140,8 @@ function together(way, number, time) {
         look,
         load: tells ? "chatting" : "laughing",
         beat: time * 3 + i * 2,
+        group: number,
+        keeps: true,
       });
       continue;
     }
@@ -135,9 +154,7 @@ function together(way, number, time) {
       tells ? "talk" : "laugh",
       number + i,
       time * 3 + i * 2,
-      {
-        look,
-      },
+      { look, group: number, keeps: true },
     );
   }
 }

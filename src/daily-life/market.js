@@ -8,10 +8,10 @@ import { unevenness } from "../map/land-spots.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { manLook, townLook, womanLook, workerLook } from "../movement/looks.js";
-import { HAGGLE_ROUND, WEIGHED_AT } from "../movement/poses.js";
+import { HAGGLE_ROUND, PICKED_UP_AT, PUT_DOWN_AT, WEIGHED_AT } from "../movement/poses.js";
 import { drawAtWork, drawWalking, peopleShow, standingHeight } from "../movement/river-people.js";
-import { blockedAround, doorsNear, visitNow, wayBetween } from "../movement/town-ways.js";
-import { quayOf } from "./goods-boat.js";
+import { blockedAround, doorsNear, takenNear, visitNow, wayBetween } from "../movement/town-ways.js";
+import { quayOf, REACH, turnsSlowly } from "./goods-boat.js";
 import { mayLook, placeFor } from "./places.js";
 
 const PACE = 0.42;
@@ -20,14 +20,18 @@ const HOME = 4;
 const APART = 0.98;
 const FROM_THE_MAT = 0.35;
 const BEATS = 3; // in a second
+// Shares of the time that a buyer stays.
+const LIFTS = 0.04;
+const PAYS = 0.735;
+const TO_THE_BASKET = 0.38; // which way it stands from the buyer
 
 const PITCHES = [
   { goods: "weigh", col: 0, row: 0, buys: undefined },
-  { goods: "bread", col: 1, row: 1, buys: "breadBasket", thing: "breadOnMat" },
+  { goods: "bread", col: 1, row: 1, buys: "breadBasket", thing: "breadOnMat", shows: "haggleWithBread" },
   { goods: "beer", col: 1, row: 0, buys: "carriedJar", thing: "jarsInStand" },
-  { goods: "fish", col: 0, row: 1, buys: "basket", thing: "fishOnMat" },
-  { goods: "cloth", col: 2, row: 0, buys: "basket", thing: "clothOnMat" },
-  { goods: "greens", col: 2, row: 1, buys: "fruitBasket", thing: "greensOnMat" },
+  { goods: "fish", col: 0, row: 1, buys: "basket", thing: "fishOnMat", shows: "haggleWithFish" },
+  { goods: "cloth", col: 2, row: 0, buys: "basket", thing: "clothOnMat", shows: "haggleWithCloth" },
+  { goods: "greens", col: 2, row: 1, buys: "fruitBasket", thing: "greensOnMat", shows: "haggleWithGreens" },
 ];
 const WIDE = { halfWide: 1.95, halfDeep: 0.82, cols: 3 };
 const NARROW = { halfWide: 1.42, halfDeep: 0.82, cols: 2 };
@@ -60,7 +64,7 @@ const storeOf = (place) => [place.x + place.halfWide - 0.24, place.z + 0.05];
 
 // Everybody's way from their door, looked for one after the other.
 function waysAt(index, place, pitches) {
-  const key = [index, state.turn, pitches.length, place.x, place.z].join();
+  const key = [index, state.turn, pitches.length, place.x, place.z, takenNear(place)].join();
   let ways = known.get(index);
   if (ways?.key !== key) {
     const land = blockedAround(place, ["market" + index]);
@@ -87,10 +91,13 @@ function waysAt(index, place, pitches) {
     }
   }
   if (ways.porters === undefined && mayLook()) {
-    const { pile, dry } = quayOf(index);
+    const { pile, dry, side } = quayOf(index);
     const store = storeOf(place);
-    const near = Math.hypot(pile.x - store[0], pile.z - store[1]) < 11;
-    const fromTheBoat = dry && near ? wayBetween([pile.x, pile.z], store, blocked) : null;
+    const from = [pile.x - 0.76, pile.z + side * 0.12];
+    const near = Math.hypot(from[0] - store[0], from[1] - store[1]) < 11;
+    const fromTheBoat = dry && near ? wayBetween(from, store, blocked) : null;
+    // How far behind that the first row of goods lies.
+    ways.store = { x: store[0], z: store[1], first: place.rows === 1 ? -0.27 : -0.51 };
     const door = doors.at(-3) ?? doors[0];
     ways.fromTheBoat = !!fromTheBoat;
     ways.porters = fromTheBoat ?? wayBetween([door.x, door.z], store, blocked);
@@ -148,7 +155,7 @@ function pitchAt(place, pitch, way, number, time) {
   const [x, z] = middleOf(place, pitch);
   const ground = (px, pz) => standingHeight(px, pz) - 0.02;
   const y = ground(x, z);
-  const beat = time * BEATS + number;
+  const beat = time * BEATS + number * 17.3; // no two pitches in step
   const now = way && visitNow(way, time, { pace: PACE, stay: STAY, home: HOME, facing: -Math.PI / 2 + 0.3 });
   const share = now?.doing === "there" ? now.share : 0;
   const here = now?.doing === "there" && share > 0.06;
@@ -165,7 +172,7 @@ function pitchAt(place, pitch, way, number, time) {
   if (weighs) {
     const rounds = scales(x, z, -0.12, here ? share : 0);
     const busy = here && share > 0.14 && share < 0.74;
-    const job = busy ? "weighOut" : here && share > 0.84 ? "laugh" : "watch";
+    const job = busy ? "weighOut" : here && share > 0.84 ? "laugh" : "foldedArms";
     drawAtWork(sellerX, z, sellerTurn + 0.2, job, number, busy ? rounds * Math.PI * 2 : beat, {
       look: sellerLook,
       still: busy,
@@ -179,7 +186,10 @@ function pitchAt(place, pitch, way, number, time) {
       putThing("cupsOnMat", x + 0.03, y, z + 0.2, 0.1, 0.8);
       drawAtWork(sellerX, z + 0.05, sellerTurn, "pourBeer", number, beat, { look: sellerLook, eases: true });
     } else {
-      const job = !here ? "sit" : agreed ? "laughSitting" : "haggleSitting";
+      let job = pitch.goods === "fish" ? "fanFlies" : "waitForBuyers";
+      if (here) {
+        job = agreed ? "laughSitting" : pitch.shows;
+      }
       drawAtWork(sellerX, z, sellerTurn, job, number, beat, { look: sellerLook, eases: true });
     }
   }
@@ -190,84 +200,67 @@ function pitchAt(place, pitch, way, number, time) {
   const look = townLook(buyer);
   if (now.doing === "going" || now.doing === "leaving") {
     const load = now.doing === "going" ? "basket" : pitch.buys;
-    drawWalking(now.x, now.z, now.turn, now.walked, buyer, { look, load });
+    drawWalking(now.x, now.z, now.turn, now.walked, buyer, { look, load, group: buyer });
     return;
   }
   if (now.doing !== "there") {
     return; // indoors
   }
-  // The grain that pays for it stands beside the buyer, and then beside the seller.
-  const given = clamp((share - 0.74) / 0.05, 0, 1);
+  // The grain that pays for it: put down beside the buyer, handed over, and then it stands beside the seller.
   const pays = (px, pz, size) =>
     size > 0.02 && putThing("basketOfGrain", px, ground(px, pz), pz, 0, size * 0.85);
-  pays(now.x + 0.1, now.z + 0.22, share < 0.03 ? 0 : 1 - given);
-  pays(sellerX + 0.05, z + 0.27, given * (1 - clamp((share - 0.96) / 0.04, 0, 1)));
+  const beside = [now.x + Math.sin(TO_THE_BASKET) * REACH, now.z + Math.cos(TO_THE_BASKET) * REACH];
+  const lifted = PAYS + LIFTS * PICKED_UP_AT;
+  if (share > LIFTS * PUT_DOWN_AT && share < lifted) {
+    pays(...beside, 1);
+  } else if (share > PAYS + LIFTS) {
+    const sold = clamp((share - 0.95) / 0.05, 0, 1);
+    pays(sellerX + 0.05, z + 0.27, Math.min(clamp((share - PAYS - LIFTS) / 0.02, 0, 1), 1 - sold));
+  }
+  const lifts = (what, load, from, turn) =>
+    drawAtWork(
+      now.x,
+      now.z,
+      turnsSlowly(buyer, turn, time),
+      `${what}:${load}`,
+      buyer,
+      clamp((share - from) / LIFTS, 0, 1),
+      {
+        look,
+        still: true,
+      },
+    );
+  if (share < LIFTS) {
+    lifts("putDown", "basket", 0, TO_THE_BASKET);
+    return;
+  }
+  if (share > PAYS && share < PAYS + LIFTS) {
+    lifts("pickUp", "basket", PAYS, TO_THE_BASKET);
+    return;
+  }
+  if (share > 1 - LIFTS) {
+    lifts("pickUp", pitch.buys ?? "basket", 1 - LIFTS, now.turn);
+    return;
+  }
   let job = "haggle";
-  let its = beat - number + (HAGGLE_ROUND / 2) * (weighs ? 0 : 1) + number;
-  if (share < 0.05) {
-    job = "handOver";
-  } else if (pitch.goods === "beer" && share > 0.25) {
+  let its = beat + (weighs ? 0 : HAGGLE_ROUND / 2); // they take turns to speak
+  if (pitch.goods === "beer" && share > 0.25) {
     job = share < 0.78 ? "drink" : "laughSitting";
   } else if (weighs && share < 0.74) {
-    job = "watch";
+    job = number % 3 ? "watch" : "foldedArms";
   } else if (agreed) {
-    job = share < 0.8 ? "handOver" : "laugh";
+    job = share < PAYS + LIFTS + 0.04 ? "handOver" : "laugh";
   }
   if (agreed && job === "laugh") {
-    its = beat + 1.5;
+    its = beat * 1.13 + 1.5;
   }
-  drawAtWork(now.x, now.z, now.turn, job, buyer, its, { look, eases: true });
+  drawAtWork(now.x, now.z, turnsSlowly(buyer, now.turn, time), job, buyer, its, { look, eases: true });
 }
 
-const PORTERS = 2;
-const PORTER_STAYS = 2.4;
-const PORTER_RESTS = 2;
-const STACK = 6;
-const roundOf = (way) => (way.length / PACE) * 2 + PORTER_STAYS + PORTER_RESTS;
-
-function porters(place, way, number, time) {
-  const round = roundOf(way);
-  const [storeX, storeZ] = storeOf(place);
-  let brought = 0;
-  for (let i = 0; i < PORTERS; i++) {
-    const own = time + (i / PORTERS) * round;
-    const now = visitNow(way, own, { pace: PACE, stay: PORTER_STAYS, home: PORTER_RESTS, facing: 0.6 });
-    const look = workerLook(number + i);
-    const aside = i ? 0.09 : -0.09;
-    const x = now.x + Math.cos(now.turn) * aside;
-    const z = now.z - Math.sin(now.turn) * aside;
-    if (now.doing === "going" || now.doing === "leaving") {
-      drawWalking(x, z, now.turn, now.walked, number + i, {
-        look,
-        load: now.doing === "going" ? "basket" : undefined,
-      });
-    } else {
-      drawAtWork(x, z, now.turn, "handOver", number + i, time * BEATS, { look, still: true });
-    }
-    brought += Math.floor((own - way.length / PACE - PORTER_STAYS / 2) / round) + 1;
-  }
-  // Between one basket and the next, what the sellers have taken away grows small.
-  const many = ((brought % STACK) + STACK) % STACK;
-  const y = standingHeight(storeX, storeZ) - 0.02;
-  for (let i = 0; i <= many; i++) {
-    const thing = ["basketOfGrain", "basketOfFigs", "basketOfBread"][i % 3];
-    const high = Math.floor(i / 4);
-    putThing(
-      thing,
-      storeX + (i % 2) * 0.17 - 0.02 + high * 0.08,
-      y + high * 0.1,
-      storeZ - (place.rows === 1 ? 0.1 : 0.34) - (Math.floor(i / 2) % 2) * 0.17 + high * 0.08,
-      i,
-      0.92,
-    );
-  }
-  return brought;
-}
-
-// How many baskets the porters have taken from the boat's pile since the month began.
-export function takenFromTheQuay(index, age) {
+// The porters' way to the market, and where they put things down there. Null while nobody has looked for it.
+export function marketWay(index) {
   const ways = known.get(index);
-  return ways?.fromTheBoat ? Math.floor((age * PORTERS) / roundOf(ways.porters)) : 0;
+  return ways?.porters ? { way: ways.porters, store: ways.store, fromTheBoat: ways.fromTheBoat } : null;
 }
 
 export function animateMarket(index, time, number, keptClear) {
@@ -279,10 +272,12 @@ export function animateMarket(index, time, number, keptClear) {
     0,
     marketSize(index),
   );
-  if (!peopleShow(place.x, 3)) {
+  const shows = peopleShow(place.x, 3);
+  // Whoever looks at the boat sees the porters come and go.
+  const ways = shows || peopleShow(cityModels[index].x, 3) ? waysAt(index, place, pitches) : null;
+  if (!shows) {
     return place;
   }
-  const ways = waysAt(index, place, pitches);
   pitches.forEach((pitch, i) => {
     const way = ways.customers[i];
     const round = way ? (way.length / PACE) * 2 + STAY + HOME : 1;
@@ -290,8 +285,5 @@ export function animateMarket(index, time, number, keptClear) {
     const start = way ? way.length / PACE + STAY * unevenness(number, i) * 0.8 : 0;
     pitchAt(place, pitch, way, number + i * 2, time + (start % round));
   });
-  if (ways.porters && !state.hungryYear) {
-    porters(place, ways.porters, number + 16, time);
-  }
   return place;
 }

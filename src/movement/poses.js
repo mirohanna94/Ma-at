@@ -251,11 +251,11 @@ function haggling(time) {
 }
 
 const listening = [new Vector3(), new Vector3()];
-// Goes from what the hands do now to what `next` makes them do.
-function changeTo(amount, next) {
+// Goes from what the hands do now to what `next` makes them do. That starts from `usual`, whatever they did before.
+function changeTo(amount, next, usual = { bend: 0.1, nod: 0 }) {
   listening.forEach((hand, side) => hand.copy(pose.hands[side]));
   const { bend, twist, nod, elbowsOut } = pose;
-  pose.elbowsOut = 0;
+  Object.assign(pose, { elbowsOut: 0, twist: 0, ...usual });
   next();
   listening.forEach((hand, side) =>
     pose.hands[side].lerpVectors(hand, target.copy(pose.hands[side]), amount),
@@ -388,7 +388,9 @@ function showsGoods(time, thing) {
   handB.lerp(target.set(0.07, lerp(0.1, 0.35, lifts), 0.25), shows);
   handA.lerp(target.set(-0.05, 0.15, 0.1), shows);
   if (share > 0.075 && share < 0.465) {
-    hold(thing, handB.x, handB.y + 0.012, handB.z, 0, 1, 0);
+    // It lies on the mat until the fingers have closed round it.
+    const closes = smooth((share - 0.075) / 0.02) * (1 - smooth((share - 0.445) / 0.02));
+    hold(thing, handB.x, handB.y + 0.012, handB.z + lerp(0.07, 0, closes), 0, 1, 0);
   }
 }
 
@@ -453,29 +455,35 @@ function poleMove(time, stages) {
   footB.set(0.055, ANKLE, -0.12);
   pose.hip.set(hipX, hipY, hipZ);
   Object.assign(pose, { bend, twist, nod });
-  handA.set(x, y, z);
   const behind = HANDS_APART / long;
-  handB.set(x - wayX * behind, y - wayY * behind, z - wayZ * behind);
-  hold("longPole", x, y, z, wayX, wayY, wayZ);
+  // The hand behind never comes so close to its own shoulder that the elbow has nowhere to go.
+  const low = 0.03 * smooth((0.24 - z + wayZ * behind) / 0.14);
+  const inFront = x - 0.07; // in the middle, where both hands can reach it
+  handA.set(inFront, y - low, z + low);
+  handB.set(inFront - wayX * behind, y - low - wayY * behind, Math.max(0.14, z + low - wayZ * behind));
+  pose.elbows[0].set(-1, -0.4, -0.1);
+  pose.elbows[1].set(1, -0.4, -0.1);
+  hold("longPole", handA.x, handA.y, handA.z, handA.x - handB.x, handA.y - handB.y, handA.z - handB.z);
 }
 
 // Takes a load off the head, bends down, puts it on the ground and stands up again, or the other way round.
 // `time` goes from 0 to 1. The load leaves the hands at PUT_DOWN_AT, and is in them from PICKED_UP_AT.
 export const PUT_DOWN_AT = 0.6;
 export const PICKED_UP_AT = 1 - PUT_DOWN_AT;
-function lowers(time, load) {
+// `high` is how far above the ground it goes, for what is put on a stack.
+function lowers(time, load, high = 0) {
   const off = smooth(time / 0.28);
   const down = smooth((time - 0.2) / 0.38);
   const upAgain = smooth((time - PUT_DOWN_AT - 0.02) / 0.36);
-  const low = down * (1 - upAgain);
+  const low = down * (1 - upAgain) * (1 - Math.min(high, 0.5) * 1.6);
   brace(0.05 * (1 - upAgain));
   pose.hip.y = STANDING_HIP - low * 0.15;
   pose.bend = 0.03 + low * 0.85;
-  const y = lerp(lerp(0.79, 0.46, off), 0.13, down);
+  const y = lerp(lerp(0.79, 0.46, off), 0.13 + high, down);
   const z = lerp(lerp(0.02, 0.2, off), 0.27, down);
   const wide = lerp(0.07, 0.095, off);
-  handA.set(-wide, y, z).lerp(target.set(-0.125, 0.33, 0.03), upAgain);
-  handB.set(wide, y, z).lerp(target.set(0.125, 0.33, 0.03), upAgain);
+  handA.set(-wide, y, z).lerp(target.set(-0.12, 0.36, 0.04), upAgain);
+  handB.set(wide, y, z).lerp(target.set(0.12, 0.36, 0.04), upAgain);
   if (time < PUT_DOWN_AT) {
     hold(load, 0, y - 0.045 * off - 0.02, z, 0, 1, 0);
   }
@@ -890,7 +898,7 @@ const jobs = {
     pose.bend = 0.1 + speaks * 0.1;
     pose.nod = -0.18;
     WAYS_TO_LISTEN_SITTING[listens](time);
-    changeTo(speaks, () => WAYS_TO_OFFER_SITTING[offer](time, beat));
+    changeTo(speaks, () => WAYS_TO_OFFER_SITTING[offer](time, beat), { bend: 0.2, nod: -0.18 });
   },
   haggleWithBread: (time) => showsGoods(time, "loaf"),
   haggleWithFish: (time) => showsGoods(time, "soldFish"),
@@ -1428,7 +1436,7 @@ function breatherAt(time) {
 // Whether somebody with a heavy tool is getting their breath back.
 export const isResting = (job, time) => !!(TOOL_OF_WORK[job] && breatherAt(time));
 
-// "putDown:basket" and "pickUp:basket" work with everything that people carry.
+// "putDown:basket" and "pickUp:basket" work with everything that people carry, and "putDown:basket:0.2" puts it on a stack.
 export function jobPose(job, time) {
   const breather = TOOL_OF_WORK[job] && breatherAt(time);
   stand();
@@ -1437,10 +1445,9 @@ export function jobPose(job, time) {
   // While they rest, the tool waits where the last stroke ended.
   if (job in jobs) {
     jobs[job](breather ? strokeOf(time) * 6.28 : time);
-  } else if (job.startsWith("putDown:")) {
-    lowers(time, job.slice(8));
-  } else if (job.startsWith("pickUp:")) {
-    lowers(1 - time, job.slice(7));
+  } else if (/^(putDown|pickUp):/.test(job)) {
+    const [what, load, high = 0] = job.split(":");
+    lowers(what === "putDown" ? time : 1 - time, load, +high);
   }
   findRecordedLimbs();
   return breather ? watchPose(pose, breather.job, time, breather.amount, TOOL_OF_WORK[job]) : pose;

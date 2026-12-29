@@ -1,6 +1,7 @@
 // Where the people stand and how they walk to work.
 import { channels } from "../art/channels.js";
 import { groundHeight } from "../art/ground.js";
+import { clearOfQuays } from "../art/city-models.js";
 import { stamp } from "../art/shapes.js";
 import { buildingSpot, diggingCity } from "../art/show-state.js";
 import { lerp } from "../lib/maths.js";
@@ -219,8 +220,14 @@ export function startCrowd() {
   startFerries();
 }
 
+let lastGame = null;
 export function animateWalkers(seconds, time) {
   const game = state;
+  if (game !== lastGame) {
+    // In a new game everybody begins where they work, and doesn't come walking from where the last one ended.
+    lastGame = game;
+    walkers.length = 0;
+  }
   const season = game.season;
   let walkerCount = 0;
   startFarmersCount();
@@ -246,6 +253,9 @@ export function animateWalkers(seconds, time) {
         farming && season ? workInField(place, walker, planned, beat, goalX, goalZ, seconds) : null;
       if (inField) {
         ({ x: goalX, z: goalZ, turn: goalTurn } = inField);
+      }
+      if (farming) {
+        goalX = clearOfQuays(goalX, goalZ);
       }
       const work = inField ? inField.job : planned;
       const bank = goalZ - riverZ(goalX);

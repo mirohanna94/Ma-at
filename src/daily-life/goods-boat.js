@@ -1,6 +1,7 @@
-// A boat that brings goods to a city. Each month another one comes in beside the dock. Its crew carries everything ashore
-// over a plank while a scribe counts, loads it with what the city sends away, and then sits down to eat. What goes away is
-// what the city's own trades have made, packed as they packed it (src/movement/packing.js).
+// A boat that brings goods to a city. Each month another one comes in beside the dock. Two of its crew carry everything
+// ashore and put it down, the farthest place first, while a scribe counts. Two porters take it from there to the market
+// (porters.js). Then the crew loads the boat with what the city sends away, and sits down to eat. What goes away is what the
+// city's own trades have made, packed as they packed it (src/movement/packing.js).
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp, lerp } from "../lib/maths.js";
@@ -10,15 +11,11 @@ import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { copperMakes } from "../rules/copper-goods.js";
 import { manLook, workerLook } from "../movement/looks.js";
+import { turnBetween } from "../movement/noticing.js";
 import { workAt } from "../movement/river-clock.js";
-import {
-  drawAtWork,
-  drawWalking,
-  goBetween,
-  peopleShow,
-  standingHeight,
-  waterTop,
-} from "../movement/river-people.js";
+import { measured, onPath } from "../movement/caravans.js";
+import { PICKED_UP_AT, PUT_DOWN_AT } from "../movement/poses.js";
+import { drawAtWork, drawWalking, peopleShow, standingHeight, waterTop } from "../movement/river-people.js";
 
 const SIZE = 0.46;
 const DECK = 0.36 * SIZE;
@@ -26,12 +23,17 @@ const BESIDE_THE_DOCK = 1.62;
 const COMES_FROM = 6;
 const ARRIVES = 12; // seconds
 const ALONGSIDE = 0.3; // the share of that in which a boat only moves towards the bank, or away from it
-const LANE = 0.7; // from the middle of the river
-const CARRIERS = 3;
-const TRIP = 7.5; // seconds for a carrier, there and back
-const BROUGHT = 15;
+const SAILS_AT = 0.7; // from the middle of the river
+
+const MEN = 2;
+const PICKS = 1.5; // seconds for each part of the work
+const WALKS = 2.7;
+const PUTS = 1.5;
+const TRIP = PICKS + WALKS + PUTS + WALKS;
+const EACH = TRIP / MEN;
+export const BROUGHT = 12;
 const SENT = 9;
-const EACH = TRIP / CARRIERS;
+export const REACH = 0.27; // how far in front of somebody a thing is put down
 
 // What comes, by the month, and what goes back.
 const CARGOES = [
@@ -92,21 +94,23 @@ export function quayOf(index) {
   };
 }
 
-// How many pieces have been carried off the boat, and how many onto it, after this many seconds.
+// What has been moved, this many seconds after the month began. Loading follows in the same rhythm as unloading.
 export function cargoProgress(age) {
   const working = age - ARRIVES - 1;
-  const ashore = clamp(Math.floor(working / EACH - 0.45), 0, BROUGHT);
-  const loading = working - BROUGHT * EACH - TRIP;
+  const moved = (after) => Math.floor((working - after) / EACH) + 1;
+  const pickedUp = moved(PICKS * PICKED_UP_AT);
+  const putDown = moved(PICKS + WALKS + PUTS * PUT_DOWN_AT);
   return {
     working,
-    loading,
-    ashore,
-    aboard: clamp(Math.floor(loading / EACH - 0.45), 0, SENT),
-    done: loading > SENT * EACH + TRIP,
+    offTheBoat: clamp(pickedUp, 0, BROUGHT),
+    ashore: clamp(putDown, 0, BROUGHT),
+    offTheBank: clamp(pickedUp - BROUGHT, 0, SENT),
+    aboard: clamp(putDown - BROUGHT, 0, SENT),
+    done: working > (BROUGHT + SENT - 1) * EACH + TRIP + 1,
   };
 }
 
-const kindOf = (index, month) => CARGOES[(index + month) % CARGOES.length];
+export const kindOf = (index, month) => CARGOES[(index + month) % CARGOES.length];
 
 // Row after row, and then the next layer on top.
 function inStack(i, { along, across, apart: [step, beside, high] }) {
@@ -118,23 +122,73 @@ function inStack(i, { along, across, apart: [step, beside, high] }) {
   ];
 }
 
-function drawBoat({ x, z, turn, bob, size: far = 1 }, pieces, { thing, size, stack }) {
+// ---- Where each piece lies: on the boat from its middle, and on the bank from the middle of the goods ----
+
+const ROW = 3;
+const FAR_END = 0.3; // of the deck, away from the plank
+const GOES_AWAY = 0.9; // along the bank, from what came to what is sent
+const rows = (many, place) =>
+  Array.from({ length: many }, (_, i) => ({
+    ...place(Math.floor(i / ROW), (i % ROW) - 1),
+    up: 0,
+    turn: i * 1.7,
+  }));
+
+// In the order in which they are taken: the ones nearest to the plank go first.
+const CARGO_ABOARD = rows(BROUGHT, (row, across) => ({
+  x: FAR_END - row * 0.115,
+  z: across * 0.11,
+})).reverse();
+// The farthest from the plank come first, so that nobody has to climb over the others. `z` is away from the river.
+const CARGO_ASHORE = rows(BROUGHT, (row, across) => ({ x: -0.38 + row * 0.145, z: 0.15 - across * 0.15 }));
+export const cargoSpot = (quay, i) => ({
+  x: quay.pile.x + CARGO_ASHORE[i].x,
+  z: quay.pile.z + quay.side * CARGO_ASHORE[i].z,
+});
+
+// Which pieces of a stack to put down first: the far end, from the bottom to the top.
+function loadedAboard({ stack }) {
+  if (!stack) {
+    return rows(SENT, (row, across) => ({ x: FAR_END - row * 0.115, z: across * 0.11 }));
+  }
+  return Array.from({ length: SENT }, (_, i) => inStack(i, stack))
+    .map(([along, across, up]) => ({ x: 0.1 - along, z: across, up, turn: stack.turn - Math.PI / 2 }))
+    .sort((one, other) => other.x - one.x || one.up - other.up || one.z - other.z);
+}
+// In the order in which they are taken: from the top, or from the side of the river.
+function waitingAshore({ stack }) {
+  if (!stack) {
+    return rows(SENT, (row, across) => ({ x: GOES_AWAY + across * 0.15, z: row * 0.14 }));
+  }
+  return Array.from({ length: SENT }, (_, i) => inStack(i, stack))
+    .map(([along, back, up]) => ({ x: GOES_AWAY + along, z: back, up, turn: stack.turn + Math.PI / 2 }))
+    .reverse();
+}
+
+function drawBoat({ x, z, turn, bob, size: far = 1 }, pieces, { thing, size }) {
   const y = waterTop() + bob;
   putThing("goodsBoat", x, y, z, turn, SIZE * far);
-  for (let i = 0; i < pieces; i++) {
-    const [lengthwise, sideways, up] = stack
-      ? inStack(i, stack)
-      : [((i % 5) - 2) * 0.115, (Math.floor(i / 5) - 1) * 0.11, 0];
-    const along = (lengthwise + 0.03) * far;
-    const across = sideways * far;
+  const heading = turn + Math.PI / 2; // 0 when it lies along the bank
+  const [cos, sin] = [Math.cos(heading) * far, Math.sin(heading) * far];
+  for (const piece of pieces) {
     putThing(
       thing,
-      x + Math.sin(turn) * along + Math.cos(turn) * across,
-      y + (DECK + up) * far,
-      z + Math.cos(turn) * along - Math.sin(turn) * across,
-      stack ? turn + stack.turn : i,
+      x + piece.x * cos + piece.z * sin,
+      y + (DECK + piece.up) * far,
+      z + piece.z * cos - piece.x * sin,
+      piece.turn + heading,
       size * 0.85 * far,
     );
+  }
+}
+
+function drawAshore(quay, pieces, { thing, size }, share = 1) {
+  if (share < 0.02) {
+    return;
+  }
+  for (const piece of pieces) {
+    const [x, z] = [quay.pile.x + piece.x, quay.pile.z + quay.side * piece.z];
+    putThing(thing, x, standingHeight(x, z) - 0.02 + piece.up, z, piece.turn, size * share);
   }
 }
 
@@ -146,7 +200,7 @@ function pathOf(index, quay, share, leaving) {
   const gone = clamp((part - ALONGSIDE * 0.7) / (1 - ALONGSIDE * 0.7), 0, 1);
   const eased = leaving ? gone * gone : smooth(gone);
   const x = quay.boat.x + eased * (leaving ? -COMES_FROM - 2 : COMES_FROM);
-  const lane = quay.season === 0 ? fieldEdge(x) - 1.7 : LANE;
+  const lane = quay.season === 0 ? fieldEdge(x) - 1.7 : SAILS_AT;
   const from = lerp(inWater(x, quay.season), lane, out);
   const z = riverZ(x) + quay.side * from;
   const slope = riverZ(x + 0.1) - riverZ(x - 0.1);
@@ -155,69 +209,157 @@ function pathOf(index, quay, share, leaving) {
   return { x, z, turn: -Math.PI / 2 - Math.atan(slope * 5), size };
 }
 
-function piles(quay, index, kind, goesBack, ashore, aboard, taken) {
-  const pile = ({ thing, size, stack }, many, along) => {
-    for (let i = 0; i < many; i++) {
-      if (stack) {
-        const [side, back, up] = inStack(i, stack);
-        const [x, z] = [quay.pile.x + along + side, quay.pile.z + back];
-        putThing(thing, x, standingHeight(x, z) - 0.02 + up, z, stack.turn + Math.PI / 2, size);
-        continue;
-      }
-      const x = quay.pile.x + along + (i % 3) * 0.15 - 0.15;
-      const z = quay.pile.z + (Math.floor(i / 3) % 3) * 0.14 - 0.12;
-      const higher = Math.floor(i / 9);
-      putThing(thing, x + higher * 0.05, standingHeight(x, z) - 0.02 + higher * 0.11, z, i * 1.7, size);
-    }
-  };
-  pile(kind, Math.max(Math.min(ashore, 4), ashore - taken), 0);
-  pile(goesBack, SENT - aboard, 0.56);
+// ---- The two who carry ----
+
+const plankOf = (quay) => quay.boat.x - 0.24;
+const LANE = 0.18; // from the middle: they pass each other on the plank
+
+// Where somebody stands to pick up piece `n` or put it down: all that came, and then all that is sent away.
+function standsAt(quay, n, puts, goesBack) {
+  const { side, boat, pile } = quay;
+  const comes = n < BROUGHT;
+  const onDeck = comes !== puts;
+  const piece = comes
+    ? (puts ? CARGO_ASHORE : CARGO_ABOARD)[n]
+    : (puts ? loadedAboard(goesBack) : waitingAshore(goesBack))[n - BROUGHT];
+  if (onDeck) {
+    return { onDeck, x: boat.x + piece.x - REACH, z: boat.z + piece.z, turn: Math.PI / 2, up: piece.up };
+  }
+  const [x, z] = [pile.x + piece.x, pile.z + side * piece.z];
+  return comes
+    ? { onDeck, x: x + REACH, z, turn: -Math.PI / 2, up: 0 }
+    : { onDeck, x, z: z - side * REACH, turn: side > 0 ? 0 : Math.PI, up: piece.up };
 }
 
-// Three men between the deck and the bank, one behind the other.
-function carriers(index, quay, number, now, kind, goesBack, y) {
-  const plankAt = quay.boat.x - 0.28;
-  const { side } = quay;
-  const deck = [plankAt, quay.boat.z + side * 0.02];
-  const land = [plankAt - 0.08, quay.pile.z - side * 0.06];
-  const edge = Math.abs(quay.pile.z - quay.boat.z);
-  const loadingShip = now.loading > 0;
-  const start = loadingShip ? now.loading : now.working;
-  const lots = loadingShip ? SENT : BROUGHT;
-  const speed = (edge * 2) / (TRIP - 2.2);
-  const ground = standingHeight(...land);
-  for (let i = 0; i < CARRIERS; i++) {
-    const mine = start - i * EACH;
-    const trip = Math.floor(mine / TRIP);
-    const busy = mine >= 0 && trip * CARRIERS + i < lots;
-    const look = workerLook(number + i);
-    if (!busy) {
-      const waitX = quay.pile.x - 0.35 + i * 0.3;
-      const waitZ = quay.pile.z + side * 0.32;
-      const job = now.done ? ["eat", "drink", "laughSitting"][i] : "talk";
-      drawAtWork(waitX, waitZ, i === 0 ? 1 : i === 1 ? 0.1 : -1, job, number + i, now.time * 3 + i * 5, {
-        look,
-        eases: true,
-      });
+const ABOARD = [-0.31, -0.6]; // where they are while the boat moves
+const waitsAboard = (quay, man) => ({
+  onDeck: true,
+  x: quay.boat.x + ABOARD[man],
+  z: quay.boat.z,
+  turn: Math.PI / 2,
+});
+const restsAt = (quay, man) => ({
+  onDeck: false,
+  x: quay.pile.x + 0.02 + man * 0.36,
+  z: quay.pile.z + quay.side * 0.78,
+  turn: man ? -0.9 : 0.9,
+});
+
+// `share` of the way between two of those places, over the plank if one is on the boat and the other isn't.
+function walks(quay, from, to, share, deckHigh) {
+  const points = [[from.x, from.z]];
+  const lane = plankOf(quay) + (to.onDeck ? LANE : -LANE);
+  const deckEnd = [lane, quay.boat.z + quay.side * 0.06];
+  const foot = [lane, quay.pile.z - quay.side * 0.24];
+  const crosses = from.onDeck !== to.onDeck;
+  if (crosses) {
+    points.push(...(from.onDeck ? [deckEnd, foot] : [foot, deckEnd]));
+  }
+  points.push([to.x, to.z]);
+  const way = measured(points);
+  const walked = way.length * share;
+  const at = onPath(way, walked);
+  const [ahead, behind] = [onPath(way, walked + 0.07), onPath(way, walked - 0.07)];
+  const ground = standingHeight(at.x, at.z);
+  const ashore = clamp((at.z - deckEnd[1]) / (foot[1] - deckEnd[1]), 0, 1);
+  const y = !crosses
+    ? from.onDeck
+      ? deckHigh
+      : ground
+    : ashore === 1
+      ? ground
+      : lerp(deckHigh, standingHeight(...foot), ashore);
+  return { x: at.x, z: at.z, y, walked, turn: Math.atan2(ahead.x - behind.x, ahead.z - behind.z) };
+}
+
+// What one of them is doing: { doing, piece, share, from, to }.
+export function crewAt(quay, man, working, goesBack) {
+  const all = BROUGHT + SENT;
+  const mine = working - man * EACH;
+  const n = Math.floor(mine / TRIP) * MEN + man;
+  const place = (piece, puts) => standsAt(quay, piece, puts, goesBack);
+  if (mine < 0) {
+    // He comes from the front of the boat when the first man has gone.
+    const share = clamp(1 + mine / 1.6, 0, 1);
+    return { doing: share ? "walk" : "wait", from: waitsAboard(quay, man), to: place(man, false), share };
+  }
+  if (n >= all) {
+    const last = n - MEN * (Math.floor((n - all) / MEN) + 1);
+    const since = working - (last * EACH + PICKS + WALKS + PUTS);
+    const share = clamp(since / (WALKS * 1.4), 0, 1);
+    return { doing: share < 1 ? "walk" : "rest", from: place(last, true), to: restsAt(quay, man), share };
+  }
+  const into = mine - Math.floor(mine / TRIP) * TRIP;
+  const [from, to] = [place(n, false), place(n, true)];
+  if (into < PICKS) {
+    return { doing: "pickUp", piece: n, from, share: into / PICKS };
+  }
+  if (into < PICKS + WALKS) {
+    return { doing: "walk", piece: n, from, to, share: (into - PICKS) / WALKS };
+  }
+  if (into < PICKS + WALKS + PUTS) {
+    return { doing: "putDown", piece: n, from: to, share: (into - PICKS - WALKS) / PUTS };
+  }
+  const next = n + MEN < all ? place(n + MEN, false) : restsAt(quay, man);
+  const seconds = n + MEN < all ? WALKS : WALKS * 1.4;
+  return { doing: "walk", from: to, to: next, share: (into - PICKS - WALKS - PUTS) / seconds };
+}
+
+const turns = new Map(); // number → { turn, time }
+export function turnsSlowly(number, turn, time) {
+  const last = turns.get(number);
+  const passed = last ? clamp(time - last.time, 0, 1) : 1;
+  const now = last ? turnBetween(last.turn, turn, 1 - Math.exp(-passed * 9)) : turn;
+  turns.set(number, { turn: now, time });
+  return now;
+}
+
+function drawCrew(quay, number, now, kind, goesBack, deckHigh) {
+  for (let man = 0; man < MEN; man++) {
+    const at = crewAt(quay, man, now.working, goesBack);
+    const who = number + man;
+    const look = workerLook(who);
+    const load = at.piece === undefined ? undefined : (at.piece < BROUGHT ? kind : goesBack).load;
+    if (at.doing === "walk") {
+      const place = walks(quay, at.from, at.to, at.share, deckHigh);
+      const turn = turnsSlowly(who, place.turn, now.time);
+      drawWalking(place.x, place.z, turn, place.walked, who, { look, y: place.y, load });
       continue;
     }
-    const [from, to] = loadingShip ? [land, deck] : [deck, land];
-    const at = goBetween(from, to, mine, speed, 1.1);
-    const share = clamp(Math.abs(at.z - quay.boat.z) / edge, 0, 1);
-    const height = lerp(y + DECK, ground, clamp((share - 0.12) / 0.5, 0, 1));
-    if (at.resting) {
-      drawAtWork(at.x, at.z, at.turn, "handOver", number + i, now.time * 3, { look, y: height, still: true });
-    } else {
-      drawWalking(at.x, at.z, at.turn, at.walked, number + i, {
-        look,
-        y: height,
-        load: at.back ? undefined : loadingShip ? goesBack.load : kind.load,
-      });
+    const { x, z, turn, onDeck, up } = at.from;
+    const facing = turnsSlowly(who, at.doing === "rest" ? at.to.turn : turn, now.time);
+    if (at.doing === "rest") {
+      const job = (Math.floor(now.time / 9) + man) % 3 ? "eat" : man ? "drink" : "laughSitting";
+      drawAtWork(at.to.x, at.to.z, facing, job, who, now.time * 3 + man * 5, { look, eases: true });
+      continue;
     }
+    const works = at.doing !== "wait";
+    const job = works ? `${at.doing}:${load}:${up.toFixed(2)}` : "watch";
+    drawAtWork(x, z, facing, job, who, works ? at.share : now.time * 3, {
+      look,
+      y: onDeck ? deckHigh : undefined,
+      still: true,
+      eases: !works,
+    });
   }
 }
 
-export function animateGoodsBoat(index, time, number, taken) {
+// They steer the boat in, or away.
+function drawSailing(place, number, time, y) {
+  const heading = place.turn + Math.PI / 2;
+  for (let man = 0; man < MEN; man++) {
+    const x = place.x + ABOARD[man] * Math.cos(heading) * place.size;
+    const z = place.z - ABOARD[man] * Math.sin(heading) * place.size;
+    drawAtWork(x, z, place.turn, man ? "watch" : "punt", number + man, time * 3 + man, {
+      look: workerLook(number + man),
+      y: y + DECK,
+      still: true,
+    });
+  }
+}
+
+// `porters` says how many pieces of this month have been taken to the market, and how many were left from the last one.
+export function animateGoodsBoat(index, time, number, porters) {
   const quay = quayOf(index);
   const { month, age } = workAt(quay.boat.x);
   const kind = kindOf(index, month);
@@ -227,41 +369,47 @@ export function animateGoodsBoat(index, time, number, taken) {
   const arriving = clamp(age / ARRIVES, 0, 1);
   const place = { ...pathOf(index, quay, arriving, false), bob };
   const y = waterTop() + bob;
-  const pieces = now.loading > 0 ? now.aboard : BROUGHT - now.ashore;
-  drawBoat(place, pieces, now.loading > 0 ? goesBack : kind);
+  const brings = now.offTheBoat < BROUGHT;
+  drawBoat(
+    place,
+    brings ? CARGO_ABOARD.slice(now.offTheBoat) : loadedAboard(goesBack).slice(0, now.aboard),
+    brings ? kind : goesBack,
+  );
   if (arriving < 1) {
     const gone = pathOf(index, quay, arriving, true);
-    drawBoat({ ...gone, bob }, SENT, sentFrom(index, month - 1));
+    const took = sentFrom(index, month - 1);
+    drawBoat({ ...gone, bob }, loadedAboard(took), took);
   }
   if (!quay.dry) {
     return;
   }
-  piles(quay, index, kind, goesBack, now.ashore, now.aboard, taken);
+  drawAshore(quay, CARGO_ASHORE.slice(porters.taken, now.ashore), kind);
+  // What nobody came for last month is cleared away while the next boat comes in.
+  drawAshore(
+    quay,
+    CARGO_ASHORE.slice(porters.before, porters.ashoreBefore),
+    kindOf(index, month - 1),
+    1 - age / 4,
+  );
+  drawAshore(quay, waitingAshore(goesBack).slice(now.offTheBank), goesBack, clamp(age / 4, 0, 1));
   if (arriving === 1) {
     const edge = Math.abs(quay.pile.z - quay.boat.z);
     const middle = quay.boat.z + quay.side * edge * 0.42;
-    putThing("gangplank", quay.boat.x - 0.3, y + DECK - 0.03, middle, 0, [1.1, 1, 0.75], quay.side * 0.08);
+    putThing("gangplank", plankOf(quay), y + DECK - 0.03, middle, 0, [2.6, 1, 0.75], quay.side * 0.08);
   }
   if (!peopleShow(quay.boat.x, 3)) {
     return;
   }
   if (arriving < 1) {
-    for (let i = 0; i < CARRIERS; i++) {
-      const along = -0.5 + i * 0.52;
-      const job = i ? "watch" : "punt";
-      drawAtWork(place.x - along, place.z, place.turn, job, number + i, time * 3 + i, {
-        look: workerLook(number + i),
-        y: y + DECK,
-        still: true,
-      });
-    }
+    drawSailing(place, number, time, y);
   } else {
-    carriers(index, quay, number, now, kind, goesBack, y);
+    drawCrew(quay, number, now, kind, goesBack, y + DECK);
   }
   // He writes down every basket.
-  const looksAt = Math.atan2(quay.boat.x - quay.pile.x, quay.boat.z - quay.pile.z);
-  const job = now.done || arriving < 1 ? "watch" : "count";
-  drawAtWork(quay.pile.x - 0.42, quay.pile.z, looksAt, job, number + 4, time * 3 + unevenness(index, 4) * 9, {
+  const [scribeX, scribeZ] = [quay.pile.x + 0.52, quay.pile.z + quay.side * 0.52];
+  const looksAt = Math.atan2(quay.boat.x - 0.5 - scribeX, quay.boat.z - scribeZ);
+  const job = now.done || arriving < 1 ? "foldedArms" : "count";
+  drawAtWork(scribeX, scribeZ, looksAt, job, number + 4, time * 3 + unevenness(index, 4) * 9, {
     look: manLook(number + 4),
     eases: true,
   });

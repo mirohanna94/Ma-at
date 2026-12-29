@@ -55,7 +55,7 @@ function visitor(way, number, time) {
   const look = { look: widowLook(number) };
   if (now.doing === "going" || now.doing === "leaving") {
     const load = now.doing === "going" ? "breadBasket" : undefined;
-    drawWalking(now.x, now.z, now.turn, now.walked, number, { ...look, load });
+    drawWalking(now.x, now.z, now.turn, now.walked, number, { ...look, load, group: number });
   } else if (now.doing === "there") {
     drawAtWork(now.x, now.z, now.turn, "prayWithGift", number, now.share * Math.PI * 2, {
       ...look,

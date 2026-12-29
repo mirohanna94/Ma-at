@@ -17,8 +17,9 @@ import { treesBefore, treesNear } from "./places.js";
 import { drawSplash } from "./splash.js";
 
 // Clear of the dock, and of the fishermen, who drift up and down beside their own place on the bank.
-const PLACES = [-3.3, 3.9, -4.4, 5, -5.5, 6.1, -2.8, 7];
+const PLACES = [-3.3, 3.9, -4.4, 5, -5.5, 6.1, -2.8];
 const ROOM = 2.7;
+const FROM_A_CITY = 2.6;
 const known = new Map();
 export function boatFightAt(index) {
   const { x, z } = cityModels[index];
@@ -29,7 +30,11 @@ export function boatFightAt(index) {
   const side = z > riverZ(x) ? 1 : -1;
   const places = PLACES.map((along) => x + along)
     .filter(
-      (middle) => !BANK_SPOTS.some((spot) => spot.side === side && Math.abs(spot.x + 0.9 - middle) < ROOM),
+      (middle) =>
+        !BANK_SPOTS.some((spot) => spot.side === side && Math.abs(spot.x + 0.9 - middle) < ROOM) &&
+        !cityModels.some(
+          (city) => (city.z > riverZ(city.x) ? 1 : -1) === side && Math.abs(city.x - middle) < FROM_A_CITY,
+        ),
     )
     .map((middle) => {
       const place = { x: middle, z: riverZ(middle) + side * (fieldEdge(middle) - 0.75), side };

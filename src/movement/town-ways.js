@@ -108,6 +108,13 @@ export function alsoStands(name, place) {
   }
 }
 
+// Changes when somebody takes ground there, so that ways can be looked for again.
+export const takenNear = (middle) =>
+  [...taken]
+    .filter(([, place]) => Math.abs(place.x - middle.x) < REACH + 2)
+    .map(([name, place]) => name + place.x.toFixed(1) + place.z.toFixed(1))
+    .join();
+
 // Says of any place near `middle` whether somebody can't stand there. `except` names the taken ground where they're going.
 export function blockedAround(middle, except = []) {
   const { things } = around(middle.x, middle.z, REACH);

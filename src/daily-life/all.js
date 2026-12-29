@@ -6,17 +6,37 @@ import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { landShows, peopleShow } from "../movement/river-people.js";
 import { workAt } from "../movement/river-clock.js";
-import { animateGoodsBoat } from "./goods-boat.js";
-import { animateMarket, takenFromTheQuay } from "./market.js";
+import { animateGoodsBoat, cargoProgress, kindOf, quayOf } from "./goods-boat.js";
+import { animateMarket, marketWay } from "./market.js";
 import { animateMeals, animateWalks } from "./meals.js";
 import { clearOldPlaces, startLooking } from "./places.js";
+import { drawPorters, movePorters, portersAt } from "./porters.js";
 import { animateSeason } from "./seasons.js";
+import { wallsAre } from "../movement/step-aside.js";
+import { blockedAround } from "../movement/town-ways.js";
 
 const NUMBERS = 12000; // tells these people apart from everybody else
 const CONTENT = 55;
 const FLOOD = 0;
 
 const isCalm = (city) => !city.dead && !city.held && city.stage !== 2 && !hatesKing(city);
+
+// Nobody steps aside into a house. The land is looked at in squares, afresh each season.
+const SQUARE = 6;
+const squares = new Map();
+let squaresFor = 0;
+wallsAre((x, z) => {
+  if (squaresFor !== state.turn) {
+    squaresFor = state.turn;
+    squares.clear();
+  }
+  const [i, j] = [Math.round(x / SQUARE), Math.round(z / SQUARE)];
+  const key = i * 4096 + j;
+  if (!squares.has(key)) {
+    squares.set(key, blockedAround({ x: i * SQUARE, z: j * SQUARE }));
+  }
+  return squares.get(key)(x, z);
+});
 
 export function animateDailyLife(time, keptClear) {
   startLooking();
@@ -30,7 +50,17 @@ export function animateDailyLife(time, keptClear) {
     const own = time + index * 23;
     animateMarket(index, own, number, keptClear);
     const { season, month, age } = workAt(x);
-    animateGoodsBoat(index, time, number + 20, takenFromTheQuay(index, age));
+    const market = state.hungryYear ? null : marketWay(index);
+    if (market) {
+      const { ashore } = cargoProgress(age);
+      const quay = market.fromTheBoat ? quayOf(index) : null;
+      const kind = kindOf(index, month);
+      movePorters(index, time, { ...market, quay, ashore, kind, month: state.turn + "." + month });
+      if (peopleShow(market.store.x, 3) || peopleShow(x, 3)) {
+        drawPorters(index, market.store, number + 16, time, market.fromTheBoat);
+      }
+    }
+    animateGoodsBoat(index, time, number + 20, portersAt(index));
     if (!peopleShow(x, 6)) {
       return;
     }

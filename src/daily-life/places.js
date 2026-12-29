@@ -25,7 +25,7 @@ const FROM_THE_ROAD = 0.25;
 const FROM_THE_NEXT = 3; // between the markets, or the feasts, of two cities that lie close together
 const ABOVE_THE_WATER = 0.055;
 // How much further away a place may be if that keeps the road, or somebody's yard, as it is.
-const A_DETOUR = 2.5;
+const A_DETOUR = 6;
 const FOR_A_YARD = 2;
 // Behind the walls nobody would see it.
 const isHidden = (dx, dz) => dz < 1 && Math.abs(dx) < 2.6;

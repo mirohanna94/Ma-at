@@ -13,6 +13,7 @@ import { childLook, womanLook, workerLook } from "./looks.js";
 import { PERSON_SIZE } from "./people.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
 import { drawPerson, drawThing, roomForMore } from "./skeleton.js";
+import { isHere, startSteppingAside, stepsAside } from "./step-aside.js";
 import { drawStroke } from "./strokes.js";
 
 const SIZE = PERSON_SIZE * 0.86;
@@ -25,6 +26,7 @@ let secondsNow = 0;
 
 export function startRiverPeople(seconds) {
   secondsNow = seconds;
+  startSteppingAside(seconds);
 }
 
 export { landShows, peopleShow };
@@ -79,7 +81,8 @@ function easedPose(person, job, beat) {
 
 // Somebody who works, sits or stands in one place. `beat` is where they are in the movement of their work, and `of` is what
 // flies up when their tool lands, if it isn't the usual thing (src/movement/strokes.js). Somebody `still` has no eyes for the
-// royal barge. Somebody who `eases` changes from one job to another before your eyes. `falling` is for draw().
+// royal barge. Somebody who `eases` changes from one job to another before your eyes. `falling` is for draw(). `group` is for
+// people who walk about: see drawWalking().
 export function drawAtWork(
   x,
   z,
@@ -95,11 +98,17 @@ export function drawAtWork(
     still = false,
     eases = false,
     falling,
+    group,
+    keeps = false,
   } = {},
 ) {
   if (!roomForMore()) {
     return;
   }
+  if (group !== undefined && !keeps) {
+    [x, z] = asideOf(number, x, y, z, turn, group);
+  }
+  isHere(number, x, y, z, turn, group);
   const watcher = (watchers[number] ??= { x, z });
   watcher.x = x;
   watcher.z = z;
@@ -123,7 +132,14 @@ export function drawAtWork(
   draw(x, y, z, facing, pose, number, child, look, falling);
 }
 
-// Somebody who has walked this far, and whose feet should keep time with the ground.
+function asideOf(number, x, y, z, turn, group) {
+  const aside = stepsAside(number, x, y, z, turn, group);
+  return [x + Math.cos(turn) * aside, z - Math.sin(turn) * aside];
+}
+
+// Somebody who has walked this far, and whose feet should keep time with the ground. With a `group`, which may be only
+// themselves, they step aside for everybody who doesn't belong to it.
+// Whoever `keeps` their place has been moved aside already.
 export function drawWalking(
   x,
   z,
@@ -137,12 +153,18 @@ export function drawWalking(
     y = standingHeight(x, z),
     beat = walked * 6,
     look = child ? childLook(number) : workerLook(number),
+    group,
+    keeps = false,
   } = {},
 ) {
   if (watchers[number]) {
     watchers[number].job = undefined;
   }
   if (roomForMore()) {
+    if (group !== undefined && !keeps) {
+      [x, z] = asideOf(number, x, y, z, turn, group);
+    }
+    isHere(number, x, y, z, turn, group, true);
     const size = child ? CHILD_SIZE : SIZE * look.size;
     draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child, look);
   }
@@ -189,6 +211,12 @@ export function drawCarrier(
   if (at.resting) {
     drawAtWork(at.x, at.z, at.turn, at.back ? "talk" : "watch", number, time * 3, { child, look });
   } else {
-    drawWalking(at.x, at.z, at.turn, at.walked, number, { load: loaded, child, look, beat: time * 3 });
+    drawWalking(at.x, at.z, at.turn, at.walked, number, {
+      load: loaded,
+      child,
+      look,
+      beat: time * 3,
+      group: number,
+    });
   }
 }

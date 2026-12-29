@@ -17,6 +17,7 @@ import { townLook, workerLook } from "./looks.js";
 import { PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
+import { isHere, stepsAside } from "./step-aside.js";
 import { drawStroke } from "./strokes.js";
 
 const SIZE = PERSON_SIZE * 0.86;
@@ -29,14 +30,16 @@ export const inView = (x) => Math.abs(x - view.x) < reachOfView() + 2;
 
 let lift = 0.03;
 
-export function drawAt(x, z, turn, pose, number, raised = 0, look = workerLook(number)) {
+export function drawAt(x, z, turn, pose, number, raised = 0, look = workerLook(number), walks = false) {
   stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)) + raised, z);
   stamp.rotation.set(0, turn, 0);
   stamp.scale.setScalar(SIZE * look.size * (0.94 + unevenness(number, 1) * 0.1));
   stamp.updateMatrix();
+  isHere(number, x, stamp.position.y, z, turn, number, walks);
   drawPerson(stamp.matrix, pose, look);
 }
 
+// Back and forth between two places, and to one side of whoever is in the way.
 export function drawWalker(fromX, fromZ, toX, toZ, time, number, load, look) {
   const phase = time * 0.32 + number * 2.3;
   const travelled = (Math.sin(phase) + 1) / 2;
@@ -49,7 +52,9 @@ export function drawWalker(fromX, fromZ, toX, toZ, time, number, load, look) {
     forward > 0 ? load : undefined,
     time + number,
   );
-  drawAt(fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled, turn, pose, number, 0, look);
+  const [x, z] = [fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled];
+  const aside = stepsAside(number, x, groundHeight(x, z) + lift, z, turn);
+  drawAt(x + Math.cos(turn) * aside, z - Math.sin(turn) * aside, turn, pose, number, 0, look, true);
 }
 
 const STROLL = 0.45;

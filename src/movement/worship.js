@@ -109,7 +109,7 @@ function waysTo(name, front, most) {
   return known.get(key);
 }
 
-function member(way, time, number, { behind = 0, beside = 0, child, look, gift }) {
+function member(way, time, number, { behind = 0, beside = 0, child, look, gift, group = number }) {
   const now = visitNow(way, time, { pace: PACE, stay: STAY, home: AT_HOME, facing: way.facing, behind });
   const more = { child, look };
   // They walk one behind the other and kneel next to each other.
@@ -122,7 +122,7 @@ function member(way, time, number, { behind = 0, beside = 0, child, look, gift }
   const z = now.z - Math.sin(now.turn) * aside;
   if (walks) {
     const load = now.doing === "going" && gift ? "breadBasket" : undefined;
-    drawWalking(x, z, now.turn, now.walked, number, { ...more, load });
+    drawWalking(x, z, now.turn, now.walked, number, { ...more, load, group });
   } else if (now.doing === "there") {
     const job = gift ? "prayWithGift" : "pray";
     drawAtWork(x, z, now.turn, job, number, now.share * Math.PI * 2, { ...more, still: true });
@@ -136,11 +136,12 @@ function family(way, time, number) {
   const others = Math.floor(unevenness(number, 4) * 3);
   member(way, time, number, { look: mother ? womanLook(number) : manLook(number), gift: true });
   if (others > 0) {
-    member(way, time, number + 1, { behind: 0.36, beside: 0.2, child: true });
+    member(way, time, number + 1, { behind: 0.36, beside: 0.2, child: true, group: number });
   }
   if (others > 1) {
     member(way, time, number + 2, {
       behind: 0.7,
+      group: number,
       beside: -0.24,
       look: mother ? manLook(number + 2) : townLook(number + 2),
     });

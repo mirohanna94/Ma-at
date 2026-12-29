@@ -14,6 +14,8 @@ import { bankWorkStandsOn } from "./bank-work.js";
 import { shareFishing } from "../rules/feluccas.js";
 import { drawRing } from "./fish.js";
 import { workAt } from "./river-clock.js";
+import { isWall } from "./step-aside.js";
+import { state } from "../rules/state.js";
 import { drawAtWork, drawCarrier, drawWalking, landShows, peopleShow, waterTop } from "./river-people.js";
 
 const DAILY = ["wash", "water", "fish", "children", "birds", "wash", "water"];
@@ -80,13 +82,35 @@ function leapingFish(x, away, number, time) {
   drawRing(x + 0.4, riverZ(x) + away, (leap - 1) * 0.7, 0.3, false);
 }
 
-function children({ x, side }, edge, number, time) {
+const ringSpot = ({ x, side }, edge, round) => {
+  const childX = x + Math.cos(round) * 0.55;
+  return [childX, riverZ(childX) + side * (edge + 0.42 + Math.sin(round) * 0.27)];
+};
+
+// Whether nothing stands where the children would run. Looked up once a season.
+const open = new Map();
+function isOpen(spot, edge) {
+  const key = spot.x + spot.side * 1000;
+  if (open.get(key)?.turn !== state.turn) {
+    const free = Array.from({ length: 12 }, (_, i) => ringSpot(spot, edge, (i / 12) * TAU)).every(
+      ([x, z]) => !isWall(x, z),
+    );
+    open.set(key, { turn: state.turn, free });
+  }
+  return open.get(key).free;
+}
+
+function children(spot, edge, number, time) {
+  const { side } = spot;
+  if (!isOpen(spot, edge)) {
+    washing(spot, edge, number, time);
+    return;
+  }
   for (let i = 0; i < 3; i++) {
     const round = time * (1.1 + (number % 3) * 0.1) + (i * TAU) / 3.4;
-    const childX = x + Math.cos(round) * 0.55;
-    const childZ = riverZ(childX) + side * (edge + 0.42 + Math.sin(round) * 0.27);
+    const [childX, childZ] = ringSpot(spot, edge, round);
     const turn = Math.atan2(-Math.sin(round), Math.cos(round) * side * 0.5);
-    drawWalking(childX, childZ, turn, round * 0.5, number + i, { child: true });
+    drawWalking(childX, childZ, turn, round * 0.5, number + i, { child: true, group: number });
   }
 }
 
