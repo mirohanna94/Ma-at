@@ -198,6 +198,7 @@ const TOWARDS_THE_ROPES = [-Math.PI / 2];
 // No stone of his may roll into the river or among the houses. If one does, he breaks in the next way instead.
 const IN_REACH = new Box3(new Vector3(-4.7, -1, -2.2), new Vector3(1.5, 2, 1.9));
 const TRIES = 6;
+const SPREAD = 1.3;
 const MOST_HEAPS = 3;
 const heaps = new Map(); // by seed and wear
 
@@ -243,9 +244,13 @@ function heapOf(seed, worn) {
 // People and cattle go round the stones.
 function keepClear(seed, worn) {
   const { outline } = heapOf(seed, worn);
+  // His stones lie so far apart that an oval of the usual size leaves the outer ones out.
+  const [long, wide] = [outline.long * SPREAD, outline.wide * SPREAD];
   const [x, z] = [OSIRIS_SPOT.x + outline.x, OSIRIS_SPOT.z + FEET + outline.z];
   layRubble("osiris", {
     ...outline,
+    long,
+    wide,
     x,
     z,
     out: { x: 0, z: Math.sign(OSIRIS_SPOT.z - riverZ(OSIRIS_SPOT.x)) },

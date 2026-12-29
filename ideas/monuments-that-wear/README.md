@@ -49,6 +49,8 @@ The fights of one against one and the fading wait for a verdict. The numbers, th
 
 ![Osiris and a temple, fading from whole to crumbling](fading.jpg)
 
+![Osiris after three falls, and three broken temples](another-way-each-time.jpg)
+
 ![Three gods, each broken in three ways](broken-gods.jpg)
 
 ## A temple that was destroyed
