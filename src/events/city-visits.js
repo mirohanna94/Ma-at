@@ -37,7 +37,8 @@ import { CITIES, CITY_LINES } from "../text/cities.js";
 import { ANY_CITY, CITY_PROBLEMS } from "../text/city-problems.js";
 import { REMEMBERS_CHILD } from "../text/city-stays.js";
 import { COURT } from "../text/people.js";
-import { playThen, stayInCity } from "./city-stay.js";
+import { stayInCity } from "./city-stay.js";
+import { playThen } from "./play-then.js";
 
 // Which of a city's problems have been brought to the pharaoh. Older saves only know about the first.
 const solvedIn = (city) => city.solved || (city.caseDone ? [0] : []);

@@ -147,6 +147,7 @@ function governor(look, times, life, r) {
     skin: "#7f4a29",
     size: 1.04,
   });
+  if (!done) return; // nobody is waiting for an answer
   if (done === "god") {
     for (let k = 0; k < 24; k++)
       life.person([-58 + r() * 5, 0.08, 6 + r() * 5], [-112, 0.08, 30 + k * 3], {
@@ -162,7 +163,7 @@ function governor(look, times, life, r) {
     const x = -59.6 + (k % 5) * 1.15 + r() * 0.4,
       z = 3 + Math.floor(k / 5) * 1.3 + r() * 0.4;
     life.person([x, 0.08, z + 2.2], [-74, 0, 2 + r()], {
-      pose: done ? "cheer" : k % 9 === 2 ? "cheer" : "stand",
+      pose: done === "stay" ? "cheer" : k % 9 === 2 ? "cheer" : "stand",
       woman: r() < 0.55,
       size: k % 4 === 1 ? 0.62 : undefined,
     });
@@ -204,7 +205,7 @@ function mooring(times, g, life) {
   };
 }
 
-// ---- the yard north of the road of rams: children on mats, and the House of Life behind them
+// ---- the yard north of the road of rams: children on mats, and the House of Life behind them if there is one
 function schoolYard(look, g, life, r) {
   const b = new Builder(),
     X = -34,
@@ -214,16 +215,18 @@ function schoolYard(look, g, life, r) {
     .box(X - 22, 0, Z, 1, 2.4, 50)
     .box(X + 22, 0, Z, 1, 2.4, 50);
   for (const s of [-1, 1]) b.box(X + s * 13.5, 0, Z + 25, 17, 2.4, 1);
-  b.use("stone", "#f0e2c4")
-    .box(X, 0, Z - 16, 30, 7, 13)
-    .box(X, 7, Z - 16, 31.4, 0.8, 14.4, { under: true });
-  b.use("paving", "#e9dcc0").box(X, 0, Z - 6.5, 30, 0.4, 7);
-  for (let k = 0; k < 6; k++)
-    b.use("column", "#ffffff").add(tube(0.55, 0.66, 5.6, 12), X - 12.5 + k * 5, 0.4, Z - 4.4);
-  b.use("stone", "#f0e2c4").box(X, 6, Z - 6.4, 30, 1, 6, { under: true });
-  b.use("walls", "#ffffff");
-  for (const s of [-1, 1]) b.box(X + s * 8.6, 0.6, Z - 9.4, 10, 5, 0.2, { fit: 0.47 });
-  b.use("plain", "#241810").box(X, 0.4, Z - 9.42, 3, 4.4, 0.16);
+  if (look.books) {
+    b.use("stone", "#f0e2c4")
+      .box(X, 0, Z - 16, 30, 7, 13)
+      .box(X, 7, Z - 16, 31.4, 0.8, 14.4, { under: true });
+    b.use("paving", "#e9dcc0").box(X, 0, Z - 6.5, 30, 0.4, 7);
+    for (let k = 0; k < 6; k++)
+      b.use("column", "#ffffff").add(tube(0.55, 0.66, 5.6, 12), X - 12.5 + k * 5, 0.4, Z - 4.4);
+    b.use("stone", "#f0e2c4").box(X, 6, Z - 6.4, 30, 1, 6, { under: true });
+    b.use("walls", "#ffffff");
+    for (const s of [-1, 1]) b.box(X + s * 8.6, 0.6, Z - 9.4, 10, 5, 0.2, { fit: 0.47 });
+    b.use("plain", "#241810").box(X, 0.4, Z - 9.42, 3, 4.4, 0.16);
+  }
   b.use("plain", WOOD);
   for (const x of [-15, -5, 5, 15]) for (const z of [2, 11]) b.add(tube(0.09, 0.12, 3.4, 6), X + x, 0, Z + z);
   b.use("cloth", "#cdb27c").at(
@@ -248,6 +251,7 @@ function schoolYard(look, g, life, r) {
   b.meshes(g);
   for (const x of [-9, 3])
     life.person([X + x, 0, Z - 1.4], [X + x, 0, Z + 9], { pose: "stand", woman: false, robe: true });
+  if (!look.books) return;
   for (let k = 0; k < 8; k++)
     life.person([X - 11 + k * 3.2, 0.4, Z - 6 + r()], [X - 11 + k * 3.2 + r() * 4, 0.4, Z - 5], {
       pose: k % 3 ? "stand" : "carry",
@@ -260,7 +264,6 @@ function schoolYard(look, g, life, r) {
 export function square(look, times, life) {
   const g = new THREE.Group(),
     r = chance(417);
-  if (look.dead || look.raided) return { group: g };
   granary(look, times, g, life, r);
   gate(times, g, life, r);
   governor(look, times, life, r);

@@ -12,6 +12,19 @@ export const CITY_MOODS = [
 // {you} is "you", or "the last pharaoh" if it was before your time, and {pharaoh} is what a stranger would say. `should` is
 // what they think that the pharaoh ought to have done.
 export const REMEMBERED = {
+  streetKept: {
+    weight: 3,
+    lasts: 16,
+    liked: {
+      note: "They remember that {you} wouldn’t let their street be pulled down.",
+      says: "The priests wanted sixty houses out of the way so that Amun’s boat could go past in a straight line, and {pharaoh} said no to that. My aunt is still in one of them. She’s painted her door, because she says that it’s going to be there for a while.",
+    },
+    hated: {
+      note: "They haven’t forgotten the street that was pulled down for the god’s boat.",
+      says: "You can still see where our street was, because the paving is newer there. My mother walks round it. She says that she isn’t going to step on her own kitchen, not for {pharaoh} and not for Amun either.",
+      should: "Built the new houses first, and then asked us to move. I’d have carried the first brick out myself.",
+    },
+  },
   copperTaken: {
     weight: 3,
     lasts: 9,

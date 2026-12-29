@@ -248,7 +248,7 @@ export function neighbourhood(home, times, life) {
           pose: k % 3 ? "walk" : "cheer",
           loop: 2,
           speed: r.between(2.6, 4),
-          phase: times.bread,
+          phase: times.loaves,
           size: k % 2 ? 0.62 : undefined,
         },
       );
@@ -293,7 +293,7 @@ export function neighbourhood(home, times, life) {
             ...o,
           })
         : life.person(at(x, 0, z), at(13, 0, -7), { pose: "stand", ...o });
-  if (!old) {
+  if (!old && !home.quiet) {
     stand(12, -7, { pose: over ? "walk" : "cheer", woman: false, cloth: "#efe4cb" });
     stand(14.2, -7, { pose: over ? "walk" : "cheer", woman: false, cloth: "#c9a06a" });
     for (let k = 0; k < 17; k++) {

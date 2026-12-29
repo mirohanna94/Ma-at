@@ -112,7 +112,7 @@ export async function openCity(settings) {
   const nothing = () => ({ group: new THREE.Group() });
   const PARTS = {
     square: {
-      from: () => [look.city, look.bins, look.street, look.today, Object.keys(times.met)],
+      from: () => [look.city, look.bins, look.books, look.street, look.today, Object.keys(times.met)],
       make: (life) => (gone() ? nothing() : square(look, times, life)),
     },
     south: {
@@ -124,7 +124,7 @@ export async function openCity(settings) {
       make: (life) => (gone() ? nothing() : quarter("north", look.quarters.north, life)),
     },
     homes: {
-      from: () => [look.city, look.home, look.today.fight, look.today.bread],
+      from: () => [look.city, look.home, look.today.fight, look.today.loaves],
       make: (life) => (gone() ? nothing() : neighbourhood(look.home, times, life)),
     },
     temple: { from: () => [look.temple], make: (life) => buildTemple(look.temple, life) },
