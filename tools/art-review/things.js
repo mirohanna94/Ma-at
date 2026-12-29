@@ -167,7 +167,7 @@ const monuments = MONUMENTS.map(([type, name]) => ({
   id: "monument-" + type,
   group: "buildings",
   name,
-  note: type === "obelisks" ? "The two cross each other on the way up." : undefined,
+  note: type === "obelisks" ? "The first three are new, and not in the game yet." : undefined,
   forms: forms(["Just begun", "Half built", "Almost done", "Finished"], (i) => ({
     model: () => monumentModel(type, [0.15, 0.5, 0.85, 1][i]),
     el: 0.4,
@@ -315,7 +315,7 @@ const river = [
   },
   {
     id: "floods",
-    note: "The last three look almost the same.",
+    note: "New, and not in the game yet.",
     group: "river",
     name: "How high the flood comes",
     forms: ["low", "fair", "good", "over"].map((flood, i) => ({

@@ -219,6 +219,8 @@ const WITH_SHORES = `#include <color_fragment>
   diffuseColor.a = mix(diffuseColor.a * mix(CLEAR, 1.0, depth), diffuseColor.a, foam);
 }`;
 
+// A Color that is given is used as it is, so that whoever gave it can change it later.
+const colourOf = (colour) => (colour.isColor ? colour : new Color(colour));
 const decimal = (number) => number.toFixed(3);
 
 // `shallows` is how far it takes from the edge to the deep water, `foam` how wide the foam is, `flow` how fast the
@@ -260,10 +262,10 @@ waterRay.x *= sign(modelMatrix[0][0]);${shores ? "\nshoreLine = shore;" : ""}`,
     if (shores) {
       Object.assign(shader.uniforms, {
         ripples: { value: ripplesPicture() },
-        shallow: { value: new Color(shallow) },
-        deep: { value: new Color(deep) },
-        sand: { value: new Color(sand) },
-        weed: { value: new Color(weed) },
+        shallow: { value: colourOf(shallow) },
+        deep: { value: colourOf(deep) },
+        sand: { value: colourOf(sand) },
+        weed: { value: colourOf(weed) },
         foamColour: { value: new Color(FOAM) },
         drowned,
       });

@@ -27,6 +27,7 @@ import { animatePapyrus } from "./papyrus-makers.js";
 import { animateSky } from "./sky.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
+import { animateWreckage } from "./flood-wreckage.js";
 import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
 import { startRiverPeople } from "./river-people.js";
@@ -66,6 +67,7 @@ export function animateRiverLife(seconds, time) {
   animatePlots(time, busy);
   animateBanks(time, busy);
   animateFishingBoats(time, busy);
+  animateWreckage(time);
   animateFish(time);
   const taken = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
   const dangers = dangerousPlaces();

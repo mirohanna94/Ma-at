@@ -27,7 +27,13 @@ export function pylon(size = 1) {
   return aged(shape);
 }
 
-export function obelisk(height, colour = "#b97f66") {
+export const obeliskFoot = (height) => box(height * 0.2, height * 0.05, height * 0.2, SANDSTONE);
+
+export function obelisk(height, colour) {
+  return mergeGeometries([obeliskShaft(height, colour), obeliskFoot(height)]);
+}
+
+export function obeliskShaft(height, colour = "#b97f66") {
   return mergeGeometries([
     placeShape(
       paint(new CylinderGeometry(height * 0.05, height * 0.08, height, 4), colour),
@@ -45,7 +51,6 @@ export function obelisk(height, colour = "#b97f66") {
       0,
       Math.PI / 4,
     ),
-    box(height * 0.2, height * 0.05, height * 0.2, SANDSTONE),
   ]);
 }
 

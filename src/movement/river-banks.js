@@ -5,12 +5,13 @@ import { putThing } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, floodEdge, riverHalfWidth } from "../map/river-shape.js";
 import { BANK_SPOTS } from "../map/river-life-spots.js";
 import { barge } from "./boats.js";
 import { besideBarge } from "./ferries.js";
 import { bargeZ } from "./noticing.js";
 import { bankWorkStandsOn } from "./bank-work.js";
+import { state } from "../rules/state.js";
 import { shareFishing } from "../rules/feluccas.js";
 import { drawRing } from "./fish.js";
 import { workAt } from "./river-clock.js";
@@ -20,7 +21,7 @@ const DAILY = ["wash", "water", "fish", "children", "birds", "wash", "water"];
 const SOWING = ["shaduf", "water", "wash", "shaduf", "birds", "children", "shaduf"];
 
 // How far the water reaches from the middle of the river.
-const waterEdge = (x, season) => (season === 0 ? fieldEdge(x) + 0.4 : riverHalfWidth(x) + 0.28);
+const waterEdge = (x, season) => (season === 0 ? floodEdge(x, state.flood) - 0.05 : riverHalfWidth(x) + 0.28);
 
 function washing({ x, side }, edge, number, time) {
   const z = (offset, away) => riverZ(x + offset) + side * (edge + away);
@@ -128,6 +129,10 @@ const SCENES = { wash: washing, water: fetchingWater, shaduf, fish: fishingFromB
 const fishes = (index) => unevenness(index, 11) < shareFishing();
 
 export function animateBanks(time, busy) {
+  // Nobody washes linen in a river that is carrying houses away.
+  if (state.season === 0 && state.flood === "over") {
+    return;
+  }
   BANK_SPOTS.forEach((spot, index) => {
     if (!peopleShow(spot.x) || spot.chance > busy + 0.1 || bankWorkStandsOn(spot.x, spot.side)) {
       return;

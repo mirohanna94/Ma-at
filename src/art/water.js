@@ -6,7 +6,8 @@ import { waterMaterial } from "./water-look.js";
 import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { floodEdge, riverHalfWidth } from "../map/river-shape.js";
+import { state } from "../rules/state.js";
 import { BANK_FOOT, outAtSea } from "../map/shoreline.js";
 import { coastAt, FAYUM_LAKE, outInRedSea, STREAMS } from "../map/waters.js";
 
@@ -14,11 +15,51 @@ export { waterClock, waterMaterial } from "./water-look.js";
 
 const RIVER_HEIGHT = -0.12;
 const FLOOD_HEIGHT = 0.1;
+const FLOOD_END = -26.2;
 const SEA_HEIGHT = -0.1;
 // How far the flood hides the river below it, from 0 to 1. The river's own foam goes with it.
 const drowned = { value: 0 };
 
 export let floodWater;
+
+// What the flood looks like, so that a good one and a dangerous one can be told apart from far away. A fair one is clear
+// and shallow. The great one is dark with the black mud that feeds the fields. One that is too high is thick and brown.
+const FLOOD_LOOKS = {
+  low: { shallow: "#5f9a8a", deep: "#3f7f78", sand: "#a3a583", weed: "#75875f" },
+  fair: { shallow: "#3f8f86", deep: "#0e3a4c", sand: "#7fa58d", weed: "#4f7f68" },
+  good: { shallow: "#2f6a55", deep: "#16382f", sand: "#4a6a4c", weed: "#2c4a35" },
+  over: { shallow: "#8a5a35", deep: "#6d4327", sand: "#94643c", weed: "#7d5230" },
+};
+const floodColours = Object.fromEntries(
+  Object.entries(FLOOD_LOOKS.fair).map(([part, colour]) => [part, new Color(colour)]),
+);
+let floodShown = "fair";
+
+// Makes the flood water reach as far as this year's flood does.
+export function shapeFlood(flood) {
+  if (flood === floodShown) {
+    return;
+  }
+  floodShown = flood;
+  for (const part in floodColours) {
+    floodColours[part].set(FLOOD_LOOKS[flood][part]);
+  }
+  const { position } = floodWater.geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    position.setZ(i, riverZ(x) + (i % 2 ? 1 : -1) * floodEdge(x, flood));
+  }
+  position.needsUpdate = true;
+  floodWater.geometry.computeBoundingSphere();
+  giveFloodShores();
+}
+
+const giveFloodShores = () =>
+  giveShores(
+    floodWater,
+    (x) => floodEdge(x, floodShown),
+    (x) => floodEdge(x, floodShown) - riverHalfWidth(x) - 0.3,
+  );
 const LAND_END = 200; // LAND.toX in ground.js. Beyond it the land is flat
 
 export function addRiverStrip(near, far, height, look, fromX = -30, toX = 97, steps = 250) {
@@ -185,25 +226,29 @@ export function buildWater() {
     () => 0.1,
   );
   floodWater = addRiverStrip(
-    (x) => -fieldEdge(x) - 0.5,
-    (x) => fieldEdge(x) + 0.5,
+    (x) => -floodEdge(x, floodShown),
+    (x) => floodEdge(x, floodShown),
     FLOOD_HEIGHT,
     // Shallow over the fields, which show through, and brown with the mud that it brings.
     waterMaterial({
       shores: true,
-      shallow: "#3f8f86",
-      sand: "#7fa58d",
-      weed: "#4f7f68",
+      ...floodColours,
       clear: 0.96,
       light: 0.15,
     }),
-    -26.2,
+    FLOOD_END,
   );
-  giveShores(
-    floodWater,
-    (x) => fieldEdge(x) + 0.5,
-    (x) => fieldEdge(x) + 0.5 - riverHalfWidth(x) - 0.3,
-  );
+  giveFloodShores();
+  // It thins out towards the sea, so that it doesn't end in a straight line.
+  const ends = floodWater.geometry.attributes.position;
+  const fades = Array.from({ length: ends.count }, (_, i) => [
+    1,
+    1,
+    1,
+    clamp((ends.getX(i) - FLOOD_END) / 4.5, 0, 1),
+  ]).flat();
+  floodWater.geometry.setAttribute("color", new Float32BufferAttribute(fades, 4));
+  floodWater.material.vertexColors = true;
   floodWater.material.opacity = 0;
   // Drawn over the river, and never hiding it, so the river stays blue while the flood drains away.
   floodWater.material.depthWrite = false;
@@ -217,6 +262,9 @@ export function buildWater() {
 // How high the top of the water is where boats and fish are.
 export const waterSurface = () =>
   floodWater.visible ? Math.max(RIVER_HEIGHT, floodWater.position.y + FLOOD_HEIGHT) : RIVER_HEIGHT;
+
+// Where the bottom of a boat is, a little under the top of the water.
+export const floatsAt = () => (state.season !== 0 ? -0.1 : state.flood === "over" ? 0.155 : 0.02);
 
 // The Red Sea, seen wherever the land beside it goes under. Fine near Egypt, and coarse beyond.
 function buildRedSea() {

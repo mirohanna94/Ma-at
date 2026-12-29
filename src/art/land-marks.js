@@ -4,6 +4,7 @@
 import { WOODS, woodSpot } from "../map/wood-spots.js";
 import { cityModels } from "./city-models.js";
 import { groundHeight } from "./ground.js";
+import { floatsAt } from "./water.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
@@ -44,7 +45,7 @@ function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
 
 // Tied-up boats rise and sink with the river, however deep it is under them.
 function markBoat(name, kind, x, z, size, turn) {
-  const water = state.season === 0 ? 0.04 : -0.08;
+  const water = floatsAt() + 0.02;
   mark(name, kind, x, z, size, turn, water - groundHeight(x, z));
 }
 

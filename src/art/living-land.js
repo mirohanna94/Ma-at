@@ -8,7 +8,7 @@ import { buildLandModels, landKinds, watered } from "./land-models.js";
 import { cropsBuiltOver } from "./seasons.js";
 import { townStandsOn } from "./settlement-marks.js";
 import { world } from "./stage.js";
-import { waterClock } from "./water.js";
+import { floatsAt, waterClock } from "./water.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
 import { barge } from "../movement/boats.js";
@@ -327,7 +327,7 @@ function startMovers(name, kind, most) {
 
 function animateBoats(seconds, bargeX) {
   const sails = startMovers("sailing", "felucca", 32);
-  const water = state.season === 0 ? 0.02 : -0.1;
+  const water = floatsAt();
   boats.forEach((boat, index) => {
     boat.x += boat.speed * seconds;
     if (boat.x > RIVER_END - 1 || boat.x < -24) {

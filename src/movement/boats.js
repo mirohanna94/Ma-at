@@ -2,6 +2,7 @@
 import { CARGO_DECK } from "../art/sailing-boats.js";
 import { addMesh, box, models, paintedMaterial } from "../art/shapes.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
+import { floatsAt } from "../art/water.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { createBarge } from "./barge.js";
@@ -17,7 +18,6 @@ let armyBoats;
 
 export function animateRiverBoats(seconds, time) {
   const game = state;
-  const season = game.season;
   riverBoats.forEach((boat, index) => {
     const userData = boat.userData;
     userData.x += userData.v * seconds;
@@ -33,11 +33,7 @@ export function animateRiverBoats(seconds, time) {
     const acrossRiver =
       riverZ(userData.x) + userData.d + nearBarge * ((barge.st.d > 0 ? -0.75 : 0.75) - userData.d);
     const slope = riverZ(userData.x + 0.1) - riverZ(userData.x);
-    boat.position.set(
-      userData.x,
-      (season === 0 ? 0.02 : -0.1) + Math.sin(time * 1.5 + index) * 0.02 + 0.02,
-      acrossRiver,
-    );
+    boat.position.set(userData.x, floatsAt() + Math.sin(time * 1.5 + index) * 0.02 + 0.02, acrossRiver);
     boat.rotation.y = Math.atan2(userData.v > 0 ? 1 : -1, (userData.v > 0 ? 1 : -1) * slope * 10);
     if (boatCargo[index]) {
       // The quarry's stone goes north on cedar boats, which come back for more under sail.
@@ -58,8 +54,7 @@ export function rowStoneBoats(time) {
 
 export function animateBarge(seconds) {
   const game = state;
-  const season = game.season;
-  barge.frame(seconds, season === 0 ? 0.02 : -0.1);
+  barge.frame(seconds, floatsAt());
   const atHome = game.port == null;
   const spot = atHome ? null : game.portOld ? oldCitySpot(game.port) : citySpot(game.port);
   if (barge.placed) {

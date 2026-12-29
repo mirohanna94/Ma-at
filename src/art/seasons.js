@@ -3,7 +3,7 @@ import { Color } from "three";
 import { crops, cropSpots, grassLooks } from "./fields.js";
 import { flooded } from "./ground.js";
 import { stamp } from "./shapes.js";
-import { floodWater } from "./water.js";
+import { floodWater, shapeFlood } from "./water.js";
 import { lerp } from "../lib/maths.js";
 import { state } from "../rules/state.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
@@ -23,11 +23,15 @@ export function animateFlood(seconds, time) {
   const game = state;
   const season = game.season;
   const floodHeight = {
-    low: 0.03,
+    low: 0.1,
     fair: 0.105,
-    good: 0.12,
-    over: 0.2,
+    good: 0.13,
+    over: 0.24,
   }[game.flood];
+  // It only changes as it begins, and drains away the way that it came.
+  if (season === 0) {
+    shapeFlood(game.flood);
+  }
   floodWater.material.opacity = lerp(
     floodWater.material.opacity,
     season === 0 ? 0.9 : 0,

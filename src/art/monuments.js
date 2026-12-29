@@ -5,7 +5,7 @@ import { RED } from "./palette.js";
 import { goldLook, goldTip, smoothPyramid } from "./pyramids.js";
 import { addMesh, box, cylinder, builtMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
-import { columnHall, obelisk, pylon } from "./temple-parts.js";
+import { columnHall, obelisk, obeliskFoot, obeliskShaft, pylon } from "./temple-parts.js";
 import { clamp } from "../lib/maths.js";
 
 export const monumentGroup = new Group();
@@ -14,6 +14,21 @@ export let monumentsShown = "";
 export function setMonumentsShown(value) {
   monumentsShown = value;
   return value;
+}
+
+// Steps of mud brick, each as high as the back of the leaning stones is there.
+const RAMP_STEP = 0.2;
+const RAMP_HIGHEST = 1.1;
+function obeliskRamp(lean) {
+  const steps = [];
+  for (let back = 0.3; back < 1.6 * Math.sin(lean); back += RAMP_STEP) {
+    const high = 0.1 + (back - RAMP_STEP / 2) / Math.tan(lean) - 0.15 / Math.sin(lean);
+    if (high > 0.05) {
+      const colour = steps.length % 2 ? "#b98a55" : "#ad7f4d";
+      steps.push(box(1.5, Math.min(high, RAMP_HIGHEST), RAMP_STEP, colour, 0, 0, -back));
+    }
+  }
+  return steps;
 }
 
 export function monumentModel(type, progress, site) {
@@ -58,12 +73,19 @@ export function monumentModel(type, progress, site) {
     }
   }
   if (type === "obelisks") {
+    // They are pulled up side by side, from lying on their backs, and the ramp behind them grows as they rise.
+    const lean = (1 - progress) * 1.35;
     for (const side of [-1, 1]) {
-      const mesh = addMesh(obelisk(2), builtMaterial, side * 0.5, 0.05, 0, 0, group);
-      if (progress < 1) {
-        mesh.rotation.z = (1 - progress) * 1.35 * side;
-        mesh.position.y = 0.12;
+      if (progress >= 1) {
+        addMesh(obelisk(2), builtMaterial, side * 0.5, 0.05, 0, 0, group);
+        continue;
       }
+      addMesh(obeliskFoot(2), builtMaterial, side * 0.5, 0.05, 0, 0, group);
+      addMesh(obeliskShaft(2), builtMaterial, side * 0.5, 0.15, 0, 0, group).rotation.x = -lean;
+    }
+    const ramp = progress < 1 ? obeliskRamp(lean) : [];
+    if (ramp.length) {
+      addMesh(mergeGeometries(ramp), builtMaterial, 0, 0.05, 0, 0, group);
     }
   }
   if (type === "fort") {
