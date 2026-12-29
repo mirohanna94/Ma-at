@@ -66,6 +66,13 @@ export const CANAAN_TOWNS = {
   jerusalem: { x: -32, z: 68.3 },
   byblos: { x: -61, z: 67 },
 };
+// Where each enemy puts up a stone after beating Egypt: beside the river road below Napata, at the well near the chief's camp,
+// and outside the gate of Gaza.
+export const ENEMY_STONE_SPOTS = {
+  kush: beside(139.4, -1, 2.3),
+  libya: { x: 2.6, z: -65 },
+  coast: { x: -22.2, z: 60 },
+};
 const JORDAN_Z = 77;
 export const DEAD_SEA = { x: -26, z: JORDAN_Z, wide: 5, deep: 1.5 };
 export const SEA_OF_GALILEE = { x: -47, z: JORDAN_Z + 0.6, wide: 1.8, deep: 1.2 };

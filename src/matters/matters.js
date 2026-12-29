@@ -1,5 +1,6 @@
 // The matters people bring to the pharaoh. Each is put together from who came, who it's about, what it's about and what
 // is secretly true. What you decide comes back months later, and depends on that truth. See ideas/matters/README.md.
+import { armyPassesMonth } from "../army/army-season.js";
 import { invasionPassesMonth } from "../invasion/march.js";
 import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
@@ -503,6 +504,7 @@ export function mattersPassMonth() {
   matterStore().month++;
   newForemenStart();
   metalsMove();
+  armyPassesMonth();
   // One thing comes back in a month. Matters and everything else take turns at going first, so neither waits for ever.
   const matterFirst = matterStore().month % 2;
   const spoken =
