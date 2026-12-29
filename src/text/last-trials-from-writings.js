@@ -995,7 +995,7 @@ export const LAST_TRIAL_STORIES = {
       c: ["Was robbed by him once", { f: 1, old: 1 }],
     },
     who: "a",
-    text: "You gave me the keys to the treasury this morning, Pharaoh, and there’s something that I’d like you to hear from me before you hear it from her. When I was young I used to steal. She took me to two gods about it. The god at the river gate said that I’d done it. The god at the hill let me off. The priestess of the hill has just been in to congratulate me, and I didn’t know where to look, because he’d got it wrong.",
+    text: "You gave me the keys to the treasury this morning, Pharaoh, and I’d like you to hear this from me before you hear it from her. When I was young I used to steal. She took me to two gods about it. The god at the river gate said that I’d done it. The god at the hill let me off. His priestess has just congratulated me, and I didn’t know where to look, because he’d got it wrong.",
     asks: [
       {
         t: "What did you steal, {a}?",
@@ -1065,7 +1065,7 @@ export const LAST_TRIAL_STORIES = {
         later: "count",
       },
       {
-        t: "The river god told the truth. His temple gets a new roof.",
+        t: "The river god was right. He’ll have a new roof.",
         cost: { stone: 1 },
         who: "b",
         mood: "hurt",

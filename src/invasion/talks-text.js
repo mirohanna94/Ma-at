@@ -127,9 +127,9 @@ export const NEWS = {
   brother:
     "It’s about {foe}, Pharaoh. When they heard what had been done to {old}, they sat down for a whole day, and I thought that it had worked. Then they got up again. He has a brother called {chief}, and he has cut his hair off and walked past every fire, and {result}",
   angrier:
-    "every one of them has stood up behind him. There are some with them now who had been on their way home. I’d call them a {n}, and I’d call them angry.",
+    "every one of them has stood up behind him. There are some with them now who had been on their way home. They look like {n}, and I’d call them angry.",
   fewer:
-    "about a third of them have stayed sitting. They’re going home in small groups, at night, so that he won’t see it. I’d call the ones who are left a {n}.",
+    "about a third of them have stayed sitting. They’re going home in small groups, at night, so that he won’t see it. I’d call the ones who are left {n}.",
 };
 
 // They took what they were given, and they haven't gone.

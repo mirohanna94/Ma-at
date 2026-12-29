@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { Builder, ball, chance, copies, lathe, shared, tube } from "./tools.js";
 import { river } from "./land.js";
 import { cargoBoat } from "./houses.js";
+import { soldiersGround } from "./soldiers-ground.js";
 import { SPOTS } from "./spots.js";
 
 const MUD = "#dcc199",
@@ -268,6 +269,7 @@ export function square(look, times, life) {
   gate(times, g, life, r);
   governor(look, times, life, r);
   schoolYard(look, g, life, r);
+  soldiersGround(look.tents, g, life, r);
   const tick = mooring(times, g, life);
   // whoever has come out to talk to you
   for (const id in times.met) {

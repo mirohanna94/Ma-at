@@ -1,6 +1,9 @@
 // Guarding the border, and raiding across it. Some seasons the guards stop smugglers and take their gold, and in some there's
 // nobody. Once they've been there for a while and are taken away, somebody notices. Soldiers from a guild can also be sent
 // over the border for a season, from the war stone, and the people they rob don't forget it.
+import { companiesAt } from "../army/companies.js";
+import { ARMY_NOTES } from "../army/text.js";
+import { CITIES } from "../text/cities.js";
 import { guildById, guildOf, guildsOf, guildStore } from "./guilds.js";
 import { calmAsks, fill, masterOf, says } from "./scenes.js";
 import { ATTACKED, BORDER_NOTES, CAUGHT, INFORMER, RAID } from "./border-text.js";
@@ -181,16 +184,18 @@ function somebodyHasHeard(watch) {
 }
 
 function borderIsAttacked() {
-  const grain = Math.min(state.grain, randInt(3, 6));
-  const dead = peopleDie(randInt(15, 40));
-  state.grain -= grain;
   const city = pick([7, 8].filter((index) => !state.cities[index].dead && !state.cities[index].held)) ?? 4;
+  const stopped = companiesAt(city).length > 0;
+  const grain = Math.min(state.grain, stopped ? 1 : randInt(3, 6));
+  const dead = peopleDie(stopped ? randInt(3, 9) : randInt(15, 40));
+  state.grain -= grain;
   pleaseCity(city, -10);
   note(fill(BORDER_NOTES.attacked, { dead, grain }), "bad");
   return says(
     "general",
     "hurt",
-    fill(ATTACKED.open, { dead, grain: `${grain} grain` }),
+    fill(ATTACKED.open, { dead, grain: `${grain} grain` }) +
+      (stopped ? " " + fill(ARMY_NOTES.stopped, { city: CITIES[city].n }) : ""),
     [
       {
         t: ATTACKED.chase,

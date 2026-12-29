@@ -1,6 +1,6 @@
 # Sixty more events from ancient writings
 
-**Status:** proposed. None of the 60 has been reviewed yet. 38 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
+**Status:** proposed. None of the 60 has been reviewed yet. 45 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
 
 These are numbers 64 to 123, and none repeats the first 63 or a scene that’s already in the game: 16 for sailing, 20 for time in cities, and 24 for court and its trials. Each one begins from something really written in or about ancient Egypt. **Written** says what the document tells. **In the game** and **Months later** are made up. For 46 of them we checked the passage in a translation. For the other 14 we only had a description of the document, and the source line says so. The same data is in `events.json`.
 
@@ -390,7 +390,7 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 101. One judge for the queen
 
-**Written:** A pharaoh had a charge against a queen heard in secret. No vizier was told. One man listened alone, with one other judge, and wrote it down. He never says what she had done.
+_Written in full._ **Written:** A pharaoh had a charge against a queen heard in secret. No vizier was told. One man listened alone, with one other judge, and wrote it down. He never says what she had done.
 
 **In the game:** Something is being said about a woman of your house, and it has to be heard quietly. You choose who listens. What they write, and what they leave out, depends on who they are.
 
@@ -430,7 +430,7 @@ _Written in full._ **Written:** A man said that a dead official had left him his
 
 ### 105. No one may ask for mercy
 
-**Written:** A man sheltered enemies in the temple of Min. The pharaoh took away his post and his food, from son to son for ever, and said that anybody who asked for mercy for him would suffer too.
+_Written in full._ **Written:** A man sheltered enemies in the temple of Min. The pharaoh took away his post and his food, from son to son for ever, and said that anybody who asked for mercy for him would suffer too.
 
 **In the game:** You have a traitor’s name in front of you, and the vizier has written the usual words, which punish the children as well. One person asks for mercy, knowing what it says at the bottom.
 
@@ -470,7 +470,7 @@ _Written in full._ **Written:** A robbed peasant complained so beautifully that 
 
 ### 109. Not on a man
 
-**Written:** A pharaoh told a magician to join a prisoner’s cut-off head back on. The old man said that it wasn’t allowed to do that to people, and did it with a goose.
+_Written in full._ **Written:** A pharaoh told a magician to join a prisoner’s cut-off head back on. The old man said that it wasn’t allowed to do that to people, and did it with a goose.
 
 **In the game:** A wonder-worker has the whole court laughing. Then somebody suggests a prisoner. The old man looks at you, and he’ll refuse you to your face if he has to.
 
@@ -480,7 +480,7 @@ _Written in full._ **Written:** A robbed peasant complained so beautifully that 
 
 ### 110. The hippos are too loud
 
-**Written:** A ruler in the north sent a messenger to Thebes to say that the hippos there kept him awake, day and night. They were hundreds of kilometres away. Thebes didn’t know what to answer.
+_Written in full._ **Written:** A ruler in the north sent a messenger to Thebes to say that the hippos there kept him awake, day and night. They were hundreds of kilometres away. Thebes didn’t know what to answer.
 
 **In the game:** A messenger brings a complaint so silly that everybody laughs, except for the general. It’s a joke, an insult or an excuse for war, and he has to take back an answer.
 
@@ -500,7 +500,7 @@ _Written in full._ **Written:** In a tale, a wife tried to win her husband’s y
 
 ### 112. The god who was lent
 
-**Written:** A stela tells how a pharaoh lent a healing god to a foreign ruler, whose daughter was cured. The ruler then kept the god for three years and nine months, until a dream frightened him into sending it home.
+_Written in full._ **Written:** A stela tells how a pharaoh lent a healing god to a foreign ruler, whose daughter was cured. The ruler then kept the god for three years and nine months, until a dream frightened him into sending it home.
 
 **In the game:** A neighbour borrowed a statue to heal a sick child, and the child is well, and there’s been no word of the statue. The priests want soldiers. The neighbour’s letters are very friendly and never mention it.
 
@@ -510,7 +510,7 @@ _Written in full._ **Written:** In a tale, a wife tried to win her husband’s y
 
 ### 113. Send me a son
 
-**Written:** A pharaoh’s widow wrote to the Hittites that she had no son and wouldn’t marry one of her servants, and asked them to send a prince. They thought that it was a trick. When one came at last, he died on the way.
+_Written in full._ **Written:** A pharaoh’s widow wrote to the Hittites that she had no son and wouldn’t marry one of her servants, and asked them to send a prince. They thought that it was a trick. When one came at last, he died on the way.
 
 **In the game:** A widow who rules next door has written the same thing to you. Your sons are listening. Your spies say that it’s honest, or that it’s a trap, or that half of her court will never let him arrive.
 
@@ -540,7 +540,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 116. The gods who let him off
 
-**Written:** Before he was pharaoh, Amasis used to steal. The people he robbed took him to the gods, and some gods said that he was guilty and some let him off. When he came to the throne, he stopped paying for the temples of the gods who’d let him off.
+_Written in full._ **Written:** Before he was pharaoh, Amasis used to steal. The people he robbed took him to the gods, and some gods said that he was guilty and some let him off. When he came to the throne, he stopped paying for the temples of the gods who’d let him off.
 
 **In the game:** A man you’ve just raised to high office used to be a thief. He tells you so himself, and tells you which god’s oracle got it wrong. That god’s priests have come to congratulate him.
 

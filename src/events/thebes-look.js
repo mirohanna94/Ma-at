@@ -1,4 +1,5 @@
 // How Thebes looks now, as plain values for the picture of it (src/cities/view.js). Nothing here changes the game.
+import { companiesAt } from "../army/companies.js";
 import { booksAreIn } from "../rules/books.js";
 import { hasWholeStatue } from "../rules/statue-damage.js";
 import { state } from "../rules/state.js";
@@ -25,6 +26,13 @@ const HOURS = [16.2, 10, 17.3, 8.6]; // one for each week that has been used
 const DARK = 20.6;
 export const bins = () => clamp(Math.ceil(state.grain / 14), 0, 6);
 
+const MOST_TENTS = 8;
+// The soldiers' camp, bigger when there are more of them.
+const tents = () => {
+  const companies = companiesAt(THEBES).length;
+  return companies ? Math.min(MOST_TENTS, 3 + companies) : 0;
+};
+
 function quarterLook(guild) {
   return guild
     ? {
@@ -47,6 +55,7 @@ export function thebesLook() {
     season: state.season,
     hour: today.dark ? DARK : HOURS[(today.weeks || 0) % HOURS.length],
     bins: bins(),
+    tents: tents(),
     books: booksAreIn(THEBES), // whether there is a House of Life
     quarters: { south: quarterLook(south), north: quarterLook(north) },
     street:

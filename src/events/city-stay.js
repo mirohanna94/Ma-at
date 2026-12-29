@@ -1,4 +1,6 @@
 // A stay in a city. A month is about three weeks there: one place each week, a child along, and sometimes a plot.
+import { campInTheCity, canVisitCamp } from "../army/camp.js";
+import { CAMP } from "../army/camp-text.js";
 import { accuse, clueAt, mattersPassMonth, plotIn, suspects } from "../matters/matters.js";
 import { addBond, addTrust, moodLevel } from "../rules/cities.js";
 import { writeInBook } from "../rules/family.js";
@@ -52,6 +54,11 @@ export function stayInCity(cityIndex, greeting, scenes) {
     lessons: () => visitLessons(cityIndex, child),
     streets: inTheStreets,
     life: () => visitHouseOfLife(cityIndex, child),
+    camp: () =>
+      campInTheCity(cityIndex, {
+        weeksLeft: WEEKS - been.length + 1,
+        takeAll: () => (been = Object.keys(placeNames())),
+      }),
   };
   // A city that is drawn at its true size has more to it, and you choose from the city itself.
   const drawn = cityIndex === THEBES ? visitThebes(everywhere) : null;
@@ -59,6 +66,7 @@ export function stayInCity(cityIndex, greeting, scenes) {
   const placeNames = () => ({
     ...PLACE_NAMES,
     ...(housePlace(cityIndex) ? { life: housePlace(cityIndex) } : {}),
+    ...(canVisitCamp(cityIndex) ? { camp: CAMP.place } : {}),
     ...(drawn ? drawn.names : {}),
   });
 
