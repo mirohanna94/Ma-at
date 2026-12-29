@@ -25,7 +25,7 @@ export function animateChannels(seconds) {
     channel.wat.visible = channel.lv > 0.03 && showBeds;
     channel.wat.material.opacity = 0.94 * clamp(channel.lv * 2.2, 0, 1);
     channel.wat.material.color
-      .set("#4c949c")
+      .set("#357478")
       .lerp(tint.set("#7f8f4a"), clamp(1.1 - channel.lv * 1.6, 0, 0.8));
     channel.dead.material.opacity = clamp(1 - channel.lv * 1.5, 0, 0.96);
     channel.dead.visible = channel.dead.material.opacity > 0.02;
@@ -86,7 +86,7 @@ export function buildChannels() {
       middleAt,
     );
     const water = waterMaterial();
-    water.color.set("#4c949c");
+    water.color.set("#357478");
     const dead = channelStrip(() => 0.32, 0.112, water, spot.x - 3.25, spot.x + 3.25, middleAt);
     dead.renderOrder = 1;
     channels[cityIndex] = {
