@@ -33,9 +33,22 @@ shows what was decided:
 | --- | --- | --- |
 | Granary, where the full bins are the count | Granary scribe | a bin empties, and donkeys leave or people come for grain |
 | Temple of Amun | A priest | poles and painters on the tower, or people bringing gifts |
+| Where people live | A baker, the women at the well, a girl who draws, two men with a donkey | see below |
 | The two guild quarters | The master of each guild | see below |
 | Harbour | Harbour master | a boat leaves for Byblos |
 | The mayor, waiting with families whose street may go | The mayor | the families cheer, or go |
+
+### Where people live
+
+Asked for: visit the homes and not only the guilds, taste the bread, talk to locals, stop a fight, inspire a child.
+
+- Tasting the bread leads to a sack that gets lighter every month. You can have the measures checked, or bring a full sack.
+- In the quarrel you ask both men and a neighbour, look at the donkey, and then judge. Who is right is drawn by chance each time
+  the page opens, and a wrong judgement is held against you.
+- The girl can be sent to a guild that stands in your Thebes, given your pen, or told to stop drawing.
+- The women at the well talk about what you decided about the grain, the sixty families and the guilds.
+- "Let ten years go by" shows what became of it, after the earlier wish that a visit pays off years later.
+- Real: grit from the grindstones was in the bread and wore teeth down. The people and what they say are made up.
 
 ### Guild quarters
 
@@ -86,7 +99,8 @@ The hour can be changed everywhere, and the city can be made fuller or emptier.
 
 - `page/`: the page. `main.js` holds the list of places, the camera, the light and the buttons. `temple.js`, `city.js`,
   `desert.js` and `land.js` build the places, `life.js` the people, animals, smoke and lamps, and `lib.js` the shared tools. `flyover.js` is the season flight, and `thebes.js` the places and people to tap.
-  `quarters.js` builds the guild quarters, and `guild-words.js` holds what their masters say.
+  `quarters.js` builds the guild quarters, and `guild-words.js` holds what their masters say. `homes.js` is the square between
+  the houses, with its people and their words.
 - `page/three.js` is not kept here. Run `npm ci`, then
   `cp ../../node_modules/three/build/three.module.min.js page/three.js` from this folder.
 - `page/statues.json` comes from the game's own statues: `node export-statues.mjs`.
@@ -95,4 +109,4 @@ The hour can be changed everywhere, and the city can be made fuller or emptier.
   `node shoot.cjs <folder> 1000x600 temple:new:10 hall:sand`. It also takes `film:<season>:<seconds>`
   and `visit:<place>:<answer number>`. `taps.cjs` taps every place in Thebes and gives every answer:
   `node taps.cjs 0` to `2` do the places, and `3` to `5` the quarters. `guild:<trade>:<young, thriving, thriving+ or fading>`
-  takes a picture of a quarter.
+  takes a picture of a quarter. `node wander.cjs 45 1` gives thousands of answers at random and reports errors.

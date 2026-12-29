@@ -35,8 +35,9 @@ function lie(x, z) {
   return y;
 }
 // Where the town can be. 0 is outside, and more is nearer the middle.
-// The ground kept for the two guild quarters (quarters.js)
-export const guildLand = (x, z) => x > -240 && x < -60 && ((z > 120 && z < 308) || (z > -212 && z < -24));
+// The ground kept for the square between the houses (homes.js) and for the two guild quarters (quarters.js)
+export const HOMES = { x: -300, z: 92 };
+export const guildLand = (x, z) => (Math.abs(x - HOMES.x) < 32 && Math.abs(z - HOMES.z) < 27) || (x > -240 && x < -60 && ((z > 120 && z < 308) || (z > -212 && z < -24)));
 export function townAt(x, z) {
   if (guildLand(x, z)) return 0;
   if (x > -122 && x < -50 && z > 22 && z < 190) return 0; if (x > -58 && x < 384 && z > -236 && z < 306) return 0; if (Math.abs(z) < 24 && x < 0) return 0; if (Math.abs(x - 86) < 17 && z > 260) return 0; if (Math.abs(x + 268) < 36 && Math.abs(z) < 42) return 0; if (x > -238 && x < -118 && z > 22 && z < 118) return 0;
