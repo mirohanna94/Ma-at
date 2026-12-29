@@ -1,6 +1,6 @@
 # Sixty more events from ancient writings
 
-**Status:** proposed. None of the 60 has been reviewed yet. 31 are written in full, in `src/text/from-writings.js`, `src/text/trials-from-writings.js` and `src/text/city-stories-from-writings.js`.
+**Status:** all 60 are written in full and in the game, in the `from-writings` files of `src/text/`. One, “The hippos are too loud”, waits until the hippo pool at Thebes is on the map. Many will be rewritten later, and this list of sources is kept for that.
 
 These are numbers 64 to 123, and none repeats the first 63 or a scene that’s already in the game: 16 for sailing, 20 for time in cities, and 24 for court and its trials. Each one begins from something really written in or about ancient Egypt. **Written** says what the document tells. **In the game** and **Months later** are made up. For 46 of them we checked the passage in a translation. For the other 14 we only had a description of the document, and the source line says so. The same data is in `events.json`.
 
@@ -22,7 +22,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 65. A thief of your own
 
-**Written:** Wenamun was robbed by one of his own crew. The local ruler wouldn’t pay: if the thief had come from his land he would have, but this one belonged to Wenamun’s ship.
+_Written in full._ **Written:** Wenamun was robbed by one of his own crew. The local ruler wouldn’t pay: if the thief had come from his land he would have, but this one belonged to Wenamun’s ship.
 
 **In the game:** You’ve tied up at a town, and a merchant says that one of your rowers has robbed him. The rower is good and well liked. He did it, or another rower did, or the merchant is trying his luck.
 
@@ -32,7 +32,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 66. The man who’s afraid to land
 
-**Written:** A sailor tells an official the story of his shipwreck, because the official’s voyage has gone badly and he has to face the pharaoh. He tells him to wash, to keep his wits about him, and to answer without stammering.
+_Written in full._ **Written:** A sailor tells an official the story of his shipwreck, because the official’s voyage has gone badly and he has to face the pharaoh. He tells him to wash, to keep his wits about him, and to answer without stammering.
 
 **In the game:** A small boat has been keeping behind yours all morning. In it is an official who has failed at something and can’t bring himself to come aboard. You can hear his rower telling him a story to cheer him up.
 
@@ -42,7 +42,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 67. The boats full of women
 
-**Written:** Whole boatloads sailed to the feast at Bubastis with rattles and flutes. At every town on the way they pulled in, shouted jokes at the women on the bank, danced, and pulled up their clothes.
+_Written in full._ **Written:** Whole boatloads sailed to the feast at Bubastis with rattles and flutes. At every town on the way they pulled in, shouted jokes at the women on the bank, danced, and pulled up their clothes.
 
 **In the game:** They’ve seen the royal barge and they’re not going to stop for it. Your wife laughs, or your priest hides his face, or your daughter asks what the joke was. You can shout something back.
 
@@ -52,7 +52,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 68. Mud on the line
 
-**Written:** A day’s sail out from the coast, a weight dropped on a line already comes up with mud on it, although the land can’t be seen.
+_Written in full._ **Written:** A day’s sail out from the coast, a weight dropped on a line already comes up with mud on it, although the land can’t be seen.
 
 **In the game:** The old pilot lets your child drop the line, and shows how he knows where he is by the smell and colour of the mud. He can’t see any longer, and only the child has noticed.
 
@@ -62,7 +62,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 69. A spear in the river
 
-**Written:** A pharaoh lost his temper with a flood that was too high and threw his spear into it. The story says that he went blind for ten years.
+_Written in full._ **Written:** A pharaoh lost his temper with a flood that was too high and threw his spear into it. The story says that he went blind for ten years.
 
 **In the game:** In a bad flood your child, or your general, throws something at the river in a rage, and the rowers stop dead. They want it put right before they’ll go on. The pilot says how, the priest says something else.
 
@@ -72,7 +72,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 70. The poor town’s turn
 
-**Written:** When a princess sailed to Thebes, the voyage took sixteen days, and the nobles of each district on the way had to feed her whole fleet in turn.
+_Written in full._ **Written:** When a princess sailed to Thebes, the voyage took sixteen days, and the nobles of each district on the way had to feed her whole fleet in turn.
 
 **In the game:** Tonight it’s the turn of a town that has nothing. They’ve set a wonderful table. The bread came from the seed grain, or they’ve borrowed it all from the next town, or it’s the leader’s pride and not hunger at all.
 
@@ -82,7 +82,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 71. The fishermen’s rocks
 
-**Written:** A pharaoh found the canal at the cataract blocked with stones. He had it cleared, named it after himself, and ordered the fishermen of Elephantine to clear it every year.
+_Written in full._ **Written:** A pharaoh found the canal at the cataract blocked with stones. He had it cleared, named it after himself, and ordered the fishermen of Elephantine to clear it every year.
 
 **In the game:** Your barge has to wait while thirty fishermen lift rocks out of the way. Their grandfathers were given this job by a pharaoh they can’t name. They’d like to know when it ends.
 
@@ -92,7 +92,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 72. Nobody can turn round
 
-**Written:** Hatshepsut’s two obelisks came down the river on one huge barge, pulled by three rows of oared boats.
+_Written in full._ **Written:** Hatshepsut’s two obelisks came down the river on one huge barge, pulled by three rows of oared boats.
 
 **In the game:** A stone barge is coming down the narrow channel towards you. It can’t stop. Your captain says that nobody makes a pharaoh give way, and the towing crews are shouting something that you can’t quite hear.
 
@@ -102,7 +102,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 73. The monkey on the mast
 
-**Written:** Hatshepsut’s ships came home from Punt with incense trees, gold, dogs, apes and monkeys on board.
+_Written in full._ **Written:** Hatshepsut’s ships came home from Punt with incense trees, gold, dogs, apes and monkeys on board.
 
 **In the game:** A trading ship passes with a monkey loose in the rigging, and it jumps across to yours. It has something shiny in its hand. The trader says that it’s his monkey and that the shiny thing isn’t his.
 
@@ -112,7 +112,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 74. The ferryman’s fare
 
-**Written:** A book of advice says that a ferryman shouldn’t stop a traveller who has nothing. He should take the fare from those who can pay.
+_Written in full._ **Written:** A book of advice says that a ferryman shouldn’t stop a traveller who has nothing. He should take the fare from those who can pay.
 
 **In the game:** You cross in a ferry dressed as nobody. The ferryman turns an old woman away, or he lets her on and glares at you to pay for both. He doesn’t know who you are until you do something about it.
 
@@ -122,7 +122,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 75. The boy at the third oar
 
-**Written:** A father at Thebes wrote to a son who had gone off to join a ship and wouldn’t listen to anything that he was told.
+_Written in full._ **Written:** A father at Thebes wrote to a son who had gone off to join a ship and wouldn’t listen to anything that he was told.
 
 **In the game:** One of your rowers was meant to be a scribe, and his father has written to every harbour. The boy asks you not to say that you’ve seen him. He left because of a debt, a girl, or his father.
 
@@ -132,7 +132,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 76. A boat with no rudder
 
-**Written:** Sinuhe ran away when he overheard that the pharaoh was dead. He hid in the bushes, and crossed the river at dusk in a boat without a rudder, carried by the wind.
+_Written in full._ **Written:** Sinuhe ran away when he overheard that the pharaoh was dead. He hid in the bushes, and crossed the river at dusk in a boat without a rudder, carried by the wind.
 
 **In the game:** A man is drifting across your bow with no rudder and no oar, and he says that he’s fishing. He’s running from something that he heard. He may have understood it wrongly.
 
@@ -142,7 +142,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 77. Not today
 
-**Written:** The Egyptians kept calendars that marked each day as good or bad, and on a bad day it was forbidden to set out on a journey.
+_Written in full._ **Written:** The Egyptians kept calendars that marked each day as good or bad, and on a bad day it was forbidden to set out on a journey.
 
 **In the game:** The pilot won’t untie the rope, because today is a day when nobody travels. You’re expected at a city by tonight. He believes it, or he has seen a crack in the hull and doesn’t want to say so in front of your family.
 
@@ -152,7 +152,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 78. Words for a crocodile
 
-**Written:** On tomb walls, herdsmen point at the water while their cattle cross, and say words that make the crocodile blind.
+_Written in full._ **Written:** On tomb walls, herdsmen point at the water while their cattle cross, and say words that make the crocodile blind.
 
 **In the game:** Cattle are swimming across in front of you, and an old man is standing in the bow of a reed boat with his finger out, speaking. He asks for the barge to be quiet until they’re over. One calf is behind the rest.
 
@@ -162,7 +162,7 @@ _Written in full._ **Written:** A pharaoh went out in a boat rowed by twenty you
 
 ### 79. The long boat with one passenger
 
-**Written:** Sabni went into Nubia to fetch the body of his father, who had died there on a journey. He made him a coffin and wouldn’t trade it or anything else for goods on the way home.
+_Written in full._ **Written:** Sabni went into Nubia to fetch the body of his father, who had died there on a journey. He made him a coffin and wouldn’t trade it or anything else for goods on the way home.
 
 **In the game:** A man is taking a coffin home, slowly, against the wind, and he won’t take a tow, because he promised to do it himself. His father worked for yours. He may ask what his father died for.
 
@@ -390,7 +390,7 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 101. One judge for the queen
 
-**Written:** A pharaoh had a charge against a queen heard in secret. No vizier was told. One man listened alone, with one other judge, and wrote it down. He never says what she had done.
+_Written in full._ **Written:** A pharaoh had a charge against a queen heard in secret. No vizier was told. One man listened alone, with one other judge, and wrote it down. He never says what she had done.
 
 **In the game:** Something is being said about a woman of your house, and it has to be heard quietly. You choose who listens. What they write, and what they leave out, depends on who they are.
 
@@ -400,7 +400,7 @@ _Written in full._ **Written:** When people were tried for plotting against Rame
 
 ### 102. The office that was sold
 
-**Written:** A governor owed a relative sixty deben of gold and couldn’t pay. So he handed over his office, for ever, by contract, and the contract was carved at Karnak.
+_Written in full._ **Written:** A governor owed a relative sixty deben of gold and couldn’t pay. So he handed over his office, for ever, by contract, and the contract was carved at Karnak.
 
 **In the game:** A city’s leader has sold his post to his cousin to pay a debt. The cousin has the contract and is rather good at it. The debt was for a wedding, for gambling, or for feeding the city in a bad year.
 
@@ -430,7 +430,7 @@ _Written in full._ **Written:** A man said that a dead official had left him his
 
 ### 105. No one may ask for mercy
 
-**Written:** A man sheltered enemies in the temple of Min. The pharaoh took away his post and his food, from son to son for ever, and said that anybody who asked for mercy for him would suffer too.
+_Written in full._ **Written:** A man sheltered enemies in the temple of Min. The pharaoh took away his post and his food, from son to son for ever, and said that anybody who asked for mercy for him would suffer too.
 
 **In the game:** You have a traitor’s name in front of you, and the vizier has written the usual words, which punish the children as well. One person asks for mercy, knowing what it says at the bottom.
 
@@ -440,7 +440,7 @@ _Written in full._ **Written:** A man said that a dead official had left him his
 
 ### 106. Too fair by half
 
-**Written:** A new vizier was told about Khety, who was so afraid of seeming to favour his family that he ruled against them even when they were right. That, he was told, is more than justice.
+_Written in full._ **Written:** A new vizier was told about Khety, who was so afraid of seeming to favour his family that he ruled against them even when they were right. That, he was told, is more than justice.
 
 **In the game:** Your judge has ruled against his own brother, and everybody admires him for it. The brother was right. The judge knows it, and he’d rather lose a brother than hear people talk.
 
@@ -450,7 +450,7 @@ _Written in full._ **Written:** A man said that a dead official had left him his
 
 ### 107. The soldiers took the hides
 
-**Written:** Horemheb’s edict lists what soldiers and officials had been taking from the poor, hides among them. A soldier who did it was to have a hundred blows and give the hides back.
+_Written in full._ **Written:** Horemheb’s edict lists what soldiers and officials had been taking from the poor, hides among them. A soldier who did it was to have a hundred blows and give the hides back.
 
 **In the game:** A herdsman with no cattle left has brought you a list of the hides that soldiers took, and the marks that were on them. Your general is wearing sandals made of one. He bought them, or he was given them, or he was there.
 
@@ -460,7 +460,7 @@ _Written in full._ **Written:** A man said that a dead official had left him his
 
 ### 108. The man who spoke too well
 
-**Written:** A robbed peasant complained so beautifully that the pharaoh told the judge to keep silent, so that he’d go on talking and it could all be written down. The man was fed in secret, and thought that nobody was listening.
+_Written in full._ **Written:** A robbed peasant complained so beautifully that the pharaoh told the judge to keep silent, so that he’d go on talking and it could all be written down. The man was fed in secret, and thought that nobody was listening.
 
 **In the game:** Your vizier has kept a robbed man waiting for nine days because he likes to hear him talk. The man thinks that he’s losing. You’re handed the scroll, and it’s wonderful.
 
@@ -470,7 +470,7 @@ _Written in full._ **Written:** A man said that a dead official had left him his
 
 ### 109. Not on a man
 
-**Written:** A pharaoh told a magician to join a prisoner’s cut-off head back on. The old man said that it wasn’t allowed to do that to people, and did it with a goose.
+_Written in full._ **Written:** A pharaoh told a magician to join a prisoner’s cut-off head back on. The old man said that it wasn’t allowed to do that to people, and did it with a goose.
 
 **In the game:** A wonder-worker has the whole court laughing. Then somebody suggests a prisoner. The old man looks at you, and he’ll refuse you to your face if he has to.
 
@@ -480,11 +480,11 @@ _Written in full._ **Written:** A man said that a dead official had left him his
 
 ### 110. The hippos are too loud
 
-**Written:** A ruler in the north sent a messenger to Thebes to say that the hippos there kept him awake, day and night. They were hundreds of kilometres away. Thebes didn’t know what to answer.
+_Written in full._ **Written:** A ruler in the north sent a messenger to Thebes to ask for its hippo pool to be cleared, because the noise kept him awake, day and night. He was hundreds of kilometres away. Thebes didn’t know what to answer.
 
-**In the game:** A messenger brings a complaint so silly that everybody laughs, except for the general. It’s a joke, an insult or an excuse for war, and he has to take back an answer.
+**In the game:** The leader of the next city says that the hippos at Thebes are too loud, and wants Thebes to do something about them. He may be grieving, or ashamed that a hippo eats his city’s barley, or after the land under the pool. You can humour him, move him, send him home, or have the hippos driven out, and people die of that. It waits until the pool is on the map.
 
-**Months later:** The answer to your answer arrives, and it’s about frogs.
+**Months later:** The fisherwoman from the pool comes to say what it cost, or why he really asked.
 
 **Source:** [Apophis and Seqenenre](https://archive.org/details/in.ernet.dli.2015.532519), about 1200 BC. Story. Passage: Erman, p. 165 and following. Adolf Erman, English by A. M. Blackman, 1927. Checked in a translation.
 
@@ -500,7 +500,7 @@ _Written in full._ **Written:** In a tale, a wife tried to win her husband’s y
 
 ### 112. The god who was lent
 
-**Written:** A stela tells how a pharaoh lent a healing god to a foreign ruler, whose daughter was cured. The ruler then kept the god for three years and nine months, until a dream frightened him into sending it home.
+_Written in full._ **Written:** A stela tells how a pharaoh lent a healing god to a foreign ruler, whose daughter was cured. The ruler then kept the god for three years and nine months, until a dream frightened him into sending it home.
 
 **In the game:** A neighbour borrowed a statue to heal a sick child, and the child is well, and there’s been no word of the statue. The priests want soldiers. The neighbour’s letters are very friendly and never mention it.
 
@@ -510,7 +510,7 @@ _Written in full._ **Written:** In a tale, a wife tried to win her husband’s y
 
 ### 113. Send me a son
 
-**Written:** A pharaoh’s widow wrote to the Hittites that she had no son and wouldn’t marry one of her servants, and asked them to send a prince. They thought that it was a trick. When one came at last, he died on the way.
+_Written in full._ **Written:** A pharaoh’s widow wrote to the Hittites that she had no son and wouldn’t marry one of her servants, and asked them to send a prince. They thought that it was a trick. When one came at last, he died on the way.
 
 **In the game:** A widow who rules next door has written the same thing to you. Your sons are listening. Your spies say that it’s honest, or that it’s a trap, or that half of her court will never let him arrive.
 
@@ -540,7 +540,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 116. The gods who let him off
 
-**Written:** Before he was pharaoh, Amasis used to steal. The people he robbed took him to the gods, and some gods said that he was guilty and some let him off. When he came to the throne, he stopped paying for the temples of the gods who’d let him off.
+_Written in full._ **Written:** Before he was pharaoh, Amasis used to steal. The people he robbed took him to the gods, and some gods said that he was guilty and some let him off. When he came to the throne, he stopped paying for the temples of the gods who’d let him off.
 
 **In the game:** A man you’ve just raised to high office used to be a thief. He tells you so himself, and tells you which god’s oracle got it wrong. That god’s priests have come to congratulate him.
 
@@ -550,7 +550,7 @@ _Written in full._ **Written:** In a time when money was short, a man could borr
 
 ### 117. What the river took
 
-**Written:** When the river carried off part of a man’s land, he could go to the pharaoh, who sent people to measure how much was gone, and he paid less from then on.
+_Written in full._ **Written:** When the river carried off part of a man’s land, he could go to the pharaoh, who sent people to measure how much was gone, and he paid less from then on.
 
 **In the game:** The river has taken a strip from one man and left it, wet and rich, against his neighbour’s side. One wants his tax lowered. The other doesn’t want to say how much land he has now.
 
@@ -600,7 +600,7 @@ _Written in full._ **Written:** Ankhsheshonq’s old friend told him of a plot. 
 
 ### 122. Whose dead man is he?
 
-**Written:** An embalmer went to court because another had taken a body from a family that was his by an old contract. When the contract was brought and read, the other man gave way.
+_Written in full._ **Written:** An embalmer went to court because another had taken a body from a family that was his by an old contract. When the contract was brought and read, the other man gave way.
 
 **In the game:** Two embalmers have a dead man between them. Both have been paid. The widow only wants somebody to begin, because it’s been hot.
 
@@ -610,7 +610,7 @@ _Written in full._ **Written:** Ankhsheshonq’s old friend told him of a plot. 
 
 ### 123. He didn’t hear what you said
 
-**Written:** The vizier Weshptah fell ill while the pharaoh was admiring his new building. The pharaoh spoke, and he didn’t answer. Doctors were called and a case of writings was brought, and they said that he couldn’t be saved. The pharaoh prayed, and paid for his burial.
+_Written in full._ **Written:** The vizier Weshptah fell ill while the pharaoh was admiring his new building. The pharaoh spoke, and he didn’t answer. Doctors were called and a case of writings was brought, and they said that he couldn’t be saved. The pharaoh prayed, and paid for his burial.
 
 **In the game:** One of your officials stops in the middle of a sentence. In the time that’s left you can send for the doctor, ask him the thing that only he knows, or hold his hand.
 
