@@ -41,14 +41,19 @@ export function turnVector(out, at, turns, i, x, y, z) {
   out[at + 2] = z + 2 * (a * v - b * u);
 }
 
-// Goes a share of the way from the turn at `i` in `turns` to the one at `j` in `others`.
-export function blendTurn(turns, i, others, j, share) {
-  const same =
+// 1 or -1 if two turns are the same, and 0 if they are half a turn apart.
+export function dotTurn(turns, i, others, j) {
+  return (
     turns[i] * others[j] +
     turns[i + 1] * others[j + 1] +
     turns[i + 2] * others[j + 2] +
-    turns[i + 3] * others[j + 3];
-  const other = same < 0 ? -share : share;
+    turns[i + 3] * others[j + 3]
+  );
+}
+
+// Goes a share of the way from the turn at `i` in `turns` to the one at `j` in `others`.
+export function blendTurn(turns, i, others, j, share) {
+  const other = dotTurn(turns, i, others, j) < 0 ? -share : share;
   const x = turns[i] * (1 - share) + others[j] * other;
   const y = turns[i + 1] * (1 - share) + others[j + 1] * other;
   const z = turns[i + 2] * (1 - share) + others[j + 2] * other;

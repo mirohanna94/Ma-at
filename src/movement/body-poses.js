@@ -5,6 +5,7 @@ import { bodies, BONE_COUNT } from "../art/people-bodies.js";
 import { clamp, lerp } from "../lib/maths.js";
 import {
   blendTurn,
+  dotTurn,
   BONE_ABOVE,
   BONES,
   leanAndTwist,
@@ -115,6 +116,7 @@ function placeBone(bone, joints) {
   }
 }
 
+const STEADY = 0.6;
 const bent = { x: 0, y: 0, z: 0, endX: 0, endY: 0, endZ: 0 };
 
 // Bends an arm or a leg so that its end gets to a place, with the elbow or knee on the side of the hint.
@@ -135,7 +137,16 @@ function bendLimb(first, second, limb, toX, toY, toZ, hintX, hintY, hintZ) {
   let sideX = hintX - shared * x;
   let sideY = hintY - shared * y;
   let sideZ = hintZ - shared * z;
-  const wide = Math.hypot(sideX, sideY, sideZ) || 1;
+  let wide = Math.hypot(sideX, sideY, sideZ) || 1;
+  if (wide < STEADY) {
+    // The limb points almost along the hint, where a small move would swing the joint right round. Lean on the
+    // side instead.
+    const aside = (hintX < 0 ? -1 : 1) * (1 - smooth(wide / STEADY)) * STEADY;
+    sideX += aside * (1 - x * x);
+    sideY -= aside * x * y;
+    sideZ -= aside * x * z;
+    wide = Math.hypot(sideX, sideY, sideZ) || 1;
+  }
   sideX /= wide;
   sideY /= wide;
   sideZ /= wide;
@@ -208,10 +219,14 @@ const NOT_GRIPPED = [
 const ACROSS = { x: 1, y: 0, z: 0 };
 const RELAXED = 0.35; // how far a hand that hangs is open
 let gripShare = 0; // from 0, too far away to hold on, to 1
+let gripThumb = 1; // on which side the thumb is, as in poses.js
 
-function gripOf(pose, hand) {
+// The way the thing lies that the hand holds, or null.
+function gripOf(pose, hand, side) {
+  let nearest = 0.07;
+  let found = null;
   for (let i = 0; i < pose.held; i++) {
-    const { name, at, direction } = pose.things[i];
+    const { name, at, direction, thumb } = pose.things[i];
     if (NOT_GRIPPED.includes(name)) {
       continue;
     }
@@ -222,12 +237,14 @@ function gripOf(pose, hand) {
     const z = hand.z - at.z;
     const along = (x * way.x + y * way.y + z * way.z) / size;
     const beside = Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along));
-    if (Math.abs(along) < 0.2 && beside < 0.07) {
+    if (Math.abs(along) < 0.2 && beside < nearest) {
+      nearest = beside;
+      found = way;
+      gripThumb = way === ACROSS ? (side ? -1 : 1) : thumb;
       gripShare = 1 - smooth((beside - 0.02) / 0.05);
-      return way;
     }
   }
-  return null;
+  return found;
 }
 
 function poseArm(pose, side, body, fromRecording) {
@@ -252,27 +269,44 @@ function poseArm(pose, side, body, fromRecording) {
     multiply(turns, shoulder * 4, lean, 0, small, 0);
     placeBone(arm, body.joints);
 
-    const grip = gripOf(pose, target);
+    const grip = gripOf(pose, target, side);
     const closed = pose.fists ? 1 : grip ? gripShare : 0;
     open[side] *= 1 - closed * (1 - fromRecording);
     let wristX = toX;
     let wristY = toY;
     let wristZ = toZ;
-    for (let round = 0; round < 3; round++) {
-      bendLimb(arm, forearm, limb, wristX, wristY, wristZ, outwards * 0.75, -0.7, -0.5);
-      turns.copyWithin(hand * 4, forearm * 4, forearm * 4 + 4);
-      if (grip) {
-        turnVector(v, 0, turns, forearm * 4, ...limb.axis);
-        const same = v[0] * grip.x + v[1] * grip.y + v[2] * grip.z < 0 ? -1 : 1;
-        turnTowards(small, v[0], v[1], v[2], grip.x * same, grip.y * same, grip.z * same);
-        multiply(gripped, 0, small, 0, turns, forearm * 4);
-        blendTurn(turns, hand * 4, gripped, 0, gripShare);
-      }
+    // Elbows point down and back, and out to the side once the hand is above the shoulder.
+    const high = smooth((toY - places[arm * 3 + 1] + 0.15) / 0.45);
+    const own = pose.elbows[side];
+    const usual = own.x || own.y || own.z ? 0 : 1;
+    const hintX = usual ? outwards * lerp(0.75, 1.1, high) : own.x;
+    const hintY = usual ? lerp(-0.7, -0.35, high) : own.y;
+    const hintZ = usual ? lerp(-0.5, 0.05, high) : own.z;
+    const reach = () => bendLimb(arm, forearm, limb, wristX, wristY, wristZ, hintX, hintY, hintZ);
+    // The wrist goes where the middle of the fist gets to the right place.
+    const moveWrist = () => {
       turnVector(v, 0, turns, hand * 4, ...limb.grip);
       wristX = toX - v[0];
       wristY = toY - v[1];
       wristZ = toZ - v[2];
+    };
+    for (let round = 0; round < 3; round++) {
+      reach();
+      turns.copyWithin(hand * 4, forearm * 4, forearm * 4 + 4);
+      moveWrist();
     }
+    if (grip) {
+      // The hand is turned once, and then the arm follows it. Going round again would make the elbow jump about.
+      turnVector(v, 0, turns, forearm * 4, ...limb.axis);
+      const way = gripThumb < 0 ? -1 : 1;
+      turnTowards(small, v[0], v[1], v[2], way * grip.x, way * grip.y, way * grip.z);
+      multiply(gripped, 0, small, 0, turns, forearm * 4);
+      // A wrist bends only so far, so the grip loosens before the hand would have to turn right round.
+      const same = Math.abs(dotTurn(gripped, 0, turns, forearm * 4));
+      blendTurn(turns, hand * 4, gripped, 0, gripShare * Math.abs(gripThumb) * smooth((same - 0.15) / 0.45));
+      moveWrist();
+    }
+    reach();
   }
   for (const bone of [arm, forearm, hand]) {
     if (fromRecording === 1) {

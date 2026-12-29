@@ -13,6 +13,7 @@ const pose = {
   nod: 0,
   seated: false,
   hands: [new Vector3(), new Vector3()],
+  elbows: [new Vector3(), new Vector3()], // which way each elbow points, or all zero for the usual way
   feet: [new Vector3(), new Vector3()],
   knees: [new Vector3(), new Vector3()],
   things: Array.from({ length: 3 }, () => ({
@@ -59,11 +60,13 @@ function unlike(time, seed) {
   return lerp(of(stroke - 1), of(stroke), smooth((time / 6.28 - stroke) / 0.5));
 }
 
-function hold(name, x, y, z, directionX = 0, directionY = 1, directionZ = 0) {
+// `thumb` is 1 if the thumb is on the side the thing points to, and -1 on the other side.
+function hold(name, x, y, z, directionX = 0, directionY = 1, directionZ = 0, thumb = 1) {
   const thing = pose.things[pose.held++];
   thing.name = name;
   thing.at.set(x, y, z);
   thing.direction.set(directionX, directionY, directionZ);
+  thing.thumb = thumb;
 }
 
 // A small tool in a bent arm, pointing forwards and up, so that it never dangles.
@@ -93,6 +96,7 @@ function stand() {
   pose.seated = false;
   pose.held = 0;
   pose.fists = false;
+  pose.elbows.forEach((elbow) => elbow.set(0, 0, 0));
   pose.walk.amount = 0;
   footA.set(-0.05, ANKLE, 0.02);
   footB.set(0.05, ANKLE, -0.02);
@@ -222,7 +226,7 @@ const jobs = {
     pose.twist = lerp(0.12, -0.04, down);
     pose.nod = 0.12;
     handA.set(-0.01, 0.27, 0.21);
-    hold("chisel", -0.01, 0.27, 0.21, 0, -0.75, 0.66);
+    hold("chisel", -0.01, 0.27, 0.21, 0, -0.75, 0.66, -1);
     handB.set(lerp(0.11, 0.03, down), lerp(0.45, 0.375, down), lerp(0.08, 0.13, down));
     hold("mallet", handB.x, handB.y, handB.z, -0.45, lerp(0.8, -0.05, down), lerp(0.3, 0.35, down));
     hold("workedStone", 0, 0, 0.33);
@@ -336,6 +340,8 @@ const jobs = {
     pose.hip.y = lerp(0.36, 0.27, down);
     pose.bend = lerp(0.05, 1, down) + thrown * 0.35 - back * 0.12;
     pose.twist = back * -0.45 + thrown * 0.4;
+    pose.elbows[1].set(1, 0.6, -0.4);
+    pose.elbows[0].set(-1, 0, -0.3);
     handA.set(-0.13, lerp(0.38, 0.45, back), 0.08 + back * 0.12);
     handB.set(
       0.12 + back * 0.05,
@@ -405,7 +411,8 @@ const jobs = {
     pose.fists = true;
     const share = (((time / 14) % 1) + 1) % 1;
     const thrown = smooth(share / 0.1) * (1 - smooth((share - 0.2) / 0.15));
-    const pull = Math.sin(time * 1.6) * 0.08 * (share > 0.35 ? 1 : 0);
+    const pulling = smooth((share - 0.35) / 0.05) * (1 - smooth((share - 0.95) / 0.05));
+    const pull = Math.sin(time * 1.6) * 0.08 * pulling;
     brace(0.07);
     pose.bend = lerp(0.35, 0.1, thrown);
     pose.twist = lerp(0.35, -0.3, thrown);
@@ -463,11 +470,13 @@ const jobs = {
   // Draws an arrow back to the ear and lets go.
   draw(time) {
     const share = (((time / 6.28) % 1) + 1) % 1;
-    const back = share < 0.7 ? smooth(share / 0.6) : 0;
+    const back = smooth(share / 0.6) * (1 - smooth((share - 0.7) / 0.25));
+    pose.fists = true;
     brace(0.1);
     pose.twist = -0.5;
     handA.set(-0.03, 0.55, 0.27);
-    handB.set(0.05, 0.56, lerp(0.22, 0.02, back));
+    handB.set(lerp(0.05, 0.065, back), lerp(0.56, 0.65, back), lerp(0.22, 0.06, back));
+    pose.elbows[1].set(1, 0.3, -0.3);
     hold("bow", handA.x, handA.y, handA.z, 0, 1, 0);
   },
   // Both arms held out, begging somebody to stop.
@@ -584,7 +593,12 @@ export function groundThing(current) {
 const onTheGround = ["workedStone", "grindstone"];
 const before = {
   places: Array.from({ length: 7 }, () => new Vector3()),
-  things: Array.from({ length: 3 }, () => ({ name: "", at: new Vector3(), direction: new Vector3() })),
+  things: Array.from({ length: 3 }, () => ({
+    name: "",
+    at: new Vector3(),
+    direction: new Vector3(),
+    thumb: 1,
+  })),
 };
 
 // Goes from the pose somebody has now to one of the watching poses. An amount of 1 is all the way there.
@@ -596,6 +610,7 @@ export function watchPose(current, job, time, amount, tool) {
     thing.name = index < current.held ? name : "";
     thing.at.copy(at);
     thing.direction.copy(direction);
+    thing.thumb = current.things[index].thumb;
   });
   before.bend = current.bend;
   before.twist = current.twist;
@@ -614,7 +629,7 @@ export function watchPose(current, job, time, amount, tool) {
   } else if (["hoe", "maul", "axe"].includes(tool)) {
     // Leaning on it, with the head on the ground.
     handA.set(-0.13, 0.4, 0.1);
-    hold(tool, -0.13, tool === "hoe" ? 0.28 : 0.27, 0.11, 0, -1, 0.05);
+    hold(tool, -0.13, tool === "hoe" ? 0.28 : 0.27, 0.11, 0, -1, 0.05, -1);
   } else if (tool) {
     holdInHand(tool, 0);
   }
@@ -626,6 +641,7 @@ export function watchPose(current, job, time, amount, tool) {
     if (same) {
       thing.at.lerpVectors(same.at, thing.at, amount);
       thing.direction.lerpVectors(same.direction, thing.direction, amount);
+      thing.thumb = lerp(same.thumb, thing.thumb, amount);
     }
   }
   pose.bend = lerp(before.bend, pose.bend, amount);

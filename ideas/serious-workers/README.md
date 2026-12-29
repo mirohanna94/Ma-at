@@ -62,3 +62,12 @@ The tools are simple shapes made in code.
 - `src/movement/recordings.js`, `body-poses.js` and `bones.js`: turn a pose and the recordings into bones
 - `src/movement/skeleton.js`: draws a person from a pose
 - `src/movement/people.js`: who stands where
+
+## Judging movement
+
+Still pictures hide jumps. In the first version a hand could turn right round between two pictures in the middle of a stroke,
+and an elbow could swing to the other side of the body. `tests/smooth-movement.test.js` now plays every job at 60 pictures a
+second and fails if a hand, elbow or any other joint jumps. Three things caused it: working out the grip again and again until
+the arm fidgeted, an elbow pointing exactly along the way the arm reached, and a hand going too close to its own shoulder.
+
+People also walk through walls in the cities. That waits until the cities themselves have stopped changing.
