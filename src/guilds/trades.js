@@ -1,4 +1,4 @@
-// The fourteen trades that a city can have a guild for: what a guild's people are best at, and what it needs. The amounts
+// The fifteen trades that a city can have a guild for: what a guild's people are best at, and what it needs. The amounts
 // are the game's own units (src/text/amounts.js). `best` is the work they were taught. A trade without any is done at home.
 // The words are in text.js, what each trade gives back is in benefits.js, and the plan is in ideas/guilds/README.md.
 //
@@ -25,8 +25,10 @@ export const TRADES = {
     yearly: { weapons: 0.5, grain: 2 },
     or: { weapons: { gold: 2 } },
   },
+  // They bring the timber in, and the boatmen make boats of it.
+  woodcutters: { best: ["wood"], start: { copper: 2, grain: 3 }, yearly: { copper: 0.5, grain: 3 } },
   boatmen: {
-    best: ["wood"],
+    best: [],
     start: { acacia: 3, papyrus: 2, linen: 0.5 },
     yearly: { acacia: 1, linen: 0.2, grain: 1 },
   },

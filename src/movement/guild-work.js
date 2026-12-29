@@ -1,4 +1,4 @@
-// The guilds whose work is done in their own city: scribes, artists, merchants, keepers of the dead and physicians. While nobody
+// The guilds whose work is done in their own city: scribes, artists, merchants, keepers of the dead, physicians and boatmen. While nobody
 // has sent them anywhere else, they have a place on the bank, and each month of the season they do something different there.
 import { putThing } from "../art/river-life-models.js";
 import { allGuilds, crewOfGuild } from "../guilds/guilds.js";
@@ -273,7 +273,52 @@ const physicians = [
   },
 ];
 
-const WORK = { scribes, artists, merchants, keepers, physicians };
+// ---- Boatmen: laying the keel, the ribs, the planks, and a sail for the boat that's done ----
+
+const boatOnTheBank = (place, stage) => put(stage, place, -0.2, 0, Math.PI / 2, 1.25);
+const planksWait = (place, count) => {
+  for (let i = 0; i < count; i++) {
+    put("planks", place, 0.95, 0.25, 0.1 * i, 0.9, 0.02 + i * 0.05);
+  }
+};
+const boatmen = [
+  (place, number, time) => {
+    const beat = time * 3 + number;
+    boatOnTheBank(place, "keel");
+    planksWait(place, 4);
+    work(place, -0.6, 0.45, [0, -1], "hoe", number, beat);
+    work(place, 0.2, 0.45, [0, -1], "maul", number + 1, beat + 2);
+    work(place, 0.95, 0.75, [0, -1], "mould", number + 2, beat + 1);
+  },
+  (place, number, time) => {
+    const beat = time * 3 + number;
+    boatOnTheBank(place, "ribs");
+    planksWait(place, 3);
+    work(place, -0.6, -0.5, [0, 1], "maul", number, beat);
+    work(place, 0.2, 0.5, [0, -1], "maul", number + 1, beat + 2);
+    drawCarrier(at(place, 0.95, 0.6), at(place, 0.4, 0.4), number + 2, time, "plank", { speed: 0.3 });
+  },
+  (place, number, time, done) => {
+    const beat = time * 3 + number;
+    boatOnTheBank(place, done > 0.5 ? "hull" : "ribs");
+    planksWait(place, done > 0.5 ? 1 : 2);
+    work(place, -0.6, 0.5, [0, -1], "maul", number, beat);
+    work(place, 0.1, 0.5, [0, -1], "hoe", number + 1, beat + 2);
+    work(place, -0.2, -0.5, [0, 1], "mould", number + 2, beat + 1);
+    drawCarrier(at(place, 0.95, 0.6), at(place, 0.4, 0.4), number + 3, time, "plank", { speed: 0.3 });
+  },
+  (place, number, time) => {
+    const beat = time * 3 + number;
+    boatOnTheBank(place, "hull");
+    put("linenPile", place, 0.85, 0.4);
+    work(place, 0.6, 0.65, [1, -0.6], "mould", number, beat);
+    work(place, -0.7, 0.5, [0, -1], "mould", number + 1, beat + 2);
+    work(place, -0.1, 0.8, [0, -1], "talk", number + 2, beat);
+    drawCarrier(at(place, 0.7, 0.2), bankOf(place, 0.7), number + 3, time, "basket");
+  },
+];
+
+const WORK = { scribes, artists, merchants, keepers, physicians, boatmen };
 const yards = Object.fromEntries(
   Object.keys(WORK).map((trade) => [
     trade,

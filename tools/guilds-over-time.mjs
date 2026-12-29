@@ -86,6 +86,17 @@ const PLANS = {
       [ELEPHANTINE, "scribes"],
     ],
   },
+  "lives by its woods": {
+    shops: [
+      [SAIS, "looms"],
+      [HERAKLEOPOLIS, "wood"],
+      [ELEPHANTINE, "copper"],
+    ],
+    start: [
+      [HERAKLEOPOLIS, "woodcutters"],
+      [ELEPHANTINE, "boatmen"],
+    ],
+  },
 };
 
 const rows = {};
@@ -96,6 +107,7 @@ for (const [name, { shops, start }] of Object.entries(PLANS)) {
     grain: 0,
     folk: 0,
     linen: 0,
+    acacia: 0,
     stone: 0,
     hungry: 0,
     spare: 0,
@@ -148,6 +160,7 @@ for (const [name, { shops, start }] of Object.entries(PLANS)) {
       total.spare += spareGrain();
       total.folk += now().cities.reduce((sum, city) => sum + city.you, 0) / now().cities.length;
       total.linen += now().linen || 0;
+      total.acacia += now().acacia || 0;
       total.hungry += now().grain <= 0 ? 1 : 0;
     }
     for (const guild of allGuilds()) {
@@ -165,6 +178,7 @@ for (const [name, { shops, start }] of Object.entries(PLANS)) {
     grain: each(total.grain),
     spare: each(total.spare),
     linen: each(total.linen),
+    acacia: each(total.acacia),
     stone: each(total.stone),
     people: each(total.folk),
     "empty stores": each(total.hungry),

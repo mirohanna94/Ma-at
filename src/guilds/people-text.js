@@ -27,9 +27,14 @@ export const GUILD_PEOPLE = {
     note: "Best in the barracks and on the border, because they bring their own spears and know how to use them",
     homeNote: "At home they drill in the mornings and farm in the afternoons",
   },
+  woodcutters: {
+    n: "woodcutters",
+    note: "In the acacia woods they bring down about twice what anybody else would, and they plant more trees too",
+    homeNote: "At home they sharpen their axes and sell firewood",
+  },
   boatmen: {
     n: "boatmen",
-    note: "While they’re at home, goods come faster and fewer boats sink. They’re also the best at cutting acacia, because they know what a plank should look like",
+    note: "While they’re at home, goods come faster and fewer boats sink",
     homeNote: "At home they build and sail boats",
   },
   merchants: {

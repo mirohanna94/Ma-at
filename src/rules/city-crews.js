@@ -8,9 +8,11 @@ import { state } from "./state.js";
 import { stranger } from "../matters/tools.js";
 import { forgetALittle, hasPractised, isShop, practise, shopSkill, skillDies } from "./workshops.js";
 import {
+  boatmenInTheWoods,
   grownIn,
   growsBackTo,
   guildOf,
+  guildsAreOld,
   guildsAreOpen,
   guildSkill,
   learningNow,
@@ -94,6 +96,8 @@ export function cityCrews() {
   }
   if (!guildsAreOpen()) {
     setUpGuilds();
+  } else if (guildsAreOld()) {
+    boatmenInTheWoods();
   }
   return state.cityCrews;
 }

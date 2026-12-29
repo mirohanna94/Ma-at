@@ -79,10 +79,25 @@ export const GUILDS = {
     fading:
       "They’ve begun to hire themselves out, Pharaoh, to merchants who are afraid of the road. It’s honest work. But yesterday I called the line together in the morning, and I could see the wall behind it.",
   },
+  woodcutters: {
+    n: "Woodcutters",
+    sign: "𓆱",
+    gives:
+      "They cut about twice as much acacia as anybody else would, and they plant more trees than anybody else too",
+    master: "Master of the woodcutters",
+    teach:
+      "I gave them each a tree on the first morning, Pharaoh, and they all wanted an axe. They’ll get the axe next year. For now they have to look at the tree and tell me which way it wants to fall. One boy told me that it didn’t want to fall at all, and I think that he’s going to be good.",
+    grown:
+      "I put a pot on the ground, Pharaoh, forty steps from the tree, and I told them to break it. The tree came down across the middle of it. Then they planted two more in the place where it had stood, and I hadn’t told them to do that. You can send them to any wood in Egypt now.",
+    short:
+      "Acacia eats an axe, Pharaoh, and we haven’t had new copper to feed it. The men have been sharpening the same blades until there’s hardly any blade left to sharpen. They’re still cutting, but they come home so tired that they fall asleep with the bread in their hands.",
+    fading:
+      "Some of my people are making charcoal in the hills, Pharaoh, and they’ll cut any tree for it, however young it is. I taught them better than that. They know it too, because they hide when they see me coming. A man with a hungry house doesn’t wait for a tree to grow.",
+  },
   boatmen: {
     n: "Boatmen",
     sign: "𓊞",
-    gives: "Goods come to the palace sooner, and fewer of your boats sink",
+    gives: "They build and sail your boats, so goods come to the palace sooner and fewer boats sink",
     master: "Master of the boatmen",
     teach:
       "We began by throwing them in, Pharaoh, near the bank and one at a time, with a rope. You can’t teach the river to somebody who’s afraid of it, or to somebody who isn’t. After that I showed them how to bend a plank, and they liked that a good deal better.",

@@ -123,7 +123,7 @@ export function makeGuildOf(crew, trade) {
 // at one trade are a guild too, so that nothing the pharaoh relies on is gone.
 export function setUpGuilds() {
   const store = guildStore();
-  store.begun = 1;
+  store.begun = SINCE_WOODCUTTERS;
   const crews = state.cityCrews;
   const cityOf = (id) => CITIES.findIndex((city) => city.id === id);
   const standing = (city) => !state.cities[city].dead;
@@ -146,6 +146,19 @@ export function setUpGuilds() {
     }
   }
   return store;
+}
+
+// For a few hours the boatmen cut the acacia as well. Those who were in the woods in a game saved then are woodcutters.
+const SINCE_WOODCUTTERS = 2;
+export const guildsAreOld = () => state.guilds.begun < SINCE_WOODCUTTERS;
+export function boatmenInTheWoods() {
+  state.guilds.begun = SINCE_WOODCUTTERS;
+  for (const guild of guildsOf("boatmen")) {
+    if (crewOfGuild(guild)?.place === "wood") {
+      guild.trade = "woodcutters";
+      delete guild.master.person; // the same master, with another title
+    }
+  }
 }
 
 // What each city was known for before there were guilds, for games that were saved then.

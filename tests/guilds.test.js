@@ -27,6 +27,7 @@ const farms = await import("../src/guilds/farm-goods.js");
 const spreading = await import("../src/guilds/spreading.js");
 const harbours = await import("../src/guilds/harbours.js");
 const border = await import("../src/guilds/border.js");
+const woods = await import("../src/rules/acacia.js");
 const { FIRST_GUILDS, TRADE_IDS, TRADES } = await import("../src/guilds/trades.js");
 const { CITIES } = await import("../src/text/cities.js");
 const { papyrus } = await import("../src/rules/papyrus.js");
@@ -116,6 +117,53 @@ test("a big city keeps two trades, and never takes a third", () => {
   assert.ok(guilds.guildsIn(THEBES).every(({ how, leaves }) => how === "thriving" && !leaves));
   rich();
   assert.equal(teaching.startGuild(THEBES, "scribes"), null);
+});
+
+test("anybody can cut and plant acacia, and woodcutters do more of both", () => {
+  start();
+  const crew = crewFrom(EDFU);
+  delete crew.guild;
+  crew.place = "wood";
+  const work = (how) => {
+    woods.cutTheWoods(how);
+    const { cut, planted } = woods.woodWork(crew);
+    return [cut, planted];
+  };
+  assert.deepEqual(
+    [work("all"), work("few"), work("plant")],
+    [
+      [2, 0],
+      [1, 2],
+      [0, 4],
+    ],
+  );
+  guilds.makeGuildOf(crew, "woodcutters");
+  assert.deepEqual(
+    [work("all"), work("few"), work("plant")],
+    [
+      [4, 0],
+      [2, 3],
+      [0, 6],
+    ],
+  );
+  const { trade } = guilds.makeGuildOf(crew, "boatmen");
+  assert.equal(trade, "boatmen");
+  assert.notEqual(shopSkill(crew, "wood"), "best");
+});
+
+test("boatmen who were cutting acacia in an older game are woodcutters, and the others stay boatmen", () => {
+  start();
+  const [edfu, sais] = [crewFrom(EDFU), crewFrom(SAIS)];
+  guilds.makeGuildOf(edfu, "boatmen");
+  guilds.makeGuildOf(sais, "boatmen");
+  edfu.place = "wood";
+  now().guilds.begun = 1;
+  cityCrews();
+  assert.ok(theGuild(EDFU, "woodcutters"));
+  assert.ok(theGuild(SAIS, "boatmen"));
+  sais.place = "wood";
+  cityCrews();
+  assert.ok(theGuild(SAIS, "boatmen"), "it only happens once");
 });
 
 test("nothing is paid and nothing begins if something is missing", () => {
@@ -332,7 +380,7 @@ test("everybody can be heard to the end, and nothing that was written is never s
       }
       if (season % 5 === 1) {
         const city = Math.floor(Math.random() * 9);
-        teaching.startGuild(city, trades[6 + (season % 8)]);
+        teaching.startGuild(city, trades[6 + (season % 9)]);
       }
       if (season === 3 && !poor) {
         const places = ["quarry", "old", "canals", "vines", "barracks", "mine", "copper", "refine", "smithy"];
@@ -344,8 +392,9 @@ test("everybody can be heard to the end, and nothing that was written is never s
           .forEach(
             (guild) => (guild.trade = TRADES[guild.trade].best.includes(place) ? "scribes" : guild.trade),
           );
-        Object.assign(crewFrom(0), { place, metal: { [place]: 12 } });
-        Object.assign(crewFrom(8), { place, metal: { [place]: 12 } });
+        for (const city of [0, 2, 8]) {
+          Object.assign(crewFrom(city), { place, metal: { [place]: 12 } });
+        }
       }
       if (season % 4 === 2) {
         spreading.physiciansSeeIt(["fields", "build", "army", "all"][game % 4]);
