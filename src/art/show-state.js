@@ -2,8 +2,9 @@
 import { channels } from "./channels.js";
 import { brokenMonument } from "./broken-monuments.js";
 import { cityModels, placeDock, ruins } from "./city-models.js";
+import { fadeInto } from "./fading.js";
 import { showLand } from "./living-land.js";
-import { monumentGroup, monumentModel, monumentsShown, setMonumentsShown } from "./monuments.js";
+import { drawingOf, monumentGroup, monumentModel, monumentsShown, setMonumentsShown } from "./monuments.js";
 import { passSiteTime, shownShare } from "./site-progress.js";
 import { showOsiris } from "./osiris-statue.js";
 import { siteSpot } from "./spots.js";
@@ -23,6 +24,23 @@ export let buildingSpot = siteSpot("sphinx");
 const looksLike = (building) =>
   howWorn(building) && !beforeRaidOn(building) ? howWorn(building) + (building.torn ? "t" : "") : "";
 
+// What stands on each building site, and how it looks.
+let standing = {};
+
+function modelOn(siteId, type, share, broken, bare, building) {
+  const [spotX, spotZ] = siteSpot(siteId);
+  const whole = monumentModel(type, share, bare, building);
+  const model = broken ? brokenMonument(type, +broken[0], broken.length > 1, whole) : whole;
+  if (type === "quay" && SITE_SPOTS[siteId].s > 0 && SITE_SPOTS[siteId].d !== "ch") {
+    model.rotation.y = Math.PI;
+  }
+  if (type === "quay" && SITE_SPOTS[siteId].d === "ch") {
+    model.scale.setScalar(0.8);
+  }
+  model.position.set(spotX, 0, spotZ);
+  return model;
+}
+
 let shownModel = null; // the building that is being worked on
 
 /** Lays a little more of the pharaoh's building, all through the season. */
@@ -41,41 +59,60 @@ export function showState(freshStart) {
   const game = state;
   const builtNow =
     game.built
-      .map((building) => building.type + building.at + looksLike(building) + (isBare(building) ? "b" : ""))
+      .map(
+        (building) => drawingOf(building) + building.at + looksLike(building) + (isBare(building) ? "b" : ""),
+      )
       .join() +
     "|" +
-    (game.site ? game.site.type + game.site.at : "");
+    (game.site ? drawingOf(game.site) + game.site.at : "");
   passSiteTime(0, freshStart || state !== shownGame);
   shownGame = state;
   if (builtNow !== monumentsShown) {
+    const firstTime = freshStart || !monumentsShown;
+    setMonumentsShown(builtNow);
     shownModel = null;
-    for (setMonumentsShown(builtNow); monumentGroup.children.length;) {
-      monumentGroup.remove(monumentGroup.children[0]);
-    }
+    const before = standing;
+    standing = {};
     game.built
-      .map((building) => [building.type, building.at, looksLike(building), isBare(building)])
-      .concat(game.site ? [[game.site.type, game.site.at, "", false]] : [])
-      .forEach(([type, siteId, broken, bare]) => {
-        const [spotX, spotZ] = siteSpot(siteId);
-        const share = broken ? 1 : shownShare({ type, at: siteId });
-        const whole = monumentModel(type, share, bare);
+      .map((building) => [building, looksLike(building), isBare(building)])
+      .concat(game.site ? [[game.site, "", false]] : [])
+      .forEach(([building, broken, bare]) => {
+        const siteId = building.at;
+        const type = drawingOf(building);
+        const name = type + siteId;
+        const share = broken ? 1 : shownShare(building);
+        const look = share < 1 ? "rising" : "is" + broken + (bare ? "b" : "");
+        const old = before[name];
+        if (old?.look === look) {
+          standing[name] = old;
+        } else {
+          const model = modelOn(siteId, type, share, broken, bare, building);
+          monumentGroup.add(model);
+          standing[name] = { model, look };
+          // It wears, or somebody mends it.
+          if (old && !firstTime && share === 1 && old.look !== "rising") {
+            old.finishFade?.();
+            standing[name].finishFade = fadeInto(monumentGroup, old.model, model, model.position.x, {
+              seconds: broken.length > 1 ? 0.7 : undefined, // men with axes are quicker than time
+            });
+            delete before[name];
+          }
+        }
         if (share < 1) {
-          shownModel = { type, at: siteId, share, model: whole };
+          shownModel = { type: building.type, at: siteId, share, model: standing[name].model };
         }
-        const model = broken ? brokenMonument(type, +broken[0], broken.length > 1, whole) : whole;
-        if (type === "quay" && SITE_SPOTS[siteId].s > 0 && SITE_SPOTS[siteId].d !== "ch") {
-          model.rotation.y = Math.PI;
-        }
-        if (type === "quay" && SITE_SPOTS[siteId].d === "ch") {
-          model.scale.setScalar(0.8);
-        }
-        model.position.set(spotX, 0, spotZ);
-        monumentGroup.add(model);
       });
+    for (const [name, old] of Object.entries(before)) {
+      if (standing[name] !== old) {
+        old.finishFade?.();
+        monumentGroup.remove(old.model);
+      }
+    }
     if (game.site) {
       buildingSpot = siteSpot(game.site.at);
-      WORK_SPOTS.site[0] = buildingSpot[0] + (SITE_SPOTS[game.site.at].k.includes("quay") ? 0.2 : 1.2);
-      WORK_SPOTS.site[1] = buildingSpot[1] - riverZ(WORK_SPOTS.site[0]) + 0.9;
+      WORK_SPOTS.site[0] =
+        buildingSpot[0] + (game.site.great ? 2.3 : SITE_SPOTS[game.site.at].k.includes("quay") ? 0.2 : 1.2);
+      WORK_SPOTS.site[1] = buildingSpot[1] - riverZ(WORK_SPOTS.site[0]) + (game.site.great ? 1.6 : 0.9);
     }
   }
   const digging = game.river && game.river.dig ? game.river.i : null;

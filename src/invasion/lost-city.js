@@ -41,7 +41,7 @@ export function cityFalls(dead, text, traitor) {
   if (!hadStatue) {
     city.god = clamp(city.god - 18, 0, 100);
   }
-  enemiesWreck(index, fill("{foe}"));
+  enemiesWreck(index, fill("{foe}"), march().foe);
   theWallIsBroken(index);
   city.held = { turn: state.turn };
   raidersBurn(index, march().foe);

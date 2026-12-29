@@ -22,10 +22,10 @@ import { tradeQuarter, tradeRoof } from "./city-trades.js";
 import { BLUE, RED, SANDSTONE } from "./palette.js";
 import { aged } from "./worn.js";
 import { box, cylinder, placeShape } from "./shapes.js";
+import { HALF_DEPTH, HALF_WIDTH } from "../map/city-size.js";
 import { unevenness } from "../map/land-spots.js";
 
-export const HALF_WIDTH = 1.75;
-export const HALF_DEPTH = 1.05;
+export { HALF_DEPTH, HALF_WIDTH };
 const WATER = "#3f9a97";
 const GRANITE = "#b9654d";
 

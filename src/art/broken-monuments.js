@@ -5,7 +5,16 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { breakDown, drifts, plain, rubble } from "./breaking.js";
 import { smoothPyramid } from "./pyramids.js";
 import { addMesh, box, builtMaterial, cylinder, placeShape } from "./shapes.js";
-import { columnHall, obelisk, pylon } from "./temple-parts.js";
+import {
+  columnHall,
+  GREATER,
+  greaterCourt,
+  greaterFront,
+  greaterHall,
+  greaterInner,
+  obelisk,
+  pylon,
+} from "./temple-parts.js";
 
 export const WORN = 1;
 export const CRUMBLING = 2;
@@ -57,6 +66,43 @@ function temple(stage, torn) {
         [-1.05, -0.5, 0.75, 0.24, 0.95],
         [0.75, 0.25, 0.8, 0.2, 0.5],
         [0.2, -1, 1, 0.3, 0.55],
+      ].slice(0, stage === WORN ? 2 : stage === CRUMBLING ? 3 : 5),
+    ),
+  ];
+}
+
+// The same, for the greater one. Its towers are thicker, so more of them is left.
+function greaterTemple(stage, torn) {
+  const how = asTorn(HOW.temple[stage], torn);
+  const parts = { front: greaterFront, court: greaterCourt, inner: greaterInner, hall: greaterHall };
+  const deep = stage === WORN ? 0 : 1;
+  const needle = (side) =>
+    breakDown(obelisk(1.5), {
+      ...asTorn({ seed: 4 + side, jag: 0.1, bare: 0.4, grain: 0.4, raw: new Color("#a8705a") }, torn),
+      low: deep ? 0.24 : 0.9,
+      high: deep ? (stage === CRUMBLING && side < 0 ? 0.9 : 0.3) : 0.95,
+      finer: 0.2,
+    }).shape.translate(side * 0.82, 0, GREATER.front[1] + 0.95);
+  return [
+    ...Object.entries(parts).map(([name, shape], i) =>
+      breakDown(shape(), { ...how, seed: how.seed + i, finer: 0.2 }).shape.translate(
+        GREATER[name][0],
+        0,
+        GREATER[name][1],
+      ),
+    ),
+    needle(-1),
+    needle(1),
+    ...(stage > WORN || torn
+      ? rubble(stage, 20 * stage, [1, 2.4], STONES, { size: 0.15, squeeze: 0.95 })
+      : []),
+    ...drifts(
+      [
+        [-1.75, 1.35, 0.6, 0.1, 0.36],
+        [1.5, -1.9, 0.6, 0.12, 0.6],
+        [-1.4, -1.5, 0.9, 0.28, 1.1],
+        [0.9, 0.3, 0.9, 0.22, 0.6],
+        [0.1, -2.2, 1.3, 0.34, 0.6],
       ].slice(0, stage === WORN ? 2 : stage === CRUMBLING ? 3 : 5),
     ),
   ];
@@ -246,7 +292,7 @@ export function brokenMonument(type, stage, torn, whole) {
   const group = new Group();
   const key = type + stage + (torn ? "torn" : "");
   known[key] ??= together(
-    { temple, pyramid, obelisks, quay, fort }[type](
+    { temple, greaterTemple, pyramid, obelisks, quay, fort }[type](
       stage,
       torn,
       type === "fort" ? plain(whole.children[0].geometry) : null,

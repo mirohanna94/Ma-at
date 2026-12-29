@@ -1,5 +1,6 @@
 // Who comes to see the royal barge: children and townspeople walk out onto the dock of their city as it passes,
 // farmers from the fields nearby join them, and everybody goes home afterwards.
+import { isSeenAsHeld } from "./raid-clock.js";
 import { cityModels, DOCK_TOP } from "../art/city-models.js";
 import { cityCovers } from "../art/great-city.js";
 import { stamp } from "../art/shapes.js";
@@ -73,7 +74,7 @@ function spotBy(dock, across, away) {
 
 // Nobody comes out for a pharaoh their city can't stand.
 function welcomes(city) {
-  return !city.dead && !city.held && city.stage !== 2 && !hatesKing(city);
+  return !city.dead && !isSeenAsHeld(city) && city.stage !== 2 && !hatesKing(city);
 }
 
 export function startFarmersCount() {

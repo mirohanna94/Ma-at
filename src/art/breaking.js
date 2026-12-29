@@ -225,7 +225,7 @@ function closeUp(places, colours, before, left, raw, seed) {
   }
   const triangle = (...corners) => {
     for (const order of [corners, [...corners].reverse()]) {
-      const light = 0.72 + chanceAt(...corners[0]) * 0.4;
+      const light = 0.86 + hills3(...corners[0].map((value) => value * 14), seed) * 0.16;
       order.forEach((corner) => {
         newPlaces.push(...corner);
         newColours.push(raw.r * light, raw.g * light, raw.b * light);
@@ -243,10 +243,10 @@ function closeUp(places, colours, before, left, raw, seed) {
       0.13,
       Math.max(...corners.map((corner) => Math.hypot(corner[0] - middle[0], corner[2] - middle[2]))),
     );
-    middle[1] += (chanceAt(middle[0], middle[2], seed) - 0.25) * wide * 0.7;
+    middle[1] += (chanceAt(middle[0], middle[2], seed) - 0.4) * wide * 0.4;
     const inside = (corner) => {
       const at = corner.map((value, axis) => mix(value, middle[axis], 0.45));
-      at[1] += (chanceAt(...nameOf(corner).split(",").map(Number)) - 0.4) * wide * 0.55;
+      at[1] += (hills3(at[0] * 9, 0, at[2] * 9, seed) - 0.5) * wide * 0.9;
       return at;
     };
     for (const [one, other] of edges) {

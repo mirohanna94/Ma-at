@@ -6,6 +6,7 @@ import { burnOn, firesIn, gateOf, healingOrder, raidOrder, revoltOrder } from ".
 import { cityHarm } from "../rules/city-harm.js";
 import { livedCitySize } from "../rules/great-cities.js";
 import { state } from "../rules/state.js";
+import { beforeFire } from "../movement/raid-clock.js";
 import { view } from "../movement/camera.js";
 
 const KINDS = ["raid", "revolt"];
@@ -46,10 +47,16 @@ function begin(plan, kind, { size, side, turn }) {
 const paceOf = (behind) =>
   globalThis.maatTrying?.healPace ?? (behind > SEASON ? behind / CATCHES_UP : BUILDS);
 
+// Nobody sees the fire of a raid before somebody has come to tell the pharaoh about it.
+function harmSeen(index) {
+  const { raid, ...others } = cityHarm(index);
+  return raid && raid.turn === state.turn && beforeFire(index) ? others : cityHarm(index);
+}
+
 // Moves what is shown on towards what has happened. Says whether any house has changed.
 export function followHarm(city, seconds, atOnce) {
   const { plan } = city;
-  const harm = state.cities[plan.index].at ? {} : cityHarm(plan.index);
+  const harm = state.cities[plan.index].at ? {} : harmSeen(plan.index);
   city.harm ??= {};
   // How much of it has been left. A city that grows is lived in up to its edge.
   const left = Math.max(0, city.goal - livedCitySize(plan.index));
