@@ -20,6 +20,7 @@ const CITY_STORIES = { ...FIRST_IN_CITIES, ...MORE_CITY_STORIES };
 const TRIAL_STORIES = { ...FIRST_TRIALS, ...MORE_TRIAL_STORIES, ...LAST_TRIAL_STORIES };
 export const STORIES = { ...FIRST, ...TRIAL_STORIES, ...CITY_STORIES };
 
+const MOST_CHOICES = 7; // on a phone
 const MONTHS_UNTIL_HEARD = [3, 7];
 const ON_THE_RIVER = 0.35; // how often a trip home has a story in it
 const IN_THE_CITY = 0.5; // how often a stay has one
@@ -97,6 +98,7 @@ export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
     f: () => {
       pay(choice.cost);
       doDeed(...choice.deed);
+      Object.assign(state, choice.sets);
       comeBackLater("from-writings", MONTHS_UNTIL_HEARD, {
         ...story,
         part: choice.later,
@@ -132,7 +134,9 @@ export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
         f: () => line(ask, story, choices(left.filter((other) => other !== ask))),
       })),
     ...decide.map(deciding),
-    ...(blame && left.length < asks.length ? [blaming(left)] : []),
+    ...(blame && left.length < asks.length && left.length + decide.length < MOST_CHOICES
+      ? [blaming(left)]
+      : []),
     ...(leave ? [{ t: leave, f: () => null }] : []),
   ];
   return line(opening, story, choices(asks));
@@ -181,9 +185,12 @@ export function storyInTheCity(city) {
   return untold.length && random() < IN_THE_CITY ? tell(pick(untold), { city }) : null;
 }
 
-// A trial nobody has heard yet joins the other things that come up at court.
-const TRIAL_IDS = ["judges", "pawned", ...Object.keys(TRIAL_STORIES)];
-export const untoldTrials = () => TRIAL_IDS.filter(canTell);
+// A trial nobody has heard yet joins the other things that come up at court. One that `waits` is written, but isn't
+// played yet, and one that `needs` a city is only heard while that city stands.
+const TRIAL_IDS = ["judges", "pawned", ...Object.keys(TRIAL_STORIES)].filter((id) => !STORIES[id].waits);
+const stands = (city) => !state.cities[city].dead && !state.cities[city].held;
+export const untoldTrials = () =>
+  TRIAL_IDS.filter((id) => canTell(id) && (STORIES[id].needs ?? []).every(stands));
 export const TRIALS = [
   {
     id: "trial",

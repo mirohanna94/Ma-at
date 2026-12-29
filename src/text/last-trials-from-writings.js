@@ -515,130 +515,183 @@ export const LAST_TRIAL_STORIES = {
   },
 
   // Apophis and Seqenenre, about 1200 BC: a ruler complained that hippos hundreds of kilometres away kept him awake.
+  // It waits until the pool at Thebes is on the map, with hippos that can be seen in it.
   hippos: {
-    truths: ["joke", "insult", "ill"],
+    waits: true,
+    needs: [4],
+    truths: ["grief", "fields", "land"],
     cast: {
-      a: ["Messenger from the ruler of Byblos", { f: 0, young: true }],
-      b: ["Looks after the palace hippos", { f: 0 }],
-      c: ["Has lived at the court of Byblos", { f: 1, old: 1 }],
+      a: ["Leads Coptos, the next city down the river", { f: 0 }],
+      b: ["Fishes in the pool at Thebes", { f: 1 }],
+      c: ["Has hunted hippos for thirty years", { f: 0, old: 1 }],
     },
     who: "a",
-    mood: "afraid",
-    text: "I’m to say it just as it was said to me, Pharaoh. “To the pharaoh of Egypt, from the ruler of Byblos. Do something about the hippos in your pool, because they’re so loud at night that I can’t sleep.” That’s all of it. I know. It took me three weeks to get here. I practised saying it on the boat, and the sailors laughed until they had to sit down. I’m to wait for an answer.",
+    mood: { land: "calm", other: "hurt" },
+    text: "It’s about the hippos in the pool at Thebes, Pharaoh. They’re too loud. I lead the next city, and I haven’t slept since the flood because of them. Thebes says that it’s got nothing to do with them, and that hippos are like that. I’d like you to tell Thebes to do something about its hippos.",
     asks: [
       {
-        t: "How did he look when he told you to say it, {a}?",
+        t: "You can hear them from Coptos, {a}? It’s a day away.",
         who: "a",
+        mood: { grief: "hurt", other: "calm" },
         text: {
-          joke: "His mouth was very straight, Pharaoh, and everybody behind him was looking at the ceiling. When I got to the door I heard somebody snort. He gave me a honey cake to take with me, and he told me to watch your face, and to remember it exactly.",
-          insult: {
-            any: "He wasn’t smiling, Pharaoh. There were some officers with him, and one of them had a map under his arm. He said, “Whatever he answers, it’ll do.” I didn’t understand that. I’ve been thinking about it since the second week.",
-            timid:
-              "I’d rather not say, my lord. I was told that if you hit me, then I was to come home and show people. They seemed to be hoping for it. I bruise quite easily. I think that’s why they picked me.",
+          grief:
+            "I can, Pharaoh. Nobody else does. My house is very quiet now, since my wife died, and I lie there, and that’s when they start. I’ve got up and shut the window. I’ve had the window bricked up. I know how it sounds. I’d be very grateful if somebody would only try.",
+          fields: {
+            any: "No, Pharaoh. I can’t. I said that because it sounded better than the truth, and now that I’ve heard myself say it I’m not so sure. They come down the river at night, and they eat our barley. I’m the leader of a city, and I’ve been chased up a tree by one. I didn’t want to tell you that in front of everybody.",
           },
-          ill: "He looked terrible, Pharaoh. He was holding on to the arms of the chair. He asked me if I couldn’t hear them too. His wife was behind him, and she shook her head at me. Before I left, she ran after me down to the boat, and she said, “Please, just let him have an answer.”",
+          land: {
+            any: "When the wind’s right, Pharaoh. It’s a dreadful sound. The best thing for everybody would be to drain that pool, I think. It’s good black earth at the bottom, and I’d be willing to have it ploughed. I wouldn’t ask for anything. I’d just take the harvest, for the trouble.",
+            timid:
+              "On some nights, my lord. My cousins hear them better than I do. They were the ones who thought that I should come. They’ve been to look at the pool, and they say that it would make a very good field, if there weren’t any hippos in it. Or any water.",
+          },
         },
       },
       {
-        t: "Are our hippos loud, {b}?",
+        t: "Are they loud, {b}? You’re there every day.",
         who: "b",
         text: {
-          joke: "There’s only the one, Pharaoh, and she’s asleep. She’s twenty-six. She grunts when I scratch her. If he can hear that in Byblos, then I’d like to know what she’s saying, because I’ve been wondering for years.",
-          insult:
-            "It’s an old one, Pharaoh. My grandfather told me about it. Somebody in the north sent that same message to Thebes once, about the hippos there, hundreds of years ago, and there was a war afterwards. Everybody who looks after hippos knows it. I’d want to find out who told it to him.",
-          ill: "She doesn’t make a sound, Pharaoh. But I’ll tell you something. After my wife died, I heard her sandals every night for a year, going up and down. I’d get up and tell her to stop. I wouldn’t laugh at that man, if I were you. It’s no joke, not sleeping.",
+          grief:
+            "They’re hippos, Pharaoh. They grunt, and they yawn, and they fall asleep. Nobody at Thebes wakes up for it, and we live next to them. But he came to look at them himself, last month. He sat on the bank with me until it got dark. He told me about his wife the whole time. He never once mentioned the noise.",
+          fields:
+            "They’re loud enough, Pharaoh, but it isn’t that. There’s one big one who goes off down the river when it gets dark, and he comes home in the morning with barley round his mouth. We’ve all seen it at Thebes. We thought that it was funny. I suppose that it’s less funny if it’s your barley.",
+          land: "I’ve slept beside that pool since I was born, Pharaoh, and I sleep very well. But there have been men from Coptos there, with a rope. They were measuring it from one side to the other. I asked them what it was for, and they said that it was for the noise.",
         },
       },
       {
-        t: "You know him, {c}. What does he mean by it?",
+        t: "Could you move a whole pool of hippos, {c}?",
         who: "c",
-        text: {
-          joke: "He means that he’s bored, Pharaoh. It rains there from the harvest until the spring. He once sent the ruler of Tyre a letter to complain about the moon. They’ve been writing to each other ever since. I think that he’d like you to be rude to him. Nobody there dares to.",
-          insult:
-            "I’d be careful, Pharaoh. He’s got three brothers, and they all want his chair, and the way to keep it is to have a war somewhere. If you send him an angry answer, then he can read it out. I knew him as a boy. He used to pull the cat’s tail, and then show people the scratch.",
-          ill: "I nursed his father, Pharaoh, and it began with him in just the same way. It was bells, with him. He had every bell in the city taken down, and he still heard them. By the end he was afraid of his own children. They’re proud people there, and they won’t have told you. They’ll have let you think that it’s a joke.",
-        },
+        mood: "angry",
+        text: "Move them, Pharaoh? Have you seen one run? It’s as heavy as ten oxen, and it’s faster than you are, and it’s angry before you’ve done anything. There are six in there, and one of them’s a calf, so its mother’s worse. I’d need forty men. I’d bring you back thirty, if I was lucky. My brother’s in that pool. I’m not going to do that for somebody who can’t sleep.",
       },
     ],
     decide: [
       {
-        t: "Write that ours can’t sleep either, because he snores.",
-        who: "a",
-        mood: "afraid",
-        text: "That he snores, Pharaoh? I’m to say that to his face, in front of all of them? Could you put your seal on it, please, a big one, so that they can see that it isn’t from me? No, I’ll do it. I’ll stand near the door.",
-        deed: ["You answered a silly complaint with a sillier one", { kin: 1, truth: 1 }],
-        later: "snores",
-      },
-      {
-        t: "Tell him that my soldiers are louder than my hippos.",
-        who: "a",
-        mood: "afraid",
-        text: "Your soldiers, Pharaoh. Louder than the hippos. Yes, I’ve got it. I hoped that it would be something else. I’ve got a brother in our army. He plays the flute. I don’t think that they’ve thought about people like him, on either side.",
-        deed: ["You answered a silly complaint with a threat", { soldiers: 2, mercy: -1 }],
-        later: "soldiers",
-      },
-      {
-        t: "Send him my doctor, and ask him kindly how he sleeps.",
+        t: "Drive the hippos out of the pool.",
         who: "c",
+        mood: "hurt",
+        text: "All six, Pharaoh? For this? Then I’ll take only men who haven’t got children. No, that won’t give me forty. I’ll ask them to say goodbye at home before we go, and I won’t tell them that it’s because of the noise. I’ll say that you had a reason.",
+        deed: [
+          "You sent men to drive the hippos out, because a neighbour couldn’t sleep",
+          { mercy: -3, justice: -1 },
+        ],
+        sets: { hippos: "gone" },
+        later: "driven",
+      },
+      {
+        t: "I’ll find you a house where it’s quieter, {a}.",
+        who: "a",
+        mood: { land: "hurt", other: "calm" },
+        text: {
+          grief:
+            "Another house, Pharaoh? I’ve lived in that one for thirty years. She planted the fig tree. Well, perhaps that’s it. Is it a long way from the river? I’d like it to have somebody living next door.",
+          fields:
+            "Me, Pharaoh? But I’m not the one who’s eating the barley. I’ll go, if you say so. You’ll have to send somebody else to Coptos, and I’d advise you to pick a person who can climb.",
+          land: "That’s very thoughtful of you, Pharaoh, but it’s really the pool that I, that is, the noise. How far away is this house? I don’t suppose that there’s any land with it?",
+        },
+        deed: [
+          "You moved a man who complained about hippos, and left the hippos alone",
+          { mercy: 1, justice: 1 },
+        ],
+        later: "moved",
+      },
+      {
+        t: "Thebes will put men by the pool at night to watch them.",
+        who: "b",
         mood: "calm",
-        text: "Kindly, Pharaoh? That’s the one answer that they won’t have thought of. If he meant it as a joke, then he’ll be ashamed, and if he meant it as an insult, then he’ll have nothing to read out. I’ll tell your doctor to pack for rain.",
-        deed: ["You answered a silly complaint with kindness", { mercy: 3 }],
-        later: "doctor",
+        text: "To watch them do what, Pharaoh? They only lie there. Well, we’ll do it. We’ll take turns, and we’ll bring something to eat. If one of them gets loud, then I suppose that we can ask it to stop. I’m not going to be the one who goes near enough for it to hear me.",
+        deed: ["You put a night watch on a pool of hippos", { kin: 1 }],
+        later: "watched",
+      },
+      {
+        t: "They’re hippos. Go home, {a}.",
+        who: "a",
+        mood: { land: "angry", other: "hurt" },
+        text: "Yes, Pharaoh. Thebes said that too, but they laughed when they said it. Thank you for not laughing. I’ll go home, then. If I set out now, I’ll be there by the time that they start.",
+        deed: ["You told the leader of a city that hippos are like that", { truth: 1 }],
+        later: "refused",
       },
     ],
     later: {
-      snores: {
-        who: "a",
-        mood: { joke: "pleased", other: "hurt" },
-        text: {
-          joke: "He laughed so much that he fell off the chair, Pharaoh! He’s had it carved over his bed. I’ve got another one for you. It’s about the frogs. He says that yours have been seen in his garden, and he wants to know which of you is going to feed them. And he’s sent cedar. He says that it’s for a bigger pool.",
-          insult:
-            "I read it out, Pharaoh, and there was a silence, and then one of the officers laughed. He couldn’t help it. Then they all did. There wasn’t anything there that you could start a war with. He had to laugh too. He’s sent me back with a new one, about frogs. I don’t think he’s going to stop. But they’ve put the map away.",
-          ill: "He didn’t laugh, Pharaoh. He nodded. He said, “He’s heard it too, then.” And he told his wife that he’d got to stay awake, so as not to disturb your hippos. He sat up for nine nights. She asked me what sort of a man would write that. I told her that you didn’t know. I should have told you what she’d said to me at the boat.",
-        },
-        opts: [
-          {
-            only: ["ill"],
-            t: "I know now. My doctor will go back with you today.",
-            text: "Thank you, Pharaoh. Could you write something as well, and say that the hippos have gone? He’d believe it from you. His wife’s told him so a hundred times, but she isn’t the one who owns them.",
-            deed: ["You wrote to a sick man that your hippos had gone away", { mercy: 3, truth: -1 }],
-          },
-        ],
-      },
-      soldiers: {
-        who: { insult: "c", other: "a" },
+      driven: {
+        who: "b",
         mood: "hurt",
         text: {
-          joke: "It was only a joke, Pharaoh. He’d got everybody together to hear what you’d say. There were cakes. I read it out, and nobody ate them. He told me to say that he’s sorry to have troubled you. And there won’t be any cedar this spring. It isn’t a punishment, he says. They’re using it to mend the walls.",
-          insult:
-            "He’s read it out in every market, Pharaoh. “The pharaoh threatens us, and all that we did was ask for a night’s sleep.” He’s got his three brothers standing next to him now. I had a letter from my old maid. She says that the men are being taught to march, and that the bakers are doing it in their aprons.",
-          ill: "He heard them, Pharaoh, your soldiers. I’d hardly finished reading it out. He says that they march round his bed every night. He’s hidden his little girls in the cellar. His wife asked me to tell you that he isn’t angry with you. He only wants to know how many there are, so that he can count them.",
+          grief:
+            "The pool’s empty, Pharaoh. We lost eleven men, and {c} was one of them. He got the calf out first. I went down to Coptos myself to tell their leader that it was quiet now, and he said that he’d heard them again last night. He was crying. I don’t believe that it was ever the hippos.",
+          fields:
+            "The pool’s empty, Pharaoh, and it cost us eleven men, and {c} was one of them. The big one got away down the river. He’s living at Coptos now, in the barley. If somebody had told us that it was about one hippo, then we could have built a fence.",
+          land: "The pool’s empty, Pharaoh. Eleven men died, and {c} was one of them. The leader of Coptos came the day after we’d buried them, with his cousins and a plough. He’d brought the plough in the same boat as the flowers. Some of the widows took it off him and threw it in the water.",
         },
         opts: [
           {
-            only: ["insult"],
-            t: "Then I’ll send him a gift, and ask how he slept.",
-            cost: { gold: 1 },
-            text: "He’ll be furious, Pharaoh. He can’t read that out. Send something soft, a pillow, a really beautiful one. And let the messenger say it in the market, before he says it at the palace.",
-            deed: ["You took the edge off a quarrel by sending your enemy a pillow", { mercy: 1, truth: 1 }],
+            t: "I’ll feed their families for as long as I live.",
+            cost: { grain: 2 },
+            text: "I’ll tell them, Pharaoh. There are eleven doors, and I know which ones they are. They’ll ask me what it was for. They always ask me that. I’ll say that you’re sorry, if I may.",
+            deed: ["You fed the families of the men who’d died chasing hippos", { mercy: 2, bread: 2 }],
           },
           {
-            only: ["ill"],
-            t: "Tell him that they’ve all been sent home, every one.",
-            text: "All of them, Pharaoh? I’ll make a list. I’ll read him their names, one at a time, and I’ll tell him who’s waiting for each of them at the door. I think that he’d like that. I’ll put my brother in it.",
-            deed: ["You sent soldiers home who were only in a sick man’s head", { mercy: 3 }],
+            t: "It was a foolish order, and it was mine.",
+            text: "I didn’t think that you’d say so, Pharaoh. I’ll take that home, and I’ll say it just as you did. {c} told his men that you’d had a reason. He looked back at the bank when he said it. I think that he knew.",
+            deed: ["You admitted that eleven men had died for a foolish order", { truth: 3 }],
           },
         ],
       },
-      doctor: {
-        who: { ill: "c", other: "a" },
+      moved: {
+        who: { land: "b", other: "a" },
         mood: "calm",
         text: {
-          joke: "He was so ashamed, Pharaoh. A doctor had come all that way in the rain, to ask him how he’d slept. He didn’t know where to look. So he pretended to be ill, for four days, to be polite. Your doctor told me that he’d never had a better patient. He’s sent him home with cedar, and a very long letter to say that it was all a joke.",
-          insult:
-            "They didn’t know what to do with him, Pharaoh. The officers had their map out, and in came a tired man with a bag, and he asked where it hurt. He stayed for a month. He took out a tooth for one of the brothers. You can’t march against somebody who’s sent you your dentist, they said.",
-          ill: "He’s sleeping, Pharaoh. Your doctor couldn’t cure him of it. He told him so. But he moved a bed into his room, and he said, “If you hear them, then wake me, and we’ll listen to them together.” His wife does it now. She’s written to you herself. It only says thank you, but she’s written it eleven times.",
+          grief:
+            "I sleep, Pharaoh. I didn’t want to say so too early. The house you gave me has a family next door with five children, and they start shouting before it’s light, and they don’t stop. It’s far louder than the hippos were. I took a cutting from her fig tree. The youngest one waters it when I forget.",
+          fields:
+            "It’s a good house, Pharaoh, and I’ve no complaints. But the new leader of Coptos wrote to me. He wants to know if I ever had any trouble with the barley. He says that he heard a noise in the night, and he went out to look at it with a lamp. He wrote the letter from up a tree.",
+          land: "It’s been quiet since he left, Pharaoh. I mean that nobody’s been measuring. The hippos are just the same. His cousins came once more, after dark, to see how deep it was. They found out. They both got home, and one of them’s got a very good story. I’d like to tell you which hippo it was, but we’re all rather proud of her.",
         },
+        opts: [
+          {
+            only: ["fields"],
+            t: "So it was the barley. Fence it, and you go home as leader.",
+            cost: { stone: 1 },
+            text: "A fence, Pharaoh? I ought to have asked you for one at the start. It’s only that “the hippos are too loud” sounded like something that a leader might say. I’ll have it built high, with a tree on our side.",
+            deed: ["You built a fence, and sent a leader home to his city", { justice: 2, bread: 1 }],
+          },
+        ],
+      },
+      watched: {
+        who: "b",
+        mood: "pleased",
+        text: {
+          grief:
+            "The leader of Coptos comes to sit with the watch, Pharaoh, once a week. He brings figs. Nobody’s told him to stop. He knows all six of them by name now, because we let him name the calf. He called it after his wife. We weren’t sure about that, but he says that she’d have laughed until she had to sit down.",
+          fields:
+            "The watch was a good thing after all, Pharaoh. When the big one sets off down the river, we run along the bank and light a fire at the bend, and he turns round and comes home. Coptos has got its barley. They sent us some of it, as beer. The watch has got a lot longer, since then.",
+          land: "The watch caught some men, Pharaoh. They were digging a ditch in the dark, to let the water out. They were from Coptos, and their leader was holding the lamp. He said that he’d come to ask the hippos to be quiet. We’ve let him go home. He’d lost both of his sandals, and we thought that that was enough.",
+        },
+      },
+      refused: {
+        who: { grief: "scribe", other: "b" },
+        mood: "calm",
+        text: {
+          grief:
+            "The leader of Coptos has written again, Pharaoh. It isn’t about the hippos. He says that you were quite right, and that he can’t hear them from there, and that nobody could. He says that it’s taken him since the flood to work out what he was listening for. He’s asked if there’s anybody here who plays senet by letter.",
+          fields:
+            "They’ve had a bad harvest at Coptos, Pharaoh. The big hippo had most of it. We asked them why they hadn’t said so, and they told us that their leader had come here to say it, and that you’d said they were hippos. He’d never told you about the barley. He was ashamed of the tree.",
+          land: "Coptos has stopped complaining, Pharaoh. Their leader asked us if he could buy the pool instead. We told him that he could have it, if he went in and fetched the hippos out himself. He walked round it twice. He’s bought a field somewhere else.",
+        },
+        opts: [
+          {
+            only: ["grief"],
+            t: "Write back to him. I’ll make the first move.",
+            text: "I’ll set out the board, Pharaoh, and I’ll keep it on the shelf where nobody can knock it. It’ll take four days for each move. I don’t think that he’ll mind if it’s a long game.",
+            deed: ["You played senet by letter with a man who couldn’t sleep", { kin: 2, mercy: 1 }],
+          },
+          {
+            only: ["fields"],
+            t: "Send them grain, and build them a fence.",
+            cost: { grain: 1, stone: 1 },
+            text: "I’ll go with the boat, Pharaoh, and I’ll show them where he likes to climb out. I’ll tell them that all of us have been up that tree. It isn’t true, but it’s a very small lie.",
+            deed: ["You fed a city whose barley had gone to a hippo", { bread: 3, mercy: 1 }],
+          },
+        ],
       },
     },
   },
@@ -853,7 +906,7 @@ export const LAST_TRIAL_STORIES = {
       c: ["Merchant who’s just come from there", { f: 1 }],
     },
     who: "a",
-    text: "I’ve got a letter here from my lady, Pharaoh. “My husband’s dead, and I have no son. I won’t marry one of my own servants. People say that there are many young men in your house. Send me one of them, and he’ll be my husband, and he’ll rule here.” She wrote it herself. She’s never asked anybody for anything before, and it took her four days. That young man by the pillar has gone rather red.",
+    text: "I’ve got a letter here from my lady, Pharaoh. “My husband’s dead, and I have no son. I won’t marry one of my own servants. People say that there are many young men in your house. Send me one of them, and he’ll be my husband, and he’ll rule here.” She wrote it herself, and it took her four days. That young man by the pillar has gone rather red.",
     asks: [
       {
         t: "Why would she write to Egypt, {a}?",

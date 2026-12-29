@@ -480,11 +480,11 @@ _Written in full._ **Written:** A pharaoh told a magician to join a prisoner’s
 
 ### 110. The hippos are too loud
 
-_Written in full._ **Written:** A ruler in the north sent a messenger to Thebes to say that the hippos there kept him awake, day and night. They were hundreds of kilometres away. Thebes didn’t know what to answer.
+_Written in full._ **Written:** A ruler in the north sent a messenger to Thebes to ask for its hippo pool to be cleared, because the noise kept him awake, day and night. He was hundreds of kilometres away. Thebes didn’t know what to answer.
 
-**In the game:** A messenger brings a complaint so silly that everybody laughs, except for the general. It’s a joke, an insult or an excuse for war, and he has to take back an answer.
+**In the game:** The leader of the next city says that the hippos at Thebes are too loud, and wants Thebes to do something about them. He may be grieving, or ashamed that a hippo eats his city’s barley, or after the land under the pool. You can humour him, move him, send him home, or have the hippos driven out, and people die of that. It waits until the pool is on the map.
 
-**Months later:** The answer to your answer arrives, and it’s about frogs.
+**Months later:** The fisherwoman from the pool comes to say what it cost, or why he really asked.
 
 **Source:** [Apophis and Seqenenre](https://archive.org/details/in.ernet.dli.2015.532519), about 1200 BC. Story. Passage: Erman, p. 165 and following. Adolf Erman, English by A. M. Blackman, 1927. Checked in a translation.
 

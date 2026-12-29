@@ -1430,9 +1430,11 @@ export const PAGES = [
     id: "loud-hippos",
     part: "book",
     t: "The hippos were too loud",
-    opens: /the hippos in your pool/i,
-    real: "In an old story, a ruler in the north sent a message to Thebes to say that the hippos there kept him awake at night. They were hundreds of kilometres away. The ruler of Thebes was silent for a long time, because he didn’t know what to answer. The end of the story is lost. In real life the two sides did go to war.",
-    made: "Byblos, the messenger, and the three reasons for it.",
+    opens: /the hippos in the pool at Thebes/i,
+    real: "In an old story, a ruler in the north sent a message to Thebes and asked for its hippo pool to be cleared, because the noise kept him awake day and night. He was hundreds of kilometres away. The ruler of Thebes was silent for a long time, because he didn’t know what to answer. The end of the story is lost. In real life the two sides did go to war.",
+    guess:
+      "Nobody knows for certain what the message meant. It may have been an insult, a riddle, or an excuse to start a war.",
+    made: "The leader of Coptos, and his three reasons. In the story it’s a far-off ruler who complains, and not a neighbour.",
     from: [
       {
         t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 165 and after",
