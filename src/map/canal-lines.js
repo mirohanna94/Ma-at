@@ -49,12 +49,12 @@ export const CANAL_LINES = {
     beside(-15.5, -1, 28.03),
     beside(-19.5, -1, 29.98),
   ],
-  // On the bank opposite Memphis, past Heliopolis, and into the long arm.
+  // On the bank opposite Memphis, past Heliopolis, and into the long arm. The track from the copper mine keeps the ground beside it.
   memphis: [
-    fromBank(15.6, 1),
-    beside(15.9, 1, 6.04),
-    beside(15, 1, 9.23),
-    beside(12.5, 1, 10.51),
+    fromBank(13.7, 1),
+    beside(13.9, 1, 5.6),
+    beside(13.2, 1, 8.6),
+    beside(11, 1, 9.9),
     beside(8, 1, 10.0),
     beside(3, 1, 10.27),
     beside(-1.6, 1, 11.66),
