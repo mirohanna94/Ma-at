@@ -3,6 +3,7 @@ import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
 import "../events/house-of-life.js";
+import "../events/later-hunger.js";
 import { settlementsSendSomebody } from "../events/settlement-visitors.js";
 import { drawEvent } from "../events/events.js";
 import { edfuPassesSeason } from "../events/hathor.js";
@@ -13,6 +14,8 @@ import { invasionPassesSeason } from "../invasion/march.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
+import { agendasPassSeason } from "./agendas.js";
+import { boatsPassSeason } from "./boats.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catPassesSeason } from "./cat.js";
@@ -38,6 +41,15 @@ import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
 import { desertTakesItsShare, mineGold } from "./mine.js";
 import { copperPassSeason, goldForThePalace, metalsPassSeason, mineCopper } from "./metals.js";
+import { acaciaPassesSeason } from "./acacia-season.js";
+import { feluccasPassSeason } from "./feluccas-season.js";
+import { linenPassesSeason } from "./linen-season.js";
+import { JARS, pressWine } from "./wine.js";
+import { winePassesSeason } from "./wine-season.js";
+import { copperGoodsPassSeason } from "./copper-goods-season.js";
+import { statuesPassSeason } from "./statues-season.js";
+import { WINE_NOTES } from "../text/wine.js";
+import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
 import { ordersPassSeason } from "./changed-orders.js";
@@ -55,6 +67,7 @@ import { childrenReadyToLearn, stoneNeeded, townsPassSeason } from "./towns.js";
 import { monthsNextSeason, monthsSpent } from "./time.js";
 import { TURNED, turnedPriestActs, willPlot } from "./turned.js";
 import { caravansReturn } from "./trade.js";
+import { landsPassSeason } from "../lands/nubia-scenes.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
 import {
   FIELDS,
@@ -78,6 +91,7 @@ export function rollFlood() {
 
 export function passSeason() {
   adviceRemembered();
+  agendasPassSeason();
   const spent = monthsSpent();
   const where = state.at;
   const flooding = state.season === 0;
@@ -180,8 +194,8 @@ export function passSeason() {
   if (state.season === 2) {
     const wineMade = wineFrom(Math.min(working.vines, state.planted.vines || 0));
     if (wineMade) {
-      state.wine += wineMade;
-      note("The vineyards gave " + wineMade + " jars of wine.", "good");
+      const { q } = pressWine(wineMade);
+      note(WINE_NOTES.made.replace("{wine}", wineMade * JARS).replace("{how}", WINE_NOTES.how[q]), "good");
     }
   }
   state.grain -= eaten;
@@ -343,7 +357,15 @@ export function passSeason() {
     letterFromHome();
   }
   if (!state.over) {
+    boatsPassSeason();
     metalsPassSeason(dugNow);
+    papyrusPassesSeason();
+    linenPassesSeason();
+    winePassesSeason();
+    acaciaPassesSeason();
+    statuesPassSeason();
+    copperGoodsPassSeason();
+    feluccasPassSeason();
   }
   changeOfHeart();
   return state;
@@ -363,6 +385,7 @@ function seasonHappenings() {
   catPassesSeason();
   faithIsAsked();
   settlementsSendSomebody();
+  landsPassSeason();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }

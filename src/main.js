@@ -1,4 +1,5 @@
 // Starts the game: builds the map, connects the buttons, then draws a frame over and over.
+import { buildLandButtons } from "./ui/land-info.js";
 import { buildWorld } from "./art/build-world.js";
 import { watchWindowSize } from "./movement/camera.js";
 import { drawFrame } from "./movement/frame.js";
@@ -8,6 +9,7 @@ import { positionLabels } from "./ui/labels.js";
 import { setUpMapInput } from "./ui/map-input.js";
 import { buildMapTags } from "./ui/map-tags.js";
 import { setUpMenu, setUpNightButton } from "./ui/menu.js";
+import { setUpPalace } from "./ui/palace.js";
 import { setUpRefresh } from "./ui/refresh-button.js";
 import { setUpReviewFlags } from "./ui/review-flags.js";
 import { setUpBook } from "./ui/scribe-book.js";
@@ -43,12 +45,14 @@ newGame();
 setUpTurnButtons();
 setUpMenu();
 buildMapTags();
+buildLandButtons();
 setUpMapInput();
 setUpSheets();
 setUpWorkersSheet();
 setUpBook();
 setUpSebayt();
 setUpNightButton();
+setUpPalace();
 setUpTitle();
 setUpStart();
 hushWhenHidden();

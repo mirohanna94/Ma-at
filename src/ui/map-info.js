@@ -1,6 +1,9 @@
 // The small windows about a city, a ruin, a building or a workplace.
 import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
+import { THE_CITY } from "../text/childhood.js";
+import { stepAway } from "./beside-you.js";
+import { sayOnBoard } from "./on-the-water.js";
 import { firstVisit } from "../events/as-a-child.js";
 import { visitCity } from "../events/city-visits.js";
 import { enemyName, march, marching } from "../invasion/enemies.js";
@@ -11,13 +14,15 @@ import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
+import { moodText, whyText } from "../rules/city-moods.js";
+import { refusesToWork } from "../rules/cities.js";
 import { mineCost } from "../rules/mine.js";
 import { siteHasWater } from "../rules/river.js";
 import { estimateText } from "../rules/orders.js";
 import { standWith } from "../rules/stand.js";
 import { ordersGiven } from "../rules/changed-orders.js";
 import { crewsInShops } from "../rules/city-crews.js";
-import { craftText } from "./workshop-band.js";
+import { craftText } from "./workshop-lines.js";
 import { state } from "../rules/state.js";
 import { canSailTo, monthsLeft, seenThisSeason } from "../rules/time.js";
 import { shortHandedPlace, shortHandedText, townspeopleText, workRate } from "../rules/work.js";
@@ -25,6 +30,7 @@ import { townText } from "../rules/towns.js";
 import { sound } from "../sound/music.js";
 import { inUnits } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
+import { REFUSING } from "../text/city-growth.js";
 import { CITY_WORKS } from "../text/metals.js";
 import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { buildingWall, wallFading } from "../text/walls.js";
@@ -62,6 +68,10 @@ const shopText = (index) =>
     .filter((crew) => crew.city === index)
     .map((crew) => `${CITY_WORKS[crew.place]} ${craftText(crew)}`);
 
+// What people there think of the pharaoh, and the last thing that changed it. Never as a number.
+const feelingLines = (city) =>
+  state.childhood || city.held ? [] : [moodText(city), whyText(city)].filter(Boolean);
+
 export function showCityInfo(index, x, y) {
   const place = CITIES[index];
   const city = state.cities[index];
@@ -88,17 +98,23 @@ export function showCityInfo(index, x, y) {
     infoEl.hidden = true;
     sound.sfx("drop");
     sailTo(citySpot(index), () => (state.childhood ? firstVisit() : visitCity(index)), index);
+    if (state.childhood) {
+      stepAway();
+      sayOnBoard({ who: "father", mood: "calm", text: THE_CITY.onTheWay });
+    }
   };
   infoEl.replaceChildren(
     box,
     make("div", "", place.t),
     ...(townText(index) ? [make("div", "", townText(index))] : []),
+    ...feelingLines(city).map((text) => make("div", "", text)),
     ...shopText(index).map((text) => make("div", "", text)),
     ...(city.held
       ? [make("div", "ill", capital(enemyName()) + " have taken it. Your commander can try to win it back.")]
       : marching() && march().city === index && !march().quiet
         ? [make("div", "ill", capital(enemyName()) + " are on their way here.")]
         : []),
+    ...(refusesToWork(city) ? [make("div", "ill", REFUSING)] : []),
     ...(city.moved
       ? [
           make(

@@ -2,9 +2,17 @@
 // They are drawn afresh in every frame, so that they can move, grow and be used up.
 import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { ACACIA_BUILDERS } from "./acacia-models.js";
+import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
+import { dogShape } from "./animal-models.js";
+import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
 import { BLUE, RED } from "./palette.js";
+import { CARVING_BUILDERS } from "./carving-models.js";
+import { LINEN_BUILDERS } from "./linen-models.js";
+import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { cone, dome } from "./round-shapes.js";
+import { oar } from "./sailing-boats.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 
@@ -13,7 +21,7 @@ const PALE_WOOD = "#b98a55";
 const MUD = "#b98650";
 const WET_MUD = "#7d5a36";
 const BLACK_LAND = "#5d4327";
-const CLAY = "#b5634c";
+const CLAY = "#9e6450";
 const LIMEWASH = "#f1e6cd";
 const LINEN = "#f3ead6";
 const REED = "#b98a4e";
@@ -41,6 +49,12 @@ const keel = () => [
 
 // Every entry: the parts of the model, and whether it throws a shadow.
 const BUILDERS = {
+  ...PAPYRUS_BUILDERS,
+  ...LINEN_BUILDERS,
+  ...CARVING_BUILDERS,
+  ...ACACIA_BUILDERS,
+  ...ANGRY_CITY_MODELS,
+  ...JOB_MODELS,
   // One pass of the plough, a unit long.
   furrow: { parts: () => [box(1, 0.05, 0.046, BLACK_LAND, 0, 0, 0)], flat: true },
   stubble: {
@@ -114,6 +128,7 @@ const BUILDERS = {
   copperBar: {
     parts: () => [box(0.13, 0.045, 0.07, "#c4633a"), box(0.09, 0.02, 0.05, "#e08a55", 0, 0.045, 0)],
   },
+  oar: { parts: () => [oar()] },
   goldBar: { parts: () => [box(0.1, 0.04, 0.05, "#e8b53a"), box(0.07, 0.02, 0.035, "#ffe07a", 0, 0.04, 0)] },
   chaff: { parts: () => [box(0.022, 0.012, 0.012, "#f5dc91")], flat: true },
   sledge: {
@@ -216,6 +231,15 @@ const BUILDERS = {
     ],
     flat: true,
   },
+  // Held at the thick end, and leaning out over the water, with the line and its float.
+  fishingRod: {
+    parts: () => [
+      placeShape(box(0.014, 0.014, 0.7, WOOD), 0, 0.12, 0.33, -0.36),
+      box(0.005, 0.45, 0.005, "#efe6cf", 0, -0.22, 0.66),
+      box(0.03, 0.03, 0.03, RED, 0, -0.24, 0.66),
+    ],
+    flat: true,
+  },
   raft: {
     parts: () => [
       box(0.62, 0.09, 1.5, WOOD, 0, -0.02, 0),
@@ -282,17 +306,7 @@ const BUILDERS = {
       ...legs("#b37a44", 0.17, 0.075, 0.022, 0.014),
     ],
   },
-  dog: {
-    parts: () => [
-      box(0.16, 0.06, 0.05, "#a8703c", 0, 0.1, 0),
-      box(0.06, 0.05, 0.045, "#a8703c", 0.11, 0.15, 0),
-      box(0.05, 0.03, 0.03, "#8a5a2e", 0.155, 0.15, 0),
-      box(0.016, 0.04, 0.01, "#8a5a2e", 0.095, 0.19, 0.015),
-      box(0.016, 0.04, 0.01, "#8a5a2e", 0.095, 0.19, -0.015),
-      placeShape(box(0.015, 0.09, 0.015, "#8a5a2e"), -0.09, 0.17, 0, 0, 0, 0.5),
-      ...legs("#8a5a2e", 0.1, 0.06, 0.018, 0.016),
-    ],
-  },
+  dog: { parts: () => [dogShape()] },
   ibis: {
     parts: () => [
       dome(0.055, 0.06, "#ffffff", 0, 0.1, 0, 6),
@@ -354,7 +368,26 @@ const BUILDERS = {
 };
 
 // Things that src/art/land-models.js has already made.
-const BORROWED = ["cow", "goat", "donkey", "boat", "canoe", "smoke", "wheatGreen", "wheatRipe", "stall"];
+const BORROWED = [
+  "cow",
+  "goat",
+  "donkey",
+  "felucca",
+  "feluccaTiedUp",
+  "cedarBoat",
+  "cedarBoatTiedUp",
+  "cedarBoatRowing",
+  "canoe",
+  "smoke",
+  "wheatGreen",
+  "wheatRipe",
+  "stall",
+  "wineJar",
+  "graniteBlock",
+  "seatedPharaoh",
+  "sphinx",
+  "namingStone",
+];
 
 const pools = {};
 const place = new Object3D();

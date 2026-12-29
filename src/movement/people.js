@@ -7,6 +7,7 @@ import { riverZ, workSpot } from "../map/geography.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { crewsAt } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
+import { monthNow } from "../rules/time.js";
 import {
   facingBarge,
   farmersPlaceAtDock,
@@ -67,7 +68,28 @@ export function hairOf(number) {
   return HAIR_STYLES[(number * 5 + Math.floor(number / 7)) % HAIR_STYLES.length];
 }
 
+// The same people do something else each month, from the flood to the harvest.
+const WATER = { carries: "waterYoke" };
+const VINE_WORK = {
+  0: [
+    ["pick", "talk", WATER],
+    ["pick", "pick", WATER],
+    ["pick", "pick", WATER],
+    ["pick", "hoe", WATER],
+  ],
+  1: [
+    ["hoe", "hoe", WATER],
+    ["pick", "pick", WATER],
+    ["pick", "hoe", WATER],
+    ["pick", "pick", WATER],
+  ],
+  2: [["pick", "pick", WATER], ["pick", "pick", WATER], WORK_AT_PLACE.vines, ["mould", "pick", "talk"]],
+};
+
 function workOf(place, member, season) {
+  if (place === "vines" && VINE_WORK[season]) {
+    return VINE_WORK[season][monthNow() - 1][member];
+  }
   return (WORK_AT_PLACE[place] || FIELD_WORK[season])[member];
 }
 
@@ -146,9 +168,10 @@ function standingSpot(place, group, member) {
       member === 2 ? Math.PI : 0,
     ];
   }
+  // At the canal they stand in the ditch while they dig, and on the bank once the water is in.
   return [
     spot.x - 1.4 + (group % 3) * 1.15 + nudgeX,
-    spot.z + 0.1 + Math.floor(group / 3) * 0.8 + nudgeZ,
+    spot.z + (place === "canals" && monthNow() > 2 ? 0.72 : 0) + Math.floor(group / 3) * 0.8 + nudgeZ * 0.6,
     (member - 1) * 0.6,
   ];
 }

@@ -9,6 +9,7 @@ import { cheerEveryone } from "./moods.js";
 import { pick, randInt, random } from "./random.js";
 import { scribeAges, scribeDies } from "./scribe.js";
 import { state } from "./state.js";
+import { chooseSuccessor } from "./successors.js";
 import { DOCTOR_NAMES } from "../text/people.js";
 import { KING_ILLNESSES } from "../text/sickness.js";
 
@@ -98,7 +99,14 @@ export function healthPasses() {
   if (state.doc.age > 62 && random() < 0.12) {
     const doc = state.doc;
     newDoctor(doc);
-    note(doc.n + " has died. " + state.doc.n + " is the palace doctor now.");
+    note(doc.n + " the doctor has died.", "odd");
+    queueScene(
+      chooseSuccessor(
+        "doctor",
+        "died",
+        doc.n + " the doctor died in his sleep last night, and he was past sixty. ",
+      ),
+    );
   }
   if (!king.warned && state.turn - (king.t0 || 0) > 3 && random() < 0.1) {
     king.warned = 1;
@@ -324,7 +332,8 @@ export function visitDoctor() {
       f: () => {
         const doctorName = doc.n;
         newDoctor();
-        note(doctorName + " was sent away. " + state.doc.n + " is the palace doctor now.");
+        note(doctorName + " was sent away.");
+        queueScene(chooseSuccessor("doctor"));
         return answer(
           "hurt",
           "I’ll go today, then. When you choose the next one, Pharaoh, ask them to tell you about something that they don’t know, and if they can’t think of anything, I’d be careful of what they give you to drink.",
@@ -411,7 +420,8 @@ export function doctorOnTrial() {
               newDoctor();
               honestyRipples(0.3);
               comeBackLater("letter-from-byblos", 9, { doctor: doctorName });
-              note(doctorName + " left on a ship. " + state.doc.n + " is the palace doctor now.");
+              note(doctorName + " left on a ship.");
+              queueScene(chooseSuccessor("doctor"));
               return answer(
                 "hurt",
                 "There’s a ship for Byblos that leaves before it’s light, and I’ll see that he’s on it. The court won’t like it, so I’d rather that they heard about it tomorrow.",

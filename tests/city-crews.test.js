@@ -236,7 +236,7 @@ test("people left at home send in what their city is good for, and nothing once 
   for (const crew of cityCrews()) {
     sendCrew(crew, "canals");
   }
-  assert.deepEqual(Object.values(crewRules.madeAtHome()), [0, 0, 0, 0]);
+  assert.deepEqual(Object.values(crewRules.madeAtHome()), [0, 0, 0, 0, 0]);
 });
 
 test("every trade has something to do at home, and something to find", () => {

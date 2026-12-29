@@ -1,7 +1,9 @@
 // What happens when you call an official or a child in to talk.
+import { canConquerNubia } from "../lands/nubia.js";
 import { seenByPrince } from "./as-a-child.js";
 import { ask, enough } from "./asking.js";
 import { hearLater } from "./hear-later.js";
+import { atHerDoor } from "./her-room.js";
 import { childrenAtHome } from "./events.js";
 import { edfuOptions, refusesAnother, tooSoonForAnother } from "./hathor.js";
 import { sendOnJourney } from "./journeys.js";
@@ -28,6 +30,7 @@ import { withQuestions } from "../rules/questions.js";
 import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
+import { chooseSuccessor } from "../rules/successors.js";
 import { tasterOptions } from "../rules/taster.js";
 import { monthsLeft, spendWholeSeason, spendMonth } from "../rules/time.js";
 import { visitTrader } from "../rules/trade.js";
@@ -263,6 +266,18 @@ export function visit(who) {
               sub: state.at.barracks + " hundred men in the barracks",
               f: () => planWar(),
             },
+            ...(canConquerNubia()
+              ? [
+                  {
+                    t: "I want Kush itself, and not only its gold.",
+                    sub: "A harder war. If you win, you choose who rules it",
+                    f: () => {
+                      state.conquest = "nubia";
+                      return planWar();
+                    },
+                  },
+                ]
+              : []),
           ]
         : []),
       {
@@ -581,7 +596,7 @@ export function visit(who) {
           };
         },
       },
-      ...(!state.due && state.king.age < 56 && state.kids.length < 5 && !state.TK.baby
+      ...(state.king.f && !state.due && state.king.age < 56 && state.kids.length < 5 && !state.TK.baby
         ? [
             {
               t: "We could have another child.",
@@ -628,6 +643,10 @@ export function visit(who) {
             : { ...courtGossip("vizier", "family"), mood: "afraid" },
       },
     ];
+  }
+  if (who === "queen" && !state.king.f) {
+    const family = answer.opts.filter((option) => !/should fear/.test(option.t)); // she says that by herself
+    return atHerDoor({ mood: answer.mood, text: answer.text }, family);
   }
   if (who === "vizier") {
     answer.text =
@@ -1058,7 +1077,7 @@ function seize(faction) {
                   recordDeed("kill");
                   shiftLoyalty("army", -8);
                   newHolder("general");
-                  return null;
+                  return chooseSuccessor("general");
                 },
               },
             ],

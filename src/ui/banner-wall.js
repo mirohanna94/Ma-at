@@ -1,7 +1,6 @@
-// The wall in the workers' menu. Every crew is a banner with the sign of its city. They all stand in the field at the
-// bottom, where people farm and work at their own trades, and the pharaoh moves them onto the wall above it, which has a
-// place for each job. A banner can be
-// dragged, or tapped and then the place tapped.
+// The season's work, on the four stones in the court. Every crew is a banner with the sign of its city. They all stand in
+// the field at the bottom, where people farm and work at their own trades, and the pharaoh moves them onto a stone, which
+// has a place for each job. A banner can be dragged, or tapped and then the place tapped.
 import { byId, make } from "../lib/dom.js";
 import {
   cityCrews,
@@ -41,14 +40,33 @@ import {
 import { CREW_WORK } from "../text/orders.js";
 import { SHOP_WORK } from "../text/metals.js";
 import { BUILDINGS } from "../text/places.js";
+import { STONES } from "../text/agendas.js";
 import { carveText } from "./carving.js";
+import {
+  isInView,
+  isNarrow,
+  lineOf,
+  lookAt,
+  setUpStones,
+  showStones,
+  stepBack,
+  stepCloser,
+  stonesShown,
+} from "./court-stones.js";
+import { personFor } from "./people.js";
+import { followStones } from "./stones-visit.js";
 import { yieldText } from "./hud.js";
-import { craftText, shopLines, showWorkshops } from "./workshop-band.js";
+import { craftText, shopLines, shopsNow } from "./workshop-lines.js";
 import { coils } from "./workers-sheet.js";
 
 const RED = [150, 40, 20];
+const BROWN = [120, 62, 28];
 const FAR_ENOUGH = 7; // pixels before a press becomes a drag
-const NEAR_THE_EDGE = 70;
+const TIME_TO_TURN = 450; // a banner held over a stone at the side brings that stone into view
+
+// The people of a crew, as the Egyptians wrote them, carved beside their banner.
+const PEOPLE_AT = { barracks: "\u{1300E}" };
+const AT_WORK = "\u{13028}";
 
 let picked = null; // the crew whose banner is in the pharaoh's hand
 let afterMove = () => {};
@@ -69,15 +87,19 @@ export function showWall(carved) {
   }
   let count = 0;
   const banners = (crews) => crews.map((crew) => banner(crew, carved, count++));
+  const open = [...crewPlacesNow(), ...shopsNow()];
   byId("work").classList.toggle("choosing", !!picked);
-  byId("pockets").replaceChildren(
-    ...crewPlacesNow().map((place) => pocket(place, banners(crewsOf(place)), carved)),
-  );
-  showWorkshops((shop) => pocket(shop, banners(crewsOf(shop)), carved), carved);
+  showStones((index) => {
+    const places = STONES[index].places.filter((place) => open.includes(place));
+    return places.map((place) => job(place, banners(crewsOf(place)), carved, places.length === 1));
+  });
   showField(carved);
   if (carved) {
-    for (const emblem of byId("work").querySelectorAll(".pocket .emblem")) {
+    for (const emblem of byId("steles").querySelectorAll(".emblem")) {
       carveText(emblem, { rgb: RED, keep: 1.2, fat: 0.02, lit: 1, mid: true });
+    }
+    for (const person of byId("steles").querySelectorAll(".crowd b")) {
+      carveText(person, { rgb: BROWN, keep: 0.9, fat: 0.02, lit: 1 });
     }
   }
 }
@@ -102,19 +124,48 @@ function banner(crew, carved, index) {
   return button;
 }
 
-function pocket(place, banners, carved) {
-  const box = make("div", "pocket");
+function job(place, banners, carved, only) {
+  const box = make("div", "job");
   box.dataset.place = place;
+  box.classList.toggle("only", only);
   box.classList.toggle("nobody", !banners.length);
   box.classList.toggle("suits", !!picked && skillAt(picked, place) === "best");
-  const price = make("small", "price");
+  const [roomy, tight] = roomForBanners(only);
+  box.classList.toggle("many", banners.length > roomy);
+  box.classList.toggle("crowded", banners.length > tight);
+  const heading = make("h4", "", nameOf(place));
   if (!carved) {
+    const price = make("small", "price");
     price.append(...coils(crewCost(place)), banners.length ? " for one more" : " a season");
+    heading.append(" ", price);
   }
   const stand = make("div", "stand");
-  stand.append(...banners);
-  box.append(make("h4", "", nameOf(place)), price, stand, ...whatComesOfIt(place));
+  stand.append(
+    ...banners.flatMap((one) => [one, ...(banners.length < 3 ? [crowd(place, banners.length)] : [])]),
+  );
+  const words = make("div", "comes");
+  words.append(...whatComesOfIt(place));
+  box.append(heading, stand, words);
   return box;
+}
+
+// How many banners fit at their full size, and how many when they stand closer.
+function roomForBanners(only) {
+  const stones = stonesShown();
+  if (isNarrow()) {
+    return stones === 1 ? (only ? [4, 8] : [2, 3]) : stones === 2 ? (only ? [1, 4] : [0, 0]) : [0, 0];
+  }
+  return only ? [6, 12] : stones === 1 ? [4, 7] : stones === 2 ? [3, 5] : [1, 2];
+}
+
+function crowd(place, crews) {
+  const people = make("span", "crowd");
+  people.setAttribute("aria-hidden", "true");
+  const room = isNarrow() ? 2 : stonesShown() === 1 ? 4 : 3;
+  for (let count = 0; count < Math.max(1, Math.floor(room / crews) - (crews - 1)); count++) {
+    people.append(make("b", "", PEOPLE_AT[place] ?? AT_WORK));
+  }
+  return people;
 }
 
 // What you'd see of it: the work itself, how good the people are, and who dies.
@@ -146,6 +197,7 @@ function whatComesOfIt(place) {
 // Where a banner has been taken out, the wheat is left standing.
 function showField(carved) {
   const field = byId("field");
+  const scrolled = field.querySelector(".stand")?.scrollLeft;
   const crews = cityCrews().filter((crew) => !state.cities[crew.city].held);
   const atHome = crews.filter((crew) => !crew.place);
   field.dataset.place = "";
@@ -177,6 +229,7 @@ function showField(carved) {
     words.append(FIELD.empty);
   }
   field.replaceChildren(words, stand);
+  stand.scrollLeft = scrolled || 0;
 }
 
 // "8 𓍢 of grain, 6 deben of gold and 25 jars of wine"
@@ -231,33 +284,64 @@ function whatHeSays(crew, place, index) {
 function moveTo(crew, place) {
   picked = null;
   if ((crew.place || "") === place) {
-    afterMove(aboutCrew(crew).replace(PICK_A_PLACE, "").trim());
+    afterMove(aboutCrew(crew).replace(PICK_A_PLACE, "").trim(), place || "home");
     return;
   }
   sendCrew(crew, place || null);
   sound.sfx("drop");
-  afterMove(whatHeSays(crew, place, state.turn + crew.id));
+  afterMove(whatHeSays(crew, place, state.turn + crew.id), place || "home");
 }
 
 const crewOfButton = (button) => cityCrews().find((crew) => crew.id === +button.dataset.crew);
-const placeUnder = (x, y) => document.elementFromPoint(x, y)?.closest("[data-place]");
+const placeUnder = (x, y) => {
+  const place = document.elementFromPoint(x, y)?.closest("[data-place]");
+  return place?.closest(".aside") ? null : place;
+};
+const stoneAside = (x, y) => document.elementFromPoint(x, y)?.closest(".stele.aside")?.dataset.stone;
 
-// `changed` is told what to say each time something has moved.
+// `changed` is told what to say each time something has moved, and where to: "picked", "home" or a workplace.
 export function setUpWall(changed) {
   afterMove = changed;
   const wall = byId("work");
+  setUpStones(() => {
+    if (!wall.hidden) {
+      showWall(wall.classList.contains("given"));
+      followStones();
+    }
+  });
 
   wall.addEventListener("click", (event) => {
+    const { target } = event;
+    const stele = target.closest(".stele");
+    const looks = target.closest(".looks");
+    if (looks && !stele.classList.contains("aside")) {
+      changed(`${personFor(looks.dataset.who).n}: “${lineOf(looks.dataset.who)}”`);
+      return;
+    }
+    if (stele && !isInView(+stele.dataset.stone)) {
+      lookAt(stonesShown(), +stele.dataset.stone);
+      return;
+    }
+    const button = target.closest(".banner");
+    const place = target.closest("[data-place]");
+    if (!picked && !button) {
+      if (stele) {
+        stepCloser(+stele.dataset.stone);
+      } else if (target.closest("#room") && !target.closest("button")) {
+        stepBack();
+      } else if (isNarrow() && target.closest("#field")) {
+        changed(byId("field").querySelector("p").textContent);
+      }
+      return;
+    }
     if (wall.classList.contains("given")) {
       return;
     }
-    const button = event.target.closest(".banner");
-    const place = event.target.closest("[data-place]");
     if (button && !picked) {
       const crew = crewOfButton(button);
       if (crew.place !== MARCHING) {
         picked = crew;
-        changed(aboutCrew(crew));
+        changed(aboutCrew(crew), "picked");
       }
     } else if (picked && place) {
       moveTo(picked, place.dataset.place);
@@ -273,7 +357,8 @@ export function setUpWall(changed) {
     const { width, height, left, top } = button.getBoundingClientRect();
     let flying = null;
     let over = null;
-    let scrolling = 0;
+    let aside;
+    let turning = 0;
     const move = ({ clientX: x, clientY: y, pointerId }) => {
       if (pointerId !== event.pointerId) {
         return;
@@ -296,16 +381,20 @@ export function setUpWall(changed) {
       over?.classList.remove("over");
       over = placeUnder(x, y);
       over?.classList.add("over");
-      // On a phone the places may be further up than the screen shows.
-      const { top: edge, bottom } = wall.getBoundingClientRect();
-      scrolling = y < edge + NEAR_THE_EDGE ? -9 : y > bottom - NEAR_THE_EDGE ? 9 : 0;
+      const stone = stoneAside(x, y);
+      if (stone !== aside) {
+        aside = stone;
+        clearTimeout(turning);
+        if (stone) {
+          turning = setTimeout(() => lookAt(stonesShown(), +stone), TIME_TO_TURN);
+        }
+      }
     };
-    const scroll = setInterval(() => scrolling && wall.scrollBy(0, scrolling), 16);
     const finish = ({ type, pointerId }) => {
       if (pointerId !== event.pointerId) {
         return;
       }
-      clearInterval(scroll);
+      clearTimeout(turning);
       removeEventListener("pointermove", move);
       removeEventListener("pointerup", finish);
       removeEventListener("pointercancel", finish);
@@ -320,7 +409,7 @@ export function setUpWall(changed) {
       wall.addEventListener("click", swallow, true);
       setTimeout(() => {
         wall.removeEventListener("click", swallow, true);
-        if (over && type === "pointerup") {
+        if (over?.isConnected && type === "pointerup") {
           moveTo(crew, over.dataset.place);
         }
       });

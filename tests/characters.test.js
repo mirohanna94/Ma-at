@@ -59,9 +59,11 @@ for (const post of ["priest", "general", "governor", "vizier", "eyes", "scribe",
       now().aud = 3;
       const ask = choose(visit(post), "somebody else to have your place");
       const fates = choose(ask, "nothing wrong");
-      const next = choose(choose(fates, words), "next one");
+      const three = choose(choose(fates, words), "decided");
+      const met = three.opts[0].f();
+      choose(met, "place is yours");
       assert.notEqual(nameNow(), before);
-      assert.ok(next.text);
+      assert.ok(three.opts[0].t.includes(nameNow()));
       const killed = now().deeds.filter((deed) => deed.k === "kill").length - deaths;
       assert.equal(killed, words === "put to death" ? 1 : 0);
     });

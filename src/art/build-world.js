@@ -1,8 +1,10 @@
 // Builds the whole 3D map, in order. Keep this order: map/scatter.js depends on it.
 import { buildChannels } from "./channels.js";
 import { buildCities } from "./city-models.js";
+import { buildForeignLands } from "./foreign-lands.js";
 import { buildFields } from "./fields.js";
 import { buildDesertEdge, buildGround } from "./ground.js";
+import { buildFish } from "./fish-models.js";
 import { buildLivingLand } from "./living-land.js";
 import { buildRiverLife } from "./river-life-models.js";
 import { makeRoomForMonuments } from "./monuments.js";
@@ -15,7 +17,8 @@ import { loadModels } from "./shapes.js";
 import { buildSphinx } from "./sphinx.js";
 import { buildStage } from "./stage.js";
 import { buildThebesTemple } from "./thebes-temple.js";
-import { buildWater } from "./water.js";
+import { plantWateredLand } from "./watered-land.js";
+import { buildStreams, buildWater } from "./water.js";
 import { buildWorkplaces } from "./workplaces.js";
 import { buildBoats } from "../movement/boats.js";
 import { buildFerries } from "../movement/ferries.js";
@@ -28,8 +31,10 @@ export function buildWorld() {
   buildWater();
   buildDesertEdge();
   buildFields();
+  buildStreams();
   buildChannels();
   plantPalmsAndReeds();
+  plantWateredLand();
   buildPyramids();
   buildSphinx();
   buildOldTemple();
@@ -45,4 +50,6 @@ export function buildWorld() {
   buildFerries();
   buildLivingLand();
   buildRiverLife();
+  buildForeignLands();
+  buildFish();
 }

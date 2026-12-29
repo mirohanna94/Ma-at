@@ -149,6 +149,8 @@ export function showLand() {
     state.at.barracks,
     state.at.quarry,
     state.built.length,
+    land.cities.map((city) => (city?.works ?? []).map(({ kind, fallen }) => kind + (fallen ?? 0))).join(),
+    state.woods && Object.values(state.woods.trees).join(),
     livingSettlements()
       .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))
       .join(),
@@ -315,7 +317,7 @@ function startMovers(name, kind, most) {
 }
 
 function animateBoats(seconds, bargeX) {
-  const sails = startMovers("sailing", "boat", 32);
+  const sails = startMovers("sailing", "felucca", 32);
   const water = state.season === 0 ? 0.02 : -0.1;
   boats.forEach((boat, index) => {
     boat.x += boat.speed * seconds;
@@ -364,7 +366,7 @@ function animateSmoke(time) {
 }
 
 // Farms grow the same crops at the same pace as the fields, one stretch of the river at a time.
-const WATERED_COLOURS = ["#8f9a52", "#7fa04c", "#d9b75c"];
+const WATERED_COLOURS = ["#8f9a52", "#748a48", "#cfae5e"];
 const wateredGoal = new Color();
 
 function growFarmCrops(seconds) {

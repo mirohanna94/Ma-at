@@ -1,5 +1,5 @@
 // Choosing names nobody else has, and putting the right names into a line of text.
-import { pick } from "./random.js";
+import { freshName } from "./random.js";
 import { state } from "./state.js";
 import { COURT } from "../text/people.js";
 
@@ -39,20 +39,61 @@ const COURT_SPARE_NAMES = {
   ],
   vizier: ["Nespakashuty", "Pamiu", "Hor", "Djedkhons", "Paser", "Rahotep", "Neferrenpet", "Padineith"],
   eyes: ["Kheti", "Ruiu", "Tjay the quiet", "Mery", "Mahu", "Ipi", "Sennedjem", "Nebwa"],
-  scribe: ["Ankhu"],
 };
 
+// For those who come from the towns to ask for a place at court.
+const TOWN_NAMES = [
+  "Ankhpakhered",
+  "Besenmut",
+  "Nakhtefmut",
+  "Nespaneferher",
+  "Pamose",
+  "Pediese",
+  "Wennefer",
+  "Bakenkhons",
+  "Hori",
+  "Butehamun",
+  "Panebmontu",
+  "Sutimose",
+  "Khonsuemheb",
+  "Djedmontu",
+  "Pakhnum",
+  "Nesmontu",
+  "Irethoreru",
+  "Paneferher",
+  "Bakenamun",
+  "Djehutyirdis",
+  "Nespamedu",
+  "Tjaenhesret",
+  "Amenhirkhopshef the younger",
+  "Pabasa",
+  "Espanebdjed",
+];
+
+// Names that nobody else has, at least three of them. When all have been used, those from long ago come round again.
+export function freeCourtNames(post) {
+  const around = [
+    ...Object.values(state.court).map((official) => official.n),
+    ...state.cities.map((city) => city.noble.n),
+    ...state.kids.map((child) => child.n),
+    ...state.kin.map((relative) => relative.n),
+    state.king.n,
+    state.doc?.n,
+  ];
+  const all = [...TOWN_NAMES, ...(COURT_SPARE_NAMES[post] || [])].filter((name) => !around.includes(name));
+  const free = all.filter((name) => !state.used.includes(name));
+  return free.length >= 3 ? free : all;
+}
+
 export function pickName(names) {
-  const names2 = names.filter((name) => !state.used.includes(name));
-  const choice = pick(names2.length ? names2 : names);
+  const choice = freshName(names, state.used);
   state.used.push(choice);
   return choice;
 }
 
 export function pickCourtName(post) {
   const names = COURT_SPARE_NAMES[post].filter((item) => item !== nameOfPost(post));
-  const free = names.filter((item) => !state.used.includes(item));
-  const choice = pick(free.length ? free : names);
+  const choice = freshName(names, state.used);
   state.used.push(choice);
   return choice;
 }

@@ -10,25 +10,38 @@ import {
   patienceLost,
   startChanging,
 } from "../rules/changed-orders.js";
+import { isOut } from "../rules/childhood.js";
 import { adviserSays, followOrdersFrom, placeEveryone, spareGrain } from "../rules/orders.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
 import { MOST_TOWNSPEOPLE } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { COIL, hundredsOfSacks } from "../text/amounts.js";
+import { OVER_HIS_SHOULDER } from "../text/childhood.js";
 import { CARVED, CHANGING, NEW_BUILDING } from "../text/orders.js";
+import { ASK_AN_ADVISER, WHOSE_PLAN } from "../text/agendas.js";
 import { engraveOnly, makeStone } from "./big-stone.js";
 import { standingFigure } from "./court-wall.js";
 import { playerDid } from "./lesson-steps.js";
+import { closeTrades, setUpTrades, showTrades } from "./trades-panel.js";
 import { putDown, setUpWall, showWall } from "./banner-wall.js";
+import { enterTheCourt, isNarrow, lookAt } from "./court-stones.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say, TITLES } from "./people.js";
 import { saveGame } from "./saves.js";
 import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
+import { flyToStones, followStones } from "./stones-visit.js";
 import { readyCourt } from "./wall-picture.js";
 
-const TIME_TO_READ = 2600; // the carved numbers stay in view this long before the menu closes
+// While the player is still a boy, his father stands behind him and says what to do next.
+function fatherSays(where) {
+  const { start, picked, home, other, finish } = OVER_HIS_SHOULDER;
+  const words = { start, picked, home }[where] ?? (OVER_HIS_SHOULDER[where] ?? other) + finish;
+  return `Your father: “${words}”`;
+}
+
+const TIME_TO_READ = 2600; // the carved banners stay in view this long before the menu closes
 let closing = 0;
 
 export function openWorkers() {
@@ -61,9 +74,19 @@ export function openWorkers() {
     }),
   );
   putDown();
+  closeTrades();
+  enterTheCourt();
+  byId("adv").hidden = true;
   refreshWorkers(
-    ordersGiven() ? CARVED : state.advice ? adviserSays(state.advice) : "These are your own orders.",
+    ordersGiven()
+      ? CARVED
+      : state.advice
+        ? adviserSays(state.advice)
+        : state.childhood
+          ? fatherSays("start")
+          : "These are your own orders.",
   );
+  flyToStones();
 }
 
 export function refreshWorkers(text) {
@@ -81,6 +104,8 @@ export function refreshWorkers(text) {
   refreshPopulation();
   refreshSpareGrain(carved);
   showWall(carved);
+  followStones();
+  showTrades(() => showWall(ordersGiven()));
 }
 
 // Grain is shown in hundreds of sacks, with a coil of rope for each hundred, as in the top corner.
@@ -106,11 +131,17 @@ function refreshButtons(carved) {
   const changing = changingOrders();
   byId("work").classList.toggle("given", carved);
   byId("wtitle").textContent = carved ? "Your orders this season" : "Where will your crews go?";
-  byId("wsub").hidden = carved;
-  byId("callup").hidden = carved && !state.called;
+  byId("callup").hidden = !!state.childhood || (carved && !state.called);
   byId("think").textContent = changing ? "Let them stand" : "I am still weighing this";
-  byId("think").hidden = byId("wok").hidden = carved;
+  byId("think").hidden = carved || !!state.childhood;
+  byId("wok").hidden = carved;
+  byId("wok").disabled = !!state.childhood && !isOut();
   byId("change").hidden = !carved;
+  byId("ask").hidden = carved;
+  if (carved) {
+    byId("adv").hidden = true;
+  }
+  byId("ask").textContent = ASK_AN_ADVISER[byId("adv").hidden ? 0 : 1];
 }
 
 // Who these people are, and the button to call up more of them for one season.
@@ -141,18 +172,26 @@ function refreshPopulation() {
 
 function workersChanged() {
   sound.sfx("pick");
-  const scrollTop = byId("work").scrollTop;
   refreshHud();
   refreshWorkers(null);
-  byId("work").scrollTop = scrollTop;
 }
 
 export function setUpWorkersSheet() {
-  makeStone(byId("work"), "#wok, #think, #change");
-  setUpWall((text) => {
+  setUpTrades();
+  makeStone(byId("orders"), "#wok, #think, #change");
+  setUpWall((text, where) => {
     workersChanged();
-    byId("asay").textContent = text;
+    byId("asay").textContent = state.childhood && where ? fatherSays(where) : text;
   });
+  byId("ask").onclick = () => {
+    const asking = byId("adv").hidden;
+    byId("adv").hidden = !asking;
+    putDown();
+    refreshWorkers(asking ? WHOSE_PLAN : "These are your own orders.");
+    if (asking) {
+      lookAt(4); // a plan covers all four stones
+    }
+  };
   byId("s1").onclick = async () => {
     sound.start();
     // The menu opens with the advisers already standing in it.
@@ -162,15 +201,16 @@ export function setUpWorkersSheet() {
     }
   };
   byId("wok").onclick = () => {
+    closeTrades();
     giveOrders();
     sound.sfx("drop");
     refreshHud();
     refreshWorkers(CARVED);
     saveGame();
-    // The plus and minus signs are gone and the numbers are cut, so let the pharaoh see it.
+    // Step back, so that the pharaoh sees everything that has been carved.
+    lookAt(isNarrow() ? 1 : 4);
     const sheet = byId("work");
     sheet.classList.add("settling");
-    byId("pockets").scrollIntoView({ block: "center" });
     clearTimeout(closing);
     if (state.childhood) {
       // His father is waiting to talk about it.
@@ -179,7 +219,7 @@ export function setUpWorkersSheet() {
           openSheet(null);
           playerDid("workers");
         },
-        window.__fast ? 5 : TIME_TO_READ,
+        window.__fast ? 5 : TIME_TO_READ / 2,
       );
       return;
     }
@@ -204,6 +244,5 @@ export function setUpWorkersSheet() {
     const words = goodReason() ? NEW_BUILDING : CHANGING[patienceLost()];
     startChanging();
     refreshWorkers(words);
-    byId("work").scrollTop = 0;
   };
 }

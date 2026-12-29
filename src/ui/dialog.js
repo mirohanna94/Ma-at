@@ -10,6 +10,7 @@ import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
 import { meetIn, pageLink } from "./sebayt.js";
 import { setBusy } from "./session.js";
+import { leaveRoom, readyRoom } from "./palace-room.js";
 import { openScroll } from "./scroll.js";
 import { readyWall } from "./wall-picture.js";
 
@@ -72,6 +73,7 @@ async function fillDialog(scene) {
     }
     scene = { who: scene.who, wall: scene.wall, ...after };
   }
+  const showRoom = await readyRoom(scene.room);
   if (scene.wall !== wallShown) {
     // Nothing on the page changes until the new wall can be drawn with it.
     const picture = scene.wall ? await readyWall(scene.wall) : null;
@@ -82,6 +84,8 @@ async function fillDialog(scene) {
     wallShown = picture ? scene.wall : undefined;
   }
   speaker = scene.who;
+  showRoom();
+  byId("card").classList.toggle("unseen", !!scene.unseen);
   byId("dlg").hidden = false;
   const person = personFor(scene.who) || personFor("vizier");
   drawPortrait(scene, person);
@@ -99,36 +103,41 @@ async function fillDialog(scene) {
             f: () => null,
           },
         ];
+  const choices = options.filter((option) => !option.ok || option.ok());
+  if (!choices.length) {
+    // Every answer costs something that the pharaoh hasn't got, and without a button the game would stop here.
+    choices.push({ t: "I have nothing to give.", f: () => null });
+  }
   byId("opts").replaceChildren(
-    ...options
-      .filter((option) => !option.ok || option.ok())
-      .map((option, index) => {
-        const button = make("button");
-        button.type = "button";
-        button.append(scene.kind === "crown" ? option.t : say(option.t));
-        if (option.sub) {
-          button.append(make("small", "", inUnits(option.sub)));
+    ...choices.map((option) => {
+      const button = make("button");
+      button.type = "button";
+      button.append(scene.kind === "crown" ? option.t : say(option.t));
+      if (option.sub) {
+        button.append(make("small", "", inUnits(option.sub)));
+      }
+      button.onclick = () => {
+        byId("opts")
+          .querySelectorAll("button")
+          .forEach((other) => (other.disabled = true));
+        sound.sfx("page");
+        const answer = option.f();
+        refreshHud();
+        if (answer && answer.text) {
+          fillDialog({
+            who: scene.who,
+            wall: scene.wall,
+            room: scene.room,
+            ...answer,
+          });
+        } else {
+          byId("dlg").hidden = true;
+          leaveRoom();
+          closeDialog();
         }
-        button.onclick = () => {
-          byId("opts")
-            .querySelectorAll("button")
-            .forEach((other) => (other.disabled = true));
-          sound.sfx("page");
-          const answer = option.f();
-          refreshHud();
-          if (answer && answer.text) {
-            fillDialog({
-              who: scene.who,
-              wall: scene.wall,
-              ...answer,
-            });
-          } else {
-            byId("dlg").hidden = true;
-            closeDialog();
-          }
-        };
-        return button;
-      }),
+      };
+      return button;
+    }),
   );
   pageLink(byId("opts"), meetIn(byId("txt").textContent, scene.who, scene.story));
   byId("card").scrollTop = 0;

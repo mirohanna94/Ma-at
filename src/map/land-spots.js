@@ -9,6 +9,7 @@ import {
   WORK_SPOTS,
 } from "./geography.js";
 import { fieldEdge } from "./river-shape.js";
+import { isDry, toDryLand } from "./waters.js";
 
 export const FARM_WIDTH = 1.95;
 const FARM_ROWS = 4;
@@ -62,6 +63,8 @@ reserved.push([GIZA_SHIFT - 4.4, riverZ(GIZA_SHIFT - 11) - 5.6, 2.6, 4]);
 
 // Every third strip of land beyond the fields is left for a ditch, and the farms stand on the others.
 export const FARM_SPOTS = {};
+// Where they were before the arms of the river were drawn. The woods were laid out around these, and mustn't change.
+export const FIRST_FARM_SPOTS = {};
 export const DITCH_SPOTS = [];
 for (const field in FARM_LANDS) {
   const [fromX, toX, middle] = FARM_LANDS[field];
@@ -96,13 +99,18 @@ for (const field in FARM_LANDS) {
       }
     }
   }
-  FARM_SPOTS[field] = spots.sort((one, other) => one.far - other.far);
+  FIRST_FARM_SPOTS[field] = spots.sort((one, other) => one.far - other.far);
+  FARM_SPOTS[field] = FIRST_FARM_SPOTS[field].map((spot) => toDryLand(spot, 0.7));
 }
 DITCH_SPOTS.sort((one, other) => one.far - other.far);
 
+// The piece of land that was kept free for a city or a building site, so that its own things may stand on it.
+export const reservedAround = (x, z) =>
+  reserved.find((area) => Math.abs(area[0] - x) < 0.1 && Math.abs(area[1] - z) < 2);
+
 // Streets of houses around a walled place, filling from the walls outwards.
 export function houseSpots(middleX, middleZ, side, wallX, wallZ, reach) {
-  const own = reserved.find((area) => Math.abs(area[0] - middleX) < 0.1 && Math.abs(area[1] - middleZ) < 2);
+  const own = reservedAround(middleX, middleZ);
   const spots = [];
   for (let column = -7; column <= 7; column++) {
     for (let row = -6; row <= 6; row++) {
@@ -112,7 +120,14 @@ export function houseSpots(middleX, middleZ, side, wallX, wallZ, reach) {
       const inWalls = Math.abs(x - middleX) < wallX && Math.abs(z - middleZ) < wallZ;
       const atGate = z > middleZ && Math.abs(x - middleX) < 0.6;
       const byStatue = Math.abs(x - middleX - 1.25) < 0.7 && z > middleZ && z < middleZ + 2.5;
-      if (inWalls || atGate || byStatue || away < fieldEdge(x) + 1 || !freeLand(x, z, 0.3, 0.3, own)) {
+      if (
+        inWalls ||
+        atGate ||
+        byStatue ||
+        away < fieldEdge(x) + 1 ||
+        !freeLand(x, z, 0.3, 0.3, own) ||
+        !isDry(x, z, 0.4)
+      ) {
         continue;
       }
       const far = Math.hypot((x - middleX) / 1.15, z - middleZ) + unevenness(x, z) * 0.9;

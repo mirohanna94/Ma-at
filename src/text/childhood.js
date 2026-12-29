@@ -4,127 +4,100 @@
 export const FATHER = "Ramesses";
 export const MOTHER = "Tentamun";
 
-// The page before each lesson.
+// What stands over the land while the years go by, before each lesson.
 export const AGES = {
-  workers: {
-    age: 10,
-    title: "You’re ten",
-    wall: "masons-fresh",
-    text: "Your father has begun sending for you in the mornings, when the other boys are at their writing. Today he wants you in the hall, because the river is up again, and there are hundreds of people waiting to be told what to do.",
-  },
   court: {
-    age: 13,
-    title: "You’re thirteen",
-    wall: "horus-fresh",
-    text: "Your father has had a cough since the winter, and the doctor has told him to keep out of the smoke in the hall. The court still comes every morning, and somebody has to sit there and listen to it.",
-  },
-  city: {
     age: 15,
     title: "You’re fifteen",
-    wall: "fishermen-fresh",
-    text: "You can write now, and drive a chariot without falling out of it, and this year you were married to Merytamun. But you’ve hardly been further from home than a boat can go in a morning, and your father says that it’s time you were.",
+    text: "You were married this year, to Merytamun, and your father has had a cough since the winter.",
   },
   senet: {
     age: 17,
     title: "You’re seventeen",
-    wall: "senet-fresh",
-    text: "You have a child of your own now. Your father doesn’t come down to the hall any more. This evening he has sent for you, and when you go in, the senet board is already on the bed.",
+    text: "You have a child of your own now, and your father doesn’t come down to the hall any more.",
   },
 };
 
-// The line above the buttons while a lesson waits for the player.
-export const HINTS = {
-  workers: "Open Workers, and hear what your father’s advisers would do.",
-  endFlood: "Press End season, and watch what happens to the land.",
-  endPlanting: "They’re planting. Look at Workers again if you like, and then end the season.",
-  endHarvest: "The grain is standing. When you’re ready, end the season and see what comes in.",
-  court: "Open Court, and send for somebody. You have two months, and each person takes one.",
-  courtAgain: "You have one month left. Open Court again, and choose who else you’ll see.",
-  city: "Open Cities, tap Memphis on the river, and sail there with your father.",
-  memphis: "Tap Memphis, and sail there with your father",
-};
+export const TAP_MEMPHIS = "Tap Memphis, and sail there with your father";
+export const SKIP = "Skip to the throne";
 
 // `lean` is how an answer pulls on who the boy becomes: brave, gentle, devout, generous, open. Minus is more of it.
 
 export const ON_THE_ROOF = {
   river: (name) =>
-    `Come up here beside me, ${name}, and mind the edge. In the spring you could have walked halfway across that river, and now it’s standing in the fields as far as you can see. Your nurse tells me that you’ve been asking her whether we’re all going to drown.`,
-  willWe: "Are we?",
-  notAfraid: "I wasn’t frightened. I only asked.",
-  notAfraidAnswer:
-    "Good, and you were right to ask, because now and then it does come into the houses. Most years it only does what you see. ",
-  answer:
-    "It comes up like this every year, and nobody can plant while it’s here. When it goes down again it leaves black mud behind it, and everything that we eat grows out of that mud.",
-  whatDoWeEat: "What do people eat while the fields are under water?",
-  grain:
-    "They eat what’s in the store. Look up in the corner, where the scribes keep the count for me. The ear of grain is the one to watch, because all of us eat from it in every season, and it’s only filled once a year, at the harvest. Each of those little coils of rope means a hundred sacks.",
-  whatIfEmpty: "What happens if it runs out?",
-  empty:
-    "Then somebody goes hungry, and I have to say who it will be. It has happened to me twice. I can still tell you the names of the villages.",
-  otherSigns: "What are the other signs for?",
-  signs:
-    "There’s stone for building, and gold for buying what we can’t make ourselves, and wine for the feasts. The last one is the people who’ve been called up to work for me. If you forget which is which, touch the sign and it will tell you.",
-  done: "I’ll watch the grain.",
+    `Come up here beside me, ${name}, and mind the edge. A month ago you could have walked halfway across that river, and now it’s standing in the fields as far as you can see.`,
+  willWe: "Are we all going to drown?",
+  notAfraid: "I’m not afraid of it.",
+  willWeAnswer: "No, it comes up like this every year. ",
+  notAfraidAnswer: "Good, because it comes up like this every year. ",
 };
 
 export const THE_WORKERS = {
-  ask: "The farmers know their own work, so you can leave them to it. What they can’t do by themselves is dig a canal or cut stone, and for that I send out crews, and I have to feed them. The towns eat first and the crews get what’s left, so when the flood has been poor, less gets built. My advisers will each tell you where they’d send a crew. You can do what one of them says, or decide for yourself. I’d like to see what you do with them this season.",
-  whatIfWrong: "What if I get it wrong?",
-  wrong:
-    "Then we’ll have less of something next year, and you’ll know why, which is more than most people can say. I’ve sent them to the wrong place more often than I’d like you to tell your mother.",
-  go: "I’ll do it.",
-  followed: (adviser) =>
-    `So you listened to ${adviser}. It was honest advice, I think, but he sees his own part of the country better than he sees the rest, and so do the other three. If you always listen to the same one, the others will notice it before you do. Now let the season go by, and we’ll see what comes of it.`,
-  ownWay:
-    "You didn’t take anybody’s advice. I did the same at your age, and some of it even worked. They’ll forgive you for it as long as you go on asking them. Now let the season go by, and we’ll see what comes of it.",
+  ask: "When it goes down it leaves black mud, and everything that we eat grows out of that. Until then we live on the grain that’s counted up there in the corner, and the farmers have nothing to do, so I send them out in crews. Open Crews, and send one of them wherever you like.",
+  whatIfEmpty: "What if the grain runs out?",
+  empty:
+    "Then somebody goes hungry, and I have to say who it will be. It has happened to me twice, and I can still tell you the names of the villages.",
+  otherSigns: "What are the other signs for?",
+  signs:
+    "There’s stone for building, gold for buying what we can’t make ourselves, and wine for the feasts, and the last one is the people who work for me. If you forget which is which, touch the sign and it will tell you.",
+  flood: "They’re on their way. Now end the season, and watch the river.",
   planting:
-    "The water has gone down, and look how black it is. What goes into the ground now is what we’ll bring in at the harvest, so this is the season to think about bread, whatever anybody tells you about stone. You can look at the workers again if you want to, or leave it as it is.",
+    "The water has gone down, and they’re planting in the mud while it’s still wet. There’s nothing to do now except wait for it to grow, so end the season again.",
   harvest:
-    "There it is, and it’s a better colour than last year’s. This is the only season when the store gets fuller instead of emptier. Everything that we eat until this time next year has to come in now.",
+    "This is the only time of the year when the store gets fuller instead of emptier. End the season once more, and keep an eye on the grain.",
   more: (before, after) =>
-    `We had ${before} coils in the store when we started, and now we have ${after}. That’s a whole year in which nobody had to come and stand at the gate. People won’t thank you for it, because they won’t know that it could have gone another way, but I noticed.`,
+    `We started the year with ${before} coils of grain, and now we have ${after}. Nobody will thank you for it, because they won’t know that it could have gone another way, but I noticed.`,
   less: (before, after) =>
-    `We had ${before} coils in the store when we started, and now we have ${after}. Everybody has eaten, so it isn’t a bad year. But if we did the same thing again for a few years, you can see where it would end, and that’s why I count it.`,
+    `We started the year with ${before} coils of grain, and now we have ${after}. Everybody has eaten, but you can see where it would end if we did that every year, and that’s why I count it.`,
   done: "Can I do it again next year?",
 };
 
+// What he says while the boy moves the crews.
+export const OVER_HIS_SHOULDER = {
+  start: "Every banner down there is a crew from one of our cities. Touch one to pick it up.",
+  picked: "Now touch the work that you’d like them to do.",
+  home: "They’ll be glad to stay at home. But send somebody out, because there’s plenty to be done.",
+  canals:
+    "That’s where I’d have sent them. A clean canal carries the water further, and we’ll see it at the harvest.",
+  quarry:
+    "Good, because we can’t build anything without stone, and it takes longer to cut than anybody thinks.",
+  barracks: "They won’t bring anything home, but it’s better to have them trained before we need them.",
+  mine: "That’s a hard place to send people, and some of them may not come back. But it’s where the gold is.",
+  other: "That will keep them busy, and they’ll tell you themselves whether they liked it.",
+  finish: " Send another if you like, or say “So be it”.",
+};
+
 export const THE_COURT = {
-  ask: "I can’t go down there and cough at them all morning, so you’re going to sit in the chair for me. A season is four months, and whoever you send for takes up one of them. I’ve left you two. Once somebody is in front of you, you can ask as many questions as you like, so ask before you promise anybody anything.",
+  ask: "I can’t go down there and cough at them all morning, so you’re going to sit in the chair for me. A season has four months, and everybody you send for takes up one of them. I’ve left you two, so open Court and choose somebody.",
   whoFirst: "Who should I see?",
   first:
-    "I won’t tell you that, because then it would be me who had chosen, and they’d know it. They all want something, and it all comes out of the same store. You’ll do less harm by listening than by being quick.",
-  go: "I’ll go down.",
-  after: (missed) =>
-    `You did well enough. I know, because they’ve all been up here to tell me about it. ${missed} wanted to know what he’d done wrong, since you didn’t send for him.`,
-  noTime: "I didn’t have time to see everybody.",
-  never:
-    "Nobody ever does. They don’t mind waiting for a season. But if you leave a man standing outside for a whole year, then he’ll find other people to talk to, and you won’t be told what they talk about.",
-  howChoose: "How do you choose?",
-  choose:
-    "I try to see the one whom I least want to see. It’s usually because I know what he’s going to say, and that I’ll have to do something about it.",
-  done: "I’ll remember that.",
+    "I won’t tell you that, because then it would be me who had chosen, and they’d know it. They all want something, and it all comes out of the same store, so ask a few questions before you promise anybody anything.",
 };
 
 export const THE_CITY = {
-  ask: "Ptahmose has been writing to me from Memphis for a year to come and look at what his people are making, and I’ve run out of excuses. I’d like you to come with me. It will take a month, and nobody at court will be heard until we’re back, but there are nine cities on this river, and they can’t all come to us.",
-  go: "I’ll come with you.",
+  ask: "You did well enough. That was one month, and I’d like us to spend the other one in Memphis, because a city that never sees us begins to wonder what it’s paying for. Open Cities, and touch Memphis on the river.",
+  others: "What about the people I didn’t see?",
+  never:
+    "They don’t mind waiting for a season. But if you leave a man standing outside for a whole year, then he’ll find other people to talk to, and you won’t be told what they talk about.",
+  onTheWay:
+    "There are nine cities on this river, and each of them has its own god, its own people and its own leader, and they don’t often agree with each other.",
+  goingHome:
+    "They’ll remember that you came, you know. And when we get home, everybody at court will have saved up what they wanted to say to me.",
 };
 
 export const THE_BOARD = {
-  ask: "The doctor says that I’m to rest, and I’ve rested until I’m sick of it. Sit down there, where I can see you. My father taught me this game when he was ill, and I never understood why he picked that moment, and now I do. We’ll have two pieces each, and start halfway along, because I get tired.",
+  ask: "The doctor says that I’m to rest, and I’ve rested until I’m sick of it. Sit down there, where I can see you, and I’ll teach you the game that my father taught me when he was ill. We’ll start near the end of the board, because I get tired, and whoever brings one piece home first has won.",
   go: "Sit down and play.",
-  won: "I wasn’t being kind to you, you know. I was trying to stop you. I beat my own father twice, and I’ve remembered both of those evenings better than most of what I did afterwards.",
-  lost: "I thought about letting you have it, but you’d have known, and then you’d never have been sure of me again. You were closer than you think.",
+  won: "I wasn’t being kind to you, you know. I was trying to stop you. I beat my own father twice, and I’ve remembered both of those evenings better than most of what I did afterwards. Leave the pieces where they are, and we’ll play again tomorrow.",
+  lost: "I thought about letting you have it, but you’d have known, and then you’d never have been sure of me again. Leave the pieces where they are, and we’ll play again tomorrow.",
   stopped:
-    "You’re right, it’s late, and I was losing track of whose turn it was. It doesn’t matter who was ahead. I only wanted you to know how it goes.",
+    "You’re right, it’s late, and I was losing track of whose turn it was. Leave the pieces where they are, and we’ll play again tomorrow.",
   lastSquare: "What’s the last square?",
   sun: "That’s the sun coming up. My father told me that the whole board is the road to the west. The water is where you can still be lost, and then there are the judges, and if your heart is light enough you walk out into the morning. I think about it more than I used to.",
   afraid: "Are you afraid?",
   notAfraid:
     "Not of the west. I kept the gods’ tables full in most years, and I tried not to lie to people more than I had to. I would have liked to see one more flood from the roof.",
-  done: "We’ll play again tomorrow.",
-  goodnight: "Yes. Leave the pieces where they are.",
-  goodnightDone: "Goodnight, Father.",
+  done: "Goodnight, Father.",
 };
 
 // What he says over the senet board, each line once, when it's needed.
@@ -166,22 +139,25 @@ const WORDS =
   "no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(
     " ",
   );
+const TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 export const inWords = (number) =>
-  number < 20 ? WORDS[number] : "twenty" + (number > 20 ? "-" + WORDS[number - 20] : "");
+  number < 20
+    ? WORDS[number]
+    : TENS[Math.floor(number / 10) - 2] + (number % 10 ? "-" + WORDS[number % 10] : "");
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
-// The page after the game of senet. His father lives on for a while, and nobody can say for how long.
+// What stands over the land after the game of senet. His father lives on for a while, and nobody can say for how long.
 export function yearsGoBy(years) {
   return {
     title: `${capital(inWords(years))} years later`,
     text:
       years < 7
-        ? `Your father got up again, although the doctor hadn’t expected it, and he saw ${inWords(years)} more floods from the roof. He came down to the hall when he could, and when he couldn’t, you sat in the chair for him. The board stayed beside his bed, and by the end you were winning more often than he was.`
-        : `Your father got up again that spring, and he outlived the doctor who had told him to rest. He ruled for another ${inWords(years)} years, with you beside him in the hall, and in the evenings he still got the board out. After a while people stopped asking when it would be your turn, and so did you.`,
+        ? "Your father got up again, although the doctor hadn’t expected it, and by the end you were winning more often than he was."
+        : "Your father got up again, and he outlived the doctor who had told him to rest. After a while people stopped asking when it would be your turn.",
   };
 }
 
-const ageOf = (child) => (child.age ? `who’s ${inWords(child.age)}` : "who was born this year");
+export const ageOf = (child) => (child.age ? `who’s ${inWords(child.age)}` : "who was born this year");
 
 // The page between his father's death and his own coronation.
 export function accession({ king, consort, kids }, afterChildhood) {
@@ -193,7 +169,7 @@ export function accession({ king, consort, kids }, afterChildhood) {
         ? "1070 BC. Your father died in the night. The board is still beside the bed, with the pieces where the two of you left them. "
         : "1070 BC. The last Ramesses is dead, and he was your father. ") +
         "The priests hold the south, the Libyans hold the spears, and you’re the pharaoh.",
-      `You’ve been married to ${consort} for ${inWords(king.age - AGES.city.age)} years. You have a ${older.f ? "daughter" : "son"}, ${older.n}, ${ageOf(older)}, and a ${younger.f ? "girl" : "boy"} called ${younger.n}, ${ageOf(younger)}.`,
+      `You’ve been married to ${consort} for ${inWords(king.age - AGES.court.age)} years. You have a ${older.f ? "daughter" : "son"}, ${older.n}, ${ageOf(older)}, and a ${younger.f ? "girl" : "boy"} called ${younger.n}, ${ageOf(younger)}.`,
       "Feed your people, keep your oath, and raise somebody to follow you. When you die, your heart goes on the scale, and then you are whoever comes next. Your place is saved as you go.",
     ],
   };

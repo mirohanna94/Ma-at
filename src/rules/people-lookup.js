@@ -4,6 +4,7 @@ import { foremanPerson } from "./city-crews.js";
 import { grownPerson } from "./grown-children.js";
 import { guestPerson } from "./later.js";
 import { medjayPerson } from "./medjay.js";
+import { landPerson } from "../lands/nubia-scenes.js";
 import { state } from "./state.js";
 import { servantPerson } from "./staff.js";
 import { teacherPerson } from "./teachers.js";
@@ -11,6 +12,9 @@ import { priestOf } from "./temples.js";
 import { callerPerson } from "../matters/tools.js";
 
 export function findPerson(who) {
+  if (who.startsWith("land")) {
+    return landPerson(who);
+  }
   if (who.startsWith("holy")) {
     return priestOf(+who.slice(4));
   }
@@ -63,7 +67,7 @@ export function findPerson(who) {
   return who === "doctor"
     ? {
         n: state.doc.n,
-        r: "The palace doctor",
+        r: "The palace doctor" + (state.doc.from ? ", from " + state.doc.from : ""),
         look: state.doc.look,
       }
     : who === "trader"

@@ -1,0 +1,51 @@
+# River water
+
+Asked for by Yousef on 28 December 2026: cartoon-like water in the manner of Wind Waker, with more depth to it. White lines
+and foam close to the shore, deeper water further out, fish in the river, and fishermen by the shore, but only while there
+are feluccas.
+
+In the game. The colours, the kinds of fish and how many there are were Claude's pick.
+
+![The first version and the second](before-and-after.jpg)
+
+## What Yousef said
+
+The first version had three flat blues and a pale perch with an outline. Yousef liked the water but found it too much like a
+children's TV show, called the big fish terrible and the small ones inoffensive, and said that it only looked like gradients
+of blue: it should look truly deep, not photoreal, in the art style that the game has. The version below is the answer, and
+went into the game on 2026-12-29. The picture shows the version before it above the new one.
+
+## What it does
+
+- **A bed under the water.** The shader follows the eye down until it meets the bed of the river: a sandy shelf, a ledge,
+  and then a long way down. The far side of the bed is seen face on, and the near side falls away out of sight. Water takes
+  the light out of it with depth, the red first, until only dark water is left. There are weeds and sunlight on the bed.
+- **Ripples** on the surface, which bend what is seen below them, and thin foam at the banks with a faint line further out.
+- **A bank of mud** between the fields and the river. It hides the jagged edge that the ground had there, so the foam has a
+  clean line to follow.
+- **The flood** is shallow over the fields, and the river can still be seen running deep through the middle.
+- **Fish**: shoals of tilapia and mullet, and single Nile perch as long as a man. The bigger kinds are soft dark shapes. They keep clear of the royal barge, and some
+  swim out over the fields in the flood.
+- **Fishermen** cast nets from feluccas and reed boats, and sit on the bank with a rod. How many are out follows
+  `shareFishing()` in `src/rules/feluccas.js`: all of them with ten feluccas or more, fewer below that, and nobody when there
+  are none or when the pharaoh has hired them to carry goods.
+
+None of it changes the numbers of the game, and nothing new is saved.
+
+## Where it is
+
+`src/art/water-look.js` paints the water, `src/art/water.js` makes its shapes, `src/map/shoreline.js` says where the shore is,
+`src/art/fish-models.js` and `src/movement/fish.js` are the fish, and `src/movement/river-banks.js` has the fishermen.
+
+A shape of water gets foam when it has the attribute `shore`: how far a corner is from the middle, how far the shore is from
+the middle, and how wide the flat shallows are. Water without it only gets ripples.
+
+## What it was made after
+
+Looked at for the idea only. Nothing was copied: Wind Waker HD (broken foam at a beach, with a second line further out),
+Survival Kids (thin lines that follow a coast, from above), Parkitect and Croakwood by Texel Raptor.
+
+## What it costs to draw
+
+Drawn without a graphics card at the size of a phone, a frame took 194 ms, and 171 ms with the old river. It hasn't been tried on a real
+phone.

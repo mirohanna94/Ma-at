@@ -95,7 +95,10 @@ test("every follow-up a talk with a child promises exists", () => {
 const choose = (scene, words) => scene.opts.find((item) => item.t.includes(words)).f();
 const sendAway = (words) => {
   const fates = choose(characters.sendAwayOption("priest").f(), "nothing wrong");
-  return choose(choose(fates, words), "next one");
+  const three = choose(choose(fates, words), "decided");
+  choose(three.opts[0].f(), "place is yours");
+  // What comes out later about the new one is tested in successors.test.js.
+  now().later.due = now().later.due.filter((item) => item.name !== "heardMoreAbout");
 };
 
 test("somebody innocent who was exiled writes, and somebody innocent who was killed is found out to be so", () => {

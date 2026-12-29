@@ -1,10 +1,14 @@
 // Turns what the land remembers into a list of things standing on it.
 // Each thing has a name that stays the same from season to season, so that src/art/living-land.js can tell
 // what is new, what changed and what is gone.
+import { WOODS, woodSpot } from "../map/wood-spots.js";
 import { cityModels } from "./city-models.js";
+import { groundHeight } from "./ground.js";
+import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { siteSpot } from "./spots.js";
+import { cityLots, LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
 import { riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import {
   alongTrack,
@@ -20,6 +24,7 @@ import {
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
+import { toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
@@ -33,6 +38,12 @@ let marks = [];
 
 function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
   marks.push({ name, kind, x, z, size, turn, lift });
+}
+
+// Tied-up boats rise and sink with the river, however deep it is under them.
+function markBoat(name, kind, x, z, size, turn) {
+  const water = state.season === 0 ? 0.04 : -0.08;
+  mark(name, kind, x, z, size, turn, water - groundHeight(x, z));
 }
 
 const roadTurn = (x) => -Math.atan2(riverZ(x + 0.5) - riverZ(x - 0.5), 1);
@@ -57,8 +68,11 @@ function markFarm(name, spot, age, idle, hasPlot) {
   const flip = chance < 0.5 ? -1 : 1;
   // Farms among the fields stand on mounds, above the flood.
   const raised = row < 0 ? 0.1 : 0;
-  const place = (part, kind, along, away, scale = 1, turn = 0, lift = raised) =>
-    mark(name + part, kind, x + along * flip, z + side * away, scale, turn, lift);
+  const place = (part, kind, along, away, scale = 1, turn = 0, lift = raised) => {
+    // On its own side of any arm of the river that runs past the farm.
+    const dry = toDryLand({ x: x + along * flip, z: z + side * away }, part === "yard" ? 0.75 : 0.32);
+    mark(name + part, kind, dry.x, dry.z, scale, turn, lift);
+  };
   if (raised) {
     place("mound", "mound", 0, 0.2, 1, chance * 6, 0);
   }
@@ -204,6 +218,43 @@ function markDitches(land) {
 
 const citySpots = {};
 
+// How big each thing is drawn, where it isn't 1.
+const STATUE_SIZE = {
+  pharaoh: 1.5,
+  kneelingPharaoh: 1.45,
+  sphinx: 1.05,
+  lionGoddess: 1.35,
+  scribeStatue: 1.4,
+};
+
+// What a city has put up for itself outside its walls. Gives back what houses have to make way for.
+function markCityWorks(name, lots, memory, city) {
+  const taken = [];
+  for (const { kind, list, place, fallen } of memory.works ?? []) {
+    const lot = lots[list][place];
+    if (!lot || city.dead) {
+      continue;
+    }
+    const { x, z } = lot;
+    const drawn = kind === "pharaoh" ? (fallen ? "fallenPharaoh" : "seatedPharaoh") : kind;
+    const onPlinth = STATUE_SIZE[kind] && !fallen;
+    if (STATUE_SIZE[kind]) {
+      mark(name + "plinth" + place, "statuePlinth", x, z);
+    }
+    mark(name + list + place, drawn, x, z, STATUE_SIZE[kind] ?? 1, 0, onPlinth ? 0.12 : 0);
+    if (kind === "fireTower") {
+      mark(name + "fire", "towerFire", x, z);
+    }
+    const room = list === "buildings" ? [LOT_WIDTH + 0.28, LOT_DEPTH + 0.28] : [0.5, 0.55];
+    taken.push((spot) => Math.abs(spot.x - x) < room[0] && Math.abs(spot.z - z) < room[1]);
+  }
+  lots.wall.slice(0, memory.wall ?? 0).forEach((piece, i) => {
+    mark(name + "wall" + i, city.dead ? "cityWallRuin" : piece.kind, piece.x, piece.z, 1, piece.turn);
+    taken.push((spot) => Math.abs(spot.x - piece.x) < 0.42 && Math.abs(spot.z - piece.z) < 0.42);
+  });
+  return taken;
+}
+
 function markCities(land) {
   state.cities.forEach((city, index) => {
     const memory = land.cities[index];
@@ -217,12 +268,17 @@ function markCities(land) {
     const name = "city" + key + ".";
     const size = Math.round(memory.size);
     const most = Math.round(memory.most);
-    spots.slice(0, Math.max(size, most)).forEach(({ x, z, chance }, i) => {
-      const lived = i < size;
+    const taken = markCityWorks(name, cityLots(index, city.at), memory, city);
+    const open = spots.filter((spot) => !taken.some((spaces) => spaces(spot)));
+    open.slice(0, Math.max(size, most)).forEach((spot) => {
+      const { x, z, chance } = spot;
+      const i = spots.indexOf(spot);
+      const order = open.indexOf(spot);
+      const lived = order < size;
       const rich = city.folk > 62;
       const special = lived && i % 9 === 8 ? (i % 2 ? "stall" : "shrine") : null;
       const kind = !lived
-        ? i - size < 4 && !city.dead
+        ? order - size < 4 && !city.dead
           ? "houseEmpty"
           : "ruin"
         : (special ?? (rich && chance > 0.7 ? "houseWhite" : COMMON_HOUSES[Math.floor(chance * 4)]));
@@ -240,14 +296,13 @@ function markCities(land) {
         // The middle is left clear for the city's landing.
         const boatX = model.x + [-1.8, -1, 1, 1.8, 2.6][i];
         const boatZ = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.12);
-        mark(
+        markBoat(
           name + "boat" + i,
-          i % 2 ? "canoe" : "boat",
+          i % 2 ? "canoe" : "feluccaTiedUp",
           boatX,
           boatZ,
           i % 2 ? 0.62 : 0.2,
           1.5 + i * 0.1,
-          -0.12,
         );
       }
     }
@@ -265,14 +320,19 @@ function markCamps() {
     }
     const side = city.at ? SITE_SPOTS[city.at].s : model.s;
     const far = onTheWay && !guests && !city.held;
+    // Tents go outside whatever the city has built beyond its walls.
+    const built = landMemory().cities[index]?.works?.length || landMemory().cities[index]?.wall;
     const tents = city.held ? 12 : far ? 9 : 6;
     for (let i = 0; i < tents; i++) {
       const chance = unevenness(index + i, 7);
       // Those who hold a city camp all along its back wall. The others keep to one side.
       const x =
-        model.x + (city.held ? -3 + (i % 6) * 1.2 : far ? -2 + (i % 5) : 2.9 + (i % 3) * 0.8) + chance * 0.3;
+        model.x +
+        (city.held ? -3 + (i % 6) * 1.2 : far ? -2 + (i % 5) : (built ? 4.2 : 2.9) + (i % 3) * 0.8) +
+        chance * 0.3;
       const row = Math.floor(i / (city.held ? 6 : far ? 5 : 3));
-      const z = model.z + side * ((far ? 5.6 : city.held ? 2.5 : 1.1) + row * 0.85 + chance * 0.25);
+      const z =
+        model.z + side * ((far ? 5.6 : city.held ? (built ? 3.9 : 2.5) : 1.1) + row * 0.85 + chance * 0.25);
       mark("camp" + index + "." + i, "woolTent", x, z, 0.95 + chance * 0.3, chance * 6);
       if (!guests && i % 3 === 0) {
         mark("campSpears" + index + "." + i, "spears", x + 0.5, z + 0.1, 0.9, chance * 6);
@@ -427,23 +487,10 @@ function markMineTrack(size, leftAlone) {
   }
 }
 
-function markVines(land) {
+// The vines themselves change from month to month: see src/movement/jobs/vineyard.js.
+function markVines() {
   const size = craftSize("vines");
-  const { idle } = land.crafts.vines;
   const { x, z } = workSpot("vines");
-  for (let i = 0; i < size * 3; i++) {
-    const kind = idle > 7 ? "deadVineRow" : "vineRow";
-    const column = i % 3;
-    mark(
-      "vine" + i,
-      kind,
-      x + [0, 2.95, -2.95][column],
-      z + 2.35 + Math.floor(i / 3) * 0.6 - (column ? 1.7 : 0),
-    );
-  }
-  if (size >= 3) {
-    mark("winePress", "winePress", x + 2.4, z - 0.1);
-  }
   if (size >= 2) {
     mark("vineHouse", "houseAwning", x - 2.5, z - 0.1);
   }
@@ -562,7 +609,7 @@ function markMemphisYard() {
     } else if (craft === "boats") {
       const boatX = model.x + 5 - i * 0.55;
       const water = riverZ(boatX) + side * (riverHalfWidth(boatX) - 0.35 - (i % 2) * 0.45);
-      mark(name, i % 3 ? "canoe" : "boat", boatX, water, i % 3 ? 0.8 : 0.42, 1.5 + i * 0.1, -0.12);
+      markBoat(name, i % 3 ? "canoe" : "cedarBoatTiedUp", boatX, water, i % 3 ? 0.8 : 0.42, 1.5 + i * 0.1);
     } else {
       mark(name, i % 3 ? "grainHeap" : "bin", x, z, i % 3 ? 0.9 : 1.1, i);
     }
@@ -649,7 +696,8 @@ export function landMarks() {
   markMine(land, "mine");
   markMine(land, "copper");
   markDesert(mark);
-  markVines(land);
+  markWoods(mark);
+  markVines();
   markOvens();
   markBarracks();
   markCamps();
@@ -675,6 +723,12 @@ export function newsSpot([type, id, index]) {
   if (type === "town") {
     const [x, z] = siteSpot(id);
     return { x, z };
+  }
+  if (type === "wood") {
+    return woodSpot(id);
+  }
+  if (type === "banks") {
+    return WOODS[id][WOODS[id].length - 1];
   }
   if (type === "desert") {
     return { x: DESERT_PLACES[id].x, z: DESERT_PLACES[id].z };

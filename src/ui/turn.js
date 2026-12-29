@@ -3,8 +3,10 @@ import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { atTheWall } from "../movement/court-flight.js";
+import { firstPlan, firstPlanIsDue } from "../rules/first-plan.js";
 import { crewsAskForMore } from "../rules/hungry-crews.js";
-import { crewsCarryOn, followOrdersFrom } from "../rules/orders.js";
+import { crewsCarryOn } from "../rules/orders.js";
 import { passSeason } from "../rules/season.js";
 import { state } from "../rules/state.js";
 import { workResult } from "../rules/work.js";
@@ -13,9 +15,10 @@ import { sound } from "../sound/music.js";
 import { amountOf, COIL, hundredsOfSacks } from "../text/amounts.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
+import { shareOutHunger } from "./hunger-wall.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
 import { playerDid } from "./lesson-steps.js";
-import { clearLandNews, lookAtLand, watchLandFromBarge } from "./land-news.js";
+import { clearLandNews, lookAtLand, lookWhere, watchLandFromBarge } from "./land-news.js";
 import { placeTags } from "./map-tags.js";
 import { personFor } from "./people.js";
 import { endReign } from "./reign-end.js";
@@ -55,15 +58,25 @@ export async function playBattle(scene) {
   refreshHud();
 }
 
+// What happens out on the river or the land has to be seen from there, and not from in front of the wall of the court.
+const needsTheMap = ({ kind, look }) => look || ["battle", "place", "sail", "end", "crown"].includes(kind);
+
 export async function runQueue() {
   for (setBusy(true); state.q.length;) {
     const next = state.q.shift();
+    if (needsTheMap(next) && atTheWall()) {
+      await openSheet(null);
+    }
     if (next.kind === "battle") {
       await playBattle(next);
       continue;
     }
     if (next.kind === "place") {
       await chooseSite(next);
+      continue;
+    }
+    if (next.kind === "hunger") {
+      await showDialog(await shareOutHunger(next));
       continue;
     }
     if (next.kind === "sail") {
@@ -81,19 +94,27 @@ export async function runQueue() {
     if (next.kind === "crown" && state.reign === 1 && !state.king.oath) {
       viewGoal.x = PALACE_X;
     }
+    const lookAgain = await lookWhere(next.look);
     await showDialog(next);
+    await lookAgain();
+  }
+  let choosing = false;
+  if (firstPlanIsDue()) {
+    const plan = firstPlan(() => (choosing = true));
+    if (plan) {
+      await showDialog(plan);
+    }
   }
   setBusy(false);
-  if (state.put !== state.turn && !(state.away && state.away.king)) {
-    // On the first day the vizier has already sent out crews, once it's known what will be built.
-    if (state.turn === 0) {
-      followOrdersFrom("vizier");
-    } else {
-      crewsCarryOn();
-    }
+  // The plan that is on the stones stays there until it has been looked at.
+  if (!choosing && state.put !== state.turn && !(state.away && state.away.king)) {
+    crewsCarryOn();
   }
   refreshHud();
   saveGame();
+  if (choosing) {
+    byId("s1").click();
+  }
   playerDid(state.childhood?.next === "go" ? "season" : "visit");
 }
 

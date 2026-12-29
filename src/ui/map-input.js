@@ -2,6 +2,7 @@
 import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
+import { COURT, PALACE_SPOT } from "../map/palace-spot.js";
 import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
 import { groundAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
@@ -10,6 +11,7 @@ import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
 import { showBuildingInfo, showCityInfo, showPlaceInfo, showRuinInfo } from "./map-info.js";
 import { cityTags, placeTags } from "./map-tags.js";
+import { walkThePalace } from "./palace.js";
 import { busy } from "./session.js";
 
 export let drag = null;
@@ -164,7 +166,9 @@ function pointerUp(event) {
               );
             })
           : -1;
-      if (placeIndex2 >= 0) {
+      if (ground && !drag.k && onPalace(ground)) {
+        walkThePalace();
+      } else if (placeIndex2 >= 0) {
         showRuinInfo(placeIndex2, event.clientX, event.clientY);
       } else if (buildingIndex >= 0) {
         showBuildingInfo(state.built[buildingIndex], buildingIndex, event.clientX, event.clientY);
@@ -180,6 +184,9 @@ function pointerUp(event) {
     drag = null;
   }
 }
+
+const onPalace = ({ x, z }) =>
+  Math.abs(x - PALACE_SPOT.x) < COURT.halfWidth && z > PALACE_SPOT.z + COURT.back && z < PALACE_SPOT.z + 0.5;
 
 export function setUpMapInput() {
   byId("c").addEventListener("pointerdown", (event) => {

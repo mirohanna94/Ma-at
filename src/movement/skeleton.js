@@ -1,7 +1,7 @@
 // Draws one person from a pose: where the hips, hands and feet are. Elbows and knees follow from that.
 // From high up, and when there are more people than a phone can draw joint by joint, the rest are small whole figures.
 // Nobody is left out, so nobody disappears when the player zooms out.
-import { Matrix4, Vector3 } from "three";
+import { Color, Matrix4, Vector3 } from "three";
 import { BONES, farPeople, MOST_FAR_PEOPLE, MOST_PEOPLE, parts, tools } from "../art/people-models.js";
 import { clamp } from "../lib/maths.js";
 import { view } from "./camera.js";
@@ -59,7 +59,21 @@ export function finishPeople() {
   }
 }
 
+// People of other lands. The parts that show skin are drawn in this shade of the usual colour.
+const SKIN_PARTS = ["torso", "head", "upperArm", "forearm", "thigh", "shin"];
+const USUAL = new Color(1, 1, 1);
+let shade = USUAL;
+export function withSkin(colour, draw) {
+  shade = colour;
+  draw();
+  shade = USUAL;
+}
+
 function put(group, name, person, matrix) {
+  if (group === parts && SKIN_PARTS.includes(name) && (shade !== USUAL || parts[name].instanceColor)) {
+    parts[name].setColorAt(counts[name], shade);
+    parts[name].instanceColor.needsUpdate = true;
+  }
   group[name].setMatrixAt(counts[name]++, result.multiplyMatrices(person, matrix));
 }
 

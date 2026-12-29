@@ -1,8 +1,9 @@
 // Gold and copper after they are dug: bars go by boat to the cities where crews work metal, gold is refined there, and
-// copper becomes weapons. Some of it can go missing on the way. Who is good at it is in workshops.js.
+// copper becomes weapons, or things for homes, crews and temples (copper-goods.js). Some of it can go missing on the way. Who is good at it is in workshops.js.
 //
 // Raw gold that nobody refines comes straight to the palace, as it always has. Copper that nobody works waits at the river.
-import { CITY_SPOTS } from "../map/geography.js";
+import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
+import { boatsPassMonth, carryAway, comesInTime } from "./boats.js";
 import { COPPER_TRACK, MINE_TRACK } from "../map/desert-spots.js";
 import { note, queueScene, recordDeed, shiftBond } from "./chronicle.js";
 import { cityName, crewsOf, FULL_CREW } from "./city-crews.js";
@@ -12,7 +13,13 @@ import { withQuestions } from "./questions.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
-import { practise, SHOPS, shopSkill } from "./workshops.js";
+import { acaciaArrives, BURNS, burnForOneCrew, furnacesFed, HOTTER } from "./acacia.js";
+import { giveOutGoods } from "./copper-goods.js";
+import { GOODS_NOTES } from "../text/copper-goods.js";
+import { ACACIA_NOTES } from "../text/acacia.js";
+import { linenArrives } from "./linen.js";
+import { papyrusArrives, storesAreCounted } from "./papyrus.js";
+import { METAL_SHOPS as SHOPS, practise, shopSkill } from "./workshops.js";
 import { CITIES } from "../text/cities.js";
 import {
   ARMED,
@@ -28,9 +35,7 @@ import {
 
 const landing = (track) => track[track.length - 1][0];
 export const LANDINGS = { gold: landing(MINE_TRACK), copper: landing(COPPER_TRACK) };
-const SHOP_FOR = Object.fromEntries(Object.entries(SHOPS).map(([shop, metal]) => [metal, shop]));
 
-const FAR = 30; // along the map. Further than this takes two months
 const CAN_WORK = { gold: 6, copper: 4 }; // what a full crew can work in a season
 const REFINED = { other: 1.15, good: 1.6, best: 2 }; // what raw gold becomes worth
 const SHARPNESS = { other: 0.35, good: 0.7, best: 1 };
@@ -63,24 +68,48 @@ export const weapons = () => look().arms;
 export const inHundreds = (men) => Math.max(1, Math.round(men)) * 100;
 
 const standing = (city) => !state.cities[city].dead && !state.cities[city].held;
-const workersOf = (metal) => crewsOf(SHOP_FOR[metal]).filter((crew) => standing(crew.city));
+const workersIn = (shop) => crewsOf(shop).filter((crew) => standing(crew.city));
+// Copper is worked by two trades, so weapons and everything else are made of the same bars.
+const workersOf = (metal) =>
+  Object.keys(SHOPS)
+    .filter((shop) => SHOPS[shop] === metal)
+    .flatMap(workersIn);
 
 export const qualityOf = (q) => QUALITY.find(([below]) => q < below)[1];
 
-// What a crew will make this season of the metal that will have reached it.
-export function shopMakes(crew) {
+// What a crew will make this season of the metal that will have reached it. Once the season is over, nothing more comes.
+export function shopMakes(crew, seasonIsOver) {
   const metal = SHOPS[crew.place];
   const coming = look()
-    .loads.filter((load) => load.metal === metal && load.to === crew.city)
+    .loads.filter(
+      (load) => !seasonIsOver && load.metal === metal && load.to === crew.city && comesInTime(load),
+    )
     .reduce((sum, load) => sum + load.n, 0);
   const shared = (metalIn(crew.city, metal) + coming) / sameShop(crew);
   const used = Math.min(shared, (CAN_WORK[metal] * crew.men) / FULL_CREW);
   const skill = shopSkill(crew, crew.place);
-  return { used: round(used), made: metal === "gold" ? round(used * REFINED[skill]) : round(used), skill };
+  return { used: round(used), made: round(used * (metal === "gold" ? REFINED[skill] : 1)), skill };
 }
+
+// Each furnace that has acacia to burn gets more out of the same bars. The first ones at work are the first to get it.
+export function shopWillMake(shop) {
+  let fed = furnacesFed();
+  let total = 0;
+  for (const other in SHOPS) {
+    for (const crew of workersIn(other)) {
+      const { used, made } = shopMakes(crew);
+      const more = used >= 0.1 && fed-- > 0 ? round(made * HOTTER) : made;
+      total += other === shop ? more : 0;
+    }
+  }
+  return round(total);
+}
+
 // Two crews of one city share what comes there.
-const sameShop = (crew) =>
-  crewsOf(crew.place).filter((other) => other.city === crew.city && other.id >= crew.id).length;
+const sameShop = (crew) => {
+  const all = workersOf(SHOPS[crew.place]).filter(({ city }) => city === crew.city);
+  return all.length - all.indexOf(crew);
+};
 
 // The strength that weapons add to this many hundreds of soldiers.
 export function weaponsHelp(men) {
@@ -91,6 +120,21 @@ export function weaponsHelp(men) {
 export const commanderOnWeapons = () =>
   weapons().men >= 1 ? " " + ARMED.find(([below]) => weapons().q < below)[1] : "";
 
+// `q` is how sharp they are. Returns how many hundreds of men got one.
+export function addWeapons(men, q) {
+  const { arms } = metals();
+  const before = arms.men;
+  arms.q = (before * arms.q + men * q) / (before + men || 1);
+  arms.men = round(Math.min(MOST_ARMED, before + men));
+  return round(arms.men - before);
+}
+export function takeWeapons(men) {
+  const { arms } = metals();
+  const taken = round(Math.min(arms.men, men));
+  arms.men = round(arms.men - taken);
+  return taken;
+}
+
 // Spears break, and the dead leave theirs behind.
 export function weaponsAfterBattle(won) {
   if (state.metals) {
@@ -98,9 +142,25 @@ export function weaponsAfterBattle(won) {
   }
 }
 
-function sendLoad(metal, amount, to, from = LANDINGS[metal]) {
-  const months = Math.abs(CITY_SPOTS[to].x - from) > FAR ? 2 : 1;
-  metals().loads.push({ id: ++metals().id, metal, n: round(amount), to, from, months, of: months });
+export const TO_THE_PALACE = "palace";
+export const goalOf = ({ to }) => (to === TO_THE_PALACE ? PALACE_QUAY_X : CITY_SPOTS[to].x);
+
+// Papyrus sets out from a city, and metal from where the track to its mine reaches the river. What doesn't fit on one boat
+// goes on another, and in the end by donkey (boats.js).
+export function sendLoad(metal, amount, to, fromCity) {
+  const from = fromCity === undefined ? LANDINGS[metal] : CITY_SPOTS[fromCity].x;
+  for (let waiting = round(amount); waiting > 0;) {
+    const { left, months, ...carried } = carryAway(metal, waiting, from, to);
+    metals().loads.push({ id: ++metals().id, metal, to, from, months, of: months, ...carried });
+    waiting = round(left);
+  }
+}
+
+// For metal that comes to a city by itself, such as what divers have brought up. If nobody works it any more, it goes on
+// from there as anything else would.
+export function receive(metal, amount, city) {
+  const store = (metals().store[city] ??= { gold: 0, copper: 0 });
+  store[metal] = round((store[metal] || 0) + amount);
 }
 
 // Shares metal out among the crews who can work it. Returns what is left over.
@@ -137,6 +197,18 @@ function whoStoleFrom(load) {
 }
 
 function arrives(load) {
+  if (load.metal === "papyrus") {
+    papyrusArrives(load);
+    return;
+  }
+  if (load.metal === "linen") {
+    linenArrives(load);
+    return;
+  }
+  if (load.metal === "acacia") {
+    acaciaArrives(load);
+    return;
+  }
   const store = (metals().store[load.to] ??= { gold: 0, copper: 0 });
   const raid =
     load.metal === "copper" &&
@@ -148,6 +220,11 @@ function arrives(load) {
     const facts = { metal: load.metal, to: load.to, thief: thief ?? null, lost, left: load.n };
     load.n = round(load.n - lost);
     facts.came = load.n;
+    // With nobody to write down what went on board, nobody knows that some of it is gone.
+    if (!storesAreCounted()) {
+      store[load.metal] = round(store[load.metal] + load.n);
+      return;
+    }
     note(
       fill(METAL_NOTES[raid ? "raided" : "stolen"], {
         ...facts,
@@ -169,6 +246,7 @@ export function metalsMove() {
   if (!state.metals) {
     return;
   }
+  state.metals.loads = boatsPassMonth(state.metals.loads);
   for (const load of state.metals.loads) {
     load.months--;
     if (load.months <= 0) {
@@ -204,11 +282,11 @@ export function metalsPassSeason(dug) {
       metalsMove();
     }
   }
-  const { store, arms } = metals();
+  const { store } = metals();
   for (const shop in SHOPS) {
     const metal = SHOPS[shop];
-    for (const crew of workersOf(metal)) {
-      workMetal(crew, shop, metal, store, arms);
+    for (const crew of workersIn(shop)) {
+      workMetal(crew, shop, metal, store);
     }
   }
   sendOnWhatIsLeft(store);
@@ -221,7 +299,7 @@ export function metalsPassSeason(dug) {
   for (const city in copper.each) {
     sendLoad("copper", copper.each[city], +city);
   }
-  if (metals().guard && metals().loads.length) {
+  if (metals().guard && metals().loads.some((load) => load.to !== TO_THE_PALACE)) {
     state.grain = Math.max(0, state.grain - WAGES);
   }
   if (dug.copper && metals().herders === "paid") {
@@ -229,20 +307,27 @@ export function metalsPassSeason(dug) {
   }
 }
 
-function workMetal(crew, shop, metal, store, arms) {
-  const { used, made, skill } = shopMakes(crew);
+function workMetal(crew, shop, metal, store) {
+  const { used, made: plain, skill } = shopMakes(crew, true);
   if (used < 0.1) {
     return; // nothing to practise on
+  }
+  const hot = furnacesFed() > 0;
+  const made = hot ? round(plain * HOTTER) : plain;
+  if (hot) {
+    burnForOneCrew();
+    note(fill(ACACIA_NOTES.hotter, { city: cityName(crew), acacia: BURNS }), "good");
   }
   store[crew.city][metal] = round(store[crew.city][metal] - used);
   const facts = { city: cityName(crew), craftsmen: CRAFTSMEN[shop] };
   if (metal === "gold") {
     bringGold(made);
     note(fill(METAL_NOTES.refined, { ...facts, raw: used, gold: made }), "good");
+  } else if (shop === "crafts") {
+    const what = giveOutGoods(made, skill, crew.city);
+    note(fill(GOODS_NOTES.made[what], { ...facts, copper: used }), "good");
   } else {
-    const men = Math.min(MOST_ARMED, arms.men + made);
-    arms.q = (arms.men * arms.q + made * SHARPNESS[skill]) / (arms.men + made);
-    arms.men = round(men);
+    addWeapons(made, SHARPNESS[skill]);
     note(
       fill(METAL_NOTES.made, { ...facts, quality: qualityOf(SHARPNESS[skill]), men: inHundreds(made) }),
       "good",
@@ -250,12 +335,12 @@ function workMetal(crew, shop, metal, store, arms) {
   }
   const better = practise(crew, shop);
   if (better) {
-    note(fill(METAL_NOTES[better], facts), "good");
+    note(fill((shop === "crafts" ? GOODS_NOTES : METAL_NOTES)[better], facts), "good");
   }
 }
 
 // Part of a gold is kept back until it makes a whole one, as at the mine.
-function bringGold(amount) {
+export function bringGold(amount) {
   const total = Math.round(((state.dust || 0) + amount) * 100) / 100;
   state.gold += Math.floor(total);
   state.dust = Math.round((total % 1) * 100) / 100;
@@ -275,7 +360,7 @@ function sendOnWhatIsLeft(store) {
       const { each, left } = share("copper", here.copper);
       here.copper = round(left);
       for (const goal in each) {
-        sendLoad("copper", each[goal], +goal, CITY_SPOTS[city].x);
+        sendLoad("copper", each[goal], +goal, +city);
       }
     }
   }

@@ -1,11 +1,40 @@
 // Palms, reeds and tufts of grass.
 import { addCopies, material, models, paintedMaterial } from "./shapes.js";
 import { TAU } from "../lib/maths.js";
-import { CITY_SPOTS, EAST_EDGE, GIZA_SHIFT, RIVER_END, riverZ } from "../map/geography.js";
+import {
+  CITY_SPOTS,
+  EAST_EDGE,
+  GIZA_SHIFT,
+  PALACE_QUAY_X,
+  RIVER_END,
+  riverZ,
+  workSpot,
+} from "../map/geography.js";
+import { cityLots } from "../map/city-lots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
+import { fayumGreen, isDry } from "../map/waters.js";
 
 const palmSpots = [[], [], []];
+
+// Places along the fields' edge where work goes on that palms would hide: half as long, and how far each way.
+const KEPT_CLEAR = [
+  ["canals", 3.1, 1.3],
+  ["old", 2.5, 1.9],
+];
+// The camera flies through here to the court.
+const beforeThePalace = (x, z) => Math.abs(x - PALACE_QUAY_X) < 1.3 && z < riverZ(x);
+const byAWorkplace = (x, z) =>
+  KEPT_CLEAR.some(([place, long, deep]) => {
+    const spot = workSpot(place);
+    return Math.abs(x - spot.x) < long && Math.abs(z - spot.z) < deep;
+  });
+
+// The places where cities have statues, and the ground in front of each, as the pharaoh sees it.
+const hidesAStatue = (x, z) =>
+  CITY_SPOTS.some((city, index) =>
+    cityLots(index).statues.some((lot) => Math.abs(lot.x - x) < 0.8 && z - lot.z > -0.5 && z - lot.z < 1.2),
+  );
 
 export function plantPalmsAndReeds() {
   for (let x = -22; x < RIVER_END; x += 0.95) {
@@ -29,6 +58,10 @@ export function plantPalmsAndReeds() {
       palmSpots[index].filter(
         ([x, , z]) =>
           !(x > 9.2 && x < 14.6 && z < riverZ(x)) &&
+          !byAWorkplace(x, z) &&
+          !beforeThePalace(x, z) &&
+          isDry(x, z, 0.25) &&
+          !hidesAStatue(x, z) &&
           // Room for the way down to each city's dock.
           !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
       ),
@@ -52,7 +85,8 @@ export function plantPalmsAndReeds() {
     }
     addCopies(
       models.grass,
-      material("#ffffff", {
+      // The model is a cold mint green, and this warms it to the green of reeds.
+      material("#d9b96a", {
         vertexColors: true,
       }),
       parts,
@@ -65,7 +99,13 @@ export function plantPalmsAndReeds() {
       const spot = [x, 0.1, riverZ(x) + side * away, 0.5 + scatter() * 1.1, scatter() * 6];
       if (
         Math.hypot(x + 5.5 - GIZA_SHIFT, spot[2] - riverZ(-11 + GIZA_SHIFT) + 6.5) > 3.6 &&
-        !(Math.abs(x + 7 - GIZA_SHIFT) < 9 && spot[2] < riverZ(x) && spot[2] < riverZ(-11 + GIZA_SHIFT) - 7)
+        !(
+          Math.abs(x + 7 - GIZA_SHIFT) < 9 &&
+          spot[2] < riverZ(x) &&
+          spot[2] < riverZ(-11 + GIZA_SHIFT) - 7
+        ) &&
+        x > 3 &&
+        !fayumGreen(x, spot[2])
       ) {
         tuftSpots[i % 3].push(spot);
       }

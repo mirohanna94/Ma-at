@@ -8,8 +8,11 @@ import { queueScene } from "../rules/chronicle.js";
 import { newForemenStart, quarrelsPassMonth } from "../rules/quarrels.js";
 import { laterPassesMonth, storyBegins, storyGoesOn } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
+import { boatIsMissed } from "../events/boats.js";
+import { feluccaIsMissed } from "../events/headman.js";
 import { metalsAreMissed, metalsMove } from "../rules/metals.js";
 import { state } from "../rules/state.js";
+import { othersHaveCome } from "../rules/successors.js";
 import { AFTERWARDS } from "./afterwards.js";
 import { adviceOn, askOn } from "./asking.js";
 import { bringBack, rememberHearing } from "./familiar.js";
@@ -435,6 +438,15 @@ function somethingComesBack() {
   return !!matter;
 }
 
+// You turned down everybody who asked for a place at court, and now there are others.
+function othersComeToCourt() {
+  const scene = othersHaveCome();
+  if (scene) {
+    queueScene(scene);
+  }
+  return !!scene;
+}
+
 // Call once a month. At most one thing is heard of in a month, so old matters don't crowd out new ones.
 export function mattersPassMonth() {
   matterStore().month++;
@@ -444,7 +456,10 @@ export function mattersPassMonth() {
   const matterFirst = matterStore().month % 2;
   const spoken =
     invasionPassesMonth() ||
+    othersComeToCourt() ||
     quarrelsPassMonth() ||
+    boatIsMissed(queueScene) ||
+    feluccaIsMissed(queueScene) ||
     metalsAreMissed() ||
     (matterFirst && somethingComesBack());
   plotsPassMonth(laterPassesMonth(spoken) || (!matterFirst && somethingComesBack()));

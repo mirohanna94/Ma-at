@@ -175,6 +175,29 @@ export const PAGES = [
     from: [wiki("Story_of_Wenamun", "Story of Wenamun")],
   },
   {
+    id: "cargo-boats",
+    part: "land",
+    t: "Boats, donkeys and wood",
+    opens: /gone down near|build a good boat from|cargo boat|felucca/i,
+    wall: "ships-worn2",
+    real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis.",
+    guess:
+      "Cedar gives longer and straighter planks than acacia, so it was wanted for the finest boats. How many ordinary cargo boats had any of it in them, nobody can say.",
+    made: "In the game every big cargo boat needs cedar and a linen sail, so that you have to trade for one. In truth most were built from the wood at home. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
+    from: [
+      wiki("Baris_(ship)", "Baris (ship)"),
+      wiki("Lateen", "Lateen, the slanted sail"),
+      {
+        t: "Ancient Egypt Online, “Ahmose son of Ebana”",
+        u: "https://ancientegyptonline.co.uk/ahmoseebana/",
+      },
+      {
+        t: "Steve Vinson, “Transportation”, UCLA Encyclopedia of Egyptology",
+        u: "https://escholarship.org/content/qt3xq6b093/qt3xq6b093.pdf",
+      },
+    ],
+  },
+  {
     id: "deben",
     part: "people",
     t: "Paying without coins",
@@ -183,6 +206,176 @@ export const PAGES = [
     real: "Egypt had no coins at this time. A deben was a weight, of about 90 grams, and people used it to say what a thing was worth. The payment could be in anything. One slave girl was priced at a little over four deben of silver, and the buyer paid with bronze bowls, copper, linen, a blanket and a pot of honey.",
     made: "The prices in the game are ours, and so is the size of your treasury.",
     from: [wiki("Deben_(unit)", "Deben")],
+  },
+  {
+    id: "carvers",
+    part: "people",
+    t: "How was a statue made, and whose face did it have?",
+    opens: /\b(carvers?|sphinx|chisels?|statue of you)\b/i,
+    real: "Carvers drew on every side of a block and worked inwards from each side. Soft stone such as limestone was cut with copper and bronze chisels. Hard stone was pounded with harder stones and rubbed with sand. Most pharaohs were shown young and strong, but Senusret III, more than 700 years before this game, was shown with heavy eyes and hollow cheeks. Later pharaohs often put their own names on older statues. Ramesses II did it more than anybody, and sometimes the old name can still be seen underneath. Artists also drew on flakes of stone, and one of those drawings shows a pharaoh who hasn’t shaved.",
+    guess:
+      "Nobody knows why Senusret III looks so tired. It may show his age, or it may be a way of showing that he watched over people. The unshaven pharaoh is often explained as somebody in mourning, and not as a joke.",
+    made: "The master, the boy who draws and everybody who comes to talk about a statue are ours. We’ve found no record of a carver telling a pharaoh about a crack, and none of a stone in the road with the names of poor people who couldn’t pay for one. People who could pay did put up stones with their names, so that somebody would say them.",
+    from: [
+      {
+        t: "Reading tool marks on Egyptian stone sculpture, Museo Egizio, Turin",
+        u: "https://rivista.museoegizio.it/article/reading-tool-marks-on-egyptian-stone-sculpture/",
+      },
+      {
+        t: "Metropolitan Museum of Art, the face of Senusret III",
+        u: "https://www.metmuseum.org/art/collection/search/544184",
+      },
+      {
+        t: "Peter Brand, Usurpation of Monuments, UCLA Encyclopedia of Egyptology",
+        u: "https://journalpub.escholarship.org/nelc_uee/article/3996/galley/2572/download",
+      },
+      {
+        t: "A pharaoh with a stubbled beard, Walters Art Museum 32.1",
+        u: "https://egypt-museum.com/king-with-a-stubbled-beard",
+      },
+    ],
+  },
+  {
+    id: "coppersmiths",
+    part: "people",
+    t: "What did coppersmiths make, and did their hands really look like that?",
+    opens: /\b(coppersmiths?|mirrors?|razors?|claws of (a|the) crocodile)\b/i,
+    real: "The words that the smith’s son copies out are real. They come from a text that we call the Satire of the Trades, in which a father takes his son to school and makes fun of every trade but the scribe’s. The coppersmith has fingers like the claws of a crocodile, and he stinks more than fish eggs. Mirrors were made of copper mixed with a little tin or arsenic, and some had the goddess Hathor on the handle. Stolen copper is real too. In the years just before this game, people robbed tombs and temples at Thebes, and much of the copper went to ordinary people who sold things. Some of the thieves had cut tombs for a living, and a few were coppersmiths.",
+    guess:
+      "Nobody knows whether the Satire of the Trades was meant to be funny, or how a real coppersmith felt about it. Most copper was melted and used again, so much less of it is left than there once was.",
+    made: "The master, Tameri, Pasen and everybody else who comes to talk about copper are ours. We’ve found no record of a pharaoh who took people’s bowls to make spears, or of a mirror beside a well. A foreman called Paneb was accused of stealing work tools, but the scribe who weighs the chisels every evening is our idea.",
+    from: [
+      {
+        t: "The Satire of the Trades, World History Encyclopedia",
+        u: "https://www.worldhistory.org/article/1074/the-satire-of-the-trades",
+      },
+      { t: "Mirror of Hatnefer, found in her coffin", u: "https://egypt-museum.com/mirror-of-hatnefer/" },
+      {
+        t: "Nigel Strudwick’s talk on Egyptian tomb robbery, written up by Tales from the Two Lands",
+        u: "https://writeups.talesfromthetwolands.org/2016/04/22/the-mechanisms-and-practice-of-egyptian-tomb-robbery-a-view-from-ancient-thebes-nigel-strudwick-eeg-meeting-talk/",
+      },
+      wiki("Paneb", "Paneb"),
+    ],
+  },
+  {
+    id: "wine",
+    part: "people",
+    t: "What was written on a jar of wine?",
+    opens: /\b(vintner|wine jars|label|grape treaders?)\b/i,
+    real: "Scribes wrote on the shoulder of a wine jar in ink: the year of the pharaoh’s reign, which estate the wine came from, and often the name of the chief vintner. Jars in the tomb of Tutankhamun say things like “Year 5. Sweet wine of the Estate of Aten of the Western River. Chief vintner Nakht.” Others say “good wine”. Most of it came from the Delta. Men trod the grapes in a vat and held on to a beam or ropes above them, as tomb paintings show, and the stoppers had a small hole so that the wine could breathe while it worked. Wine was for the palace, the temples and the rich. Most people drank beer.",
+    guess:
+      "Nobody can say how good the wine was, how long it kept, or how often a label told more than the truth.",
+    made: "The vintner, the treaders, the keeper of the cellar and everything they say are ours, and so are the prices and the four years after which thin wine turns. Air really does go bad in a closed room full of working wine, and it still kills people, but we’ve found no Egyptian who wrote about it. We’ve found no jar with the names of the treaders on it either.",
+    from: [
+      {
+        t: "The wine jars of Tutankhamun, Journal of Archaeological Science, 2006",
+        u: "https://egittolizzando.altervista.org/wp-content/uploads/2023/09/First-evidence-of-white-wine-in-ancient-Egypt-from-Tutankhamuns-tomb.pdf",
+      },
+      {
+        t: "World Museum, Liverpool, a label that says “good wine”",
+        u: "https://www.liverpoolmuseums.org.uk/artifact/wine-jar-label",
+      },
+      {
+        t: "Metropolitan Museum of Art, a label from the palace of Amenhotep III",
+        u: "https://www.metmuseum.org/art/collection/search/563034",
+      },
+      {
+        t: "UCL, Digital Egypt, where wine was made",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt/foodproduction/winemap.html",
+      },
+      { t: "Winemaking in the tomb of Nakht", u: "https://egypt-museum.com/wine/" },
+    ],
+  },
+  {
+    id: "acacia",
+    part: "people",
+    t: "Was it all desert?",
+    opens: /\b(acacias?|woodcutters?)\b/i,
+    real: "Egypt had trees, but no forests. Acacia, tamarisk and sycamore fig grew on the raised banks beside the river, and acacia and tamarisk grew where the dry valleys come out of the desert. We know it from old roots, and from the charcoal in people’s fires. The wood was short and very hard, and it was used for boats, coffins, furniture, tools and fires. An official called Weni had a cargo boat of acacia built in seventeen days. The vizier was the one who sent people out to cut trees. At Timna, in what is now southern Israel, copper furnaces burned up the acacia and broom around them in about the time of this game, and that may be why the work there stopped. Acacias still stand on river banks that flood every year, and in the dry valleys of the eastern desert, where it hardly ever rains and a storm fills the whole valley. When somebody counted those desert trees in 2003, people making charcoal had killed more of them than anything else had.",
+    guess:
+      "Most of what we know about where the trees grew comes from about two thousand years before this game, when more rain fell. How much was still standing is a guess, and so is where. New trees in the desert valleys seem to depend on the rare rains, but the people who counted them found hardly any young ones, so nobody can say how often it happens.",
+    made: "The four woods in the game are in places that we chose. We’ve found no sign that anybody planted acacia for its timber, so the groves are ours, and so are the six years that they take, the shepherd, the boy with the goats, the woman who gathers honey, and the amounts. How many trees a big flood brings up, and when a new valley turns green, are ours too. Real trees were cut wherever they stood, by people from the villages around.",
+    from: [
+      {
+        t: "Karl Butzer, on people and landscape in early Egypt, 1959",
+        u: "https://sites.utexas.edu/butzer/files/2017/07/Butzer-1959-HumanEcologyEgypt.pdf",
+      },
+      {
+        t: "Charcoal from Adaïma and Elkab, Journal of Archaeological Science",
+        u: "https://www.sciencedirect.com/science/article/abs/pii/S0305440304001530",
+      },
+      {
+        t: "UCL, Digital Egypt, “Duties of the Vizier”",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt/administration/dutiesviziertrans.html",
+      },
+      { t: "The life of Weni, translated", u: "https://www.ganino.com/anteanus/autobiography_weni" },
+      {
+        t: "The fuel of the copper furnaces at Timna, Scientific Reports",
+        u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9492654/",
+      },
+      {
+        t: "Desert trees in Egypt’s eastern desert, 1965 to 2003",
+        u: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1784067/",
+      },
+      {
+        t: "Where Nile acacia grows, from the FAO",
+        u: "https://www.fao.org/4/q2934e/Q2934E04.htm",
+      },
+    ],
+  },
+  {
+    id: "linen",
+    part: "people",
+    t: "Linen and the people who wove it",
+    opens: /\b(linen|flax|weavers?)\b/i,
+    wall: "weavers-old",
+    real: "Linen is made from flax. It was pulled out of the ground, not cut, and then soaked, beaten and combed before anybody could spin it. Around the time of this game most weavers were women, and many of them were poor or came from other countries. People wove on looms pegged to the ground, and on standing ones too. Cloth was worth a lot, so it was worn, mended, made into something else, and in the end torn up to wrap the dead. Workers were sometimes paid in it, and in a story from about this time, ten garments of royal linen and ten of fine linen went to Byblos as part of the price of cedar.",
+    guess:
+      "Some mummies are wrapped in cloth that had clearly been used for something else first. We can’t always tell whether a family was poor, or whether they wanted him to have cloth that he knew.",
+    made: "As far as we know, no pharaoh gave linen to everybody who couldn’t afford it. The ferryman, his widow and the people she suspects are ours, and so are the captain, the village that wants barley, and the amounts that a crew can weave. Sais really had a goddess, Neith, who was linked with weaving, but making it the best city for linen was our choice.",
+    from: [
+      { t: "The Met, “Immaterial: Linen”", u: "https://www.metmuseum.org/perspectives/immaterial-linen" },
+      {
+        t: "UCL, Digital Egypt, tools for making textiles",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt//textil/tools.html",
+      },
+      {
+        t: "Encyclopedia.com, “Cloth Production”",
+        u: "https://encyclopedia.com/humanities/culture-magazines/cloth-production",
+      },
+      {
+        t: "University of California, a study of weavers in the New Kingdom",
+        u: "https://escholarship.org/content/qt4qb0h2qp/qt4qb0h2qp.pdf",
+      },
+      { t: "World History Encyclopedia, “Neith”", u: "https://www.worldhistory.org/Neith/" },
+      { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
+    ],
+  },
+  {
+    id: "papyrus",
+    part: "people",
+    t: "Papyrus and the people who count",
+    opens: /\bpapyrus\b/i,
+    wall: "scribes-old",
+    real: "Papyrus was made from reeds that were cut while they were green. The inside of the stalk was sliced into strips, one layer was laid across another, and the sheet was pressed and dried. Sheets were pasted into rolls, often of twenty. It was dear, so pupils and scribes used broken pots and flakes of stone for small things. Around the time of this game, a story tells of five hundred rolls sent to the prince of Byblos as part of the price of cedar. And a papyrus in Turin accuses the captain of a grain boat of stealing about 5,000 sacks over nearly ten years.",
+    guess:
+      "Nobody knows exactly how the Egyptians pressed and dried their sheets. A Roman, Pliny, wrote that it was done in the sun, but he lived more than a thousand years after this game begins.",
+    made: "Hermopolis as the best place for it is ours. It was the city of Thoth, the god of scribes, but the reeds grew in many places. So are the amounts that your scribes use, the number of rolls that a crew can make, and the thefts at your own stores.",
+    from: [
+      {
+        t: "The Met, “Papyrus Making in Egypt”",
+        u: "https://www.metmuseum.org/en/essays/papyrus-making-in-egypt",
+      },
+      {
+        t: "World History Encyclopedia, “Egyptian Papyrus”",
+        u: "https://www.worldhistory.org/Egyptian_Papyrus/",
+      },
+      { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
+      {
+        t: "Museo Egizio, the Indictment Papyrus",
+        u: "https://collezionepapiri.museoegizio.it/en-GB/document/430",
+      },
+    ],
   },
   {
     id: "medjay",
@@ -345,6 +538,27 @@ export const PAGES = [
       {
         t: "E. A. Wallis Budge, “The Book of the Dead”, 1901",
         u: "https://archive.org/details/bookofdeadenglis0001unse",
+      },
+    ],
+  },
+  {
+    id: "sacred-crocodile",
+    part: "gods",
+    t: "The crocodile in the god’s lake",
+    opens: /the god’s lake/i,
+    real: "Sobek was the crocodile god of Shedet, and he was already very old when this game begins. About six hundred years after that, a Greek named Herodotus wrote that people in this part of Egypt kept a tame crocodile. They put glass and gold in its ears and bracelets on its front feet, and when it died they embalmed it. Another Greek, named Strabo, came about four hundred years after him, and he watched the priests open the crocodile’s mouth and put in cake, meat and honeyed wine.",
+    guess:
+      "We haven’t found any proof that a live crocodile wore gold at Shedet as early as your time. The god was there, so we guessed that the crocodile might have been too.",
+    made: "The priest, the woman who feeds him, and whatever happened to the bracelet.",
+    from: [
+      { t: "Herodotus, “Histories”, book 2, chapter 69", u: "https://lexundria.com/hdt/2.69/mcly" },
+      {
+        t: "Strabo on the animal gods of Egypt",
+        u: "https://www.philipharland.com/Blog/2024/09/egyptians-strabo-on-animal-gods-and-accompanying-rites-early-first-century-ce/",
+      },
+      {
+        t: "American Research Center in Egypt, “The Rise of Sobek”",
+        u: "https://arce.org/resource/rise-sobek-middle-kingdom/",
       },
     ],
   },
@@ -539,5 +753,51 @@ export const PAGES = [
     real: "Ramesses II really was fooled by two men on the road, who told him that the Hittites were far away. The battle ended with nobody winning. He had it written up as a great victory on temple after temple, and the two men are in the story as he tells it. The Hittites wrote that he had left in defeat. Fifteen years later the two sides made peace, and copies of the treaty have survived.",
     made: "The lies that you can carve about your own battles.",
     from: [wiki("Battle_of_Kadesh", "Battle of Kadesh")],
+  },
+  {
+    id: "nubia",
+    part: "land",
+    t: "Nubia, and the King’s Son of Kush",
+    opens: /Kush|Napata|Nubia/,
+    real: "Egypt ruled Nubia for about five hundred years, through a governor called the King’s Son of Kush, who was not really a son of the pharaoh. He collected its gold and sent it down the river by boat. The last one of importance, Panehsy, served your father. He marched north with his soldiers, held Thebes, and was driven back into Nubia by an army, and Egypt never got the country back. The flat-topped mountain at Napata is real, and is called Jebel Barkal today. Thutmose III built there, and both Egyptians and Nubians believed that Amun lived inside it. He was shown there with a ram’s head. Dedun was a Nubian god of incense whom the Egyptians knew.",
+    guess:
+      "We know almost nothing about who ruled at Napata in these years. Later kings of Kush were chosen when the god was carried out before the candidates, and some historians think that the throne could pass through a king’s sister. We have used both.",
+    made: "The king in Napata and everybody there are invented, and their names are borrowed from kings who lived three hundred years later. Nubia is much nearer to Egypt on our map than it really is.",
+    from: [
+      wiki("Viceroy_of_Kush", "Viceroy of Kush"),
+      wiki("Pinehesy"),
+      wiki("Jebel_Barkal", "Jebel Barkal"),
+      wiki("Dedun"),
+    ],
+  },
+  {
+    id: "no-daughter",
+    part: "people",
+    t: "No daughter of Egypt is given to anyone",
+    opens: /daughter of Egypt/,
+    real: "Pharaohs married the daughters of foreign kings, and sent none of their own in return. When the king of Babylon asked Amenhotep III for a daughter, he was told that from of old no daughter of the king of Egypt is given to anyone. The king of Babylon quoted the answer back in a letter that still exists.",
+    made: "Whether a pharaoh in your place would have broken the rule to gain a country. You may.",
+    from: [wiki("Amarna_letter_EA_4", "Amarna letter EA 4")],
+  },
+  {
+    id: "libya",
+    part: "land",
+    t: "Libya and its herders",
+    opens: /Libya/,
+    real: "The Meshwesh and the Libu were herders who lived west of the Delta. Egyptian artists drew them with long hair, tattoos and feathers. Ramesses III fought them and settled his captives in army camps inside Egypt, and by your time their chiefs commanded many of the pharaoh’s soldiers. About a hundred years after this game begins, a family of Meshwesh chiefs became pharaohs. Ash was a god of the western desert and its oases.",
+    made: "The camps on our map and where they stand.",
+    from: [wiki("Meshwesh"), wiki("Ash_(deity)", "Ash (deity)")],
+  },
+  {
+    id: "canaan",
+    part: "land",
+    t: "Canaan and the cedar of Byblos",
+    opens: /Canaan|Byblos/,
+    real: "Egypt had governed Canaan from Gaza and lost it not long before your father’s time. A story written in these very years tells how a priest named Wenamun sailed to Byblos to buy cedar for the boat of Amun. He was robbed on the way, and the prince of Byblos kept him waiting for months and made him pay in gold, silver, linen, papyrus, hides and rope, where earlier pharaohs had simply been sent the wood. The goddess of Byblos was called the Lady of the town, and Egyptians thought of her as Hathor.",
+    made: "The towns on our map are in the right order along the coast, and far closer to Egypt and to each other than they really are.",
+    from: [
+      { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
+      wiki("Baalat_Gebal", "Baalat Gebal"),
+    ],
   },
 ];

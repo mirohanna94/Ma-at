@@ -17,7 +17,7 @@ import { addCousins } from "./kin.js";
 import { askForOath, makeKing } from "./king.js";
 import { cheerEveryone } from "./moods.js";
 import { inTheirNames, pickName } from "./people-names.js";
-import { pick, randInt, random, rollTraits } from "./random.js";
+import { freshName, pick, randInt, random, rollTraits } from "./random.js";
 import { newScribe, scribeAges } from "./scribe.js";
 import { monthsNextSeason } from "./time.js";
 import { staffChangeWithReign } from "./staff.js";
@@ -317,8 +317,7 @@ function growFamily(king, years) {
   state.consort =
     king.spouse && king.spouse.n && !king.spouse.plant
       ? king.spouse.n
-      : (king.f ? HUSBAND_NAMES : QUEEN_NAMES).filter((item) => !state.used.includes(item))[0] ||
-        (king.f ? HUSBAND_NAMES : QUEEN_NAMES)[0];
+      : freshName(king.f ? HUSBAND_NAMES : QUEEN_NAMES, state.used);
   state.used.push(state.consort);
   const kidsAge = Math.max(2, Math.min(years - 1, 13));
   const child = newRoyalChild(king.tr, clamp(randInt(kidsAge - 3, kidsAge), 1, 14), random() < 0.45);
@@ -584,7 +583,7 @@ function crownOutsider(name, female, faction, afterRegency) {
   // The old leader is on the throne now, so somebody else has the job.
   newHolder(FACTION_LEADER[faction]);
   state.fac[faction].L = 82;
-  state.consort = QUEEN_NAMES.filter((item) => !state.used.includes(item))[0] || QUEEN_NAMES[0];
+  state.consort = freshName(QUEEN_NAMES, state.used);
   state.used.push(state.consort);
   state.kids = [
     newRoyalChild(traits, randInt(10, 14), random() < 0.4),

@@ -24,11 +24,11 @@ export function createBarge(options) {
   const boat = new Group();
   const LENGTH = 1.55;
   world.add(boat);
-  const GOLD = "#eeb63f";
-  const BARGE_BLUE = "#2b5da6";
-  const BARGE_RED = "#a8361e";
-  const TEAL = "#2f8a78";
-  const CREAM = "#f6e8c4";
+  const GOLD = "#d9a84a";
+  const BARGE_BLUE = "#3b6490";
+  const BARGE_RED = "#98432f";
+  const TEAL = "#44806f";
+  const CREAM = "#eadcba";
   const BARGE_WOOD = "#8a4b25";
   const keelHeight = (along) => 0.03 + 0.62 * Math.pow(Math.abs(along), 3.4);
   const hullWidth = (along) => 0.29 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(along), 2.3)), 0.62) + 0.018;

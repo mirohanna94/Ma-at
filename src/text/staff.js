@@ -94,3 +94,26 @@ export const KEEPS_AWAY =
 
 export const THANKS =
   "I didn’t do it for a reward, Pharaoh. My {family} wrote to me that things are better at home than they’ve been for years, and I thought about who would come after you if they killed you.";
+
+// When you go and find them at their work in the palace. `family` is what they say about the one who writes to them.
+export const AT_WORK = {
+  cook: {
+    warm: "Pharaoh, you’ve come at the right moment, because the first loaves are just out and nobody has counted them yet. Take the one at the end. It’s a little crooked, and I’d only have to explain it to somebody.",
+    calm: "Mind the step, Pharaoh, it’s wet. We don’t often see you down here, and I’m afraid that they’ll all stand up straight now and let the porridge burn.",
+    cold: "I didn’t know that you were coming, Pharaoh. You’ll have to forgive the state of the place. If something was wrong with your supper, then I’d rather that you told me so than sent somebody.",
+    family:
+      "My sister taught me to bake, Pharaoh, and she did it by hitting my hands with a spoon whenever I opened the oven too early. I still wait a little longer than I need to. If you’ve ever thought that the bread was good, then it’s her that you ought to thank.",
+  },
+  barber: {
+    warm: "Lean back, Pharaoh, and shut your eyes. I’ve warmed the oil for you, and I’ve told them at the door that you’re not to be found until I’ve finished, so you may as well enjoy it.",
+    calm: "If you’d lean back a little, Pharaoh. You’ve been frowning again, and it makes the skin hard to follow. It won’t take long, and you needn’t talk to me unless you’d like to.",
+    cold: "If you’d keep still, Pharaoh. My hands aren’t very steady today, and I’d be sorry to have an accident with everybody looking at me.",
+    family:
+      "My brother has the better hands of the two of us, Pharaoh, and he’ll tell you so himself. But he can’t stop talking, and he tells one customer about the last one, and that’s why he’s shaving fishermen and I’m here.",
+  },
+};
+
+export const FROM_HOME = {
+  warm: "Only good things, Pharaoh. They tell me that there’s bread in every house in {city}, and they’ve begun to complain about the neighbours’ music, which nobody has the strength to do in a hungry year.",
+  calm: "Nothing much, Pharaoh. Somebody’s roof has come down, and somebody has married the wrong cousin. In {city} that’s called a quiet year, and people there are glad to have one.",
+};

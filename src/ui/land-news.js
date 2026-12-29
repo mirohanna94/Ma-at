@@ -1,12 +1,15 @@
 // At the end of a season the view glides to what changed most on the land, with a few words standing over it.
 // Then the view goes back, and the words stay on the map for a little while.
+import { cityModels } from "../art/city-models.js";
 import { newsSpot } from "../art/land-marks.js";
 import { groundHeight } from "../art/ground.js";
-import { growAsBargePasses } from "../art/living-land.js";
+import { growAsBargePasses, showLand } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
 import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
+import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
-import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { carversYard } from "../movement/statue-carvers.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
 import { farView } from "./far-view.js";
@@ -26,15 +29,19 @@ export function clearLandNews() {
   labels = [];
 }
 
+function addLabel(text, { x, z }, bad) {
+  const element = make("div", "land" + (bad ? " bad" : ""), text);
+  element.style.animationDelay = 0.5 + labels.length * 0.35 + "s";
+  byId("landnews").append(element);
+  labels.push({ element, spot: { x, y: groundHeight(x, z), z } });
+}
+
 function addLabels(time = LABEL_TIME) {
   clearLandNews();
   for (const news of state.land.news) {
     const { x, z } = newsSpot(news.at);
     if (labels.length < MOST_LABELS && !labels.some((label) => Math.abs(label.spot.x - x) < TOO_CLOSE)) {
-      const element = make("div", "land" + (news.bad ? " bad" : ""), news.t);
-      element.style.animationDelay = 0.5 + labels.length * 0.35 + "s";
-      byId("landnews").append(element);
-      labels.push({ element, spot: { x, y: groundHeight(x, z), z } });
+      addLabel(news.t, { x, z }, news.bad);
     }
   }
   const shown = labels;
@@ -76,11 +83,23 @@ export function lookAtLand() {
     return Promise.resolve();
   }
   addLabels();
+  const goBack = glideTo(newsSpot(first.at), 0.6);
+  return untilTapped(LOOK_TIME).then(goBack);
+}
+
+// Moves the view so that a place is in the middle of it. Returns what brings it back.
+function glideTo({ x, z }, share = 1) {
   const before = { x: viewGoal.x, z: viewGoal.z, d: viewGoal.d };
-  const { x, z } = newsSpot(first.at);
   viewGoal.x = clamp(x, VIEW_MIN_X, VIEW_MAX_X);
-  viewGoal.z = clamp((z - riverZ(x) * 0.6) * 0.6, -13, 14);
+  viewGoal.z = clamp((z - riverZ(x) * 0.6) * share, -13, 14);
   viewGoal.d = Math.min(before.d, screenWidth < screenHeight ? 36 : 27);
+  return () => {
+    Object.assign(viewGoal, before);
+    return new Promise((done) => setTimeout(done, 350));
+  };
+}
+
+function untilTapped(time) {
   return new Promise((done) => {
     const finish = (event) => {
       if (event) {
@@ -89,10 +108,63 @@ export function lookAtLand() {
       }
       clearTimeout(timer);
       removeEventListener("pointerdown", finish, true);
-      Object.assign(viewGoal, before);
-      setTimeout(done, 350);
+      done();
     };
-    const timer = setTimeout(() => finish(), LOOK_TIME);
+    const timer = setTimeout(() => finish(), time);
     setTimeout(() => addEventListener("pointerdown", finish, true), 300);
   });
+}
+
+// When somebody comes about a wood, a grove or a statue, the view goes there first, and again when they have been answered.
+const FIRST_LOOK = 2200;
+const LAST_LOOK = 2600;
+const CLOSE_LOOK = 14;
+const TOWN_LOOK = 9000; // long enough to get there and read it
+const FAR_LOOK = 5200; // the other end of Egypt takes a while to come into view
+
+// From one town to the next, with what people there say about what the pharaoh has just decided. `towns` is filled in by
+// the answer that was chosen.
+async function hearTowns(towns) {
+  const before = { ...viewGoal };
+  for (const { city, says, bad } of towns) {
+    glideTo(cityModels[city]);
+    viewGoal.d = Math.min(viewGoal.d, CLOSE_LOOK);
+    clearLandNews();
+    addLabel(says, cityModels[city], bad);
+    await untilTapped(TOWN_LOOK);
+  }
+  clearLandNews();
+  if (towns.length) {
+    Object.assign(viewGoal, { x: before.x, z: before.z, d: before.d });
+  }
+}
+
+const spotOf = ({ carvers, grove, wood }) =>
+  carvers !== undefined ? carversYard(carvers) : grove === undefined ? woodSpot(wood) : groveSpot(grove);
+
+export async function lookWhere(look) {
+  if (!look || farView || window.__fast) {
+    return () => {};
+  }
+  if (look.towns) {
+    return () => hearTowns(look.towns);
+  }
+  if (look.x !== undefined) {
+    const before = { ...viewGoal };
+    lookAtPlace(look);
+    await untilTapped(1400);
+    return async () => void Object.assign(viewGoal, before);
+  }
+  const goBack = glideTo(spotOf(look));
+  await untilTapped(FIRST_LOOK);
+  return async () => {
+    showLand();
+    // A finished statue has been sent somewhere else.
+    if (look.sentTo !== undefined) {
+      glideTo(cityModels[look.sentTo]);
+      viewGoal.d = Math.min(viewGoal.d, CLOSE_LOOK);
+    }
+    await untilTapped(look.sentTo === undefined ? LAST_LOOK : FAR_LOOK);
+    await goBack();
+  };
 }

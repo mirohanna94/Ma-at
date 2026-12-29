@@ -146,29 +146,16 @@ export const CHILDHOOD_COURT = Object.keys(AT_COURT);
 
 export const seenByPrince = (who) => withQuestions({ who, ...AT_COURT[who] });
 
-// The first of the men at court whom he didn't send for.
-export const leftWaiting = () => ["priest", "general", "governor"].find((who) => !state.seen[who]);
-
 // Memphis with his father. He sees one part of the city, and each part shows a different thing that a city needs.
 export function firstVisit() {
   return {
     who: "noble" + MEMPHIS,
     mood: "pleased",
-    text: "Welcome to Memphis, Pharaoh, and welcome to the prince as well. We’ve swept the quay twice this morning, and then the wind came round and put it all back. There’s something in the big workshop that I’d like you to see before anybody tells you about it.",
+    text: "Welcome to Memphis, Pharaoh, and welcome to the prince as well. Your father and I have to sit and talk about the tax for a while, prince, so you can go wherever you like until we’ve finished.",
     opts: [
-      {
-        t: "Look around.",
-        f: () => ({
-          who: "father",
-          mood: "calm",
-          text: "Ptahmose runs the city for me, and he’ll tell you that it’s all going well, and perhaps it is. But he isn’t the only one who lives here. The people have their own opinion of us, and so has Ptah, whose temple is at the end of that street. I have to sit with Ptahmose for a while. Where would you like to go?",
-          opts: [
-            { t: "To the workshop.", sub: "What the people think of you", f: inTheWorkshop },
-            { t: "To the temple.", sub: "What the city’s god wants", f: inTheTemple },
-            { t: "I’ll sit with you and Ptahmose.", sub: "What the leader wants", f: withTheLeader },
-          ],
-        }),
-      },
+      { t: "I’ll go to the workshop.", sub: "What the people think of you", f: inTheWorkshop },
+      { t: "I’ll go to the temple.", sub: "What the city’s god wants", f: inTheTemple },
+      { t: "I’ll sit with the two of you.", sub: "What the leader wants", f: withTheLeader },
     ],
   };
 }
@@ -233,7 +220,7 @@ function withTheLeader() {
   };
 }
 
-// An answer in Memphis, and then the talk with his father on the quay. `warm` is how gladly the city will remember it.
+// An answer in Memphis, and then it is time to go home. `warm` is how gladly the city will remember it.
 function choiceThen(t, pulls, warm, reply) {
   return {
     t,
@@ -242,16 +229,7 @@ function choiceThen(t, pulls, warm, reply) {
       if (warm) {
         state.childhood.knows[CITIES[MEMPHIS].id] = 1;
       }
-      return { ...reply, opts: [{ t: "Go back to the quay.", f: onTheQuay }] };
+      return { ...reply, opts: [{ t: "Go back to the boat.", f: () => null }] };
     },
-  };
-}
-
-function onTheQuay() {
-  return {
-    who: "father",
-    mood: "pleased",
-    text: "There you are. That was a month, and when we get home they’ll all have saved up what they wanted to say to me. But a city that never sees you begins to wonder what it’s paying for, and one that has seen you will put up with a good deal. They’ll remember you here when you come back on your own.",
-    opts: [{ t: "Go home.", f: () => null }],
   };
 }

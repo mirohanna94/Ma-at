@@ -1,0 +1,757 @@
+@import "../../src/page/style.css";
+@font-face {
+  font-family: Men;
+  src: url(men.ttf); /* Noto Sans Egyptian Hieroglyphs, not kept here */
+}
+.slab .emblem,
+.men b,
+.slab h2 span {
+  position: relative;
+  display: inline-block;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  font-family: Caudex, serif;
+  color: #4a2d12;
+  background:
+    linear-gradient(#0003, #0008),
+    url(../../src/page/images/wall.webp) 0 0/620px;
+}
+main {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pair {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+  position: relative;
+  min-height: 0;
+  padding: 22px 74px 0;
+}
+.slab {
+  position: relative;
+  flex: 0 0 392px;
+  height: 100%;
+  filter: drop-shadow(0 14px 12px #1c0b03b0);
+}
+.stones .slab {
+  background: linear-gradient(120deg, #fff0cd, #d9af78 45%, #7d4c22 95%);
+  border-radius: 50% 50% 4px 4px/24% 24% 4px 4px;
+  padding: 5px 7px 0 5px;
+}
+.stones .slab .in {
+  height: 100%;
+  border-radius: 50% 50% 0 0/24% 24% 0 0;
+  background:
+    linear-gradient(150deg, #fbe0ad99, #f0cb9173 45%, #cf985c80),
+    #f0c78b url(../../src/page/images/stone-grain.webp) 0 0/420px;
+  background-blend-mode: normal, multiply;
+}
+.in {
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px 8px;
+  overflow: hidden;
+}
+.top {
+  height: 104px;
+  flex: none;
+  text-align: center;
+  position: relative;
+}
+.wing {
+  display: none;
+}
+.disc {
+  position: absolute;
+  left: 50%;
+  top: 17px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: #b0452a;
+  box-shadow:
+    inset 2px 3px 3px #571508,
+    1px 1px 0 #fff0cb;
+}
+.top::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 20px;
+  width: 200px;
+  height: 30px;
+  margin-left: -100px;
+  opacity: 0.85;
+  background: repeating-linear-gradient(
+    100deg,
+    #2a5ea8 0 7px,
+    #e4c479 7px 9px,
+    #2f8f86 9px 16px,
+    #e4c479 16px 18px
+  );
+  clip-path: polygon(
+    0 25%,
+    44% 0,
+    44% 60%,
+    30% 72%,
+    6% 62%,
+    0 25%,
+    100% 25%,
+    56% 0,
+    56% 60%,
+    70% 72%,
+    94% 62%,
+    100% 25%
+  );
+}
+h2 {
+  margin: 0;
+  padding-top: 54px;
+  font-size: 34px;
+  line-height: 1.2;
+  color: #8c2a14;
+}
+.job {
+  flex: 1;
+  min-height: 0;
+  border-top: 2px solid #8a5626a0;
+  box-shadow: inset 0 1px 0 #fff0cb;
+  padding: 6px 2px 0;
+  display: flex;
+  flex-direction: column;
+}
+.job h4 {
+  margin: 0;
+  font-size: 16px;
+}
+.job.none h4 {
+  opacity: 0.62;
+}
+.row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.men {
+  flex: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-around;
+  font: 38px/46px Men;
+  color: #7a3e1c;
+  overflow: hidden;
+}
+.men b {
+  font-weight: 400;
+  flex: none;
+}
+.banner {
+  cursor: default;
+}
+.who {
+  flex: 0 0 128px;
+  align-self: center;
+  text-align: center;
+  color: #fff0cb;
+  font-size: 16px;
+  line-height: 1.25;
+}
+.who .f {
+  width: 122px;
+  margin: auto;
+}
+.who svg {
+  width: 100%;
+  display: block;
+}
+.who p {
+  margin: 6px 0 0;
+  font-size: 16px;
+}
+.stones .who .f {
+  border-radius: 50%;
+  background:
+    linear-gradient(150deg, #fbe0ad99, #cf985c80),
+    #e9bd80 url(../../src/page/images/stone-grain.webp) 0 0/300px;
+  padding: 12px;
+  box-shadow:
+    inset 0 0 0 3px #a06a34,
+    0 6px 10px #0008;
+  margin-bottom: 8px;
+}
+.peek {
+  position: absolute;
+  bottom: 0;
+  height: 86%;
+  width: 52px;
+  overflow: hidden;
+  filter: brightness(0.72);
+}
+.peek .slab {
+  position: absolute;
+  width: 392px;
+}
+.peek.l {
+  left: 0;
+}
+.peek.l .slab {
+  right: 0;
+}
+.peek.r {
+  right: 0;
+}
+.peek.r .slab {
+  left: 0;
+}
+.foot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 24px 0;
+  background:
+    linear-gradient(150deg, #fbe0ad99, #cf985c80),
+    #f0c78b url(../../src/page/images/stone-grain.webp) 0 0/420px;
+  border-top: 4px solid #fff0cd;
+  z-index: 2;
+  box-shadow: 0 -8px 18px #0007;
+}
+#field {
+  flex: 1;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  padding: 9px 0 6px;
+}
+button {
+  flex: none;
+  align-self: center;
+  margin-left: 16px;
+  border: 0;
+  font: 700 22px Caudex;
+  color: #8c2a14;
+  background: #fff0cb55;
+  padding: 13px 26px;
+  border-radius: 30px;
+  box-shadow:
+    inset 0 0 0 1.5px #9a6226,
+    0 1px 0 #fff0cb;
+}
+/* scrolls */
+.scrolls,
+.sealed {
+  background:
+    linear-gradient(#0000, #0005),
+    repeating-linear-gradient(1deg, #6b4024 0 3px, #5f371d 3px 9px, #70452a 9px 12px);
+}
+.scrolls main::before,
+.sealed main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#0000 0 148px, #2a1408 148px 151px);
+}
+.scrolls .slab {
+  height: calc(100% - 26px);
+  margin-bottom: 22px;
+}
+.scrolls .slab .in {
+  height: 100%;
+  background: #ecd6a0 url(../../src/page/images/papyrus.webp) 0 0/520px;
+  box-shadow:
+    inset 26px 0 20px -14px #5a3a1660,
+    inset -26px 0 20px -14px #5a3a1660;
+  padding: 0 30px 8px;
+}
+.scrolls .slab::before,
+.scrolls .slab::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -6px;
+  bottom: -6px;
+  width: 24px;
+  border-radius: 9px/6px;
+  background: linear-gradient(90deg, #7d5a2a, #f3e0ae 38%, #d9bd80 60%, #7a5728);
+}
+.scrolls .slab::before {
+  left: -10px;
+}
+.scrolls .slab::after {
+  right: -10px;
+}
+.scrolls .top {
+  height: 78px;
+}
+.scrolls h2 {
+  padding-top: 26px;
+  color: #a3281a;
+}
+.scrolls .disc,
+.scrolls .top::before {
+  display: none;
+}
+.scrolls .job {
+  border-top: 2px solid #a3281a;
+  box-shadow: none;
+  margin-top: 0;
+}
+.scrolls .job h4 {
+  color: #a3281a;
+}
+.scrolls .men {
+  color: #1d1512;
+}
+.scrolls .slab .banner {
+  color: #1d1512;
+}
+.scrolls .foot {
+  background: #ecd6a0 url(../../src/page/images/papyrus.webp) 0 0/520px;
+}
+.scrolls .peek {
+  height: 84%;
+  bottom: 0;
+}
+/* sealed */
+.sealed h1 {
+  text-align: center;
+  color: #fbe6b4;
+  font-size: 38px;
+  margin: 34px 0 8px;
+  position: relative;
+}
+.four {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 50px;
+  padding: 0 60px 30px;
+  align-items: center;
+}
+.done {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  column-gap: 26px;
+  align-items: center;
+  color: #fff0cb;
+}
+.done .who {
+  grid-row: 1/3;
+  align-self: end;
+}
+.done .who .f {
+  width: 140px;
+}
+.done p {
+  margin: 12px 0 0;
+  font-size: 19px;
+  align-self: start;
+}
+.rolled {
+  align-self: end;
+  position: relative;
+  height: 84px;
+  border-radius: 12px/42px;
+  background:
+    linear-gradient(#0000 0 6%, #fff6d866 26%, #0000 46%, #4a2a0ab0 96%),
+    #dfc48a url(../../src/page/images/papyrus.webp) 0 0/420px;
+  box-shadow: 0 14px 14px #0009;
+}
+.rolled .e {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 20px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(ellipse 10px 40px, #c79f5c 0 2px, #7d5a2a 3px 4px);
+}
+.rolled .e.l {
+  left: -7px;
+}
+.rolled .e.r {
+  right: -7px;
+}
+.rolled .s {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 50%;
+  width: 4px;
+  background: repeating-linear-gradient(35deg, #8a6a3c 0 2px, #4e3516 2px 4px);
+  box-shadow: 2px 0 2px #0006;
+}
+.s.a {
+  margin-left: -11px;
+}
+.s.b {
+  margin-left: 7px;
+}
+.clay {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 78px;
+  height: 54px;
+  margin-left: -39px;
+  border-radius: 48% 52% 46% 54%/52% 46% 56% 48%;
+  background: radial-gradient(circle at 35% 28%, #a0714c, #6b4128 75%);
+  box-shadow:
+    0 4px 5px #0008,
+    inset 0 0 0 5px #7a4c2f,
+    inset 2px 3px 6px 5px #3c1f10;
+  font: normal 17px/54px Men;
+  color: #2e160a;
+  text-align: center;
+  text-shadow: 0 1px 0 #c79468;
+  white-space: nowrap;
+}
+.rolled span {
+  position: absolute;
+  left: 28px;
+  top: 26px;
+  font-weight: 700;
+  font-size: 23px;
+  color: #7a1f12;
+}
+/* phone */
+.phone .pair {
+  padding: 8px 34px 0;
+}
+.phone .slab {
+  flex-basis: 316px;
+}
+.phone .pair .top {
+  height: 96px;
+}
+.phone .peek {
+  width: 22px;
+  height: 88%;
+}
+.phone .peek .slab {
+  width: 316px;
+}
+.phone .who {
+  flex: none;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 0 12px;
+  text-align: left;
+  padding: 12px 16px 0;
+}
+.phone .who .f {
+  width: 84px;
+  grid-row: 1/3;
+  padding: 8px;
+  margin: 0;
+}
+.phone .who b {
+  align-self: end;
+}
+.phone .who p {
+  margin: 2px 0 0;
+}
+.phone .men {
+  font-size: 32px;
+}
+.phone .men b:nth-child(n + 7) {
+  display: none;
+}
+.phone .job:nth-child(2) .men b:nth-child(n + 3) {
+  display: none;
+}
+.phone .job:nth-child(2) .banner {
+  width: 70px;
+}
+.phone .in {
+  padding: 0 14px 6px;
+}
+.phone #field {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  padding: 8px 12px 4px;
+  background:
+    linear-gradient(150deg, #fbe0ad99, #cf985c80),
+    #f0c78b url(../../src/page/images/stone-grain.webp) 0 0/420px;
+  border-top: 3px solid #fff0cd;
+  overflow: hidden;
+}
+.phone #field .stand {
+  display: flex;
+  flex-wrap: nowrap;
+}
+.phone #field .plot {
+  flex: 0 0 82px;
+}
+.phone #field .plot.left {
+  display: none;
+}
+.phone button {
+  margin: 0;
+  width: 100%;
+  border-radius: 0;
+  background: #e8bf85;
+  align-self: auto;
+  padding: 12px;
+}
+
+.men {
+  font-size: 52px;
+  line-height: 60px;
+  -webkit-text-stroke: 1.1px currentColor;
+}
+.slab .banner {
+  width: 86px;
+}
+.phone .men {
+  font-size: 42px;
+}
+.slab + .who svg {
+  transform: scaleX(-1);
+}
+.foot #field .stand {
+  display: flex;
+}
+.foot #field .plot {
+  flex: 1;
+}
+.slab .in,
+.scrolls .foot,
+.rolled {
+  background-blend-mode: multiply !important;
+}
+.scrolls .slab .in,
+.scrolls .foot {
+  background-color: #ecd09a !important;
+}
+.rolled {
+  background-color: #e2bf80 !important;
+}
+.phone button {
+  text-align: center;
+  justify-content: center;
+  display: block;
+}
+.stones main::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 14px;
+  background: repeating-linear-gradient(
+    90deg,
+    #1f5fa8 0 22px,
+    #e3c06a 22px 26px,
+    #a3341c 26px 48px,
+    #e3c06a 48px 52px,
+    #2f8f86 52px 74px,
+    #e3c06a 74px 78px
+  );
+  box-shadow: 0 3px 5px #0008;
+}
+.sealed h1 {
+  margin-bottom: 0;
+}
+.four {
+  padding-bottom: 60px;
+}
+.room {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 18px;
+  padding: 34px 20px 0;
+  align-items: flex-end;
+}
+.door {
+  flex: 0 0 96px;
+  height: 88%;
+  position: relative;
+  text-align: center;
+  color: #fbe6b4;
+  font-size: 16px;
+  align-self: flex-end;
+}
+.door i {
+  position: absolute;
+  inset: 0;
+  border: 11px solid #c99a5c;
+  border-bottom: 0;
+  border-image: linear-gradient(90deg, #e6bf85, #a87440) 1;
+  background: linear-gradient(#140a04 0, #2b170a 45%, #7a4a1e 100%);
+  box-shadow:
+    inset 0 0 26px #000,
+    0 0 0 2px #5a3818;
+}
+.door i::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  right: -19px;
+  top: -25px;
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    #1f5fa8 0 8px,
+    #e3c06a 8px 10px,
+    #a3341c 10px 18px,
+    #e3c06a 18px 20px
+  );
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 2px 3px #0009;
+}
+.door i::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 32%;
+  bottom: 0;
+  background: linear-gradient(#e9b45a, #f6d58c 60%, #b87a34);
+  opacity: 0.75;
+  filter: blur(3px);
+}
+.door span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 8px #000;
+  font-weight: 700;
+}
+.court .four4 {
+  flex: 1;
+  display: flex;
+  gap: 14px;
+  height: 100%;
+  align-items: flex-end;
+}
+.court .col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  justify-content: flex-end;
+}
+.court .who {
+  flex: none;
+  margin-bottom: 6px;
+}
+.court .who .f {
+  width: 134px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  margin-bottom: 0;
+}
+.court .col .slab {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+}
+.court .slab .in {
+  padding: 0 12px 4px;
+}
+.court .top {
+  height: 78px;
+}
+.court .top::before {
+  width: 110px;
+  margin-left: -55px;
+  top: 13px;
+  height: 20px;
+}
+.court .disc {
+  width: 15px;
+  height: 15px;
+  margin-left: -7px;
+  top: 12px;
+}
+.court h2 {
+  padding-top: 34px;
+  font-size: 26px;
+}
+.court .slab .men {
+  display: none;
+}
+.court .row {
+  justify-content: center;
+}
+.court .job {
+  padding-top: 3px;
+}
+.court .job h4 {
+  font-size: 14px;
+}
+.court .slab .banner {
+  width: 70px;
+  font-size: 12px;
+}
+.court .slab .emblem {
+  font-size: 44px;
+  line-height: 48px;
+  height: 52px;
+}
+.court .slab .cloth {
+  top: 32px;
+  height: 20px;
+  width: 9px;
+  left: calc(50% + 13px);
+}
+.court .col:nth-child(n + 3) svg {
+  transform: scaleX(-1);
+}
+
+.slab .banner .emblem {
+  display: block;
+}
+.men {
+  font-size: 74px;
+  line-height: 84px;
+  -webkit-text-stroke: 0.5px currentColor;
+}
+.phone .men {
+  font-size: 52px;
+}
+.phone .men b:nth-child(n + 5) {
+  display: none;
+}
+.stones.phone .who {
+  padding-top: 22px;
+}
+.door i::after {
+  left: 0;
+  right: 0;
+  top: 20%;
+  filter: none;
+  opacity: 1;
+  background: radial-gradient(60% 75% at 50% 100%, #f3c777, #b8742e88 50%, #0000 100%);
+}
+.stones .slab .in {
+  background-image:
+    linear-gradient(150deg, #fbe0ad99, #f0cb9173 45%, #cf985c80), url(../../src/page/images/stone-grain.webp);
+  background-blend-mode: normal, multiply !important;
+}
+.scrolls .job:nth-child(2) .row,
+.stones .job:nth-child(2) .row {
+  gap: 6px;
+}

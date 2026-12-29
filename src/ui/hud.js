@@ -2,6 +2,7 @@
 import { drawFace } from "../art/faces.js";
 import { showState } from "../art/show-state.js";
 import { visit } from "../events/audiences.js";
+import { canWalkThePalace } from "../events/palace.js";
 import { enemyName } from "../invasion/enemies.js";
 import { byId, make } from "../lib/dom.js";
 import { heldPeople } from "../movement/people.js";
@@ -9,6 +10,7 @@ import { hatesKing } from "../rules/cities.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
 import { copperFound } from "../rules/metals.js";
+import { guessAt, storesAreCounted } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
 import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/work.js";
@@ -18,15 +20,16 @@ import { CITIES } from "../text/cities.js";
 import { inWords } from "../text/childhood.js";
 import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
-import { carvedPerson, carveNames, inRegisters } from "./court-wall.js";
+import { keepWallFresh } from "./court-visit.js";
+import { carvedPerson, carveNames, carveSigns, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
 import { drag } from "./map-input.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { newsSeen, setNewsSeen } from "./news.js";
 import { courtOrder, kingLook, personFor, TITLES } from "./people.js";
-import { busy } from "./session.js";
+import { busy, setBusy } from "./session.js";
 import { fromThePalace } from "./sailing.js";
-import { openSheet } from "./sheets.js";
+import { goToCourt, openSheet } from "./sheets.js";
 import { runQueue } from "./turn.js";
 
 export const YIELD_GLYPHS = {
@@ -40,6 +43,17 @@ function countMonths(months) {
   return ["no months", "one month", "two months", "three months", "four months"][months];
 }
 
+// Grain is shown in hundreds of sacks, and the rest in units of their own.
+const inStore = (thing, amount) => (thing === "grain" ? hundredsOfSacks(amount) : amountOf(thing, amount));
+const guessedAmount = (thing, amount) => guessAt(thing, Number(inStore(thing, amount).replaceAll(",", "")));
+const guessText = (thing, amount) => "~" + guessedAmount(thing, amount).toLocaleString("en");
+
+// What the words say when nobody has papyrus to keep count on.
+function guessWords(thing, amount) {
+  const guess = guessedAmount(thing, amount) * (thing === "grain" ? 100 : 1);
+  return `Perhaps ${guess.toLocaleString("en")} ${unitOf(thing)} of ${thing}. It’s only a guess, because your scribes have no papyrus to keep count on.`;
+}
+
 // One thing in the top corner: its sign and how much there is. The words appear under a mouse, or after a tap.
 function storeItem(thing, amount, words, low) {
   const box = make("div", low ? "low" : "");
@@ -47,18 +61,39 @@ function storeItem(thing, amount, words, low) {
   box.setAttribute("role", "img");
   box.setAttribute("aria-label", words);
   const paragraph = make("p");
-  const shown =
-    thing === "grain"
-      ? hundredsOfSacks(amount)
-      : thing === "workers"
-        ? String(amount)
-        : amountOf(thing, amount);
+  const guessed = thing !== "workers" && !storesAreCounted() && amount > 0;
+  const shown = guessed
+    ? guessText(thing, amount)
+    : thing === "workers"
+      ? String(amount)
+      : inStore(thing, amount);
   paragraph.append(make("i", "hg", { ...YIELD_GLYPHS, workers: "𓀀" }[thing]), make("b", "", shown));
   if (thing === "grain") {
     paragraph.append(make("i", "hg coil", COIL));
   }
   box.append(paragraph, make("span", "", words));
   return box;
+}
+
+// They talk to you right there, in front of the wall, and you are still at court when they have gone. A pharaoh who is in a
+// city sails home first.
+async function seeAtCourt(who) {
+  if (state.port != null) {
+    openSheet(null);
+    await new Promise(fromThePalace);
+    await goToCourt();
+  }
+  const scene = visit(who);
+  if (!scene) {
+    setBusy(false);
+    refreshHud();
+    return;
+  }
+  await showDialog(scene);
+  if (state.childhood) {
+    openSheet(null); // his father is waiting, and says what comes next
+  }
+  runQueue();
 }
 
 export function refreshHud() {
@@ -82,12 +117,20 @@ export function refreshHud() {
     storeItem(
       "grain",
       state.grain,
-      `${amountOf("grain", state.grain)} sacks of grain, and about ${amountOf("grain", grainLeft)} when this season is over. The coil of rope means a hundred sacks.`,
+      !storesAreCounted() && state.grain > 0
+        ? guessWords("grain", state.grain) + " The coil of rope means a hundred sacks."
+        : `${amountOf("grain", state.grain)} sacks of grain, and about ${amountOf("grain", grainLeft)} when this season is over. The coil of rope means a hundred sacks.`,
       grainLeft < 8,
     ),
     ...["stone", "gold", "wine"].map((thing) => {
       const amount = Math.floor(state[thing]);
-      return storeItem(thing, amount, `${amountOf(thing, amount)} ${unitOf(thing)} of ${thing}`);
+      return storeItem(
+        thing,
+        amount,
+        !storesAreCounted() && amount > 0
+          ? guessWords(thing, amount)
+          : `${amountOf(thing, amount)} ${unitOf(thing)} of ${thing}`,
+      );
     }),
     storeItem(
       "workers",
@@ -143,13 +186,7 @@ export function refreshHud() {
           return;
         }
         sound.sfx("page");
-        openSheet(null);
-        fromThePalace(() => {
-          const before = visit(item);
-          if (before) {
-            showDialog(before).then(runQueue);
-          }
-        });
+        seeAtCourt(item);
       };
       return button;
     }),
@@ -158,6 +195,9 @@ export function refreshHud() {
   carveNames(onTheWall);
   byId("night").hidden = !!away || !!state.childhood;
   byId("night").disabled = !!state.out;
+  byId("walk").hidden = !canWalkThePalace();
+  carveSigns();
+  keepWallFresh();
   for (const place in WORKPLACES) {
     const placeKey = placeTags[place];
     const place2 = state.at[place] || 0;
@@ -283,9 +323,12 @@ function showLesson() {
   byId("res").hidden = !!shown && !shown.includes("grain");
   byId("res").classList.toggle("only-grain", !!shown && !shown.includes("stores"));
   STEPS.forEach((step) => (byId(step).hidden = !!shown && !shown.includes(step)));
-  byId("foot").hidden = !!childhood && !childhood.hint;
+  byId("res").classList.toggle("look-at-grain", childhood?.pointAt === "grain");
+  byId("foot").hidden = !!childhood && !childhood.talking;
+  byId("beside").hidden = !childhood;
+  byId("cl").hidden = !!childhood;
+  byId("steps").hidden = !!childhood && !childhood.next;
   byId("bookb").hidden = !!childhood;
-  byId("callup").hidden = !!childhood;
   byId("steps").classList.toggle("learning", !!childhood);
   if (childhood) {
     byId("kname").textContent = childhood.n;
@@ -295,8 +338,7 @@ function showLesson() {
 
 function refreshNextStep() {
   if (state.childhood) {
-    const { hint, next } = state.childhood;
-    byId("cl").textContent = hint;
+    const { next } = state.childhood;
     for (const step of STEPS) {
       byId(step).classList.toggle("next", step === next);
       // The workers can be moved again while a season is on.
