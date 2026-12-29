@@ -4,6 +4,7 @@ import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
 import { atTheWall } from "../movement/court-flight.js";
+import { storyOnTheRiver } from "../events/from-writings.js";
 import { firstPlan, firstPlanIsDue } from "../rules/first-plan.js";
 import { crewsAskForMore } from "../rules/hungry-crews.js";
 import { crewsCarryOn } from "../rules/orders.js";
@@ -183,7 +184,14 @@ export function setUpTurnButtons() {
         });
         // The pharaoh comes home from a city before anything happens at the palace.
         if (sailing) {
-          sailHome(() => lookAtLand().then(runQueue));
+          // Now and then something happens on the boat first.
+          const story = storyOnTheRiver();
+          const setOff = () => sailHome(() => lookAtLand().then(runQueue));
+          if (story) {
+            showDialog(story).then(setOff);
+          } else {
+            setOff();
+          }
         } else {
           lookAtLand().then(() => setTimeout(runQueue, state.q.length ? 450 : 100));
         }

@@ -18,6 +18,7 @@ import {
   STREETS_SAY,
 } from "../text/city-stays.js";
 import { childrenAtHome } from "./events.js";
+import { storyInTheCity } from "./from-writings.js";
 import { housePlace, visitHouseOfLife } from "./house-of-life.js";
 import { visitLessons } from "./lessons.js";
 import { whatTheyRemember } from "./town-memories.js";
@@ -63,6 +64,7 @@ export function stayInCity(cityIndex, greeting, scenes) {
   let childSpoke = false;
   let heardSomething = false;
   let started = false;
+  let looked = false; // whether one of the stories from ancient writings has had its chance
 
   const places = {
     ...scenes,
@@ -138,8 +140,14 @@ export function stayInCity(cityIndex, greeting, scenes) {
       const plot = plotIn(cityIndex);
       const clue = plot && clueAt(plot, key);
       heardSomething = heardSomething || !!clue;
-      return playThen(clue, () => playThen(childSpeaks(), whereNext));
+      return playThen(clue, () => playThen(childSpeaks(), () => playThen(cityStory(), whereNext)));
     });
+  }
+
+  function cityStory() {
+    const mayCome = !looked;
+    looked = true;
+    return mayCome ? storyInTheCity(cityIndex) : null;
   }
 
   function stayOn() {
