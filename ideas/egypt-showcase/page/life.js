@@ -1,43 +1,9 @@
 // People, animals, boats, birds, smoke and lamps. People and animals are moved by the graphics card, so there can be thousands.
 import * as THREE from "./three.js";
-import { TAU, ball, chance, clamp, dress, lathe, mix, shared, tube } from "./lib.js";
+import { TAU, ball, chance, clamp, dress, mix, shared, tube } from "./lib.js";
+import { CLOTH, FIXED, Figure, JOINTS, person } from "./person.js";
 
 export const POSE = { walk: 0, stand: 1, work: 2, pull: 3, cheer: 4, sit: 5, carry: 6, guard: 7, march: 8, pour: 9 };
-const FIXED = 0, SKIN = 1, CLOTH = 2;
-
-// One figure, joined from simple shapes. Each corner knows which limb it belongs to and whose colour it takes.
-class Figure {
-  constructor() { this.d = { position: [], normal: [], limb: [], dye: [], shade: [] }; this.index = []; }
-  add(g, x, y, z, s, limb, dye, hex = "#ffffff", rx = 0, rz = 0) {
-    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(...s)), nm = new THREE.Matrix3().getNormalMatrix(m);
-    const at = this.d.limb.length, P = g.attributes.position, N = g.attributes.normal, v = new THREE.Vector3(), c = new THREE.Color(hex);
-    for (let k = 0; k < P.count; k++) {
-      v.fromBufferAttribute(P, k).applyMatrix4(m); this.d.position.push(v.x, v.y, v.z);
-      v.fromBufferAttribute(N, k).applyMatrix3(nm).normalize(); this.d.normal.push(v.x, v.y, v.z);
-      this.d.limb.push(limb); this.d.dye.push(dye); this.d.shade.push(c.r, c.g, c.b);
-    }
-    for (let k = 0; k < g.index.count; k++) this.index.push(at + g.index.getX(k));
-    return this;
-  }
-}
-function person(detail) {
-  const fine = detail === 2, f = new Figure(), a = [4, 6, 10][detail], b = ball([5, 6, 10][detail], [3, 4, 8][detail]), turned = (pts, n, open) => lathe(pts, n);
-  const leg = fine ? turned([[0.045, 0.02], [0.05, 0.12], [0.072, 0.3], [0.06, 0.44], [0.092, 0.7], [0.1, 0.86]], 7) : tube(0.085, 0.055, 0.82, 3, true), arm = fine ? turned([[0.022, -0.02], [0.034, 0.06], [0.03, 0.12], [0.043, 0.24], [0.038, 0.31], [0.05, 0.48], [0.056, 0.58], [0.03, 0.64]], 6) : tube(0.05, 0.036, 0.6, 3, true);
-  f.add(leg, -0.09, 0.02, 0, [1, 1, 1], 1, SKIN).add(leg, 0.09, 0.02, 0, [1, 1, 1], 2, SKIN);
-  if (fine) { f.add(b, -0.09, 0.035, 0.05, [0.045, 0.035, 0.13], 1, SKIN).add(b, 0.09, 0.035, 0.05, [0.045, 0.035, 0.13], 2, SKIN);
-    f.add(turned([[0.2, 0.46], [0.19, 0.6], [0.17, 0.78], [0.155, 0.94], [0.15, 1.0]], a), 0, 0, 0, [1, 1, 0.76], 0, CLOTH).add(tube(0.158, 0.16, 0.05, a, true), 0, 0.94, 0, [1, 1, 0.77], 0, CLOTH, "#c9b48a");
-    f.add(turned([[0.145, 0.98], [0.15, 1.08], [0.185, 1.24], [0.2, 1.33], [0.17, 1.41], [0.07, 1.46]], a), 0, 0, 0, [1.05, 1, 0.6], 10, SKIN); for (const s of [-1, 1]) f.add(b, s * 0.2, 1.37, 0, [0.066, 0.066, 0.062], 10, SKIN);
-    f.add(tube(0.05, 0.058, 0.13, 7, true), 0, 1.42, 0, [1, 1, 1], 0, SKIN).add(b, 0, 1.6, 0.012, [0.078, 0.108, 0.094], 0, SKIN).add(b, 0, 1.545, 0.05, [0.05, 0.05, 0.055], 0, SKIN).add(tube(0.006, 0.02, 0.055, 4), 0, 1.575, 0.1, [1, 1, 1], 0, SKIN, "#ffffff", -0.25);
-    for (const s of [-1, 1]) f.add(b, s * 0.034, 1.612, 0.094, [0.017, 0.008, 0.008], 0, FIXED, "#0d0907"); f.add(b, 0, 1.635, -0.018, [0.098, 0.098, 0.1], 11, FIXED, "#120d0a");
-    f.add(turned([[0.13, 1.4], [0.128, 1.52], [0.118, 1.64], [0.08, 1.72], [0, 1.745]], 10), 0, 0, -0.035, [1, 1, 0.86], 8, FIXED, "#17100c"); f.add(turned([[0.1, 1.42], [0.165, 1.36], [0.2, 1.31]], a), 0, 0.012, 0, [1, 1, 0.66], 8, FIXED, "#c9a24a"); }
-  else f.add(tube(0.155, 0.2, 0.42, a, true), 0, 0.56, 0, [1, 1, 0.78], 0, CLOTH).add(tube(0.21, 0.145, 0.46, a), 0, 0.94, 0, [1, 1, 0.62], 10, SKIN).add(b, 0, 1.6, 0.015, [0.09, 0.12, 0.1], 0, SKIN).add(b, 0, 1.64, -0.025, [0.108, 0.11, 0.11], 11, FIXED, "#120d0a");
-  f.add(arm, -0.235, 0.8, 0, [1, 1, 1], 3, SKIN).add(arm, 0.235, 0.8, 0, [1, 1, 1], 4, SKIN);
-  f.add(fine ? turned([[0.2, 0.1], [0.185, 0.35], [0.178, 0.7], [0.172, 0.88], [0.16, 1.0]], a) : tube(0.16, 0.24, 0.86, a, true), 0, fine ? 0 : 0.08, 0, [1, 1, 0.8], 7, CLOTH); // long dress
-  f.add(fine ? turned([[0.12, 0], [0.2, 0.05], [0.25, 0.2], [0.24, 0.25], [0.2, 0.22]], 10) : tube(0.24, 0.17, 0.24, a), 0, 1.74, 0, [1, 1, 1], 5, FIXED, "#a8814c"); // basket
-  f.add(tube(0.016, 0.016, 2.1, 4, true), 0.31, 0, 0.14, [1, 1, 1], 6, FIXED, "#6b4526").add(tube(0.002, 0.05, 0.24, 4), 0.31, 2.08, 0.14, [1, 1, 1], 6, FIXED, "#b98a55");
-  f.add(tube(0.2, 0.24, 0.8, fine ? 9 : 5), -0.3, 0.72, 0.2, [1, 1, 0.14], 9, FIXED, "#8d6a44"); // shield
-  return f;
-}
 function beast(kind) {
   const f = new Figure(), b = ball(8, 6), leg = (h) => tube(0.07, 0.05, h, 4, true);
   const [L, H, W, hex] = { ox: [1.5, 0.95, 0.42, "#7a4a2a"], donkey: [1.15, 0.8, 0.3, "#8c8074"], goat: [0.75, 0.48, 0.2, "#5b4130"] }[kind];
@@ -64,30 +30,38 @@ const MOVE = `
     float beat=uTime*(speed>0.?speed*3.4:2.6)/max(from.w,.4)+phase*40.;
     bool hide=false;
     if(limb>4.5&&limb<5.5) hide=!(kind==6.); if(limb>5.5&&limb<6.5) hide=!(kind==7.||kind==8.); if(limb>8.5&&limb<9.5) hide=!(kind==7.||kind==8.);
-    if(limb>6.5&&limb<7.5) hide=robe<.5; if(limb>7.5&&limb<8.5) hide=robe<1.5; if(limb>10.5) hide=robe>2.5;
-    float swing=0., hip=.84, sh=1.38;
+    if(limb>6.5&&limb<7.5) hide=robe<.5;
+    // hair: a child has a sidelock, a priest none, and everybody else is different
+    bool child=from.w<.75; float look=fract(phase*7.31+from.x*.37), hair=child?12.:robe>2.5?0.:robe>.5?8.:look<.24?14.:look<.46?8.:look<.56?0.:11.;
+    if(!(BEAST)){ if((limb>7.5&&limb<8.5)||(limb>10.5&&limb<12.5)||(limb>13.5&&limb<14.5)) hide=abs(limb-hair)>.5; if(limb>14.5&&limb<15.5) hide=robe<.5||robe>1.5;
+      if(child&&(abs(limb-13.)<.5||abs(limb-12.)<.5)){ p.xz*=1.25; p.y=NECK+(p.y-NECK)*1.25; } }
+    float swing=0., hip=HIP, sh=SHOULDER, low=step(20.,limb), part=limb-20.*low, fold=0.;
     if(BEAST){ hip=.8; sh=2.; }
-    if(limb>.5&&limb<2.5){ float s=limb<1.5?1.:-1.; swing=speed>0.?sin(beat)*s*(kind==3.?.55:.5):0.; if(kind==5.) swing=-1.35; else if(robe>.5) swing*=.42; mat2 r=turn(swing); p.yz=(p.yz-vec2(hip,0.))*r+vec2(hip,0.); n.yz=n.yz*r; }
-    if(limb>2.5&&limb<4.5){ float s=limb<3.5?-1.:1.; swing=speed>0.?sin(beat)*s*.45:.06*sin(beat*.4);
+    if(part>.5&&part<2.5){ float s=part<1.5?1.:-1.; swing=speed>0.?sin(beat)*s*(kind==3.?.55:.42):0.; fold=speed>0.?.12+.75*max(0.,cos(beat)*-s):.03; if(kind==5.){ swing=-1.95; fold=2.35; } else if(robe>.5){ swing*=.42; fold*=.35; }
+      if(low>.5){ mat2 q=turn(fold); p.yz=(p.yz-vec2(KNEE,0.))*q+vec2(KNEE,0.); n.yz=n.yz*q; } mat2 r=turn(swing); p.yz=(p.yz-vec2(hip,0.))*r+vec2(hip,0.); n.yz=n.yz*r; }
+    if(part>2.5&&part<4.5){ float s=part<3.5?-1.:1.; swing=speed>0.?sin(beat)*s*.42:.06*sin(beat*.4); fold=speed>0.?-.4:-.16;
       if(kind==2.) swing=-1.3-.9*sin(beat*1.6+(s>0.?.2:0.)); if(kind==3.) swing=-1.35; if(kind==4.) swing=-2.6+.35*sin(beat*2.2+s); if(kind==6.) swing=s>0.?-2.75:swing; if(kind==7.||kind==8.) swing=s>0.?-.45:-.35; if(kind==9.) swing=-1.1; if(kind==5.) swing=-.7+.25*sin(beat);
-      mat2 r=turn(swing); p.yz=(p.yz-vec2(sh,0.))*r+vec2(sh,0.); n.yz=n.yz*r; }
+      if(kind==2.) fold=-.35-.3*sin(beat*1.6); if(kind==3.) fold=-.25; if(kind==4.) fold=-.5; if(kind==6.) fold=s>0.?-.75:fold; if(kind==7.||kind==8.) fold=s>0.?-1.2:-1.; if(kind==9.) fold=-.5; if(kind==5.) fold=-.8;
+      if(low>.5){ mat2 q=turn(fold); p.yz=(p.yz-vec2(ELBOW,0.))*q+vec2(ELBOW,0.); n.yz=n.yz*q; } mat2 r=turn(swing); p.yz=(p.yz-vec2(sh,0.))*r+vec2(sh,0.); n.yz=n.yz*r; }
     if(kind==3.){ mat2 r=turn(.42); p.yz=(p.yz-vec2(.1,0.))*r+vec2(.1,0.); n.yz=n.yz*r; }
     if(kind==2.){ float k=.28+.12*sin(beat*1.6); if(p.y>.8){ mat2 r=turn(k); p.yz=(p.yz-vec2(.8,0.))*r+vec2(.8,0.); n.yz=n.yz*r; } }
-    if(kind==5.) p.y-=.66;
+    if(kind==5.) p.y-=.78;
     if(speed>0.) p.y+=abs(cos(beat))*.035;
     if(kind==4.) p.y+=.06*abs(sin(beat*2.2));
     if(hide) p=vec3(0.,.5,0.); if(distance(cameraPosition.xz,at.xz)<1.7) p=vec3(0.);
     p*=size;
     p=vec3(p.x*dir.y+p.z*dir.x, p.y, -p.x*dir.x+p.z*dir.y); n=vec3(n.x*dir.y+n.z*dir.x, n.y, -n.x*dir.x+n.z*dir.y);
     p+=at;
-    vTint=shade*(dye<.5?vec3(1.):dye<1.5?(limb>9.5&&robe>1.5?cloth:skin):cloth);
+    vTint=shade*(dye<.5?vec3(1.):dye<1.5?(limb>9.5&&limb<10.5&&robe>1.5&&robe<2.5&&position.y<CHEST?cloth:skin):cloth);
   }`;
+const metres = (x) => x.toFixed(3), JOINT = { HIP: JOINTS.hip, KNEE: JOINTS.knee, SHOULDER: JOINTS.shoulder, ELBOW: JOINTS.elbow, NECK: JOINTS.neck, CHEST: JOINTS.shoulder - 0.06 };
+const moves = (isBeast) => MOVE.replaceAll("BEAST", isBeast ? "true" : "false").replace(/\b(HIP|KNEE|SHOULDER|ELBOW|NECK|CHEST)\b/g, (name) => metres(JOINT[name]));
 function peopleLook(isBeast) {
   const m = dress(new THREE.MeshStandardMaterial({ roughness: 0.85, side: THREE.DoubleSide }));
   const first = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     first(s, r);
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\n" + MOVE.replace("BEAST", isBeast ? "true" : "false"))
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\n" + moves(isBeast))
       .replace("#include <beginnormal_vertex>", "vec3 moved=position; vec3 objectNormal=normal; pose(moved,objectNormal);").replace("#include <begin_vertex>", "vec3 transformed=moved;");
     s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vTint;").replace("#include <color_fragment>", "diffuseColor.rgb*=vTint;");
   };
@@ -97,7 +71,7 @@ function peopleLook(isBeast) {
 const shadowLook = (isBeast) => new THREE.ShaderMaterial({
   uniforms: shared, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6, side: THREE.DoubleSide,
   stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp,
-  vertexShader: `uniform vec3 uSun; varying float vAway; ${MOVE.replace("BEAST", isBeast ? "true" : "false")}
+  vertexShader: `uniform vec3 uSun; varying float vAway; ${moves(isBeast)}
     void main(){ vec3 p=position,n=normal; pose(p,n); float ground=from.y; vec3 way=to.xyz-from.xyz; if(how.x>0.){ float l=max(length(way.xz),.001); ground=from.y+way.y*clamp(dot(p.xz-from.xz,way.xz)/(l*l),0.,1.); }
       float up=max(p.y-ground,0.); vec3 s=uSun; float lift=max(s.y,.16); p.xz-=s.xz/lift*up; p.y=ground+.035; vec4 v=viewMatrix*vec4(p,1.); vAway=-v.z; gl_Position=projectionMatrix*v; }`,
   fragmentShader: `uniform float uNight; varying float vAway; void main(){ gl_FragColor=vec4(.10,.06,.04,.5*(1.-uNight)*(1.-smoothstep(150.,240.,vAway))); }`,
@@ -108,7 +82,7 @@ const KINDS = () => (kinds ??= {
   ...Object.fromEntries(["ox", "donkey", "goat"].map((k) => [k, { fine: beast(k), middle: beast(k), rough: beast(k), look: peopleLook(true), dark: shadowLook(true) }])),
 });
 
-const LINEN = ["#efe6d0", "#e8dcc0", "#f4eddc", "#d9c8a4", "#cdb98f", "#e9e0cc"], DRESS = ["#efe6d0", "#e6d4ae", "#b5523a", "#3f6d86", "#c98f3a", "#dcd0b4", "#6f7f4a", "#a9572f"], SKINS = ["#8a4a2a", "#7b3f22", "#9a5a34", "#6a3620", "#a96a40", "#5a2e1c"];
+const LINEN = ["#f3ead6", "#efe4cc", "#f6efdf", "#e6d9bb", "#f1e8d2", "#dccfb2"], DRESS = ["#efe6d0", "#e6d4ae", "#b5523a", "#3f6d86", "#c98f3a", "#dcd0b4", "#6f7f4a", "#a9572f"], SKINS = ["#9c5530", "#8f4c2a", "#a96236", "#844626", "#94512e", "#6a3620"];
 const HIDE = { ox: ["#7a4a2a", "#e6d9c2", "#3a2a20", "#a06a3c"], donkey: ["#8c8074", "#75695e", "#a09184"], goat: ["#5b4130", "#d8cbb4", "#2d241d", "#94775a"] };
 export class Life {
   constructor(seed = 1) { this.r = chance(seed); this.list = []; this.group = new THREE.Group(); this.cells = []; this.puffs = []; this.lamps = []; this.count = 0; }
