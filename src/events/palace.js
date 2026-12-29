@@ -19,6 +19,9 @@ export function placeName(place) {
       : PALACE[place].name;
 }
 
+export const placeSign = (place) =>
+  place === "hers" && state.king.f ? PALACE.hers.hisSign : PALACE[place].sign;
+
 const goBack = (t = "Go back.") => ({ t, f: () => null });
 
 // The room by itself, with nobody speaking yet.

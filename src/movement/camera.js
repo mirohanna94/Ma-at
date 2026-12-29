@@ -1,4 +1,5 @@
 // Moving, turning and zooming the view.
+import { moveSigns } from "../art/room-signs.js";
 import { groundHeight } from "../art/ground.js";
 import { camera, renderer, stage, sunLight } from "../art/stage.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
@@ -9,8 +10,10 @@ import {
   flyTo,
   nearTheWater,
   riverLens,
+  turn,
   viewFromFlight,
 } from "./court-flight.js";
+import { advancePalace, awayInPalace, palaceLens, rise, viewInPalace, signsUp } from "./palace-camera.js";
 import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
 import { mayBeCity } from "../map/growing-cities.js";
 import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, viewMinX, VIEW_WEST } from "../map/geography.js";
@@ -41,7 +44,7 @@ function resizeScene() {
 }
 
 export function panView(right, down) {
-  if (atTheWall()) {
+  if (atTheWall() || awayInPalace()) {
     return;
   }
   const span = (viewGoal.d * 2 * Math.tan((14 * Math.PI) / 180)) / screenHeight;
@@ -62,7 +65,7 @@ export function panView(right, down) {
 }
 
 export function turnView(around, tilt = 0) {
-  if (atTheWall()) {
+  if (atTheWall() || awayInPalace()) {
     return;
   }
   viewGoal.az += around;
@@ -92,7 +95,7 @@ function farZoomStart() {
 }
 
 export function zoomView(factor) {
-  if (atTheWall()) {
+  if (atTheWall() || awayInPalace()) {
     return;
   }
   const startZoom = viewGoal.d;
@@ -169,7 +172,7 @@ const onTheRiver = () => Math.max(nearTheWater(), ride.amount);
 export const reachOfView = () =>
   Math.max(
     view.d * lerp(0.42, 0.62, clamp((view.d - 40) / 20, 0, 1)),
-    flight.at || riding() ? lerp(ON_THE_WAY, ALONG_THE_RIVER, onTheRiver()) : 0,
+    flight.at || rise.at || riding() ? lerp(ON_THE_WAY, ALONG_THE_RIVER, onTheRiver()) : 0,
   );
 
 const FARTHEST_NEAR = 2; // nothing on the map ever comes closer than this
@@ -194,6 +197,12 @@ export function flyToCourt(stones = false) {
 
 export const flyBack = () => flyTo(0, viewGoal);
 
+// From high over the palace nobody can see where the way down leads, so there it can be changed from the Nile to the wall.
+export function comeDownAtTheWall() {
+  flight.at = flight.goal = 1;
+  turn.at = turn.goal = 0;
+}
+
 const above = { ...view }; // where the camera would be, if it weren't down behind the barge
 
 export function moveCamera(seconds) {
@@ -212,11 +221,14 @@ export function moveCamera(seconds) {
     Object.assign(view, rideOn(seconds, above));
     lift = ride.lift;
   }
+  advancePalace(seconds);
+  moveSigns(signsUp(), seconds);
+  lift = viewInPalace(view, lift, camera.aspect);
   seeFrom(
-    flight.at || ride.amount
+    flight.at || rise.at || ride.amount
       ? clamp((view.d - 3) * 0.12, 0.05, FARTHEST_NEAR)
       : Math.min(FARTHEST_NEAR, view.d * 0.15),
-    lerp(MAP_LENS, RIVER_LENS, Math.max(flight.at ? riverLens() : 0, ride.amount)),
+    rise.at ? palaceLens() : lerp(MAP_LENS, RIVER_LENS, Math.max(flight.at ? riverLens() : 0, ride.amount)),
   );
   const lookZ = riverZ(view.x) * 0.6 + view.z;
   const flat = Math.cos(view.el) * view.d;
@@ -226,12 +238,13 @@ export function moveCamera(seconds) {
   const clearOfGround = lerp(
     Math.min(2.5, view.d * 0.19),
     0.2,
-    Math.max(clamp(flight.at * 4, 0, 1), ride.amount),
+    Math.max(clamp(Math.max(flight.at, rise.at) * 4, 0, 1), ride.amount),
   );
   const height = Math.max(lift + Math.sin(view.el) * view.d, groundHeight(cameraX, cameraZ) + clearOfGround);
   camera.position.set(-cameraX, height, cameraZ);
   camera.lookAt(-view.x, lift, lookZ);
-  const zoomScale = Math.max(1 - SHARPER * flight.at ** 4 + onTheRiver() * (1 - flight.at ** 4), view.d / 40);
+  const inThePalace = Math.max(flight.at, rise.at) ** 4;
+  const zoomScale = Math.max(1 - SHARPER * inThePalace + onTheRiver() * (1 - inThePalace), view.d / 40);
   stage.fog.near = view.d * 1.3 + 14;
   stage.fog.far = view.d * 2.6 + 60;
   sunLight.position.set(-view.x - 13 * zoomScale, 20 * zoomScale, lookZ + 9 * zoomScale);

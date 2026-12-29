@@ -4,7 +4,7 @@ import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { fromRiver, PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
-import { COURT, PALACE_SPOT } from "../map/palace-spot.js";
+import { COURT, PALACE_SPOT, ROOMS_SIDE } from "../map/palace-spot.js";
 import { askAbout } from "../events/animal-warnings.js";
 import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
 import { metalBoats } from "../movement/metal-boats.js";
@@ -214,8 +214,14 @@ function pointerUp(event) {
 const onOsiris = ({ x, z }) =>
   Math.abs(x - OSIRIS_SPOT.x) < 0.8 && z < OSIRIS_SPOT.z + 0.9 && z > OSIRIS_SPOT.z - 2.6;
 
-const onPalace = ({ x, z }) =>
-  Math.abs(x - PALACE_SPOT.x) < COURT.halfWidth && z > PALACE_SPOT.z + COURT.back && z < PALACE_SPOT.z + 0.5;
+function onPalace(ground) {
+  const x = PALACE_SPOT.x - ground.x; // as on the stage, where the rooms are on the right
+  const z = ground.z - PALACE_SPOT.z;
+  return (
+    (Math.abs(x) < COURT.halfWidth && z > COURT.back && z < 0.5) ||
+    (x > ROOMS_SIDE.near && x < ROOMS_SIDE.far && z > ROOMS_SIDE.from && z < ROOMS_SIDE.to)
+  );
+}
 
 export function setUpMapInput() {
   byId("c").addEventListener("pointerdown", (event) => {

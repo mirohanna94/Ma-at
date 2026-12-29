@@ -12,7 +12,7 @@ import { besideCanal, canalBed } from "../map/canal-lines.js";
 import { levelGround } from "../map/growing-cities.js";
 import { easternHills, qattaraDrop, thebanHill, westernSand } from "../map/heights.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
-import { COURT, FLOOR, PALACE_SPOT } from "../map/palace-spot.js";
+import { COURT, FLOOR, ORCHARD, PALACE_SPOT, ROOMS_SIDE } from "../map/palace-spot.js";
 import {
   CANAAN_LAND,
   canaanGreen,
@@ -99,11 +99,17 @@ export function groundHeight(x, z) {
 // The palace stands on level ground, so that no sand lies in its court.
 function highestInPalace(x, z) {
   const middle = PALACE_SPOT.z + COURT.back / 2;
-  const outside = Math.max(
+  const outsideCourt = Math.max(
     Math.abs(x - PALACE_SPOT.x) - COURT.halfWidth - 0.6,
     Math.abs(z - middle) + COURT.back / 2 - 0.6,
   );
-  return FLOOR - 0.05 + Math.max(0, outside) * 1.5;
+  const { near } = ORCHARD;
+  const { far, from, to } = ROOMS_SIDE;
+  const outsideRooms = Math.max(
+    Math.abs(PALACE_SPOT.x - x - (near + far) / 2) - (far - near) / 2 - 0.4,
+    Math.abs(z - PALACE_SPOT.z - (from + to) / 2) - (to - from) / 2 - 0.4,
+  );
+  return FLOOR - 0.05 + Math.max(0, Math.min(outsideCourt, outsideRooms)) * 1.5;
 }
 
 const besideGiza = (x, z) => Math.abs(x + 7 - GIZA_SHIFT) < 11 && z > -26 - WIDER;
