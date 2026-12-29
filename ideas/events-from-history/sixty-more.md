@@ -416,7 +416,7 @@ _Written in full._ **Written:** Mose’s family fought over the same land for ge
 
 **Months later:** The page that was taken out has been found in use as a wrapping.
 
-**Source:** [The case of Mose](<https://en.wikipedia.org/wiki/Mose_(scribe)>), about 1260 BC. Carved in his tomb at Saqqara. Passage: the account in the tomb. Wikipedia summary. Page or article that describes it.
+**Source:** [The case of Mose](https://en.wikipedia.org/wiki/Mose_(scribe)), about 1260 BC. Carved in his tomb at Saqqara. Passage: the account in the tomb. Wikipedia summary. Page or article that describes it.
 
 ### 104. Three who’ll swear
 

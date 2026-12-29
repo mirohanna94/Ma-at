@@ -24,12 +24,7 @@ const PATH = [
   [38, [-250, 44, -1395], [-1850, 82, -1160], 65.79, 19],
 ];
 export const LASTS = PATH[PATH.length - 1][0];
-const curve = (k) =>
-  new THREE.CatmullRomCurve3(
-    PATH.map((p) => new THREE.Vector3(...p[k])),
-    false,
-    "centripetal",
-  );
+const curve = (k) => new THREE.CatmullRomCurve3(PATH.map((p) => new THREE.Vector3(...p[k])), false, "centripetal");
 const ways = [curve(1), curve(2)];
 
 // Goes smoothly through every number of the list, and never past one of them.
@@ -38,51 +33,22 @@ function through(k, time) {
   while (i < PATH.length - 2 && time > PATH[i + 1][0]) i++;
   const gap = (n) => PATH[n + 1][0] - PATH[n][0];
   const rise = (n) => (PATH[n + 1][k] - PATH[n][k]) / gap(n);
-  const slope = (n) =>
-    n === 0
-      ? rise(0)
-      : n === PATH.length - 1
-        ? rise(n - 1) * 0.6
-        : rise(n - 1) * rise(n) <= 0
-          ? 0
-          : (2 * rise(n - 1) * rise(n)) / (rise(n - 1) + rise(n));
-  const t = clamp((time - PATH[i][0]) / gap(i)),
-    a = t * t * t,
-    b = t * t;
-  return (
-    (2 * a - 3 * b + 1) * PATH[i][k] +
-    (a - 2 * b + t) * gap(i) * slope(i) +
-    (3 * b - 2 * a) * PATH[i + 1][k] +
-    (a - b) * gap(i) * slope(i + 1)
-  );
+  const slope = (n) => (n === 0 ? rise(0) : n === PATH.length - 1 ? rise(n - 1) * 0.6 : rise(n - 1) * rise(n) <= 0 ? 0 : (2 * rise(n - 1) * rise(n)) / (rise(n - 1) + rise(n)));
+  const t = clamp((time - PATH[i][0]) / gap(i)), a = t * t * t, b = t * t;
+  return (2 * a - 3 * b + 1) * PATH[i][k] + (a - 2 * b + t) * gap(i) * slope(i) + (3 * b - 2 * a) * PATH[i + 1][k] + (a - b) * gap(i) * slope(i + 1);
 }
 
 const places = PATH.map((p, k) => [p[0], 0, 0, k]);
 function along(time) {
   let i = 0;
   while (i < PATH.length - 2 && time > PATH[i + 1][0]) i++;
-  const gap = (n) => PATH[n + 1][0] - PATH[n][0],
-    rise = (n) => 1 / gap(n);
+  const gap = (n) => PATH[n + 1][0] - PATH[n][0], rise = (n) => 1 / gap(n);
   const slope = (n) => (n === 0 ? rise(0) : n === PATH.length - 1 ? 0 : 2 / (gap(n - 1) + gap(n)));
-  const t = clamp((time - places[i][0]) / gap(i)),
-    a = t * t * t,
-    b = t * t;
-  return clamp(
-    ((2 * a - 3 * b + 1) * i +
-      (a - 2 * b + t) * gap(i) * slope(i) +
-      (3 * b - 2 * a) * (i + 1) +
-      (a - b) * gap(i) * slope(i + 1)) /
-      (PATH.length - 1),
-  );
+  const t = clamp((time - places[i][0]) / gap(i)), a = t * t * t, b = t * t;
+  return clamp(((2 * a - 3 * b + 1) * i + (a - 2 * b + t) * gap(i) * slope(i) + (3 * b - 2 * a) * (i + 1) + (a - b) * gap(i) * slope(i + 1)) / (PATH.length - 1));
 }
 
 export function flyover(time) {
   const at = along(time);
-  return {
-    eye: ways[0].getPoint(at),
-    look: ways[1].getPoint(at),
-    hour: through(3, time),
-    lens: through(4, time),
-    turned: smooth(4, 27, time),
-  };
+  return { eye: ways[0].getPoint(at), look: ways[1].getPoint(at), hour: through(3, time), lens: through(4, time), turned: smooth(4, 27, time) };
 }

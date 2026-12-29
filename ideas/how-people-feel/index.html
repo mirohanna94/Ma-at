@@ -1,1941 +1,486 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>How people feel about you</title>
-    <meta
-      name="claude:search"
-      content="A playable sketch of a feelings system for a game about ruling ancient Egypt. Twelve people stand along a scale from wanting the king gone to being ready to die for him. You answer their problems and watch each one move and say why. Painted Egyptian profile faces on papyrus. A reputation or loyalty simulator."
-    />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&display=swap" />
-    <style>
-      :root {
-        color-scheme: light;
-        --pap: #ecdab0;
-        --deep: #dcc48c;
-        --blue: #24407c;
-        --gold: #c9912a;
-        --red: #a3341c;
-        --teal: #17695f;
-        --ink: #2b1d10;
-        --dim: #5e4526;
-        --stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='38'%3E%3Cg stroke='%23e2b04a' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M11 10V4M11 10l5.7-1.9M11 10l3.5 4.9M11 10l-3.5 4.9M11 10l-5.7-1.9M33 29v-6M33 29l5.7-1.9M33 29l3.5 4.9M33 29l-3.5 4.9M33 29l-5.7-1.9'/%3E%3C/g%3E%3C/svg%3E");
-      }
-      * {
-        box-sizing: border-box;
-        min-width: 0;
-      }
-      html {
-        scroll-padding-top: 12px;
-      }
-      body {
-        margin: 0;
-        background: var(--pap)
-          url(data:image/webp;base64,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)
-          0 0/460px;
-        background-blend-mode: multiply;
-        color: var(--ink);
-        font:
-          17px/1.45 Caudex,
-          Georgia,
-          serif;
-        overflow-x: clip;
-      }
-      h1,
-      h2,
-      h3,
-      p,
-      ul {
-        margin: 0;
-        padding: 0;
-      }
-      ul {
-        list-style: none;
-      }
-      button,
-      input {
-        font: inherit;
-        color: inherit;
-      }
-      button {
-        cursor: pointer;
-        border: 0;
-        background: none;
-        text-align: left;
-      }
-      :focus-visible {
-        outline: 3px solid var(--red);
-        outline-offset: 2px;
-      }
-      .w {
-        max-width: 1240px;
-        margin: auto;
-        padding-inline: max(16px, 3vw);
-      }
-      header {
-        background: var(--blue) var(--stars);
-        border-bottom: 5px solid var(--gold);
-      }
-      header .w {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 14px 40px;
-        justify-content: space-between;
-        align-items: center;
-        padding-block: 18px;
-      }
-      header .t {
-        background: var(--blue);
-        color: #f8ecd0;
-        padding: 6px 16px 10px;
-        margin-left: -16px;
-      }
-      h1 {
-        font-size: clamp(32px, 4.6vw, 48px);
-        line-height: 1.05;
-        font-weight: 700;
-      }
-      .view {
-        background: var(--pap);
-        padding: 8px;
-        border-radius: 5px;
-        flex: 0 1 420px;
-      }
-      .view div {
-        display: flex;
-        gap: 4px;
-      }
-      .view button {
-        flex: 1;
-        min-height: 44px;
-        padding: 6px 10px;
-        border-radius: 4px;
-        text-align: center;
-        line-height: 1.15;
-      }
-      .view [aria-pressed="true"] {
-        background: var(--red);
-        color: #fff6e2;
-      }
-      .view p {
-        font-size: 15px;
-        color: var(--dim);
-        padding: 6px 6px 0;
-        line-height: 1.3;
-      }
-      #board,
-      .rep {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        border-bottom: 5px solid var(--ink);
-      }
-      .st {
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        min-height: 340px;
-        padding-top: 14px;
-      }
-      .s0 {
-        background: #a3341c55;
-      }
-      .s1 {
-        background: #a3341c33;
-      }
-      .s2 {
-        background: #a3341c17;
-      }
-      .s4 {
-        background: #17695f17;
-      }
-      .s5 {
-        background: #17695f33;
-      }
-      .s6 {
-        background: #17695f55;
-      }
-      .st h3 {
-        order: 2;
-        border-top: 3px solid var(--ink);
-        padding: 8px 4px 10px;
-        text-align: center;
-        font-size: 16px;
-        line-height: 1.15;
-        min-height: 56px;
-      }
-      .fs {
-        display: flex;
-        flex-wrap: wrap-reverse;
-        justify-content: center;
-        gap: 8px 2px;
-      }
-      #board button {
-        width: 84px;
-        padding: 2px 0 3px;
-        text-align: center;
-        position: relative;
-        border-radius: 5px;
-        font-size: 14px;
-        line-height: 1.1;
-      }
-      #board button .face {
-        width: 72px;
-        height: 76px;
-        display: block;
-        margin: auto;
-      }
-      #board button[aria-pressed="true"] {
-        background: #fff3d4;
-        box-shadow: 0 0 0 2px var(--ink);
-      }
-      #board button i {
-        position: absolute;
-        right: 3px;
-        top: 2px;
-        font-style: normal;
-        font-size: 15px;
-      }
-      #board em {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
-      .up {
-        color: var(--teal);
-      }
-      .dn {
-        color: var(--red);
-      }
-      .many {
-        position: relative;
-        display: block;
-      }
-      .many .face:nth-child(n + 2) {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-      }
-      #board .many .face:nth-child(1) {
-        transform: translateX(-13px);
-      }
-      #board .many .face:nth-child(2) {
-        transform: translateX(0);
-      }
-      #board .many .face:nth-child(3) {
-        transform: translateX(13px);
-      }
-      .pic .many .face:nth-child(1) {
-        transform: translateX(-12%);
-      }
-      .pic .many .face:nth-child(3) {
-        transform: translateX(12%);
-      }
-      .many .face {
-        transform: scale(0.9);
-      }
-      main {
-        display: grid;
-        grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-        gap: 26px 34px;
-        padding-block: 22px 44px;
-        align-items: start;
-      }
-      .bar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 14px;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 8px;
-      }
-      .bar div {
-        display: flex;
-        gap: 6px;
-      }
-      .bar button,
-      .go {
-        background: var(--deep);
-        min-height: 44px;
-        padding: 6px 14px;
-        border-radius: 5px;
-      }
-      .bar button:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-      #ask {
-        display: grid;
-        grid-template-columns: 150px 1fr;
-        box-shadow:
-          0 0 0 1.5px var(--dim),
-          0 6px 18px #3a220a33;
-        border-radius: 5px;
-        overflow: hidden;
-        background: #f3e4bd;
-      }
-      .pic {
-        background: var(--blue) var(--stars);
-        border-right: 4px solid var(--gold);
-        display: flex;
-        align-items: flex-end;
-        overflow: hidden;
-        padding-top: 12px;
-      }
-      .pic > * {
-        width: 100%;
-      }
-      .pic .face {
-        display: block;
-        width: 100%;
-      }
-      .say {
-        padding: 14px 18px 6px;
-      }
-      .say b {
-        color: var(--red);
-        font-size: 20px;
-      }
-      .say small {
-        display: block;
-        color: var(--dim);
-        font-size: 15px;
-      }
-      .say p {
-        font-size: 20px;
-        line-height: 1.36;
-        padding: 6px 0;
-      }
-      .opts {
-        grid-column: 1/-1;
-        display: grid;
-        gap: 6px;
-        padding: 12px;
-        border-top: 1.5px solid var(--dim);
-      }
-      .opts button {
-        background: #e0c993;
-        border-radius: 5px;
-        padding: 9px 14px;
-        min-height: 44px;
-        font-size: 18px;
-        line-height: 1.25;
-      }
-      .opts button:hover,
-      .bar button:hover:enabled,
-      #picks button:hover {
-        background: #d0b06c;
-      }
-      .opts small {
-        display: block;
-        font-size: 15px;
-        color: var(--dim);
-      }
-      #picks {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 12px;
-      }
-      #picks button {
-        background: var(--deep);
-        border-radius: 99px;
-        padding: 6px 14px;
-        min-height: 44px;
-        font-size: 15px;
-      }
-      #picks [aria-pressed="true"] {
-        background: var(--ink);
-        color: var(--pap);
-      }
-      #picks .done:not([aria-pressed="true"]) {
-        background: none;
-        color: var(--dim);
-        box-shadow: inset 0 0 0 1px var(--dim);
-      }
-      section h2 {
-        font-size: 26px;
-        line-height: 1.15;
-        color: var(--red);
-      }
-      .said {
-        margin-top: 26px;
-      }
-      .said li button {
-        display: grid;
-        grid-template-columns: 58px 1fr auto;
-        gap: 12px;
-        align-items: center;
-        width: 100%;
-        padding: 5px 0;
-        border-bottom: 1px solid #5e452655;
-      }
-      .said .face {
-        width: 58px;
-        height: 62px;
-        display: block;
-      }
-      .said small {
-        color: var(--dim);
-        font-size: 15px;
-      }
-      .said q {
-        display: block;
-        quotes: "“" "”";
-      }
-      .said i {
-        font-style: normal;
-        font-weight: 700;
-        font-size: 22px;
-      }
-      .said h3,
-      #who h3 {
-        font-size: 17px;
-        color: var(--red);
-        margin-top: 14px;
-      }
-      .said p {
-        color: var(--dim);
-        padding-top: 8px;
-        font-size: 16px;
-      }
-      #who {
-        box-shadow:
-          0 0 0 1.5px var(--dim),
-          0 6px 18px #3a220a33;
-        border-radius: 5px;
-        overflow: hidden;
-        background: #f3e4bd;
-        padding-bottom: 18px;
-      }
-      #who > *:not(.head):not(.line) {
-        margin-inline: 18px;
-      }
-      #who .head {
-        display: grid;
-        grid-template-columns: 120px 1fr;
-        gap: 14px;
-        align-items: center;
-      }
-      #who .head h2 {
-        color: var(--red);
-        font-size: 26px;
-      }
-      #who .head b {
-        font-size: 19px;
-      }
-      .line {
-        height: 16px;
-        margin: 0;
-        background: linear-gradient(90deg, #a3341c, #d98d5f 35%, #e9d9a8 50%, #7fb09a 65%, #17695f);
-        position: relative;
-      }
-      .line s {
-        position: absolute;
-        top: -6px;
-        height: 28px;
-        width: 6px;
-        margin-left: -3px;
-        background: var(--ink);
-        transition: left 0.7s;
-      }
-      .note {
-        background: var(--ink);
-        color: var(--pap);
-        padding: 8px 12px;
-        border-radius: 4px;
-        margin-top: 16px !important;
-      }
-      .cares li {
-        display: grid;
-        grid-template-columns: 8.5em 1fr;
-        align-items: center;
-        gap: 8px;
-      }
-      .cares i {
-        height: 10px;
-        background: var(--teal);
-      }
-      .cares .neg i {
-        background: var(--red);
-      }
-      .mem li {
-        display: grid;
-        grid-template-columns: 2.4em 1fr;
-        padding: 4px 0;
-      }
-      .mem i {
-        font-style: normal;
-        font-weight: 700;
-        font-size: 19px;
-      }
-      .mem small {
-        display: block;
-        color: var(--dim);
-        font-size: 15px;
-        line-height: 1.25;
-      }
-      .new {
-        background: var(--deep);
-        border-top: 5px solid var(--ink);
-      }
-      .new .w {
-        padding-block: 30px 38px;
-      }
-      .new > .w > p {
-        max-width: 44em;
-        margin: 6px 0 16px;
-      }
-      #name {
-        width: 100%;
-        max-width: 620px;
-        min-height: 48px;
-        border: 1.5px solid var(--dim);
-        border-radius: 5px;
-        background: #f8ecd0;
-        padding: 8px 12px;
-        font-size: 18px;
-        margin-top: 4px;
-        display: block;
-      }
-      #tags {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-        gap: 10px 28px;
-        margin: 16px 0;
-      }
-      fieldset {
-        border: 0;
-        margin: 0;
-        padding: 0;
-        display: flex;
-      }
-      legend {
-        font-weight: 700;
-        padding: 0;
-      }
-      legend small {
-        font-weight: 400;
-        color: var(--dim);
-        font-size: 15px;
-        margin-left: 8px;
-      }
-      fieldset label {
-        flex: 1;
-        position: relative;
-      }
-      fieldset input {
-        position: absolute;
-        inset: 0;
-        opacity: 0;
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        cursor: pointer;
-      }
-      fieldset span {
-        display: grid;
-        place-items: center;
-        min-height: 44px;
-        background: #f3e4bd;
-        border-right: 1px solid var(--deep);
-      }
-      fieldset input:checked + span {
-        background: var(--ink);
-        color: var(--pap);
-      }
-      fieldset label:nth-of-type(1) input:checked + span {
-        background: var(--red);
-        color: #fff6e2;
-      }
-      fieldset label:nth-of-type(3) input:checked + span {
-        background: var(--teal);
-        color: #fff6e2;
-      }
-      fieldset input:focus-visible + span {
-        outline: 3px solid var(--ink);
-        outline-offset: 2px;
-      }
-      .go {
-        background: var(--red);
-        color: #fff6e2;
-        font-weight: 700;
-        font-size: 19px;
-        padding: 10px 24px;
-      }
-      #mk {
-        display: inline-block;
-        margin-left: 12px;
-        color: var(--red);
-      }
-      .how {
-        background: var(--blue);
-        color: #f8ecd0;
-        border-top: 5px solid var(--gold);
-      }
-      .how .w {
-        padding-block: 32px 44px;
-      }
-      .how h2 {
-        color: #f0c561;
-        margin-bottom: 14px;
-      }
-      .how ul {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-        gap: 18px 34px;
-      }
-      .how b {
-        display: block;
-        font-size: 19px;
-        color: #f0c561;
-      }
-      .eye {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: bl 5.3s infinite;
-      }
-      @keyframes bl {
-        0%,
-        95%,
-        to {
-          transform: scaleY(1);
-        }
-        97% {
-          transform: scaleY(0.08);
-        }
-      }
-      @media (max-width: 900px) {
-        main {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        #board,
-        .rep {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .st {
-          flex-direction: row;
-          min-height: 58px;
-          padding: 0;
-          justify-content: flex-start;
-          border-bottom: 1px solid #5e452655;
-        }
-        .st h3 {
-          order: -1;
-          width: 96px;
-          flex: none;
-          border: 0;
-          border-right: 3px solid var(--ink);
-          display: grid;
-          place-items: center;
-          padding: 4px;
-          min-height: 0;
-          font-size: 15px;
-        }
-        .fs {
-          justify-content: flex-start;
-          flex-wrap: wrap;
-          padding: 4px;
-          gap: 2px;
-          flex: 1;
-        }
-        #board button {
-          width: 76px;
-        }
-        #board button .face {
-          width: 56px;
-          height: 58px;
-        }
-      }
-      @media (max-width: 520px) {
-        #picks {
-          flex-wrap: nowrap;
-          overflow-x: auto;
-          margin-inline: -16px;
-          padding-inline: 16px;
-        }
-        #picks button {
-          flex: none;
-        }
-        #ask {
-          grid-template-columns: 96px 1fr;
-        }
-        .pic {
-          align-items: end;
-        }
-        .say {
-          padding: 10px 12px;
-        }
-        .say p {
-          font-size: 18px;
-        }
-        #board button {
-          width: 74px;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        * {
-          animation: none !important;
-          transition: none !important;
-        }
-      }
-      #board.court {
-        display: block;
-        padding: 26px max(16px, 3vw) 14px;
-      }
-      .court .fs {
-        gap: 10px 6px;
-        flex-wrap: wrap;
-        justify-content: center;
-        max-width: 1240px;
-        margin: auto;
-      }
-      .spy {
-        margin-top: 16px;
-      }
-      .court h2 {
-        font-size: 22px;
-        color: var(--red);
-        max-width: 1240px;
-        margin: 18px auto 8px;
-      }
-      .rep {
-        max-width: 1240px;
-        margin: auto;
-        box-shadow: 0 0 0 1.5px var(--dim);
-      }
-      .court .st {
-        min-height: 0;
-      }
-      .stale {
-        opacity: 0.55;
-      }
-      .rep .fs {
-        min-height: 104px;
-        align-items: flex-end;
-      }
-      @media (max-width: 900px) {
-        .rep .fs {
-          min-height: 0;
-          justify-content: flex-start !important;
-          margin: 0 !important;
-        }
-        .rep .st {
-          min-height: 44px !important;
-        }
-      }
-      .rough {
-        margin: 12px 18px 0 !important;
-      }
-      .rough s {
-        width: 20%;
-        margin: 0;
-        background: #2b1d10b0;
-        border-radius: 9px;
-        filter: blur(3px);
-      }
-      .ends {
-        display: flex;
-        justify-content: space-between;
-        font-size: 14px;
-        color: var(--dim);
-        padding-top: 8px;
-      }
-      .old {
-        color: var(--dim);
-        font-size: 15px;
-        margin-top: 6px !important;
-      }
-      .go:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <div class="w">
-        <div class="t"><h1>How people feel about you</h1></div>
-        <div class="view">
-          <div>
-            <button type="button" id="v-real">What's in their hearts</button
-            ><button type="button" id="v-king">What the king sees</button>
-          </div>
-          <p id="vnote"></p>
-        </div>
-      </div>
-    </header>
-    <div id="board"></div>
-    <div class="w">
-      <main>
-        <div>
-          <section>
-            <div class="bar">
-              <b id="when"></b>
-              <div>
-                <button type="button" id="undo">Undo</button
-                ><button type="button" id="over">Start over</button>
-              </div>
-            </div>
-            <div id="ask"></div>
-            <div id="picks" aria-label="Choose who to hear"></div>
-          </section>
-          <section class="said" aria-live="polite">
-            <h2 id="did"></h2>
-            <ul id="talk"></ul>
-            <p id="rest"></p>
-            <div id="word"></div>
-            <div id="lies"></div>
-          </section>
-        </div>
-        <section id="who"></section>
-      </main>
-    </div>
-    <div class="new">
-      <div class="w">
-        <section>
-          <h2>Make up your own deed</h2>
-          <p>
-            These nine things are all a new event needs. Say which ones a choice helps or hurts, and everyone
-            in Egypt already knows how to take it.
-          </p>
-          <form id="make">
-            <label for="name">What did you do?</label
-            ><input
-              id="name"
-              maxlength="90"
-              value="You freed every prisoner on your birthday"
-              autocomplete="off"
-            />
-            <div id="tags"></div>
-            <button class="go">Do it</button><span id="mk" role="status"></span>
-          </form>
-        </section>
-      </div>
-    </div>
-    <div class="how">
-      <div class="w">
-        <h2>The rules underneath</h2>
-        <ul>
-          <li>
-            <b>One scale, seven places to stand</b>Everyone is somewhere between wanting you gone and dying
-            for you. What they do changes when they step into a new place.
-          </li>
-          <li>
-            <b>Same deed, different hearts</b>Each person cares about two to four things. A deed moves them by
-            how much it helps or hurts those things.
-          </li>
-          <li>
-            <b>They remember why</b>A feeling is the sum of what a person remembers. Small things fade, faster
-            for some than others. Big ones never go below half.
-          </li>
-          <li><b>Faces can lie</b>Honest people show what they feel. Tefen smiles at everyone.</li>
-          <li>
-            <b>Lies have witnesses</b>People who weren't there react to the painting. People who were there
-            react to the lie, and keep it secret only while they're warm toward you.
-          </li>
-          <li>
-            <b>A child remembers longest</b>What Ramose thinks of you becomes how the next king rules, and
-            whether your name stays on the wall.
-          </li>
-        </ul>
-      </div>
-    </div>
-    <script>
-      const Bn = "#17120f";
-      const MOODS = {
-        calm: { b: [0, 0], o: 1, p: 0, m: 0, r: 0 },
-        pleased: { b: [-3, -2], o: 0.78, p: 0, m: 5, r: -2 },
-        angry: { b: [1, 7], o: 0.8, p: 1, m: -4, r: 3 },
-        afraid: { b: [-7, -9], o: 1.32, p: 2.5, m: -3, r: -4, gap: 1 },
-        hurt: { b: [-1, -7], o: 0.6, p: -3, m: -5, r: 6, down: 1 },
-      };
-      function face(n, e = "calm") {
-        let t = MOODS[e] || MOODS.calm,
-          i = n.skin || "#a8683c",
-          o = n.dark || "#8a5330",
-          r = 5.2 * t.o,
-          a = 43,
-          c = n.young ? 1 : 0,
-          l = [
-            ["#c9a227", 0],
-            ["#1f5fa8", 5],
-            ["#b5432b", 10],
-            ["#e9d9b0", 15],
-            ["#2f8f86", 19],
-          ]
-            .map(
-              ([D, E], P, L) =>
-                `<path d="M${20 - E * 0.9} 128 Q${22 - E * 0.5} ${111 - E * 0.55} 47 ${106 - E * 0.25} L78 ${106 - E * 0.25} Q${101 + E * 0.5} ${111 - E * 0.55} ${103 + E * 0.9} 128Z" fill="${D}"/>`,
-            )
-            .reverse()
-            .join(""),
-          s = `<path d="M2 130 Q4 104 40 99 L48 80 L76 84 L80 99 Q118 104 121 130Z" fill="${n.robe || i}"/><path d="M46 78 L50 104 Q62 110 74 104 L74 84Z" fill="${o}"/>`,
-          d = `<path d="M46 34 Q52 20 70 22 Q82 24 ${84 - c} 38 L${85 - c * 2} 46 Q88 53 ${95 - c * 4} 61 Q96 66 88 67 L88 70 Q${93 - c} 72 91 76 Q93 81 88 83 Q88 92 80 95 Q66 97 55 88 L46 72Z" fill="${i}"/>`,
-          u = `<path d="M91.5 75.5 L81 ${76 - t.m * 0.35} Q79 ${76 - t.m * 0.75} 77.5 ${75.5 - t.m}" stroke="${Bn}" stroke-width="1.9" fill="none" stroke-linecap="round"/>${t.gap ? '<path d="M91 74 L83 75.5 L90.5 79Z" fill="#5b1f16"/>' : ""}`,
-          g = 72,
-          m = 51,
-          y = `<g class="eye"><path d="M${g - 11} ${m + 1} Q${g - 2} ${m - r - 2} ${g + 10} ${m + 0.5} Q${g} ${m + r} ${g - 11} ${m + 1}Z" fill="#fffaf0" stroke="${Bn}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${g + t.p}" cy="${m + (t.down ? 1.6 : 0)}" r="${Math.min(3.9, r * 0.8)}" fill="${Bn}"/><path d="M${g - 10} ${m + 1} L${g - 22} ${m + 3}" stroke="${Bn}" stroke-width="2.6" stroke-linecap="round"/></g>`,
-          A = `<path d="M${g - 19} ${a + t.b[0] + 1} Q${g - 6} ${a - 4 + (t.b[0] + t.b[1]) / 2} ${g + 11} ${a + t.b[1]}" stroke="${n.grey ? "#d9d5cc" : Bn}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,
-          f = `<path d="M52 53 Q46 49 47 58 Q48 67 53 66Z" fill="${o}"/>`,
-          p = `<path d="M88 63.5 q-3 -1.5 -4.5 1" stroke="${o}" stroke-width="1.6" fill="none"/>`,
-          C = n.old
-            ? `<path d="M84 70 Q80 74 80 80 M62 60 q4 3 9 2 M58 38 q8 -3 14 -1" stroke="${o}" stroke-width="1.3" fill="none"/>`
-            : "",
-          T = {
-            nemes: `<path d="M84 34 Q80 14 58 14 Q34 16 31 44 Q27 72 18 98 L46 102 Q50 82 51 62 L57 42Z" fill="#e3b53a"/>${[0, 1, 2, 3, 4, 5, 6].map((D) => `<path d="M${31 - D * 1.7} ${46 + D * 8} L${51 - (D > 3 ? 1 : 0)} ${50 + D * 7.6}" stroke="#1f5fa8" stroke-width="4"/>`).join("")}<path d="M84 35 L55 43 L53 36 Q66 24 83 28Z" fill="#c9912a"/><path d="M84 30 Q92 28 90 18 Q88 12 93 11 Q98 14 95 22 Q95 32 85 34Z" fill="#c9a227" stroke="${Bn}" stroke-width="1"/><path d="M82 95 L80 113 Q84 116 88 112 L88 91Z" fill="#1f3f78"/>`,
-            crownf: `<path d="M84 36 Q82 16 60 15 Q36 17 32 46 Q28 76 24 104 L48 106 Q50 82 51 60 L58 42Z" fill="${Bn}"/><path d="M85 34 L54 42 L52 36 Q66 24 84 27Z" fill="#e3b53a"/><path d="M84 30 Q92 28 90 18 Q88 12 93 11 Q98 14 95 22 Q95 32 85 34Z" fill="#c9a227" stroke="${Bn}" stroke-width="1"/><path d="M40 16 Q56 -4 76 14Z" fill="#1f5fa8"/>`,
-            bald: `<path d="M47 36 Q50 20 70 21 Q80 22 83 32" fill="none" stroke="${o}" stroke-width="1.4"/><path d="M58 128 Q42 108 26 104" stroke="#e9c46a" stroke-width="13" fill="none"/><g fill="${Bn}"><circle cx="30" cy="106" r="2"/><circle cx="39" cy="110" r="2"/><circle cx="46" cy="117" r="2"/><circle cx="35" cy="112" r="1.6"/><circle cx="51" cy="124" r="2"/></g>`,
-            libyan: `<path d="M83 34 Q76 16 58 18 Q38 22 37 50 Q37 62 42 70 L49 66 L53 46Z" fill="#3a2317"/><path d="M50 50 Q42 74 47 98" stroke="#3a2317" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M46 78h6M45 86h6" stroke="#c9a227" stroke-width="2.5"/><path d="M50 20 Q40 2 30 0 Q36 12 46 23Z" fill="#f4efe2" stroke="${Bn}" stroke-width="1"/><path d="M58 18 Q56 2 48 -4 Q48 8 54 20Z" fill="#f4efe2" stroke="${Bn}" stroke-width="1"/><path d="M76 94 Q82 108 91 104 Q88 96 87 88Z" fill="#3a2317"/>`,
-            wig: `<path d="M84 35 Q80 15 58 16 Q35 18 33 48 Q32 70 36 80 L52 79 Q55 60 56 46Z" fill="${n.grey ? "#cfcac0" : Bn}"/>${[0, 1, 2, 3, 4, 5].map((D) => `<path d="M${35 + D * 0.4} ${44 + D * 6.4} L${55 - D * 0.6} ${47 + D * 5.8}" stroke="${n.grey ? "#a9a498" : "#4a4038"}" stroke-width="1.5"/>`).join("")}`,
-            queen: `<path d="M84 36 Q81 14 58 14 Q32 16 30 48 Q27 82 25 116 L50 118 Q52 86 53 60 L58 44Z" fill="${Bn}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((D) => `<path d="M${30 - D * 0.5} ${50 + D * 8} L${53 - D * 0.3} ${52 + D * 8}" stroke="#4a4038" stroke-width="1.3"/>`).join("")}<path d="M85 33 L36 42 L35 36 L84 27Z" fill="#c9a227"/><path d="M84 28 Q92 22 88 12 Q82 16 82 26Z" fill="#8fc7b9" stroke="${Bn}" stroke-width="1"/>`,
-            hood: '<path d="M87 34 Q82 10 56 11 Q28 14 27 50 Q26 84 12 110 L58 116 Q52 88 54 62 L60 42 Q74 32 87 34Z" fill="#3d3357"/><path d="M87 34 Q74 32 60 42" stroke="#6b5c94" stroke-width="3" fill="none"/>',
-            short: `<path d="M83 34 Q80 17 60 18 Q40 20 41 48 Q42 58 47 66 L51 62 L54 44 Q64 34 83 34Z" fill="${Bn}"/>`,
-            lock: `<path d="M47 36 Q50 20 70 21 Q80 22 83 32" fill="none" stroke="${o}" stroke-width="1.4"/><path d="M56 26 Q40 30 41 56 Q42 74 36 80 Q46 86 50 74 Q54 56 60 34Z" fill="${Bn}"/><path d="M42 46h12M42 54h9M41 62h9" stroke="#c9a227" stroke-width="2.4"/>`,
-            girl: `<path d="M84 35 Q80 16 58 17 Q38 20 37 48 Q36 66 39 92 L52 91 Q53 66 56 46Z" fill="${Bn}"/><path d="M84 32 L38 41" stroke="#b5432b" stroke-width="4"/><path d="M80 28 q6 -8 2 -14 q-7 5 -4 14Z" fill="#7fb7d8" stroke="${Bn}" stroke-width="1"/>`,
-          };
-        return `<svg viewBox="-4 -8 130 138" class="face m-${e}" aria-hidden="true"><g transform="rotate(${t.r} 60 110)">${s}${n.hat === "bald" || n.bare ? "" : l}${d}${f}${T[n.hat] || T.wig}${p}${u}${y}${A}${C}${e === "hurt" && n.young ? '<path d="M67 57 q-3 6 0 8 q3 -2 0 -8Z" fill="#9fd4ea"/>' : ""}</g></svg>`;
-      }
-      // Everything a person is: what they care about, how honest their face is, how long they remember.
-      const CARES = {
-        bread: ["Bread", "people are fed"],
-        gods: ["The gods", "the gods get their share"],
-        truth: ["Truth", "the king is honest"],
-        justice: ["Justice", "small people get a fair hearing"],
-        mercy: ["Mercy", "someone is spared"],
-        soldiers: ["Soldiers", "the army is respected"],
-        wealth: ["Wealth", "the rich keep what they have"],
-        old: ["Old ways", "it is done as it always was"],
-        kin: ["Family", "the king looks after his own"],
-      };
-      const PEOPLE = [
-        {
-          id: "padiamun",
-          n: "Padiamun",
-          r: "High priest of Amun",
-          look: { hat: "bald", skin: "#b5774a", robe: "#f3ead3" },
-          bad: "angry",
-          base: 8,
-          honest: 0.3,
-          keep: [0.75, 0.97],
-          care: { gods: 3, old: 2, soldiers: -1 },
-          fooled: "I thanked the god for a victory. In front of him. Out loud.",
-          temper: "Counts every slight, and never loses count.",
-          say: {
-            gods: [
-              "The smoke went straight up this morning.",
-              "We've counted what is missing from the table. We've counted it twice.",
-            ],
-            old: [
-              "As it was in the beginning. Good.",
-              "There's an order to these things, my king. There was.",
-            ],
-            soldiers: [
-              "Fewer spears in the forecourt. One can hear the hymns.",
-              "The soldiers are eating very well. I only mention it.",
-            ],
-          },
-          mask: "The god is content, my king. We all are.",
-          top: "The oracle speaks for you, out loud, in front of everyone.",
-          low: "The oracle starts to say another name.",
-        },
-        {
-          id: "yuput",
-          n: "Yuput",
-          r: "Commander of the army",
-          look: { hat: "libyan", skin: "#c98e5e", dark: "#a86f44", robe: "#7c3a2a" },
-          bad: "angry",
-          base: 5,
-          honest: 0.6,
-          keep: [0.85, 0.85],
-          care: { soldiers: 3, bread: 1, truth: 1 },
-          fooled: "You didn't think to tell me? Me?",
-          temper: "Quick to anger, and quick to be won back.",
-          say: {
-            soldiers: [
-              "The men heard about that. They stood a bit straighter.",
-              "I'll tell the men. I won't tell them how you said it.",
-            ],
-            bread: [
-              "Half my men have mothers in those villages. Thank you.",
-              "My men's mothers live in those villages.",
-            ],
-            truth: [
-              "You said it straight. I can work with straight.",
-              "My men were there. They know what they saw.",
-            ],
-          },
-          mask: "The men are fed, my king. For now.",
-          top: "He sleeps across your door on bad nights.",
-          low: "The night guard is changed, and nobody tells you who changed it.",
-        },
-        {
-          id: "nakhtmin",
-          n: "Nakhtmin",
-          r: "Governor of the middle lands",
-          look: { hat: "wig", skin: "#9c5f36", robe: "#f3ead3" },
-          bad: "hurt",
-          base: 0,
-          honest: 0.3,
-          keep: [0.7, 0.9],
-          care: { wealth: 3, old: 1, justice: -1 },
-          fooled: "I gave a speech about that victory. It was a long speech.",
-          temper: "Forgets a favour by the next harvest.",
-          say: {
-            wealth: [
-              "That's how I like a harvest. Counted once, by me.",
-              "We'll do our best with what is left to us.",
-            ],
-            old: ["My grandfather did it that way.", "That's new. I'm not fond of new."],
-            justice: [
-              "Quite right. If we listened to everyone, we'd never eat.",
-              "Now every farmer with a donkey will want a hearing.",
-            ],
-          },
-          mask: "Great lord. The middle lands send their respect, and some onions.",
-          top: "The grain boats come early, and heavy.",
-          low: "The governors stop writing to you, and start writing to each other.",
-        },
-        {
-          id: "merytamun",
-          n: "Merytamun",
-          r: "Your great wife",
-          look: { hat: "queen", skin: "#c08a55", dark: "#a06d3e", robe: "#f3ead3" },
-          bad: "hurt",
-          base: 32,
-          honest: 0.8,
-          keep: [0.92, 0.92],
-          care: { kin: 3, mercy: 2, truth: 1 },
-          fooled: "I'd have kept it for you, if you'd told me.",
-          temper: "Slow to change her mind, either way.",
-          say: {
-            kin: [
-              "You remembered that you have a family. Sit down, I'll pour.",
-              "We're not pieces on your board.",
-            ],
-            mercy: [
-              "That was kind. Don't look so surprised.",
-              "Somebody loved him, you know. Somebody's sitting up tonight.",
-            ],
-            truth: ["You came home and told it as it was.", "I know what happened. I washed the bandages."],
-          },
-          mask: "You look tired.",
-          top: "She tells you what the women's house is whispering, before it's a plan.",
-          low: "A door in your own palace closes when you come near.",
-        },
-        {
-          id: "ramose",
-          n: "Ramose",
-          r: "Your son, eleven",
-          look: { hat: "lock", young: 1, bare: 1, skin: "#b0733f" },
-          bad: "hurt",
-          base: 38,
-          honest: 0.9,
-          keep: [0.95, 0.98],
-          care: { kin: 2, mercy: 2, truth: 2 },
-          fooled: "I told everyone you won.",
-          temper: "Remembers everything. He's a child, and you're his father.",
-          say: {
-            kin: ["Can I tell the others?", "I heard you through the door."],
-            mercy: ["I'd have done that too.", "Did he have children?"],
-            truth: ["You said it, even though it was bad.", "But that isn't what happened."],
-          },
-          mask: "Yes, father.",
-          top: "When he is king, he rules the way you did.",
-          low: "When he is king, he has your name cut from the walls.",
-        },
-        {
-          id: "khaemope",
-          n: "Khaemope",
-          r: "Your vizier",
-          look: { hat: "wig", skin: "#8f5630", dark: "#754424", robe: "#e6d3a4", old: 1 },
-          bad: "hurt",
-          base: 15,
-          honest: 0.45,
-          keep: [0.9, 0.85],
-          care: { justice: 2, old: 2, wealth: 1, mercy: -1 },
-          fooled: "I see. I've put the wrong year's name on four hundred jars.",
-          temper: "Even. He has served two kings, and he's tired.",
-          say: {
-            justice: [
-              "I'll have that copied for the other courts.",
-              "I'll find a way to write that down so it sounds better.",
-            ],
-            old: [
-              "There's a scroll that says just that. I'll find it.",
-              "There is a procedure, my king. There was a procedure.",
-            ],
-            wealth: ["The stores will balance. I may sleep.", "I've done the sums. I'd like to undo them."],
-            mercy: [
-              "Firm. They'll grumble, and they'll behave.",
-              "Forgive one, and you'll have a line at the gate by morning.",
-            ],
-          },
-          mask: "It will be done, my king.",
-          top: "He warns you what a choice will cost before you make it.",
-          low: "Your orders go out late, and slightly wrong.",
-        },
-        {
-          id: "ankhu",
-          n: "Ankhu",
-          r: "Keeper of the house of books",
-          look: { hat: "wig", grey: 1, old: 1, skin: "#a8683c", robe: "#f3ead3" },
-          bad: "hurt",
-          base: 20,
-          honest: 0.9,
-          keep: [0.96, 0.96],
-          care: { truth: 3, old: 1, justice: 1 },
-          fooled: "Then I'll need my small knife, to scrape the page clean.",
-          temper: "He writes it all down, so he can't forget.",
-          say: {
-            truth: [
-              "I wrote it down just as you said it. That doesn't happen often.",
-              "I've left a blank space in the book. I don't know what to put there.",
-            ],
-            old: ["The books would approve.", "I looked for another king who did that. I'm still looking."],
-            justice: ["I used the good ink for that one.", "I wrote it small."],
-          },
-          mask: "It's in the book, my king.",
-          top: "The book is kind to you, long after you're dead.",
-          low: "The book tells the truth about you.",
-        },
-        {
-          id: "tentamun",
-          n: "Tentamun",
-          r: "Lady of Herakleopolis",
-          look: { hat: "queen", skin: "#b0703f", dark: "#8f5630", robe: "#b5432b" },
-          bad: "angry",
-          base: 0,
-          honest: 0.85,
-          keep: [0.8, 0.8],
-          care: { justice: 3, bread: 1, truth: 1 },
-          fooled: "I lit lamps for that. You owe me the oil.",
-          temper: "Shouts, and then it's over.",
-          say: {
-            justice: ["Good. That's what the chair's for.", "I thought you'd be better than me. All right."],
-            bread: [
-              "There was no queue at my gate today. I noticed.",
-              "They came to my gate, because yours was shut.",
-            ],
-            truth: [
-              "Plain talk. I'd nearly forgotten how it sounds.",
-              "Don't tell me stories. I have cousins for that.",
-            ],
-          },
-          mask: "My king.",
-          top: "Her gate is open to you, day and night.",
-          low: "The gate between north and south is shut, with your boats on the wrong side.",
-        },
-        {
-          id: "tefen",
-          n: "Tefen",
-          r: "Chief of the west, at Sais",
-          look: { hat: "libyan", skin: "#a8683c", dark: "#8a5330", robe: "#6b5c94" },
-          bad: "angry",
-          base: -18,
-          honest: 0.1,
-          keep: [0.6, 0.95],
-          care: { wealth: 3, soldiers: -1, truth: -1 },
-          fooled: "Oh, I like you much more now.",
-          temper: "Gifts wear off in a season. Insults don't.",
-          say: {
-            wealth: ["You see? We understand each other.", "That was mine. I'm only saying, it was mine."],
-            soldiers: [
-              "A smaller army is a more polite army.",
-              "So many soldiers. Are you expecting someone?",
-            ],
-            truth: [
-              "That's a lovely story. I'll keep it somewhere safe.",
-              "Honest, are we? How tiring that must be.",
-            ],
-          },
-          mask: "My dear king! We talk of nothing but you, and all of it is good.",
-          top: "He tells you who else he's been talking to.",
-          low: "He crowns himself in the marshes, and sends you an invitation.",
-        },
-        {
-          id: "djehuty",
-          n: "Djehuty",
-          r: "Governor of Hermopolis",
-          look: { hat: "wig", grey: 1, old: 1, skin: "#8f5630", dark: "#754424", robe: "#cfd9ea" },
-          bad: "hurt",
-          base: 22,
-          honest: 0.95,
-          keep: [0.9, 0.7],
-          care: { truth: 2, justice: 2, mercy: 1, soldiers: -1 },
-          fooled: "I copied it out nine times. In my best hand.",
-          temper: "Forgives almost anything, given a few seasons.",
-          say: {
-            truth: [
-              "Oh, well said. May I quote you?",
-              "I've read three accounts of it now, and yours is the odd one.",
-            ],
-            justice: ["I made four copies.", "I've lost the document. I'm trying to be sorry about it."],
-            mercy: ["There, now. That cost less than you thought.", "I'd have liked to meet him."],
-            soldiers: ["It's quieter. One can read.", "They marched through the reading room."],
-          },
-          mask: "My king.",
-          top: "He writes your side of it, and people believe him.",
-          low: "He stops writing. You don't notice for a year.",
-        },
-        {
-          id: "farmers",
-          n: "The farmers",
-          r: "Every village on the river",
-          look: { hat: "short", skin: "#7f4a29", dark: "#653819", bare: 1 },
-          bad: "angry",
-          many: 1,
-          base: 8,
-          honest: 0.75,
-          keep: [0.65, 0.92],
-          care: { bread: 3, justice: 2, mercy: 1, gods: 1 },
-          fooled: "We danced, you know. We danced for that.",
-          temper: "They eat a kindness and forget it. They remember a hungry month.",
-          say: {
-            bread: [
-              "Two loaves today. My wife thought I'd stolen one.",
-              "The little one asked why the pot was so quiet.",
-            ],
-            justice: ["Somebody listened. A judge, with ears.", "The law's a tall building with no door."],
-            mercy: ["He let them go. I'd not have bet on it.", "That could have been my brother."],
-            gods: [
-              "If the gods are fed, the river comes.",
-              "You don't steal supper from a god. Everyone knows that.",
-            ],
-          },
-          mask: "Life, health, strength, my king.",
-          top: "They come out to dig without being asked.",
-          low: "There's smoke over the villages, and it isn't cooking.",
-        },
-        {
-          id: "builders",
-          n: "The tomb builders",
-          r: "Sixty families in the valley",
-          look: { hat: "short", skin: "#9c5f36", robe: "#e6d3a4" },
-          bad: "angry",
-          many: 1,
-          base: 4,
-          honest: 0.8,
-          keep: [0.85, 0.9],
-          care: { bread: 2, justice: 2, truth: 1, old: 1 },
-          fooled: "We put a smile on every one of those men.",
-          temper: "Proud. They know exactly what their work is worth.",
-          say: {
-            bread: ["Paid on the day. We framed the basket.", "We can't eat plaster. We've tried it."],
-            justice: [
-              "Fair is fair. We went back early.",
-              "We put your tomb in the rock, and you put us in the sun.",
-            ],
-            truth: [
-              "A true wall's easier to paint. You don't have to remember anything.",
-              "We paint what we're told. We know what we painted.",
-            ],
-            old: ["That's how our fathers did it.", "Nobody's asked us for that before."],
-          },
-          mask: "It'll be finished on time, my king.",
-          top: "Your tomb is the best thing they ever made.",
-          low: "They know where your tomb is, and so do their friends.",
-        },
-      ];
-      // Who talks to whom.
-      const TALK = [
-        ["padiamun", "ankhu"],
-        ["padiamun", "nakhtmin"],
-        ["yuput", "farmers"],
-        ["yuput", "merytamun"],
-        ["ankhu", "djehuty"],
-        ["ankhu", "builders"],
-        ["farmers", "builders"],
-        ["farmers", "tentamun"],
-        ["nakhtmin", "tefen"],
-        ["nakhtmin", "khaemope"],
-        ["khaemope", "tentamun"],
-        ["merytamun", "ramose"],
-        ["djehuty", "tentamun"],
-      ];
-      // Events. "tags" is all an event needs for everyone to react. "say" adds a line written for that moment.
-      const EVENTS = [
-        {
-          id: "low",
-          n: "The river came up short",
-          who: "khaemope",
-          q: "The stores won't stretch to everyone, my king. Somebody eats less until harvest. I need you to say who.",
-          o: [
-            {
-              t: "Open my own stores to the villages.",
-              m: "You opened your own stores in a hungry year",
-              tags: { bread: 3, justice: 1, wealth: -1 },
-              say: { khaemope: "Generous. I'll start counting what's left. It won't take long." },
-            },
-            {
-              t: "The gods can eat less this year.",
-              m: "You took the bread off the gods' tables",
-              tags: { bread: 2, gods: -3, old: -2 },
-              say: { padiamun: "We stood in front of an empty table and sang anyway. All forty of us." },
-            },
-            {
-              t: "The villages will have to manage.",
-              m: "You cut the villages' bread",
-              tags: { bread: -3, justice: -1, gods: 1, wealth: 2 },
-            },
-          ],
-        },
-        {
-          id: "sit",
-          n: "The tomb builders sit down",
-          who: "builders",
-          q: "No grain for eighteen days. So we've put down our tools and we're sitting behind the temple. It's nice here. There's shade.",
-          o: [
-            {
-              t: "Pay them today, out of the palace grain.",
-              m: "You paid the tomb builders the same day",
-              tags: { bread: 2, justice: 2, wealth: -1 },
-              to: { builders: 6 },
-              say: { builders: "All eighteen days. Somebody cried. We won't say who. It was Pashed." },
-            },
-            {
-              t: "Go and sit down next to them.",
-              m: "You sat on the ground with the tomb builders",
-              tags: { justice: 2, mercy: 2, old: -3 },
-              to: { builders: 8 },
-              say: {
-                khaemope: "On the ground, my king. In the good linen.",
-                ramose: "Did they let you share the shade?",
-              },
-            },
-            {
-              t: "Yuput, clear them out.",
-              m: "You sent soldiers to clear out hungry men",
-              tags: { justice: -2, mercy: -3, soldiers: -1, old: 1 },
-              to: { builders: -14 },
-              say: { yuput: "My men don't like pointing spears at men holding spoons." },
-            },
-          ],
-        },
-        {
-          id: "wall",
-          n: "A wall for the war in Kush",
-          who: "ankhu",
-          q: "We lost in Kush, my king. You were there. I wasn't, but I can count, and fewer came back. The painters have a clean wall and they want to know what happened.",
-          o: [
-            {
-              t: "Paint a victory.",
-              sub: "A lie. Only three people know better, so far.",
-              m: "You had the lost war painted as a victory",
-              lie: ["yuput", "merytamun", "ankhu"],
-              tags: { soldiers: 2, gods: 1, old: 2 },
-              real: { truth: -3, soldiers: -1 },
-              to: { farmers: 9, tentamun: 6, ramose: 13 },
-              found: "Found out that the great victory in Kush was a defeat",
-              say: {
-                yuput: "My men are on that wall, laughing. Some of them are still down there.",
-                ankhu: "It's a beautiful wall. I walked home the other way.",
-                farmers: "Did you see it? He's twice as tall as the enemy!",
-                padiamun: "The god gave you Kush. The wall says so.",
-                ramose: "You're huge! Is that me, behind the chariot?",
-                tentamun: "So that's what it was for. Good. I had wondered.",
-              },
-            },
-            {
-              t: "Paint us carrying the wounded home.",
-              sub: "The truth. No king has done this before.",
-              m: "You had your own defeat painted on a wall",
-              tags: { truth: 3, soldiers: 2, mercy: 1, old: -3 },
-              say: {
-                yuput:
-                  "They go and stand in front of it. They find each other. That one's Hori, they say. That one's me.",
-                padiamun: "A king does not lose on a temple wall. People can see it from the road.",
-                ankhu: "I've kept the books for forty years. I never had to write that before.",
-              },
-            },
-            {
-              t: "Leave the wall white.",
-              m: "You left the wall white, and said nothing",
-              tags: { truth: -1, soldiers: -2 },
-              say: { yuput: "A white wall. Well. It's clean." },
-            },
-          ],
-        },
-        {
-          id: "judge",
-          n: "The judge who took bribes",
-          who: "tentamun",
-          q: "I caught a judge taking bribes. He's a good judge the rest of the time, and he's my cousin. The people want him in the river. I want him to pay it back and shut up.",
-          o: [
-            {
-              t: "He stops being a judge today, in front of them.",
-              m: "You took a crooked judge's chair away in public",
-              tags: { justice: 3, truth: 1, wealth: -1 },
-              to: { tentamun: -8 },
-              say: { tentamun: "That will be a quiet supper. You're right, though. Don't repeat that." },
-            },
-            {
-              t: "Let him pay back double.",
-              m: "You let a crooked judge pay his way out",
-              tags: { justice: 1, mercy: 1 },
-              say: { tentamun: "He'll cry. He always cries about money." },
-            },
-            {
-              t: "Family is family. Say nothing.",
-              m: "You let a crooked judge keep his chair",
-              tags: { justice: -3, truth: -1, wealth: 1 },
-              to: { tentamun: 10 },
-            },
-          ],
-        },
-        {
-          id: "boat",
-          n: "The god's boat and sixty houses",
-          who: "padiamun",
-          q: "The god's boat can't turn round. There's a street in the way. Sixty houses, my king, and some of them aren't even straight.",
-          o: [
-            {
-              t: "The street stays. The boat can turn like it always has.",
-              m: "You kept sixty houses and let the god's boat squeeze past",
-              tags: { justice: 2, mercy: 1, gods: -2 },
-              say: { padiamun: "He'll have to be reversed. A god. Reversed." },
-            },
-            {
-              t: "Build the families better houses first.",
-              m: "You built sixty new houses before you moved anyone",
-              tags: { justice: 2, gods: 2, wealth: -2 },
-            },
-            {
-              t: "The god's boat comes first.",
-              m: "You knocked down sixty houses for the god's boat",
-              tags: { gods: 3, justice: -3, mercy: -1 },
-              say: { farmers: "My aunt had a fig tree there. The boat goes right over it now." },
-            },
-          ],
-        },
-        {
-          id: "match",
-          n: "Yuput asks for your niece",
-          who: "yuput",
-          q: "My eldest wants to marry your niece. He's a good boy. He's got most of his teeth. The men would take it as a sign.",
-          o: [
-            {
-              t: "Ask her. If she says yes, so do I.",
-              m: "You let your niece choose",
-              tags: { kin: 2, mercy: 1, soldiers: 1, old: -2 },
-              say: { yuput: "Ask her? Huh. All right. He'd better wash." },
-            },
-            {
-              t: "Done. We're family now.",
-              m: "You gave your niece away without asking her",
-              tags: { soldiers: 3, kin: -2 },
-              to: { yuput: 8 },
-              say: { merytamun: "She found out from the cook." },
-            },
-            {
-              t: "A king's niece doesn't marry a soldier.",
-              m: "You told Yuput his son wasn't good enough",
-              tags: { soldiers: -3, old: 2 },
-              to: { yuput: -10 },
-              say: { yuput: "No. Of course. I'll tell him it was me who changed my mind." },
-            },
-          ],
-        },
-        {
-          id: "heir",
-          n: "Who comes after you",
-          who: "merytamun",
-          q: "Ramose asks me every night whether it's going to be him. I've run out of ways to say \"ask your father.\"",
-          o: [
-            {
-              t: "Tell the whole court that it's Ramose.",
-              m: "You named Ramose in front of everyone",
-              tags: { kin: 3, old: 1, truth: 1 },
-              to: { ramose: 10 },
-              say: { ramose: "Me? In front of everybody? Did you see Khaemope's face?" },
-            },
-            {
-              t: "Send him to the army for a year first.",
-              m: "You sent an eleven-year-old to the army",
-              tags: { soldiers: 2, kin: -2 },
-              to: { ramose: -6 },
-              say: {
-                ramose: "They gave me a shield. It's taller than me.",
-                yuput: "He's small. He doesn't complain. The men have noticed.",
-              },
-            },
-            {
-              t: "Tell him it depends on how he behaves.",
-              m: "You made Ramose earn it",
-              tags: { kin: -2, truth: 1 },
-              say: { ramose: "I've been good for nine days. Is it that kind of good?" },
-            },
-          ],
-        },
-        {
-          id: "strangers",
-          n: "Strangers at the edge of the Delta",
-          who: "tefen",
-          q: "Four hundred people have walked in from the west, with goats. They say it hasn't rained at home for three years. They're on my grass, dear king. What shall I do with them?",
-          o: [
-            {
-              t: "Give them land, and seed.",
-              m: "You gave land to people who had nothing",
-              tags: { mercy: 3, bread: 1, wealth: -2 },
-              to: { tefen: -4 },
-              say: { tefen: "Wonderful. You're giving away grass I was standing on." },
-            },
-            {
-              t: "Yuput can have the young men.",
-              m: "You took the strangers' sons for the army",
-              tags: { soldiers: 3, mercy: -1 },
-              say: { yuput: "They can run all day and they don't ask for beer. I'll take more of those." },
-            },
-            {
-              t: "Turn them back.",
-              m: "You sent hungry people back into the desert",
-              tags: { mercy: -3, wealth: 1, old: 1 },
-              say: { ramose: "Where will they go, if it doesn't rain?" },
-            },
-          ],
-        },
-      ];
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>How people feel about you</title>
+<meta name="claude:search" content="A playable sketch of a feelings system for a game about ruling ancient Egypt. Twelve people stand along a scale from wanting the king gone to being ready to die for him. You answer their problems and watch each one move and say why. Painted Egyptian profile faces on papyrus. A reputation or loyalty simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&display=swap">
+<style>:root{color-scheme:light;--pap:#ecdab0;--deep:#dcc48c;--blue:#24407c;--gold:#c9912a;--red:#a3341c;--teal:#17695f;--ink:#2b1d10;--dim:#5e4526;--stars:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='38'%3E%3Cg stroke='%23e2b04a' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M11 10V4M11 10l5.7-1.9M11 10l3.5 4.9M11 10l-3.5 4.9M11 10l-5.7-1.9M33 29v-6M33 29l5.7-1.9M33 29l3.5 4.9M33 29l-3.5 4.9M33 29l-5.7-1.9'/%3E%3C/g%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--pap) url(data:image/webp;base64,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) 0 0/460px;background-blend-mode:multiply;color:var(--ink);font:17px/1.45 Caudex,Georgia,serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;text-align:left}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--blue) var(--stars);border-bottom:5px solid var(--gold)}
+header .w{display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between;align-items:center;padding-block:18px}
+header .t{background:var(--blue);color:#f8ecd0;padding:6px 16px 10px;margin-left:-16px}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.05;font-weight:700}
+.view{background:var(--pap);padding:8px;border-radius:5px;flex:0 1 420px}
+.view div{display:flex;gap:4px}.view button{flex:1;min-height:44px;padding:6px 10px;border-radius:4px;text-align:center;line-height:1.15}
+.view [aria-pressed=true]{background:var(--red);color:#fff6e2}.view p{font-size:15px;color:var(--dim);padding:6px 6px 0;line-height:1.3}
+#board,.rep{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:5px solid var(--ink)}
+.st{display:flex;flex-direction:column;justify-content:flex-end;min-height:340px;padding-top:14px}
+.s0{background:#a3341c55}.s1{background:#a3341c33}.s2{background:#a3341c17}.s4{background:#17695f17}.s5{background:#17695f33}.s6{background:#17695f55}
+.st h3{order:2;border-top:3px solid var(--ink);padding:8px 4px 10px;text-align:center;font-size:16px;line-height:1.15;min-height:56px}
+.fs{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:8px 2px}
+#board button{width:84px;padding:2px 0 3px;text-align:center;position:relative;border-radius:5px;font-size:14px;line-height:1.1}
+#board button .face{width:72px;height:76px;display:block;margin:auto}
+#board button[aria-pressed=true]{background:#fff3d4;box-shadow:0 0 0 2px var(--ink)}
+#board button i{position:absolute;right:3px;top:2px;font-style:normal;font-size:15px}
+#board em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.up{color:var(--teal)}.dn{color:var(--red)}
+.many{position:relative;display:block}.many .face:nth-child(n+2){position:absolute;top:0;left:0;right:0}
+#board .many .face:nth-child(1){transform:translateX(-13px)}#board .many .face:nth-child(2){transform:translateX(0)}#board .many .face:nth-child(3){transform:translateX(13px)}
+.pic .many .face:nth-child(1){transform:translateX(-12%)}.pic .many .face:nth-child(3){transform:translateX(12%)}
+.many .face{transform:scale(.9)}
+main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:26px 34px;padding-block:22px 44px;align-items:start}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:8px}.bar div{display:flex;gap:6px}
+.bar button,.go{background:var(--deep);min-height:44px;padding:6px 14px;border-radius:5px}.bar button:disabled{opacity:.45;cursor:default}
+#ask{display:grid;grid-template-columns:150px 1fr;box-shadow:0 0 0 1.5px var(--dim),0 6px 18px #3a220a33;border-radius:5px;overflow:hidden;background:#f3e4bd}
+.pic{background:var(--blue) var(--stars);border-right:4px solid var(--gold);display:flex;align-items:flex-end;overflow:hidden;padding-top:12px}.pic>*{width:100%}.pic .face{display:block;width:100%}
+.say{padding:14px 18px 6px}.say b{color:var(--red);font-size:20px}.say small{display:block;color:var(--dim);font-size:15px}.say p{font-size:20px;line-height:1.36;padding:6px 0}
+.opts{grid-column:1/-1;display:grid;gap:6px;padding:12px;border-top:1.5px solid var(--dim)}.opts button{background:#e0c993;border-radius:5px;padding:9px 14px;min-height:44px;font-size:18px;line-height:1.25}.opts button:hover,.bar button:hover:enabled,#picks button:hover{background:#d0b06c}.opts small{display:block;font-size:15px;color:var(--dim)}
+#picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#picks button{background:var(--deep);border-radius:99px;padding:6px 14px;min-height:44px;font-size:15px}#picks [aria-pressed=true]{background:var(--ink);color:var(--pap)}#picks .done:not([aria-pressed=true]){background:none;color:var(--dim);box-shadow:inset 0 0 0 1px var(--dim)}
+section h2{font-size:26px;line-height:1.15;color:var(--red)}
+.said{margin-top:26px}.said li button{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;width:100%;padding:5px 0;border-bottom:1px solid #5e452655}.said .face{width:58px;height:62px;display:block}.said small{color:var(--dim);font-size:15px}.said q{display:block;quotes:"“" "”"}.said i{font-style:normal;font-weight:700;font-size:22px}
+.said h3,#who h3{font-size:17px;color:var(--red);margin-top:14px}.said p{color:var(--dim);padding-top:8px;font-size:16px}
+#who{box-shadow:0 0 0 1.5px var(--dim),0 6px 18px #3a220a33;border-radius:5px;overflow:hidden;background:#f3e4bd;padding-bottom:18px}#who>*:not(.head):not(.line){margin-inline:18px}
+#who .head{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}#who .head h2{color:var(--red);font-size:26px}#who .head b{font-size:19px}
+.line{height:16px;margin:0;background:linear-gradient(90deg,#a3341c,#d98d5f 35%,#e9d9a8 50%,#7fb09a 65%,#17695f);position:relative}.line s{position:absolute;top:-6px;height:28px;width:6px;margin-left:-3px;background:var(--ink);transition:left .7s}
+.note{background:var(--ink);color:var(--pap);padding:8px 12px;border-radius:4px;margin-top:16px!important}
+.cares li{display:grid;grid-template-columns:8.5em 1fr;align-items:center;gap:8px}.cares i{height:10px;background:var(--teal)}.cares .neg i{background:var(--red)}
+.mem li{display:grid;grid-template-columns:2.4em 1fr;padding:4px 0}.mem i{font-style:normal;font-weight:700;font-size:19px}.mem small{display:block;color:var(--dim);font-size:15px;line-height:1.25}
+.new{background:var(--deep);border-top:5px solid var(--ink)}.new .w{padding-block:30px 38px}.new>.w>p{max-width:44em;margin:6px 0 16px}
+#name{width:100%;max-width:620px;min-height:48px;border:1.5px solid var(--dim);border-radius:5px;background:#f8ecd0;padding:8px 12px;font-size:18px;margin-top:4px;display:block}
+#tags{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px 28px;margin:16px 0}
+fieldset{border:0;margin:0;padding:0;display:flex}legend{font-weight:700;padding:0}legend small{font-weight:400;color:var(--dim);font-size:15px;margin-left:8px}
+fieldset label{flex:1;position:relative}fieldset input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}fieldset span{display:grid;place-items:center;min-height:44px;background:#f3e4bd;border-right:1px solid var(--deep)}
+fieldset input:checked+span{background:var(--ink);color:var(--pap)}fieldset label:nth-of-type(1) input:checked+span{background:var(--red);color:#fff6e2}fieldset label:nth-of-type(3) input:checked+span{background:var(--teal);color:#fff6e2}fieldset input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.go{background:var(--red);color:#fff6e2;font-weight:700;font-size:19px;padding:10px 24px}#mk{display:inline-block;margin-left:12px;color:var(--red)}
+.how{background:var(--blue);color:#f8ecd0;border-top:5px solid var(--gold)}.how .w{padding-block:32px 44px}.how h2{color:#f0c561;margin-bottom:14px}.how ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px 34px}.how b{display:block;font-size:19px;color:#f0c561}
+.eye{transform-box:fill-box;transform-origin:center;animation:bl 5.3s infinite}@keyframes bl{0%,95%,to{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}
+#board,.rep{grid-template-columns:minmax(0,1fr)}.st{flex-direction:row;min-height:58px;padding:0;justify-content:flex-start;border-bottom:1px solid #5e452655}.st h3{order:-1;width:96px;flex:none;border:0;border-right:3px solid var(--ink);display:grid;place-items:center;padding:4px;min-height:0;font-size:15px}.fs{justify-content:flex-start;flex-wrap:wrap;padding:4px;gap:2px;flex:1}#board button{width:76px}#board button .face{width:56px;height:58px}}
+@media(max-width:520px){#picks{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px}#picks button{flex:none}#ask{grid-template-columns:96px 1fr}.pic{align-items:end}.say{padding:10px 12px}.say p{font-size:18px}#board button{width:74px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#board.court{display:block;padding:26px max(16px,3vw) 14px}.court .fs{gap:10px 6px;flex-wrap:wrap;justify-content:center;max-width:1240px;margin:auto}.spy{margin-top:16px}
+.court h2{font-size:22px;color:var(--red);max-width:1240px;margin:18px auto 8px}.rep{max-width:1240px;margin:auto;box-shadow:0 0 0 1.5px var(--dim)}.court .st{min-height:0}.stale{opacity:.55}.rep .fs{min-height:104px;align-items:flex-end}@media(max-width:900px){.rep .fs{min-height:0;justify-content:flex-start!important;margin:0!important}.rep .st{min-height:44px!important}}
+.rough{margin:12px 18px 0!important}.rough s{width:20%;margin:0;background:#2b1d10b0;border-radius:9px;filter:blur(3px)}.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);padding-top:8px}.old{color:var(--dim);font-size:15px;margin-top:6px!important}.go:disabled{opacity:.45;cursor:default}
+</style></head><body>
+<header><div class="w"><div class="t"><h1>How people feel about you</h1></div>
+<div class="view"><div><button type="button" id="v-real">What's in their hearts</button><button type="button" id="v-king">What the king sees</button></div><p id="vnote"></p></div></div></header>
+<div id="board"></div>
+<div class="w"><main><div>
+<section><div class="bar"><b id="when"></b><div><button type="button" id="undo">Undo</button><button type="button" id="over">Start over</button></div></div>
+<div id="ask"></div><div id="picks" aria-label="Choose who to hear"></div></section>
+<section class="said" aria-live="polite"><h2 id="did"></h2><ul id="talk"></ul><p id="rest"></p><div id="word"></div><div id="lies"></div></section>
+</div><section id="who"></section></main></div>
+<div class="new"><div class="w"><section><h2>Make up your own deed</h2><p>These nine things are all a new event needs. Say which ones a choice helps or hurts, and everyone in Egypt already knows how to take it.</p>
+<form id="make"><label for="name">What did you do?</label><input id="name" maxlength="90" value="You freed every prisoner on your birthday" autocomplete="off"><div id="tags"></div><button class="go">Do it</button><span id="mk" role="status"></span></form></section></div></div>
+<div class="how"><div class="w"><h2>The rules underneath</h2><ul>
+<li><b>One scale, seven places to stand</b>Everyone is somewhere between wanting you gone and dying for you. What they do changes when they step into a new place.</li>
+<li><b>Same deed, different hearts</b>Each person cares about two to four things. A deed moves them by how much it helps or hurts those things.</li>
+<li><b>They remember why</b>A feeling is the sum of what a person remembers. Small things fade, faster for some than others. Big ones never go below half.</li>
+<li><b>Faces can lie</b>Honest people show what they feel. Tefen smiles at everyone.</li>
+<li><b>Lies have witnesses</b>People who weren't there react to the painting. People who were there react to the lie, and keep it secret only while they're warm toward you.</li>
+<li><b>A child remembers longest</b>What Ramose thinks of you becomes how the next king rules, and whether your name stays on the wall.</li>
+</ul></div></div>
+<script>
+const Bn = "#17120f";
+const MOODS = {
+    calm: { b: [0, 0], o: 1, p: 0, m: 0, r: 0 },
+    pleased: { b: [-3, -2], o: 0.78, p: 0, m: 5, r: -2 },
+    angry: { b: [1, 7], o: 0.8, p: 1, m: -4, r: 3 },
+    afraid: { b: [-7, -9], o: 1.32, p: 2.5, m: -3, r: -4, gap: 1 },
+    hurt: { b: [-1, -7], o: 0.6, p: -3, m: -5, r: 6, down: 1 },
+  };
+function face(n, e = "calm") {
+  let t = MOODS[e] || MOODS.calm,
+    i = n.skin || "#a8683c",
+    o = n.dark || "#8a5330",
+    r = 5.2 * t.o,
+    a = 43,
+    c = n.young ? 1 : 0,
+    l = [
+      ["#c9a227", 0],
+      ["#1f5fa8", 5],
+      ["#b5432b", 10],
+      ["#e9d9b0", 15],
+      ["#2f8f86", 19],
+    ]
+      .map(
+        ([D, E], P, L) =>
+          `<path d="M${20 - E * 0.9} 128 Q${22 - E * 0.5} ${111 - E * 0.55} 47 ${106 - E * 0.25} L78 ${106 - E * 0.25} Q${101 + E * 0.5} ${111 - E * 0.55} ${103 + E * 0.9} 128Z" fill="${D}"/>`,
+      )
+      .reverse()
+      .join(""),
+    s = `<path d="M2 130 Q4 104 40 99 L48 80 L76 84 L80 99 Q118 104 121 130Z" fill="${n.robe || i}"/><path d="M46 78 L50 104 Q62 110 74 104 L74 84Z" fill="${o}"/>`,
+    d = `<path d="M46 34 Q52 20 70 22 Q82 24 ${84 - c} 38 L${85 - c * 2} 46 Q88 53 ${95 - c * 4} 61 Q96 66 88 67 L88 70 Q${93 - c} 72 91 76 Q93 81 88 83 Q88 92 80 95 Q66 97 55 88 L46 72Z" fill="${i}"/>`,
+    u = `<path d="M91.5 75.5 L81 ${76 - t.m * 0.35} Q79 ${76 - t.m * 0.75} 77.5 ${75.5 - t.m}" stroke="${Bn}" stroke-width="1.9" fill="none" stroke-linecap="round"/>${t.gap ? '<path d="M91 74 L83 75.5 L90.5 79Z" fill="#5b1f16"/>' : ""}`,
+    g = 72,
+    m = 51,
+    y = `<g class="eye"><path d="M${g - 11} ${m + 1} Q${g - 2} ${m - r - 2} ${g + 10} ${m + 0.5} Q${g} ${m + r} ${g - 11} ${m + 1}Z" fill="#fffaf0" stroke="${Bn}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${g + t.p}" cy="${m + (t.down ? 1.6 : 0)}" r="${Math.min(3.9, r * 0.8)}" fill="${Bn}"/><path d="M${g - 10} ${m + 1} L${g - 22} ${m + 3}" stroke="${Bn}" stroke-width="2.6" stroke-linecap="round"/></g>`,
+    A = `<path d="M${g - 19} ${a + t.b[0] + 1} Q${g - 6} ${a - 4 + (t.b[0] + t.b[1]) / 2} ${g + 11} ${a + t.b[1]}" stroke="${n.grey ? "#d9d5cc" : Bn}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,
+    f = `<path d="M52 53 Q46 49 47 58 Q48 67 53 66Z" fill="${o}"/>`,
+    p = `<path d="M88 63.5 q-3 -1.5 -4.5 1" stroke="${o}" stroke-width="1.6" fill="none"/>`,
+    C = n.old
+      ? `<path d="M84 70 Q80 74 80 80 M62 60 q4 3 9 2 M58 38 q8 -3 14 -1" stroke="${o}" stroke-width="1.3" fill="none"/>`
+      : "",
+    T = {
+      nemes: `<path d="M84 34 Q80 14 58 14 Q34 16 31 44 Q27 72 18 98 L46 102 Q50 82 51 62 L57 42Z" fill="#e3b53a"/>${[0, 1, 2, 3, 4, 5, 6].map((D) => `<path d="M${31 - D * 1.7} ${46 + D * 8} L${51 - (D > 3 ? 1 : 0)} ${50 + D * 7.6}" stroke="#1f5fa8" stroke-width="4"/>`).join("")}<path d="M84 35 L55 43 L53 36 Q66 24 83 28Z" fill="#c9912a"/><path d="M84 30 Q92 28 90 18 Q88 12 93 11 Q98 14 95 22 Q95 32 85 34Z" fill="#c9a227" stroke="${Bn}" stroke-width="1"/><path d="M82 95 L80 113 Q84 116 88 112 L88 91Z" fill="#1f3f78"/>`,
+      crownf: `<path d="M84 36 Q82 16 60 15 Q36 17 32 46 Q28 76 24 104 L48 106 Q50 82 51 60 L58 42Z" fill="${Bn}"/><path d="M85 34 L54 42 L52 36 Q66 24 84 27Z" fill="#e3b53a"/><path d="M84 30 Q92 28 90 18 Q88 12 93 11 Q98 14 95 22 Q95 32 85 34Z" fill="#c9a227" stroke="${Bn}" stroke-width="1"/><path d="M40 16 Q56 -4 76 14Z" fill="#1f5fa8"/>`,
+      bald: `<path d="M47 36 Q50 20 70 21 Q80 22 83 32" fill="none" stroke="${o}" stroke-width="1.4"/><path d="M58 128 Q42 108 26 104" stroke="#e9c46a" stroke-width="13" fill="none"/><g fill="${Bn}"><circle cx="30" cy="106" r="2"/><circle cx="39" cy="110" r="2"/><circle cx="46" cy="117" r="2"/><circle cx="35" cy="112" r="1.6"/><circle cx="51" cy="124" r="2"/></g>`,
+      libyan: `<path d="M83 34 Q76 16 58 18 Q38 22 37 50 Q37 62 42 70 L49 66 L53 46Z" fill="#3a2317"/><path d="M50 50 Q42 74 47 98" stroke="#3a2317" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M46 78h6M45 86h6" stroke="#c9a227" stroke-width="2.5"/><path d="M50 20 Q40 2 30 0 Q36 12 46 23Z" fill="#f4efe2" stroke="${Bn}" stroke-width="1"/><path d="M58 18 Q56 2 48 -4 Q48 8 54 20Z" fill="#f4efe2" stroke="${Bn}" stroke-width="1"/><path d="M76 94 Q82 108 91 104 Q88 96 87 88Z" fill="#3a2317"/>`,
+      wig: `<path d="M84 35 Q80 15 58 16 Q35 18 33 48 Q32 70 36 80 L52 79 Q55 60 56 46Z" fill="${n.grey ? "#cfcac0" : Bn}"/>${[0, 1, 2, 3, 4, 5].map((D) => `<path d="M${35 + D * 0.4} ${44 + D * 6.4} L${55 - D * 0.6} ${47 + D * 5.8}" stroke="${n.grey ? "#a9a498" : "#4a4038"}" stroke-width="1.5"/>`).join("")}`,
+      queen: `<path d="M84 36 Q81 14 58 14 Q32 16 30 48 Q27 82 25 116 L50 118 Q52 86 53 60 L58 44Z" fill="${Bn}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((D) => `<path d="M${30 - D * 0.5} ${50 + D * 8} L${53 - D * 0.3} ${52 + D * 8}" stroke="#4a4038" stroke-width="1.3"/>`).join("")}<path d="M85 33 L36 42 L35 36 L84 27Z" fill="#c9a227"/><path d="M84 28 Q92 22 88 12 Q82 16 82 26Z" fill="#8fc7b9" stroke="${Bn}" stroke-width="1"/>`,
+      hood: '<path d="M87 34 Q82 10 56 11 Q28 14 27 50 Q26 84 12 110 L58 116 Q52 88 54 62 L60 42 Q74 32 87 34Z" fill="#3d3357"/><path d="M87 34 Q74 32 60 42" stroke="#6b5c94" stroke-width="3" fill="none"/>',
+      short: `<path d="M83 34 Q80 17 60 18 Q40 20 41 48 Q42 58 47 66 L51 62 L54 44 Q64 34 83 34Z" fill="${Bn}"/>`,
+      lock: `<path d="M47 36 Q50 20 70 21 Q80 22 83 32" fill="none" stroke="${o}" stroke-width="1.4"/><path d="M56 26 Q40 30 41 56 Q42 74 36 80 Q46 86 50 74 Q54 56 60 34Z" fill="${Bn}"/><path d="M42 46h12M42 54h9M41 62h9" stroke="#c9a227" stroke-width="2.4"/>`,
+      girl: `<path d="M84 35 Q80 16 58 17 Q38 20 37 48 Q36 66 39 92 L52 91 Q53 66 56 46Z" fill="${Bn}"/><path d="M84 32 L38 41" stroke="#b5432b" stroke-width="4"/><path d="M80 28 q6 -8 2 -14 q-7 5 -4 14Z" fill="#7fb7d8" stroke="${Bn}" stroke-width="1"/>`,
+    };
+  return `<svg viewBox="-4 -8 130 138" class="face m-${e}" aria-hidden="true"><g transform="rotate(${t.r} 60 110)">${s}${n.hat === "bald" || n.bare ? "" : l}${d}${f}${T[n.hat] || T.wig}${p}${u}${y}${A}${C}${e === "hurt" && n.young ? '<path d="M67 57 q-3 6 0 8 q3 -2 0 -8Z" fill="#9fd4ea"/>' : ""}</g></svg>`;
+}
+// Everything a person is: what they care about, how honest their face is, how long they remember.
+const CARES = {
+  bread: ["Bread", "people are fed"], gods: ["The gods", "the gods get their share"], truth: ["Truth", "the king is honest"],
+  justice: ["Justice", "small people get a fair hearing"], mercy: ["Mercy", "someone is spared"], soldiers: ["Soldiers", "the army is respected"],
+  wealth: ["Wealth", "the rich keep what they have"], old: ["Old ways", "it is done as it always was"], kin: ["Family", "the king looks after his own"],
+};
+const PEOPLE = [
+  { id: "padiamun", n: "Padiamun", r: "High priest of Amun", look: { hat: "bald", skin: "#b5774a", robe: "#f3ead3" }, bad: "angry",
+    base: 8, honest: 0.3, keep: [0.75, 0.97], care: { gods: 3, old: 2, soldiers: -1 }, fooled: "I thanked the god for a victory. In front of him. Out loud.", temper: "Counts every slight, and never loses count.",
+    say: { gods: ["The smoke went straight up this morning.", "We've counted what is missing from the table. We've counted it twice."],
+      old: ["As it was in the beginning. Good.", "There's an order to these things, my king. There was."],
+      soldiers: ["Fewer spears in the forecourt. One can hear the hymns.", "The soldiers are eating very well. I only mention it."] },
+    mask: "The god is content, my king. We all are.", top: "The oracle speaks for you, out loud, in front of everyone.", low: "The oracle starts to say another name." },
+  { id: "yuput", n: "Yuput", r: "Commander of the army", look: { hat: "libyan", skin: "#c98e5e", dark: "#a86f44", robe: "#7c3a2a" }, bad: "angry",
+    base: 5, honest: 0.6, keep: [0.85, 0.85], care: { soldiers: 3, bread: 1, truth: 1 }, fooled: "You didn't think to tell me? Me?", temper: "Quick to anger, and quick to be won back.",
+    say: { soldiers: ["The men heard about that. They stood a bit straighter.", "I'll tell the men. I won't tell them how you said it."],
+      bread: ["Half my men have mothers in those villages. Thank you.", "My men's mothers live in those villages."],
+      truth: ["You said it straight. I can work with straight.", "My men were there. They know what they saw."] },
+    mask: "The men are fed, my king. For now.", top: "He sleeps across your door on bad nights.", low: "The night guard is changed, and nobody tells you who changed it." },
+  { id: "nakhtmin", n: "Nakhtmin", r: "Governor of the middle lands", look: { hat: "wig", skin: "#9c5f36", robe: "#f3ead3" }, bad: "hurt",
+    base: 0, honest: 0.3, keep: [0.7, 0.9], care: { wealth: 3, old: 1, justice: -1 }, fooled: "I gave a speech about that victory. It was a long speech.", temper: "Forgets a favour by the next harvest.",
+    say: { wealth: ["That's how I like a harvest. Counted once, by me.", "We'll do our best with what is left to us."],
+      old: ["My grandfather did it that way.", "That's new. I'm not fond of new."],
+      justice: ["Quite right. If we listened to everyone, we'd never eat.", "Now every farmer with a donkey will want a hearing."] },
+    mask: "Great lord. The middle lands send their respect, and some onions.", top: "The grain boats come early, and heavy.", low: "The governors stop writing to you, and start writing to each other." },
+  { id: "merytamun", n: "Merytamun", r: "Your great wife", look: { hat: "queen", skin: "#c08a55", dark: "#a06d3e", robe: "#f3ead3" }, bad: "hurt",
+    base: 32, honest: 0.8, keep: [0.92, 0.92], care: { kin: 3, mercy: 2, truth: 1 }, fooled: "I'd have kept it for you, if you'd told me.", temper: "Slow to change her mind, either way.",
+    say: { kin: ["You remembered that you have a family. Sit down, I'll pour.", "We're not pieces on your board."],
+      mercy: ["That was kind. Don't look so surprised.", "Somebody loved him, you know. Somebody's sitting up tonight."],
+      truth: ["You came home and told it as it was.", "I know what happened. I washed the bandages."] },
+    mask: "You look tired.", top: "She tells you what the women's house is whispering, before it's a plan.", low: "A door in your own palace closes when you come near." },
+  { id: "ramose", n: "Ramose", r: "Your son, eleven", look: { hat: "lock", young: 1, bare: 1, skin: "#b0733f" }, bad: "hurt",
+    base: 38, honest: 0.9, keep: [0.95, 0.98], care: { kin: 2, mercy: 2, truth: 2 }, fooled: "I told everyone you won.", temper: "Remembers everything. He's a child, and you're his father.",
+    say: { kin: ["Can I tell the others?", "I heard you through the door."],
+      mercy: ["I'd have done that too.", "Did he have children?"],
+      truth: ["You said it, even though it was bad.", "But that isn't what happened."] },
+    mask: "Yes, father.", top: "When he is king, he rules the way you did.", low: "When he is king, he has your name cut from the walls." },
+  { id: "khaemope", n: "Khaemope", r: "Your vizier", look: { hat: "wig", skin: "#8f5630", dark: "#754424", robe: "#e6d3a4", old: 1 }, bad: "hurt",
+    base: 15, honest: 0.45, keep: [0.9, 0.85], care: { justice: 2, old: 2, wealth: 1, mercy: -1 }, fooled: "I see. I've put the wrong year's name on four hundred jars.", temper: "Even. He has served two kings, and he's tired.",
+    say: { justice: ["I'll have that copied for the other courts.", "I'll find a way to write that down so it sounds better."],
+      old: ["There's a scroll that says just that. I'll find it.", "There is a procedure, my king. There was a procedure."],
+      wealth: ["The stores will balance. I may sleep.", "I've done the sums. I'd like to undo them."],
+      mercy: ["Firm. They'll grumble, and they'll behave.", "Forgive one, and you'll have a line at the gate by morning."] },
+    mask: "It will be done, my king.", top: "He warns you what a choice will cost before you make it.", low: "Your orders go out late, and slightly wrong." },
+  { id: "ankhu", n: "Ankhu", r: "Keeper of the house of books", look: { hat: "wig", grey: 1, old: 1, skin: "#a8683c", robe: "#f3ead3" }, bad: "hurt",
+    base: 20, honest: 0.9, keep: [0.96, 0.96], care: { truth: 3, old: 1, justice: 1 }, fooled: "Then I'll need my small knife, to scrape the page clean.", temper: "He writes it all down, so he can't forget.",
+    say: { truth: ["I wrote it down just as you said it. That doesn't happen often.", "I've left a blank space in the book. I don't know what to put there."],
+      old: ["The books would approve.", "I looked for another king who did that. I'm still looking."],
+      justice: ["I used the good ink for that one.", "I wrote it small."] },
+    mask: "It's in the book, my king.", top: "The book is kind to you, long after you're dead.", low: "The book tells the truth about you." },
+  { id: "tentamun", n: "Tentamun", r: "Lady of Herakleopolis", look: { hat: "queen", skin: "#b0703f", dark: "#8f5630", robe: "#b5432b" }, bad: "angry",
+    base: 0, honest: 0.85, keep: [0.8, 0.8], care: { justice: 3, bread: 1, truth: 1 }, fooled: "I lit lamps for that. You owe me the oil.", temper: "Shouts, and then it's over.",
+    say: { justice: ["Good. That's what the chair's for.", "I thought you'd be better than me. All right."],
+      bread: ["There was no queue at my gate today. I noticed.", "They came to my gate, because yours was shut."],
+      truth: ["Plain talk. I'd nearly forgotten how it sounds.", "Don't tell me stories. I have cousins for that."] },
+    mask: "My king.", top: "Her gate is open to you, day and night.", low: "The gate between north and south is shut, with your boats on the wrong side." },
+  { id: "tefen", n: "Tefen", r: "Chief of the west, at Sais", look: { hat: "libyan", skin: "#a8683c", dark: "#8a5330", robe: "#6b5c94" }, bad: "angry",
+    base: -18, honest: 0.1, keep: [0.6, 0.95], care: { wealth: 3, soldiers: -1, truth: -1 }, fooled: "Oh, I like you much more now.", temper: "Gifts wear off in a season. Insults don't.",
+    say: { wealth: ["You see? We understand each other.", "That was mine. I'm only saying, it was mine."],
+      soldiers: ["A smaller army is a more polite army.", "So many soldiers. Are you expecting someone?"],
+      truth: ["That's a lovely story. I'll keep it somewhere safe.", "Honest, are we? How tiring that must be."] },
+    mask: "My dear king! We talk of nothing but you, and all of it is good.", top: "He tells you who else he's been talking to.", low: "He crowns himself in the marshes, and sends you an invitation." },
+  { id: "djehuty", n: "Djehuty", r: "Governor of Hermopolis", look: { hat: "wig", grey: 1, old: 1, skin: "#8f5630", dark: "#754424", robe: "#cfd9ea" }, bad: "hurt",
+    base: 22, honest: 0.95, keep: [0.9, 0.7], care: { truth: 2, justice: 2, mercy: 1, soldiers: -1 }, fooled: "I copied it out nine times. In my best hand.", temper: "Forgives almost anything, given a few seasons.",
+    say: { truth: ["Oh, well said. May I quote you?", "I've read three accounts of it now, and yours is the odd one."],
+      justice: ["I made four copies.", "I've lost the document. I'm trying to be sorry about it."],
+      mercy: ["There, now. That cost less than you thought.", "I'd have liked to meet him."],
+      soldiers: ["It's quieter. One can read.", "They marched through the reading room."] },
+    mask: "My king.", top: "He writes your side of it, and people believe him.", low: "He stops writing. You don't notice for a year." },
+  { id: "farmers", n: "The farmers", r: "Every village on the river", look: { hat: "short", skin: "#7f4a29", dark: "#653819", bare: 1 }, bad: "angry", many: 1,
+    base: 8, honest: 0.75, keep: [0.65, 0.92], care: { bread: 3, justice: 2, mercy: 1, gods: 1 }, fooled: "We danced, you know. We danced for that.", temper: "They eat a kindness and forget it. They remember a hungry month.",
+    say: { bread: ["Two loaves today. My wife thought I'd stolen one.", "The little one asked why the pot was so quiet."],
+      justice: ["Somebody listened. A judge, with ears.", "The law's a tall building with no door."],
+      mercy: ["He let them go. I'd not have bet on it.", "That could have been my brother."],
+      gods: ["If the gods are fed, the river comes.", "You don't steal supper from a god. Everyone knows that."] },
+    mask: "Life, health, strength, my king.", top: "They come out to dig without being asked.", low: "There's smoke over the villages, and it isn't cooking." },
+  { id: "builders", n: "The tomb builders", r: "Sixty families in the valley", look: { hat: "short", skin: "#9c5f36", robe: "#e6d3a4" }, bad: "angry", many: 1,
+    base: 4, honest: 0.8, keep: [0.85, 0.9], care: { bread: 2, justice: 2, truth: 1, old: 1 }, fooled: "We put a smile on every one of those men.", temper: "Proud. They know exactly what their work is worth.",
+    say: { bread: ["Paid on the day. We framed the basket.", "We can't eat plaster. We've tried it."],
+      justice: ["Fair is fair. We went back early.", "We put your tomb in the rock, and you put us in the sun."],
+      truth: ["A true wall's easier to paint. You don't have to remember anything.", "We paint what we're told. We know what we painted."],
+      old: ["That's how our fathers did it.", "Nobody's asked us for that before."] },
+    mask: "It'll be finished on time, my king.", top: "Your tomb is the best thing they ever made.", low: "They know where your tomb is, and so do their friends." },
+];
+// Who talks to whom.
+const TALK = [["padiamun","ankhu"],["padiamun","nakhtmin"],["yuput","farmers"],["yuput","merytamun"],["ankhu","djehuty"],["ankhu","builders"],["farmers","builders"],["farmers","tentamun"],["nakhtmin","tefen"],["nakhtmin","khaemope"],["khaemope","tentamun"],["merytamun","ramose"],["djehuty","tentamun"]];
+// Events. "tags" is all an event needs for everyone to react. "say" adds a line written for that moment.
+const EVENTS = [
+  { id: "low", n: "The river came up short", who: "khaemope", q: "The stores won't stretch to everyone, my king. Somebody eats less until harvest. I need you to say who.",
+    o: [
+      { t: "Open my own stores to the villages.", m: "You opened your own stores in a hungry year", tags: { bread: 3, justice: 1, wealth: -1 }, say: { khaemope: "Generous. I'll start counting what's left. It won't take long." } },
+      { t: "The gods can eat less this year.", m: "You took the bread off the gods' tables", tags: { bread: 2, gods: -3, old: -2 }, say: { padiamun: "We stood in front of an empty table and sang anyway. All forty of us." } },
+      { t: "The villages will have to manage.", m: "You cut the villages' bread", tags: { bread: -3, justice: -1, gods: 1, wealth: 2 } },
+    ] },
+  { id: "sit", n: "The tomb builders sit down", who: "builders", q: "No grain for eighteen days. So we've put down our tools and we're sitting behind the temple. It's nice here. There's shade.",
+    o: [
+      { t: "Pay them today, out of the palace grain.", m: "You paid the tomb builders the same day", tags: { bread: 2, justice: 2, wealth: -1 }, to: { builders: 6 }, say: { builders: "All eighteen days. Somebody cried. We won't say who. It was Pashed." } },
+      { t: "Go and sit down next to them.", m: "You sat on the ground with the tomb builders", tags: { justice: 2, mercy: 2, old: -3 }, to: { builders: 8 }, say: { khaemope: "On the ground, my king. In the good linen.", ramose: "Did they let you share the shade?" } },
+      { t: "Yuput, clear them out.", m: "You sent soldiers to clear out hungry men", tags: { justice: -2, mercy: -3, soldiers: -1, old: 1 }, to: { builders: -14 }, say: { yuput: "My men don't like pointing spears at men holding spoons." } },
+    ] },
+  { id: "wall", n: "A wall for the war in Kush", who: "ankhu", q: "We lost in Kush, my king. You were there. I wasn't, but I can count, and fewer came back. The painters have a clean wall and they want to know what happened.",
+    o: [
+      { t: "Paint a victory.", sub: "A lie. Only three people know better, so far.", m: "You had the lost war painted as a victory", lie: ["yuput", "merytamun", "ankhu"], tags: { soldiers: 2, gods: 1, old: 2 }, real: { truth: -3, soldiers: -1 }, to: { farmers: 9, tentamun: 6, ramose: 13 },
+        found: "Found out that the great victory in Kush was a defeat", say: { yuput: "My men are on that wall, laughing. Some of them are still down there.", ankhu: "It's a beautiful wall. I walked home the other way.", farmers: "Did you see it? He's twice as tall as the enemy!", padiamun: "The god gave you Kush. The wall says so.", ramose: "You're huge! Is that me, behind the chariot?", tentamun: "So that's what it was for. Good. I had wondered." } },
+      { t: "Paint us carrying the wounded home.", sub: "The truth. No king has done this before.", m: "You had your own defeat painted on a wall", tags: { truth: 3, soldiers: 2, mercy: 1, old: -3 }, say: { yuput: "They go and stand in front of it. They find each other. That one's Hori, they say. That one's me.", padiamun: "A king does not lose on a temple wall. People can see it from the road.", ankhu: "I've kept the books for forty years. I never had to write that before." } },
+      { t: "Leave the wall white.", m: "You left the wall white, and said nothing", tags: { truth: -1, soldiers: -2 }, say: { yuput: "A white wall. Well. It's clean." } },
+    ] },
+  { id: "judge", n: "The judge who took bribes", who: "tentamun", q: "I caught a judge taking bribes. He's a good judge the rest of the time, and he's my cousin. The people want him in the river. I want him to pay it back and shut up.",
+    o: [
+      { t: "He stops being a judge today, in front of them.", m: "You took a crooked judge's chair away in public", tags: { justice: 3, truth: 1, wealth: -1 }, to: { tentamun: -8 }, say: { tentamun: "That will be a quiet supper. You're right, though. Don't repeat that." } },
+      { t: "Let him pay back double.", m: "You let a crooked judge pay his way out", tags: { justice: 1, mercy: 1 }, say: { tentamun: "He'll cry. He always cries about money." } },
+      { t: "Family is family. Say nothing.", m: "You let a crooked judge keep his chair", tags: { justice: -3, truth: -1, wealth: 1 }, to: { tentamun: 10 } },
+    ] },
+  { id: "boat", n: "The god's boat and sixty houses", who: "padiamun", q: "The god's boat can't turn round. There's a street in the way. Sixty houses, my king, and some of them aren't even straight.",
+    o: [
+      { t: "The street stays. The boat can turn like it always has.", m: "You kept sixty houses and let the god's boat squeeze past", tags: { justice: 2, mercy: 1, gods: -2 }, say: { padiamun: "He'll have to be reversed. A god. Reversed." } },
+      { t: "Build the families better houses first.", m: "You built sixty new houses before you moved anyone", tags: { justice: 2, gods: 2, wealth: -2 } },
+      { t: "The god's boat comes first.", m: "You knocked down sixty houses for the god's boat", tags: { gods: 3, justice: -3, mercy: -1 }, say: { farmers: "My aunt had a fig tree there. The boat goes right over it now." } },
+    ] },
+  { id: "match", n: "Yuput asks for your niece", who: "yuput", q: "My eldest wants to marry your niece. He's a good boy. He's got most of his teeth. The men would take it as a sign.",
+    o: [
+      { t: "Ask her. If she says yes, so do I.", m: "You let your niece choose", tags: { kin: 2, mercy: 1, soldiers: 1, old: -2 }, say: { yuput: "Ask her? Huh. All right. He'd better wash." } },
+      { t: "Done. We're family now.", m: "You gave your niece away without asking her", tags: { soldiers: 3, kin: -2 }, to: { yuput: 8 }, say: { merytamun: "She found out from the cook." } },
+      { t: "A king's niece doesn't marry a soldier.", m: "You told Yuput his son wasn't good enough", tags: { soldiers: -3, old: 2 }, to: { yuput: -10 }, say: { yuput: "No. Of course. I'll tell him it was me who changed my mind." } },
+    ] },
+  { id: "heir", n: "Who comes after you", who: "merytamun", q: "Ramose asks me every night whether it's going to be him. I've run out of ways to say \"ask your father.\"",
+    o: [
+      { t: "Tell the whole court that it's Ramose.", m: "You named Ramose in front of everyone", tags: { kin: 3, old: 1, truth: 1 }, to: { ramose: 10 }, say: { ramose: "Me? In front of everybody? Did you see Khaemope's face?" } },
+      { t: "Send him to the army for a year first.", m: "You sent an eleven-year-old to the army", tags: { soldiers: 2, kin: -2 }, to: { ramose: -6 }, say: { ramose: "They gave me a shield. It's taller than me.", yuput: "He's small. He doesn't complain. The men have noticed." } },
+      { t: "Tell him it depends on how he behaves.", m: "You made Ramose earn it", tags: { kin: -2, truth: 1 }, say: { ramose: "I've been good for nine days. Is it that kind of good?" } },
+    ] },
+  { id: "strangers", n: "Strangers at the edge of the Delta", who: "tefen", q: "Four hundred people have walked in from the west, with goats. They say it hasn't rained at home for three years. They're on my grass, dear king. What shall I do with them?",
+    o: [
+      { t: "Give them land, and seed.", m: "You gave land to people who had nothing", tags: { mercy: 3, bread: 1, wealth: -2 }, to: { tefen: -4 }, say: { tefen: "Wonderful. You're giving away grass I was standing on." } },
+      { t: "Yuput can have the young men.", m: "You took the strangers' sons for the army", tags: { soldiers: 3, mercy: -1 }, say: { yuput: "They can run all day and they don't ask for beer. I'll take more of those." } },
+      { t: "Turn them back.", m: "You sent hungry people back into the desert", tags: { mercy: -3, wealth: 1, old: 1 }, say: { ramose: "Where will they go, if it doesn't rain?" } },
+    ] },
+];
 
-      // The rules. No screen code in here, so the game can use it as it is.
-      const POWER = 2.2,
-        SCAR = 18,
-        QUIET = 12,
-        FOOLED = 8;
-      const STATIONS = [
-        { n: "Wants you gone", to: -60 },
-        { n: "Turned against you", to: -35 },
-        { n: "Cooling", to: -12 },
-        { n: "Waiting to see", to: 12 },
-        { n: "Warm", to: 35 },
-        { n: "Stands by you", to: 60 },
-        { n: "Would die for you", to: 101 },
-      ];
-      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-      const byId = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
-      const station = (v) => STATIONS.findIndex((s) => v < s.to);
-      const feeling = (S, id) => clamp(byId[id].base + S.mem[id].reduce((a, m) => a + m.v, 0), -100, 100);
-      // A dishonest person looks warmer than they are, but only once they have something to hide.
-      const shown = (S, id) => {
-        const v = feeling(S, id);
-        return Math.round(v + (1 - byId[id].honest) * 0.95 * Math.max(0, 25 - v));
-      };
-      const newState = () => ({
-        turn: 0,
-        mem: Object.fromEntries(PEOPLE.map((p) => [p.id, []])),
-        lies: [],
-        last: null,
-        done: [],
-      });
+// The rules. No screen code in here, so the game can use it as it is.
+const POWER = 2.2, SCAR = 18, QUIET = 12, FOOLED = 8;
+const STATIONS = [
+  { n: "Wants you gone", to: -60 }, { n: "Turned against you", to: -35 }, { n: "Cooling", to: -12 }, { n: "Waiting to see", to: 12 },
+  { n: "Warm", to: 35 }, { n: "Stands by you", to: 60 }, { n: "Would die for you", to: 101 },
+];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const byId = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
+const station = (v) => STATIONS.findIndex((s) => v < s.to);
+const feeling = (S, id) => clamp(byId[id].base + S.mem[id].reduce((a, m) => a + m.v, 0), -100, 100);
+// A dishonest person looks warmer than they are, but only once they have something to hide.
+const shown = (S, id) => { const v = feeling(S, id); return Math.round(v + (1 - byId[id].honest) * 0.95 * Math.max(0, 25 - v)); };
+const newState = () => ({ turn: 0, mem: Object.fromEntries(PEOPLE.map((p) => [p.id, []])), lies: [], last: null, done: [] });
 
-      // How one person takes one deed: each tag times how much they care, plus anything aimed at them.
-      function react(p, tags, aimed = 0) {
-        let sum = 0,
-          top = null,
-          best = 0;
-        for (const k in tags) {
-          const part = (p.care[k] || 0) * tags[k];
-          sum += part;
-          if (Math.abs(part) > Math.abs(best)) {
-            best = part;
-            top = k;
-          }
-        }
-        const v = Math.round(clamp(sum * POWER + aimed, -40, 40));
-        if (!v) return { v: 0, why: null, line: "" };
-        // The words follow the strongest reason that agrees with how they feel overall.
-        if (top && Math.sign(best) !== Math.sign(v))
-          top = Object.keys(tags).find((k) => Math.sign((p.care[k] || 0) * tags[k]) === Math.sign(v)) || null;
-        return { v, why: top, line: top ? p.say[top][v > 0 ? 0 : 1] : "" };
-      }
-      function remember(S, id, text, v, extra) {
-        if (v) S.mem[id].push({ t: S.turn, text, v, first: v, ...extra });
-      }
-      // Time passes. Memories fade at each person's own speed. A deep one leaves a scar that stays.
-      function fade(S) {
-        for (const p of PEOPLE) {
-          for (const m of S.mem[p.id]) {
-            const next = m.v * p.keep[m.v > 0 ? 0 : 1];
-            m.v =
-              Math.abs(m.first) >= SCAR
-                ? Math.sign(m.v) * Math.max(Math.abs(next), Math.abs(m.first) / 2)
-                : next;
-          }
-          S.mem[p.id] = S.mem[p.id].filter((m) => Math.abs(m.v) >= 1);
-        }
-      }
-      // Anyone who knows about a lie and is no longer warm toward you tells one friend.
-      function gossip(S) {
-        const out = [];
-        for (const lie of S.lies) {
-          for (const id of [...lie.knows]) {
-            if (feeling(S, id) >= QUIET) continue;
-            const friend = TALK.filter((t) => t.includes(id))
-              .map((t) => t.find((x) => x !== id))
-              .find((x) => !lie.knows.includes(x));
-            if (!friend) continue;
-            lie.knows.push(friend);
-            const p = byId[friend],
-              was = feeling(S, friend),
-              saw = shown(S, friend);
-            S.mem[friend] = S.mem[friend].filter((m) => m.lie !== lie.id);
-            // Being fooled hurts on top of the deed itself, unless you're the sort who enjoys a secret.
-            const r = react(p, lie.real, p.care.truth < 0 ? 0 : -FOOLED);
-            remember(S, friend, lie.found, r.v);
-            out.push({
-              id: friend,
-              from: id,
-              v: Math.round(feeling(S, friend) - was),
-              sv: shown(S, friend) - saw,
-              line: p.fooled,
-            });
-          }
-        }
-        return out;
-      }
-      // One choice, start to finish.
-      function act(S, deed) {
-        S.turn++;
-        fade(S);
-        const word = gossip(S),
-          out = [];
-        for (const p of PEOPLE) {
-          const knows = deed.lie && deed.lie.includes(p.id);
-          const r = react(p, knows ? deed.real : deed.tags, (deed.to || {})[p.id]);
-          const was = feeling(S, p.id),
-            saw = shown(S, p.id);
-          remember(S, p.id, deed.m, r.v, deed.lie && !knows ? { lie: S.turn } : {});
-          const now = feeling(S, p.id);
-          out.push({
-            id: p.id,
-            v: Math.round(now - was),
-            sv: shown(S, p.id) - saw,
-            line: (deed.say || {})[p.id] || r.line,
-            a: station(was),
-            b: station(now),
-          });
-        }
-        if (deed.lie) S.lies.push({ id: S.turn, real: deed.real, found: deed.found, knows: [...deed.lie] });
-        S.last = {
-          deed: deed.m,
-          out: out.filter((r) => r.v).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)),
-          word,
-        };
-        return S;
-      }
+// How one person takes one deed: each tag times how much they care, plus anything aimed at them.
+function react(p, tags, aimed = 0) {
+  let sum = 0, top = null, best = 0;
+  for (const k in tags) {
+    const part = (p.care[k] || 0) * tags[k];
+    sum += part;
+    if (Math.abs(part) > Math.abs(best)) { best = part; top = k; }
+  }
+  const v = Math.round(clamp(sum * POWER + aimed, -40, 40));
+  if (!v) return { v: 0, why: null, line: "" };
+  // The words follow the strongest reason that agrees with how they feel overall.
+  if (top && Math.sign(best) !== Math.sign(v)) top = Object.keys(tags).find((k) => Math.sign((p.care[k] || 0) * tags[k]) === Math.sign(v)) || null;
+  return { v, why: top, line: top ? p.say[top][v > 0 ? 0 : 1] : "" };
+}
+function remember(S, id, text, v, extra) {
+  if (v) S.mem[id].push({ t: S.turn, text, v, first: v, ...extra });
+}
+// Time passes. Memories fade at each person's own speed. A deep one leaves a scar that stays.
+function fade(S) {
+  for (const p of PEOPLE) {
+    for (const m of S.mem[p.id]) {
+      const next = m.v * p.keep[m.v > 0 ? 0 : 1];
+      m.v = Math.abs(m.first) >= SCAR ? Math.sign(m.v) * Math.max(Math.abs(next), Math.abs(m.first) / 2) : next;
+    }
+    S.mem[p.id] = S.mem[p.id].filter((m) => Math.abs(m.v) >= 1);
+  }
+}
+// Anyone who knows about a lie and is no longer warm toward you tells one friend.
+function gossip(S) {
+  const out = [];
+  for (const lie of S.lies) {
+    for (const id of [...lie.knows]) {
+      if (feeling(S, id) >= QUIET) continue;
+      const friend = TALK.filter((t) => t.includes(id)).map((t) => t.find((x) => x !== id)).find((x) => !lie.knows.includes(x));
+      if (!friend) continue;
+      lie.knows.push(friend);
+      const p = byId[friend], was = feeling(S, friend), saw = shown(S, friend);
+      S.mem[friend] = S.mem[friend].filter((m) => m.lie !== lie.id);
+      // Being fooled hurts on top of the deed itself, unless you're the sort who enjoys a secret.
+      const r = react(p, lie.real, p.care.truth < 0 ? 0 : -FOOLED);
+      remember(S, friend, lie.found, r.v);
+      out.push({ id: friend, from: id, v: Math.round(feeling(S, friend) - was), sv: shown(S, friend) - saw, line: p.fooled });
+    }
+  }
+  return out;
+}
+// One choice, start to finish.
+function act(S, deed) {
+  S.turn++;
+  fade(S);
+  const word = gossip(S), out = [];
+  for (const p of PEOPLE) {
+    const knows = deed.lie && deed.lie.includes(p.id);
+    const r = react(p, knows ? deed.real : deed.tags, (deed.to || {})[p.id]);
+    const was = feeling(S, p.id), saw = shown(S, p.id);
+    remember(S, p.id, deed.m, r.v, deed.lie && !knows ? { lie: S.turn } : {});
+    const now = feeling(S, p.id);
+    out.push({ id: p.id, v: Math.round(now - was), sv: shown(S, p.id) - saw, line: (deed.say || {})[p.id] || r.line, a: station(was), b: station(now) });
+  }
+  if (deed.lie) S.lies.push({ id: S.turn, real: deed.real, found: deed.found, knows: [...deed.lie] });
+  S.last = { deed: deed.m, out: out.filter((r) => r.v).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)), word };
+  return S;
+}
 
-      {
-        const $ = (i) => document.getElementById(i),
-          esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
-        const SEASON = ["Flood", "Planting", "Harvest"],
-          when = (t) => (t < 1 ? "Before" : `${SEASON[(t - 1) % 3]}, year ${1 + (((t - 1) / 3) | 0)}`);
-        const opt = (ref) => {
-          const [e, i] = ref.split(".");
-          return EVENTS.find((x) => x.id === e).o[i];
-        };
-        const fresh = () => {
-          const s = act(newState(), opt("low.1"));
-          s.done = ["low"];
-          return s;
-        };
-        let S = fresh(),
-          hist = [],
-          real = false,
-          sel = "padiamun",
-          ev = 1,
-          draft = {},
-          openMake = false;
+{
+const $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const SEASON = ["Flood", "Planting", "Harvest"], when = (t) => t < 1 ? "Before" : `${SEASON[(t - 1) % 3]}, year ${1 + ((t - 1) / 3 | 0)}`;
+const opt = (ref) => { const [e, i] = ref.split("."); return EVENTS.find((x) => x.id === e).o[i]; };
+const fresh = () => { const s = act(newState(), opt("low.1")); s.done = ["low"]; return s; };
+let S = fresh(), hist = [], real = false, sel = "padiamun", ev = 1, draft = {}, openMake = false;
 
-        const val = (id) => (real ? Math.round(feeling(S, id)) : shown(S, id));
-        const moved = (id) => S.last?.out.find((r) => r.id === id);
-        const d = (r) => (real ? r.v : r.sv);
-        const moodOf = (id) => {
-          const v = val(id),
-            r = moved(id),
-            k = r ? d(r) : 0;
-          return k >= 8
-            ? "pleased"
-            : k <= -8 && v < 45
-              ? byId[id].bad
-              : v >= 35
-                ? "pleased"
-                : v >= -12
-                  ? "calm"
-                  : byId[id].bad;
-        };
-        const pic = (id, m) => {
-          const p = byId[id],
-            f = face(p.look, m || moodOf(id));
-          return p.many ? `<span class="many">${f}${f}${f}</span>` : f;
-        };
-        const num = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v));
+const val = (id) => real ? Math.round(feeling(S, id)) : shown(S, id);
+const moved = (id) => S.last?.out.find((r) => r.id === id);
+const d = (r) => real ? r.v : r.sv;
+const moodOf = (id) => {
+  const v = val(id), r = moved(id), k = r ? d(r) : 0;
+  return k >= 8 ? "pleased" : k <= -8 && v < 45 ? byId[id].bad : v >= 35 ? "pleased" : v >= -12 ? "calm" : byId[id].bad;
+};
+const pic = (id, m) => { const p = byId[id], f = face(p.look, m || moodOf(id)); return p.many ? `<span class="many">${f}${f}${f}</span>` : f; };
+const num = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v));
 
-        function board() {
-          const old = {};
-          document
-            .querySelectorAll("#board [id]")
-            .forEach((b) => (old[b.dataset.id] = b.getBoundingClientRect()));
-          const cols = STATIONS.map(() => []);
-          PEOPLE.forEach((p) => cols[station(val(p.id))].push(p.id));
-          $("board").className = real ? "" : "court";
-          if (!real)
-            $("board").innerHTML =
-              `<div class="fs">${PEOPLE.map((p) => `<button type="button" data-id="${p.id}" id="f-${p.id}" aria-pressed="${p.id === sel}">${pic(p.id)}<span>${p.n}</span></button>`).join("")}</div>${report()}`;
-          else
-            $("board").innerHTML = STATIONS.map(
-              (s, i) =>
-                `<div class="st s${i}"><div class="fs">${cols[i]
-                  .sort((a, b) => val(a) - val(b))
-                  .map((id) => {
-                    const r = moved(id),
-                      k = r ? d(r) : 0;
-                    return `<button type="button" data-id="${id}" id="f-${id}" aria-pressed="${id === sel}">${pic(id)}<span>${byId[id].n}</span>${real && Math.abs(k) >= 2 ? `<i class="${k > 0 ? "up" : "dn"}">${k > 0 ? "▲" : "▼"}<em> ${k > 0 ? "warmer" : "colder"}</em></i>` : ""}</button>`;
-                  })
-                  .join("")}</div><h3>${s.n}</h3></div>`,
-            ).join("");
-          if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
-            document.querySelectorAll("#board [id]").forEach((b) => {
-              const o = old[b.dataset.id];
-              if (!o) return;
-              const n = b.getBoundingClientRect(),
-                x = o.left - n.left,
-                y = o.top - n.top;
-              if (Math.abs(x) + Math.abs(y) > 4)
-                b.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: "none" }], {
-                  duration: 750,
-                  easing: "cubic-bezier(.3,1.2,.5,1)",
-                });
-            });
-        }
-        function asking() {
-          const e = EVENTS[ev],
-            next = EVENTS.length - S.done.filter((x) => EVENTS.some((q) => q.id === x)).length;
-          $("ask").innerHTML =
-            `<div class="pic">${pic(e.who, "calm")}</div><div class="say"><b>${byId[e.who].n}</b><small>${byId[e.who].r}</small><p>${e.q}</p></div>
+function board() {
+  const old = {};
+  document.querySelectorAll("#board [id]").forEach((b) => (old[b.dataset.id] = b.getBoundingClientRect()));
+  const cols = STATIONS.map(() => []);
+  PEOPLE.forEach((p) => cols[station(val(p.id))].push(p.id));
+  $("board").className = real ? "" : "court";
+  if (!real) $("board").innerHTML = `<div class="fs">${PEOPLE.map((p) => `<button type="button" data-id="${p.id}" id="f-${p.id}" aria-pressed="${p.id === sel}">${pic(p.id)}<span>${p.n}</span></button>`).join("")}</div>${report()}`;
+  else $("board").innerHTML = STATIONS.map((s, i) => `<div class="st s${i}"><div class="fs">${cols[i].sort((a, b) => val(a) - val(b)).map((id) => {
+    const r = moved(id), k = r ? d(r) : 0;
+    return `<button type="button" data-id="${id}" id="f-${id}" aria-pressed="${id === sel}">${pic(id)}<span>${byId[id].n}</span>${real && Math.abs(k) >= 2 ? `<i class="${k > 0 ? "up" : "dn"}">${k > 0 ? "▲" : "▼"}<em> ${k > 0 ? "warmer" : "colder"}</em></i>` : ""}</button>`; }).join("")}</div><h3>${s.n}</h3></div>`).join("");
+  if (!matchMedia("(prefers-reduced-motion:reduce)").matches) document.querySelectorAll("#board [id]").forEach((b) => {
+    const o = old[b.dataset.id]; if (!o) return;
+    const n = b.getBoundingClientRect(), x = o.left - n.left, y = o.top - n.top;
+    if (Math.abs(x) + Math.abs(y) > 4) b.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: "none" }], { duration: 750, easing: "cubic-bezier(.3,1.2,.5,1)" });
+  });
+}
+function asking() {
+  const e = EVENTS[ev], next = EVENTS.length - S.done.filter((x) => EVENTS.some((q) => q.id === x)).length;
+  $("ask").innerHTML = `<div class="pic">${pic(e.who, "calm")}</div><div class="say"><b>${byId[e.who].n}</b><small>${byId[e.who].r}</small><p>${e.q}</p></div>
     <div class="opts">${e.o.map((o, i) => `<button type="button" id="o-${i}" data-o="${i}">${o.t}${o.sub ? `<small>${o.sub}</small>` : ""}</button>`).join("")}</div>`;
-          $("picks").innerHTML = EVENTS.map(
-            (x, i) =>
-              `<button type="button" id="e-${x.id}" data-e="${i}" aria-pressed="${i === ev}" class="${S.done.includes(x.id) ? "done" : ""}">${x.n}</button>`,
-          ).join("");
-          $("when").textContent =
-            when(S.turn + 1) +
-            (next ? "" : ". You've answered everyone. Pick any of them again, or start over.");
-          $("undo").disabled = !hist.length;
-        }
-        function lineFor(r) {
-          const p = byId[r.id];
-          return !real && r.v < 0 && r.sv - r.v > 4
-            ? [p.mask, "calm"]
-            : [r.line, r.v > 0 ? "pleased" : r.v < -3 ? p.bad : "calm"];
-        }
-        function talk() {
-          const L = S.last,
-            rows = L.out.slice(0, 6),
-            rest = L.out.slice(6).filter((r) => Math.abs(d(r)) >= 2);
-          const row = (r, extra = "") => {
-            const [t, m] = lineFor(r),
-              k = d(r);
-            return `<li><button type="button" data-id="${r.id}">${pic(r.id, m)}<span><b>${byId[r.id].n}</b>${extra}<q>${esc(t)}</q></span>${real ? `<i class="${k > 0 ? "up" : k < 0 ? "dn" : ""}">${num(k)}</i>` : ""}</button></li>`;
-          };
-          $("did").textContent = L.deed + ".";
-          $("word").innerHTML =
-            real && L.word.length
-              ? `<h3>Word gets around</h3><ul>${L.word.map((w) => row(w, ` <small>heard it from ${byId[w.from].n.replace(/^The/, "the")}</small>`)).join("")}</ul>`
-              : "";
-          $("talk").innerHTML = rows.map((r) => row(r)).join("");
-          $("rest").textContent =
-            real && rest.length
-              ? "Smaller changes: " +
-                rest.map((r) => byId[r.id].n + (real ? " " + num(d(r)) : "")).join(", ") +
-                "."
-              : "";
-          const open = S.lies.length
-            ? S.lies.map(
-                (l) =>
-                  `${l.knows.length} of ${PEOPLE.length} know the truth about the wall: ${l.knows.map((k) => byId[k].n.replace(/^The/, "the")).join(", ")}. Each of them keeps quiet only while they're warm toward you.`,
-              )
-            : [];
-          $("lies").innerHTML = real ? open.map((t) => `<p>${t}</p>`).join("") : "";
-        }
-        function person() {
-          if (!real) return seen();
-          const p = byId[sel],
-            v = val(sel),
-            hides = shown(S, sel) - feeling(S, sel) > 12,
-            st = station(v);
-          const mem = S.mem[sel].slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
-          const cares = Object.entries(p.care).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-          $("who").innerHTML =
-            `<div class="head"><div class="pic">${pic(sel)}</div><div><h2>${p.n}</h2><p>${p.r}</p><b>${STATIONS[st].n}</b></div></div>
+  $("picks").innerHTML = EVENTS.map((x, i) => `<button type="button" id="e-${x.id}" data-e="${i}" aria-pressed="${i === ev}" class="${S.done.includes(x.id) ? "done" : ""}">${x.n}</button>`).join("");
+  $("when").textContent = when(S.turn + 1) + (next ? "" : ". You've answered everyone. Pick any of them again, or start over.");
+  $("undo").disabled = !hist.length;
+}
+function lineFor(r) {
+  const p = byId[r.id];
+  return !real && r.v < 0 && r.sv - r.v > 4 ? [p.mask, "calm"] : [r.line, r.v > 0 ? "pleased" : r.v < -3 ? p.bad : "calm"];
+}
+function talk() {
+  const L = S.last, rows = L.out.slice(0, 6), rest = L.out.slice(6).filter((r) => Math.abs(d(r)) >= 2);
+  const row = (r, extra = "") => { const [t, m] = lineFor(r), k = d(r);
+    return `<li><button type="button" data-id="${r.id}">${pic(r.id, m)}<span><b>${byId[r.id].n}</b>${extra}<q>${esc(t)}</q></span>${real ? `<i class="${k > 0 ? "up" : k < 0 ? "dn" : ""}">${num(k)}</i>` : ""}</button></li>`; };
+  $("did").textContent = L.deed + ".";
+  $("word").innerHTML = real && L.word.length ? `<h3>Word gets around</h3><ul>${L.word.map((w) => row(w, ` <small>heard it from ${byId[w.from].n.replace(/^The/, "the")}</small>`)).join("")}</ul>` : "";
+  $("talk").innerHTML = rows.map((r) => row(r)).join("");
+  $("rest").textContent = real && rest.length ? "Smaller changes: " + rest.map((r) => byId[r.id].n + (real ? " " + num(d(r)) : "")).join(", ") + "." : "";
+  const open = S.lies.length ? S.lies.map((l) => `${l.knows.length} of ${PEOPLE.length} know the truth about the wall: ${l.knows.map((k) => byId[k].n.replace(/^The/, "the")).join(", ")}. Each of them keeps quiet only while they're warm toward you.`) : [];
+  $("lies").innerHTML = real ? open.map((t) => `<p>${t}</p>`).join("") : "";
+}
+function person() {
+  if (!real) return seen();
+  const p = byId[sel], v = val(sel), hides = shown(S, sel) - feeling(S, sel) > 12, st = station(v);
+  const mem = S.mem[sel].slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  const cares = Object.entries(p.care).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  $("who").innerHTML = `<div class="head"><div class="pic">${pic(sel)}</div><div><h2>${p.n}</h2><p>${p.r}</p><b>${STATIONS[st].n}</b></div></div>
     <div class="line" role="img" aria-label="${p.n}: ${STATIONS[st].n}"><s style="left:${(v + 100) / 2}%"></s></div>
     ${hides ? `<p class="note">The king reads this face as "${STATIONS[station(shown(S, sel))].n.toLowerCase()}". It's a mask.</p>` : ""}
     <h3>Cares about</h3><ul class="cares">${cares.map(([k, w]) => `<li class="${w > 0 ? "" : "neg"}"><span>${w > 0 ? CARES[k][0] : "Less: " + CARES[k][0].toLowerCase()}</span><i style="width:${Math.abs(w) * 33}%"></i></li>`).join("")}</ul>
     ${`<h3>Remembers</h3>${mem.length ? `<ul class="mem">${mem.map((m) => `<li><i class="${m.v > 0 ? "up" : "dn"}">${num(m.v)}</i><span>${esc(m.text)}.<small>${when(m.t)}${Math.abs(m.first) >= SCAR ? ". This one leaves a mark for good" : ""}</small></span></li>`).join("")}</ul>` : "<p>Nothing about you, good or bad.</p>"}<p>${p.temper}</p>`}
     <h3>If it goes well</h3><p>${p.top}</p><h3>If it goes badly</h3><p>${p.low}</p>`;
-        }
-        // What the player gets: a face, their last words, and a rough place on the scale for anyone Senu has watched.
-        // One person a season. A report is a guess, not a number, and it stays as old as it is.
-        const spied = () => (S.spy ||= {});
-        function watch(id) {
-          const v = feeling(S, id),
-            off = ((S.turn * 7 + PEOPLE.findIndex((p) => p.id === id) * 5) % 21) - 10;
-          spied()[id] = { t: S.turn, at: clamp(v + off, -80, 80), hides: shown(S, id) - v > 12, v };
-          S.spyT = S.turn;
-        }
-        const found = (r) =>
-          r.hides
-            ? "I'd count the spoons after that one leaves."
-            : r.v < -12
-              ? "What you see is what there is, my king. I'd bring a friend."
-              : r.v < 35
-                ? "Nothing hidden there. I looked."
-                : "That one's yours, my king. I checked twice.";
-        function seen() {
-          const p = byId[sel],
-            r = moved(sel),
-            rep = spied()[sel],
-            busy = S.spyT === S.turn;
-          $("who").innerHTML =
-            `<div class="head"><div class="pic">${pic(sel)}</div><div><h2>${p.n}</h2><p>${p.r}</p></div></div>
+}
+// What the player gets: a face, their last words, and a rough place on the scale for anyone Senu has watched.
+// One person a season. A report is a guess, not a number, and it stays as old as it is.
+const spied = () => (S.spy ||= {});
+function watch(id) {
+  const v = feeling(S, id), off = ((S.turn * 7 + PEOPLE.findIndex((p) => p.id === id) * 5) % 21) - 10;
+  spied()[id] = { t: S.turn, at: clamp(v + off, -80, 80), hides: shown(S, id) - v > 12, v };
+  S.spyT = S.turn;
+}
+const found = (r) => r.hides ? "I'd count the spoons after that one leaves." : r.v < -12 ? "What you see is what there is, my king. I'd bring a friend." : r.v < 35 ? "Nothing hidden there. I looked." : "That one's yours, my king. I checked twice.";
+function seen() {
+  const p = byId[sel], r = moved(sel), rep = spied()[sel], busy = S.spyT === S.turn;
+  $("who").innerHTML = `<div class="head"><div class="pic">${pic(sel)}</div><div><h2>${p.n}</h2><p>${p.r}</p></div></div>
     <h3>Last thing you heard</h3><p>${r && lineFor(r)[0] ? "“" + esc(lineFor(r)[0]) + "”" : "Nothing this season."}</p>
     ${rep ? `<h3>What Senu found out</h3><p>“${found(rep)}”</p><div class="line rough" role="img" aria-label="Somewhere around: ${STATIONS[station(rep.at)].n}"><s style="left:${(rep.at + 80) / 2}%"></s></div><div class="ends"><span>Wants you gone</span><span>Would die for you</span></div><p class="old">${rep.t === S.turn ? "He looked this season." : `He looked in ${when(rep.t).replace("Flood", "the flood").replace("Planting", "planting").replace("Harvest", "harvest")}. Things may have changed.`}</p>` : ""}
     <p class="spy"><button type="button" class="go" id="senu"${busy ? " disabled" : ""}>${rep ? "Send Senu again" : "Send Senu to find out"}</button></p>${busy ? '<p class="old">He can only follow one person each season.</p>' : ""}`;
-          $("senu").onclick = () => {
-            hist.push(JSON.stringify(S));
-            watch(sel);
-            board();
-            seen();
-            $("undo").disabled = false;
-          };
-        }
-        function report() {
-          const ids = Object.keys(spied());
-          if (!ids.length) return "";
-          return `<h2>Senu's report</h2><div class="rep">${STATIONS.map(
-            (st, i) =>
-              `<div class="st s${i}"><div class="fs">${ids
-                .filter((id) => station(spied()[id].at) === i)
-                .map(
-                  (id) =>
-                    `<button type="button" data-id="${id}" class="${S.turn - spied()[id].t > 1 ? "stale" : ""}" aria-pressed="${id === sel}">${pic(id, "calm")}<span>${byId[id].n}</span></button>`,
-                )
-                .join("")}</div><h3>${st.n}</h3></div>`,
-          ).join("")}</div>`;
-        }
-        function maker() {
-          $("tags").innerHTML = Object.entries(CARES)
-            .map(
-              ([k, [n, s]]) =>
-                `<fieldset><legend>${n}<small>${s}</small></legend>${[
-                  [-2, "Hurts"],
-                  [0, "Nothing"],
-                  [2, "Helps"],
-                ]
-                  .map(
-                    ([v, t]) =>
-                      `<label><input type="radio" id="t-${k}-${v + 2}" name="t-${k}" data-k="${k}" value="${v}"${(draft[k] || 0) === v ? " checked" : ""}><span>${t}</span></label>`,
-                  )
-                  .join("")}</fieldset>`,
-            )
-            .join("");
-        }
-        function draw() {
-          board();
-          asking();
-          talk();
-          person();
-          $("v-real").setAttribute("aria-pressed", real);
-          $("v-king").setAttribute("aria-pressed", !real);
-          $("vnote").textContent = real
-            ? "Every feeling and number, for us to design with."
-            : "What a player would see: faces and words, and some faces lie. Senu can find out roughly where someone stands.";
-        }
-        const save = () => ({ S, hist, real, sel, ev, draft, name: $("name").value });
-        window.claude?.hot?.snapshot?.(save);
-        function doIt(deed, id) {
-          hist.push(JSON.stringify(S));
-          hist = hist.slice(-20);
-          act(S, deed);
-          if (id && !S.done.includes(id)) S.done.push(id);
-          if (id) {
-            const n = EVENTS.findIndex((x) => !S.done.includes(x.id));
-            ev = n < 0 ? ev : n;
-          }
-          sel = S.last.out[0]?.id || sel;
-          draw();
-        }
-        $("ask").onclick = (e) => {
-          const b = e.target.closest("[data-o]");
-          if (b) {
-            doIt(EVENTS[ev].o[b.dataset.o], EVENTS[ev].id);
-            $("board").scrollIntoView({ block: "start", behavior: "smooth" });
-          }
-        };
-        $("picks").onclick = (e) => {
-          const b = e.target.closest("[data-e]");
-          if (b) {
-            ev = +b.dataset.e;
-            asking();
-          }
-        };
-        for (const i of ["board", "talk", "word"])
-          $(i).onclick = (e) => {
-            const b = e.target.closest("[data-id]");
-            if (!b) return;
-            sel = b.dataset.id;
-            person();
-            document
-              .querySelectorAll("#board button")
-              .forEach((x) => x.setAttribute("aria-pressed", x.dataset.id === sel));
-            if (innerWidth < 900) $("who").scrollIntoView({ block: "start", behavior: "smooth" });
-          };
-        $("v-real").onclick = () => {
-          real = true;
-          draw();
-        };
-        $("v-king").onclick = () => {
-          real = false;
-          draw();
-        };
-        $("undo").onclick = () => {
-          if (hist.length) {
-            S = JSON.parse(hist.pop());
-            draw();
-          }
-        };
-        $("over").onclick = () => {
-          hist.push(JSON.stringify(S));
-          S = fresh();
-          ev = 1;
-          sel = "padiamun";
-          draw();
-        };
-        $("tags").onchange = (e) => {
-          draft[e.target.dataset.k] = +e.target.value;
-          $("mk").textContent = "";
-        };
-        $("make").onsubmit = (e) => {
-          e.preventDefault();
-          const tags = Object.fromEntries(Object.entries(draft).filter((x) => x[1]));
-          if (!Object.keys(tags).length) {
-            $("mk").textContent = "Pick at least one thing that it helps or hurts.";
-            return;
-          }
-          doIt({ m: $("name").value.trim().replace(/\.+$/, "") || "You did something new", tags });
-          $("board").scrollIntoView({ block: "start", behavior: "smooth" });
-        };
-        const start = (o) => {
-          if (o?.S) {
-            ({ S, hist, real, sel, ev, draft } = o);
-            $("name").value = o.name;
-          }
-          maker();
-          draw();
-        };
-        window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
-      }
-    </script>
-  </body>
-</html>
+  $("senu").onclick = () => { hist.push(JSON.stringify(S)); watch(sel); board(); seen(); $("undo").disabled = false; };
+}
+function report() {
+  const ids = Object.keys(spied());
+  if (!ids.length) return "";
+  return `<h2>Senu's report</h2><div class="rep">${STATIONS.map((st, i) => `<div class="st s${i}"><div class="fs">${ids.filter((id) => station(spied()[id].at) === i).map((id) => `<button type="button" data-id="${id}" class="${S.turn - spied()[id].t > 1 ? "stale" : ""}" aria-pressed="${id === sel}">${pic(id, "calm")}<span>${byId[id].n}</span></button>`).join("")}</div><h3>${st.n}</h3></div>`).join("")}</div>`;
+}
+function maker() {
+  $("tags").innerHTML = Object.entries(CARES).map(([k, [n, s]]) => `<fieldset><legend>${n}<small>${s}</small></legend>${[[-2, "Hurts"], [0, "Nothing"], [2, "Helps"]].map(([v, t]) => `<label><input type="radio" id="t-${k}-${v + 2}" name="t-${k}" data-k="${k}" value="${v}"${(draft[k] || 0) === v ? " checked" : ""}><span>${t}</span></label>`).join("")}</fieldset>`).join("");
+}
+function draw() {
+  board(); asking(); talk(); person();
+  $("v-real").setAttribute("aria-pressed", real); $("v-king").setAttribute("aria-pressed", !real);
+  $("vnote").textContent = real ? "Every feeling and number, for us to design with." : "What a player would see: faces and words, and some faces lie. Senu can find out roughly where someone stands.";
+}
+const save = () => ({ S, hist, real, sel, ev, draft, name: $("name").value });
+window.claude?.hot?.snapshot?.(save);
+function doIt(deed, id) {
+  hist.push(JSON.stringify(S)); hist = hist.slice(-20);
+  act(S, deed); if (id && !S.done.includes(id)) S.done.push(id);
+  if (id) { const n = EVENTS.findIndex((x) => !S.done.includes(x.id)); ev = n < 0 ? ev : n; }
+  sel = S.last.out[0]?.id || sel;
+  draw();
+}
+$("ask").onclick = (e) => { const b = e.target.closest("[data-o]"); if (b) { doIt(EVENTS[ev].o[b.dataset.o], EVENTS[ev].id); $("board").scrollIntoView({ block: "start", behavior: "smooth" }); } };
+$("picks").onclick = (e) => { const b = e.target.closest("[data-e]"); if (b) { ev = +b.dataset.e; asking(); } };
+for (const i of ["board", "talk", "word"]) $(i).onclick = (e) => { const b = e.target.closest("[data-id]"); if (!b) return; sel = b.dataset.id; person();
+  document.querySelectorAll("#board button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.id === sel));
+  if (innerWidth < 900) $("who").scrollIntoView({ block: "start", behavior: "smooth" }); };
+$("v-real").onclick = () => { real = true; draw(); }; $("v-king").onclick = () => { real = false; draw(); };
+$("undo").onclick = () => { if (hist.length) { S = JSON.parse(hist.pop()); draw(); } };
+$("over").onclick = () => { hist.push(JSON.stringify(S)); S = fresh(); ev = 1; sel = "padiamun"; draw(); };
+$("tags").onchange = (e) => { draft[e.target.dataset.k] = +e.target.value; $("mk").textContent = ""; };
+$("make").onsubmit = (e) => {
+  e.preventDefault();
+  const tags = Object.fromEntries(Object.entries(draft).filter((x) => x[1]));
+  if (!Object.keys(tags).length) { $("mk").textContent = "Pick at least one thing that it helps or hurts."; return; }
+  doIt({ m: $("name").value.trim().replace(/\.+$/, "") || "You did something new", tags });
+  $("board").scrollIntoView({ block: "start", behavior: "smooth" });
+};
+const start = (o) => { if (o?.S) { ({ S, hist, real, sel, ev, draft } = o); $("name").value = o.name; } maker(); draw(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+}
+
+</script></body></html>

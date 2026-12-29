@@ -14,11 +14,11 @@ in `src/rules/random-reign.js`, and the page that says who you are is in `src/te
 
 Three things are rolled, separately from each other:
 
-| What                | It can be                                                                 |
-| ------------------- | ------------------------------------------------------------------------- |
+| What                | It can be                                                                |
+| ------------------- | ------------------------------------------------------------------------ |
 | How people feel     | They love you, they hate you, or every city and official has its own view |
-| What's in the store | Full, enough or nearly empty                                              |
-| Which reign         | The second, third or fourth                                               |
+| What's in the store | Full, enough or nearly empty                                             |
+| Which reign         | The second, third or fourth                                              |
 
 You have at most two to six seasons left to live. Illness, poison or a plot can end it sooner.
 

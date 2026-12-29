@@ -1,850 +1,525 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Load the cedar boat</title>
-    <meta
-      name="claude:search"
-      content="A small packing trial set in ancient Egypt. A cedar boat, seen from above, packs herself with stone, copper, linen and gold. When there is more than fits, you swap goods between the hold and the quay to choose what stays behind. A square stands for weight. A bigger boat holds more, and if she sinks you can send divers. Like the suitcase in Resident Evil 4."
-    />
-    <link href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&display=swap" rel="stylesheet" />
-    <style>
-      :root {
-        color-scheme: dark;
-        --river: #1f6460;
-        --deep: #164b49;
-        --ink: #f8ecd2;
-        --cedar: #a35a33;
-        --dark: #5a2d18;
-        --gold: #f0bd4a;
-        --cell: 40px;
-      }
-      * {
-        box-sizing: border-box;
-        min-width: 0;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      body {
-        margin: 0;
-        background: var(--river);
-        color: var(--ink);
-        font:
-          17px/1.45 Caudex,
-          Georgia,
-          serif;
-        overflow-x: clip;
-      }
-      main {
-        max-width: 860px;
-        margin: auto;
-        padding: 14px 16px 40px;
-        display: grid;
-        gap: 12px;
-        grid-template-columns: minmax(0, 1fr);
-      }
-      h1 {
-        font-size: 32px;
-        line-height: 1.05;
-        margin: 0;
-      }
-      p {
-        margin: 0;
-        max-width: 60ch;
-      }
-      button {
-        font: inherit;
-        color: var(--ink);
-        background: var(--deep);
-        border: 0;
-        border-radius: 6px;
-        min-height: 44px;
-        padding: 8px 14px;
-        cursor: pointer;
-      }
-      button.main {
-        background: var(--gold);
-        color: #2c1608;
-        font-weight: 700;
-      }
-      button[aria-pressed="true"] {
-        background: var(--ink);
-        color: #2c1608;
-      }
-      button:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-      :focus-visible {
-        outline: 3px solid var(--gold);
-        outline-offset: 2px;
-      }
-      .row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      #water {
-        margin-inline: -16px;
-        padding: 6px 8px;
-        background: var(--deep);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 10px;
-        overflow: hidden;
-      }
-      #boat {
-        position: relative;
-        flex: none;
-        transition: transform 0.5s;
-      }
-      #boat > svg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-      }
-      #hold {
-        position: absolute;
-      }
-      .cell {
-        position: absolute;
-        width: var(--cell);
-        height: var(--cell);
-        border: 1px solid #7d4224;
-      }
-      .cell.yes {
-        background: #f0bd4a88;
-      }
-      .cell.out {
-        background: #9d1f1488;
-      }
-      .piece.swap {
-        opacity: 0.4;
-        transition: none;
-      }
-      .piece {
-        position: absolute;
-        padding: 0;
-        min-height: 0;
-        background: none;
-        border-radius: 0;
-        touch-action: none;
-        cursor: grab;
-        transition: opacity 1.2s;
-      }
-      .piece svg,
-      .tile svg,
-      #ghost svg {
-        display: block;
-        width: 100%;
-        height: 100%;
-        filter: drop-shadow(0 2px 1px #0006);
-      }
-      .piece.held {
-        opacity: 0.25;
-        transition: none;
-      }
-      .piece.gone {
-        opacity: 0;
-      }
-      #ghost {
-        position: fixed;
-        z-index: 9;
-        pointer-events: none;
-        left: 0;
-        top: 0;
-      }
-      #tray {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 6px;
-      }
-      .tile {
-        padding: 6px 2px;
-        display: grid;
-        justify-items: center;
-        align-content: space-between;
-        gap: 4px;
-        min-height: 112px;
-        touch-action: none;
-        cursor: grab;
-        font-size: 15px;
-        line-height: 1.15;
-      }
-      .tile span {
-        display: grid;
-        place-items: center;
-        flex: 1;
-        height: 64px;
-      }
-      .tile b {
-        display: block;
-        font-size: 17px;
-      }
-      h2 {
-        font-size: 20px;
-        line-height: 1.2;
-        margin: 0 0 8px;
-      }
-      #result {
-        background: var(--ink);
-        color: #2c1608;
-        padding: 16px;
-        border-radius: 6px;
-        display: grid;
-        gap: 12px;
-      }
-      #result button:not(.main) {
-        color: var(--ink);
-      }
-      .sunk #boat {
-        transform: rotate(9deg) translateY(10px);
-      }
-      .sunk #boat > svg {
-        opacity: 0.45;
-        transition: opacity 1.5s;
-      }
-      .sunk .piece {
-        pointer-events: none;
-      }
-      small {
-        font-size: 15px;
-        opacity: 0.9;
-      }
-      @media (min-width: 680px) {
-        :root {
-          --cell: 44px;
-        }
-        .tile {
-          font-size: 16px;
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Load the cedar boat</title>
+<meta name="claude:search" content="A small packing trial set in ancient Egypt. A cedar boat, seen from above, packs herself with stone, copper, linen and gold. When there is more than fits, you swap goods between the hold and the quay to choose what stays behind. A square stands for weight. A bigger boat holds more, and if she sinks you can send divers. Like the suitcase in Resident Evil 4.">
+<link href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--river:#1f6460;--deep:#164b49;--ink:#f8ecd2;--cedar:#a35a33;--dark:#5a2d18;--gold:#f0bd4a;--cell:40px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--river);color:var(--ink);font:17px/1.45 Caudex,Georgia,serif;overflow-x:clip}
+main{max-width:860px;margin:auto;padding:14px 16px 40px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:32px;line-height:1.05;margin:0}
+p{margin:0;max-width:60ch}
+button{font:inherit;color:var(--ink);background:var(--deep);border:0;border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--gold);color:#2c1608;font-weight:700}
+button[aria-pressed=true]{background:var(--ink);color:#2c1608}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#water{margin-inline:-16px;padding:6px 8px;background:var(--deep);display:flex;justify-content:center;align-items:center;gap:10px;overflow:hidden}
+#boat{position:relative;flex:none;transition:transform .5s}
+#boat>svg{position:absolute;inset:0;width:100%;height:100%}
+#hold{position:absolute}
+.cell{position:absolute;width:var(--cell);height:var(--cell);border:1px solid #7d4224}
+.cell.yes{background:#f0bd4a88}.cell.out{background:#9d1f1488}.piece.swap{opacity:.4;transition:none}
+.piece{position:absolute;padding:0;min-height:0;background:none;border-radius:0;touch-action:none;cursor:grab;transition:opacity 1.2s}
+.piece svg,.tile svg,#ghost svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 1px #0006)}
+.piece.held{opacity:.25;transition:none}.piece.gone{opacity:0}
+#ghost{position:fixed;z-index:9;pointer-events:none;left:0;top:0}
+#tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tile{padding:6px 2px;display:grid;justify-items:center;align-content:space-between;gap:4px;min-height:112px;touch-action:none;cursor:grab;font-size:15px;line-height:1.15}
+.tile span{display:grid;place-items:center;flex:1;height:64px}
+.tile b{display:block;font-size:17px}h2{font-size:20px;line-height:1.2;margin:0 0 8px}
+#result{background:var(--ink);color:#2c1608;padding:16px;border-radius:6px;display:grid;gap:12px}
+#result button:not(.main){color:var(--ink)}
+.sunk #boat{transform:rotate(9deg) translateY(10px)}
+.sunk #boat>svg{opacity:.45;transition:opacity 1.5s}
+.sunk .piece{pointer-events:none}
+small{font-size:15px;opacity:.9}
+@media(min-width:680px){:root{--cell:44px}.tile{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="page">
+  <h1>Load the cedar boat</h1>
+  <p id="how"></p>
+  <div class="row" id="sizes">
+    <button type="button" id="small" aria-pressed="true">Your boat</button>
+    <button type="button" id="big" aria-pressed="false">A bigger boat</button>
+  </div>
+  <div id="water"><div id="boat"><svg id="hull" aria-hidden="true"></svg><div id="hold"></div></div></div>
+  <section id="loading">
+    <h2 id="quay" role="status"></h2>
+    <div id="tray"></div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" class="main" id="sail">Let her sail</button>
+      <button type="button" id="auto">Pack her again</button>
+      <button type="button" id="sink">See her sink</button>
+      <button type="button" id="build">Build another boat</button>
+    </div>
+    <small id="cost" style="display:block;margin-top:8px">In the game, another boat takes 20 beams of cedar, 20 bolts of linen and a season.</small>
+  </section>
+  <section id="result" hidden aria-live="polite"><p id="said"></p><div class="row" id="next"></div></section>
+  <small>This is only a trial, and it isn’t connected to the game. Boats sink far more often here, so that you can see it happen.</small>
+</main>
+<div id="ghost" hidden></div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+
+// Each kind of cargo. The squares it covers stand for its weight, so change w and h to change how heavy it is.
+const KINDS = {
+  stone: { w: 2, h: 3, one: "block of stone", many: "blocks of stone", label: "Stone", use: "for your temple", waits: 1 },
+  copper: { w: 1, h: 2, one: "stack of copper", many: "stacks of copper", label: "Copper", use: "for spears" },
+  linen: { w: 1, h: 1, one: "bale of linen", many: "bales of linen", label: "Linen", use: "for sails", spoils: 1 },
+  gold: { w: 1, h: 1, one: "chest of gold", many: "chests of gold", label: "Gold", use: "for goldsmiths" },
+};
+const NAMES = Object.keys(KINDS);
+// The hold, seen from above. x is the mast, and a dot is outside the hull.
+const HOLDS = {
+  small: [".ooo.", "ooooo", "ooooo", "ooxoo", "ooooo", "ooooo", ".ooo."],
+  big: ["..ooo..", ".ooooo.", "ooooooo", "ooooooo", "oooxooo", "ooooooo", "ooooooo", ".ooooo.", "..ooo.."],
+};
+const SINKS = 0.25;
+
+let size = "small";
+let goods = { stone: 3, copper: 5, linen: 7, gold: 3 }; // what there is to send this season
+let load = [];
+let boats = 1; // how many the pharaoh has
+let nth = 1; // which of them is being loaded
+let over = null; // the voyage, once she has left
+
+const wide = ({ kind, turn }) => (turn ? KINDS[kind].h : KINDS[kind].w);
+const high = ({ kind, turn }) => (turn ? KINDS[kind].w : KINDS[kind].h);
+const weight = (kind) => KINDS[kind].w * KINDS[kind].h;
+const cells = (piece) =>
+  Array.from({ length: wide(piece) * high(piece) }, (_, i) => [
+    piece.x + (i % wide(piece)),
+    piece.y + Math.floor(i / wide(piece)),
+  ]);
+const onBoard = (kind) => load.filter((piece) => piece.kind === kind).length;
+const waiting = (kind) => goods[kind] - onBoard(kind);
+const room = () => HOLDS[size].join("").replace(/[^o]/g, "").length;
+
+const inside = (piece) => cells(piece).every(([x, y]) => HOLDS[size][y]?.[x] === "o");
+function inTheWay(piece, list) {
+  const under = new Set(cells(piece).map(String));
+  return list.filter((other) => cells(other).some((cell) => under.has(String(cell))));
+}
+const fits = (piece, list) => inside(piece) && !inTheWay(piece, list).length;
+
+function* spots(kind) {
+  for (const turn of KINDS[kind].w === KINDS[kind].h ? [0] : [0, 1]) {
+    for (let y = 0; y < HOLDS[size].length; y++) {
+      for (let x = 0; x < HOLDS[size][0].length; x++) {
+        const piece = { kind, x, y, turn };
+        if (inside(piece)) {
+          yield piece;
         }
       }
-      @media (prefers-reduced-motion: reduce) {
-        * {
-          transition: none !important;
-          animation: none !important;
+    }
+  }
+}
+
+// Finds a place for all of these together, the biggest first, or gives up.
+function pack(kinds) {
+  if (kinds.reduce((sum, kind) => sum + weight(kind), 0) > room()) {
+    return null;
+  }
+  const order = [...kinds].sort((a, b) => weight(b) - weight(a) || NAMES.indexOf(a) - NAMES.indexOf(b));
+  const places = Object.fromEntries(NAMES.map((kind) => [kind, [...spots(kind)]]));
+  let tries = 0;
+  const next = (list, from) => {
+    if (list.length === order.length) {
+      return list;
+    }
+    const kind = order[list.length];
+    // Two of a kind in the other order would be the same load again.
+    for (let i = list.at(-1)?.kind === kind ? from : 0; i < places[kind].length && tries < 6000; i++) {
+      if (fits(places[kind][i], list)) {
+        tries++;
+        const done = next([...list, places[kind][i]], i + 1);
+        if (done) {
+          return done;
         }
       }
-    </style>
-  </head>
-  <body>
-    <main id="page">
-      <h1>Load the cedar boat</h1>
-      <p id="how"></p>
-      <div class="row" id="sizes">
-        <button type="button" id="small" aria-pressed="true">Your boat</button>
-        <button type="button" id="big" aria-pressed="false">A bigger boat</button>
-      </div>
-      <div id="water">
-        <div id="boat">
-          <svg id="hull" aria-hidden="true"></svg>
-          <div id="hold"></div>
-        </div>
-      </div>
-      <section id="loading">
-        <h2 id="quay" role="status"></h2>
-        <div id="tray"></div>
-        <div class="row" style="margin-top: 12px">
-          <button type="button" class="main" id="sail">Let her sail</button>
-          <button type="button" id="auto">Pack her again</button>
-          <button type="button" id="sink">See her sink</button>
-          <button type="button" id="build">Build another boat</button>
-        </div>
-        <small id="cost" style="display: block; margin-top: 8px"
-          >In the game, another boat takes 20 beams of cedar, 20 bolts of linen and a season.</small
-        >
-      </section>
-      <section id="result" hidden aria-live="polite">
-        <p id="said"></p>
-        <div class="row" id="next"></div>
-      </section>
-      <small
-        >This is only a trial, and it isn’t connected to the game. Boats sink far more often here, so that you
-        can see it happen.</small
-      >
-    </main>
-    <div id="ghost" hidden></div>
-    <script>
-      {
-        const $ = (id) => document.getElementById(id);
+    }
+    return null;
+  };
+  return next([], 0);
+}
 
-        // Each kind of cargo. The squares it covers stand for its weight, so change w and h to change how heavy it is.
-        const KINDS = {
-          stone: {
-            w: 2,
-            h: 3,
-            one: "block of stone",
-            many: "blocks of stone",
-            label: "Stone",
-            use: "for your temple",
-            waits: 1,
-          },
-          copper: {
-            w: 1,
-            h: 2,
-            one: "stack of copper",
-            many: "stacks of copper",
-            label: "Copper",
-            use: "for spears",
-          },
-          linen: {
-            w: 1,
-            h: 1,
-            one: "bale of linen",
-            many: "bales of linen",
-            label: "Linen",
-            use: "for sails",
-            spoils: 1,
-          },
-          gold: {
-            w: 1,
-            h: 1,
-            one: "chest of gold",
-            many: "chests of gold",
-            label: "Gold",
-            use: "for goldsmiths",
-          },
-        };
-        const NAMES = Object.keys(KINDS);
-        // The hold, seen from above. x is the mast, and a dot is outside the hull.
-        const HOLDS = {
-          small: [".ooo.", "ooooo", "ooooo", "ooxoo", "ooooo", "ooooo", ".ooo."],
-          big: [
-            "..ooo..",
-            ".ooooo.",
-            "ooooooo",
-            "ooooooo",
-            "oooxooo",
-            "ooooooo",
-            "ooooooo",
-            ".ooooo.",
-            "..ooo..",
-          ],
-        };
-        const SINKS = 0.25;
+// She packs herself with some of everything, until nothing more goes in.
+function packHerself() {
+  const chosen = [];
+  const left = { ...goods };
+  for (let more = true; more; ) {
+    more = false;
+    for (const kind of NAMES) {
+      if (left[kind] && pack([...chosen, kind])) {
+        chosen.push(kind);
+        left[kind]--;
+        more = true;
+      }
+    }
+  }
+  load = pack(chosen);
+}
 
-        let size = "small";
-        let goods = { stone: 3, copper: 5, linen: 7, gold: 3 }; // what there is to send this season
-        let load = [];
-        let boats = 1; // how many the pharaoh has
-        let nth = 1; // which of them is being loaded
-        let over = null; // the voyage, once she has left
+// ---- Drawing ----
 
-        const wide = ({ kind, turn }) => (turn ? KINDS[kind].h : KINDS[kind].w);
-        const high = ({ kind, turn }) => (turn ? KINDS[kind].w : KINDS[kind].h);
-        const weight = (kind) => KINDS[kind].w * KINDS[kind].h;
-        const cells = (piece) =>
-          Array.from({ length: wide(piece) * high(piece) }, (_, i) => [
-            piece.x + (i % wide(piece)),
-            piece.y + Math.floor(i / wide(piece)),
-          ]);
-        const onBoard = (kind) => load.filter((piece) => piece.kind === kind).length;
-        const waiting = (kind) => goods[kind] - onBoard(kind);
-        const room = () => HOLDS[size].join("").replace(/[^o]/g, "").length;
+const DRAW = {
+  stone: () => `<path d="M.06.06H1.94V2.94H.06Z" fill="#b9705c"/><path d="M.06.06H1.94L1.76.26H.24V2.74L.06 2.94Z" fill="#dc9a82"/><path d="M1.94.06V2.94H.06L.24 2.74H1.76V.26Z" fill="#8c4d3d"/><path d="M.6.7l.14.1M1.2 1.1l.1-.12M.5 1.7l.14.08M1.35 2l.08.14M.8 2.3l.12-.08" stroke="#7d4234" stroke-width=".07"/>`,
+  linen: () => `<rect x=".07" y=".1" width=".86" height=".8" rx=".14" fill="#f3e9d0"/>${[0.28, 0.44, 0.6, 0.76].map((y) => `<path d="M.1 ${y}H.9" stroke="#cdbd95" stroke-width=".05"/>`).join("")}<path d="M.5.1V.9" stroke="#8a6a3c" stroke-width=".1"/>`,
+  copper: () => [0.12, 0.56, 1, 1.44].map((y) => `<path d="M.1 ${y}H.9L.84 ${y + 0.4}H.16Z" fill="#a84c2a"/><path d="M.2 ${y + 0.05}H.8V${y + 0.22}H.2Z" fill="#e58b5b"/>`).join(""),
+  gold: () => `<rect x=".08" y=".1" width=".84" height=".8" rx=".06" fill="#6b3a1d"/><rect x=".17" y=".19" width=".66" height=".62" fill="#3c1d0d"/>${[[0.33, 0.38], [0.6, 0.36], [0.46, 0.56], [0.7, 0.62], [0.3, 0.66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".13" fill="none" stroke="#f3bd3f" stroke-width=".08"/>`).join("")}`,
+};
+function picture(kind, turn) {
+  const { w, h } = KINDS[kind];
+  return turn
+    ? `<svg viewBox="0 0 ${h} ${w}"><g transform="translate(${h} 0) rotate(90)">${DRAW[kind]()}</g></svg>`
+    : `<svg viewBox="0 0 ${w} ${h}">${DRAW[kind]()}</svg>`;
+}
 
-        const inside = (piece) => cells(piece).every(([x, y]) => HOLDS[size][y]?.[x] === "o");
-        function inTheWay(piece, list) {
-          const under = new Set(cells(piece).map(String));
-          return list.filter((other) => cells(other).some((cell) => under.has(String(cell))));
-        }
-        const fits = (piece, list) => inside(piece) && !inTheWay(piece, list).length;
+const cellSize = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cell"));
 
-        function* spots(kind) {
-          for (const turn of KINDS[kind].w === KINDS[kind].h ? [0] : [0, 1]) {
-            for (let y = 0; y < HOLDS[size].length; y++) {
-              for (let x = 0; x < HOLDS[size][0].length; x++) {
-                const piece = { kind, x, y, turn };
-                if (inside(piece)) {
-                  yield piece;
-                }
-              }
-            }
-          }
-        }
-
-        // Finds a place for all of these together, the biggest first, or gives up.
-        function pack(kinds) {
-          if (kinds.reduce((sum, kind) => sum + weight(kind), 0) > room()) {
-            return null;
-          }
-          const order = [...kinds].sort(
-            (a, b) => weight(b) - weight(a) || NAMES.indexOf(a) - NAMES.indexOf(b),
-          );
-          const places = Object.fromEntries(NAMES.map((kind) => [kind, [...spots(kind)]]));
-          let tries = 0;
-          const next = (list, from) => {
-            if (list.length === order.length) {
-              return list;
-            }
-            const kind = order[list.length];
-            // Two of a kind in the other order would be the same load again.
-            for (
-              let i = list.at(-1)?.kind === kind ? from : 0;
-              i < places[kind].length && tries < 6000;
-              i++
-            ) {
-              if (fits(places[kind][i], list)) {
-                tries++;
-                const done = next([...list, places[kind][i]], i + 1);
-                if (done) {
-                  return done;
-                }
-              }
-            }
-            return null;
-          };
-          return next([], 0);
-        }
-
-        // She packs herself with some of everything, until nothing more goes in.
-        function packHerself() {
-          const chosen = [];
-          const left = { ...goods };
-          for (let more = true; more;) {
-            more = false;
-            for (const kind of NAMES) {
-              if (left[kind] && pack([...chosen, kind])) {
-                chosen.push(kind);
-                left[kind]--;
-                more = true;
-              }
-            }
-          }
-          load = pack(chosen);
-        }
-
-        // ---- Drawing ----
-
-        const DRAW = {
-          stone: () =>
-            `<path d="M.06.06H1.94V2.94H.06Z" fill="#b9705c"/><path d="M.06.06H1.94L1.76.26H.24V2.74L.06 2.94Z" fill="#dc9a82"/><path d="M1.94.06V2.94H.06L.24 2.74H1.76V.26Z" fill="#8c4d3d"/><path d="M.6.7l.14.1M1.2 1.1l.1-.12M.5 1.7l.14.08M1.35 2l.08.14M.8 2.3l.12-.08" stroke="#7d4234" stroke-width=".07"/>`,
-          linen: () =>
-            `<rect x=".07" y=".1" width=".86" height=".8" rx=".14" fill="#f3e9d0"/>${[0.28, 0.44, 0.6, 0.76].map((y) => `<path d="M.1 ${y}H.9" stroke="#cdbd95" stroke-width=".05"/>`).join("")}<path d="M.5.1V.9" stroke="#8a6a3c" stroke-width=".1"/>`,
-          copper: () =>
-            [0.12, 0.56, 1, 1.44]
-              .map(
-                (y) =>
-                  `<path d="M.1 ${y}H.9L.84 ${y + 0.4}H.16Z" fill="#a84c2a"/><path d="M.2 ${y + 0.05}H.8V${y + 0.22}H.2Z" fill="#e58b5b"/>`,
-              )
-              .join(""),
-          gold: () =>
-            `<rect x=".08" y=".1" width=".84" height=".8" rx=".06" fill="#6b3a1d"/><rect x=".17" y=".19" width=".66" height=".62" fill="#3c1d0d"/>${[
-              [0.33, 0.38],
-              [0.6, 0.36],
-              [0.46, 0.56],
-              [0.7, 0.62],
-              [0.3, 0.66],
-            ]
-              .map(
-                ([x, y]) =>
-                  `<circle cx="${x}" cy="${y}" r=".13" fill="none" stroke="#f3bd3f" stroke-width=".08"/>`,
-              )
-              .join("")}`,
-        };
-        function picture(kind, turn) {
-          const { w, h } = KINDS[kind];
-          return turn
-            ? `<svg viewBox="0 0 ${h} ${w}"><g transform="translate(${h} 0) rotate(90)">${DRAW[kind]()}</g></svg>`
-            : `<svg viewBox="0 0 ${w} ${h}">${DRAW[kind]()}</svg>`;
-        }
-
-        const cellSize = () =>
-          parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--cell"));
-
-        function drawHull() {
-          const hold = HOLDS[size];
-          const [across, down] = [hold[0].length, hold.length];
-          const [w, h] = [across + 0.9, down + 2.7];
-          const c = cellSize();
-          $("boat").style.cssText = `width:${w * c}px;height:${h * c}px`;
-          $("hold").style.cssText = `left:${0.45 * c}px;top:${1.05 * c}px`;
-          const m = w / 2;
-          const outline = (inset) =>
-            `M${m} ${0.05 + inset}C${w - 0.9} ${1.2 + inset} ${w - inset} ${h * 0.24} ${w - inset} ${h * 0.42}V${h * 0.58}C${w - inset} ${h * 0.8} ${w - 0.95} ${h - 0.6 - inset} ${m} ${h - 0.05 - inset}C${0.95} ${h - 0.6 - inset} ${inset} ${h * 0.8} ${inset} ${h * 0.58}V${h * 0.42}C${inset} ${h * 0.24} ${0.9} ${1.2 + inset} ${m} ${0.05 + inset}Z`;
-          const planks = Array.from(
-            { length: Math.ceil(h) * 2 },
-            (_, i) => `<path d="M0 ${i / 2}H${w}" stroke="#9c5a34" stroke-width=".04"/>`,
-          );
-          $("hull").setAttribute("viewBox", `0 0 ${w} ${h}`);
-          $("hull").innerHTML = `<defs><clipPath id="deck"><path d="${outline(0.2)}"/></clipPath></defs>
+function drawHull() {
+  const hold = HOLDS[size];
+  const [across, down] = [hold[0].length, hold.length];
+  const [w, h] = [across + 0.9, down + 2.7];
+  const c = cellSize();
+  $("boat").style.cssText = `width:${w * c}px;height:${h * c}px`;
+  $("hold").style.cssText = `left:${0.45 * c}px;top:${1.05 * c}px`;
+  const m = w / 2;
+  const outline = (inset) =>
+    `M${m} ${0.05 + inset}C${w - 0.9} ${1.2 + inset} ${w - inset} ${h * 0.24} ${w - inset} ${h * 0.42}V${h * 0.58}C${w - inset} ${h * 0.8} ${w - 0.95} ${h - 0.6 - inset} ${m} ${h - 0.05 - inset}C${0.95} ${h - 0.6 - inset} ${inset} ${h * 0.8} ${inset} ${h * 0.58}V${h * 0.42}C${inset} ${h * 0.24} ${0.9} ${1.2 + inset} ${m} ${0.05 + inset}Z`;
+  const planks = Array.from({ length: Math.ceil(h) * 2 }, (_, i) => `<path d="M0 ${i / 2}H${w}" stroke="#9c5a34" stroke-width=".04"/>`);
+  $("hull").setAttribute("viewBox", `0 0 ${w} ${h}`);
+  $("hull").innerHTML = `<defs><clipPath id="deck"><path d="${outline(0.2)}"/></clipPath></defs>
     <path d="${outline(0)}" fill="#5a2d18"/><path d="${outline(0.2)}" fill="#bf7f4e"/><g clip-path="url(#deck)">${planks.join("")}</g>
     <rect x="${m - 0.95}" y="${h - 1.5}" width="1.9" height=".9" fill="#b8975e" stroke="#7d5a2c" stroke-width=".08"/>
     <path d="M${m - 0.95} ${h - 1.05}H${m + 0.95}M${m} ${h - 1.5}V${h - 0.6}" stroke="#7d5a2c" stroke-width=".06"/>`;
-          $("hold").innerHTML = hold
-            .flatMap((line, y) =>
-              [...line].map((mark, x) =>
-                mark === "o"
-                  ? `<div class="cell" data-at="${x},${y}" style="left:${x * c}px;top:${y * c}px"></div>`
-                  : mark === "x"
-                    ? `<svg viewBox="0 0 1 1" style="position:absolute;left:${x * c}px;top:${y * c}px;width:${c}px;height:${c}px"><circle cx=".5" cy=".5" r=".4" fill="#5a2d18"/><circle cx=".5" cy=".5" r=".27" fill="#8a5a34"/></svg>`
-                    : "",
-              ),
-            )
-            .join("");
-        }
+  $("hold").innerHTML = hold
+    .flatMap((line, y) =>
+      [...line].map((mark, x) =>
+        mark === "o"
+          ? `<div class="cell" data-at="${x},${y}" style="left:${x * c}px;top:${y * c}px"></div>`
+          : mark === "x"
+            ? `<svg viewBox="0 0 1 1" style="position:absolute;left:${x * c}px;top:${y * c}px;width:${c}px;height:${c}px"><circle cx=".5" cy=".5" r=".4" fill="#5a2d18"/><circle cx=".5" cy=".5" r=".27" fill="#8a5a34"/></svg>`
+            : "",
+      ),
+    )
+    .join("");
+}
 
-        function draw() {
-          const c = cellSize();
-          document.querySelectorAll(".piece").forEach((element) => element.remove());
-          for (const piece of load) {
-            const element = document.createElement("button");
-            element.type = "button";
-            element.className = "piece";
-            element.setAttribute(
-              "aria-label",
-              `${KINDS[piece.kind].one}, on board. Press to put it back on the quay.`,
-            );
-            element.style.cssText = `left:${piece.x * c}px;top:${piece.y * c}px;width:${wide(piece) * c}px;height:${high(piece) * c}px`;
-            element.innerHTML = picture(piece.kind, piece.turn);
-            element.classList.toggle("gone", !!piece.gone);
-            element.onpointerdown = (event) => pickUp(event, piece, element);
-            element.onclick = (event) => event.detail === 0 && takeOff(piece);
-            piece.element = element;
-            $("hold").append(element);
-          }
-          $("tray").replaceChildren(
-            ...NAMES.map((kind) => {
-              const { label, use, w, h } = KINDS[kind];
-              const left = waiting(kind);
-              const tile = document.createElement("button");
-              tile.type = "button";
-              tile.className = "tile";
-              tile.disabled = !left;
-              tile.innerHTML = `<span><i style="display:block;width:${w * 20}px;height:${h * 20}px">${picture(kind, 0)}</i></span><b>${label}</b>${use}<b>${left ? `${left} left` : goods[kind] ? "All on" : "None"}</b>`;
-              tile.onpointerdown = (event) => left && pickUp(event, { kind, turn: 0, x: -9, y: -9 }, null);
-              tile.onclick = (event) => event.detail === 0 && putOn(kind);
-              return tile;
-            }),
-          );
-          const behind = NAMES.some(waiting);
-          $("how").textContent = behind
-            ? "She can’t carry it all. Drag goods on and off, or drop one on another to swap them. A square stands for weight."
-            : "Everything fits. In the game you wouldn’t be asked, and she’d simply sail.";
-          $("quay").textContent = !behind
-            ? "Nothing is left on the quay"
-            : nth < boats
-              ? "Left on the quay, for your second boat"
-              : "Left on the quay";
-          $("build").hidden = $("cost").hidden = !behind || boats > 1;
-          $("sail").disabled = $("sink").disabled = !load.length;
-          for (const one of ["small", "big"]) {
-            $(one).setAttribute("aria-pressed", String(size === one));
-            $(one).disabled = !!over;
-          }
-          $("loading").hidden = !!over;
-          $("result").hidden = !over;
-          $("page").classList.toggle("sunk", !!over?.sank);
-        }
 
-        // ---- Moving things ----
+function draw() {
+  const c = cellSize();
+  document.querySelectorAll(".piece").forEach((element) => element.remove());
+  for (const piece of load) {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = "piece";
+    element.setAttribute("aria-label", `${KINDS[piece.kind].one}, on board. Press to put it back on the quay.`);
+    element.style.cssText = `left:${piece.x * c}px;top:${piece.y * c}px;width:${wide(piece) * c}px;height:${high(piece) * c}px`;
+    element.innerHTML = picture(piece.kind, piece.turn);
+    element.classList.toggle("gone", !!piece.gone);
+    element.onpointerdown = (event) => pickUp(event, piece, element);
+    element.onclick = (event) => event.detail === 0 && takeOff(piece);
+    piece.element = element;
+    $("hold").append(element);
+  }
+  $("tray").replaceChildren(
+    ...NAMES.map((kind) => {
+      const { label, use, w, h } = KINDS[kind];
+      const left = waiting(kind);
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "tile";
+      tile.disabled = !left;
+      tile.innerHTML = `<span><i style="display:block;width:${w * 20}px;height:${h * 20}px">${picture(kind, 0)}</i></span><b>${label}</b>${use}<b>${left ? `${left} left` : goods[kind] ? "All on" : "None"}</b>`;
+      tile.onpointerdown = (event) => left && pickUp(event, { kind, turn: 0, x: -9, y: -9 }, null);
+      tile.onclick = (event) => event.detail === 0 && putOn(kind);
+      return tile;
+    }),
+  );
+  const behind = NAMES.some(waiting);
+  $("how").textContent = behind
+    ? "She can’t carry it all. Drag goods on and off, or drop one on another to swap them. A square stands for weight."
+    : "Everything fits. In the game you wouldn’t be asked, and she’d simply sail.";
+  $("quay").textContent = !behind
+    ? "Nothing is left on the quay"
+    : nth < boats
+      ? "Left on the quay, for your second boat"
+      : "Left on the quay";
+  $("build").hidden = $("cost").hidden = !behind || boats > 1;
+  $("sail").disabled = $("sink").disabled = !load.length;
+  for (const one of ["small", "big"]) {
+    $(one).setAttribute("aria-pressed", String(size === one));
+    $(one).disabled = !!over;
+  }
+  $("loading").hidden = !!over;
+  $("result").hidden = !over;
+  $("page").classList.toggle("sunk", !!over?.sank);
+}
 
-        function takeOff(piece) {
-          load = load.filter((other) => other !== piece);
-          draw();
-        }
+// ---- Moving things ----
 
-        // Everything else moves up to make room, if there is any.
-        function putOn(kind) {
-          const free = [...spots(kind)].find((piece) => fits(piece, load));
-          const packed = free ? [...load, free] : pack([...load.map((piece) => piece.kind), kind]);
-          if (packed) {
-            load = packed;
-            draw();
-          } else {
-            $("quay").textContent =
-              "She’s full. Take something off first, or drop it on what it should replace";
-          }
-        }
+function takeOff(piece) {
+  load = load.filter((other) => other !== piece);
+  draw();
+}
 
-        function pickUp(event, piece, element) {
-          if (event.button || over) {
-            return;
-          }
-          event.preventDefault();
-          const c = cellSize();
-          const start = [event.clientX, event.clientY];
-          const lift = event.pointerType === "touch" ? c * 1.2 : 0; // so that the finger doesn't cover it
-          const ghost = $("ghost");
-          const others = load.filter((other) => other !== piece);
-          let moved = false;
-          let target = null;
-          const show = (at) => {
-            const hold = $("hold").getBoundingClientRect();
-            let next;
-            let place;
-            // It turns by itself where that makes it fit.
-            for (const turn of [piece.turn, piece.turn ? 0 : 1]) {
-              const [w, h] = [wide({ ...piece, turn }) * c, high({ ...piece, turn }) * c];
-              const [left, top] = [at.clientX - w / 2, at.clientY - h / 2 - lift];
-              const tried = {
-                kind: piece.kind,
-                turn,
-                x: Math.round((left - hold.left) / c),
-                y: Math.round((top - hold.top) / c),
-              };
-              if (!next || (!inside(next) && inside(tried))) {
-                [next, place] = [tried, { w, h, left, top }];
-              }
-            }
-            ghost.innerHTML = picture(next.kind, next.turn);
-            ghost.style.cssText = `width:${place.w}px;height:${place.h}px;transform:translate(${place.left}px,${place.top}px)`;
-            const good = inside(next);
-            target = good ? next : null;
-            const under = new Set(cells(next).map(String));
-            document.querySelectorAll(".cell").forEach((cell) => {
-              cell.classList.toggle("yes", good && under.has(cell.dataset.at));
-              cell.classList.toggle("out", !good && under.has(cell.dataset.at));
-            });
-            const swapped = good ? inTheWay(next, others) : [];
-            others.forEach((other) => other.element.classList.toggle("swap", swapped.includes(other)));
-          };
-          const move = (at) => {
-            if (!moved && Math.hypot(at.clientX - start[0], at.clientY - start[1]) < 7) {
-              return;
-            }
-            if (!moved) {
-              moved = true;
-              ghost.hidden = false;
-              element?.classList.add("held");
-            }
-            show(at);
-          };
-          const end = (at) => {
-            removeEventListener("pointermove", move);
-            removeEventListener("pointerup", end);
-            removeEventListener("pointercancel", end);
-            ghost.hidden = true;
-            document.querySelectorAll(".cell").forEach((cell) => cell.classList.remove("yes", "out"));
-            if (at.type === "pointercancel") {
-              draw();
-            } else if (!moved) {
-              element ? takeOff(piece) : putOn(piece.kind);
-            } else {
-              if (target) {
-                const swapped = inTheWay(target, others);
-                load = [...others.filter((other) => !swapped.includes(other)), target];
-              } else {
-                const water = $("water").getBoundingClientRect();
-                if (at.clientY - lift > water.bottom || at.clientY - lift < water.top) {
-                  load = others;
-                }
-              }
-              draw();
-            }
-          };
-          addEventListener("pointermove", move);
-          addEventListener("pointerup", end);
-          addEventListener("pointercancel", end);
-        }
+// Everything else moves up to make room, if there is any.
+function putOn(kind) {
+  const free = [...spots(kind)].find((piece) => fits(piece, load));
+  const packed = free ? [...load, free] : pack([...load.map((piece) => piece.kind), kind]);
+  if (packed) {
+    load = packed;
+    draw();
+  } else {
+    $("quay").textContent = "She’s full. Take something off first, or drop it on what it should replace";
+  }
+}
 
-        // ---- The voyage ----
-
-        const NUMBERS = [
-          "no",
-          "one",
-          "two",
-          "three",
-          "four",
-          "five",
-          "six",
-          "seven",
-          "eight",
-          "nine",
-          "ten",
-          "eleven",
-          "twelve",
-        ];
-        const capital = (text) => text[0].toUpperCase() + text.slice(1);
-        const listOf = (pieces) => {
-          const parts = NAMES.map((kind) => [kind, pieces.filter((piece) => piece.kind === kind).length])
-            .filter(([, n]) => n)
-            .map(([kind, n]) =>
-              n === 1 ? `a ${KINDS[kind].one}` : `${NUMBERS[n] ?? n} ${KINDS[kind].many}`,
-            );
-          return parts.length > 1
-            ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1)
-            : (parts[0] ?? "nothing");
-        };
-
-        function say(text, ...choices) {
-          $("said").textContent = text;
-          $("next").replaceChildren(
-            ...choices.map(([label, does, main]) => {
-              const button = document.createElement("button");
-              button.type = "button";
-              button.className = main ? "main" : "";
-              button.textContent = label;
-              button.onclick = does;
-              return button;
-            }),
-          );
-          $("result").scrollIntoView({ block: "nearest" });
-        }
-
-        const upTo = (most, least = 0) => least + Math.floor(Math.random() * (most - least + 1));
-        const leftOver = () => NAMES.some(waiting);
-        const goOn = () => [
-          nth < boats && leftOver() ? "Load your second boat" : "Next season",
-          () => {
-            if (nth < boats && leftOver()) {
-              nth++;
-              goods = Object.fromEntries(NAMES.map((kind) => [kind, waiting(kind)]));
-            } else {
-              nth = 1;
-              // Stone is too heavy for donkeys, so what was left is still there.
-              goods = {
-                stone: Math.min(5, waiting("stone") + upTo(3)),
-                copper: upTo(6, 1),
-                linen: upTo(12),
-                gold: upTo(5, 1),
-              };
-            }
-            over = null;
-            packHerself();
-            draw();
-            scrollTo({ top: 0 });
-          },
-          true,
-        ];
-
-        function whatIsLeft() {
-          if (nth < boats && leftOver()) {
-            return " Your second boat takes what she couldn’t.";
-          }
-          const left = NAMES.flatMap((kind) => Array.from({ length: waiting(kind) }, () => ({ kind })));
-          const stone = left.filter(({ kind }) => KINDS[kind].waits);
-          const rest = left.filter(({ kind }) => !KINDS[kind].waits);
-          return (
-            (rest.length ? ` Donkeys are taking ${listOf(rest)}, and they need about a season.` : "") +
-            (stone.length ? ` ${capital(listOf(stone))} will wait on the quay for the next boat.` : "")
-          );
-        }
-
-        function leave(sinks) {
-          over = { sank: sinks ?? Math.random() < SINKS, dives: 0, up: [], mud: [], drowned: 0 };
-          draw();
-          if (!over.sank) {
-            say(`She got there in a month, with ${listOf(load)}.${whatIsLeft()}`, goOn());
-            return;
-          }
-          const spoiled = load.filter((piece) => KINDS[piece.kind].spoils);
-          over.down = load.filter((piece) => !KINDS[piece.kind].spoils);
-          requestAnimationFrame(() => spoiled.forEach(vanish));
-          say(
-            "She’s sunk. " +
-              (spoiled.length
-                ? `The river has ruined ${listOf(spoiled)}, and nobody will get that back. `
-                : "") +
-              (over.down.length
-                ? `On the bottom: ${listOf(over.down)}.`
-                : "There’s nothing on the bottom worth diving for."),
-            ...(over.down.length
-              ? [
-                  ["Send divers down", dive, true],
-                  ["Leave it there", finish],
-                ]
-              : [goOn()]),
-          );
-        }
-
-        function vanish(piece) {
-          piece.gone = 1;
-          piece.element.classList.add("gone");
-        }
-        const take = (list) => list.splice(Math.floor(Math.random() * list.length), 1)[0];
-
-        // Each dive brings up one thing. The rest sinks deeper, and the men get more tired.
-        function dive() {
-          over.dives++;
-          const found = take(over.down);
-          over.up.push(found);
-          vanish(found);
-          let text = `They brought up a ${KINDS[found.kind].one}. `;
-          if (over.down.length && Math.random() < 0.35) {
-            const lost = take(over.down);
-            over.mud.push(lost);
-            vanish(lost);
-            text += `A ${KINDS[lost.kind].one} slid down into the mud, and it’s gone. `;
-          }
-          if (Math.random() < 0.04 + 0.05 * over.dives) {
-            over.drowned++;
-            text += "One of the divers didn’t come up. ";
-          }
-          if (!over.down.length) {
-            finish(text);
-            return;
-          }
-          say(
-            `${text}Still down there: ${listOf(over.down)}. ${over.dives > 2 ? "The men are very tired." : "The men are getting tired."}`,
-            ["Send them down again", dive, true],
-            ["Call them back", finish],
-          );
-        }
-
-        function finish(before) {
-          const lost = [...over.mud, ...over.down];
-          const men =
-            over.drowned === 0
-              ? "Every diver came home."
-              : `${over.drowned === 1 ? "One diver" : capital(NUMBERS[over.drowned]) + " divers"} drowned for it.`;
-          say(
-            (typeof before === "string" ? before : "") +
-              (over.dives
-                ? `You got back ${listOf(over.up)}${lost.length ? `, and the river kept ${listOf(lost)}` : ""}. ${men}`
-                : `The river keeps ${listOf(lost)}, and nobody else was put in danger.`) +
-              whatIsLeft(),
-            goOn(),
-          );
-        }
-
-        function choose(next) {
-          size = next;
-          packHerself();
-          drawHull();
-          draw();
-        }
-
-        $("small").onclick = () => choose("small");
-        $("big").onclick = () => choose("big");
-        $("auto").onclick = () => {
-          packHerself();
-          draw();
-        };
-        $("build").onclick = () => {
-          boats = 2;
-          draw();
-        };
-        $("sail").onclick = () => leave();
-        $("sink").onclick = () => leave(true);
-        addEventListener("resize", () => {
-          drawHull();
-          draw();
-        });
-
-        // Keeps the hold as it is when the page is updated.
-        window.claude?.hot?.snapshot?.(() => ({
-          size,
-          goods,
-          boats,
-          nth,
-          load: load.map(({ kind, x, y, turn }) => ({ kind, x, y, turn })),
-        }));
-        const start = (saved) => {
-          if (saved?.goods) {
-            ({ size, goods, load, boats = 1, nth = 1 } = saved);
-          } else {
-            packHerself();
-          }
-          drawHull();
-          draw();
-        };
-        start();
-        window.claude?.hot?.ready?.((saved) => saved?.goods && start(saved));
+function pickUp(event, piece, element) {
+  if (event.button || over) {
+    return;
+  }
+  event.preventDefault();
+  const c = cellSize();
+  const start = [event.clientX, event.clientY];
+  const lift = event.pointerType === "touch" ? c * 1.2 : 0; // so that the finger doesn't cover it
+  const ghost = $("ghost");
+  const others = load.filter((other) => other !== piece);
+  let moved = false;
+  let target = null;
+  const show = (at) => {
+    const hold = $("hold").getBoundingClientRect();
+    let next;
+    let place;
+    // It turns by itself where that makes it fit.
+    for (const turn of [piece.turn, piece.turn ? 0 : 1]) {
+      const [w, h] = [wide({ ...piece, turn }) * c, high({ ...piece, turn }) * c];
+      const [left, top] = [at.clientX - w / 2, at.clientY - h / 2 - lift];
+      const tried = { kind: piece.kind, turn, x: Math.round((left - hold.left) / c), y: Math.round((top - hold.top) / c) };
+      if (!next || (!inside(next) && inside(tried))) {
+        [next, place] = [tried, { w, h, left, top }];
       }
-    </script>
-  </body>
+    }
+    ghost.innerHTML = picture(next.kind, next.turn);
+    ghost.style.cssText = `width:${place.w}px;height:${place.h}px;transform:translate(${place.left}px,${place.top}px)`;
+    const good = inside(next);
+    target = good ? next : null;
+    const under = new Set(cells(next).map(String));
+    document.querySelectorAll(".cell").forEach((cell) => {
+      cell.classList.toggle("yes", good && under.has(cell.dataset.at));
+      cell.classList.toggle("out", !good && under.has(cell.dataset.at));
+    });
+    const swapped = good ? inTheWay(next, others) : [];
+    others.forEach((other) => other.element.classList.toggle("swap", swapped.includes(other)));
+  };
+  const move = (at) => {
+    if (!moved && Math.hypot(at.clientX - start[0], at.clientY - start[1]) < 7) {
+      return;
+    }
+    if (!moved) {
+      moved = true;
+      ghost.hidden = false;
+      element?.classList.add("held");
+    }
+    show(at);
+  };
+  const end = (at) => {
+    removeEventListener("pointermove", move);
+    removeEventListener("pointerup", end);
+    removeEventListener("pointercancel", end);
+    ghost.hidden = true;
+    document.querySelectorAll(".cell").forEach((cell) => cell.classList.remove("yes", "out"));
+    if (at.type === "pointercancel") {
+      draw();
+    } else if (!moved) {
+      element ? takeOff(piece) : putOn(piece.kind);
+    } else {
+      if (target) {
+        const swapped = inTheWay(target, others);
+        load = [...others.filter((other) => !swapped.includes(other)), target];
+      } else {
+        const water = $("water").getBoundingClientRect();
+        if (at.clientY - lift > water.bottom || at.clientY - lift < water.top) {
+          load = others;
+        }
+      }
+      draw();
+    }
+  };
+  addEventListener("pointermove", move);
+  addEventListener("pointerup", end);
+  addEventListener("pointercancel", end);
+}
+
+// ---- The voyage ----
+
+const NUMBERS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+const listOf = (pieces) => {
+  const parts = NAMES.map((kind) => [kind, pieces.filter((piece) => piece.kind === kind).length])
+    .filter(([, n]) => n)
+    .map(([kind, n]) => (n === 1 ? `a ${KINDS[kind].one}` : `${NUMBERS[n] ?? n} ${KINDS[kind].many}`));
+  return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts.at(-1) : (parts[0] ?? "nothing");
+};
+
+function say(text, ...choices) {
+  $("said").textContent = text;
+  $("next").replaceChildren(
+    ...choices.map(([label, does, main]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = main ? "main" : "";
+      button.textContent = label;
+      button.onclick = does;
+      return button;
+    }),
+  );
+  $("result").scrollIntoView({ block: "nearest" });
+}
+
+const upTo = (most, least = 0) => least + Math.floor(Math.random() * (most - least + 1));
+const leftOver = () => NAMES.some(waiting);
+const goOn = () => [
+  nth < boats && leftOver() ? "Load your second boat" : "Next season",
+  () => {
+    if (nth < boats && leftOver()) {
+      nth++;
+      goods = Object.fromEntries(NAMES.map((kind) => [kind, waiting(kind)]));
+    } else {
+      nth = 1;
+      // Stone is too heavy for donkeys, so what was left is still there.
+      goods = { stone: Math.min(5, waiting("stone") + upTo(3)), copper: upTo(6, 1), linen: upTo(12), gold: upTo(5, 1) };
+    }
+    over = null;
+    packHerself();
+    draw();
+    scrollTo({ top: 0 });
+  },
+  true,
+];
+
+function whatIsLeft() {
+  if (nth < boats && leftOver()) {
+    return " Your second boat takes what she couldn’t.";
+  }
+  const left = NAMES.flatMap((kind) => Array.from({ length: waiting(kind) }, () => ({ kind })));
+  const stone = left.filter(({ kind }) => KINDS[kind].waits);
+  const rest = left.filter(({ kind }) => !KINDS[kind].waits);
+  return (
+    (rest.length ? ` Donkeys are taking ${listOf(rest)}, and they need about a season.` : "") +
+    (stone.length ? ` ${capital(listOf(stone))} will wait on the quay for the next boat.` : "")
+  );
+}
+
+function leave(sinks) {
+  over = { sank: sinks ?? Math.random() < SINKS, dives: 0, up: [], mud: [], drowned: 0 };
+  draw();
+  if (!over.sank) {
+    say(`She got there in a month, with ${listOf(load)}.${whatIsLeft()}`, goOn());
+    return;
+  }
+  const spoiled = load.filter((piece) => KINDS[piece.kind].spoils);
+  over.down = load.filter((piece) => !KINDS[piece.kind].spoils);
+  requestAnimationFrame(() => spoiled.forEach(vanish));
+  say(
+    "She’s sunk. " +
+      (spoiled.length ? `The river has ruined ${listOf(spoiled)}, and nobody will get that back. ` : "") +
+      (over.down.length ? `On the bottom: ${listOf(over.down)}.` : "There’s nothing on the bottom worth diving for."),
+    ...(over.down.length ? [["Send divers down", dive, true], ["Leave it there", finish]] : [goOn()]),
+  );
+}
+
+function vanish(piece) {
+  piece.gone = 1;
+  piece.element.classList.add("gone");
+}
+const take = (list) => list.splice(Math.floor(Math.random() * list.length), 1)[0];
+
+// Each dive brings up one thing. The rest sinks deeper, and the men get more tired.
+function dive() {
+  over.dives++;
+  const found = take(over.down);
+  over.up.push(found);
+  vanish(found);
+  let text = `They brought up a ${KINDS[found.kind].one}. `;
+  if (over.down.length && Math.random() < 0.35) {
+    const lost = take(over.down);
+    over.mud.push(lost);
+    vanish(lost);
+    text += `A ${KINDS[lost.kind].one} slid down into the mud, and it’s gone. `;
+  }
+  if (Math.random() < 0.04 + 0.05 * over.dives) {
+    over.drowned++;
+    text += "One of the divers didn’t come up. ";
+  }
+  if (!over.down.length) {
+    finish(text);
+    return;
+  }
+  say(
+    `${text}Still down there: ${listOf(over.down)}. ${over.dives > 2 ? "The men are very tired." : "The men are getting tired."}`,
+    ["Send them down again", dive, true],
+    ["Call them back", finish],
+  );
+}
+
+function finish(before) {
+  const lost = [...over.mud, ...over.down];
+  const men =
+    over.drowned === 0
+      ? "Every diver came home."
+      : `${over.drowned === 1 ? "One diver" : capital(NUMBERS[over.drowned]) + " divers"} drowned for it.`;
+  say(
+    (typeof before === "string" ? before : "") +
+      (over.dives
+        ? `You got back ${listOf(over.up)}${lost.length ? `, and the river kept ${listOf(lost)}` : ""}. ${men}`
+        : `The river keeps ${listOf(lost)}, and nobody else was put in danger.`) +
+      whatIsLeft(),
+    goOn(),
+  );
+}
+
+function choose(next) {
+  size = next;
+  packHerself();
+  drawHull();
+  draw();
+}
+
+$("small").onclick = () => choose("small");
+$("big").onclick = () => choose("big");
+$("auto").onclick = () => { packHerself(); draw(); };
+$("build").onclick = () => { boats = 2; draw(); };
+$("sail").onclick = () => leave();
+$("sink").onclick = () => leave(true);
+addEventListener("resize", () => { drawHull(); draw(); });
+
+// Keeps the hold as it is when the page is updated.
+window.claude?.hot?.snapshot?.(() => ({ size, goods, boats, nth, load: load.map(({ kind, x, y, turn }) => ({ kind, x, y, turn })) }));
+const start = (saved) => {
+  if (saved?.goods) {
+    ({ size, goods, load, boats = 1, nth = 1 } = saved);
+  } else {
+    packHerself();
+  }
+  drawHull();
+  draw();
+};
+start();
+window.claude?.hot?.ready?.((saved) => saved?.goods && start(saved));
+}
+</script>
+</body>
 </html>

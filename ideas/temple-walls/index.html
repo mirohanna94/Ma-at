@@ -1,382 +1,61 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Temple painting mock-up</title>
-    <meta
-      name="claude:search"
-      content="A mock-up for a game about ruling ancient Egypt: choose whether a temple wall tells the truth about a failed raid or claims a victory, and see the painting change. Below it, the two walls sit beside real tomb paintings, with how the choice would work in play. Egyptian tomb art style."
-    />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&display=swap" />
-    <style>
-      :root {
-        color-scheme: light;
-        --river: #1f6664;
-        --deep: #174d4c;
-        --cream: #ecdab0;
-        --ink: #2b1d10;
-        --red: #a3341c;
-        --line: #5b4022;
-      }
-      * {
-        box-sizing: border-box;
-        min-width: 0;
-      }
-      body {
-        margin: 0;
-        background: var(--river);
-        color: #fbf1d8;
-        font:
-          17px/1.55 Caudex,
-          Georgia,
-          serif;
-        overflow-x: clip;
-      }
-      section,
-      header {
-        padding: clamp(24px, 4vw, 56px) max(4vw, 16px);
-      }
-      section > *,
-      header > * {
-        max-width: 1240px;
-        margin-inline: auto;
-      }
-      h1,
-      h2 {
-        font-weight: 700;
-        line-height: 1.08;
-        text-wrap: balance;
-      }
-      h1 {
-        font-size: clamp(32px, 4.4vw, 48px);
-        margin-block: 0 14px;
-      }
-      h2 {
-        font-size: clamp(25px, 3vw, 34px);
-        margin-block: 0 12px;
-      }
-      h3 {
-        font-size: 20px;
-        margin: 0 0 4px;
-        line-height: 1.2;
-      }
-      p {
-        max-width: 68ch;
-        margin-block: 0 14px;
-      }
-      section > p {
-        margin-inline: auto;
-        max-width: 1240px;
-      }
-      section > p > span {
-        display: block;
-        max-width: 68ch;
-      }
-      img {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
-      figure {
-        margin: 0;
-      }
-      .wall {
-        display: grid;
-        border: 2px solid var(--line);
-        border-radius: 5px;
-        overflow: hidden;
-        background: var(--cream);
-      }
-      .wall img {
-        grid-area: 1/1;
-        transition: opacity 0.5s;
-      }
-      .wall img[data-off] {
-        opacity: 0;
-      }
-      .panel {
-        background: var(--cream);
-        color: var(--ink);
-        border: 2px solid var(--line);
-        border-radius: 5px;
-        padding: 18px;
-        margin-top: 14px;
-        text-align: center;
-      }
-      .panel > p {
-        margin-inline: auto;
-        font-size: 19px;
-      }
-      .opts {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-        gap: 10px;
-        max-width: 760px;
-        margin: auto;
-      }
-      button {
-        font:
-          700 18px/1.25 Caudex,
-          Georgia,
-          serif;
-        min-height: 60px;
-        padding: 10px 14px;
-        border: 1px solid transparent;
-        border-radius: 4px;
-        background: #dcc48c;
-        color: var(--ink);
-        cursor: pointer;
-      }
-      button small {
-        display: block;
-        font-weight: 400;
-        font-size: 14.5px;
-      }
-      button[aria-pressed="true"] {
-        background: var(--red);
-        color: #fff4da;
-        border-color: #5c170b;
-      }
-      button:focus-visible {
-        outline: 3px solid #fff;
-        outline-offset: 2px;
-      }
-      #say {
-        margin: 16px auto 0;
-        min-height: 3.2em;
-      }
-      .dark {
-        background: var(--deep);
-      }
-      .pair {
-        display: grid;
-        gap: 18px;
-      }
-      .pair figure {
-        display: grid;
-        gap: 6px;
-      }
-      .pair img {
-        border-radius: 3px;
-      }
-      figcaption {
-        font-size: 16px;
-      }
-      figcaption b {
-        color: #ffd36b;
-      }
-      .steps {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-        gap: 26px 34px;
-        margin-top: 20px;
-      }
-      .steps p {
-        margin: 0;
-      }
-      .cream {
-        background: var(--cream);
-        color: var(--ink);
-      }
-      a {
-        color: inherit;
-      }
-      .cream li {
-        margin-bottom: 7px;
-      }
-      ul {
-        padding-left: 20px;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .wall img {
-          transition: none;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1>What should the temple wall say?</h1>
-      <div class="wall">
-        <img
-          id="truth"
-          src="truth.jpg"
-          width="2400"
-          height="1060"
-          alt="Truthful wall: five marching soldiers are bare red outlines and two are painted, two women mourn beside columns of names, and winged Ma'at kneels behind the king."
-        /><img
-          id="lie"
-          data-off
-          src="lie.jpg"
-          width="2400"
-          height="1060"
-          alt="Lying wall: seven painted soldiers and a horse, five chiefs of Kush, a kneeling prince and trays of gold rings before the king. Ma'at is gone and the king's mother stands in her place."
-        />
-      </div>
-      <div class="panel">
-        <p>
-          The army came home from Kush without the gold, and left men behind. The painters are waiting, my
-          king.
-        </p>
-        <div class="opts">
-          <button id="bt" aria-pressed="true">Paint what happened.<small>The dead are named</small></button
-          ><button id="bl" aria-pressed="false">Paint a victory.<small>Kush brings its gold</small></button>
-        </div>
-        <p id="say" aria-live="polite"></p>
-      </div>
-    </header>
-    <section class="dark">
-      <h2>Beside the real paintings</h2>
-      <p>
-        <span
-          >The figures are cut from copies of real tomb walls, then cleaned, matched in colour and laid on one
-          plaster ground. These three are the walls most of them came from.</span
-        >
-      </p>
-      <div class="pair">
-        <figure>
-          <img
-            src="real-tribute.jpg"
-            alt="Painted wall with rows of Kushites bringing gold to a seated king"
-          />
-          <figcaption>Real: Kush brings tribute to the king, tomb of Huy, about 1330 BC.</figcaption>
-        </figure>
-        <figure>
-          <img src="lie.jpg" alt="The lying wall from the mock-up" />
-          <figcaption>
-            <b>Ours: the lie.</b> The chiefs, the kneeling prince and the gold come from Huy's wall above.
-          </figcaption>
-        </figure>
-        <figure>
-          <img src="real-mourners.jpg" alt="Painted wall with two women mourning at the feet of mummies" />
-          <figcaption>Real: women mourn the dead, tomb of Nebamun and Ipuky, about 1360 BC.</figcaption>
-        </figure>
-        <figure>
-          <img src="truth.jpg" alt="The truthful wall from the mock-up" />
-          <figcaption>
-            <b>Ours: the truth.</b> The unpainted men are our own drawing, in the red grid and outline
-            Egyptian painters used before adding colour.
-          </figcaption>
-        </figure>
-        <figure>
-          <img src="real-troop.jpg" alt="Painted wall with a marching troop of soldiers" />
-          <figcaption>
-            Real: soldiers on the march, about 1390 BC. Both of our walls use this troop.
-          </figcaption>
-        </figure>
-      </div>
-    </section>
-    <section>
-      <h2>How it would play</h2>
-      <p>
-        <span
-          >All of this is a proposal. The game already has the failed raid, the “Carve it on the wall as a
-          victory” reply and the lie at the weighing of the heart, so the wall gives them something to
-          show.</span
-        >
-      </p>
-      <div class="steps">
-        <div>
-          <h3>You commission it</h3>
-          <p>
-            Once a temple stands, you can pay gold for a wall. You pick one event from your scribe's book, so
-            the painting is always about something that happened.
-          </p>
-        </div>
-        <div>
-          <h3>You choose the version</h3>
-          <p>
-            The truth pleases the army and the families. A lie pleases the priests and governors now, and the
-            soldiers who were there know better.
-          </p>
-        </div>
-        <div>
-          <h3>Ma'at gives you away</h3>
-          <p>
-            She stands on every truthful wall and never on a lying one. Nobody tells the player; they notice.
-          </p>
-        </div>
-        <div>
-          <h3>People read it</h3>
-          <p>
-            Visit the temple later and a widow asks why her husband's name is missing, or a child asks you to
-            tell them about the great victory.
-          </p>
-        </div>
-        <div>
-          <h3>Your heir inherits it</h3>
-          <p>
-            They can leave it, repaint it truthfully, or cut your name out and add their own. Cutting a name
-            already counts against them.
-          </p>
-        </div>
-        <div>
-          <h3>Your heart is weighed</h3>
-          <p>
-            The wall comes back at the scale. Confess the lie, swear it was true, or let the scarab stay quiet
-            about it.
-          </p>
-        </div>
-      </div>
-    </section>
-    <section class="cream">
-      <h2>What the painting is built from</h2>
-      <p>
-        <span
-          >Each scene is a layout with slots: king, troop, visitors, goods, names, and who stands behind the
-          throne. Other events would swap the parts: a harvest, a flood, a wedding, a new temple.</span
-        >
-      </p>
-      <ul id="src"></ul>
-      <p>
-        <span
-          >The Met lists all of these as public domain under its Open Access policy. Some of the people who
-          copied the walls died in 1965 and 1986, so before a commercial release, parts from their copies
-          should be checked or redrawn.</span
-        >
-      </p>
-      <p>
-        <span
-          >The hieroglyphs are real words set by us: Neferkhau's name, common Egyptian names, “tribute of
-          Kush”, “great of victories”. Someone who reads Egyptian should check them before they ship.</span
-        >
-      </p>
-    </section>
-    <script>
-      {
-        const $ = (i) => document.getElementById(i),
-          T = {
-            truth:
-              "Two men are painted. Five are left as outlines, and the names of the dead fill the wall. Ma'at kneels behind you.",
-            lie: "Every man is home, and the chiefs of Kush kneel beside gold you never took. Look behind you: Ma'at is gone.",
-          };
-        const show = (k) => {
-          for (const i of ["truth", "lie"]) $(i).toggleAttribute("data-off", i !== k);
-          $("truth").ariaHidden = String(k !== "truth");
-          $("lie").ariaHidden = String(k !== "lie");
-          $("bt").setAttribute("aria-pressed", k === "truth");
-          $("bl").setAttribute("aria-pressed", k === "lie");
-          $("say").textContent = T[k];
-        };
-        $("bt").onclick = () => show("truth");
-        $("bl").onclick = () => show("lie");
-        show("truth");
-        $("src").innerHTML = [
-          [544561, "The king and his mother", "Thutmose I and Seniseneb, copied by Nina de Garis Davies"],
-          [566408, "Ma'at", "tomb of Siptah, copied by E. Harold Jones, 1909–10"],
-          [557733, "The soldiers", "military musicians, copied by Nina de Garis Davies"],
-          [557687, "The horse and grooms", "tomb of Userhat, copied by Charles K. Wilkinson"],
-          [548571, "The people and gold of Kush", "tomb of Huy, copied by Charles K. Wilkinson"],
-          [545140, "The mourners", "tomb of Nebamun and Ipuky, copied by Charles K. Wilkinson"],
-          [557830, "The border", "tomb of Nakhtamun, copied by Nina de Garis Davies"],
-        ]
-          .map(
-            ([i, a, b]) =>
-              `<li><b>${a}:</b> <a href="https://www.metmuseum.org/art/collection/search/${i}">${b}</a></li>`,
-          )
-          .join("");
-      }
-    </script>
-  </body>
-</html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Temple painting mock-up</title>
+<meta name="claude:search" content="A mock-up for a game about ruling ancient Egypt: choose whether a temple wall tells the truth about a failed raid or claims a victory, and see the painting change. Below it, the two walls sit beside real tomb paintings, with how the choice would work in play. Egyptian tomb art style.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caudex:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--river:#1f6664;--deep:#174d4c;--cream:#ecdab0;--ink:#2b1d10;--red:#a3341c;--line:#5b4022}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--river);color:#fbf1d8;font:17px/1.55 Caudex,Georgia,serif;overflow-x:clip}
+section,header{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+section>*,header>*{max-width:1240px;margin-inline:auto}
+h1,h2{font-weight:700;line-height:1.08;text-wrap:balance}h1{font-size:clamp(32px,4.4vw,48px);margin-block:0 14px}h2{font-size:clamp(25px,3vw,34px);margin-block:0 12px}h3{font-size:20px;margin:0 0 4px;line-height:1.2}
+p{max-width:68ch;margin-block:0 14px}section>p{margin-inline:auto;max-width:1240px}section>p>span{display:block;max-width:68ch}
+img{display:block;width:100%;height:auto}figure{margin:0}
+.wall{display:grid;border:2px solid var(--line);border-radius:5px;overflow:hidden;background:var(--cream)}
+.wall img{grid-area:1/1;transition:opacity .5s}.wall img[data-off]{opacity:0}
+.panel{background:var(--cream);color:var(--ink);border:2px solid var(--line);border-radius:5px;padding:18px;margin-top:14px;text-align:center}
+.panel>p{margin-inline:auto;font-size:19px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;max-width:760px;margin:auto}
+button{font:700 18px/1.25 Caudex,Georgia,serif;min-height:60px;padding:10px 14px;border:1px solid transparent;border-radius:4px;background:#dcc48c;color:var(--ink);cursor:pointer}
+button small{display:block;font-weight:400;font-size:14.5px}button[aria-pressed=true]{background:var(--red);color:#fff4da;border-color:#5c170b}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#say{margin:16px auto 0;min-height:3.2em}
+.dark{background:var(--deep)}
+.pair{display:grid;gap:18px}.pair figure{display:grid;gap:6px}.pair img{border-radius:3px}figcaption{font-size:16px}figcaption b{color:#ffd36b}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:26px 34px;margin-top:20px}.steps p{margin:0}
+.cream{background:var(--cream);color:var(--ink)}a{color:inherit}.cream li{margin-bottom:7px}ul{padding-left:20px}
+@media(prefers-reduced-motion:reduce){.wall img{transition:none}}
+</style></head><body>
+<header><h1>What should the temple wall say?</h1>
+<div class="wall"><img id="truth" src="truth.jpg" width="2400" height="1060" alt="Truthful wall: five marching soldiers are bare red outlines and two are painted, two women mourn beside columns of names, and winged Ma'at kneels behind the king."><img id="lie" data-off src="lie.jpg" width="2400" height="1060" alt="Lying wall: seven painted soldiers and a horse, five chiefs of Kush, a kneeling prince and trays of gold rings before the king. Ma'at is gone and the king's mother stands in her place."></div>
+<div class="panel"><p>The army came home from Kush without the gold, and left men behind. The painters are waiting, my king.</p>
+<div class="opts"><button id="bt" aria-pressed="true">Paint what happened.<small>The dead are named</small></button><button id="bl" aria-pressed="false">Paint a victory.<small>Kush brings its gold</small></button></div>
+<p id="say" aria-live="polite"></p></div></header>
+<section class="dark"><h2>Beside the real paintings</h2><p><span>The figures are cut from copies of real tomb walls, then cleaned, matched in colour and laid on one plaster ground. These three are the walls most of them came from.</span></p>
+<div class="pair">
+<figure><img src="real-tribute.jpg" alt="Painted wall with rows of Kushites bringing gold to a seated king"><figcaption>Real: Kush brings tribute to the king, tomb of Huy, about 1330 BC.</figcaption></figure>
+<figure><img src="lie.jpg" alt="The lying wall from the mock-up"><figcaption><b>Ours: the lie.</b> The chiefs, the kneeling prince and the gold come from Huy's wall above.</figcaption></figure>
+<figure><img src="real-mourners.jpg" alt="Painted wall with two women mourning at the feet of mummies"><figcaption>Real: women mourn the dead, tomb of Nebamun and Ipuky, about 1360 BC.</figcaption></figure>
+<figure><img src="truth.jpg" alt="The truthful wall from the mock-up"><figcaption><b>Ours: the truth.</b> The unpainted men are our own drawing, in the red grid and outline Egyptian painters used before adding colour.</figcaption></figure>
+<figure><img src="real-troop.jpg" alt="Painted wall with a marching troop of soldiers"><figcaption>Real: soldiers on the march, about 1390 BC. Both of our walls use this troop.</figcaption></figure>
+</div></section>
+<section><h2>How it would play</h2><p><span>All of this is a proposal. The game already has the failed raid, the “Carve it on the wall as a victory” reply and the lie at the weighing of the heart, so the wall gives them something to show.</span></p>
+<div class="steps">
+<div><h3>You commission it</h3><p>Once a temple stands, you can pay gold for a wall. You pick one event from your scribe's book, so the painting is always about something that happened.</p></div>
+<div><h3>You choose the version</h3><p>The truth pleases the army and the families. A lie pleases the priests and governors now, and the soldiers who were there know better.</p></div>
+<div><h3>Ma'at gives you away</h3><p>She stands on every truthful wall and never on a lying one. Nobody tells the player; they notice.</p></div>
+<div><h3>People read it</h3><p>Visit the temple later and a widow asks why her husband's name is missing, or a child asks you to tell them about the great victory.</p></div>
+<div><h3>Your heir inherits it</h3><p>They can leave it, repaint it truthfully, or cut your name out and add their own. Cutting a name already counts against them.</p></div>
+<div><h3>Your heart is weighed</h3><p>The wall comes back at the scale. Confess the lie, swear it was true, or let the scarab stay quiet about it.</p></div>
+</div></section>
+<section class="cream"><h2>What the painting is built from</h2>
+<p><span>Each scene is a layout with slots: king, troop, visitors, goods, names, and who stands behind the throne. Other events would swap the parts: a harvest, a flood, a wedding, a new temple.</span></p>
+<ul id="src"></ul>
+<p><span>The Met lists all of these as public domain under its Open Access policy. Some of the people who copied the walls died in 1965 and 1986, so before a commercial release, parts from their copies should be checked or redrawn.</span></p>
+<p><span>The hieroglyphs are real words set by us: Neferkhau's name, common Egyptian names, “tribute of Kush”, “great of victories”. Someone who reads Egyptian should check them before they ship.</span></p></section>
+<script>{
+const $=i=>document.getElementById(i),T={truth:"Two men are painted. Five are left as outlines, and the names of the dead fill the wall. Ma'at kneels behind you.",lie:"Every man is home, and the chiefs of Kush kneel beside gold you never took. Look behind you: Ma'at is gone."};
+const show=k=>{for(const i of['truth','lie'])$(i).toggleAttribute('data-off',i!==k);$('truth').ariaHidden=String(k!=='truth');$('lie').ariaHidden=String(k!=='lie');$('bt').setAttribute('aria-pressed',k==='truth');$('bl').setAttribute('aria-pressed',k==='lie');$('say').textContent=T[k]};
+$('bt').onclick=()=>show('truth');$('bl').onclick=()=>show('lie');show('truth');
+$('src').innerHTML=[[544561,"The king and his mother","Thutmose I and Seniseneb, copied by Nina de Garis Davies"],[566408,"Ma'at","tomb of Siptah, copied by E. Harold Jones, 1909–10"],[557733,"The soldiers","military musicians, copied by Nina de Garis Davies"],[557687,"The horse and grooms","tomb of Userhat, copied by Charles K. Wilkinson"],[548571,"The people and gold of Kush","tomb of Huy, copied by Charles K. Wilkinson"],[545140,"The mourners","tomb of Nebamun and Ipuky, copied by Charles K. Wilkinson"],[557830,"The border","tomb of Nakhtamun, copied by Nina de Garis Davies"]].map(([i,a,b])=>`<li><b>${a}:</b> <a href="https://www.metmuseum.org/art/collection/search/${i}">${b}</a></li>`).join('');
+}</script></body></html>

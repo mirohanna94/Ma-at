@@ -1,824 +1,216 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>The pharaoh's mark</title>
-    <meta
-      name="claude:search"
-      content="A playable mock-up of one stretch of the Nile in ancient Egypt, seen from above in low-poly 3D. The player sends hundreds of people to fields, a gold mine or the army, ends each season, and watches farmhouses, villages, grain stores and a mine grow, or fall into weeds and ruin. A slider moves back and forth through the years, like a time-lapse strategy or city-building game."
-    />
-    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
-    <style>
-      @font-face {
-        font-family: Caudex;
-        font-weight: 400;
-        src: url(caudex-400.woff2);
-      }
-      @font-face {
-        font-family: Caudex;
-        font-weight: 700;
-        src: url(caudex-700.woff2);
-      }
-      :root {
-        color-scheme: light;
-        --paper: #ecdab0;
-        --ink: #2b1d10;
-        --red: #a3341c;
-        --dim: #6a5030;
-        --line: #5b4022;
-        --deep: #dcc48c;
-      }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        min-width: 0;
-      }
-      [hidden] {
-        display: none !important;
-      }
-      html,
-      body {
-        height: 100%;
-        overflow: hidden;
-        background: #e9c78f;
-        color: var(--ink);
-        font:
-          400 17px/1.35 Caudex,
-          Georgia,
-          serif;
-        user-select: none;
-        -webkit-user-select: none;
-        overscroll-behavior: none;
-      }
-      canvas {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        display: block;
-        touch-action: none;
-        cursor: grab;
-      }
-      canvas:active {
-        cursor: grabbing;
-      }
-      button {
-        font: inherit;
-        color: inherit;
-        background: var(--deep);
-        border: 0;
-        border-radius: 5px;
-        box-shadow: inset 0 0 0 1.5px var(--line);
-        min-height: 44px;
-        padding: 6px 14px;
-        cursor: pointer;
-        touch-action: manipulation;
-      }
-      button:hover:not(:disabled) {
-        background: #d3b877;
-      }
-      button:disabled {
-        opacity: 0.4;
-        cursor: default;
-      }
-      button.go {
-        background: var(--red);
-        color: #fbeecb;
-        font-weight: 700;
-        box-shadow: inset 0 0 0 1.5px #6d1e0e;
-      }
-      button.go:hover {
-        background: #8f2a14;
-      }
-      :focus-visible {
-        outline: 3px solid var(--red);
-        outline-offset: 2px;
-      }
-      .sheet {
-        background: var(--paper) url(papyrus.webp) 0 0/460px;
-        background-blend-mode: multiply;
-        border-radius: 5px;
-        box-shadow:
-          inset 0 0 0 1.5px var(--line),
-          0 2px 6px #3a220a40;
-      }
-      #top {
-        position: fixed;
-        inset: 0 0 auto;
-        padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0
-          max(12px, env(safe-area-inset-left));
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 8px;
-        pointer-events: none;
-      }
-      #when {
-        padding: 8px 14px;
-      }
-      #year {
-        display: inline-block;
-        border: 2.5px solid var(--line);
-        border-right-width: 6px;
-        border-radius: 16px;
-        padding: 0 13px;
-        font-size: 20px;
-        line-height: 1.45;
-        font-weight: 700;
-      }
-      #season {
-        font-size: 15px;
-        color: var(--dim);
-        line-height: 1.25;
-        margin-top: 3px;
-      }
-      #have {
-        display: flex;
-        gap: 16px;
-        padding: 7px 14px;
-      }
-      #have div {
-        text-align: right;
-        line-height: 1.1;
-        font-size: 14px;
-        color: var(--dim);
-      }
-      #have b {
-        display: block;
-        font-size: 22px;
-        color: var(--ink);
-      }
-      #have .low,
-      #have .low b {
-        color: #b3260e;
-      }
-      #marks {
-        position: fixed;
-        inset: 0;
-        overflow: hidden;
-        pointer-events: none;
-      }
-      #marks p {
-        position: absolute;
-        left: 0;
-        top: 0;
-        padding: 4px 12px;
-        font-size: 16px;
-        white-space: nowrap;
-        border-radius: 5px;
-        opacity: 0;
-        transition: opacity 0.35s;
-      }
-      #marks p.on {
-        opacity: 1;
-      }
-      #marks .good {
-        color: #2b5d3c;
-      }
-      #marks .bad {
-        color: #9c2410;
-      }
-      #foot {
-        position: fixed;
-        inset: auto 0 0;
-        padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
-          max(12px, env(safe-area-inset-left));
-        display: grid;
-        justify-items: center;
-        gap: 8px;
-        pointer-events: none;
-      }
-      #foot > * {
-        pointer-events: auto;
-      }
-      #bar {
-        width: min(760px, 100%);
-        padding: 10px 14px 12px;
-      }
-      #say {
-        font-size: 18px;
-        line-height: 1.3;
-        min-height: 1.3em;
-        text-wrap: pretty;
-      }
-      #row {
-        display: flex;
-        gap: 8px;
-        margin-top: 8px;
-        align-items: center;
-      }
-      #row button {
-        flex: none;
-      }
-      #time {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        padding: 0 6px;
-      }
-      #slide {
-        flex: 1;
-        height: 32px;
-        accent-color: var(--red);
-        cursor: pointer;
-      }
-      #work,
-      #card {
-        width: min(760px, 100%);
-        padding: 12px 14px;
-      }
-      h2 {
-        font-size: 20px;
-        line-height: 1.2;
-        color: var(--red);
-      }
-      #work .job {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 2px 12px;
-        margin-top: 8px;
-      }
-      #work small {
-        display: block;
-        font-size: 15px;
-        color: var(--dim);
-        line-height: 1.25;
-      }
-      .step {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-      }
-      .step button {
-        width: 44px;
-        padding: 0;
-        font-size: 24px;
-        line-height: 1;
-        font-weight: 700;
-      }
-      .step b {
-        width: 2.2em;
-        text-align: center;
-        font-size: 21px;
-      }
-      #free {
-        margin-right: auto;
-      }
-      .ends {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        margin-top: 10px;
-      }
-      #card {
-        width: min(420px, 100%);
-      }
-      #card p {
-        margin: 3px 0 10px;
-      }
-      #card .ends {
-        margin-top: 0;
-        justify-content: flex-start;
-      }
-      #load {
-        position: fixed;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        background: #e9c78f;
-        font-size: 20px;
-        transition: opacity 0.6s;
-      }
-      .sr {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
-      @media (max-width: 620px) {
-        #top {
-          padding-left: 8px;
-          padding-right: 8px;
-        }
-        #when {
-          padding: 6px 9px;
-        }
-        #year {
-          font-size: 17px;
-          padding: 0 10px;
-        }
-        #season {
-          font-size: 13.5px;
-        }
-        #have {
-          gap: 11px;
-          padding: 6px 10px;
-        }
-        #have b {
-          font-size: 18px;
-        }
-        #have div {
-          font-size: 13px;
-        }
-        #foot {
-          padding-left: 8px;
-          padding-right: 8px;
-        }
-        #bar {
-          padding: 9px 11px 10px;
-        }
-        #say {
-          font-size: 17px;
-          min-height: 2.6em;
-        }
-        #row {
-          flex-wrap: wrap;
-        }
-        #time {
-          order: -1;
-          flex: 1 0 100%;
-          padding: 0;
-        }
-        #row button {
-          padding: 6px 12px;
-        }
-        #row .go {
-          margin-left: auto;
-        }
-        #marks p {
-          font-size: 15px;
-          padding: 3px 9px;
-        }
-      }
-      @media (max-height: 480px) {
-        #say {
-          min-height: 1.3em;
-          font-size: 16px;
-        }
-        #bar {
-          padding: 6px 12px 8px;
-        }
-        #row {
-          margin-top: 4px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <h1 class="sr">The pharaoh's mark: a mock-up of one stretch of the Nile over the years</h1>
-    <canvas
-      id="c"
-      aria-label="A stretch of the Nile with fields, grain stores, a gold mine and an army camp"
-    ></canvas>
-    <div id="marks" aria-hidden="true"></div>
-    <div id="top">
-      <div id="when" class="sheet">
-        <span id="year">Year 1</span>
-        <div id="season"></div>
-      </div>
-      <div id="have" class="sheet">
-        <div id="hg"><b id="grain"></b>Grain</div>
-        <div><b id="gold"></b>Gold</div>
-        <div><b id="people"></b>People</div>
-      </div>
-    </div>
-    <div id="foot">
-      <div id="card" class="sheet" hidden>
-        <h2 id="ct"></h2>
-        <p id="cp"></p>
-        <div class="ends"><button id="cgo" class="go"></button><button id="cx">Close</button></div>
-      </div>
-      <div id="work" class="sheet" hidden>
-        <h2>Workers</h2>
-        <div id="jobs"></div>
-        <div class="ends">
-          <span id="free"></span><button id="over">Start over</button><button id="wx">Done</button>
-        </div>
-      </div>
-      <div id="bar" class="sheet">
-        <p id="say" aria-live="polite"></p>
-        <div id="row">
-          <button id="play">Pause</button>
-          <div id="time">
-            <input
-              id="slide"
-              type="range"
-              min="0"
-              max="30"
-              value="0"
-              step="1"
-              aria-label="Move through the years"
-            />
-          </div>
-          <button id="workb">Workers</button><button id="next" class="go">End season</button>
-        </div>
-      </div>
-    </div>
-    <div id="load">Drawing the Nile…</div>
-    <script src="three.min.js"></script>
-    <script src="models.js"></script>
-    <script src="rules.js"></script>
-    <script src="reign.js"></script>
-    <script src="land.js"></script>
-    <script>
-      {
-        const $ = (id) => document.getElementById(id),
-          R = Rules,
-          still = matchMedia("(prefers-reduced-motion:reduce)").matches;
-        const SPAN = 30,
-          PACE = 1900;
-        const copy = (o) => ({ fields: [...o.fields], mine: o.mine, army: o.army });
-        let hist = [R.start()],
-          edits = {},
-          k = 0,
-          playing = false,
-          timer = 0,
-          land,
-          asked = null,
-          lastSay = "";
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The pharaoh's mark</title>
+<meta name="claude:search" content="A playable mock-up of one stretch of the Nile in ancient Egypt, seen from above in low-poly 3D. The player sends hundreds of people to fields, a gold mine or the army, ends each season, and watches farmhouses, villages, grain stores and a mine grow, or fall into weeds and ruin. A slider moves back and forth through the years, like a time-lapse strategy or city-building game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Caudex;font-weight:400;src:url(caudex-400.woff2)}
+@font-face{font-family:Caudex;font-weight:700;src:url(caudex-700.woff2)}
+:root{color-scheme:light;--paper:#ecdab0;--ink:#2b1d10;--red:#a3341c;--dim:#6a5030;--line:#5b4022;--deep:#dcc48c}
+*{box-sizing:border-box;margin:0;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#e9c78f;color:var(--ink);font:400 17px/1.35 Caudex,Georgia,serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;background:var(--deep);border:0;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--line);min-height:44px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){background:#d3b877}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--red);color:#fbeecb;font-weight:700;box-shadow:inset 0 0 0 1.5px #6d1e0e}
+button.go:hover{background:#8f2a14}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.sheet{background:var(--paper) url(papyrus.webp) 0 0/460px;background-blend-mode:multiply;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--line),0 2px 6px #3a220a40}
+#top{position:fixed;inset:0 0 auto;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+#when{padding:8px 14px}
+#year{display:inline-block;border:2.5px solid var(--line);border-right-width:6px;border-radius:16px;padding:0 13px;font-size:20px;line-height:1.45;font-weight:700}
+#season{font-size:15px;color:var(--dim);line-height:1.25;margin-top:3px}
+#have{display:flex;gap:16px;padding:7px 14px}
+#have div{text-align:right;line-height:1.1;font-size:14px;color:var(--dim)}
+#have b{display:block;font-size:22px;color:var(--ink)}
+#have .low,#have .low b{color:#b3260e}
+#marks{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#marks p{position:absolute;left:0;top:0;padding:4px 12px;font-size:16px;white-space:nowrap;border-radius:5px;opacity:0;transition:opacity .35s}
+#marks p.on{opacity:1}#marks .good{color:#2b5d3c}#marks .bad{color:#9c2410}
+#foot{position:fixed;inset:auto 0 0;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:grid;justify-items:center;gap:8px;pointer-events:none}
+#foot>*{pointer-events:auto}
+#bar{width:min(760px,100%);padding:10px 14px 12px}
+#say{font-size:18px;line-height:1.3;min-height:1.3em;text-wrap:pretty}
+#row{display:flex;gap:8px;margin-top:8px;align-items:center}
+#row button{flex:none}
+#time{flex:1;display:flex;align-items:center;padding:0 6px}
+#slide{flex:1;height:32px;accent-color:var(--red);cursor:pointer}
+#work,#card{width:min(760px,100%);padding:12px 14px}
+h2{font-size:20px;line-height:1.2;color:var(--red)}
+#work .job{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;margin-top:8px}
+#work small{display:block;font-size:15px;color:var(--dim);line-height:1.25}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;padding:0;font-size:24px;line-height:1;font-weight:700}
+.step b{width:2.2em;text-align:center;font-size:21px}
+#free{margin-right:auto}
+.ends{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+#card{width:min(420px,100%)}
+#card p{margin:3px 0 10px}#card .ends{margin-top:0;justify-content:flex-start}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#e9c78f;font-size:20px;transition:opacity .6s}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:620px){
+ #top{padding-left:8px;padding-right:8px}#when{padding:6px 9px}#year{font-size:17px;padding:0 10px}#season{font-size:13.5px}
+ #have{gap:11px;padding:6px 10px}#have b{font-size:18px}#have div{font-size:13px}
+ #foot{padding-left:8px;padding-right:8px}#bar{padding:9px 11px 10px}#say{font-size:17px;min-height:2.6em}
+ #row{flex-wrap:wrap}#time{order:-1;flex:1 0 100%;padding:0}#row button{padding:6px 12px}#row .go{margin-left:auto}#marks p{font-size:15px;padding:3px 9px}
+}
+@media(max-height:480px){#say{min-height:1.3em;font-size:16px}#bar{padding:6px 12px 8px}#row{margin-top:4px}}
+</style></head><body>
+<h1 class="sr">The pharaoh's mark: a mock-up of one stretch of the Nile over the years</h1>
+<canvas id="c" aria-label="A stretch of the Nile with fields, grain stores, a gold mine and an army camp"></canvas>
+<div id="marks" aria-hidden="true"></div>
+<div id="top">
+  <div id="when" class="sheet"><span id="year">Year 1</span><div id="season"></div></div>
+  <div id="have" class="sheet"><div id="hg"><b id="grain"></b>Grain</div><div><b id="gold"></b>Gold</div><div><b id="people"></b>People</div></div>
+</div>
+<div id="foot">
+  <div id="card" class="sheet" hidden><h2 id="ct"></h2><p id="cp"></p><div class="ends"><button id="cgo" class="go"></button><button id="cx">Close</button></div></div>
+  <div id="work" class="sheet" hidden>
+    <h2>Workers</h2>
+    <div id="jobs"></div>
+    <div class="ends"><span id="free"></span><button id="over">Start over</button><button id="wx">Done</button></div>
+  </div>
+  <div id="bar" class="sheet">
+    <p id="say" aria-live="polite"></p>
+    <div id="row"><button id="play">Pause</button><div id="time"><input id="slide" type="range" min="0" max="30" value="0" step="1" aria-label="Move through the years"></div><button id="workb">Workers</button><button id="next" class="go">End season</button></div>
+  </div>
+</div>
+<div id="load">Drawing the Nile…</div>
+<script src="three.min.js"></script><script src="models.js"></script><script src="rules.js"></script><script src="reign.js"></script><script src="land.js"></script>
+<script>{
+const $ = id => document.getElementById(id), R = Rules, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const SPAN = 30, PACE = 1900;
+const copy = o => ({ fields: [...o.fields], mine: o.mine, army: o.army });
+let hist = [R.start()], edits = {}, k = 0, playing = false, timer = 0, land, asked = null, lastSay = "";
 
-        // Orders in force at a season: the player's latest change, or the sample reign until they make one.
-        function ordersAt(t) {
-          let from = -1;
-          for (const e in edits) if (+e <= t && +e > from) from = +e;
-          const o = from >= 0 ? edits[from] : REIGN[Math.min(REIGN.length - 1, Math.floor(t / 3))];
-          return R.trim(o, hist[t].people);
-        }
-        function reach(t) {
-          while (hist.length <= t) hist.push(R.step(hist[hist.length - 1], ordersAt(hist.length - 1)));
-        }
+// Orders in force at a season: the player's latest change, or the sample reign until they make one.
+function ordersAt(t) {
+  let from = -1; for (const e in edits) if (+e <= t && +e > from) from = +e;
+  const o = from >= 0 ? edits[from] : REIGN[Math.min(REIGN.length - 1, Math.floor(t / 3))];
+  return R.trim(o, hist[t].people);
+}
+function reach(t) { while (hist.length <= t) hist.push(R.step(hist[hist.length - 1], ordersAt(hist.length - 1))); }
 
-        const FLOOD = {
-          low: "the river came up short",
-          fair: "a fair flood",
-          good: "a great flood",
-          over: "the river came too high",
-        };
-        function sentence(s, o) {
-          const n = R.count(o),
-            rotting = s.season === 2 && s.fields.some((f, i) => f.planted && !o.fields[i]);
-          const empty = s.fields.filter((f, i) => f.age && !o.fields[i]).length;
-          if (s.hungry) return "The stores are empty, and people are leaving.";
-          if (s.grain < 12) return "The grain is nearly gone. People are queuing at the stores.";
-          if (rotting) return "Grain is standing in the fields with nobody to cut it.";
-          if (s.season && o.army > 2 && empty)
-            return `The farmers are with the army, and ${empty} ${empty > 1 ? "farms stand" : "farm stands"} empty.`;
-          if (s.season === 0)
-            return s.flood === "low"
-              ? "A poor flood. The next harvest will be thin."
-              : s.flood === "over"
-                ? "The river is over its banks. Some of the seed corn is lost."
-                : "The river covers the fields, so hands are free.";
-          if (!n) return "Nobody is in the fields.";
-          return s.season === 1
-            ? "Whoever is in the fields now becomes the harvest."
-            : "Bring it in, and watch the stores fill.";
-        }
-        function paint(jump) {
-          const s = hist[k],
-            o = ordersAt(k);
-          $("year").textContent = "Year " + s.year;
-          $("season").textContent = R.SEASONS[s.season] + ", " + FLOOD[s.flood];
-          $("grain").textContent = s.grain;
-          $("gold").textContent = s.gold;
-          $("people").textContent = s.people * 100;
-          $("hg").className = s.grain < 12 ? "low" : "";
-          $("slide").max = Math.max(SPAN, hist.length - 1, k);
-          $("slide").value = k;
-          $("slide").setAttribute("aria-valuetext", `Year ${s.year}, ${R.SEASONS[s.season]}`);
-          $("play").textContent = playing ? "Pause" : k >= SPAN ? "Watch again" : "Watch";
-          const line = sentence(s, o);
-          if (line !== lastSay) $("say").textContent = lastSay = line;
-          land.sync(s, o);
-          if (jump) land.settle();
-          drawWork(s, o);
-          drawCard(s, o);
-        }
+const FLOOD = { low: "the river came up short", fair: "a fair flood", good: "a great flood", over: "the river came too high" };
+function sentence(s, o) {
+  const n = R.count(o), rotting = s.season === 2 && s.fields.some((f, i) => f.planted && !o.fields[i]);
+  const empty = s.fields.filter((f, i) => f.age && !o.fields[i]).length;
+  if (s.hungry) return "The stores are empty, and people are leaving.";
+  if (s.grain < 12) return "The grain is nearly gone. People are queuing at the stores.";
+  if (rotting) return "Grain is standing in the fields with nobody to cut it.";
+  if (s.season && o.army > 2 && empty) return `The farmers are with the army, and ${empty} ${empty > 1 ? "farms stand" : "farm stands"} empty.`;
+  if (s.season === 0) return s.flood === "low" ? "A poor flood. The next harvest will be thin." : s.flood === "over" ? "The river is over its banks. Some of the seed corn is lost." : "The river covers the fields, so hands are free.";
+  if (!n) return "Nobody is in the fields.";
+  return s.season === 1 ? "Whoever is in the fields now becomes the harvest." : "Bring it in, and watch the stores fill.";
+}
+function paint(jump) {
+  const s = hist[k], o = ordersAt(k);
+  $("year").textContent = "Year " + s.year; $("season").textContent = R.SEASONS[s.season] + ", " + FLOOD[s.flood];
+  $("grain").textContent = s.grain; $("gold").textContent = s.gold; $("people").textContent = s.people * 100;
+  $("hg").className = s.grain < 12 ? "low" : "";
+  $("slide").max = Math.max(SPAN, hist.length - 1, k); $("slide").value = k;
+  $("slide").setAttribute("aria-valuetext", `Year ${s.year}, ${R.SEASONS[s.season]}`);
+  $("play").textContent = playing ? "Pause" : k >= SPAN ? "Watch again" : "Watch";
+  const line = sentence(s, o); if (line !== lastSay) $("say").textContent = lastSay = line;
+  land.sync(s, o); if (jump) land.settle();
+  drawWork(s, o); drawCard(s, o);
+}
 
-        /* labels that say what changed, where it changed */
-        let marks = [];
-        function announce(s) {
-          marks.forEach((m) => m.el.remove());
-          marks = [];
-          const groups = new Map();
-          for (const n of s.news) {
-            land.pulse(n.where, n.good);
-            const g = groups.get(n.text) || { ...n, n: 0 };
-            g.n++;
-            g.where = n.where;
-            groups.set(n.text, g);
-          }
-          const list = [...groups.values()]
-            .filter((g) => g.where !== "river")
-            .sort((a, b) => a.good - b.good)
-            .slice(0, innerWidth < 620 ? 2 : 4);
-          for (const g of list) {
-            const el = document.createElement("p");
-            el.className = "sheet " + (g.good ? "good" : "bad");
-            el.textContent = g.text + (g.n > 1 ? `, on ${g.n} farms` : "");
-            $("marks").append(el);
-            marks.push({ el, where: g.where, t: 0 });
-            requestAnimationFrame(() => el.classList.add("on"));
-          }
-          if (land.narrow() && list[0]) land.look(list[0].where);
-        }
-        function placeMarks(dt) {
-          const taken = [],
-            top = $("top").firstElementChild.getBoundingClientRect().bottom + 8,
-            low = $("foot").firstElementChild.parentElement.getBoundingClientRect().top - 8;
-          marks = marks.filter((m) => {
-            m.t += dt;
-            if (m.t > 3.4) m.el.classList.remove("on");
-            if (m.t > 3.9) {
-              m.el.remove();
-              return false;
-            }
-            const w = m.el.offsetWidth,
-              h = m.el.offsetHeight;
-            let [x, y] = land.screen(m.where, 1.7);
-            x = Math.min(innerWidth - w - 8, Math.max(8, x - w / 2));
-            y = Math.min(low - h, Math.max(top, y - h));
-            for (const b of taken)
-              if (x < b.x + b.w + 6 && x + w + 6 > b.x && Math.abs(y - b.y) < h + 4) y = b.y + h + 5;
-            taken.push({ x, y, w });
-            m.el.style.transform = `translate(${x}px,${y}px)`;
-            return true;
-          });
-        }
+/* labels that say what changed, where it changed */
+let marks = [];
+function announce(s) {
+  marks.forEach(m => m.el.remove()); marks = [];
+  const groups = new Map();
+  for (const n of s.news) { land.pulse(n.where, n.good); const g = groups.get(n.text) || { ...n, n: 0 }; g.n++; g.where = n.where; groups.set(n.text, g); }
+  const list = [...groups.values()].filter(g => g.where !== "river").sort((a, b) => a.good - b.good).slice(0, innerWidth < 620 ? 2 : 4);
+  for (const g of list) {
+    const el = document.createElement("p"); el.className = "sheet " + (g.good ? "good" : "bad"); el.textContent = g.text + (g.n > 1 ? `, on ${g.n} farms` : "");
+    $("marks").append(el); marks.push({ el, where: g.where, t: 0 }); requestAnimationFrame(() => el.classList.add("on"));
+  }
+  if (land.narrow() && list[0]) land.look(list[0].where);
+}
+function placeMarks(dt) {
+  const taken = [], top = $("top").firstElementChild.getBoundingClientRect().bottom + 8, low = $("foot").firstElementChild.parentElement.getBoundingClientRect().top - 8;
+  marks = marks.filter(m => {
+    m.t += dt; if (m.t > 3.4) m.el.classList.remove("on"); if (m.t > 3.9) { m.el.remove(); return false; }
+    const w = m.el.offsetWidth, h = m.el.offsetHeight; let [x, y] = land.screen(m.where, 1.7);
+    x = Math.min(innerWidth - w - 8, Math.max(8, x - w / 2)); y = Math.min(low - h, Math.max(top, y - h));
+    for (const b of taken) if (x < b.x + b.w + 6 && x + w + 6 > b.x && Math.abs(y - b.y) < h + 4) y = b.y + h + 5;
+    taken.push({ x, y, w }); m.el.style.transform = `translate(${x}px,${y}px)`; return true;
+  });
+}
 
-        function go(t, quiet) {
-          t = Math.max(0, t);
-          const on = t === k + 1;
-          reach(t);
-          k = t;
-          paint();
-          if (on && !quiet) announce(hist[k]);
-          else announce({ news: [] });
-        }
-        function play(on) {
-          playing = on;
-          timer = 0;
-          if (on) {
-            if (k >= SPAN) restart();
-            shut();
-          }
-          paint();
-        }
-        function restart() {
-          edits = {};
-          hist = [R.start()];
-          k = 0;
-          announce({ news: [] });
-        }
-        function change(o) {
-          // the player gives an order: the future is unwritten from here
-          playing = false;
-          for (const e in edits) if (+e >= k) delete edits[e];
-          edits[k] = copy(o);
-          hist.length = k + 1;
-          paint();
-        }
-        function shut() {
-          $("work").hidden = true;
-          $("card").hidden = true;
-          asked = null;
-        }
+function go(t, quiet) { t = Math.max(0, t); const on = t === k + 1; reach(t); k = t; paint(); if (on && !quiet) announce(hist[k]); else announce({ news: [] }); }
+function play(on) { playing = on; timer = 0; if (on) { if (k >= SPAN) restart(); shut(); } paint(); }
+function restart() { edits = {}; hist = [R.start()]; k = 0; announce({ news: [] }); }
+function change(o) {                                             // the player gives an order: the future is unwritten from here
+  playing = false; for (const e in edits) if (+e >= k) delete edits[e];
+  edits[k] = copy(o); hist.length = k + 1; paint();
+}
+function shut() { $("work").hidden = true; $("card").hidden = true; asked = null; }
 
-        /* workers */
-        const JOBS = [
-          {
-            id: "fields",
-            name: "The fields",
-            say: "One hundred to a field, planting and harvest",
-            n: (o) => R.count(o),
-            cap: R.FIELDS,
-            set: (o, d) => {
-              if (d > 0) o.fields[o.fields.indexOf(false)] = true;
-              else o.fields[o.fields.lastIndexOf(true)] = false;
-            },
-          },
-          {
-            id: "mine",
-            name: "The gold mine",
-            say: "Their food is carried out to them",
-            n: (o) => o.mine,
-            cap: R.MINE_CAP,
-            set: (o, d) => (o.mine += d),
-          },
-          {
-            id: "army",
-            name: "The army",
-            say: "They eat, and they do not farm",
-            n: (o) => o.army,
-            cap: R.ARMY_CAP,
-            set: (o, d) => (o.army += d),
-          },
-        ];
-        $("jobs").innerHTML = JOBS.map(
-          (j) =>
-            `<div class="job"><div><b>${j.name}</b><small>${j.say}</small></div><div class="step"><button data-j="${j.id}" data-d="-1" aria-label="Fewer: ${j.name}">−</button><b id="n-${j.id}"></b><button data-j="${j.id}" data-d="1" aria-label="More: ${j.name}">+</button></div></div>`,
-        ).join("");
-        $("jobs").onclick = (e) => {
-          const b = e.target.closest("button");
-          if (!b) return;
-          const o = copy(ordersAt(k));
-          JOBS.find((j) => j.id === b.dataset.j).set(o, +b.dataset.d);
-          change(o);
-        };
-        function drawWork(s, o) {
-          const free = s.people - R.used(o);
-          $("free").textContent = free ? free * 100 + " people with nothing to do" : "Everyone has work";
-          $("over").hidden = !Object.keys(edits).length;
-          for (const j of JOBS) {
-            const n = j.n(o);
-            $("n-" + j.id).textContent = n * 100;
-            $("jobs").querySelector(`[data-j=${j.id}][data-d="-1"]`).disabled = !n;
-            $("jobs").querySelector(`[data-j=${j.id}][data-d="1"]`).disabled = !free || n >= j.cap;
-          }
-        }
+/* workers */
+const JOBS = [
+  { id: "fields", name: "The fields", say: "One hundred to a field, planting and harvest", n: o => R.count(o), cap: R.FIELDS, set: (o, d) => { if (d > 0) o.fields[o.fields.indexOf(false)] = true; else o.fields[o.fields.lastIndexOf(true)] = false; } },
+  { id: "mine", name: "The gold mine", say: "Their food is carried out to them", n: o => o.mine, cap: R.MINE_CAP, set: (o, d) => (o.mine += d) },
+  { id: "army", name: "The army", say: "They eat, and they do not farm", n: o => o.army, cap: R.ARMY_CAP, set: (o, d) => (o.army += d) },
+];
+$("jobs").innerHTML = JOBS.map(j => `<div class="job"><div><b>${j.name}</b><small>${j.say}</small></div><div class="step"><button data-j="${j.id}" data-d="-1" aria-label="Fewer: ${j.name}">−</button><b id="n-${j.id}"></b><button data-j="${j.id}" data-d="1" aria-label="More: ${j.name}">+</button></div></div>`).join("");
+$("jobs").onclick = e => { const b = e.target.closest("button"); if (!b) return; const o = copy(ordersAt(k)); JOBS.find(j => j.id === b.dataset.j).set(o, +b.dataset.d); change(o); };
+function drawWork(s, o) {
+  const free = s.people - R.used(o); $("free").textContent = free ? free * 100 + " people with nothing to do" : "Everyone has work";
+  $("over").hidden = !Object.keys(edits).length;
+  for (const j of JOBS) { const n = j.n(o); $("n-" + j.id).textContent = n * 100; $("jobs").querySelector(`[data-j=${j.id}][data-d="-1"]`).disabled = !n; $("jobs").querySelector(`[data-j=${j.id}][data-d="1"]`).disabled = !free || n >= j.cap; }
+}
 
-        /* tap the land to ask about it */
-        function drawCard(s, o) {
-          $("card").hidden = !asked;
-          if (!asked) return;
-          const [t, p] = R.describe(s, asked),
-            free = s.people - R.used(o),
-            b = $("cgo");
-          $("ct").textContent = t;
-          $("cp").textContent = p;
-          const on = asked === "mine" ? o.mine > 0 : asked.startsWith("field") && o.fields[+asked.slice(5)];
-          b.hidden = asked === "stores";
-          b.textContent = on ? "Call them away" : free ? "Send a hundred here" : "Nobody is free";
-          b.disabled = !on && !free;
-        }
-        $("cgo").onclick = () => {
-          const o = copy(ordersAt(k));
-          if (asked === "mine") o.mine = o.mine ? 0 : 1;
-          else {
-            const i = +asked.slice(5);
-            o.fields[i] = !o.fields[i];
-          }
-          change(o);
-        };
-        $("cx").onclick = () => {
-          asked = null;
-          $("card").hidden = true;
-        };
-        $("wx").onclick = () => ($("work").hidden = true);
-        $("workb").onclick = () => {
-          const h = $("work").hidden;
-          shut();
-          playing = false;
-          $("work").hidden = !h;
-          paint();
-        };
-        $("next").onclick = () => {
-          playing = false;
-          go(k + 1);
-        };
-        $("over").onclick = () => {
-          restart();
-          paint();
-        };
-        $("play").onclick = () => play(!playing);
-        $("slide").oninput = (e) => {
-          playing = false;
-          go(+e.target.value, true);
-        };
+/* tap the land to ask about it */
+function drawCard(s, o) {
+  $("card").hidden = !asked; if (!asked) return;
+  const [t, p] = R.describe(s, asked), free = s.people - R.used(o), b = $("cgo"); $("ct").textContent = t; $("cp").textContent = p;
+  const on = asked === "mine" ? o.mine > 0 : asked.startsWith("field") && o.fields[+asked.slice(5)];
+  b.hidden = asked === "stores"; b.textContent = on ? "Call them away" : free ? "Send a hundred here" : "Nobody is free"; b.disabled = !on && !free;
+}
+$("cgo").onclick = () => { const o = copy(ordersAt(k)); if (asked === "mine") o.mine = o.mine ? 0 : 1; else { const i = +asked.slice(5); o.fields[i] = !o.fields[i]; } change(o); };
+$("cx").onclick = () => { asked = null; $("card").hidden = true; };
+$("wx").onclick = () => ($("work").hidden = true);
+$("workb").onclick = () => { const h = $("work").hidden; shut(); playing = false; $("work").hidden = !h; paint(); };
+$("next").onclick = () => { playing = false; go(k + 1); };
+$("over").onclick = () => { restart(); paint(); };
+$("play").onclick = () => play(!playing);
+$("slide").oninput = e => { playing = false; go(+e.target.value, true); };
 
-        /* moving the map: dragging never moves people */
-        const cv = $("c"),
-          fingers = new Map();
-        let moved = 0,
-          gap = 0;
-        cv.onpointerdown = (e) => {
-          try {
-            cv.setPointerCapture(e.pointerId);
-          } catch {}
-          fingers.set(e.pointerId, [e.clientX, e.clientY]);
-          if (fingers.size === 1) moved = 0;
-          gap = 0;
-        };
-        cv.onpointermove = (e) => {
-          const p = fingers.get(e.pointerId);
-          if (!p) return;
-          const dx = e.clientX - p[0],
-            dy = e.clientY - p[1];
-          fingers.set(e.pointerId, [e.clientX, e.clientY]);
-          moved += Math.abs(dx) + Math.abs(dy);
-          if (fingers.size === 1) land.pan(dx, dy);
-          else {
-            const [a, b] = [...fingers.values()],
-              g = Math.hypot(a[0] - b[0], a[1] - b[1]);
-            if (gap) land.zoom(gap / g);
-            gap = g;
-            land.pan(dx / 2, dy / 2);
-          }
-        };
-        cv.onpointerup = (e) => {
-          const one = fingers.size === 1;
-          fingers.delete(e.pointerId);
-          gap = 0;
-          if (one && moved < 9) {
-            const w = land.pick(e.clientX, e.clientY);
-            shut();
-            if (w) {
-              asked = w;
-              playing = false;
-            }
-            paint();
-          }
-        };
-        cv.onpointercancel = (e) => {
-          fingers.delete(e.pointerId);
-          gap = 0;
-        };
-        cv.addEventListener(
-          "wheel",
-          (e) => {
-            e.preventDefault();
-            land.zoom(Math.exp(e.deltaY * 0.0012));
-          },
-          { passive: false },
-        );
-        addEventListener("keydown", (e) => {
-          if (/INPUT|BUTTON/.test(e.target.tagName)) return;
-          const m = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[
-            e.key
-          ];
-          if (m) land.pan(...m);
-          if (e.key === "Escape") {
-            shut();
-            paint();
-          }
-        });
+/* moving the map: dragging never moves people */
+const cv = $("c"), fingers = new Map(); let moved = 0, gap = 0;
+cv.onpointerdown = e => { try { cv.setPointerCapture(e.pointerId); } catch {} fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) moved = 0; gap = 0; };
+cv.onpointermove = e => {
+  const p = fingers.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; fingers.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+  if (fingers.size === 1) land.pan(dx, dy);
+  else { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) land.zoom(gap / g); gap = g; land.pan(dx / 2, dy / 2); }
+};
+cv.onpointerup = e => { const one = fingers.size === 1; fingers.delete(e.pointerId); gap = 0; if (one && moved < 9) { const w = land.pick(e.clientX, e.clientY); shut(); if (w) { asked = w; playing = false; } paint(); } };
+cv.onpointercancel = e => { fingers.delete(e.pointerId); gap = 0; };
+cv.addEventListener("wheel", e => { e.preventDefault(); land.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+addEventListener("keydown", e => { if (/INPUT|BUTTON/.test(e.target.tagName)) return; const m = { ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] }[e.key]; if (m) land.pan(...m); if (e.key === "Escape") { shut(); paint(); } });
 
-        const fit = () => land.size(innerWidth, innerHeight);
-        async function start(saved) {
-          try {
-            land = Land(cv, window.MODELS, R);
-          } catch (e) {
-            $("load").textContent =
-              "This needs a browser that can draw in 3D. Try another browser or device.";
-            console.error(e);
-            return;
-          }
-          if (saved && saved.edits) {
-            edits = saved.edits;
-            reach(saved.k | 0);
-            k = saved.k | 0;
-          }
-          fit();
-          land.home();
-          Object.assign(land.view, land.goal);
-          addEventListener("resize", () => {
-            const was = land.narrow();
-            fit();
-            if (was !== land.narrow()) land.home();
-          });
-          paint(true);
-          let last = performance.now();
-          window.mock = {
-            go,
-            play,
-            land,
-            change,
-            get k() {
-              return k;
-            },
-          };
-          const loop = (now) => {
-            const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
-            last = now;
-            if (playing && (timer += dt * 1000) > PACE) {
-              timer = 0;
-              if (k < SPAN) go(k + 1);
-              if (k >= SPAN) {
-                playing = false;
-                paint();
-              }
-            }
-            land.frame(dt);
-            placeMarks(dt);
-            if (!window.mock.hold) requestAnimationFrame(loop);
-          };
-          window.mock.loop = loop;
-          requestAnimationFrame(loop);
-          $("load").style.opacity = 0;
-          setTimeout(() => $("load").remove(), 700);
-          if (!still && !saved)
-            setTimeout(() => {
-              if (k === 0 && $("work").hidden && !asked && !Object.keys(edits).length) play(true);
-            }, 1500);
-        }
-        const hot = window.claude?.hot;
-        hot?.snapshot?.(() => ({ edits, k }));
-        if (hot?.ready) hot.ready(start);
-        else start(hot?.data);
-      }
-    </script>
-  </body>
-</html>
+const fit = () => land.size(innerWidth, innerHeight);
+async function start(saved) {
+  try {
+    land = Land(cv, window.MODELS, R);
+  } catch (e) { $("load").textContent = "This needs a browser that can draw in 3D. Try another browser or device."; console.error(e); return; }
+  if (saved && saved.edits) { edits = saved.edits; reach(saved.k | 0); k = saved.k | 0; }
+  fit(); land.home(); Object.assign(land.view, land.goal); addEventListener("resize", () => { const was = land.narrow(); fit(); if (was !== land.narrow()) land.home(); });
+  paint(true); let last = performance.now();
+  window.mock = { go, play, land, change, get k() { return k; } };
+  const loop = now => {
+    const dt = Math.min(0.1, Math.max(0, now - last) / 1000); last = now;
+    if (playing && (timer += dt * 1000) > PACE) { timer = 0; if (k < SPAN) go(k + 1); if (k >= SPAN) { playing = false; paint(); } }
+    land.frame(dt); placeMarks(dt); if (!window.mock.hold) requestAnimationFrame(loop);
+  };
+  window.mock.loop = loop; requestAnimationFrame(loop);
+  $("load").style.opacity = 0; setTimeout(() => $("load").remove(), 700);
+  if (!still && !saved) setTimeout(() => { if (k === 0 && $("work").hidden && !asked && !Object.keys(edits).length) play(true); }, 1500);
+}
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ edits, k }));
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+}</script></body></html>

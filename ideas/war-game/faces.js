@@ -1,12 +1,12 @@
 // The game's painted profile faces, copied from people-scale/index.html.
 const Bn = "#17120f";
 const MOODS = {
-  calm: { b: [0, 0], o: 1, p: 0, m: 0, r: 0 },
-  pleased: { b: [-3, -2], o: 0.78, p: 0, m: 5, r: -2 },
-  angry: { b: [1, 7], o: 0.8, p: 1, m: -4, r: 3 },
-  afraid: { b: [-7, -9], o: 1.32, p: 2.5, m: -3, r: -4, gap: 1 },
-  hurt: { b: [-1, -7], o: 0.6, p: -3, m: -5, r: 6, down: 1 },
-};
+    calm: { b: [0, 0], o: 1, p: 0, m: 0, r: 0 },
+    pleased: { b: [-3, -2], o: 0.78, p: 0, m: 5, r: -2 },
+    angry: { b: [1, 7], o: 0.8, p: 1, m: -4, r: 3 },
+    afraid: { b: [-7, -9], o: 1.32, p: 2.5, m: -3, r: -4, gap: 1 },
+    hurt: { b: [-1, -7], o: 0.6, p: -3, m: -5, r: 6, down: 1 },
+  };
 function face(n, e = "calm") {
   let t = MOODS[e] || MOODS.calm,
     i = n.skin || "#a8683c",
