@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orders on papyrus</title>
+<meta name="claude:search" content="A playable draft of a game screen where a pharaoh gives out work on a long papyrus scroll. You pull the scroll sideways, pick up a limestone flake with a city's sign, touch it to a column, and a brush writes the city's name there in ink. Tapping a name washes it off, and a clay seal rolls the scroll up. Looks like a real Egyptian Book of the Dead papyrus on a wooden table.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="papyrus.css">
+</head>
+<body>
+<main id="scroll" aria-label="The season's orders">
+  <div class="roll" id="rollA"></div>
+  <div id="view" tabindex="0" aria-label="Papyrus. Pull it sideways to read on.">
+    <div id="sheet"><div id="fibre"></div><canvas id="ink"></canvas></div>
+  </div>
+  <div class="roll" id="rollB"></div>
+  <button id="sealed" hidden aria-label="Break the seal"><img src="seal.webp" alt=""></button>
+</main>
+<footer id="table">
+  <p id="say" aria-live="polite"></p>
+  <div id="flakes"></div>
+  <img id="palette" src="palette.webp" alt="A scribe's palette with black and red ink">
+  <button id="clay"><img src="seal.webp" alt=""><span>Seal it</span></button>
+</footer>
+<img id="pen" src="brush.webp" alt="">
+<script src="strokes.js"></script>
+<script src="papyrus.js"></script>
+</body>
+</html>

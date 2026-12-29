@@ -1,0 +1,372 @@
+@font-face {
+  font-family: Hand;
+  src: url("fondamento.woff2") format("woff2");
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color-scheme: dark;
+  color: #f3dfb8;
+  font: 18px/1.3 Hand, Georgia, serif;
+  background:
+    radial-gradient(120% 90% at 50% 30%, #0000 40%, #0009),
+    linear-gradient(#1d0f0688, #1d0f0688),
+    url("wood.webp") 0 0/640px;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid #f3dfb8;
+  outline-offset: 2px;
+}
+
+/* the scroll */
+#scroll {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  width: 100%;
+  margin: 14px auto 0;
+  display: flex;
+  justify-content: center;
+  transition: width 1.5s cubic-bezier(0.5, 0, 0.3, 1);
+}
+#scroll.shut {
+  width: 58px;
+}
+/* rolled up from both ends, the two rolls become one */
+#scroll.shut #view {
+  margin-inline: 0;
+}
+#scroll.shut #rollB {
+  margin-left: -50px;
+}
+#view {
+  flex: 1;
+  min-width: 0;
+  margin: 7px -4px;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  box-shadow: 0 16px 26px -6px #000c;
+  cursor: grab;
+  outline: none;
+}
+#view::-webkit-scrollbar {
+  display: none;
+}
+#view.pulled {
+  cursor: grabbing;
+}
+#sheet {
+  position: relative;
+  height: 100%;
+}
+#fibre,
+#ink {
+  position: absolute;
+  inset: 0;
+}
+#fibre {
+  background: url("papyrus.webp") 0 0 / auto 100%;
+}
+#ink {
+  width: 100%;
+  height: 100%;
+}
+.roll {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: 40px;
+  transition: margin 0.6s 0.9s ease-in-out;
+  border-radius: 7px / 5px;
+  background:
+    linear-gradient(90deg, #3a2008d0, #7a4d1c70 16%, #fff3d060 42%, #0000 58%, #6a3f1590 84%, #2c1705e0),
+    url("papyrus.webp") 0 0 / auto 100%;
+  box-shadow: 0 12px 18px #000a;
+}
+.roll::after {
+  /* the last turn of the papyrus shows as an edge */
+  content: "";
+  position: absolute;
+  inset: 0 30% 0 auto;
+  width: 1px;
+  background: #5a35145a;
+}
+
+/* a column that a flake can be touched to */
+.column {
+  position: absolute;
+  border-radius: 6px;
+  cursor: inherit;
+}
+.holding .column {
+  cursor: pointer;
+}
+.column::before {
+  content: "";
+  position: absolute;
+  inset: 0 3px;
+  opacity: 0;
+  background: radial-gradient(75% 60% at 50% 60%, #8a5a1c55, #0000);
+  transition: opacity 0.25s;
+}
+.column.over::before,
+.holding .column:hover::before {
+  opacity: 1;
+}
+.crew {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  transition:
+    opacity 1.1s,
+    filter 1.1s;
+}
+.crew canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.crew.washed {
+  opacity: 0.13;
+  filter: blur(2.2px);
+  pointer-events: none;
+}
+
+/* the table */
+#table {
+  flex: none;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 26px;
+  padding: 10px 26px 16px;
+}
+#say {
+  grid-column: 1 / 3;
+  min-height: 24px;
+  margin: 0;
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+}
+#flakes {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.flake {
+  position: relative;
+  flex: 0 1 112px;
+  height: 108px;
+  touch-action: none;
+  transition:
+    transform 0.2s,
+    opacity 0.4s;
+  transform: rotate(var(--turn));
+}
+.flake .stone {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 86%;
+  filter: drop-shadow(0 5px 4px #000a);
+  transform: scale(var(--flip), 1);
+}
+.flake canvas {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+}
+.flake span {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000;
+}
+.flake:hover,
+.flake.picked {
+  transform: translateY(-9px) rotate(var(--turn)) scale(1.06);
+}
+.flake.picked .stone {
+  filter: drop-shadow(0 13px 7px #0009) brightness(1.12);
+}
+.flake.used {
+  opacity: 0.36;
+}
+.flake.flying {
+  position: fixed;
+  z-index: 9;
+  margin: 0;
+  pointer-events: none;
+  opacity: 1;
+  transition: none;
+}
+.flake.flying span {
+  display: none;
+}
+#palette {
+  position: absolute;
+  right: 118px;
+  bottom: 50px;
+  width: 330px;
+  filter: drop-shadow(0 7px 5px #000a);
+  display: none;
+}
+#clay {
+  width: 82px;
+  text-align: center;
+}
+#clay img {
+  display: block;
+  width: 76px;
+  margin: 0 auto 4px;
+  filter: drop-shadow(0 6px 4px #000b) brightness(1.35);
+  transition: transform 0.2s;
+}
+#clay:hover img {
+  transform: translateY(-4px);
+}
+#pen {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 300px;
+  z-index: 10;
+  transform-origin: 0 50%;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(-7px 9px 3px #0006);
+}
+#sealed {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: 62px;
+  transform: translate(-50%, -50%);
+}
+#sealed::before,
+#sealed::after {
+  /* the string */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 32%;
+  height: 5px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(65deg, #7a5226 0 3px, #c79a5b 3px 6px);
+  box-shadow: 0 3px 3px #0007;
+}
+#sealed::after {
+  top: 62%;
+  transform: rotate(2deg);
+}
+#sealed img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 46px;
+  margin: auto;
+  filter: drop-shadow(0 5px 4px #000a) brightness(1.35);
+  animation: press 0.35s ease-in;
+}
+@keyframes press {
+  from {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@media (min-width: 1360px) {
+  #palette {
+    display: block;
+  }
+  #flakes {
+    margin-right: 350px;
+    gap: 0;
+  }
+}
+@media (max-width: 760px) {
+  #scroll {
+    margin-top: 8px;
+  }
+  #table {
+    padding: 6px 8px 10px;
+  }
+  #say {
+    font-size: 16px;
+    line-height: 1.2;
+    min-height: 38px;
+  }
+  #flakes {
+    grid-column: 1 / 3;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px 2px;
+    padding-right: 0;
+  }
+  .flake {
+    height: 74px;
+  }
+  .flake span {
+    font-size: 13px;
+  }
+  #clay {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    width: 19%;
+  }
+  #clay img {
+    width: 52px;
+    margin-bottom: 5px;
+  }
+  #clay span {
+    display: block;
+    font-size: 14px;
+    line-height: 1;
+  }
+  #pen {
+    width: 210px;
+  }
+}
+@media (max-height: 640px) {
+  .flake {
+    height: 76px;
+  }
+  #palette {
+    bottom: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
