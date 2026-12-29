@@ -3,7 +3,7 @@
 const UNITS = {
   grain: { one: 400, n: "sacks" },
   gold: { one: 10, n: "deben" },
-  stone: { one: 100, n: "blocks" },
+  stone: { one: 10, n: "blocks" },
   wine: { one: 50, n: "jars" },
   copper: { one: 10, n: "bars" },
   papyrus: { one: 100, n: "rolls" },

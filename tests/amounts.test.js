@@ -5,7 +5,7 @@ import { hundredsOfSacks, inUnits } from "../src/text/amounts.js";
 
 test("amounts are shown in sacks, deben, blocks and jars", () => {
   assert.equal(inUnits("Costs 2 gold"), "Costs 20 deben of gold");
-  assert.equal(inUnits("23 to 30 stone"), "2,300 to 3,000 blocks of stone");
+  assert.equal(inUnits("23 to 30 stone"), "230 to 300 blocks of stone");
   assert.equal(inUnits("Costs 6 grain and 1 wine"), "Costs 24 𓍢 of grain and 50 jars of wine");
   assert.equal(inUnits("The harvest came to 31."), "The harvest came to 124 𓍢 of grain.");
   assert.equal(inUnits("Three seasons, my lord, and no gold."), "Three seasons, my lord, and no gold.");

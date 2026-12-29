@@ -55,7 +55,7 @@ function body(rings, colour, { sides = 8, spots = null, below = null } = {}) {
 }
 
 // An upright limb: rings that go down instead of along, so they lie flat.
-function leg(x, z, top, thick, colour, { back = false } = {}) {
+function leg(x, z, top, thick, colour, { back = false, step } = {}) {
   const ring = (height, size, shift) => [x + shift, height, z, size];
   const bend = back ? -0.018 : 0.006;
   const rows = [
@@ -70,7 +70,7 @@ function leg(x, z, top, thick, colour, { back = false } = {}) {
   const sides = 5;
   const at = ([cx, y, cz, size], k) => {
     const angle = (k / sides) * Math.PI * 2;
-    return [cx + Math.cos(angle) * size, y, cz + Math.sin(angle) * size * 0.85];
+    return swing([cx + Math.cos(angle) * size, y, cz + Math.sin(angle) * size * 0.85], x, top, step);
   };
   for (let i = 0; i < rows.length - 1; i++) {
     const tint = new Color(i === rows.length - 2 ? HOOF : colour);
@@ -89,15 +89,35 @@ function leg(x, z, top, thick, colour, { back = false } = {}) {
   return shape;
 }
 
-const fourLegs = (front, back, spread, top, thick, colour) =>
-  [-1, 1].flatMap((side) => [
-    leg(front, side * spread, top, thick, colour),
-    leg(back, side * spread, top * 1.04, thick, colour, { back: true }),
-  ]);
+// A foot that is on the ground stays where it is while the animal moves on over it. Then it's lifted and comes forward.
+const SWING = 0.42;
+const LIFTED = 0.22;
+function swing([x, y, z], hipX, top, step) {
+  if (step === undefined) {
+    return [x, y, z];
+  }
+  const now = ((step % 1) + 1) % 1;
+  const lifted = Math.max(0, now - 0.5) * 2;
+  const reach = Math.tan(SWING) * (lifted ? -Math.cos(lifted * Math.PI) : 1 - now * 4);
+  const down = top - y;
+  const bent = 1 - LIFTED * Math.sin(lifted * Math.PI);
+  return [x + reach * down * bent, top - down * bent, z];
+}
+
+// One side after the other, and the back foot before the front one. Without `step` it stands still; from 0 to 1 is one step
+// of every foot.
+const fourLegs = (front, back, spread, top, thick, colour, step) =>
+  [-1, 1].flatMap((side) => {
+    const at = (early) => (step === undefined ? step : step + early + (side > 0 ? 0.5 : 0));
+    return [
+      leg(front, side * spread, top, thick, colour, { step: at(0.75) }),
+      leg(back, side * spread, top * 1.04, thick, colour, { back: true, step: at(0) }),
+    ];
+  });
 const both = (make) => [-1, 1].flatMap(make);
 const thin = { sides: 4 };
 
-function cattle(coat, spots) {
+function cattle(coat, spots, step) {
   return [
     body(
       [
@@ -153,11 +173,11 @@ function cattle(coat, spots) {
       DARK,
       thin,
     ),
-    ...fourLegs(0.092, -0.128, 0.036, 0.17, 0.0135, coat),
+    ...fourLegs(0.092, -0.128, 0.036, 0.17, 0.0135, coat, step),
   ];
 }
 
-function goatParts() {
+function goatParts(step) {
   const coat = "#cdbb9c";
   return [
     body(
@@ -200,11 +220,11 @@ function goatParts() {
         thin,
       ),
     ]),
-    ...fourLegs(0.05, -0.062, 0.018, 0.11, 0.0075, "#5a4030"),
+    ...fourLegs(0.05, -0.062, 0.018, 0.11, 0.0075, "#5a4030", step),
   ];
 }
 
-function donkeyParts() {
+function donkeyParts(step) {
   const coat = "#8b8073";
   const pack = "#a88650";
   return [
@@ -270,11 +290,11 @@ function donkeyParts() {
       DARK,
       thin,
     ),
-    ...fourLegs(0.082, -0.112, 0.028, 0.17, 0.0115, "#7b7065"),
+    ...fourLegs(0.082, -0.112, 0.028, 0.17, 0.0115, "#7b7065", step),
   ];
 }
 
-function dogParts() {
+function dogParts(step) {
   const coat = "#a9824f";
   return [
     body(
@@ -319,7 +339,7 @@ function dogParts() {
       coat,
       thin,
     ),
-    ...fourLegs(0.055, -0.066, 0.013, 0.1, 0.006, coat),
+    ...fourLegs(0.055, -0.066, 0.013, 0.1, 0.006, coat, step),
   ];
 }
 
@@ -382,8 +402,17 @@ function horseParts() {
 }
 
 export const horseShape = () => mergeGeometries(horseParts());
-export const dogShape = () => mergeGeometries(dogParts());
-export const cowShape = () => mergeGeometries(cattle("#7a4a30", null));
+export const dogShape = (step) => mergeGeometries(dogParts(step));
+export const cowShape = (step) => mergeGeometries(cattle("#7a4a30", null, step));
 export const spottedCowShape = () => mergeGeometries(cattle("#e0d5c0", "#2b221d"));
-export const goatShape = () => mergeGeometries(goatParts());
-export const donkeyShape = () => mergeGeometries(donkeyParts());
+export const goatShape = (step) => mergeGeometries(goatParts(step));
+export const donkeyShape = (step) => mergeGeometries(donkeyParts(step));
+
+/** How far each of them comes in one step of all four feet: as far as a foot goes back while it's on the ground, twice. */
+const stride = (top) => 4 * top * Math.tan(SWING);
+export const WALKERS = {
+  cow: { shape: cowShape, stride: stride(0.17) },
+  goat: { shape: goatShape, stride: stride(0.11) },
+  donkey: { shape: donkeyShape, stride: stride(0.17) },
+  dog: { shape: dogShape, stride: stride(0.1) },
+};

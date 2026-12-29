@@ -26,6 +26,7 @@ import { animatePapyrus } from "./papyrus-makers.js";
 import { asSoldiers } from "./looks.js";
 import { animateCamps } from "./soldiers-camps.js";
 import { animateSky } from "./sky.js";
+import { animateRoads } from "./road-people.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
 import { passRiverTime } from "./river-clock.js";
@@ -33,6 +34,7 @@ import { animatePlots } from "./river-fields.js";
 import { clearTheFields } from "./clearing-up.js";
 import { drawFieldWork } from "./great-fields.js";
 import { startRiverPeople } from "./river-people.js";
+import { startTraffic } from "./river-traffic.js";
 import { animateYards } from "./river-yards.js";
 import { animateMourners, memorialStandsOn } from "./mourners.js";
 import { animateWorship } from "./worship.js";
@@ -59,6 +61,7 @@ export function animateRiverLife(seconds, time) {
   }
   const busy = howBusy();
   passRiverTime(seconds);
+  startTraffic();
   startRiverPeople(seconds);
   startFish();
   animatePapyrus(time);
@@ -88,12 +91,13 @@ export function animateRiverLife(seconds, time) {
   animateRoad(time, busy);
   animateDesert(time, keptClear);
   animateDesertPlaces(time, keptClear);
+  animateRoads(time);
   animateMetals(seconds, time);
   asSoldiers(() => animateCamps(seconds, time));
   rowStoneBoats(time);
   animateDonkeyTrains(seconds, time);
   animateBoatyard(time);
-  animateFestivals(time, keptClear);
+  animateFestivals(seconds, time, keptClear);
   animateAngryCities(seconds, time);
   animateWorship(time);
   animateMourners(time);

@@ -4,6 +4,7 @@ import { lerp } from "../../lib/maths.js";
 import { riverZ, workSpot } from "../../map/geography.js";
 import { riverHalfWidth } from "../../map/river-shape.js";
 import { workAt } from "../river-clock.js";
+import { passes } from "../river-traffic.js";
 import { drawCarrier, drawWalking, landShows, peopleShow, waterTop } from "../river-people.js";
 import { putThing } from "../../art/river-life-models.js";
 import { comingUp, handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-tools.js";
@@ -107,6 +108,7 @@ export function animateQuarry(time) {
         );
       }
     }
+    passes("quarry raft", roadX, quayZ - 0.85 - riverZ(roadX), 0.95, 0.4, 0);
     putThing("raft", roadX, waterTop() + 0.05 + Math.sin(time * 1.1) * 0.01, quayZ - 0.85, Math.PI / 2, 1.2);
     return;
   }

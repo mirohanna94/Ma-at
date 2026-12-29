@@ -1,6 +1,7 @@
 // What stands at each place in the far desert, by how far it has come (src/rules/desert.js).
 import { alongTrack, DESERT_PLACES, DESERT_STAGES, wayToFields } from "../map/desert-spots.js";
 import { unevenness } from "../map/land-spots.js";
+import { smallMark } from "./small-scenes.js";
 import { desertOnce, desertStage } from "../rules/desert.js";
 
 // Each thing: the stage it comes at, what it is, how far along and how far out, its size, and what is left of it.
@@ -54,8 +55,16 @@ const OWN = {
   ],
 };
 
-export function markDesert(mark) {
+// Three homesteads share the ground that one had to itself.
+export const HOMESTEADS = [
+  [0, 0],
+  [2, 1.3],
+  [-2.1, 1.1],
+];
+
+export function markDesert(markFull) {
   DESERT_PLACES.forEach((place, index) => {
+    const mark = smallMark(markFull, place, HOMESTEADS, 0.5);
     const stage = desertStage(index);
     const once = desertOnce(index);
     const { x, z, side, kind } = place;
@@ -72,7 +81,7 @@ export function markDesert(mark) {
       // Piles of stones show the way across the sand, and stay there when nobody comes any more.
       alongTrack(wayToFields(place), once === DESERT_STAGES ? 1.7 : 2.4).forEach((spot, i) => {
         if (i) {
-          mark("desertWay" + index + "." + i, "cairn", spot.x, spot.z, 1, i);
+          markFull("desertWay" + index + "." + i, "cairn", spot.x, spot.z, 0.7, i);
         }
       });
     }

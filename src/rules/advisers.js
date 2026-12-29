@@ -5,6 +5,7 @@ import { FACTION_OF } from "./factions.js";
 import { nameOfPost } from "./people-names.js";
 import { state } from "./state.js";
 import { workersAtHome } from "./work.js";
+import { isDry } from "../mines/mines.js";
 import { ADVICE_LINES, ADVICE_PLANS } from "../text/advisers.js";
 import { WORKPLACES } from "../text/places.js";
 
@@ -16,6 +17,7 @@ function cannotWork(place) {
   return (
     (place === "site" && !state.site) ||
     (place === "old" && state.old <= 0) ||
+    (place === "mine" && isDry("gold")) ||
     (place === "vines" && (state.dry || (state.season === 2 && !(state.planted.vines > 0))))
   );
 }

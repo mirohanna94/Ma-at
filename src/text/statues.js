@@ -33,13 +33,13 @@ export const STATUE_SHOP = {
   makes: {
     pharaoh: [
       "A statue of you",
-      "200 blocks. Cities that like you, soldiers and officials will like you better. A city that hates you may pull it down",
+      "20 blocks. Cities that like you, soldiers and officials will like you better. A city that hates you may pull it down",
     ],
     god: [
       "A sphinx for a temple",
-      "200 blocks. The priests will be pleased, and so will the god of that city",
+      "20 blocks. The priests will be pleased, and so will the god of that city",
     ],
-    names: ["The names of the dead", "100 blocks. For people whose families could never pay for a stone"],
+    names: ["The names of the dead", "10 blocks. For people whose families could never pay for a stone"],
   },
 };
 

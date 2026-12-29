@@ -179,15 +179,7 @@ export async function endReign() {
       (state.shadow
         ? "There is a shadow on this house. "
         : "The old pharaoh is well thought of, where he is. ") +
-        inUnits(
-          "You inherit " +
-            state.grain +
-            " grain, " +
-            Math.floor(state.stone) +
-            " stone, " +
-            state.gold +
-            " gold",
-        ) +
+        inUnits("You inherit " + state.grain + " grain, " + state.stone + " stone, " + state.gold + " gold") +
         (state.site && state.site.p > 0 ? ", and something half built." : ".") +
         " The old pharaoh was buried with half of the gold, as is customary.",
     ],

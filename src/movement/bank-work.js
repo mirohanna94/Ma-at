@@ -12,7 +12,7 @@ import {
   WORK_SPOTS,
   workSpot,
 } from "../map/geography.js";
-import { cityLots } from "../map/city-lots.js";
+import { lotsOf } from "../map/growing-cities.js";
 import { freeLand, THEBAN_TEMPLE } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { isDry } from "../map/waters.js";
@@ -37,7 +37,7 @@ const taken = () => everybody.flatMap(({ list }) => list);
 // Open ground: no house of any city, and no place where the pharaoh's crews work.
 const LOT = 0.75;
 function groundIsOpen({ x, z, side }) {
-  const houses = state.cities.flatMap(({ at: place }, index) => cityLots(index, place).buildings);
+  const houses = state.cities.flatMap(({ at: place }, index) => lotsOf(index, place).buildings);
   const [templeX, templeSide, , templeWide] = THEBAN_TEMPLE;
   return (
     [-HALF_WIDTH, 0, HALF_WIDTH].every((along) => isDry(x + along, z)) &&

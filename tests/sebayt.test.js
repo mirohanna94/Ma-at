@@ -24,7 +24,16 @@ test("every page is complete", () => {
 });
 
 test("every page that isn’t one of the scribe’s is open at the start or brought up by words in the game", () => {
-  const words = ["src/text", "src/events", "src/rules", "src/matters", "src/invasion", "src/families"]
+  const words = [
+    "src/text",
+    "src/events",
+    "src/rules",
+    "src/matters",
+    "src/invasion",
+    "src/roads",
+    "src/canals",
+    "src/families",
+  ]
     .flatMap((folder) => readdirSync(folder).map((file) => `${folder}/${file}`))
     .filter((file) => !file.endsWith("/sebayt.js"))
     .map((file) => readFileSync(file, "utf8"))

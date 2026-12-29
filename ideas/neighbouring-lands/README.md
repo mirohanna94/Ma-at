@@ -109,3 +109,23 @@ Lady of Byblos).
 - Should each town in a conquered land get its own Egyptian leader?
 - What do Libya and Canaan each offer that Nubia doesn't? First thoughts: Libya gives soldiers and cattle, and can't be
   held because its people move. Canaan gives cedar, and each walled town is its own small king.
+
+## Places where the soldiers' roads arrive (2026-12-29)
+
+Yousef, trying the copy with army roads: "it looks like it goes nowhere... Maybe the other cities, like those distant cities,
+also need reworking... I guess Libya wasn't really cities, right? It was just kind of like encampments." **Built on a
+branch, waiting for a verdict.**
+
+- Houses, tents and people in all three lands are now the size of those in the grown cities of Egypt, so a town is many
+  small houses and not a handful of big ones.
+- **Libya**: the first camp stands at the end of the road from Sais. Each family has its tents about a fire and a thorn
+  pen, herds graze further out with their herders, there is a well where traders are met, and the standing stones of Ash
+  are on the map near the chief's camp.
+- **Kush**: the road ends at a ferry landing on the east bank, with storehouses and round houses, opposite the old fort of
+  Buhen. Kerma and Napata are towns of about a hundred houses.
+- **Canaan**: Gaza, Jerusalem and Byblos each stand on a mound inside a round wall. The coast road ends at the south gate
+  of Gaza, with a market outside it and the old governor's house in the middle.
+
+Agreed with the roads work: the Libya and Kush lines stay as they are, and the coast road was made longer to reach the
+gate at (-25.6, 56.4). The landing is placed through `riverZ` and `fromRiver`, so it follows the river if it widens.
+Claude's picks, not ruled on: all of the above. Not done: camps that move with the seasons, and people who walk.

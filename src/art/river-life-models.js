@@ -4,7 +4,10 @@ import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
-import { dogShape } from "./animal-models.js";
+import { fitScene, stepSize } from "./small-scenes.js";
+import { canalIsDug } from "./canals.js";
+import { cityCovers } from "./great-city.js";
+import { dogShape, WALKERS } from "./animal-models.js";
 import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
@@ -28,6 +31,30 @@ const CLAY = "#9e6450";
 const LIMEWASH = "#f1e6cd";
 const LINEN = "#f3ead6";
 const REED = "#b98a4e";
+
+// Bundles of papyrus tied side by side, with both ends bent up, as in the scenes of fowlers and fishermen.
+function reedRaft() {
+  const parts = [];
+  for (let i = -2; i <= 2; i++) {
+    const colour = i % 2 ? "#b9a257" : "#a7984c";
+    const x = i * 0.125;
+    parts.push(
+      cylinder(0.07, 0.07, 1.3, colour, 0, -0.65, 0, 8)
+        .rotateX(Math.PI / 2)
+        .translate(x, 0, 0),
+    );
+    for (const end of [1, -1]) {
+      const [front, back] = end > 0 ? [0.02, 0.07] : [0.07, 0.02];
+      const tip = cylinder(back, front, 0.24, colour, 0, -0.12, 0, 8);
+      parts.push(tip.rotateX(Math.PI / 2 - end * 0.5).translate(x, 0.045, end * 0.73));
+    }
+  }
+  for (const z of [-0.55, -0.18, 0.18, 0.55]) {
+    parts.push(box(0.66, 0.15, 0.035, "#6f5a2c", 0, -0.073, z));
+  }
+  return parts;
+}
+
 const GRAIN = "#ecc569";
 
 const legs = (colour, length, spreadX, spreadZ, thickness = 0.018) =>
@@ -250,6 +277,8 @@ const BUILDERS = {
       box(0.66, 0.05, 0.1, PALE_WOOD, 0, 0.07, -0.68),
     ],
   },
+  reedRaft: { parts: reedRaft },
+  waterDrop: { parts: () => [box(0.035, 0.05, 0.035, "#e6f3f2")], flat: true },
   stoneOnRaft: {
     parts: () => [box(0.3, 0.27, 0.42, "#e2cda3"), box(0.32, 0.012, 0.44, "#f0e0ba", 0, 0.27, 0)],
   },
@@ -370,6 +399,14 @@ const BUILDERS = {
   },
 };
 
+// Animals with their legs in every position of a step.
+const POSITIONS = 10;
+for (const [kind, { shape }] of Object.entries(WALKERS)) {
+  for (let i = 0; i < POSITIONS; i++) {
+    BUILDERS[kind + "Step" + i] = { parts: () => [shape(i / POSITIONS)] };
+  }
+}
+
 // Things that src/art/land-models.js has already made.
 const BORROWED = [
   "cow",
@@ -391,6 +428,9 @@ const BORROWED = [
   "seatedPharaoh",
   "sphinx",
   "namingStone",
+  "sphinxRough",
+  "ramSphinx",
+  "pharaohSphinx",
 ];
 
 const pools = {};
@@ -405,6 +445,7 @@ function makePool(name, room) {
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   mesh.count = 0;
+  mesh.name = name;
   const old = pools[name];
   if (old) {
     mesh.instanceMatrix.array.set(old.mesh.instanceMatrix.array);
@@ -440,17 +481,29 @@ export function finishThings() {
 
 // Size is one number, or how long, how high and how wide.
 export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) {
+  const spot = fitScene({ x, y, z, size: 1 });
+  if (cityCovers(spot.x, spot.z) || canalIsDug(spot.x, spot.z, 0.25)) {
+    return; // the city has been built over the place
+  }
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
   }
   const pool = pools[name];
-  place.position.set(x, y, z);
+  place.position.set(spot.x, spot.y, spot.z);
   place.rotation.set(tilt, turn, lean, "YXZ");
   if (typeof size === "number") {
     place.scale.setScalar(size);
   } else {
     place.scale.set(...size);
   }
+  place.scale.multiplyScalar(spot.size);
   place.updateMatrix();
   pool.mesh.setMatrixAt(pool.count++, place.matrix);
+}
+
+/** An animal that has walked this far, so that its feet keep time with the ground. */
+export function putWalking(kind, x, y, z, turn, walked, size = 1) {
+  const steps = walked / (WALKERS[kind].stride * size * stepSize());
+  const position = Math.floor((steps - Math.floor(steps)) * POSITIONS) % POSITIONS;
+  putThing(kind + "Step" + position, x, y, z, turn, size);
 }

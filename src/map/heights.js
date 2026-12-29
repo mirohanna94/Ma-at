@@ -1,7 +1,8 @@
 // The hills and the sand. Steep stony hills rise in the eastern desert, higher towards the Red Sea, with dry valleys left
 // open wherever people live, work or travel. The western desert is low and sandy.
-import { alongTrack, COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "./desert-spots.js";
-import { riverZ, workSpot } from "./geography.js";
+import { alongTrack, DESERT_PLACES, wayToFields } from "./desert-spots.js";
+import { allWays, SEAMS } from "./mine-spots.js";
+import { riverZ, WIDER } from "./geography.js";
 import { FARM_SPOTS } from "./land-spots.js";
 import { CAMPS } from "./river-life-spots.js";
 import { SETTLEMENT_SPOTS } from "./settlement-spots.js";
@@ -11,13 +12,13 @@ import { clamp, lerp } from "../lib/maths.js";
 
 // Where the east has to stay low, and how far around each place.
 const LOW_PLACES = [
-  ...["mine", "copper"].map((place) => [workSpot(place), 9]),
+  ...Object.values(SEAMS).map((seam) => [seam, ["first", "copper"].includes(seam.id) ? 9 : 5]),
   ...DESERT_PLACES.map((place) => [place, 4.2]),
   ...Object.values(SETTLEMENT_SPOTS).map((place) => [place, 4]),
   ...CAMPS.map((camp) => [camp, 2.6]),
   ...Object.values(WOODS).flatMap((trees) => trees.map((tree) => [tree, 1])),
   ...Object.values(FARM_SPOTS).flatMap((farms) => farms.map((farm) => [farm, 1.4])),
-  ...[MINE_TRACK, COPPER_TRACK, ...DESERT_PLACES.map((place) => wayToFields(place))].flatMap((track) =>
+  ...[...allWays(), ...DESERT_PLACES.map((place) => wayToFields(place))].flatMap((track) =>
     alongTrack(track, 0.8).map((step) => [step, 1.3]),
   ),
 ].filter(([{ x, z }]) => z > riverZ(x));
@@ -57,7 +58,7 @@ export function hillRoom(x, z) {
 const ridge = (value) => 1 - Math.abs(Math.sin(value));
 
 export function easternHills(x, z) {
-  const away = z - riverZ(x);
+  const away = z - riverZ(x) - WIDER;
   if (away < 9.5) {
     return 0;
   }
@@ -81,7 +82,7 @@ export function easternHills(x, z) {
 
 // Long ridges of sand that the north wind has drawn out, small near the river and high in the Great Sand Sea.
 export function westernSand(x, z) {
-  const away = riverZ(x) - z;
+  const away = riverZ(x) - z - WIDER;
   if (away < 8) {
     return 0;
   }
@@ -104,7 +105,7 @@ export function westernSand(x, z) {
 
 // The one real hill of the west bank stands behind Thebes and Abydos, where the pharaohs are buried.
 export function thebanHill(x, z) {
-  const away = riverZ(x) - z;
+  const away = riverZ(x) - z - WIDER;
   const long = clamp(1 - Math.abs(x - 65) / 9.5, 0, 1);
   const deep = clamp((away - 9.5) / 4, 0, 1) * clamp((20 - away) / 5, 0, 1);
   return long && deep

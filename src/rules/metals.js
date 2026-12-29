@@ -6,7 +6,8 @@ import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
 import { isHeldUp } from "../guilds/harbours.js";
 import { furnaceBurns } from "../guilds/benefits.js";
 import { boatsPassMonth, carryAway, comesInTime } from "./boats.js";
-import { COPPER_TRACK, MINE_TRACK } from "../map/desert-spots.js";
+import { desertRoadBrings } from "../roads/roads.js";
+import { copperIsFound, richness, seamOf } from "../mines/mines.js";
 import { note, queueScene, recordDeed, shiftBond } from "./chronicle.js";
 import { cityName, crewsOf, FULL_CREW } from "./city-crews.js";
 import { doDeed } from "./feelings.js";
@@ -35,8 +36,16 @@ import {
   STOLEN,
 } from "../text/metals.js";
 
-const landing = (track) => track[track.length - 1][0];
-export const LANDINGS = { gold: landing(MINE_TRACK), copper: landing(COPPER_TRACK) };
+// Where the track from each mine comes to the river.
+const landing = (metal) => seamOf(metal).track.at(-1)[0];
+export const LANDINGS = {
+  get gold() {
+    return landing("gold");
+  },
+  get copper() {
+    return landing("copper");
+  },
+};
 
 const CAN_WORK = { gold: 6, copper: 4 }; // what a full crew can work in a season
 const REFINED = { other: 1.15, good: 1.6, best: 2 }; // what raw gold becomes worth
@@ -62,7 +71,8 @@ function metals() {
 const look = () => state.metals || { loads: [], store: {}, heap: 0, arms: { men: 0, q: 0 } };
 
 export const copperFound = () => !!look().found;
-export const mineCopper = (hands) => round(hands);
+export const copperFromRock = (hands) => hands * richness("copper");
+export const mineCopper = (hands) => round(copperFromRock(hands) * desertRoadBrings("copper"));
 export const loadsOnTheRiver = () => look().loads;
 export const copperWaiting = () => look().heap;
 export const metalIn = (city, metal) => look().store[city]?.[metal] || 0;
@@ -431,6 +441,7 @@ export function herderComes() {
 
 const madeKnown = () => {
   metals().found = 1;
+  copperIsFound();
   note(METAL_NOTES.found, "good");
 };
 

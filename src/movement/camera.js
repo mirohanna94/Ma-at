@@ -12,6 +12,7 @@ import {
   viewFromFlight,
 } from "./court-flight.js";
 import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
+import { mayBeCity } from "../map/growing-cities.js";
 import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, viewMinX, VIEW_WEST } from "../map/geography.js";
 
 export const view = {
@@ -29,6 +30,7 @@ export const viewGoal = {
 export let screenWidth = 1;
 export let screenHeight = 1;
 let viewBeforeFar = null;
+const CLOSE_TO_A_CITY = 5;
 
 function resizeScene() {
   screenWidth = innerWidth;
@@ -95,7 +97,9 @@ export function zoomView(factor) {
   }
   const startZoom = viewGoal.d;
   const limit = farthestZoom();
-  viewGoal.d = clamp(viewGoal.d * factor, CLOSEST, limit);
+  // Over the city that has its true size you can come much closer than anywhere else.
+  const closest = mayBeCity(viewGoal.x, riverZ(viewGoal.x) * 0.6 + viewGoal.z) ? CLOSE_TO_A_CITY : CLOSEST;
+  viewGoal.d = clamp(viewGoal.d * factor, closest, limit);
   const amount = clamp((viewGoal.d - farZoomStart()) / (limit - farZoomStart()), 0, 1);
   if (viewGoal.d > startZoom && amount > 0) {
     if (!viewBeforeFar) {
@@ -145,9 +149,9 @@ export function backToPalace(x) {
 }
 
 // To a place that may be far from the river. `z` is a place on the map, and not a distance from the river.
-export function lookAtPlace({ x, z, d }) {
+export function lookAtPlace({ x, z, d, el = 0.78, onPhone = 1.25 }) {
   viewBeforeFar = null;
-  Object.assign(viewGoal, { x, z: z - riverZ(x) * 0.6, d: isPortrait() ? d * 1.25 : d, el: 0.78 });
+  Object.assign(viewGoal, { x, z: z - riverZ(x) * 0.6, d: isPortrait() ? d * onPhone : d, el });
   viewGoal.az = Math.round((viewGoal.az + (isPortrait() ? Math.PI / 2 : 0)) / TAU) * TAU;
 }
 
@@ -209,7 +213,9 @@ export function moveCamera(seconds) {
     lift = ride.lift;
   }
   seeFrom(
-    flight.at || ride.amount ? clamp((view.d - 3) * 0.12, 0.05, FARTHEST_NEAR) : FARTHEST_NEAR,
+    flight.at || ride.amount
+      ? clamp((view.d - 3) * 0.12, 0.05, FARTHEST_NEAR)
+      : Math.min(FARTHEST_NEAR, view.d * 0.15),
     lerp(MAP_LENS, RIVER_LENS, Math.max(flight.at ? riverLens() : 0, ride.amount)),
   );
   const lookZ = riverZ(view.x) * 0.6 + view.z;
@@ -217,7 +223,11 @@ export function moveCamera(seconds) {
   const cameraX = view.x - Math.sin(view.az) * flat;
   const cameraZ = lookZ + Math.cos(view.az) * flat;
   // Over the hills, and never inside one. Low over the river and in the court it may come much closer to the ground.
-  const clearOfGround = lerp(2.5, 0.2, Math.max(clamp(flight.at * 4, 0, 1), ride.amount));
+  const clearOfGround = lerp(
+    Math.min(2.5, view.d * 0.19),
+    0.2,
+    Math.max(clamp(flight.at * 4, 0, 1), ride.amount),
+  );
   const height = Math.max(lift + Math.sin(view.el) * view.d, groundHeight(cameraX, cameraZ) + clearOfGround);
   camera.position.set(-cameraX, height, cameraZ);
   camera.lookAt(-view.x, lift, lookZ);

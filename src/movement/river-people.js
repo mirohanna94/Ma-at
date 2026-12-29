@@ -1,6 +1,7 @@
 // Draws the people who live along the river. They stop and look when the royal barge goes by.
 import { dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
+import { stepSize } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
 import { floodWater } from "../art/water.js";
 import { unevenness } from "../map/land-spots.js";
@@ -41,6 +42,26 @@ function draw(x, y, z, turn, pose, number, child, look) {
   stamp.scale.setScalar((child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1));
   stamp.updateMatrix();
   drawPerson(stamp.matrix, pose, look, child ? CHILD_HEAD : 1);
+}
+
+// Somebody in the water, or on the way into it. x, y and z are the middle of the body, and `lean` is how far it has tipped
+// forwards: 0 upright, a quarter turn when swimming, more with the head going down.
+const MIDDLE = 0.36;
+export function drawSwimmer(x, y, z, turn, lean, job, number, beat) {
+  if (!roomForMore()) {
+    return;
+  }
+  const along = Math.sin(lean) * MIDDLE * SIZE;
+  stamp.position.set(
+    x - Math.sin(turn) * along,
+    y - Math.cos(lean) * MIDDLE * SIZE,
+    z - Math.cos(turn) * along,
+  );
+  stamp.rotation.set(lean, turn, 0, "YXZ");
+  stamp.scale.setScalar(SIZE);
+  stamp.updateMatrix();
+  stamp.rotation.set(0, 0, 0, "XYZ");
+  drawPerson(stamp.matrix, jobPose(job, beat), workerLook(number));
 }
 
 // Women on the farms winnowed the grain, and ground it into flour.
@@ -108,7 +129,16 @@ export function drawWalking(
 ) {
   if (roomForMore()) {
     const size = child ? CHILD_SIZE : SIZE * look.size;
-    draw(x, y, z, turn, walkPose(walked / (STRIDE * size), amount, load, beat + number), number, child, look);
+    draw(
+      x,
+      y,
+      z,
+      turn,
+      walkPose(walked / (STRIDE * size * stepSize()), amount, load, beat + number),
+      number,
+      child,
+      look,
+    );
   }
 }
 
