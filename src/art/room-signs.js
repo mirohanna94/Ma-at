@@ -25,6 +25,7 @@ const PAINT = {
   light: "#fff3d2",
   gold: "#ffd86b",
 };
+const SLICES = 7;
 const LIGHTS_UP = 0.16; // seconds
 
 const signs = new Map();
@@ -88,51 +89,28 @@ function carve(on, colour, deep, draw) {
   on.drawImage(shape, 0, 0);
 }
 
-// Where the hieroglyphs and the English go. On a wide screen they stand next to each other, and on a tall one, where the rooms
-// are small, the English lies under them, as large as it can be.
-function layOut(sign, name, tall) {
+// The stone, with the English cut into it, and the same letters in gold for when it's lit.
+function drawStone(name, tall) {
+  const size = SHARP * (tall ? 0.225 : 0.155);
+  const edge = SHARP * 0.075;
+  const write = (cut) => {
+    cut.font = `700 ${size}px Caudex`;
+    cut.letterSpacing = size * 0.05 + "px";
+  };
   const pen = sheet(1, 1).getContext("2d");
-  const spaced = (size) => {
-    pen.font = `700 ${size}px Caudex`;
-    pen.letterSpacing = size * 0.05 + "px";
-    return pen.measureText(name.toUpperCase()).width;
-  };
-  const signWide = (size) => {
-    pen.letterSpacing = "0px";
-    pen.font = `${size}px Glyph`;
-    return pen.measureText(sign).width;
-  };
-  const size = SHARP * (tall ? 0.235 : 0.135);
-  const signSize = SHARP * (tall ? 0.36 : 0.27);
-  const [word, glyphs] = [spaced(size), signWide(signSize)];
-  const edge = SHARP * 0.085;
-  if (tall) {
-    const width = Math.max(word, glyphs) + edge * 2;
-    return {
-      width,
-      height: SHARP * 0.74,
-      size,
-      signSize,
-      sign: [(width - glyphs) / 2, SHARP * 0.38],
-      word: [(width - word) / 2, SHARP * 0.625],
-    };
-  }
-  const gap = SHARP * 0.07;
-  const height = SHARP * 0.36;
-  return {
-    width: glyphs + gap + word + edge * 2,
-    height,
-    size,
-    signSize,
-    sign: [edge, height * 0.77],
-    word: [edge + glyphs + gap, height * 0.635],
-  };
-}
-
-function drawSign(sign, name, tall) {
-  const lay = layOut(sign, name, tall);
-  const stone = sheet(lay.width, lay.height);
+  write(pen);
+  const words = name.toUpperCase();
+  const stone = sheet(pen.measureText(words).width + edge * 2, size * 0.72 + edge * 2);
   const { width, height } = stone;
+  const letters = (cut) => {
+    write(cut);
+    cut.fillText(words, edge, height - edge);
+  };
+  const inside = SHARP * 0.026;
+  const frame = (cut) => {
+    cut.lineWidth = SHARP * 0.012;
+    cut.strokeRect(inside, inside, width - inside * 2, height - inside * 2);
+  };
   const on = stone.getContext("2d");
   on.fillStyle = "#e3c48c";
   on.fillRect(0, 0, width, height);
@@ -147,42 +125,78 @@ function drawSign(sign, name, tall) {
   light.addColorStop(1, "#6b3a1540");
   on.fillStyle = light;
   on.fillRect(0, 0, width, height);
-  const inside = SHARP * 0.028;
   carve(on, PAINT.line, 2, (cut) => {
-    cut.lineWidth = SHARP * 0.013;
     cut.strokeStyle = PAINT.line;
-    cut.strokeRect(inside, inside, width - inside * 2, height - inside * 2);
+    frame(cut);
   });
-  const glyphs = (cut, font) => {
-    cut.font = `${lay.signSize}px ${font}`;
-    cut.fillText(sign, ...lay.sign);
-  };
-  const words = (cut) => {
-    cut.font = `700 ${lay.size}px Caudex`;
-    cut.letterSpacing = lay.size * 0.05 + "px";
-    cut.fillText(name.toUpperCase(), ...lay.word);
-  };
-  carve(on, PAINT.sign, 5, (cut) => glyphs(cut, "GlyphSolid"));
-  on.fillStyle = PAINT.dark;
-  glyphs(on, "Glyph");
-  carve(on, PAINT.word, 3, words);
+  carve(on, PAINT.word, 3, letters);
 
-  // The same letters in gold, for when it's lit.
   const gold = sheet(width, height);
   const lit = gold.getContext("2d");
   lit.fillStyle = "#4a1f0bd8";
   lit.fillRect(0, 0, width, height);
   lit.strokeStyle = lit.fillStyle = PAINT.gold;
-  lit.lineWidth = SHARP * 0.013;
-  lit.strokeRect(inside, inside, width - inside * 2, height - inside * 2);
+  frame(lit);
   lit.shadowColor = "#ffb43c";
   lit.shadowBlur = SHARP * 0.05;
-  glyphs(lit, "GlyphSolid");
-  words(lit);
-  lit.shadowBlur = 0;
-  lit.fillStyle = PAINT.dark;
-  glyphs(lit, "Glyph");
-  return { stone, gold, wide: width / SHARP, high: height / SHARP };
+  letters(lit);
+  return { stone, gold };
+}
+
+// The hieroglyphs, cut out of one piece of stone that stands on top. Each rests on its own foot, because in the font some of them
+// hang lower than others. `behind` is the bare stone, for the thickness.
+function drawFigures(sign, tall) {
+  const size = SHARP * (tall ? 0.4 : 0.31);
+  const rim = SHARP * 0.017;
+  const gap = SHARP * 0.035;
+  const pen = sheet(1, 1).getContext("2d");
+  pen.font = `${size}px GlyphSolid`;
+  let across = rim;
+  const figures = [...sign].map((letter) => {
+    const {
+      actualBoundingBoxLeft,
+      actualBoundingBoxRight,
+      actualBoundingBoxAscent,
+      actualBoundingBoxDescent,
+    } = pen.measureText(letter);
+    const figure = {
+      letter,
+      x: across + actualBoundingBoxLeft,
+      under: actualBoundingBoxDescent,
+      high: actualBoundingBoxAscent + actualBoundingBoxDescent,
+    };
+    across += actualBoundingBoxLeft + actualBoundingBoxRight + gap;
+    return figure;
+  });
+  const width = across - gap + rim;
+  const height = Math.max(...figures.map(({ high }) => high)) + rim;
+  const draw = (colours) => {
+    const canvas = sheet(width, height);
+    const on = canvas.getContext("2d");
+    on.lineJoin = "round";
+    on.lineWidth = rim * 2;
+    const each = (font, how) => {
+      on.font = `${size}px ${font}`;
+      figures.forEach(({ letter, x, under }) => on[how](letter, x, height - under));
+    };
+    on.strokeStyle = on.fillStyle = colours.rim;
+    each("GlyphSolid", "strokeText");
+    each("GlyphSolid", "fillText");
+    if (colours.paint) {
+      carve(on, colours.paint, 3, (cut) => {
+        cut.font = `${size}px GlyphSolid`;
+        figures.forEach(({ letter, x, under }) => cut.fillText(letter, x, height - under));
+      });
+      on.fillStyle = colours.lines;
+      each("Glyph", "fillText");
+    }
+    return canvas;
+  };
+  return {
+    front: draw({ rim: "#f4dcaa", paint: PAINT.sign, lines: PAINT.dark }),
+    gold: draw({ rim: "#7a3c12", paint: PAINT.gold, lines: "#7a3c12" }),
+    behind: draw({ rim: "#8f6233" }),
+  };
 }
 
 function textureOf(canvas) {
@@ -202,42 +216,56 @@ function clear({ group }) {
   });
 }
 
-// `names` has a sign and a name for each place. `tall` is for a screen that is higher than it is wide.
+const flat = (canvas, options) => {
+  const [wide, high] = [canvas.width / SHARP, canvas.height / SHARP];
+  const mesh = new Mesh(new PlaneGeometry(wide, high), plain({ map: textureOf(canvas), ...options }));
+  mesh.position.y = high / 2;
+  return mesh;
+};
+const LIT = { transparent: true, opacity: 0, depthWrite: false };
+
+// A stone with a name on it, leaning back, and the figures on top. Its foot is where its place in the world is.
+function build(sign, name, tall) {
+  const { stone, gold } = drawStone(name, tall);
+  const figures = drawFigures(sign, tall);
+  const [wide, high] = [stone.width / SHARP, stone.height / SHARP];
+  const group = new Group();
+  const block = new Mesh(new BoxGeometry(wide, high, THICK), plain({ color: "#a97c47" }));
+  block.position.set(0, high / 2, -THICK / 2);
+  const face = flat(stone);
+  face.position.z = 0.003;
+  const glow = [flat(gold, LIT), flat(figures.gold, LIT)];
+  glow[0].position.z = 0.006;
+  // Thin slices behind each other make the figures thick.
+  const slices = Array.from({ length: SLICES }, (_, i) => {
+    const slice = flat(i ? figures.behind : figures.front, { alphaTest: 0.5 });
+    slice.position.z = -0.008 - (i * (THICK - 0.02)) / (SLICES - 1);
+    return slice;
+  });
+  glow[1].position.z = -0.005;
+  [...slices, glow[1]].forEach(({ position }) => (position.y += high - 0.004));
+  group.add(block, face, ...slices, ...glow);
+  return { group, glow, wide };
+}
+
+// `names` has a sign and a name for each place. `tall` is for a screen that is higher than it is wide, where the rooms are small.
 export function putUpSigns(names, tall) {
   signs.forEach(clear);
   signs.clear();
-  const drawn = Object.entries(names).map(([place, { sign, name }]) => ({
+  const built = Object.entries(names).map(([place, { sign, name }]) => ({
     place,
     spot: (tall && SIGN_SPOTS[place].tall) || SIGN_SPOTS[place],
-    ...drawSign(sign, name, tall),
+    ...build(sign, name, tall),
   }));
   // Those that stand in a row are made to fit beside each other, and stay as high as each other.
-  const row = drawn.filter(({ spot }) => spot.widest);
+  const row = built.filter(({ spot }) => spot.widest);
   const fits = Math.min(1, ...row.map(({ spot, wide }) => spot.widest / wide));
-  for (const { place, spot, stone, gold, ...size } of drawn) {
-    const [wide, high] = [size.wide, size.high].map((long) => long * (spot.widest ? fits : 1));
-    const { x, y, z } = spot;
-    const group = new Group();
-    const block = new Mesh(
-      new BoxGeometry(wide, high, THICK),
-      new MeshBasicMaterial({ color: "#a97c47", fog: false, toneMapped: false }),
-    );
-    const top = new Mesh(new BoxGeometry(wide + 0.05, 0.03, THICK + 0.035), plain({ color: "#f2d9a4" }));
-    const face = new Mesh(new PlaneGeometry(wide, high), plain({ map: textureOf(stone) }));
-    const glow = new Mesh(
-      new PlaneGeometry(wide, high),
-      plain({ map: textureOf(gold), transparent: true, opacity: 0, depthWrite: false }),
-    );
-    block.position.set(0, high / 2, -THICK / 2);
-    top.position.set(0, high + 0.012, -THICK / 2 + 0.01);
-    face.position.set(0, high / 2, 0.003);
-    glow.position.set(0, high / 2, 0.006);
-    group.add(block, top, face, glow);
+  for (const { place, spot, group, glow } of built) {
     group.rotation.order = "YXZ";
     group.rotation.set(-LEAN, -Math.PI / 2, 0);
-    group.position.set(-PALACE_SPOT.x + x, FLOOR + y, PALACE_SPOT.z + z);
+    group.position.set(-PALACE_SPOT.x + spot.x, FLOOR + spot.y, PALACE_SPOT.z + spot.z);
     stage.add(group);
-    signs.set(place, { group, glow, lit: false });
+    signs.set(place, { group, glow, size: spot.widest ? fits : 1, bright: 0, lit: false });
   }
   raiseSigns(up);
 }
@@ -245,10 +273,10 @@ export function putUpSigns(names, tall) {
 // 0 while they lie on the wall and nobody sees them, and 1 when they are up.
 function raiseSigns(amount) {
   up = amount;
-  for (const { group } of signs.values()) {
+  for (const { group, size } of signs.values()) {
     group.visible = amount > 0.01;
     group.rotation.x = lerp(-Math.PI / 2 + 0.04, -LEAN, amount);
-    group.scale.setScalar(lerp(0.6, 1, amount));
+    group.scale.setScalar(size * lerp(0.6, 1, amount));
   }
 }
 
@@ -265,8 +293,10 @@ export function moveSigns(amount, passed) {
     raiseSigns(amount);
   }
   for (const sign of signs.values()) {
-    const { material } = sign.glow;
-    material.opacity = clamp(material.opacity + ((sign.lit ? 1 : -1) * passed) / LIGHTS_UP, 0, 1);
-    sign.glow.visible = material.opacity > 0;
+    sign.bright = clamp(sign.bright + ((sign.lit ? 1 : -1) * passed) / LIGHTS_UP, 0, 1);
+    sign.glow.forEach((glow) => {
+      glow.material.opacity = sign.bright;
+      glow.visible = sign.bright > 0;
+    });
   }
 }
