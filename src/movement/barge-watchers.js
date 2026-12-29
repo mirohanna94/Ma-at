@@ -10,7 +10,8 @@ import { isCircled } from "../rules/animal-attacks.js";
 import { state } from "../rules/state.js";
 import { barge } from "./boats.js";
 import { bargeZ, noticesBarge, stillToCome, turnBetween, WORKERS_NOTICE } from "./noticing.js";
-import { hairOf, PERSON_SIZE } from "./people.js";
+import { childLook, townLook } from "./looks.js";
+import { PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawPerson } from "./skeleton.js";
 
@@ -170,7 +171,7 @@ function animateVisitor(key, seconds, time, { path, coming, child, number, indoo
         facing = -round;
       }
     }
-    pose = walkPose(time * (child ? 15 : 11) + number, 1);
+    pose = walkPose(time * (child ? 12 : 9) + number, 1, undefined, time * 3 + number, true);
   }
   const deck = Math.abs(z - deckFrom.middle) < deckFrom.away && Math.abs(x - deckFrom.x) < 0.7;
   person.height = lerp(person.height, deck ? deckTop : GROUND, 1 - Math.exp(-seconds * 14));
@@ -181,7 +182,7 @@ function animateVisitor(key, seconds, time, { path, coming, child, number, indoo
     child ? CHILD_SIZE * (0.92 + 0.1 * ((number * 0.37) % 1)) : PERSON_SIZE * (0.94 + 0.02 * (number % 4)),
   );
   stamp.updateMatrix();
-  drawPerson(stamp.matrix, pose, child ? "sidelock" : hairOf(number + 3), child ? CHILD_HEAD : 1);
+  drawPerson(stamp.matrix, pose, child ? childLook(number) : townLook(number + 3), child ? CHILD_HEAD : 1);
 }
 
 export function animateDockCrowds(seconds, time) {

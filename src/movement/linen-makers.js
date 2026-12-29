@@ -8,6 +8,7 @@ import { riverHalfWidth } from "../map/river-shape.js";
 import { at, bankOf, bankWork, put, work } from "./bank-work.js";
 import { workAt } from "./river-clock.js";
 import { drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
+import { fallen } from "./strokes.js";
 
 const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
 const COLUMNS = 7;
@@ -26,15 +27,21 @@ function sheaves(place, count) {
 // Row by row, away from the river. It's pulled up by the roots, so nothing is left standing.
 function pullFlax(place, number, time, done) {
   const pulled = Math.floor(done * PLANTS);
-  for (let i = pulled; i < PLANTS; i++) {
+  for (let i = 0; i < PLANTS; i++) {
     const [along, away] = plantAt(i);
-    put("flaxStanding", place, along + (unevenness(i, 1) - 0.5) * 0.08, away, i * 1.9);
+    const down = fallen(((done * PLANTS - i - 1) * A_MONTH) / PLANTS);
+    if (down) {
+      const across = along + (unevenness(i, 1) - 0.5) * 0.08;
+      put("flaxStanding", place, across, away, i * 1.9, down.size, 0.02, down.tilt);
+    }
   }
   sheaves(place, Math.floor(done * 12));
   const beat = time * 3 + number;
   const [, row] = plantAt(Math.min(PLANTS - 1, pulled));
   for (const [i, column] of [pulled % COLUMNS, (pulled + 3) % COLUMNS, (pulled + 5) % COLUMNS].entries()) {
-    work(place, -1.2 + column * 0.38, row - 0.26, [0, 1], "sickle", number + i, beat + i * 2);
+    work(place, -1.2 + column * 0.38, row - 0.26, [0, 1], "sickle", number + i, beat + i * 2, {
+      of: "earth",
+    });
   }
   drawCarrier(at(place, 0.2, row - 0.2), at(place, -0.4, 1.35), number + 3, time, "sheaf");
 }
@@ -44,7 +51,7 @@ function soakAndSpin(place, number, time, done) {
   sheaves(place, Math.ceil((1 - done) * 12));
   const beat = time * 3 + number;
   work(place, -1.4, -0.4, [1, 0], "wash", number, beat);
-  work(place, 0.35, -0.3, [0, -1], "maul", number + 1, beat + 2);
+  work(place, 0.35, -0.3, [0, -1], "maul", number + 1, beat + 2, { of: "straw" });
   put("linenPile", place, 0.35, -0.58);
   // They spin sitting in a half circle, so that they can talk.
   for (let i = 0; i < 3; i++) {

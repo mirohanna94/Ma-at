@@ -2,6 +2,7 @@
 import { animateChannels } from "../art/channels.js";
 import { animateCities } from "../art/city-models.js";
 import { animateLand } from "../art/living-land.js";
+import { startThings } from "../art/river-life-models.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
 import { camera, renderer, stage } from "../art/stage.js";
 import { waterClock } from "../art/water.js";
@@ -25,6 +26,7 @@ export function drawFrame(seconds) {
   animateFlood(seconds, time);
   colourGrass(seconds);
   growCrops(seconds, time);
+  startThings(seconds);
   startCrowd();
   animateWalkers(seconds, time);
   animateHeldPeople(time);
@@ -33,7 +35,7 @@ export function drawFrame(seconds) {
   animateDust(seconds);
   animateChannels(seconds);
   animateCities(seconds, time);
-  animateFarmers(time);
+  animateFarmers(seconds, time);
   animateTownsfolk(time);
   animateSettlements(time);
   animateRiverLife(seconds, time);

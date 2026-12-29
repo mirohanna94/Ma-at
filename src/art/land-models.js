@@ -21,6 +21,7 @@ import {
 } from "./shapes.js";
 import { TOWN_STATUE_BUILDERS } from "./town-statues.js";
 import { waterMaterial } from "./water.js";
+import { MEMORIAL_BUILDERS } from "./worship-models.js";
 import { aged } from "./worn.js";
 
 const MUD = "#d3a468";
@@ -349,7 +350,7 @@ const BUILT = [
 export const landKinds = {};
 
 export function buildLandModels() {
-  const builders = { ...BUILDERS, ...CITY_WORK_BUILDERS, ...TOWN_STATUE_BUILDERS };
+  const builders = { ...BUILDERS, ...CITY_WORK_BUILDERS, ...TOWN_STATUE_BUILDERS, ...MEMORIAL_BUILDERS };
   for (const kind in builders) {
     const builder = builders[kind];
     const parts = builder.copy ? null : (builder.parts ?? builder)();

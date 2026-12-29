@@ -20,6 +20,7 @@ import { askForCrew, crewComesHome, crewMarches, crewWorthTaking } from "./crews
 import { peopleDie, someDead } from "./deaths.js";
 import { oathProgress } from "./king.js";
 import { commanderOnWeapons } from "./metals.js";
+import { putUpMemorial } from "./memorials.js";
 import { cheerEveryone } from "./moods.js";
 import { inTheirNames, nameOfPost } from "./people-names.js";
 import { plottersOnTheNight } from "./plotters.js";
@@ -344,11 +345,28 @@ function townsAfterWar(sent, won) {
   ];
 }
 
+// The city that most of the dead came from puts up the stone for all of them.
+function whoseDead(sent, companies) {
+  const lost = {};
+  for (const { crew, men } of sent) {
+    lost[crew.city] = (lost[crew.city] || 0) + men - crew.men;
+  }
+  for (const { home } of companies) {
+    lost[home] = (lost[home] || 0) + 1;
+  }
+  const [home] = Object.keys(lost)
+    .map(Number)
+    .filter((city) => lost[city] > 0 && !state.cities[city].dead && !state.cities[city].held)
+    .sort((one, other) => lost[other] - lost[one]);
+  return home ?? THEBES;
+}
+
 // `fallen` are the dead of the companies. The crews from the barracks have theirs counted here.
 function armyReturns(army, won, fallen) {
   const king = army.king;
   const from = WARS[army.take]?.place ?? "Kush";
   state.away = null;
+  const companies = companiesAbroad();
   companiesComeHome();
   state.foeAt = -9;
   const sent = crewsOf(MARCHING).map((crew) => ({ crew, men: crew.men }));
@@ -359,6 +377,7 @@ function armyReturns(army, won, fallen) {
     ? peopleDie(won ? someDead(10, 60) : someDead(50, Math.max(150, army.n * 50)), "barracks")
     : 0;
   const dead = ofCrews + fallen;
+  putUpMemorial(whoseDead(sent, companies), dead);
   const towns = townsAfterWar(sent, won);
   if (army.levy) {
     crewComesHome(army.levy, 1 - Math.min(1, ofCrews / (army.n * 100)));

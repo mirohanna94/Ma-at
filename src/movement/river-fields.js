@@ -13,13 +13,18 @@ import { MONTHS } from "../rules/time.js";
 import { workAt } from "./river-clock.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { drawAtWork, drawWalking, landShows, peopleShow } from "./river-people.js";
+import { fallen } from "./strokes.js";
 
 const FURROWS = 16;
 const FURROWS_A_MONTH = FURROWS / MONTHS;
 const SECONDS_A_FURROW = 9;
 const BANDS = MONTHS;
 const TUFTS = 7;
+const SECONDS_A_TUFT = 6;
 const GRASS_TOP = 0.09;
+const SECONDS_TO_EAT = 7; // that a goat needs for a tuft of stubble
+const GOAT_WAITS = 5;
+const CARRIED_AFTER = 15; // seconds that a sheaf lies where it was bound
 const COW_LENGTH = 0.3;
 
 // From the bank inwards, a share of the strip from 0 to 1.
@@ -129,8 +134,36 @@ function ploughAndSow(plot, index, { month, age }, time) {
   }
 }
 
+// What was cut last month is eaten tuft by tuft, by a goat that works its way along. The older stubble is gone.
+function goatOnStubble(plot, index, row, age, time) {
+  const eaten = Math.max(0, (age - GOAT_WAITS - plot.chance * 6) / SECONDS_TO_EAT);
+  const along = (i) => ((i + 0.5) / TUFTS - 0.5) * (PLOT_LENGTH - 0.14);
+  for (let i = Math.floor(eaten); i < TUFTS && row >= 0; i++) {
+    const [x, z] = inPlot(plot, along(i), (row + 0.5) / BANDS);
+    const left = clamp(i + 1 - eaten, 0.01, 1);
+    putThing("stubble", x, GRASS_TOP - 0.02, z, i, [left, left, left]);
+  }
+  // It waits at the road, eats its way along with a few steps between, and goes back to the road.
+  const now = Math.min(TUFTS - 1, eaten);
+  const tuft = Math.floor(now);
+  const moves = clamp((now - tuft - 0.8) * 5, 0, 1);
+  const comes = clamp((age - plot.chance * 6) / GOAT_WAITS, 0, 1);
+  const leaves = clamp(eaten - TUFTS, 0, 1);
+  const inside = row < 0 ? 0 : comes * (1 - leaves);
+  const [roadX, roadZ] = inPlot(plot, along(0) - 0.4, 1.2);
+  const [tuftX, tuftZ] = inPlot(plot, along(tuft + moves) - 0.17, (row + 0.5) / BANDS);
+  const x = roadX + (tuftX - roadX) * inside;
+  const z = roadZ + (tuftZ - roadZ) * inside;
+  const walks = inside > 0 && inside < 1;
+  const way = leaves ? -1 : 1;
+  const turn = walks ? Math.atan2(-(tuftZ - roadZ) * way, (tuftX - roadX) * way) : alongRiver(x);
+  const chewing = walks || moves ? 0 : Math.sin(time * 0.9 + index) * 0.12;
+  putThing("goat", x, Math.max(GRASS_TOP, groundHeight(x, z)), z, turn + chewing, 0.95);
+}
+
 function reap(plot, index, { month, age }, time) {
-  const reaped = Math.min(TUFTS, (age + plot.chance * 6) / 6);
+  const cutFor = age + plot.chance * 6;
+  const reaped = Math.min(TUFTS, cutFor / SECONDS_A_TUFT);
   const band = month - 1;
   const ripe = 0.95 * (state.flood === "low" ? 0.7 : 1);
   for (let row = band; row < BANDS; row++) {
@@ -143,6 +176,12 @@ function reap(plot, index, { month, age }, time) {
       );
       if (row === band && i < reaped) {
         putThing("stubble", x, GRASS_TOP - 0.02, z, chance * 6);
+        const down = fallen((reaped - i) * SECONDS_A_TUFT);
+        if (down) {
+          const { size, tilt } = down;
+          const high = size * ripe * (0.9 + chance * 0.2);
+          putThing("wheatRipe", x, GRASS_TOP, z, chance * 6, [0.62 * size, high, 0.62 * size], tilt);
+        }
         if (i % 2 === 0) {
           putThing(
             "sheaf",
@@ -150,7 +189,8 @@ function reap(plot, index, { month, age }, time) {
             GRASS_TOP - 0.01,
             z + 0.05,
             chance * 6,
-            Math.min(1, (reaped - i) * 1.2),
+            clamp((reaped - i - 0.4) * 2, 0.01, 1) *
+              clamp(CARRIED_AFTER - (cutFor - (i + 1) * SECONDS_A_TUFT), 0.01, 1),
           );
         }
       } else {
@@ -158,12 +198,7 @@ function reap(plot, index, { month, age }, time) {
       }
     }
   }
-  for (let row = 0; row < band; row++) {
-    for (let i = 0; i < TUFTS; i++) {
-      const [x, z] = inPlot(plot, ((i + 0.5) / TUFTS - 0.5) * (PLOT_LENGTH - 0.14), (row + 0.5) / BANDS);
-      putThing("stubble", x, GRASS_TOP - 0.02, z, i);
-    }
-  }
+  goatOnStubble(plot, index, band - 1, age, time);
   // What has been carried off stands in a stack at the road until the donkeys fetch it.
   const [stackX, stackZ] = inPlot(plot, PLOT_LENGTH / 2 - 0.25, 1.12);
   const stacked = Math.min(6, Math.floor(age / 14) + 1);
@@ -187,7 +222,7 @@ function reap(plot, index, { month, age }, time) {
     // When the month's band is down they sit in what shade there is, or go over the ground for what was dropped.
     const along = cutting ? front - who * 0.1 : -0.45 + who * 0.5 + Math.sin(age * 0.06 + who * 2) * 0.25;
     const [x, z] = inPlot(plot, along, (band + 0.25 + who * 0.6) / BANDS);
-    const job = cutting || (who + index) % 3 ? "sickle" : "sit";
+    const job = cutting ? "sickle" : (who + index) % 3 ? "mould" : "sit";
     drawAtWork(x, z, Math.atan2(1, slope(x)), job, number + who, time * 3 + number + who * 2, {
       y: GRASS_TOP,
     });

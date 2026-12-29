@@ -124,6 +124,7 @@ export function animateQuarry(time) {
       now.month === 3 && i % 2 ? "hoe" : job,
       140 + i,
       time,
+      { of: "stone" },
     );
   }
   drawCarrier([x + 0.9, z + 0.5], [x + 1.6, z + 1.1], JOB_NUMBERS + 160, time, "basket");

@@ -29,7 +29,11 @@ export async function build() {
   const [page, style, script, city] = await Promise.all([
     readFile(join(root, "src/page/index.html"), "utf8"),
     bundle("src/page/style.css", { loader: { ".woff2": "dataurl", ".webp": "dataurl", ".svg": "dataurl" } }),
-    bundle("src/main.js", { format: "esm", target: "es2022" }),
+    bundle("src/main.js", {
+      format: "esm",
+      target: "es2022",
+      loader: { ".bin": "binary", ".webp": "dataurl" },
+    }),
     bundle("src/cities/view.js", { format: "esm", target: "es2022" }), // only loaded on the way to a city
   ]);
   // The Refresh button on the title wall compares this number with the one on the website.
