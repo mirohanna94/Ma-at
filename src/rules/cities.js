@@ -1,6 +1,7 @@
 // The cities: their folk, their bond with the king, giving, revolts and spies.
 import { clamp } from "../lib/maths.js";
 import { rollNature } from "./sliders.js";
+import { memoriesPull, remembers } from "./city-moods.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { peopleDie, someDead } from "./deaths.js";
 import { FACTIONS } from "./factions.js";
@@ -93,7 +94,10 @@ export function citiesPassSeason(hungry) {
         (hungry ? 6 : 0) +
         (state.season === 2 ? (state.lastYield >= 50 ? 3 : state.lastYield < 34 ? -5 : 0) : 0),
     );
-    addTrust(city, (50 - city.you) * 0.03 - (hungry ? 5 : 0) - (city.folk < 36 ? 1 + city.spoil : 0));
+    addTrust(
+      city,
+      (50 + memoriesPull(city) - city.you) * 0.03 - (hungry ? 5 : 0) - (city.folk < 36 ? 1 + city.spoil : 0),
+    );
     city.spoil = Math.max(0, city.spoil - 0.22);
     if (city.calm) {
       city.calm--;
@@ -242,6 +246,7 @@ export function spyReport(cityIndex) {
 }
 
 export function feedCity(city, grain) {
+  remembers(state.cities.indexOf(city), "storesOpened", 1);
   state.grain -= grain;
   addFolk(city, 20);
   addTrust(city, 16);
