@@ -24,6 +24,9 @@ const RIVER = {
   slowest: 1.4, // seconds along it, and then so much more for every step of the way
   each: 0.05,
   stop: 7, // it turns off this far before the palace
+  turning: 3.5, // seconds for the turn, the gate and the court
+  wide: 17, // it swings out this wide, so that the whole gate comes into view first
+  lined: 8, // and is in line with the gate from this far away
 };
 
 // `at` runs from 0 on the Nile to 1 at the wall, and `goal` is where it is going.
@@ -56,7 +59,7 @@ export function chooseWay(goal, from) {
   alongRiver = goal === 1 && away > FAR_ALONG && from.d < FROM_THE_SKY;
   const down = Math.max(0, Math.log(from.d / 38)) * 0.7;
   seconds = alongRiver
-    ? RIVER.down + RIVER.slowest + away * RIVER.each + QUICKEST / 2
+    ? RIVER.down + RIVER.slowest + away * RIVER.each + RIVER.turning / 2
     : Math.min(LONGEST, QUICKEST + away * 0.018 + down);
 }
 
@@ -115,22 +118,28 @@ export function viewFromFlight(view, home) {
   }
   const now = flight.at * seconds;
   const low = nearTheWater();
-  const river = overTheRiver(home, part(0.3, seconds - QUICKEST * 0.55, now));
+  const river = overTheRiver(home, part(0.3, seconds - RIVER.turning * 0.6, now));
   const between = {};
   for (const key in river) {
     between[key] = lerp(home[key], river[key], low);
   }
-  between.d = Math.exp(lerp(Math.log(home.d), Math.log(river.d), low));
-  return approach(view, between, RIVER.lift * low, clamp((now - seconds + QUICKEST) / QUICKEST, 0, 1));
+  const wide = lerp(
+    river.d,
+    RIVER.wide,
+    part(seconds - RIVER.turning - 0.5, seconds - RIVER.turning * 0.5, now),
+  );
+  between.d = Math.exp(lerp(Math.log(home.d), Math.log(wide), low));
+  const arriving = clamp((now - seconds + RIVER.turning) / RIVER.turning, 0, 1);
+  return approach(view, between, RIVER.lift * low, arriving, RIVER.lined);
 }
 
 // The last of the way, or all of it from close by: over the barge, in through the gate and up to the wall.
-function approach(view, from, lift, at) {
+function approach(view, from, lift, at, lined = BEFORE_THE_GATE) {
   const near = smooth(at);
-  const closing = Math.log(from.d / BEFORE_THE_GATE) / Math.log(from.d / stand.d);
-  const turnedBy = unsmooth(clamp(closing, 0, 1));
-  const turned = part(0, turnedBy, at);
-  const level = part(0, Math.min(1, turnedBy * LEVEL_AFTER), at);
+  // The moment when it is this far from the wall.
+  const when = (far) => unsmooth(clamp(Math.log(from.d / far) / Math.log(from.d / stand.d), 0, 1));
+  const turned = part(0, when(lined), at);
+  const level = part(0, Math.min(1, when(BEFORE_THE_GATE) * LEVEL_AFTER), at);
   view.d = Math.exp(lerp(Math.log(from.d), Math.log(stand.d), near));
   // From low down it rises first, or it would go through the barge.
   const risen = lerp(from.el, Math.max(from.el, USUAL_TILT), part(0, RISEN_BY, at));

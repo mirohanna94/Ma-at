@@ -12,6 +12,9 @@ everybody on it, just as in the court menu. Backing out goes back to the view of
 - The people are carved on that wall in the 3D world. You can already make them out through the gate from the river.
 - The flight takes about three seconds, and up to four and a half from far away. A tap hurries it. It passes over the royal barge
   and in through the gate.
+- From further along the river, the camera first comes down to the water, follows the bends of the river to the palace, just above
+  the sails, and then turns in through the gate. That was asked for after the first version. From the far end of Egypt it takes
+  nine or ten seconds. The way back is straight and quick.
 - Once the camera stands still, the page lies over the wall, to the pixel, so that people can be pressed as before.
 - “Back to the Nile”, Escape, or zooming out with the wheel flies back to the view you left from.
 
@@ -27,4 +30,4 @@ everybody on it, just as in the court menu. Backing out goes back to the view of
 
 - The crews’ four stones, and the walk through the palace, still open as pages of their own. They could stand in this same court.
 
-The path is checked in `tests/court-flight.test.js`, from seven different views.
+The path is checked in `tests/court-flight.test.js`, from nine different views.
