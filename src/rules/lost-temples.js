@@ -38,7 +38,7 @@ export function buildGreater(building, stones) {
     great: 1,
     stones,
     keeper: building.keeper,
-    before: { king: building.king, r: building.r, torn: building.torn ? 1 : 0 },
+    before: { king: building.king, r: building.r, torn: building.torn ?? 0 },
   };
   return true;
 }

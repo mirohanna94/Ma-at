@@ -7,8 +7,8 @@ import { aged } from "./worn.js";
 import { box, cylinder, paint, placeShape } from "./shapes.js";
 
 // A bare one has no paint on it, and no flags.
-export function pylon(size = 1, bare = false) {
-  const tower = (x) => [
+export function pylon(size = 1, bare = false, sides = [-1, 1]) {
+  const tower = (side, x = side * 0.95) => [
     placeShape(paint(new CylinderGeometry(0.62, 0.86, 1.9, 4, 1), "#ecd2a0"), x, 0.95, 0, 0, Math.PI / 4),
     ...cornice(0.92, 0.86, "#e0c592", x, 1.86, 0, 0.11),
     ...(bare
@@ -16,8 +16,7 @@ export function pylon(size = 1, bare = false) {
       : [box(0.09, 1.5, 0.05, RED, x - 0.25, 0.5, 0.62), box(0.09, 1.5, 0.05, BLUE, x + 0.25, 0.5, 0.62)]),
   ];
   const shape = mergeGeometries([
-    ...tower(-0.95),
-    ...tower(0.95),
+    ...sides.flatMap((side) => tower(side)),
     box(1, 1, 0.55, "#e2c38c"),
     box(0.5, 0.75, 0.6, "#5a3a22", 0, 0, 0.02),
     ...(bare
@@ -28,6 +27,17 @@ export function pylon(size = 1, bare = false) {
           box(0.5, 0.16, 0.03, RED, -1.3, 2.4, 0.75),
           box(0.5, 0.16, 0.03, BLUE, 1.8, 2.4, 0.75),
         ]),
+  ]);
+  shape.scale(size, size, size);
+  return aged(shape);
+}
+
+/** One of its towers by itself, standing where it belongs. */
+export function pylonTower(size, side) {
+  const x = side * 0.95;
+  const shape = mergeGeometries([
+    placeShape(paint(new CylinderGeometry(0.62, 0.86, 1.9, 4, 1), "#ecd2a0"), x, 0.95, 0, 0, Math.PI / 4),
+    ...cornice(0.92, 0.86, "#e0c592", x, 1.86, 0, 0.11),
   ]);
   shape.scale(size, size, size);
   return aged(shape);
@@ -58,7 +68,7 @@ export function obelisk(height, colour = "#b97f66", tip = "#d6a94e") {
 // The greater temple that goes up where an older one was destroyed: two towers, an open court with pillars round it, two smaller
 // towers and a hall. Where the middle of each part stands is in GREATER.
 export const GREATER = { front: [0, 1.1], court: [0, 0.17], inner: [0, -0.62], hall: [0, -1.72] };
-export const greaterFront = () => pylon(1.08, true);
+export const greaterFront = (sides) => pylon(1.08, true, sides);
 export const greaterInner = () => pylon(0.76, true);
 export const greaterHall = () => columnHall(5, 1.6);
 

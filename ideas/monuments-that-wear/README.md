@@ -5,7 +5,8 @@ same goes for everything that gets built: "decaying and decaying more and fully 
 tear him down. Every city should have a scene of being destroyed. Broken things should look torn at by warriors, not
 cleanly cut, and the game shouldn't say "hack".
 
-**Built on a branch.** What was said about it (2026-12-29):
+**The decay and the upkeep are in the game. The rest is on a branch** (the raid scene, the fading, the temple that was destroyed and
+what falls and breaks). What was said about it (2026-12-29):
 
 - The decay and the broken looks are good.
 - The first raid was ridiculous: it looked as if the people ran out of their own town and then broke down its walls. It was
@@ -37,6 +38,12 @@ The fights of one against one and the fading wait for a verdict. The numbers, th
   the river stand and watch.
 - A golden god comes out broken in one of three ways, whoever did it: battered but standing, toppled beside his plinth, or in
   pieces. For a while the only difference between a crowd's work and an enemy's was a missing head, which told you nothing.
+- What falls really breaks (Yousef, 2026-12-29: it "should be able to break randomly in different ways", crumble, and then be kept
+  "as flat geometry", and "apply same trick to other things"). Osiris, the gate towers of temples and the obelisks topple, hit
+  the ground and go to pieces, worked out by `src/art/break-once.js`. Once they lie still, the whole heap is one shape. A
+  number in the saved game says how it broke. Osiris has thousands of ways, and each building has six, in two of which a
+  temple's towers don't fall but are broken where they stand. No verdict yet.
+- The rubble is solid: people and animals go round it (`src/map/rubble.js`).
 - At Abydos they put ropes round Osiris and pull him over. Afterwards somebody comes about the pieces, as Isis did.
 - Abydos, Hermopolis and Thebes can now be attacked, which they couldn't be before.
 
