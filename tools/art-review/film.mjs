@@ -50,7 +50,12 @@ const bundle = async (entry, options) =>
 const [page, style, script] = await Promise.all([
   readFile(join(root, "src/page/index.html"), "utf8"),
   bundle("src/page/style.css", { loader: { ".woff2": "dataurl", ".webp": "dataurl", ".svg": "dataurl" } }),
-  bundle("tools/art-review/game-on-film.js", { format: "esm", target: "es2022", plugins: [showYards] }),
+  bundle("tools/art-review/game-on-film.js", {
+    loader: { ".webp": "dataurl", ".bin": "binary" },
+    format: "esm",
+    target: "es2022",
+    plugins: [showYards],
+  }),
 ]);
 const set = join(await mkdtemp(join(tmpdir(), "art-review-")), "index.html");
 await writeFile(
