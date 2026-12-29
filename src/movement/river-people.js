@@ -5,6 +5,7 @@ import { stepSize } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
 import { boatHeight } from "../art/water.js";
 import { unevenness } from "../map/land-spots.js";
+import { roundRubble } from "../map/rubble.js";
 import { facingBarge, watchAmount, watchingPose } from "./barge-watchers.js";
 import { landShows, peopleShow } from "./camera.js";
 import { turnBetween } from "./noticing.js";
@@ -34,6 +35,13 @@ export function standingHeight(x, z) {
 
 // The top of the water, on the river and over the flooded fields.
 export const waterTop = boatHeight;
+
+function clearOfRubble(x, y, z, turn) {
+  const [newX, newZ] = roundRubble(x, z, turn);
+  return newX === x && newZ === z
+    ? [x, y, z]
+    : [newX, y + groundHeight(newX, newZ) - groundHeight(x, z), newZ];
+}
 
 function draw(x, y, z, turn, pose, number, child, look) {
   stamp.position.set(x, y, z);
@@ -87,6 +95,7 @@ export function drawAtWork(
   if (!roomForMore()) {
     return;
   }
+  [x, y, z] = clearOfRubble(x, y, z, turn);
   const watcher = (watchers[number] ??= { x, z });
   watcher.x = x;
   watcher.z = z;
@@ -128,6 +137,7 @@ export function drawWalking(
 ) {
   if (roomForMore()) {
     const size = child ? CHILD_SIZE : SIZE * look.size;
+    [x, y, z] = clearOfRubble(x, y, z, turn);
     draw(
       x,
       y,

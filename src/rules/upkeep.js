@@ -10,6 +10,7 @@ import { UPKEEP_NOTES } from "../text/upkeep.js";
 import { wreckedCityMends } from "../guilds/city-walls.js";
 import { CITY_WORK_NOTES } from "../guilds/city-walls-text.js";
 import { note, shiftLoyalty } from "./chronicle.js";
+import { randInt } from "./random.js";
 import { state } from "./state.js";
 
 // Seasons from new to ruin. A reign is about twenty.
@@ -20,6 +21,8 @@ const RAIDED = { pyramid: STAGES[0], temple: STAGES[2] }; // the one is too big 
 const FLOOD_TAKES = 0.09; // a flood that comes too high, from what stands near the river
 const NEAR_THE_RIVER = ["quay", "fort", "temple"];
 export const KEEP_COSTS = 1; // stone a year
+const WAYS_TO_FALL = 9999;
+export const WAYS_TO_BREAK = 6; // how each of them looks is in src/art/broken-monuments.js
 const MENDING = 0.6; // of what it took to build, for a complete ruin
 const OSIRIS_COST = 16;
 const CONTENT = 46;
@@ -34,6 +37,9 @@ export const howWorn = (thing) => STAGES.filter((step) => (thing?.wear || 0) >= 
 // Missing in games saved before he could wear away.
 export const osiris = () => (state.osiris ??= { wear: 0 });
 export const osirisLooks = () => (state.osiris?.down ? "down" : howWorn(state.osiris));
+
+// Which way he broke, and how worn he was when it happened. The seed is missing in saves from before he could break differently.
+export const howOsirisFell = () => ({ seed: osiris().down?.seed ?? 1, worn: howWorn(osiris()) });
 
 export const monuments = () => [...state.built, osiris()];
 
@@ -152,7 +158,7 @@ export function enemiesWreck(index, foe, enemy) {
   city.wrecked = 1;
   for (const building of state.built) {
     if (isNearCity(building, index)) {
-      building.torn = 1;
+      building.torn = randInt(1, WAYS_TO_BREAK);
       building.foe = foe;
       if (enemy) {
         building.enemy = enemy;
@@ -169,7 +175,7 @@ export function enemiesWreck(index, foe, enemy) {
     }
   }
   if (index === ABYDOS && !osiris().down) {
-    Object.assign(osiris(), { down: { foe, turn: state.turn } });
+    Object.assign(osiris(), { down: { foe, turn: state.turn, seed: randInt(1, WAYS_TO_FALL) } });
     delete osiris().kept;
     note(UPKEEP_NOTES.pulledDown(foe), "bad");
   }

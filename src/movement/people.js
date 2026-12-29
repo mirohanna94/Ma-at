@@ -6,6 +6,7 @@ import { stamp } from "../art/shapes.js";
 import { buildingSpot, diggingCity } from "../art/show-state.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
+import { roundRubble } from "../map/rubble.js";
 import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { toDryLand } from "../map/waters.js";
 import { crewsAt } from "../rules/city-crews.js";
@@ -306,7 +307,10 @@ export function animateWalkers(seconds, time) {
         drawFerry(ferry);
         passes(`ferry ${number}`, ferry.x, ferry.z - riverZ(ferry.x), 0.6, 0.6, seconds);
       }
-      const [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
+      let [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
+      if (!ferry && walking) {
+        [placeX, placeZ] = roundRubble(placeX, placeZ, Math.atan2(dx, dz));
+      }
       const watching = walking || ferry ? 0 : watchAmount(walker, seconds, walkerCount);
       // Carriers stand still while they watch, and then go on from there.
       walker.pace = (walker.pace ?? walkerCount * 1.7) + (watching ? 0 : seconds * 0.75);

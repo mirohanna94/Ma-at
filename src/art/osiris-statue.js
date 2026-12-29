@@ -1,7 +1,8 @@
 // The great painted Osiris that stands outside Abydos in every game, whatever the city thinks of the pharaoh.
 // He's the same figure as the golden one (tools/statues/gods.py), larger, in limestone with the colours of tomb paintings.
-import { Color, Group } from "three";
+import { Box3, Color, Group, Mesh, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { breakOnce } from "./break-once.js";
 import { breakDown, chunkOf, drifts, plain, rubble } from "./breaking.js";
 import { fadeInto } from "./fading.js";
 import { unpackFigure } from "./gods.js";
@@ -10,7 +11,9 @@ import { addMesh, box, builtMaterial, cylinder, material } from "./shapes.js";
 import { world } from "./stage.js";
 import { wearDown } from "./worn.js";
 import { GODS_MODEL } from "../assets/gods-model.js";
+import { riverZ } from "../map/geography.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
+import { clearRubble, layRubble, outlineOf } from "../map/rubble.js";
 
 const SIZE = 0.125;
 const PLINTH_TOP = 0.42;
@@ -123,7 +126,6 @@ const WEAR = {
   2: { seed: 8, low: 0.89, high: 0.95, bare: 0.88, jag: 0.12, dent: 0.014 },
   3: { seed: 5, low: 0.6, high: 0.74, bare: 1.1, jag: 0.16, dent: 0.025 },
 };
-const TORN = { seed: 12, bare: 0.75, jag: 0.34, dent: 0.035, soot: 0.55, raw: RAW };
 
 function lyingIn(shape, x, y, z, turn, roll) {
   shape
@@ -134,7 +136,7 @@ function lyingIn(shape, x, y, z, turn, roll) {
   return shape;
 }
 
-// Every way he can look, made when it is first needed. 0 is new, 1 to 3 is wear, and "down" is what enemies leave of him.
+// Every way he can look while he stands, made when it is first needed. 0 is new, and 1 to 3 is wear.
 const known = {};
 function osirisLooking(how) {
   if (known[how]) {
@@ -147,23 +149,6 @@ function osirisLooking(how) {
   const base = plinth();
   if (!how) {
     known[how] = { smooth: figure.translate(0, PLINTH_TOP, FEET), rough: base };
-  } else if (how === "down") {
-    // Pulled over on to his right side, along the bank, broken where he hit the ground, and then gone over with axes.
-    known[how] = {
-      rough: mergeGeometries(
-        [
-          breakDown(base, { ...TORN, low: 0.75, high: 1.05, finer: 0.2, jag: 0.12, soot: 0.8 }).shape,
-          standingOn(cut({ ...TORN, low: 0.06, high: 0.24 })),
-          ...[
-            lyingIn(chunkOf(figure, HEIGHT, 0.26, 0.5, TORN), 0.32, 0.2, 1.2, 0.5, 0.4),
-            lyingIn(chunkOf(figure, HEIGHT, 0.52, 0.7, { ...TORN, seed: 15 }), -0.3, 0.21, 1.72, -0.35, -0.5),
-            lyingIn(chunkOf(figure, HEIGHT, 0.73, 1.02, { ...TORN, seed: 18 }), 0.2, 0.13, 2.5, 1.1, 0.9),
-            ...rubble(4, 46, [0.55, 1.5], CHIPS, { size: 0.11 }).map((stone) => stone.translate(0, 0, 0.75)),
-          ].map((piece) => piece.rotateY(-Math.PI / 2)),
-          ...drifts([[-0.6, 0.3, 0.4, 0.08]]),
-        ].map(plain),
-      ),
-    };
   } else {
     known[how] = {
       [how === 3 ? "rough" : "smooth"]: standingOn(cut(WEAR[how])),
@@ -206,14 +191,94 @@ function osirisLooking(how) {
   return known[how];
 }
 
+// ---- Pulled over by an enemy. He breaks another way each time, and what lies there afterwards is one still shape.
+
+const LEDGE = [0.54, 0.5]; // half the width and depth of the top of his plinth
+const TOWARDS_THE_ROPES = [-Math.PI / 2];
+// No stone of his may roll into the river or among the houses. If one does, he breaks in the next way instead.
+const IN_REACH = new Box3(new Vector3(-4.7, -1, -2.2), new Vector3(1.5, 2, 1.9));
+const TRIES = 6;
+const MOST_HEAPS = 3;
+const heaps = new Map(); // by seed and wear
+
+function fallOf(seed, worn) {
+  const { smooth, rough } = osirisLooking(worn);
+  const figure = plain((smooth ?? rough).clone()).translate(0, -PLINTH_TOP, -FEET);
+  figure.computeBoundingBox();
+  return breakOnce(figure, {
+    seed,
+    pieces: 15 + (seed % 9),
+    raw: RAW,
+    foot: PLINTH_TOP,
+    ledge: LEDGE,
+    ways: TOWARDS_THE_ROPES,
+  });
+}
+
+// The heap he ends up as, and how many seconds after he begins to go he hits the ground.
+function heapOf(seed, worn) {
+  const key = seed + "," + worn;
+  if (!heaps.has(key)) {
+    if (heaps.size === MOST_HEAPS) {
+      heaps.delete(heaps.keys().next().value);
+    }
+    let chosen = seed;
+    let fall;
+    let shape;
+    do {
+      fall = fallOf(chosen, worn);
+      shape = fall.still();
+      shape.computeBoundingBox();
+    } while (!IN_REACH.containsBox(shape.boundingBox) && ++chosen < seed + TRIES);
+    heaps.set(key, {
+      shape,
+      lands: fall.landed,
+      chosen,
+      outline: { ...outlineOf(shape, fall.side), side: fall.side },
+    });
+  }
+  return heaps.get(key);
+}
+
+// People and cattle go round the stones.
+function keepClear(seed, worn) {
+  const { outline } = heapOf(seed, worn);
+  const [x, z] = [OSIRIS_SPOT.x + outline.x, OSIRIS_SPOT.z + FEET + outline.z];
+  layRubble("osiris", {
+    ...outline,
+    x,
+    z,
+    out: { x: 0, z: Math.sign(OSIRIS_SPOT.z - riverZ(OSIRIS_SPOT.x)) },
+    share: 1,
+  });
+}
+
+const plinthOf = (worn) => osirisLooking(worn)[worn ? "ground" : "rough"];
+
+function brokenOsiris(pieces, worn) {
+  const group = new Group();
+  pieces.position.z = FEET;
+  group.add(pieces);
+  addMesh(plinthOf(worn), builtMaterial, 0, 0, 0, 0, group);
+  return group;
+}
+
 let osiris;
 let smoothLook;
 let shown = null;
 let finishFade = () => {};
 
-// Gives a model of him, for the map and for pictures.
-export function osirisModel(how) {
-  smoothLook ??= wearDown(material("#ffffff", { vertexColors: true, flatShading: false }), { strength: 1 });
+const paintedLook = () =>
+  (smoothLook ??= wearDown(material("#ffffff", { vertexColors: true, flatShading: false }), { strength: 1 }));
+
+/** Gives a model of him, for the map and for pictures. `how` is 0 to 3, or "down", with a seed and how worn he was before. */
+export function osirisModel(how, seed = 1, worn = 0) {
+  paintedLook();
+  if (how === "down") {
+    const heap = new Mesh(heapOf(seed, worn).shape, smoothLook);
+    heap.castShadow = heap.receiveShadow = true;
+    return brokenOsiris(heap, worn);
+  }
   const { smooth, rough, ground } = osirisLooking(how);
   const group = new Group();
   for (const [shape, look] of [
@@ -236,17 +301,25 @@ export function buildOsiris() {
   showOsiris(0);
 }
 
-export function showOsiris(how) {
-  if (how === shown) {
+let falling = null; // { fall, group } while he comes down
+
+export function showOsiris(how, { seed, worn } = {}) {
+  const name = how === "down" ? how + seed + "," + worn : how;
+  if (name === shown || (falling && how === "down")) {
     return;
+  }
+  falling = null;
+  clearRubble("osiris");
+  if (how === "down") {
+    keepClear(seed, worn);
   }
   const old = osiris.children.at(-1);
   // He fades as he wears and as he is mended. When he comes down with a crash, he is down.
   const fades = shown !== null && how !== "down" && old;
-  shown = how;
+  shown = name;
   finishFade();
   osiris.clear();
-  const next = osirisModel(how);
+  const next = osirisModel(how, seed, worn);
   if (fades) {
     osiris.add(old, next);
     finishFade = fadeInto(osiris, old, next, OSIRIS_SPOT.x);
@@ -255,17 +328,39 @@ export function showOsiris(how) {
   }
 }
 
-// While they pull at him with ropes he leans, and then he goes, feet and all, and leaves his plinth behind. `lean` is
-// from 0 to 1.
-export function leanOsiris(lean) {
-  const [figure] = osiris.children.at(-1).children;
-  const angle = lean * 1.5;
-  const off = Math.max(0, lean - 0.6) / 0.4;
-  // He turns on the edge of the plinth, and not on the ground under it.
-  figure.rotation.z = angle;
-  figure.position.set(
-    PLINTH_TOP * Math.sin(angle) - off * 0.5,
-    PLINTH_TOP * (1 - Math.cos(angle)) - off * (PLINTH_TOP - 0.2),
-    0,
-  );
+// Everything that happens while they pull at him. `rock` is how far he leans before he goes, and `since` is how many seconds
+// ago he went. Gives back where a place on him, this high above his feet, is now.
+const LATEST = 2; // seconds after which it is too late to see him begin to fall
+export function pullOsiris({ rock, since, seconds, seed, worn, high }) {
+  if (since >= 0 && since < LATEST && !falling && typeof shown === "number") {
+    const fall = fallOf(heapOf(seed, worn).chosen, worn);
+    const pieces = fall.group(paintedLook());
+    finishFade();
+    osiris.clear();
+    osiris.add(brokenOsiris(pieces, worn));
+    falling = { fall, pieces };
+    shown = "down" + seed + "," + worn;
+  }
+  if (falling) {
+    const { fall, pieces } = falling;
+    fall.step(seconds);
+    if (fall.done) {
+      falling = null;
+      osiris.clear();
+      osiris.add(osirisModel("down", seed, worn));
+      keepClear(seed, worn);
+    }
+    const [first] = pieces.children; // until he lands they all move as one
+    return new Vector3(0, high, 0).applyQuaternion(first.quaternion).add(first.position);
+  }
+  if (typeof shown === "number") {
+    // He turns on the edge of the plinth, and not on the ground under it.
+    const [figure] = osiris.children.at(-1).children;
+    figure.rotation.z = rock;
+    figure.position.set(PLINTH_TOP * Math.sin(rock), PLINTH_TOP * (1 - Math.cos(rock)), 0);
+  }
+  return new Vector3(-high * Math.sin(rock), PLINTH_TOP + high * Math.cos(rock), 0);
 }
+
+/** How long he takes, from when he begins to go until he hits the ground. */
+export const osirisLandsAfter = (seed, worn) => heapOf(seed, worn).lands;

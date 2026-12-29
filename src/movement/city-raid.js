@@ -3,7 +3,7 @@
 // him over. None of them has ever cut stone, so they hit whatever they can reach. raid-clock.js says when.
 import { cityModels } from "../art/city-models.js";
 import { grownCities } from "../art/great-city.js";
-import { leanOsiris } from "../art/osiris-statue.js";
+import { osirisLandsAfter, pullOsiris } from "../art/osiris-statue.js";
 import { putThing } from "../art/river-life-models.js";
 import { showState } from "../art/show-state.js";
 import { clamp, lerp } from "../lib/maths.js";
@@ -14,7 +14,7 @@ import { OSIRIS_SPOT, unevenness } from "../map/land-spots.js";
 import { farFromStreams } from "../map/waters.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { cityHarm } from "../rules/city-harm.js";
-import { ABYDOS, isNearCity } from "../rules/upkeep.js";
+import { ABYDOS, howOsirisFell, isNearCity } from "../rules/upkeep.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { shakeView } from "./camera.js";
@@ -34,7 +34,7 @@ const JOBS = ["chop", "maul", "chop"];
 
 // Whoever goes through a ditch or an arm of the river is in it to the knees.
 const drawRunner = (x, z, turn, pose, number) =>
-  drawAt(x, z, turn, pose, number, farFromStreams(x, z) > 0 ? 0 : -KNEES, LOOKS.raider);
+  drawAt(x, z, turn, pose, number, farFromStreams(x, z) > 0 ? 0 : -KNEES, LOOKS.raider, false);
 
 const isDry = (x, z) =>
   Math.abs(z - riverZ(x)) > riverHalfWidth(x) + 0.1 && standingHeight(x, z) > waterTop() + 0.05;
@@ -72,21 +72,21 @@ function runs(points, gone, number, load, amount = 1.35) {
   return false;
 }
 
-const NECK = 2.35;
+const NECK = 1.93; // above his feet
 const ROPES = [-0.55, 0, 0.55];
 const MEN_ON_A_ROPE = 4;
 // Three lines of men beside him, on the dry ground along the bank. The ropes hang from his neck to their hands, and he
 // comes down on his side towards them.
-function pullOsirisDown(age, time) {
+function pullOsirisDown(age, time, seconds) {
   const { x, z } = OSIRIS_SPOT;
   const [tight, down] = OSIRIS;
   const share = clamp((age - tight) / (down - tight), 0, 1);
+  const { seed, worn } = howOsirisFell();
+  const goes = down - osirisLandsAfter(seed, worn);
   // He rocks a little further each time, and then he goes.
-  const rocking = Math.max(0, Math.sin(share * 19)) * 0.09 * share;
-  const lean = share < 0.72 ? rocking : rocking * 0.3 + ((share - 0.72) / 0.28) ** 2.2;
-  leanOsiris(age < down ? lean : 0);
-  const angle = lean * 1.45;
-  const [neckX, neckY] = [x - NECK * Math.sin(angle), 0.1 + NECK * Math.cos(angle)];
+  const rock = Math.max(0, Math.sin(share * 19)) * 0.13 * share * clamp((goes - age) * 3, 0, 1);
+  const neck = pullOsiris({ rock, since: age - goes, seconds, seed, worn, high: NECK });
+  const [neckX, neckY] = [x + neck.x, 0.04 + neck.y];
   const pulled = share * 0.6;
   ROPES.forEach((across, line) => {
     const handX = x - 2.3 - pulled;
@@ -192,7 +192,7 @@ export function animateRaid(seconds, time) {
     happens(city, age, falls);
   }
   if (city === ABYDOS) {
-    pullOsirisDown(age, time);
+    pullOsirisDown(age, time, Math.min(seconds, 0.4));
   }
   falls.forEach(([moment, x, z, size]) => drawDust(x, z, age - moment, size, moment));
   shownAt = age;

@@ -8,6 +8,7 @@ import { drawScene, drawSmall, stepSize } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
 import { riverZ, WIDER } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
+import { roundRubble } from "../map/rubble.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { toDryLand } from "../map/waters.js";
@@ -33,7 +34,18 @@ export const inView = (x) => Math.abs(x - view.x) < reachOfView() + 2;
 
 let lift = 0.03;
 
-export function drawAt(x, z, turn, pose, number, raised = 0, look = workerLook(number)) {
+// `goesRound` is false for those who have business with the heap itself.
+export function drawAt(
+  placeX,
+  placeZ,
+  turn,
+  pose,
+  number,
+  raised = 0,
+  look = workerLook(number),
+  goesRound = true,
+) {
+  const [x, z] = goesRound ? roundRubble(placeX, placeZ, turn) : [placeX, placeZ];
   stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)) + raised, z);
   stamp.rotation.set(0, turn, 0);
   stamp.scale.setScalar(SIZE * look.size * (0.94 + unevenness(number, 1) * 0.1));

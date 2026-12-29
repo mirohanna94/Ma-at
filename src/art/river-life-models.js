@@ -10,7 +10,9 @@ import { cityCovers } from "./great-city.js";
 import { dogShape, WALKERS } from "./animal-models.js";
 import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
+import { groundHeight } from "./ground.js";
 import { landKinds } from "./land-models.js";
+import { inRubble, roundRubble } from "../map/rubble.js";
 import { BLUE, RED } from "./palette.js";
 import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
@@ -440,6 +442,9 @@ const BORROWED = [
   "pharaohSphinx",
 ];
 
+const CROPS = new Set(["wheatGreen", "wheatRipe", "stubble", "sheaf"]);
+const GOES_ROUND = /^(cow|goat|donkey|plough)/;
+
 const pools = {};
 const place = new Object3D();
 
@@ -500,6 +505,15 @@ export const putInPlace = (name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0
   put(name, { x, y, z, size: 1 }, turn, size, tilt, lean);
 
 function put(name, spot, turn, size, tilt, lean) {
+  if (CROPS.has(name) && inRubble(spot.x, spot.z)) {
+    return;
+  }
+  if (GOES_ROUND.test(name)) {
+    const [x, z] = roundRubble(spot.x, spot.z, turn + Math.PI / 2);
+    if (x !== spot.x || z !== spot.z) {
+      spot = { ...spot, x, z, y: spot.y + groundHeight(x, z) - groundHeight(spot.x, spot.z) };
+    }
+  }
   if (pools[name].count === pools[name].room) {
     makePool(name, pools[name].room * 2);
   }
