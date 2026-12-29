@@ -516,6 +516,9 @@ export function breakOnce(
           }
         }
       }
+      // A thin splinter that is hit at its tip would otherwise be flung out of sight.
+      body.speed.clampLength(0, height * 2.6);
+      body.spin.clampLength(0, 16);
       body.at.addScaledVector(body.speed, TICK);
       const turning = body.spin.length();
       if (turning > 1e-6) {
@@ -574,7 +577,7 @@ export function breakOnce(
     // Where most of it hits the ground, from the foot of it.
     side: falls,
     step(seconds) {
-      for (let left = Math.min(seconds, 0.1); left > 0 && !fall.done; left -= TICK) {
+      for (let left = Math.min(seconds, 0.4); left > 0 && !fall.done; left -= TICK) {
         tick();
         fall.done = rest > 0.05 || age > (collapses ? 3 : LONGEST);
       }
