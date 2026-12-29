@@ -11,6 +11,9 @@ const pose = {
   bend: 0,
   twist: 0,
   nod: 0,
+  side: 0, // how far the back leans to one side
+  hipTurn: 0, // how far the hips turn, without the head
+  look: 0, // how far the head turns by itself
   seated: false,
   hands: [new Vector3(), new Vector3()],
   elbows: [new Vector3(), new Vector3()], // which way each elbow points, or all zero for the usual way
@@ -98,6 +101,7 @@ function stand() {
   pose.bend = 0.03;
   pose.twist = 0;
   pose.nod = 0;
+  pose.side = pose.hipTurn = pose.look = 0;
   pose.seated = false;
   pose.held = 0;
   pose.fists = false;
@@ -1478,6 +1482,18 @@ function strain(tool, phase, effort, time) {
     handA.set(lerp(-0.07, -0.09, pulls), lerp(0.24, 0.36, pulls) + shakes, lerp(0.1, 0.36, pulls));
     handB.set(lerp(0.07, 0.09, pulls), lerp(0.24, 0.36, pulls) + shakes, lerp(0.09, 0.36, pulls));
   }
+}
+
+// A pose from somewhere else, such as a scene that is placed by hand (keyed-people.js). `fill` gets a body that stands still,
+// and a way to put things in its hands.
+export function ownPose(time, fill) {
+  stand();
+  pose.time = time;
+  rememberLimbs();
+  fill(pose, hold);
+  pose.fromRecording.legs = 0;
+  pose.fromRecording.arms[0] = pose.fromRecording.arms[1] = 0;
+  return pose;
 }
 
 export function walkPose(phase, amount, tool, time = 0, running = false) {
