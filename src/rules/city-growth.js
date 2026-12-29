@@ -82,7 +82,7 @@ function judgeStatues(index, home, report) {
       continue;
     }
     if (!work.fallen && hatesKing(city)) {
-      work.fallen = 1;
+      work.fallen = state.turn || 1;
       report("pharaohFallen", ["city", index], 13, index);
     } else if (work.fallen && city.you > LOVED) {
       work.fallen = 0;

@@ -137,7 +137,7 @@ let shownAt = 0;
 const since = (moment, age) => shownAt < moment && age >= moment;
 
 // Something heavy coming down throws up dust.
-function drawDust(x, z, age, size, number) {
+export function drawDust(x, z, age, size, number, put = putThing) {
   const share = age / (0.7 + size * 0.35);
   if (share <= 0 || share >= 1) {
     return;
@@ -147,7 +147,7 @@ function drawDust(x, z, age, size, number) {
     const far = (0.1 + (1 - (1 - share) ** 2) * 0.5) * size * (0.6 + (i % 3) * 0.3);
     const [puffX, puffZ] = [x + Math.cos(angle) * far, z + Math.sin(angle) * far * 0.8];
     const swell = (1 + share * 2.6) * size * (share > 0.55 ? (1 - share) / 0.45 : 1);
-    putThing("smoke", puffX, standingHeight(puffX, puffZ) + 0.08 + share * 0.3 * size, puffZ, angle, swell);
+    put("smoke", puffX, standingHeight(puffX, puffZ) + 0.08 + share * 0.3 * size, puffZ, angle, swell);
   }
 }
 

@@ -107,6 +107,11 @@ game shows them only when its address ends in `?review`. On a test copy that dec
 `flags` collection. Set a flag's `status` to `done` once its line is fixed, and it leaves the player's list. See
 `src/ui/review-flags.js`.
 
+## Showing art for review
+
+`tools/art-review/` films any model or place on the map in all its forms, side by side, for one review page. Its README says
+how to add what you made.
+
 ## Checking that nothing changed
 
 After moving code around, play the old and new builds side by side with the same dice and the same clicks:

@@ -4,12 +4,13 @@ import { InstancedMesh, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ACACIA_BUILDERS } from "./acacia-models.js";
 import { ANGRY_CITY_MODELS } from "./angry-city-models.js";
-import { fitScene, inOpenCity, stepSize } from "./small-scenes.js";
+import { fitScene, goRoundRubble, inOpenCity, stepSize } from "./small-scenes.js";
 import { canalIsDug } from "./canals.js";
 import { cityCovers } from "./great-city.js";
 import { GUILD_MODELS } from "./guild-models.js";
 import { JOB_MODELS } from "./job-models.js";
 import { landKinds } from "./land-models.js";
+import { inRubble } from "../map/rubble.js";
 import { BLUE, RED } from "./palette.js";
 import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
 import { CARVING_BUILDERS } from "./carving-models.js";
@@ -425,6 +426,9 @@ const BORROWED = [
   "pharaohSphinx",
 ];
 
+const CROPS = new Set(["wheatGreen", "wheatRipe", "stubble", "sheaf"]);
+const ON_THE_MOVE = new Set(["cow", "goat", "donkey", "plough"]);
+
 const pools = {};
 const place = new Object3D();
 
@@ -527,6 +531,12 @@ export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) 
   const spot = fitScene({ x, y, z, size: 1 });
   if ((cityCovers(spot.x, spot.z) && !inOpenCity()) || canalIsDug(spot.x, spot.z, 0.25)) {
     return; // the city has been built over the place
+  }
+  if (CROPS.has(name) && inRubble(spot.x, spot.z)) {
+    return;
+  }
+  if (ON_THE_MOVE.has(name)) {
+    goRoundRubble(spot, turn + Math.PI / 2);
   }
   put(name, spot, turn, size, tilt, lean);
 }

@@ -165,7 +165,7 @@ export function enemiesWreck(index, foe, enemy) {
   }
   for (const work of state.land?.cities[index]?.works ?? []) {
     if (work.kind === "pharaoh") {
-      work.fallen = 1;
+      work.fallen ||= state.turn || 1;
     }
   }
   if (index === ABYDOS && !osiris().down) {

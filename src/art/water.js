@@ -7,7 +7,7 @@ import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { fromBoulders, fromIslandShore, ISLAND, CATARACT_FROM } from "../map/island.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { floodEdge, riverHalfWidth } from "../map/river-shape.js";
 import { BANK_FOOT, outAtSea } from "../map/shoreline.js";
 import { coastAt, FAYUM_LAKE, outInRedSea, STREAMS } from "../map/waters.js";
 
@@ -15,11 +15,51 @@ export { waterClock, waterMaterial } from "./water-look.js";
 
 export const RIVER_HEIGHT = -0.12;
 export const FLOOD_HEIGHT = 0.1;
+const FLOOD_END = -26.2;
 const SEA_HEIGHT = -0.1;
 // How far the flood hides the river below it, from 0 to 1. The river's own foam goes with it.
 const drowned = { value: 0 };
 
 export let floodWater;
+
+// What the flood looks like, so that a good one and a dangerous one can be told apart from far away. A fair one is clear
+// and shallow. The great one is dark with the black mud that feeds the fields. One that is too high is thick and brown.
+const FLOOD_LOOKS = {
+  low: { shallow: "#5f9a8a", deep: "#3f7f78", sand: "#a3a583", weed: "#75875f" },
+  fair: { shallow: "#3f8f86", deep: "#0e3a4c", sand: "#7fa58d", weed: "#4f7f68" },
+  good: { shallow: "#2f6a55", deep: "#16382f", sand: "#4a6a4c", weed: "#2c4a35" },
+  over: { shallow: "#8a5a35", deep: "#6d4327", sand: "#94643c", weed: "#7d5230" },
+};
+const floodColours = Object.fromEntries(
+  Object.entries(FLOOD_LOOKS.fair).map(([part, colour]) => [part, new Color(colour)]),
+);
+let floodShown = "fair";
+let floodByIsland;
+// How much further up the edge of the island the water comes.
+const ISLAND_UNDER_WATER = { low: 0.2, fair: 0.24, good: 0.26, over: 0.32 };
+
+// Makes the flood water reach as far as this year's flood does.
+export function shapeFlood(flood) {
+  if (flood === floodShown) {
+    return;
+  }
+  floodShown = flood;
+  for (const part in floodColours) {
+    floodColours[part].set(FLOOD_LOOKS[flood][part]);
+  }
+  const { position } = floodWater.geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    position.setZ(i, riverZ(x) + (i % 2 ? 1 : -1) * floodEdge(x, flood));
+  }
+  position.needsUpdate = true;
+  floodWater.geometry.computeBoundingSphere();
+  giveFloodShores();
+  floodByIsland.lay();
+}
+
+const floodShelf = (x) => floodEdge(x, floodShown) - riverHalfWidth(x) - 0.3;
+const giveFloodShores = () => giveShores(floodWater, (x) => floodEdge(x, floodShown), floodShelf);
 const LAND_END = 200; // LAND.toX in ground.js. Beyond it the land is flat
 
 export function addRiverStrip(near, far, height, look, fromX = -30, toX = 97, steps = 250) {
@@ -159,31 +199,38 @@ const ISLAND_TO = CATARACT_FROM + 8;
 function addIslandWater(river, { half, height, shoreAt, look }) {
   const ACROSS = 64;
   const ALONG = 150;
-  const places = [];
-  const shores = [];
   const order = [];
-  for (let i = 0; i <= ALONG; i++) {
-    const x = lerp(ISLAND_FROM, ISLAND_TO, i / ALONG);
-    for (let j = 0; j <= ACROSS; j++) {
-      const d = lerp(-half(x), half(x), j / ACROSS);
-      places.push(x, height, riverZ(x) + d);
-      shores.push(0, ...shoreAt(x, d));
-      if (i && j) {
-        const at = i * (ACROSS + 1) + j;
-        const before = at - ACROSS - 1;
-        order.push(before - 1, before, at - 1, at - 1, before, at);
-      }
+  for (let i = 1; i <= ALONG; i++) {
+    for (let j = 1; j <= ACROSS; j++) {
+      const at = i * (ACROSS + 1) + j;
+      const before = at - ACROSS - 1;
+      order.push(before - 1, before, at - 1, at - 1, before, at);
     }
   }
   const shape = new BufferGeometry();
-  shape.setAttribute("position", new Float32BufferAttribute(places, 3));
-  shape.setAttribute("shore", new Float32BufferAttribute(shores, 3));
   shape.setIndex(order);
+  const lay = () => {
+    const places = [];
+    const shores = [];
+    for (let i = 0; i <= ALONG; i++) {
+      const x = lerp(ISLAND_FROM, ISLAND_TO, i / ALONG);
+      for (let j = 0; j <= ACROSS; j++) {
+        const d = lerp(-half(x), half(x), j / ACROSS);
+        places.push(x, height, riverZ(x) + d);
+        shores.push(0, ...shoreAt(x, d));
+      }
+    }
+    shape.setAttribute("position", new Float32BufferAttribute(places, 3));
+    shape.setAttribute("shore", new Float32BufferAttribute(shores, 3));
+    shape.computeBoundingSphere();
+  };
+  lay();
   shape.computeVertexNormals();
   const mesh = new Mesh(shape, look);
   mesh.receiveShadow = true;
   mesh.renderOrder = river.renderOrder;
   river.add(mesh);
+  return { mesh, lay };
 }
 // `up` is how much further up the island's edge the water comes in the flood.
 const nearestShore = (x, d, bank, shelf, up = 0) => {
@@ -240,36 +287,39 @@ export function buildWater() {
     () => 0.1,
   );
   // Shallow over the fields, which show through, and brown with the mud that it brings.
-  const floodLook = waterMaterial({
-    shores: true,
-    shallow: "#3f8f86",
-    sand: "#7fa58d",
-    weed: "#4f7f68",
-    clear: 0.96,
-    light: 0.15,
-  });
-  const floodShelf = (x) => fieldEdge(x) + 0.5 - riverHalfWidth(x) - 0.3;
-  const pieceOfFlood = (from, to, steps) => {
-    const piece = addRiverStrip(
-      (x) => -fieldEdge(x) - 0.5,
-      (x) => fieldEdge(x) + 0.5,
-      FLOOD_HEIGHT,
-      floodLook,
-      from,
-      to,
-      steps,
-    );
-    giveShores(piece, (x) => fieldEdge(x) + 0.5, floodShelf);
-    piece.renderOrder = 1;
-    return piece;
+  const floodLook = waterMaterial({ shores: true, ...floodColours, clear: 0.96, light: 0.15 });
+  floodLook.vertexColors = true;
+  floodWater = addRiverStrip(
+    (x) => -floodEdge(x, floodShown),
+    (x) => floodEdge(x, floodShown),
+    FLOOD_HEIGHT,
+    floodLook,
+    FLOOD_END,
+    ISLAND_FROM,
+    200,
+  );
+  floodWater.renderOrder = 1;
+  giveFloodShores();
+  // It thins out towards the sea, so that it doesn't end in a straight line.
+  const thinsOut = (mesh) => {
+    const ends = mesh.geometry.attributes.position;
+    const fades = Array.from({ length: ends.count }, (_, i) => [
+      1,
+      1,
+      1,
+      clamp((ends.getX(i) - FLOOD_END) / 4.5, 0, 1),
+    ]).flat();
+    mesh.geometry.setAttribute("color", new Float32BufferAttribute(fades, 4));
   };
-  floodWater = pieceOfFlood(-26.2, ISLAND_FROM, 200);
-  addIslandWater(floodWater, {
-    half: (x) => fieldEdge(x) + 0.5,
+  floodByIsland = addIslandWater(floodWater, {
+    half: (x) => floodEdge(x, floodShown),
     height: FLOOD_HEIGHT,
-    shoreAt: (x, d) => nearestShore(x, d, fieldEdge(x) + 0.5, floodShelf(x), 0.24),
+    shoreAt: (x, d) =>
+      nearestShore(x, d, floodEdge(x, floodShown), floodShelf(x), ISLAND_UNDER_WATER[floodShown]),
     look: floodLook,
   });
+  thinsOut(floodWater);
+  thinsOut(floodByIsland.mesh);
   floodWater.material.opacity = 0;
   // Drawn over the river, and never hiding it, so the river stays blue while the flood drains away.
   floodWater.material.depthWrite = false;

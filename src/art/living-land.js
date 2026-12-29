@@ -22,6 +22,7 @@ import { clamp, lerp } from "../lib/maths.js";
 import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
 import { barge } from "../movement/boats.js";
 import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
+import { brokenStatues } from "../map/rubble.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
 import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
@@ -304,7 +305,21 @@ export function showLand() {
   shownLand = land;
   shownKey = key;
   shownRoads = roadLooks();
-  putUp(landMarks(), { atOnce });
+  const marks = landMarks();
+  // A statue that has been pulled down is drawn by itself, because no two of them break alike.
+  const isBroken = ({ seed }) => seed !== undefined;
+  const broken = marks.filter(isBroken);
+  brokenStatues.show(broken, atOnce);
+  for (const { name } of broken) {
+    if (things.has(name)) {
+      retire(things.get(name), true);
+      things.delete(name);
+    }
+  }
+  putUp(
+    marks.filter((mark) => !isBroken(mark)),
+    { atOnce },
+  );
   clearCrops();
   countLife(land);
 }

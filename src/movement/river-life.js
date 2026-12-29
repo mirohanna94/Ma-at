@@ -5,6 +5,7 @@ import { inDailyPlace } from "../daily-life/places.js";
 import { animateAttacks } from "./animal-attacks.js";
 import { isSeenAsHeld } from "./raid-clock.js";
 import { animateAngryCities } from "./angry-city.js";
+import { animateFallingStatues } from "./falling-statues.js";
 import { animateRaid } from "./city-raid.js";
 import { animateCopperQueues } from "./copper-queue.js";
 import { cityModels } from "../art/city-models.js";
@@ -37,6 +38,7 @@ import { animateRoads } from "./road-people.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
 import { animateRiders } from "./riders.js";
+import { animateWreckage } from "./flood-wreckage.js";
 import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
 import { clearTheFields } from "./clearing-up.js";
@@ -96,6 +98,7 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   clearTheFields(seconds, time);
   animateBanks(time, busy);
   animateFishingBoats(realTime, busy);
+  animateWreckage(realTime);
   animateFish(realTime);
   const taken = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
   const dangers = dangerousPlaces();
@@ -127,6 +130,7 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   animateWorship(time);
   animateMourners(time);
   animateRaid(realSeconds, realTime);
+  animateFallingStatues(realSeconds, realTime);
   animateCopperQueues(time);
   // As small as everything else outside the cities, and a little bigger than that if nobody stands beside them.
   drawSmall(() => animateWaterBirds(realTime), WILD);

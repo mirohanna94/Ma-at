@@ -353,14 +353,37 @@ function markCityWorks(name, lots, memory, index) {
       continue;
     }
     const { x, z } = lot;
-    const whole = kind === "pharaoh" ? (fallen ? "fallenPharaoh" : "seatedPharaoh") : kind;
-    const drawn = list === "statues" && !fallen && howWorn(work) ? whole + howWorn(work) : whole;
-    const onPlinth = STATUE_SIZE[kind] && !fallen;
+    const whole = kind === "pharaoh" ? "seatedPharaoh" : kind;
+    const drawn = list === "statues" && howWorn(work) ? whole + howWorn(work) : whole;
     if (STATUE_SIZE[kind]) {
       mark(name + "plinth" + place, "statuePlinth", x, z, lot.size);
     }
     const much = lot.size ?? 1;
-    mark(name + list + place, drawn, x, z, (STATUE_SIZE[kind] ?? 1) * much, 0, onPlinth ? 0.12 * much : 0);
+    if (fallen) {
+      // It was one turn or another that it came down, and that decides how it broke.
+      const seed = work.fallen * 31 + index * 7 + place;
+      marks.push({
+        name: name + list + place,
+        kind: drawn,
+        x,
+        z,
+        size: STATUE_SIZE[kind] * much,
+        much,
+        seed,
+        index,
+        place,
+      });
+    } else {
+      mark(
+        name + list + place,
+        drawn,
+        x,
+        z,
+        (STATUE_SIZE[kind] ?? 1) * much,
+        0,
+        STATUE_SIZE[kind] ? 0.12 * much : 0,
+      );
+    }
     if (kind === "fireTower") {
       mark(name + "fire", "towerFire", x, z, lot.size);
     }
