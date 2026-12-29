@@ -275,8 +275,8 @@ export function person(detail) {
       thigh = turned(
         [
           [0, -0.02],
-          [0.04, 0],
-          [0.042, 0.05],
+          [0.032, 0], // thin where the kilt hides it, so that it doesn't come through
+          [0.034, 0.07],
           [0.028, 0.18],
         ],
         8,
@@ -323,10 +323,10 @@ export function person(detail) {
     f.add(
       turned(
         [
-          [0.086, -0.165],
-          [0.079, -0.09],
-          [0.068, 0],
-          [0.06, 0.04],
+          [0.092, -0.165],
+          [0.088, -0.09],
+          [0.078, -0.01],
+          [0.062, 0.04],
           [0.056, 0.045],
         ],
         12,
@@ -353,7 +353,7 @@ export function person(detail) {
       CLOTH,
       SHADE,
     );
-    block(0, HIP - 0.05, 0.071, 0.05, 0.17, 0.008, body, CLOTH, SHADE, -0.09);
+    block(0, HIP - 0.06, 0.074, 0.05, 0.17, 0.008, body, CLOTH, SHADE, -0.09);
   }
   // a long dress, and what people carry
   f.add(
@@ -361,10 +361,10 @@ export function person(detail) {
       ? tube(0.066, 0.09, 0.34, 5, true)
       : turned(
           [
-            [0.092, -0.325],
-            [0.084, -0.2],
-            [0.08, -0.07],
-            [0.07, 0],
+            [0.094, -0.325],
+            [0.09, -0.2],
+            [0.087, -0.07],
+            [0.078, 0],
             [0.062, 0.045],
             [0.06, 0.06],
           ],

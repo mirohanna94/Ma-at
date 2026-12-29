@@ -56,7 +56,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Map of Egypt](map-of-egypt/)                   | The real shape of the land: the Delta, the Fayum, the Red Sea, hills in the east, sand and oases in the west                       | In the game: `src/map/waters.js`, `src/map/heights.js`                                              |
 | [Neighbouring lands](neighbouring-lands/)       | Nubia, Libya and Canaan: on the map, to trade with, visit, marry into, conquer and govern                                          | Nubia is in the game: `src/lands/`. Libya and Canaan are built on a branch, waiting for a verdict    |
 | [Palace walk](palace-walk/)                     | See the whole palace from above, tap a place, and stand in front of its real painted wall                                          | In the game: `src/ui/palace.js`, `src/events/palace.js`                                             |
-| [Egypt showcase](egypt-showcase/)               | A giant temple, a crowded city and desert places at true size, a flight for each season, and Thebes as its own menu                | Draft. Yes to the look and to a flight; no walking. City as menu liked; guild quarters and homes added    |
+| [Egypt showcase](egypt-showcase/)               | A giant temple, a crowded city and desert places at true size, a flight for each season, and Thebes as its own menu                | Yes to the look, and "put it all in" for Thebes, which is in the game. The desert places and the flights are still a draft. The other cities are planned, one at a time |
 
 ## Decided for the whole game
 

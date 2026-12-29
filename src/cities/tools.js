@@ -52,12 +52,13 @@ export const shared = {
 };
 
 // Where the pictures and statues are. The view sets it before anything is built.
-export const filesAt = { url: "", version: "" };
+// `size` is the folder with the pictures, large or small.
+export const filesAt = { url: "", version: "", size: "large" };
 const loader = new THREE.TextureLoader();
 export const pending = [];
 function texture(name, colour, repeat = true) {
   const t = loader.load(
-    filesAt.url + name + ".webp" + filesAt.version,
+    `${filesAt.url}${filesAt.size}/${name}.webp${filesAt.version}`,
     undefined,
     undefined,
     () => (failed.count += 1),

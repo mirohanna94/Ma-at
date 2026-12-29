@@ -9,15 +9,15 @@ const inStreet = (x, y, z) => [HOMES.x + x, y, HOMES.z + z];
 const quarterSpot = (side) => ({
   quarter: side,
   at: place(side, 0, 21, 8),
-  eye: place(side, -5, 9, -69),
-  look: place(side, 1, 4.6, -34),
+  eye: place(side, -5, 11.5, -69),
+  look: place(side, 1, 5, -30),
   from: place(side, -8, 0, -34),
   stand: place(side, 1.2, 0, -52),
   cloth: "#d9b04a",
 });
 
 export const SPOTS = {
-  house: { at: [-61, 4.5, 7], eye: [-76.5, 3.5, -3.2], look: [-61, 1.7, 5.6] },
+  house: { at: [-61, 4.5, 7], eye: [-71.5, 3, -1.6], look: [-61, 1.5, 5.4] },
   market: { at: [-178, 4, 66], eye: [-214, 11, 88], look: [-176, 1.5, 62], wide: true },
   temple: {
     at: [-2, 13, 0],
@@ -38,8 +38,8 @@ export const SPOTS = {
   lessons: { at: [-40, 5, -48], eye: [-52, 6.5, -26], look: [-37, 1.2, -50], wide: true },
   life: {
     at: [-28, 9, -66],
-    eye: [-37, 3.4, -49],
-    look: [-32.5, 3, -65],
+    eye: [-41, 2.8, -54.4],
+    look: [-33, 2.6, -64],
     from: [-34, 0.4, -65],
     stand: [-33, 0.4, -59],
     priest: true,
@@ -56,11 +56,11 @@ export const SPOTS = {
   north: quarterSpot("north"),
   streets: { at: inStreet(0, 9, 0), eye: inStreet(-9, 21, 42), look: inStreet(0, 0, 0), wide: true },
   bread: { at: inStreet(-14, 3.6, -8), eye: inStreet(-10.4, 2.5, -0.2), look: inStreet(-13.4, 1.2, -8) },
-  well: { at: inStreet(-2, 3.2, 3), eye: inStreet(-5.4, 2.7, 10.4), look: inStreet(-1.6, 1.1, 3) },
+  well: { at: inStreet(-2, 3.2, 3), eye: inStreet(-6.4, 2.6, 9.4), look: inStreet(-1.6, 1.1, 3) },
   fight: { at: inStreet(13, 3, -7), eye: inStreet(9.8, 2.7, 0.4), look: inStreet(13.2, 1.2, -7.4) },
   child: { at: inStreet(13, 2.4, 6.4), eye: inStreet(9.8, 2.9, 11.6), look: inStreet(12.6, 0.5, 6.2) },
   // the girl once she has grown up
-  grown: { at: inStreet(3.6, 3.2, 15), eye: inStreet(-1, 2.7, 21), look: inStreet(3.6, 1.2, 15) },
+  grown: { at: inStreet(3.6, 3.2, 15), eye: inStreet(9.4, 2.6, 19), look: inStreet(3.6, 1.3, 15) },
 };
 
 // The view from above, with every sign to choose from. `tall` is for a phone held upright.

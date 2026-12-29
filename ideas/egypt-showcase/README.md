@@ -1,6 +1,11 @@
 # What Egypt could look like
 
-A draft to look at, not part of the game. It came from a wish for a giant temple like Karnak, for wilder things in cities and
+**Thebes from this draft is now in the game** (`src/cities/`, `src/events/thebes.js`), after "put it all in" on 29 December 2026.
+There it costs real goods, moves what people feel, shows the guilds you really have, and people come back years later. The other
+eight cities are planned at the same detail, each with its own shape and one at a time (Memphis next). Battles are planned to
+happen in these streets, and `src/cities/thebes-plan.js` holds the layout for them.
+
+The rest was a draft to look at, and isn't part of the game. It came from a wish for a giant temple like Karnak, for wilder things in cities and
 deserts, for things in different states, and for life. Nothing here is approved for the game yet.
 
 The verdict on the look was yes: this is the level wanted, for the scale and density of the people and for the day and night

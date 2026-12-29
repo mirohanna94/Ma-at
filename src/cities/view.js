@@ -25,6 +25,19 @@ import { quarter } from "./quarters.js";
 import { square } from "./square.js";
 import { SPOTS, VIEWS } from "./spots.js";
 
+const PICTURES =
+  "capital ceiling column column-n ground ground-n maat maat-n mud mud-n obelisk obelisk-n stone stone-n walls walls-n walls2 walls2-n".split(
+    " ",
+  );
+const sizeFor = (phone) => (phone ? "small" : "large");
+// Gets everything into the browser while the boat is still sailing, so that the city can be built as soon as it's there.
+export const fetchEarly = ({ files, version, phone }) =>
+  Promise.all(
+    ["statues.json", ...PICTURES.map((name) => `${sizeFor(phone)}/${name}.webp`)].map((name) =>
+      fetch(files + name + version).then((answer) => answer.blob()),
+    ),
+  );
+
 const SEASONS = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
 const vector = ([x, y, z]) => new THREE.Vector3(x, y, z);
 const breathe = () => new Promise((done) => setTimeout(done, 15));
@@ -71,11 +84,12 @@ function blend(list, x) {
 }
 
 // `settings`: canvas, signs (an empty element for the signs), files (the address of the pictures), version, look, phone, calm
-// (no movement that nobody asked for), onTap(spot), and onLost() for when the graphics card gives up.
+// (no movement that nobody asked for), onTap(spot), and onLost() for when the graphics card gives up or is far too slow (unless `patient`).
 export async function openCity(settings) {
   const { canvas, signs: signBox, phone, calm, onTap, onLost } = settings;
   filesAt.url = settings.files;
   filesAt.version = settings.version;
+  filesAt.size = sizeFor(phone);
   failed.count = 0;
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -95,7 +109,7 @@ export async function openCity(settings) {
   const sky = new THREE.HemisphereLight("#9fc0e6", "#c79d6c", 1);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(phone ? 2048 : 4096);
-  sun.shadow.bias = -0.0004;
+  sun.shadow.bias = -0.00008;
   scene.add(sun, sun.target, sky);
   const lamps = Array.from({ length: phone ? 2 : 4 }, () => new THREE.PointLight("#ff9a45", 0, 60, 1.6));
   scene.add(...lamps);
@@ -450,7 +464,7 @@ export async function openCity(settings) {
     });
     signBox.replaceChildren(...signs.map(({ button }) => button));
   }
-  // Which part of the screen the words don't cover: { left, bottom } in points from the edges.
+  // Which part of the screen the words don't cover: { left, bottom, top } in points from the edges.
   let covered = { left: 0, bottom: 0 };
   function placeSigns() {
     signBox.classList.toggle("flying", !!flight);
@@ -468,9 +482,14 @@ export async function openCity(settings) {
         y = high * 0.45;
       }
       const from = covered.left + half + 6;
-      const inside = x > from && x < wide - half - 6 && point.z < 1;
+      const inside =
+        x > from &&
+        x < wide - half - 6 &&
+        y > (covered.top || 0) &&
+        y < high - covered.bottom - 4 &&
+        point.z < 1;
       x = clamp(x, from, wide - half - 6);
-      y = clamp(y, 70, high - covered.bottom - 12);
+      y = clamp(y, (covered.top || 0) + 54, high - covered.bottom - 12);
       one.y = y;
       let up = 0;
       for (let k = 0; k < 7; k++) {
@@ -560,7 +579,7 @@ export async function openCity(settings) {
   // ---- one picture
   const best = settings.still || Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75);
   let sharpness = best;
-  let reach = phone ? 0.65 : 1; // how far away things are still drawn finely
+  let reach = phone ? 0.5 : 1; // how far away things are still drawn finely
   function size() {
     const wide = canvas.clientWidth || innerWidth;
     const high = canvas.clientHeight || innerHeight;
@@ -636,6 +655,7 @@ export async function openCity(settings) {
   let count = 0;
   let slow = 0;
   let quick = 0;
+  let hopeless = 0;
   function notice(at) {
     count++;
     if (at - since < 1000) {
@@ -649,6 +669,15 @@ export async function openCity(settings) {
     }
     slow = each < 27 ? slow + 1 : each > 52 ? 0 : slow;
     quick = each > 52 ? quick + 1 : 0;
+    if (each < 6 && !settings.patient) {
+      hopeless++;
+      if (hopeless > 7) {
+        onLost(); // this one can't do it, so the game goes on without the city
+        return;
+      }
+    } else {
+      hopeless = 0;
+    }
     if (slow > 1) {
       slow = 0;
       if (sharpness > 0.8) {
@@ -669,7 +698,7 @@ export async function openCity(settings) {
       return;
     }
     requestAnimationFrame(loop);
-    const seconds = Math.min(0.1, (at - last) / 1000);
+    const seconds = Math.min(flight ? 0.4 : 0.1, (at - last) / 1000);
     last = at;
     now += calm ? 0 : seconds;
     frame(seconds);

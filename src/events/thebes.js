@@ -19,7 +19,7 @@ import { QUARTERS } from "../text/guild-quarters.js";
 import { BYBLOS, FREE, GRANARY, PAINTERS, SIGNS, STILL_TIME, STREET, STREETS_PLACE } from "../text/thebes.js";
 import { quarterName, visitEmptyQuarter, visitGuild } from "./guild-quarter.js";
 import { playThen } from "./play-then.js";
-import { bins, startLooking, today, weekPasses } from "./thebes-look.js";
+import { bins, comeAshore, today, weekPasses } from "./thebes-look.js";
 import { visitStreet } from "./thebes-street.js";
 
 const SENT = 8; // grain
@@ -34,7 +34,6 @@ const leave = (t, more = {}) => ({ t, ...more, f: () => null });
 
 // `scenes` are what every city has: house, market, temple, quay, lessons, streets, life.
 export function visitThebes(scenes) {
-  startLooking();
   const seen = {};
   const free = {
     granary: { about: () => FREE.granary, sign: () => SIGNS.granary, scene: () => granary(seen) },
@@ -46,7 +45,7 @@ export function visitThebes(scenes) {
     ),
   };
   return {
-    city: "thebes",
+    city: comeAshore(),
     signs: "thebes",
     weekPasses,
     places: {

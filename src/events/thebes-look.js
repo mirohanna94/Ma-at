@@ -7,10 +7,12 @@ import { clamp } from "../lib/maths.js";
 
 // What has been decided since the boat tied up, which people can be seen doing. It isn't saved.
 export const today = {};
-export function startLooking() {
+// Gives the name of the city to show.
+export function comeAshore() {
   for (const thing in today) {
     delete today[thing];
   }
+  return "thebes";
 }
 
 export function weekPasses() {

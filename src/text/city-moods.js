@@ -22,7 +22,8 @@ export const REMEMBERED = {
     hated: {
       note: "They haven’t forgotten the street that was pulled down for the god’s boat.",
       says: "You can still see where our street was, because the paving is newer there. My mother walks round it. She says that she isn’t going to step on her own kitchen, not for {pharaoh} and not for Amun either.",
-      should: "Built the new houses first, and then asked us to move. I’d have carried the first brick out myself.",
+      should:
+        "Built the new houses first, and then asked us to move. I’d have carried the first brick out myself.",
     },
   },
   copperTaken: {

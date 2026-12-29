@@ -386,7 +386,7 @@ export function neighbourhood(home, times, life) {
       { x: HOMES.x + 22, y: 0, z: HOMES.z + 0.5, kind: "palm", s: 0.8 },
       ...(old
         ? [
-            { x: HOMES.x + 5, y: 0, z: HOMES.z + 17, kind: "palm", s: 0.7 },
+            { x: HOMES.x - 9, y: 0, z: HOMES.z + 20, kind: "palm", s: 0.7 },
             { x: HOMES.x - 20, y: 0, z: HOMES.z + 6, kind: "palm", s: 0.9 },
           ]
         : []),

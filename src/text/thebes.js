@@ -19,7 +19,7 @@ export const SIGNS = {
 export const STREETS_PLACE = ["Where people live.", "The bread, the well, and whoever is shouting"];
 export const FREE = {
   granary: ["Look into the granary.", "Doesn’t take a week"],
-  quarter: ["The {trade} quarter.", "Doesn’t take a week"],
+  quarter: ["The quarter of the {trade}.", "Doesn’t take a week"],
   empty: ["The empty quarter.", "Doesn’t take a week"],
 };
 // The scribe, after you've only looked in somewhere.

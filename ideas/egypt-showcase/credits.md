@@ -21,5 +21,5 @@ Commons. It was squared up and evenly lit:
 
 - Barques of Amun, Mut, and Khonsu, Temple of Seti I at Abydos: https://commons.wikimedia.org/wiki/File:Barques_of_Amun,_Mut,_and_Khonsu,_Temple_of_Seti_I_at_Abydos.jpg
 
-The names of the copyists are on each museum page. Before any of this goes into the game, check the rights on modern copies of
-tomb paintings, as noted for the other walls.
+The names of the copyists are on each museum page. These pictures are used in the game's Thebes on the same footing as the carved
+walls in `tools/carve-walls/CREDITS.md`.
