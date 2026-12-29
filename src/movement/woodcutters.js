@@ -17,6 +17,8 @@ const FIRST_NUMBER = 3100;
 const EACH = 14;
 const FALLS_IN = 1.7; // seconds
 const LIES_UNTIL = 9;
+const CHIPS_GONE = 40;
+const FIRST_CHILD = 4200;
 
 const put = (name, x, z, turn = 0, size = 1) => putThing(name, x, groundHeight(x, z) + 0.02, z, turn, size);
 const face = (x, z, goal) => Math.atan2(goal.x - x, goal.z - z);
@@ -53,9 +55,14 @@ function cutting(wood, spots, edge, number, time, { month, age }, count) {
   const felled = felledSoFar(wood);
   const standing = places.slice(felled.length).map((place) => spots[place]);
   const now = standing[0] ?? spots[places[places.length - 1]];
-  if (felled.length === month - 1 && felled.length) {
-    const last = felled[felled.length - 1];
-    fallingTree(spots[last], age, treesAt(wood)[last]);
+  const lastDown = spots[felled[felled.length - 1]];
+  if (felled.length === month - 1 && lastDown) {
+    fallingTree(lastDown, age, treesAt(wood)[felled[felled.length - 1]]);
+    // A child gathers the chips for the ovens at home.
+    const chips = clamp((CHIPS_GONE - age) / (CHIPS_GONE - LIES_UNTIL), 0, 1);
+    if (chips) {
+      put("woodChips", lastDown.x, lastDown.z + 0.16, treeTurn(lastDown), chips);
+    }
   }
   const near = standing.filter((tree) => Math.hypot(tree.x - now.x, tree.z - now.z) < 4).slice(0, 2);
   near.forEach((tree, i) => {
@@ -80,6 +87,13 @@ function cutting(wood, spots, edge, number, time, { month, age }, count) {
   for (let i = 0; i < heaps; i++) {
     put("logHeap", yard.x + 0.55 + (i % 2) * 0.62, yard.z + side * -0.35 * Math.floor(i / 2));
   }
+  const scraps = lastDown ?? now;
+  const child = FIRST_CHILD + number;
+  drawCarrier([scraps.x + 0.25, scraps.z + 0.3], [yard.x + 0.2, yard.z + 0.5], child, time, "basket", {
+    child: true,
+    speed: 0.4,
+    rest: 3,
+  });
   for (let i = 0; i < 3; i++) {
     drawCarrier([yard.x + 0.8, yard.z - side * 0.3], edge, number + 6 + i, time + i * 5, "plank");
   }

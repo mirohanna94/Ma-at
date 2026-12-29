@@ -97,3 +97,20 @@ test("a tool lands once in every stroke", () => {
   }
   assert.equal(landed, 2);
 });
+
+test("sheaves are carried off and goats eat the stubble, but not what still stands", async () => {
+  const { clearTheFields } = await import("../src/movement/clearing-up.js");
+  field(2, 1);
+  work(100, "sickle");
+  const cut = plants.filter((plant) => plant.worked);
+  for (const plant of cut) {
+    plant.worked = 60;
+  }
+  for (let now = 0; now < 150; now += FRAME) {
+    passFieldTime(FRAME);
+    clearTheFields(FRAME, now);
+  }
+  assert.ok(cut.every((plant) => plant.cleared === 1));
+  assert.ok(plants.every((plant, i) => !plant.worked || i % 3 || plant.sheafTaken));
+  assert.equal(plants.filter((plant) => plant.cleared).length, cut.length);
+});

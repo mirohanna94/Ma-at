@@ -59,6 +59,8 @@ jobs.
 - **Great fields:** people go from plant to plant. The wheat tips over after a few strokes, is gathered up and leaves stubble
   and here and there a sheaf. A quarter falls each month. After the flood they hoe one spot after another, and sprouts come up
   behind them. Where nobody works, wheat stays standing and nothing is sown.
+- **Clearing up:** a gleaner carries the sheaves to a stack beside the field, a child follows and picks up what was dropped,
+  goats eat the stubble, and a child at the woods gathers the chips. (Asked for: "should someone clean up the left over stubble".)
 - **Woods:** a tree comes down each month and leaves a stump, and chips pile up under the next one.
 - **Papyrus, flax and canal reeds** tip over one clump at a time.
 - **Quarry and masons:** the block gets smaller, slides away, and a rough one takes its place.
@@ -84,6 +86,7 @@ The tools are simple shapes made in code.
 - `src/movement/skeleton.js`: draws a person from a pose
 - `src/movement/people.js`: who stands where
 - `src/movement/great-fields.js`: which plant each person works at, and the stubble, sheaves and furrows
+- `src/movement/clearing-up.js`: the gleaners and the goats
 - `src/movement/strokes.js`: when a tool lands, what flies up, and how a cut plant falls
 
 ## Judging movement
