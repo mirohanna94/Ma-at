@@ -13,6 +13,7 @@ import { animateArmyBoats, animateBarge, animateRiverBoats, barge } from "./boat
 import { moveCamera } from "./camera.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
+import { animateCityBuilders } from "./city-builders.js";
 import { animateCityPeople } from "./city-people.js";
 import { animateFarmers, animateTownsfolk } from "./land-people.js";
 import { animateRiverLife } from "./river-life.js";
@@ -42,6 +43,7 @@ export function drawFrame(seconds) {
   animateFarmers(seconds, time);
   animateTownsfolk(time);
   animateSettlements(time);
+  animateCityBuilders(seconds, time);
   animateRiverLife(seconds, time);
   animateCityPeople(time);
   finishCrowd();

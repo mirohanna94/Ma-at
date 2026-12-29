@@ -10,6 +10,7 @@ import { riverZ, WIDER } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
+import { toDryLand } from "../map/waters.js";
 import { greatFieldAt, workInField } from "./great-fields.js";
 import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
@@ -97,10 +98,9 @@ export function animateFarmers(seconds, time) {
     const [first, second] = WORK[state.season];
     if (state.season && row <= 0) {
       // Out in the black land between the house and the river.
-      const workX = x - 0.4 + unevenness(x, 1) * 0.8;
-      const workZ =
-        riverZ(workX) +
-        side * (riverHalfWidth(workX) + 0.9 + unevenness(x, 2) * (fieldEdge(workX) - WIDER - 2.3));
+      const along = x - 0.4 + unevenness(x, 1) * 0.8;
+      const out = riverHalfWidth(along) + 0.9 + unevenness(x, 2) * (fieldEdge(along) - WIDER - 2.3);
+      const { x: workX, z: workZ } = toDryLand({ x: along, z: riverZ(along) + side * out }, 0.5);
       const turn = side > 0 ? 2.6 : 0.5;
       const field = greatFieldAt(workX);
       if (field) {
