@@ -60,11 +60,9 @@ function cutting(wood, spots, edge, number, time, { month, age }, count) {
   }
 }
 
-function planting(wood, spots, trees, edge, number, time, count) {
+function planting(places, spots, trees, edge, number, time) {
   const beat = time * 3 + number;
-  const holes = placesToPlant(wood)
-    .slice(0, Math.max(2, count))
-    .map((place) => spots[place]);
+  const holes = places.map((place) => spots[place]);
   holes.slice(0, 4).forEach((hole, i) => {
     const x = hole.x + 0.3;
     drawAtWork(x, hole.z, face(x, hole.z, hole), i % 2 ? "mould" : "hoe", number + 9 + i, beat + i * 2);
@@ -75,8 +73,23 @@ function planting(wood, spots, trees, edge, number, time, count) {
   }
 }
 
+// Some of them are out in a dry valley with a new wood.
+function newWoods(time) {
+  crewsOf("wood").forEach((crew, index) => {
+    const { newWood } = woodWork(crew);
+    const spots = newWood && WOODS[newWood.id];
+    if (spots && landShows(spots[0].x) && peopleShow(spots[0].x, 8)) {
+      const { x, z } = spots[0];
+      const tent = [x, z - Math.sign(z - riverZ(x)) * 3]; // where the donkeys leave the water
+      const first = FIRST_NUMBER + index * EACH + 400;
+      planting(newWood.places, spots, treesAt(newWood.id), tent, first, time + index * 5);
+    }
+  });
+}
+
 export function animateWoodcutters(time) {
   yards = [];
+  newWoods(time);
   crewsOf("wood").forEach((crew, index) => {
     const { wood, cut, planted } = woodWork(crew);
     const spots = WOODS[wood];
@@ -93,7 +106,8 @@ export function animateWoodcutters(time) {
       cutting(wood, spots, edge, number, time + index * 7, workAt(middle.x), cut);
     }
     if (planted) {
-      planting(wood, spots, trees, edge, number, time + index * 7, planted);
+      const places = placesToPlant(wood).slice(0, Math.max(2, planted));
+      planting(places, spots, trees, edge, number, time + index * 7);
     }
   });
 }

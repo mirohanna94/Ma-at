@@ -33,6 +33,8 @@ export const BAND = {
   build: "Build another boat",
   needs: "Takes {cedar} and {linen}, and a season",
   have: "You have {cedar} and {linen}.",
+  boatmen:
+    "Only a guild of boatmen can build a boat as big as this. You can open a school for them under “The guilds”.",
   where:
     "Traders fetch cedar from Byblos, if you send for it at court. The weavers of Sais send you linen while they’re at home.",
 };

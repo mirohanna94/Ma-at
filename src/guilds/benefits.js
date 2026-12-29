@@ -19,6 +19,10 @@ export const stoneSaved = () =>
   atWork("builders", "site") ? 1 - LESS_STONE * Math.min(1, guildPower("builders")) : 1;
 
 export const boatsSinkLess = () => 1 - FEWER_SINK * Math.min(1, guildPower("boatmen"));
+// Nobody else can build a boat as big as the cedar ones. They know the people at Byblos too, and get more cedar for the same price.
+export const bigBoatsCanBeBuilt = () => guildPower("boatmen") > 0;
+const MORE_CEDAR = 0.5;
+export const cedarFor = (usual) => Math.round(usual * (1 + MORE_CEDAR * Math.min(1, guildPower("boatmen"))));
 export const boatsAreFaster = () => guildPower("boatmen") >= 0.5;
 
 // `yields` is what a flood does to the harvest, where 1 is an ordinary year. It only helps in a bad one.

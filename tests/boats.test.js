@@ -10,6 +10,7 @@ const { beginTowns } = await import("../src/rules/towns.js");
 const { sendCrew } = await import("../src/rules/orders.js");
 const { cityCrews, cityCrewsPassSeason } = await import("../src/rules/city-crews.js");
 const metals = await import("../src/rules/metals.js");
+const { makeGuildOf } = await import("../src/guilds/guilds.js");
 const boats = await import("../src/rules/boats.js");
 const feluccas = await import("../src/rules/feluccas.js");
 const { boatHasSunk, boatIsMissed } = await import("../src/events/boats.js");
@@ -92,8 +93,10 @@ test("with no room on any boat donkeys take a season, and nothing is lost", () =
 });
 
 test("a boat costs cedar and linen and is ready when the season ends", () => {
-  assert.ok(!boats.canBuild());
   Object.assign(now(), { cedar: 4, linen: 2 });
+  assert.ok(!boats.canBuild(), "nobody knows how");
+  makeGuildOf(crewFrom(EDFU), "boatmen");
+  crewFrom(EDFU).place = null;
   boats.buildBoat();
   assert.deepEqual([now().cedar, now().linen], [0, 0]);
   Object.assign(now(), { cedar: 4, linen: 2 });

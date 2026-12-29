@@ -1,6 +1,7 @@
 // The boats, on the stone beside the season's orders: the river people's feluccas, how to get more of them and keep them sound, where each
 // cedar boat is, what the donkeys carry instead, and building another.
 import { byId, make } from "../lib/dom.js";
+import { bigBoatsCanBeBuilt } from "../guilds/benefits.js";
 import {
   boatOf,
   boatsKnown,
@@ -138,7 +139,8 @@ export function showBoats() {
   if (!fleet().building) {
     band.append(
       choice(BAND.build, fill(BAND.needs, wood(TO_BUILD)), canBuild(), buildBoat),
-      line(`${fill(BAND.have, wood(state))} ${canBuild() ? "" : BAND.where}`),
+      line(`${fill(BAND.have, wood(state))} ${canBuild() || !bigBoatsCanBeBuilt() ? "" : BAND.where}`),
+      ...(bigBoatsCanBeBuilt() ? [] : [line(BAND.boatmen)]),
     );
   }
   return true;

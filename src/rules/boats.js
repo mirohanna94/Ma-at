@@ -4,7 +4,7 @@
 //
 // metals.js asks carryAway() for every load that sets off, and passes each month's loads through boatsPassMonth().
 import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
-import { boatsAreFaster, boatsSinkLess } from "../guilds/benefits.js";
+import { boatsAreFaster, boatsSinkLess, bigBoatsCanBeBuilt } from "../guilds/benefits.js";
 import { isHeldUp } from "../guilds/harbours.js";
 import { note } from "./chronicle.js";
 import { CARRIES, feluccas, feluccasPassMonth, takeAboard } from "./feluccas.js";
@@ -98,12 +98,14 @@ export const comesInTime = (load) => (load.by !== "donkey" || load.turn < state.
 // ---- Building one ----
 
 export const canBuild = () =>
-  !fleet().building && Object.entries(TO_BUILD).every(([thing, amount]) => (state[thing] || 0) >= amount);
+  bigBoatsCanBeBuilt() &&
+  !fleet().building &&
+  Object.entries(TO_BUILD).every(([thing, amount]) => (state[thing] || 0) >= amount);
 
 export function buildBoat() {
   if (canBuild()) {
-    for (const thing in TO_BUILD) {
-      state[thing] -= TO_BUILD[thing];
+    for (const [thing, amount] of Object.entries(TO_BUILD)) {
+      state[thing] -= amount;
     }
     fleet().building = state.turn + 1;
   }

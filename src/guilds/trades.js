@@ -26,7 +26,12 @@ export const TRADES = {
     or: { weapons: { gold: 2 } },
   },
   // They bring the timber in, and the boatmen make boats of it.
-  woodcutters: { best: ["wood"], start: { copper: 2, grain: 3 }, yearly: { copper: 0.5, grain: 3 } },
+  woodcutters: {
+    best: ["wood"],
+    start: { copper: 2, grain: 3 },
+    yearly: { copper: 0.5, grain: 3 },
+    or: { copper: { gold: 1 } }, // axes can be bought, if nobody has found any copper
+  },
   boatmen: {
     best: [],
     start: { acacia: 3, papyrus: 2, linen: 0.5 },

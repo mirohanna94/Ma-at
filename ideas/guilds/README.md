@@ -11,7 +11,7 @@
   one people begin to leave, 20 a season, or 30 if it had next to nothing. A full year stops that, but only new children fill it up.
 - A crew that nobody taught are farmers. They do other work a little worse than the crews did before there were guilds.
 - What each guild gives is in `benefits.js`, `year.js`, `findings.js`, `spreading.js` and `border.js`.
-- Five trades work at home and never on a stone: scribes, artists, merchants, keepers of the dead and physicians. The map shows them on
+- Six trades work at home and never on a stone: scribes, artists, merchants, keepers of the dead, physicians and boatmen. The map shows them on
   the bank beside their city (`src/movement/guild-work.js`), with other work each month.
 - The yearly question about what Memphis's children should learn is gone. A craft that they learned in an older game stays.
 
@@ -148,6 +148,31 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
 - The last old master can teach another city. After that the skill is gone from Egypt.
 - Keepers of the dead bury the people who served you, and build your tomb. Sickness can spread by boat.
 - Miners need water and bread carried out by donkey. Papyrus makers are a guild of their own in the Delta.
+
+## Woodcutters and boatmen
+
+**Status:** built, waiting for a verdict. Asked for: felling trees and building boats are different trades, so each has its own guild.
+
+- Anybody can cut and plant acacia, only less of it. Woodcutters cut 40 logs a season when ordinary people cut 20.
+- Anybody can grow a new wood too. Ordinary people bring in half as much wood while they do it, because it takes their time. The
+  woodcutters' guild does it by itself, beside its other work.
+- A new wood grows in one of the nine dry valleys, so there's an end to them. Crews cut there once their old wood has nothing to cut.
+- Only boatmen can build a big cedar boat, and they get cedar for a better price: half as much again for the same goods.
+- Claude's picks: a school for woodcutters costs 20 bars of copper and 1,200 sacks, and then 5 bars and 1,200 sacks a year. Gold does
+  instead of copper. The guild puts 10 trees a season into a new wood, and ordinary people 20.
+
+`node tools/new-woods-over-time.mjs`, one crew from Edfu, in logs:
+
+| Who                            | How       | 10 years | 20 years | 30 years | New woods |
+| ------------------------------ | --------- | -------- | -------- | -------- | --------- |
+| Ordinary people                | Cut all   | 240      | 240      | 240      | none      |
+| Ordinary people, and new woods | Cut all   | 330      | 1,030    | 1,420    | 6         |
+| Ordinary people                | Cut a few | 300      | 600      | 900      | none      |
+| Ordinary people, and new woods | Cut a few | 150      | 400      | 700      | 6         |
+| Woodcutters                    | Cut all   | 320      | 400      | 450      | 5         |
+| Woodcutters                    | Cut a few | 470      | 1,070    | 1,670    | 5         |
+
+Woodcutters who cut everything do badly in the end, because they clear each new wood before it can seed itself.
 
 ## Not built yet
 

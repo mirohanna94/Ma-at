@@ -29,12 +29,12 @@ export const GUILD_PEOPLE = {
   },
   woodcutters: {
     n: "woodcutters",
-    note: "In the acacia woods they bring down about twice what anybody else would, and they plant more trees too",
+    note: "In the acacia woods they bring down about twice what anybody else would, and they plant new woods without being asked",
     homeNote: "At home they sharpen their axes and sell firewood",
   },
   boatmen: {
     n: "boatmen",
-    note: "While they’re at home, goods come faster and fewer boats sink",
+    note: "While they’re at home, they can build big cedar boats, cedar costs you less, goods come faster and fewer boats sink",
     homeNote: "At home they build and sail boats",
   },
   merchants: {
