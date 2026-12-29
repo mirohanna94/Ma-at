@@ -44,6 +44,11 @@ import { copperPassSeason, goldForThePalace, metalsPassSeason, mineCopper } from
 import { acaciaPassesSeason } from "./acacia-season.js";
 import { feluccasPassSeason } from "./feluccas-season.js";
 import { linenPassesSeason } from "./linen-season.js";
+import { JARS, pressWine } from "./wine.js";
+import { winePassesSeason } from "./wine-season.js";
+import { copperGoodsPassSeason } from "./copper-goods-season.js";
+import { statuesPassSeason } from "./statues-season.js";
+import { WINE_NOTES } from "../text/wine.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
@@ -62,6 +67,7 @@ import { childrenReadyToLearn, stoneNeeded, townsPassSeason } from "./towns.js";
 import { monthsNextSeason, monthsSpent } from "./time.js";
 import { TURNED, turnedPriestActs, willPlot } from "./turned.js";
 import { caravansReturn } from "./trade.js";
+import { landsPassSeason } from "../lands/nubia-scenes.js";
 import { battleOfKush, letterFromHome, palaceAttack } from "./war.js";
 import {
   FIELDS,
@@ -188,8 +194,8 @@ export function passSeason() {
   if (state.season === 2) {
     const wineMade = wineFrom(Math.min(working.vines, state.planted.vines || 0));
     if (wineMade) {
-      state.wine += wineMade;
-      note("The vineyards gave " + wineMade + " jars of wine.", "good");
+      const { q } = pressWine(wineMade);
+      note(WINE_NOTES.made.replace("{wine}", wineMade * JARS).replace("{how}", WINE_NOTES.how[q]), "good");
     }
   }
   state.grain -= eaten;
@@ -355,7 +361,10 @@ export function passSeason() {
     metalsPassSeason(dugNow);
     papyrusPassesSeason();
     linenPassesSeason();
+    winePassesSeason();
     acaciaPassesSeason();
+    statuesPassSeason();
+    copperGoodsPassSeason();
     feluccasPassSeason();
   }
   changeOfHeart();
@@ -376,6 +385,7 @@ function seasonHappenings() {
   catPassesSeason();
   faithIsAsked();
   settlementsSendSomebody();
+  landsPassSeason();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }

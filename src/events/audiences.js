@@ -1,4 +1,5 @@
 // What happens when you call an official or a child in to talk.
+import { canConquerNubia } from "../lands/nubia.js";
 import { seenByPrince } from "./as-a-child.js";
 import { ask, enough } from "./asking.js";
 import { hearLater } from "./hear-later.js";
@@ -265,6 +266,18 @@ export function visit(who) {
               sub: state.at.barracks + " hundred men in the barracks",
               f: () => planWar(),
             },
+            ...(canConquerNubia()
+              ? [
+                  {
+                    t: "I want Kush itself, and not only its gold.",
+                    sub: "A harder war. If you win, you choose who rules it",
+                    f: () => {
+                      state.conquest = "nubia";
+                      return planWar();
+                    },
+                  },
+                ]
+              : []),
           ]
         : []),
       {

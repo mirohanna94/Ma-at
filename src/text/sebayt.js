@@ -208,6 +208,85 @@ export const PAGES = [
     from: [wiki("Deben_(unit)", "Deben")],
   },
   {
+    id: "carvers",
+    part: "people",
+    t: "How was a statue made, and whose face did it have?",
+    opens: /\b(carvers?|sphinx|chisels?|statue of you)\b/i,
+    real: "Carvers drew on every side of a block and worked inwards from each side. Soft stone such as limestone was cut with copper and bronze chisels. Hard stone was pounded with harder stones and rubbed with sand. Most pharaohs were shown young and strong, but Senusret III, more than 700 years before this game, was shown with heavy eyes and hollow cheeks. Later pharaohs often put their own names on older statues. Ramesses II did it more than anybody, and sometimes the old name can still be seen underneath. Artists also drew on flakes of stone, and one of those drawings shows a pharaoh who hasn’t shaved.",
+    guess:
+      "Nobody knows why Senusret III looks so tired. It may show his age, or it may be a way of showing that he watched over people. The unshaven pharaoh is often explained as somebody in mourning, and not as a joke.",
+    made: "The master, the boy who draws and everybody who comes to talk about a statue are ours. We’ve found no record of a carver telling a pharaoh about a crack, and none of a stone in the road with the names of poor people who couldn’t pay for one. People who could pay did put up stones with their names, so that somebody would say them.",
+    from: [
+      {
+        t: "Reading tool marks on Egyptian stone sculpture, Museo Egizio, Turin",
+        u: "https://rivista.museoegizio.it/article/reading-tool-marks-on-egyptian-stone-sculpture/",
+      },
+      {
+        t: "Metropolitan Museum of Art, the face of Senusret III",
+        u: "https://www.metmuseum.org/art/collection/search/544184",
+      },
+      {
+        t: "Peter Brand, Usurpation of Monuments, UCLA Encyclopedia of Egyptology",
+        u: "https://journalpub.escholarship.org/nelc_uee/article/3996/galley/2572/download",
+      },
+      {
+        t: "A pharaoh with a stubbled beard, Walters Art Museum 32.1",
+        u: "https://egypt-museum.com/king-with-a-stubbled-beard",
+      },
+    ],
+  },
+  {
+    id: "coppersmiths",
+    part: "people",
+    t: "What did coppersmiths make, and did their hands really look like that?",
+    opens: /\b(coppersmiths?|mirrors?|razors?|claws of (a|the) crocodile)\b/i,
+    real: "The words that the smith’s son copies out are real. They come from a text that we call the Satire of the Trades, in which a father takes his son to school and makes fun of every trade but the scribe’s. The coppersmith has fingers like the claws of a crocodile, and he stinks more than fish eggs. Mirrors were made of copper mixed with a little tin or arsenic, and some had the goddess Hathor on the handle. Stolen copper is real too. In the years just before this game, people robbed tombs and temples at Thebes, and much of the copper went to ordinary people who sold things. Some of the thieves had cut tombs for a living, and a few were coppersmiths.",
+    guess:
+      "Nobody knows whether the Satire of the Trades was meant to be funny, or how a real coppersmith felt about it. Most copper was melted and used again, so much less of it is left than there once was.",
+    made: "The master, Tameri, Pasen and everybody else who comes to talk about copper are ours. We’ve found no record of a pharaoh who took people’s bowls to make spears, or of a mirror beside a well. A foreman called Paneb was accused of stealing work tools, but the scribe who weighs the chisels every evening is our idea.",
+    from: [
+      {
+        t: "The Satire of the Trades, World History Encyclopedia",
+        u: "https://www.worldhistory.org/article/1074/the-satire-of-the-trades",
+      },
+      { t: "Mirror of Hatnefer, found in her coffin", u: "https://egypt-museum.com/mirror-of-hatnefer/" },
+      {
+        t: "Nigel Strudwick’s talk on Egyptian tomb robbery, written up by Tales from the Two Lands",
+        u: "https://writeups.talesfromthetwolands.org/2016/04/22/the-mechanisms-and-practice-of-egyptian-tomb-robbery-a-view-from-ancient-thebes-nigel-strudwick-eeg-meeting-talk/",
+      },
+      wiki("Paneb", "Paneb"),
+    ],
+  },
+  {
+    id: "wine",
+    part: "people",
+    t: "What was written on a jar of wine?",
+    opens: /\b(vintner|wine jars|label|grape treaders?)\b/i,
+    real: "Scribes wrote on the shoulder of a wine jar in ink: the year of the pharaoh’s reign, which estate the wine came from, and often the name of the chief vintner. Jars in the tomb of Tutankhamun say things like “Year 5. Sweet wine of the Estate of Aten of the Western River. Chief vintner Nakht.” Others say “good wine”. Most of it came from the Delta. Men trod the grapes in a vat and held on to a beam or ropes above them, as tomb paintings show, and the stoppers had a small hole so that the wine could breathe while it worked. Wine was for the palace, the temples and the rich. Most people drank beer.",
+    guess:
+      "Nobody can say how good the wine was, how long it kept, or how often a label told more than the truth.",
+    made: "The vintner, the treaders, the keeper of the cellar and everything they say are ours, and so are the prices and the four years after which thin wine turns. Air really does go bad in a closed room full of working wine, and it still kills people, but we’ve found no Egyptian who wrote about it. We’ve found no jar with the names of the treaders on it either.",
+    from: [
+      {
+        t: "The wine jars of Tutankhamun, Journal of Archaeological Science, 2006",
+        u: "https://egittolizzando.altervista.org/wp-content/uploads/2023/09/First-evidence-of-white-wine-in-ancient-Egypt-from-Tutankhamuns-tomb.pdf",
+      },
+      {
+        t: "World Museum, Liverpool, a label that says “good wine”",
+        u: "https://www.liverpoolmuseums.org.uk/artifact/wine-jar-label",
+      },
+      {
+        t: "Metropolitan Museum of Art, a label from the palace of Amenhotep III",
+        u: "https://www.metmuseum.org/art/collection/search/563034",
+      },
+      {
+        t: "UCL, Digital Egypt, where wine was made",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt/foodproduction/winemap.html",
+      },
+      { t: "Winemaking in the tomb of Nakht", u: "https://egypt-museum.com/wine/" },
+    ],
+  },
+  {
     id: "acacia",
     part: "people",
     t: "Was it all desert?",
@@ -674,5 +753,51 @@ export const PAGES = [
     real: "Ramesses II really was fooled by two men on the road, who told him that the Hittites were far away. The battle ended with nobody winning. He had it written up as a great victory on temple after temple, and the two men are in the story as he tells it. The Hittites wrote that he had left in defeat. Fifteen years later the two sides made peace, and copies of the treaty have survived.",
     made: "The lies that you can carve about your own battles.",
     from: [wiki("Battle_of_Kadesh", "Battle of Kadesh")],
+  },
+  {
+    id: "nubia",
+    part: "land",
+    t: "Nubia, and the King’s Son of Kush",
+    opens: /Kush|Napata|Nubia/,
+    real: "Egypt ruled Nubia for about five hundred years, through a governor called the King’s Son of Kush, who was not really a son of the pharaoh. He collected its gold and sent it down the river by boat. The last one of importance, Panehsy, served your father. He marched north with his soldiers, held Thebes, and was driven back into Nubia by an army, and Egypt never got the country back. The flat-topped mountain at Napata is real, and is called Jebel Barkal today. Thutmose III built there, and both Egyptians and Nubians believed that Amun lived inside it. He was shown there with a ram’s head. Dedun was a Nubian god of incense whom the Egyptians knew.",
+    guess:
+      "We know almost nothing about who ruled at Napata in these years. Later kings of Kush were chosen when the god was carried out before the candidates, and some historians think that the throne could pass through a king’s sister. We have used both.",
+    made: "The king in Napata and everybody there are invented, and their names are borrowed from kings who lived three hundred years later. Nubia is much nearer to Egypt on our map than it really is.",
+    from: [
+      wiki("Viceroy_of_Kush", "Viceroy of Kush"),
+      wiki("Pinehesy"),
+      wiki("Jebel_Barkal", "Jebel Barkal"),
+      wiki("Dedun"),
+    ],
+  },
+  {
+    id: "no-daughter",
+    part: "people",
+    t: "No daughter of Egypt is given to anyone",
+    opens: /daughter of Egypt/,
+    real: "Pharaohs married the daughters of foreign kings, and sent none of their own in return. When the king of Babylon asked Amenhotep III for a daughter, he was told that from of old no daughter of the king of Egypt is given to anyone. The king of Babylon quoted the answer back in a letter that still exists.",
+    made: "Whether a pharaoh in your place would have broken the rule to gain a country. You may.",
+    from: [wiki("Amarna_letter_EA_4", "Amarna letter EA 4")],
+  },
+  {
+    id: "libya",
+    part: "land",
+    t: "Libya and its herders",
+    opens: /Libya/,
+    real: "The Meshwesh and the Libu were herders who lived west of the Delta. Egyptian artists drew them with long hair, tattoos and feathers. Ramesses III fought them and settled his captives in army camps inside Egypt, and by your time their chiefs commanded many of the pharaoh’s soldiers. About a hundred years after this game begins, a family of Meshwesh chiefs became pharaohs. Ash was a god of the western desert and its oases.",
+    made: "The camps on our map and where they stand.",
+    from: [wiki("Meshwesh"), wiki("Ash_(deity)", "Ash (deity)")],
+  },
+  {
+    id: "canaan",
+    part: "land",
+    t: "Canaan and the cedar of Byblos",
+    opens: /Canaan|Byblos/,
+    real: "Egypt had governed Canaan from Gaza and lost it not long before your father’s time. A story written in these very years tells how a priest named Wenamun sailed to Byblos to buy cedar for the boat of Amun. He was robbed on the way, and the prince of Byblos kept him waiting for months and made him pay in gold, silver, linen, papyrus, hides and rope, where earlier pharaohs had simply been sent the wood. The goddess of Byblos was called the Lady of the town, and Egyptians thought of her as Hathor.",
+    made: "The towns on our map are in the right order along the coast, and far closer to Egypt and to each other than they really are.",
+    from: [
+      { t: "Livius, “Wen-Amun”", u: "https://www.livius.org/articles/person/wen-amun/" },
+      wiki("Baalat_Gebal", "Baalat Gebal"),
+    ],
   },
 ];

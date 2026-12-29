@@ -86,7 +86,16 @@ function kneel() {
   kneeB.set(0.25, -0.2, 1);
 }
 
-const onShoulder = ["waterYoke", "plank", "carriedStone", "sheaf", "basket", "fruitBasket", "breadBasket"];
+const onShoulder = [
+  "waterYoke",
+  "plank",
+  "carriedStone",
+  "sheaf",
+  "basket",
+  "fruitBasket",
+  "breadBasket",
+  "carriedJar",
+];
 
 function carry(load) {
   if (load === "sheaf") {
@@ -186,6 +195,28 @@ const jobs = {
     pose.nod = -0.35;
     handA.set(-0.05, lerp(0.75, 0.66, pull), 0.13);
     handB.set(0.06, lerp(0.66, 0.76, pull), 0.14);
+  },
+  // Waiting in line with something to hand over.
+  offerPlate(time) {
+    stand();
+    pose.nod = 0.12 + Math.sin(time * 0.4) * 0.1;
+    pose.twist = Math.sin(time * 0.23) * 0.12;
+    handA.set(-0.085, 0.45, 0.17);
+    handB.set(0.085, 0.45, 0.17);
+    hold("copperPlate", 0, 0.455, 0.19, 0, 1, 0.25);
+  },
+  offerMirror(time) {
+    stand();
+    pose.nod = 0.2 + Math.sin(time * 0.3) * 0.08;
+    handA.set(-0.05, 0.36, 0.1);
+    handB.set(0.05, 0.47, 0.18);
+    hold("copperMirror", 0.05, 0.47, 0.18, -0.15, 1, 0.1);
+  },
+  guard(time) {
+    stand();
+    pose.nod = Math.sin(time * 0.2) * 0.08;
+    handB.set(0.16, 0.42, 0.07);
+    hold("spear", 0.16, 0.42, 0.07, 0, 1, 0.04);
   },
   grind(time) {
     const push = (1 + Math.sin(time * 1.1)) / 2;

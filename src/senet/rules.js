@@ -18,7 +18,9 @@ export function newMatch(size = 5, rng = Math.random, house = size < 5 ? 13 : 1,
 }
 
 export function newBattle(battle, rng = Math.random) {
-  const game = newMatch(2, rng, 13, battle.lead || 0);
+  const game = newMatch(2, rng, battle.from || 13, battle.lead || 0);
+  // How many pieces have to come home to win.
+  game.n = battle.needed || game.n;
   if (battle.safe) {
     game.safe = SAFE_SQUARE;
   }

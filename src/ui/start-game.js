@@ -18,6 +18,7 @@ import { makeStone } from "./big-stone.js";
 import { showPage } from "./story-page.js";
 import { glyphText, leaveTitle } from "./title-wall.js";
 import { runQueue } from "./turn.js";
+import { yearsPass } from "./years-pass.js";
 
 function resumeGame(saved) {
   newGame(saved);
@@ -41,8 +42,10 @@ export async function startGame(childhood) {
   skyLight.intensity = 1.75;
   sunLight.intensity = 2.3;
   if (childhood) {
-    const { title, text } = yearsGoBy(state.king.age - LAST_LESSON_AT);
-    await showPage(title, [text], "Go on", null, "vineyard-fresh");
+    const years = state.king.age - LAST_LESSON_AT;
+    await yearsPass({ ...yearsGoBy(years), years });
+    setNewsSeen(0);
+    byId("news").replaceChildren();
   }
   const { title, text } = accession(state, !!childhood);
   await showPage(title, text, "Take the crown", null, "abydos-fresh");

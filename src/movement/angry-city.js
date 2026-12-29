@@ -44,7 +44,7 @@ const onlyThePavedWay = (index) => {
 };
 
 // Nobody sits or stands in a statue, or in the new wall.
-function roomAt(index, x, z) {
+export function roomAt(index, x, z) {
   const { works = [], wall = 0 } = landMemory().cities[index];
   const lots = cityLots(index, state.cities[index].at);
   const middle = cityModels[index];

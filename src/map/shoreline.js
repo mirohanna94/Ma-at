@@ -1,13 +1,11 @@
 // Where the water ends and the land begins, for the foam and the shallows.
 import { riverZ } from "./geography.js";
 import { riverHalfWidth } from "./river-shape.js";
+import { coastAt } from "./waters.js";
 
 // The mud bank goes under the river this far beyond riverHalfWidth.
 export const BANK_FOOT = 0.07;
 
-// The northern coast, the same line that src/art/ground.js follows.
-export const coastAt = (z) =>
-  -24.5 + Math.sin(z * 0.55) * 1.1 + Math.sin(z * 0.23 + 1) * 1.6 - Math.abs(z) * 0.1;
 // The land goes under the sea a little way out.
 const SEA_STARTS = 0.45;
 

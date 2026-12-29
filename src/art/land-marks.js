@@ -24,6 +24,7 @@ import {
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
+import { toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
@@ -67,8 +68,11 @@ function markFarm(name, spot, age, idle, hasPlot) {
   const flip = chance < 0.5 ? -1 : 1;
   // Farms among the fields stand on mounds, above the flood.
   const raised = row < 0 ? 0.1 : 0;
-  const place = (part, kind, along, away, scale = 1, turn = 0, lift = raised) =>
-    mark(name + part, kind, x + along * flip, z + side * away, scale, turn, lift);
+  const place = (part, kind, along, away, scale = 1, turn = 0, lift = raised) => {
+    // On its own side of any arm of the river that runs past the farm.
+    const dry = toDryLand({ x: x + along * flip, z: z + side * away }, part === "yard" ? 0.75 : 0.32);
+    mark(name + part, kind, dry.x, dry.z, scale, turn, lift);
+  };
   if (raised) {
     place("mound", "mound", 0, 0.2, 1, chance * 6, 0);
   }

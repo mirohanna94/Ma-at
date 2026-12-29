@@ -1,4 +1,5 @@
 // Who marches on Egypt, and why. The state of a march is kept in state.invasion, explained in docs/STATE.md.
+import { kushKeepsPeace } from "../lands/nubia.js";
 import { armyStrength } from "../rules/battle.js";
 import { peopleDie } from "../rules/deaths.js";
 import { pick, randInt, random } from "../rules/random.js";
@@ -87,7 +88,7 @@ function chooseEnemy() {
     return [grudge.foe, "grudge"];
   }
   // The more welcome the coast's harvest workers have been, the less anybody there wants a war.
-  const weights = { libya: 5, kush: 2, coast: clamp(2 - state.host, 0.5, 3) };
+  const weights = { libya: 5, kush: kushKeepsPeace() ? 0 : 2, coast: clamp(2 - state.host, 0.5, 3) };
   for (const foe in weights) {
     weights[foe] = Object.keys(targets(foe)).length ? weights[foe] : 0;
   }

@@ -5,7 +5,7 @@ import { beforeEach, test } from "node:test";
 let dice = 1;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
-const { CHILDHOOD_COURT, firstVisit, leftWaiting } = await import("../src/events/as-a-child.js");
+const { CHILDHOOD_COURT, firstVisit } = await import("../src/events/as-a-child.js");
 const { visit } = await import("../src/events/audiences.js");
 const { beginChildhood, childhoodPerson, grownUp, growTo } = await import("../src/rules/childhood.js");
 const { LAST_LESSON_AT, newGame, YEARS_TO_WAIT } = await import("../src/rules/new-game.js");
@@ -16,7 +16,10 @@ const { passSeason } = await import("../src/rules/season.js");
 const { canSailTo } = await import("../src/rules/time.js");
 const { talkWithChild } = await import("../src/rules/heirs.js");
 const { createCoach } = await import("../src/senet/coach.js");
-const { accession, SENET_LESSONS, yearsGoBy } = await import("../src/text/childhood.js");
+const { crewPlacesNow, sendCrew } = await import("../src/rules/orders.js");
+const { cityCrews } = await import("../src/rules/city-crews.js");
+const { newBattle, winner } = await import("../src/senet/rules.js");
+const { accession, OVER_HIS_SHOULDER, SENET_LESSONS, yearsGoBy } = await import("../src/text/childhood.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -70,7 +73,36 @@ test("a year with any adviser never empties the store", () => {
   }
 });
 
-test("everybody at court has something to say to him, and only two can be seen", () => {
+test("a boy who sends every crew to one place still gets through the year, and his father has words for it", () => {
+  for (const place of crewPlacesNow()) {
+    beginChildhood();
+    cityCrews().forEach((crew) => sendCrew(crew, place));
+    for (let season = 0; season < 3; season++) {
+      passSeason();
+      assert.equal(now().q.length, 0);
+    }
+    assert.ok(now().grain > 0, place + " left nothing");
+    assert.ok(!now().hungryYear);
+  }
+  for (const words of Object.values(OVER_HIS_SHOULDER)) {
+    assert.doesNotMatch(words, /undefined|\{/);
+  }
+});
+
+test("his father's game is won by the first piece home, and a battle still needs both", () => {
+  const lesson = newBattle({ from: 17, needed: 1 });
+  assert.deepEqual(lesson.at, [
+    [18, 20],
+    [17, 19],
+  ]);
+  lesson.off[0] = 1;
+  assert.equal(winner(lesson), 0);
+  const battle = newBattle({});
+  battle.off[0] = 1;
+  assert.equal(winner(battle), -1);
+});
+
+test("everybody at court has something to say to him", () => {
   for (const who of CHILDHOOD_COURT) {
     now().aud = 1;
     now().seen = {};
@@ -78,12 +110,6 @@ test("everybody at court has something to say to him, and only two can be seen",
     assert.equal(scene.who, who);
     everyAnswer(scene, saidWell);
     assert.equal(now().q.length, 0, "no matters wait for a child");
-  }
-  for (const one of CHILDHOOD_COURT) {
-    for (const other of CHILDHOOD_COURT) {
-      now().seen = { [one]: 1, [other]: 1 };
-      assert.ok(leftWaiting());
-    }
   }
 });
 

@@ -105,6 +105,22 @@ function judgeWork(index, home, report) {
   }
 }
 
+// What the pharaoh gives a city goes in front of what it put up for itself. Older gifts are left where they are, unless there's
+// no room for anything else.
+export function putUpStatue(index, kind, more) {
+  const home = state.land.cities[index];
+  home.works ??= [];
+  const lots = cityLots(index, home.at);
+  let place = freePlace(home.works, lots, "statues");
+  if (place < 0) {
+    const theirs = home.works.filter((work) => work.list === "statues");
+    const makesWay = theirs.find((work) => !work.given && work.kind !== "pharaoh") ?? theirs[0];
+    home.works = home.works.filter((work) => work !== makesWay);
+    place = makesWay.place;
+  }
+  home.works.push({ kind, list: "statues", place, ...more });
+}
+
 function buildSomething(index, home, report) {
   const lots = cityLots(index, home.at);
   const has = (kind) =>

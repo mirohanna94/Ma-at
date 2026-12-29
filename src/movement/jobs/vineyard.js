@@ -107,6 +107,51 @@ function tread({ x, z }, time, share, jars, people) {
   }
 }
 
+const SEEN_JARS = 28;
+
+// The palace jars that are kept beside the vineyard, more of them the more wine there is.
+function keepJars({ x, z }) {
+  const jars = Math.min(SEEN_JARS, Math.ceil(state.wine * 1.5));
+  for (let i = 0; i < jars; i++) {
+    const row = i < 14 ? 0 : 1;
+    put("wineJar", x + 3.3 + (i % 7) * 0.2, z + 0.25 - Math.floor((i % 14) / 7) * 0.2, {
+      lift: 0.02 + row * 0.24,
+      turn: i,
+      size: 0.95,
+    });
+  }
+}
+
+// In the flood the new wine is shut with clay, a scribe writes on each jar, and the jars are carried to the others.
+function sealJars({ x, z }, now, hands, time) {
+  const yardX = x - 3.3;
+  const yardZ = z - 0.4;
+  const made = 6 + hands * 3;
+  const gone = Math.round(inMonth(now, 4) * made);
+  for (let i = gone; i < made; i++) {
+    put("wineJar", yardX + (i % 6) * 0.22, yardZ - Math.floor(i / 6) * 0.22, { turn: i, size: 0.95 });
+  }
+  if (!peopleShow(x, 4)) {
+    return;
+  }
+  worker(yardX + 0.2, yardZ + 0.42, [yardX + 0.2, yardZ], now.month < 3 ? "mould" : "pick", 40, time);
+  worker(yardX + 0.75, yardZ + 0.42, [yardX + 0.75, yardZ], "mould", 41, time);
+  if (now.month > 1) {
+    worker(yardX + 1.6, yardZ + 0.1, [yardX + 1, yardZ - 0.2], "write", 42, time);
+  }
+  if (now.month > 2) {
+    for (let i = 0; i < 2; i++) {
+      drawCarrier(
+        [yardX + 1.35, yardZ - 0.25 + 0.15 * i],
+        [x + 3.1, z - 0.6 + 0.15 * i],
+        JOB_NUMBERS + 43 + i,
+        time,
+        "carriedJar",
+      );
+    }
+  }
+}
+
 export function animateVineyard(time) {
   const spot = workSpot("vines");
   if (!landShows(spot.x)) {
@@ -132,6 +177,10 @@ export function animateVineyard(time) {
     }
     drawRow(row, index, look);
   });
+  if (now.season === 0 && hands) {
+    sealJars(spot, now, hands, time);
+  }
+  keepJars(spot);
   const jars = pickers ? Math.round(inMonth(now, 4) * (4 + hands * 6)) : 0;
   const treading = pickers > 0 && now.month >= 3;
   if (treading || craftSize("vines") > 2) {

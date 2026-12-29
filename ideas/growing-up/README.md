@@ -1,25 +1,41 @@
 # Growing up
 
-**Status:** in the game since 2026-12-28, with Yousef's yes.
+**Status:** in the game since 2026-12-28, and in its shorter version since 2026-12-29, both with Yousef's yes.
 
 What Yousef asked for: the game starts with you as the son of a pharaoh, and that is the tutorial for the basic mechanics. At the
 end of it your father teaches you senet. Then he dies, and your reign begins when you're 18. After hearing how it plays, Yousef
 asked for a randomized time jump after the senet game (2026-12-28), so the age at which you're crowned now changes from game to game. They
 set the jump at 4 to 12 years.
 
+## The shorter version (2026-12-28, in the game)
+
+Yousef asked for a more fluid tutorial, and said about the first one that it "just felt long". So it was cut to about half:
+
+|                                            | First version | Now      |
+| ------------------------------------------ | ------------- | -------- |
+| Words to read, by the shortest way through | 2,000         | 1,050    |
+| Presses, about a third of them in senet    | about 80      | about 40 |
+| Pages and windows that cover the land      | 31            | 9        |
+
+- **Your father talks beside you,** in the panel with the buttons, while Egypt stays bright behind it (`src/ui/beside-you.js`). He says
+  one thing, and the button it's about is lit under his words. Anything longer is a question you can ask or leave.
+- **The years pass on the map** while the river rises and falls, for about six seconds, and a tap hurries it (`src/ui/years-pass.js`).
+- **You move a crew yourself** on the four stones. The first version still taught the advisers' plans, from before the stones.
+- **Two lessons became one.** You have two months at fifteen: one for the court and one for Memphis.
+- **Senet starts near the end of the board,** and the first piece home wins.
+- **Skip to the throne** is always there beside your father's name.
+
 ## How it goes
 
-| Your age | What happens                                              | What it teaches                                               |
-| -------- | --------------------------------------------------------- | ------------------------------------------------------------- |
-| 7        | On the palace roof with your father, looking at the flood | The grain, the coil of rope for a hundred sacks, other signs  |
-| 10       | He lets you decide where the workers go, for a year       | Advisers' plans, ending a season, what the harvest does       |
-| 13       | He has a cough, so you sit in the chair for him           | Months, asking before you promise, what neglect does          |
-| 15       | You sail to Memphis together                              | Sailing takes a month, and a city has people, a god, a leader |
-| 17       | He is ill in bed, and gets the board out                  | Senet, one rule at a time, when it matters                    |
-| 21 to 29 | Four to twelve years later he dies, and you're crowned    | The oath, as before                                           |
+| Your age | What happens                                                  | What it teaches                                            |
+| -------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
+| 10       | On the roof with your father. You send out a crew, for a year | The grain, crews, ending a season, what the harvest does   |
+| 15       | You sit in the chair for him, and then sail to Memphis        | Months, asking before you promise, a city's people and god |
+| 17       | He is ill in bed, and gets the board out                      | Senet, one rule at a time, when it matters                 |
+| 21 to 29 | Four to twelve years later he dies, and you're crowned        | The oath, as before                                        |
 
-Only what you've learned about is on the screen, and only one button at a time can be pressed. You can skip to the throne on the
-first page and on the page before each lesson, and "Rule again" goes straight to the throne.
+Only what you've learned about is on the screen, and only the button that matters can be pressed. "Rule again" goes straight to the
+throne.
 
 ## Choices made while building it (not reviewed)
 
@@ -28,12 +44,22 @@ first page and on the page before each lesson, and "Rule again" goes straight to
 - **Your answers shape you.** They pull on the five traits you start your reign with. If things went well in Memphis, the city is
   warmer to you later, in the same way as for any child who went there.
 - **It isn't saved half way.** An older saved game is safe until the new reign has begun.
-- **The lesson about workers stays general,** because how workers are sent is still being designed. All the words are in
-  `src/text/childhood.js`.
+- **All the words** are in `src/text/childhood.js`.
+
+## The first season of the reign (2026-12-29, in the game)
+
+Yousef said that it may be too much to start with so many workers to place, and that in the first season it should be "do this", which
+you accept or turn down. So once you've sworn your oath and chosen what to build, the vizier comes with one finished plan and his
+reason for it (`src/rules/first-plan.js`, words in `src/text/first-plan.js`).
+
+- **Yes** sends everybody out, and the stones never open.
+- **No** brings the general, who wants soldiers. You can take his plan, take the vizier's after all, or choose for yourself. Choosing
+  opens the stones with the vizier's plan on them, ready to be changed.
+- **Only the first season of a new game** begins like this. From the second on, the crews carry on and you open Crews yourself.
 
 ## The jump after senet
 
-Your father lives on for 4 to 12 more years, each as likely as the others, so you're crowned at 21 to 29. A page says how many years
+Your father lives on for 4 to 12 more years, each as likely as the others, so you're crowned at 21 to 29. A few words over the map say how many years
 have gone by and how he spent them, and it never says beforehand. The same goes for a player who skips the childhood. The range is
 one line in `src/rules/new-game.js` (`YEARS_TO_WAIT`).
 

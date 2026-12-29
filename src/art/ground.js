@@ -1,55 +1,78 @@
 // The desert, the hills and the edge of the map.
-import {
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  DoubleSide,
-  Float32BufferAttribute,
-  Mesh,
-  PlaneGeometry,
-  SphereGeometry,
-} from "three";
-import { addCopies, material, paint, paintedMaterial } from "./shapes.js";
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh } from "three";
+import { grassLooks } from "./fields.js";
+import { material } from "./shapes.js";
 import { world } from "./stage.js";
-import { clamp, lerp, TAU } from "../lib/maths.js";
-import { EAST_EDGE, GIZA_SHIFT, riverZ, unstretchX } from "../map/geography.js";
+import { wearDown } from "./worn.js";
+import { clamp, lerp } from "../lib/maths.js";
+import { EAST_EDGE, GIZA_SHIFT, riverZ } from "../map/geography.js";
+import { easternHills, qattaraDrop, thebanHill, westernSand } from "../map/heights.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { COURT, FLOOR, PALACE_SPOT } from "../map/palace-spot.js";
-import { scatter } from "../map/scatter.js";
+import {
+  CANAAN_LAND,
+  canaanGreen,
+  canaanHills,
+  canaanLakes,
+  LIBYA_HILLS,
+  libyaGreen,
+  nubiaGreen,
+} from "../map/foreign-lands.js";
+import {
+  ARABIA_SHORE,
+  ARMS,
+  coastAt,
+  deltaGreen,
+  farFromStreams,
+  fayumGreen,
+  inFayumLake,
+  inQattara,
+  oasisGreen,
+  outInRedSea,
+  redSeaShore,
+} from "../map/waters.js";
 
-// How high the land is at a point, river bed and dunes included.
+// The map is finely made around the river, and in bigger pieces further out.
+export const LAND = { fromX: -46, toX: 200, fromZ: -92, toZ: 96, fineZ: 24 };
+const FINE = 0.525;
+
+// How high the land is at a point, river bed, hills and dunes included.
 export function groundHeight(x, z) {
-  const gap = Math.abs(z - riverZ(x));
-  const gizaKeep =
-    clamp(1 - Math.max(0, Math.abs(x + 7 - GIZA_SHIFT) - 8.5) / 3, 0, 1) * (z < riverZ(x) && z > -17 ? 1 : 0);
-  const dunes = clamp((gap - 8.5) / 5, 0, 1) * (1 - gizaKeep);
+  const river = riverZ(x);
+  const gap = Math.abs(z - river);
+  const bank = riverHalfWidth(x) + 0.25;
+  if (gap < bank) {
+    return -0.5;
+  }
+  const coast = coastAt(z);
+  const green = Math.max(
+    deltaGreen(x, z),
+    nubiaGreen(x, z),
+    z < 0 && x > 16 && x < 38 ? fayumGreen(x, z) : 0,
+  );
   const ripple = Math.sin(x * 1.3 + z * 0.7) * 0.12 + Math.sin(x * 0.45 - z * 0.9) * 0.22;
-  let y =
-    gap < riverHalfWidth(x) + 0.25
-      ? -0.5
-      : clamp((gap - riverHalfWidth(x) - 0.25) * 0.5, 0, 1) * 0.06 +
-        (gap > fieldEdge(x) + 1 ? ripple * 0.35 + 0.05 : 0);
-  if (unstretchX(x) > -16) {
-    y +=
-      dunes *
-      dunes *
-      (z > riverZ(x) ? 0.3 : 1) *
-      (1.7 + 1.5 * Math.sin(x * 0.8 + Math.sign(z)) * Math.sin(x * 0.31 + 2) + ripple);
+  let y = clamp((gap - bank) * 0.5, 0, 1) * 0.06;
+  if (gap > fieldEdge(x) + 1) {
+    y += (ripple * 0.35 + 0.05) * (1 - green);
+    const inland = clamp((x - coast - 2) / 6, 0, 1);
+    const wild = z > river ? easternHills(x, z) : westernSand(x, z) + thebanHill(x, z);
+    y += wild * inland * (1 - green) * (z < river && besideGiza(x, z) ? 0 : 1);
+    y -= z < river ? qattaraDrop(x, z) : 0;
+    y += canaanHills(x, z) + LIBYA_HILLS(x, z);
   }
-  {
-    const coast = -24.5 + Math.sin(z * 0.55) * 1.1 + Math.sin(z * 0.23 + 1) * 1.6 - Math.abs(z) * 0.1;
-    if (x < coast) {
-      y = Math.min(y, -0.02 - (coast - x) * 0.14);
-    }
+  if (z < -14 && inFayumLake(x, z) < 1.3) {
+    y = Math.min(y, (inFayumLake(x, z) - 1) * 0.9);
   }
-  {
-    const endFade = clamp((Math.abs(z) - 18) / 4.5, 0, 1);
-    const eastFade = clamp((x - EAST_EDGE + 7) / 6, 0, 1);
-    const keep = 1 - Math.max(endFade * endFade * (3 - 2 * endFade), eastFade);
-    if (x > -26) {
-      y = y > 0 ? y * keep : y;
-    }
+  y = Math.min(y, canaanLakes(x, z));
+  if (x < coast) {
+    y = Math.min(y, -0.02 - (coast - x) * 0.14);
   }
+  const out = outInRedSea(x, z);
+  if (out > -2.5) {
+    y = out > 0 ? -0.02 - out * 0.16 : y * clamp(-out / 2.5, 0, 1);
+  }
+  const toEdge = Math.min(LAND.toX - x, z - LAND.fromZ, LAND.toZ - z);
+  y = toEdge < 9 && y > 0 ? y * clamp(toEdge / 9, 0, 1) : y;
   return Math.min(y, highestInPalace(x, z));
 }
 
@@ -63,92 +86,224 @@ function highestInPalace(x, z) {
   return FLOOR - 0.05 + Math.max(0, outside) * 1.5;
 }
 
-export function buildGround() {
-  const shape = new PlaneGeometry(EAST_EDGE + 46, 46, Math.round((EAST_EDGE + 46) * 1.9), 88);
-  shape.rotateX(-Math.PI / 2);
-  shape.translate((EAST_EDGE - 46) / 2, 0, 0);
-  const position = shape.attributes.position;
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const z = position.getZ(i);
-    position.setY(i, groundHeight(x, z));
-  }
-  const flat = shape.toNonIndexed();
-  flat.computeVertexNormals();
-  const position2 = flat.attributes.position;
-  const numbers = new Float32Array(position2.count * 3);
-  const colour = new Color("#ecca92");
-  const colour2 = new Color("#e2b878");
-  const colour3 = new Color("#d9a272");
-  const colour4 = new Color("#a98a5c");
-  const colour5 = new Color();
-  for (let i = 0; i < position2.count; i += 3) {
-    const midX = (position2.getX(i) + position2.getX(i + 1) + position2.getX(i + 2)) / 3;
-    const midZ = (position2.getZ(i) + position2.getZ(i + 1) + position2.getZ(i + 2)) / 3;
-    const midY = (position2.getY(i) + position2.getY(i + 1) + position2.getY(i + 2)) / 3;
-    const gap = Math.abs(midZ - riverZ(midX));
-    colour5.copy(colour).lerp(colour2, clamp(Math.sin(midX * 2.1 + midZ * 3.7) * 0.2 + 0.15, 0, 0.3));
-    if (midY > 0.7) {
-      colour5.lerp(colour3, clamp((midY - 0.7) * 0.8, 0, 1));
+const besideGiza = (x, z) => Math.abs(x + 7 - GIZA_SHIFT) < 11 && z > -26;
+
+// Places along a line: evenly spaced between two of them, and further and further apart outside.
+function steps(from, fineFrom, fineTo, to, apart, most) {
+  const outwards = (start, end, way) => {
+    const found = [];
+    let step = apart;
+    for (let at = start + way * step; way * (end - at) > step * 0.6; at += way * step) {
+      found.push(at);
+      step = Math.min(most, step * 1.09);
     }
-    if (gap < riverHalfWidth(midX) + 0.5 || midX < -26) {
-      colour5.lerp(colour4, 0.7);
-    }
-    for (let j = 0; j < 3; j++) {
-      numbers.set([colour5.r, colour5.g, colour5.b], (i + j) * 3);
-    }
-  }
-  flat.setAttribute("color", new BufferAttribute(numbers, 3));
-  const mesh = new Mesh(flat, paintedMaterial);
-  mesh.receiveShadow = true;
-  world.add(mesh);
+    return start === end ? [] : [...found, end];
+  };
+  const count = Math.max(1, Math.round((fineTo - fineFrom) / apart));
+  const fine = Array.from({ length: count }, (_, i) => fineFrom + ((fineTo - fineFrom) * i) / count);
+  return [
+    ...outwards(fineFrom, from, -1).reverse(),
+    ...fine,
+    ...(fineTo > fineFrom ? [fineTo] : []),
+    ...outwards(fineTo, to, 1),
+  ];
 }
 
-export function buildDesertEdge() {
-  const look = material("#e9c78f", {
-    side: DoubleSide,
-    flatShading: false,
-  });
-  const coastAt = (z) => -24.5 + Math.sin(z * 0.55) * 1.1 + Math.sin(z * 0.23 + 1) * 1.6 - Math.abs(z) * 0.1;
-  const parts = [];
-  const parts2 = [];
-  const strip = (fromZ, toZ, steps, farX) => {
-    const first = parts.length / 3;
-    for (let i = 0; i <= steps; i++) {
-      const z = lerp(fromZ, toZ, i / steps);
-      parts.push(farX(z), -0.05, z, 1300, -0.05, z);
-      if (i < steps) {
-        const at = first + i * 2;
-        parts2.push(at, at + 1, at + 2, at + 1, at + 3, at + 2);
+const SAND = {
+  west: new Color("#f0cd92"),
+  westShade: new Color("#e6ba78"),
+  east: new Color("#e3bd88"),
+  eastShade: new Color("#d2a472"),
+  slope: new Color("#bd7f58"),
+  peak: new Color("#8f5a44"),
+  bed: new Color("#a98a5c"),
+  salt: new Color("#e6dcc4"),
+  cliff: new Color("#c08a5c"),
+  oasis: new Color("#6d8238"),
+  olive: new Color("#8a9350"),
+  steppe: new Color("#a9a257"),
+  snow: new Color("#efe9dc"),
+};
+
+function landColour(colour, x, y, z) {
+  const river = riverZ(x);
+  const out = outInRedSea(x, z);
+  const uneven = clamp(Math.sin(x * 2.1 + z * 3.7) * 0.2 + 0.15, 0, 0.3);
+  if (z > river) {
+    const stony = clamp((z - river - 6) / 8, 0, 1);
+    colour
+      .copy(SAND.west)
+      .lerp(SAND.east, stony)
+      .lerp(SAND.eastShade, uneven * (1 + stony));
+    colour.lerp(SAND.slope, clamp((y - 0.4) * 0.75, 0, 1)).lerp(SAND.peak, clamp((y - 1.9) * 0.4, 0, 0.9));
+  } else {
+    colour.copy(SAND.west).lerp(SAND.westShade, uneven);
+    colour.lerp(SAND.cliff, clamp((thebanHill(x, z) - 0.5) * 0.7, 0, 0.8));
+  }
+  if (Math.abs(z - river) < riverHalfWidth(x) + 0.5 || x < coastAt(z) - 1 || out > 0.6) {
+    colour.lerp(SAND.bed, 0.7);
+  }
+}
+
+// How green the ground is, from the river's water. These parts change colour through the year with the fields.
+function lushness(x, z) {
+  const green = Math.max(deltaGreen(x, z), fayumGreen(x, z), nubiaGreen(x, z));
+  const nearStream = x < 1 ? 1 - (farFromStreams(x, z, ARMS) - 0.7) / 1.1 : 0;
+  const shore = clamp((x - coastAt(z)) * 0.9, 0, 1);
+  const inside = inFayumLake(x, z);
+  return (
+    Math.max(green, clamp(nearStream, 0, 1)) * shore * (inside < 1.04 ? 0 : 1) * (z > riverZ(x) ? 1 : -1)
+  );
+}
+
+// Each bank has its own green, like the strips beside the river (fields.js). On the west bank the share is below 0.
+const LUSH = `
+  float lushHere = smoothstep(0.3, 0.62, abs(lushShare) + mottle * 0.5 + cloud * 0.3);
+  vec3 lushColour = lushShare > 0.0 ? lushEast : lushWest;
+  lushColour *= 1.0 + (cloud * 0.5 + mottle * 0.42 + speck * 0.1) * 0.7;
+  diffuseColor.rgb = mix(diffuseColor.rgb, lushColour, lushHere);
+  float pools = smoothstep(0.02, 0.2, cloud + mottle * 0.3) * lushHere * flooded;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06, 0.28, 0.32), pools * 0.75);
+  diffuseColor.rgb *= 1.0 + (cloud`;
+export const flooded = { value: 0 };
+
+// The painted material, with grass over it where the land is watered.
+function landMaterial() {
+  const look = wearDown(material("#ffffff", { vertexColors: true }), { strength: 0.6 });
+  const wear = look.onBeforeCompile;
+  look.onBeforeCompile = (shader) => {
+    wear(shader);
+    shader.uniforms.lushWest = { value: grassLooks[0].color };
+    shader.uniforms.lushEast = { value: grassLooks[1].color };
+    shader.uniforms.flooded = flooded;
+    shader.vertexShader =
+      "attribute float lush;\nvarying float lushShare;\n" +
+      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nlushShare = lush;");
+    shader.fragmentShader =
+      "varying float lushShare;\nuniform vec3 lushWest;\nuniform vec3 lushEast;\nuniform float flooded;\n" +
+      shader.fragmentShader.replace("diffuseColor.rgb *= 1.0 + (cloud", () => LUSH);
+  };
+  look.customProgramCacheKey = () => "land";
+  return look;
+}
+
+function addLand(columns, rows, look) {
+  const corners = rows.map((z) => columns.map((x) => [x, groundHeight(x, z), z, lushness(x, z)]));
+  return addPieces(corners, look);
+}
+
+function addPieces(corners, look) {
+  const wide = corners[0].length - 1;
+  const triangles = (corners.length - 1) * wide * 2;
+  const places = new Float32Array(triangles * 9);
+  const colours = new Float32Array(triangles * 9);
+  const lush = new Float32Array(triangles * 3);
+  const colour = new Color();
+  const watered = new Color();
+  let at = 0;
+  const triangle = (...points) => {
+    const [x, y, z] = [0, 1, 2].map((axis) => (points[0][axis] + points[1][axis] + points[2][axis]) / 3);
+    landColour(colour, x, y, z);
+    for (const point of points) {
+      places.set(point.slice(0, 3), at * 3);
+      watered.copy(colour);
+      if (point[2] < -14) {
+        const low = inQattara(point[0], point[2]);
+        watered.lerp(SAND.cliff, low * (1 - low) * 2.6).lerp(SAND.salt, clamp((low - 0.75) * 3.4, 0, 0.85));
+        watered.lerp(SAND.oasis, oasisGreen(point[0], point[2]));
+        watered.lerp(SAND.steppe, libyaGreen(point[0], point[2]));
+      } else if (point[2] > 50) {
+        const olive = canaanGreen(point[0], point[2]);
+        watered.lerp(SAND.olive, olive).lerp(SAND.snow, clamp((point[1] - 3.9) * 0.9, 0, 0.85) * olive);
       }
+      colours.set([watered.r, watered.g, watered.b], at * 3);
+      lush[at++] = point[3];
     }
   };
-  strip(-1250, -21.8, 420, coastAt);
-  strip(-22, 22, 2, () => EAST_EDGE - 0.6);
-  strip(21.8, 1250, 420, coastAt);
+  for (let row = 0; row < corners.length - 1; row++) {
+    for (let column = 0; column < wide; column++) {
+      const [a, b] = [corners[row][column], corners[row][column + 1]];
+      const [c, d] = [corners[row + 1][column], corners[row + 1][column + 1]];
+      triangle(a, c, b);
+      triangle(b, c, d);
+    }
+  }
   const shape = new BufferGeometry();
-  shape.setAttribute("position", new Float32BufferAttribute(parts, 3));
-  shape.setIndex(parts2);
+  shape.setAttribute("position", new BufferAttribute(places, 3));
+  shape.setAttribute("color", new BufferAttribute(colours, 3));
+  shape.setAttribute("lush", new BufferAttribute(lush, 1));
   shape.computeVertexNormals();
   const mesh = new Mesh(shape, look);
   mesh.receiveShadow = true;
   world.add(mesh);
-  const parts3 = [];
-  for (let i = 0; i < 260; i++) {
-    const angle = scatter() * TAU;
-    const distance = 27 + scatter() * 120;
-    const x = 40 + Math.cos(angle) * distance * 1.7;
-    const z = Math.sin(angle) * distance;
-    if (!(
-      x < -24 - Math.abs(z) * 0.1 ||
-      (Math.abs(z) < 23 && x < EAST_EDGE + 2) ||
-      Math.abs(z - riverZ(x)) < 4
-    )) {
-      parts3.push([x, -0.2, z, 1.2 + scatter() * 3.4, scatter() * 6]);
+}
+
+export function buildGround() {
+  const look = landMaterial();
+  const nubia = EAST_EDGE + FINE * 2;
+  const columns = [
+    ...steps(LAND.fromX, LAND.fromX, EAST_EDGE, EAST_EDGE, FINE, 2.4),
+    ...steps(nubia, nubia, 162, LAND.toX, FINE, 2.4),
+  ];
+  const near = steps(-LAND.fineZ, -LAND.fineZ, LAND.fineZ, LAND.fineZ, FINE, 1);
+  // Further out only every second column is used. The points between them at the seam lie on a straight line.
+  const wideColumns = columns.filter((_, i) => i % 2 === 0 || i === columns.length - 1);
+  const corners = near.map((z) => columns.map((x) => [x, groundHeight(x, z), z, lushness(x, z)]));
+  for (const seam of [corners[0], corners.at(-1)]) {
+    for (let i = 1; i < seam.length - 1; i += 2) {
+      const share = (seam[i][0] - seam[i - 1][0]) / (seam[i + 1][0] - seam[i - 1][0]);
+      seam[i][1] = lerp(seam[i - 1][1], seam[i + 1][1], share);
     }
   }
-  const shape2 = paint(new SphereGeometry(1, 7, 4, 0, TAU, 0, Math.PI / 2), "#e6c188");
-  shape2.scale(1.7, 0.2, 0.8);
-  shape2.computeVertexNormals();
-  addCopies(shape2, paintedMaterial, parts3);
+  addPieces(corners, look);
+  addLand(wideColumns, steps(LAND.fromZ, -LAND.fineZ, -LAND.fineZ, -LAND.fineZ, FINE * 1.6, 1.7), look);
+  const eastRows = steps(LAND.fineZ, LAND.fineZ, LAND.fineZ, LAND.toZ, FINE * 1.6, 1.7);
+  addLand(wideColumns, eastRows, look);
+  // The north of Canaan lies further north than anything in Egypt.
+  addLand(
+    steps(CANAAN_LAND.fromX, CANAAN_LAND.fromX, LAND.fromX, LAND.fromX, FINE * 2, 2),
+    eastRows.filter((z) => z > CANAAN_LAND.fromZ),
+    look,
+  );
+}
+
+// Flat land from the edge of the map to beyond the horizon, on every side that isn't sea.
+export function buildDesertEdge() {
+  const parts = [];
+  const order = [];
+  const strip = (fromZ, toZ, count, nearX, farX = () => 1300) => {
+    const first = parts.length / 3;
+    for (let i = 0; i <= count; i++) {
+      const z = lerp(fromZ, toZ, i / count);
+      parts.push(nearX(z), -0.05, z, farX(z), -0.05, z);
+      if (i < count) {
+        const at = first + i * 2;
+        order.push(at, at + 2, at + 1, at + 1, at + 2, at + 3);
+      }
+    }
+  };
+  // The Red Sea goes on to the south-east at the slant that it has at the edge of the map.
+  const westShore = (z) => LAND.toX + Math.max(0, z - redSeaShore(LAND.toX)) / 0.42;
+  const { x: cornerX, z: cornerZ } = { x: ARABIA_SHORE.at(-2)[0], z: ARABIA_SHORE.at(-2)[1] };
+  const eastShore = (z) => cornerX + (z - cornerZ) / 0.58;
+  const edge = LAND.toX - 0.6;
+  strip(-1250, LAND.fromZ + 0.2, 380, coastAt);
+  // The land goes on to the north of Canaan.
+  strip(
+    70,
+    LAND.toZ,
+    30,
+    () => CANAAN_LAND.fromX + 0.4,
+    (z) => Math.min(CANAAN_LAND.fromX, coastAt(z)),
+  );
+  strip(LAND.fromZ, redSeaShore(LAND.toX), 2, () => edge);
+  strip(redSeaShore(LAND.toX), 550, 2, westShore);
+  strip(LAND.toZ - 0.2, 1250, 380, coastAt, eastShore);
+  const shape = new BufferGeometry();
+  shape.setAttribute("position", new Float32BufferAttribute(parts, 3));
+  shape.setIndex(order);
+  shape.computeVertexNormals();
+  const mesh = new Mesh(shape, material("#ecc88d", { side: DoubleSide, flatShading: false }));
+  mesh.receiveShadow = true;
+  world.add(mesh);
 }
