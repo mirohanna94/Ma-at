@@ -19,7 +19,7 @@
 
 ## From ordinary workers to a school to a guild
 
-**Built, not in the game yet.** Asked for (2026-12-30): people who are kept at one kind of work get to a third of what a guild does
+**In the game.** Asked for (2026-12-30): people who are kept at one kind of work get to a third of what a guild does
 "after the fourth season", a school, "which costs less", gets them to two thirds, and the switch from school to guild costs less than
 a guild would. School and switch together must cost less than starting a guild, "because you've invested time".
 
