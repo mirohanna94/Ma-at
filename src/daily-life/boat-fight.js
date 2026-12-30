@@ -1,6 +1,6 @@
 // Two reed boats meet on the flooded fields, and the men in front fight with long poles, as in the tombs of the Old
 // Kingdom. It goes on until the big one is in the water. His mate laughs at him, pulls him out, he dries himself off, and they
-// all go back to work until the next month. What happens is in boat-fight-script.js, second by second.
+// all go back to work for the rest of the season (boat-fight-work.js). What happens is in boat-fight-script.js, second by second.
 import { Vector3 } from "three";
 import { cityModels } from "../art/city-models.js";
 import { cityCovers } from "../art/great-city.js";
@@ -20,22 +20,10 @@ import { berth, clearBerths, roomAtTheBank } from "../movement/river-traffic.js"
 import { nobodyInTheWay, showAt, showIsOver } from "../movement/river-shows.js";
 import { waterTop } from "../movement/river-people.js";
 import { state } from "../rules/state.js";
-import {
-  BEATS,
-  BOATS,
-  CLOTH_CAUGHT,
-  CLOTH_DROPPED,
-  CLOTH_FOUND,
-  CLOTH_THROWN,
-  DROPS_POLE,
-  LASTS,
-  POLE_FOUND,
-  POLE_GIVEN,
-  when,
-  WORK_LASTS,
-  handOnTheRope,
-} from "./boat-fight-script.js";
+import { BEATS, BOATS, DROPS_POLE, LASTS, when, WORK_LASTS, handOnTheRope } from "./boat-fight-script.js";
+import { makeWork } from "./boat-fight-work.js";
 import { CANOE, deckAt, makeScene, sceneAt, smooth } from "./boat-fight-scene.js";
+import { drawCloth, clothOf } from "./boat-fight-cloth.js";
 import { drawWater, makeWater } from "./boat-fight-water.js";
 import { ARRIVES } from "./goods-boat.js";
 import { treesBefore, treesNear } from "./places.js";
@@ -85,37 +73,53 @@ export function boatFightAt(index) {
 
 const fights = new Map();
 
-// The fight begins when somebody looks, so that nobody comes too late for it. There's one every month, once the goods boats
-// have sailed past. Until then, and when it's over, they are at work, round and round.
+// The fight begins when somebody looks, so that nobody comes too late for it. There's one in a season at most on the
+// whole river, once the goods boats have sailed past, and never where one of the last ones was. Everybody else is at work.
+const lately = []; // the last fights, the newest first
+const ELSEWHERE = 3; // so many fights go by before one is at the same place again
+export const mayFight = (index, season, last = lately) =>
+  last[0]?.season !== season && !last.slice(0, ELSEWHERE).some((one) => one.index === index);
+
 function fightOf(index, place, time) {
-  const { season, month, age } = workAt(place.x);
-  const key = [season, month].join();
+  const { season, age } = workAt(place.x);
+  const key = state.turn - (season === state.season ? 0 : 1); // the season that the land there shows
   let fight = fights.get(index);
   const working = !fight || fight.seconds >= LASTS;
   if (fight?.key !== key && working) {
-    fight = { ...fight, key, fought: false, seconds: LASTS, was: time, speed: 1 };
+    fight = { ...fight, key, seconds: LASTS, was: time, speed: 1 };
     fights.set(index, fight);
   }
   if (fight.x !== place.x) {
-    Object.assign(fight, { x: place.x, scene: makeScene({ ...place }, LOOKS), water: null });
+    const scene = makeScene({ ...place }, LOOKS);
+    scene.clock = fight.scene?.clock;
+    const work = fight.work ?? makeWork();
+    Object.assign(fight, { x: place.x, scene, cloth: clothOf(scene), work, water: null });
   }
   // The flood sways a little in every frame. The boats go up and down with it.
   Object.assign(fight.scene.place, { top: waterTop(), water: waterSurface() });
   const passed = clamp(time - fight.was, 0, 0.25);
   fight.was = time;
   fight.seconds += passed * fight.speed;
+  fight.scene.clock = (fight.scene.clock ?? 0) + passed * fight.speed;
   const seen = view.d < 32 && Math.abs(place.x - view.x) < Math.max(3, reachOfView() * 0.9);
-  const wanted = seen && calm.value < 0.1 && age > ARRIVES + 1 && !fight.fought;
+  const wanted = seen && calm.value < 0.1 && age > ARRIVES + 1 && mayFight(index, key);
   const begins = wanted && nobodyInTheWay(place.x);
   if (seen && (wanted || fight.repeats || fight.seconds < LASTS)) {
     showAt(index, place.x);
   } else {
     showIsOver(index);
   }
-  if (fight.seconds >= LASTS + WORK_LASTS) {
-    // The work and the first moments of the fight are the same, so here one can go on as the other.
-    fight.seconds -= begins || fight.repeats ? LASTS + WORK_LASTS : WORK_LASTS;
-    fight.fought ||= begins;
+  if (fight.seconds >= LASTS) {
+    const called = begins || Boolean(fight.repeats);
+    fight.work.goOn(passed * fight.speed, called);
+    if (fight.seconds >= LASTS + WORK_LASTS) {
+      // The work and the first moments of the fight are the same, so here one can go on as the other.
+      const now = called && fight.work.inStep();
+      fight.seconds -= now ? LASTS + WORK_LASTS : WORK_LASTS;
+      if (now && !fight.repeats) {
+        lately.unshift({ index, season: key });
+      }
+    }
   }
   // Working out every drop takes a while, so it is only done for a fight, and again only if the river has really risen.
   if (fight.seconds < LASTS && !(Math.abs(fight.wetAt - waterSurface()) < RISEN && fight.water)) {
@@ -191,7 +195,6 @@ function lyingPole(boat) {
 }
 
 const [was, fellFrom] = [new Vector3(), new Vector3()];
-const fromHand = new Vector3();
 function drawLoosePoles(scene, second) {
   const { people, boats } = scene;
   for (const name of ["small", "big"]) {
@@ -200,17 +203,9 @@ function drawLoosePoles(scene, second) {
     }
     const boat = boats[name === "big" ? 1 : 0];
     lyingPole(boat);
-    if (name === "big" && second > DROPS_POLE && second < LASTS - 6) {
+    if (name === "big" && second > DROPS_POLE) {
       const since = second - DROPS_POLE;
-      if (second > POLE_FOUND) {
-        // His mate stands it up, and holds it out to him.
-        const up = smooth((second - POLE_FOUND) / 0.45);
-        const mate = people.mateOfBig;
-        fromHand.copy(mate.hands[0]).applyMatrix4(mate.at);
-        end.set(0.12, 1, 0.05).normalize();
-        way.lerp(end, up).normalize();
-        middle.lerp(fromHand.addScaledVector(way, 0.08), Math.min(1, up * 3));
-      } else if (since < 0.75) {
+      if (since < 0.75) {
         // It slides out of his hands, falls over, jumps once, and lies still.
         const share = clamp(since / 0.42, 0, 1);
         const jump = since > 0.42 ? Math.sin(((since - 0.42) / 0.33) * Math.PI) * 0.035 : 0;
@@ -234,40 +229,10 @@ function drawLoosePoles(scene, second) {
 const apartNow = {};
 const boatApart = (second) => BOATS.read(second, apartNow).apart;
 
-function drawCloth(scene, second) {
-  const { mateOfBig: mate, big } = scene.people;
-  const boat = scene.boats[1];
-  const lies = (out) => out.set(boat.x - 0.17, deckAt(boat, -0.17, 0.03) + 0.012, boat.z + 0.03);
-  let [turn, tilt] = [0.4, 0];
-  if (second < CLOTH_FOUND || second > CLOTH_DROPPED + 0.45) {
-    lies(middle);
-  } else if (second < CLOTH_THROWN) {
-    lies(middle).lerp(inHand(mate, 1, end), smooth((second - CLOTH_FOUND) / 0.15));
-    tilt = 1.1;
-  } else if (second < CLOTH_CAUGHT) {
-    const share = (second - CLOTH_THROWN) / (CLOTH_CAUGHT - CLOTH_THROWN);
-    inHand(mate, 1, middle).lerp(inHand(big, 0, end).lerp(inHand(big, 1, was), 0.5), share);
-    middle.y += Math.sin(share * Math.PI) * 0.13;
-    turn = share * 5;
-    tilt = 1.1 + share * 4;
-  } else if (second < CLOTH_DROPPED) {
-    inHand(big, 0, middle).lerp(inHand(big, 1, end), 0.5);
-    tilt = 1.1;
-  } else {
-    const share = (second - CLOTH_DROPPED) / 0.45;
-    inHand(big, 0, middle)
-      .lerp(inHand(big, 1, end), 0.5)
-      .lerp(lies(end), smooth(share));
-    middle.y += Math.sin(share * Math.PI) * 0.12;
-    tilt = 1.1 * (1 - share);
-  }
-  putThing("dryingCloth", middle.x, middle.y, middle.z, turn, 1, tilt);
-}
-
 const inHand = (person, which, out) => out.copy(person.hands[which]).applyMatrix4(person.at);
 
 // A rope goes from each net to the hand that pulls, on to the other hand, and the rest of it lies in the boat.
-function drawNets(scene, second) {
+function drawNets(scene, second, work) {
   for (const [i, name] of ["small", "big"].entries()) {
     const person = scene.people[name];
     const boat = scene.boats[i];
@@ -276,7 +241,7 @@ function drawNets(scene, second) {
     putThing("net", at.x, at.y, at.z, Math.PI / 2 + 0.12 * boat.mirror, 0.7);
     end.set(at.x, at.y + 0.008, at.z - 0.06);
     was.set(boat.x - boat.mirror * 0.36, deckAt(boat, 0.36, 0.1) + 0.02, boat.z + 0.1);
-    inHand(person, handOnTheRope(second), middle);
+    inHand(person, handOnTheRope(work ? work.secondOf(name, second) : second), middle);
     middle.lerpVectors(was, middle, rope);
     drawRope(middle, end);
     if (rope > 0.01) {
@@ -294,19 +259,19 @@ function drawRope(from, to) {
   putThing("thinRope", from.x, from.y, from.z, Math.atan2(-way.z, way.x), [long, 1, 1], 0, Math.asin(way.y));
 }
 
-function drawFight(scene, water, second) {
+function drawFight({ scene, water, cloth, work }, second) {
   for (const boat of scene.boats) {
     putThing("canoe", boat.x, boat.y, boat.z, Math.PI / 2, CANOE, -boat.mirror * boat.nose, boat.side);
   }
   for (const name in scene.people) {
     const person = scene.people[name];
     if (person.head.y > scene.place.top - 0.15) {
-      drawKeyedPerson(person, second * 3);
+      drawKeyedPerson(person, (scene.clock ?? second) * 3);
     }
   }
   drawLoosePoles(scene, second);
-  drawCloth(scene, second);
-  drawNets(scene, second);
+  drawCloth(cloth, scene, second);
+  drawNets(scene, second, second >= LASTS ? work : null);
   if (water) {
     drawWater(water, second, scene);
   }
@@ -319,6 +284,7 @@ export function animateBoatFight(index, time) {
   }
   const fight = fightOf(index, place, time);
   const { seconds } = fight;
-  sceneAt(fight.scene, seconds);
-  drawScene(place, () => drawFight(fight.scene, fight.water, seconds));
+  fight.cloth.getReady(1);
+  sceneAt(fight.scene, seconds, seconds >= LASTS ? fight.work : null);
+  drawScene(place, () => drawFight(fight, seconds));
 }
