@@ -6,10 +6,11 @@ import { ABYDOS, isNearCity } from "../rules/upkeep.js";
 
 // The city sees them coming, and then smoke goes up. The fight itself isn't drawn on the map: people as small as that only
 // look silly fighting.
-export const RAID_LASTS = 17;
+export const RAID_LASTS = 26; // long enough to see the houses fall in after the torches (src/map/torch-ways.js)
 export const SEEN = 1.2;
 export const FIRE = 2.6; // from now on the city burns, from the side they came from
 export const WALLS = [4.2, 10]; // a small city that has moved comes down all at once
+export const OVER = 19; // when the words say what is left
 export const GOD = 7.4; // the golden god, and the pharaoh's buildings nearby
 export const OSIRIS = [6.4, 10.4]; // the ropes are pulled tight, and he comes down
 

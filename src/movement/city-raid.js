@@ -23,7 +23,7 @@ import { shakeView } from "./camera.js";
 import { drawAt } from "./land-people.js";
 import { LOOKS } from "./looks.js";
 import { jobPose, walkPose } from "./poses.js";
-import { FIRE, GOD, HOME_AGAIN, OSIRIS, raid, RAID_LASTS, SEEN, WALLS } from "./raid-clock.js";
+import { FIRE, GOD, HOME_AGAIN, OSIRIS, OVER, raid, RAID_LASTS, SEEN } from "./raid-clock.js";
 import { standingHeight, waterTop } from "./river-people.js";
 import { runaway } from "./runaways.js";
 import { sendAway } from "./skeleton.js";
@@ -230,7 +230,7 @@ function happens(city, age, falls) {
     tell(OSIRIS[1] + 1.6, null);
     tell(OSIRIS[1] + 2.2, "after");
   } else {
-    tell(WALLS[1], "after");
+    tell(OVER, "after");
   }
   if (since(FIRE, age) || since(GOD, age) || (city === ABYDOS && since(OSIRIS[1], age))) {
     showState();
