@@ -27,7 +27,7 @@ everybody on it, just as in the court menu. Backing out goes back to the view of
 ## A quiet map while the camera flies
 
 **Asked for (2026-12-30):** a lot of moving things have been added to the map since, so simplify the movement during the zoom, to
-make sure that it always reads well. **Status:** built, waiting for a yes.
+make sure that it always reads well. **Status:** in the game since 2026-12-30, after a yes.
 
 - On the way to the court and the stones, everybody and every boat slows down to about a fifth of their pace, the birds and
   the fish are out of sight, and the thin lines on the water fade. It takes under a second to come and a little longer to go
