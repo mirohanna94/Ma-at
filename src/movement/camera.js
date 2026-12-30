@@ -13,7 +13,15 @@ import {
   turn,
   viewFromFlight,
 } from "./court-flight.js";
-import { advancePalace, awayInPalace, palaceLens, rise, viewInPalace, signsUp } from "./palace-camera.js";
+import {
+  advancePalace,
+  awayInPalace,
+  palaceLens,
+  palaceMoving,
+  rise,
+  viewInPalace,
+  signsUp,
+} from "./palace-camera.js";
 import { raid } from "./raid-clock.js";
 import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
 import { mayBeCity } from "../map/growing-cities.js";
@@ -175,6 +183,20 @@ export const reachOfView = () =>
     view.d * lerp(0.42, 0.62, clamp((view.d - 40) / 20, 0, 1)),
     flight.at || rise.at || riding() ? lerp(ON_THE_WAY, ALONG_THE_RIVER, onTheRiver()) : 0,
   );
+
+// When the map is quiet (calm.js). In the court it stays so, and on the way back it wakes up before the camera is there.
+const NEARLY_BACK = 0.3;
+export const flying = () => (awayInPalace() ? palaceMoving() : flight.goal === 1 || flight.at > NEARLY_BACK);
+export const downBehindTheBarge = () => ride.amount > 0.1;
+// When the view is still a long way from where it is going, as after a tap on a city. While the barge is being followed it
+// glides all the time, and the world goes on.
+const FAR_TO_GLIDE = 0.35;
+export const gliding = () =>
+  !flight.at &&
+  !awayInPalace() &&
+  !riding() &&
+  (Math.abs(Math.log(viewGoal.d / view.d)) > FAR_TO_GLIDE ||
+    Math.hypot(viewGoal.x - view.x, viewGoal.z - view.z) > view.d * FAR_TO_GLIDE);
 
 const FARTHEST_NEAR = 2; // nothing on the map ever comes closer than this
 const SHARPER = 0.6; // how much smaller the patch of land with shadows gets on the way to the court
