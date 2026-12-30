@@ -9,6 +9,7 @@ import { beginTowns } from "../rules/towns.js";
 import { sound } from "../sound/music.js";
 import { accession, yearsGoBy } from "../text/childhood.js";
 import { alreadyPharaoh } from "../text/random-reign.js";
+import { forgetChanges } from "./center-stage.js";
 import { playChildhood } from "./childhood.js";
 import { refreshHud } from "./hud.js";
 import { setNewsSeen } from "./news.js";
@@ -21,6 +22,7 @@ import { runQueue } from "./turn.js";
 import { yearsPass } from "./years-pass.js";
 
 function resumeGame(saved) {
+  forgetChanges();
   newGame(saved);
   setNewsSeen(state.log.length);
   byId("news").replaceChildren();
@@ -34,6 +36,7 @@ function resumeGame(saved) {
 export async function startGame(childhood) {
   byId("hud").hidden = true;
   byId("tags").hidden = true;
+  forgetChanges();
   newGame(null, childhood);
   beginTowns();
   followOrdersFrom("vizier");

@@ -4755,6 +4755,65 @@ canvas.signs {
     inset 0 0 0 1.5px var(--line),
     0 2px 8px #2b170640;
 }
+/* Something the pharaoh had done to Egypt is being watched (src/ui/center-stage.js), so everything else makes way. */
+#curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #1c1008;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.curtained #curtain {
+  opacity: 1;
+}
+#hud,
+#tags {
+  transition: opacity 0.4s ease;
+}
+.onstage :is(#hud, #tags, #turn, #landnews, #realm, #citysigns, #info) {
+  opacity: 0;
+  pointer-events: none;
+}
+.onstage :is(#hud, #tags, #turn, #landnews, #realm, #citysigns, #info) * {
+  pointer-events: none;
+}
+#stagebar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 34px max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  background: linear-gradient(#1c100800, #1c1008c0);
+  pointer-events: none;
+}
+#stagebar[hidden] {
+  display: none;
+}
+#stagesays {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 26px);
+  color: #fbeed2;
+  text-shadow: 0 1px 6px #1c1008;
+}
+#stagego {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 20px;
+  border-radius: 22px;
+  font-size: 16px;
+  background: var(--night);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 2px 8px #2b170640;
+  pointer-events: auto;
+}
 /* A stay in the city that has its true size on the map (src/ui/city-view.js) */
 #city {
   position: fixed;

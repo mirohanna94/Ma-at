@@ -1,0 +1,327 @@
+// Whatever the pharaoh has done to Egypt is something to watch. Nobody talks over it: the words and the buttons make way, the
+// camera goes there, and it is played from its beginning to its end. It can be skipped. If the pharaoh can't see the map just
+// then, because they are at court or in a room of the palace, the map waits with it until they can.
+//
+//   const before = rememberEgypt();  ...the pharaoh decides something...  noteChanges(before);  await showChanges();
+//
+// To put another kind of change on the stage, add it to `noteChanges` and give it: `hold` and `release`, which keep the map as it
+// was and let it go on, `view(age)`, `over(age)`, and `words`. With `curtain` time passes before it begins.
+import { siteSpot } from "../art/spots.js";
+import { channels } from "../art/channels.js";
+import { onTheMove } from "../art/living-land.js";
+import { finishWithin, shownShare } from "../art/site-progress.js";
+import { TAKEN_DOWN_IN } from "../art/show-state.js";
+import { cheeredFor, gatherAt, letThemGo } from "../center-stage/at-a-building.js";
+import { buildingName, buildingsToCome, thingsToCome } from "../center-stage/on-the-way.js";
+import { ageOfGod, beginGod, expectGod, forgetGod, templeFrontOf } from "../center-stage/raising-gods.js";
+import { GODS_TAKE, HALTS, STANDS, UPRIGHT, whereGodIs } from "../center-stage/way-of-a-god.js";
+import { byId } from "../lib/dom.js";
+import { clamp, lerp, TAU } from "../lib/maths.js";
+import { riverZ } from "../map/geography.js";
+import { isPortrait, view, viewGoal } from "../movement/camera.js";
+import { atTheWall, flight } from "../movement/court-flight.js";
+import { awayInPalace } from "../movement/palace-camera.js";
+import { state } from "../rules/state.js";
+import { hasWholeStatue } from "../rules/statue-damage.js";
+import { godOf } from "../rules/temples.js";
+import { sound } from "../sound/music.js";
+import { ON_STAGE, STATUES_ON_STAGE } from "../text/center-stage.js";
+import { CITIES } from "../text/cities.js";
+import { BUILDINGS } from "../text/places.js";
+import { cityStepsBack } from "./city-view.js";
+import { busy, setBusy } from "./session.js";
+
+const CURTAIN = 420; // milliseconds
+const COMES_THERE = 1.4; // seconds that the camera has to get there
+const LAST_LOOK = 2.5;
+
+const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name] ?? whole);
+const smooth = (share) => share * share * (3 - 2 * share);
+
+// ---- The camera ----
+
+// Looks at a place on the map, or `lift` above it. `az` is which way, in the measurements of the map.
+const lookAt = ({ x, z }, d, el, az = 0, lift = 0) => ({ x, z: z - riverZ(x) * 0.6, d, el, az, lift });
+const nearest = (az) => az + Math.round((viewGoal.az - az) / TAU) * TAU;
+const wider = (d, much) => (isPortrait() ? d * much : d);
+
+// The shots of the golden god, seen from the river: when, how far away, how high, how far round to the side, and how much the
+// view stays with the gate instead of the god. It goes slowly from each to the next, so nothing is cut.
+const SHOTS = [
+  { at: 0, d: 4, el: 0.4, side: 0.3, up: 0.35, gate: 0.05 },
+  { at: UPRIGHT, d: 4.7, el: 0.26, side: 0.2, up: 1.1, gate: 0.1 },
+  { at: HALTS, d: 4.6, el: 0.24, side: 0.05, up: 1.1, gate: 0.15 },
+  { at: STANDS - 1, d: 4.2, el: 0.22, side: -0.15, up: 1.05, gate: 0.1 },
+  { at: STANDS + 2.5, d: 4.8, el: 0.24, side: -0.1, up: 1.1, gate: 0.6 },
+  { at: GODS_TAKE, d: 6.2, el: 0.32, side: 0, up: 1, gate: 1 },
+];
+function viewOfGod(index, age) {
+  const next = Math.max(
+    1,
+    SHOTS.findIndex(({ at }) => at > age),
+  );
+  const [from, to] = age >= GODS_TAKE ? [SHOTS.at(-1), SHOTS.at(-1)] : [SHOTS[next - 1], SHOTS[next]];
+  const share = from === to ? 1 : smooth((age - from.at) / (to.at - from.at));
+  const shot = Object.fromEntries(Object.keys(from).map((key) => [key, lerp(from[key], to[key], share)]));
+  const at = templeFrontOf(index);
+  const god = whereGodIs(at, age);
+  const [across, ahead] = [lerp(god.x, 0, shot.gate), lerp(god.z, at.front, shot.gate * 0.6)];
+  const spot = {
+    x: at.x + (across * Math.cos(at.turn) + ahead * Math.sin(at.turn)) * at.scale,
+    z: at.z + (ahead * Math.cos(at.turn) - across * Math.sin(at.turn)) * at.scale,
+  };
+  const size = at.scale / 0.76;
+  // Where the temple is small, the palms along the way are tall beside it, and the view has to be from higher between them.
+  const between = Math.min(1, size) ** 2;
+  const el = shot.el + (1 - between) * 0.3;
+  return lookAt(
+    spot,
+    wider(shot.d * size * (1.25 - between * 0.25), 1.5),
+    el,
+    nearest(at.turn + shot.side * between),
+    shot.up * size,
+  );
+}
+
+const slowly = (spot, d, el, much = 1.35) => {
+  const az = nearest(0);
+  return (age) =>
+    lookAt(spot, wider(d - Math.min(1, age / 20) * d * 0.12, much), el, az + 0.32 - age * 0.022);
+};
+
+// ---- What there is to see ----
+
+const givenGod = (index) => ({
+  curtain: true,
+  words: fill(ON_STAGE.god, { god: godOf(index).g, city: CITIES[index].n }),
+  hold: () => expectGod(index),
+  release: () => beginGod(index),
+  view: (age) => viewOfGod(index, Math.max(ageOfGod(index), Math.min(age, 0))),
+  over: () => ageOfGod(index) >= GODS_TAKE,
+  drop: () => forgetGod(index),
+  stillThere: () => hasWholeStatue(state.cities[index]) && !state.cities[index].dead,
+});
+
+const raisedThing = (thing) => {
+  let stoodAt = null; // the land may take its time, as when the view is still on its way there
+  return {
+    words: STATUES_ON_STAGE[thing.kind.replace(/\d$/, "")] ?? "",
+    hold: () => thingsToCome.add(thing.name),
+    release: () => thingsToCome.delete(thing.name),
+    view: slowly(thing, 3.6, 0.6),
+    over(age) {
+      stoodAt ??= thing.grown >= 1 || !thing.wanted ? age : null;
+      return stoodAt !== null && age > stoodAt + LAST_LOOK;
+    },
+    drop: () => thingsToCome.delete(thing.name),
+  };
+};
+
+const LAST_STONES = 11; // seconds
+const CHEERS = 5;
+function aroundBuilding(building, taken) {
+  const name = buildingName(building);
+  const [x, z] = siteSpot(building.at);
+  const thing = BUILDINGS[building.type].n;
+  return {
+    words: fill(ON_STAGE[taken ? "takenDown" : "finished"], { thing }),
+    hold: () => buildingsToCome.add(name),
+    release() {
+      buildingsToCome.delete(name);
+      finishWithin(building, LAST_STONES);
+      gatherAt(building, taken);
+    },
+    view: slowly({ x, z: z + 0.8 }, building.great ? 15 : 11, 0.5, 1.5),
+    over: (age) =>
+      taken ? age > COMES_THERE + TAKEN_DOWN_IN + 2.5 : shownShare(building) >= 1 && cheeredFor() > CHEERS,
+    drop() {
+      buildingsToCome.delete(name);
+      letThemGo();
+    },
+  };
+}
+
+const waterReturns = (index) => {
+  const { x, z } = channels[index];
+  return {
+    words: fill(ON_STAGE.water, { city: CITIES[index].n }),
+    view: slowly({ x, z }, 13, 0.55),
+    over: (age) => age > 8,
+  };
+};
+
+// ---- Noticing it ----
+
+/** Has to be called before the pharaoh decides, or before a season passes. */
+export const rememberEgypt = () => ({
+  game: state,
+  gods: state.cities.map(hasWholeStatue),
+  dug: state.cities.map((city) => city.dug),
+  built: [...(state.built ?? [])],
+  moving: new Set(onTheMove()),
+});
+
+let waiting = []; // what hasn't been seen yet: { game, ...what there is to see }
+let playing = null; // a promise while something is on the stage
+let played = 0;
+/** How many times something has been watched. Whoever wants to look at the same thing can tell that it has been seen. */
+export const timesWatched = () => played;
+
+/** Compares Egypt with how it was, and keeps back what there is to see. The map has to know the new state already. */
+export function noteChanges({ game, gods, dug, built, moving }, { statues = true } = {}) {
+  if (game !== state || window.__fast) {
+    return false;
+  }
+  const same = (one, other) => buildingName(one) === buildingName(other);
+  const sights = [
+    ...state.cities.flatMap((city, index) =>
+      !gods[index] && hasWholeStatue(city) && !city.dead ? [givenGod(index)] : [],
+    ),
+    ...state.cities.flatMap((city, index) =>
+      city.dug && city.dug !== dug[index] && channels[index] ? [waterReturns(index)] : [],
+    ),
+    ...state.built
+      .filter((one) => !built.some((old) => same(old, one)))
+      .map((one) => aroundBuilding(one, false)),
+    ...built
+      .filter((old) => !state.built.some((one) => same(old, one)) && state.site?.at !== old.at)
+      .map((old) => aroundBuilding(old, true)),
+    ...(statues ? [...onTheMove()] : [])
+      .filter(
+        (thing) =>
+          !moving.has(thing) &&
+          thing.way === "raised" &&
+          thing.wanted &&
+          thing.lasts &&
+          STATUES_ON_STAGE[thing.kind],
+      )
+      .slice(0, 1)
+      .map(raisedThing),
+  ];
+  for (const sight of sights) {
+    sight.hold?.();
+    waiting.push({ game: state, ...sight });
+  }
+  return sights.length > 0;
+}
+
+/** Whether Egypt can be seen now. */
+const canSeeTheMap = () => !atTheWall() && !flight.at && !awayInPalace();
+export const somethingToSee = () => waiting.length > 0 && canSeeTheMap();
+
+// ---- Watching it ----
+
+const wait = (time) => new Promise((done) => setTimeout(done, time));
+const closeCurtain = (closed) => {
+  document.body.classList.toggle("curtained", closed);
+  return wait(CURTAIN);
+};
+
+async function play(sight) {
+  const before = { ...viewGoal };
+  const bar = byId("stagebar");
+  document.body.classList.add("onstage");
+  cityStepsBack();
+  byId("stagesays").textContent = sight.words;
+  if (sight.curtain) {
+    await closeCurtain(true);
+    Object.assign(viewGoal, sight.view(0));
+    Object.assign(view, viewGoal);
+    sight.release?.();
+    closeCurtain(false);
+  }
+  bar.hidden = false;
+  await new Promise((done) => {
+    const from = { ...viewGoal };
+    const began = performance.now();
+    let released = !!sight.curtain;
+    let last = null; // where this left the camera. If it's somewhere else now, the player has taken it.
+    let steered = false;
+    let frame = 0;
+    const finish = () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("keydown", onKey, true);
+      if (!released) {
+        sight.release?.();
+      }
+      done();
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        finish();
+      }
+    };
+    const step = () => {
+      const age = (performance.now() - began) / 1000;
+      if (!released && age > COMES_THERE * 0.7) {
+        released = true;
+        sight.release?.();
+      }
+      if (last && Object.keys(last).some((key) => Math.abs(last[key] - viewGoal[key]) > 1e-6)) {
+        steered = true;
+      }
+      if (!steered) {
+        const goal = sight.view(age);
+        const share = sight.curtain ? 1 : smooth(clamp(age / COMES_THERE, 0, 1));
+        for (const key in goal) {
+          viewGoal[key] = lerp(from[key], goal[key], share);
+        }
+        last = { ...viewGoal };
+      }
+      if (released && sight.over(age)) {
+        finish();
+      } else {
+        frame = requestAnimationFrame(step);
+      }
+    };
+    byId("stagego").onclick = () => {
+      sound.sfx("page");
+      finish();
+    };
+    addEventListener("keydown", onKey, true);
+    frame = requestAnimationFrame(step);
+  });
+  bar.hidden = true;
+  if (sight.curtain) {
+    await closeCurtain(true);
+    sight.drop?.();
+    Object.assign(viewGoal, before);
+    Object.assign(view, before);
+    closeCurtain(false);
+  } else {
+    sight.drop?.();
+    Object.assign(viewGoal, before);
+    await wait(CURTAIN);
+  }
+  document.body.classList.remove("onstage");
+}
+
+async function playAll() {
+  const wasBusy = busy;
+  setBusy(true);
+  while (somethingToSee()) {
+    const sight = waiting.shift();
+    if (sight.game !== state || sight.stillThere?.() === false) {
+      sight.drop?.();
+    } else {
+      played++;
+      await play(sight);
+    }
+  }
+  setBusy(wasBusy);
+}
+
+/** Shows everything that waits to be seen, one after the other. Finishes at once if there is nothing, or if the map can't be seen. */
+export function showChanges() {
+  if (!playing && somethingToSee()) {
+    playing = playAll().finally(() => (playing = null));
+  }
+  return playing ?? Promise.resolve();
+}
+
+/** Another game has been opened. */
+export function forgetChanges() {
+  waiting.forEach((sight) => sight.drop?.());
+  waiting = [];
+}

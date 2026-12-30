@@ -33,6 +33,7 @@ export const view = {
   d: 38,
   el: 0.72,
   az: 0,
+  lift: 0, // how high above the ground it looks
 };
 
 export const viewGoal = {
@@ -247,7 +248,7 @@ export function moveCamera(seconds) {
       above[key] = lerp(above[key], viewGoal[key], ease);
     }
     Object.assign(view, rideOn(seconds, above));
-    lift = ride.lift;
+    lift = above.lift * (1 - ride.amount) + ride.lift;
   }
   advancePalace(seconds);
   moveSigns(signsUp(), seconds);

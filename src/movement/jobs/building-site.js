@@ -18,12 +18,12 @@ import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-to
 // Those who lay the stones, on every part of the building that is going up now. src/art/monuments.js draws what they have done.
 const NUMBERS = 32000;
 let drawnAt = 0;
-function masonsAtWork(x, z, hands, crowd, time) {
+export function masonsAtWork(site, x, z, hands, crowd, time) {
   const seconds = clamp(time - drawnAt, 0, 0.1);
   drawnAt = time;
-  const { at } = state.site;
-  const share = shownShare(state.site);
-  layersOf(drawingOf(state.site)).forEach((part, number) => {
+  const { at, great } = site;
+  const share = shownShare(site);
+  layersOf(drawingOf(site)).forEach((part, number) => {
     const done = shareOfPart(part, share);
     if (!crowd || !done || (done >= 1 && share > part.to + 0.08)) {
       return;
@@ -36,10 +36,10 @@ function masonsAtWork(x, z, hands, crowd, time) {
         y: groundHeight(x, z) + 0.05,
         z: z + part.at[1],
         ...{ wide, deep, high, rows, of: "stone", solid: true, gangs: Math.min(2, hands) },
-        size: PERSON_SIZE * 0.86,
+        size: PERSON_SIZE * 0.45,
         number: NUMBERS + number * 40,
         ...{ time, seconds, atOnce: true },
-        home: { x: 3.4, z: state.site.great ? 3.1 : 2.4 },
+        home: { x: 3.4, z: great ? 3.1 : 2.4 },
       },
       HEAPING + (1 - HEAPING) * done,
     );
@@ -73,7 +73,7 @@ export function animateBuildingSite(time) {
   if (share < 0.1 && now.month < 3 && !great) {
     put("stakes", x, z, { size: [2.6, 1, 2.6] });
   }
-  masonsAtWork(x, z, hands, crowd, time);
+  masonsAtWork(state.site, x, z, hands, crowd, time);
   const high = laid * (0.35 + share * 0.85) * (1 - cleared);
   if (high > 0.05) {
     put("ramp", rampX, rampZ, { size: [1.9, high, 1.3], lift: 0 });

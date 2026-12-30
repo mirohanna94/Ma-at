@@ -21,6 +21,7 @@ import { state } from "../rules/state.js";
 import { enemyName } from "../invasion/enemies.js";
 import { CITIES } from "../text/cities.js";
 import { RAID } from "../text/upkeep.js";
+import { showChanges, timesWatched } from "./center-stage.js";
 import { farView } from "./far-view.js";
 import { refreshHud } from "./hud.js";
 import { showRaidPart, untilRaidIsOver } from "./raid-view.js";
@@ -83,7 +84,8 @@ export function watchLandFromBarge(fromX, toX) {
 }
 
 // Finishes when the look is over, or as soon as the player taps.
-export function lookAtLand() {
+export async function lookAtLand() {
+  await showChanges();
   const seen = seenFrom;
   seenFrom = null;
   growAsBargePasses(false);
@@ -94,11 +96,12 @@ export function lookAtLand() {
   const leaving = state.q.some((scene) => scene.kind === "end") || (state.away && state.away.king);
   if (!first || first.w < WORTH_A_LOOK || leaving || farView || window.__fast) {
     clearLandNews();
-    return Promise.resolve();
+    return;
   }
   addLabels();
   const goBack = glideTo(newsSpot(first.at), 0.6);
-  return untilTapped(LOOK_TIME).then(goBack);
+  await untilTapped(LOOK_TIME);
+  await goBack();
 }
 
 // Moves the view so that a place is in the middle of it. Returns what brings it back.
@@ -221,6 +224,7 @@ async function watchRaid(city) {
 }
 
 export async function lookWhere(look) {
+  const watched = timesWatched(); // what the pharaoh has seen going up needs no second look
   if (look?.hunt) {
     return watchTheHunt(look.hunt);
   }
@@ -254,6 +258,10 @@ export async function lookWhere(look) {
     lookAtPlace(look);
     await untilTapped(1400);
     return async () => {
+      if (timesWatched() !== watched) {
+        Object.assign(viewGoal, before);
+        return;
+      }
       if (look.sentTo !== undefined) {
         showLand();
         glideTo(cityModels[look.sentTo]);
@@ -272,6 +280,10 @@ export async function lookWhere(look) {
   await untilTapped(FIRST_LOOK);
   return async () => {
     showLand();
+    if (timesWatched() !== watched) {
+      await goBack();
+      return;
+    }
     // A finished statue has been sent somewhere else.
     if (look.sentTo !== undefined) {
       glideTo(cityModels[look.sentTo]);
