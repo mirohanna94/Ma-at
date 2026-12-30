@@ -33,8 +33,8 @@ The rule is in `src/rules/court-figures.js`.
 
 ## A boat to set sail
 
-Asked for on 2026-12-30: a boat on the wall to set sail, with four or five boats that take turns, a new one for each ruler.
-Built, and waiting for a yes.
+Asked for on 2026-12-29: a boat on the wall to set sail, with four or five boats that take turns, a new one for each ruler.
+Approved on 2026-12-29 ("Great put em in"), and in the game.
 
 - The boat is at the foot of the wall, between the two other ways out of the court. Pressing it takes the camera straight up
   to all of Egypt, where you choose a city, just as the Cities button does. That button is still there.
