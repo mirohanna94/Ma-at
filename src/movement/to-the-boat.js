@@ -4,11 +4,13 @@ import { riverZ } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { bankOf } from "./bank-work.js";
 import { errand, PACE } from "./errand-plans.js";
-import { drawErrand, handsAt } from "./errands.js";
+import { drawErrand, handsAt, onGround } from "./errands.js";
 import { waterTop } from "./river-people.js";
 import { GOODS_BOAT_OUT, goodsBoat } from "./river-traffic.js";
 
 const TAKES = 0.5; // seconds from hand to hand
+// Where the bank is full, everything is stacked here instead, to wait for a boat.
+const STACK = [1.95, 0.05];
 
 function boatAt(place, thing, along, time) {
   const x = goodsBoat(thing, place, along);
@@ -27,16 +29,19 @@ function boatAt(place, thing, along, time) {
 export function carryToBoat(place, carrying, seconds, first, time) {
   const { thing, count, every, handed, gives, gets, waits, past, slot, size = 1 } = carrying;
   const boat = boatAt(place, thing, carrying.along, time);
-  if (!boat) {
-    return; // there's no room at the bank
+  let edge = [STACK[0], STACK[1] + 0.34];
+  if (boat) {
+    const along = boat.x - place.x;
+    putThing("canoe", boat.x, boat.y, boat.z, Math.PI / 2, [1.6, 1.3, 1.6]);
+    edge = [along, place.side * (bankOf(place, along)[1] - place.z)];
   }
-  const along = boat.x - place.x;
-  putThing("canoe", boat.x, boat.y, boat.z, Math.PI / 2, [1.6, 1.3, 1.6]);
-  const bank = bankOf(place, along);
-  const edge = [along, place.side * (bank[1] - place.z)];
   const towards = [gives[0] - gets[0], gives[1] - gets[1]];
-  const inBoat = (n) => {
+  const laidDown = (n) => {
     const [ahead, up] = slot(n);
+    if (!boat) {
+      const lies = onGround(place, STACK[0] + ahead, STACK[1], up - slot(0)[1]);
+      return { ...lies, turn: Math.PI / 2, size };
+    }
     return { x: boat.x + ahead, y: boat.y + up, z: boat.z, turn: Math.PI / 2, size };
   };
   const watches = { does: "watch", lasts: 9999, faces: [-1, -0.3], loops: true };
@@ -61,7 +66,7 @@ export function carryToBoat(place, carrying, seconds, first, time) {
             does: "stoop",
             lasts: 1.3,
             faces: [0, -1],
-            puts: { thing, size, to: () => inBoat(n) },
+            puts: { thing, size, to: () => laidDown(n) },
             name: "stows",
           },
           { to: [past[0] + 0.3, past[1]] },
@@ -75,7 +80,7 @@ export function carryToBoat(place, carrying, seconds, first, time) {
     const trips = mine.map(trip);
     trips.forEach(({ named }, i) => {
       if (seconds >= named.stows.ends) {
-        const { x, y, z, turn } = inBoat(mine[i]);
+        const { x, y, z, turn } = laidDown(mine[i]);
         putThing(thing, x, y, z, turn, size);
       }
     });
