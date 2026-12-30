@@ -2,7 +2,6 @@
 // people of the city see them, and run the other way. The guard comes out to stop them, and is beaten. Then the enemy
 // burns the houses and breaks the walls from the gate backwards. Outside Abydos they put ropes round the great Osiris
 // and pull him over. None of them has ever cut stone, so they hit whatever they can reach. raid-clock.js says when.
-import { Color } from "three";
 import { cityModels } from "../art/city-models.js";
 import { HALF_DEPTH, HALF_WIDTH } from "../art/city-buildings.js";
 import { leanOsiris } from "../art/osiris-statue.js";
@@ -18,6 +17,7 @@ import { ABYDOS } from "../rules/upkeep.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { puffAt } from "./dust.js";
+import { COSTUMES } from "./enemy-clothes.js";
 import { drawAt } from "./land-people.js";
 import { manLook } from "./looks.js";
 import { PERSON_SIZE } from "./people.js";
@@ -31,33 +31,6 @@ const RUNNING = 2.9; // how fast they come
 const FLEEING = 1.7;
 const KNEES = 0.11;
 const STRIDE = 0.075;
-// Nobody could take them for Egyptians. src/art/people-models.js says where the clothes come from.
-const COSTUMES = {
-  libya: {
-    skin: new Color(1.14, 1.08, 1.02),
-    head: "libyanHead",
-    chest: "libyanCloak",
-    kilt: "libyanKilt",
-    far: new Color(0.95, 0.35, 0.28),
-  },
-  kush: {
-    skin: new Color(0.5, 0.42, 0.38),
-    head: "kushHead",
-    chest: "kushSash",
-    kilt: "kushKilt",
-    far: new Color(0.8, 0.4, 0.2),
-  },
-  coast: {
-    skin: new Color(1.04, 0.98, 0.94),
-    head: "coastHead",
-    chest: "coastCorslet",
-    kilt: "coastKilt",
-    far: new Color(0.65, 0.45, 0.85),
-  },
-};
-for (const costume of Object.values(COSTUMES)) {
-  costume.shield = "roundShield";
-}
 const JOBS = ["chop", "maul", "chop", "drill"];
 const CARRIED = { chop: "axe", maul: "maul", drill: "spear" };
 const LOADS = ["basket", "stick", "carriedJar", undefined, "sheaf"];

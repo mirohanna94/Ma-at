@@ -2,7 +2,7 @@
 // and home again, along ways that no house stands on (src/map/city-ways.js). They are there as soon as the street is. From
 // close by they are drawn like everybody else on the map, and from higher up as small plain figures.
 import { InstancedMesh, Object3D } from "three";
-import { peopleGone } from "../art/city-harm.js";
+import { nightOf, peopleGone } from "../art/city-harm.js";
 import { grownCities, STREET_LEVEL } from "../art/great-city.js";
 import { farPeople, farWomen } from "../art/people-models.js";
 import { world } from "../art/stage.js";
@@ -12,6 +12,7 @@ import { placeOnWay, waysThrough } from "../map/city-ways.js";
 import { riverZ } from "../map/geography.js";
 import { cityPlans } from "../map/growing-cities.js";
 import { unevenness } from "../map/land-spots.js";
+import { RUN } from "../map/torch-ways.js";
 import { state } from "../rules/state.js";
 import { view } from "./camera.js";
 import { childLook, townLook } from "./looks.js";
@@ -52,8 +53,8 @@ let women;
 
 function gather(plan) {
   const list = [];
-  const { ways, isFree } = waysThrough(plan);
-  grownCities[plan.index].isFree = isFree;
+  const { ways, isFree, ground } = waysThrough(plan);
+  Object.assign(grownCities[plan.index], { isFree, ground });
   ways.forEach((one, i) => {
     const number = NUMBERS + plan.index * 1000 + i;
     const size = CITIZEN_SIZE * (0.94 + unevenness(number, 1) * 0.12);
@@ -92,10 +93,53 @@ export function buildCityPeople() {
   women = crowdOf(farWomen, womenIn);
 }
 
+const roundOf = ({ way, goal, behind }) =>
+  (way.long / PACE + behind / PACE) * 2 + GOALS[goal].stays + AT_HOME;
+
+// Whoever is on their way somewhere turns round where they are, and whoever has arrived sets out for home.
+function turnBack(one, time) {
+  const walk = one.way.long / PACE;
+  const late = one.behind / PACE;
+  const now = wrapped(time + one.luck * 977, roundOf(one));
+  const homeward = walk + late + GOALS[one.goal].stays + late;
+  if (now < homeward) {
+    const walked = Math.max(0, Math.min(walk, now - late));
+    one.skips = (one.skips ?? 0) + homeward + walk - walked - now;
+  }
+}
+
+// Those who stand about in the squares run into the nearest house. Says whether they are inside, and moves them on their way.
+function hide(one, { plan, size }, isAfraid, seconds, spot) {
+  if (!one.refuge) {
+    if (!isAfraid) {
+      return false;
+    }
+    const away = ({ x, z }) => Math.hypot(x - spot.x, z - spot.z);
+    one.refuge = plan.plots
+      .filter(({ from, until }) => from < size && until > size)
+      .reduce((best, plot) => (away(plot) < away(best) ? plot : best));
+    one.out = 0;
+  }
+  const { x, z } = one.refuge;
+  const far = Math.hypot(x - spot.x, z - spot.z);
+  one.out = Math.max(0, Math.min(far, one.out + (isAfraid ? RUN : -PACE) * seconds));
+  const isInside = one.out === far;
+  if (one.out > 0) {
+    spot.turn = Math.atan2((x - spot.x) * (isAfraid ? 1 : -1), (z - spot.z) * (isAfraid ? 1 : -1));
+    spot.x += ((x - spot.x) * one.out) / far;
+    spot.z += ((z - spot.z) * one.out) / far;
+    spot.walked = one.out;
+    spot.job = undefined;
+  } else if (!isAfraid) {
+    one.refuge = undefined;
+  }
+  return isInside;
+}
+
 const wrapped = (time, round) => ((time % round) + round) % round;
 
 // Where somebody is now, and what they are doing: { x, z, turn, walked, job, load }.
-function whereNow({ way, goal, luck, number, behind }, time, facing) {
+function whereNow({ way, goal, luck, number, behind, skips = 0 }, time, facing) {
   const { long, points } = way;
   if (goal === "stay") {
     const job = STANDING[number % STANDING.length];
@@ -104,7 +148,7 @@ function whereNow({ way, goal, luck, number, behind }, time, facing) {
   const { stays, job, there = [undefined], back = [undefined] } = GOALS[goal];
   const walk = long / PACE;
   const late = behind / PACE;
-  const now = wrapped(time + luck * 977, (walk + late) * 2 + stays + AT_HOME);
+  const now = wrapped(time + luck * 977 + skips, (walk + late) * 2 + stays + AT_HOME);
   const goes = now < walk + late;
   const since = goes ? now - late : now - walk - late - stays - late;
   const walked = Math.max(0, Math.min(long, since * PACE));
@@ -132,6 +176,7 @@ function whereNow({ way, goal, luck, number, behind }, time, facing) {
   };
 }
 
+let lastTime;
 export function animateCityPeople(time) {
   men.count = women.count = 0;
   if (!state.cities || view.d > TOO_HIGH_TO_SEE) {
@@ -142,21 +187,35 @@ export function animateCityPeople(time) {
   const reach = view.d < JOINTS_FROM ? Math.min(6, view.d * 0.42) : 0;
   const inSight = 6 + view.d * 1.1;
   let withJoints = 0;
-  const show = (one, { lived, size: citySize, plan }, away, isBuilding) => {
+  const seconds = Math.min(0.2, Math.max(0, time - (lastTime ?? time)));
+  lastTime = time;
+  const show = (one, city, away, isBuilding, night) => {
+    const { lived, size: citySize, plan } = city;
     if (lived < one.from || citySize >= one.until || Math.abs(one.way.points[0][0] - view.x) > inSight) {
       return;
     }
-    const { x, z, turn, walked, job, load, atHome } = whereNow(one, time, plan.facing);
+    if (night && one.night !== night) {
+      one.night = night;
+      if (one.goal !== "stay") {
+        turnBack(one, time + city.hurry + (one.skips ?? 0));
+      }
+    }
+    const spot = whereNow(one, time + (city.hurry ?? 0), plan.facing);
     // Whoever has lost their house, or is afraid, stays inside the next time they get home.
     // While builders are at work on the temple, nobody goes there to pray.
     const stays = one.luck < away || (one.goal === "temple" && isBuilding);
-    if (stays !== !!one.gone && (atHome || one.goal === "stay" || !one.seen)) {
+    if (stays !== !!one.gone && (spot.atHome || !one.seen) && one.goal !== "stay") {
       one.gone = stays;
+    }
+    if (one.goal === "stay") {
+      one.gone = hide(one, city, stays, one.seen ? seconds : 99, spot);
     }
     one.seen = true;
     if (one.gone) {
       return;
     }
+    const { x, z, turn, walked, job, load } = spot;
+    const runs = !!night;
     place.position.set(x, STREET_LEVEL, z);
     place.rotation.set(0, turn, 0);
     place.scale.setScalar(one.size * (one.child ? 1 : one.look.size));
@@ -166,7 +225,13 @@ export function animateCityPeople(time) {
       const beat = time + one.number;
       const pose = job
         ? jobPose(job, beat * 2)
-        : walkPose(walked / (STRIDE * one.size), 1, one.child ? undefined : load, beat);
+        : walkPose(
+            walked / (STRIDE * one.size * (runs ? 2 : 1)),
+            runs ? 1.3 : 1,
+            one.child || runs ? undefined : load,
+            beat,
+            runs,
+          );
       drawTownsperson(place.matrix, pose, one.look, one.child ? CHILD_HEAD : 1);
     } else {
       const crowd = one.look.body === "woman" ? women : men;
@@ -179,7 +244,10 @@ export function animateCityPeople(time) {
     if (city.size && Math.abs(middle.x - view.x) < inSight + middle.reach) {
       const away = peopleGone(city) * 1.2;
       const isBuilding = city.temple?.built < 1;
-      people.forEach((one) => show(one, city, away, isBuilding));
+      const night = nightOf(city);
+      // Time goes faster for people who run.
+      city.hurry = (city.hurry ?? 0) + (night ? seconds * (RUN / PACE - 1) : 0);
+      people.forEach((one) => show(one, city, away, isBuilding, night));
     }
   }
   for (const crowd of [men, women]) {

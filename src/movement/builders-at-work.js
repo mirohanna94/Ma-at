@@ -361,7 +361,7 @@ export function drawBuilders(key, spot, built) {
   const crew = known && !away ? known : begin({ ...site, atOnce: site.atOnce || away }, key, built);
   crew.seenAt = site.time;
   const wall = wallSoFar(site, built);
-  const done = built >= 1;
+  const done = built >= 1 || site.leaves;
   for (const gang of crew.gangs) {
     const count = gang.places.length;
     const reached = (wall.row + wall.inRow) * count;

@@ -1,5 +1,6 @@
 // The people who build the houses of the growing cities. A house takes about two seasons, so at the edge of a city that does
 // well there are always a few going up. Only the ones near the middle of the view have their builders drawn.
+import { nightOf } from "../art/city-harm.js";
 import {
   grownCities,
   housesBeingBuilt,
@@ -125,7 +126,8 @@ export function animateCityBuilders(seconds, time) {
         far: Math.hypot(one.plot.x - view.x, one.plot.z - lookZ),
       })),
     )
-    .filter(({ far }) => far < reach)
+    // Nobody goes on building when there's somebody about with a torch.
+    .filter(({ far, city, key }) => far < reach && (!nightOf(city) || working.has(key)))
     .sort((one, other) => one.far - other.far);
   // Those who are at work already stay, so that nobody comes and goes while you look round.
   const chosen = [
@@ -158,6 +160,7 @@ export function animateCityBuilders(seconds, time) {
         time,
         seconds,
         atOnce: built > 0.1,
+        leaves: !!nightOf(city),
         ...siteOf(city, plot, number),
       },
       built,
