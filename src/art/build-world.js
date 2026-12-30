@@ -31,6 +31,7 @@ import { buildHippoPool } from "./hippo-pool.js";
 import { buildWorkplaces } from "./workplaces.js";
 import { buildBoats } from "../movement/boats.js";
 import { buildCityPeople } from "../movement/city-people.js";
+import { buildTorches } from "../movement/torch-bearers.js";
 import { buildFerries } from "../movement/ferries.js";
 import { buildDust } from "../movement/dust.js";
 
@@ -71,4 +72,5 @@ export function buildWorld() {
   buildCityPeople();
   buildHippoPool();
   buildWildAnimals();
+  buildTorches();
 }

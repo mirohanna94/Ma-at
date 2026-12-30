@@ -24,6 +24,7 @@ import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
 import { animateCityBuilders } from "./city-builders.js";
 import { animateCityPeople } from "./city-people.js";
+import { animateTorchBearers } from "./torch-bearers.js";
 import { animateFarmers, animateTownsfolk } from "./land-people.js";
 import { animateRiverLife } from "./river-life.js";
 import { animateSettlements } from "./settlement-people.js";
@@ -65,6 +66,7 @@ export function drawFrame(seconds) {
   animateArrivals(theirSeconds, theirTime);
   animateRiverLife(theirSeconds, theirTime, seconds, time);
   animateCityPeople(time);
+  animateTorchBearers(time);
   finishCrowd();
   animateRiverBoats(seconds, time);
   animateBarge(seconds);

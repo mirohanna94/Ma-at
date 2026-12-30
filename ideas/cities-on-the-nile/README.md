@@ -126,3 +126,19 @@ physics result and put that as flat geometry", and "apply same trick to other th
 - A burned house falls in with a cloud of dust, and its heap stays until people come. They carry it off piece by piece, and
   builders put the house up again row by row, in about two seasons. The streets between the heaps stay open.
 - Houses that people leave in hungry years don't fall in like this. Their roofs go and the sand comes in, as before.
+
+## People carry the torches (2026-12-29)
+
+Asked for after the breaking houses were shown: "surely that'll be done by actual people throwing torches and stuff, right?"
+Built, not in the live game yet.
+
+- **A raid.** One band comes in from the open on the side of its own country, in that country's clothes, runs through the streets
+  and throws torches onto the roofs. They run back the way they came, some with loot. The wall on that side breaks when the first
+  of them reaches it.
+- **A revolt.** People come out of their own houses with torches, meet before the temple and shout, then go and burn houses near it.
+- A house catches fire when its torch lands. It burns for five seconds, blackening, and then falls in. Houses between those catch
+  fire from the ones next to them.
+- Whoever lives there runs home and stays in. Builders leave their work, and people who work beside the city drop to the ground.
+- `src/map/torch-ways.js` plans the whole night at once: who throws at which house, along which streets, and when.
+  `src/movement/torch-bearers.js` draws it, and `src/art/fear.js` tells workers near by that raiders are there.
+- Not done: raiders who are beaten off never get as far as this, and nobody fights them in the streets yet.
