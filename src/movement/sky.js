@@ -10,6 +10,7 @@ import { VULTURE_CLIFF } from "../map/wild-spots.js";
 import { successOf } from "../rules/desert.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
+import { calm } from "./calm.js";
 import { view } from "./camera.js";
 import { glide } from "./wild-steps.js";
 
@@ -20,7 +21,7 @@ const DESPAIR = 30;
 const EDFU = CITY_SPOTS.findIndex((city) => city.id === "edf");
 
 // From high up a bird would be too small to see, so it is drawn a little larger.
-const birdSize = () => Math.min(2.4, 1 + Math.max(0, view.d - 40) / 70);
+const birdSize = () => Math.min(2.4, 1 + Math.max(0, view.d - 40) / 70) * (1 - calm.value);
 
 // How each kind flies: how fast, how quickly its wings beat, how much of the time it glides, and how many go together.
 const KINDS = {
