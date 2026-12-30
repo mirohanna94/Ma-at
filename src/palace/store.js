@@ -79,8 +79,10 @@ export const layOutPalace = () => (state.palace = arrange());
 
 export const needsRoom = ({ at }) => at === "home" || at === "journey" || at === "fields";
 
-// Somebody who has lost their place at court doesn't live here any more, whatever happened to them.
-const hasLeft = (room) => LODGERS.includes(room.is) && nameOfPost(room.is) !== room.n;
+// Somebody who has lost their place at court doesn't live here any more, whatever happened to them. Nor does a second
+// wife who has died or gone home.
+const hasLeft = (room) =>
+  (LODGERS.includes(room.is) && nameOfPost(room.is) !== room.n) || (room.is === "second" && !secondIsHere());
 export const inRoom = (slot) =>
   slot === "middle" ? "yours" : hasLeft(palace().rooms[slot]) ? "empty" : palace().rooms[slot].is;
 export const roomOf = (what) => (what === "yours" ? "middle" : SLOTS.find((slot) => inRoom(slot) === what));

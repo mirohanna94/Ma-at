@@ -4,7 +4,6 @@ import { paintingIn } from "../art/palace-rooms.js";
 import { lightNoSign, lightSign, putUpSigns, readySigns } from "../art/room-signs.js";
 import { canWalkThePalace, goInto, paintedIn, placeName, placeSign, whatIsIn } from "../events/palace.js";
 import { byId, make } from "../lib/dom.js";
-import { clamp } from "../lib/maths.js";
 import { COURT, ROOMS } from "../map/palace-spot.js";
 import { comeDownAtTheWall } from "../movement/camera.js";
 import {
