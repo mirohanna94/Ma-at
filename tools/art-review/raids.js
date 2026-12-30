@@ -1,6 +1,6 @@
-// A raid on every city, with the cities that the same enemy comes for side by side. Each lasts RAID_LASTS seconds.
+// A raid on every city, with the cities that the same enemy comes for side by side. The first torch lands after nine seconds.
 import { cityModels } from "../../src/art/city-models.js";
-import { beginRaid, raid, RAID_LASTS } from "../../src/movement/raid-clock.js";
+import { beginRaid, raid } from "../../src/movement/raid-clock.js";
 import { raidersBurn } from "../../src/rules/city-harm.js";
 import { landMemory } from "../../src/rules/land.js";
 import { state } from "../../src/rules/state.js";
@@ -23,7 +23,9 @@ function raidOn(id, foe, name) {
   let view;
   return {
     name: CITIES[index].n,
-    seconds: RAID_LASTS,
+    lead: 3, // the ground of the city still has to spread, and nothing happens yet
+    seconds: 22,
+    wait: 14,
     follows: true,
     az: 0.05,
     get d() {

@@ -188,6 +188,9 @@ globalThis.film = {
         drawMap(form, 0, 0.05);
       }
       form.last?.();
+      for (let i = 0; i < (form.lead ?? 0) * 12; i++) {
+        drawMap(form, 0, 1 / 12);
+      }
     });
     return { kind: "map", seconds: form.seconds, rate: form.rate };
   },
