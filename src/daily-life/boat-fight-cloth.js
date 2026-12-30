@@ -9,8 +9,15 @@ import { clamp } from "../lib/maths.js";
 import { places, BODY_SCALE } from "../movement/body-poses.js";
 import { BONES } from "../movement/bones.js";
 import { bodyOf } from "../movement/keyed-people.js";
-import { CLOTH_CAUGHT, CLOTH_DROPPED, CLOTH_FOUND, CLOTH_SWING, CLOTH_THROWN } from "./boat-fight-script.js";
-import { deckAt, FALLS, sceneAt, smooth } from "./boat-fight-scene.js";
+import {
+  CLOTH_BUNDLED,
+  CLOTH_CAUGHT,
+  CLOTH_DROPPED,
+  CLOTH_FOUND,
+  CLOTH_SWING,
+  CLOTH_THROWN,
+} from "./boat-fight-script.js";
+import { clothPlace, FALLS, sceneAt, smooth } from "./boat-fight-scene.js";
 
 const LONG = 23; // points along it
 const WIDE = 12;
@@ -20,7 +27,8 @@ const PICTURES = 60; // in a second
 const PARTS = 5; // of a picture
 const ROUNDS = 3; // of putting right how far points are from each other, in each part
 const BEGINS = CLOTH_FOUND - 0.05;
-const SETTLES = 0.75; // seconds after he drops it
+const FLIGHT = 0.36; // seconds from his hand to the bottom of the boat
+const SETTLES = 0.95; // seconds after he throws it
 const ENDS = CLOTH_DROPPED + SETTLES;
 const LAST = Math.ceil((ENDS - BEGINS) * PICTURES);
 const at = (along, across) => along * WIDE + across;
@@ -135,8 +143,7 @@ const middleOf = (now, out) => {
   }
   return out.divideScalar(MANY);
 };
-const LIES = -0.17; // along the boat
-const liesAt = (boat, out) => out.set(boat.x - LIES * boat.mirror, deckAt(boat, LIES, 0.03), boat.z + 0.03);
+const liesAt = (boat, out) => out.set(...clothPlace(boat));
 
 const from = new Vector3();
 const origin = ({ x, top, z }) => from.set(x, top, z);
@@ -288,6 +295,7 @@ function makeCloth(scene) {
     const caught = second > CLOTH_CAUGHT - 0.12;
     findBody(big, second, !picture || !caught);
     const lets = clamp((CLOTH_DROPPED - second) / 0.05, 0, 1);
+    const bundled = smooth((second - CLOTH_BUNDLED) / 0.12);
     const flies = second >= CLOTH_THROWN && second < CLOTH_CAUGHT;
     const falls = second >= CLOTH_DROPPED;
     const swings = CLOTH_SWING.read(second);
@@ -300,14 +308,17 @@ function makeCloth(scene) {
         }
         const takes = smooth((second - CLOTH_CAUGHT + 0.03) / 0.16) * lets;
         if (takes > 0) {
-          hold(hands[1], ENDS_HELD[0], takes, share);
+          hold(hands[bundled > 0.5 ? 2 : 1], ENDS_HELD[0], takes, share);
           hold(hands[2], ENDS_HELD[1], takes, share);
+          if (bundled > 0) {
+            hold(hands[2], at(LONG >> 1, WIDE >> 1), takes * bundled * 0.5, share);
+          }
           if (swings.leads > 0.01) {
             swing(swings);
           }
         }
       },
-      caught && !falls,
+      caught && second < CLOTH_DROPPED + FLIGHT,
       deck.y,
     );
     if (flies || falls) {
@@ -319,8 +330,9 @@ function makeCloth(scene) {
         goal.copy(hands[1].to).lerp(hands[2].to, 0.5).sub(middle).divideScalar(left);
         goal.y += (FALLS * left) / PICTURES / PICTURES / 2;
       } else {
-        const left = Math.max(4, (CLOTH_DROPPED + 0.45 - second) * PICTURES);
-        goal.copy(deck).sub(middle).divideScalar(left).setY(speed.y);
+        const left = Math.max(4, (CLOTH_DROPPED + FLIGHT - second) * PICTURES);
+        goal.copy(deck).sub(middle).divideScalar(left);
+        goal.y = left > 4 ? goal.y + (FALLS * left) / PICTURES / PICTURES / 2 : speed.y;
       }
       goal.sub(speed).multiplyScalar(0.4 / PARTS);
       for (let i = 0; i < MANY * 3; i += 3) {
@@ -331,7 +343,7 @@ function makeCloth(scene) {
     }
     const frame = Float32Array.from(now);
     // The last moments bring it to the very heap that it was at the beginning.
-    const settled = smooth((second - CLOTH_DROPPED - 0.15) / (SETTLES - 0.2));
+    const settled = smooth((second - CLOTH_DROPPED - FLIGHT) / (SETTLES - FLIGHT - 0.05));
     if (settled > 0) {
       for (let i = 0; i < MANY * 3; i++) {
         const rest = heap[i] + [deck.x, deck.y, deck.z][i % 3];

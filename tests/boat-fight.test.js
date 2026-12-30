@@ -10,7 +10,7 @@ const { bodies } = await import("../src/art/people-bodies.js");
 const { loadRecordings } = await import("../src/movement/recordings.js");
 const { BEATS, CLOTH_DROPPED, CLOTH_FOUND, HIT, LASTS, PASSES, SWEEPS, WORK_LASTS, when } =
   await import("../src/daily-life/boat-fight-script.js");
-const { DECK, makeScene, sceneAt } = await import("../src/daily-life/boat-fight-scene.js");
+const { clothPlace, DECK, makeScene, sceneAt } = await import("../src/daily-life/boat-fight-scene.js");
 const { clothOf } = await import("../src/daily-life/boat-fight-cloth.js");
 const { makeWater } = await import("../src/daily-life/boat-fight-water.js");
 
@@ -162,6 +162,16 @@ test("the cloth goes round the one who dries himself, and lies in the boat befor
   }
   seen(when("dries", 2.2));
   assert.ok(nearest(big.neck) < 0.12, "round his neck");
+  // He throws it: it's in one hand that moves the way it will fly.
+  const backHand = () => big.hands[1].clone().applyMatrix4(big.at);
+  seen(CLOTH_DROPPED - 0.08);
+  const before = backHand();
+  seen(CLOTH_DROPPED - 0.01);
+  const lands = new Vector3(...clothPlace(scene.boats[1]));
+  assert.ok(nearest(backHand()) < 0.03, "in the hand that throws");
+  assert.ok(before.x - backHand().x > 0.05 && lands.x < backHand().x, "the hand throws it to where it lands");
+  seen(CLOTH_DROPPED + 0.4);
+  assert.ok(nearest(lands) < 0.12, "and there it lies");
   assert.ok(seen(CLOTH_FOUND - 0.1)[1] < 0.12, "it lies there before");
   assert.ok(seen(CLOTH_DROPPED + 1)[1] < 0.12, "and after");
 });

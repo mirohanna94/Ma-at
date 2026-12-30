@@ -39,7 +39,7 @@ Decided on 2026-12-29: movement on the map should feel handmade, as if a film di
 are fine. Faces and fingers don't matter, but the way everybody moves does. One scene is worked on until it is right, and the
 others then follow its style. The boat fight goes first.
 
-- It lasts 46 seconds, in 27 beats with numbers, so that a note can say "beat 7, he should duck later". The beats are in
+- It lasts 46 seconds, in 28 beats with numbers, so that a note can say "beat 7, he should duck later". The beats are in
   `BEATS` in `src/daily-life/boat-fight-script.js`, with everything that anybody does in them.
 - What has to meet, meets. The pole goes just over the head of the one who ducks, under the feet of the one who jumps, and
   touches the chest of the one who falls. `tests/boat-fight.test.js` measures it.
@@ -52,8 +52,9 @@ stuff too". The beats of the next scene, the children and the birds, are worked 
 
 The cloth was asked for in the same message: it should bend round him, "nothing crazy", instead of being a waving square. It is
 now a net of points that hangs from his hands, falls, and can't go through his body (`src/daily-life/boat-fight-cloth.js`). He
-swings it over his head and rubs his hair, pulls it to and fro round his neck, brings it back down his face and chest, and drops
-it. It's worked out once and kept, so the scene can still be run backwards.
+swings it over his head and rubs his hair, pulls it to and fro round his neck, brings it back down his face and chest, bundles
+it up and throws it down behind him. The first version let go of it and the cloth flew off by itself, and that was seen at once: a
+thing only moves when a hand moves it. For the same reason he now takes his pole out of his friend's hand. It's worked out once and kept, so the scene can still be run backwards.
 
 What makes it look made by hand:
 

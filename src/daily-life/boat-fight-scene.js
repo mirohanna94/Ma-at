@@ -147,6 +147,13 @@ export function makeScene(place, looksOf = {}) {
 
 export const deckAt = (boat, along, out) => boat.y + DECK - along * boat.nose - out * boat.side;
 
+const CLOTH_LIES = -0.17; // along the boat
+export const clothPlace = (boat) => [
+  boat.x - CLOTH_LIES * boat.mirror,
+  deckAt(boat, CLOTH_LIES, 0.03),
+  boat.z + 0.03,
+];
+
 function whereTheyLook(scene, person, target, out) {
   const { now, mirror } = person;
   const [who, part] = target.split(".");
@@ -167,6 +174,8 @@ function whereTheyLook(scene, person, target, out) {
       return local(0.3, 0.02, 0);
     case "net":
       return local(0.55, 0.0, 0);
+    case "heap": // where the cloth lies
+      return out.set(...clothPlace(scene.boats[1]));
     case "sky":
       return out.set(person.head.x, person.head.y + 1.5, person.head.z + 0.5);
     case "player":
