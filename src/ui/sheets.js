@@ -30,6 +30,7 @@ export function openSheet(name) {
     byId(sheetId).hidden = sheetId !== name;
   }
   byId("hud").classList.toggle("sheeted", !!name);
+  byId("hud").classList.toggle("ordering", name === "work");
   if (name) {
     byId(name).scrollTop = 0;
   } else if (atTheWall()) {

@@ -112,6 +112,7 @@ function placeLintel() {
   const who = byId("who").getBoundingClientRect();
   const free = byId("res").getBoundingClientRect().left - who.right;
   const fits = free > box.offsetWidth + 2 * ROOM;
+  box.classList.toggle("under", !fits); // there is no room for it in front of the wall of the court
   box.style.left = (fits ? who.right + (free - box.offsetWidth) / 2 : who.left) + "px";
   box.style.top = (fits ? who.top : who.bottom + ROOM / 2) + "px";
   byId("news").style.top = fits ? "" : who.bottom + box.offsetHeight + ROOM + "px";

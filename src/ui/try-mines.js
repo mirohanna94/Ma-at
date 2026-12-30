@@ -27,7 +27,13 @@ const SECOND_ROAD = roadOnward(HERE, NEXT);
 
 const upright = () => innerHeight > innerWidth;
 const lookAt = ({ x, z }, far, el = 0.75) =>
-  Object.assign(viewGoal, { x, z: z - riverZ(x) * 0.6, d: far * (upright() ? (far > 20 ? 2.1 : 1.5) : 1), el, az: 0 });
+  Object.assign(viewGoal, {
+    x,
+    z: z - riverZ(x) * 0.6,
+    d: far * (upright() ? (far > 20 ? 2.1 : 1.5) : 1),
+    el,
+    az: 0,
+  });
 const between = (one, other) => ({ x: (one.x + other.x) / 2, z: (one.z + other.z) / 2 });
 const quayOf = ({ track }) => ({ x: track.at(-1)[0], z: track.at(-1)[1] });
 

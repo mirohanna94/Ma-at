@@ -6,17 +6,21 @@ import { burnOn, firesIn, gateOf, healingOrder, raidOrder, revoltOrder } from ".
 import { cityHarm } from "../rules/city-harm.js";
 import { livedCitySize } from "../rules/great-cities.js";
 import { state } from "../rules/state.js";
+import { beforeFire } from "../movement/raid-clock.js";
 import { view } from "../movement/camera.js";
 
 const KINDS = ["raid", "revolt"];
 const SPREADS = 0.09; // of the houses, in a second while you watch
-const HEALS = 0.12;
 const FADES = 0.3;
 const DIES_DOWN = 0.35;
 const EMPTIES = 0.03; // of its size, in a second
 const EDGE = 0.05; // how much of the city is only just catching fire
 const SMOKES_FOR = 2; // seasons
-const UNHARMED = { burned: 0, soot: 0, empty: 0 };
+const UNHARMED = { burned: 0, caught: 0, again: 0, soot: 0, empty: 0 };
+const BUILDING = 0.17; // how much of what burned is being built again at once: each house takes about two seasons
+const BUILDS = 0.0008; // of what burned, in a second while you watch: a season's share takes most of a season
+const CATCHES_UP = 14; // seconds for whatever is further behind than that
+const SEASON = 0.09;
 const RISES = 0.012;
 
 const towards = (from, to, step) => from + clamp(to - from, -step, step);
@@ -40,10 +44,19 @@ function begin(plan, kind, { size, side, turn }) {
   };
 }
 
+const paceOf = (behind) =>
+  globalThis.maatTrying?.healPace ?? (behind > SEASON ? behind / CATCHES_UP : BUILDS);
+
+// Nobody sees the fire of a raid before somebody has come to tell the pharaoh about it.
+function harmSeen(index) {
+  const { raid, ...others } = cityHarm(index);
+  return raid && raid.turn === state.turn && beforeFire(index) ? others : cityHarm(index);
+}
+
 // Moves what is shown on towards what has happened. Says whether any house has changed.
 export function followHarm(city, seconds, atOnce) {
   const { plan } = city;
-  const harm = state.cities[plan.index].at ? {} : cityHarm(plan.index);
+  const harm = state.cities[plan.index].at ? {} : harmSeen(plan.index);
   city.harm ??= {};
   // How much of it has been left. A city that grows is lived in up to its edge.
   const left = Math.max(0, city.goal - livedCitySize(plan.index));
@@ -71,7 +84,9 @@ export function followHarm(city, seconds, atOnce) {
     shown.turn = goal.turn;
     const was = shown.most + shown.healed + shown.scar;
     shown.most = towards(shown.most, goal.most, step * SPREADS * (atOnce ? 99 : 1));
-    shown.healed = towards(shown.healed, goal.healed, step * HEALS * (atOnce ? 99 : 1));
+    shown.healed = atOnce
+      ? goal.healed
+      : towards(shown.healed, goal.healed, seconds * paceOf(goal.healed - shown.healed));
     shown.scar = towards(shown.scar, goal.scar, step * FADES * (atOnce ? 99 : 1));
     const age = state.turn - goal.turn;
     shown.fire = towards(shown.fire, age === 0 ? 1 : 0, step * DIES_DOWN);
@@ -93,21 +108,26 @@ export function followHarm(city, seconds, atOnce) {
   return changed;
 }
 
-const found = { burned: 0, soot: 0, empty: 0 };
-/** How far one house has burned, how black it is, and whether it was left, each from 0 to 1. */
+const found = { ...UNHARMED };
+/**
+ * How far one house has burned, how black it is, and whether it was left, each from 0 to 1. Once it has `caught` it falls in, and
+ * `again` is how far people have come with building it again.
+ */
 export function harmOfPlot({ harm, lived, size }, number, { from }) {
   if (!harm || (!harm.raid && !harm.revolt && lived >= size)) {
     return UNHARMED;
   }
-  found.burned = found.soot = 0;
+  found.burned = found.caught = found.again = found.soot = 0;
   found.empty = clamp((from + RISES - lived) / RISES, 0, 1);
   for (const kind of KINDS) {
     const one = harm[kind];
     if (one) {
       const order = one.order[number];
       const caught = clamp((one.most * (1 + EDGE) - order) / EDGE, 0, 1);
-      const again = clamp((one.healed * (1 + EDGE) - one.heal[number]) / EDGE, 0, 1);
-      found.burned = Math.max(found.burned, caught * (1 - again));
+      const again = clamp((one.healed * (1 + BUILDING) - one.heal[number]) / BUILDING, 0, 1);
+      if (caught * (1 - again) >= found.burned) {
+        Object.assign(found, { burned: caught * (1 - again), caught, again });
+      }
       const near = clamp((one.most * (1 + EDGE) + 0.05 - order) / 0.05, 0, 1);
       found.soot = Math.max(found.soot, one.most ? near * one.scar * 0.7 : 0);
     }

@@ -27,7 +27,7 @@ import { setState, state } from "../src/rules/state.js";
 
 // The movement asks the browser how big the screen is.
 globalThis.matchMedia ??= () => ({ matches: false });
-const { bySeason, startSteps } = await import("../src/movement/wild-steps.js");
+const { bySeason, follow, startSteps } = await import("../src/movement/wild-steps.js");
 
 const away = (one, other) => Math.hypot(one.x - other.x, one.z - other.z);
 const herds = { GAZELLES, IBEXES, JACKALS, LIONS, OSTRICHES, HYENAS, FOXES, HARES };
@@ -110,6 +110,26 @@ test("horses, sheep and pigs have ground of their own, clear of farms, towns, ca
   for (const ground of HERD_GROUNDS) {
     assert.ok(isDry(ground.x, ground.z), "on dry land");
     assert.ok(Math.min(...others.map((place) => away(place, ground))) >= 2, `${ground.x}, ${ground.z}`);
+  }
+});
+
+test("no animal slides sideways, however far round it has to turn", () => {
+  for (const turn of [0, 1.5, 3, -2]) {
+    let last = { x: 0, z: 0, turn, walked: 0 };
+    let walker = follow(undefined, last, 0.3);
+    for (let i = 0; i < 300; i++) {
+      walker = follow(walker, { x: -2, z: 1, turn: 0.4 }, 0.3, 0.05);
+      const [x, z] = [walker.x - last.x, walker.z - last.z];
+      const sideways = x * Math.sin(walker.turn) + z * Math.cos(walker.turn);
+      const ahead = x * Math.cos(walker.turn) - z * Math.sin(walker.turn);
+      assert.ok(
+        Math.abs(sideways) < 0.3 * Math.abs(ahead) + 0.0005 && ahead > -0.0005,
+        `${sideways} ${ahead}`,
+      );
+      assert.ok(Math.hypot(x, z) < 0.001 || walker.walked > last.walked, "it moves and its legs do not");
+      last = walker;
+    }
+    assert.ok(Math.hypot(walker.x + 2, walker.z - 1) < 0.1);
   }
 });
 

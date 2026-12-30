@@ -104,7 +104,7 @@ different look", where "the fires begin from the cities. Spread out." In the gam
 ## Built, not popping up (2026-12-29)
 
 Yousef: "the way things pop out of the ground, im not crazy about that - like verything should be bbuilt, it should feel tactile".
-In a copy, not live, waits for a verdict.
+In the game.
 
 - A season's houses are built all through its four months (`src/art/city-pace.js`). One house takes about two seasons.
 - Walls go up a row at a time (`src/art/being-built.js`, from the guilds branch). A mason and two carriers lay each brick by hand,
@@ -114,4 +114,15 @@ In a copy, not live, waits for a verdict.
   Nobody prays there meanwhile. Houses in its way are taken down row by row, and so are houses that fall in after a raid.
 - Trees in the way of a canal are felled, dragged off and chopped up (`src/movement/tree-felling.js`, from the guilds branch).
 - Not done: nobody is seen at the city wall, the markets or the small temples while they go up. Houses that are rebuilt after a
-  raid have no builders yet.
+  raid have no builders yet. (They have since the next change.)
+
+## Houses that really break (2026-12-29)
+
+Yousef, about the statue that is pulled down: "should be able to break randomly in different ways", then "take a snapshot of the
+physics result and put that as flat geometry", and "apply same trick to other things". In a copy, not live, waits for a verdict.
+
+- Each of the 32 kinds of house is broken for real in two ways (`src/art/break-once.js`, from the statues' branch, with `collapses`
+  added for houses). `src/art/fallen-houses.js` keeps where the pieces were, so a whole quarter can fall in at once.
+- A burned house falls in with a cloud of dust, and its heap stays until people come. They carry it off piece by piece, and
+  builders put the house up again row by row, in about two seasons. The streets between the heaps stay open.
+- Houses that people leave in hungry years don't fall in like this. Their roofs go and the sand comes in, as before.

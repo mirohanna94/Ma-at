@@ -10,11 +10,13 @@ import {
   fillAttack,
   gatherings,
   HUNTERS,
+  huntersGo,
   keepAway,
   onWarned,
   payHunters,
   STAYING_HOME,
 } from "../rules/animal-attacks.js";
+import { tellOfHunt } from "../rules/animal-hunts.js";
 import { note } from "../rules/chronicle.js";
 import { doDeed } from "../rules/feelings.js";
 import { attitude, likes } from "../rules/feluccas.js";
@@ -87,11 +89,20 @@ function whatToDo(gathering, who, text, leave) {
       sub: `Costs ${HUNTERS.gold} gold`,
       ok: () => canPayHunters() && still(),
       f: () => {
-        const won = payHunters(gathering);
+        const hunted = payHunters(gathering);
         theirs();
         doDeed(said(EARLY.payDeed), { mercy: 1 });
-        note(said(won ? pay.note : pay.failed), won ? "good" : "bad");
-        return { who, mood: won ? "calm" : "afraid", text: said(won ? pay.won : pay.lost) };
+        // If it goes wrong, there is still time to try something else.
+        const again = (done) =>
+          answers.map((answer) => ({
+            ...answer,
+            f: () => {
+              done();
+              return answer.f();
+            },
+          }));
+        state.q.unshift(tellOfHunt(who, hunted, said, again));
+        return { who, mood: "calm", text: said(huntersGo(gathering)) };
       },
     },
     {

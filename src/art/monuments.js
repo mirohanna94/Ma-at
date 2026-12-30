@@ -6,7 +6,19 @@ import { BLUE, RED } from "./palette.js";
 import { goldLook, goldTip, smoothPyramid } from "./pyramids.js";
 import { addMesh, box, cylinder, builtMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
-import { columnHall, obelisk, pylon } from "./temple-parts.js";
+import {
+  columnHall,
+  GREATER,
+  greaterCourt,
+  greaterFront,
+  greaterHall,
+  greaterInner,
+  obelisk,
+  oldCarvedBlocks,
+  pylon,
+} from "./temple-parts.js";
+import { brokenMonument, RUINED } from "./broken-monuments.js";
+import { ball, GOLD } from "./city-parts.js";
 import { clamp } from "../lib/maths.js";
 
 export const monumentGroup = new Group();
@@ -25,8 +37,25 @@ const PYLON = { from: 0.4, to: 0.93, rows: 14, wide: 3.1, deep: 1, high: 1.65, a
 const PYRAMID = { from: 0, to: 0.85, rows: 11, wide: 2.3, deep: 2.3, high: 1.75, at: [0, 0] };
 const FORT = { from: 0, to: 0.95, rows: 9, wide: 2.1, deep: 1.9, high: 1.1, at: [0, 0] };
 
+// Before a greater temple is begun, what is left of the one that was destroyed is taken down, row by row from the top.
+const TAKEN_DOWN = { from: 0.12, to: 0, rows: 9, wide: 2.7, deep: 2.5, high: 0.9, at: [0, -0.1] };
+const GREATER_PLAN = {
+  hall: { from: 0.12, to: 0.48, rows: 10, wide: 2.8, deep: 1.6, high: 1.27, at: GREATER.hall },
+  inner: { from: 0.36, to: 0.66, rows: 13, wide: 2.7, deep: 0.95, high: 1.55, at: GREATER.inner },
+  court: { from: 0.5, to: 0.74, rows: 9, wide: 3, deep: 1.04, high: 0.96, at: GREATER.court },
+  front: { from: 0.6, to: 0.92, rows: 18, wide: 3.7, deep: 1.35, high: 2.2, at: GREATER.front },
+};
+
+/** The name of the drawing of a building: a greater temple has one of its own. */
+export const drawingOf = ({ type, great }) => (great ? "greaterTemple" : type);
+
 /** What the builders of a building of this type are laying now, or undefined if they're raising something. */
-const PLANS = { temple: [HALL, PYLON], pyramid: [PYRAMID], fort: [FORT] };
+const PLANS = {
+  temple: [HALL, PYLON],
+  greaterTemple: [TAKEN_DOWN, ...Object.values(GREATER_PLAN)],
+  pyramid: [PYRAMID],
+  fort: [FORT],
+};
 export const layersOf = (type) => PLANS[type] ?? [];
 export const shareOfPart = ({ from, to }, share) => clamp((share - from) / (to - from), 0, 1);
 
@@ -41,8 +70,11 @@ const BANDS = () =>
     box(0.072, 1.2, 0.04, BLUE, (x + 0.25) * 0.8, 0.4, 0.496),
   ]);
 
-/** `bare` is for one that nobody has carved or painted yet. `show` sets how far it is, from 0 to 1. */
-export function monumentModel(type, progress, bare) {
+/**
+ * `bare` is for one that nobody has carved or painted yet. `show` sets how far it is, from 0 to 1. For a greater temple,
+ * `before` is the one that was destroyed there, and `stones` is "front" if its carved blocks are set into the new front.
+ */
+export function monumentModel(type, progress, bare, { before, stones } = {}) {
   const group = new Group();
   const steps = []; // what to do for each part when the work has come further
   const laid = (shape, plan, [x, y, z], options = {}) => {
@@ -90,6 +122,62 @@ export function monumentModel(type, progress, bare) {
         const mesh = addMesh(mergeGeometries(pole()), builtMaterial, side * 1.24, 0.05, 1.1, 0, group);
         raised(mesh, side, 0.95 + i * 0.02, 0.975 + i * 0.02);
       });
+    }
+  }
+  if (type === "greaterTemple") {
+    const colour = "#dcc08c";
+    if (before && progress < TAKEN_DOWN.from) {
+      const ruin = brokenMonument(before.great ? type : "temple", RUINED, before.torn).children[0];
+      group.add(ruin);
+      const work = buildInRows(ruin, { rows: TAKEN_DOWN.rows, oneWay: true, colour, joints: false });
+      steps.push((share) => work.set(shareOfPart(TAKEN_DOWN, share)));
+    }
+    for (const [part, shape] of [
+      ["hall", greaterHall],
+      ["inner", greaterInner],
+      ["court", greaterCourt],
+      ["front", greaterFront],
+    ]) {
+      const [x, z] = GREATER[part];
+      laid(shape(), GREATER_PLAN[part], [x, 0.05, z], { colour });
+    }
+    const [, frontZ] = GREATER.front;
+    if (stones === "front") {
+      laid(oldCarvedBlocks(), { from: 0.62, to: 0.74, rows: 6 }, [0, 0.05, frontZ], { colour });
+    }
+    if (!bare) {
+      const paintOn = (size, z, from) => {
+        const shape = mergeGeometries(BANDS());
+        shape.scale(size, size, size);
+        laid(shape, { from, to: from + 0.05, rows: 40 }, [0, 0.05, z]);
+      };
+      paintOn(0.95, GREATER.inner[1], 0.86);
+      paintOn(1.35, frontZ, 0.9);
+      // The sun with its wings, over the gate.
+      const sun = [
+        ball(0.085, GOLD, 0, 1.02, 0.36, 1, 1, 0.4),
+        ...[-1, 1].flatMap((side) => [
+          box(0.2, 0.05, 0.03, BLUE, side * 0.17, 1.0, 0.33),
+          box(0.13, 0.035, 0.03, RED, side * 0.31, 1.0, 0.33),
+        ]),
+      ];
+      laid(mergeGeometries(sun), { from: 0.93, to: 0.95, rows: 4 }, [0, 0.05, frontZ]);
+    }
+    for (const side of [-1, 1]) {
+      const late = side < 0 ? 0 : 0.02;
+      const needle = obelisk(1.5, ...(bare ? ["#b08a76", "#b08a76"] : []));
+      raised(
+        addMesh(needle, builtMaterial, side * 0.82, 0.05, frontZ + 0.95, 0, group),
+        side,
+        0.92 + late,
+        0.965 + late,
+      );
+      if (!bare) {
+        const pole = mergeGeometries(POLES[side < 0 ? 0 : 1]());
+        pole.scale(1.35, 1.35, 1.35);
+        const mesh = addMesh(pole, builtMaterial, side * 1.66, 0.05, frontZ + 0.8, 0, group);
+        raised(mesh, side, 0.95 + late, 0.975 + late);
+      }
     }
   }
   if (type === "obelisks") {

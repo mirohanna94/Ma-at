@@ -66,7 +66,7 @@ test("without soldiers people die, and the city's leader comes with every kind o
       assert.equal(asked.opts.length, 4);
       for (const answer of [...asked.opts]) {
         if (!answer.ok || answer.ok()) {
-          check(answer.f());
+          check(answer.f() ?? state.q.shift());
         }
       }
     }
@@ -184,6 +184,47 @@ test("every answer to a warning works, from whoever speaks it and from the map",
       }
     }
   }
+});
+
+test("hunters who are paid are seen first, it goes in different ways, and people are happier for it", () => {
+  const seen = new Set();
+  for (let i = 0; i < 400; i++) {
+    begin();
+    const attack = ATTACKS[i % ATTACKS.length];
+    const strikes = i % 2;
+    let answers;
+    if (strikes) {
+      animalsCome(attack);
+      answers = state.q.shift().opts[0].f();
+    } else {
+      answers = askAbout(animalsGather(attack));
+    }
+    const { id, city } = strikes ? now() : gatherings()[0];
+    const moods = state.cities.map(({ folk }) => folk);
+    const gold = state.gold;
+    check(find(answers, "unters").f());
+    assert.ok(state.gold < gold);
+    const told = check(state.q.shift());
+    assert.deepEqual(told.look, { hunt: id });
+    const { hunt } = [...beastsNow(), ...gatherings()].find((one) => one.id === id);
+    seen.add([hunt.won, hunt.killed, hunt.dead].join());
+    assert.ok(state.cities[city].folk > moods[city], `${JSON.stringify(hunt)} left ${city} no happier`);
+    if (hunt.won) {
+      assert.ok(!gatherings().length && !beastsNow().some(({ alone }) => alone));
+    } else {
+      assert.ok(hunt.dead && !hunt.killed);
+    }
+    for (const answer of told.opts.filter(({ ok }) => !ok || ok())) {
+      const next = answer.f();
+      if (next) {
+        check(next);
+      }
+    }
+  }
+  assert.ok(
+    ["1,0,0", "1,1,0", "1,1,1", "1,2,0", "0,0,1", "0,0,2"].every((way) => seen.has(way)),
+    [...seen].join(" "),
+  );
 });
 
 test("soldiers in time save everybody, but they can only be in one place in a season", () => {

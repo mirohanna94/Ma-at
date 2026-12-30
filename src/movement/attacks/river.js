@@ -2,11 +2,13 @@
 // over, and takes a man out of the water, or it goes for somebody at the bank while everybody is looking at the boat. Hippos
 // turn over boats as well, and bite.
 import { groundHeight } from "../../art/ground.js";
+import { sceneSize } from "../../art/small-scenes.js";
 import { putThing } from "../../art/river-life-models.js";
 import { waterSurface } from "../../art/water.js";
 import { putWild } from "../../art/wild-models.js";
 import { clamp, lerp, TAU } from "../../lib/maths.js";
 import { riverZ } from "../../map/geography.js";
+import { huntOnWater } from "./hunt-on-water.js";
 import { riverHalfWidth } from "../../map/river-shape.js";
 import { roundBoats } from "../boats-afloat.js";
 import { drawRing } from "../fish.js";
@@ -18,20 +20,27 @@ const BOAT = 0.42;
 const DECK = 0.14;
 const HIP = 0.33; // how high the hips of somebody who stands are
 export const RIVER_ROUND = 46; // seconds from one attack to the next
-const BEASTS = {
-  crocodile: { sizes: [1.7, 1.25, 1.05, 1.35, 0.95], floats: 0.084, mouth: 0.3, spins: 1, deep: 0.35 },
-  hippo: { sizes: [1.45, 1.2, 1.3], floats: 0.22, mouth: 0.36, spins: 0, deep: 0.3 },
+export const BEASTS = {
+  crocodile: {
+    sizes: [1.7, 1.25, 1.05, 1.35, 0.95],
+    floats: 0.084,
+    mouth: 0.3,
+    spins: 1,
+    deep: 0.35,
+    room: 0.6,
+  },
+  hippo: { sizes: [1.45, 1.2, 1.3], floats: 0.22, mouth: 0.36, spins: 0, deep: 0.3, room: 1.15 },
 };
 
 // `now` is how many seconds of this round have passed. The first nine are quiet, and while the animals only gather, nothing
 // else comes after them. `round` counts the rounds, and every second one goes differently.
-export function riverScene({ x, side }, kind, { now, round, here, met, time, number }) {
+export function riverScene({ x, side }, kind, { now, round, here, met, time, number, hunt, since, walkers }) {
   const beast = BEASTS[kind];
   const wet = waterEdge(x) > riverHalfWidth(x) + 0.5;
   const edge = waterEdge(x);
   const middle = wet ? riverHalfWidth(x) + 0.55 : riverHalfWidth(x) - 0.34;
   const at = (along, out) => [x + along, riverZ(x + along) + side * (middle + out)];
-  const shore = edge - middle; // the water's edge, seen from the boat
+  const shore = (edge - middle) / sceneSize(); // the water's edge, seen from the boat
   const top = Math.max(waterTop(), waterSurface());
   const capsizes = kind === "hippo" || (round + number) % 2 === 0;
   const people = 200 + ((((round * 7 + number * 31) % 50) + 50) % 50) * 8 + 9200;
@@ -81,7 +90,7 @@ export function riverScene({ x, side }, kind, { now, round, here, met, time, num
   const toLand = side > 0 ? 0 : Math.PI;
   const beat = time * 3;
   const aboard = (along) => [boatX + along, boatZ];
-  const afraid = met < 0.5 && now > 9;
+  const afraid = met < 0.5 && (now > 9 || !!hunt);
   if (show > 0.3) {
     if (!capsizes || now < HIT + 0.1) {
       const jobs = afraid ? ["shadeEyes", "guard"] : ["cast", "sit"];
@@ -199,10 +208,18 @@ export function riverScene({ x, side }, kind, { now, round, here, met, time, num
       const [walkX, walkZ] = at(along, stand + (1 - comes) * 2.6);
       walksOff(walkX, walkZ, toLand + Math.PI, 1 - comes, who);
     } else if (now < runs) {
-      const looks = now > 11 && !taken;
-      drawAtWork(...at(along, stand), toLand + Math.PI, looks ? "shadeEyes" : "wash", who, beat + i * 2, {
-        still: true,
-      });
+      const looks = (now > 11 && !taken) || (hunt && since > 1 + i * 0.4);
+      const glad = hunt?.won && since > 14;
+      drawAtWork(
+        ...at(along, stand),
+        toLand + Math.PI,
+        glad ? "waveBoth" : looks ? "shadeEyes" : "wash",
+        who,
+        beat + i * 2,
+        {
+          still: true,
+        },
+      );
     } else {
       const flight = clamp((now - runs - i * 0.2) / 1.6, 0, 1);
       const home = clamp((now - 33) / 6, 0, 1);
@@ -281,6 +298,20 @@ export function riverScene({ x, side }, kind, { now, round, here, met, time, num
     beast.spins * during(now, SEIZED + (capsizes ? 1 : 3.6), SEIZED + 1.4, SEIZED + 5.6, SEIZED + 6.4);
   const spin = rolls * Math.max(0, now - SEIZED - 1) * 8.5;
 
+  if (hunt) {
+    const idle = (i) => {
+      const [[along, out], [nextAlong, nextOut]] = ring(i);
+      const [placeX, placeZ] = at(along, Math.min(out, shore - 0.22));
+      const [nextX, nextZ] = at(nextAlong, Math.min(nextOut, shore - 0.22));
+      return { x: placeX, z: placeZ, turn: -Math.atan2(nextZ - placeZ, nextX - placeX) };
+    };
+    // They come in between the fishing boat and the other bank.
+    const beside = (along, out) => at(along, out - 0.62);
+    const scene = { at: beside, shore: shore + 0.62, toBank: toLand, idle, beast, kind };
+    huntOnWater(scene, hunt, { since, time, number, walkers });
+    return;
+  }
+
   beast.sizes.forEach((usual, i) => {
     const size = usual * show;
     const [[along, out], [nextAlong, nextOut]] = ring(i);
@@ -307,6 +338,7 @@ export function riverScene({ x, side }, kind, { now, round, here, met, time, num
       // The others come closer once there's blood in the water.
       jaw = Math.max(0, Math.sin(time * 2 + i * 2)) * 0.4;
     }
+    walkers[i] = { x: placeX, z: placeZ, turn, walked: 0, going: 0, off: false }; // from where a hunt would begin
     const y = Math.max(
       top - beast.floats * size - depth,
       groundHeight(placeX, placeZ) + 0.02 - (depth > 0.2 ? 9 : 0),

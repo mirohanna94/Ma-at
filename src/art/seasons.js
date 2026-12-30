@@ -3,7 +3,7 @@ import { Color, Quaternion, Vector3 } from "three";
 import { crops, cropSpots, grassLooks } from "./fields.js";
 import { flooded } from "./ground.js";
 import { stamp } from "./shapes.js";
-import { FLOATS, FLOOD_HEIGHT, floodWater, RIVER_HEIGHT } from "./water.js";
+import { FLOATS, FLOOD_HEIGHT, floodWater, RIVER_HEIGHT, shapeFlood } from "./water.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { state } from "../rules/state.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
@@ -27,7 +27,7 @@ const GRASS_COLOURS = [
 ];
 
 // How high the water stands in the fields once the flood has come up.
-const FLOOD_TOPS = { low: 0.03, fair: 0.105, good: 0.12, over: 0.2 };
+const FLOOD_TOPS = { low: 0.1, fair: 0.105, good: 0.13, over: 0.24 };
 const floodTop = () => FLOOD_TOPS[state.flood] ?? FLOOD_TOPS.good;
 /** How high boats will lie this season, for those that are placed before the river has risen or fallen. */
 export const boatHeightThisSeason = () => (state.season === 0 ? floodTop() : RIVER_HEIGHT) + FLOATS;
@@ -35,6 +35,10 @@ export const boatHeightThisSeason = () => (state.season === 0 ? floodTop() : RIV
 export function animateFlood(seconds, time) {
   const game = state;
   const season = game.season;
+  // It only changes as it begins, and drains away the way that it came.
+  if (season === 0) {
+    shapeFlood(game.flood);
+  }
   floodWater.material.opacity = lerp(
     floodWater.material.opacity,
     season === 0 ? 0.9 : 0,

@@ -7,8 +7,9 @@ import { AT_WAR, companies, companiesAt, strengthOfCompanies } from "../army/com
 import { ENOUGH_RIDERS, ridersGuard, ridersReady } from "../horses/horses.js";
 import { clamp } from "../lib/maths.js";
 import { CITY_SPOTS, WORK_SPOTS } from "../map/geography.js";
-import { ANSWERS, ATTACKS, SIGNS, WHERE, WHY } from "../text/animal-attacks.js";
+import { ANSWERS, ATTACKS, HUNTS, SIGNS, WHERE, WHY } from "../text/animal-attacks.js";
 import { CITIES } from "../text/cities.js";
+import { goHunting, tellOfHunt } from "./animal-hunts.js";
 import { note, queueScene, shiftLoyalty } from "./chronicle.js";
 import { crewsAt } from "./city-crews.js";
 import { peopleDie } from "./deaths.js";
@@ -33,7 +34,7 @@ const NEARBY = 16; // along the river: companies in the next city come over, but
 const IN_THE_FIELDS = ["crocodile", "hippo", "hyena"]; // in the flood, at planting and in the harvest
 const EATEN = 3; // grain, by hippos and hyenas
 export const STAYING_HOME = 2; // grain, for people who can't work while the animals are there
-export const HUNTERS = { gold: 1, win: 0.7 };
+export const HUNTERS = { gold: 1 };
 const HUNT = { hurt: 0.2, seasons: 2 };
 
 // Missing in games saved before the animals came: `bold` 0 to 1, `last` the turn they last gathered, `near` where they are
@@ -241,21 +242,20 @@ export function driveOff(gathering) {
   sendSoldiers();
   onTheMap(gathering, { met: 1 });
   store.bold = Math.max(0, store.bold - 0.25);
-  pleaseCity(gathering.city, 4);
+  pleaseCity(gathering.city, 12);
   shiftLoyalty("army", 1);
 }
 
-// Whether the hunters were good enough for it.
-export function payHunters(gathering) {
+// Gives the attack or the gathering, with how the hunt goes in `hunt`.
+export function payHunters(attack) {
   const store = beastStore();
   state.gold -= HUNTERS.gold;
-  if (random() >= HUNTERS.win) {
-    return false;
+  const hunt = goHunting(attack);
+  if (!hunt.won) {
+    return Object.assign(attack, { hunt });
   }
-  theyGoAway(gathering);
   store.bold = Math.max(0, store.bold - 0.15);
-  pleaseCity(gathering.city, 2);
-  return true;
+  return store.now.includes(attack) ? Object.assign(attack, { hunt, alone: 0 }) : onTheMap(attack, { hunt });
 }
 export const canPayHunters = () => state.gold >= HUNTERS.gold;
 
@@ -266,6 +266,9 @@ export function keepAway(gathering) {
   beastStore().bold = Math.min(1, beastStore().bold + 0.05);
 }
 export const canKeepAway = () => state.grain >= STAYING_HOME;
+
+export const huntersGo = ({ kind }) =>
+  HUNTS.starts[kind === "crocodile" || kind === "hippo" ? "river" : "land"];
 
 function theyAskForHelp(attack, shown, again) {
   const store = beastStore();
@@ -287,7 +290,7 @@ function theyAskForHelp(attack, shown, again) {
         gone();
         sendSoldiers();
         store.bold = Math.max(0, store.bold - 0.4);
-        pleaseCity(attack.city, 6);
+        pleaseCity(attack.city, 12);
         shiftLoyalty("army", 2);
         doDeed(said(soldiers.deed), { mercy: 1, justice: 1 });
         note(said(soldiers.note), "good");
@@ -298,19 +301,25 @@ function theyAskForHelp(attack, shown, again) {
       t: hunt.t,
       sub: "You could be hurt",
       f: () => {
-        gone();
+        const now = store.now.find(({ id }) => id === shown.id);
+        const look = now && { hunt: now.id }; // seen first, and heard of afterwards
+        if (now) {
+          Object.assign(now, { hunt: { won: 1, killed: 1, dead: 0 }, alone: 0 });
+        }
         store.bold = Math.max(0, store.bold - 0.4);
-        pleaseCity(attack.city, 9);
+        pleaseCity(attack.city, 16);
         shiftLoyalty("army", 4);
         doDeed(said(hunt.deed), { mercy: 1 });
         if (random() < HUNT.hurt) {
           state.king.left -= HUNT.seasons;
           state.king.hurt = 1;
           note(said(hunt.hurt), "bad");
-          return { who, mood: "afraid", text: said(hunt.lost) };
+          state.q.unshift({ who, look, mood: "afraid", text: said(hunt.lost) });
+          return null;
         }
         note(said(hunt.note), "good");
-        return { who, mood: "pleased", text: said(hunt.won) };
+        state.q.unshift({ who, look, mood: "pleased", text: said(hunt.won) });
+        return null;
       },
     },
     {
@@ -318,17 +327,18 @@ function theyAskForHelp(attack, shown, again) {
       sub: `Costs ${HUNTERS.gold} gold`,
       ok: () => state.gold >= HUNTERS.gold,
       f: () => {
-        state.gold -= HUNTERS.gold;
         doDeed(said(pay.deed), { mercy: 1 });
-        if (random() < HUNTERS.win) {
-          gone();
-          store.bold = Math.max(0, store.bold - 0.15);
-          pleaseCity(attack.city, 4);
-          note(said(pay.note), "good");
-          return { who, mood: "calm", text: said(pay.won) };
-        }
-        note(said(pay.failed), "bad");
-        return { who, mood: "afraid", text: said(pay.lost) };
+        const hunted = payHunters(store.now.find(({ id }) => id === shown.id) ?? shown);
+        const again = (done) =>
+          answers.map((answer) => ({
+            ...answer,
+            f: () => {
+              done();
+              return answer.f();
+            },
+          }));
+        state.q.unshift(tellOfHunt(who, hunted, said, again));
+        return { who, mood: "calm", text: said(huntersGo(attack)) };
       },
     },
     {

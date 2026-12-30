@@ -1,0 +1,385 @@
+// Everything that can be filmed for the review page, and every form of it. To add something, add it here, then run
+// film.mjs with its id. README.md says how.
+//
+//   id, group, name    the group is one of those in page/things.json
+//   note               one line for the page, if there is something to know
+//   forms              each has a name, and is either
+//     model            a function that gives one model on a plain stand (onStand or landModel). The camera fits the
+//                      largest form. az is which side it starts from, el how far it looks down
+//     set, at          the game's map: set() changes the reign before the map is drawn, at gives the middle of the
+//                      picture. d, az and el place the camera. then() runs once the map has settled, wait is how many
+//                      seconds pass after that
+//     seconds          how long the clip is, when it isn't the usual length
+import { landModel } from "./game-on-film.js";
+import { BROKEN_THINGS, gods } from "./broken.js";
+import { frontOf, growCity } from "./grown-city.js";
+import { JOB_THINGS } from "./jobs.js";
+import { cityModels } from "../../src/art/city-models.js";
+import { monumentModel } from "../../src/art/monuments.js";
+import { showState } from "../../src/art/show-state.js";
+import { makeGuildOf } from "../../src/guilds/guilds.js";
+import { CANAAN_TOWNS, LIBYAN_CAMPS, NUBIAN_PLACES } from "../../src/map/foreign-lands.js";
+import { DESERT_PLACES } from "../../src/map/desert-spots.js";
+import { FARM_SPOTS } from "../../src/map/land-spots.js";
+import { riverZ } from "../../src/map/geography.js";
+import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
+import { barge } from "../../src/movement/boats.js";
+import { cityCrews } from "../../src/rules/city-crews.js";
+import { landMemory } from "../../src/rules/land.js";
+import { state } from "../../src/rules/state.js";
+import { CITIES } from "../../src/text/cities.js";
+import { SETTLEMENTS } from "../../src/text/settlements.js";
+
+const forms = (names, make) => names.map((name, index) => ({ name, ...make(index) }));
+
+// ---- Cities ----
+
+const CITY_FORMS = [
+  ["At the start", () => {}],
+  ["Grown for thirty years", (index) => growCity(index, 75)],
+  ["Hates you, and stops work", (index) => growCity(index, 75, { you: 12 })],
+  ["Rioting", (index) => growCity(index, 75, { you: 12, folk: 20, stage: 2 })],
+];
+const cities = CITIES.map((city, index) => ({
+  id: "city-" + city.id,
+  group: "cities",
+  name: city.n,
+  forms: CITY_FORMS.map(([name, set]) => ({
+    name,
+    set: () => set(index),
+    at: frontOf(index),
+    d: 16.5,
+    el: 0.68,
+    az: 0.12,
+  })),
+}));
+
+const march = (city, more) => {
+  growCity(city, 75);
+  state.invasion = { id: 1, foe: "libya", why: "hunger", city, n: 3, began: 23, at: 25, ask: [], ...more };
+};
+const enemies = {
+  id: "enemy-camp",
+  group: "cities",
+  name: "An enemy at Sais",
+  forms: [
+    { name: "Camped on the hills", set: () => march(5, { here: 1 }) },
+    {
+      name: "Holding the city",
+      set: () => {
+        march(5, { over: "lost" });
+        state.cities[5].wrecked = 1;
+        Object.assign(state.cities[5].statue, { cut: 1, enemy: 1 });
+        state.cities[5].held = { turn: state.turn };
+      },
+    },
+    {
+      name: "Given land beside it",
+      set: () => {
+        march(5, { over: "settled" });
+        state.cities[5].settlers = 1;
+      },
+    },
+  ].map((form) => ({
+    ...form,
+    at: () => [cityModels[5].x + 0.6, cityModels[5].z - 3],
+    d: 17,
+    el: 0.6,
+    az: 2.85,
+  })),
+};
+
+const wallPieces = {
+  id: "city-wall",
+  group: "cities",
+  name: "The new city wall",
+  forms: [
+    ["Wall", "cityWall"],
+    ["Tower", "cityWallTower"],
+    ["Gate", "cityWallGate"],
+    ["Ruined", "cityWallRuin"],
+  ].map(([name, kind]) => ({ name, model: () => landModel(kind) })),
+};
+
+// ---- Statues and buildings that cities put up ----
+
+const models = (id, group, name, list, camera) => ({
+  id,
+  group,
+  name,
+  forms: list.map(([form, kind, more]) => ({
+    name: form,
+    model: () => landModel(kind),
+    ...camera,
+    ...more,
+  })),
+});
+const statues = [
+  models(
+    "town-statues",
+    "statues",
+    "Other statues in the cities",
+    [
+      ["Kneeling pharaoh", "kneelingPharaoh"],
+      ["Sphinx", "sphinx"],
+      ["Lion goddess", "lionGoddess"],
+      ["Scribe", "scribeStatue"],
+      ["Naming stone", "namingStone", { az: 0.25 }],
+    ],
+    {},
+  ),
+];
+const cityWorks = models(
+  "city-works",
+  "buildings",
+  "What cities build by themselves",
+  [
+    ["School", "school"],
+    ["Library", "library"],
+    ["Granary", "granary"],
+    ["Masons’ yard", "masonsYard"],
+    ["Barracks", "cityBarracks"],
+    ["Archery range", "archeryRange"],
+    ["Fire tower", "fireTower"],
+    ["Garden and pool", "pool"],
+  ],
+  { el: 0.5 },
+);
+
+const MONUMENTS = [
+  ["pyramid", "Your pyramid"],
+  ["temple", "Your temple"],
+  ["obelisks", "Your obelisks"],
+  ["fort", "Your fort"],
+  ["quay", "Your quay"],
+];
+const monuments = MONUMENTS.map(([type, name]) => ({
+  id: "monument-" + type,
+  group: "buildings",
+  name,
+  note: type === "obelisks" ? "The first three are new, and not in the game yet." : undefined,
+  forms: forms(["Just begun", "Half built", "Almost done", "Finished"], (i) => ({
+    model: () => monumentModel(type, [0.15, 0.5, 0.85, 1][i]),
+    el: 0.4,
+  })),
+}));
+
+const houses = models(
+  "houses",
+  "buildings",
+  "Houses",
+  [
+    ["Reed hut", "hut"],
+    ["Brick house", "houseLow"],
+    ["With an awning", "houseAwning"],
+    ["Two floors", "houseTall"],
+    ["Whitewashed", "houseWhite"],
+    ["Left empty", "houseEmpty"],
+    ["Fallen in", "ruin"],
+    ["Under the sand", "drift"],
+  ],
+  { el: 0.45 },
+);
+
+// ---- Farms and towns ----
+
+const farmSpot = () => FARM_SPOTS.thebes.find((spot) => spot.row === 1 && spot.x > 52);
+const farm = {
+  id: "farm",
+  group: "towns",
+  name: "A farm",
+  forms: [
+    ["First hut", 0, 0],
+    ["Farmhouse", 5, 0],
+    ["Village", 20, 0],
+    ["Shut up", 20, 4],
+    ["Fallen in", 20, 8],
+    ["Under the sand", 20, 20],
+  ].map(([name, age, idle]) => ({
+    name,
+    set() {
+      const { farms } = landMemory();
+      const count = FARM_SPOTS.thebes.length;
+      farms.thebes = { age: Array(count).fill(age), idle: Array(count).fill(idle) };
+    },
+    at: () => [farmSpot().x, farmSpot().z + farmSpot().side * 0.3],
+    d: 9,
+    el: 0.65,
+  })),
+};
+
+const towns = Object.entries(SETTLEMENTS).map(([id, { n }]) => ({
+  id: "town-" + id,
+  group: "towns",
+  name: n,
+  forms: [
+    ["The first families", { size: 4, most: 4, idle: 0 }],
+    ["Its own landmark", { size: 10, most: 10, idle: 0, landmark: 1 }],
+    ["A real town", { size: 22, most: 22, idle: 0, landmark: 1, built: "market" }],
+    ["Left empty", { size: 0, most: 22, idle: 2, landmark: 1 }],
+  ].map(([name, town]) => ({
+    name,
+    set: () => (landMemory().settlements = { [id]: { ...town } }),
+    at: () => [SETTLEMENT_SPOTS[id].x, SETTLEMENT_SPOTS[id].z + 0.4],
+    d: 12.5,
+    el: 0.65,
+  })),
+}));
+
+const desert = {
+  id: "desert",
+  group: "towns",
+  name: "An oasis in the desert",
+  forms: forms(["Bare", "A well", "Trees and a hut", "A garden", "Fully alive"], (stage) => ({
+    set: () => (landMemory().desert = { alive: stage ? 2 + stage * 3 : 0, most: stage ? 2 + stage * 3 : 0 }),
+    at: () => [DESERT_PLACES[1].x, DESERT_PLACES[1].z],
+    d: 12,
+    el: 0.65,
+  })),
+};
+
+// ---- Boats ----
+
+const boats = [
+  models(
+    "felucca",
+    "boats",
+    "Felucca",
+    [
+      ["Sailing", "felucca"],
+      ["Tied up", "feluccaTiedUp"],
+    ],
+    { el: 0.2, az: 1.1 },
+  ),
+  models(
+    "cedar-boat",
+    "boats",
+    "Cedar cargo boat",
+    [
+      ["Going south, under sail", "cedarBoat"],
+      ["Going north, rowed", "cedarBoatRowing"],
+      ["Tied up", "cedarBoatTiedUp"],
+    ],
+    { el: 0.25, az: 1.1 },
+  ),
+  models("reed-boat", "boats", "Reed boat", [["Fishermen’s boat", "canoe"]], { az: 1.1 }),
+  {
+    id: "barge",
+    group: "boats",
+    name: "Your barge",
+    forms: [
+      { name: "At the palace quay", at: () => [barge.st.x, riverZ(barge.st.x) - 0.6], d: 8.5, el: 0.5 },
+      {
+        name: "Sailing",
+        then: () => barge.sailTo(60, 1, 60),
+        wait: 4.5,
+        follows: true,
+        at: () => [barge.st.x, riverZ(barge.st.x)],
+        d: 8.5,
+        el: 0.5,
+      },
+      {
+        name: "The army leaves",
+        then: () => (state.away = { n: 3 }),
+        wait: 2,
+        at: () => [24, riverZ(24)],
+        d: 13,
+      },
+    ],
+  },
+];
+
+// ---- The river and the seasons ----
+
+const wholeValley = { at: [61, riverZ(61) + 2], d: 25, el: 0.6 };
+const river = [
+  {
+    id: "seasons",
+    group: "river",
+    name: "The three seasons",
+    forms: forms(["Flood", "Planting", "Harvest"], (season) => ({
+      set: () => (state.season = season),
+      wait: 14,
+      ...wholeValley,
+    })),
+  },
+  {
+    id: "floods",
+    note: "New, and not in the game yet.",
+    group: "river",
+    name: "How high the flood comes",
+    forms: ["low", "fair", "good", "over"].map((flood, i) => ({
+      name: ["Too low", "Fair", "Good", "Too high"][i],
+      set: () => Object.assign(state, { season: 0, flood }),
+      wait: 14,
+      ...wholeValley,
+    })),
+  },
+  {
+    id: "lands",
+    group: "river",
+    name: "The lands around Egypt",
+    forms: [
+      ["Nubia: Kerma", [NUBIAN_PLACES.kerma.x, NUBIAN_PLACES.kerma.z], 22],
+      ["Nubia: Napata", [NUBIAN_PLACES.napata.x, NUBIAN_PLACES.napata.z - 3], 24],
+      ["Libya", [LIBYAN_CAMPS[0].x, LIBYAN_CAMPS[0].z], 15],
+      ["Canaan", [Object.values(CANAAN_TOWNS)[0].x, Object.values(CANAAN_TOWNS)[0].z], 20],
+    ].map(([name, at, d]) => ({ name, at, d, el: 0.65 })),
+  },
+];
+
+// ---- Guilds that work at home. A month of theirs takes a minute on the map ----
+
+const GUILD_WORK = {
+  scribes: ["Scribes", ["Letters in the sand", "Making papyrus", "Copying", "Rolls go to the palace"]],
+  artists: ["Artists", ["Colours are ground", "The figures are cut", "They’re painted", "The gold goes on"]],
+  merchants: ["Merchants", ["Packing", "Bargaining", "Loading the boat", "Home with cedar and gold"]],
+  keepers: ["Keepers of the dead", ["Washing", "Wrapping in linen", "The coffins", "The last prayers"]],
+  physicians: ["Physicians", ["Herbs are ground", "People wait their turn", "Medicines", "Clean linen"]],
+};
+const guilds = Object.entries(GUILD_WORK).map(([trade, [name, months]]) => ({
+  id: "guild-" + trade,
+  group: "work",
+  name,
+  forms: forms(months, (month) => ({
+    set() {
+      cityCrews();
+      makeGuildOf(
+        cityCrews().find((crew) => crew.city === (trade === "keepers" ? 6 : 4)),
+        trade,
+      ).how = "thriving";
+      state.aud = 4;
+    },
+    then() {
+      state.aud = 4 - month;
+      showState();
+    },
+    wait: 38,
+    at() {
+      const [place] = globalThis.guildYards[trade].places();
+      return [place.x, place.z + place.side * 0.15];
+    },
+    d: 6.4,
+    el: 0.7,
+    az: trade === "keepers" ? 2.9 : 0.15,
+  })),
+}));
+
+export const THINGS = [
+  ...gods,
+  ...BROKEN_THINGS,
+  ...statues,
+  ...cities,
+  enemies,
+  wallPieces,
+  cityWorks,
+  ...monuments,
+  houses,
+  farm,
+  ...towns,
+  desert,
+  ...boats,
+  ...river,
+  ...JOB_THINGS,
+  ...guilds,
+];

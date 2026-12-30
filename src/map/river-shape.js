@@ -43,6 +43,12 @@ export const quayEdge = (x, side) => (atIslandQuay(x, side) ? -islandShore(x, -s
 export const floodedQuayEdge = (x, side) =>
   atIslandQuay(x, side) ? -islandShore(x, -side) + 0.22 : fieldEdge(x);
 
+// How far the water comes from the edge of the fields in the season of the flood. The boats that wait at the edge of the
+// fields count on a fair flood, and one that is too high stands against the walls of the cities.
+const PAST_THE_FIELDS = { low: -0.75, fair: 0.4, good: 0.6, over: 1.75 };
+export const floodEdge = (x, flood) =>
+  Math.max(riverHalfWidth(x) + 0.45, fieldEdge(x) + PAST_THE_FIELDS[flood]);
+
 export function channelOffset(cityIndex, x) {
   const spot = CITY_SPOTS[cityIndex];
   const amount = clamp((3.4 - Math.abs(x - spot.x)) / 2.3, 0, 1);

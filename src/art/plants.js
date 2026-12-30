@@ -12,10 +12,13 @@ import {
   riverZ,
   workSpot,
 } from "../map/geography.js";
+import { siteSpot } from "../map/site-spots.js";
+import { SITES } from "../map/sites.js";
 import { roadMayPass } from "../map/road-lines.js";
 
 import { lotsOf, sizeNear } from "../map/growing-cities.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
+import { CAMPS, PASTURES, YARD_HALF_DEPTH, YARD_HALF_WIDTH, YARDS } from "../map/river-life-spots.js";
 import { hidesAnAttack } from "../map/attack-fields.js";
 import { byAMemorial } from "../map/memorial-spots.js";
 import { hidesPeoplePraying } from "../map/praying-spots.js";
@@ -50,6 +53,20 @@ const hidesPrayers = (x, z) => CITY_SPOTS.some((city, index) => hidesPeoplePrayi
 const hidesOsiris = (x, z) =>
   Math.abs(x - OSIRIS_SPOT.x) < 1.1 && z - OSIRIS_SPOT.z > -0.9 && z - OSIRIS_SPOT.z < 2.6;
 
+// Room for a temple to be built, the greater one too, and for those who come to pray before it.
+const TEMPLE_SITES = SITES.filter(({ k }) => k.includes("temple")).map(({ id }) => id);
+const hidesATemple = (x, z) =>
+  TEMPLE_SITES.some((id) => {
+    const [siteX, siteZ] = siteSpot(id);
+    return Math.abs(x - siteX) < 2.4 && z - siteZ > -2.8 && z - siteZ < 3.6;
+  });
+
+const inTheWay = (x, z, size) =>
+  YARDS.some(
+    (yard) =>
+      Math.abs(yard.x - x) < YARD_HALF_WIDTH + 0.5 + size * 0.4 &&
+      Math.abs(yard.z - z) < YARD_HALF_DEPTH + 0.3 + size * 0.4,
+  ) || [...PASTURES, ...CAMPS].some((spot) => Math.hypot(spot.x - x, spot.z - z) < 1.7 + size * 0.4);
 const PALMS = 0.62; // as big as they are next to the houses
 
 export const ROCK_SPOTS = []; // [x, y, z, size, turn], once they have been put on the sand
@@ -84,6 +101,7 @@ export function plantPalmsAndReeds() {
             !hidesAStatue(x, z) &&
             !hidesAnAttack(x, Math.sign(z - riverZ(x))) &&
             !hidesOsiris(x, z) &&
+            !hidesATemple(x, z) &&
             !hidesPrayers(x, z) &&
             // Room for the way down to each city's dock.
             !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
@@ -135,16 +153,13 @@ export function plantPalmsAndReeds() {
         tuftSpots[i % 3].push(spot);
       }
     }
-    ROCK_SPOTS.push(...tuftSpots.flat());
+    // Nobody works, threshes or pitches a tent on top of a rock.
+    const clear = tuftSpots.map((spots) =>
+      spots.filter(([x, , z, size]) => !byAMemorial(x, z) && !inTheWay(x, z, size)),
+    );
+    ROCK_SPOTS.push(...clear.flat());
     ["rockA", "rockB", "rockC"].forEach((item, index) =>
-      addCopies(
-        models[item],
-        paintedMaterial,
-        remember(
-          "rock",
-          tuftSpots[index].filter(([x, , z]) => !byAMemorial(x, z)),
-        ),
-      ),
+      addCopies(models[item], paintedMaterial, remember("rock", clear[index])),
     );
   }
 }

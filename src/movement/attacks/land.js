@@ -7,9 +7,11 @@ import { clamp, lerp } from "../../lib/maths.js";
 import { unevenness } from "../../map/land-spots.js";
 import { putAnimal } from "../herd-steps.js";
 import { drawAtWork, drawTumbling, drawWalking, standingHeight } from "../river-people.js";
-import { stepping } from "../wild-steps.js";
-import { between, bloodOnGround, during, dust, flung, smooth, told, toldAhead } from "./steps.js";
-import { walksOff } from "./river.js";
+import { follow, glide, stepping } from "../wild-steps.js";
+import { between, bloodOnGround, during, dust, flung, smooth, toldAhead } from "./steps.js";
+import { huntOnLand, onlookers } from "./hunt-on-land.js";
+import { huntOnWater } from "./hunt-on-water.js";
+import { BEASTS, walksOff } from "./river.js";
 
 export const LAND_ROUND = 42;
 const HIP = 0.33;
@@ -21,7 +23,7 @@ export function landScene(
   { spot, out },
   pack,
   idle,
-  { now, round, here, met, time, number, people: anybody = true },
+  { now, round, here, met, time, number, hunt, since, walkers = {}, people: anybody = true },
 ) {
   const [outX, outZ] = out;
   const at = (along, away) => [spot[0] + along * -outZ + away * outX, spot[1] + along * outX + away * outZ];
@@ -99,8 +101,11 @@ export function landScene(
   pack.sizes.forEach((usual, i) => {
     const size = usual * show;
     const waiting = idle(i);
+    if (hunt) {
+      return;
+    }
     if (i > 1 || !script) {
-      put(pack.kinds[i], { ...waiting, size });
+      walk(i, { ...waiting, size });
       return;
     }
     const plan = i ? second.map(([when, along, away]) => [when, along * beside, away]) : first;
@@ -125,7 +130,10 @@ export function landScene(
     if (!i) {
       mouth = [x + Math.cos(turn) * reach, z - Math.sin(turn) * reach, turn];
     }
-    put(pack.kinds[i], {
+    // In the strike itself every step is planned. Before and after it, they walk there by themselves.
+    const planned = script === 1 && now > HIT - (hippo ? 1 : 0.7) && now < (saved ? HIT + 5 : lasts - 6);
+    walk(i, {
+      planned,
       x,
       z,
       turn: turn + bites * Math.sin(time * 7) * 0.13,
@@ -144,6 +152,26 @@ export function landScene(
       dust(x, z, (time * 2.2 + i) % 1, 0.8);
     }
   });
+
+  function walk(i, { planned = false, ...pose }) {
+    const name = `${number}.${pack.kind}${i}`;
+    const was = walkers[i];
+    const free = follow(was, pose, pack.stride);
+    const share = smooth(glide(name + ".planned", planned ? 1 : 0, 2.4));
+    const gap = Math.atan2(Math.sin(pose.turn - free.turn), Math.cos(pose.turn - free.turn));
+    const x = lerp(free.x, pose.x, share);
+    const z = lerp(free.z, pose.z, share);
+    walkers[i] = { ...free, x, z, turn: free.turn + gap * share };
+    const steps = stepping(free.walked, pack.stride, free.going);
+    put(pack.kinds[i], {
+      ...pose,
+      x,
+      z,
+      turn: walkers[i].turn,
+      legs: lerp(steps.legs, pose.legs ?? 0, share),
+      lift: lerp(steps.lift, pose.lift ?? 0, share),
+    });
+  }
 
   function put(kind, { y, dips = 0, ...pose }) {
     if (dips > 0 && y !== undefined) {
@@ -181,6 +209,31 @@ export function landScene(
         );
       }
     }
+  }
+
+  if (hunt) {
+    const scene = { since, time, number, walkers };
+    const others = [-0.7, 0.75].map((along, i) => [
+      lane + along * (pack.narrow ?? 1),
+      -0.55 - i * 0.2,
+      people + 6 + i,
+    ]);
+    const stand = { at, facing, job: pack.job, room: hippo ? 0.5 : room };
+    onlookers([[lane, 0, people], ...others], stand, hunt, since, beat);
+    if (hippo) {
+      // On the water in front of them, seen from where the hippos lie.
+      const wide = pack.waits;
+      const water = (along, inland) => at(along * outZ * -1, wide - inland);
+      const toBank = facing + Math.PI;
+      huntOnWater(
+        { at: water, shore: wide - pack.edge, toBank, idle, beast: BEASTS.hippo, kind: "hippo" },
+        hunt,
+        scene,
+      );
+    } else {
+      huntOnLand({ at, facing, offstage, idle, pack }, hunt, scene);
+    }
+    return;
   }
 
   // ---- Whoever is caught ----

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ma’at art review</title>
+<meta name="claude:search" content="A gallery for reviewing the art and animation of Ma’at, a game about ancient Egypt. Each thing in the game, such as a golden god, a city, a boat or a job, is shown with its different forms playing side by side: whole and broken, small and grown, calm and rioting. You step through one thing at a time and mark it good or ask for a change. Teal page with sand-coloured clips.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Caudex:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#c5e2dc,#0d3335);--deep:light-dark(#0f4f50,#072325);--ink:light-dark(#0b3233,#e4f4ef);--on:#f2fbf8;--line:light-dark(#8fbfb7,#2b6462);--red:light-dark(#a02c17,#ff9c82);--card:light-dark(#e3f2ee,#154345)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:var(--on)}
+header>div,main,footer{max-width:1320px;margin:auto;padding-inline:16px}
+header>div{padding-top:14px}
+header p{margin:0;font:700 19px/1.2 Caudex,Georgia,serif}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;background:none;border-radius:6px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+nav button{flex:none;padding:0 14px;color:var(--on);border-radius:8px 8px 0 0}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink);font-weight:700}
+main{padding-block:18px 48px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+h1{font:700 clamp(28px,4.4vw,42px)/1.08 Caudex,Georgia,serif;margin:0;flex:1 1 240px;text-wrap:balance}
+.steps{display:flex;align-items:center;gap:6px}
+.solid{padding:0 16px;background:var(--card);border:1px solid var(--line)}
+#note{margin:6px 0 0;max-width:68ch;color:var(--red);font-weight:500}
+#forms{display:grid;grid-template-columns:repeat(var(--across,2),minmax(0,1fr));gap:12px;margin-top:14px;transition:opacity .15s}
+#forms.waits{opacity:.35}
+.form{padding:0;text-align:left;display:block;border-radius:8px;line-height:1.3}
+.form canvas{display:block;width:100%;border-radius:8px;background:#e6c48d}
+.form span{display:block;padding:7px 2px 4px;font-weight:700}
+.form[aria-pressed=true]{grid-column:1/-1;max-width:calc((100vh - 170px)*var(--shape));width:100%;justify-self:center}
+#verdict{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+#verdict b{margin-right:4px}
+#verdict button[aria-pressed=true]{background:var(--deep);color:var(--on)}
+#change{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px}
+textarea{flex:1 1 260px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:76px;resize:vertical}
+#saved{font-size:15px}
+h2{font:700 22px/1.2 Caudex,Georgia,serif;margin:36px 0 12px}
+#others{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#others button{padding:0;text-align:left;line-height:1.25;display:flex;flex-direction:column}
+#others i{display:block;width:100%;border-radius:8px;background-color:#e6c48d;background-repeat:no-repeat}
+#others span{padding:6px 2px}
+#others small{display:block;font-size:14px;color:var(--red);font-weight:700}
+#others button[aria-current=true] i{box-shadow:0 0 0 4px var(--red)}
+video{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#forms{transition:none}}
+</style>
+</head>
+<body>
+<header><div><p>Ma’at art review</p><nav id="groups" aria-label="Kinds of art"></nav></div></header>
+<main>
+<div class="top"><h1 id="name">Opening…</h1><div class="steps"><button class="solid" id="play" type="button">Pause</button><button class="solid" id="before" type="button">Previous</button><button class="solid" id="after" type="button">Next</button></div></div>
+<p id="note" hidden></p>
+<div id="forms"></div>
+<div id="verdict" hidden><b>What do you think?</b><button class="solid" id="good" type="button">Looks good</button><button class="solid" id="wrong" type="button">Change something</button><span id="saved" role="status"></span>
+<div id="change" hidden><textarea id="words" aria-label="What should change" placeholder="What should change?"></textarea><button class="solid" id="keep" type="button">Save</button></div></div>
+<h2 id="more"></h2>
+<div id="others"></div>
+</main>
+<video id="film" muted loop playsinline preload="auto"></video>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const film = $("film");
+const pictureOf = ({ id, filmed }) => `clips/${id}.jpg?${filmed}`;
+const reviews = new Map();
+let list = { groups: [], things: [] };
+let now = null; // the thing on show
+let still = null; // its picture, for before the film starts and for things that don't move
+let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+let store = null;
+
+const make = (tag, text, more = {}) => Object.assign(document.createElement(tag), text == null ? {} : { textContent: text }, more);
+const inGroup = (id) => list.things.filter(({ group }) => group === id);
+const saidOf = ({ id }) => ({ good: "Good", change: "To change" })[reviews.get(id)?.verdict] ?? "";
+
+// The forms are side by side in one film, two in a row. Each canvas shows its own part, so they always keep time.
+function paint() {
+  if (!now) return;
+  const moving = now.moves && film.readyState >= 2 && film.dataset.of === now.id;
+  const from = moving ? film : still;
+  if (!from) return;
+  const { wide, high } = now;
+  const size = moving ? film.videoWidth : still.naturalWidth;
+  const scale = size / (wide * Math.min(2, now.forms.length));
+  document.querySelectorAll("#forms canvas").forEach((canvas, i) =>
+    canvas.getContext("2d").drawImage(from, (i % 2) * wide * scale, Math.floor(i / 2) * high * scale, wide * scale, high * scale, 0, 0, canvas.width, canvas.height));
+}
+let last = -1;
+function eachFrame() {
+  if (film.currentTime !== last) {
+    last = film.currentTime;
+    paint();
+  }
+  requestAnimationFrame(eachFrame);
+}
+
+function setAcross() {
+  if (!now) return;
+  const count = now.forms.length;
+  const long = now.wide / now.high > 2.5;
+  const roomy = innerWidth > 900;
+  const across = long ? (roomy ? 2 : 1) : count === 1 ? 1 : roomy ? (count === 4 || count > 6 ? 4 : Math.min(3, count)) : 2;
+  $("forms").style.setProperty("--across", across);
+  $("forms").style.maxWidth = count === 1 ? "760px" : count === 2 && !long ? "1000px" : "";
+}
+
+function drawPlay() {
+  $("play").hidden = !now?.moves;
+  $("play").textContent = playing ? "Pause" : "Play";
+}
+const run = () => (playing && now?.moves ? film.play().catch(() => { playing = false; drawPlay(); }) : film.pause());
+
+let asked = 0;
+async function show(thing) {
+  const turn = ++asked;
+  $("forms").classList.add("waits");
+  const picture = new Image();
+  picture.src = pictureOf(thing);
+  await picture.decode().catch(() => {});
+  if (turn !== asked) return; // somebody has already gone on to another one
+  const otherGroup = now?.group !== thing.group;
+  now = thing;
+  still = picture.naturalWidth ? picture : null;
+  $("name").textContent = thing.name;
+  $("note").textContent = thing.note ?? "";
+  $("note").hidden = !thing.note;
+  $("forms").replaceChildren(...thing.forms.map((form) => {
+    const button = make("button", null, { type: "button", className: "form" });
+    button.setAttribute("aria-pressed", "false");
+    button.append(make("canvas", null, { width: thing.wide, height: thing.high }), make("span", form));
+    button.onclick = () => {
+      const big = button.getAttribute("aria-pressed") !== "true";
+      document.querySelectorAll(".form").forEach((one) => one.setAttribute("aria-pressed", String(big && one === button)));
+      if (big) button.scrollIntoView({ block: "nearest" });
+    };
+    return button;
+  }));
+  $("forms").style.setProperty("--shape", thing.wide / thing.high);
+  $("forms").classList.remove("waits");
+  setAcross();
+  film.pause();
+  if (thing.moves) {
+    film.dataset.of = "";
+    film.onloadeddata = () => (film.dataset.of = thing.id);
+    film.src = `clips/${thing.id}.mp4?${thing.filmed}`;
+  }
+  run();
+  paint();
+  drawPlay();
+  if (otherGroup) drawGroups();
+  drawOthers();
+  drawVerdict(true);
+  const next = neighbour(1);
+  if (next) new Image().src = pictureOf(next);
+}
+
+const neighbour = (step) => {
+  const { things } = list;
+  return things[(things.indexOf(now) + step + things.length) % things.length];
+};
+const go = (thing) => {
+  if (location.hash === "#" + thing.id) show(thing);
+  else location.hash = thing.id;
+};
+
+function drawGroups() {
+  $("groups").replaceChildren(...list.groups.filter(({ id }) => inGroup(id).length).map(({ id, name }) => {
+    const button = make("button", name, { type: "button", id: "group-" + id, onclick: () => go(inGroup(id)[0]) });
+    button.setAttribute("aria-current", String(now?.group === id));
+    return button;
+  }));
+  const at = $("group-" + now?.group);
+  if (at) $("groups").scrollLeft = at.offsetLeft - $("groups").offsetLeft - 16;
+}
+
+function drawOthers() {
+  const all = inGroup(now.group);
+  $("more").textContent = `${list.groups.find(({ id }) => id === now.group).name}: ${all.length}`;
+  $("others").replaceChildren(...all.map((thing) => {
+    const button = make("button", null, { type: "button", onclick: () => { go(thing); scrollTo({ top: 0 }); } });
+    button.setAttribute("aria-current", String(thing === now));
+    const picture = make("i");
+    const columns = Math.min(2, thing.forms.length);
+    picture.style.cssText = `aspect-ratio:${thing.wide}/${thing.high};background-size:${columns * 100}% auto;background-image:url("${pictureOf(thing)}")`;
+    const label = make("span", thing.name);
+    const said = saidOf(thing);
+    if (said) label.append(make("small", said));
+    button.append(picture, label);
+    return button;
+  }));
+}
+
+function drawVerdict(fresh) {
+  const review = reviews.get(now.id);
+  $("verdict").hidden = !store;
+  $("good").setAttribute("aria-pressed", String(review?.verdict === "good"));
+  $("wrong").setAttribute("aria-pressed", String(review?.verdict === "change"));
+  if (fresh) {
+    $("saved").textContent = "";
+    const draft = drafts.get(now.id);
+    $("change").hidden = review?.verdict !== "change" && draft == null;
+    $("words").value = draft ?? review?.words ?? "";
+  }
+}
+
+// What is being typed stays, even if the page is updated meanwhile.
+const drafts = {
+  get: (id) => { try { return sessionStorage.getItem("draft-" + id); } catch { return null; } },
+  set: (id, words) => { try { words == null ? sessionStorage.removeItem("draft-" + id) : sessionStorage.setItem("draft-" + id, words); } catch {} },
+};
+$("words").oninput = () => drafts.set(now.id, $("words").value);
+
+async function save(verdict, words = "") {
+  const thing = now;
+  $("saved").textContent = "Saving…";
+  try {
+    await store.doc("reviews/" + thing.id).set({ verdict, words, name: thing.name, filmed: thing.filmed, at: new Date().toISOString() });
+    reviews.set(thing.id, { verdict, words });
+    drafts.set(thing.id, null);
+    if (now === thing) $("saved").textContent = "Saved";
+  } catch {
+    if (now === thing) $("saved").textContent = "That didn’t save. Try again.";
+  }
+  drawVerdict(false);
+  drawOthers();
+}
+
+$("good").onclick = () => { $("change").hidden = true; save("good"); };
+$("wrong").onclick = () => { $("change").hidden = false; $("saved").textContent = ""; $("words").focus(); };
+$("keep").onclick = () => save("change", $("words").value.trim());
+$("before").onclick = () => go(neighbour(-1));
+$("after").onclick = () => go(neighbour(1));
+$("play").onclick = () => { playing = !playing; drawPlay(); run(); };
+addEventListener("keydown", ({ key, target }) => {
+  if (target.tagName === "TEXTAREA" || !now) return;
+  if (key === "ArrowRight") go(neighbour(1));
+  if (key === "ArrowLeft") go(neighbour(-1));
+});
+addEventListener("resize", setAcross);
+const fromHash = () => show(list.things.find(({ id }) => id === location.hash.slice(1)) ?? list.things[0]);
+addEventListener("hashchange", fromHash);
+
+try {
+  list = await (await fetch("things.json")).json();
+  await fromHash();
+  eachFrame();
+} catch {
+  $("name").textContent = "The pictures couldn’t be opened. Reload the page to try again.";
+}
+
+const db = await self.claude?.use?.("db").catch(() => null);
+if (db && now) {
+  db.collection("reviews").onSnapshot((answer) => {
+    reviews.clear();
+    answer.docs.forEach((one) => reviews.set(one.id, one.data()));
+    const first = !store;
+    store = db;
+    drawVerdict(first);
+    drawOthers();
+  }, () => {});
+}
+</script>
+</body>
+</html>

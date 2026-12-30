@@ -1,6 +1,7 @@
 // The golden gods that stand outside the cities, each after a real statue. tools/statues makes the models.
 import { BufferAttribute, BufferGeometry, Color } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { batteredGod, sandRound } from "./battered-gods.js";
 import { breakDown, chunkOf, hills, plain } from "./breaking.js";
 import { decodeBytes, material } from "./shapes.js";
 import { AMUN_MODEL } from "../assets/amun-model.js";
@@ -63,7 +64,7 @@ export const BROKEN_LOOKS = ["toppled", "battered", "pieces"];
 
 export function tornGod(cityId, look) {
   const model = MODELS[cityId];
-  const { part } = unpackFigure(model, 0, IN_THE_FOLDS);
+  const { part, depth } = unpackFigure(model, 0, IN_THE_FOLDS);
   const figure = mergeGeometries([part(0, model.broken), part(model.head)].map(plain));
   figure.computeBoundingBox();
   const height = figure.boundingBox.max.y;
@@ -91,9 +92,9 @@ export function tornGod(cityId, look) {
     add(chunk, null, number, 0.53, (shape) => shape.translate(x, down, z));
   };
   if (look === "battered") {
-    const { shape, cut } = standing(0.9, 1.12, { jag: 0.16, dent: 0.05 });
-    throwMud(batterFace(shape, height), seed);
-    add(shape, cut, 0, 0.47, onPlinth);
+    const { gold, stone } = batteredGod(batterFace(figure, height), height, seed);
+    const sand = sandRound(PLINTH_TOP, Math.max(0.5, depth + 0.06)).map(plain);
+    return { gold: onPlinth(gold), stone: mergeGeometries([onPlinth(stone), ...sand]) };
   } else if (look === "toppled") {
     const { shape, cut } = standing(0.06, 0.14, { jag: 0.1 });
     add(shape, cut, 0, 0.5, onPlinth);
@@ -114,23 +115,11 @@ function batterFace(shape, height) {
   for (let i = 0; i < position.count; i++) {
     const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
     const near = Math.min(1, Math.max(0, (y / height - 0.68) * 8));
-    const blow = hills(x * 26, y * 26, 3) * near;
-    position.setXYZ(i, x * (1 - blow * 0.22), y, z - Math.max(0, z) * blow * 0.75);
+    const blow = Math.max(0, hills(x * 11, y * 11, 3) - 0.25) * 1.33 * near;
+    position.setXYZ(i, x * (1 - blow * 0.12), y, z - Math.max(0, z) * blow * 0.55);
   }
   shape.computeVertexNormals();
   return shape;
-}
-
-const MUD = new Color("#4a3320");
-
-function throwMud(shape, seed) {
-  const { position, color } = shape.attributes;
-  const shade = new Color();
-  for (let i = 0; i < position.count; i++) {
-    const splash = hills(position.getX(i) * 11 + 3, position.getY(i) * 9, seed + 12);
-    shade.fromBufferAttribute(color, i).lerp(MUD, Math.min(0.9, Math.max(0, (splash - 0.6) * 7)));
-    color.setXYZ(i, shade.r, shade.g, shade.b);
-  }
 }
 
 const RAW_STONE = new Color("#d9c7a2");

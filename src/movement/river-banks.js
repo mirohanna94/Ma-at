@@ -128,6 +128,10 @@ const ALONG_THE_BANK = [
 ];
 
 export function animateBanks(time, busy) {
+  // Nobody washes linen in a river that is carrying houses away.
+  if (state.season === 0 && state.flood === "over") {
+    return;
+  }
   BANK_SPOTS.forEach((spot, index) => {
     if (!peopleShow(spot.x) || spot.chance > busy + 0.1 || bankWorkStandsOn(spot.x, spot.side)) {
       return;
