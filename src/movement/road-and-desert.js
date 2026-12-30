@@ -178,7 +178,7 @@ function patrol(spot, number, time) {
     const x = way.x - heading[0] * i * 0.42;
     const z = way.z - heading[1] * i * 0.42 + (i % 2) * 0.1;
     if (way.resting) {
-      const job = i === 0 ? "shadeEyes" : i === 1 ? "talk" : "sit";
+      const job = i === 0 ? "peer" : i === 1 ? "talk" : "sit";
       drawAtWork(x, z, way.turn + (i - 1) * 0.8, job, number + i, time * 3 + i);
     } else {
       drawWalking(x, z, way.turn, way.walked, number + i, { load: "spear" });

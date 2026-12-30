@@ -12,7 +12,8 @@ import { view } from "./camera.js";
 import { drawRing } from "./fish.js";
 import { workAt } from "./river-clock.js";
 import { landShows, waterTop } from "./river-people.js";
-import { bargeIsNear, glide, bySeason, inFlight, stroll } from "./wild-steps.js";
+import { bargeIsNear, glide, bySeason, stroll } from "./wild-steps.js";
+import { circleAround, drawBird, flies } from "./bird-flight.js";
 import { waterEdge } from "./river-edge.js";
 
 const STREAM_TOP = 0.106;
@@ -34,18 +35,7 @@ const wet = (x, z) => Math.max(groundHeight(x, z), waterTop() - 0.055);
 // It stands still for a long time, and then it strikes.
 function heron(spot, number, time) {
   const size = birdSize();
-  const up = glide("heron" + number, bargeIsNear(spot.x, 3.5) ? 1 : 0, 0.4);
   const z = bankZ(spot, -0.16);
-  if (up > 0.03) {
-    const {
-      x,
-      y,
-      z: flyZ,
-      turn,
-    } = inFlight([spot.x, z], [spot.x, z], up, time, number, { reach: 2.6, high: 1.8, speed: 0.6 });
-    putWild("heronFlying", x, waterTop() + 0.12 + y, flyZ, turn, size, beating(time * 6.5, 0.9));
-    return;
-  }
   const walk = stroll({ x: spot.x, z }, number, time, {
     reach: [0.4, 0.03],
     every: 21,
@@ -55,21 +45,28 @@ function heron(spot, number, time) {
   const strike = walk.moving ? 0 : stab(time, number, 11, 0.7);
   const toRiver = spot.side > 0 ? Math.PI / 2 : -Math.PI / 2;
   const waiting = clamp(walk.resting / 1.5, 0, 1);
-  putWild(
+  const home = {
+    x: walk.x,
+    y: waterTop() - 0.055,
+    z: walk.z,
+    turn: lerp(walk.turn, toRiver + Math.sin(number) * 0.6, waiting),
+  };
+  const circle = circleAround([spot.x, z], home.y, number, { reach: 2.6, high: 1.9, speed: 0.6 });
+  const bird = flies("heron" + number, home, bargeIsNear(spot.x, 3.5), circle, time);
+  const stands = drawBird(
     "heron",
-    walk.x,
-    waterTop() - 0.055,
-    walk.z,
-    lerp(walk.turn, toRiver + Math.sin(number) * 0.6, waiting),
+    bird,
     size,
+    time,
     {
       legs: walk.legs,
       lift: walk.lift,
       neck: -0.12 - Math.sin(time * 0.5 + number) * 0.05 - strike * 1.75,
       tilt: -strike * 0.2,
     },
+    { beat: 6.5, shoulder: 0.2 },
   );
-  if (strike) {
+  if (strike && stands) {
     const ahead = -spot.side * 0.18 * size;
     drawRing(walk.x, walk.z + ahead, ((time + number * 3.7) % 11) / 1.6, 0.16, false);
   }
@@ -89,20 +86,22 @@ export function ibises(spot, number, time, many = 5) {
       x: spot.x + (unevenness(i, number) - 0.5) * 1.3,
       z: middle[1] + spot.side * (unevenness(number, i) - 0.35) * 0.32,
     };
-    const rise = clamp(up * 1.5 - (i / many) * 0.5, 0, 1); // one after the other
     const walk = stroll(home, number + i, time, {
       reach: [0.2, 0.06],
       every: 9 + i,
       walk: 2.6,
       stride: 0.09,
     });
-    if (rise > 0.03) {
-      const { x, y, z, turn } = inFlight([walk.x, walk.z], middle, rise, time, i);
-      putWild("ibisFlying", x, wet(walk.x, walk.z) + 0.1 + y, z, turn, size, beating(time * 11 + i * 2));
-      continue;
-    }
     const peck = walk.moving ? 0.25 : stab(time, i * 1.9 + number, 2.6 + (i % 3) * 0.5, 1.3);
-    putWild("ibis", walk.x, wet(walk.x, walk.z), walk.z, walk.turn, size, {
+    const ground = wet(walk.x, walk.z);
+    const bird = flies(
+      `ibis${number}.${i}`,
+      { ...walk, y: ground },
+      up > 0.15 + (i / many) * 0.6, // one after the other
+      circleAround(middle, ground, i),
+      time,
+    );
+    drawBird("ibis", bird, size, time + i * 0.7, {
       legs: walk.legs,
       lift: walk.lift,
       neck: -peck * 1.25,

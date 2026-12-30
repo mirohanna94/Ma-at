@@ -251,9 +251,9 @@ export function huntOnLand({ at, facing, offstage, idle, pack }, hunt, { since, 
     const job = cheers
       ? dead && i === 0
         ? "headDown"
-        : "waveBoth"
+        : ["clap", "waveBoth", "laugh"][i % 3]
       : throws && since > SECOND - 0.4
-        ? "shadeEyes"
+        ? "peer"
         : throws && since > SECOND - 1.6
           ? "aim"
           : since > CHARGE - 1.2
@@ -327,13 +327,13 @@ export function onlookers(spots, { at, facing, job, room }, hunt, since, beat) {
       since < 0.5
         ? job
         : since < over
-          ? "shadeEyes"
+          ? "peer"
           : since > 21
             ? job
             : hunt.won
-              ? "waveBoth"
+              ? ["waveBoth", "clap", "laugh"][i % 3]
               : i
-                ? "wail"
+                ? "handsOnHead"
                 : "weep";
     drawAtWork(x, z, facing, now, who, beat + i * 2, { still: true });
   });

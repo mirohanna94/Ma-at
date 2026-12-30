@@ -273,13 +273,7 @@ export function huntOnWater(
     const looks = Math.atan2(aimsAt.x - bowX, aimsAt.z - bowZ);
     if (show > 0.3 && !(sinks && since > RAMMED + 0.1)) {
       const homeward = turned > 1.5;
-      const job = !thrown
-        ? "aim"
-        : target && !homeward
-          ? "holdRope"
-          : homeward && won
-            ? "waveBoth"
-            : "shadeEyes";
+      const job = !thrown ? "aim" : target && !homeward ? "holdRope" : homeward && won ? "waveBoth" : "peer";
       const small = { y: deck, still: true };
       drawAtWork(
         bowX,
@@ -344,7 +338,7 @@ export function huntOnWater(
           churn(...land, time, 0.9 * (1 - under));
           const y = top - 0.13 - under * 0.6 + Math.sin(time * 5) * 0.03;
           const pose = { turn: toBank + Math.sin(time * 3), pitch: 0.25 };
-          drawTumbling([land[0], y, land[1]], pose, "waveBoth", who, beat * 2.5);
+          drawTumbling([land[0], y, land[1]], pose, "thrash", who, beat * 2.5);
         }
         bloodInWater(...land, during(ago, 2.6, 5, 10, 14) * 0.7);
         return;

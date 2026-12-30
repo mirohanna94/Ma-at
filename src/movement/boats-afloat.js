@@ -30,6 +30,9 @@ export function moorBoats(boats) {
   noted = swimming;
 }
 
+/** Whatever has been drawn on the water so far in this frame, apart from what is tied up. */
+export const boatsNow = () => noted;
+
 export function noteHull(x, z, heading, long, wide) {
   noted.push({ x, z, ahead: [Math.sin(heading), Math.cos(heading)], long, wide });
 }

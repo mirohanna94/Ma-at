@@ -1,5 +1,6 @@
 // The boats that carry goods to the cities that work them, and papyrus to the palace, and the smoke of the furnaces. Heavy
 // goods are on the pharaoh's cedar boats, and light ones on feluccas.
+import { noteBoat } from "./boats-afloat.js";
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { OARS } from "../art/sailing-boats.js";
@@ -159,6 +160,7 @@ function drawBoat(boat, ship, way, time) {
   hull.visible = true;
   hull.position.set(x, y, z);
   hull.rotation.y = headingOf(ship, way);
+  noteBoat(boat.by === "felucca" ? "felucca" : "cedarBoat", x, z, hull.rotation.y, size);
   const sin = Math.sin(hull.rotation.y);
   const cos = Math.cos(hull.rotation.y);
   // A place on board, as far to the side and as far forward as in the model.

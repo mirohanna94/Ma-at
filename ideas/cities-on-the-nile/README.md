@@ -130,7 +130,7 @@ physics result and put that as flat geometry", and "apply same trick to other th
 ## People carry the torches (2026-12-29)
 
 Asked for after the breaking houses were shown: "surely that'll be done by actual people throwing torches and stuff, right?"
-Built, not in the live game yet.
+In the game since 2026-12-29.
 
 - **A raid.** One band comes in from the open on the side of its own country, in that country's clothes, runs through the streets
   and throws torches onto the roofs. They run back the way they came, some with loot. The wall on that side breaks when the first
@@ -138,7 +138,9 @@ Built, not in the live game yet.
 - **A revolt.** People come out of their own houses with torches, meet before the temple and shout, then go and burn houses near it.
 - A house catches fire when its torch lands. It burns for five seconds, blackening, and then falls in. Houses between those catch
   fire from the ones next to them.
-- Whoever lives there runs home and stays in. Builders leave their work, and people who work beside the city drop to the ground.
+- Whoever lives there runs home and stays in. Builders leave their work, and people beside the city run away along the river
+  (`src/movement/runaways.js`).
 - `src/map/torch-ways.js` plans the whole night at once: who throws at which house, along which streets, and when.
-  `src/movement/torch-bearers.js` draws it, and `src/art/fear.js` tells workers near by that raiders are there.
+  `src/movement/torch-bearers.js` draws it. The first torch of a raid lands at `FIRE` in `src/movement/raid-clock.js`, so the
+  words on the map and the fall of Osiris fit it. The scene lasts 25 seconds.
 - Not done: raiders who are beaten off never get as far as this, and nobody fights them in the streets yet.

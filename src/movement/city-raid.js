@@ -1,6 +1,7 @@
 // A city being taken, as it's seen from high up. People run for their lives, and smoke goes up from the side the enemy came
-// from (the burning itself is in src/art/city-harm.js). Outside Abydos the enemy put ropes round the great Osiris and pull
-// him over. None of them has ever cut stone, so they hit whatever they can reach. raid-clock.js says when.
+// from. Whoever carries the torches is in torch-bearers.js, and the burning itself in src/art/city-harm.js. Outside Abydos
+// the enemy put ropes round the great Osiris and pull him over. None of them has ever cut stone, so they hit whatever they
+// can reach. raid-clock.js says when.
 import { cityModels } from "../art/city-models.js";
 import { grownCities } from "../art/great-city.js";
 import { osirisFall, pullOsiris } from "../art/osiris-statue.js";
@@ -20,13 +21,14 @@ import { ABYDOS, howOsirisFell, isNearCity } from "../rules/upkeep.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { shakeView } from "./camera.js";
+import { costumeOf } from "./enemy-clothes.js";
 import { drawAt } from "./land-people.js";
 import { LOOKS } from "./looks.js";
 import { jobPose, walkPose } from "./poses.js";
 import { FIRE, GOD, HOME_AGAIN, OSIRIS, raid, RAID_LASTS, SEEN, WALLS } from "./raid-clock.js";
 import { standingHeight, waterTop } from "./river-people.js";
 import { runaway } from "./runaways.js";
-import { sendAway } from "./skeleton.js";
+import { dressedAs, sendAway } from "./skeleton.js";
 
 const NUMBER = 9000;
 const RUNNING = 2.9;
@@ -36,9 +38,11 @@ const JOBS = ["chop", "maul", "chop"];
 
 // As small as everybody else in the country. Whoever goes through a ditch or an arm of the river is in it to the knees.
 const drawRunner = (x, z, turn, pose, number) =>
-  drawSmall(() => {
-    drawAt(x, z, turn, pose, number, farFromStreams(x, z) > 0 ? 0 : -KNEES, LOOKS.raider);
-  });
+  dressedAs(costumeOf(cityHarm(raid.scene).raid?.side), () =>
+    drawSmall(() => {
+      drawAt(x, z, turn, pose, number, farFromStreams(x, z) > 0 ? 0 : -KNEES, LOOKS.plain);
+    }),
+  );
 
 const isDry = (x, z) =>
   Math.abs(z - riverZ(x)) > riverHalfWidth(x) + 0.1 && standingHeight(x, z) > waterTop() + 0.05;

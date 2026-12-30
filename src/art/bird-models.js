@@ -587,6 +587,9 @@ export const BIRDS = {
     ),
 
   // ---- In the air ----
+  // Only the wings, open, for a bird that is on its feet: just before it takes off and just after it lands.
+  ibisWings: () => wings({ y: 0, half: 0.21, wide: 0.095, front: WHITE, back: WHITE, tip: BLACK }),
+  heronWings: () => wings({ y: 0, half: 0.3, wide: 0.13, front: "#98a2a6", back: "#98a2a6", tip: "#343c42" }),
   ibisFlying: () =>
     flying({
       body: WHITE,

@@ -62,7 +62,7 @@ export function runaway(person) {
       return null;
     }
     const turn = Math.atan2(-away, cityModels[raid.scene].z - z);
-    return sent(x, at.y, z, person, turn, watches, jobPose(chance < 0.6 ? "shadeEyes" : "watch", age));
+    return sent(x, at.y, z, person, turn, watches, jobPose(chance < 0.6 ? "peer" : "watch", age));
   }
   const leaves = SEEN + 0.35 + chance * 0.6 + Math.max(0, 5 - away * side) * 0.05;
   const homeAt = RAID_LASTS + 1 + chance;
@@ -76,7 +76,7 @@ export function runaway(person) {
     if (back || age < looks) {
       return null;
     }
-    return sent(x, at.y, z, person, toEnemy, clamp((age - looks) / 0.25, 0, 1), jobPose("shadeEyes", age));
+    return sent(x, at.y, z, person, toEnemy, clamp((age - looks) / 0.25, 0, 1), jobPose("peer", age));
   }
   const placeAfter = (distance) => {
     const newX = x - side * distance;

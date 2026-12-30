@@ -26,6 +26,7 @@ import { animateCityBuilders } from "./city-builders.js";
 import { animateCityPeople } from "./city-people.js";
 import { animateTorchBearers } from "./torch-bearers.js";
 import { animateFarmers, animateTownsfolk } from "./land-people.js";
+import { animateWakes } from "./wakes.js";
 import { animateRiverLife } from "./river-life.js";
 import { animateSettlements } from "./settlement-people.js";
 import { landHoldsStill, landTime } from "./raid-clock.js";
@@ -60,7 +61,7 @@ export function drawFrame(seconds) {
   animateFarmers(theirSeconds, theirTime);
   animateTownsfolk(theirTime);
   animateSettlements(theirTime);
-  animateCityBuilders(theirSeconds, theirTime);
+  animateCityBuilders(seconds, time);
   animateGreatWalls(seconds);
   animateWallBuilders(theirSeconds, theirTime);
   animateArrivals(theirSeconds, theirTime);
@@ -72,6 +73,7 @@ export function drawFrame(seconds) {
   animateBarge(seconds);
   animateArmyBoats(seconds, time);
   animateLand(seconds, barge.st.x);
+  animateWakes(seconds);
   animateFading(seconds);
   animateGrowingCities(seconds, time);
   animateOvenSmoke(time);

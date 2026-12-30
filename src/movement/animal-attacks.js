@@ -53,7 +53,7 @@ const PACKS = {
     stride: 0.32,
     waits: 2.2,
     pace: 0.42,
-    job: "shadeEyes",
+    job: "peer",
     carries: "waterYoke",
   },
 };
@@ -219,7 +219,7 @@ function field(attack, scene) {
   if (attack.kind === "hippo") {
     const people = peopleAt(attack, x);
     const idle = (i) => {
-      const along = [0, 1.25, -1.2][i] + Math.sin(time * 0.13 + i * 2) * 0.2;
+      const along = [-1.2, 0, 1.25][i] + Math.sin(time * 0.13 + i * 2) * 0.2;
       const z = riverZ(x + along) + side * (riverHalfWidth(x) - 0.35 - (i % 2) * 0.25 - away);
       const yawn = Math.max(0, Math.sin(time * 0.35 + i * 2.1) * 4 - 3);
       return {

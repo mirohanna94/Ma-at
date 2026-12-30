@@ -93,7 +93,7 @@ export function riverScene({ x, side }, kind, { now, round, here, met, time, num
   const afraid = met < 0.5 && (now > 9 || !!hunt);
   if (show > 0.3) {
     if (!capsizes || now < HIT + 0.1) {
-      const jobs = afraid ? ["shadeEyes", "guard"] : ["cast", "sit"];
+      const jobs = afraid ? ["cower", "guard"] : ["cast", "sit"];
       const job = capsizes ? jobs : now > 14 && now < 30 ? ["plead", "waveBoth"] : jobs;
       const y = boatY + DECK;
       const size = { y, still: true };
@@ -153,7 +153,7 @@ export function riverScene({ x, side }, kind, { now, round, here, met, time, num
       drawTumbling(
         [takenAt[0], top - 0.16 + bob, takenAt[1]],
         { turn: toLand + Math.sin(time * 2), pitch: 0.25 },
-        "waveBoth",
+        "thrash",
         people,
         beat * 2.5,
       );
@@ -180,7 +180,7 @@ export function riverScene({ x, side }, kind, { now, round, here, met, time, num
     } else if (since < 9.5) {
       drawWalking(placeX, placeZ, toLand, out, who, { amount: 1.5 });
     } else if (since < 17) {
-      drawAtWork(placeX, placeZ, toLand + Math.PI, since < 13 ? "waveBoth" : "weep", who, beat, {
+      drawAtWork(placeX, placeZ, toLand + Math.PI, since < 13 ? "handsOnHead" : "weep", who, beat, {
         still: true,
       });
     } else {
@@ -213,7 +213,7 @@ export function riverScene({ x, side }, kind, { now, round, here, met, time, num
       drawAtWork(
         ...at(along, stand),
         toLand + Math.PI,
-        glad ? "waveBoth" : looks ? "shadeEyes" : "wash",
+        glad ? "waveBoth" : looks ? "peer" : "wash",
         who,
         beat + i * 2,
         {
@@ -227,7 +227,7 @@ export function riverScene({ x, side }, kind, { now, round, here, met, time, num
       if (flight < 1) {
         drawWalking(runX, runZ, toLand, flight * 1.3, who, { amount: 1.5 });
       } else if (!home) {
-        const job = now < runs + 7 ? "plead" : i ? "wail" : "weep";
+        const job = now < runs + 7 ? "plead" : i ? "handsOnHead" : "weep";
         drawAtWork(runX, runZ, toLand + Math.PI, job, who, beat, { still: true });
       } else if (home < 1) {
         walksOff(runX, runZ, toLand, home, who);

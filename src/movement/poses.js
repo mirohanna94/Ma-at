@@ -1275,19 +1275,65 @@ const jobs = {
     pose.twist = Math.sin(time * 0.45) * 0.5;
     pose.nod = -0.05;
   },
-  shadeEyes() {
-    pose.nod = -0.08;
-    handB.set(0.05, 0.73, 0.1);
+  // Leans forward with a hand on the knee and looks from side to side. No hand goes to the brow, because that reads as a salute.
+  peer(time) {
+    brace(0.05);
+    pose.bend = 0.3 + Math.sin(time * 0.35) * 0.05;
+    pose.nod = -0.28;
+    pose.look = Math.sin(time * 0.5) * 0.4;
+    handA.set(-0.075, 0.27, 0.15);
+    handB.set(0.13, 0.36, 0.0);
   },
+  // The elbow stays low and bent, and only the forearm goes from side to side. A straight arm would be a salute.
   wave(time) {
+    const swing = Math.sin(time * 3);
     pose.nod = -0.1;
-    handB.set(0.16 + Math.sin(time * 3) * 0.06, 0.8, 0.05);
+    pose.side = 0.05 * swing;
+    pose.elbows[1].set(1, -1, 0.1);
+    handB.set(0.15 + swing * 0.055, 0.68 - Math.abs(swing) * 0.012, 0.09);
   },
+  // The arms go up and down in turn, wide of the head and with bent elbows. Stiff arms, or a hand at the brow, would be a salute.
   waveBoth(time) {
-    const swing = Math.sin(time * 3) * 0.06;
+    const swing = (1 + Math.sin(time * 2.4)) / 2;
+    const other = (1 + Math.sin(time * 2.4 + 2)) / 2;
     pose.nod = -0.12;
-    handA.set(-0.15 + swing, 0.8, 0.04);
-    handB.set(0.15 + swing, 0.8, 0.04);
+    pose.hip.y -= 0.018 * swing;
+    pose.side = Math.sin(time * 1.2) * 0.07;
+    handA.set(lerp(-0.14, -0.2, swing), lerp(0.78, 0.6, swing), 0.06);
+    handB.set(lerp(0.14, 0.2, other), lerp(0.78, 0.6, other), 0.06);
+  },
+  // Shrinks back behind both arms, and looks over them again and again.
+  cower(time) {
+    const hides = smooth(0.5 + Math.sin(time * 0.6) * 0.8);
+    const shakes = Math.sin(time * 6) * 0.005;
+    brace(0.07);
+    pose.hip.y -= 0.035 + hides * 0.03;
+    pose.bend = 0.12 + hides * 0.2;
+    pose.twist = 0.3;
+    pose.nod = 0.05 + hides * 0.25;
+    handA.set(0.03 + shakes, lerp(0.47, 0.56, hides), 0.15);
+    handB.set(-0.02 + shakes, lerp(0.42, 0.51, hides), 0.17);
+  },
+  // Cannot believe what they see: both hands on top of the head, with the elbows out, swaying.
+  handsOnHead(time) {
+    const sway = Math.sin(time * 0.5);
+    brace(0.02);
+    pose.bend = 0.1 + sway * 0.05;
+    pose.side = sway * 0.05;
+    pose.look = Math.sin(time * 0.33) * 0.25;
+    pose.elbows[0].set(-1, 0.1, 0);
+    pose.elbows[1].set(1, 0.1, 0);
+    handA.set(-0.045, 0.7, 0.03);
+    handB.set(0.045, 0.7, 0.03);
+  },
+  // Fights to stay above the water: the arms claw at it in turn.
+  thrash(time) {
+    const turns = Math.sin(time * 1.6);
+    pose.twist = turns * 0.35;
+    pose.side = -turns * 0.15;
+    pose.nod = -0.3;
+    handA.set(-0.12, 0.58 + turns * 0.12, 0.13 + Math.cos(time * 1.6) * 0.07);
+    handB.set(0.12, 0.58 - turns * 0.12, 0.13 - Math.cos(time * 1.6) * 0.07);
   },
   // Draws an arrow back to the ear and lets go.
   draw(time) {

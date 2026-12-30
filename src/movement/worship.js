@@ -4,6 +4,7 @@
 import { cityModels } from "../art/city-models.js";
 import { grownCities } from "../art/great-city.js";
 import { putThing } from "../art/river-life-models.js";
+import { drawSmall } from "../art/small-scenes.js";
 import { siteSpot } from "../art/spots.js";
 import { faith, kindness, templePriest } from "../gods/faith.js";
 import { march, marching } from "../invasion/enemies.js";
@@ -25,7 +26,7 @@ import { blockedAround, doorsNear, visitNow, wayBetween } from "./town-ways.js";
 
 const KEEPS_ASIDE = 0.17; // how far from the middle of the path people walk
 const NUMBERS = 9000; // tells these people apart from everybody else
-const PACE = 0.42;
+const PACE = 0.21;
 const STAY = 26; // seconds
 const AT_HOME = 9;
 const MOST_FAMILIES = 7;
@@ -187,13 +188,16 @@ function prayersAt(name, front, families, number, time) {
     return;
   }
   const ways = peopleShow(front.x, 7) ? waysTo(name, front, families) : [];
-  if (front.altar) {
-    altar(front, number, time, families);
-  }
-  ways.forEach((way, i) => {
-    const round = (way.length / PACE) * 2 + STAY + AT_HOME;
-    // The first of them is already on their knees when the map opens.
-    family(way, time + ((0.4 + i * 0.618) % 1) * round, number + 3 + i * 3);
+  // As small as everybody else in the country, whose fields they walk through.
+  drawSmall(() => {
+    if (front.altar) {
+      altar(front, number, time, families);
+    }
+    ways.forEach((way, i) => {
+      const round = (way.length / PACE) * 2 + STAY + AT_HOME;
+      // The first of them is already on their knees when the map opens.
+      family(way, time + ((0.4 + i * 0.618) % 1) * round, number + 3 + i * 3);
+    });
   });
   if (ways.length) {
     const [x, z] = ways[0].points.at(-1);
@@ -256,7 +260,7 @@ export function animateWorship(time) {
     }
     prayersAt("city" + index + (front.altar ? "god" : "gate"), front, families, number, time);
     if (now.season === 0 && state.flood === "low") {
-      askTheRiver(index, number + 30, time);
+      drawSmall(() => askTheRiver(index, number + 30, time));
     }
   });
   state.built.forEach((building, i) => {

@@ -4,9 +4,9 @@ import { test } from "node:test";
 
 globalThis.matchMedia ??= () => ({ matches: false });
 
-const { buildLandModels, landKinds } = await import("../src/art/land-models.js");
+const { buildLandModels, landKinds, STATUES } = await import("../src/art/land-models.js");
 const { osirisModel } = await import("../src/art/osiris-statue.js");
-const { TOWN_STATUE_BUILDERS } = await import("../src/art/town-statues.js");
+const { STATUE_SIZE } = await import("../src/art/land-marks.js");
 const { BROKEN_LOOKS, tornGod } = await import("../src/art/gods.js");
 const { loadModels } = await import("../src/art/shapes.js");
 const { monumentModel } = await import("../src/art/monuments.js");
@@ -25,7 +25,9 @@ const isSolid = (shape, name) => {
 test("every statue in a city can wear through all its looks", () => {
   loadModels();
   buildLandModels();
-  for (const kind of [...Object.keys(TOWN_STATUE_BUILDERS), "namingStone"]) {
+  // Whatever a city puts up has a size in land-marks.js, also the stones for a battle that was won or lost.
+  const put = Object.keys(STATUE_SIZE).map((kind) => (kind === "pharaoh" ? "seatedPharaoh" : kind));
+  for (const kind of new Set([...STATUES, ...put])) {
     for (const look of ["", 1, 2, 3]) {
       isSolid(landKinds[kind + look].shape, kind + look);
     }

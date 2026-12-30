@@ -280,7 +280,13 @@ export function planCity(spec) {
     lerp(least, 1, clamp((Math.abs(x - MIDDLE_X) - halfWide) / spec.fades, 0, 1));
 
   // 1 on the land that the city may cover one day, and 0 around it.
-  const levelGround = (x, z) => clamp((LARGEST + 0.24 - coveredFrom(x, z)) / 0.16, 0, 1);
+  // It runs out gently along the river, also where a channel keeps the houses away.
+  const RUNS_OUT = [-0.72, -0.48, -0.24, 0, 0.24, 0.48, 0.72];
+  const levelGround = (x, z) =>
+    RUNS_OUT.reduce(
+      (sum, along) => sum + clamp((LARGEST + 0.24 - coveredFrom(x + along, z)) / 0.16, 0, 1),
+      0,
+    ) / RUNS_OUT.length;
 
   // Its ground, in small squares: the city's own floor.
   function floorSquares(step) {
