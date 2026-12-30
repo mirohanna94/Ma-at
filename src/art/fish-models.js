@@ -9,6 +9,7 @@ import {
   Object3D,
 } from "three";
 import { world } from "./stage.js";
+import { calm } from "../movement/calm.js";
 import { waterClock } from "./water-look.js";
 import { fitScene } from "./small-scenes.js";
 
@@ -192,6 +193,7 @@ export function buildFish() {
   const darkLook = swims(new MeshBasicMaterial({ ...under, vertexColors: true, opacity: 0.85 }));
   const ringLook = new MeshBasicMaterial({ ...under, color: "#f4f6ea", opacity: 0.45 });
   const bloodLook = new MeshBasicMaterial({ ...under, vertexColors: true });
+  looks.push(...[fishLook, darkLook, ringLook].map((look) => ({ look, opacity: look.opacity })));
   for (const kind in ROOM) {
     const [shape, look] = DARK[kind]
       ? [darkFish(DARK[kind]), darkLook]
@@ -210,7 +212,12 @@ export function buildFish() {
   }
 }
 
+// They go down out of sight while the camera flies over them.
+const looks = [];
 export function startSwimming() {
+  for (const { look, opacity } of looks) {
+    look.opacity = opacity * (1 - calm.value);
+  }
   for (const kind in pools) {
     pools[kind].count = 0;
   }

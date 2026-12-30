@@ -71,13 +71,16 @@ const inside = (value, from, to, room = 0.05) => value > from - room && value < 
 
 function outOfTheWalls({ x, y, z }) {
   const { near, far, from, to, height } = ROOMS_SIDE;
-  const { garden, hers, yours } = ROOMS;
+  const { garden, left, middle, wingBack } = ROOMS;
   const where = `${x} ${y} ${z}`;
   assert.ok(y > 0.25, "above the furniture: " + where);
   if (y < height + 0.1 && inside(x, near, far) && inside(z, from, to)) {
-    assert.ok(!inside(x, garden.wall, hers.near), "in the wall behind the garden: " + where);
-    assert.ok(x < hers.wall - 0.1, "in the back wall: " + where);
-    const sides = x < garden.wall ? [from, garden.left, to] : [from, hers.right, yours.right, to];
+    assert.ok(!inside(x, garden.wall, left.near), "in the wall behind the garden: " + where);
+    assert.ok(x < left.wall - 0.1, "in the back wall: " + where);
+    const sides =
+      x < garden.wall
+        ? [from, wingBack.right, garden.left, to]
+        : [from, wingBack.right, left.right, middle.right, to];
     assert.ok(!sides.some((side) => inside(z, side - 0.06, side + 0.06)), "in a side wall: " + where);
   }
   // The columns and beams on the right of the court.
@@ -124,7 +127,7 @@ for (const [from, home] of Object.entries(HOMES)) {
           fly(home, aspect, inside);
         }
       }
-      goInside("yours", SHORT);
+      goInside("middle", SHORT);
       const inside = fly(home, aspect, above);
       comeDown();
       const end = fly(home, aspect, inside);

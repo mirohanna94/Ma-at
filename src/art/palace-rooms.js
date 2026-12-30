@@ -1,18 +1,21 @@
 // The rooms of the palace, beside the court and open to the sky, so that you can look down into them. The first is the garden court, which
-// you look into from the court between the columns. Each has its real painting
+// you look into from the court between the columns. What stands in the others is in palace-furniture.js. Each has a real painting
 // on the back wall, the same as on the screen once you are inside (public/rooms/). Seen from the court, in the camera's eyes.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { CanvasTexture, Mesh, PlaneGeometry, SRGBColorSpace } from "three";
+import { CanvasTexture, Group, Mesh, PlaneGeometry, SRGBColorSpace } from "three";
 import { ball, CEDAR, column, cornice, GOLD, jar } from "./city-parts.js";
 import { plain } from "./court-wall.js";
+import { fadeInto } from "./fading.js";
+import { furnish, furnishCorner } from "./palace-furniture.js";
 import { BLUE, RED, ROOF, SANDSTONE } from "./palette.js";
 import { addMesh, box, builtMaterial, cylinder, models, paintedMaterial } from "./shapes.js";
-import { renderer, stage } from "./stage.js";
+import { renderer, stage, world } from "./stage.js";
 import { aged } from "./worn.js";
 import {
   COURT,
   FLOOR,
   GARDEN_MIDDLE,
+  HOUSE_FROM,
   ORCHARD,
   PAINTING,
   PALACE_SPOT,
@@ -61,7 +64,7 @@ function plastered(from, to, at, facing, high = TALL - 0.02) {
 }
 
 function walls() {
-  const { garden, kitchen, hers, yours, children } = ROOMS;
+  const { garden, kitchen, left: one, middle: two, right: three, wingBack, wingFront } = ROOMS;
   const middleWall = garden.wall + THICK / 2;
   const across = (FROM + TO) / 2;
   const long = TO - FROM;
@@ -76,10 +79,17 @@ function walls() {
     // The front of the kitchens is lower, so that you can look in over it.
     ...wall(NEAR + 0.04, (kitchen.left + COURT.back) / 2, THICK, COURT.back - kitchen.left - THICK, 0.42),
   ];
-  for (const room of [hers, yours]) {
+  // The wing, with a low front like the kitchens.
+  parts.push(
+    ...wall((NEAR + FAR) / 2, HOUSE_FROM, FAR - NEAR - THICK, THICK),
+    ...wall(NEAR + 0.04, (FROM + HOUSE_FROM) / 2, THICK, HOUSE_FROM - FROM - THICK, 0.42),
+  );
+  for (const room of [one, two]) {
     parts.push(...wall((room.near + room.wall) / 2, room.right, room.wall - room.near, THICK));
   }
-  for (const { near, wall: back, left, right } of [kitchen, garden, hers, yours, children]) {
+  for (const { near, wall: back, left, right } of [
+    ...[kitchen, garden, one, two, three, wingBack, wingFront],
+  ]) {
     parts.push(
       ...plastered(left + THICK / 2, right - THICK / 2, back, "x"),
       ...plastered(near + 0.06, back, left + THICK / 2, 1),
@@ -262,14 +272,14 @@ const oven = (x, z) => [
   cylinder(0.05, 0.05, 0.02, "#2c1a10", -x, 0.185, z, 8),
 ];
 
-function furniture() {
-  const { kitchen, hers, yours, children } = ROOMS;
-  const middle = ({ left, right }) => (left + right) / 2;
+function kitchen() {
+  const { kitchen } = ROOMS;
+  const middle = (kitchen.left + kitchen.right) / 2;
   const front = kitchen.near;
   return [
     block(
       (front + kitchen.wall) / 2,
-      middle(kitchen),
+      middle,
       kitchen.wall - front,
       0.012,
       kitchen.right - kitchen.left,
@@ -281,41 +291,21 @@ function furniture() {
       pot(front + at + 0.1, kitchen.right - 0.36, 1.3 + 0.2 * (i % 2)),
     ]),
     // A low table for kneading, with loaves on it.
-    block(front + 0.72, middle(kitchen), 0.3, 0.1, 0.7, PALE),
+    block(front + 0.72, middle, 0.3, 0.1, 0.7, PALE),
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
       ball(
         0.035,
         i % 3 ? "#c98f4e" : "#dfb26a",
         -(front + 0.65 + (i % 2) * 0.13),
         0.115,
-        middle(kitchen) - 0.27 + Math.floor(i / 2) * 0.18,
+        middle - 0.27 + Math.floor(i / 2) * 0.18,
         1.2,
         0.7,
         1,
       ),
     ),
-
-    ...mat(hers.near + 0.62, middle(hers), 0.62, 0.62, [BLUE, RED, BLUE, RED, BLUE]),
-    ...bed(hers.near + 0.62, hers.left + 0.32, 0.66, LINEN, GOLD),
-    ...chest(hers.near + 0.36, hers.right - 0.24),
-    ...chest(hers.near + 0.72, hers.right - 0.24, RED),
-    ...stool(hers.near + 0.24, middle(hers) + 0.12),
-
-    ...mat(yours.near + 0.62, middle(yours), 0.7, 0.66, [RED, BLUE, GOLD, BLUE, RED]),
-    ...bed(yours.near + 0.62, yours.right - 0.34, 0.7, "#e8d6b0", GOLD),
-    ...chest(yours.near + 0.72, yours.left + 0.24),
-    ...stool(yours.near + 0.36, yours.left + 0.3),
-
-    ...mat(children.near + 0.62, middle(children), 0.5, 0.5, [REED, RED, REED, BLUE, REED]),
-    ...bed(children.near + 0.42, children.left + 0.28, 0.44),
-    ...bed(children.near + 0.96, children.left + 0.28, 0.44),
-    ...bed(children.near + 0.42, children.right - 0.28, 0.44),
-    ...chest(children.near + 0.94, children.right - 0.24),
-    ball(0.045, RED, -(children.near + 0.5), 0.055, middle(children) + 0.1),
   ];
 }
-
-const paintings = {};
 
 // How wide the painting is on the wall. One that is too long for the room shows only its beginning.
 export const paintingSize = ({ width, height }) => {
@@ -323,32 +313,29 @@ export const paintingSize = ({ width, height }) => {
   return { whole, wide: Math.min(whole, PAINTING.widest) };
 };
 
-// Hangs a picture in a room, once it has come. A room without one has a plain wall.
-export function hangPainting(name, picture) {
-  if (paintings[name] || !picture) {
-    return;
+const canvases = {}; // by the name of the painting, because the same one can hang in another room later
+
+function canvasOf(name, picture) {
+  if (canvases[name]) {
+    return canvases[name];
   }
   const { wide, whole } = paintingSize({ width: picture.naturalWidth, height: picture.naturalHeight });
   const canvas = document.createElement("canvas");
   canvas.width = SHARPEST;
   canvas.height = Math.round((SHARPEST * PAINTING.height) / wide);
+  const share = (picture.naturalWidth * wide) / whole;
   canvas
     .getContext("2d")
-    .drawImage(
-      picture,
-      0,
-      0,
-      (picture.naturalWidth * wide) / whole,
-      picture.naturalHeight,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
+    .drawImage(picture, 0, 0, share, picture.naturalHeight, 0, 0, canvas.width, canvas.height);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const { wall: back, left, right } = ROOMS[name];
+  renderer.initTexture(texture); // now, so that the flight doesn't stutter
+  return (canvases[name] = { texture, wide, whole });
+}
+
+function paintingOn(room, { texture, wide }) {
+  const { wall: back, left, right } = ROOMS[room];
   const painting = new Mesh(
     new PlaneGeometry(wide, PAINTING.height),
     plain({ map: texture, color: "#f4ead8" }),
@@ -359,17 +346,60 @@ export function hangPainting(name, picture) {
     PALACE_SPOT.z + (left + right) / 2,
   );
   painting.rotation.y = -Math.PI / 2;
-  stage.add(painting);
-  renderer.initTexture(texture); // now, so that the flight doesn't stutter
-  paintings[name] = { wide, whole };
+  return painting;
 }
 
-export const paintingIn = (name) => paintings[name];
+const furnished = {};
+const TOOLS = { block, bed, chest, stool, mat, pot };
+
+// Puts everything into a room that belongs to what it's used for, and hangs its painting. Without a picture the wall stays plain.
+// If it was used for something else until now, the one turns `slowly` into the other while you look on.
+export function furnishRoom(room, { what, name, corner, picture }, slowly) {
+  const before = furnished[room];
+  const looks = [what, name, corner?.is, corner?.stage, !!picture].join();
+  if (before?.looks === looks) {
+    return;
+  }
+  before?.settle?.();
+  const group = new Group();
+  world.add(group);
+  const tools = { ...TOOLS, group };
+  const parts = [
+    ...furnish(what, ROOMS[room], tools, name),
+    ...(corner ? furnishCorner(corner, ROOMS[room], tools) : []),
+  ];
+  if (parts.length) {
+    const shape = aged(mergeGeometries(parts), { much: 0 });
+    addMesh(shape, builtMaterial, PALACE_SPOT.x, FLOOR, PALACE_SPOT.z, 0, group);
+  }
+  const canvas = picture ? canvasOf(name, picture) : null;
+  const hung = new Group();
+  stage.add(hung);
+  if (canvas) {
+    hung.add(paintingOn(room, canvas));
+  }
+  furnished[room] = { looks, group, hung, size: canvas };
+  if (!before) {
+    return;
+  }
+  if (slowly) {
+    const settle = [
+      [world, before.group, group],
+      [stage, before.hung, hung],
+    ].map((turn) => fadeInto(...turn, PALACE_SPOT.x, { seconds: 1.6 }));
+    furnished[room].settle = () => settle.forEach((finish) => finish());
+  } else {
+    world.remove(before.group);
+    stage.remove(before.hung);
+  }
+}
+
+export const paintingIn = (room) => furnished[room]?.size;
 
 export function buildPalaceRooms() {
   const { x, z } = PALACE_SPOT;
   addMesh(
-    aged(mergeGeometries([...walls(), ...garden(), ...orchard(), ...furniture()]), { much: 0 }),
+    aged(mergeGeometries([...walls(), ...garden(), ...orchard(), ...kitchen()]), { much: 0 }),
     builtMaterial,
     x,
     FLOOR,

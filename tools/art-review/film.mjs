@@ -27,15 +27,23 @@ const PACE = { map: { rate: 12, seconds: 4 }, model: { rate: 20, seconds: 5 } };
 // The film has to know where people have settled to work, which the game keeps to itself.
 const TELLS = {
   "guild-work.js": "globalThis.guildYards = yards;",
+  "osiris-statue.js": `globalThis.osirisFalls = (seed) => {
+    const look = paintedLook();
+    const begun = fallOf(heapOf(seed, 0).chosen, 0);
+    return { begun, model: brokenOsiris(begun.group(look), 0) };
+  };`,
   "bank-work.js":
     "globalThis.bankPlace = (city) => { const at = taken().find((one) => one.city === city); return at && [at.x, at.z]; };",
 };
 const showYards = {
   name: "show-yards",
   setup: (build) =>
-    build.onLoad({ filter: /movement[\\/](guild|bank)-work\.js$/ }, async ({ path }) => ({
-      contents: (await readFile(path, "utf8")) + "\n" + TELLS[basename(path)],
-    })),
+    build.onLoad(
+      { filter: /src[\\/].*[\\/](guild-work|bank-work|osiris-statue)\.js$/ },
+      async ({ path }) => ({
+        contents: (await readFile(path, "utf8")) + "\n" + TELLS[basename(path)],
+      }),
+    ),
 };
 const bundle = async (entry, options) =>
   (

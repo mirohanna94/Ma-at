@@ -163,8 +163,43 @@ function nearestOn({ line }, x, z) {
   }
   return best;
 }
-export const farFromStreams = (x, z, streams = STREAMS) =>
-  Math.min(...streams.map((stream) => nearestOn(stream, x, z).far - stream.half));
+
+// Asked thousands of times in every frame, for the ground under everybody's feet. So a stream is passed over when even the
+// box around it is further away than the nearest one so far. Whoever only asks whether it is further than something says how
+// far is `enough`, and gets that back for everything beyond.
+const boxes = new Map(
+  STREAMS.map(({ line }) => {
+    const [across, down] = [0, 1].map((axis) => line.map((point) => point[axis]));
+    return [
+      line,
+      {
+        fromX: Math.min(...across),
+        toX: Math.max(...across),
+        fromZ: Math.min(...down),
+        toZ: Math.max(...down),
+      },
+    ];
+  }),
+);
+export function farFromStreams(x, z, streams = STREAMS, enough = Infinity) {
+  let nearest = enough;
+  for (const { line, half } of streams) {
+    const box = boxes.get(line);
+    const boxX = Math.max(box.fromX - x, 0, x - box.toX);
+    const boxZ = Math.max(box.fromZ - z, 0, z - box.toZ);
+    if (Math.hypot(boxX, boxZ) - half >= nearest) {
+      continue;
+    }
+    for (let i = 1; i < line.length; i++) {
+      const [fromX, fromZ] = line[i - 1];
+      const dx = line[i][0] - fromX;
+      const dz = line[i][1] - fromZ;
+      const share = clamp(((x - fromX) * dx + (z - fromZ) * dz) / (dx * dx + dz * dz), 0, 1);
+      nearest = Math.min(nearest, Math.hypot(x - (fromX + dx * share), z - (fromZ + dz * share)) - half);
+    }
+  }
+  return nearest;
+}
 
 // Less than 1 inside the lake, and 1 on its shore, which isn't quite round.
 export function inFayumLake(x, z) {
@@ -172,6 +207,12 @@ export function inFayumLake(x, z) {
   const dz = (z - FAYUM_LAKE.z) / FAYUM_LAKE.deep;
   return Math.hypot(dx, dz) / (1 + 0.1 * Math.sin(Math.atan2(dz, dx) * 3 + 1));
 }
+
+/** Whether it is less than `limit` there. Quick for the rest of the country. */
+export const byFayumLake = (x, z, limit) =>
+  Math.abs(x - FAYUM_LAKE.x) < limit * 1.1 * FAYUM_LAKE.wide &&
+  Math.abs(z - FAYUM_LAKE.z) < limit * 1.1 * FAYUM_LAKE.deep &&
+  inFayumLake(x, z) < limit;
 
 const lakeRoom = (room) => 1 + room / FAYUM_LAKE.deep;
 
@@ -196,7 +237,9 @@ export function inHippoPool(x, z) {
 const poolRoom = (room) => 1 + room / HIPPO_POOL.deep;
 
 export const isDry = (x, z, room = 0.3) =>
-  farFromStreams(x, z) > room && inFayumLake(x, z) > lakeRoom(room) && inHippoPool(x, z) > poolRoom(room);
+  farFromStreams(x, z, STREAMS, room + 1) > room &&
+  !byFayumLake(x, z, lakeRoom(room)) &&
+  inHippoPool(x, z) > poolRoom(room);
 
 // Whatever would stand in one of these waters stands on its bank instead. Everything keeps its place in its list.
 export function toDryLand(spot, room = 0.35) {

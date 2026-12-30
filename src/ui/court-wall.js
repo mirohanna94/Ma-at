@@ -3,6 +3,7 @@
 import { byId, make } from "../lib/dom.js";
 import { figureFor } from "../rules/court-figures.js";
 import { state } from "../rules/state.js";
+import { boatOfReign } from "../text/court-wall.js";
 import { carveWords } from "./big-stone.js";
 import { carveText } from "./carving.js";
 import { courtPicture } from "./wall-picture.js";
@@ -11,6 +12,8 @@ import { evenRows, mostInARow } from "./wall-rows.js";
 const BLUE = [24, 66, 124]; // the royal family, as behind their portraits
 const RED = [140, 38, 20];
 const BROWN = [92, 50, 20];
+
+const BOAT_HEIGHT = 0.95; // next to somebody who stands on the wall
 
 const drawings = new Map();
 
@@ -86,6 +89,15 @@ export function standingFigure(who, menu) {
   const niche = make("span", "niche");
   niche.append(figure);
   return niche;
+}
+
+// The pharaoh's boat at the foot of the wall. It loses its paint while it can't sail.
+export function carvedBoat(button, ready) {
+  const words = make("span", "carvedname", "Set sail");
+  const boat = drawing("boat", boatOfReign(state.reign) + (ready ? "" : "-bare"), "boat");
+  button.replaceChildren(...(boat ? [boat] : []), words);
+  button.style.setProperty("--tallest", boat ? BOAT_HEIGHT : 0);
+  carveNames([{ name: words, colour: RED }]);
 }
 
 // The rows of the wall: those who govern first, then those who serve the palace, and the family last.

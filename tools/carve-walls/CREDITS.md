@@ -83,6 +83,20 @@ brought down on the man with the bow case.
 | Scribe 2      | A draughtsman with his brush and palette     | [Sculptors at Work, Tomb of Rekhmire](https://www.metmuseum.org/art/collection/search/544655)                           | Nina de Garis Davies   | 30.4.90          |
 | Scribe 3      | A scribe writing down the harvest            | [Harvest Scenes, Tomb of Menna](https://www.metmuseum.org/art/collection/search/548574)                                 | Charles K. Wilkinson   | 30.4.44          |
 
+### The boats
+
+The boats at the foot of the wall are cut and carved by `court_boats.py`. The ropes, yards and thin oars are drawn again
+over the painter's, and the river under each boat is painted again, like the end of the river under the boat of Huy. Holes
+in the plaster are closed with the colours beside them. The end of the bow of the fourth boat is lost, so it is a copy of its
+stern. Sailors who stood on the yards of the first boat, and the captives on the cabin of the second, were left off.
+
+| Reign | Whose boat it really is                       | Met picture                                                                                              | Copied by            | Accession number |
+| ----- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------- | ---------------- |
+| 1     | Huy, viceroy of Kush, with his horse aboard   | [The Viceroy's Boat, Tomb of Huy](https://www.metmuseum.org/art/collection/search/548577)                | Charles K. Wilkinson | 30.4.19          |
+| 2     | A boat of Huy's that brought people from Kush | [Boat Carrying Captives from Nubia, Tomb of Huy](https://www.metmuseum.org/art/collection/search/557784) | Charles K. Wilkinson | 30.4.20          |
+| 3     | Pairy, on his way to Abydos                   | [Journey to Abydos, Tomb of Pairy](https://www.metmuseum.org/art/collection/search/557765)               | Charles K. Wilkinson | 30.4.96          |
+| 4     | A boat of Khaemwaset's estate, being loaded   | [Khaemwaset Overseeing his Estate](https://www.metmuseum.org/art/collection/search/557672)               | Charles K. Wilkinson | 30.4.121         |
+
 ## The wall of a hungry year
 
 The village woman and the baskets of grain are in the same folder. She brings food to the harvesters in
