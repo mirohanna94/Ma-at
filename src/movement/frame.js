@@ -19,7 +19,8 @@ import { showWind } from "../art/wind.js";
 import { animateOvenSmoke } from "../art/workplaces.js";
 import { riverZ } from "../map/geography.js";
 import { animateArmyBoats, animateBarge, animateRiverBoats, barge } from "./boats.js";
-import { moveCamera, view } from "./camera.js";
+import { calmDown } from "./calm.js";
+import { downBehindTheBarge, flying, gliding, moveCamera, view } from "./camera.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
 import { animateCityBuilders } from "./city-builders.js";
@@ -36,9 +37,11 @@ export let frameCount = 0;
 
 export function drawFrame(seconds) {
   frameCount++;
+  moveCamera(seconds);
+  const realSeconds = seconds;
+  seconds *= calmDown(seconds, flying() || downBehindTheBarge(), flying() || gliding());
   waterClock.value += seconds;
   const time = waterClock.value;
-  moveCamera(seconds);
   showWind(view.d);
   animateFlood(seconds, time);
   colourGrass(seconds);
@@ -70,10 +73,10 @@ export function drawFrame(seconds) {
   animateTorchBearers(time);
   finishCrowd();
   animateRiverBoats(seconds, time);
-  animateBarge(seconds);
+  animateBarge(realSeconds);
   animateArmyBoats(seconds, time);
   animateLand(seconds, barge.st.x);
-  animateWakes(seconds);
+  animateWakes(realSeconds);
   animateFading(seconds);
   animateGrowingCities(seconds, time);
   animateOvenSmoke(time);

@@ -1,8 +1,8 @@
-// The camera's flight from the Nile to the wall of the court, or to the four stones beside it, and back. It has no cut: every frame is a view somewhere between
+// The camera's flight from the Nile to the wall of the court, or to its left side, where the scribe is, and back. It has no cut: every frame is a view somewhere between
 // the two, so it can start from anywhere, and turn round on the way.
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
-import { COURT_WALL, PALACE_SPOT, STONES_SIDE } from "../map/palace-spot.js";
+import { COURT_WALL, PALACE_SPOT, SCRIBES_SIDE } from "../map/palace-spot.js";
 import { alongTheRiver, mixViews, part } from "./river-camera.js";
 
 const ANGLE = Math.tan((14 * Math.PI) / 180) * 2; // how much the camera sees, for each step away from what it looks at
@@ -35,14 +35,12 @@ const RIVER = {
 export const flight = { at: 0, goal: 0 };
 const stand = { d: 2.5, lift: 0.6 };
 
-// Inside the gate it turns to the stones on the left: `at` is 0 facing the wall and 1 facing them.
+// Inside the gate it can turn to the scribe on the left: `at` is 0 facing the wall and 1 facing there.
 export const turn = { at: 0, goal: 0 };
 const TURNING = 1.5; // seconds
 const TURNS_FROM = 0.88; // it begins to turn when this much of the flight is done, and is through the gate
 const TURNED_BACK = 0.1; // on the way out it has to face the wall again before it leaves
-const STEPPING = 5; // how quickly it steps closer to one of the stones
-const beforeStones = { d: STONES_SIDE.farthest, lift: 0.4, across: 0 };
-const stepsTo = { ...beforeStones };
+const before = { d: SCRIBES_SIDE.farthest, lift: 0.4 };
 let seconds = QUICKEST;
 let alongRiver = false;
 let down = RIVER.down;
@@ -54,7 +52,7 @@ const smooth = (value) => value * value * (3 - 2 * value);
 const unsmooth = (value) => 0.5 - Math.sin(Math.asin(1 - 2 * value) / 3);
 
 export const inTheAir = () => flight.at !== flight.goal || (atTheWall() && turn.at !== turn.goal);
-export const facingStones = () => atTheWall() && turn.goal === 1;
+export const facingTheScribe = () => atTheWall() && turn.goal === 1;
 const inTheMiddle = () => flight.at > 0 && flight.at < 1;
 export const atTheWall = () => flight.goal === 1;
 
@@ -62,14 +60,6 @@ export const atTheWall = () => flight.goal === 1;
 export function standBefore(height, floor) {
   stand.d = height / ANGLE;
   stand.lift = COURT_WALL.y + height * (0.5 - floor);
-}
-
-// The same for the stones. `across` is how far along the row, and `height` how much of the court is seen from top to bottom.
-export function standBeforeStones(height, lift, across) {
-  Object.assign(stepsTo, { d: height / ANGLE, lift, across });
-  if (turn.at < 1) {
-    Object.assign(beforeStones, stepsTo);
-  }
 }
 
 // Chooses the way there and how long it takes. The way back is always straight, because there's nothing left to arrive at.
@@ -83,10 +73,10 @@ export function chooseWay(goal, from) {
     : Math.min(LONGEST, QUICKEST + away * 0.018 + high * 0.7);
 }
 
-// Goes to the wall (1) or back to the Nile (0). Finishes when it is there, or has been sent the other way. With `stones`, it
-// turns to them once it is in the court.
-export function flyTo(goal, from, stones = false) {
-  turn.goal = goal && stones ? 1 : 0;
+// Goes to the wall (1) or back to the Nile (0). Finishes when it is there, or has been sent the other way. With `toTheScribe`,
+// it turns left once it is in the court.
+export function flyTo(goal, from, toTheScribe = false) {
+  turn.goal = goal && toTheScribe ? 1 : 0;
   if (goal !== flight.goal) {
     flight.goal = goal;
     if (!inTheMiddle()) {
@@ -108,10 +98,6 @@ export function hurryFlight() {
 
 // Moves the flight on, and says whether the camera is anywhere but over the Nile.
 export function advanceFlight(passed) {
-  const ease = 1 - Math.exp(-passed * STEPPING);
-  for (const key in beforeStones) {
-    beforeStones[key] = lerp(beforeStones[key], stepsTo[key], ease);
-  }
   if (inTheAir()) {
     const step = (passed * speed) / seconds;
     if (flight.goal || turn.at < TURNED_BACK) {
@@ -147,21 +133,21 @@ export const riverLens = () =>
 // Sets `view` to where the camera is on its way between `home` and the court, and says how high above the ground it looks.
 export function viewFromFlight(view, home) {
   const lift = viewToWall(view, home);
-  return turn.at ? turnToStones(view, lift, smooth(turn.at)) : lift;
+  return turn.at ? turnToTheScribe(view, lift, smooth(turn.at)) : lift;
 }
 
 // Walks further in and turns left, from wherever it is on its way to the wall.
-function turnToStones(view, lift, turned) {
+function turnToTheScribe(view, lift, turned) {
   const flat = Math.cos(view.el) * view.d;
   const from = {
     x: -view.x + Math.sin(view.az) * flat,
     z: riverZ(view.x) * 0.6 + view.z + Math.cos(view.az) * flat,
   };
   const facing = Math.round(view.az / TAU) * TAU + Math.PI / 2;
-  const { d } = beforeStones;
+  const { d } = before;
   const to = {
-    x: COURT_WALL.x + STONES_SIDE.face + d,
-    z: PALACE_SPOT.z + STONES_SIDE.middle - beforeStones.across,
+    x: COURT_WALL.x + SCRIBES_SIDE.face + d,
+    z: PALACE_SPOT.z + SCRIBES_SIDE.middle,
   };
   const corner = { x: COURT_WALL.x, z: Math.min(from.z, to.z) };
   const bend = (key) =>
@@ -171,7 +157,7 @@ function turnToStones(view, lift, turned) {
   view.d = lerp(view.d, d, turned);
   view.x = Math.sin(view.az) * view.d - bend("x");
   view.z = bend("z") - Math.cos(view.az) * view.d - riverZ(view.x) * 0.6;
-  return lerp(lift, beforeStones.lift, turned);
+  return lerp(lift, before.lift, turned);
 }
 
 function viewToWall(view, home) {

@@ -35,6 +35,7 @@ function season() {
 beforeEach(() => {
   chance.begins = chance.goesOn = 1;
   newGame();
+  now().soil = undefined; // the land as it really was, and not as green as it can get
   beginTowns();
   cityCrews();
   rich();

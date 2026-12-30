@@ -4,7 +4,8 @@ import { hangPainting } from "../art/palace-rooms.js";
 import { make } from "../lib/dom.js";
 import { everyWall } from "../text/walls.js";
 import { figuresNow } from "../rules/court-figures.js";
-import { COURT_PICTURES, LATER_COURT_PICTURES } from "../text/court-wall.js";
+import { state } from "../rules/state.js";
+import { boatOfReign, COURT_PICTURES, LATER_COURT_PICTURES } from "../text/court-wall.js";
 import { PAINTED_ROOMS, roomPictures } from "../text/rooms.js";
 import { SCROLL_PICTURES } from "../text/coming-forth.js";
 import { HALL_PICTURES } from "./weighing-scene.js";
@@ -48,7 +49,7 @@ export const readyHall = () => Promise.all(HALL_PICTURES.map((name) => ready("ha
 
 // Waits until everybody on the wall of the court can be drawn.
 export function readyCourt() {
-  const now = figuresNow().flatMap((figure) => [figure, figure + "-bare"]);
+  const now = [...figuresNow(), boatOfReign(state.reign)].flatMap((figure) => [figure, figure + "-bare"]);
   return Promise.all([...new Set([...COURT_PICTURES, ...now])].map((name) => ready("court/" + name)));
 }
 

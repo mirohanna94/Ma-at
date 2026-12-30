@@ -49,9 +49,8 @@ All numbers, both places and all scenes are picks, not decisions.
 ## Where it is
 
 `src/canals/` has the rules and the words, `src/map/canal-lines.js` the lines, and `src/art/canals.js` the drawing. What a
-canal is for a city's land is `canalGreens(city)`, from 0 to 1. The rule for how green each city is (`src/rules/city-land.js`, on
-the papyrus branch) should use it, and when the two meet `canalsBring` must lose its share of the harvest, so that a canal isn't
-counted twice.
+canal is for a city's land is `canalGreens(city)`, from 0 to 1. The rule for how green each city is (`src/rules/city-land.js`) uses it, so
+`canalsBring` only adds what a canal does in a bad year and the fields where there were none.
 
 ## Not done
 

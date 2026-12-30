@@ -33,6 +33,7 @@ import { Matrix4, Vector3 } from "three";
 const BOATS = [
   "felucca",
   "feluccaTiedUp",
+  "goodsBoat",
   "cedarBoat",
   "cedarBoatTiedUp",
   "cedarBoatRowing",
@@ -46,6 +47,7 @@ const PERSON = 0.05;
 const DECKS = {
   felucca: 0.36,
   feluccaTiedUp: 0.36,
+  goodsBoat: 0.36,
   cedarBoat: CARGO_DECK,
   cedarBoatTiedUp: CARGO_DECK,
   cedarBoatRowing: CARGO_DECK,
@@ -105,7 +107,7 @@ const drawnBy = [];
 function rememberWho() {
   const place = farPeople.setMatrixAt.bind(farPeople);
   farPeople.setMatrixAt = (index, matrix) => {
-    const calls = new Error().stack.split("\n").slice(3, 9);
+    const calls = new Error().stack.split("\n").slice(3, 11);
     drawnBy[index] = calls.map((line) => line.trim().split(" ")[1]).join(" < ");
     place(index, matrix);
   };
@@ -190,7 +192,7 @@ function compare(before, now, seconds) {
   for (const person of now.people) {
     const { x, z } = person;
     const diving = person.who?.includes("raftAndDivers");
-    if (!diving && x > 68 && outOnRiver(x, z) > 0.15 && alone(person)) {
+    if (!diving && outOnRiver(x, z) > 0.15 && alone(person)) {
       whoIsWet.set(person.who, (whoIsWet.get(person.who) ?? 0) + seconds);
       found.push({ kind: "person on the water", x, z: z - riverZ(x), deep: outOnRiver(x, z), size: [] });
     }

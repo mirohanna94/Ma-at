@@ -2,9 +2,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CITY_SPOTS, riverZ } from "../src/map/geography.js";
 import { freeLand } from "../src/map/land-spots.js";
-import { BANK_SPOTS, CAMPS, PASTURES, PLOTS, YARDS } from "../src/map/river-life-spots.js";
+import {
+  BANK_SPOTS,
+  CAMPS,
+  PASTURES,
+  PLOT_DEPTH,
+  PLOT_LENGTH,
+  PLOT_START,
+  PLOTS,
+  YARDS,
+} from "../src/map/river-life-spots.js";
 import { cityMiddle } from "../src/map/city-lots.js";
-import { fieldEdge } from "../src/map/river-shape.js";
+import { fieldEdge, outOnRiver, riverHalfWidth } from "../src/map/river-shape.js";
+import { levelGround } from "../src/map/growing-cities.js";
 
 test("there is something to do on every stretch of the river, on both banks", () => {
   const everything = [PLOTS, BANK_SPOTS, YARDS, PASTURES, CAMPS].flat();
@@ -43,5 +53,20 @@ test("strips of black land don't lie on top of each other", () => {
     for (const other of PLOTS) {
       assert.ok(one === other || one.side !== other.side || Math.abs(one.x - other.x) > 1.8);
     }
+  }
+});
+
+test("a strip of black land lies on dry ground, and not across the edge of a city", () => {
+  for (const { x, side } of PLOTS) {
+    const raised = [];
+    for (const along of [-0.5, -0.25, 0, 0.25, 0.5]) {
+      for (const share of [0, 0.25, 0.5, 0.75, 1]) {
+        const at = x + along * PLOT_LENGTH;
+        const z = riverZ(at) + side * (riverHalfWidth(at) + PLOT_START + share * PLOT_DEPTH);
+        assert.ok(outOnRiver(at, z) < 0, `the strip at ${x} on side ${side} is in the river`);
+        raised.push(levelGround(at, z));
+      }
+    }
+    assert.ok(Math.max(...raised) - Math.min(...raised) < 0.3, `a step in the strip at ${x} on side ${side}`);
   }
 });
