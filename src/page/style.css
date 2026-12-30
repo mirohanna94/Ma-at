@@ -4334,7 +4334,23 @@ canvas.signs {
 }
 
 /* the other rooms: the whole painting on a wide screen, and on a phone it goes slowly from one end to the other */
-.room:is(.throne, .yours, .children, .kitchen, .garden) img {
+.room:is(
+    .throne,
+    .yours,
+    .children,
+    .kitchen,
+    .garden,
+    .second,
+    .vizier,
+    .general,
+    .priest,
+    .eyes,
+    .shrine,
+    .scrolls,
+    .guards,
+    .empty
+  )
+  img {
   min-width: 100%;
   object-position: 50% 40%;
   animation: whole-wall 45s ease-in-out infinite alternate;
@@ -4343,22 +4359,25 @@ canvas.signs {
 .room.throne img {
   animation-delay: -16s;
 }
-.room.garden img {
+.room:is(.garden, .scrolls, .guards, .vizier) img {
   animation-delay: -22s;
 }
-.room.children img {
+.room:is(.children, .second) img {
   animation-delay: -17s;
+}
+.room:is(.shrine, .eyes) img {
+  animation-delay: -26s;
 }
 @keyframes whole-wall {
   to {
     transform: translateX(calc(100vw - 100%));
   }
 }
-.room:is(.throne, .children, .kitchen)::before {
+.room:is(.throne, .children, .kitchen, .vizier, .scrolls, .shrine, .empty)::before {
   background: radial-gradient(ellipse 85% 100% at 50% 35%, #fff6e4 0, #ffe4b8 50%, #c99a68 85%, #85593a 100%);
 }
 /* daylight */
-.room.garden::before {
+.room:is(.garden, .guards)::before {
   background: linear-gradient(155deg, #fff 30%, #ffeecf 65%, #dcb98a);
   animation: none;
 }

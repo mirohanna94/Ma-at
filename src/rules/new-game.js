@@ -3,6 +3,7 @@ import { clearLine } from "../audience/waiting-list.js";
 import { citiesRemember } from "../events/city-stay.js";
 import { beginMines, settleMines } from "../mines/mines.js";
 import { SITE_BY_ID, SITES } from "../map/sites.js";
+import { layOutPalace } from "../palace/store.js";
 import { askWhatToBuild } from "./building.js";
 import { addWeapons } from "./metals.js";
 import { rollNature } from "./sliders.js";
@@ -76,6 +77,7 @@ function setUpReign(saved, childhood) {
       newRoyalChild(state.king.tr, Math.max(0, oldest - randInt(2, 5)), random() < 0.6),
     ];
     addCousins(3);
+    layOutPalace();
     state.at.delta = 5;
     state.at.middle = 4;
     state.at.thebes = 4;
