@@ -83,6 +83,7 @@ export class Scroll {
     this.group.removeFromParent();
     this.texture.dispose();
     this.labelTexture.dispose();
+    [this.sheet, this.label, ...this.rolls].forEach(({ geometry }) => geometry.dispose());
   }
   thickness(long) {
     return Math.sqrt(0.0007 + ((this.whole - long) * THICK) / Math.PI);

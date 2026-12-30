@@ -1,105 +1,61 @@
-// Ink on papyrus: signs as brush strokes, our own letters, and lines ruled by hand. From the earlier drafts.
-/* global SIGNS */
+// Ink on papyrus: signs as brush strokes, our own letters, and lines ruled by hand.
 export const BLACK = [30, 20, 14];
 export const RED = [158, 42, 22];
 export const BLUE = [22, 78, 112]; // the work of guilds
-// Each string is a stack of signs, read downwards, and the stacks stand side by side.
-export const PARTS = [
-  [
-    "War",
-    [
-      ["Train soldiers", ["𓀎", "𓏥"]],
-      ["Make weapons", ["𓐍𓂝", "𓅱", "𓌙"]],
-    ],
-  ],
-  [
-    "Building",
-    [
-      ["Build a temple", ["𓀨", "𓊹", "𓉗"]],
-      ["Bring stone", ["𓇋", "𓈖𓂋", "𓊌"]],
-      ["Work the acacia woods", ["𓈙𓈖", "𓆓𓏏", "𓆭"]],
-      ["Carve statues", ["𓏏𓏏", "𓅱", "𓀾"]],
-    ],
-  ],
-  [
-    "The land",
-    [
-      ["Mend the canals", ["𓌸", "𓂋𓈘"]],
-      ["Tend the vines", ["𓇋", "𓂋𓊪", "𓏊"]],
-      ["Make papyrus", ["𓅓", "𓆓𓏏", "𓏛"]],
-      ["Weave linen", ["𓏠𓈖", "𓐍𓏏", "𓋳"]],
-    ],
-  ],
-  [
-    "The desert",
-    [
-      ["Dig for gold", ["𓋞", "𓈒", "𓏥"]],
-      ["Dig for copper", ["𓈔𓏏", "𓏥"]],
-      ["Refine gold", ["𓋞", "𓏭", "𓀀"]],
-    ],
-  ],
-];
-export const CITIES = [
-  ["Sais", "𓈤", ["𓊃𓏏", "𓄿", "𓅱"]],
-  ["Bubastis", "𓈳", ["𓉐", "𓎯", "𓏏"]],
-  ["Memphis", "𓈠", ["𓏠𓈖", "𓄤", "𓉴"]],
-  ["Herakleopolis", "𓉌", ["𓇓", "𓏏𓈖", "𓀔"]],
-  ["Hermopolis", "𓉆", ["𓏾", "𓏌"]],
-  ["Abydos", "𓈽", ["𓍋", "𓃀", "𓈋"]],
-  ["Thebes", "𓈹", ["𓌀", "𓏏"]],
-  ["Edfu", "𓈷", ["𓌥", "𓃀"]],
-  ["Elephantine", "𓈶", ["𓍋", "𓃀", "𓃰"]],
-];
-// What only a guild knows how to do. It's written on its scroll while that guild lives, and its people lead. Unless they go `alone`,
-// others can help. `eats` is for each group, and `does` is what one, two or three of them get done. The rule and the numbers are being
-// built on the guilds' own branch (claude/project-thread-22hfxf, src/guilds/guild-tasks.js).
-export const GUILD_WORK = [
-  {
-    part: 0,
-    name: "Raid across the border",
-    signs: ["𓀎", "𓈉"],
-    guild: "soldiers",
-    alone: true,
-    eats: 12,
-    does: ["Gold, if it goes well"],
-  },
-  {
-    part: 1,
-    name: "Wall a city",
-    signs: ["𓊨", "𓊅", "𓊖"],
-    guild: "builders",
-    eats: 12,
-    does: ["Done in 3 seasons", "Done in 2 seasons", "Done in 2 seasons"],
-  },
-  {
-    part: 2,
-    name: "Build a cedar boat",
-    signs: ["𓊞", "𓆭"],
-    guild: "boatmen",
-    eats: 8,
-    does: ["Done in 2 seasons", "Done in 2 seasons", "Done this season"],
-  },
-];
-const EVERYBODYS = PARTS.flatMap(([, jobs], part) => jobs.map(([name, signs]) => ({ part, name, signs })));
-export const WORK = [...EVERYBODYS, ...GUILD_WORK];
-export const JOBS = WORK.map(({ name }) => name);
-// The same in a word, for under an empty place in a city's row.
-export const JOB_WORDS = [
-  ...["Training", "Weapons", "Temple", "Stone", "Wood", "Statues", "Canals", "Vines", "Papyrus", "Linen"],
-  ...["Gold", "Copper", "Refining", "Raid", "Wall", "Boat"],
-];
-export const GUILDS = {
-  builders: "builders",
-  soldiers: "spearmen",
-  keepers: "keepers",
-  smiths: "smiths",
-  artists: "artisans",
-  weavers: "weavers",
-  winemakers: "winemakers",
-  papyrusmakers: "papyrus makers",
-  boatmen: "boatmen",
+// The strokes of every sign, from public/scribe/strokes.json, which ideas/orders-on-papyrus/making/strokes.py made.
+let SIGNS = {};
+export const setSigns = (strokes) => (SIGNS = strokes);
+// Each string is a stack of signs, read downwards, and the stacks stand side by side. Nobody who reads Egyptian has checked them.
+export const JOB_SIGNS = {
+  barracks: ["𓀎", "𓏥"],
+  border: ["𓏏𓄿", "𓈙", "𓈇"],
+  smithy: ["𓐍𓂝", "𓅱", "𓌙"],
+  temple: ["𓀨", "𓊹", "𓉗"],
+  building: ["𓀨", "𓉐", "𓏥"],
+  quarry: ["𓇋", "𓈖𓂋", "𓊌"],
+  old: ["𓉗", "𓊌", "𓏥"],
+  wood: ["𓈙𓈖", "𓆓𓏏", "𓆭"],
+  statues: ["𓏏𓏏", "𓅱", "𓀾"],
+  works: ["𓊨", "𓊅", "𓊖"],
+  canals: ["𓌸", "𓂋𓈘"],
+  vines: ["𓇋", "𓂋𓊪", "𓏊"],
+  scrolls: ["𓅓", "𓆓𓏏", "𓏛"],
+  looms: ["𓏠𓈖", "𓐍𓏏", "𓋳"],
+  shipyard: ["𓊞", "𓆭"],
+  mine: ["𓋞", "𓈒", "𓏥"],
+  copper: ["𓈔𓏏", "𓏥"],
+  refine: ["𓋞", "𓏭", "𓀀"],
+  crafts: ["𓈔", "𓏌", "𓏊"],
 };
-// Every scroll is dated at the top, as real ones were: the year of the reign and the season, with one stroke for each year.
+// The same in a word, for under an empty place in a city's row.
+export const JOB_WORDS = {
+  barracks: "Training",
+  border: "Border",
+  smithy: "Weapons",
+  site: "Building",
+  quarry: "Stone",
+  old: "Old temple",
+  wood: "Wood",
+  statues: "Statues",
+  works: "Building",
+  canals: "Canals",
+  vines: "Vines",
+  scrolls: "Papyrus",
+  looms: "Linen",
+  shipyard: "Boat",
+  mine: "Gold",
+  copper: "Copper",
+  refine: "Refining",
+  crafts: "Copper",
+  march: "Marching",
+};
+// The cities as they lie along the river, from the sea to the south.
+export const NAMES_OF_CITIES = ["sai", "bub", "mem", "her", "hrm", "abd", "wst", "edf", "ele"];
+// Every scroll is dated at the top, as real ones were: the year of the reign and the season. A year is a stroke, and ten are a hobble.
+const tens = (year) => [
+  ...Array.from({ length: Math.floor(year / 10) }, () => "𓎆"),
+  ...Array.from({ length: year % 10 }, () => "𓏺"),
+];
 const SEASONS = [
   ["Flood", ["𓆷", "𓏏𓇳"]],
   ["Planting", ["𓉐𓂋", "𓏏𓇳"]],
@@ -107,7 +63,7 @@ const SEASONS = [
 ];
 export const dateOf = (year, season) => ({
   text: `${SEASONS[season][0]}, year ${year}`,
-  signs: ["𓆳", "𓏏𓊗", ...Array.from({ length: year }, () => "𓏺"), ...SEASONS[season][1]],
+  signs: ["𓆳", "𓏏𓊗", ...tens(year), ...SEASONS[season][1]],
 });
 export const COIL = "𓍢"; // a coil of rope is a hundred
 
@@ -126,7 +82,7 @@ export function layRow(stacks, [left, top, width, height], roll) {
   const GAP = 0.09 * height;
   const natural = 0.8 * (height / 215); // a tall sign fills the row
   const laid = stacks.map((stack) => {
-    const signs = [...stack].map((sign) => SIGNS[sign]);
+    const signs = [...stack].map((sign) => SIGNS[sign]).filter(Boolean);
     const between = GAP * 0.8 * (signs.length - 1);
     const tall = signs.reduce((sum, sign) => sum + sign.h, 0);
     const size = Math.min(natural * 1.25, (height - between) / tall);
@@ -197,7 +153,7 @@ export function words(ctx, text, x, y, size, colour, { align = "left", room = In
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = `rgb(${colour.join()})`;
   const wide = widthOf(text, size);
-  ctx.font = `${Math.min(size, (size * room) / wide)}px Hand, Coil`;
+  ctx.font = `${Math.min(size, (size * room) / wide)}px Hand, Coil, Glyph`;
   ctx.fillText(text, x, y);
   if (text.includes(COIL)) {
     ctx.fillText(text, x + 0.4, y); // the coil is a thin sign
@@ -217,7 +173,7 @@ export function wrap(text, size, room) {
 }
 const measure = document.createElement("canvas").getContext("2d");
 export function widthOf(text, size) {
-  measure.font = `${size}px Hand, Coil`;
+  measure.font = `${size}px Hand, Coil, Glyph`;
   return measure.measureText(text).width;
 }
 

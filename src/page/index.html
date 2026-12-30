@@ -110,63 +110,75 @@
         ><button id="night" type="button">Slip out of the palace tonight</button>
       </div>
       <div id="work" class="sheet" hidden>
-        <div class="painted"></div>
-        <div id="room">
-          <div id="doors"></div>
-          <div id="steles"></div>
-          <h3 id="wtitle"></h3>
-          <div id="ways">
-            <button id="further" class="stays" type="button">Step back</button
-            ><button id="closer" class="stays" type="button">Step closer</button
-            ><button class="x" type="button">Close</button>
+        <canvas
+          id="papyri"
+          aria-label="A scribe on the floor with five scrolls: the cities, war, building, the land and the desert"
+        ></canvas>
+        <p id="asay" aria-live="polite"></p>
+        <section id="visitor" aria-live="polite" hidden>
+          <b id="visitor-name"></b>
+          <p id="visitor-says"></p>
+          <div id="answers">
+            <button id="visitor-yes" type="button"></button><button id="visitor-no" type="button"></button>
           </div>
-        </div>
+          <div id="talk" hidden>
+            <button id="want" type="button">I’d like to see…</button
+            ><button id="enough" type="button">That’s all</button>
+          </div>
+          <div id="wishes" hidden></div>
+          <div id="visitor-face"></div>
+        </section>
+        <p id="sealtag" hidden></p>
+        <section id="sealkey" hidden></section>
         <div id="armies" class="overstone" hidden>
           <div class="r">
             <h3 id="artitle"></h3>
-            <button id="armiesx" class="stays" type="button">Back to the stones</button>
+            <button id="armiesx" class="stays" type="button">Back to the scrolls</button>
           </div>
           <div id="arlist"></div>
         </div>
         <div id="guilds" class="overstone" hidden>
           <div class="r">
             <h3 id="gutitle"></h3>
-            <button id="guildsx" class="stays" type="button">Back to the stones</button>
+            <button id="guildsx" class="stays" type="button">Back to the scrolls</button>
           </div>
           <div id="gulist"></div>
         </div>
         <div id="trades" class="overstone" hidden>
           <div class="r">
             <h3 id="trtitle"></h3>
-            <button id="tradesx" class="stays" type="button">Back to the stones</button>
+            <button id="tradesx" class="stays" type="button">Back to the scrolls</button>
           </div>
           <div id="choices"></div>
           <div id="boats"></div>
         </div>
-        <div id="orders">
-          <div id="heard">
-            <div id="adv" hidden></div>
-            <p id="asay"></p>
-            <p id="spare"></p>
-            <div id="field"></div>
+        <nav id="orders">
+          <div id="now">
+            <button id="all-five" type="button" hidden><span>Look at all</span> five</button
+            ><button id="wok" type="button">Seal the orders</button
+            ><button id="think" type="button" hidden>Let them stand</button
+            ><button id="change" type="button" hidden>Change your orders</button
+            ><button id="ask-vizier" type="button">Ask your vizier</button>
           </div>
-          <div id="decide">
-            <div class="wf">
-              <button id="wok" type="button">So be it</button><button id="think" type="button"></button
-              ><button id="change" type="button">Change your orders</button
-              ><button id="ask" type="button"></button
-              ><button id="tradesb" class="stays" type="button" hidden></button
-              ><button id="guildsb" class="stays" type="button" hidden></button
-              ><button id="armiesb" class="stays" type="button" hidden></button>
-            </div>
-            <div id="callup">
-              <p id="souls"></p>
-              <div class="r">
-                <button id="call-up" type="button"></button
-                ><button id="send-home" type="button" hidden>Send 100 home</button>
-              </div>
-              <p id="called"></p>
-            </div>
+          <button id="morework" type="button" aria-controls="besides" aria-expanded="false">More</button>
+          <div id="besides">
+            <button id="keyopen" type="button" aria-controls="sealkey" aria-expanded="false">The seals</button
+            ><button id="tradesb" type="button" hidden></button
+            ><button id="guildsb" type="button" hidden></button
+            ><button id="armiesb" type="button" hidden></button
+            ><button id="summon" type="button" aria-controls="callup" aria-expanded="false">
+              Summon people</button
+            ><button id="gowar" type="button">Go to war</button>
+          </div>
+          <button class="x" type="button">Close</button>
+        </nav>
+        <div id="callup" class="overstone" hidden>
+          <p id="souls"></p>
+          <p id="called"></p>
+          <div class="r">
+            <button id="call-up" type="button"></button
+            ><button id="send-home" type="button" hidden>Send 100 home</button
+            ><button id="callupx" type="button">Back to the scrolls</button>
           </div>
         </div>
       </div>

@@ -1,0 +1,336 @@
+/* The room where the season's orders are written: src/scribe/room.js draws it in #papyri, and this is what lies over it. */
+@font-face {
+  font-family: Hand;
+  src: url("./fonts/fondamento.woff2") format("woff2");
+}
+@font-face {
+  font-family: Coil;
+  src: url("./fonts/coil.woff2") format("woff2");
+  size-adjust: 135%;
+}
+#work.sheet {
+  inset: 0;
+  width: auto;
+  max-height: none;
+  transform: none;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 0;
+  z-index: 5;
+  background: #140b05;
+  color: #f3dfb8;
+  font:
+    18px/1.25 Hand,
+    Coil,
+    Georgia,
+    serif;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 9px #000;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 1;
+  transition:
+    opacity 0.7s,
+    visibility 0.7s;
+}
+#work[hidden] {
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+#work.on-the-way {
+  opacity: 0;
+}
+#work.on-the-way,
+#work.on-the-way *,
+#work[hidden] * {
+  pointer-events: none !important;
+}
+#papyri {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#work #asay {
+  position: absolute;
+  left: 50%;
+  top: calc(5px + env(safe-area-inset-top));
+  translate: -50% 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(860px, 100%);
+  min-height: 0;
+  margin: 0;
+  padding: 4px 18px 6px;
+  border-radius: 6px;
+  background: radial-gradient(closest-side, #1a0d04d9 55%, #1a0d0400);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+#work #asay:empty {
+  display: none;
+}
+#work :is(#orders, #visitor) button {
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  text-shadow: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+#work :is(#orders, #visitor) button:hover:not(:disabled) {
+  color: #fff;
+}
+#work :is(#orders, #visitor) button:disabled {
+  opacity: 0.5;
+}
+#orders {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 26px 8px env(safe-area-inset-bottom);
+  background: linear-gradient(to top, #140b05d9, #140b0500);
+  pointer-events: none;
+}
+#orders button {
+  pointer-events: auto;
+}
+#now {
+  margin-right: auto;
+}
+#work #orders :is(#wok, #change) {
+  color: #ffd98a;
+  font-size: 20px;
+}
+#work #orders #morework,
+#work :is(#orders, #visitor) [hidden] {
+  display: none;
+}
+#work.settling #orders {
+  visibility: hidden;
+}
+/* A slip of papyrus with the name of whoever you're holding. */
+#sealtag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  padding: 3px 11px 5px;
+  background: #e6c88c;
+  box-shadow: 0 2px 7px #1a0d04b0;
+  color: #1d120a;
+  font-size: 20px;
+  white-space: nowrap;
+  text-shadow: none;
+  pointer-events: none;
+}
+/* What the signs mean. It's only there when you ask for it. */
+#sealkey {
+  position: absolute;
+  z-index: 7;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: min(440px, 100%);
+  padding: 16px 20px;
+  overflow: auto;
+  background: linear-gradient(100deg, #ecd29a, #dcb978);
+  box-shadow: 0 0 30px #1a0d04;
+  color: #1d120a;
+  text-shadow: none;
+  cursor: pointer;
+  animation: comes-in 0.4s ease-out;
+}
+#sealkey div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 14px;
+}
+#sealkey p {
+  margin: 0 0 8px;
+}
+#sealkey ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#sealkey li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: clamp(40px, 7.4vh, 58px);
+}
+#sealkey img {
+  height: 88%;
+}
+/* Somebody from court leans in from the right. */
+#visitor {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: 720px;
+  min-height: 300px;
+  padding: 62px 250px 58px 100px;
+  background: linear-gradient(to top, #140b05f7 76%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 90px);
+  mask-image: linear-gradient(to right, transparent, #000 90px);
+  font-size: 19px;
+  line-height: 1.3;
+  pointer-events: none;
+  animation: comes-in 0.7s ease-out;
+}
+#visitor.leaves {
+  opacity: 0;
+  transform: translateX(60px);
+  transition: 0.6s ease-in;
+}
+#visitor-name {
+  color: #ffd98a;
+  font-weight: 400;
+  font-size: 17px;
+}
+#visitor p {
+  margin: 2px 0 8px;
+}
+#work #visitor button {
+  padding: 8px 18px 8px 0;
+  font-size: 18px;
+  text-align: left;
+  pointer-events: auto;
+}
+#visitor-face {
+  position: absolute;
+  right: 20px;
+  bottom: 64px;
+  width: 190px;
+}
+#visitor-face .stonepiece {
+  display: block;
+  border-radius: 5px;
+  box-shadow: 0 3px 16px #000a;
+}
+#visitor-face :is(svg, .face) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@keyframes comes-in {
+  from {
+    opacity: 0;
+    transform: translateX(90px);
+  }
+}
+#work :is(#sealtag, #sealkey, #visitor)[hidden] {
+  display: none;
+}
+.overstone {
+  font-family: Caudex, serif;
+  text-shadow: none;
+}
+#callup p {
+  margin: 12px 0 0;
+  font-size: 16.5px;
+}
+#callup .r {
+  position: static;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  background: none;
+}
+@media (max-width: 900px) {
+  /* What isn't a season's work is behind one button. */
+  #work #orders #morework {
+    display: block;
+  }
+  #besides {
+    position: absolute;
+    right: 8px;
+    bottom: calc(48px + env(safe-area-inset-bottom));
+    display: none;
+    flex-direction: column;
+    background: #140b05f2;
+    box-shadow: 0 0 18px 8px #140b05f2;
+  }
+  #besides.shown {
+    display: flex;
+  }
+  #besides button {
+    text-align: right;
+  }
+}
+@media (max-width: 760px) {
+  #work.sheet {
+    font-size: 15.5px;
+  }
+  #work #asay {
+    top: auto;
+    bottom: calc(44px + env(safe-area-inset-bottom));
+    width: 100%;
+    padding: 12px 10px 4px;
+    background: linear-gradient(transparent, #1a0d04d9 35%);
+  }
+  #work #orders button {
+    padding: 8px 6px;
+    font-size: 15px;
+  }
+  #work #orders :is(#wok, #change) {
+    font-size: 16.5px;
+  }
+  #orders {
+    padding: 0 2px env(safe-area-inset-bottom);
+    background: #1a0d04d9;
+    white-space: nowrap;
+  }
+  #visitor {
+    width: 100%;
+    min-height: 230px;
+    -webkit-mask-image: none;
+    mask-image: none;
+    padding: 60px 138px calc(52px + env(safe-area-inset-bottom)) 12px;
+    background: linear-gradient(to top, #140b05f7 78%, transparent);
+    font-size: 16.5px;
+  }
+  #visitor-face {
+    width: 116px;
+    right: 10px;
+    bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+  #work:has(#visitor:not([hidden], .leaves)) #asay {
+    visibility: hidden;
+  }
+  #all-five span {
+    font-size: 0;
+  }
+  #all-five span::after {
+    content: "All";
+    font-size: 15px;
+  }
+  #work #visitor button {
+    font-size: 16.5px;
+  }
+}

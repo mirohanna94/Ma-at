@@ -1,32 +1,41 @@
-// The office where the season's orders are written. You stand behind the scribe. Five scrolls lie on the floor around them: one for the cities, and
-// one for each kind of work. You work on two at once, the cities and the orders you're giving, while the other three lie rolled up
-// within reach. Before you seal the season you step back and look at all five.
-/* global CREW_CITIES */
+// The room where the season's orders are written. You stand behind the scribe. Five scrolls lie on the floor around them: one for the
+// cities, and one for each kind of work. You work on two at once, the cities and the orders you're giving, and see the tops of the other
+// three. Before you seal the season you step back and look at all five. src/ui/workers-sheet.js opens it, and season.js knows the work.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { courtFaces, newCourt, whoComesIn } from "./court.js";
-import { BLACK, dab, JOBS, PARTS, RED, wetness, widthOf, words } from "./ink.js";
-import { familyFaces, whoAsksAtHome } from "./family.js";
+import { byId, make } from "../lib/dom.js";
+import { planNow, pharaohSent } from "../rules/vizier-plan.js";
+import { state } from "../rules/state.js";
+import { smallPortrait } from "../ui/small-portrait.js";
+import { personFor, say as inTheirNames, TITLES } from "../ui/people.js";
+import { whoComesIn } from "./court.js";
+import { Scribe, POSES } from "./figure.js";
+import { files, getFile } from "./files.js";
+import { whatTheySay, whatTheyThink } from "./foremen.js";
+import { BLACK, dab, RED, setSigns, wetness, widthOf, words } from "./ink.js";
 import { Office } from "./office.js";
 import { makeBrush, NIB, overNib, Reach } from "./reach.js";
-import { POSES, Scribe } from "./scribe.js";
 import { Patch, Scroll, setPaper } from "./scroll.js";
 import {
-  canFeed,
   cannotGo,
+  CITY_ROWS,
   cityOf,
   crewsAt,
+  crewsFrom,
   groupName,
+  groups,
   guildName,
   guildOf,
   harvestOf,
-  leftWithoutExperts,
+  isLost,
+  isMarching,
+  jobOf,
   nameOf,
-  newGuilds,
-  nextEgypt,
-  nextSeason,
+  partOf,
+  PARTS,
   sealFile,
-  state,
+  send,
+  share as howMany,
   tagName,
 } from "./season.js";
 import {
@@ -49,25 +58,26 @@ import {
   homeSpot,
   jobSpot,
   LABEL,
-  PART_OF,
   setPage,
   sizeOf,
   UNIT,
 } from "./sheet.js";
-import { sound } from "./sound.js";
-import { explain, goalMovesOn, goals, greeting, invites, setGoal, VIZIER_FACE, writePlan } from "./vizier.js";
+import { sound, startSounds } from "./sound.js";
+import { ASK_AWAY, BUTTONS, HINTS, KEY, WHAT_TO_SEE } from "./text.js";
+import { explain, greeting, wishes, wishFor } from "./vizier.js";
+import { CITIES } from "../text/cities.js";
 
-const $ = (id) => document.getElementById(id);
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = byId;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let still = false;
+let showing = false; // you can see the room
+let changed = () => {}; // told whenever somebody has been sent somewhere
 let hurry = false; // you touched something while an order was being written, so the brush finishes at once
 const waiting = []; // and what you touched
 const rest = (ms) => new Promise((done) => setTimeout(done, still || hurry ? 0 : ms));
 
 // ---------- the room ----------
-const renderer = new THREE.WebGLRenderer({ canvas: $("room"), antialias: true });
-renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+let renderer = null;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#140b05");
 const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 60);
@@ -97,16 +107,28 @@ function animate(ms, step, ease = (t) => t * t * (3 - 2 * t)) {
       }
     };
     running.add(run);
+    keepLooping();
   });
 }
+// It only runs while you're here, or until whatever was going on when you left is done.
+let looping = false;
 function loop(now) {
   running.forEach((run) => run(now));
-  if (dirty) {
+  if (dirty && showing) {
     dirty = false;
     settle();
     renderer.render(scene, camera);
   }
-  requestAnimationFrame(loop);
+  looping = showing || running.size > 0;
+  if (looping) {
+    requestAnimationFrame(loop);
+  }
+}
+function keepLooping() {
+  if (!looping) {
+    looping = true;
+    requestAnimationFrame(loop);
+  }
 }
 const frame = () => new Promise(requestAnimationFrame);
 
@@ -172,7 +194,7 @@ function flyTo(goal, ms) {
 
 // ---------- what lies on the table ----------
 const scrolls = []; // the four kinds of work, and then the cities
-const seals = []; // of each group of people
+const seals = new Map(); // of each group of people
 const lumps = []; // the clay that closes each scroll
 const patches = {};
 let narrow = null;
@@ -240,12 +262,13 @@ function view() {
 // The seal of a group lies by its city while they're at home, and otherwise at their work. The scribe can have one in hand.
 let inHand = null;
 let pressed = null; // or it has just been put down: { crew, spot, deep }
+const jobNow = (crew) => (isMarching(crew) ? null : jobOf(crew)); // the ones with the army have no place on a scroll
 function sealPlace(crew) {
-  const job = state.jobs[crew];
+  const job = jobNow(crew);
   if (job === null) {
     return scrolls[CITIES_SCROLL].spot(...homeSpot(crew), 0.024);
   }
-  const scroll = scrolls[PART_OF[job]];
+  const scroll = scrolls[partOf(job)];
   const [x, y] = jobSpot(job, crewsAt(job).indexOf(crew));
   // One that is rolled up is reached from the outside.
   return y / UNIT < scroll.long - 0.08
@@ -253,18 +276,21 @@ function sealPlace(crew) {
     : scroll.spot(scroll.wide * 0.85, LABEL / 4, 0.16);
 }
 const middleOf = (crew) => {
-  const job = state.jobs[crew];
+  const job = jobNow(crew);
   return job === null ? homeSpot(crew) : jobSpot(job, crewsAt(job).indexOf(crew));
 };
 function isHidden(crew) {
-  const job = state.jobs[crew];
-  const scroll = scrolls[job === null ? CITIES_SCROLL : PART_OF[job]];
+  if (isMarching(crew)) {
+    return true;
+  }
+  const job = jobNow(crew);
+  const scroll = scrolls[job === null ? CITIES_SCROLL : partOf(job)];
   const [, y] = job === null ? homeSpot(crew) : jobSpot(job, crewsAt(job).indexOf(crew));
   return (
-    y / UNIT > scroll.long - 0.08 || isCovered(job === null ? CITIES_SCROLL : PART_OF[job], ...middleOf(crew))
+    y / UNIT > scroll.long - 0.08 || isCovered(job === null ? CITIES_SCROLL : partOf(job), ...middleOf(crew))
   );
 }
-const lyingOn = (crew) => (state.jobs[crew] === null ? CITIES_SCROLL : PART_OF[state.jobs[crew]]);
+const lyingOn = (crew) => (jobNow(crew) === null ? CITIES_SCROLL : partOf(jobNow(crew)));
 const swing = new THREE.Vector3();
 const sliding = new Set();
 function settle() {
@@ -307,16 +333,16 @@ function settle() {
 let pointed = null; // { crew, x, y }
 const onScreen = new THREE.Vector3();
 function hangTag() {
-  const tag = $("tag");
+  const tag = $("sealtag");
   const crew = inHand ?? held ?? pointed?.crew ?? null;
-  tag.hidden = crew === null || sealed || !!pressed;
+  tag.hidden = crew === null || sealed || !!pressed || !seals.has(crew);
   if (tag.hidden) {
     return;
   }
   tag.textContent = tagName(crew);
   let { x, y } = pointed || {};
   if (crew === inHand || crew === held) {
-    onScreen.copy(seals[crew].position).project(camera);
+    onScreen.copy(seals.get(crew).position).project(camera);
     x = ((onScreen.x + 1) / 2) * innerWidth;
     y = ((1 - onScreen.y) / 2) * innerHeight;
   }
@@ -366,7 +392,7 @@ function write(index, more = {}) {
 }
 const writeAll = () => scrolls.forEach((_, index) => write(index));
 function say(text) {
-  $("say").textContent = text;
+  $("asay").textContent = inTheirNames(text);
 }
 
 // ---------- the scribe ----------
@@ -517,9 +543,7 @@ async function arrange(ms = 1900) {
     heapDone();
     write(CITIES_SCROLL);
   }
-  $("back").hidden = open === null;
-  $("done").hidden = $("egypt").hidden = open !== null;
-  $("ask").hidden = open === null;
+  showButtons();
   const [before, work] = [shown, [0, 1, 2, 3]];
   shown = open;
   if (before !== null && open !== null) {
@@ -603,18 +627,29 @@ async function stepBack() {
   hint();
   await arrange();
 }
+const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name] ?? whole);
 function hint() {
-  if (open === null) {
-    say("Touch a scroll to go through it, or put your seal on all of it.");
+  if (sealed) {
+    say(HINTS.given);
+  } else if (open === null) {
+    say(HINTS.all);
   } else if (held === null) {
-    say("Touch a seal, and then the work for those people.");
+    say(HINTS.pick);
   } else {
     say(
-      state.jobs[held] === null
-        ? `Touch the work you want for the ${groupName(held)}.`
-        : `Touch other work for the ${groupName(held)}, or their empty place to send them home.`,
+      whatTheyThink(held) ||
+        fill(HINTS[jobOf(held) === null ? "place" : "move"], { people: groupName(held) }),
     );
   }
+  changed(held === null ? "start" : "picked");
+}
+// The two ways out of the season, and the button that takes you back to all five.
+function showButtons() {
+  const going = busy && !writing;
+  $("all-five").hidden = open === null || sealed;
+  $("ask-vizier").hidden = sealed || asking || !!state.childhood;
+  $("work").classList.toggle("all-five", open === null);
+  $("work").classList.toggle("moving", going);
 }
 let picking = Promise.resolve();
 async function fetchSeal(crew) {
@@ -770,32 +805,21 @@ async function press(spot, crew) {
   });
   left.goal = thumb(0.036);
 }
-function placeAmong(crew, job) {
-  const was = state.jobs[crew];
-  state.jobs[crew] = job;
-  const at = crewsAt(job).indexOf(crew);
-  state.jobs[crew] = was;
-  return at;
-}
 async function giveOrder(crew, job) {
-  const was = state.jobs[crew];
+  const was = jobOf(crew);
   if (job === was) {
-    say(`The ${groupName(crew)} are ${job === null ? "at home already" : "doing that now"}.`);
+    say(fill(HINTS[job === null ? "atHome" : "there"], { people: groupName(crew) }));
     return;
   }
   if (job !== null && cannotGo(crew, job)) {
     say(`${cannotGo(crew, job)}.`);
     return;
   }
-  if (job !== null && !canFeed(crew, job)) {
-    say("There isn’t enough grain to feed them there. Bring somebody home first.");
-    return;
-  }
   writing = busy = true;
   const [city, cities] = [cityOf(crew), scrolls[CITIES_SCROLL]];
-  const grain = harvestOf(city);
   await picking;
-  const place = job === null ? null : jobSpot(job, placeAmong(crew, job));
+  const there = job === null ? 0 : crewsAt(job).length; // whoever comes last lies last
+  const place = job === null ? null : jobSpot(job, there, there + 1);
   await press(
     () => (place ? scrolls[open].spot(...place, 0.024) : cities.spot(...homeSpot(crew), 0.024)),
     crew,
@@ -803,17 +827,14 @@ async function giveOrder(crew, job) {
   // The old order and the heap go onto patches, and the rest of the sheets are written again under them.
   const { order, result } = patches;
   drawOrder(order.lay(cities, orderBox(crew)), crew, was);
-  state.jobs[crew] = job;
-  state.yours.add(crew);
-  delete state.claims[was];
-  delete state.claims[job];
-  const helpers = leftWithoutExperts();
+  const places = new Map(groups().map((one) => [one, sealPlace(one)]));
+  const helpers = send(crew, job);
+  pharaohSent(crew, was, job);
   for (const one of helpers) {
-    const from = sealPlace(one);
-    state.jobs[one] = null;
+    const from = places.get(one);
     sliding.add(one);
     animate(500, (t) => {
-      seals[one].position.lerpVectors(from, sealPlace(one), t).y += Math.sin(t * Math.PI) * 0.3;
+      seals.get(one).position.lerpVectors(from, sealPlace(one), t).y += Math.sin(t * Math.PI) * 0.3;
     }).then(() => sliding.delete(one));
   }
   pressed = null;
@@ -822,9 +843,9 @@ async function giveOrder(crew, job) {
   write(CITIES_SCROLL, { writing: crew });
   PARTS.forEach((_, part) => write(part, { writing: job }));
   left.go(resting(-1), 760, 0.16);
-  const goal = harvestOf(city);
   const shrinking = growHeap(city);
-  tell(crew, job, goal - grain, helpers);
+  tell(crew, job, helpers);
+  changed(job ?? "home");
   await dip();
   if (job !== null) {
     result.lay(scrolls[open], redBox(job));
@@ -863,32 +884,21 @@ async function giveOrder(crew, job) {
   done();
   somebodyComes();
 }
-function tell(crew, job, change, helpers) {
-  const what =
-    job === null
-      ? `The ${groupName(crew)} are going home`
-      : `The ${groupName(crew)}: ${JOBS[job].toLowerCase()}`;
-  const sacks = (hundreds) => `${hundreds === 1 ? "a" : hundreds} hundred sacks`;
-  const grain =
-    change < 0
-      ? `The harvest loses ${sacks(-change)}.`
-      : change > 0
-        ? `The harvest gains ${sacks(change)}.`
-        : "The harvest stays the same.";
+function tell(crew, job, helpers) {
   const lost = helpers.length
-    ? ` With nobody to lead them, ${helpers.map((one) => `the ${groupName(one)}`).join(" and ")} went home too.`
+    ? " " + fill(HINTS.leaderless, { people: helpers.map((one) => `the ${groupName(one)}`).join(" and ") })
     : "";
-  say(`${what}. ${grain}${lost}`);
+  say(whatTheySay(crew, job) + lost);
 }
 
 // ---------- somebody from court ----------
 let visitor = null;
 let asking = false; // you're going through the plan with your vizier
-let cameIn = Math.random() < 0.35; // at most one of them each season, and often nobody
+let cameIn = false; // at most one of them each season, and often nobody
 let visits = 0;
 async function somebodyComes(wait = 1600) {
   await rest(wait);
-  if (cameIn || visitor || asking || busy || held !== null || open === null || sealed) {
+  if (cameIn || !showing || visitor || asking || busy || held !== null || open === null || sealed) {
     return;
   }
   visitor = whoComesIn();
@@ -896,51 +906,33 @@ async function somebodyComes(wait = 1600) {
     return;
   }
   cameIn = true;
+  planNow().came = state.turn;
   visits++;
-  showVisitor(visitor.text, "calm");
-  $("yes").textContent = visitor.job === null ? "Bring them home" : "Send them";
-  $("no").textContent = visitor.job === null ? "Leave them there" : "Not this season";
-  $("visitor").querySelector("div").hidden = false;
-}
-// In the evening it's somebody from your own family, now and then.
-async function atHome() {
-  state.wish = null;
-  await rest(1400);
-  const one = sealed && !busy && Math.random() < 0.75 && whoAsksAtHome();
-  if (one) {
-    visitor = one;
-    visits++;
-    showVisitor(one.text, "calm");
-    $("yes").textContent = "I’ll see to it";
-    $("no").textContent = "Not this time";
-    $("visitor").querySelector("div").hidden = false;
-  }
+  showVisitor(visitor.text, visitor.mood);
+  $("visitor-yes").textContent = BUTTONS[visitor.job === null ? "bringHome" : "send"];
+  $("visitor-no").textContent = BUTTONS[visitor.job === null ? "leave" : "notNow"];
+  $("answers").hidden = false;
 }
 // ---------- your vizier ----------
 function vizierSays(text) {
   visits++;
-  visitor = { face: VIZIER_FACE };
+  visitor = { who: "vizier" };
   showVisitor(text, "calm");
-  $("visitor").querySelector("div").hidden = true;
   $("talk").hidden = !asking;
 }
-function newPlan() {
-  writePlan();
-  writeAll();
-  vizierSays(greeting());
-}
 function askAway(on) {
-  if (on === asking) {
+  if (on === asking || busy) {
     return;
   }
   if (on && held !== null) {
     putDown();
   }
   asking = on;
-  $("ask").hidden = on;
+  showButtons();
   if (on) {
-    vizierSays(invites);
-    say("Touch a seal, a city or any work, and ask why.");
+    vizierSays(ASK_AWAY);
+    $("want").hidden = !wishes().length;
+    say(HINTS.ask);
   } else {
     visitorLeaves(0);
     hint();
@@ -948,24 +940,26 @@ function askAway(on) {
 }
 // What you'd like to see in your Egypt one day.
 function tellWishes() {
-  vizierSays("Tell me what you’d like to see, my lord, and I’ll plan for it.");
+  vizierSays(WHAT_TO_SEE);
   $("talk").hidden = true;
-  $("wants").hidden = false;
+  $("wishes").replaceChildren(
+    ...wishes().map(({ which, want }) => {
+      const button = make("button", "", want);
+      button.type = "button";
+      button.onclick = () => {
+        if (!busy) {
+          heapDone();
+          const answer = wishFor(which);
+          writeAll();
+          vizierSays(answer);
+          changed("start");
+        }
+      };
+      return button;
+    }),
+  );
+  $("wishes").hidden = false;
 }
-goals.forEach((want, which) => {
-  const button = document.createElement("button");
-  button.textContent = want;
-  button.onclick = () => {
-    if (!busy) {
-      heapDone();
-      const answer = setGoal(which);
-      writeAll();
-      vizierSays(answer);
-    }
-  };
-  $("wants").append(button);
-});
-$("want").onclick = tellWishes;
 // What you touched, for the vizier to explain.
 function askAbout(hit) {
   if (hit.index !== CITIES_SCROLL) {
@@ -976,12 +970,22 @@ function askAbout(hit) {
   const row = rowAt(hit.x, hit.y);
   return row ? (row.crew === null ? { city: row.city } : { crew: row.crew }) : hit.y > 100 ? {} : null;
 }
+let portraits = 0;
 function showVisitor(text, mood) {
-  $("visitor").querySelector("p").textContent = text;
-  $("visitor").querySelector("img").src = `face-${visitor.face}-${mood}.webp`;
-  $("talk").hidden = $("wants").hidden = true;
+  const { who } = visitor;
+  const { n } = personFor(who);
+  $("visitor-name").textContent = `${n}, ${TITLES[visitor.who]}`;
+  $("visitor-says").textContent = inTheirNames(text);
+  $("answers").hidden = $("talk").hidden = $("wishes").hidden = true;
   $("visitor").classList.remove("leaves");
-  $("visitor").hidden = false;
+  const visit = visits;
+  const mine = ++portraits;
+  smallPortrait(who, mood).then((face) => {
+    if (visit === visits && mine === portraits) {
+      $("visitor-face").replaceChildren(face); // together with the words, never after them
+      $("visitor").hidden = false;
+    }
+  });
 }
 async function visitorLeaves(wait) {
   const visit = visits;
@@ -1000,14 +1004,9 @@ async function answer(yes) {
   if (!visitor?.answers || busy) {
     return;
   }
-  const { answers, crew, job, who, home } = visitor;
+  const { answers, crew, job } = visitor;
   showVisitor(answers[yes ? "yes" : "no"], yes ? "pleased" : "calm");
-  $("visitor").querySelector("div").hidden = true;
-  visitorLeaves(home ? 4200 : 3200);
-  if (home) {
-    state.wish = yes ? { who, job } : null;
-    return;
-  }
+  visitorLeaves(3200);
   if (!yes) {
     return;
   }
@@ -1015,8 +1014,8 @@ async function answer(yes) {
   if (busy || held !== null) {
     return;
   }
-  const part = PART_OF[job ?? state.jobs[crew]];
-  if (part !== undefined && open !== part) {
+  const part = partOf(job ?? jobOf(crew));
+  if (part >= 0 && open !== part) {
     await workOn((last = part));
   }
   if (!busy && held === null && (job === null || !cannotGo(crew, job))) {
@@ -1027,11 +1026,6 @@ async function answer(yes) {
     }
   }
 }
-$("yes").onclick = () => answer(true);
-$("no").onclick = () => answer(false);
-$("ask").onclick = () => askAway(true);
-$("enough").onclick = () => askAway(false);
-
 // ---------- closing the season ----------
 async function rollAll(share) {
   const work = async (hand, side, mine) => {
@@ -1044,51 +1038,60 @@ async function rollAll(share) {
   // The hands start at the outside and meet in the middle.
   await Promise.all([work(left, -1, [CITIES_SCROLL, 0]), work(right, 1, narrow ? [1, 3, 2] : [3, 2, 1])]);
 }
-async function sealAll() {
+// Rolls them all up and closes each with clay.
+export async function sealScrolls() {
+  while (busy) {
+    hurry = true;
+    await frame();
+    keepLooping();
+  }
+  askedToLeave();
+  if (held !== null) {
+    putDown();
+  }
+  if (open !== null) {
+    open = null;
+    await arrange(900);
+  }
   busy = true;
   heapDone();
   writeAll();
-  $("done").hidden = $("egypt").hidden = true;
+  sealed = true;
+  showButtons();
   say("");
   await rollAll(0);
   letGo();
+  putClay();
+  for (const index of lumps.keys()) {
+    rest(index * 80).then(() => sound.thud());
+  }
+  await animate(300, (t) => lumps.forEach((lump) => lump.scale.setScalar(1.5 - 0.5 * t)));
+  busy = false;
+  say(HINTS.sealed);
+}
+function putClay() {
   for (const [index, lump] of lumps.entries()) {
     const { group } = scrolls[index];
     lump.position.set(group.position.x, 0.16, group.position.z + 0.04);
     lump.visible = true;
-    rest(index * 80).then(() => sound.thud());
   }
-  await animate(300, (t) => lumps.forEach((lump) => lump.scale.setScalar(1.5 - 0.5 * t)));
-  sealed = true;
-  busy = false;
-  say("The orders are on their way. Touch the floor for the next season.");
-  atHome();
 }
-async function nextOne() {
-  const jump = state.time === 0;
+// The pharaoh wants to change them after all.
+export async function openScrolls(words) {
+  if (!sealed || busy) {
+    return;
+  }
   busy = true;
   sealed = false;
-  cameIn = Math.random() < 0.35;
-  nextSeason();
-  goalMovesOn();
-  writePlan();
   lumps.forEach((lump) => (lump.visible = false));
-  paintSeals();
   writeAll();
+  showButtons();
+  say(words);
   await rollAll(1);
   letGo();
-  $("done").hidden = $("egypt").hidden = false;
   dirty = true;
-  busy = false;
-  const learned = newGuilds()
-    .filter((crew) => guildOf(crew) === "boatmen") // the one whose own work is new
-    .map((crew) => `${guildName(crew)} in ${nameOf(crew)}`);
-  say(
-    jump
-      ? `Two years on, there are ${learned[0]}, and no builders in Memphis.`
-      : "A new season, and your vizier has written it out again.",
-  );
-  vizierSays(greeting());
+  done();
+  showButtons();
 }
 
 // ---------- touching ----------
@@ -1123,14 +1126,13 @@ function tap(event) {
     visitorLeaves(0);
   }
   if (busy) {
-    if (scribe && (writing || !sealed)) {
+    if (!sealed) {
       waiting.push(() => tap(event));
       hurry = true;
     }
     return;
   }
   if (sealed) {
-    nextOne();
     return;
   }
   const hit = touched(event);
@@ -1153,8 +1155,10 @@ function tap(event) {
     }
   } else if (hit.index === CITIES_SCROLL) {
     const row = rowAt(hit.x, hit.y);
-    const home = held !== null && state.jobs[held] !== null && row?.city === cityOf(held);
-    if (row?.crew != null && row.crew !== held) {
+    const home = held !== null && jobOf(held) !== null && row?.city === cityOf(held);
+    if (row?.crew != null && isMarching(row.crew)) {
+      say(fill(HINTS.marching, { people: groupName(row.crew) }));
+    } else if (row?.crew != null && row.crew !== held) {
       pickUp(row.crew);
     } else if (home) {
       giveOrder(held, null);
@@ -1175,126 +1179,154 @@ function tap(event) {
     }
     const crew = sealAt(hit);
     if (crew === undefined) {
-      say("First touch the seal of the people you want to send.");
+      say(HINTS.pickFirst);
     } else {
       pickUp(crew);
     }
   }
 }
 let start = null;
-$("room").addEventListener("pointerdown", (event) => (start = event));
-$("room").addEventListener("pointerup", (event) => {
-  if (start && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) < 14) {
-    tap(event);
-  }
-  start = null;
-});
-$("room").addEventListener("pointermove", (event) => {
-  if (event.pointerType === "mouse") {
-    const hit = !busy && !sealed && touched(event);
-    $("room").style.cursor = hit ? "pointer" : "";
-    const crew = !hit ? null : hit.index === CITIES_SCROLL ? rowAt(hit.x, hit.y)?.crew : sealAt(hit);
-    if (crew != null || pointed) {
-      pointed = crew == null ? null : { crew, x: event.clientX, y: event.clientY };
-      dirty = true;
+function listen() {
+  $("papyri").addEventListener("pointerdown", (event) => (start = event));
+  $("papyri").addEventListener("pointerup", (event) => {
+    if (start && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) < 14) {
+      tap(event);
     }
-  }
-});
-let wheel = 0;
-$("room").addEventListener(
-  "wheel",
-  (event) => {
-    event.preventDefault();
-    const now = performance.now();
-    if (busy || sealed || now - wheel < 500 || Math.abs(event.deltaY) < 6) {
+    start = null;
+  });
+  $("papyri").addEventListener("pointermove", (event) => {
+    if (event.pointerType === "mouse") {
+      const hit = !busy && !sealed && touched(event);
+      $("papyri").style.cursor = hit ? "pointer" : "";
+      const crew = !hit ? null : hit.index === CITIES_SCROLL ? rowAt(hit.x, hit.y)?.crew : sealAt(hit);
+      if (crew != null || pointed) {
+        pointed = crew == null ? null : { crew, x: event.clientX, y: event.clientY };
+        dirty = true;
+      }
+    }
+  });
+  let wheel = 0;
+  $("papyri").addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      const now = performance.now();
+      if (busy || sealed || now - wheel < 500 || Math.abs(event.deltaY) < 6) {
+        return;
+      }
+      wheel = now;
+      if (event.deltaY > 0 && open !== null) {
+        stepBack();
+      } else if (event.deltaY < 0 && open === null) {
+        const hit = touched(event);
+        last = hit && hit.index !== CITIES_SCROLL ? hit.index : last;
+        workOn(last);
+      }
+    },
+    { passive: false },
+  );
+  addEventListener("keydown", (event) => {
+    if (!showing || !$("trades").hidden || !$("guilds").hidden || !$("armies").hidden) {
       return;
     }
-    wheel = now;
-    if (event.deltaY > 0 && open !== null) {
-      stepBack();
-    } else if (event.deltaY < 0 && open === null) {
-      const hit = touched(event);
-      last = hit && hit.index !== CITIES_SCROLL ? hit.index : last;
+    if (busy || open === null) {
+      return;
+    }
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      last = (open + (event.key === "ArrowRight" ? 1 : 3)) % 4;
       workOn(last);
     }
-  },
-  { passive: false },
-);
-addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !$("key").hidden) {
+  });
+  $("all-five").onclick = () => {
+    if (busy) {
+      waiting.push(stepBack);
+      hurry = true;
+    } else {
+      stepBack();
+    }
+  };
+  $("visitor-yes").onclick = () => answer(true);
+  $("visitor-no").onclick = () => answer(false);
+  $("ask-vizier").onclick = () => askAway(true);
+  $("enough").onclick = () => askAway(false);
+  $("want").onclick = tellWishes;
+  $("keyopen").onclick = () => openKey($("sealkey").hidden);
+  $("sealkey").onclick = () => openKey(false);
+  addEventListener("resize", () => showing && fit());
+}
+// Escape goes back one step. Says whether there was one.
+export function oneStepBack() {
+  if (!$("sealkey").hidden) {
     openKey(false);
-    return;
-  }
-  if (busy || open === null) {
-    return;
-  }
-  if (event.key === "Escape") {
-    held === null ? stepBack() : putDown();
-  } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-    last = (open + (event.key === "ArrowRight" ? 1 : 3)) % 4;
-    workOn(last);
-  }
-});
-$("back").onclick = () => {
-  if (busy) {
-    waiting.push(stepBack);
-    hurry = true;
-  } else {
+  } else if (asking) {
+    askAway(false);
+  } else if (held !== null) {
+    putDown();
+  } else if (open !== null && !busy) {
     stepBack();
+  } else {
+    return false;
   }
-};
+  return true;
+}
 // The key: a seal of each trade that there is now, and one of each city.
 function openKey(show) {
-  $("key").hidden = !show;
+  $("sealkey").hidden = !show;
   $("keyopen").setAttribute("aria-expanded", show);
   if (!show) {
     return;
   }
-  const line = (crew, name, file = sealFile(crew)) => `<li><img src="${file}" alt="">${name}</li>`;
-  const all = CREW_CITIES.map((_, crew) => crew);
-  const first = (nameFor) =>
-    all.filter((crew, i) => all.findIndex((one) => nameFor(one) === nameFor(crew)) === i);
+  const line = (file, name) => {
+    const row = make("li");
+    const picture = make("img");
+    Object.assign(picture, { src: files + file, alt: "" });
+    row.append(picture, name);
+    return row;
+  };
   const big = (text) => text[0].toUpperCase() + text.slice(1);
-  const trades = first(guildName).sort((a, b) => !!guildOf(a) - !!guildOf(b));
-  const cities = first(cityOf).sort((a, b) => cityOf(a) - cityOf(b));
-  $("key").innerHTML =
-    `<p>Each seal is 200 people. Its colour and its lower sign are their trade, and the small sign above is their city.</p><div><ul>${trades
-      .map((crew) => line(crew, big(guildName(crew))))
-      .join("")}</ul><ul>${cities
-      .map((crew) => line(crew, nameOf(crew), `seal-${nameOf(crew).toLowerCase()}-farmers.webp`))
-      .join("")}</ul></div>`;
+  const trades = new Map(
+    groups()
+      .sort((one, other) => !!guildOf(one) - !!guildOf(other))
+      .map((crew) => [guildName(crew), sealFile(crew)]),
+  );
+  const [left, right, both] = [make("ul"), make("ul"), make("div")];
+  left.append(...[...trades].map(([name, file]) => line(file, big(name))));
+  right.append(
+    ...CITY_ROWS.filter((city) => !isLost(city)).map((city) =>
+      line(`seal-${CITIES[city].n.toLowerCase()}-farmers.webp`, CITIES[city].n),
+    ),
+  );
+  both.append(left, right);
+  $("sealkey").replaceChildren(make("p", "", KEY), both);
 }
-$("keyopen").onclick = () => openKey(true);
-$("key").onclick = () => openKey(false);
-$("done").onclick = () => {
-  if (!busy) {
-    if (visitor) {
-      visitorLeaves(0);
-    }
-    sealAll();
-  }
-};
-$("egypt").onclick = () => {
-  if (!busy) {
-    heapDone();
-    nextEgypt();
-    Object.assign(state, { year: 3, season: 1 });
-    state.yours.clear();
-    state.wish = state.goal = null;
-    newCourt();
-    cameIn = Math.random() < 0.35;
-    newPlan();
-    say("Another game, another Egypt. Look at the grain.");
-  }
-};
 
-// ---------- start ----------
+// ---------- the seals ----------
 const faces = {}; // a seal shows its city, and its guild once there is one
-function paintSeals() {
-  seals.forEach((seal, crew) => {
+const disc = new THREE.CylinderGeometry(0.076, 0.08, 0.036, 40);
+function makeSeals() {
+  const now = groups();
+  for (const [crew, seal] of seals) {
+    if (!now.includes(crew)) {
+      seal.removeFromParent();
+      seals.delete(crew);
+    }
+  }
+  for (const crew of now) {
+    if (!seals.has(crew)) {
+      const side = new THREE.MeshStandardMaterial({ color: "#5f7f86", roughness: 0.45 });
+      const top = new THREE.MeshStandardMaterial({ roughness: 0.4 });
+      const seal = new THREE.Mesh(disc, [side, top, side]);
+      seal.castShadow = true;
+      seals.set(crew, seal);
+      scene.add(seal);
+    }
     const file = sealFile(crew);
-    seal.material[1].map = faces[file] ||= asTexture(file);
-  });
+    const { material, scale } = seals.get(crew);
+    material[1].map = faces[file] ||= asTexture(file);
+    material[1].needsUpdate = true;
+    // The fewer they are, the smaller their seal.
+    scale.setScalar(page.seals[3] * (0.8 + 0.2 * Math.min(1, howMany(crew))));
+  }
 }
 function layScrolls() {
   scrolls.splice(0).forEach((scroll) => scroll.drop());
@@ -1312,7 +1344,7 @@ function layScrolls() {
     patches[name] = new Patch(sharp);
     scene.add(patches[name].mesh);
   }
-  seals.forEach((seal) => seal.scale.setScalar(page.seals[3]));
+  makeSeals();
   // [left, top, wide, deep] of the floor that the scrolls cover.
   const covered = narrow ? [-90, -90, 900, 1530] : [-190, -60, 2670, 960];
   office.lay(
@@ -1340,8 +1372,11 @@ function fit() {
   dirty = true;
 }
 const loadPicture = async (file) => {
+  if (pictures[file]) {
+    return;
+  }
   const picture = new Image();
-  picture.src = file;
+  picture.src = files + file;
   await picture.decode();
   pictures[file] = picture;
 };
@@ -1356,33 +1391,31 @@ const asTexture = (file, repeat) => {
   texture.needsUpdate = true;
   return texture;
 };
-(async () => {
-  const files = [0, 1].flatMap((time) => {
-    state.time = time;
-    return CREW_CITIES.flatMap((_, crew) => sealFile(crew));
+// ---------- coming in and going out ----------
+let ready = null;
+// Fetches everything, so that nothing has to appear late. It begins as soon as the game is up.
+export function prepareRoom() {
+  ready ??= setUp().catch((error) => {
+    ready = null; // no connection just then: it's tried again when you come in
+    throw error;
   });
-  state.time = 0;
+  return ready;
+}
+async function setUp() {
   await Promise.all([
-    ...[
-      ...new Set([
-        ...files,
-        ...courtFaces,
-        ...familyFaces,
-        "papyrus.webp",
-        "floor.webp",
-        "palette.webp",
-        "closing.webp",
-      ]),
-    ].map(loadPicture),
+    ...["papyrus.webp", "floor.webp", "palette.webp", "closing.webp"].map(loadPicture),
+    getFile("strokes.json").then(async (answer) => setSigns(await answer.json())),
     document.fonts.load("20px Hand"),
     document.fonts.load("20px Coil", "𓍢"),
     Scribe.make().then((one) => (scribe = one)),
   ]);
+  renderer = new THREE.WebGLRenderer({ canvas: $("papyri"), antialias: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene.add(scribe.group, brush);
   left = new Reach(scribe.hands.left, animate);
   right = new Reach(scribe.hands.right, animate);
-  left.goal = resting(-1);
-  right.goal = resting(1);
   office = new Office({
     stone: asTexture("floor.webp", [1, 1]),
     shine: new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture,
@@ -1405,24 +1438,79 @@ const asTexture = (file, repeat) => {
     lumps.push(holder);
     scene.add(holder);
   }
-  const disc = new THREE.CylinderGeometry(0.076, 0.08, 0.036, 40);
-  CREW_CITIES.forEach((_, crew) => {
-    const side = new THREE.MeshStandardMaterial({ color: "#5f7f86", roughness: 0.45 });
-    const top = new THREE.MeshStandardMaterial({ roughness: 0.4 });
-    const seal = new THREE.Mesh(disc, [side, top, side]);
-    seal.rotation.y = Math.PI / 2;
-    seal.castShadow = true;
-    seals.push(seal);
-    scene.add(seal);
-  });
-  paintSeals();
+  listen();
+}
+const sealsNeeded = () => Promise.all(groups().map((crew) => loadPicture(sealFile(crew))));
+// Lays everything out as it is now. `given` is whether the orders are sealed already, and `whenChanged` is told where somebody has gone.
+export async function enterRoom(given, whenChanged) {
+  await prepareRoom();
+  await sealsNeeded();
+  // Whatever was still going on when you left has to be over first.
+  while (busy && narrow !== null) {
+    hurry = true;
+    keepLooping();
+    await frame();
+  }
+  startSounds();
+  still = calm.matches || !!window.__fast;
+  changed = whenChanged;
+  sealed = given;
+  open = held = inHand = pressed = pointed = visitor = heapOf = null;
+  hurry = asking = writing = false;
+  waiting.length = 0;
+  shown = null;
+  visits++;
+  cameIn = planNow().came === state.turn || Math.random() < NOBODY_COMES;
+  $("visitor").hidden = $("sealkey").hidden = $("sealtag").hidden = true;
+  narrow = null;
+  showing = true;
   fit();
-  addEventListener("resize", fit);
-  hint();
-  newPlan();
+  lumps.forEach((lump) => {
+    lump.visible = false;
+    lump.scale.setScalar(1);
+  });
+  if (sealed) {
+    putClay();
+  }
+  Object.values(patches).forEach(({ mesh }) => (mesh.visible = false));
+  left.goal = resting(-1);
+  right.goal = resting(1);
+  left.settled = right.settled = true;
   busy = false;
-  requestAnimationFrame(loop);
+  showButtons();
+  hint();
+  dirty = true;
+  keepLooping();
   await frame();
   await frame();
-  document.body.classList.add("ready");
-})();
+}
+const NOBODY_COMES = 0.35;
+export const roomIsOpen = () => showing;
+// The vizier comes over as you sit down.
+export function vizierGreets(isNew) {
+  vizierSays(greeting(isNew));
+}
+function askedToLeave() {
+  asking = false;
+  if (visitor) {
+    visitorLeaves(0);
+  }
+}
+export function leaveRoom() {
+  showing = false;
+  waiting.length = 0;
+  hurry = busy;
+  $("sealtag").hidden = true;
+}
+// Something else has changed what is on the scrolls: more people, a new guild, or what the trades are for.
+export async function refreshRoom() {
+  if (!showing || busy) {
+    return;
+  }
+  await sealsNeeded();
+  if (held !== null && !groups().includes(held)) {
+    held = null;
+  }
+  makeSeals();
+  writeAll();
+}

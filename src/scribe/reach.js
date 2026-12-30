@@ -1,7 +1,7 @@
 // Moves a hand of the scribe. You give it a goal that can itself be moving, such as the edge of a scroll that is being unrolled, and
 // the hand goes there and stays with it until it gets another goal.
 import * as THREE from "three";
-import { METRE, POSES } from "./scribe.js";
+import { METRE, POSES } from "./figure.js";
 
 const mix = THREE.MathUtils.lerp;
 const TIPS = { tip: "middle-fingerTip", thumb: "thumbTip" };

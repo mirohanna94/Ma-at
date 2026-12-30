@@ -1,28 +1,26 @@
 // What is written on the five scrolls. The cities scroll has a row for each city: its name, a seal for each group of its people
 // who are at home, and the grain that they grow. The other four are War, Building, The land and The desert, each with its jobs and who is on them.
-/* global CREW_CITIES */
+import { state } from "../rules/state.js";
 import {
   BLACK,
   BLUE,
-  CITIES,
   COIL,
   dateOf,
   dice,
-  GUILDS,
   inkNow,
   JOB_WORDS,
-  JOBS,
   layRow,
-  PARTS,
   RED,
   ruler,
   words,
-  WORK,
+  wrap,
 } from "./ink.js";
 import {
   atMost,
-  BEST_LAND,
+  bestLand,
   cannotGo,
+  CITY_ROWS,
+  claimOf,
   cityOf,
   comesTo,
   crewsAt,
@@ -30,24 +28,31 @@ import {
   eatenNow,
   fullHarvest,
   groupName,
+  groups,
   guildName,
   harvestNow,
   harvestOf,
   isBest,
-  isOpen,
+  isGuildWork,
+  isLost,
+  jobName,
+  jobOf,
+  jobsOn,
+  leaders,
   leftNow,
   nameOf,
-  ROOM_FOR,
+  nothingToDo,
+  oneEats,
+  partOf,
+  PARTS,
   sealFile,
-  state,
+  signsOf,
 } from "./season.js";
+import { CITIES } from "../text/cities.js";
+import { SHEET } from "./text.js";
 
 export const UNIT = 360; // so many of a sheet's own numbers make one step on the table
 export const CITIES_SCROLL = PARTS.length;
-const SIGNS_OF = WORK.map(({ signs }) => signs);
-export const PART_OF = WORK.map(({ part }) => part);
-// The guilds' work comes after what anybody can do.
-const jobsOn = (part) => PART_OF.flatMap((its, job) => (its === part && isOpen(job) ? [job] : []));
 
 // A phone is narrow, so its sheets are too, and the two that you work on still fit beside each other.
 const WIDE = {
@@ -99,14 +104,14 @@ export const setPage = (narrow) => (page = narrow ? NARROW : WIDE);
 export const sizeOf = (index) => (index === CITIES_SCROLL ? page.cities : page.work);
 
 // ---------- where things are ----------
-const rowTop = (city) => page.first + city * page.row;
+const rowTop = (city) => page.first + CITY_ROWS.indexOf(city) * page.row;
 // Where a group's seal lies while its people are at home, and where it lies at a job.
 export function homeSpot(crew) {
   const [x, y, step] = page.seals;
   return [x + crewsFrom(cityOf(crew)).indexOf(crew) * step, rowTop(cityOf(crew)) + y];
 }
-export function jobSpot(job, at) {
-  const [x, y, size] = clayBox(job, at);
+export function jobSpot(job, at, count) {
+  const [x, y, size] = clayBox(job, at, count);
   return [x + size / 2, y + size / 2];
 }
 // The part of a row that belongs to one group, for a new order.
@@ -120,26 +125,33 @@ export function orderBox(crew) {
 export const heapBox = (city) => [page.heapBox[0], rowTop(city) + 2, page.heapBox[1], page.row - 4];
 // What you touch on the cities scroll: a city, and one of its groups if you touched its place.
 export function rowAt(x, y) {
-  const city = Math.floor((y - page.first) / page.row);
-  if (city < 0 || city >= CITIES.length) {
+  const city = CITY_ROWS[Math.floor((y - page.first) / page.row)];
+  if (city === undefined || isLost(city)) {
     return null;
   }
   const [first, , step] = page.seals;
   return { city, crew: crewsFrom(city)[Math.round((x - first) / step)] ?? null };
 }
-const cellTop = (job) => page.title[1] + 14 + jobsOn(PART_OF[job]).indexOf(job) * page.cell;
+// A scroll with many jobs on it gives each of them less room.
+const cellOf = (part) =>
+  Math.min(page.cell, (page.work[1] - page.title[1] - 26) / Math.max(1, jobsOn(part).length));
+const fitOf = (job) => cellOf(partOf(job)) / page.cell;
+const cellTop = (job) => page.title[1] + 14 + jobsOn(partOf(job)).indexOf(job) * cellOf(partOf(job));
 export const jobAt = (part, y) =>
-  jobsOn(part).find((job) => y >= cellTop(job) && y < cellTop(job) + page.cell) ?? null;
-export const redBox = (job) => [
-  page.red[0] - 3,
-  cellTop(job) + page.red[1] - page.red[3],
-  page.red[4] + 6,
-  page.red[3] * 4.4,
-];
-export function clayBox(job, at) {
-  const [x, y, size, step] = page.clay;
-  return [x + at * step, cellTop(job) + y, size];
+  jobsOn(part).find((job) => y >= cellTop(job) && y < cellTop(job) + cellOf(part)) ?? null;
+export function redBox(job) {
+  const [x, y, , step, room] = page.red;
+  const [top, fit] = [cellTop(job), fitOf(job)];
+  return [x - 3, top + (y - step) * fit, room + 6, (page.cell - y + step - 3) * fit];
 }
+// They lie beside each other, and when there are many of them each lies half over the last one.
+export function clayBox(job, at, count = crewsAt(job).length) {
+  const [x, y, size, step] = page.clay;
+  const fit = fitOf(job);
+  const between = Math.min(step, (step * (PLACES - 1)) / Math.max(1, count - 1));
+  return [x + at * between, cellTop(job) + y * fit, size * fit];
+}
+const PLACES = 3; // that are drawn for each job
 
 // ---------- drawing ----------
 export const pictures = {};
@@ -232,7 +244,7 @@ export function drawCityHeap(ctx, city, grain) {
   const [x, widest, tallest, stands] = page.heap;
   const top = rowTop(city);
   const most = atMost(city);
-  drawHeap(ctx, [x, top + stands], grain, most, BEST_LAND, { widest, tallest, seed: city + 51 });
+  drawHeap(ctx, [x, top + stands], grain, most, bestLand(), { widest, tallest, seed: city + 51 });
   const [right, down, size, small] = page.grain;
   const less = most - Math.round(grain);
   words(ctx, `${Math.round(grain)} ${COIL}`, right, top + down, size, BLACK, { align: "right" });
@@ -244,8 +256,9 @@ export function drawCityHeap(ctx, city, grain) {
 // The season these orders are for.
 function drawDate(ctx) {
   const { signs, words: at, middle } = page.date;
-  const date = dateOf(state.year, state.season);
-  inkNow(ctx, layRow(date.signs, signs, dice(state.year * 3 + 1)), 0.9, RED);
+  const year = state.year - state.king.start + 1;
+  const date = dateOf(year, state.season);
+  inkNow(ctx, layRow(date.signs, signs, dice(year * 3 + 1)), 0.9, RED);
   const [left, down, size, room] = at;
   const align = middle ? "center" : "left";
   words(ctx, date.text, middle ? left + room / 2 : left, down, size, RED, { align, room });
@@ -260,7 +273,11 @@ export function orderInk(crew, job) {
     signs:
       job === null
         ? null
-        : layRow(SIGNS_OF[job], [x - wide / 2, y - tall / 2, wide, tall], dice(crew * 20 + job)),
+        : layRow(
+            job === "march" ? ["𓀎"] : signsOf(job),
+            [x - wide / 2, y - tall / 2, wide, tall],
+            dice(crew * 20 + job.length),
+          ),
     text: page.word && (job === null ? capital(guildName(crew)) : JOB_WORDS[job]),
     colour: job === null ? BLACK : RED,
     at: page.word && [x, rowTop(cityOf(crew)) + page.word[0], page.word[1], page.word[2]],
@@ -285,83 +302,101 @@ export function drawCities(ctx, { held = null, writing = null, growing = null } 
   if (page.note) {
     words(ctx, "Grain", page.grain[0], page.note[1], page.note[2], BLACK, { align: "right" });
   }
-  CITIES.forEach(([name], city) => {
+  CITY_ROWS.forEach((city) => {
+    const name = CITIES[city].n;
     const top = rowTop(city);
     rule(8, top, wide - 8, top, 1, BLACK);
     const [x, y, size, room] = page.name;
-    words(ctx, name, x, top + y, size, BLACK, { room });
-    if (city !== growing) {
+    words(ctx, name, x, top + y, size, isLost(city) ? RED : BLACK, { room });
+    if (isLost(city)) {
+      const lost = SHEET[state.cities[city].dead ? "dead" : "held"];
+      words(ctx, lost, page.word ? page.seals[0] - 20 : x, top + y + (page.word ? 0 : 20), size * 0.8, RED);
+    } else if (city !== growing) {
       drawCityHeap(ctx, city, harvestOf(city, held));
     }
   });
-  CREW_CITIES.forEach((_, crew) => {
+  groups().forEach((crew) => {
     if (crew === held) {
       wash(ctx, orderBox(crew), "#d9a22e77");
     }
     ring(ctx, ...homeSpot(crew), page.seals[3] * 28.5);
     if (crew !== writing) {
-      drawOrder(ctx, crew, state.jobs[crew]);
+      drawOrder(ctx, crew, jobOf(crew));
     }
   });
-  const end = rowTop(CITIES.length);
+  const end = page.first + CITY_ROWS.length * page.row;
   rule(8, end, wide - 8, end, 1.5, BLACK);
   const [size, step] = page.foot;
   const lost = fullHarvest() - harvestNow();
   const room = wide - 2 * page.title[0];
   const middle = { align: "center", room };
-  const harvest = `Harvest ${harvestNow()} ${COIL}${lost ? `, ${lost} lost` : ""}`;
+  const harvest =
+    state.season === 0
+      ? SHEET.underWater
+      : `Harvest ${harvestNow()} ${COIL}${lost > 0 ? `, ${lost} lost` : ""}`;
   words(ctx, harvest, wide / 2, Math.min(end + step, tall - 26), size, BLACK, middle);
-  const eats = `Orders eat ${eatenNow()}, ${leftNow()} ${COIL} left`;
+  const left = leftNow();
+  const eats = `Orders eat ${eatenNow()}, ${left < 0 ? `${-left} ${COIL} short` : `${left} ${COIL} left`}`;
   words(ctx, eats, wide / 2, Math.min(end + step * 2, tall - 8), size, RED, middle);
 }
 
 // The vizier wrote the plan, so until you change that job yourself, it says what the vizier wrote.
-function asWritten(job, crews) {
-  const lines = comesTo(job, crews);
-  return state.claims[job] ? [lines[0], state.claims[job], ...lines.slice(2)] : lines;
+function asWritten(job) {
+  const lines = comesTo(job);
+  const claim = claimOf(job);
+  return claim ? [lines[0], claim] : lines;
 }
-// The red ink of a job: what it eats and brings, or what it would with the people whose seal you hold.
+// The red ink of a job: what it eats and brings, or what it would with the people whose seal you hold. Long lines go on below, as
+// far as there is room.
 export function redInk(job, held = null) {
   const crews = crewsAt(job);
-  const [x, y, size, step, room] = page.red;
-  const { guild } = WORK[job];
-  let lines = crews.length ? asWritten(job, crews) : guild ? [`Led by ${GUILDS[guild]}`] : [];
-  if (guild && crews.length) {
-    lines.unshift(`Led by ${page === WIDE ? groupName(crews[0]) : nameOf(crews[0])}`);
-  }
+  const fit = fitOf(job);
+  const [x, y, full, between, room] = page.red;
+  const [size, step] = [full * Math.max(fit, 0.86), between * Math.max(fit, 0.82)];
+  let lines;
   if (held !== null && !crews.includes(held)) {
-    lines = cannotGo(held, job)
-      ? [cannotGo(held, job)]
-      : [`With ${page === WIDE ? groupName(held) : nameOf(held)}:`, ...comesTo(job, [...crews, held])];
+    const whyNot = cannotGo(held, job);
+    lines = whyNot
+      ? [whyNot]
+      : [`With ${page === WIDE ? groupName(held) : nameOf(held)}:`, ...comesTo(job, held)];
+  } else if (crews.length) {
+    lines = asWritten(job);
+    if (isGuildWork(job)) {
+      lines.unshift(`Led by ${page === WIDE ? groupName(crews[0]) : nameOf(crews[0])}`);
+    }
+  } else {
+    lines = nothingToDo(job)
+      ? [nothingToDo(job)]
+      : [...(isGuildWork(job) ? [`Led by ${leaders(job)}`] : []), `${SHEET.oneEats} ${oneEats(job)} ${COIL}`];
   }
-  return lines.map((text, line) => ({ text, at: [x, cellTop(job) + y + line * step, size, room] }));
+  const most = Math.max(2, Math.floor(((page.cell - y - 4) * fit) / step) + 1);
+  return lines
+    .flatMap((text) => wrap(text, size, room))
+    .slice(0, most)
+    .map((text, line) => ({ text, at: [x, cellTop(job) + y * fit + line * step, size, room] }));
 }
 export function drawWork(ctx, part, { held = null, writing = null } = {}) {
   const [wide] = page.work;
   const rule = ruler(ctx, dice(part + 21));
-  words(ctx, PARTS[part][0], ...page.title, BLACK);
+  words(ctx, PARTS[part], ...page.title, BLACK);
   drawDate(ctx);
   for (const job of jobsOn(part)) {
     const top = cellTop(job);
+    const fit = fitOf(job);
     const crews = crewsAt(job);
+    const colour = isGuildWork(job) ? BLUE : BLACK;
     rule(8, top, wide - 8, top, 1, BLACK);
     if (held !== null && !crews.includes(held) && !cannotGo(held, job) && isBest(held, job)) {
-      wash(ctx, [3, top + 2, wide - 6, page.cell - 4], "#d9a22e55");
+      wash(ctx, [3, top + 2, wide - 6, cellOf(part) - 4], "#d9a22e55");
     }
     const [x, y, across, tall] = page.jobSigns;
-    inkNow(
-      ctx,
-      layRow(SIGNS_OF[job], [x, top + y, across, tall], dice(job + 7)),
-      tall / 22,
-      WORK[job].guild ? BLUE : BLACK,
-    );
+    const signs = layRow(signsOf(job), [x, top + y * fit, across, tall * fit], dice(job.length + 7));
+    inkNow(ctx, signs, (tall * fit) / 22, colour);
     const [nameX, nameY, size, room] = page.jobName;
-    words(ctx, JOBS[job], nameX, top + nameY, size, WORK[job].guild ? BLUE : BLACK, { room });
-    for (let at = 0; at < ROOM_FOR; at++) {
-      const [left, above, big] = clayBox(job, at);
-      if (at === 0 || !WORK[job].alone) {
-        ring(ctx, left + big / 2, above + big / 2, big * 0.42, at === 0 && WORK[job].guild); // the first is for the experts
-      }
+    words(ctx, jobName(job), nameX, top + nameY * fit, size * Math.max(fit, 0.86), colour, { room });
+    for (let at = 0; at < PLACES; at++) {
+      const [left, above, big] = clayBox(job, at, PLACES);
+      ring(ctx, left + big / 2, above + big / 2, big * 0.42, at === 0 && isGuildWork(job)); // the first is for the experts
     }
     if (job !== writing) {
       redInk(job, held).forEach(({ text, at }) =>
@@ -375,7 +410,7 @@ export const LABEL = 54;
 export function drawLabel(ctx, part) {
   const [wide] = page.work;
   const size = Math.min(30, wide * 0.1);
-  words(ctx, PARTS[part][0], wide * 0.07, LABEL / 2 + size * 0.3, size, BLACK);
+  words(ctx, PARTS[part], wide * 0.07, LABEL / 2 + size * 0.3, size, BLACK);
   const crews = jobsOn(part).flatMap(crewsAt);
   const big = Math.min(36, (wide * 0.56) / Math.max(4, crews.length));
   crews.forEach((crew, at) =>

@@ -62,6 +62,7 @@ import { spiesInFamily } from "./marriage.js";
 import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
 import { desertTakesItsShare, rockDug, mineGold } from "./mine.js";
+import { vizierKeeps } from "./vizier-plan.js";
 import {
   copperFromRock,
   copperPassSeason,
@@ -136,7 +137,7 @@ export function passSeason() {
   const fromTheRock = { gold: 0, copper: copperFromRock(working.copper || 0) };
   if (!state.nomine) {
     fromTheRock.gold = rockDug(working.mine);
-    dugNow.gold = mineGold(working.mine);
+    dugNow.gold = mineGold(working.mine) - vizierKeeps(working.mine);
     // Part of a gold is kept back until it makes a whole one. What the refiners can take goes to them by boat.
     const dug = Math.round((goldForThePalace(dugNow.gold) + (state.dust || 0)) * 100) / 100;
     state.gold += Math.floor(dug);

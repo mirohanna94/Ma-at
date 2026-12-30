@@ -20,10 +20,10 @@ THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 // the face. The hands are the generic hands of the WebXR input profiles (MIT licence); their skin, nails and creases are drawn here.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import bodyBytes from "./scribe-body.bin";
-import bodyList from "./scribe-body.json";
-import leftBytes from "./hand-left.glb";
-import rightBytes from "./hand-right.glb";
+import { getFile } from "./files.js";
+
+let bodyBytes; // the shape of the body, and what is in it
+let bodyList;
 
 export const METRE = 3.35; // how long a metre is on this table
 const SKIN = "#80492d";
@@ -379,7 +379,7 @@ class Hand {
 
 // ---------- the body ----------
 function bodyParts(material) {
-  const bytes = bodyBytes.buffer.slice(bodyBytes.byteOffset, bodyBytes.byteOffset + bodyBytes.byteLength);
+  const bytes = bodyBytes;
   const { low, high, joints, parts } = bodyList;
   const bones = joints.map(() => new THREE.Bone());
   const inverses = joints.map(([x, y, z]) => new THREE.Matrix4().makeTranslation(-x, -y, -z));
@@ -448,9 +448,14 @@ const ARM = { "-1": [5, 6, 7, 8], 1: [9, 10, 11, 12] }; // shoulder, arm, forear
 export class Scribe {
   static async make() {
     const loader = new GLTFLoader();
-    const load = (bytes) =>
-      loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), "");
-    const [left, right] = await Promise.all([load(leftBytes), load(rightBytes)]);
+    const read = async (name) => (await getFile(name)).arrayBuffer();
+    const load = async (name) => loader.parseAsync(await read(name), "");
+    const [left, right] = await Promise.all([
+      load("hand-left.glb"),
+      load("hand-right.glb"),
+      read("scribe-body.bin").then((bytes) => (bodyBytes = bytes)),
+      getFile("scribe-body.json").then(async (answer) => (bodyList = await answer.json())),
+    ]);
     return new Scribe(left.scene, right.scene);
   }
   constructor(left, right) {

@@ -1,7 +1,7 @@
 // What the scrolls need to know about the season's work, from the game's own rules: who is where, what it eats, what comes of
 // it, and what each city grows. A group is one of the crews of src/rules/city-crews.js, called by its number, and a job is a
 // place of work, as in src/rules/orders.js.
-import { areaOf } from "../rules/city-land.js";
+import { areaLand, areaOf, shareOfArea } from "../rules/city-land.js";
 import {
   cityCrews,
   crewById,
@@ -14,18 +14,27 @@ import {
   skillAt,
   tradeOf,
 } from "../rules/city-crews.js";
-import { crewPlacesNow, crewResult, estimateText, placeEveryone, sendCrew, spareGrain } from "../rules/orders.js";
+import {
+  crewPlacesNow,
+  crewResult,
+  estimateText,
+  placeEveryone,
+  sendCrew,
+  spareGrain,
+} from "../rules/orders.js";
 import { quarrelAt } from "../rules/quarrels.js";
 import { state } from "../rules/state.js";
 import { stoneComing } from "../rules/stone-boats.js";
 import {
   CREW_GRAIN,
+  crewCost,
   crewsEat,
   handsAt,
   harvestByField,
   shortHandedPlace,
   shortHandedText,
   stoneFrom,
+  workResult,
 } from "../rules/work.js";
 import { mineGrain } from "../rules/mine.js";
 import { isShop } from "../rules/workshops.js";
@@ -33,13 +42,12 @@ import { GUILD_TASKS, guildTasksNow, isGuildTask, jobAt, whyNotTo } from "../gui
 import { TASKS } from "../guilds/guild-tasks-text.js";
 import { GUILD_PEOPLE } from "../guilds/people-text.js";
 import { STONES } from "../text/agendas.js";
-import { amountOf, unitOf } from "../text/amounts.js";
+import { inUnits, SACKS_IN_GRAIN } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
 import { SHOP_WORK } from "../text/metals.js";
 import { CREW_WORK } from "../text/orders.js";
 import { BUILDINGS } from "../text/places.js";
 import { COIL, JOB_SIGNS, NAMES_OF_CITIES } from "./ink.js";
-import { inUnits } from "../text/amounts.js";
 import { yieldText } from "../ui/hud.js";
 import { taskLines, taskName } from "../ui/guild-task-lines.js";
 import { shopLines, shopsNow } from "../ui/workshop-lines.js";
@@ -122,21 +130,28 @@ export function send(crew, job) {
   return before.filter((one) => !jobOf(one));
 }
 
-// ---------- grain ----------
-const round = Math.round;
-function grownBy(city) {
-  // Before anything is sown, the fields still have to be planted, so this is what a city would bring in from them.
-  const area = harvestByField()[areaOf(city)] || usual(areaOf(city));
-  return harvestOfCity(city, area);
-}
+// ---------- grain, in hundreds of sacks ----------
+const HUNDREDS = SACKS_IN_GRAIN / 100;
+const inHundreds = (grain) => Math.round(grain * HUNDREDS);
 const FULL_FIELDS = { delta: 7, middle: 5, thebes: 6 }; // hundreds of people in the fields of each area in a usual year
-const usual = (field) => FULL_FIELDS[field] * 5.6;
+const A_FIELD = 5.6; // grain for each of them
+function grownBy(city) {
+  const field = areaOf(city);
+  if (state.season === 0) {
+    // Nothing is growing under the water, so nobody is missed there. This is what the land can bear in a usual year.
+    return FULL_FIELDS[field] * A_FIELD * areaLand(field) * shareOfArea(city);
+  }
+  return harvestOfCity(city, state.season === 1 ? workResult(field).v : harvestByField()[field]);
+}
+const SOMEWHERE = "canals"; // it doesn't matter to the fields where people have gone
 export const harvestOf = (city, without = null) =>
-  round(without === null || jobOf(without) ? grownBy(city) : withCrew(without, "canals", () => grownBy(city)));
+  inHundreds(
+    without === null || jobOf(without) ? grownBy(city) : withCrew(without, SOMEWHERE, () => grownBy(city)),
+  );
 export function atMost(city) {
   const away = crewsFrom(city).filter((crew) => jobOf(crew));
   const home = (left) => (left.length ? withCrew(left[0], null, () => home(left.slice(1))) : grownBy(city));
-  return round(home(away));
+  return inHundreds(home(away));
 }
 const cities = () => CITY_ROWS.filter((city) => !isLost(city));
 export const bestLand = () => Math.max(1, ...cities().map(atMost));
@@ -148,13 +163,12 @@ export const missed = (crew) => {
     ? withCrew(crew, null, () => harvestOf(city)) - harvestOf(city)
     : harvestOf(city) - harvestOf(city, crew);
 };
-export const eatenNow = () => round(crewsEat());
-export const leftNow = () => round(spareGrain());
+export const eatenNow = () => inHundreds(crewsEat());
+export const leftNow = () => inHundreds(spareGrain());
 
 // ---------- what comes of the work ----------
 const eats = (job, count) => count * CREW_GRAIN[job] + (job === "mine" ? mineGrain(state.at.mine || 0) : 0);
-export const oneEats = (job) => withoutAnybody(job);
-const withoutAnybody = (job) => round(CREW_GRAIN[job] + (job === "mine" ? mineGrain(2) : 0));
+export const oneEats = (job) => inHundreds(crewCost(job));
 const good = (text) => ({ text, kind: "gain" });
 const bad = (text) => ({ text, kind: "cost" });
 const read = (lines) =>
@@ -186,18 +200,20 @@ function resultOf(job) {
 // What a job eats and brings, the most important first, for the red ink. `more` is a group that isn't there yet.
 export function comesTo(job, more = null) {
   const look = () => [
-    COMES_TO.eats + ` ${round(eats(job, crewsAt(job).length))} ${COIL}`,
+    COMES_TO.eats + ` ${inHundreds(eats(job, crewsAt(job).length))} ${COIL}`,
     ...resultOf(job)
       .sort((one, other) => RANK[one.kind] - RANK[other.kind])
       .map(({ text }) => text.replace(/^\+(\d)/, "+$1")),
   ];
   return more === null ? look() : withCrew(more, job, look);
 }
-// The gold that a mine would bring with so many of these groups, as the scroll writes it.
-export const goldWith = (count) => {
-  const crews = crewsAt("mine");
-  const [first, ...rest] = crews.slice(count);
-  const look = (left) => (left.length ? withCrew(left[0], null, () => look(left.slice(1))) : crewResult("mine").result);
-  return look(first === undefined ? [] : [first, ...rest]);
-};
-export const inGold = (amount) => `+${amountOf("gold", amount)} ${unitOf("gold")}`;
+// What the scroll says that a mine brings, when the vizier has written down only some of the people who are there.
+export function claimOf(job) {
+  const count = state.plan?.claims?.[job];
+  if (!count) {
+    return "";
+  }
+  const look = (left) =>
+    left.length ? withCrew(left[0], null, () => look(left.slice(1))) : resultOf(job)[0].text;
+  return look(crewsAt(job).slice(count));
+}

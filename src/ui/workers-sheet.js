@@ -1,6 +1,6 @@
-// The sheet for the pharaoh's crews: what each does, and how many the grain can feed.
-import { drawFace } from "../art/faces.js";
-import { byId, make } from "../lib/dom.js";
+// The season's orders. The scribe's room (src/scribe/) has the scrolls and what is written on them. This is the page round it: opening
+// and closing it, sealing the orders or changing them, and the stones for whatever isn't a season's work.
+import { byId } from "../lib/dom.js";
 import {
   changingOrders,
   giveOrders,
@@ -11,239 +11,147 @@ import {
   startChanging,
 } from "../rules/changed-orders.js";
 import { isOut } from "../rules/childhood.js";
-import { adviserSays, followOrdersFrom, placeEveryone, spareGrain } from "../rules/orders.js";
+import { placeEveryone } from "../rules/orders.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
+import { vizierWritesPlan } from "../rules/vizier-plan.js";
 import { MOST_TOWNSPEOPLE } from "../rules/work.js";
+import { openScrolls, prepareRoom, refreshRoom, sealScrolls, vizierGreets } from "../scribe/room.js";
 import { sound } from "../sound/music.js";
-import { COIL, hundredsOfSacks } from "../text/amounts.js";
 import { OVER_HIS_SHOULDER } from "../text/childhood.js";
-import { CARVED, CHANGING, NEW_BUILDING } from "../text/orders.js";
-import { ASK_AN_ADVISER, WHOSE_PLAN } from "../text/agendas.js";
-import { engraveOnly, makeStone } from "./big-stone.js";
-import { standingFigure } from "./court-wall.js";
-import { playerDid } from "./lesson-steps.js";
-import { closeGuilds, setUpGuildStone, showGuilds } from "./guild-stone.js";
+import { CALLED_UP, CHANGING, NEW_BUILDING } from "../text/orders.js";
 import { closeArmies, setUpArmyStone, showArmies } from "./army-stone.js";
-import { closeTrades, setUpTrades, showTrades } from "./trades-panel.js";
-import { putDown, setUpWall, showWall } from "./banner-wall.js";
-import { enterTheCourt, isNarrow, lookAt } from "./court-stones.js";
+import { warFromTheScribe } from "./go-to-war.js";
+import { closeGuilds, setUpGuildStone, showGuilds } from "./guild-stone.js";
 import { refreshHud } from "./hud.js";
-import { personFor, say, TITLES } from "./people.js";
+import { playerDid } from "./lesson-steps.js";
 import { saveGame } from "./saves.js";
+import { flyToScribe } from "./scribe-visit.js";
 import { busy } from "./session.js";
 import { openSheet } from "./sheets.js";
-import { flyToStones, followStones } from "./stones-visit.js";
-import { readyCourt } from "./wall-picture.js";
+import { closeTrades, setUpTrades, showTrades } from "./trades-panel.js";
+
+const TIME_TO_LOOK = 1400; // at the sealed scrolls, before the page closes
+let sealing = 0;
 
 // While the player is still a boy, his father stands behind him and says what to do next.
 function fatherSays(where) {
   const { start, picked, home, other, finish } = OVER_HIS_SHOULDER;
   const words = { start, picked, home }[where] ?? (OVER_HIS_SHOULDER[where] ?? other) + finish;
-  return `Your father: “${words}”`;
+  byId("asay").textContent = `Your father: “${words}”`;
 }
 
-const TIME_TO_READ = 2600; // the carved banners stay in view this long before the menu closes
-let closing = 0;
-
-export function openWorkers() {
-  clearTimeout(closing);
-  byId("work").classList.remove("settling");
+export async function openWorkers() {
+  sealing++;
+  const page = byId("work");
+  page.classList.remove("settling");
   sound.start();
   sound.sfx("page");
   openSheet("work");
-  byId("adv").replaceChildren(
-    ...["vizier", "priest", "general", "governor"].map((item, index) => {
-      const person = personFor(item);
-      const button = make("button");
-      button.type = "button";
-      button.dataset.w = item;
-      button.style.setProperty("--i", index);
-      const figure = standingFigure(item, "work");
-      if (figure) {
-        button.append(figure);
-      } else {
-        button.innerHTML = drawFace(person.look, "calm");
-      }
-      button.append(make("span", "pick", person.n), make("small", "", TITLES[item]));
-      button.onclick = () => {
-        sound.sfx("pick");
-        followOrdersFrom(item);
-        refreshHud();
-        refreshWorkers(adviserSays(item));
-      };
-      return button;
-    }),
-  );
-  putDown();
+  closeStones();
+  const isNew = vizierWritesPlan();
+  refreshHud();
+  refreshPage();
+  const arrived = await flyToScribe(ordersGiven(), somebodyMoved);
+  if (arrived && !state.childhood && !ordersGiven() && state.plan.greeted !== state.turn) {
+    state.plan.greeted = state.turn;
+    vizierGreets(isNew);
+  }
+}
+
+// `where` is where somebody has just gone, or "start" or "picked".
+function somebodyMoved(where) {
+  if (state.childhood) {
+    fatherSays(where);
+  }
+  if (where !== "picked") {
+    refreshHud();
+    refreshPage();
+  }
+}
+
+function closeStones() {
   closeTrades();
   closeGuilds();
   closeArmies();
-  enterTheCourt();
-  byId("adv").hidden = true;
-  refreshWorkers(
-    ordersGiven()
-      ? CARVED
-      : state.advice
-        ? adviserSays(state.advice)
-        : state.childhood
-          ? fatherSays("start")
-          : "These are your own orders.",
-  );
-  flyToStones();
+  showCallUp(false);
+  byId("besides").classList.remove("shown");
 }
 
-export function refreshWorkers(text) {
-  const advice = state.advice;
-  const carved = ordersGiven();
-  refreshButtons(carved);
-  if (text != null) {
-    byId("asay").textContent = text ? say(text) : "The same as last time.";
-  }
-  for (const element of byId("adv").children) {
-    element.setAttribute("aria-pressed", String(element.dataset.w === advice));
-    element.disabled = carved;
-  }
-  engraveOnly(byId("adv").querySelectorAll(".pick"), (name) => name.parentNode.dataset.w === advice);
-  refreshPopulation();
-  refreshSpareGrain(carved);
-  showWall(carved);
-  followStones();
-  showTrades(() => showWall(ordersGiven()));
-  showGuilds(workersChanged);
-  showArmies(workersChanged);
+function refreshPage() {
+  const [given, changing, boy] = [ordersGiven(), changingOrders(), !!state.childhood];
+  byId("wok").hidden = given;
+  byId("wok").disabled = boy && !isOut();
+  byId("think").hidden = !changing;
+  byId("change").hidden = !given;
+  byId("summon").hidden = boy || (given && !state.called);
+  byId("gowar").hidden = boy;
+  refreshCallUp();
+  showTrades(changedOnAStone);
+  showGuilds(changedOnAStone);
+  showArmies(changedOnAStone);
 }
-
-// Grain is shown in hundreds of sacks, with a coil of rope for each hundred, as in the top corner.
-export const coils = (grain) => [hundredsOfSacks(grain) + "\u00a0", make("i", "hg", COIL)];
-
-// How much grain is spare once everybody has been fed until the next harvest.
-function refreshSpareGrain(carved) {
-  const spare = spareGrain();
-  const element = byId("spare");
-  element.hidden = carved && spare >= 0;
-  element.classList.toggle("ill", spare < 0);
-  element.replaceChildren(
-    ...(spare < 0
-      ? ["The towns will run ", ...coils(-spare), " short before the next harvest."]
-      : spare > 0
-        ? ["Once the towns have eaten, you have ", ...coils(spare), " to spend on more crews."]
-        : ["Once the towns have eaten, there’s nothing left for more crews."]),
-  );
-}
-
-// Before the orders are given, once they are carved, and while they are being changed.
-function refreshButtons(carved) {
-  const changing = changingOrders();
-  byId("work").classList.toggle("given", carved);
-  byId("wtitle").textContent = carved ? "Your orders this season" : "Where will your crews go?";
-  byId("callup").hidden = !!state.childhood || (carved && !state.called);
-  byId("think").textContent = changing ? "Let them stand" : "I am still weighing this";
-  byId("think").hidden = carved || !!state.childhood;
-  byId("wok").hidden = carved;
-  byId("wok").disabled = !!state.childhood && !isOut();
-  byId("change").hidden = !carved;
-  byId("ask").hidden = carved;
-  if (carved) {
-    byId("adv").hidden = true;
-  }
-  byId("ask").textContent = ASK_AN_ADVISER[byId("adv").hidden ? 0 : 1];
+// Something was chosen on one of the stones, and the scrolls may say something else now.
+function changedOnAStone() {
+  refreshHud();
+  refreshPage();
+  refreshRoom();
 }
 
 // Who these people are, and the button to call up more of them for one season.
-function refreshPopulation() {
+function refreshCallUp() {
   const called = state.called || 0;
+  const [more, fewer] = [byId("call-up"), byId("send-home")];
   byId("souls").textContent = `About ${populationText()} people live in the Two Lands.`;
-  const more = byId("call-up");
-  const fewer = byId("send-home");
-  more.textContent = called ? "Summon 100 more" : "Summon 100 more people";
+  byId("called").textContent = called ? CALLED_UP.now.replace("{count}", called) : CALLED_UP.before;
+  more.textContent = called ? "Summon 100 more" : "Summon 100 people";
   more.disabled = called >= MOST_TOWNSPEOPLE;
-  fewer.hidden = !called;
-  byId("called").textContent = called
-    ? `${called}00 summoned from the masses for this season. They’re disgruntled, and so is everyone they left at home.`
-    : ordersGiven()
-      ? ""
-      : "From the masses, for one season. They won’t want to come, and they’ll work like it.";
-  more.onclick = () => {
-    callUpTownspeople(1);
-    placeEveryone();
-    workersChanged();
-  };
-  fewer.onclick = () => {
-    callUpTownspeople(-1);
-    placeEveryone();
-    workersChanged();
-  };
+  more.hidden = ordersGiven();
+  fewer.hidden = !called || ordersGiven();
+}
+function callUp(change) {
+  callUpTownspeople(change);
+  placeEveryone();
+  sound.sfx("pick");
+  changedOnAStone();
+}
+function showCallUp(shown) {
+  byId("callup").hidden = !shown;
+  byId("summon").setAttribute("aria-expanded", shown);
 }
 
-function workersChanged() {
-  sound.sfx("pick");
+async function sealOrders() {
+  closeStones();
+  const mine = ++sealing;
+  const page = byId("work");
+  page.classList.add("settling");
+  giveOrders();
+  saveGame();
   refreshHud();
-  refreshWorkers(null);
+  await sealScrolls();
+  sound.sfx("drop");
+  await new Promise((done) => setTimeout(done, window.__fast ? 5 : TIME_TO_LOOK));
+  if (mine !== sealing || page.hidden) {
+    return;
+  }
+  openSheet(null);
+  refreshHud();
+  page.classList.remove("settling");
+  if (state.childhood) {
+    playerDid("workers"); // his father is waiting to talk about it
+  }
 }
 
 export function setUpWorkersSheet() {
   setUpTrades();
   setUpGuildStone();
   setUpArmyStone();
-  makeStone(byId("orders"), "#wok, #think, #change");
-  setUpWall((text, where) => {
-    workersChanged();
-    byId("asay").textContent = state.childhood && where ? fatherSays(where) : text;
-  });
-  byId("ask").onclick = () => {
-    const asking = byId("adv").hidden;
-    byId("adv").hidden = !asking;
-    putDown();
-    refreshWorkers(asking ? WHOSE_PLAN : "These are your own orders.");
-    if (asking) {
-      lookAt(4); // a plan covers all four stones
-    }
-  };
-  byId("s1").onclick = async () => {
-    sound.start();
-    // The menu opens with the advisers already standing in it.
-    await readyCourt();
-    if (!busy) {
+  byId("s1").onclick = () => {
+    if (!busy && byId("work").hidden) {
       openWorkers();
     }
   };
-  byId("wok").onclick = () => {
-    closeTrades();
-    closeGuilds();
-    closeArmies();
-    giveOrders();
-    sound.sfx("drop");
-    refreshHud();
-    refreshWorkers(CARVED);
-    saveGame();
-    // Step back, so that the pharaoh sees everything that has been carved.
-    lookAt(isNarrow() ? 1 : 4);
-    const sheet = byId("work");
-    sheet.classList.add("settling");
-    clearTimeout(closing);
-    if (state.childhood) {
-      // His father is waiting to talk about it.
-      setTimeout(
-        () => {
-          openSheet(null);
-          playerDid("workers");
-        },
-        window.__fast ? 5 : TIME_TO_READ / 2,
-      );
-      return;
-    }
-    closing = setTimeout(
-      () => {
-        if (sheet.classList.contains("settling") && !sheet.hidden) {
-          openSheet(null);
-          refreshHud();
-        }
-        sheet.classList.remove("settling");
-      },
-      window.__fast ? 5 : TIME_TO_READ,
-    );
-  };
+  byId("wok").onclick = sealOrders;
   byId("think").onclick = () => {
     letOrdersStand();
     openSheet(null);
@@ -253,6 +161,29 @@ export function setUpWorkersSheet() {
   byId("change").onclick = () => {
     const words = goodReason() ? NEW_BUILDING : CHANGING[patienceLost()];
     startChanging();
-    refreshWorkers(words);
+    refreshPage();
+    openScrolls(words);
   };
+  byId("morework").onclick = () => {
+    const shown = byId("besides").classList.toggle("shown");
+    byId("morework").setAttribute("aria-expanded", shown);
+  };
+  // Only one stone is open at a time.
+  byId("besides").addEventListener("click", (event) => {
+    byId("besides").classList.remove("shown");
+    if (event.target.id !== "summon") {
+      showCallUp(false);
+    }
+  });
+  byId("summon").onclick = () => {
+    const shown = byId("callup").hidden;
+    closeStones();
+    showCallUp(shown);
+  };
+  byId("callupx").onclick = () => showCallUp(false);
+  byId("call-up").onclick = () => callUp(1);
+  byId("send-home").onclick = () => callUp(-1);
+  byId("gowar").onclick = warFromTheScribe;
+  // So that nothing has to be fetched when the pharaoh goes there.
+  addEventListener("load", () => prepareRoom().catch(() => {}));
 }
