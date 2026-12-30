@@ -30,6 +30,7 @@ export function openSheet(name) {
     byId(sheetId).hidden = sheetId !== name;
   }
   byId("hud").classList.toggle("sheeted", !!name);
+  byId("hud").classList.toggle("ordering", name === "work");
   if (name) {
     byId(name).scrollTop = 0;
   } else if (atTheWall()) {
@@ -75,13 +76,13 @@ const leaveSheet = () => {
 const facingTheWall = () =>
   openSheetName === "court" &&
   !busy &&
-  ["palace", "mpop", "book", "families", "sebayt"].every((id) => byId(id).hidden);
+  ["palace", "mpop", "door", "book", "families", "sebayt"].every((id) => byId(id).hidden);
 
 const facingTheStones = () =>
   openSheetName === "work" &&
   !busy &&
   !byId("work").classList.contains("settling") &&
-  ["palace", "mpop", "book", "families", "sebayt", "trades", "guilds", "armies"].every(
+  ["palace", "mpop", "door", "book", "families", "sebayt", "trades", "guilds", "armies"].every(
     (id) => byId(id).hidden,
   );
 

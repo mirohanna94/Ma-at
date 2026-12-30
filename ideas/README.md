@@ -76,6 +76,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Roads](roads/) | A builders' guild lays roads through the desert, for soldiers, and for a god with sphinxes along it | In the game: `src/roads/` |
 | [Canals](canals/) | A builders' guild digs canals that turn a dry city's land green, and mud fills them if nobody clears them | In the game: `src/canals/` |
 | [Mines that run dry](mines/) | Mines turn up around the desert and run out, and their roads are carried on or torn up | In the game: `src/mines/` |
+| [Who sees the pharaoh](who-sees-pharaoh/) | People wait at the door as faces in stone instead of popping up, and you see them or leave them to the vizier or the queen | Built, not live, waits on a verdict |
 
 ## Decided for the whole game
 
