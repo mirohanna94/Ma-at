@@ -16,7 +16,7 @@ import "../../src/main.js";
 import { landKinds } from "../../src/art/land-models.js";
 import { box, builtMaterial, cylinder, material, paintedMaterial } from "../../src/art/shapes.js";
 import { showState } from "../../src/art/show-state.js";
-import { renderer } from "../../src/art/stage.js";
+import { camera, renderer, stage } from "../../src/art/stage.js";
 import { view, viewGoal } from "../../src/movement/camera.js";
 import { drawFrame } from "../../src/movement/frame.js";
 import { riverZ } from "../../src/map/geography.js";
@@ -188,6 +188,9 @@ globalThis.film = {
         drawMap(form, 0, 0.05);
       }
       form.last?.();
+      for (let i = 0; i < (form.lead ?? 0) * 12; i++) {
+        drawMap(form, 0, 1 / 12);
+      }
     });
     return { kind: "map", seconds: form.seconds, rate: form.rate };
   },
@@ -202,6 +205,11 @@ globalThis.film = {
     } else {
       renderer.shadowMap.autoUpdate = shadowsNext = !shadowsNext;
       drawMap(form, swing * SWAYS, seconds);
+      if (shadowsNext) {
+        // Without a graphics card, houses that have just changed can come out black in the picture that also draws shadows.
+        renderer.shadowMap.autoUpdate = false;
+        renderer.render(stage, camera);
+      }
     }
     return document.getElementById("c").toDataURL("image/jpeg", 0.93).split(",")[1];
   },

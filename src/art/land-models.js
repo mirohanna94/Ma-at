@@ -1,9 +1,10 @@
 // The small models that show what people have done to the land: houses, farms, stores, animals and ruins.
 import { Color, ConeGeometry, IcosahedronGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { breakDown, chunkOf, plain } from "./breaking.js";
+import { breakDown, chunkOf, hills, plain } from "./breaking.js";
 import { CITY_WORK_BUILDERS } from "./city-works.js";
 import { BLUE, RED } from "./palette.js";
+import { clamp } from "../lib/maths.js";
 import { ball, cone, dome, smokePuff } from "./round-shapes.js";
 import { wildShape } from "./wild-models.js";
 import { rock } from "./rock-model.js";
@@ -359,10 +360,32 @@ const STONES = { namingStone: "#cbb48c", victoryStela: "#e2cfa6", enemyStone: "#
 /** Everything that stands where a city has room for a statue. */
 export const STATUES = [...Object.keys(TOWN_STATUE_BUILDERS), ...Object.keys(STONES)];
 const STATUE_WEAR = {
-  1: { low: 1.2, high: 1.2, bare: 0.55, dent: 0.006 },
+  1: { low: 0.88, high: 1.12, grain: 5, jag: 0.03, bare: 0.55, dent: 0.012 },
   2: { low: 0.74, high: 0.9, bare: 0.85, jag: 0.12, dent: 0.014 },
   3: { low: 0.34, high: 0.52, bare: 1.05, jag: 0.14, dent: 0.02 },
 };
+// Sand settles on whatever faces up and gathers round the foot, and the sun bleaches the rest. The colours are divided by the
+// colour of the stone, because the look multiplies them again, and on dark granite nothing would be seen of them otherwise.
+const DUST = new Color("#e0bf8c");
+const DUSTY = [0, 0.75, 0.85, 0.95];
+function dusty(shape, stage, height, stone) {
+  const { position, normal, color } = shape.attributes;
+  const dust = new Color(DUST.r / stone.r, DUST.g / stone.g, DUST.b / stone.b);
+  const colour = new Color();
+  for (let i = 0; i < position.count; i++) {
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    const patch = hills(x * 9 + z * 5, y * 7 - z * 4, stage + 3);
+    const lies = clamp(normal.getY(i) * 1.3, 0, 1) * (0.55 + patch * 0.6);
+    const foot = clamp(1 - y / (height * (0.12 + stage * 0.05)) + (patch - 0.5) * 0.9, 0, 1);
+    const bleached = clamp((patch - 0.5) * 2.4, 0, 1) * 0.4;
+    colour
+      .fromBufferAttribute(color, i)
+      .lerp(dust, Math.min(1, Math.max(lies, foot, bleached)) * DUSTY[stage]);
+    color.setXYZ(i, colour.r, colour.g, colour.b);
+  }
+  return shape;
+}
+
 function wornStatue(name, stage) {
   const { shape, look, castShadow } = landKinds[name];
   shape.computeBoundingBox();
@@ -375,7 +398,7 @@ function wornStatue(name, stage) {
     const lost = chunkOf(flat, height, 0.55, 0.95, { ...how, seed: 5 });
     parts.push(lost.rotateZ(1.8).rotateY(0.9).translate(0.34, -0.06, 0.28));
   }
-  return { shape: mergeGeometries(parts), look, castShadow };
+  return { shape: dusty(mergeGeometries(parts), stage, height, look.color), look, castShadow };
 }
 
 export function buildLandModels() {

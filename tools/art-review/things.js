@@ -10,10 +10,14 @@
 //                      picture. d, az and el place the camera. then() runs once the map has settled, wait is how many
 //                      seconds pass after that
 //     seconds          how long the clip is, when it isn't the usual length
+//     lead             seconds that pass after last(), before the clip begins
 import { landModel } from "./game-on-film.js";
 import { BROKEN_THINGS, gods } from "./broken.js";
+import { FALLS } from "./falls.js";
 import { frontOf, growCity } from "./grown-city.js";
 import { JOB_THINGS } from "./jobs.js";
+import { LOST_TEMPLE_THINGS } from "./lost-temples.js";
+import { RAIDS } from "./raids.js";
 import { cityModels } from "../../src/art/city-models.js";
 import { monumentModel } from "../../src/art/monuments.js";
 import { showState } from "../../src/art/show-state.js";
@@ -157,7 +161,6 @@ const monuments = MONUMENTS.map(([type, name]) => ({
   id: "monument-" + type,
   group: "buildings",
   name,
-  note: type === "obelisks" ? "The first three are new, and not in the game yet." : undefined,
   forms: forms(["Just begun", "Half built", "Almost done", "Finished"], (i) => ({
     model: () => monumentModel(type, [0.15, 0.5, 0.85, 1][i]),
     el: 0.4,
@@ -305,7 +308,6 @@ const river = [
   },
   {
     id: "floods",
-    note: "New, and not in the game yet.",
     group: "river",
     name: "How high the flood comes",
     forms: ["low", "fair", "good", "over"].map((flood, i) => ({
@@ -368,6 +370,9 @@ const guilds = Object.entries(GUILD_WORK).map(([trade, [name, months]]) => ({
 export const THINGS = [
   ...gods,
   ...BROKEN_THINGS,
+  ...LOST_TEMPLE_THINGS,
+  ...FALLS,
+  ...RAIDS,
   ...statues,
   ...cities,
   enemies,
