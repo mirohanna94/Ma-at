@@ -61,7 +61,7 @@ export function drawFrame(seconds) {
   animateFarmers(theirSeconds, theirTime);
   animateTownsfolk(theirTime);
   animateSettlements(theirTime);
-  animateCityBuilders(theirSeconds, theirTime);
+  animateCityBuilders(seconds, time);
   animateGreatWalls(seconds);
   animateWallBuilders(theirSeconds, theirTime);
   animateArrivals(theirSeconds, theirTime);

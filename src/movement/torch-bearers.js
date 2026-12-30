@@ -12,9 +12,10 @@ import { placeOnWay } from "../map/city-ways.js";
 import { unevenness } from "../map/land-spots.js";
 import { DRAWS_BACK, FLIES, RUN } from "../map/torch-ways.js";
 import { view } from "./camera.js";
-import { LOOKS, townLook } from "./looks.js";
+import { costumeOf } from "./enemy-clothes.js";
+import { townLook } from "./looks.js";
 import { jobPose, walkPose } from "./poses.js";
-import { drawTownsperson } from "./skeleton.js";
+import { dressedAs, drawTownsperson } from "./skeleton.js";
 
 const MOST = 70;
 const STRIDE = 0.15; // of a running step, for somebody of size 1
@@ -198,7 +199,7 @@ function goes(city, trip, age, time, isRaid) {
   if (age < begins || age > ends) {
     return;
   }
-  const look = isRaid ? LOOKS.raider : townLook(NUMBERS + number * 3);
+  const look = townLook(NUMBERS + number * 3 + (isRaid ? 1 : 0));
   const size = CITIZEN_SIZE * (0.96 + unevenness(number, 1) * 0.12);
   const shield = isRaid && number % 2 === 0;
   const beat = time + number * 1.7;
@@ -255,7 +256,12 @@ export function animateTorchBearers(time) {
       const night = nightOf(city);
       if (night && Math.abs(city.plan.middle.x - view.x) < city.plan.middle.reach + 6 + view.d) {
         const isRaid = !!city.harm.raid?.night;
-        night.trips.forEach((trip) => goes(city, trip, night.age, time, isRaid));
+        const all = () => night.trips.forEach((trip) => goes(city, trip, night.age, time, isRaid));
+        if (isRaid) {
+          dressedAs(costumeOf(city.harm.raid.side), all);
+        } else {
+          all();
+        }
       }
     }
   }
