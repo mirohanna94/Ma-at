@@ -12,7 +12,7 @@ const { cityCrews, crewsAtHome } = await import("../src/rules/city-crews.js");
 const { allGuilds, guildOf, guildsIn, guildsOf } = await import("../src/guilds/guilds.js");
 const { CITIES } = await import("../src/text/cities.js");
 const { TRADE_IDS, TRADES } = await import("../src/guilds/trades.js");
-const { canTeach, canTeachIn, startGuild } = await import("../src/guilds/teaching.js");
+const { canStepUp, canTeach, canTeachIn, startGuild, stepUp } = await import("../src/guilds/teaching.js");
 const { finishReign, reignVerdict, succession } = await import("../src/rules/reign.js");
 const { sendLinenTo } = await import("../src/rules/linen.js");
 const stateModule = await import("../src/rules/state.js");
@@ -66,6 +66,7 @@ const PLANS = {
   },
   // `every` is how many seasons go by before they think of another school, and `until` the last reign in which they do.
   "ordinary player": { shops: [], every: 3 },
+  "climbs from a school": { shops: [], every: 3, climbs: true },
   "in a hurry": { shops: [], every: 1 },
   "stops after two reigns": { shops: [], every: 3, until: 2 },
   "average player": {
@@ -108,13 +109,14 @@ const CAREFUL = { gold: 6, grain: 14 }; // what an ordinary player keeps back
 
 // Opens a school in the first city that has no trade. It's any trade that they can pay for
 // and that nobody has yet, which isn't clever of them.
-function opensASchool() {
+// With `climbs` it's a school first, and a guild as soon as that can be paid for.
+function opensASchool(climbs) {
   const city = CITIES.findIndex((_, index) => canTeachIn(index) && !guildsIn(index).length);
   if (city < 0 || now().gold < CAREFUL.gold || now().grain < CAREFUL.grain) {
     return 0;
   }
   const trades = TRADE_IDS.filter((trade) => !guildsOf(trade).length);
-  return startGuild(city, pick(trades.length ? trades : TRADE_IDS), true) ? 1 : 0;
+  return startGuild(city, pick(trades.length ? trades : TRADE_IDS), true, climbs) ? 1 : 0;
 }
 
 // Cities with a grown guild, and with one that wants for nothing, as each reign ends.
@@ -130,7 +132,7 @@ function countReign(name, reign) {
 
 const rows = {};
 const reigns = {};
-for (const [name, { shops, start = [], every, until = Infinity }] of Object.entries(PLANS)) {
+for (const [name, { shops, start = [], every, until = Infinity, climbs }] of Object.entries(PLANS)) {
   const total = {
     seasons: 0,
     gold: 0,
@@ -173,7 +175,11 @@ for (const [name, { shops, start = [], every, until = Infinity }] of Object.entr
         }
       }
       if (every && season % every === 0 && now().reign <= until) {
-        begun += opensASchool();
+        begun += opensASchool(climbs);
+      }
+      const school = climbs && now().gold >= CAREFUL.gold && allGuilds().find(canStepUp);
+      if (school) {
+        stepUp(school, true);
       }
       const [next] = wanted;
       if (next && canTeach(...next) && now().grain > 25 && startGuild(...next)) {

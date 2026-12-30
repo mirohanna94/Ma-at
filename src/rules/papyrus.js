@@ -5,11 +5,11 @@
 import { FULL_CREW } from "./city-crews.js";
 import { loadsOnTheRiver } from "./metals.js";
 import { state } from "./state.js";
-import { shopSkill } from "./workshops.js";
+import { shopShare } from "./workshops.js";
 
 export const SCRIBES_USE = 1; // a season
 const FATHER_LEFT = 5;
-const MADE = { other: 1.6, good: 2.8, best: 4 }; // by a full crew in a season
+const MADE = 4; // by a full crew of a guild in a season
 
 export const round = (number) => Math.round(number * 10) / 10;
 
@@ -25,7 +25,7 @@ export const papyrusOnTheWay = () => loadsOnTheRiver().filter((load) => load.met
 // Whether somebody still writes down what goes in and out of the stores.
 export const storesAreCounted = () => !look().short;
 
-export const papyrusMade = (crew) => round((MADE[shopSkill(crew, "scrolls")] * crew.men) / FULL_CREW);
+export const papyrusMade = (crew) => round((MADE * shopShare(crew, "scrolls") * crew.men) / FULL_CREW);
 
 // What the pharaoh is told there is, when nobody has counted it. `shown` is the amount in the unit on the screen. The guess
 // stays the same all season, and gets worse with each season that passes.

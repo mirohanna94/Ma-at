@@ -68,12 +68,12 @@ test("cutting everything leaves stumps, and the logs come to the palace", () => 
   crewFrom(HERAKLEOPOLIS).metal = { wood: 4 };
   sendCrew(crewFrom(HERAKLEOPOLIS), "wood");
   acaciaPassesSeason();
-  assert.equal(acacia.wildGrown(HERAKLEOPOLIS), WILD - 3);
+  assert.equal(acacia.wildGrown(HERAKLEOPOLIS), WILD - 2);
   assert.equal(acacia.grownAt(EDFU), WILD);
   const [load] = acacia.acaciaOnTheWay();
-  assert.deepEqual([load.to, load.n, load.by], ["palace", 3, "felucca"]);
+  assert.deepEqual([load.to, load.n, load.by], ["palace", 1.3, "felucca"]);
   months(4);
-  assert.equal(now().acacia, 3);
+  assert.equal(now().acacia, 1.3);
 });
 
 test("a wood that is only thinned can be cut for ever, and one that is cleared doesn't come back", () => {

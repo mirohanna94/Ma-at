@@ -7,7 +7,6 @@ import { cheerEveryone } from "./moods.js";
 import { state } from "./state.js";
 
 export const WHAT_COPPER_MAKES = ["homes", "tools", "temples"];
-const WORTH = { other: 0.5, good: 0.8, best: 1 }; // how much use a thing is, by who made it
 const LASTS = { homes: 0.97, tools: 0.85 }; // what is left of it a season later
 const CHEERS = 1.4; // for all of Egypt, for each ten bars
 const PRIESTS_LIKE = 1.3;
@@ -33,11 +32,11 @@ const whereItGoes = (city) => {
   return standing.reduce((least, one) => (one.god < least.god ? one : least), here);
 };
 
-// A crew has used this much copper. Returns what they made of it.
-export function giveOutGoods(used, skill, city) {
+// A crew has used this much copper. `share` is how much use a thing is that they make. Returns what they made of it.
+export function giveOutGoods(used, share, city) {
   const goods = copperGoods();
   const what = goods.next;
-  const worth = used * WORTH[skill];
+  const worth = used * share;
   goods[what] = round(Math.min(HOLDS[what] ?? Infinity, goods[what] + worth));
   if (what === "homes") {
     cheerEveryone(worth * CHEERS);

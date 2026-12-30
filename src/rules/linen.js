@@ -4,9 +4,9 @@
 import { FULL_CREW } from "./city-crews.js";
 import { loadsOnTheRiver } from "./metals.js";
 import { state } from "./state.js";
-import { shopSkill } from "./workshops.js";
+import { shopShare } from "./workshops.js";
 
-const MADE = { other: 1, good: 2, best: 3 }; // by a full crew in a season
+const MADE = 3; // by a full crew of a guild in a season
 const LESS_FLAX = 0.5; // of that, while the farmers have barley where the flax was
 
 export const WHO_IT_IS_FOR = ["palace", "abroad", "dead"];
@@ -27,7 +27,7 @@ export const linenOnTheWay = () => loadsOnTheRiver().filter((load) => load.metal
 export const lessFlax = () => (state.weaving?.barley ?? -1) >= state.turn;
 
 export const linenMade = (crew) =>
-  round(((MADE[shopSkill(crew, "looms")] * crew.men) / FULL_CREW) * (lessFlax() ? LESS_FLAX : 1));
+  round(((MADE * shopShare(crew, "looms") * crew.men) / FULL_CREW) * (lessFlax() ? LESS_FLAX : 1));
 
 // A boat has come to the palace. Called from metals.js.
 export function linenArrives({ n }) {

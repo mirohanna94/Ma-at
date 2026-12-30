@@ -11,7 +11,7 @@ import {
   trainingNow,
 } from "./companies.js";
 import { TRAINING } from "./text.js";
-import { guildPower, guildsOf } from "../guilds/guilds.js";
+import { guildPower, guildsOf, isWholeGuild } from "../guilds/guilds.js";
 import { nubia } from "../lands/nubia.js";
 import { copperHeld, takeCopper, takeWeapons, weapons } from "../rules/metals.js";
 import { note } from "../rules/chronicle.js";
@@ -32,7 +32,7 @@ const FRIEND_OF_KUSH = 60;
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
 
 export const guildsThatTrain = () =>
-  guildsOf("soldiers").filter((guild) => guild.how !== "learning" && isStanding(guild.city));
+  guildsOf("soldiers").filter((guild) => isWholeGuild(guild) && isStanding(guild.city));
 
 export const kushSendsArchers = () => {
   const land = state.lands?.nubia;
@@ -56,7 +56,7 @@ const inHand = (thing) => (thing === "copper" ? copperHeld() : state[thing] || 0
 // Why it can't be done now: "guild", "full", "busy", "kush", or what is missing as [[thing, amount]]. Nothing if it can.
 export function whyNot(city, kind) {
   const guild = soldiersGuildAt(city);
-  if (!guild || !AT_ONCE[guild.how] || guild.closed) {
+  if (!guild || !isWholeGuild(guild) || !AT_ONCE[guild.how] || guild.closed) {
     return "guild";
   }
   if (raisedAt(city) + learningAt(city).length >= MOST_FROM_A_GUILD) {
