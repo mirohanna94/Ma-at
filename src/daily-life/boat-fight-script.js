@@ -33,8 +33,7 @@ export const BEATS = [
   ["shake", 1.2, "He shakes himself like a dog"],
   ["dries", 3.4, "He dries himself off"],
   ["throws", 1.0, "He throws the cloth down behind him"],
-  ["friends", 1.7, "A last knock of the poles, as friends"],
-  ["back", 4.6, "The boats part, and the work goes on"],
+  ["back", 4.6, "A nod across the water, and everybody goes back to work"],
 ].reduce((beats, [name, lasts, what]) => {
   const at = beats.length ? beats.at(-1).at + beats.at(-1).lasts : 0;
   return [...beats, { name, at, lasts, what, number: beats.length + 1 }];
@@ -68,11 +67,9 @@ export const SLIPS = when("heave", 0.95);
 export const ABOARD = when("again", 1.0);
 
 export const PICKS_UP = { small: when("seen", 1.45), big: when("seen", 1.27) };
-export const LAYS_DOWN = { small: when("back", 1.0), big: when("back", 0.8) };
-export const POLE_FOUND = when("dries", 3.02); // his mate picks up the pole that he dropped
-export const POLE_GIVEN = when("friends", 0.36);
+export const LAYS_DOWN = { small: when("back", 1.4), big: LASTS };
 export const LEAVES_HIS_POLE = when("hand", 0.15);
-export const TAKES_HIS_POLE = when("friends", 1.2);
+export const TAKES_HIS_POLE = when("back", 0.5);
 export const CLOTH_FOUND = when("stands", 1.22);
 export const CLOTH_THROWN = when("dries", 0.1);
 export const CLOTH_CAUGHT = when("dries", 0.42);
@@ -641,54 +638,26 @@ function big() {
     });
   });
 
-  during(t, "friends", (k) => {
-    // Reaches back for the pole that his mate holds out, brings it round, and holds it up for a last knock.
-    k(0.24, {
-      frontHand: [0.12, -0.1, -0.06],
-      backHand: [-0.15, -0.05, 0.15],
-      twist: 0.6,
-      lean: 0.2,
-      hip: [-0.05, 0.36, 0.01],
-      face: 0.45,
-      fist: 0.2,
-    });
-    k(0.32, { fist: 1 });
-    k(0.3, { grip: [0.14, -0.08, 0.0], pole: [0.1, 0.9], reach: 0.6, apart: 0.2 });
-    k(0.42, { frontFree: 0.3, backFree: 0.3, bend: 0.08, frontHand: [0.14, -0.08, -0.06] });
-    k(0.54, { frontFree: 0, backFree: 0, face: 0.3, twist: 0.2, lean: 0.04 });
-    k(0.62, {
-      face: 0.0,
-      pole: [0.1, 1.0],
-      grip: [0.14, 0.02, 0.05],
-      hip: [-0.01, 0.37, 0],
-      bend: -0.04,
-      reach: 0.73,
-    });
-    k(0.9, { pole: [0.0, 0.5], grip: [0.21, 0.02, 0.05], hip: [0.03, 0.36, 0], bend: 0.12 });
-    k(1.15, { pole: [0.08, 0.85], grip: [0.16, 0.02, 0.05], hip: [0, 0.37, 0], bend: 0.0 });
-    k(1.7, { pole: [0.1, 0.95], grip: [0.15, 0.0, 0.05], hip: [0, 0.372, 0], bend: 0.02, reach: 0.65 });
-  });
-
   during(t, "back", (k) => {
-    // Lays the pole down, and picks the net up again.
-    k(0.1, { face: 0 });
-    k(0.75, { hip: [-0.02, 0.25, 0], bend: 1.0, face: 0.25, pole: [0.0, 0.0], grip: [0.13, -0.27, 0.03] });
-    k(0.75, { frontHand: [0.14, -0.27, -0.05], backHand: [0.02, -0.28, 0.08] });
-    k(0.76, { frontFree: 0, backFree: 0 });
-    k(0.86, { frontFree: 1, backFree: 1 });
-    k(1.45, {
-      hip: [0, 0.355, 0],
-      bend: 0.25,
+    // Enough for today: a nod to the one who pushed him in, and down to the net again. His pole stays where it fell.
+    k(0.3, { frontHand: [0.08, -0.22, -0.13], backHand: [0.08, -0.22, 0.13], twist: -0.1, fist: 0 });
+    k(0.4, { bend: 0.02, face: 0.55 });
+    k(0.62, { bend: 0.24 });
+    k(0.95, { bend: 0.04, hip: [0, 0.37, 0] });
+    k(1.2, { twist: 0, face: 0.6 });
+    k(1.75, {
+      hip: [0, 0.35, 0],
+      bend: 0.3,
       face: 0.95,
       rope: 0,
       frontHand: [0.13, -0.18, -0.09],
       backHand: [0.13, -0.18, 0.09],
     });
-    k(1.95, { ...AT_THE_NET, twist: 0 });
+    k(2.3, { ...AT_THE_NET, twist: 0 });
   });
-  steps(t, "front", when("back", 0.9), when("back", 1.15), [0.05, -0.05]);
-  steps(t, "back", when("back", 1.15), when("back", 1.4), [-0.06, 0.06]);
-  pullsNet(t, LASTS - PULL * 4, LASTS + WORK_LASTS + PULL);
+  steps(t, "front", when("back", 1.15), when("back", 1.42), [0.05, -0.05]);
+  steps(t, "back", when("back", 1.42), when("back", 1.7), [-0.06, 0.06]);
+  pullsNet(t, LASTS - PULL * 6, LASTS + WORK_LASTS + PULL);
   return t;
 }
 
@@ -1026,21 +995,16 @@ function small() {
     k(1.9, { hip: [-0.01, 0.365, -0.01], bend: 0.08, twist: 0.2 });
     k(3.4, { hip: [0, 0.365, 0], bend: 0.05, twist: 0.25, pole: [0.1, 1.35], grip: [0.15, 0.0, 0.02] });
   });
-  during(t, "friends", (k) => {
-    k(0.6, { pole: [0.12, 1.0], grip: [0.15, 0.02, 0.05], twist: 0.3, hip: [-0.01, 0.365, 0], bend: 0.0 });
-    k(0.9, { pole: [0.0, 0.52], grip: [0.21, 0.02, 0.05], hip: [0.03, 0.355, 0], bend: 0.14 });
-    k(1.15, { pole: [0.08, 0.9], grip: [0.16, 0.02, 0.05], hip: [0, 0.365, 0], bend: 0.02 });
-    // A nod of the whole back: until next month.
-    k(1.45, { bend: 0.3, nod: 0.1 });
-    k(1.7, { bend: 0.06, nod: 0, pole: [0.1, 0.95], grip: [0.15, 0, 0.05] });
-  });
   during(t, "back", (k) => {
-    k(0.3, { face: 0, bend: 0.05, hip: [0, 0.365, 0], reach: 0.65 });
-    k(0.95, { hip: [-0.02, 0.24, 0], bend: 1.02, face: 0.25, pole: [0, 0], grip: [0.13, -0.27, 0.03] });
-    k(0.95, { frontHand: [0.14, -0.27, -0.05], backHand: [0.02, -0.28, 0.08], fist: 1 });
-    k(0.96, { frontFree: 0, backFree: 0 });
-    k(1.06, { frontFree: 1, backFree: 1 });
-    k(1.65, {
+    // Nods back with his whole back: until another day. Then his pole goes down, and he takes his net.
+    k(0.35, { bend: 0.03, nod: 0 });
+    k(0.75, { bend: 0.3, nod: 0.1 });
+    k(1.0, { bend: 0.06, nod: 0, pole: [0.1, 0.95], grip: [0.15, 0, 0.05], face: 0, reach: 0.65 });
+    k(1.35, { hip: [-0.02, 0.24, 0], bend: 1.02, face: 0.25, pole: [0, 0], grip: [0.13, -0.27, 0.03] });
+    k(1.35, { frontHand: [0.14, -0.27, -0.05], backHand: [0.02, -0.28, 0.08], fist: 1 });
+    k(1.36, { frontFree: 0, backFree: 0 });
+    k(1.46, { frontFree: 1, backFree: 1 });
+    k(2.05, {
       hip: [0, 0.35, 0],
       bend: 0.25,
       face: 0.95,
@@ -1048,11 +1012,11 @@ function small() {
       frontHand: [0.13, -0.18, -0.09],
       backHand: [0.13, -0.18, 0.09],
     });
-    k(2.0, { ...AT_THE_NET, twist: 0 });
+    k(2.5, { ...AT_THE_NET, twist: 0 });
   });
-  steps(t, "front", when("back", 1.1), when("back", 1.35), [0.05, -0.05]);
-  steps(t, "back", when("back", 1.35), when("back", 1.6), [-0.06, 0.06]);
-  pullsNet(t, LASTS - PULL * 4, LASTS + WORK_LASTS + PULL);
+  steps(t, "front", when("back", 1.5), when("back", 1.75), [0.05, -0.05]);
+  steps(t, "back", when("back", 1.75), when("back", 2.0), [-0.06, 0.06]);
+  pullsNet(t, LASTS - PULL * 6, LASTS + WORK_LASTS + PULL);
   return t;
 }
 
@@ -1297,37 +1261,17 @@ function mateOfBig() {
     k(1.8, { look: 0.2 });
     k(2.1, { look: 0 });
   });
-  during(t, "dries", (k) => {
-    // Then he bends for the pole that was dropped, and gives it back.
-    k(2.6, { hip: [0, 0.365, 0], bend: 0.05 });
-    k(3.0, {
-      hip: [-0.02, 0.23, 0],
-      bend: 1.05,
-      frontHand: [0.14, -0.27, -0.02],
-      backHand: [0.03, -0.22, 0.13],
-      fist: 1,
-    });
-  });
   during(t, "throws", (k) => {
-    k(0.1, { frontHand: [0.16, -0.08, -0.05], backHand: [0.06, -0.2, 0.13], bend: 0.1, hip: [0, 0.36, 0] });
     // Leans back a little from what lands at his feet.
-    k(0.75, { bend: 0.04 });
-    k(0.95, { bend: -0.05, hip: [-0.02, 0.365, 0] });
+    k(0.0, { hip: [0, 0.368, 0], bend: 0.0 });
+    k(0.7, { bend: 0.06 });
+    k(0.92, { bend: -0.08, hip: [-0.02, 0.365, 0] });
   });
-  during(t, "friends", (k) => {
-    k(0.0, {
-      frontHand: [0.16, -0.08, -0.05],
-      backHand: [0.06, -0.2, 0.13],
-      fist: 1,
-      bend: 0.1,
-      hip: [0, 0.36, 0],
-    });
-    k(0.24, { frontHand: [0.23, -0.02, 0.13], bend: 0.3, twist: -0.3, hip: [0.05, 0.35, 0] });
-    k(0.36, { frontHand: [0.23, -0.02, 0.13] });
-    k(0.6, { frontHand: [0.08, -0.15, -0.08], bend: 0.04, twist: 0.2, face: 0.1, hip: [0, 0.36, 0] });
-    k(1.0, { frontHand: [0.1, 0.0, 0.08], backHand: [0.12, -0.1, 0.15] });
-    k(1.1, { frontFree: 1, backFree: 1, ...pick(AT_THE_POLE, "grip", "pole", "reach", "apart") });
-    k(1.3, { frontFree: 0, backFree: 0, face: 0 });
+  during(t, "back", (k) => {
+    k(0.0, { bend: 0.0, hip: [0, 0.365, 0], backHand: [0.02, -0.2, 0.105], frontHand: [0.02, -0.2, -0.105] });
+    k(0.38, { frontHand: [0.1, 0.0, 0.08], backHand: [0.12, -0.1, 0.15], fist: 1, twist: 0.1 });
+    k(0.4, { frontFree: 1, backFree: 1, ...pick(AT_THE_POLE, "grip", "pole", "reach", "apart") });
+    k(0.6, { frontFree: 0, backFree: 0, face: 0 });
   });
   punts(t, LASTS - PUSH * 2, LASTS + WORK_LASTS + PUSH);
   return t;
@@ -1451,9 +1395,8 @@ export const EYES = {
     [when("dries", 2.7), "deck"],
     [when("throws", 0.2), "heap"],
     [when("throws", 1.0), "mateOfBig.head"],
-    [when("friends", 0.4), "small.head"],
-    [when("back", 0.35), "deck"],
-    [when("back", 1.0), "net"],
+    [when("back", 0.1), "small.head"],
+    [when("back", 1.1), "net"],
   ]),
   small: looks([
     [0, "net"],
@@ -1476,8 +1419,8 @@ export const EYES = {
     [when("up", 0.15), "big.head"],
     [when("shake", 0.3), "deck"],
     [when("shake", 0.95), "big.head"],
-    [when("back", 0.55), "deck"],
-    [when("back", 1.2), "net"],
+    [when("back", 0.95), "deck"],
+    [when("back", 1.6), "net"],
   ]),
   mateOfBig: looks([
     [0, "ahead"],
@@ -1490,9 +1433,9 @@ export const EYES = {
     [when("under", 0.2), "splash"],
     [when("up", 0.15), "big.head"],
     [when("throws", 0.68), "heap"],
-    [when("friends", 0.05), "big.head"],
-    [when("friends", 0.7), "small.head"],
-    [when("back", 0.6), "ahead"],
+    [when("back", 0.1), "tip"],
+    [when("back", 0.8), "big.head"],
+    [when("back", 1.9), "ahead"],
   ]),
   mateOfSmall: looks([
     [0, "ahead"],
@@ -1536,8 +1479,8 @@ export const BOATS = makeTracks({ apart: 1.5 })
   .key(when("givesWay", 0.1), { apart: 0.845 })
   .key(when("givesWay", 0.9), { apart: 0.895 })
   .key(when("teeter", 0), { apart: 0.9 })
-  .key(when("friends", 0.9), { apart: 0.9 })
-  .key(when("friends", 1.6), { apart: 0.92 })
+  .key(when("back", 0.4), { apart: 0.9 })
+  .key(when("back", 1.4), { apart: 0.92 })
   .key(LASTS - 0.7, { apart: 1.49 })
   .key(LASTS, { apart: 1.5 });
 

@@ -12,6 +12,7 @@ const { BEATS, CLOTH_DROPPED, CLOTH_FOUND, HIT, LASTS, PASSES, SWEEPS, WORK_LAST
   await import("../src/daily-life/boat-fight-script.js");
 const { clothPlace, DECK, makeScene, sceneAt } = await import("../src/daily-life/boat-fight-scene.js");
 const { clothOf } = await import("../src/daily-life/boat-fight-cloth.js");
+const { makeWork } = await import("../src/daily-life/boat-fight-work.js");
 const { makeWater } = await import("../src/daily-life/boat-fight-water.js");
 
 const file = (name) => readFileSync(new URL(`../src/assets/people/${name}`, import.meta.url));
@@ -174,4 +175,50 @@ test("the cloth goes round the one who dries himself, and lies in the boat befor
   assert.ok(nearest(lands) < 0.12, "and there it lies");
   assert.ok(seen(CLOTH_FOUND - 0.1)[1] < 0.12, "it lies there before");
   assert.ok(seen(CLOTH_DROPPED + 1)[1] < 0.12, "and after");
+});
+
+// Numbers that look like chance and are the same every time.
+const chanceFrom = (seed) => () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+test("their work never comes round again, nobody jumps, and they get in step for a fight", () => {
+  const work = makeWork(chanceFrom(7));
+  const [step, calledAt] = [1 / 30, 170];
+  let second = LASTS;
+  let [before, readyAt] = [null, 0];
+  const rounds = [];
+  const busy = new Set();
+  for (let passed = 0; passed < 185 && !readyAt; passed += step) {
+    work.goOn(step, passed > calledAt);
+    second += step;
+    if (second >= LASTS + WORK_LASTS) {
+      readyAt = work.inStep() && passed > calledAt ? passed : 0;
+      second -= readyAt ? LASTS + WORK_LASTS : WORK_LASTS;
+      rounds.push(before);
+    }
+    sceneAt(scene, second, readyAt ? null : work);
+    const now = Object.fromEntries(
+      NAMES.flatMap((name) => {
+        const { head, belly, hands, at } = scene.people[name];
+        const all = [head, belly, ...hands.map((hand) => hand.clone().applyMatrix4(at))];
+        return all.map((place, i) => [name + i, place.clone()]);
+      }),
+    );
+    for (const part in before ?? {}) {
+      const far = now[part].distanceTo(before[part]) / step;
+      assert.ok(Number.isFinite(far) && far < 3.5, `${part} goes ${far} a second after ${passed}`);
+    }
+    before = now;
+    NAMES.forEach((name) => work.men[name].moment && busy.add(work.men[name].moment));
+  }
+  assert.ok(readyAt > calledAt, "they get ready to fight");
+  assert.ok(busy.size >= 8, `${busy.size} different moments`);
+  // The same second of two rounds is never the same picture.
+  rounds.slice(1, 30).forEach((one, i) => {
+    rounds.slice(1, i + 1).forEach((other) => {
+      const most = Math.max(...Object.keys(one).map((part) => one[part].distanceTo(other[part])));
+      assert.ok(most > 0.02, `rounds are alike: ${most}`);
+    });
+  });
 });
