@@ -30,6 +30,7 @@ import { sayOnBoard } from "./on-the-water.js";
 import { busy, setBusy } from "./session.js";
 import { fromThePalace } from "./sailing.js";
 import { openSheet } from "./sheets.js";
+import { grainShown } from "./tablet.js";
 import { playBattle, senetTable } from "./turn.js";
 import { yearsPass } from "./years-pass.js";
 
@@ -118,7 +119,7 @@ async function theWorkers() {
   );
   state.childhood.pointAt = "grain";
   reveal("grain", "s1");
-  const countBefore = grainCount();
+  const countBefore = grainShown();
   await letThem("workers", "s1", {
     text: answer + words.ask,
     asks: [
@@ -135,14 +136,11 @@ async function theWorkers() {
   await talkBeside(
     father({
       mood: fuller ? "pleased" : "calm",
-      text: (fuller ? words.more : words.less)(countBefore, grainCount()),
+      text: (fuller ? words.more : words.less)(countBefore, grainShown()),
       opts: [{ t: words.done, f: () => null }],
     }),
   );
 }
-
-// The count of grain as the top corner shows it.
-const grainCount = () => byId("res").querySelector("b").textContent;
 
 async function theCourt() {
   const words = THE_COURT;

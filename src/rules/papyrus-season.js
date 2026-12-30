@@ -11,8 +11,8 @@ import { practise } from "./workshops.js";
 import { countedAgain, papyrusIsGone, papyrusIsLow } from "../events/papyrus.js";
 import { PAPYRUS_NOTES } from "../text/papyrus.js";
 
-const KEPT = 6; // what the palace has room for. The rest is sold abroad
-const WORTH = 0.2; // gold for each hundred rolls
+export const KEPT = 6; // what the palace has room for. The rest is sold abroad
+export const WORTH = 0.2; // gold for each hundred rolls
 const LOW = 2;
 const GRAIN_TAKEN = 0.04; // of what is in the store, for each season that nobody writes it down
 const MOST_GRAIN = 8;

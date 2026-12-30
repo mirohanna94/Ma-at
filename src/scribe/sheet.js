@@ -47,6 +47,7 @@ import {
   PARTS,
   sealFile,
   signsOf,
+  wouldBring,
 } from "./season.js";
 import { CITIES } from "../text/cities.js";
 import { SHEET } from "./text.js";
@@ -367,13 +368,23 @@ export function redInk(job, held = null) {
   } else {
     lines = nothingToDo(job)
       ? [nothingToDo(job)]
-      : [...(isGuildWork(job) ? [`Led by ${leaders(job)}`] : []), `${SHEET.oneEats} ${oneEats(job)} ${COIL}`];
+      : [
+          ...(isGuildWork(job) ? [`Led by ${leaders(job)}`] : []),
+          `${SHEET.oneEats} ${oneEats(job)} ${COIL}`,
+          ...wouldBring(job),
+        ];
   }
   const most = Math.max(2, Math.floor(((page.cell - y - 4) * fit) / step) + 1);
-  return lines
-    .flatMap((text) => wrap(text, size, room))
-    .slice(0, most)
-    .map((text, line) => ({ text, at: [x, cellTop(job) + y * fit + line * step, size, room] }));
+  // Half a sentence could say something else, so what doesn't fit is left out whole.
+  const fits = [];
+  for (const text of lines) {
+    const wrapped = wrap(text, size, room);
+    if (fits.length && fits.length + wrapped.length > most) {
+      break;
+    }
+    fits.push(...wrapped.slice(0, most));
+  }
+  return fits.map((text, line) => ({ text, at: [x, cellTop(job) + y * fit + line * step, size, room] }));
 }
 export function drawWork(ctx, part, { held = null, writing = null } = {}) {
   const [wide] = page.work;

@@ -22,6 +22,15 @@ export const COMES_TO = {
     "The overseer would rather not say how long it’ll take": "A very long time",
   },
 };
+// What the things that come of it are good for. Each has to fit on a line or two beside the signs.
+export const WORTH = {
+  scribes: "Your scribes use it all",
+  papyrus: "Scribes use {used}, +{gold} deben",
+  linen: "Sells for {gold} deben",
+  stone: "{building} takes {stone}",
+  copper: "Makes weapons for {men} men",
+  acacia: "A furnace burns {logs} a season",
+};
 export const WHY_NOT = {
   nothing: "There’s nothing to do there yet",
   nobody: "First send {leaders}",

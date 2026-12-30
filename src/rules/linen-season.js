@@ -13,8 +13,8 @@ import { practise } from "./workshops.js";
 import { barleyOrFlax, firstCloth, shipFromByblos, wrappedInASail } from "../events/linen.js";
 import { LINEN_NOTES } from "../text/linen.js";
 
-const KEPT = { palace: 10, abroad: SAILS, dead: SAILS };
-const WORTH = 0.6; // gold for each ten bolts
+export const KEPT = { palace: 10, abroad: SAILS, dead: SAILS };
+export const WORTH = 0.6; // gold for each ten bolts
 const A_YEARS_WRAPPING = 6; // after this much has been given, people speak of it as something the pharaoh did
 const COMES = 0.4; // how likely somebody is to come in a season when they have a reason to
 const QUIET = 5; // seasons after that before anybody else does

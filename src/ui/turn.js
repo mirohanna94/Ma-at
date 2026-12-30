@@ -1,5 +1,6 @@
 // The End season button, and running the scenes that wait their turn.
 import { nobodyAskedFor, sendToTheLine } from "../audience/line.js";
+import { goodsIcon, hasIcon } from "../art/goods-icons.js";
 import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
@@ -14,11 +15,11 @@ import { state } from "../rules/state.js";
 import { workResult } from "../rules/work.js";
 import { createSenetTable } from "../senet/table.js";
 import { sound } from "../sound/music.js";
-import { amountOf, COIL, hundredsOfSacks } from "../text/amounts.js";
+import { amountOf, hundredsOfSacks } from "../text/amounts.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
 import { shareOutHunger } from "./hunger-wall.js";
-import { refreshHud, YIELD_GLYPHS } from "./hud.js";
+import { refreshHud } from "./hud.js";
 import { playerDid } from "./lesson-steps.js";
 import { clearLandNews, lookAtLand, lookWhere, watchLandFromBarge } from "./land-news.js";
 import { placeTags } from "./map-tags.js";
@@ -149,14 +150,14 @@ export function setUpTurnButtons() {
         const hidden = placeTags[place].style.visibility === "hidden";
         const float = make("div", "float");
         float.append(
-          gain.u === "%" ? "" : make("i", "hg", YIELD_GLYPHS[gain.u]),
+          hasIcon(gain.u) ? goodsIcon(gain.u) : "",
           "+" +
             (gain.u === "%"
               ? gain.v + "%"
               : gain.u === "grain"
                 ? hundredsOfSacks(gain.v)
                 : amountOf(gain.u, gain.v)),
-          gain.u === "grain" ? make("i", "hg coil", COIL) : "",
+          gain.u === "grain" ? goodsIcon("rope") : "",
         );
         float.style.left =
           (hidden ? screenWidth / 2 + (resultIndex - 2) * 70 : bounds.x + bounds.width / 2) + "px";
@@ -167,7 +168,6 @@ export function setUpTurnButtons() {
         setTimeout(() => float.remove(), 1500 + resultIndex * 130);
         resultIndex++;
       });
-    const before = [state.grain, state.stone, state.gold];
     setTimeout(
       () => {
         passSeason();
@@ -185,12 +185,6 @@ export function setUpTurnButtons() {
           watchLandFromBarge(barge.st.x, PALACE_QUAY_X);
         }
         refreshHud();
-        [...byId("res").children].slice(0, 3).forEach((element, index) => {
-          const after = [state.grain, state.stone, state.gold][index];
-          if (after !== before[index]) {
-            element.classList.add(after > before[index] ? "up" : "dn");
-          }
-        });
         // The pharaoh comes home from a city before anything happens at the palace.
         if (sailing) {
           // Now and then something happens on the boat first.
