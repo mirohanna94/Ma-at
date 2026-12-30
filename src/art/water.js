@@ -2,6 +2,7 @@
 import { BufferGeometry, CircleGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh } from "three";
 import { addMesh, material } from "./shapes.js";
 import { world } from "./stage.js";
+import { withMouth } from "./river-mouths.js";
 import { waterMaterial } from "./water-look.js";
 import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
@@ -394,14 +395,18 @@ function buildLake() {
 // The arms of the river in the Delta, and the channel to the Fayum: water on a bed of mud, laid on the flat green land.
 export function buildStreams() {
   const mud = material("#8f7546", { side: DoubleSide, flatShading: false });
-  const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.06 });
+  const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.06, narrow: true });
+  water.vertexColors = true; // it fades into the river
   for (const { line, half } of STREAMS) {
-    addRibbon(line, half + 0.13, 0.094, mud);
-    addRibbon(line, half, 0.106, water).renderOrder = 1;
+    addRibbon(line, half + 0.13, 0.094, mud, { mouth: "mud" });
+    addRibbon(line, half, 0.106, water, { mouth: "water" }).renderOrder = 0.5; // the flood comes over it
   }
 }
 
-export function addRibbon(line, half, height, look) {
+export function addRibbon(points, half, height, look, { mouth } = {}) {
+  const begins = mouth ? withMouth(points, height, mouth) : null;
+  const line = begins ? begins.map(({ x, z }) => [x, z]) : points;
+  const solid = [];
   const parts = [];
   const shores = [];
   const order = [];
@@ -410,11 +415,13 @@ export function addRibbon(line, half, height, look) {
     const [toX, toZ] = line[Math.min(line.length - 1, i + 1)];
     const length = Math.hypot(toX - fromX, toZ - fromZ);
     // A little wider here and narrower there, like any river.
-    const wide = (half * (1 + 0.12 * Math.sin(i * 0.9))) / length;
+    const wide = (half * (1 + 0.12 * Math.sin(i * 0.9)) * (begins?.[i].wide ?? 1)) / length;
     const acrossX = -(toZ - fromZ) * wide;
     const acrossZ = (toX - fromX) * wide;
     // It dips under the river where it begins, and under the sea where it ends.
-    const y = i === 0 || x < coastAt(z) - 0.3 ? -0.13 : height;
+    const opens = begins && begins.length !== points.length;
+    const y = (i === 0 && !opens) || x < coastAt(z) - 0.3 ? -0.13 : (begins?.[i].height ?? height);
+    solid.push(...[0, 1].flatMap(() => [1, 1, 1, begins?.[i].solid ?? 1]));
     parts.push(x + acrossX, y, z + acrossZ, x - acrossX, y, z - acrossZ);
     shores.push(-half, half, 0, half, half, 0);
     if (i) {
@@ -432,6 +439,7 @@ export function addRibbon(line, half, height, look) {
       3,
     ),
   );
+  shape.setAttribute("color", new Float32BufferAttribute(solid, 4));
   shape.setIndex(order);
   const mesh = new Mesh(shape, look);
   mesh.receiveShadow = true;

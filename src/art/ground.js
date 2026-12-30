@@ -83,7 +83,12 @@ export function groundHeight(x, z) {
   }
   y = Math.min(y, canaanLakes(x, z));
   y = lerp(y, 0.06, besideCanal(x, z)); // so that water could run there one day
-  y = lerp(y, FLOOR_HEIGHT, levelGround(x, z) * (1 - canalBed(x, z)));
+  const level = levelGround(x, z);
+  if (level) {
+    // No city raises the banks of a channel.
+    const fromWater = clamp((farFromStreams(x, z) - 0.2) / 0.7, 0, 1);
+    y = lerp(y, FLOOR_HEIGHT, level * fromWater * (1 - canalBed(x, z)));
+  }
   if (x < coast) {
     y = Math.min(y, -0.02 - (coast - x) * 0.14);
   }

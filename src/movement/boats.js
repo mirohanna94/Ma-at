@@ -115,11 +115,14 @@ export function animateArmyBoats(seconds, time) {
       const lag = boat.userData.x;
       boat.position.set(
         lag,
-        -0.05 + Math.sin(time * 1.7 + index) * 0.02,
+        boatHeight() + 0.05 + Math.sin(time * 1.7 + index) * 0.02,
         riverZ(lag) + midStream(lag) + (index % 2 ? 0.3 : -0.3),
       );
       boat.rotation.y = Math.PI / 2;
       boat.visible = lag < RIVER_END;
+      if (boat.visible) {
+        noteBoat("felucca", lag, boat.position.z, Math.PI / 2, boat.scale.x);
+      }
       passes(
         "army" + index,
         lag,

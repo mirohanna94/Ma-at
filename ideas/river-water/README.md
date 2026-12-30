@@ -53,6 +53,23 @@ each now has its own look (`FLOOD_LOOKS` in `src/art/water.js`, `floodEdge` in `
 
 It is only how the map looks. No number in the game changed.
 
+## Wakes behind the boats
+
+Asked for 2026-12-30: "boats in nile should leave a wake as they pass through - bigger b oat bigger wake". Built on a branch,
+waiting for a verdict.
+
+- Two white lines open out from the bow, short crests peel off them, and white water churns at the stern. It stays where it was
+  made, spreads, and is gone some seconds after the boat has stopped.
+- Length, width and strength follow from how big the boat is and how fast it goes (`src/movement/wake-size.js`).
+- Every boat that is noted in `src/movement/boats-afloat.js` has one by itself (`src/movement/wakes.js`,
+  `src/art/wake-look.js`). A new kind of boat only has to be noted there. What is tied up is noted too, and has none.
+
+## Where a channel leaves the river
+
+Mended 2026-12-30, after a glitch was seen beside Herakleopolis. A channel lies higher than the river, so its water now opens out
+at the bank and runs over the edge (`src/art/river-mouths.js`), the ground beside a city no longer ends in a step, and the old
+city channels are hidden once houses stand on them, because pieces of them were left lying at the side.
+
 ## What it was made after
 
 Looked at for the idea only. Nothing was copied: Wind Waker HD (broken foam at a beach, with a second line further out),
