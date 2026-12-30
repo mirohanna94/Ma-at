@@ -3777,6 +3777,9 @@ canvas.signs {
     flex-direction: row;
     gap: 6px;
   }
+  #court #waysout :is(#walk, #night) {
+    font-size: 17px;
+  }
 }
 
 /* on a narrow screen the boat has a row of its own */
