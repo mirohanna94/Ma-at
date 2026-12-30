@@ -1,4 +1,5 @@
 // Ending a season: the harvest, the flood, building work and unrest.
+import { seasonEndsForThoseWaiting } from "../audience/stand-in.js";
 import { greaterTempleStands } from "../events/lost-temple.js";
 import { GREATER_TEMPLE } from "../text/lost-temple.js";
 import { placeOf } from "../text/upkeep.js";
@@ -11,6 +12,7 @@ import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
 import "../events/house-of-life.js";
 import "../events/later-hunger.js";
+import "../audience/sent-away.js";
 import { settlementsSendSomebody } from "../events/settlement-visitors.js";
 import { drawEvent } from "../events/events.js";
 import { edfuPassesSeason } from "../events/hathor.js";
@@ -118,6 +120,7 @@ export function rollFlood() {
 }
 
 export function passSeason() {
+  seasonEndsForThoseWaiting();
   adviceRemembered();
   agendasPassSeason();
   const spent = monthsSpent();

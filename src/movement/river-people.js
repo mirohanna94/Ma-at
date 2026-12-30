@@ -2,6 +2,7 @@
 import { Vector3 } from "three";
 import { dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
+import { fearAt } from "../art/fear.js";
 import { stepSize } from "../art/small-scenes.js";
 import { onTheGroundIs, putThing } from "../art/river-life-models.js";
 import { stamp } from "../art/shapes.js";
@@ -135,7 +136,8 @@ export function drawAtWork(
   const watcher = (watchers[number] ??= { x, z });
   watcher.x = x;
   watcher.z = z;
-  const watching = still ? 0 : watchAmount(watcher, secondsNow, number);
+  const afraid = fearAt(x, z);
+  const watching = afraid || (still ? 0 : watchAmount(watcher, secondsNow, number));
   let pose = eases ? easedPose(watcher, job, beat) : jobPose(job, beat);
   let facing = turn;
   if (watching) {
@@ -147,8 +149,13 @@ export function drawAtWork(
       stamp.updateMatrix();
       drawThing(stamp.matrix, left);
     }
-    pose = watchPose(pose, child ? "waveBoth" : watchingPose(number), beat, watching);
-    facing = turnBetween(turn, facingBarge(x, z), watching);
+    if (afraid) {
+      // Raiders! They throw themselves on the ground, or stand there with their hands to their heads.
+      pose = watchPose(pose, number % 4 ? "bowedDown" : "wail", beat, afraid);
+    } else {
+      pose = watchPose(pose, child ? "waveBoth" : watchingPose(number), beat, watching);
+      facing = turnBetween(turn, facingBarge(x, z), watching);
+    }
   } else {
     drawStroke(job, beat, x, y, z, turn, SIZE, of);
   }

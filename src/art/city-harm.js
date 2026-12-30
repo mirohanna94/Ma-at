@@ -1,8 +1,11 @@
 // Shows a growing city burning, left behind and built again. What happened to it is in src/rules/city-harm.js; here it is
 // followed little by little, so that a fire spreads from house to house and nothing is ever suddenly gone.
 import { drawFire, drawSmoke, finishFires, startFires } from "./city-ruins.js";
-import { clamp } from "../lib/maths.js";
+import { clamp, lerp } from "../lib/maths.js";
 import { burnOn, firesIn, gateOf, healingOrder, raidOrder, revoltOrder } from "../map/city-harm.js";
+import { burnedBy, BURNS, planTorches } from "../map/torch-ways.js";
+import { beAfraid } from "./fear.js";
+import { groundHeight } from "./ground.js";
 import { cityHarm } from "../rules/city-harm.js";
 import { livedCitySize } from "../rules/great-cities.js";
 import { state } from "../rules/state.js";
@@ -10,7 +13,6 @@ import { beforeFire } from "../movement/raid-clock.js";
 import { view } from "../movement/camera.js";
 
 const KINDS = ["raid", "revolt"];
-const SPREADS = 0.09; // of the houses, in a second while you watch
 const FADES = 0.3;
 const DIES_DOWN = 0.35;
 const EMPTIES = 0.03; // of its size, in a second
@@ -36,7 +38,8 @@ function begin(plan, kind, { size, side, turn }) {
     fires: firesIn(plan, order),
     heal: healingOrder(plan, size),
     wall: kind === "raid" ? (side ? Math.sign(gate) : 0) : undefined,
-    most: 0,
+    most: 0, // the share of the houses that has caught fire
+    down: 0, // and that has fallen in
     healed: 0,
     scar: 1,
     fire: 0,
@@ -52,6 +55,51 @@ function harmSeen(index) {
   const { raid, ...others } = cityHarm(index);
   return raid && raid.turn === state.turn && beforeFire(index) ? others : cityHarm(index);
 }
+
+const isDry = (x, z) => groundHeight(x, z) > -0.15;
+
+// Every house catches fire when somebody's torch lands on it, or from the house next to it, and falls in a little later.
+function burnOnFrom(city, kind, shown, goal, seconds, atOnce) {
+  if (atOnce) {
+    shown.most = shown.down = goal.most;
+    delete shown.night;
+    return;
+  }
+  if (goal.most > shown.most && goal.most !== shown.night?.to) {
+    const { plan, size, ground } = city;
+    const [from, to] = [shown.most, goal.most];
+    const torches = planTorches({
+      plan,
+      size,
+      ground,
+      kind,
+      side: shown.side,
+      fires: shown.fires,
+      from,
+      to,
+      isDry,
+    });
+    const reached = Math.min(
+      ...torches.trips.map(({ starts, meets, speed }) => starts + meets / speed),
+      torches.lead,
+    );
+    shown.night = { ...torches, from, to, reached, age: 0 };
+  }
+  if (!shown.night) {
+    return;
+  }
+  shown.night.age += seconds;
+  Object.assign(shown, burnedBy(shown.night, shown.night.age));
+}
+
+const lastsUntil = ({ lead, lasts, trips }) =>
+  Math.max(lead + lasts + BURNS, ...trips.map(({ ends }) => ends));
+
+/** The burning that goes on now, for as long as anybody is about with a torch. */
+export const nightOf = (city) => {
+  const night = city.harm?.raid?.night ?? city.harm?.revolt?.night;
+  return night && night.age < lastsUntil(night) ? night : null;
+};
 
 // Moves what is shown on towards what has happened. Says whether any house has changed.
 export function followHarm(city, seconds, atOnce) {
@@ -82,8 +130,8 @@ export function followHarm(city, seconds, atOnce) {
     const step = atOnce ? 9 : seconds;
     const goal = now ?? { most: shown.most, healed: 1, scar: 0, turn: -99 };
     shown.turn = goal.turn;
-    const was = shown.most + shown.healed + shown.scar;
-    shown.most = towards(shown.most, goal.most, step * SPREADS * (atOnce ? 99 : 1));
+    const was = shown.most + shown.down + shown.healed + shown.scar;
+    burnOnFrom(city, kind, shown, goal, seconds, atOnce);
     shown.healed = atOnce
       ? goal.healed
       : towards(shown.healed, goal.healed, seconds * paceOf(goal.healed - shown.healed));
@@ -91,7 +139,7 @@ export function followHarm(city, seconds, atOnce) {
     const age = state.turn - goal.turn;
     shown.fire = towards(shown.fire, age === 0 ? 1 : 0, step * DIES_DOWN);
     shown.smoke = towards(shown.smoke, age < SMOKES_FOR ? 1 : 0, step * DIES_DOWN);
-    if (was !== shown.most + shown.healed + shown.scar) {
+    if (was !== shown.most + shown.down + shown.healed + shown.scar) {
       changed = true;
     }
     burnOn(shown.fires, shown, city.lived, step * (atOnce ? 9 : 1));
@@ -101,6 +149,9 @@ export function followHarm(city, seconds, atOnce) {
       changed = true;
     }
   }
+  const raiders = nightOf(city) === city.harm.raid?.night && nightOf(city);
+  const calm = raiders && lastsUntil(raiders) - raiders.age;
+  beAfraid(plan.index, plan.middle, raiders ? clamp(Math.min(raiders.age / 2 - 1, calm / 2), 0, 1) : 0);
   if (city.dying) {
     burnOn(city.dying, { most: 0, fire: 0, smoke: 0, healed: 1 }, 0, seconds);
     city.dying = city.dying.filter(({ fire, smoke }) => fire > 0 || smoke > 0);
@@ -123,13 +174,13 @@ export function harmOfPlot({ harm, lived, size }, number, { from }) {
     const one = harm[kind];
     if (one) {
       const order = one.order[number];
-      const caught = clamp((one.most * (1 + EDGE) - order) / EDGE, 0, 1);
+      const caught = clamp((one.down * (1 + EDGE) - order) / EDGE, 0, 1);
       const again = clamp((one.healed * (1 + BUILDING) - one.heal[number]) / BUILDING, 0, 1);
       if (caught * (1 - again) >= found.burned) {
         Object.assign(found, { burned: caught * (1 - again), caught, again });
       }
-      const near = clamp((one.most * (1 + EDGE) + 0.05 - order) / 0.05, 0, 1);
-      found.soot = Math.max(found.soot, one.most ? near * one.scar * 0.7 : 0);
+      const near = clamp((one.most - order) / Math.max(one.most - one.down, EDGE), 0, 1);
+      found.soot = Math.max(found.soot, one.most ? near * one.scar * lerp(0.38, 0.7, caught) : 0);
     }
   }
   return found;
@@ -138,17 +189,28 @@ export function harmOfPlot({ harm, lived, size }, number, { from }) {
 /** How much of the wall on this side has come down: -1 and 1 are its ends along the river, 0 is its back. */
 export function wallBroken({ harm }, side) {
   const raid = harm?.raid;
-  return raid && raid.wall === side ? clamp(raid.most * 4, 0, 1) * (1 - raid.healed) : 0;
+  if (!raid || raid.wall !== side) {
+    return 0;
+  }
+  const arrive = raid.night ? raid.night.age - raid.night.reached : 9;
+  return clamp(Math.max(raid.most * 4, arrive / 1.2 + 1), 0, 1) * (1 - raid.healed);
 }
 
 /** Fewer people in the streets while it burns, and for as long as houses are gone. */
-export const peopleGone = ({ harm }) =>
-  harm
-    ? KINDS.reduce((most, kind) => {
-        const one = harm[kind];
-        return one ? Math.max(most, one.most * (1 - one.healed) + one.fire * 0.3) : most;
-      }, 0)
-    : 0;
+export function peopleGone(city) {
+  const { harm } = city;
+  if (!harm) {
+    return 0;
+  }
+  const night = nightOf(city);
+  if (night && night.age < night.lead + BURNS * 3) {
+    return 1; // everybody runs home
+  }
+  return KINDS.reduce((most, kind) => {
+    const one = harm[kind];
+    return one ? Math.max(most, one.most * (1 - one.healed) + one.fire * 0.3) : most;
+  }, 0);
+}
 
 // Flames are drawn bigger from far away, so that they can be seen, but never too big for a small town.
 const FLAME_IN_TOWN = 0.13; // of how far the houses reach
@@ -159,7 +221,7 @@ const reachOf = ({ plan, size }) =>
     0,
   );
 
-export function animateFires(cities, floor, time) {
+export function animateFires(cities, floor, topOf, time) {
   startFires();
   const wanted = 0.42 + clamp(view.d / 80, 0, 0.9);
   for (const city of cities) {
@@ -173,11 +235,15 @@ export function animateFires(cities, floor, time) {
       city.reachedAt = city.size;
     }
     const size = Math.min(wanted, Math.max(0.3, city.reach * FLAME_IN_TOWN));
-    for (const { x, z, number, fire, smoke, smokes } of fires) {
+    const down = Math.max(...KINDS.map((kind) => city.harm?.[kind]?.down ?? 0));
+    for (const { x, z, number, fire, smoke, smokes, order, plot } of fires) {
+      // On the roof for as long as the house stands, and down with it.
+      const stands = clamp(1 - (down * (1 + EDGE) - order) / EDGE, 0, 1);
+      const up = topOf(plot) * stands;
       const own = 0.75 + ((number * 0.37) % 1) * 0.5;
-      drawFire(x, floor + 0.06, z, size * own, fire, time, number);
+      drawFire(x, floor + up + 0.02, z, size * own * (1 + stands * 0.35), fire, time, number);
       if (smokes) {
-        drawSmoke(x, floor + 0.2, z, 0.2 + size * 0.75, smoke, time, number);
+        drawSmoke(x, floor + up + 0.15, z, 0.2 + size * 0.75, smoke, time, number);
       }
     }
   }

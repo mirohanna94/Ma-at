@@ -529,6 +529,9 @@ function placeHouse(plot, wide) {
   place.updateMatrix();
 }
 
+/** How high the roof of a house is above the street. */
+export const houseTop = ({ kind, tall }) => kinds[kind].high * tall * HOUSE_SIZE;
+
 /** The houses that people are building now. They lay the row that isn't finished themselves (city-builders.js). */
 export const withBuilders = new Set();
 
@@ -736,7 +739,7 @@ export function animateGrowingCities(seconds, time) {
   const cities = grownCities.filter(inSight);
   const which = cities.map(({ plan }) => plan.index).join();
   const afresh = which !== seen.cities;
-  animateFires(cities, FLOOR, time);
+  animateFires(cities, FLOOR, houseTop, time);
   if (grew) {
     makeWay();
   }

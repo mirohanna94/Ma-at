@@ -1,4 +1,5 @@
 // Starts the game: builds the map, connects the buttons, then draws a frame over and over.
+import { setUpTheDoor } from "./ui/at-the-door.js";
 import { buildLandButtons } from "./ui/land-info.js";
 import { buildWorld } from "./art/build-world.js";
 import { watchWindowSize } from "./movement/camera.js";
@@ -46,6 +47,7 @@ buildWorld();
 newGame();
 setUpTurnButtons();
 setUpMenu();
+setUpTheDoor();
 buildMapTags();
 buildLandButtons();
 setUpMapInput();

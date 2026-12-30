@@ -98,7 +98,7 @@ function waysAt(index, place, pitches) {
     if (customers[i] === undefined && mayLook()) {
       const [matX, matZ] = matOf(place, pitch);
       customers[i] = null;
-      for (let tries = 0; tries < 2 && !customers[i]; tries++) {
+      for (let tries = 0; tries < 2 && doors.length && !customers[i]; tries++) {
         const door = doors[(i * 2 + tries * 3) % doors.length];
         const way = wayBetween([door.x, door.z], [matX + FROM_THE_MAT, matZ + 0.03], blocked);
         customers[i] = way && way.length < 13 ? way : null;
@@ -110,7 +110,7 @@ function waysAt(index, place, pitches) {
     // How far behind that the first row of goods lies.
     ways.store = { x: store[0], z: store[1], first: place.rows === 1 ? -0.27 : -0.51 };
     const door = doors.at(-3) ?? doors[0];
-    ways.porters = wayBetween([door.x, door.z], store, blocked);
+    ways.porters = door ? wayBetween([door.x, door.z], store, blocked) : null; // nobody lives near a market in a very small town
   }
   return ways;
 }

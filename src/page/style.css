@@ -1300,7 +1300,7 @@ h1 {
 /* Behind each person: painted blocks of stone, or bare stone. The royal family has a night sky. Most have a painted band
    from a real tomb above them, below them or both: grounds.js sets --bandabove and --bandbelow.
    --piece runs from 0 to 1 and picks the part of the stone, so the cracks and joints fall in a new place each time. */
-#pic[data-ground] {
+:is(#pic, .stonepiece)[data-ground] {
   --bandheight: 17px;
   --above: 0px;
   --below: 0px;
@@ -1321,15 +1321,15 @@ h1 {
     var(--bandbelow, none) 50% 100% / auto var(--bandheight) repeat-x,
     var(--ground);
 }
-#pic[data-above] {
+:is(#pic, .stonepiece)[data-above] {
   --above: calc(var(--bandheight) + 2px);
 }
-#pic[data-below] {
+:is(#pic, .stonepiece)[data-below] {
   --below: calc(var(--bandheight) + 2px);
 }
 /* The stone itself, and then a little of it again on top of the paint of the face. */
-#pic[data-ground]::before,
-#pic[data-ground]::after {
+:is(#pic, .stonepiece)[data-ground]::before,
+:is(#pic, .stonepiece)[data-ground]::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1339,32 +1339,32 @@ h1 {
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-#pic[data-ground]::after {
+:is(#pic, .stonepiece)[data-ground]::after {
   z-index: 1;
   opacity: var(--onface);
 }
-#pic[data-ground="royal"] {
+:is(#pic, .stonepiece)[data-ground="royal"] {
   --ground: #2b4b8f var(--stars);
 }
-#pic[data-ground="gold"] {
+:is(#pic, .stonepiece)[data-ground="gold"] {
   --ground: #d6a344;
 }
-#pic[data-ground="green"] {
+:is(#pic, .stonepiece)[data-ground="green"] {
   --ground: #6d9a7c;
 }
-#pic[data-ground="teal"] {
+:is(#pic, .stonepiece)[data-ground="teal"] {
   --ground: #3f8583;
 }
-#pic[data-ground="reed"] {
+:is(#pic, .stonepiece)[data-ground="reed"] {
   --ground: #a9ab74;
 }
-#pic[data-ground="clay"] {
+:is(#pic, .stonepiece)[data-ground="clay"] {
   --ground: #cf9468;
 }
-#pic[data-ground="rose"] {
+:is(#pic, .stonepiece)[data-ground="rose"] {
   --ground: #d8aa94;
 }
-#pic:is(
+:is(#pic, .stonepiece):is(
   [data-ground="blocks"],
   [data-ground="limestone"],
   [data-ground="sandstone"],
@@ -1377,32 +1377,32 @@ h1 {
   --stonesize: 300px;
   --stonelight: none;
 }
-#pic[data-ground="blocks"] {
+:is(#pic, .stonepiece)[data-ground="blocks"] {
   --ground: #f3e2bd;
   --stone: var(--wall);
   --stonesize: 480px;
   --stonelight: brightness(1.25) saturate(0.6);
 }
-#pic[data-ground="limestone"] {
+:is(#pic, .stonepiece)[data-ground="limestone"] {
   --ground: #f0e6cf;
 }
-#pic[data-ground="sandstone"] {
+:is(#pic, .stonepiece)[data-ground="sandstone"] {
   --ground: #dca763;
 }
-#pic[data-ground="greenstone"] {
+:is(#pic, .stonepiece)[data-ground="greenstone"] {
   --ground: #7f937c;
 }
-#pic[data-ground="alabaster"] {
+:is(#pic, .stonepiece)[data-ground="alabaster"] {
   --ground: #fbe9c0;
   --stone: url("./images/stone-alabaster.webp");
 }
-#pic[data-ground="redgranite"] {
+:is(#pic, .stonepiece)[data-ground="redgranite"] {
   --ground: #dc8468;
   --stone: url("./images/stone-granite.webp");
   --stonesize: 170px;
   --onface: 0.16;
 }
-#pic[data-ground="greygranite"] {
+:is(#pic, .stonepiece)[data-ground="greygranite"] {
   --ground: #a9a29c;
   --stone: url("./images/stone-granite.webp");
   --stonesize: 170px;
@@ -5404,5 +5404,241 @@ canvas.signs {
   }
   #families .view {
     padding: 16px 12px 6px;
+  }
+}
+
+/* the people at the door: faces set into a lintel under the top corners, and the stone that says what they want
+   (src/ui/at-the-door.js) */
+.stonepiece[data-ground] {
+  display: flex;
+  align-items: flex-end;
+  flex: none;
+  padding: 0;
+  border: 2px solid #c9912a;
+  border-radius: 3px;
+}
+.stonepiece .face {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#line {
+  position: fixed;
+  z-index: 1;
+  left: 14px;
+  top: 100px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 54px;
+  padding: 5px 16px 6px 9px;
+  color: #6d1e0e;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+  text-shadow: 0 1px 0 #fff0cba0;
+  background: none;
+  filter: drop-shadow(0 2px 4px #3a220a70);
+  pointer-events: auto;
+}
+#line[hidden] {
+  display: none;
+}
+#line::before,
+#line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: polygon(
+    0 7px,
+    6px 0,
+    38% 0,
+    40% 2px,
+    43% 0,
+    calc(100% - 9px) 0,
+    100% 8px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    62% 100%,
+    60% calc(100% - 2px),
+    57% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+  background: linear-gradient(150deg, #fff0cd 8%, #d9af78 45%, #7d4c22 92%);
+}
+#line::after {
+  inset: 2px 3px 3px 2px;
+  z-index: -1;
+  background:
+    linear-gradient(150deg, #fbe0ad99, #f0cb9173 45%, #cf985c80),
+    #f0c78b url("./images/stone-grain.webp") 0 0/420px;
+  background-blend-mode: normal, multiply;
+}
+#line .stonepiece {
+  width: 38px;
+  height: 42px;
+}
+#line .stonepiece.new {
+  animation: stepup 0.7s ease-out backwards;
+}
+@keyframes stepup {
+  from {
+    opacity: 0;
+    translate: -14px 0;
+  }
+}
+#line .more {
+  padding: 0 2px;
+}
+#line .says {
+  margin-left: 6px;
+  max-width: 7.6em;
+}
+#hud:is(.placing, .far, .sailing, .ordering) ~ #line,
+#hud.sheeted ~ #line.under,
+.incity #line,
+#hud[hidden] ~ #line {
+  display: none;
+}
+#door {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  place-items: center;
+  padding: calc(14px + var(--st)) 14px 14px;
+  background: #2b140666;
+}
+#door[hidden] {
+  display: none;
+}
+#door.bigstone .t {
+  max-width: 760px;
+}
+#door .p {
+  padding: 4px 34px 24px;
+}
+#door h2 {
+  margin: 2px 0 8px;
+  color: #7a2412;
+  font-size: 30px;
+  text-align: center;
+}
+#door ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#door .visitor {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 2px 14px;
+  padding: 13px 0 14px;
+  border-top: 2px solid #b27a3f;
+  box-shadow: inset 0 1px 0 #ffeec4;
+}
+#door .visitor .stonepiece {
+  width: 74px;
+  height: 84px;
+  grid-row: 1 / 3;
+}
+#door .visitor b {
+  color: #7a2412;
+  font-size: 19px;
+}
+#door .visitor small {
+  margin-left: 7px;
+  font-size: 15.5px;
+}
+#door .visitor p {
+  margin: 2px 0 0;
+  font-size: 18px;
+  line-height: 1.32;
+}
+#door .answers {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 10px;
+}
+#door.bigstone .t .p .answers button {
+  min-height: 44px;
+  padding: 7px 20px 8px;
+  font-size: 18px;
+}
+#door.bigstone .t .p .answers button small {
+  margin-left: 6px;
+  font-weight: 400;
+}
+#door .foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+#door.bigstone .t .p .foot button {
+  margin: 10px 0 0;
+  min-height: 44px;
+  padding: 9px 26px;
+  font-size: 19px;
+}
+#door h3 {
+  margin: 18px 0 4px;
+  color: #7a2412;
+  font-size: 19px;
+}
+#door .seento li {
+  padding: 5px 0;
+  color: #38200c;
+  font-size: 16.5px;
+  line-height: 1.32;
+}
+@media (max-width: 760px) {
+  #line {
+    font-size: 16px;
+  }
+  #line .stonepiece:nth-of-type(n + 5) {
+    display: none;
+  }
+  #door {
+    padding: calc(6px + var(--st)) 6px 6px;
+  }
+  #door .p {
+    padding: 0 18px 18px;
+  }
+  #door .visitor {
+    grid-template-columns: 58px 1fr;
+    gap: 2px 11px;
+  }
+  #door .visitor .stonepiece {
+    width: 58px;
+    height: 66px;
+    grid-row: 1;
+  }
+  #door .visitor small {
+    display: block;
+    margin: 0;
+  }
+  #door .visitor p {
+    grid-column: 1 / 3;
+  }
+  #door .answers {
+    grid-column: 1 / 3;
+  }
+  #door.bigstone .t .p .answers button {
+    padding: 7px 15px 8px;
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #line .stonepiece.new {
+    animation: none;
   }
 }
