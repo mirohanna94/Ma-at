@@ -20,6 +20,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { breakOnce } from "./break-once.js";
 import { smokePuff } from "./round-shapes.js";
 import { box, builtMaterial } from "./shapes.js";
+import { dimAtNight } from "./daylight.js";
 import { world } from "./stage.js";
 import { clamp, lerp } from "../lib/maths.js";
 
@@ -195,6 +196,7 @@ export function startDust() {
       new MeshBasicMaterial({ color: "#c9ae86", transparent: true, opacity: 0.2, depthWrite: false }),
       MOST_DUST,
     );
+    dimAtNight(dust.material.color);
     dust.frustumCulled = false;
     world.add(dust);
   }

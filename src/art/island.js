@@ -13,6 +13,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { groundHeight } from "./ground.js";
 import { paint } from "./paint.js";
 import { addCopies, addMesh, box, material, models, paintedMaterial, placeShape } from "./shapes.js";
+import { dimAtNight } from "./daylight.js";
 import { world } from "./stage.js";
 import { waterClock, waterSurface } from "./water.js";
 import { wearDown } from "./worn.js";
@@ -180,6 +181,7 @@ function buildWhiteWater() {
     depthWrite: false,
     side: DoubleSide,
   });
+  dimAtNight(look.color);
   look.onBeforeCompile = (shader) => {
     shader.uniforms.time = waterClock;
     shader.vertexShader =
