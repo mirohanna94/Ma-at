@@ -340,6 +340,7 @@ function showLesson() {
   byId("res").classList.toggle("look-at-grain", childhood?.pointAt === "grain");
   byId("foot").hidden = !!childhood && !childhood.talking;
   byId("beside").hidden = !childhood;
+  byId("foot").classList.toggle("lesson", !!childhood); // whoever teaches him stays on the screen
   byId("cl").hidden = !!childhood;
   byId("steps").hidden = !!childhood && !childhood.next;
   byId("bookb").hidden = !!childhood;
@@ -391,6 +392,7 @@ function refreshNextStep() {
                   countMonths(months) +
                   (barge ? " for the court or a city." : " for the court.")
           : whoIsStillThere() || "Nothing else is waiting for you. Let the season pass.";
+  byId("whatnext").classList.toggle("waits", next !== "go");
   for (const buttonId of ["s1", "s2", "s3", "go"]) {
     byId(buttonId).classList.toggle(
       "next",
