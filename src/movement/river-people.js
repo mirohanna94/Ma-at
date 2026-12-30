@@ -105,8 +105,8 @@ export function drawAtWork(
       drawThing(stamp.matrix, left);
     }
     if (afraid) {
-      // Raiders! They throw themselves on the ground, or stand there with their hands to their heads.
-      pose = watchPose(pose, number % 4 ? "bowedDown" : "wail", beat, afraid);
+      // Raiders! They throw themselves on the ground.
+      pose = watchPose(pose, "bowedDown", beat, afraid);
     } else {
       pose = watchPose(pose, child ? "waveBoth" : watchingPose(number), beat, watching);
       facing = turnBetween(turn, facingBarge(x, z), watching);
