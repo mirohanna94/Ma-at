@@ -393,7 +393,7 @@ function refreshNextStep() {
     );
   }
   const advice = state.advice && personFor(state.advice);
-  byId("s1").lastChild.textContent = state.put === state.turn ? "Given" : "The same as before";
+  byId("s1").lastChild.textContent = state.put === state.turn ? "Sealed" : "The same as before";
   byId("s2").lastChild.textContent = months
     ? months + (months > 1 ? " months left" : " month left")
     : "No time left";

@@ -1,4 +1,4 @@
-// The four stones in the court where the season's work is given out, and what people at court say about them.
+// The four kinds of work, each on its own scroll in the scribe's room, and what people at court say about them.
 
 export const STONES = [
   { n: "War", places: ["barracks", "border", "smithy"] },
@@ -7,7 +7,7 @@ export const STONES = [
   { n: "The desert", places: ["mine", "copper", "refine", "crafts"] },
 ];
 
-// `stone` is the stone somebody stands behind, and `places` is the work that would satisfy them. `lines` are said with
+// `stone` is the kind of work somebody cares about, and `places` is the work that would satisfy them. `lines` are said with
 // nobody there, with one crew, and with more.
 export const AGENDAS = {
   enemy: {
@@ -132,8 +132,6 @@ export const AGENDAS = {
 export const ASKED_BEFORE = "This is the third season that I’ve asked.";
 export const STOPPED_ASKING =
   "{name} asked you for people three seasons in a row and was given none, and has stopped asking. It’s been noticed.";
-export const ASK_AN_ADVISER = ["Let an adviser plan it", "I’ll plan it myself"];
-export const WHOSE_PLAN = "Who should plan it for you?";
 // The stone beside the orders, with the boats and what the trades make.
 export const BOATS_AND_TRADES = {
   boats: "Boats",

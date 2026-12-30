@@ -55,8 +55,6 @@ export function growTo(age) {
   state.childhood.age = age;
 }
 
-export const isOut = () => Object.values(state.at).some(Boolean);
-
 export function leanTowards(...pulls) {
   pulls.forEach((pull, trait) => (state.childhood.lean[trait] += pull));
 }

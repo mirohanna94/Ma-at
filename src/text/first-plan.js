@@ -20,7 +20,7 @@ export const FIRST_PLAN = {
     {
       t: "Why not send all of them?",
       mood: "calm",
-      text: "Because we have to feed them while they’re away, and the store has to last the towns until the harvest. If you change your mind about any of it, then open Crews and move them, and nobody will think anything of it.",
+      text: "Because we have to feed them while they’re away, and the store has to last the towns until the harvest. If you change your mind about any of it, then open Orders and move them, and nobody will think anything of it.",
     },
   ],
 };
