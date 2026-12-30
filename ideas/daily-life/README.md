@@ -45,7 +45,7 @@ others then follow its style. The boat fight goes first.
   touches the chest of the one who falls. `tests/boat-fight.test.js` measures it.
 - The one who falls in is laughed at by his own mate, who then pulls him out. The first pull fails. He shakes himself, dries
   himself with a cloth, nods to the other one, and they all go back to work.
-- There is one fight in a season at most. It ended with a last knock of the poles as friends, but that looked as if they were
+- There is one fight in a season at most on the whole river, and never where one of the last three was. It ended with a last knock of the poles as friends, but that looked as if they were
   fighting again right away, so it's gone. Another fight should be a different one, which is still to be made.
 - Decided on 2026-12-29: avoid true loops as much as possible. Between fights the men have small moments of their own
   (`src/daily-life/boat-fight-work.js`): one wipes his face, stretches, looks for fish or talks to his mate, who nods or laughs.

@@ -222,3 +222,15 @@ test("their work never comes round again, nobody jumps, and they get in step for
     });
   });
 });
+
+test("there is one fight in a season, and the next one is somewhere else", async () => {
+  const { mayFight } = await import("../src/daily-life/boat-fight.js");
+  const last = [];
+  for (let season = 0; season < 40; season++) {
+    const places = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((index) => mayFight(index, season, last));
+    assert.ok(places.length >= 6);
+    assert.ok(last.slice(0, 3).every((one) => !places.includes(one.index)));
+    last.unshift({ index: places[0], season });
+    assert.ok(!mayFight(8, season, last), "one in a season");
+  }
+});

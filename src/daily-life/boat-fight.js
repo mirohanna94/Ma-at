@@ -71,15 +71,20 @@ export function boatFightAt(index) {
 
 const fights = new Map();
 
-// The fight begins when somebody looks, so that nobody comes too late for it. There's one in a season at most, once the
-// goods boats have sailed past. Until then, and when it's over, they are at work.
+// The fight begins when somebody looks, so that nobody comes too late for it. There's one in a season at most on the
+// whole river, once the goods boats have sailed past, and never where one of the last ones was. Everybody else is at work.
+const lately = []; // the last fights, the newest first
+const ELSEWHERE = 3; // so many fights go by before one is at the same place again
+export const mayFight = (index, season, last = lately) =>
+  last[0]?.season !== season && !last.slice(0, ELSEWHERE).some((one) => one.index === index);
+
 function fightOf(index, place, time) {
   const { season, age } = workAt(place.x);
   const key = state.turn - (season === state.season ? 0 : 1); // the season that the land there shows
   let fight = fights.get(index);
   const working = !fight || fight.seconds >= LASTS;
   if (fight?.key !== key && working) {
-    fight = { ...fight, key, fought: false, seconds: LASTS, was: time, speed: 1 };
+    fight = { ...fight, key, seconds: LASTS, was: time, speed: 1 };
     fights.set(index, fight);
   }
   if (fight.x !== place.x || fight.top !== waterTop()) {
@@ -99,7 +104,7 @@ function fightOf(index, place, time) {
   fight.seconds += passed * fight.speed;
   fight.scene.clock = (fight.scene.clock ?? 0) + passed * fight.speed;
   const seen = view.d < 32 && Math.abs(place.x - view.x) < Math.max(3, reachOfView() * 0.9);
-  const wanted = seen && age > ARRIVES + 1 && !fight.fought;
+  const wanted = seen && age > ARRIVES + 1 && mayFight(index, key);
   const begins = wanted && nobodyInTheWay(place.x);
   if (seen && (wanted || fight.repeats || fight.seconds < LASTS)) {
     showAt(index, place.x);
@@ -113,7 +118,9 @@ function fightOf(index, place, time) {
       // The work and the first moments of the fight are the same, so here one can go on as the other.
       const now = called && fight.work.inStep();
       fight.seconds -= now ? LASTS + WORK_LASTS : WORK_LASTS;
-      fight.fought ||= now;
+      if (now && !fight.repeats) {
+        lately.unshift({ index, season: key });
+      }
     }
   }
   return fight;
