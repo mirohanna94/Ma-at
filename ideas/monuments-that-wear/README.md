@@ -138,4 +138,4 @@ stone under it, and drifted sand (`src/art/battered-gods.js`). Nothing on them i
 Asked for on 2026-12-29, about the lion goddess: "worn and looked after look similar for this one". The bare stone was mixed into
 colours that are then multiplied by dark granite, so nothing was seen of it. Now all city statues gather sand on whatever
 faces up and round the foot, bleach in patches, and lose a little of their top edge as soon as they are worn (`dusty` in
-`src/art/land-models.js`). Not in the game yet.
+`src/art/land-models.js`). In the game since 2026-12-30.

@@ -84,10 +84,7 @@ const wear = [
       { el: 0.4 },
     );
   }),
-  ...STATUES.map(([kind, name]) => ({
-    ...wears(kind, name, (stage) => landModel(kind + (stage || ""))),
-    note: "The three worn ones are new, and not in the game yet.",
-  })),
+  ...STATUES.map(([kind, name]) => wears(kind, name, (stage) => landModel(kind + (stage || "")))),
 ];
 
 // ---- Your statue pulled down. Each fall is worked out as it happens, and then kept as one still shape ----
