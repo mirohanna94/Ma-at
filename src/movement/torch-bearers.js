@@ -22,7 +22,7 @@ const CORNER = 0.04;
 const TOO_HIGH_TO_SEE = 95;
 const NUMBERS = 41000;
 const GROWS = 0.8; // seconds, far out in the open where they come from
-const HOLDS_AT = new Vector3(0.17, 0.66, 0.1);
+const HOLDS_AT = new Vector3(0.175, 0.55, 0.14);
 const LOOT = ["basket", "carriedJar", undefined, "breadBasket", undefined];
 const BIGGER = 1.35; // a torch in the air, so that it can be followed
 
@@ -69,10 +69,45 @@ function holdShield(pose) {
   giveThing(pose, "shield", point.set(-0.085, 0.47, 0.205), 0, 1, 0);
 }
 
+// Shakes a fist before the chest. No hand ever comes near the forehead, because that looks like a salute.
 function shakeFist(pose, time) {
   const [left] = pose.hands;
-  left.set(-0.15, 0.68 + Math.sin(time * 9) * 0.035, 0.12);
+  const shake = Math.sin(time * 9);
+  left.set(-0.12, 0.47 + shake * 0.04, 0.17 + shake * 0.03);
   pose.fromRecording.arms[0] = 0;
+}
+
+// Shouting in the crowd. Some thrust their torch into the air again and again, some stamp and lean forwards with it, and some
+// swing it from side to side. Everybody keeps to a beat of their own.
+function shoutPose(number, time) {
+  const pose = jobPose("watch", time);
+  const [left, right] = pose.hands;
+  const beat = time * (5 + unevenness(number, 13) * 2);
+  const thrust = Math.max(0, Math.sin(beat)) ** 0.7;
+  pose.fromRecording.arms[0] = pose.fromRecording.arms[1] = pose.fromRecording.legs = 0;
+  pose.nod = -0.18;
+  pose.feet[0].set(-0.075, 0.03, 0.05);
+  pose.feet[1].set(0.075, 0.03, -0.06);
+  left.set(-0.13, 0.4 + thrust * 0.04, 0.12);
+  if (number % 3 === 0) {
+    right.set(0.13, 0.5 + thrust * 0.3, 0.16 - thrust * 0.04);
+    pose.hip.y += thrust * 0.012;
+    pose.bend = 0.1 - thrust * 0.12;
+    giveThing(pose, "torch", right, 0.1, 1, 0.5 - thrust * 0.45);
+  } else if (number % 3 === 1) {
+    right.set(0.13, 0.47 + thrust * 0.07, 0.17 + thrust * 0.05);
+    left.set(-0.11, 0.42 + thrust * 0.05, 0.14 + thrust * 0.05);
+    pose.feet[1].y += Math.max(0, -Math.sin(beat)) * 0.06;
+    pose.bend = 0.12 + thrust * 0.14;
+    giveThing(pose, "torch", right, 0.05, 1, 0.3 + thrust * 0.5);
+  } else {
+    const swing = Math.sin(beat * 0.6);
+    right.set(0.1 + swing * 0.08, 0.56, 0.18);
+    pose.twist = swing * 0.3;
+    pose.bend = 0.08;
+    giveThing(pose, "torch", right, swing * 0.7, 1, 0.3);
+  }
+  return pose;
 }
 
 // Draws the arm back, steps into it and throws. `since` is in seconds, and the torch has gone after DRAWS_BACK.
@@ -176,9 +211,7 @@ function goes(city, trip, age, time, isRaid) {
         // The crowd before the temple. Everybody has a place of their own there.
         const { at, turn } = onTheWay(way, meets);
         const [aside, on] = [unevenness(number, 11) - 0.5, unevenness(number, 12) - 0.5];
-        const pose = jobPose("watch", beat);
-        holdTorch(pose, Math.sin(beat * 7));
-        shakeFist(pose, beat);
+        const pose = shoutPose(number, beat);
         const steps = Math.min(1, (age - comes - meets / RUN) * 1.5, (starts - age) * 1.5);
         here({ at: [at[0] + aside * 0.9 * steps, at[1] + on * 0.6 * steps], turn: turn + aside }, pose);
         return;
