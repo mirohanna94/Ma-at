@@ -407,6 +407,16 @@ export function drawWork(ctx, part, { held = null, writing = null } = {}) {
 }
 // What is on the outside of a rolled-up scroll: its name, and the seals of the people whose orders are in it.
 export const LABEL = 54;
+export const CREST = 42; // the strip with seals on the roll at the top
+// The seals of whoever is on this scroll, on the roll at its top edge, so that you see them while it lies half under another one.
+export function drawCrest(ctx, part) {
+  const [wide] = page.work;
+  const crews = jobsOn(part).flatMap(crewsAt);
+  const big = Math.min(CREST, (wide * 0.9) / Math.max(1, crews.length));
+  crews.forEach((crew, at) =>
+    sealInk(ctx, crew, wide * 0.96 - (crews.length - at) * big, (CREST - big) / 2, big * 0.96),
+  );
+}
 export function drawLabel(ctx, part) {
   const [wide] = page.work;
   const size = Math.min(30, wide * 0.1);

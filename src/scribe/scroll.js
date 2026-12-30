@@ -1,13 +1,14 @@
 // A papyrus that lies on the table. It's rolled up at both ends, and the lower roll runs down the table to open it further.
 import * as THREE from "three";
 import { dice } from "./ink.js";
-import { LABEL, UNIT } from "./sheet.js";
+import { CREST, LABEL, UNIT } from "./sheet.js";
 
 const SHUT = 0.02;
 const STEPS = 72;
 const ACROSS = 18;
 const CURL = 0.055; // how far from a roll the sheet begins to rise
 const THICK = 0.0058;
+const UPPER = 0.05; // how thick the roll at the top edge is
 
 const skins = {}; // the picture on the rolls
 export const setPaper = (texture) => (skins.map = texture);
@@ -52,9 +53,14 @@ export class Scroll {
       return roll;
     });
     this.group.add(this.sheet);
-    // The name on the outside bends round the roll.
-    const thick = this.thickness(SHUT);
-    const span = LABEL / UNIT / thick;
+    // On the outside of it when it's rolled up, and on the roll at the top of it when it's open.
+    this.label = this.onRoll(this.thickness(SHUT), LABEL, SHUT + 0.012);
+    this.crest = this.onRoll(UPPER, CREST, -0.012);
+    this.open(1);
+  }
+  // A strip that bends round a roll, to write on.
+  onRoll(thick, high, z) {
+    const span = high / UNIT / thick;
     const bent = new THREE.CylinderGeometry(
       thick * 1.015,
       thick * 1.015,
@@ -69,21 +75,31 @@ export class Scroll {
     for (let i = 0; i < uv.count; i++) {
       uv.setXY(i, 1 - uv.getY(i), uv.getX(i));
     }
-    this.labelCanvas = document.createElement("canvas");
-    this.labelTexture = inkTexture(this.labelCanvas);
-    this.label = new THREE.Mesh(
+    const texture = inkTexture(document.createElement("canvas"));
+    const strip = new THREE.Mesh(
       bent,
-      new THREE.MeshBasicMaterial({ map: this.labelTexture, transparent: true, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
     );
-    this.label.position.set(0, thick, SHUT + 0.012);
-    this.group.add(this.label);
-    this.open(1);
+    strip.position.set(0, thick, z);
+    strip.userData.high = high;
+    this.group.add(strip);
+    return strip;
+  }
+  drawStrip(strip, sharp, write) {
+    const { map } = strip.material;
+    map.image.width = this.wide * sharp;
+    map.image.height = strip.userData.high * sharp;
+    const ctx = map.image.getContext("2d");
+    ctx.setTransform(sharp, 0, 0, sharp, 0, 0);
+    write(ctx);
+    map.dispose();
+    map.needsUpdate = true;
   }
   drop() {
     this.group.removeFromParent();
     this.texture.dispose();
-    this.labelTexture.dispose();
-    [this.sheet, this.label, ...this.rolls].forEach(({ geometry }) => geometry.dispose());
+    [this.label, this.crest].forEach(({ material }) => material.map.dispose());
+    [this.sheet, this.label, this.crest, ...this.rolls].forEach(({ geometry }) => geometry.dispose());
   }
   thickness(long) {
     return Math.sqrt(0.0007 + ((this.whole - long) * THICK) / Math.PI);
@@ -98,7 +114,7 @@ export class Scroll {
   }
 
   // Draws the sheet. `sharp` is how many pixels one of its own numbers is.
-  draw(sharp, background, write, name) {
+  draw(sharp, background, write, { name, crest } = {}) {
     const { canvas, wide, tall } = this;
     if (canvas.width !== Math.round(wide * sharp)) {
       canvas.width = Math.round(wide * sharp);
@@ -122,13 +138,10 @@ export class Scroll {
     this.fray(ctx);
     this.texture.needsUpdate = true;
     if (name) {
-      this.labelCanvas.width = wide * sharp;
-      this.labelCanvas.height = LABEL * sharp;
-      const label = this.labelCanvas.getContext("2d");
-      label.setTransform(sharp, 0, 0, sharp, 0, 0);
-      name(label);
-      this.labelTexture.dispose();
-      this.labelTexture.needsUpdate = true;
+      this.drawStrip(this.label, sharp, name);
+    }
+    if (crest) {
+      this.drawStrip(this.crest, sharp, crest);
     }
   }
 
@@ -247,12 +260,13 @@ export class Scroll {
     this.sheet.geometry.computeVertexNormals();
     const thick = this.thickness(long);
     const [upper, lower] = this.rolls;
-    upper.scale.set(1, 0.032, 0.032);
-    upper.position.set(0, 0.032, -0.012);
+    upper.scale.set(1, UPPER, UPPER);
+    upper.position.set(0, UPPER, -0.012);
     lower.scale.set(1, thick, thick);
     lower.position.set(0, thick, long + 0.012);
     lower.rotation.x = long / thick;
     this.label.visible = share < 0.01;
+    this.crest.visible = !this.label.visible;
   }
 
   // And back: a place in the room, in the sheet's own numbers.

@@ -14,6 +14,7 @@ import { pick, randInt, random } from "./random.js";
 import { newScribe } from "./scribe.js";
 import { rollNature } from "./sliders.js";
 import { state } from "./state.js";
+import { whatVizierDid } from "./vizier-plan.js";
 import { chooseSuccessor, COURT_LOOKS_BY_POST, JOB_NAMES } from "./successors.js";
 import {
   ACCUSED,
@@ -179,7 +180,11 @@ export function deathsThisYear() {
 
 function guiltyOf(post) {
   const faction = FACTION_OF[post];
-  return Boolean((faction && state.fac[faction].plot > 22) || (state.pers[post] || {}).caught);
+  return Boolean(
+    (faction && state.fac[faction].plot > 22) ||
+    (state.pers[post] || {}).caught ||
+    (post === "vizier" && whatVizierDid()),
+  );
 }
 
 const FATES = {
@@ -239,7 +244,9 @@ const LETTERS_FOUND = 0.65; // how often a search finds what a plotter has hidde
 
 function searchHouse(post, guilty, faction, fates) {
   if (guilty && random() < LETTERS_FOUND) {
-    faction.exposed = 1;
+    if (faction) {
+      faction.exposed = 1;
+    }
     return { mood: "afraid", text: HOUSE_SEARCHED.found, opts: fates };
   }
   doDeed("You had somebody’s house turned out into the street", { justice: -1 });
@@ -322,29 +329,32 @@ function withSoldiers(who, leaving, away) {
   });
 }
 
+// `fate` is "dismiss", "exile" or "execute". Gives the scene in which they hear it, and then whoever comes next is chosen.
+export function sendOfficialAway(post, fate, guilty = guiltyOf(post)) {
+  const name = post === "doctor" ? state.doc.n : nameOfPost(post);
+  const leaving = {
+    name,
+    post,
+    fate,
+    guilty,
+    last: "It’s decided.",
+    replace: () => {
+      const faction = state.fac[FACTION_OF[post]];
+      const plot = faction ? faction.plot : 0;
+      familyHears(post, fate);
+      newHolder(post);
+      if (faction) {
+        faction.plot = Math.min(60, plot * 0.4 * FATES[fate].plotLeft);
+      }
+    },
+    next: () => chooseSuccessor(post),
+  };
+  return post === "general" && commandsSoldiers(post) ? withSoldiers(post, leaving) : sendAway(leaving);
+}
+
 // Offered whenever the king talks to somebody who holds a job at court.
 export function sendAwayOption(post) {
-  const name = post === "doctor" ? state.doc.n : nameOfPost(post);
-  const send = (fate) => {
-    const leaving = {
-      name,
-      post,
-      fate,
-      guilty: guiltyOf(post),
-      last: "It’s decided.",
-      replace: () => {
-        const faction = state.fac[FACTION_OF[post]];
-        const plot = faction ? faction.plot : 0;
-        familyHears(post, fate);
-        newHolder(post);
-        if (faction) {
-          faction.plot = Math.min(60, plot * 0.4 * FATES[fate].plotLeft);
-        }
-      },
-      next: () => chooseSuccessor(post),
-    };
-    return post === "general" && commandsSoldiers(post) ? withSoldiers(post, leaving) : sendAway(leaving);
-  };
+  const send = (fate) => sendOfficialAway(post, fate);
   const stay = () => ({
     mood: "hurt",
     text: "Yes, Pharaoh. I’ll go back to it now. I’d be grateful if nobody heard that we had spoken about this.",
