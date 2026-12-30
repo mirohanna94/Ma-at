@@ -6,6 +6,7 @@ import { inTheScene, onTheLand, sceneSize } from "../art/small-scenes.js";
 const HULLS = {
   feluccaTiedUp: [1.9, 0.6],
   felucca: [1.9, 0.6],
+  goodsBoat: [1.9, 0.6],
   canoe: [0.64, 0.16],
   cedarBoat: [2.95, 0.84],
   cedarBoatTiedUp: [2.95, 0.84],
