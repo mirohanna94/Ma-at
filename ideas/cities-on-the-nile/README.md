@@ -172,3 +172,19 @@ city has decide how it looks. Not started.
   walls. Scribes: a quiet court of people writing. Physicians: a herb garden with people waiting. Keepers of the dead: bare white
   walls, and a line of lamps at night.
 - Open: what a city without a guild looks like inside. Without an answer to that, the young cities would still look alike.
+
+### The god shapes it too
+
+Asked for on 2026-12-30: each god has three facets, picked differently in each game, for a city and for a person. A city can love
+Hathor for wine or for another reason, so the god is only "a bit of a tell". What a city's people love in their god also changes
+how the city looks: a warrior town of Osiris differs from a warrior town of another god. Not started. Which facets there are
+belongs to the plan for people's own gods. How they look belongs here.
+
+- Suggested, not decided: the guild decides which districts stand there, and the god's facet decides what runs through all of them:
+  colours, what hangs over doors, small shrines, animals in the streets, and what people do in front of the temple. Then each
+  guild and each facet is drawn once, and nobody has to draw every pair.
+- Suggested example, a warrior town of Osiris. If they love him for the dead, there are stones for the fallen with lamps at night.
+  If they love him for the grain that comes back, there are green beds and barley at the doors of the barracks.
+- Asked: "do the people as a whole have a slider?" Today a city only has what it thinks of the pharaoh and what it remembers
+  (`src/rules/city-moods.js`). It has no character of its own. Suggested, not decided: the facet is that character, so the look of
+  a town is the clue to it, and nothing is shown as a number.
