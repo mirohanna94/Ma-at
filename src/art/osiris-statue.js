@@ -231,12 +231,10 @@ function heapOf(seed, worn) {
       shape = fall.still();
       shape.computeBoundingBox();
     } while (!IN_REACH.containsBox(shape.boundingBox) && ++chosen < seed + TRIES);
-    heaps.set(key, {
-      shape,
-      lands: fall.landed,
-      chosen,
-      outline: { ...outlineOf(shape, fall.side), side: fall.side },
-    });
+    // His stones lie so far apart that an oval of the usual size leaves the outer ones out.
+    const { x, z, long, wide } = outlineOf(shape, fall.side);
+    const outline = { x, z: z + FEET, long: long * SPREAD, wide: wide * SPREAD, side: fall.side };
+    heaps.set(key, { shape, lands: fall.landed, chosen, outline });
   }
   return heaps.get(key);
 }
@@ -244,18 +242,9 @@ function heapOf(seed, worn) {
 // People and cattle go round the stones.
 function keepClear(seed, worn) {
   const { outline } = heapOf(seed, worn);
-  // His stones lie so far apart that an oval of the usual size leaves the outer ones out.
-  const [long, wide] = [outline.long * SPREAD, outline.wide * SPREAD];
-  const [x, z] = [OSIRIS_SPOT.x + outline.x, OSIRIS_SPOT.z + FEET + outline.z];
-  layRubble("osiris", {
-    ...outline,
-    long,
-    wide,
-    x,
-    z,
-    out: { x: 0, z: Math.sign(OSIRIS_SPOT.z - riverZ(OSIRIS_SPOT.x)) },
-    share: 1,
-  });
+  const [x, z] = [OSIRIS_SPOT.x + outline.x, OSIRIS_SPOT.z + outline.z];
+  const out = { x: 0, z: Math.sign(OSIRIS_SPOT.z - riverZ(OSIRIS_SPOT.x)) };
+  layRubble("osiris", { ...outline, x, z, out, share: 1 });
 }
 
 const plinthOf = (worn) => osirisLooking(worn)[worn ? "ground" : "rough"];
@@ -367,5 +356,5 @@ export function pullOsiris({ rock, since, seconds, seed, worn, high }) {
   return new Vector3(-high * Math.sin(rock), PLINTH_TOP + high * Math.cos(rock), 0);
 }
 
-/** How long he takes, from when he begins to go until he hits the ground. */
-export const osirisLandsAfter = (seed, worn) => heapOf(seed, worn).lands;
+/** `lands` is how long he takes, from when he begins to go until he hits the ground, and `outline` where he lies then. */
+export const osirisFall = (seed, worn) => heapOf(seed, worn);

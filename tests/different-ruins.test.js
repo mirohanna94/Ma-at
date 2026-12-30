@@ -4,7 +4,7 @@ import { test } from "node:test";
 
 globalThis.matchMedia ??= () => ({ matches: false });
 
-const { osirisLandsAfter, osirisModel } = await import("../src/art/osiris-statue.js");
+const { osirisFall, osirisModel } = await import("../src/art/osiris-statue.js");
 const { breakingMonument, brokenMonument, RUINED } = await import("../src/art/broken-monuments.js");
 const { monumentModel } = await import("../src/art/monuments.js");
 const { WAYS_TO_BREAK } = await import("../src/rules/upkeep.js");
@@ -20,7 +20,7 @@ test("Osiris comes down towards the ropes in time, however worn he is, and lies 
   const seen = new Set();
   for (let seed = 1; seed <= 12; seed++) {
     const worn = seed % 4;
-    const lands = osirisLandsAfter(seed, worn);
+    const lands = osirisFall(seed, worn).lands;
     assert.ok(lands > 0.4 && lands < down - tight - 0.5, `seed ${seed} lands after ${lands}`);
     const model = osirisModel("down", seed, worn);
     const [heap] = model.children;
