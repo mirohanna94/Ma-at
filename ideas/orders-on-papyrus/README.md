@@ -8,11 +8,23 @@ How the game differs from the draft:
 - The vizier writes with the game's own rules and leaves about 4,000 sacks in the store. In 60 played games the grain ran out in 1 to 2
   of every 100 seasons, the same as with the old advice. Without that reserve it was 3.
 - A wish that you tell the vizier is carried out: a canal is begun, or people are sent to the building, the gold or the soldiers.
-- A crooked vizier writes that one group digs for gold, sends more and keeps what they bring. Nothing happens yet to one who is caught.
+- A crooked vizier writes that one group digs for gold, sends more and keeps what they bring. See below for what you can do about it.
 - Left out: the family's evening wishes, and dragging seals. You touch a seal and then the work.
 - The palace is reached from the court, not from beside the orders.
 
 The draft: https://claude.ai/artifact/9yA6qYX6MYMp1BbybrzVWM or open `draft/index.html` through a small web server.
+
+## Catching a crooked vizier
+
+Yousef (2026-12-30): confront them, then forgive, dismiss or put them on trial, "or just full on execute with no trial". In the game:
+`src/events/crooked-vizier.js`. "You're hiding something" is always among the things you can say to the vizier, and the answers you can
+give are always the same, so nothing gives away whether you're right.
+
+- **Forgive:** more than half of the gold comes back quietly, and they behave for three years.
+- **Dismiss:** they go, and take the gold along.
+- **Trial:** the scribe reads out the truth to the whole court. All of the gold comes back, or the commander's letter is found, or
+  you've shamed somebody who did nothing. Then you decide.
+- **Execute with no trial:** it frightens the court, and only months later do you hear whether you were right.
 
 ## Why
 

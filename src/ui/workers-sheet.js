@@ -21,7 +21,7 @@ import { sound } from "../sound/music.js";
 import { OVER_HIS_SHOULDER } from "../text/childhood.js";
 import { CALLED_UP, CHANGING, NEW_BUILDING } from "../text/orders.js";
 import { closeArmies, setUpArmyStone, showArmies } from "./army-stone.js";
-import { warFromTheScribe } from "./go-to-war.js";
+import { accuseVizier, warFromTheScribe } from "./from-the-scribe.js";
 import { closeGuilds, setUpGuildStone, showGuilds } from "./guild-stone.js";
 import { refreshHud } from "./hud.js";
 import { playerDid } from "./lesson-steps.js";
@@ -184,6 +184,7 @@ export function setUpWorkersSheet() {
   byId("call-up").onclick = () => callUp(1);
   byId("send-home").onclick = () => callUp(-1);
   byId("gowar").onclick = warFromTheScribe;
+  byId("accuse").onclick = accuseVizier;
   // So that nothing has to be fetched when the pharaoh goes there.
   addEventListener("load", () => prepareRoom().catch(() => {}));
 }

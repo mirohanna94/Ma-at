@@ -44,6 +44,7 @@ import {
   rowAt,
   drawCities,
   drawCityHeap,
+  drawCrest,
   drawLabel,
   drawOrder,
   drawWork,
@@ -386,7 +387,9 @@ function write(index, more = {}) {
       index === CITIES_SCROLL
         ? drawCities(ctx, { held, growing: heapOf, ...more })
         : drawWork(ctx, index, { held, ...more }),
-    index === CITIES_SCROLL ? null : (ctx) => drawLabel(ctx, index),
+    index === CITIES_SCROLL
+      ? {}
+      : { name: (ctx) => drawLabel(ctx, index), crest: (ctx) => drawCrest(ctx, index) },
   );
   dirty = true;
 }

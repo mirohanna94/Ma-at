@@ -12,12 +12,14 @@ import { landOf } from "./city-land.js";
 import { cityCrews, crewsAt, crewsAtHome, crewsOf, crewsWorking, skillAt } from "./city-crews.js";
 import { mineGold } from "./mine.js";
 import { CREW_PLACES, crewPlacesNow, placeEveryone, sendCrew, spareGrain } from "./orders.js";
+import { nameOfPost } from "./people-names.js";
 import { state } from "./state.js";
 import { CREW_HUNDREDS, crewCost } from "./work.js";
 
 const GREEDY = 0.6;
 const DISHONEST = 0.5;
 const TURNED = { loyalty: 35, plot: 25 }; // when the commander is working against the pharaoh
+const STAYS_GOOD = 9; // seasons that a crooked vizier behaves after you've forgiven them
 const A_YEAR = 3; // this long the vizier leaves people at home if the pharaoh sent them there
 const UNTIL_THE_HARVEST = [2, 1, 3]; // seasons
 const WORTH = { skill: 9, there: 4, homesick: 8, love: 0.05 }; // against hundreds of sacks lost at the harvest
@@ -31,8 +33,8 @@ export const planNow = () => (state.plan ??= { turn: -1, yours: {}, claims: {}, 
 // "honest" does it well. "gold" sends more people to the mine than the scroll says, and keeps what they bring. "army" gives a
 // commander who has turned against the pharaoh as many men as they ask for.
 export function kindOfVizier() {
-  const { greed, honest } = state.pers.vizier;
-  if (honest >= DISHONEST) {
+  const { greed, honest, forgiven } = state.pers.vizier;
+  if (honest >= DISHONEST || state.turn - forgiven < STAYS_GOOD) {
     return "honest";
   }
   const { L: loyalty, plot } = state.fac.army;
@@ -179,6 +181,11 @@ export function vizierWritesPlan() {
     return false;
   }
   plan.turn = state.turn;
+  // What the last vizier kept went with them.
+  if (plan.by !== nameOfPost("vizier")) {
+    plan.by = nameOfPost("vizier");
+    plan.kept = 0;
+  }
   const { goal } = plan;
   plan.done = null;
   if (goal && GOALS[goal.which].done(goal)) {
@@ -201,6 +208,19 @@ export function whatIsHidden() {
     ? crewsOf(place).filter((crew) => !guildOf(crew) && planNow().yours[crew.id] === undefined)
     : [];
   return crewsAt(place) > 1 && crews.length ? { kind, crew: crews.at(-1).id } : null;
+}
+// What the vizier has really done, if anything: "gold", "army" or null. What you've only guessed about somebody who has done
+// nothing isn't true, however greedy they are.
+export function whatVizierDid() {
+  const hidden = whatIsHidden();
+  return hidden?.kind ?? (kindOfVizier() === "gold" && state.plan?.kept > 0 ? "gold" : null);
+}
+// So that the next plan is written by whoever is vizier then, as if this one had never been.
+export function tearUpPlan() {
+  const plan = planNow();
+  plan.turn = -1;
+  plan.claims = {};
+  state.advice = null;
 }
 // The gold that never reaches the palace, as the season ends. `hands` are the hundreds of people who were digging.
 export function vizierKeeps(hands) {
