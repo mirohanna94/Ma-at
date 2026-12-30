@@ -222,7 +222,7 @@ export function landScene(
     onlookers([[lane, 0, people], ...others], stand, hunt, since, beat);
     if (hippo) {
       // On the water in front of them, seen from where the hippos lie.
-      const wide = pack.waits;
+      const wide = pack.waits + 0.75; // where it's deep enough for them to swim
       const water = (along, inland) => at(along * outZ * -1, wide - inland);
       const toBank = facing + Math.PI;
       huntOnWater(
