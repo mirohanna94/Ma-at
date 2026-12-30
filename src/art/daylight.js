@@ -15,6 +15,15 @@ export function dimAtNight(...colours) {
   byItself.push(...colours.map((colour) => ({ colour, bright: colour.clone() })));
 }
 
+const EVENING = 0.6;
+const MORNING = 0.05;
+/** For something that is to be seen by daylight for so many seconds. If the day is too far gone, it's the next morning. */
+export function waitForDaylight(seconds) {
+  if (day.at + seconds / DAY_LASTS > EVENING) {
+    day.at = MORNING;
+  }
+}
+
 /** At the end of a reign the light goes out of the land, and comes back with the next pharaoh. */
 export function mournLand(mourning) {
   day.gloom = mourning ? 1 : 0;

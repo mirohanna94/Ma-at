@@ -8,6 +8,7 @@ import { byId, make } from "../lib/dom.js";
 import { openFamilies } from "./family-scroll.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
+import { noteChanges, rememberEgypt, showChanges, somethingToSee } from "./center-stage.js";
 import { cityIsOpen, cityMakesRoom, goToPlace, leaveCity, openCityView, showInCity } from "./city-view.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
@@ -143,14 +144,22 @@ async function fillDialog(scene) {
     // Every answer costs something that the pharaoh hasn't got, and without a button the game would stop here.
     choices.push({ t: "I have nothing to give.", f: () => null });
   }
-  const choose = (option) => {
+  const choose = async (option) => {
+    const close = closeDialog;
     byId("opts")
       .querySelectorAll("button")
       .forEach((other) => (other.disabled = true));
     sound.sfx("page");
     goToPlace(option.at);
+    const before = rememberEgypt();
     const answer = option.f();
     refreshHud();
+    // Whatever the pharaoh has just done to Egypt is watched first. Whoever is speaking can wait.
+    noteChanges(before);
+    if (somethingToSee() && !scene.room) {
+      byId("dlg").hidden = true;
+      await showChanges();
+    }
     if (answer && answer.text) {
       fillDialog({
         who: scene.who,
@@ -162,7 +171,8 @@ async function fillDialog(scene) {
       byId("dlg").hidden = true;
       leaveRoom();
       leaveCity();
-      closeDialog();
+      await showChanges();
+      close();
     }
   };
   // In a city that you can see, the places are chosen by the signs on them.

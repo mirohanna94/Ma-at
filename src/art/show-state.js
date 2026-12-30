@@ -1,5 +1,7 @@
 // Makes the map match the state of the game: buildings, ruins, digging.
 import { channels } from "./channels.js";
+import { buildInRows } from "./being-built.js";
+import { buildingName, buildingsToCome } from "../center-stage/on-the-way.js";
 import { breakingMonument, brokenMonument } from "./broken-monuments.js";
 import { cityModels, placeDock, ruins } from "./city-models.js";
 import { fadeInto } from "./fading.js";
@@ -98,12 +100,39 @@ function towersFall(seconds) {
   });
 }
 
+// A building that the pharaoh has had pulled down goes row by row, from the top.
+export const TAKEN_DOWN_IN = 9; // seconds
+let goingDown = []; // { name, model, take, age }
+function startTakingDown(name, model) {
+  const { show } = model.userData;
+  const works = show
+    ? []
+    : model.children.filter((one) => one.isMesh).map((one) => buildInRows(one, { rows: 9, oneWay: true }));
+  const take = show ?? ((share) => works.forEach((work) => work.set(share)));
+  goingDown.push({ name, model, take, age: 0 });
+}
+function takeDown(seconds) {
+  goingDown = goingDown.filter((one) => {
+    if (buildingsToCome.has(one.name)) {
+      return true;
+    }
+    one.age += seconds;
+    one.take(Math.max(0, 1 - one.age / TAKEN_DOWN_IN));
+    if (one.age < TAKEN_DOWN_IN) {
+      return true;
+    }
+    monumentGroup.remove(one.model);
+    return false;
+  });
+}
+
 let shownModel = null; // the building that is being worked on
 
 /** Lays a little more of the pharaoh's building, all through the season. */
 export function animateSite(seconds) {
   passSiteTime(seconds);
   towersFall(seconds);
+  takeDown(seconds);
   if (shownModel) {
     const share = shownShare(shownModel);
     if (share !== shownModel.share) {
@@ -131,6 +160,11 @@ export function showState(freshStart) {
     shownModel = null;
     const before = standing;
     standing = {};
+    if (firstTime) {
+      goingDown.forEach(({ model }) => monumentGroup.remove(model));
+      goingDown = [];
+    }
+    const inUse = new Set([...game.built, game.site].filter(Boolean).map(({ at }) => at));
     game.built
       .map((building) => [building, looksLike(building), isBare(building)])
       .concat(game.site ? [[game.site, "", false]] : [])
@@ -143,6 +177,7 @@ export function showState(freshStart) {
         const old = before[name];
         if (old?.look === look) {
           standing[name] = old;
+          old.isSite = building === game.site;
         } else {
           const falls =
             broken.length > 1 && old?.look.startsWith("is") && !old.look.includes("t") && !firstTime;
@@ -151,7 +186,13 @@ export function showState(freshStart) {
             model = modelOn(siteId, type, share, broken, bare, building);
             monumentGroup.add(model);
           }
-          standing[name] = { model, look };
+          standing[name] = {
+            model,
+            look,
+            siteId,
+            building: buildingName(building),
+            isSite: building === game.site,
+          };
           layHeaps(name, model, comingDown.some((one) => one.model === model) ? 0 : 1);
           // It wears, or somebody mends it.
           if (old && !firstTime && share === 1 && old.look !== "rising") {
@@ -169,7 +210,11 @@ export function showState(freshStart) {
     for (const [name, old] of Object.entries(before)) {
       if (standing[name] !== old) {
         old.finishFade?.();
-        monumentGroup.remove(old.model);
+        if (!firstTime && !standing[name] && !old.isSite && !inUse.has(old.siteId)) {
+          startTakingDown(old.building, old.model);
+        } else {
+          monumentGroup.remove(old.model);
+        }
         if (!standing[name]) {
           clearHeaps(name);
         }

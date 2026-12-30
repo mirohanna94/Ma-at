@@ -4,6 +4,7 @@ import { paintingIn } from "../art/palace-rooms.js";
 import { lightNoSign, lightSign, putUpSigns, readySigns } from "../art/room-signs.js";
 import { canWalkThePalace, goInto, paintedIn, placeName, placeSign, whatIsIn } from "../events/palace.js";
 import { byId, make } from "../lib/dom.js";
+import { showChanges } from "./center-stage.js";
 import { COURT, ROOMS } from "../map/palace-spot.js";
 import { comeDownAtTheWall } from "../movement/camera.js";
 import {
@@ -142,6 +143,7 @@ async function leavePalace(toCourt = !byId("court").hidden) {
     await goToCourt();
   } else {
     await comeDown();
+    showChanges();
   }
   page().hidden = true;
 }

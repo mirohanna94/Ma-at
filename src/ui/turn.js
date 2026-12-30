@@ -15,6 +15,7 @@ import { workResult } from "../rules/work.js";
 import { createSenetTable } from "../senet/table.js";
 import { sound } from "../sound/music.js";
 import { amountOf, COIL, hundredsOfSacks } from "../text/amounts.js";
+import { noteChanges, rememberEgypt, showChanges } from "./center-stage.js";
 import { chooseSite } from "./choose-site.js";
 import { showDialog } from "./dialog.js";
 import { shareOutHunger } from "./hunger-wall.js";
@@ -115,6 +116,7 @@ export async function runQueue() {
       await showDialog(plan);
     }
   }
+  await showChanges();
   setBusy(false);
   // The plan that is on the stones stays there until it has been looked at.
   if (!choosing && state.put !== state.turn && !(state.away && state.away.king)) {
@@ -170,6 +172,7 @@ export function setUpTurnButtons() {
     const before = [state.grain, state.stone, state.gold];
     setTimeout(
       () => {
+        const egypt = rememberEgypt();
         passSeason();
         const { port } = state;
         const abroad = port != null;
@@ -185,6 +188,7 @@ export function setUpTurnButtons() {
           watchLandFromBarge(barge.st.x, PALACE_QUAY_X);
         }
         refreshHud();
+        noteChanges(egypt, { statues: false }); // the news from the land shows those
         [...byId("res").children].slice(0, 3).forEach((element, index) => {
           const after = [state.grain, state.stone, state.gold][index];
           if (after !== before[index]) {
