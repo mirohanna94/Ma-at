@@ -11,6 +11,7 @@ import { STREET_LEVEL } from "./great-city.js";
 import { SANDSTONE } from "./palette.js";
 import { addMesh, box, cylinder, material, paint, builtMaterial, placeShape, stamp } from "./shapes.js";
 import { world } from "./stage.js";
+import { godsToCome } from "../center-stage/on-the-way.js";
 import { homeOfGod } from "../gods/faith.js";
 import { lerp, TAU } from "../lib/maths.js";
 import { cityMiddle } from "../map/city-lots.js";
@@ -19,7 +20,6 @@ import { quayEdge } from "../map/river-shape.js";
 import { unevenness } from "../map/land-spots.js";
 import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
-import { frameCount } from "../movement/frame.js";
 import { townLook } from "../movement/looks.js";
 import { PERSON_SIZE } from "../movement/people.js";
 import { beforeFire, beforeGodFalls, isSeenAsHeld, raidWrecks } from "../movement/raid-clock.js";
@@ -67,17 +67,9 @@ export function animateCities(seconds, time) {
         const { crowd, enemy } = city.statue;
         const torn = (crowd || enemy) && !beforeGodFalls(index);
         standGod(model, homeOfGod(index), torn ? howBroken(index, city.statue) : "");
-        if (!model.st0.visible) {
-          model.st0.visible = true;
-          if (frameCount > 30) {
-            model.up = -2.2;
-          }
-        }
-        model.up = lerp(model.up, 0, seconds * 0.9);
-        model.st0.position.y = model.up;
         model.head.visible = !torn;
         model.damage.visible = !!torn;
-        model.st0.visible = !great;
+        model.st0.visible = !great && !godsToCome.has(index);
       } else {
         model.st0.visible = false;
       }
@@ -376,7 +368,6 @@ export function buildCities() {
       head,
       neck,
       damage,
-      up: 0,
       wall: white,
     };
     standGod(model, index);

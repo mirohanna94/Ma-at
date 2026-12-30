@@ -1,5 +1,7 @@
 // One frame of the map. Each moving thing has its own function; this calls them in order.
 import { animateGreatWalls } from "../art/great-wall.js";
+import { animateAtABuilding } from "../center-stage/at-a-building.js";
+import { animateRaisingGods } from "../center-stage/raising-gods.js";
 import { animateArrivals } from "./arrival-people.js";
 import { animateWallBuilders } from "./wall-builders.js";
 import { animateSite } from "../art/show-state.js";
@@ -35,10 +37,7 @@ import { animateSettlements } from "./settlement-people.js";
 import { landHoldsStill, landTime } from "./raid-clock.js";
 import { animateHeldPeople, animateWalkers, finishCrowd, startCrowd } from "./people.js";
 
-export let frameCount = 0;
-
 export function drawFrame(seconds) {
-  frameCount++;
   moveCamera(seconds);
   const realSeconds = seconds;
   seconds *= calmDown(seconds, flying() || downBehindTheBarge(), flying() || gliding());
@@ -70,6 +69,8 @@ export function drawFrame(seconds) {
   animateGreatWalls(seconds);
   animateWallBuilders(theirSeconds, theirTime);
   animateArrivals(theirSeconds, theirTime);
+  animateRaisingGods(seconds, time);
+  animateAtABuilding(seconds, time);
   animateRiverLife(theirSeconds, theirTime, seconds, time);
   animateCityPeople(time);
   animateTorchBearers(time);

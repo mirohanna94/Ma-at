@@ -181,6 +181,15 @@ export function leaveCity() {
   byId("city").hidden = true;
 }
 
+// While something that the pharaoh has had done is being watched (center-stage.js), the city has the whole screen.
+export function cityStepsBack() {
+  if (open) {
+    open.flight = undefined;
+    open.covered = { left: 0, bottom: 0, top: 0 };
+    open.shift = { x: 0, y: 0 };
+  }
+}
+
 // Flies to where the pharaoh is going.
 export function goToPlace(at) {
   if (open && SPOTS[at]) {
