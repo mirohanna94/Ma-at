@@ -5,6 +5,7 @@ import { cityModels } from "../art/city-models.js";
 import { grownCities } from "../art/great-city.js";
 import { osirisFall, pullOsiris } from "../art/osiris-statue.js";
 import { putThing } from "../art/river-life-models.js";
+import { COUNTRY, drawSmall } from "../art/small-scenes.js";
 import { showState } from "../art/show-state.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { siteSpot } from "../art/spots.js";
@@ -33,9 +34,11 @@ const KNEES = 0.11;
 const STRIDE = 0.075;
 const JOBS = ["chop", "maul", "chop"];
 
-// Whoever goes through a ditch or an arm of the river is in it to the knees.
+// As small as everybody else in the country. Whoever goes through a ditch or an arm of the river is in it to the knees.
 const drawRunner = (x, z, turn, pose, number) =>
-  drawAt(x, z, turn, pose, number, farFromStreams(x, z) > 0 ? 0 : -KNEES, LOOKS.raider);
+  drawSmall(() => {
+    drawAt(x, z, turn, pose, number, farFromStreams(x, z) > 0 ? 0 : -KNEES, LOOKS.raider);
+  });
 
 const isDry = (x, z) =>
   Math.abs(z - riverZ(x)) > riverHalfWidth(x) + 0.1 && standingHeight(x, z) > waterTop() + 0.05;
@@ -62,7 +65,7 @@ function runs(points, gone, number, load, amount = 1.35) {
       const x = fromX + ((toX - fromX) * left) / length;
       const z = fromZ + ((toZ - fromZ) * left) / length;
       if (isDry(x, z)) {
-        const pose = walkPose(gone / STRIDE, amount, load, gone * 6 + number, true);
+        const pose = walkPose(gone / (STRIDE * 0.65), amount, load, gone * 6 + number, true);
         pose.bend += 0.12;
         drawRunner(x, z, Math.atan2(toX - fromX, toZ - fromZ), pose, number);
       }
@@ -95,7 +98,7 @@ function pullOsirisDown(age, time, seconds) {
     const handX = x - 2.3 - pulled;
     for (let i = 0; i < MEN_ON_A_ROPE; i++) {
       const number = NUMBER + 100 + line * 10 + i;
-      const at = [handX - 0.1 - i * 0.34, z + across * (1 + i * 0.12)];
+      const at = [handX - 0.1 - i * 0.2, z + across * (1 + i * 0.12)];
       // They come round the back of the city.
       const arriving = (age - FIRE - unevenness(number, 1) * 0.8) * RUNNING;
       const from = [x + 5.5, z - 3.6];
@@ -129,12 +132,12 @@ function pullOsirisDown(age, time, seconds) {
       }
     }
     if (age > tight - 0.4 && age < letGo) {
-      const handY = standingHeight(handX, z + across) + 0.36;
+      const handY = standingHeight(handX, z + across) + 0.36 * COUNTRY;
       const [dx, dy, dz] = [handX - neckX, handY - neckY, across];
       const flat = Math.hypot(dx, dz);
       const middle = [neckX + dx / 2, (neckY + handY) / 2, z + dz / 2];
       const length = Math.hypot(flat, dy);
-      putThing("ropeAlong", ...middle, Math.atan2(dx, dz), [1.8, 1.8, length], -Math.atan2(dy, flat));
+      putThing("ropeAlong", ...middle, Math.atan2(dx, dz), [0.9, 0.9, length], -Math.atan2(dy, flat));
     }
   });
 }
