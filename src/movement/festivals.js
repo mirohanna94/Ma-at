@@ -1,5 +1,6 @@
 // Where people are content, the god comes out of the temple in a golden boat for everybody to see: in the second month
 // of the flood, as at the Opet festival, and in the second month of the harvest, as at the Festival of the Valley.
+import { noteHull } from "./boats-afloat.js";
 import { isSeenAsHeld } from "./raid-clock.js";
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
@@ -49,6 +50,7 @@ function goldenBoat(x, number, time, seconds) {
   if (!out) {
     return way;
   }
+  noteHull(way.x, stream(way.x), headingAt(way.x) + Math.PI / 2, 1.5, 0.4);
   putThing("shrineBoat", way.x, y + lift, stream(way.x), headingAt(way.x), 1.15);
   // Two reed boats pull it, with somebody at the oar in each.
   for (let i = 0; i < TOW_BOATS; i++) {

@@ -4,6 +4,7 @@ import { buildCities } from "./city-models.js";
 import { buildForeignLands } from "./foreign-lands.js";
 import { buildFields } from "./fields.js";
 import { buildDesertEdge, buildGround } from "./ground.js";
+import { buildWakes } from "./wake-look.js";
 import { buildFish } from "./fish-models.js";
 import { buildLivingLand } from "./living-land.js";
 import { buildRiverLife } from "./river-life-models.js";
@@ -67,6 +68,7 @@ export function buildWorld() {
   buildForeignLands();
   buildIsland();
   buildFish();
+  buildWakes();
   buildGrowingCities();
   buildCityPeople();
   buildHippoPool();

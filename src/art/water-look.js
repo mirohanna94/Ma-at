@@ -21,7 +21,7 @@ const SHALLOW = "#4f9a92";
 const DEEP = "#0e3a4c";
 const SAND = "#c9b083";
 const WEED = "#5f7048";
-const FOAM = "#eef0e2";
+export const FOAM = "#eef0e2";
 
 const SIZE = 256;
 let ripples;
@@ -79,7 +79,7 @@ function netAt(x, y, cells) {
 }
 
 // A net in red, and two kinds of clouds in green and blue. It repeats without a seam.
-function ripplesPicture() {
+export function ripplesPicture() {
   if (!ripples) {
     const numbers = new Uint8Array(SIZE * SIZE * 4);
     for (let y = 0; y < SIZE; y++) {
@@ -151,7 +151,7 @@ const WITH_SHORES = `#include <color_fragment>
   // Follow the eye down through the water until it meets the bed. This is what makes it look deep: the far side of the
   // bed is seen face on, the near side falls away out of sight, and both move as the view does.
   vec3 eye = normalize(waterRay);
-  vec2 lean = eye.xz / max(-eye.y, 0.35) * 0.85 + ripple * 0.05 * close;
+  vec2 lean = (eye.xz / max(-eye.y, 0.35) * 0.85 + ripple * 0.05 * close) * DEEP_ENOUGH;
   float down = 0.0;
   float before = 0.0;
   float gap = 0.0;
@@ -174,7 +174,7 @@ const WITH_SHORES = `#include <color_fragment>
   float here = bedAt(bedShore, bedPlace);
   vec2 toSun = vec2(0.06, 0.09);
   float sunward = shoreLine.y + dot(slopeY, lean * down + toSun) - abs(shoreLine.x + dot(slopeX, lean * down + toSun));
-  float slope = clamp((bedAt(sunward, bedPlace + toSun) - here) * 6.0, -1.0, 1.0);
+  float slope = clamp((bedAt(sunward, bedPlace + toSun) - here) * 6.0, -1.0, 1.0) * DEEP_ENOUGH;
   float patches = texture2D(ripples, bedPlace * vec2(0.16, 0.24) + 0.7).g;
   vec3 bed = mix(sand, weed, smoothstep(0.5, 0.64, patches) * 0.75);
   bed *= 1.0 + slope * 0.55 + (texture2D(ripples, bedPlace * 0.6).b - 0.5) * 0.35 * close;
@@ -232,6 +232,7 @@ export function waterMaterial({
   flow = 0.12,
   clear = 1,
   light = 0.2,
+  narrow = false, // too narrow to look down into, as the side channels are
   shallow = SHALLOW,
   deep = DEEP,
   sand = SAND,
@@ -273,7 +274,8 @@ waterRay.x *= sign(modelMatrix[0][0]);${shores ? "\nshoreLine = shore;" : ""}`,
         .replaceAll("WIDTH", decimal(shallows))
         .replaceAll("FLOW", decimal(flow))
         .replaceAll("CLEAR", decimal(clear))
-        .replaceAll("LIGHT", decimal(light));
+        .replaceAll("LIGHT", decimal(light))
+        .replaceAll("DEEP_ENOUGH", decimal(narrow ? 0 : 1));
     }
     shader.fragmentShader =
       "uniform float time;\nvarying vec3 waterPlace;\nvarying vec3 waterRay;\n" +
@@ -284,6 +286,6 @@ waterRay.x *= sign(modelMatrix[0][0]);${shores ? "\nshoreLine = shore;" : ""}`,
         : "") +
       shader.fragmentShader.replace("#include <color_fragment>", () => work);
   };
-  look.customProgramCacheKey = () => ["water", shores, shallows, foam, flow, clear, light].join();
+  look.customProgramCacheKey = () => ["water", shores, shallows, foam, flow, clear, light, narrow].join();
   return look;
 }
