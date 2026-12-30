@@ -62,6 +62,8 @@ export function startSteps(seconds) {
   secondsNow = seconds;
   clock += seconds;
 }
+export const secondsPassed = () => secondsNow;
+export const now = () => clock;
 export function glide(name, goal, speed = 0.5) {
   const was = known.get(name) ?? goal;
   const now = was + clamp(goal - was, -speed * secondsNow, speed * secondsNow);
@@ -144,22 +146,3 @@ export function bySeason(name, x, acts, stride = 0.2) {
 }
 
 export const bargeIsNear = (x, reach = 5) => barge.moving && Math.abs(barge.st.x - x) < reach;
-
-// A bird that stands at one place and circles above it when it is in the air. `up` goes from 0 to 1.
-export function inFlight(stand, middle, up, time, number, { reach = 2, high = 1.5, speed = 0.9 } = {}) {
-  const share = smooth(up);
-  const at = (when) => {
-    const angle = when * speed + number * 0.35;
-    return [
-      lerp(stand[0], middle[0] + Math.cos(angle) * reach, share),
-      lerp(stand[1], middle[1] + Math.sin(angle) * reach * 0.7, share),
-    ];
-  };
-  const here = at(time);
-  return {
-    x: here[0],
-    z: here[1],
-    y: share * (high + (number % 5) * 0.09),
-    turn: facing(here, at(time + 0.05)),
-  };
-}

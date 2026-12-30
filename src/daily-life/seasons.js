@@ -6,12 +6,12 @@ import { cityModels } from "../art/city-models.js";
 import { cityCovers } from "../art/great-city.js";
 import { putThing } from "../art/river-life-models.js";
 import { drawScene } from "../art/small-scenes.js";
-import { beating, putWild } from "../art/wild-models.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { PLOTS } from "../map/river-life-spots.js";
 import { fieldEdge } from "../map/river-shape.js";
+import { circleAround, drawBird, flies } from "../movement/bird-flight.js";
 import { childLook, manLook, womanLook } from "../movement/looks.js";
 import { workAt } from "../movement/river-clock.js";
 import { drawAtWork, drawWalking, goBetween, peopleShow, standingHeight } from "../movement/river-people.js";
@@ -55,30 +55,16 @@ function scaringBirds(plot, middle, index, time, number) {
   const now = ((time + index * 5) % SCARE) / SCARE;
   // The birds come down, the children run at them, and they are off again.
   const inTheAir = clamp((now - 0.5) / 0.03, 0, 1) * (1 - clamp((now - 0.86) / 0.12, 0, 1));
-  const flight = clamp((now - 0.5) / 0.48, 0, 1);
   for (let i = 0; i < FLOCK; i++) {
     const birdX = plot.x + (unevenness(i, number) - 0.5) * 1.5;
     const birdZ = middle + (unevenness(number, i) - 0.5) * 0.5;
     const y = groundHeight(birdX, birdZ) + 0.02;
-    if (now < 0.5 || now > 0.985) {
-      const pecks = Math.max(0, Math.sin(time * 2.6 + i * 1.7)) * 0.4;
-      putWild("ibis", birdX, y, birdZ, i * 1.7 + Math.sin(time * 0.3 + i), 0.8, {
-        neck: -pecks * 3,
-        tilt: -pecks * 0.8,
-      });
-    } else {
-      const angle = i + flight * TAU;
-      const reach = Math.sin(flight * Math.PI) * (1.6 + (i % 3) * 0.3);
-      putWild(
-        "ibisFlying",
-        birdX + (Math.cos(angle) - Math.cos(i)) * reach * 0.6 + reach * 0.4,
-        y + 0.05 + Math.sin(flight * Math.PI) * (1 + i * 0.07),
-        birdZ + Math.sin(angle) * reach * 0.4,
-        -angle - Math.PI / 2,
-        0.85,
-        beating(time * 16 + i * 2),
-      );
-    }
+    const pecks = Math.max(0, Math.sin(time * 2.6 + i * 1.7)) * 0.4;
+    const home = { x: birdX, y, z: birdZ, turn: i * 1.7 + Math.sin(time * 0.3 + i) };
+    const circle = circleAround([plot.x + 0.4, middle], y, i, { reach: 1.7 + (i % 3) * 0.3, high: 1.1 });
+    const wants = now > 0.5 + i * 0.004 && now < 0.8 + i * 0.006;
+    const bird = flies(`sowing${index}.${number}.${i}`, home, wants, circle, time);
+    drawBird("ibis", bird, 0.8, time + i * 0.7, { neck: -pecks * 3, tilt: -pecks * 0.8 }, { beat: 14 });
   }
   const road = middle + side * 0.72;
   for (let i = 0; i < 3; i++) {
