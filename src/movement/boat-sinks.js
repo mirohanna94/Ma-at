@@ -261,7 +261,7 @@ function sailor(index, story, place, now, time) {
       px,
       pz,
       frightened ? time * 0.4 * (index % 2 ? 1 : -1) + index : heading,
-      frightened ? (index % 3 ? "waveBoth" : "lookAbout") : index % 4 ? "sit" : "watch",
+      frightened ? (index % 3 ? "waveBoth" : "cower") : index % 4 ? "sit" : "watch",
       number,
       time * (frightened ? 5 : 2) + index,
       { y: top + deck + lifted, still: true },
@@ -297,7 +297,7 @@ function sailor(index, story, place, now, time) {
     if (inWater > 0.5 && inWater < lasts) {
       const sinks = gently(share(inWater, lasts - 2.5, lasts)) * 0.55;
       const bobs = Math.sin(inWater * 2.1 + index) * 0.07;
-      drawSwimmer(carried, top - 0.17 + bobs - sinks, entersZ, index, 0.12, "waveBoth", number, time * 7);
+      drawSwimmer(carried, top - 0.17 + bobs - sinks, entersZ, index, 0.12, "thrash", number, time * 7);
     } else if (inWater >= lasts && inWater < lasts + 6) {
       drawRing(carried, entersZ, inWater * 0.7, 0.14);
     }

@@ -61,7 +61,7 @@ const KIND_WORK = {
       const across = way.x - Math.sin(way.turn) * i * 0.42;
       const out = way.z - Math.cos(way.turn) * i * 0.42;
       if (way.resting) {
-        drawAtWork(across, out, way.turn + i - 1, i ? "talk" : "shadeEyes", number + i, time * 3 + i);
+        drawAtWork(across, out, way.turn + i - 1, i ? "talk" : "peer", number + i, time * 3 + i);
       } else {
         drawWalking(across, out, way.turn, way.walked, number + i, { load: "spear" });
       }
