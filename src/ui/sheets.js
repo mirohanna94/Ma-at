@@ -7,7 +7,8 @@ import { state } from "../rules/state.js";
 import { fitWorkers } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { flyIn, flyOut, leavePage, setUpFlight, straighten } from "./court-visit.js";
-import { leaveStones } from "./stones-visit.js";
+import { leaveScribe } from "./scribe-visit.js";
+import { oneStepBack } from "../scribe/room.js";
 import { refreshHud } from "./hud.js";
 import { busy } from "./session.js";
 import { readyCourt } from "./wall-picture.js";
@@ -20,7 +21,7 @@ export function openSheet(name) {
     leavePage();
   }
   if (openSheetName === "work" && name !== "work") {
-    leaveStones();
+    leaveScribe();
   }
   byId("mpop").hidden = true;
   byId("info").hidden = true;
@@ -78,11 +79,11 @@ const facingTheWall = () =>
   !busy &&
   ["palace", "mpop", "door", "book", "families", "sebayt"].every((id) => byId(id).hidden);
 
-const facingTheStones = () =>
+const beforeTheScribe = () =>
   openSheetName === "work" &&
   !busy &&
   !byId("work").classList.contains("settling") &&
-  ["palace", "mpop", "door", "book", "families", "sebayt", "trades", "guilds", "armies"].every(
+  ["palace", "mpop", "door", "book", "families", "sebayt", "trades", "guilds", "armies", "callup"].every(
     (id) => byId(id).hidden,
   );
 
@@ -91,11 +92,21 @@ export function setUpSheets() {
     button.onclick = leaveSheet;
   }
   byId("s2").onclick = openCourt;
+  // The boat on the wall. The camera rises straight from the court to all of Egypt, where you choose a city.
+  byId("sail").onclick = () => {
+    if (!busy) {
+      sound.sfx("page");
+      openSheet(null);
+      zoomView(99);
+      refreshHud();
+    }
+  };
   setUpFlight();
   // Backing out works as on the map: zoom out, or press Escape.
   addEventListener(
     "keydown",
-    (event) => event.key === "Escape" && (facingTheWall() || facingTheStones()) && leaveSheet(),
+    (event) =>
+      event.key === "Escape" && (facingTheWall() || (beforeTheScribe() && !oneStepBack())) && leaveSheet(),
   );
   addEventListener("wheel", (event) => {
     const page = byId("court");

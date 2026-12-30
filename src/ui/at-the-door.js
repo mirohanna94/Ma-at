@@ -3,10 +3,6 @@
 import { stillWaiting, line, whoWaits } from "../audience/line.js";
 import { decidesAlone, handOver, standInFor } from "../audience/stand-in.js";
 import { LINE } from "../audience/text.js";
-import { addCarving } from "../art/carved-face.js";
-import { drawFace } from "../art/faces.js";
-import { carvedFace } from "../art/forty-faces.js";
-import { groundFor, pieceOfStone } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { state } from "../rules/state.js";
@@ -19,8 +15,8 @@ import { refreshHud, seeAtCourt } from "./hud.js";
 import { personFor, say } from "./people.js";
 import { saveGame } from "./saves.js";
 import { busy } from "./session.js";
+import { smallPortrait } from "./small-portrait.js";
 import { runQueue } from "./turn.js";
-import { readyPicture } from "./wall-picture.js";
 
 const MOST_FACES = 5;
 const ROOM = 12; // around the lintel
@@ -34,26 +30,6 @@ const vizier = () => nameOfPost("vizier");
 export function whoIsStillThere() {
   const count = stillWaiting().length;
   return count ? many(count > 1 ? LINE.hintMany : LINE.hintOne).replace("{name}", vizier()) : "";
-}
-
-// A small piece of stone with somebody's face on it, ready to be drawn.
-async function smallPortrait(who, mood) {
-  const person = personFor(who);
-  const piece = make("span", "stonepiece");
-  const face = carvedFace(who, person, mood);
-  const picture = face && (await readyPicture(face));
-  if (picture) {
-    const copy = picture.cloneNode();
-    copy.className = "face real";
-    copy.decoding = "sync";
-    piece.append(copy);
-  } else {
-    addCarving();
-    piece.innerHTML = drawFace(person.look, mood, { carved: true });
-  }
-  piece.dataset.ground = groundFor(who, person.n);
-  piece.style.setProperty("--piece", pieceOfStone(person.n, state.turn));
-  return piece;
 }
 
 const portraits = new WeakMap(); // by visitor, so that nobody is drawn twice

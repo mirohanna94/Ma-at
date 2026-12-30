@@ -33,7 +33,7 @@ export const ON_THE_ROOF = {
 };
 
 export const THE_WORKERS = {
-  ask: "When it goes down it leaves black mud, and everything that we eat grows out of that. Until then we live on the grain that’s counted up there in the corner, and the farmers have nothing to do, so I send them out in crews. Open Crews, and send one of them wherever you like.",
+  ask: "When it goes down it leaves black mud, and everything that we eat grows out of that. Until then we live on the grain that’s counted up there in the corner, and the farmers have nothing to do, so I send them out in crews. Open Orders, and send one of them wherever you like.",
   whatIfEmpty: "What if the grain runs out?",
   empty:
     "Then somebody goes hungry, and I have to say who it will be. It has happened to me twice, and I can still tell you the names of the villages.",
@@ -54,7 +54,7 @@ export const THE_WORKERS = {
 
 // What he says while the boy moves the crews.
 export const OVER_HIS_SHOULDER = {
-  start: "Every banner down there is a crew from one of our cities. Touch one to pick it up.",
+  start: "Every seal is a crew from one of our cities. Open a scroll, and touch a seal to pick it up.",
   picked: "Now touch the work that you’d like them to do.",
   home: "They’ll be glad to stay at home. But send somebody out, because there’s plenty to be done.",
   canals:
@@ -64,7 +64,7 @@ export const OVER_HIS_SHOULDER = {
   barracks: "They won’t bring anything home, but it’s better to have them trained before we need them.",
   mine: "That’s a hard place to send people, and some of them may not come back. But it’s where the gold is.",
   other: "That will keep them busy, and they’ll tell you themselves whether they liked it.",
-  finish: " Send another if you like, or say “So be it”.",
+  finish: " Send another if you like, or seal the orders.",
 };
 
 export const THE_COURT = {

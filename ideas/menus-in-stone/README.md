@@ -78,6 +78,14 @@ line has a sign that fits it: a boat, a scribe's pen and palette, a sistrum, a h
 strokes, so that it reads as a pause. It had three at first, the Egyptian sign for "many", which looked like a pause sign with
 one line too many. `pause.jpg` shows it.
 
+## The bar at the bottom, on a phone
+
+Asked for on 2026-12-30: the bar takes up far too much of a phone, and could be something you bring up. So a phone shows only
+a small stone, "What next?". Pressing it brings up the bar with its sentence and four buttons, and the bar goes away again
+when you choose something, touch the map or press the stone. The stone is red while there is something left to do before the
+season ends. Bigger screens keep the bar, and so do the lessons of the childhood, where the father is talking in it. The code
+is in `src/ui/what-next.js`. Approved ("Yes, put it in", 2026-12-30).
+
 ## What still looks digital
 
 - The bar at the bottom, the boxes at the top, and the notes when you touch a place on the map.

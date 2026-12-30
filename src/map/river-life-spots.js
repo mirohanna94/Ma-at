@@ -1,5 +1,6 @@
 // Where people work and live along the river outside the cities: strips of black land, places on the bank,
 // yards beyond the fields, and camps in the desert.
+import { levelGround } from "./growing-cities.js";
 import {
   BANK_CITY_SPOTS,
   beforeWider,
@@ -55,6 +56,17 @@ export const PLOTS = [];
 const roadFarms = Object.entries(FARM_SPOTS).flatMap(([field, spots]) =>
   spots.map((spot, index) => ({ ...spot, field, index })).filter((spot) => spot.row === 0),
 );
+// The ground of a city that may grow is raised, and ends in a steep, uneven edge. Nobody ploughs across that or right beside it.
+const EVEN = 0.25;
+function onCityEdge(x, side) {
+  const raised = [-0.65, -0.35, 0, 0.35, 0.65].flatMap((along) =>
+    [-0.35, 0, 0.35, 0.7, 1.05].map((share) => {
+      const at = x + along * PLOT_LENGTH;
+      return levelGround(at, riverZ(at) + side * (riverHalfWidth(at) + PLOT_START + share * PLOT_DEPTH));
+    }),
+  );
+  return Math.max(...raised) - Math.min(...raised) > EVEN;
+}
 function addPlot(x, side, farm = null) {
   const room = PLOT_LENGTH / 2;
   const taken = PLOTS.some((plot) => plot.side === side && Math.abs(plot.x - x) < PLOT_LENGTH - 0.05);
@@ -62,7 +74,7 @@ function addPlot(x, side, farm = null) {
   const wet = atLanding(x, side, room) || byChannel(x, side) || nearDitch(x, side, room + 0.3);
   const z = riverZ(x) + side * (riverHalfWidth(x) + PLOT_START + PLOT_DEPTH / 2);
   const inAnArm = [-1, 0, 1].some((end) => !isDry(x + end * room, z, 0.35));
-  if (taken || !deepEnough || inGreatField(x) || wet || inAnArm) {
+  if (taken || !deepEnough || inGreatField(x) || wet || inAnArm || onCityEdge(x, side)) {
     return;
   }
   PLOTS.push({ x, side, farm, chance: unevenness(x * 3.1, side * 7) });

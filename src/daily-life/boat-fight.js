@@ -11,6 +11,7 @@ import { clamp, TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { BANK_SPOTS } from "../map/river-life-spots.js";
 import { fieldEdge } from "../map/river-shape.js";
+import { calm } from "../movement/calm.js";
 import { reachOfView, view } from "../movement/camera.js";
 import { drawKeyedPerson, heldPole } from "../movement/keyed-people.js";
 import { workerLook } from "../movement/looks.js";
@@ -33,6 +34,7 @@ const FROM_THE_HOUSES = 0.1;
 const ROOM = 2.9;
 const HALF_AS_LONG = 1.5;
 const FROM_A_CITY = 2.6;
+const RISEN = 0.03;
 const known = new Map();
 export function boatFightAt(index) {
   const { x, z } = cityModels[index];
@@ -87,24 +89,20 @@ function fightOf(index, place, time) {
     fight = { ...fight, key, seconds: LASTS, was: time, speed: 1 };
     fights.set(index, fight);
   }
-  if (fight.x !== place.x || fight.top !== waterTop()) {
-    const scene = makeScene({ ...place, top: waterTop(), water: waterSurface() }, LOOKS);
+  if (fight.x !== place.x) {
+    const scene = makeScene({ ...place }, LOOKS);
     scene.clock = fight.scene?.clock;
-    Object.assign(fight, {
-      x: place.x,
-      top: waterTop(),
-      scene,
-      water: makeWater(scene),
-      cloth: clothOf(scene),
-      work: fight.work ?? makeWork(),
-    });
+    const work = fight.work ?? makeWork();
+    Object.assign(fight, { x: place.x, scene, cloth: clothOf(scene), work, water: null });
   }
+  // The flood sways a little in every frame. The boats go up and down with it.
+  Object.assign(fight.scene.place, { top: waterTop(), water: waterSurface() });
   const passed = clamp(time - fight.was, 0, 0.25);
   fight.was = time;
   fight.seconds += passed * fight.speed;
   fight.scene.clock = (fight.scene.clock ?? 0) + passed * fight.speed;
   const seen = view.d < 32 && Math.abs(place.x - view.x) < Math.max(3, reachOfView() * 0.9);
-  const wanted = seen && age > ARRIVES + 1 && mayFight(index, key);
+  const wanted = seen && calm.value < 0.1 && age > ARRIVES + 1 && mayFight(index, key);
   const begins = wanted && nobodyInTheWay(place.x);
   if (seen && (wanted || fight.repeats || fight.seconds < LASTS)) {
     showAt(index, place.x);
@@ -122,6 +120,10 @@ function fightOf(index, place, time) {
         lately.unshift({ index, season: key });
       }
     }
+  }
+  // Working out every drop takes a while, so it is only done for a fight, and again only if the river has really risen.
+  if (fight.seconds < LASTS && !(Math.abs(fight.wetAt - waterSurface()) < RISEN && fight.water)) {
+    Object.assign(fight, { water: makeWater(fight.scene), wetAt: waterSurface() });
   }
   return fight;
 }
@@ -270,7 +272,9 @@ function drawFight({ scene, water, cloth, work }, second) {
   drawLoosePoles(scene, second);
   drawCloth(cloth, scene, second);
   drawNets(scene, second, second >= LASTS ? work : null);
-  drawWater(water, second, scene);
+  if (water) {
+    drawWater(water, second, scene);
+  }
 }
 
 export function animateBoatFight(index, time) {

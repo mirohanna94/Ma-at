@@ -6,7 +6,7 @@ import { figureFor, figuresNow } from "../src/rules/court-figures.js";
 import { newHolder } from "../src/rules/characters.js";
 import { newGame } from "../src/rules/new-game.js";
 import { state } from "../src/rules/state.js";
-import { COURT_PICTURES, FIGURES_FOR, LATER_COURT_PICTURES } from "../src/text/court-wall.js";
+import { boatOfReign, COURT_PICTURES, FIGURES_FOR, LATER_COURT_PICTURES } from "../src/text/court-wall.js";
 import { evenRows, mostInARow } from "../src/ui/wall-rows.js";
 
 test("every picture on the court wall is there, and every picture there is used", () => {
@@ -55,6 +55,16 @@ test("a game saved before there were more figures opens with the first ones", ()
   assert.equal(figureFor("priest"), "priest");
   newHolder("priest");
   assert.equal(figureFor("priest"), "priest2");
+});
+
+test("every new pharaoh has the next boat, and after the last one the first comes back", () => {
+  const boats = Array.from({ length: 9 }, (_, index) => boatOfReign(index + 1));
+  assert.equal(new Set(boats).size, 4);
+  boats.slice(1).forEach((boat, index) => assert.notEqual(boat, boats[index]));
+  assert.equal(boats[4], boats[0]);
+  for (const boat of boats) {
+    assert.ok(LATER_COURT_PICTURES.includes(boat) && LATER_COURT_PICTURES.includes(boat + "-bare"));
+  }
 });
 
 test("the rows of the wall are even, whatever the size of the family", () => {

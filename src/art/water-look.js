@@ -4,6 +4,7 @@
 // A shape that has shores carries the attribute `shore`: how far each corner is from the water's edge, times two because
 // the edge can be on either side (see shoreOf), and how wide the flat shallows are. Water without it, as in the side
 // channels, only gets the ripples.
+import { calm } from "../movement/calm.js";
 import {
   Color,
   DataTexture,
@@ -194,13 +195,13 @@ const WITH_SHORES = `#include <color_fragment>
 
   // The surface: the sky on the backs of the waves, and a few long lines.
   float sky = smoothstep(0.08, 0.42, ripple + cloud * 0.5) * (1.0 - smoothstep(0.04, 0.12, grain));
-  painted = mix(painted, vec3(0.42, 0.62, 0.66), sky * 0.12);
+  painted = mix(painted, vec3(0.42, 0.62, 0.66), sky * (0.12 - 0.08 * calm));
   painted *= 1.0 - smoothstep(0.02, 0.3, -ripple) * 0.1 * close;
   float level = texture2D(ripples, (at + flow) * vec2(0.022, 0.13) + 0.37).g;
   float off = abs(level - 0.5) / max(fwidth(level), 0.0006) * grain;
   float some = smoothstep(0.02, 0.14, texture2D(ripples, (at + flow * 0.7) * 0.075 + 0.6).b - 0.5);
   float glint = (1.0 - smoothstep(0.0, 0.012 + 0.04 * some, off)) * some * smoothstep(0.35, 0.7, depth);
-  painted = mix(painted, foamColour, glint * 0.26 * (1.0 - smoothstep(0.08, 0.25, grain)));
+  painted = mix(painted, foamColour, glint * (1.0 - calm) * 0.26 * (1.0 - smoothstep(0.08, 0.25, grain)));
 
   // Foam at the edge comes and goes with small waves, and has holes in it.
   float wave = sin(time * 0.9 + at.x * 1.1 + cloud * 9.0) * 0.5 + 0.5;
@@ -269,6 +270,7 @@ waterRay.x *= sign(modelMatrix[0][0]);${shores ? "\nshoreLine = shore;" : ""}`,
         weed: { value: colourOf(weed) },
         foamColour: { value: new Color(FOAM) },
         drowned,
+        calm,
       });
       work = WITH_SHORES.replaceAll("FOAM_WIDTH", decimal(foam))
         .replaceAll("WIDTH", decimal(shallows))
@@ -281,7 +283,7 @@ waterRay.x *= sign(modelMatrix[0][0]);${shores ? "\nshoreLine = shore;" : ""}`,
       "uniform float time;\nvarying vec3 waterPlace;\nvarying vec3 waterRay;\n" +
       (shores
         ? "uniform sampler2D ripples;\nuniform vec3 shallow;\nuniform vec3 deep;\nuniform vec3 sand;\nuniform vec3 weed;\nuniform vec3 foamColour;\n" +
-          "uniform float drowned;\nvarying vec3 shoreLine;\n" +
+          "uniform float drowned;\nuniform float calm;\nvarying vec3 shoreLine;\n" +
           BED.replace("WIDTH", decimal(shallows))
         : "") +
       shader.fragmentShader.replace("#include <color_fragment>", () => work);

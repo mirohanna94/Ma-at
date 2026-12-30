@@ -10,6 +10,7 @@ import { positionLabels } from "./ui/labels.js";
 import { setUpMapInput } from "./ui/map-input.js";
 import { buildMapTags } from "./ui/map-tags.js";
 import { setUpMenu, setUpNightButton } from "./ui/menu.js";
+import { setUpWhatNext } from "./ui/what-next.js";
 import { setUpPalace } from "./ui/palace.js";
 import { setUpRefresh } from "./ui/refresh-button.js";
 import { setUpReviewFlags } from "./ui/review-flags.js";
@@ -17,6 +18,7 @@ import { setUpBook } from "./ui/scribe-book.js";
 import { setUpSebayt } from "./ui/sebayt.js";
 import { setUpSheets } from "./ui/sheets.js";
 import { scrollIsOpen } from "./ui/scroll.js";
+import { scribeIsOpen } from "./ui/scribe-visit.js";
 import { setUpStart } from "./ui/start-game.js";
 import { setUpTitle, titleOpen } from "./ui/title-wall.js";
 import { loadWallsEarly } from "./ui/wall-picture.js";
@@ -29,7 +31,7 @@ let framesDrawn = 0;
 let lastFrame = 0;
 
 function loop(now) {
-  if ((senetTable && senetTable.open) || scrollIsOpen()) {
+  if ((senetTable && senetTable.open) || scrollIsOpen() || scribeIsOpen()) {
     lastFrame = now;
     requestAnimationFrame(loop);
     return;
@@ -47,6 +49,7 @@ buildWorld();
 newGame();
 setUpTurnButtons();
 setUpMenu();
+setUpWhatNext();
 setUpTheDoor();
 buildMapTags();
 buildLandButtons();

@@ -38,7 +38,7 @@ function measure() {
   page.style.removeProperty("--stand");
   if (spare() < 0) {
     const tall = parseFloat(getComputedStyle(page).getPropertyValue("--stand"));
-    const rows = [...page.querySelectorAll(".register")].reduce(
+    const rows = [...page.querySelectorAll(".register, #sail:not([hidden])")].reduce(
       (sum, { style }) => sum + Number(style.getPropertyValue("--tallest")),
       0,
     );
@@ -100,7 +100,7 @@ export function keepWallFresh() {
 
 // Finishes in front of the wall, from the Nile or from above the rooms of the palace. Says whether you got there, because you can turn back on the way.
 export async function flyIn() {
-  document.body.classList.remove("at-stones");
+  document.body.classList.remove("at-the-scribe");
   document.body.classList.add("at-court");
   carveIntoWall();
   showPage(false);
@@ -127,7 +127,7 @@ export function turnAway() {
 }
 
 export async function flyOut() {
-  document.body.classList.remove("at-stones");
+  document.body.classList.remove("at-the-scribe");
   await flyBack();
   if (!atTheWall()) {
     document.body.classList.remove("at-court"); // the names on the map come back once the map is there again

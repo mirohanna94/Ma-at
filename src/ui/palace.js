@@ -2,9 +2,8 @@
 // what to tap. In a room it goes up to the painted wall, and the page shows the same painting behind the conversation.
 import { paintingIn } from "../art/palace-rooms.js";
 import { lightNoSign, lightSign, putUpSigns, readySigns } from "../art/room-signs.js";
-import { canWalkThePalace, goInto, placeName, placeSign } from "../events/palace.js";
+import { canWalkThePalace, goInto, paintedIn, placeName, placeSign, whatIsIn } from "../events/palace.js";
 import { byId, make } from "../lib/dom.js";
-import { clamp } from "../lib/maths.js";
 import { COURT, ROOMS } from "../map/palace-spot.js";
 import { comeDownAtTheWall } from "../movement/camera.js";
 import {
@@ -21,7 +20,6 @@ import { state } from "../rules/state.js";
 import { fitWorkers } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { BEGINS_AT, PAINTED_ROOMS, ROOM_WALLS } from "../text/rooms.js";
-import { setUpDoorways } from "./court-doors.js";
 import { turnAway } from "./court-visit.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
@@ -45,10 +43,10 @@ const outlineOf = ({ near, far, left, right, high }) => [
 
 const PLACES = {
   ...Object.fromEntries(
-    Object.keys(PAINTED_ROOMS).map((place) => {
-      const { near, wall, left, right } = ROOMS[place];
-      return [place, outlineOf({ near, far: wall, left, right, high: 0.95 })];
-    }),
+    Object.entries(ROOMS).map(([place, { near, wall, left, right }]) => [
+      place,
+      outlineOf({ near, far: wall, left, right, high: 0.95 }),
+    ]),
   ),
   throne: outlineOf({
     near: -COURT.halfWidth,
@@ -58,6 +56,9 @@ const PLACES = {
     high: 0,
   }),
 };
+
+// What a place is used for in this reign. The court and the rooms are always where they are.
+const usedFor = (place) => (place === "throne" ? place : whatIsIn(place));
 
 // Lamplight falls into the room that you point at, and everything around it grows dim.
 function lightRoom(place, corners) {
@@ -82,7 +83,7 @@ function lightNoRoom() {
 function placeButton(place, corners) {
   const button = make("button", "place");
   button.type = "button";
-  button.ariaLabel = placeName(place);
+  button.ariaLabel = placeName(usedFor(place));
   button.style.clipPath = "polygon(" + corners.map(([x, y]) => x + "% " + y + "%").join(",") + ")";
   button.onpointerenter = button.onpointerdown = button.onfocus = () => lightRoom(place, corners);
   button.onpointerleave = button.onblur = lightNoRoom;
@@ -93,7 +94,10 @@ function placeButton(place, corners) {
 const putUpNames = () =>
   putUpSigns(
     Object.fromEntries(
-      Object.keys(PLACES).map((place) => [place, { sign: placeSign(place), name: placeName(place) }]),
+      Object.keys(PLACES).map((place) => [
+        place,
+        { sign: placeSign(usedFor(place)), name: placeName(usedFor(place)) },
+      ]),
     ),
     innerWidth / innerHeight < 1,
   );
@@ -142,7 +146,7 @@ async function leavePalace(toCourt = !byId("court").hidden) {
   page().hidden = true;
 }
 
-// Whoever came in from the stones in the court goes back to the Nile.
+// Whoever came in from the scribe goes back to the Nile.
 function backToEgypt() {
   if (!byId("work").hidden) {
     fitWorkers();
@@ -150,6 +154,7 @@ function backToEgypt() {
   }
 }
 
+// `place` is a room of the 3D palace, or what one is used for, if you came through a doorway of the court.
 async function enter(place) {
   if (busy) {
     return;
@@ -166,15 +171,16 @@ async function enter(place) {
   setBusy(true);
   const months = state.aud;
   let next;
-  const scene = goInto(place);
+  const scene = walking ? goInto(whatIsIn(place), place) : goInto(place);
   // Some answers lead out of the palace, to a part of the screen that the scene knows nothing about.
   scene.opts = scene.opts?.map((option) =>
     option.go ? { ...option, f: () => ((next = option.go), null) } : option,
   );
   if (walking) {
     moving(true);
-    const atTheDoor = ROOM_WALLS[scene.room] !== PAINTED_ROOMS[place];
-    await goInside(place, paintingIn(place), BEGINS_AT[place], atTheDoor);
+    const painted = paintedIn(place);
+    const atTheDoor = ROOM_WALLS[scene.room] !== PAINTED_ROOMS[painted];
+    await goInside(place, paintingIn(place), BEGINS_AT[painted], atTheDoor);
   }
   await showDialog(scene);
   const happened = state.q.length || state.aud !== months; // a month has gone by, and it has brought things with it
@@ -182,7 +188,10 @@ async function enter(place) {
     await leavePalace();
   } else if (walking) {
     refreshHud();
+    await readyRooms(true); // somebody may have moved in or out
+    putUpNames();
     await comeOutside();
+    showPlaces();
     moving(false);
   }
   setBusy(false);
@@ -214,24 +223,7 @@ export function walkThePalace() {
   });
 }
 
-// Through a doorway beside the stones. If nothing happens in there, you come back to the stones.
-function enterFromTheCourt(place) {
-  if (busy) {
-    return;
-  }
-  if (state.port == null) {
-    enter(place);
-    return;
-  }
-  backToEgypt();
-  fromThePalace(() => {
-    setBusy(false);
-    enter(place);
-  });
-}
-
 export function setUpPalace() {
-  setUpDoorways(enterFromTheCourt);
   byId("walk").onclick = walkThePalace;
   page().prepend(make("div", "lamp"), make("div", "view"));
   const leave = async () => {

@@ -25,7 +25,7 @@ import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
 import { showWhoWaits, whoIsStillThere } from "./at-the-door.js";
 import { keepWallFresh } from "./court-visit.js";
-import { carvedPerson, carveNames, carveSigns, inRegisters } from "./court-wall.js";
+import { carvedBoat, carvedPerson, carveNames, carveSigns, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
 import { drag } from "./map-input.js";
 import { cityTags, placeTags } from "./map-tags.js";
@@ -202,6 +202,11 @@ export function refreshHud() {
   byId("night").hidden = !!away || !!state.childhood;
   byId("night").disabled = !!state.out;
   byId("walk").hidden = !canWalkThePalace();
+  const canSail = boatReady() && !away;
+  byId("sail").hidden = !!state.childhood;
+  byId("sail").disabled = !canSail;
+  byId("sail").title = canSail ? "Choose a city to sail to" : "The boat stays docked for now";
+  carvedBoat(byId("sail"), canSail);
   carveSigns();
   keepWallFresh();
   for (const place in WORKPLACES) {
@@ -335,6 +340,7 @@ function showLesson() {
   byId("res").classList.toggle("look-at-grain", childhood?.pointAt === "grain");
   byId("foot").hidden = !!childhood && !childhood.talking;
   byId("beside").hidden = !childhood;
+  byId("foot").classList.toggle("lesson", !!childhood); // whoever teaches him stays on the screen
   byId("cl").hidden = !!childhood;
   byId("steps").hidden = !!childhood && !childhood.next;
   byId("bookb").hidden = !!childhood;
@@ -386,6 +392,7 @@ function refreshNextStep() {
                   countMonths(months) +
                   (barge ? " for the court or a city." : " for the court.")
           : whoIsStillThere() || "Nothing else is waiting for you. Let the season pass.";
+  byId("whatnext").classList.toggle("waits", next !== "go");
   for (const buttonId of ["s1", "s2", "s3", "go"]) {
     byId(buttonId).classList.toggle(
       "next",
@@ -393,7 +400,7 @@ function refreshNextStep() {
     );
   }
   const advice = state.advice && personFor(state.advice);
-  byId("s1").lastChild.textContent = state.put === state.turn ? "Given" : "The same as before";
+  byId("s1").lastChild.textContent = state.put === state.turn ? "Sealed" : "The same as before";
   byId("s2").lastChild.textContent = months
     ? months + (months > 1 ? " months left" : " month left")
     : "No time left";
