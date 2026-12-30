@@ -1,7 +1,7 @@
 // What each guild gives back as a season ends, or changes in the rest of the game while it's at work. How good a guild's
 // people are at a job on the stones is in city-crews.js and workshops.js. This file is asked by the rules of boats, wine,
 // building and the flood, so it only looks at guilds.js and never at scenes.
-import { crewOfGuild, guildPower, guildsOf, strengthOf } from "./guilds.js";
+import { crewOfGuild, guildPower, guildsOf, isWholeGuild, strengthOf } from "./guilds.js";
 import { state } from "../rules/state.js";
 
 const LESS_STONE = 0.25;
@@ -19,8 +19,11 @@ export const stoneSaved = () =>
   atWork("builders", "site") ? 1 - LESS_STONE * Math.min(1, guildPower("builders")) : 1;
 
 export const boatsSinkLess = () => 1 - FEWER_SINK * Math.min(1, guildPower("boatmen"));
-// Without them the carpenters at Memphis build a smaller boat from more wood, and nobody says when one needs mending.
+// Without them nobody says when a boat needs mending.
 export const boatmenAtWork = () => guildPower("boatmen") > 0;
+// Without a whole guild the carpenters at Memphis build a smaller boat from more wood.
+export const boatmenBuild = () =>
+  guildsOf("boatmen").some((guild) => isWholeGuild(guild) && strengthOf(guild) > 0);
 // They feel a boat going before she goes, and swim to the bank with what they can carry: more of it, the older the guild is.
 // They're swimmers and not divers, so what sinks is for the divers.
 const SAVES = { first: 0.2, eachYear: 0.04, most: 0.8 };
@@ -38,7 +41,7 @@ export function savedFromTheRiver(thing) {
 }
 // They know the people at Byblos too, and get more cedar for the same price.
 // Acacia trees are short and crooked. Only woodcutters know how to get timbers for a big boat out of them.
-export const acaciaCanBeBoats = () => guildsOf("woodcutters").some(({ how }) => how !== "learning");
+export const acaciaCanBeBoats = () => guildsOf("woodcutters").some(isWholeGuild);
 const MORE_CEDAR = 0.5;
 export const cedarFor = (usual) => Math.round(usual * (1 + MORE_CEDAR * Math.min(1, guildPower("boatmen"))));
 export const boatsAreFaster = () => guildPower("boatmen") >= 0.5;

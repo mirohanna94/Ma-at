@@ -18,13 +18,13 @@ import { furnaceBurns } from "../guilds/benefits.js";
 import { FULL_CREW } from "./city-crews.js";
 import { loadsOnTheRiver } from "./metals.js";
 import { state } from "./state.js";
-import { shopSkill } from "./workshops.js";
+import { shopShare, shopSkill } from "./workshops.js";
 
 export const GROWN = 18; // seasons until a young tree is worth cutting
-const CUT = { other: 2, good: 3, best: 2 }; // trees that a full crew takes down in a season
+const CUT = 2; // trees that a full crew takes down in a season
 const A_FEW = 1; // if they only take what the wood can spare
-const FROM_EACH = { other: 1, good: 1, best: 2 }; // acacia from one tree. The guild wastes less of it
-const PLANTED = { other: 4, good: 5, best: 6 }; // young trees that a full crew puts in, if it does nothing else
+const FROM_EACH = 2; // acacia that a guild gets from one tree. Anybody else wastes more of it
+const PLANTED = { other: 4, good: 5, taught: 5, best: 6 }; // young trees that a full crew puts in, if it does nothing else
 export const HOW = ["all", "few", "plant"];
 
 const NOTHING = -1; // bare ground, where no tree has stood yet
@@ -194,13 +194,19 @@ export function woodWork(crew, turn = state.turn) {
   const share = crew.men / FULL_CREW;
   const skill = shopSkill(crew, "wood");
   const few = Math.max(1, Math.round(A_FEW * share));
-  const most = how === "all" ? Math.round(CUT[skill] * share) : how === "few" ? few : 0;
+  const most = how === "all" ? Math.round(CUT * share) : how === "few" ? few : 0;
   const cut = timeFor(Math.min(most, grownAt(wood)));
   const planted = Math.min(
     how === "all" ? 0 : how === "few" ? cut + 1 : timeFor(Math.round(PLANTED[skill] * share)),
     placesToPlant(wood).length + (how === "few" ? cut : 0),
   );
-  return { wood, cut, logs: cut * FROM_EACH[skill], planted, newWood };
+  return {
+    wood,
+    cut,
+    logs: Math.round(cut * FROM_EACH * shopShare(crew, "wood") * 10) / 10,
+    planted,
+    newWood,
+  };
 }
 
 export const acaciaOnTheWay = () => loadsOnTheRiver().filter((load) => load.metal === "acacia");

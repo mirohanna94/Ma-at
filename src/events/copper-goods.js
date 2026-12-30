@@ -160,6 +160,7 @@ export function cheapCopper(city) {
 // ---- Bowls into spears, and spears into bowls ----
 
 const WASTED = 0.85; // what is left of a thing that has been melted twice
+const SPEARS_WERE_GOOD = 0.8; // how much use the bowls are, next to those of a guild
 const ROUGH = 0.45; // how good a spear is that used to be a bowl
 const GIVEN = 0.6; // the part of them that people bring by themselves
 const HATED = -22; // by towns that lose their plates, if there are a lot of them
@@ -250,7 +251,7 @@ export function spearsForBowls(city) {
     const men = takeWeapons(weapons().men * share);
     const { next } = copperGoods();
     copperGoods().next = "homes";
-    giveOutGoods(men * WASTED, "good", city);
+    giveOutGoods(men * WASTED, SPEARS_WERE_GOOD, city);
     copperGoods().next = next;
     shiftLoyalty("army", soldiersMind);
     // The smith's own town has asked for this, so it doesn't mind.

@@ -1,5 +1,5 @@
 // What the foremen say. The pharaoh never sees a number for what a group thinks: the foreman's words tell it.
-import { crewById, skillAt, tradeOf } from "../rules/city-crews.js";
+import { crewById, isTaught, skillAt, tradeOf } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
 import { FOREMAN_SAYS, OPINIONS } from "../text/city-crews.js";
 
@@ -21,7 +21,7 @@ export function whatTheySay(id, job) {
     ? FOREMAN_SAYS.home
     : crew.love < UNHAPPY
       ? FOREMAN_SAYS.unhappy
-      : crew.guild && skill !== "best"
+      : crew.guild && !isTaught(skill)
         ? fill(FOREMAN_SAYS.proud[turn], { trade })
         : skill === "other"
           ? fill(FOREMAN_SAYS.other[job], { trade })

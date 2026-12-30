@@ -73,7 +73,7 @@ test("gold goes by boat to the refiners, and comes back worth more", () => {
   months(4);
   assert.equal(metals.metalIn(EDFU, "gold"), 6);
   metals.metalsPassSeason({ gold: 0, copper: 0 });
-  assert.equal(now().gold + now().dust, 9.6);
+  assert.equal(now().gold + now().dust, 8);
   assert.match(notes(), /Edfu has refined gold/);
 });
 

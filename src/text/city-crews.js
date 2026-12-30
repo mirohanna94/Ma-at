@@ -128,6 +128,10 @@ export const FOREMAN_SAYS = {
     "That’s what we were hoping for, Pharaoh. My people have done this since before they could walk, and they’d have been hurt if you’d asked anybody else.",
     "We’ll start tomorrow, Pharaoh. I’ve had the tools sharpened since the flood, because I thought that you might send for us.",
   ],
+  taught: [
+    "My people learned this at the school that you gave them, Pharaoh, so they’ll be glad to show you what they can do.",
+    "We can start tomorrow, Pharaoh. There was a time when we only knew it from doing it wrong, and that’s a long time ago now.",
+  ],
   good: [
     "It isn’t quite our own trade, Pharaoh, but it’s near enough, and there are a few old men with us who’ve done it before.",
     "We can do that, Pharaoh. We’ll be a little slower than the best of them, and a good deal faster than the worst.",

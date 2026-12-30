@@ -8,6 +8,7 @@ import { blockOf, carvedNext, shareDone, shareInASeason } from "../rules/statues
 import { at, bankWork, put, work } from "./bank-work.js";
 import { workAt } from "./river-clock.js";
 import { drawCarrier, landShows, peopleShow } from "./river-people.js";
+import { childrenCopy, skillShown } from "./skill-shown.js";
 
 const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
 const MONTHS = 4;
@@ -75,7 +76,8 @@ export function animateCarvers(time) {
       return;
     }
     const number = 3400 + index * 8;
-    const beat = time * 3 + number;
+    const skill = skillShown(place);
+    const beat = time * 3 * skill.pace + number;
     const [wide, , deep] = PIECES[block.what].block;
     const beside = wide * 0.25 + 0.27;
     const front = deep * 0.28 + 0.27;
@@ -83,6 +85,7 @@ export function animateCarvers(time) {
     work(place, ALONG + beside, AWAY + 0.05, [-1, 0], share < 0.5 ? "maul" : "chisel", number + 1, beat + 2);
     work(place, ALONG - 0.1, AWAY + front, [0, -1], share < 0.8 ? "maul" : "mould", number + 2, beat + 4);
     work(place, 1.1, -0.45, [-1, 0.6], "write", number + 3, beat);
+    childrenCopy(place, skill, { from: [-1.15, 1.42], job: "chisel", thing: "childsStone" }, time);
     drawCarrier(at(place, 0.75, 0.75), at(place, 1.4, 1.15), number + 4, time, "basket");
   });
 }

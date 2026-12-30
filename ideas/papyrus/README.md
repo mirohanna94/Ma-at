@@ -27,7 +27,8 @@ The first of the other city workshops, after gold and weapons.
 
 ## Numbers (Claude's choice, not reviewed)
 
-- A full crew makes 160, 280 or 400 rolls a season, for beginners, good people and the best, and eats 800 sacks.
+- A full crew makes 80 rolls in its first season, 130 after four, 270 from a school and 400 from a guild, and eats 800 sacks (it was
+  160, 280 and 400 before there were [steps](../guilds/README.md)).
 - 100 rolls sell for 2 deben of gold. The palace keeps 600.
 - With no papyrus, 4% of the grain goes each season, and sometimes 10 deben of gold.
 

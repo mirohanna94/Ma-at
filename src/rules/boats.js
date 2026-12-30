@@ -7,6 +7,7 @@ import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
 import {
   acaciaCanBeBoats,
   boatmenAtWork,
+  boatmenBuild,
   boatsAreFaster,
   boatsSinkLess,
   savedFromTheRiver,
@@ -156,7 +157,7 @@ export const comesInTime = (load) => (load.by !== "donkey" || load.turn < state.
 
 export function boatTakes(wood) {
   const { linen, ...timber } = wood === "acacia" ? TO_BUILD_FROM_ACACIA : TO_BUILD;
-  return { [wood]: timber[wood] * (boatmenAtWork() ? 1 : WASTE), linen };
+  return { [wood]: timber[wood] * (boatmenBuild() ? 1 : WASTE), linen };
 }
 export const canBuild = (wood = "cedar") =>
   (wood !== "acacia" || acaciaCanBeBoats()) &&
@@ -179,7 +180,7 @@ export function buildBoat(wood = "cedar") {
     for (const [thing, amount] of Object.entries(boatTakes(wood))) {
       state[thing] -= amount;
     }
-    fleet().yard = { done: 0, ...(boatmenAtWork() ? {} : { plain: 1 }) };
+    fleet().yard = { done: 0, ...(boatmenBuild() ? {} : { plain: 1 }) };
     if (!fleet().yard.plain) {
       expertsGoTo("shipyard");
     }

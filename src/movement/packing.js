@@ -5,17 +5,7 @@ import { putThing } from "../art/river-life-models.js";
 import { at, put, work } from "./bank-work.js";
 import { errand } from "./errand-plans.js";
 import { drawErrand } from "./errands.js";
-import {
-  BUNDLE_TAKES,
-  BUNDLES,
-  bundleAt,
-  FOLD_TAKES,
-  FOLDS,
-  HANDED_ON,
-  LAID,
-  TIED,
-  TIED_FROM,
-} from "./packing-times.js";
+import { bundleAt, FOLD_TAKES, FOLDS, HANDED_ON, LAID, TIED, TIED_FROM } from "./packing-times.js";
 import { walks } from "./stone-and-clay.js";
 import { carryToBoat } from "./to-the-boat.js";
 import { shareOf } from "./yard-months.js";
@@ -115,8 +105,6 @@ const LOWERS = LAID - 0.7;
 
 const TO_THE_BOAT = {
   thing: "linenBale",
-  count: BUNDLES,
-  every: BUNDLE_TAKES,
   handed: HANDED_ON,
   gives: TIES,
   gets: GETS,
@@ -165,12 +153,12 @@ const bringsOver = (after) =>
     LOWERS,
   );
 
-// `clothAt` says where each length of cloth lies on the grass.
-export function foldCloth(place, number, beat, seconds, clothAt, time) {
-  const { bundle, into } = bundleAt(seconds);
+// `clothAt` says where each length of cloth lies on the grass. There are `bundles` of them, one `every` so many seconds.
+export function foldCloth(place, number, beat, seconds, clothAt, time, { bundles, every }) {
+  const { bundle, into } = bundleAt(seconds, bundles, every);
   put("goodsMat", place, MAT[0] - 0.06, MAT[1] - 0.14, 0, [1.42, 1, 0.72], 0.014);
-  carryToBoat(place, TO_THE_BOAT, seconds, number + 3, time);
-  if (bundle >= BUNDLES) {
+  carryToBoat(place, { ...TO_THE_BOAT, count: bundles, every }, seconds, number + 3, time);
+  if (bundle >= bundles) {
     work(place, ...LEFT, [1, -0.3], "sit", number, beat);
     work(place, ...RIGHT, [-1, -0.3], "sit", number + 1, beat + 3);
     return;
@@ -183,7 +171,7 @@ export function foldCloth(place, number, beat, seconds, clothAt, time) {
     walks(place, [from[0] + END, from[1]], RIGHT, into / LOWERS, number + 1, holds);
     return;
   }
-  const after = bundle + 1 < BUNDLES ? clothAt(bundle + 1) : undefined;
+  const after = bundle + 1 < bundles ? clothAt(bundle + 1) : undefined;
   drawErrand(place, folds(after), into, number, { clock: beat });
   drawErrand(place, bringsOver(after), into, number + 1, { clock: beat });
 }
