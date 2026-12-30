@@ -38,7 +38,7 @@ function measure() {
   page.style.removeProperty("--stand");
   if (spare() < 0) {
     const tall = parseFloat(getComputedStyle(page).getPropertyValue("--stand"));
-    const rows = [...page.querySelectorAll(".register")].reduce(
+    const rows = [...page.querySelectorAll(".register, #sail:not([hidden])")].reduce(
       (sum, { style }) => sum + Number(style.getPropertyValue("--tallest")),
       0,
     );

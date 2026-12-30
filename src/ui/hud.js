@@ -25,7 +25,7 @@ import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
 import { showWhoWaits, whoIsStillThere } from "./at-the-door.js";
 import { keepWallFresh } from "./court-visit.js";
-import { carvedPerson, carveNames, carveSigns, inRegisters } from "./court-wall.js";
+import { carvedBoat, carvedPerson, carveNames, carveSigns, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
 import { drag } from "./map-input.js";
 import { cityTags, placeTags } from "./map-tags.js";
@@ -202,6 +202,11 @@ export function refreshHud() {
   byId("night").hidden = !!away || !!state.childhood;
   byId("night").disabled = !!state.out;
   byId("walk").hidden = !canWalkThePalace();
+  const canSail = boatReady() && !away;
+  byId("sail").hidden = !!state.childhood;
+  byId("sail").disabled = !canSail;
+  byId("sail").title = canSail ? "Choose a city to sail to" : "The boat stays docked for now";
+  carvedBoat(byId("sail"), canSail);
   carveSigns();
   keepWallFresh();
   for (const place in WORKPLACES) {

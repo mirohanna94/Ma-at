@@ -92,6 +92,15 @@ export function setUpSheets() {
     button.onclick = leaveSheet;
   }
   byId("s2").onclick = openCourt;
+  // The boat on the wall. The camera rises straight from the court to all of Egypt, where you choose a city.
+  byId("sail").onclick = () => {
+    if (!busy) {
+      sound.sfx("page");
+      openSheet(null);
+      zoomView(99);
+      refreshHud();
+    }
+  };
   setUpFlight();
   // Backing out works as on the map: zoom out, or press Escape.
   addEventListener(
