@@ -1,11 +1,14 @@
 // The carved walls from public/walls/, shown above a scene or in a small window. A page with a wall opens only once its
 // picture is ready to draw, so nobody sees it arrive late.
-import { hangPainting } from "../art/palace-rooms.js";
+import { furnishRoom } from "../art/palace-rooms.js";
+import { paintedIn, whatIsIn } from "../events/palace.js";
 import { make } from "../lib/dom.js";
 import { everyWall } from "../text/walls.js";
 import { figuresNow } from "../rules/court-figures.js";
 import { state } from "../rules/state.js";
 import { boatOfReign, COURT_PICTURES, LATER_COURT_PICTURES } from "../text/court-wall.js";
+import { ROOMS } from "../map/palace-spot.js";
+import { palace } from "../palace/store.js";
 import { PAINTED_ROOMS, roomPictures } from "../text/rooms.js";
 import { SCROLL_PICTURES } from "../text/coming-forth.js";
 import { HALL_PICTURES } from "./weighing-scene.js";
@@ -76,11 +79,20 @@ async function ready(file) {
   return (await Promise.race([drawn, tooLong])) ? picture : null;
 }
 
-// Hangs the paintings in the rooms of the 3D palace. Finishes when they are all there.
-export const readyRooms = () =>
+// Furnishes the rooms of the 3D palace for whoever lives there now, and hangs their paintings. Finishes when it's all there.
+export const readyRooms = (slowly) =>
   Promise.all(
-    Object.entries(PAINTED_ROOMS).map(async ([place, name]) =>
-      hangPainting(place, await ready("rooms/" + name)),
+    Object.keys(ROOMS).map(async (room) =>
+      furnishRoom(
+        room,
+        {
+          what: whatIsIn(room),
+          name: paintedIn(room),
+          corner: room === "middle" ? palace().corner : null,
+          picture: await ready("rooms/" + PAINTED_ROOMS[paintedIn(room)]),
+        },
+        slowly,
+      ),
     ),
   );
 

@@ -1,4 +1,5 @@
 // Raids, marching out, and the army coming home.
+import { palaceGuard } from "../palace/store.js";
 import { companiesAbroad, companiesComeHome, companiesMarch } from "../army/army-season.js";
 import { companiesAt, feelingOf, menIn, THEBES } from "../army/companies.js";
 import { comparedInWords, sizeInWords } from "../army/words.js";
@@ -516,6 +517,7 @@ export function palaceAttack(faction) {
     helpAtTheDoor() +
     companiesAtTheDoor(faction) +
     theirs.guard +
+    palaceGuard(faction) +
     random() * 34;
   const sticks = guard > 62 ? 5 : guard > 46 ? 4 : guard > 32 ? 3 : guard > 18 ? 2 : 1;
   state.q = [];

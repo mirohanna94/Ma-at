@@ -11,6 +11,9 @@ import { is, lineFor } from "./sliders.js";
 import { state } from "./state.js";
 import { tasterDiesInstead } from "./taster.js";
 import { TURNED, willPlot } from "./turned.js";
+import { knifeInTheNight } from "../palace/knife.js";
+import { livesHere } from "../palace/store.js";
+import { HOW_HE_GOT_IN } from "../palace/text.js";
 import { FACTION_NAMES } from "../text/people.js";
 import * as say from "../text/plotters.js";
 
@@ -32,7 +35,8 @@ export function plotPace(faction) {
     1.15 +
     (is(leader, "brave") ? 0.2 : 0) +
     (is(leader, "harsh") ? 0.2 : 0) +
-    (is(leader, "grasping") ? 0.15 : 0) -
+    (is(leader, "grasping") ? 0.15 : 0) +
+    (livesHere(FACTION_LEADER[faction]) ? 0.3 : 0) - // already past the guard
     (is(leader, "gentle", true) ? 0.25 : 0)
   );
 }
@@ -76,10 +80,14 @@ function bringTheMedjay() {
   FACTIONS.forEach((faction) => (plotIn(faction).door = 0));
 }
 
-// The timid send something and stay at home, and the brave or harsh send a man with a bow.
-function chooseAttempt(leader) {
+// The timid send something and stay at home. Whoever sleeps in the palace needs no bow and no boat, and the brave come in at
+// night. The harsh send a man with a bow.
+function chooseAttempt(leader, post) {
   if (is(leader, "timid")) {
     return "figs";
+  }
+  if (livesHere(post) || (is(leader, "brave", true) && !is(leader, "harsh"))) {
+    return "knife";
   }
   return is(leader, "harsh") || is(leader, "brave", true) ? "arrow" : "barge";
 }
@@ -87,12 +95,13 @@ function chooseAttempt(leader) {
 function tryEarly(faction) {
   const plot = plotIn(faction);
   const leader = leaderOf(faction);
-  const how = chooseAttempt(leader);
+  const how = chooseAttempt(leader, FACTION_LEADER[faction]);
   plot.tried = 1;
   if (how === "figs" && tasterDiesInstead(faction)) {
     return;
   }
-  const hurt = random() < (medjayAtTheDoor() ? 0.15 : 0.45);
+  const night = how === "knife" ? knifeInTheNight(FACTION_LEADER[faction], medjayAtTheDoor()) : null;
+  const hurt = night ? night.hurt : random() < (medjayAtTheDoor() ? 0.15 : 0.45);
   if (hurt) {
     state.king.left--;
     catchIllness(how === "figs" ? "poison" : "wound");
@@ -102,11 +111,11 @@ function tryEarly(faction) {
     "bad",
   );
   const careful = is(leader, "guarded");
-  const clue = how === "figs" ? say.HOW_IT_CAME : say.WHO_KNEW;
+  const clue = night ? HOW_HE_GOT_IN : how === "figs" ? say.HOW_IT_CAME : say.WHO_KNEW;
   queueScene({
     who: "vizier",
     mood: "afraid",
-    text: say.ATTEMPTS[how][hurt ? "hurt" : "missed"],
+    text: night?.text ?? say.ATTEMPTS[how][hurt ? "hurt" : "missed"],
     asks: [
       { t: clue.t, mood: "afraid", text: clue[careful ? "nobody" : faction] },
       { t: say.NEWS_OF_IT.t, mood: "calm", text: say.NEWS_OF_IT.any },

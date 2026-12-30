@@ -17,7 +17,7 @@ import {
   WIDER,
   WORK_SPOTS,
 } from "./geography.js";
-import { ORCHARD, PALACE_SPOT, ROOMS_SIDE } from "./palace-spot.js";
+import { HOUSE_FROM, ORCHARD, PALACE_SPOT, ROOMS_SIDE } from "./palace-spot.js";
 import { fieldEdge, plainFieldEdge } from "./river-shape.js";
 import { isDry, toDryLand } from "./waters.js";
 
@@ -109,12 +109,16 @@ export const OSIRIS_SPOT = {
 reserved.push([OSIRIS_SPOT.x, OSIRIS_SPOT.z, 0.75, 0.85]);
 // The rooms of the palace and its orchard. Farms keep some distance, or their animals would stand in the kitchens.
 const NEXT_TO_ROOMS = 0.7;
-reserved.push([
-  PALACE_SPOT.x - (ORCHARD.near + ROOMS_SIDE.far) / 2,
-  PALACE_SPOT.z + (ROOMS_SIDE.from + ROOMS_SIDE.to) / 2,
-  (ROOMS_SIDE.far - ORCHARD.near) / 2 + NEXT_TO_ROOMS,
-  (ROOMS_SIDE.to - ROOMS_SIDE.from) / 2 + NEXT_TO_ROOMS,
-]);
+const BESIDE_WING = 0.3; // the farms behind it were there first
+const palaceGround = (near, far, from, to, more) =>
+  reserved.push([
+    PALACE_SPOT.x - (near + far) / 2,
+    PALACE_SPOT.z + (from + to) / 2,
+    (far - near) / 2 + more,
+    (to - from) / 2 + more,
+  ]);
+palaceGround(ORCHARD.near, ROOMS_SIDE.far, HOUSE_FROM, ROOMS_SIDE.to, NEXT_TO_ROOMS);
+palaceGround(ROOMS_SIDE.near, ROOMS_SIDE.far, ROOMS_SIDE.from, HOUSE_FROM, BESIDE_WING);
 
 // Every third strip of land beyond the fields is left for a ditch, and the farms stand on the others.
 export const PLAIN_FARMS = {};

@@ -70,7 +70,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Neighbouring lands](neighbouring-lands/) | Nubia, Libya and Canaan: on the map, to trade with, visit, marry into, conquer and govern | Nubia is in the game: `src/lands/`. Libya and Canaan are built on a branch, waiting for a verdict |
 | [A night to think about it](night-before-judging/) | Sleep on a court case: ask nobles to stay, talk it over at home, have somebody followed, and judge in the morning | In the game: `src/evening/` |
 | [Palace walk](palace-walk/) | Rise from the court over the rooms of the palace, and zoom into one to its real painted wall | In the game: `src/ui/palace.js`, `src/events/palace.js` |
-| [Changing palaces](changing-palaces/) | Who lives in the palace, and what its rooms are for, differs for each pharaoh and is brought to you by people | Being discussed. Drawn, not built |
+| [Changing palaces](changing-palaces/) | Who lives in the palace, and what its rooms are for, differs for each pharaoh and is brought to you by people | In the game: `src/palace/` |
 | [Egypt showcase](egypt-showcase/) | A giant temple, a crowded city and desert places at true size, a flight for each season, and Thebes as its own menu | Yes to the look, and "put it all in" for Thebes, which is in the game. The desert places and the flights are still a draft. The other cities are planned, one at a time |
 | [Cities on the Nile](cities-on-the-nile/) | All nine cities big and dense on the banks, and the same city on the map and up close | In the game: `src/map/growing-cities.js`, `src/art/great-city.js` |
 | [Roads](roads/) | A builders' guild lays roads through the desert, for soldiers, and for a god with sphinxes along it | In the game: `src/roads/` |
