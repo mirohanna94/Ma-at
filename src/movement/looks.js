@@ -74,7 +74,13 @@ function patterned(dice, choices) {
   return pattern + (pattern ? COLOURS_OF_A_PATTERN * Math.floor(dice() * 4) : 0);
 }
 
-function makeLook({ body, build = 0, skin, linen = 0.95, seed = 0.5, style = 0, wears }) {
+// How fast somebody does everything, where 1 is usual. The old and the heavy are slower, and children are quicker.
+function paceFor(body, build, seed, old) {
+  const age = old ? 0.72 : body === "child" ? 1.15 : 1;
+  return age * (1 - Math.max(0, build) * 0.14) * (0.9 + 0.2 * seed);
+}
+
+function makeLook({ body, build = 0, skin, linen = 0.95, seed = 0.5, style = 0, old = false, wears }) {
   const own = new Color(skin);
   return {
     body,
@@ -82,6 +88,7 @@ function makeLook({ body, build = 0, skin, linen = 0.95, seed = 0.5, style = 0, 
     linen,
     seed,
     style,
+    pace: paceFor(body, build, seed, old),
     skin: own,
     wears: wears.map(([part, colour, pattern]) => ({
       part: body + "." + part,
@@ -509,5 +516,17 @@ export const LOOKS = {
     style: SHAVED,
     build: 0.35,
     wears: [["loincloth", "#ffffff"]],
+  }),
+  // An enemy who has taken a city, with a feather and a red band across his chest.
+  raider: makeLook({
+    body: "man",
+    skin: "#a8623a",
+    style: STUBBLE,
+    build: 0.3,
+    wears: [
+      ["kilt", "#b5442e", STRIPES],
+      ["sash", "#7a4a2a"],
+      ["feather", "#ffffff"],
+    ],
   }),
 };

@@ -2,7 +2,8 @@
 // picks up what was dropped, and goats eat the stubble. Every field has such a party on each bank of the river.
 import { cropSpots } from "../art/fields.js";
 import { groundHeight } from "../art/ground.js";
-import { putThing } from "../art/river-life-models.js";
+import { drawSmall } from "../art/small-scenes.js";
+import { putThing, putWalking } from "../art/river-life-models.js";
 import { plants } from "../art/seasons.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
@@ -158,7 +159,9 @@ function newParty({ x, z }, side) {
   };
 }
 
-function drawParty(party, number, time) {
+const drawParty = (party, number, time) => drawSmall(() => drawGroup(party, number, time));
+
+function drawGroup(party, number, time) {
   const { gleaner, child, goats } = party;
   if (!landShows(party.x)) {
     return;
@@ -167,14 +170,13 @@ function drawParty(party, number, time) {
     const step = goat.moving ? Math.abs(Math.sin(goat.walked * 22)) * 0.012 : 0;
     const chewing = goat.moving ? 0 : Math.sin(time * 0.9 + i * 2) * 0.12;
     // An animal looks along its own x.
-    putThing(
-      "goat",
-      goat.x,
-      groundHeight(goat.x, goat.z) + 0.02 + step,
-      goat.z,
-      goat.turn - Math.PI / 2 + chewing,
-      1.05,
-    );
+    const y = groundHeight(goat.x, goat.z) + 0.02 + step;
+    const turn = goat.turn - Math.PI / 2 + chewing;
+    if (goat.moving) {
+      putWalking("goat", goat.x, y, goat.z, turn, goat.walked, 1.05);
+    } else {
+      putThing("goat", goat.x, y, goat.z, turn, 1.05);
+    }
   });
   for (let i = 0; i < Math.min(MOST_IN_STACK, party.stack); i++) {
     const level = Math.floor(i / 3);

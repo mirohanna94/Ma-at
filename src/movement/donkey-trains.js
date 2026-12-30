@@ -48,7 +48,7 @@ function draw({ path, walked, donkeys, load, moving }, time) {
     const at = onPath(path, far);
     if (i > 0 && i <= donkeys) {
       drawDonkey(at, false, far, moving);
-      const back = standingHeight(at.x, at.z) + 0.3;
+      const back = standingHeight(at.x, at.z) + 0.235;
       for (const side of [-1, 1]) {
         putThing(PACK[load.metal] || "sack", at.x, back, at.z + side * 0.07, 0, PACK[load.metal] ? 1.3 : 0.7);
       }
@@ -66,7 +66,7 @@ function draw({ path, walked, donkeys, load, moving }, time) {
 export const donkeyTrains = () =>
   [...trains.values()].map(({ path, walked, load }) => {
     const { x, z } = onPath(path, walked);
-    return { x, z, metal: load.metal, amount: load.n, to: load.to, donkeys: true };
+    return { x, z, loads: [load], donkeys: true };
   });
 
 export function animateDonkeyTrains(seconds, time) {

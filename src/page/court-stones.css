@@ -487,7 +487,7 @@
   }
   /* narrow banners, so that the words beside them get the room */
   .in:has(.job:nth-child(5)) .job:not(.nobody, .many) {
-    grid-template-columns: minmax(0, 1fr) 64px;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
   .in:has(.job:nth-child(5)) .job h4 small {
     display: inline;
@@ -744,6 +744,14 @@
   margin: 0 2px;
   font-size: 16px;
   font-weight: 700;
+}
+.wall-choice > small {
+  flex-basis: 100%;
+  margin: 0 2px;
+  font-size: 14px;
+}
+.wall-choice > .gain {
+  color: #44601c;
 }
 .overstone .wall-choice button {
   flex: 1 1 150px;

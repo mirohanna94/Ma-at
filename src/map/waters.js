@@ -2,7 +2,7 @@
 // lake, the coasts, the Red Sea and the oases of the western desert. The river runs straight here, so distances to its sides
 // are measured from the river and drawn a little shorter than they are.
 import { clamp } from "../lib/maths.js";
-import { riverZ } from "./geography.js";
+import { riverZ, WIDER } from "./geography.js";
 import { fieldEdge, riverHalfWidth } from "./river-shape.js";
 
 const smooth = (value) => {
@@ -62,6 +62,11 @@ function curve(points, steps = 9) {
   return [...line, points.at(-1)];
 }
 
+// Where the river begins is already right. The rest has moved out with the banks.
+const movedOut = ([start, ...line]) => {
+  const side = Math.sign(line[0][1] - riverZ(line[0][0]));
+  return [start, ...line.map(([x, z]) => [x, z + side * WIDER])];
+};
 const inRiver = (x, side) => [x, riverZ(x) + side * (riverHalfWidth(x) - 0.2)];
 
 // The arms run between the cities, towns and farms that were already there. Each has its points and half its width.
@@ -85,7 +90,7 @@ export const ARMS = [
   {
     half: 0.42,
     line: [
-      [-14.6, -13.7],
+      [-14.6, -13.7 - WIDER], // out of the first one
       [-15.5, -16.6],
       [-18.4, -20],
       [-23, -23.2],
@@ -120,22 +125,24 @@ export const ARMS = [
       [-30, 26.6],
     ],
   },
-].map(({ half, line }) => ({ half, line: curve(line) }));
+].map(({ half, line }) => ({ half, line: curve(movedOut(line)) }));
 
 // The Fayum lies by itself behind a band of desert. One channel crosses the sand from the river and fills its lake.
-export const FAYUM = { x: 26.8, z: -17.2, wide: 9.2, deep: 7.3 };
-export const FAYUM_LAKE = { x: 22.8, z: -21.4, wide: 4.2, deep: 2.5 };
+export const FAYUM = { x: 26.8, z: -17.2 - WIDER, wide: 9.2, deep: 7.3 };
+export const FAYUM_LAKE = { x: 22.8, z: -21.4 - WIDER, wide: 4.2, deep: 2.5 };
 export const FAYUM_CHANNEL = {
   half: 0.42,
-  line: curve([
-    inRiver(33.6, -1),
-    [32.7, -4.5],
-    [32.6, -8.6],
-    [31.2, -12.2],
-    [28.4, -15.4],
-    [26.6, -18.2],
-    [25, -19.8],
-  ]),
+  line: curve(
+    movedOut([
+      inRiver(33.6, -1),
+      [32.7, -4.5],
+      [32.6, -8.6],
+      [31.2, -12.2],
+      [28.4, -15.4],
+      [26.6, -18.2],
+      [25, -19.8],
+    ]),
+  ),
 };
 export const STREAMS = [...ARMS, FAYUM_CHANNEL];
 
@@ -167,7 +174,29 @@ export function inFayumLake(x, z) {
 }
 
 const lakeRoom = (room) => 1 + room / FAYUM_LAKE.deep;
-export const isDry = (x, z, room = 0.3) => farFromStreams(x, z) > room && inFayumLake(x, z) > lakeRoom(room);
+
+// The pool north of Thebes where hippos live, between the river and the road. A short channel joins it to the river.
+const poolX = 40.1;
+export const HIPPO_POOL = {
+  x: poolX,
+  z: riverZ(poolX) + riverHalfWidth(poolX) + 1.4,
+  side: 1,
+  wide: 1.5,
+  deep: 0.82,
+};
+// Its shore is uneven.
+export const poolShape = (turn) =>
+  1 + 0.07 * Math.sin(turn * 3 + 2) + 0.045 * Math.sin(turn * 5) + 0.02 * Math.sin(turn * 9 + 1);
+// Less than 1 in the pool, and 1 on its shore. It bends with the river.
+export function inHippoPool(x, z) {
+  const dx = (x - HIPPO_POOL.x) / HIPPO_POOL.wide;
+  const dz = (z - HIPPO_POOL.z - (riverZ(x) - riverZ(HIPPO_POOL.x))) / HIPPO_POOL.deep;
+  return Math.hypot(dx, dz) / poolShape(Math.atan2(dz, dx));
+}
+const poolRoom = (room) => 1 + room / HIPPO_POOL.deep;
+
+export const isDry = (x, z, room = 0.3) =>
+  farFromStreams(x, z) > room && inFayumLake(x, z) > lakeRoom(room) && inHippoPool(x, z) > poolRoom(room);
 
 // Whatever would stand in one of these waters stands on its bank instead. Everything keeps its place in its list.
 export function toDryLand(spot, room = 0.35) {
@@ -189,8 +218,25 @@ export function toDryLand(spot, room = 0.35) {
       x = FAYUM_LAKE.x + (x - FAYUM_LAKE.x) * out;
       z = FAYUM_LAKE.z + (z - FAYUM_LAKE.z) * out;
     }
+    if (inHippoPool(x, z) < poolRoom(room)) {
+      // Across the road, because there's hardly any ground on the side of the river.
+      const back = riverZ(x) - riverZ(HIPPO_POOL.x);
+      z = HIPPO_POOL.z + back + HIPPO_POOL.side * (HIPPO_POOL.deep * poolRoom(room) * 1.07 + 0.5);
+    }
   }
   return x === spot.x && z === spot.z ? spot : { ...spot, x, z };
+}
+
+/** The nearest place along the river where a straight piece of road stays clear of the water, or null. */
+export function dryStretch(x, zAt, half, isClear = isDry) {
+  for (let out = 0; out <= 2.4; out += 0.2) {
+    for (const at of out ? [x + out, x - out] : [x]) {
+      if ([-1, -0.5, 0, 0.5, 1].every((end) => isClear(at + end * half, zAt(at + end * half)))) {
+        return at;
+      }
+    }
+  }
+  return null;
 }
 
 // Green land outside the valley, from 0 to 1. The Delta opens like a fan just north of Memphis.
@@ -200,9 +246,9 @@ export function deltaGreen(x, z) {
   }
   const open = clamp((2.5 - x) / 30, 0, 1);
   // On the east it is wider, as far as the long arm of the river.
-  const [widest, bend] = z > 0 ? [30.5, 0.25] : [27, 0.5];
+  const [widest, bend] = z > 0 ? [30.5 + WIDER, 0.25] : [27 + WIDER, 0.5];
   const edge = fieldEdge(x) + (widest - fieldEdge(x)) * open ** bend * smooth(open * 5);
-  const pyramids = smooth((x + 3) / 2) * smooth((-7 - z) / 2);
+  const pyramids = smooth((x + 3) / 2) * smooth((-7 - WIDER - z) / 2);
   return smooth((edge - Math.abs(z - riverZ(x))) / 1.6) * (1 - pyramids);
 }
 
@@ -212,8 +258,8 @@ export function fayumGreen(x, z) {
   const angle = Math.atan2(dz, dx);
   const basin = Math.hypot(dx, dz) / (0.96 + 0.04 * Math.sin(angle * 5 + 2));
   // The green banks of the channel, which bends where it comes out of the sand.
-  const channel = 32.6 + Math.min(0, z + 9.2) * 0.45;
-  const gap = z < 0 && z > -13 ? smooth((1.25 - Math.abs(x - channel)) / 0.6) : 0;
+  const channel = 32.6 + Math.min(0, z + WIDER + 9.2) * 0.45;
+  const gap = z < 0 && z > -13 - WIDER ? smooth((1.25 - Math.abs(x - channel)) / 0.6) : 0;
   return Math.max(smooth((1 - basin) * 5), gap);
 }
 
@@ -272,7 +318,7 @@ export function outInRedSea(x, z) {
 }
 
 // The great low basin in the north of the western desert, below the level of the sea. 1 in its middle and 0 outside.
-export const QATTARA = { x: 6, z: -40, wide: 12, deep: 10 };
+export const QATTARA = { x: 6, z: -40 - WIDER, wide: 12, deep: 10 };
 export function inQattara(x, z) {
   const dx = (x - QATTARA.x) / QATTARA.wide;
   const dz = (z - QATTARA.z) / QATTARA.deep;
@@ -290,7 +336,7 @@ export const OASES = [
   { id: "farafra", x: 51.5, z: -45, wide: 2.3, deep: 1.6, pool: 0 },
   { id: "dakhla", x: 60.5, z: -40.5, wide: 3.8, deep: 1.7, pool: 0.7 },
   { id: "kharga", x: 64, z: -28.6, wide: 4.2, deep: 1.9, pool: 0, small: true },
-];
+].map((oasis) => ({ ...oasis, z: oasis.z - WIDER }));
 export function oasisGreen(x, z) {
   let most = 0;
   for (const oasis of OASES) {

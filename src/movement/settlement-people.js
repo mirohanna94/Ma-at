@@ -1,6 +1,7 @@
 // The people of the towns that come up by themselves. They go from door to door, their children chase each other, and
 // when the pharaoh has given them something, or the royal barge goes by, they come out and cheer.
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
+import { COUNTRY, drawSmall } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
 import { groundHeight } from "../art/ground.js";
 import { TAU } from "../lib/maths.js";
@@ -103,13 +104,15 @@ export function animateSettlements(time) {
     const homes = spot.houses.slice(0, Math.max(1, Math.round(town.size)));
     const people = Math.min(9, 2 + Math.floor(town.size / 3));
     const number = 300 + index * 31;
-    if (barge.moving && noticesBarge(barge, spot.x, spot.z, 16)) {
-      drawCrowd(spot, people, time, number, facingBarge);
-    } else if (isCheering(town)) {
-      drawCrowd(spot, people + 5, time, number, () => 0.1);
-      drawDailyLife(id, spot, homes, 2, time, number);
-    } else {
-      drawDailyLife(id, spot, homes, people, time, number);
-    }
+    drawSmall(() => {
+      if (barge.moving && noticesBarge(barge, spot.x, spot.z, 16)) {
+        drawCrowd(spot, people, time, number, facingBarge);
+      } else if (isCheering(town)) {
+        drawCrowd(spot, people + 5, time, number, () => 0.1);
+        drawDailyLife(id, spot, homes, 2, time, number);
+      } else {
+        drawDailyLife(id, spot, homes, people * 2, time * COUNTRY, number);
+      }
+    });
   });
 }

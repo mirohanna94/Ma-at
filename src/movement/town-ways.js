@@ -2,10 +2,12 @@
 import { cityModels } from "../art/city-models.js";
 import { HALF_DEPTH, HALF_WIDTH } from "../art/city-buildings.js";
 import { standingMarks } from "../art/land-marks.js";
+import { wildThings } from "../map/wild-things.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { channelOffset, riverHalfWidth } from "../map/river-shape.js";
+import { channelOffset, outOnRiver } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { isDry } from "../map/waters.js";
+import { bankWorkCovers } from "./bank-work.js";
 import { turnBetween } from "./noticing.js";
 import { measured, onPath } from "./caravans.js";
 import { standingHeight, waterTop } from "./river-people.js";
@@ -29,7 +31,9 @@ const SIZES = {
   acacia: [0.08, 0.08],
   stump: [0.08, 0.08],
   memorialStone: [0.42, 0.2],
+  lossStone: [0.36, 0.2],
 };
+const WILD = { palm: 0.07, rock: 0.5 };
 const A_HOUSE = [0.34, 0.32];
 const LIES_FLAT = [
   "yard",
@@ -59,12 +63,22 @@ function around(x, z, reach) {
     const near = marks.filter((mark) => Math.abs(mark.x - x) < reach && Math.abs(mark.z - z) < reach);
     known.set(key, {
       homes: near.filter(isHouse),
-      things: near
-        .filter(({ kind }) => !LIES_FLAT.includes(kind))
-        .map((mark) => {
-          const [wide, deep] = SIZES[mark.kind] ?? A_HOUSE;
-          return { x: mark.x, z: mark.z, wide: wide + PERSON, deep: deep + PERSON };
-        }),
+      things: [
+        ...wildThings
+          .filter((wild) => Math.abs(wild.x - x) < reach && Math.abs(wild.z - z) < reach)
+          .map((wild) => ({
+            x: wild.x,
+            z: wild.z,
+            wide: WILD[wild.kind] * wild.size + PERSON,
+            deep: WILD[wild.kind] * wild.size + PERSON,
+          })),
+        ...near
+          .filter(({ kind }) => !LIES_FLAT.includes(kind))
+          .map((mark) => {
+            const [wide, deep] = SIZES[mark.kind] ?? A_HOUSE;
+            return { x: mark.x, z: mark.z, wide: wide + PERSON, deep: deep + PERSON };
+          }),
+      ],
     });
   }
   return known.get(key);
@@ -85,14 +99,36 @@ const inChannel = (x, z) =>
 
 const REACH = 7.5;
 
-// Says of any place near `middle` whether somebody can't stand there.
-export function blockedAround(middle) {
+// Ground that people have taken for a market, a meal or a game (src/daily-life/places.js). Everybody else walks round it.
+const taken = new Map();
+export function alsoStands(name, place) {
+  if (place) {
+    taken.set(name, place);
+  } else {
+    taken.delete(name);
+  }
+}
+
+// Changes when somebody takes ground there, so that ways can be looked for again.
+export const takenNear = (middle) =>
+  [...taken]
+    .filter(([, place]) => Math.abs(place.x - middle.x) < REACH + 2)
+    .map(([name, place]) => name + place.x.toFixed(1) + place.z.toFixed(1))
+    .join();
+
+// Says of any place near `middle` whether somebody can't stand there. `except` names the taken ground where they're going.
+export function blockedAround(middle, except = []) {
   const { things } = around(middle.x, middle.z, REACH);
   const cities = cityModels.filter((city) => Math.abs(city.x - middle.x) < REACH + 4 && city.o.visible);
+  const others = [...taken].filter(([name]) => !except.includes(name)).map(([, place]) => place);
   return (x, z) =>
-    Math.abs(z - riverZ(x)) < riverHalfWidth(x) + 0.12 ||
+    others.some(
+      (place) => Math.abs(place.x - x) < place.halfWide && Math.abs(place.z - z) < place.halfDeep,
+    ) ||
+    outOnRiver(x, z) > -0.12 ||
     !isDry(x, z, 0.1) ||
     inChannel(x, z) ||
+    bankWorkCovers(x, z) ||
     standingHeight(x, z) < waterTop() + 0.04 ||
     things.some((thing) => Math.abs(thing.x - x) < thing.wide && Math.abs(thing.z - z) < thing.deep) ||
     cities.some(

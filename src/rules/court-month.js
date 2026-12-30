@@ -39,7 +39,7 @@ export function monthInCity(cityIndex) {
 // The months nobody asked anything of the pharaoh still pass, and old matters come back in them.
 export function passUnspentMonths(spent) {
   for (let month = spent; month < MONTHS; month++) {
-    mattersPassMonth();
+    mattersPassMonth({ closing: true });
   }
 }
 
@@ -53,6 +53,9 @@ export function monthAtCourt() {
 function chooseMatter(matters) {
   return {
     kind: "matters",
+    about: matters.map(headline),
+    // Somebody else settles all of them (src/audience/stand-in.js).
+    passOn: (post) => matters.forEach((matter) => handBy(matter, post)),
     who: "vizier",
     mood: "calm",
     text:

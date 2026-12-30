@@ -3,6 +3,7 @@
 // nobody works go to sand, when the river leaves a city its land dries out with it, and a canal turns dry land green.
 //
 // 1 is ordinary land, and the nine cities of a new game have 9 between them, so that Egypt as a whole is as rich as ever.
+import { canalGreens } from "../canals/canals.js";
 import { note } from "./chronicle.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
@@ -58,9 +59,6 @@ export function rollLand() {
   state.soil = { now, first: [...now] };
 }
 
-// How much a canal does for a city, from 0 to 1. Nothing yet: canals are being built in src/canals/ on another branch, and
-// their canalGreens(city) takes the place of this when the two meet.
-const canalGreens = () => 0;
 // With the river gone, hardly anything grows there.
 export const landOf = (city) =>
   Math.min(

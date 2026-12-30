@@ -160,6 +160,10 @@ export const FOREMAN_SAYS = {
     statues:
       "They’re {trade}, Pharaoh, and you want them to carve somebody’s face. We can cut stone up, I think. It’s knowing when to stop that worries me. I’d begin with something that’s far away from the road.",
     wood: "They’re {trade}, Pharaoh, and you want them to cut acacia. It’s all thorns, and it’s harder than the axe is. We’ll manage. But I’d like you to know that when we come back, nobody will want to sit next to us.",
+    works:
+      "They’re {trade}, Pharaoh, and none of us could build a wall that you’d want to sleep behind. But there’ll be builders there to shout at us, so we’ll carry what they point at, and we’ll put it down where they say.",
+    shipyard:
+      "I asked whether they’d let us use the axes, Pharaoh, and the boatmen laughed for quite a long time. My people are {trade}. We’ll hold the planks still and carry the ropes, and somebody who knows about boats can do the rest.",
     mine: "My people have never lived without the river beside them, Pharaoh. They’re {trade}. They’ll go, because you’ve asked them to, but I’d like you to know what it is that you’ve asked.",
   },
   proud: [

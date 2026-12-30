@@ -1,4 +1,4 @@
-// Eight more trades for the guild quarters of Thebes: what lies about in their workshops, and the great work in the middle
+// Nine more trades for the guild quarters of Thebes: what lies about in their workshops, and the great work in the middle
 // of the quarter. Everything here is drawn the way quarters.js explains, seen from the middle of the quarter.
 import * as THREE from "three";
 import { ball, lathe, statue, tube } from "./tools.js";
@@ -11,6 +11,7 @@ const LEAVES = ["#5b7a30", "#4a6a28", "#6f8c3a", "#7d9140"];
 
 export const MORE_COLOURS = {
   builders: ["#d8c39a", "#b98a55", "#efe4cb"],
+  woodcutters: ["#6f8c3a", "#a5713f", "#d9b27c"],
   soldiers: ["#a8342a", "#efe4cb", "#c98f3a"],
   merchants: ["#3f6d86", "#c98f3a", "#b5523a"],
   keepers: ["#23201f", "#c9a24a", "#efe4cb"],
@@ -87,6 +88,29 @@ const shaduf = (b, x, z, turn) =>
       .add(jar(), 4.6, 0, 0);
   });
 
+const logs = (b, r, x, z, rows, long) => {
+  for (let row = 0; row < rows; row++) {
+    for (let k = 0; k < rows - row; k++) {
+      b.use("plain", r.pick(["#7a5230", "#8a6038", "#6d4a2c"])).add(
+        tube(0.42, 0.42, long, 7),
+        x + long / 2,
+        0.42 + row * 0.74,
+        z + (k + row / 2) * 0.88,
+        { rz: Math.PI / 2 },
+      );
+    }
+  }
+};
+const acacia = (b, r, x, z, high) => {
+  b.use("plain", WOOD).add(tube(0.16, 0.34, high, 6), x, 0, z);
+  b.use("plain", r.pick(LEAVES));
+  for (let k = 0; k < 7; k++) {
+    b.add(ball(6, 4), x + r.between(-1.7, 1.7), high + r.between(-0.3, 0.5), z + r.between(-1.7, 1.7), {
+      s: [r.between(1.1, 1.8), r.between(0.4, 0.7), r.between(1.1, 1.8)],
+    });
+  }
+};
+
 // ---- what lies in the three kinds of workshop yard
 export const MORE_SHOPS = {
   builders(b, r, kind, stand) {
@@ -114,6 +138,26 @@ export const MORE_SHOPS = {
           .use("plain", "#c9ab74")
           .add(new THREE.TorusGeometry(0.5, 0.14, 5, 12), x, 0.16, z, { rx: Math.PI / 2 }),
       );
+    }
+  },
+  woodcutters(b, r, kind, stand) {
+    if (kind === 0) {
+      logs(b, r, -7, 4.6, 4, 6);
+      logs(b, r, 1, 4.6, 3, 5.4);
+    } else if (kind === 1) {
+      // young trees in pots, and a rack of axes
+      stand(18, 0, 0, 0, 0, (x, z, k) => {
+        const [across, along] = [-6.4 + (k % 9) * 1.6, 4.8 + Math.floor(k / 9) * 2.6];
+        b.use("plain", CLAY).add(jar(), across, 0, along, { s: 0.6 });
+        b.use("plain", LEAVES[k % 4]).add(ball(6, 4), across, 1.1, along, { s: [0.45, 0.6, 0.45] });
+      });
+    } else {
+      b.use("plain", WOOD).box(0, 1.5, 6, 13, 0.16, 0.16, { under: true });
+      for (const x of [-6, 0, 6]) b.add(tube(0.09, 0.11, 1.6, 6), x, 0, 6);
+      for (let k = 0; k < 11; k++) {
+        b.use("plain", "#a5713f").box(-5.6 + k * 1.1, 0.35, 5.8, 0.1, 1.5, 0.1);
+        b.use("gold", "#c98a5a").box(-5.45 + k * 1.1, 1.5, 5.8, 0.42, 0.3, 0.08);
+      }
     }
   },
   soldiers(b, r, kind) {
@@ -404,6 +448,43 @@ export const MORE_GREAT = {
       );
       life.person(P(8 + (k % 5) * 5, 0, k > 4 ? -1.8 : -8.8), P(8 + (k % 5) * 5, 0, 4), {
         pose: "work",
+        woman: false,
+      });
+    }
+  },
+
+  woodcutters(b, r, life, P, done) {
+    for (const [x, z] of [
+      [-27, -4],
+      [-27, 10],
+      [-27, 24],
+      [21, -4],
+      [21, 10],
+      [21, 24],
+    ]) {
+      logs(b, r, x, z, 5, 7);
+    }
+    // the ground in the middle, with stumps to split wood on, or with the trees that nobody may cut
+    b.use("mud", done ? "#8b7a45" : "#b98d5c").box(0, 0, 11, 24, 0.12, 36);
+    for (let k = 0; k < 15; k++) {
+      const x = -9 + (k % 3) * 9;
+      const z = -3 + Math.floor(k / 3) * 7;
+      if (done) {
+        acacia(b, r, x + r.between(-1, 1), z + r.between(-1, 1), r.between(4.4, 6.4));
+        if (k % 2) {
+          for (const side of [-1, 1]) {
+            life.person(P(x + 2.4, 0.12, z + side * 1.3), P(x + 2.4, 0, z), { pose: "sit" });
+          }
+        }
+      } else {
+        b.use("plain", "#7a5230").add(tube(0.8, 0.9, 0.8, 9), x, 0.1, z);
+        life.person(P(x + 1.9, 0.12, z), P(x, 0, z), { pose: "work", woman: false });
+      }
+    }
+    for (let k = 0; k < 26; k++) {
+      const side = k % 2 ? 1 : -1;
+      life.person(P(side * r.between(13, 17), 0, r.between(-10, 32)), P(side * 24, 0, r.between(-4, 28)), {
+        pose: k % 3 ? "carry" : "stand",
         woman: false,
       });
     }

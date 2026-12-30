@@ -8,6 +8,8 @@ import { smitingWall } from "../text/walls.js";
 import { landIsTaken, WARS } from "../lands/all-lands.js";
 import { comeBackLater } from "./later.js";
 import { rememberWrong } from "../invasion/enemies.js";
+import { lostToTheirOwn, theirAttack, theyKneel } from "../marriage/hurt.js";
+import { partnerIs } from "../marriage/store.js";
 import { clamp } from "../lib/maths.js";
 import { spyAnswersForIt, spyRead, spyToCommander, wasMisled, whatWeBelieved } from "../army/spy.js";
 import { armyStrength, callBattle } from "./battle.js";
@@ -155,7 +157,7 @@ function howSureIsHe() {
 function askWhoRules() {
   const choices = [
     {
-      t: inTheirNames(COURT.queen.n) + (state.king.f ? ", your husband" : ", your wife"),
+      t: inTheirNames(COURT.queen.n) + (", your " + partnerIs()),
       f: () => {
         marchOut(true, "queen");
         askWhichRoad();
@@ -505,6 +507,7 @@ function companiesAtTheDoor(faction) {
 export function palaceAttack(faction) {
   const faction2 = state.fac[faction];
   const theirs = plottersOnTheNight(faction);
+  const home = faction === "family" ? theirAttack() : null;
   const guard =
     state.at.barracks * 6 +
     state.training * 20 +
@@ -518,14 +521,15 @@ export function palaceAttack(faction) {
   state.q = [];
   callBattle({
     me: sticks,
-    foe: (faction === "army" ? 4 : 3) + theirs.more,
+    foe: (faction === "army" ? 4 : 3) + theirs.more + (home?.more ?? 0),
     self: 1,
     place: "the palace",
     who: "eyes",
     text:
-      "Wake up, Pharaoh, and don’t light the lamp. There are armed people in the corridor, and it’s " +
-      FACTION_NAMES[faction] +
-      " who sent them. I’ve brought the guards from the east door, but I don’t know which of the others we can trust." +
+      (home?.text ??
+        "Wake up, Pharaoh, and don’t light the lamp. There are armed people in the corridor, and it’s " +
+          FACTION_NAMES[faction] +
+          " who sent them. I’ve brought the guards from the east door, but I don’t know which of the others we can trust.") +
       theirs.text,
     done: (won) => attackDecided(faction, won),
   });
@@ -542,6 +546,11 @@ function attackDecided(faction, won) {
     faction2.exposed = 0;
     state.king.nick = state.king.nick || "who did not die in the night";
     note("They came for you in the night, and they failed.", "odd");
+    const kneeling = faction === "family" ? theyKneel() : null;
+    if (kneeling) {
+      queueScene(kneeling);
+      return;
+    }
     queueScene({
       kind: "coup",
       who: faction === "family" ? "queen" : FACTION_LEADER[faction],
@@ -599,7 +608,7 @@ function attackDecided(faction, won) {
       ],
     });
   } else {
-    state.usurp = faction;
+    state.usurp = faction === "family" && lostToTheirOwn() ? "partner" : faction;
     reignEnds("coup");
   }
 }

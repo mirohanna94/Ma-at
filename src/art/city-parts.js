@@ -62,7 +62,9 @@ export const cornice = (width, depth, colour, x, y, z, size = 0.07) => [
 export function palm(x, z, size, kind = "palmA", turn = 0) {
   const shape = models[kind].clone();
   shape.scale(size, size, size);
-  return placeShape(shape, x, 0, z, 0, turn);
+  const placed = placeShape(shape, x, 0, z, 0, turn);
+  placed.userData.isTree = true; // it grows, and isn't built
+  return placed;
 }
 
 export const jar = (x, y, z, size = 1) =>

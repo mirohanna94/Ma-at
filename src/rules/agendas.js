@@ -1,5 +1,6 @@
 // Who at court wants something from the season's work. They stand behind the stone they care about, and they notice when
 // nobody listens. Who stands where depends on how Egypt is doing, and it doesn't change while the pharaoh moves crews.
+import { isDry } from "../mines/mines.js";
 import { marching } from "../invasion/enemies.js";
 import { note, shiftLoyalty } from "./chronicle.js";
 import { crewsOf } from "./city-crews.js";
@@ -33,7 +34,11 @@ const WANTS = {
           : now("vizier", 2) && "upkeep",
   governor: () => (state.wine < 2 && state.season > 0 && !state.dry ? "vines" : state.dyke < 0.7 && "canals"),
   trader: () =>
-    copperFound() && now("trader", 2) ? "copper" : state.gold < 25 ? "trade" : now("trader", 3) && "moreGold",
+    copperFound() && !isDry("copper") && now("trader", 2)
+      ? "copper"
+      : state.gold < 25
+        ? "trade"
+        : now("trader", 3) && !isDry("gold") && "moreGold",
 };
 
 const crewsThere = (agenda) => AGENDAS[agenda].places.reduce((sum, place) => sum + crewsOf(place).length, 0);

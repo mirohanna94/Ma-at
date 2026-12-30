@@ -2,13 +2,17 @@
 // Near the camera they are whole bodies, as detailed as their size on the screen asks for. From high up, and when
 // there are more people than a phone can draw that way, the rest are small plain figures.
 // Nobody is left out, so nobody disappears when the player zooms out.
-import { Color, Frustum, Matrix4, Sphere, Vector3 } from "three";
+import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3 } from "three";
+import { cityCovers, insideAHouse } from "../art/great-city.js";
+import { fitScene, goRoundRubble, inOpenCity } from "../art/small-scenes.js";
+import { CITIZEN_SIZE } from "../map/city-plan.js";
 import { addBody, finishBodies, MOST_BODIES, startBodies } from "../art/people-bodies.js";
 import { farPeople, farWomen, MOST_FAR_PEOPLE, MOST_TOOLS, tools } from "../art/people-models.js";
 import { camera, renderer, world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
 import { BODY_SCALE, open, places, poseBody, turns } from "./body-poses.js";
 import { view } from "./camera.js";
+import { BONES } from "./bones.js";
 import { LOOKS, SKIN } from "./looks.js";
 
 const counts = {};
@@ -96,7 +100,34 @@ function pointAlong(from, direction, sideways) {
   return place.makeBasis(across, along, front).setPosition(from);
 }
 
-export function drawThing(person, { name, at, direction, size = 1 }) {
+// Out in the country people are drawn as small as the scene they are in, and inside a growing city nobody is bigger than
+// those who live there.
+const own = new Matrix4();
+const scale = new Vector3();
+function fitted(person) {
+  const at = person.elements;
+  const spot = fitScene({ x: at[12], y: at[13], z: at[14], size: 1 });
+  goRoundRubble(spot, Math.atan2(at[8], at[10]));
+  const size = person.getMaxScaleOnAxis() * spot.size;
+  const inCity = cityCovers(spot.x, spot.z, 0.02);
+  if (inCity && !inOpenCity() && insideAHouse(spot.x, spot.z)) {
+    return null;
+  }
+  const most = inCity && size > CITIZEN_SIZE * 1.1 ? CITIZEN_SIZE / size : 1;
+  const much = spot.size * most;
+  return much === 1 && spot.x === at[12] && spot.y === at[13] && spot.z === at[14]
+    ? person
+    : own.copy(person).scale(scale.setScalar(much)).setPosition(spot.x, spot.y, spot.z);
+}
+
+export function drawThing(person, thing) {
+  const there = fitted(person);
+  if (there) {
+    drawHeld(there, thing);
+  }
+}
+
+function drawHeld(person, { name, at, direction, size = 1 }) {
   if (counts[name] < MOST_TOOLS) {
     putTool(name, person, pointAlong(at, direction, 1).scale(sized.setScalar(size)));
   }
@@ -133,8 +164,25 @@ function detailFor(person) {
   return level < 0 ? DOTS_FOR_DETAIL.length : level;
 }
 
+// While a city is being taken, `whereTo` sends everybody away from it: it gives where somebody is and how they move, or
+// null for somebody who stays as they are, or false for somebody who is far away by now. See runaways.js.
+let whereTo = null;
+export const sendAway = (find) => (whereTo = find);
+
 // `look` is one from src/movement/looks.js, or nothing for a plain worker.
-export function drawPerson(person, pose, look = LOOKS.plain, headSize = 1) {
+export function drawPerson(person, pose, look, headSize) {
+  const sent = whereTo?.(person);
+  if (sent) {
+    ({ person, pose } = sent);
+  }
+  const there = sent !== false && fitted(person);
+  if (there) {
+    drawTownsperson(there, pose, look, headSize);
+  }
+}
+
+// Somebody whose size already fits the place.
+export function drawTownsperson(person, pose, look = LOOKS.plain, headSize = 1) {
   const level = detailFor(person);
   if (level < 0) {
     return;
@@ -155,6 +203,6 @@ export function drawPerson(person, pose, look = LOOKS.plain, headSize = 1) {
   const joints = poseBody(pose, look.body);
   addBody(look, level, place.multiplyMatrices(person, toMetres), turns, places, joints, open, tone);
   for (let i = 0; i < pose.held; i++) {
-    drawThing(person, pose.things[i]);
+    drawHeld(person, pose.things[i]);
   }
 }

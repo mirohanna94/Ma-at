@@ -8,6 +8,7 @@ import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { clamp } from "../lib/maths.js";
 import { CITY_SPOTS, RIVER_END, riverZ, VIEW_MIN_X } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
+import { islandKeepsOff } from "../map/island.js";
 import { state } from "../rules/state.js";
 import { at, bankOf, bankWork, put, work } from "./bank-work.js";
 import { workAt } from "./river-clock.js";
@@ -69,7 +70,8 @@ const arrived = (from, to, seconds) => {
 
 function drawBoat(x, across, way, men, number, time) {
   const hull = (hulls[drawn++] ??= addMesh(models.cedarBoat, paintedMaterial));
-  const z = riverZ(x) + across * riverHalfWidth(x);
+  const keepsOff = islandKeepsOff(x) && islandKeepsOff(x) + 0.5;
+  const z = riverZ(x) + Math.sign(across) * Math.max(keepsOff, Math.abs(across) * riverHalfWidth(x));
   const y = waterTop() + Math.sin(time * 1.4 + number) * 0.02;
   const slope = riverZ(x + 0.1) - riverZ(x);
   hull.scale.setScalar(SIZE);

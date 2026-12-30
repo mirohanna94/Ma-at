@@ -15,7 +15,7 @@ The people on the map were toys with big heads. This makes them look like the wo
 - Farmers sit on the bank during the flood. Soldiers stand at attention and drill together, with cowhide shields.
 - An angry crowd shakes its fists.
 
-## As real as the soldiers (built, waits for a verdict, not in the live game)
+## As real as the soldiers (in the live game since 2026-12-29)
 
 ![Before and after](like-the-soldiers.jpg)
 
@@ -48,10 +48,19 @@ slowed four times). Never tried on a real phone. The page grows from 6.7 to 7.6 
 
 **Where it comes from:** bodies from MakeHuman (CC0), through the Python package `anny`. "The data used in this project was
 obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." No AI art.
-`make-people/` makes the files in `src/assets/people/`: `body.py` (once for `man`, once for `child`), then `pack.py`, and
+`make-people/` makes the files in `src/assets/people/`: `body.py` (once each for `man`, `woman` and `child`), then `pack.py`, and
 `moves.py` for the movement. Each says how to run it.
 
-## Work that leaves its mark (built, waits for a verdict, not in the live game)
+**Thicker arms and better shirts (2026-12-29, not in the live game yet):** the author found the arms too thin, above all when they are
+folded. `ARMS` in `pack.py` says how much thicker each body's are: half as thick again in the middle of a man's muscles, less for
+women and children. Elbows, wrists and hands stay as they were, so whatever people hold still fits. The author also found the man in
+the tunic bad: he had puffed shoulders, a waist, and a hole down his back. Shirts are now made in one piece and hang straight, with wide sleeves (`shirt` in `pack.py`, which needs scipy and scikit-image). The hole came
+from the seam in the body's picture, where the cloth was smoothed as if it ended there (`shell` in `pack.py`).
+
+**Everybody's own pace:** `pace` on a look (`src/movement/looks.js`) is 1 for most, about 0.7 for the old, less for the heavy and more
+for children. `worker` in `job-tools.js` and `drawCarrier` in `river-people.js` use it.
+
+## Work that leaves its mark (in the live game since 2026-12-29)
 
 **Asked for:** when they cut the wheat with the sickle it should really be cut, a living world, and the same for the other
 jobs.
@@ -80,8 +89,49 @@ Yousef then asked whether the other jobs go this deep (2026-12-29). Going throug
 
 - **The whole story:** wheat, woods, canals, the quarry's great stone, vines, papyrus, linen, bricks, the old temple being
   pulled down, and now the stonecutters, the potters and the boats.
-- **Half a story:** the mine, copper, the bakery, building sites, statue carvers and metal shops.
+- **Half a story:** the mine, copper, the bakery, building sites and statue carvers.
 - **Mostly just moving:** wall painters, physicians, the keepers of the dead and parts of the training ground.
+
+### Smiths and sawyers (built, waits for a verdict, not in the live game)
+
+Yousef asked to see "smiths making stuff" and "lumber being processed".
+
+- **Smiths** (gold refiners, weapon makers, coppersmiths): a bar goes from the stock into the crucible, somebody treads the
+  bellows until it melts, two men lift it off between rods and pour it into a mould, and the casting is hammered while it
+  cools. Eight pieces a season join the spears, bowls, tools, gold bars or the panels of a temple door. After the tombs of
+  Rekhmire and of Nebamun and Ipuky.
+- **Sawyers** (a new yard beside the road): a log is stood up against a post and sawn from the top down into four boards.
+  Another man smooths each board with an adze, a third loads a donkey, and a child gathers the sawdust. After the same tomb
+  of Nebamun and Ipuky and the model carpenters' shop of Meketre.
+- Found on the way: the road ran through the smithy at Memphis, and some yards by the river stood in an arm of the Nile. The
+  road now goes round that smithy, visitors to the temples go round every such yard, and the yards look for dry ground.
+
+### Finished goods, packed (built, waits for a verdict, not in the live game)
+
+Yousef: "the finished product of whatever they're doing, that's what it should look like going into the boat", with somebody
+at the end who lays the cloth out and ties it up. And the stone should be "pallets of like little stones" instead of one big
+hunk. So each trade ends with somebody packing, and the same things lie in the yard, are carried and fill the boats.
+
+- **Cloth:** two men lay a length on a mat, one folds it three times, ties it with a cord and puts it with the others.
+  [Laundry scenes](https://meketre.org/theme/425992) show cloth folded and knotted in bundles.
+- **Papyrus:** sheets [glued into one length](https://www.metmuseum.org/en/essays/papyrus-making-in-egypt) are rolled up, and
+  three rolls are tied together.
+- **Metal:** spears, tools and bowls are rubbed bright and tied in threes. Gold goes into
+  [small bags](https://escholarship.org/content/qt6b66g1gq/qt6b66g1gq.pdf). The threes are a guess.
+- **Pots:** six in a basket of straw with a cord over them. No source was found for the straw.
+- **Boards:** roped on the donkey.
+- **Granite at Aswan:** month 1 frees one big stone, month 2 splits it into six pieces, months 2 and 3 square those into 54
+  small blocks on three sledges, and month 4 drags the sledges to the river, where the blocks go from hand to hand on to a
+  raft. While the pharaoh is raising obelisks, the great stone still leaves in one piece.
+- **Stonecutters by the river:** each smooth block is split into the same small ones.
+- **Goods boats at the cities** leave with what that city's own trades make, or with pots and bread.
+
+The small block is a [talatat](https://en.wikipedia.org/wiki/Talatat), about 27 by 27 by 54 cm. Two liberties: those were
+limestone or sandstone, not granite, and pharaohs after Akhenaten mostly went back to big blocks. Iron wedges only came
+[much later](https://escholarship.org/content/qt3fd124g0/qt3fd124g0.pdf), so the big stone is split by pounding.
+
+One block and one stack are shared with the cargo boats: `src/art/small-blocks.js`. The timetables are in
+`src/movement/packing-times.js` and `quarry-times.js`.
 
 ## Women
 
@@ -104,8 +154,58 @@ The tools are simple shapes made in code.
 - `src/movement/great-fields.js`: which plant each person works at, and the stubble, sheaves and furrows
 - `src/movement/clearing-up.js`: the gleaners and the goats
 - `src/movement/stone-and-clay.js` and `yard-months.js`: the stonecutters and the potter, and what happens when
+- `src/movement/smiths.js`, `sawyers.js` and `trade-times.js`: the smiths and the sawyers, and what happens when
+- `src/movement/packing.js`, `src/art/packed-models.js`: folding, rolling and loading, and the goods once they are packed
+- `src/movement/errand-plans.js`, `errands.js`, `supplies.js` and `to-the-boat.js`: people who fetch, carry and hand over
+- `src/movement/jobs/quarry.js`, `great-stone.js`: the small blocks, and the one great stone for obelisks
 - `src/movement/shipwrights.js` and `src/art/hull-parts.js`: building and launching a boat, and where each piece goes
 - `src/movement/strokes.js`: when a tool lands, what flies up, and how a cut plant falls
+
+## The quarry crews (2026-12-29, not in the live game yet)
+
+**Asked for:** men who drag stone should struggle; the sledges must not move by themselves; people should take turns at sitting down to
+eat and drink beer; and the three teams must not move in step.
+
+Every team has four men. Two push the empty sledge over and sit down on the mat, two work, and twice they change places, each team at
+another time. A block is carried on the shoulder, against the chest or low in front. On the way to the river two pull and two push, in
+heaves: hardly any way at the first pull after a stop, and twice a rest with the hands on the knees. The times are in
+`src/movement/quarry-times.js`, the poses in `strain` in `poses.js`.
+
+## Wind (2026-12-29, not in the live game yet)
+
+**Asked for:** cloth and hair that visibly flow with the wind, and blown sand, only at the closest zoom.
+
+The gusts come from the north, as they do for the sails, and travel over the map, so a robe fills as the sand that passes it does
+(`src/art/wind.js`). Cloth moves more the lower it hangs. It fills on the side turned away from the wind and lies against the
+body on the other, and waves run down to the hem. Hair moves from the ears down, so short curls hardly do. Cloth on the lap of
+somebody who sits stays there. Shadows move along. The sand (`src/art/blown-sand.js`) is three thin sheets over dry ground, the lowest one
+darker, because sand can't be seen on sand without its shade. The sand blows for a few seconds about once in 75 seconds, because Yousef found it too frequent. All of it is there at a distance of 7.5 and gone at 10.5.
+Without a graphics card, a picture takes about a fifth longer with the wind than without. Not measured on a phone.
+
+## Nothing vanishes (2026-12-29, not in the live game yet)
+
+Yousef on the papyrus: "The papyrus is rolled and then disappears / It should be tied then handed off to the next person / Then
+he goes to get the next papyrus roll / And someone should be replenishing the pile that he is rolling", and then "Apply similar
+logic to other scenes please". So every thing in the yards is now always somewhere: on a pile, in somebody's hands, or where
+they put it.
+
+- Papyrus and cloth: rolled or folded, tied, handed to one of two carriers, who take turns down to the boat. Somebody refills
+  the pile, or spreads out the next length on the grass. The flax goes sheaf by sheaf from the field to the pool.
+- Metal: a porter brings bars from a store and takes the finished bundles there. The rods, the tongs and the hammer lie on
+  the ground until somebody needs them, and the crucible is carried back to the fire.
+- Boards: the donkey takes the boards away and comes back with a new log. The saw and the adze are laid down in between.
+- Pots: two at a time into the kiln and out of it, and somebody brings fresh clay. Stone: rough blocks wait in the yard, and a
+  child takes away the pieces that fall off, one by one.
+- Quarry: masons lay their tools down when they change places. Loaves and cups stand beside whoever eats. Ropes lie on the
+  ground until they're pulled.
+- Everybody on the map who carries a basket, a yoke or a load puts it down and picks it up (`drawCarrier`).
+- What people hold and what lies on the ground is one drawing, so nothing changes its colour or size as it's lifted.
+
+How: `errand-plans.js` and `errands.js` take a list of steps, with `takes` and `puts`, and draw the thing all the way. `supplies.js` moves a whole
+pile with it, and `to-the-boat.js` has the carriers who take turns. Found by listing, ten times a second, everything that
+appears or disappears between two moments, which showed far more than looking did.
+
+Left as they were: small chips that fly off, and what changes as a month or a season turns.
 
 ## Judging movement
 

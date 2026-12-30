@@ -1,10 +1,12 @@
 // Finds a person from their id ("kid2", "noble3", "priest" and so on).
+import { stablePerson } from "../horses/scenes.js";
 import { keeperPerson } from "./books.js";
 import { foremanPerson } from "./city-crews.js";
 import { grownPerson } from "./grown-children.js";
 import { guestPerson } from "./later.js";
 import { medjayPerson } from "./medjay.js";
 import { landPerson } from "../lands/all-lands.js";
+import { isMarriagePerson, marriagePerson } from "../marriage/store.js";
 import { state } from "./state.js";
 import { servantPerson } from "./staff.js";
 import { teacherPerson } from "./teachers.js";
@@ -12,6 +14,9 @@ import { priestOf } from "./temples.js";
 import { callerPerson } from "../matters/tools.js";
 
 export function findPerson(who) {
+  if (isMarriagePerson(who)) {
+    return marriagePerson(who);
+  }
   if (who.startsWith("land")) {
     return landPerson(who);
   }
@@ -23,6 +28,9 @@ export function findPerson(who) {
   }
   if (who === "keeper") {
     return keeperPerson();
+  }
+  if (who === "stable") {
+    return stablePerson();
   }
   if (who === "medjay") {
     return medjayPerson();

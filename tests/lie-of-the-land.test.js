@@ -1,19 +1,28 @@
 // Checks that the map has the shape of the real Egypt, and that nothing stands in the water that was drawn around it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CITY_SPOTS, riverZ, SITE_SPOTS, workSpot } from "../src/map/geography.js";
+import { beforeIsland, CITY_SPOTS, riverZ, SITE_SPOTS, workSpot } from "../src/map/geography.js";
 import { cityLots } from "../src/map/city-lots.js";
 import { DESERT_PLACES } from "../src/map/desert-spots.js";
 import { easternHills, hillRoom, thebanHill, westernSand } from "../src/map/heights.js";
-import { FARM_SPOTS, FIRST_FARM_SPOTS, freeLand, OSIRIS_SPOT, wasFreeLand } from "../src/map/land-spots.js";
-import { CAMPS, PASTURES, YARDS } from "../src/map/river-life-spots.js";
-import { fieldEdge } from "../src/map/river-shape.js";
+import { FARM_SPOTS, FIRST_FARM_SPOTS, freeLand, OSIRIS_SPOT, wasFreePlain } from "../src/map/land-spots.js";
+import {
+  CAMPS,
+  PASTURES,
+  YARDS,
+  PLOT_DEPTH,
+  PLOT_LENGTH,
+  PLOT_START,
+  PLOTS,
+} from "../src/map/river-life-spots.js";
+import { fieldEdge, riverHalfWidth, standsOnIsland } from "../src/map/river-shape.js";
 import { SETTLEMENT_SPOTS } from "../src/map/settlement-spots.js";
 import { WOODS } from "../src/map/wood-spots.js";
 import {
   ARMS,
   coastAt,
   deltaGreen,
+  dryStretch,
   farFromStreams,
   FAYUM,
   fayumGreen,
@@ -50,6 +59,24 @@ test("nothing stands in the arms of the river or in the lake", () => {
   }
 });
 
+test("farm roads and the strips of wheat between them lie on dry land from end to end", () => {
+  for (const { x, side } of PLOTS) {
+    const z = riverZ(x) + side * (riverHalfWidth(x) + PLOT_START + PLOT_DEPTH / 2);
+    assert.ok(
+      [-1, 0, 1].every((end) => isDry(x + (end * PLOT_LENGTH) / 2, z, 0.3)),
+      `wheat in the water at ${x}`,
+    );
+  }
+  let moved = 0;
+  for (const { x, side } of FARM_SPOTS.delta.filter(({ row }) => row <= 0)) {
+    const zAt = (at) => riverZ(at) + side * (fieldEdge(at) + 1.02);
+    const at = dryStretch(x, zAt, 1);
+    moved += at !== x;
+    assert.ok(at === null || [-1, 0, 1].every((end) => isDry(at + end, zAt(at + end))), `a road at ${x}`);
+  }
+  assert.ok(moved > 0);
+});
+
 test("the Delta is a fan: narrow by Memphis, wide at the sea, and every arm reaches the coast", () => {
   const width = (x) => [...Array(70).keys()].filter((i) => deltaGreen(x, i - 35) > 0.5).length;
   assert.equal(width(4), 0);
@@ -73,8 +100,9 @@ test("the Fayum is west of the river by Shedet, and the oases are in the western
     );
   }
   assert.ok(FAYUM.z - FAYUM.deep > OASES.find(({ id }) => id === "bahariya").z + 5);
-  assert.ok(oasisGreen(64, -28.6) > 0.9);
-  assert.equal(oasisGreen(64, 28), 0);
+  const kharga = OASES.find(({ id }) => id === "kharga");
+  assert.ok(oasisGreen(kharga.x, kharga.z) > 0.9);
+  assert.equal(oasisGreen(kharga.x, -kharga.z), 0);
 });
 
 test("the hills are in the east, on the way to the Red Sea, and the west is sand", () => {
@@ -107,7 +135,9 @@ test("the cities stand along the river in their real order, with room between th
     [...places].sort((one, other) => one - other),
   );
   for (const bank of [-1, 1]) {
-    const along = CITY_SPOTS.filter((city) => city.s === bank).map((city) => city.x);
+    const along = CITY_SPOTS.filter((city) => city.s === bank && !standsOnIsland(city.x, riverZ(city.x))).map(
+      (city) => city.x,
+    );
     along
       .sort((one, other) => one - other)
       .slice(1)
@@ -116,7 +146,7 @@ test("the cities stand along the river in their real order, with room between th
 });
 
 // Free ground, or ground that was kept for something before the move too.
-const notNewlyBuiltOn = ({ x, z }) => freeLand(x, z, 0.3) || !wasFreeLand(x, z, 0.3);
+const notNewlyBuiltOn = ({ x, z }) => freeLand(x, z, 0.3) || !wasFreePlain(x, beforeIsland(x, z), 0.3);
 
 test("farms and trees kept their numbers when Abydos moved, and none stands in a city or on the ground of Osiris", () => {
   for (const [field, farms] of Object.entries(FARM_SPOTS)) {

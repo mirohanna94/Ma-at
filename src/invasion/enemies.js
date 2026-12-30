@@ -1,4 +1,6 @@
 // Who marches on Egypt, and why. The state of a march is kept in state.invasion, explained in docs/STATE.md.
+import { isWalled } from "../guilds/city-walls.js";
+import { scoutsSee } from "../horses/horses.js";
 import { companiesAt, THEBES } from "../army/companies.js";
 import { spyWeighs } from "../army/spy.js";
 import { comparedInWords, sizeInWords } from "../army/words.js";
@@ -23,7 +25,7 @@ export const ENEMIES = {
     chief: "Chief of the Meshwesh",
     names: ["Kapur", "Mesher", "Didi", "Meryey", "Meshken"], // Didi, Meryey, Kapur and Mesher were real chiefs
     look: { hat: "libyan", skin: "#c98e5e", dark: "#a86f44", robe: "#7d3b2a", bare: 1 },
-    cities: { sai: 3, bub: 2, her: 2, mem: 1 },
+    cities: { sai: 3, bub: 2, her: 2, abd: 2, mem: 1, hrm: 1 },
     why: { hunger: 5, gold: 4 },
   },
   kush: {
@@ -34,7 +36,7 @@ export const ENEMIES = {
     chief: "King in Kush",
     names: ["Alara", "Ary", "Nedjeh", "Pekartror"],
     look: { hat: "short", skin: "#5d3521", dark: "#452616", robe: "#b98a2e", bare: 1 },
-    cities: { ele: 3, edf: 2 },
+    cities: { ele: 3, edf: 2, wst: 1 },
     why: { gold: 1 },
   },
   coast: {
@@ -122,6 +124,9 @@ export function setOut() {
   const city = +draw(targets(foe));
   const spy = state.pers.eyes || { honest: 1 };
   const spySees = !!state.towers || (spy.honest > 0.4 && random() < 0.6);
+  // Riders far out in the desert see them as early as a spy does, and they have no reason to lie about it.
+  const ridersSee = scoutsSee();
+  const early = spySees || ridersSee;
   const { noble } = state.cities[city];
   // A leader who can't stand you, or who loves gold and keeps things to himself, may have come to an agreement.
   const agreed =
@@ -138,9 +143,9 @@ export function setOut() {
       1,
       5,
     ),
-    seenBy: spySees ? "eyes" : "border",
+    seenBy: spySees ? "eyes" : ridersSee ? "riders" : "border",
     began: state.turn,
-    at: state.turn + (spySees ? 2 : 1),
+    at: state.turn + (early ? 2 : 1),
     chief: makeChief(foe, ENEMIES[foe].names),
     ask: [],
     inside: random() < agreed ? 1 : 0,
@@ -184,9 +189,11 @@ export const defenders = () => [...new Set([...companiesAt(march().city), ...com
 export function ourStrength() {
   const { plan, opened, brave } = march();
   const wall = plan === "walls" || plan === "shelter";
+  const high = wall && !opened && isWalled(march().city);
   return clamp(
     armyStrength(undefined, defenders()) +
-      (wall && !opened && (plan === "shelter" || withThePeople()) ? 1 : 0) +
+      (wall && !opened && (high || plan === "shelter" || withThePeople()) ? 1 : 0) +
+      (high ? 1 : 0) +
       (brave ? 1 : 0) -
       (opened ? 1 : 0) -
       (march().hidden ? 1 : 0),

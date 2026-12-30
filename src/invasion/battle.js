@@ -1,4 +1,6 @@
 // The day that the enemy arrives: the last choice, the battle, and what to do with the ones who gave up.
+import { horsesCaught } from "../horses/horses.js";
+import { horsesTaken } from "../horses/scenes.js";
 import { addBond, addFolk, addTrust } from "../rules/cities.js";
 import { victoryStela } from "../events/victory-stela.js";
 import { callBattle } from "../rules/battle.js";
@@ -26,12 +28,21 @@ import {
   wordsFor,
 } from "./enemies.js";
 import { cityFalls } from "./lost-city.js";
+import { wallHolds } from "../guilds/city-walls.js";
+import { askAboutWall, theWallHeld, theyGaveUp } from "../guilds/city-walls-scenes.js";
+import { STILL_OUTSIDE } from "../guilds/city-walls-text.js";
+import { random } from "../rules/random.js";
 import { asked, byNature, order, queueMarch, speak } from "./scene.js";
 import { endMarch, factsOfMarch, giveThemLand, goldPrice, grainPrice } from "./talks.js";
 
 const cityOfMarch = () => state.cities[march().city];
+const GIVES_UP = { hunger: 0.3, gold: 0.4, grudge: 0.2 }; // how likely it is, each season outside a high wall
 
 export function enemyArrives() {
+  if (march().siege) {
+    stillOutside();
+    return;
+  }
   const { plan, quiet, hidden, paid } = march();
   march().here = 1;
   const walls = plan === "walls" || plan === "shelter";
@@ -51,13 +62,29 @@ export function enemyArrives() {
   queueMarch(theLastChoice(ARRIVAL[how], { paid }));
 }
 
+// They're camped outside a high wall, and everybody inside is eating what's left.
+function stillOutside() {
+  if (random() < GIVES_UP[march().why]) {
+    endMarch("gone");
+    theyGaveUp();
+    return;
+  }
+  addFolk(cityOfMarch(), -5);
+  state.grain = Math.max(0, state.grain - 2);
+  queueMarch(theLastChoice(STILL_OUTSIDE.text));
+}
+
 function theLastChoice(text, more) {
   const { quiet, why, asksPrice } = march();
   const { see, people } = AT_THE_WALL;
   const mayPay = !quiet && !asksPrice;
   return speak("general", "afraid", text, {
     more,
-    asks: [asked(see, see.text), asked(people, peopleHelp() ? people.with : people.against)],
+    asks: [
+      asked(see, see.text),
+      asked(people, peopleHelp() ? people.with : people.against),
+      ...askAboutWall(),
+    ],
     opts: [
       order(LAST_CHOICE.lead, () => fight(true)),
       order(LAST_CHOICE.send, () => fight(false)),
@@ -149,6 +176,7 @@ function enemyBeaten(self, fallen) {
     state.fac.army.amb = clamp(state.fac.army.amb + 0.12, 0, 1.6);
   }
   endMarch("won");
+  horsesTaken(horsesCaught());
   note(fill("{Foe} were beaten at {city}. ") + capitalDead(dead), "good");
   queueMarch(
     speak("general", "pleased", self ? WON.self : WON.sent, {
@@ -238,12 +266,18 @@ function chiefOnHisKnees(self) {
 }
 
 function cityLost(self, opened, fallen) {
-  const dead = loseFighters(someDead(40, 120)) + fallen;
+  const { city, siege, quiet } = march();
+  const held = !opened && quiet !== "within" && wallHolds(city, siege);
+  const dead = loseFighters(held ? someDead(20, 70) : someDead(40, 120)) + fallen;
   shiftLoyalty("army", -8);
   if (self) {
     state.king.left -= 2;
     state.king.hurt = 1;
     catchIllness("wound");
+  }
+  if (held) {
+    theWallHeld(self, dead);
+    return;
   }
   cityFalls(dead, opened ? LOST.doorkeeper : LOST.leader, opened);
 }

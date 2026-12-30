@@ -10,6 +10,7 @@ import {
 } from "three";
 import { world } from "./stage.js";
 import { waterClock } from "./water-look.js";
+import { fitScene } from "./small-scenes.js";
 
 // Half as wide as the fish is at each place from its nose at 0.5 to the root of its tail, for a fish that is 1 long.
 const PALE = {
@@ -150,7 +151,37 @@ function ringShape() {
   return shape;
 }
 
-const ROOM = { tilapia: 420, mullet: 420, perch: 60, ring: 160 };
+// A cloud of red that is thin at its edge.
+function bloodShape() {
+  const [places, colours] = [[], []];
+  const steps = 18;
+  const { r, g, b } = new Color("#6d1a14");
+  const corner = (step, out, thick) => {
+    const angle = (step / steps) * Math.PI * 2;
+    const uneven = out * (1 + 0.16 * Math.sin(angle * 3 + 1) + 0.1 * Math.sin(angle * 5));
+    places.push(Math.cos(angle) * uneven, 0, Math.sin(angle) * uneven);
+    colours.push(r, g, b, thick);
+  };
+  for (let i = 0; i < steps; i++) {
+    for (const [near, far, thick, thin] of [
+      [0, 0.45, 0.72, 0.6],
+      [0.45, 1, 0.6, 0],
+    ]) {
+      corner(i, near, thick);
+      corner(i + 1, far, thin);
+      corner(i, far, thin);
+      corner(i, near, thick);
+      corner(i + 1, near, thick);
+      corner(i + 1, far, thin);
+    }
+  }
+  const shape = new BufferGeometry();
+  shape.setAttribute("position", new Float32BufferAttribute(places, 3));
+  shape.setAttribute("color", new Float32BufferAttribute(colours, 4));
+  return shape;
+}
+
+const ROOM = { tilapia: 420, mullet: 420, perch: 60, ring: 320, blood: 40 };
 const pools = {};
 const place = new Object3D();
 
@@ -160,17 +191,20 @@ export function buildFish() {
   const fishLook = swims(new MeshBasicMaterial({ ...under, vertexColors: true, opacity: 0.6 }));
   const darkLook = swims(new MeshBasicMaterial({ ...under, vertexColors: true, opacity: 0.85 }));
   const ringLook = new MeshBasicMaterial({ ...under, color: "#f4f6ea", opacity: 0.45 });
+  const bloodLook = new MeshBasicMaterial({ ...under, vertexColors: true });
   for (const kind in ROOM) {
     const [shape, look] = DARK[kind]
       ? [darkFish(DARK[kind]), darkLook]
       : PALE[kind]
         ? [paleFish(PALE[kind]), fishLook]
-        : [ringShape(), ringLook];
+        : kind === "blood"
+          ? [bloodShape(), bloodLook]
+          : [ringShape(), ringLook];
     const mesh = new InstancedMesh(shape, look, ROOM[kind]);
     mesh.frustumCulled = false;
     mesh.count = 0;
     // After the river and the flood.
-    mesh.renderOrder = kind === "ring" ? 3 : 2;
+    mesh.renderOrder = PALE[kind] || DARK[kind] ? 2 : 3;
     world.add(mesh);
     pools[kind] = mesh;
   }
@@ -185,9 +219,10 @@ export function startSwimming() {
 export function putFish(kind, x, y, z, turn, size) {
   const pool = pools[kind];
   if (pool.count < ROOM[kind] && size > 0.01) {
-    place.position.set(x, y, z);
+    const spot = fitScene({ x, y, z, size });
+    place.position.set(spot.x, spot.y, spot.z);
     place.rotation.set(0, turn, 0);
-    place.scale.setScalar(size);
+    place.scale.setScalar(spot.size);
     place.updateMatrix();
     pool.setMatrixAt(pool.count++, place.matrix);
   }

@@ -2,15 +2,25 @@
 // what `go` leads to, are in src/ui/palace.js.
 import { ordersGiven } from "../rules/changed-orders.js";
 import { canTalkTo, servantName, talkToServant } from "../rules/staff.js";
+import { SECOND_WIFE } from "../marriage/second-wife.js";
+import { secondIsHere, words } from "../marriage/store.js";
 import { state } from "../rules/state.js";
+import { SECOND } from "../text/marriage.js";
 import { PALACE } from "../text/palace.js";
 import { isUp, sitWith, spymasterName } from "../evening/visits.js";
 
 export const canWalkThePalace = () => !state.childhood && !(state.away && state.away.king);
 
 export function placeName(place) {
-  return place === "hers" && state.king.f ? "His rooms" : PALACE[place].name;
+  return place === "hers" && secondIsHere()
+    ? "The women’s rooms"
+    : place === "hers" && state.king.f
+      ? "His rooms"
+      : PALACE[place].name;
 }
+
+export const placeSign = (place) =>
+  place === "hers" && state.king.f ? PALACE.hers.hisSign : PALACE[place].sign;
 
 const goBack = (t = "Go back.") => ({ t, f: () => null });
 
@@ -26,6 +36,11 @@ const quietly = (room, text, opts = []) => ({
 
 const talkTo = (job, t) =>
   canTalkTo(job) ? [{ t: t.replace("{name}", servantName(job)), f: () => talkToServant(job) }] : [];
+
+const herEvening = () =>
+  isUp("queen")
+    ? { room: "room", unseen: false, ...sitWith("queen") }
+    : quietly("dark", PALACE.hers[state.king.f ? "hisAgain" : "again"]);
 
 const ENTER = {
   throne: () =>
@@ -48,9 +63,19 @@ const ENTER = {
     ]),
 
   hers: () => {
-    return isUp("queen")
-      ? { room: "room", ...sitWith("queen") }
-      : quietly("dark", PALACE.hers[state.king.f ? "hisAgain" : "again"]);
+    if (secondIsHere()) {
+      return quietly("dark", SECOND.door(words()), [
+        { t: SECOND.toWife(words()), f: () => herEvening() },
+        {
+          t: SECOND.toSecond(words()),
+          f: () =>
+            isUp(SECOND_WIFE)
+              ? { unseen: false, ...sitWith(SECOND_WIFE) }
+              : quietly("dark", SECOND.asleep(words())),
+        },
+      ]);
+    }
+    return herEvening();
   },
 
   children: () => {

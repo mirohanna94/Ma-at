@@ -20,6 +20,7 @@ import {
   TextureLoader,
 } from "three";
 import { world } from "./stage.js";
+import { WIND, wind } from "./wind.js";
 
 export const BONE_COUNT = 19;
 export const MOST_BODIES = 430;
@@ -49,9 +50,20 @@ const shared = {
   peopleSkin: { value: plain(204, 204, 204) },
   peopleMarks: { value: plain(0, 0, 0) },
   linen: { value: new Color(LINEN) },
+  ...wind,
 };
 
+// Waves that run through cloth and hair towards the loose end, from -1 to 1. `at` is a place on somebody who stands still.
+const WAVES = `
+  float wavesAt(vec3 at, float who) {
+    float round_ = at.x * 13.0 + at.z * 9.0 + who * 40.0;
+    float down = at.y * 15.0 + windTime * 8.5;
+    return 0.62 * sin(down + round_) + 0.38 * sin(down * 1.7 - round_ * 1.9 + 2.0 * sin(windTime * 1.3 + who * 9.0));
+  }`;
+
 const BEND = `
+  ${WIND}
+  ${WAVES}
   attribute vec4 bones, holds, paint, person, tone, looks, opened;
   uniform highp sampler2D peopleRows;
   varying vec4 vPaint;
@@ -61,10 +73,32 @@ const BEND = `
   varying float vStyle;
   varying vec3 vStands;
   varying vec3 vCovered;
+  varying float vBlown;
+  // How straight up a bone stands, from 1 to -1. The thighs are 13 and 16.
+  float uprightness(int bone) {
+    vec4 turn = texelFetch(peopleRows, ivec2(bone * 2, int(person.x + 0.5)), 0);
+    return 1.0 - 2.0 * (turn.x * turn.x + turn.z * turn.z);
+  }
+  // How far a gust carries this point, in metres: nothing at a belt or on the head, the most at a hem or the end of a braid.
+  float looseness(vec3 at) {
+    int is = int(paint.w * 255.0 / 40.0 + 0.5);
+    if (is != 1 && is != 3) return 0.0;
+    float onHead = 0.0;
+    for (int i = 0; i < 4; i++) onHead += int(bones[i] + 0.5) == 4 ? holds[i] : 0.0;
+    if (is == 3 || onHead > 0.15) {
+      float feather = is == 1 ? smoothstep(1.84, 2.0, at.y) * 0.07 : 0.0;
+      return max(feather, 0.25 * pow(clamp((1.68 - at.y) / 0.3, 0.0, 1.0), 1.25));
+    }
+    // Cloth on the lap of somebody who sits stays there.
+    float stood = smoothstep(0.1, 0.8, min(uprightness(13), uprightness(16)));
+    float sleeve = 0.03 * smoothstep(0.2, 0.42, abs(at.x)) * step(1.0, at.y);
+    return max(sleeve, (0.04 + 0.42 * stood) * pow(clamp((1.0 - at.y) / 0.85, 0.0, 1.0), 1.15));
+  }
   vec3 turned(vec4 turn, vec3 at) {
     return at + 2.0 * cross(turn.xyz, cross(turn.xyz, at) + turn.w * at);
   }
   void bendBody(inout vec3 place, inout vec3 facing) {
+    vec3 stands = place;
     place += opened.xyz * OPEN_REACH * (place.x > 0.0 ? person.y : person.z);
     // Stout people reach further out everywhere, their clothes too, and thin people less far.
     place += facing * abs(opened.w) * looks.x * 0.075;
@@ -88,6 +122,24 @@ const BEND = `
     }
     place = newPlace / all;
     facing = normalize(newFacing);
+    vBlown = 0.0;
+    #ifdef USE_INSTANCING
+      float loose = windShows > 0.0 ? looseness(stands) : 0.0;
+      if (loose > 0.0) {
+        // The wind as this person feels it, whichever way they are turned.
+        vec3 blows = normalize(downwind * mat3(instanceMatrix));
+        float gust = 0.22 + 0.78 * gustAt(instanceMatrix[3].xz);
+        // It fills the side that is turned away from it, and presses the other side against the body.
+        float lee = mix(0.08, 1.0, smoothstep(-0.55, 0.85, dot(facing, blows)));
+        vBlown = min(1.0, loose * 7.0) * gust * windShows;
+        float swings = 0.8 + 0.3 * sin(windTime * 3.7 + tone.w * 30.0 - stands.y * 3.0);
+        place += blows * loose * lee * gust * swings * windShows;
+        // The loose end flaps, and rises a little as it fills.
+        float flaps = (0.016 + 0.14 * loose) * (0.3 + 0.7 * lee) * vBlown;
+        place += facing * flaps * wavesAt(stands, tone.w);
+        place.y += 0.22 * loose * lee * lee * gust * windShows;
+      }
+    #endif
   }`;
 
 // What each part is made of, as the shapes give it: 0 skin, 1 linen, 2 a painted belt, 3 hair, 4 eyes, 5 leather, 6 a collar
@@ -210,6 +262,9 @@ const COLOUR = `
       peopleHigh = 0.006 * bead;
       peopleRoughness = 0.35;
     }
+    #ifdef CLOSE
+      peopleHigh += 0.012 * wavesAt(vStands, vTone.w) * vBlown;
+    #endif
     diffuseColor.rgb = colour;
   }`;
 
@@ -297,7 +352,9 @@ function bodyLook(reach, close) {
         "#include <common>",
         `#include <common>
         varying vec4 vPaint; varying vec4 vTone; varying vec2 vPicture; varying float vLinen;
-        varying float vStyle; varying vec3 vStands; varying vec3 vCovered;
+        varying float vStyle; varying vec3 vStands; varying vec3 vCovered; varying float vBlown;
+        uniform float windTime;
+        ${WAVES}
         const float eyeHeight = ${bodies.man.eye[1].toFixed(4)};
         const float METRE = ${METRE.toFixed(4)};
         ${HELPERS}`,

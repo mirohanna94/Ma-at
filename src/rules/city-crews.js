@@ -9,14 +9,18 @@ import { state } from "./state.js";
 import { stranger } from "../matters/tools.js";
 import { forgetALittle, hasPractised, isShop, practise, shopSkill, skillDies } from "./workshops.js";
 import {
+  boatmenInTheWoods,
   grownIn,
   growsBackTo,
   guildOf,
+  guildsAreOld,
   guildsAreOpen,
   guildSkill,
   learningNow,
   setUpGuilds,
 } from "../guilds/guilds.js";
+import { isGuildTask } from "../guilds/guild-tasks.js";
+import { workFrom } from "../guilds/city-walls.js";
 import { MINERS_WORTH, TRADES } from "../guilds/trades.js";
 import { GUILD_PEOPLE } from "../guilds/people-text.js";
 import { CITIES } from "../text/cities.js";
@@ -98,6 +102,8 @@ export function cityCrews() {
   }
   if (!guildsAreOpen()) {
     setUpGuilds();
+  } else if (guildsAreOld()) {
+    boatmenInTheWoods();
   }
   return state.cityCrews;
 }
@@ -145,10 +151,12 @@ export const hasCrews = () => !!state.cityCrews;
 export const crewById = (id) => all().find((crew) => crew.id === id);
 export const crewsOf = (place) => all().filter((crew) => crew.place === place);
 export const crewsAt = (place) => crewsOf(place).length;
+// A guild's own work goes on until it's done, and a workshop for as long as the pharaoh likes.
+const staysThere = (place) => isShop(place) || isGuildTask(place);
 // Crews on an order. Specialists in their own city aren’t among them: nobody places those again each season.
 export const crewsWorking = () =>
-  all().filter((crew) => crew.place && crew.place !== MARCHING && !isShop(crew.place));
-export const crewsInShops = () => all().filter((crew) => isShop(crew.place));
+  all().filter((crew) => crew.place && crew.place !== MARCHING && !staysThere(crew.place));
+export const crewsInShops = () => all().filter((crew) => staysThere(crew.place));
 export const crewsAtHome = () => all().filter((crew) => !crew.place && standing(crew.city));
 
 export function skillAt(crew, place) {
@@ -235,6 +243,7 @@ export function crewWorth(crew, place = crew.place) {
   const fighting = quarrel && quarrel.place === place && [quarrel.one, quarrel.other].includes(crew.id);
   return (
     skillWorth(crew, place) *
+    workFrom(crew.city) *
     (0.85 + crew.love * 0.003) *
     (crew.men / FULL_CREW) *
     (crew.hungry === state.turn ? HUNGRY : 1) *

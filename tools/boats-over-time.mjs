@@ -11,6 +11,7 @@ const { mattersPassMonth } = await import("../src/matters/matters.js");
 const { cityCrews, crewsAtHome } = await import("../src/rules/city-crews.js");
 const { sendCrew } = await import("../src/rules/orders.js");
 const { copperFound, weapons } = await import("../src/rules/metals.js");
+const { guildOf, makeGuildOf } = await import("../src/guilds/guilds.js");
 const boats = await import("../src/rules/boats.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -48,23 +49,35 @@ function answerScenes() {
 const [MEMPHIS, SAIS, EDFU] = [1, 5, 7];
 const THEBES = 4;
 const ORDERS = { [MEMPHIS]: "mine", [SAIS]: "copper", [EDFU]: "smithy", [THEBES]: "refine" };
+// A guild that is looked after, at Bubastis.
+function boatmenAtHome() {
+  const crew = cityCrews().find(({ city }) => city === 0);
+  if (guildOf(crew)?.trade !== "boatmen") {
+    makeGuildOf(crew, "boatmen");
+  }
+}
 const WAYS = {
   "boats, never replaced": () => {},
-  "a new boat for each one lost": () => {
-    if (boats.fleet().boats.length < 2 && !boats.fleet().building) {
-      if (boats.canBuild()) {
-        boats.buildBoat();
-      } else if (!now().caravan && (now().cedar || 0) < boats.TO_BUILD.cedar && now().gold >= 3) {
-        now().gold -= 3;
-        now().caravan = { k: "cedar", n: 4, t: 2 };
-      } else if (!now().caravan && (now().linen || 0) < boats.TO_BUILD.linen && now().gold >= 3) {
-        now().gold -= 3;
-        now().caravan = { k: "linen", n: 3, t: 2 };
-      }
-    }
+  "a new boat for each one lost, no boatmen": () => replaceThem(),
+  "a new boat for each one lost, boatmen": () => {
+    boatmenAtHome();
+    replaceThem();
   },
   "donkeys only": () => (boats.fleet().boats = []),
 };
+function replaceThem() {
+  if (boats.fleet().boats.length < 2 && !boats.fleet().building && !boats.fleet().yard) {
+    if (boats.canBuild()) {
+      boats.buildBoat();
+    } else if (!now().caravan && (now().cedar || 0) < boats.boatTakes("cedar").cedar && now().gold >= 3) {
+      now().gold -= 3;
+      now().caravan = { k: "cedar", n: 4, t: 2 };
+    } else if (!now().caravan && (now().linen || 0) < boats.boatTakes("cedar").linen && now().gold >= 3) {
+      now().gold -= 3;
+      now().caravan = { k: "linen", n: 3, t: 2 };
+    }
+  }
+}
 
 const rows = {};
 for (const [name, way] of Object.entries(WAYS)) {
