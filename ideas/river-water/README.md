@@ -42,7 +42,7 @@ the middle, and how wide the flat shallows are. Water without it only gets rippl
 
 ## Telling the floods apart
 
-Built 2026-12-29 on a branch, waiting for a verdict. On film a fair, a good and a too-high flood looked almost the same, so
+In the game since 2026-12-30. On film a fair, a good and a too-high flood looked almost the same, so
 each now has its own look (`FLOOD_LOOKS` in `src/art/water.js`, `floodEdge` in `src/map/river-shape.js`):
 
 - Too low: pale water that stops short, with dry mud where the outer fields are.
@@ -55,8 +55,8 @@ It is only how the map looks. No number in the game changed.
 
 ## Wakes behind the boats
 
-Asked for 2026-12-30: "boats in nile should leave a wake as they pass through - bigger b oat bigger wake". Built on a branch,
-waiting for a verdict.
+Asked for 2026-12-30: "boats in nile should leave a wake as they pass through - bigger b oat bigger wake". In the game since
+that day.
 
 - Two white lines open out from the bow, short crests peel off them, and white water churns at the stern. It stays where it was
   made, spreads, and is gone some seconds after the boat has stopped.

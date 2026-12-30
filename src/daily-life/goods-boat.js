@@ -2,17 +2,20 @@
 // ashore and put it down, the farthest place first, while a scribe counts. Two porters take it from there to the market
 // (porters.js). Then the crew loads the boat with what the city sends away, and sits down to eat. What goes away is what the
 // city's own trades have made, packed as they packed it (src/movement/packing.js).
+import { cityCovers, STREET_LEVEL } from "../art/great-city.js";
 import { cityModels } from "../art/city-models.js";
-import { putThing } from "../art/river-life-models.js";
+import { putInPlace, putThing } from "../art/river-life-models.js";
+import { asHigh, COUNTRY, onTheLand, sceneSize } from "../art/small-scenes.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { copperMakes } from "../rules/copper-goods.js";
 import { manLook, workerLook } from "../movement/looks.js";
 import { turnBetween } from "../movement/noticing.js";
 import { workAt } from "../movement/river-clock.js";
+import { mooredAt } from "../movement/moorings.js";
+import { hullSize, passes } from "../movement/river-traffic.js";
 import { measured, onPath } from "../movement/caravans.js";
 import { PICKED_UP_AT, PUT_DOWN_AT } from "../movement/poses.js";
 import { drawAtWork, drawWalking, peopleShow, standingHeight, waterTop } from "../movement/river-people.js";
@@ -23,7 +26,7 @@ const BESIDE_THE_DOCK = 1.62;
 const COMES_FROM = 6;
 export const ARRIVES = 12; // seconds
 const ALONGSIDE = 0.3; // the share of that in which a boat only moves towards the bank, or away from it
-const SAILS_AT = 0.7; // from the middle of the river
+const SAILS_OUT = 2.4; // from the bank
 
 const MEN = 2;
 const PICKS = 1.5; // seconds for each part of the work
@@ -76,7 +79,13 @@ function sentFrom(index, month) {
   return all[(index + month) % all.length];
 }
 
-const inWater = (x, season) => (season === 0 ? fieldEdge(x) - 0.3 : riverHalfWidth(x) - 0.06);
+const FOOT = 0.24; // from the goods on the bank to the end of the plank
+const PLANKS = Array.from({ length: 22 }, (_, i) => 0.6 + i * 0.1); // how far the goods may lie from the boat
+const [LONG, WIDE] = hullSize("felucca", SIZE * COUNTRY);
+
+// How high somebody stands here on the map, on the bank or on the quay of a city, and the same for a place in the scene.
+const floorAt = (x, z) => (cityCovers(x, z) ? STREET_LEVEL : standingHeight(x, z));
+const bankAt = (x, z) => asHigh(x, z, floorAt(...onTheLand([x, z])));
 
 // Where the boat lies, and where its goods are put on the bank.
 export function quayOf(index) {
@@ -85,14 +94,15 @@ export function quayOf(index) {
   const { season } = workAt(x);
   const boatX = x + BESIDE_THE_DOCK;
   const pileX = x + 1.12;
-  const onLand = season === 0 ? fieldEdge(pileX) + 0.42 : riverHalfWidth(pileX) + 0.5;
-  return {
-    side,
-    season,
-    boat: { x: boatX, z: riverZ(boatX) + side * inWater(boatX, season) },
-    pile: { x: pileX, z: riverZ(pileX) + side * onLand },
-    dry: standingHeight(pileX, riverZ(pileX) + side * onLand) > waterTop() + 0.03,
+  const boat = { x: boatX, z: riverZ(boatX) + side * mooredAt(boatX, side, WIDE, season) };
+  // The scene is drawn smaller around the boat, so what lies on its bank has to be further away for that. Whoever comes off
+  // the plank steps onto dry land.
+  const isDry = (away) => {
+    const x = boatX + (pileX - boatX) * COUNTRY;
+    return floorAt(x, boat.z + side * (away - FOOT) * COUNTRY) > waterTop() + 0.06;
   };
+  const away = PLANKS.find(isDry);
+  return { side, season, boat, pile: { x: pileX, z: boat.z + side * (away ?? PLANKS[0]) }, dry: !!away };
 }
 
 // What has been moved, this many seconds after the month began. Loading follows in the same rhythm as unloading.
@@ -166,17 +176,21 @@ function waitingAshore({ stack }) {
     .reverse();
 }
 
+// How high something on board is on the map, this high above her keel in the scene.
+const onBoard = (bob, up) => waterTop() + bob + up * sceneSize();
+
 function drawBoat({ x, z, turn, bob, size: far = 1 }, pieces, { thing, size }) {
-  const y = waterTop() + bob;
-  putThing("goodsBoat", x, y, z, turn, SIZE * far);
+  putThing("goodsBoat", x, asHigh(x, z, onBoard(bob, 0)), z, turn, SIZE * far);
   const heading = turn + Math.PI / 2; // 0 when it lies along the bank
   const [cos, sin] = [Math.cos(heading) * far, Math.sin(heading) * far];
   for (const piece of pieces) {
+    const atX = x + piece.x * cos + piece.z * sin;
+    const atZ = z + piece.z * cos - piece.x * sin;
     putThing(
       thing,
-      x + piece.x * cos + piece.z * sin,
-      y + (DECK + piece.up) * far,
-      z + piece.z * cos - piece.x * sin,
+      atX,
+      asHigh(atX, atZ, onBoard(bob, (DECK + piece.up) * far)),
+      atZ,
       piece.turn + heading,
       size * 0.85 * far,
     );
@@ -189,7 +203,7 @@ function drawAshore(quay, pieces, { thing, size }, share = 1) {
   }
   for (const piece of pieces) {
     const [x, z] = [quay.pile.x + piece.x, quay.pile.z + quay.side * piece.z];
-    putThing(thing, x, standingHeight(x, z) - 0.02 + piece.up, z, piece.turn, size * share);
+    putThing(thing, x, bankAt(x, z) - 0.02 + piece.up, z, piece.turn, size * share);
   }
 }
 
@@ -201,8 +215,7 @@ function pathOf(index, quay, share, leaving) {
   const gone = clamp((part - ALONGSIDE * 0.7) / (1 - ALONGSIDE * 0.7), 0, 1);
   const eased = leaving ? gone * gone : smooth(gone);
   const x = quay.boat.x + eased * (leaving ? -COMES_FROM - 2 : COMES_FROM);
-  const lane = quay.season === 0 ? fieldEdge(x) - 1.7 : SAILS_AT;
-  const from = lerp(inWater(x, quay.season), lane, out);
+  const from = mooredAt(quay.boat.x, quay.side, WIDE, quay.season) - out * SAILS_OUT;
   const z = riverZ(x) + quay.side * from;
   const slope = riverZ(x + 0.1) - riverZ(x - 0.1);
   // It is far enough away to grow small.
@@ -251,7 +264,7 @@ function walks(quay, from, to, share, deckHigh) {
   const points = [[from.x, from.z]];
   const lane = plankOf(quay) + (to.onDeck ? LANE : -LANE);
   const deckEnd = [lane, quay.boat.z + quay.side * 0.06];
-  const foot = [lane, quay.pile.z - quay.side * 0.24];
+  const foot = [lane, quay.pile.z - quay.side * FOOT];
   const crosses = from.onDeck !== to.onDeck;
   if (crosses) {
     points.push(...(from.onDeck ? [deckEnd, foot] : [foot, deckEnd]));
@@ -261,15 +274,15 @@ function walks(quay, from, to, share, deckHigh) {
   const walked = way.length * share;
   const at = onPath(way, walked);
   const [ahead, behind] = [onPath(way, walked + 0.07), onPath(way, walked - 0.07)];
-  const ground = standingHeight(at.x, at.z);
+  const ground = bankAt(at.x, at.z);
   const ashore = clamp((at.z - deckEnd[1]) / (foot[1] - deckEnd[1]), 0, 1);
   const y = !crosses
     ? from.onDeck
-      ? deckHigh
+      ? asHigh(at.x, at.z, deckHigh)
       : ground
     : ashore === 1
       ? ground
-      : lerp(deckHigh, standingHeight(...foot), ashore);
+      : asHigh(at.x, at.z, lerp(deckHigh, floorAt(...onTheLand(foot)), ashore));
   return { x: at.x, z: at.z, y, walked, turn: Math.atan2(ahead.x - behind.x, ahead.z - behind.z) };
 }
 
@@ -331,32 +344,56 @@ function drawCrew(quay, number, now, kind, goesBack, deckHigh) {
     const facing = turnsSlowly(who, at.doing === "rest" ? at.to.turn : turn, now.time);
     if (at.doing === "rest") {
       const job = (Math.floor(now.time / 9) + man) % 3 ? "eat" : man ? "drink" : "laughSitting";
-      drawAtWork(at.to.x, at.to.z, facing, job, who, now.time * 3 + man * 5, { look, eases: true });
+      drawAtWork(at.to.x, at.to.z, facing, job, who, now.time * 3 + man * 5, {
+        look,
+        y: bankAt(at.to.x, at.to.z),
+        eases: true,
+      });
       continue;
     }
     const works = at.doing !== "wait";
     const job = works ? `${at.doing}:${load}:${up.toFixed(2)}` : "watch";
     drawAtWork(x, z, facing, job, who, works ? at.share : now.time * 3, {
       look,
-      y: onDeck ? deckHigh : undefined,
+      y: onDeck ? asHigh(x, z, deckHigh) : bankAt(x, z),
       still: true,
       eases: !works,
     });
   }
 }
 
+// Whoever else sails there keeps off.
+function makesWay(name, { x, z }) {
+  const [atX, atZ] = onTheLand([x, z]);
+  passes(name, atX, atZ - riverZ(atX), LONG, WIDE, 0);
+}
+
 // They steer the boat in, or away.
-function drawSailing(place, number, time, y) {
+function drawSailing(place, number, time, deckHigh) {
   const heading = place.turn + Math.PI / 2;
   for (let man = 0; man < MEN; man++) {
     const x = place.x + ABOARD[man] * Math.cos(heading) * place.size;
     const z = place.z - ABOARD[man] * Math.sin(heading) * place.size;
     drawAtWork(x, z, place.turn, man ? "watch" : "punt", number + man, time * 3 + man, {
       look: workerLook(number + man),
-      y: y + DECK,
+      y: asHigh(x, z, deckHigh),
       still: true,
     });
   }
+}
+
+// From the deck to the bank, however high that is above it.
+const PLANK_LONG = 0.72;
+function drawPlank(quay, deckHigh) {
+  const x = plankOf(quay);
+  const [atX, deckZ] = onTheLand([x, quay.boat.z + quay.side * 0.02]);
+  const [, footZ] = onTheLand([x, quay.pile.z - quay.side * (FOOT - 0.06)]);
+  const footHigh = floorAt(atX, footZ) - 0.02;
+  const rise = Math.atan2(footHigh - deckHigh, Math.abs(footZ - deckZ));
+  const long = Math.hypot(footHigh - deckHigh, footZ - deckZ) / PLANK_LONG;
+  const size = sceneSize();
+  const middle = (footHigh + deckHigh) / 2 - 0.03 * size;
+  putInPlace("gangplank", atX, middle, (deckZ + footZ) / 2, 0, [2.6 * size, size, long], -quay.side * rise);
 }
 
 // `porters` says how many pieces of this month have been taken to the market, and how many were left from the last one.
@@ -369,8 +406,11 @@ export function animateGoodsBoat(index, time, number, porters) {
   const bob = Math.sin(time * 1.3 + index) * 0.012;
   const arriving = clamp(age / ARRIVES, 0, 1);
   const place = { ...pathOf(index, quay, arriving, false), bob };
-  const y = waterTop() + bob;
+  const deckHigh = onBoard(bob, DECK);
   const brings = now.offTheBoat < BROUGHT;
+  if (arriving < 1) {
+    makesWay("goods boat " + index, place);
+  }
   drawBoat(
     place,
     brings ? CARGO_ABOARD.slice(now.offTheBoat) : loadedAboard(goesBack).slice(0, now.aboard),
@@ -379,6 +419,7 @@ export function animateGoodsBoat(index, time, number, porters) {
   if (arriving < 1) {
     const gone = pathOf(index, quay, arriving, true);
     const took = sentFrom(index, month - 1);
+    makesWay("last goods boat " + index, gone);
     drawBoat({ ...gone, bob }, loadedAboard(took), took);
   }
   if (!quay.dry) {
@@ -394,17 +435,15 @@ export function animateGoodsBoat(index, time, number, porters) {
   );
   drawAshore(quay, waitingAshore(goesBack).slice(now.offTheBank), goesBack, clamp(age / 4, 0, 1));
   if (arriving === 1) {
-    const edge = Math.abs(quay.pile.z - quay.boat.z);
-    const middle = quay.boat.z + quay.side * edge * 0.42;
-    putThing("gangplank", plankOf(quay), y + DECK - 0.03, middle, 0, [2.6, 1, 0.75], quay.side * 0.08);
+    drawPlank(quay, deckHigh);
   }
   if (!peopleShow(quay.boat.x, 3)) {
     return;
   }
   if (arriving < 1) {
-    drawSailing(place, number, time, y);
+    drawSailing(place, number, time, deckHigh);
   } else {
-    drawCrew(quay, number, now, kind, goesBack, y + DECK);
+    drawCrew(quay, number, now, kind, goesBack, deckHigh);
   }
   // He writes down every basket.
   const [scribeX, scribeZ] = [quay.pile.x + 0.52, quay.pile.z + quay.side * 0.52];
@@ -412,6 +451,7 @@ export function animateGoodsBoat(index, time, number, porters) {
   const job = now.done || arriving < 1 ? "foldedArms" : "count";
   drawAtWork(scribeX, scribeZ, looksAt, job, number + 4, time * 3 + unevenness(index, 4) * 9, {
     look: manLook(number + 4),
+    y: bankAt(scribeX, scribeZ),
     eases: true,
   });
 }
