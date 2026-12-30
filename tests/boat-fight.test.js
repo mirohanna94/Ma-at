@@ -2,14 +2,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { Vector3 } from "three";
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 
 const { bodies } = await import("../src/art/people-bodies.js");
 const { loadRecordings } = await import("../src/movement/recordings.js");
-const { BEATS, HIT, LASTS, PASSES, SWEEPS, WORK_LASTS, when } =
+const { BEATS, CLOTH_DROPPED, CLOTH_FOUND, HIT, LASTS, PASSES, SWEEPS, WORK_LASTS, when } =
   await import("../src/daily-life/boat-fight-script.js");
 const { DECK, makeScene, sceneAt } = await import("../src/daily-life/boat-fight-scene.js");
+const { clothOf } = await import("../src/daily-life/boat-fight-cloth.js");
 const { makeWater } = await import("../src/daily-life/boat-fight-water.js");
 
 const file = (name) => readFileSync(new URL(`../src/assets/people/${name}`, import.meta.url));
@@ -128,4 +130,38 @@ test("sailing boats wait for the fight, but one that is in front of it sails on"
   assert.ok(!nobodyInTheWay(-12));
   showIsOver("fight");
   assert.equal(mayGoOn(0, x, 1), 1);
+});
+
+test("the cloth goes round the one who dries himself, and lies in the boat before and after", () => {
+  const cloth = clothOf(scene);
+  const points = new Float32Array(23 * 12 * 3);
+  const place = new Vector3();
+  const nearest = (to) => {
+    let far = 9;
+    for (let i = 0; i < points.length; i += 3) {
+      far = Math.min(far, place.fromArray(points, i).distanceTo(to));
+    }
+    return far;
+  };
+  const seen = (second) => {
+    sceneAt(scene, second);
+    cloth.read(scene, second, points);
+    assert.ok(points.every(Number.isFinite), `nothing is lost at ${second}`);
+    const low = [0, 1, 2].map((way) => Math.min(...points.filter((_, i) => i % 3 === way)));
+    const high = [0, 1, 2].map((way) => Math.max(...points.filter((_, i) => i % 3 === way)));
+    return high.map((most, way) => most - low[way]);
+  };
+  for (let second = CLOTH_FOUND - 0.1; second < CLOTH_DROPPED + 1; second += 0.05) {
+    assert.ok(Math.max(...seen(second)) < 0.55, `it isn't stretched at ${second}`);
+  }
+  seen(when("dries", 1.2));
+  const crown = big.head.clone();
+  assert.ok(nearest(crown) < 0.09, "over his head");
+  for (const hand of big.hands) {
+    assert.ok(nearest(hand.clone().applyMatrix4(big.at)) < 0.03, "in his hands");
+  }
+  seen(when("dries", 2.2));
+  assert.ok(nearest(big.neck) < 0.12, "round his neck");
+  assert.ok(seen(CLOTH_FOUND - 0.1)[1] < 0.12, "it lies there before");
+  assert.ok(seen(CLOTH_DROPPED + 1)[1] < 0.12, "and after");
 });

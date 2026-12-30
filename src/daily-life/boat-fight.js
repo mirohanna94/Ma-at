@@ -22,10 +22,6 @@ import { state } from "../rules/state.js";
 import {
   BEATS,
   BOATS,
-  CLOTH_CAUGHT,
-  CLOTH_DROPPED,
-  CLOTH_FOUND,
-  CLOTH_THROWN,
   DROPS_POLE,
   LASTS,
   POLE_FOUND,
@@ -35,6 +31,7 @@ import {
   handOnTheRope,
 } from "./boat-fight-script.js";
 import { CANOE, deckAt, makeScene, sceneAt, smooth } from "./boat-fight-scene.js";
+import { drawCloth, clothOf } from "./boat-fight-cloth.js";
 import { drawWater, makeWater } from "./boat-fight-water.js";
 import { ARRIVES } from "./goods-boat.js";
 import { treesBefore, treesNear } from "./places.js";
@@ -96,7 +93,13 @@ function fightOf(index, place, time) {
   }
   if (fight.x !== place.x || fight.top !== waterTop()) {
     const scene = makeScene({ ...place, top: waterTop(), water: waterSurface() }, LOOKS);
-    Object.assign(fight, { x: place.x, top: waterTop(), scene, water: makeWater(scene) });
+    Object.assign(fight, {
+      x: place.x,
+      top: waterTop(),
+      scene,
+      water: makeWater(scene),
+      cloth: clothOf(scene),
+    });
   }
   const passed = clamp(time - fight.was, 0, 0.25);
   fight.was = time;
@@ -201,7 +204,9 @@ function drawLoosePoles(scene, second) {
         const mate = people.mateOfBig;
         fromHand.copy(mate.hands[0]).applyMatrix4(mate.at);
         end.set(0.12, 1, 0.05).normalize();
-        way.lerp(end, up).normalize();
+        way.lerp(end, up);
+        way.z += Math.sin(up * Math.PI) * 0.75; // round the front of the one who dries himself, not through him
+        way.normalize();
         middle.lerp(fromHand.addScaledVector(way, 0.08), Math.min(1, up * 3));
       } else if (since < 0.75) {
         // It slides out of his hands, falls over, jumps once, and lies still.
@@ -226,36 +231,6 @@ function drawLoosePoles(scene, second) {
 }
 const apartNow = {};
 const boatApart = (second) => BOATS.read(second, apartNow).apart;
-
-function drawCloth(scene, second) {
-  const { mateOfBig: mate, big } = scene.people;
-  const boat = scene.boats[1];
-  const lies = (out) => out.set(boat.x - 0.17, deckAt(boat, -0.17, 0.03) + 0.012, boat.z + 0.03);
-  let [turn, tilt] = [0.4, 0];
-  if (second < CLOTH_FOUND || second > CLOTH_DROPPED + 0.45) {
-    lies(middle);
-  } else if (second < CLOTH_THROWN) {
-    lies(middle).lerp(inHand(mate, 1, end), smooth((second - CLOTH_FOUND) / 0.15));
-    tilt = 1.1;
-  } else if (second < CLOTH_CAUGHT) {
-    const share = (second - CLOTH_THROWN) / (CLOTH_CAUGHT - CLOTH_THROWN);
-    inHand(mate, 1, middle).lerp(inHand(big, 0, end).lerp(inHand(big, 1, was), 0.5), share);
-    middle.y += Math.sin(share * Math.PI) * 0.13;
-    turn = share * 5;
-    tilt = 1.1 + share * 4;
-  } else if (second < CLOTH_DROPPED) {
-    inHand(big, 0, middle).lerp(inHand(big, 1, end), 0.5);
-    tilt = 1.1;
-  } else {
-    const share = (second - CLOTH_DROPPED) / 0.45;
-    inHand(big, 0, middle)
-      .lerp(inHand(big, 1, end), 0.5)
-      .lerp(lies(end), smooth(share));
-    middle.y += Math.sin(share * Math.PI) * 0.12;
-    tilt = 1.1 * (1 - share);
-  }
-  putThing("dryingCloth", middle.x, middle.y, middle.z, turn, 1, tilt);
-}
 
 const inHand = (person, which, out) => out.copy(person.hands[which]).applyMatrix4(person.at);
 
@@ -287,7 +262,7 @@ function drawRope(from, to) {
   putThing("thinRope", from.x, from.y, from.z, Math.atan2(-way.z, way.x), [long, 1, 1], 0, Math.asin(way.y));
 }
 
-function drawFight(scene, water, second) {
+function drawFight({ scene, water, cloth }, second) {
   for (const boat of scene.boats) {
     putThing("canoe", boat.x, boat.y, boat.z, Math.PI / 2, CANOE, -boat.mirror * boat.nose, boat.side);
   }
@@ -298,7 +273,7 @@ function drawFight(scene, water, second) {
     }
   }
   drawLoosePoles(scene, second);
-  drawCloth(scene, second);
+  drawCloth(cloth, scene, second);
   drawNets(scene, second);
   drawWater(water, second, scene);
 }
@@ -310,6 +285,7 @@ export function animateBoatFight(index, time) {
   }
   const fight = fightOf(index, place, time);
   const { seconds } = fight;
+  fight.cloth.getReady(1);
   sceneAt(fight.scene, seconds);
-  drawScene(place, () => drawFight(fight.scene, fight.water, seconds));
+  drawScene(place, () => drawFight(fight, seconds));
 }
