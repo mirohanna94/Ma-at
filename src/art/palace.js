@@ -2,7 +2,7 @@
 // (see court-wall.js). There are columns on the right, and the four stones for the season's work on the left. The camera flies in through the gate, so nothing may stand in the way.
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CEDAR, column, cornice, GOLD, mast, sloping } from "./city-parts.js";
-import { buildCourtStones } from "./court-stones.js";
+import { buildSideWall } from "./side-wall.js";
 import { buildCourtWall } from "./court-wall.js";
 import { buildPalaceRooms } from "./palace-rooms.js";
 import { BLUE, RED } from "./palette.js";
@@ -63,7 +63,7 @@ function court() {
     const inner = side * (open + 0.09);
     const over = side * (open + aisle / 2);
     parts.push(box(0.45, wallHeight * 0.98, 0.16, STONE, side * (halfWidth - 0.2), 0, front - 0.06));
-    // The left side is open to the sky, for the four stones (see court-stones.js). The world is mirrored, so it is on the right here.
+    // The left side is open to the sky, for the way to the scribe (see side-wall.js). The world is mirrored, so it is on the right here.
     if (side > 0) {
       parts.push(
         box(0.16, wallHeight, deep, STONE, side * halfWidth, 0, middle),
@@ -111,7 +111,7 @@ export function buildPalace() {
   // Built dead straight, because crooked pieces leave cracks that show from close by.
   addMesh(aged(mergeGeometries([...gate(), ...court()]), { much: 0 }), builtMaterial, x, FLOOR, z);
   buildCourtWall();
-  buildCourtStones();
+  buildSideWall();
   buildPalaceRooms();
 }
 

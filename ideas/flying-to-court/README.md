@@ -1,5 +1,7 @@
 # Flying to the court
 
+Since 2026-12-30 the camera turns to the scribe (`src/ui/scribe-visit.js`) where the four stones stood.
+
 **Asked for:** the court should be a tangible place in the world, and not a menu that opens. Going to court, the camera flies
 past the Nile from wherever it is, without a cut, to the building that stands for the court. It ends facing a wall that has
 everybody on it, just as in the court menu. Backing out goes back to the view of the Nile.
