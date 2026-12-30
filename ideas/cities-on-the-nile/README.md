@@ -144,3 +144,12 @@ In the game since 2026-12-29.
   `src/movement/torch-bearers.js` draws it. The first torch of a raid lands at `FIRE` in `src/movement/raid-clock.js`, so the
   words on the map and the fall of Osiris fit it. The scene lasts 25 seconds.
 - Not done: raiders who are beaten off never get as far as this, and nobody fights them in the streets yet.
+
+## Walking into the other eight cities
+
+Asked for on 2026-12-30: "Each one should be enterable like Thebes. With quarters and stuff". Not started.
+
+Today all nine can be sailed to and have a stay, but only Thebes brings the camera down into the streets and puts signs on its
+places. The other eight are a list of places in a window over the map (`src/events/city-stay.js`, where `visitThebes` is the only
+city with `drawn`). `src/ui/city-view.js` is written for Thebes alone: its places, `GREAT_CITY`, and its flights. All nine already
+grow on the map, so each can be entered where it stands.
