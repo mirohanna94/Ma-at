@@ -78,6 +78,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Orders on papyrus](orders-on-papyrus/) | Five papyrus scrolls round a scribe on an alabaster floor: the cities and their grain beside the orders you’re working on. The vizier writes the plan | Yes (2026-12-30). In the game: `src/scribe/`, in place of the four order stones |
 | [City land](city-land/) | Some cities have green land and some have dry, different in every game, so it matters whose people you take from the fields | Yes, with the scrolls (2026-12-30). In the game: `src/rules/city-land.js` |
 | [Mines that run dry](mines/) | Mines turn up around the desert and run out, and their roads are carried on or torn up | In the game: `src/mines/` |
+| [Oaths from who you are](oaths/) | What you do changes your pharaoh's sliders, and later those decide what they swear | The sliders are built and waiting for a yes: `src/rules/nature.js`. The oaths are being talked through |
 | [Who sees the pharaoh](who-sees-pharaoh/) | People wait at the door as faces in stone instead of popping up, and you see them or leave them to the vizier or the queen | Approved (2026-12-30). In the game: `src/audience/` |
 
 ## Decided for the whole game

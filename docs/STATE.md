@@ -319,7 +319,8 @@ heard, `dreams` she has told, `suspect` whom she warns about, `refused` how ofte
 | `left`, `ill`, `oath`, `met`     | King only: seasons to live, illness, the oath, and whether it was kept                                                                        |
 | `wentHungry`                     | King only: 1 once the palace gave some of its own grain in a hungry year. Missing in older saves                                              |
 | `knows`                          | Cities they went to as a child: 1 if they loved it, -1 if they hated it (`src/events/city-stay.js`)                                           |
-| `lean`                           | King only: how far what he has done pulls each of his five traits. At 2 the trait moves a step (`src/rules/nature.js`)                        |
+| `lean`                           | King only: how far what he has done pulls each of his five traits. At 2 the trait moves a step, and a tenth fades each season (`src/rules/nature.js`) |
+| `became`, `talkedUntil`          | King only: the last trait that he turned to the other side of: `trait`, `end` (0 or 1), `heard` once people have talked about it, `told` once his wife has. No more talk before the turn `talkedUntil` (`src/rules/noticed.js`) |
 
 ## Cities
 
