@@ -5,6 +5,7 @@ import { groundHeight } from "./ground.js";
 import { roadRise } from "./road-tops.js";
 import { boatHeight } from "./water.js";
 import { riverZ } from "../map/geography.js";
+import { roundRubble } from "../map/rubble.js";
 
 export const COUNTRY = 0.42; // as big as people outside the cities are now, next to what they were
 let frame = null;
@@ -29,6 +30,15 @@ function shrink(spot) {
   spot.y = land(spot.x, spot.z) + (spot.y - land(x, z)) * frame.size;
   spot.size *= frame.size;
 }
+/** Moves a place on the land to one side, if somebody who looks this way would walk into a heap there. */
+export function goRoundRubble(spot, turn) {
+  const [x, z] = roundRubble(spot.x, spot.z, turn);
+  if (x !== spot.x || z !== spot.z) {
+    spot.y += groundHeight(x, z) - groundHeight(spot.x, spot.z);
+    Object.assign(spot, { x, z });
+  }
+}
+
 /** From a place in the scene that is being drawn to the place on the land, and back, and how big things are drawn now. */
 export const onTheLand = ([x, z]) =>
   frame && frame.x !== undefined

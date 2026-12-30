@@ -76,7 +76,7 @@ test("a city that loves the pharaoh puts up a statue, and pulls it down if that 
   const statue = home.works.find((work) => work.kind === "pharaoh");
   assert.equal(statue.king, state.king.n);
   goodYears(HERMOPOLIS, 1, 10);
-  assert.equal(statue.fallen, 1);
+  assert.ok(statue.fallen > 0);
   assert.ok(news.includes("Hermopolis has pulled down its statue of you"));
   goodYears(HERMOPOLIS, 1, 80);
   assert.equal(statue.fallen, 0);

@@ -12,6 +12,8 @@ import {
   riverZ,
   workSpot,
 } from "../map/geography.js";
+import { siteSpot } from "../map/site-spots.js";
+import { SITES } from "../map/sites.js";
 import { roadMayPass } from "../map/road-lines.js";
 
 import { lotsOf, sizeNear } from "../map/growing-cities.js";
@@ -50,6 +52,14 @@ const hidesAStatue = (x, z) =>
 const hidesPrayers = (x, z) => CITY_SPOTS.some((city, index) => hidesPeoplePraying(x, z, index));
 const hidesOsiris = (x, z) =>
   Math.abs(x - OSIRIS_SPOT.x) < 1.1 && z - OSIRIS_SPOT.z > -0.9 && z - OSIRIS_SPOT.z < 2.6;
+
+// Room for a temple to be built, the greater one too, and for those who come to pray before it.
+const TEMPLE_SITES = SITES.filter(({ k }) => k.includes("temple")).map(({ id }) => id);
+const hidesATemple = (x, z) =>
+  TEMPLE_SITES.some((id) => {
+    const [siteX, siteZ] = siteSpot(id);
+    return Math.abs(x - siteX) < 2.4 && z - siteZ > -2.8 && z - siteZ < 3.6;
+  });
 
 const inTheWay = (x, z, size) =>
   YARDS.some(
@@ -91,6 +101,7 @@ export function plantPalmsAndReeds() {
             !hidesAStatue(x, z) &&
             !hidesAnAttack(x, Math.sign(z - riverZ(x))) &&
             !hidesOsiris(x, z) &&
+            !hidesATemple(x, z) &&
             !hidesPrayers(x, z) &&
             // Room for the way down to each city's dock.
             !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),

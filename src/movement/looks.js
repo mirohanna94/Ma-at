@@ -517,4 +517,16 @@ export const LOOKS = {
     build: 0.35,
     wears: [["loincloth", "#ffffff"]],
   }),
+  // An enemy who has taken a city, with a feather and a red band across his chest.
+  raider: makeLook({
+    body: "man",
+    skin: "#a8623a",
+    style: STUBBLE,
+    build: 0.3,
+    wears: [
+      ["kilt", "#b5442e", STRIPES],
+      ["sash", "#7a4a2a"],
+      ["feather", "#ffffff"],
+    ],
+  }),
 };

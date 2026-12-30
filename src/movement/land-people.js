@@ -20,7 +20,7 @@ import { reachOfView, view } from "./camera.js";
 import { townLook, workerLook } from "./looks.js";
 import { PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
-import { runsFromRaid } from "./raid-clock.js";
+import { isSeenAsHeld } from "./raid-clock.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
 import { isHere, stepsAside } from "./step-aside.js";
 import { drawStroke } from "./strokes.js";
@@ -94,7 +94,7 @@ const TOGETHER = [
 
 export function animateFarmers(seconds, time) {
   farmsLived.forEach((farm, index) => {
-    if (!roomForMore() || !inView(farm.x) || runsFromRaid(farm.x)) {
+    if (!roomForMore() || !inView(farm.x)) {
       return;
     }
     const { x, z, side, row } = farm;
@@ -155,7 +155,7 @@ export function animateTownsfolk(time) {
     // The people of a city that hates the pharaoh are drawn by angry-city.js.
     if (
       city.dead ||
-      city.held ||
+      isSeenAsHeld(city) ||
       city.stage === 2 ||
       hatesKing(city) ||
       isCircled(index) ||

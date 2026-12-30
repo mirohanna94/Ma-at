@@ -40,6 +40,19 @@ None of it changes the numbers of the game, and nothing new is saved.
 A shape of water gets foam when it has the attribute `shore`: how far a corner is from the middle, how far the shore is from
 the middle, and how wide the flat shallows are. Water without it only gets ripples.
 
+## Telling the floods apart
+
+Built 2026-12-29 on a branch, waiting for a verdict. On film a fair, a good and a too-high flood looked almost the same, so
+each now has its own look (`FLOOD_LOOKS` in `src/art/water.js`, `floodEdge` in `src/map/river-shape.js`):
+
+- Too low: pale water that stops short, with dry mud where the outer fields are.
+- Fair: clear and shallow, to the end of the fields.
+- Good: dark green with the black mud that feeds the fields.
+- Too high: thick and brown, up to the walls of the cities and over their docks, with roofs, planks, sheaves and jars
+  drifting north (`src/movement/flood-wreckage.js`). Nobody washes or draws water at the bank.
+
+It is only how the map looks. No number in the game changed.
+
 ## What it was made after
 
 Looked at for the idea only. Nothing was copied: Wind Waker HD (broken foam at a beach, with a second line further out),

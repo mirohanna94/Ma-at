@@ -140,6 +140,18 @@ export const sound = {
     if (hidden === "heavy") {
       drum(at, 0.7, 44);
     }
+    if (hidden === "clash") {
+      clap(at, 0.16);
+      drum(at, 0.12, 260 + Math.random() * 380);
+    }
+    if (hidden === "arrows") {
+      for (let i = 0; i < 4; i++) {
+        clap(at + i * 0.045, 0.05);
+      }
+    }
+    if (hidden === "horn") {
+      horn(warNoteHz("G", -1, 0), at, 1.5, 0.14);
+    }
     if (hidden === "gong") {
       drum(at, 0.8, 55);
       [1, 2.4, 3.9].forEach((item, index) => {
