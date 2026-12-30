@@ -264,7 +264,7 @@ export function animateWorship(time) {
     const [x, z] = siteSpot(building.at);
     prayersAt(
       "temple" + i,
-      { x, z: z + 1.55, turn: Math.PI, altar: true },
+      { x, z: z + (building.great ? 2.75 : 1.55), turn: Math.PI, altar: true },
       4,
       NUMBERS + 400 + i * 40,
       time + 17,

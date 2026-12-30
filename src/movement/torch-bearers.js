@@ -12,7 +12,7 @@ import { placeOnWay } from "../map/city-ways.js";
 import { unevenness } from "../map/land-spots.js";
 import { DRAWS_BACK, FLIES, RUN } from "../map/torch-ways.js";
 import { view } from "./camera.js";
-import { COSTUMES } from "./enemy-clothes.js";
+import { costumeOf } from "./enemy-clothes.js";
 import { townLook } from "./looks.js";
 import { jobPose, walkPose } from "./poses.js";
 import { dressedAs, drawTownsperson } from "./skeleton.js";
@@ -258,7 +258,7 @@ export function animateTorchBearers(time) {
         const isRaid = !!city.harm.raid?.night;
         const all = () => night.trips.forEach((trip) => goes(city, trip, night.age, time, isRaid));
         if (isRaid) {
-          dressedAs(COSTUMES[{ [-1]: "coast", 1: "kush", 0: "libya" }[city.harm.raid.side ?? 0]], all);
+          dressedAs(costumeOf(city.harm.raid.side), all);
         } else {
           all();
         }

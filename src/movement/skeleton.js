@@ -82,9 +82,12 @@ let shade = USUAL;
 let clothes = null;
 export function dressedAs(costume, draw) {
   clothes = costume;
-  shade = costume.skin;
-  draw();
+  withSkin(costume.skin, draw);
   clothes = null;
+}
+export function withSkin(colour, draw) {
+  shade = colour;
+  draw();
   shade = USUAL;
 }
 
@@ -168,9 +171,10 @@ function detailFor(person) {
   return level < 0 ? DOTS_FOR_DETAIL.length : level;
 }
 
-// While a city is being taken, nobody goes on calmly with their work beside it. `isEmpty` says where nobody is drawn.
-let isEmpty = null;
-export const emptyTheLand = (check) => (isEmpty = check);
+// While a city is being taken, `whereTo` sends everybody away from it: it gives where somebody is and how they move, or
+// null for somebody who stays as they are, or false for somebody who is far away by now. See runaways.js.
+let whereTo = null;
+export const sendAway = (find) => (whereTo = find);
 
 // What an enemy wears goes over the body: [what, the bone it hangs from, how far above that].
 const CHEST_DOWN = -0.05;
@@ -191,10 +195,11 @@ function wear(person, name, bone, up) {
 
 // `look` is one from src/movement/looks.js, or nothing for a plain worker.
 export function drawPerson(person, pose, look, headSize) {
-  if (isEmpty?.(person.elements[12], person.elements[14])) {
-    return;
+  const sent = whereTo?.(person);
+  if (sent) {
+    ({ person, pose } = sent);
   }
-  const there = fitted(person);
+  const there = sent !== false && fitted(person);
   if (there) {
     drawTownsperson(there, pose, look, headSize);
   }

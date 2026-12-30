@@ -107,7 +107,66 @@ function memorial(rows, wide) {
   }
   return parts;
 }
+
+// For a temple that was destroyed. Its front is cut into the stone, with one tower whole and the other broken off, over three
+// lines of writing.
+function stoneForATemple() {
+  const [wide, high, front] = [0.5, 0.5, 0.058];
+  const line = "#b08d58";
+  // The two towers get narrower towards the top, so each is cut in rows. The right one stops halfway, with a ragged edge.
+  const towers = [-1, 1].flatMap((side) =>
+    Array.from({ length: side < 0 ? 7 : 4 }, (_, i) => {
+      const broken = side > 0 && i === 3;
+      const across = (0.135 - i * 0.006) * (broken ? 0.5 : 1);
+      return box(
+        across,
+        0.03,
+        0.012,
+        side < 0 ? "#c4764a" : "#b98a63",
+        side * 0.115 + (broken ? 0.03 : 0),
+        0.33 + i * 0.03,
+        front,
+      );
+    }),
+  );
+  return [
+    box(wide + 0.2, 0.06, 0.32, "#cbb48a", 0, 0, 0.03),
+    box(wide, high, 0.12, PALE, 0, 0.06, 0),
+    placeShape(
+      cylinder(wide / 2, wide / 2, 0.12, PALE, 0, -0.06, 0, 22),
+      0,
+      0.06 + high,
+      0,
+      Math.PI / 2,
+      0,
+      0,
+    ),
+    ball(0.034, GOLD, 0, high + 0.17, front, 1, 1, 0.3),
+    ...[-1, 1].map((side) => box(0.11, 0.02, 0.01, BLUE, side * 0.095, high + 0.165, front)),
+    ...towers,
+    box(0.17, 0.02, 0.014, "#c4764a", -0.115, 0.54, front),
+    box(0.1, 0.1, 0.012, "#6b3f26", 0, 0.33, front),
+    box(wide - 0.06, 0.012, 0.012, line, 0, 0.312, front),
+    // Two blocks that have fallen in front of the broken one.
+    box(0.035, 0.022, 0.014, "#b98a63", 0.205, 0.326, front),
+    ...[0, 1, 2].flatMap((row) => [
+      box(wide - 0.06, 0.005, 0.006, line, 0, 0.106 + row * 0.064, front),
+      ...Array.from({ length: 9 }, (_, i) =>
+        box(
+          0.016 + ((i * 5 + row * 3) % 4) * 0.005,
+          0.016 + ((i * 7 + row) % 3) * 0.01,
+          0.007,
+          CUT,
+          (i - 4) * 0.046,
+          0.118 + row * 0.064,
+          front,
+        ),
+      ),
+    ]),
+  ];
+}
 export const MEMORIAL_BUILDERS = {
+  lossStone: stoneForATemple,
   memorialStone: () => memorial(3, 0.46),
   memorialStoneTall: () => memorial(5, 0.62),
 };

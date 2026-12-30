@@ -1,5 +1,5 @@
 // Choosing what and where to build, and pulling things down.
-import { buildingCost, MONUMENTS, SITE_BY_ID } from "../map/sites.js";
+import { buildingCost, costOf, MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { freeSites } from "./river.js";
 import { state } from "./state.js";
@@ -88,7 +88,7 @@ export function goldFrom(building) {
 }
 
 export function stoneFrom(building) {
-  return Math.round(buildingCost(building.type, SITE_BY_ID[building.at]) * 0.45);
+  return Math.round(costOf(building) * 0.45);
 }
 
 export function pullDown(index) {

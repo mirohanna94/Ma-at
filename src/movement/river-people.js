@@ -1,11 +1,11 @@
 // Draws the people who live along the river. They stop and look when the royal barge goes by.
 import { dockHeight } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
-import { fearAt } from "../art/fear.js";
 import { stepSize } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
 import { boatHeight } from "../art/water.js";
 import { unevenness } from "../map/land-spots.js";
+import { roundRubble } from "../map/rubble.js";
 import { facingBarge, watchAmount, watchingPose } from "./barge-watchers.js";
 import { landShows, peopleShow } from "./camera.js";
 import { turnBetween } from "./noticing.js";
@@ -35,6 +35,13 @@ export function standingHeight(x, z) {
 
 // The top of the water, on the river and over the flooded fields.
 export const waterTop = boatHeight;
+
+function clearOfRubble(x, y, z, turn) {
+  const [newX, newZ] = roundRubble(x, z, turn);
+  return newX === x && newZ === z
+    ? [x, y, z]
+    : [newX, y + groundHeight(newX, newZ) - groundHeight(x, z), newZ];
+}
 
 function draw(x, y, z, turn, pose, number, child, look) {
   stamp.position.set(x, y, z);
@@ -88,11 +95,11 @@ export function drawAtWork(
   if (!roomForMore()) {
     return;
   }
+  [x, y, z] = clearOfRubble(x, y, z, turn);
   const watcher = (watchers[number] ??= { x, z });
   watcher.x = x;
   watcher.z = z;
-  const afraid = fearAt(x, z);
-  const watching = afraid || (still ? 0 : watchAmount(watcher, secondsNow, number));
+  const watching = still ? 0 : watchAmount(watcher, secondsNow, number);
   let pose = jobPose(job, beat);
   let facing = turn;
   if (watching) {
@@ -104,13 +111,8 @@ export function drawAtWork(
       stamp.updateMatrix();
       drawThing(stamp.matrix, left);
     }
-    if (afraid) {
-      // Raiders! They throw themselves on the ground.
-      pose = watchPose(pose, "bowedDown", beat, afraid);
-    } else {
-      pose = watchPose(pose, child ? "waveBoth" : watchingPose(number), beat, watching);
-      facing = turnBetween(turn, facingBarge(x, z), watching);
-    }
+    pose = watchPose(pose, child ? "waveBoth" : watchingPose(number), beat, watching);
+    facing = turnBetween(turn, facingBarge(x, z), watching);
   } else {
     drawStroke(job, beat, x, y, z, turn, SIZE, of);
   }
@@ -135,6 +137,7 @@ export function drawWalking(
 ) {
   if (roomForMore()) {
     const size = child ? CHILD_SIZE : SIZE * look.size;
+    [x, y, z] = clearOfRubble(x, y, z, turn);
     draw(
       x,
       y,

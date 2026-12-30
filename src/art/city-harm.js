@@ -4,11 +4,11 @@ import { drawFire, drawSmoke, finishFires, startFires } from "./city-ruins.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { burnOn, firesIn, gateOf, healingOrder, raidOrder, revoltOrder } from "../map/city-harm.js";
 import { burnedBy, BURNS, planTorches } from "../map/torch-ways.js";
-import { beAfraid } from "./fear.js";
 import { groundHeight } from "./ground.js";
 import { cityHarm } from "../rules/city-harm.js";
 import { livedCitySize } from "../rules/great-cities.js";
 import { state } from "../rules/state.js";
+import { beforeRaid } from "../movement/raid-clock.js";
 import { view } from "../movement/camera.js";
 
 const KINDS = ["raid", "revolt"];
@@ -94,10 +94,16 @@ export const nightOf = (city) => {
   return night && night.age < lastsUntil(night) ? night : null;
 };
 
+// Nobody sees anything of a raid before somebody has come to tell the pharaoh about it.
+function harmSeen(index) {
+  const { raid, ...others } = cityHarm(index);
+  return raid && raid.turn === state.turn && beforeRaid(index) ? others : cityHarm(index);
+}
+
 // Moves what is shown on towards what has happened. Says whether any house has changed.
 export function followHarm(city, seconds, atOnce) {
   const { plan } = city;
-  const harm = state.cities[plan.index].at ? {} : cityHarm(plan.index);
+  const harm = state.cities[plan.index].at ? {} : harmSeen(plan.index);
   city.harm ??= {};
   // How much of it has been left. A city that grows is lived in up to its edge.
   const left = Math.max(0, city.goal - livedCitySize(plan.index));
@@ -142,9 +148,6 @@ export function followHarm(city, seconds, atOnce) {
       changed = true;
     }
   }
-  const raiders = nightOf(city) === city.harm.raid?.night && nightOf(city);
-  const calm = raiders && lastsUntil(raiders) - raiders.age;
-  beAfraid(plan.index, plan.middle, raiders ? clamp(Math.min(raiders.age / 2 - 1, calm / 2), 0, 1) : 0);
   if (city.dying) {
     burnOn(city.dying, { most: 0, fire: 0, smoke: 0, healed: 1 }, 0, seconds);
     city.dying = city.dying.filter(({ fire, smoke }) => fire > 0 || smoke > 0);

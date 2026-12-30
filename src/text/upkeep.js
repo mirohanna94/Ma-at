@@ -9,13 +9,16 @@ const KIND = {
   quay: "the quay",
 };
 
+// "the mouth of the western road"
+export const placeOf = ({ at }) =>
+  SITE_BY_ID[at].n.replace("The landing at ", "").replace("The landing in ", "").replace(/^The /, "the ");
+
 // "the temple at the mouth of the western road"
 export function nameOfMonument(thing) {
   if (!thing.type) {
     return "the great Osiris at Abydos";
   }
-  const place = SITE_BY_ID[thing.at].n.replace("The landing at ", "").replace("The landing in ", "");
-  return KIND[thing.type] + " at " + place.replace(/^The /, "the ");
+  return (thing.great ? "the greater temple" : KIND[thing.type]) + " at " + placeOf(thing);
 }
 
 export const CARE = {
@@ -78,11 +81,10 @@ const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 // Said over the map while a city is being taken.
 export const RAID = {
-  coming: "{foe} are coming!",
-  guard: "The guard of {city} tries to hold them",
-  flee: "The people of {city} run for their lives",
-  breaking: "{foe} are tearing the city down",
+  coming: "{foe} are at {city}",
+  breaking: "{foe} are burning the city",
   osiris: "{foe} have ropes round the great Osiris",
+  after: "{city} is lost",
 };
 
 export const UPKEEP_NOTES = {

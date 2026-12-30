@@ -29,6 +29,7 @@ const SIZES = {
   acacia: [0.08, 0.08],
   stump: [0.08, 0.08],
   memorialStone: [0.42, 0.2],
+  lossStone: [0.36, 0.2],
 };
 const A_HOUSE = [0.34, 0.32];
 const LIES_FLAT = [

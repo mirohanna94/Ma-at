@@ -12,6 +12,7 @@ export const FLIES = 0.75;
 /** Seconds that a house burns before it falls in. */
 export const BURNS = 5;
 const STAYS = 1.6; // after the throw
+const NEAREST = 1.6;
 const OUTSIDE = 5; // how far from the edge of the city the raiders are first seen
 const WIDE = 2.4; // the band, when it sets out
 const FASTEST = 1.35;
@@ -19,7 +20,7 @@ const SLOWEST = 0.8; // of their speed
 const MOST = 60;
 const LEAST = 24; // torches
 const QUICKEST = 9; // seconds from the first torch to the last, and more in a big city
-const LEADS = { raid: 8, revolt: 11 }; // seconds until the first torch lands
+const LEADS = { raid: 8.6, revolt: 11 }; // seconds until the first torch lands
 const FURTHEST = 30;
 const MOST_WAYS_IN = 60; // it takes long to look whether each of them is open
 const FARTHEST_THROW = 1.1;
@@ -160,8 +161,17 @@ function waysIn(plan, size, side, ground, share) {
  * burned before and after it. Gives { lead, lasts, trips }: the first torch lands after `lead` seconds and the last one `lasts`
  * seconds later, and each trip is { way, starts, throws, lands, back, ends, target }, all in seconds.
  */
-export function planTorches({ plan, size, ground, kind, side, fires, from, to, isDry }) {
-  const none = { lead: 0, lasts: QUICKEST, trips: [] };
+export function planTorches(night) {
+  const plan = planFrom(night, OUTSIDE);
+  // If the first of them would come late, the band is first seen nearer to the city.
+  const late = plan.needed - LEADS[night.kind];
+  return night.kind === "raid" && late > 0.1
+    ? planFrom(night, Math.max(NEAREST, OUTSIDE - late * RUN * FASTEST - 0.2))
+    : plan;
+}
+
+function planFrom({ plan, size, ground, kind, side, fires, from, to, isDry }, outside) {
+  const none = { lead: 0, lasts: QUICKEST, needed: 0, trips: [] };
   const wanted = fires.filter(({ order, plot }) => order >= from && order < to && plot.from < size);
   if (!ground || !wanted.length) {
     return none;
@@ -170,7 +180,7 @@ export function planTorches({ plan, size, ground, kind, side, fires, from, to, i
   const square = plan.toMap(0, plan.templeFront - 1.4);
   const come = (share, out, round = 3) =>
     comeFrom(waysIn(plan, size, side, ground, share), ground, side, { plan, size, isDry }, out, round);
-  const band = isRaid ? (come(0.4, OUTSIDE) ?? come(0.9, OUTSIDE) ?? come(1, OUTSIDE * 0.6, 10)) : null;
+  const band = isRaid ? (come(0.4, outside) ?? come(0.9, outside) ?? come(1, outside * 0.6, 10)) : null;
   const root = isRaid
     ? band && { steps: stepsTo(ground, band.open, FURTHEST) }
     : openCell([square.x, square.z], ground);
@@ -210,7 +220,7 @@ export function planTorches({ plan, size, ground, kind, side, fires, from, to, i
     }
   });
   // Whoever couldn't be there in time stays away. The fire gets to those houses from the one next door.
-  const lasts = QUICKEST + size * 23 * (to - from);
+  const lasts = isRaid ? 6 + size * 6 : QUICKEST + size * 23 * (to - from);
   const before = DRAWS_BACK + FLIES;
   const when = ({ target }) => (lasts * (target.order - from)) / (to - from);
   // Nobody throws before the first of them can be there. In a revolt they meet first, and shout for a while.
@@ -218,8 +228,8 @@ export function planTorches({ plan, size, ground, kind, side, fires, from, to, i
   const comesAt = ({ number }) => 0.2 + unevenness(number, 7) * 1.5;
   const there = (trip) => (isRaid ? 0.3 : comesAt(trip) + trip.meets / RUN + 1);
   const quickest = (trip) => there(trip) + outOf(trip) / (RUN * FASTEST) + before;
-  const needed = trips.map((trip) => quickest(trip) - when(trip));
-  const lead = clamp(Math.max(...needed), LEADS[kind], LEADS[kind] + 6);
+  const needed = Math.max(...trips.map((trip) => quickest(trip) - when(trip)));
+  const lead = clamp(needed, LEADS[kind], LEADS[kind] + (isRaid ? 1.5 : 6));
   const setOff = isRaid ? 0 : Math.max(4, lead - before - 3);
   const inTime = trips.filter((trip) => lead + when(trip) > quickest(trip));
   for (const trip of inTime) {
@@ -236,7 +246,7 @@ export function planTorches({ plan, size, ground, kind, side, fires, from, to, i
       trip.comes = comesAt(trip);
     }
   }
-  return { lead, lasts, trips: inTime };
+  return { lead, lasts, needed, trips: inTime };
 }
 
 /** How much has caught fire, and how much of that has fallen in, `age` seconds after it began. */

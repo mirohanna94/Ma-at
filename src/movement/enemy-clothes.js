@@ -2,7 +2,7 @@
 import { Color } from "three";
 
 // Nobody could take them for Egyptians. src/art/people-models.js says where the clothes come from.
-export const COSTUMES = {
+const COSTUMES = {
   libya: {
     skin: new Color(1.14, 1.08, 1.02),
     head: "libyanHead",
@@ -28,3 +28,6 @@ export const COSTUMES = {
 for (const costume of Object.values(COSTUMES)) {
   costume.shield = "roundShield";
 }
+
+/** What they wear who came from this side: -1 the coast, 1 Kush, 0 the desert. */
+export const costumeOf = (side) => COSTUMES[{ [-1]: "coast", 1: "kush", 0: "libya" }[side ?? 0]];
