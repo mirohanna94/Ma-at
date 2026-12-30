@@ -3530,6 +3530,51 @@ canvas.signs {
   font-size: 21px;
   font-weight: 700;
 }
+/* the boat at the foot of the wall, between the two other ways out */
+#waysout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+}
+#court #waysout :is(#walk, #night) {
+  flex: 1 1 0;
+  width: auto;
+  text-align: center;
+}
+#court #sail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  width: auto;
+  margin-top: 6px;
+  padding: 4px 12px 3px;
+  border-radius: 2px;
+  background: none;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#court #sail[hidden] {
+  display: none;
+}
+#court #sail:disabled {
+  opacity: 1;
+}
+#court #sail .boat {
+  position: static;
+  display: block;
+  width: auto;
+  height: calc(var(--stand) * var(--tallest));
+  transition: transform 0.15s;
+}
+#court #sail:hover:not(:disabled) {
+  background: #fff0c84d;
+}
+#court #sail:hover:not(:disabled) .boat {
+  transform: scale(1.04);
+}
 @media (min-width: 1500px) and (min-height: 1050px) {
   #court.sheet {
     --stand: 210px;
@@ -3571,11 +3616,30 @@ canvas.signs {
   #court .pp {
     padding: 2px 0;
   }
-  #court :is(#walk, #night):not([hidden]) {
-    display: inline-block;
-    width: 49%;
+  #court #waysout > button {
     margin-top: 0;
-    text-align: center;
+  }
+  #court #sail {
+    flex-direction: row;
+    gap: 6px;
+  }
+  #court #waysout :is(#walk, #night) {
+    font-size: 17px;
+  }
+}
+
+/* on a narrow screen the boat has a row of its own */
+@media (max-width: 760px) and (min-height: 481px) {
+  #waysout {
+    flex-wrap: wrap;
+  }
+  #court #sail {
+    order: -1;
+    flex: 1 0 100%;
+  }
+  #court #waysout :is(#walk, #night) {
+    font-size: 18px;
+    line-height: 1.15;
   }
 }
 
