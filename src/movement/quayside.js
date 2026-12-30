@@ -4,9 +4,9 @@
 import { putThing } from "../art/river-life-models.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { floodedQuayEdge, quayEdge } from "../map/river-shape.js";
 import { boatOf } from "../rules/boats.js";
 import { CARGO, CEDAR, CEDAR_SIZE, lowWhenWorn, placeInHold, sizeAboard } from "./cargo.js";
+import { mooredAt } from "./moorings.js";
 import { PERSON_SIZE } from "./people.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawWalking, landShows, standingHeight, waterTop } from "./river-people.js";
@@ -52,8 +52,7 @@ export function moveQuay(quay, from) {
 // She leaves with everything that belongs on her.
 export const castOff = ({ x, d }) => ({ x, d, from: x });
 
-const bankAt = (x, side) =>
-  workAt(x).season === 0 ? floodedQuayEdge(x, side) - 0.3 : quayEdge(x, side) - 0.08;
+const bankAt = (x, side) => mooredAt(x, side, WIDE, workAt(x).season);
 
 function comes(quay, place, seconds) {
   const name = "quay of " + quay.boat;

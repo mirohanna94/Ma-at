@@ -3,7 +3,7 @@
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge } from "../map/river-shape.js";
 import { boatIsDone, boatReadyIn, boatsKnown, fleet, loadOf, wrecksNow } from "../rules/boats.js";
 import { feluccas, feluccasKnown, needed, spareFeluccas } from "../rules/feluccas.js";
 import { loadsOnTheRiver } from "../rules/metals.js";
@@ -11,6 +11,7 @@ import { state } from "../rules/state.js";
 import { fetchesStone } from "../rules/stone-boats.js";
 import { CEDAR_SIZE, lowWhenWorn } from "./cargo.js";
 import { lowInTheWater } from "./metal-boats.js";
+import { mooredAt } from "./moorings.js";
 import { workAt } from "./river-clock.js";
 import { berth, hullSize } from "./river-traffic.js";
 import { animateWreck } from "./wreck-divers.js";
@@ -33,8 +34,8 @@ function tiedUp(time) {
     .forEach((boat, index) => {
       const wanted = MOORED.x + index * MOORED.apart;
       const { season } = workAt(wanted);
-      const away = season === 0 ? fieldEdge(wanted) - 0.3 : riverHalfWidth(wanted) - 0.08;
       const [half, wide] = hullSize("cedarBoat", CEDAR_SIZE);
+      const away = mooredAt(wanted, MEMPHIS.s, wide, season);
       const x = berth("moored " + boat.id, { x: wanted, side: MEMPHIS.s, half, wide, d: away, far: FAR });
       if (x === null) {
         return;
@@ -63,8 +64,8 @@ function feluccasAtRest(time) {
     const wanted = AT_REST.x + (across ? i - AT_REST.beside + 1 : -i) * AT_REST.apart;
     const side = across ? -MEMPHIS.s : MEMPHIS.s;
     const { season } = workAt(wanted);
-    const bank = season === 0 ? fieldEdge(wanted) - 0.25 : riverHalfWidth(wanted) - 0.1;
     const [half, wide] = hullSize("felucca", FELUCCA_SIZE);
+    const bank = mooredAt(wanted, side, wide, season);
     const x = berth("at rest " + i, { x: wanted, side, half, wide, d: bank, far: FAR });
     if (x === null || !landShows(x)) {
       continue;

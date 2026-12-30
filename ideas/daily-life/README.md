@@ -91,5 +91,6 @@ What makes it look made by hand:
 - Children play tag only where a whole circle of ground is open. Otherwise they stay in.
 - Along the river a picture takes about as long as before. Everything was measured on a computer without a graphics
   chip, and nothing has been tried on a real phone.
-- When the wider Nile goes in, the goods boat and the boat fights need a place from `berth()` in
-  `src/movement/river-traffic.js`.
+- The goods boat ties up in front of the quay of a city that has grown (`src/movement/moorings.js`, for every boat at a bank),
+  its people and goods stand on that quay, and other boats keep off it while it sails. The boat fights still need a place
+  from `berth()` in `src/movement/river-traffic.js`.

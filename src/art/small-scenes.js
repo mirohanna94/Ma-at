@@ -48,6 +48,15 @@ export const inTheScene = ([x, z]) =>
   frame && frame.x !== undefined
     ? [frame.x + (x - frame.toX) / frame.size, frame.z + (z - frame.toZ) / frame.size]
     : [x, z];
+/** Which height to give for something at this place in the scene, for it to be drawn exactly this high on the map. A scene that
+ * lies partly on the water needs it, because the land under a place and under where it's drawn isn't the same there. */
+export function asHigh(x, z, height) {
+  if (!frame) {
+    return height;
+  }
+  const [drawnX, drawnZ] = onTheLand([x, z]);
+  return land(x, z) + (height - land(drawnX, drawnZ)) / frame.size;
+}
 export const sceneSize = () => frame?.size ?? 1;
 /** Whether the scene stands on the open ground of a city that has grown over the place, such as its quay. */
 export const inOpenCity = () => !!frame?.openCity;

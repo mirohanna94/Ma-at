@@ -73,7 +73,7 @@ Built, with every number at the top of `src/rules/feluccas.js` so that it's easy
 The headman asks about 3.4 times in a reign, because the boats need it every year. He mends them himself in about one reign in
 nine, since his love is hard to win. He only falls silent with a pharaoh who refuses him or is disliked.
 
-## Loading a boat (in a test copy, decided 2026-12-29)
+## Loading a boat (in the game, decided 2026-12-29)
 
 The puzzle of fitting goods into the hold is dropped. The player has fun deciding what goes where, not packing.
 
@@ -125,7 +125,7 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
   it onto the raft. If one drowns, he sinks out of sight and a new man comes with the raft next time.
   Opening the built page with `?hold` stops the clock, and `trial.run(seconds)` moves it on, for taking pictures.
 
-### How much stone a boat carries (in a test copy, waiting for a verdict)
+### How much stone a boat carries (in the game since 2026-12-30)
 
 - In the trial the 3 blocks of stone were only made up. The boat has room for 4, and the bigger one for 6.
 - Real: ostraca from the time of Ramesses II list ten boats that brought 64 blocks of sandstone from Gebel el-Silsila in one
@@ -164,7 +164,7 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
 - A second boat only helps when there's metal to carry or more than one crew cutting. Otherwise the builders are the limit.
 - Fetching stone at full danger lost a boat more than once in most reigns, so it was halved.
 
-### A boat goes down (in a test copy, asked for 2026-12-29)
+### A boat goes down (in the game, asked for 2026-12-29)
 
 - Asked for: a more dramatic wreck that suits the newer look of people, boats and river. When the news comes, the view goes
   to where she was. She runs onto a sandbank, leans over and breaks in two, the mast falls, and the crew jump and swim for the
