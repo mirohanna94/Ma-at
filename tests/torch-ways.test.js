@@ -4,6 +4,7 @@ import { firesIn, raidOrder, revoltOrder } from "../src/map/city-harm.js";
 import { waysThrough } from "../src/map/city-ways.js";
 import { cityPlans } from "../src/map/growing-cities.js";
 import { burnedBy, BURNS, planTorches } from "../src/map/torch-ways.js";
+import { FIRE } from "../src/movement/raid-clock.js";
 
 const grounds = cityPlans.map((plan) => waysThrough(plan).ground);
 const night = (plan, size, kind, side, from = 0) => {
@@ -49,6 +50,12 @@ test("everybody has the time to get there, and keeps to the streets", () => {
       }
       assert.ok(meets >= 0 && meets <= way.long);
     }
+  });
+});
+
+test("the first torch of a raid lands about when the scene says that the city burns", () => {
+  everyNight(({ lead }, plan, size, kind) => {
+    assert.ok(kind === "revolt" || (lead >= FIRE && lead <= FIRE + 1.6));
   });
 });
 
