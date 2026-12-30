@@ -44,7 +44,7 @@ built on a branch, waiting for a verdict. Which places there are, the layout and
 - "The court" goes down to the real court wall, so the painting of Amenhotep III and his mother isn't shown any more.
 - There is no guest room yet, for the [night before a judgement](../night-before-judging/).
 - The four stones have a doorway on each side for her rooms, the children, the kitchens and the garden
-  (`src/ui/court-doors.js`). They show with all four stones in view, on a screen at least 1320 pixels wide. If nothing
+  (`src/ui/court-doors.js`, taken out on 2026-12-30 together with the stones; the way in is from the court). They show with all four stones in view, on a screen at least 1320 pixels wide. If nothing
   happens in the room, you come back to the stones.
 - Nothing here takes any time. You can sit with your wife, each child and the spymaster once a month (`src/evening/visits.js`).
 

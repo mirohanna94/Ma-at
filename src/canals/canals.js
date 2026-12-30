@@ -21,7 +21,6 @@ const WATERS = {
 const SPREADS = 0.14; // how much more has to be dug until all of a city's land there is green
 const FIELDS = { delta: [0, 1, 5], middle: [2, 3], thebes: [4, 6, 7] };
 const NEW_LAND = { fayum: { field: "middle", share: 0.12 } }; // fields where there was no city
-const MORE_GRAIN = 0.2;
 const MORE_IN_A_BAD_FLOOD = 0.15;
 
 export const wateredBy = (id) => WATERS[id].map(([city]) => city);
@@ -41,8 +40,8 @@ export function canalGreens(city) {
   return most;
 }
 
-// How many times the harvest of a farming area is what it would have been without canals. They hold water back in a year when
-// the river is low, and lead it away when it's too high.
+// What canals add to a farming area's harvest besides greener land, which src/rules/city-land.js counts: fields where there
+// were none, and in a bad year they hold water back when the river is low and lead it away when it's too high.
 export function canalsBring(field) {
   const cities = FIELDS[field] ?? [];
   const green = cities.reduce((sum, city) => sum + canalGreens(city), 0) / (cities.length || 1);
@@ -51,5 +50,5 @@ export function canalsBring(field) {
     return road ? sum + land.share * road.done * (1 - road.sand) : sum;
   }, 0);
   const bad = state.flood === "low" || state.flood === "over";
-  return 1 + added + green * (MORE_GRAIN + (bad ? MORE_IN_A_BAD_FLOOD : 0));
+  return 1 + added + (bad ? green * MORE_IN_A_BAD_FLOOD : 0);
 }
