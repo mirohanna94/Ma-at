@@ -248,7 +248,7 @@ export function landScene(
       walksOff(...from, leaves + Math.PI, 1 - comes, people, met > 0.5 ? undefined : pack.carries);
     } else {
       const sees = now > 12.3 && met < 0.5;
-      drawAtWork(homeX, homeZ, facing + (sees ? 0 : 2.4), sees ? "plead" : pack.job, people, beat, {
+      drawAtWork(homeX, homeZ, facing + (sees ? 0 : 2.4), sees ? "cower" : pack.job, people, beat, {
         still: true,
       });
     }
@@ -385,7 +385,7 @@ export function landScene(
       drawAtWork(
         ...at(along, stand),
         facing + (looks ? 0 : i ? 1.5 : -1.2),
-        looks ? "shadeEyes" : pack.job,
+        looks ? "peer" : pack.job,
         who,
         beat + i * 2,
         { still: true },
@@ -431,7 +431,7 @@ export function landScene(
           x,
           z,
           facing,
-          now < HIT + 9 ? (i ? "waveBoth" : "plead") : i ? "wail" : "weep",
+          now < HIT + 9 ? (i ? "handsOnHead" : "cower") : i ? "handsOnHead" : "weep",
           who,
           beat,
           { still: true },

@@ -63,7 +63,7 @@ const WORK_AT_PLACE = {
   quarry: STONE_WORK,
   old: STONE_WORK,
   barracks: ["drill", "drill", "drill"],
-  border: ["guard", "shadeEyes", "guard"],
+  border: ["guard", "peer", "guard"],
 };
 
 const TOOL_ON_THE_ROAD = { hoe: "hoe", maul: "maul", chisel: "mallet", sickle: "sickle", drill: "spear" };

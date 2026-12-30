@@ -51,7 +51,7 @@ export function watchAmount(watcher, seconds, number) {
 
 // Most only look. A few shade their eyes, and a few wave.
 export function watchingPose(number) {
-  return ["watch", "shadeEyes", "watch", "wave", "watch"][number % 5];
+  return ["watch", "peer", "watch", "wave", "watch"][number % 5];
 }
 
 // The dock of a city: its bank, and how far the water's edge and the city wall are from the middle of the river.

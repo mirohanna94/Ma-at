@@ -53,7 +53,7 @@ const PACKS = {
     stride: 0.32,
     waits: 2.2,
     pace: 0.42,
-    job: "shadeEyes",
+    job: "peer",
     carries: "waterYoke",
   },
 };
