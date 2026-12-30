@@ -11,6 +11,7 @@ import {
   SpriteMaterial,
   Vector3,
 } from "three";
+import { dimAtNight } from "../art/daylight.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { addMesh, box, cylinder, material, paintedMaterial, placeShape } from "../art/shapes.js";
 import { world } from "../art/stage.js";
@@ -331,6 +332,7 @@ export function createBarge(options) {
         side: DoubleSide,
       }),
     );
+    dimAtNight(sprite.material.color);
     sprite.renderOrder = 6;
     sprite.userData = {
       age: (index / 44) * 4.6,

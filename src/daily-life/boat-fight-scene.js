@@ -14,7 +14,6 @@ import {
   LEAVES_HIS_POLE,
   LEAVES_THE_BOAT,
   PICKS_UP,
-  POLE_GIVEN,
   TAKES_HIS_POLE,
   TOUCHES,
   WORK_LASTS,
@@ -45,6 +44,10 @@ const CREWS = [
 const NOSE = 2 * Math.PI * 0.85;
 const SIDE = 2 * Math.PI * 0.62;
 const UP = 2 * Math.PI * 1.15;
+
+// How far a boat tilts in the end when a man in it moves over.
+const FEELS_NOSE = 4.2 / NOSE / NOSE;
+const FEELS_SIDE = 15 / SIDE / SIDE;
 
 const inTheBoat = (name, second) => name !== "big" || second < LEAVES_THE_BOAT || second > ABOARD;
 
@@ -147,6 +150,13 @@ export function makeScene(place, looksOf = {}) {
 
 export const deckAt = (boat, along, out) => boat.y + DECK - along * boat.nose - out * boat.side;
 
+const CLOTH_LIES = -0.17; // along the boat
+export const clothPlace = (boat) => [
+  boat.x - CLOTH_LIES * boat.mirror,
+  deckAt(boat, CLOTH_LIES, 0.03),
+  boat.z + 0.03,
+];
+
 function whereTheyLook(scene, person, target, out) {
   const { now, mirror } = person;
   const [who, part] = target.split(".");
@@ -167,8 +177,12 @@ function whereTheyLook(scene, person, target, out) {
       return local(0.3, 0.02, 0);
     case "net":
       return local(0.55, 0.0, 0);
+    case "heap": // where the cloth lies
+      return out.set(...clothPlace(scene.boats[1]));
     case "sky":
       return out.set(person.head.x, person.head.y + 1.5, person.head.z + 0.5);
+    case "far": // along the river
+      return out.set(person.head.x - mirror * 0.5, person.head.y - 0.12, person.head.z + 1);
     case "player":
       return out.set(person.head.x, person.head.y + 0.3, person.head.z + 1);
     case "water":
@@ -181,7 +195,7 @@ function whereTheyLook(scene, person, target, out) {
 }
 
 const EYES_MOVE = 0.17; // seconds
-function turnTheirHeads(scene, second) {
+function turnTheirHeads(scene, second, work) {
   for (const name of NAMES) {
     const person = scene.people[name];
     const list = EYES[name];
@@ -193,6 +207,10 @@ function turnTheirHeads(scene, second) {
     const share = i ? smooth((second - list[i].at) / EYES_MOVE) : 1;
     if (share < 1) {
       eyesOn.lerpVectors(whereTheyLook(scene, person, list[i - 1].target, eyesFrom), eyesOn, share);
+    }
+    const looks = work?.men[name].looks;
+    if (looks?.much > 0) {
+      eyesOn.lerp(whereTheyLook(scene, person, looks.at, eyesFrom), looks.much);
     }
     lookAt(person, eyesOn, person.now.eyes);
   }
@@ -242,16 +260,22 @@ function howMuchPole(name, second) {
     return Math.max(lets(second, LEAVES_HIS_POLE), takes(second, TAKES_HIS_POLE));
   }
   const atWork = Math.min(takes(second, PICKS_UP[name]), lets(second, LAYS_DOWN[name] - TAKES));
-  return name === "big"
-    ? Math.min(atWork, Math.max(lets(second, DROPS_POLE), takes(second, POLE_GIVEN - TAKES / 2)))
-    : atWork;
+  return name === "big" ? Math.min(atWork, lets(second, DROPS_POLE)) : atWork;
 }
 
-export function sceneAt(scene, second) {
+/** Everybody and everything at one second. `work` is what they do between two fights (boat-fight-work.js). */
+export function sceneAt(scene, second, work = null) {
+  const clock = scene.clock ?? second; // goes on when the work comes round again, for hair and cloth in the wind
   const { place, boats, people } = scene;
   const { apart } = BOATS.read(second, targets);
   boats.forEach((boat, i) => {
-    const { nose, side, up, back } = readBoat(i, second);
+    let { nose, side, up, back } = readBoat(i, second);
+    if (work) {
+      for (const name of CREWS[i]) {
+        nose += work.men[name].moved[0] * FEELS_NOSE;
+        side += work.men[name].moved[1] * FEELS_SIDE;
+      }
+    }
     boat.x = place.x + boat.mirror * (apart - back);
     Object.assign(boat, { y: place.top + 0.045 + up, nose, side });
   });
@@ -259,7 +283,8 @@ export function sceneAt(scene, second) {
     const boat = boats[i];
     crew.forEach((name, which) => {
       const person = people[name];
-      person.tracks.read(second, person.now);
+      person.tracks.read(work ? work.secondOf(name, second) : second, person.now);
+      work?.change(name, person.now);
       person.has = howMuchPole(name, second);
       const along = which ? MATE : FIGHTER;
       const [forward, , out] = person.now.root;
@@ -273,10 +298,10 @@ export function sceneAt(scene, second) {
       // They lean against the boat to stay upright.
       person.now.lean -= boat.side * 0.55 * (1 - swims);
       person.now.bend -= boat.nose * 0.5 * (1 - swims);
-      placeBody(person, second * 3, boat.x - boat.mirror * along, deck, place.z, level);
+      placeBody(person, clock * 3, boat.x - boat.mirror * along, deck, place.z, level);
     });
   }
-  turnTheirHeads(scene, second);
+  turnTheirHeads(scene, second, work);
   // Once more, with their heads turned, and then the arms.
   for (const name of NAMES) {
     placePole(people[name], whatItTouches(scene, name, second));
@@ -289,7 +314,7 @@ export function sceneAt(scene, second) {
     at.set(
       boats[i].x - boats[i].mirror * 0.33,
       place.top + 0.012,
-      place.z + 0.64 + drifts - netComes(second) * rope * 0.045,
+      place.z + 0.64 + drifts - netComes(work ? work.secondOf(name, second) : second) * rope * 0.045,
     );
     holdRope(people[name], at, close);
   }

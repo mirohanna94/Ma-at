@@ -9,6 +9,7 @@ import {
   Mesh,
   ShaderMaterial,
 } from "three";
+import { dimAtNight } from "./daylight.js";
 import { world } from "./stage.js";
 import { FOAM, ripplesPicture, waterClock } from "./water-look.js";
 
@@ -120,6 +121,7 @@ export function buildWakes() {
     depthWrite: false,
     side: DoubleSide,
   });
+  dimAtNight(look.uniforms.foam.value, look.uniforms.trough.value);
   const mesh = new Mesh(shape, look);
   mesh.name = "wakes";
   mesh.frustumCulled = false;

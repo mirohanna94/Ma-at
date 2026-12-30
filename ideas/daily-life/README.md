@@ -44,8 +44,22 @@ others then follow its style. The boat fight goes first.
 - What has to meet, meets. The pole goes just over the head of the one who ducks, under the feet of the one who jumps, and
   touches the chest of the one who falls. `tests/boat-fight.test.js` measures it.
 - The one who falls in is laughed at by his own mate, who then pulls him out. The first pull fails. He shakes himself, dries
-  himself with a cloth, takes his pole back for a last friendly knock, and they all go on with their work.
-- The end is the same as the beginning, so it can go round without a seam.
+  himself with a cloth, nods to the other one, and they all go back to work.
+- There is one fight in a season at most on the whole river, and never where one of the last three was. It ended with a last knock of the poles as friends, but that looked as if they were
+  fighting again right away, so it's gone. Another fight should be a different one, which is still to be made.
+- Decided on 2026-12-29: avoid true loops as much as possible. Between fights the men have small moments of their own
+  (`src/daily-life/boat-fight-work.js`): one wipes his face, stretches, looks for fish or talks to his mate, who nods or laughs.
+  When, and which, is left to chance. Everybody works at a pace that drifts, and no pull is quite like the last. They finish what
+  they are doing and get in step again only when a fight is about to begin.
+
+**Approved on 2026-12-29:** "Amazing animation for the fight", and "that's the type of fidelity we wanna pursue for the other
+stuff too". The beats of the next scene, the children and the birds, are worked out together on a call before anything is built.
+
+The cloth was asked for in the same message: it should bend round him, "nothing crazy", instead of being a waving square. It is
+now a net of points that hangs from his hands, falls, and can't go through his body (`src/daily-life/boat-fight-cloth.js`). He
+swings it over his head and rubs his hair, pulls it to and fro round his neck, brings it back down his face and chest, bundles
+it up and throws it down behind him. The first version let go of it and the cloth flew off by itself, and that was seen at once: a
+thing only moves when a hand moves it. It's worked out once and kept, so the scene can still be run backwards.
 
 What makes it look made by hand:
 
@@ -78,7 +92,8 @@ What makes it look made by hand:
   water, camps and memorials, and where few trees hide it from the player. A city without room goes without the scene.
 - Looking for places and for ways through a town was slow enough to stop the picture when the season changed with the whole map
   in view. It now gets a few thousandths of a second in each picture, and the rest waits for the next one.
-- The boat fight has its own files, `src/daily-life/boat-fight-*.js`: the script, the scene with the boats' weight, and the water.
+- The boat fight has its own files, `src/daily-life/boat-fight-*.js`: the script, the scene with the boats' weight, the water, the
+  cloth, and the work between two fights.
   Its people are drawn by `src/movement/keyed-people.js`.
 - Other new movements are in `src/movement/poses.js`. People at the market move smoothly from one to the next
   (`eases` in `river-people.js`).

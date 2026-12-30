@@ -3,6 +3,7 @@
 import { cityModels } from "../art/city-models.js";
 import { grownCities } from "../art/great-city.js";
 import { drawScene } from "../art/small-scenes.js";
+import { startCloths } from "./boat-fight-cloth.js";
 import { finishSplashes, startSplashes } from "../art/splash-models.js";
 import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
@@ -43,6 +44,7 @@ wallsAre((x, z) => {
 
 export function animateDailyLife(time, keptClear) {
   startSplashes();
+  startCloths();
   startLooking();
   clearOldPlaces();
   state.cities.forEach((city, index) => {
