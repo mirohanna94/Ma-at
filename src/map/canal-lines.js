@@ -142,6 +142,6 @@ export const besideCanal = (x, z) =>
 // And right beside the water no city raises it.
 export const canalBed = (x, z) =>
   canalsNear(x, z).reduce(
-    (most, { line }) => Math.max(most, clamp((1.5 - farFrom(line, x, z)) / 0.4, 0, 1)),
+    (most, { line }) => Math.max(most, clamp((1.65 - farFrom(line, x, z)) / 0.7, 0, 1)),
     0,
   );
