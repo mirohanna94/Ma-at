@@ -8,6 +8,7 @@ import { drawScene, drawSmall, stepSize } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
 import { riverZ, WIDER } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
+import { roundRubble } from "../map/rubble.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { toDryLand } from "../map/waters.js";
@@ -19,7 +20,7 @@ import { reachOfView, view } from "./camera.js";
 import { townLook, workerLook } from "./looks.js";
 import { PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
-import { runsFromRaid } from "./raid-clock.js";
+import { isSeenAsHeld } from "./raid-clock.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
 import { drawStroke } from "./strokes.js";
 
@@ -33,7 +34,18 @@ export const inView = (x) => Math.abs(x - view.x) < reachOfView() + 2;
 
 let lift = 0.03;
 
-export function drawAt(x, z, turn, pose, number, raised = 0, look = workerLook(number)) {
+// `goesRound` is false for those who have business with the heap itself.
+export function drawAt(
+  placeX,
+  placeZ,
+  turn,
+  pose,
+  number,
+  raised = 0,
+  look = workerLook(number),
+  goesRound = true,
+) {
+  const [x, z] = goesRound ? roundRubble(placeX, placeZ, turn) : [placeX, placeZ];
   stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)) + raised, z);
   stamp.rotation.set(0, turn, 0);
   stamp.scale.setScalar(SIZE * look.size * (0.94 + unevenness(number, 1) * 0.1));
@@ -88,7 +100,7 @@ const TOGETHER = [
 
 export function animateFarmers(seconds, time) {
   farmsLived.forEach((farm, index) => {
-    if (!roomForMore() || !inView(farm.x) || runsFromRaid(farm.x)) {
+    if (!roomForMore() || !inView(farm.x)) {
       return;
     }
     const { x, z, side, row } = farm;
@@ -147,7 +159,14 @@ export function animateTownsfolk(time) {
     }
     const { x, z } = cityModels[index];
     // The people of a city that hates the pharaoh are drawn by angry-city.js.
-    if (city.dead || city.held || city.stage === 2 || hatesKing(city) || x === undefined || !inView(x)) {
+    if (
+      city.dead ||
+      isSeenAsHeld(city) ||
+      city.stage === 2 ||
+      hatesKing(city) ||
+      x === undefined ||
+      !inView(x)
+    ) {
       return;
     }
     // On the west bank the gate opens on the fields, which are under water in the flood, or on a side channel.

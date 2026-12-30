@@ -1,19 +1,29 @@
 // Touch, mouse and keyboard on the map: moving people, panning, turning and zooming.
 import { coveredByCity } from "../art/great-city.js";
-import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
+import { citySpot, lossStoneSpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
-import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { fromRiver, PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
+import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { COURT, PALACE_SPOT } from "../map/palace-spot.js";
 import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
 import { groundAt } from "../movement/picking.js";
+import { raid } from "../movement/raid-clock.js";
+import { lostStones } from "../rules/lost-temples.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
-import { showBuildingInfo, showCityInfo, showOsirisInfo, showPlaceInfo, showRuinInfo } from "./map-info.js";
+import {
+  showBuildingInfo,
+  showCityInfo,
+  showLossStoneInfo,
+  showOsirisInfo,
+  showPlaceInfo,
+  showRuinInfo,
+} from "./map-info.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { walkThePalace } from "./palace.js";
+import { raidIsSteered } from "./raid-view.js";
 import { busy } from "./session.js";
 
 export let drag = null;
@@ -62,7 +72,7 @@ function pointerDown(event, place) {
     return;
   }
   const choosing = !byId("placeb").hidden;
-  if (!(busy && !choosing)) {
+  if (!(busy && !choosing) || raid.city >= 0) {
     byId("mpop").hidden = true;
     pointers.set(event.pointerId, [event.clientX, event.clientY]);
     if (pointers.size > 1) {
@@ -81,6 +91,7 @@ function pointerDown(event, place) {
 
 function pointerMove(event) {
   if (turning && turning.id === event.pointerId) {
+    raidIsSteered();
     turnView(-(event.clientX - turning.x) * 0.0062, (event.clientY - turning.y) * 0.0045);
     turning.x = event.clientX;
     turning.y = event.clientY;
@@ -99,6 +110,7 @@ function pointerMove(event) {
     const angle = Math.atan2(second[1] - first[1], second[0] - first[0]);
     const midX = (first[1] + second[1]) / 2;
     if (pinchGap) {
+      raidIsSteered();
       zoomView(pinchGap / distance);
     }
     if (pinchGap && pinchTurn) {
@@ -122,6 +134,7 @@ function pointerMove(event) {
     drag.pan = 1;
   }
   if (drag.pan) {
+    raidIsSteered();
     panView(dx, dy);
   }
 }
@@ -137,7 +150,7 @@ function pointerUp(event) {
   }
   pinchGap = 0;
   if (drag) {
-    if (!drag.pan && !drag.city && event.type === "pointerup" && !busy) {
+    if (raid.city < 0 && !drag.pan && !drag.city && event.type === "pointerup" && !busy) {
       const ground = groundAt(event.clientX, event.clientY);
       const placeIndex =
         ground && !drag.k
@@ -154,7 +167,8 @@ function pointerUp(event) {
         ground && !drag.k && placeIndex < 0
           ? state.built.findIndex((building) => {
               const [spotX, spotZ] = siteSpot(building.at);
-              return Math.abs(ground.x - spotX) < 1.25 && ground.z - spotZ < 1.2 && ground.z - spotZ > -1.9;
+              const [wide, front, back] = building.great ? [1.9, 2, -2.9] : [1.25, 1.2, -1.9];
+              return Math.abs(ground.x - spotX) < wide && ground.z - spotZ < front && ground.z - spotZ > back;
             })
           : -1;
       const placeIndex2 =
@@ -172,6 +186,8 @@ function pointerUp(event) {
         walkThePalace();
       } else if (ground && !drag.k && onOsiris(ground)) {
         showOsirisInfo(event.clientX, event.clientY);
+      } else if (ground && !drag.k && lossStoneUnder(ground)) {
+        showLossStoneInfo(lossStoneUnder(ground), event.clientX, event.clientY);
       } else if (placeIndex2 >= 0) {
         showRuinInfo(placeIndex2, event.clientX, event.clientY);
       } else if (buildingIndex >= 0) {
@@ -192,6 +208,12 @@ function pointerUp(event) {
 // He's tall, so a tap on his crown lands on the ground behind him.
 const onOsiris = ({ x, z }) =>
   Math.abs(x - OSIRIS_SPOT.x) < 0.8 && z < OSIRIS_SPOT.z + 0.9 && z > OSIRIS_SPOT.z - 2.6;
+
+const lossStoneUnder = ({ x, z }) =>
+  lostStones().find(({ at }) => {
+    const [stoneX, stoneZ] = lossStoneSpot(at);
+    return Math.abs(x - stoneX) < 0.4 && z - stoneZ < 0.4 && z - stoneZ > -0.75;
+  });
 
 const onPalace = ({ x, z }) =>
   Math.abs(x - PALACE_SPOT.x) < COURT.halfWidth && z > PALACE_SPOT.z + COURT.back && z < PALACE_SPOT.z + 0.5;
@@ -236,6 +258,7 @@ export function setUpMapInput() {
     "wheel",
     (event) => {
       event.preventDefault();
+      raidIsSteered();
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey) {
         panView(-(event.deltaX || event.deltaY), 0);
       } else {

@@ -91,7 +91,7 @@ export function tornGod(cityId, look) {
     add(chunk, null, number, 0.53, (shape) => shape.translate(x, down, z));
   };
   if (look === "battered") {
-    const { shape, cut } = standing(0.9, 1.12, { jag: 0.16, dent: 0.05 });
+    const { shape, cut } = standing(1.3, 1.3, { dent: 0.018 });
     throwMud(batterFace(shape, height), seed);
     add(shape, cut, 0, 0.47, onPlinth);
   } else if (look === "toppled") {
@@ -114,8 +114,8 @@ function batterFace(shape, height) {
   for (let i = 0; i < position.count; i++) {
     const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
     const near = Math.min(1, Math.max(0, (y / height - 0.68) * 8));
-    const blow = hills(x * 26, y * 26, 3) * near;
-    position.setXYZ(i, x * (1 - blow * 0.22), y, z - Math.max(0, z) * blow * 0.75);
+    const blow = Math.max(0, hills(x * 11, y * 11, 3) - 0.25) * 1.33 * near;
+    position.setXYZ(i, x * (1 - blow * 0.12), y, z - Math.max(0, z) * blow * 0.55);
   }
   shape.computeVertexNormals();
   return shape;

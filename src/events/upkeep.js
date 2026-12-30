@@ -1,5 +1,6 @@
 // Who comes to talk about buildings that are falling down, and about the pieces of Osiris.
 import { queueScene } from "../rules/chronicle.js";
+import { lostTemple, untoldTemple } from "./lost-temple.js";
 import { newGuest } from "../rules/later.js";
 import { state } from "../rules/state.js";
 import {
@@ -72,6 +73,11 @@ export function piecesOfOsiris() {
 export function upkeepPassesSeason() {
   const crumbling = monumentsPassSeason();
   cityStatuesPassSeason();
+  const lost = !state.away?.king && untoldTemple();
+  if (lost) {
+    queueScene(lostTemple(lost));
+    return;
+  }
   if (crumbling.length && !state.away?.king && state.turn >= (state.upkeepQuiet || 0)) {
     state.upkeepQuiet = state.turn + QUIET;
     queueScene(itCrumbles(crumbling[0]));

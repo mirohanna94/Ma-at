@@ -1,5 +1,6 @@
 // Where people are content, the god comes out of the temple in a golden boat for everybody to see: in the second month
 // of the flood, as at the Opet festival, and in the second month of the harvest, as at the Festival of the Valley.
+import { isSeenAsHeld } from "./raid-clock.js";
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
@@ -100,7 +101,7 @@ export function animateFestivals(seconds, time, keptClear) {
   busy = [];
   state.cities.forEach((city, index) => {
     const { x, z } = cityModels[index];
-    const unhappy = city.dead || city.held || city.folk < CONTENT_ENOUGH;
+    const unhappy = city.dead || isSeenAsHeld(city) || city.folk < CONTENT_ENOUGH;
     if (x === undefined || unhappy || !landShows(x)) {
       return;
     }

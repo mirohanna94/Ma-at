@@ -2,10 +2,11 @@
 // Whatever is new is built, carried in or planted, and what goes is taken away again (arrivals.js). Stores fill and empty while
 // you watch.
 import { headingOf, hullSize, sail } from "../movement/river-traffic.js";
-import { Color, InstancedMesh, Object3D, Sphere, Vector3 } from "three";
+import { Color, InstancedMesh, Mesh, Object3D, Sphere, Vector3 } from "three";
 import { arrivalOf, inRows, lookWhen, rowsOf, secondsToCome, secondsToGo } from "./arrivals.js";
 import { buildCopiesInRows } from "./being-built.js";
 import { canalRuns } from "./canals.js";
+import { fadeInto } from "./fading.js";
 import { cropSpots, crops } from "./fields.js";
 import { cityCovers, grownCities, showGrowingCities } from "./great-city.js";
 import { groundHeight } from "./ground.js";
@@ -109,7 +110,7 @@ function draw(thing) {
   const { way, grown, wanted, pool } = thing;
   const now = grown < 1 && !pool.site ? lookWhen(way, grown, { ...thing, goes: !wanted }) : { size: 1 };
   const { size, high = 1, dx = 0, dz = 0, lift = 0 } = now;
-  const much = Math.max(0.001, thing.size * size);
+  const much = thing.fading ? 0.001 : Math.max(0.001, thing.size * size);
   const y = dx || dz ? restingHeight({ ...thing, x: thing.x + dx, z: thing.z + dz }) : thing.y;
   thing.now = now;
   place.position.set(thing.x + dx, y + thing.lift + lift, thing.z + dz);
@@ -252,6 +253,11 @@ export function showLand() {
     state.at.barracks,
     state.at.quarry,
     state.built.length,
+    Object.values(minesNow().at).join("+") + isDry("gold") + isDry("copper"),
+    allRoads()
+      .map(({ id, done, sand, face }) => [id, done, sand, face].join())
+      .join("+"),
+    grownCities.map(({ goal }) => goal).join(),
     land.cities
       .map((city) => (city?.works ?? []).map((work) => work.kind + (work.fallen ?? 0) + howWorn(work)))
       .join(),
@@ -260,12 +266,6 @@ export function showLand() {
         [beforeFire, beforeGodFalls, isFallingNow].map((check) => Number(check(index))).join(""),
       )
       .join(""),
-    Object.values(minesNow().at).join("+") + isDry("gold") + isDry("copper"),
-    allRoads()
-      .map(({ id, done, sand, face }) => [id, done, sand, face].join())
-      .join("+"),
-    grownCities.map(({ goal }) => goal).join(),
-    land.cities.map((city) => (city?.works ?? []).map(({ kind, fallen }) => kind + (fallen ?? 0))).join(),
     stonesOnTheMap()
       .map(({ id }) => id)
       .join("+"),
@@ -359,11 +359,15 @@ function putUp(marks, { atOnce = false, among = () => true, soon = false }) {
       }
       continue;
     }
-    const goesOn = old?.way === "grows" && arrivalOf(mark.kind) === "grows" && !atOnce && wait >= 0;
+    const wears = old && !atOnce && isTheSameWorn(old, mark);
+    const goesOn = !wears && old?.way === "grows" && arrivalOf(mark.kind) === "grows" && !atOnce && wait >= 0;
     if (old && !goesOn) {
-      retire(old, atOnce || falls, Math.max(0, wait), carved ? CHIPPING : undefined);
+      retire(old, atOnce || falls || wears, Math.max(0, wait), carved ? CHIPPING : undefined);
     }
-    const thing = add(mark, wait);
+    const thing = add(mark, wears ? -1 : wait);
+    if (wears) {
+      fadeThing(old, thing);
+    }
     // A young tree that has become a big one goes on from there.
     if (goesOn) {
       moving.delete(old);
@@ -382,6 +386,37 @@ function putUp(marks, { atOnce = false, among = () => true, soon = false }) {
       retire(thing, atOnce, 0.3);
     }
   }
+}
+
+// The same statue, only more worn, or mended.
+const isTheSameWorn = (old, mark) =>
+  old.kind.replace(/[123]$/, "") === mark.kind.replace(/[123]$/, "") && old.x === mark.x && old.z === mark.z;
+
+// Copies of these are drawn together, and those can't be made see-through one at a time. So while it fades, this one is
+// drawn by itself.
+function fadeThing(old, thing) {
+  const [goes, comes] = [old, thing].map(({ kind, x, y, z, lift, turn, size }) => {
+    const { shape, look, castShadow } = landKinds[kind];
+    const model = new Mesh(shape, look);
+    model.position.set(x, y + lift, z);
+    model.rotation.y = turn;
+    model.scale.setScalar(size);
+    model.castShadow = castShadow;
+    model.receiveShadow = true;
+    world.add(model);
+    return model;
+  });
+  thing.fading = true;
+  draw(thing);
+  fadeInto(world, goes, comes, thing.x, {
+    whenDone() {
+      world.remove(comes);
+      thing.fading = false;
+      if (thing.pool.members[thing.index] === thing) {
+        draw(thing);
+      }
+    },
+  });
 }
 
 function retire(thing, atOnce, wait, lasts) {

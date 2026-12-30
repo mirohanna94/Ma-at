@@ -13,7 +13,7 @@ import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { smallMark } from "./small-scenes.js";
 import { markRoads } from "./road-marks.js";
-import { siteSpot } from "./spots.js";
+import { lossStoneSpot, siteSpot } from "./spots.js";
 import { LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
 import { GREAT_CITY } from "../map/great-city.js";
 import { lotsOf, sizeNear } from "../map/growing-cities.js";
@@ -27,11 +27,12 @@ import { plotOf } from "../map/river-life-spots.js";
 import { dryStretch, farFromStreams, isDry as isLand, toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
-import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
 import { craftSize, craftSizeOf, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { isDry, leftBehind, PLACE_OF, seamOf } from "../mines/mines.js";
+import { lostStones } from "../rules/lost-temples.js";
 import { memorials } from "../rules/memorials.js";
+import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
 import { state } from "../rules/state.js";
 import { howWorn } from "../rules/upkeep.js";
 import { memphisTown } from "../rules/towns.js";
@@ -44,7 +45,27 @@ let marks = [];
 // Everything that stands on the land since it was last worked out.
 export const standingMarks = () => marks;
 
+// The room that the greater temples take up, and the stones for lost ones, from the middle of the building site. Nothing else
+// stands there.
+const ROOM_FOR_GREATER = { wide: 2.35, back: -3, front: 3.3 };
+const ROOM_FOR_STONE = { wide: 0.8, back: -0.5, front: 1.3 };
+let keptFree = [];
+function keepRoom() {
+  const room = ([x, z], { wide, back, front }) => ({ x, z, wide, back, front });
+  keptFree = [
+    ...[...state.built, state.site]
+      .filter((one) => one?.great)
+      .map(({ at }) => room(siteSpot(at), ROOM_FOR_GREATER)),
+    ...lostStones().map(({ at }) => room(lossStoneSpot(at), ROOM_FOR_STONE)),
+  ];
+}
+const isKeptFree = (px, pz) =>
+  keptFree.some(({ x, z, wide, back, front }) => Math.abs(px - x) < wide && pz - z > back && pz - z < front);
+
 function mark(name, kind, x, z, size = 1, turn = 0, lift = 0) {
+  if (isKeptFree(x, z) && !name.startsWith("lossStone")) {
+    return;
+  }
   // The trees in the woods are cut down first, so they stay until then (src/canals/woods-in-the-way.js).
   if (!/^(canal|city|wood)/.test(name) && canalRuns(x, z, /acacia/i.test(kind) ? 1.4 : 0.6)) {
     return;
@@ -819,9 +840,17 @@ function markEnemyStones() {
   }
 }
 
+// Where somebody put up a stone for a temple that was destroyed.
+function markLossStones() {
+  for (const { at } of lostStones()) {
+    mark("lossStone" + at, "lossStone", ...lossStoneSpot(at), 0.85);
+  }
+}
+
 export function landMarks() {
   const land = landMemory();
   marks = [];
+  keepRoom();
   clearBerths("land ");
   markFarms(land);
   markDitches(land);
@@ -829,6 +858,7 @@ export function landMarks() {
   markCities(land);
   markEnemyStones();
   markMemorials();
+  markLossStones();
   markMemphisYard();
   markSettlements(mark);
   markQuarry();

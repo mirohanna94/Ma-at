@@ -42,7 +42,7 @@ const WAYS = {
       "namingStone",
       "victoryStela",
     ],
-    ...["enemyStone", "memorialStone", "memorialStoneTall"],
+    ...["enemyStone", "memorialStone", "memorialStoneTall", "lossStone"],
   ],
   spread: [
     ...[

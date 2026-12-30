@@ -11,6 +11,7 @@ import {
   riverLens,
   viewFromFlight,
 } from "./court-flight.js";
+import { raid } from "./raid-clock.js";
 import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
 import { mayBeCity } from "../map/growing-cities.js";
 import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, viewMinX, VIEW_WEST } from "../map/geography.js";
@@ -196,6 +197,11 @@ export const flyBack = () => flyTo(0, viewGoal);
 
 const above = { ...view }; // where the camera would be, if it weren't down behind the barge
 
+// Something heavy has come down close by. It dies away in half a second.
+let shaking = 0;
+export const shakeView = (amount) => (shaking = Math.max(shaking, amount));
+const stillPlease = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+
 export function moveCamera(seconds) {
   let lift = 0;
   if (advanceFlight(seconds)) {
@@ -231,6 +237,13 @@ export function moveCamera(seconds) {
   const height = Math.max(lift + Math.sin(view.el) * view.d, groundHeight(cameraX, cameraZ) + clearOfGround);
   camera.position.set(-cameraX, height, cameraZ);
   camera.lookAt(-view.x, lift, lookZ);
+  if (shaking > 0.002) {
+    if (!stillPlease?.matches) {
+      camera.position.x += (Math.random() - 0.5) * shaking;
+      camera.position.y += (Math.random() - 0.5) * shaking;
+    }
+    shaking *= Math.exp(-seconds * 7);
+  }
   const zoomScale = Math.max(1 - SHARPER * flight.at ** 4 + onTheRiver() * (1 - flight.at ** 4), view.d / 40);
   stage.fog.near = view.d * 1.3 + 14;
   stage.fog.far = view.d * 2.6 + 60;

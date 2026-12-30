@@ -85,6 +85,14 @@ export function newGuest(role, more) {
   return guest;
 }
 
+// Somebody who came to court before, and whose face and name were kept somewhere else in the meantime.
+export function guestAgain(person) {
+  const store = laterStore();
+  const guest = "guest" + ++store.id;
+  store.guests[guest] = person;
+  return guest;
+}
+
 // What is still to be heard of, for when somebody it is about has changed.
 export const stillToCome = () => laterStore().due;
 
