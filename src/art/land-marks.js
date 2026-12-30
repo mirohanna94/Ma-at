@@ -330,7 +330,7 @@ function markDitches(land) {
 const citySpots = {};
 
 // How big each thing is drawn, where it isn't 1.
-const STATUE_SIZE = {
+export const STATUE_SIZE = {
   pharaoh: 1.5,
   kneelingPharaoh: 1.45,
   sphinx: 1.05,
