@@ -25,6 +25,7 @@ import {
 import {
   ARABIA_SHORE,
   ARMS,
+  byFayumLake,
   coastAt,
   deltaGreen,
   farFromStreams,
@@ -34,6 +35,7 @@ import {
   oasisGreen,
   outInRedSea,
   redSeaShore,
+  STREAMS,
 } from "../map/waters.js";
 
 // The map is finely made around the river, and in bigger pieces further out.
@@ -78,7 +80,7 @@ export function groundHeight(x, z) {
     y -= z < river ? qattaraDrop(x, z) : 0;
     y += canaanHills(x, z) + LIBYA_HILLS(x, z);
   }
-  if (z < -14 && inFayumLake(x, z) < 1.3) {
+  if (byFayumLake(x, z, 1.3)) {
     y = Math.min(y, (inFayumLake(x, z) - 1) * 0.9);
   }
   y = Math.min(y, canaanLakes(x, z));
@@ -86,7 +88,7 @@ export function groundHeight(x, z) {
   const level = levelGround(x, z);
   if (level) {
     // No city raises the banks of a channel.
-    const fromWater = clamp((farFromStreams(x, z) - 0.2) / 0.7, 0, 1);
+    const fromWater = clamp((farFromStreams(x, z, STREAMS, 1) - 0.2) / 0.7, 0, 1);
     y = lerp(y, FLOOR_HEIGHT, level * fromWater * (1 - canalBed(x, z)));
   }
   if (x < coast) {
