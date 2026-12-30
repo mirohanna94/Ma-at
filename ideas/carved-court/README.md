@@ -31,6 +31,21 @@ versions of each position. Approved the same day ("Love em - put it in"), and in
 
 The rule is in `src/rules/court-figures.js`.
 
+## A boat to set sail
+
+Asked for on 2026-12-30: a boat on the wall to set sail, with four or five boats that take turns, a new one for each ruler.
+Built, and waiting for a yes.
+
+- The boat is at the foot of the wall, between the two other ways out of the court. Pressing it takes the camera straight up
+  to all of Egypt, where you choose a city, just as the Cities button does. That button is still there.
+- There are four boats, all real ones from tomb walls (`four-boats.jpg`). Each new pharaoh has the next one, and after the
+  fourth the first comes back. It goes by the number of the reign, so nothing new is saved.
+- When the boat can't sail, it loses its paint, like somebody you've already seen.
+- Prisoners sat on the cabin of the second boat, and they were left off.
+- While he is still the pharaoh's son, there is no boat on the wall.
+
+The pictures are made by `tools/carve-walls/court_boats.py`.
+
 ## The faces in the dialogs, carved as well
 
 In the game since the same day. `one-face-five-moods.jpg` was the first try, and `faces-in-stone.jpg` is
