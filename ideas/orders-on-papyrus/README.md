@@ -1,8 +1,18 @@
 # Orders on papyrus
 
-A draft of the season's orders as papyrus scrolls round a scribe on the floor instead of four standing stones. Not in the game. Waiting for Yousef.
+The season's orders as papyrus scrolls round a scribe on the floor, instead of the four standing stones. **Approved on 2026-12-30
+("add scrolls") and in the game**: `src/scribe/`. What follows is how it came about. `draft/` and `table/` are the last draft.
 
-Try it: https://claude.ai/artifact/9yA6qYX6MYMp1BbybrzVWM or open `draft/index.html` through a small web server.
+How the game differs from the draft:
+
+- The vizier writes with the game's own rules and leaves about 4,000 sacks in the store. In 60 played games the grain ran out in 1 to 2
+  of every 100 seasons, the same as with the old advice. Without that reserve it was 3.
+- A wish that you tell the vizier is carried out: a canal is begun, or people are sent to the building, the gold or the soldiers.
+- A crooked vizier writes that one group digs for gold, sends more and keeps what they bring. Nothing happens yet to one who is caught.
+- Left out: the family's evening wishes, and dragging seals. You touch a seal and then the work.
+- The palace is reached from the court, not from beside the orders.
+
+The draft: https://claude.ai/artifact/9yA6qYX6MYMp1BbybrzVWM or open `draft/index.html` through a small web server.
 
 ## Why
 

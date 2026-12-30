@@ -207,7 +207,7 @@ export function comesTo(job, more = null) {
       .sort((one, other) => RANK[one.kind] - RANK[other.kind])
       .map(({ text }) => text.replace(/^\+(\d)/, "+$1")),
   ];
-  return more === null ? look() : withCrew(more, job, look);
+  return more === null ? look().slice(0, 3) : withCrew(more, job, look).slice(0, 2);
 }
 // What the scroll says that a mine brings, when the vizier has written down only some of the people who are there.
 export function claimOf(job) {

@@ -1,6 +1,6 @@
 # Land that differs from city to city
 
-Built on a branch with the third papyrus draft. Not live, and not yet judged by Yousef.
+In the game with the papyrus scrolls (2026-12-30), which show the grain of each city. The numbers below are still open to change.
 
 ## What was asked
 
@@ -25,11 +25,11 @@ came from. So it didn't matter for the grain which city you sent. That's also wh
   for this, and for no text that explains it.
 - Land goes to sand by 3 in 100 a season while all of a city's people are away, and comes back slowly once some are home.
 - When the river leaves a city (already in the game), its land dries out too.
-- Canals that turn dry land green are being built on another branch. `canalGreens` in the file is where they come in.
+- Canals turn dry land green (`canalGreens` in `src/canals/canals.js`).
 - Games that were saved before get the real country.
 
-The player hears when a city's land becomes noticeably better or worse. The grain of each city is only shown in the papyrus
-draft. The stones in the live game don't show it yet, so this rule shouldn't go live without a place that does.
+The player hears when a city's land becomes noticeably better or worse. The grain of each city is on
+the scroll of the cities (`src/scribe/sheet.js`).
 
 ## What the test games say
 

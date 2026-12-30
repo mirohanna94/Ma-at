@@ -5,8 +5,8 @@ G=json.load(open('seal-strokes.json'));N=220
 cities=dict(sais='𓈤',bubastis='𓈳',memphis='𓈠',herakleopolis='𓉌',hermopolis='𓉆',abydos='𓈽',thebes='𓈹',edfu='𓈷',elephantine='𓈶')
 # The signs of the guilds, from src/guilds/text.js, and the guilds that are in the draft: now, and two years later.
 guilds=dict(scribes='𓏞',builders='𓊨',artists='𓏟',smiths='𓋊',soldiers='𓀎',boatmen='𓊞',merchants='𓍝',keepers='𓃢',physicians='𓄿',winemakers='𓋆',canalmen='𓈘',papyrusmakers='𓇅',weavers='𓋲',miners='𓈋')
-guilds['farmers']='𓍁'
-drawn=dict(memphis=['builders','smiths'],edfu=['soldiers'],abydos=['keepers'],thebes=['artists'],sais=['weavers'],hermopolis=['papyrusmakers'],bubastis=['winemakers'],elephantine=['boatmen'])
+guilds['woodcutters']='𓆱';guilds['farmers']='𓍁'
+drawn={n:[g for g in guilds if g not in('farmers','canalmen')] for n in cities}
 def emblem(city,guild,box,thick):
     line=np.zeros((N*4,N*4),np.uint8);w=int(box*.30*4);cv2.line(line,(N*2-w,int(N*1.5)),(N*2+w,int(N*1.5)),255,int(thick*2.4),cv2.LINE_AA)
     return np.maximum(np.maximum(one(cities[city],box*.62,thick*.75,True,-.41,.36),one(guilds[guild],box*.94,thick,False,.13,.74)),cv2.resize(line,(N,N),interpolation=cv2.INTER_AREA).astype(np.float32)/255)
@@ -38,7 +38,7 @@ rim=d.astype(np.float32)
 def tint(img,hue,sat,val):
     h=cv2.cvtColor(np.clip(img,0,255).astype(np.uint8),cv2.COLOR_BGR2HSV).astype(np.float32);h[...,0]=(h[...,0]+hue)%180;h[...,1]*=sat;h[...,2]*=val;return cv2.cvtColor(np.clip(h,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR)
 # (turn of the colour, strength, brightness): every trade has its own
-tints=dict(farmers=(-78,.42,1.02),builders=(12,1.3,.78),soldiers=(82,1.05,.80),keepers=(20,.35,.62),smiths=(-86,1.0,.86),artists=(0,1.15,1.08),weavers=(-72,.95,1.05),winemakers=(72,.8,.62),papyrusmakers=(-44,1.0,.86),boatmen=(-12,1.1,.74))
+tints=dict(scribes=(-60,.5,1.12),merchants=(-28,1.05,1.0),physicians=(48,.75,1.0),miners=(-80,.55,.6),woodcutters=(-100,.7,.62),farmers=(-78,.42,1.02),builders=(12,1.3,.78),soldiers=(82,1.05,.80),keepers=(20,.35,.62),smiths=(-86,1.0,.86),artists=(0,1.15,1.08),weavers=(-72,.95,1.05),winemakers=(72,.8,.62),papyrusmakers=(-44,1.0,.86),boatmen=(-12,1.1,.74))
 def save(img,al,f,w=N,q=86):
     im=Image.fromarray(np.dstack([cv2.cvtColor(np.clip(img,0,255).astype(np.uint8),cv2.COLOR_BGR2RGB),al.astype(np.uint8)]));im.thumbnail((w,w),Image.LANCZOS);im.save(f'out/{f}.webp',quality=q)
 every=[(n,g) for n in cities for g in ['farmers']+drawn.get(n,[])]
@@ -60,7 +60,7 @@ al=np.clip((lab[...,2]-133)/6,0,1);body=np.clip((178-lab[...,0])/12,0,1);al=np.m
 al[640:, :]*=(lab[640:,:,2]>136);bin=(al>.4).astype(np.uint8);n,l,s,_=cv2.connectedComponentsWithStats(cv2.dilate(bin,np.ones((3,3))));k=1+np.argmax(s[1:,4])
 core=cv2.morphologyEx(((l==k)&(bin>0)).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((15,15)));core[:185]=0;core[690:]=0;al=np.maximum(al*(l==k),core)
 P=Image.fromarray(np.dstack([im[...,::-1],(cv2.GaussianBlur(al.astype(np.float32),(3,3),0)*255).astype(np.uint8)]));P=P.crop(P.getchannel('A').point(lambda v:255*(v>60)).getbbox());P.thumbnail((400,480));P.save('out/closing.webp',quality=86);print(P.size)
-S=Image.new('RGB',(1440,560),'#4a3424')
+S=Image.new('RGB',(1440,2900),'#4a3424')
 for i,(n,g) in enumerate(every):
     x=Image.open(f'out/seal-{n}-{g}.webp').resize((150,150));S.paste(x,(i%9*158,10+i//9*185),x);x=x.resize((44,44),Image.LANCZOS);S.paste(x,(i%9*158+110,130+i//9*185),x)
 S.save('x/s2.png')

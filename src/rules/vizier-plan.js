@@ -21,6 +21,7 @@ const TURNED = { loyalty: 35, plot: 25 }; // when the commander is working again
 const A_YEAR = 3; // this long the vizier leaves people at home if the pharaoh sent them there
 const UNTIL_THE_HARVEST = [2, 1, 3]; // seasons
 const WORTH = { skill: 9, there: 4, homesick: 8, love: 0.05 }; // against hundreds of sacks lost at the harvest
+const RESERVE = 10; // hundreds of measures of grain that stay in the store in case the river is bad
 const HARVEST_LOST = 14; // hundreds of sacks, for the only group of a city with ordinary land
 const CRAFTSMEN_FARM = 0.4;
 const HOME_TRADES = { scrolls: "papyrusmakers", looms: "weavers", wood: "woodcutters", statues: "artists" };
@@ -113,7 +114,7 @@ export function writeAgain() {
   placeEveryone();
   const goal = plan.goal && GOALS[plan.goal.which];
   const share = goal?.keep ?? 1;
-  let budget = (spareGrain() / UNTIL_THE_HARVEST[state.season]) * share;
+  let budget = ((spareGrain() - RESERVE) / UNTIL_THE_HARVEST[state.season]) * share;
   const badly = (crew, place) =>
     missedAtHome(crew) -
     (skillAt(crew, place) === "best" ? WORTH.skill : 0) -

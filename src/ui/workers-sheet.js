@@ -10,7 +10,7 @@ import {
   patienceLost,
   startChanging,
 } from "../rules/changed-orders.js";
-import { isOut } from "../rules/childhood.js";
+import { crewsWorking } from "../rules/city-crews.js";
 import { placeEveryone } from "../rules/orders.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
@@ -61,7 +61,7 @@ export async function openWorkers() {
 
 // `where` is where somebody has just gone, or "start" or "picked".
 function somebodyMoved(where) {
-  if (state.childhood) {
+  if (state.childhood && !ordersGiven()) {
     fatherSays(where);
   }
   if (where !== "picked") {
@@ -81,7 +81,7 @@ function closeStones() {
 function refreshPage() {
   const [given, changing, boy] = [ordersGiven(), changingOrders(), !!state.childhood];
   byId("wok").hidden = given;
-  byId("wok").disabled = boy && !isOut();
+  byId("wok").disabled = boy && !crewsWorking().length;
   byId("think").hidden = !changing;
   byId("change").hidden = !given;
   byId("summon").hidden = boy || (given && !state.called);
