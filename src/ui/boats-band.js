@@ -1,15 +1,22 @@
 // The boats, on the stone beside the season's orders: the river people's feluccas, how to get more of them and keep them sound, where each
 // cedar boat is, what the donkeys carry instead, and building another.
+import { workTime } from "./city-work-panel.js";
 import { byId, make } from "../lib/dom.js";
+import { acaciaCanBeBoats, boatmenAtWork } from "../guilds/benefits.js";
 import {
   boatOf,
   boatsKnown,
+  boatReadyIn,
+  boatTakes,
+  boatToMend,
   buildBoat,
   canBuild,
+  canMendWith,
   fleet,
   freeBoats,
   goalName,
-  TO_BUILD,
+  mendBoat,
+  TO_MEND,
 } from "../rules/boats.js";
 import {
   areHired,
@@ -34,6 +41,8 @@ import {
   needMending,
   spareFeluccas,
 } from "../rules/feluccas.js";
+import { fetchesStone, waitingAtQuarry } from "../rules/stone-boats.js";
+import { boatsLoading, canStepIn } from "../rules/loading.js";
 import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
@@ -41,7 +50,11 @@ import { amountOf, unitOf } from "../text/amounts.js";
 import { BAND } from "../text/boats.js";
 import { RIVER_BAND } from "../text/headman.js";
 import { WHEN } from "../text/metals.js";
+import { QUAY_PANEL } from "../text/harbour-master.js";
+import { openQuay } from "./quay-view.js";
 import { saveGame } from "./saves.js";
+import { openSheet } from "./sheets.js";
+import { closeTrades } from "./trades-panel.js";
 
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
 const things = (thing, amount) =>
@@ -129,16 +142,69 @@ export function showBoats() {
   });
   const lines = [
     ...loads.filter(boatOf).map((load) => fill(BAND.sailing, { ...about(load), boat: boatOf(load).n })),
-    ...freeBoats().map((boat) => fill(BAND.waiting, { boat: boat.n })),
+    ...freeBoats().map((boat) => fill(BAND[boat.plain ? "waitingPlain" : "waiting"], { boat: boat.n })),
     ...(fleet().boats.length ? [] : [BAND.none]),
     ...loads.filter(({ by }) => by === "donkey").map((load) => fill(BAND.donkeys, about(load))),
+    ...(waitingAtQuarry() ? [fill(BAND.stone, { things: things("stone", waitingAtQuarry()) })] : []),
     ...(fleet().building ? [BAND.building] : []),
+    ...(fleet().yard
+      ? [
+          boatReadyIn()
+            ? fill(BAND[fleet().yard.plain ? "beingBuilt" : "inTheYard"], { time: workTime(boatReadyIn()) })
+            : BAND.yardWaits,
+        ]
+      : []),
   ].map(line);
   band.replaceChildren(...(feluccasKnown() ? riverPeople() : []), words, ...lines);
-  if (!fleet().building) {
+  if (canStepIn() && boatsLoading().length) {
     band.append(
-      choice(BAND.build, fill(BAND.needs, wood(TO_BUILD)), canBuild(), buildBoat),
+      choice(
+        QUAY_PANEL.go,
+        boatsLoading()
+          .map((boat) => fill(QUAY_PANEL.loading, { boat: boat.n }))
+          .join(". "),
+        true,
+        () => {
+          closeTrades();
+          openSheet(null).then(() => openQuay());
+        },
+      ),
+    );
+  }
+  const worn = boatToMend();
+  if (worn) {
+    band.append(
+      line(fill(BAND.worn, { boat: worn.n })),
+      ...Object.keys(TO_MEND).map((wood) =>
+        choice(
+          fill(BAND.mendWith, { wood }),
+          fill(BAND.mendTakes, { things: things(wood, TO_MEND[wood]) }),
+          canMendWith(wood),
+          () => mendBoat(worn, wood),
+        ),
+      ),
+    );
+  }
+  if (!fleet().building && !fleet().yard) {
+    band.append(
+      choice(
+        BAND.build,
+        fill(BAND[boatmenAtWork() ? "needs" : "needsPlain"], wood(boatTakes("cedar"))),
+        canBuild(),
+        () => buildBoat(),
+      ),
+      ...(acaciaCanBeBoats()
+        ? [
+            choice(
+              BAND.buildFromAcacia,
+              fill(BAND.needsAcacia, reeds(boatTakes("acacia"))),
+              canBuild("acacia"),
+              () => buildBoat("acacia"),
+            ),
+          ]
+        : []),
       line(`${fill(BAND.have, wood(state))} ${canBuild() ? "" : BAND.where}`),
+      ...(boatmenAtWork() ? [] : [line(BAND.boatmen)]),
     );
   }
   return true;

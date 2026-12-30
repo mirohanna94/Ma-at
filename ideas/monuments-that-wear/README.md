@@ -5,7 +5,8 @@ same goes for everything that gets built: "decaying and decaying more and fully 
 tear him down. Every city should have a scene of being destroyed. Broken things should look torn at by warriors, not
 cleanly cut, and the game shouldn't say "hack".
 
-**Built on a branch.** What was said about it (2026-12-29):
+**In the game since 2026-12-30**, with the raid scene, the fading, the temple that was destroyed and what falls and breaks
+(Yousef saw a clip of it, said "looks good!" and chose "Put it all in"). What was said about it (2026-12-29):
 
 - The decay and the broken looks are good.
 - The first raid was ridiculous: it looked as if the people ran out of their own town and then broke down its walls. It was
@@ -17,7 +18,7 @@ cleanly cut, and the game shouldn't say "hack".
 - The third raid is better. They should fight one against one, with more space, spread all over the city, on rooftops and in
   streets, and the player should be able to zoom in.
 
-The fights of one against one and the fading wait for a verdict. The numbers, the words and the scenes are Claude's.
+The fights were taken out of the raid again. The numbers, the words and the scenes are Claude's.
 
 ## How it works
 
@@ -28,20 +29,51 @@ The fights of one against one and the fading wait for a verdict. The numbers, th
 - The overseer of works comes when something starts to crumble, at most once in five seasons.
 - A contented city looks after its own statues. The golden gods don't wear, because priests tend them every day.
 - What wears or is mended fades from one look into the next for about three seconds, as the barge goes by.
-- When a city is lost, the view goes there and you see it happen, for 28 seconds. "Go on" ends it. The enemy runs in from
-  outside and fights the guard, and only when the last of the guard is down does anything burn or break. A few words over the
-  map say who is who. The city's name, the news and the enemy's tents wait until it's over. The enemy breaks whatever the
-  pharaoh built nearby too. Once the city is free it is built up again over five seasons.
-- Nobody vanishes. Everybody near the city sees them coming, runs away round it, and walks back to their work afterwards. The
-  people across the river stand and watch.
+- When a city is lost, the view goes there and you see it burn, for 17 seconds, from the side that the enemy came from. "Go on"
+  ends it. The fight itself isn't drawn: The verdict on the small fighters was that it "should look either crazy real or
+  not at all", and the crazy real one is `ideas/raid-on-thebes/`. The city's name, the news and the enemy's tents wait until
+  it's over. The enemy breaks whatever the pharaoh built nearby too. Once the city is free it is built up again, over ten
+  seasons, or two with the builders’ guild (`ideas/guilds/README.md`).
+- Nobody vanishes. Everybody near the city runs away round it, and walks back to their work afterwards. The people across
+  the river stand and watch.
 - A golden god comes out broken in one of three ways, whoever did it: battered but standing, toppled beside his plinth, or in
   pieces. For a while the only difference between a crowd's work and an enemy's was a missing head, which told you nothing.
+- What falls really breaks (Yousef, 2026-12-29: it "should be able to break randomly in different ways", crumble, and then be kept
+  "as flat geometry", and "apply same trick to other things"). Osiris, the gate towers of temples and the obelisks topple, hit
+  the ground and go to pieces, worked out by `src/art/break-once.js`. Once they lie still, the whole heap is one shape. A
+  number in the saved game says how it broke. Osiris has thousands of ways, and each building has six, in two of which a
+  temple's towers don't fall but are broken where they stand.
+- The rubble is solid: people and animals go round it (`src/map/rubble.js`).
 - At Abydos they put ropes round Osiris and pull him over. Afterwards somebody comes about the pieces, as Isis did.
 - Abydos, Hermopolis and Thebes can now be attacked, which they couldn't be before.
 
 ![Osiris and a temple, fading from whole to crumbling](fading.jpg)
 
+![Osiris after three falls, and three broken temples](another-way-each-time.jpg)
+
 ![Three gods, each broken in three ways](broken-gods.jpg)
+
+## A temple that was destroyed
+
+Yousef, 2026-12-29: "option to rebuild an even greater temple if one has been destroyed - or to build a small plaque to
+memorialize the loss". In the game too. Nothing was said about its words and prices. Raiders now leave a temple as a ruin.
+
+- **Who comes.** The keeper of its keys, once nobody holds the city. He has the god at his sister's house, behind the flour. The
+  same talk can be had later from the temple's window on the map.
+- **Greater.** It takes 1.6 times the stone and counts for half as much again. The old carved blocks go inside the new walls,
+  which saves 50 blocks, or into the front where people can read them. People take the ruin down row by row, and then lay the
+  hall, the inner gate, the court and the great front. The obelisks and the flags are pulled up last.
+- **A small stone.** It costs 10 blocks. It can say what stood there, who destroyed it, who died, that nobody mended the roof, or
+  something that never happened. Four people pull it upright. It stays, even if a temple is built there again.
+- **Months later.** The masons find an older pit under the floor, the god is carried home, and somebody comes about what the
+  stone says: a girl who copies the signs, a salt trader from the enemy's side, the woman who knew the boy without a name. If
+  nothing is built, people begin to sing to the stone, and the greater temple is offered again.
+- It can also be mended as it was, or left.
+- Everything but the two things asked for is Claude's pick: prices, words, people and what each does to feelings.
+
+![The ruin, the work going on, and the greater temple](greater-temple.jpg)
+
+![The small stone being pulled upright](small-stone.jpg)
 
 ## The battles
 

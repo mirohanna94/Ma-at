@@ -1,4 +1,9 @@
 // Who marches on Egypt, and why. The state of a march is kept in state.invasion, explained in docs/STATE.md.
+import { isWalled } from "../guilds/city-walls.js";
+import { scoutsSee } from "../horses/horses.js";
+import { companiesAt, THEBES } from "../army/companies.js";
+import { spyWeighs } from "../army/spy.js";
+import { comparedInWords, sizeInWords } from "../army/words.js";
 import { kushKeepsPeace } from "../lands/nubia.js";
 import { armyStrength } from "../rules/battle.js";
 import { peopleDie } from "../rules/deaths.js";
@@ -119,6 +124,9 @@ export function setOut() {
   const city = +draw(targets(foe));
   const spy = state.pers.eyes || { honest: 1 };
   const spySees = !!state.towers || (spy.honest > 0.4 && random() < 0.6);
+  // Riders far out in the desert see them as early as a spy does, and they have no reason to lie about it.
+  const ridersSee = scoutsSee();
+  const early = spySees || ridersSee;
   const { noble } = state.cities[city];
   // A leader who can't stand you, or who loves gold and keeps things to himself, may have come to an agreement.
   const agreed =
@@ -135,9 +143,9 @@ export function setOut() {
       1,
       5,
     ),
-    seenBy: spySees ? "eyes" : "border",
+    seenBy: spySees ? "eyes" : ridersSee ? "riders" : "border",
     began: state.turn,
-    at: state.turn + (spySees ? 2 : 1),
+    at: state.turn + (early ? 2 : 1),
     chief: makeChief(foe, ENEMIES[foe].names),
     ask: [],
     inside: random() < agreed ? 1 : 0,
@@ -174,13 +182,18 @@ export function rememberWrong(foe, more = {}) {
 const withThePeople = () => state.cities[march().city].you >= 34;
 export const peopleHelp = withThePeople;
 
+// The companies who would be there: those in the city, and those that the commander brings from Thebes.
+export const defenders = () => [...new Set([...companiesAt(march().city), ...companiesAt(THEBES)])];
+
 // How strong you'd be at the city today.
 export function ourStrength() {
   const { plan, opened, brave } = march();
   const wall = plan === "walls" || plan === "shelter";
+  const high = wall && !opened && isWalled(march().city);
   return clamp(
-    armyStrength() +
-      (wall && !opened && (plan === "shelter" || withThePeople()) ? 1 : 0) +
+    armyStrength(undefined, defenders()) +
+      (wall && !opened && (high || plan === "shelter" || withThePeople()) ? 1 : 0) +
+      (high ? 1 : 0) +
       (brave ? 1 : 0) -
       (opened ? 1 : 0) -
       (march().hidden ? 1 : 0),
@@ -208,8 +221,10 @@ export function fill(text, more = {}) {
     him: her ? "her" : "him",
     his: her ? "her" : "his",
     general: COURT.general.n,
-    us: ourStrength(),
-    n,
+    us: sizeInWords(ourStrength()),
+    n: sizeInWords(n),
+    matched: comparedInWords(ourStrength(), n),
+    weighed: spyWeighs(ourStrength(), n, "defend"),
     ...more,
   };
   for (const word of Object.keys(words)) {

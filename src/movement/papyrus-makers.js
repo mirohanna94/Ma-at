@@ -1,5 +1,6 @@
 // The people who make papyrus, on the bank beside their own city. Each month of a season has its own work: the reeds are
 // cut, the strips are laid and pressed, the sheets dry in the sun, and the rolls go down to a boat.
+import { GOODS_BOAT_OUT, goodsBoat } from "./river-traffic.js";
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
@@ -7,11 +8,15 @@ import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { at, bankOf, bankWork, HALF_WIDTH, put, work } from "./bank-work.js";
+import { rollPapyrus, sheetAt } from "./papyrus-rolls.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
+import { fallen } from "./strokes.js";
 
 const REEDS = 14;
 const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
+const SECONDS_A_CLUMP = A_MONTH / REEDS;
+const LONG_AGO = 2; // clumps
 const MOST_SHEETS = 24;
 // How far along the river from the city's gate they may settle, best first. Gold and weapons are worked at 3.6 and 5.5.
 const makers = bankWork("scrolls", [-5.6, -6.6, -7.6, -8.6, -3.9, 8.2, 9.2, 10.2]);
@@ -23,16 +28,18 @@ function reedBed(place, cut, grown, time) {
     const away = riverHalfWidth(x) - 0.12 + Math.floor(i / 7) * 0.24 + unevenness(i, 2) * 0.08;
     const z = riverZ(x) + place.side * away;
     const y = Math.max(groundHeight(x, z), waterTop() - 0.12);
-    if (i < cut) {
+    if (i < Math.floor(cut)) {
       putThing("papyrusStubble", x, y + 0.05, z, i);
-    } else {
-      const sway = Math.sin(time * 1.1 + x * 2 + i) * 0.05;
-      putThing("papyrusReeds", x, y, z, i * 1.3, [1, grown * (0.9 + unevenness(i, 3) * 0.25), 1], sway);
+    }
+    const down = fallen(i < Math.floor(cut) ? (cut - i - 1) * SECONDS_A_CLUMP : 0);
+    if (down) {
+      const sway = down.tilt || Math.sin(time * 1.1 + x * 2 + i) * 0.05;
+      const { size } = down;
+      const high = size * grown * (0.9 + unevenness(i, 3) * 0.25);
+      putThing("papyrusReeds", x, y, z, i * 1.3, [size, high, size], sway);
     }
   }
 }
-
-const sheetAt = (i) => [-1.05 + (i % 6) * 0.42, -0.7 + Math.floor(i / 6) * 0.36];
 
 function drawSheets(place, count, name) {
   for (let i = 0; i < count; i++) {
@@ -50,13 +57,13 @@ function bundles(place, count) {
 }
 
 function cutReeds(place, number, time, done) {
-  reedBed(place, Math.floor(done * REEDS), 1, time);
+  reedBed(place, done * REEDS, 1, time);
   bundles(place, Math.floor(done * 9));
   const beat = time * 3 + number;
   const next = Math.min(6, Math.floor(done * REEDS) % 7);
   for (const [i, along] of [next * 0.4 - 1.15, ((next + 3) % 7) * 0.4 - 1.15].entries()) {
     const [x, z] = bankOf(place, along);
-    drawAtWork(x, z, place.side > 0 ? Math.PI : 0, "sickle", number + i, beat + i * 2);
+    drawAtWork(x, z, place.side > 0 ? Math.PI : 0, "sickle", number + i, beat + i * 2, { of: "reed" });
   }
   drawCarrier(bankOf(place, 0.2), at(place, 0.3, -0.35), number + 2, time, "sheaf");
   drawCarrier(bankOf(place, 1.1), at(place, 1.15, -0.2), number + 3, time + 4, "sheaf");
@@ -64,7 +71,7 @@ function cutReeds(place, number, time, done) {
 }
 
 function layStrips(place, number, time, done) {
-  reedBed(place, REEDS, 1, time);
+  reedBed(place, REEDS + LONG_AGO, 1, time);
   bundles(place, Math.ceil((1 - done) * 9));
   const beat = time * 3 + number;
   for (let i = 0; i < 2; i++) {
@@ -76,7 +83,7 @@ function layStrips(place, number, time, done) {
   }
   // One peels the stalks, and one beats the sheets flat.
   work(place, 0.72, 0.25, [0, -1], "sit", number + 2, beat);
-  work(place, 0.42, 0.62, [-1, 0], "maul", number + 3, beat + 3);
+  work(place, 0.42, 0.62, [-1, 0], "maul", number + 3, beat + 3, { of: "reed" });
   drawCarrier(bankOf(place, 1.15), at(place, 1.1, 0.4), number + 4, time, "waterYoke");
 }
 
@@ -94,26 +101,10 @@ function dryInTheSun(place, number, time, done) {
   drawCarrier(at(place, 1.2, 0.9), at(place, 0.9, -0.85), number + 3, time, "basket");
 }
 
-function rollAndLoad(place, number, time, done) {
+function rollAndLoad(place, number, time, done, seconds) {
   reedBed(place, 0, 0.8, time);
-  drawSheets(place, Math.ceil((1 - done) * MOST_SHEETS * 0.7), () => "papyrusSheet");
-  const stacks = Math.ceil(done * 6);
-  for (let i = 0; i < stacks; i++) {
-    put("papyrusRolls", place, 0.55 + (i % 3) * 0.32, 0.72 + Math.floor(i / 3) * 0.27, 0, 1.15);
-  }
-  const beat = time * 3 + number;
-  work(place, 0.35, 0.35, [0.3, 1], "mould", number, beat);
-  work(place, 0.95, 0.35, [0, 1], "mould", number + 1, beat + 2);
-  work(place, 1.35, 0.55, [-1, 0.3], "write", number + 2, beat);
-  drawCarrier(at(place, 1.15, 0.25), bankOf(place, 0.9), number + 3, time, "basket");
-  // The boat that will take them to the palace.
-  const x = place.x + 0.9;
-  const z = riverZ(x) + place.side * (riverHalfWidth(x) - 0.42);
-  const y = waterTop() + Math.sin(time * 1.3) * 0.012;
-  putThing("canoe", x, y, z, Math.PI / 2, [1.6, 1.3, 1.6]);
-  for (let i = 0; i < Math.ceil(done * 3); i++) {
-    putThing("papyrusRolls", x - 0.3 + i * 0.3, y + 0.09, z, 0, 0.9);
-  }
+  rollPapyrus(place, number, seconds, time);
+  work(place, 1.3, 0.5, [-0.9, 0.2], "write", number + 2, time * 3 + number);
 }
 
 const MONTHS_WORK = [cutReeds, layStrips, dryInTheSun, rollAndLoad];
@@ -125,6 +116,6 @@ export function animatePapyrus(time) {
     }
     const { month, age } = workAt(place.x);
     const done = clamp(age / A_MONTH, 0.05, 1);
-    MONTHS_WORK[month - 1](place, 2600 + index * 8, time + index * 7, done);
+    MONTHS_WORK[month - 1](place, 2600 + index * 8, time + index * 7, done, age);
   });
 }

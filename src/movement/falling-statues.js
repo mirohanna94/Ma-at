@@ -6,16 +6,18 @@ import { HALF_DEPTH, HALF_WIDTH } from "../art/city-buildings.js";
 import { cityModels } from "../art/city-models.js";
 import { groundHeight } from "../art/ground.js";
 import { landKinds } from "../art/land-models.js";
-import { putThing } from "../art/river-life-models.js";
+import { insideAHouse } from "../art/great-city.js";
+import { drawSmall } from "../art/small-scenes.js";
+import { putInPlace } from "../art/river-life-models.js";
 import { world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
-import { cityLots } from "../map/city-lots.js";
-import { clearRubble, layRubble, outlineOf } from "../map/rubble.js";
+import { lotsOf } from "../map/growing-cities.js";
+import { brokenStatues, clearRubble, layRubble, outlineOf, withinRubble } from "../map/rubble.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { isDry, roomAt } from "./angry-city.js";
-import { drawDust } from "./battle/battle.js";
+import { drawDust } from "./city-raid.js";
 import { shakeView } from "./camera.js";
 import { drawAt } from "./land-people.js";
 import { walkPose } from "./poses.js";
@@ -36,20 +38,29 @@ const ASIDE = 0.7;
 
 const statues = new Map();
 
-const besideRope = (x, z, side, size, line, i) => {
-  const far = 0.95 * size + 0.35 + i * 0.27;
-  return [x + side.x * far + side.z * line, z + side.z * far - side.x * line];
+// `much` is how big everything is drawn there, next to a city of the old size: a statue in a growing city is as small as its
+// houses, and so are the people who pull it down.
+const besideRope = (x, z, side, size, much, line, i) => {
+  const far = 0.95 * size + (0.35 + i * 0.27) * much;
+  return [x + (side.x * far + side.z * line * much), z + (side.z * far - side.x * line * much)];
 };
 
 // They may stand in a field to do this, but not in the water, a statue or a building.
-function roomToPull(index, others, [x, z]) {
+function roomToPull(index, others, much, [x, z]) {
   const { x: cityX, z: cityZ } = cityModels[index];
+  if (much < 1) {
+    return (
+      isDry(x, z) &&
+      !insideAHouse(x, z) &&
+      others.every((lot) => Math.hypot(lot.x - x, lot.z - z) > 0.5 * much)
+    );
+  }
   const inTheCity = Math.abs(x - cityX) < HALF_WIDTH + 0.15 && Math.abs(z - cityZ) < HALF_DEPTH + 0.15;
   return isDry(x, z) && !inTheCity && others.every((lot) => Math.hypot(lot.x - x, lot.z - z) > 0.5);
 }
 
 function othersIn({ index, place }) {
-  const lots = cityLots(index, state.cities[index].at);
+  const lots = lotsOf(index, state.cities[index].at);
   return (landMemory().cities[index].works ?? [])
     .filter((work) => work.list !== "statues" || work.place !== place)
     .map((work) => lots[work.list][work.place])
@@ -59,7 +70,7 @@ function othersIn({ index, place }) {
 // The directions it can be pulled in: away from the city, not on to another statue, a building or the way to the gate, and
 // with dry ground for the people at the ropes.
 function waysToFall(mark) {
-  const { x, z, size, index } = mark;
+  const { x, z, size, much, index } = mark;
   const city = cityModels[index];
   const others = othersIn(mark);
   const out = Math.atan2(x - city.x, z - city.z);
@@ -69,12 +80,13 @@ function waysToFall(mark) {
     const landing = [0.45, 0.85].map((far) => [x + side.x * far * size, z + side.z * far * size]);
     const hits = landing.filter(
       ([px, pz]) =>
-        others.some((lot) => Math.hypot(lot.x - px, lot.z - pz) < 0.62) || Math.abs(px - city.x) < 0.35,
+        others.some((lot) => Math.hypot(lot.x - px, lot.z - pz) < 0.62 * much) ||
+        Math.abs(px - city.x) < 0.35 * much,
     ).length;
     const wet = landing.filter((spot) => !roomAt(index, ...spot)).length;
-    const room = LINES.flatMap((line) => [0, 1, 2].map((i) => besideRope(x, z, side, size, line, i))).filter(
-      (spot) => roomToPull(index, others, spot),
-    ).length;
+    const room = LINES.flatMap((line) =>
+      [0, 1, 2].map((i) => besideRope(x, z, side, size, much, line, i)),
+    ).filter((spot) => roomToPull(index, others, much, spot)).length;
     return { angle, score: room - hits * 20 - wet };
   });
   const best = Math.max(...scored.map(({ score }) => score));
@@ -82,11 +94,11 @@ function waysToFall(mark) {
 }
 
 function breakOf(mark) {
-  const { kind, size, seed } = mark;
+  const { kind, size, much, seed } = mark;
   return breakOnce(landKinds[kind].shape, {
     seed,
-    foot: PLINTH.foot / size,
-    ledge: [PLINTH.wide / size, PLINTH.deep / size],
+    foot: (PLINTH.foot * much) / size,
+    ledge: [(PLINTH.wide * much) / size, (PLINTH.deep * much) / size],
     ways: waysToFall(mark),
   });
 }
@@ -116,7 +128,8 @@ function lieStill(statue) {
 
 // `marks` are all the statues that should lie broken now: { name, kind, x, z, size, seed, index, place }.
 // With `atOnce` nobody has to see them fall, because a game has just been opened.
-export function showBrokenStatues(marks, atOnce) {
+brokenStatues.show = showBrokenStatues;
+function showBrokenStatues(marks, atOnce) {
   const wanted = new Set(marks.map(({ name }) => name));
   for (const [name, statue] of statues) {
     if (!wanted.has(name) || atOnce) {
@@ -190,30 +203,40 @@ function alongWay(way, walked) {
   return null;
 }
 
+// Where they come from and go to. A growing city has no gate, so there it's a street further in.
+function throughTheGate({ x, z }, row) {
+  const inside = [x + (row - 0.5) * 0.12, z + HALF_DEPTH];
+  return [[inside[0], inside[1] + 0.45], inside];
+}
+function intoTheStreets([x, z], city) {
+  const far = Math.hypot(city.x - x, city.z - z) || 1;
+  const towards = (away) => [x + ((city.x - x) / far) * away, z + ((city.z - z) / far) * away];
+  return [towards(Math.min(far, 0.5)), towards(Math.min(far, 1.2))];
+}
+
 // Two lines of people on the side that it falls to. They let go and step aside as it comes, and walk home.
 function pullers(statue, time) {
-  const { x, z, size, side, before, age, index } = statue;
+  const { x, z, size, much, side, before, age, index } = statue;
   const across = [side.z, -side.x];
   const turn = Math.atan2(-side.x, -side.z);
-  const neck = [x + side.x * 0.1, groundHeight(x, z) + PLINTH.foot + 0.6 * size, z + side.z * 0.1];
+  const neck = [x + side.x * 0.1, groundHeight(x, z) + PLINTH.foot * much + 0.6 * size, z + side.z * 0.1];
   const others = othersIn(statue);
   const city = cityModels[index];
   LINES.forEach((line, row) => {
     const sideways = Math.sign(line);
     let first = null;
     for (let i = 0; i < IN_A_LINE && roomForMore(); i++) {
-      const place = besideRope(x, z, side, size, line, i);
-      if (!roomToPull(index, others, place)) {
+      const place = besideRope(x, z, side, size, much, line, i);
+      if (!roomToPull(index, others, much, place)) {
         continue;
       }
       first ??= place;
       const number = 700 + index * 20 + row * IN_A_LINE + i;
       const away = age - before - 0.25;
-      const aside = [place[0] + across[0] * sideways * ASIDE, place[1] + across[1] * sideways * ASIDE];
-      const inGate = [city.x + (row - 0.5) * 0.12, city.z + HALF_DEPTH];
-      const outside = [inGate[0], inGate[1] + 0.45];
+      const aside = [0, 1].map((axis) => place[axis] + across[axis] * sideways * ASIDE * much);
+      const [outside, inGate] = much < 1 ? intoTheStreets(aside, city) : throughTheGate(city, row);
       const way = away > 0 ? [place, aside, outside, inGate] : [inGate, outside, place];
-      const walked = away > 0 ? away * PACE : lengthOf(way) - (COME - age) * PACE - i * 0.05;
+      const walked = away > 0 ? away * PACE * much : lengthOf(way) - ((COME - age) * PACE - i * 0.05) * much;
       if (age < COME && walked < 0) {
         continue; // still inside
       }
@@ -222,19 +245,25 @@ function pullers(statue, time) {
         continue;
       }
       if (step) {
-        drawAt(...step.at, step.facing, walkPose(walked * 13 + i, 0.8), number, 0, false);
+        drawAt(...step.at, step.facing, walkPose((walked * 13) / much + i, 0.8), number);
       } else {
         const strain = Math.sin(time * 5) * 0.3;
-        drawAt(...place, turn, walkPose(i + strain, 0.9, "haul"), number, 0, false);
+        drawAt(...place, turn, walkPose(i + strain, 0.9, "haul"), number);
       }
     }
     if (first && age > COME && age < before) {
-      const hand = [first[0], standingHeight(...first) + 0.3, first[1]];
+      const hand = [first[0], standingHeight(...first) + 0.3 * much, first[1]];
       const [dx, dy, dz] = hand.map((value, axis) => value - neck[axis]);
       const flat = Math.hypot(dx, dz);
       const middle = neck.map((value, axis) => (value + hand[axis]) / 2);
       const long = Math.hypot(flat, dy);
-      putThing("ropeAlong", ...middle, Math.atan2(dx, dz), [1.6, 1.6, long], -Math.atan2(dy, flat));
+      putInPlace(
+        "ropeAlong",
+        ...middle,
+        Math.atan2(dx, dz),
+        [1.6 * much, 1.6 * much, long],
+        -Math.atan2(dy, flat),
+      );
     }
   });
 }
@@ -250,7 +279,8 @@ export function animateFallingStatues(seconds, time) {
     statue.age += seconds;
     statue.side ??= statue.fall.side;
     if (statue.before) {
-      pullers(statue, time);
+      const { much } = statue;
+      withinRubble(() => drawSmall(() => pullers(statue, time), much));
     }
     if (statue.fall && statue.age > statue.before) {
       statue.fall.step(seconds);
@@ -265,10 +295,17 @@ export function animateFallingStatues(seconds, time) {
     }
     keepClear(statue, seconds);
     if (statue.landed) {
-      const { x, z, side, size, landed, seed } = statue;
+      const { x, z, side, size, much, landed, seed } = statue;
       const since = statue.age - landed;
-      drawDust(x + side.x * 0.75 * size, z + side.z * 0.75 * size, since, 1.7, seed);
-      drawDust(x + side.x * 0.4 * size, z + side.z * 0.4 * size, since - 0.1, 1.2, seed + 3);
+      drawDust(x + side.x * 0.75 * size, z + side.z * 0.75 * size, since, 1.7 * much, seed, putInPlace);
+      drawDust(
+        x + side.x * 0.4 * size,
+        z + side.z * 0.4 * size,
+        since - 0.1,
+        1.2 * much,
+        seed + 3,
+        putInPlace,
+      );
     }
   }
 }

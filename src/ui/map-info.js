@@ -1,6 +1,7 @@
 // The small windows about a city, a ruin, a building or a workplace.
 import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
+import { campText } from "../army/words.js";
 import { THE_CITY } from "../text/childhood.js";
 import { stepAway } from "./beside-you.js";
 import { sayOnBoard } from "./on-the-water.js";
@@ -11,12 +12,16 @@ import { byId, make } from "../lib/dom.js";
 import { SITE_BY_ID } from "../map/sites.js";
 import { screenHeight, screenWidth } from "../movement/camera.js";
 import { goldFrom, pullDownOwn, stoneFrom } from "../rules/building.js";
+import { artisansThere, whoRaisesIt } from "../guilds/great-works.js";
+import { SHARED } from "../guilds/great-works-text.js";
 import { askAboutForebear, isForebears } from "../rules/forebears.js";
 import { crewText } from "../rules/crews.js";
 import { masonsAtWork, MEMPHIS } from "../rules/masons.js";
 import { moodText, whyLines } from "../rules/city-moods.js";
 import { refusesToWork } from "../rules/cities.js";
 import { mineCost } from "../rules/mine.js";
+import { WINDOW } from "../mines/text.js";
+import { isEmptyMine, mineLines } from "./mine-lines.js";
 import { siteHasWater } from "../rules/river.js";
 import { estimateText } from "../rules/orders.js";
 import { standWith } from "../rules/stand.js";
@@ -36,7 +41,11 @@ import { BUILDINGS, WORKPLACES } from "../text/places.js";
 import { buildingWall, wallFading } from "../text/walls.js";
 import { CARE } from "../text/upkeep.js";
 import { osiris, stillServes } from "../rules/upkeep.js";
+import { lostTemple } from "../events/lost-temple.js";
+import { canBeReached, hasItsStone, isDestroyed, stoneAt, wordsOnStone } from "../rules/lost-temples.js";
+import { GREATER_TEMPLE, LOSS_STONE, PANEL as LOST_PANEL } from "../text/lost-temple.js";
 import { careFor } from "./upkeep-panel.js";
+import { cityWorkFor } from "./city-work-panel.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { personFor } from "./people.js";
@@ -111,10 +120,20 @@ export function showCityInfo(index, x, y) {
     ...(townText(index) ? [make("div", "", townText(index))] : []),
     ...feelingLines(city).map((text) => make("div", "", text)),
     ...shopText(index).map((text) => make("div", "", text)),
+    ...(!city.held && campText(index) ? [make("div", "", campText(index))] : []),
     ...(city.held
       ? [make("div", "ill", capital(enemyName()) + " have taken it. Your commander can try to win it back.")]
       : marching() && march().city === index && !march().quiet
-        ? [make("div", "ill", capital(enemyName()) + " are on their way here.")]
+        ? [
+            make(
+              "div",
+              "ill",
+              capital(enemyName()) +
+                (march().siege
+                  ? " are camped outside its wall, and can’t get in."
+                  : " are on their way here."),
+            ),
+          ]
         : []),
     ...(refusesToWork(city) ? [make("div", "ill", REFUSING)] : []),
     ...(city.moved
@@ -141,6 +160,14 @@ export function showCityInfo(index, x, y) {
           ),
         ]
       : []),
+    ...cityWorkFor(index, () => {
+      if (state.q.length) {
+        infoEl.hidden = true;
+        runQueue();
+      } else {
+        showCityInfo(index, x, y);
+      }
+    }),
     button,
   );
   placePopup(infoEl, x, y);
@@ -176,7 +203,7 @@ export function showRuinInfo(index, x, y) {
 
 export async function showBuildingInfo(building, index, x, y) {
   const asked = ++popupsAsked;
-  const picture = await readyWall(buildingWall(building, state.reign));
+  const picture = building.bare ? null : await readyWall(buildingWall(building, state.reign));
   if (busy || asked !== popupsAsked) {
     return; // the player has moved on to something else
   }
@@ -185,7 +212,7 @@ export async function showBuildingInfo(building, index, x, y) {
   const kind = BUILDINGS[building.type];
   infoEl.replaceChildren(
     ...(picture ? [picture] : []),
-    make("h3", "", kind.n),
+    make("h3", "", building.great ? GREATER_TEMPLE.name : kind.n),
     make(
       "div",
       "",
@@ -215,12 +242,55 @@ export async function showBuildingInfo(building, index, x, y) {
         : building.type === "fort"
           ? [make("div", "", "The army fights better for it.")]
           : []),
+    ...(building.great ? [make("div", "", GREATER_TEMPLE.stones[building.stones])] : []),
     ...careFor(building, () => showBuildingInfo(building, index, x, y)),
-    ...wallHistory(building),
+    ...(building.bare
+      ? [make("div", artisansThere() ? "" : "ill", SHARED.info[artisansThere() ? "going" : "waiting"])]
+      : wallHistory(building)),
     ...(building.grudge
       ? [make("div", "ill", "Low on the back wall, somebody from Memphis has carved what they think of you.")]
       : []),
+    ...lossStoneLines(building),
+    ...decideLostTemple(building),
     buildingButton(building, index),
+  );
+  placePopup(infoEl, x, y);
+}
+
+// What is written on the stone that stands beside it.
+function lossStoneLines({ at }) {
+  const stone = stoneAt(at);
+  return stone ? [make("div", "", LOSS_STONE.beside + " " + wordsOnStone(stone))] : [];
+}
+
+// Its keeper comes to talk about it.
+function decideLostTemple(building) {
+  if (!isDestroyed(building) || !canBeReached(building)) {
+    return [];
+  }
+  const button = make("button", "goto", LOST_PANEL.decide);
+  button.type = "button";
+  button.append(make("small", "", LOST_PANEL[hasItsStone(building) ? "howAgain" : "how"]));
+  button.onclick = () => {
+    if (!busy) {
+      byId("info").hidden = true;
+      sound.sfx("page");
+      showDialog(lostTemple(building)).then(runQueue);
+    }
+  };
+  return [button];
+}
+
+export function showLossStoneInfo(stone, x, y) {
+  const infoEl = byId("info");
+  infoEl.replaceChildren(
+    make("h3", "", LOSS_STONE.name),
+    make("div", "", wordsOnStone(stone)),
+    make(
+      "div",
+      "",
+      stone.reign === state.reign ? LOSS_STONE.put : LOSS_STONE.putBy.replace("{by}", stone.by),
+    ),
   );
   placePopup(infoEl, x, y);
 }
@@ -292,26 +362,33 @@ function wallHistory(building) {
 export function showPlaceInfo(place, x, y) {
   const workplace = WORKPLACES[place];
   const infoEl = byId("info");
+  const empty = isEmptyMine(place);
   infoEl.replaceChildren(
-    make("h3", "", workplace.n),
-    make("div", "", inUnits(workplace.t)),
+    make("h3", "", empty ? WINDOW.name : workplace.n),
+    ...(empty ? [] : [make("div", "", inUnits(workplace.t))]),
     make(
       "div",
       "",
-      state.at[place] +
-        " hundred here" +
-        (workplace.safe
-          ? ", water for " + workplace.safe + " hundred."
-          : ", room for " + workplace.cap + ".") +
-        (place === "old" ? inUnits(" About " + state.old + " stone left.") : ""),
+      empty
+        ? ""
+        : state.at[place] +
+            " hundred here" +
+            (workplace.safe
+              ? ", water for " + workplace.safe + " hundred."
+              : ", room for " + workplace.cap + ".") +
+            (place === "old" ? inUnits(" About " + state.old + " stone left.") : ""),
     ),
   );
   const cost = place === "mine" && mineCost(state.at.mine);
   if (cost) {
     infoEl.append(make("div", "ill", inUnits(cost) + "."));
   }
+  infoEl.append(...mineLines(place));
   if (place === "site" && state.site) {
     infoEl.append(make("div", "", estimateText() + "."));
+    if (whoRaisesIt()) {
+      infoEl.append(make("div", "", whoRaisesIt() + "."));
+    }
   }
   if (townspeopleText(place)) {
     infoEl.append(make("div", "ill", townspeopleText(place) + "."));

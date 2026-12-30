@@ -1,5 +1,13 @@
 // What happens when you call an official or a child in to talk.
+import { nobodyAskedFor } from "../audience/line.js";
+import { liveWithSoldiers, monthWithSoldiers } from "../army/camp.js";
+import { hundredsToMarch } from "../army/companies.js";
+import { spyLooks } from "../army/spy.js";
+import { readyToMarch } from "../army/words.js";
+import { ARMY_STONE } from "../army/text.js";
 import { canConquerNubia } from "../lands/nubia.js";
+import { familyOptions, spysOwnFamily } from "../families/kinship.js";
+import { SCROLL } from "../families/text.js";
 import { seenByPrince } from "./as-a-child.js";
 import { ask, enough } from "./asking.js";
 import { hearLater } from "./hear-later.js";
@@ -10,8 +18,12 @@ import { sendOnJourney } from "./journeys.js";
 import { clamp } from "../lib/maths.js";
 import { heldCity, marching } from "../invasion/enemies.js";
 import { takeBackOption } from "../invasion/lost-city.js";
-import { callBattle } from "../rules/battle.js";
+import { armyStrength, callBattle } from "../rules/battle.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
+import { herHeirOptions } from "../marriage/her-reign.js";
+import { mendingOptions } from "../marriage/hurt.js";
+import { cannotHaveChild, rulesAlone } from "../marriage/store.js";
+import { noChildOptions } from "../marriage/again.js";
 import { spyReport } from "../rules/cities.js";
 import { visitDoctor } from "../rules/doctor.js";
 import { FACTION_LEADER, FACTIONS } from "../rules/factions.js";
@@ -33,6 +45,7 @@ import { state } from "../rules/state.js";
 import { chooseSuccessor } from "../rules/successors.js";
 import { tasterOptions } from "../rules/taster.js";
 import { monthsLeft, spendWholeSeason, spendMonth } from "../rules/time.js";
+import { stableOption } from "../horses/scenes.js";
 import { visitTrader } from "../rules/trade.js";
 import { watchTurnedPriest } from "../rules/turned.js";
 import { enemyStrength, planWar } from "../rules/war.js";
@@ -45,20 +58,24 @@ import { SCRIBE_STORIES } from "../text/stories.js";
 export function factionAsks(faction) {
   const official = COURT[FACTION_LEADER[faction]];
   state.asked = (state.asked || 0) + 1;
+  const howTheyAsked = {
+    priests:
+      "He told me that he was asking on behalf of the god as well, and I didn’t know what to answer to that.",
+    army: "He was very polite about it, which isn’t like him, and I’ve been uneasy about it since he left.",
+    gov: "He’s been sitting outside my door for eleven days, and he’s brought a cushion with him, so I don’t think that he means to go home.",
+    family: rulesAlone()
+      ? "He said to tell you that he’s asking as your brother, and that he’ll sit on the stairs until you’ve got time, and he’s brought his bow to mend."
+      : "She said to tell you that she is asking as a wife, and if that wasn’t enough, then that she is asking as a queen.",
+  }[faction];
   return {
     who: "vizier",
+    // Whoever is at the door is the one who asked, and seeing them is a month at court (src/ui/at-the-door.js).
+    asker: FACTION_LEADER[faction],
+    about: howTheyAsked,
+    passOn: () => (state.fac[faction].seen = 3),
     mood: "calm",
     text:
-      official.n +
-      " has asked to see you, my lord, and this is the second time this season. " +
-      {
-        priests:
-          "He told me that he was asking on behalf of the god as well, and I didn’t know what to answer to that.",
-        army: "He was very polite about it, which isn’t like him, and I’ve been uneasy about it since he left.",
-        gov: "He’s been sitting outside my door for eleven days, and he’s brought a cushion with him, so I don’t think that he means to go home.",
-        family:
-          "She said to tell you that she is asking as a wife, and if that wasn’t enough, then that she is asking as a queen.",
-      }[faction],
+      official.n + " has asked to see you, my lord, and this is the second time this season. " + howTheyAsked,
     opts: [
       {
         t: "I’ll make time this season.",
@@ -116,7 +133,11 @@ function courtGossip(who, about) {
   };
 }
 
-export function visit(who) {
+// An `evening` with somebody at home (src/evening/visits.js) takes no month, and brings nothing to court.
+export function visit(who, { evening } = {}) {
+  if (evening) {
+    return talkWith(who, evening);
+  }
   if (monthsLeft() <= 0 || state.seen[who] || (who.startsWith("kid") && !state.kids[+who.slice(3)])) {
     return null;
   }
@@ -125,9 +146,15 @@ export function visit(who) {
     state.seen[who] = 1;
     return seenByPrince(who);
   }
+  const asked = state.q.length;
   mattersPassMonth();
   monthAtCourt();
+  nobodyAskedFor(asked);
   state.seen[who] = 1;
+  return talkWith(who);
+}
+
+function talkWith(who, evening) {
   const official = COURT[who] || {};
   if (official.f) {
     const faction = state.fac[official.f];
@@ -138,11 +165,16 @@ export function visit(who) {
     }
   }
   if (who.startsWith("kid")) {
-    return talkWithChild(+who.slice(3));
+    const seen = { ...state.seen };
+    const talk = talkWithChild(+who.slice(3));
+    if (evening) {
+      state.seen = seen; // they can still come to court
+    }
+    return talk;
   }
   if (who === "doctor") {
     const checkUp = visitDoctor();
-    checkUp.opts.push(sendAwayOption("doctor"));
+    checkUp.opts.push(...familyOptions("doctor"), sendAwayOption("doctor"));
     return checkUp;
   }
   if (who === "trader") {
@@ -259,11 +291,11 @@ export function visit(who) {
   if (who === "general") {
     answer.opts = [
       ...takeBackOption(),
-      ...(state.at.barracks >= 2 && !state.away && !marching() && heldCity() < 0
+      ...(hundredsToMarch() >= 2 && !state.away && !marching() && heldCity() < 0
         ? [
             {
               t: "I want the gold of Kush.",
-              sub: state.at.barracks + " hundred men in the barracks",
+              sub: readyToMarch(armyStrength()),
               f: () => planWar(),
             },
             ...(canConquerNubia()
@@ -280,6 +312,8 @@ export function visit(who) {
               : []),
           ]
         : []),
+      ...stableOption(),
+      ...(monthWithSoldiers() ? [{ t: ARMY_STONE.camp, sub: ARMY_STONE.campSub, f: liveWithSoldiers }] : []),
       {
         t: "I’ll train with the men this season.",
         sub: "All your time this season",
@@ -463,8 +497,9 @@ export function visit(who) {
     const heirs = heirsAlive();
     const heirName = state.heir == null ? "" : state.kids[state.heir].n;
     if (!children.length && !children2.length) {
-      answer.text =
-        "It’s very quiet in here now, isn’t it? I used to long for it to be quiet, and now I leave the shutters open so that I can hear the ducks.";
+      answer.text = cannotHaveChild()
+        ? "It’s very quiet in here, isn’t it? I leave the shutters open in the evening so that I can hear the ducks. Sit down. You’ve got that look that you have when somebody’s been counting things at you."
+        : "It’s very quiet in here now, isn’t it? I used to long for it to be quiet, and now I leave the shutters open so that I can hear the ducks.";
     }
     answer.opts = [
       ...(children.length
@@ -596,7 +631,12 @@ export function visit(who) {
           };
         },
       },
-      ...(state.king.f && !state.due && state.king.age < 56 && state.kids.length < 5 && !state.TK.baby
+      ...(state.king.f &&
+      !cannotHaveChild() &&
+      !state.due &&
+      state.king.age < 56 &&
+      state.kids.length < 5 &&
+      !state.TK.baby
         ? [
             {
               t: "We could have another child.",
@@ -620,6 +660,9 @@ export function visit(who) {
             },
           ]
         : []),
+      ...noChildOptions(),
+      ...herHeirOptions(),
+      ...mendingOptions(),
       ...edfuOptions(),
       {
         t: "Is there anyone in this house I should fear?",
@@ -644,9 +687,12 @@ export function visit(who) {
       },
     ];
   }
+  if (who === "queen") {
+    answer.opts.push(...familyOptions("queen"));
+  }
   if (who === "queen" && !state.king.f) {
     const family = answer.opts.filter((option) => !/should fear/.test(option.t)); // she says that by herself
-    return atHerDoor({ mood: answer.mood, text: answer.text }, family);
+    return atHerDoor({ mood: answer.mood, text: answer.text }, family, evening);
   }
   if (who === "vizier") {
     answer.text =
@@ -785,12 +831,12 @@ export function visit(who) {
     ];
   }
   if (who === "eyes") {
-    const armyReady = state.at.barracks >= 2 && !state.away && !marching();
+    const armyReady = hundredsToMarch() >= 2 && !state.away && !marching();
     const factions = FACTIONS.filter((faction) => state.fac[faction].exposed);
     answer.mood = "calm";
     answer.text = factions.length
       ? "I know who it is now, Pharaoh, and I know where they sleep and who sits outside the door. I haven’t done anything about it, because I wanted to hear from you first what you’d like done."
-      : "I came in through the kitchens, Pharaoh, and as far as I know nobody saw me but the cat. I’ve nothing new to tell you yet, so I’d like to know where you want me to look.";
+      : "My people came in through the kitchens this morning, Pharaoh, one at a time, and as far as I know nobody saw them but the cat. They’ve nothing new to tell me yet, so I’d like to know where you want them to look.";
     answer.opts = [
       ...factions.map((faction) => ({
         t:
@@ -801,18 +847,24 @@ export function visit(who) {
         t: "Watch " + FACTION_NAMES[faction] + ".",
         f: () => {
           const faction2 = state.fac[faction];
+          const own = faction2.plot > 22 && spysOwnFamily(FACTION_LEADER[faction]);
+          if (own?.lies) {
+            return { mood: "calm", text: own.text };
+          }
           if (faction2.plot > 22) {
             faction2.exposed = 1;
             return {
               mood: "afraid",
-              text: {
-                priests:
-                  "There’s a store of bronze under the temple floor, Pharaoh, and I had a look at it while they were singing. It’s been made into axes. Padiamun also has a list, which I’ve read, of who’s to be given which province, and it begins with the words “after the burial”. I looked to see whose burial it was, and it’s yours.",
-                army: "I’ve been following Yuput, Pharaoh. In the past month he’s sat down with three of his captains, one at a time, and asked each of them what he’d do if you were to fall ill. Two of them said that they’d send for the doctor. The third said that it would depend on who was giving the orders by then, and a week later somebody gave him a horse.",
-                gov: "The governors met at an inn, Pharaoh, and told the landlord that they’d come for the fishing. They hadn’t brought any lines. I was the one who carried in the goose, and I saw them put their hands on the table, one on top of another, and swear that whatever happened to you, none of them would ask the others about it.",
-                family:
-                  "I’ve found a cup in the women’s house, Pharaoh, which has been made to look exactly like yours, down to the chip in the rim. Two of the dogs in that courtyard have died since the new moon, and I don’t believe that it was the heat. Somebody in there has been trying to find out how much it takes.",
-              }[faction],
+              text:
+                (own ? own.text : "") +
+                {
+                  priests:
+                    "There’s a store of bronze under the temple floor, Pharaoh, and a man of mine had a look at it while they were singing. It’s been made into axes. Padiamun also has a list, which has been read to me, of who’s to be given which province, and it begins with the words “after the burial”. I asked whose burial it was, and it’s yours.",
+                  army: "I’ve had Yuput followed, Pharaoh. In the past month he’s sat down with three of his captains, one at a time, and asked each of them what he’d do if you were to fall ill. Two of them said that they’d send for the doctor. The third said that it would depend on who was giving the orders by then, and a week later somebody gave him a horse.",
+                  gov: "The governors met at an inn, Pharaoh, and told the landlord that they’d come for the fishing. They hadn’t brought any lines. The boy who carried in the goose works for me, and he saw them put their hands on the table, one on top of another, and swear that whatever happened to you, none of them would ask the others about it.",
+                  family:
+                    "I’ve found a cup in the women’s house, Pharaoh, which has been made to look exactly like yours, down to the chip in the rim. Two of the dogs in that courtyard have died since the new moon, and I don’t believe that it was the heat. Somebody in there has been trying to find out how much it takes.",
+                }[faction],
               opts: whatToDo(faction),
             };
           }
@@ -824,35 +876,17 @@ export function visit(who) {
             mood: "calm",
             text:
               faction2.L < 42
-                ? "I listened for a week, Pharaoh, and I don’t believe that anybody there means to do you any harm. But I ought to tell you that in all that time I didn’t hear one of them say a kind thing about you. I kept hoping that I would, so that I’d have something to bring you."
-                : "I’ve sat in the dark for nine nights, Pharaoh, and I can tell you who snores, and who gets up to eat, and who’s in love with the wrong person. None of it’s about you. I believe that you can leave them alone, and I’d be glad to sleep in a bed again.",
+                ? "My people listened for a week, Pharaoh, and I don’t believe that anybody there means to do you any harm. But I ought to tell you that in all that time they didn’t hear a single kind thing about you. I kept hoping that they would, so that I’d have something to bring you."
+                : "I’ve had somebody sitting in the dark for nine nights, Pharaoh, and I can tell you who snores, and who gets up to eat, and who’s in love with the wrong person. None of it’s about you. I believe that you can leave them alone, and he’d be glad to sleep in a bed again.",
           };
         },
       })),
       ...(armyReady
         ? [
             {
-              t: "Count the men of Kush.",
-              f: () => {
-                enemyStrength();
-                const lies = state.pers.eyes.honest < 0.4 && random() < 0.5;
-                state.foeSeen = lies ? 0 : 1;
-                return lies
-                  ? {
-                      mood: "calm",
-                      text:
-                        "I’d say that they were about a " +
-                        clamp(state.foe + pick([-1, 1]), 1, 5) +
-                        ", Pharaoh. I’d like to be surer of it than I am, because the man whom I sent didn’t get as close as I’d asked him to, and he didn’t want to talk about why.",
-                    }
-                  : {
-                      mood: "calm",
-                      text:
-                        "They’re a " +
-                        state.foe +
-                        ", Pharaoh, and I’m sure of it, because my man has been taken on there as a cook, and he knows how many bowls he fills. If it should come to a fight, then he’ll hear what they mean to do at breakfast, and you’ll know of it before they’ve done it.",
-                    };
-              },
+              t: "Find out how strong the men of Kush are.",
+              sub: "Whether you should march against them, or wait",
+              f: () => spyLooks(armyStrength(), enemyStrength()),
             },
           ]
         : []),
@@ -860,7 +894,7 @@ export function visit(who) {
         t: "Find out where someone really stands.",
         f: () => ({
           mood: "calm",
-          text: "Give me a name, Pharaoh, and I’ll go wherever they go for a week. People are careful about what they say to you, but they’re not nearly so careful about whom they have supper with.",
+          text: "Give me a name, Pharaoh, and somebody will go wherever they go for a week. People are careful about what they say to you, but they’re not nearly so careful about whom they have supper with.",
           opts: [
             {
               t: "Somebody at court.",
@@ -879,7 +913,7 @@ export function visit(who) {
         }),
       },
       {
-        t: "Go and listen in one of the cities.",
+        t: "Send somebody to listen in one of the cities.",
         f: () => ({
           mood: "calm",
           text: "Which of them would you like, Pharaoh? I have a cousin in most of the cities, or at least I have somebody there whom I call one.",
@@ -998,10 +1032,15 @@ export function visit(who) {
         },
       },
       ...(study ? [study] : []),
+      {
+        t: SCROLL.ask,
+        sub: SCROLL.askSub,
+        f: () => ({ mood: "calm", text: SCROLL.title, families: 1 }),
+      },
     ];
   }
   if (who !== "queen") {
-    answer.opts.push(sendAwayOption(who));
+    answer.opts.push(...familyOptions(who), sendAwayOption(who));
   }
   answer.opts = answer.opts.filter((option) => !option.ok || option.ok());
   return answer;

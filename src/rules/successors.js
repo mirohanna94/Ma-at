@@ -3,6 +3,9 @@
 //
 // By the time anybody is asked, newHolder has already put somebody in the job, so the game never has an empty place. That
 // person only stands in, and is replaced by whoever is chosen.
+import { familyOfCandidate, writeInFamily } from "../families/families.js";
+import { candidateFamily, familyIsRaised } from "../families/kinship.js";
+import { CANDIDATE } from "../families/text.js";
 import { matterStore, draw } from "../matters/tools.js";
 import { note } from "./chronicle.js";
 import { newDoctor } from "./doctor.js";
@@ -10,6 +13,7 @@ import { FACTION_OF } from "./factions.js";
 import { forgetPerson } from "./feelings.js";
 import { comeBackLater, guestPerson, newGuest, onLater, stillToCome } from "./later.js";
 import { freeCourtNames, nameOfPost } from "./people-names.js";
+import { withQuestions } from "./questions.js";
 import { pick, randInt, random } from "./random.js";
 import { newScribe } from "./scribe.js";
 import { ENDS, rollNature } from "./sliders.js";
@@ -34,7 +38,7 @@ export const JOB_NAMES = {
   general: "commander",
   governor: "governor",
   vizier: "vizier",
-  eyes: "spy",
+  eyes: "spymaster",
   scribe: "scribe",
   doctor: "doctor",
 };
@@ -136,6 +140,9 @@ function lookFor(post, town, age) {
   return look;
 }
 
+// Whether somebody would tell you about their family if you asked. Scribes have no honesty written down, and have it.
+const saysSo = ({ honest = 1 }) => honest >= 0.5;
+
 // Three people who differ: in town, in what they're like to meet, and in what is said about them.
 export function findCandidates(post) {
   const { lives, nature, leanings: leaningsOf, sort, meeting } = kindOfPost(post);
@@ -167,13 +174,14 @@ export function findCandidates(post) {
       look: lookFor(post, from, person.age),
       word,
       meeting: words,
+      family: familyOfCandidate(post, person.age, saysSo(person)),
       life: draw("life-" + word, lives[word]),
     };
   });
 }
 
 // Puts the one you chose in the job. The faction already has a new leader's feelings, from when the stand-in took over.
-function appoint(post, { n: name, from, nature, look, word }) {
+function appoint(post, { n: name, from, nature, look, word, family }) {
   const standIn = nameNow(post);
   // What the stand-in would have asked about the last one, the new one will ask.
   for (const { facts } of stillToCome()) {
@@ -202,6 +210,8 @@ function appoint(post, { n: name, from, nature, look, word }) {
     comeBackLater("heardMoreAbout", HEARD_AFTER, { post, name, from, word });
   }
   forgetStandIn(post);
+  writeInFamily(post, family);
+  familyIsRaised(post);
   note(name + " from " + from + " is your " + JOB_NAMES[post] + " now.", "odd");
 }
 
@@ -222,12 +232,16 @@ function meetCandidate(post, candidate, backToAll) {
     },
     { t: "Wait outside. I’d like to see the others.", f: backToAll },
   ];
-  return {
+  return withQuestions({
     who: guest,
     mood: "calm",
     text: hello,
-    opts: [{ t: question, f: () => ({ who: guest, mood: "calm", text: reply, opts: decide }) }, ...decide],
-  };
+    asks: [
+      { t: question, mood: "calm", text: reply },
+      { t: CANDIDATE.ask, mood: "calm", text: candidateFamily(candidate.family) },
+    ],
+    opts: decide,
+  });
 }
 
 // The scene. `why` is "gone", "died" or "again", and `before` is anything the adviser should say first.

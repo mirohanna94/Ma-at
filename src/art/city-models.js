@@ -3,20 +3,25 @@ import { BufferGeometry, Color, Group, IcosahedronGeometry, SphereGeometry } fro
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { smokePuff } from "./round-shapes.js";
 import { CITY_LOOKS, cityShape, gateHeight, HALF_DEPTH } from "./city-buildings.js";
+import { buildInRows } from "./being-built.js";
 import { breakDown } from "./breaking.js";
+import { highWallShape } from "./high-wall.js";
 import { BROKEN_LOOKS, brokenStoneLook, godShapes, goldenLook, tornGod } from "./gods.js";
+import { STREET_LEVEL } from "./great-city.js";
 import { SANDSTONE } from "./palette.js";
 import { addMesh, box, cylinder, material, paint, builtMaterial, placeShape, stamp } from "./shapes.js";
 import { world } from "./stage.js";
 import { homeOfGod } from "../gods/faith.js";
 import { lerp, TAU } from "../lib/maths.js";
+import { cityMiddle } from "../map/city-lots.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { quayEdge } from "../map/river-shape.js";
 import { unevenness } from "../map/land-spots.js";
 import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { frameCount } from "../movement/frame.js";
-import { hairOf, PERSON_SIZE } from "../movement/people.js";
+import { townLook } from "../movement/looks.js";
+import { PERSON_SIZE } from "../movement/people.js";
 import { beforeFire, beforeGodFalls, isSeenAsHeld, raidWrecks } from "../movement/raid-clock.js";
 import { jobPose } from "../movement/poses.js";
 import { landHasTurned } from "../movement/season-turn.js";
@@ -26,6 +31,15 @@ import { state } from "../rules/state.js";
 
 export let cityModels;
 export const ruins = {};
+
+// A city that grows has no walls and houses here: src/art/great-city.js draws them. Its smoke and its place stay.
+function hideTheSmallCity({ o, dock, smoke }, hide) {
+  if (hide || o.hidden) {
+    o.children.filter((part) => !smoke.includes(part)).forEach((part) => (part.visible = !hide));
+    dock.visible = !hide;
+    o.hidden = hide;
+  }
+}
 
 export function animateCities(seconds, time) {
   const game = state;
@@ -39,12 +53,15 @@ export function animateCities(seconds, time) {
       // People put up their walls while you watch, and not between two seasons.
       const mending = model.wreck > wrecked && raidWrecks(index) === undefined;
       const rises = landHasTurned(model.x) ? seconds * 0.12 : 0;
-      wreckCity(model, index, mending ? Math.max(wrecked, model.wreck - rises) : wrecked);
+      breakPart(model, index, mending ? Math.max(wrecked, model.wreck - rises) : wrecked);
+      showHighWall(model, index, city.at ? city.highWall : null); // great-wall.js has those of the others
       if (model.rise) {
         model.rise = Math.min(0, lerp(model.rise, 0.08, seconds * 1.3));
         model.o.position.y = 0.04 + model.rise;
       }
-      model.flag.visible = !isSeenAsHeld(city) && !hatesKing(city);
+      const great = !city.at && !city.dead;
+      hideTheSmallCity(model, great);
+      model.flag.visible = !great && !isSeenAsHeld(city) && !hatesKing(city);
       if (city.statue) {
         // Whoever only cut the name out left the god whole.
         const { crowd, enemy } = city.statue;
@@ -60,6 +77,7 @@ export function animateCities(seconds, time) {
         model.st0.position.y = model.up;
         model.head.visible = !torn;
         model.damage.visible = !!torn;
+        model.st0.visible = !great;
       } else {
         model.st0.visible = false;
       }
@@ -83,13 +101,13 @@ export function animateCities(seconds, time) {
         for (let i = 0; i < 16; i++) {
           stamp.position.set(
             model.x - 1 + (i % 6) * 0.4 + (i % 2) * 0.1,
-            0.08,
-            model.z + 1.45 + Math.floor(i / 6) * 0.38,
+            great ? STREET_LEVEL : 0.08,
+            model.z + (great && model.s > 0 ? -1 : 1) * (1.45 + Math.floor(i / 6) * 0.38),
           );
           stamp.rotation.set(0, Math.sin(i * 2.3) * 0.9, 0);
           stamp.scale.setScalar(PERSON_SIZE * 0.95);
           stamp.updateMatrix();
-          drawPerson(stamp.matrix, jobPose("protest", time + i * 1.9), hairOf(i));
+          drawPerson(stamp.matrix, jobPose("protest", time + i * 1.9), townLook(i));
         }
       }
     });
@@ -111,7 +129,27 @@ const WRECKED = {
 };
 const FALLS_IN = 0.16;
 
-function wreckCity(model, index, share) {
+// The builders' high wall goes up over the old one, in the same place. `broken` is how high it was when it was dug through.
+function showHighWall(model, index, wall) {
+  if (!wall) {
+    if (model.high) {
+      model.high.walls.visible = false;
+    }
+    return;
+  }
+  model.high ??= {
+    walls: addMesh(highWallShape(CITY_SPOTS[index].id), builtMaterial, 0, 0, 0, 0, model.o),
+  };
+  const { walls } = model.high;
+  const goal = wall.broken || wall.done;
+  walls.visible = goal > 0;
+  model.high.work ??= buildInRows(walls, { rows: 16, brick: 0.12 });
+  model.high.work.set(goal);
+  breakPart(model.high, index + 20, wall.broken ? (raidWrecks(index) ?? 1) : 0);
+}
+
+// Something that can come down: `walls` is the mesh. Both the city and its high wall are one.
+function breakPart(model, index, share) {
   if ((model.wreck ?? 0) === share) {
     return;
   }
@@ -222,7 +260,7 @@ function buildDock() {
 export function placeDock(model) {
   const middle = riverZ(model.x);
   const side = model.z > middle ? 1 : -1;
-  const water = riverHalfWidth(model.x) - 0.12;
+  const water = quayEdge(model.x, side) - 0.12;
   model.dock.position.set(model.x, 0.03, middle + side * water);
   model.dock.rotation.y = side > 0 ? 0 : Math.PI;
   model.dock.children[0].scale.z = Math.max(0.5, Math.abs(model.z - middle) - 1.15 - water);
@@ -239,11 +277,35 @@ export function dockHeight(x, z) {
   return away > 0 && away < Math.abs(model.z - middle) - 1.1 ? DOCK_TOP : 0;
 }
 
+// Nobody works the fields on a quay, or where the boats put down their goods beside it. Gives the nearest x that is clear.
+const QUAY = { before: 0.95, after: 2.6 };
+export function clearOfQuays(x, z) {
+  const model = cityModels?.find(
+    (city) => city.dock?.visible && x > city.x - QUAY.before && x < city.x + QUAY.after,
+  );
+  if (!model) {
+    return x;
+  }
+  const middle = riverZ(model.x);
+  const away = (z - middle) * (model.z > middle ? 1 : -1);
+  if (away < 0 || away > Math.abs(model.z - middle)) {
+    return x;
+  }
+  return x - model.x < (QUAY.after - QUAY.before) / 2 ? model.x - QUAY.before : model.x + QUAY.after;
+}
+
+// Whether somebody would have to cross the ground between a city and its quay to get from one x to the other.
+export const quayBetween = (x, otherX, side) =>
+  !!cityModels?.some(
+    (city) =>
+      city.dock?.visible && (city.z > riverZ(city.x) ? 1 : -1) === side && x < city.x !== otherX < city.x,
+  );
+
 export function buildCities() {
   cityModels = CITY_SPOTS.map((spot, index) => {
     const group = new Group();
     const x = spot.x;
-    const z = riverZ(x) + spot.s * (fieldEdge(x) + (spot.s > 0 ? 2 : 2.1));
+    const { z } = cityMiddle(index);
     group.position.set(x, 0.04, z);
     world.add(group);
     const white = CITY_LOOKS[spot.id].wall;

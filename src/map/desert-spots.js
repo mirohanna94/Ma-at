@@ -1,5 +1,5 @@
 // The desert far from the river: the places where people settle when Egypt does well, and the track to the gold mine.
-import { riverZ, stretchX, VALLEY_MOUTH, workSpot } from "./geography.js";
+import { fromRiver, riverZ, stretchX, VALLEY_MOUTH, WIDER, workSpot } from "./geography.js";
 import { fieldEdge } from "./river-shape.js";
 
 // How far the desert has come to life at one place: a well, then trees and a hut, then a garden, then all of it.
@@ -18,12 +18,15 @@ export const DESERT_PLACES = [
   { x: -9, z: -22.5, kind: "wells" },
   { x: 80, z: -24.5, kind: "medjay" },
   { x: 95, z: 9, kind: "traders" },
-].map((place) => ({ ...place, side: Math.sign(place.z - riverZ(place.x)) }));
+].map((place) => {
+  const side = Math.sign(place.z - riverZ(place.x));
+  return { ...place, z: place.z + side * WIDER, side };
+});
 
 // The way from a place to where the fields begin, with a bend in it.
-export function wayToFields({ x, z, side }, bend = 3) {
+export function wayToFields({ x, z, side }, bend = 3, edge = fieldEdge) {
   const goalX = x > stretchX(27) - 3 ? stretchX(27) - 5 : x + (x % 2 ? 3 : -3);
-  const goalZ = riverZ(goalX) + side * (fieldEdge(goalX) + 10);
+  const goalZ = riverZ(goalX) + side * (edge(goalX) + 10);
   const points = [];
   for (let i = 0; i <= 10; i++) {
     const share = i / 10;
@@ -54,11 +57,22 @@ export const MINE_TRACK = [
   [mine.x - 2.3, mouthZ - 2.4],
 ];
 
+// The road that builders can lay over it begins at the north side of Thebes (src/map/road-lines.js), which leaves it room.
+export const MINE_ROAD = [[52.7, 4.4], [51.2, 6.2], ...[...MINE_TRACK].reverse().slice(2)];
+const HALF_STREET = 0.5;
+export const nearMineRoad = (x, z) =>
+  MINE_ROAD.slice(1).some(([toX, toZ], i) => {
+    const [fromX, fromZ] = MINE_ROAD[i];
+    const [dx, dz] = [toX - fromX, toZ - fromZ];
+    const share = Math.max(0, Math.min(1, ((x - fromX) * dx + (z - fromZ) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - fromX - dx * share, z - fromZ - dz * share) < HALF_STREET;
+  });
+
 // The copper mine is found later, in the hills on the way to the Red Sea. Its track keeps clear of the farms.
 const copper = workSpot("copper");
 const copperLanding = 15.8;
 export const COPPER_WELL = { x: copper.x + 1.5, z: copper.z - 5 };
-export const COPPER_DEPOT = { x: copperLanding, z: riverZ(copperLanding) + 7 };
+export const COPPER_DEPOT = { x: copperLanding, z: riverZ(copperLanding) + fromRiver(7) };
 export const COPPER_TRACK = [
   [copper.x - 1.8, copper.z - 1.8],
   [copper.x - 1.2, copper.z - 3.4],
@@ -87,3 +101,16 @@ export function alongTrack(points, apart) {
   }
   return found;
 }
+
+// Red cliffs on both sides of the dry valley that the gold road comes down, and of the copper valley, worn into steps by the wind.
+// Each: along, away, how wide and how high.
+export const MINE_HILLS = [
+  [-7, 0.2, 2, 2.1],
+  [-5.6, -2.4, 1.4, 1.4],
+  [-6.6, -4.6, 1.5, 1.1],
+  [6, -1.6, 1.9, 2.3],
+  [7.9, 0.8, 1.7, 1.5],
+  [5, -4.2, 1.2, 1.3],
+  [6.4, -6.4, 1.3, 0.8],
+  [-7.6, 2.8, 1.1, 0.8],
+];

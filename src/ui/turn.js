@@ -1,4 +1,5 @@
 // The End season button, and running the scenes that wait their turn.
+import { nobodyAskedFor, sendToTheLine } from "../audience/line.js";
 import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
@@ -64,7 +65,12 @@ const needsTheMap = ({ kind, look }) => look || ["battle", "place", "sail", "end
 
 export async function runQueue() {
   for (setBusy(true); state.q.length;) {
+    // Those whom nobody sent for wait at the door until the pharaoh wants to see them.
+    sendToTheLine();
     const next = state.q.shift();
+    if (!next) {
+      break;
+    }
     if (needsTheMap(next) && atTheWall()) {
       await openSheet(null);
     }
@@ -161,15 +167,18 @@ export function setUpTurnButtons() {
         setTimeout(() => float.remove(), 1500 + resultIndex * 130);
         resultIndex++;
       });
-    const before = [state.grain, Math.floor(state.stone), state.gold];
+    const before = [state.grain, state.stone, state.gold];
     setTimeout(
       () => {
         passSeason();
-        const abroad = state.port != null;
+        const { port } = state;
+        const abroad = port != null;
         state.port = null;
         if (!(state.away && state.away.king)) {
           crewsCarryOn();
           crewsAskForMore();
+          nobodyAskedFor();
+          sendToTheLine();
         }
         const sailing = abroad && !(state.away && state.away.king);
         if (sailing) {
@@ -177,7 +186,7 @@ export function setUpTurnButtons() {
         }
         refreshHud();
         [...byId("res").children].slice(0, 3).forEach((element, index) => {
-          const after = [state.grain, Math.floor(state.stone), state.gold][index];
+          const after = [state.grain, state.stone, state.gold][index];
           if (after !== before[index]) {
             element.classList.add(after > before[index] ? "up" : "dn");
           }
@@ -185,7 +194,7 @@ export function setUpTurnButtons() {
         // The pharaoh comes home from a city before anything happens at the palace.
         if (sailing) {
           // Now and then something happens on the boat first.
-          const story = storyOnTheRiver();
+          const story = storyOnTheRiver(port);
           const setOff = () => sailHome(() => lookAtLand().then(runQueue));
           if (story) {
             showDialog(story).then(setOff);

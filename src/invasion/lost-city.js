@@ -1,7 +1,12 @@
 // A city that the enemy holds: what they break, how it goes on without you, and three ways to get it back.
+import { hundredsToMarch } from "../army/companies.js";
+import { comparedInWords, readyToMarch } from "../army/words.js";
+import { enemyStoneInCity, enemyStoneRemains } from "../events/enemy-stone.js";
+import { victoryStela } from "../events/victory-stela.js";
 import { armyStrength, callBattle } from "../rules/battle.js";
 import { newNoble } from "../rules/characters.js";
 import { addBond, addFolk, addTrust } from "../rules/cities.js";
+import { raidersBurn } from "../rules/city-harm.js";
 import { remembers } from "../rules/city-moods.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { peopleJoin, someDead } from "../rules/deaths.js";
@@ -9,6 +14,7 @@ import { catchIllness } from "../rules/doctor.js";
 import { FACTIONS } from "../rules/factions.js";
 import { doDeed, forgetPerson } from "../rules/feelings.js";
 import { comeBackLater, guestPerson, newGuest } from "../rules/later.js";
+import { putUpMemorial } from "../rules/memorials.js";
 import { cheerEveryone } from "../rules/moods.js";
 import { state } from "../rules/state.js";
 import { enemiesBreakStatue } from "../rules/statue-damage.js";
@@ -21,6 +27,7 @@ import { piecesOfOsiris } from "../events/upkeep.js";
 import { LOST } from "./battle-text.js";
 import { deathsText, fill, heldCity, loseFighters, march } from "./enemies.js";
 import { CHIEF_WRITES, HOME_AGAIN, LETTER_OUT, TAKE_BACK } from "./lost-city-text.js";
+import { buildersOffer, theWallIsBroken } from "../guilds/city-walls-scenes.js";
 import { asked, order, queueMarch, speak } from "./scene.js";
 import { endMarch, factsOfMarch, goldPrice } from "./talks.js";
 
@@ -34,8 +41,11 @@ export function cityFalls(dead, text, traitor) {
   if (!hadStatue) {
     city.god = clamp(city.god - 18, 0, 100);
   }
-  enemiesWreck(index, fill("{foe}"));
+  enemiesWreck(index, fill("{foe}"), march().foe);
+  theWallIsBroken(index);
   city.held = { turn: state.turn };
+  raidersBurn(index, march().foe);
+  march().fell = dead;
   city.stage = city.hot = 0;
   march().traitor = traitor ? 1 : 0;
   addFolk(city, -18);
@@ -45,6 +55,7 @@ export function cityFalls(dead, text, traitor) {
   cheerEveryone(-4);
   shiftLoyalty("gov", -5);
   FACTIONS.forEach((faction) => shiftLoyalty(faction, -3));
+  enemyStoneInCity(march().foe, index);
   endMarch("held");
   note(
     fill("{city} was lost to {foe}. ") + (dead ? dead + " people died." : "Everybody was taken off by boat."),
@@ -181,6 +192,7 @@ function chiefBecomesLeader() {
   endMarch("settled");
   note(fill("{chief} knelt to you, and holds {city} in your name."), "good");
   comeBackLater("settlers-son", 9, factsOfMarch());
+  enemyStoneRemains(index, "settled");
 }
 
 function regain(how) {
@@ -201,6 +213,9 @@ function regain(how) {
   }
   endMarch(how === "fought" ? "won" : "gone");
   note(fill("{city} is yours again."), "good");
+  // Nobody could put up a stone while the enemy was inside.
+  putUpMemorial(index, march().fell ?? 0);
+  enemyStoneRemains(index, how);
   const woman = newGuest(fill("Bakes at {city}"), { f: 1 });
   const { accused, hear } = HOME_AGAIN;
   const spoken = {
@@ -217,6 +232,7 @@ function regain(how) {
   if (index === ABYDOS && osiris().down) {
     piecesOfOsiris();
   }
+  buildersOffer(index);
 }
 
 function judgeHer(city) {
@@ -276,17 +292,17 @@ const oursNow = () => clamp(armyStrength() + (state.cities[heldCity()].you >= 45
 
 // What the pharaoh can say to the commander while a city is held. One try a season.
 export function takeBackOption() {
-  if (heldCity() < 0 || state.at.barracks < 2 || state.away || march().tried === state.turn) {
+  if (heldCity() < 0 || hundredsToMarch() < 2 || state.away || march().tried === state.turn) {
     return [];
   }
   return [
     {
       t: fill(TAKE_BACK.t),
-      sub: state.at.barracks + " hundred men in the barracks",
+      sub: readyToMarch(oursNow()),
       f: () => {
         const helped = state.cities[heldCity()].you >= 45 ? TAKE_BACK.with : fill(TAKE_BACK.without);
         return speak("general", "pleased", TAKE_BACK.ready, {
-          more: { us: oursNow(), foes: theirsNow(), helped },
+          more: { matched: comparedInWords(oursNow(), theirsNow()), helped },
           opts: [
             { t: TAKE_BACK.lead, sub: "Takes a month. You may be hurt", f: () => storm(true) },
             { t: TAKE_BACK.send, f: () => storm(false) },
@@ -315,14 +331,17 @@ function storm(self) {
 }
 
 function cityTakenBack(self) {
-  loseFighters(someDead(20, 60));
+  march().fell = (march().fell ?? 0) + loseFighters(someDead(20, 60));
   shiftLoyalty("army", self ? 14 : 9);
   FACTIONS.forEach((faction) => shiftLoyalty(faction, 3));
+  const { foe, city } = march();
   regain("fought");
+  victoryStela({ foe, city, led: self ? 1 : 0 });
 }
 
 function stillTheirs(self) {
   const dead = loseFighters(someDead(40, 110));
+  march().fell = (march().fell ?? 0) + dead;
   shiftLoyalty("army", -8);
   if (self) {
     state.king.left -= 1;

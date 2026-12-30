@@ -11,6 +11,8 @@ import { hatesKing } from "../rules/cities.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
 import { copperFound } from "../rules/metals.js";
+import { isDry } from "../mines/mines.js";
+import { WINDOW } from "../mines/text.js";
 import { guessAt, storesAreCounted } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
@@ -21,6 +23,7 @@ import { CITIES } from "../text/cities.js";
 import { inWords } from "../text/childhood.js";
 import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
+import { showWhoWaits, whoIsStillThere } from "./at-the-door.js";
 import { keepWallFresh } from "./court-visit.js";
 import { carvedPerson, carveNames, carveSigns, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
@@ -78,7 +81,7 @@ function storeItem(thing, amount, words, low) {
 
 // They talk to you right there, in front of the wall, and you are still at court when they have gone. A pharaoh who is in a
 // city sails home first.
-async function seeAtCourt(who) {
+export async function seeAtCourt(who) {
   if (state.port != null) {
     openSheet(null);
     await new Promise(fromThePalace);
@@ -124,7 +127,7 @@ export function refreshHud() {
       grainLeft < 8,
     ),
     ...["stone", "gold", "wine"].map((thing) => {
-      const amount = Math.floor(state[thing]);
+      const amount = thing === "stone" ? state.stone : Math.floor(state[thing]);
       return storeItem(
         thing,
         amount,
@@ -141,13 +144,15 @@ export function refreshHud() {
   );
   const away = state.away && state.away.king;
   refreshNextStep();
+  showWhoWaits();
   byId("cs").textContent = monthsLeft()
     ? "Each person takes a month at court. You have " +
       countMonths(monthsLeft()) +
       " left this season." +
       (courtOrder().some((who) => state.seen[who])
         ? " Whoever you’ve already seen has lost their paint."
-        : "")
+        : "") +
+      " An evening in the palace takes no time."
     : "There’s no time left this season.";
   const scrollLeft = byId("people").scrollLeft;
   const onTheWall = [];
@@ -220,7 +225,9 @@ export function refreshHud() {
             ", " +
             Math.min(100, Math.round((state.river.work / DIG_NEEDED) * 100)) +
             "%"
-          : workplace.n;
+          : (place === "mine" && isDry("gold")) || (place === "copper" && isDry("copper"))
+            ? WINDOW.name
+            : workplace.n;
     placeKey.classList.toggle("zero", !place2);
     refreshPlaceTag(place);
   }
@@ -260,7 +267,7 @@ export function yieldText(result) {
     ? "+" +
         (result.u === "%" ? result.v + "% " : inUnits(`${result.v} ${result.u}`) + (result.t ? " " : "")) +
         result.t
-    : result.t === "No stone" || /^(Under|Bare)/.test(result.t)
+    : /^(No stone|No boat|Under|Bare)/.test(result.t)
       ? result.t.replace(/, no work/, "")
       : "";
 }
@@ -378,7 +385,7 @@ function refreshNextStep() {
                 : "You have " +
                   countMonths(months) +
                   (barge ? " for the court or a city." : " for the court.")
-          : "Nothing else is waiting for you. Let the season pass.";
+          : whoIsStillThere() || "Nothing else is waiting for you. Let the season pass.";
   for (const buttonId of ["s1", "s2", "s3", "go"]) {
     byId(buttonId).classList.toggle(
       "next",

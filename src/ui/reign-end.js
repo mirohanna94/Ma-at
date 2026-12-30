@@ -6,6 +6,7 @@ import { byId, make } from "../lib/dom.js";
 import { finishReign, reignVerdict, succession } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
+import { ATTACK } from "../text/night.js";
 import { inScribesWords } from "../text/scribe-words.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
@@ -22,6 +23,7 @@ const DEATH_LINES = {
   coup: (name) => name + " did not wake up.",
   ill: (name) => name + " has died in the palace, in the afternoon, with the shutters closed.",
   night: (name) => name + " went out in an eel seller’s cloak and did not come back.",
+  guests: (name) => name + " asked two people to stay the night.",
 };
 
 export async function endReign() {
@@ -50,7 +52,9 @@ export async function endReign() {
         ? "They got as far as your room. You’d put up a fight, and everyone says so. "
         : verdict.how === "night"
           ? "They found you by the harbour. Nobody there knew who you were until they washed your face. "
-          : "") + crowdLine,
+          : verdict.how === "guests"
+            ? ATTACK.died + " "
+            : "") + crowdLine,
       verdict.mon
         ? (verdict.mon === 1 ? "One monument stands" : verdict.mon + " monuments stand") +
           " with your name on " +
@@ -117,22 +121,24 @@ export async function endReign() {
         army: "Your grandmother walked here from the desert.",
         gov: "You used to count onions.",
       }[state.newHouse]
-    : king.from === "kin"
-      ? "There was nobody left at home to sit in the chair, so they went and found you. You are " +
-        king.n +
-        ", the old pharaoh’s " +
-        (king.f ? "niece" : "nephew") +
-        ". You were asleep when they knocked."
-      : king.from === "took" && state.sibN
-        ? "You are " + king.n + " now. " + state.sibN + " was supposed to be. You both know it."
-        : "You are " +
+    : king.partner
+      ? ""
+      : king.from === "kin"
+        ? "There was nobody left at home to sit in the chair, so they went and found you. You are " +
           king.n +
-          " now. " +
-          [
-            "You were the child in the corner of the room, and you remember every single thing that was ever said to you.",
-            "They put the crown on you and it was still warm. You didn’t say so to anyone.",
-            "You keep turning round when somebody says “Pharaoh.”",
-          ][state.reign % 3];
+          ", the old pharaoh’s " +
+          (king.f ? "niece" : "nephew") +
+          ". You were asleep when they knocked."
+        : king.from === "took" && state.sibN
+          ? "You are " + king.n + " now. " + state.sibN + " was supposed to be. You both know it."
+          : "You are " +
+            king.n +
+            " now. " +
+            [
+              "You were the child in the corner of the room, and you remember every single thing that was ever said to you.",
+              "They put the crown on you and it was still warm. You didn’t say so to anyone.",
+              "You keep turning round when somebody says “Pharaoh.”",
+            ][state.reign % 3];
   const ordinal = state.skipN
     ? [
         "",
@@ -157,13 +163,14 @@ export async function endReign() {
     "A new pharaoh",
     [
       ...(state.newHouse ? state.lines || [] : []),
-      next,
+      ...(next ? [next] : []),
       ...(state.newHouse ? [] : state.lines || []),
       ordinal
         ? ordinal +
           " years go by. You’re " +
           king.age +
-          " now, with children of your own" +
+          " now, " +
+          (state.kids.length ? "with children of your own" : "and there’s no child in the house yet") +
           (state.lost && state.lost.length ? ", and there are new faces at court." : ".") +
           (state.scribeWas
             ? " " + state.scribeWas + " the scribe has died, and " + state.scribe.n + " keeps the book now."
@@ -172,15 +179,7 @@ export async function endReign() {
       (state.shadow
         ? "There is a shadow on this house. "
         : "The old pharaoh is well thought of, where he is. ") +
-        inUnits(
-          "You inherit " +
-            state.grain +
-            " grain, " +
-            Math.floor(state.stone) +
-            " stone, " +
-            state.gold +
-            " gold",
-        ) +
+        inUnits("You inherit " + state.grain + " grain, " + state.stone + " stone, " + state.gold + " gold") +
         (state.site && state.site.p > 0 ? ", and something half built." : ".") +
         " The old pharaoh was buried with half of the gold, as is customary.",
     ],

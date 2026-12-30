@@ -10,7 +10,8 @@ const { giveOrders } = await import("../src/rules/changed-orders.js");
 const { canWalkThePalace, goInto, placeName } = await import("../src/events/palace.js");
 const { ROOM_WALLS } = await import("../src/text/rooms.js");
 const { PALACE } = await import("../src/text/palace.js");
-const { PALACE_VIEWS } = await import("../src/assets/palace-places.js");
+const { ROOMS } = await import("../src/map/palace-spot.js");
+const { PAINTED_ROOMS } = await import("../src/text/rooms.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
@@ -28,9 +29,11 @@ function reads(scene) {
   scene.opts?.forEach((option) => assert.doesNotMatch(option.t + (option.sub || ""), /undefined|\{/));
 }
 
-test("every place is in both pictures of the palace", () => {
-  for (const { places } of Object.values(PALACE_VIEWS)) {
-    assert.deepEqual(Object.keys(places).sort(), [...PLACES].sort());
+test("every place but the court is a room in the 3D palace, with a painting", () => {
+  assert.deepEqual([...Object.keys(PAINTED_ROOMS), "throne"].sort(), [...PLACES].sort());
+  for (const place in PAINTED_ROOMS) {
+    assert.ok(ROOMS[place], place);
+    assert.ok(Object.values(ROOM_WALLS).includes(PAINTED_ROOMS[place]), place);
   }
 });
 
@@ -56,7 +59,7 @@ test("every place reads properly, whoever is at home and however people feel", (
   }
 });
 
-test("looking round the palace takes no time, and sitting with a child takes a month", () => {
+test("neither looking round the palace nor sitting with a child takes any time", () => {
   now().aud = 4;
   for (const place of ["throne", "yours", "kitchen", "garden", "children"]) {
     goInto(place);
@@ -65,7 +68,8 @@ test("looking round the palace takes no time, and sitting with a child takes a m
   const child = now().kids.findIndex(({ at }) => at === "home");
   if (child >= 0) {
     goInto("children").opts[0].f();
-    assert.equal(now().aud, 3);
+    assert.equal(now().aud, 4);
+    assert.ok(!now().seen["kid" + child], "they can still come to court");
   }
 });
 

@@ -32,7 +32,7 @@ export function animateSoldiers(time) {
       put("strawMan", postX, lineZ, { tilt: -hit });
       if (crowd) {
         speaksFrom("barracks", postX, lineZ + 0.33);
-        worker(postX, lineZ + 0.33, [postX, lineZ], "maul", 210 + i, time);
+        worker(postX, lineZ + 0.33, [postX, lineZ], "maul", 210 + i, time, { of: "straw" });
       }
     } else if (now.month === 2) {
       put("target", postX, lineZ - 0.55);

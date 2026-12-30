@@ -2,7 +2,7 @@
 // Nobody orders it. Nothing here changes the numbers of the game: like the rest of src/rules/land.js, it's for the map.
 import { hatesKing } from "./cities.js";
 import { state } from "./state.js";
-import { cityLots } from "../map/city-lots.js";
+import { lotsOf } from "../map/growing-cities.js";
 import { unevenness } from "../map/land-spots.js";
 import { CITIES } from "../text/cities.js";
 
@@ -110,7 +110,7 @@ function judgeWork(index, home, report) {
 export function putUpStatue(index, kind, more) {
   const home = state.land.cities[index];
   home.works ??= [];
-  const lots = cityLots(index, home.at);
+  const lots = lotsOf(index, home.at);
   let place = freePlace(home.works, lots, "statues");
   if (place < 0) {
     const theirs = home.works.filter((work) => work.list === "statues");
@@ -122,7 +122,7 @@ export function putUpStatue(index, kind, more) {
 }
 
 function buildSomething(index, home, report) {
-  const lots = cityLots(index, home.at);
+  const lots = lotsOf(index, home.at);
   const has = (kind) =>
     home.works.some((work) => work.kind === kind && (kind !== "pharaoh" || work.reign === state.reign));
   const statue = nextStatue(index, has);
@@ -151,7 +151,7 @@ function buildSomething(index, home, report) {
 }
 
 function buildWall(index, home, report) {
-  const pieces = cityLots(index, home.at).wall.length;
+  const pieces = lotsOf(index, home.at).wall.length;
   const before = home.wall ?? 0;
   if (pieces < 8 || before >= pieces || (!before && home.size < WALL_HOUSES)) {
     return;

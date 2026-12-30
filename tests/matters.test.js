@@ -17,10 +17,11 @@ const { will } = await import("../src/matters/will.js");
 const { oracle } = await import("../src/matters/oracle.js");
 const { husband } = await import("../src/matters/husband.js");
 const { runaway } = await import("../src/matters/runaway.js");
+const { nobles } = await import("../src/matters/nobles.js");
 const { AFTERWARDS } = await import("../src/matters/afterwards.js");
 const { SMALL_THINGS } = await import("../src/matters/small-things.js");
 const stateModule = await import("../src/rules/state.js");
-const KINDS = [thief, quarrel, favour, short, will, oracle, husband, runaway];
+const KINDS = [thief, quarrel, favour, short, will, oracle, husband, runaway, nobles];
 const now = () => stateModule.state;
 
 beforeEach(() => {
@@ -235,6 +236,9 @@ test("advice names a choice that can be made, and follows what has come out", ()
 test("the other matters can be asked about to the end, and their advice can be followed", () => {
   for (const kind of KINDS.filter((item) => item.asks)) {
     for (const secret of Object.keys(kind.make().truth)) {
+      if (secret === "plot") {
+        continue; // nobody by day gives that away, see night.test.js
+      }
       for (let round = 0; round < 12; round++) {
         now().matters = undefined;
         now().gold = 9;
@@ -258,7 +262,7 @@ test("the other matters can be asked about to the end, and their advice can be f
           checkScene(judge);
           const ways = [...scene.opts, ...judge.opts].map((option) => option.way);
           assert.ok(ways.includes(advice.way), `${kind.id}, ${secret}: ${advice.way} is not one of ${ways}`);
-          const questions = scene.opts.filter((option) => !["judge", "send"].includes(option.way));
+          const questions = scene.opts.filter((option) => !["judge", "send", "field"].includes(option.way));
           if (!questions.length) {
             break;
           }

@@ -199,4 +199,6 @@ export const CITY_WORKS = {
   looms: "Some of its people weave linen for the palace.",
   wood: "Some of its people work the acacia woods.",
   statues: "Some of its people carve statues.",
+  works: "Some of its people are away, working for the builders’ guild.",
+  shipyard: "Some of its people are building a cedar boat.",
 };

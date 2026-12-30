@@ -275,6 +275,8 @@ export function kitchenKilled() {
 // How much the doorkeeper helps when somebody comes for the king at night.
 export const helpAtTheDoor = () => (isWarm("door") ? 8 : isCold("door") ? -8 : 0);
 
+export const doorkeeperIs = () => (isWarm("door") ? "warm" : isCold("door") ? "cold" : "calm");
+
 // Between reigns some of them go home.
 export function staffChangeWithReign() {
   for (const job in staff()) {

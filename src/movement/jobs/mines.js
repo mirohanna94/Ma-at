@@ -100,7 +100,9 @@ function animateCopper(time) {
       smokeOf(yardX + 0.1 + i * 0.95, yardZ - 1, time + i * 3, 1.3);
       if (crowd) {
         speaksFrom("copper", yardX + 0.55 + i * 0.95, yardZ - 0.7);
-        worker(yardX + 0.55 + i * 0.95, yardZ - 0.7, [yardX + 0.1 + i, yardZ - 1], "hoe", 200 + i, time);
+        worker(yardX + 0.55 + i * 0.95, yardZ - 0.7, [yardX + 0.1 + i, yardZ - 1], "hoe", 200 + i, time, {
+          of: "spark",
+        });
       }
     }
   }

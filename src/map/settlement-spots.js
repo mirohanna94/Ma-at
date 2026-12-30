@@ -8,7 +8,7 @@ import { fieldEdge } from "./river-shape.js";
 const PLACES = {
   buto: [-23.9, -1, 4.6],
   mendes: [-15, 1, 4.6],
-  busiris: [-11.2, -1, 7.4],
+  busiris: [-11.2, -1, 11.2], // behind the palace
   heliopolis: [-4.2, 1, 8.6],
   crocodilopolis: [24.2, -1, 9.4], // in the Fayum, beyond the band of desert
   hardai: [40, 1, 7],

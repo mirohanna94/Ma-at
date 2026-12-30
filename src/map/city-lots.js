@@ -1,8 +1,10 @@
 // Where a city that has outgrown its walls can put up its own buildings and statues, and where its new wall runs.
 // The order of these lists is part of the saved game: src/rules/city-growth.js keeps their numbers. Don't change it.
-import { CITY_SPOTS, riverZ, SITE_SPOTS } from "./geography.js";
-import { DITCH_SPOTS, FARM_SPOTS, freeLand, reservedAround } from "./land-spots.js";
-import { fieldEdge } from "./river-shape.js";
+import { BANK_CITY_SPOTS, besideIsland, CITY_SPOTS, riverZ, SITE_SPOTS } from "./geography.js";
+import { islandRoom } from "./island.js";
+import { GREAT_CITY, greatCityLots } from "./great-city.js";
+import { freePlain, PLAIN_DITCHES, PLAIN_FARMS, plainAround } from "./land-spots.js";
+import { fieldEdge, plainFieldEdge } from "./river-shape.js";
 
 // A building needs this much on each side of its middle.
 export const LOT_WIDTH = 0.62;
@@ -12,6 +14,17 @@ export const NEW_WALL_X = 3.57;
 export const NEW_WALL_Z = 3.3;
 const WALL_STEP = 0.72;
 
+// Elephantine's front is on the eastern arm of the river, with the island behind it.
+const elephantine = CITY_SPOTS.findIndex(({ id }) => id === "ele");
+export const ISLAND_CITY = { index: elephantine, x: CITY_SPOTS[elephantine].x, d: -0.2 };
+
+// The same, laid out as if the river had no island in it (see besideIsland in geography.js).
+function plainMiddle(index, at) {
+  const { x, s, d } = at ? SITE_SPOTS[at] : BANK_CITY_SPOTS[index];
+  const away = at ? d - islandRoom(x) : plainFieldEdge(x) + (s > 0 ? 2 : 2.1);
+  return { x, z: riverZ(x) + s * away, side: s };
+}
+
 // The middle of a city, at home or on the site that it has moved to.
 export function cityMiddle(index, at) {
   if (at) {
@@ -19,15 +32,18 @@ export function cityMiddle(index, at) {
     return { x: site.x, z: riverZ(site.x) + site.s * site.d, side: site.s };
   }
   const { x, s } = CITY_SPOTS[index];
+  if (x === ISLAND_CITY.x) {
+    return { x, z: riverZ(x) + ISLAND_CITY.d, side: s };
+  }
   return { x, z: riverZ(x) + s * (fieldEdge(x) + (s > 0 ? 2 : 2.1)), side: s };
 }
 
 // Off the river and its fields, by at least `margin`, and not on land kept for something else.
 function dry(x, z, side, halfWidth, halfDepth, own, margin = 0.1) {
   const corners = [-halfWidth, halfWidth].every(
-    (dx) => side * (z - riverZ(x + dx)) - halfDepth >= fieldEdge(x + dx) + margin,
+    (dx) => side * (z - riverZ(x + dx)) - halfDepth >= plainFieldEdge(x + dx) + margin,
   );
-  return corners && freeLand(x, z, halfWidth, halfDepth, own);
+  return corners && freePlain(x, z, halfWidth, halfDepth, own);
 }
 
 // Nearest to the old walls first. The way out of the gate stays open, and nothing stands in front of the god.
@@ -58,10 +74,13 @@ const STATUES = [
 const known = {};
 
 export function cityLots(index, at) {
+  if (index === GREAT_CITY && !at) {
+    return greatCityLots;
+  }
   const key = index + (at ?? "");
   if (!known[key]) {
-    const { x, z, side } = cityMiddle(index, at);
-    const own = reservedAround(x, z);
+    const { x, z, side } = plainMiddle(index, at);
+    const own = plainAround(x, z);
     const fits = (list, halfWidth, halfDepth) =>
       list
         .filter(([dx, dz]) => dry(x + dx, z + dz, side, halfWidth, halfDepth, own))
@@ -73,6 +92,13 @@ export function cityLots(index, at) {
     };
     lookFurther(lots, "buildings", FEWEST_BUILDINGS, LOT_WIDTH, LOT_DEPTH, { x, z, side, own });
     lookFurther(lots, "statues", FEWEST_STATUES, 0.25, 0.25, { x, z, side, own });
+    const { x: cityX, z: cityZ } = cityMiddle(index, at);
+    const onIsland = cityX === ISLAND_CITY.x;
+    for (const list of Object.values(lots)) {
+      for (const lot of list) {
+        lot.z = onIsland ? lot.z + cityZ - z : besideIsland(lot.x, lot.z);
+      }
+    }
     known[key] = lots;
   }
   return known[key];
@@ -91,7 +117,7 @@ function lookFurther(lots, list, fewest, halfWidth, halfDepth, { x, z, side, own
   }
   const apart = (px, pz, spot, wide, deep) =>
     Math.abs(px - spot.x) > halfWidth + wide || Math.abs(pz - spot.z) > halfDepth + deep;
-  const farms = Object.values(FARM_SPOTS).flat();
+  const farms = Object.values(PLAIN_FARMS).flat();
   for (const [px, pz] of places.sort((one, other) => one[2] - other[2])) {
     if (lots[list].length >= fewest) {
       return;
@@ -105,7 +131,7 @@ function lookFurther(lots, list, fewest, halfWidth, halfDepth, { x, z, side, own
       lots.statues.every((lot) => apart(px, pz, lot, 0.3, 0.35)) &&
       lots.wall.every((piece) => apart(px, pz, piece, 0.25, 0.25)) &&
       farms.every((farm) => apart(px, pz, farm, 0.85, 0.8)) &&
-      DITCH_SPOTS.every((ditch) => ditch.side !== side || Math.abs(ditch.x - px) > halfWidth + 0.6);
+      PLAIN_DITCHES.every((ditch) => ditch.side !== side || Math.abs(ditch.x - px) > halfWidth + 0.6);
     if (clear) {
       lots[list].push({ x: px, z: pz });
     }

@@ -1,7 +1,7 @@
 // The lands around Egypt: Nubia up the river, Libya along the coast to the west, and Canaan along the coast to the
 // north-east. They lie nearer than they really are, and their rivers, hills and towns are in the right order.
 import { clamp } from "../lib/maths.js";
-import { riverZ } from "./geography.js";
+import { fromRiver, riverZ, WIDER } from "./geography.js";
 import { canaanCoastZ, coastAt } from "./waters.js";
 
 const smooth = (value) => {
@@ -18,12 +18,14 @@ export const FOREIGN_LANDS = {
 };
 
 // ---- Nubia. `side` is the bank, -1 for the west, and `away` how far from the river.
-const beside = (x, side, away) => ({ x, side, z: riverZ(x) + side * away });
+const beside = (x, side, away) => ({ x, side, z: riverZ(x) + side * fromRiver(away) });
 export const NUBIAN_PLACES = {
   buhen: beside(112, -1, 3.4),
   kerma: beside(129, 1, 5),
   napata: beside(147, -1, 3.7),
 };
+// The soldiers' road to Kush ends on the east bank, where the ferry crosses to the old fort.
+export const KUSH_LANDING = beside(110.9, 1, 3.3);
 // The flat-topped mountain where Amun was believed to live, behind his temple at Napata.
 export const HOLY_MOUNTAIN = beside(147.5, -1, 9.6);
 // Where the river breaks over rocks: the second, third and fourth cataracts.
@@ -34,7 +36,7 @@ export function nubiaGreen(x, z) {
   if (x < 88 || x > 176) {
     return 0;
   }
-  const wide = 2.5 + 0.9 * Math.sin(x * 0.31 + (z > riverZ(x) ? 2 : 0)) + 0.8 * Math.sin(x * 0.083);
+  const wide = WIDER + 2.5 + 0.9 * Math.sin(x * 0.31 + (z > riverZ(x) ? 2 : 0)) + 0.8 * Math.sin(x * 0.083);
   const rocky = Math.min(...RAPIDS.map((at) => smooth((Math.abs(x - at) - 2) / 3)));
   return smooth((wide - Math.abs(z - riverZ(x))) / 0.8) * rocky;
 }
@@ -52,19 +54,31 @@ export const LIBYA_HILLS = (x, z) =>
   z < -72 && x < 8
     ? smooth((-z - 72) / 6) * smooth((x + 21) / 6) * smooth((8 - x) / 8) * (1 + ridge(x * 0.4 + z * 0.2))
     : 0;
+// The first camp stands where the soldiers' road from Sais ends (src/map/road-lines.js), and the chief's is the big one.
 export const LIBYAN_CAMPS = [
-  { x: -13, z: -63, tents: 9 },
+  { x: -12.4, z: -59.4, tents: 9 },
   { x: -3, z: -70, tents: 12, chief: true },
   { x: -15, z: -75, tents: 6 },
 ];
+// Where they pray to Ash, a walk from the chief's camp.
+export const STONES_OF_ASH = { x: 1.6, z: -74.2 };
 
 // ---- Canaan: a plain beside the sea, hills behind it, the valley of the Jordan, and in the north the mountains where the
 // cedars grow.
 export const CANAAN_LAND = { fromX: -84, fromZ: 50 };
+// The coast road from Egypt ends at the south gate of Gaza.
+export const GAZA_GATE = { x: -25.6, z: 56.4 };
 export const CANAAN_TOWNS = {
-  gaza: { x: -26.5, z: 57.6 },
+  gaza: { x: -27.25, z: 58.6 },
   jerusalem: { x: -32, z: 68.3 },
   byblos: { x: -61, z: 67 },
+};
+// Where each enemy puts up a stone after beating Egypt: beside the river road below Napata, at the well near the chief's camp,
+// and outside the gate of Gaza.
+export const ENEMY_STONE_SPOTS = {
+  kush: beside(139.4, -1, 2.3),
+  libya: { x: 2.6, z: -65 },
+  coast: { x: -22.2, z: 60 },
 };
 const JORDAN_Z = 77;
 export const DEAD_SEA = { x: -26, z: JORDAN_Z, wide: 5, deep: 1.5 };

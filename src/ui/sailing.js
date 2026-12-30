@@ -2,7 +2,7 @@
 import { citySpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { clamp } from "../lib/maths.js";
-import { PALACE_QUAY_X, PALACE_X, riverZ } from "../map/geography.js";
+import { fromRiver, PALACE_QUAY_X, PALACE_X, riverZ } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { backToPalace, viewGoal } from "../movement/camera.js";
 import { endSeasonTurn, startSeasonTurn } from "../movement/season-turn.js";
@@ -11,6 +11,7 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { SEASONS } from "../text/places.js";
+import { loadCityEarly } from "./city-view.js";
 import { showDialog } from "./dialog.js";
 import { hideFamilyTalk, startFamilyTalk } from "./on-the-water.js";
 import { setBusy } from "./session.js";
@@ -25,7 +26,7 @@ const SHORTEST_TRIP = 8;
 const SLOWEST = 0.4;
 const SKIPPED = 900; // after a skipped trip the camera has further to rise
 
-const palaceQuay = () => ({ x: PALACE_QUAY_X, z: riverZ(PALACE_QUAY_X) - 1 });
+const palaceQuay = () => ({ x: PALACE_QUAY_X, z: riverZ(PALACE_QUAY_X) - fromRiver(1) });
 
 export function sailTo(spot, arrive, cityIndex, ruined) {
   goByRiver(spot, cityIndex, ruined, () => {
@@ -46,6 +47,7 @@ function goByRiver(spot, cityIndex, ruined, arrived) {
   const eastward = spot.x > barge.st.x;
   state.port = cityIndex;
   state.portOld = ruined ? 1 : 0;
+  loadCityEarly(cityIndex);
   sail(
     spot,
     (eastward ? "Upriver to " : "Downriver to ") + CITIES[cityIndex].n,

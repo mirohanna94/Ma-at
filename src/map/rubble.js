@@ -6,6 +6,10 @@ const TURN_OFF = 0.4; // how far ahead of the heap somebody begins to go round i
 
 const heaps = new Map();
 
+// How statues that have been pulled down are shown. src/movement/falling-statues.js fills it in, so that the land doesn't have
+// to know about the people who pull.
+export const brokenStatues = { show: () => {} };
+
 // `heap` is { x, z, side, out, long, wide, share }: the middle of the oval, which way it is long, which way leads into the
 // open, half its length and width, and how much of it is there, from 0 to 1, so that people can move out of the way.
 export const layRubble = (name, heap) => heaps.set(name, heap);
@@ -47,9 +51,23 @@ export function inRubble(x, z) {
   return false;
 }
 
+// For those who have business with the heap itself.
+let atTheHeap = false;
+export function withinRubble(draw) {
+  atTheHeap = true;
+  try {
+    draw();
+  } finally {
+    atTheHeap = false;
+  }
+}
+
 // Where somebody is who would have been at this place, looking or walking this way, if they go round the heaps. Everybody
 // keeps their own way ahead and only moves over to one side, so nobody jumps or turns back.
 export function roundRubble(x, z, turn) {
+  if (atTheHeap) {
+    return [x, z];
+  }
   for (const heap of heaps.values()) {
     if (Math.abs(x - heap.x) > 4 || Math.abs(z - heap.z) > 4 || !heap.share) {
       continue;

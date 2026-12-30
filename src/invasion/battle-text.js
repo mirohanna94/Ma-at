@@ -17,7 +17,7 @@ export const ARRIVAL = {
 export const AT_THE_WALL = {
   see: {
     t: "How many are they, now that you can see them?",
-    text: "I’d call them a {n}, Pharaoh, and I’d call us a {us}. If you’re asking me whether that’s enough, then I’d say that I’ve won with less and I’ve lost with more. What the men want to know is whether you’ll be here.",
+    text: "I’ve been up on the wall to look, Pharaoh. {matched} If you’re asking me whether we’ll win, then I’d say that I’ve won with less and I’ve lost with more. What the men want to know is whether you’ll be here.",
   },
   people: {
     t: "What are the people in the city saying?",
