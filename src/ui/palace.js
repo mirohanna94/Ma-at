@@ -21,7 +21,6 @@ import { state } from "../rules/state.js";
 import { fitWorkers } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { BEGINS_AT, PAINTED_ROOMS, ROOM_WALLS } from "../text/rooms.js";
-import { setUpDoorways } from "./court-doors.js";
 import { turnAway } from "./court-visit.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
@@ -148,7 +147,7 @@ async function leavePalace(toCourt = !byId("court").hidden) {
   page().hidden = true;
 }
 
-// Whoever came in from the stones in the court goes back to the Nile.
+// Whoever came in from the scribe goes back to the Nile.
 function backToEgypt() {
   if (!byId("work").hidden) {
     fitWorkers();
@@ -225,24 +224,7 @@ export function walkThePalace() {
   });
 }
 
-// Through a doorway beside the stones. If nothing happens in there, you come back to the stones.
-function enterFromTheCourt(place) {
-  if (busy) {
-    return;
-  }
-  if (state.port == null) {
-    enter(place);
-    return;
-  }
-  backToEgypt();
-  fromThePalace(() => {
-    setBusy(false);
-    enter(place);
-  });
-}
-
 export function setUpPalace() {
-  setUpDoorways(enterFromTheCourt);
   byId("walk").onclick = walkThePalace;
   page().prepend(make("div", "lamp"), make("div", "view"));
   const leave = async () => {

@@ -1,5 +1,7 @@
 # Orders on stones or scrolls
 
+Replaced by [the papyrus scrolls](../orders-on-papyrus/) on 2026-12-30. The files named here are gone, but who wants which work (`src/rules/agendas.js`) is still used.
+
 **Status:** in the game, and since 2026-12-29 the stones stand in the 3D court (see `../flying-to-court/`). The mock-up it came from is
 `zoom.html`, `zoom.js` and `zoom.css`.
 

@@ -6,6 +6,7 @@ import { SITE_BY_ID, SITES } from "../map/sites.js";
 import { layOutPalace } from "../palace/store.js";
 import { askWhatToBuild } from "./building.js";
 import { addWeapons } from "./metals.js";
+import { rollLand } from "./city-land.js";
 import { rollNature } from "./sliders.js";
 import { newDoctor } from "./doctor.js";
 import { resetFactions } from "./factions.js";
@@ -71,6 +72,7 @@ function setUpReign(saved, childhood) {
       }
     }
   } else {
+    rollLand();
     const oldest = crownedAt - FIRST_CHILD_AT;
     state.kids = [
       newRoyalChild(state.king.tr, oldest, random() < 0.4),

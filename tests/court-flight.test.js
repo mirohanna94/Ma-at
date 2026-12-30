@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PALACE_QUAY_X, PALACE_X, riverZ } from "../src/map/geography.js";
-import { COURT, COURT_WALL, FLOOR, GATE, PALACE_SPOT, STONES_SIDE } from "../src/map/palace-spot.js";
+import { COURT, COURT_WALL, FLOOR, GATE, PALACE_SPOT, SCRIBES_SIDE } from "../src/map/palace-spot.js";
 import {
   advanceFlight,
   chooseWay,
@@ -10,7 +10,6 @@ import {
   flyTo,
   inTheAir,
   standBefore,
-  standBeforeStones,
   turn,
   viewFromFlight,
 } from "../src/movement/court-flight.js";
@@ -113,45 +112,42 @@ test("from far along the river it comes down to the water and follows the river"
   assert.ok(low > 100, "only low for " + low);
 });
 
-test("in the court it turns to the stones without touching the gate or the columns, and faces the wall again to leave", () => {
+test("in the court it turns to the scribe without touching the gate or the columns, and faces the wall again to leave", () => {
   const home = HOMES["a computer"];
-  for (const across of [-1, 0, 1]) {
-    flight.at = flight.goal = turn.at = turn.goal = 0;
-    standBeforeStones(1.39, 0.4, across);
-    const place = () => {
-      const view = { ...home };
-      const lift = viewFromFlight(view, home);
-      const flat = Math.cos(view.el) * view.d;
-      return {
-        x: -view.x + Math.sin(view.az) * flat - COURT_WALL.x,
-        y: lift + Math.sin(view.el) * view.d,
-        z: riverZ(view.x) * 0.6 + view.z + Math.cos(view.az) * flat - PALACE_SPOT.z,
-        az: view.az,
-      };
+  flight.at = flight.goal = turn.at = turn.goal = 0;
+  const place = () => {
+    const view = { ...home };
+    const lift = viewFromFlight(view, home);
+    const flat = Math.cos(view.el) * view.d;
+    return {
+      x: -view.x + Math.sin(view.az) * flat - COURT_WALL.x,
+      y: lift + Math.sin(view.el) * view.d,
+      z: riverZ(view.x) * 0.6 + view.z + Math.cos(view.az) * flat - PALACE_SPOT.z,
+      az: view.az,
     };
-    const fly = (goal) => {
-      flyTo(goal, home, true);
-      let last = place();
-      for (let i = 0; inTheAir(); i++) {
-        assert.ok(i < 2000, "it never gets there");
-        advanceFlight(1 / 120);
-        const here = place();
-        assert.ok(Math.hypot(here.x - last.x, here.y - last.y, here.z - last.z) < 0.6, "a jump");
-        if (here.y < GATE.height && Math.abs(here.z) < GATE.depth / 2) {
-          assert.ok(Math.abs(here.x) < GATE.halfWidth - 0.08, "into the gate: " + here.x);
-        }
-        if (here.z < -GATE.depth / 2) {
-          assert.ok(here.x < COURT.open && here.x > -1.2 && here.z > COURT.back + 0.1, "into a column");
-        }
-        last = here;
+  };
+  const fly = (goal) => {
+    flyTo(goal, home, true);
+    let last = place();
+    for (let i = 0; inTheAir(); i++) {
+      assert.ok(i < 2000, "it never gets there");
+      advanceFlight(1 / 120);
+      const here = place();
+      assert.ok(Math.hypot(here.x - last.x, here.y - last.y, here.z - last.z) < 0.6, "a jump");
+      if (here.y < GATE.height && Math.abs(here.z) < GATE.depth / 2) {
+        assert.ok(Math.abs(here.x) < GATE.halfWidth - 0.08, "into the gate: " + here.x);
       }
-      return last;
-    };
-    const there = fly(1);
-    assert.ok(Math.abs(Math.sin(there.az) - 1) < 1e-9, "square on the stones");
-    assert.ok(Math.abs(there.x - (STONES_SIDE.face + 1.39 / 0.49866)) < 1e-3);
-    assert.ok(Math.abs(there.z - (STONES_SIDE.middle - across)) < 1e-9);
-    fly(0);
-    assert.equal(turn.at, 0);
-  }
+      if (here.z < -GATE.depth / 2) {
+        assert.ok(here.x < COURT.open && here.x > -1.2 && here.z > COURT.back + 0.1, "into a column");
+      }
+      last = here;
+    }
+    return last;
+  };
+  const there = fly(1);
+  assert.ok(Math.abs(Math.sin(there.az) - 1) < 1e-9, "square on the wall there");
+  assert.ok(Math.abs(there.x - (SCRIBES_SIDE.face + SCRIBES_SIDE.farthest)) < 1e-3);
+  assert.ok(Math.abs(there.z - SCRIBES_SIDE.middle) < 1e-9);
+  fly(0);
+  assert.equal(turn.at, 0);
 });
