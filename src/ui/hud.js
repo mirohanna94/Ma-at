@@ -23,6 +23,7 @@ import { CITIES } from "../text/cities.js";
 import { inWords } from "../text/childhood.js";
 import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
+import { showWhoWaits, whoIsStillThere } from "./at-the-door.js";
 import { keepWallFresh } from "./court-visit.js";
 import { carvedPerson, carveNames, carveSigns, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
@@ -80,7 +81,7 @@ function storeItem(thing, amount, words, low) {
 
 // They talk to you right there, in front of the wall, and you are still at court when they have gone. A pharaoh who is in a
 // city sails home first.
-async function seeAtCourt(who) {
+export async function seeAtCourt(who) {
   if (state.port != null) {
     openSheet(null);
     await new Promise(fromThePalace);
@@ -143,6 +144,7 @@ export function refreshHud() {
   );
   const away = state.away && state.away.king;
   refreshNextStep();
+  showWhoWaits();
   byId("cs").textContent = monthsLeft()
     ? "Each person takes a month at court. You have " +
       countMonths(monthsLeft()) +
@@ -383,7 +385,7 @@ function refreshNextStep() {
                 : "You have " +
                   countMonths(months) +
                   (barge ? " for the court or a city." : " for the court.")
-          : "Nothing else is waiting for you. Let the season pass.";
+          : whoIsStillThere() || "Nothing else is waiting for you. Let the season pass.";
   for (const buttonId of ["s1", "s2", "s3", "go"]) {
     byId(buttonId).classList.toggle(
       "next",

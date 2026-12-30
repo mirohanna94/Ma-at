@@ -5,7 +5,7 @@ import { breakDown, chunkOf, plain } from "./breaking.js";
 import { CITY_WORK_BUILDERS } from "./city-works.js";
 import { BLUE, RED } from "./palette.js";
 import { ball, cone, dome, smokePuff } from "./round-shapes.js";
-import { cowShape, donkeyShape, goatShape, horseShape } from "./animal-models.js";
+import { wildShape } from "./wild-models.js";
 import { rock } from "./rock-model.js";
 import { WOOD_LAND } from "./acacia-models.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
@@ -159,9 +159,9 @@ const BUILDERS = {
       box(0.13, 0.08, 0.015, RED, x + 0.065, 0.86, 0.24),
     ]),
   ],
-  cow: () => [cowShape()],
-  goat: () => [goatShape()],
-  donkey: () => [donkeyShape()],
+  cow: () => [wildShape("cow")],
+  goat: () => [wildShape("goat")],
+  donkey: () => [wildShape("donkey")],
   sheaves: () =>
     [0, 1, 2, 3].flatMap((i) => [
       cylinder(0.035, 0.09, 0.2, "#e6bd62", (i % 2) * 0.17, 0, Math.floor(i / 2) * 0.16, 6),
@@ -290,7 +290,7 @@ const BUILDERS = {
     box(0.025, 0.6, 0.025, WOOD, 0, 1, 0),
     box(0.26, 0.16, 0.02, RED, 0.13, 1.42, 0),
   ],
-  horse: () => [horseShape()],
+  horse: () => [wildShape("horse")],
   chariot: () => [
     box(0.2, 0.05, 0.24, WOOD, 0, 0.12, 0),
     box(0.03, 0.18, 0.24, "#c9893c", 0.1, 0.16, 0),
@@ -354,7 +354,10 @@ const BUILT = [
 export const landKinds = {};
 
 // Statues wear away like everything else. Each worn look is only made once a city has one: "sphinx2" is a crumbling sphinx.
-const STATUES = [...Object.keys(TOWN_STATUE_BUILDERS), "namingStone"];
+// The stones among them, and the colour that they are inside.
+const STONES = { namingStone: "#cbb48c", victoryStela: "#e2cfa6", enemyStone: "#bfa588" };
+/** Everything that stands where a city has room for a statue. */
+export const STATUES = [...Object.keys(TOWN_STATUE_BUILDERS), ...Object.keys(STONES)];
 const STATUE_WEAR = {
   1: { low: 1.2, high: 1.2, bare: 0.55, dent: 0.006 },
   2: { low: 0.74, high: 0.9, bare: 0.85, jag: 0.12, dent: 0.014 },
@@ -364,11 +367,11 @@ function wornStatue(name, stage) {
   const { shape, look, castShadow } = landKinds[name];
   shape.computeBoundingBox();
   const height = shape.boundingBox.max.y;
-  const raw = new Color(name === "namingStone" ? "#cbb48c" : "#d6cdbd");
+  const raw = new Color(STONES[name] ?? "#d6cdbd");
   const how = { ...STATUE_WEAR[stage], seed: name.length + stage, level: height, keep: -1, raw };
   const flat = plain(shape);
   const parts = [breakDown(flat, how).shape];
-  if (stage === 3 && name !== "namingStone") {
+  if (stage === 3 && !STONES[name]) {
     const lost = chunkOf(flat, height, 0.55, 0.95, { ...how, seed: 5 });
     parts.push(lost.rotateZ(1.8).rotateY(0.9).translate(0.34, -0.06, 0.28));
   }

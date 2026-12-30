@@ -5,13 +5,16 @@ import { floodWater, waterSurface } from "../art/water.js";
 import { TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { islandKeepsOff } from "../map/island.js";
+import { fieldEdge, floodEdge, riverHalfWidth } from "../map/river-shape.js";
+import { state } from "../rules/state.js";
 import { barge } from "./boats.js";
 import { besideBarge } from "./ferries.js";
 import { landShows } from "./river-people.js";
 
 const FROM = -29;
 const TO = 100;
+const NO_FLOOD = -21; // the flood thins out from here to the sea
 const APART = 2.6; // between one shoal and the next
 const SPEED = 0.26;
 const FROM_THE_BANK = 0.2; // they stay out of the foam
@@ -43,10 +46,10 @@ export const startFish = startSwimming;
 export const finishFish = finishSwimming;
 
 // A ring that spreads and is gone. `share` is how far it has come, from 0 to 1. Rings that repeat start again after that.
-export function drawRing(x, z, share, size, repeats = true) {
+export function drawRing(x, z, share, size, repeats = true, y = waterSurface() + 0.012) {
   const now = repeats ? share - Math.floor(share) : share;
   if (now > 0 && now < 1) {
-    putFish("ring", x, waterSurface() + 0.012, z, 0, size * (0.25 + 0.75 * Math.sqrt(now)));
+    putFish("ring", x, y, z, 0, size * (0.25 + 0.75 * Math.sqrt(now)));
   }
 }
 
@@ -61,16 +64,24 @@ export function placeOfFish(shoal, fish, time, flooded = 0) {
   const angle = shoal.start + (shoal.way * (time * SPEED - behind)) / shoal.long;
   const x = shoal.x + Math.cos(angle) * shoal.long;
   const river = riverHalfWidth(x);
-  const fields = (river + fieldEdge(x)) / 2;
+  // They keep to the fields that are under water, which is not all of them in a year when the river comes up short.
+  const edge = x < NO_FLOOD ? river : Math.min(fieldEdge(x), floodEdge(x, state.flood ?? "fair"));
+  const fields = (river + edge) / 2;
   const middle = shoal.across * (river - 0.45);
   const home = shoal.toFields ? middle + (shoal.toFields * fields - middle) * flooded : middle;
-  const reach = river - FROM_THE_BANK + (shoal.toFields ? (fieldEdge(x) - river) * flooded : 0);
-  const away = home + Math.sin(angle) * shoal.wide + beside;
+  const reach = river - FROM_THE_BANK + (shoal.toFields ? (edge - river) * flooded : 0);
+  let away = home + Math.sin(angle) * shoal.wide + beside;
+  const keepsOff = islandKeepsOff(x);
+  away = (away < 0 ? -1 : 1) * Math.max(keepsOff && keepsOff + 0.35 + Math.abs(beside), Math.abs(away));
   return { x, z: riverZ(x) + Math.max(-reach, Math.min(reach, away)) };
 }
 
 export function animateFish(time) {
   const flooded = floodWater.visible ? Math.min(1, floodWater.material.opacity / 0.85) : 0;
+  // Nobody sees them through the mud of a flood that is too high.
+  if (state.season === 0 && state.flood === "over" && flooded > 0.4) {
+    return;
+  }
   const top = waterSurface() + 0.008;
   for (const shoal of SHOALS) {
     if (!landShows(shoal.x)) {

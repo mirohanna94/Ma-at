@@ -1,11 +1,20 @@
 // Where people work and live along the river outside the cities: strips of black land, places on the bank,
 // yards beyond the fields, and camps in the desert.
-import { beforeWider, CITY_SPOTS, GIZA_SHIFT, riverZ, SITE_SPOTS, WIDER, WORK_SPOTS } from "./geography.js";
+import {
+  BANK_CITY_SPOTS,
+  beforeWider,
+  CITY_SPOTS,
+  GIZA_SHIFT,
+  riverZ,
+  SITE_SPOTS,
+  WIDER,
+  WORK_SPOTS,
+} from "./geography.js";
 import { RIVERSIDE_CITIES } from "./sites.js";
 import { DESERT_PLACES, MINE_FAR_WELL, MINE_WELL } from "./desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
 import { fieldEdge, riverHalfWidth } from "./river-shape.js";
-import { isDry } from "./waters.js";
+import { HIPPO_POOL, isDry } from "./waters.js";
 
 export const PLOT_LENGTH = 1.9;
 // How far from the water a strip of black land begins, and how deep it is.
@@ -21,13 +30,14 @@ export const YARD_HALF_DEPTH = 1.6;
 // The three great fields have crops of their own (src/art/fields.js).
 export const inGreatField = (x) => (x > -21 && x < -8.4) || (x > 30.9 && x < 40.1) || (x > 55.1 && x < 64.3);
 
-// Where boats tie up: the cities' docks, the palace and the quays.
+// Where boats tie up: the cities' docks, the palace and the quays. Nobody works in the hippos' pool either.
 const LANDINGS = [
-  ...CITY_SPOTS.map((city) => [city.x, city.s, 1.5]),
+  ...BANK_CITY_SPOTS.map((city) => [city.x, city.s, 1.5]),
   ...Object.values(SITE_SPOTS)
     .filter((site) => site.k.includes("quay"))
     .map((site) => [site.x, site.s, 1.3]),
   [-6.6, -1, 2.6],
+  [HIPPO_POOL.x, HIPPO_POOL.side, HIPPO_POOL.wide + 0.1],
 ];
 export const atLanding = (x, side, room = 0) =>
   LANDINGS.some(([landing, bank, reach]) => bank === side && Math.abs(landing - x) < reach + room);
@@ -71,7 +81,7 @@ PLOTS.sort((one, other) => one.x - other.x);
 // Yards beyond the road. A farm, a town or a building may take the land later, so whoever draws them asks first.
 export const YARDS = [];
 function freeYard(x, z) {
-  const inCity = CITY_SPOTS.some((city) => {
+  const inCity = BANK_CITY_SPOTS.some((city) => {
     const middle = riverZ(city.x) + city.s * (fieldEdge(city.x) + 2);
     return (
       Math.abs(city.x - x) < CITY_HALF_WIDTH + YARD_HALF_WIDTH &&
@@ -102,7 +112,7 @@ for (const beyond of [2.95, 7]) {
 }
 
 // What each yard is for. Boats and hauled stone need a clear way down to the river, so they are beside the road.
-const ROAD_TRADES = ["bricks", "pots", "stone", "boats"];
+const ROAD_TRADES = ["bricks", "pots", "stone", "boats", "timber"];
 const FAR_TRADES = ["pots", "bricks", "masons"];
 for (const yard of YARDS) {
   const byTheRoad = Math.abs(yard.z - riverZ(yard.x)) < fieldEdge(yard.x) + 3.6;

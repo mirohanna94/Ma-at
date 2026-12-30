@@ -8,7 +8,7 @@ import { riverHalfWidth } from "../map/river-shape.js";
 import { BANK_SPOTS } from "../map/river-life-spots.js";
 import { state } from "../rules/state.js";
 import { drawRing } from "./fish.js";
-import { CEDAR_SIZE } from "./metal-boats.js";
+import { animateSinking, drawWreck, isSinking, newsIsComing } from "./boat-sinks.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawSwimmer, peopleShow, waterTop } from "./river-people.js";
 import { bankWorkStandsOn } from "./bank-work.js";
@@ -18,7 +18,7 @@ import { berth } from "./river-traffic.js";
 const FOUND = {
   gold: { name: "goldBar", size: 1.3 },
   copper: { name: "copperBar", size: 1.3 },
-  stone: { name: "stoneOnRaft", size: 0.42 },
+  stone: { name: "smallBlock", size: 0.7 },
 };
 
 // Along the river from the middle of their place at the bank.
@@ -203,7 +203,7 @@ function placeForWreck(load, x, d) {
       x,
       side,
       half: HALF,
-      wide: 0.36,
+      wide: 0.46,
       d,
       far: side < 0 ? 12 : 16,
       fits,
@@ -215,30 +215,32 @@ function placeForWreck(load, x, d) {
   return null;
 }
 
-// She lies over on her side with one end out of the water, and settles a little more each season.
-export function animateWreck({ x, turn, load }, time) {
+// Where a boat that sinks will lie, or null if there's no room at the bank for her.
+export function wreckPlace({ x, load }) {
   const d = riverHalfWidth(x) - 0.38; // a little way out, so that whoever works at the bank isn't in the way
   const place = placeForWreck(load, x, d);
   if (!place) {
-    return;
+    return null;
   }
   const { middle, side } = place;
-  const away = side * d;
-  const deeper = (state.turn - turn) * 0.06;
   const wreckX = middle + WRECK;
-  const slope = Math.atan2(riverZ(wreckX + 0.5) - riverZ(wreckX - 0.5), 1);
-  putThing(
-    "cedarBoatTiedUp",
-    wreckX,
-    waterTop() - 0.4 - deeper,
-    riverZ(wreckX) + away,
-    Math.PI / 2 - slope,
-    CEDAR_SIZE,
-    -0.5,
-  );
-  putThing("planks", wreckX - 0.3, waterTop() + 0.005, riverZ(wreckX - 0.3) + away + side * 0.25, 0.2, 0.45);
+  return { middle, side, away: side * d, x: wreckX, z: riverZ(wreckX) + side * d };
+}
+
+// She settles a little more each season. While the news of her is still on its way, she isn't here yet.
+export function animateWreck(lost, seconds, time) {
+  const place = wreckPlace(lost);
+  if (!place || newsIsComing(lost.load)) {
+    return;
+  }
+  const { load, turn, way = 1 } = lost;
+  if (isSinking(load)) {
+    animateSinking({ load, way, ...place }, seconds, time);
+    return;
+  }
+  drawWreck({ ...place, way, deeper: (state.turn - turn) * 0.06 }, time);
   const divers = state.turn === turn && diving();
   if (divers) {
-    raftAndDivers(middle, away, time, divers.facts?.thing);
+    raftAndDivers(place.middle, place.away, time, divers.facts?.thing);
   }
 }

@@ -7,7 +7,7 @@ import { CANAL_LINES } from "./canal-lines.js";
 import { toMap } from "./great-city.js";
 
 const plan = (list) => list.map(([u, v]) => toMap(u, v)).map(({ x, z }) => [x, z]);
-const beside = (x, side, away) => [x, riverZ(x) + side * fromRiver(away)];
+const beside = (x, side, away) => [x, riverZ(x) + side * fromRiver(away, x)];
 const abydos = CITY_SPOTS.find(({ id }) => id === "abd");
 
 const LINES = {
@@ -42,7 +42,7 @@ const LINES = {
     [-25.6, 56.4], // the south gate of Gaza
   ],
   kush: [
-    beside(78.5, 1, 4.8), // Elephantine
+    beside(78.5, 1, 1.6), // the landing across from Elephantine
     beside(78.6, 1, 8),
     beside(80.8, 1, 10),
     beside(83.6, 1, 8.6),

@@ -3,6 +3,7 @@ import test from "node:test";
 import { CITY_SPOTS, riverZ } from "../src/map/geography.js";
 import { freeLand } from "../src/map/land-spots.js";
 import { BANK_SPOTS, CAMPS, PASTURES, PLOTS, YARDS } from "../src/map/river-life-spots.js";
+import { cityMiddle } from "../src/map/city-lots.js";
 import { fieldEdge } from "../src/map/river-shape.js";
 
 test("there is something to do on every stretch of the river, on both banks", () => {
@@ -23,8 +24,8 @@ test("yards, pastures and camps stay off land that is kept for buildings", () =>
 
 test("yards leave room for each city's walls, buildings and statues", () => {
   for (const yard of YARDS) {
-    for (const city of CITY_SPOTS) {
-      const middle = riverZ(city.x) + city.s * (fieldEdge(city.x) + 2);
+    for (const [index, city] of CITY_SPOTS.entries()) {
+      const middle = cityMiddle(index).z;
       const outside = Math.abs(yard.x - city.x) > 4.6 || Math.abs(yard.z - middle) > 3.6;
       assert.ok(outside, `a yard at ${yard.x} is inside a city`);
     }

@@ -253,6 +253,11 @@ export const JOB_MODELS = {
     ],
     flat: true,
   },
+  // A unit big, for a piece of any size that is split off.
+  roughGranite: {
+    parts: () => [box(1, 0.96, 1, GRANITE), box(0.92, 0.04, 0.9, "#c98a72", 0, 0.96, 0)],
+  },
+  groove: { parts: () => [box(1, 1, 1, "#5b3527")], flat: true },
   trench: { parts: () => [box(1.65, 0.02, 0.95, "#5b3527")], flat: true },
   graniteFloor: { parts: () => [box(2.1, 0.06, 1.4, "#a86d58")], flat: true },
   chips: {

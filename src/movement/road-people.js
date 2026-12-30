@@ -98,7 +98,7 @@ function builders(road, time) {
   drawCarrier(at(-2.6, 0.12), at(0.1, 0.12), NUMBERS + 5, time, "carriedStone", { speed: 0.42 });
   drawCarrier(at(-3.1, -0.14), at(-0.1, -0.14), NUMBERS + 6, time + 4, "basket", { speed: 0.42 });
   const [guardX, guardZ] = at(1.2, 0.6);
-  drawAtWork(guardX, guardZ, facing + 2.4, "shadeEyes", NUMBERS + 7, time);
+  drawAtWork(guardX, guardZ, facing + 2.4, "peer", NUMBERS + 7, time);
   const [donkeyX, donkeyZ] = at(-0.6, 0.95);
   putThing("donkey", donkeyX, standingHeight(donkeyX, donkeyZ), donkeyZ, turn);
 }
@@ -167,7 +167,7 @@ function guardsAtTheWells(id, time) {
   STOPS.desert.forEach((share, stop) => {
     const { x, z, side, turn } = roadAt(id, share);
     if (peopleShow(x)) {
-      for (const [i, pose] of ["guard", "shadeEyes", "guard"].entries()) {
+      for (const [i, pose] of ["guard", "peer", "guard"].entries()) {
         const spot = [x + side[0] * 0.5 + (i - 1) * 0.4, z + side[1] * 0.5];
         drawAtWork(...spot, turn + i, pose, NUMBERS + 370 + stop * 3 + i, time + i);
       }
@@ -203,7 +203,7 @@ function patrol(id, time) {
         const number = NUMBERS + 40 + leg * 6 + i;
         const y = standingHeight(spot.x, spot.z);
         if (way.resting) {
-          drawAtWork(spot.x, spot.z, turn + i, i % 2 ? "guard" : "shadeEyes", number, time + i, { y });
+          drawAtWork(spot.x, spot.z, turn + i, i % 2 ? "guard" : "peer", number, time + i, { y });
         } else {
           drawWalking(spot.x, spot.z, turn, way.walked * spot.step, number, { load: "spear", y });
         }

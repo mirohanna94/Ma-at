@@ -13,8 +13,9 @@ import { addMesh, box, cylinder, material, paint, builtMaterial, placeShape, sta
 import { world } from "./stage.js";
 import { homeOfGod } from "../gods/faith.js";
 import { lerp, TAU } from "../lib/maths.js";
+import { cityMiddle } from "../map/city-lots.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { quayEdge } from "../map/river-shape.js";
 import { unevenness } from "../map/land-spots.js";
 import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
@@ -259,7 +260,7 @@ function buildDock() {
 export function placeDock(model) {
   const middle = riverZ(model.x);
   const side = model.z > middle ? 1 : -1;
-  const water = riverHalfWidth(model.x) - 0.12;
+  const water = quayEdge(model.x, side) - 0.12;
   model.dock.position.set(model.x, 0.03, middle + side * water);
   model.dock.rotation.y = side > 0 ? 0 : Math.PI;
   model.dock.children[0].scale.z = Math.max(0.5, Math.abs(model.z - middle) - 1.15 - water);
@@ -276,11 +277,35 @@ export function dockHeight(x, z) {
   return away > 0 && away < Math.abs(model.z - middle) - 1.1 ? DOCK_TOP : 0;
 }
 
+// Nobody works the fields on a quay, or where the boats put down their goods beside it. Gives the nearest x that is clear.
+const QUAY = { before: 0.95, after: 2.6 };
+export function clearOfQuays(x, z) {
+  const model = cityModels?.find(
+    (city) => city.dock?.visible && x > city.x - QUAY.before && x < city.x + QUAY.after,
+  );
+  if (!model) {
+    return x;
+  }
+  const middle = riverZ(model.x);
+  const away = (z - middle) * (model.z > middle ? 1 : -1);
+  if (away < 0 || away > Math.abs(model.z - middle)) {
+    return x;
+  }
+  return x - model.x < (QUAY.after - QUAY.before) / 2 ? model.x - QUAY.before : model.x + QUAY.after;
+}
+
+// Whether somebody would have to cross the ground between a city and its quay to get from one x to the other.
+export const quayBetween = (x, otherX, side) =>
+  !!cityModels?.some(
+    (city) =>
+      city.dock?.visible && (city.z > riverZ(city.x) ? 1 : -1) === side && x < city.x !== otherX < city.x,
+  );
+
 export function buildCities() {
   cityModels = CITY_SPOTS.map((spot, index) => {
     const group = new Group();
     const x = spot.x;
-    const z = riverZ(x) + spot.s * (fieldEdge(x) + (spot.s > 0 ? 2 : 2.1));
+    const { z } = cityMiddle(index);
     group.position.set(x, 0.04, z);
     world.add(group);
     const white = CITY_LOOKS[spot.id].wall;

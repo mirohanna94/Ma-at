@@ -114,4 +114,33 @@ In the game.
   Nobody prays there meanwhile. Houses in its way are taken down row by row, and so are houses that fall in after a raid.
 - Trees in the way of a canal are felled, dragged off and chopped up (`src/movement/tree-felling.js`, from the guilds branch).
 - Not done: nobody is seen at the city wall, the markets or the small temples while they go up. Houses that are rebuilt after a
-  raid have no builders yet.
+  raid have no builders yet. (They have since the next change.)
+
+## Houses that really break (2026-12-29)
+
+Yousef, about the statue that is pulled down: "should be able to break randomly in different ways", then "take a snapshot of the
+physics result and put that as flat geometry", and "apply same trick to other things". In a copy, not live, waits for a verdict.
+
+- Each of the 32 kinds of house is broken for real in two ways (`src/art/break-once.js`, from the statues' branch, with `collapses`
+  added for houses). `src/art/fallen-houses.js` keeps where the pieces were, so a whole quarter can fall in at once.
+- A burned house falls in with a cloud of dust, and its heap stays until people come. They carry it off piece by piece, and
+  builders put the house up again row by row, in about two seasons. The streets between the heaps stay open.
+- Houses that people leave in hungry years don't fall in like this. Their roofs go and the sand comes in, as before.
+
+## People carry the torches (2026-12-29)
+
+Asked for after the breaking houses were shown: "surely that'll be done by actual people throwing torches and stuff, right?"
+In the game since 2026-12-29.
+
+- **A raid.** One band comes in from the open on the side of its own country, in that country's clothes, runs through the streets
+  and throws torches onto the roofs. They run back the way they came, some with loot. The wall on that side breaks when the first
+  of them reaches it.
+- **A revolt.** People come out of their own houses with torches, meet before the temple and shout, then go and burn houses near it.
+- A house catches fire when its torch lands. It burns for five seconds, blackening, and then falls in. Houses between those catch
+  fire from the ones next to them.
+- Whoever lives there runs home and stays in. Builders leave their work, and people beside the city run away along the river
+  (`src/movement/runaways.js`).
+- `src/map/torch-ways.js` plans the whole night at once: who throws at which house, along which streets, and when.
+  `src/movement/torch-bearers.js` draws it. The first torch of a raid lands at `FIRE` in `src/movement/raid-clock.js`, so the
+  words on the map and the fall of Osiris fit it. The scene lasts 25 seconds.
+- Not done: raiders who are beaten off never get as far as this, and nobody fights them in the streets yet.

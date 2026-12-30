@@ -5,6 +5,7 @@ import { cutTheWay, cuttingTakes, placesInTheWay } from "../canals/woods-in-the-
 import { wayCutSoFar } from "../roads/road-progress.js";
 import { GROWN, woods } from "../rules/acacia.js";
 import { camera } from "../art/stage.js";
+import { raidOrder, revoltOrder } from "../map/city-harm.js";
 import { grownCities, housesBeingBuilt } from "../art/great-city.js";
 import { showLand } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
@@ -327,6 +328,7 @@ if (globalThis.maatTrying) {
     const size = grownCities[index].goal;
     const fire = (most, more) => ({ most, healed: 0, scar: 1, turn: state.turn, size, ...more });
     home.harm ??= {};
+    globalThis.maatTrying.healPace = 0.012; // slow enough to see them build
     if (how === "heal") {
       home.tryEmpty = 0;
       for (const one of Object.values(home.harm)) {
@@ -340,6 +342,21 @@ if (globalThis.maatTrying) {
       home.harm = { raid: fire(0.6, { side: SIDES[how] }) };
     }
     globalThis.maatTrying.goThere(index);
+    // Closer to the first houses that fall in, or that are built again.
+    const { plan, size: now, harm } = grownCities[index];
+    const burning = home.harm.raid ?? home.harm.revolt;
+    if (burning && how !== "hunger") {
+      const order = home.harm.raid ? raidOrder(plan, now, burning.side) : revoltOrder(plan, now);
+      const { heal, most: burned } = harm?.raid ?? harm?.revolt ?? {};
+      const wanted = ({ number }) =>
+        how === "heal" && heal
+          ? heal[number] + (order[number] < burned * 0.8 ? 0 : 9)
+          : Math.abs(order[number] - 0.14);
+      const { plot } = plan.plots
+        .map((one, number) => ({ plot: one, number }))
+        .reduce((one, other) => (wanted(other) < wanted(one) ? other : one));
+      Object.assign(viewGoal, { x: plot.x, z: plot.z - riverZ(plot.x) * 0.6, d: upright() ? 9 : 6 });
+    }
   };
   // The farms, small towns and gardens of `share` of the best years, from 0 to 1.
   globalThis.maatTrying.settleLand = (share) => {

@@ -8,13 +8,13 @@ import { drawScene, drawSmall, stepSize } from "../art/small-scenes.js";
 import { stamp } from "../art/shapes.js";
 import { riverZ, WIDER } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { roundRubble } from "../map/rubble.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { toDryLand } from "../map/waters.js";
 import { greatFieldAt, workInField } from "./great-fields.js";
 import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
+import { isCircled } from "../rules/animal-attacks.js";
 import { state } from "../rules/state.js";
 import { reachOfView, view } from "./camera.js";
 import { townLook, workerLook } from "./looks.js";
@@ -22,6 +22,7 @@ import { PERSON_SIZE } from "./people.js";
 import { jobPose, walkPose } from "./poses.js";
 import { isSeenAsHeld } from "./raid-clock.js";
 import { drawPerson, roomForMore } from "./skeleton.js";
+import { isHere, stepsAside } from "./step-aside.js";
 import { drawStroke } from "./strokes.js";
 
 const SIZE = PERSON_SIZE * 0.86;
@@ -34,25 +35,16 @@ export const inView = (x) => Math.abs(x - view.x) < reachOfView() + 2;
 
 let lift = 0.03;
 
-// `goesRound` is false for those who have business with the heap itself.
-export function drawAt(
-  placeX,
-  placeZ,
-  turn,
-  pose,
-  number,
-  raised = 0,
-  look = workerLook(number),
-  goesRound = true,
-) {
-  const [x, z] = goesRound ? roundRubble(placeX, placeZ, turn) : [placeX, placeZ];
+export function drawAt(x, z, turn, pose, number, raised = 0, look = workerLook(number), walks = false) {
   stamp.position.set(x, Math.max(groundHeight(x, z) + lift, dockHeight(x, z)) + raised, z);
   stamp.rotation.set(0, turn, 0);
   stamp.scale.setScalar(SIZE * look.size * (0.94 + unevenness(number, 1) * 0.1));
   stamp.updateMatrix();
+  isHere(number, x, stamp.position.y, z, turn, number, walks);
   drawPerson(stamp.matrix, pose, look);
 }
 
+// Back and forth between two places, and to one side of whoever is in the way.
 export function drawWalker(fromX, fromZ, toX, toZ, time, number, load, look) {
   const phase = time * 0.32 + number * 2.3;
   const travelled = (Math.sin(phase) + 1) / 2;
@@ -65,7 +57,9 @@ export function drawWalker(fromX, fromZ, toX, toZ, time, number, load, look) {
     forward > 0 ? load : undefined,
     time + number,
   );
-  drawAt(fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled, turn, pose, number, 0, look);
+  const [x, z] = [fromX + (toX - fromX) * travelled, fromZ + (toZ - fromZ) * travelled];
+  const aside = stepsAside(number, x, groundHeight(x, z) + lift, z, turn);
+  drawAt(x + Math.cos(turn) * aside, z - Math.sin(turn) * aside, turn, pose, number, 0, look, true);
 }
 
 const STROLL = 0.45;
@@ -164,13 +158,17 @@ export function animateTownsfolk(time) {
       isSeenAsHeld(city) ||
       city.stage === 2 ||
       hatesKing(city) ||
+      isCircled(index) ||
       x === undefined ||
       !inView(x)
     ) {
       return;
     }
     // On the west bank the gate opens on the fields, which are under water in the flood, or on a side channel.
-    const wet = z < riverZ(x) && (!state.season || (!city.at && RIVERSIDE_CITIES.includes(index)));
+    const wet =
+      z < riverZ(x) &&
+      !standsOnIsland(x, z) &&
+      (!state.season || (!city.at && RIVERSIDE_CITIES.includes(index)));
     const doorstep = wet ? 1.62 : 2.6;
     // Nobody walks over the feet of a golden god, or through what the city has put up beside its gate.
     const { works } = cities[index];

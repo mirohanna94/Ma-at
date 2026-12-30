@@ -350,7 +350,8 @@ test("every road begins in a city and runs over dry land, and sphinxes stand bes
     const near = home.plots
       .filter(({ from }) => from < 0.26)
       .map(({ x, z }) => Math.hypot(x - start.x, z - start.z));
-    assert.ok(Math.min(...near) < 1.8, id + " begins at the edge of a small town: " + Math.min(...near));
+    const across = id === "kush" ? 2.4 : 0; // the river, because Elephantine stands on an island
+    assert.ok(Math.min(...near) < 1.8 + across, id + " begins at the edge of a small town: " + Math.min(...near));
     const inTheWay = cityPlans.flatMap(({ plots }) =>
       plots.filter((plot) => roadPieces(id).some(({ x, z }) => Math.hypot(plot.x - x, plot.z - z) < 0.4)),
     );

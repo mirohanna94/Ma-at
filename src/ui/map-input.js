@@ -4,8 +4,11 @@ import { citySpot, lossStoneSpot, oldCitySpot, siteSpot } from "../art/spots.js"
 import { byId } from "../lib/dom.js";
 import { fromRiver, PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geography.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
-import { COURT, PALACE_SPOT } from "../map/palace-spot.js";
+import { COURT, PALACE_SPOT, ROOMS_SIDE } from "../map/palace-spot.js";
+import { askAbout } from "../events/animal-warnings.js";
 import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
+import { metalBoats } from "../movement/metal-boats.js";
+import { gatheringAt } from "../movement/animal-attacks.js";
 import { groundAt } from "../movement/picking.js";
 import { raid } from "../movement/raid-clock.js";
 import { lostStones } from "../rules/lost-temples.js";
@@ -13,6 +16,8 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
+import { showDialog } from "./dialog.js";
+import { refreshHud } from "./hud.js";
 import {
   showBuildingInfo,
   showCityInfo,
@@ -23,8 +28,10 @@ import {
 } from "./map-info.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { walkThePalace } from "./palace.js";
+import { openQuay } from "./quay-view.js";
 import { raidIsSteered } from "./raid-view.js";
 import { busy } from "./session.js";
+import { runQueue } from "./turn.js";
 
 export let drag = null;
 const pointers = new Map();
@@ -58,6 +65,10 @@ function placeNear(x, y, reach = 2.6) {
   }
   return nearest;
 }
+
+// The cedar boat that is being loaded here, if there is one.
+const boatAt = ({ x, z }) =>
+  metalBoats().find((boat) => boat.quay && Math.abs(boat.x - x) < 1.2 && Math.abs(boat.z - z) < 0.8)?.quay;
 
 function pointerDown(event, place) {
   sound.start();
@@ -182,7 +193,17 @@ function pointerUp(event) {
               );
             })
           : -1;
-      if (ground && !drag.k && onPalace(ground)) {
+      const loading = ground && !drag.k && boatAt(ground);
+      const gathering = ground && !drag.k && placeIndex < 0 && buildingIndex < 0 && gatheringAt(ground);
+      if (loading) {
+        openQuay(loading);
+      } else if (gathering) {
+        sound.sfx("page");
+        showDialog(askAbout(gathering)).then(() => {
+          refreshHud();
+          runQueue();
+        });
+      } else if (ground && !drag.k && onPalace(ground)) {
         walkThePalace();
       } else if (ground && !drag.k && onOsiris(ground)) {
         showOsirisInfo(event.clientX, event.clientY);
@@ -215,8 +236,14 @@ const lossStoneUnder = ({ x, z }) =>
     return Math.abs(x - stoneX) < 0.4 && z - stoneZ < 0.4 && z - stoneZ > -0.75;
   });
 
-const onPalace = ({ x, z }) =>
-  Math.abs(x - PALACE_SPOT.x) < COURT.halfWidth && z > PALACE_SPOT.z + COURT.back && z < PALACE_SPOT.z + 0.5;
+function onPalace(ground) {
+  const x = PALACE_SPOT.x - ground.x; // as on the stage, where the rooms are on the right
+  const z = ground.z - PALACE_SPOT.z;
+  return (
+    (Math.abs(x) < COURT.halfWidth && z > COURT.back && z < 0.5) ||
+    (x > ROOMS_SIDE.near && x < ROOMS_SIDE.far && z > ROOMS_SIDE.from && z < ROOMS_SIDE.to)
+  );
+}
 
 export function setUpMapInput() {
   byId("c").addEventListener("pointerdown", (event) => {

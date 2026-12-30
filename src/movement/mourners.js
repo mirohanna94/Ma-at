@@ -9,6 +9,7 @@ import { manLook, widowLook } from "./looks.js";
 import { speaksFrom } from "./jobs/job-tools.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawWalking, landShows, peopleShow, standingHeight } from "./river-people.js";
+import { bankWorkKey } from "./bank-work.js";
 import { blockedAround, doorsNear, visitNow, wayBetween } from "./town-ways.js";
 
 const NUMBERS = 9600; // tells these people apart from everybody else
@@ -56,7 +57,7 @@ function visitor(way, number, time) {
   const look = { look: widowLook(number) };
   if (now.doing === "going" || now.doing === "leaving") {
     const load = now.doing === "going" ? "breadBasket" : undefined;
-    drawWalking(now.x, now.z, now.turn, now.walked, number, { ...look, load });
+    drawWalking(now.x, now.z, now.turn, now.walked, number, { ...look, load, group: number });
   } else if (now.doing === "there") {
     drawAtWork(now.x, now.z, now.turn, "prayWithGift", number, now.share * Math.PI * 2, {
       ...look,
@@ -88,9 +89,8 @@ function dust(x, z, turn, beat, size) {
 }
 
 export function animateMourners(time) {
-  const key = memorials()
-    .map(({ city, turn }) => city + "." + turn)
-    .join();
+  const stones = memorials().map(({ city, turn }) => city + "." + turn);
+  const key = [...stones, bankWorkKey()].join();
   if (waysFor !== key) {
     waysFor = key;
     ways = {};

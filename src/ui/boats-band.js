@@ -42,6 +42,7 @@ import {
   spareFeluccas,
 } from "../rules/feluccas.js";
 import { fetchesStone, waitingAtQuarry } from "../rules/stone-boats.js";
+import { boatsLoading, canStepIn } from "../rules/loading.js";
 import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
@@ -49,7 +50,11 @@ import { amountOf, unitOf } from "../text/amounts.js";
 import { BAND } from "../text/boats.js";
 import { RIVER_BAND } from "../text/headman.js";
 import { WHEN } from "../text/metals.js";
+import { QUAY_PANEL } from "../text/harbour-master.js";
+import { openQuay } from "./quay-view.js";
 import { saveGame } from "./saves.js";
+import { openSheet } from "./sheets.js";
+import { closeTrades } from "./trades-panel.js";
 
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name]);
 const things = (thing, amount) =>
@@ -151,6 +156,21 @@ export function showBoats() {
       : []),
   ].map(line);
   band.replaceChildren(...(feluccasKnown() ? riverPeople() : []), words, ...lines);
+  if (canStepIn() && boatsLoading().length) {
+    band.append(
+      choice(
+        QUAY_PANEL.go,
+        boatsLoading()
+          .map((boat) => fill(QUAY_PANEL.loading, { boat: boat.n }))
+          .join(". "),
+        true,
+        () => {
+          closeTrades();
+          openSheet(null).then(() => openQuay());
+        },
+      ),
+    );
+  }
   const worn = boatToMend();
   if (worn) {
     band.append(

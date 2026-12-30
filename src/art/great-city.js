@@ -20,13 +20,22 @@ import { buildCopiesInRows, buildInRows } from "./being-built.js";
 import { growCity, newGoal, openCity } from "./city-pace.js";
 import { animateFires, followHarm, harmOfPlot, wallBroken } from "./city-harm.js";
 import { buildRuins, KINDS_OF_RUIN, ruins } from "./city-ruins.js";
+import {
+  copiesOfFall,
+  drawDust,
+  FALLS_FOR,
+  finishDust,
+  recordFall,
+  startDust,
+  WAYS,
+} from "./fallen-houses.js";
 import { buildCityWall, buildTemple, buildTempleGods } from "./great-temple.js";
 import { addMesh, box, builtMaterial, copiesMade, material, models, paintedMaterial } from "./shapes.js";
 import { world } from "./stage.js";
 import { wallSoFar } from "./wall-rows.js";
 import { aged } from "./worn.js";
 import { chance, noise } from "../lib/chance.js";
-import { clamp } from "../lib/maths.js";
+import { clamp, lerp } from "../lib/maths.js";
 import {
   CITIZEN_SIZE,
   FLOOR_HEIGHT,
@@ -145,6 +154,8 @@ function buildHouses() {
       Math.min(count, MOST_GOING_UP),
     );
     return {
+      parts,
+      most: count,
       wide,
       high,
       rows,
@@ -154,6 +165,7 @@ function buildHouses() {
       plain: copiesOf(aged(plain), builtMaterial, count),
     };
   });
+  falls = kinds.map(() => []);
   buildRuins(cityPlans.reduce((sum, { plots }) => sum + plots.length, 0));
   const most = cityPlans.reduce((sum, { trees }) => sum + trees.length, 0);
   palms = ["palmA", "palmB", "palmC"].map((name) => copiesOf(models[name], paintedMaterial, most));
@@ -389,13 +401,16 @@ export function templeBeingBuilt({ plan, temple, size }) {
 }
 
 /** The houses of a city that are going up now: { plot, number, built, high }. */
-export function housesBeingBuilt({ plan, size, harm, goingUp = [] }) {
-  if (!size || harm?.raid || harm?.revolt) {
+export function housesBeingBuilt(city) {
+  const { plan, size, goingUp = [] } = city;
+  if (!size) {
     return [];
   }
   return goingUp.flatMap((number) => {
     const plot = plan.plots[number];
-    const built = risen(plot, size);
+    const harm = harmOfPlot(city, number, plot);
+    // While it burns nobody builds, and what the fire has taken is built again later.
+    const built = (harm.caught && !harm.again) || harm.empty ? 0 : standing(harm, risen(plot, size));
     return built > 0 && built < 1 && plot.until - size > RISES
       ? [
           {
@@ -418,22 +433,94 @@ const SOOT = new Color("#40362f");
 const CLEAN = new Color("#ffffff");
 const tinted = new Color();
 
-function drawRuin(plot, { burned, empty }, up) {
-  const name = burned >= empty ? "burned" : "empty";
-  const copies = ruins[name][plot.kind % KINDS_OF_RUIN];
+function drawRuin(plot, { empty }, up) {
+  const copies = ruins.empty[plot.kind % KINDS_OF_RUIN];
   place.position.set(plot.x, FLOOR - 0.01, plot.z);
   place.rotation.set(0, plot.turn, 0);
-  const high = Math.max(burned, empty) * up;
+  const high = empty * up;
   place.scale.set((plot.wide / 0.44) * HOUSE_SIZE, high * HOUSE_SIZE, HOUSE_SIZE);
   place.updateMatrix();
   copies.setColorAt(copies.count, CLEAN);
   copies.setMatrixAt(copies.count++, place.matrix);
 }
 
-// First it turns black, and then it falls in.
-const standing = (harm, up) => up * (1 - Math.max(clamp((harm.burned - 0.35) / 0.65, 0, 1), harm.empty));
+// First it turns black, and then it falls in, all at once. Later people clear the heap away, piece by piece, and build it again.
+const FALLS_AT = 0.5;
+const CLEARING = 0.25; // of the time that it takes to build it again
+const hasFallen = ({ caught, again }) => caught > FALLS_AT && again < 1;
+const builtAgain = ({ again }) => clamp((again - CLEARING) / (1 - CLEARING), 0, 1);
+const standing = (harm, up) => up * (hasFallen(harm) ? builtAgain(harm) : 1 - harm.empty);
 const tintOf = (plan, harm) =>
-  tinted.copy(tints[plan.index]).lerp(SOOT, Math.min(1, harm.burned * 3 + harm.soot));
+  // The bricks of a house that was built again are new.
+  tinted
+    .copy(tints[plan.index])
+    .lerp(SOOT, lerp(Math.min(1, harm.burned * 3 + harm.soot), harm.soot * 0.2, clamp(harm.again * 4, 0, 1)));
+
+// ---- Houses that fall in ----
+
+const HEAP = new Color("#8d7a69"); // black from the fire, with the dust of the bricks over it
+const LONG_AGO = 99;
+let falls; // for each kind of house, the ways it falls in
+let fallTime = 0;
+
+// They are broken one at a time while nobody needs them yet, and at once when somebody does.
+function fallOf(kind, way) {
+  falls[kind][way] ??= copiesOfFall(recordFall(kinds[kind].parts, 1 + kind * WAYS + way), kinds[kind].most);
+  return falls[kind][way];
+}
+let nextBreak = 0;
+function breakAhead(time) {
+  if (nextBreak < kinds.length * WAYS && time - fallTime > 1.2) {
+    fallTime = time;
+    fallOf(nextBreak % kinds.length, Math.floor(nextBreak / kinds.length));
+    nextBreak++;
+  }
+}
+
+// Remembers when each house fell. Whoever comes to see a city that burned before finds its heaps lying still.
+function followFall(city, number, harm, up) {
+  const heaps = (city.heaps ??= new Map());
+  if (up < 1 || !hasFallen(harm) || harm.again > CLEARING) {
+    heaps.delete(number);
+  } else if (!heaps.has(number)) {
+    heaps.set(number, city.watched ? 0 : LONG_AGO);
+  }
+}
+
+function drawHeaps(cities, seconds, afresh) {
+  const isFalling = cities.some(
+    ({ heaps }) => heaps && [...heaps.values()].some((since) => since < LONG_AGO),
+  );
+  if (!isFalling && !afresh) {
+    return;
+  }
+  for (const copies of falls.flat()) {
+    copies.count = 0;
+  }
+  startDust();
+  for (const { plan, heaps = new Map() } of cities) {
+    for (const [number, before] of heaps) {
+      const plot = plan.plots[number];
+      const since = before + seconds > FALLS_FOR + 1 ? LONG_AGO : before + seconds;
+      heaps.set(number, since);
+      const copies = fallOf(plot.kind, number % WAYS);
+      const harm = harmOfPlot(grownCities[plan.index], number, plot);
+      placeHouse(plot, kinds[plot.kind].wide);
+      copies.falling.setXY(copies.count, since, harm.again / CLEARING);
+      copies.setColorAt(copies.count, tinted.copy(SOOT).lerp(HEAP, clamp(since / FALLS_FOR, 0, 1)));
+      copies.setMatrixAt(copies.count++, place.matrix);
+      drawDust(plot, FLOOR, HOUSE_SIZE, since, number);
+    }
+  }
+  finishDust();
+  for (const copies of falls.flat()) {
+    copies.visible = copies.count > 0;
+    copies.instanceMatrix.needsUpdate = copies.falling.needsUpdate = true;
+    if (copies.instanceColor) {
+      copies.instanceColor.needsUpdate = true;
+    }
+  }
+}
 
 function placeHouse(plot, wide) {
   place.position.set(plot.x, FLOOR - 0.01, plot.z);
@@ -441,6 +528,9 @@ function placeHouse(plot, wide) {
   place.scale.set((plot.wide / wide) * HOUSE_SIZE, plot.tall * HOUSE_SIZE, HOUSE_SIZE);
   place.updateMatrix();
 }
+
+/** How high the roof of a house is above the street. */
+export const houseTop = ({ kind, tall }) => kinds[kind].high * tall * HOUSE_SIZE;
 
 /** The houses that people are building now. They lay the row that isn't finished themselves (city-builders.js). */
 export const withBuilders = new Set();
@@ -480,14 +570,18 @@ function drawHouses(cities) {
   const reach = clamp(view.d * 0.55, 3.5, 11);
   const near = view.d < SEE_DOORS ? reach : 0;
   let left = MOST_NEAR;
+  seen.drawn = (seen.drawn ?? 0) + 1;
   for (const kind of kinds) {
     kind.plain.count = kind.full.count = 0;
   }
-  const allRuins = [...ruins.burned, ...ruins.empty];
+  const allRuins = ruins.empty;
   allRuins.forEach((copies) => (copies.count = 0));
   for (const city of cities) {
     const { plan, size } = city;
     city.goingUp = [];
+    // Whether somebody was looking at it just before.
+    city.watched = city.drawnIn === seen.drawn - 1;
+    city.drawnIn = seen.drawn;
     for (const [number, plot] of plan.plots.entries()) {
       const up = risen(plot, size);
       if (!up) {
@@ -497,9 +591,10 @@ function drawHouses(cities) {
         continue;
       }
       const harm = harmOfPlot(city, number, plot);
-      if (harm.burned > 0.3 || harm.empty > 0) {
+      if (harm.empty > 0 && !harm.caught) {
         drawRuin(plot, harm, up);
       }
+      followFall(city, number, harm, up);
       const stands = standing(harm, up);
       if (stands < 1) {
         city.goingUp.push(number);
@@ -574,6 +669,7 @@ export function showGrowingCities(atOnce) {
     newGoal(city, goal);
     if (atOnce) {
       openCity(city, goal);
+      city.heaps = city.drawnIn = undefined;
       city.harm = {};
       followHarm(city, 0, true);
       if (city.temple) {
@@ -642,7 +738,8 @@ export function animateGrowingCities(seconds, time) {
   const near = moved && Math.min(view.d, seen.d) < SEE_DOORS;
   const cities = grownCities.filter(inSight);
   const which = cities.map(({ plan }) => plan.index).join();
-  animateFires(cities, FLOOR, time);
+  const afresh = which !== seen.cities;
+  animateFires(cities, FLOOR, houseTop, time);
   if (grew) {
     makeWay();
   }
@@ -653,5 +750,7 @@ export function animateGrowingCities(seconds, time) {
     Object.assign(seen, { x: view.x, z: lookZ, d: view.d, cities: which });
     drawHouses(cities);
   }
+  drawHeaps(cities, seconds, grew || near || afresh);
+  breakAhead(time);
   drawGoingUp(cities);
 }

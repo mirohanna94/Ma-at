@@ -12,6 +12,9 @@ import {
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { enemyClothes, enemyThings } from "./enemy-models.js";
+import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
+import { PACKED_BUILDERS } from "./packed-models.js";
+import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { box, cylinder, material, paint, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 
@@ -21,7 +24,6 @@ const LINEN_SHADE = "#dccfb2";
 const HAIR = "#17110f";
 const WOOD = "#7a4a26";
 const COPPER = "#b06a3a";
-const REED = "#b98a4e";
 const REED_DARK = "#7d5630";
 const STONE = "#e2cda3";
 
@@ -53,24 +55,6 @@ function roundedShield(width, height, depth, colour, z) {
   ]);
 }
 
-function basketShape(filling) {
-  return mergeGeometries([
-    turned(
-      [
-        [0, 0],
-        [0.05, 0],
-        [0.075, 0.05],
-        [0.08, 0.09],
-        [0.07, 0.09],
-      ],
-      REED,
-      10,
-    ),
-    placeShape(paint(new TorusGeometry(0.078, 0.007, 4, 12), REED_DARK), 0, 0.088, 0, Math.PI / 2),
-    ball(0.072, 0.035, 0.072, filling, 0, 0.085, 0),
-  ]);
-}
-
 // Cut stalks tied in the middle, ears to the front, fanning out at both ends.
 function sheafShape() {
   const stalks = [];
@@ -87,8 +71,10 @@ function sheafShape() {
   return mergeGeometries(stalks);
 }
 
+const packed = (name) => mergeGeometries({ ...PACKED_BUILDERS, ...PAPYRUS_BUILDERS }[name].parts());
+
 // Tools lie along the upright line, with the hand at 0 and the working end up.
-const toolShapes = {
+export const toolShapes = {
   hoe: mergeGeometries([
     cylinder(0.0095, 0.0095, 0.42, WOOD, 0, -0.09, 0, 6),
     placeShape(box(0.075, 0.17, 0.014, "#8d6236"), 0, 0.335, 0, Math.PI - 0.75),
@@ -124,6 +110,11 @@ const toolShapes = {
     cylinder(0.011, 0.011, 0.12, "#6b4423", 0, -0.04, 0, 6),
     placeShape(cylinder(0.075, 0.075, 0.012, "#e08e55", 0, 0, 0, 14), 0, 0.15, -0.006, Math.PI / 2),
   ]),
+  // Held level: the blade runs out from the fists, its teeth down.
+  saw: mergeGeometries([
+    cylinder(0.012, 0.01, 0.13, WOOD, 0, -0.05, 0, 6),
+    box(0.006, 0.46, 0.05, COPPER, 0, 0.07, 0),
+  ]),
   mallet: mergeGeometries([
     cylinder(0.01, 0.01, 0.09, WOOD, 0, -0.03, 0, 6),
     cylinder(0.024, 0.036, 0.09, "#8d6236", 0, 0.05, 0, 9),
@@ -152,14 +143,19 @@ const toolShapes = {
     placeShape(cylinder(0.032, 0.032, 0.02, "#7a4526", 0, -0.01, 0, 7), -0.05, -0.07, 0.006, Math.PI / 2),
     placeShape(cylinder(0.028, 0.028, 0.02, "#7a4526", 0, -0.01, 0, 7), 0.05, -0.12, 0.006, Math.PI / 2),
   ]),
-  basket: basketShape("#8a5a34"),
-  fruitBasket: basketShape("#4b2a4a"),
-  breadBasket: basketShape("#d9a65c"),
-  carriedJar: mergeGeometries([
-    cylinder(0.07, 0.025, 0.17, "#c77a55", 0, 0, 0, 9),
-    cylinder(0.03, 0.07, 0.05, "#c77a55", 0, 0.17, 0, 9),
-    ball(0.036, 0.026, 0.036, "#8a7358", 0, 0.225, 0, 7, 5),
-  ]),
+  // Baskets and jars, the same as on the ground.
+  ...Object.fromEntries(
+    Object.entries(CARRIED_BUILDERS).map(([name, { parts }]) => [name, mergeGeometries(parts())]),
+  ),
+  // Finished goods on their way to a boat, the same as in the yards and on board.
+  linenBale: packed("linenBale"),
+  papyrusRolls: packed("papyrusRolls"),
+  tiedRoll: packed("tiedRoll"),
+  bowlStack: packed("bowlStack"),
+  goldBag: packed("goldBag"),
+  potBasket: packed("potBasket"),
+  spearBundle: packed("spearBundle"),
+  adzeBundle: packed("adzeBundle"),
   seedBag: mergeGeometries([
     ball(0.05, 0.055, 0.035, LINEN_SHADE, 0, 0, 0),
     placeShape(box(0.012, 0.25, 0.006, LINEN_SHADE), 0.03, 0.02, -0.02, 0, 0, 0.55),
@@ -177,6 +173,34 @@ const toolShapes = {
   plank: box(0.055, 0.022, 0.72, "#b98a55", 0, 0, 0),
   stick: cylinder(0.007, 0.008, 0.66, WOOD, 0, -0.38, 0, 5),
   winnowFan: box(0.07, 0.17, 0.02, "#8d6236", 0, 0.02, 0),
+  // What people eat, drink and play with (src/daily-life/).
+  loaf: ball(0.034, 0.026, 0.026, "#c98d4a", 0, 0.004, 0, 8, 6),
+  soldFish: mergeGeometries([
+    ball(0.055, 0.022, 0.012, "#b9c7cc", 0, 0.004, 0, 10, 6),
+    box(0.02, 0.036, 0.004, "#93a5ac", 0.062, -0.014, 0),
+  ]),
+  foldedCloth: box(0.1, 0.03, 0.075, "#f3ead2", 0, -0.008, 0),
+  bunchOfOnions: mergeGeometries([
+    cylinder(0.012, 0.022, 0.12, "#6f9a48", 0, 0.01, 0, 7),
+    ball(0.02, 0.018, 0.02, "#efe6cf", 0, -0.004, 0, 8, 6),
+  ]),
+  palmFan: mergeGeometries([
+    cylinder(0.005, 0.005, 0.16, "#8a6238", 0, -0.02, 0, 5),
+    box(0.1, 0.12, 0.004, "#b8a24e", 0, 0.12, 0),
+  ]),
+  cup: mergeGeometries([
+    cylinder(0.016, 0.027, 0.045, "#b8623c", 0, -0.02, 0, 9),
+    cylinder(0.022, 0.022, 0.003, "#d9a650", 0, 0.021, 0, 9),
+  ]),
+  beerJar: mergeGeometries([
+    ball(0.05, 0.068, 0.05, "#a8603f", 0, -0.02, 0, 9, 7),
+    cylinder(0.024, 0.03, 0.06, "#a8603f", 0, 0.03, 0, 9),
+    cylinder(0.028, 0.024, 0.012, "#c77a55", 0, 0.088, 0, 9),
+  ]),
+  copperPiece: box(0.045, 0.02, 0.028, COPPER, 0, 0, 0),
+  flute: cylinder(0.0065, 0.0065, 0.5, "#b98a4e", 0, -0.13, 0, 6),
+  longPole: cylinder(0.008, 0.01, 1.05, "#c9a266", 0, -0.32, 0, 6),
+  clapStick: cylinder(0.009, 0.007, 0.17, "#e8dcc0", 0, -0.02, 0, 6),
   scroll: box(0.13, 0.008, 0.09, "#efe0b4", 0, 0, 0),
   // Things that stay on the ground in front of the person using them.
   workedStone: mergeGeometries([
@@ -237,9 +261,12 @@ export function buildPeople() {
   farPeople = farMesh(farPersonShape());
   farWomen = farMesh(farWomanShape());
   for (const name in toolShapes) {
-    const look = FACETED_TOOLS.includes(name) ? facetedMaterial : smoothMaterial;
+    const isGoods = name in CARRIED_BUILDERS || name in PACKED_BUILDERS || name in PAPYRUS_BUILDERS;
+    const look = isGoods ? goodsMaterial : FACETED_TOOLS.includes(name) ? facetedMaterial : smoothMaterial;
     const copies = new InstancedMesh(toolShapes[name], look, MOST_TOOLS);
+    copies.name = name;
     copies.castShadow = true;
+    copies.receiveShadow = isGoods; // as it does on the ground
     copies.frustumCulled = false;
     copies.count = 0;
     world.add(copies);

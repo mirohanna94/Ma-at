@@ -16,6 +16,7 @@ import { groundHeight } from "./ground.js";
 import { mayBeCity } from "../map/growing-cities.js";
 import { workSpot } from "../map/geography.js";
 import { MINE_HILLS as GOLD_HILLS } from "../map/desert-spots.js";
+import { YARDS } from "../map/river-life-spots.js";
 import { scatter } from "../map/scatter.js";
 import { state } from "../rules/state.js";
 import { monthNow } from "../rules/time.js";
@@ -39,6 +40,9 @@ const beforeAnotherMine = (x, z, here) =>
   Object.values(SEAMS).some(
     (seam) => seam.id !== here.id && Math.abs(seam.x - x) < 6.6 && Math.abs(seam.z + 2.5 - z) < 4.5,
   );
+// Nor does one stand where people thresh and make bricks. The cows would walk through the rock.
+const onAYard = (x, z, width) =>
+  YARDS.some((yard) => Math.abs(yard.x - x) < width * 1.2 + 1.3 && Math.abs(yard.z - z) < width * 0.85 + 1.3);
 function goldHills(spot, colours = HILL_COLOURS) {
   const free = [];
   for (const hill of MORE_HILLS) {
@@ -48,6 +52,7 @@ function goldHills(spot, colours = HILL_COLOURS) {
     if (
       clear &&
       !beforeAnotherMine(x, z, spot) &&
+      !onAYard(x, z, width) &&
       (away < -2 || Math.abs(along) - width * 1.2 > 3.6) &&
       free.length < GOLD_HILLS.length &&
       free.every((other) => Math.hypot(along - other[0], away - other[1]) > (width + other[2]) * 0.55)

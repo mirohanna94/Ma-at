@@ -973,6 +973,7 @@ const CHILD_SCENES = [
     run: (child) => {
       const child2 = kidsAtHome().find((child3) => child3 !== child);
       return {
+        now: 1, // a sick child doesn’t wait at the door
         who: "queen",
         mood: "afraid",
         text:

@@ -7,7 +7,10 @@ import { putThing, putWalking } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { CAMPS, PASTURES } from "../map/river-life-spots.js";
+import { roadUnsafe } from "./bank-work.js";
 import { landIsFree } from "./river-yards.js";
+import { gazelles } from "./desert-herds.js";
+import { drawDog } from "./pets.js";
 import { roadZ } from "./road.js";
 import { desertShare } from "../rules/desert.js";
 import {
@@ -83,14 +86,23 @@ export function animateRoad(time, busy) {
     const company = COMPANIES[i % COMPANIES.length];
     const walk = (along, kind, options = {}, across = 0) => {
       const [x, z] = roadSpot(middle + along * ahead, side, across + ahead * 0.06);
+      const size = 1 - roadUnsafe(x, side); // nobody walks where wild animals attack
+      if (size < 0.03) {
+        member++;
+        return;
+      }
       const slope = roadZ(x + 0.5, side) - roadZ(x - 0.5, side);
       if (kind === "person") {
         const turn = Math.atan2(ahead, slope * ahead);
-        drawWalking(x, z, turn, walked / COUNTRY + along, 2000 + i * 6 + member, options);
+        drawWalking(x, z, turn, walked / COUNTRY + along, 2000 + i * 6 + member, {
+          size,
+          ...options,
+          group: 2000 + i * 6,
+        });
       } else {
         const step = Math.abs(Math.sin((walked / COUNTRY) * 11 + along * 5)) * 0.013;
         const turn = -Math.atan2(slope * ahead, ahead);
-        putWalking(kind, x, standingHeight(x, z) + step, z, turn, walked / COUNTRY + along);
+        putWalking(kind, x, standingHeight(x, z) + step, z, turn, walked / COUNTRY + along, size);
       }
       member++;
     };
@@ -145,38 +157,12 @@ function herders(spot, number, time) {
   for (let i = 0; i < 6; i++) {
     wander("goat", { ...spot, x: x - 1.2, z: z + 0.5 }, i, time, 0.85);
   }
+  drawDog("houseDog", { x: x + 0.1, z: z + 1 }, number + 3, time);
   const herd = goBetween([x - 1.9, z + 1], [x - 0.5, z + 1.15], time, 0.3, 5);
   if (herd.resting) {
     drawAtWork(herd.x, herd.z, 0.3, "watch", number + 2, time * 3);
   } else {
     drawWalking(herd.x, herd.z, herd.turn, herd.walked, number + 2, { load: "stick" });
-  }
-}
-
-// They graze, lift their heads, and are gone over the next dune and back.
-function gazelles(spot, number, time) {
-  const round = (time + spot.chance * 50) % 52;
-  const running = clamp(round / 7, 0, 1) * (round < 7 ? 1 : 0);
-  const ahead = Math.floor((time + spot.chance * 50) / 52) % 2 ? -1 : 1;
-  const run = round < 7 ? running * running * (3 - 2 * running) : 1;
-  const middle = spot.x + ahead * (run - 0.5) * 5;
-  for (let i = 0; i < 6; i++) {
-    if (round < 7) {
-      const x = middle + (unevenness(i, 3) - 0.5) * 1.9;
-      const z = spot.z + (unevenness(3, i) - 0.5) * 1.3;
-      const bound = Math.max(0, Math.sin(time * 9 + i * 1.7)) * 0.2 * Math.sin(running * Math.PI);
-      ground("gazelle", x, z, ahead > 0 ? 0 : Math.PI, 1.05, bound);
-    } else {
-      const x = middle + (unevenness(i, 3) - 0.5) * 1.9;
-      const z = spot.z + (unevenness(3, i) - 0.5) * 1.3;
-      ground(
-        "gazelle",
-        x,
-        z,
-        (ahead > 0 ? 0 : Math.PI) + Math.sin(time * 0.25 + i * 2) * 0.9 * clamp((round - 7) / 3, 0, 1),
-        1.05,
-      );
-    }
   }
 }
 
@@ -192,7 +178,7 @@ function patrol(spot, number, time) {
     const x = way.x - heading[0] * i * 0.42;
     const z = way.z - heading[1] * i * 0.42 + (i % 2) * 0.1;
     if (way.resting) {
-      const job = i === 0 ? "shadeEyes" : i === 1 ? "talk" : "sit";
+      const job = i === 0 ? "peer" : i === 1 ? "talk" : "sit";
       drawAtWork(x, z, way.turn + (i - 1) * 0.8, job, number + i, time * 3 + i);
     } else {
       drawWalking(x, z, way.turn, way.walked, number + i, { load: "spear" });
@@ -241,7 +227,7 @@ export function animateDesert(time, keptClear) {
 
 function cowsAtGrass(spot, number, time) {
   for (let i = 0; i < 5; i++) {
-    wander("cow", spot, i, time, 0.9);
+    wander(i % 3 ? "cow" : "spottedCow", spot, i, time, 0.9);
   }
   drawAtWork(spot.x - 1.1, spot.z + 0.5, 1.2, spot.chance < 0.5 ? "watch" : "sit", number, time * 3);
   drawCarrier([spot.x - 0.8, spot.z + 0.85], [spot.x + 1, spot.z + 0.8], number + 1, time, "stick", {
@@ -251,7 +237,7 @@ function cowsAtGrass(spot, number, time) {
 
 function goatsAndChildren(spot, number, time) {
   for (let i = 0; i < 7; i++) {
-    wander("goat", spot, i, time, 0.95);
+    wander(i % 3 ? "goat" : "sheep", spot, i, time, 0.95);
   }
   drawCarrier([spot.x - 1, spot.z + 0.6], [spot.x + 0.9, spot.z + 0.75], number, time, undefined, {
     child: true,

@@ -40,6 +40,36 @@ None of it changes the numbers of the game, and nothing new is saved.
 A shape of water gets foam when it has the attribute `shore`: how far a corner is from the middle, how far the shore is from
 the middle, and how wide the flat shallows are. Water without it only gets ripples.
 
+## Telling the floods apart
+
+Built 2026-12-29 on a branch, waiting for a verdict. On film a fair, a good and a too-high flood looked almost the same, so
+each now has its own look (`FLOOD_LOOKS` in `src/art/water.js`, `floodEdge` in `src/map/river-shape.js`):
+
+- Too low: pale water that stops short, with dry mud where the outer fields are.
+- Fair: clear and shallow, to the end of the fields.
+- Good: dark green with the black mud that feeds the fields.
+- Too high: thick and brown, up to the walls of the cities and over their docks, with roofs, planks, sheaves and jars
+  drifting north (`src/movement/flood-wreckage.js`). Nobody washes or draws water at the bank.
+
+It is only how the map looks. No number in the game changed.
+
+## Wakes behind the boats
+
+Asked for 2026-12-30: "boats in nile should leave a wake as they pass through - bigger b oat bigger wake". Built on a branch,
+waiting for a verdict.
+
+- Two white lines open out from the bow, short crests peel off them, and white water churns at the stern. It stays where it was
+  made, spreads, and is gone some seconds after the boat has stopped.
+- Length, width and strength follow from how big the boat is and how fast it goes (`src/movement/wake-size.js`).
+- Every boat that is noted in `src/movement/boats-afloat.js` has one by itself (`src/movement/wakes.js`,
+  `src/art/wake-look.js`). A new kind of boat only has to be noted there. What is tied up is noted too, and has none.
+
+## Where a channel leaves the river
+
+Mended 2026-12-30, after a glitch was seen beside Herakleopolis. A channel lies higher than the river, so its water now opens out
+at the bank and runs over the edge (`src/art/river-mouths.js`), the ground beside a city no longer ends in a step, and the old
+city channels are hidden once houses stand on them, because pieces of them were left lying at the side.
+
 ## What it was made after
 
 Looked at for the idea only. Nothing was copied: Wind Waker HD (broken foam at a beach, with a second line further out),

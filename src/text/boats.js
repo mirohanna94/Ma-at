@@ -25,7 +25,7 @@ export const BOAT_NOTES = {
 export const BAND = {
   title: "Cargo boats",
   about:
-    "One of them carries as much as ten feluccas, and she takes your metal first. When no boat has room, donkeys do it. They need about a season. For the rest of her time she fetches stone from Aswan, four big blocks at a time, because nothing else can carry it.",
+    "One of them carries as much as ten feluccas, and she takes your metal first. When no boat has room, donkeys do it. They need about a season. For the rest of her time she fetches stone from Aswan, thirty-six blocks at a time, because nothing else can carry so much weight.",
   none: "You have no cargo boat.",
   waitingPlain: "The {boat} is tied up at Memphis. She’s a small one, and carries as much as six feluccas",
   waiting: "The {boat} is tied up at Memphis",
@@ -88,6 +88,8 @@ export const SUNK = {
   open: "I’ve bad news from the river, Pharaoh. The {boat} has gone down near {near}, on her way to {to}. There were {crew} men with her, and {dead} of them have drowned. The rest walked into {near} yesterday. She was carrying {lost} {thing}, and all of it’s on the bottom.",
   ruined:
     "I’ve bad news from the river, Pharaoh. The {boat} has gone down near {near}, on her way to {to}. There were {crew} men with her, and {dead} of them have drowned. The rest walked into {near} yesterday. She was carrying {lost} {thing}, and the river has spoiled all of it.",
+  alsoSank: "There was {also} on board as well, and that went down with her.",
+  alsoSpoiled: "There was {also} on board as well. Some of it floated ashore, but nobody can use it now.",
   openInTime:
     "I’ve bad news from the river, Pharaoh. The {boat} has gone down near {near}, on her way to {to}. There were {crew} men with her, and {dead} of them have drowned. She was carrying {aboard} {thing}. Her boatmen could feel that she was going, and they tied up what they could and swam to the bank with it, so {saved} {thing} is on its way again by donkey. The other {lost} {thing} is on the bottom.",
   ruinedInTime:
@@ -106,7 +108,7 @@ export const SUNK = {
   ],
   whoWaits: "What does it mean for the builders?",
   builders:
-    "They’ll have to wait for their stone, Pharaoh. A donkey can’t carry a block that size, and a felucca would go straight to the bottom with it. If there’s another boat, she’ll bring what she can. If there isn’t, it stays at Aswan until you’ve built one.",
+    "They’ll have to wait for their stone, Pharaoh. A donkey can carry one of those blocks, perhaps, and they need hundreds. A felucca would go straight to the bottom with a load like that. If there’s another boat, she’ll bring what she can. If there isn’t, it stays at Aswan until you’ve built one.",
   dive: "Send divers down for the {thing}.",
   dived:
     "There are fishermen at {near} who can stay under for longer than I’d like to watch, Pharaoh, and I’ll have them there by tomorrow. It’s deep in that place and they won’t see their own hands, so don’t count on all of it. You’ll hear in a month. That leaves the families of the {dead} who drowned.",

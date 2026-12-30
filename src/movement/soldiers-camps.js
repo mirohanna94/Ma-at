@@ -1,6 +1,7 @@
 // The soldiers' camps beside the cities, and the boats that take companies from one to another. When a company leaves, its men
 // walk down to the water with their spears and climb into the boat, and at the other end they walk up to the new camp. Those
 // who leave Egypt with somebody whom you sent away go down to the boats in the same way, and don't come back.
+import { noteBoat } from "./boats-afloat.js";
 import { companiesAt, companies, menIn, onTheRiver, shoots } from "../army/companies.js";
 import { citiesWithSoldiers } from "../army/army-season.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
@@ -8,6 +9,7 @@ import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { clamp } from "../lib/maths.js";
 import { CITY_SPOTS, RIVER_END, riverZ, VIEW_MIN_X } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
+import { islandKeepsOff } from "../map/island.js";
 import { state } from "../rules/state.js";
 import { at, bankOf, bankWork, put, work } from "./bank-work.js";
 import { workAt } from "./river-clock.js";
@@ -69,12 +71,14 @@ const arrived = (from, to, seconds) => {
 
 function drawBoat(x, across, way, men, number, time) {
   const hull = (hulls[drawn++] ??= addMesh(models.cedarBoat, paintedMaterial));
-  const z = riverZ(x) + across * riverHalfWidth(x);
+  const keepsOff = islandKeepsOff(x) && islandKeepsOff(x) + 0.5;
+  const z = riverZ(x) + Math.sign(across) * Math.max(keepsOff, Math.abs(across) * riverHalfWidth(x));
   const y = waterTop() + Math.sin(time * 1.4 + number) * 0.02;
   const slope = riverZ(x + 0.1) - riverZ(x);
   hull.scale.setScalar(SIZE);
   hull.position.set(x, y, z);
   hull.rotation.y = Math.atan2(way, way * slope * 10);
+  noteBoat("cedarBoat", x, z, hull.rotation.y, SIZE);
   hull.visible = true;
   const [sin, cos] = [Math.sin(hull.rotation.y), Math.cos(hull.rotation.y)];
   for (let i = 0; i < men; i++) {

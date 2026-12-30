@@ -7,12 +7,12 @@ import { state } from "./state.js";
 import { MONTHS } from "./time.js";
 import { stoneByBoat } from "./towns.js";
 
-export const TRIPS = 10; // for each boat in a season, if she carries nothing else
-export const BLOCKS_A_TRIP = 4; // the big blocks that fit on her deck
+export const TRIPS = 11; // for each boat in a season, if she carries nothing else
+export const BLOCKS_A_TRIP = 36; // small ones, in the two stacks on her deck
 const SAFER = 0.5; // she comes home empty, so she's in danger for half of the time
-const BLOCKS_IN_ONE = 10; // big blocks in one stone, as in src/text/amounts.js
+export const BLOCKS_IN_ONE = 100; // blocks in one stone, as in src/text/amounts.js
 
-const tenths = (number) => Math.round(number * 10) / 10;
+const hundredths = (number) => Math.round(number * 100) / 100; // whole blocks
 const A_TRIP = BLOCKS_A_TRIP / BLOCKS_IN_ONE;
 
 // Missing in games saved before stone had to be fetched.
@@ -33,8 +33,8 @@ const roomOnBoats = () =>
 // How much stone reaches the builders this season if this much is cut, and how much is left at the quarry.
 export function stoneComing(cut) {
   const ready = waitingAtQuarry() + cut;
-  const comes = tenths(Math.min(ready, roomOnBoats()));
-  return { comes, waits: tenths(ready - comes) };
+  const comes = hundredths(Math.min(ready, roomOnBoats()));
+  return { comes, waits: hundredths(ready - comes) };
 }
 
 // The boats that go to and fro between the quarry and the builders now, for the river and for what is said about them.
@@ -66,7 +66,7 @@ export function fetchStone(cut) {
       }
       const months = (MONTHS * brings) / (TRIPS * stoneByBoat() * A_TRIP);
       if (state.turn >= (fleet().calm || 0) && random() < chanceOfSinking(boat) * SAFER * months) {
-        const lost = tenths(Math.min(A_TRIP, brings));
+        const lost = hundredths(Math.min(A_TRIP, brings));
         brings = random() * (brings - lost);
         left -= lost;
         const load = { id: `stone-${state.turn}`, metal: "stone", n: lost, to: goal(), months: 1, of: 1 };
@@ -76,6 +76,6 @@ export function fetchStone(cut) {
       left -= brings;
     }
   }
-  state.atQuarry = tenths(left);
-  return tenths(came);
+  state.atQuarry = hundredths(left);
+  return hundredths(came);
 }

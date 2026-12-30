@@ -8,6 +8,7 @@ import { canalRuns, markCanals } from "./canals.js";
 import { cityCovers } from "./great-city.js";
 import { groundHeight } from "./ground.js";
 import { boatHeightThisSeason } from "./seasons.js";
+import { isBoat, moorBoats } from "../movement/boats-afloat.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
@@ -22,7 +23,7 @@ import { fromRiver, riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geogra
 import { memorialSpot } from "../map/memorial-spots.js";
 import { alongTrack, DESERT_PLACES } from "../map/desert-spots.js";
 import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
 import { dryStretch, farFromStreams, isDry as isLand, toDryLand } from "../map/waters.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
@@ -37,8 +38,8 @@ import { state } from "../rules/state.js";
 import { howWorn } from "../rules/upkeep.js";
 import { memphisTown } from "../rules/towns.js";
 
-const GRAIN_IN_BIN = 10;
-const MOST_BINS = 15;
+const GRAIN_IN_BIN = 15;
+const MOST_BINS = 10; // two rows, because the garden of the palace begins behind them
 const MANY_DEAD = 100; // on one memorial
 
 let marks = [];
@@ -330,7 +331,7 @@ function markDitches(land) {
 const citySpots = {};
 
 // How big each thing is drawn, where it isn't 1.
-const STATUE_SIZE = {
+export const STATUE_SIZE = {
   pharaoh: 1.5,
   kneelingPharaoh: 1.45,
   sphinx: 1.05,
@@ -352,14 +353,37 @@ function markCityWorks(name, lots, memory, index) {
       continue;
     }
     const { x, z } = lot;
-    const whole = kind === "pharaoh" ? (fallen ? "fallenPharaoh" : "seatedPharaoh") : kind;
-    const drawn = list === "statues" && !fallen && howWorn(work) ? whole + howWorn(work) : whole;
-    const onPlinth = STATUE_SIZE[kind] && !fallen;
+    const whole = kind === "pharaoh" ? "seatedPharaoh" : kind;
+    const drawn = list === "statues" && howWorn(work) ? whole + howWorn(work) : whole;
     if (STATUE_SIZE[kind]) {
       mark(name + "plinth" + place, "statuePlinth", x, z, lot.size);
     }
     const much = lot.size ?? 1;
-    mark(name + list + place, drawn, x, z, (STATUE_SIZE[kind] ?? 1) * much, 0, onPlinth ? 0.12 * much : 0);
+    if (fallen) {
+      // It was one turn or another that it came down, and that decides how it broke.
+      const seed = work.fallen * 31 + index * 7 + place;
+      marks.push({
+        name: name + list + place,
+        kind: drawn,
+        x,
+        z,
+        size: STATUE_SIZE[kind] * much,
+        much,
+        seed,
+        index,
+        place,
+      });
+    } else {
+      mark(
+        name + list + place,
+        drawn,
+        x,
+        z,
+        (STATUE_SIZE[kind] ?? 1) * much,
+        0,
+        STATUE_SIZE[kind] ? 0.12 * much : 0,
+      );
+    }
     if (kind === "fireTower") {
       mark(name + "fire", "towerFire", x, z, lot.size);
     }
@@ -444,6 +468,10 @@ function markCamps() {
       return;
     }
     const side = city.at ? SITE_SPOTS[city.at].s : model.s;
+    // Nobody pitches a tent on the island. They are on the bank across from it.
+    const middle = standsOnIsland(model.x, model.z)
+      ? riverZ(model.x) + side * (fieldEdge(model.x) + 2)
+      : model.z;
     const far = onTheWay && !guests && !city.held;
     // Tents go outside whatever the city has built beyond its walls.
     const built = landMemory().cities[index]?.works?.length || landMemory().cities[index]?.wall;
@@ -457,7 +485,7 @@ function markCamps() {
         chance * 0.3;
       const row = Math.floor(i / (city.held ? 6 : far ? 5 : 3));
       const z =
-        model.z +
+        middle +
         side *
           ((far ? (march().siege ? (built ? 4.6 : 3.2) : 5.6) : city.held ? (built ? 3.9 : 2.5) : 1.1) +
             row * 0.85 +
@@ -876,6 +904,7 @@ export function landMarks() {
   markCamps();
   markTowns(land);
   markStores();
+  moorBoats(marks.filter(({ kind }) => isBoat(kind)));
   return marks;
 }
 

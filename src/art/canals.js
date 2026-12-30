@@ -1,6 +1,7 @@
 // The canals that the builders dig (src/roads/roads.js): water in a bed of mud, and the green land that grows along it as the
 // water gets further. When mud fills a canal its fields fade back into the desert.
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh } from "three";
+import { withMouth } from "./river-mouths.js";
 import { grassLooks } from "./fields.js";
 import { groundHeight } from "./ground.js";
 import { material } from "./shapes.js";
@@ -44,15 +45,28 @@ function over(x, z) {
 }
 
 // A strip along the canal. `wide(i, way)` is how far it reaches on each side.
-function strip(pieces, height, look, wide) {
+function strip(pieces, height, look, wide, mouth) {
   const places = [];
   const shores = [];
   const order = [];
-  pieces.forEach(({ x, z, side }, i) => {
+  const solid = [];
+  // At the river it opens out, which takes a few rows more than there are pieces.
+  const line = mouth
+    ? withMouth(
+        pieces.map(({ x, z }) => [x, z]),
+        height,
+        mouth,
+      )
+    : pieces;
+  const more = line.length - pieces.length;
+  line.forEach(({ x, z, height: high = height, solid: all = 1, wide: opens = 1 }, i) => {
+    const piece = Math.max(0, i - more);
+    const { side } = pieces[piece];
     for (const way of [-1, 1]) {
-      const far = wide(i, way);
+      const far = wide(piece, way) * opens;
       const [atX, atZ] = [x + side[0] * way * far, z + side[1] * way * far];
-      places.push(atX, i ? height : -0.13, atZ);
+      places.push(atX, i || more ? high : -0.13, atZ);
+      solid.push(1, 1, 1, all);
       shores.push(way * far, far, 0);
     }
     if (i) {
@@ -70,8 +84,10 @@ function strip(pieces, height, look, wide) {
       3,
     ),
   );
+  shape.setAttribute("color", new Float32BufferAttribute(solid, 4));
   shape.setIndex(order);
   const mesh = new Mesh(shape, look);
+  mesh.more = more;
   mesh.receiveShadow = true;
   mesh.visible = false;
   world.add(mesh);
@@ -138,7 +154,8 @@ export function buildCanals() {
   for (const id of IDS) {
     const pieces = roadPieces(id);
     const grass = wearDown(material("#5d7a35", { side: DoubleSide, transparent: true }), { strength: 1.3 });
-    const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.06 });
+    const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.06, narrow: true });
+    water.vertexColors = true; // it fades into the river
     water.transparent = true;
     const last = pieces.length - 1;
     const uneven = (i, way) => {
@@ -153,33 +170,41 @@ export function buildCanals() {
     canals[id] = {
       pieces,
       box: { x: ends("x"), z: ends("z") },
-      green: strip(pieces, 0.076, grass, (i, way) => {
-        const ends = Math.min(1, (i + 2) / 8, (last - i + 3) / 5);
-        return GREEN * ends * (0.7 + uneven(i, way) * 0.45) + pondAt(id, i, last);
-      }),
+      green: strip(
+        pieces,
+        0.076,
+        grass,
+        (i, way) => {
+          const ends = Math.min(1, (i + 2) / 8, (last - i + 3) / 5);
+          return GREEN * ends * (0.7 + uneven(i, way) * 0.45) + pondAt(id, i, last);
+        },
+        "fields",
+      ),
       land: landInside(id, pieces, grass),
       mud: strip(
         pieces,
         0.094,
         material("#8f7546", { side: DoubleSide }),
         (i) => CANAL_HALF + 0.14 + pondAt(id, i, last),
+        "mud",
       ),
       water: strip(
         pieces,
         0.106,
         water,
         (i) => CANAL_HALF * (1 + 0.1 * Math.sin(i * 0.9)) + pondAt(id, i, last),
+        "water",
       ),
       dug: null,
       wet: 1,
     };
-    canals[id].water.renderOrder = 1;
+    canals[id].water.renderOrder = 0.5; // the flood comes over it
   }
 }
 
 const upTo = (mesh, pieces, share) => {
   const count = Math.max(0, Math.floor((pieces.length - 1) * clamp(share, 0, 1)));
-  mesh.geometry.setDrawRange(0, count * 6);
+  mesh.geometry.setDrawRange(0, (count + mesh.more) * 6);
   mesh.visible = count > 0;
 };
 

@@ -73,7 +73,30 @@ Built, with every number at the top of `src/rules/feluccas.js` so that it's easy
 The headman asks about 3.4 times in a reign, because the boats need it every year. He mends them himself in about one reign in
 nine, since his love is hard to win. He only falls silent with a pharaoh who refuses him or is disliked.
 
-## Loading a boat, being tried out
+## Loading a boat (in a test copy, decided 2026-12-29)
+
+The puzzle of fitting goods into the hold is dropped. The player has fun deciding what goes where, not packing.
+
+- Decided: the boats always load themselves, and feluccas are never asked about. Whoever wants to can step in at the quay until
+  she leaves, and swap goods between boats or take something off to make room. Somebody comes only when it's really important,
+  and whether they do depends on what they think of the pharaoh.
+- On the map: the boat sails to where the goods are waiting and ties up. People carry each bar, bale or bundle on board on
+  their heads, and a scribe counts. Taking something off makes them carry it back. She leaves when the first month is over, so
+  loading takes no extra time. A worn boat lies lower in the water, and nobody says so.
+- At the quay: tap a boat that's being loaded, or the button with the boats at court. Every boat shows her age, what is on her
+  and how much room is left. Tap something, then where it should go. The harbour master says when she's full.
+- What is taken off goes by felucca, and by donkey if they have no room.
+- The harbour master (`src/rules/harbour-master.js`) is one person, kind or gruff by nature. They come only when at least 10
+  deben of gold is about to leave on a boat that hasn't been mended for four years, and only if they like the pharaoh. You can
+  mend her first, send half of the gold another way, or let her go.
+- One boat can carry several things. By itself she only takes something along if it would have to walk otherwise and lies on
+  her way. Everything on board is lost with her, and the news names all of it.
+- Claude's choice, not reviewed: every number, the words, and the signs on the seals (`src/art/goods-signs.js`), which nobody who
+  reads the script has checked.
+- Code: `src/rules/loading.js`, which knows nothing about how it's drawn, `src/movement/quayside.js`, `src/ui/quay-view.js`,
+  `src/events/harbour.js`.
+
+### The packing trial, dropped
 
 ![The cedar boat beside the quay, half loaded](loading-at-the-quay.jpg)
 
@@ -111,22 +134,26 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
   to 20 tons, on boats about 9 to 13 m long and 3 to 4 m wide.
 - Before this, stone was counted in hundreds of blocks and arrived from the quarry by itself. A temple took 1,900 blocks, which
   is our own guess.
-- Turned down: one block in the hold standing for 100, so 400 a trip. Too high, when a full boat really took five or so.
-- Now: she carries what you see, four big blocks, or six in the bigger boat. She's loaded once and makes the same trip
-  about ten times in a season (a guess, and the number that sets the pace), so she brings 40. Stone is counted in big blocks,
-  and a temple takes 190. One boat then supplies a temple in about five seasons, the bigger one in a bit over three.
+- Turned down: one big block in the hold standing for 100, and after that four big blocks a trip.
+- Decided (2026-12-29): "pallets of like little stones". The real model is the talatat of Akhenaten's builders,
+  all of one size, [about 27 by 27 by 54 cm](https://en.wikipedia.org/wiki/Talatat) or
+  [52 by 25 by 22 cm](https://www.penn.museum/sites/expedition/the-akhenaten-temple-project-and-karnak-excavations). In sandstone
+  that's about 60 kg by our own sum, so one strong man can lift one. A pharaoh of 1070 BC no longer built this way.
+- Now: 36 small blocks a trip, in the two stacks of 18 you can count on her deck (`src/art/small-blocks.js`), and 11 trips a
+  season (a guess, and the number that sets the pace). 1 stone is 100 blocks again, and a temple takes 1,900. That's about two
+  tons a trip, far below what a real boat could take. Obelisks and statues still travel whole.
 - Feluccas take no building stone. No source was found for what a felucca could carry, so this is a choice for the game.
 - The rules are in `src/rules/stone-boats.js`. `TRIPS`, at the top, sets the pace. What is cut waits at Aswan (`atQuarry`)
   until a boat has room. Metal goes first, and she fetches stone in the months that are left. Without a boat it all waits.
-- Fetching stone is half as dangerous as another journey, because she's empty on the way back. Only one trip's four blocks go
+- Fetching stone is half as dangerous as another journey, because she's empty on the way back. Only one trip's blocks go
   down with her, and divers can bring up some of them. What hurts is having no boat until there's cedar for another.
-- Not in the game yet: the bigger boat, and loading her by hand at the quay.
+- Not in the game yet: the bigger boat.
 
 `node tools/stone-over-time.mjs` played 150 reigns in each way, with two crews building and one cutting:
 
 | One boat                     | Seasons for a temple (middle, slowest tenth) | Boats lost in a reign |
 | ---------------------------- | -------------------------------------------- | --------------------- |
-| With 10 trips                | 3, 4                                         | 0.8                   |
+| With 10 trips of 40 blocks   | 3, 4                                         | 0.8                   |
 | Also carrying copper         | 4, 5                                         | 0.5                   |
 | Never replaced once she sank | 4, 6                                         | 0.7                   |
 | With 8 trips                 | 4, 4                                         | 0.8                   |
@@ -136,6 +163,15 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
   some, and good masons waste less.
 - A second boat only helps when there's metal to carry or more than one crew cutting. Otherwise the builders are the limit.
 - Fetching stone at full danger lost a boat more than once in most reigns, so it was halved.
+
+### A boat goes down (in a test copy, asked for 2026-12-29)
+
+- Asked for: a more dramatic wreck that suits the newer look of people, boats and river. When the news comes, the view goes
+  to where she was. She runs onto a sandbank, leans over and breaks in two, the mast falls, and the crew jump and swim for the
+  bank. As many of them drown as the vizier then says. It takes 17 seconds, and a tap goes on to the news.
+- What slides off her deck is what she carried, drawn as it was packed (`CARGO` in `metal-boats.js`). Linen, papyrus and wood
+  float off, and gold, copper and stone go down. Divers then work beside the same wreck.
+- Code: `src/movement/boat-sinks.js`, `src/art/wreck-models.js`, `watchHerSink` in `src/ui/land-news.js`.
 
 ## Claude's choice, not reviewed
 

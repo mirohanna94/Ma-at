@@ -2,12 +2,12 @@
 import { channels } from "../art/channels.js";
 import { groundHeight } from "../art/ground.js";
 import { drawScene, drawSmall } from "../art/small-scenes.js";
+import { clearOfQuays } from "../art/city-models.js";
 import { stamp } from "../art/shapes.js";
 import { buildingSpot, diggingCity } from "../art/show-state.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
-import { roundRubble } from "../map/rubble.js";
-import { channelOffset, fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { channelOffset, fieldEdge, outOnRiver, riverHalfWidth } from "../map/river-shape.js";
 import { toDryLand } from "../map/waters.js";
 import { crewsAt } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
@@ -63,7 +63,7 @@ const WORK_AT_PLACE = {
   quarry: STONE_WORK,
   old: STONE_WORK,
   barracks: ["drill", "drill", "drill"],
-  border: ["guard", "shadeEyes", "guard"],
+  border: ["guard", "peer", "guard"],
 };
 
 const TOOL_ON_THE_ROAD = { hoe: "hoe", maul: "maul", chisel: "mallet", sickle: "sickle", drill: "spear" };
@@ -222,8 +222,14 @@ export function startCrowd() {
   startFerries();
 }
 
+let lastGame = null;
 export function animateWalkers(seconds, time) {
   const game = state;
+  if (game !== lastGame) {
+    // In a new game everybody begins where they work, and doesn't come walking from where the last one ended.
+    lastGame = game;
+    walkers.length = 0;
+  }
   const season = game.season;
   let walkerCount = 0;
   startFarmersCount();
@@ -249,6 +255,9 @@ export function animateWalkers(seconds, time) {
         farming && season ? workInField(place, walker, planned, beat, goalX, goalZ, seconds) : null;
       if (inField) {
         ({ x: goalX, z: goalZ, turn: goalTurn } = inField);
+      }
+      if (farming) {
+        goalX = clearOfQuays(goalX, goalZ);
       }
       const work = inField ? inField.job : planned;
       const bank = goalZ - riverZ(goalX);
@@ -299,7 +308,7 @@ export function animateWalkers(seconds, time) {
       if (!walking && !called) {
         walker.visiting = false;
       }
-      const onRiver = Math.abs(walker.z - riverZ(walker.x)) < riverHalfWidth(walker.x) + 0.1;
+      const onRiver = outOnRiver(walker.x, walker.z) > -0.1;
       if (j === 0 && walking && onRiver && !walker.h) {
         const heading = Math.atan2(dx, dz);
         const at = landBetween(`ferry ${number}`, walker.x, walker.z - riverZ(walker.x), heading, seconds);
@@ -307,10 +316,7 @@ export function animateWalkers(seconds, time) {
         drawFerry(ferry);
         passes(`ferry ${number}`, ferry.x, ferry.z - riverZ(ferry.x), 0.6, 0.6, seconds);
       }
-      let [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
-      if (!ferry && walking) {
-        [placeX, placeZ] = roundRubble(placeX, placeZ, Math.atan2(dx, dz));
-      }
+      const [placeX, placeZ] = placeOnFerry(walker, ferry, j, seconds);
       const watching = walking || ferry ? 0 : watchAmount(walker, seconds, walkerCount);
       // Carriers stand still while they watch, and then go on from there.
       walker.pace = (walker.pace ?? walkerCount * 1.7) + (watching ? 0 : seconds * 0.75);

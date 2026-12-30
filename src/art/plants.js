@@ -10,7 +10,6 @@ import {
   PALACE_QUAY_X,
   RIVER_END,
   riverZ,
-  WIDER,
   workSpot,
 } from "../map/geography.js";
 import { siteSpot } from "../map/site-spots.js";
@@ -19,11 +18,14 @@ import { roadMayPass } from "../map/road-lines.js";
 
 import { lotsOf, sizeNear } from "../map/growing-cities.js";
 import { OSIRIS_SPOT } from "../map/land-spots.js";
+import { CAMPS, PASTURES, YARD_HALF_DEPTH, YARD_HALF_WIDTH, YARDS } from "../map/river-life-spots.js";
+import { hidesAnAttack } from "../map/attack-fields.js";
 import { byAMemorial } from "../map/memorial-spots.js";
 import { hidesPeoplePraying } from "../map/praying-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 import { fayumGreen, isDry } from "../map/waters.js";
+import { remember } from "../map/wild-things.js";
 
 const palmSpots = [[], [], []];
 
@@ -59,7 +61,15 @@ const hidesATemple = (x, z) =>
     return Math.abs(x - siteX) < 2.4 && z - siteZ > -2.8 && z - siteZ < 3.6;
   });
 
+const inTheWay = (x, z, size) =>
+  YARDS.some(
+    (yard) =>
+      Math.abs(yard.x - x) < YARD_HALF_WIDTH + 0.5 + size * 0.4 &&
+      Math.abs(yard.z - z) < YARD_HALF_DEPTH + 0.3 + size * 0.4,
+  ) || [...PASTURES, ...CAMPS].some((spot) => Math.hypot(spot.x - x, spot.z - z) < 1.7 + size * 0.4);
 const PALMS = 0.62; // as big as they are next to the houses
+
+export const ROCK_SPOTS = []; // [x, y, z, size, turn], once they have been put on the sand
 
 export function plantPalmsAndReeds() {
   for (let x = -22; x < RIVER_END; x += 0.95) {
@@ -80,18 +90,22 @@ export function plantPalmsAndReeds() {
     addCopies(
       models[item],
       paintedMaterial,
-      palmSpots[index].filter(
-        ([x, , z]) =>
-          !(x > 9.2 && x < 14.6 && z < riverZ(x)) &&
-          !byAWorkplace(x, z) &&
-          !beforeThePalace(x, z) &&
-          isDry(x, z, 0.25) &&
-          !hidesAStatue(x, z) &&
-          !hidesOsiris(x, z) &&
-          !hidesATemple(x, z) &&
-          !hidesPrayers(x, z) &&
-          // Room for the way down to each city's dock.
-          !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
+      remember(
+        "palm",
+        palmSpots[index].filter(
+          ([x, , z]) =>
+            !(x > 9.2 && x < 14.6 && z < riverZ(x)) &&
+            !byAWorkplace(x, z) &&
+            !beforeThePalace(x, z) &&
+            isDry(x, z, 0.25) &&
+            !hidesAStatue(x, z) &&
+            !hidesAnAttack(x, Math.sign(z - riverZ(x))) &&
+            !hidesOsiris(x, z) &&
+            !hidesATemple(x, z) &&
+            !hidesPrayers(x, z) &&
+            // Room for the way down to each city's dock.
+            !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
+        ),
       ),
     ),
   );
@@ -139,21 +153,13 @@ export function plantPalmsAndReeds() {
         tuftSpots[i % 3].push(spot);
       }
     }
-    for (let i = 0; i < 26; i++) {
-      tuftSpots[i % 3].push([
-        RIVER_END - 1 + scatter() * 7,
-        -0.1,
-        riverZ(RIVER_END + 2) + (scatter() - 0.5) * (3.4 + WIDER * 2),
-        0.4 + scatter() * 0.5,
-        scatter() * 6,
-      ]);
-    }
+    // Nobody works, threshes or pitches a tent on top of a rock.
+    const clear = tuftSpots.map((spots) =>
+      spots.filter(([x, , z, size]) => !byAMemorial(x, z) && !inTheWay(x, z, size)),
+    );
+    ROCK_SPOTS.push(...clear.flat());
     ["rockA", "rockB", "rockC"].forEach((item, index) =>
-      addCopies(
-        models[item],
-        paintedMaterial,
-        tuftSpots[index].filter(([x, , z]) => !byAMemorial(x, z)),
-      ),
+      addCopies(models[item], paintedMaterial, remember("rock", clear[index])),
     );
   }
 }

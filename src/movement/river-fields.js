@@ -115,6 +115,7 @@ function ploughAndSow(plot, index, { month, age }, time) {
         load: "seedBag",
         y: GRASS_TOP,
         beat: time * 3,
+        group: number + 1,
       });
     }
   } else {
@@ -131,6 +132,7 @@ function ploughAndSow(plot, index, { month, age }, time) {
       load: "seedBag",
       y: GRASS_TOP,
       beat,
+      group: number + 3,
     });
   }
 }
@@ -221,7 +223,7 @@ function reap(plot, index, { month, age }, time) {
   const front = ((reaped + 0.2) / TUFTS - 0.5) * (PLOT_LENGTH - 0.14);
   for (const who of [0, 1]) {
     // When the month's band is down they sit in what shade there is, or go over the ground for what was dropped.
-    const along = cutting ? front - who * 0.1 : -0.45 + who * 0.5 + Math.sin(age * 0.06 + who * 2) * 0.25;
+    const along = cutting ? front - who * 0.28 : -0.45 + who * 0.5 + Math.sin(age * 0.06 + who * 2) * 0.25;
     const [x, z] = inPlot(plot, along, (band + 0.25 + who * 0.6) / BANDS);
     const job = cutting ? "sickle" : (who + index) % 3 ? "mould" : "sit";
     drawAtWork(x, z, Math.atan2(1, slope(x)), job, number + who, time * 3 + number + who * 2, {
@@ -244,7 +246,7 @@ function carrySheaf(from, to, number, age) {
     Math.atan2((to[0] - from[0]) * way, (to[1] - from[1]) * way),
     (round % 1) * length,
     number,
-    { load: back ? undefined : "sheaf" },
+    { load: back ? undefined : "sheaf", group: number },
   );
 }
 

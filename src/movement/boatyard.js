@@ -9,12 +9,13 @@ import { feluccas, feluccasKnown, needed, spareFeluccas } from "../rules/felucca
 import { loadsOnTheRiver } from "../rules/metals.js";
 import { state } from "../rules/state.js";
 import { fetchesStone } from "../rules/stone-boats.js";
-import { CEDAR_SIZE, lowInTheWater } from "./metal-boats.js";
+import { CEDAR_SIZE, lowWhenWorn } from "./cargo.js";
+import { lowInTheWater } from "./metal-boats.js";
 import { workAt } from "./river-clock.js";
 import { berth, hullSize } from "./river-traffic.js";
 import { animateWreck } from "./wreck-divers.js";
-import { drawAtWork, landShows, waterTop } from "./river-people.js";
 import { buildHull, PIECES, piecesFitted } from "./shipwrights.js";
+import { drawAtWork, landShows, waterTop } from "./river-people.js";
 
 const MEMPHIS = CITY_SPOTS[1];
 const MOORED = { x: MEMPHIS.x + 3.4, apart: 2.5 };
@@ -38,7 +39,7 @@ function tiedUp(time) {
       if (x === null) {
         return;
       }
-      const y = waterTop() + Math.sin(time * 1.4 + index * 2) * 0.015;
+      const y = waterTop() + Math.sin(time * 1.4 + index * 2) * 0.015 - lowWhenWorn(boat);
       const slope = riverZ(x + 0.1) - riverZ(x - 0.1);
       putThing(
         "cedarBoatTiedUp",
@@ -112,7 +113,7 @@ function building(time) {
   buildHull(yard, fitted, aMonth, 3700, time, { scale: 1.6, pile: [1.15, 0.65], working });
 }
 
-export function animateBoatyard(time) {
+export function animateBoatyard(seconds, time) {
   if (feluccasKnown()) {
     feluccasAtRest(time);
     if (feluccas().making && landShows(SMALL_YARD.x)) {
@@ -130,5 +131,5 @@ export function animateBoatyard(time) {
   }
   wrecksNow()
     .filter(({ x }) => landShows(x))
-    .forEach((lost) => animateWreck(lost, time));
+    .forEach((lost) => animateWreck(lost, seconds, time));
 }

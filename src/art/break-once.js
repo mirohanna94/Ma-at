@@ -309,6 +309,7 @@ export function breakOnce(
     ways = null, // the directions it may be pulled over in, as angles; any when left out
     heavy = 3.4, // how fast it comes down
     crumbles = true, // whether it falls over in one, and only breaks once it hits the ground
+    collapses = false, // for a house: it comes apart where it stands, and whatever is high up falls in towards the middle
   } = {},
 ) {
   const chance = chancesFrom(seed);
@@ -346,7 +347,7 @@ export function breakOnce(
 
   const groundAt = (x, z) => (Math.abs(x) < ledgeX && Math.abs(z) < ledgeZ ? foot : 0);
   let bodies = [];
-  let tipping = crumbles ? { angle: 0.02, speed: 0.12 } : null;
+  let tipping = crumbles && !collapses ? { angle: 0.02, speed: 0.12 } : null;
   let age = 0;
   let rest = 0;
   let firstHit = 0;
@@ -370,6 +371,19 @@ export function breakOnce(
       reach.y = Math.abs(reach.y) * 0.4;
       part.speed.addScaledVector(reach.normalize(), burst * height * between(chance, 0.3, 1.1));
       bodies.push(part);
+    }
+  }
+
+  if (collapses) {
+    const loose = cut.map((piece) => [piece]);
+    release(whole, loose, 0.03);
+    for (const body of bodies) {
+      // The higher a piece is, the more it leans inwards. The lowest often stay standing.
+      const high = body.at.y / height;
+      slide.set(-body.at.x, 0, -body.at.z);
+      body.speed.addScaledVector(slide, high * between(chance, 1, 3));
+      body.spin.multiplyScalar(high * 2);
+      body.spin.addScaledVector(lean.crossVectors(UP, slide).normalize(), high * between(chance, 0.4, 2.4));
     }
   }
 
@@ -492,6 +506,16 @@ export function breakOnce(
         continue;
       }
       body.speed.y -= gravity * TICK;
+      if (collapses) {
+        body.round = Math.min(body.round, height * 0.09); // they lie on top of each other, and not side by side
+        // The streets beside it stay open.
+        for (const side of ["x", "z"]) {
+          const out = Math.abs(body.at[side]) - Math.max(-min[side], max[side]) * 0.92;
+          if (out > 0) {
+            body.speed[side] -= Math.sign(body.at[side]) * out * 60 * TICK * height;
+          }
+        }
+      }
       // A thin splinter that is hit at its tip would otherwise be flung out of sight.
       body.speed.clampLength(0, height * 2.6);
       body.spin.clampLength(0, 16);
@@ -555,7 +579,7 @@ export function breakOnce(
     step(seconds) {
       for (let left = Math.min(seconds, 0.4); left > 0 && !fall.done; left -= TICK) {
         tick();
-        fall.done = rest > 0.05 || age > LONGEST;
+        fall.done = rest > 0.05 || age > (collapses ? 3 : LONGEST);
       }
       meshes?.forEach(({ mesh, piece }) => place(mesh, piece));
     },

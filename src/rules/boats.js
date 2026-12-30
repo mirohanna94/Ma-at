@@ -74,22 +74,31 @@ function launch(turn) {
 const loadsNow = () => state.metals?.loads || [];
 export const boatOf = (load) => state.fleet?.boats.find((boat) => boat.id === load.boat);
 export const loadOf = (boat) => loadsNow().find((load) => load.boat === boat.id);
+// She may carry several things at once.
+export const loadsOn = (boat) => loadsNow().filter((load) => load.boat === boat.id);
+// Until the first month has passed she's still tied up, and what is on her can be changed (loading.js).
+export const notGoneYet = (load) => load.months === load.of;
+const tenths = (number) => Math.round(number * 10) / 10;
+export const roomOn = (boat) => tenths(holds(boat) - loadsOn(boat).reduce((sum, { n }) => sum + n, 0));
 export const freeBoats = () => fleet().boats.filter((boat) => !loadOf(boat));
 
 // How many months of this season she needs for the goods that she set off with when it began.
 export const monthsAway = (boat) => (boat.sent === state.turn ? boat.away : 0);
 
+export const monthsByBoat = (from, to) => (Math.abs(goalX(to) - from) > FAR && !boatsAreFaster() ? 2 : 1);
+
 // Who takes this amount, how many months they need, and how much of it is left for somebody else to take.
 export function carryAway(thing, amount, from, to) {
-  const far = Math.abs(goalX(to) - from) > FAR && !boatsAreFaster() ? 1 : 0;
+  const months = monthsByBoat(from, to);
   const ways = [byCedarBoat, byFelucca];
   if (FELUCCAS_FIRST.includes(thing)) {
     ways.reverse();
   }
+  ways.push(besideOtherGoods);
   for (const way of ways) {
-    const taken = way(thing, amount, 1 + far);
+    const taken = way(thing, amount, months, from, to);
     if (taken) {
-      return { ...taken, left: Math.round((amount - taken.n) * 10) / 10, months: 1 + far };
+      return { ...taken, left: Math.round((amount - taken.n) * 10) / 10, months };
     }
   }
   const store = fleet();
@@ -101,7 +110,7 @@ export function carryAway(thing, amount, from, to) {
     }
     store.walked = state.turn;
   }
-  return { by: "donkey", n: amount, left: 0, months: MONTHS + 1 + far, turn: state.turn };
+  return { by: "donkey", n: amount, left: 0, months: MONTHS + months, turn: state.turn };
 }
 
 const holds = (boat) => (boat.plain ? Math.round(HOLDS * PLAIN.holds * 10) / 10 : HOLDS);
@@ -112,6 +121,28 @@ function byCedarBoat(thing, amount, months) {
   }
   Object.assign(boat, { sailed: 1, sent: state.turn, away: months });
   return { by: "boat", boat: boat.id, n: Math.min(amount, holds(boat)) };
+}
+// When nothing else is free, a boat that hasn't left yet takes it along, if there's room beside what is on her already.
+const isOnHerWay = (load, from, to) => {
+  const way = Math.sign(goalX(load.to) - load.from);
+  return (
+    way === Math.sign(goalX(to) - from) &&
+    (from - goalX(load.to)) * way < 0 &&
+    (load.from - goalX(to)) * way < 0
+  );
+};
+function besideOtherGoods(thing, amount, months, from, to) {
+  const boat = fleet().boats.find(
+    (one) =>
+      loadOf(one) &&
+      loadsOn(one).every((load) => notGoneYet(load) && isOnHerWay(load, from, to)) &&
+      roomOn(one) >= Math.min(0.5, amount),
+  );
+  if (!boat) {
+    return null;
+  }
+  boat.away = Math.max(boat.away, months);
+  return { by: "boat", boat: boat.id, n: Math.min(amount, roomOn(boat)) };
 }
 function byFelucca(thing, amount) {
   const n = takeAboard(thing, amount);
@@ -230,22 +261,28 @@ function whyItSank(boat) {
   return Object.keys(why).find((cause) => (ticket -= why[cause]) < 0) || "river";
 }
 
-// Gives back what the boatmen swam to the bank with. It goes on by donkey.
-export function sink(load, boat) {
+// Gives back what the boatmen swam to the bank with. It goes on by donkey. `also` is whatever else was on board, and all of
+// that is lost.
+export function sink(load, boat, also = []) {
   const ours = fleet();
   const saved = Math.round(load.n * savedFromTheRiver(load.metal) * 10) / 10;
   const x = whereIs(load);
   ours.boats = ours.boats.filter((other) => other !== boat);
   ours.lost = boat.n;
   ours.calm = state.turn + PEACE;
-  ours.wrecks = [...ours.wrecks, { x, load: load.id, turn: state.turn }].slice(-3);
+  ours.wrecks = [
+    ...ours.wrecks,
+    { x, load: load.id, turn: state.turn, way: Math.sign(goalX(load.to) - load.from) || 1 },
+  ].slice(-3);
   ours.news = {
+    load: load.id,
     boat: boat.n,
     cause: whyItSank(boat),
     thing: load.metal,
-    lost: Math.round((load.n - saved) * 10) / 10, // to the river
+    lost: Math.round((load.n - saved) * 100) / 100, // to the river
     ...(saved ? { saved, aboard: load.n } : {}),
     ...(boat.warned === undefined ? {} : { warned: 1 }),
+    ...(also.length ? { also: also.map(({ metal, n, to }) => ({ thing: metal, n, to })) } : {}),
     to: load.to,
     home: load.to in CITIES ? load.to : nearestCity(load.from), // where her crew live
     near: nearestCity(x),
@@ -268,15 +305,34 @@ function onFoot({ metal, to }, n, from) {
   return { id, metal, to, from, n, months, of: months, by: "donkey", turn: state.turn };
 }
 
+const PRECIOUS = ["gold", "copper", "acacia", "linen", "papyrus"];
+
 // Once a month. Gives back the loads that are still on their way.
 export function boatsPassMonth(loads) {
-  return feluccasPassMonth(loads, whereIs).flatMap((load) => {
+  const left = feluccasPassMonth(loads, whereIs);
+  const gone = new Set();
+  const asked = new Set();
+  const swum = [];
+  for (const load of left) {
     const boat = boatOf(load);
-    if (!boat || isHeldUp(load) || state.turn < (fleet().calm || 0) || random() >= chanceOfSinking(boat)) {
-      return [load];
+    if (!boat || asked.has(boat)) {
+      continue;
     }
-    return sink(load, boat) || [];
-  });
+    asked.add(boat);
+    const aboard = left.filter((other) => other.boat === boat.id);
+    if (aboard.some(isHeldUp) || state.turn < (fleet().calm || 0) || random() >= chanceOfSinking(boat)) {
+      continue;
+    }
+    const [most, ...also] = aboard.sort(
+      (one, other) => PRECIOUS.indexOf(one.metal) - PRECIOUS.indexOf(other.metal) || other.n - one.n,
+    );
+    const saved = sink(most, boat, also);
+    if (saved) {
+      swum.push(saved);
+    }
+    aboard.forEach((lost) => gone.add(lost));
+  }
+  return [...left.filter((load) => !gone.has(load)), ...swum];
 }
 
 export const sankWith = (loadId) => !!state.fleet?.wrecks.some((wreck) => wreck.load === loadId);

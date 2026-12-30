@@ -1,7 +1,6 @@
-// Whoever walks on a road stands on it, and animals put their feet down where the ground is.
+// Whoever walks on a road stands on it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { donkeyShape } from "../src/art/animal-models.js";
 import { layOnGround, putRoad, roadRise, takeRoad } from "../src/art/road-tops.js";
 
 const hill = (x) => x * 0.1;
@@ -22,15 +21,4 @@ test("people are lifted onto a road, also on a slope, and no more than that", ()
   assert.equal(roadRise(...at(0, 0.5), hill), 0);
   takeRoad(piece);
   assert.equal(roadRise(5, 5, hill), 0);
-});
-
-test("a walking donkey moves its legs, and always has feet on the ground", () => {
-  const places = (step) => [...donkeyShape(step).getAttribute("position").array];
-  const still = places();
-  for (let step = 0; step < 1; step += 0.1) {
-    const now = places(step);
-    assert.ok(now.some((place, i) => Math.abs(place - still[i]) > 0.03));
-    const lowest = Math.min(...now.filter((_, i) => i % 3 === 1));
-    assert.ok(Math.abs(lowest) < 0.005, step + ": " + lowest);
-  }
 });

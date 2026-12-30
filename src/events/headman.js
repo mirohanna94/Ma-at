@@ -58,7 +58,7 @@ const pay = (amounts) => {
 };
 
 // The same man each time, until there's another headman.
-function heComes() {
+export function heComes() {
   const head = headman();
   const guest = newGuest(ROLE, { f: 0, old: 1 });
   if (head.person) {
@@ -68,7 +68,7 @@ function heComes() {
   }
   return guest;
 }
-const way = () => (isGruff() ? "rude" : "kind");
+export const way = () => (isGruff() ? "rude" : "kind");
 const questions = (asks) => asks.map((ask) => ({ t: ask.t, mood: "calm", text: ask[way()] }));
 
 // ---- The first time ----

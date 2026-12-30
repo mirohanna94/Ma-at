@@ -1,4 +1,5 @@
 // Ending a season: the harvest, the flood, building work and unrest.
+import { seasonEndsForThoseWaiting } from "../audience/stand-in.js";
 import { greaterTempleStands } from "../events/lost-temple.js";
 import { GREATER_TEMPLE } from "../text/lost-temple.js";
 import { placeOf } from "../text/upkeep.js";
@@ -11,6 +12,7 @@ import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
 import "../events/house-of-life.js";
 import "../events/later-hunger.js";
+import "../audience/sent-away.js";
 import { settlementsSendSomebody } from "../events/settlement-visitors.js";
 import { drawEvent } from "../events/events.js";
 import { edfuPassesSeason } from "../events/hathor.js";
@@ -30,6 +32,7 @@ import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
 import { agendasPassSeason } from "./agendas.js";
+import { animalsPassSeason } from "./animal-attacks.js";
 import { boatsPassSeason } from "./boats.js";
 import { fetchStone } from "./stone-boats.js";
 import { askWhatToBuild } from "./building.js";
@@ -51,6 +54,7 @@ import { grownChildrenPassSeason } from "./grown-children.js";
 import { askWhoGoesHungry } from "./hunger.js";
 import { landPassesSeason } from "./land.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
+import { harbourPassSeason } from "./harbour-season.js";
 import { inventionsCome } from "./learning.js";
 import { roadsPassSeason } from "../roads/roads-season.js";
 import { minesPassSeason } from "../mines/mines-season.js";
@@ -74,6 +78,7 @@ import { copperGoodsPassSeason } from "./copper-goods-season.js";
 import { statuesPassSeason } from "./statues-season.js";
 import { upkeepPassesSeason } from "../events/upkeep.js";
 import { WINE_NOTES } from "../text/wine.js";
+import { stablePassesSeason } from "../horses/scenes.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
@@ -115,6 +120,7 @@ export function rollFlood() {
 }
 
 export function passSeason() {
+  seasonEndsForThoseWaiting();
   adviceRemembered();
   agendasPassSeason();
   const spent = monthsSpent();
@@ -125,7 +131,7 @@ export function passSeason() {
   };
   const working = Object.fromEntries(Object.keys(where).map((place) => [place, handsAt(place)]));
   const eaten = grainEaten();
-  state.stone = Math.round((state.stone + fetchStone(stoneFrom(working.quarry))) * 10) / 10;
+  state.stone = Math.round((state.stone + fetchStone(stoneFrom(working.quarry))) * 100) / 100;
   const dugNow = { gold: 0, copper: mineCopper(working.copper || 0) };
   const fromTheRock = { gold: 0, copper: copperFromRock(working.copper || 0) };
   if (!state.nomine) {
@@ -153,7 +159,7 @@ export function passSeason() {
       state.stone / stoneNeeded(),
       state.site.c - state.site.p,
     );
-    state.stone = Math.round((state.stone - work * stoneNeeded()) * 10) / 10;
+    state.stone = Math.round((state.stone - work * stoneNeeded()) * 100) / 100;
     artisansKeepUp(work);
     state.site.p += work;
     if (state.site.p >= state.site.c - 0.01) {
@@ -408,10 +414,12 @@ export function passSeason() {
     upkeepPassesSeason();
     copperGoodsPassSeason();
     feluccasPassSeason();
+    harbourPassSeason();
     guildsPassSeason();
     roadsPassSeason();
     armyPassesSeason(stoneUsed > 0);
     familiesPassSeason();
+    stablePassesSeason(stoneUsed > 0);
   }
   changeOfHeart();
   return state;
@@ -427,6 +435,7 @@ function seasonHappenings(fromTheRock) {
   lettersArrive();
   sicknessPasses();
   sicknessSpreads();
+  animalsPassSeason();
   medjayPassSeason();
   copperPassSeason();
   minesPassSeason(fromTheRock);

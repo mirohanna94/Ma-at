@@ -15,3 +15,55 @@ export const STONES_SIDE = { wall: -2.215, face: -2.02, middle: -1.9, row: 2.3, 
 
 // The middle of the foot of the painted wall, on the stage, where east and west are the other way round.
 export const COURT_WALL = { x: -x, y: FLOOR, z: PALACE_SPOT.z + COURT.back };
+
+// The rest of the palace, on the right of the court: a garden court that you look into between the columns, the kitchens beside
+// it, and the family's rooms in a row behind them. Nothing has a roof but the walks around the garden. All of it is measured
+// from the middle of the gate, on the stage, and you look at it from the court, so `x` goes further away and `z` goes from
+// left to right. `wall` is where the painting hangs, at the back of a room.
+export const ROOMS_SIDE = { near: 2.4, far: 6.15, from: -5.6, to: -0.8, height: 0.95 };
+const MIDDLE_WALL = 4.62; // between the garden and the family's rooms
+const WIDE = (ROOMS_SIDE.to - ROOMS_SIDE.from) / 3;
+const GARDEN_FROM = -3.4;
+const familyRoom = (column) => ({
+  near: MIDDLE_WALL + 0.1,
+  wall: ROOMS_SIDE.far - 0.1,
+  left: ROOMS_SIDE.from + column * WIDE,
+  right: ROOMS_SIDE.from + (column + 1) * WIDE,
+});
+export const ROOMS = {
+  kitchen: { near: ROOMS_SIDE.near, wall: MIDDLE_WALL, left: ROOMS_SIDE.from, right: GARDEN_FROM },
+  garden: { near: ROOMS_SIDE.near, wall: MIDDLE_WALL, left: GARDEN_FROM, right: ROOMS_SIDE.to },
+  hers: familyRoom(0),
+  yours: familyRoom(1),
+  children: familyRoom(2),
+};
+// Behind the great wall and in front of the kitchens lies an orchard, inside a low wall.
+export const ORCHARD = { near: 0.1, far: ROOMS_SIDE.near, from: ROOMS_SIDE.from, to: COURT.back - 0.34 };
+// You stand in line with the pool to look into the garden.
+export const GARDEN_MIDDLE = (GARDEN_FROM + ROOMS_SIDE.to) / 2;
+
+// The painting on the wall of a room: how high it hangs, how high it is, and the most of the wall that it may take.
+export const PAINTING = { foot: 0.1, height: 0.78, widest: WIDE - 0.16 };
+
+// Where the stone with the name of each place stands: on the wall in front of it. The three in a row can't be wider than their
+// rooms. A tall screen sees the whole court, so the court's name stands on its front wall there, and otherwise over the columns.
+const inTheMiddle = ({ left, right }) => (left + right) / 2;
+const inTheRow = (room) => ({
+  x: MIDDLE_WALL + 0.02,
+  y: ROOMS_SIDE.height + 0.07,
+  z: inTheMiddle(room),
+  widest: WIDE - 0.05,
+});
+export const SIGN_SPOTS = {
+  hers: inTheRow(ROOMS.hers),
+  yours: inTheRow(ROOMS.yours),
+  children: inTheRow(ROOMS.children),
+  kitchen: { x: ROOMS_SIDE.near, y: 0.49, z: inTheMiddle(ROOMS.kitchen) },
+  garden: { x: COURT.halfWidth, y: 1.21, z: GARDEN_MIDDLE },
+  throne: {
+    x: COURT.open + 0.05,
+    y: 1.19,
+    z: GARDEN_MIDDLE,
+    tall: { x: -COURT.halfWidth, y: COURT.wallHeight + 0.08, z: COURT.back / 2 },
+  },
+};

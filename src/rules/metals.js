@@ -172,13 +172,22 @@ export function weaponsAfterBattle(won) {
 export const TO_THE_PALACE = "palace";
 export const goalOf = ({ to }) => (to === TO_THE_PALACE ? PALACE_QUAY_X : CITY_SPOTS[to].x);
 
+export function newLoad(load) {
+  const added = { id: ++metals().id, months: load.of, ...load };
+  metals().loads.push(added);
+  return added;
+}
+export function removeLoad(load) {
+  metals().loads = metals().loads.filter((other) => other !== load);
+}
+
 // Papyrus sets out from a city, and metal from where the track to its mine reaches the river. What doesn't fit on one boat
 // goes on another, and in the end by donkey (boats.js).
 export function sendLoad(metal, amount, to, fromCity) {
   const from = fromCity === undefined ? LANDINGS[metal] : CITY_SPOTS[fromCity].x;
   for (let waiting = round(amount); waiting > 0;) {
     const { left, months, ...carried } = carryAway(metal, waiting, from, to);
-    metals().loads.push({ id: ++metals().id, metal, to, from, months, of: months, ...carried });
+    newLoad({ metal, to, from, of: months, ...carried });
     waiting = round(left);
   }
 }

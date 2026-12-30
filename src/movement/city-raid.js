@@ -1,16 +1,19 @@
 // A city being taken, as it's seen from high up. People run for their lives, and smoke goes up from the side the enemy came
-// from (the burning itself is in src/art/city-harm.js). Outside Abydos the enemy put ropes round the great Osiris and pull
-// him over. None of them has ever cut stone, so they hit whatever they can reach. raid-clock.js says when.
+// from. Whoever carries the torches is in torch-bearers.js, and the burning itself in src/art/city-harm.js. Outside Abydos
+// the enemy put ropes round the great Osiris and pull him over. None of them has ever cut stone, so they hit whatever they
+// can reach. raid-clock.js says when.
 import { cityModels } from "../art/city-models.js";
 import { grownCities } from "../art/great-city.js";
 import { osirisFall, pullOsiris } from "../art/osiris-statue.js";
 import { putThing } from "../art/river-life-models.js";
+import { COUNTRY, drawSmall } from "../art/small-scenes.js";
 import { showState } from "../art/show-state.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { siteSpot } from "../art/spots.js";
 import { riverZ } from "../map/geography.js";
 import { cityPlans } from "../map/growing-cities.js";
 import { OSIRIS_SPOT, unevenness } from "../map/land-spots.js";
+import { withinRubble } from "../map/rubble.js";
 import { farFromStreams } from "../map/waters.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { cityHarm } from "../rules/city-harm.js";
@@ -18,13 +21,14 @@ import { ABYDOS, howOsirisFell, isNearCity } from "../rules/upkeep.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { shakeView } from "./camera.js";
+import { costumeOf } from "./enemy-clothes.js";
 import { drawAt } from "./land-people.js";
 import { LOOKS } from "./looks.js";
 import { jobPose, walkPose } from "./poses.js";
 import { FIRE, GOD, HOME_AGAIN, OSIRIS, raid, RAID_LASTS, SEEN, WALLS } from "./raid-clock.js";
 import { standingHeight, waterTop } from "./river-people.js";
 import { runaway } from "./runaways.js";
-import { sendAway } from "./skeleton.js";
+import { dressedAs, sendAway } from "./skeleton.js";
 
 const NUMBER = 9000;
 const RUNNING = 2.9;
@@ -32,9 +36,13 @@ const KNEES = 0.11;
 const STRIDE = 0.075;
 const JOBS = ["chop", "maul", "chop"];
 
-// Whoever goes through a ditch or an arm of the river is in it to the knees.
+// As small as everybody else in the country. Whoever goes through a ditch or an arm of the river is in it to the knees.
 const drawRunner = (x, z, turn, pose, number) =>
-  drawAt(x, z, turn, pose, number, farFromStreams(x, z) > 0 ? 0 : -KNEES, LOOKS.raider, false);
+  dressedAs(costumeOf(cityHarm(raid.scene).raid?.side), () =>
+    drawSmall(() => {
+      drawAt(x, z, turn, pose, number, farFromStreams(x, z) > 0 ? 0 : -KNEES, LOOKS.plain);
+    }),
+  );
 
 const isDry = (x, z) =>
   Math.abs(z - riverZ(x)) > riverHalfWidth(x) + 0.1 && standingHeight(x, z) > waterTop() + 0.05;
@@ -61,7 +69,7 @@ function runs(points, gone, number, load, amount = 1.35) {
       const x = fromX + ((toX - fromX) * left) / length;
       const z = fromZ + ((toZ - fromZ) * left) / length;
       if (isDry(x, z)) {
-        const pose = walkPose(gone / STRIDE, amount, load, gone * 6 + number, true);
+        const pose = walkPose(gone / (STRIDE * 0.65), amount, load, gone * 6 + number, true);
         pose.bend += 0.12;
         drawRunner(x, z, Math.atan2(toX - fromX, toZ - fromZ), pose, number);
       }
@@ -94,7 +102,7 @@ function pullOsirisDown(age, time, seconds) {
     const handX = x - 2.3 - pulled;
     for (let i = 0; i < MEN_ON_A_ROPE; i++) {
       const number = NUMBER + 100 + line * 10 + i;
-      const at = [handX - 0.1 - i * 0.34, z + across * (1 + i * 0.12)];
+      const at = [handX - 0.1 - i * 0.2, z + across * (1 + i * 0.12)];
       // They come round the back of the city.
       const arriving = (age - FIRE - unevenness(number, 1) * 0.8) * RUNNING;
       const from = [x + 5.5, z - 3.6];
@@ -128,12 +136,12 @@ function pullOsirisDown(age, time, seconds) {
       }
     }
     if (age > tight - 0.4 && age < letGo) {
-      const handY = standingHeight(handX, z + across) + 0.36;
+      const handY = standingHeight(handX, z + across) + 0.36 * COUNTRY;
       const [dx, dy, dz] = [handX - neckX, handY - neckY, across];
       const flat = Math.hypot(dx, dz);
       const middle = [neckX + dx / 2, (neckY + handY) / 2, z + dz / 2];
       const length = Math.hypot(flat, dy);
-      putThing("ropeAlong", ...middle, Math.atan2(dx, dz), [1.8, 1.8, length], -Math.atan2(dy, flat));
+      putThing("ropeAlong", ...middle, Math.atan2(dx, dz), [0.9, 0.9, length], -Math.atan2(dy, flat));
     }
   });
 }
@@ -142,7 +150,7 @@ let shownAt = 0;
 const since = (moment, age) => shownAt < moment && age >= moment;
 
 // Something heavy coming down throws up dust.
-function drawDust(x, z, age, size, number) {
+export function drawDust(x, z, age, size, number, put = putThing) {
   const share = age / (0.7 + size * 0.35);
   if (share <= 0 || share >= 1) {
     return;
@@ -152,7 +160,7 @@ function drawDust(x, z, age, size, number) {
     const far = (0.1 + (1 - (1 - share) ** 2) * 0.5) * size * (0.6 + (i % 3) * 0.3);
     const [puffX, puffZ] = [x + Math.cos(angle) * far, z + Math.sin(angle) * far * 0.8];
     const swell = (1 + share * 2.6) * size * (share > 0.55 ? (1 - share) / 0.45 : 1);
-    putThing("smoke", puffX, standingHeight(puffX, puffZ) + 0.08 + share * 0.3 * size, puffZ, angle, swell);
+    put("smoke", puffX, standingHeight(puffX, puffZ) + 0.08 + share * 0.3 * size, puffZ, angle, swell);
   }
 }
 
@@ -197,7 +205,7 @@ export function animateRaid(seconds, time) {
     happens(city, age, falls);
   }
   if (city === ABYDOS) {
-    pullOsirisDown(age, time, Math.min(seconds, 0.4));
+    withinRubble(() => pullOsirisDown(age, time, Math.min(seconds, 0.4)));
   }
   falls.forEach(([moment, x, z, size]) => drawDust(x, z, age - moment, size, moment));
   shownAt = age;

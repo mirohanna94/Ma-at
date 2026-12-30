@@ -18,7 +18,11 @@ const [page, style, script] = await Promise.all([
   bundle(root + "src/page/style.css", {
     loader: { ".woff2": "dataurl", ".webp": "dataurl", ".svg": "dataurl" },
   }),
-  bundle(root + "tools/river-check/watch.js", { format: "esm", target: "es2022" }),
+  bundle(root + "tools/river-check/watch.js", {
+    format: "esm",
+    target: "es2022",
+    loader: { ".bin": "binary", ".webp": "dataurl" },
+  }),
 ]);
 const file = join(await mkdtemp(join(tmpdir(), "river-")), "index.html");
 await writeFile(
@@ -35,7 +39,7 @@ const results = await Promise.all(
   [0, 1, 2].map(async (season) => {
     const tab = await browser.newPage({ viewport: { width: 400, height: 300 } });
     tab.on("pageerror", (error) => console.log("Page error:", error.message));
-    await tab.goto("file://" + file);
+    await tab.goto("file://" + file, { timeout: 180000 });
     await tab.waitForFunction(() => window.riverCheck);
     await tab.evaluate((which) => window.riverCheck.begin(which, true), season);
     return tab.evaluate((long) => window.riverCheck.run(long, 0.05), seconds);

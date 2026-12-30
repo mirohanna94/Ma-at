@@ -8,7 +8,7 @@ import { NEW_WALL_Z } from "../map/city-lots.js";
 import { lotsOf } from "../map/growing-cities.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
-import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
+import { fieldEdge, outOnRiver, standsOnIsland } from "../map/river-shape.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { refusesToWork } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
@@ -35,13 +35,16 @@ const FAR_AWAY = 17;
 const watchers = {};
 const ways = {};
 
-const isDry = (x, z) =>
-  Math.abs(z - riverZ(x)) > riverHalfWidth(x) - 0.05 && standingHeight(x, z) > waterTop() + 0.05;
+export const isDry = (x, z) => outOnRiver(x, z) < 0.05 && standingHeight(x, z) > waterTop() + 0.05;
 
 // Some cities have fields, or a side channel, right up to the gate. There only the paved way to the water is left.
 const onlyThePavedWay = (index) => {
   const { x, z } = cityModels[index];
-  return z < riverZ(x) && (!state.season || (!state.cities[index].at && RIVERSIDE_CITIES.includes(index)));
+  return (
+    z < riverZ(x) &&
+    !standsOnIsland(x, z) &&
+    (!state.season || (!state.cities[index].at && RIVERSIDE_CITIES.includes(index)))
+  );
 };
 
 // Nobody sits or stands in a statue, or in the new wall.
@@ -255,7 +258,7 @@ export function animateAngryCities(seconds, time) {
       return;
     }
     const number = 6000 + index * 40;
-    if (peopleShow(x, FAR_AWAY)) {
+    if (peopleShow(x, FAR_AWAY) && !standsOnIsland(x, z)) {
       leaveTown(index, x, z, number + 30, time);
     }
     if (landShows(x)) {

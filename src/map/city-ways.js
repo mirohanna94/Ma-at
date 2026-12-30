@@ -103,13 +103,13 @@ function clearBetween([x0, z0], [x1, z1], isFree) {
   return true;
 }
 
-// How many steps it is from everywhere in the city to one place in it.
-function stepsTo(ground, start) {
+// How many steps it is from everywhere in the city to the nearest of these places in it.
+export function stepsTo(ground, starts, furthest = FURTHEST) {
   const { cells, wide } = ground;
   const steps = new Uint16Array(cells.length).fill(65535);
-  const most = FURTHEST / STEP;
-  let edge = [start];
-  steps[start] = 0;
+  const most = furthest / STEP;
+  let edge = [...starts];
+  starts.forEach((start) => (steps[start] = 0));
   for (let far = 1; edge.length && far < most; far++) {
     const next = [];
     for (const cell of edge) {
@@ -125,7 +125,7 @@ function stepsTo(ground, start) {
   return steps;
 }
 
-function wayDown(ground, steps, from) {
+export function wayDown(ground, steps, from) {
   const { wide, placeOf, isFree } = ground;
   const points = [placeOf(from)];
   let cell = from;
@@ -184,7 +184,7 @@ export function waysThrough(plan) {
   const ways = [];
   const add = (points, goal, from, until = Infinity) => {
     const reached = Math.max(from, ...points.map(([x, z]) => coveredFrom(x, z) + 0.02));
-    if (reached < LARGEST) {
+    if (reached < LARGEST && points.length > 1) {
       ways.push({ way: measure(points), goal, from: reached, until });
     }
   };
@@ -246,7 +246,7 @@ export function waysThrough(plan) {
   for (const goal of goals) {
     // Whatever else happens, the middle of it can be reached.
     const middle = freeSpot(goal.make, 40);
-    goal.steps = middle && stepsTo(ground, cellAt(...middle));
+    goal.steps = middle && stepsTo(ground, [cellAt(...middle)]);
   }
   const open = goals.filter(({ steps }) => steps);
   for (const door of doors) {
@@ -293,5 +293,5 @@ export function waysThrough(plan) {
       add([begin, end], "temple", from);
     }
   }
-  return { ways, isFree };
+  return { ways, isFree, ground };
 }

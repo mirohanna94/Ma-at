@@ -15,7 +15,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { addMesh, box, cylinder, material, paintedMaterial, placeShape } from "../art/shapes.js";
 import { world } from "../art/stage.js";
 import { riverZ } from "../map/geography.js";
-import { riverHalfWidth } from "../map/river-shape.js";
+import { midStream } from "../map/island.js";
+import { quayEdge } from "../map/river-shape.js";
 
 export function createBarge(options) {
   const { home: spot } = options;
@@ -341,7 +342,7 @@ export function createBarge(options) {
   });
   const berth = (x, side) => ({
     x,
-    d: side * (riverHalfWidth(x) - 0.42),
+    d: side * (quayEdge(x, side) - 0.42),
   });
   const status = {
     ...berth(spot.x, spot.side),
@@ -398,7 +399,10 @@ export function createBarge(options) {
     const ramp = Math.min(5, Math.abs(trip.x1 - trip.x0) * 0.4);
     const fromStart = ease(Math.abs(x - trip.x0) / ramp);
     const toEnd = ease(Math.abs(trip.x1 - x) / ramp);
-    return { x, d: trip.d0 * (1 - fromStart) + trip.d1 * (1 - toEnd) };
+    return {
+      x,
+      d: trip.d0 * (1 - fromStart) + trip.d1 * (1 - toEnd) + midStream(x) * Math.min(fromStart, toEnd),
+    };
   }
   function frame(seconds, waterHeight) {
     time += seconds;

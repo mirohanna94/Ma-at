@@ -11,17 +11,18 @@ import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { BANK_SPOTS } from "../map/river-life-spots.js";
 import { barge } from "./boats.js";
 import { berth, hullSize } from "./river-traffic.js";
-import { bankWorkStandsOn } from "./bank-work.js";
+import { attackedAt, bankWorkStandsOn } from "./bank-work.js";
 import { shareFishing } from "../rules/feluccas.js";
 import { drawRing } from "./fish.js";
 import { workAt } from "./river-clock.js";
+import { isWall } from "./step-aside.js";
+import { state } from "../rules/state.js";
+import { waterEdge } from "./river-edge.js";
+import { ibises } from "./wild-birds.js";
 import { drawAtWork, drawCarrier, drawWalking, landShows, peopleShow, waterTop } from "./river-people.js";
 
 const DAILY = ["wash", "water", "fish", "children", "birds", "wash", "water"];
 const SOWING = ["shaduf", "water", "wash", "shaduf", "birds", "children", "shaduf"];
-
-// How far the water reaches from the middle of the river.
-const waterEdge = (x, season) => (season === 0 ? fieldEdge(x) + 0.4 : riverHalfWidth(x) + 0.28);
 
 function washing({ x, side }, edge, number, time) {
   const z = (offset, away) => riverZ(x + offset) + side * (edge + away);
@@ -81,47 +82,40 @@ function leapingFish(x, away, number, time) {
   drawRing(x + 0.4, riverZ(x) + away, (leap - 1) * 0.7, 0.3, false);
 }
 
-function children({ x, side }, edge, number, time) {
+const ringSpot = ({ x, side }, edge, round) => {
+  const childX = x + Math.cos(round) * 0.55;
+  return [childX, riverZ(childX) + side * (edge + 0.42 + Math.sin(round) * 0.27)];
+};
+
+// Whether nothing stands where the children would run. Looked up once a season.
+const open = new Map();
+function isOpen(spot, edge) {
+  const key = spot.x + spot.side * 1000;
+  if (open.get(key)?.turn !== state.turn) {
+    const free = Array.from({ length: 12 }, (_, i) => ringSpot(spot, edge, (i / 12) * TAU)).every(
+      ([x, z]) => !isWall(x, z),
+    );
+    open.set(key, { turn: state.turn, free });
+  }
+  return open.get(key).free;
+}
+
+function children(spot, edge, number, time) {
+  const { side } = spot;
+  if (!isOpen(spot, edge)) {
+    washing(spot, edge, number, time);
+    return;
+  }
   for (let i = 0; i < 3; i++) {
     const round = time * (1.1 + (number % 3) * 0.1) + (i * TAU) / 3.4;
-    const childX = x + Math.cos(round) * 0.55;
-    const childZ = riverZ(childX) + side * (edge + 0.42 + Math.sin(round) * 0.27);
+    const [childX, childZ] = ringSpot(spot, edge, round);
     const turn = Math.atan2(-Math.sin(round), Math.cos(round) * side * 0.5);
-    drawWalking(childX, childZ, turn, round * 0.5, number + i, { child: true });
+    drawWalking(childX, childZ, turn, round * 0.5, number + i, { child: true, group: number });
   }
 }
 
 // Sacred ibises pick about in the mud, and all take off together when the barge comes close.
-function birds({ x, side, chance }, edge, number, time) {
-  const middle = riverZ(x) + side * (edge + 0.05);
-  const scared = barge.moving && Math.abs(barge.st.x - x) < 5;
-  const round = (time + chance * 60) % 46;
-  const flight = scared ? 5 : round < 10 ? round : 0;
-  const height = Math.sin(clamp(flight / 10, 0, 1) * Math.PI);
-  for (let i = 0; i < 6; i++) {
-    const spreadX = (unevenness(i, number) - 0.5) * 1.3;
-    const spreadZ = (unevenness(number, i) - 0.4) * 0.36;
-    if (height > 0.02) {
-      const angle = time * 0.9 + i * 0.35 + chance * 6;
-      const reach = height * 2;
-      const wings = 0.35 + (1 + Math.sin(time * 15 + i * 2)) * 0.75;
-      putThing(
-        "ibisFlying",
-        x + spreadX + Math.cos(angle) * reach,
-        0.1 + height * (1.3 + i * 0.08),
-        middle + side * spreadZ + Math.sin(angle) * reach * 0.7,
-        -angle - Math.PI / 2,
-        [1.15, wings, 1.15],
-      );
-    } else {
-      const birdX = x + spreadX + Math.sin(time * 0.2 + i) * 0.08;
-      const birdZ = middle + side * spreadZ;
-      const pecking = Math.max(0, Math.sin(time * 2.2 + i * 1.9)) * 0.35;
-      const y = Math.max(groundHeight(birdX, birdZ), waterTop() - 0.03);
-      putThing("ibis", birdX, y, birdZ, i * 1.3 + Math.sin(time * 0.15 + i), [1.1, 1.1 - pecking, 1.1]);
-    }
-  }
-}
+const birds = (spot, edge, number, time) => ibises(spot, number, time, 6);
 
 const SCENES = { wash: washing, water: fetchingWater, shaduf, fish: fishingFromBank, children, birds };
 
@@ -134,6 +128,10 @@ const ALONG_THE_BANK = [
 ];
 
 export function animateBanks(time, busy) {
+  // Nobody washes linen in a river that is carrying houses away.
+  if (state.season === 0 && state.flood === "over") {
+    return;
+  }
   BANK_SPOTS.forEach((spot, index) => {
     if (!peopleShow(spot.x) || spot.chance > busy + 0.1 || bankWorkStandsOn(spot.x, spot.side)) {
       return;
@@ -168,7 +166,7 @@ export function animateFishingBoats(time, busy) {
   BANK_SPOTS.forEach((spot, index) => {
     const { season } = workAt(spot.x);
     const out = season === 0 ? spot.chance < busy + 0.15 : index % 3 === 0;
-    if (!out || !fishes(index) || !landShows(spot.x) || godGoesBy(spot.x)) {
+    if (!out || !fishes(index) || !landShows(spot.x) || godGoesBy(spot.x) || attackedAt(spot.x, spot.side)) {
       return;
     }
     const felucca = unevenness(index, 7) < 0.55;
