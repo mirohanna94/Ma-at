@@ -15,6 +15,7 @@ const now = () => stateModule.state;
 
 test("which area is worth farming depends on the flood", () => {
   newGame();
+  now().soil = undefined; // the real country, where the Delta is the best of it
   now().season = 1;
   now().dyke = 0;
   const best = (flood) => {

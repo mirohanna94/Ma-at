@@ -82,8 +82,13 @@ export const TOWN_CRAFTS = {
 export const OLDER_CHILDREN =
   "Some children at Memphis who began to learn before your time are grown now. They’ve joined your builders.";
 
-// What the workers' menu says once the orders are carved, and when the pharaoh takes them back.
-export const CARVED = "Your orders are carved, and the foremen have already read them out.";
+// What is said when the pharaoh takes the orders back.
+// About the people who are summoned from the masses for one season.
+export const CALLED_UP = {
+  before:
+    "You can summon people from the masses for one season. They won’t want to come, and they’ll work like it.",
+  now: "{count}00 are summoned from the masses for this season. They’re disgruntled, and so is everyone they left at home.",
+};
 export const NEW_BUILDING =
   "There’s a new building to raise since you gave these orders, so nobody will be surprised that you’re changing them.";
 

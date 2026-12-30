@@ -1,5 +1,7 @@
 # Flying to the court
 
+Since 2026-12-30 the camera turns to the scribe (`src/ui/scribe-visit.js`) where the four stones stood.
+
 **Asked for:** the court should be a tangible place in the world, and not a menu that opens. Going to court, the camera flies
 past the Nile from wherever it is, without a cut, to the building that stands for the court. It ends facing a wall that has
 everybody on it, just as in the court menu. Backing out goes back to the view of the Nile.
@@ -21,6 +23,22 @@ everybody on it, just as in the court menu. Backing out goes back to the view of
   fourteen home at the end of a season. A tap skips it. Making choices on the way was mentioned as a maybe, for later.
 - Once the camera stands still, the page lies over the wall, to the pixel, so that people can be pressed as before.
 - “Back to the Nile”, Escape, or zooming out with the wheel flies back to the view you left from.
+
+## A quiet map while the camera flies
+
+**Asked for (2026-12-30):** a lot of moving things have been added to the map since, so simplify the movement during the zoom, to
+make sure that it always reads well. **Status:** in the game since 2026-12-30, after a yes.
+
+- On the way to the court and the stones, everybody and every boat slows down to about a fifth of their pace, the birds and
+  the fish are out of sight, and the thin lines on the water fade. It takes under a second to come and a little longer to go
+  (`src/movement/calm.js`), so nothing stops or disappears at once.
+- Behind the royal barge the birds, the fish and the lines go too, but people keep their pace, because they stop to watch and
+  wave, and other boats have to make way.
+- After a tap that takes the view far across the map, people only slow down until it is there.
+- No boat fight begins during a flight.
+- It also stuttered. In the season of the flood the water sways a little, and every time it did, the boat fight worked out
+  all of its splashes again, in every frame. The height of the ground was also measured against every arm of the river for
+  everybody on the map. Without both, a frame on the way up the river takes half as much work, and all of the map gains by it.
 
 ## The four stones
 

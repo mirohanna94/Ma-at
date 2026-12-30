@@ -1,10 +1,10 @@
 # A wider Nile, and Elephantine on its island
 
-Asked for on 2026-12-29: a wider Nile, so that there is room for boats in both directions, and an island in it. Built on a
-branch, not in the game yet. Which island, and everything about how it looks, is Claude's pick.
+Asked for on 2026-12-29: a wider Nile, so that there is room for boats in both directions, and an island in it. In the game
+since 2026-12-30. Which island, and everything about how it looks, is Claude's pick.
 
-- **The river** is 6.3 across instead of 4.2 (2.3 in the live game). `WIDER` in `src/map/geography.js` is half of what was added.
-- **Beside the island** each bank stands up to 1.75 further out, so each arm is about as wide as the whole live river.
+- **The river** is 6.3 across instead of 2.3. `WIDER` in `src/map/geography.js` is half of what was added.
+- **Beside the island** each bank stands up to 1.75 further out, so each arm is about as wide as the whole river used to be.
   Boats going south take the eastern arm and boats going north the western one. The royal barge takes the eastern arm, where
   the quay is, and has its middle.
 - **The island** is `src/map/island.js` (shape, boulders, palms, the way round it) and `src/art/island.js` (what it looks

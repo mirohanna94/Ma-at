@@ -1,0 +1,215 @@
+// The vizier writes the season's work out before the pharaoh sits down to it. It's only a plan: the pharaoh can change it, ask
+// why, or put a seal on it as it is. A vizier who can't be trusted plans for somebody else. Nobody says so, but the plan then
+// goes against something that the pharaoh can see. What is said about it is in src/scribe/vizier.js.
+//
+// state.plan is { turn, yours, claims, goal, kept }. See docs/STATE.md.
+import { canLay, layRoad } from "../roads/roads.js";
+import { guildOf } from "../guilds/guilds.js";
+import { guildTasksNow, jobAt, whyNotTo } from "../guilds/guild-tasks.js";
+import { wateredBy } from "../canals/canals.js";
+import { ordersGiven } from "./changed-orders.js";
+import { landOf } from "./city-land.js";
+import { cityCrews, crewsAt, crewsAtHome, crewsOf, crewsWorking, skillAt } from "./city-crews.js";
+import { mineGold } from "./mine.js";
+import { CREW_PLACES, crewPlacesNow, placeEveryone, sendCrew, spareGrain } from "./orders.js";
+import { state } from "./state.js";
+import { CREW_HUNDREDS, crewCost } from "./work.js";
+
+const GREEDY = 0.6;
+const DISHONEST = 0.5;
+const TURNED = { loyalty: 35, plot: 25 }; // when the commander is working against the pharaoh
+const A_YEAR = 3; // this long the vizier leaves people at home if the pharaoh sent them there
+const UNTIL_THE_HARVEST = [2, 1, 3]; // seasons
+const WORTH = { skill: 9, there: 4, homesick: 8, love: 0.05 }; // against hundreds of sacks lost at the harvest
+const RESERVE = 10; // hundreds of measures of grain that stay in the store in case the river is bad
+const HARVEST_LOST = 14; // hundreds of sacks, for the only group of a city with ordinary land
+const CRAFTSMEN_FARM = 0.4;
+const HOME_TRADES = { scrolls: "papyrusmakers", looms: "weavers", wood: "woodcutters", statues: "artists" };
+
+export const planNow = () => (state.plan ??= { turn: -1, yours: {}, claims: {}, goal: null, kept: 0 });
+
+// "honest" does it well. "gold" sends more people to the mine than the scroll says, and keeps what they bring. "army" gives a
+// commander who has turned against the pharaoh as many men as they ask for.
+export function kindOfVizier() {
+  const { greed, honest } = state.pers.vizier;
+  if (honest >= DISHONEST) {
+    return "honest";
+  }
+  const { L: loyalty, plot } = state.fac.army;
+  return loyalty < TURNED.loyalty || plot > TURNED.plot ? "army" : greed > GREEDY ? "gold" : "honest";
+}
+
+// ---------- what the pharaoh wants to see one day ----------
+const CANALS = ["arm", "edfu", "sais", "memphis", "karnak", "wadi"];
+const nextCanal = () =>
+  CANALS.filter(canLay).sort(
+    (one, other) => Math.min(...wateredBy(one).map(landOf)) - Math.min(...wateredBy(other).map(landOf)),
+  )[0];
+const digging = () => CANALS.includes(state.roads?.now) && !!jobAt("works");
+// `can` says whether it can be wished for now, `done` whether it's there. `jobs` are what the plan sends people to first.
+export const GOALS = {
+  canal: {
+    can: () => digging() || !!nextCanal(),
+    done: () => !digging(),
+    begin: () => digging() || layRoad(nextCanal()),
+    jobs: ["works", "works", "works"],
+  },
+  building: { can: () => !!state.site, done: () => !state.site, jobs: ["site", "site", "quarry", "quarry"] },
+  gold: {
+    can: () => crewPlacesNow().includes("mine"),
+    done: ({ from }) => state.gold >= from + 20 || !crewPlacesNow().includes("mine"),
+    jobs: ["mine", "refine"],
+  },
+  soldiers: {
+    can: () => state.training < 0.8,
+    done: () => state.training >= 0.9,
+    jobs: ["barracks", "barracks"],
+  },
+  grain: { can: () => true, done: ({ from }) => state.grain >= from + 60, jobs: [], keep: 0.35 },
+};
+export const goalsNow = () => (state.childhood ? [] : Object.keys(GOALS).filter((goal) => GOALS[goal].can()));
+export function setGoal(which) {
+  const plan = planNow();
+  plan.goal = { which, since: state.turn, from: which === "gold" ? state.gold : state.grain };
+  GOALS[which].begin?.();
+  writeAgain();
+}
+
+// ---------- the plan ----------
+const isYours = ({ id, place }) => {
+  const since = planNow().yours[id];
+  return since !== undefined && (!!place || state.turn - since < A_YEAR);
+};
+export const placedByPharaoh = (id) => planNow().yours[id] !== undefined;
+// The pharaoh sends somebody somewhere, so the vizier leaves them there, and what was written about that work isn't true any more.
+export function pharaohSent(id, from, to) {
+  const { yours, claims } = planNow();
+  yours[id] = state.turn;
+  delete claims[from];
+  delete claims[to];
+}
+
+// About how many hundreds of sacks the harvest loses without them.
+export function missedAtHome(crew) {
+  const own = cityCrews().filter(({ city }) => city === crew.city).length;
+  return (HARVEST_LOST * landOf(crew.city) * (guildOf(crew) ? CRAFTSMEN_FARM : 1)) / own;
+}
+const open = (place) =>
+  place in HOME_TRADES ||
+  crewPlacesNow().includes(place) ||
+  (guildTasksNow().includes(place) && !!jobAt(place)) ||
+  (place === "refine" && crewsAt("mine"));
+
+export function writeAgain() {
+  const plan = planNow();
+  plan.claims = {};
+  cityCrews();
+  const before = {};
+  for (const crew of crewsWorking()) {
+    if (CREW_PLACES.includes(crew.place) && !isYours(crew)) {
+      before[crew.id] = crew.place;
+      crew.place = null;
+    }
+  }
+  placeEveryone();
+  const goal = plan.goal && GOALS[plan.goal.which];
+  const share = goal?.keep ?? 1;
+  let budget = ((spareGrain() - RESERVE) / UNTIL_THE_HARVEST[state.season]) * share;
+  const badly = (crew, place) =>
+    missedAtHome(crew) -
+    (skillAt(crew, place) === "best" ? WORTH.skill : 0) -
+    (before[crew.id] === place ? WORTH.there : 0) +
+    (crew.out > 3 ? WORTH.homesick : 0) -
+    crew.love * WORTH.love;
+  const send = (place, choose = badly) => {
+    if (!open(place)) {
+      return;
+    }
+    const [crew] = crewsAtHome()
+      .filter((one) => !isYours(one) && !(guildTasksNow().includes(place) && whyNotTo(one, place)))
+      .filter((one) => !(place in HOME_TRADES) || guildOf(one)?.trade === HOME_TRADES[place])
+      .sort((one, other) => choose(one, place) - choose(other, place));
+    const cost = crewCost(place);
+    if (crew && cost <= budget) {
+      budget -= cost;
+      sendCrew(crew, place);
+    }
+  };
+  const farmersFirst = (crew) => (guildOf(crew) ? 99 : -missedAtHome(crew));
+
+  goal?.jobs.forEach((place) => send(place));
+  const kind = kindOfVizier();
+  if (kind === "gold" && open("mine")) {
+    while (crewsAt("mine") < 2 && budget >= crewCost("mine") && crewsAtHome().some((one) => !isYours(one))) {
+      const there = crewsAt("mine");
+      send("mine", there ? farmersFirst : badly);
+      if (crewsAt("mine") === there) {
+        break;
+      }
+    }
+    if (crewsAt("mine") > 1) {
+      plan.claims.mine = 1; // the scroll says what one group would bring
+    }
+  } else if (kind === "army") {
+    ["barracks", "barracks", "barracks"].forEach((place, turn) => send(place, turn ? farmersFirst : badly));
+  }
+  for (const place of usualWork()) {
+    if (!crewsAt(place)) {
+      send(place);
+    }
+  }
+}
+
+// What a careful vizier would have done this season, the most important first.
+const usualWork = () => [
+  ...(state.dyke < 0.5 ? ["canals"] : []),
+  "site",
+  ...(state.site || state.stone < 12 ? ["quarry"] : []),
+  "canals",
+  ...(state.gold < 15 ? ["mine"] : []),
+  ...(state.season > 0 ? ["vines"] : []),
+  ...(state.training < 0.6 ? ["barracks"] : []),
+  ...Object.keys(HOME_TRADES).filter((place) => place !== "statues" || state.stone >= 2),
+];
+
+// Once a season, and never over orders that were given already or a plan that the pharaoh has just agreed to.
+export function vizierWritesPlan() {
+  const plan = planNow();
+  if (state.childhood || plan.turn === state.turn || ordersGiven()) {
+    return false;
+  }
+  plan.turn = state.turn;
+  const { goal } = plan;
+  plan.done = null;
+  if (goal && GOALS[goal.which].done(goal)) {
+    plan.done = goal.which;
+    plan.goal = null;
+  }
+  if (state.advice) {
+    return false;
+  }
+  writeAgain();
+  return true;
+}
+
+// ---------- what a crooked plan does ----------
+// Whether there is still something in it that the vizier would rather not talk about, and who should be brought home then.
+export function whatIsHidden() {
+  const kind = kindOfVizier();
+  const place = { gold: "mine", army: "barracks" }[kind];
+  const crews = place
+    ? crewsOf(place).filter((crew) => !guildOf(crew) && planNow().yours[crew.id] === undefined)
+    : [];
+  return crewsAt(place) > 1 && crews.length ? { kind, crew: crews.at(-1).id } : null;
+}
+// The gold that never reaches the palace, as the season ends. `hands` are the hundreds of people who were digging.
+export function vizierKeeps(hands) {
+  const plan = state.plan;
+  const groups = plan?.claims?.mine;
+  if (!groups || kindOfVizier() !== "gold" || hands <= groups * CREW_HUNDREDS) {
+    return 0;
+  }
+  const gone = Math.max(0, mineGold(hands) - mineGold(groups * CREW_HUNDREDS));
+  plan.kept = Math.round((plan.kept + gone) * 100) / 100;
+  return gone;
+}

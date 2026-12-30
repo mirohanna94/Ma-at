@@ -401,7 +401,7 @@ export function showPlaceInfo(place, x, y) {
   }
   if (!(state.away && state.away.king)) {
     const box = make("div", "r");
-    const button = make("button", "", ordersGiven() ? "See your orders" : "Change the crews");
+    const button = make("button", "", ordersGiven() ? "See your orders" : "Give the orders");
     button.type = "button";
     button.onclick = () => {
       infoEl.hidden = true;

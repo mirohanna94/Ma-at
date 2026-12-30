@@ -211,7 +211,7 @@ export function harvestByField() {
       floodYield() *
         landYield(field) *
         workRate(field) *
-        handsInTheFields() *
+        handsInTheFields(field) *
         (planted * 3.15 + Math.min(handsAt(field), planted) * 2.45),
     );
   }
@@ -233,7 +233,7 @@ export function workResult(place, hands = handsAt(place)) {
     if (flooding) {
       return result(0, "", "Underwater, no work");
     }
-    const yield2 = floodYield() * landYield(place) * workRate(place) * handsInTheFields();
+    const yield2 = floodYield() * landYield(place) * workRate(place) * handsInTheFields(place);
     const planted = state.planted[place] || 0;
     return state.season === 1
       ? result(Math.round(yield2 * hands * 5.6), "grain", "at harvest")
