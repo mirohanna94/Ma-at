@@ -3,7 +3,7 @@ import { onStand } from "./game-on-film.js";
 import { breakingMonument, brokenMonument, RUINED } from "../../src/art/broken-monuments.js";
 import { monumentModel } from "../../src/art/monuments.js";
 
-const NOTE = "Not in the game yet. It breaks differently each time.";
+const NOTE = "It breaks differently each time.";
 const WAYS = [1, 2, 3, 4, 5, 6];
 const TOWERS_FALL = [2, 3, 4, 6]; // in the other two they are broken where they stand
 const WAITS = 0.7; // seconds that it still stands

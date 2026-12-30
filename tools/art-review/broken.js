@@ -54,7 +54,7 @@ const wears = (id, name, modelAt, more = [], camera = {}) => ({
   id: "worn-" + id,
   group: "wear",
   name,
-  note: id === "osiris" ? "What raiders leave of him is new, and not in the game yet." : undefined,
+
   forms: [...WEAR.map((form, stage) => [form, () => modelAt(stage)]), ...more].map(([form, model]) => ({
     name: form,
     model,
