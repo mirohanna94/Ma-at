@@ -21,6 +21,7 @@ const LEAST = 24; // torches
 const QUICKEST = 9; // seconds from the first torch to the last, and more in a big city
 const LEADS = { raid: 8, revolt: 11 }; // seconds until the first torch lands
 const FURTHEST = 30;
+const MOST_WAYS_IN = 60; // it takes long to look whether each of them is open
 const FARTHEST_THROW = 1.1;
 
 const long = (points) => measure(points).long;
@@ -92,9 +93,9 @@ function openCell([x, z], ground) {
 // Whether somebody can run straight from one place to another, over dry land and past the houses.
 function isOpen([x, z], [toX, toZ], { plan, size, isDry }) {
   const far = Math.hypot(toX - x, toZ - z);
-  for (let gone = 0.3; gone < far; gone += 0.15) {
+  for (let gone = 0.3; gone < far; gone += 0.3) {
     const [atX, atZ] = [lerp(x, toX, gone / far), lerp(z, toZ, gone / far)];
-    if ((isDry && !isDry(atX, atZ)) || plan.coveredFrom(atX, atZ) < size) {
+    if (plan.coveredFrom(atX, atZ) < size || (isDry && !isDry(atX, atZ))) {
       return false;
     }
   }
@@ -149,7 +150,9 @@ function waysIn(plan, size, side, ground, share) {
   }
   const furthest = Math.max(...edge.map(({ far }) => far));
   const nearest = Math.min(...edge.map(({ far }) => far));
-  return edge.filter(({ far }) => far > furthest - (furthest - nearest) * share).map(({ cell }) => cell);
+  const here = edge.filter(({ far }) => far > furthest - (furthest - nearest) * share);
+  const every = Math.ceil(here.length / MOST_WAYS_IN);
+  return here.filter((_, i) => i % every === 0).map(({ cell }) => cell);
 }
 
 /**
