@@ -1,4 +1,5 @@
 // Setting up a new game.
+import { clearLine } from "../audience/waiting-list.js";
 import { citiesRemember } from "../events/city-stay.js";
 import { beginMines, settleMines } from "../mines/mines.js";
 import { SITE_BY_ID, SITES } from "../map/sites.js";
@@ -120,6 +121,7 @@ function setUpReign(saved, childhood) {
 // `childhood` is { name, traits, knows }, if the player grew up first (childhood.js).
 export function newGame(saved, childhood) {
   setState(freshState());
+  clearLine();
   setUpReign(saved, childhood);
   settleMines();
 }

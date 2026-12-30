@@ -24,7 +24,7 @@ test("every stone is in the stylesheet, and somebody keeps theirs", async () => 
     ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((city) => groundFor("noble" + city)),
   ];
   for (const ground of new Set(used)) {
-    assert.ok(style.includes(`#pic[data-ground="${ground}"]`), ground);
+    assert.ok(style.includes(`.stonepiece)[data-ground="${ground}"]`), ground);
   }
   assert.equal(groundFor("caller1_thief", "Hori"), groundFor("caller99_other", "Hori"));
 });

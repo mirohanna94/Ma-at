@@ -53,6 +53,9 @@ export function monthAtCourt() {
 function chooseMatter(matters) {
   return {
     kind: "matters",
+    about: matters.map(headline),
+    // Somebody else settles all of them (src/audience/stand-in.js).
+    passOn: (post) => matters.forEach((matter) => handBy(matter, post)),
     who: "vizier",
     mood: "calm",
     text:

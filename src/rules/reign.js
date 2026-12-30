@@ -1,4 +1,5 @@
 // The end of one reign and the start of the next: the verdict, succession and the new court.
+import { clearLine } from "../audience/waiting-list.js";
 import { citiesRemember } from "../events/city-stay.js";
 import { childWho } from "../events/events.js";
 import { marchForgotten } from "../invasion/march.js";
@@ -36,6 +37,7 @@ const HUSBAND_NAMES = ["Amenemope", "Siese", "Pentaware", "Nesamun"];
 export function reignEnds(how) {
   state.away = null;
   state.q = [];
+  clearLine();
   const king = state.king;
   if (how === "coup") {
     state.off = 0;

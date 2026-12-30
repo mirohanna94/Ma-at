@@ -7,6 +7,7 @@
 // name, the month and the facts are saved, so facts must be plain values. A scene can be null, if there's nothing left to
 // tell: the person has died, for example. When a reign ends, what was waiting is forgotten, unless facts has `heir`.
 import { matterStore, stranger } from "../matters/tools.js";
+import { line } from "../audience/waiting-list.js";
 import { queueScene } from "./chronicle.js";
 import { randInt, random } from "./random.js";
 import { state } from "./state.js";
@@ -92,7 +93,7 @@ export const guestPerson = (who) => laterStore().guests[who] || null;
 
 // Guests nobody is waiting for any more.
 function sendGuestsHome(store) {
-  if (!state.q.length) {
+  if (!state.q.length && !line.length) {
     const waiting = store.due.flatMap((item) => Object.values(item.facts)); // whatever they are called there
     for (const guest in store.guests) {
       if (!waiting.includes(guest)) {

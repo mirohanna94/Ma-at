@@ -1,4 +1,5 @@
 // What happens when you call an official or a child in to talk.
+import { nobodyAskedFor } from "../audience/line.js";
 import { liveWithSoldiers, monthWithSoldiers } from "../army/camp.js";
 import { hundredsToMarch } from "../army/companies.js";
 import { spyLooks } from "../army/spy.js";
@@ -57,21 +58,24 @@ import { SCRIBE_STORIES } from "../text/stories.js";
 export function factionAsks(faction) {
   const official = COURT[FACTION_LEADER[faction]];
   state.asked = (state.asked || 0) + 1;
+  const howTheyAsked = {
+    priests:
+      "He told me that he was asking on behalf of the god as well, and I didn’t know what to answer to that.",
+    army: "He was very polite about it, which isn’t like him, and I’ve been uneasy about it since he left.",
+    gov: "He’s been sitting outside my door for eleven days, and he’s brought a cushion with him, so I don’t think that he means to go home.",
+    family: rulesAlone()
+      ? "He said to tell you that he’s asking as your brother, and that he’ll sit on the stairs until you’ve got time, and he’s brought his bow to mend."
+      : "She said to tell you that she is asking as a wife, and if that wasn’t enough, then that she is asking as a queen.",
+  }[faction];
   return {
     who: "vizier",
+    // Whoever is at the door is the one who asked, and seeing them is a month at court (src/ui/at-the-door.js).
+    asker: FACTION_LEADER[faction],
+    about: howTheyAsked,
+    passOn: () => (state.fac[faction].seen = 3),
     mood: "calm",
     text:
-      official.n +
-      " has asked to see you, my lord, and this is the second time this season. " +
-      {
-        priests:
-          "He told me that he was asking on behalf of the god as well, and I didn’t know what to answer to that.",
-        army: "He was very polite about it, which isn’t like him, and I’ve been uneasy about it since he left.",
-        gov: "He’s been sitting outside my door for eleven days, and he’s brought a cushion with him, so I don’t think that he means to go home.",
-        family: rulesAlone()
-          ? "He said to tell you that he’s asking as your brother, and that he’ll sit on the stairs until you’ve got time, and he’s brought his bow to mend."
-          : "She said to tell you that she is asking as a wife, and if that wasn’t enough, then that she is asking as a queen.",
-      }[faction],
+      official.n + " has asked to see you, my lord, and this is the second time this season. " + howTheyAsked,
     opts: [
       {
         t: "I’ll make time this season.",
@@ -142,8 +146,10 @@ export function visit(who, { evening } = {}) {
     state.seen[who] = 1;
     return seenByPrince(who);
   }
+  const asked = state.q.length;
   mattersPassMonth();
   monthAtCourt();
+  nobodyAskedFor(asked);
   state.seen[who] = 1;
   return talkWith(who);
 }
