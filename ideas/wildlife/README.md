@@ -144,6 +144,13 @@ every leg has a joint that bends as it is lifted, also the heels of birds. Reari
 - Which birds pass over in which season is from general knowledge, and hasn't been checked in a source.
 - Claude's pick: the kinds, how many there are, their exact places, the pool's place and its six hippos.
 
+## Birds that fly down and land
+
+Yousef on 29 December 2026 (evening): "birds teleport from sky to land". Ibises and herons used to change from standing to circling in one
+picture. Now a bird leaps up with open wings, climbs, circles, glides back to its own place, brakes with its wings up and folds
+them. A bird that is frightened again on its way down climbs once more. The code is `src/movement/bird-flight.js`; use `flies` and
+`drawBird` from there for every bird that lands.
+
 ## Not done
 
 - Not tried on a real phone. On a test machine a frame takes about 0.3 to 1.6 thousandths of a second longer to prepare than before
