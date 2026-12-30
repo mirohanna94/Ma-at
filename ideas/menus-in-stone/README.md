@@ -84,7 +84,7 @@ Asked for on 2026-12-30: the bar takes up far too much of a phone, and could be 
 a small stone, "What next?". Pressing it brings up the bar with its sentence and four buttons, and the bar goes away again
 when you choose something, touch the map or press the stone. The stone is red while there is something left to do before the
 season ends. Bigger screens keep the bar, and so do the lessons of the childhood, where the father is talking in it. The code
-is in `src/ui/what-next.js`. Not merged yet.
+is in `src/ui/what-next.js`. Approved ("Yes, put it in", 2026-12-30).
 
 ## What still looks digital
 
