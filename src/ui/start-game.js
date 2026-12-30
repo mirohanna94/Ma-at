@@ -1,5 +1,5 @@
 // Starting a new game or carrying on with a saved one.
-import { skyLight, sunLight } from "../art/stage.js";
+import { mournLand } from "../art/daylight.js";
 import { byId, make } from "../lib/dom.js";
 import { followOrdersFrom } from "../rules/orders.js";
 import { LAST_LESSON_AT, newGame } from "../rules/new-game.js";
@@ -39,8 +39,7 @@ export async function startGame(childhood) {
   followOrdersFrom("vizier");
   setNewsSeen(0);
   byId("news").replaceChildren();
-  skyLight.intensity = 1.75;
-  sunLight.intensity = 2.3;
+  mournLand(false);
   if (childhood) {
     const years = state.king.age - LAST_LESSON_AT;
     await yearsPass({ ...yearsGoBy(years), years });
@@ -64,8 +63,7 @@ export async function startInRandomReign() {
     return startGame();
   }
   const { title, text } = alreadyPharaoh(state, egypt);
-  skyLight.intensity = 1.75;
-  sunLight.intensity = 2.3;
+  mournLand(false);
   await showPage(title, text, "Go on", null, "abydos-fresh");
   resumeGame(JSON.parse(JSON.stringify(state)));
   saveGame();
