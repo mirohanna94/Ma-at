@@ -5,8 +5,8 @@ same goes for everything that gets built: "decaying and decaying more and fully 
 tear him down. Every city should have a scene of being destroyed. Broken things should look torn at by warriors, not
 cleanly cut, and the game shouldn't say "hack".
 
-**The decay and the upkeep are in the game. The rest is on a branch** (the raid scene, the fading, the temple that was destroyed and
-what falls and breaks). What was said about it (2026-12-29):
+**In the game since 2026-12-30**, with the raid scene, the fading, the temple that was destroyed and what falls and breaks
+(Yousef saw a clip of it, said "looks good!" and chose "Put it all in"). What was said about it (2026-12-29):
 
 - The decay and the broken looks are good.
 - The first raid was ridiculous: it looked as if the people ran out of their own town and then broke down its walls. It was
@@ -18,7 +18,7 @@ what falls and breaks). What was said about it (2026-12-29):
 - The third raid is better. They should fight one against one, with more space, spread all over the city, on rooftops and in
   streets, and the player should be able to zoom in.
 
-The fights of one against one and the fading wait for a verdict. The numbers, the words and the scenes are Claude's.
+The fights were taken out of the raid again. The numbers, the words and the scenes are Claude's.
 
 ## How it works
 
@@ -42,7 +42,7 @@ The fights of one against one and the fading wait for a verdict. The numbers, th
   "as flat geometry", and "apply same trick to other things"). Osiris, the gate towers of temples and the obelisks topple, hit
   the ground and go to pieces, worked out by `src/art/break-once.js`. Once they lie still, the whole heap is one shape. A
   number in the saved game says how it broke. Osiris has thousands of ways, and each building has six, in two of which a
-  temple's towers don't fall but are broken where they stand. No verdict yet.
+  temple's towers don't fall but are broken where they stand.
 - The rubble is solid: people and animals go round it (`src/map/rubble.js`).
 - At Abydos they put ropes round Osiris and pull him over. Afterwards somebody comes about the pieces, as Isis did.
 - Abydos, Hermopolis and Thebes can now be attacked, which they couldn't be before.
@@ -56,7 +56,7 @@ The fights of one against one and the fading wait for a verdict. The numbers, th
 ## A temple that was destroyed
 
 Yousef, 2026-12-29: "option to rebuild an even greater temple if one has been destroyed - or to build a small plaque to
-memorialize the loss". Built on the same branch, no verdict yet. Raiders now leave a temple as a ruin.
+memorialize the loss". In the game too. Nothing was said about its words and prices. Raiders now leave a temple as a ruin.
 
 - **Who comes.** The keeper of its keys, once nobody holds the city. He has the god at his sister's house, behind the flour. The
   same talk can be had later from the temple's window on the map.
