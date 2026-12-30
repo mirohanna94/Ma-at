@@ -37,13 +37,23 @@ function standsAt(i, great) {
   return [Math.sin(angle) * far, Math.cos(angle) * far];
 }
 
+const onLand = ([x, z]) => isDry(x, z, 0.2) && !cityCovers(x, z);
+
 function drawComers({ building, age, left, cheers }, [x, z], time) {
   for (let i = 0; i < COMERS; i++) {
     const [dx, dz] = standsAt(i, building.great);
     const goal = [x + dx, z + dz];
     const side = dx < 0 ? -1 : 1;
-    const home = [goal[0] + side * COMES_FROM, goal[1] + 0.4 + (i % 3) * 0.3];
-    if (![goal, home].every(([atX, atZ]) => isDry(atX, atZ, 0.2) && !cityCovers(atX, atZ))) {
+    const sideways = 0.4 + (i % 3) * 0.3;
+    // From their own side if there is land, and otherwise from wherever there is.
+    const home = [
+      [side * COMES_FROM, sideways],
+      [-side * COMES_FROM, sideways],
+      [side * sideways, COMES_FROM],
+    ]
+      .map(([alongX, alongZ]) => [goal[0] + alongX, goal[1] + alongZ])
+      .find(onLand);
+    if (!home || !onLand(goal)) {
       continue;
     }
     const child = i % 6 === 3;
