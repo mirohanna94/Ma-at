@@ -34,7 +34,7 @@ const the = (crew) => `the ${groupName(crew)}`;
 const list = (names) => names.join(" and ").replace(/ and (?=.* and )/g, ", ");
 const upper = (text) => text[0].toUpperCase() + text.slice(1);
 export const sacks = (hundreds) =>
-  hundreds <= 0 ? "hardly anything" : hundreds === 1 ? "a hundred sacks" : `${hundreds} hundred sacks`;
+  hundreds <= 0 ? "hardly anything" : `${(hundreds * 100).toLocaleString("en")} sacks`;
 
 const goalJobs = () => (planNow().goal ? GOALS[planNow().goal.which].jobs : []);
 export function greeting(isNew) {

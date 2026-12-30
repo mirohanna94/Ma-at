@@ -63,7 +63,7 @@
   translate: -50% 0;
   box-sizing: border-box;
   width: max-content;
-  max-width: min(860px, 100%);
+  max-width: min(1000px, 78%);
   min-height: 0;
   margin: 0;
   padding: 4px 18px 6px;
@@ -291,6 +291,7 @@
     top: auto;
     bottom: calc(44px + env(safe-area-inset-bottom));
     width: 100%;
+    max-width: 100%;
     padding: 12px 10px 4px;
     background: linear-gradient(transparent, #1a0d04d9 35%);
   }

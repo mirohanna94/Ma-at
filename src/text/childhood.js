@@ -33,7 +33,7 @@ export const ON_THE_ROOF = {
 };
 
 export const THE_WORKERS = {
-  ask: "When it goes down it leaves black mud, and everything that we eat grows out of that. Until then we live on the grain that’s counted up there in the corner, and the farmers have nothing to do, so I send them out in crews. Open Crews, and send one of them wherever you like.",
+  ask: "When it goes down it leaves black mud, and everything that we eat grows out of that. Until then we live on the grain that’s counted up there in the corner, and the farmers have nothing to do, so I send them out in crews. Open Orders, and send one of them wherever you like.",
   whatIfEmpty: "What if the grain runs out?",
   empty:
     "Then somebody goes hungry, and I have to say who it will be. It has happened to me twice, and I can still tell you the names of the villages.",

@@ -628,6 +628,13 @@ async function stepBack() {
   await arrange();
 }
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name] ?? whole);
+// What a foreman said doesn't stay over the scrolls for good.
+let hintTimer = 0;
+function hintSoon() {
+  clearTimeout(hintTimer);
+  const words = $("asay").textContent;
+  hintTimer = setTimeout(() => $("asay").textContent === words && roomIsOpen() && hint(), 9000);
+}
 function hint() {
   if (sealed) {
     say(HINTS.given);
@@ -889,6 +896,7 @@ function tell(crew, job, helpers) {
     ? " " + fill(HINTS.leaderless, { people: helpers.map((one) => `the ${groupName(one)}`).join(" and ") })
     : "";
   say(whatTheySay(crew, job) + lost);
+  hintSoon();
 }
 
 // ---------- somebody from court ----------

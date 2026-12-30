@@ -198,10 +198,12 @@ function resultOf(job) {
   ];
 }
 // What a job eats and brings, the most important first, for the red ink. `more` is a group that isn't there yet.
+const FITS = 44; // letters, on the two lines beside the signs
 export function comesTo(job, more = null) {
   const look = () => [
     COMES_TO.eats + ` ${inHundreds(eats(job, crewsAt(job).length))} ${COIL}`,
     ...resultOf(job)
+      .filter(({ text }, index) => !index || text.length <= FITS)
       .sort((one, other) => RANK[one.kind] - RANK[other.kind])
       .map(({ text }) => text.replace(/^\+(\d)/, "+$1")),
   ];
