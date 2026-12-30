@@ -35,7 +35,6 @@ export const gods = GODS.map((name, index) => ({
   id: "god-" + CITIES[index].id,
   group: "gods",
   name: `${name} of ${CITIES[index].n}`,
-  note: "“Battered” is new. The game still has the older one, which looks darker.",
   forms: [
     ["Whole", ""],
     ["Battered", "battered"],
@@ -50,7 +49,6 @@ const wears = (id, name, modelAt, more = [], camera = {}) => ({
   id: "worn-" + id,
   group: "wear",
   name,
-
   forms: [...WEAR.map((form, stage) => [form, () => modelAt(stage)]), ...more].map(([form, model]) => ({
     name: form,
     model,
@@ -86,7 +84,10 @@ const wear = [
       { el: 0.4 },
     );
   }),
-  ...STATUES.map(([kind, name]) => wears(kind, name, (stage) => landModel(kind + (stage || "")))),
+  ...STATUES.map(([kind, name]) => ({
+    ...wears(kind, name, (stage) => landModel(kind + (stage || ""))),
+    note: "The three worn ones are new, and not in the game yet.",
+  })),
 ];
 
 // ---- Your statue pulled down. Each fall is worked out as it happens, and then kept as one still shape ----
