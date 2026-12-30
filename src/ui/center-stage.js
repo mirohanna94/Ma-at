@@ -5,8 +5,10 @@
 //   const before = rememberEgypt();  ...the pharaoh decides something...  noteChanges(before);  await showChanges();
 //
 // To put another kind of change on the stage, add it to `noteChanges` and give it: `hold` and `release`, which keep the map as it
-// was and let it go on, `view(age)`, `over(age)`, and `words`. With `curtain` time passes before it begins.
+// was and let it go on, `view(age)`, `over(age)`, and `words`. With `curtain`, the seconds that it takes, time passes before it
+// begins, until there is daylight for it.
 import { siteSpot } from "../art/spots.js";
+import { waitForDaylight } from "../art/daylight.js";
 import { channels } from "../art/channels.js";
 import { onTheMove } from "../art/living-land.js";
 import { finishWithin, shownShare } from "../art/site-progress.js";
@@ -92,7 +94,7 @@ const slowly = (spot, d, el, much = 1.35) => {
 // ---- What there is to see ----
 
 const givenGod = (index) => ({
-  curtain: true,
+  curtain: GODS_TAKE,
   words: fill(ON_STAGE.god, { god: godOf(index).g, city: CITIES[index].n }),
   hold: () => expectGod(index),
   release: () => beginGod(index),
@@ -225,6 +227,7 @@ async function play(sight) {
   byId("stagesays").textContent = sight.words;
   if (sight.curtain) {
     await closeCurtain(true);
+    waitForDaylight(sight.curtain);
     Object.assign(viewGoal, sight.view(0));
     Object.assign(view, viewGoal);
     sight.release?.();

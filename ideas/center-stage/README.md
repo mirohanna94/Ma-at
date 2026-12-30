@@ -32,5 +32,6 @@ own entry in `noteChanges`. The scenes themselves are in `src/center-stage/`.
 
 - The golden god takes 32 seconds. The others take 10 to 20.
 - In a big city two gods stand at the gate. The first is up already when the scene begins, and you watch the second.
+- The golden god always comes by daylight. If it is evening or night, the scene begins the next morning.
 - Season changes that nobody decided on, like growing villages, are still only seen on the map.
 - Still without a scene: a city that moves.
