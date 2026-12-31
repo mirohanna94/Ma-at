@@ -155,9 +155,9 @@ function surroundings(width, seed) {
   return mergeGeometries([...court, ...drifts(heaps)].map(plain));
 }
 
-function addPyramid(height, width, x, z, { baseColour, baseRows, lost, seed }) {
+function addPyramid(height, width, x, z, { baseColour, baseRows, seed }) {
   x += GIZA_SHIFT;
-  const shape = smoothPyramid(height, width, baseColour, baseRows, lost, seed);
+  const shape = smoothPyramid(height, width, baseColour, baseRows);
   addMesh(mergeGeometries([shape, surroundings(width, seed)].map(plain)), cutStone, x, 0.05, z, 0.02);
   addMesh(goldTip(height, width), goldLook, x, 0.05, z, 0.02);
 }
@@ -165,20 +165,10 @@ function addPyramid(height, width, x, z, { baseColour, baseRows, lost, seed }) {
 const GRANITE = "#b56a50";
 
 export function buildPyramids() {
-  // They are fifteen hundred years old when the game begins. The casing is whole but for a few blocks.
-  addPyramid(3.5, 5, -12.6, GIZA_Z - 10, { seed: 3, lost: (up) => 0.17 - up * 0.05 });
-  addPyramid(3.3, 4.7, -7, GIZA_Z - 11.2, {
-    baseColour: GRANITE,
-    baseRows: 2,
-    seed: 8,
-    lost: (up) => (up > 0.07 ? 0.15 : 0),
-  });
-  addPyramid(1.75, 2.6, -2.7, GIZA_Z - 11.2, {
-    baseColour: GRANITE,
-    baseRows: 5,
-    seed: 5,
-    lost: (up) => (up > 0.32 ? 0.13 : 0),
-  });
+  // The casing is whole and white. It was only carried off in the Middle Ages, long after this game.
+  addPyramid(3.5, 5, -12.6, GIZA_Z - 10, { seed: 3 });
+  addPyramid(3.3, 4.7, -7, GIZA_Z - 11.2, { baseColour: GRANITE, baseRows: 2, seed: 8 });
+  addPyramid(1.75, 2.6, -2.7, GIZA_Z - 11.2, { baseColour: GRANITE, baseRows: 5, seed: 5 });
   for (let i = 0; i < 3; i++) {
     addMesh(steppedPyramid(0.75, 5), cutStone, -3.7 + GIZA_SHIFT + i * 0.95, 0.05, GIZA_Z - 9.2, 0.02);
   }
