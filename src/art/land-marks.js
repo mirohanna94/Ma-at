@@ -26,12 +26,15 @@ import { DITCH_SPOTS, FARM_SPOTS, houseSpots, unevenness } from "../map/land-spo
 import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { plotOf } from "../map/river-life-spots.js";
 import { dryStretch, farFromStreams, isDry as isLand, toDryLand } from "../map/waters.js";
+import { landingSpot } from "../map/stone-landing.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { march, marching } from "../invasion/enemies.js";
 import { craftSize, craftSizeOf, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { isDry, leftBehind, PLACE_OF, seamOf } from "../mines/mines.js";
 import { signsOnTheMap } from "../mines/shut-mines.js";
+import { isPropped } from "../mines/props.js";
+import { isAtTheBank, waitingAtQuarry } from "../rules/stone-boats.js";
 import { SHAFTS } from "../map/mine-spots.js";
 import { secretWay } from "../map/secret-way.js";
 import { lostStones } from "../rules/lost-temples.js";
@@ -525,6 +528,7 @@ function markQuarry() {
   if (size >= 4) {
     mark("quarryObelisk", "unfinishedObelisk", x + 0.4, z + 2.5, 1, 1.4);
   }
+  markWaitingStone();
   const huts = Math.min(9, size * 2);
   for (let i = 0; i < huts; i++) {
     mark(
@@ -550,17 +554,42 @@ function markQuarry() {
   }
 }
 
+// What no boat has fetched yet stands in stacks beside the rock, or along the bank where the flood will reach it.
+const STONE_IN_STACK = 0.5;
+const MOST_STACKS = 16;
+export const stacksWaiting = () => Math.min(MOST_STACKS, Math.round(waitingAtQuarry() / STONE_IN_STACK));
+function markWaitingStone() {
+  const { x, z } = workSpot("quarry");
+  const stacks = stacksWaiting();
+  const onBank = isAtTheBank();
+  for (let i = 0; i < stacks; i++) {
+    if (onBank) {
+      const spot = landingSpot(i);
+      mark("stoneOnBank" + i, "blockStack", spot.x, spot.z);
+    } else {
+      mark(
+        "stoneWaits" + i,
+        "blockStack",
+        x - 4 - Math.floor(i / 8) * 0.6,
+        z - 1.2 + (i % 8) * 0.55,
+        1,
+        1.57,
+      );
+    }
+  }
+}
+
 const TRACKS_EVERY = 5; // spots of the way
 const DESERTED = 20; // seasons that nobody has been to a mine
 
 function markMine(land, metal) {
   const place = PLACE_OF[metal];
   const idle = isDry(metal) ? DESERTED : land.crafts[place].idle;
-  markCamp(metal, seamOf(metal), craftSize(place), idle);
+  markCamp(metal, seamOf(metal), craftSize(place), idle, isPropped(seamOf(metal).id));
 }
 
 // Where people dig, or used to. The names have the place in them, so that a camp stays what it was when people leave it.
-function markCamp(metal, seam, size, idle) {
+function markCamp(metal, seam, size, idle, propped = false) {
   const name = seam.id === "first" || seam.id === "copper" ? "" : seam.id;
   const place = name + PLACE_OF[metal];
   const { x, z } = seam;
@@ -569,6 +598,10 @@ function markCamp(metal, seam, size, idle) {
   }
   SHAFTS.slice(0, size).forEach(([along, away], i) => {
     mark(place + "shaft" + i, "shaft", x + along, z + away, 0.95 + unevenness(i, 2) * 0.3, 0);
+    if (propped) {
+      mark(place + "props" + i, "mineProps", x + along, z + away, 1, 0);
+      mark(place + "logs" + i, "propLogs", x + along + 0.42, z + away + 0.38, 0.9, unevenness(i, 3) * 0.3);
+    }
     mark(place + "spoil" + i, "spoil", x + along + 0.75, z + away + 0.75, 0.7 + size * 0.09, i);
     if (idle > 5) {
       mark(place + "mineSand" + i, "drift", x + along, z + away + 0.45, 1, i);

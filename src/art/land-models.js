@@ -9,6 +9,7 @@ import { ball, cone, dome, smokePuff } from "./round-shapes.js";
 import { wildShape } from "./wild-models.js";
 import { rock } from "./rock-model.js";
 import { WOOD_LAND } from "./acacia-models.js";
+import { BLOCK_BUILDERS } from "./small-blocks.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
 import { ROAD_FLAT, ROAD_MODELS } from "./road-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
@@ -33,6 +34,7 @@ const DARK_MUD = "#bd8a52";
 const ROOF = "#c79a5f";
 const LIMEWASH = "#f1e6cd";
 const WOOD = "#7a4a26";
+const PROP = "#95683e";
 const DOOR = "#4a2d1a";
 const STRAW = "#dcb95f";
 const EARTH = "#d6ae76";
@@ -238,6 +240,23 @@ const BUILDERS = {
     box(0.07, 0.55, 0.09, WOOD, 0.25, 0, 0.18),
     box(0.62, 0.07, 0.1, WOOD, 0, 0.55, 0.18),
   ],
+  // Two more frames in front of the opening, with a plank roof on them, and the logs that are still to go in.
+  mineProps: () => [
+    ...[0.42, 0.68].flatMap((z) => [
+      box(0.08, 0.5, 0.08, PROP, -0.27, -0.02, z),
+      box(0.08, 0.5, 0.08, PROP, 0.27, -0.02, z),
+      box(0.7, 0.08, 0.1, PROP, 0, 0.48, z),
+    ]),
+    ...[-0.2, 0, 0.2].map((x) => box(0.17, 0.03, 0.62, "#a5764a", x, 0.56, 0.5)),
+  ],
+  propLogs: () =>
+    [
+      [0, 0],
+      [0.13, 0],
+      [0.26, 0],
+      [0.065, 0.1],
+      [0.195, 0.1],
+    ].map(([x, y], i) => box(0.11, 0.1, 0.6 + (i % 2) * 0.07, i % 2 ? PROP : "#a5764a", x, y, 0)),
   stoneHut: () => [
     cylinder(0.24, 0.22, 0.24, "#b08a62", 0, -0.03, 0, 7),
     cylinder(0.27, 0.24, 0.04, "#8a6a45", 0, 0.21, 0, 7),
@@ -403,7 +422,14 @@ function wornStatue(name, stage) {
 }
 
 export function buildLandModels() {
-  const builders = { ...BUILDERS, ...CITY_WORK_BUILDERS, ...TOWN_STATUE_BUILDERS, ...MEMORIAL_BUILDERS };
+  const { blockStack } = BLOCK_BUILDERS;
+  const builders = {
+    blockStack,
+    ...BUILDERS,
+    ...CITY_WORK_BUILDERS,
+    ...TOWN_STATUE_BUILDERS,
+    ...MEMORIAL_BUILDERS,
+  };
   for (const kind in builders) {
     const builder = builders[kind];
     const parts = builder.copy ? null : (builder.parts ?? builder)();

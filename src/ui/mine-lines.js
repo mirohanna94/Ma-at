@@ -2,10 +2,12 @@
 import { byId, make } from "../lib/dom.js";
 import { fill } from "../guilds/scenes.js";
 import { isDry, minesNow, openPlaces, PLACE_OF, richness } from "../mines/mines.js";
-import { goTo, whereToLook } from "../mines/scenes.js";
+import { askForProps, goTo, whereToLook } from "../mines/scenes.js";
 import { MINER_WINDOW } from "../mines/miners-text.js";
 import { lookAtOldMine, peopleGoBack } from "../mines/secret-digging.js";
 import { calledFinished, isShut, mayBeLookedAt } from "../mines/shut-mines.js";
+import { canBePropped } from "../mines/props.js";
+import { PROPS } from "../mines/props-text.js";
 import { WHERE, WINDOW } from "../mines/text.js";
 import { sound } from "../sound/music.js";
 import { showDialog } from "./dialog.js";
@@ -46,6 +48,9 @@ export function mineLines(place) {
       saveGame();
       runQueue();
     });
+  if (canBePropped(metal)) {
+    parts.push(button(PROPS.window, () => talk(askForProps(metal))));
+  }
   if (isShut(metal)) {
     parts.push(
       button(MINER_WINDOW.back, () => {

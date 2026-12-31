@@ -133,6 +133,8 @@ export const WAS_RIGHT = {
   road: "It’s finished, Pharaoh. I won’t say anything about the road. It’s a very good one. I walked home on it, and I didn’t meet anybody.",
   noRoad:
     "It’s finished, Pharaoh, and not far from when I said that it would be. I’ve sent everybody home. If you’d laid that road, the builders would hardly have been back from it by now, and the stone that’s in your yard would be lying in the sand.",
+  props:
+    "It’s finished, Pharaoh. I told you that it would end sooner than this, and it would have. It was the woodcutters’ timber that kept it open. We brought the last of the props out with us, because it’s good wood, and we didn’t like to leave it down there.",
   why: {
     t: "How long have you known?",
     text: "Since that day on the steps, Pharaoh. I hoped that I was wrong, right up to the last basket. I always do.",

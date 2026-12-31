@@ -10,7 +10,7 @@ import { fadeInto } from "./fading.js";
 import { cropSpots, crops } from "./fields.js";
 import { cityCovers, grownCities, showGrowingCities } from "./great-city.js";
 import { groundHeight } from "./ground.js";
-import { isOfRoad, isOfWood, landMarks, roadMarks, woodMarks } from "./land-marks.js";
+import { isOfRoad, isOfWood, landMarks, roadMarks, stacksWaiting, woodMarks } from "./land-marks.js";
 import { buildLandModels, landKinds, watered } from "./land-models.js";
 import { cropsBuiltOver } from "./seasons.js";
 import { roadLooks } from "./road-marks.js";
@@ -36,9 +36,11 @@ import { allRoads } from "../roads/roads.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { isDry, minesNow } from "../mines/mines.js";
+import { isPropped } from "../mines/props.js";
 import { signsOnTheMap } from "../mines/shut-mines.js";
 import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
+import { isAtTheBank } from "../rules/stone-boats.js";
 import { howWorn } from "../rules/upkeep.js";
 import { monthNow } from "../rules/time.js";
 
@@ -258,6 +260,8 @@ export function showLand() {
     state.at.quarry,
     state.built.length,
     Object.values(minesNow().at).join("+") + isDry("gold") + isDry("copper"),
+    isPropped(minesNow().at.gold) + "+" + isPropped(minesNow().at.copper),
+    stacksWaiting() + (isAtTheBank() ? "bank" : ""),
     signsOnTheMap()
       .map(({ id, seasons }) => id + seasons)
       .join(),

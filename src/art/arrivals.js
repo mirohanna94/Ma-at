@@ -2,6 +2,7 @@
 // row, earth is spread patch by patch, tents are pitched, statues are pulled upright, jars are carried in, animals walk there and
 // plants grow. src/art/living-land.js draws the things, and src/movement/arrival-people.js the people who do it.
 import { clamp } from "../lib/maths.js";
+import { SMALL_BLOCK } from "./small-blocks.js";
 
 const WAYS = {
   grows: [
@@ -24,6 +25,7 @@ const WAYS = {
     "wineJar",
     "ore",
     "graniteBlock",
+    "propLogs",
     "waterStore",
     "breadRack",
     "spears",
@@ -88,7 +90,9 @@ export const rowsOf = (kind, high) =>
         oneWay: true,
         joints: false,
       }
-    : { rows: clamp(Math.round(high / ROW), 2, MOST_ROWS), brick: 0.11 };
+    : kind === "blockStack"
+      ? { rows: 3, brick: SMALL_BLOCK[0], colour: "#b5735d", joints: false }
+      : { rows: clamp(Math.round(high / ROW), 2, MOST_ROWS), brick: 0.11 };
 
 const SECONDS = { grows: 4, walks: 6, floats: 7, carried: 7, pitched: 3.5, raised: 7, spread: 7 };
 /** How long it takes to come, in seconds. */

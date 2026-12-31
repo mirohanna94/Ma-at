@@ -30,6 +30,7 @@ test("every page that isn’t one of the scribe’s is open at the start or brou
     "src/rules",
     "src/matters",
     "src/invasion",
+    "src/mines",
     "src/roads",
     "src/canals",
     "src/families",

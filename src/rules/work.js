@@ -290,8 +290,10 @@ export function workResult(place, hands = handsAt(place)) {
       );
 }
 
+const CUT = 4 / 3;
 export function stoneFrom(hands) {
-  return Math.round(hands * (state.season === 0 ? 2 : 1) * workRate("quarry"));
+  // The rock is the same in every season. It's the boats that wait for the water (stone-boats.js).
+  return Math.round(hands * CUT * workRate("quarry") * 10) / 10;
 }
 
 export function wineFrom(hands) {

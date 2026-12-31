@@ -53,6 +53,7 @@ export function settleMines() {
 }
 
 export const seamOf = (metal) => SEAMS[minesNow().at[metal]] ?? SEAMS[metal === "gold" ? "first" : "copper"];
+export const isThin = (seam) => seam.left / seam.was < THIN;
 const digging = (metal) => minesNow().seams[minesNow().at[metal]];
 // Or closed, which is the same to everybody who would dig there (shut-mines.js).
 export const isDry = (metal) => !!(digging(metal)?.dry || digging(metal)?.shut);
@@ -64,7 +65,8 @@ export function richness(metal) {
     return 1;
   }
   const share = seam.left / seam.was;
-  return isDry(metal) ? 0 : share < THINNER ? 0.45 : share < THIN ? 0.75 : 1;
+  // Timber holds the roof up, but it doesn't put any gold back in the rock.
+  return isDry(metal) ? 0 : share < THINNER ? 0.45 : share < THIN || seam.props ? 0.75 : 1;
 }
 
 // Takes what has been dug out of the ground. Returns "thin" or "dry" when it becomes that.
@@ -81,7 +83,7 @@ export function digFrom(metal, amount) {
     seam.dry = state.turn || 1;
     return "dry";
   }
-  return before >= THIN && seam.left / seam.was < THIN ? "thin" : "";
+  return !seam.props && before >= THIN && seam.left / seam.was < THIN ? "thin" : "";
 }
 
 // ---- Looking for another ----

@@ -16,6 +16,7 @@ import { goesOnFrom, roadFor, startsAt, stoneBack, tearUp } from "./mine-roads.j
 import { guildById } from "../guilds/guilds.js";
 import { WAS_RIGHT } from "./miners-text.js";
 import { minersMayWarn } from "./miners-word.js";
+import { aboutProps, propIt, propsAreAskedFor } from "./props-scenes.js";
 import { guessOf, isDry, minesNow, moveMine, openPlaces, sendLookers } from "./mines.js";
 import {
   AFTER_ENEMY,
@@ -102,6 +103,7 @@ const knownPlaces = (who, metal) =>
     }));
 
 // Asked for by the pharaoh, from the map.
+export const askForProps = (metal) => propsAreAskedFor(foreman(metal), metal);
 export function whereToLook(metal) {
   const who = foreman(metal);
   return withQuestions(
@@ -124,16 +126,17 @@ export function seamIsThin(metal) {
       fill(THIN.open, { metal }),
       [
         ...(minesNow().looking || openPlaces(metal).length ? [] : lookFor(who, metal)),
+        ...propIt(who, metal),
         { t: THIN.on, f: () => says(who, "calm", THIN.onAnswer) },
       ],
-      calm([{ t: THIN.long, text: GUESS[guessOf(minesNow().at[metal])] }, THIN.any]),
+      calm([{ t: THIN.long, text: GUESS[guessOf(minesNow().at[metal])] }, THIN.any, ...aboutProps(metal)]),
     ),
   );
 }
 
 // The master of the miners comes himself, if he had said that it would end.
 export function mineIsDry(metal) {
-  const { said } = minesNow().seams[minesNow().at[metal]];
+  const { said, props } = minesNow().seams[minesNow().at[metal]];
   const wasRight = said && !said.lie && guildById(said.guild);
   const who = wasRight ? masterOf(wasRight) : foreman(metal);
   const known = knownPlaces(who, metal);
@@ -141,7 +144,9 @@ export function mineIsDry(metal) {
     says(
       who,
       "hurt",
-      wasRight ? WAS_RIGHT[roadFor(metal).there ? "road" : "noRoad"] : fill(DRY.open, { metal }),
+      wasRight
+        ? WAS_RIGHT[props ? "props" : roadFor(metal).there ? "road" : "noRoad"]
+        : fill(DRY.open, { metal }),
       [
         ...known,
         ...(known.length || minesNow().looking ? [] : lookFor(who, metal)),

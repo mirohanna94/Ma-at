@@ -61,6 +61,12 @@ worth it as the mine is drying up soon". That a greedy leader may lie, so that h
 
 Claude's picks, not ruled on: every number and scene, that he only lies about gold, and that you can share in it.
 
+## Timber from the woodcutters
+
+Built, waiting for a yes. A woodcutters' guild can send props to a mine that is getting thin, and the miners dig out the pillars of
+rock that held the roof up. The rules and the history are in
+[Guilds that work together](../guilds/README.md#guilds-that-work-together).
+
 ## Claude's picks, not ruled on
 
 Every number, place and scene, the foreman who guesses, that only one gold mine is dug at a time, and that soldiers at the wells cost

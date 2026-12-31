@@ -54,8 +54,8 @@ function hisWord(road, guild) {
   const takes = roadTakes(road);
   const read = asHeReadsIt(seam);
   const word = { turn: state.turn, guild: guild.id, years: yearsIn(read), warns: 0, lie: 0 };
-  // Only gold, because nobody builds a house out of copper, and only once in a reign.
-  const canLie = seam.metal === "gold" && state.mines.lied !== state.reign && isAThief(guild);
+  // Only gold, because nobody builds a house out of copper, and only once in a reign. Everybody can see when a mine stands on props.
+  const canLie = seam.metal === "gold" && !seam.props && state.mines.lied !== state.reign && isAThief(guild);
   if (read < takes + WORTH_IT) {
     word.warns = 1;
   } else if (canLie && seasonsLeftIn(seam) > takes + PLENTY && random() < TEMPTED) {
