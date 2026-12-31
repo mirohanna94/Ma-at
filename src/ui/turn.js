@@ -6,6 +6,7 @@ import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
 import { atTheWall } from "../movement/court-flight.js";
 import { storyOnTheRiver } from "../events/from-writings.js";
+import { vizierAsksForSpecialists } from "../rules/asks-for-specialists.js";
 import { crewsAskForMore } from "../rules/hungry-crews.js";
 import { crewsCarryOn } from "../rules/orders.js";
 import { passSeason } from "../rules/season.js";
@@ -169,6 +170,7 @@ export function setUpTurnButtons() {
         state.port = null;
         if (!(state.away && state.away.king)) {
           crewsCarryOn();
+          vizierAsksForSpecialists();
           crewsAskForMore();
           nobodyAskedFor();
           sendToTheLine();

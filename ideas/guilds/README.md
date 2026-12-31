@@ -17,6 +17,24 @@
 - Canal men were a guild once. Builders do their work now, and canal men in a saved game become builders when it's opened.
 - The yearly question about what Memphis's children should learn is gone. A craft that they learned in an older game stays.
 
+## They keep to their own trade
+
+**In the game** (asked for 2026-12-31): guild people "would typically occupy their own tasks", and "you'd have to move them off". If the
+vizier, the general or anybody else wants to move them, "they should have to mention it specifically".
+
+- Without an order, a guild's people go to their own trade (`src/rules/own-trade.js`). Builders take whatever needs them most: a wall or
+  a canal, then the building, the quarry, and the canals. Trades that are done at home stay at home, and so do artisans while
+  there's a temple to paint.
+- An order from the pharaoh holds until the pharaoh changes it. If they're sent home, they rest for a year.
+- The vizier's plan and the advisers only move farmers.
+- When grain runs short the farmers go home first. Then the vizier comes and asks for the specialists by name. They go back once
+  there's enough. If you say no, the vizier waits three seasons before asking again, and people may go hungry.
+- In the scribe's room, the general, the high priest, the trader, the governor and the vizier ask for specialists when no farmer
+  is free. That's a loan for one season. The general also asks for people to walk along the border.
+- The words are in `src/text/asks-for-specialists.js`.
+- Claude's picks: at their own trade they eat half as much from the store, because the guild's yearly grain pays for the rest. A new
+  game begins with 56 grain instead of 52, so that the first morning's plans can all be fed.
+
 ## From ordinary workers to a school to a guild
 
 **In the game.** Asked for (2026-12-30): people who are kept at one kind of work get to a third of what a guild does

@@ -37,6 +37,15 @@ export const AGENDAS = {
       "Nobody in Kush will trouble your children with this many men in the yard, Pharaoh.",
     ],
   },
+  patrol: {
+    stone: "War",
+    places: ["border"],
+    lines: [
+      "Nobody has walked along the border for a while, Pharaoh, and I only know what the traders tell me about the other side of it.",
+      "They’ll see whoever comes, Pharaoh, and they’ll have time to run and tell us.",
+      "A goat couldn’t cross without somebody writing it down, Pharaoh.",
+    ],
+  },
   temple: {
     stone: "Building",
     places: ["site"],

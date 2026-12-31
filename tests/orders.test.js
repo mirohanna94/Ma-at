@@ -18,6 +18,7 @@ const {
   spareGrain,
 } = await import("../src/rules/orders.js");
 const { beginTowns, townLevel, townsPassSeason } = await import("../src/rules/towns.js");
+const { isSpecialist } = await import("../src/rules/own-trade.js");
 const { teachChildren } = await import("../src/rules/teachers.js");
 const { crewBonus, crewComesHome } = await import("../src/rules/crews.js");
 const { landYield } = await import("../src/rules/farmland.js");
@@ -26,7 +27,8 @@ const { stoneComing } = await import("../src/rules/stone-boats.js");
 const { CREW_GRAIN, handsAt, crewCost, forecastHarvest, grainEaten } = await import("../src/rules/work.js");
 const { TOWN_CRAFTS } = await import("../src/text/orders.js");
 const { closeVineyards } = await import("../src/rules/king.js");
-const { cityCrews, crewsAt, crewsOf, hungryCrewAt, MARCHING } = await import("../src/rules/city-crews.js");
+const { cityCrews, crewsAt, crewsOf, crewsWorking, hungryCrewAt, MARCHING } =
+  await import("../src/rules/city-crews.js");
 const { workersAtHome } = await import("../src/rules/work.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -115,11 +117,11 @@ test("a crew that runs out of food can be fed, left hungry or sent home", () => 
     return foremanAsks(crewsOf("quarry")[0]).opts[index].f();
   };
   ask(0);
-  assert.equal(now().grain, 50);
+  assert.equal(now().grain, 54);
   assert.equal(hungryCrewAt("quarry"), false);
 
   ask(1);
-  assert.equal(now().grain, 52);
+  assert.equal(now().grain, 56);
   const hungry = handsAt("quarry");
   now().turn++;
   assert.ok(hungry < handsAt("quarry") - 0.4);
@@ -140,7 +142,8 @@ test("crews go home when there isn't grain for them, and advisers never ask for 
   }
   now().grain = 10;
   crewsCarryOn();
-  assert.equal(crewsHired(), 0);
+  // Only the people of the guilds are still at work, until somebody asks for them.
+  assert.ok(crewsWorking().every(isSpecialist));
 });
 
 test("two crews finish a building sooner than one, and nobody is told a number", () => {
