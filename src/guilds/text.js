@@ -113,7 +113,7 @@ export const GUILDS = {
     n: "Merchants",
     sign: "𓍝",
     gives:
-      "Each year they bring home gold and cedar from Byblos, and more myrrh from the south if you trade with Kush",
+      "They sell abroad whatever your thriving guilds make beyond your share, and pay you tax on it. They get you a better price for what you sell from your stores, and they bring home cedar from Byblos, and myrrh from the south if you trade with Kush",
     master: "Master of the merchants",
     teach:
       "I’ve given each of them an onion, Pharaoh, and told them to come back in the evening with something better. One came back with a goat. Several came back without the onion. There was one who’d sold it, bought it again and sold it to somebody else, and I’m going to have to watch her.",

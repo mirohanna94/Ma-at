@@ -1,7 +1,21 @@
 # Merchants, far voyages and tribute
 
-**Status:** a plan to agree on. Nothing here is built. The merchants' guild that is in the game today (`merchantsComeHome` in
-`src/guilds/year.js`) brings home the same 50 deben of gold and 10 beams of cedar every year, whatever Egypt makes.
+**Status:** the first part is built and isn't live yet: thriving guilds sell their extra, merchants pay tax on it and may hide some
+of it, and copper plates can be sold. The go-ahead for that part came on 2026-12-31. Voyages, luxuries, Punt and demanded tribute are
+still only a plan.
+
+## Built
+
+- Weavers, winemakers, papyrus makers and smiths make extra while they are thriving. Each pays about 15 deben of tax a year through
+  the merchants, and half as much again if its city loves the pharaoh. The fixed yearly gold went from 50 deben to 10. Cedar and myrrh are
+  as before. Rules: `src/guilds/sold-abroad.js`.
+- Linen, papyrus, wine and copper plates from the stores sell for half as much again with merchants. Plates bring 15 deben for each ten
+  bars, and 22 or 23 with merchants.
+- A grasping master hides a third of the tax when there are no good scribes. Scribes find it. Without them, somebody who sold to the
+  merchants may wonder, and the harbour can be counted in secret (`src/guilds/sold-abroad-scenes.js`).
+- On the map the goods of the thriving guilds are carried from a boat to the merchants' yard, bargained for, and loaded again
+  (`src/movement/merchants-trade.js`).
+- All numbers and scenes are Claude's picks, and so is the hiding.
 
 ## Asked for (2026-12-30)
 
@@ -17,12 +31,12 @@
 
 ## Proposed
 
-- **Selling.** Anybody can sell plates, linen, wine and papyrus to a passing ship. Merchants get about half as much again: 45
+- **Selling** (built). Anybody can sell plates, linen, wine and papyrus to a passing ship. Merchants get about half as much again: 45
   deben in place of 30 for the plates from 20 bars of copper.
-- **The extra.** Only a guild with everything it needs makes any. The pharaoh's share comes to the palace as it does now, and
+- **The extra** (built). Only a guild with everything it needs makes any. The pharaoh's share comes to the palace as it does now, and
   the extra never enters the stores. Tax on it is about 15 deben a year for each thriving guild, in place of most of the
   fixed yearly gold, and a city that loves the pharaoh sends tribute on top. Without merchants the extra stays in its town.
-- **Hidden sales.** Without scribes, merchants can sell more than they admit to. Good scribes notice, and somebody says so.
+- **Hidden sales** (built). Without scribes, merchants can sell more than they admit to. Good scribes notice, and somebody says so.
 - **A voyage** is two choices: whether to give them the boat (20 beams of cedar, 20 bolts of linen), and what you'd like brought
   home. It takes about a year. They come home, come late, or are lost.
 - **Luxuries** have one use each: incense for the gods and priests, spice for the family and feasts, ebony and ivory for artisans.
