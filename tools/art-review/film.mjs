@@ -3,6 +3,7 @@
 //   node tools/art-review/film.mjs <folder> <id> ...   only these
 //   node tools/art-review/film.mjs --stills <folder>   one small picture of each form, to check the camera first
 // Each form becomes <folder>/<id>-<number>.mp4 with a picture, <id>-<number>.jpg, for before it plays.
+// FORM=2 films only the second form, and SIZE=1280x720 a larger picture (both are read from the environment).
 // Needs ffmpeg and Playwright's Chromium. No graphics card is needed, but it's slow without one.
 import { execSync, spawn } from "node:child_process";
 import { once } from "node:events";
@@ -15,6 +16,8 @@ import * as esbuild from "esbuild";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const { chromium } = createRequire(execSync("npm root -g").toString().trim() + "/")("playwright");
+const pick = process.env.FORM;
+const [width, height] = (process.env.SIZE ?? "640x480").split("x").map(Number);
 const stills = process.argv.includes("--stills");
 const [folder, ...only] = process.argv.slice(2).filter((word) => word !== "--stills");
 if (!folder) {
@@ -83,7 +86,7 @@ const browser = await chromium.launch({
     "--ignore-gpu-blocklist",
   ],
 });
-const tab = await browser.newPage({ viewport: { width: 640, height: 480 } });
+const tab = await browser.newPage({ viewport: { width, height } });
 tab.on("pageerror", (error) => console.log("  page error:", error.message.slice(0, 300)));
 await tab.goto("file://" + set, { timeout: 120000 });
 await tab.waitForFunction(() => globalThis.film, null, { timeout: 120000 });
@@ -127,7 +130,7 @@ for (const thing of things) {
   const { id, forms } = thing;
   const began = Date.now();
   const failedBefore = failures;
-  for (const index of forms.keys()) {
+  for (const index of pick ? [pick - 1] : forms.keys()) {
     const name = join(folder, `${id}-${index + 1}`);
     try {
       const { kind, seconds, rate } = await tab.evaluate(

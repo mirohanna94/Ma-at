@@ -1,0 +1,54 @@
+// The canal behind Edfu with its side ditches, for the review page. See things.js.
+import { cutTheWay } from "../../src/canals/woods-in-the-way.js";
+import { nearDitch } from "../../src/map/ditch-lines.js";
+import { WOODS } from "../../src/map/wood-spots.js";
+import { roadOf, roadStore } from "../../src/roads/roads.js";
+import { treesAt, woods } from "../../src/rules/acacia.js";
+
+const EDFU = 7;
+const dug =
+  (...ditches) =>
+  () => {
+    roadStore().list.push({ id: "edfu", done: 1, sand: 0, begun: 1, reign: 1, king: "Pinedjem", ditches });
+    cutTheWay("edfu");
+    // The builders cut whatever stands where a ditch will run.
+    treesAt(EDFU);
+    WOODS[EDFU].forEach(({ x, z }, place) => {
+      if ([0, 1, 2].some((index) => nearDitch(index, x, z).far < 0.7)) {
+        woods().trees[EDFU][place] = -1;
+      }
+    });
+  };
+const full = { done: 1, green: 1 };
+export const DITCH_THINGS = [
+  {
+    id: "side-ditches",
+    group: "land",
+    name: "The canal behind Edfu",
+    forms: [
+      {
+        name: "A ditch is finished and the water comes",
+        set: dug(full, { done: 0.8 }, { done: 1, green: 0.45 }),
+        // The digging goes on when the film begins, and after that the green.
+        last: () => Object.assign(roadOf("edfu").ditches[1], full),
+        ...{
+          at: [74.1, -13.8],
+          d: 8.6,
+          el: 0.66,
+          az: 2.75,
+          seconds: 36,
+          wait: 30, // the gust that lifts the sand has passed by then
+          rate: 12,
+        },
+      },
+      {
+        name: "Nobody clears the mud",
+        set: dug(full, full, full),
+        last: () => roadOf("edfu").ditches.forEach((ditch) => (ditch.green = 0.12)),
+        ...{ at: [73, -12.5], d: 15, el: 0.75, az: 3, seconds: 12, rate: 12 },
+      },
+      { name: "All green", set: dug(full, full, full), at: [73, -12], d: 19, el: 0.8, az: 3.14 },
+      { name: "Close", set: dug(full, { done: 0.6 }, full), at: [73.9, -13.2], d: 8, el: 0.55, az: 2.8 },
+    ],
+  },
+];

@@ -1,6 +1,24 @@
 # Farmland along the canals, and towns that are proud of farming
 
-**Asked for on 31 December 2026. A plan. Nothing is built.**
+**Asked for on 31 December 2026. How it looks behind Edfu is built on a branch, to be judged. Nothing else is, and nothing is in
+the game.**
+
+## Built to look at: the canal behind Edfu
+
+Yousef approved this piece on 31 December 2026, and then said how: "Don't ape their style completely / Just up our fidelity".
+It's made for a laptop screen first. A lighter version for phones comes later.
+
+- `src/map/ditch-lines.js`: where the three ditches run, and the level ground beside them.
+- `src/canals/side-ditches.js`: a season of digging, spreading and drying. **Nothing calls it yet**, and nobody can order a ditch.
+  A canal has ditches only if it is given `ditches: [{ done, green }]`, as the film does (`tools/art-review/ditches.js`).
+- `src/art/side-ditches.js`: the trench, its banks, the last earth at the mouth, and the water.
+- `src/art/green-land.js`: the living land. Every small piece has its own growth, which only changes slowly. It also replaces the
+  flat green that Edfu's canal had, with or without ditches.
+- `src/movement/ditch-crew.js`: the same people dig, open the mouth, watch the water come and then farm. Two children race
+  the water, and ibises fly over to the new mud.
+
+Left if it's liked: ordering a ditch, the season's step, trees in the way, how a shaduf is put up, houses built as the green
+grows, and what it brings in grain. Film: `node tools/art-review/film.mjs <folder> side-ditches`.
 
 The wish: as the population grows you need more land to farm, so you dig canals, and fields grow in patches along them. The whole
 area around a canal should turn green, not only the town at its end. And some towns should be proud of their farming, without

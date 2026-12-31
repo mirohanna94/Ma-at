@@ -3,7 +3,9 @@
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh } from "three";
 import { withMouth } from "./river-mouths.js";
 import { grassLooks } from "./fields.js";
+import { makeGreenLand } from "./green-land.js";
 import { groundHeight } from "./ground.js";
+import { animateSideDitches, ditchHouses, ditchRuns, shownDitches } from "./side-ditches.js";
 import { material } from "./shapes.js";
 import { world } from "./stage.js";
 import { waterMaterial } from "./water.js";
@@ -11,6 +13,7 @@ import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CANAL_HALF, CANAL_LINES, insideCanal } from "../map/canal-lines.js";
 import { freeLand, unevenness } from "../map/land-spots.js";
+import { DITCH_CANAL, DITCH_LINES, nearDitch } from "../map/ditch-lines.js";
 import { alongTrack } from "../map/desert-spots.js";
 import { riverZ } from "../map/geography.js";
 import { roadPieces } from "../map/road-lines.js";
@@ -229,7 +232,42 @@ export function animateCanals(seconds) {
     land.visible = there >= 0 && canal.wet > 0.02;
     water.material.opacity = clamp(canal.wet * 1.6, 0, 1);
     water.visible &&= canal.wet > 0.02;
+    if (id === DITCH_CANAL && (canal.richer || dug > 0)) {
+      green.visible = land.visible = false;
+      animateSideDitches(road, seconds, { over });
+      canal.richer ??= makeGreenLand(pieces, over, somethingStands(id));
+      const shown = { canal: dug, wet: canal.wet, ditches: shownDitches(), season: state.season };
+      canal.richer.animate(seconds, shown);
+    }
   }
+}
+
+// The houses along a canal, so that no crop grows through a floor.
+const hasHouse = (i, way) => i >= 5 && i % 9 === (way > 0 ? 2 : 6);
+const besidePiece = ({ x, z, side }, i, way) => {
+  const out = way * (0.75 + unevenness(i * 1.7, way + 4) * 0.95);
+  return [x + side[0] * out, z + side[1] * out];
+};
+const isByDitch = (id, x, z) =>
+  id === DITCH_CANAL && DITCH_LINES.some((_, at) => nearDitch(at, x, z).far < 0.9);
+/** Where a house stands along a canal or a ditch of it, or could stand one day. */
+export const housesAlong = (id) => [
+  ...canals[id].pieces.flatMap((piece, i) =>
+    [-1, 1]
+      .filter((way) => hasHouse(i, way))
+      .map((way) => besidePiece(piece, i, way))
+      .filter(([x, z]) => !isByDitch(id, x, z)),
+  ),
+  ...(id === DITCH_CANAL ? ditchHouses().map(({ x, z }) => [x, z]) : []),
+];
+function somethingStands(id) {
+  const { pieces } = canals[id];
+  const last = pieces.length - 1;
+  const houses = housesAlong(id);
+  const wide = pieces.map((_, i) => CANAL_HALF + pondAt(id, i, last));
+  return (x, z, margin) =>
+    houses.some(([atX, atZ]) => Math.abs(atX - x) < 0.36 + margin && Math.abs(atZ - z) < 0.36 + margin) ||
+    pieces.some((piece, i) => Math.hypot(piece.x - x, piece.z - z) < wide[i]);
 }
 
 // Whether a canal has been dug here, so that nothing stands in the water.
@@ -240,6 +278,9 @@ export const canalIsDug = (x, z, margin) => reaches(x, z, margin, shownOf);
 function reaches(x, z, margin, howFar) {
   if (!state?.roads) {
     return false;
+  }
+  if (roadOf(DITCH_CANAL) && ditchRuns(x, z, margin)) {
+    return true;
   }
   return IDS.some((id) => {
     const road = roadOf(id);
@@ -285,14 +326,13 @@ export function markCanals(mark) {
       }
       for (const way of [-1, 1]) {
         const chance = unevenness(i * 1.7, way + 4);
-        const out = way * (0.75 + chance * 0.95);
-        const [atX, atZ] = [x + side[0] * out, z + side[1] * out];
-        if (!freeLand(atX, atZ, 0.3)) {
+        const [atX, atZ] = besidePiece(pieces[i], i, way);
+        if (isByDitch(id, atX, atZ) || !freeLand(atX, atZ, 0.3)) {
           continue;
         }
         const name = `canal${id}.${i}.${way}`;
         const dry = chance < road.sand;
-        if (i % 9 === (way > 0 ? 2 : 6)) {
+        if (hasHouse(i, way)) {
           mark(
             name,
             dry ? "ruin" : chance > 0.5 ? "houseLow" : "houseAwning",
@@ -301,6 +341,8 @@ export function markCanals(mark) {
             0.62,
             (chance - 0.5) * 0.4,
           );
+        } else if (id === DITCH_CANAL) {
+          continue; // green-land.js grows everything there
         } else if (chance > 0.74 && !dry) {
           mark(
             name,
@@ -317,5 +359,12 @@ export function markCanals(mark) {
         }
       }
     });
+  }
+  if (roadOf(DITCH_CANAL)) {
+    for (const { x, z, kind, turn, index, needs } of ditchHouses()) {
+      if ((roadOf(DITCH_CANAL).ditches?.[index]?.green ?? 0) >= needs) {
+        mark(`canalDitch${index}.${kind}`, kind, x, z, 0.74, turn);
+      }
+    }
   }
 }
