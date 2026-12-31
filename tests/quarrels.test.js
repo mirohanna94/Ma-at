@@ -1,0 +1,143 @@
+// The scenes that two gods' followers make in the street are placed by hand, so what has to meet is measured here, and so is
+// what must never happen: nobody walks through anybody, and the fight stops.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
+
+const { bodies } = await import("../src/art/people-bodies.js");
+const { loadRecordings } = await import("../src/movement/recordings.js");
+const { marketPush } = await import("../src/quarrels/market-push.js");
+const { streetFight } = await import("../src/quarrels/street-fight.js");
+const { stageAt } = await import("../src/quarrels/acting.js");
+
+const file = (name) => readFileSync(new URL(`../src/assets/people/${name}`, import.meta.url));
+Object.assign(bodies, JSON.parse(file("shapes.json")).bodies);
+loadRecordings({ moves: new Uint8Array(file("moves.bin")), movesList: JSON.parse(file("moves.json")) });
+
+const looks = new Proxy({}, { get: (_, name) => ({ body: /seller|mother/.test(name) ? "woman" : "man" }) });
+const ways = {
+  left: [
+    [-3, -1.1],
+    [-1.05, 0.12],
+  ],
+  right: [
+    [3, -1.1],
+    [1.05, 0.12],
+  ],
+};
+const push = marketPush({ looks, ways });
+const fight = streetFight({ looks, ways });
+
+const at = (stage, second) => {
+  stage.now.second = second;
+  return stageAt(stage, second);
+};
+const person = (stage, name) => stage.actors[name].person;
+const throughTheScene = (stage, look, step = 0.05) => {
+  for (let second = 0; second < stage.lasts; second += step) {
+    at(stage, second);
+    look(second);
+  }
+};
+const here = (actor, second) => second > actor.seen[0] + 0.6 && second < actor.seen[1] - 0.6;
+const stages = { push, fight };
+
+for (const [name, stage] of Object.entries(stages)) {
+  test(`${name}: nobody jumps from one place to another`, () => {
+    const before = {};
+    throughTheScene(
+      stage,
+      (second) => {
+        for (const [who, { person: one }] of Object.entries(stage.actors)) {
+          const now = [one.head, ...one.feet].map((part) => part.clone());
+          before[who]?.forEach((part, i) => {
+            const far = part.distanceTo(now[i]);
+            assert.ok(far < 0.14, `${who} moves ${far.toFixed(2)} at ${second.toFixed(2)}`);
+          });
+          before[who] = now;
+        }
+      },
+      0.02,
+    );
+  });
+
+  test(`${name}: nobody stands inside anybody else`, () => {
+    let worst = { far: 9 };
+    throughTheScene(stage, (second) => {
+      const all = Object.values(stage.actors).filter((actor) => here(actor, second));
+      all.forEach((one, i) => {
+        for (const other of all.slice(0, i)) {
+          const far = one.person.belly.distanceTo(other.person.belly);
+          if (far < worst.far) {
+            worst = { far, who: one.name + " and " + other.name, second };
+          }
+        }
+      });
+    });
+    assert.ok(worst.far > 0.07, JSON.stringify(worst));
+  });
+}
+
+test("the shove lands on his chest, and he ends up sitting in the dust", () => {
+  const { shove, sits } = push.beats;
+  at(push, shove);
+  for (const hand of push.actors.buyer.hands) {
+    assert.ok(hand.distanceTo(person(push, "baker").chest) < 0.13);
+  }
+  at(push, sits + 0.5);
+  assert.ok(person(push, "baker").belly.y < 0.2);
+});
+
+test("all the bread goes home in the basket", () => {
+  const second = push.beats.leaves + 2.5;
+  at(push, second);
+  const [basket, ...loaves] = push.props.map(({ prop }) => prop.where(second));
+  for (const loaf of loaves) {
+    assert.ok(Math.hypot(loaf.x - basket.x, loaf.z - basket.z) < 0.05 && loaf.y > basket.y);
+  }
+});
+
+test("the first stone goes over the head of the one who ducks", () => {
+  const [stone] = fight.props;
+  let least = 9;
+  for (let second = fight.beats.first; second < fight.beats.first + 0.6; second += 0.01) {
+    at(fight, second);
+    const { x, y, z } = stone.prop.where(second);
+    const { head } = person(fight, "hothead");
+    if (Math.hypot(x - head.x, z - head.z) < 0.09) {
+      least = Math.min(least, y - head.y);
+    }
+  }
+  assert.ok(least > 0.09 && least < 0.6, `${least} above him`);
+});
+
+test("their sticks meet, and the wide swing goes over his head", () => {
+  const { big, slim } = fight.actors;
+  for (const clash of fight.CLASH) {
+    at(fight, clash);
+    const middle = big.stick.from.clone().add(slim.stick.from).multiplyScalar(0.5);
+    assert.ok(middle.distanceTo(big.stick.from) < 0.36, "within reach of both sticks");
+  }
+  at(fight, fight.beats.swing);
+  assert.ok(big.stick.tip.y > slim.person.head.y + 0.06);
+});
+
+test("the last blow never comes: his mother stands between them", () => {
+  const { now, letsGo } = fight.beats;
+  for (let second = now; second < letsGo; second += 0.1) {
+    at(fight, second);
+    const [big, mother, slim] = ["big", "mother", "slim"].map((name) => person(fight, name).belly.x);
+    assert.ok(big < mother && mother < slim, `at ${second}`);
+  }
+  assert.equal(fight.holds.big(letsGo + 0.1), null, "he lets go of his stick");
+});
+
+test("everybody walks home, and nobody is left lying there", () => {
+  for (const { name, seen } of Object.values(fight.actors)) {
+    assert.ok(seen[1] <= fight.lasts, name);
+    at(fight, seen[1] - 0.2);
+    assert.ok(person(fight, name).head.y > 0.5, `${name} is on their feet`);
+  }
+});

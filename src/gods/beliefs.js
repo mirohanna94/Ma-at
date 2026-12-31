@@ -72,7 +72,7 @@ export function shiftFor(key, change) {
 }
 const factionOf = (key) => state.fac[FACTION_OF[key]];
 
-// "As Amun endures" is how people really swore. When they're frightened, they swear by their own.
+// "As Amun endures" is what people say every day. When they're frightened, they swear by their own.
 export const oathOf = (god) => "As " + godName(god) + " endures, I’m telling you the truth.";
 export function swears(key) {
   if (!AT_COURT.includes(key) && !isNoble(key)) {

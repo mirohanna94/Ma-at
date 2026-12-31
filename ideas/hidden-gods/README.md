@@ -1,7 +1,7 @@
 # Hidden gods
 
-**Status:** asked for by Yousef, 2026-12-30. The rules and the words are built on a branch and wait for a verdict. The
-pictures of a quarrel, and temples that are rebuilt for a new god, aren't made yet.
+**Status:** asked for by Yousef, 2026-12-30. The rules and the words are built on a branch, and so are the scenes
+of a quarrel on the map. All of it waits for a verdict. Temples that are rebuilt for a new god aren't made yet.
 
 Each city has its own god, but people lean their own way, and some of them hide it. You find out by talking to them.
 
@@ -37,10 +37,28 @@ Each city has its own god, but people lean their own way, and some of them hide 
   other is a god of the dead. The city's leader comes to the door about it. It only gets as far as a fight in the street if
   you were asked and did nothing.
 
+## The quarrel on the map
+
+`quarrelStep(city)` in `src/gods/followings.js` says how far it has gone, from 0 to 3. Nobody tells the player about either
+scene. They wait until somebody looks at that city from nearby.
+
+- **Pushing in the market** (steps 1 and 2, about 47 seconds). A man on his way to the temple with bread is bumped into by a
+  buyer. Two loaves fall. There are words, a finger on a chest, a slap and a shove, and he sits down in the dust on his own
+  basket. The buyer's brother laughs. His friend holds him back. Then the woman whose onions they're trampling on hits both
+  of them with a bunch, and sends them home. They pick up every loaf first. At most twice a season.
+- **The fight in the street** (step 3, about 45 seconds, once a season). Four against four, each side with sashes of one
+  colour. A stone goes over somebody's head, and another hits a shoulder. Two fight with sticks, two wrestle, and a torch
+  that was meant for a person lands on a market stall. The smaller of the two with sticks goes down, and the last blow is
+  already in the air when his mother stands in front of him. The big one lets go of his stick. Then both sides throw sand on
+  the fire together, and go home. What burned stands there for the rest of the season. Nobody dies.
+
+It is all invented. The scenes are placed by hand in `src/quarrels/`: `acting.js` is the stage, where feet step by themselves
+and a shove goes through a back, `market-push.js` and `street-fight.js` are the stories, `city-quarrels.js` says where and
+when. `tests/quarrels.test.js` measures that hands and sticks meet and that nobody walks through anybody.
+
 ## Not built yet
 
-- Step one, pushing in the market and a stone thrown at a procession, and step three, the fight in the street, on the map.
-  `quarrelStep(city)` in `src/gods/followings.js` says which it is, from 0 to 3.
+- A second scene for the market, so that it isn't always the same: a stone thrown at a small procession.
 - A temple rebuilt in the image of a new god, and a city that looks different for its god and side. `sideOfCity(city)` gives
   the side.
 - How each god's people take the wine festival, which is being built separately.

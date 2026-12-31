@@ -172,6 +172,7 @@ export const toolShapes = {
   ]),
   plank: box(0.055, 0.022, 0.72, "#b98a55", 0, 0, 0),
   stick: cylinder(0.007, 0.008, 0.66, WOOD, 0, -0.38, 0, 5),
+  cudgel: cylinder(0.009, 0.013, 0.43, WOOD, 0, -0.07, 0, 7), // for a fight in the street
   winnowFan: box(0.07, 0.17, 0.02, "#8d6236", 0, 0.02, 0),
   // What people eat, drink and play with (src/daily-life/).
   loaf: ball(0.034, 0.026, 0.026, "#c98d4a", 0, 0.004, 0, 8, 6),

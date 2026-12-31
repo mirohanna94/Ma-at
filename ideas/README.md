@@ -61,7 +61,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Better cities](better-cities/) | All nine cities rebuilt, by wealth and by trade. They build and grow by themselves | In the game: `src/art/city-buildings.js`, `src/rules/city-growth.js`, `src/movement/angry-city.js` |
 | [Watching the barge](watching-the-barge/) | People come to the docks to see the barge, and the season changes slowly | In the game: `src/movement/barge-watchers.js`, `src/text/on-the-water.js` |
 | [The Sebayt](sebayt/) | A book in the game that says what is real, what is a guess, and what we made up | Approved and in the game, in its plain look |
-| [Hidden gods](hidden-gods/) | People at court pray to a god of their own and may hide it, every god has three sides, two gods can quarrel in one city, and you can ban one | Asked for (2026-12-30). Rules and words built on a branch, pictures not yet: `src/gods/beliefs.js` |
+| [Hidden gods](hidden-gods/) | People at court pray to a god of their own and may hide it, every god has three sides, two gods can quarrel in one city, and you can ban one | Asked for (2026-12-30). Rules, words and the quarrels on the map built on a branch: `src/gods/beliefs.js`, `src/quarrels/` |
 | [City gods](city-gods/) | Cities can be won over by another god, and priests can lose them | In the game: `src/gods/` |
 | [Mehen](mehen/) | The snake game, playable | Set aside |
 | [Background music](music/) | Six more Coptic hymns that blend into each other in a shuffle | In the game: `src/sound/cairo-hymns.js`, `src/sound/playlist.js` |

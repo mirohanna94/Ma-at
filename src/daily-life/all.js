@@ -18,6 +18,7 @@ import { drawPorters, movePorters, portersAt } from "./porters.js";
 import { animateSeason } from "./seasons.js";
 import { wallsAre } from "../movement/step-aside.js";
 import { blockedAround } from "../movement/town-ways.js";
+import { animateQuarrels } from "../quarrels/city-quarrels.js";
 
 const NUMBERS = 12000; // tells these people apart from everybody else
 const CONTENT = 55;
@@ -49,6 +50,9 @@ export function animateDailyLife(time, keptClear) {
   clearOldPlaces();
   state.cities.forEach((city, index) => {
     const { x } = cityModels[index];
+    if (x !== undefined) {
+      animateQuarrels(index, time, keptClear);
+    }
     if (x === undefined || !landShows(x) || !isCalm(city)) {
       return;
     }
