@@ -39,9 +39,19 @@ export function savedFromTheRiver(thing) {
   );
   return (CAN_CARRY[thing] || 0) * Math.min(SAVES.most, SAVES.first + SAVES.eachYear * oldest);
 }
-// They know the people at Byblos too, and get more cedar for the same price.
-// Acacia trees are short and crooked. Only woodcutters know how to get timbers for a big boat out of them.
+// Acacia trees are short and crooked. Only woodcutters can cut them into pieces that fit a big boat, whether she's a new one or
+// has to be mended.
 export const acaciaCanBeBoats = () => guildsOf("woodcutters").some(isWholeGuild);
+// Only what the guild makes is fine enough for anybody abroad to want it.
+export const papyrusIsFine = () =>
+  guildsOf("papyrusmakers").some((guild) => isWholeGuild(guild) && strengthOf(guild) > 0);
+// Weavers cut a sail so that nothing is wasted.
+const LESS_CLOTH = 0.5;
+export const linenForSail = (usual) =>
+  guildsOf("weavers").some((guild) => isWholeGuild(guild) && strengthOf(guild) > 0)
+    ? usual * LESS_CLOTH
+    : usual;
+// They know the people at Byblos too, and get more cedar for the same price.
 const MORE_CEDAR = 0.5;
 export const cedarFor = (usual) => Math.round(usual * (1 + MORE_CEDAR * Math.min(1, guildPower("boatmen"))));
 export const boatsAreFaster = () => guildPower("boatmen") >= 0.5;

@@ -9,7 +9,7 @@ import { showMines } from "../art/workplaces.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ, workSpot } from "../map/geography.js";
 import { crewsInShops } from "../rules/city-crews.js";
-import { boatOf, sankWith } from "../rules/boats.js";
+import { boatOf, sailIsTorn, sankWith } from "../rules/boats.js";
 import { feluccasKnown, needed, needMending } from "../rules/feluccas.js";
 import { copperFound, goalOf, loadsOnTheRiver, metalIn } from "../rules/metals.js";
 import { state } from "../rules/state.js";
@@ -155,7 +155,8 @@ function drawBoat(boat, ship, way, time) {
   const { size, deck, hold } = boat.by === "felucca" ? FELUCCA : CEDAR;
   const rowing = boat.by !== "felucca" && way < 0; // the wind comes from the north
   const hull = (hulls[number] ??= addMesh(models.felucca, paintedMaterial));
-  hull.geometry = boat.by === "felucca" ? models.felucca : rowing ? models.cedarBoatRowing : models.cedarBoat;
+  const underSail = boat.fleetBoat && sailIsTorn(boat.fleetBoat) ? models.cedarBoatTorn : models.cedarBoat;
+  hull.geometry = boat.by === "felucca" ? models.felucca : rowing ? models.cedarBoatRowing : underSail;
   hull.scale.setScalar(size);
   hull.visible = true;
   hull.position.set(x, y, z);
