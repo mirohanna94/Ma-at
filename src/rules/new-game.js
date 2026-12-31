@@ -4,7 +4,6 @@ import { citiesRemember } from "../events/city-stay.js";
 import { beginMines, settleMines } from "../mines/mines.js";
 import { SITE_BY_ID, SITES } from "../map/sites.js";
 import { layOutPalace } from "../palace/store.js";
-import { askWhatToBuild } from "./building.js";
 import { addWeapons } from "./metals.js";
 import { rollLand } from "./city-land.js";
 import { rollNature } from "./sliders.js";
@@ -12,7 +11,7 @@ import { newDoctor } from "./doctor.js";
 import { resetFactions } from "./factions.js";
 import { newRoyalChild } from "./family.js";
 import { addCousins } from "./kin.js";
-import { askForOath, makeKing } from "./king.js";
+import { makeKing } from "./king.js";
 import { pickName } from "./people-names.js";
 import { randInt, random, rollTraits } from "./random.js";
 import { freeSites, sitesTaken } from "./river.js";
@@ -89,8 +88,6 @@ function setUpReign(saved, childhood) {
     state.flood = "fair";
     beginMines();
     citiesRemember(state.king);
-    askForOath();
-    askWhatToBuild();
     const jobs = {
       delta: 0,
       middle: 0,

@@ -84,6 +84,10 @@ export function personFor(who) {
       },
     };
   }
+  // The pharaoh, on the day when he swears his oath.
+  if (who === "king") {
+    return { n: state.king.n, r: "You, in front of everybody", look: kingLook() };
+  }
   const official = state.court[who];
   return official
     ? {
