@@ -219,6 +219,9 @@ export function work(place, along, away, [lookAlong, lookAway], job, number, bea
 
 // The water's edge in front of them.
 export const bankOf = (place, along) => {
+  if (place.gate) {
+    return at(place, along * 0.5, place.gate); // in a yard inside a city they come from its gate
+  }
   const x = place.x + along;
   return [x, riverZ(x) + place.side * (riverHalfWidth(x) + 0.42)];
 };

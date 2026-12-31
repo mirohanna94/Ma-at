@@ -4,6 +4,7 @@
 //
 // A guild's people are a crew (src/rules/city-crews.js) with the guild's number on it, so how many are left is `crew.men`.
 import { TRADE_IDS, TRADES, FIRST_GUILDS } from "./trades.js";
+import { townHelps } from "../growing-towns/store.js";
 import { state } from "../rules/state.js";
 import { CITIES } from "../text/cities.js";
 
@@ -82,7 +83,13 @@ export function strengthOf(guild, also) {
     return 0;
   }
   const soft = guild.soft === undefined ? 1 : 0.6 + 0.4 * guild.soft;
-  return (guild.school ? SCHOOLS_WORK : 1) * WORKS[guild.how] * (crew.men / FULL_GUILD) * soft;
+  return (
+    (guild.school ? SCHOOLS_WORK : 1) *
+    WORKS[guild.how] *
+    (crew.men / FULL_GUILD) *
+    soft *
+    townHelps(guild.city, guild.trade)
+  );
 }
 
 // All of Egypt's guilds of one trade together, where 1 is one full guild that wants for nothing.

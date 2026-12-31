@@ -146,7 +146,7 @@ function pullFlax(place, number, time, seconds) {
 }
 
 // Soaked, peeled into strips, and joined and twisted into thread.
-function soakAndSpin(place, number, time, seconds) {
+export function soakAndSpin(place, number, time, seconds) {
   put("flaxPool", place, -0.7, -0.4);
   const beat = time * 3 + number;
   work(place, -1.4, -0.4, [1, 0], "wash", number, beat);
@@ -200,7 +200,7 @@ function wovenOn(loom, seconds, { rounds }) {
   return clamp((seconds - from) / (until - from), 0.04, 1);
 }
 
-function weave(place, number, time, seconds, { step }) {
+export function weave(place, number, time, seconds, { step }) {
   const beat = time * 3 + number;
   for (let i = 0; i < 2; i++) {
     const [along, away] = loomAt(i);

@@ -22,6 +22,7 @@ import { fitWorkers } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { BEGINS_AT, PAINTED_ROOMS, ROOM_WALLS } from "../text/rooms.js";
 import { turnAway } from "./court-visit.js";
+import { visitCrowns } from "./crown-room.js";
 import { showDialog } from "./dialog.js";
 import { setUpHomeName, showHomeName } from "./home-name.js";
 import { refreshHud } from "./hud.js";
@@ -187,6 +188,10 @@ async function enter(place) {
     await goInside(place, paintingIn(place), BEGINS_AT[painted], atTheDoor);
   }
   await showDialog(scene);
+  if (next === "crowns") {
+    await visitCrowns();
+    next = undefined;
+  }
   const happened = state.q.length || state.aud !== months; // a month has gone by, and it has brought things with it
   if (walking && (next || happened)) {
     await leavePalace();

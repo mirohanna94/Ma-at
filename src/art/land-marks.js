@@ -14,6 +14,8 @@ import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
 import { markMedjay } from "./medjay-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
+import { markGrowingTowns } from "./growing-town-marks.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
 import { smallMark } from "./small-scenes.js";
 import { markRoads } from "./road-marks.js";
 import { lossStoneSpot, siteSpot } from "./spots.js";
@@ -946,6 +948,7 @@ export function landMarks() {
   markLossStones();
   markMemphisYard();
   markSettlements(mark);
+  markGrowingTowns(mark);
   markQuarry();
   markMine(land, "gold");
   markMine(land, "copper");
@@ -1007,6 +1010,9 @@ export function newsSpot([type, id, index]) {
   }
   if (type === "desert") {
     return { x: DESERT_PLACES[id].x, z: DESERT_PLACES[id].z };
+  }
+  if (type === "growing") {
+    return { x: GROWING_SPOTS[id].x, z: GROWING_SPOTS[id].z };
   }
   if (type === "settlement") {
     return { x: SETTLEMENT_SPOTS[id].x, z: SETTLEMENT_SPOTS[id].z };

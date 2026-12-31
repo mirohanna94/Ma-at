@@ -3,6 +3,7 @@
 // and squares. Only places and numbers: src/rules/placed-statues.js decides what people think of it.
 import { cityMiddle } from "./city-lots.js";
 import { HOUSE_SIZE, LARGEST } from "./city-plan.js";
+import { inAYard, atAShrine } from "./district-ground.js";
 import { riverZ } from "./geography.js";
 import { cityPlans, lotsOf } from "./growing-cities.js";
 import { isDry } from "./waters.js";
@@ -94,6 +95,10 @@ function inAGrownCity({ index, size }, x, z, room, much) {
       return "wall";
     }
   }
+  // The yards of the guilds, and the corner for the god, keep their room before they are built too.
+  if (inAYard(plan, u, v, half) || atAShrine(plan, u, v, half)) {
+    return "house";
+  }
   for (const plot of plan.plots) {
     if (plot.from < size && plot.until > size && covers(plot, x, z, room + PASSES)) {
       return "house";
@@ -158,17 +163,17 @@ function covers(plot, x, z, room) {
 const LEAVES = 0.17; // how far those of a palm hang over
 const madeWay = new Map(); // what makes way, and its `until` from before
 export function makeWayFor(index, spots) {
-  const { plots, trees } = cityPlans[index];
+  const { plots, trees, gardens } = cityPlans[index];
   const under = new Set();
   for (const { x, z, size } of spots) {
     const room = roomOf(size) + PASSES;
     plots.filter((plot) => covers(plot, x, z, room)).forEach((plot) => under.add(plot));
-    trees
+    [...trees, ...gardens]
       .filter((tree) => Math.hypot(tree.x - x, tree.z - z) < room + LEAVES)
       .forEach((tree) => under.add(tree));
   }
   let changed = false;
-  for (const one of [...plots, ...trees]) {
+  for (const one of [...plots, ...trees, ...gardens]) {
     if (under.has(one) && !madeWay.has(one)) {
       madeWay.set(one, one.until);
       one.until = 0;

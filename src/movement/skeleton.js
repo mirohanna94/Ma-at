@@ -31,6 +31,8 @@ const LARGEST = 1.6;
 
 // How tall somebody is on the screen, in dots, above which they get more detail.
 const DOTS_FOR_DETAIL = [230, 105, 50];
+// So many whole bodies are kept for people that near, so that nobody right in front of you is a plain figure.
+const KEPT_FOR_NEAR = 130;
 
 const across = new Vector3();
 const along = new Vector3();
@@ -53,7 +55,9 @@ export function startPeople() {
   seenFrom.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   seen.setFromProjectionMatrix(seenFrom);
   dotsAtOne = renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360));
-  mostInFull = Math.round(MOST_BODIES * clamp((HIGH_UP - view.d) / (HIGH_UP - CLOSE), 0, 1));
+  mostInFull = Math.round(
+    (MOST_BODIES - KEPT_FOR_NEAR) * clamp((HIGH_UP - view.d) / (HIGH_UP - CLOSE), 0, 1),
+  );
   farSize = 1 + (LARGEST - 1) * clamp((view.d - HIGH_UP) / (GROW_UNTIL - HIGH_UP), 0, 1);
   for (const name in tools) {
     counts[name] = 0;
@@ -83,6 +87,12 @@ let clothes = null;
 export function dressedAs(costume, draw) {
   clothes = costume;
   withSkin(costume.skin, draw);
+  clothes = null;
+}
+/** Whoever is drawn meanwhile has this on the head: "blueCrown", or nothing. */
+export function crowned(head, draw) {
+  clothes = head ? { head } : null;
+  draw();
   clothes = null;
 }
 export function withSkin(colour, draw) {
@@ -239,7 +249,8 @@ export function drawTownsperson(person, pose, look = LOOKS.plain, headSize = 1) 
   if (level < 0) {
     return;
   }
-  if (peopleDrawn >= mostInFull) {
+  const most = level < DOTS_FOR_DETAIL.length && mostInFull ? mostInFull + KEPT_FOR_NEAR : mostInFull;
+  if (peopleDrawn >= most) {
     drawFromFar(person, pose, headSize, look);
     return;
   }

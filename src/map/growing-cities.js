@@ -2,9 +2,11 @@
 // The other eight are planned here. Each has its own shape, and stops where the river, the desert, another town or something
 // that the pharaoh may build is in the way.
 import { cityLots, cityMiddle, ISLAND_CITY } from "./city-lots.js";
-import { HOUSE_SIZE, LARGEST, planCity } from "./city-plan.js";
+import { HOUSE_SIZE, KINDS_OF_HOUSE, LARGEST, planCity } from "./city-plan.js";
+import { layOutDistricts, shrinesOf, yardsOf } from "./district-ground.js";
 import { CITY_SPOTS, riverZ, stretchX, WORK_SPOTS } from "./geography.js";
 import { thebes } from "./great-city.js";
+import { gardensOf } from "./town-gardens.js";
 import { fromIslandShore, ISLAND_PALMS, islandShore, TOWN_FROM } from "./island.js";
 import { freeForCity, OSIRIS_SPOT, reservedAround } from "./land-spots.js";
 import { roadMayPass } from "./road-lines.js";
@@ -191,27 +193,29 @@ function plan(id) {
   };
   const halfWide = wide * HOUSE_SIZE * 1.1;
   const waterfront = id === "ele" ? (x) => FROM_THE_SHORE - 0.1 - islandShore(x, -side) : undefined;
+  const planned = planCity({
+    index,
+    seed,
+    edge: waterfront,
+    reach,
+    open: (u, v) => Math.abs(u + wide * 0.55 - v * 0.05) < 0.34 || Math.abs(u - wide * 0.6 - v * 0.04) < 0.34,
+    along: Math.ceil(wide * 1.1),
+    deep: Math.ceil(deep * 1.1),
+    streets: [Math.min(5.4, deep * 0.4), deep * 0.72],
+    squares: LOOKS[id].squares,
+    smallTemples: LOOKS[id].smallTemples ?? [],
+    temples: grand ? GRAND_TEMPLES : TEMPLES,
+    templeShare,
+    works: (toPlan, T, toMap) => keptLots(index, toPlan, toMap, T),
+    riverside: Math.round(wide * 5),
+    grid: { halfWide, across: deep * HOUSE_SIZE * 1.2 + 3 },
+    fades: 4,
+    apron: 2,
+  });
+  const laidOut = layOutDistricts(planned, yardsOf(id), KINDS_OF_HOUSE, shrinesOf(id));
   return {
-    ...planCity({
-      index,
-      seed,
-      edge: waterfront,
-      reach,
-      open: (u, v) =>
-        Math.abs(u + wide * 0.55 - v * 0.05) < 0.34 || Math.abs(u - wide * 0.6 - v * 0.04) < 0.34,
-      along: Math.ceil(wide * 1.1),
-      deep: Math.ceil(deep * 1.1),
-      streets: [Math.min(5.4, deep * 0.4), deep * 0.72],
-      squares: LOOKS[id].squares,
-      smallTemples: LOOKS[id].smallTemples ?? [],
-      temples: grand ? GRAND_TEMPLES : TEMPLES,
-      templeShare,
-      works: (toPlan, T, toMap) => keptLots(index, toPlan, toMap, T),
-      riverside: Math.round(wide * 5),
-      grid: { halfWide, across: deep * HOUSE_SIZE * 1.2 + 3 },
-      fades: 4,
-      apron: 2,
-    }),
+    ...laidOut,
+    gardens: gardensOf(id, laidOut),
     tint: LOOKS[id].tint,
     wall: wall && { wide: wide + 0.5, deep: deep + 0.5 },
   };

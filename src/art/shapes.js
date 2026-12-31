@@ -33,6 +33,11 @@ export const paintedMaterial = wearDown(material("#ffffff", { vertexColors: true
 });
 // For whatever is built of brick, plaster and stone.
 export const builtMaterial = wearDown(material("#ffffff", { vertexColors: true }), { walls: true });
+// Temples and quays, in a town that you walk into. From far away it looks the same.
+export const stoneMaterial = wearDown(material("#ffffff", { vertexColors: true }), {
+  walls: true,
+  stone: true,
+});
 
 export { paint };
 export const models = {};

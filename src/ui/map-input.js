@@ -18,9 +18,11 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
+import { isGrownCity } from "../growing-towns/store.js";
 import { showDialog } from "./dialog.js";
 import { hasSeen } from "./first-morning.js";
 import { refreshHud } from "./hud.js";
+import { growingTownUnder, pointAtGrowingTown, showGrownCity } from "./growing-town-info.js";
 import {
   showBuildingInfo,
   showCityInfo,
@@ -172,7 +174,12 @@ function lookUnder(event) {
         !state.cities[index].dead && Math.abs(ground.x - spot.x) < 1.9 && Math.abs(ground.z - spot.z) < 1.4
       );
     });
-  const place = ground && onPalace(ground) ? PALACE : placeNear(event.clientX, event.clientY, REACH);
+  const town = pointAtGrowingTown(!city && ground);
+  const place = town
+    ? null
+    : ground && onPalace(ground)
+      ? PALACE
+      : placeNear(event.clientX, event.clientY, REACH);
   pointAt(ground && !city ? place : null, ground);
 }
 
@@ -241,6 +248,8 @@ function pointerUp(event) {
         showLossStoneInfo(lossStoneUnder(ground), event.clientX, event.clientY);
       } else if (ground && !drag.k && statueUnder(ground)) {
         showStatueInfo(statueUnder(ground), event.clientX, event.clientY);
+      } else if (!drag.k && isGrownCity(growingTownUnder(ground))) {
+        showGrownCity(growingTownUnder(ground), event.clientX, event.clientY);
       } else if (placeIndex2 >= 0) {
         showRuinInfo(placeIndex2, event.clientX, event.clientY);
       } else if (buildingIndex >= 0) {

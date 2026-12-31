@@ -6,6 +6,7 @@ import { cityPlans } from "../map/growing-cities.js";
 import { FARM_SPOTS } from "../map/land-spots.js";
 import { CAMPS, PASTURES, YARDS } from "../map/river-life-spots.js";
 import { fieldEdge } from "../map/river-shape.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { fayumGreen, isDry, oasisGreen } from "../map/waters.js";
 import * as wild from "../map/wild-spots.js";
@@ -27,6 +28,7 @@ function standing() {
     ...list(Object.values(FARM_SPOTS).flat(), 1.3),
     ...list(Object.values(WOODS).flat(), 1.3),
     ...list(Object.values(SETTLEMENT_SPOTS), 4.2),
+    ...list(Object.values(GROWING_SPOTS), 3.4),
     ...list(Object.values(DESERT_PLACES), 3.6),
     ...list(CAMPS, 2.6),
     ...list(PASTURES, 2.4),

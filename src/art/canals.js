@@ -1,21 +1,40 @@
 // The canals that the builders dig (src/roads/roads.js): water in a bed of mud, and the green land that grows along it as the
 // water gets further. When mud fills a canal its fields fade back into the desert.
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh } from "three";
-import { withMouth } from "./river-mouths.js";
+import { makeMouth } from "./river-mouths.js";
 import { grassLooks } from "./fields.js";
+import { makeGreenLand } from "./green-land.js";
+import { growingTownWasBuiltOn } from "./growing-town-marks.js";
 import { groundHeight } from "./ground.js";
+import { animateSideDitches, ditchHouses, ditchRuns, shownDitches } from "./side-ditches.js";
 import { material } from "./shapes.js";
 import { world } from "./stage.js";
 import { waterMaterial } from "./water.js";
 import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CANAL_HALF, CANAL_LINES, insideCanal } from "../map/canal-lines.js";
+import {
+  AT_RIVER,
+  byRiverEdge,
+  currentAt,
+  fadesFrom,
+  joinsArms,
+  alongFrom,
+  atArm,
+  leavesRiver,
+  lengthsOf,
+  mouthReach,
+  withoutMouth,
+} from "../map/mouth-lines.js";
 import { freeLand, unevenness } from "../map/land-spots.js";
+import { DITCH_CANAL, DITCH_LINES, nearDitch } from "../map/ditch-lines.js";
 import { alongTrack } from "../map/desert-spots.js";
 import { riverZ } from "../map/geography.js";
+import { fieldEdge } from "../map/river-shape.js";
 import { roadPieces } from "../map/road-lines.js";
 import { isDry, PLACE_OF, seamOf } from "../mines/mines.js";
-import { endsAt, shownOf } from "../roads/road-progress.js";
+import { roadZ } from "../movement/road.js";
+import { endsAt, fieldsNow, shownOf } from "../roads/road-progress.js";
 import { roadOf } from "../roads/roads.js";
 import { craftSize } from "../rules/land.js";
 import { state } from "../rules/state.js";
@@ -44,30 +63,41 @@ function over(x, z) {
   return Math.max(0.071, known.get(key));
 }
 
+// The strips of grass along the river lie a little higher.
+const overGrass = (x, z) =>
+  Math.abs(z - riverZ(x)) < fieldEdge(x) + 0.12 ? Math.max(0.0875, over(x, z)) : over(x, z);
+
 // A strip along the canal. `wide(i, way)` is how far it reaches on each side.
 function strip(pieces, height, look, wide, mouth) {
   const places = [];
   const shores = [];
   const order = [];
+  // Where it leaves the river its mouth is drawn by itself (river-mouths.js).
+  const points = pieces.map(({ x, z }) => [x, z]);
+  const line = (mouth ? withoutMouth(points) : points).map(([x, z]) => ({ x, z }));
+  const clear = fadesFrom(line.map(({ x, z }) => [x, z]));
   const solid = [];
-  // At the river it opens out, which takes a few rows more than there are pieces.
-  const line = mouth
-    ? withMouth(
-        pieces.map(({ x, z }) => [x, z]),
-        height,
-        mouth,
-      )
-    : pieces;
+  const currents = [];
+  const fromRiver = leavesRiver(points);
+  const along = lengthsOf(
+    line.map(({ x, z }) => [x, z]),
+    fromRiver ? AT_RIVER.join : 0,
+  );
   const more = line.length - pieces.length;
-  line.forEach(({ x, z, height: high = height, solid: all = 1, wide: opens = 1 }, i) => {
+  line.forEach(({ x, z }, i) => {
     const piece = Math.max(0, i - more);
     const { side } = pieces[piece];
     for (const way of [-1, 1]) {
-      const far = wide(piece, way) * opens;
+      let far = wide(piece, way);
+      // No field reaches over the bank of the river.
+      while (mouth && far > 0.6 && byRiverEdge(x + side[0] * way * far, z + side[1] * way * far)) {
+        far *= 0.92;
+      }
       const [atX, atZ] = [x + side[0] * way * far, z + side[1] * way * far];
-      places.push(atX, i || more ? high : -0.13, atZ);
-      solid.push(1, 1, 1, all);
+      places.push(atX, i || more ? height : -0.13, atZ);
+      solid.push(1, 1, 1, clear[i]);
       shores.push(way * far, far, 0);
+      currents.push(...currentAt(along[i], way * far, far, fromRiver));
     }
     if (i) {
       const at = i * 2;
@@ -77,6 +107,7 @@ function strip(pieces, height, look, wide, mouth) {
   const shape = new BufferGeometry();
   shape.setAttribute("position", new Float32BufferAttribute(places, 3));
   shape.setAttribute("shore", new Float32BufferAttribute(shores, 3));
+  shape.setAttribute("current", new Float32BufferAttribute(currents, 4));
   shape.setAttribute(
     "normal",
     new Float32BufferAttribute(
@@ -154,9 +185,17 @@ export function buildCanals() {
   for (const id of IDS) {
     const pieces = roadPieces(id);
     const grass = wearDown(material("#5d7a35", { side: DoubleSide, transparent: true }), { strength: 1.3 });
-    const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.06, narrow: true });
+    const water = waterMaterial({
+      shores: true,
+      shallows: 0.3,
+      foam: 0.035,
+      narrow: true,
+      runs: true,
+      sand: "#8f7b52",
+    });
     water.vertexColors = true; // it fades into the river
     water.transparent = true;
+    water.depthWrite = false;
     const last = pieces.length - 1;
     const uneven = (i, way) => {
       const at = i / 5;
@@ -178,33 +217,56 @@ export function buildCanals() {
           const ends = Math.min(1, (i + 2) / 8, (last - i + 3) / 5);
           return GREEN * ends * (0.7 + uneven(i, way) * 0.45) + pondAt(id, i, last);
         },
-        "fields",
+        true,
       ),
       land: landInside(id, pieces, grass),
       mud: strip(
         pieces,
         0.094,
-        material("#8f7546", { side: DoubleSide }),
-        (i) => CANAL_HALF + 0.14 + pondAt(id, i, last),
-        "mud",
+        wearDown(material("#6b5136", { side: DoubleSide }), { strength: 1.2 }),
+        (i) => CANAL_HALF + 0.07 + pondAt(id, i, last),
+        true,
       ),
       water: strip(
         pieces,
         0.106,
         water,
-        (i) => CANAL_HALF * (1 + 0.1 * Math.sin(i * 0.9)) + pondAt(id, i, last),
-        "water",
+        (i) => CANAL_HALF * (1 + 0.1 * Math.sin(i * 0.9) * clamp((i - 10) / 8, 0, 1)) + pondAt(id, i, last),
+        true,
       ),
       dug: null,
       wet: 1,
     };
     canals[id].water.renderOrder = 0.5; // the flood comes over it
+    const points = pieces.map(({ x, z }) => [x, z]);
+    canals[id].mouth = leavesRiver(points)
+      ? makeMouth(points, { half: CANAL_HALF, edge: 0.07, look: water })
+      : [];
+    // At either end it may open into an arm of the river.
+    canals[id].joins = joinsArms(points).map((one, end) =>
+      one
+        ? makeMouth(one, {
+            half: CANAL_HALF,
+            edge: 0.07,
+            look: water,
+            at: atArm(),
+            along: alongFrom(points, end),
+          })
+        : [],
+    );
   }
 }
 
+/** The canals whose land is shown, with their fields (green-land.js) and the share of them that should be made by now. */
+export const canalsWithFields = () =>
+  IDS.filter((id) => canals[id].richer && roadOf(id) && canals[id].wet > 0.5).map((id) => {
+    const road = roadOf(id);
+    return { id, road, plots: canals[id].richer.plots, share: fieldsNow(road) };
+  });
+
 const upTo = (mesh, pieces, share) => {
   const count = Math.max(0, Math.floor((pieces.length - 1) * clamp(share, 0, 1)));
-  mesh.geometry.setDrawRange(0, (count + mesh.more) * 6);
+  mesh.geometry.setDrawRange(0, Math.max(0, count + mesh.more) * 6);
   mesh.visible = count > 0;
 };
 
@@ -229,7 +291,63 @@ export function animateCanals(seconds) {
     land.visible = there >= 0 && canal.wet > 0.02;
     water.material.opacity = clamp(canal.wet * 1.6, 0, 1);
     water.visible &&= canal.wet > 0.02;
+    const [begins, ends] = canal.joins;
+    for (const [meshes, there] of [
+      [canal.mouth, dug > 0.02],
+      [begins, dug > 0.02],
+      [ends, dug >= 1],
+    ]) {
+      meshes.forEach((mesh, i) => (mesh.visible = there && (i > 0 || canal.wet > 0.02)));
+    }
+    if (canal.richer || dug > 0) {
+      green.visible = land.visible = false;
+      const hasDitches = id === DITCH_CANAL;
+      if (hasDitches) {
+        animateSideDitches(road, seconds, { over });
+      }
+      const last = pieces.length - 1;
+      const withPonds = () => pieces.map((piece, i) => ({ ...piece, pond: pondAt(id, i, last) }));
+      canal.richer ??= makeGreenLand(id, withPonds(), overGrass, somethingStands(id));
+      if (canal.fieldsOf !== road) {
+        // A game that has just been opened shows the fields that there are.
+        canal.fieldsOf = road;
+        const made = road ? Math.round(fieldsNow(road) * canal.richer.plots.length) : 0;
+        canal.richer.plots.forEach((plot, i) => (plot.stage = i < made ? 1 : 0));
+      }
+      const ditches = hasDitches ? shownDitches() : [];
+      const shown = { canal: dug, wet: canal.wet, ditches, season: state.season };
+      canal.richer.animate(seconds, shown);
+    }
   }
+}
+
+// The houses along a canal, so that no crop grows through a floor.
+const hasHouse = (i, way) => i >= 5 && i % 9 === (way > 0 ? 2 : 6);
+const besidePiece = ({ x, z, side }, i, way) => {
+  const out = way * (0.75 + unevenness(i * 1.7, way + 4) * 0.95);
+  return [x + side[0] * out, z + side[1] * out];
+};
+const isByDitch = (id, x, z) =>
+  id === DITCH_CANAL && DITCH_LINES.some((_, at) => nearDitch(at, x, z).far < 0.9);
+/** Where a house stands along a canal or a ditch of it, or could stand one day. */
+export const housesAlong = (id) => [
+  ...canals[id].pieces.flatMap((piece, i) =>
+    [-1, 1]
+      .filter((way) => hasHouse(i, way))
+      .map((way) => besidePiece(piece, i, way))
+      .filter(([x, z]) => !isByDitch(id, x, z)),
+  ),
+  ...(id === DITCH_CANAL ? ditchHouses().map(({ x, z }) => [x, z]) : []),
+];
+function somethingStands(id) {
+  const { pieces } = canals[id];
+  const last = pieces.length - 1;
+  const houses = housesAlong(id);
+  const wide = pieces.map(({ x, z }, i) => mouthReach(x, z, CANAL_HALF) + pondAt(id, i, last));
+  return (x, z, margin) =>
+    byRiverEdge(x, z) ||
+    houses.some(([atX, atZ]) => Math.abs(atX - x) < 0.36 + margin && Math.abs(atZ - z) < 0.36 + margin) ||
+    pieces.some((piece, i) => Math.hypot(piece.x - x, piece.z - z) < wide[i]);
 }
 
 // Whether a canal has been dug here, so that nothing stands in the water.
@@ -237,9 +355,24 @@ export const canalRuns = (x, z, margin = 0.6) => reaches(x, z, margin, endsAt);
 // Whether its water or its digging has already come this far.
 export const canalIsDug = (x, z, margin) => reaches(x, z, margin, shownOf);
 
+/** The nearest dry place up or down the river from here, for somebody who would stand in a canal. */
+const STEP = 0.1;
+export function besideCanals(x, z, margin = 0.62) {
+  for (let i = 0; i < 40; i++) {
+    const at = x + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * STEP;
+    if (!canalRuns(at, z, margin)) {
+      return at;
+    }
+  }
+  return x;
+}
+
 function reaches(x, z, margin, howFar) {
   if (!state?.roads) {
     return false;
+  }
+  if (roadOf(DITCH_CANAL) && ditchRuns(x, z, margin)) {
+    return true;
   }
   return IDS.some((id) => {
     const road = roadOf(id);
@@ -260,6 +393,19 @@ function reaches(x, z, margin, howFar) {
 
 // What stands on the green land: crops, palms, and the houses of the people who got a field there.
 export function markCanals(mark) {
+  // The road along the river goes over each canal on a bridge.
+  for (const id of IDS.filter(roadOf)) {
+    const { pieces } = canals[id];
+    if (!leavesRiver([[pieces[0].x, pieces[0].z]])) {
+      continue;
+    }
+    const side = Math.sign(pieces[5].z - riverZ(pieces[5].x));
+    const fromRoad = ({ x, z }) => Math.abs(z - roadZ(x, side));
+    const { x, z } = pieces.reduce((best, piece) => (fromRoad(piece) < fromRoad(best) ? piece : best));
+    if (canalIsDug(x, z, 0.5)) {
+      mark(`canalRoad${id}`, "roadBridge", x, z, 0.95, 0, 0.07);
+    }
+  }
   // The donkeys from the mines still have to get to the river.
   for (const [metal, place] of Object.entries(PLACE_OF)) {
     if (!craftSize(place) || isDry(metal)) {
@@ -285,14 +431,13 @@ export function markCanals(mark) {
       }
       for (const way of [-1, 1]) {
         const chance = unevenness(i * 1.7, way + 4);
-        const out = way * (0.75 + chance * 0.95);
-        const [atX, atZ] = [x + side[0] * out, z + side[1] * out];
-        if (!freeLand(atX, atZ, 0.3)) {
+        const [atX, atZ] = besidePiece(pieces[i], i, way);
+        if (isByDitch(id, atX, atZ) || !freeLand(atX, atZ, 0.3) || growingTownWasBuiltOn(atX, atZ)) {
           continue;
         }
         const name = `canal${id}.${i}.${way}`;
         const dry = chance < road.sand;
-        if (i % 9 === (way > 0 ? 2 : 6)) {
+        if (hasHouse(i, way)) {
           mark(
             name,
             dry ? "ruin" : chance > 0.5 ? "houseLow" : "houseAwning",
@@ -301,21 +446,15 @@ export function markCanals(mark) {
             0.62,
             (chance - 0.5) * 0.4,
           );
-        } else if (chance > 0.74 && !dry) {
-          mark(
-            name,
-            chance > 0.87 ? "palmA" : "palmB",
-            x + side[0] * way * 0.72,
-            z + side[1] * way * 0.72,
-            0.62,
-            chance * 6,
-          );
-        } else if (dry) {
-          mark(name, "weeds", atX, atZ, 0.6, chance * 6);
-        } else if (state.season) {
-          mark(name, state.season === 1 ? "wheatGreen" : "wheatRipe", atX, atZ, 0.75, chance * 6);
-        }
+        } // green-land.js grows everything else there
       }
     });
+  }
+  if (roadOf(DITCH_CANAL)) {
+    for (const { x, z, kind, turn, index, needs } of ditchHouses()) {
+      if ((roadOf(DITCH_CANAL).ditches?.[index]?.green ?? 0) >= needs) {
+        mark(`canalDitch${index}.${kind}`, kind, x, z, 0.74, turn);
+      }
+    }
   }
 }

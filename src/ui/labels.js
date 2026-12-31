@@ -2,6 +2,8 @@
 import { citySpot, oldCitySpot, siteSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { workSpot } from "../map/geography.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
+import { growingTowns } from "../growing-towns/store.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { cityNear, groveSpot, woodSpot } from "../map/wood-spots.js";
 import { SITE_BY_ID } from "../map/sites.js";
@@ -18,6 +20,7 @@ import { WOOD_NAMES } from "../text/acacia.js";
 import { WORKPLACES } from "../text/places.js";
 import { positionBoatLabels } from "./boat-labels.js";
 import { siteMarks } from "./choose-site.js";
+import { growingTags, wordsOnTag } from "./growing-town-info.js";
 import { farView, refreshFarView } from "./far-view.js";
 import { positionVoices } from "./map-voices.js";
 import { positionPointedName } from "./pointed-place.js";
@@ -110,26 +113,35 @@ function positionSettlementTags() {
     }
   }
   for (const id in settlementTags) {
-    const tag = settlementTags[id];
-    tag.hidden = !(towns[id]?.size > 0);
-    if (tag.hidden) {
-      continue;
+    placeTownTag(settlementTags[id], towns[id], SETTLEMENT_SPOTS[id], taken);
+  }
+  const growing = growingTowns();
+  for (const id in growingTags) {
+    if (growing[id]?.size > 0) {
+      wordsOnTag(id);
     }
-    const { x, z, side } = SETTLEMENT_SPOTS[id];
-    // The name stands on the side towards the river, where it is least likely to be off the screen.
-    const [left, middle] = screenAt({ x, y: 0, z: side > 0 ? z - 1 : z + 2.4 }, side > 0 ? 1.5 : 0);
-    const here = boxOf(tag, left, middle);
-    const inside = left > -60 && left < screenWidth + 60 && middle > 70 && middle < screenHeight - 60;
-    const fits = inside && !taken.some((other) => overlap(here, other));
-    tag.style.transform = `translate(-50%,-50%) translate(${left}px,${middle}px)`;
-    tag.style.visibility = fits ? "" : "hidden";
-    tag.classList.toggle("small", towns[id].size < 8);
-    if (fits) {
-      taken.push(here);
-    }
+    placeTownTag(growingTags[id], growing[id], GROWING_SPOTS[id], taken);
   }
   positionWoodTags(taken);
   positionLandTags(taken);
+}
+
+function placeTownTag(tag, town, { x, z, side }, taken) {
+  tag.hidden = !(town?.size > 0);
+  if (tag.hidden) {
+    return;
+  }
+  // The name stands on the side towards the river, where it is least likely to be off the screen.
+  const [left, middle] = screenAt({ x, y: 0, z: side > 0 ? z - 1 : z + 2.4 }, side > 0 ? 1.5 : 0);
+  const here = boxOf(tag, left, middle);
+  const inside = left > -60 && left < screenWidth + 60 && middle > 70 && middle < screenHeight - 60;
+  const fits = inside && !taken.some((other) => overlap(here, other));
+  tag.style.transform = `translate(-50%,-50%) translate(${left}px,${middle}px)`;
+  tag.style.visibility = fits ? "" : "hidden";
+  tag.classList.toggle("small", town.size < 8);
+  if (fits) {
+    taken.push(here);
+  }
 }
 
 // A wood has its name on the map for as long as anything stands in it, and a grove once the pharaoh knows about it.

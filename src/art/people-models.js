@@ -16,6 +16,7 @@ import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
 import { CRAFT_TOOLS } from "./craft-models.js";
 import { PACKED_BUILDERS } from "./packed-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
+import { smallCrowns } from "./small-crowns.js";
 import { box, cylinder, material, paint, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 
@@ -76,6 +77,7 @@ const packed = (name) => mergeGeometries({ ...PACKED_BUILDERS, ...PAPYRUS_BUILDE
 
 // Tools lie along the upright line, with the hand at 0 and the working end up.
 export const toolShapes = {
+  ...smallCrowns,
   hoe: mergeGeometries([
     cylinder(0.0095, 0.0095, 0.42, WOOD, 0, -0.09, 0, 6),
     placeShape(box(0.075, 0.17, 0.014, "#8d6236"), 0, 0.335, 0, Math.PI - 0.75),

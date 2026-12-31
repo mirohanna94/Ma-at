@@ -1,6 +1,7 @@
 // What the map says has changed on the land at the end of a season.
 import { CITIES } from "./cities.js";
 import { CITY_GROWTH_NEWS } from "./city-growth.js";
+import { GROWING_NEWS } from "../growing-towns/text.js";
 import { SETTLEMENT_NEWS } from "./settlements.js";
 
 export const FIELD_LANDS = {
@@ -122,4 +123,5 @@ export const LAND_NEWS = {
   ...CITY_GROWTH_NEWS,
   townLandmark: (words) => words,
   ...SETTLEMENT_NEWS,
+  ...GROWING_NEWS,
 };

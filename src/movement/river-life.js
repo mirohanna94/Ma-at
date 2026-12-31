@@ -22,12 +22,15 @@ import { animateDonkeyTrains } from "./donkey-trains.js";
 import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { animateDesertPlaces } from "./desert-life.js";
 import { awake } from "./skeleton.js";
+import { animateDitchCrews } from "./ditch-crew.js";
+import { animateFieldMakers } from "./field-makers.js";
 import { animateFestivals } from "./festivals.js";
 import { animateFish, finishFish, startFish } from "./fish.js";
 import { animateJobs } from "./jobs/all-jobs.js";
 import { animateMetals } from "./metal-boats.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { animateLinen } from "./linen-makers.js";
+import { animateDistrictPeople } from "../districts/district-people.js";
 import { animateGuilds } from "./guild-work.js";
 import { animateCarvers } from "./statue-carvers.js";
 import { woodStandsOn } from "../map/wood-spots.js";
@@ -119,6 +122,8 @@ export function animateRiverLife(seconds, time, realSeconds, realTime, lateTime 
   const yardKeptClear = (spot) => keptClear(spot) || inDailyPlace(spot);
   animateYards(time, busy, yardKeptClear);
   animateCaravans(seconds, time);
+  animateDitchCrews(seconds, time);
+  animateFieldMakers(seconds, time);
   animatePastures(time, busy, yardKeptClear);
   animateRoad(time, busy);
   animateDesert(time, keptClear);
@@ -135,6 +140,7 @@ export function animateRiverLife(seconds, time, realSeconds, realTime, lateTime 
   animateDailyLife(time, keptClear, lateTime);
   animateMedjay(time, lateTime);
   animatePapyrusGuilds(time, keptClear);
+  animateDistrictPeople(seconds, time);
   animateWorship(time);
   animateMourners(time);
   awake(() => {

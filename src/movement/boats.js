@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { underSail } from "../art/sails.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
-import { citySpot, oldCitySpot } from "../art/spots.js";
+import { mooringSpot, oldCitySpot } from "../art/spots.js";
 import { boatHeight, waterSurface } from "../art/water.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
@@ -18,6 +18,7 @@ import { bargeSails, headingOf, hullSize, passes } from "./river-traffic.js";
 import { sailsOn } from "./sail-stops.js";
 import { midStream } from "../map/island.js";
 import { followingBarge } from "./voyage.js";
+import { pharaohsCrown } from "../regalia/store.js";
 import { state } from "../rules/state.js";
 import { stoneBoats } from "../rules/stone-boats.js";
 
@@ -93,7 +94,7 @@ export function animateBarge(seconds) {
   bargeSails(barge.ahead);
   noteHull(barge.st.x, bargeZ(barge), Math.PI / 2, BARGE_HULL[0], BARGE_HULL[1]);
   const atHome = game.port == null;
-  const spot = atHome ? null : game.portOld ? oldCitySpot(game.port) : citySpot(game.port);
+  const spot = atHome ? null : game.portOld ? oldCitySpot(game.port) : mooringSpot(game.port);
   if (barge.placed) {
     if (atHome && !barge.moving && Math.abs(barge.st.x - PALACE_QUAY_X) > 1) {
       barge.sailTo(PALACE_QUAY_X, -1, 9);
@@ -116,7 +117,7 @@ export function animateBarge(seconds) {
 /** Everybody on board. Has to be called while the crowd is being drawn, and after the barge has moved. */
 export function drawBargeCrew() {
   if (Math.abs(barge.st.x - view.x) < reachOfView() + 3) {
-    barge.crew.draw(Boolean(state.king?.f));
+    barge.crew.draw(Boolean(state.king?.f), pharaohsCrown()?.kind);
   }
 }
 export const drawOarWater = () => barge.crew.drawWater(waterSurface());
