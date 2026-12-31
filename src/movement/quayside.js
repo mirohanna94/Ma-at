@@ -4,7 +4,7 @@
 import { putThing } from "../art/river-life-models.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { boatOf } from "../rules/boats.js";
+import { boatOf, sailIsTorn } from "../rules/boats.js";
 import { CARGO, CEDAR, CEDAR_SIZE, lowWhenWorn, placeInHold, sizeAboard } from "./cargo.js";
 import { mooredAt } from "./moorings.js";
 import { PERSON_SIZE } from "./people.js";
@@ -202,7 +202,8 @@ export function animateLoading(boat, seconds, time) {
   const z = riverZ(ship.x) + ship.d;
   const y = waterTop() + Math.sin(time * 1.4 + id * 2) * 0.015 - lowWhenWorn(own);
   const turn = headingOf(ship, quay.way ?? 1);
-  putThing(quay.tying === undefined ? "cedarBoat" : "cedarBoatTiedUp", ship.x, y, z, turn, CEDAR_SIZE);
+  const underSail = own && sailIsTorn(own) ? "cedarBoatTorn" : "cedarBoat";
+  putThing(quay.tying === undefined ? underSail : "cedarBoatTiedUp", ship.x, y, z, turn, CEDAR_SIZE);
   const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
   quay.settling = Math.min(1, (quay.settling ?? 1) + seconds / SETTLES);
   quay.aboard.forEach((thing, index) => {
