@@ -21,6 +21,8 @@ import { landYield } from "./farmland.js";
 import { copperFound } from "./metals.js";
 import { isDry } from "../mines/mines.js";
 import { mineCost } from "./mine.js";
+import { isSpecialist, takeUpTheirTrades } from "./own-trade.js";
+import { pharaohSent } from "./placed-by-pharaoh.js";
 import { state } from "./state.js";
 import {
   CREW_HUNDREDS,
@@ -122,6 +124,9 @@ export function sendCrew(crew, place) {
   if (isGuildTask(place) && !canSendTo(crew, place)) {
     return;
   }
+  if (isSpecialist(crew)) {
+    pharaohSent(crew.id, crew.place, place); // or they'd go back to their own trade
+  }
   crew.place = place;
   nobodyStaysForNothing();
   placeEveryone();
@@ -130,8 +135,10 @@ export function sendCrew(crew, place) {
 }
 
 // The crew at home that would do most there.
-export const bestCrewFor = (place) =>
-  crewsAtHome().sort((one, other) => crewWorth(other, place) - crewWorth(one, place))[0];
+export const bestCrewFor = (place, who = () => true) =>
+  crewsAtHome()
+    .filter(who)
+    .sort((one, other) => crewWorth(other, place) - crewWorth(one, place))[0];
 
 // More or fewer crews at a place, whoever suits it best.
 export function changeCrews(place, change) {
@@ -153,9 +160,12 @@ export function spareGrain() {
   return state.grain + coming - everyone * seasonsToFeed - crews;
 }
 
-// The crews of last season carry on, as far as there is grain to feed them. The last to be fed go home first.
+const isFarmer = (crew) => !isSpecialist(crew);
+
+// The crews of last season carry on, as far as there is grain to feed them. The last to be fed go home first. The people of a guild
+// aren't sent away from their trade like that. Somebody has to ask for it: src/rules/asks-for-specialists.js.
 export function crewsCarryOn() {
-  cityCrews();
+  takeUpTheirTrades();
   const placesNow = crewPlacesNow();
   crewsWorking()
     .filter((crew) => !placesNow.includes(crew.place))
@@ -163,13 +173,16 @@ export function crewsCarryOn() {
   placeEveryone();
   let sentHome = 0;
   for (const place of [...CREW_PLACES].reverse()) {
-    while (spareGrain() < 0 && crewsAt(place)) {
-      changeCrews(place, -1);
+    const farmers = crewsOf(place)
+      .filter(isFarmer)
+      .sort((one, other) => crewWorth(one) - crewWorth(other));
+    while (spareGrain() < 0 && farmers.length) {
+      sendCrew(farmers.shift(), null);
       sentHome++;
     }
   }
-  // Specialists are the last to go hungry.
-  for (const crew of crewsInShops()) {
+  // Whoever has practised a trade is the last to go hungry.
+  for (const crew of crewsInShops().filter(isFarmer)) {
     if (spareGrain() < 0) {
       crew.place = null;
       sentHome++;
@@ -184,10 +197,14 @@ export function crewsCarryOn() {
 
 const isGreedy = (adviser) => !!(state.pers[adviser] && state.pers[adviser].greed > 0.6);
 
-// An adviser never plans for more crews than can be fed, and keeps a year's crews in mind while the store is full.
+// An adviser never plans for more crews than can be fed, and keeps a year's crews in mind while the store is full. Only farmers
+// are sent anywhere: whoever has a trade is at it.
 export function followOrdersFrom(adviser) {
   cityCrews();
-  crewsWorking().forEach((crew) => (crew.place = null));
+  crewsWorking()
+    .filter(isFarmer)
+    .forEach((crew) => (crew.place = null));
+  takeUpTheirTrades();
   placeEveryone();
   const wants =
     adviser === "vizier" && isGreedy(adviser) ? ["mine", "site", "quarry"] : ADVISERS_WANT[adviser];
@@ -195,9 +212,10 @@ export function followOrdersFrom(adviser) {
   let budget = spareGrain() / seasonsAhead;
   for (const place of wants) {
     const cost = crewCost(place);
-    if (cost <= budget && crewPlacesNow().includes(place) && crewsAtHome().length) {
+    const crew = bestCrewFor(place, isFarmer);
+    if (crew && cost <= budget && crewPlacesNow().includes(place)) {
       budget -= cost;
-      changeCrews(place, 1);
+      sendCrew(crew, place);
     }
   }
   state.advice = adviser;

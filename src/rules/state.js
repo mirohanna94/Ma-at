@@ -17,7 +17,7 @@ export function freshState() {
     year: 1,
     season: 0,
     turn: 0,
-    grain: 52,
+    grain: 56,
     stone: 6,
     gold: 5,
     people: 14,

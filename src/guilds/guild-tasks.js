@@ -4,6 +4,8 @@
 // The jobs themselves are kept where they belong: walls and ruined cities in city-walls.js, roads and canals in
 // src/roads/roads.js, big boats in src/rules/boats.js.
 import { crewOfGuild, guildOf, guildsOf, isWholeGuild, strengthOf } from "./guilds.js";
+import { TRADES } from "./trades.js";
+import { placedByPharaoh } from "../rules/placed-by-pharaoh.js";
 import { state } from "../rules/state.js";
 
 const HELPS = 0.5; // what a crew does that is told what to do, next to one that knows
@@ -58,10 +60,14 @@ export function taskPower(task) {
   return experts && experts + HELPS * helpersAt(task).reduce((sum, crew) => sum + crew.men / FULL, 0);
 }
 
-// The guild's people go as soon as there is something to do, if they're at home.
+// Whoever is at home, or went to their usual work without being told.
+const isFree = ({ id, place }, trade) =>
+  !place || (TRADES[trade].best.includes(place) && !isGuildTask(place) && !placedByPharaoh(id));
+
+// The guild's people go as soon as there is something to do, if the pharaoh hasn't sent them somewhere.
 export function expertsGoTo(task) {
   const [best] = grown(GUILD_TASKS[task].trade)
-    .filter((guild) => !crewOfGuild(guild).place)
+    .filter((guild) => isFree(crewOfGuild(guild), guild.trade))
     .sort((one, other) => strengthOf(other) - strengthOf(one));
   if (best && !expertsAt(task).length) {
     crewOfGuild(best).place = task;

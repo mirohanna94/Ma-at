@@ -3,6 +3,7 @@ import { crewsFeel, crewsWorking, foremanOf } from "./city-crews.js";
 import { note, queueScene } from "./chronicle.js";
 import { doDeed } from "./feelings.js";
 import { sendCrew } from "./orders.js";
+import { lendForNow } from "./placed-by-pharaoh.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
 import { CREW_GRAIN } from "./work.js";
@@ -60,6 +61,7 @@ export function foremanAsks(crew) {
         sub: HUNGRY_ANSWERS.homeSub,
         f: () => {
           sendCrew(crew, null);
+          lendForNow(crew);
           note("A crew that had run out of food went home.");
           return answer("calm", HUNGRY_ANSWERS.sentHome);
         },
