@@ -1,13 +1,13 @@
-// The head of the great Sphinx: a broad, calm face like those of the carved pharaohs, with painted eyes, a braided
-// beard and a striped royal headcloth.
-// The shapes are worked out here and the paint is drawn in the material, so its edges stay sharp however near you come.
+// The head of the great Sphinx, after a real one: the granite sphinx of Hatshepsut in the Metropolitan Museum, 31.3.166, measured
+// from its photographs from the front and from the side. The heights, widths and depths in the tables below are that head's.
+// It is painted, as the great one was. The paint is drawn in the material, so its edges stay sharp however near you come.
 import {
   BufferAttribute,
   BufferGeometry,
   CylinderGeometry,
+  DoubleSide,
   MeshStandardMaterial,
   SphereGeometry,
-  TorusGeometry,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { clamp, lerp } from "../lib/maths.js";
@@ -17,221 +17,424 @@ const SKIN = 0;
 const CLOTH = 1;
 const GOLD = 2;
 const BEARD = 3;
-const FACE = { y: 2.1, z: 1.2, wide: 0.4, high: 0.48, deep: 0.45 };
+const CLOTH_FRONT = 1.12; // how far forward the wings of the headcloth stand
 
+const QUARTER = Math.PI / 2;
 const hill = (x, y, midX, midY, wide, high) =>
   Math.exp(-(((x - midX) / wide) ** 2) - ((y - midY) / high) ** 2);
+const smooth = (value) => {
+  const share = clamp(value, 0, 1);
+  return share * share * (3 - 2 * share);
+};
 
-// How far the features stand out from the round of the face, for a place on one half of it.
-const features = (x, y) =>
-  0.085 * hill(x, y, 0, 1.965, 0.05, 0.05) + // the tip of the nose, its wings and its bridge
-  0.075 * hill(x, y, 0, 2.06, 0.034, 0.085) +
-  0.034 * hill(x, y, 0.058, 1.945, 0.026, 0.024) +
-  0.02 * hill(x, y, 0.23, 1.99, 0.08, 0.06) + // cheekbones
-  0.038 * hill(x, y, 0, 1.848, 0.095, 0.019) + // the upper lip and the lower
-  0.036 * hill(x, y, 0, 1.806, 0.075, 0.019) +
-  0.034 * hill(x, y, 0, 1.7, 0.1, 0.055) + // chin
-  0.034 * hill(x, y, 0.15, 2.208, 0.12, 0.028) + // the brow, over deep eyes
-  0.014 * hill(x, y, 0.15, 2.1, 0.06, 0.03) -
-  0.036 * hill(x, y, 0.155, 2.105, 0.12, 0.05) -
-  0.02 * hill(x, y, 0.13, 1.83, 0.022, 0.03) -
-  0.016 * hill(x, y, 0, 1.762, 0.07, 0.016);
-
-function face() {
-  const shape = new SphereGeometry(1, 128, 110);
-  const { position } = shape.attributes;
-  for (let i = 0; i < position.count; i++) {
-    // Fuller than a ball at the temples and along the jaw.
-    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)].map(
-      (value) => Math.sign(value) * Math.abs(value) ** 0.88,
+/** A smooth line through a table of [height, value], which goes up. */
+function through(table) {
+  const slopes = table.map((_, i) => {
+    const [before, after] = [table[Math.max(0, i - 1)], table[Math.min(table.length - 1, i + 1)]];
+    return (after[1] - before[1]) / (after[0] - before[0]);
+  });
+  return (at) => {
+    const next = clamp(
+      table.findIndex(([height]) => height >= at),
+      1,
+      table.length - 1,
     );
-    const jaw = 1 + 0.07 * hill(0, y, 0, -0.55, 1, 0.35); // broad, with a square jaw
-    const atX = x * FACE.wide * jaw;
-    const atY = FACE.y + y * FACE.high;
-    const out = z > 0 ? features(Math.abs(atX), atY) * Math.min(1, z * 2.5) : 0;
-    position.setXYZ(i, atX, atY, FACE.z + z * FACE.deep + out);
-  }
-  shape.computeVertexNormals();
-  return shape;
+    const i = at >= table.at(-1)[0] ? table.length - 1 : next;
+    const [[low, from], [high, to]] = [table[i - 1], table[i]];
+    const long = high - low;
+    const t = clamp((at - low) / long, 0, 1);
+    return (
+      from * (1 + 2 * t) * (1 - t) ** 2 +
+      to * t * t * (3 - 2 * t) +
+      long * (slopes[i - 1] * t * (1 - t) ** 2 + slopes[i] * t * t * (t - 1))
+    );
+  };
 }
 
-// The headcloth in rings from the shoulders up: [height, half its width, its front, its back].
-const RINGS = [
-  [1.6, 0.77, 1.24, 0.74],
-  [1.63, 0.79, 1.25, 0.7],
-  [1.8, 0.735, 1.26, 0.62],
-  [2.0, 0.645, 1.28, 0.6],
-  [2.18, 0.55, 1.34, 0.6],
-  [2.32, 0.48, 1.6, 0.62],
-  ...Array.from({ length: 16 }, (_, i) => {
-    const up = Math.sin(((i + 1) / 16) * (Math.PI / 2));
-    const round = Math.cos(((i + 1) / 16) * (Math.PI / 2));
-    return [2.32 + 0.37 * up, 0.48 * round, 1.11 + 0.5 * round, 1.11 - 0.49 * round];
-  }),
-];
-const STEPS = 60;
-const ROUND = 72;
-function ringAt(y) {
-  const next = Math.max(
-    1,
-    RINGS.findIndex(([height]) => height >= y - 1e-6),
-  );
-  const [from, to] = [RINGS[next - 1], RINGS[next]];
-  const share = clamp((y - from[0]) / (to[0] - from[0]), 0, 1);
-  return from.map((value, i) => lerp(value, to[i], share));
-}
-
-function headcloth() {
+/** A sheet of `across` by `up` pieces. `placeAt` and `dyeAt` get two numbers from 0 to 1. */
+function sheet(across, up, part, placeAt, dyeAt = () => [0, 0]) {
   const places = [];
+  const dyes = [];
   const index = [];
-  const [low, high] = [RINGS[0][0], RINGS.at(-1)[0]];
-  for (let step = -1; step <= STEPS; step++) {
-    // More rings near the top, where it curves most. The first is only the middle of the underside.
-    const share = Math.max(0, step) / STEPS;
-    const y = lerp(low, high, 1 - (1 - share) ** 1.5);
-    const [, wide, front, back] = ringAt(y);
-    const pleat = 1 + 0.008 * Math.cos((y / STRIPE) * Math.PI * 2) * (y < 2.45 ? 1 : 0.4);
-    for (let i = 0; i <= ROUND; i++) {
-      const angle = (i / ROUND) * Math.PI * 2;
-      const squarer = (value) => Math.sign(value) * Math.abs(value) ** 0.8;
-      const size = step < 0 ? 0 : pleat;
-      const middle = (front + back) / 2;
-      places.push(
-        squarer(Math.sin(angle)) * wide * size,
-        y,
-        middle + squarer(Math.cos(angle)) * ((front - back) / 2) * size,
-      );
-    }
-  }
-  const across = ROUND + 1;
-  for (let step = 0; step <= STEPS; step++) {
-    for (let i = 0; i < ROUND; i++) {
-      const at = step * across + i;
-      index.push(at, at + 1, at + across, at + 1, at + across + 1, at + across);
+  for (let row = 0; row <= up; row++) {
+    for (let column = 0; column <= across; column++) {
+      places.push(...placeAt(column / across, row / up));
+      dyes.push(...dyeAt(column / across, row / up));
+      if (row < up && column < across) {
+        const at = row * (across + 1) + column;
+        const above = at + across + 1;
+        index.push(at, at + 1, above, at + 1, above + 1, above);
+      }
     }
   }
   const shape = new BufferGeometry();
   shape.setAttribute("position", new BufferAttribute(new Float32Array(places), 3));
   shape.setIndex(index);
   shape.computeVertexNormals();
-  return shape;
-}
-const STRIPE = 0.105;
-
-// The cobra over the forehead, rearing up with its hood spread.
-function cobra() {
-  const ball = (x, y, z, wide, high, deep) =>
-    new SphereGeometry(1, 16, 12).scale(wide, high, deep).translate(x, y, z);
-  return [
-    ball(0, 2.39, 1.615, 0.052, 0.075, 0.026),
-    ball(0, 2.465, 1.64, 0.027, 0.027, 0.042),
-    new TorusGeometry(0.055, 0.017, 8, 20, Math.PI).rotateX(-1.1).translate(0, 2.45, 1.545),
-  ];
+  return painted(shape, part, dyes);
 }
 
-const ear = (side) => {
-  const shape = new SphereGeometry(1, 20, 16).scale(0.03, 0.085, 0.055);
-  return shape.rotateY(side * 0.5).translate(side * 0.415, 2.08, 1.36);
-};
-
-function parted(shape, part) {
+function painted(shape, part, dyes) {
   const flat = new BufferGeometry();
   const { position, normal } = shape.attributes;
   flat.setAttribute("position", position);
   flat.setAttribute("normal", normal);
   flat.setAttribute("part", new BufferAttribute(new Float32Array(position.count).fill(part), 1));
+  flat.setAttribute("dye", new BufferAttribute(new Float32Array(dyes ?? position.count * 2), 2));
   flat.setIndex(shape.index);
   return flat;
 }
 
-// The braided beard that pharaohs wore, tied on under the chin. Pieces of the real one are in London and Cairo.
-function beard() {
-  const shape = new CylinderGeometry(1, 1, 1, 28, 60);
-  const { position } = shape.attributes;
-  for (let i = 0; i < position.count; i++) {
-    const down = 0.5 - position.getY(i); // from 0 under the chin to 1 at its tip
-    const size = (0.068 + 0.028 * down) * (1 + 0.05 * Math.cos(down * Math.PI * 18));
-    position.setXYZ(
-      i,
-      position.getX(i) * size,
-      1.75 - down * 0.45,
-      1.5 + 0.07 * down * down + position.getZ(i) * size * 0.8,
-    );
-  }
-  shape.computeVertexNormals();
-  return shape;
+// ---- The face ----
+
+const faceWidth = through([
+  [1.655, 0.11],
+  [1.69, 0.185],
+  [1.73, 0.238],
+  [1.825, 0.3],
+  [1.947, 0.335],
+  [2.135, 0.35],
+  [2.25, 0.352],
+  [2.31, 0.335],
+  [2.42, 0.22],
+]);
+const faceDepth = through([
+  [1.655, 1.42],
+  [1.67, 1.56],
+  [1.695, 1.635],
+  [1.735, 1.655],
+  [1.79, 1.635],
+  [1.86, 1.635],
+  [1.95, 1.62],
+  [2.05, 1.6],
+  [2.135, 1.59],
+  [2.22, 1.612],
+  [2.3, 1.606],
+  [2.42, 1.55],
+]);
+const noseRidge = through([
+  [1.898, 0],
+  [1.91, 0.07],
+  [1.928, 0.12],
+  [1.95, 0.132],
+  [1.975, 0.126],
+  [2.04, 0.096],
+  [2.1, 0.068],
+  [2.15, 0.045],
+  [2.2, 0.022],
+  [2.25, 0],
+]);
+
+// The eye: where its middle is, half its length, and how high its lids stand over the line between its corners.
+const EYE = { x: 0.16, y: 2.13, long: 0.098, over: 0.043, under: 0.026 };
+/** How far out of the eye a place is: below 0 inside. */
+function outOfEye(x, y) {
+  const along = (x - EYE.x) / EYE.long;
+  const up = y - EYE.y - 0.05 * (x - EYE.x);
+  const open = Math.max(0, 1 - along * along);
+  const lid = up > 0 ? up - EYE.over * open ** 0.7 : -up - EYE.under * open;
+  return Math.max(lid, (Math.abs(along) - 1) * EYE.long);
+}
+
+function features(x, y) {
+  const ridge = noseRidge(y);
+  const thin = lerp(0.046, 0.03, clamp((y - 1.94) / 0.12, 0, 1));
+  const eye = outOfEye(x, y);
+  const lips = Math.max(0, 1 - (x / 0.108) ** 2);
+  const parting = 1.829 + 0.08 * x * x;
+  return (
+    ridge * Math.exp(-(Math.abs(x / thin) ** 2.1)) +
+    0.056 * hill(x, y, 0.054, 1.927, 0.025, 0.022) + // the wings of the nose
+    0.014 * hill(x, y, 0.2, 1.98, 0.1, 0.075) + // cheeks
+    0.024 * hill(x, y, 0.16, 2.23, 0.13, 0.026) - // the brow
+    0.042 * hill(x, y, 0.15, 2.135, 0.115, 0.052) -
+    0.02 * hill(x, y, 0.075, 2.12, 0.035, 0.05) +
+    0.03 * Math.sqrt(Math.max(0, 1 - ((x - EYE.x) / 0.1) ** 2 - ((y - EYE.y - 0.008) / 0.046) ** 2)) +
+    0.013 * Math.exp(-(((eye - 0.008) / 0.0075) ** 2)) + // the rims of the lids
+    0.048 * lips ** 0.7 * Math.exp(-(((y - parting - 0.021) / 0.021) ** 2)) +
+    0.044 * lips * Math.exp(-(((y - parting + 0.023) / 0.021) ** 2)) -
+    0.016 * lips * Math.exp(-(((y - parting) / 0.006) ** 2)) -
+    0.012 * hill(x, y, 0.118, 1.826, 0.018, 0.02) -
+    0.014 * hill(x, y, 0, 1.765, 0.07, 0.014) -
+    0.008 * hill(x, y, 0, 1.878, 0.011, 0.02)
+  );
+}
+
+const face = () =>
+  sheet(150, 190, SKIN, (across, up) => {
+    const y = lerp(1.655, 2.42, up);
+    const turn = (across * 2 - 1) * QUARTER;
+    const x = faceWidth(y) * Math.sin(turn);
+    const front = Math.cos(turn) ** 0.72;
+    return [x, y, lerp(1.1, faceDepth(y), front) + features(Math.abs(x), y) * smooth(front * 2)];
+  });
+
+// An ear: a shell with a rim and a lobe, set flat against the cloth.
+const ear = (side) =>
+  sheet(28, 40, SKIN, (across, up) => {
+    const angle = across * Math.PI * 2;
+    const out = up;
+    const long = 0.128 - 0.02 * Math.sin(angle);
+    const rim = Math.exp(-(((out - 0.74) / 0.16) ** 2)) * 0.05 + (1 - out) * 0.012;
+    const lobe = 0.03 * hill(Math.cos(angle) * out, Math.sin(angle) * out, 0.1, -0.72, 0.3, 0.2);
+    return [
+      side * (0.392 + Math.cos(angle) * out * 0.044 - Math.sin(angle) * out * 0.012),
+      2.075 + Math.sin(angle) * out * long,
+      1.17 - Math.cos(angle) * out * 0.075 + rim + lobe - 0.06 * smooth((out - 0.9) * 10),
+    ];
+  });
+
+// ---- The headcloth ----
+
+const CORNER = { x: 0.479, y: 2.553 };
+const TIP = { x: 0.873, y: 1.69 };
+const TOP = 2.668;
+const clothWidth = (y) =>
+  y > CORNER.y
+    ? CORNER.x * Math.sqrt(Math.max(0, 1 - ((y - CORNER.y) / (TOP - CORNER.y)) ** 2))
+    : lerp(TIP.x, CORNER.x, (y - TIP.y) / (CORNER.y - TIP.y));
+const clothBack = through([
+  [1.55, 0.62],
+  [1.69, 0.5],
+  [2.0, 0.44],
+  [2.3, 0.47],
+  [2.5, 0.64],
+  [2.6, 0.88],
+  [2.668, 1.17],
+]);
+const STRIPE = 0.088;
+const pleat = (stripe) => 0.007 * Math.cos(stripe * Math.PI * 2);
+
+// The two wings, flat and facing forward, from the corners at the top to the points beside the jaw.
+const wing = (side) =>
+  sheet(
+    12,
+    120,
+    CLOTH,
+    (across, up) => {
+      const y = lerp(TIP.y - 0.02, CORNER.y, up);
+      const x = lerp(0.2, clothWidth(y), across);
+      const fold = pleat(y / STRIPE);
+      return [side * x * (1 + fold * across), y, CLOTH_FRONT + fold * (1 - across) - 0.03 * across * across];
+    },
+    (_, up) => [lerp(TIP.y - 0.02, CORNER.y, up) / STRIPE, 0],
+  );
+
+// The bag of cloth behind.
+const behind = () =>
+  sheet(
+    56,
+    110,
+    CLOTH,
+    (across, up) => {
+      const y = lerp(1.55, TOP, 1 - (1 - up) ** 1.4);
+      const turn = across * Math.PI;
+      const front = y > CORNER.y ? lerp(CLOTH_FRONT, 1.19, (y - CORNER.y) / (TOP - CORNER.y)) : CLOTH_FRONT;
+      const wide = y < TIP.y ? TIP.x * (1 - ((TIP.y - y) / 0.14) ** 2 * 0.25) : clothWidth(y);
+      const size = 1 + pleat(y / STRIPE);
+      const edge = front - 0.03 * smooth((CORNER.y + 0.02 - y) / 0.06);
+      return [
+        Math.cos(turn) * wide * size,
+        y,
+        edge - (edge - Math.min(edge, clothBack(y))) * Math.sin(turn) ** 0.85 * size,
+      ];
+    },
+    (_, up) => [lerp(1.55, TOP, 1 - (1 - up) ** 1.4) / STRIPE, 0],
+  );
+
+// Over the forehead: from a band that sits on the brow, up and back to the edge of the bag. Its stripes run backwards.
+const RAYS = 15;
+const forehead = () =>
+  sheet(
+    120,
+    36,
+    CLOTH,
+    (across, up) => {
+      const turn = (across * 2 - 1) * QUARTER;
+      const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+      const start = [0.392 * sin, 2.318 - 0.05 * sin * sin, lerp(1.17, 1.645, cos ** 0.72)];
+      const end = [CORNER.x * sin, CORNER.y + (TOP - CORNER.y) * cos, lerp(CLOTH_FRONT - 0.02, 1.2, cos)];
+      const over = [
+        lerp(start[0], end[0], 0.62),
+        lerp(CORNER.y - 0.02, TOP - 0.015, cos),
+        lerp(start[2], end[2], 0.14),
+      ];
+      const t = up;
+      const place = start.map(
+        (value, i) => value * (1 - t) ** 2 + 2 * over[i] * t * (1 - t) + end[i] * t * t,
+      );
+      const swell =
+        up < 0.12 ? 0.012 * Math.sin((up / 0.12) * Math.PI) : pleat(across * RAYS) * smooth((1 - up) * 6);
+      return [place[0] * (1 + swell), place[1] + swell * 0.5, place[2] + swell];
+    },
+    (across, up) => [across * RAYS, up < 0.115 ? 1 : 0],
+  );
+
+// The lappets that hang down on the chest. The table is how far forward the chest is, at four places across.
+const lappetEdge = through([
+  [1.02, 0.4],
+  [1.05, 0.5],
+  [1.16, 0.595],
+  [1.3, 0.632],
+  [1.49, 0.7],
+  [1.6, 0.79],
+  [1.69, 0.873],
+]);
+const CHEST = [0.28, 0.45, 0.6, 0.75].map((x, i) => ({
+  x,
+  far: through(
+    [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.69].map((y, row) => [
+      y,
+      [
+        [1.52, 1.5, 1.47, 1.43, 1.39, 1.35, 1.29, 1.25],
+        [1.45, 1.43, 1.4, 1.36, 1.3, 1.23, 1.13, 1.05],
+        [1.39, 1.37, 1.32, 1.27, 1.17, 1.06, 0.95, 0.9],
+        [1.28, 1.23, 1.18, 1.1, 0.97, 0.85, 0.8, 0.8],
+      ][i][row],
+    ]),
+  ),
+}));
+function chestAt(x, y) {
+  const next = clamp(
+    CHEST.findIndex((one) => one.x >= x),
+    1,
+    CHEST.length - 1,
+  );
+  const [near, far] = x > CHEST.at(-1).x ? CHEST.slice(-2) : [CHEST[next - 1], CHEST[next]];
+  return lerp(near.far(y), far.far(y), clamp((x - near.x) / (far.x - near.x), 0, 1));
+}
+const lappet = (side) =>
+  sheet(
+    20,
+    80,
+    CLOTH,
+    (across, up) => {
+      const y = lerp(1.02, TIP.y, up);
+      // The first and the last piece go down into the chest, as its edges.
+      const share = clamp((across - 0.05) / 0.9, 0, 1);
+      const x = lerp(0.285, lappetEdge(y), share);
+      const lies = Math.max(chestAt(x, y) + 0.05, CLOTH_FRONT + (TIP.y - y) * 0.36);
+      const down = across < 0.02 || across > 0.98 || up < 0.001 ? 0.3 : 0;
+      const joined = Math.max(
+        lerp(lies, CLOTH_FRONT, smooth((up - 0.86) * 9) * smooth(share * 3)),
+        chestAt(x, y) + 0.045,
+      );
+      return [side * x, y, joined + pleat(y / 0.05) * 0.6 - down];
+    },
+    (_, up) => [lerp(1.02, TIP.y, up) / 0.05, 0],
+  );
+
+// ---- What belongs to a pharaoh ----
+
+// The braided beard, tied on under the chin. Pieces of the real one are in London and Cairo.
+const beard = () =>
+  sheet(
+    40,
+    90,
+    BEARD,
+    (across, up) => {
+      const down = clamp((1 - up) / 0.97, 0, 1);
+      const y = 1.725 - down * 0.52;
+      const wide = lerp(0.102, 0.136, down);
+      const [front, back] = [1.7 + 0.2 * down ** 1.15, 1.25];
+      const angle = across * Math.PI * 2;
+      const squarer = (value) => Math.sign(value) * Math.abs(value) ** 0.42;
+      const size = up < 0.02 ? 0 : 1 + 0.02 * Math.cos(down * 34);
+      return [
+        squarer(Math.sin(angle)) * wide * size,
+        y,
+        lerp(back, front, 0.5) +
+          squarer(Math.cos(angle)) * ((front - back) / 2) * (size ? 1 + (size - 1) * 0.5 : 0),
+      ];
+    },
+    (_, up) => [(1 - up) * 11, 0],
+  );
+
+// The cobra over the forehead, rearing up with its hood spread.
+function cobra() {
+  const ball = (x, y, z, wide, high, deep) =>
+    new SphereGeometry(1, 18, 14).scale(wide, high, deep).translate(x, y, z);
+  return [
+    ball(0, 2.375, 1.665, 0.047, 0.085, 0.026),
+    ball(0, 2.465, 1.685, 0.024, 0.026, 0.042),
+    ball(0, 2.5, 1.6, 0.017, 0.03, 0.09),
+  ];
 }
 
 export const sphinxHead = () =>
   mergeGeometries([
-    parted(face(), SKIN),
-    parted(ear(-1), SKIN),
-    parted(ear(1), SKIN),
-    parted(new CylinderGeometry(0.25, 0.25, 0.5, 32, 1, true).translate(0, 1.66, 1.1), SKIN),
-    parted(headcloth(), CLOTH),
-    parted(beard(), BEARD),
-    ...cobra().map((shape) => parted(shape, GOLD)),
+    face(),
+    ear(-1),
+    ear(1),
+    painted(new CylinderGeometry(0.25, 0.27, 0.6, 40, 1, true).translate(0, 1.62, 1.12), SKIN),
+    wing(-1),
+    wing(1),
+    behind(),
+    forehead(),
+    lappet(-1),
+    lappet(1),
+    beard(),
+    ...cobra().map((shape) => painted(shape, GOLD)),
   ]);
 
+const number = (value) => value.toFixed(4);
 const PAINT = `#include <color_fragment>
 {
   float X = abs(headAt.x), y = headAt.y, z = headAt.z;
   float dots = max(length(dFdx(headAt)), length(dFdy(headAt)));
   float cloud = texture2D(grainPicture, headAt.xy * 0.4 + headAt.z * 0.3).r - 0.5;
   float mottle = texture2D(grainPicture, headAt.xy * 1.1 + headAt.z * 0.5).g - 0.5;
-  vec3 paint = vec3(0.76, 0.44, 0.29);
+  vec3 paint = vec3(0.77, 0.43, 0.28);
+  vec3 black = vec3(0.11, 0.10, 0.14);
   if (headPart < 0.5) {
-    if (z > 1.25 && y > 1.62) {
-      // Full lips, closed, with hardly a smile.
-      float meet = 1.827 + 0.45 * X * X;
-      float round = max(0.0, 1.0 - pow(X / 0.112, 2.0));
-      float lips = y > meet ? y - meet - 0.030 * round * (1.0 - 0.22 * exp(-X * X * 1500.0)) : meet - y - 0.036 * round;
-      layOn(paint, max(X - 0.112, lips), vec3(0.60, 0.27, 0.19), dots);
-      layOn(paint, max(X - 0.118, abs(y - meet) - 0.0032), vec3(0.33, 0.14, 0.11), dots);
-      // Long eyes under heavy lids, looking far away, drawn round with black as people did.
-      vec2 eye = vec2(X - 0.158, y - 2.098 - 0.10 * (X - 0.158));
-      float open = max(0.0, 1.0 - pow(abs(eye.x) / 0.088, 2.0));
-      float lid = eye.y > 0.0 ? eye.y - 0.036 * sqrt(open) : -eye.y - 0.025 * open;
-      vec3 black = vec3(0.10, 0.09, 0.13);
-      layOn(paint, max(abs(eye.y + 0.10 * eye.x - 0.004) - 0.0095, max(0.075 - eye.x, eye.x - 0.19)), black, dots);
-      layOn(paint, max(lid - 0.0095, max(-eye.x - 0.094, eye.x - 0.098)), black, dots);
-      float almond = max(lid, abs(eye.x) - 0.088);
-      layOn(paint, almond, vec3(0.93, 0.89, 0.79), dots);
-      layOn(paint, max(length(eye - vec2(0.0, 0.008)) - 0.031, almond), vec3(0.12, 0.08, 0.07), dots);
-      // The brow runs along above the eye, as straight as the line beside it.
-      float brow = 2.204 - 1.3 * pow(max(X - 0.13, 0.0), 2.0) - 1.2 * pow(max(0.13 - X, 0.0), 2.0);
-      layOn(paint, max(abs(y - brow) - 0.0115, max(0.05 - X, X - 0.325)), vec3(0.12, 0.15, 0.27), dots);
+    if (z > 1.2 && y > 1.66) {
+      float along = X / 0.106;
+      float round = max(0.0, 1.0 - along * along);
+      float meet = 1.829 + 0.08 * X * X;
+      float lips = y > meet ? y - meet - 0.036 * pow(round, 0.8) * (1.0 - 0.2 * exp(-X * X * 1800.0)) : meet - y - 0.042 * round;
+      layOn(paint, max(X - 0.106, lips), vec3(0.64, 0.30, 0.21), dots);
+      layOn(paint, max(X - 0.109, abs(y - meet) - 0.0028), vec3(0.36, 0.16, 0.12), dots);
+      // The eye has the shape of the carved lids. Its paint runs on towards the ear, as people wore it.
+      vec2 eye = vec2(X - ${number(EYE.x)}, y - ${number(EYE.y)} - 0.05 * (X - ${number(EYE.x)}));
+      float open = max(0.0, 1.0 - pow(eye.x / ${number(EYE.long)}, 2.0));
+      float lid = eye.y > 0.0 ? eye.y - ${number(EYE.over)} * pow(open, 0.7) : -eye.y - ${number(EYE.under)} * open;
+      float outside = max(lid, abs(eye.x) - ${number(EYE.long)});
+      layOn(paint, max(lid - 0.0085, abs(eye.x) - ${number(EYE.long)} - 0.004), black, dots);
+      layOn(paint, max(abs(eye.y - 0.002) - 0.0075, max(0.085 - eye.x, eye.x - 0.175)), black, dots);
+      layOn(paint, outside, vec3(0.93, 0.89, 0.80), dots);
+      layOn(paint, max(length(eye - vec2(-0.004, 0.014)) - 0.034, outside), vec3(0.13, 0.08, 0.06), dots);
+      float brow = 2.236 - 1.9 * pow(X - 0.15, 2.0);
+      layOn(paint, max(abs(y - brow) - 0.0095 * smoothstep(0.03, 0.09, X), max(0.05 - X, X - 0.3)), black, dots);
     }
     paint *= 1.0 + mottle * 0.13 + cloud * 0.12;
   } else if (headPart < 1.5) {
-    // The stripes dip towards the front, and a gold band goes round the forehead.
-    float stripe = abs(fract((y - 0.03 * X) / ${STRIPE.toFixed(3)}) - 0.5) * ${STRIPE.toFixed(3)};
-    paint = vec3(0.96, 0.75, 0.30);
-    layOn(paint, stripe - 0.031, vec3(0.16, 0.38, 0.69), dots);
-    layOn(paint, max(abs(y - 2.335 + 0.10 * X * X) - 0.032, 0.0 - z), vec3(0.97, 0.76, 0.28), dots);
-    layOn(paint, max(abs(abs(y - 2.335 + 0.10 * X * X) - 0.030) - 0.004, 0.0 - z), vec3(0.62, 0.40, 0.12), dots);
+    float wide = max(fwidth(headDye.x), 1e-5);
+    paint = mix(vec3(0.95, 0.74, 0.31), vec3(0.15, 0.36, 0.66), clamp(0.5 + (abs(fract(headDye.x) - 0.5) - 0.19) / wide, 0.0, 1.0));
+    paint = mix(paint, vec3(0.97, 0.76, 0.30), smoothstep(0.45, 0.55, headDye.y));
     paint *= 1.0 + mottle * 0.14 + cloud * 0.12;
   } else if (headPart > 2.5) {
-    paint = vec3(0.15, 0.27, 0.47) * (1.0 + mottle * 0.2);
+    float wide = max(fwidth(headDye.x), 1e-5);
+    paint = mix(vec3(0.14, 0.27, 0.47), vec3(0.90, 0.69, 0.28), clamp(0.5 + (0.06 - abs(fract(headDye.x) - 0.5)) / wide, 0.0, 1.0));
+    paint *= 1.0 + mottle * 0.15;
   } else {
     paint = vec3(0.97, 0.76, 0.28);
-    if (z > 1.625 && y < 2.43) {
-      layOn(paint, max(X - 0.02, abs(y - 2.385) - 0.035), vec3(0.75, 0.24, 0.15), dots);
+    if (z > 1.675 && y < 2.43) {
+      layOn(paint, max(X - 0.018, abs(y - 2.375) - 0.04), vec3(0.75, 0.24, 0.15), dots);
     }
   }
   diffuseColor.rgb = paint * paint * (paint * 0.3 + 0.7);
 }`;
-const NAMES = "varying vec3 headAt;\nvarying float headPart;\n";
+const NAMES = "varying vec3 headAt;\nvarying float headPart;\nvarying vec2 headDye;\n";
 
-export const sphinxHeadLook = new MeshStandardMaterial({ color: "#fff", roughness: 0.95 });
+export const sphinxHeadLook = new MeshStandardMaterial({ color: "#fff", roughness: 0.95, side: DoubleSide });
 sphinxHeadLook.onBeforeCompile = (shader) => {
   shader.uniforms.grainPicture = { value: grainPicture() };
   shader.vertexShader =
     NAMES +
-    "attribute float part;\n" +
+    "attribute float part;\nattribute vec2 dye;\n" +
     shader.vertexShader.replace(
       "#include <begin_vertex>",
-      () => "#include <begin_vertex>\nheadAt = position;\nheadPart = part;",
+      () => "#include <begin_vertex>\nheadAt = position;\nheadPart = part;\nheadDye = dye;",
     );
   shader.fragmentShader =
     NAMES +
