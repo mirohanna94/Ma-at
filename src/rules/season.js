@@ -55,6 +55,8 @@ import { grownChildrenPassSeason } from "./grown-children.js";
 import { askWhoGoesHungry } from "./hunger.js";
 import { landPassesSeason } from "./land.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
+import { stoneWaitsForTheFlood } from "../events/before-the-flood.js";
+import { acaciaIsWantedTwice } from "../events/acacia-wanted.js";
 import { harbourPassSeason } from "./harbour-season.js";
 import { inventionsCome } from "./learning.js";
 import { roadsPassSeason } from "../roads/roads-season.js";
@@ -420,6 +422,8 @@ export function passSeason() {
     feluccasPassSeason();
     harbourPassSeason();
     guildsPassSeason();
+    stoneWaitsForTheFlood();
+    acaciaIsWantedTwice();
     roadsPassSeason();
     armyPassesSeason(stoneUsed > 0);
     familiesPassSeason();

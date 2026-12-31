@@ -30,6 +30,7 @@ import {
   takeOldSphinxes,
 } from "./roads.js";
 import { roadsWanted } from "../mines/mine-roads.js";
+import { howLongItLasts, minersMayWarn } from "../mines/miners-word.js";
 import { CITY_SPOTS } from "../map/geography.js";
 import { roadAt } from "../map/road-lines.js";
 import { treesInTheWay } from "../canals/woods-in-the-way.js";
@@ -146,6 +147,10 @@ export function askAboutRoads(first) {
             sub: costOf(id),
             ok: () => canLay(id),
             f: () => {
+              const warned = kind === "desert" && !roadOf(id) && minersMayWarn(id, () => begin(id));
+              if (warned) {
+                return warned;
+              }
               begin(id);
               const trees = treesInTheWay(id).length > 0;
               return says(who, "pleased", trees ? words.trees : words.begun);
@@ -155,7 +160,7 @@ export function askAboutRoads(first) {
           other,
           leave,
         ],
-        calmAsks(words.asks),
+        calmAsks(kind === "desert" && !roadOf(id) ? [howLongItLasts(id), ...words.asks] : words.asks),
       ),
     );
   };
