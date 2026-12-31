@@ -85,7 +85,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Mines that run dry](mines/) | Mines turn up around the desert and run out, and their roads are carried on or torn up. The miners’ guild says how long one will last, and may lie | In the game: `src/mines/`. So is the guild’s word (approved 2026-12-31) |
 | [Day and night](day-and-night/) | A day of two and a half minutes on the map, with a gold evening, a short blue night and lamps in the towns | Approved (2026-12-30). In the game: `src/art/daylight.js`, `src/art/hours.js` |
 | [Who sees the pharaoh](who-sees-pharaoh/) | People wait at the door as faces in stone instead of popping up, and you see them or leave them to the vizier or the queen | Approved (2026-12-30). In the game: `src/audience/` |
-| [Oaths, and who your pharaoh is](oaths/) | What you do changes your pharaoh's own sliders, the sliders decide what you can say, and one day the oath | Deeds: approved, in the game: `src/rules/nature.js`. Answers: approved, in the game: `src/rules/what-you-would-say.js`. Oaths: a write-up only |
+| [Oaths, and who your pharaoh is](oaths/) | What you do changes your pharaoh's own sliders, the sliders decide what you can say, and one day the oath | Deeds: approved, in the game: `src/rules/nature.js`. Answers: approved, in the game: `src/rules/what-you-would-say.js`. A vision that offers another oath: asked for, built on a branch, waiting for a yes: `src/rules/visions.js`. More oaths: a write-up only |
 
 ## Decided for the whole game
 

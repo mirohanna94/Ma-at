@@ -20,9 +20,11 @@ const LEANS = 0.5; // a trait turns at 2, so what was done counts before it does
 
 export const traitsNow = ({ tr, lean = [] }) => tr.map((trait, at) => trait + (lean[at] || 0) * LEANS);
 
+// Without the bit of chance below.
+export const howItFits = (oath, king) => FITS[oath](traitsNow(king));
+
 export function oathThatFits(king) {
-  const traits = traitsNow(king);
-  const fit = Object.keys(FITS).map((oath) => [oath, FITS[oath](traits) + random() * TIE]);
+  const fit = Object.keys(FITS).map((oath) => [oath, howItFits(oath, king) + random() * TIE]);
   return fit.reduce((best, one) => (one[1] > best[1] ? one : best))[0];
 }
 

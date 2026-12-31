@@ -104,5 +104,17 @@ will know that I love them; open storehouses; no thief will reach my door again;
 father's name forgotten; the city that shut its gates will pay; more gold than anybody can count; nobody speaks against me
 twice.
 
-What is there already: `src/text/oaths.js` has four oaths, `askForOath` in `src/rules/king.js` offers three of them, and
-`changeOfHeart` in the same file lets some pharaohs swear again. That last one is a choice, so the vision would replace it.
+### The vision
+
+**Asked for** (2026-12-31): "you get a vision and you can choose to accept or not accept new oath". Built on a branch, waiting
+for a yes.
+
+- It comes once in a reign at most, after five seasons or more, and only when another oath fits the pharaoh's sliders clearly
+  better than the one that was sworn. If you've already broken the oath, it takes less. Nobody can ask for it.
+- There is a dream for each oath. Then you swear the new one or keep the old one. Only a very doubting pharaoh can say that it
+  was the supper.
+- If you swear again, whoever had counted on the old oath comes in the morning, and minds. If you refuse, people hear of it, and
+  like you better for keeping your word. Both can be heard of again months later.
+- Rules: `src/rules/visions.js`. Words: `src/text/visions.js`. It replaces `changeOfHeart`, which only offered two of the oaths.
+
+What is there already: `src/text/oaths.js` has four oaths, and `src/rules/swearing.js` picks the one that fits.
