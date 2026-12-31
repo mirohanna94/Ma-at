@@ -88,7 +88,7 @@ export function addRiverStrip(near, far, height, look, fromX = -30, toX = 97, st
 }
 
 // The bank itself: a slope of wet mud between the fields and the river, so that the water has a clean edge to run up to.
-const BANK_TOP = 0.083;
+export const BANK_TOP = 0.083;
 function buildBanks() {
   const dry = new Color("#a5835a");
   const wet = new Color("#5f4a30");

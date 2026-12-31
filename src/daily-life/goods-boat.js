@@ -59,6 +59,7 @@ const SPEARS = bundles("spearBundle", 1, 3, [0.4, 0.08, 0.05]);
 const GOLD = bundles("goldBag", 3, 2, [0.15, 0.14, 0.09]);
 const FROM_COPPER = {
   homes: bundles("bowlStack", 3, 2, [0.16, 0.16, 0.1]),
+  abroad: bundles("bowlStack", 3, 2, [0.16, 0.16, 0.1]),
   tools: bundles("adzeBundle", 1, 3, [0.36, 0.08, 0.055]),
 };
 export const ALL_BUNDLES = [POTS, CLOTH, ROLLS, SPEARS, GOLD, ...Object.values(FROM_COPPER), BREAD];

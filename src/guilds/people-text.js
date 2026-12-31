@@ -39,7 +39,7 @@ export const GUILD_PEOPLE = {
   },
   merchants: {
     n: "merchants",
-    note: "While they’re at home, they bring in gold, cedar from Byblos, and myrrh from the south",
+    note: "While they’re at home, they sell what your other guilds make and pay you tax on it, and they bring in cedar from Byblos and myrrh from the south",
     homeNote: "At home they buy and sell",
   },
   keepers: {

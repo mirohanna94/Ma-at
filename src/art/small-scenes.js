@@ -57,6 +57,14 @@ export function asHigh(x, z, height) {
   const [drawnX, drawnZ] = onTheLand([x, z]);
   return land(x, z) + (height - land(drawnX, drawnZ)) / frame.size;
 }
+/** The other way round: how high on the map something is drawn that has this height at this place in the scene. */
+export function asDrawn(x, z, height) {
+  if (!frame) {
+    return height;
+  }
+  const [drawnX, drawnZ] = onTheLand([x, z]);
+  return land(drawnX, drawnZ) + (height - land(x, z)) * frame.size;
+}
 export const sceneSize = () => frame?.size ?? 1;
 /** Whether the scene stands on the open ground of a city that has grown over the place, such as its quay. */
 export const inOpenCity = () => !!frame?.openCity;

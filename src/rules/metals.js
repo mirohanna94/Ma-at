@@ -17,7 +17,7 @@ import { random } from "./random.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
 import { acaciaArrives, BURNS, burnForOneCrew, furnacesFed, HOTTER } from "./acacia.js";
-import { giveOutGoods } from "./copper-goods.js";
+import { giveOutGoods, platesPay } from "./copper-goods.js";
 import { GOODS_NOTES } from "../text/copper-goods.js";
 import { ACACIA_NOTES } from "../text/acacia.js";
 import { linenArrives } from "./linen.js";
@@ -363,7 +363,9 @@ function workMetal(crew, shop, metal, store) {
     note(fill(METAL_NOTES.refined, { ...facts, raw: used, gold: made }), "good");
   } else if (shop === "crafts") {
     const what = giveOutGoods(made, share, crew.city);
-    note(fill(GOODS_NOTES.made[what], { ...facts, copper: used }), "good");
+    const gold = what === "abroad" ? platesPay(made, share) : 0;
+    bringGold(gold);
+    note(fill(GOODS_NOTES.made[what], { ...facts, copper: used, gold }), "good");
   } else {
     addWeapons(made, share); // a guild's are the sharpest
     note(fill(METAL_NOTES.made, { ...facts, quality: qualityOf(share), men: inHundreds(made) }), "good");

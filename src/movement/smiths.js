@@ -45,6 +45,7 @@ const MAKES = {
   gold: { metal: "gold", piece: "goldPiece", bundle: "goldBag", lies: nested },
   spears: { metal: "copper", piece: "oneSpear", bundle: "spearBundle", lies: crossed },
   homes: { metal: "copper", piece: "bowlPiece", bundle: "bowlStack", lies: nested },
+  abroad: { metal: "copper", piece: "bowlPiece", bundle: "bowlStack", lies: nested },
   tools: { metal: "copper", piece: "oneAdze", bundle: "adzeBundle", lies: crossed },
   temples: { metal: "copper", piece: "doorPiece" },
 };
