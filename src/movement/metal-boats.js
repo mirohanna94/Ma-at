@@ -3,7 +3,7 @@
 import { manBoat, noteBoat } from "./boats-afloat.js";
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
-import { sailPace, underSail } from "../art/sails.js";
+import { underSail } from "../art/sails.js";
 import { OARS } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { showMines } from "../art/workplaces.js";
@@ -19,7 +19,8 @@ import { smokeOf } from "./desert-life.js";
 import { landShows, waterTop } from "./river-people.js";
 import { CARGO, CEDAR, lowWhenWorn, piecesOf, sizeAboard } from "./cargo.js";
 import { animateLoading, castOff, moveQuay, startLoading } from "./quayside.js";
-import { clearWater, headingOf, hullSize, LANE, sail } from "./river-traffic.js";
+import { sailsOn } from "./sail-stops.js";
+import { clearWater, headingOf, hullSize, LANE } from "./river-traffic.js";
 
 const SPEED = 3; // when a month has passed, the boat catches up with where it ought to be
 const A_MONTH = 40; // seconds that it takes to drift most of a month's way while the pharaoh looks on
@@ -63,7 +64,7 @@ function follow(key, loads, atOnce) {
     boat = {
       from: load.from,
       by: load.by,
-      group: load.by === "boat" ? load.boat : load.id, // which boats change their sails together
+      group: load.by === "boat" ? load.boat : load.id,
       age: 0,
       months: load.months,
       x: again ? boat.x : load.from + (goalOf(load) - load.from) * ((load.of - load.months) / load.of),
@@ -129,8 +130,12 @@ function sailOn(boat, id, seconds, time) {
       }
       hull.x = boat.x;
     }
-    const speed = clamp(left * 1.5, -SPEED, SPEED) * sailPace(boat.group + hull.place);
-    const ship = sail(name, { x: hull.x, d: start, speed, long, wide, seconds, lane: way * LANE });
+    const speed = clamp(left * 1.5, -SPEED, SPEED);
+    const ship = sailsOn(name, {
+      ...{ x: hull.x, d: start, speed, long, wide, seconds, lane: way * LANE },
+      mayStop: kind === "felucca" || way > 0, // the others are rowed
+      until: boat.wants - behind,
+    });
     hull.x = ship.x;
     if (hull.place === 0) {
       boat.x = ship.x;
@@ -139,14 +144,14 @@ function sailOn(boat, id, seconds, time) {
       return false; // it only had to be seen to arrive
     }
     if (landShows(hull.x)) {
-      drawBoat(boat, ship, way, time, hull.place);
+      drawBoat(boat, ship, way, time, hull.place, name);
     }
     return true;
   });
 }
 
 let drawn = 0;
-function drawBoat(boat, ship, way, time, place) {
+function drawBoat(boat, ship, way, time, place, name) {
   const number = drawn++;
   const { x } = ship;
   const z = riverZ(x) + ship.d;
@@ -159,7 +164,7 @@ function drawBoat(boat, ship, way, time, place) {
   const hull = (hulls[number] ??= addMesh(models.felucca, paintedMaterial));
   const torn = boat.fleetBoat && sailIsTorn(boat.fleetBoat);
   const kind = boat.by === "felucca" ? "felucca" : torn ? "cedarBoatTorn" : "cedarBoat";
-  hull.geometry = rowing ? models.cedarBoatRowing : models[underSail(kind, boat.group + place)];
+  hull.geometry = rowing ? models.cedarBoatRowing : models[underSail(kind, name)];
   hull.scale.setScalar(size);
   hull.visible = true;
   hull.position.set(x, y, z);
@@ -167,7 +172,7 @@ function drawBoat(boat, ship, way, time, place) {
   noteBoat(boat.by === "felucca" ? "felucca" : "cedarBoat", x, z, hull.rotation.y, size);
   if (!rowing) {
     const crew = boat.by === "felucca" ? "felucca" : "cedarBoat";
-    manBoat(crew, `load ${boat.group} ${place}`, boat.group + place, x, y, z, hull.rotation.y, size);
+    manBoat(crew, name, boat.group + place, x, y, z, hull.rotation.y, size);
   }
   const sin = Math.sin(hull.rotation.y);
   const cos = Math.cos(hull.rotation.y);

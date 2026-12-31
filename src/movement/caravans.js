@@ -4,7 +4,7 @@ import { isSeenAsHeld } from "./raid-clock.js";
 import { berth, headingOf, hullSize, sail } from "./river-traffic.js";
 import { cityModels } from "../art/city-models.js";
 import { drawSmall } from "../art/small-scenes.js";
-import { sailPace } from "../art/sails.js";
+import { sailPace, underSail } from "../art/sails.js";
 import { putThing, putWalking } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { DESERT_PLACES, wayToFields } from "../map/desert-spots.js";
@@ -171,7 +171,7 @@ function drawBoat(caravan, sailed, loaded, seconds) {
       return;
     }
   } else {
-    const speed = -Math.min(FASTEST, 0.15 + sailed * 0.15) * sailPace();
+    const speed = -Math.min(FASTEST, 0.15 + sailed * 0.15) * sailPace("caravan " + name);
     const ship = sail("caravan " + name, { x: boatX, d: away, speed, long, wide, seconds });
     boatX = ship.x;
     away = ship.d;
@@ -180,7 +180,7 @@ function drawBoat(caravan, sailed, loaded, seconds) {
   caravan.boatX = boatX;
   const y = waterTop() + 0.03;
   const z = riverZ(boatX) + away;
-  putThing("felucca", boatX, y, z, turn, BOAT_SIZE * leaving);
+  putThing(underSail("felucca", "caravan " + name), boatX, y, z, turn, BOAT_SIZE * leaving);
   for (let i = 0; i < Math.round(loaded * donkeys); i++) {
     const kind = load === "gold" ? "sack" : i % 2 ? "pot" : "sack";
     putThing(kind, boatX - 0.16 + i * 0.12, y + 0.16, z, 0, leaving);

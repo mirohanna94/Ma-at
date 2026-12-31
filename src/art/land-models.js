@@ -12,6 +12,7 @@ import { WOOD_LAND } from "./acacia-models.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
 import { ROAD_FLAT, ROAD_MODELS } from "./road-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
+import { SAILING_SHAPES, WORKING_SHAPES } from "./sails.js";
 import {
   box,
   cylinder,
@@ -300,13 +301,11 @@ const BUILDERS = {
     ),
     box(0.4, 0.02, 0.02, WOOD, 0.3, 0.16, 0),
   ],
-  felucca: { copy: "felucca", look: () => PAINTED },
+  // With each of their sails (sails.js).
   ...Object.fromEntries(
-    [1, 2, 3].map((group) => [`felucca${group}`, { copy: `felucca${group}`, look: () => PAINTED }]),
+    [...SAILING_SHAPES, ...WORKING_SHAPES].map((name) => [name, { copy: name, look: () => PAINTED }]),
   ),
   feluccaTiedUp: { copy: "feluccaTiedUp", look: () => PAINTED },
-  cedarBoat: { copy: "cedarBoat", look: () => PAINTED },
-  cedarBoatTorn: { copy: "cedarBoatTorn", look: () => PAINTED },
   cedarBoatTiedUp: { copy: "cedarBoatTiedUp", look: () => PAINTED },
   cedarBoatRowing: { copy: "cedarBoatRowing", look: () => PAINTED },
   canoe: { copy: "canoe", look: () => PAINTED },
