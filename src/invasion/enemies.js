@@ -1,6 +1,8 @@
 // Who marches on Egypt, and why. The state of a march is kept in state.invasion, explained in docs/STATE.md.
 import { isWalled } from "../guilds/city-walls.js";
 import { scoutsSee } from "../horses/horses.js";
+import { scoutsSpot, seasonsAhead } from "../medjay/scouts.js";
+import { peopleTell } from "../medjay/streets.js";
 import { companiesAt, THEBES } from "../army/companies.js";
 import { spyWeighs } from "../army/spy.js";
 import { comparedInWords, sizeInWords } from "../army/words.js";
@@ -123,10 +125,12 @@ export function setOut() {
   const [foe, why] = chosen;
   const city = +draw(targets(foe));
   const spy = state.pers.eyes || { honest: 1 };
-  const spySees = !!state.towers || (spy.honest > 0.4 && random() < 0.6);
+  const spySees = !!state.towers || (spy.honest > 0.4 && random() < 0.6 * peopleTell());
   // Riders far out in the desert see them as early as a spy does, and they have no reason to lie about it.
   const ridersSee = scoutsSee();
-  const early = spySees || ridersSee;
+  // Scouts from the school are further out than either, and are the first to know.
+  const scoutsKnow = scoutsSpot();
+  const early = scoutsKnow || spySees || ridersSee;
   const { noble } = state.cities[city];
   // A leader who can't stand you, or who loves gold and keeps things to himself, may have come to an agreement.
   const agreed =
@@ -143,9 +147,9 @@ export function setOut() {
       1,
       5,
     ),
-    seenBy: spySees ? "eyes" : ridersSee ? "riders" : "border",
+    seenBy: scoutsKnow ? "scouts" : spySees ? "eyes" : ridersSee ? "riders" : "border",
     began: state.turn,
-    at: state.turn + (early ? 2 : 1),
+    at: state.turn + (scoutsKnow ? seasonsAhead() : early ? 2 : 1),
     chief: makeChief(foe, ENEMIES[foe].names),
     ask: [],
     inside: random() < agreed ? 1 : 0,

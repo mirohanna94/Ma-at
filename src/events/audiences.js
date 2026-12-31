@@ -53,6 +53,7 @@ import { giftOptions, whoLikesWine } from "./wine-gifts.js";
 import { tasterOptions } from "../rules/taster.js";
 import { monthsLeft, spendWholeSeason, spendMonth } from "../rules/time.js";
 import { stableOption } from "../horses/scenes.js";
+import { sendForChief, talkWithChief } from "../medjay/scenes.js";
 import { visitTrader } from "../rules/trade.js";
 import { watchTurnedPriest } from "../rules/turned.js";
 import { enemyStrength, planWar } from "../rules/war.js";
@@ -187,6 +188,9 @@ function talkWith(who, evening) {
   }
   if (who === "trader") {
     return visitTrader();
+  }
+  if (who === "medjay") {
+    return talkWithChief();
   }
   // Their face, which isn’t always the truth, and whatever is still on their mind.
   const shown = official.f ? loyaltyShown(official.f) : 50;
@@ -722,6 +726,7 @@ function talkWith(who, evening) {
       "I’ve brought the accounts with me, my lord, and I’ve also brought the ones that I keep for myself, which aren’t so tidy, but which I believe. Where would you like to begin?";
     const eaten = grainEaten();
     answer.opts = [
+      ...sendForChief(),
       {
         t: "Will the grain last?",
         f: () => {

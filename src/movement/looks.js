@@ -475,6 +475,12 @@ const workers = crowd(11, (dice) => manWith(dice, forWork, WORKING_HAIR));
 const heavyWorkers = crowd(23, (dice) => manWith(dice, forHeavyWork, WORKING_HAIR, 0.05));
 const townsmen = crowd(37, (dice) => manWith(dice, forTown, TOWN_HAIR));
 const soldiers = crowd(41, (dice) => manWith(dice, forWar, SOLDIERS_HAIR, 0.03));
+// The Medjay all wear the same red cloth, a strap across the chest and a feather, so that everybody sees who they are.
+const forTheWatch = (dice) => [
+  ["loincloth", "#b5442e"],
+  ["sash", pick(dice, LEATHER)],
+  ["feather", "#ffffff"],
+];
 const women = crowd(53, aWoman);
 const widows = crowd(67, aWidow);
 const children = crowd(79, aChild);
@@ -501,6 +507,14 @@ export function workerLook(number, place) {
   return from(HEAVY_WORK.includes(place) ? heavyWorkers : workers, number);
 }
 export const soldierLook = (number) => from(soldiers, number);
+// Thrown the first time that somebody needs one.
+let medjay = null;
+export const medjayLook = (number) => {
+  medjay ??= Array.from({ length: 24 }, (_, i) =>
+    manWith(diceFrom(900 + i), forTheWatch, SOLDIERS_HAIR, 0.03),
+  );
+  return medjay[Math.abs(Math.floor(number)) % medjay.length];
+};
 export const womanLook = (number) => from(women, number);
 export const manLook = (number) => from(townsmen, number);
 export const widowLook = (number) => from(widows, number);

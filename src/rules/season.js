@@ -71,6 +71,7 @@ import { minesPassSeason } from "../mines/mines-season.js";
 import { spiesInFamily } from "./marriage.js";
 import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
+import { desertRaidsPassSeason } from "../medjay/desert-raids.js";
 import { desertTakesItsShare, rockDug, mineGold } from "./mine.js";
 import { vizierKeeps } from "./vizier-plan.js";
 import {
@@ -293,6 +294,7 @@ export function passSeason() {
   cityCrewsPassSeason();
   crewsPassSeason(state.last[state.season]);
   desertTakesItsShare(state.last[state.season].mine);
+  desertRaidsPassSeason(state.last[state.season], stoneUsed > 0);
   townspeopleGoHome();
   childrenGrowUp(stoneUsed > 0);
   childrenPassSeason(stoneUsed > 0);
