@@ -111,6 +111,7 @@ function masonsWalkOff() {
       },
       {
         t: "Nobody leaves until it’s finished.",
+        unlike: "very open",
         sub: "They keep building",
         f: () => {
           state.site.forced = 1;

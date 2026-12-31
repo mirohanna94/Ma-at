@@ -233,6 +233,7 @@ export function caravansReturn() {
         },
         {
           t: "Then what use are you?",
+          unlike: "very gentle",
           f: () => {
             recordDeed("scorn");
             return answer(

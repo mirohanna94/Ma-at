@@ -131,6 +131,7 @@ const plan = {
   ways: {
     turn: {
       t: "Let {newGod} have the temple.",
+      unlike: "very devout",
       sub: "The city changes its god",
       does: (facts) => {
         doDeed(
@@ -167,6 +168,7 @@ const plan = {
     },
     stay: {
       t: "{god} was there first, and {god} stays.",
+      unlike: "very gentle",
       sub: "The singers go back to {home}",
       does: (facts) => {
         newcomersLeave(facts.city);
@@ -184,6 +186,7 @@ const plan = {
     },
     feed: {
       t: "Open {god}’s temple to them, and feed them there. Ask me again in a year.",
+      unlike: "very grasping",
       cost: { grain: 6 },
       does: (facts) => {
         doDeed("You had a temple opened and its people fed", { bread: 3, gods: 1 });

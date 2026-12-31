@@ -250,6 +250,7 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
       opts: [
         {
           t: SPLIT.let.t,
+          unlike: "very harsh",
           f: () => {
             theyAreSeenToLeave();
             left.forEach((company) => feel(company, { you: 6 }));
@@ -262,6 +263,7 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
         },
         {
           t: SPLIT.pardon.t,
+          unlike: "very harsh",
           f: () => {
             theyAreSeenToLeave();
             armyStore().left.pardon = 1;
@@ -352,8 +354,9 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
     }
     list.forEach((company) => feel(company, { you: -6 }));
     note(say(STANDOFF_NOTES.chained), "odd");
-    const end = ([t, text], does) => ({
+    const end = ([t, text], does, unlike) => ({
       t: say(t),
+      unlike,
       f: () => {
         does?.();
         emptied();
@@ -366,11 +369,15 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
       text: say(CHAINED.held),
       opts: [
         end(CHAINED.heldOpts.exile),
-        end(CHAINED.heldOpts.kill, () => {
-          recordDeed("kill");
-          list.forEach((company) => feel(company, { you: -8 }));
-          doDeed(say("You had {leader} put to death"), { mercy: -3, justice: 1 });
-        }),
+        end(
+          CHAINED.heldOpts.kill,
+          () => {
+            recordDeed("kill");
+            list.forEach((company) => feel(company, { you: -8 }));
+            doDeed(say("You had {leader} put to death"), { mercy: -3, justice: 1 });
+          },
+          "gentle",
+        ),
       ],
     };
   }

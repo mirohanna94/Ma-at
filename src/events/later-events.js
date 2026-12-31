@@ -204,6 +204,7 @@ onLater({
             doDeed("You owned up about the painted bull", { truth: 3, gods: 1 });
             hearLater("bull-real", [2, 4]);
           },
+          unlike: "very guarded",
         },
       ),
       ask(
@@ -215,6 +216,7 @@ onLater({
             doDeed("You had the bull painted again", { truth: -2, gods: -2 });
             hearLater("bull-gentle", [6, 9]);
           },
+          unlike: "devout, very open",
         },
       ),
     ],
@@ -300,6 +302,7 @@ onLater({
               doDeed("You told an old man that you’d never ordered the sun", { truth: 3, mercy: 1 });
               cheerEveryone(1);
             },
+            unlike: "very guarded",
           },
         ),
         ask(
@@ -311,6 +314,7 @@ onLater({
               doDeed("You let people believe that you’d put out the sun", { truth: -3, mercy: -1 });
               cheerEveryone(-3);
             },
+            unlike: "open",
           },
         ),
       ],
@@ -371,6 +375,7 @@ onLater({
           {
             mood: "hurt",
             does: () => doDeed("You had your nurse told that there was no scar", { truth: -2, kin: -1 }),
+            unlike: "very open",
           },
         ),
       ],
@@ -481,6 +486,7 @@ onLater({
               doDeed("You made it a rule that miners are counted by name", { justice: 2, mercy: 2 });
               hearLater("mine-count", [5, 9]);
             },
+            unlike: "very harsh",
           },
         ),
         ask(
@@ -517,12 +523,17 @@ onLater({
               spend("gold", 2);
               doDeed("You brought the dead miners out, and buried them", { mercy: 2, gods: 1, justice: 1 });
             },
+            unlike: "very harsh",
           },
         ),
         ask(
           "Close it, and see that he gets the donkey.",
           "It’s a woman who’s to have it, Pharaoh. His sister. I’ll take it to her myself. I’ll have to tell her how we came to know.",
-          { mood: "hurt", does: () => doDeed("You closed the fourth gallery again", { mercy: -2 }) },
+          {
+            mood: "hurt",
+            does: () => doDeed("You closed the fourth gallery again", { mercy: -2 }),
+            unlike: "very gentle",
+          },
         ),
       ],
     ),
@@ -585,6 +596,7 @@ onLater({
               doDeed("You built a water stair for Ini’s mother", { mercy: 2, kin: 2 });
               hearLater("croc-stair", [5, 9]);
             },
+            unlike: "very harsh",
           },
         ),
         ask(
@@ -678,6 +690,7 @@ onLater({
               doDeed("You helped to carry your father’s old soldier", { soldiers: 3, kin: 2 });
               shiftLoyalty("army", 6);
             },
+            unlike: "timid",
           },
         ),
         ask(
@@ -810,6 +823,7 @@ onLater({
             doDeed("You put a poor woman’s bowl on the god’s table", { gods: 2, mercy: 2 });
             shiftLoyalty("priests", 4);
           },
+          unlike: "very harsh, very doubting",
         },
       ),
       ask(
@@ -834,6 +848,7 @@ onLater({
             shiftLoyalty("army", 5);
             hearLater("pentu-teacher", [4, 8]);
           },
+          unlike: "very harsh",
         },
       ),
       ask(
@@ -847,6 +862,7 @@ onLater({
             doDeed("You gave a hurt soldier land", { soldiers: 2, justice: 1 });
             shiftLoyalty("army", 4);
           },
+          unlike: "very grasping",
         },
       ),
       ask(
@@ -961,12 +977,17 @@ onLater({
               doDeed("You let the vizier hang up his own false weight", { justice: 2, truth: 2 });
               hearLater("weights-door", [3, 7]);
             },
+            unlike: "very guarded",
           },
         ),
         ask(
           "Nobody needs to hear about that one.",
           "I’d know it, my lord. But I’ll do as you say. I’ve found that I can’t walk past the bakers’ any more without wondering which of them were children then.",
-          { mood: "hurt", does: () => doDeed("You hid an old false weight", { truth: -2 }) },
+          {
+            mood: "hurt",
+            does: () => doDeed("You hid an old false weight", { truth: -2 }),
+            unlike: "very open",
+          },
         ),
       ],
     ),
@@ -999,6 +1020,7 @@ onLater({
               doDeed("You went to supper where you’d taken up the floor", { truth: 2, justice: 1 });
               ["priests", "army", "gov", "family"].forEach((faction) => shiftLoyalty(faction, 4));
             },
+            unlike: "very guarded",
           },
         ),
         ask(
@@ -1022,7 +1044,10 @@ onLater({
       ask(
         "Hear him, and let him go home.",
         "It was only one name more, Pharaoh, and it was a man who’d died in the meantime. I told him so. He put his face in his hands. He’d been afraid of a dead man since the flood.",
-        { does: () => doDeed("You let one of the plotters go home", { mercy: 2, truth: 1 }) },
+        {
+          does: () => doDeed("You let one of the plotters go home", { mercy: 2, truth: 1 }),
+          unlike: "very harsh",
+        },
       ),
       ask(
         "Leave him where he is, and write to nobody.",
@@ -1169,6 +1194,7 @@ onLater({
             doDeed("You let the boy who stabbed a stranger go", { mercy: 3 });
             hearLater("night-boy", [5, 9]);
           },
+          unlike: "harsh",
         },
       ),
       ask(
@@ -1179,6 +1205,7 @@ onLater({
             doDeed("You sent for the boy who’d stabbed you", { justice: 1, truth: 2 });
             hearLater("night-boy", [5, 9]);
           },
+          unlike: "very guarded",
         },
       ),
       ask(
@@ -1187,6 +1214,7 @@ onLater({
         {
           mood: "hurt",
           does: () => doDeed("You had a boy of fifteen put to death", { mercy: -3, justice: 1 }),
+          unlike: "gentle",
         },
       ),
     ],
@@ -1233,6 +1261,7 @@ onLater({
             spend("grain", 6);
             doDeed("You sent bread as far as the tanners’ street", { bread: 3, justice: 1 });
           },
+          unlike: "grasping",
         },
       ),
     ],
@@ -1297,6 +1326,7 @@ onLater({
                   state.grain += 3;
                 },
                 sub: "Brings 3 grain",
+                unlike: "very harsh",
               },
             ),
             ask(
@@ -1326,6 +1356,7 @@ onLater({
                   state.gold += 2;
                 },
                 sub: "Brings 2 gold",
+                unlike: "very harsh",
               },
             ),
             ask(
@@ -1334,6 +1365,7 @@ onLater({
               {
                 mood: "hurt",
                 does: () => doDeed("You sent an exile away a second time", { mercy: -2, justice: 1 }),
+                unlike: "very gentle",
               },
             ),
           ],
@@ -1361,6 +1393,7 @@ onLater({
                   doDeed("You owned up to a secret deal in " + place, { truth: 3, justice: 2 });
                   cityMind(city, 8);
                 },
+                unlike: "guarded",
               },
             ),
             ask(
@@ -1374,6 +1407,7 @@ onLater({
                   doDeed("You kept the gold that shamed you", { truth: -2, justice: -2, wealth: 1 });
                   cityMind(city, -10);
                 },
+                unlike: "open",
               },
             ),
           ],
@@ -1427,6 +1461,7 @@ onLater({
                   doDeed("You put right a wrong accusation at a wedding", { truth: 2, justice: 2, kin: 1 });
                   cityMind(city, 8);
                 },
+                unlike: "very guarded",
               },
             ),
             ask(
@@ -1482,6 +1517,7 @@ onLater({
                   doDeed("You answered " + place + ", late", { truth: 2, justice: 1 });
                   cityMind(city, 7);
                 },
+                unlike: "very guarded",
               },
             ),
             ask(

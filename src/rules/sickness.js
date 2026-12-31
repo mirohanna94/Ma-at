@@ -98,6 +98,7 @@ export function sicknessPasses() {
       opts: [
         {
           t: "Feed them properly. Garlic, bread and beer, every day.",
+          unlike: "very grasping",
           sub: "Costs 8 grain",
           ok: () => state.grain >= 8,
           f: () => {

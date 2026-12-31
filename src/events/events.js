@@ -121,6 +121,7 @@ const EVENTS = [
         opts: [
           {
             t: "Try them all, the priest first.",
+            unlike: "devout",
             sub: "Brings back 2 gold",
             f: () => {
               doDeed(
@@ -138,6 +139,7 @@ const EVENTS = [
           },
           {
             t: "Punish the stonecutters. Leave the temple out of it.",
+            unlike: "very devout, very generous, open",
             f: () => {
               doDeed(
                 "You punished the stonecutters and let the priest go",
@@ -153,6 +155,7 @@ const EVENTS = [
           },
           {
             t: "Keep the gold. Say nothing.",
+            unlike: "very devout, very generous, open",
             sub: "Brings 4 gold",
             f: () => {
               state.gold += 4;
@@ -182,6 +185,7 @@ const EVENTS = [
         opts: [
           {
             t: "Give them land. They’re Egyptians now.",
+            unlike: "very harsh, grasping",
             sub: "Brings 100 people",
             f: () => {
               state.people += 1;
@@ -200,6 +204,7 @@ const EVENTS = [
           },
           {
             t: "Give them bread, not land.",
+            unlike: "very grasping",
             sub: "Costs 6 grain",
             f: () => {
               state.grain = Math.max(0, state.grain - 6);
@@ -213,6 +218,7 @@ const EVENTS = [
           },
           {
             t: "Send them back to the desert.",
+            unlike: "very generous, gentle",
             f: () => {
               doDeed(
                 "You sent the Libyan families back to the desert",
@@ -268,6 +274,7 @@ const EVENTS = [
           },
           {
             t: "Tell the court it was a great success.",
+            unlike: "very open",
             f: () => {
               recordDeed("lie");
               shiftLoyalty("gov", -3);
@@ -298,6 +305,7 @@ const EVENTS = [
         opts: [
           {
             t: "Open the royal stores to them.",
+            unlike: "very grasping",
             sub: "Costs " + (amount + 4) + " grain",
             f: () => {
               state.grain = Math.max(0, state.grain - amount - 4);
@@ -323,6 +331,7 @@ const EVENTS = [
           },
           {
             t: "You were careless. Make it up from your share.",
+            unlike: "very generous",
             sub: "Costs 3 grain",
             f: () => {
               state.grain = Math.max(0, state.grain - 3);

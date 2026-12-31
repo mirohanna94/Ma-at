@@ -231,6 +231,7 @@ function hisChild() {
           changeGrudge(30);
           doDeed("You sent a woman and her child to Kush", { mercy: -2, kin: -1 });
         },
+        unlike: "very gentle",
       }),
       ask(lines.watch, lines.watchText, { does: () => (state.fac.family.clue = 1) }),
     ],
@@ -462,6 +463,7 @@ export function theyKneel() {
       }),
       {
         t: say.KNEELS.forgive,
+        unlike: "very harsh",
         f: () => {
           recordDeed("mercy", 1);
           const truly = !is(partner(), "guarded", true) && random() < (guarded() ? 0.5 : 0.85);

@@ -70,8 +70,9 @@ export function crocodileWontEat(truth = pick(truths())) {
     },
     { t: say.LOOK.t, f: (left) => line("priest", "calm", say.LOOK.text[truth], choices(left)) },
   ];
-  const decide = (t, who, mood, text, does, cost) => ({
+  const decide = (t, who, mood, text, does, cost, unlike) => ({
     t: named(t, story),
+    unlike,
     ...(cost ? { sub: "Costs " + costOf(cost), ok: canPay(cost) } : {}),
     f: () => {
       if (cost) {
@@ -85,11 +86,19 @@ export function crocodileWontEat(truth = pick(truths())) {
   const decisions = [
     decide(say.FIRST.doctor, "priest", "calm", say.FIRST.doctorGoes, send("doctor")),
     decide(say.FIRST.spy, "priest", "calm", say.FIRST.spyGoes, send("spy")),
-    decide(say.FIRST.blame, "keeper", "hurt", say.FIRST.blamed, () => {
-      doDeed("You sent the woman who fed the god’s crocodile to the quarry", { justice: -1, mercy: -2 });
-      note(named("{keeper}, who fed the crocodile at {town}, was sent to the quarry.", story), "bad");
-      comeBackLater("crocodile-wrong", [3, 6], facts(story));
-    }),
+    decide(
+      say.FIRST.blame,
+      "keeper",
+      "hurt",
+      say.FIRST.blamed,
+      () => {
+        doDeed("You sent the woman who fed the god’s crocodile to the quarry", { justice: -1, mercy: -2 });
+        note(named("{keeper}, who fed the crocodile at {town}, was sent to the quarry.", story), "bad");
+        comeBackLater("crocodile-wrong", [3, 6], facts(story));
+      },
+      null,
+      "very gentle",
+    ),
     decide(
       say.FIRST.gold,
       "priest",
@@ -126,6 +135,7 @@ onLater({
       text: named(found[story.sent], story),
       opts: found.opts.map(({ t, cost, text, mood = "calm", deed: [did, tags], folk = 0, later }) => ({
         t: named(t, story),
+        tags,
         ...(cost ? { sub: "Costs " + costOf(cost), ok: canPay(cost) } : {}),
         f: () => {
           if (cost) {
@@ -159,6 +169,7 @@ onLater({
     const text = say.WRONG_ANSWERS;
     const answer = (t, words, mood, did, tags) => ({
       t: named(t, story),
+      tags,
       f: () => {
         doDeed(did, tags);
         return { who: story.priest, mood, text: named(words, story) };

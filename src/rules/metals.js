@@ -481,6 +481,7 @@ export function reportOnTheHill() {
       },
       {
         t: REPORT.take,
+        unlike: "very gentle",
         sub: "Costs nothing, for now",
         f: () => {
           metals().herders = "angry";
@@ -550,6 +551,7 @@ function leaderAnswers(facts, leader, words) {
       ? [
           {
             t: LEADER.keep,
+            unlike: "very harsh",
             f: () => {
               shiftBond(thief, 16);
               state.cities[thief].folk = Math.min(100, state.cities[thief].folk + 6);
@@ -607,6 +609,7 @@ export function donkeysStopped(facts) {
       },
       {
         t: RAIDED.soldiers,
+        unlike: "very generous, gentle",
         sub: "You need soldiers in the barracks",
         ok: () => state.at.barracks > 0,
         f: () => {

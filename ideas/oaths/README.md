@@ -1,6 +1,6 @@
 # Oaths that come from who you are
 
-Two parts, from a call on 2026-12-30.
+Three parts, from a call on 2026-12-30.
 
 ## 1. What you do changes who your pharaoh is
 
@@ -44,7 +44,38 @@ with ten reigns each.
 - The first try had no fading and weighed honest answers as much as lies. Every pharaoh then drifted towards devout and
   open, because most answers in the game are polite ones.
 
-## 2. The oath is decided by who you are
+## 2. Who your pharaoh is decides what you can say
+
+**Asked for ("pretty materially").** Built on a branch, waiting for a yes to go into the game.
+
+- **Answers disappear.** Somebody gentle never sees "Have him beaten", and somebody timid never sees "I'll lead them
+  myself". An answer that pulls hard is hidden from everybody who leans the other way, and one that pulls less only from
+  those at the very end of the slider. Mild answers stay for everybody, so a pharaoh can still turn into somebody else a
+  step at a time.
+- **Answers appear.** Eight new judgements in court cases (`src/matters/only-from-you.js`) and fifteen things to say to
+  the people at court (`src/text/only-from-you.js`), each for one kind of pharaoh. All of them are heard of again months
+  later.
+- **There is always a choice.** A scene that had two real answers keeps at least two. Questions don't count. If too much
+  is hidden, the least unlikely answers come back.
+- Nothing on screen says that an answer is missing, or why one is there.
+- What you name, such as a person or a city, is never hidden, and neither is anything on the stones and scrolls. The
+  oracle’s scenes are left alone, because they have a plan of their own.
+
+For new scenes: give an answer `tags` (the same that `doDeed` takes) and the rest follows, or write `unlike: "very gentle"`
+or `only: "devout"` on it. `src/rules/what-you-would-say.js` explains the words.
+
+### What the test showed
+
+Pharaohs with random sliders, playing by themselves:
+
+- 59% of the final judgements in court cases, and 56% of the talks at court, show something different from what they would
+  for somebody else.
+- News and requests that come to the door change far less, about 1 in 20 of them, because most only have mild answers.
+- You can still change. A player who always picks whatever pulls furthest one way moves a step nearly every time: 68% for
+  timid, 90% for doubting, and 97% or more for the rest. Counted with sixty reigns each, by
+  `tools/pharaoh-over-time.mjs`.
+
+## 3. The oath is decided by who you are
 
 **Being talked through. Nothing is built.**
 

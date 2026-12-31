@@ -308,6 +308,7 @@ export function visitCity(cityIndex) {
         opts: [
           {
             t: "No tax here this year.",
+            unlike: "very grasping",
             sub: "Costs " + place.amt + " " + place.gives + " at harvest",
             f: () => {
               city.free = 1;
@@ -321,6 +322,7 @@ export function visitCity(cityIndex) {
           },
           {
             t: "I need more from you, now.",
+            unlike: "very generous",
             sub: "Brings 9 grain",
             f: () => {
               state.grain += 9;
@@ -611,6 +613,7 @@ function angryCrowd(cityIndex) {
         ? [
             {
               t: noble.n + " stays. Clear the gate.",
+              unlike: "gentle",
               sub: "This will be a battle, with the soldiers in the barracks",
               f: () => {
                 callBattle({
@@ -723,6 +726,7 @@ function angryCrowd(cityIndex) {
         : []),
       {
         t: "Turn the boat around.",
+        unlike: "very open",
         f: () => {
           addTrust(city, -10);
           addFolk(city, -4);

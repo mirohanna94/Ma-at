@@ -148,6 +148,7 @@ export function talkWithChild(index) {
     talk: choice.id,
     opts: choice.a.map((item) => ({
       t: item.t,
+      unlike: item.unlike,
       f: () => {
         const child3 = item.e(child);
         const loveScale = [1, 0.85, 0.6, 0.4][child.tr[4]];
