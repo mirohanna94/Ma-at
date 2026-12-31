@@ -2,6 +2,7 @@
 import { animateGreatWalls } from "../art/great-wall.js";
 import { animateAtABuilding } from "../center-stage/at-a-building.js";
 import { animateFestival } from "../center-stage/festival.js";
+import { animateHaulingStatue } from "../center-stage/hauling-statue.js";
 import { animateRaisingGods } from "../center-stage/raising-gods.js";
 import { animateArrivals } from "./arrival-people.js";
 import { animateWallBuilders } from "./wall-builders.js";
@@ -88,6 +89,7 @@ export function drawFrame(seconds) {
   awake(() => {
     animateArrivals(seconds, lateTime);
     animateRaisingGods(seconds, time);
+    animateHaulingStatue(seconds, time);
     animateFestival(seconds, time);
     animateAtABuilding(seconds, time);
   });

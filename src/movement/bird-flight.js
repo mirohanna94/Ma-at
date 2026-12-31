@@ -1,6 +1,7 @@
 // Birds that take off from where they stand, circle, and come down again. Nothing here ever jumps: a bird jumps up and beats
 // hard, climbs into its circle, glides back down against its own speed, leans back and reaches for the ground with its feet, and
 // folds its wings once it stands.
+import { sky } from "../center-stage/on-the-way.js";
 import { beating, putWild } from "../art/wild-models.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { now, secondsPassed } from "./wild-steps.js";
@@ -111,6 +112,9 @@ export function flies(name, home, wants, circle, time, seconds = secondsPassed()
 /** Draws a bird that has one model for standing, one named Flying and one named Wings. `pose` is how it stands when nothing
  * happens. Gives whether it's on the ground, so that whoever calls can add what it does there. */
 export function drawBird(kind, bird, size, time, pose, { beat = 11, shoulder = 0.145 } = {}) {
+  if (sky.clear) {
+    return;
+  }
   const { act, age, turn, lean } = bird;
   const [x, y, z] = bird.place;
   const left = act === "lands" ? bird.long - age : 99;

@@ -1,6 +1,8 @@
 // Models for the stone carvers: the block a statue comes out of, the sledge under it, planks to stand on, and chips.
+import { Color } from "three";
 import { ball } from "./round-shapes.js";
 import { box, placeShape } from "./shapes.js";
+import { TOWN_STATUE_BUILDERS } from "./town-statues.js";
 
 const STONE = "#dccaa4";
 const STONE_LIGHT = "#ebdcb9";
@@ -21,7 +23,21 @@ const uncut = (stone, top, line) => ({
   ],
 });
 
+const { seatedPharaoh } = TOWN_STATUE_BUILDERS;
+
 export const CARVING_BUILDERS = {
+  // A giant is carved lying on its back, with its feet towards where it's turned.
+  lyingPharaoh: {
+    parts: () =>
+      seatedPharaoh.parts().map((shape) => {
+        shape.computeBoundingBox();
+        const { min, max } = shape.boundingBox.clone();
+        const { array } = shape.attributes.color;
+        const stone = new Color(STONE_LIGHT).toArray();
+        array.forEach((shade, i) => (array[i] = shade * stone[i % 3]));
+        return shape.rotateX(-Math.PI / 2).translate(0, -min.z, max.y / 2);
+      }),
+  },
   uncutStone: uncut(STONE, STONE_LIGHT, LINE),
   uncutGranite: uncut("#a87866", "#bd8c78", "#f1e6cd"),
   stoneSledge: {

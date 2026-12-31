@@ -18,6 +18,14 @@ import { buildingName, buildingsToCome, thingsToCome } from "../center-stage/on-
 import { ageOfFestival, beginFestival, endFestival, squareOf } from "../center-stage/festival.js";
 import { SCENES } from "../center-stage/festival-script.js";
 import { ageOfGod, beginGod, expectGod, forgetGod, templeFrontOf } from "../center-stage/raising-gods.js";
+import {
+  ageOfStatue,
+  beginStatue,
+  expectStatue,
+  forgetStatue,
+  lookAtStatue,
+  statueTakes,
+} from "../center-stage/hauling-statue.js";
 import { GODS_TAKE, HALTS, STANDS, UPRIGHT, whereGodIs } from "../center-stage/way-of-a-god.js";
 import { lastFestival } from "../festival/held.js";
 import { byId } from "../lib/dom.js";
@@ -26,11 +34,12 @@ import { riverZ } from "../map/geography.js";
 import { isPortrait, view, viewGoal } from "../movement/camera.js";
 import { atTheWall, flight } from "../movement/court-flight.js";
 import { awayInPalace } from "../movement/palace-camera.js";
+import { placedStatues } from "../rules/placed-statues.js";
 import { state } from "../rules/state.js";
 import { hasWholeStatue } from "../rules/statue-damage.js";
 import { godOf } from "../rules/temples.js";
 import { sound } from "../sound/music.js";
-import { ON_STAGE, STATUES_ON_STAGE } from "../text/center-stage.js";
+import { NAMELESS, ON_STAGE, STATUES_ON_STAGE } from "../text/center-stage.js";
 import { CITIES } from "../text/cities.js";
 import { BUILDINGS } from "../text/places.js";
 import { cityStepsBack } from "./city-view.js";
@@ -151,6 +160,53 @@ const raisedThing = (thing) => {
   };
 };
 
+// A statue comes to the place that the pharaoh chose for it, or gets another one, or is turned round. The view goes along with it
+// and then round to its front.
+function viewOfStatue(statue, age) {
+  const { x, z, sees, follows, high, floor } = lookAtStatue(statue, age);
+  const share = statue.times ? smooth(clamp((age - statue.times.there) / 4, 0, 1)) : 0;
+  const side = nearest(follows);
+  const front = side + Math.atan2(Math.sin(sees - side), Math.cos(sees - side));
+  const d = 1.55 + high * 3.4;
+  // Between houses only somebody who looks from high up sees what is in the street.
+  const el = high < 0.5 ? 0.98 : 0.6;
+  return lookAt(
+    { x, z },
+    wider(d * lerp(1.12, 0.92, share), 1.35),
+    el,
+    lerp(side, front, share),
+    floor + high * 0.4,
+  );
+}
+function placedStatue({ index, work }, how, from) {
+  const facts = { name: work.name ?? NAMELESS[work.kind], city: CITIES[index].n };
+  let statue = null;
+  return {
+    curtain: work.giant ? 32 : 18,
+    words: fill(ON_STAGE[how], facts),
+    hold: () => (statue = expectStatue(index, work, from)),
+    release: () => beginStatue(statue),
+    view: (age) => (statue.times ? viewOfStatue(statue, age) : { ...viewGoal }),
+    over: () => ageOfStatue(statue) >= statueTakes(statue),
+    drop: () => forgetStatue(statue),
+    stillThere: () => !state.cities[index].dead && !work.fallen,
+  };
+}
+const spotsNow = () => new Map(placedStatues().map(({ work }) => [work, work.spot]));
+function statuesPlaced(before) {
+  return placedStatues().flatMap(({ index, work }) => {
+    const old = before.get(work);
+    const [x, z, turn] = work.spot;
+    if (!old) {
+      return [placedStatue({ index, work }, "placed")];
+    }
+    if (old[0] !== x || old[1] !== z) {
+      return [placedStatue({ index, work }, "moved")];
+    }
+    return old[2] === turn ? [] : [placedStatue({ index, work }, "turnedAway", old[2])];
+  });
+}
+
 const LAST_STONES = 11; // seconds
 const CHEERS = 5;
 function aroundBuilding(building, taken) {
@@ -216,6 +272,7 @@ export const rememberEgypt = () => ({
   built: [...(state.built ?? [])],
   moving: new Set(onTheMove()),
   festival: partOf(lastFestival()),
+  placed: spotsNow(),
 });
 
 let waiting = []; // what hasn't been seen yet: { game, ...what there is to see }
@@ -225,13 +282,14 @@ let played = 0;
 export const timesWatched = () => played;
 
 /** Compares Egypt with how it was, and keeps back what there is to see. The map has to know the new state already. */
-export function noteChanges({ game, gods, dug, built, moving, festival }, { statues = true } = {}) {
+export function noteChanges({ game, gods, dug, built, moving, festival, placed }, { statues = true } = {}) {
   if (game !== state || window.__fast) {
     return false;
   }
   const same = (one, other) => buildingName(one) === buildingName(other);
   const sights = [
     ...festivalToSee(festival),
+    ...statuesPlaced(placed),
     ...state.cities.flatMap((city, index) =>
       !gods[index] && hasWholeStatue(city) && !city.dead ? [givenGod(index)] : [],
     ),
@@ -251,11 +309,13 @@ export function noteChanges({ game, gods, dug, built, moving, festival }, { stat
           thing.way === "raised" &&
           thing.wanted &&
           thing.lasts &&
+          !/statues\d{3}$/.test(thing.name) &&
           STATUES_ON_STAGE[thing.kind],
       )
       .slice(0, 1)
       .map(raisedThing),
   ];
+  // What the pharaoh has placed has a scene of its own.
   for (const sight of sights) {
     sight.hold?.();
     waiting.push({ game: state, ...sight });

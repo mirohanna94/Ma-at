@@ -77,6 +77,11 @@ export const insideAHouse = (x, z) =>
 export const coveredByCity = (index, x, z) =>
   grownCities[index].goal > 0 && cityPlans[index].coveredFrom(x, z) < grownCities[index].goal;
 
+/** Something in the plan of this city has changed, so all of it has to be drawn once more. */
+export const drawAgain = (index) => {
+  grownCities[index].shown = -1;
+};
+
 const WALLS = [LIMEWASH, LIMEWASH, "#f0dfb8", "#f0dfb8", "#e8bd77", "#dcb57f", "#e6c48d", "#d98f74"];
 const tints = cityPlans.map(({ tint = "#ffffff" }) => new Color(tint));
 let kinds; // { full, plain, wide } for each kind of house

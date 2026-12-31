@@ -1,16 +1,19 @@
 // Scenes about stone carving: which face the pharaoh's statue should have, a crack in the stone, a drawing that somebody made
 // of the pharaoh, a much older statue under the sand, and a name that was left off a stone. Most are heard of again later.
-import { note, shiftLoyalty } from "../rules/chronicle.js";
+import { note, queueScene, shiftLoyalty } from "../rules/chronicle.js";
 import { movesCity } from "../rules/city-moods.js";
 import { addLove, kidsAtHome, whoIs } from "../rules/family.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, guestPerson, newGuest, onLater } from "../rules/later.js";
 import { cheerEveryone, pleaseCity } from "../rules/moods.js";
 import { state } from "../rules/state.js";
+import { boatForGiant, sendGiant } from "../rules/boats.js";
 import { putUpStatue } from "../rules/city-growth.js";
 import { landMemory } from "../rules/land.js";
-import { carving, changeFace, loseWork, pieceById, standIn, standing } from "../rules/statues.js";
+import { kindOf, moveStatue, MUCH, namesFor, spotsFor, standAt } from "../rules/placed-statues.js";
+import { carving, changeFace, isOfYou, loseWork, pieceById, standing } from "../rules/statues.js";
 import { CITIES } from "../text/cities.js";
+import { PLACED_NOTES, SPOT } from "../text/placed-statues.js";
 import {
   CRACK,
   FACE,
@@ -22,7 +25,6 @@ import {
   LATER_SAND,
   NAME,
   SAND,
-  STATUE_NOTES,
   WHERE,
 } from "../text/statues.js";
 
@@ -96,31 +98,72 @@ const MEND_STORIES = {
 
 const FEELS = {
   pharaoh: (city) => city.you,
+  giant: (city) => city.you,
   god: (city) => city.god,
   names: (city) => city.folk,
 };
 const LIKES = 45; // how well a city has to think of the pharaoh to enjoy looking at them
+const LOVES = 62; // and to bring bread to a statue
+const LESS_EACH = 0.55; // what every further statue of the same pharaoh is worth in one city
+const OF_YOU = {
+  pharaoh: { liked: 7, hated: -2, army: 1, gov: 1 },
+  giant: { liked: 28, hated: -8, army: 6, gov: 4 },
+};
+// What the place does to how a city feels about it, for better and for worse.
+const SEEN = { market: 1.5, beside: 1.15, river: 1, open: 0.85, gate: 1 };
+const PAIR = 2;
+const FOUR = 8;
 
-function putThere(piece, index) {
+function statueOfYouStands(piece, index, { meaning, group, already }) {
+  const { liked, hated, army, gov } = OF_YOU[piece.what];
+  const likes = state.cities[index].you >= LIKES;
+  const share = SEEN[meaning] * Math.max(0.2, LESS_EACH ** already);
+  movesCity(index, Math.round((likes ? liked : hated) * share * 10) / 10, "statueOfYou");
+  shiftLoyalty("army", army);
+  shiftLoyalty("gov", gov + (meaning === "river" ? 1 : 0));
+  const facts = { city: nameOf(index) };
+  if (group === 4) {
+    note(fill(PLACED_NOTES.four, facts), "good");
+    pleaseCity(index, likes ? FOUR : 0);
+  } else if (group === 2) {
+    note(fill(PLACED_NOTES.pair, facts), "good");
+    pleaseCity(index, likes ? PAIR : 0);
+  }
+  const story = carving().faceStory;
+  if (story && story.id === piece.id) {
+    comeBackLater(FACE_STORIES[story.face], [3, 7], { city: index });
+    delete carving().faceStory;
+  }
+}
+
+/** It stands now, and people have something to say about where. `spot` is { x, z, turn }. */
+export function putThere(piece, index, spot, name) {
   const city = state.cities[index];
-  standIn(piece, index);
-  note(fill(STATUE_NOTES.put[piece.what], { city: nameOf(index) }), "good");
-  if (piece.what === "pharaoh") {
-    movesCity(index, city.you >= LIKES ? 16 : -4, "statueOfYou");
-    shiftLoyalty("army", 3);
-    shiftLoyalty("gov", 2);
-    const story = carving().faceStory;
-    if (story && story.id === piece.id) {
-      comeBackLater(FACE_STORIES[story.face], [3, 7], { city: index });
-      delete carving().faceStory;
-    }
+  if (piece.what === "giant" && index !== piece.city && sendGiant(piece.city, index)) {
+    note(PLACED_NOTES.boat);
+  }
+  const stands = standAt(piece, index, spot, name ?? namesFor(piece.what, index)[0]);
+  const { work, meaning } = stands;
+  note(fill(PLACED_NOTES.put[piece.what], { city: nameOf(index), name: work.name }), "good");
+  if (isOfYou(piece.what)) {
+    statueOfYouStands(piece, index, stands);
   } else if (piece.what === "god") {
-    city.god = Math.min(100, city.god + 12);
+    city.god = Math.min(100, city.god + (meaning === "beside" ? 15 : 12));
     shiftLoyalty("priests", 4);
     doDeed("You gave a sphinx to the temple at " + nameOf(index), { gods: 1 });
   } else {
-    movesCity(index, 10, "namesCut");
+    movesCity(index, meaning === "market" ? 12 : 10, "namesCut");
     doDeed("You had the names of poor people cut in stone", { mercy: 1 });
+  }
+  const facts = { city: index, id: piece.id };
+  if (meaning === "gate") {
+    city.god = Math.max(0, city.god - (piece.what === "giant" ? 10 : 6));
+    shiftLoyalty("priests", piece.what === "giant" ? -6 : -3);
+    comeBackLater("statue-in-the-way", [2, 5], facts);
+  } else if (isOfYou(piece.what) && meaning === "market" && city.you < LIKES) {
+    comeBackLater("statue-mud", [2, 5], facts);
+  } else if (isOfYou(piece.what) && city.you >= LOVES) {
+    comeBackLater("statue-bread", [4, 9], facts);
   }
   if (piece.mend) {
     comeBackLater(MEND_STORIES[piece.mend], piece.mend === "plaster" ? [6, 14] : [4, 9], {
@@ -130,38 +173,121 @@ function putThere(piece, index) {
   }
 }
 
+// The pharaoh chooses the exact place on the map (src/ui/place-statue.js). Whoever decides without looking at it, as the vizier
+// may, picks one of the places in `list` by its `id`. Otherwise `pick` gets { x, z, turn, name }.
+function askForPlace(request) {
+  queueScene({ kind: "place", who: "vizier", ...request });
+  state.q.unshift(state.q.pop());
+}
+const listFor = (index, what) => {
+  const found = spotsFor(index, what);
+  return found.length ? found : [{ id: "kept" }];
+};
+const chosenFrom = (list, choice) =>
+  typeof choice === "object" ? choice : list.find(({ id }) => id === choice);
+
+function askWhere(piece, index) {
+  const { what } = piece;
+  const list = listFor(index, what);
+  askForPlace({
+    statue: { what, kind: kindOf(what), much: MUCH[what], names: namesFor(what, index) },
+    city: index,
+    list,
+    pick(choice) {
+      const spot = chosenFrom(list, choice);
+      if (spot.x === undefined) {
+        // There's no open ground at all, so it gets one of the places that the city keeps for statues.
+        piece.at = index;
+        landMemory();
+        putUpStatue(index, kindOf(what), { given: 1, reign: piece.reign, king: piece.by });
+      } else {
+        putThere(piece, index, spot, spot.name);
+      }
+    },
+    back() {
+      queueScene(whereToStand(piece.id));
+      state.q.unshift(state.q.pop());
+    },
+  });
+}
+
+/** Something that stands already gets another place in the same city. */
+export function askWhereInstead(work, index) {
+  const what = work.giant
+    ? "giant"
+    : work.kind === "pharaoh"
+      ? "pharaoh"
+      : work.kind === "sphinx"
+        ? "god"
+        : "names";
+  const list = listFor(index, what).filter(({ x }) => x !== undefined);
+  if (!list.length) {
+    return;
+  }
+  askForPlace({
+    statue: { what, kind: work.kind, much: work.much, moves: work },
+    city: index,
+    list,
+    pick: (choice) => moveStatue(work, chosenFrom(list, choice)),
+    back: () => {},
+  });
+}
+
+const RAN_OUT = 3; // seasons before a giant without a boat is spoken of again
+
 export function whereToStand(id) {
   const piece = pieceById(id);
+  const { what } = piece;
   const guest = master();
-  const cities = state.cities.map((city, index) => index).filter(standing);
-  const feels = (index) => FEELS[piece.what](state.cities[index]);
+  const stuck = what === "giant" && !boatForGiant();
+  const all = state.cities.map((city, index) => index).filter(standing);
+  const cities = stuck ? all.filter((index) => index === piece.city) : all;
+  const feels = (index) => FEELS[what](state.cities[index]);
   const inOrder = [...cities].sort((one, other) => feels(one) - feels(other));
-  const places = { least: inOrder[0], most: inOrder[inOrder.length - 1] };
+  const places = stuck ? {} : { least: inOrder[0], most: inOrder[inOrder.length - 1] };
   if (cities.includes(piece.city)) {
     places.home = piece.city;
   }
   const seen = new Set();
   const look = { carvers: piece.city };
+  const why = WHERE.why[what === "giant" ? "pharaoh" : what];
+  const answers = what === "giant" ? SPOT.giant : WHERE.answers[what];
+  const goTo = (index, words, more) =>
+    answer(
+      nameOf(index) + ".",
+      guest,
+      "pleased",
+      fill(words, { city: nameOf(index) }),
+      () => askWhere(piece, index),
+      more,
+    );
+  const opts = Object.entries(places)
+    .filter(([, index]) => !seen.has(index) && seen.add(index))
+    .map(([key, index]) => goTo(index, answers[key], { sub: why[key] }));
+  const others = cities.filter((index) => !seen.has(index));
+  if (others.length) {
+    opts.push({
+      t: SPOT.another,
+      f: () => ({
+        ...says(guest, "pleased", SPOT.anotherAnswer),
+        opts: others.map((index) => goTo(index, SPOT.other)),
+      }),
+    });
+  }
+  if (stuck) {
+    opts.push(
+      answer(SPOT.wait, guest, "calm", SPOT.waitAnswer, () => {
+        delete piece.asked;
+        piece.waits = state.turn + RAN_OUT;
+      }),
+    );
+  }
   return {
     who: guest,
     mood: "pleased",
-    text: WHERE.open[piece.what],
+    text: (what === "giant" ? SPOT.giantOpen : WHERE.open[what]) + (stuck ? " " + SPOT.noBoat : ""),
     look,
-    opts: Object.entries(places)
-      .filter(([, index]) => !seen.has(index) && seen.add(index))
-      .map(([why, index]) =>
-        answer(
-          nameOf(index) + ".",
-          guest,
-          "pleased",
-          fill(WHERE.answers[piece.what][why], { city: nameOf(index) }),
-          () => {
-            putThere(piece, index);
-            look.sentTo = index;
-          },
-          { sub: WHERE.why[piece.what][why] },
-        ),
-      ),
+    opts,
   };
 }
 

@@ -238,10 +238,10 @@ export const PAGES = [
     part: "people",
     t: "How was a statue made, and whose face did it have?",
     opens: /\b(carvers?|sphinx|chisels?|statue of you)\b/i,
-    real: "Carvers drew on every side of a block and worked inwards from each side. Soft stone such as limestone was cut with copper and bronze chisels. Hard stone was pounded with harder stones and rubbed with sand. Most pharaohs were shown young and strong, but Senusret III, more than 700 years before this game, was shown with heavy eyes and hollow cheeks. Later pharaohs often put their own names on older statues. Ramesses II did it more than anybody, and sometimes the old name can still be seen underneath. Artists also drew on flakes of stone, and one of those drawings shows a pharaoh who hasn’t shaved.",
+    real: "Carvers drew on every side of a block and worked inwards from each side. Soft stone such as limestone was cut with copper and bronze chisels. Hard stone was pounded with harder stones and rubbed with sand. Most pharaohs were shown young and strong, but Senusret III, more than 700 years before this game, was shown with heavy eyes and hollow cheeks. Later pharaohs often put their own names on older statues. Ramesses II did it more than anybody, and sometimes the old name can still be seen underneath. Artists also drew on flakes of stone, and one of those drawings shows a pharaoh who hasn’t shaved. Great statues had names of their own. Ordinary people in one of Ramesses II’s cities put up small stones that show them praying to his statues, and call each by its name. Two seated giants of him still sit on either side of the gate at Luxor. A painting in the tomb of Djehutihotep shows a giant on a sledge, pulled by many rows of men on ropes, while one pours something wet in front of the runners. And at Aswan the largest obelisk that anybody ever began still lies in the rock where it cracked.",
     guess:
       "Nobody knows why Senusret III looks so tired. It may show his age, or it may be a way of showing that he watched over people. The unshaven pharaoh is often explained as somebody in mourning, and not as a joke.",
-    made: "The master, the boy who draws and everybody who comes to talk about a statue are ours. We’ve found no record of a carver telling a pharaoh about a crack, and none of a stone in the road with the names of poor people who couldn’t pay for one. People who could pay did put up stones with their names, so that somebody would say them.",
+    made: "A pharaoh who chooses to the hand where each statue stands is our idea, and so are the sizes and how many seasons they take. The master, the boy who draws and everybody who comes to talk about a statue are ours. We’ve found no record of a carver telling a pharaoh about a crack, and none of a stone in the road with the names of poor people who couldn’t pay for one. People who could pay did put up stones with their names, so that somebody would say them.",
     from: [
       {
         t: "Reading tool marks on Egyptian stone sculpture, Museo Egizio, Turin",
@@ -258,6 +258,14 @@ export const PAGES = [
       {
         t: "A pharaoh with a stubbled beard, Walters Art Museum 32.1",
         u: "https://egypt-museum.com/king-with-a-stubbled-beard",
+      },
+      {
+        t: "The giants in front of the temple at Luxor, University of Memphis",
+        u: "https://www.memphis.edu/egypt/resources/colortour/luxor4.php",
+      },
+      {
+        t: "The stones of people who prayed to the statues of Ramesses II",
+        u: "https://escholarship.org/content/qt1jc6q155/qt1jc6q155.pdf",
       },
     ],
   },

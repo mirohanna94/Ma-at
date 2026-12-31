@@ -19,7 +19,7 @@ import { isRoad, layOnGround, putRoad, takeRoad } from "./road-tops.js";
 import { townStandsOn } from "./settlement-marks.js";
 import { world } from "./stage.js";
 import { boatHeight, waterClock } from "./water.js";
-import { thingsToCome } from "../center-stage/on-the-way.js";
+import { thingsToCome, unseenThings } from "../center-stage/on-the-way.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
 import { barge } from "../movement/boats.js";
@@ -116,7 +116,8 @@ function draw(thing) {
   const { way, grown, wanted, pool } = thing;
   const now = grown < 1 && !pool.site ? lookWhen(way, grown, { ...thing, goes: !wanted }) : { size: 1 };
   const { size, high = 1, dx = 0, dz = 0, lift = 0 } = now;
-  const much = thing.fading ? 0.001 : Math.max(0.001, thing.size * size);
+  const much =
+    thing.fading || (wanted && unseenThings.has(thing.name)) ? 0.001 : Math.max(0.001, thing.size * size);
   const y = dx || dz ? restingHeight({ ...thing, x: thing.x + dx, z: thing.z + dz }) : thing.y;
   thing.now = now;
   place.position.set(thing.x + dx, y + thing.lift + lift, thing.z + dz);
@@ -268,7 +269,11 @@ export function showLand() {
       .join("+"),
     grownCities.map(({ goal }) => goal).join(),
     land.cities
-      .map((city) => (city?.works ?? []).map((work) => work.kind + (work.fallen ?? 0) + howWorn(work)))
+      .map((city) =>
+        (city?.works ?? []).map(
+          ({ spot = "", ...work }) => work.kind + (work.fallen ?? 0) + howWorn(work) + spot,
+        ),
+      )
       .join(),
     state.cities
       .map((city, index) =>
@@ -372,8 +377,9 @@ function putUp(marks, { atOnce = false, among = () => true, soon = false }) {
     if (old && old.kind === mark.kind && old.x === mark.x && old.z === mark.z) {
       old.liftGoal = mark.lift;
       old.sizeGoal = mark.size;
+      const turned = old.turn !== mark.turn;
       old.turn = mark.turn;
-      if (atOnce) {
+      if (atOnce || turned) {
         old.lift = mark.lift;
         old.size = mark.size;
         draw(old);
@@ -484,6 +490,7 @@ function animateGrowth(seconds, bargeX) {
       continue;
     }
     if (thingsToCome.has(thing.name)) {
+      draw(thing);
       continue; // until the pharaoh can watch it
     }
     thing.passed = waitingForBarge;
@@ -513,6 +520,24 @@ function animateGrowth(seconds, bargeX) {
       change(thing, poolFor(thing.kind, thing.x, thing.z));
     }
     draw(thing);
+  }
+}
+
+/** What stood there under these names is gone at once. Only for behind the curtain. */
+export function clearAway(names) {
+  for (const thing of moving) {
+    if (names.has(thing.name) && !thing.wanted) {
+      moving.delete(thing);
+      remove(thing);
+    }
+  }
+}
+/** What was to come under these names stands there now. Only for what has been seen being put up. */
+export function standAlready(names) {
+  for (const thing of moving) {
+    if (names.has(thing.name) && thing.wanted) {
+      Object.assign(thing, { wait: 0, age: thing.lasts });
+    }
   }
 }
 
