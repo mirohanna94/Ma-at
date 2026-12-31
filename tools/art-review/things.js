@@ -14,7 +14,7 @@
 //     lead             seconds that pass after last(), before the clip begins
 import { landModel, onStand } from "./game-on-film.js";
 import { BROKEN_THINGS, gods } from "./broken.js";
-import { DISTRICT_THINGS } from "./districts.js";
+import { DISTRICT_THINGS, MEMPHIS_CLIP, MEMPHIS_VIEWS } from "./districts.js";
 import { FALLS } from "./falls.js";
 import { frontOf, growCity } from "./grown-city.js";
 import { JOB_THINGS } from "./jobs.js";
@@ -578,6 +578,8 @@ export const THINGS = [
   ...statues,
   ...cities,
   ...DISTRICT_THINGS,
+  MEMPHIS_CLIP,
+  MEMPHIS_VIEWS,
   festival,
   scribesBoat,
   enemies,

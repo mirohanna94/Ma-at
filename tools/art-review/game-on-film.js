@@ -28,8 +28,9 @@ import { landMemory } from "../../src/rules/land.js";
 import { beginTowns } from "../../src/rules/towns.js";
 import { THINGS } from "./things.js";
 
-const WIDE = 640;
-const HIGH = 480;
+// film.mjs --large makes them bigger, for a clip that somebody watches by itself.
+const WIDE = innerWidth;
+const HIGH = innerHeight;
 const TURNS = 0.6; // how far to each side a model on the stand turns
 const SWAYS = 0.09; // and how far the camera does over the map
 
@@ -156,6 +157,8 @@ function drawMap(form, turn, seconds) {
 }
 
 globalThis.film = {
+  // How much the last picture took to draw.
+  work: () => ({ ...renderer.info.render }),
   things: () => THINGS.map(({ forms, ...thing }) => ({ ...thing, forms: forms.map(({ name }) => name) })),
   // Puts one form of a thing in front of the camera.
   begin(id, index) {

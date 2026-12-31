@@ -1,6 +1,7 @@
-// A stay in the city that has its true size on the map (src/art/great-city.js). The camera comes down into it, the places to go
+// A stay in Thebes or Memphis, as they stand on the map (src/art/great-city.js). The camera comes down into it, the places to go
 // have signs, and it flies to where the pharaoh is going. It is the same city that you see from far away, so nothing opens or
-// closes. What happens there is in src/events/thebes.js.
+// closes. What happens there is in src/events/thebes.js and
+// src/events/walk-into-city.js.
 import { cutTheWay, cuttingTakes, placesInTheWay } from "../canals/woods-in-the-way.js";
 import { wayCutSoFar } from "../roads/road-progress.js";
 import { GROWN, woods } from "../rules/acacia.js";
@@ -11,7 +12,7 @@ import { showLand } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { FLOOR_HEIGHT, LARGEST } from "../map/city-plan.js";
-import { FACING_RIVER, GREAT_CITY, TEMPLE_FRONT, toMap } from "../map/great-city.js";
+import { GREAT_CITY, TEMPLE_FRONT } from "../map/great-city.js";
 import { riverZ } from "../map/geography.js";
 import { cityPlans } from "../map/growing-cities.js";
 import { roadAt } from "../map/road-lines.js";
@@ -20,18 +21,17 @@ import { screenAt } from "../movement/picking.js";
 import { kindOf, PAVED, ROADS, roadStore, seasonsOf } from "../roads/roads.js";
 import { landMemory, MOST_DITCHES, MOST_FARMS } from "../rules/land.js";
 import { LANDMARK_AT, MOST_SETTLED } from "../rules/settlements.js";
+import { MEMPHIS } from "../rules/masons.js";
 import { state } from "../rules/state.js";
 import { SETTLEMENTS } from "../text/settlements.js";
 import { spreadSigns } from "./spread-signs.js";
 
-const greatCity = grownCities[GREAT_CITY];
 const FLIGHT = 2600;
-const FROM_THE_RIVER = FACING_RIVER; // which way the camera looks at the city
 const BY_ITSELF = 1100; // the city alone for a moment, before anybody speaks
 
 // Where each place is, in houses of the city, and how the camera sees it: how far off, how high (0 is level) and how far to the
 // side. In a small town they are closer together.
-const SPOTS = {
+const THEBES = {
   temple: { u: 0, v: TEMPLE_FRONT - 1.5, d: 11, el: 0.44, side: 0.35 },
   quay: { u: 0, v: 0.8, d: 9, el: 0.5, side: -0.7 },
   market: { u: 10.5, v: 5, d: 7.5, el: 0.62, side: 0.3 },
@@ -49,13 +49,45 @@ const SPOTS = {
   child: { u: -6.4, v: 1.6, d: 5.5, el: 0.62, side: 0 },
   grown: { u: -4.4, v: 1.2, d: 5.5, el: 0.62, side: 0.2 },
 };
-// The view with the signs to choose from.
-const VIEWS = {
-  thebes: { u: 0, v: 6.5, d: 21, el: 0.6, side: 0 },
-  street: { u: -5.4, v: 3, d: 8.5, el: 0.78, side: 0 },
+// Memphis is smaller, and the quarters of its guilds stay where they are while it grows.
+const MEMPHIS_PLACES = {
+  temple: { u: 0, v: 3.4, d: 7.5, el: 0.42, side: 0.35 },
+  quay: { u: 0, v: 0.5, d: 6, el: 0.46, side: -0.5 },
+  market: { u: 6.4, v: 3.4, d: 5.5, el: 0.62, side: 0.3 },
+  house: { u: -4.9, v: 2.2, d: 5, el: 0.6, side: 0.4 },
+  streets: { u: -6.4, v: 0.6, d: 5, el: 0.66, side: -0.3 },
+  lessons: { u: 4.2, v: 6.4, d: 5.5, el: 0.7, side: 0.3 },
+  life: { u: -4.2, v: 5.8, d: 5.5, el: 0.7, side: -0.4 },
+  camp: { u: -8.8, v: 4.6, d: 6, el: 0.66, side: -0.4 },
+  south: { u: 2.86, v: 2.4, d: 4.6, el: 0.62, side: 0.25 },
+  north: { u: -5.55, v: 10.1, d: 4.8, el: 0.76, side: -0.2 },
+};
+// `arrive` is what you see first. `views` are the ones with signs to choose from. `spreads` if places are further apart in a larger town, and `far` is the size at
+// which the whole city needs the whole distance.
+const INSIDES = {
+  thebes: {
+    index: GREAT_CITY,
+    spots: THEBES,
+    spreads: true,
+    far: LARGEST,
+    nearest: 0.55,
+    views: {
+      thebes: { u: 0, v: 6.5, d: 21, el: 0.6, side: 0, all: true },
+      street: { u: -5.4, v: 3, d: 8.5, el: 0.78, side: 0 },
+    },
+  },
+  mem: {
+    index: MEMPHIS,
+    spots: MEMPHIS_PLACES,
+    far: 0.6,
+    nearest: 0.86,
+    // first low over the river, with the pyramids behind the town
+    arrive: { u: -0.5, v: 2.5, d: 12, el: 0.26, side: 0.42, all: true },
+    views: { all: { u: -0.6, v: 4.6, d: 12.5, el: 0.62, side: 0.12, all: true } },
+  },
 };
 
-let open; // { signs, tap, before, flight, covered, shift, frame } while the pharaoh is there
+let open; // { inside, city, signs, tap, before, flight, covered, shift, frame } while the pharaoh is there
 
 export const cityIsOpen = () => !!open;
 export const loadCityEarly = () => {}; // it is always there
@@ -64,15 +96,20 @@ const wait = (time) => new Promise((done) => setTimeout(done, window.__fast ? 0 
 const upright = () => innerHeight > innerWidth;
 
 function placeOf({ u, v }) {
-  const spread = clamp(0.35 + (0.65 * (greatCity.size - 0.2)) / (LARGEST - 0.35), 0.35, 1);
-  return toMap(u * spread, v > 4 ? 4 + (v - 4) * spread : v);
+  const { inside, city } = open;
+  if (!inside.spreads) {
+    return city.plan.toMap(u, v);
+  }
+  const spread = clamp(0.35 + (0.65 * (city.size - 0.2)) / (LARGEST - 0.35), 0.35, 1);
+  return city.plan.toMap(u * spread, v > 4 ? 4 + (v - 4) * spread : v);
 }
 
 function fly(spot) {
   const { x, z } = placeOf(spot);
-  const around = FROM_THE_RIVER + spot.side;
-  const allOfIt = spot === VIEWS.thebes;
-  const town = clamp(greatCity.size / LARGEST, 0.55, 1);
+  const { inside, city } = open;
+  const around = city.plan.facing + spot.side;
+  const allOfIt = !!spot.all;
+  const town = clamp(city.size / inside.far, inside.nearest, 1);
   const goal = {
     x,
     z: z - riverZ(x) * 0.6,
@@ -123,7 +160,7 @@ function placeSigns() {
   byId("citysigns").classList.toggle("flying", !!flight);
   const least = covered.top + 54;
   const spots = signs.map(({ at, button }) => {
-    const { x: mapX, z } = placeOf(SPOTS[at]);
+    const { x: mapX, z } = placeOf(open.inside.spots[at]);
     const [left, top] = screenAt({ x: mapX, y: FLOOR_HEIGHT, z }, 0.35);
     const half = button.offsetWidth / 2 + 4;
     const x = clamp(left, covered.left + half + 6, innerWidth - half - 6);
@@ -139,13 +176,17 @@ function placeSigns() {
   }
 }
 
-// Comes back once the camera is down there.
-export async function openCityView() {
-  const { dead, at } = state.cities[GREAT_CITY];
-  if (dead || at || !greatCity.size) {
+// Comes back once the camera is down there. `name` is one of INSIDES.
+export async function openCityView(name) {
+  const inside = INSIDES[name];
+  const city = grownCities[inside.index];
+  const { dead, at } = state.cities[inside.index];
+  if (dead || at || !city.size) {
     return; // the stay is an ordinary conversation over the map
   }
   open = {
+    inside,
+    city,
     signs: [],
     before: { ...viewGoal },
     covered: { left: 0, bottom: 0, top: 0 },
@@ -154,8 +195,14 @@ export async function openCityView() {
   document.body.classList.add("incity");
   byId("city").hidden = false;
   byId("city").classList.add("on");
-  fly(VIEWS.thebes);
+  fly(inside.arrive ?? Object.values(inside.views)[0]);
   open.frame = requestAnimationFrame(advance);
+  if (inside.arrive) {
+    await wait(FLIGHT + BY_ITSELF);
+    if (open) {
+      fly(Object.values(inside.views)[0]);
+    }
+  }
   await wait(FLIGHT + BY_ITSELF);
 }
 
@@ -185,9 +232,9 @@ export function cityStepsBack() {
 
 // Flies to where the pharaoh is going.
 export function goToPlace(at) {
-  if (open && SPOTS[at]) {
+  if (open?.inside.spots[at]) {
     putUpSigns([]);
-    fly(SPOTS[at]);
+    fly(open.inside.spots[at]);
   }
 }
 
@@ -196,10 +243,10 @@ export function showInCity(signs, options, choose) {
   if (!open) {
     return [];
   }
-  const places = signs ? options.filter(({ at }) => SPOTS[at]) : [];
+  const places = signs ? options.filter(({ at }) => open.inside.spots[at]) : [];
   document.body.classList.toggle("bysigns", !!places.length);
   if (places.length) {
-    fly(VIEWS[signs]);
+    fly(open.inside.views[signs]);
     putUpSigns(places);
   }
   open.tap = (at) => {

@@ -2,6 +2,10 @@
 // houses, and streets around it, whose houses belong to the same trade. What stands there is drawn in src/districts/.
 // Everything is counted in houses of the city: `u` along the river and `v` away from it, as in city-plan.js.
 
+import { HOUSE_SIZE } from "./city-plan.js";
+
+/** Where the ground of the town ends and its stone bank goes down into the river, in houses. */
+export const BANK = -0.8;
 /** Half as wide and half as deep as a yard. All of them have the same size, so that every trade fits in each. */
 export const YARD = { wide: 1.62, deep: 1.02 };
 
@@ -36,9 +40,17 @@ export const yardsOf = (id) => Object.entries(YARDS[id] ?? {}).map(([side, spot]
 export const inAYard = ({ yards }, u, v, room = 0) =>
   yards.some((yard) => Math.abs(u - yard.u) < YARD.wide + room && Math.abs(v - yard.v) < YARD.deep + room);
 
+/** Whether it would stand in what people have built for their god. The square in front stays open, so a statue may stand there. */
+export const atAShrine = ({ shrines }, u, v, room = 0) =>
+  !!shrines &&
+  ((Math.abs(u - shrines.corner.u) < CORNER.wide + room &&
+    Math.abs(v - shrines.corner.v) < CORNER.deep + room) ||
+    shrines.tokens.some((one) => Math.hypot(u - one.u, v - one.v) < TOKEN + room));
+
 const HOUSE = 0.24; // half of one
 const BARE = 4; // kinds of houses with nothing on the roof, after all the others
 const STREET_WIDE = 0.12;
+const MARKET_FROM = 0.05; // for one that has been there from the beginning
 
 /** Clears the yards of a city that has been planned, and gives the houses around each to its trade. Everything else stays where it
  * is, which is why this is done afterwards. */
@@ -47,14 +59,14 @@ export function layOutDistricts(plan, yards, kindsOfHouse, shrines = null) {
   if (!yards.length) {
     return made;
   }
-  const atAShrine = (u, v) =>
-    (Math.abs(u - shrines.corner.u) < CORNER.wide + HOUSE &&
-      v > shrines.corner.v - SQUARE &&
-      v < shrines.corner.v + CORNER.deep + HOUSE) ||
-    shrines.tokens.some((one) => Math.hypot(u - one.u, v - one.v) < TOKEN + HOUSE);
+  const inTheSquare = (u, v) =>
+    shrines &&
+    Math.abs(u - shrines.corner.u) < CORNER.wide + HOUSE &&
+    v > shrines.corner.v - SQUARE &&
+    v < shrines.corner.v + CORNER.deep + HOUSE;
   const isClear = ({ x, z }) => {
     const [u, v] = plan.toPlan(x, z);
-    return !inAYard(made, u, v, HOUSE) && !atAShrine(u, v);
+    return !inAYard(made, u, v, HOUSE) && !inTheSquare(u, v) && !atAShrine(made, u, v, HOUSE);
   };
   made.plots = plan.plots.filter(isClear).map((plot) => {
     const [u, v] = plan.toPlan(plot.x, plot.z);
@@ -63,7 +75,33 @@ export function layOutDistricts(plan, yards, kindsOfHouse, shrines = null) {
     );
     return yard ? { ...plot, district: yard.side, kind: kindsOfHouse + (plot.kind % BARE) } : plot;
   });
-  made.trees = plan.trees.filter(isClear);
+  // Old palms and young ones, and not a row of the same.
+  made.trees = plan.trees
+    .filter(isClear)
+    .map((tree, i) => ({ ...tree, size: tree.size * (0.7 + 0.85 * ((i * 0.618) % 1)) }));
+  // The ground is trodden under the markets and round the yards too, also where nobody has built a house.
+  made.groundReached = (u, v) => {
+    const markets = plan.squares
+      .filter((one) => Math.hypot((u - one.u) / (one.wide + 1.4), (v - one.v) / (one.deep + 1.4)) < 1)
+      .map(({ from }) => (Number.isFinite(from) ? from : MARKET_FROM));
+    const around = yards
+      .filter((one) => Math.abs(u - one.u) < YARD.wide + 0.6 && Math.abs(v - one.v) < YARD.deep + 0.6)
+      .map((one) => plan.reachedAt(one.u, one.v));
+    return Math.min(plan.reachedAt(u, v), ...markets, ...around);
+  };
+  // The markets belong to the town, so what grows on the land and the people who work there keep off them.
+  const markets = plan.squares.map(({ u, v, wide, deep, from }) => ({
+    ...plan.toMap(u, v),
+    wide: (wide + 1) * HOUSE_SIZE,
+    deep: (deep + 1) * HOUSE_SIZE,
+    from: Number.isFinite(from) ? from : MARKET_FROM,
+  }));
+  made.coveredFrom = (x, z) =>
+    markets.reduce(
+      (least, one) =>
+        Math.hypot((x - one.x) / one.wide, (z - one.z) / one.deep) < 1 ? Math.min(least, one.from) : least,
+      plan.coveredFrom(x, z),
+    );
   made.streets = plan.streets.filter(({ u0, v0, u1, v1 }) =>
     [0, 0.25, 0.5, 0.75, 1].every(
       (share) => !inAYard(made, u0 + (u1 - u0) * share, v0 + (v1 - v0) * share, STREET_WIDE),

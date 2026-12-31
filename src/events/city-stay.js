@@ -27,6 +27,7 @@ import { visitLessons } from "./lessons.js";
 import { playThen } from "./play-then.js";
 import { visitThebes } from "./thebes.js";
 import { whatTheyRemember } from "./town-memories.js";
+import { walkIntoCity } from "./walk-into-city.js";
 
 const WEEKS = 3;
 const OLD_ENOUGH = 5;
@@ -60,8 +61,8 @@ export function stayInCity(cityIndex, greeting, scenes) {
         takeAll: () => (been = Object.keys(placeNames())),
       }),
   };
-  // A city that is drawn at its true size has more to it, and you choose from the city itself.
-  const drawn = cityIndex === THEBES ? visitThebes(everywhere) : null;
+  // In a city that the camera can come down into you choose from the city itself.
+  const drawn = cityIndex === THEBES ? visitThebes(everywhere) : walkIntoCity(cityIndex, everywhere);
   const places = drawn ? drawn.places : everywhere;
   const placeNames = () => ({
     ...PLACE_NAMES,

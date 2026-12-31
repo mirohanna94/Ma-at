@@ -34,6 +34,8 @@ export function mournLand(mourning) {
   day.gloom = mourning ? 1 : 0;
 }
 
+const CLEAR = { power: 1.6, sheen: 0.7, sky: new Color("#dbe5f3"), ground: new Color("#c79468") };
+
 const NOON_SUN = new Vector3(-13, 20, 9).normalize();
 const from = new Vector3().copy(NOON_SUN);
 const held = { x: Infinity, z: 0, zoom: 1, from: new Vector3(), since: 0 };
@@ -71,18 +73,22 @@ function placeSun(x, z, zoom) {
 
 /**
  * Lets time pass and lights the land. `x` and `z` are the middle of the view on the stage, `distance` how far off the camera is,
- * `zoom` how much the shadows have to cover, and `inside` how much we are in the court or the palace, where it is always day.
+ * `zoom` how much the shadows have to cover, `clear` how much we look into a town that has sharper light, and `inside` how much we are in the court or the palace, where it is always day.
  */
-export function lightTheLand(seconds, { x, z, distance, zoom, inside }) {
+export function lightTheLand(seconds, { x, z, distance, zoom, inside, clear = 0 }) {
   day.at = (day.at + seconds / DAY_LASTS) % 1;
   day.dark = darkness(day.at) * (1 - inside);
   const now = blend(lookAt(day.at), NOON, inside);
   const left = 1 - day.gloom;
+  // Down in a town that you walk into, the sun is stronger and the sky weaker, so that everything has a bright side and a dark one.
+  const sharp = clear * (1 - day.dark) * (1 - inside);
+  now.sky.lerp(CLEAR.sky, sharp * 0.7);
+  now.ground.lerp(CLEAR.ground, sharp * 0.7);
   sunLight.color.copy(now.sun);
-  sunLight.intensity = now.power * lerp(0.3, 1, left);
+  sunLight.intensity = now.power * lerp(0.3, 1, left) * lerp(1, CLEAR.power, sharp);
   skyLight.color.copy(now.sky);
   skyLight.groundColor.copy(now.ground);
-  skyLight.intensity = now.sheen * lerp(0.2, 1, left);
+  skyLight.intensity = now.sheen * lerp(0.2, 1, left) * lerp(1, CLEAR.sheen, sharp);
   stage.background.copy(now.haze);
   stage.fog.color.copy(now.haze);
   // As bright as it is, next to noon, in each colour.

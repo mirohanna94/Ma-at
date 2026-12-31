@@ -66,6 +66,7 @@ const open = (u, v) =>
 
 export const thebes = {
   yards: [],
+  gardens: [],
   ...planCity({
     index: GREAT_CITY,
     seed: 8,

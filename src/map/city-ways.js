@@ -2,6 +2,7 @@
 // or a tree. Every way is worked out once, against everything that will ever stand there, so it stays free as the city grows.
 import { HOUSE_SIZE, LARGEST, TEMPLE_SIZE } from "./city-plan.js";
 import { CORNER, TOKEN, YARD } from "./district-ground.js";
+import { ROOM } from "./town-gardens.js";
 import { chance } from "../lib/chance.js";
 import { TAU } from "../lib/maths.js";
 
@@ -67,6 +68,10 @@ function groundOf(plan) {
   }
   for (const { x, z, size } of trees) {
     fill(x, z, 0, 0.04 * size * HOUSE_SIZE, 0.05 * size * HOUSE_SIZE);
+  }
+  for (const { kind, x, z, size, turn } of plan.gardens) {
+    const half = ROOM[kind] * size * HOUSE_SIZE;
+    fill(x, z, turn, half, kind === "bed" ? half * 0.66 : half);
   }
   // The temple when it's as big as it gets, with its walls and courts.
   for (let v = 4.2 * T; v < 13.2 * T; v += 0.3) {
@@ -247,7 +252,11 @@ export function waysThrough(plan) {
       return [{ goal: "market", make: inside, weight: 2 }];
     }),
     { goal: "temple", make: before, weight: 3 },
-    { goal: "river", make: () => [(dice() - 0.5) * 2 * share, 0.5 + dice() * 0.5], weight: 2.2 },
+    {
+      goal: "river",
+      make: () => [(dice() - 0.5) * 2 * share, 0.5 + dice() * 0.5],
+      weight: plan.yards.length ? 5 : 2.2,
+    },
   ];
   for (const goal of goals) {
     // Whatever else happens, the middle of it can be reached.

@@ -1,5 +1,6 @@
 // The temples of a city drawn at the size a city had: a small one that is pulled down and built bigger, up to a great house of
 // the god with two gates, a hall full of columns, a holy lake and stores. Its front is at +z.
+import { yardsOf } from "../map/district-ground.js";
 import { Group } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { column, cornice, GOLD, LIMEWASH, mast, obelisk, pylon, silo, sloping } from "./city-parts.js";
@@ -142,11 +143,18 @@ export function buildTemple(kind, number = 0, city = "wst") {
     const stone = own ? CITY_LOOKS[city].stone : STONES[number % 3];
     const parts = kind === "small" ? (city === "abd" ? stepsOfOsiris() : smallTemple(stone)) : greatTemple();
     if (own) {
-      parts.push(...inFront(city, kind === "small" ? 1.5 : 1.9), ...landing(kind));
+      parts.push(
+        ...inFront(city, kind === "small" ? 1.5 : 1.9),
+        ...(yardsOf(city).length ? [] : landing(kind)),
+      );
     }
     const trees = parts.filter(({ userData }) => userData.isTree);
     shapes[name] = {
-      built: aged(mergeGeometries(parts.filter(({ userData }) => !userData.isTree))),
+      // Sharp light would show every bend in the walls of a town that you walk into.
+      built: aged(
+        mergeGeometries(parts.filter(({ userData }) => !userData.isTree)),
+        yardsOf(city).length ? { much: 0.002 } : {},
+      ),
       trees: trees.length ? aged(mergeGeometries(trees)) : null,
     };
   }

@@ -6,6 +6,7 @@ import { HOUSE_SIZE, KINDS_OF_HOUSE, LARGEST, planCity } from "./city-plan.js";
 import { layOutDistricts, shrinesOf, yardsOf } from "./district-ground.js";
 import { CITY_SPOTS, riverZ, stretchX, WORK_SPOTS } from "./geography.js";
 import { thebes } from "./great-city.js";
+import { gardensOf } from "./town-gardens.js";
 import { fromIslandShore, ISLAND_PALMS, islandShore, TOWN_FROM } from "./island.js";
 import { freeForCity, OSIRIS_SPOT, reservedAround } from "./land-spots.js";
 import { roadMayPass } from "./road-lines.js";
@@ -211,8 +212,10 @@ function plan(id) {
     fades: 4,
     apron: 2,
   });
+  const laidOut = layOutDistricts(planned, yardsOf(id), KINDS_OF_HOUSE, shrinesOf(id));
   return {
-    ...layOutDistricts(planned, yardsOf(id), KINDS_OF_HOUSE, shrinesOf(id)),
+    ...laidOut,
+    gardens: gardensOf(id, laidOut),
     tint: LOOKS[id].tint,
     wall: wall && { wide: wide + 0.5, deep: deep + 0.5 },
   };
