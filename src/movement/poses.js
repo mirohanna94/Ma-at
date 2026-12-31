@@ -26,6 +26,7 @@ const pose = {
     direction: new Vector3(),
     thumb: 1,
     size: 1,
+    palm: null, // the hand that it lies in, 0 or 1, if it goes wherever that palm goes
   })),
   held: 0,
   time: 0,
@@ -75,6 +76,7 @@ function hold(name, x, y, z, directionX = 0, directionY = 1, directionZ = 0, thu
   thing.direction.set(directionX, directionY, directionZ);
   thing.thumb = thumb;
   thing.size = 1;
+  thing.palm = null;
   return thing;
 }
 
@@ -1591,6 +1593,8 @@ export function walkPose(phase, amount, tool, time = 0, running = false) {
     pose.bend = 0.06;
     handA.set(-0.075, 0.44, 0.19);
     handB.set(0.075, 0.44, 0.19);
+  } else if (tool === "tongs") {
+    jobs.carryTongs();
   } else if (tool === "chatting") {
     // Talks with one hand on the way.
     pose.twist += Math.sin(time * 0.3) * 0.18;
@@ -1622,7 +1626,12 @@ export function groundThing(current) {
 }
 
 const onTheGround = ["workedStone", "grindstone"];
+// Which way an elbow points, also if nobody said so. As in body-poses.js.
+const usualElbow = new Vector3();
+const ownElbow = (elbow, side) =>
+  elbow.lengthSq() ? elbow : usualElbow.set(side ? 0.75 : -0.75, -0.7, -0.5);
 const before = {
+  elbows: [new Vector3(), new Vector3()],
   places: Array.from({ length: 7 }, () => new Vector3()),
   things: Array.from({ length: 4 }, () => ({
     name: "",
@@ -1649,6 +1658,7 @@ export function watchPose(current, job, time, amount, tool) {
   before.twist = current.twist;
   before.nod = current.nod;
   before.elbowsOut = current.elbowsOut;
+  before.elbows.forEach((elbow, side) => elbow.copy(ownElbow(current.elbows[side], side)));
   before.usualBend = current.usualBend;
   before.usualTwist = current.usualTwist;
   before.legs = current.fromRecording.legs;
@@ -1682,6 +1692,11 @@ export function watchPose(current, job, time, amount, tool) {
   pose.twist = lerp(before.twist, pose.twist, amount);
   pose.nod = lerp(before.nod, pose.nod, amount);
   pose.elbowsOut = lerp(before.elbowsOut, pose.elbowsOut, amount);
+  if ([...before.elbows, ...pose.elbows].some((elbow) => elbow.lengthSq())) {
+    pose.elbows.forEach((elbow, side) =>
+      elbow.lerpVectors(before.elbows[side], ownElbow(elbow, side), amount),
+    );
+  }
   pose.usualBend = lerp(before.usualBend, pose.usualBend, amount);
   pose.usualTwist = lerp(before.usualTwist, pose.usualTwist, amount);
   const { fromRecording } = pose;

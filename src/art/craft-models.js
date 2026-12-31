@@ -39,8 +39,9 @@ const HELD = {
     cylinder(0.026, 0.03, 0.016, PALE_WOOD, 0, -0.035, 0, 9),
     ball(0.017, THREAD, 0, -0.085, 0, 2.2),
   ],
-  // The stone of a smith or a carver: as large as a fist, and without a handle.
-  handStone: () => [ball(0.036, DARK_STONE, 0, -0.012, 0, 1.1)],
+  // The stone of a smith: as large as a fist, and without a handle. The carvers rub with a larger, flatter one.
+  handStone: () => [ball(0.024, DARK_STONE, 0, 0, 0, 1.15)],
+  rubbingStone: () => [ball(0.036, DARK_STONE, 0, -0.012, 0, 1.1)],
   poundingStone: () => [ball(0.062, "#4d4a48", 0, -0.02, 0, 0.95)],
   tongs: () =>
     [-1, 1].map((side) =>

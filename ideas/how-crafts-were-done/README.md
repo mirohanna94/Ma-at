@@ -155,7 +155,7 @@ table, and catch the water to use again. Mining in the eastern desert had **coll
 
 **Physicians, boat builders and charcoal burners:** no good step-by-step source could be opened. The boat scenes already rest on Herodotus.
 
-## What was built from it (2026-12-31, waiting for a verdict, not in the live game yet)
+## What was built from it (2026-12-31, not in the live game yet)
 
 - **Flax** is pulled up with both hands, plant by plant, and laid in heaps that are tied into sheaves.
 - **Thread:** one person joins strips on the thigh, one stands with a hanging spindle.
@@ -166,6 +166,14 @@ table, and catch the water to use again. Mining in the eastern desert had **coll
   sitting at a low block.
 - **Granite** gods and the great stone are pounded with round stones held in both hands, then rubbed. Limestone keeps the chisel.
 - **Papyrus** stalks are peeled by hand. **Bakers:** two people pound grain in a mortar, in turn.
+
+**Verdict** (Yousef, 2026-12-30): "Mostly ok", except the smith, whose hands went through what he held, and the granite, where hands came
+out of the block. "I like what you're going for all in all, we will dig deeper into animations later." Both are put right:
+
+- A stone lies in the palm and goes wherever the hand goes (`palm` in `poses.js`), and the fist closes around the tongs, which the smith
+  keeps in his hand from the mould to the end of the piece.
+- The hands were a soldier's. The carvers' yard had been put on top of the camp at the border. Workshops now keep clear of all the places
+  where the pharaoh's crews work (`clearOfCrews` in `bank-work.js`); before, 15 of 54 choices of workshop and city stood on one.
 
 Not built: wringing the wine sack (the vineyard is being changed in another branch), the row of funnels for temple doors, bigger teams
 at the bellows, and leather, sandals and chariots, which have no scene in the game.

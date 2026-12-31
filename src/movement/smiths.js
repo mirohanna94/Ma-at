@@ -3,7 +3,7 @@
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { at, put, work } from "./bank-work.js";
-import { blowsHard, piecesWay, STONE_LIES, tongsHand } from "./craft-poses.js";
+import { blowsHard, inTheTongs, piecesWay, STONE_LIES, TONGS, TONGS_SIZE } from "./craft-poses.js";
 import { smokeOf } from "./desert-life.js";
 import { errand } from "./errand-plans.js";
 import { drawErrand, onGround } from "./errands.js";
@@ -223,17 +223,24 @@ const SMITHS_WORK = errand(
   beyond(LIFTS_FROM, REACH),
   [
     { to: MOULD_SIDE },
-    { does: "stoop", lasts: 1.1, faces: [0, -1], name: "takes" },
-    { to: ANVIL_SIDE, load: "inHands", name: "brings" },
-    { does: "stoop", lasts: 1.1, faces: [-0.2, -1], name: "puts" },
-    { to: SMITH },
+    { does: "tongsLift", lasts: 1.4, faces: [MOULD[0] - MOULD_SIDE[0], -1], name: "takes" },
+    { to: ANVIL_SIDE, load: "tongs", name: "brings" },
+    { does: "tongsLay", lasts: 1, faces: [ANVIL[0] - ANVIL_SIDE[0], ANVIL[1] - ANVIL_SIDE[1]], name: "puts" },
+    { to: SMITH, load: "tongs" },
     { does: "reachStone", until: onTheAnvil, faces: [1, 0], name: "grips" },
     { does: "hammerSitting", until: toTheCoals, faces: [1, 0], loops: true, name: "hammers" },
     { does: "heatPiece", until: offTheCoals, faces: [1, 0], name: "heats" },
     { does: "hammerSitting", until: finished, faces: [1, 0], loops: true, name: "finishes" },
     { does: "reachStone", lasts: 1, faces: [1, 0], beat: (share) => (1 - share) * 100, name: "rests" },
-    { does: "wipeBrow", until: putAway + 0.2, faces: [1, 0], loops: true },
-    { to: AROUND },
+    { to: ANVIL_SIDE, load: "tongs" },
+    { to: MOULD_SIDE, load: "tongs" },
+    {
+      does: "tongsLift",
+      lasts: 1.2,
+      faces: [MOULD[0] - MOULD_SIDE[0], -1],
+      beat: (share) => (1 - share) * 100,
+      name: "leaves",
+    },
     { to: beyond(LIFTS_FROM, REACH) },
     { does: "watch", until: lifted + LATE, faces: [0.6, -0.6], loops: true },
   ],
@@ -290,29 +297,12 @@ const helpersWork = (metal, piece, goesTo) =>
     backAtFire,
   );
 
-// The tongs lie between the mould and the anvil when nobody needs them.
-const TONGS_LIE = [-0.28, 0.68];
-function drawTongs(place, lump, hands, held) {
-  const rest = onGround(place, ...TONGS_LIE, 0.03);
-  const turn = turnBetween(0, hands.turn, held);
-  for (const side of [-1, 1]) {
-    const across = { x: Math.cos(turn) * 0.022 * side, z: -Math.sin(turn) * 0.022 * side };
-    const out = { x: Math.sin(hands.turn), z: Math.cos(hands.turn) };
-    const middle = {
-      x: (hands.x - out.x * 0.05 + lump.x) / 2 + across.x,
-      y: (hands.y + lump.y) / 2,
-      z: (hands.z - out.z * 0.05 + lump.z) / 2 + across.z,
-    };
-    const mix = (key) => between(rest[key] + (key === "z" ? side * 0.02 : 0), middle[key], held);
-    const tilt = held * Math.atan2(hands.y - lump.y, 0.3);
-    putThing("darkPlank", mix("x"), mix("y"), mix("z"), turn - Math.PI / 2, [0.34, 0.014, 0.014], 0, -tilt);
-  }
+// The tongs lie in front of the mould when nobody needs them.
+const TONGS_LIE = [MOULD[0], MOULD[1] + 0.2];
+function tongsLie(place) {
+  const { x, y, z } = onGround(place, ...TONGS_LIE, 0.055);
+  putThing("tongs", x, y, z, Math.atan2(0, -place.side), TONGS_SIZE, Math.PI / 2 - 0.05);
 }
-
-const tongsLie = (place) => {
-  const there = onGround(place, ...TONGS_LIE, 0.03);
-  drawTongs(place, there, there, 0);
-};
 
 const mixed = (from, to, share) => ({
   x: between(from.x, to.x, share),
@@ -321,43 +311,37 @@ const mixed = (from, to, share) => ({
   turn: 0.3,
 });
 
-// Where the piece is from the mould to the anvil, and what it looks like.
-function drawPiece(place, making, late, now, hand) {
+// Where the piece is from the mould to the anvil, and what it looks like. `inHand` says where on the map the tongs hold it.
+const eased = (share) => share * share * (3 - 2 * share);
+function drawPiece(place, making, late, inHand) {
   const { metal, piece } = MAKES[making];
-  const { takes, brings, puts, grips, heats, rests } = SMITHS_WORK.named;
+  const { takes, brings, puts, heats } = SMITHS_WORK.named;
   const [mould, anvil] = [onGround(place, ...MOULD, 0.06), onGround(place, ...ANVIL, 0.23)];
-  const smooth = (share) => share * share * (3 - 2 * share);
-  let [spot, held] = [late < brings.begins ? mould : anvil, 0];
-  if (now && late >= takes.begins && late < puts.ends) {
-    const { hands } = now;
-    const out = {
-      ...hands,
-      x: hands.x + Math.sin(hands.turn) * 0.16,
-      z: hands.z + Math.cos(hands.turn) * 0.16,
-    };
+  let spot = late < brings.begins ? mould : anvil;
+  if (inHand && late >= takes.begins && late < puts.ends) {
+    const lifts = shareOf(late, takes.begins, takes.ends);
+    const lays = shareOf(late, puts.begins, puts.ends);
     if (late < brings.begins) {
-      held = smooth(shareOf(late, takes.begins, takes.begins + 0.5));
-      spot = mixed(mould, out, smooth(shareOf(late, takes.begins + 0.5, takes.ends)));
-    } else if (late < puts.begins) {
-      [spot, held] = [{ ...out, turn: 0.3 }, 1];
+      spot = mixed(
+        mould,
+        inHand("tongsLift", lifts),
+        eased(shareOf(lifts, TONGS.closed, TONGS.closed + 0.2)),
+      );
     } else {
-      held = 1 - smooth(shareOf(late, puts.begins + 0.6, puts.ends));
-      spot = mixed(out, anvil, smooth(shareOf(late, puts.begins, puts.begins + 0.55)));
+      spot = mixed(
+        inHand("tongsLay", lays),
+        anvil,
+        eased(shareOf(lays, TONGS.laid - 0.25, TONGS.laid - 0.04)),
+      );
     }
-    drawTongs(place, spot, hands, held);
-  } else if (hand && late >= grips.begins && late < rests.ends) {
+  } else if (late >= heats.begins && late < heats.ends) {
     // He keeps hold of it with the tongs, also while it lies on the coals.
     const away = shareOf(late, heats.begins, heats.ends);
-    const out = piecesWay(late < heats.ends ? away : 0);
+    const out = piecesWay(away);
     spot = mixed(anvil, onGround(place, ...COALS, COALS_HIGH), out);
-    spot.y += Math.sin(out * Math.PI) * 0.07;
-    held =
-      smooth(shareOf(late, grips.begins + 0.45, grips.ends)) *
-      (1 - smooth(shareOf(late, rests.begins, rests.begins + 0.55)));
-    const grip = hand(tongsHand(late < heats.ends ? away : 0));
-    drawTongs(place, spot, { ...grip, turn: Math.atan2(spot.x - grip.x, spot.z - grip.z) }, held);
-  } else {
-    tongsLie(place);
+    if (inHand) {
+      spot = mixed(spot, inHand("heatPiece", away), eased(Math.sin(out * Math.PI)));
+    }
   }
   const first = shareOf(late, onTheAnvil, toTheCoals);
   const hammered = first * 0.4 + shareOf(late, offTheCoals, finished) * 0.6;
@@ -376,7 +360,7 @@ function drawPiece(place, making, late, now, hand) {
     coolingPiece(spot, metal, hammered, heat, 1 - turned * 0.9);
   }
   if (turned > 0) {
-    putThing(piece, anvil.x, anvil.y, anvil.z, 0, 0.35 + smooth(turned) * 0.65);
+    putThing(piece, anvil.x, anvil.y, anvil.z, 0, 0.35 + eased(turned) * 0.65);
   }
 }
 
@@ -388,7 +372,7 @@ function smithsWork(place, making, number, beat, seconds, crowd) {
   const smithsOwn = (spot) => onTheMap(seatX, seatZ, Math.PI / 2, number, workerLook(number), spot);
   const stoneLies = () => {
     const { x, z } = smithsOwn([STONE_LIES[0], 0, STONE_LIES[1]]);
-    putThing("handStone", x, groundHeight(x, z) + 0.07, z, 0, 1);
+    putThing("handStone", x, groundHeight(x, z) + 0.045, z, 0, 1);
   };
   put("lowStool", place, SMITH[0] - 0.05, SMITH[1]);
   put("coalBowl", place, ...COALS);
@@ -411,16 +395,16 @@ function smithsWork(place, making, number, beat, seconds, crowd) {
     making === "temples" ? (where) => doorSpot(where, current) : [...PUT_DOWN, 0.035, { turn: Math.PI / 2 }];
   const helper = helpersWork(metal, finishedPiece, goesTo);
   const { lifts } = helper.named;
-  const { grips, heats, rests } = SMITHS_WORK.named;
+  const { takes, grips, heats, rests, leaves } = SMITHS_WORK.named;
   const middle = ({ begins, ends }) => (begins + ends) / 2;
   if (late < middle(grips) || late >= middle(rests) || current < 0 || !crowd) {
     stoneLies();
   }
   let now;
   if (crowd) {
-    if (current < 0 && late < rests.ends) {
-      // At the beginning of the season there is nothing on the anvil yet.
-      work(place, ...SMITH, [1, 0], "lookAbout", number, beat);
+    if (current < 0) {
+      // At the beginning of the season there is nothing on the anvil yet, and he waits for the metal to melt.
+      work(place, ...beyond(LIFTS_FROM, REACH), [0.6, -0.6], "watch", number, beat);
     } else {
       const hot = late < heats.ends + 3.5;
       now = drawErrand(place, SMITHS_WORK, late, number, { clock: beat, of: hot ? "spark" : "nothing" });
@@ -433,8 +417,15 @@ function smithsWork(place, making, number, beat, seconds, crowd) {
     }
   }
   if (current >= 0 && late < (crowd ? lifts.begins : putAway)) {
-    drawPiece(place, making, late, now, now && smithsOwn);
-  } else {
+    const [x, z] = now ? at(place, ...now.spot) : [];
+    const inHand = (job, share) =>
+      onTheMap(x, z, now.turn, number, workerLook(number), inTheTongs(job, share));
+    drawPiece(place, making, late, now && inHand);
+  }
+  // From when he picks the tongs up until he puts them down, they are in his hand.
+  const taken = takes.begins + (takes.ends - takes.begins) * TONGS.taken;
+  const left = leaves.ends - (leaves.ends - leaves.begins) * TONGS.taken;
+  if (!now || late < taken || late >= left) {
     tongsLie(place);
   }
   // The rods are laid beside the crucible just before it's lifted, and put away when it's back.

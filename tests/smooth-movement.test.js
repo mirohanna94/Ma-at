@@ -46,7 +46,7 @@ const ONCE = {
 };
 
 // And for these it goes from 0 to 100.
-const TO_A_HUNDRED = { pullUp: 2.4, heatPiece: 4.4, reachStone: 1 };
+const TO_A_HUNDRED = { pullUp: 2.4, heatPiece: 4.4, reachStone: 1, tongsLift: 1.2, tongsLay: 1 };
 Object.assign(ONCE, TO_A_HUNDRED);
 
 const EVERYBODY = [

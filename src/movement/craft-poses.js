@@ -46,17 +46,48 @@ export const LOOM_SEAT = REACHES_OVER + 0.01;
 
 // ---- Smithing ----
 
-const ON_ANVIL = [-0.1, 0.33, 0.17]; // the hand with the tongs, while the piece is on the anvil
-const AT_COALS = [-0.2, 0.3, 0.07];
-export const REHEATS = { out: 0.24, back: 0.78 }; // the parts of heatPiece after which the piece is on the coals, and off them
-const outToCoals = (share) => during(share, 0.04, REHEATS.out, REHEATS.back, 0.98);
-/** The hand with the tongs, in the smith's own space. `share` goes from 0 to 1, out to the coals and back. */
-export function tongsHand(share) {
-  const out = outToCoals(share);
-  const lifted = Math.sin(out * Math.PI) * 0.05;
-  return ON_ANVIL.map((one, i) => lerp(one, AT_COALS[i], out) + (i === 1 ? lifted : 0));
+// The tongs, in the space of whoever holds them: where the hand is, and which way they point from there to the piece.
+const TONGS_REACH = 0.2;
+export const TONGS_SIZE = 0.85; // so that they end inside the edge of the piece
+const holds = (hand, way) => ({ hand, way });
+const CARRIED = holds([-0.06, 0.41, 0.19], [0.05, -0.06, 0.18]);
+const LYING = holds([-0.03, 0.055, 0.18], [0.03, 0.01, 0.19]);
+const AT_MOULD = holds([-0.03, 0.17, 0.215], [0.03, -0.1, 0.16]);
+const LAID = holds([-0.04, 0.335, 0.225], [0.04, -0.085, 0.175]);
+const AT_REST = holds([-0.1, 0.36, 0.13], [0.03, 0.03, 0.19]);
+const ON_ANVIL = holds([-0.06, 0.335, 0.145], [0.06, -0.085, 0.175]);
+const AT_COALS = holds([-0.23, 0.28, 0.06], [-0.14, -0.14, -0.03]);
+function goes(from, to, share, lift = 0) {
+  const up = Math.sin(share * Math.PI) * lift;
+  const way = from.way.map((one, i) => lerp(one, to.way[i], share));
+  const long = Math.hypot(...way);
+  return holds(
+    from.hand.map((one, i) => lerp(one, to.hand[i], share) + (i === 1 ? up : 0)),
+    way.map((one) => (one / long) * TONGS_REACH),
+  );
 }
-export const piecesWay = outToCoals;
+export const REHEATS = { out: 0.24, back: 0.78 }; // the parts of heatPiece after which the piece is on the coals, and off them
+export const piecesWay = (share) => during(share, 0.04, REHEATS.out, REHEATS.back, 0.98);
+export const TONGS = { taken: 0.35, closed: 0.55, laid: 0.5 }; // the parts of a movement
+const TONGS_IN = {
+  // Picks the tongs up from the ground, takes the piece out of the mould, and stands up with it.
+  tongsLift: (share) =>
+    share < TONGS.taken
+      ? goes(CARRIED, LYING, between(share, 0, TONGS.taken))
+      : share < TONGS.closed
+        ? goes(LYING, AT_MOULD, between(share, TONGS.taken, TONGS.closed))
+        : goes(AT_MOULD, CARRIED, between(share, TONGS.closed, 1)),
+  carries: () => CARRIED,
+  tongsLay: (share) => goes(CARRIED, LAID, during(share, 0, TONGS.laid - 0.04, TONGS.laid + 0.08, 1)),
+  reachStone: (share) => goes(AT_REST, ON_ANVIL, between(share, 0.55, 0.95)),
+  hammerSitting: () => ON_ANVIL,
+  heatPiece: (share) => goes(ON_ANVIL, AT_COALS, piecesWay(share), 0.09),
+};
+/** Where the piece is that the tongs hold, in the space of whoever holds it. `share` of a movement goes from 0 to 1. */
+export function inTheTongs(job, share = 0) {
+  const { hand, way } = goes(TONGS_IN[job](share), CARRIED, 0);
+  return hand.map((one, i) => one + way[i]);
+}
 
 const A_BREATH = 11; // beats
 /** How hard the goldsmith blows, from 0 to 1. */
@@ -125,6 +156,17 @@ export const CRAFT_JOBS = (body) => {
     }
   }
 
+  // The palm is over the stone, with the thumb towards the other hand.
+  function stoneInFist(name = "handStone") {
+    hold(name, handB.x, handB.y, handB.z, -1, 0, 0.35).palm = 1;
+  }
+  function withTongs(job, share = 0, name = "tongs") {
+    const { hand, way } = TONGS_IN[job](share);
+    handA.set(...hand);
+    pose.elbows[0].set(-1, -0.35, -0.15);
+    hold(name, ...hand, ...way).size = TONGS_SIZE;
+  }
+
   function hammer(time) {
     const blows = time * 1.35;
     const down = strike(blows);
@@ -133,11 +175,11 @@ export const CRAFT_JOBS = (body) => {
     pose.twist = lerp(0.2, -0.08, down);
     pose.nod = 0.16;
     handB.set(
-      lerp(0.17, 0.0, down) + unlike(blows, 6) * 0.012,
-      lerp(0.5 + lift, 0.3, down),
-      lerp(0.14, 0.31, down),
+      lerp(0.18, 0.0, down) + unlike(blows, 6) * 0.012,
+      lerp(0.47 + lift, 0.3, down),
+      lerp(0.21, 0.31, down),
     );
-    hold("handStone", handB.x, handB.y - 0.012, handB.z + 0.016, 0, 1, 0);
+    stoneInFist();
   }
 
   return {
@@ -261,11 +303,11 @@ export const CRAFT_JOBS = (body) => {
       hold("stalk", ...middle, ...bottom.map((one, i) => top[i] - one));
     },
     // ---- Metal ----
-    // On a stool at the anvil: a stone in the fist, and tongs in the other hand, which the scene draws.
+    // On a stool at the anvil: a stone in the fist, and tongs in the other hand.
     hammerSitting(time) {
       onStool();
       hammer(time);
-      handA.set(...ON_ANVIL);
+      withTongs("hammerSitting");
     },
     // The same without a stool and tongs, for gold leaf on a low block, and for children.
     hammerOnGround(time) {
@@ -281,21 +323,40 @@ export const CRAFT_JOBS = (body) => {
       pose.twist = lerp(0.14, -0.06, down);
       handA.set(-0.075, 0.13, 0.24);
       handB.set(lerp(0.14, 0.01, down), lerp(0.37, 0.16, down), lerp(0.13, 0.27, down));
-      hold("handStone", handB.x, handB.y - 0.012, handB.z + 0.016, 0, 1, 0);
+      stoneInFist();
     },
     // Puts the piece on the coals beside the stool, waits until it glows, and brings it back. `time` goes from 0 to 100.
     heatPiece(time) {
       const share = clamp(time / 100, 0, 1);
-      const out = outToCoals(share);
+      const out = piecesWay(share);
       onStool();
       pose.bend = 0.3 + out * 0.08;
       pose.side = -out * 0.1;
       pose.twist = -out * 0.5;
       pose.look = -out * 0.35;
       pose.nod = 0.14;
-      handA.set(...tongsHand(share));
+      withTongs("heatPiece", share);
       handB.set(0.1, 0.27, 0.14);
-      hold("handStone", handB.x, handB.y - 0.012, handB.z + 0.016, 0, 1, 0);
+      stoneInFist();
+    },
+    // Bends down to the mould, or over the anvil. `time` goes from 0 to 100, and back when the tongs are put down again.
+    tongsLift(time) {
+      const share = clamp(time / 100, 0, 1);
+      const low = between(share, 0, TONGS.taken) * (1 - between(share, TONGS.taken, 1) ** 1.4);
+      brace(0.05 * low);
+      pose.hip.y -= low * 0.14;
+      pose.bend = 0.06 + low * 1.08;
+      handB.set(0.12, lerp(0.38, 0.24, low), lerp(0.06, 0.16, low));
+      withTongs("tongsLift", share, share < TONGS.taken ? "heldElsewhere" : "tongs");
+    },
+    carryTongs: () => withTongs("carries"),
+    tongsLay(time) {
+      const share = clamp(time / 100, 0, 1);
+      const low = during(share, 0, TONGS.laid, TONGS.laid + 0.08, 1);
+      brace(0.03 * low);
+      pose.bend = 0.06 + low * 0.3;
+      handB.set(0.12, 0.38, 0.06);
+      withTongs("tongsLay", share);
     },
     // Picks the stone up from beside the stool, or lays it down there. `time` goes from 0 to 100, or back.
     reachStone(time) {
@@ -305,12 +366,9 @@ export const CRAFT_JOBS = (body) => {
       pose.bend = 0.24 + low * 0.72;
       pose.side = low * 0.16;
       pose.nod = 0.05;
-      handA.set(...ON_ANVIL);
-      handA.lerp({ x: -0.16, y: 0.13, z: 0.29 }, low);
+      withTongs("reachStone", share);
       handB.set(lerp(0.1, STONE_LIES[0], low), lerp(0.27, 0.1, low), lerp(0.14, STONE_LIES[1], low));
-      if (share > 0.5) {
-        hold("handStone", handB.x, handB.y - 0.012, handB.z + 0.016, 0, 1, 0);
-      }
+      stoneInFist(share > 0.5 ? "handStone" : "emptyPalm");
     },
     // The goldsmith at the small fire: a reed at the lips, and the piece in the tongs. After every few breaths comes a look at it.
     blowPipe(time) {
@@ -359,7 +417,7 @@ export const CRAFT_JOBS = (body) => {
       pose.nod = -0.05;
       handA.set(x - 0.045, y + 0.01, 0.32);
       handB.set(x + 0.045, y, 0.32);
-      hold("handStone", x, y, 0.335, 0, 1, 0);
+      hold("rubbingStone", x, y, 0.335, 0, 1, 0);
     },
     // With a long pole in a mortar. Two of them do it by turns, half a stroke apart.
     poundGrain(time) {

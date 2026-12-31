@@ -58,11 +58,25 @@ function groundIsOpen({ x, z, side }) {
   );
 }
 
+// The places of the pharaoh's own crews: the soldiers' camp at the border, the ovens, the vines and the others.
+const CREW_WIDE = 1.9; // half as wide
+const CREW_DEEP = 1.6;
+const clearOfCrews = ({ x, z }) =>
+  Object.entries(WORK_SPOTS).every(
+    ([name, [spotX, away]]) =>
+      name === "old" ||
+      Math.abs(spotX - x) >= HALF_WIDTH + CREW_WIDE ||
+      Math.abs(riverZ(spotX) + away - z) >= HALF_DEPTH + CREW_DEEP,
+  );
+
 // No arm of the river runs through the ground that they need.
 const staysDry = ({ x, z, side }) =>
   [-1, -0.5, 0, 0.5, 1].every((share) =>
     [-0.6, 0.2, 1, 1.8].every((back) => isDry(x + share * HALF_WIDTH, z + side * back, 0.1)),
   );
+
+// Where they look when nothing that suits their trade is free, still beside their city.
+const FURTHER = Array.from({ length: 40 }, (_, i) => (3.6 + Math.floor(i / 2) * 0.6) * (i % 2 ? -1 : 1));
 
 // `open` is for people who need more room: they settle further out, wherever nothing stands.
 function placeFor(city, along, open) {
@@ -70,7 +84,7 @@ function placeFor(city, along, open) {
   const side = model.z > riverZ(model.x) ? 1 : -1;
   const beyond = BEYOND_THE_FIELDS + (open ? BEHIND_THE_PALMS : 0);
   const spotAt = (x) => ({ x, side, z: riverZ(x) + side * (fieldEdge(x) + beyond) });
-  const spots = along
+  const spots = [...along, ...FURTHER]
     .map((far) => spotAt(model.x + far))
     .filter(
       ({ x }) => x > VIEW_MIN_X && x < RIVER_END - 1 && (side > 0 || Math.abs(x - PALACE_X) > PALACE_LAND),
@@ -83,11 +97,13 @@ function placeFor(city, along, open) {
   const awayFromTemple = ({ x }) => !oldTempleHere || Math.abs(x - old.x) >= OLD_TEMPLE;
   const clear = (spot) =>
     awayFromTemple(spot) &&
+    clearOfCrews(spot) &&
     freeLand(spot.x, spot.z, HALF_WIDTH, HALF_DEPTH) &&
     built.every((site) => Math.abs(site.x - spot.x) > 3) &&
     taken().every((other) => other.side !== side || Math.abs(other.x - spot.x) > 3);
   const apart = (spot) =>
     awayFromTemple(spot) &&
+    clearOfCrews(spot) &&
     built.every((site) => Math.abs(site.x - spot.x) > 3) &&
     taken().every((other) => other.side !== side || Math.abs(other.x - spot.x) > 3);
   return (
@@ -96,6 +112,7 @@ function placeFor(city, along, open) {
     spots.find((spot) => clear(spot) && staysDry(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH)) ||
     spots.find((spot) => apart(spot) && staysDry(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH)) ||
     spots.find(clear) ||
+    spots.find(apart) ||
     spots.find(awayFromTemple) ||
     spots[0] ||
     spotAt(model.x + along[0])
