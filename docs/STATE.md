@@ -238,6 +238,7 @@ A story waiting in `later` can hold a second person in `facts.otherGuest`.
 | `banned`                 | The turn each banned god was banned                                                                                                                                                                                                   |
 | `old`                    | The god of the old temple, and `oldTold` 1 once his face was found                                                                                                                                                                    |
 | `quiet`, `heir`, `reign` | The turn until which no such scene comes, the reign in which the heir sang, and the reign last seen                                                                                                                                   |
+| `mourned`                | The turn when somebody last came because of the noise of a festival. Missing before that                                                                                                                                              |
 
 ## Thebes
 

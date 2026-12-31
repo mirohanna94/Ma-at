@@ -6,6 +6,7 @@ import { Matrix4, Vector3 } from "three";
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { lookAt, makeKeyedPerson, placeBody } from "../movement/keyed-people.js";
 import { makeTracks } from "../movement/tracks.js";
+import { asideAt, keepApart } from "./keep-apart.js";
 
 const STEP = 1 / 50;
 const ANKLE = 0.03;
@@ -106,10 +107,7 @@ export function makeActor({ name, look, scale = 1, seed = 0, at = [0, 0], turn =
       const goneAt = (since) => {
         const starts = Math.min(since, eases);
         const stops = clamp(since - (lasts - eases), 0, eases);
-        return (
-          (pace * (starts * starts - stops * stops)) / (2 * eases) +
-          pace * Math.max(0, since - starts - stops)
-        );
+        return (pace * (starts * starts - stops * stops)) / (2 * eases) + pace * Math.max(0, since - starts);
       };
       const placeAt = (gone) => {
         let i = 1;
@@ -181,16 +179,17 @@ function homeOf(now, which, scale) {
   const [sin, cos] = [Math.sin(now.turn + now.hipTurn * 0.5), Math.cos(now.turn + now.hipTurn * 0.5)];
   return [now.x + (cos * aside + sin * ahead) * scale, now.z + (-sin * aside + cos * ahead) * scale];
 }
-const FEEL = ["x", "z", "turn", "hipTurn", "wide", "stance", "hip"];
+const FEEL = ["x", "z", "turn", "hipTurn", "wide", "stance", "hip", "bend"];
 
-function workOut(actor, lasts) {
+function momentsOf({ tracks }, lasts) {
+  const many = Math.ceil(lasts / STEP) + 27;
+  return Array.from({ length: many }, (_, i) => tracks.read(i * STEP, {}, FEEL));
+}
+
+function workOut(actor, lasts, moments) {
   const many = Math.ceil(lasts / STEP) + 2;
   const path = new Float32Array(many * PARTS);
-  const { tracks, scale, knocks } = actor;
-  const moments = [];
-  for (let i = 0; i < many + 25; i++) {
-    moments.push(tracks.read(i * STEP, {}, FEEL));
-  }
+  const { scale, knocks } = actor;
   const feet = [0, 1].map((which) => {
     const at = homeOf(moments[0], which, scale);
     return { at, from: at, to: at, since: 0, takes: 0, high: 0 };
@@ -294,9 +293,19 @@ function within(hand, shoulder) {
 
 /** `actors` by name. A scene is ready once everything has been said to them. */
 export function makeStage(actors, lasts) {
-  const paths = Object.fromEntries(
-    Object.entries(actors).map(([name, actor]) => [name, workOut(actor, lasts)]),
-  );
+  const each = (make) =>
+    Object.fromEntries(Object.entries(actors).map(([name, actor]) => [name, make(actor, name)]));
+  const moments = each((actor) => momentsOf(actor, lasts));
+  const shifts = keepApart(actors, moments, STEP);
+  const paths = each((actor, name) => {
+    // Once it's over, everybody stays where they are.
+    actor.shift = shifts[name].slice(0, 2 * (Math.floor(lasts / STEP) + 1));
+    moments[name].forEach((moment, i) => {
+      moment.x += shifts[name][i * 2];
+      moment.z += shifts[name][i * 2 + 1];
+    });
+    return workOut(actor, lasts, moments[name]);
+  });
   return { actors, paths, lasts };
 }
 
@@ -304,6 +313,9 @@ function placeActor(actor, path, second, clock) {
   const { person, scale } = actor;
   const { now } = person;
   actor.tracks.read(second, now);
+  const [asideX, asideZ] = asideAt(actor.shift, second, STEP);
+  now.x += asideX;
+  now.z += asideZ;
   const mine = ownMovement(path, second);
   const { x, z, turn } = now;
   now.root = [0, 0, 0];

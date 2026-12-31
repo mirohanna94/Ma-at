@@ -59,17 +59,25 @@ scenes. They wait until somebody looks at that city from nearby. The two for the
 
 It is all invented. The scenes are placed by hand in `src/quarrels/`: `acting.js` is the stage, where feet step by themselves
 and a shove goes through a back, `market-push.js`, `procession.js` and `street-fight.js` are the stories, `city-quarrels.js` says where and
-when. `open-ground.js` says where they wait. Yousef noticed that they first came straight out of a wall, and then, when they came
+when. `keep-apart.js` gives everybody room by itself, so that nobody goes through anybody (Yousef saw them go through the lady at the
+stall), and a test measures heads, arms, legs and skirts. `open-ground.js` says where they wait. Yousef noticed that they first came straight out of a wall, and then, when they came
 through the streets, that they changed size, because people in the streets are drawn smaller (both 2026-12-31). So they stay on
 the open ground beside the city: they stand there before it begins, and stay when it's over. At night they go home like everybody else, unless they are in
 the middle of it. The priests never leave their god alone.
 `tests/quarrels.test.js` measures that hands and sticks meet and that nobody walks through anybody.
 
+## The wine festival
+
+`src/gods/festival-gods.js`. A festival in Hathor's name pleases those who love her, at court and in the city. The people of
+Anubis and Osiris sit beside the dead and want it quiet, so it angers them, and where they are many it brings a quarrel closer.
+One night by itself never causes a street fight. Afterwards somebody who wraps the dead may come to the pharaoh about it, at
+most once in four years. At a lamp, the pharaoh can hear the leader of the city swear by the god they really pray to. A banned
+Hathor has no festival. All the numbers are Claude's picks.
+
 ## Not built yet
 
 - A temple rebuilt in the image of a new god, and a city that looks different for its god and side. `sideOfCity(city)` gives
   the side.
-- How each god's people take the wine festival, which is being built separately.
 
 ## How often
 
