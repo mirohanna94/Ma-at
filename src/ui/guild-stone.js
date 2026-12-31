@@ -42,6 +42,10 @@ import { buildersFree, cityWork, seasonsLeft } from "../guilds/city-walls.js";
 import { CITY_WORK } from "../guilds/city-walls-text.js";
 import { workTime } from "./city-work-panel.js";
 import { TRADE_IDS, TRADES } from "../guilds/trades.js";
+import { readAlone } from "../writings/scenes.js";
+import { SHELF } from "../writings/talk.js";
+import { WORKS } from "../writings/works.js";
+import { worksHere } from "../writings/writings.js";
 import { learningNow } from "../guilds/guilds.js";
 import {
   allRoads,
@@ -116,6 +120,7 @@ export function showGuilds(redrawStones) {
     ...roadsNow(),
     ...newGuild(),
     ...scribesNow(),
+    ...shelfNow(),
     ...farmsNow(),
   );
   byId("guilds").scrollTop = scrollTop;
@@ -505,6 +510,25 @@ function scribesNow() {
   }
   return parts;
 }
+
+// What the guild has written for the pharaoh, to be read again.
+const shelfNow = () =>
+  worksHere().length
+    ? [
+        make("h4", "", SHELF.title),
+        line(SHELF.about),
+        ...worksHere().map((work) => {
+          const row = make("div", "guild scroll");
+          const about = make("div");
+          const read = make("button", "", SHELF.read);
+          read.type = "button";
+          read.onclick = () => leaveAndAsk(readAlone(work));
+          about.append(make("p", "", WORKS[work].n), read);
+          row.append(make("i", "hg", GUILDS.scribes.sign), about);
+          return row;
+        }),
+      ]
+    : [];
 
 function scrollRow(subject) {
   const { city: place, copy, worn } = scrolls()[subject];

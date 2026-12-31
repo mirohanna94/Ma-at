@@ -97,7 +97,7 @@ async function fillDialog(scene) {
       closeDialog();
       return;
     }
-    scene = { who: scene.who, wall: scene.wall, ...after };
+    scene = { who: scene.who, wall: scene.wall, room: scene.room, ...after };
   }
   if (scene.city && !cityIsOpen()) {
     byId("dlg").hidden = true;

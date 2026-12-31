@@ -1,4 +1,5 @@
 // What happens when you call an official or a child in to talk.
+import { eveningScrollAndSleep } from "../writings/scenes.js";
 import { nobodyAskedFor } from "../audience/line.js";
 import { liveWithSoldiers, monthWithSoldiers } from "../army/camp.js";
 import { hundredsToMarch } from "../army/companies.js";
@@ -708,6 +709,9 @@ function talkWith(who, evening) {
   if (who === "queen") {
     Object.assign(answer, closestNotices()); // before anything else that they'd have said
     answer.opts.push(...familyOptions("queen"), ...beliefOptions("queen"));
+  }
+  if (who === "queen" && evening && state.king.f) {
+    answer.opts.push(...eveningScrollAndSleep());
   }
   if (who === "queen" && !state.king.f) {
     const family = answer.opts.filter((option) => !/should fear/.test(option.t)); // she says that by herself

@@ -2,6 +2,7 @@
 // from outside the door. Then, or straight away, you go in and talk.
 // `room` on a scene is the picture behind it (src/ui/palace-room.js). The words are in src/text/her-room.js.
 // What she decides comes from how she really feels. What her face says comes from loyaltyShown, and the two can differ.
+import { eveningScroll } from "../writings/scenes.js";
 import { clamp } from "../lib/maths.js";
 import { cannotHaveChild } from "../marriage/store.js";
 import { queueScene, shiftBond, shiftLoyalty } from "../rules/chronicle.js";
@@ -253,8 +254,15 @@ function subjects(night) {
     ...(state.king.age >= GROWN_UP && !night.askedToStay
       ? [{ t: say.STAY.ask, f: () => askToStay(night) }]
       : []),
+    ...(night.read ? [] : eveningScroll((mood, text, L) => readToHer(night, mood, text, L))),
     enough("Sleep well."),
   ];
+}
+
+function readToHer(night, mood, text, L) {
+  night.read = 1;
+  night.subjects++;
+  return { ...she(night, mood, text, { L, close: L ? 1 : 0 }), room: "room" };
 }
 
 const aboutTheFamily = (night) => ({

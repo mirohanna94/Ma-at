@@ -137,6 +137,7 @@
   line-height: 1.38;
   margin: 0 0 12px;
   text-wrap: pretty;
+  white-space: pre-line;
 }
 #scroll .big {
   margin: auto auto 0;
@@ -260,6 +261,33 @@
 }
 #scroll .name.child i:nth-child(odd) {
   transform: rotate(11deg) translateX(3px);
+}
+
+/* Poems and tales: columns of real handwriting on clean papyrus, and more room below for the words. */
+#scroll:has(.written) {
+  --page: clamp(172px, 48vh, 410px);
+}
+#scroll:has(.written) .big {
+  position: sticky;
+  bottom: 0;
+}
+#scroll .written {
+  background: var(--pap);
+  background-color: #e6cfa6;
+  background-blend-mode: multiply;
+  box-sizing: border-box;
+  padding: 0 70px;
+  gap: 46px;
+  align-items: center;
+}
+#scroll .written img {
+  height: 82%;
+  opacity: 0.9;
+}
+/* A line of red before what the pharaoh's own scribes wrote. */
+#scroll .written .added {
+  border-right: 4px solid #9c3b26;
+  padding-right: 34px;
 }
 @media (max-width: 760px) {
   #scroll {
