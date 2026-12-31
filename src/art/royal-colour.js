@@ -4,11 +4,12 @@
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
   CanvasTexture,
-  Color,
   DoubleSide,
+  Float32BufferAttribute,
   Group,
   MeshStandardMaterial,
   PlaneGeometry,
+  RepeatWrapping,
   SRGBColorSpace,
 } from "three";
 import { clamp, TAU } from "../lib/maths.js";
@@ -19,20 +20,25 @@ import { cityPlans } from "../map/growing-cities.js";
 import { cityColour, COLOURS, palaceColour } from "../regalia/store.js";
 import { state } from "../rules/state.js";
 import { GOLD } from "./city-parts.js";
+import { paintFrieze } from "./palette-friezes.js";
 import { coveredByCity, STREET_LEVEL } from "./great-city.js";
 import { addMesh, box, builtMaterial, cylinder, material, paintedMaterial } from "./shapes.js";
 import { world } from "./stage.js";
 
 const PALACE_TAKES = 4; // seconds to unroll it, and as long to roll it up
 const QUAY_TAKES = 5;
-const WHITE = "#f6ecd6";
-const YELLOW = "#e2b04a";
 
 const smooth = (share) => share * share * (3 - 2 * share);
 const between = (value, from, to) => smooth(clamp((value - from) / (to - from), 0, 1));
 
-// Cloth with a border of stars and the sign of the great house, which is what the word "pharaoh" means.
+// Cloth with the palette's pattern along both ends, and the sign of the great house, which is what the word "pharaoh" means.
 const cloths = {};
+const asTexture = (canvas) => {
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+};
 function clothOf(colour) {
   if (!cloths[colour]) {
     const [wide, high] = [192, 512];
@@ -40,46 +46,45 @@ function clothOf(colour) {
     canvas.width = wide;
     canvas.height = high;
     const pen = canvas.getContext("2d");
-    const { cloth, stone } = COLOURS[colour];
-    const stripe = (ink, y, tall) => {
-      pen.fillStyle = ink;
-      pen.fillRect(0, y, wide, tall);
-    };
-    stripe(cloth, 0, high);
+    const palette = COLOURS[colour];
+    pen.fillStyle = palette.cloth;
+    pen.fillRect(0, 0, wide, high);
+    pen.fillStyle = palette.others[0];
+    pen.fillRect(8, 0, 5, high);
+    pen.fillRect(wide - 13, 0, 5, high);
+    paintFrieze(pen, colour, palette, 0, 0, wide, 118, 2);
+    paintFrieze(pen, colour, palette, 0, high - 176, wide, 118, 2);
+    paintFrieze(pen, colour, palette, 0, high - 58, wide, 58, 4);
+    pen.fillStyle = palette.sign;
+    pen.textAlign = "center";
+    pen.font = "88px Glyph";
+    pen.strokeStyle = palette.sign;
+    pen.lineWidth = 3;
+    pen.strokeText("𓉐", wide / 2, 208);
+    pen.strokeText("𓉻", wide / 2, 312);
+    pen.fillText("𓉐", wide / 2, 208);
+    pen.fillText("𓉻", wide / 2, 312);
     // Threads, so that it doesn't look like paper.
     for (let y = 0; y < high; y += 3) {
-      stripe(y % 2 ? "#ffffff0d" : "#0000000f", y, 1);
+      pen.fillStyle = y % 2 ? "#ffffff0d" : "#0000000f";
+      pen.fillRect(0, y, wide, 1);
     }
-    stripe(stone, 0, 26);
-    stripe(YELLOW, 26, 6);
-    stripe(YELLOW, high - 122, 6);
-    stripe(stone, high - 116, 60);
-    stripe(YELLOW, high - 56, 6);
-    stripe(WHITE, high - 38, 12);
-    stripe(stone, high - 14, 14);
-    pen.fillStyle = pen.strokeStyle = YELLOW;
-    pen.lineCap = "round";
-    pen.lineWidth = 5;
-    for (const x of [32, 96, 160]) {
-      for (let ray = 0; ray < 5; ray++) {
-        const turn = (ray / 5) * TAU - TAU / 4;
-        pen.beginPath();
-        pen.moveTo(x, high - 86);
-        pen.lineTo(x + Math.cos(turn) * 19, high - 86 + Math.sin(turn) * 19);
-        pen.stroke();
-      }
-    }
-    pen.fillStyle = WHITE;
-    pen.textAlign = "center";
-    pen.font = "92px Glyph";
-    pen.fillText("𓉐", wide / 2, 170);
-    pen.fillText("𓉻", wide / 2, 290);
-    const texture = new CanvasTexture(canvas);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 8;
-    cloths[colour] = texture;
+    cloths[colour] = asTexture(canvas);
   }
   return cloths[colour];
+}
+
+// The same pattern for a wall, where it goes on and on.
+const friezes = {};
+function friezeOf(colour) {
+  if (!friezes[colour]) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 256;
+    paintFrieze(canvas.getContext("2d"), colour, COLOURS[colour], 0, 0, 256, 256, 1);
+    friezes[colour] = asTexture(canvas);
+    friezes[colour].wrapS = RepeatWrapping;
+  }
+  return friezes[colour];
 }
 
 // It hangs from its top edge, in soft folds.
@@ -112,13 +117,37 @@ export const palaceIsPainted = () => {
 
 const stoneLook = material("#ffffff", { vertexColors: false, transparent: true, flatShading: false });
 
+// Lays the pattern along a box, or round a column, as often as it fits.
+function withPattern(shape, isRound) {
+  const part = shape.index ? shape.toNonIndexed() : shape;
+  const { position, normal } = part.attributes;
+  part.computeBoundingBox();
+  const { min, max } = part.boundingBox;
+  const high = max.y - min.y;
+  const [middleX, middleZ] = [(min.x + max.x) / 2, (min.z + max.z) / 2];
+  const spots = [];
+  for (let i = 0; i < position.count; i++) {
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    let far = Math.abs(normal.getX(i)) > 0.5 ? z / high : x / high;
+    if (isRound) {
+      far = (Math.atan2(x - middleX, z - middleZ) / TAU) * 4;
+      // The three corners of a face stay together where the end meets the beginning.
+      const first = spots[(i - (i % 3)) * 2];
+      far += i % 3 ? Math.round((first - far) / 4) * 4 : 0;
+    }
+    spots.push(far, (y - min.y) / high);
+  }
+  part.setAttribute("uv", new Float32BufferAttribute(spots, 2));
+  return part;
+}
+
 function paintedBands() {
   const parts = [];
   const side = -1; // the open side of the court, in the mirrored world
   const deep = -0.475 - COURT.back;
   const middle = (-0.475 + COURT.back) / 2;
   for (const x of [side * (COURT.open + 0.09), side * COURT.halfWidth]) {
-    parts.push(box(0.182, 0.05, deep, "#ffffff", x, 0.99, middle));
+    parts.push(box(0.182, 0.11, deep, "#ffffff", x, 0.95, middle));
   }
   for (const away of [-0.92, -0.52, 0.52, 0.92, 1.32]) {
     parts.push(
@@ -133,9 +162,9 @@ function paintedBands() {
   // Along the walls of every room where somebody lives.
   for (const { near, wall, left, right } of livedIn()) {
     parts.push(
-      box(0.016, 0.075, right - left - 0.13, "#ffffff", -(wall - 0.006), 0.016, (left + right) / 2),
+      box(0.016, 0.13, right - left - 0.13, "#ffffff", -(wall - 0.006), 0.016, (left + right) / 2),
       ...[left + 0.066, right - 0.066].map((z) =>
-        box(wall - near - 0.1, 0.075, 0.016, "#ffffff", -(near + wall) / 2 - 0.03, 0.016, z),
+        box(wall - near - 0.1, 0.13, 0.016, "#ffffff", -(near + wall) / 2 - 0.03, 0.016, z),
       ),
       ...[left + 0.066, right - 0.066].map((z) =>
         box(
@@ -150,7 +179,10 @@ function paintedBands() {
       ),
     );
   }
-  return mergeGeometries(parts);
+  return mergeGeometries(
+    // Only the bands round the columns have more corners than a box.
+    parts.map((part) => withPattern(part, part.attributes.position.count > 36)),
+  );
 }
 const livedIn = () =>
   Object.entries(ROOMS).flatMap(([room, at]) => (/kitchen|garden/.test(room) ? [] : [at]));
@@ -184,7 +216,8 @@ function buildInPalace() {
     wear(colour) {
       look.map = clothOf(colour);
       look.needsUpdate = true;
-      stoneLook.color = new Color(COLOURS[colour].cloth);
+      stoneLook.map = friezeOf(colour);
+      stoneLook.needsUpdate = true;
     },
     rise(up) {
       group.visible = up > 0;

@@ -9,13 +9,66 @@ export const HALVES = ["painters", "jewellers"];
 /** Seasons of work before they have something to show. */
 export const WORK = { painters: 3, jewellers: 4 };
 
-/** The colours that can be mixed. `cloth` is what is hung up, and `stone` is the darker paint behind it. */
+/**
+ * The palettes to choose from, each sampled from something that Egyptians really painted or made (ideas/colours-and-crowns/README.md).
+ * `cloth` is what most of a cloth or a wall is, `stone` the darkest, `light` the lightest, `sign` what is written with, `accent` the
+ * stones and ribbons of a crown, and `others` are for the pattern.
+ */
 export const COLOURS = {
-  blue: { cloth: "#2556a6", stone: "#1d3f7c" },
-  green: { cloth: "#2c8a5c", stone: "#1f5f43" },
-  red: { cloth: "#b0321f", stone: "#7f2517" },
-  yellow: { cloth: "#e3a323", stone: "#a87317" },
-  purple: { cloth: "#74398a", stone: "#4f2860" },
+  // The geese of Meidum, painted some 1500 years before the game begins.
+  geese: {
+    cloth: "#8fa084",
+    stone: "#4c4632",
+    light: "#efe8cc",
+    sign: "#3a3222",
+    accent: "#7d9a62",
+    others: ["#94502f", "#c99a4b", "#5f7f58"],
+  },
+  // The jewels of Princess Sithathoriunet: lapis, turquoise and carnelian in gold.
+  jewels: {
+    cloth: "#1f3f93",
+    stone: "#142a63",
+    light: "#e2a63c",
+    sign: "#f0c25c",
+    accent: "#2f9c93",
+    others: ["#2f9c93", "#b23a1c", "#1f3f93"],
+  },
+  // The palace of Amenhotep III at Malqata.
+  palace: {
+    cloth: "#7f9dbd",
+    stone: "#5a3a34",
+    light: "#f3e6d8",
+    sign: "#6b2a20",
+    accent: "#8fb4d6",
+    others: ["#a3503c", "#ccab74", "#e0a88f"],
+  },
+  // The tomb of Queen Nefertari.
+  tomb: {
+    cloth: "#f2e5cc",
+    stone: "#23506b",
+    light: "#fbf3e0",
+    sign: "#a8361f",
+    accent: "#b5402a",
+    others: ["#b5402a", "#1f5b86", "#3b7f63", "#dca22f"],
+  },
+  // The yellow coffins that were being painted in Thebes at the time of the game.
+  coffins: {
+    cloth: "#dd9b2b",
+    stone: "#6b2616",
+    light: "#f8e2a4",
+    sign: "#6b2616",
+    accent: "#e0a52c",
+    others: ["#a83a1e", "#2f6d57", "#2b4d74"],
+  },
+};
+// Saved games in which the pharaoh chose a single colour.
+const FORMERLY = { blue: "jewels", green: "geese", red: "tomb", yellow: "coffins", purple: "palace" };
+export const paletteOf = (is) => COLOURS[is] ?? COLOURS[FORMERLY[is]];
+const upToDate = (choice) => {
+  if (choice && FORMERLY[choice.is]) {
+    choice.is = FORMERLY[choice.is];
+  }
+  return choice;
 };
 
 const OLD_ENOUGH = 4;
@@ -40,14 +93,14 @@ const seen = () => state?.regalia;
 
 export const isPaid = (half) => !!seen()?.paid[half];
 
-/** The colour of the pharaoh who rules now, or nothing if they haven't chosen one. */
-export const ownColour = () => (seen()?.colour?.reign === state.reign ? seen().colour.is : undefined);
+/** The palette of the pharaoh who rules now, or nothing if they haven't chosen one. */
+export const ownColour = () => (seen()?.colour?.reign === state.reign ? palaceColour() : undefined);
 /** What the palace is painted in. It stays the last pharaoh's until the next one chooses. */
-export const palaceColour = () => seen()?.colour?.is;
+export const palaceColour = () => upToDate(seen()?.colour)?.is;
 /** What a city has hung up: { is, reign }, or nothing. */
 export const cityColour = (index) => {
   const city = state?.cities?.[index];
-  return city && !city.dead && !city.held ? city.colour : undefined;
+  return city && !city.dead && !city.held ? upToDate(city.colour) : undefined;
 };
 
 /** The oldest first. A child who will be pharaoh hasn't got any yet. */

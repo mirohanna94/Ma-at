@@ -78,11 +78,11 @@ test("the painter comes after three seasons, and the palace and a city that love
   now().turn++;
   season.regaliaPassesSeason();
   const [scene] = now().q;
-  choose(hear(scene), "Purple");
-  assert.equal(store.ownColour(), "purple");
+  choose(hear(scene), "The one with the spirals");
+  assert.equal(store.ownColour(), "palace");
   now().cities[3].you = 80;
   season.regaliaPassesSeason();
-  assert.deepEqual(store.cityColour(3), { is: "purple", reign: now().reign });
+  assert.deepEqual(store.cityColour(3), { is: "palace", reign: now().reign });
   assert.equal(now().cities.filter((city) => city.colour).length, 1);
   // The next pharaoh walks past the old colour, and the city keeps it until it loves them too.
   now().reign++;
@@ -91,17 +91,28 @@ test("the painter comes after three seasons, and the palace and a city that love
   now().turn += 10;
   season.regaliaPassesSeason();
   assert.equal(store.ownColour(), undefined);
-  assert.equal(store.palaceColour(), "purple");
-  assert.equal(store.cityColour(3).is, "purple");
+  assert.equal(store.palaceColour(), "palace");
+  assert.equal(store.cityColour(3).is, "palace");
   const again = hear(now().q[0]);
-  assert.match(again.text, /purple/);
-  choose(again, "Green");
+  assert.match(again.text, /the old palace/);
+  choose(again, "The one with the geese");
   now().cities[3].you = 80;
   season.regaliaPassesSeason();
-  assert.equal(store.cityColour(3).is, "green");
+  assert.equal(store.cityColour(3).is, "geese");
   now().cities[3].you = 20;
   season.regaliaPassesSeason();
   assert.equal(store.cityColour(3), undefined);
+});
+
+test("a colour that was chosen before there were palettes becomes one", () => {
+  start();
+  now().regalia = { ...store.regalia(), colour: { is: "purple", reign: now().reign } };
+  now().cities[3].colour = { is: "green", reign: now().reign };
+  assert.equal(store.ownColour(), "palace");
+  assert.equal(store.cityColour(3).is, "geese");
+  for (const old of ["blue", "green", "red", "yellow", "purple"]) {
+    assert.ok(store.paletteOf(old));
+  }
 });
 
 test("every crown can be asked for, made and paid for", () => {

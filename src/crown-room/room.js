@@ -34,7 +34,7 @@ import {
 } from "three";
 import { byId } from "../lib/dom.js";
 import { clamp } from "../lib/maths.js";
-import { COLOURS } from "../regalia/store.js";
+import { COLOURS, paletteOf } from "../regalia/store.js";
 import { crownModel, SIZES } from "./models.js";
 
 const APART = 2.9; // between two stands
@@ -153,7 +153,7 @@ function buildStand({ kind, gone, colour, reign, taste }, fire) {
   lamp.add(light);
   stand.add(lamp);
 
-  const crown = gone ? null : crownModel(kind, reign ? COLOURS[colour]?.cloth : undefined, taste);
+  const crown = gone ? null : crownModel(kind, reign ? paletteOf(colour)?.accent : undefined, taste);
   if (crown) {
     stand.add(crown);
   }
@@ -289,9 +289,9 @@ function buildWalls(picture, colour) {
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
-  const { cloth, stone } = COLOURS[colour] ?? COLOURS.blue;
+  const { cloth, stone, others } = paletteOf(colour) ?? COLOURS.jewels;
   bands = [stone, cloth].map((is) => new MeshStandardMaterial({ color: is, roughness: 0.9 }));
-  const red = new MeshStandardMaterial({ color: "#7d2a17", roughness: 0.9 });
+  const red = new MeshStandardMaterial({ color: others[0], roughness: 0.9 });
   const map = new CanvasTexture(picture);
   map.colorSpace = SRGBColorSpace;
   map.anisotropy = 8;

@@ -52,7 +52,7 @@ export function painterComes() {
       ...(old
         ? [
             {
-              t: fill(PAINTER.keepOld, facts),
+              t: PAINTER.keepOld,
               f: () => {
                 chooseColour(old);
                 return says("pleased", PAINTER.keptOld);
@@ -63,7 +63,7 @@ export function painterComes() {
       ...Object.keys(COLOURS)
         .filter((colour) => colour !== old)
         .map((colour) => {
-          const [t, sub, answer] = PAINTER.pots[colour];
+          const [t, sub, answer] = PAINTER.boards[colour];
           return {
             t,
             sub,

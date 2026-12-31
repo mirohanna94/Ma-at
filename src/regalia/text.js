@@ -1,4 +1,4 @@
-// Every word about the pharaoh's colour and the crowns.
+// Every word about the pharaoh's palette and the crowns.
 export const EXTRA = {
   title: "A little extra gold for",
   painters: ["The painters", "{gold} now, and again at every new year"],
@@ -7,74 +7,78 @@ export const EXTRA = {
 };
 
 export const COLOUR_NAMES = {
-  blue: "blue",
-  green: "green",
-  red: "red",
-  yellow: "yellow",
-  purple: "purple",
+  geese: "the colours of the marsh",
+  jewels: "the jewellers’ colours",
+  palace: "the colours of the old palace",
+  tomb: "the tomb painters’ colours",
+  coffins: "the coffin makers’ colours",
 };
 
 export const PAINTER = {
   role: "The royal painter",
   first:
-    "You’ve been sending us gold that nobody made you send, Pharaoh, so I’ve brought you what it was spent on. These are five pots, and there’s nothing in them but colour. I’d like you to choose the one that is yours. We’ll paint your house with it, and dye the cloth to match, so that people who can’t read your name will still know whose house it is.",
+    "You’ve been sending us gold that nobody made you send, Pharaoh, so I’ve brought you what it was spent on. We’ve painted five boards. Each of them has colours on it that go together, and we didn’t make up any of them. We went and looked at what people painted before us, and we copied it. Choose one, and we’ll paint your house like that, and dye the cloth to match, so that people who can’t read your name will still know whose house it is.",
   again:
-    "I mixed the {old} for the pharaoh before you, and it’s still on every wall here. It has lasted well. But you’ve been walking past somebody else’s colour since the day you were crowned, so I’ve brought the five pots again, and I’d like to know which one is yours.",
+    "The pharaoh before you chose {old}, and they’re still on every wall here. They’ve lasted well. But you’ve been walking past somebody else’s choice since the day you were crowned, so I’ve brought the five boards again, and I’d like to know which one is yours.",
   asks: [
     {
       t: "Which one would you choose?",
-      text: "I’ve had blue under my fingernails since I was nine years old, Pharaoh, and my wife says that she can find me in the dark by the smell of it. So don’t ask me. I’d choose blue to paint with, and any of the others to look at.",
+      text: "I’ve had blue under my fingernails since I was nine years old, Pharaoh, and my wife says that she can find me in the dark by the smell of it. So don’t ask me. I’d choose whichever has the least blue in it, and then I’d miss it.",
+    },
+    {
+      t: "Why can’t I have all the colours?",
+      text: "You can, Pharaoh. My son painted a board like that when he was six. We’ve hung it up at home, and I look at it every day, because I’m his father.",
     },
     {
       t: "Who will ever see it, besides my family?",
       text: "Everybody who carries something to your door, to begin with. And cloth travels. If there’s a town that’s fond of you, then somebody there will ask me for a few lengths of it to hang up by the river, and I won’t be able to stop them, because I’ll be too proud.",
     },
   ],
-  // What is said about each pot, and what the painter answers when it's chosen.
-  pots: {
-    blue: [
-      "Blue.",
-      "Sand, copper and ash, baked for a day and a night",
-      "Nobody digs this out of the ground, Pharaoh. We make it in the fire, and one batch in three comes out grey, and then nobody in the workshop speaks until supper. I’ll start with the doorposts.",
+  // What is said about each board, and what the painter answers when it's chosen.
+  boards: {
+    geese: [
+      "The one with the geese.",
+      "Grey, green and brown, from a tomb older than the great pyramids",
+      "My apprentice cried when he saw those geese, Pharaoh. He’d walked for nine days, and he’d expected something bigger. They’re quiet colours, and you won’t notice them on the first morning. But the man who mixed them had really looked at a goose, and in a few weeks you’ll begin to see it.",
     ],
-    green: [
-      "Green.",
-      "Ground from the stone that copper comes out of",
-      "It’s the colour of everything that comes up after the flood, so nobody will ever have to ask you what you mean by it. It darkens as it gets older. I’m telling you now, so that you don’t send for me in ten years and ask what I did wrong.",
+    jewels: [
+      "The one like a necklace.",
+      "Deep blue, turquoise, red and gold",
+      "That’s the jewellers’ board, and they’ll never let me forget it. They get their blue from a stone that comes on a donkey from the end of the world. We bake ours out of sand and copper, and one batch in three comes out grey, and then nobody in the workshop speaks until supper. From where you’ll be standing, Pharaoh, you won’t be able to tell.",
     ],
-    red: [
-      "Red.",
-      "Red earth, from the desert behind Aswan",
-      "You know what the priests will say. It’s the colour of the desert, and of Seth, and scribes use it for bad days. But soldiers like to stand under it, and it doesn’t fade, Pharaoh. There’s red on walls that were painted before anybody had thought of the pyramids.",
+    palace: [
+      "The one with the spirals.",
+      "Pale blue and soft red, from a palace that has fallen in",
+      "There’s a pharaoh’s house across the river, or there was. The roof is lying on the floor now, with the painted side up, and the goats walk about on it. I lay down next to his bedroom to copy that piece. It’s a house for somebody who slept well, Pharaoh. I hope that it helps.",
     ],
-    yellow: [
-      "Yellow.",
-      "A poisonous stone that shines, brought from far away",
-      "It’s as near to gold as a brush can get. I’ll do the high parts myself, because whoever grinds it mustn’t lick their fingers, and I have two boys who lick their fingers.",
+    tomb: [
+      "The white one with the stars.",
+      "Every colour we have, on white",
+      "My family has painted tombs for longer than anybody can count. One of them painted a queen’s, and he wasn’t supposed to say what was in it, so he only told his son, and his son only told his. I’ve never seen it. If I’ve got the green wrong, there’s one person who’d know, and she isn’t going to complain.",
     ],
-    purple: [
-      "Purple.",
-      "Red root over blue leaf, and dyed twice",
-      "I hoped that you’d pick that one, and I was afraid of it too. There’s no stone in the world that gives it. We have to dye the cloth blue, and dry it, and dye it again in red, and I’ll have to find a way to lay it on plaster that nobody has shown me. Give me a few weeks before you look closely.",
+    coffins: [
+      "The yellow one.",
+      "Yellow like gold, with red and green in every corner",
+      "Everybody in Thebes wants to be buried in that yellow now, Pharaoh, because it’s as near to gold as a brush can get. I didn’t know whether to bring it. But then I thought, why should people have to wait until they’re dead? I’ll do the high parts myself, because whoever grinds the yellow mustn’t lick their fingers, and I have two boys who lick their fingers.",
     ],
   },
   keep: "Leave the walls as they are.",
-  kept: "Then I’ll put the lids back on, Pharaoh. They keep for a long time, if nobody opens them to look. Send some gold again next year and I’ll take it that you’re still thinking.",
-  keepOld: "Keep the {old}. I grew up with it.",
+  kept: "Then I’ll wrap the boards up again, Pharaoh. They’ll keep. Send some gold again next year and I’ll take it that you’re still thinking.",
+  keepOld: "Keep the old one. I grew up with it.",
   keptOld:
     "I hoped that you might say that. There are some places by the stairs where children’s hands have worn it away, and I think that two of the hands were yours. I’ll touch it up everywhere else.",
 };
 
 export const COLOUR_NOTES = {
-  chosen: "The painters have begun to paint the palace {colour}. It’s the pharaoh’s own colour now.",
-  hung: "People in {city} have hung {colour} cloth along the river, because it’s the pharaoh’s colour. Nobody asked them to.",
-  down: "The {colour} cloth is gone from the river front at {city}. Nobody will say who took it down.",
+  chosen: "The painters have begun to paint the palace in {colour}. They’re the pharaoh’s own now.",
+  hung: "People in {city} have hung cloth in {colour} along the river, because the pharaoh chose them. Nobody asked them to.",
+  down: "The cloth in {colour} is gone from the river front at {city}. Nobody will say who took it down.",
 };
 
 // In the window about a city.
 export const ON_THE_QUAY = {
-  yours: "Your {colour} hangs along the river here.",
-  old: "They still hang the {colour} of a pharaoh who ruled before you.",
+  yours: "Cloth in your own colours hangs along the river here.",
+  old: "They still hang {colour}, which a pharaoh before you chose.",
 };
 
 export const CROWN_NAMES = {

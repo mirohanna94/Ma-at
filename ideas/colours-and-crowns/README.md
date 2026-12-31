@@ -68,6 +68,24 @@ they are, and is never the same as that of the reign before:
 The stones and ribbons are in the pharaoh's own colour. Real crowns with horns, feathers and suns are the model for the priest's; the
 rest is made up. The portraits have the same looks, except the wife's, which was cut from a real picture and stays as it is.
 
+## A palette instead of one colour (rough, 2026-12-31)
+
+Asked for: the pharaoh picks a favourite palette, not one colour, so that the flavour can change in many ways, from four or five that may have
+existed back then. Picture: `five-palettes-rough.jpg`. Each has a pattern of its own from the same place, painted by
+`src/art/palette-friezes.js` on the gate cloths, the columns, along the walls of the rooms, on the river cloths and at the soldiers' camps. Colours
+were sampled from the museum pictures and then made fresher, because the real ones have faded or gone brown.
+
+| Palette | Taken from | Pattern |
+| --- | --- | --- |
+| The marsh | Geese in the tomb of Nefermaat and Itet at Meidum, Dynasty 4 ([Met copy 31.6.8](https://www.metmuseum.org/art/collection/search/544531)) | geese among reeds |
+| The jewellers | Pectoral of Sithathoryunet, Dynasty 12: gold, carnelian, lapis, turquoise ([Met 16.1.3](https://www.metmuseum.org/art/collection/search/544232)) | drops of stone, as in a collar |
+| The old palace | Ceiling outside the bedroom of Amenhotep III at Malqata, Dynasty 18, found lying face up ([Met 11.215.451](https://www.metmuseum.org/art/collection/search/544502)) | running spirals and rosettes |
+| The tomb painters | Tomb of Nefertari, Dynasty 19 ([Met copy 30.4.142](https://www.metmuseum.org/art/collection/search/557811)) | stars over bundled reeds |
+| The coffin makers | The yellow coffins of Thebes, mostly Dynasty 21, the time of the game ([Met 25.3.183](https://www.metmuseum.org/art/collection/search/548265); [Museo Egizio on their yellow](https://facesrevealed.museoegizio.it/section/The-Project/The-Yellow-Coffins)) | lotus and suns |
+
+Made up: that a pharaoh chose between them. The patterns are drawn anew and simplified. Purple is gone, because none of these has it.
+Saved games with one of the five old colours get the nearest palette.
+
 The colours, prices, seasons and the four crowns are picks that nobody has approved yet. The blue crown and the two crowns are
 modelled on paintings and statues, because no real one is known to have survived.
 

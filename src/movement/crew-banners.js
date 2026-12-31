@@ -9,7 +9,7 @@ import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { quayEdge, riverHalfWidth } from "../map/river-shape.js";
 import { ordersGiven } from "../rules/changed-orders.js";
 import { bannerSize, MARCHING } from "../rules/city-crews.js";
-import { cityColour, COLOURS } from "../regalia/store.js";
+import { cityColour, paletteOf } from "../regalia/store.js";
 import { state } from "../rules/state.js";
 import { isGuildTask } from "../guilds/guild-tasks.js";
 import { isShop } from "../rules/workshops.js";
@@ -84,8 +84,8 @@ export function crewIsHome(id) {
 }
 
 const textures = {};
-function clothTexture(emblem, colour) {
-  const key = emblem + colour;
+function clothTexture(emblem, colour, more = [colour, "#8c2413"]) {
+  const key = emblem + colour + more;
   if (!textures[key]) {
     const canvas = document.createElement("canvas");
     canvas.width = 128;
@@ -96,8 +96,11 @@ function clothTexture(emblem, colour) {
     pen.fillStyle = colour;
     pen.fillRect(0, 0, 128, 12);
     pen.fillRect(0, 128, 128, 32);
-    pen.fillStyle = "#8c2413";
-    pen.strokeStyle = "#8c2413";
+    pen.fillStyle = more[0];
+    pen.fillRect(0, 12, 128, 5);
+    pen.fillRect(0, 138, 128, 9);
+    pen.fillStyle = more[1];
+    pen.strokeStyle = more[1];
     pen.lineWidth = 2;
     pen.textAlign = "center";
     pen.font = "100px Glyph";
@@ -112,7 +115,7 @@ function clothTexture(emblem, colour) {
 function bannerOf(crew) {
   const god = homeOfGod(crew.city);
   // A town that loves the pharaoh dyes its stripes in the pharaoh's colour.
-  const own = COLOURS[cityColour(crew.city)?.is]?.cloth;
+  const own = paletteOf(cityColour(crew.city)?.is);
   let banner = banners.get(crew.id);
   if (!banner) {
     const group = new Group();
@@ -137,7 +140,10 @@ function bannerOf(crew) {
     banner.own = own;
     banner.god = god;
     banner.city = crew.city;
-    banner.cloth.material.map = clothTexture(EMBLEMS[CITIES[crew.city].id], own ?? CITIES[god].flag);
+    banner.cloth.material.map = clothTexture(
+      EMBLEMS[CITIES[crew.city].id],
+      ...(own ? [own.stone, own.others] : [CITIES[god].flag]),
+    );
     banner.cloth.material.needsUpdate = true;
   }
   return banner;
