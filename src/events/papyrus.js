@@ -130,6 +130,7 @@ function sentFor(role, facts, guests) {
   const punish = [
     {
       t: RECOUNT.back,
+      unlike: "very harsh",
       sub: "Brings back about half of it",
       f: () => {
         state.grain += Math.round(facts.grain / 2);
@@ -189,6 +190,7 @@ onLater({
         },
         {
           t: LATER.giveIt,
+          unlike: "very grasping",
           f: () => {
             doDeed("You left the returned grain out for the hungry", { bread: 2, mercy: 1 });
             return scribe("pleased", LATER.gaveIt);
@@ -216,6 +218,7 @@ onLater({
         },
         {
           t: LATER.letGo,
+          unlike: "very harsh",
           f: () => {
             doDeed("You forgave a man who had robbed your stores twice", { mercy: 2, justice: -1 });
             return scribe("calm", LATER.wentFree);
@@ -232,6 +235,7 @@ onLater({
     opts: [
       {
         t: LATER.restore,
+        unlike: "very guarded",
         f: () => {
           doDeed("You said in front of everybody that you had blamed the wrong man", {
             justice: 2,
@@ -252,6 +256,7 @@ onLater({
       },
       {
         t: LATER.leave,
+        unlike: "very open",
         f: () => {
           doDeed("You let an innocent man go on being called a thief", { justice: -3, truth: -1 });
           return scribe("hurt", LATER.left);
@@ -266,6 +271,7 @@ onLater({
     opts: [
       {
         t: LATER.thank,
+        unlike: "very harsh",
         f: () => {
           doDeed("You gave honest work to a man who had once robbed you", { mercy: 2 });
           return scribe("pleased", LATER.thanked);
@@ -281,6 +287,7 @@ onLater({
     opts: [
       {
         t: LATER.bringBack,
+        unlike: "very harsh",
         f: () => {
           doDeed("You brought a thief home from the desert before his time", { mercy: 2 });
           note(facts.blamed + " has come home from the desert to his wife.", "good");
@@ -289,6 +296,7 @@ onLater({
       },
       {
         t: LATER.stay,
+        unlike: "very gentle",
         f: () => {
           doDeed("You left a thief in the desert for as long as he owed", { justice: 1, mercy: -2 });
           return scribe("calm", LATER.stayed);

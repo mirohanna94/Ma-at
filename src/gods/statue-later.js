@@ -92,6 +92,7 @@ onLater({
           [
             {
               t: "Keep what’s left, and feed whoever comes to see him.",
+              unlike: "very grasping",
               does: all(
                 deed("You let a temple feed people with what was left of its gold", { bread: 2, gods: 1 }),
                 follow(7),
@@ -117,6 +118,7 @@ onLater({
     [
       {
         t: "Ask {priest} that, in front of all of them.",
+        unlike: "very guarded",
         does: all(
           deed("You made a priest answer to a crowd for a god made of wax", { truth: 2, justice: 2 }),
           follow(-4),
@@ -127,6 +129,7 @@ onLater({
       },
       {
         t: "Send more gold tonight, and say that the heat did it.",
+        unlike: "open",
         cost: { gold: 3 },
         does: (facts) => {
           recordDeed("lie");
@@ -162,6 +165,7 @@ onLater({
         opts: [
           {
             t: "You’ll have the bread, and a carpenter.",
+            unlike: "very grasping",
             cost: { grain: 5 },
             does: all(
               deed("You fed people who sing to another city’s god", { bread: 2, mercy: 1 }, { priests: -4 }),
@@ -210,6 +214,7 @@ onLater({
       },
       {
         t: "Is it so bad, if they’re fed twice?",
+        unlike: "very devout",
         does: all(deed("You didn’t mind which god fed people", { bread: 1, gods: -1 }), follow(-4)),
         who: "priest",
         mood: "hurt",
@@ -226,6 +231,7 @@ onLater({
     [
       {
         t: "They’re right. Give them their fields back.",
+        unlike: "very grasping",
         does: all(
           deed("You gave nineteen families back the fields that a temple had taken", {
             justice: 3,
@@ -240,6 +246,7 @@ onLater({
       },
       {
         t: "Take them away. He’s a god, and they knew it.",
+        unlike: "gentle",
         does: all(
           () => recordDeed("crush"),
           deed(
@@ -270,6 +277,7 @@ onLater({
         opts: [
           {
             t: "Send my doctor to the boy.",
+            unlike: "harsh",
             does: all(
               deed("You answered a prayer that was meant for a statue", { mercy: 3, kin: 1 }),
               unlessAngry("statue-scratched", [2, 4]),
@@ -294,6 +302,7 @@ onLater({
       },
       {
         t: "Let them. A pharaoh is a god as well.",
+        unlike: "devout",
         does: all(
           deed("You let people pray to your statue", { gods: -2 }, { folk: 4, priests: -5 }),
           follow(-8),
@@ -317,6 +326,7 @@ onLater({
         opts: [
           {
             t: "Leave both names there, and send him home to bed.",
+            unlike: "very harsh",
             does: all(
               deed("You shared your statue with a forgotten pharaoh", { truth: 2, mercy: 2, old: 2 }),
               (facts) => (faith().statue = { ...faith().statue, ...facts, shared: 1 }),
@@ -328,6 +338,7 @@ onLater({
           },
           {
             t: "He’ll cut it out again, while I watch.",
+            unlike: "very gentle",
             does: all(
               deed("You made an old mason cut a dead man’s name out again", { mercy: -2, old: -2 }),
               next("statue-child", [4, 7]),
@@ -369,6 +380,7 @@ onLater({
       },
       {
         t: "Give {under} his name back after all.",
+        unlike: "very guarded",
         cost: { stone: 1 },
         does: all(
           deed("You gave a forgotten pharaoh his name back", { truth: 2, justice: 1, old: 1 }),
@@ -380,6 +392,7 @@ onLater({
       },
       {
         t: "Fill it in. Nobody needs to know.",
+        unlike: "very open",
         does: all(
           deed("You had a forgotten pharaoh plastered over again", { truth: -2, old: -1 }),
           unlessAngry("statue-child", [4, 7]),
@@ -514,6 +527,7 @@ onLater({
     [
       {
         t: "Let them sing to whatever they like.",
+        unlike: "very harsh",
         does: all(
           deed("You let old people go on singing to a god who’d been carved away", { mercy: 2, kin: 1 }),
           follow(6),
@@ -525,6 +539,7 @@ onLater({
       },
       {
         t: "There’s one god in that court now. Lock the gate at night.",
+        unlike: "very gentle, very devout",
         does: all(
           deed("You locked old people out of their own god’s court", { mercy: -2, gods: -1, old: -1 }),
           follow(-8),
@@ -555,6 +570,7 @@ onLater({
       },
       {
         t: "Gather them, and bury them with honour in the temple.",
+        unlike: "very doubting",
         does: all(
           deed("You buried the pieces of a god with honour", { gods: 2, old: 1, kin: -1 }),
           follow(-3),
@@ -647,6 +663,7 @@ onLater({
     [
       {
         t: "Let {him} stay on as priest, then.",
+        unlike: "very harsh",
         does: all(deed("You kept a priest who had paid for what they did", { mercy: 2 }), follow(5)),
         who: "noble",
         text: "I’ll tell {him}, Pharaoh. {He}’s been packing and unpacking the same box for a week.",
@@ -673,6 +690,7 @@ onLater({
       },
       {
         t: "Send it back. {He}’ll need it more than the god does.",
+        unlike: "very harsh",
         does: deed("You let a dishonest priest keep the last of the gold", { mercy: 2 }),
         who: "noble",
         mood: "pleased",
@@ -716,6 +734,7 @@ onLater({
       },
       {
         t: "Take my half home with you, and eat it.",
+        unlike: "very grasping",
         does: all(
           deed("You sent nineteen families home with their own barley", { bread: 2, kin: 1 }),
           follow(3),
@@ -773,6 +792,7 @@ export function heirMeetsStatue() {
       },
       {
         t: "Take all of us off, and give it back to {under}, who made it.",
+        unlike: "very guarded",
         cost: { stone: 2 },
         does: () => {
           recordDeed("restored", 1);

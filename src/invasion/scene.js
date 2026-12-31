@@ -21,8 +21,13 @@ export const asked = ({ t }, text, { mood = "calm", who, more, does } = {}) => (
 });
 
 // An order. `does` runs first, and what it gives back takes the place of the answer.
-export const order = ({ t, sub, text }, does, { mood = "calm", who, ok, more, says = text } = {}) => ({
+export const order = (
+  { t, sub, text, unlike },
+  does,
+  { mood = "calm", who, ok, more, says = text } = {},
+) => ({
   t: fill(t, more),
+  unlike,
   ...(sub ? { sub: fill(sub, more) } : {}),
   ...(ok ? { ok } : {}),
   f: () => {

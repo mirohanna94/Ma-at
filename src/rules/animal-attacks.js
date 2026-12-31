@@ -300,6 +300,7 @@ function theyAskForHelp(attack, shown, again) {
     },
     {
       t: hunt.t,
+      unlike: "timid",
       sub: "You could be hurt",
       f: () => {
         const now = store.now.find(({ id }) => id === shown.id);

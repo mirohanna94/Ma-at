@@ -33,6 +33,7 @@ export function askWhetherItWasSent() {
       { t: text.no, f: () => ({ mood: "hurt", text: text.noHeard }) },
       {
         t: text.yes,
+        unlike: "very open",
         sub: text.sub,
         f: () => {
           recordDeed("lie");

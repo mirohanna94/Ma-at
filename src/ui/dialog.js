@@ -7,6 +7,7 @@ import { bandsFor, groundFor, pieceOfStone } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
 import { openFamilies } from "./family-scroll.js";
 import { state } from "../rules/state.js";
+import { offered } from "../rules/what-you-would-say.js";
 import { sound } from "../sound/music.js";
 import { noteChanges, rememberEgypt, showChanges, somethingToSee } from "./center-stage.js";
 import { cityIsOpen, cityMakesRoom, goToPlace, leaveCity, openCityView, showInCity } from "./city-view.js";
@@ -139,7 +140,7 @@ async function fillDialog(scene) {
             f: () => null,
           },
         ];
-  const choices = options.filter((option) => !option.ok || option.ok());
+  const choices = offered(options);
   if (!choices.length) {
     // Every answer costs something that the pharaoh hasn't got, and without a button the game would stop here.
     choices.push({ t: "I have nothing to give.", f: () => null });

@@ -218,6 +218,7 @@ function theStreet() {
     opts: [
       {
         t: STREET.keep.t,
+        unlike: "very harsh, very devout",
         sub: STREET.keep.sub,
         f: () =>
           decide("keep", () => {
@@ -230,6 +231,7 @@ function theStreet() {
       },
       {
         t: STREET.build.t,
+        unlike: "very harsh",
         sub: costText(NEW_HOUSES),
         ok: () => canPay(NEW_HOUSES),
         f: () =>
@@ -248,6 +250,7 @@ function theStreet() {
       },
       {
         t: STREET.god.t,
+        unlike: "very gentle, very doubting",
         sub: STREET.god.sub,
         f: () =>
           decide("god", () => {

@@ -315,6 +315,7 @@ export function visitDoctor() {
     },
     {
       t: "Look after the people in the villages this season.",
+      unlike: "very grasping",
       f: () => {
         cheerEveryone(4);
         if (state.sick) {
@@ -395,6 +396,7 @@ export function doctorOnTrial() {
           },
           {
             t: "He was trying to save a life. He stays, and he’ll teach.",
+            unlike: "very harsh",
             f: () => {
               recordDeed("mercy", 1);
               doc.spared = 1;

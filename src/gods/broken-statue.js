@@ -192,6 +192,7 @@ const plan = {
   ways: {
     gold: {
       t: "Give the temple its gold, and let them mend it.",
+      unlike: "very doubting",
       cost: { gold: 4 },
       does: settle("gold", {
         did: (facts) =>
@@ -213,6 +214,7 @@ const plan = {
     },
     mine: {
       t: "Send my own masons, and have them carve my name on it.",
+      unlike: "very devout",
       cost: { stone: 4 },
       does: (facts) => {
         recordDeed("name");
@@ -271,6 +273,7 @@ const plan = {
     },
     other: {
       t: "Let them carve {newGod} out of it.",
+      unlike: "very devout",
       sub: "The singers from {home} will do the work",
       does: settle("other", {
         did: () => "You let one god be carved into another",
@@ -286,6 +289,7 @@ const plan = {
     },
     leave: {
       t: "Leave him where he fell.",
+      unlike: "very devout",
       does: settle("leave", {
         did: () => "You left a god lying on the ground",
         tags: { gods: -1 },
@@ -331,6 +335,7 @@ const plan = {
     },
     fields: {
       t: "Mend him, and give the nineteen families their fields back.",
+      unlike: "grasping",
       cost: { stone: 4 },
       when: (facts) => facts.known && facts.truth === "hungry",
       does: settle("fields", {

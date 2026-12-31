@@ -319,6 +319,7 @@ onLater({
           "afraid",
           "I’d rather that you didn’t, Pharaoh. He has small children, and I’d be the one who had to tell them. ... But it’s for you to decide, and I’ll see that he’s ready when they come.",
           () => doDeed("You sent a liar to the quarries", { truth: 1, justice: 1, mercy: -2 }),
+          { unlike: "very gentle" },
         ),
       ],
     };
@@ -405,6 +406,7 @@ onLater({
             doDeed("You let " + name + " come home", { mercy: 3, kin: 1 });
             note(name + " came home to Egypt.", "good");
           },
+          { unlike: "very harsh" },
         ),
         say(
           "Answer it, and send some news from here.",
@@ -447,6 +449,7 @@ onLater({
           "hurt",
           "I told her, Pharaoh. She was quiet for a while, and then she said that everybody in her street knows whose it is, and that they’ll say it aloud whenever they go past.",
           () => doDeed("You took away the name of " + name, { mercy: -1, gods: -1, kin: -2 }),
+          { unlike: "very devout" },
         ),
       ],
     };
@@ -472,7 +475,7 @@ onLater({
             doDeed("You said aloud that " + name + " had been innocent", { truth: 3, justice: 2 });
             note("You cleared the name of " + name + ".", "good");
           },
-          costs("gold", 2),
+          { ...costs("gold", 2), unlike: "very guarded" },
         ),
         say(
           "Who else knows about this?",
@@ -497,6 +500,7 @@ onLater({
                   recordDeed("lie");
                   state.fac.priests.L = clamp(state.fac.priests.L - 6, 0, 100);
                 },
+                { unlike: "open" },
               ),
             ],
           },

@@ -118,6 +118,7 @@ function theirPrice(why) {
     opts: [
       {
         t: PRICE.pay,
+        unlike: "very brave",
         sub: "Costs " + price + " " + kind,
         ok: () => state[kind] >= price,
         f: () => {
@@ -189,6 +190,7 @@ function enemyBeaten(self, fallen) {
       opts: [
         {
           t: "Read me their names tonight. And bring me the chief.",
+          unlike: "very guarded, very harsh",
           ...(loot ? { sub: "Brought home " + loot + " gold" } : {}),
           f: () => {
             recordDeed("names", 1);

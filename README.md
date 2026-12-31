@@ -90,6 +90,9 @@ These areas can be worked on at the same time, each on its own branch:
 To let a meeting go on, give its scene a list of `asks`: questions the player can put before deciding. The answers don't end
 the scene. How it works is in `src/rules/questions.js`, and `src/rules/river.js` has examples.
 
+Who the pharaoh is decides which answers the player sees. Give an answer the `tags` of its deed, or `unlike` or `only`, as
+`src/rules/what-you-would-say.js` explains.
+
 To bring somebody back months later, call `comeBackLater` from `src/rules/later.js`. The scenes that come back are in
 `src/events/coming-back.js`.
 

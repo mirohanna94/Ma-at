@@ -461,6 +461,7 @@ function warning(night) {
       ? [
           {
             t: say.WARNING.watch,
+            unlike: "very open",
             f: () => {
               queueScene({ who: "eyes", mood: "calm", text: followPerson(faction), standing: spyFindings() });
               return she(night, "afraid", say.WARNING.watchText, { L: 1, close: 1 });

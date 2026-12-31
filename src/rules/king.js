@@ -263,6 +263,7 @@ export function wineAndVineyards() {
         },
         {
           t: "Pay the healers to look after the ones it’s hurt.",
+          unlike: "very grasping",
           sub: "Costs 2 gold",
           ok: () => state.gold >= 2,
           f: () => {
@@ -342,6 +343,7 @@ export function wineAndVineyards() {
         },
         {
           t: "Which of the three has got the field?",
+          unlike: "very open",
           f: () => {
             city.folk = clamp(city.folk - 9, 0, 100);
             recordDeed("deaf");

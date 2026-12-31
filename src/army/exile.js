@@ -137,6 +137,7 @@ onLater({
       opts: [
         {
           t: letter.home.t,
+          unlike: "harsh",
           f: () => {
             comeBackSurely("they-came-home-from-abroad", [1, 2], { how: "homeCame" });
             doDeed(say("You gave {leader} your word, and asked {him} to come home"), { mercy: 3, truth: 1 });
@@ -200,6 +201,7 @@ onLater({
           ? [
               {
                 t: say(returns.talk.t),
+                unlike: "very harsh",
                 f: () => {
                   leadsAgain(left);
                   shiftLoyalty("gov", -4);
