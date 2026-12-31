@@ -1,11 +1,15 @@
 // Smiths at work, as in the tombs of Rekhmire and of Nebamun and Ipuky: somebody treads the bellows, two men lift the crucible
-// off the fire between a pair of rods and pour it out, and the piece is hammered into shape while it cools.
+// off the fire between a pair of rods and pour it out, and the piece is hammered with a stone in the fist, heated again, and hammered into shape.
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
 import { at, put, work } from "./bank-work.js";
+import { blowsHard, inTheTongs, piecesWay, STONE_LIES, TONGS, TONGS_SIZE } from "./craft-poses.js";
 import { smokeOf } from "./desert-life.js";
 import { errand } from "./errand-plans.js";
 import { drawErrand, onGround } from "./errands.js";
+import { turnBetween } from "./noticing.js";
+import { workerLook } from "./looks.js";
+import { onTheMap } from "./river-people.js";
 import { walks } from "./stone-and-clay.js";
 import { metalPacked, PIECES_TOGETHER, RUBBED, TIED_ON } from "./packing-times.js";
 import { PIECE_TAKES, PIECES_A_SEASON, piecesMade, SMITHY, smithyAt } from "./trade-times.js";
@@ -17,7 +21,9 @@ const FIRE = [0.72, -0.12];
 const MOULD = [0.04, 0.28];
 const ANVIL = [-0.38, 0.36];
 const STOCK = [1.12, 0.45];
-const SMITH = [ANVIL[0] - 0.42, ANVIL[1] + 0.02];
+const SMITH = [ANVIL[0] - 0.33, ANVIL[1]];
+const COALS = [SMITH[0] + 0.03, SMITH[1] + 0.37];
+const COALS_HIGH = 0.125;
 const CRUCIBLE_LIFT = 0.13;
 // The two at the crucible stand at the ends of the rods: the smith ahead of it and his helper behind.
 const LIFTS_FROM = [FIRE[0] - 0.05, FIRE[1] + 0.1];
@@ -207,29 +213,34 @@ function pourMetal(place, share, number) {
 
 const LATE = PIECE_TAKES;
 const MOULD_SIDE = [MOULD[0], MOULD[1] + 0.38];
-const ANVIL_SIDE = [ANVIL[0], ANVIL[1] + 0.38];
+const ANVIL_SIDE = [ANVIL[0] + 0.09, ANVIL[1] + 0.4];
 const AROUND = [ANVIL[0] + 0.02, ANVIL[1] - 0.34];
-const MAUL_LIES = [SMITH[0] + 0.1, SMITH[1] + 0.24, 0.03, { tilt: Math.PI / 2, turn: 0.4 }];
 const { lifted, atTheMould, poured, backAtFire, onTheAnvil, shaped, finished, putAway, inTheFire } = SMITHY;
-const beforeAnvil = { does: "stoop", lasts: 0.8, faces: [1, 0] };
+const { toTheCoals, offTheCoals } = SMITHY;
+// He sits at the anvil on a low stool, with a stone in his fist and no handle to it. Metal that is hammered grows hard and would
+// crack, so halfway through he puts it on the coals beside him, without getting up.
 const SMITHS_WORK = errand(
   beyond(LIFTS_FROM, REACH),
   [
     { to: MOULD_SIDE },
-    { does: "stoop", lasts: 1.1, faces: [0, -1], name: "takes" },
-    { to: ANVIL_SIDE, load: "inHands", name: "brings" },
-    { does: "stoop", lasts: 1.1, faces: [0, -1], name: "puts" },
-    { to: SMITH },
+    { does: "tongsLift", lasts: 1.4, faces: [MOULD[0] - MOULD_SIDE[0], -1], name: "takes" },
+    { to: ANVIL_SIDE, load: "tongs", name: "brings" },
+    { does: "tongsLay", lasts: 1, faces: [ANVIL[0] - ANVIL_SIDE[0], ANVIL[1] - ANVIL_SIDE[1]], name: "puts" },
+    { to: SMITH, load: "tongs" },
+    { does: "reachStone", until: onTheAnvil, faces: [1, 0], name: "grips" },
+    { does: "hammerSitting", until: toTheCoals, faces: [1, 0], loops: true, name: "hammers" },
+    { does: "heatPiece", until: offTheCoals, faces: [1, 0], name: "heats" },
+    { does: "hammerSitting", until: finished, faces: [1, 0], loops: true, name: "finishes" },
+    { does: "reachStone", lasts: 1, faces: [1, 0], beat: (share) => (1 - share) * 100, name: "rests" },
+    { to: ANVIL_SIDE, load: "tongs" },
+    { to: MOULD_SIDE, load: "tongs" },
     {
-      ...beforeAnvil,
-      until: onTheAnvil,
-      takes: { thing: "maul", from: MAUL_LIES, lift: 0.05 },
-      name: "grips",
+      does: "tongsLift",
+      lasts: 1.2,
+      faces: [MOULD[0] - MOULD_SIDE[0], -1],
+      beat: (share) => (1 - share) * 100,
+      name: "leaves",
     },
-    { does: "maul", until: finished, faces: [1, 0], loops: true, busy: true, name: "hammers" },
-    { ...beforeAnvil, puts: { thing: "maul", to: MAUL_LIES, lift: 0.05 }, name: "rests" },
-    { does: "wipeBrow", until: putAway + 0.2, faces: [1, 0], loops: true },
-    { to: AROUND },
     { to: beyond(LIFTS_FROM, REACH) },
     { does: "watch", until: lifted + LATE, faces: [0.6, -0.6], loops: true },
   ],
@@ -286,37 +297,12 @@ const helpersWork = (metal, piece, goesTo) =>
     backAtFire,
   );
 
-// The tongs lie between the mould and the anvil when nobody needs them.
-const TONGS_LIE = [-0.17, 0.62];
-function drawTongs(place, lump, hands, held) {
-  const rest = onGround(place, ...TONGS_LIE, 0.03);
-  for (const side of [-1, 1]) {
-    const across = { x: Math.cos(hands.turn) * 0.022 * side, z: -Math.sin(hands.turn) * 0.022 * side };
-    const out = { x: Math.sin(hands.turn), z: Math.cos(hands.turn) };
-    const middle = {
-      x: (hands.x - out.x * 0.05 + lump.x) / 2 + across.x,
-      y: (hands.y + lump.y) / 2,
-      z: (hands.z - out.z * 0.05 + lump.z) / 2 + across.z,
-    };
-    const mix = (key) => between(rest[key] + (key === "z" ? side * 0.02 : 0), middle[key], held);
-    const tilt = held * Math.atan2(hands.y - lump.y, 0.3);
-    putThing(
-      "darkPlank",
-      mix("x"),
-      mix("y"),
-      mix("z"),
-      hands.turn - Math.PI / 2,
-      [0.34, 0.014, 0.014],
-      0,
-      -tilt,
-    );
-  }
+// The tongs lie in front of the mould when nobody needs them.
+const TONGS_LIE = [MOULD[0], MOULD[1] + 0.2];
+function tongsLie(place) {
+  const { x, y, z } = onGround(place, ...TONGS_LIE, 0.055);
+  putThing("tongs", x, y, z, Math.atan2(0, -place.side), TONGS_SIZE, Math.PI / 2 - 0.05);
 }
-
-const tongsLie = (place) => {
-  const there = onGround(place, ...TONGS_LIE, 0.03);
-  drawTongs(place, there, there, 0);
-};
 
 const mixed = (from, to, share) => ({
   x: between(from.x, to.x, share),
@@ -325,42 +311,56 @@ const mixed = (from, to, share) => ({
   turn: 0.3,
 });
 
-// Where the piece is from the mould to the anvil, and what it looks like.
-function drawPiece(place, making, late, now) {
+// Where the piece is from the mould to the anvil, and what it looks like. `inHand` says where on the map the tongs hold it.
+const eased = (share) => share * share * (3 - 2 * share);
+function drawPiece(place, making, late, inHand) {
   const { metal, piece } = MAKES[making];
-  const { takes, brings, puts } = SMITHS_WORK.named;
+  const { takes, brings, puts, heats } = SMITHS_WORK.named;
   const [mould, anvil] = [onGround(place, ...MOULD, 0.06), onGround(place, ...ANVIL, 0.23)];
-  const smooth = (share) => share * share * (3 - 2 * share);
-  let [spot, held] = [late < brings.begins ? mould : anvil, 0];
-  if (now && late >= takes.begins && late < puts.ends) {
-    const { hands } = now;
-    const out = {
-      ...hands,
-      x: hands.x + Math.sin(hands.turn) * 0.16,
-      z: hands.z + Math.cos(hands.turn) * 0.16,
-    };
+  let spot = late < brings.begins ? mould : anvil;
+  if (inHand && late >= takes.begins && late < puts.ends) {
+    const lifts = shareOf(late, takes.begins, takes.ends);
+    const lays = shareOf(late, puts.begins, puts.ends);
     if (late < brings.begins) {
-      held = smooth(shareOf(late, takes.begins, takes.begins + 0.5));
-      spot = mixed(mould, out, smooth(shareOf(late, takes.begins + 0.5, takes.ends)));
-    } else if (late < puts.begins) {
-      [spot, held] = [{ ...out, turn: 0.3 }, 1];
+      spot = mixed(
+        mould,
+        inHand("tongsLift", lifts),
+        eased(shareOf(lifts, TONGS.closed, TONGS.closed + 0.2)),
+      );
     } else {
-      held = 1 - smooth(shareOf(late, puts.begins + 0.6, puts.ends));
-      spot = mixed(out, anvil, smooth(shareOf(late, puts.begins, puts.begins + 0.55)));
+      spot = mixed(
+        inHand("tongsLay", lays),
+        anvil,
+        eased(shareOf(lays, TONGS.laid - 0.25, TONGS.laid - 0.04)),
+      );
     }
-    drawTongs(place, spot, hands, held);
-  } else {
-    tongsLie(place);
+  } else if (late >= heats.begins && late < heats.ends) {
+    // He keeps hold of it with the tongs, also while it lies on the coals.
+    const away = shareOf(late, heats.begins, heats.ends);
+    const out = piecesWay(away);
+    spot = mixed(anvil, onGround(place, ...COALS, COALS_HIGH), out);
+    if (inHand) {
+      spot = mixed(spot, inHand("heatPiece", away), eased(Math.sin(out * Math.PI)));
+    }
   }
-  const hammered = shareOf(late, onTheAnvil, finished);
+  const first = shareOf(late, onTheAnvil, toTheCoals);
+  const hammered = first * 0.4 + shareOf(late, offTheCoals, finished) * 0.6;
+  // It cools under the stone, glows again on the coals, and has cooled for good when it's done.
   const heat =
-    late < onTheAnvil ? 1 - shareOf(late, poured, onTheAnvil) * 0.15 : Math.max(0, 0.85 - hammered * 1.15);
+    late < toTheCoals
+      ? 1 - shareOf(late, poured, onTheAnvil) * 0.15 - first * 0.6
+      : Math.max(
+          0,
+          0.25 +
+            shareOf(late, toTheCoals + 1, offTheCoals - 1) * 0.7 -
+            shareOf(late, offTheCoals, shaped + 1) * 0.95,
+        );
   const turned = shareOf(late, shaped, finished);
   if (turned < 1) {
     coolingPiece(spot, metal, hammered, heat, 1 - turned * 0.9);
   }
   if (turned > 0) {
-    putThing(piece, anvil.x, anvil.y, anvil.z, 0, 0.35 + smooth(turned) * 0.65);
+    putThing(piece, anvil.x, anvil.y, anvil.z, 0, 0.35 + eased(turned) * 0.65);
   }
 }
 
@@ -368,9 +368,17 @@ function drawPiece(place, making, late, now) {
 function smithsWork(place, making, number, beat, seconds, crowd) {
   const { piece, into } = smithyAt(seconds);
   const { metal, piece: finishedPiece } = MAKES[making];
+  const [seatX, seatZ] = at(place, ...SMITH);
+  const smithsOwn = (spot) => onTheMap(seatX, seatZ, Math.PI / 2, number, workerLook(number), spot);
+  const stoneLies = () => {
+    const { x, z } = smithsOwn([STONE_LIES[0], 0, STONE_LIES[1]]);
+    putThing("handStone", x, groundHeight(x, z) + 0.045, z, 0, 1);
+  };
+  put("lowStool", place, SMITH[0] - 0.05, SMITH[1]);
+  put("coalBowl", place, ...COALS);
   if (into >= lifted && into < backAtFire) {
     tongsLie(place);
-    put("maul", place, MAUL_LIES[0], MAUL_LIES[1], MAUL_LIES[3].turn, 1, MAUL_LIES[2], MAUL_LIES[3].tilt);
+    stoneLies();
     if (into < atTheMould) {
       carryCrucible(place, shareOf(into, lifted, atTheMould), number);
     } else if (into < poured) {
@@ -387,19 +395,19 @@ function smithsWork(place, making, number, beat, seconds, crowd) {
     making === "temples" ? (where) => doorSpot(where, current) : [...PUT_DOWN, 0.035, { turn: Math.PI / 2 }];
   const helper = helpersWork(metal, finishedPiece, goesTo);
   const { lifts } = helper.named;
-  const { grips, hammers, rests } = SMITHS_WORK.named;
-  if (late < grips.begins || late >= rests.ends || current < 0) {
-    put("maul", place, MAUL_LIES[0], MAUL_LIES[1], MAUL_LIES[3].turn, 1, MAUL_LIES[2], MAUL_LIES[3].tilt);
+  const { takes, grips, heats, rests, leaves } = SMITHS_WORK.named;
+  const middle = ({ begins, ends }) => (begins + ends) / 2;
+  if (late < middle(grips) || late >= middle(rests) || current < 0 || !crowd) {
+    stoneLies();
   }
   let now;
   if (crowd) {
-    if (current < 0 && late < rests.ends) {
-      // At the beginning of the season there is nothing on the anvil yet.
-      work(place, ...SMITH, [1, 0], "lookAbout", number, beat);
+    if (current < 0) {
+      // At the beginning of the season there is nothing on the anvil yet, and he waits for the metal to melt.
+      work(place, ...beyond(LIFTS_FROM, REACH), [0.6, -0.6], "watch", number, beat);
     } else {
-      const hot = late < onTheAnvil + (finished - onTheAnvil) * 0.65;
-      const more = late >= hammers.begins && late < hammers.ends ? { of: hot ? "spark" : "nothing" } : {};
-      now = drawErrand(place, SMITHS_WORK, late, number, { clock: beat, ...more });
+      const hot = late < heats.ends + 3.5;
+      now = drawErrand(place, SMITHS_WORK, late, number, { clock: beat, of: hot ? "spark" : "nothing" });
     }
     const early = current < 0 && late > lifts.begins && late < putAway;
     if (early) {
@@ -409,8 +417,15 @@ function smithsWork(place, making, number, beat, seconds, crowd) {
     }
   }
   if (current >= 0 && late < (crowd ? lifts.begins : putAway)) {
-    drawPiece(place, making, late, now);
-  } else {
+    const [x, z] = now ? at(place, ...now.spot) : [];
+    const inHand = (job, share) =>
+      onTheMap(x, z, now.turn, number, workerLook(number), inTheTongs(job, share));
+    drawPiece(place, making, late, now && inHand);
+  }
+  // From when he picks the tongs up until he puts them down, they are in his hand.
+  const taken = takes.begins + (takes.ends - takes.begins) * TONGS.taken;
+  const left = leaves.ends - (leaves.ends - leaves.begins) * TONGS.taken;
+  if (!now || late < taken || late >= left) {
     tongsLie(place);
   }
   // The rods are laid beside the crucible just before it's lifted, and put away when it's back.
@@ -426,7 +441,7 @@ function smithsWork(place, making, number, beat, seconds, crowd) {
 // ---- The porter, who brings metal from the store and takes the finished bundles there ----
 
 const STORE = [1.2, 1.32];
-const PORTER_WAITS = [0.78, 1.18];
+const PORTER_WAITS = [1.52, 0.92];
 const PORTER_PUTS = 24; // seconds into a piece: after the helper has taken his
 const inStore = (n) => [
   STORE[0] - 0.12 + (n % 2) * 0.15,
@@ -533,6 +548,32 @@ function drawStores(place, making, number, beat, seconds, crowd) {
   }
 }
 
+// The goldsmith does the small work, on a stool at a little fire. A reed with a tip of clay blows it hot, and a balance stands by.
+const GOLDSMITH = [0.32, 1.08];
+const SMALL_FIRE = [0.32, 0.72];
+function drawGoldsmith(place, number, beat, time, crowd) {
+  put("lowStool", place, GOLDSMITH[0], GOLDSMITH[1] + 0.05);
+  put("fireStand", place, ...SMALL_FIRE);
+  put("scales", place, 0.86, 0.84, 0.3, 0.62);
+  const blown = blowsHard(beat);
+  for (let i = 0; i < 3; i++) {
+    const flicker = 0.7 + 0.3 * Math.sin(time * (11 + i * 2) + i * 2);
+    const [along, away] = [Math.cos(i * 2.1) * 0.03, Math.sin(i * 2.1) * 0.03 - blown * 0.03];
+    put(
+      "flame",
+      place,
+      SMALL_FIRE[0] + along,
+      SMALL_FIRE[1] + away,
+      i,
+      [0.6, (0.4 + blown * 0.8) * flicker, 0.6],
+      0.25,
+    );
+  }
+  if (crowd) {
+    work(place, ...GOLDSMITH, [0, -1], "blowPipe", number, beat, { still: true });
+  }
+}
+
 export function drawSmithy(place, making, number, time, seconds, crowd) {
   const { metal } = MAKES[making];
   const { into } = smithyAt(seconds);
@@ -550,6 +591,9 @@ export function drawSmithy(place, making, number, time, seconds, crowd) {
   put("anvilStone", place, ...ANVIL);
   drawStores(place, making, number + PACKERS + 1, beat, seconds, crowd);
   drawPacked(place, making, number + PACKERS, beat, seconds, crowd);
+  if (making === "gold") {
+    drawGoldsmith(place, number + PACKERS + 2, beat, time, crowd);
+  }
   smithsWork(place, making, number, beat, seconds, crowd);
   if (crowd) {
     work(

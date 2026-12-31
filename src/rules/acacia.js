@@ -226,9 +226,20 @@ export const furnacesBurnIt = () => !!state.woods?.burn;
 export function feedTheFurnaces(yes) {
   woods().burn = yes ? 1 : 0;
 }
+// Logs that the furnaces may not touch, because a boat could need them.
+export const FOR_BOATS = 2;
+export const boatsComeFirst = () => !!state.woods?.keep;
+export function keepForBoats(yes) {
+  woods().keep = yes ? 1 : 0;
+}
 // How many crews there is enough wood for.
 export const furnacesFed = () =>
-  furnacesBurnIt() ? Math.floor((state.acacia || 0) / furnaceBurns(BURNS)) : 0;
+  furnacesBurnIt()
+    ? Math.max(
+        0,
+        Math.floor(((state.acacia || 0) - (boatsComeFirst() ? FOR_BOATS : 0)) / furnaceBurns(BURNS)),
+      )
+    : 0;
 export function burnForOneCrew() {
   state.acacia = Math.round((state.acacia - furnaceBurns(BURNS)) * 10) / 10;
 }

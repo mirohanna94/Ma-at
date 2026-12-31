@@ -120,6 +120,7 @@ function nightWalk() {
                     recordDeed("fed", 1);
                     hearLater("night-street", [2, 4]);
                   },
+                  unlike: "very grasping",
                 },
               ),
               enough("I should go."),

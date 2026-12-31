@@ -1,5 +1,6 @@
 // What happens to the wine as each season ends: some goes to whoever the pharaoh chose, thin wine turns to vinegar as a new
 // year begins, and now and then somebody comes to talk about it.
+import { wineIsWorth } from "../guilds/benefits.js";
 import { note, queueScene, shiftLoyalty } from "./chronicle.js";
 import { crewsOf } from "./city-crews.js";
 import { doDeed } from "./feelings.js";
@@ -27,7 +28,7 @@ function handItOut(store) {
   }
   const name = nameOfLot(lot);
   if (goes === "abroad") {
-    const gold = Math.round(goldFor(lot) * 10) / 10;
+    const gold = Math.round(goldFor(lot) * wineIsWorth() * 10) / 10;
     bringGold(gold);
     note(fill(WINE_NOTES.sold, { name, gold }), "good");
     return;

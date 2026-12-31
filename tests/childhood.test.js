@@ -138,7 +138,7 @@ test("the reign begins with his name and his nature", () => {
   assert.equal(year, 1);
   assert.equal(childhood, undefined);
   assert.deepEqual(king.tr, grown.traits);
-  assert.ok(now().q.some((scene) => scene.kind === "crown"));
+  assert.equal(now().q.length, 0, "nobody asks for anything on the first morning");
 });
 
 test("his father lives on for a different number of years each game, and the children fit his age", () => {

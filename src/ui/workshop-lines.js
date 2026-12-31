@@ -17,7 +17,10 @@ import {
   acaciaOnTheWay,
   BURNS,
   cutTheWoods,
+  boatsComeFirst,
   feedTheFurnaces,
+  FOR_BOATS,
+  keepForBoats,
   furnacesBurnIt,
   grownAt,
   HOW,
@@ -338,10 +341,13 @@ function aboutNewWoods() {
 const whatTheFurnacesBurn = () =>
   carvedChoice(
     ACACIA_SHOP.furnaces,
-    ["no", "yes"],
+    ["no", "yes", "keep"],
     ACACIA_SHOP.fires,
-    () => (furnacesBurnIt() ? "yes" : "no"),
-    (answer) => feedTheFurnaces(answer === "yes"),
+    () => (furnacesBurnIt() ? (boatsComeFirst() ? "keep" : "yes") : "no"),
+    (answer) => {
+      feedTheFurnaces(answer !== "no");
+      keepForBoats(answer === "keep");
+    },
   );
 
 // A row of carved choices. What is chosen holds until the pharaoh changes it.
@@ -353,7 +359,16 @@ export function carvedChoice(question, choices, words, chosen, choose, after = a
     const button = make("button", "", name);
     button.type = "button";
     button.setAttribute("aria-pressed", String(choice === chosen()));
-    button.append(make("small", "", fill(about, { acacia: inBars("acacia", furnaceBurns(BURNS)) })));
+    button.append(
+      make(
+        "small",
+        "",
+        fill(about, {
+          acacia: inBars("acacia", furnaceBurns(BURNS)),
+          boats: inBars("acacia", FOR_BOATS),
+        }),
+      ),
+    );
     button.onclick = () => {
       choose(choice);
       sound.sfx("drop");

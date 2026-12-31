@@ -9,6 +9,7 @@
 //     set, at          the game's map: set() changes the reign before the map is drawn, at gives the middle of the
 //                      picture. d, az and el place the camera. then() runs once the map has settled, wait is how many
 //                      seconds pass after that
+//     view             where the camera is in each picture, instead of `at`, for a scene that has its own camera
 //     seconds          how long the clip is, when it isn't the usual length
 //     lead             seconds that pass after last(), before the clip begins
 import { landModel, onStand } from "./game-on-film.js";
@@ -18,6 +19,10 @@ import { frontOf, growCity } from "./grown-city.js";
 import { JOB_THINGS } from "./jobs.js";
 import { LOST_TEMPLE_THINGS } from "./lost-temples.js";
 import { RAIDS } from "./raids.js";
+import { ageOfFestival, beginFestival } from "../../src/center-stage/festival.js";
+import { SCENES } from "../../src/center-stage/festival-script.js";
+import { waitForNight } from "../../src/art/daylight.js";
+import { viewOfFestival } from "../../src/ui/center-stage.js";
 import { cityModels } from "../../src/art/city-models.js";
 import { monumentModel } from "../../src/art/monuments.js";
 import { cedarBoat, felucca } from "../../src/art/sailing-boats.js";
@@ -26,7 +31,9 @@ import { makeGuildOf } from "../../src/guilds/guilds.js";
 import { CANAAN_TOWNS, LIBYAN_CAMPS, NUBIAN_PLACES } from "../../src/map/foreign-lands.js";
 import { DESERT_PLACES } from "../../src/map/desert-spots.js";
 import { FARM_SPOTS } from "../../src/map/land-spots.js";
-import { riverZ } from "../../src/map/geography.js";
+import { CITY_SPOTS, riverZ, workSpot } from "../../src/map/geography.js";
+import { SEAMS } from "../../src/map/mine-spots.js";
+import { settleMines } from "../../src/mines/mines.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
 import { barge } from "../../src/movement/boats.js";
 import { drawFrame } from "../../src/movement/frame.js";
@@ -63,6 +70,65 @@ const cities = CITIES.map((city, index) => ({
     az: 0.12,
   })),
 }));
+
+// The festival of drunkenness, by night and in the morning, as it is seen in the game. Memphis has grown, and Edfu is small.
+const festivalForm = ([name, part, city, from]) => ({
+  name,
+  set: () => city === 1 && growCity(city, 75),
+  view: () => viewOfFestival(city, part, Math.min(ageOfFestival(), 99)),
+  at: frontOf(city),
+  last() {
+    waitForNight(part === "dawn");
+    beginFestival(city, part);
+  },
+  lead: from,
+  seconds: SCENES[part].takes - from,
+  rate: 24,
+});
+const festival = {
+  id: "festival",
+  group: "cities",
+  name: "The festival of drunkenness",
+  forms: [
+    ["The night", "night", 1, 0],
+    ["The morning", "dawn", 1, 0],
+    ["The night in a small city", "night", 7, 0],
+  ].map(festivalForm),
+};
+
+// The scribes' guild sends somebody down to the vineyard when the jars are shut. Shown from the city, and at the vineyard.
+const scribesBoat = {
+  id: "scribes-boat",
+  group: "cities",
+  name: "A scribe comes to label the wine",
+  forms: [
+    ["Sets out", 0.4],
+    ["Arrives at the vineyard", 3],
+  ].map(([name, lead], arrives) => ({
+    name,
+    set() {
+      state.season = 2;
+      state.turn = 23;
+      state.aud = 4;
+      state.last = [{}, {}, { vines: 2 }];
+      cityCrews().forEach((crew) => crew.city === 2 && makeGuildOf(crew, "winemakers"));
+      cityCrews().forEach((crew) => crew.city === (arrives ? 0 : 1) && makeGuildOf(crew, "scribes"));
+    },
+    last() {
+      state.season = 0;
+      state.turn = 24;
+      showState(true);
+    },
+    at: () => {
+      const { x, z } = workSpot("vines");
+      return arrives ? [x - 1.6, z - 0.8] : [CITY_SPOTS[1].x - 1.6, riverZ(CITY_SPOTS[1].x - 1.6) - 2.6];
+    },
+    d: 9,
+    el: 0.5,
+    lead,
+    seconds: 12,
+  })),
+};
 
 const march = (city, more) => {
   growCity(city, 75);
@@ -189,6 +255,38 @@ const houses = models(
   ],
   { el: 0.45 },
 );
+
+// ---- A mine that is supposed to be finished ----
+
+const secretMine = {
+  id: "secret-mine",
+  group: "towns",
+  name: "A mine that was called finished",
+  note: "The master of the miners lied, and his own people are still digging",
+  forms: [
+    "An old fire and fresh tracks",
+    "They dig, and a boy keeps watch",
+    "Loading the donkeys",
+    "Out by the back",
+  ].map((name, month) => ({
+    name,
+    set() {
+      const said = { turn: 12, until: 15, lie: 1, guild: 1, secret: { since: 21, taken: 4 } };
+      state.mines = {
+        at: { gold: "thebes" },
+        seams: { thebes: { metal: "gold", left: 40, was: 60, guess: 50, shut: 20, said } },
+      };
+      settleMines();
+      landMemory().crafts.mine = { work: 40, idle: 0 };
+      state.aud = 4 - month;
+    },
+    at: () => [SEAMS.thebes.x + (month === 3 ? 9 : 4.2), SEAMS.thebes.z + (month === 3 ? 5.6 : 3)],
+    d: 11,
+    el: 0.62,
+    seconds: 8,
+    wait: month === 3 ? 4 : 12,
+  })),
+};
 
 // ---- Farms and towns ----
 
@@ -475,6 +573,8 @@ export const THINGS = [
   ...RAIDS,
   ...statues,
   ...cities,
+  festival,
+  scribesBoat,
   enemies,
   wallPieces,
   cityWorks,
@@ -483,6 +583,7 @@ export const THINGS = [
   farm,
   ...towns,
   desert,
+  secretMine,
   ...boats,
   ...river,
   ...JOB_THINGS,

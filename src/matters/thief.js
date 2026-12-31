@@ -1,6 +1,8 @@
 // "This one's stealing." Somebody accuses somebody of taking something from the stores, and it's for the pharaoh to find
 // out whether it's so. Every answer leaves more to ask, until the pharaoh gives judgement. The words are in
 // thief-text.js. What anybody says depends on what is true and on what kind of person they are.
+import { comesToMind } from "../rules/what-you-would-say.js";
+import { yourOwnWays } from "./only-from-you.js";
 import { pick } from "../rules/random.js";
 import { nature, sideOf } from "./asking.js";
 import { familiarQuestions, reminder } from "./familiar.js";
@@ -249,6 +251,7 @@ export const thief = {
         ...(culprit === "nobody" ? ["sorry"] : []),
         ...(culprit && culprit !== "accused" ? ["turn"] : []),
         ...(culprit === "caller" ? ["callerPays"] : []),
+        ...yourOwnWays("thief").filter((way) => !culprit && comesToMind(thief.ways[way])),
       ];
       const sworn = culprit ? null : wordsIfSworn(matter, "accused") || reminder(matter);
       return {

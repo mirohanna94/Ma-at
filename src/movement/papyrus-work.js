@@ -51,7 +51,8 @@ export function layAndPress(place, number, beat, done, presses) {
   for (let i = 0; i < Math.ceil(done * presses); i++) {
     put("papyrusPress", place, -1.05 + (i % 3) * 0.5, 0.45 + Math.floor(i / 3) * 0.42);
   }
-  work(place, 0.72, 0.25, [0, -1], "sit", number + 2, beat);
+  // One peels the stalks, and one beats the sheets flat.
+  work(place, 0.72, 0.25, [0, -1], "stripStalk", number + 2, beat);
   work(place, 0.42, 0.62, [-1, 0], "maul", number + 3, beat + 3, { of: "reed" });
 }
 

@@ -109,14 +109,16 @@ export function pullKing(pulls) {
 
 export const deedPullsKing = (deed) => pullKing(PULLS[deed]);
 
-export function tagsPullKing(tags) {
+export function pullsOf(tags) {
   const pulls = [0, 0, 0, 0, 0];
   for (const tag in tags) {
     const size = tags[tag] * (tags[tag] < 0 ? WHEN_LESS[tag] || 1 : 1);
     (TAG_PULLS[tag] || []).forEach((pull, trait) => (pulls[trait] += pull * size));
   }
-  pullKing(pulls);
+  return pulls;
 }
+
+export const tagsPullKing = (tags) => pullKing(pullsOf(tags));
 
 export function deedsFade() {
   const { king } = state;

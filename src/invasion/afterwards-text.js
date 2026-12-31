@@ -100,6 +100,7 @@ export const AFTERWARDS = {
     opts: [
       {
         t: "You did right to come. Bake for my house, if you’d like to.",
+        unlike: "very guarded",
         text: "For the palace? ... I’d like that. I’d like to be somewhere where they’ll tell me that it’s burnt.",
       },
       {

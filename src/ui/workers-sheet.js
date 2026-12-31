@@ -11,6 +11,7 @@ import {
   startChanging,
 } from "../rules/changed-orders.js";
 import { crewsWorking } from "../rules/city-crews.js";
+import { openingIsOver, openingStage } from "../rules/first-morning.js";
 import { placeEveryone } from "../rules/orders.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
@@ -21,6 +22,7 @@ import { sound } from "../sound/music.js";
 import { OVER_HIS_SHOULDER } from "../text/childhood.js";
 import { CALLED_UP, CHANGING, NEW_BUILDING } from "../text/orders.js";
 import { closeArmies, setUpArmyStone, showArmies } from "./army-stone.js";
+import { firstMonthAtCourt, firstMorning, stillToHear } from "./first-morning.js";
 import { accuseVizier, warFromTheScribe } from "./from-the-scribe.js";
 import { closeGuilds, setUpGuildStone, showGuilds } from "./guild-stone.js";
 import { refreshHud } from "./hud.js";
@@ -28,7 +30,7 @@ import { playerDid } from "./lesson-steps.js";
 import { saveGame } from "./saves.js";
 import { flyToScribe } from "./scribe-visit.js";
 import { busy } from "./session.js";
-import { openSheet } from "./sheets.js";
+import { leaveTheScribe, openSheet } from "./sheets.js";
 import { closeTrades, setUpTrades, showTrades } from "./trades-panel.js";
 
 const TIME_TO_LOOK = 1400; // at the sealed scrolls, before the page closes
@@ -53,7 +55,9 @@ export async function openWorkers() {
   refreshHud();
   refreshPage();
   const arrived = await flyToScribe(ordersGiven(), somebodyMoved);
-  if (arrived && !state.childhood && !ordersGiven() && state.plan.greeted !== state.turn) {
+  if (arrived && openingStage()) {
+    firstMorning(refreshPage);
+  } else if (arrived && !state.childhood && !ordersGiven() && state.plan.greeted !== state.turn) {
     state.plan.greeted = state.turn;
     vizierGreets(isNew);
   }
@@ -80,7 +84,7 @@ function closeStones() {
 
 function refreshPage() {
   const [given, changing, boy] = [ordersGiven(), changingOrders(), !!state.childhood];
-  byId("wok").hidden = given;
+  byId("wok").hidden = given || stillToHear();
   byId("wok").disabled = boy && !crewsWorking().length;
   byId("think").hidden = !changing;
   byId("change").hidden = !given;
@@ -126,6 +130,7 @@ async function sealOrders() {
   const page = byId("work");
   page.classList.add("settling");
   giveOrders();
+  const first = openingIsOver();
   saveGame();
   refreshHud();
   await sealScrolls();
@@ -134,8 +139,12 @@ async function sealOrders() {
   if (mine !== sealing || page.hidden) {
     return;
   }
-  openSheet(null);
-  refreshHud();
+  if (first) {
+    await firstMonthAtCourt();
+    page.classList.remove("settling");
+    return;
+  }
+  leaveTheScribe();
   page.classList.remove("settling");
   if (state.childhood) {
     playerDid("workers"); // his father is waiting to talk about it
@@ -151,11 +160,15 @@ export function setUpWorkersSheet() {
       openWorkers();
     }
   };
+  byId("toscribe").onclick = () => {
+    if (!busy) {
+      openWorkers();
+    }
+  };
   byId("wok").onclick = sealOrders;
   byId("think").onclick = () => {
     letOrdersStand();
-    openSheet(null);
-    refreshHud();
+    leaveTheScribe();
     saveGame();
   };
   byId("change").onclick = () => {

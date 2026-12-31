@@ -30,6 +30,7 @@ import {
   takeOldSphinxes,
 } from "./roads.js";
 import { roadsWanted } from "../mines/mine-roads.js";
+import { howLongItLasts, minersMayWarn } from "../mines/miners-word.js";
 import { CITY_SPOTS } from "../map/geography.js";
 import { roadAt } from "../map/road-lines.js";
 import { treesInTheWay } from "../canals/woods-in-the-way.js";
@@ -146,6 +147,10 @@ export function askAboutRoads(first) {
             sub: costOf(id),
             ok: () => canLay(id),
             f: () => {
+              const warned = kind === "desert" && !roadOf(id) && minersMayWarn(id, () => begin(id));
+              if (warned) {
+                return warned;
+              }
               begin(id);
               const trees = treesInTheWay(id).length > 0;
               return says(who, "pleased", trees ? words.trees : words.begun);
@@ -155,7 +160,7 @@ export function askAboutRoads(first) {
           other,
           leave,
         ],
-        calmAsks(words.asks),
+        calmAsks(kind === "desert" && !roadOf(id) ? [howLongItLasts(id), ...words.asks] : words.asks),
       ),
     );
   };
@@ -163,6 +168,7 @@ export function askAboutRoads(first) {
     says(who, "calm", PLANS.taken.text, [
       {
         t: PLANS.taken.yes,
+        unlike: "very devout, very open",
         ok: buildersAreFree,
         f: () => {
           takeOldSphinxes(id);
@@ -257,6 +263,7 @@ export function theyCarvedYourFace(road) {
         },
         {
           t: words.all,
+          unlike: "devout",
           f: () => {
             road.face = "all";
             doDeed("You had your own face put on every sphinx along the god’s road", { gods: -2, wealth: 1 });
@@ -298,6 +305,7 @@ export function theyCarvedDogs(road) {
         },
         {
           t: words.beat,
+          unlike: "very gentle",
           f: () => {
             buildersFeel(-12);
             doDeed("You wanted a carver beaten for making a joke", { mercy: -2, justice: -1 });
@@ -520,6 +528,7 @@ onLater({
           },
           {
             t: lie,
+            unlike: "very open",
             f: () => {
               doDeed("You had people told that you made the sphinxes of Ramses", { truth: -2, old: -1 });
               return says(who, "hurt", lieAnswer);

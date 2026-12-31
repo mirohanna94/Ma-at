@@ -1,4 +1,5 @@
 // The screens at the end of a reign.
+import { homeName } from "../palace/name.js";
 import { scrollAtTheEnd } from "../rules/books.js";
 import { inUnits } from "../text/amounts.js";
 import { mournLand } from "../art/daylight.js";
@@ -21,7 +22,7 @@ const DEATH_LINES = {
   age: (name) => name + " has gone to the west.",
   war: (name) => name + " died on the road from Kush.",
   coup: (name) => name + " did not wake up.",
-  ill: (name) => name + " has died in the palace, in the afternoon, with the shutters closed.",
+  ill: (name) => name + " has died in " + homeName() + ", in the afternoon, with the shutters closed.",
   night: (name) => name + " went out in an eel seller’s cloak and did not come back.",
   guests: (name) => name + " asked two people to stay the night.",
 };
@@ -36,13 +37,17 @@ export async function endReign() {
   sound.mode("hall");
   const crowdLine = verdict.met
     ? "They are lined up along both banks, all the way to the bend, saying your name. You swore an oath in front of them and you kept it."
-    : verdict.oath === "giver"
+    : !verdict.oath
       ? "A few people come down to the river. “" +
         (state.king.f ? "She" : "He") +
-        " said nobody would go hungry,” says one. Nobody answers her."
-      : "A few people come down to the river. “" +
-        (state.king.f ? "She swore she" : "He swore he") +
-        " would,” somebody says. “They all swear.” Then they go home, because it’s getting dark.";
+        " never got as far as swearing anything,” somebody says. “I’d have liked to hear it.” Then they go home, because it’s getting dark."
+      : verdict.oath === "giver"
+        ? "A few people come down to the river. “" +
+          (state.king.f ? "She" : "He") +
+          " said nobody would go hungry,” says one. Nobody answers her."
+        : "A few people come down to the river. “" +
+          (state.king.f ? "She swore she" : "He swore he") +
+          " would,” somebody says. “They all swear.” Then they go home, because it’s getting dark.";
   await showPage(
     DEATH_LINES[verdict.how](verdict.king) +
       (verdict.nick ? " " + (state.king.f ? "She" : "He") + " was called “" + verdict.nick + ".”" : ""),
@@ -78,7 +83,9 @@ export async function endReign() {
         : passed
           ? [
               "Scorned, and pure.",
-              "They will say you never did what you swore to do. Osiris moves over and makes room for you.",
+              (verdict.oath
+                ? "They will say you never did what you swore to do."
+                : "They hardly had time to learn your name.") + " Osiris moves over and makes room for you.",
             ]
           : ["Scorned, and eaten.", "No song, and nobody left to hear it."];
   const entries = state.log
@@ -202,7 +209,7 @@ function showWholeStory() {
             ". " +
             ending.years +
             " years. " +
-            (ending.met ? "Kept the oath" : "Broke the oath") +
+            (ending.met ? "Kept the oath" : ending.oath === null ? "Never swore an oath" : "Broke the oath") +
             ", " +
             (ending.pass ? "and the heart was light." : "and the heart was eaten."),
         ),

@@ -88,6 +88,7 @@ export const HUNGER = {
   come: "I don’t like to ask you this, Pharaoh. There isn’t enough grain for everybody this season, and I’ve got {herd} horses who don’t know that. When I carry the barley out to them, there are people at the wall, and they don’t say anything to me. They only look at the bucket. Tell me what I’m to do, and then I can tell them that it was you.",
   feed: {
     t: "Feed the horses. We can’t do without them.",
+    unlike: "generous",
     text: "Then I’ll do it after dark, Pharaoh. It isn’t that I’m ashamed of the order. I’ve only noticed that it’s easier for everybody if they don’t have to watch.",
     note: "The horses were fed while people went hungry.",
     deed: "You fed your horses while people went hungry",
@@ -100,6 +101,7 @@ export const HUNGER = {
   },
   eat: {
     t: "People can eat the horses.",
+    unlike: "very grasping",
     text: "All of them, Pharaoh? ... No, I understood it the first time. I’d like to do it myself, so that there’s somebody there whom they know. Afterwards I’d be grateful if you could find me something else to do, and not with animals.",
     note: "The pharaoh’s horses were eaten. {keeper} has left the stable.",
     deed: "You gave hungry people your own horses to eat",

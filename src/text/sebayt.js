@@ -112,8 +112,8 @@ export const PAGES = [
     t: "The word pharaoh",
     opens: "always",
     wall: "thutmose-old",
-    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it. The first letter that we’re sure used it for the ruler was sent nearly three hundred years before this game begins.",
-    made: "In the game, everybody calls you Pharaoh to your face, and every earlier ruler is a pharaoh too. The people who built the pyramids wouldn’t have used the word like that. We did it to keep one word for the rulers of Egypt, and “king” for foreign ones.",
+    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it, which is why your own palace is called Per-aa. The first letter that we’re sure used it for the ruler was sent nearly three hundred years before this game begins.",
+    made: "In the game, everybody calls you Pharaoh to your face, and every earlier ruler is a pharaoh too. The people who built the pyramids wouldn’t have used the word like that. We did it to keep one word for the rulers of Egypt, and “king” for foreign ones. We don’t know that Per-aa was ever used as a name, the way you’d name a house, and you can change it while you walk through the rooms.",
     from: [wiki("Pharaoh")],
   },
   {
@@ -1682,6 +1682,47 @@ export const PAGES = [
     ],
   },
   {
+    id: "festival-of-drunkenness",
+    part: "gods",
+    t: "The festival of drunkenness",
+    opens: /festival of drunkenness/i,
+    real: "It was held for Hathor, and also for Mut and Sekhmet, in the first month of the year, when the river was up. People lit lamps, drank until they slept, and were woken by drums, so that they could see the goddess and she could see them. Behind it was the story of how the angry goddess was sent to kill everybody, and was stopped with red beer that she took for blood. In about 1470 BC the pharaoh added a porch of drunkenness to a temple at Karnak, and a hymn from Dendera shows that the festival was still held about 1,400 years later. It went on in private houses and at shrines as well as in the great temples, and people of every rank drank together.",
+    guess:
+      "It seems to have gone in and out of fashion, and we’ve found nothing that ties it to the years of this game. It’s thought that a few people stayed sober to look after the rest, and that people asked the goddess for something for everybody, and not only for themselves.",
+    made: "The winemakers asking for it, what it costs, the pharaoh in a borrowed cloak, everything that people say that night, the goose, and what it does to a city that has turned against you.",
+    from: [
+      {
+        t: "Harvard Gazette, a talk by Betsy Bryan, who dug up the porch",
+        u: "https://news.harvard.edu/gazette/story/2026/11/a-nice-orderly-festival-of-drunkenness/",
+      },
+      {
+        t: "NBC News, “Sex and booze figured in Egyptian rites”",
+        u: "https://www.nbcnews.com/id/15475319/page/2/",
+      },
+      {
+        t: "American Research Center in Egypt, Betsy Bryan in her own words",
+        u: "https://arce.org/wp-content/uploads/files-imported/documents/Bryan%20Transcript.pdf",
+      },
+    ],
+  },
+  {
+    id: "shedeh",
+    part: "people",
+    t: "What was shedeh?",
+    opens: /\bshedeh\b/i,
+    real: "Shedeh was a red drink that was given to gods and to the dead, and love songs compare a girl’s voice to it. For a long time people thought that it was made from pomegranates. In 2006 scientists tested what was left in a jar of it from the tomb of Tutankhamun, and it was made from red grapes.",
+    guess:
+      "What made it different from other red wine. A late papyrus seems to say that it was strained and heated.",
+    made: "The scribes finding out how to make it from the winemakers, and what strangers pay for it.",
+    from: [
+      wiki("Shedeh"),
+      {
+        t: "Maria Rosa Guasch-Jané, on the wine in the tomb of Tutankhamun, University of Barcelona",
+        u: "https://diposit.ub.edu/handle/2445/42495",
+      },
+    ],
+  },
+  {
     id: "boats-to-bubastis",
     part: "gods",
     t: "The boats to Bubastis",
@@ -1737,6 +1778,45 @@ export const PAGES = [
       {
         t: "James Henry Breasted, “Ancient Records of Egypt”, volume 2, 649 and 650",
         u: "https://archive.org/details/ancientrecordsof02brea",
+      },
+    ],
+  },
+  {
+    id: "stone-and-the-flood",
+    part: "land",
+    t: "Stone and the flood",
+    opens: /stone at Aswan that my people can’t get at/i,
+    wall: "ships-worn2",
+    real: "The oldest diary that we have on papyrus was written by an official called Merer, about 1,500 years before this game. He and his crew brought limestone by boat to the Great Pyramid, in the months of the flood. They opened the dykes so that the water filled the canals and basins, and boats could come right up to the building site. When the water had gone down again, heavy loads couldn’t be brought there by boat any more, and the crew was sent to do other work. At Aswan, a trench beside the unfinished obelisk may have been a canal that the flood filled, so that big stones could float away from the quarry.",
+    guess:
+      "The people who measured the trench at Aswan think that it reached the Nile, but nobody has dug all of it. The river itself could be sailed all year, so some stone must have moved in the dry months too. When the flood was at its very highest the current may have been too strong for a loaded boat, and the weeks after it may have been the best.",
+    made: "How much more a boat brings in the flood, that the stone is dragged down to the bank before it, and what that costs are ours. So is the master of the boatmen.",
+    from: [
+      wiki("Diary_of_Merer", "Diary of Merer"),
+      {
+        t: "Timekeeping at Akhet Khufu, as shown by the Diary of Merer",
+        u: "https://arxiv.org/abs/2411.08061",
+      },
+      {
+        t: "Penn State, “Aswan obelisk quarry more than meets the eye”",
+        u: "https://www.sciencedaily.com/releases/2007/10/071016131326.htm",
+      },
+    ],
+  },
+  {
+    id: "mine-props",
+    part: "land",
+    t: "What held the roof up",
+    opens: /pillars of rock (standing|all) (all )?through (the|that) hill/i,
+    wall: "smiths-worn1",
+    real: "In the gold mines of the eastern desert, miners of the New Kingdom left pillars of rock standing, close enough together to hold the roof up. Many of the mines from the oldest times have fallen in. Most of the mines didn’t go deeper than about thirty metres, because there wasn’t enough air below that.",
+    guess:
+      "Good rock must have been left behind in those pillars. Miners in other times and places have dug such pillars out at the very end, and let timber hold the roof instead.",
+    made: "We found no sign that Egyptian miners used timber in this way. The woodcutters’ props, the years that they add to a mine, and the prop that creaks are ours.",
+    from: [
+      {
+        t: "Klemm, Klemm and Murr, “Gold of the Pharaohs”, Journal of African Earth Sciences, 2001",
+        u: "https://personal.utdallas.edu/~rjstern/egypt/PDFs/CE%20Desert/KlemmAU.JAES01.pdf",
       },
     ],
   },

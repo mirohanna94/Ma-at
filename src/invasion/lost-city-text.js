@@ -12,11 +12,13 @@ export const LETTER_OUT = {
   },
   bread: {
     t: "Get bread in to them, whatever it takes.",
+    unlike: "very grasping",
     sub: "Costs 3 grain",
     text: "I’ll send it in under a load of reeds, Pharaoh, and we’ll lose about half of it to whoever is watching the landing. But they’ll know who the other half came from.",
   },
   silent: {
     t: "Don’t answer it.",
+    unlike: "very open",
     text: "Then I’ll put it with the others, Pharaoh. ... There were four others. I hadn’t wanted to bring them all at once.",
   },
 };
@@ -90,6 +92,7 @@ export const HOME_AGAIN = {
   },
   punish: {
     t: "She fed the enemy. Let them do as they like.",
+    unlike: "gentle, open",
     text: "It’s been done, Pharaoh. ... There was nobody to bake there the next morning. They stood about in the street for a while, and then they went home.",
   },
 };

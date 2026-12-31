@@ -276,6 +276,7 @@ export const CITY_STONE = {
   },
   turn: {
     t: "Have the same man carve it again, with me standing.",
+    unlike: "open",
     sub: "Uses 100 blocks of stone",
     text: "He came out for that, Pharaoh. He’s been at it since it was light, and he hasn’t stopped for food. He asked me to tell you that the {ruler} had two left hands, and that he’d done it on purpose. He’d like that to be known.",
     note: "The enemy’s stone at {city} was carved again. You are the one standing now.",

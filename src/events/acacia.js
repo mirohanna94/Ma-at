@@ -129,6 +129,7 @@ export function treeOfOfferings(city) {
     opts: [
       {
         t: TREE.leave,
+        unlike: "very doubting",
         f: () => {
           shiftBond(city, 5);
           doDeed("You left an old tree standing because a village asked you to", { gods: 2, mercy: 1 });
@@ -150,6 +151,7 @@ export function treeOfOfferings(city) {
       },
       {
         t: TREE.cut,
+        unlike: "devout",
         sub: fill(TREE.cutSub, { acacia: OLD_TREE }),
         f: () => {
           addAcacia(OLD_TREE);
@@ -235,6 +237,7 @@ export function goatsInTheGrove(city) {
       },
       {
         t: GOATS.take,
+        unlike: "very gentle",
         f: () => {
           state.grain += 1;
           doDeed("You took a widow’s goats because they had eaten your trees", { mercy: -2, justice: 1 });

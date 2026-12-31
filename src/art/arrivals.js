@@ -59,7 +59,7 @@ const WAYS = {
       "garden",
       "road",
     ],
-    ...["roadShort", "roadCleared", "roadLaid", "roadPaved", "roadSand", "stump"],
+    ...["roadShort", "roadCleared", "roadLaid", "roadPaved", "roadSand", "stump", "freshTracks"],
   ],
 };
 const WAY_OF = Object.fromEntries(

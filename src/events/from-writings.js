@@ -97,6 +97,7 @@ export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
   // A question marked `then` only comes up once another has been asked.
   const deciding = (choice) => ({
     t: named(choice.t, story),
+    tags: choice.deed[1],
     ...withCost(choice.cost),
     f: () => {
       pay(choice.cost);
@@ -159,6 +160,7 @@ onLater({
     return line(part, story, [
       ...answers.map((answer) => ({
         t: named(answer.t, story),
+        tags: answer.deed[1],
         ...withCost(answer.cost),
         f: () => {
           pay(answer.cost);

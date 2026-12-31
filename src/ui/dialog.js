@@ -1,4 +1,5 @@
 // The dialog where people speak and you choose an answer.
+import { nameTheHome } from "../palace/name.js";
 import { inUnits } from "../text/amounts.js";
 import { drawFace } from "../art/faces.js";
 import { carvedFace } from "../art/forty-faces.js";
@@ -7,6 +8,7 @@ import { bandsFor, groundFor, pieceOfStone } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
 import { openFamilies } from "./family-scroll.js";
 import { state } from "../rules/state.js";
+import { offered } from "../rules/what-you-would-say.js";
 import { sound } from "../sound/music.js";
 import { noteChanges, rememberEgypt, showChanges, somethingToSee } from "./center-stage.js";
 import { cityIsOpen, cityMakesRoom, goToPlace, leaveCity, openCityView, showInCity } from "./city-view.js";
@@ -139,7 +141,7 @@ async function fillDialog(scene) {
             f: () => null,
           },
         ];
-  const choices = options.filter((option) => !option.ok || option.ok());
+  const choices = offered(options);
   if (!choices.length) {
     // Every answer costs something that the pharaoh hasn't got, and without a button the game would stop here.
     choices.push({ t: "I have nothing to give.", f: () => null });
@@ -185,7 +187,7 @@ async function fillDialog(scene) {
         button.type = "button";
         button.append(scene.kind === "crown" ? option.t : say(option.t));
         if (option.sub) {
-          button.append(make("small", "", inUnits(option.sub)));
+          button.append(make("small", "", inUnits(nameTheHome(option.sub))));
         }
         button.onclick = () => choose(option);
         return button;

@@ -4,12 +4,14 @@ import { greaterTempleStands } from "../events/lost-temple.js";
 import { GREATER_TEMPLE } from "../text/lost-temple.js";
 import { placeOf } from "../text/upkeep.js";
 import { greaterFacts } from "./lost-temples.js";
+import { festivalPassesSeason } from "../festival/scenes.js";
 import { armyPassesSeason } from "../army/army-season.js";
 import { leadersCountTheirMen } from "../army/standoff.js";
 import { familiesPassSeason } from "../families/kinship.js";
 import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
+import "../events/wine-gifts.js";
 import "../events/house-of-life.js";
 import "../events/later-hunger.js";
 import "../audience/sent-away.js";
@@ -55,6 +57,8 @@ import { grownChildrenPassSeason } from "./grown-children.js";
 import { askWhoGoesHungry } from "./hunger.js";
 import { landPassesSeason } from "./land.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
+import { stoneWaitsForTheFlood } from "../events/before-the-flood.js";
+import { acaciaIsWantedTwice } from "../events/acacia-wanted.js";
 import { harbourPassSeason } from "./harbour-season.js";
 import { inventionsCome } from "./learning.js";
 import { roadsPassSeason } from "../roads/roads-season.js";
@@ -95,9 +99,10 @@ import { riverPasses, wetQuays } from "./river.js";
 import { sicknessPasses } from "./sickness.js";
 import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
+import { swearInFrontOfTheCourt } from "./swearing.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
-import { stoneNeeded, townsPassSeason } from "./towns.js";
+import { guildsIntroduceThemselves, stoneNeeded, townsPassSeason } from "./towns.js";
 import { monthsNextSeason, monthsSpent } from "./time.js";
 import { TURNED, turnedPriestActs, willPlot } from "./turned.js";
 import { caravansReturn } from "./trade.js";
@@ -413,6 +418,7 @@ export function passSeason() {
     papyrusPassesSeason();
     linenPassesSeason();
     winePassesSeason();
+    festivalPassesSeason();
     acaciaPassesSeason();
     statuesPassSeason();
     upkeepPassesSeason();
@@ -420,6 +426,8 @@ export function passSeason() {
     feluccasPassSeason();
     harbourPassSeason();
     guildsPassSeason();
+    stoneWaitsForTheFlood();
+    acaciaIsWantedTwice();
     roadsPassSeason();
     armyPassesSeason(stoneUsed > 0);
     familiesPassSeason();
@@ -428,6 +436,8 @@ export function passSeason() {
   changeOfHeart();
   changeIsNoticed();
   deedsFade();
+  guildsIntroduceThemselves();
+  swearInFrontOfTheCourt();
   return state;
 }
 

@@ -18,6 +18,7 @@ import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
 import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/work.js";
 import { sound } from "../sound/music.js";
+import { homeName, nameTheHome } from "../palace/name.js";
 import { amountOf, COIL, hundredsOfSacks, inUnits, unitOf } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
 import { inWords } from "../text/childhood.js";
@@ -25,8 +26,9 @@ import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
 import { showWhoWaits, whoIsStillThere } from "./at-the-door.js";
 import { keepWallFresh } from "./court-visit.js";
-import { carvedBoat, carvedPerson, carveNames, carveSigns, inRegisters } from "./court-wall.js";
+import { carvedPerson, carvedWays, carveNames, carveSigns, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
+import { openingWords } from "./first-morning.js";
 import { drag } from "./map-input.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { newsSeen, setNewsSeen } from "./news.js";
@@ -152,7 +154,7 @@ export function refreshHud() {
       (courtOrder().some((who) => state.seen[who])
         ? " Whoever you’ve already seen has lost their paint."
         : "") +
-      " An evening in the palace takes no time."
+      ` An evening in ${homeName()} takes no time.`
     : "There’s no time left this season.";
   const scrollLeft = byId("people").scrollLeft;
   const onTheWall = [];
@@ -206,7 +208,10 @@ export function refreshHud() {
   byId("sail").hidden = !!state.childhood;
   byId("sail").disabled = !canSail;
   byId("sail").title = canSail ? "Choose a city to sail to" : "The boat stays docked for now";
-  carvedBoat(byId("sail"), canSail);
+  byId("toscribe").hidden = !!state.childhood;
+  byId("walk").title = `${homeName()}, your palace`;
+  byId("night").title = state.out ? "You’ve been out already" : "";
+  carvedWays();
   carveSigns();
   keepWallFresh();
   for (const place in WORKPLACES) {
@@ -255,7 +260,7 @@ export function refreshHud() {
       .slice(0, Math.min(4, news))
       .reverse()
       .forEach((entry) => {
-        const paragraph = make("p", entry.k, inUnits(entry.t));
+        const paragraph = make("p", entry.k, inUnits(nameTheHome(entry.t)));
         byId("news").append(paragraph);
         setTimeout(() => paragraph.remove(), 9e3 + entry.t.length * 45);
       });
@@ -336,12 +341,15 @@ function showLesson() {
   const shown = childhood?.shown;
   byId("res").hidden = !!shown && !shown.includes("grain");
   byId("res").classList.toggle("only-grain", !!shown && !shown.includes("stores"));
-  STEPS.forEach((step) => (byId(step).hidden = !!shown && !shown.includes(step)));
+  STEPS.forEach(
+    (step) => (byId(step).hidden = (!!shown && !shown.includes(step)) || (!!state.opening && step !== "s2")),
+  );
+  byId("steps").classList.toggle("only-court", !!state.opening);
   byId("res").classList.toggle("look-at-grain", childhood?.pointAt === "grain");
   byId("foot").hidden = !!childhood && !childhood.talking;
   byId("beside").hidden = !childhood;
   byId("foot").classList.toggle("lesson", !!childhood); // whoever teaches him stays on the screen
-  byId("cl").hidden = !!childhood;
+  byId("cl").hidden = !!childhood || (!!state.opening && !openingWords());
   byId("steps").hidden = !!childhood && !childhood.next;
   byId("bookb").hidden = !!childhood;
   byId("steps").classList.toggle("learning", !!childhood);
@@ -362,6 +370,15 @@ function refreshNextStep() {
         byId(step).lastChild.textContent = "";
       }
     }
+    return;
+  }
+  if (state.opening) {
+    const words = openingWords();
+    byId("cl").textContent = words;
+    byId("s2").classList.toggle("next", !!words);
+    byId("s2").disabled = false;
+    byId("s2").lastChild.textContent = "";
+    byId("whatnext").classList.toggle("waits", !!words);
     return;
   }
   byId("go").disabled = byId("s3").disabled = false;

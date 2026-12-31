@@ -4,6 +4,7 @@ import { CHILDHOOD_COURT } from "../events/as-a-child.js";
 import { childhoodPerson } from "../rules/childhood.js";
 import { findPerson } from "../rules/people-lookup.js";
 import { inTheirNames } from "../rules/people-names.js";
+import { nameTheHome } from "../palace/name.js";
 import { partnerIs } from "../marriage/store.js";
 import { state } from "../rules/state.js";
 import { COURT } from "../text/people.js";
@@ -43,7 +44,7 @@ export function kingLook() {
 }
 
 export function say(text) {
-  return inTheirNames(text);
+  return nameTheHome(inTheirNames(text));
 }
 
 export function personFor(who) {
@@ -83,6 +84,10 @@ export function personFor(who) {
         bare: 1,
       },
     };
+  }
+  // The pharaoh, on the day when he swears his oath.
+  if (who === "king") {
+    return { n: state.king.n, r: "You, in front of everybody", look: kingLook() };
   }
   const official = state.court[who];
   return official

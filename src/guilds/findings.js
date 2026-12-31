@@ -2,10 +2,11 @@
 // Everything they learn is written on a real scroll in one city. While scribes work, they copy the old ones. Without them a
 // scroll lasts a generation or more, unless something happens to it. `state.know` is still what decides whether it's known.
 import { guildPower, guildsOf, guildStore } from "./guilds.js";
+import { askedOf, canBeStudied } from "./secrets.js";
 import { inStore, round, take } from "./supplies.js";
 import { FINDINGS, FOUND } from "./findings-text.js";
 import { GUILD_NOTES } from "./text.js";
-import { fill, masterOf, says } from "./scenes.js";
+import { fill, masterOf, says, tradeName } from "./scenes.js";
 import { note, queueScene } from "../rules/chronicle.js";
 import { pick, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
@@ -23,7 +24,10 @@ const COPY_COSTS = 1;
 export const SUBJECTS = Object.keys(FINDINGS);
 export const knows = (subject) => !!state.know[subject];
 export const studyNow = () => state.guilds?.study;
-export const leftToStudy = () => SUBJECTS.filter((subject) => !knows(subject));
+const unknown = () => SUBJECTS.filter((subject) => !knows(subject));
+export const leftToStudy = () => unknown().filter(canBeStudied);
+// What they could find out if there were a guild to ask.
+export const keptSecret = () => unknown().filter((subject) => !canBeStudied(subject));
 export function studyThis(subject) {
   const store = guildStore();
   if (store.study !== subject) {
@@ -90,6 +94,12 @@ export function scribesWork() {
       store.quietStudy = state.turn + 3;
       queueScene(whatShallWeStudy(guild));
     }
+    return;
+  }
+  if (!canBeStudied(store.study)) {
+    const { about } = FINDINGS[store.study];
+    note(fill(FOUND.stopped, { about, trade: tradeName(askedOf(store.study)) }), "bad");
+    delete store.study;
     return;
   }
   const power = guildPower("scribes");

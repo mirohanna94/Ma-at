@@ -142,6 +142,8 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
 - Now: 36 small blocks a trip, in the two stacks of 18 you can count on her deck (`src/art/small-blocks.js`), and 11 trips a
   season (a guess, and the number that sets the pace). 1 stone is 100 blocks again, and a temple takes 1,900. That's about two
   tons a trip, far below what a real boat could take. Obelisks and statues still travel whole.
+- Changed (2026-12-31, in the game): 15 trips in the flood and 7 in each of the other seasons, instead of 11 all year. Why, and what
+  it does: [Guilds that work together](../guilds/README.md#guilds-that-work-together).
 - Feluccas take no building stone. No source was found for what a felucca could carry, so this is a choice for the game.
 - The rules are in `src/rules/stone-boats.js`. `TRIPS`, at the top, sets the pace. What is cut waits at Aswan (`atQuarry`)
   until a boat has room. Metal goes first, and she fetches stone in the months that are left. Without a boat it all waits.

@@ -23,6 +23,7 @@ import { sound } from "../sound/music.js";
 import { BEGINS_AT, PAINTED_ROOMS, ROOM_WALLS } from "../text/rooms.js";
 import { turnAway } from "./court-visit.js";
 import { showDialog } from "./dialog.js";
+import { setUpHomeName, showHomeName } from "./home-name.js";
 import { refreshHud } from "./hud.js";
 import { slipOut } from "./menu.js";
 import { fromThePalace } from "./sailing.js";
@@ -121,6 +122,7 @@ function showPlaces() {
 export async function riseOverPalace() {
   await Promise.all([readyRooms(), readySigns()]);
   putUpNames();
+  showHomeName();
   if (!byId("court").hidden) {
     turnAway();
   }
@@ -226,6 +228,7 @@ export function walkThePalace() {
 }
 
 export function setUpPalace() {
+  setUpHomeName();
   byId("walk").onclick = walkThePalace;
   page().prepend(make("div", "lamp"), make("div", "view"));
   const leave = async () => {

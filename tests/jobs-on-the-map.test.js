@@ -13,7 +13,7 @@ const code = readdirSync(FOLDER).map((file) => readFileSync(FOLDER + file, "utf8
 const visitors = ["worship", "mourners"].map((name) => readFileSync(`src/movement/${name}.js`, "utf8"));
 const models = ["job", "river-life", "yard", "packed", "carving"]
   .map((name) => `src/art/${name}-models.js`)
-  .concat("src/art/small-blocks.js")
+  .concat("src/art/small-blocks.js", "src/art/craft-models.js")
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");
 

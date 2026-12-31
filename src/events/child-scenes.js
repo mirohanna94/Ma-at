@@ -437,6 +437,7 @@ const CHILD_SCENES = [
         },
         {
           t: "She was old, and you’ve got lessons to go to.",
+          unlike: "very gentle",
           f: () => {
             addLove(child, -14);
             shiftTraits(child, 0, 1, 0, 1, 1);
@@ -788,6 +789,7 @@ const CHILD_SCENES = [
         },
         {
           t: "You didn’t see anything.",
+          unlike: "very open",
           f: () => {
             addLove(child, -7);
             shiftTraits(child, 1, 0, 0, 0, 1);
@@ -1077,6 +1079,7 @@ const CHILD_SCENES = [
         opts: [
           {
             t: "Then go, and take my blessing with you.",
+            unlike: "very harsh",
             f: () => {
               addLove(child, 16);
               shiftLoyalty("family", -5);
@@ -1123,6 +1126,7 @@ const CHILD_SCENES = [
           },
           {
             t: "No. You were born to do this, and you’ll do it.",
+            unlike: "gentle",
             f: () => refusedWish(child, x, about),
           },
         ],
