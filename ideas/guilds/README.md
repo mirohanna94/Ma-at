@@ -249,7 +249,7 @@ worry about is the leader of the city. Of the 0.35 sieges, 0.28 ended with the e
 
 ### Mending her takes more than one guild
 
-**Status:** built on a branch, not in the game yet. Asked for on 2026-12-30: "The same damage could need cedar- the damage you
+**Status:** in the game since 2026-12-30. Asked for: "The same damage could need cedar- the damage you
 could fix with Acacia IF you had woodcutters guild", and "multiple paths to success".
 
 - Boatmen see the damage. Woodcutters cut the acacia into the small pieces that fit. Without them the same damage takes cedar,
