@@ -8,7 +8,7 @@ export const GUILDS = {
     n: "Scribes",
     sign: "𓏞",
     gives:
-      "They find things out for you, such as how to keep wine from turning or how to lose less grain, and you choose what they work on",
+      "They find things out for you, such as how to keep wine from turning or how to lose less grain, and you choose what they work on. After years of doing well, they also bring you poems and tales to read",
     master: "Master of the scribes",
     teach:
       "I’ve got forty children and one good reed pen, Pharaoh, so we’ve begun with the sand outside. They write in it all morning, and then the wind comes and they have to do it again, which is more or less how I learned. In two years I’ll give you people who can read anything that’s ever been written down.",

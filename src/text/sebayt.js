@@ -1706,6 +1706,62 @@ export const PAGES = [
     ],
   },
   {
+    id: "poems-and-tales",
+    part: "people",
+    t: "The poems and tales in your rooms",
+    opens:
+      /Before he died my people went to him|by the third year they’d stopped|washed up on an island|runs away on the night|beside a man with a harp|a crocodile would kill him|A man named Amenemope/i,
+    real: "All seven are real, and most are older than this game. What you read is what the Egyptians wrote, in translations from 1895 to 1926, shortened where you see three dots. The love songs, the harper’s song and the Doomed Prince all survive on one papyrus, and the prince’s tale is broken off just where it stops here. The Shipwrecked Sailor is known from a single scroll. Schoolboys copied pieces of Sinuhe for centuries, on bits of stone and pottery. In a village of tomb builders at Thebes, one family kept a whole collection of scrolls at home.",
+    guess:
+      "Whether Wenamun was a real man. His report is set in the years when this game begins, and it may be a true account or a very good story. The Teaching of Amenemope may be older than the only complete copy, and nobody is sure when it was written.",
+    made: "Everything that the master of the scribes says about how they were collected, and both endings that your scribes can write for the Doomed Prince. The handwriting on the screen is real, but it isn’t from these works. It’s from a Book of the Dead made for a man named Imhotep about 800 years later.",
+    from: [
+      {
+        t: "Library of the World’s Best Literature, volume 13, for the songs, Sinuhe and the prince",
+        u: "https://www.gutenberg.org/ebooks/34408",
+      },
+      {
+        t: "Petrie, Egyptian Tales, 1895, for the sailor",
+        u: "https://archive.org/details/egyptiantalestra07386gut",
+      },
+      {
+        t: "Griffith on the Teaching of Amenemope, 1926",
+        u: "https://archive.org/details/in.gov.ignca.26521",
+      },
+      wiki("Papyrus_Harris_500", "Papyrus Harris 500"),
+      {
+        t: "University College London, the scrolls of one family at Deir el-Medina",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt/writing/library/dem.html",
+      },
+      {
+        t: "The Met, Book of the Dead of Imhotep",
+        u: "https://www.metmuseum.org/art/collection/search/551786",
+      },
+    ],
+  },
+  {
+    id: "scrolls-abroad",
+    part: "people",
+    t: "Did anybody abroad read Egypt’s stories?",
+    opens:
+      /he told it at my lord’s table|he missed the wind because|One of our boys was herding near your canals|a new scroll in Egypt with a prince of Byblos in it/i,
+    real: "Yes, in Nubia. Pieces of a famous Egyptian teaching were found at Amara West, far up the river, and the people who study them call it the first evidence of such works being read outside Egypt. In the report of Wenamun the prince of Byblos says that skill and learning came to his land from Egypt, and he keeps an Egyptian singer named Tentno.",
+    guess:
+      "Parts of the Teaching of Amenemope are so close to the Book of Proverbs in the Bible that most scholars think that one drew on the other, and usually that the Egyptian text came first. That would mean that it travelled to Canaan somehow.",
+    made: "Rulers sending for a scroll, the gifts that they send back, and the ones who come to Egypt to listen. For the Meshwesh we found nothing at all. We also found no sign that anybody sold poems abroad, so nobody does it here.",
+    from: [
+      {
+        t: "Oxford University Research Archive, the Teaching of Amenemhat at Amara West",
+        u: "https://ora.ox.ac.uk/objects/uuid:7e028381-3b14-43b4-b7bb-c554e39bb039",
+      },
+      {
+        t: "The Report of Wenamun, translated by Edward Wente",
+        u: "https://mqtrinh.github.io/other/egyptian/late-egyptian/wenamun_trans-wente.pdf",
+      },
+      wiki("Instruction_of_Amenemope", "Instruction of Amenemope"),
+    ],
+  },
+  {
     id: "shedeh",
     part: "people",
     t: "What was shedeh?",
