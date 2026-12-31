@@ -309,7 +309,8 @@ when." The pairs were agreed as ideas. Every number and scene is Claude's.
   The boatmen only ask if the boats would leave stone behind in the flood. The quarry now cuts the same in every season.
 - Waiting stone stands in stacks beside the rock, and along the bank once it was dragged there (`src/map/stone-landing.js`). Nothing
   appears or fades: three teams load it onto sledges block by block, drag it down and stack it, and in the flood a boat comes in and is
-  loaded by hand (`src/movement/waiting-stone.js`). Yousef saw the first version, where the stacks faded in and out, and turned it down.
+  loaded by hand (`src/movement/waiting-stone.js`). Nobody has to pass anybody: the first team goes all the way in to the
+  far end and comes out last (Yousef, 2026-12-31, who saw people walk through a sledge), and everybody walks round what stands there. Yousef saw the first version, where the stacks faded in and out, and turned it down.
 - The timber for a mine comes up the road on donkeys, and two people put it up post by post in front of the newest shafts, where it can be
   seen (`src/movement/prop-setters.js`). The people in both are always somewhere (`src/movement/steady-crew.js`).
 - Props take 30 logs and a woodcutters' guild. They add 0.3 of all that the seam ever had with a miners' guild, 0.15 without, once for

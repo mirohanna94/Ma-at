@@ -2,6 +2,7 @@
 import { clamp } from "../lib/maths.js";
 import { turnBetween } from "./noticing.js";
 import { drawAtWork, drawWalking } from "./river-people.js";
+import { wayRound } from "./way-round.js";
 
 const PACE = 0.8;
 const NEAR = 0.03;
@@ -20,6 +21,25 @@ export function goesTo(hand, [x, z], seconds) {
     hand.walked += step;
   }
   return !hand.walks;
+}
+
+const LOOKS_EVERY = 0.4; // seconds
+
+/** The same as goesTo, but round the things. */
+export function goesRound(hand, to, seconds, things) {
+  const { route } = hand;
+  const moved = !route || Math.hypot(route.to[0] - to[0], route.to[1] - to[1]) > 0.01;
+  if (moved || (route.seen += seconds) > LOOKS_EVERY) {
+    hand.route = { to, seen: 0, way: wayRound([hand.x, hand.z], to, things) };
+  }
+  const { way } = hand.route;
+  const there = goesTo(hand, way[0], seconds);
+  if (there && way.length > 1) {
+    way.shift();
+    hand.walks = true;
+    return false;
+  }
+  return there;
 }
 
 // Somebody at a rope or behind a sledge, who goes exactly as fast as it does.
