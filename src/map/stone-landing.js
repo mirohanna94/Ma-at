@@ -22,6 +22,12 @@ export function onTheLanding(x, z) {
   return along > -0.6 && along < IN_A_ROW * APART && z > riverZ(x) && z - riverZ(x) < fieldEdge(x) + 1.7;
 }
 
+// Daily life on the bank keeps clear of it, and so does other work.
+export function landingLiesAt(x, side) {
+  const along = x - workSpot("quarry").x - FROM;
+  return side > 0 && along > -1.2 && along < IN_A_ROW * APART + 0.6;
+}
+
 // Beside the rock, where it waits until somebody drags it to the bank.
 export function besideTheRock(index) {
   const { x, z } = workSpot("quarry");

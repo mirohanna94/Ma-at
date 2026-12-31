@@ -10,8 +10,8 @@ import { state } from "../rules/state.js";
 import { riverZ } from "../map/geography.js";
 import { view } from "./camera.js";
 import { measured, onPath } from "./caravans.js";
-import { moves } from "./errands.js";
-import { landShows, peopleShow } from "./river-people.js";
+import { carryOn, drawCarrying, drawWhatLies, newCarrying } from "./block-carriers.js";
+import { drawHandling, drawWalking, landShows, peopleShow } from "./river-people.js";
 import { drawHand, goesTo, goesWith, newHand } from "./steady-crew.js";
 
 const NUMBERS = 36600;
@@ -51,8 +51,8 @@ const whichShafts = (many) =>
 const PACE = 0.72;
 const BEHIND = 0.75; // between one donkey and the next
 const ON_A_DONKEY = 6;
-const LIFTS = 1.3;
-const SETS = 1.6;
+const LIFTS = 1; // seconds, for two people with one timber
+const SETS = 1.4;
 const ROOF = 0.5;
 
 const POST = [0.52, 0.08, 0.08];
@@ -73,16 +73,23 @@ const FRAME = [
 const LEFT_OVER = 3;
 const TIMBERS = [...FRAME.map(({ size }) => size), ...Array(LEFT_OVER).fill(POST)];
 
+const PILE_AWAY = 0.85; // beside the way into the shaft
+const DONKEYS_STOP = 3.3; // in front of the shaft
+const BEFORE_IT = 0.3; // from the front of the pile, or of the frame, to somebody's feet
+const HOLDS = { up: 0.37, out: 0.2, half: 0.09 };
+const HANGS = { up: 0.36, out: 0.04, half: 0.09 };
+
 let game = null;
 let before = 0;
 let sites = new Map(); // of each mine that has been propped up
 
+const smooth = (share) => share * share * (3 - 2 * share);
 const lay = (size, { x, y, z, turn = 0, lean = 0 }) => putThing("timber", x, y, z, turn, size, 0, lean);
 
 // The last to be used lies lowest.
-function inPile({ x, z }, n) {
+function inPile({ x, z, side }, n) {
   const up = TIMBERS.length - 1 - n;
-  const [pileX, pileZ] = [x + 0.05, z + 1.35 + (up % 4) * 0.12];
+  const [pileX, pileZ] = [x + side * PILE_AWAY, z + 1.55 + (up % 4) * 0.12];
   return {
     x: pileX,
     y: groundHeight(pileX, pileZ) + 0.06 + Math.floor(up / 4) * 0.085,
@@ -113,11 +120,12 @@ function newSite(seam, { shaft, round }, i, done) {
   const way = measured([
     ...[...seam.track].reverse(),
     ...round.map(([right, ahead]) => [seam.x + right, seam.z + ahead]),
-    [x + 0.05, z + 2.15 + i * 0.1],
+    [x + 0.05, z + DONKEYS_STOP],
   ]);
   return {
     x,
     z,
+    side: shaft % 2 ? -1 : 1, // away from the huts
     way,
     phase: done ? "stands" : "comes",
     walked: startOf(way) - i * BEHIND * 2.4,
@@ -175,45 +183,57 @@ const PHASES = {
   },
   // Two people, each with a donkey of their own.
   unloads(site, seconds) {
-    const round = (Math.floor(site.down / 2) * 2) / 2;
-    const ready = [0, 1].every((d) => {
+    const { side, hands } = site;
+    const front = site.z + 1.91 + BEFORE_IT;
+    const lanes = [0, 1].map((d) => {
       const { x, z } = donkeyAt(site, d);
-      return goesTo(site.hands[d], [x + 0.32, (z + site.z + 1.5) / 2], seconds);
+      return { take: [x + side * 0.3, z], put: [site.x + side * (PILE_AWAY + (d ? -0.2 : 0.2)), front] };
     });
-    site.does = "handOver";
-    if (!ready && !site.since) {
+    if (!site.carrying) {
+      site.does = "watch";
+      if (!lanes.map(({ take }, d) => goesTo(hands[d], take, seconds)).every(Boolean)) {
+        return false;
+      }
+      site.carrying = newCarrying(
+        TIMBERS.length,
+        (k) => onDonkey(site, k % 2, Math.floor(k / 2)),
+        (k) => inPile(site, nth(k)),
+        lanes,
+        { draws: (k, spot) => lay(TIMBERS[nth(k)], spot), half: HOLDS.half, inOrder: true },
+      );
+    }
+    if (!carryOn(site.carrying, hands.slice(0, 2), seconds)) {
       return false;
     }
-    site.since += seconds;
-    site.down = Math.min(TIMBERS.length, round * 2 + Math.floor(site.since / LIFTS) * 2);
-    if (site.since >= LIFTS) {
-      site.since = 0;
-    }
-    return site.down >= TIMBERS.length && "builds";
+    site.carrying = undefined;
+    site.down = TIMBERS.length;
+    return "builds";
   },
+  // They stand side by side, each near one end of the timber, with it in front of them.
   builds(site, seconds) {
-    const size = TIMBERS[site.set];
-    const reach = size[0] / 2 + 0.06;
+    const apart = TIMBERS[site.set][0] / 2 - 0.1;
     const from = inPile(site, site.set);
     const to = inFrame(site, site.set);
-    const front = Math.max(to.z, site.z + 0.7) + 0.2;
-    const ends = (x, z) => [
-      [x - reach, z],
-      [x + reach, z],
-    ];
-    const [one, two] = site.hands;
-    const go = (places) => [one, two].map((hand, i) => goesTo(hand, places[i], seconds)).every(Boolean);
+    const inFront = site.x + clamp(to.x - site.x, -0.15, 0.15); // clear of the heap beside the way in
+    const go = (x, z) =>
+      [-1, 1].map((end, i) => goesTo(site.hands[i], [x + end * apart, z], seconds)).every(Boolean);
+    const front = site.z + 1.91 + BEFORE_IT - 0.1;
     site.step ??= "fetch";
-    if (site.step === "fetch" && go(ends(from.x, from.z + 0.04))) {
+    // The pile lies beside the way in, so they walk past its end and never over it.
+    if (site.step === "back" && go(site.x, front)) {
+      site.step = "fetch";
+    } else if (site.step === "fetch" && go(from.x, front)) {
       Object.assign(site, { step: "lift", since: 0 });
-    } else if (site.step === "lift" && (site.since += seconds) > 0.7) {
+    } else if (site.step === "lift" && (site.since += seconds) > LIFTS) {
+      site.step = "past";
+    } else if (site.step === "past" && go(site.x, front)) {
       site.step = "carry";
-    } else if (site.step === "carry" && go(ends(to.x, front))) {
+    } else if (site.step === "carry" && go(inFront, Math.max(to.z, site.z + 0.7) + BEFORE_IT)) {
       Object.assign(site, { step: "set", since: 0 });
     } else if (site.step === "set" && (site.since += seconds) > SETS) {
-      Object.assign(site, { step: "fetch", since: 0, set: site.set + 1 });
+      Object.assign(site, { step: "back", since: 0, set: site.set + 1 });
     }
-    site.does = site.step === "set" ? "handOver" : "stoop";
+    site.does = "watch";
     return site.set >= FRAME.length && "goIn";
   },
   // They go in under their own roof.
@@ -241,7 +261,7 @@ function donkeysGoHome(site, seconds) {
 }
 
 function draw(site, time, seconds, people) {
-  const { down, set, since } = site;
+  const { down, set } = site;
   for (let n = 0; n < set; n++) {
     lay(TIMBERS[n], inFrame(site, n));
   }
@@ -251,51 +271,68 @@ function draw(site, time, seconds, people) {
       putThing("donkey", x, groundHeight(x, z) + 0.03, z, turn + (site.back ? Math.PI : 0) - Math.PI / 2);
     }
   }
-  const held = site.phase === "builds" && ["lift", "carry", "set"].includes(site.step);
-  for (let k = 0; k < TIMBERS.length; k++) {
-    const n = nth(k);
-    const size = TIMBERS[n];
-    const d = k % 2; // one from each donkey in turn
-    const load = onDonkey(site, d, Math.floor(k / 2));
-    if (n < set || (held && n === set)) {
-      continue;
-    }
-    if (k < down) {
-      lay(size, inPile(site, n));
-    } else if (site.phase === "unloads" && k < down + 2) {
-      moves("timber", { ...load, size }, { ...inPile(site, n), size }, since / LIFTS, 1, 0.15);
-    } else {
-      lay(size, load);
+  const held = site.phase === "builds" && ["lift", "past", "carry", "set"].includes(site.step);
+  if (site.carrying) {
+    drawWhatLies(site.carrying);
+    drawCarrying(site.carrying, site.hands, time, people);
+  } else {
+    for (let k = 0; k < TIMBERS.length; k++) {
+      const n = nth(k);
+      if (n >= set && !(held && n === set)) {
+        lay(TIMBERS[n], k < down ? inPile(site, n) : onDonkey(site, k % 2, Math.floor(k / 2)));
+      }
     }
   }
   if (held) {
-    const size = TIMBERS[set];
-    const [one, two] = site.hands;
-    const inHands = {
-      x: (one.x + two.x) / 2,
-      y: groundHeight(one.x, one.z) + 0.4,
-      z: (one.z + two.z) / 2 - 0.04,
-      turn: Math.atan2(one.z - two.z, two.x - one.x),
-      lean: 0,
-      size,
-    };
-    if (site.step === "lift") {
-      moves("timber", { ...inPile(site, set), size }, inHands, since / 0.7);
-    } else if (site.step === "set") {
-      moves("timber", inHands, { ...inFrame(site, set), size }, since / SETS, 1, 0.12);
-    } else {
-      lay(size, inHands);
-    }
+    drawTogether(site, time, people);
   }
   if (people && site.phase !== "stands") {
     site.hands.forEach((hand, i) => {
       const inTheMine = i < 2 && site.phase === "goIn" && !hand.walks;
-      if (!inTheMine && !(i === 2 && site.gone)) {
-        const load = held && i < 2 ? "inHands" : undefined;
-        const resting = i === 2 ? "watch" : site.does;
-        drawHand(hand, { does: resting, turn: Math.PI, load, time, seconds });
+      const drawnAlready = i < 2 && (held || site.carrying);
+      if (!inTheMine && !drawnAlready && !(i === 2 && site.gone)) {
+        drawHand(hand, { does: i === 2 ? "watch" : site.does, turn: Math.PI, time, seconds });
       }
     });
+  }
+}
+
+const mixed = (one, other, share) =>
+  Object.fromEntries(Object.keys(one).map((key) => [key, one[key] + (other[key] - one[key]) * share]));
+
+// Two people with one timber. They face the shaft, and their hands go where the timber goes.
+function drawTogether(site, time, people) {
+  const { step, set, since } = site;
+  const hands = site.hands.slice(0, 2);
+  const size = TIMBERS[set];
+  const [one, two] = hands;
+  const between = { x: (one.x + two.x) / 2, z: (one.z + two.z) / 2 };
+  const ground = groundHeight(between.x, between.z);
+  const carried = { x: between.x, y: ground + HOLDS.up - 0.03, z: between.z - HOLDS.out, turn: 0, lean: 0 };
+  // Reaching for it, or letting go of it, takes one half of the time, and moving it the other.
+  const share = since / (step === "lift" ? LIFTS : SETS);
+  const [first, last] = [0, 1].map((half) => smooth(clamp(share * 2 - half, 0, 1)));
+  const lies = step === "lift" ? inPile(site, set) : { turn: 0, lean: 0, ...inFrame(site, set) };
+  const held =
+    step === "carry" || step === "past" ? carried : mixed(lies, carried, step === "lift" ? last : 1 - first);
+  lay(size, held);
+  if (!people) {
+    return;
+  }
+  for (const hand of hands) {
+    hand.faces = Math.PI;
+    if (step === "carry" || step === "past") {
+      const { x, z, number, walked } = hand;
+      drawWalking(x, z, Math.PI, walked, number, {
+        load: "blockInHands",
+        amount: 0.7,
+        beat: time * 3 + number,
+      });
+      continue;
+    }
+    const on = { up: held.y + 0.03 - ground, out: hand.z - held.z, half: HOLDS.half };
+    const reach = step === "lift" ? mixed(HANGS, on, first) : mixed(on, HANGS, last);
+    drawHandling(hand.x, hand.z, Math.PI, hand.number, reach);
   }
 }
 

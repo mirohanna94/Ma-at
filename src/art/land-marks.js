@@ -542,7 +542,7 @@ function markQuarry() {
       "quarryBlock" + i,
       "graniteBlock",
       x - 1.4 + (i % 7) * 0.46,
-      z - 1.15,
+      z - 1.03,
       1,
       unevenness(i, 1) * 0.5,
       Math.floor(i / 7) * 0.22,
@@ -569,7 +569,7 @@ function markCamp(metal, seam, size, idle) {
   }
   SHAFTS.slice(0, size).forEach(([along, away], i) => {
     mark(place + "shaft" + i, "shaft", x + along, z + away, 0.95 + unevenness(i, 2) * 0.3, 0);
-    mark(place + "spoil" + i, "spoil", x + along + 0.75, z + away + 0.75, 0.7 + size * 0.09, i);
+    mark(place + "spoil" + i, "spoil", x + along + 1, z + away + 0.8, 0.7 + size * 0.09, 0);
     if (idle > 5) {
       mark(place + "mineSand" + i, "drift", x + along, z + away + 0.45, 1, i);
     } else {

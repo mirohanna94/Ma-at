@@ -111,6 +111,14 @@ export function easedPose(person, job, beat) {
   return watchPose(jobPose(person.from, person.fromBeat), job, beat, share);
 }
 
+/** Draws somebody with both hands on a thing: so far in front of them, so high above their feet, turned so far, and held so
+ * wide, all of it on the map. With nothing `out` in front the arms hang down. */
+export function drawHandling(x, z, turn, number, { up, out, askew = 0, half }) {
+  const size = sizeOf(number, false, workerLook(number));
+  const reach = [up / size, out / size, askew, half / size].map((one) => one.toFixed(3));
+  drawAtWork(x, z, turn, `handles:${reach.join(":")}`, number, 0, { still: true, look: workerLook(number) });
+}
+
 // Somebody who works, sits or stands in one place. `beat` is where they are in the movement of their work, and `of` is what
 // flies up when their tool lands, if it isn't the usual thing (src/movement/strokes.js). Somebody `still` has no eyes for the
 // royal barge. Somebody who `eases` changes from one job to another before your eyes. `falling` is for draw(). `group` is for
