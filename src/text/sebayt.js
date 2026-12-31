@@ -1682,6 +1682,47 @@ export const PAGES = [
     ],
   },
   {
+    id: "festival-of-drunkenness",
+    part: "gods",
+    t: "The festival of drunkenness",
+    opens: /festival of drunkenness/i,
+    real: "It was held for Hathor, and also for Mut and Sekhmet, in the first month of the year, when the river was up. People lit lamps, drank until they slept, and were woken by drums, so that they could see the goddess and she could see them. Behind it was the story of how the angry goddess was sent to kill everybody, and was stopped with red beer that she took for blood. In about 1470 BC the pharaoh added a porch of drunkenness to a temple at Karnak, and a hymn from Dendera shows that the festival was still held about 1,400 years later. It went on in private houses and at shrines as well as in the great temples, and people of every rank drank together.",
+    guess:
+      "It seems to have gone in and out of fashion, and we’ve found nothing that ties it to the years of this game. It’s thought that a few people stayed sober to look after the rest, and that people asked the goddess for something for everybody, and not only for themselves.",
+    made: "The winemakers asking for it, what it costs, the pharaoh in a borrowed cloak, everything that people say that night, the goose, and what it does to a city that has turned against you.",
+    from: [
+      {
+        t: "Harvard Gazette, a talk by Betsy Bryan, who dug up the porch",
+        u: "https://news.harvard.edu/gazette/story/2026/11/a-nice-orderly-festival-of-drunkenness/",
+      },
+      {
+        t: "NBC News, “Sex and booze figured in Egyptian rites”",
+        u: "https://www.nbcnews.com/id/15475319/page/2/",
+      },
+      {
+        t: "American Research Center in Egypt, Betsy Bryan in her own words",
+        u: "https://arce.org/wp-content/uploads/files-imported/documents/Bryan%20Transcript.pdf",
+      },
+    ],
+  },
+  {
+    id: "shedeh",
+    part: "people",
+    t: "What was shedeh?",
+    opens: /\bshedeh\b/i,
+    real: "Shedeh was a red drink that was given to gods and to the dead, and love songs compare a girl’s voice to it. For a long time people thought that it was made from pomegranates. In 2006 scientists tested what was left in a jar of it from the tomb of Tutankhamun, and it was made from red grapes.",
+    guess:
+      "What made it different from other red wine. A late papyrus seems to say that it was strained and heated.",
+    made: "The scribes finding out how to make it from the winemakers, and what strangers pay for it.",
+    from: [
+      wiki("Shedeh"),
+      {
+        t: "Maria Rosa Guasch-Jané, on the wine in the tomb of Tutankhamun, University of Barcelona",
+        u: "https://diposit.ub.edu/handle/2445/42495",
+      },
+    ],
+  },
+  {
     id: "boats-to-bubastis",
     part: "gods",
     t: "The boats to Bubastis",

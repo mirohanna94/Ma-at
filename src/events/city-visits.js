@@ -40,6 +40,8 @@ import { REMEMBERS_CHILD } from "../text/city-stays.js";
 import { COURT } from "../text/people.js";
 import { stayInCity } from "./city-stay.js";
 import { comeAshore } from "./thebes-look.js";
+import { askTheCups, giftForNoble } from "./wine-gifts.js";
+import { ASK_THE_CUPS } from "../text/wine-gifts.js";
 import { playThen } from "./play-then.js";
 
 // Which of a city's problems have been brought to the pharaoh. Older saves only know about the first.
@@ -191,9 +193,13 @@ export function visitCity(cityIndex) {
         },
       });
     }
+    const giveWine = giftForNoble(cityIndex, ({ mood, text }) => {
+      ending.wine = 1;
+      return fromNoble(mood, text);
+    });
     if (state.gold >= 3) {
       add("house", {
-        t: "I brought you a gift.",
+        t: "I brought you a gift of gold.",
         sub: costText({
           gold: 3,
         }),
@@ -207,6 +213,18 @@ export function visitCity(cityIndex) {
           return fromSomeone("pleased", pick(CITY_LINES.gift));
         },
       });
+    }
+    if (giveWine && !ending.wine) {
+      add("house", giveWine);
+      if (!ending.cups) {
+        add("house", {
+          t: ASK_THE_CUPS.t,
+          f: () => {
+            ending.cups = 1;
+            return fromNoble("calm", askTheCups(cityIndex), { who: "folk" });
+          },
+        });
+      }
     }
     if (state.grain >= 8) {
       add("market", {

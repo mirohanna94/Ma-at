@@ -24,6 +24,11 @@ export function waitForDaylight(seconds) {
   }
 }
 
+const DUSK = 0.705;
+const LAST_OF_NIGHT = 0.905;
+/** For something that begins at dusk, and with `last` just before the morning. Nobody may see it change. */
+export const waitForNight = (last) => (day.at = last ? LAST_OF_NIGHT : DUSK);
+
 /** At the end of a reign the light goes out of the land, and comes back with the next pharaoh. */
 export function mournLand(mourning) {
   day.gloom = mourning ? 1 : 0;

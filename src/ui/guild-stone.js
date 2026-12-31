@@ -6,6 +6,7 @@ import { HONEY_FOR, honeyGoesTo, sendHoneyTo, SOW, sowFirst, sownFirst } from ".
 import {
   canCopy,
   copyScroll,
+  keptSecret,
   knows,
   leftToStudy,
   scrolls,
@@ -13,6 +14,7 @@ import {
   studyThis,
   SUBJECTS,
 } from "../guilds/findings.js";
+import { askedOf } from "../guilds/secrets.js";
 import { FINDINGS } from "../guilds/findings-text.js";
 import { inWords } from "../guilds/in-words.js";
 import { inOrder, yearlyNeeds } from "../guilds/guilds-season.js";
@@ -34,6 +36,7 @@ import {
   stepUpNeeds,
   teachMore,
 } from "../guilds/teaching.js";
+import { tradeName } from "../guilds/scenes.js";
 import { GUILD_STONE as WORDS, GUILDS } from "../guilds/text.js";
 import { buildersFree, cityWork, seasonsLeft } from "../guilds/city-walls.js";
 import { CITY_WORK } from "../guilds/city-walls-text.js";
@@ -57,6 +60,8 @@ import { askToTearUp } from "../mines/scenes.js";
 import { WINDOW } from "../mines/text.js";
 import { ROAD_STONE } from "../roads/text.js";
 import { state } from "../rules/state.js";
+import { canHold, festivalGuild } from "../festival/rules.js";
+import { theyAskForIt } from "../festival/scenes.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { backToPalace } from "../movement/camera.js";
@@ -216,6 +221,9 @@ function guildRow(guild, missing, index = 0, count = 0) {
     if (guild === buildersGuild()) {
       about.append(...buildersNow());
     }
+    if (guild === festivalGuild() && state.season !== 0) {
+      about.append(line(WORDS.festivalWhen));
+    }
     if (guild.teaching) {
       about.append(line(fill(WORDS.teaching, { time: timeUntil(guild.teaching) })));
     }
@@ -263,6 +271,13 @@ function buttonsFor(guild, index, count) {
           ]
         : []),
     );
+  }
+  if (guild === festivalGuild() && canHold()) {
+    const ask = make("button", "", WORDS.festival);
+    ask.type = "button";
+    ask.append(line(WORDS.festivalSub));
+    ask.onclick = () => leaveAndAsk(theyAskForIt({ yours: 1 }));
+    row.append(ask);
   }
   if (canTeachMore(guild)) {
     const needs = moreChildrenNeed(guild);
@@ -470,12 +485,19 @@ function whatItCosts() {
 
 function scribesNow() {
   const parts = [];
-  if (guildPower("scribes") > 0 && guildsOf("scribes").length && leftToStudy().length) {
+  const scribes = guildPower("scribes") > 0 && guildsOf("scribes").length > 0;
+  if (scribes && leftToStudy().length + keptSecret().length) {
+    parts.push(make("h4", "", GUILDS.scribes.n));
+  }
+  if (scribes && leftToStudy().length) {
     const words = Object.fromEntries(
       leftToStudy().map((subject) => [subject, [FINDINGS[subject].n, FINDINGS[subject].gives]]),
     );
-    parts.push(make("h4", "", GUILDS.scribes.n));
     parts.push(carvedChoice(WORDS.study, leftToStudy(), words, studyNow, studyThis, redrawAll));
+  }
+  if (scribes && keptSecret().length) {
+    const trades = [...new Set(keptSecret().map(askedOf))].map(tradeName);
+    parts.push(line(fill(WORDS.keptSecret, { trades: trades.join(" or ") })));
   }
   const known = SUBJECTS.filter(knows);
   if (known.length) {

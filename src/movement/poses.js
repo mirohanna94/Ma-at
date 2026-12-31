@@ -1626,7 +1626,29 @@ const before = {
 };
 
 // Goes from the pose somebody has now to one of the watching poses. An amount of 1 is all the way there.
-export function watchPose(current, job, time, amount, tool) {
+export const watchPose = (current, job, time, amount, tool) =>
+  blendPose(
+    current,
+    () => {
+      jobPose(onShoulder.includes(tool) || tool === "spear" ? "watch" : job, time);
+      if (onShoulder.includes(tool)) {
+        carry(tool);
+      } else if (tool === "spear") {
+        holdSpearAndShield();
+      } else if (["hoe", "maul", "axe"].includes(tool)) {
+        // Leaning on it, with the head on the ground.
+        handA.set(-0.13, 0.4, 0.1);
+        hold(tool, -0.13, tool === "hoe" ? 0.28 : 0.27, 0.11, 0, -1, 0.05, -1);
+      } else if (tool) {
+        holdInHand(tool, 0);
+      }
+      findRecordedLimbs();
+    },
+    amount,
+  );
+
+/** Goes from the pose somebody has now to the one that `next` puts them in. An amount of 1 is all the way there. */
+export function blendPose(current, next, amount) {
   const joints = [pose.hip, ...pose.hands, ...pose.feet, ...pose.knees];
   joints.forEach((joint, index) => before.places[index].copy(joint));
   before.things.forEach((thing, index) => {
@@ -1640,6 +1662,7 @@ export function watchPose(current, job, time, amount, tool) {
   before.bend = current.bend;
   before.twist = current.twist;
   before.nod = current.nod;
+  before.side = current.side;
   before.elbowsOut = current.elbowsOut;
   before.usualBend = current.usualBend;
   before.usualTwist = current.usualTwist;
@@ -1647,19 +1670,8 @@ export function watchPose(current, job, time, amount, tool) {
   before.arms = [...current.fromRecording.arms];
   const step = { ...current.walk };
   const wasSeated = current.seated;
-  jobPose(onShoulder.includes(tool) || tool === "spear" ? "watch" : job, time);
-  if (onShoulder.includes(tool)) {
-    carry(tool);
-  } else if (tool === "spear") {
-    holdSpearAndShield();
-  } else if (["hoe", "maul", "axe"].includes(tool)) {
-    // Leaning on it, with the head on the ground.
-    handA.set(-0.13, 0.4, 0.1);
-    hold(tool, -0.13, tool === "hoe" ? 0.28 : 0.27, 0.11, 0, -1, 0.05, -1);
-  } else if (tool) {
-    holdInHand(tool, 0);
-  }
-  findRecordedLimbs();
+  next();
+  const walks = { ...pose.walk };
   joints.forEach((joint, index) => joint.lerpVectors(before.places[index], joint, amount));
   // A tool goes with the hand to its new place.
   for (const thing of pose.things.slice(0, pose.held)) {
@@ -1673,6 +1685,7 @@ export function watchPose(current, job, time, amount, tool) {
   pose.bend = lerp(before.bend, pose.bend, amount);
   pose.twist = lerp(before.twist, pose.twist, amount);
   pose.nod = lerp(before.nod, pose.nod, amount);
+  pose.side = lerp(before.side, pose.side, amount);
   pose.elbowsOut = lerp(before.elbowsOut, pose.elbowsOut, amount);
   pose.usualBend = lerp(before.usualBend, pose.usualBend, amount);
   pose.usualTwist = lerp(before.usualTwist, pose.usualTwist, amount);
@@ -1681,7 +1694,12 @@ export function watchPose(current, job, time, amount, tool) {
   before.arms.forEach((share, side) => {
     fromRecording.arms[side] = lerp(share, fromRecording.arms[side], amount);
   });
-  Object.assign(pose.walk, step, { amount: step.amount * (1 - amount) });
+  Object.assign(
+    pose.walk,
+    walks.amount > step.amount
+      ? { ...walks, amount: lerp(step.amount, walks.amount, amount) }
+      : { ...step, amount: lerp(step.amount, walks.amount, amount) },
+  );
   pose.seated = amount < 0.5 ? wasSeated : pose.seated;
   return pose;
 }

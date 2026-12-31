@@ -174,6 +174,7 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
   - Decided: there's no tech tree, only improvements, and they come from training more scribes.
   - One subject at a time, for about a year, using extra papyrus.
     A full guild of scribes takes about a year, a half-empty one about two, and nothing opens or blocks anything else.
+  - A trade's secrets are only told while Egypt has a whole guild of that trade (Yousef's, 2026-12-30: `src/guilds/secrets.js`).
   - Wine: resin in the jars keeps it from turning to vinegar. Smithing: a better furnace burns less acacia. Grain: drier stores
     lose less to mice and damp. Physicians: a book of cures, so fewer people die.
   - Decided: what they find is lost only over a very long time, because anybody who can read can still use a scribe's writing

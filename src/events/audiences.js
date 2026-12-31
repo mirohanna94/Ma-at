@@ -45,6 +45,7 @@ import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { chooseSuccessor } from "../rules/successors.js";
+import { giftOptions, whoLikesWine } from "./wine-gifts.js";
 import { tasterOptions } from "../rules/taster.js";
 import { monthsLeft, spendWholeSeason, spendMonth } from "../rules/time.js";
 import { stableOption } from "../horses/scenes.js";
@@ -288,6 +289,7 @@ function talkWith(who, evening) {
         t: "Tell me about the commander.",
         f: () => courtGossip("priest", "army"),
       },
+      ...giftOptions("priest"),
     ];
   }
   if (who === "general") {
@@ -384,6 +386,7 @@ function talkWith(who, evening) {
         t: "What do you hear about the governors?",
         f: () => courtGossip("general", "gov"),
       },
+      ...giftOptions("general"),
     ];
   }
   if (who === "governor") {
@@ -491,6 +494,7 @@ function talkWith(who, evening) {
         t: "Tell me about Thebes.",
         f: () => courtGossip("governor", "priests"),
       },
+      ...giftOptions("governor"),
     ];
   }
   if (who === "queen") {
@@ -797,6 +801,7 @@ function talkWith(who, evening) {
           };
         },
       },
+      ...(state.wine >= 1 ? [whoLikesWine()] : []),
       {
         t: "See that the storehouses are fair to everyone.",
         f: () => {
