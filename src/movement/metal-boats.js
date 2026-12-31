@@ -1,9 +1,9 @@
 // The boats that carry goods to the cities that work them, and papyrus to the palace, and the smoke of the furnaces. Heavy
 // goods are on the pharaoh's cedar boats, and light ones on feluccas.
-import { noteBoat } from "./boats-afloat.js";
+import { manBoat, noteBoat } from "./boats-afloat.js";
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
-import { sailPace } from "../art/sails.js";
+import { sailPace, underSail } from "../art/sails.js";
 import { OARS } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { showMines } from "../art/workplaces.js";
@@ -63,6 +63,7 @@ function follow(key, loads, atOnce) {
     boat = {
       from: load.from,
       by: load.by,
+      group: load.by === "boat" ? load.boat : load.id, // which boats change their sails together
       age: 0,
       months: load.months,
       x: again ? boat.x : load.from + (goalOf(load) - load.from) * ((load.of - load.months) / load.of),
@@ -128,7 +129,7 @@ function sailOn(boat, id, seconds, time) {
       }
       hull.x = boat.x;
     }
-    const speed = clamp(left * 1.5, -SPEED, SPEED) * sailPace();
+    const speed = clamp(left * 1.5, -SPEED, SPEED) * sailPace(boat.group + hull.place);
     const ship = sail(name, { x: hull.x, d: start, speed, long, wide, seconds, lane: way * LANE });
     hull.x = ship.x;
     if (hull.place === 0) {
@@ -138,14 +139,14 @@ function sailOn(boat, id, seconds, time) {
       return false; // it only had to be seen to arrive
     }
     if (landShows(hull.x)) {
-      drawBoat(boat, ship, way, time);
+      drawBoat(boat, ship, way, time, hull.place);
     }
     return true;
   });
 }
 
 let drawn = 0;
-function drawBoat(boat, ship, way, time) {
+function drawBoat(boat, ship, way, time, place) {
   const number = drawn++;
   const { x } = ship;
   const z = riverZ(x) + ship.d;
@@ -156,13 +157,18 @@ function drawBoat(boat, ship, way, time) {
   const { size, deck, hold } = boat.by === "felucca" ? FELUCCA : CEDAR;
   const rowing = boat.by !== "felucca" && way < 0; // the wind comes from the north
   const hull = (hulls[number] ??= addMesh(models.felucca, paintedMaterial));
-  const underSail = boat.fleetBoat && sailIsTorn(boat.fleetBoat) ? models.cedarBoatTorn : models.cedarBoat;
-  hull.geometry = boat.by === "felucca" ? models.felucca : rowing ? models.cedarBoatRowing : underSail;
+  const torn = boat.fleetBoat && sailIsTorn(boat.fleetBoat);
+  const kind = boat.by === "felucca" ? "felucca" : torn ? "cedarBoatTorn" : "cedarBoat";
+  hull.geometry = rowing ? models.cedarBoatRowing : models[underSail(kind, boat.group + place)];
   hull.scale.setScalar(size);
   hull.visible = true;
   hull.position.set(x, y, z);
   hull.rotation.y = headingOf(ship, way);
   noteBoat(boat.by === "felucca" ? "felucca" : "cedarBoat", x, z, hull.rotation.y, size);
+  if (!rowing) {
+    const crew = boat.by === "felucca" ? "felucca" : "cedarBoat";
+    manBoat(crew, `load ${boat.group} ${place}`, boat.group + place, x, y, z, hull.rotation.y, size);
+  }
   const sin = Math.sin(hull.rotation.y);
   const cos = Math.cos(hull.rotation.y);
   // A place on board, as far to the side and as far forward as in the model.

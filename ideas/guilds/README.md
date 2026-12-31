@@ -301,8 +301,15 @@ manage". On the papyrus makers: only their papyrus is fine enough to buy cedar w
 anybody you see what they'll make and what it buys. The scrolls look finer once you have a papyrus guild ("I actually like that
 idea a lot"). Without one people make papyrus on the bank. With one the reeds go into baskets there and are carried to the guild.
 
-- **Sails** (`src/art/sails.js`): every boat changes at once, over nine seconds. It depends only on there being a whole guild in
-  a city that stands. Sending the weavers to other work for a season changes nothing, and a school isn't enough.
+- **Sails** (`src/art/sails.js`): they depend only on there being a whole guild in a city that stands. Sending the weavers to
+  other work for a season changes nothing, and a school isn't enough.
+- **Changing them** (asked for on 2026-12-31: "Have them be taken down and new ones put up"): the crew lower the yard, roll up the
+  old sail and stow it below deck, bring up the new one and haul it up. It takes 17 seconds on each boat, in four groups that
+  begin 3.5 seconds apart, and a boat only drifts while her sail is down. The crew are in `src/movement/sail-crews.js`, and sit in
+  the bow the rest of the time. Without the guild it goes the other way.
+- **Smooth linen** (asked for the same day: the sails "sometimes look super blocky"): sails were made of a few large flat pieces,
+  each with one shade. Now they bend smoothly, and the shader sews the lengths, edges and patches (`src/art/sail-cloth.js`). The
+  yards have the same length for both sails, so an old sail looks small on them.
 - **Faster boats:** the stone boats and feluccas do a quarter more in a season, loads arrive sooner, and the ship from Byblos is
   home in one season instead of two. New sails and mended feluccas take half the linen.
 - **Scrolls** (`src/scribe/paper-looks.js`): patched, stained and frayed, or pale and clean with a painted border.
@@ -311,7 +318,7 @@ idea a lot"). Without one people make papyrus on the bank. With one the reeds go
 - **The guild's yard** (`src/movement/papyrus-guild.js`): reeds are cut and packed on the bank nearest to the houses, carried to
   a yard with an awning by the city, and made up there. The empty baskets go back in the third month. Where there's no room, as
   at Elephantine, they work on the bank as others do.
-- Claude's picks: every number, the colours and sizes, the border, and the awning.
+- Claude's picks: every number, the colours and sizes, the border, the awning, and how the crew go about it.
 
 `node tools/weavers-and-papyrus-over-time.mjs 150`, 24 seasons each, averages in the game's own units (1 stone is 100 blocks, 1
 gold is 10 deben, 1 cedar is 5 beams):

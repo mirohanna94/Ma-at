@@ -14,6 +14,7 @@ import { animateFading } from "../art/fading.js";
 import { animateGrowingCities } from "../art/great-city.js";
 import { animateLand } from "../art/living-land.js";
 import { startBoats } from "./boats-afloat.js";
+import { drawSailors } from "./sail-crews.js";
 import { startThings } from "../art/river-life-models.js";
 import { animateSails } from "../art/sails.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
@@ -75,6 +76,7 @@ export function drawFrame(seconds) {
   animateRiverLife(theirSeconds, theirTime, seconds, time);
   animateCityPeople(time);
   animateTorchBearers(time);
+  drawSailors(seconds, time);
   finishCrowd();
   animateSails(seconds);
   animateRiverBoats(seconds, time);

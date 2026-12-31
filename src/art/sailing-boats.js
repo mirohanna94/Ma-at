@@ -3,17 +3,12 @@
 // wind. Going north the river carries them, so the sail is down and the crew row.
 // Reed boats are what fishermen use.
 // Every boat points along z, and its water line is a little above 0.
-import {
-  BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  CylinderGeometry,
-  Quaternion,
-  Vector3,
-} from "three";
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { cedarRig, FELUCCA_MAST, feluccaRig, MAST_AT, PEAK, TACK, wholeSail } from "./boat-sails.js";
 import { paint } from "./paint.js";
+import { pole } from "./poles.js";
+import { mergeWithSails } from "./sail-cloth.js";
 
 const CEDAR = ["#96502c", "#a35a33", "#8a4827", "#ad653b"];
 const CEDAR_DECK = ["#c08a58", "#b57f4e"];
@@ -22,30 +17,13 @@ const OLD_WOOD = ["#7c5f42", "#866849", "#735739"];
 const OLD_DECK = ["#a5875f", "#997b55"];
 const SPAR = "#6b4527";
 const LINEN = "#f5ecd6";
-const SEAM = "#e3d6b4";
 const ROPE = "#8a7145";
 const MAT = "#b8975e";
 const MAT_EDGE = "#8c6b3d";
 const SKIN = "#8f5836";
 const HAIR = "#1d1a22";
 
-const UP = new Vector3(0, 1, 0);
-
-// A round pole or a rope from one place to another.
-export function pole(
-  [fromX, fromY, fromZ],
-  [toX, toY, toZ],
-  thick,
-  colour,
-  { thin = thick, sides = 6 } = {},
-) {
-  const from = new Vector3(fromX, fromY, fromZ);
-  const way = new Vector3(toX, toY, toZ).sub(from);
-  const shape = new CylinderGeometry(thin, thick, way.length(), sides);
-  shape.applyQuaternion(new Quaternion().setFromUnitVectors(UP, way.clone().normalize()));
-  const middle = from.addScaledVector(way, 0.5);
-  return paint(shape.translate(middle.x, middle.y, middle.z), colour);
-}
+export { MAST_AT, pole };
 
 export const block = (width, height, depth, colour, x, y, z) =>
   paint(new BoxGeometry(width, height, depth).translate(x, y + height / 2, z), colour);
@@ -115,54 +93,10 @@ function hull({ from, to, steps, beam, foot, rim, planks, edge, deck, sink }) {
   return shapeOf(faces);
 }
 
-// Cloth that shows from both sides. `at` gives the place for `across` and `up`, both from 0 to 1.
-// `look` gives another colour for a piece of it, or null where there's a hole.
-export function cloth(at, acrossSteps, upSteps, look = () => undefined) {
-  const faces = [];
-  for (let i = 0; i < acrossSteps; i++) {
-    for (let j = 0; j < upSteps; j++) {
-      const corner = (moreAcross, moreUp) => at((i + moreAcross) / acrossSteps, (j + moreUp) / upSteps);
-      const corners = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 0), corner(1, 1), corner(0, 1)];
-      const own = look(i, j);
-      if (own === null) {
-        continue;
-      }
-      const colour = own ?? (i % 2 ? SEAM : LINEN);
-      faces.push({ corners, colour }, { corners: corners.toReversed(), colour });
-    }
-  }
-  return shapeOf(faces);
-}
-
 const along = (part) => 2 * part - 1; // from -1 at the back to 1 at the front
 const between = (from, to, part) => from.map((value, i) => value + (to[i] - value) * part);
 
 // ---- The felucca ----
-
-const FELUCCA_MAST = [0, 0, 0.55];
-const TACK = [0, 0.72, 1.62]; // the low front corner of the sail
-const PEAK = [0, 4.7, -0.95];
-const SHEET = [0, 1, -1.3]; // the low back corner
-
-// Without a weavers' guild people sew their sails from whatever they have: small, brown and full of patches. A guild's are
-// big, whole and white, with a coloured edge. Both are made of the same number of pieces, so that one can turn into the
-// other (sails.js).
-const POOR_LINEN = ["#d9c79d", "#cdb98b"];
-const PATCHES = ["#8a6a3f", "#e6dcc0", "#6f5a3c", "#a5763f"];
-const FINE_LINEN = ["#fffaf0", "#f6eedb"];
-const EDGES = ["#b23a2a", "#2f6f9e"];
-const SAILS = {
-  poor: {
-    felucca: { peak: 0.74, sheet: 0.84, belly: 0.3 },
-    cedar: { width: 2.35, low: 1.62, high: 3.2, belly: 0.36 },
-    colour: (i, j) => ((i * 5 + j * 7) % 6 === 1 ? PATCHES[(i + j * 3) % 4] : POOR_LINEN[i % 2]),
-  },
-  fine: {
-    felucca: { peak: 1.14, sheet: 1.1, belly: 0.56 },
-    cedar: { width: 3.55, low: 1.42, high: 3.85, belly: 0.66 },
-    colour: (i, j, tall) => EDGES[[0, tall - 1].indexOf(j)] ?? FINE_LINEN[i % 2],
-  },
-};
 
 const feluccaHull = () =>
   hull({
@@ -195,34 +129,13 @@ export const goodsBoat = () =>
       .slice(0, -sailor(0, 0, 0).length)
       .filter((_, i) => i !== 2),
     pole(between(TACK, PEAK, -0.05), between(TACK, PEAK, 1.04), 0.045, SPAR, { thin: 0.022 }),
-    pole(between(TACK, PEAK, 0.06), between(TACK, PEAK, 0.5), 0.07, LINEN, { thin: 0.12 }),
-    pole(between(TACK, PEAK, 0.5), between(TACK, PEAK, 0.96), 0.12, LINEN, { thin: 0.04 }),
+    pole(between(TACK, PEAK, 0.06), between(TACK, PEAK, 0.5), 0.07, LINEN, { thin: 0.12, sides: 12 }),
+    pole(between(TACK, PEAK, 0.5), between(TACK, PEAK, 0.96), 0.12, LINEN, { thin: 0.04, sides: 12 }),
   ]);
 
-// The sail and the long yard that carries it.
-export function felucca(kind = "poor") {
-  const { felucca: size, colour } = SAILS[kind];
-  const peak = between(TACK, PEAK, size.peak);
-  const sheet = between(TACK, SHEET, size.sheet);
-  const sail = cloth(
-    (across, up) => {
-      const top = between(TACK, peak, across);
-      const foot = between(TACK, sheet, across);
-      const [x, y, z] = between(foot, top, up);
-      return [x + size.belly * Math.sin(across * Math.PI * 0.85) * Math.sin(up * Math.PI * 0.9 + 0.15), y, z];
-    },
-    8,
-    6,
-    (i, j) => colour(i, j, 6),
-  );
-  return mergeGeometries([
-    feluccaHull(),
-    ...feluccaFittings(),
-    sail,
-    pole(between(TACK, peak, -0.05), between(TACK, peak, 1.04), 0.045, SPAR, { thin: 0.022 }),
-    pole(sheet, [0.1, 0.55, -1.5], 0.012, ROPE, { sides: 4 }),
-  ]);
-}
+// Without the sail, its yard and its ropes, which are in boat-sails.js.
+export const feluccaWithoutSail = () => mergeGeometries([feluccaHull(), ...feluccaFittings()]);
+export const felucca = (kind = "poor") => mergeWithSails([feluccaWithoutSail(), feluccaRig(wholeSail(kind))]);
 
 // Tied up, with the sail rolled round its yard.
 export const feluccaTiedUp = () =>
@@ -230,14 +143,13 @@ export const feluccaTiedUp = () =>
     feluccaHull(),
     ...feluccaFittings(),
     pole(between(TACK, PEAK, -0.05), between(TACK, PEAK, 1.04), 0.045, SPAR, { thin: 0.022 }),
-    pole(between(TACK, PEAK, 0.06), between(TACK, PEAK, 0.5), 0.07, LINEN, { thin: 0.12 }),
-    pole(between(TACK, PEAK, 0.5), between(TACK, PEAK, 0.96), 0.12, LINEN, { thin: 0.04 }),
+    pole(between(TACK, PEAK, 0.06), between(TACK, PEAK, 0.5), 0.07, LINEN, { thin: 0.12, sides: 12 }),
+    pole(between(TACK, PEAK, 0.5), between(TACK, PEAK, 0.96), 0.12, LINEN, { thin: 0.04, sides: 12 }),
   ]);
 
 // ---- The cargo boat ----
 
 export const CARGO_DECK = 0.74; // how high the deck is where the cargo stands
-export const MAST_AT = 0.35;
 export const CEDAR_END = 2.95;
 export const rimOfCedar = (part) => 0.82 + 0.95 * Math.abs(along(part)) ** 3.4;
 export const beamOfCedar = (part) => 0.84 * Math.max(0.04, 1 - Math.abs(along(part)) ** 2.7);
@@ -292,69 +204,17 @@ const cedarFittings = () => [
   pole([0, 4, MAST_AT], [0, 1.8, -2.85], 0.014, ROPE, { sides: 4 }),
 ];
 
-const BRACED = 0.62; // the yards are turned a little, to catch the wind
-const turned = ([x, y, z]) => [
-  x * Math.cos(BRACED) + z * Math.sin(BRACED),
-  y,
-  MAST_AT + 0.1 - x * Math.sin(BRACED) + z * Math.cos(BRACED),
-];
+/** How high somebody stands on board, this far forward. */
+export const deckOfCedar = (z) => rimOfCedar((z + CEDAR_END) / (2 * CEDAR_END)) - 0.1;
 
-// Holes and patches in an old sail, by how far across and how far up they are.
-const [HOLE, OLD_PATCH, NEW_PATCH] = [null, "#a88d5f", "#c4ab7c"];
-const RAGS = {
-  "0 0": HOLE,
-  "1 0": HOLE,
-  "0 1": HOLE,
-  "4 0": HOLE,
-  "7 3": HOLE,
-  "7 4": HOLE,
-  "9 0": HOLE,
-  "9 1": HOLE,
-  "2 3": OLD_PATCH,
-  "3 3": OLD_PATCH,
-  "2 4": OLD_PATCH,
-  "5 2": NEW_PATCH,
-  "6 1": OLD_PATCH,
-  "8 4": NEW_PATCH,
-};
-
-// Wider than it is high, between two yards, as in the tomb paintings.
-export function cedarBoat({ torn = false, kind = "poor" } = {}) {
-  const { cedar, colour } = SAILS[kind];
-  const { width, low, high, belly } = cedar;
-  const sail = cloth(
-    (across, up) =>
-      turned([
-        (across - 0.5) * width,
-        low + (high - low) * up,
-        belly * Math.sin(across * Math.PI) * Math.sin(up * Math.PI * 0.92 + 0.1),
-      ]),
-    10,
-    6,
-    (i, j) => {
-      const rag = torn ? RAGS[`${i} ${j}`] : undefined;
-      return rag === undefined ? colour(i, j, 6) : rag;
-    },
-  );
-  const yard = (height, thick) =>
-    pole(turned([-width / 2 - 0.15, height, 0]), turned([width / 2 + 0.15, height, 0]), thick, SPAR);
-  const lifts = [-0.42, -0.21, 0.21, 0.42].map((share) =>
-    pole([0, 4.05, MAST_AT], turned([share * width, high, 0]), 0.01, ROPE, { sides: 4 }),
-  );
-  return mergeGeometries([
-    ...cedarHull(),
-    ...cedarFittings(),
-    sail,
-    yard(high, 0.05),
-    yard(low, 0.045),
-    ...lifts,
-  ]);
-}
+export const cedarWithoutSail = () => mergeGeometries([...cedarHull(), ...cedarFittings()]);
+export const cedarBoat = ({ torn = false, kind = "poor" } = {}) =>
+  mergeWithSails([cedarWithoutSail(), cedarRig(wholeSail(kind), torn)]);
 
 // The sail is rolled up on the yards, which lie along the boat over the cabin.
 const sailDown = () => [
   pole([0.12, 1.72, -1.9], [0.12, 1.72, 1.5], 0.05, SPAR),
-  pole([-0.05, 1.7, -1.75], [-0.05, 1.7, 1.35], 0.13, LINEN, { sides: 7 }),
+  pole([-0.05, 1.7, -1.75], [-0.05, 1.7, 1.35], 0.13, LINEN, { sides: 12 }),
   ...[-1.4, -0.7, 0, 0.7].map((z) => pole([-0.05, 1.7, z], [-0.05, 1.7, z + 0.07], 0.14, ROPE, { sides: 7 })),
   pole([0, 0.7, 1.3], [0, 1.65, 1.3], 0.04, DARK_CEDAR),
 ];

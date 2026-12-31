@@ -88,7 +88,7 @@ export function lookAtWork(job, number, child) {
 
 // Somebody who goes from one thing to the next, without their hands jumping there.
 const EASES_IN = 0.45; // seconds
-function easedPose(person, job, beat) {
+export function easedPose(person, job, beat) {
   if (person.job !== job) {
     // Whoever has just come walks up with empty hands.
     Object.assign(person, { from: person.job ?? "watch", fromBeat: person.beat ?? beat, job, eased: 0 });

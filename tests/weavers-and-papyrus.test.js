@@ -20,7 +20,7 @@ const { sendForCedar } = await import("../src/rules/trade.js");
 const { papyrusPassesSeason } = await import("../src/rules/papyrus-season.js");
 const { papyrus } = await import("../src/rules/papyrus.js");
 const { cedarBoat, felucca } = await import("../src/art/sailing-boats.js");
-const { animateSails, sailPace } = await import("../src/art/sails.js");
+const { animateSails, rigBoats, sailPace, sailWork } = await import("../src/art/sails.js");
 const { models } = await import("../src/art/shapes.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -79,32 +79,48 @@ test("the river hears once about new sails, and once when they're gone", () => {
   assert.ok(said(GUILD_NOTES.oldSails));
 });
 
-test("a poor sail can turn into a fine one, piece by piece", () => {
-  for (const make of [felucca, (kind) => cedarBoat({ kind }), (kind) => cedarBoat({ kind, torn: true })]) {
-    const [poor, fine] = ["poor", "fine"].map((kind) => make(kind).getAttribute("position").count);
-    assert.equal(poor, fine);
-  }
+test("the old sail comes down before the new one goes up, on one boat after another", () => {
   // As shapes.js does when the page opens.
   Object.assign(models, {
     felucca: felucca(),
     cedarBoat: cedarBoat(),
     cedarBoatTorn: cedarBoat({ torn: true }),
   });
-  const top = () => Math.max(...models.felucca.getAttribute("position").array);
+  rigBoats();
+  // How high the linen reaches, as far as it's drawn.
+  const top = (group = "") => {
+    const shape = models["felucca" + group];
+    const [places, spots] = ["position", "sail"].map((name) => shape.getAttribute(name).array);
+    let high = 0;
+    for (let i = 0; i < Math.min(places.length, (shape.drawRange.count || 0) * 3); i += 3) {
+      high = spots[i + 2] ? Math.max(high, places[i + 1]) : high;
+    }
+    return high;
+  };
+  const wait = (seconds) => {
+    for (let i = 0; i < seconds * 10; i++) {
+      animateSails(0.1);
+      const heights = ["", 1, 2, 3].map((group) => top(group));
+      heights.forEach((height, group) => {
+        assert.ok(!last || Math.abs(height - last[group]) < 0.45, `the sail of group ${group} jumps`);
+      });
+      last = heights;
+    }
+  };
+  let last = null;
   animateSails(0.1);
   const [low, slow] = [top(), sailPace()];
   weave();
-  animateSails(1);
-  assert.ok(sailPace() > slow, "it begins");
-  const partly = top();
-  for (let i = 0; i < 20; i++) {
-    animateSails(1);
-  }
-  assert.ok(top() > partly && partly > low, "and nothing jumps");
+  assert.equal(sailWork(0), null);
+  wait(7);
+  assert.ok(top() < low / 2, "the old one is down");
+  assert.ok(top(3) === low, "while other boats still have theirs");
+  assert.ok(sailPace() < slow && sailWork(0) > 0);
+  wait(24);
+  assert.ok(top() > low && top(3) === top() && sailPace() > slow);
+  assert.equal(sailWork(3), null);
   now().guilds.list = [];
-  for (let i = 0; i < 20; i++) {
-    animateSails(1);
-  }
+  wait(32);
   assert.ok(Math.abs(top() - low) < 1e-5);
 });
 

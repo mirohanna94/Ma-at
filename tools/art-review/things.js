@@ -282,7 +282,7 @@ const boats = [
     forms: [
       { name: "Without a weavers’ guild" },
       { name: "With one", set: weaversGuild },
-      { name: "The guild’s first sails go up", last: weaversGuild, seconds: 11 },
+      { name: "The guild’s first sails go up", last: weaversGuild, seconds: 21, d: 6 },
     ].map((form) => ({
       at: () => [metalBoats()[0].x + 0.6, metalBoats()[0].z],
       follows: true,

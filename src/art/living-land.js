@@ -24,7 +24,7 @@ import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
 import { barge } from "../movement/boats.js";
 import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
 import { brokenStatues } from "../map/rubble.js";
-import { noteBoat } from "../movement/boats-afloat.js";
+import { manBoat, noteBoat } from "../movement/boats-afloat.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
 import { RIVER_END, riverZ } from "../map/geography.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
@@ -39,7 +39,7 @@ import { isDry, minesNow } from "../mines/mines.js";
 import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { howWorn } from "../rules/upkeep.js";
-import { sailPace } from "./sails.js";
+import { SAIL_GROUPS, sailPace, underSail } from "./sails.js";
 import { monthNow } from "../rules/time.js";
 
 const pools = {};
@@ -559,7 +559,9 @@ function startMovers(name, kind, most) {
 }
 
 function animateBoats(seconds) {
-  const sails = startMovers("sailing", "felucca", 32);
+  const sails = Array.from({ length: SAIL_GROUPS }, (_, group) =>
+    startMovers("sailing" + group, underSail("felucca", group), 12),
+  );
   const water = boatHeight();
   boats.forEach((boat, index) => {
     if (boat.x > RIVER_END - 1 || boat.x < -24) {
@@ -568,20 +570,21 @@ function animateBoats(seconds) {
     }
     const size = 0.15 + (index % 3) * 0.03;
     const [long, wide] = hullSize("felucca", size);
-    const ship = sail("village" + index, { x: boat.x, speed: boat.speed * sailPace(), long, wide, seconds });
+    const ship = sail("village" + index, {
+      x: boat.x,
+      speed: boat.speed * sailPace(index),
+      long,
+      wide,
+      seconds,
+    });
     boat.x = ship.x;
     const heading = headingOf(ship, Math.sign(boat.speed));
     noteBoat("felucca", boat.x, riverZ(boat.x) + ship.d, heading, size);
-    placeMover(
-      sails,
-      boat.x,
-      water + Math.sin(waterClock.value * 1.4 + index * 2) * 0.02,
-      riverZ(boat.x) + ship.d,
-      size,
-      heading,
-    );
+    const y = water + Math.sin(waterClock.value * 1.4 + index * 2) * 0.02;
+    placeMover(sails[index % SAIL_GROUPS], boat.x, y, riverZ(boat.x) + ship.d, size, heading);
+    manBoat("felucca", "village" + index, index, boat.x, y, riverZ(boat.x) + ship.d, heading, size);
   });
-  sails.mesh.instanceMatrix.needsUpdate = true;
+  sails.forEach(({ mesh }) => (mesh.instanceMatrix.needsUpdate = true));
 }
 
 function animateSmoke(time) {
