@@ -4,9 +4,10 @@
 import { bunOnBoard, BUNS_ON_BOARD } from "../../art/job-models.js";
 import { clamp, lerp } from "../../lib/maths.js";
 import { workSpot } from "../../map/geography.js";
+import { alternates, MORTAR_AWAY } from "../craft-poses.js";
 import { carryOneByOne } from "../one-by-one.js";
 import { workAt } from "../river-clock.js";
-import { drawWalking, landShows, peopleShow } from "../river-people.js";
+import { drawAtWork, drawWalking, landShows, peopleShow } from "../river-people.js";
 import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-tools.js";
 
 // The four ovens that always stand here (src/art/workplaces.js), with their mouths this way.
@@ -53,6 +54,25 @@ function flourAndSacks(x, row, hands, ground, used) {
   }
   for (let i = 0; i < hands; i++) {
     put("flourHeap", x - 0.5 + i * 0.75, row, { size: ground * (1 - used * 0.85) * 1.1 });
+  }
+}
+
+// Two of them pound the grain in a tall mortar first, one pole going up as the other comes down.
+function poundsGrain(x, z, time) {
+  put("mortar", x, z);
+  for (const side of [-1, 1]) {
+    const beat = time * 2.6 + (side > 0 ? alternates : 0);
+    drawAtWork(
+      x - side * MORTAR_AWAY,
+      z,
+      (side * Math.PI) / 2,
+      "poundGrain",
+      JOB_NUMBERS + 295 + side,
+      beat,
+      {
+        still: true,
+      },
+    );
   }
 }
 
@@ -212,6 +232,7 @@ export function animateBakery(time) {
   if (now.month === 2) {
     if (people) {
       speaksFrom("ovens", x - 0.7, row + 0.45);
+      poundsGrain(x - 1.3, row + 1, time);
       for (let i = 0; i < 2 + hands; i++) {
         worker(x - 0.7 + i * 0.5, row + 0.45, [x - 0.7 + i * 0.5, row], "grind", 260 + i, time);
       }

@@ -13,6 +13,7 @@ import { landKinds } from "./land-models.js";
 import { inRubble } from "../map/rubble.js";
 import { BLUE, RED } from "./palette.js";
 import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
+import { CRAFT_BUILDERS } from "./craft-models.js";
 import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
 import { PACKED_BUILDERS } from "./packed-models.js";
@@ -102,6 +103,7 @@ const LYING_TOOLS = Object.fromEntries(
 const BUILDERS = {
   ...PAPYRUS_BUILDERS,
   ...LINEN_BUILDERS,
+  ...CRAFT_BUILDERS,
   ...PACKED_BUILDERS,
   ...CARRIED_BUILDERS,
   ...LYING_TOOLS,

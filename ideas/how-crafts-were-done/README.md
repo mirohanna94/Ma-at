@@ -1,8 +1,9 @@
 # How the crafts were done
 
 **Asked for** (Yousef, 2026-12-30): a lot of research on weaving, smithing and the other detailed work, so that the scenes make sense.
-"Not down to a T": what you would see somebody doing, in which order, with which tools. This is research only. Nothing in the
-game was changed for it, and weavers are not the next trade to be brought up to the level of the boat fight.
+"Not down to a T": what you would see somebody doing, in which order, with which tools. On 2026-12-31 Yousef asked to "use this info to inform work
+animations", and the first round is built: see "What was built from it" below. Weavers are not the next trade to be brought up to the
+level of the boat fight, so their mistakes were only put right.
 
 ![Pouring bronze, in the tomb of Rekhmire](pouring-bronze.jpg)
 
@@ -154,7 +155,24 @@ table, and catch the water to use again. Mining in the eastern desert had **coll
 
 **Physicians, boat builders and charcoal burners:** no good step-by-step source could be opened. The boat scenes already rest on Herodotus.
 
-## Where the game differs now (checked in the code of main, e60263a)
+## What was built from it (2026-12-31, waiting for a verdict, not in the live game yet)
+
+- **Flax** is pulled up with both hands, plant by plant, and laid in heaps that are tied into sheaves.
+- **Thread:** one person joins strips on the thigh, one stands with a hanging spindle.
+- **Ground loom:** two people, one on each side, hand the thread across. **Upright loom:** the weaver sits on a low stool and beats
+  down with a flat stick. The cloth grows as they work.
+- **Smith:** sits with a stone in the fist, holds the piece with tongs, and puts it back on the coals when it has cooled.
+- **Goldsmith:** sits at a small fire with a blowpipe, with a balance beside them, only when gold is being made. Gold leaf is beaten
+  sitting at a low block.
+- **Granite** gods and the great stone are pounded with round stones held in both hands, then rubbed. Limestone keeps the chisel.
+- **Papyrus** stalks are peeled by hand. **Bakers:** two people pound grain in a mortar, in turn.
+
+Not built: wringing the wine sack (the vineyard is being changed in another branch), the row of funnels for temple doors, bigger teams
+at the bellows, and leather, sandals and chariots, which have no scene in the game.
+
+The code is in `src/movement/craft-poses.js` and `src/art/craft-models.js`, and in the files of each trade.
+
+## Where the game differed before that (checked in the code of main, e60263a)
 
 | Scene                  | Now                                                                    | Should be                                                          |
 | ---------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |

@@ -238,6 +238,14 @@ const NOT_GRIPPED = [
   "carriedStone",
   "plank",
   "seedBag",
+  "thread",
+  "cord",
+  "threadBall",
+  "spindle",
+  "goldBead",
+  "flaxPulled",
+  "handStone",
+  "poundingStone",
   "copperPlate",
   "copperPiece",
   "foldedCloth",
@@ -246,6 +254,8 @@ const NOT_GRIPPED = [
   "workedStone",
   "grindstone",
 ];
+// How far from its middle something can be taken hold of, if it is long, or is held at its end.
+const GRIP_LONG = { longPole: 0.8, beater: 0.05 };
 const ACROSS = { x: 1, y: 0, z: 0 };
 const RELAXED = 0.35; // how far a hand that hangs is open
 let gripShare = 0; // from 0, too far away to hold on, to 1
@@ -267,7 +277,7 @@ function gripOf(pose, hand, side) {
     const z = hand.z - at.z;
     const along = (x * way.x + y * way.y + z * way.z) / size;
     const beside = Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along));
-    if (Math.abs(along) < (name === "longPole" ? 0.8 : 0.2) && beside < nearest) {
+    if (Math.abs(along) < (GRIP_LONG[name] ?? 0.2) && beside < nearest) {
       nearest = beside;
       found = way;
       gripThumb = way === ACROSS ? (side ? -1 : 1) : thumb;

@@ -2,6 +2,7 @@
 // Distances are in the person's own space: x to their side, y up, z in front of them.
 import { Vector3 } from "three";
 import { clamp, lerp } from "../lib/maths.js";
+import { CRAFT_JOBS, THREAD_LONG } from "./craft-poses.js";
 
 const STANDING_HIP = 0.38;
 const ANKLE = 0.03;
@@ -771,6 +772,11 @@ const jobs = {
     pose.nod = -0.1;
     handA.set(-0.1, 0.4 + left * 0.1, 0.12);
     handB.set(0.1, 0.4 + right * 0.1, 0.12);
+    for (const hand of [handA, handB]) {
+      const [x, y, z] = [Math.sign(hand.x) * 0.075, 0.09, 0.09];
+      const string = hold("cord", x, y, z, hand.x - x, hand.y - y, hand.z - z);
+      string.size = string.direction.length() / THREAD_LONG;
+    }
   },
   // Pulls a saw through an upright log. `time` is how far down the cut is, from 0 to 100, so the saw sinks as it goes.
   saw(time) {
@@ -1450,6 +1456,8 @@ const jobs = {
     handB.set(0.13, 0.74 + shake * 0.03, 0.07 + shake * 0.03);
   },
 };
+
+Object.assign(jobs, CRAFT_JOBS({ pose, hold, kneel, brace, strike, unlike }));
 
 // Limbs that a job leaves where they were move as in the recordings.
 const untouched = [handA, handB, footA, footB].map(() => new Vector3());

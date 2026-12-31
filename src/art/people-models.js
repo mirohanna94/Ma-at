@@ -13,6 +13,7 @@ import {
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { enemyClothes, enemyThings } from "./enemy-models.js";
 import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
+import { CRAFT_TOOLS } from "./craft-models.js";
 import { PACKED_BUILDERS } from "./packed-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { box, cylinder, material, paint, placeShape } from "./shapes.js";
@@ -212,6 +213,7 @@ export const toolShapes = {
     placeShape(box(0.12, 0.05, 0.26, "#a89a88"), 0, 0.0, 0, 0.14),
     placeShape(cylinder(0.018, 0.018, 0.13, "#8d8072", 0, -0.065, 0, 7), 0, 0.075, -0.02, 0, 0, Math.PI / 2),
   ]),
+  ...CRAFT_TOOLS,
   ...enemyThings,
   ...enemyClothes,
 };

@@ -41,13 +41,22 @@ export const waterTop = boatHeight;
 
 // Somebody who falls leans forwards (`tilt`) or to one side (`roll`), round their feet, or round their hips if `hips` says
 // how high those are.
+const sizeOf = (number, child, look) =>
+  (child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1);
+/** A place in somebody's own space, as poses.js counts it, on the map: { x, y, z }. */
+export function onTheMap(x, z, turn, number, look, [aside, up, ahead]) {
+  const size = sizeOf(number, false, look);
+  return {
+    x: x + (Math.cos(turn) * aside + Math.sin(turn) * ahead) * size,
+    y: standingHeight(x, z) + up * size,
+    z: z + (Math.cos(turn) * ahead - Math.sin(turn) * aside) * size,
+  };
+}
 const fromFeetToHips = new Vector3();
 function draw(x, y, z, turn, pose, number, child, look, { tilt = 0, roll = 0, hips, share = 1 } = {}) {
   stamp.position.set(x, y, z);
   stamp.rotation.set(tilt, turn, roll, "YXZ");
-  stamp.scale.setScalar(
-    (child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1) * share,
-  );
+  stamp.scale.setScalar(sizeOf(number, child, look) * share);
   if (hips !== undefined) {
     fromFeetToHips.copy(pose.hip).multiply(stamp.scale).applyQuaternion(stamp.quaternion);
     stamp.position.set(x, hips, z).sub(fromFeetToHips);
@@ -78,7 +87,7 @@ export function drawSwimmer(x, y, z, turn, lean, job, number, beat) {
 }
 
 // Women on the farms winnowed the grain, and ground it into flour.
-const WOMENS_WORK = ["grind", "winnow"];
+const WOMENS_WORK = ["grind", "winnow", "joinThread", "spin", "weaveAcross", "weaveAcrossOpposite"];
 export function lookAtWork(job, number, child) {
   if (child) {
     return childLook(number);
