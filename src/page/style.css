@@ -2323,18 +2323,6 @@ h1 {
   width: 88px;
   font-size: 14.5px;
 }
-#night {
-  display: block;
-  margin: 12px auto 0;
-  min-height: 46px;
-  padding: 8px 20px;
-  border-radius: 5px;
-  background: var(--deep);
-  font-size: 17px;
-}
-#night:disabled {
-  opacity: 0.5;
-}
 #info {
   z-index: 3;
 }
@@ -3512,9 +3500,7 @@ body::after {
   font-size: 20px;
   font-weight: 700;
 }
-#court .x:hover,
-#court #walk:hover,
-#court #night:hover:not(:disabled) {
+#court .x:hover {
   background: #fff0c84d;
 }
 #court #people {
@@ -3595,57 +3581,54 @@ canvas.signs {
 #court .pp.heir .carvedname {
   border-bottom: 2px solid #1f5fa8;
 }
-#court #walk,
-#court #night {
-  margin-top: 6px;
-  min-height: 44px;
-  background: none;
-  font-size: 21px;
-  font-weight: 700;
-}
-/* the boat at the foot of the wall, between the two other ways out */
+/* the ways out at the foot of the wall: the palace, the boat, the scrolls and the moon, standing on one line */
 #waysout {
+  --share: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 4px 12px;
+  gap: 4px 30px;
 }
-#court #waysout :is(#walk, #night) {
-  flex: 1 1 0;
-  width: auto;
-  text-align: center;
-}
-#court #sail {
+#court #waysout > button {
   display: flex;
+  flex: none;
   flex-direction: column;
   align-items: center;
-  flex: none;
   width: auto;
-  margin-top: 6px;
-  padding: 4px 12px 3px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 6px 0 0;
+  padding: 4px 10px 3px;
   border-radius: 2px;
   background: none;
   font-size: 19px;
   font-weight: 700;
   line-height: 1.2;
+  text-align: center;
 }
-#court #sail[hidden] {
+#court #waysout > button[hidden] {
   display: none;
 }
-#court #sail:disabled {
+#court #waysout > button:disabled {
   opacity: 1;
 }
-#court #sail .boat {
+#court #waysout > button:hover:not(:disabled) {
+  background: #fff0c84d;
+}
+.stands {
+  display: flex;
+  align-items: flex-end;
+  height: calc(var(--stand) * var(--share) * var(--tallest));
+  margin-bottom: 4px;
+}
+#court .way {
   position: static;
   display: block;
   width: auto;
-  height: calc(var(--stand) * var(--tallest));
+  height: calc(var(--stand) * var(--share) * var(--tall));
   transition: transform 0.15s;
 }
-#court #sail:hover:not(:disabled) {
-  background: #fff0c84d;
-}
-#court #sail:hover:not(:disabled) .boat {
+#court #waysout > button:hover:not(:disabled) .way {
   transform: scale(1.04);
 }
 @media (min-width: 1500px) and (min-height: 1050px) {
@@ -3657,10 +3640,6 @@ canvas.signs {
 @media (max-width: 760px) {
   #court .sh h3 {
     font-size: 21px;
-  }
-  #court #walk,
-  #court #night {
-    margin-top: 2px;
   }
   #court.sheet {
     --stand: 100px;
@@ -3692,27 +3671,26 @@ canvas.signs {
   #court #waysout > button {
     margin-top: 0;
   }
-  #court #sail {
-    flex-direction: row;
-    gap: 6px;
-  }
-  #court #waysout :is(#walk, #night) {
-    font-size: 17px;
+  #court #waysout > button {
+    font-size: 16px;
   }
 }
 
-/* on a narrow screen the boat has a row of its own */
+/* on a narrow screen all four still fit beside each other */
 @media (max-width: 760px) and (min-height: 481px) {
   #waysout {
-    flex-wrap: wrap;
+    --share: 0.62;
+    gap: 2px;
   }
-  #court #sail {
-    order: -1;
-    flex: 1 0 100%;
-  }
-  #court #waysout :is(#walk, #night) {
-    font-size: 18px;
+  #court #waysout > button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 1px 3px;
+    font-size: 15px;
     line-height: 1.15;
+  }
+  #court #waysout > #sail {
+    flex-grow: 1.35;
   }
 }
 
@@ -3819,6 +3797,7 @@ canvas.signs {
 }
 #intro.bigstone,
 #endc.bigstone,
+#naming.bigstone,
 #sebayt.bigstone {
   background:
     radial-gradient(ellipse 75% 62% at 50% 42%, #ffd9860d 0, #7a3c1238 45%, #3d1a08c0 115%),
@@ -3826,6 +3805,7 @@ canvas.signs {
 }
 #intro.bigstone .t,
 #endc.bigstone .t,
+#naming.bigstone .t,
 #sebayt.bigstone .t,
 #mpop .stela {
   isolation: isolate;
@@ -4035,6 +4015,55 @@ canvas.signs {
   display: grid;
   place-items: center;
   padding: calc(18px + var(--st)) 18px 18px;
+}
+#naming {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: calc(18px + var(--st)) 18px 18px;
+}
+#naming[hidden] {
+  display: none;
+}
+#naming.bigstone .t {
+  max-width: 560px;
+}
+#naming .p {
+  padding: 10px 40px 16px;
+}
+#naming h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.15;
+  text-align: center;
+}
+#naming p {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+/* a hollow in the stone to write in */
+#naming input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 3px;
+  background: #8a552633;
+  box-shadow:
+    inset 0 3px 5px #4f2a0c99,
+    0 1px 0 #fff0cb;
+  color: #5b2410;
+  font:
+    700 26px Caudex,
+    serif;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  #naming .p {
+    padding: 8px 20px 12px;
+  }
 }
 #sebayt[hidden] {
   display: none;
@@ -4372,10 +4401,10 @@ canvas.signs {
   z-index: 7;
   overflow: hidden;
 }
-#palace :is(h2, #pout, .view) {
+#palace :is(h2, #pout, #pname, .view) {
   transition: opacity 0.4s;
 }
-#palace.moving :is(h2, #pout, .view) {
+#palace.moving :is(h2, #pout, #pname, .view) {
   opacity: 0;
   pointer-events: none;
   transition-duration: 0.15s;
@@ -4397,7 +4426,8 @@ canvas.signs {
   clip-path: inset(50%);
 }
 /* cut into the same stone as the names of the rooms */
-#pout {
+#pout,
+#pname {
   position: absolute;
   top: calc(10px + var(--st));
   right: 14px;
@@ -4423,7 +4453,19 @@ canvas.signs {
   text-transform: uppercase;
   text-shadow: 0 1px 0 #fff3d2;
 }
-#pout:is(:hover, :focus-visible) {
+#pname {
+  right: auto;
+  left: 14px;
+  max-width: calc(100vw - 150px);
+  overflow-wrap: anywhere;
+}
+#pname small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+:is(#pout, #pname):is(:hover, :focus-visible) {
   background: #4a1f0b;
   color: #ffd86b;
   outline-color: #ffd86b;
@@ -4460,19 +4502,9 @@ canvas.signs {
 #palace:not([hidden]) ~ #dlg {
   z-index: 8;
 }
-#palace:not([hidden]) ~ #sebayt {
+#palace:not([hidden]) ~ :is(#sebayt, #naming) {
   z-index: 9;
 }
-#walk {
-  display: block;
-  margin: 12px auto 0;
-  min-height: 46px;
-  padding: 8px 20px;
-  border-radius: 5px;
-  background: #ecdab0e0;
-  font-size: 17px;
-}
-
 /* the wall of a hungry year: see src/ui/hunger-wall.js */
 #hunger {
   position: fixed;

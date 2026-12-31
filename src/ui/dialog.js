@@ -1,4 +1,5 @@
 // The dialog where people speak and you choose an answer.
+import { nameTheHome } from "../palace/name.js";
 import { inUnits } from "../text/amounts.js";
 import { drawFace } from "../art/faces.js";
 import { carvedFace } from "../art/forty-faces.js";
@@ -185,7 +186,7 @@ async function fillDialog(scene) {
         button.type = "button";
         button.append(scene.kind === "crown" ? option.t : say(option.t));
         if (option.sub) {
-          button.append(make("small", "", inUnits(option.sub)));
+          button.append(make("small", "", inUnits(nameTheHome(option.sub))));
         }
         button.onclick = () => choose(option);
         return button;

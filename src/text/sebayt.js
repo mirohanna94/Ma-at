@@ -112,8 +112,8 @@ export const PAGES = [
     t: "The word pharaoh",
     opens: "always",
     wall: "thutmose-old",
-    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it. The first letter that we’re sure used it for the ruler was sent nearly three hundred years before this game begins.",
-    made: "In the game, everybody calls you Pharaoh to your face, and every earlier ruler is a pharaoh too. The people who built the pyramids wouldn’t have used the word like that. We did it to keep one word for the rulers of Egypt, and “king” for foreign ones.",
+    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it, which is why your own palace is called Per-aa. The first letter that we’re sure used it for the ruler was sent nearly three hundred years before this game begins.",
+    made: "In the game, everybody calls you Pharaoh to your face, and every earlier ruler is a pharaoh too. The people who built the pyramids wouldn’t have used the word like that. We did it to keep one word for the rulers of Egypt, and “king” for foreign ones. We don’t know that Per-aa was ever used as a name, the way you’d name a house, and you can change it while you walk through the rooms.",
     from: [wiki("Pharaoh")],
   },
   {

@@ -39,10 +39,10 @@ function measure() {
   page.style.removeProperty("--stand");
   if (spare() < 0) {
     const tall = parseFloat(getComputedStyle(page).getPropertyValue("--stand"));
-    const rows = [...page.querySelectorAll(".register, #sail:not([hidden])")].reduce(
-      (sum, { style }) => sum + Number(style.getPropertyValue("--tallest")),
-      0,
-    );
+    const rows = [...page.querySelectorAll(".register, #waysout")].reduce((sum, row) => {
+      const share = Number(getComputedStyle(row).getPropertyValue("--share")) || 1;
+      return sum + Number(row.style.getPropertyValue("--tallest")) * share;
+    }, 0);
     page.style.setProperty("--stand", Math.max(tall * SMALLEST, tall + spare() / Math.max(1, rows)) + "px");
   }
   page.style.setProperty("--lifted", clamp(spare() * 0.45, 0, 200) + "px");

@@ -28,7 +28,7 @@ import { playerDid } from "./lesson-steps.js";
 import { saveGame } from "./saves.js";
 import { flyToScribe } from "./scribe-visit.js";
 import { busy } from "./session.js";
-import { openSheet } from "./sheets.js";
+import { leaveTheScribe, openSheet } from "./sheets.js";
 import { closeTrades, setUpTrades, showTrades } from "./trades-panel.js";
 
 const TIME_TO_LOOK = 1400; // at the sealed scrolls, before the page closes
@@ -134,8 +134,7 @@ async function sealOrders() {
   if (mine !== sealing || page.hidden) {
     return;
   }
-  openSheet(null);
-  refreshHud();
+  leaveTheScribe();
   page.classList.remove("settling");
   if (state.childhood) {
     playerDid("workers"); // his father is waiting to talk about it
@@ -151,11 +150,15 @@ export function setUpWorkersSheet() {
       openWorkers();
     }
   };
+  byId("toscribe").onclick = () => {
+    if (!busy) {
+      openWorkers();
+    }
+  };
   byId("wok").onclick = sealOrders;
   byId("think").onclick = () => {
     letOrdersStand();
-    openSheet(null);
-    refreshHud();
+    leaveTheScribe();
     saveGame();
   };
   byId("change").onclick = () => {
