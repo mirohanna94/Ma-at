@@ -138,7 +138,7 @@ export function loadModels() {
     cedarBoatRowing: cedarBoatRowing(),
     canoe: reedBoat(),
   });
-  // One more of each for every group of boats that changes its sails at another moment (sails.js).
+  // The same boats with a weavers' guild's sail, and at work on changing it (sails.js).
   rigBoats();
   models.palmA = palmShape(1.12, 0.1, 1);
   models.palmB = palmShape(0.84, -0.07, 2);

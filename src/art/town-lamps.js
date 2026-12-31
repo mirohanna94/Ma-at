@@ -11,6 +11,7 @@ import {
 } from "three";
 import { groundHeight } from "./ground.js";
 import { grownCities, STREET_LEVEL } from "./great-city.js";
+import { MOST_MOVING, movingLights } from "./moving-lights.js";
 import { renderer, stage, world } from "./stage.js";
 import { waterClock } from "./water-look.js";
 import { chance } from "../lib/chance.js";
@@ -107,6 +108,7 @@ void main() {
 
 let lamps;
 let bargeLamp;
+let moving; // moving-lights.js says where they are
 const uniforms = {
   sizes: { value: new Float32Array(PLACES) },
   ruined: { value: new Float32Array(PLACES) },
@@ -162,10 +164,29 @@ export function buildTownLamps() {
     look,
   );
   barge.g.add(bargeLamp);
+  const spare = { x: 0, y: 0, z: 0, luck: 0, ...onBoard };
+  moving = pointsOf(
+    Array.from({ length: MOST_MOVING }, (_, i) => ({ ...spare, luck: ((i * 0.37) % 1) * 0.1 })),
+    look,
+  );
+  world.add(moving);
+}
+
+function showMoving(isDark) {
+  const { position, bulk } = moving.geometry.attributes;
+  movingLights.forEach(([x, y, z, size], i) => {
+    position.setXYZ(i, x, y, z);
+    bulk.setX(i, size);
+  });
+  position.needsUpdate = bulk.needsUpdate = movingLights.length > 0;
+  moving.visible = isDark && movingLights.length > 0;
+  moving.geometry.setDrawRange(0, movingLights.length);
+  movingLights.length = 0;
 }
 
 export function lightLamps(dark) {
   lamps.visible = bargeLamp.visible = dark > 0.1;
+  showMoving(lamps.visible);
   if (!lamps.visible) {
     return;
   }

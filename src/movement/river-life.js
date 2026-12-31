@@ -21,6 +21,7 @@ import { animateCaravans } from "./caravans.js";
 import { animateDonkeyTrains } from "./donkey-trains.js";
 import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { animateDesertPlaces } from "./desert-life.js";
+import { awake } from "./skeleton.js";
 import { animateFestivals } from "./festivals.js";
 import { animateFish, finishFish, startFish } from "./fish.js";
 import { animateJobs } from "./jobs/all-jobs.js";
@@ -77,8 +78,9 @@ export function howBusy() {
   return 0.3 + 0.7 * Math.min(1, content / state.cities.length / 75);
 }
 
-// `seconds` and `time` stand still while everybody has run away. The water, the birds and the enemy go on in real time.
-export function animateRiverLife(seconds, time, realSeconds, realTime) {
+// `seconds` and `time` stand still while everybody has run away or is in bed. The water, the birds and the enemy go on in real
+// time. `lateTime` is for those who are up at night: fishermen, herdsmen, travellers and whoever celebrates.
+export function animateRiverLife(seconds, time, realSeconds, realTime, lateTime = time) {
   if (!state.cities || !state.king) {
     return;
   }
@@ -95,12 +97,12 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   animateGuilds(time);
   animateWoodcutters(time);
   animateScribesBoat(seconds, time);
-  animateJobs(time);
+  animateJobs(time, lateTime);
   animatePlots(time, busy);
   drawFieldWork();
   clearTheFields(seconds, time);
   animateBanks(time, busy);
-  animateFishingBoats(realTime, busy);
+  awake(() => animateFishingBoats(realTime, busy));
   animateWreckage(realTime);
   animateFish(realTime);
   const taken = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
@@ -129,20 +131,22 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   animateFestivals(seconds, time, keptClear);
   animateAngryCities(seconds, time);
   // Before those who walk to the temples, because they go round the market.
-  animateDailyLife(time, keptClear);
+  animateDailyLife(time, keptClear, lateTime);
   animatePapyrusGuilds(time, keptClear);
   animateWorship(time);
   animateMourners(time);
-  animateRaid(realSeconds, realTime);
-  animateFallingStatues(realSeconds, realTime);
+  awake(() => {
+    animateRaid(realSeconds, realTime);
+    animateFallingStatues(realSeconds, realTime);
+  });
   animateCopperQueues(time);
   // As small as everything else outside the cities, and a little bigger than that if nobody stands beside them.
   drawSmall(() => animateWaterBirds(realTime), WILD);
   drawSmall(() => animateWaterBeasts(realTime), WILD);
   animateHerds(realTime);
-  animateTameHerds(time, busy, keptClear);
+  awake(() => animateTameHerds(lateTime, busy, keptClear));
   drawSmall(() => animatePets(time));
-  animateAttacks(time);
+  awake(() => animateAttacks(lateTime));
   animateRiders(time);
   animateSky(realTime);
   finishWild();
