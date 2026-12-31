@@ -342,6 +342,7 @@ function plainCloth(name, wide, high) {
   last.strokeRect(-24, -22, 48, 44);
   last.restore();
   // The end isn't hemmed, and it isn't straight.
+  last.fillStyle = "#000";
   last.globalCompositeOperation = "destination-out";
   for (let x = 0; x < wide; x += 5) {
     const short = 16 + (x / wide) * 26 + roll() * 20;
