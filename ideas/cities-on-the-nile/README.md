@@ -188,3 +188,14 @@ belongs to the plan for people's own gods. How they look belongs here.
 - Asked: "do the people as a whole have a slider?" Today a city only has what it thinks of the pharaoh and what it remembers
   (`src/rules/city-moods.js`). It has no character of its own. Suggested, not decided: the facet is that character, so the look of
   a town is the clue to it, and nothing is shown as a number.
+
+## The ground under a city (2026-12-31)
+
+Yousef, about a clip of boats: "What's happening with the crazy shift in color on the land". Built, waiting for a yes.
+
+- Each city stood on one flat, plain orange floor with a dead-straight edge, laid over the painted sand. The floor now has the
+  same worn sand look and colour as the desert, and thins out at the edge that the city has reached (`floorMaterial` in
+  `src/art/great-city.js`).
+- The same work found that the green land of the delta, the Fayum and Nubia had turned to bare sand in the live game. It was
+  painted by replacing a line of the worn look, and that line changed when the sails were redone. Both now use `WEARS_DOWN`
+  from `src/art/worn.js`, and `tests/worn.test.js` fails if it goes missing.

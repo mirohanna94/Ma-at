@@ -101,7 +101,8 @@ function hullFrom(name, geometry, matrix) {
   const end = corner(box.maxX, (box.minZ + box.maxZ) / 2).sub(middle);
   const side = corner((box.minX + box.maxX) / 2, box.maxZ).sub(middle);
   const floor = matrix.elements[13] + DECKS[name] * scale.y;
-  return { name, floor, x: middle.x, z: middle.z, a: [end.x, end.z], b: [side.x, side.z] };
+  const turnsAround = [matrix.elements[12], matrix.elements[14]];
+  return { name, floor, turnsAround, x: middle.x, z: middle.z, a: [end.x, end.z], b: [side.x, side.z] };
 }
 
 // Who drew whom: the last few functions of the game that led to each person.
@@ -181,6 +182,7 @@ const nearest = (list, thing, far) =>
     { away: far, other: null },
   ).other;
 
+const SLIDES = 0.12; // from this speed on, somebody would see it
 const whoIsWet = new Map();
 const goingDown = (x) => Math.abs((berthOf("wreck ")?.x ?? 999) - x) < 1.5;
 function compare(before, now, seconds) {
@@ -199,7 +201,14 @@ function compare(before, now, seconds) {
       found.push({ kind: "person on the water", x, z: z - riverZ(x), deep: outOnRiver(x, z), size: [] });
     }
   }
-  for (const { name, floor, x, z, a, b } of boats) {
+  for (const { name, floor, x, z, a, b, turnsAround } of boats) {
+    // A boat goes where her bow points.
+    const old = nearest(before.boats, { name, x, z }, 0.8);
+    const went = old?.turnsAround && turnsAround.map((at, i) => (at - old.turnsAround[i]) / seconds);
+    const slides = went && Math.abs(dot(went, unit(Math.hypot(...a) > Math.hypot(...b) ? b : a)));
+    if (slides > SLIDES) {
+      found.push({ kind: `${name} goes sideways`, x, z: z - riverZ(x), deep: slides, size: went });
+    }
     // One that is going down fills up, of course.
     if (floor < waterSurface() + DRY && x < FLOOD_ENDS && !goingDown(x)) {
       const deep = waterSurface() + DRY - floor;
@@ -239,7 +248,9 @@ function compare(before, now, seconds) {
       const deep = depth(boat, body);
       const own = speed(before.people, person, 0.5);
       const fishing = person.who?.includes("twoFishermen") && Math.abs(person.x - boat.x) < 0.3;
-      const aboard = fishing || (own && boat.v && Math.hypot(own[0] - boat.v[0], own[1] - boat.v[1]) < 0.5);
+      const crew = /drawSailors|drawBargeCrew/.test(person.who);
+      const aboard =
+        crew || fishing || (own && boat.v && Math.hypot(own[0] - boat.v[0], own[1] - boat.v[1]) < 0.5);
       if (deep > 0.02 && !aboard) {
         whoIsWet.set(person.who, (whoIsWet.get(person.who) ?? 0) + seconds);
         found.push({

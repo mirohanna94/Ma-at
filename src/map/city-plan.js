@@ -326,6 +326,7 @@ export function planCity(spec) {
     trees,
     streets,
     coveredFrom,
+    reachedAt,
     mayBeCity,
     sizeNear,
     levelGround,

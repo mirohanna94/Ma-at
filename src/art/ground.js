@@ -3,7 +3,7 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttrib
 import { grassLooks } from "./fields.js";
 import { material } from "./shapes.js";
 import { world } from "./stage.js";
-import { wearDown } from "./worn.js";
+import { wearDown, WEARS_DOWN } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { EAST_EDGE, fromRiver, GIZA_SHIFT, riverZ, WIDER } from "../map/geography.js";
 import { FLOOR_HEIGHT } from "../map/city-plan.js";
@@ -203,7 +203,7 @@ const LUSH = `
   diffuseColor.rgb = mix(diffuseColor.rgb, lushColour, lushHere);
   float pools = smoothstep(0.02, 0.2, cloud + mottle * 0.3) * lushHere * flooded;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.06, 0.28, 0.32), pools * 0.75);
-  diffuseColor.rgb *= 1.0 + (cloud`;
+  ${WEARS_DOWN}`;
 export const flooded = { value: 0 };
 
 // The painted material, with grass over it where the land is watered.
@@ -220,7 +220,7 @@ function landMaterial() {
       shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nlushShare = lush;");
     shader.fragmentShader =
       "varying float lushShare;\nuniform vec3 lushWest;\nuniform vec3 lushEast;\nuniform float flooded;\n" +
-      shader.fragmentShader.replace("diffuseColor.rgb *= 1.0 + (cloud", () => LUSH);
+      shader.fragmentShader.replace(WEARS_DOWN, () => LUSH);
   };
   look.customProgramCacheKey = () => "land";
   return look;
