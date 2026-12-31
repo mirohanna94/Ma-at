@@ -3,6 +3,7 @@
 // great city has the same things in it. How they are placed is in growing-town-marks.js.
 import { ball, cone, dome } from "./round-shapes.js";
 import { box, cylinder, placeShape } from "./shapes.js";
+import { TOWN_TEMPLE_MODELS, TOWN_TEMPLE_WALLS } from "./town-temple-models.js";
 
 const BRICK = "#d9b27e";
 const PLASTER = "#f3e8d2";
@@ -98,20 +99,14 @@ const HALLS = {
     cylinder(0.13, 0.13, 0.02, "#2f6f86", 0, 0.15, 0.2, 10),
     ...banner(-0.75, -0.6, 1.7, YELLOW),
   ],
-  // Hathor's shrine, with her face on the tops of the pillars and blue-green stone everywhere.
-  hallHathor: () => [
-    ...hall(TURQUOISE, { wide: 1.2, deep: 0.7, high: 0.7 }),
-    ...[-0.48, 0.48].flatMap((x) => [
-      cylinder(0.075, 0.09, 0.66, PLASTER, x, 0.04, 0.52, 9),
-      box(0.24, 0.2, 0.14, TURQUOISE, x, 0.7, 0.52),
-      box(0.13, 0.15, 0.03, "#d9a06a", x, 0.72, 0.6),
-      box(0.16, 0.12, 0.1, GOLD, x, 0.9, 0.52),
-    ]),
-    // The sun between two horns, on the roof.
-    ball(0.15, RED, 0, 1.08, 0.1),
-    ...[-1, 1].map((side) =>
-      placeShape(cone(0.05, 0.42, GOLD, 0, 0, 0, 6), side * 0.17, 0.88, 0.1, 0, 0, -side * 0.28),
-    ),
+  // Where the ore is weighed, with blue-green stone beside the door and a furnace at each end.
+  hallMine: () => [
+    ...hall(TURQUOISE, { wide: 1.4 }),
+    ...furnace(-0.62, 0.6, 0.75),
+    ...furnace(0.62, 0.6, 0.75),
+    heap(-0.3, 0.62, 0.45, TURQUOISE),
+    heap(0.3, 0.62, 0.45, "#c08a66"),
+    ...banner(0.86, 0.2, 1.7, TURQUOISE),
   ],
   // A gate with two towers, and spears on top.
   hallFort: () => [
@@ -331,5 +326,5 @@ const YARDS = {
   ],
 };
 
-export const GROWING_MODELS = { ...HALLS, ...YARDS };
-export const GROWING_HALLS = Object.keys(HALLS);
+export const GROWING_MODELS = { ...HALLS, ...YARDS, ...TOWN_TEMPLE_MODELS };
+export const GROWING_HALLS = [...Object.keys(HALLS), ...TOWN_TEMPLE_WALLS];

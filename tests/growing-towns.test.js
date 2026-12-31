@@ -22,6 +22,9 @@ const store = await import("../src/growing-towns/store.js");
 const { townsAreInTheWay, growingTownsPassSeason } = await import("../src/growing-towns/season.js");
 const scenes = await import("../src/growing-towns/scenes.js");
 const { labelOf, nameOf, whyItGrew } = await import("../src/growing-towns/text.js");
+const { chooseGod, cityOfSettlers, WHOLE_TEMPLE } = await import("../src/growing-towns/gods.js");
+const { banGod } = await import("../src/gods/followings.js");
+const { faith } = await import("../src/gods/faith.js");
 const { STORIES } = await import("../src/growing-towns/governor-text.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -199,4 +202,29 @@ test("old saved games have none, and whole seasons can pass with them", () => {
     passSeason();
   }
   assert.ok(Number.isFinite(now().gold) && Number.isFinite(now().grain));
+});
+
+test("a far town prays to its people’s old god, or to one of its own, and builds the temple by itself", () => {
+  finish("wadi");
+  const id = "canal:wadi";
+  const home = cityOfSettlers(id);
+  faith().cities[home].follow = 80;
+  grow(19);
+  const town = store.growingTown(id);
+  assert.deepEqual(town.god, { name: chooseGod(id).name, from: home });
+  assert.equal(town.temple, WHOLE_TEMPLE);
+  assert.match(whyItGrew(id), /They pray to .*, as they did at /);
+  assert.ok(town.size < 16, "all of it before there is a governor");
+
+  faith().cities[home].follow = 20;
+  assert.deepEqual(chooseGod(id), { name: "khnum" });
+
+  put(id, 8, { god: town.god });
+  banGod(town.god.name);
+  grow(5);
+  assert.equal(store.growingTown(id).temple, undefined);
+  assert.match(whyItGrew(id), /won’t say whom/);
+  put("helper:7", 8, { trade: "soldiers" });
+  grow(1);
+  assert.equal(store.growingTown("helper:7").god, undefined);
 });

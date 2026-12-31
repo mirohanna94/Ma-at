@@ -56,16 +56,19 @@ export const STORIES = {
         yes: "I’ll leave with the next donkeys, Pharaoh. You’ll have the first letter within the month, and it’ll have numbers in it, even if they aren’t good ones.",
       },
       priest: {
-        pick: "Let me hear Hathor’s priestess.",
-        role: "Priestess of Hathor",
+        pick: "Let me hear {god}’s priestess.",
+        role: "Priestess of {god}",
         f: 1,
         old: 1,
         text: "Before any of them go down they touch the doorpost of her shrine, Pharaoh, the teacher and the foreman as well, and the paint has worn off as high as a man can reach. They call her the Lady of the Good Colour, because she’s in the stone and lets herself be found. I’ve buried their dead and I’ve named their children, so they do what I ask of them. You should know that she’d be given her share before you were given yours.",
+        // For a town whose people brought another god with them.
+        otherGod:
+          "Before any of them go down they touch the doorpost of the temple, Pharaoh, the teacher and the foreman as well, and the paint has worn off as high as a man can reach. When there was nothing out there but the shaft they carried {god} all the way on a donkey, wrapped in a blanket, because nobody wanted to be the first to die in a place where no god knew them. I’ve buried their dead since then and I’ve named their children, so they do what I ask of them. You should know that {god} would be given a share before you were given yours.",
         ask: {
           t: "What will become of the town when the seam is finished?",
           text: "People walk a long way to sleep beside a shrine and be told their dreams, Pharaoh. The gold brought us out there, but I’ve never thought that it was the gold that kept us.",
         },
-        yes: "I’ll tell her tonight, Pharaoh, although I expect that she knows. And I’ll have both of those men carry her through the town together, one at each end, so that they have to walk at the same speed.",
+        yes: "I’ll say so to {god} tonight, Pharaoh, although I expect that it’s known there already. And I’ll have both of those men carry {god} through the town together, one at each end, so that they have to walk at the same speed.",
       },
     },
   },

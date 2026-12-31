@@ -52,6 +52,23 @@ function drawStreet({ x, z }, people, time, number) {
   }
 }
 
+// Two or three in front of the temple. While it's being built they pray before the part that stands.
+function drawPrayers({ temple }, town, time, number) {
+  const clearOf = [-0.3, 0.45, 1.12][town.temple - 1];
+  for (let i = 0; i < Math.min(3, town.temple + 1) && roomForMore(); i++) {
+    const x = temple.x - temple.side * (0.02 + i * 0.24);
+    drawAt(
+      x,
+      temple.z + clearOf + (i % 2) * 0.14,
+      Math.PI,
+      jobPose("pray", time * 3 + i * 7),
+      number + 60 + i,
+      0,
+      townLook(number + 60 + i),
+    );
+  }
+}
+
 function drawChildren({ x, z }, time, number) {
   for (let i = 0; i < 2 && roomForMore(); i++) {
     const round = time * 1.4 + (i * TAU) / 2;
@@ -101,6 +118,9 @@ export function animateGrowingTowns(time) {
         drawDrill(spot, size, time, number);
       }
       drawStreet(spot, drills(id) ? Math.ceil(people / 2) : people, time * COUNTRY, number);
+      if (spot.temple && growingTown(id).temple) {
+        drawPrayers(spot, growingTown(id), time, number);
+      }
       if (size > 4) {
         drawChildren(spot, time, number);
       }

@@ -13,6 +13,7 @@ import {
   NEEDS_GOVERNOR,
   wayOf,
 } from "./store.js";
+import { templeGrows } from "./gods.js";
 import { busyGuild, housesPossible, isKeptAlive, paceOfTown } from "./ways.js";
 
 const USED_BEFORE = 3; // seasons that people have had a reason to stay before anybody builds a house
@@ -119,6 +120,10 @@ function townPassesSeason(id, town, report) {
     if (step) {
       town.told = step;
       tell(step === GROWN_CITY ? "growingCity" : "growingTown", 13);
+    }
+    const built = templeGrows(id);
+    if (built) {
+      tell(built, 12);
     }
   }
 }

@@ -35,6 +35,7 @@ import { CITY_SPOTS, riverZ, workSpot } from "../../src/map/geography.js";
 import { SEAMS } from "../../src/map/mine-spots.js";
 import { settleMines } from "../../src/mines/mines.js";
 import { GROWING_SPOTS } from "../../src/map/growing-town-spots.js";
+import { TEMPLE_GROWS_AT } from "../../src/growing-towns/gods.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
 import { barge } from "../../src/movement/boats.js";
 import { drawFrame } from "../../src/movement/frame.js";
@@ -347,6 +348,13 @@ const GROWING = {
   "fort:kush": {},
 };
 const governed = { kind: "liked", since: 1, reign: 1, person: { n: "Hori", r: "", look: {} } };
+const TOWN_GODS_SHOWN = {
+  "mine:west": { name: "hathor" },
+  "mine:first": { name: "amun", from: 4 },
+  "canal:fayum": { name: "heryshef", from: 2 },
+  "stop:coast": { name: "anubis" },
+  "fort:kush": { name: "khnum", from: 8 },
+};
 const growing = Object.entries(GROWING).map(([id, more]) => ({
   id: "growing-" + id.replace(":", "-"),
   group: "towns",
@@ -364,7 +372,13 @@ const growing = Object.entries(GROWING).map(([id, more]) => ({
         (state.growingTowns = {
           used: {},
           list: {
-            [id]: { size, most, idle: 0, since: 1, ...more, ...(size > 20 ? { governor: governed } : {}) },
+            [id]: {
+              ...{ size, most, idle: 0, since: 1, ...more },
+              ...(id in TOWN_GODS_SHOWN
+                ? { god: TOWN_GODS_SHOWN[id], temple: TEMPLE_GROWS_AT.filter((from) => most >= from).length }
+                : {}),
+              ...(size > 20 ? { governor: governed } : {}),
+            },
           },
         }),
       at: () => [GROWING_SPOTS[id].x, GROWING_SPOTS[id].z + 0.6],

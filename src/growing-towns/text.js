@@ -2,6 +2,7 @@
 // is in governor-text.js. Most of the names are old Egyptian ones or made of Egyptian words (ideas/new-towns/README.md).
 import { CITIES } from "../text/cities.js";
 import { GUILD_PEOPLE } from "../guilds/people-text.js";
+import { godOfTown, isHiddenGod, nameOfTownGod } from "./gods.js";
 import { canBecomeCity, growingTown, isGrownCity, wayOf } from "./store.js";
 
 const NAMES = {
@@ -17,7 +18,7 @@ const NAMES = {
   "mine:near": "Djuka",
   "mine:thebes": "Khaset",
   "mine:south": "Iner",
-  "mine:hills": "Per-Hathor",
+  "mine:hills": "Djeseret",
   "mine:kush": "Shesmet",
   "mine:far": "Shay",
   "stop:libya": "Sekhet-am",
@@ -73,7 +74,20 @@ const GOOD_AT = {
 export function whyItGrew(id) {
   const way = wayOf(id);
   const good = GOOD_AT[way] ?? HELPERS[growingTown(id).trade][1];
-  return `This ${isGrownCity(id) ? "city" : "town"} grew because ${BECAUSE[way](id)}. Its people are good at ${good}.`;
+  return `This ${isGrownCity(id) ? "city" : "town"} grew because ${BECAUSE[way](id)}. Its people are good at ${good}.${whomTheyPrayTo(id)}`;
+}
+
+function whomTheyPrayTo(id) {
+  const god = godOfTown(id);
+  if (!god) {
+    return "";
+  }
+  if (isHiddenGod(id)) {
+    return " They won’t say whom they pray to.";
+  }
+  return god.from === undefined
+    ? ` They pray to ${nameOfTownGod(id)}, whom they found out here.`
+    : ` They pray to ${nameOfTownGod(id)}, as they did at ${CITIES[god.from].n}.`;
 }
 
 const BEGINS = {
@@ -91,6 +105,12 @@ export const GROWING_NEWS = {
   growingAgain: (id) => "People are mending the empty houses at " + nameOf(id),
   growingTown: (id) =>
     canBecomeCity(id) ? capital(nameOf(id)) + " is a real town now" : capital(nameOf(id)) + " has filled up",
+  growingShrine: (id) => {
+    const { from } = godOfTown(id);
+    const brought = from === undefined ? "" : `, whom they brought with them from ${CITIES[from].n}`;
+    return `The people of ${nameOf(id)} have built a shrine to ${nameOfTownGod(id)}${brought}`;
+  },
+  growingTemple: (id) => `${capital(nameOf(id))} has built itself a temple of ${nameOfTownGod(id)}`,
   growingCity: (id) => capital(nameOf(id)) + " has become a city",
   helperFades: (id) =>
     `Families are leaving ${nameOf(id)}. Something is wrong with the work at ${cityOf(id)}`,

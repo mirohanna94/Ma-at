@@ -9,6 +9,7 @@ import { bringGold } from "../rules/metals.js";
 import { withQuestions } from "../rules/questions.js";
 import { state } from "../rules/state.js";
 import { PASSED_OVER, STORIES, TALK, TALKS } from "./governor-text.js";
+import { chooseGod, godOfTown, nameOfTownGod } from "./gods.js";
 import { growingTown, wayOf } from "./store.js";
 import { nameOf, NOTES } from "./text.js";
 
@@ -22,31 +23,33 @@ const DEEDS = {
   liked: ["You gave {town} the governor its people wanted", { justice: 2, mercy: 1 }],
   yours: ["You sent one of your own people to govern {town}", { wealth: 1, justice: -1 }],
   ally: ["You gave {town} a governor its people don’t like", { wealth: 2, justice: -2 }],
-  priest: ["You gave {town} to Hathor’s priestess", { gods: 2 }],
+  priest: ["You gave {town} to {god}’s priestess", { gods: 2 }],
 };
 
-const say = (id, words, more = {}) => fill(words, { town: nameOf(id), ...more });
+const say = (id, words, more = {}) =>
+  fill(words, { town: nameOf(id), god: godOfTown(id) ? nameOfTownGod(id) : "", ...more });
 
 export function governorScene(id) {
+  growingTown(id).god ??= chooseGod(id);
   const story = STORIES[wayOf(id)];
   const who = newGuest(say(id, story.who), { f: story.f });
   const guests = Object.fromEntries(
     Object.entries(story.people).map(([kind, { role, f = 0, old = 0, young = false }]) => [
       kind,
-      newGuest(role, { f, old, young }),
+      newGuest(say(id, role), { f, old, young }),
     ]),
   );
   const choices = (except) =>
     Object.keys(story.people)
       .filter((kind) => kind !== except)
-      .map((kind) => ({ t: story.people[kind].pick, f: () => hear(kind) }));
+      .map((kind) => ({ t: say(id, story.people[kind].pick), f: () => hear(kind) }));
   const hear = (kind) => {
     const words = story.people[kind];
     return withQuestions(
       says(
         guests[kind],
         "calm",
-        say(id, words.text),
+        say(id, (godOfTown(id)?.name !== "hathor" && words.otherGod) || words.text),
         [
           { t: TALK.choose, f: () => choose(id, kind, guests) },
           { t: TALK.hearAnother, f: () => says(who, "calm", say(id, story.text), choices(kind)) },

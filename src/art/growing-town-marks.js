@@ -11,6 +11,7 @@ import {
   livingGrowingTowns,
   wayOf,
 } from "../growing-towns/store.js";
+import { GOD_OF_HOME } from "../text/god-facets.js";
 import { smallMark } from "./small-scenes.js";
 
 // The hall in the middle and the yards among the houses, by the guild next to it or by why it is there.
@@ -30,13 +31,16 @@ const LOOKS = {
   papyrusmakers: ["hallGreen", "yardPapyrus"],
   weavers: ["hallCloth", "yardCloth"],
   canal: ["hallGranary", "yardFarm"],
-  mine: ["hallHathor", "yardMine"],
+  mine: ["hallMine", "yardMine"],
   stop: ["hallCaravans", "yardCaravans"],
   fort: ["hallFort", "yardSoldiers"],
 };
 export const lookOf = (id) => LOOKS[growingTown(id)?.trade ?? wayOf(id)];
 
 const HOUSES = ["houseLow", "houseAwning", "houseLow", "houseTall", "houseWhite"];
+const TEMPLE_PARTS = [-0.85, -0.12, 0.66]; // along the way in, from the back
+const TEMPLE_SIZE = 0.86;
+const GOD_COMES_WITH = 2; // parts of the temple
 const HUT_UNTIL = 4;
 const HALL_FROM = 3;
 const HALL_FALLS_AFTER = 9; // seasons that nobody has lived there
@@ -57,6 +61,24 @@ export const growingTownStandsOn = (x, z) =>
 export function markGrowingTowns(mark) {
   for (const id in growingTowns()) {
     markTown(mark, id, growingTown(id));
+  }
+}
+
+// The shrine at the back, the hall in front of it and the gate in front of that, in the order in which the people build them. It
+// stays when they have gone, until the sand has covered it.
+function markTemple(mark, name, id, { god, temple = 0 }) {
+  if (!temple) {
+    return;
+  }
+  const { x, z, side } = GROWING_SPOTS[id].temple;
+  const hall = god.name === "hathor" ? "townTempleHathor" : "townTempleHall";
+  ["townShrine", hall, "townTempleGate"].slice(0, temple).forEach((kind, part) => {
+    mark(name + "temple" + part, kind, x, z + TEMPLE_PARTS[part], TEMPLE_SIZE);
+  });
+  const figure = "townGod-" + god.name;
+  if (temple >= GOD_COMES_WITH) {
+    // On the side away from the houses, so that nobody walks into him.
+    mark(name + "god", figure, x + side * 0.62, z + 1.12, GOD_OF_HOME.includes(god.name) ? 0.62 : 0.7);
   }
 }
 
@@ -105,6 +127,7 @@ function markTown(mark, id, town) {
   } else if (!town.size) {
     mark(name + "hall", "drift", x, z, 1.4);
   }
+  markTemple(mark, name, id, town);
   if (!size) {
     return;
   }

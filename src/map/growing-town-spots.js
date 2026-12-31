@@ -9,7 +9,7 @@ import { roadMayPass } from "./road-lines.js";
 import { isDry } from "./waters.js";
 
 // x, z, and how far the houses reach. A town beside a city stays small.
-const FAR = 2.9;
+const FAR = 3.15;
 const NEAR = 2.6;
 const PLACES = {
   "helper:0": [-9.8, 13.3, NEAR],
@@ -45,6 +45,8 @@ const PLACES = {
 };
 // The middle is kept for what the town is known by, and the street before it stays open.
 const MIDDLE = { wide: 0.95, deep: 0.8 };
+// A far town keeps ground beside the hall for the temple that its people build, with room to pray in front of it.
+const TEMPLE = { away: 1.72, wide: 0.98, back: 1.35, front: 1.5 };
 
 const hills = Object.values(SEAMS).flatMap((seam) =>
   MINE_HILLS.map(([along, away, wide]) => ({ x: seam.x + along, z: seam.z + away, wide: wide * 1.2 + 0.3 })),
@@ -72,12 +74,33 @@ function housesAround(middleX, middleZ, reach, atMine) {
   return houses.sort((one, other) => one.far - other.far);
 }
 
-/** By the town's id: { x, z, side, houses }, with the houses in the order in which they are built. */
+// On whichever side of the hall the ground is free, and where it takes the least room from the houses.
+function besideTemple(spot, atMine) {
+  const isFree = ({ x, z }) =>
+    [-0.65, 0, 0.65].every((along) =>
+      [-1.2, -0.4, 0.4, 1.2].every((away) => free(x + along, z + away, atMine)),
+    );
+  const [one, other] = [-1, 1].map((side) => {
+    const temple = { x: spot.x + side * TEMPLE.away, z: spot.z, side };
+    const houses = spot.houses.filter(
+      ({ x, z }) =>
+        Math.abs(x - temple.x) > TEMPLE.wide || z < temple.z - TEMPLE.back || z > temple.z + TEMPLE.front,
+    );
+    return { ...spot, temple, houses };
+  });
+  const worth = ({ temple, houses }) => houses.length + (isFree(temple) ? 100 : 0);
+  return worth(other) > worth(one) ? other : one;
+}
+
+/** By the town's id: { x, z, side, houses, temple }, with the houses in the order in which they are built. Only a town far from any
+ * city has room for a temple. */
 export const GROWING_SPOTS = Object.fromEntries(
-  Object.entries(PLACES).map(([id, [x, z, reach]]) => [
-    id,
-    { x, z, side: z > riverZ(x) ? 1 : -1, houses: housesAround(x, z, reach, id.startsWith("mine:")) },
-  ]),
+  Object.entries(PLACES).map(([id, [x, z, reach]]) => {
+    const atMine = id.startsWith("mine:");
+    const houses = housesAround(x, z, reach, atMine);
+    const spot = { x, z, side: z > riverZ(x) ? 1 : -1, houses };
+    return [id, reach === FAR ? besideTemple(spot, atMine) : spot];
+  }),
 );
 export const GROWING_IDS = Object.keys(GROWING_SPOTS);
 
