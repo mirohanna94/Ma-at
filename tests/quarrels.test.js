@@ -9,6 +9,7 @@ globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 const { bodies } = await import("../src/art/people-bodies.js");
 const { loadRecordings } = await import("../src/movement/recordings.js");
 const { marketPush } = await import("../src/quarrels/market-push.js");
+const { procession } = await import("../src/quarrels/procession.js");
 const { streetFight } = await import("../src/quarrels/street-fight.js");
 const { stageAt } = await import("../src/quarrels/acting.js");
 
@@ -16,7 +17,14 @@ const file = (name) => readFileSync(new URL(`../src/assets/people/${name}`, impo
 Object.assign(bodies, JSON.parse(file("shapes.json")).bodies);
 loadRecordings({ moves: new Uint8Array(file("moves.bin")), movesList: JSON.parse(file("moves.json")) });
 
-const looks = new Proxy({}, { get: (_, name) => ({ body: /seller|mother/.test(name) ? "woman" : "man" }) });
+const looks = new Proxy(
+  {},
+  {
+    get: (_, name) => ({
+      body: name === "boy" ? "child" : /seller|mother|singer/.test(name) ? "woman" : "man",
+    }),
+  },
+);
 const ways = {
   left: [
     [-3, -1.1],
@@ -29,6 +37,12 @@ const ways = {
 };
 const push = marketPush({ looks, ways });
 const fight = streetFight({ looks, ways });
+// Here the houses are only on the left, so they have to go round to get home.
+const houses = [
+  [-3.75, 2.29],
+  [1.05, 0.12],
+];
+const carried = procession({ looks, ways: { left: ways.left, right: houses } });
 
 const at = (stage, second) => {
   stage.now.second = second;
@@ -42,7 +56,7 @@ const throughTheScene = (stage, look, step = 0.05) => {
   }
 };
 const here = (actor, second) => second > actor.seen[0] + 0.6 && second < actor.seen[1] - 0.6;
-const stages = { push, fight };
+const stages = { push, fight, carried };
 
 for (const [name, stage] of Object.entries(stages)) {
   test(`${name}: nobody jumps from one place to another`, () => {
@@ -140,4 +154,32 @@ test("everybody walks home, and nobody is left lying there", () => {
     at(fight, seen[1] - 0.2);
     assert.ok(person(fight, name).head.y > 0.5, `${name} is on their feet`);
   }
+});
+
+test("the shrine rests on their shoulders, leans when one of them goes down, and never falls", () => {
+  const { hit, goes } = carried.beats;
+  let most = 0;
+  for (let second = hit - 3; second < goes + 3; second += 0.05) {
+    at(carried, second);
+    const { y, tilt } = carried.shrine();
+    most = Math.max(most, tilt);
+    assert.ok(y > 0.42 && tilt < 0.3, `at ${second}`);
+  }
+  assert.ok(most > 0.12);
+  // The poles are made for two people this far from each other, also when they go round a corner.
+  for (let second = hit; second < carried.actors.front.seen[1] - 1; second += 0.1) {
+    at(carried, second);
+    const far = person(carried, "front").belly.distanceTo(person(carried, "behind").belly);
+    assert.ok(far > 0.62 && far < 1, `${far} at ${second}`);
+  }
+});
+
+test("she has him by the ear, and both of them bow", () => {
+  const { ear, bows, rises } = carried.beats;
+  at(carried, ear + 0.3);
+  assert.ok(carried.actors.seller.hands[1].distanceTo(person(carried, "boy").head) < 0.1);
+  at(carried, bows + 1);
+  const low = ["seller", "boy"].map((name) => person(carried, name).head.y);
+  at(carried, rises + 1.2);
+  ["seller", "boy"].forEach((name, i) => assert.ok(person(carried, name).head.y > low[i] + 0.08, name));
 });

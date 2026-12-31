@@ -179,6 +179,22 @@ export const DAILY_LIFE_MODELS = {
     ],
   },
   thrownStone: { parts: () => [ball(0.026, "#8d8072", 0, 0, 0, 1, 0.8, 0.9)], flat: true },
+  fig: {
+    parts: () => [ball(0.022, "#5d3350", 0, 0, 0, 1, 0.95, 1), cone(0.008, 0.016, "#7d8a4a", 0, 0.015, 0, 6)],
+  },
+  // A god on his way through the town, behind a curtain. The two poles lie on the shoulders of whoever carries it.
+  carriedShrine: {
+    parts: () => [
+      ...[-0.1, 0.1].map((x) => box(0.026, 0.026, 1.2, WOOD, x, -0.013, 0)),
+      box(0.27, 0.03, 0.34, GOLD, 0, 0.013, 0),
+      ...[-1, 1].flatMap((x) => [-1, 1].map((z) => box(0.022, 0.26, 0.022, RED, x * 0.105, 0.043, z * 0.14))),
+      box(0.18, 0.25, 0.25, LINEN, 0, 0.043, 0),
+      ...[-0.06, 0, 0.06].map((z) => box(0.19, 0.25, 0.012, "#ded0ae", 0, 0.043, z)),
+      box(0.26, 0.026, 0.33, BLUE, 0, 0.3, 0),
+      box(0.29, 0.026, 0.36, GOLD, 0, 0.326, 0),
+      cylinder(0.05, 0.05, 0.012, GOLD, 0, 0.36, 0, 12),
+    ],
+  },
   // A stall in the street that catches fire: its poles, its roof of matting, and what is left of both.
   stallPoles: { parts: () => stallPoles(WOOD) },
   burntPoles: { parts: () => stallPoles("#2b211b") },

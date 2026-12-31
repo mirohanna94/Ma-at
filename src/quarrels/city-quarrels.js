@@ -11,11 +11,12 @@ import { clamp } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { calm } from "../movement/calm.js";
 import { peopleShow, reachOfView, view } from "../movement/camera.js";
-import { manLook, widowLook, womanLook } from "../movement/looks.js";
+import { LOOKS, childLook, manLook, widowLook, womanLook } from "../movement/looks.js";
 import { blockedAround, wayBetween } from "../movement/town-ways.js";
 import { state } from "../rules/state.js";
 import { drawStage } from "./draw.js";
 import { marketPush } from "./market-push.js";
+import { procession } from "./procession.js";
 import { streetFight } from "./street-fight.js";
 
 const MARKET = { halfWide: 1.25, halfDeep: 0.85 };
@@ -75,6 +76,13 @@ const onSide = (look, side) => ({
     { part: "man.sash", colour: DYES[side], style: 0 },
   ],
 });
+const ofChild = (seed) => {
+  let number = seed;
+  while (childLook(number).wears.some(({ part }) => part.endsWith("dress"))) {
+    number++;
+  }
+  return childLook(number);
+};
 const fightersFor = (seed) => ({
   big: onSide(
     ofBuild(({ build }) => build > 0.45, seed),
@@ -115,8 +123,25 @@ const looksFor = (seed) => ({
   friend: ofBuild(({ build }) => Math.abs(build) < 0.3, seed + 31),
   buyer: ofBuild(({ build }) => build < -0.2, seed + 57),
   brother: ofBuild(({ build }) => build < 0.2, seed + 83),
-  seller: womanLook(seed + 5),
 });
+const PRIESTS = [new Color("#f7f1e0"), new Color("#fffaf0")];
+const priestly = (look, sash) => ({
+  ...look,
+  wears: [
+    ...look.wears.filter(({ part }) => !/sash|collar|robe|tunic|longkilt|kilt|loincloth/.test(part)),
+    { part: "man.longkilt", colour: PRIESTS[0], style: 0 },
+    ...(sash ? [{ part: "man.sash", colour: PRIESTS[1], style: 0 }] : []),
+  ],
+});
+const bearersFor = (seed) => ({
+  front: priestly(ofBuild(({ build }) => build > 0.2, seed + 3)),
+  behind: priestly(ofBuild(({ build }) => build > 0, seed + 44)),
+  priest: { ...priestly(manLook(seed + 71), true), style: LOOKS.priest.style },
+  singer: womanLook(seed + 19),
+  boy: ofChild(seed),
+});
+// The same woman sits there all season, whatever happens in front of her mat.
+const sellerFor = (index) => womanLook(Math.floor(unevenness(index + 1, state.turn) * 200) + 5);
 
 function quarrelOf(index, place, time, fights) {
   let quarrel = quarrels.get(index);
@@ -127,9 +152,14 @@ function quarrelOf(index, place, time, fights) {
   if (!quarrel.stage) {
     const seed = Math.floor(unevenness(index + 1, state.turn + quarrel.played) * 200);
     const ways = waysFrom(index, place, "quarrel" + index);
-    quarrel.stage = fights
-      ? streetFight({ looks: fightersFor(seed), ways })
-      : marketPush({ looks: looksFor(seed), ways });
+    if (fights) {
+      quarrel.stage = streetFight({ looks: fightersFor(seed), ways });
+    } else {
+      // Two stories, one after the other, and not always the same one first.
+      const [story, looks] =
+        (state.turn + index + quarrel.played) % 2 ? [procession, bearersFor] : [marketPush, looksFor];
+      quarrel.stage = story({ looks: { ...looks(seed), seller: sellerFor(index) }, ways });
+    }
     quarrel.second = 0;
     quarrel.going = false;
   }

@@ -207,6 +207,7 @@ function workOut(actor, lasts) {
     paceX = lerp(paceX, (next.x - now.x) / STEP, 0.4);
     paceZ = lerp(paceZ, (next.z - now.z) / STEP, 0.4);
     const pace = Math.hypot(paceX, paceZ);
+    const brisk = pace / scale; // short legs have to hurry
     feet.forEach((foot, which) => {
       const other = feet[1 - which];
       if (foot.takes) {
@@ -223,15 +224,15 @@ function workOut(actor, lasts) {
       }
       const home = homeOf(now, which, scale);
       const off = Math.hypot(home[0] - foot.at[0], home[1] - foot.at[1]);
-      const least = clamp(pace * 0.27, 0.042, 0.17);
+      const least = clamp(brisk * 0.27, 0.042, 0.17) * scale;
       const otherHome = homeOf(now, 1 - which, scale);
       const otherOff = Math.hypot(otherHome[0] - other.at[0], otherHome[1] - other.at[1]);
       if (
         off > least &&
-        (!other.takes || off > least * (pace > 0.7 ? 1.6 : 2.4)) &&
+        (!other.takes || off > least * (brisk > 1 ? 1.3 : brisk > 0.7 ? 1.6 : 2.4)) &&
         (other.takes || off >= otherOff)
       ) {
-        foot.takes = clamp(0.36 - pace * 0.17, 0.15, 0.34);
+        foot.takes = clamp(0.36 - brisk * 0.17, 0.15, 0.34);
         foot.since = 0;
         foot.from = foot.at;
         const lands = moments[Math.min(moments.length - 1, i + Math.round(foot.takes / STEP))];
