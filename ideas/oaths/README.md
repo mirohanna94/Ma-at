@@ -4,7 +4,7 @@ Two parts, from a call on 2026-12-30.
 
 ## 1. What you do changes who your pharaoh is
 
-**Asked for, and called essential.** Built, waiting for a yes before it goes live.
+**Asked for, and called essential.** Approved, and in the game since 2026-12-30.
 
 The pharaoh has the same five sliders as everybody else (see [what loyalty changes](../what-loyalty-changes/)). A few deeds
 already pulled on them, but most of what you do didn't. Now nearly everything does.
