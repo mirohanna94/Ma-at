@@ -36,13 +36,17 @@ export async function endReign() {
   sound.mode("hall");
   const crowdLine = verdict.met
     ? "They are lined up along both banks, all the way to the bend, saying your name. You swore an oath in front of them and you kept it."
-    : verdict.oath === "giver"
+    : !verdict.oath
       ? "A few people come down to the river. “" +
         (state.king.f ? "She" : "He") +
-        " said nobody would go hungry,” says one. Nobody answers her."
-      : "A few people come down to the river. “" +
-        (state.king.f ? "She swore she" : "He swore he") +
-        " would,” somebody says. “They all swear.” Then they go home, because it’s getting dark.";
+        " never got as far as swearing anything,” somebody says. “I’d have liked to hear it.” Then they go home, because it’s getting dark."
+      : verdict.oath === "giver"
+        ? "A few people come down to the river. “" +
+          (state.king.f ? "She" : "He") +
+          " said nobody would go hungry,” says one. Nobody answers her."
+        : "A few people come down to the river. “" +
+          (state.king.f ? "She swore she" : "He swore he") +
+          " would,” somebody says. “They all swear.” Then they go home, because it’s getting dark.";
   await showPage(
     DEATH_LINES[verdict.how](verdict.king) +
       (verdict.nick ? " " + (state.king.f ? "She" : "He") + " was called “" + verdict.nick + ".”" : ""),
@@ -78,7 +82,9 @@ export async function endReign() {
         : passed
           ? [
               "Scorned, and pure.",
-              "They will say you never did what you swore to do. Osiris moves over and makes room for you.",
+              (verdict.oath
+                ? "They will say you never did what you swore to do."
+                : "They hardly had time to learn your name.") + " Osiris moves over and makes room for you.",
             ]
           : ["Scorned, and eaten.", "No song, and nobody left to hear it."];
   const entries = state.log
@@ -202,7 +208,7 @@ function showWholeStory() {
             ". " +
             ending.years +
             " years. " +
-            (ending.met ? "Kept the oath" : "Broke the oath") +
+            (ending.met ? "Kept the oath" : ending.oath === null ? "Never swore an oath" : "Broke the oath") +
             ", " +
             (ending.pass ? "and the heart was light." : "and the heart was eaten."),
         ),
