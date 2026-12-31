@@ -1,6 +1,6 @@
 // The sailing scenes: out to a city, and home again when the season ends.
 import { homeName } from "../palace/name.js";
-import { citySpot } from "../art/spots.js";
+import { citySpot, mooringSpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { clamp } from "../lib/maths.js";
 import { fromRiver, PALACE_QUAY_X, PALACE_X, riverZ } from "../map/geography.js";
@@ -50,7 +50,7 @@ function goByRiver(spot, cityIndex, ruined, arrived) {
   state.portOld = ruined ? 1 : 0;
   loadCityEarly(cityIndex);
   sail(
-    spot,
+    ruined ? spot : mooringSpot(cityIndex),
     (eastward ? "Upriver to " : "Downriver to ") + CITIES[cityIndex].n,
     eastward ? "The wind’s behind you. Tap to skip." : "The river does half the work. Tap to skip.",
     () => {

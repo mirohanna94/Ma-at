@@ -52,6 +52,7 @@ export function settleMines() {
   }
 }
 
+export const seamIdOf = (metal) => minesNow().at[metal];
 export const seamOf = (metal) => SEAMS[minesNow().at[metal]] ?? SEAMS[metal === "gold" ? "first" : "copper"];
 export const isThin = (seam) => seam.left / seam.was < THIN;
 const digging = (metal) => minesNow().seams[minesNow().at[metal]];

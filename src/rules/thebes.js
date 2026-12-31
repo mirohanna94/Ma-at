@@ -8,32 +8,17 @@
 //            child (a trade, "pen" or "home"), childYear, childReign, childBy and childByF (whose reign it was), and grown once she has been to court
 //   faces    who works there, so that they look the same next time
 import { state } from "./state.js";
-import { guildById, guildsIn } from "../guilds/guilds.js";
+import { SIDES, settleGuilds } from "./city-quarters.js";
 import { random } from "./random.js";
 
 export const THEBES = 4;
-export const SIDES = ["south", "north"];
+export { SIDES };
 
 export const thebes = () => (state.thebes ??= {});
 export const home = () => (thebes().home ??= { lame: random() < 0.5 ? 1 : 0 });
 
 // The guild in each quarter. One that has begun moves into whichever is empty, and stays there.
-export function guildsBySide() {
-  const quarters = (thebes().quarters ??= {});
-  const here = guildsIn(THEBES);
-  for (const side of SIDES) {
-    if (!here.some((guild) => guild.id === quarters[side])) {
-      delete quarters[side];
-    }
-  }
-  for (const guild of here) {
-    const free = SIDES.find((side) => !quarters[side]);
-    if (free && !SIDES.some((side) => quarters[side] === guild.id)) {
-      quarters[free] = guild.id;
-    }
-  }
-  return Object.fromEntries(SIDES.map((side) => [side, quarters[side] ? guildById(quarters[side]) : null]));
-}
+export const guildsBySide = () => settleGuilds(THEBES, (thebes().quarters ??= {}));
 
 // The large thing that the pharaoh asked a guild to make can be asked for again in another reign.
 export const workIsDone = (guild) => guild.work?.reign === state.reign;

@@ -6,6 +6,7 @@ import { companiesAt, companies, menIn, onTheRiver, shoots } from "../army/compa
 import { citiesWithSoldiers } from "../army/army-season.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
 import { underSail } from "../art/sails.js";
+import { groundHeight } from "../art/ground.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CITY_SPOTS, RIVER_END, riverZ, VIEW_MIN_X } from "../map/geography.js";
@@ -333,3 +334,17 @@ export function animateCamps(seconds, time) {
 
 // Where the camps are, for the labels and for trying things out.
 export const campsNow = () => [...tents].map(([city, { place }]) => ({ city, place }));
+
+/** Where poles can stand at the two ends of every camp whose tents are up. */
+export const campsStanding = () =>
+  new Map(
+    [...tents]
+      .filter(([, { up }]) => up >= 1)
+      .map(([city, { place }]) => [
+        city,
+        [-1.75, 1.6].map((along) => {
+          const [x, z] = at(place, along, 0.35);
+          return [x, groundHeight(x, z), z];
+        }),
+      ]),
+  );

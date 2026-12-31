@@ -2,7 +2,9 @@
 import { nameTheHome } from "../palace/name.js";
 import { inUnits } from "../text/amounts.js";
 import { drawFace } from "../art/faces.js";
-import { carvedFace } from "../art/forty-faces.js";
+import { carvedFace, crownedFace } from "../art/forty-faces.js";
+import { crownPicture, isTall, withCrown } from "../art/worn-crowns.js";
+import { crownOn } from "../regalia/store.js";
 import { addCarving } from "../art/carved-face.js";
 import { bandsFor, groundFor, pieceOfStone } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
@@ -64,7 +66,7 @@ function drawStanding(found) {
 function drawPortrait({ who, mood }, person, picture) {
   const portrait = byId("pic");
   if (picture) {
-    const face = picture.cloneNode();
+    const face = picture instanceof HTMLCanvasElement ? picture : picture.cloneNode();
     face.className = "face real";
     face.decoding = "sync"; // drawn together with the words, not a moment later
     portrait.replaceChildren(face);
@@ -102,7 +104,7 @@ async function fillDialog(scene) {
   if (scene.city && !cityIsOpen()) {
     byId("dlg").hidden = true;
     // If the graphics card gives up, the same conversation goes on without the city behind it.
-    await openCityView(scene.city, () => fillDialog(shown));
+    await openCityView(scene.city);
   }
   shown = scene;
   const showRoom = await readyRoom(scene.room);
@@ -116,9 +118,15 @@ async function fillDialog(scene) {
     wallShown = picture ? scene.wall : undefined;
   }
   const person = personFor(scene.who) || personFor("vizier");
-  const faceIn = (mood) => carvedFace(scene.who, person, mood);
+  const crown = crownOn(scene.who, person.n);
+  const worn = crown?.kind;
+  const crowned = worn === "vulture";
+  const faceIn = (mood) => (crowned ? crownedFace : carvedFace)(scene.who, person, mood);
   const face = faceIn(scene.mood);
-  const picture = face && (await readyPicture(face));
+  let picture = face && (await readyPicture(face));
+  if (picture && worn && !crowned) {
+    picture = withCrown(picture, await readyPicture(crownPicture(crown)), worn, face);
+  }
   if (face) {
     fetchPictures(["calm", "pleased", "angry", "afraid", "hurt"].map(faceIn)); // for whatever they feel next
   }
@@ -127,6 +135,7 @@ async function fillDialog(scene) {
   byId("card").classList.toggle("unseen", !!scene.unseen);
   byId("dlg").hidden = false;
   drawPortrait(scene, person, picture);
+  byId("card").classList.toggle("crowned", (crowned || isTall(worn)) && !!picture && !scene.unseen);
   byId("nm").textContent = person.n;
   byId("nm").append(make("small", "", person.r + (person.nick ? ", “" + person.nick + "”" : "")));
   byId("txt").textContent = inUnits(scene.kind === "crown" ? scene.text : say(scene.text));

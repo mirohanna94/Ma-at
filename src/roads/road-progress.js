@@ -1,5 +1,6 @@
 // How far the map shows each road and canal. The rules count in seasons, but the builders work every day, so what is shown
 // grows a little at a time, all through the season, and has caught up with the rules when the season ends.
+import { fieldsOf, nextFields } from "../canals/making-fields.js";
 import { clamp } from "../lib/maths.js";
 import { roadAt } from "../map/road-lines.js";
 import { landHasTurned } from "../movement/season-turn.js";
@@ -56,6 +57,12 @@ export function passRoadTime(seconds) {
     one.going = one.shown > before;
   }
 }
+
+/** The share of a canal's fields that should have been made by now, at this time of the season. */
+export const fieldsNow = (road) => {
+  const { x } = roadAt(road.id, 0);
+  return fieldsOf(road) + (landHasTurned(x) ? nextFields(road) * workDone(workAt(x), MONTH) : 0);
+};
 
 const about = (road) => {
   const known = roads.get(road.id);

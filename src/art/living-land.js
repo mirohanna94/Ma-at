@@ -28,6 +28,8 @@ import { brokenStatues } from "../map/rubble.js";
 import { manBoat, noteBoat } from "../movement/boats-afloat.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
 import { RIVER_END, riverZ } from "../map/geography.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
+import { growingTown, growingTowns, livingGrowingTowns } from "../growing-towns/store.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { isDry as isLand } from "../map/waters.js";
 import { crewsOf } from "../rules/city-crews.js";
@@ -234,7 +236,7 @@ function clearCrops() {
   cropSpots.forEach(([x, , z], index) => {
     if (
       !isLand(x, z, 0.45) ||
-      canalRuns(x, z, 0.3) ||
+      canalRuns(x, z, 1.05) || // whoever works on them needs a dry place to stand
       cityCovers(x, z, 0.02) ||
       farms.some((spot) => Math.abs(spot.x - x) < 0.95 && Math.abs(spot.z - z - 0.1) < 0.85)
     ) {
@@ -288,6 +290,9 @@ export function showLand() {
       .join("+"),
     state.woods && Object.values(state.woods.trees).join(),
     crewsOf("wood").length && monthNow(),
+    Object.entries(growingTowns())
+      .map(([id, { size, governor }]) => id + Math.round(size) + (governor ? "g" : ""))
+      .join(),
     livingSettlements()
       .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))
       .join(),
@@ -569,7 +574,10 @@ function countLife(land) {
   const hearths = livingSettlements().flatMap((id) =>
     SETTLEMENT_SPOTS[id].houses.slice(0, settlements()[id].size).filter((house, index) => index % 6 === 1),
   );
-  fires = [...hearths, ...lived.filter((spot) => spot.size >= 3)].slice(0, 40);
+  const newHearths = livingGrowingTowns().flatMap((id) =>
+    GROWING_SPOTS[id].houses.slice(0, growingTown(id).size).filter((plot, index) => index % 6 === 1),
+  );
+  fires = [...hearths, ...newHearths, ...lived.filter((spot) => spot.size >= 3)].slice(0, 40);
 }
 
 function placeMover(pool, x, y, z, size, turn) {

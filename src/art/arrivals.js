@@ -42,6 +42,9 @@ const WAYS = {
       "namingStone",
       "victoryStela",
     ],
+    ..."bastet ptah heryshef thoth amun neith osiris horus khnum hathor anubis"
+      .split(" ")
+      .map((god) => "townGod-" + god),
     ...["enemyStone", "memorialStone", "memorialStoneTall", "lossStone"],
   ],
   spread: [

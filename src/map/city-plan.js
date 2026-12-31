@@ -289,11 +289,12 @@ export function planCity(spec) {
     ) / RUNS_OUT.length;
 
   // Its ground, in small squares: the city's own floor.
-  function floorSquares(step) {
+  // `reached` can be another answer than that of the houses, for a town with squares outside them.
+  function floorSquares(step, reached = reachedAt) {
     const squares = [];
     for (let u = -ALONG - 2; u < ALONG + 2; u += step) {
       for (let v = -(spec.apron ?? 0) * step; v < DEEP + 2; v += step) {
-        const from = reachedAt(u + step / 2, Math.max(v + step / 2, 0.4));
+        const from = reached(u + step / 2, Math.max(v + step / 2, 0.4));
         if (from < LARGEST + 0.02) {
           squares.push({ u, v, from });
           if (v <= 0 && v - step < -(spec.apron ?? 0) * step) {

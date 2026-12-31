@@ -1,4 +1,5 @@
 // How each person looks and what they are called on screen.
+import { pharaohsCrown } from "../regalia/store.js";
 import { COURT_LOOKS } from "../art/faces.js";
 import { CHILDHOOD_COURT } from "../events/as-a-child.js";
 import { childhoodPerson } from "../rules/childhood.js";
@@ -36,7 +37,7 @@ export function kingLook() {
     return childLook({ age: state.childhood.age });
   }
   return {
-    hat: state.king.f ? "crownf" : "nemes",
+    hat: pharaohsCrown()?.kind ?? (state.king.f ? "crownf" : "nemes"),
     skin: state.king.from === "took" && state.newHouse === "army" ? "#c98e5e" : "#a8683c",
     robe: "#f3ead3",
     young: state.king.age < 18,

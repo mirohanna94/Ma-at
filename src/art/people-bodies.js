@@ -23,7 +23,7 @@ import { world } from "./stage.js";
 import { WIND, wind } from "./wind.js";
 
 export const BONE_COUNT = 19;
-export const MOST_BODIES = 430;
+export const MOST_BODIES = 560;
 const NUMBERS_IN_A_ROW = BONE_COUNT * 2 * 4;
 const LEVELS = 4;
 const CLOSE_LEVELS = 2; // this many of them show folds, braids, eyes and sheen; the rest are plain

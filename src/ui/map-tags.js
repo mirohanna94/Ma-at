@@ -6,6 +6,7 @@ import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
 import { LAND_NAMES } from "../text/land-names.js";
 import { SETTLEMENTS } from "../text/settlements.js";
+import { buildGrowingTags } from "./growing-town-info.js";
 import { showLandInfo } from "./land-info.js";
 import { showCityInfo } from "./map-info.js";
 import { cityDragged } from "./map-input.js";
@@ -52,6 +53,7 @@ export function buildMapTags() {
     settlementTags[id].hidden = true;
     byId("tags").append(settlementTags[id]);
   }
+  buildGrowingTags(() => cityDragged);
   for (const city of [...WOOD_CITIES, ...VALLEY_IDS]) {
     for (const kind of WOOD_CITIES.includes(city) ? ["wood", "grove"] : ["valley"]) {
       const element = make("div", "settlement wood");

@@ -3,6 +3,7 @@
 import { put, handsIn, inMonth, turnOf, speaksFrom, worker, JOB_NUMBERS } from "./job-tools.js";
 import { putThing } from "../../art/river-life-models.js";
 import { groundHeight } from "../../art/ground.js";
+import { showOldCarving } from "../../art/temple-carvings.js";
 import { clamp, lerp } from "../../lib/maths.js";
 import { workSpot } from "../../map/geography.js";
 import { unevenness } from "../../map/land-spots.js";
@@ -107,6 +108,7 @@ export function animateOldTemple(time) {
     drawColumn(place, i, fall, turn < 0 ? 1 : cleared);
     // The wall behind goes with the second row, which is the last to be pulled down.
     if (i < IN_A_ROW) {
+      showOldCarving(i, fall < 1, place.x, groundHeight(place.x, spot.z - 0.8) + 0.05, spot.z - 0.8);
       put(fall < 1 ? "oldWall" : "brokenWall", place.x, spot.z - 0.8, { lift: 0.05 });
     }
   }

@@ -45,7 +45,7 @@ function cutReeds(place, number, time, done, _, { step }) {
   work(place, 0.15, 0.55, [0.4, -1], "talk", number + 4, beat);
 }
 
-function layStrips(place, number, time, done, _, { step }) {
+export function layStrips(place, number, time, done, _, { step }) {
   const { reeds, bundles: most, presses } = BY_SKILL[step];
   reedBed(place, reeds + LONG_AGO, 1, time, reeds);
   bundles(place, Math.ceil((1 - done) * most));
@@ -54,7 +54,7 @@ function layStrips(place, number, time, done, _, { step }) {
   drawCarrier(bankOf(place, 1.15), at(place, 1.1, 0.4), number + 4, time, "waterYoke");
 }
 
-function dryInTheSun(place, number, time, done, _, { step }) {
+export function dryInTheSun(place, number, time, done, _, { step }) {
   const known = BY_SKILL[step];
   reedBed(place, Math.max(4, known.reeds - 5), 0.55, time);
   drySheets(place, number, time, done, known);

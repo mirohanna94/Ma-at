@@ -5,16 +5,19 @@ import { allWays, SEAMS } from "./mine-spots.js";
 import { riverZ, WIDER } from "./geography.js";
 import { FARM_SPOTS } from "./land-spots.js";
 import { CAMPS } from "./river-life-spots.js";
+import { GROWING_SPOTS } from "./growing-town-spots.js";
 import { SETTLEMENT_SPOTS } from "./settlement-spots.js";
 import { inQattara, oasisGreen, outInRedSea, QATTARA } from "./waters.js";
 import { WOODS } from "./wood-spots.js";
 import { clamp, lerp } from "../lib/maths.js";
 
-// Where the east has to stay low, and how far around each place.
+// Where the east has to stay low, how far around each place, and how soon the hills may begin after that. The towns that may grow by
+// themselves lie close under them.
 const LOW_PLACES = [
   ...Object.values(SEAMS).map((seam) => [seam, ["first", "copper"].includes(seam.id) ? 9 : 5]),
   ...DESERT_PLACES.map((place) => [place, 4.2]),
   ...Object.values(SETTLEMENT_SPOTS).map((place) => [place, 4]),
+  ...Object.values(GROWING_SPOTS).map((place) => [place, 2.8, 1.5]),
   ...CAMPS.map((camp) => [camp, 2.6]),
   ...Object.values(WOODS).flatMap((trees) => trees.map((tree) => [tree, 1])),
   ...Object.values(FARM_SPOTS).flatMap((farms) => farms.map((farm) => [farm, 1.4])),
@@ -31,12 +34,12 @@ const TO_Z = 38;
 const WIDE = TO_X - FROM_X + 1;
 const RISE = 3.5; // how far it takes the hills to come up to their full height
 const room = new Float32Array(WIDE * (TO_Z - FROM_Z + 1)).fill(1);
-for (const [{ x, z }, reach] of LOW_PLACES) {
-  const far = reach + RISE;
+for (const [{ x, z }, reach, rise = RISE] of LOW_PLACES) {
+  const far = reach + rise;
   for (let atZ = Math.max(FROM_Z, Math.ceil(z - far)); atZ <= Math.min(TO_Z, z + far); atZ++) {
     for (let atX = Math.max(FROM_X, Math.ceil(x - far)); atX <= Math.min(TO_X, x + far); atX++) {
       const at = (atZ - FROM_Z) * WIDE + atX - FROM_X;
-      room[at] = Math.min(room[at], clamp((Math.hypot(atX - x, atZ - z) - reach) / RISE, 0, 1));
+      room[at] = Math.min(room[at], clamp((Math.hypot(atX - x, atZ - z) - reach) / rise, 0, 1));
     }
   }
 }

@@ -122,7 +122,26 @@ export function drawFace(look, mood = "calm", { carved = false } = {}) {
   const wrinkles = look.old
     ? `<path d="M84 70 Q80 74 80 80 M62 60 q4 3 9 2 M58 38 q8 -3 14 -1" stroke="${dark}" stroke-width="1.3" fill="none"/>`
     : "";
+  const snake = `<path d="M84 30 Q92 28 90 18 Q88 12 93 11 Q98 14 95 22 Q95 32 85 34Z" fill="#c9a227" stroke="${INK}" stroke-width="1"/>`;
   const hats = {
+    // The crowns from the room of crowns (src/regalia/).
+    blue: `<path d="M52 48 Q42 40 33 26 Q26 8 44 2 Q62 -6 78 4 Q88 12 85 33 L54 43Z" fill="#1d4bb0" stroke="${INK}" stroke-width="1"/><path d="M35 27 Q58 10 86 21" stroke="#e2a63c" stroke-width="1.6" fill="none"/>${[
+      [42, 12],
+      [52, 7],
+      [62, 5],
+      [72, 8],
+      [44, 29],
+      [54, 24],
+      [64, 21],
+      [74, 20],
+      [51, 35],
+      [61, 31],
+      [71, 28],
+    ]
+      .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="none" stroke="#e2a63c"/>`)
+      .join("")}<path d="M85 34 L53 45 L51 38 L85 27Z" fill="#e2a63c"/>${snake}`,
+    double: `<path d="M44 26 Q48 12 54 4 Q58 -2 56 -6 Q64 -9 70 -6 Q68 0 72 8 Q80 16 82 26Z" fill="#f3ead6" stroke="${INK}" stroke-width="1"/><path d="M85 34 L48 45 Q38 30 32 -4 L38 -5 Q42 12 48 20 L84 15Z" fill="#a5281a" stroke="${INK}" stroke-width="1"/><path d="M85 35 L50 46 L48 42 L85 31Z" fill="#e2a63c"/>${snake}`,
+    band: `<path d="M84 36 Q82 16 60 15 Q36 17 32 46 Q28 76 24 104 L48 106 Q50 82 51 60 L58 42Z" fill="${INK}"/><path d="M85 34 L36 45 L35 39 L85 28Z" fill="#b98246"/><path d="M42 41h2M52 39h2M62 36.5h2M72 34h2" stroke="#2f9c93" stroke-width="3"/>${snake}`,
     nemes: `<path d="M84 34 Q80 14 58 14 Q34 16 31 44 Q27 72 18 98 L46 102 Q50 82 51 62 L57 42Z" fill="#e3b53a"/>${[0, 1, 2, 3, 4, 5, 6].map((item) => `<path d="M${31 - item * 1.7} ${46 + item * 8} L${51 - (item > 3 ? 1 : 0)} ${50 + item * 7.6}" stroke="#1f5fa8" stroke-width="4"/>`).join("")}<path d="M84 35 L55 43 L53 36 Q66 24 83 28Z" fill="#c9912a"/><path d="M84 30 Q92 28 90 18 Q88 12 93 11 Q98 14 95 22 Q95 32 85 34Z" fill="#c9a227" stroke="${INK}" stroke-width="1"/><path d="M82 95 L80 113 Q84 116 88 112 L88 91Z" fill="#1f3f78"/>`,
     crownf: `<path d="M84 36 Q82 16 60 15 Q36 17 32 46 Q28 76 24 104 L48 106 Q50 82 51 60 L58 42Z" fill="${INK}"/><path d="M85 34 L54 42 L52 36 Q66 24 84 27Z" fill="#e3b53a"/><path d="M84 30 Q92 28 90 18 Q88 12 93 11 Q98 14 95 22 Q95 32 85 34Z" fill="#c9a227" stroke="${INK}" stroke-width="1"/><path d="M40 16 Q56 -4 76 14Z" fill="#1f5fa8"/>`,
     bald: `<path d="M47 36 Q50 20 70 21 Q80 22 83 32" fill="none" stroke="${dark}" stroke-width="1.4"/>${look.bare ? "" : '<path d="M58 128 Q42 108 26 104" stroke="#e9c46a" stroke-width="13" fill="none"/><g fill="#17120f"><circle cx="30" cy="106" r="2"/><circle cx="39" cy="110" r="2"/><circle cx="46" cy="117" r="2"/><circle cx="35" cy="112" r="1.6"/><circle cx="51" cy="124" r="2"/></g>'}`,

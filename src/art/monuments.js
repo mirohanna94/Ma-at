@@ -2,6 +2,7 @@
 import { Group } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { buildInRows } from "./being-built.js";
+import { COURSE, cutStone } from "./cut-stone.js";
 import { BLUE, RED } from "./palette.js";
 import { goldLook, goldTip, smoothPyramid } from "./pyramids.js";
 import { addMesh, box, cylinder, builtMaterial, placeShape } from "./shapes.js";
@@ -34,7 +35,7 @@ export function setMonumentsShown(value) {
 // it's pulled up on ropes.
 const HALL = { from: 0, to: 0.55, rows: 10, wide: 2.3, deep: 1.4, high: 1.27, at: [0, -0.6] };
 const PYLON = { from: 0.4, to: 0.93, rows: 14, wide: 3.1, deep: 1, high: 1.65, at: [0, 0.5] };
-const PYRAMID = { from: 0, to: 0.85, rows: 11, wide: 2.3, deep: 2.3, high: 1.75, at: [0, 0] };
+const PYRAMID = { from: 0, to: 0.85, rows: 17, wide: 2.3, deep: 2.3, high: 17 * COURSE, at: [0, 0] };
 const FORT = { from: 0, to: 0.95, rows: 9, wide: 2.1, deep: 1.9, high: 1.1, at: [0, 0] };
 
 // Before a greater temple is begun, what is left of the one that was destroyed is taken down, row by row from the top.
@@ -77,8 +78,8 @@ const BANDS = () =>
 export function monumentModel(type, progress, bare, { before, stones } = {}) {
   const group = new Group();
   const steps = []; // what to do for each part when the work has come further
-  const laid = (shape, plan, [x, y, z], options = {}) => {
-    const mesh = addMesh(shape, builtMaterial, x, y, z, 0, group);
+  const laid = (shape, plan, [x, y, z], { look = builtMaterial, ...options } = {}) => {
+    const mesh = addMesh(shape, look, x, y, z, 0, group);
     let work;
     steps.push((share) => {
       if (share < 1 || work) {
@@ -99,13 +100,14 @@ export function monumentModel(type, progress, bare, { before, stones } = {}) {
     if (progress < 1 || bare) {
       const parts = Array.from({ length: rows }, (_, i) => {
         const much = Math.max(0.08, wide * (1 - (i + 1) / rows)); // inside the casing that comes later
-        return box(much, (high / rows) * 1.02, much, i % 2 ? "#f2dcb0" : "#e8cc97", 0, (high / rows) * i, 0);
+        return box(much, (high / rows) * 1.02, much, i % 2 ? "#dcbf8a" : "#d2b17c", 0, (high / rows) * i, 0);
       });
-      laid(mergeGeometries(parts), PYRAMID, [0, 0.05, 0], { colour: "#e2c48c" });
+      laid(mergeGeometries(parts), PYRAMID, [0, 0.05, 0], { look: cutStone, colour: "#dcbf8a", brick: 0.2 });
     }
     if (!bare) {
       // The smooth casing goes on from the ground up, and the golden tip last of all.
-      laid(smoothPyramid(1.78, 2.35), { from: PYRAMID.to, to: 0.99, rows: 14 }, [0, 0.05, 0], {
+      laid(smoothPyramid(1.78, 2.35), { from: PYRAMID.to, to: 0.99, rows: 16 }, [0, 0.05, 0], {
+        look: cutStone,
         shell: true,
       });
       const tip = addMesh(goldTip(1.78, 2.35), goldLook, 0, 0.05, 0, 0, group);

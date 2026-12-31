@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { wakeLength } from "../src/movement/wake-size.js";
-import { withMouth } from "../src/art/river-mouths.js";
+import { AT_RIVER, leavesRiver, opensTo, withoutMouth } from "../src/map/mouth-lines.js";
 import { STREAMS } from "../src/map/waters.js";
 import { riverZ } from "../src/map/geography.js";
 import { riverHalfWidth } from "../src/map/river-shape.js";
@@ -17,12 +17,11 @@ test("a bigger boat leaves a longer wake, a faster one too, and one that lies st
 });
 
 test("the channels open out at the bank and never lie on top of the river", () => {
-  for (const { line } of STREAMS) {
-    const rows = withMouth(line, 0.106);
-    for (const { x, z, height, solid } of rows) {
-      const past = Math.abs(z - riverZ(x)) - riverHalfWidth(x);
-      assert.ok(past > 0.1 || height < -0.1 || !solid, `${x.toFixed(1)} lies at ${height}`);
+  for (const { line, half } of STREAMS.filter((stream) => leavesRiver(stream.line))) {
+    for (const [x, z] of withoutMouth(line)) {
+      assert.ok(Math.abs(z - riverZ(x)) - riverHalfWidth(x) > 1, `${x.toFixed(1)} lies on the river`);
     }
-    assert.ok(rows[1].wide >= rows.at(-1).wide);
+    assert.ok(opensTo(0, half, AT_RIVER) > half * 1.8);
+    assert.equal(opensTo(AT_RIVER.join, half, AT_RIVER), half);
   }
 });

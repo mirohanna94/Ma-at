@@ -14,6 +14,7 @@ import { marchWaits } from "./scene.js";
 import { brotherTakesOver, chiefArrives, somethingIsWrong } from "./talks.js";
 import { meetOnTheRoad } from "../roads/enemies-on-the-road.js";
 import { comeByMineRoad, roadTemptsThem } from "../mines/enemies-by-mine-road.js";
+import { townsAreInTheWay } from "../growing-towns/season.js";
 import { ridersKeepPeace } from "../horses/horses.js";
 import { childAsks, leaderFindsOut, warnPharaoh } from "./warning.js";
 
@@ -59,6 +60,7 @@ export function invasionPassesSeason() {
       return;
     }
     comeByMineRoad();
+    townsAreInTheWay();
     march().rumour = random() < (march().inside ? 0.85 : 0.35) ? 1 : 0;
     march().child = random() < 0.6 ? 1 : 0;
     warnPharaoh();

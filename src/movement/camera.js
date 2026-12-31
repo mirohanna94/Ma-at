@@ -26,7 +26,16 @@ import {
 import { raid } from "./raid-clock.js";
 import { MAP_LENS, ride, rideOn, riding, RIVER_LENS } from "./river-camera.js";
 import { mayBeCity } from "../map/growing-cities.js";
-import { PALACE_X, riverZ, VIEW_EAST, VIEW_MAX_X, viewMinX, VIEW_WEST } from "../map/geography.js";
+import { yardsOf } from "../map/district-ground.js";
+import {
+  CITY_SPOTS,
+  PALACE_X,
+  riverZ,
+  VIEW_EAST,
+  VIEW_MAX_X,
+  viewMinX,
+  VIEW_WEST,
+} from "../map/geography.js";
 
 export const view = {
   x: PALACE_X,
@@ -285,7 +294,20 @@ export function moveCamera(seconds) {
   stage.fog.near = view.d * 1.3 + 14;
   stage.fog.far = view.d * 2.6 + 60;
   const inside = Math.max(flight.at, rise.at);
-  lightTheLand(seconds, { x: -view.x, z: lookZ, distance: view.d, zoom: zoomScale, inside });
+  // The shadows of a town that you walk into only have to cover what you see of it, so they can be sharper.
+  const clear = clearLight(lookZ);
+  const zoom = zoomScale * lerp(1, clamp(view.d / 15, 0.45, 1), clear);
+  lightTheLand(seconds, { x: -view.x, z: lookZ, distance: view.d, zoom, inside, clear });
+}
+
+// How much we look into a town with sharper light: all of it close by, and none far off or over other land.
+const LIT = CITY_SPOTS.filter(({ id }) => yardsOf(id).length);
+function clearLight(lookZ) {
+  const towns = LIT.map(({ x, s }) => {
+    const away = Math.hypot(view.x - x, (lookZ - riverZ(x) - s * 3) * 0.8);
+    return (1 - clamp((away - 7) / 9, 0, 1)) * (1 - clamp((view.d - 22) / 16, 0, 1));
+  });
+  return Math.max(0, ...towns);
 }
 
 export function watchWindowSize() {

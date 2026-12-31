@@ -7,6 +7,7 @@ import { NUBIAN_PLACES, RAPIDS } from "./foreign-lands.js";
 import { FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
 import { atLanding, BANK_SPOTS, CAMPS, PASTURES, YARDS } from "./river-life-spots.js";
 import { fieldEdge } from "./river-shape.js";
+import { GROWING_SPOTS } from "./growing-town-spots.js";
 import { SETTLEMENT_SPOTS } from "./settlement-spots.js";
 import { ARMS, coastAt, FAYUM_LAKE, HIPPO_POOL, isDry, outInRedSea } from "./waters.js";
 import { WOODS } from "./wood-spots.js";
@@ -154,6 +155,7 @@ const lived = [
   [Object.values(FARM_SPOTS).flat(), 2.2],
   [Object.values(WOODS).flat(), 1.8],
   [Object.values(SETTLEMENT_SPOTS), 5],
+  [Object.values(GROWING_SPOTS), 3.3],
   [DESERT_PLACES, 5.4],
   [CAMPS, 4.6],
   [PASTURES, 2.8],
@@ -261,6 +263,7 @@ const crowded = [
   [Object.values(FARM_SPOTS).flat(), 2],
   [Object.values(WOODS).flat(), 1.7],
   [Object.values(SETTLEMENT_SPOTS), 4.6],
+  [Object.values(GROWING_SPOTS), 3.8],
   [DESERT_PLACES, 4.6],
   [CAMPS, 3.3],
   [PASTURES, 2.6],

@@ -1,6 +1,7 @@
 // The rooms of the palace: a real painted wall behind an ordinary conversation, and the light on it. A scene asks for one with
 // `room`. The pictures are in public/rooms/, cut from the museum's by tools/palace-room/, and the light is in style.css.
 import { byId, make } from "../lib/dom.js";
+import { COLOURS, palaceColour } from "../regalia/store.js";
 import { ROOM_WALLS } from "../text/rooms.js";
 import { readyPicture } from "./wall-picture.js";
 
@@ -14,6 +15,7 @@ export async function readyRoom(room) {
 
 function putUp(room, picture) {
   const dialog = byId("dlg");
+  dialog.style.setProperty("--royal", COLOURS[palaceColour()]?.stone ?? "#24407c");
   if (room && picture === shown?.picture) {
     shown.view.className = "room " + room; // the same wall in another light
     return;

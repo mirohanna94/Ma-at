@@ -64,6 +64,9 @@ import { askToTearUp } from "../mines/scenes.js";
 import { WINDOW } from "../mines/text.js";
 import { ROAD_STONE } from "../roads/text.js";
 import { state } from "../rules/state.js";
+import { canPayFor, giveExtra, workshop } from "../regalia/season.js";
+import { EXTRA_GOLD, HALVES, isPaid } from "../regalia/store.js";
+import { EXTRA } from "../regalia/text.js";
 import { canHold, festivalGuild } from "../festival/rules.js";
 import { theyAskForIt } from "../festival/scenes.js";
 import { sound } from "../sound/music.js";
@@ -229,12 +232,34 @@ function guildRow(guild, missing, index = 0, count = 0) {
     if (guild === festivalGuild() && state.season !== 0) {
       about.append(line(WORDS.festivalWhen));
     }
+    if (guild === workshop()) {
+      about.append(extraGold());
+    }
     if (guild.teaching) {
       about.append(line(fill(WORDS.teaching, { time: timeUntil(guild.teaching) })));
     }
     about.append(buttonsFor(guild, index, count));
   }
   row.append(make("i", "hg", sign), about);
+  return row;
+}
+
+// The painters and the jewellers, in the artisans' own workshop. Either of them can have a little more, or both.
+function extraGold() {
+  const row = make("div", "wall-choice");
+  row.append(make("p", "", EXTRA.title));
+  for (const half of HALVES) {
+    const [name, about] = EXTRA[half];
+    const paid = isPaid(half);
+    const choice = button(
+      name,
+      fill(about, { gold: inWords([["gold", EXTRA_GOLD]]) }),
+      () => giveExtra(half, !paid),
+      !paid && !canPayFor(half),
+    );
+    choice.setAttribute("aria-pressed", String(paid));
+    row.append(choice);
+  }
   return row;
 }
 

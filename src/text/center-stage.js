@@ -8,6 +8,7 @@ export const ON_STAGE = {
   placed: "“{name}” comes to {city}",
   turnedAway: "“{name}”, turned round",
   moved: "“{name}” gets another place",
+  colour: "The palace is painted {colour}",
   water: "The water comes back to {city}",
 };
 export const STATUES_ON_STAGE = {

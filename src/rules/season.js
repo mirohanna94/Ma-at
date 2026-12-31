@@ -15,6 +15,8 @@ import "../events/wine-gifts.js";
 import "../events/house-of-life.js";
 import "../events/later-hunger.js";
 import "../audience/sent-away.js";
+import { growingTownsPassSeason, settlersWork } from "../growing-towns/season.js";
+import "../regalia/scenes.js";
 import { settlementsSendSomebody } from "../events/settlement-visitors.js";
 import { drawEvent } from "../events/events.js";
 import { edfuPassesSeason } from "../events/hathor.js";
@@ -143,6 +145,7 @@ export function passSeason() {
     ...where,
   };
   const working = Object.fromEntries(Object.keys(where).map((place) => [place, handsAt(place)]));
+  settlersWork(working);
   const eaten = grainEaten();
   state.stone = Math.round((state.stone + fetchStone(stoneFrom(working.quarry))) * 100) / 100;
   const dugNow = { gold: 0, copper: mineCopper(working.copper || 0) };
@@ -467,6 +470,7 @@ function seasonHappenings(fromTheRock) {
   faithIsAsked();
   beliefIsAsked();
   settlementsSendSomebody();
+  growingTownsPassSeason();
   landsPassSeason();
   leadersCountTheirMen();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
