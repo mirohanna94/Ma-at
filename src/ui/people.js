@@ -6,6 +6,7 @@ import { findPerson } from "../rules/people-lookup.js";
 import { inTheirNames } from "../rules/people-names.js";
 import { nameTheHome } from "../palace/name.js";
 import { partnerIs } from "../marriage/store.js";
+import { medjayIsHere } from "../rules/medjay.js";
 import { state } from "../rules/state.js";
 import { COURT } from "../text/people.js";
 
@@ -19,6 +20,7 @@ export const TITLES = {
   scribe: "Scribe",
   trader: "Caravans",
   doctor: "Doctor",
+  medjay: "Medjay",
 };
 
 export function childLook(child) {
@@ -142,5 +144,6 @@ export function courtOrder() {
     "eyes",
     "scribe",
     "trader",
+    ...(medjayIsHere() ? ["medjay"] : []),
   ];
 }

@@ -32,6 +32,7 @@ import { CANAAN_TOWNS, LIBYAN_CAMPS, NUBIAN_PLACES } from "../../src/map/foreign
 import { DESERT_PLACES } from "../../src/map/desert-spots.js";
 import { FARM_SPOTS } from "../../src/map/land-spots.js";
 import { CITY_SPOTS, riverZ, workSpot } from "../../src/map/geography.js";
+import { MEDJAY_POST } from "../../src/map/medjay-spots.js";
 import { SEAMS } from "../../src/map/mine-spots.js";
 import { settleMines } from "../../src/mines/mines.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
@@ -43,6 +44,7 @@ import { fleet } from "../../src/rules/boats.js";
 import { feluccas } from "../../src/rules/feluccas.js";
 import { cityCrews } from "../../src/rules/city-crews.js";
 import { landMemory } from "../../src/rules/land.js";
+import { newChief } from "../../src/rules/medjay.js";
 import { state } from "../../src/rules/state.js";
 import { CITIES } from "../../src/text/cities.js";
 import { SETTLEMENTS } from "../../src/text/settlements.js";
@@ -163,6 +165,46 @@ const enemies = {
     el: 0.6,
     az: 2.85,
   })),
+};
+
+// The Medjay by the royal tombs with a large school, and in the streets when they're hard and when they're patient.
+const THEBES = CITIES.findIndex(({ id }) => id === "wst");
+const police = (more) => () => {
+  growCity(THEBES, 75);
+  newChief();
+  Object.assign(state.medjay, more);
+};
+// Beside a patrol in the city, or a chase.
+const thebesStreets = (runsHome) => ({
+  follows: true,
+  at() {
+    const one = globalThis.patrolIn(THEBES, runsHome);
+    return one ? [one.x, one.z] : [cityModels[THEBES].x, cityModels[THEBES].z + 1.2];
+  },
+  d: 1.6,
+  el: 0.8,
+  az: 0.1,
+});
+const medjay = {
+  id: "medjay",
+  group: "cities",
+  name: "The Medjay",
+  forms: [
+    {
+      name: "Their post and the school for scouts",
+      set: police({ school: { level: 3, pupils: "desert", since: 1, ready: 0 } }),
+      at: () => [MEDJAY_POST.x, MEDJAY_POST.z],
+      d: 8,
+      el: 0.62,
+      az: 0.2,
+    },
+    { name: "Hard", set: police({ manner: 1, fear: 80, crime: 15 }), ...thebesStreets() },
+    {
+      name: "Patient, with more thieves about",
+      set: police({ manner: -1, fear: 5, crime: 72 }),
+      ...thebesStreets(true),
+    },
+  ],
 };
 
 const wallPieces = {
@@ -579,6 +621,7 @@ export const THINGS = [
   festival,
   scribesBoat,
   enemies,
+  medjay,
   wallPieces,
   cityWorks,
   ...monuments,

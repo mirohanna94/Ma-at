@@ -12,6 +12,7 @@ import { boatHeightThisSeason } from "./seasons.js";
 import { isBoat, moorBoats } from "../movement/boats-afloat.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
+import { markMedjay } from "./medjay-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
 import { smallMark } from "./small-scenes.js";
 import { markRoads } from "./road-marks.js";
@@ -953,6 +954,7 @@ export function landMarks() {
   }
   markSecretWays();
   markDesert(mark);
+  markMedjay(mark);
   markRoads(mark);
   markWoods(mark);
   markVines();

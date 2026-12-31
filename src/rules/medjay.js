@@ -20,6 +20,8 @@ import { note, queueScene, recordDeed } from "./chronicle.js";
 import { takeName } from "./family.js";
 import { doDeed } from "./feelings.js";
 import { pick, random } from "./random.js";
+import { policePassSeason, whichWasRight } from "../medjay/scenes.js";
+import { streets } from "../medjay/streets.js";
 import { state } from "./state.js";
 
 const VISIT_SEASON = 1;
@@ -27,9 +29,13 @@ const PAY_GRAIN = 4;
 const BITTER = 40; // below this, some of his own men have begun to steal
 
 // The first is Sermontu, a real chief of the Medjay in letters from about 1080 BC.
-function newChief() {
+// Whoever comes after him finds the men as they are, with the same orders and the same school.
+export function newChief() {
+  const { order, manner, crime, fear, school, asked, visits, spoke, here } = streets();
   state.pers.medjay = rollNature(pick(["soldier", "fair", "oldfashioned", "kind"]));
   state.medjay = {
+    ...{ order, manner, crime, fear },
+    ...(state.medjay ? { school, asked, visits, spoke, here } : {}),
     n: state.medjay ? takeName(MEDJAY_NAMES) : takeName([FIRST_CHIEF]),
     L: 55,
     met: 0,
@@ -53,7 +59,10 @@ export function medjayPerson() {
 
 export const medjayIsHere = () => !!state.medjay && state.medjay.here === state.turn;
 
-const pleased = (change) => {
+/** "court", "home", or null for somebody whom the pharaoh hasn't met. */
+export const chiefIsAt = () => (medjayIsHere() ? "court" : state.medjay?.met ? "home" : null);
+
+export const pleased = (change) => {
   chief().L = clamp(chief().L + change, 0, 100);
 };
 
@@ -248,6 +257,7 @@ const BUSINESS = { pay: payIsLate, tracks: tracksInTheSand, twoMen: whatTwoMenSa
 
 // Once a year, when the river has gone down. The first visit is only to meet the pharaoh.
 export function medjayPassSeason() {
+  policePassSeason();
   if (state.season !== VISIT_SEASON) {
     return;
   }
@@ -261,6 +271,10 @@ export function medjayPassSeason() {
   if (!now.met) {
     now.met = 1;
     queueScene(introduction(fill(now === before ? FIRST_MEETING : NEW_CHIEF)));
+    return;
+  }
+  if (!streets().asked) {
+    queueScene(whichWasRight());
     return;
   }
   now.last = pick(Object.keys(BUSINESS).filter((name) => name !== now.last));

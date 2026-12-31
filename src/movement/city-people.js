@@ -21,6 +21,7 @@ import { shineAt } from "../art/moving-lights.js";
 import { night as bedtime } from "./night-clock.js";
 import { childLook, townLook } from "./looks.js";
 import { jobPose, walkPose } from "./poses.js";
+import { patrolsOn } from "./medjay-patrols.js";
 import { drawTownsperson } from "./skeleton.js";
 
 const CHILD = 0.68;
@@ -45,6 +46,7 @@ const GOALS = {
     back: ["breadBasket", "basket"],
   },
   temple: { stays: 28, job: "pray", there: ["breadBasket", undefined, "basket"], back: [undefined] },
+  patrol: { stays: 16 }, // and the rest is in medjay-patrols.js
   river: { stays: 10, job: "watch", there: [undefined, "basket"], back: ["waterYoke", undefined] },
 };
 const STANDING = ["talk", "watch", "talk"];
@@ -79,6 +81,9 @@ function gather(plan) {
       });
     }
   });
+  for (const one of patrolsOn(ways, NUMBERS + plan.index * 1000 + 500000)) {
+    list.push({ ...one, size: CITIZEN_SIZE * (one.child ? CHILD : 1.04) });
+  }
   return { folk: list, city: grownCities[plan.index] };
 }
 
@@ -99,8 +104,14 @@ export function buildCityPeople() {
   women = crowdOf(farWomen, womenIn);
 }
 
-const roundOf = ({ way, goal, behind }) =>
-  (way.long / PACE + behind / PACE) * 2 + GOALS[goal].stays + AT_HOME;
+// Those who go together set out together again, also when one of them is `last` to get home.
+const paceHome = ({ runsHome }) => (runsHome ? RUN : PACE);
+const roundOf = (one) =>
+  one.way.long / PACE +
+  one.way.long / paceHome(one) +
+  ((one.last ?? one.behind) / PACE) * 2 +
+  GOALS[one.goal].stays +
+  AT_HOME;
 
 // Whoever is on their way somewhere turns round where they are, and whoever has arrived sets out for home.
 function turnBack(one, time) {
@@ -110,7 +121,7 @@ function turnBack(one, time) {
   const homeward = walk + late + GOALS[one.goal].stays + late;
   if (now < homeward) {
     const walked = Math.max(0, Math.min(walk, now - late));
-    one.skips = (one.skips ?? 0) + homeward + walk - walked - now;
+    one.skips = (one.skips ?? 0) + homeward + (one.way.long - walked * PACE) / paceHome(one) - now;
   }
 }
 
@@ -135,7 +146,7 @@ function keepHours(one, time) {
     return;
   }
   one.inBed = inBed;
-  if (one.goal === "stay") {
+  if (one.goal === "stay" || one.goal === "patrol") {
     return;
   }
   if (inBed) {
@@ -177,7 +188,8 @@ function hide(one, { plan, size }, isAfraid, seconds, spot, pace) {
 const wrapped = (time, round) => ((time % round) + round) % round;
 
 // Where somebody is now, and what they are doing: { x, z, turn, walked, job, load }.
-function whereNow({ way, goal, luck, number, behind, skips = 0 }, time, facing) {
+function whereNow(one, time, facing) {
+  const { way, goal, luck, number, behind, skips = 0, role } = one;
   const { long, points } = way;
   if (goal === "stay") {
     const job = STANDING[number % STANDING.length];
@@ -186,30 +198,31 @@ function whereNow({ way, goal, luck, number, behind, skips = 0 }, time, facing) 
   const { stays, job, there = [undefined], back = [undefined] } = GOALS[goal];
   const walk = long / PACE;
   const late = behind / PACE;
-  const now = wrapped(time + luck * 977 + skips, (walk + late) * 2 + stays + AT_HOME);
+  const now = wrapped(time + luck * 977 + skips, roundOf(one));
   const goes = now < walk + late;
   const since = goes ? now - late : now - walk - late - stays - late;
-  const walked = Math.max(0, Math.min(long, since * PACE));
+  const walked = Math.max(0, Math.min(long, since * (goes ? PACE : paceHome(one))));
   const at = goes ? walked : long - walked;
-  const moving = since > 0 && since < walk;
+  const moving = since > 0 && since < (goes ? walk : long / paceHome(one));
   // Halfway between where they come from and where they go, which takes the edge off a corner.
   const [fromX, fromZ] = placeOnWay(way, Math.max(0, at - CORNER));
   const [toX, toZ] = placeOnWay(way, Math.min(long, at + CORNER));
   const [x, z] = placeOnWay(way, at);
   const sign = goes ? 1 : -1;
   const turn = Math.atan2((toX - fromX) * sign, (toZ - fromZ) * sign);
-  const aside = TO_ONE_SIDE * Math.min(1, at / CORNER, (long - at) / CORNER);
+  const aside = (TO_ONE_SIDE + (role?.aside ?? 0)) * Math.min(1, at / CORNER, (long - at) / CORNER);
   const spot = { x: x - Math.cos(turn) * aside, z: z + Math.sin(turn) * aside };
   if (moving) {
     const loads = goes ? there : back;
-    return { ...spot, turn, walked, load: loads[number % loads.length] };
+    const load = role ? role.load?.(goes) : loads[number % loads.length];
+    return { ...spot, turn, walked, load, runs: !goes && one.runsHome };
   }
   const arrived = !goes || since >= walk;
   const isThere = arrived && now < walk + late + stays + late;
   return {
     ...spot,
     turn: isThere && goal === "temple" ? facing + Math.PI : turn,
-    job: isThere ? job : "watch",
+    job: isThere ? (role?.job() ?? job) : "watch",
     atHome: !isThere,
   };
 }
@@ -245,7 +258,11 @@ export function animateCityPeople(time) {
     }
     // Whoever has lost their house, or is afraid, stays inside the next time they get home.
     // While builders are at work on the temple, nobody goes there to pray.
-    const stays = one.luck < away || (one.goal === "temple" && isBuilding) || (one.inBed && !watches(one));
+    const stays =
+      one.luck < away ||
+      (one.role?.comes && !one.role.comes()) ||
+      (one.goal === "temple" && isBuilding) ||
+      (one.inBed && !watches(one));
     if (stays !== !!one.gone && (spot.atHome || !one.seen) && one.goal !== "stay") {
       one.gone = stays;
     }
@@ -258,7 +275,7 @@ export function animateCityPeople(time) {
     }
     const { turn, walked, job, load } = spot;
     const [x, z] = roundRubble(spot.x, spot.z, turn);
-    const runs = !!night;
+    const runs = !!night || spot.runs;
     if (one.torch) {
       const [ahead, high] = [0.17 * one.size, 0.6 * one.size];
       shineAt(x + Math.sin(turn) * ahead, STREET_LEVEL + high, z + Math.cos(turn) * ahead, 7 * one.size);
@@ -277,7 +294,7 @@ export function animateCityPeople(time) {
           : walkPose(
               walked / (STRIDE * one.size * (runs ? 2 : 1)),
               runs ? 1.3 : 1,
-              one.child || runs ? undefined : load,
+              (one.child && !one.role) || night ? undefined : load,
               beat,
               runs,
             );

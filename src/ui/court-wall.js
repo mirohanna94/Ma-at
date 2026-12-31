@@ -119,7 +119,7 @@ export function carvedWays() {
 }
 
 // The rows of the wall: those who govern first, then those who serve the palace, and the family last.
-const WALL_ORDER = ["priest", "general", "governor", "vizier", "doctor", "eyes", "scribe", "trader", "queen"];
+const WALL_ORDER = ["priest", "general", "governor", "vizier", "doctor", "eyes", "scribe", "trader", "medjay", "queen"];
 
 export function inRegisters(everybody, makeButton) {
   const place = (who) => (isChild(who) ? WALL_ORDER.length : WALL_ORDER.indexOf(who));

@@ -41,6 +41,7 @@ import { animateRoads } from "./road-people.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
 import { animateRiders } from "./riders.js";
+import { animateMedjay } from "./medjay-watch.js";
 import { animateWreckage } from "./flood-wreckage.js";
 import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
@@ -132,6 +133,7 @@ export function animateRiverLife(seconds, time, realSeconds, realTime, lateTime 
   animateAngryCities(seconds, time);
   // Before those who walk to the temples, because they go round the market.
   animateDailyLife(time, keptClear, lateTime);
+  animateMedjay(time, lateTime);
   animatePapyrusGuilds(time, keptClear);
   animateWorship(time);
   animateMourners(time);
