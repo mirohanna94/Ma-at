@@ -1,7 +1,7 @@
 # Farmland along the canals, and towns that are proud of farming
 
-**Asked for on 31 December 2026. How it looks behind Edfu is built on a branch, to be judged. Nothing else is, and nothing is in
-the game.**
+**Asked for on 31 December 2026. The joins with the river and the fields along every canal are in the game since
+then ("put all new things in"), and still rough. Side ditches are drawn, but nobody can order one yet. The rest is a plan.**
 
 ## Built to look at: the canal behind Edfu
 
@@ -69,10 +69,11 @@ a second in the trailer, and nobody is seen digging.
 Yousef, on the picture of the canal at Karnak: "The canals look better. But the growth around the canal looks really cheap."
 That was the old flat green. Now every canal has the small fields, crops and soft edges made for Edfu
 (`src/art/green-land.js`), with reeds and papyrus at the water, palms in groups, and the sycamore figs and dom palms of Memphis
-(`src/art/leafy.js` is the same file as on the Memphis branch, redrawn there after tomb gardens). Not
+(`src/art/leafy.js`, drawn after tomb gardens). Not
 ruled on. The strip of grass along the whole river has a mottled look and a ragged edge now (`src/art/fields.js`), and yards and
-camps have bare ground round them. Still rough: the mud at the mouth is lighter than further on. How fast it runs hasn't been measured. Only Edfu and
-Karnak were looked at.
+camps have bare ground round them. Still rough: the mud at the mouth is lighter than further on. A town that grows over the fields takes them.
+With every canal dug, every town grown and every city large (`tools/art-review/together.js`) there is about 1.6 times as much to draw
+as before; nobody has tried it on a real laptop.
 
 Yousef on that picture: "Very much Right direction and it should happen gradually. With labour." So nothing turns green by
 itself any more, apart from the grass and reeds at the water. Families make one small field after another, from the water

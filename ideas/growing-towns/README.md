@@ -1,7 +1,7 @@
 # Towns that grow into cities
 
 **Status:** Yousef said "go ahead and build it", and asked for every way together ("put them all in together", 2026-12-31).
-Built on a branch, not in the live game, and waiting for a verdict. The speeds, the names, the places, the slow mine's number
+In the game since 2026-12-31 ("put all new things in"), and still rough. The speeds, the names, the places, the slow mine's number
 and every line of dialogue are Claude's picks.
 
 ![A soldiers' town, a mining city, a caravan stop and a border fort](four-towns.jpg)

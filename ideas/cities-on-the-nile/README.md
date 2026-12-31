@@ -193,7 +193,7 @@ belongs to the plan for people's own gods. How they look belongs here.
 
 ## Memphis, the first one (2026-12-31)
 
-Built, waiting for a verdict. Nothing in the other cities changed.
+In the game since 2026-12-31 ("put all new things in"), and still rough. Nothing in the other cities changed.
 
 - **Going in.** The camera comes down low over the river, with the pyramids behind, and then over the town, where there are signs on
   the places (`src/ui/city-view.js`, `src/events/walk-into-city.js`).

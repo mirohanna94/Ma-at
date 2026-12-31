@@ -1,6 +1,6 @@
 # Each pharaoh's colour, and crowns
 
-Said yes to on 2026-12-31, to be built as one piece. It works on a branch and isn't live.
+Said yes to on 2026-12-31, to be built as one piece. In the game since 2026-12-31 ("put all new things in"), and still rough.
 
 ## What was asked for
 
