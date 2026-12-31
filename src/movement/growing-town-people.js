@@ -3,12 +3,12 @@
 // walks through a wall.
 import { drawSmall, COUNTRY } from "../art/small-scenes.js";
 import { TAU } from "../lib/maths.js";
-import { growingTown, livingGrowingTowns, wayOf } from "../growing-towns/store.js";
+import { growingTown, isDigging, livingGrowingTowns, wayOf } from "../growing-towns/store.js";
 import { GROWING_SPOTS } from "../map/growing-town-spots.js";
 import { facingBarge } from "./barge-watchers.js";
 import { barge } from "./boats.js";
 import { drawAt, drawWalker, inView } from "./land-people.js";
-import { childLook, soldierLook, townLook } from "./looks.js";
+import { childLook, soldierLook, townLook, workerLook } from "./looks.js";
 import { noticesBarge } from "./noticing.js";
 import { jobPose, walkPose } from "./poses.js";
 import { roomForMore } from "./skeleton.js";
@@ -69,6 +69,27 @@ function drawPrayers({ temple }, town, time, number) {
   }
 }
 
+// While the pool is being dug, and later whoever comes for water and goes home with it.
+function drawAtThePool({ pool, x, z, front, wide }, digging, time, number) {
+  for (let i = 0; i < (digging ? 5 : 2) && roomForMore(); i++) {
+    const own = number + 70 + i;
+    if (digging) {
+      const round = (i / 5) * TAU + 0.5;
+      const [atX, atZ] = [pool.x + Math.cos(round) * 0.55, pool.z + Math.sin(round) * 0.5];
+      drawAt(atX, atZ, Math.PI / 2 - round, jobPose("hoe", time * 2.6 + i * 1.7), own, 0.05, workerLook(own));
+    } else {
+      const load = i ? "basket" : "carriedJar";
+      const beside = Math.sign(Math.trunc((pool.x - x) / 3)); // of the houses, or 0 when it lies in front of them
+      const [fromX, fromZ] = beside
+        ? [pool.x - beside * (0.4 + i * 0.4), pool.z + 1.9]
+        : [pool.x + 0.35 - i * 0.7, pool.z - 0.95];
+      const toX = beside ? x + beside * wide : x + 0.3 - i * 0.5;
+      const toZ = z + front + (beside ? 0.35 : 0);
+      drawWalker(fromX, fromZ, toX, toZ, time * 0.6, own, load, townLook(own));
+    }
+  }
+}
+
 function drawChildren({ x, z, front, wide }, time, number) {
   for (let i = 0; i < 2 && roomForMore(); i++) {
     const round = time * 1.4 + (i * TAU) / 2;
@@ -120,6 +141,9 @@ export function animateGrowingTowns(time) {
       drawStreet(spot, drills(id) ? Math.ceil(people / 2) : people, time * COUNTRY, number);
       if (spot.temple && growingTown(id).temple) {
         drawPrayers(spot, growingTown(id), time, number);
+      }
+      if (spot.pool && growingTown(id).water) {
+        drawAtThePool(spot, isDigging(id), time, number);
       }
       if (size > 4) {
         drawChildren(spot, time, number);

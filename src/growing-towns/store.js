@@ -23,6 +23,13 @@ export const canBecomeCity = (id) => !/^(helper:|canal:(arm|edfu|memphis))/.test
 export const isGrownCity = (id) => !!growingTown(id)?.governor;
 export const wayOf = (id) => id.split(":")[0];
 
+/** Houses at which a town far from any city stops growing, as long as every jar of water has to be carried there. */
+export const VILLAGE = 6;
+export const DIGGING_TAKES = 3; // seasons
+/** A canal town has its canal, and the others only what the pharaoh had dug for them (water.js). */
+export const hasWater = (id) => wayOf(id) === "canal" || (growingTown(id)?.water?.dug ?? 0) >= DIGGING_TAKES;
+export const isDigging = (id) => !!growingTown(id)?.water && !hasWater(id);
+
 /** What kind of governor it has: how much the town then brings, how fast it grows, and how many houses stay lived in once the reason
  * for the town is gone. */
 export const GOVERNORS = {

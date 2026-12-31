@@ -9,6 +9,7 @@ import { clamp } from "../lib/maths.js";
 import { governorScene } from "./scenes.js";
 import { FULL_HELPER, governorBrings, growingTown, livingGrowingTowns, settlersDig, wayOf } from "./store.js";
 import { needsGovernor, townIsRaided } from "./towns.js";
+import { townsAskForWater } from "./water.js";
 import { isKeptAlive } from "./ways.js";
 import { nameOf, NOTES } from "./text.js";
 
@@ -61,6 +62,8 @@ export function growingTownsPassSeason() {
   if (asks) {
     growingTown(asks).asked = state.turn;
     queueScene(governorScene(asks));
+  } else {
+    townsAskForWater();
   }
 }
 

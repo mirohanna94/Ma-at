@@ -35,6 +35,24 @@ They do now, in every far town. The steps and the choices of god are Claude's pi
 - The priestess who can govern a mining town belongs to whichever god the town has.
 - Open: the temple gives nothing yet, and which side of its god a town loves doesn't show.
 
+## Water
+
+Yousef (typed, 2026-12-31): "I guess a true city can really only develop if there's water access too?", then that villages could shut
+down without it, "Or rather they just don't grow past a certain size", and "You may get a notification every once in a while that
+they'd love to have easier access to food/wetland". Built on a branch, not live. The numbers, the well and the words are Claude's picks.
+
+![A village that digs for water, and the same place once it has a pool](village-gets-water.jpg)
+
+- A canal town has water. A town at a mine, on a caravan road or at the border has none, so it stops at 6 plots. Nobody leaves.
+  Towns in older games that are already larger stay as they are, and don't grow until they have water.
+- Somebody comes to ask, at most every 9 seasons from one town and every 5 from all of them. The pharaoh can have people dig (10 grain,
+  2 gold, 3 seasons), send food (4 grain), or tell them to manage. Next time they remember which it was.
+- Once there's water the same person comes back and asks what the well should be called. A garden or a palm is planted every season,
+  and the town grows again.
+- It's a well with a pool and not a canal, because these places are too far from the river for one. Pharaohs really had wells dug on
+  the roads to the gold mines (see the Kubban stela in `src/text/sebayt.js`).
+- Three mining towns (Djuka, Khaset and Iner) used to stand partly in the Red Sea, because `isDry` doesn't know about it. They have moved.
+
 ## The ways
 
 | Id              | Starts                                                      | Gives                                                                 | Can become a city                      |
@@ -69,7 +87,7 @@ real places, not always exactly where the town stands here. The rest are made of
 ## In the code
 
 `src/growing-towns/`: `ways.js` why one starts, `towns.js` how it grows and empties, `season.js` what it gives, `scenes.js` and
-`governor-text.js` the stories, `text.js` the names and the line on the map, `store.js` what is saved, `gods.js` whom they pray to and when the temple grows. Where they stand is in
+`governor-text.js` the stories, `text.js` the names and the line on the map, `store.js` what is saved, `gods.js` whom they pray to and when the temple grows, `water.js` the asking and the digging. Where they stand is in
 `src/map/growing-town-spots.js`. `src/art/growing-town-models.js` and `growing-town-marks.js` draw them, `town-temple-models.js` has the temples,
 `src/movement/growing-town-people.js` moves their people and `src/ui/growing-town-info.js` has the names and the window.
 To see each kind: `node tools/art-review/film.mjs --stills <folder> growing-helper-7 growing-mine-west`.

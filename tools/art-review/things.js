@@ -368,8 +368,11 @@ const growing = Object.entries(GROWING).map(([id, more]) => ({
     ["A town", 11],
     ["A city", 23],
     ["Emptying", 5, 11],
+    ["A village that digs for water", 6],
   ]
-    .filter(([, size]) => size < 20 || !id.startsWith("helper"))
+    .filter(
+      ([, size]) => (size < 20 || !id.startsWith("helper")) && (size !== 6 || /^(mine|stop|fort)/.test(id)),
+    )
     .map(([name, size, most = size]) => ({
       name,
       set: () =>
@@ -382,10 +385,13 @@ const growing = Object.entries(GROWING).map(([id, more]) => ({
                 ? { god: TOWN_GODS_SHOWN[id], temple: TEMPLE_GROWS_AT.filter((from) => most >= from).length }
                 : {}),
               ...(size > 20 ? { governor: governed } : {}),
+              ...(id.startsWith("canal") || size < 6
+                ? {}
+                : { water: { dug: size === 6 ? 1 : 3, since: state.turn - 9 } }),
             },
           },
         }),
-      at: () => [GROWING_SPOTS[id].x, GROWING_SPOTS[id].z + 0.6],
+      at: () => [GROWING_SPOTS[id].x, GROWING_SPOTS[id].z + (GROWING_SPOTS[id].pool ? 1.6 : 0.6)],
       d: 12.5,
       el: 0.65,
     })),

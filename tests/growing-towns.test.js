@@ -17,6 +17,7 @@ const { settleMines, seamIdOf } = await import("../src/mines/mines.js");
 const { directRoad } = await import("../src/map/mine-road-ids.js");
 const { march } = await import("../src/invasion/enemies.js");
 const { GROWING_IDS, GROWING_SPOTS } = await import("../src/map/growing-town-spots.js");
+const { outInRedSea } = await import("../src/map/waters.js");
 const { mineGold } = await import("../src/rules/mine.js");
 const store = await import("../src/growing-towns/store.js");
 const { townsAreInTheWay, growingTownsPassSeason } = await import("../src/growing-towns/season.js");
@@ -25,6 +26,7 @@ const { labelOf, nameOf, whyItGrew } = await import("../src/growing-towns/text.j
 const { chooseGod, cityOfSettlers, WHOLE_TEMPLE } = await import("../src/growing-towns/gods.js");
 const { banGod } = await import("../src/gods/followings.js");
 const { faith } = await import("../src/gods/faith.js");
+const { townsAskForWater, waterScene } = await import("../src/growing-towns/water.js");
 const { STORIES } = await import("../src/growing-towns/governor-text.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -66,6 +68,22 @@ test("every place has room for a town, and no two towns stand in each other", ()
       const [a, b] = [GROWING_SPOTS[id], GROWING_SPOTS[other]];
       assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 5, id + " and " + other);
     }
+  }
+});
+
+test("no town and no pool stands in the Red Sea", () => {
+  for (const id of GROWING_IDS) {
+    const { houses, pool, x, z, front } = GROWING_SPOTS[id];
+    for (const at of [...houses, { x, z: z + front }, ...(pool ? [pool] : [])]) {
+      assert.ok(outInRedSea(at.x, at.z) < -0.4, id + " at " + at.x + ", " + at.z);
+    }
+    for (const other of pool ? GROWING_IDS : []) {
+      const away = Math.min(
+        ...GROWING_SPOTS[other].houses.map((plot) => Math.hypot(plot.x - pool.x, plot.z - pool.z)),
+      );
+      assert.ok(away > 1.4, `the pool of ${id} is among the houses of ${other}`);
+    }
+    assert.equal(!!pool, store.canBecomeCity(id) && !id.startsWith("canal"), id);
   }
 });
 
@@ -119,7 +137,9 @@ test("a mine grows a town only with a road, and the town digs and melts all year
   finish(directRoad(seamIdOf("gold")));
   assert.ok(mineGold(2) > slow * 2);
   const road = mineGold(2);
-  grow(14);
+  grow(5);
+  store.growingTown(id).water = { dug: 3 };
+  grow(9);
   assert.ok(store.growingTown(id).size > 8);
   assert.ok(mineGold(2) > road);
 });
@@ -227,4 +247,46 @@ test("a far town prays to its people’s old god, or to one of its own, and buil
   put("helper:7", 8, { trade: "soldiers" });
   grow(1);
   assert.equal(store.growingTown("helper:7").god, undefined);
+});
+
+test("a town that isn’t on a canal stays a village until water has been dug for it, and nobody leaves", () => {
+  finish("coast");
+  const id = "stop:coast";
+  grow(24);
+  const town = store.growingTown(id);
+  assert.equal(town.size, store.VILLAGE);
+  assert.match(whyItGrew(id), /village grew .*carry their water/);
+  townsAskForWater();
+  const [first] = now().q;
+  assert.equal(now().q.length, 1);
+  const answers = (scene) => scene.opts.filter(({ asking }) => !asking);
+  const { grain } = now();
+  answers(first)[1].f();
+  assert.equal(now().grain, grain - 4);
+  now().q = [];
+  townsAskForWater();
+  assert.equal(now().q.length, 0, "they don’t come again at once");
+  grow(9);
+  townsAskForWater();
+  assert.match(now().q[0].text, /grain that you sent us/);
+  answers(now().q[0])[0].f();
+  now().q = [];
+  grow(2);
+  assert.equal(town.size, store.VILLAGE);
+  assert.match(whyItGrew(id), /digging for water/);
+  grow(5);
+  assert.ok(town.size > store.VILLAGE + 2);
+  assert.match(whyItGrew(id), /They pray to/);
+  townsAskForWater();
+  assert.match(now().q[0].text, /They found it/);
+  answers(now().q[0])[1].f();
+  assert.equal(town.water.name, "theirs");
+
+  put("mine:west", 15);
+  now().q = [];
+  assert.doesNotMatch(waterScene("mine:west").text, /[{}]/);
+  put("fort:kush", 15);
+  for (const option of waterScene("fort:kush").opts) {
+    assert.doesNotMatch(option.f().text + (option.sub ?? ""), /[{}]|undefined/);
+  }
 });

@@ -12,7 +12,7 @@ import { isDry, minesNow, PLACE_OF, roadHelps } from "../mines/mines.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
 import { roadIsWorth } from "../roads/roads.js";
-import { canBecomeCity, FULL_HELPER, FULL_TOWN, growingTown, wayOf } from "./store.js";
+import { canBecomeCity, FULL_HELPER, FULL_TOWN, growingTown, hasWater, VILLAGE, wayOf } from "./store.js";
 
 const CLEAR = 0.5; // of sand, for a road or a canal to be used
 const AT_WORK = 0.5; // of a full guild
@@ -61,7 +61,7 @@ export function housesPossible(id) {
   if (!isKeptAlive(id)) {
     return 0;
   }
-  return canBecomeCity(id) ? FULL_TOWN : FULL_HELPER;
+  return !canBecomeCity(id) ? FULL_HELPER : hasWater(id) ? FULL_TOWN : VILLAGE;
 }
 
 /** How fast it fills up, where 1 is usual. */
