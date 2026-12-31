@@ -55,8 +55,21 @@ a new one, and some people know while others think it's new.
   from the room's own models.
 - **The soldiers' camp** of a town that loves the pharaoh has two poles with the pharaoh's cloth.
 
+## Every reign's crowns differ (rough, 2026-12-31)
+
+Picture: `four-reigns-of-crowns-rough.jpg`. All the crowns of one reign are made to the taste of the pharaoh, which follows from who
+they are, and is never the same as that of the reign before:
+
+- **Soldier** (brave): red gold, dark leather, arrowheads round the brow, and two cobras like the pharaohs of Kush.
+- **Priest** (devout): silver, turquoise leather, lotus and suns, and horns and feathers on the two crowns.
+- **Splendid** (grasping): bright gold with a big stone wherever there's room.
+- **Plain** (gentle, or nothing else): dull gold, pale leather, and nothing on it.
+
+The stones and ribbons are in the pharaoh's own colour. Real crowns with horns, feathers and suns are the model for the priest's; the
+rest is made up. The portraits have the same looks, except the wife's, which was cut from a real picture and stays as it is.
+
 The colours, prices, seasons and the four crowns are picks that nobody has approved yet. The blue crown and the two crowns are
 modelled on paintings and statues, because no real one is known to have survived.
 
-Rough: the cloth is the same in every town, the same four kinds of crowns come back in every reign, the wife
+Rough: the cloth is the same in every town, the wife's portrait doesn't show the taste of the reign, she
 and the daughters aren't on the map with their crowns, and it was only tried in short looks.

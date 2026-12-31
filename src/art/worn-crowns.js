@@ -1,7 +1,7 @@
 // The crowns on the carved faces. Each picture is taken from the side of the same model that stands in the room of crowns
 // (tools/real-faces/make_side_views.cjs), and laid on the brow here, so that any of these faces can wear it. The great wife's crown isn't
 // one of them: it was cut from a real wall, and has pictures of its own (make_crown.py).
-export const crownPicture = (kind) => "faces/crown-" + kind;
+export const crownPicture = ({ kind, taste }) => "faces/crown-" + kind + (taste ? "-" + taste : "");
 export const isTall = (kind) => kind === "blue" || kind === "double";
 
 // Where it crosses the brow and the back of the head, on a face 440 wide.
@@ -20,12 +20,12 @@ const SEATS = {
 };
 // The crowns on their pictures: half of the way from the brow to the back, and how far up each goes, both in the picture's own pixels.
 // All of them have the middle of the head at `MIDDLE`.
-const MIDDLE = [550, 1050];
+const MIDDLE = [550, 1200];
 const CROWNS = {
   circlet: { half: 361, up: 0 },
   band: { half: 361, up: 0 },
-  blue: { half: 351, up: 200 },
-  double: { half: 367, up: 330 },
+  blue: { half: 351, up: 215 },
+  double: { half: 367, up: 372 },
 };
 // How far the head tilts with each mood, in degrees, as in make_faces.py. It turns round a place in the neck.
 const TILTS = { calm: 0, pleased: -2, angry: 3, afraid: -4, hurt: 6 };

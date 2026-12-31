@@ -1,4 +1,4 @@
-// Takes the pictures public/faces/crown-<kind>.webp from the side, of the models in src/crown-room/models.js.
+// Takes the pictures public/faces/crown-<kind>-<taste>.webp from the side, of the models in src/crown-room/models.js.
 //   node tools/real-faces/make_side_views.cjs      (needs Playwright with Chromium)
 const { chromium } = require("playwright");
 const { writeFileSync } = require("node:fs");
@@ -9,7 +9,7 @@ const esbuild = require(join(root, "node_modules/esbuild"));
 const page = `
 import * as T from "three";
 import { crownModel } from "./src/crown-room/models.js";
-const WIDE = 1100, HIGH = 1150, PIXELS = 450; // for each unit of the model
+const WIDE = 1100, HIGH = 1300, PIXELS = 450; // for each unit of the model
 const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(WIDE, HIGH);
 renderer.localClippingEnabled = true;
@@ -27,14 +27,23 @@ const sun = new T.DirectionalLight("#fff3dc", 2.2);
 sun.position.set(-5, 5, -4);
 stage.add(sun, new T.HemisphereLight("#fff3dc", "#5a4028", 0.7));
 const near = new T.Plane(new T.Vector3(-1, 0, 0), 0.1); // the other half of a band is behind the head
-const camera = new T.OrthographicCamera(-550 / PIXELS, 550 / PIXELS, 1050 / PIXELS, -100 / PIXELS, 0.1, 20);
+const camera = new T.OrthographicCamera(-550 / PIXELS, 550 / PIXELS, 1200 / PIXELS, -100 / PIXELS, 0.1, 20);
 camera.position.set(-6, 0.45, 0);
 camera.lookAt(0, 0, 0);
 window.taken = {};
-for (const kind of ["circlet", "band", "blue", "double"]) {
-  const crown = crownModel(kind);
+const tastes = ["", "-soldier", "-priest", "-splendid", "-plain"];
+const all = ["band", ...["circlet", "blue", "double"].flatMap((kind) => tastes.map((taste) => kind + taste))];
+for (const name of all) {
+  const [kind, taste] = name.split("-");
+  const crown = crownModel(kind, undefined, taste);
   crown.traverse((part) => {
-    part.visible = part.name !== "streamer"; // seen from its edge it is only a line
+    part.visible = !["streamer", "horn"].includes(part.name); // from the side these are only a line, or point at you
+    if (part.name === "feather") {
+      part.rotation.set(0, Math.sign(part.position.x) * Math.PI / 2, 0);
+      part.material.emissive.set("#fff");
+      part.material.emissiveMap = part.material.map;
+      part.material.emissiveIntensity = 0.45;
+    }
     if (part.material) {
       part.material.clippingPlanes = kind === "circlet" || kind === "band" ? [near] : [];
       part.material.needsUpdate = true;
@@ -43,7 +52,7 @@ for (const kind of ["circlet", "band", "blue", "double"]) {
   stage.add(crown);
   renderer.render(stage, camera);
   stage.remove(crown);
-  window.taken[kind] = renderer.domElement.toDataURL("image/webp", 0.88);
+  window.taken[name] = renderer.domElement.toDataURL("image/webp", 0.88);
 }
 `;
 (async () => {

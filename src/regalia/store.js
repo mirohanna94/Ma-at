@@ -66,21 +66,26 @@ export const wifesCrown = () =>
 /** The pharaoh's daughters who are old enough not to eat it. */
 export const daughters = () => (state?.kids ?? []).filter((child) => child.f && child.age >= OLD_ENOUGH);
 /** The circlet stays with the one who got it, also when a brother or a sister of hers is pharaoh. */
-export const wearsCirclet = (name) =>
-  crownsLeft().some((crown) => crown.kind === "circlet" && !!crown.wearer && crown.wearer === name);
+export const circletOf = (name) =>
+  crownsLeft().find((crown) => crown.kind === "circlet" && !!crown.wearer && crown.wearer === name);
 /** The crown that the pharaoh has put on, if there is one. */
 export const PHARAOHS = ["blue", "double", "band"];
 export const pharaohsCrown = () => {
   const worn = seen()?.worn;
   return worn?.reign === state.reign ? crownsLeft().find((crown) => crown.id === worn.id) : undefined;
 };
-/** What somebody has on their head whenever they are seen, or nothing. */
+export const TASTES = ["soldier", "priest", "splendid", "plain"];
+/** How this pharaoh likes a crown to look. It goes by who they are, but never the same way as the pharaoh whose crowns came before. */
+export function tasteOfPharaoh() {
+  const before = crowns().findLast((crown) => crown.taste);
+  if (before?.reign === state.reign) {
+    return before.taste;
+  }
+  const [brave, gentle, devout, generous] = state.king.tr;
+  const likes = { soldier: 3 - brave, priest: 3 - devout, splendid: generous, plain: 2.5 - gentle / 2 };
+  return TASTES.filter((taste) => taste !== before?.taste).sort((a, b) => likes[b] - likes[a])[0];
+}
+/** The crown that somebody has on whenever they are seen, or nothing. */
 export const crownOn = (who, name) =>
-  who === "king"
-    ? pharaohsCrown()?.kind
-    : wearsCrown(who)
-      ? "vulture"
-      : wearsCirclet(name)
-        ? "circlet"
-        : undefined;
+  who === "king" ? pharaohsCrown() : wearsCrown(who) ? wifesCrown() : circletOf(name);
 export const wearsCrown = (who) => who === "queen" && !!wifesCrown();

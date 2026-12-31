@@ -14,6 +14,7 @@ const { passSeason } = await import("../src/rules/season.js");
 const store = await import("../src/regalia/store.js");
 const season = await import("../src/regalia/season.js");
 const scenes = await import("../src/regalia/scenes.js");
+const text = await import("../src/regalia/text.js");
 const { askWhoGoesHungry } = await import("../src/rules/hunger.js");
 const { carvedFace, crownedFace, CROWNED, EVERY_FACE } = await import("../src/art/forty-faces.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
@@ -174,7 +175,7 @@ test("an old crown can be worn, and somebody knows that it isn't new", () => {
     ["nobody", "father"],
   );
   scenes.putOn(2);
-  assert.equal(store.crownOn("king"), "double");
+  assert.equal(store.crownOn("king").kind, "double");
   for (const answer of ["Tell them whose", "Tell them that I had", "Don’t"]) {
     delete store.crownById(2).told;
     now().q = [];
@@ -196,12 +197,28 @@ test("a daughter keeps her circlet, and the crowns of another reign stay where t
   const child = Object.assign(now().kids[0], { n: "Henutmire", f: 1, age: 9 });
   const crown = scenes.crownIsMade("circlet");
   scenes.giveToDaughter(crown.id, child);
-  assert.equal(store.crownOn("kid1", "Henutmire"), "circlet");
+  assert.equal(store.crownOn("kid1", "Henutmire").kind, "circlet");
   now().reign++;
-  assert.equal(store.crownOn("kin1", "Henutmire"), "circlet");
+  assert.equal(store.crownOn("kin1", "Henutmire").kind, "circlet");
   scenes.crownIsMade("circlet");
   assert.equal(store.crowns().length, 4);
   scenes.putOn(1);
   now().reign++;
   assert.equal(store.crownOn("king"), undefined, "the next pharaoh chooses again");
+});
+
+test("the crowns of one reign look alike, and those of the next one don't", async () => {
+  start();
+  now().king.tr = [0, 1, 1, 1, 1];
+  const [first, second] = [scenes.crownIsMade("blue"), scenes.crownIsMade("double")];
+  assert.equal(first.taste, "soldier");
+  assert.equal(second.taste, "soldier");
+  now().reign++;
+  assert.notEqual(scenes.crownIsMade("blue").taste, "soldier");
+  for (const taste of store.TASTES) {
+    assert.ok(text.ROOM.tastes[taste]);
+    for (const kind of ["blue", "double", "circlet"]) {
+      await access(new URL(`../public/faces/crown-${kind}-${taste}.webp`, import.meta.url));
+    }
+  }
 });

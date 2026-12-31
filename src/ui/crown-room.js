@@ -127,6 +127,7 @@ function tell() {
     ? [fill(crown.gone === "bread" ? ROOM.goneBread : ROOM.goneGold, { ruler: crown.broke })]
     : [
         whoseItWas(crown),
+        ...(crown.taste ? [fill(ROOM.tastes[crown.taste], { ruler: crown.ruler })] : []),
         ...(crown === pharaohsCrown() ? [ROOM.yours] : []),
         ...(crown.kind === "vulture"
           ? [crown === wifesCrown() ? fill(ROOM.worn, { wife: crown.wearer }) : ROOM.onStand]

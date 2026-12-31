@@ -5946,6 +5946,14 @@ canvas.signs {
   text-shadow: 0 1px 6px #000c;
   transition: opacity 0.4s;
 }
+/* a shadow behind the words, for when the next crown stands there */
+#crownsays:not(.atdoor)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -50px -60px;
+  background: radial-gradient(closest-side, #120a05e6 62%, #120a0500);
+}
 #crownsays.quiet {
   opacity: 0;
 }

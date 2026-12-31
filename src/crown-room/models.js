@@ -4,6 +4,8 @@
 import {
   CanvasTexture,
   CatmullRomCurve3,
+  Color,
+  ConeGeometry,
   CylinderGeometry,
   DoubleSide,
   ExtrudeGeometry,
@@ -35,11 +37,33 @@ const CARNELIAN = "#b23a1c";
 
 const looks = {};
 const look = (name, make) => (looks[name] ??= make());
+
+// Every pharaoh has a taste of their own, and all the crowns of one reign are made to it (src/regalia/store.js). A soldier's are of
+// red gold, with arrowheads. A priest's are silver, which is what the bones of the gods are made of, with horns, feathers and suns.
+// A splendid one has a big stone wherever there's room. A plain one has nothing on it that could be left out.
+const TASTES = {
+  usual: { metal: GOLD, rough: 0.27, hide: "#1d4bb0", red: "#a5281a", felt: "#efe6d2" },
+  soldier: { metal: "#c8733a", rough: 0.3, hide: "#14264f", red: "#7c1a14", felt: "#e2d3b4" },
+  priest: { metal: "#d6dbe0", rough: 0.2, hide: "#17788c", red: "#a5281a", felt: "#fbf8f0" },
+  splendid: { metal: "#f0ab22", rough: 0.17, hide: "#2a3fc4", red: "#b81f2c", felt: "#f6ecd2" },
+  plain: { metal: "#cfae6b", rough: 0.5, hide: "#4b6c8f", red: "#96523a", felt: "#ddd0b2" },
+};
+let taste = "usual"; // of the crown that is being made
+const tinted = (name, make) => look(name + taste, () => make(TASTES[taste]));
 const gold = () =>
-  look(
+  tinted(
     "gold",
-    () => new MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.27, side: DoubleSide }),
+    ({ metal, rough }) =>
+      new MeshStandardMaterial({ color: metal, metalness: 1, roughness: rough, side: DoubleSide }),
   );
+// Drawn once in the usual gold, and coloured for the others.
+const inMetal = (drawn) =>
+  tinted(drawn.uuid, ({ metal }) => {
+    const [to, from] = [new Color(metal), new Color(GOLD)];
+    const same = drawn.clone();
+    same.color.setRGB(...["r", "g", "b"].map((part) => Math.min(2.5, to[part] / from[part])));
+    return same;
+  });
 const stone = (colour) =>
   look(
     colour,
@@ -61,7 +85,7 @@ const smooth = (from, to, value) => {
 };
 
 // Gold with stones set into it. What is drawn is drawn three times: in colour, as metal or stone, and in relief.
-function inlaid(wide, high, draw) {
+function inlaid(wide, high, draw, metalColour = GOLD) {
   const pens = ["colour", "metal", "relief"].map(() => {
     const canvas = document.createElement("canvas");
     canvas.width = wide;
@@ -69,7 +93,7 @@ function inlaid(wide, high, draw) {
     return canvas.getContext("2d");
   });
   const inks = {
-    gold: [GOLD, "rgb(0,72,255)", "#fff"],
+    gold: [metalColour, "rgb(0,72,255)", "#fff"],
     lapis: [LAPIS, "rgb(0,82,0)", "#555"],
     turquoise: [TURQUOISE, "rgb(0,92,0)", "#555"],
     carnelian: [CARNELIAN, "rgb(0,76,0)", "#555"],
@@ -139,6 +163,125 @@ function cobra(size = 1, tail = true) {
   group.scale.setScalar(size);
   return group;
 }
+
+// One on the brow. A soldier has two, side by side, as the pharaohs of Kush do.
+function browSnakes(crown, size, z) {
+  for (const side of taste === "soldier" ? [-1, 1] : [0]) {
+    const snake = cobra(size * (side ? 0.86 : 1));
+    snake.position.set(side * 0.15, 0, z - (side ? 0.02 : 0));
+    crown.add(snake);
+  }
+}
+
+// ---- What goes on a crown for each taste ----
+
+/** Something set all the way round a crown. `at` gives where, for a turn from the front. */
+function decorate(crown, at, accent, many, size = 1, inFront = false) {
+  if (taste === "usual" || taste === "plain") {
+    return;
+  }
+  for (let i = 0; i < many; i++) {
+    const turn = ((i + 0.5) / many) * TAU;
+    if (!inFront && Math.cos(turn) > 0.93) {
+      continue; // the cobra is there
+    }
+    const [here, next] = [new Vector3(...at(turn)), new Vector3(...at(turn + 0.01))];
+    const one = new Group();
+    one.position.copy(here);
+    one.rotation.y = Math.atan2(-(next.z - here.z), next.x - here.x);
+    one.scale.setScalar(size);
+    if (taste === "soldier") {
+      const blade = part(one, new ConeGeometry(0.07, 0.24, 4), gold(), 0, 0.13, 0.012);
+      blade.scale.z = 0.3;
+      part(one, new CylinderGeometry(0.014, 0.014, 0.1, 8), gold(), 0, -0.02, 0.01);
+    } else if (taste === "priest") {
+      // A sun between the leaves of a lotus.
+      for (const side of [-1, 0, 1]) {
+        const leaf = part(
+          one,
+          new SphereGeometry(1, 12, 10),
+          stone(side ? TURQUOISE : LAPIS),
+          side * 0.036,
+          0.05,
+          0.01,
+        );
+        leaf.scale.set(0.02, 0.075, 0.014);
+        leaf.rotation.z = side * -0.5;
+      }
+      part(one, new SphereGeometry(0.034, 14, 10), stone(CARNELIAN), 0, 0.15, 0.01).scale.z = 0.5;
+    } else {
+      const gem = part(
+        one,
+        new SphereGeometry(0.062, 20, 14),
+        stone([accent, TURQUOISE, accent, CARNELIAN][i % 4]),
+        0,
+        0,
+        0.01,
+      );
+      gem.scale.set(0.85, 1.15, 0.55);
+      part(one, new TorusGeometry(0.066, 0.014, 8, 26), gold(), 0, 0, 0.008).scale.set(0.85, 1.15, 1);
+    }
+    crown.add(one);
+  }
+}
+
+/** A red sun with an edge of metal. */
+function sunDisc(crown, size, place, lean) {
+  const sun = new Group();
+  part(sun, new SphereGeometry(size, 36, 24), stone(taste === "splendid" ? "#e2a63c" : CARNELIAN));
+  part(sun, new TorusGeometry(size, 0.02, 10, 50), gold()).rotation.y = Math.PI / 2;
+  sun.position.set(...place);
+  sun.rotation.x = lean;
+  crown.add(sun);
+}
+
+const horn = (crown, places, thick) => {
+  const line = new CatmullRomCurve3(places.map((place) => new Vector3(...place)));
+  const [along, around] = [60, 12];
+  const shape = new TubeGeometry(line, along, thick, around);
+  const spots = shape.attributes.position;
+  // It gets thinner towards the tip.
+  for (let i = 0; i <= along; i++) {
+    const middle = line.getPointAt(i / along);
+    for (let j = 0; j <= around; j++) {
+      const at = i * (around + 1) + j;
+      const spot = new Vector3().fromBufferAttribute(spots, at);
+      spot.lerp(middle, 0.9 * (i / along) ** 2);
+      spots.setXYZ(at, spot.x, spot.y, spot.z);
+    }
+  }
+  shape.computeVertexNormals();
+  part(crown, shape, gold()).name = "horn";
+};
+
+/** Those of a cow, round the sun, as Hathor has them. */
+const cowHorns = (crown, y, z) =>
+  [-1, 1].forEach((side) =>
+    horn(
+      crown,
+      [
+        [0, y - 0.04, z],
+        [side * 0.26, y + 0.04, z],
+        [side * 0.37, y + 0.3, z],
+        [side * 0.27, y + 0.62, z],
+      ],
+      0.045,
+    ),
+  );
+
+/** Those of a ram, which go out to both sides in waves, and here forward and back too so that they show from the side. */
+const ramHorns = (crown, y, thick) =>
+  [-1, 1].forEach((side) =>
+    horn(
+      crown,
+      [0, 1, 2, 3, 4, 5, 6].map((step) => [
+        side * (0.3 + step * 0.13),
+        y + [0, 0.02, -0.05, -0.1, -0.02, 0.07, 0.06][step],
+        side * step * 0.13,
+      ]),
+      thick,
+    ),
+  );
 
 // ---- The crown of the great wife ----
 
@@ -216,23 +359,28 @@ const feathered = () =>
   );
 
 const plume = () =>
-  look("plume", () => {
-    const surface = inlaid(256, 1024, (ink) => {
-      ink("gold", (pen) => pen.fillRect(0, 0, 256, 1024));
-      for (let y = -90; y < 1024; y += 15) {
-        for (const side of [-1, 1]) {
-          ink("groove", (pen) => {
-            pen.lineWidth = 3.5;
-            pen.beginPath();
-            pen.moveTo(128, y + 62);
-            pen.quadraticCurveTo(128 + side * 70, y + 44, 128 + side * 132, y);
-            pen.stroke();
-          });
+  tinted("plume", () => {
+    const surface = inlaid(
+      256,
+      1024,
+      (ink) => {
+        ink("gold", (pen) => pen.fillRect(0, 0, 256, 1024));
+        for (let y = -90; y < 1024; y += 15) {
+          for (const side of [-1, 1]) {
+            ink("groove", (pen) => {
+              pen.lineWidth = 3.5;
+              pen.beginPath();
+              pen.moveTo(128, y + 62);
+              pen.quadraticCurveTo(128 + side * 70, y + 44, 128 + side * 132, y);
+              pen.stroke();
+            });
+          }
         }
-      }
-      ink("gold", (pen) => pen.fillRect(114, 0, 28, 1024));
-      ink("lapis", (pen) => pen.fillRect(122, 0, 12, 1024));
-    });
+        ink("gold", (pen) => pen.fillRect(114, 0, 28, 1024));
+        ink("lapis", (pen) => pen.fillRect(122, 0, 12, 1024));
+      },
+      TASTES[taste].metal,
+    );
     return surface;
   });
 
@@ -280,7 +428,7 @@ function vulture(accent = CARNELIAN) {
     const [u, v] = [uv.getX(i), uv.getY(i)];
     uv.setY(i, 1 - (v * birdReaches((u - 0.5) * TAU)) / LONGEST);
   }
-  part(crown, outer, feathered());
+  part(crown, outer, inMetal(feathered()));
   part(crown, skin(0), gold());
   // A rounded edge all the way round it.
   const edge = Array.from({ length: 260 }, (_, i) => {
@@ -319,7 +467,10 @@ function vulture(accent = CARNELIAN) {
   part(top, new CylinderGeometry(0.4, 0.36, 0.2, 48), stone(accent), 0, 0.1, 0);
   part(top, new TorusGeometry(0.4, 0.022, 10, 60).rotateX(Math.PI / 2), gold(), 0, 0.2, 0);
   part(top, new TorusGeometry(0.362, 0.018, 10, 60).rotateX(Math.PI / 2), gold(), 0, 0.01, 0);
-  for (let i = 0; i < 20; i++) {
+  if (taste === "splendid" || taste === "soldier") {
+    decorate(top, (turn) => [Math.sin(turn) * 0.385, 0.1, Math.cos(turn) * 0.385], accent, 14);
+  }
+  for (let i = 0; i < (taste === "plain" || taste === "soldier" ? 0 : 20); i++) {
     const turn = (i * TAU) / 20;
     const small = new Group();
     const hood = part(small, new SphereGeometry(0.05, 12, 10), gold(), 0, 0.07, 0);
@@ -331,9 +482,15 @@ function vulture(accent = CARNELIAN) {
   }
   for (const side of [-1, 1]) {
     const feather = part(top, tallFeather(), plume(), side * 0.17, 0.18, -0.02);
-    feather.rotation.set(-0.05, 0, side * -0.035);
+    // A soldier's stand apart like those of a chariot horse.
+    feather.rotation.set(-0.05, 0, side * (taste === "soldier" ? -0.2 : -0.035));
+    feather.scale.y = taste === "plain" ? 0.72 : 1;
   }
-  const sun = part(top, new SphereGeometry(0.24, 40, 24), gold(), 0, 0.52, 0.09);
+  const sunLook = taste === "priest" ? stone(CARNELIAN) : taste === "splendid" ? stone(accent) : gold();
+  if (taste === "priest") {
+    cowHorns(top, 0.3, 0.09);
+  }
+  const sun = part(top, new SphereGeometry(0.24, 40, 24), sunLook, 0, 0.52, 0.09);
   sun.scale.z = 0.09;
   part(top, new TorusGeometry(0.24, 0.018, 12, 60), gold(), 0, 0.52, 0.09);
   return crown;
@@ -357,11 +514,11 @@ function onBlueCrown(round, along) {
 }
 
 const leather = () =>
-  look(
+  tinted(
     "leather",
-    () =>
+    ({ hide }) =>
       new MeshPhysicalMaterial({
-        color: "#1d4bb0",
+        color: hide,
         roughness: 0.44,
         clearcoat: 0.35,
         clearcoatRoughness: 0.35,
@@ -457,9 +614,20 @@ function blue(accent = CARNELIAN) {
     rim.points.forEach((point) => (point.y = y));
     part(crown, new TubeGeometry(rim, 200, 0.013, 8, true), gold());
   }
-  const snake = cobra(1.15);
-  snake.position.set(0, 0, HEAD.deep - 0.02);
-  crown.add(snake);
+  browSnakes(crown, 1.15, HEAD.deep - 0.02);
+  const brow = (turn) => {
+    const [x, , z] = onBlueCrown(turn, 0.02);
+    return [x * 1.035, 0.02, z * 1.035];
+  };
+  decorate(crown, brow, accent, 20);
+  if (taste === "priest") {
+    ramHorns(crown, 0.34, 0.1);
+    sunDisc(crown, 0.2, [0, 0.72, HEAD.deep * 1.02 + 0.02], -0.25);
+  } else if (taste === "splendid") {
+    for (const along of [0.26, 0.43]) {
+      decorate(crown, (turn) => onBlueCrown(turn, along), accent, 16, 0.75);
+    }
+  }
   streamers(crown, stone(accent));
   return crown;
 }
@@ -486,20 +654,24 @@ function circlet(accent = LAPIS) {
     });
     part(crown, new TubeGeometry(new CatmullRomCurve3(rim, true), 220, 0.011, 8, true), gold());
   }
-  const many = 15;
+  if (taste === "soldier" || taste === "priest") {
+    decorate(crown, (turn) => [at(turn, 0.012)[0], 0, at(turn, 0.012)[1]], accent, 18);
+  }
+  const many = { soldier: 0, priest: 0, plain: 8 }[taste] ?? 15;
   for (let i = 1; i < many; i++) {
     const turn = (i / many) * TAU;
     const [x, z] = at(turn, 0.012);
     const flower = new Group();
     flower.position.set(x, 0, z);
     flower.rotation.y = Math.atan2(Math.sin(turn) / wide, Math.cos(turn) / deep);
+    flower.scale.setScalar(taste === "splendid" ? 1.45 : 1);
     part(flower, new CylinderGeometry(0.105, 0.105, 0.018, 32).rotateX(Math.PI / 2), gold());
     for (let petal = 0; petal < 5; petal++) {
       const way = (petal / 5) * TAU + (i % 2 ? 0 : TAU / 10);
       const leaf = part(
         flower,
         new SphereGeometry(1, 16, 12),
-        stone((petal + i) % 2 ? CARNELIAN : accent),
+        taste === "plain" ? gold() : stone((petal + i) % 2 ? CARNELIAN : accent),
         Math.sin(way) * 0.058,
         Math.cos(way) * 0.058,
         0.01,
@@ -567,15 +739,16 @@ function band() {
 
 // ---- The two crowns ----
 
-const felt = () => look("felt", () => new MeshStandardMaterial({ color: "#efe6d2", roughness: 0.92 }));
+const felt = () => tinted("felt", ({ felt: color }) => new MeshStandardMaterial({ color, roughness: 0.92 }));
 const redLeather = () =>
-  look(
+  tinted(
     "redLeather",
-    () => new MeshPhysicalMaterial({ color: "#a5281a", roughness: 0.42, clearcoat: 0.3, side: DoubleSide }),
+    ({ red }) => new MeshPhysicalMaterial({ color: red, roughness: 0.42, clearcoat: 0.3, side: DoubleSide }),
   );
 
-function double() {
+function double(accent = CARNELIAN) {
   const crown = new Group();
+  const tall = { soldier: 0.84, plain: 0.9, splendid: 1.06 }[taste] ?? 1;
   const outline = [
     [0.96, 0],
     [1, 0.25],
@@ -598,7 +771,7 @@ function double() {
   );
   const spots = white.attributes.position;
   for (let i = 0; i < spots.count; i++) {
-    const y = spots.getY(i);
+    const y = spots.getY(i) * tall;
     spots.setXYZ(i, spots.getX(i) * HEAD.wide, y, spots.getZ(i) * HEAD.deep - 0.13 * y ** 1.3 * 0.6);
   }
   white.computeVertexNormals();
@@ -649,9 +822,39 @@ function double() {
   }
   curl.forEach((point, i) => (point.x = 0.42 * (1 - Math.min(1, i / 3)) + 0.16));
   part(crown, new TubeGeometry(new CatmullRomCurve3(curl), 160, 0.02, 10), gold());
-  const snake = cobra(1.1);
-  snake.position.set(0, 0, HEAD.deep * 1.06);
-  crown.add(snake);
+  browSnakes(crown, 1.1, HEAD.deep * 1.06);
+  const brow = (turn, y = 0.12) => {
+    const size = 1.06 + (0.17 * y) / 0.62;
+    return [Math.sin(turn) * size * HEAD.wide, y, Math.cos(turn) * size * HEAD.deep];
+  };
+  decorate(crown, brow, accent, 20);
+  if (taste === "priest") {
+    ramHorns(crown, 0.62, 0.06);
+    for (const side of [-1, 1]) {
+      const feather = part(crown, tallFeather(), plume(), side * 0.5, 0.45, -0.12);
+      feather.name = "feather";
+      feather.rotation.set(-0.1, side * 1, side * -0.05, "YXZ");
+      feather.scale.set(1.25, 0.95, 1);
+    }
+    sunDisc(crown, 0.2, [0, 2.24, -0.17], 0);
+  } else if (taste === "splendid") {
+    decorate(crown, (turn) => brow(turn, 0.45), accent, 20, 0.8);
+    // Gold hoops with stones round the white one.
+    for (const [y, wide] of [
+      [1.02, 0.79],
+      [1.5, 0.435],
+    ]) {
+      const hoop = (turn) => [
+        Math.sin(turn) * wide * HEAD.wide,
+        y,
+        Math.cos(turn) * wide * HEAD.deep - 0.078 * y ** 1.3,
+      ];
+      const line = Array.from({ length: 60 }, (_, i) => new Vector3(...hoop((i / 60) * TAU)));
+      part(crown, new TubeGeometry(new CatmullRomCurve3(line, true), 160, 0.04, 10, true), gold());
+      decorate(crown, hoop, accent, y > 1.2 ? 9 : 14, 0.8, true);
+    }
+    sunDisc(crown, 0.2, [0, 2.38, -0.22], 0);
+  }
   return crown;
 }
 
@@ -666,4 +869,9 @@ export const SIZES = {
 };
 const made = {};
 /** `accent` is the colour of the pharaoh that it was made for. Those that are alike share their shapes. */
-export const crownModel = (kind, accent) => (made[kind + accent] ??= MODELS[kind](accent)).clone();
+export function crownModel(kind, accent, whose) {
+  taste = whose in TASTES ? whose : "usual";
+  const model = (made[[kind, accent, taste]] ??= MODELS[kind](accent)).clone();
+  taste = "usual";
+  return model;
+}

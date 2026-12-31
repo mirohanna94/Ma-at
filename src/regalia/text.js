@@ -189,6 +189,16 @@ export const ROOM = {
   next: "The next one",
   last: "The one before",
   made: "Made in year {year} of {ruler}’s reign.",
+  // What it looks like, by the taste of the pharaoh who had it made.
+  tastes: {
+    soldier:
+      "There are arrowheads all the way round it. {ruler} tried one with a thumb and sent it back to be sharpened.",
+    priest:
+      "It’s silver, because {ruler} was told that the bones of the gods are silver, and asked for the same.",
+    splendid:
+      "{ruler} looked at the drawing and asked whether there was room for more stones, and there was.",
+    plain: "The jeweller showed {ruler} nine drawings, and this was the one with nothing on it.",
+  },
   worn: "It’s {wife}’s, and she sends for it in the morning.",
   wornGirl: "It’s {girl}’s. She’s told every evening to bring it back.",
   onStand: "Nobody is wearing it.",

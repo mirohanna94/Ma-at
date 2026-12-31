@@ -118,13 +118,14 @@ async function fillDialog(scene) {
     wallShown = picture ? scene.wall : undefined;
   }
   const person = personFor(scene.who) || personFor("vizier");
-  const worn = crownOn(scene.who, person.n);
+  const crown = crownOn(scene.who, person.n);
+  const worn = crown?.kind;
   const crowned = worn === "vulture";
   const faceIn = (mood) => (crowned ? crownedFace : carvedFace)(scene.who, person, mood);
   const face = faceIn(scene.mood);
   let picture = face && (await readyPicture(face));
   if (picture && worn && !crowned) {
-    picture = withCrown(picture, await readyPicture(crownPicture(worn)), worn, face);
+    picture = withCrown(picture, await readyPicture(crownPicture(crown)), worn, face);
   }
   if (face) {
     fetchPictures(["calm", "pleased", "angry", "afraid", "hurt"].map(faceIn)); // for whatever they feel next

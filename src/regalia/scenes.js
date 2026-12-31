@@ -20,6 +20,7 @@ import {
   regalia,
   wifeNow,
   wifesCrown,
+  tasteOfPharaoh,
 } from "./store.js";
 import { chooseColour, fill, round, setScenes } from "./season.js";
 import {
@@ -132,6 +133,7 @@ export function crownIsMade(kind) {
     ruler: state.king.n,
     year: state.year - state.king.start + 1,
     ...(palaceColour() ? { colour: palaceColour() } : {}),
+    taste: tasteOfPharaoh(),
     ...(kind === "vulture" && wifeNow() ? { wearer: wifeNow() } : {}),
   };
   store.crowns.push(crown);

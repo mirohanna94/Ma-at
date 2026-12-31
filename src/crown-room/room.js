@@ -120,7 +120,7 @@ function flame() {
 }
 
 // A block of cedar with a rounded cornice, and on it a post with a round top like the ones that wigs were kept on.
-function buildStand({ kind, gone, colour, reign }, fire) {
+function buildStand({ kind, gone, colour, reign, taste }, fire) {
   const stand = new Group();
   add(stand, new BoxGeometry(1.5, 1.05, 1.2), wood, 0, FLOOR + 0.52, 0);
   add(stand, new BoxGeometry(1.66, 0.08, 1.36), goldLeaf, 0, FLOOR + 1.1, 0);
@@ -153,7 +153,7 @@ function buildStand({ kind, gone, colour, reign }, fire) {
   lamp.add(light);
   stand.add(lamp);
 
-  const crown = gone ? null : crownModel(kind, reign ? COLOURS[colour]?.cloth : undefined);
+  const crown = gone ? null : crownModel(kind, reign ? COLOURS[colour]?.cloth : undefined, taste);
   if (crown) {
     stand.add(crown);
   }
