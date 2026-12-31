@@ -65,11 +65,18 @@ the open ground beside the city: they stand there before it begins, and stay whe
 the middle of it. The priests never leave their god alone.
 `tests/quarrels.test.js` measures that hands and sticks meet and that nobody walks through anybody.
 
+## The wine festival
+
+`src/gods/festival-gods.js`. A festival in Hathor's name pleases those who love her, at court and in the city. The people of
+Anubis and Osiris sit beside the dead and want it quiet, so it angers them, and where they are many it brings a quarrel closer.
+One night by itself never causes a street fight. Afterwards somebody who wraps the dead may come to the pharaoh about it, at
+most once in four years. At a lamp, the pharaoh can hear the leader of the city swear by the god they really pray to. A banned
+Hathor has no festival. All the numbers are Claude's picks.
+
 ## Not built yet
 
 - A temple rebuilt in the image of a new god, and a city that looks different for its god and side. `sideOfCity(city)` gives
   the side.
-- How each god's people take the wine festival, which is being built separately.
 
 ## How often
 

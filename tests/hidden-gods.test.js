@@ -266,3 +266,91 @@ test("an older game gets all of this, and it can be saved", () => {
   assert.equal(followings.quarrelStep(5) <= 3, true);
   assert.ok(followings.whatTheyLove(5).length > 40);
 });
+
+// ---- The wine festival
+
+const held = await import("../src/festival/held.js");
+const { whatIsHeard } = await import("../src/festival/slips.js");
+const festival = await import("../src/festival/rules.js");
+const { stillToCome } = await import("../src/rules/later.js");
+const MEMPHIS = 1;
+const comeNow = (name) => {
+  const { facts } = stillToCome().find((one) => one.name === name);
+  now().q = [];
+  comeBackSurely(name, 0, facts);
+  laterPassesMonth();
+  return now().q.find(({ text }) => text);
+};
+
+test("a festival pleases Hathor's people, and angers those who sit beside the dead", () => {
+  const city = store.cityBelief(MEMPHIS);
+  city.also = { hathor: 20, anubis: 30 };
+  believes("vizier", "hathor");
+  believes("general", "anubis");
+  store.wrongGod("hathor", 40);
+  const before = {
+    folk: now().cities[MEMPHIS].folk,
+    army: now().fac.army.L,
+    other: { ...store.cityBelief(2) },
+  };
+  held.festivalIsHeld("hathor", MEMPHIS, 1);
+  assert.equal(followings.followersOf("hathor", MEMPHIS), 24);
+  assert.ok(city.quarrel > 5);
+  assert.ok(now().cities[MEMPHIS].folk < before.folk);
+  assert.ok(now().fac.army.L < before.army);
+  assert.ok(store.wrongTo("hathor") < 40);
+  assert.ok(store.wrongTo("anubis") > 0);
+  assert.equal(store.cityBelief(2).quarrel, before.other.quarrel);
+  city.quarrel = 84;
+  held.festivalIsHeld("hathor", null, 2);
+  assert.ok(followings.quarrelStep(MEMPHIS) < 3, "one night never brings them out with sticks");
+  assert.equal(stillToCome().filter(({ name }) => name === "belief-wake").length, 1, "they come once");
+});
+
+test("a city without people of a quiet god only enjoys it", () => {
+  store.cityBelief(MEMPHIS).also = { hathor: 20, anubis: 4 };
+  const { folk } = now().cities[MEMPHIS];
+  held.festivalIsHeld("hathor", MEMPHIS, 1);
+  assert.equal(now().cities[MEMPHIS].folk, folk);
+  assert.equal(store.cityBelief(MEMPHIS).quarrel, 0);
+  assert.ok(!stillToCome().some(({ name }) => name === "belief-wake"));
+});
+
+test("the festival follows a ban, and how many love her", () => {
+  store.cityBelief(MEMPHIS).also.hathor = 17;
+  assert.equal(held.followersOf(festival.HATHOR, MEMPHIS), 17);
+  assert.ok(!held.isBanned("hathor"));
+  followings.banGod("hathor");
+  assert.ok(held.isBanned("hathor"));
+});
+
+test("the leader of a city can be heard swearing by the god they really pray to", () => {
+  believes("city1", "ptah");
+  assert.equal(held.letsSlip(MEMPHIS), null);
+  believes("city1", "anubis");
+  const slip = held.letsSlip(MEMPHIS);
+  check({ ...slip, opts: slip.answers });
+  slip.answers.forEach(({ text }) => check({ mood: "calm", text }));
+  assert.match(slip.answers[0].text, /Anubis/);
+  slip.answers[0].does();
+  assert.equal(held.letsSlip(MEMPHIS), null, "only once");
+  assert.match(beliefs.beliefOptions("city1")[0].t, /You swore by Anubis/);
+  assert.ok(whatIsHeard(MEMPHIS, 3).length > 0);
+});
+
+test("whoever kept a wake that night can be heard to every end", () => {
+  const begins = (name, facts) => () => {
+    newGame();
+    Object.assign(now(), { q: [], grain: 90, gold: 40, turn: 9 });
+    store.cityBelief(MEMPHIS).also = { hathor: 20, anubis: 30 };
+    held.festivalIsHeld("hathor", MEMPHIS, 1);
+    const wake = comeNow("belief-wake");
+    if (name === "belief-wake") {
+      return wake;
+    }
+    wake.opts.find(({ sub }) => /grain/.test(sub || "")).f();
+    return comeNow(name);
+  };
+  assert.ok(everyWay(begins("belief-wake")) >= 6);
+  assert.ok(everyWay(begins("belief-quiet-night")) >= 2);
+});

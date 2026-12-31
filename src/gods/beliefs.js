@@ -87,12 +87,18 @@ export function swears(key) {
 
 // What somebody says about their god once they've had something to drink, or null if there is nothing to notice.
 export function letsSlip(key) {
-  if (!isSecret(key) || beliefOf(key).known) {
+  if (!givesAway(key)) {
     return null;
   }
   beliefOf(key).heard = 1;
   return fill(TALK.slips, key);
 }
+
+/** Whether somebody prays to another god than everybody thinks, and the pharaoh hasn't been told. */
+export const givesAway = (key) => isSecret(key) && !beliefOf(key).known;
+
+/** Those at court who really pray to this god, whether they say so or not. */
+export const atCourtFor = (god) => AT_COURT.filter((key) => state.pers[key] && beliefOf(key).god === god);
 
 function fill(text, key) {
   const own = beliefOf(key);
