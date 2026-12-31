@@ -147,9 +147,11 @@ In the game since 2026-12-29.
 
 ## Walking into the other eight cities
 
-Asked for on 2026-12-30: "Each one should be enterable like Thebes. With quarters and stuff". Not started.
+Asked for on 2026-12-30: "Each one should be enterable like Thebes. With quarters and stuff". Memphis is built, waiting for a
+verdict, and the other seven wait for it: "Do Memphis. Show me Memphis. And then let's talk about if this approach is gonna work."
+(2026-12-31). What was built is under "Memphis, the first one" below.
 
-Today all nine can be sailed to and have a stay, but only Thebes brings the camera down into the streets and puts signs on its
+Before that, all nine could be sailed to and had a stay, but only Thebes brought the camera down into the streets and puts signs on its
 places. The other eight are a list of places in a window over the map (`src/events/city-stay.js`, where `visitThebes` is the only
 city with `drawn`). `src/ui/city-view.js` is written for Thebes alone: its places, `GREAT_CITY`, and its flights. All nine already
 grow on the map, so each can be entered where it stands.
@@ -158,7 +160,7 @@ grow on the map, so each can be entered where it stands.
 
 Asked for on 2026-12-30: each city should feel distinct, "perhaps having a guild does a lot to shape what a city's insides looks
 like", so that "we should just make the guilds about the city designs". One district is designed for each guild, and the guilds a
-city has decide how it looks. Not started.
+city has decide how it looks. Built for Memphis.
 
 - Most of the drawing exists. `src/cities/quarters.js` and `more-quarters.js` have a quarter for every trade, made for the older
   Thebes, which is no longer opened. They have to be brought into the growing cities, in their style and at their size. What the
@@ -177,7 +179,7 @@ city has decide how it looks. Not started.
 
 Asked for on 2026-12-30: each god has three facets, picked differently in each game, for a city and for a person. A city can love
 Hathor for wine or for another reason, so the god is only "a bit of a tell". What a city's people love in their god also changes
-how the city looks: a warrior town of Osiris differs from a warrior town of another god. Not started. Which facets there are
+how the city looks: a warrior town of Osiris differs from a warrior town of another god. Built for Memphis. Which facets there are
 belongs to the plan for people's own gods. How they look belongs here.
 
 - Suggested, not decided: the guild decides which districts stand there, and the god's facet decides what runs through all of them:
@@ -188,6 +190,36 @@ belongs to the plan for people's own gods. How they look belongs here.
 - Asked: "do the people as a whole have a slider?" Today a city only has what it thinks of the pharaoh and what it remembers
   (`src/rules/city-moods.js`). It has no character of its own. Suggested, not decided: the facet is that character, so the look of
   a town is the clue to it, and nothing is shown as a number.
+
+## Memphis, the first one (2026-12-31)
+
+Built, waiting for a verdict. Nothing in the other cities changed.
+
+- **Going in.** The camera comes down low over the river, with the pyramids behind, and then over the town, where there are signs on
+  the places (`src/ui/city-view.js`, `src/events/walk-into-city.js`).
+- **Guild quarters.** Two yards of the town belong to guilds. A yard is empty ground until a guild has one, and then it's that
+  trade's: ovens and smoke for the smiths, dyed cloth for the weavers, and so on for all fourteen (`src/districts/`). It rises in
+  stages with the guild and empties when the guild goes. This answers the open question above only in part: a young Memphis still
+  looks like itself because of its temple, its pyramids and what it loves in Ptah, but that has to be found for each other city.
+- **Ptah.** What Memphis loves in him shows at a shrine in the open square, and small at the gates of the yards and at the market
+  (`src/districts/facet-corner.js`).
+- **Statues** the pharaoh places keep clear of the yards, and gardens make way for them.
+
+### Raising how it looks
+
+Yousef, after seeing pictures of another game: "Don't ape their style completely. Just up our fidelity", and "Think laptop. We can
+scale down to a phone version later". An ordinary laptop or MacBook is the measure.
+
+- **Light:** a stronger sun and less light from the sky, only while you're in the town (`src/art/daylight.js`).
+- **Ground:** paving before the temple and down to the landing, trodden lanes, and shade at the foot of every wall, drawn once into
+  a picture (`src/art/city-ground.js`).
+- **The bank:** stone courses, a landing with steps, mooring posts and two obelisks (`src/art/stone-quay.js`).
+- **Plants:** sycamores, bushes, garden beds, papyrus, rushes, and jars and benches at the walls (`src/map/town-gardens.js`).
+- **Sky:** haze at the horizon, blue above it and thin drifting clouds, only seen from low down (`src/art/sky.js`).
+- Things with a finger instead of a mouse get fewer of these (`src/art/detail.js`), and if the game runs slowly the picture gets a
+  little less sharp by itself (`src/art/steady-speed.js`).
+- Not done: clouds' shadows over the land, soft shade in every corner, and the same look for the rest of the map.
+- Not tested on a real laptop.
 
 ## The ground under a city (2026-12-31)
 

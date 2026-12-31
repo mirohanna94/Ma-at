@@ -4,6 +4,7 @@ import { Color, Vector3 } from "three";
 import { clamp, lerp } from "../lib/maths.js";
 import { GIZA_SHIFT } from "../map/geography.js";
 import { blend, darkness, DAY_LASTS, FIRST, lightFrom, lookAt, NOON, shadowsEvery } from "./hours.js";
+import { showSky } from "./sky.js";
 import { skyLight, stage, sunLight } from "./stage.js";
 import { shadowsMoved } from "./still-shadows.js";
 
@@ -91,6 +92,7 @@ export function lightTheLand(seconds, { x, z, distance, zoom, inside, clear = 0 
   skyLight.intensity = now.sheen * lerp(0.2, 1, left) * lerp(1, CLEAR.sheen, sharp);
   stage.background.copy(now.haze);
   stage.fog.color.copy(now.haze);
+  showSky(seconds, clear * (1 - inside), now.haze, day.dark);
   // As bright as it is, next to noon, in each colour.
   const share = (name) =>
     clamp(

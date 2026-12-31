@@ -53,17 +53,17 @@ const THEBES = {
 const MEMPHIS_PLACES = {
   temple: { u: 0, v: 3.4, d: 7.5, el: 0.42, side: 0.35 },
   quay: { u: 0, v: 0.5, d: 6, el: 0.46, side: -0.5 },
-  market: { u: 6.4, v: 3.4, d: 5.5, el: 0.62, side: 0.3 },
+  market: { u: -7, v: 4.4, d: 5.5, el: 0.62, side: 0.3 },
   house: { u: -4.9, v: 2.2, d: 5, el: 0.6, side: 0.4 },
   streets: { u: -6.4, v: 0.6, d: 5, el: 0.66, side: -0.3 },
   lessons: { u: 4.2, v: 6.4, d: 5.5, el: 0.7, side: 0.3 },
   life: { u: -4.2, v: 5.8, d: 5.5, el: 0.7, side: -0.4 },
-  camp: { u: -8.8, v: 4.6, d: 6, el: 0.66, side: -0.4 },
+  camp: { u: -9.2, v: 7.2, d: 6, el: 0.66, side: -0.4 },
   south: { u: 2.86, v: 2.4, d: 4.6, el: 0.62, side: 0.25 },
   north: { u: -5.55, v: 10.1, d: 4.8, el: 0.76, side: -0.2 },
 };
-// `arrive` is what you see first. `views` are the ones with signs to choose from. `spreads` if places are further apart in a larger town, and `far` is the size at
-// which the whole city needs the whole distance.
+// `arrive` is what you see first, and `views` are the ones with signs to choose from. `spreads` if places are further apart in a
+// larger town, and `far` is the size at which the whole city needs the whole distance.
 const INSIDES = {
   thebes: {
     index: GREAT_CITY,
@@ -82,7 +82,7 @@ const INSIDES = {
     far: 0.6,
     nearest: 0.86,
     // first low over the river, with the pyramids behind the town
-    arrive: { u: -0.5, v: 2.5, d: 12, el: 0.26, side: 0.42, all: true },
+    arrive: { u: -0.5, v: 3, d: 15, el: 0.175, side: 0.42, all: true },
     views: { all: { u: -0.6, v: 4.6, d: 12.5, el: 0.62, side: 0.12, all: true } },
   },
 };

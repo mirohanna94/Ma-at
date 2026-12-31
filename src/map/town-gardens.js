@@ -16,6 +16,8 @@ export const ROOM = {
 };
 const CROWN = 0.62; // how far the leaves of a sycamore reach
 const HOUSE_DEEP = 0.42;
+const PAST_IT = 0.34; // the middle of the way past whatever stands at a door
+const PASSES = 0.08; // half of what somebody needs to get past
 const AT_THE_DOOR = 0.62; // of the houses have something in front of them
 
 // Where trees stand together, in the plan of the town: [u, v, kinds]. In between them somebody can walk.
@@ -137,10 +139,15 @@ export function gardensOf(id, plan) {
     if (!lucky || plot.until < Infinity) {
       continue;
     }
-    const [along, ahead] = [side * plot.wide * 0.3 * HOUSE_SIZE, (HOUSE_DEEP / 2 + 0.1) * HOUSE_SIZE];
+    const along = side * plot.wide * 0.3 * HOUSE_SIZE;
     const [cos, sin] = [Math.cos(plot.turn), Math.sin(plot.turn)];
-    const [u, v] = plan.toPlan(plot.x + along * cos + ahead * sin, plot.z - along * sin + ahead * cos);
-    if (isOpen(u, v, 0.05)) {
+    const before = (far) => {
+      const ahead = (HOUSE_DEEP / 2 + far) * HOUSE_SIZE;
+      return plan.toPlan(plot.x + along * cos + ahead * sin, plot.z - along * sin + ahead * cos);
+    };
+    const [u, v] = before(0.1);
+    // Not in a lane so narrow that nobody could get past.
+    if (isOpen(u, v, 0.05) && isOpen(...before(PAST_IT), PASSES)) {
       put(kind, u, v, 0.85 + dice() * 0.35, plot.turn, plot.from + 0.02);
     }
   }

@@ -1,7 +1,7 @@
 // Films things from the game for the art review page.
 //   node tools/art-review/film.mjs <folder>            every thing in things.js
 //   node tools/art-review/film.mjs <folder> <id> ...   only these
-//   --stills   one picture of each instead of a clip, --large   at 1280 by 720, --form=2   only its second form
+//   --stills   one picture of each instead of a clip, --large   at 1280 by 720, --sharp   twice as sharp, --form=2   only its second form
 //   node tools/art-review/film.mjs --stills <folder>   one small picture of each form, to check the camera first
 // Each form becomes <folder>/<id>-<number>.mp4 with a picture, <id>-<number>.jpg, for before it plays.
 // Needs ffmpeg and Playwright's Chromium. No graphics card is needed, but it's slow without one.
@@ -88,6 +88,7 @@ const browser = await chromium.launch({
 });
 const tab = await browser.newPage({
   viewport: large ? { width: 1280, height: 720 } : { width: 640, height: 480 },
+  deviceScaleFactor: process.argv.includes("--sharp") ? 2 : 1,
 });
 tab.on("pageerror", (error) => console.log("  page error:", error.message.slice(0, 300)));
 await tab.goto("file://" + set, { timeout: 120000 });
@@ -143,7 +144,10 @@ for (const thing of things) {
         [id, index],
       );
       await (stills
-        ? picture(0).then((shot) => writeFile(name + ".jpg", shot))
+        ? picture(0)
+            .then((shot) => writeFile(name + ".jpg", shot))
+            .then(() => tab.evaluate(() => film.work()))
+            .then(({ calls, triangles }) => console.log(`  ${name}: ${calls} calls, ${triangles} triangles`))
         : filmForm(name, { ...PACE[kind], ...(seconds && { seconds }), ...(rate && { rate }) }));
     } catch (error) {
       failures++;
