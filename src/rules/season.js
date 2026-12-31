@@ -4,12 +4,14 @@ import { greaterTempleStands } from "../events/lost-temple.js";
 import { GREATER_TEMPLE } from "../text/lost-temple.js";
 import { placeOf } from "../text/upkeep.js";
 import { greaterFacts } from "./lost-temples.js";
+import { festivalPassesSeason } from "../festival/scenes.js";
 import { armyPassesSeason } from "../army/army-season.js";
 import { leadersCountTheirMen } from "../army/standoff.js";
 import { familiesPassSeason } from "../families/kinship.js";
 import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
+import "../events/wine-gifts.js";
 import "../events/house-of-life.js";
 import "../events/later-hunger.js";
 import "../audience/sent-away.js";
@@ -420,6 +422,7 @@ export function passSeason() {
     papyrusPassesSeason();
     linenPassesSeason();
     winePassesSeason();
+    festivalPassesSeason();
     acaciaPassesSeason();
     statuesPassSeason();
     upkeepPassesSeason();

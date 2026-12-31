@@ -69,6 +69,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "Send them off without their pay.",
+          unlike: "very generous",
           sub: "Brings 5 grain",
           f: () => {
             state.grain += 5;
@@ -101,6 +102,7 @@ export const MORE_EVENTS = [
       opts: [
         {
           t: "You’ll have it by tonight.",
+          unlike: "very grasping",
           sub: "Costs 5 grain",
           f: () => {
             state.grain = Math.max(0, state.grain - 5);
@@ -133,6 +135,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "Give them wine.",
+          unlike: "very grasping",
           sub: "Costs 2 wine",
           ok: () => state.wine >= 2,
           f: () => {
@@ -151,6 +154,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "Back to work.",
+          unlike: "very generous",
           f: () => {
             doDeed("You sent thirsty men back to the ropes", { bread: -1, justice: -2, wealth: 1 });
             if (state.site) {
@@ -198,6 +202,7 @@ export const MORE_EVENTS = [
       opts: [
         {
           t: "Search every farm. Bury the old one like a pharaoh.",
+          unlike: "very doubting",
           sub: "Costs 2 gold",
           ok: () => state.gold >= 2,
           f: () => {
@@ -239,6 +244,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "Any black calf will do.",
+          unlike: "very open",
           f: () => {
             state.cities[1].god = clamp(state.cities[1].god - 22, 0, 100);
             recordDeed("lie");
@@ -304,6 +310,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "Tell them that I ordered it, and I ordered it back.",
+          unlike: "very open",
           f: () => {
             recordDeed("lie");
             const honest = random() < 0.6;
@@ -343,6 +350,7 @@ export const MORE_EVENTS = [
       opts: [
         {
           t: "Bring him here. I want to look at him.",
+          unlike: "very harsh",
           f: () => {
             if (random() < 0.25) {
               cheerEveryone(3);
@@ -376,7 +384,7 @@ export const MORE_EVENTS = [
                         ask(
                           "Buy his rope for the palace from now on.",
                           "All of it, my lord? I’ll send to him in the spring. I’ll have to think what to put in the book, under the reason. I might put “family”.",
-                          { does: () => recordDeed("mercy", 1) },
+                          { does: () => recordDeed("mercy", 1), unlike: "very harsh" },
                         ),
                         enough("Send him home, with something for the road."),
                       ],
@@ -390,6 +398,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "My brother’s dead. Deal with it.",
+          unlike: "gentle",
           f: () => {
             recordDeed("kill");
             shiftLoyalty("gov", -4);
@@ -489,6 +498,7 @@ export const MORE_EVENTS = [
             : []),
           {
             t: "Send a serving girl in a good dress.",
+            unlike: "very open",
             sub: "Brings 4 gold",
             f: () => {
               state.gold += 4;
@@ -507,7 +517,7 @@ export const MORE_EVENTS = [
                           ask(
                             "I’ll look after her mother.",
                             "Then I’ll tell her so before the boat leaves, Pharaoh. I think that it was the only thing holding her. She’ll be somebody’s queen inside ten years, that one, and nobody will ever know, except us.",
-                            { mood: "pleased", does: () => recordDeed("mercy", 1) },
+                            { mood: "pleased", does: () => recordDeed("mercy", 1), unlike: "very harsh" },
                           ),
                           enough("That’s for her to arrange."),
                         ],
@@ -535,6 +545,7 @@ export const MORE_EVENTS = [
       opts: [
         {
           t: "Bring him here and have him read it to me.",
+          unlike: "very harsh",
           f: () => {
             doDeed(
               "You laughed at the poem about the mouse",
@@ -576,6 +587,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "Find him, and break his pens.",
+          unlike: "very gentle",
           f: () => {
             doDeed("You broke a poet’s pens", { mercy: -2, justice: -2 });
             recordDeed("scorn");
@@ -609,6 +621,7 @@ export const MORE_EVENTS = [
       opts: [
         {
           t: "Dig for the men.",
+          unlike: "very harsh",
           sub: "No gold from the mine this season",
           f: () => {
             state.nomine = 1;
@@ -657,6 +670,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "Dig for the gold.",
+          unlike: "very generous, gentle",
           sub: "Brings 3 gold",
           f: () => {
             state.gold += 3;
@@ -838,6 +852,7 @@ export const MORE_EVENTS = [
       opts: [
         {
           t: "Kill it, and give the earring to Ini’s mother.",
+          unlike: "very guarded",
           f: () => {
             cheerEveryone(6);
             shiftLoyalty("priests", -9);
@@ -875,6 +890,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "It belongs to the god.",
+          unlike: "very open",
           f: () => {
             cheerEveryone(-6);
             shiftLoyalty("priests", 6);
@@ -898,6 +914,7 @@ export const MORE_EVENTS = [
       opts: [
         {
           t: "You’ll eat here, for as long as you live.",
+          unlike: "very grasping",
           f: () => {
             shiftLoyalty("army", 9);
             recordDeed("fed", 1);
@@ -940,7 +957,7 @@ export const MORE_EVENTS = [
                   ask(
                     "You’ll have a place at my table from now on.",
                     "I’d like that, Pharaoh. I’ll have to be shown where it is. I’ll tell you the rest of it, if you’ve got the evenings. It was a very long road.",
-                    { mood: "pleased", does: () => recordDeed("fed", 1) },
+                    { mood: "pleased", does: () => recordDeed("fed", 1), unlike: "very grasping" },
                   ),
                 ],
               },
@@ -949,6 +966,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "Everyone carried my father.",
+          unlike: "very gentle",
           f: () => {
             shiftLoyalty("army", -9);
             recordDeed("scorn");
@@ -1012,6 +1030,7 @@ export const MORE_EVENTS = [
           },
           {
             t: "Give " + (child.f ? "her" : "him") + " this gold, and don’t say it’s from me.",
+            unlike: "very harsh",
             sub: "Costs 2 gold",
             ok: () => state.gold >= 2,
             f: () => {
@@ -1116,6 +1135,7 @@ export const MORE_EVENTS = [
         },
         {
           t: "It’s only bread.",
+          unlike: "very gentle",
           f: () => {
             cheerEveryone(-5);
             recordDeed("scorn");

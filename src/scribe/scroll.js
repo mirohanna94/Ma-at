@@ -1,6 +1,7 @@
 // A papyrus that lies on the table. It's rolled up at both ends, and the lower roll runs down the table to open it further.
 import * as THREE from "three";
 import { dice } from "./ink.js";
+import { PAPER_LOOKS, patchUp, paintBorder } from "./paper-looks.js";
 import { CREST, LABEL, UNIT } from "./sheet.js";
 
 const SHUT = 0.02;
@@ -114,8 +115,10 @@ export class Scroll {
   }
 
   // Draws the sheet. `sharp` is how many pixels one of its own numbers is.
-  draw(sharp, background, write, { name, crest } = {}) {
+  // `fine` says whether a papyrus makers' guild made it.
+  draw(sharp, background, write, { name, crest, fine = false } = {}) {
     const { canvas, wide, tall } = this;
+    const look = PAPER_LOOKS[fine ? "fine" : "rough"];
     if (canvas.width !== Math.round(wide * sharp)) {
       canvas.width = Math.round(wide * sharp);
       canvas.height = Math.round(tall * sharp);
@@ -133,9 +136,16 @@ export class Scroll {
       (height * background.width) / background.height,
       height,
     );
-    this.age(ctx);
+    ctx.fillStyle = look.wash;
+    ctx.fillRect(0, 0, wide, tall);
+    this.age(ctx, look);
+    if (fine) {
+      paintBorder(ctx, wide, tall);
+    } else {
+      patchUp(ctx, this);
+    }
     write(ctx);
-    this.fray(ctx);
+    this.fray(ctx, look);
     this.texture.needsUpdate = true;
     if (name) {
       this.drawStrip(this.label, sharp, name);
@@ -146,8 +156,9 @@ export class Scroll {
   }
 
   // A roll was glued together from sheets, so you see where they join, and it has been rolled and handled.
-  age(ctx) {
+  age(ctx, { stains, creases, joins }) {
     const { wide, tall, odd } = this;
+    ctx.globalAlpha = joins;
     const roll = dice(this.shift + 11);
     for (const join of [0.3 + odd[0] * 0.12, 0.74 + odd[1] * 0.12]) {
       const y = tall * join;
@@ -168,8 +179,9 @@ export class Scroll {
       }
       ctx.stroke();
     }
+    ctx.globalAlpha = 1;
     // Stains, and creases that caught the dirt.
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < stains; i++) {
       const [x, y, size] = [roll() * wide, roll() * tall, (0.08 + roll() * 0.22) * wide];
       const stain = ctx.createRadialGradient(x, y, 0, x, y, size);
       stain.addColorStop(0, i % 3 ? "#8a561a24" : "#fff0c82e");
@@ -178,7 +190,7 @@ export class Scroll {
       ctx.fillStyle = stain;
       ctx.fillRect(x - size, y - size, size * 2, size * 2);
     }
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < creases; i++) {
       let [x, y] = [roll() * wide, roll() * tall];
       const down = roll() < 0.35;
       const long = (0.1 + roll() * 0.4) * wide;
@@ -195,9 +207,9 @@ export class Scroll {
     }
   }
   // Its sides are worn: frayed, with a nick here and there.
-  fray(ctx) {
+  fray(ctx, { worn }) {
     const { wide, tall } = this;
-    const most = Math.min(5, wide * 0.011);
+    const most = Math.min(5, wide * 0.011) * worn;
     const roll = dice(this.shift + 71);
     for (const right of [false, true]) {
       const edge = [];

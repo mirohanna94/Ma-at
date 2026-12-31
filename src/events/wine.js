@@ -1,5 +1,6 @@
 // Scenes about wine: what to write on the jars, a jar as old as one of the children, what is left from the pharaoh before, and
 // the bad air in the room where new wine works. Most of them are heard of again some months later.
+import { wineIsWorth } from "../guilds/benefits.js";
 import { note, shiftLoyalty } from "../rules/chronicle.js";
 import { addLove, whoIs } from "../rules/family.js";
 import { doDeed } from "../rules/feelings.js";
@@ -234,7 +235,7 @@ onLater({
       return null;
     }
     const guest = newGuest(LATER_LABEL.merchant, { f: 0 });
-    const gold = Math.max(1, Math.round(goldFor(lot) * MERCHANT_PAYS));
+    const gold = Math.max(1, Math.round(goldFor(lot) * wineIsWorth() * MERCHANT_PAYS));
     return {
       who: guest,
       mood: "pleased",

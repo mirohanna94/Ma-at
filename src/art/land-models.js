@@ -301,6 +301,9 @@ const BUILDERS = {
     box(0.4, 0.02, 0.02, WOOD, 0.3, 0.16, 0),
   ],
   felucca: { copy: "felucca", look: () => PAINTED },
+  ...Object.fromEntries(
+    [1, 2, 3].map((group) => [`felucca${group}`, { copy: `felucca${group}`, look: () => PAINTED }]),
+  ),
   feluccaTiedUp: { copy: "feluccaTiedUp", look: () => PAINTED },
   cedarBoat: { copy: "cedarBoat", look: () => PAINTED },
   cedarBoatTorn: { copy: "cedarBoatTorn", look: () => PAINTED },

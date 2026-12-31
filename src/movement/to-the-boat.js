@@ -9,7 +9,7 @@ import { waterTop } from "./river-people.js";
 import { GOODS_BOAT_OUT, goodsBoat } from "./river-traffic.js";
 
 const TAKES = 0.5; // seconds from hand to hand
-// Where the bank is full, everything is stacked here instead, to wait for a boat.
+// Where the bank is full, or where people work away from the river (`stacks`), everything is stacked here instead, to wait for a boat.
 const STACK = [1.95, 0.05];
 
 function boatAt(place, thing, along, time) {
@@ -28,7 +28,7 @@ function boatAt(place, thing, along, time) {
 // leaves the hands of whoever made it. `slot` is where thing number n lies in the boat, and `past` the way round the mat.
 export function carryToBoat(place, carrying, seconds, first, time) {
   const { thing, count, every, handed, gives, gets, waits, past, slot, size = 1 } = carrying;
-  const boat = boatAt(place, thing, carrying.along, time);
+  const boat = carrying.stacks ? null : boatAt(place, thing, carrying.along, time);
   let edge = [STACK[0], STACK[1] + 0.34];
   if (boat) {
     const along = boat.x - place.x;

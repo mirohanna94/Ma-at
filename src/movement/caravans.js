@@ -4,6 +4,7 @@ import { isSeenAsHeld } from "./raid-clock.js";
 import { berth, headingOf, hullSize, sail } from "./river-traffic.js";
 import { cityModels } from "../art/city-models.js";
 import { drawSmall } from "../art/small-scenes.js";
+import { sailPace } from "../art/sails.js";
 import { putThing, putWalking } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { DESERT_PLACES, wayToFields } from "../map/desert-spots.js";
@@ -170,7 +171,7 @@ function drawBoat(caravan, sailed, loaded, seconds) {
       return;
     }
   } else {
-    const speed = -Math.min(FASTEST, 0.15 + sailed * 0.15);
+    const speed = -Math.min(FASTEST, 0.15 + sailed * 0.15) * sailPace();
     const ship = sail("caravan " + name, { x: boatX, d: away, speed, long, wide, seconds });
     boatX = ship.x;
     away = ship.d;

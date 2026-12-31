@@ -33,6 +33,7 @@ import { heirsAlive } from "../rules/family.js";
 import { everyone, followPerson, loyaltyShown, remarkFrom, spyFindings } from "../rules/feelings.js";
 import { cheerEveryone } from "../rules/moods.js";
 import { deedPullsKing } from "../rules/nature.js";
+import { onlyFromYou } from "./only-from-you.js";
 import { closestNotices } from "../rules/noticed.js";
 import { nameHeir, talkWithChild, whoIsFavoured } from "../rules/heirs.js";
 import { closeVineyards, oathProgress } from "../rules/king.js";
@@ -47,6 +48,7 @@ import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
 import { state } from "../rules/state.js";
 import { chooseSuccessor } from "../rules/successors.js";
+import { giftOptions, whoLikesWine } from "./wine-gifts.js";
 import { tasterOptions } from "../rules/taster.js";
 import { monthsLeft, spendWholeSeason, spendMonth } from "../rules/time.js";
 import { stableOption } from "../horses/scenes.js";
@@ -91,6 +93,7 @@ export function factionAsks(faction) {
       },
       {
         t: "Not now.",
+        unlike: "very open",
         f: () => {
           shiftLoyalty(faction, -7);
           state.king.nots = (state.king.nots || 0) + 1;
@@ -198,6 +201,7 @@ function talkWith(who, evening) {
     answer.opts = [
       {
         t: "Fill the god’s tables.",
+        unlike: "very doubting",
         sub: "Costs 8 grain",
         ok: () => state.grain >= 8,
         f: () => {
@@ -262,6 +266,7 @@ function talkWith(who, evening) {
       },
       {
         t: "I want to spend the season here, with the god.",
+        unlike: "very doubting",
         sub: "All your time this season",
         f: () => {
           spendWholeSeason();
@@ -290,6 +295,7 @@ function talkWith(who, evening) {
         t: "Tell me about the commander.",
         f: () => courtGossip("priest", "army"),
       },
+      ...giftOptions("priest"),
     ];
   }
   if (who === "general") {
@@ -299,6 +305,7 @@ function talkWith(who, evening) {
         ? [
             {
               t: "I want the gold of Kush.",
+              unlike: "very timid",
               sub: readyToMarch(armyStrength()),
               f: () => planWar(),
             },
@@ -306,6 +313,7 @@ function talkWith(who, evening) {
               ? [
                   {
                     t: "I want Kush itself, and not only its gold.",
+                    unlike: "timid",
                     sub: "A harder war. If you win, you choose who rules it",
                     f: () => {
                       state.conquest = "nubia";
@@ -320,6 +328,7 @@ function talkWith(who, evening) {
       ...(monthWithSoldiers() ? [{ t: ARMY_STONE.camp, sub: ARMY_STONE.campSub, f: liveWithSoldiers }] : []),
       {
         t: "I’ll train with the men this season.",
+        unlike: "timid",
         sub: "All your time this season",
         f: () => {
           spendWholeSeason();
@@ -386,12 +395,14 @@ function talkWith(who, evening) {
         t: "What do you hear about the governors?",
         f: () => courtGossip("general", "gov"),
       },
+      ...giftOptions("general"),
     ];
   }
   if (who === "governor") {
     answer.opts = [
       {
         t: "I need more grain from you.",
+        unlike: "very generous",
         sub: "Brings " + (state.flood === "low" || state.flood === "over" ? 6 : 10) + " grain",
         f: () => {
           const poorFlood = state.flood === "low" || state.flood === "over";
@@ -428,6 +439,7 @@ function talkWith(who, evening) {
       },
       {
         t: "Keep a larger share this year.",
+        unlike: "very grasping",
         sub: "Costs 5 grain",
         ok: () => state.grain >= 5,
         f: () => {
@@ -493,6 +505,7 @@ function talkWith(who, evening) {
         t: "Tell me about Thebes.",
         f: () => courtGossip("governor", "priests"),
       },
+      ...giftOptions("governor"),
     ];
   }
   if (who === "queen") {
@@ -691,6 +704,7 @@ function talkWith(who, evening) {
       },
     ];
   }
+  answer.opts.unshift(...onlyFromYou(who));
   if (who === "queen") {
     Object.assign(answer, closestNotices()); // before anything else that they'd have said
     answer.opts.push(...familyOptions("queen"), ...beliefOptions("queen"));
@@ -799,6 +813,7 @@ function talkWith(who, evening) {
           };
         },
       },
+      ...(state.wine >= 1 ? [whoLikesWine()] : []),
       {
         t: "See that the storehouses are fair to everyone.",
         f: () => {
@@ -936,6 +951,7 @@ function talkWith(who, evening) {
       },
       {
         t: "Seize someone anyway.",
+        unlike: "very gentle",
         f: () => ({
           mood: "calm",
           text: "You’ve only to say who it is, Pharaoh, and I won’t ask you for the reason. I’ll only say that if we take somebody and find nothing, then everybody else at court will lie awake that night wondering when it’ll be them.",
@@ -1111,6 +1127,7 @@ function seize(faction) {
             opts: [
               {
                 t: "Nothing. They go home.",
+                unlike: "very harsh",
                 f: () => {
                   recordDeed("mercy", 1);
                   shiftLoyalty("army", 10);
@@ -1122,6 +1139,7 @@ function seize(faction) {
               },
               {
                 t: "You should have asked me that before.",
+                unlike: "gentle",
                 f: () => {
                   recordDeed("kill");
                   shiftLoyalty("army", -8);

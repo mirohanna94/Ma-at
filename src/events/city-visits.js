@@ -41,6 +41,8 @@ import { REMEMBERS_CHILD } from "../text/city-stays.js";
 import { COURT } from "../text/people.js";
 import { stayInCity } from "./city-stay.js";
 import { comeAshore } from "./thebes-look.js";
+import { askTheCups, giftForNoble } from "./wine-gifts.js";
+import { ASK_THE_CUPS } from "../text/wine-gifts.js";
 import { playThen } from "./play-then.js";
 
 // Which of a city's problems have been brought to the pharaoh. Older saves only know about the first.
@@ -192,9 +194,13 @@ export function visitCity(cityIndex) {
         },
       });
     }
+    const giveWine = giftForNoble(cityIndex, ({ mood, text }) => {
+      ending.wine = 1;
+      return fromNoble(mood, text);
+    });
     if (state.gold >= 3) {
       add("house", {
-        t: "I brought you a gift.",
+        t: "I brought you a gift of gold.",
         sub: costText({
           gold: 3,
         }),
@@ -208,6 +214,18 @@ export function visitCity(cityIndex) {
           return fromSomeone("pleased", pick(CITY_LINES.gift));
         },
       });
+    }
+    if (giveWine && !ending.wine) {
+      add("house", giveWine);
+      if (!ending.cups) {
+        add("house", {
+          t: ASK_THE_CUPS.t,
+          f: () => {
+            ending.cups = 1;
+            return fromNoble("calm", askTheCups(cityIndex), { who: "folk" });
+          },
+        });
+      }
     }
     if (state.grain >= 8) {
       add("market", {
@@ -291,6 +309,7 @@ export function visitCity(cityIndex) {
         opts: [
           {
             t: "No tax here this year.",
+            unlike: "very grasping",
             sub: "Costs " + place.amt + " " + place.gives + " at harvest",
             f: () => {
               city.free = 1;
@@ -304,6 +323,7 @@ export function visitCity(cityIndex) {
           },
           {
             t: "I need more from you, now.",
+            unlike: "very generous",
             sub: "Brings 9 grain",
             f: () => {
               state.grain += 9;
@@ -595,6 +615,7 @@ function angryCrowd(cityIndex) {
         ? [
             {
               t: noble.n + " stays. Clear the gate.",
+              unlike: "gentle",
               sub: "This will be a battle, with the soldiers in the barracks",
               f: () => {
                 callBattle({
@@ -707,6 +728,7 @@ function angryCrowd(cityIndex) {
         : []),
       {
         t: "Turn the boat around.",
+        unlike: "very open",
         f: () => {
           addTrust(city, -10);
           addFolk(city, -4);

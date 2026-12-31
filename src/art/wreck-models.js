@@ -6,12 +6,12 @@ import {
   block,
   cabin,
   CEDAR_END,
-  cloth,
   footOfCedar,
   pole,
   rimOfCedar,
   shapeOf,
 } from "./sailing-boats.js";
+import { mergeWithSails, sailCloth } from "./sail-cloth.js";
 
 export const BROKE_AT = 0.15; // along the boat, just behind the mast
 const PLANKS = ["#8d4a29", "#7c4025", "#99552f", "#6f3920", "#a26036"];
@@ -243,14 +243,15 @@ function floating(across, up) {
 }
 
 const tornSail = () => [
-  cloth((across, up) => floating(across * 0.56, up), 11, 9),
-  cloth(
+  sailCloth((across, up) => floating(across * 0.56, up), 22, 14, "poor"),
+  sailCloth(
     (across, up) => {
       const [x, y, z] = floating(0.6 + across * 0.4 + 0.06 * up, up * (0.8 - 0.25 * across));
       return [x + 0.14 * up, y, z + 0.1];
     },
-    8,
-    8,
+    12,
+    12,
+    "poor",
   ),
 ];
 
@@ -264,7 +265,7 @@ const brokenPlank = () => [
 export const WRECK_MODELS = {
   wreckStern: { parts: stern },
   wreckBow: { parts: bow },
-  fallingMast: { parts: () => [...spars(), cloth(sailAt, 10, 6)] },
+  fallingMast: { parts: () => [mergeWithSails([...spars(), sailCloth(sailAt, 14, 9, "poor")])] },
   fallenMast: { parts: spars },
   tornSail: { parts: tornSail, flat: true },
   brokenPlank: { parts: brokenPlank, flat: true },

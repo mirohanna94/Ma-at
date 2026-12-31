@@ -32,6 +32,7 @@ const villager = ({ shared }) => {
             {
               mood: "hurt",
               does: () => doDeed("You told a village that you had chosen them", { truth: 2, justice: 1 }),
+              unlike: "very guarded",
             },
           ),
       ask(
@@ -54,6 +55,7 @@ const villager = ({ shared }) => {
         {
           mood: "angry",
           does: () => doDeed("You blamed the river for the hungry year", { truth: -2, justice: -1 }),
+          unlike: "open",
         },
       ),
     ],
@@ -77,6 +79,7 @@ const priest = () => ({
           shiftLoyalty("priests", 7);
           doDeed("You filled the god’s table again after the hungry year", { gods: 2 });
         },
+        unlike: "very doubting",
       },
     ),
     ask(
@@ -90,6 +93,7 @@ const priest = () => ({
       {
         mood: "angry",
         does: () => doDeed("You said that the god’s bread was better eaten", { gods: -1, bread: 1 }),
+        unlike: "very devout",
       },
     ),
   ],
@@ -106,6 +110,7 @@ const commander = () => ({
       {
         mood: "pleased",
         does: () => doDeed("You took back the soldiers who had gone home hungry", { mercy: 2, soldiers: 1 }),
+        unlike: "very harsh",
       },
     ),
     ask(
@@ -122,6 +127,7 @@ const commander = () => ({
           shiftLoyalty("army", -5);
           doDeed("You had hungry soldiers beaten", { mercy: -2, old: 1 });
         },
+        unlike: "very gentle",
       },
     ),
   ],

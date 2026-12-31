@@ -15,6 +15,7 @@ import { readyCourt } from "./wall-picture.js";
 import { openWorkers } from "./workers-sheet.js";
 
 let openSheetName = null;
+let cameFromWall = false; // whoever goes to the scribe from the wall comes back to it
 
 // Without a name, closes whatever is open. That sends the camera back to the Nile.
 export function openSheet(name) {
@@ -27,6 +28,7 @@ export function openSheet(name) {
   byId("mpop").hidden = true;
   byId("info").hidden = true;
   letOrdersStand(); // whoever leaves without saying so be it hasn't changed anything
+  cameFromWall = name === "work" && openSheetName === "court";
   openSheetName = name;
   for (const sheetId of ["court", "work"]) {
     byId(sheetId).hidden = sheetId !== name;
@@ -69,10 +71,21 @@ export function goToCourt() {
   return flyIn();
 }
 
+// Done with the scribe: back to the wall, or to the Nile, wherever the pharaoh came from.
+export function leaveTheScribe() {
+  if (cameFromWall) {
+    return goToCourt();
+  }
+  openSheet(null);
+  refreshHud();
+}
+
 const leaveSheet = () => {
   sound.sfx("page");
   if (openSheetName === "work") {
     fitWorkers();
+    leaveTheScribe();
+    return;
   }
   openSheet(null);
   refreshHud();

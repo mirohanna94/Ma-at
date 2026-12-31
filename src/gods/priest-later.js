@@ -55,6 +55,7 @@ onLater({
     [
       {
         t: "Here, in the palace. You can go on washing {godHim}.",
+        unlike: "very doubting",
         does: all(
           deed(
             "You gave a home to a god whose city had turned him out",
@@ -101,6 +102,7 @@ onLater({
       },
       {
         t: "Bury {godHim}, with everything that a pharaoh would have.",
+        unlike: "very doubting",
         cost: { gold: 2 },
         does: all(
           deed("You buried a forgotten god like a pharaoh", { gods: 2, old: 2, wealth: -1 }),
@@ -127,6 +129,7 @@ onLater({
         opts: [
           {
             t: "The people lied. That doesn’t make the god a lie.",
+            unlike: "very guarded",
             does: all(
               deed("You told a city that it had been lied to, and let it keep its god", {
                 truth: 3,
@@ -140,6 +143,7 @@ onLater({
           },
           {
             t: "Then bring {god} back, and {priest} too.",
+            unlike: "very guarded",
             does: (facts) => {
               doDeed(
                 "You brought back a god who had been thrown out for a lie",
@@ -163,6 +167,7 @@ onLater({
       },
       {
         t: "It’s done now. Tell nobody.",
+        unlike: "open",
         does: (facts) => {
           recordDeed("lie");
           doDeed(
@@ -199,6 +204,7 @@ onLater({
         opts: [
           {
             t: "I’ll fill the bowl this winter. Keep whichever god you like.",
+            unlike: "grasping",
             cost: { grain: 6 },
             does: all(
               deed("You filled a city’s bowl when its temple wouldn’t", { bread: 3, mercy: 1 }, { folk: 3 }),
@@ -219,6 +225,7 @@ onLater({
       },
       {
         t: "Tell the temple to open its store, or I’ll open it.",
+        unlike: "very devout",
         does: all(
           deed(
             "You made a temple go on feeding the people it had won",
@@ -243,6 +250,7 @@ onLater({
     [
       {
         t: "It ends today. Nobody goes into a house to look for a god.",
+        unlike: "harsh",
         does: all(
           deed("You stopped people from searching houses for somebody else’s god", { mercy: 3, justice: 2 }),
           follow(-10),
@@ -255,6 +263,7 @@ onLater({
       },
       {
         t: "Send my doctor to your cousin.",
+        unlike: "very harsh",
         does: all(
           deed("You sent your doctor where people had been told that it was a punishment", {
             mercy: 2,
@@ -269,6 +278,7 @@ onLater({
       },
       {
         t: "Perhaps they’re right, and somebody is.",
+        unlike: "gentle",
         does: all(
           deed(
             "You let people hunt for those who prayed to the old god",
@@ -389,6 +399,7 @@ onLater({
       },
       {
         t: "Whoever feeds more people that week goes first.",
+        unlike: "very devout",
         does: all(
           deed("You made two temples compete to feed people", { bread: 3, gods: -1 }, { folk: 3 }),
           next("god-married", [5, 8]),
@@ -407,6 +418,7 @@ onLater({
     [
       {
         t: "Then write it down, so that it is.",
+        unlike: "very doubting",
         does: all(
           deed("You had a story written that made two gods cousins", { gods: 2, kin: 2, truth: -1 }),
           follow(10),
@@ -432,6 +444,7 @@ onLater({
     [
       {
         t: "Say nothing about it, to {him} or to them.",
+        unlike: "harsh",
         does: all(deed("You let people keep what was in their hands", { mercy: 3, kin: 1 }), follow(3)),
         who: "noble",
         mood: "pleased",
@@ -439,6 +452,7 @@ onLater({
       },
       {
         t: "Collect the beads.",
+        unlike: "very gentle, very devout",
         does: all(
           deed(
             "You had people’s hands opened in the middle of a hymn",
@@ -495,6 +509,7 @@ onLater({
         opts: [
           {
             t: "Go back and tell {victim} that.",
+            unlike: "very guarded",
             does: all(
               deed("You told a new priest to be honest with the person who’d been hurt", {
                 truth: 3,
@@ -519,6 +534,7 @@ onLater({
       },
       {
         t: "Open the temple’s store to them, and wait.",
+        unlike: "very grasping",
         cost: { grain: 4 },
         does: all(
           deed("You fed a city that had stopped trusting its temple", { bread: 2 }),
@@ -538,6 +554,7 @@ onLater({
     [
       {
         t: "Write it on the front, where people can read it.",
+        unlike: "very guarded",
         does: deed("You let a guilty priest carve what they’d done where everybody could see it", {
           truth: 3,
           justice: 1,
@@ -548,6 +565,7 @@ onLater({
       },
       {
         t: "Write it at the back, then. The god will know.",
+        unlike: "very harsh",
         does: deed("You let a guilty priest carve the truth where only a god would see it", {
           mercy: 2,
           gods: 1,
@@ -575,6 +593,7 @@ onLater({
     [
       {
         t: "I’ll go to the quay myself, and meet {him}.",
+        unlike: "guarded",
         does: all(
           deed(
             "You went to the quay to meet a priest whom you had punished for nothing",
@@ -602,6 +621,7 @@ onLater({
       },
       {
         t: "Leave it. The city’s been quiet since then.",
+        unlike: "open",
         does: all(
           () => recordDeed("lie"),
           deed(
@@ -631,6 +651,7 @@ onLater({
         opts: [
           {
             t: "And the priest in that other city?",
+            unlike: "very guarded",
             does: all(
               deed(
                 "You sent word to save another priest from the same lie",
@@ -664,6 +685,7 @@ onLater({
     [
       {
         t: "I was wrong. Bring them in, and let me say it to them.",
+        unlike: "guarded",
         does: (facts) => {
           doDeed("You told people to their faces that you’d been wrong", { truth: 3, justice: 2 });
           shiftFollowing(facts.city, 6);
@@ -680,6 +702,7 @@ onLater({
       },
       {
         t: "The city has its orders. Send them home.",
+        unlike: "very devout, generous, open",
         does: all(
           () => recordDeed("robbers"),
           deed(
@@ -704,6 +727,7 @@ onLater({
     [
       {
         t: "The child must tell her, with you beside them.",
+        unlike: "very guarded",
         does: all(
           deed("You had the truth told to the one it belonged to", { truth: 3, mercy: 1 }),
           follow(8),
@@ -714,6 +738,7 @@ onLater({
       },
       {
         t: "Let her have the kindness. It’s real.",
+        unlike: "very harsh, very open",
         does: all(
           deed("You let a grieving woman keep a kindness, and not the reason for it", {
             mercy: 2,

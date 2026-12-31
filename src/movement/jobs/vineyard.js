@@ -7,7 +7,15 @@ import { craftSize } from "../../rules/land.js";
 import { state } from "../../rules/state.js";
 import { lerp } from "../../lib/maths.js";
 import { workAt, workDone } from "../river-clock.js";
-import { drawCarrier, drawWalking, landShows, peopleShow, standingHeight } from "../river-people.js";
+import { besideTheJars, SCRIBE, scribeIsThere } from "../scribes-boat.js";
+import {
+  drawAtWork,
+  drawCarrier,
+  drawWalking,
+  landShows,
+  peopleShow,
+  standingHeight,
+} from "../river-people.js";
 import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, turnOf, worker } from "./job-tools.js";
 
 const POSTS = 4;
@@ -122,7 +130,8 @@ function keepJars({ x, z }) {
   }
 }
 
-// In the flood the new wine is shut with clay, a scribe writes on each jar, and the jars are carried to the others.
+// In the flood the new wine is shut with clay, and the jars are carried to the others. If the
+// scribes' guild has sent somebody down (scribes-boat.js), he writes on each of them.
 function sealJars({ x, z }, now, hands, time) {
   const yardX = x - 3.3;
   const yardZ = z - 0.4;
@@ -136,8 +145,12 @@ function sealJars({ x, z }, now, hands, time) {
   }
   worker(yardX + 0.2, yardZ + 0.42, [yardX + 0.2, yardZ], now.month < 3 ? "mould" : "pick", 40, time);
   worker(yardX + 0.75, yardZ + 0.42, [yardX + 0.75, yardZ], "mould", 41, time);
-  if (now.month > 1) {
-    worker(yardX + 1.6, yardZ + 0.1, [yardX + 1, yardZ - 0.2], "write", 42, time);
+  if (scribeIsThere()) {
+    const { x: hisX, z: hisZ } = besideTheJars();
+    drawAtWork(hisX, hisZ, Math.atan2(-0.6, -0.3), "write", SCRIBE.number, time * 3, {
+      look: SCRIBE.look,
+      eases: true,
+    });
   }
   if (now.month > 2) {
     for (let i = 0; i < 2; i++) {

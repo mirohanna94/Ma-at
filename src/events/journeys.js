@@ -363,6 +363,7 @@ export function lettersArrive() {
           },
           {
             t: "Let " + himHer(child) + " go.",
+            unlike: "very harsh",
             f: () => {
               recordDeed("mercy", 1);
               return answer(

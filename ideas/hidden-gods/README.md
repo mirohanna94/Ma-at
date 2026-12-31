@@ -59,7 +59,10 @@ scenes. They wait until somebody looks at that city from nearby. The two for the
 
 It is all invented. The scenes are placed by hand in `src/quarrels/`: `acting.js` is the stage, where feet step by themselves
 and a shove goes through a back, `market-push.js`, `procession.js` and `street-fight.js` are the stories, `city-quarrels.js` says where and
-when. `tests/quarrels.test.js` measures that hands and sticks meet and that nobody walks through anybody.
+when. `street-ways.js` brings people in from a real street, round the houses, and they grow a little with every step, because
+people in the streets are drawn smaller than those outside. Yousef noticed that they first came straight out of a wall
+(2026-12-31). Where no street is near enough, they stand on the open ground beforehand and stay there afterwards.
+`tests/quarrels.test.js` measures that hands and sticks meet and that nobody walks through anybody.
 
 ## Not built yet
 

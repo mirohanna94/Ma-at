@@ -18,6 +18,10 @@ import { world } from "../art/stage.js";
 import { riverZ } from "../map/geography.js";
 import { midStream } from "../map/island.js";
 import { quayEdge } from "../map/river-shape.js";
+import { speedAt, surge } from "./rowing.js";
+import { createCrew, hullWidth, keelHeight } from "./barge-crew.js";
+
+const SURGES = 0.75; // how much of what one light boat would do such a heavy one does
 
 export function createBarge(options) {
   const { home: spot } = options;
@@ -32,8 +36,6 @@ export function createBarge(options) {
   const TEAL = "#44806f";
   const CREAM = "#eadcba";
   const BARGE_WOOD = "#8a4b25";
-  const keelHeight = (along) => 0.03 + 0.62 * Math.pow(Math.abs(along), 3.4);
-  const hullWidth = (along) => 0.29 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(along), 2.3)), 0.62) + 0.018;
   const hullX = (along) =>
     along * LENGTH - (Math.abs(along) > 0.93 ? Math.sign(along) * (Math.abs(along) - 0.93) * 1.1 : 0);
   {
@@ -149,10 +151,10 @@ export function createBarge(options) {
       ),
     ]);
   const cabinParts = [
-    box(0.86, 0.27, 0.34, CREAM, -0.16, 0.03, 0),
-    box(0.9, 0.035, 0.38, BARGE_BLUE, -0.16, 0.03, 0),
-    box(0.92, 0.045, 0.4, GOLD, -0.16, 0.3, 0),
-    box(0.84, 0.03, 0.33, BARGE_RED, -0.16, 0.345, 0),
+    box(0.86, 0.27, 0.3, CREAM, -0.16, 0.03, 0),
+    box(0.9, 0.035, 0.33, BARGE_BLUE, -0.16, 0.03, 0),
+    box(0.92, 0.045, 0.36, GOLD, -0.16, 0.3, 0),
+    box(0.84, 0.03, 0.29, BARGE_RED, -0.16, 0.345, 0),
   ];
   for (let i = 0; i < 8; i++) {
     for (const side of [1, -1]) {
@@ -164,7 +166,7 @@ export function createBarge(options) {
           [BARGE_BLUE, BARGE_RED, TEAL, GOLD][i % 4],
           -0.52 + i * 0.103,
           0.09,
-          side * 0.172,
+          side * 0.152,
         ),
       );
     }
@@ -181,13 +183,12 @@ export function createBarge(options) {
     box(0.03, 0.2, 0.13, GOLD, 0.465, 0.03, 0),
   );
   for (const end of [-1]) {
-    cabinParts.push(box(0.2, 0.2, 0.2, GOLD, end, 0.12, 0), box(0.24, 0.03, 0.24, BARGE_BLUE, end, 0.32, 0));
+    cabinParts.push(
+      // The steersman stands on it.
+      box(0.24, 0.2, 0.2, GOLD, end - 0.02, 0.12, 0),
+      box(0.28, 0.03, 0.24, BARGE_BLUE, end - 0.02, 0.32, 0),
+    );
   }
-  cabinParts.push(
-    box(0.08, 0.09, 0.09, CREAM, 0.535, 0.12, 0),
-    box(0.055, 0.05, 0.055, "#8a5230", 0.535, 0.21, 0),
-    box(0.075, 0.05, 0.07, BARGE_BLUE, 0.525, 0.25, 0),
-  );
   for (const end of [1, -1]) {
     cabinParts.push(
       placeShape(box(0.11, 0.04, 0.012, CREAM), 1, 0.055, end * 0.205, 0, end * 0.32),
@@ -269,46 +270,7 @@ export function createBarge(options) {
       boat,
     );
   }
-  const rowers = [];
-  const oarShape = mergeGeometries([
-    placeShape(cylinder(0.008, 0.008, 0.52, BARGE_WOOD, 0, -0.4, 0, 5), 0, 0, 0),
-    placeShape(box(0.05, 0.13, 0.012, GOLD), 0, -0.5, 0),
-  ]);
-  const rowerShape = mergeGeometries([
-    box(0.055, 0.1, 0.07, CREAM, 0, 0, 0),
-    box(0.045, 0.06, 0.05, "#9a5f38", 0, 0.09, 0),
-    box(0.05, 0.03, 0.055, "#1d1a22", 0, 0.145, 0),
-  ]);
-  for (let i = 0; i < 7; i++) {
-    for (const side of [1, -1]) {
-      const oarX = -0.62 + i * 0.2 + (i > 4, 0);
-      const group = new Group();
-      group.position.set(oarX, 0.1, side * 0.25);
-      boat.add(group);
-      addMesh(oarShape, paintedMaterial, 0, 0, 0, 0, group);
-      group.userData = {
-        s: side,
-        i,
-      };
-      rowers.push(group);
-      addMesh(rowerShape, paintedMaterial, oarX - 0.02, 0.02, side * 0.215, 0, boat);
-    }
-  }
-  for (const end of [1, -1]) {
-    addMesh(
-      mergeGeometries([
-        cylinder(0.012, 0.012, 0.8, BARGE_WOOD, 0, -0.5, 0, 5),
-        box(0.1, 0.26, 0.016, GOLD, 0, -0.66, 0),
-        box(0.1, 0.05, 0.02, BARGE_BLUE, 0, -0.44, 0),
-      ]),
-      paintedMaterial,
-      -1.17,
-      0.42,
-      end * 0.13,
-      0,
-      boat,
-    ).rotation.set(end * -0.2, 0, -0.62);
-  }
+  const crew = createCrew(boat);
   const smokeCanvas = document.createElement("canvas");
   smokeCanvas.width = smokeCanvas.height = 64;
   {
@@ -349,10 +311,12 @@ export function createBarge(options) {
   const status = {
     ...berth(spot.x, spot.side),
     dir: 1,
+    steady: spot.x,
+    steadyV: 0,
   };
   let trip = null;
   let sailRaised = 0;
-  let rowing = 0;
+  let lift = 0;
   let placed = false;
   let time = 0;
   let lastX = 0;
@@ -366,9 +330,7 @@ export function createBarge(options) {
   };
   function snapTo(x, side) {
     trip = null;
-    Object.assign(status, berth(x, side), {
-      dz: 0,
-    });
+    Object.assign(status, berth(x, side), { dz: 0, steady: x, steadyV: 0 });
     placed = true;
   }
   function travelTo(x, side, longest, slowness = 0.07) {
@@ -412,17 +374,23 @@ export function createBarge(options) {
       trip.t = Math.min(1, trip.t + seconds / trip.dur);
       const x = status.x;
       const drift = status.d;
-      Object.assign(status, placeAt(trip.t));
+      // Every pull drives her forward, and between two of them she only glides. The camera goes at a steady speed, by `steady`.
+      const { strokes, long, rows } = crew.crew.beat();
+      const steady = placeAt(trip.t);
+      const ahead = (surge(strokes) * SURGES * long * rows) / trip.dur;
+      Object.assign(status, placeAt(Math.min(1, Math.max(0, trip.t + ahead))));
+      status.steadyV = (steady.x - status.steady) / Math.max(0.001, seconds);
+      status.steady = steady.x;
       status.v = (status.x - x) / Math.max(0.001, seconds);
       status.dz = (status.d - drift) * (0.7 / Math.max(0.02, Math.abs(status.x - x)));
       if (trip.t >= 1) {
         status.dz = 0;
+        status.steadyV = 0;
         trip = null;
       }
     }
     const moving = !!trip;
     sailRaised += ((moving && status.dir > 0 ? 1 : 0) - sailRaised) * Math.min(1, seconds * 3.2);
-    rowing += ((moving && status.dir < 0 ? 1 : moving ? 0.35 : 0) - rowing) * Math.min(1, seconds * 3);
     sail.scale.set(Math.max(0.3, sailRaised), Math.max(0.07, sailRaised), 1);
     sail.rotation.y = yard.rotation.y = 1.45 - 0.8 * sailRaised;
     faceAlongRiver();
@@ -431,13 +399,15 @@ export function createBarge(options) {
       waterHeight + 0.1 + Math.sin(time * 1.3) * 0.012,
       riverZ(status.x) + status.d,
     );
-    boat.rotation.z = Math.sin(time * 1.1) * 0.008;
-    for (const rower of rowers) {
-      const userData = rower.userData;
-      const x = time * 4.6;
-      rower.rotation.x = -userData.s * (0.92 - rowing * 0.22 * Math.sin(x) - (1 - rowing) * 0);
-      rower.rotation.z = rowing * 0.55 * Math.cos(x);
-    }
+    // Her bow comes up as they pull, and sinks again as she slows down.
+    const { strokes, rows } = crew.crew.beat();
+    lift += ((moving ? (speedAt(strokes) - 1) * rows * 0.014 : 0) - lift) * Math.min(1, seconds * 7);
+    boat.rotation.z = Math.sin(time * 1.1) * 0.008 + lift;
+    crew.move(
+      seconds,
+      { moving, sails: status.dir > 0, since: trip ? trip.t * trip.dur : 0, lasts: trip?.dur },
+      moving ? status.dz * status.dir * 0.8 : 0,
+    );
     const speedX = boat.position.x - (time > seconds ? lastX : boat.position.x);
     const speedZ = boat.position.z - (time > seconds ? lastZ : boat.position.z);
     lastX = boat.position.x;
@@ -472,6 +442,7 @@ export function createBarge(options) {
     g: boat,
     st: status,
     frame,
+    crew,
     sailTo: travelTo,
     snap: snapTo,
     // Where it will be in so many seconds, for the boats that keep out of its way.

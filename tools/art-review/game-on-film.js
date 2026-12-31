@@ -139,6 +139,12 @@ function quietly(work) {
 }
 
 function drawMap(form, turn, seconds) {
+  if (form.view) {
+    Object.assign(viewGoal, form.view());
+    Object.assign(view, viewGoal);
+    drawFrame(seconds);
+    return;
+  }
   if (!middle || form.follows) {
     middle = typeof form.at === "function" ? form.at() : form.at;
   }
@@ -194,6 +200,8 @@ globalThis.film = {
     });
     return { kind: "map", seconds: form.seconds, rate: form.rate };
   },
+  // Lets time pass without a picture.
+  skip: (seconds) => quietly(() => drawMap(form, 0, seconds)),
   // The shadows on the map are only drawn every second time, because they take as long as all the rest.
   // `part` goes from 0 to 1. The camera ends where it began, so the clip can go round and round.
   draw(part, seconds) {

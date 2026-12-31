@@ -59,6 +59,7 @@ export const LATER_COURT_PICTURES = bothWays([...LATER_FIGURES, ...BOATS]);
 
 export const COURT_PICTURES = [
   ...bothWays(FIGURES),
+  ...bothWays(["palace", "scrolls", "moon"]), // the ways out at the foot of the wall, beside the boat
   ...TITLES.map((title) => "title-" + title),
   // For the wall of a hungry year: a village woman, and a basket of grain when it's full, missing or cut away.
   "villager",

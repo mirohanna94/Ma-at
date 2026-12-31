@@ -219,6 +219,7 @@ const plan = {
   ways: {
     turn: {
       t: "Let {city} have {newGod}, and let {priest} go.",
+      unlike: "very devout",
       sub: "The city changes its god",
       does: (facts) => {
         doDeed(
@@ -236,6 +237,7 @@ const plan = {
     },
     punish: {
       t: "{priest} will cut stone for the rest of {his} life. {god} stays.",
+      unlike: "gentle",
       does: (facts) => {
         const right = facts.truth === "guilty";
         if (!right) {
@@ -296,6 +298,7 @@ const plan = {
     },
     child: {
       t: "Tell them that it was an accident, and that I’ve seen the proof.",
+      unlike: "harsh",
       sub: "{priest} stays, and nobody else is named",
       when: (facts) => facts.known && facts.truth === "hiding",
       does: (facts) => {
