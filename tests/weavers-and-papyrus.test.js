@@ -112,8 +112,8 @@ test("the old sail comes down before the new one goes up, on one boat after anot
   const [low, slow] = [top(), sailPace()];
   weave();
   assert.equal(sailWork(0), null);
-  wait(7);
-  assert.ok(top() < low / 2, "the old one is down");
+  wait(8.1);
+  assert.ok(top() < low / 2, "the old one is below deck");
   assert.ok(top(3) === low, "while other boats still have theirs");
   assert.ok(sailPace() < slow && sailWork(0) > 0);
   wait(24);

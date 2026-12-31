@@ -75,6 +75,9 @@ function momentOf({ was, is, share }, seconds) {
       is === "fine" ? 1 : 0,
       smooth(partDone(share, [WORK.stows[0], WORK.fetches[1]])),
     ),
+    open:
+      partDone(share, [WORK.lowers[1], WORK.stows[0] + 0.04]) *
+      (1 - partDone(share, [WORK.fetches[1] - 0.04, WORK.hoists[0]])),
     down: stows > 0 && stows < 1 ? { kind: was, share: 1 - stows } : null,
     up: fetches > 0 && fetches < 1 ? { kind: is, share: fetches } : null,
   };

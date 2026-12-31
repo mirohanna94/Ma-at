@@ -114,7 +114,7 @@ const feluccaHull = () =>
 
 const feluccaFittings = () => [
   pole(FELUCCA_MAST, [0, 3.1, 0.4], 0.055, SPAR, { thin: 0.04 }),
-  ...[-0.75, -0.1, 0.95].map((z) => block(z > 0.5 ? 0.6 : 0.86, 0.05, 0.16, OLD_WOOD[2], 0, 0.44, z)),
+  ...[-0.75, -0.1, 1.2].map((z) => block(z > 0.5 ? 0.46 : 0.86, 0.05, 0.16, OLD_WOOD[2], 0, 0.44, z)),
   // The rudder and the man who holds it.
   block(0.05, 0.62, 0.3, OLD_WOOD[2], 0, 0.02, -1.84),
   pole([0, 0.66, -1.8], [0.08, 0.76, -1.2], 0.025, SPAR),

@@ -23,13 +23,13 @@
 "after the fourth season", a school, "which costs less", gets them to two thirds, and the switch from school to guild costs less than
 a guild would. School and switch together must cost less than starting a guild, "because you've invested time".
 
-| Step                | What they make, next to a guild | How they get there                     | Cost                                       |
-| ------------------- | ------------------------------- | -------------------------------------- | ------------------------------------------ |
-| Beginners           | A fifth, and more each season   | Sent to the work                       | Nothing                                    |
-| Practised           | A third                         | Four seasons of that work              | Nothing                                    |
-| School              | Two thirds                      | Two years, while the parents work on   | A third of a guild's goods, 5 deben        |
-| Guild from a school | All of it                       | One more year                          | A third of a guild's goods, 5 deben        |
-| Guild from nothing  | All of it                       | Two years                              | All the goods, 20 deben (as before)        |
+| Step                | What they make, next to a guild | How they get there                   | Cost                                |
+| ------------------- | ------------------------------- | ------------------------------------ | ----------------------------------- |
+| Beginners           | A fifth, and more each season   | Sent to the work                     | Nothing                             |
+| Practised           | A third                         | Four seasons of that work            | Nothing                             |
+| School              | Two thirds                      | Two years, while the parents work on | A third of a guild's goods, 5 deben |
+| Guild from a school | All of it                       | One more year                        | A third of a guild's goods, 5 deben |
+| Guild from nothing  | All of it                       | Two years                            | All the goods, 20 deben (as before) |
 
 - These are Claude's picks: the fifth for beginners, the prices, the year that the switch takes, and that a school takes half of a
   guild's yearly supplies. The shares are in `src/rules/workshops.js`, the prices in `src/guilds/teaching.js`.
@@ -304,7 +304,7 @@ idea a lot"). Without one people make papyrus on the bank. With one the reeds go
 - **Sails** (`src/art/sails.js`): they depend only on there being a whole guild in a city that stands. Sending the weavers to
   other work for a season changes nothing, and a school isn't enough.
 - **Changing them** (asked for on 2026-12-31: "Have them be taken down and new ones put up"): the crew lower the yard, roll up the
-  old sail and stow it below deck, bring up the new one and haul it up. It takes 17 seconds on each boat, in four groups that
+  old sail and let it down through a hatch, bring up the new one and haul it up. It takes 17 seconds on each boat, in four groups that
   begin 3.5 seconds apart, and a boat only drifts while her sail is down. The crew are in `src/movement/sail-crews.js`, and sit in
   the bow the rest of the time. Without the guild it goes the other way.
 - **Smooth linen** (asked for the same day: the sails "sometimes look super blocky"): sails were made of a few large flat pieces,

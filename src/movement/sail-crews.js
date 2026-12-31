@@ -17,14 +17,14 @@ const CREWS = {
   felucca: {
     deck: () => 0.37,
     seat: 0.13,
-    men: [{ sits: [-0.24, 1.0], hauls: [-0.02, 0.08], stows: [-0.12, 0.12], faces: Math.PI / 2 }],
+    men: [{ sits: [-0.14, 1.24], hauls: [-0.02, 0.08], stows: [-0.36, 0.78], faces: Math.PI / 2 }],
   },
   cedarBoat: {
     deck: deckOfCedar,
     seat: 0,
     men: [
-      { sits: [0.17, 2.15], hauls: [0.05, -0.72], stows: [0.02, -0.5], faces: Math.PI / 2 },
-      { sits: [-0.17, 2.0], hauls: [-0.2, -0.62], stows: [0.02, 1.15], faces: Math.PI / 2 },
+      { sits: [0.17, 2.15], hauls: [0.05, -0.72], stows: [-0.02, 0.6], faces: 0 },
+      { sits: [-0.17, 2.0], hauls: [-0.2, -0.62], stows: [-0.42, 1.05], faces: Math.PI / 2 },
     ],
   },
 };

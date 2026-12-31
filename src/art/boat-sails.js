@@ -1,13 +1,16 @@
 // The mast's ropes, the yards and the sail of a felucca and of a cedar boat, at any moment between an old sail and a new one.
 // A `moment` says { kind, raised, wind, flaps, size, down, up }: which sail is on the yard ("poor", "fine", or none), how far
 // it's hoisted, how much wind is in it, how far the yards have moved to where a guild's sail needs them, and the two rolls of
-// linen that go below deck and come up from there, each { kind, share } with 1 on the yard and 0 below.
+// linen that go through the hatch, each { kind, share } with 1 on the yard and 0 below. `open` is how far the hatch is.
+import { BoxGeometry } from "three";
 import { clamp, lerp } from "../lib/maths.js";
+import { paint } from "./paint.js";
 import { pole } from "./poles.js";
 import { mergeWithSails, sailCloth } from "./sail-cloth.js";
 
 const SPAR = "#6b4527";
 const ROPE = "#8a7145";
+const LID = "#7a5230";
 const ROLL = { thick: 0.13, across: 12, round: 8 };
 const [ACROSS, UPWARDS] = [14, 9];
 
@@ -55,22 +58,36 @@ function aroundIt([from, to], across, angle) {
     z - (wayX / level) * out - (wayZ / level) * lean * high,
   ];
 }
-function rollOf(roll, onYard, below) {
-  const share = smooth(roll.share);
-  // Over the side of the yard first, and then down.
-  const line = [0, 1].map((end) => {
-    const place = between(below[end], onYard[end], share);
-    place[0] += Math.sin(share * Math.PI) * 0.16;
-    return place;
-  });
-  const round = (across, up) => aroundIt(line, across, Math.PI / 2 - up * Math.PI * 2);
+// It's stood on end over the hatch, folded shorter, and let down through it. What is below the deck isn't there to be seen.
+const STANDING = [0, 1.75, -0.95];
+function rollOf(roll, onYard, [x, y, z]) {
+  const toHatch = smooth((1 - roll.share) / 0.55);
+  const sunk = smooth((1 - roll.share - 0.45) / 0.55) * 1.12;
+  const upright = [0, 1].map((end) => [x, y, z].map((at, i) => at + STANDING[i] * (end - sunk)));
+  const line = [0, 1].map((end) => between(onYard[end], upright[end], toHatch));
+  const round = (across, up) => {
+    const place = aroundIt(line, across, Math.PI / 2 - up * Math.PI * 2);
+    return sunk && place[1] < y - 0.03 ? [x, y - 0.03, z] : place;
+  };
   return sailCloth(round, ROLL.across, ROLL.round, roll.kind);
 }
 
+// A hole in the deck with a lid that swings up to one side.
+const HATCH = 0.4;
+function hatchOf([x, y, z], open) {
+  const lid = paint(
+    new BoxGeometry(HATCH + 0.05, 0.035, HATCH + 0.05).translate(-HATCH / 2 - 0.025, 0, 0),
+    LID,
+  )
+    .rotateZ(-smooth(open) * 1.85)
+    .translate(x + HATCH / 2 + 0.025, y + 0.035, z);
+  return [paint(new BoxGeometry(HATCH, 0.02, HATCH).translate(x, y + 0.004, z), "#1c1009"), lid];
+}
+
 /** The sail with its yards and ropes, and then the rolls, which are only drawn while somebody is busy with them. */
-function rigOf(parts, sail, line, below, { down, up }) {
-  const rolls = [down, up].filter(Boolean).map((roll) => rollOf(roll, line(roll.kind), below));
-  return mergeWithSails([...parts, ...(sail ? [sail] : []), ...rolls]);
+function rigOf(parts, sail, line, hatch, { down, up, open = 0 }) {
+  const rolls = [down, up].filter(Boolean).map((roll) => rollOf(roll, line(roll.kind), hatch));
+  return mergeWithSails([...parts, ...hatchOf(hatch, open), ...(sail ? [sail] : []), ...rolls]);
 }
 
 // ---- The felucca ----
@@ -86,10 +103,7 @@ const SLANTED = {
   poor: { peak: 0.74, sheet: 0.84, belly: 0.3 },
   fine: { peak: 1.14, sheet: 1.1, belly: 0.56 },
 };
-const FELUCCA_HOLD = [
-  [0.16, 0.2, 1],
-  [0.16, 0.2, -1],
-];
+const FELUCCA_HATCH = [0, 0.4, 0.82];
 
 export function feluccaRig(moment) {
   const { kind, raised, wind } = moment;
@@ -123,7 +137,7 @@ export function feluccaRig(moment) {
     pole([0, 3.06, 0.42], onYard(1.12 / LONG / Math.cos(slant)), 0.012, ROPE, { sides: 4 }),
     pole([0, 3.06, 0.42], [0, 0.42, 0.36], 0.012, ROPE, { sides: 4 }),
   ];
-  return rigOf(parts, sail, line, FELUCCA_HOLD, moment);
+  return rigOf(parts, sail, line, FELUCCA_HATCH, moment);
 }
 
 // ---- The cedar boat ----
@@ -134,10 +148,7 @@ const SQUARE = {
   poor: { width: 2.35, low: 1.62, high: 3.2, belly: 0.36 },
   fine: { width: 3.55, low: 1.42, high: 3.85, belly: 0.66 },
 };
-const CEDAR_HOLD = [
-  [0.34, 0.52, -0.75],
-  [0.34, 0.52, 1.6],
-];
+const CEDAR_HATCH = [0, 0.745, 1.05];
 const BRACED = 0.62; // the yards are turned a little, to catch the wind
 const turned = ([x, y, z]) => [
   x * Math.cos(BRACED) + z * Math.sin(BRACED),
@@ -208,5 +219,5 @@ export function cedarRig(moment, torn = false) {
     // The end that is hauled on.
     pole([0, 4.05, MAST_AT], [0, 0.8, -0.42], 0.014, ROPE, { sides: 4 }),
   ];
-  return rigOf(parts, sail, line, CEDAR_HOLD, moment);
+  return rigOf(parts, sail, line, CEDAR_HATCH, moment);
 }
