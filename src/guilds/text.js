@@ -202,7 +202,7 @@ export const GUILDS = {
     n: "Miners",
     sign: "𓈋",
     gives:
-      "The same number of people bring home about twice the gold and the copper, and only half as many of them die",
+      "The same number of people bring home about twice the gold and the copper, and only half as many of them die. They can also say how long a mine will last",
     master: "Master of the miners",
     teach:
       "I take them out at night first, Pharaoh, without a lamp, and I ask them which way the river is. If they can tell me, they’ll live. The rest is only digging. I’ve shown them how to read a stone, how to share one skin of water between six, and when to run.",

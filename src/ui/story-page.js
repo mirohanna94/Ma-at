@@ -1,4 +1,4 @@
-// A full page of story with one button.
+// A full page of story with one button. `button` can also be a list of { glyph, n }: signs to choose from. Gives back which it was.
 import { byId, make } from "../lib/dom.js";
 import { sound } from "../sound/music.js";
 import { CONFESSIONS } from "../text/oaths.js";
@@ -43,22 +43,37 @@ export async function showPage(title, paragraphs, button, verdict, wall, other) 
         .forEach(([label, text]) => list.append(make("li", label, text)));
       box2.append(list);
     }
-    const button2 = make("button", "big", button);
-    button2.type = "button";
-    button2.style.marginTop = "10px";
-    button2.onclick = () => {
+    const goOn = (which) => {
       endcEl.hidden = true;
       sound.sfx("page");
-      done();
+      done(which);
     };
-    box2.append(button2);
+    if (Array.isArray(button)) {
+      const signs = make("div", "sealsigns");
+      signs.append(
+        ...button.map(({ glyph, n }, which) => {
+          const sign = make("button", "sealsign");
+          sign.type = "button";
+          sign.append(make("i", "hg", glyph), make("span", "label", n));
+          sign.onclick = () => goOn(which);
+          return sign;
+        }),
+      );
+      box2.append(signs);
+    } else {
+      const button2 = make("button", "big", button);
+      button2.type = "button";
+      button2.style.marginTop = "10px";
+      button2.onclick = () => goOn();
+      box2.append(button2);
+    }
     // A quieter second way on.
     if (other) {
       const link = make("button", "lk", other.t);
       link.type = "button";
       link.onclick = () => {
         other.f();
-        button2.onclick();
+        goOn();
       };
       box2.append(link);
     }

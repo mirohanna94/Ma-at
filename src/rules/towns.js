@@ -22,7 +22,13 @@ export function beginTowns() {
     site: { practice: 2, hands: 4, turn: 0 },
   };
   cityCrews();
-  queueScene({ kind: "guilds", ...guildsAreShown() });
+}
+
+// Once the first season is over, because the first morning has enough in it already.
+export function guildsIntroduceThemselves() {
+  if (state.reign === 1 && state.turn === 1 && state.towns) {
+    queueScene({ kind: "guilds", ...guildsAreShown() });
+  }
 }
 
 export const memphisTown = () => (state.towns && !state.cities[MEMPHIS].dead ? state.towns.memphis : null);

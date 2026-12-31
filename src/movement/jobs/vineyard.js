@@ -147,7 +147,10 @@ function sealJars({ x, z }, now, hands, time) {
   worker(yardX + 0.75, yardZ + 0.42, [yardX + 0.75, yardZ], "mould", 41, time);
   if (scribeIsThere()) {
     const { x: hisX, z: hisZ } = besideTheJars();
-    drawAtWork(hisX, hisZ, Math.atan2(-0.6, -0.3), "write", SCRIBE.number, time * 3, { look: SCRIBE.look });
+    drawAtWork(hisX, hisZ, Math.atan2(-0.6, -0.3), "write", SCRIBE.number, time * 3, {
+      look: SCRIBE.look,
+      eases: true,
+    });
   }
   if (now.month > 2) {
     for (let i = 0; i < 2; i++) {

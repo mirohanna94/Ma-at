@@ -12,6 +12,7 @@ import { roadFacts } from "../roads/scenes.js";
 import { roadFor, roadsGo } from "./mine-roads.js";
 import { digFrom, findSeam, isDry, minesNow, openPlaces, PLACE_OF } from "./mines.js";
 import { mineIsDry, nobodyDigs, seamIsThin, theyFoundNothing, theyFoundSome } from "./scenes.js";
+import { secretDiggingPassesSeason } from "./secret-digging.js";
 import { NOTES, WHERE } from "./text.js";
 
 const FINDS = { near: 0.75, far: 0.65 };
@@ -42,13 +43,14 @@ export function minesPassSeason(dug) {
   }
   somebodyComesBack();
   somebodyAsks();
+  secretDiggingPassesSeason();
   for (const { id } of roadsGo()) {
     note(fill(NOTES.torn, roadFacts(id)));
   }
   soldiersHere();
 }
 
-function everybodyGoesHome(place) {
+export function everybodyGoesHome(place) {
   crewsOf(place).forEach((crew) => (crew.place = null));
   // Everyone is home for the new season by now, so "the same as last time" must not send them out again.
   for (const plan of Object.values(state.last)) {
@@ -85,7 +87,7 @@ function somebodyAsks() {
     if (!isDry(metal) || openPlaces(metal).length || (metal === "copper" && !copperFound())) {
       continue;
     }
-    if (state.turn - Math.max(seam.dry, seam.asked ?? 0) >= ASKS_AGAIN && state.q.length < 3) {
+    if (state.turn - Math.max(seam.dry ?? seam.shut, seam.asked ?? 0) >= ASKS_AGAIN && state.q.length < 3) {
       seam.asked = state.turn;
       queueScene(nobodyDigs(metal));
       return;

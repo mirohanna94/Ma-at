@@ -1782,6 +1782,45 @@ export const PAGES = [
     ],
   },
   {
+    id: "stone-and-the-flood",
+    part: "land",
+    t: "Stone and the flood",
+    opens: /stone at Aswan that my people can’t get at/i,
+    wall: "ships-worn2",
+    real: "The oldest diary that we have on papyrus was written by an official called Merer, about 1,500 years before this game. He and his crew brought limestone by boat to the Great Pyramid, in the months of the flood. They opened the dykes so that the water filled the canals and basins, and boats could come right up to the building site. When the water had gone down again, heavy loads couldn’t be brought there by boat any more, and the crew was sent to do other work. At Aswan, a trench beside the unfinished obelisk may have been a canal that the flood filled, so that big stones could float away from the quarry.",
+    guess:
+      "The people who measured the trench at Aswan think that it reached the Nile, but nobody has dug all of it. The river itself could be sailed all year, so some stone must have moved in the dry months too. When the flood was at its very highest the current may have been too strong for a loaded boat, and the weeks after it may have been the best.",
+    made: "How much more a boat brings in the flood, that the stone is dragged down to the bank before it, and what that costs are ours. So is the master of the boatmen.",
+    from: [
+      wiki("Diary_of_Merer", "Diary of Merer"),
+      {
+        t: "Timekeeping at Akhet Khufu, as shown by the Diary of Merer",
+        u: "https://arxiv.org/abs/2411.08061",
+      },
+      {
+        t: "Penn State, “Aswan obelisk quarry more than meets the eye”",
+        u: "https://www.sciencedaily.com/releases/2007/10/071016131326.htm",
+      },
+    ],
+  },
+  {
+    id: "mine-props",
+    part: "land",
+    t: "What held the roof up",
+    opens: /pillars of rock (standing|all) (all )?through (the|that) hill/i,
+    wall: "smiths-worn1",
+    real: "In the gold mines of the eastern desert, miners of the New Kingdom left pillars of rock standing, close enough together to hold the roof up. Many of the mines from the oldest times have fallen in. Most of the mines didn’t go deeper than about thirty metres, because there wasn’t enough air below that.",
+    guess:
+      "Good rock must have been left behind in those pillars. Miners in other times and places have dug such pillars out at the very end, and let timber hold the roof instead.",
+    made: "We found no sign that Egyptian miners used timber in this way. The woodcutters’ props, the years that they add to a mine, and the prop that creaks are ours.",
+    from: [
+      {
+        t: "Klemm, Klemm and Murr, “Gold of the Pharaohs”, Journal of African Earth Sciences, 2001",
+        u: "https://personal.utdallas.edu/~rjstern/egypt/PDFs/CE%20Desert/KlemmAU.JAES01.pdf",
+      },
+    ],
+  },
+  {
     id: "stone-coming-down",
     part: "land",
     t: "The stone barge",

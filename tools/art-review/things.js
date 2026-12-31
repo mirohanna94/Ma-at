@@ -31,6 +31,8 @@ import { CANAAN_TOWNS, LIBYAN_CAMPS, NUBIAN_PLACES } from "../../src/map/foreign
 import { DESERT_PLACES } from "../../src/map/desert-spots.js";
 import { FARM_SPOTS } from "../../src/map/land-spots.js";
 import { CITY_SPOTS, riverZ, workSpot } from "../../src/map/geography.js";
+import { SEAMS } from "../../src/map/mine-spots.js";
+import { settleMines } from "../../src/mines/mines.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
 import { barge } from "../../src/movement/boats.js";
 import { cityCrews } from "../../src/rules/city-crews.js";
@@ -248,6 +250,38 @@ const houses = models(
   { el: 0.45 },
 );
 
+// ---- A mine that is supposed to be finished ----
+
+const secretMine = {
+  id: "secret-mine",
+  group: "towns",
+  name: "A mine that was called finished",
+  note: "The master of the miners lied, and his own people are still digging",
+  forms: [
+    "An old fire and fresh tracks",
+    "They dig, and a boy keeps watch",
+    "Loading the donkeys",
+    "Out by the back",
+  ].map((name, month) => ({
+    name,
+    set() {
+      const said = { turn: 12, until: 15, lie: 1, guild: 1, secret: { since: 21, taken: 4 } };
+      state.mines = {
+        at: { gold: "thebes" },
+        seams: { thebes: { metal: "gold", left: 40, was: 60, guess: 50, shut: 20, said } },
+      };
+      settleMines();
+      landMemory().crafts.mine = { work: 40, idle: 0 };
+      state.aud = 4 - month;
+    },
+    at: () => [SEAMS.thebes.x + (month === 3 ? 9 : 4.2), SEAMS.thebes.z + (month === 3 ? 5.6 : 3)],
+    d: 11,
+    el: 0.62,
+    seconds: 8,
+    wait: month === 3 ? 4 : 12,
+  })),
+};
+
 // ---- Farms and towns ----
 
 const farmSpot = () => FARM_SPOTS.thebes.find((spot) => spot.row === 1 && spot.x > 52);
@@ -449,6 +483,7 @@ export const THINGS = [
   farm,
   ...towns,
   desert,
+  secretMine,
   ...boats,
   ...river,
   ...JOB_THINGS,

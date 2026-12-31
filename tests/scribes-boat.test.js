@@ -9,7 +9,7 @@ const { beginTowns } = await import("../src/rules/towns.js");
 const { cityCrews } = await import("../src/rules/city-crews.js");
 const rules = await import("../src/rules/state.js");
 const { makeGuildOf } = await import("../src/guilds/guilds.js");
-const { CITY_SPOTS, workSpot } = await import("../src/map/geography.js");
+const { CITY_SPOTS, riverZ, workSpot } = await import("../src/map/geography.js");
 const { passRiverTime } = await import("../src/movement/river-clock.js");
 const { startTraffic } = await import("../src/movement/river-traffic.js");
 const { view } = await import("../src/movement/camera.js");
@@ -38,6 +38,12 @@ function play(seconds) {
     if (last) {
       const moved = Math.hypot(now.boat.x - last.x, now.boat.d - last.d);
       assert.ok(moved < 0.3, `the boat jumps ${moved.toFixed(2)} while ${now.stage}`);
+      if (moved > 0.02) {
+        const { turn, x, d } = now.boat;
+        const aside =
+          (now.boat.d - last.d + riverZ(x) - riverZ(last.x)) * Math.sin(turn) - (x - last.x) * Math.cos(turn);
+        assert.ok(Math.abs(aside) < moved * 0.5, `she slides sideways while ${now.stage} at ${d.toFixed(1)}`);
+      }
       const turned = Math.abs(now.boat.turn - last.turn);
       assert.ok(turned < 0.5, `the boat spins ${turned.toFixed(2)} while ${now.stage}`);
     }
