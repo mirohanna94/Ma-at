@@ -111,7 +111,7 @@ void lay(inout vec3 k,float d,vec3 h){float w=max(fwidth(d),1e-5);k=mix(k,h*h*(h
         `#include <color_fragment>
 { // The lion is one ridge of rock, in hard and soft layers that the wind has worn at different speeds. Its paws and flanks were
 // mended with small blocks of limestone, by Thutmose IV and others after him. Nobody knows how the body was painted, only that
-// there was red, blue and yellow on it. This is a guess: a king's collar, and a little red ochre that is left on the rock.
+// there was red, blue and yellow on it, so the coat and the collar are a guess.
 float X=abs(vO.x),y=vO.y,z=vO.z;vec3 q=vec3(X,y,z);vec3 st=vColor.rgb;float sh=clamp(dot(st,vec3(.45,.4,.15))/.52,.5,1.2);
 float dots=max(length(dFdx(vO)),length(dFdy(vO)));
 float big=wear(vO*1.7),mid=wear(vO*5.),small=wear(vO*17.);
@@ -131,6 +131,12 @@ j*=1.-smoothstep(vec2(.012,.015),vec2(.032,.04),vec2(dots));float plainStone=max
 lime*=1.+(smoothstep(.65,.95,inUp)-smoothstep(.3,.0,inUp))*.05*(1.-plainStone);lime*=1.+(mid-.5)*.16;lime*=mix(vec3(1.),vec3(.6,.47,.34),gap);
 k=mix(k,lime,mended);stoneHigh=mix(stoneHigh,each*.004-gap*.004,mended);
 k=mix(k,vec3(.74,.50,.24),smoothstep(.20,.0,y+(big-.5)*.12)*.7);
+// Its coat, as sphinxes are painted in tombs: a yellow lion, darker red along the back with the hair in points.
+float relief=dot(k,vec3(.4,.45,.15))/.56;
+vec3 coat=mix(vec3(.93,.66,.27),vec3(.90,.60,.24),mid);
+float points=.17+.05*abs(fract(z*4.)-.5)*2.;
+if(looks.y>.2&&y>.8&&z<1.3)coat=mix(coat,vec3(.60,.25,.14),smoothstep(points+dots,points-dots,X));
+coat=coat*coat*(coat*.3+.7);k=mix(k,coat*relief,.86);
 float whole=smoothstep(.84,.82,mid*.55+small*.45);
 if(z>.95&&y>.42){float r=length(vec2(X*.92,(y-1.44)*1.0));float b=r-.24;
 if(b<.52){vec3 c=vec3(.72,.33,.21);if(b>0.){float i=floor(b/.104),f=fract(b/.104);c=i<1.?vec3(.13,.36,.68):i<2.?vec3(.93,.70,.25):i<3.?vec3(.72,.23,.13):i<4.?vec3(.12,.50,.44):vec3(.13,.36,.68);
