@@ -28,6 +28,10 @@ export function figureNumber(place) {
 
 // The name of its picture. The first figure of a place has no number, because it was once the only one.
 export function figureFor(place) {
+  if (place === "medjay") {
+    // He has no figure of his own yet, so he borrows one of the commander's that isn't on the wall.
+    return "general" + ((figureNumber("general") % FIGURES_FOR.general) + 1).toString().replace(/^1$/, "");
+  }
   const name = place === "queen" && state.king.f ? "husband" : place;
   const number = figureNumber(place);
   return number > 1 ? name + number : name;

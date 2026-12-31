@@ -9,7 +9,10 @@ import { putThing, putWalking } from "../art/river-life-models.js";
 import { leadsToWork } from "../mines/mine-roads.js";
 import { march, marching } from "../invasion/enemies.js";
 import { state } from "../rules/state.js";
+import { guardsAt } from "../medjay/escorts.js";
+import { medjayLook } from "./looks.js";
 import { workAt } from "./river-clock.js";
+import { awake } from "./skeleton.js";
 import { animateFelledTrees, wayIsCut } from "./canal-woods.js";
 import { sphinxesAreMade } from "./sphinx-carvers.js";
 import {
@@ -80,17 +83,21 @@ function builders(road, time) {
     }
     return;
   }
-  if (wayIsCut(time)) {
-    return;
-  }
   const share = sphinxes ? shown / PAVED : shown;
   const { x, z, side, turn } = endOf(road.id, share);
   if (!peopleShow(x, 4)) {
+    wayIsCut(time);
     return;
   }
   const ahead = [Math.cos(turn), -Math.sin(turn)];
   const at = (along, out) => [x + ahead[0] * along + side[0] * out, z + ahead[1] * along + side[1] * out];
   const facing = Math.atan2(ahead[0], ahead[1]);
+  if (guardsAt("works") && !sphinxes) {
+    awake(() => medjayStandGuard(at, facing, time));
+  }
+  if (wayIsCut(time)) {
+    return;
+  }
   ["pick", "hoe", "maul", "hoe"].forEach((job, i) => {
     const [workX, workZ] = at(0.5 + (i % 2) * 0.35, (i - 1.5) * 0.24);
     drawAtWork(workX, workZ, facing + (i % 2 ? 0.7 : -0.6), job, NUMBERS + i, time * 3 + i * 1.7);
@@ -101,6 +108,26 @@ function builders(road, time) {
   drawAtWork(guardX, guardZ, facing + 2.4, "peer", NUMBERS + 7, time);
   const [donkeyX, donkeyZ] = at(-0.6, 0.95);
   putThing("donkey", donkeyX, standingHeight(donkeyX, donkeyZ), donkeyZ, turn);
+}
+
+// Medjay on three sides of the work, also at night: [along the road, out from it, which way they look].
+const ON_GUARD = [
+  [1.2, -1.25, 0.6],
+  [0.5, 1.25, -1.4],
+  [-0.2, 1.7, 1.5],
+];
+function medjayStandGuard(at, facing, time) {
+  ON_GUARD.forEach(([along, out, turned], i) => {
+    const more = { look: medjayLook(i + 7) };
+    drawAtWork(
+      ...at(along, out),
+      facing + turned,
+      i === 1 ? "peer" : "guard",
+      NUMBERS + 20 + i,
+      time + i * 3,
+      more,
+    );
+  });
 }
 
 // Where it ends now, they lever up the stones and carry them off to the river.

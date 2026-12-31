@@ -3,6 +3,7 @@
 //
 // Raw gold that nobody refines comes straight to the palace, as it always has. Copper that nobody works waits at the river.
 import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
+import { guardsAt } from "../medjay/escorts.js";
 import { isHeldUp } from "../guilds/harbours.js";
 import { furnaceBurns } from "../guilds/benefits.js";
 import { boatsPassMonth, carryAway, comesInTime } from "./boats.js";
@@ -250,7 +251,7 @@ function arrives(load) {
   const raid =
     load.metal === "copper" &&
     metals().herders === "angry" &&
-    random() < RAIDS * (metals().guard ? GUARDED : 1);
+    random() < RAIDS * (metals().guard || guardsAt("copper") ? GUARDED : 1);
   const thief = raid || load.n < 0.5 ? undefined : whoStoleFrom(load);
   if (raid || thief !== undefined) {
     const lost = Math.max(0.1, round(load.n * (0.25 + random() * 0.25)));

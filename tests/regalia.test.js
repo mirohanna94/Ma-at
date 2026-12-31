@@ -104,6 +104,51 @@ test("the painter comes after three seasons, and the palace and a city that love
   assert.equal(store.cityColour(3), undefined);
 });
 
+test("a pharaoh without painters has it done plainly, and paid painters do it again", () => {
+  start();
+  delete now().regalia;
+  const pass = (seasons = 1) => {
+    for (let i = 0; i < seasons; i++) {
+      now().turn++;
+      now().gold = 40;
+      season.regaliaPassesSeason();
+    }
+  };
+  pass(2);
+  assert.equal(now().q.length, 0);
+  pass();
+  choose(hear(now().q[0]), "The one with the geese");
+  assert.equal(store.palaceLook(), "geese-plain");
+  now().q = [];
+  now().cities[3].you = 80;
+  pass(8);
+  assert.equal(store.lookOf(store.cityColour(3)), "geese-plain");
+  assert.equal(now().q.length, 0, "nobody asks twice");
+  season.giveExtra("painters", true);
+  pass(3);
+  const scene = hear(now().q[0]);
+  assert.equal(scene.text, text.PAINTER.sawIt);
+  choose(scene, "Do it again");
+  assert.equal(store.palaceLook(), "geese");
+  pass();
+  assert.equal(store.lookOf(store.cityColour(3)), "geese");
+  // Another one likes it as it is.
+  season.chooseColour("tomb", true);
+  now().q = [];
+  pass();
+  choose(hear(now().q[0]), "I like it as it is");
+  now().q = [];
+  pass(9);
+  assert.equal(now().q.length, 0);
+  assert.equal(store.palaceLook(), "tomb-plain");
+  // And whoever comes after them is asked by the house painter again, and may keep it.
+  now().reign++;
+  season.giveExtra("painters", false);
+  pass(3);
+  choose(hear(now().q[0]), "Keep the old one");
+  assert.equal(store.palaceLook(), "tomb-plain");
+});
+
 test("a colour that was chosen before there were palettes becomes one", () => {
   start();
   now().regalia = { ...store.regalia(), colour: { is: "purple", reign: now().reign } };

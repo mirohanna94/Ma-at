@@ -35,6 +35,13 @@ const TELLS = {
     const begun = fallOf(heapOf(seed, 0).chosen, 0);
     return { begun, model: brokenOsiris(begun.group(look), 0) };
   };`,
+  "city-people.js": `globalThis.patrolIn = (index, runsHome) => {
+    const { folk: people, city } = folk.find((one) => one.city.plan.index === index);
+    const spots = people
+      .filter((one) => one.role?.medjay && !one.runsHome === !runsHome && one.from < city.lived && one.until > city.size)
+      .map((one) => whereNow(one, lastTime + (city.hurry ?? 0), 0));
+    return spots.find((spot) => (runsHome ? spot.runs : spot.job && !spot.atHome)) ?? spots.find((spot) => !spot.atHome);
+  };`,
   "papyrus-guild.js": "globalThis.papyrusGuilds = known;",
   "bank-work.js":
     "globalThis.bankPlace = (city) => { const at = taken().find((one) => one.city === city); return at && [at.x, at.z]; };",
@@ -43,7 +50,7 @@ const showYards = {
   name: "show-yards",
   setup: (build) =>
     build.onLoad(
-      { filter: /src[\\/].*[\\/](guild-work|papyrus-guild|bank-work|osiris-statue)\.js$/ },
+      { filter: /src[\\/].*[\\/](guild-work|papyrus-guild|bank-work|osiris-statue|city-people)\.js$/ },
       async ({ path }) => ({
         contents: (await readFile(path, "utf8")) + "\n" + TELLS[basename(path)],
       }),

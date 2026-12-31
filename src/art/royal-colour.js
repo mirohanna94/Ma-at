@@ -17,10 +17,10 @@ import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { COURT, FLOOR, GARDEN_MIDDLE, PALACE_SPOT, ROOMS, ROOMS_SIDE } from "../map/palace-spot.js";
 import { floodedQuayEdge } from "../map/river-shape.js";
 import { cityPlans } from "../map/growing-cities.js";
-import { cityColour, COLOURS, palaceColour } from "../regalia/store.js";
+import { cityColour, lookOf, palaceLook } from "../regalia/store.js";
 import { state } from "../rules/state.js";
 import { GOLD } from "./city-parts.js";
-import { paintFrieze } from "./palette-friezes.js";
+import { paintedCloth, paintedWall } from "./palette-friezes.js";
 import { coveredByCity, STREET_LEVEL } from "./great-city.js";
 import { addMesh, box, builtMaterial, cylinder, material, paintedMaterial } from "./shapes.js";
 import { world } from "./stage.js";
@@ -31,60 +31,22 @@ const QUAY_TAKES = 5;
 const smooth = (share) => share * share * (3 - 2 * share);
 const between = (value, from, to) => smooth(clamp((value - from) / (to - from), 0, 1));
 
-// Cloth with the palette's pattern along both ends, and the sign of the great house, which is what the word "pharaoh" means.
+// Both of these are kept by how they are done: "geese", or "geese-plain" when it was somebody from the kitchens who did it.
 const cloths = {};
+const friezes = {};
 const asTexture = (canvas) => {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 };
-function clothOf(colour) {
-  if (!cloths[colour]) {
-    const [wide, high] = [192, 512];
-    const canvas = document.createElement("canvas");
-    canvas.width = wide;
-    canvas.height = high;
-    const pen = canvas.getContext("2d");
-    const palette = COLOURS[colour];
-    pen.fillStyle = palette.cloth;
-    pen.fillRect(0, 0, wide, high);
-    pen.fillStyle = palette.others[0];
-    pen.fillRect(8, 0, 5, high);
-    pen.fillRect(wide - 13, 0, 5, high);
-    paintFrieze(pen, colour, palette, 0, 0, wide, 118, 2);
-    paintFrieze(pen, colour, palette, 0, high - 176, wide, 118, 2);
-    paintFrieze(pen, colour, palette, 0, high - 58, wide, 58, 4);
-    pen.fillStyle = palette.sign;
-    pen.textAlign = "center";
-    pen.font = "88px Glyph";
-    pen.strokeStyle = palette.sign;
-    pen.lineWidth = 3;
-    pen.strokeText("𓉐", wide / 2, 208);
-    pen.strokeText("𓉻", wide / 2, 312);
-    pen.fillText("𓉐", wide / 2, 208);
-    pen.fillText("𓉻", wide / 2, 312);
-    // Threads, so that it doesn't look like paper.
-    for (let y = 0; y < high; y += 3) {
-      pen.fillStyle = y % 2 ? "#ffffff0d" : "#0000000f";
-      pen.fillRect(0, y, wide, 1);
-    }
-    cloths[colour] = asTexture(canvas);
+const clothOf = (look) => (cloths[look] ??= asTexture(paintedCloth(...look.split("-"))));
+function friezeOf(look) {
+  if (!friezes[look]) {
+    friezes[look] = asTexture(paintedWall(...look.split("-")));
+    friezes[look].wrapS = RepeatWrapping;
   }
-  return cloths[colour];
-}
-
-// The same pattern for a wall, where it goes on and on.
-const friezes = {};
-function friezeOf(colour) {
-  if (!friezes[colour]) {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 256;
-    paintFrieze(canvas.getContext("2d"), colour, COLOURS[colour], 0, 0, 256, 256, 1);
-    friezes[colour] = asTexture(canvas);
-    friezes[colour].wrapS = RepeatWrapping;
-  }
-  return friezes[colour];
+  return friezes[look];
 }
 
 // It hangs from its top edge, in soft folds.
@@ -99,7 +61,7 @@ function hangingCloth(wide, high) {
   return cloth;
 }
 
-const clothLook = () => new MeshStandardMaterial({ side: DoubleSide, roughness: 0.95 });
+const clothLook = () => new MeshStandardMaterial({ side: DoubleSide, roughness: 0.95, alphaTest: 0.5 });
 
 // ---- What hangs somewhere ----
 
@@ -110,7 +72,7 @@ let waits = false; // the palace keeps its old colour until the pharaoh can watc
 export const holdPalaceColour = (hold) => (waits = hold);
 export const palaceIsPainted = () => {
   const [palace] = everywhere;
-  return !palace || waits || (palace.is === palaceColour() && palace.up >= 1);
+  return !palace || waits || (palace.is === palaceLook() && palace.up >= 1);
 };
 
 // ---- The palace ----
@@ -212,7 +174,7 @@ function buildInPalace() {
   }
   return {
     takes: PALACE_TAKES,
-    wanted: () => (waits ? everywhere[0].is : palaceColour()),
+    wanted: () => (waits ? everywhere[0].is : palaceLook()),
     wear(colour) {
       look.map = clothOf(colour);
       look.needsUpdate = true;
@@ -285,7 +247,7 @@ function buildOnQuay(index) {
           pole.one.scale.set(pole.high, 1, pole.high);
         });
       }
-      return cityColour(index)?.is;
+      return lookOf(cityColour(index));
     },
     wear(colour) {
       look.map = clothOf(colour);
@@ -320,7 +282,7 @@ function buildAtCamp(index) {
   });
   return {
     takes: QUAY_TAKES,
-    wanted: () => (camps.has(index) ? cityColour(index)?.is : undefined),
+    wanted: () => (camps.has(index) ? lookOf(cityColour(index)) : undefined),
     wear(colour) {
       look.map = clothOf(colour);
       look.needsUpdate = true;

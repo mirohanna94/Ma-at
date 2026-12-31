@@ -1,6 +1,7 @@
 // What the royal painter paints in each palette: a pattern that is taken from the same place as its colours. A frieze is a strip of it,
 // which goes on for as long as the wall does. The palettes and where they come from are in src/regalia/store.js.
 import { TAU } from "../lib/maths.js";
+import { COLOURS } from "../regalia/store.js";
 
 const LINE = "#2b1a10";
 
@@ -217,7 +218,7 @@ const PATTERNS = {
 };
 
 /** A strip of the palette's own pattern, `many` times over, between two rows of blocks in all of its colours. */
-export function paintFrieze(pen, name, palette, x, y, wide, high, many) {
+function paintFrieze(pen, name, palette, x, y, wide, high, many) {
   const edge = high * 0.13;
   const size = wide / many;
   const inside = high - edge * 2;
@@ -240,4 +241,160 @@ export function paintFrieze(pen, name, palette, x, y, wide, high, many) {
     }
     area(pen, LINE, x, top === y ? top + edge - 1.5 : top, wide, 2);
   }
+}
+
+const sheet = (wide, high) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = wide;
+  canvas.height = high;
+  return canvas;
+};
+
+// ---- What somebody from the kitchens makes of it ----
+
+const LINEN = [214, 196, 158];
+const parts = (ink) => [1, 3, 5].map((at) => parseInt(ink.slice(at, at + 2), 16));
+/** The same colour out of the bottom of somebody else's pot, with chalk in it. */
+const weak = (ink, much = 0.26) => {
+  const [red, green, blue] = parts(ink);
+  const grey = red * 0.3 + green * 0.55 + blue * 0.15;
+  const mixed = [red, green, blue].map((part, i) => (part * 0.7 + grey * 0.3) * (1 - much) + LINEN[i] * much);
+  return "#" + mixed.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("");
+};
+const weakened = ({ others, ...inks }) => ({
+  ...Object.fromEntries(Object.entries(inks).map(([name, ink]) => [name, weak(ink)])),
+  others: others.map((ink) => weak(ink, 0.18)),
+});
+// The same every time, so that a cloth doesn't change when the game is opened again.
+const dice = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/** Copies a picture as an unsteady hand would: the lines wander up and down, and the paint is thin in places. */
+function unsteady(from, roll, much) {
+  const { width: wide, height: high } = from;
+  const to = sheet(wide, high);
+  const pen = to.getContext("2d");
+  const starts = [1, 2, 3].map(() => roll() * TAU);
+  // Whole waves, so that a wall goes on where the last piece of it stopped.
+  const wanders = (x) =>
+    much *
+    (Math.sin((x / wide) * TAU + starts[0]) +
+      0.6 * Math.sin((x / wide) * TAU * 3 + starts[1]) +
+      0.35 * Math.sin((x / wide) * TAU * 7 + starts[2]));
+  pen.drawImage(from, 0, 0);
+  for (let x = 0; x < wide; x++) {
+    pen.drawImage(from, x, 0, 1, high, x, wanders(x), 1, high);
+  }
+  for (let i = 0; i < 46; i++) {
+    pen.fillStyle = `rgba(${LINEN}, ${0.1 + roll() * 0.3})`;
+    pen.beginPath();
+    pen.ellipse(roll() * wide, roll() * high, 4 + roll() * wide * 0.09, 2 + roll() * 7, roll() * 3, 0, TAU);
+    pen.fill();
+  }
+  return to;
+}
+
+function runs(pen, inks, roll, wide, from, long) {
+  for (let i = 0; i < 9; i++) {
+    const [x, thick] = [roll() * wide, 1.5 + roll() * 2.5];
+    const end = from + long * (0.25 + roll() * 0.75);
+    area(pen, inks[Math.floor(roll() * inks.length)], x, from, thick, end - from);
+    disc(pen, x + thick / 2, end, thick * 0.9, inks[Math.floor(roll() * inks.length)]);
+  }
+}
+
+function plainCloth(name, wide, high) {
+  const palette = weakened(COLOURS[name]);
+  const roll = dice(name.length * 7919 + name.charCodeAt(0));
+  const drawn = sheet(wide, high);
+  const pen = drawn.getContext("2d");
+  area(pen, `rgb(${LINEN})`, 0, 0, wide, high);
+  // Dyed in a cooking pot that was too small for it.
+  for (let i = 0; i < 26; i++) {
+    pen.globalAlpha = 0.36;
+    pen.fillStyle = palette.cloth;
+    pen.beginPath();
+    pen.ellipse(roll() * wide, roll() * high, 40 + roll() * 60, 40 + roll() * 70, roll() * 3, 0, TAU);
+    pen.fill();
+  }
+  pen.globalAlpha = 1;
+  paintFrieze(pen, name, palette, 0, 22, wide, 128, 2);
+  runs(pen, [palette.others[0], palette.stone], roll, wide, 148, 60);
+  // He knows what the sign for a house looks like. The other one he left out.
+  pen.save();
+  pen.translate(wide / 2 + 6, 300);
+  pen.rotate(0.11);
+  pen.fillStyle = pen.strokeStyle = palette.sign;
+  pen.lineWidth = 7;
+  pen.textAlign = "center";
+  pen.font = "104px Glyph";
+  pen.strokeText("𓉐", 0, 0);
+  pen.restore();
+  const cloth = unsteady(drawn, roll, 5);
+  const last = cloth.getContext("2d");
+  // A patch, sewn on with big stitches.
+  last.save();
+  last.translate(wide * 0.24, 398);
+  last.rotate(-0.09);
+  area(last, weak(COLOURS[name].others[1], 0.55), -26, -24, 52, 48);
+  last.strokeStyle = LINE;
+  last.lineWidth = 2.5;
+  last.setLineDash([6, 6]);
+  last.strokeRect(-24, -22, 48, 44);
+  last.restore();
+  // The end isn't hemmed, and it isn't straight.
+  last.globalCompositeOperation = "destination-out";
+  for (let x = 0; x < wide; x += 5) {
+    const short = 16 + (x / wide) * 26 + roll() * 20;
+    last.fillRect(x, high - short, 5, short);
+  }
+  return cloth;
+}
+
+/** A long cloth with the palette's pattern, and the sign of the great house, which is what the word "pharaoh" means. */
+export function paintedCloth(name, plain) {
+  const [wide, high] = [192, 512];
+  if (plain) {
+    return plainCloth(name, wide, high);
+  }
+  const canvas = sheet(wide, high);
+  const pen = canvas.getContext("2d");
+  const palette = COLOURS[name];
+  area(pen, palette.cloth, 0, 0, wide, high);
+  area(pen, palette.others[0], 8, 0, 5, high);
+  area(pen, palette.others[0], wide - 13, 0, 5, high);
+  paintFrieze(pen, name, palette, 0, 0, wide, 118, 2);
+  paintFrieze(pen, name, palette, 0, high - 176, wide, 118, 2);
+  paintFrieze(pen, name, palette, 0, high - 58, wide, 58, 4);
+  pen.fillStyle = pen.strokeStyle = palette.sign;
+  pen.lineWidth = 3;
+  pen.textAlign = "center";
+  pen.font = "88px Glyph";
+  for (const [sign, y] of [
+    ["𓉐", 208],
+    ["𓉻", 312],
+  ]) {
+    pen.fillText(sign, wide / 2, y);
+    pen.strokeText(sign, wide / 2, y);
+  }
+  // Threads, so that it doesn't look like paper.
+  for (let y = 0; y < high; y += 3) {
+    area(pen, y % 2 ? "#ffffff0d" : "#0000000f", 0, y, wide, 1);
+  }
+  return canvas;
+}
+
+/** One piece of the pattern for a wall, where it goes on and on. */
+export function paintedWall(name, plain) {
+  const canvas = sheet(256, 256);
+  paintFrieze(
+    canvas.getContext("2d"),
+    name,
+    plain ? weakened(COLOURS[name]) : COLOURS[name],
+    0,
+    0,
+    256,
+    256,
+    1,
+  );
+  return plain ? unsteady(canvas, dice(name.length * 104729), 9) : canvas;
 }

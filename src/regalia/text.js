@@ -62,11 +62,57 @@ export const PAINTER = {
       "Everybody in Thebes wants to be buried in that yellow now, Pharaoh, because it’s as near to gold as a brush can get. I didn’t know whether to bring it. But then I thought, why should people have to wait until they’re dead? I’ll do the high parts myself, because whoever grinds the yellow mustn’t lick their fingers, and I have two boys who lick their fingers.",
     ],
   },
+  // When somebody from the house has painted it already.
+  sawIt:
+    "I’ve seen what was done to your walls while we were busy, Pharaoh. I walked past it yesterday with my eyes shut, and I had to be led. The colours are right, I’ll say that. Somebody chose well. But one of the birds has three legs. We’ve got the pigments now, and the time, and I’d like to ask you, as politely as I can, to let us do it again.",
+  whoDidIt: {
+    t: "The man who did it worked hard.",
+    text: "I know he did, Pharaoh. I went to see him. He told me that he’d done the last wall by lamplight, because he didn’t want you to wake up to half of it. I’ve asked him to grind for us. He’s got good wrists, and he shouldn’t be left alone with a brush.",
+  },
+  properly: "Do it again, and do it properly.",
+  another: "Yes, but I’d like different colours this time.",
+  showsAgain:
+    "Then I’m glad that I didn’t wait outside with these. Take your time, Pharaoh. We’d only like to do it once.",
+  likesIt: "I like it as it is.",
+  leftIt:
+    "Then it stays, Pharaoh, and I’ll tell the others that it was meant. I may ask for the other staircase, from now on.",
   keep: "Leave the walls as they are.",
   kept: "Then I’ll wrap the boards up again, Pharaoh. They’ll keep. Send some gold again next year and I’ll take it that you’re still thinking.",
   keepOld: "Keep the old one. I grew up with it.",
   keptOld:
     "I hoped that you might say that. There are some places by the stairs where children’s hands have worn it away, and I think that two of the hands were yours. I’ll touch it up everywhere else.",
+};
+
+// Somebody from the house, who comes to every new pharaoh. He does it for nothing, and it's never quite straight.
+export const HOUSE_PAINTER = {
+  role: "The man who whitewashes the kitchens",
+  first:
+    "I do the kitchens, Pharaoh, and the wall behind the ovens every spring. I’ve been looking at the front of your house, and there’s nothing on it that says who lives here. I’m not a painter. But I’ve got brushes, and I’ve got whatever is left at the bottom of other people’s pots, and I’ve seen some fine things on walls in my life and tried to remember them. If you tell me which of these you like, I’ll do my best.",
+  again:
+    "I do the kitchens, Pharaoh. The pharaoh before you had {old} on these walls, and I thought that you might like your own. I’m not a painter. But I’ve got brushes, and I’ve got whatever is left at the bottom of other people’s pots. If you tell me which of these you like, I’ll do my best.",
+  asks: [
+    {
+      t: "Will it look like the real ones?",
+      text: "From the river it will, Pharaoh, if you’re in a boat, and the boat is moving.",
+    },
+    {
+      t: "Who does it properly?",
+      text: "The painters in the artisans’ workshop. They’d want gold for it, and more than once, and then they’d want to be left alone for a year. When you see what they do, you understand it. I had to sit down once in front of a duck.",
+    },
+  ],
+  answers: {
+    geese:
+      "I like that one too. I can do the back of a goose and I can do the front of a goose, and I’ll have to see what happens where they meet.",
+    jewels:
+      "That’s a lot of blue, Pharaoh, and blue is what people don’t leave in their pots. I’ll put chalk in it. It may come out more like the sky than like the stone.",
+    palace: "Spirals. All right. I’ll start each one in the middle and stop when I meet the next one.",
+    tomb: "That one has every colour in it, so if I run out of one I can go on with another. I’ll count the stars’ points as I go, but I can’t promise you five.",
+    coffins:
+      "That’s the yellow that they put on coffins. I can’t get that, but there’s a bank of yellow earth behind the donkey sheds, and I’ve always thought that it was too good for donkeys.",
+  },
+  kept: "That’s all right, Pharaoh. White is good too. I do a very good white.",
+  keptOld:
+    "Then I’ll only wash it, and go carefully round the corners. I’d have been sorry to paint over that.",
 };
 
 export const COLOUR_NOTES = {

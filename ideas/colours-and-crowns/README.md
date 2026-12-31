@@ -86,6 +86,18 @@ were sampled from the museum pictures and then made fresher, because the real on
 Made up: that a pharaoh chose between them. The patterns are drawn anew and simplified. Purple is gone, because none of these has it.
 Saved games with one of the five old colours get the nearest palette.
 
+### Plain and fine (rough, 2026-12-31)
+
+Asked for: don't hide the palettes behind the painters. Every pharaoh can have one, and the painters make a prettier version of it.
+Picture: `plain-and-fine-rough.jpg`.
+
+- A few seasons into every reign, the man who whitewashes the kitchens offers to do the walls for nothing. It comes out plain: thin colours,
+  a pattern that wanders, runs, a patch, one of the two signs, and no hem.
+- Extra gold for the painters (three seasons of it) brings the royal painter, who has seen it and asks to do it again. The pharaoh can
+  take the same palette, another one, or keep it as it is. Then everything is painted anew while the pharaoh watches.
+- A pharaoh whose painters are ready first gets the fine one at once. Whoever keeps an older pharaoh's colours keeps them as they were done.
+- Towns that love the pharaoh hang up the plain cloth too, and get the fine one after the palace has it.
+
 The colours, prices, seasons and the four crowns are picks that nobody has approved yet. The blue crown and the two crowns are
 modelled on paintings and statues, because no real one is known to have survived.
 

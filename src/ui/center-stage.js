@@ -36,7 +36,7 @@ import { isPortrait, view, viewGoal } from "../movement/camera.js";
 import { atTheWall, flight } from "../movement/court-flight.js";
 import { awayInPalace } from "../movement/palace-camera.js";
 import { COLOUR_NAMES } from "../regalia/text.js";
-import { palaceColour } from "../regalia/store.js";
+import { palaceColour, palaceLook } from "../regalia/store.js";
 import { PALACE_SPOT } from "../map/palace-spot.js";
 import { placedStatues } from "../rules/placed-statues.js";
 import { state } from "../rules/state.js";
@@ -293,7 +293,7 @@ export const rememberEgypt = () => ({
   moving: new Set(onTheMove()),
   festival: partOf(lastFestival()),
   placed: spotsNow(),
-  colour: palaceColour(),
+  colour: palaceLook(),
 });
 
 let waiting = []; // what hasn't been seen yet: { game, ...what there is to see }
@@ -313,7 +313,7 @@ export function noteChanges(
   const same = (one, other) => buildingName(one) === buildingName(other);
   const sights = [
     ...festivalToSee(festival),
-    ...(palaceColour() && palaceColour() !== colour ? [paintedPalace()] : []),
+    ...(palaceLook() && palaceLook() !== colour ? [paintedPalace()] : []),
     ...statuesPlaced(placed),
     ...state.cities.flatMap((city, index) =>
       !gods[index] && hasWholeStatue(city) && !city.dead ? [givenGod(index)] : [],

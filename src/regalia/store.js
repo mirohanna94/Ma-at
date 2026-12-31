@@ -97,7 +97,14 @@ export const isPaid = (half) => !!seen()?.paid[half];
 export const ownColour = () => (seen()?.colour?.reign === state.reign ? palaceColour() : undefined);
 /** What the palace is painted in. It stays the last pharaoh's until the next one chooses. */
 export const palaceColour = () => upToDate(seen()?.colour)?.is;
-/** What a city has hung up: { is, reign }, or nothing. */
+/**
+ * How it's done: the name of the palette, with "-plain" behind it when somebody from the house did it and not the royal painters.
+ * It's what tells whether anything has to be painted again.
+ */
+export const lookOf = (choice) => choice && upToDate(choice).is + (choice.plain ? "-plain" : "");
+export const palaceLook = () => lookOf(seen()?.colour);
+export const isPlain = () => !!seen()?.colour?.plain;
+/** What a city has hung up: { is, reign, plain }, or nothing. */
 export const cityColour = (index) => {
   const city = state?.cities?.[index];
   return city && !city.dead && !city.held ? upToDate(city.colour) : undefined;

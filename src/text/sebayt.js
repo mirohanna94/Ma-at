@@ -473,7 +473,7 @@ export const PAGES = [
     real: "The Medjay were first a people of the desert east of Nubia. The pharaohs used them as scouts and soldiers, and in time the word stopped meaning a people and became the name of a job. They guarded the borders, the palaces and the royal tombs, and many of them were born in Egypt.",
     guess:
       "The word drops out of the records just as this game begins, and nobody knows why. They may only have been given another name. In the game they’re still here.",
-    made: "Their chief, and his visits to your court, are invented.",
+    made: "Their chief, his visits to your court, the orders that you give him and the school for scouts are invented.",
     from: [wiki("Medjay")],
   },
   {
