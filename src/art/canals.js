@@ -46,6 +46,7 @@ const GREEN = 2.35; // how far the fields reach on each side
 const POND = {
   ...{ edfu: 7, wadi: 8, sais: 6, karnak: 7, fayum: 7 },
   ...Object.fromEntries(Object.keys(TOWN_CANAL_LINES).map((id) => [id, 6])),
+  "to:mine:west": 0, // between a mine and a well there is only room for the canal itself
 };
 const BEHIND = 0.07; // the fields are a little way behind the water
 const GROWS = 0.16; // of its length, in a second
@@ -452,7 +453,12 @@ export function markCanals(mark) {
       for (const way of [-1, 1]) {
         const chance = unevenness(i * 1.7, way + 4);
         const [atX, atZ] = besidePiece(pieces[i], i, way);
-        if (isByDitch(id, atX, atZ) || !freeLand(atX, atZ, 0.3) || growingTownWasBuiltOn(atX, atZ)) {
+        if (
+          isByDitch(id, atX, atZ) ||
+          !freeLand(atX, atZ, 0.3) ||
+          canalIsDug(atX, atZ, 0.6) ||
+          growingTownWasBuiltOn(atX, atZ)
+        ) {
           continue;
         }
         const name = `canal${id}.${i}.${way}`;

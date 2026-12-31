@@ -3,8 +3,11 @@
 import { workSpot } from "../../map/geography.js";
 import { copperFound } from "../../rules/metals.js";
 import { smokeOf } from "../desert-life.js";
+import { awake } from "../skeleton.js";
 import { workAt } from "../river-clock.js";
-import { drawCarrier, landShows, peopleShow } from "../river-people.js";
+import { guardsAt } from "../../medjay/escorts.js";
+import { medjayLook } from "../looks.js";
+import { drawAtWork, drawCarrier, landShows, peopleShow } from "../river-people.js";
 import { handsIn, inMonth, JOB_NUMBERS, put, speaksFrom, worker } from "./job-tools.js";
 
 function animateGold(time) {
@@ -133,7 +136,34 @@ function animateCopper(time) {
   }
 }
 
+// Medjay on three sides of the camp, looking out at the hills.
+const AROUND = {
+  mine: [
+    [-4.7, 2.9, 0.4],
+    [-0.4, 3.4, 0.1],
+    [2.6, 1.7, 1.2],
+  ],
+  copper: [
+    [0.6, 2.9, -0.3],
+    [3.4, 3.1, 0.2],
+    [5.1, 0.9, 1.4],
+  ],
+};
+function guards(place, time) {
+  const { x, z } = workSpot(place);
+  if (!guardsAt(place) || !peopleShow(x, 5)) {
+    return;
+  }
+  AROUND[place].forEach(([along, away, turn], i) => {
+    const job = i === 1 ? "peer" : "guard";
+    const more = { look: medjayLook(i + 12) };
+    drawAtWork(x + along, z + away, turn, job, JOB_NUMBERS + 210 + i, time + i * 3, more);
+  });
+}
+
 export function animateMines(time) {
   animateGold(time);
   animateCopper(time);
+  // They're up all night.
+  awake(() => ["mine", "copper"].forEach((place) => guards(place, time)));
 }

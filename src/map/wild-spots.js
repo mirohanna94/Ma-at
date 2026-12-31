@@ -179,7 +179,7 @@ const isWild = (x, z) =>
   x > coastAt(z) + 5 &&
   !besideGiza(x, z) &&
   Math.abs(z - riverZ(x)) > fieldEdge(x) + 8 &&
-  farFromTownCanals(x, z) > 3.2 &&
+  farFromTownCanals(x, z) > 2.8 &&
   lived.every(([things, room]) => things.every((thing) => Math.hypot(thing.x - x, thing.z - z) > room));
 
 const taken = [];
@@ -249,6 +249,8 @@ export const FOXES = herds([
   [64, -15],
   [86, 14],
   [48, 16],
+  [108, -20],
+  [68, -30],
 ]);
 export const HARES = herds([
   [34, 16],

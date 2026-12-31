@@ -21,6 +21,18 @@ before the digging. Every city has one now except Elephantine, which is granite.
 - **Fayum:** the old arm dug further, round the back of the lake. It's only offered once the old arm is there.
 - The master builder names three places at a time, the nearest to the guild's city first.
 
+## Who digs
+
+Yousef (typed, 2026-12-31): "Can anyone build canals? Or only builders guild? My thought: anyone can; builders DRAMATICQLLY reduce
+time needed". Built on a branch, not live. The numbers are Claude's picks.
+
+- Anybody can dig one. A full guild of builders does in a season what farmers and villagers do in five. By hand it eats a third of the
+  grain each season, so it costs more grain in the end. The choice shows both times.
+- Without a guild, or while it's busy with a wall, the headman of the ditch-diggers comes instead of the master builder. A guild that has
+  time later joins in. There's still only one road or canal at a time, and roads still take a guild.
+- Without a guild, mud used to fill a canal in four years. Now it takes ten, because whoever has a field there clears some of it.
+- Canals to villages in the desert: see "Water" in `ideas/growing-towns/README.md`.
+
 ## Woods in the way
 
 - Every tree within reach of the water is cut and its roots are pulled up before anybody digs. It takes 0.2 to 0.75 of the first

@@ -36,10 +36,11 @@ import { CANAAN_TOWNS, LIBYAN_CAMPS, NUBIAN_PLACES } from "../../src/map/foreign
 import { DESERT_PLACES } from "../../src/map/desert-spots.js";
 import { FARM_SPOTS } from "../../src/map/land-spots.js";
 import { CITY_SPOTS, riverZ, workSpot } from "../../src/map/geography.js";
+import { MEDJAY_POST } from "../../src/map/medjay-spots.js";
+import { roadAt } from "../../src/map/road-lines.js";
 import { SEAMS } from "../../src/map/mine-spots.js";
 import { settleMines } from "../../src/mines/mines.js";
-import { roadAt } from "../../src/map/road-lines.js";
-import { canalTo } from "../../src/map/town-canal-lines.js";
+import { canalTo, TOWN_CANALS } from "../../src/map/town-canal-lines.js";
 import { GROWING_SPOTS } from "../../src/map/growing-town-spots.js";
 import { TEMPLE_GROWS_AT } from "../../src/growing-towns/gods.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
@@ -51,6 +52,7 @@ import { fleet } from "../../src/rules/boats.js";
 import { feluccas } from "../../src/rules/feluccas.js";
 import { cityCrews } from "../../src/rules/city-crews.js";
 import { landMemory } from "../../src/rules/land.js";
+import { newChief } from "../../src/rules/medjay.js";
 import { state } from "../../src/rules/state.js";
 import { CITIES } from "../../src/text/cities.js";
 import { SETTLEMENTS } from "../../src/text/settlements.js";
@@ -171,6 +173,82 @@ const enemies = {
     el: 0.6,
     az: 2.85,
   })),
+};
+
+// The Medjay by the royal tombs with a large school, and in the streets when they're hard and when they're patient.
+const THEBES = CITIES.findIndex(({ id }) => id === "wst");
+const police = (more) => () => {
+  growCity(THEBES, 75);
+  newChief();
+  Object.assign(state.medjay, more);
+};
+// Beside a patrol in the city, or a chase.
+const thebesStreets = (runsHome) => ({
+  follows: true,
+  at() {
+    const one = globalThis.patrolIn(THEBES, runsHome);
+    return one ? [one.x, one.z] : [cityModels[THEBES].x, cityModels[THEBES].z + 1.2];
+  },
+  d: 1.6,
+  el: 0.8,
+  az: 0.1,
+});
+const medjay = {
+  id: "medjay",
+  group: "cities",
+  name: "The Medjay",
+  forms: [
+    {
+      name: "Their post and the school for scouts",
+      set: police({ school: { level: 3, pupils: "desert", since: 1, ready: 0 } }),
+      at: () => [MEDJAY_POST.x, MEDJAY_POST.z],
+      d: 8,
+      el: 0.62,
+      az: 0.2,
+    },
+    { name: "Hard", set: police({ manner: 1, fear: 80, crime: 15 }), ...thebesStreets() },
+    {
+      name: "Patient, with more thieves about",
+      set: police({ manner: -1, fear: 5, crime: 72 }),
+      ...thebesStreets(true),
+    },
+    {
+      name: "Guarding a canal that is being dug",
+      set() {
+        const crew = cityCrews().find(({ city }) => city === 7);
+        makeGuildOf(crew, "builders");
+        crew.place = "works";
+        state.roads = {
+          list: [{ id: "edfu", done: 0.5, sand: 0, fields: 0, begun: 1, reign: 1, king: "Ramses" }],
+          now: "edfu",
+          led: 1,
+        };
+        Object.assign(state, { grain: 90, stone: 20 });
+        police({ guards: { works: 1 } })();
+      },
+      at: () => {
+        const { x, z } = roadAt("edfu", 0.5);
+        return [x, z];
+      },
+      d: 6,
+      el: 0.65,
+      az: 0.2,
+    },
+    {
+      name: "Guarding the gold mine",
+      set() {
+        police({ guards: { mine: 1 } })();
+        cityCrews()
+          .slice(0, 1)
+          .forEach((crew) => (crew.place = "mine"));
+        state.at.mine = 2;
+      },
+      at: () => [workSpot("mine").x - 0.6, workSpot("mine").z + 0.8],
+      d: 10,
+      el: 0.6,
+      az: 0.2,
+    },
+  ],
 };
 
 const wallPieces = {
@@ -413,13 +491,16 @@ const townCanals = ["mine:first", "mine:west", "stop:kush"].map((id) => ({
       const canal = canalTo(id);
       state.growingTowns = { used: {}, list: { [id]: { size, most: size, idle: 0, since: 1 } } };
       state.roads = {
-        list: [{ id: canal, done, fields, sand: 0, begun: 1, reign: 1, king: state.king.n }],
+        list: [
+          ...(TOWN_CANALS[canal].after ? [{ id: TOWN_CANALS[canal].after, done: 1, fields: 1 }] : []),
+          { id: canal, done, fields },
+        ].map((road) => ({ ...road, sand: 0, begun: 1, reign: 1, king: state.king.n })),
         now: done < 1 ? canal : null,
       };
     },
     at: () => {
       const { x, z } = roadAt(canalTo(id), 0.75);
-      return [(x + GROWING_SPOTS[id].x) / 2, (z + GROWING_SPOTS[id].z) / 2];
+      return [(x + GROWING_SPOTS[id].x) / 2, (z + GROWING_SPOTS[id].z) / 2 - 1];
     },
     d: 17,
     el: 0.75,
@@ -677,6 +758,7 @@ export const THINGS = [
   festival,
   scribesBoat,
   enemies,
+  medjay,
   wallPieces,
   cityWorks,
   ...monuments,

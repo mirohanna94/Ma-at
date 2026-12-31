@@ -41,6 +41,8 @@ Yousef (typed, 2026-12-31): "I guess a true city can really only develop if ther
 down without it, "Or rather they just don't grow past a certain size", and "You may get a notification every once in a while that
 they'd love to have easier access to food/wetland". Built on a branch, not live. The numbers, the well and the words are Claude's picks.
 
+![A canal on its way to a village, and the same place years later](canal-to-a-village.jpg)
+
 ![A village that digs for water, and the same place once it has a pool](village-gets-water.jpg)
 
 - A canal town has water. A town at a mine, on a caravan road or at the border has none, so it stops at 6 plots. Nobody leaves.
@@ -49,8 +51,13 @@ they'd love to have easier access to food/wetland". Built on a branch, not live.
   2 gold, 3 seasons), send food (4 grain), or tell them to manage. Next time they remember which it was.
 - Once there's water the same person comes back and asks what the well should be called. A garden or a palm is planted every season,
   and the town grows again.
-- It's a well with a pool and not a canal, because these places are too far from the river for one. Pharaohs really had wells dug on
-  the roads to the gold mines (see the Kubban stela in `src/text/sebayt.js`).
+- Or a canal. Yousef (typed, 2026-12-31), when Claude had written that these places were too far out for one: "Or dig a canal!!!!!"
+  It stands beside the well as a choice. It costs no gold, but grain every season, and the further the town is, the longer it takes. It
+  brings fields along its whole length, a little more to every harvest, and the same people, raids and mud as any other canal.
+- Where one can run is in `src/map/town-canal-lines.js`: to 12 of the 15 dry towns. Three branch off another canal, which has to be
+  there first (Khaset, Inet and Dehenet). Djuka, Djeseret and Shesmet have mines and rock between them and the river, so they only
+  get the well, and whoever asks says why.
+- Pharaohs really had wells dug on the roads to the gold mines (see the Kubban stela in `src/text/sebayt.js`).
 - Three mining towns (Djuka, Khaset and Iner) used to stand partly in the Red Sea, because `isDry` doesn't know about it. They have moved.
 
 ## The ways
