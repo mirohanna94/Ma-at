@@ -1603,7 +1603,7 @@ export function ownPose(time, fill) {
   return pose;
 }
 
-const DRAWN_APART = ["inHands", "onHead", "lowInHands", "blockOnShoulder"];
+const DRAWN_APART = ["inHands", "onHead", "lowInHands", "blockOnShoulder", "blockInHands"];
 
 export function walkPose(phase, amount, tool, time = 0, running = false) {
   stand();

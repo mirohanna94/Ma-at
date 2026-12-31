@@ -5,7 +5,7 @@
 // There is one way for the sledges, from the stacks beside the rock to those on the bank. The teams stay in the same order on it:
 // whoever goes to the bank first goes all the way in to the far end, and comes out last. So nobody has to get past anybody.
 import { groundHeight } from "../art/ground.js";
-import { putThing } from "../art/river-life-models.js";
+import { lyingStill, putThing } from "../art/river-life-models.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
 import { IN_A_STACK } from "../art/small-blocks.js";
 import { clamp } from "../lib/maths.js";
@@ -549,7 +549,7 @@ export function animateWaitingStone(time) {
       team.hands.forEach((hand, i) => goesRound(hand, sitsAt(team.sledge, i), seconds, inTheWay()));
     }
   }
-  drawBoat(time);
+  lyingStill(() => drawBoat(time));
   if (!seen) {
     return;
   }
@@ -559,7 +559,7 @@ export function animateWaitingStone(time) {
       continue; // block by block
     }
     const { x: atX, y, z, turn } = onTheGround(spotOf(stack));
-    drawStack(stack.many ?? IN_A_STACK, atX, y, z, turn);
+    lyingStill(() => drawStack(stack.many ?? IN_A_STACK, atX, y, z, turn));
   }
   if (!teams.here) {
     return;
@@ -569,13 +569,8 @@ export function animateWaitingStone(time) {
     const [step] = team.steps;
     const carrying = step?.carrying;
     const ofTheSledge = carrying && step.kind !== "ships";
-    drawSledge(
-      ofTheSledge ? 0 : team.sledge.load,
-      team.sledge.x,
-      team.sledge.z,
-      team.sledge.turn + Math.PI / 2,
-      0,
-    );
+    const { load, x: atX, z: atZ, turn } = team.sledge;
+    lyingStill(() => drawSledge(ofTheSledge ? 0 : load, atX, atZ, turn + Math.PI / 2, 0));
     if (carrying) {
       drawWhatLies(carrying);
       drawCarrying(carrying, team.hands, time, people);

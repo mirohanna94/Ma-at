@@ -1,7 +1,7 @@
 // The woodcutters' timber at a dying mine (src/mines/props.js). Donkeys bring it up the road from the river, it's laid down in front
 // of the shaft, and two people set it up: four posts, two beams across them and a roof of planks. What is left over stays there.
 import { groundHeight } from "../art/ground.js";
-import { putThing } from "../art/river-life-models.js";
+import { lyingStill, putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
 import { SEAMS, SHAFTS } from "../map/mine-spots.js";
 import { minesNow, PLACE_OF } from "../mines/mines.js";
@@ -11,6 +11,7 @@ import { riverZ } from "../map/geography.js";
 import { view } from "./camera.js";
 import { measured, onPath } from "./caravans.js";
 import { carryOn, drawCarrying, drawWhatLies, newCarrying } from "./block-carriers.js";
+import { night, settles } from "./night-clock.js";
 import { drawHandling, drawWalking, landShows, peopleShow } from "./river-people.js";
 import { drawHand, goesTo, goesWith, newHand } from "./steady-crew.js";
 
@@ -260,7 +261,8 @@ function donkeysGoHome(site, seconds) {
   site.gone = site.walked <= BEHIND || outOfSight(donkeyAt(site, 1));
 }
 
-function draw(site, time, seconds, people) {
+// The frame, the donkeys, and the timber that nobody holds.
+function drawWhatStands(site, held) {
   const { down, set } = site;
   for (let n = 0; n < set; n++) {
     lay(TIMBERS[n], inFrame(site, n));
@@ -271,17 +273,23 @@ function draw(site, time, seconds, people) {
       putThing("donkey", x, groundHeight(x, z) + 0.03, z, turn + (site.back ? Math.PI : 0) - Math.PI / 2);
     }
   }
+  if (site.carrying) {
+    return;
+  }
+  for (let k = 0; k < TIMBERS.length; k++) {
+    const n = nth(k);
+    if (n >= set && !(held && n === set)) {
+      lay(TIMBERS[n], k < down ? inPile(site, n) : onDonkey(site, k % 2, Math.floor(k / 2)));
+    }
+  }
+}
+
+function draw(site, time, seconds, people) {
   const held = site.phase === "builds" && ["lift", "past", "carry", "set"].includes(site.step);
+  lyingStill(() => drawWhatStands(site, held));
   if (site.carrying) {
     drawWhatLies(site.carrying);
     drawCarrying(site.carrying, site.hands, time, people);
-  } else {
-    for (let k = 0; k < TIMBERS.length; k++) {
-      const n = nth(k);
-      if (n >= set && !(held && n === set)) {
-        lay(TIMBERS[n], k < down ? inPile(site, n) : onDonkey(site, k % 2, Math.floor(k / 2)));
-      }
-    }
   }
   if (held) {
     drawTogether(site, time, people);
@@ -302,7 +310,13 @@ const mixed = (one, other, share) =>
 
 // Two people with one timber. They face the shaft, and their hands go where the timber goes.
 function drawTogether(site, time, people) {
-  const { step, set, since } = site;
+  const { step, set } = site;
+  const dark = night.slept - (site.slept ?? night.slept);
+  site.slept = night.slept;
+  if (step === "lift" || step === "set") {
+    settles(site, (step === "lift" ? LIFTS : SETS) / 2, step === "lift", dark);
+  }
+  const { since } = site;
   const hands = site.hands.slice(0, 2);
   const size = TIMBERS[set];
   const [one, two] = hands;

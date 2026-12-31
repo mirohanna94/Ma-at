@@ -1,7 +1,8 @@
 // People who move a heap piece by piece, from one place to another. Everybody takes a block with both hands, turns round with it, and
 // puts it down on the other side. A block only ever moves in somebody's hands, and the hands go where the block is.
-import { putThing } from "../art/river-life-models.js";
+import { lyingStill, putThing } from "../art/river-life-models.js";
 import { clamp } from "../lib/maths.js";
+import { night, settles } from "./night-clock.js";
 import { turnBetween } from "./noticing.js";
 import { drawAtWork, drawHandling, drawWalking, standingHeight } from "./river-people.js";
 
@@ -170,9 +171,16 @@ const inHands = (hand, { up, out }, turn, size = 1) => ({
 // A block looks the same from both sides.
 const alike = (turn, like) => turn + Math.round((like - turn) / Math.PI) * Math.PI;
 
-export function drawCarrying({ people, draws, half }, hands, time, shown) {
+export function drawCarrying(carrying, hands, time, shown) {
+  const { people, draws, half } = carrying;
+  const dark = night.slept - (carrying.slept ?? night.slept);
+  carrying.slept = night.slept;
   people.forEach((person, i) => {
     const hand = hands[i];
+    if (person.does === "takes" || person.does === "puts") {
+      const takes = person.does === "takes";
+      settles(person, (takes ? TAKES : PUTS) / 2, takes, dark);
+    }
     const { does, since, block, slot, n } = person;
     const { x, z, turn, number, walked } = hand;
     if (does === "carries" || does === "comesBack") {
@@ -203,7 +211,7 @@ export function drawCarrying({ people, draws, half }, hands, time, shown) {
     const holds = takes ? up : 1 - down;
     const askew = (alike(spot.turn, turn) - turn) * (share < 0.5 ? down : 1 - up);
     if (takes ? share < 0.5 : share >= 0.5) {
-      draws(n, spot);
+      lyingStill(() => draws(n, spot));
     } else {
       const size = between(spot.size ?? 1, 1, holds);
       draws(n, { ...inHands(hand, reach, turn + askew, size), lean: 0 });
@@ -216,8 +224,10 @@ export function drawCarrying({ people, draws, half }, hands, time, shown) {
 
 /** Everything that lies still: what hasn't been taken yet, and what has been put down. */
 export function drawWhatLies({ left, lies, from, to, people, draws }) {
-  left.forEach((n) => draws(n, from(n)));
   // Whoever has just let go of one still has it drawn with them.
   const lettingGo = people.filter(({ does }) => does === "puts").map(({ n }) => n);
-  lies.forEach((n) => !lettingGo.includes(n) && draws(n, to(n)));
+  lyingStill(() => {
+    left.forEach((n) => draws(n, from(n)));
+    lies.forEach((n) => !lettingGo.includes(n) && draws(n, to(n)));
+  });
 }
