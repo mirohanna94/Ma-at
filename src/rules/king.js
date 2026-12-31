@@ -4,6 +4,7 @@ import { crewsOf } from "./city-crews.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { FACTIONS } from "./factions.js";
 import { cheerEveryone } from "./moods.js";
+import { deedPullsKing } from "./nature.js";
 import { randInt, random } from "./random.js";
 import { state } from "./state.js";
 import { fitWorkers } from "./work.js";
@@ -109,6 +110,9 @@ export function closeVineyards(closed) {
 }
 
 export function oathProgress(kind, amount = 1) {
+  if (kind === "offer") {
+    deedPullsKing("offered");
+  }
   const king = state.king;
   const oath = OATHS[king.oath];
   if (!(!oath || oath.k !== kind || king.met)) {

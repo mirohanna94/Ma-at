@@ -6,6 +6,7 @@ import { doDeed } from "./feelings.js";
 import "../events/later-court.js";
 import { comeBackLater } from "./later.js";
 import { cheerEveryone } from "./moods.js";
+import { deedPullsKing } from "./nature.js";
 import { pick, random } from "./random.js";
 import { isCold, isWarm, kitchenKilled } from "./staff.js";
 import { state } from "./state.js";
@@ -40,6 +41,7 @@ const signsOfPlot = () =>
 function hireTaster() {
   state.gold -= PRICE;
   state.taster = { n: takeName(TASTER_NAMES) };
+  deedPullsKing("tasted");
   comeBackLater("tastersWage", [1, 3], { name: state.taster.n });
   doDeed("You paid somebody to die in your place", { mercy: -1, justice: -1 });
   note(state.taster.n + " eats your food before you do now.", "odd");
@@ -55,6 +57,7 @@ export function tasterOptions() {
         t: "Let " + name + " go. I’ll eat my own supper.",
         f: () => {
           state.taster = null;
+          deedPullsKing("ownSupper");
           doDeed("You ate your own supper again", { mercy: 1 });
           return { mood: "pleased", text: name + LET_GO };
         },
