@@ -1,8 +1,11 @@
 // What cities do by themselves when life in them is good: they put up buildings and statues, and a wider wall.
 // Nobody orders it. Nothing here changes the numbers of the game: like the rest of src/rules/land.js, it's for the map.
 import { hatesKing } from "./cities.js";
+import { greatCityGoal } from "./great-cities.js";
+import { landMemory } from "./land.js";
 import { state } from "./state.js";
 import { lotsOf } from "../map/growing-cities.js";
+import { goodSpots } from "../map/statue-ground.js";
 import { unevenness } from "../map/land-spots.js";
 import { CITIES } from "../text/cities.js";
 
@@ -105,20 +108,51 @@ function judgeWork(index, home, report) {
   }
 }
 
-// What the pharaoh gives a city goes in front of what it put up for itself. Older gifts are left where they are, unless there's
-// no room for anything else.
+// Something that comes to a city without the pharaoh saying exactly where. It goes in front of what the city put up for itself.
+// What was given to it is never cleared away: if there's no other room, this goes wherever there is some.
 export function putUpStatue(index, kind, more) {
   const home = state.land.cities[index];
   home.works ??= [];
   const lots = lotsOf(index, home.at);
   let place = freePlace(home.works, lots, "statues");
+  const its = {};
   if (place < 0) {
-    const theirs = home.works.filter((work) => work.list === "statues");
-    const makesWay = theirs.find((work) => !work.given && work.kind !== "pharaoh") ?? theirs[0];
-    home.works = home.works.filter((work) => work !== makesWay);
-    place = makesWay.place;
+    const theirs = home.works.filter((work) => work.list === "statues" && !work.spot);
+    const makesWay = theirs.find((work) => !work.given && work.kind !== "pharaoh");
+    const [open] = makesWay ? [] : goodSpots(cityForStatues(index), USUAL);
+    if (open) {
+      Object.assign(its, { much: USUAL, spot: [open.x, open.z, open.turn] });
+      place = nextNumber(home.works);
+    } else {
+      const old = makesWay ?? theirs[0];
+      home.works = home.works.filter((work) => work !== old);
+      place = old.place;
+    }
   }
-  home.works.push({ kind, list: "statues", place, ...more });
+  home.works.push({ kind, list: "statues", place, ...its, ...more });
+}
+
+// ---- Exactly where the pharaoh wants it ----
+
+const USUAL = 0.5;
+const FIRST_NUMBER = 100; // the places that a city keeps have lower ones
+const nextNumber = (works) => 1 + Math.max(FIRST_NUMBER - 1, ...works.map(({ place }) => place));
+/** What src/map/statue-ground.js has to know about a city. */
+export function cityForStatues(index) {
+  const home = landMemory().cities[index];
+  const { at } = state.cities[index];
+  return { index, at, size: greatCityGoal(index), works: (home.works ??= []) };
+}
+/** `spot` is { x, z, turn }, `much` how big it is. Returns what the land remembers of it. */
+export function placeStatue(index, kind, { x, z, turn }, much, more) {
+  const { works } = cityForStatues(index);
+  const round = (number) => Math.round(number * 1000) / 1000;
+  const work = {
+    ...{ kind, list: "statues", place: nextNumber(works), much },
+    ...{ spot: [round(x), round(z), round(turn)], given: 1, ...more },
+  };
+  works.push(work);
+  return work;
 }
 
 function buildSomething(index, home, report) {

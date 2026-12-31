@@ -1,5 +1,6 @@
 // Birds in the air. Flocks cross all of Egypt while it does well, other kinds in each season. Kites turn over living cities, a
 // falcon over Edfu, the city of Horus, and vultures over the cliffs of Nekheb and over towns where people have given up.
+import { sky } from "../center-stage/on-the-way.js";
 import { cityModels } from "../art/city-models.js";
 import { beating, putWild } from "../art/wild-models.js";
 import { clamp, TAU } from "../lib/maths.js";
@@ -130,6 +131,9 @@ function falcon({ x, z }, time) {
 }
 
 export function animateSky(time) {
+  if (sky.clear) {
+    return;
+  }
   const flying = Math.round(1 + successOf(landMemory()) * (MOST_FLOCKS - 1));
   for (let i = 0; i < flying; i++) {
     drawFlock(i, time);

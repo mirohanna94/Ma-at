@@ -171,6 +171,18 @@ function byFelucca(thing, amount) {
 // Whether a load that is still on its way will be there before this season's work is done.
 export const comesInTime = (load) => (load.by !== "donkey" || load.turn < state.turn) && !isHeldUp(load);
 
+// ---- A giant statue ----
+
+// It lies on deck and nothing else fits beside it. Only a boat that boatmen built can carry it, and only they dare to load it.
+export const boatForGiant = () => (boatmenBuild() ? boatsToSend().find((boat) => !boat.plain) : undefined);
+export function sendGiant(from, to) {
+  const boat = boatForGiant();
+  if (boat) {
+    Object.assign(boat, { sailed: 1, sent: state.turn, away: monthsByBoat(goalX(from), to, boat) });
+  }
+  return boat;
+}
+
 // ---- Building one ----
 
 export function boatTakes(wood) {

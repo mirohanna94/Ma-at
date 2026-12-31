@@ -1,7 +1,7 @@
 // The small windows about a city, a ruin, a building or a workplace.
 import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
-import { campText } from "../army/words.js";
+import { campText, fill } from "../army/words.js";
 import { THE_CITY } from "../text/childhood.js";
 import { stepAway } from "./beside-you.js";
 import { sayOnBoard } from "./on-the-water.js";
@@ -44,6 +44,7 @@ import { CARE } from "../text/upkeep.js";
 import { osiris, stillServes } from "../rules/upkeep.js";
 import { lostTemple } from "../events/lost-temple.js";
 import { canBeReached, hasItsStone, isDestroyed, stoneAt, wordsOnStone } from "../rules/lost-temples.js";
+import { CITY_STATUES } from "../text/placed-statues.js";
 import { GREATER_TEMPLE, LOSS_STONE, PANEL as LOST_PANEL } from "../text/lost-temple.js";
 import { careFor } from "./upkeep-panel.js";
 import { cityWorkFor } from "./city-work-panel.js";
@@ -295,6 +296,25 @@ export function showLossStoneInfo(stone, x, y) {
       "",
       stone.reign === state.reign ? LOSS_STONE.put : LOSS_STONE.putBy.replace("{by}", stone.by),
     ),
+  );
+  placePopup(infoEl, x, y);
+}
+
+// A statue that a pharaoh had put in a city.
+export function showStatueInfo({ work }, x, y) {
+  const { name, kind, giant, reign, king, was, turned, fallen } = work;
+  const what = fill(CITY_STATUES[giant ? "giant" : kind === "pharaoh" ? "title" : kind], { pharaoh: king });
+  const line = (text, look = "", facts = {}) => make("div", look, fill(text, facts));
+  const infoEl = byId("info");
+  infoEl.replaceChildren(
+    make("h3", "", name || what),
+    ...(name ? [line(what)] : []),
+    reign === state.reign && !was
+      ? line(CITY_STATUES.yours)
+      : line(CITY_STATUES.by, "", { pharaoh: was ?? king }),
+    ...(was ? [line(CITY_STATUES.was, "", { pharaoh: was })] : []),
+    ...(turned ? [line(CITY_STATUES.turned, "ill")] : []),
+    ...(fallen ? [line(CITY_STATUES.fallen, "ill")] : []),
   );
   placePopup(infoEl, x, y);
 }

@@ -24,7 +24,36 @@
 - **A name that was left out** because the man had been a thief.
 - Nearly all of these come back months later.
 
-## Numbers (Claude's choice, not reviewed)
+## Placing statues yourself
+
+Built and approved 2026-12-31. Asked for by the owner after Dynasty of the Sands, where "you could pick exactly where to
+place them and where they'd face and you could put two or four in a square together".
+
+- **Decided:** small statues are quick, so there can be many, and giants are few. Giants need the artisans' guild. Small ones are
+  still bigger than a person. A giant needs the boatmen's big boat to travel, and if its guild is gone it stays unfinished.
+- **The place.** You see the city from close by, drag the statue, and turn it with the ring round it. It only stands on open
+  ground: never on a house, a street with houses in the way, a wall or the river. Near another statue it goes in line with it, so
+  that pairs and squares of four are easy.
+- **The name.** Three to choose from, or your own.
+- **What people think of the place.** In the way to the god's gate it makes the priest angry. A sphinx beside it pleases the god more than elsewhere.
+  At the market more people see it, for better or for worse. Where they love you they bring bread. Where they don't, mud.
+- **How it comes.** On a sledge, with somebody who pours water in front of it. A team pulls it upright. In a narrow street, where
+  there's no room for ropes, four people push a small one up by hand.
+- **The next pharaoh** can leave it, move it, turn its face away, or cut their own name on it.
+- **A giant that nobody finishes** lies in the yard. The next pharaoh can leave it, have it cut up, or wait for a new guild.
+- **Tap a statue** from close by to read its name and whose it is.
+- Not yet: statues given to Thebes don't show when you go inside the city.
+
+Code: `src/map/statue-ground.js` (where one can stand), `src/rules/placed-statues.js`, `src/ui/place-statue.js`,
+`src/center-stage/hauling-statue.js`. Words: `src/text/placed-statues.js`.
+
+| Claude's numbers, not reviewed | Small statue | Giant      | Sphinx     | Names      |
+| ------------------------------ | ------------ | ---------- | ---------- | ---------- |
+| Stone                          | 80 blocks    | 600 blocks | 200 blocks | 100 blocks |
+| Seasons for a full guild       | 1            | 6          | 2          | 2          |
+| How high                       | 2 people     | 8 people   |            |            |
+
+## Numbers of the first version (Claude's choice, not reviewed)
 
 - A statue or a sphinx uses 200 blocks, and a stone with names uses 100.
 - The best crew needs three seasons for a statue and two for the others. A school needs four for a statue, and people who have only practised eight.
