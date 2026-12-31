@@ -3,6 +3,7 @@
 import { fromRiver, riverZ } from "./geography.js";
 import { riverHalfWidth } from "./river-shape.js";
 import { clamp } from "../lib/maths.js";
+import { levelByDitch } from "./ditch-lines.js";
 
 const fromBank = (x, side) => [x, riverZ(x) + side * (riverHalfWidth(x) - 0.2)];
 const beside = (x, side, away) => [x, riverZ(x) + side * fromRiver(away, x)];
@@ -136,7 +137,7 @@ export const besideCanal = (x, z) =>
   canalsNear(x, z).reduce(
     (most, { id, line }) =>
       insideCanal(id, x, z) ? 1 : Math.max(most, clamp((REACH - farFrom(line, x, z)) / 0.7, 0, 1)),
-    0,
+    levelByDitch(x, z),
   );
 
 // And right beside the water no city raises it.

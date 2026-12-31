@@ -234,7 +234,7 @@ function clearCrops() {
   cropSpots.forEach(([x, , z], index) => {
     if (
       !isLand(x, z, 0.45) ||
-      canalRuns(x, z, 0.3) ||
+      canalRuns(x, z, 1.05) || // whoever works on them needs a dry place to stand
       cityCovers(x, z, 0.02) ||
       farms.some((spot) => Math.abs(spot.x - x) < 0.95 && Math.abs(spot.z - z - 0.1) < 0.85)
     ) {

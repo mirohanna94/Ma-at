@@ -136,6 +136,9 @@ export function layRoad(id) {
       state[thing] -= first[thing];
     }
     road = { id, done: 0, sand: 0, begun: state.turn, reign: state.reign, king: state.king.n };
+    if (kindOf(road) === "canal") {
+      road.fields = 0;
+    }
     store.list.push(road);
   }
   store.now = id;

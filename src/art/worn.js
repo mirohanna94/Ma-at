@@ -29,7 +29,7 @@ function between(cellX, cellY, partX, partY, chanceAt) {
 }
 
 // Cloudy patches in red, finer mottling in green and single grains in blue. It repeats without a seam.
-function grainPicture() {
+export function grainPicture() {
   if (grain) {
     return grain;
   }

@@ -1,5 +1,6 @@
 // The strips of black land beside the river. After the flood they are ploughed and sown furrow by furrow, a quarter of
 // each strip a month. In the harvest they are cut in the same way, and nothing is left but stubble and sheaves.
+import { canalRuns } from "../art/canals.js";
 import { groundHeight } from "../art/ground.js";
 import { cityCovers } from "../art/great-city.js";
 import { drawScene } from "../art/small-scenes.js";
@@ -253,6 +254,7 @@ function carrySheaf(from, to, number, age) {
   );
 }
 
+const COUNTRY_STRIP = 0.48;
 // Four small fields lie where there was one.
 const STRIPS = [
   [-0.48, -0.25],
@@ -260,6 +262,9 @@ const STRIPS = [
   [-0.48, 0.25],
   [0.48, 0.25],
 ];
+
+const HALF_A_STRIP = (PLOT_LENGTH * COUNTRY_STRIP) / 2;
+const BESIDE_A_CANAL = 0.6; // from the middle of the water, so that they stay off its mud too
 
 export function animatePlots(time, busy) {
   PLOTS.forEach((plot, index) => {
@@ -278,6 +283,13 @@ export function animatePlots(time, busy) {
     drawScene(
       middle,
       (copy) => {
+        const [along, away] = STRIPS[copy];
+        const at = plot.x + along;
+        const z = riverZ(at) + (middle.z - riverZ(plot.x)) + plot.side * away;
+        // Nobody ploughs through a canal.
+        if (canalRuns(at, z, HALF_A_STRIP + BESIDE_A_CANAL)) {
+          return;
+        }
         const number = index + copy * PLOTS.length;
         if (work.season === 1) {
           ploughAndSow(plot, number, work, time + copy * 3);
@@ -286,7 +298,7 @@ export function animatePlots(time, busy) {
         }
       },
       STRIPS,
-      0.48,
+      COUNTRY_STRIP,
     );
   });
 }
