@@ -3,6 +3,7 @@ import { companiesAt, mixOf, steadyMen, strengthOfCompanies, THEBES } from "../a
 import { characterInBattle } from "../army/character.js";
 import { afterTheBattle } from "../army/army-season.js";
 import { armyInWords, comparedInWords } from "../army/words.js";
+import { commanderHesitates, hesitationIsHeardOf } from "../gods/beliefs.js";
 import { clamp } from "../lib/maths.js";
 import { queueScene } from "./chronicle.js";
 import { weaponsAfterBattle, weaponsHelp } from "./metals.js";
@@ -46,8 +47,11 @@ export function callBattle(battle) {
     (soFar, city, index) => (city.god > (soFar < 0 ? 58 : state.cities[soFar].god) ? index : soFar),
     -1,
   );
+  // He says nothing about it, and nothing on screen does either.
+  const hesitates =
+    !inPalace && !battle.self && (battle.who ?? "general") === "general" && commanderHesitates();
   const summary = {
-    lead,
+    lead: hesitates ? Math.max(-2, lead - 1) : lead,
     me: strength,
     foe: battle.foe,
     see: !!battle.see,
@@ -108,6 +112,9 @@ export function callBattle(battle) {
     text: `${battle.text} ${comparedInWords(strength, battle.foe)} ${parts.join(" ")}`,
     cfg: summary,
     done: (won) => {
+      if (hesitates) {
+        hesitationIsHeardOf(won);
+      }
       if (!inPalace) {
         weaponsAfterBattle(won);
       }

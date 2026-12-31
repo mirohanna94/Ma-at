@@ -1,4 +1,5 @@
 // What stands on the market, on the quay and at the feasts: goods on their mats, scales, jars, and a boat that carries goods.
+import { enemyThings } from "../art/enemy-models.js";
 import { ball, GOLD } from "../art/city-parts.js";
 import { BLUE, RED } from "../art/palette.js";
 import { cone, dome } from "../art/round-shapes.js";
@@ -33,6 +34,12 @@ const basket = (x, z, size, what) => [
 const fish = (x, y, z, turn) => placeShape(ball(0.05, FISH, 0, 0, 0, 1.3, 0.35, 0.5), x, y, z, 0, turn);
 const onion = (x, z, turn) =>
   placeShape(cylinder(0.011, 0.004, 0.13, "#6f9a48", 0, 0, 0, 5), x, 0.022, z, Math.PI / 2, 0, turn);
+
+const stallPoles = (colour) =>
+  [-0.42, 0.42].flatMap((x) => [
+    box(0.024, 0.74, 0.024, colour, x, 0, 0.2),
+    box(0.024, 0.84, 0.024, colour, x, 0, -0.2),
+  ]);
 
 export const DAILY_LIFE_MODELS = {
   // A pole that lies in a boat, along x.
@@ -161,6 +168,69 @@ export const DAILY_LIFE_MODELS = {
       ball(0.055, GOLD, 0, 0.2, 0.01, 1, 1.6, 0.45),
       ball(0.026, GOLD, 0, 0.3, 0.02),
       cylinder(0.022, 0.022, 0.008, RED, 0, 0.335, 0.015, 9),
+    ],
+  },
+  // For the quarrels in src/quarrels/: a basket whose loaves can fall out, onions on a mat, and a stone to throw.
+  emptyMarketBasket: {
+    parts: () => [
+      cylinder(0.057, 0.08, 0.071, REED_DARK, 0, 0, 0, 10),
+      cylinder(0.083, 0.085, 0.014, REED, 0, 0.066, 0, 10),
+      cylinder(0.07, 0.07, 0.004, "#5a3a22", 0, 0.078, 0, 10),
+    ],
+  },
+  thrownStone: { parts: () => [ball(0.026, "#8d8072", 0, 0, 0, 1, 0.8, 0.9)], flat: true },
+  fig: {
+    parts: () => [ball(0.022, "#5d3350", 0, 0, 0, 1, 0.95, 1), cone(0.008, 0.016, "#7d8a4a", 0, 0.015, 0, 6)],
+  },
+  // A god on his way through the town, behind a curtain. The two poles lie on the shoulders of whoever carries it.
+  carriedShrine: {
+    parts: () => [
+      ...[-0.1, 0.1].map((x) => box(0.026, 0.026, 1.2, WOOD, x, -0.013, 0)),
+      box(0.27, 0.03, 0.34, GOLD, 0, 0.013, 0),
+      ...[-1, 1].flatMap((x) => [-1, 1].map((z) => box(0.022, 0.26, 0.022, RED, x * 0.105, 0.043, z * 0.14))),
+      box(0.18, 0.25, 0.25, LINEN, 0, 0.043, 0),
+      ...[-0.06, 0, 0.06].map((z) => box(0.19, 0.25, 0.012, "#ded0ae", 0, 0.043, z)),
+      box(0.26, 0.026, 0.33, BLUE, 0, 0.3, 0),
+      box(0.29, 0.026, 0.36, GOLD, 0, 0.326, 0),
+      cylinder(0.05, 0.05, 0.012, GOLD, 0, 0.36, 0, 12),
+    ],
+  },
+  // A stall in the street that catches fire: its poles, its roof of matting, and what is left of both.
+  stallPoles: { parts: () => stallPoles(WOOD) },
+  burntPoles: { parts: () => stallPoles("#2b211b") },
+  stallRoof: {
+    parts: () => [
+      box(0.96, 0.016, 0.52, "#d8bd80", 0, 0, 0),
+      ...[-0.36, -0.12, 0.12, 0.36].map((x) => box(0.05, 0.02, 0.52, "#b8925a", x, 0, 0)),
+    ],
+  },
+  burntRoof: {
+    parts: () => [
+      box(0.52, 0.016, 0.3, "#2f251e", -0.2, 0, -0.08),
+      box(0.3, 0.014, 0.22, "#3d2f25", 0.24, 0, 0.1),
+      ...[-0.4, -0.05, 0.3].map((x, i) => box(0.026, 0.022, 0.5 - i * 0.08, "#1f1814", x, 0, 0)),
+    ],
+  },
+  ash: {
+    parts: () => [
+      ball(0.24, "#5d5249", 0, 0, 0, 1.5, 0.05, 0.9),
+      ball(0.13, "#3a322c", 0.1, 0.004, 0.05, 1.4, 0.07, 1),
+    ],
+    flat: true,
+  },
+  torchInTheAir: {
+    parts: () => [placeShape(enemyThings.torch.clone(), 0, 0.02, 0, 0, 0, Math.PI / 2)],
+    flat: true,
+  },
+  torchPutOut: {
+    parts: () => [
+      placeShape(cylinder(0.01, 0.013, 0.3, WOOD, 0, -0.15, 0, 6), 0, 0.014, 0, 0, 0, Math.PI / 2),
+      ball(0.028, "#2b211b", -0.16, 0.02, 0),
+    ],
+  },
+  cudgelOnTheGround: {
+    parts: () => [
+      placeShape(cylinder(0.013, 0.009, 0.43, WOOD, 0, -0.215, 0, 7), 0, 0.012, 0, 0, 0, Math.PI / 2),
     ],
   },
   // A ring drawn in the dust for the wrestlers.

@@ -21,6 +21,8 @@ import { edfuPassesSeason } from "../events/hathor.js";
 import { lettersArrive } from "../events/journeys.js";
 import { faithPassSeason } from "../gods/faith.js";
 import { faithIsAsked } from "../gods/scenes.js";
+import { beliefIsAsked, beliefPassesSeason } from "../gods/belief-scenes.js";
+import { oldTempleStripped } from "../gods/followings.js";
 import { marriagePassesSeason } from "../marriage/marriage-season.js";
 import { palacePassesSeason } from "../palace/palace-season.js";
 import { invasionPassesSeason } from "../invasion/march.js";
@@ -158,6 +160,7 @@ export function passSeason() {
     state.old -= stoneMoved;
     state.stone += stoneMoved;
     recordDeed("strip");
+    oldTempleStripped(where.old);
     shiftLoyalty("priests", -3 * where.old);
     if (state.old <= 0) {
       note("The old pharaoh’s temple is gone. There is a flat place where it was.", "bad");
@@ -295,6 +298,7 @@ export function passSeason() {
   turnedPriestActs();
   godsPassSeason();
   faithPassSeason();
+  beliefPassesSeason();
   caravansReturn();
   inventionsCome();
   for (const faction of FACTIONS) {
@@ -460,6 +464,7 @@ function seasonHappenings(fromTheRock) {
   grownChildrenPassSeason();
   catPassesSeason();
   faithIsAsked();
+  beliefIsAsked();
   settlementsSendSomebody();
   landsPassSeason();
   leadersCountTheirMen();
