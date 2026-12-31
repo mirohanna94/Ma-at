@@ -1,7 +1,7 @@
 # Hidden gods
 
-**Status:** asked for by Yousef, 2026-12-30. The rules and the words are built on a branch, and so are the scenes
-of a quarrel on the map. All of it waits for a verdict. Temples that are rebuilt for a new god aren't made yet.
+**Status:** in the game since 2026-12-31: the rules, the words, and the scenes of a quarrel on the map. Temples that are
+rebuilt for a new god aren't made yet.
 
 Each city has its own god, but people lean their own way, and some of them hide it. You find out by talking to them.
 
@@ -61,7 +61,8 @@ It is all invented. The scenes are placed by hand in `src/quarrels/`: `acting.js
 and a shove goes through a back, `market-push.js`, `procession.js` and `street-fight.js` are the stories, `city-quarrels.js` says where and
 when. `open-ground.js` says where they wait. Yousef noticed that they first came straight out of a wall, and then, when they came
 through the streets, that they changed size, because people in the streets are drawn smaller (both 2026-12-31). So they stay on
-the open ground beside the city: they stand there before it begins, and stay when it's over.
+the open ground beside the city: they stand there before it begins, and stay when it's over. At night they go home like everybody else, unless they are in
+the middle of it. The priests never leave their god alone.
 `tests/quarrels.test.js` measures that hands and sticks meet and that nobody walks through anybody.
 
 ## Not built yet
