@@ -16,6 +16,7 @@ import {
 import { crewBonus } from "./crews.js";
 import { landYield } from "./farmland.js";
 import { mineGold, mineGrain } from "./mine.js";
+import { medjayEat } from "../medjay/escorts.js";
 import { toolsHelp } from "./copper-goods.js";
 import { mineCopper } from "./metals.js";
 import { state } from "./state.js";
@@ -187,7 +188,8 @@ export function grainEaten() {
       Math.max(0, hardWork) * share +
       (state.away ? state.away.n * 2 : 0) +
       (state.at.ovens || 0) * 2 +
-      soldiersEat(),
+      soldiersEat() +
+      medjayEat(),
   );
 }
 

@@ -37,6 +37,7 @@ import { DESERT_PLACES } from "../../src/map/desert-spots.js";
 import { FARM_SPOTS } from "../../src/map/land-spots.js";
 import { CITY_SPOTS, riverZ, workSpot } from "../../src/map/geography.js";
 import { MEDJAY_POST } from "../../src/map/medjay-spots.js";
+import { roadAt } from "../../src/map/road-lines.js";
 import { SEAMS } from "../../src/map/mine-spots.js";
 import { settleMines } from "../../src/mines/mines.js";
 import { GROWING_SPOTS } from "../../src/map/growing-town-spots.js";
@@ -209,6 +210,42 @@ const medjay = {
       name: "Patient, with more thieves about",
       set: police({ manner: -1, fear: 5, crime: 72 }),
       ...thebesStreets(true),
+    },
+    {
+      name: "Guarding a canal that is being dug",
+      set() {
+        const crew = cityCrews().find(({ city }) => city === 7);
+        makeGuildOf(crew, "builders");
+        crew.place = "works";
+        state.roads = {
+          list: [{ id: "edfu", done: 0.5, sand: 0, fields: 0, begun: 1, reign: 1, king: "Ramses" }],
+          now: "edfu",
+          led: 1,
+        };
+        Object.assign(state, { grain: 90, stone: 20 });
+        police({ guards: { works: 1 } })();
+      },
+      at: () => {
+        const { x, z } = roadAt("edfu", 0.5);
+        return [x, z];
+      },
+      d: 6,
+      el: 0.65,
+      az: 0.2,
+    },
+    {
+      name: "Guarding the gold mine",
+      set() {
+        police({ guards: { mine: 1 } })();
+        cityCrews()
+          .slice(0, 1)
+          .forEach((crew) => (crew.place = "mine"));
+        state.at.mine = 2;
+      },
+      at: () => [workSpot("mine").x - 0.6, workSpot("mine").z + 0.8],
+      d: 10,
+      el: 0.6,
+      az: 0.2,
     },
   ],
 };

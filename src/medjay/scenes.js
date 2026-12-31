@@ -16,6 +16,7 @@ import { standingCities } from "../rules/city-moods.js";
 import { CITIES } from "../text/cities.js";
 import { FACTION_NAMES } from "../text/people.js";
 import * as say from "./text.js";
+import { armThem, whereToStand } from "./desert-raids.js";
 import * as scouts from "./scouts.js";
 import { areHard, arePatient, peopleAreAfraid, streets, streetsPassSeason, thievesAbout } from "./streets.js";
 
@@ -255,6 +256,8 @@ export function talkWithChief() {
     { t: say.HOW_ARE_THE_STREETS.t, asking: 1, f: () => ({ ...howTheStreetsAre(), opts: answers() }) },
     { t: say.WHAT_DO_PEOPLE_SAY.t, asking: 1, f: () => ({ ...whatPeopleSay(), opts: answers() }) },
     { t: say.GIVE_ORDERS.t, asking: 1, f: orders },
+    ...whereToStand(),
+    ...armThem(),
     ...schoolOptions(),
     ...(streets().L < 80
       ? [

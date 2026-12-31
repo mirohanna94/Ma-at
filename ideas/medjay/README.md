@@ -38,7 +38,26 @@ speak with him whenever he's at court, and the vizier can send for him.
 
 The rules are in `src/medjay/streets.js`, with every number. Tests: `tests/medjay.test.js`.
 
+## Guarding people in the desert
+
+Yousef, typed the same day: they cost grain, it's less dangerous for them if a smiths' guild arms them, and they could guard the
+people who build in the desert, so that a canal isn't raided while it's dug, and the miners in far-off mines.
+
+- **Raids are new.** Raiders may come to a canal or a road that is being built, the gold mine or the copper mine. If nobody guards it, a Medjay
+  from the patrol sees their tracks a season before. The pharaoh sends guards, brings everybody home, or leaves them there. Then
+  raiders kill 20 to 50 people and take grain, gold or copper, and a canal is set back.
+- **Grain:** all the Medjay together eat 1 grain a season, and 1 more for each place that they guard. In a season without enough
+  grain, the guards walk home. Guards are sent and called back through the chief.
+- **Smiths:** with sticks, some Medjay die in about half of the raids that they meet, and sometimes the raiders get through. With bronze spears
+  it's one raid in ten, and nobody gets through. Spears cost 2 copper, or are taken from those that lie ready, and are bent after
+  4 raids.
+- Guards at the copper mine also keep the herders off its donkeys.
+- About one raid in eight seasons for a canal that is being dug, and one in eleven for a mine, with five quiet seasons after each.
+- The code is in `src/medjay/desert-raids.js` and `escorts.js`. Tests: `tests/desert-raids.test.js`.
+
 ## Not done
+
+- The raid itself isn't seen on the map, only the guards.
 
 - The chief borrows a figure on the court wall from the commanders. He has none of his own.
 - Patrols on the desert roads, apart from the pupils near the school.

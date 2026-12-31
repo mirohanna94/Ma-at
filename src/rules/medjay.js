@@ -31,11 +31,12 @@ const BITTER = 40; // below this, some of his own men have begun to steal
 // The first is Sermontu, a real chief of the Medjay in letters from about 1080 BC.
 // Whoever comes after him finds the men as they are, with the same orders and the same school.
 export function newChief() {
-  const { order, manner, crime, fear, school, asked, visits, spoke, here } = streets();
+  const { order, manner, crime, fear, ...before } = streets();
+  const kept = ["school", "asked", "visits", "spoke", "here", "guards", "spears", "threat", "raided"];
   state.pers.medjay = rollNature(pick(["soldier", "fair", "oldfashioned", "kind"]));
   state.medjay = {
     ...{ order, manner, crime, fear },
-    ...(state.medjay ? { school, asked, visits, spoke, here } : {}),
+    ...Object.fromEntries(kept.filter((name) => name in before).map((name) => [name, before[name]])),
     n: state.medjay ? takeName(MEDJAY_NAMES) : takeName([FIRST_CHIEF]),
     L: 55,
     met: 0,

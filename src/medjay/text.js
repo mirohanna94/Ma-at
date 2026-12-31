@@ -388,6 +388,136 @@ export const SHE_HEARD = {
   },
 };
 
+// ---- Guarding people out in the desert ----
+
+export const PLACES_TO_GUARD = {
+  works: "the builders at {road}",
+  mine: "the gold mine {where}",
+  copper: "the copper mine {where}",
+};
+
+export const RAIDERS_SEEN = {
+  who: "Medjay from the desert patrol",
+  open: {
+    works:
+      "I’ve run here from {place}, Pharaoh. Your people work with their backs to the desert, and somebody has been lying up on the rocks behind them, long enough to spit out a whole heap of date stones. I counted eight places in the sand, and they’d brushed over all of them but one. They’ve seen by now where the grain is kept.",
+    mine: "I’ve come from the hills over {place}, Pharaoh. There are strangers at the second well, and they’ve got more donkeys with them than they’ve got anything to put on. I sat with them for a while. They asked me what day the bags go down to the river, and they asked it as if they weren’t interested.",
+  },
+  again: {
+    works:
+      "It’s the same as last time, Pharaoh, out at {place}. There were two men sitting on the hill with a goat between them, and it wasn’t a goat that anybody had ever milked. They were counting your people as they lay down to sleep. When I came back with the others, they’d left the goat.",
+    mine: "Somebody has been at the well below {place} again, Pharaoh. They’d drawn the whole camp in the sand with a stick, the store and the tents and the path to the river, and then they’d trodden on it. But they’d trodden on it in the dark, and they missed the store.",
+  },
+  ask: {
+    t: "Can’t the people there look after themselves?",
+    text: "They’ve got baskets and picks, Pharaoh, and they’re tired. The last time that anybody tried it, they threw stones, and it went very badly for the ones who’d stayed to throw them.",
+  },
+  own: {
+    t: "What will it cost your men?",
+    armed:
+      "Not much, I hope. We’ve got the new spears from the smiths, and one of those will go through a shield. I’ve seen men look at the points and remember that they had to be somewhere else.",
+    plain:
+      "Some of them, perhaps. Half of us carry sticks, and my own spear was my father’s, and he’d mended it twice. If there were ever smiths who’d make us proper ones, I’d sleep better. But we’ll go wherever you send us, Pharaoh.",
+  },
+  guard: {
+    t: "Send Medjay to stand guard there, and keep them there.",
+    sub: "Costs 1 grain every season",
+    text: "They can be there in five days, Pharaoh, and they’ll light their fires where everybody can see them. My chief always says that the best fight is the one that they think about and don’t have.",
+  },
+  home: {
+    t: "Bring everybody home until it’s quiet again.",
+    text: "Then there’ll be nobody to rob, Pharaoh. They’ll be glad of it, I think, though the overseer won’t. I’ll walk back with them, behind the last one.",
+  },
+  leave: {
+    t: "They’ll have to keep their eyes open.",
+    text: "I’ll tell them that you said so, Pharaoh. I expect that they’ll keep them open all night now.",
+  },
+};
+
+export const RAID_NOTES = {
+  empty: "Raiders came to {place} at night, and found cold ashes and nobody there.",
+  raided: "Raiders came out of the desert to {place}. {dead} people were killed, and they took {loot}.",
+  held: "Raiders came to {place}, saw the spears of the Medjay in the firelight, and turned round.",
+  fought: "Raiders came to {place}, and the Medjay drove them off. Not all of the Medjay came through it.",
+  through:
+    "Raiders came to {place}. The Medjay fought them with sticks and old spears, and couldn’t stop them all. {dead} people were killed.",
+  hungry: "There was no grain for the Medjay out in the desert, and they walked home.",
+  loot: { works: "the grain", mine: "a bag of gold", copper: "the copper that was packed" },
+};
+
+// One of those who got away.
+export const GOT_AWAY = {
+  who: "Water carrier who got away",
+  open: "I carry the water at {place}, Pharaoh. I was late that night, because the donkey had stopped, and it does that, and I hit it for it. When I came over the last hill the fires were in the wrong places. They’d pulled the tents down on top of people. I’ve been told that I ought to thank the gods for that donkey, but I can’t look at it yet.",
+  ask: {
+    t: "Did nobody hear them coming?",
+    text: "The dogs did. But the dogs bark every night, at the foxes, and somebody had shouted at them to be quiet. I heard him, all the way across the valley. I knew his voice.",
+  },
+  guard: {
+    t: "There’ll be Medjay there from now on, day and night.",
+    sub: "Costs 1 grain every season",
+    text: "Then I can tell the others that. Some of them had made up their minds not to go back. ... Will they be there already when I bring the water? I’d like to see somebody standing there when I come over the hill.",
+  },
+  bread: {
+    t: "Take bread to everybody who lost somebody there.",
+    sub: "Costs 3 grain",
+    text: "I’ll take it round myself, Pharaoh. I know all the doors. I used to bring them messages.",
+    deed: "You fed the families of the people whom raiders killed",
+  },
+  nothing: {
+    t: "It’s the desert. Everybody who goes there knows what it’s like.",
+    text: "Yes, Pharaoh. We know what it’s like.",
+    deed: "You shrugged when raiders killed people who worked for you",
+  },
+};
+
+// The chief, after some of his men have died at it.
+export const THEY_DIDNT_ALL_COME_HOME = {
+  open: "I’ve lost men, Pharaoh, out at {place}. They held it, and I want you to know that before anything else. The youngest was called Nakhtmin, and he’d never been given a spear, so he’d tied his own knife to a tent pole. He was pleased with it. He’d shown it to everybody.",
+  ask: {
+    t: "What would have saved them?",
+    smiths:
+      "Bronze, Pharaoh. You’ve got smiths who can make a spear that doesn’t bend, and every one that I’ve seen went to a soldier who’s guarding a wall. I’m not saying that it’s wrong. I’m only telling you where my men are standing.",
+    none: "Good bronze, Pharaoh, and people who know how to make it. There isn’t a guild of smiths in Egypt who could arm us. If there ever is one, I’ll be sitting on its doorstep in the morning.",
+  },
+  bury: {
+    t: "Bury them near the royal tombs that they guarded.",
+    sub: "Costs 3 grain",
+    text: "Up there? With the old pharaohs? ... I’ll have to go and tell their mothers. I’ve never before had anything to say to a mother that she’d want to hear.",
+    deed: "You buried the Medjay who died for you beside the royal tombs",
+  },
+  home: {
+    t: "Bring the rest of them home from there.",
+    text: "I will, Pharaoh. They won’t like it. They’ll say that it makes it all for nothing, and I’ll say that it doesn’t, and none of us will know.",
+  },
+  duty: {
+    t: "They were there to fight, and they did it well.",
+    text: "They did, Pharaoh. I’ll tell them that you noticed.",
+  },
+};
+
+export const ARM_THEM = {
+  t: "My smiths will make proper spears for your men.",
+  copper: "Costs 2 copper",
+  ready: "Takes spears that lie ready in the smithy",
+  text: "Bronze ones? For us? ... Forgive me, Pharaoh. I’ve been chief for a good many years, and I’ve asked for that so often that I’d stopped listening for the answer. There are men who’ll go home to their wives because of this, and they won’t ever know which day it was.",
+  blunt:
+    "The Medjay’s bronze spears are bent and broken. They’re back to their sticks and their fathers’ spears.",
+};
+
+// Where the chief is asked to send men, or to bring them back from.
+export const WHERE_TO_STAND = {
+  t: "I want your men to guard people in the desert.",
+  text: "Tell me where, Pharaoh. It takes grain, because out there they can’t buy an onion, and everything that they eat has to be carried to them.",
+  send: "Guard {place}.",
+  sub: "Costs 1 grain every season",
+  sent: "I’ll pick the ones who don’t mind the quiet. There’ll be somebody awake there every night, Pharaoh, and they’ll walk round the whole place until the sun’s up.",
+  back: "Bring your men back from {place}.",
+  gone: "They’ll be home by the new moon, Pharaoh. I hope that nobody else has heard it by then.",
+  never: "Not now.",
+  neverText: "As you like, Pharaoh.",
+};
+
 // ---- What people notice ----
 
 export const STREET_NOTES = {
