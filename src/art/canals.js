@@ -32,7 +32,8 @@ import { riverZ } from "../map/geography.js";
 import { fieldEdge } from "../map/river-shape.js";
 import { roadPieces } from "../map/road-lines.js";
 import { isDry, PLACE_OF, seamOf } from "../mines/mines.js";
-import { endsAt, shownOf } from "../roads/road-progress.js";
+import { roadZ } from "../movement/road.js";
+import { endsAt, fieldsNow, shownOf } from "../roads/road-progress.js";
 import { roadOf } from "../roads/roads.js";
 import { craftSize } from "../rules/land.js";
 import { state } from "../rules/state.js";
@@ -255,6 +256,13 @@ export function buildCanals() {
   }
 }
 
+/** The canals whose land is shown, with their fields (green-land.js) and the share of them that should be made by now. */
+export const canalsWithFields = () =>
+  IDS.filter((id) => canals[id].richer && roadOf(id) && canals[id].wet > 0.5).map((id) => {
+    const road = roadOf(id);
+    return { id, road, plots: canals[id].richer.plots, share: fieldsNow(road) };
+  });
+
 const upTo = (mesh, pieces, share) => {
   const count = Math.max(0, Math.floor((pieces.length - 1) * clamp(share, 0, 1)));
   mesh.geometry.setDrawRange(0, Math.max(0, count + mesh.more) * 6);
@@ -299,6 +307,12 @@ export function animateCanals(seconds) {
       const last = pieces.length - 1;
       const withPonds = () => pieces.map((piece, i) => ({ ...piece, pond: pondAt(id, i, last) }));
       canal.richer ??= makeGreenLand(id, withPonds(), overGrass, somethingStands(id));
+      if (canal.fieldsOf !== road) {
+        // A game that has just been opened shows the fields that there are.
+        canal.fieldsOf = road;
+        const made = road ? Math.round(fieldsNow(road) * canal.richer.plots.length) : 0;
+        canal.richer.plots.forEach((plot, i) => (plot.stage = i < made ? 1 : 0));
+      }
       const ditches = hasDitches ? shownDitches() : [];
       const shown = { canal: dug, wet: canal.wet, ditches, season: state.season };
       canal.richer.animate(seconds, shown);
@@ -378,6 +392,19 @@ function reaches(x, z, margin, howFar) {
 
 // What stands on the green land: crops, palms, and the houses of the people who got a field there.
 export function markCanals(mark) {
+  // The road along the river goes over each canal on a bridge.
+  for (const id of IDS.filter(roadOf)) {
+    const { pieces } = canals[id];
+    if (!leavesRiver([[pieces[0].x, pieces[0].z]])) {
+      continue;
+    }
+    const side = Math.sign(pieces[5].z - riverZ(pieces[5].x));
+    const fromRoad = ({ x, z }) => Math.abs(z - roadZ(x, side));
+    const { x, z } = pieces.reduce((best, piece) => (fromRoad(piece) < fromRoad(best) ? piece : best));
+    if (canalIsDug(x, z, 0.5)) {
+      mark(`canalRoad${id}`, "roadBridge", x, z, 0.95, 0, 0.07);
+    }
+  }
   // The donkeys from the mines still have to get to the river.
   for (const [metal, place] of Object.entries(PLACE_OF)) {
     if (!craftSize(place) || isDry(metal)) {

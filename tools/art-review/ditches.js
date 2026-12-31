@@ -53,6 +53,28 @@ export const DITCH_THINGS = [
     ],
   },
   {
+    id: "canal-fields",
+    group: "land",
+    name: "Families make the fields beside a canal",
+    forms: [
+      ["The first years", 0.1, 0.16, 11],
+      ["Close", 0.1, 0.16, 6.5],
+      ["The first season", 0, 0.05, 11],
+      ["Four years later", 1, 1, 11],
+    ].map(([name, fields, later, d]) => ({
+      name,
+      set: () =>
+        roadStore().list.push({
+          ...{ id: "karnak", done: 1, sand: 0, fields },
+          begun: 1,
+          reign: 1,
+          king: "Pinedjem",
+        }),
+      then: () => (roadOf("karnak").fields = later),
+      ...{ at: [71.7, d > 8 ? 9 : 10.6], d, el: 0.8, az: 0, seconds: 12, wait: 30, rate: 12 },
+    })),
+  },
+  {
     id: "canal-flow",
     group: "land",
     name: "The river running into a canal",

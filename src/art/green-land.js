@@ -25,12 +25,16 @@ import { paint, stamp } from "./shapes.js";
 import { world } from "./stage.js";
 import { waterClock } from "./water-look.js";
 import { grainPicture } from "./worn.js";
+import { TURNED, WATERED } from "../canals/making-fields.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { insideCanal } from "../map/canal-lines.js";
 import { besideDitch, DITCH_CANAL, DITCH_LINES, nearDitch } from "../map/ditch-lines.js";
-import { pastEdge } from "../map/mouth-lines.js";
+import { AT_RIVER, pastEdge } from "../map/mouth-lines.js";
 import { CAMPS, PASTURES, YARDS } from "../map/river-life-spots.js";
 import { freeLand, unevenness } from "../map/land-spots.js";
+import { isDry } from "../map/waters.js";
+import { riverZ } from "../map/geography.js";
+import { roadZ } from "../movement/road.js";
 
 const CELL = 0.15;
 const CANAL_REACH = 2.2; // how far the green goes from the canal
@@ -67,7 +71,7 @@ function plotAt(x, z) {
     Math.min(shifted - i, i + 1 - shifted) * PLOT_LONG,
     Math.min(across - j, j + 1 - across) * PLOT_WIDE,
   );
-  return { crop: cropIn(wrap(i), wrap(j)), edge, sown: unevenness(i + 0.4, j * 1.7) };
+  return { i, j, crop: cropIn(wrap(i), wrap(j)), edge, sown: unevenness(i + 0.4, j * 1.7) };
 }
 function plotPicture() {
   const numbers = new Uint8Array(PLOTS * PLOTS * 4);
@@ -134,6 +138,7 @@ const COLOUR = `#include <color_fragment>
   cover *= smoothstep(0.17, 0.25, shore);
   float lush = smoothstep(0.45, 0.95, growth + mottle * 0.4);
   float wall = smoothstep(0.078, 0.03, edge + fine * 0.02) * worked;
+  float tilled = max(growth, damp * 0.8);
   float soaked = damp + (mottle * 0.8 + fine * 0.5) * 0.7 * step(0.01, damp) * (1.0 - damp);
   vec3 dry = vec3(0.50, 0.335, 0.17), wet = vec3(0.175, 0.105, 0.055);
   vec3 soil = mix(dry, wet, clamp(max(soaked, growth * 0.72) , 0.0, 1.0)) * (1.0 + fine * 0.5 + mottle * 0.35) * (0.62 + 0.38 * smoothstep(0.1, 0.4, shore));
@@ -151,8 +156,9 @@ const COLOUR = `#include <color_fragment>
   vec3 green = mix(grass, crop, worked * smoothstep(0.35, 0.75, growth));
   green = mix(young, green, lush) * (0.86 + plot.g * 0.24) * (1.0 + mottle * 0.55 + fine * 0.5 + speck * 0.25);
   green = mix(green, vec3(0.46, 0.33, 0.13) * (1.0 + mottle * 0.7 + fine * 0.5), wilt * 0.9);
+  soil *= 1.0 - rows * 0.22 * seen * worked * (1.0 - wall) * smoothstep(0.1, 0.5, damp);
   vec3 all = mix(soil, green, cover);
-  all = mix(all, soil * 1.25, wall * smoothstep(0.35, 0.7, growth) * 0.9);
+  all = mix(all, soil * 1.25, wall * smoothstep(0.35, 0.7, tilled) * 0.9);
   diffuseColor.rgb = all;
   diffuseColor.a = clamp(max(max(cover, smoothstep(0.06, 0.5, soaked)), smoothstep(0.12, 0.5, growth + mottle * 0.4) * 0.8), 0.0, 1.0);
 }`;
@@ -162,7 +168,7 @@ const NORMAL = `#include <normal_fragment_begin>
   float here = soilHeight(landAt);
   float slopeX = (soilHeight(landAt + vec2(step, 0.0)) - here) / step;
   float slopeZ = (soilHeight(landAt + vec2(0.0, step)) - here) / step;
-  float near = (1.0 - smoothstep(0.02, 0.07, fwidth(landAt.x) + fwidth(landAt.y))) * smoothstep(0.1, 0.5, landLife.x);
+  float near = (1.0 - smoothstep(0.02, 0.07, fwidth(landAt.x) + fwidth(landAt.y))) * smoothstep(0.1, 0.5, max(landLife.x, landLife.y));
   normal = normalize((viewMatrix * vec4(normalize(vec3(-slopeX * near, 1.0, -slopeZ * near)), 0.0)).xyz);
 }`;
 
@@ -288,6 +294,8 @@ const FULL = 2.1; // so far from the water every field is sown, and further out 
 const NEAR_WATER = 1.8; // nobody works closer to a canal (river-yards.js)
 const roomBetween = (list, x, z) =>
   Math.min(9, ...list.map((spot) => Math.hypot((spot.x - x) / 1.25, (spot.z - z) / 1.45)));
+// The road along the river stays free, and its earth is trodden.
+const offRoad = (x, z) => Math.abs(z - roadZ(x, z > riverZ(x) ? 1 : -1));
 const bareAt = (workers, x, z, wanders) => smooth(0.85, 1.25, roomBetween(workers, x, z) + wanders * 0.5);
 
 const CLUMPS = 4; // of reeds, along one piece of a canal
@@ -297,7 +305,13 @@ function layPlants(land, keepsClear) {
     const cell = land.cellAt(x, z);
     // Whatever would stand in the way of a ditch has never been sown.
     const inTheWay = ditch === undefined && land.toDitch(cell) < 0.5;
-    if (cell >= 0 && !inTheWay && !keepsClear(x, z, 0.12)) {
+    if (
+      cell >= 0 &&
+      !inTheWay &&
+      !keepsClear(x, z, 0.12) &&
+      isDry(x, z, 0.03) &&
+      offRoad(x, z) > (kind === "papyrus" || kind === "rush" ? 0.6 : 0.3)
+    ) {
       plants[kind].push({ x, z, y: land.heightAt(cell), size, from, turn: chance * 6.283, cell, ditch });
     }
   };
@@ -428,6 +442,60 @@ export const PALMS = [
   [0.99, 0.5],
 ];
 
+const A_LITTLE = 0.15; // seconds between one step of growing and the next
+const SMALLEST = 9; // corners. Whatever is left of a field at the edge isn't worth making
+/** The small fields beside a canal, in the order in which people make them, from the water outward and along with the canal. */
+function plotsOf(cells, canal) {
+  // Water is fetched where the banks of the canal are straight, and not from its mouth or the river.
+  const banks = canal.filter(({ x, z }) => pastEdge([x, z]) > AT_RIVER.join);
+  const known = new Map();
+  for (const cell of cells) {
+    if (cell.byDitch || cell.water < 0.45 || !(cell.inside || cell.far < CANAL_REACH)) {
+      continue;
+    }
+    const { i, j } = plotAt(cell.x, cell.z);
+    const key = i + "," + j;
+    if (!known.has(key)) {
+      known.set(key, { cells: [], stage: 1 });
+    }
+    known.get(key).cells.push(cell);
+    cell.plot = known.get(key);
+  }
+  const plots = [];
+  const left = [];
+  for (const plot of known.values()) {
+    const { cells: mine } = plot;
+    const mean = (of) => mine.reduce((sum, cell) => sum + of(cell), 0) / mine.length;
+    if (mine.length < SMALLEST || mean((cell) => cell.bank) < 0.4) {
+      left.push(...mine);
+      continue;
+    }
+    const [x, z, water] = [mean((cell) => cell.x), mean((cell) => cell.z), mean((cell) => cell.water)];
+    const nearest = canal.reduce((best, piece) =>
+      Math.hypot(piece.x - x, piece.z - z) < Math.hypot(best.x - x, best.z - z) ? piece : best,
+    );
+    const from = banks.reduce((best, piece) =>
+      Math.hypot(piece.x - x, piece.z - z) < Math.hypot(best.x - x, best.z - z) ? piece : best,
+    );
+    const way = (x - nearest.x) * nearest.side[0] + (z - nearest.z) * nearest.side[1] > 0 ? 1 : -1;
+    const off = way * (0.46 + from.pond);
+    plots.push(
+      Object.assign(plot, {
+        ...{ x, z, way },
+        ahead: [COS, SIN],
+        bank: [from.x + from.side[0] * off, from.z + from.side[1] * off],
+        order: water * 1.2 + mean((cell) => cell.share) * 7 + unevenness(x, z) * 0.9,
+      }),
+    );
+  }
+  // Whatever is left over goes with the field next to it.
+  for (const cell of left) {
+    const far = (plot) => Math.hypot(plot.x - cell.x, plot.z - cell.z);
+    cell.plot = plots.reduce((best, plot) => (!best || far(plot) < far(best) ? plot : best), undefined);
+  }
+  return plots.sort((one, other) => one.order - other.order);
+}
+
 /** `id` is which canal, `canal` its pieces, each with how much wider the water is there (`pond`), and `over(x, z)` how high the land lies. `keepsClear(x, z, margin)` says where something
  * else stands. */
 export function makeGreenLand(id, canal, over, keepsClear) {
@@ -475,13 +543,18 @@ export function makeGreenLand(id, canal, over, keepsClear) {
       numbers[j * (across + 1) + i] = cells.length;
       cells.push({
         ...{ x, z, far, share: nearest / (canal.length - 1), ditches, inside, wanders },
-        bank: smooth(0.28, 0.6, pastEdge([x, z])) * bareAt(workers, x, z, wanders),
+        bank:
+          smooth(0.28, 0.6, pastEdge([x, z])) *
+          (0.12 + 0.88 * smooth(0.13, 0.27, offRoad(x, z) + wanders * 0.12)) *
+          bareAt(workers, x, z, wanders),
         water: Math.min(far - 0.2, nearestDitch),
         ditch: nearestDitch,
+        byDitch: nearestDitch < DITCH_REACH,
       });
     }
   }
   const count = cells.length;
+  const plots = plotsOf(cells, canal);
   const life = new Float32Array(count * 4);
   const places = new Float32Array(count * 3);
   cells.forEach(({ x, z, water }, at) => {
@@ -562,7 +635,18 @@ export function makeGreenLand(id, canal, over, keepsClear) {
     meshes[kind] = crowd;
   }
 
-  const goalAt = ({ far, share, ditches, inside, wanders, bank }, shown) => {
+  const goalAt = (cell, shown) => {
+    const [growth, damp] = byItself(cell, shown);
+    if (!cell.plot) {
+      return [growth, damp];
+    }
+    // Out in the fields nothing grows before somebody has made one.
+    const { stage } = cell.plot;
+    const turned =
+      Math.min(1, growth * 1.4) * (0.45 * smooth(0, 0.25, stage) + 0.55 * smooth(TURNED, WATERED, stage));
+    return [growth * smooth(0.85, 1, stage), Math.max(damp * stage, turned)];
+  };
+  const byItself = ({ far, share, ditches, inside, wanders, bank }, shown) => {
     const { canal: dug, wet } = shown;
     // The canal's own land, as soon as the water has come past.
     const came = smooth(0, 0.05, dug >= 1 ? 1 : dug - share - 0.05) * wet;
@@ -587,22 +671,28 @@ export function makeGreenLand(id, canal, over, keepsClear) {
   let lately = "";
   let settling = 0;
   let first = true;
+  let waited = 0;
   return {
     ...land,
+    plots,
     /** `shown` is how far everything has come now: { canal, wet, ditches: [{ water, green }], season }. */
     animate(seconds, shown) {
       seasonLook.grass.value.copy(grassLooks[0].color);
       const ripe = shown.season === 2 ? 1 : 0;
       const before = seasonLook.ripe.value;
       seasonLook.ripe.value += clamp(ripe - before, -seconds * 0.4, seconds * 0.4);
-      const now = JSON.stringify([shown, ripe]);
+      const stages = plots.reduce((sum, plot) => sum + plot.stage, 0);
+      const now = JSON.stringify([shown, ripe, stages]);
       settling = now === lately ? settling - seconds : 9;
       lately = now;
       const away = shown.canal <= 0;
       mesh.visible = !away;
-      if (settling < 0 && !first) {
+      waited += seconds;
+      if ((settling < 0 || waited < A_LITTLE) && !first) {
         return;
       }
+      seconds = waited;
+      waited = 0;
       for (let at = 0; at < count; at++) {
         const [growth, damp] = goalAt(cells[at], shown);
         const i = at * 4;

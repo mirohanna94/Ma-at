@@ -73,3 +73,11 @@ That was the old flat green. Now every canal has the small fields, crops and sof
 ruled on. The strip of grass along the whole river has a mottled look and a ragged edge now (`src/art/fields.js`), and yards and
 camps have bare ground round them. Still rough: the mud at the mouth is lighter than further on. How fast it runs hasn't been measured. Only Edfu and
 Karnak were looked at.
+
+Yousef on that picture: "Very much Right direction and it should happen gradually. With labour." So nothing turns green by
+itself any more, apart from the grass and reeds at the water. Families make one small field after another, from the water
+outward: they turn the earth, carry water to it, sow it, and only then does it come up (`src/canals/making-fields.js`,
+`src/movement/field-makers.js`). All the fields of a canal take twelve seasons, Claude's pick. `fields` on a canal is how far
+they are, and a canal in an older game has them all. The road along the river has a path through the fields and a bridge
+over each canal. The harvest doesn't wait for the fields yet: it goes by how far the canal is dug, as before. Film:
+`canal-fields`.
