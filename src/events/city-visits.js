@@ -18,6 +18,7 @@ import {
   replaceNoble,
 } from "../rules/cities.js";
 import { remembers } from "../rules/city-moods.js";
+import { beliefOptions } from "../gods/beliefs.js";
 import { peopleDie, someDead } from "../rules/deaths.js";
 import { arrangeMatch, kinInCity } from "../rules/kin.js";
 import { inTheirNames } from "../rules/people-names.js";
@@ -351,6 +352,7 @@ export function visitCity(cityIndex) {
         f: () => inviteToCourt(cityIndex, fromSomeone),
       });
     }
+    beliefOptions("city" + cityIndex).forEach((option) => add("house", option));
     add("house", sendNobleAwayOption(cityIndex));
     add("house", { t: "That’s all for now.", f: () => null });
     return parts;
