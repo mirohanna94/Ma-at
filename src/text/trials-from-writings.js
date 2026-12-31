@@ -1705,6 +1705,7 @@ export const TRIAL_STORIES = {
           },
           {
             t: "Send him papyrus. He stays where he is.",
+            unlike: "very gentle, very devout",
             text: "I’ll see that it’s good papyrus, Pharaoh. The boy can come and fetch it when it’s done. I’ll ask the jailer to look the other way for as long as it takes to hand over a book.",
             deed: ["You sent a prisoner papyrus to finish a book for his son", { mercy: 1, justice: 1 }],
           },

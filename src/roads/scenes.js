@@ -168,6 +168,7 @@ export function askAboutRoads(first) {
     says(who, "calm", PLANS.taken.text, [
       {
         t: PLANS.taken.yes,
+        unlike: "very devout, very open",
         ok: buildersAreFree,
         f: () => {
           takeOldSphinxes(id);
@@ -262,6 +263,7 @@ export function theyCarvedYourFace(road) {
         },
         {
           t: words.all,
+          unlike: "devout",
           f: () => {
             road.face = "all";
             doDeed("You had your own face put on every sphinx along the god’s road", { gods: -2, wealth: 1 });
@@ -303,6 +305,7 @@ export function theyCarvedDogs(road) {
         },
         {
           t: words.beat,
+          unlike: "very gentle",
           f: () => {
             buildersFeel(-12);
             doDeed("You wanted a carver beaten for making a joke", { mercy: -2, justice: -1 });
@@ -525,6 +528,7 @@ onLater({
           },
           {
             t: lie,
+            unlike: "very open",
             f: () => {
               doDeed("You had people told that you made the sphinxes of Ramses", { truth: -2, old: -1 });
               return says(who, "hurt", lieAnswer);

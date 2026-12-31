@@ -181,6 +181,7 @@ function theGap() {
     },
     {
       t: OWN.gapPunish,
+      unlike: "very gentle",
       f: () => {
         scroll.name = state.king.n;
         doDeed("You had a boy beaten for a gap in a scroll", { mercy: -2 });

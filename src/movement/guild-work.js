@@ -160,9 +160,11 @@ const artists = [
       put(done > (i + 1) * 0.45 ? "reliefGold" : "reliefPainted", place, along, away);
       work(place, along, away + 0.42, [0, -1], "pick", number + i, beat + i);
     });
-    put("goldBar", place, 0, 0.5);
-    put("goldBar", place, 0.12, 0.55, 0.6);
-    work(place, 0.05, 0.85, [0, -1], "maul", number + 2, beat, { of: "spark" });
+    // Gold is beaten into leaf with a stone, on a low block.
+    put("anvilStone", place, 0.05, 0.57, 0, [0.8, 0.42, 0.8]);
+    put("goldBar", place, 0.05, 0.57, 0.2, [1, 0.4, 1.3], 0.11);
+    put("goldBar", place, 0.32, 0.6, 0.6);
+    work(place, 0.05, 0.85, [0, -1], "hammerOnGround", number + 2, beat);
     work(place, -1.2, 0.9, [1, -1], "talk", number + 3, beat);
   },
 ];

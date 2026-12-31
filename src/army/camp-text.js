@@ -269,6 +269,7 @@ export const CAMP_SCENES = {
       },
       {
         t: "Nobody lays a hand on the pharaoh. Take him away.",
+        unlike: "very gentle",
         nature: { vicious: 4 },
         you: -8,
         his: 4,

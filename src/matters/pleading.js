@@ -163,7 +163,14 @@ export function pleaOptions(matter, way, { plain, change }) {
         opts: [
           { name: "soften", t: less, f: answer(heart, "pleased", after(say.SOFTENED[heart])) },
           ...(plea === say.PLEAS.grasping
-            ? [{ name: "take", t: say.TAKE, f: answer("bribed", "pleased", say.TAKEN[0]) }]
+            ? [
+                {
+                  name: "take",
+                  t: say.TAKE,
+                  unlike: "very generous, very open",
+                  f: answer("bribed", "pleased", say.TAKEN[0]),
+                },
+              ]
             : []),
           {
             name: "firm",

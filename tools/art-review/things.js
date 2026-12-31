@@ -9,27 +9,36 @@
 //     set, at          the game's map: set() changes the reign before the map is drawn, at gives the middle of the
 //                      picture. d, az and el place the camera. then() runs once the map has settled, wait is how many
 //                      seconds pass after that
+//     view             where the camera is in each picture, instead of `at`, for a scene that has its own camera
 //     seconds          how long the clip is, when it isn't the usual length
 //     lead             seconds that pass after last(), before the clip begins
-import { landModel } from "./game-on-film.js";
+import { landModel, onStand } from "./game-on-film.js";
 import { BROKEN_THINGS, gods } from "./broken.js";
 import { FALLS } from "./falls.js";
 import { frontOf, growCity } from "./grown-city.js";
 import { JOB_THINGS } from "./jobs.js";
 import { LOST_TEMPLE_THINGS } from "./lost-temples.js";
 import { RAIDS } from "./raids.js";
+import { ageOfFestival, beginFestival } from "../../src/center-stage/festival.js";
+import { SCENES } from "../../src/center-stage/festival-script.js";
+import { waitForNight } from "../../src/art/daylight.js";
+import { viewOfFestival } from "../../src/ui/center-stage.js";
 import { cityModels } from "../../src/art/city-models.js";
 import { monumentModel } from "../../src/art/monuments.js";
+import { cedarBoat, felucca } from "../../src/art/sailing-boats.js";
 import { showState } from "../../src/art/show-state.js";
 import { makeGuildOf } from "../../src/guilds/guilds.js";
 import { CANAAN_TOWNS, LIBYAN_CAMPS, NUBIAN_PLACES } from "../../src/map/foreign-lands.js";
 import { DESERT_PLACES } from "../../src/map/desert-spots.js";
 import { FARM_SPOTS } from "../../src/map/land-spots.js";
-import { riverZ } from "../../src/map/geography.js";
+import { CITY_SPOTS, riverZ, workSpot } from "../../src/map/geography.js";
 import { SEAMS } from "../../src/map/mine-spots.js";
 import { settleMines } from "../../src/mines/mines.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
 import { barge } from "../../src/movement/boats.js";
+import { metalBoats } from "../../src/movement/metal-boats.js";
+import { fleet } from "../../src/rules/boats.js";
+import { feluccas } from "../../src/rules/feluccas.js";
 import { cityCrews } from "../../src/rules/city-crews.js";
 import { landMemory } from "../../src/rules/land.js";
 import { state } from "../../src/rules/state.js";
@@ -59,6 +68,65 @@ const cities = CITIES.map((city, index) => ({
     az: 0.12,
   })),
 }));
+
+// The festival of drunkenness, by night and in the morning, as it is seen in the game. Memphis has grown, and Edfu is small.
+const festivalForm = ([name, part, city, from]) => ({
+  name,
+  set: () => city === 1 && growCity(city, 75),
+  view: () => viewOfFestival(city, part, Math.min(ageOfFestival(), 99)),
+  at: frontOf(city),
+  last() {
+    waitForNight(part === "dawn");
+    beginFestival(city, part);
+  },
+  lead: from,
+  seconds: SCENES[part].takes - from,
+  rate: 24,
+});
+const festival = {
+  id: "festival",
+  group: "cities",
+  name: "The festival of drunkenness",
+  forms: [
+    ["The night", "night", 1, 0],
+    ["The morning", "dawn", 1, 0],
+    ["The night in a small city", "night", 7, 0],
+  ].map(festivalForm),
+};
+
+// The scribes' guild sends somebody down to the vineyard when the jars are shut. Shown from the city, and at the vineyard.
+const scribesBoat = {
+  id: "scribes-boat",
+  group: "cities",
+  name: "A scribe comes to label the wine",
+  forms: [
+    ["Sets out", 0.4],
+    ["Arrives at the vineyard", 3],
+  ].map(([name, lead], arrives) => ({
+    name,
+    set() {
+      state.season = 2;
+      state.turn = 23;
+      state.aud = 4;
+      state.last = [{}, {}, { vines: 2 }];
+      cityCrews().forEach((crew) => crew.city === 2 && makeGuildOf(crew, "winemakers"));
+      cityCrews().forEach((crew) => crew.city === (arrives ? 0 : 1) && makeGuildOf(crew, "scribes"));
+    },
+    last() {
+      state.season = 0;
+      state.turn = 24;
+      showState(true);
+    },
+    at: () => {
+      const { x, z } = workSpot("vines");
+      return arrives ? [x - 1.6, z - 0.8] : [CITY_SPOTS[1].x - 1.6, riverZ(CITY_SPOTS[1].x - 1.6) - 2.6];
+    },
+    d: 9,
+    el: 0.5,
+    lead,
+    seconds: 12,
+  })),
+};
 
 const march = (city, more) => {
   growCity(city, 75);
@@ -277,28 +345,61 @@ const desert = {
 
 // ---- Boats ----
 
+const weaversGuild = () =>
+  makeGuildOf(
+    cityCrews().find((crew) => crew.city === 4),
+    "weavers",
+  );
 const boats = [
-  models(
-    "felucca",
-    "boats",
-    "Felucca",
-    [
-      ["Sailing", "felucca"],
-      ["Tied up", "feluccaTiedUp"],
-    ],
-    { el: 0.2, az: 1.1 },
-  ),
-  models(
-    "cedar-boat",
-    "boats",
-    "Cedar cargo boat",
-    [
-      ["Going south, under sail", "cedarBoat"],
-      ["Going north, rowed", "cedarBoatRowing"],
-      ["Tied up", "cedarBoatTiedUp"],
-    ],
-    { el: 0.25, az: 1.1 },
-  ),
+  {
+    id: "felucca",
+    group: "boats",
+    name: "Felucca",
+    forms: [
+      ["A patched sail", () => onStand([felucca("poor")])],
+      ["A weavers’ guild’s sail", () => onStand([felucca("fine")])],
+      ["Tied up", () => landModel("feluccaTiedUp")],
+    ].map(([name, model]) => ({ name, model, el: 0.2, az: 1.1 })),
+  },
+  {
+    id: "cedar-boat",
+    group: "boats",
+    name: "Cedar cargo boat",
+    forms: [
+      ["Going south, under a patched sail", () => onStand([cedarBoat({ kind: "poor" })])],
+      ["Under a weavers’ guild’s sail", () => onStand([cedarBoat({ kind: "fine" })])],
+      ["Going north, rowed", () => landModel("cedarBoatRowing")],
+      ["Tied up", () => landModel("cedarBoatTiedUp")],
+    ].map(([name, model]) => ({ name, model, el: 0.25, az: 1.1 })),
+  },
+  {
+    id: "sails",
+    group: "boats",
+    name: "Sails on the river",
+    note: "Big and whole for as long as there’s a weavers’ guild",
+    forms: [
+      { name: "Without a weavers’ guild" },
+      { name: "With one", set: weaversGuild },
+      { name: "The guild’s first sails go up", last: weaversGuild, seconds: 21, d: 6 },
+    ].map((form) => ({
+      at: () => [metalBoats()[0].x + 0.6, metalBoats()[0].z],
+      follows: true,
+      wait: 3,
+      d: 10,
+      el: 0.5,
+      ...form,
+      set() {
+        fleet();
+        feluccas();
+        const load = { metal: "copper", from: 1, to: 7, months: 1, of: 2, n: 3 };
+        state.metals.loads.push(
+          { ...load, id: 1, by: "boat", boat: fleet().boats[0].id },
+          { ...load, id: 2, by: "felucca", metal: "linen", n: 2 },
+        );
+        form.set?.();
+      },
+    })),
+  },
   models("reed-boat", "boats", "Reed boat", [["Fishermen’s boat", "canoe"]], { az: 1.1 }),
   {
     id: "barge",
@@ -401,6 +502,50 @@ const guilds = Object.entries(GUILD_WORK).map(([trade, [name, months]]) => ({
   })),
 }));
 
+// The reeds are cut on the bank and carried to a yard by the houses of the city.
+const PAPYRUS_CITY = 7;
+const papyrusGuild = {
+  id: "guild-papyrusmakers",
+  group: "work",
+  name: "Papyrus makers",
+  note: "Without a guild, all of it is done on the bank",
+  forms: [
+    ["Reeds are cut and packed", 1, "bank", 16],
+    ["Baskets on their way to the guild", 1, "way", 42],
+    ["Strips are laid and pressed", 2, "yard", 60],
+    ["Sheets dry, and the baskets go back", 3, "yard", 22],
+    ["Rolls are made up", 4, "yard", 22],
+  ].map(([name, month, where, wait]) => ({
+    name,
+    set() {
+      const crew = cityCrews().find(({ city }) => city === PAPYRUS_CITY);
+      makeGuildOf(crew, "papyrusmakers");
+      crew.place = "scrolls";
+      state.aud = 4;
+    },
+    then() {
+      state.aud = 5 - month;
+      showState();
+    },
+    wait,
+    follows: true,
+    at() {
+      const guild = [...globalThis.papyrusGuilds.values()].find(
+        ({ city, yard }) => yard && city === PAPYRUS_CITY,
+      );
+      if (!guild) {
+        return [cityModels[PAPYRUS_CITY].x, cityModels[PAPYRUS_CITY].z];
+      }
+      const { bank, yard } = guild;
+      const share = { bank: 0.08, way: 0.5, yard: 1 }[where];
+      return [bank.x + (yard.x - bank.x) * share, bank.z + (yard.z - bank.z) * share];
+    },
+    d: where === "way" ? 7 : 4,
+    el: 0.65,
+    az: 0.2,
+  })),
+};
+
 export const THINGS = [
   ...gods,
   ...BROKEN_THINGS,
@@ -409,6 +554,8 @@ export const THINGS = [
   ...RAIDS,
   ...statues,
   ...cities,
+  festival,
+  scribesBoat,
   enemies,
   wallPieces,
   cityWorks,
@@ -422,4 +569,5 @@ export const THINGS = [
   ...river,
   ...JOB_THINGS,
   ...guilds,
+  papyrusGuild,
 ];

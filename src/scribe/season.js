@@ -204,11 +204,15 @@ export function comesTo(job, more = null) {
   const look = () => [
     COMES_TO.eats + ` ${inHundreds(eats(job, crewsAt(job).length))} ${COIL}`,
     ...resultOf(job)
-      .filter(({ text }, index) => !index || text.length <= FITS)
+      .filter(({ text, kind }, index) => (index ? text.length <= FITS : kind || job !== "scrolls"))
       .sort((one, other) => RANK[one.kind] - RANK[other.kind])
-      .map(({ text }) => text.replace(/^\+(\d)/, "+$1")),
+      .map(({ text }) => text.replace(/^\+(\d)/, "+$1"))
+      // Papyrus is worth what it buys, so that has to fit in as well.
+      .map((text) => (job === "scrolls" ? text.replace(/( rolls) a season$/, "$1") : text)),
   ];
-  return more === null ? look().slice(0, 3) : withCrew(more, job, look).slice(0, 2);
+  const most = more === null ? 3 : 2;
+  const buys = job === "scrolls" ? 1 : 0;
+  return (more === null ? look() : withCrew(more, job, look)).slice(0, most + buys);
 }
 // What the scroll says that a mine brings, when the vizier has written down only some of the people who are there.
 export function claimOf(job) {

@@ -74,6 +74,7 @@ function wordFromTheMine() {
     opts: [
       {
         t: "Bring them back. Two hundred can stay, and no more.",
+        unlike: "very harsh",
         f: () => {
           state.at.mine = Math.min(SAFE, state.at.mine);
           crewsOf("mine")
@@ -103,6 +104,7 @@ function wordFromTheMine() {
       },
       {
         t: "The gold is out there, so that’s where they have to be.",
+        unlike: "very gentle",
         f: () => {
           doDeed("You heard about the thirst at the mine and did nothing", { mercy: -2, justice: -1 });
           return answer("hurt", "Yes, Pharaoh. He said that you’d say that. I told him you wouldn’t.");

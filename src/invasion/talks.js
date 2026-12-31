@@ -113,7 +113,7 @@ export function chiefArrives() {
   const angry = why === "grudge";
   const can = (kind, price) => () => state[kind] >= price();
   const offer = (name, does, sub, ok) =>
-    order({ t: ANSWERS[name].t, sub }, does, {
+    order({ t: ANSWERS[name].t, unlike: ANSWERS[name].unlike, sub }, does, {
       ok,
       says: words(ANSWERS[name]),
       mood: angry ? "angry" : why === "hunger" ? "hurt" : "pleased",

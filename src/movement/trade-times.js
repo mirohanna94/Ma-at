@@ -18,6 +18,8 @@ export const SMITHY = {
   poured: 22,
   backAtFire: 25,
   onTheAnvil: 31,
+  toTheCoals: 35.4,
+  offTheCoals: 39.8,
   shaped: 43.5, // from here on the lump turns into what it is going to be
   finished: 46,
   putAway: 49,

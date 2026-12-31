@@ -12,6 +12,7 @@ import { claimsBeforeGods, finishReign, reignVerdict, succession } from "./reign
 import { passSeason } from "./season.js";
 import { state } from "./state.js";
 import { beginTowns } from "./towns.js";
+import { offered } from "./what-you-would-say.js";
 
 const REIGNS_TO_START_IN = [2, 4];
 const SEASONS_LEFT = [2, 6]; // what the pharaoh still has to live, if nobody shortens it
@@ -110,7 +111,7 @@ function answerEverybody() {
       if (answers > MOST_ANSWERS) {
         throw new Error("Somebody never stopped talking");
       }
-      scene = pick(scene.opts.filter((option) => !option.ok || option.ok())).f();
+      scene = pick(offered(scene.opts)).f();
     }
   }
 }

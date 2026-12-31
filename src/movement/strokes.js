@@ -3,6 +3,7 @@
 import { putThing } from "../art/river-life-models.js";
 import { unevenness } from "../map/land-spots.js";
 import { reachOfView, view } from "./camera.js";
+import { PULL_TAKES } from "./craft-poses.js";
 import { isResting } from "./poses.js";
 
 const ROUND = Math.PI * 2;
@@ -18,6 +19,11 @@ const LANDS = {
   dress: { at: 0.78, pace: 1.7, reach: [0, 0.2, 0.26], of: "stone" },
   sickle: { at: 0.05, reach: [-0.08, 0.14, 0.42], of: "straw" },
   winnow: { at: 0.2, reach: [0, 0.72, 0.3], of: "grain" },
+  hammerSitting: { at: 0.78, pace: 1.35, reach: [0, 0.27, 0.33], of: "spark" },
+  hammerOnGround: { at: 0.78, pace: 1.35, reach: [0, 0.13, 0.28], of: "nothing" },
+  poundStone: { at: 0.78, pace: 1.15, reach: [0, 0.28, 0.38], of: "stone" },
+  // Done once, while its time goes from 0 to 100.
+  pullUp: { at: 0.5, pace: ROUND / 100, reach: [0, 0.05, 0.28], of: "earth", runs: 100 / PULL_TAKES },
   wash: { at: 0.78, pace: 1.2, reach: [0, 0.08, 0.34], of: "water" },
 };
 
@@ -44,7 +50,7 @@ export function lastBlow(job, beat) {
   const pace = lands.pace ?? 1;
   const strokes = (beat * pace) / ROUND - lands.at;
   const count = Math.floor(strokes);
-  return { count, ago: ((strokes - count) * ROUND) / pace / BEATS_A_SECOND };
+  return { count, ago: ((strokes - count) * ROUND) / pace / (lands.runs ?? BEATS_A_SECOND) };
 }
 
 // `of` is what they hit, if it isn't the usual thing for this work, or "nothing".

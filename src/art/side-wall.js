@@ -1,5 +1,4 @@
-// The painted wall along the left side of the palace court. Whoever goes to the scribe to give out the season's work walks up to it
-// first (src/ui/scribe-visit.js).
+// The painted wall along the left side of the palace court. The door to the scribe's room is in it (palace.js draws its frame).
 import { Group } from "three";
 import { COURT, COURT_WALL, SCRIBES_SIDE } from "../map/palace-spot.js";
 import { paintedWall } from "./court-wall.js";

@@ -1,4 +1,5 @@
 // What scholars can discover, and what it changes.
+import { canBeStudied } from "../guilds/secrets.js";
 import { note, queueScene } from "./chronicle.js";
 import { answer } from "./family.js";
 import { pick, random } from "./random.js";
@@ -27,12 +28,16 @@ const INVENTIONS = {
   ],
 };
 
+// The House of Life has to ask somebody too: a trade's secrets stay with its guild.
+const leftToFind = () =>
+  Object.keys(INVENTIONS).filter((invention) => !state.know[invention] && canBeStudied(invention));
+
 export function inventionsCome() {
-  const inventions = Object.keys(INVENTIONS).filter((invention) => !state.know[invention]);
+  const inventions = leftToFind();
   if (!inventions.length) {
     return;
   }
-  const study = state.study && !state.know[state.study] ? state.study : pick(inventions);
+  const study = inventions.includes(state.study) ? state.study : pick(inventions);
   if (
     random() <
     (state.study ? 0.05 : 0.022) * (1 + (state.life || 0) * 0.35) * (state.cities[3].bond > 55 ? 1.4 : 1)
@@ -55,7 +60,7 @@ export function inventionsCome() {
 }
 
 export function studyMenu() {
-  const inventions = Object.keys(INVENTIONS).filter((invention) => !state.know[invention]);
+  const inventions = leftToFind();
   return inventions.length
     ? {
         t: "What should the House of Life be working on?",

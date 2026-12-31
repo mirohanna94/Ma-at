@@ -38,8 +38,8 @@ const BY_THE_WATER = [
   [-1.45, 1.15],
   [1.45, 1.1],
   [1.8, 0.95],
-  [-1.3, 1.9],
-  [-0.95, 2],
+  [-0.95, 1.7],
+  [-0.6, 1.8],
   [1.3, 1.9],
   [1.65, 1.8],
 ];
@@ -50,7 +50,7 @@ const BOAT = 0.55; // along the bank
 const ASHORE = 0.6;
 const AFLOAT = 0.2; // from the bank to the middle of the boat
 const DECK = 0.09;
-const FROM_THE_BANK = 0.55; // how far they lean over
+const FROM_THE_BANK = 0.6; // how far they lean over
 const LAYER = 0.13;
 const WALKS = 0.55; // as in one-by-one.js
 const BENDING = 2; // seconds, to pick something up and put it down
@@ -82,14 +82,16 @@ function boatFor(place, time) {
       return [...lies, 0.02 + layer * LAYER];
     };
   }
-  const [boatX, boatZ] = inTheScene([x, riverZ(x) + place.side * (riverHalfWidth(x) - AFLOAT)]);
+  // The boat lies along the bank, which isn't straight.
+  const edge = (where) => riverZ(where) + place.side * riverHalfWidth(where);
+  const bends = Math.atan(edge(x + 0.5) - edge(x - 0.5));
+  const [boatX, boatZ] = inTheScene([x, edge(x) - (place.side * AFLOAT) / Math.cos(bends)]);
   const y = asHigh(boatX, boatZ, waterTop() + Math.sin(time * 1.3) * 0.006);
-  putThing("canoe", boatX, y, boatZ, Math.PI / 2, [1.6, 1.3, 1.6]);
-  return (n, layer) => [
-    boatX + slot(n),
-    boatZ,
-    y + DECK + layer * LAYER - standingHeight(boatX + slot(n), boatZ),
-  ];
+  putThing("canoe", boatX, y, boatZ, Math.PI / 2 - bends, [1.6, 1.3, 1.6]);
+  return (n, layer) => {
+    const [lieX, lieZ] = [boatX + slot(n) * Math.cos(bends), boatZ + slot(n) * Math.sin(bends)];
+    return [lieX, lieZ, y + DECK + layer * LAYER - standingHeight(lieX, lieZ)];
+  };
 }
 
 const inTheYard = (place) => (person) => at(place, ...IN_THE_YARD[person]);

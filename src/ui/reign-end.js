@@ -1,4 +1,5 @@
 // The screens at the end of a reign.
+import { homeName } from "../palace/name.js";
 import { scrollAtTheEnd } from "../rules/books.js";
 import { inUnits } from "../text/amounts.js";
 import { mournLand } from "../art/daylight.js";
@@ -21,7 +22,7 @@ const DEATH_LINES = {
   age: (name) => name + " has gone to the west.",
   war: (name) => name + " died on the road from Kush.",
   coup: (name) => name + " did not wake up.",
-  ill: (name) => name + " has died in the palace, in the afternoon, with the shutters closed.",
+  ill: (name) => name + " has died in " + homeName() + ", in the afternoon, with the shutters closed.",
   night: (name) => name + " went out in an eel seller’s cloak and did not come back.",
   guests: (name) => name + " asked two people to stay the night.",
 };

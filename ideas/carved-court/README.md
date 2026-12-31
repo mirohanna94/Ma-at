@@ -46,6 +46,26 @@ Approved on 2026-12-29 ("Great put em in"), and in the game.
 
 The pictures are made by `tools/carve-walls/court_boats.py`.
 
+## The palace, the scrolls and the moon
+
+Asked for on 2026-12-30: the two ways out that were only words get pictures like everybody else on the wall, a palace for walking
+through it and a moon for slipping out. Rolled-up scrolls were added the same day, because there was no way from the wall to the
+scribe. Approved on 2026-12-31 (`ways-out.jpg`).
+
+- All four stand on one line at the foot of the wall, also on a phone. The moon loses its paint once you've been out.
+- The scrolls turn the camera to the scribe. Whoever came from the wall goes back to the wall afterwards, and not to the Nile.
+- The palace is the house of Nebamun from his tomb. The moon is the one that a baboon of faience carries on his head. The
+  scrolls are drawn after models from the tomb of Thutmose IV. Made by `tools/carve-walls/court_ways.py`.
+
+## What the palace is called
+
+Asked for on 2026-12-30: not "palace" but Per-aa, "great house", with the Sebayt saying that the word pharaoh comes from it, and
+players who want to can call it whatever they like.
+
+- The script still says "the palace". The name takes its place on screen, when people speak as well (`src/palace/name.js`).
+  "The palace doctor" and "the palace gate" stay as they are.
+- The name hangs over the rooms while you walk through them. Pressing it opens a stone to write another one on.
+
 ## The faces in the dialogs, carved as well
 
 In the game since the same day. `one-face-five-moods.jpg` was the first try, and `faces-in-stone.jpg` is
@@ -59,3 +79,10 @@ how they look now.
   front of bare blocks, and some in front of painted blocks. Who has which is in `src/art/grounds.js`. Blue paint still
   belongs to the royal family.
 - The plain stones are made by `tools/carve-walls/stones.py` from noise. They aren't photographs.
+
+## The way to the scribe has no cut
+
+The turn to the scribe used to end at a blank wall, and then the scribe's room was suddenly there. Yousef, on the clip: "a reaaaally ugly
+cut". Now there is a painted door in the left wall of the court. Through it you see the real room, with the scribe at work, and the camera
+goes in through the door, over the scribe's shoulder and down to the scrolls in one move, and out again the same way. The old wall over
+the shelves is the game's own carving of scribes counting the harvest, from the tomb of Menna. Approved (2026-12-31).

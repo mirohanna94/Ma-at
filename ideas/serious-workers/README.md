@@ -147,6 +147,8 @@ The tools are simple shapes made in code.
 - `src/art/people-bodies.js`: the bodies, and how the graphics card bends them
 - `src/art/people-models.js`: tools, loads, and the plain figures seen from high up
 - `src/movement/poses.js`: how each job moves
+- `src/movement/craft-poses.js` and `src/art/craft-models.js`: weaving, smithing and the other crafts the way the old paintings show
+  them, and their tools (why: [How the crafts were done](../how-crafts-were-done/))
 - `src/movement/recordings.js`, `body-poses.js` and `bones.js`: turn a pose and the recordings into bones
 - `src/movement/looks.js`: skin, hair, build and clothes of everybody
 - `src/movement/skeleton.js`: draws a person from a pose

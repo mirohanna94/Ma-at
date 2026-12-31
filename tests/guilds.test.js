@@ -393,6 +393,12 @@ test("the scribes find out what they were asked, and it's written on a scroll th
   start();
   now().know = {};
   guilds.makeGuildOf(crewFrom(HERMOPOLIS), "scribes");
+  assert.ok(findings.keptSecret().includes("furnace") && !findings.leftToStudy().includes("furnace"));
+  const smiths = guilds.makeGuildOf(crewFrom(SAIS), "smiths");
+  assert.ok(findings.leftToStudy().includes("furnace"), "there are smiths to ask");
+  smiths.school = 1;
+  assert.ok(!findings.leftToStudy().includes("furnace"), "a school doesn't know enough");
+  delete smiths.school;
   findings.studyThis("furnace");
   seasons(3);
   assert.ok(findings.knows("furnace"));
@@ -638,8 +644,17 @@ test("everybody can be heard to the end, and nothing that was written is never s
   talk(goToWar());
   guilds.makeGuildOf(crewFrom(HERMOPOLIS), "scribes");
   now().know = {};
+  // The scribes stop when there's nobody left to ask.
+  now().guilds.list = now().guilds.list.filter(({ trade }) => trade !== "winemakers");
+  findings.studyThis("press");
+  seasons(1, { keep });
+  assert.ok(!findings.knows("press") && findings.studyNow() !== "press");
   // Every subject to its end, so that hearing about each one doesn't hang on the dice.
   for (const subject of [...findings.SUBJECTS.filter((id) => id !== "stores"), "stores"]) {
+    const { guild } = FINDINGS[subject];
+    if (guild && !guilds.guildsOf(guild).some(guilds.isWholeGuild)) {
+      guilds.makeGuildOf(crewFrom(SAIS), guild);
+    }
     findings.studyThis(subject);
     seasons(3, { keep });
     assert.ok(findings.knows(subject), subject);
@@ -667,7 +682,7 @@ test("everybody can be heard to the end, and nothing that was written is never s
   talkToAll();
   const all = [...heard].join("\n");
   // These are read on a stone, or stand under a face.
-  const elsewhere = /^(role|n|about)$/;
+  const elsewhere = /^(role|n|about|guild)$/;
   const spoken = (words) =>
     typeof words !== "object" || !words
       ? words
