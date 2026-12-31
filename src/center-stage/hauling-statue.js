@@ -7,7 +7,7 @@
 import { Mesh } from "three";
 import { floorUnder } from "../art/city-floor.js";
 import { clearAway, standAlready } from "../art/living-land.js";
-import { lookOfPlaced } from "../art/land-marks.js";
+import { lookOfPlaced, standingMarks } from "../art/land-marks.js";
 import { landKinds } from "../art/land-models.js";
 import { putInPlace } from "../art/river-life-models.js";
 import { stamp } from "../art/shapes.js";
@@ -64,14 +64,14 @@ const comes = (names) =>
 // ---- Which way they come ----
 
 // How far it is clear in this direction from the plinth, at each of these distances to the side.
-function clearRun(city, [x, z], angle, asides, far, except, from, palms = []) {
+function clearRun(city, [x, z], angle, asides, far, except, from, trees = []) {
   const [dx, dz] = [Math.sin(angle), Math.cos(angle)];
   for (let gone = from; gone <= far; gone += 0.06) {
     for (const aside of asides) {
       const spot = [x + dx * gone + dz * aside, z + dz * gone - dx * aside];
       const blocked = inTheWay(city, ...spot, THIN, except);
-      const isPalm = palms.some((palm) => Math.hypot(palm.x - spot[0], palm.z - spot[1]) < TRUNK);
-      if (isPalm || (blocked && blocked !== "far")) {
+      const isTree = trees.some((tree) => Math.hypot(tree.x - spot[0], tree.z - spot[1]) < tree.wide);
+      if (isTree || (blocked && blocked !== "far")) {
         return Math.max(from, gone - 0.06);
       }
     }
@@ -81,25 +81,35 @@ function clearRun(city, [x, z], angle, asides, far, except, from, palms = []) {
 
 const DIRECTIONS = 32;
 const TRUNK = 0.07;
+const ROOFS = 0.45; // as high as the houses
+const NECK = 0.76; // of the height of a statue
 const LANES = 6; // so many places for a rope are tried on each side
 const SEEN_OVER = 0.8; // further away the houses are too low to hide it
-const palmsNear = ({ index, at, size }, x, z, far) =>
-  at
-    ? []
-    : cityPlans[index].trees.filter(
-        (tree) => tree.from < size && tree.until > size && Math.hypot(tree.x - x, tree.z - z) < far,
-      );
+// Palms in the city, and whatever stands outside it: acacias, other buildings and yards.
+const TREE = 0.6;
+function treesNear({ index, at, size }, x, z, far) {
+  const isNear = (one) => Math.hypot(one.x - x, one.z - z) < far;
+  const palms = at ? [] : cityPlans[index].trees.filter((tree) => tree.from < size && tree.until > size);
+  const others = standingMarks().filter(({ name, kind }) => !name.startsWith("city") && kind !== "stump");
+  return [
+    ...palms.filter(isNear).map((palm) => ({ x: palm.x, z: palm.z, wide: TRUNK })),
+    ...others.filter(isNear).map((mark) => ({ x: mark.x, z: mark.z, wide: TREE })),
+  ];
+}
 
 // The best direction, how far they come, and where the ropes go: `lanes` has how far each is to the side, and how many pull on it.
 // Nobody is sent where a house or a stall stands, so in a narrow place fewer of them pull.
 function wayIn({ index, work }, { room, half, line, lead, gap, crew, high }) {
   const [x, z, turn] = work.spot;
   const city = cityForStatues(index);
-  const palms = palmsNear(city, x, z, crew.way + high + 1);
-  const run = (angle, asides, far) => clearRun(city, [x, z], angle, asides, far, work, room, palms);
+  const trees = treesNear(city, x, z, crew.way + high + 1);
+  const run = (angle, asides, far) => clearRun(city, [x, z], angle, asides, far, work, room, trees);
   const ropeIsFree = (angle, aside, far) => {
     const long = Math.hypot(aside, far);
-    return run(angle + Math.atan2(aside, far), [0], long) >= long - 0.06;
+    // Near a giant it's higher than any house.
+    const low = long * Math.max(0, 1 - ROOFS / (high * NECK));
+    const way = angle + Math.atan2(aside, far);
+    return clearRun(city, [x, z], way, [0], long, work, Math.max(room, low), trees) >= long - 0.06;
   };
   let best = null;
   for (let i = 0; i < DIRECTIONS; i++) {
@@ -156,9 +166,10 @@ function sideToSee({ index, work }, wanted) {
   const [x, z] = work.spot;
   const city = cityForStatues(index);
   const far = SEEN_OVER + work.much;
+  const trees = treesNear(city, x, z, far + 1);
   const sides = Array.from({ length: DIRECTIONS }, (_, i) => {
     const angle = wanted + (i / DIRECTIONS) * TAU;
-    const open = clearRun(city, [x, z], angle, [-0.05, 0, 0.05], far, work, roomOf(work.much));
+    const open = clearRun(city, [x, z], angle, [-0.05, 0, 0.05], far, work, roomOf(work.much), trees);
     return { angle, score: open / far + Math.cos(angle - wanted) * 0.45 };
   });
   return sides.reduce((one, other) => (other.score > one.score ? other : one)).angle;
@@ -223,6 +234,7 @@ export function beginStatue(wanted) {
   plinth.position.set(x, look.floor, z);
   plinth.rotation.y = turn;
   scene.crowd = lookersOn(index);
+  scene.holds = whereTheyHold(index);
   scene.sees = sideToSee(scene, turn + 0.35);
   scene.follows = scene.sees;
   const angle = scene.comes;
@@ -348,7 +360,6 @@ function drawCrowd(clock) {
 }
 
 const BACK = Math.PI;
-const NECK = 0.76; // of its height
 function drawTeam(clock) {
   const { age, times, lanes, now, size, gap, lead } = scene;
   const beat = (age / BEAT) * TAU;
@@ -451,26 +462,73 @@ function underIt({ tilt, far }, { high, back }) {
 
 // Four push at the back of the sledge, and push the statue upright if nobody has room to pull it. Then they go to the corners with
 // their levers, and walk round with it.
+const besideIt = ({ size, giant }) => size.room + (giant ? 0.16 : 0.09);
+const APART = 0.7;
+// Where each of them takes hold of it, so that nobody walks into a house on the way round: at a corner, or as near to it as they
+// can get. Null for somebody who has no room, and pushes from behind.
+function whereTheyHold(index) {
+  const { size, turns, work, lanes, from } = scene;
+  const city = cityForStatues(index);
+  const far = besideIt(scene);
+  const isFree = (aside, along) => {
+    const spot = place(scene, aside, along);
+    return [null, "far"].includes(inTheWay(city, spot.x, spot.z, THIN, work));
+  };
+  const behind = lanes.length ? -size.room - size.high - 0.35 * PERSON : -size.back - 0.32 * PERSON;
+  const goesRound = (angle) =>
+    [0, 0.2, 0.4, 0.6, 0.8, 1].every((share) =>
+      isFree(Math.sin(angle + turns * share) * far, Math.cos(angle + turns * share) * far),
+    );
+  const getsThere = (i, angle) =>
+    from !== undefined ||
+    [0.2, 0.4, 0.6, 0.8].every((share) => isFree(...wayToCorner(i, share, angle, behind)));
+  const taken = [];
+  return [0, 1, 2, 3].map((i) => {
+    const corner = (i / 4) * TAU + Math.PI / 4;
+    for (let step = 0; step < 24; step++) {
+      const angle = corner + Math.ceil(step / 2) * (step % 2 ? 1 : -1) * (TAU / 24);
+      const isTaken = taken.some((other) => Math.abs(smallestTurn(other - angle)) < APART);
+      if (!isTaken && goesRound(angle) && getsThere(i, angle)) {
+        taken.push(angle);
+        return angle;
+      }
+    }
+    return null;
+  });
+}
+// From behind the sledge round its side to the corner that is theirs.
+const sideOf = (i) => (i < 2 ? 1 : -1);
+const besideOthers = (i) => sideOf(i) * (i === 0 || i === 3 ? 0.3 : 0.95) * 0.3 * PERSON;
+function wayToCorner(i, share, angle, back) {
+  const { size } = scene;
+  const far = besideIt(scene);
+  const wide = Math.sin(Math.min(1, share * 1.15) * Math.PI) * (size.half + 0.5 * PERSON);
+  return [
+    lerp(besideOthers(i), Math.sin(angle) * far, share) + sideOf(i) * wide,
+    lerp(back, Math.cos(angle) * far, share),
+  ];
+}
+
 function drawTurners(clock) {
-  const { age, times, now, size, giant, turns, lanes } = scene;
+  const { age, times, now, size, turns, lanes, holds } = scene;
   const way = Math.sign(turns);
   const round = turns * now.turned;
-  const far = size.room + (giant ? 0.16 : 0.09);
+  const far = besideIt(scene);
   const works = now.turned > 0 && now.turned < 1 && Math.abs(turns) > 0.05;
   for (let i = 0; i < 4; i++) {
-    const angle = round + (i / 4) * TAU + Math.PI / 4;
+    const holdsIt = holds[i] !== null;
+    const angle = holds[i] + round;
     const look = workerLook(NUMBERS + 100 + i, "quarry");
     const push = !lanes.length;
     const [leaves, arrives] = push ? [times.upright, times.turning] : [times.there, times.upright];
-    if (scene.from === undefined && age < arrives) {
-      // From behind the sledge round its side to the corner that is theirs.
-      const side = i < 2 ? 1 : -1;
-      const inFront = i === 0 || i === 3;
+    if (scene.from !== undefined && !holdsIt) {
+      continue;
+    }
+    if (scene.from === undefined && (age < arrives || !holdsIt)) {
       const behind = [
-        side * (inFront ? 0.3 : 0.95) * 0.3 * PERSON,
+        besideOthers(i),
         push && age >= times.there ? underIt(now, size) : now.feet - size.high - 0.32 * PERSON,
       ];
-      const corner = [Math.sin(angle) * far, Math.cos(angle) * far];
       if (age < times.there) {
         draw(...behind, 0, walkPose(steps(now.hauled * size.way) + i, 1, "push", (age / BEAT) * TAU), look);
         continue;
@@ -480,11 +538,18 @@ function drawTurners(clock) {
         draw(...behind, 0, walkPose(gone + i, 1, "push", (age / BEAT) * TAU), look);
         continue;
       }
-      const spotAt = (share) => {
-        const wide = Math.sin(Math.min(1, share * 1.15) * Math.PI) * (size.half + 0.5 * PERSON);
-        const back = push ? behind[1] : -size.room - size.high - 0.35 * PERSON;
-        return [lerp(behind[0], corner[0], share) + side * wide, lerp(back, corner[1], share)];
-      };
+      if (!holdsIt) {
+        const [aside, along] = behind;
+        const job = age > times.turned ? (i % 2 ? "clap" : "waveBoth") : "watch";
+        const posed =
+          works || (push && age < times.turned)
+            ? walkPose(Math.floor(age * 3) * 0.5, 0.5, "push", (age / BEAT) * TAU)
+            : jobPose(job, clock * 3 + i);
+        draw(aside, along, 0, posed, look);
+        continue;
+      }
+      const back = push ? behind[1] : -size.room - size.high - 0.35 * PERSON;
+      const spotAt = (share) => wayToCorner(i, share, angle, back);
       const share = part(age, leaves + 0.15 * i, arrives);
       const [here, next] = [spotAt(share), spotAt(Math.min(1, share + 0.02))];
       const walks = share > 0 && share < 1;

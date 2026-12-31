@@ -6,6 +6,7 @@ import { HOUSE_SIZE, LARGEST } from "./city-plan.js";
 import { riverZ } from "./geography.js";
 import { cityPlans, lotsOf } from "./growing-cities.js";
 import { isDry } from "./waters.js";
+import { woodStandsOn } from "./wood-spots.js";
 import { TAU } from "../lib/maths.js";
 
 /** What the pharaoh places has a narrower plinth than what a city puts up in the places that it keeps for that. */
@@ -75,7 +76,7 @@ function inAGrownCity({ index, size }, x, z, room, much) {
   }
   // Right at the water the plan has no houses, so ask a little further in.
   const from = Math.min(plan.coveredFrom(x, z), v < 1 ? coveredAt(plan, u, 1) : Infinity);
-  if (from > Math.min(LARGEST, size + nearby(much))) {
+  if (from > Math.min(LARGEST, size + nearby(much)) || (room > A_PERSON && woodStandsOn(x, z))) {
     return "far";
   }
   if (
@@ -329,7 +330,9 @@ export function goodSpots(city, much) {
         const taken = spots.some((one) => Math.hypot(one.x - atX, one.z - atZ) < 0.3);
         const isFree =
           !taken && meaningOf(city, atX, atZ, much) !== "gate" && !inTheWay(city, atX, atZ, much);
-        if (isFree && (!roomy || hasRoom(atX, atZ))) {
+        const isWide = () =>
+          [null, "far"].includes(inTheWay(city, atX, atZ, much * 1.7)) && hasRoom(atX, atZ);
+        if (isFree && (!roomy || isWide())) {
           best = { id, x: atX, z: atZ, turn, far };
         }
       }
@@ -338,6 +341,9 @@ export function goodSpots(city, much) {
       spots.push(best);
     }
   };
+  if (much > BIG) {
+    look("open", middle.x, middle.z, 5, true);
+  }
   if (home) {
     const gate = plan.toMap(0, plan.templeFront);
     const inFront = (aside, ahead) => [
@@ -355,9 +361,6 @@ export function goodSpots(city, much) {
     });
     const { x, z } = plan.toMap(1, 1);
     look("river", x, z, 1.4);
-  }
-  if (!spots.length && much > BIG) {
-    look("open", middle.x, middle.z, 5, true);
   }
   if (!spots.length) {
     look("open", middle.x, middle.z, home ? 4 : 5);
