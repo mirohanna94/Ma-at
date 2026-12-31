@@ -6,6 +6,8 @@ import { spyLooks } from "../army/spy.js";
 import { readyToMarch } from "../army/words.js";
 import { ARMY_STONE } from "../army/text.js";
 import { canConquerNubia } from "../lands/nubia.js";
+import { banOptions } from "../gods/belief-scenes.js";
+import { beliefOptions } from "../gods/beliefs.js";
 import { familyOptions, spysOwnFamily } from "../families/kinship.js";
 import { SCROLL } from "../families/text.js";
 import { seenByPrince } from "./as-a-child.js";
@@ -688,7 +690,7 @@ function talkWith(who, evening) {
     ];
   }
   if (who === "queen") {
-    answer.opts.push(...familyOptions("queen"));
+    answer.opts.push(...familyOptions("queen"), ...beliefOptions("queen"));
   }
   if (who === "queen" && !state.king.f) {
     const family = answer.opts.filter((option) => !/should fear/.test(option.t)); // she says that by herself
@@ -1040,7 +1042,12 @@ function talkWith(who, evening) {
     ];
   }
   if (who !== "queen") {
-    answer.opts.push(...familyOptions(who), sendAwayOption(who));
+    answer.opts.push(
+      ...familyOptions(who),
+      ...beliefOptions(who),
+      ...(who === "priest" ? banOptions() : []),
+      sendAwayOption(who),
+    );
   }
   answer.opts = answer.opts.filter((option) => !option.ok || option.ok());
   return answer;

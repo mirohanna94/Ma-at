@@ -406,6 +406,7 @@ function crownChild(child, from, familyShift = 0) {
   state.gold = Math.ceil(state.gold / 2);
   const yearsLeft = Math.max(tooYoung ? 16 - child.age + 8 : 5, randInt(25, 31) - child.age, randInt(5, 9));
   state.king = makeKing(child.n, child.f, child.tr, child.age, from);
+  state.king.god = child.god; // the one their mother taught them to love, if she did
   Object.assign(state.king, {
     nick: child.nick,
     kid: 1,

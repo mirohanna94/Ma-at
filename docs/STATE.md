@@ -224,6 +224,18 @@ month it comes `at`, the `reign` and the `facts` it needs, and `guests` holds pe
 
 A story waiting in `later` can hold a second person in `facts.otherGuest`.
 
+`belief` is what people really pray to, missing in older saves and made when it's first needed. The rules are in `src/gods/beliefs.js` and `src/gods/followings.js`. A child's `god`, and `king.god`, is the god their mother taught them.
+
+| Name                     | Meaning                                                                                                                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dice`                   | Its own dice, so that nothing else changes because of it                                                                                                                                                                              |
+| `people`                 | By place (`general`, `city3`): `n` who it is about, `god`, `side` 0 to 2, `asked`, `heard` 1 once they swore by it, `known`, `peace` once it was put right, `held` if it is held over them, `hesitated` the turn                      |
+| `cities[]`               | `tr` the sliders of the city's people, `of` the god they were last seen with, `side` 0 to 2, `also` followers of other gods (0 to 100), `quarrel` 0 to 100, `heard` the turn it came to court, `refused` 1 if the pharaoh did nothing |
+| `wrong`                  | How badly each god has been treated, 0 to 100                                                                                                                                                                                         |
+| `banned`                 | The turn each banned god was banned                                                                                                                                                                                                   |
+| `old`                    | The god of the old temple, and `oldTold` 1 once his face was found                                                                                                                                                                    |
+| `quiet`, `heir`, `reign` | The turn until which no such scene comes, the reign in which the heir sang, and the reign last seen                                                                                                                                   |
+
 ## Thebes
 
 `thebes` is missing until something has happened there. The rules are in `src/rules/thebes.js`.

@@ -11,6 +11,7 @@ import { hasWholeStatue } from "../rules/statue-damage.js";
 import { CITIES } from "../text/cities.js";
 import { CITY_GODS } from "../text/gods.js";
 import { DEEDS, SIGNS } from "./faith-text.js";
+import { godIsGiven } from "./followings.js";
 import { fillIn } from "./names.js";
 
 export const THEBES = 4; // Amun is too great to be pushed out of his own city
@@ -160,6 +161,7 @@ const NEW_PRIESTS = [
 
 // What the pharaoh gives one god, everybody else's priests hear about. `amount` is 1 for bread, 3 for a statue.
 export function templeWasGiven(cityIndex, amount) {
+  godIsGiven(cityIndex, amount);
   shiftFollowing(cityIndex, amount * 3);
   shiftNewcomers(cityIndex, -amount * 4);
   if (amount === 3) {

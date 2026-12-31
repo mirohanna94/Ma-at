@@ -1,6 +1,7 @@
 // The people who hold the jobs: what kind of person each one is, growing old, dying, being sent away and replaced.
 import { commandsSoldiers, placesAreEmptiedBy, somebodyElseLeads, theyDefyYou } from "../army/standoff.js";
 import { spiesArePunishedBy } from "../army/spy.js";
+import { swears } from "../gods/beliefs.js";
 import { familyHears } from "../families/kinship.js";
 import { clamp } from "../lib/maths.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
@@ -305,7 +306,7 @@ function accuse(post, fates) {
   }
   return {
     mood: guilty ? "calm" : "afraid",
-    text: ACCUSED[guilty ? "guiltyLiar" : isHonest ? "innocentHonest" : "innocentLiar"],
+    text: ACCUSED[guilty ? "guiltyLiar" : isHonest ? "innocentHonest" : "innocentLiar"] + swears(post),
     opts: [{ t: "Have the house searched.", f: () => searchHouse(post, guilty, faction, fates) }, decide],
   };
 }
