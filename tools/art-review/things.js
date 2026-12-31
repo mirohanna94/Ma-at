@@ -36,6 +36,8 @@ import { SEAMS } from "../../src/map/mine-spots.js";
 import { settleMines } from "../../src/mines/mines.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
 import { barge } from "../../src/movement/boats.js";
+import { drawFrame } from "../../src/movement/frame.js";
+import { boatAtTheWeavers } from "../../src/movement/sail-stops.js";
 import { metalBoats } from "../../src/movement/metal-boats.js";
 import { fleet } from "../../src/rules/boats.js";
 import { feluccas } from "../../src/rules/feluccas.js";
@@ -350,6 +352,23 @@ const weaversGuild = () =>
     cityCrews().find((crew) => crew.city === 4),
     "weavers",
   );
+// The first boat that ties up there.
+let tiedUpAt = null;
+const atTheWeavers = {
+  last() {
+    tiedUpAt = null;
+    weaversGuild();
+    for (let i = 0; i < 4000 && boatAtTheWeavers()?.doing !== "ties"; i++) {
+      drawFrame(1 / 12);
+    }
+    const boat = boatAtTheWeavers();
+    tiedUpAt = boat && [boat.x, riverZ(boat.x) + boat.d];
+  },
+  at: () => tiedUpAt ?? [cityModels[4].x, riverZ(cityModels[4].x)],
+  seconds: 24,
+  d: 6,
+  el: 0.7,
+};
 const boats = [
   {
     id: "felucca",
@@ -380,7 +399,7 @@ const boats = [
     forms: [
       { name: "Without a weavers’ guild" },
       { name: "With one", set: weaversGuild },
-      { name: "The guild’s first sails go up", last: weaversGuild, seconds: 21, d: 6 },
+      { name: "A boat gets the guild’s sail at the weavers’ town", ...atTheWeavers },
     ].map((form) => ({
       at: () => [metalBoats()[0].x + 0.6, metalBoats()[0].z],
       follows: true,
