@@ -159,6 +159,17 @@ const CUT_STONE = `
       float bareStone = smoothstep(0.35, 0.5, diffuseColor.g / max(diffuseColor.r, 0.01)) * (1.0 - cool);
       diffuseColor.rgb *= 1.0 + (each - 0.5) * 0.13 * wallsUpClose * bareStone;
       diffuseColor.rgb *= 1.0 - joint * seen * 0.32 * bareStone;`;
+/** Turns how far a surface stands out, a number called `high` in the shader, into light and shade. */
+export const unevenBy = (high) => `#include <normal_fragment_begin>
+{
+  vec3 alongX = dFdx(vViewPosition);
+  vec3 alongY = dFdy(vViewPosition);
+  vec3 ownX = cross(alongY, normal);
+  vec3 ownY = cross(normal, alongX);
+  float size = dot(alongX, ownX);
+  vec3 slope = sign(size) * (dFdx(${high}) * ownX + dFdy(${high}) * ownY);
+  normal = normalize(abs(size) * normal + clamp(slope, -abs(size), abs(size)));
+}`;
 const UNEVEN = `#include <normal_fragment_begin>
 if (wallsUpClose > 0.01) {
   vec3 alongX = dFdx(vViewPosition);
