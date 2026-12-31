@@ -101,10 +101,10 @@ test("builders who can't stand you, or who are busy with a building, take longer
   assert.equal(roads.paceOf(road), 0);
 });
 
-test("with a road, half as many die at the mine and more of the gold gets home, until the sand covers it", () => {
+test("with a road, half as many die at the mine, nobody has to carry water, and more of the gold gets home, until the sand covers it", () => {
   const before = [mineDeaths(5), mineGold(5)];
   finish("mine");
-  assert.deepEqual([mineDeaths(5), mineGold(5)], [before[0] / 2, Math.round(before[1] * 115) / 100]);
+  assert.deepEqual([mineDeaths(5), mineGold(5)], [before[0] / 2, Math.round((before[1] + 1) * 115) / 100]);
   assert.match(mineCost(5), /About 30 will die/);
   now().guilds.list = [];
   seasons(12);
@@ -351,7 +351,10 @@ test("every road begins in a city and runs over dry land, and sphinxes stand bes
       .filter(({ from }) => from < 0.26)
       .map(({ x, z }) => Math.hypot(x - start.x, z - start.z));
     const across = id === "kush" ? 2.4 : 0; // the river, because Elephantine stands on an island
-    assert.ok(Math.min(...near) < 1.8 + across, id + " begins at the edge of a small town: " + Math.min(...near));
+    assert.ok(
+      Math.min(...near) < 1.8 + across,
+      id + " begins at the edge of a small town: " + Math.min(...near),
+    );
     const inTheWay = cityPlans.flatMap(({ plots }) =>
       plots.filter((plot) => roadPieces(id).some(({ x, z }) => Math.hypot(plot.x - x, plot.z - z) < 0.4)),
     );

@@ -1,0 +1,202 @@
+// The towns that grow by themselves: what starts one, how it fills up and empties, what it gives, and who governs it.
+import assert from "node:assert/strict";
+import { beforeEach, test } from "node:test";
+
+let dice = 7;
+Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
+
+const { newGame } = await import("../src/rules/new-game.js");
+const { beginTowns } = await import("../src/rules/towns.js");
+const { cityCrews } = await import("../src/rules/city-crews.js");
+const { passSeason } = await import("../src/rules/season.js");
+const { landPassesSeason } = await import("../src/rules/land.js");
+const { chance } = await import("../src/rules/later.js");
+const { findPerson } = await import("../src/rules/people-lookup.js");
+const guilds = await import("../src/guilds/guilds.js");
+const { settleMines, seamIdOf } = await import("../src/mines/mines.js");
+const { directRoad } = await import("../src/map/mine-road-ids.js");
+const { march } = await import("../src/invasion/enemies.js");
+const { GROWING_IDS, GROWING_SPOTS } = await import("../src/map/growing-town-spots.js");
+const { mineGold } = await import("../src/rules/mine.js");
+const store = await import("../src/growing-towns/store.js");
+const { townsAreInTheWay, growingTownsPassSeason } = await import("../src/growing-towns/season.js");
+const scenes = await import("../src/growing-towns/scenes.js");
+const { labelOf, nameOf, whyItGrew } = await import("../src/growing-towns/text.js");
+const { STORIES } = await import("../src/growing-towns/governor-text.js");
+const stateModule = await import("../src/rules/state.js");
+const now = () => stateModule.state;
+
+const finish = (id) =>
+  (now().roads ??= { list: [], now: null }).list.push({
+    id,
+    done: 1,
+    sand: 0,
+    begun: 0,
+    reign: 1,
+    king: "x",
+  });
+const grow = (seasons) => {
+  for (let i = 0; i < seasons; i++) {
+    now().turn++;
+    now().season = (now().season + 1) % 3;
+    now().last[now().season] = { ...now().at };
+    landPassesSeason(now().at);
+  }
+};
+const put = (id, size, more = {}) =>
+  (store.growingStore().list[id] = { size, most: size, idle: 0, since: 1, ...more });
+
+beforeEach(() => {
+  chance.begins = chance.goesOn = 1;
+  newGame();
+  beginTowns();
+  cityCrews();
+  Object.assign(now(), { q: [], turn: 20, season: 1, log: [], gold: 50, grain: 200 });
+});
+
+test("every place has room for a town, and no two towns stand in each other", () => {
+  for (const id of GROWING_IDS) {
+    assert.ok(GROWING_SPOTS[id].houses.length >= (store.canBecomeCity(id) ? 22 : 8), id);
+  }
+  for (const id of GROWING_IDS) {
+    for (const other of GROWING_IDS.filter((one) => one > id)) {
+      const [a, b] = [GROWING_SPOTS[id], GROWING_SPOTS[other]];
+      assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 5, id + " and " + other);
+    }
+  }
+});
+
+test("a guild that is kept busy gets a town beside its city, which makes it better and is the first to empty", () => {
+  const guild = guilds.guildsOf("soldiers")[0];
+  const crew = guilds.crewOfGuild(guild);
+  crew.men = guilds.FULL_GUILD;
+  const id = "helper:" + guild.city;
+  crew.place = "barracks";
+  const alone = guilds.strengthOf(guild);
+  grow(30);
+  const { size } = store.growingTown(id);
+  assert.ok(size > 7 && size <= 10.01, String(size));
+  assert.ok(guilds.strengthOf(guild) > alone * 1.15);
+  assert.match(labelOf(id), /Soldiers’ town/);
+  assert.match(whyItGrew(id), /because .*Its people are good at training young soldiers/);
+  assert.equal(store.canBecomeCity(id), false);
+  growingTownsPassSeason();
+  assert.equal(now().q.length, 0, "it never asks for a governor");
+  crew.place = null;
+  grow(1);
+  assert.ok(now().land.news.some(({ t, bad }) => bad && /Something is wrong with the work/.test(t)));
+  grow(6);
+  assert.equal(store.growingTown(id).size, 0);
+  assert.ok(store.growingTown(id).most > 7, "its walls are still there");
+});
+
+test("a canal, a soldiers' road and its border each grow a town, one after another", () => {
+  finish("wadi");
+  finish("kush");
+  const [crew] = cityCrews();
+  crew.place = "border";
+  grow(9);
+  const living = store.livingGrowingTowns();
+  for (const id of ["canal:wadi", "stop:kush", "fort:kush"]) {
+    assert.ok(living.includes(id), id + " of " + living);
+  }
+  assert.equal(
+    new Set(["canal:wadi", "stop:kush", "fort:kush"].map((id) => store.growingTown(id).since)).size,
+    3,
+  );
+});
+
+test("a mine grows a town only with a road, and the town digs and melts all year", () => {
+  settleMines();
+  now().at.mine = 2;
+  grow(12);
+  const id = "mine:" + seamIdOf("gold");
+  assert.equal(store.growingTown(id), undefined);
+  const slow = mineGold(2);
+  finish(directRoad(seamIdOf("gold")));
+  assert.ok(mineGold(2) > slow * 2);
+  const road = mineGold(2);
+  grow(14);
+  assert.ok(store.growingTown(id).size > 8);
+  assert.ok(mineGold(2) > road);
+});
+
+test("a far town stops growing until it has a governor, and each kind of governor makes another city", () => {
+  finish("wadi");
+  const id = "canal:wadi";
+  const sizes = {};
+  for (const kind of ["liked", "yours"]) {
+    put(id, 13);
+    now().q = [];
+    grow(8);
+    assert.ok(store.growingTown(id).size < 16);
+    growingTownsPassSeason();
+    const [scene] = now().q;
+    const answers = scene.opts.filter(({ asking }) => !asking);
+    assert.equal(answers.length, 3);
+    const candidate = answers[Object.keys(STORIES.canal.people).indexOf(kind)].f();
+    assert.ok(findPerson(candidate.who).n);
+    candidate.opts.at(-2).f();
+    assert.equal(store.growingTown(id).governor.kind, kind);
+    grow(4);
+    sizes[kind] = store.growingTown(id).size;
+    assert.ok(now().later.due.some(({ name }) => name === "growing-town-passed-over"));
+  }
+  assert.ok(sizes.liked > sizes.yours + 1);
+  grow(30);
+  assert.ok(store.growingTown(id).size >= 22);
+  now().roads.list = [];
+  grow(30);
+  assert.equal(store.growingTown(id).size, store.GOVERNORS.yours.stay);
+});
+
+test("every story can be played to every end, with no name left out", () => {
+  const seen = (text) => assert.doesNotMatch(text, /[{}]|undefined/);
+  for (const [way, id] of [
+    ["mine", "mine:far"],
+    ["stop", "stop:libya"],
+    ["fort", "fort:coast"],
+    ["canal", "canal:sais"],
+  ]) {
+    for (const kind of Object.keys(STORIES[way].people)) {
+      put(id, 15);
+      now().later = undefined;
+      const walk = (scene) => {
+        seen(scene.text);
+        scene.opts?.filter(({ asking }) => asking).forEach((ask) => seen(ask.f().text));
+      };
+      const scene = scenes.governorScene(id);
+      walk(scene);
+      const candidate = scene.opts
+        .filter(({ asking }) => !asking)
+        [Object.keys(STORIES[way].people).indexOf(kind)].f();
+      walk(candidate);
+      walk(candidate.opts.at(-1).f());
+      walk(candidate.opts.at(-2).f());
+      seen(nameOf(id) + whyItGrew(id));
+      const talk = scenes.governorTalks(id);
+      walk(talk);
+      talk.opts.filter(({ asking }) => !asking).forEach((option) => seen(option.f().text));
+    }
+  }
+});
+
+test("a fort town holds an army up, and pays for it", () => {
+  put("fort:kush", 16);
+  now().invasion = { foe: "kush", n: 3, at: 22 };
+  townsAreInTheWay();
+  assert.deepEqual([march().at, march().n], [23, 2]);
+  assert.ok(store.growingTown("fort:kush").size < 10);
+});
+
+test("old saved games have none, and whole seasons can pass with them", () => {
+  assert.deepEqual(store.growingTowns(), {});
+  put("canal:fayum", 12);
+  put("stop:coast", 20, { governor: { kind: "liked", person: { n: "Hori", r: "x", look: {} } } });
+  put("mine:" + seamIdOf("gold"), 20);
+  for (let i = 0; i < 6; i++) {
+    now().q = [];
+    passSeason();
+  }
+  assert.ok(Number.isFinite(now().gold) && Number.isFinite(now().grain));
+});

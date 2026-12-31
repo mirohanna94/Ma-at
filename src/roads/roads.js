@@ -165,5 +165,8 @@ export function takeOldSphinxes(id) {
 
 const FEWER_DIE = 0.5;
 const MORE_GOLD = 0.15; // what used to be lost with the donkeys on the way
+const WITHOUT_A_ROAD = 0.5; // of the digging, because the rest of the time goes on carrying
+/** How much of their time the people at a mine can dig. */
+export const desertPace = (metal = "gold") => WITHOUT_A_ROAD + (1 - WITHOUT_A_ROAD) * roadHelps(metal);
 export const desertRoadKills = () => 1 - FEWER_DIE * roadHelps("gold");
 export const desertRoadBrings = (metal = "gold") => 1 + MORE_GOLD * roadHelps(metal);

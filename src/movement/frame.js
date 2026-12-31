@@ -39,6 +39,7 @@ import { animateTorchBearers } from "./torch-bearers.js";
 import { animateFarmers, animateTownsfolk } from "./land-people.js";
 import { animateWakes } from "./wakes.js";
 import { animateRiverLife } from "./river-life.js";
+import { animateGrowingTowns } from "./growing-town-people.js";
 import { animateSettlements } from "./settlement-people.js";
 import { startNight } from "./going-home.js";
 import { awake } from "./skeleton.js";
@@ -83,6 +84,7 @@ export function drawFrame(seconds) {
   animateFarmers(theirSeconds, theirTime);
   animateTownsfolk(theirTime);
   animateSettlements(theirTime);
+  animateGrowingTowns(theirTime);
   animateCityBuilders(buildersSeconds, time - night.slept);
   animateGreatWalls(seconds);
   animateWallBuilders(theirSeconds, theirTime);

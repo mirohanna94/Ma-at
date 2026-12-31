@@ -26,6 +26,7 @@ import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
 import { onTheLanding } from "../map/stone-landing.js";
 import { fayumGreen, isDry } from "../map/waters.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
 import { remember } from "../map/wild-things.js";
 
 const palmSpots = [[], [], []];
@@ -67,7 +68,9 @@ const inTheWay = (x, z, size) =>
     (yard) =>
       Math.abs(yard.x - x) < YARD_HALF_WIDTH + 0.5 + size * 0.4 &&
       Math.abs(yard.z - z) < YARD_HALF_DEPTH + 0.3 + size * 0.4,
-  ) || [...PASTURES, ...CAMPS].some((spot) => Math.hypot(spot.x - x, spot.z - z) < 1.7 + size * 0.4);
+  ) ||
+  [...PASTURES, ...CAMPS].some((spot) => Math.hypot(spot.x - x, spot.z - z) < 1.7 + size * 0.4) ||
+  Object.values(GROWING_SPOTS).some((spot) => Math.hypot(spot.x - x, spot.z - z) < 3.1 + size * 0.6);
 const PALMS = 0.62; // as big as they are next to the houses
 
 export const ROCK_SPOTS = []; // [x, y, z, size, turn], once they have been put on the sand

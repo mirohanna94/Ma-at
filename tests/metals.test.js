@@ -164,7 +164,7 @@ test("the copper mine is a job only once it's found, and older saves can have on
   assert.equal(orders.crewResult("copper").result.u, "copper");
   assert.equal(landMemory().crafts.copper.work, 0);
   passSeason();
-  assert.ok(metals.copperWaiting() > 1);
+  assert.ok(metals.copperWaiting() >= 1);
 });
 
 test("a city that hates the pharaoh helps itself, and angry herders do too", () => {

@@ -4,6 +4,7 @@ import { clamp } from "../lib/maths.js";
 import { cityBuildsForItself } from "./city-growth.js";
 import { desertPassesSeason } from "./desert.js";
 import { settlementsPassSeason } from "./settlements.js";
+import { growingTownsGrow } from "../growing-towns/towns.js";
 import { harmPassesSeason } from "./city-harm.js";
 import { greatCityPassesSeason } from "./great-cities.js";
 import { state } from "./state.js";
@@ -35,6 +36,9 @@ const BAD_NEWS = [
   "toolsDown",
   "townFades",
   "townEmpty",
+  "helperFades",
+  "farTownFades",
+  "growingEmpty",
   "desertLeft",
 ];
 
@@ -277,7 +281,7 @@ function citiesPassSeason(report) {
   });
 }
 
-function rememberWork(where, season) {
+function rememberWork(where, season, alsoTell) {
   const news = [];
   const [before] = state.land.news;
   const report = (kind, at, weight, ...details) => {
@@ -297,12 +301,13 @@ function rememberWork(where, season) {
   citiesPassSeason(report);
   settlementsPassSeason(MOST_FARMS, report);
   desertPassesSeason(report);
+  alsoTell?.(report);
   state.land.news = news.sort((one, other) => other.w - one.w).slice(0, 6);
 }
 
 export function landPassesSeason(where) {
   landMemory();
-  rememberWork(where, state.season);
+  rememberWork(where, state.season, growingTownsGrow);
 }
 
 export function countFarms() {
