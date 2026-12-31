@@ -135,6 +135,10 @@
 #work.settling #orders {
   visibility: hidden;
 }
+/* On the first morning you're shown round before you can do anything yourself. */
+#work.shown-round #orders :is(#besides, #morework) {
+  display: none;
+}
 /* A slip of papyrus with the name of whoever you're holding. */
 #sealtag {
   position: absolute;

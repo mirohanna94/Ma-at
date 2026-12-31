@@ -32,7 +32,7 @@ export const WORKPLACES = {
   },
   quarry: {
     n: "Aswan quarry",
-    t: "Red granite, a long way south. In the flood the boats bring back twice as much.",
+    t: "Red granite, a long way south. In the flood the boats load right beside the rock, and bring back twice as much as in any other season.",
     cap: 9,
   },
   old: {

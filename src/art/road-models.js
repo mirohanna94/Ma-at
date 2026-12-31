@@ -95,6 +95,12 @@ export const ROAD_MODELS = {
       box(0.028, 0.42, 0.028, WOOD, 0, -0.02, side * 0.27),
       box(0.15, 0.09, 0.012, RED, 0.08, 0.29, side * 0.27),
     ]),
+  // Where donkeys and people have walked over soft sand not long ago.
+  freshTracks: () =>
+    [-0.42, -0.27, -0.1, 0.04, 0.2, 0.37].flatMap((x, i) => [
+      box(0.055, 0.012, 0.04, "#a77c4c", x, 0, i % 2 ? 0.075 : -0.06),
+      box(0.05, 0.012, 0.035, "#b0854f", x + 0.05, 0, i % 2 ? -0.15 : 0.16),
+    ]),
   roadFortBegun: () => [
     ...[-1, 1].flatMap((side) => [
       box(1.5, 0.17, 0.15, BRICK, 0, -0.03, side * 0.62),
@@ -184,4 +190,4 @@ export const ROAD_MODELS = {
     placeShape(cylinder(0.014, 0.022, 0.24, PALE, 0, 0, 0, 5), 0, 0.27, -0.33, -0.5),
   ],
 };
-export const ROAD_FLAT = ["roadLaid", "roadPaved", "roadSand", "roadCleared", "roadStakes"];
+export const ROAD_FLAT = ["roadLaid", "roadPaved", "roadSand", "roadCleared", "roadStakes", "freshTracks"];

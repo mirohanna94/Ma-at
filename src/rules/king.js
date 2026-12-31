@@ -7,6 +7,7 @@ import { cheerEveryone } from "./moods.js";
 import { deedPullsKing } from "./nature.js";
 import { randInt, random } from "./random.js";
 import { state } from "./state.js";
+import { swearOath } from "./swearing.js";
 import { fitWorkers } from "./work.js";
 import { CITIES } from "../text/cities.js";
 import { OATHS } from "../text/oaths.js";
@@ -32,66 +33,6 @@ export function makeKing(name, female, traits, age, from) {
     fed: 1,
     start: state.year,
   };
-}
-
-function offerOaths() {
-  const traits = state.king.tr;
-  const weights = {
-    builder: 1 + traits[3] * 0.35,
-    warrior: 1 + (3 - traits[0]) * 0.5,
-    pious: 1 + (3 - traits[2]) * 0.5,
-    giver: 1 + (3 - traits[3]) * 0.5,
-  };
-  const parts = [];
-  while (parts.length < 3) {
-    const oaths = Object.keys(weights).filter((item) => !parts.includes(item));
-    const total = oaths.reduce((soFar, item) => soFar + weights[item], 0);
-    let left = random() * total;
-    for (const oath of oaths) {
-      left -= weights[oath];
-      if (left <= 0) {
-        parts.push(oath);
-        break;
-      }
-    }
-  }
-  return parts;
-}
-
-function swearOath(oath) {
-  const king = state.king;
-  king.oath = oath;
-  king.done = 0;
-  king.met = 0;
-  king.oathAt = state.turn;
-  if (oath === "build") {
-    king.done = 0;
-  }
-  note("You swore: " + OATHS[oath].n, "oath");
-}
-
-export function askForOath() {
-  const king = state.king;
-  queueScene({
-    kind: "crown",
-    who: "priest",
-    mood: "calm",
-    text:
-      (state.reign === 1
-        ? "Your father is in his tomb, and nobody after him will be called Ramesses. The Two Lands are yours, or half of them are. "
-        : "The old pharaoh is in the west. ") +
-      "The crowns are on your head, " +
-      king.n +
-      ". The court is listening. What do you swear?",
-    opts: offerOaths().map((item) => ({
-      t: OATHS[item].n,
-      sub: OATHS[item].s,
-      f: () => {
-        swearOath(item);
-        return null;
-      },
-    })),
-  });
 }
 
 export function closeVineyards(closed) {
@@ -359,6 +300,7 @@ export function wineAndVineyards() {
 export function changeOfHeart() {
   const king = state.king;
   if (
+    !king.oath ||
     king.met ||
     king.changed ||
     state.turn - king.oathAt < 5 ||

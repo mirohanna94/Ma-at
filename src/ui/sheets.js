@@ -12,6 +12,7 @@ import { oneStepBack } from "../scribe/room.js";
 import { refreshHud } from "./hud.js";
 import { busy } from "./session.js";
 import { readyCourt } from "./wall-picture.js";
+import { openWorkers } from "./workers-sheet.js";
 
 let openSheetName = null;
 let cameFromWall = false; // whoever goes to the scribe from the wall comes back to it
@@ -46,6 +47,10 @@ let waiting = false;
 
 export async function openCourt() {
   if (busy || waiting) {
+    return;
+  }
+  if (state.opening) {
+    openWorkers(); // the court waits until the first orders are sealed
     return;
   }
   sound.start();

@@ -348,7 +348,7 @@ test("a long time in one house: nothing breaks, and it doesn't change every seas
   const kinds = new Set();
   let changes = 0;
   let seasons = 0;
-  for (let game = 0; game < 30; game++) {
+  for (let game = 0; game < 120; game++) {
     newGame();
     now().q = [];
     for (let season = 0; season < 24; season++) {

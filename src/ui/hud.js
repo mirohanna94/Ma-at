@@ -28,6 +28,7 @@ import { showWhoWaits, whoIsStillThere } from "./at-the-door.js";
 import { keepWallFresh } from "./court-visit.js";
 import { carvedPerson, carvedWays, carveNames, carveSigns, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
+import { openingWords } from "./first-morning.js";
 import { drag } from "./map-input.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { newsSeen, setNewsSeen } from "./news.js";
@@ -340,12 +341,15 @@ function showLesson() {
   const shown = childhood?.shown;
   byId("res").hidden = !!shown && !shown.includes("grain");
   byId("res").classList.toggle("only-grain", !!shown && !shown.includes("stores"));
-  STEPS.forEach((step) => (byId(step).hidden = !!shown && !shown.includes(step)));
+  STEPS.forEach(
+    (step) => (byId(step).hidden = (!!shown && !shown.includes(step)) || (!!state.opening && step !== "s2")),
+  );
+  byId("steps").classList.toggle("only-court", !!state.opening);
   byId("res").classList.toggle("look-at-grain", childhood?.pointAt === "grain");
   byId("foot").hidden = !!childhood && !childhood.talking;
   byId("beside").hidden = !childhood;
   byId("foot").classList.toggle("lesson", !!childhood); // whoever teaches him stays on the screen
-  byId("cl").hidden = !!childhood;
+  byId("cl").hidden = !!childhood || (!!state.opening && !openingWords());
   byId("steps").hidden = !!childhood && !childhood.next;
   byId("bookb").hidden = !!childhood;
   byId("steps").classList.toggle("learning", !!childhood);
@@ -366,6 +370,15 @@ function refreshNextStep() {
         byId(step).lastChild.textContent = "";
       }
     }
+    return;
+  }
+  if (state.opening) {
+    const words = openingWords();
+    byId("cl").textContent = words;
+    byId("s2").classList.toggle("next", !!words);
+    byId("s2").disabled = false;
+    byId("s2").lastChild.textContent = "";
+    byId("whatnext").classList.toggle("waits", !!words);
     return;
   }
   byId("go").disabled = byId("s3").disabled = false;

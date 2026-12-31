@@ -46,16 +46,10 @@ throne.
 - **It isn't saved half way.** An older saved game is safe until the new reign has begun.
 - **All the words** are in `src/text/childhood.js`.
 
-## The first season of the reign (2026-12-29, in the game)
+## The first season of the reign
 
-Yousef said that it may be too much to start with so many workers to place, and that in the first season it should be "do this", which
-you accept or turn down. So once you've sworn your oath and chosen what to build, the vizier comes with one finished plan and his
-reason for it (`src/rules/first-plan.js`, words in `src/text/first-plan.js`).
-
-- **Yes** sends everybody out, and the stones never open.
-- **No** brings the general, who wants soldiers. You can take his plan, take the vizier's after all, or choose for yourself. Choosing
-  opens the stones with the vizier's plan on them, ready to be changed.
-- **Only the first season of a new game** begins like this. From the second on, the crews carry on and you open Crews yourself.
+It used to begin with an oath, a building to choose and a finished plan from the vizier, one after the other. Since 2026-12-30 Yousef
+wants none of that at the start: see [The first morning](../first-morning/).
 
 ## The jump after senet
 

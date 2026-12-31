@@ -23,13 +23,13 @@
 "after the fourth season", a school, "which costs less", gets them to two thirds, and the switch from school to guild costs less than
 a guild would. School and switch together must cost less than starting a guild, "because you've invested time".
 
-| Step                | What they make, next to a guild | How they get there                     | Cost                                       |
-| ------------------- | ------------------------------- | -------------------------------------- | ------------------------------------------ |
-| Beginners           | A fifth, and more each season   | Sent to the work                       | Nothing                                    |
-| Practised           | A third                         | Four seasons of that work              | Nothing                                    |
-| School              | Two thirds                      | Two years, while the parents work on   | A third of a guild's goods, 5 deben        |
-| Guild from a school | All of it                       | One more year                          | A third of a guild's goods, 5 deben        |
-| Guild from nothing  | All of it                       | Two years                              | All the goods, 20 deben (as before)        |
+| Step                | What they make, next to a guild | How they get there                   | Cost                                |
+| ------------------- | ------------------------------- | ------------------------------------ | ----------------------------------- |
+| Beginners           | A fifth, and more each season   | Sent to the work                     | Nothing                             |
+| Practised           | A third                         | Four seasons of that work            | Nothing                             |
+| School              | Two thirds                      | Two years, while the parents work on | A third of a guild's goods, 5 deben |
+| Guild from a school | All of it                       | One more year                        | A third of a guild's goods, 5 deben |
+| Guild from nothing  | All of it                       | Two years                            | All the goods, 20 deben (as before) |
 
 - These are Claude's picks: the fifth for beginners, the prices, the year that the switch takes, and that a school takes half of a
   guild's yearly supplies. The shares are in `src/rules/workshops.js`, the prices in `src/guilds/teaching.js`.
@@ -186,6 +186,8 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
 - Miners from a guild are much better at it than ordinary people, enough that you feel it (Yousef's). Proposed: about twice the
   gold and copper from the same number of people, with about half as many deaths.
+- Only a miners' guild can say how long a mine will last, before a road is laid to it. A greedy master may lie (Yousef liked both):
+  see [Mines that run dry](../mines/README.md).
 - Weavers and stone carvers were missing from the list. Linen is wanted by five guilds, so weavers become a guild of their own.
   They need 5 logs of acacia for their looms, and 5 a year after that. Stone carvers belong to the artisans.
 - The last old master can teach another city. After that the skill is gone from Egypt.
@@ -290,6 +292,64 @@ papyrus makers' scribes never ran short. Gold loses the fewest boats only becaus
 | Woodcutters                    | Cut a few | 600      | 1,200    | 1,800    | 5         |
 
 Woodcutters who cut everything get a lot at first and little later, because they clear each new wood before it can seed itself.
+
+## Guilds that work together
+
+**Status:** in the game, approved 2026-12-31. Asked for (2026-12-30): "Really, the core of the game now is managing what guilds to work with
+when." The pairs were agreed as ideas. Every number and scene is Claude's.
+
+| Who                    | What they do together                                                                                         | Code                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Boatmen and builders   | Stone is dragged to the bank at low water, and the flood comes to fetch it                                    | `src/rules/stone-boats.js`, `src/events/before-the-flood.js` |
+| Woodcutters and miners | Props of acacia hold up the roof of a dying mine, so that the last pillars of rock can be dug out             | `src/mines/props.js`, `props-scenes.js`                      |
+| Smiths against boatmen | Furnaces and boats want the same acacia: keep twenty logs for the boats, or burn them, above all before a war | `src/rules/acacia.js`, `src/events/acacia-wanted.js`         |
+
+- A boat makes 15 trips for stone in the flood and 7 in each other season (it was 11 all year). Stone that was dragged to the bank
+  before the flood gives 1.6 times as many trips with a builders' guild, 1.3 without. It costs 3 grain, and can be ordered for every year.
+  The boatmen only ask if the boats would leave stone behind in the flood. The quarry now cuts the same in every season.
+- Waiting stone stands in stacks beside the rock, and along the bank once it was dragged there (`src/map/stone-landing.js`). Nothing
+  appears or fades: three teams load it onto sledges block by block, drag it down and stack it, and in the flood a boat comes in and is
+  loaded by hand (`src/movement/waiting-stone.js`). Yousef saw the first version, where the stacks faded in and out, and turned it down.
+- The timber for a mine comes up the road on donkeys, and two people put it up post by post in front of the newest shafts, where it can be
+  seen (`src/movement/prop-setters.js`). The people in both are always somewhere (`src/movement/steady-crew.js`).
+- Props take 30 logs and a woodcutters' guild. They add 0.3 of all that the seam ever had with a miners' guild, 0.15 without, once for
+  each mine. Months later a prop cracks: more timber, give that pillar up, or go on and risk the roof (one in five with a miners' guild,
+  one in two without).
+- Two masters come about the acacia when there isn't enough for both. In a war the smiths ask for the boats' logs, and three quiet
+  seasons later the boatmen ask for them back.
+
+### Does history agree?
+
+- **The flood and stone: yes.** The [diary of Merer](https://en.wikipedia.org/wiki/Diary_of_Merer) has limestone going to Giza by boat in the flood months, and
+  [low water stopped heavy loads from reaching the plateau](https://arxiv.org/abs/2411.08061). At the very top of the flood the current may have been too strong
+  for loaded barges. A trench at the Aswan quarry [may have been a canal that the flood filled](https://www.sciencedaily.com/releases/2007/10/071016131326.htm), which isn't proven.
+- **Timber props: no evidence.** Gold miners of the New Kingdom [left pillars of rock to hold the roof up](https://personal.utdallas.edu/~rjstern/egypt/PDFs/CE%20Desert/KlemmAU.JAES01.pdf), and no mention of timber was
+  found. So in the game the pillars are what was there first, and the timber is made up. The Sebayt says so.
+- **Furnaces and acacia: yes.** At Timna [28.7% of the charcoal was acacia](https://www.doi.org/10.1038/s41598-022-18940-z), and its share fell as the trees were used up.
+
+### What whole games showed
+
+`node tools/guilds-together-over-time.mjs 40` plays 40 games of 60 seasons for each set of guilds, with one boat, a full store of grain
+and more stone cut than a boat can fetch:
+
+| Guilds              | Blocks a year | Gold dug a year | Props a game |
+| ------------------- | ------------- | --------------- | ------------ |
+| None of these       | 1,180         | 4.2             | 0            |
+| Woodcutters         | 1,156         | 4.1             | 0.8          |
+| Woodcutters, miners | 1,134         | 5.5             | 1.0          |
+| Boatmen             | 1,288         | 4.2             | 0            |
+| Boatmen, builders   | 1,287         | 4.2             | 0            |
+| All six             | 1,189         | 5.4             | 0.9          |
+
+- Dragging stone is worth about 9% more of it a year. Builders add nothing here, because one boat has fetched all that waits before the
+  difference shows. They count when a lot of stone is waiting.
+- Most of the gold in the third row comes from the miners being better at digging. Props come about once in a game, because few mines
+  get thin while people are still in them and there are 30 logs to spare.
+- In 60 seasons the boatmen come about the stone nearly 4 times, and the acacia is argued about once, with one visit in a war.
+- A temple still takes 3 seasons with one boat (`tools/stone-over-time.mjs`). First tries of 19 trips in the flood gave no reason to drag
+  the stone at all, because everything was fetched anyway.
+
+Not built, and to be asked about first: scribes and keepers of the dead making funerary scrolls that nobles pay for.
 
 ## What takes generations
 

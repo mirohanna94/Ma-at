@@ -24,6 +24,7 @@ import { byAMemorial } from "../map/memorial-spots.js";
 import { hidesPeoplePraying } from "../map/praying-spots.js";
 import { fieldEdge, riverHalfWidth } from "../map/river-shape.js";
 import { scatter } from "../map/scatter.js";
+import { onTheLanding } from "../map/stone-landing.js";
 import { fayumGreen, isDry } from "../map/waters.js";
 import { remember } from "../map/wild-things.js";
 
@@ -103,6 +104,7 @@ export function plantPalmsAndReeds() {
             !hidesOsiris(x, z) &&
             !hidesATemple(x, z) &&
             !hidesPrayers(x, z) &&
+            !onTheLanding(x, z) &&
             // Room for the way down to each city's dock.
             !CITY_SPOTS.some((city) => Math.abs(city.x - x) < 0.75 && z > riverZ(x) === city.s > 0),
         ),

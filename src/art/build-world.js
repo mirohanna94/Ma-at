@@ -36,6 +36,7 @@ import { buildTownLamps } from "./town-lamps.js";
 import { buildTorches } from "../movement/torch-bearers.js";
 import { buildFerries } from "../movement/ferries.js";
 import { buildDust } from "../movement/dust.js";
+import { buildGroundLights } from "../movement/ground-light.js";
 
 export function buildWorld() {
   buildStage();
@@ -61,6 +62,7 @@ export function buildWorld() {
   buildBodies(peopleFiles);
   loadRecordings(peopleFiles);
   buildDust();
+  buildGroundLights();
   buildBlownSand();
   buildPalaceQuay();
   buildBoats();

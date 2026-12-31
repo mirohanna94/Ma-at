@@ -696,7 +696,9 @@ function hintSoon() {
   hintTimer = setTimeout(() => $("asay").textContent === words && roomIsOpen() && hint(), 9000);
 }
 function hint() {
-  if (sealed) {
+  if (guided) {
+    say("");
+  } else if (sealed) {
     say(HINTS.given);
   } else if (open === null) {
     say(HINTS.all);
@@ -713,8 +715,8 @@ function hint() {
 // The two ways out of the season, and the button that takes you back to all five.
 function showButtons() {
   const going = busy && !writing;
-  $("all-five").hidden = open === null || sealed;
-  $("ask-vizier").hidden = sealed || asking || !!state.childhood;
+  $("all-five").hidden = open === null || sealed || guided;
+  $("ask-vizier").hidden = sealed || asking || guided || !!state.childhood;
   $("work").classList.toggle("all-five", open === null);
   $("work").classList.toggle("moving", going);
 }
@@ -966,7 +968,7 @@ let cameIn = false; // at most one of them each season, and often nobody
 let visits = 0;
 async function somebodyComes(wait = 1600) {
   await rest(wait);
-  if (cameIn || !showing || visitor || asking || busy || held !== null || open === null || sealed) {
+  if (cameIn || guided || !showing || visitor || asking || busy || held !== null || open === null || sealed) {
     return;
   }
   visitor = whoComesIn();
@@ -1027,6 +1029,65 @@ function tellWishes() {
     }),
   );
   $("wishes").hidden = false;
+}
+// ---------- the first morning ----------
+// Somebody shows you round, so the scrolls can't be touched until they've finished. src/ui/first-morning.js says who comes and what
+// is said.
+let guided = false;
+let replied = null; // told which answer was given, or null if you left the room
+export function showRound(on) {
+  guided = on;
+  $("work").classList.toggle("shown-round", on);
+  showButtons();
+  hint();
+}
+// Somebody speaks, and then waits for one of these answers. Gives back its number, or null.
+export function hear({ who, mood, text }, answers) {
+  replied?.(null);
+  if (!showing) {
+    return Promise.resolve(null);
+  }
+  visits++;
+  visitor = { who };
+  showVisitor(text, mood);
+  return new Promise((done) => {
+    replied = done;
+    $("wishes").replaceChildren(
+      ...answers.map((answer, which) => {
+        const button = make("button", "", answer);
+        button.type = "button";
+        button.onclick = () => {
+          replied = null;
+          done(which);
+        };
+        return button;
+      }),
+    );
+    $("wishes").hidden = false;
+  });
+}
+// They go out again after so long.
+export const goesOut = (wait) => visitorLeaves(wait);
+const untilFree = async () => {
+  while (busy && showing) {
+    await frame();
+  }
+};
+// Lays the scroll with this work beside the cities.
+export async function layOut(job) {
+  await untilFree();
+  if (showing && open !== partOf(job)) {
+    await workOn((last = partOf(job)));
+  }
+}
+// The scribe writes it down while you watch.
+export async function writeDown(crew, job) {
+  await layOut(job);
+  if (showing && !cannotGo(crew, job)) {
+    pickUp(crew);
+    await giveOrder(crew, job);
+  }
+  await untilFree();
 }
 // What you touched, for the vizier to explain.
 function askAbout(hit) {
@@ -1189,6 +1250,9 @@ function sealAt({ index, x, y }) {
 }
 let last = 0; // the work you were on before you stepped back
 function tap(event) {
+  if (guided) {
+    return;
+  }
   // You go on working, so whoever came in goes away again.
   if (visitor && !asking) {
     visitorLeaves(0);
@@ -1264,7 +1328,7 @@ function listen() {
   });
   $("papyri").addEventListener("pointermove", (event) => {
     if (event.pointerType === "mouse") {
-      const hit = !busy && !sealed && touched(event);
+      const hit = !busy && !sealed && !guided && touched(event);
       $("papyri").style.cursor = hit ? "pointer" : "";
       const crew = !hit ? null : hit.index === CITIES_SCROLL ? rowAt(hit.x, hit.y)?.crew : sealAt(hit);
       if (crew != null || pointed) {
@@ -1279,7 +1343,7 @@ function listen() {
     (event) => {
       event.preventDefault();
       const now = performance.now();
-      if (busy || sealed || now - wheel < 500 || Math.abs(event.deltaY) < 6) {
+      if (busy || sealed || guided || now - wheel < 500 || Math.abs(event.deltaY) < 6) {
         return;
       }
       wheel = now;
@@ -1297,7 +1361,7 @@ function listen() {
     if (!showing || !$("trades").hidden || !$("guilds").hidden || !$("armies").hidden) {
       return;
     }
-    if (busy || open === null) {
+    if (busy || guided || open === null) {
       return;
     }
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
@@ -1330,7 +1394,7 @@ export function oneStepBack() {
     askAway(false);
   } else if (held !== null) {
     putDown();
-  } else if (open !== null && !busy) {
+  } else if (open !== null && !busy && !guided) {
     stepBack();
   } else {
     return false;
@@ -1530,11 +1594,12 @@ export async function enterRoom(given, whenChanged) {
   changed = whenChanged;
   sealed = given;
   open = held = inHand = pressed = pointed = visitor = heapOf = null;
-  hurry = asking = writing = false;
+  hurry = asking = writing = guided = false;
   waiting.length = 0;
   shown = null;
   visits++;
   cameIn = planNow().came === state.turn || Math.random() < NOBODY_COMES;
+  $("work").classList.remove("shown-round");
   $("visitor").hidden = $("sealkey").hidden = $("sealtag").hidden = true;
   narrow = null;
   showing = true;
@@ -1573,6 +1638,8 @@ function askedToLeave() {
 }
 export function leaveRoom() {
   showing = false;
+  replied?.(null);
+  replied = null;
   waiting.length = 0;
   hurry = busy;
   $("sealtag").hidden = true;
