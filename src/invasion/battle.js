@@ -12,6 +12,7 @@ import { doDeed } from "../rules/feelings.js";
 import { comeBackLater } from "../rules/later.js";
 import { putUpMemorial } from "../rules/memorials.js";
 import { cheerEveryone } from "../rules/moods.js";
+import { deedPullsKing } from "../rules/nature.js";
 import { state } from "../rules/state.js";
 import { clamp } from "../lib/maths.js";
 import { CITIES } from "../text/cities.js";
@@ -90,6 +91,7 @@ function theLastChoice(text, more) {
       order(LAST_CHOICE.send, () => fight(false)),
       ...(mayPay ? [order(LAST_CHOICE.pay, () => theirPrice(why))] : []),
       order(LAST_CHOICE.leave, () => {
+        deedPullsKing("leavesCity");
         shiftLoyalty("army", -5);
         doDeed(fill("You put the people of {city} on boats, and let the city go"), {
           mercy: 2,
@@ -120,6 +122,7 @@ function theirPrice(why) {
         ok: () => state[kind] >= price,
         f: () => {
           state[kind] -= price;
+          deedPullsKing("paysThemOff");
           shiftLoyalty("army", -8);
           endMarch("gone");
           note(fill("{Foe} were paid to go away from {city}."));
@@ -140,6 +143,7 @@ const isOrder = (option) =>
   orderNames.some((name) => fill(name) === option.t) || option.t === fill(LAST_CHOICE.send.t);
 
 function fight(self) {
+  deedPullsKing(self ? "leads" : "letsOthersGo");
   const { inside, secured, quiet, city } = march();
   const opened = inside && !secured && quiet !== "within";
   if (opened) {
