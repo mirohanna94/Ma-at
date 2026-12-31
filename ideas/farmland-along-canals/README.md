@@ -17,6 +17,11 @@ It's made for a laptop screen first. A lighter version for phones comes later.
 - `src/movement/ditch-crew.js`: the same people dig, open the mouth, watch the water come and then farm. Two children race
   the water, and ibises fly over to the new mud.
 
+Yousef, after the clip: "The way canals meet the river doesn't look great". So every canal, and the arms of the Nile too, now has
+a mouth: the banks curve out into the river's own, and the two waters run into each other (`src/map/mouth-lines.js`,
+`src/art/river-mouths.js`). Film: `node tools/art-review/film.mjs --stills <folder> canal-mouths`. Seen there and not changed:
+work crews by the river opposite Memphis and on the arm behind Abydos stand in the canal's water once it's dug.
+
 Left if it's liked: ordering a ditch, the season's step, trees in the way, how a shaduf is put up, houses built as the green
 grows, and what it brings in grain. Film: `node tools/art-review/film.mjs <folder> side-ditches`.
 

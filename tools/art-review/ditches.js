@@ -4,6 +4,7 @@ import { nearDitch } from "../../src/map/ditch-lines.js";
 import { WOODS } from "../../src/map/wood-spots.js";
 import { roadOf, roadStore } from "../../src/roads/roads.js";
 import { treesAt, woods } from "../../src/rules/acacia.js";
+import { state } from "../../src/rules/state.js";
 
 const EDFU = 7;
 const dug =
@@ -50,5 +51,30 @@ export const DITCH_THINGS = [
       { name: "All green", set: dug(full, full, full), at: [73, -12], d: 19, el: 0.8, az: 3.14 },
       { name: "Close", set: dug(full, { done: 0.6 }, full), at: [73.9, -13.2], d: 8, el: 0.55, az: 2.8 },
     ],
+  },
+  {
+    id: "canal-mouths",
+    group: "land",
+    name: "Where canals leave the river",
+    forms: [
+      ["edfu", 74.7, -4.4],
+      ["karnak", 71.6, 5],
+      ["memphis", 13.7, 4.5],
+      ["arm", 59.3, -4],
+      ["fayum", 33.6, -4],
+      ["memphis", -1.6, 13.5],
+      ["sais", -15, -15.4],
+      ["fayum", 29.6, -14.6],
+      ["karnak", 71.6, 5, 0],
+    ].flatMap(([id, x, z, season = 1]) => [
+      {
+        name: `${id}, ${x}${season ? "" : ", in the flood"}`,
+        set() {
+          state.season = season;
+          roadStore().list.push({ id, done: 1, sand: 0, begun: 1, reign: 1, king: "Pinedjem" });
+        },
+        ...{ at: [x, z], d: 9, el: 0.75, az: z < 0 ? 3.14 : 0 },
+      },
+    ]),
   },
 ];

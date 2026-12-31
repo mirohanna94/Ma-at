@@ -27,6 +27,7 @@ import { grainPicture } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { insideCanal } from "../map/canal-lines.js";
 import { besideDitch, DITCH_LINES, nearDitch } from "../map/ditch-lines.js";
+import { byRiverEdge } from "../map/mouth-lines.js";
 import { unevenness } from "../map/land-spots.js";
 
 const CELL = 0.15;
@@ -386,7 +387,7 @@ export function makeGreenLand(canal, over, keepsClear) {
       const ditches = DITCH_LINES.map((_, index) => nearDitch(index, x, z));
       const inside = insideCanal("edfu", x, z);
       const nearestDitch = Math.min(...ditches.map((one) => one.far));
-      if (!inside && far > CANAL_REACH + 1.2 && nearestDitch > DITCH_REACH + 1.2) {
+      if (byRiverEdge(x, z) || (!inside && far > CANAL_REACH + 1.2 && nearestDitch > DITCH_REACH + 1.2)) {
         continue;
       }
       // The edge wanders, in long bays and small ones.
