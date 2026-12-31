@@ -22,7 +22,7 @@ import { waterClock } from "../art/water.js";
 import { showWind } from "../art/wind.js";
 import { animateOvenSmoke } from "../art/workplaces.js";
 import { riverZ } from "../map/geography.js";
-import { animateArmyBoats, animateBarge, animateRiverBoats, barge } from "./boats.js";
+import { animateArmyBoats, animateBarge, animateRiverBoats, barge, drawBargeCrew } from "./boats.js";
 import { calmDown } from "./calm.js";
 import { downBehindTheBarge, flying, gliding, moveCamera, view } from "./camera.js";
 import { animateDockCrowds } from "./barge-watchers.js";
@@ -52,7 +52,10 @@ export function drawFrame(seconds) {
   // While a city is being taken the people nearby have other things to do than their work.
   const theirTime = landTime(seconds, time);
   const theirSeconds = landHoldsStill() ? 0 : seconds;
+  // The barge goes first, because the people on board have to be where it is in this picture.
+  animateBarge(realSeconds);
   startCrowd();
+  drawBargeCrew();
   animateWalkers(theirSeconds, theirTime);
   animateHeldPeople(time);
   animateDockCrowds(theirSeconds, theirTime);
@@ -76,7 +79,6 @@ export function drawFrame(seconds) {
   animateTorchBearers(time);
   finishCrowd();
   animateRiverBoats(seconds, time);
-  animateBarge(realSeconds);
   animateArmyBoats(seconds, time);
   animateLand(seconds, barge.st.x);
   animateWakes(realSeconds);
