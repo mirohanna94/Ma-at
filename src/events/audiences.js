@@ -30,6 +30,8 @@ import { FACTION_LEADER, FACTIONS } from "../rules/factions.js";
 import { heirsAlive } from "../rules/family.js";
 import { everyone, followPerson, loyaltyShown, remarkFrom, spyFindings } from "../rules/feelings.js";
 import { cheerEveryone } from "../rules/moods.js";
+import { deedPullsKing } from "../rules/nature.js";
+import { closestNotices } from "../rules/noticed.js";
 import { nameHeir, talkWithChild, whoIsFavoured } from "../rules/heirs.js";
 import { closeVineyards, oathProgress } from "../rules/king.js";
 import { studyMenu } from "../rules/learning.js";
@@ -321,7 +323,7 @@ function talkWith(who, evening) {
           spendWholeSeason();
           state.training = clamp(state.training + 0.18, 0, 1);
           shiftLoyalty("army", 13);
-          state.king.tr[0] = clamp(state.king.tr[0] - 1, 0, 3);
+          deedPullsKing("trains");
           hearLater("pentu-arm", [1, 3]);
           return {
             mood: "pleased",
@@ -688,6 +690,7 @@ function talkWith(who, evening) {
     ];
   }
   if (who === "queen") {
+    Object.assign(answer, closestNotices()); // before anything else that they'd have said
     answer.opts.push(...familyOptions("queen"));
   }
   if (who === "queen" && !state.king.f) {

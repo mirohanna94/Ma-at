@@ -4,6 +4,7 @@ import { sizeInWords } from "../army/words.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { doDeed } from "../rules/feelings.js";
 import { newGuest } from "../rules/later.js";
+import { deedPullsKing } from "../rules/nature.js";
 import { state } from "../rules/state.js";
 import { addBond, addTrust } from "../rules/cities.js";
 import { clamp } from "../lib/maths.js";
@@ -70,7 +71,8 @@ export function warnPharaoh() {
 
 export function holdCouncil() {
   const general = state.pers.general || {};
-  const choosePlan = (name) => () => {
+  const choosePlan = (name, says) => () => {
+    deedPullsKing(says);
     march().plan = name;
   };
   const cousins = march().foe === "libya" && !state.court.general;
@@ -82,8 +84,8 @@ export function holdCouncil() {
         asked(COUNCIL.inside, COUNCIL.inside.text),
       ],
       opts: [
-        order(COUNCIL.open, choosePlan("open"), { mood: "pleased" }),
-        order(COUNCIL.walls, choosePlan("walls")),
+        order(COUNCIL.open, choosePlan("open", "marchesOut"), { mood: "pleased" }),
+        order(COUNCIL.walls, choosePlan("walls", "staysBehindWalls")),
         order(
           COUNCIL.shelter,
           () => {

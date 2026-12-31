@@ -9,6 +9,7 @@ const HULLS = {
   goodsBoat: [1.9, 0.6],
   canoe: [0.64, 0.16],
   cedarBoat: [2.95, 0.84],
+  cedarBoatTorn: [2.95, 0.84],
   cedarBoatTiedUp: [2.95, 0.84],
   cedarBoatRowing: [2.95, 0.84],
 };
