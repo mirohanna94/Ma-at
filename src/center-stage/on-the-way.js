@@ -5,6 +5,10 @@
 export const godsToCome = new Set();
 /** Names of things on the land (src/art/living-land.js) that wait. */
 export const thingsToCome = new Set();
+/** And names of those that nobody may see until then, not even lying on the ground. */
+export const unseenThings = new Set();
+/** While somebody looks at one small place from close by, no bird flies past right in front of them. */
+export const sky = { clear: false };
 /** Buildings that wait, whether they are to be finished or taken down: type and place, as in `buildingName`. */
 export const buildingsToCome = new Set();
 export const buildingName = ({ type, at }) => type + "." + at;

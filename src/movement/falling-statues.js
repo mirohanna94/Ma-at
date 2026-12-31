@@ -11,7 +11,7 @@ import { drawSmall } from "../art/small-scenes.js";
 import { putInPlace } from "../art/river-life-models.js";
 import { world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
-import { lotsOf } from "../map/growing-cities.js";
+import { spotOfWork } from "../map/statue-ground.js";
 import { brokenStatues, clearRubble, layRubble, outlineOf, withinRubble } from "../map/rubble.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
@@ -60,10 +60,9 @@ function roomToPull(index, others, much, [x, z]) {
 }
 
 function othersIn({ index, place }) {
-  const lots = lotsOf(index, state.cities[index].at);
   return (landMemory().cities[index].works ?? [])
     .filter((work) => work.list !== "statues" || work.place !== place)
-    .map((work) => lots[work.list][work.place])
+    .map((work) => spotOfWork(index, state.cities[index].at, work))
     .filter(Boolean);
 }
 
@@ -94,11 +93,15 @@ function waysToFall(mark) {
 }
 
 function breakOf(mark) {
-  const { kind, size, much, seed } = mark;
-  return breakOnce(landKinds[kind].shape, {
+  const { kind, size, much, seed, turn = 0, narrow = 1 } = mark;
+  const { shape } = landKinds[kind];
+  const half = (narrow * much) / size;
+  const sideways = Math.abs(Math.sin(turn)) > 0.7;
+  const [wide, deep] = sideways ? [PLINTH.deep, PLINTH.wide] : [PLINTH.wide, PLINTH.deep];
+  return breakOnce(turn ? shape.clone().rotateY(turn) : shape, {
     seed,
-    foot: (PLINTH.foot * much) / size,
-    ledge: [(PLINTH.wide * much) / size, (PLINTH.deep * much) / size],
+    foot: PLINTH.foot * half,
+    ledge: [wide * half, deep * half],
     ways: waysToFall(mark),
   });
 }
@@ -107,7 +110,7 @@ function putModel(statue, model) {
   if (statue.model) {
     takeAway(statue);
   }
-  model.position.set(statue.x, groundHeight(statue.x, statue.z), statue.z);
+  model.position.set(statue.x, statue.floor ?? groundHeight(statue.x, statue.z), statue.z);
   model.scale.setScalar(statue.size);
   world.add(model);
   statue.model = model;

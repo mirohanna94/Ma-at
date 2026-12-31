@@ -21,6 +21,7 @@ import { edfuPassesSeason } from "../events/hathor.js";
 import { lettersArrive } from "../events/journeys.js";
 import { faithPassSeason } from "../gods/faith.js";
 import { faithIsAsked } from "../gods/scenes.js";
+import "../gods/festival-gods.js";
 import { beliefIsAsked, beliefPassesSeason } from "../gods/belief-scenes.js";
 import { oldTempleStripped } from "../gods/followings.js";
 import { marriagePassesSeason } from "../marriage/marriage-season.js";

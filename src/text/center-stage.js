@@ -5,6 +5,9 @@ export const ON_STAGE = {
   takenDown: "{thing}, pulled down",
   festival: "The festival of drunkenness, at {city}",
   goddess: "Before it is light, they are all woken up to see her",
+  placed: "“{name}” comes to {city}",
+  turnedAway: "“{name}”, turned round",
+  moved: "“{name}” gets another place",
   water: "The water comes back to {city}",
 };
 export const STATUES_ON_STAGE = {
@@ -16,4 +19,10 @@ export const STATUES_ON_STAGE = {
   memorialStone: "A stone for the dead",
   memorialStoneTall: "A stone for the dead",
   lossStone: "A stone for the temple that was lost",
+};
+/** For what has no name of its own. */
+export const NAMELESS = {
+  pharaoh: "A statue of you",
+  sphinx: "A sphinx",
+  namingStone: "The names of the dead",
 };

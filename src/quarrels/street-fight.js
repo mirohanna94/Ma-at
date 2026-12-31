@@ -701,7 +701,7 @@ export function streetFight({ looks, ways }) {
       twist: 0.45,
     },
   ]);
-  const IN_FRONT = [0.29, 0.17];
+  const IN_FRONT = [0.32, 0.17];
   const run = [...ways.right.slice(1), [0.95, 0.33], [0.5, 0.36], IN_FRONT];
   const from = mother.where(0);
   const far = [from, ...run]
@@ -796,8 +796,9 @@ export function streetFight({ looks, ways }) {
   slim.do(DOWN + 2.6, 0.7, { strong: [0.12, -0.18, 0.04], bend: 0.22 });
   slim.do(KNEELS + 1.4, 0.4, { nod: 0.15 });
   const RISES = KNEELS + 2.45;
-  loser.walks(RISES - 1.9, [[0.7, -0.12]], 0.5);
-  loser.faces(RISES - 0.7, slim.where(RISES), 0.3);
+  // He comes round to his side, turns to him, and takes him under the arm.
+  const besideHim = loser.walks(RISES - 2.6, [[0.52, -0.13]], 0.5);
+  loser.faces(besideHim, slim.where(RISES), 0.4);
   loser.looks(RISES - 1.6, "slim");
   loser.takes("other", RISES, RISES + 1.3, body("slim", "chest", 0.02), { before: 0.35, skin: 0.062 });
   loser.do(RISES - 0.4, 0.4, { bend: 0.35, hip: [-0.04, 0.32, 0] });
@@ -854,7 +855,7 @@ export function streetFight({ looks, ways }) {
       [0.35, 0.62],
       [-0.45, 0.42],
     ]),
-    throwsSand(wrestler, SAND + 0.3, [-0.44, -0.58], 4, 1.05),
+    throwsSand(wrestler, SAND + 0.3, [-0.36, -0.64], 4, 1.05),
   );
   torchRight.do(SAND + 0.4, 0.4, HANGS);
   throwsSand(torchRight, SAND + 0.8, [-0.66, -0.29], 3, 1.0);

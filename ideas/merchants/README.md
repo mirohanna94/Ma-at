@@ -15,6 +15,9 @@ still only a plan.
   merchants may wonder, and the harbour can be counted in secret (`src/guilds/sold-abroad-scenes.js`).
 - On the map the goods of the thriving guilds are carried from a boat to the merchants' yard, bargained for, and loaded again
   (`src/movement/merchants-trade.js`).
+- The merchants have a painted boat of their own (`src/art/merchant-boat.js`), and somebody stands in it who hands every load over the
+  side or takes it (`src/movement/boatman.js`). Asked for on 2026-12-31, because the goods floated between the boat and the landing and
+  the reed boat was only shades of brown. Goes live once it's approved.
 - All numbers and scenes are Claude's picks, and so is the hiding.
 
 ## Asked for (2026-12-30)

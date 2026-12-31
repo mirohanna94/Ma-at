@@ -9,6 +9,7 @@ const HULLS = {
   feluccaFine: [1.9, 0.6],
   goodsBoat: [1.9, 0.6],
   canoe: [0.64, 0.16],
+  merchantBoat: [1.6, 0.4],
   cedarBoat: [2.95, 0.84],
   cedarBoatFine: [2.95, 0.84],
   cedarBoatTorn: [2.95, 0.84],

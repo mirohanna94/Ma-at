@@ -13,7 +13,7 @@ import {
   workSpot,
 } from "../map/geography.js";
 import { lotsOf } from "../map/growing-cities.js";
-import { freeLand, THEBAN_TEMPLE } from "../map/land-spots.js";
+import { freeLand, OSIRIS_SPOT, THEBAN_TEMPLE } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
 import { landingLiesAt } from "../map/stone-landing.js";
 import { isDry } from "../map/waters.js";
@@ -95,7 +95,10 @@ function placeFor(city, along, open) {
     .filter((site) => site && site.s === side);
   const old = workSpot("old");
   const oldTempleHere = Math.sign(old.z - riverZ(old.x)) === side;
-  const awayFromTemple = ({ x }) => !oldTempleHere || Math.abs(x - old.x) >= OLD_TEMPLE;
+  const osirisHere = Math.sign(OSIRIS_SPOT.z - riverZ(OSIRIS_SPOT.x)) === side;
+  const awayFromTemple = ({ x }) =>
+    (!oldTempleHere || Math.abs(x - old.x) >= OLD_TEMPLE) &&
+    (!osirisHere || Math.abs(x - OSIRIS_SPOT.x) >= HALF_WIDTH + 1);
   const clear = (spot) =>
     awayFromTemple(spot) &&
     clearOfCrews(spot) &&
@@ -122,8 +125,9 @@ function placeFor(city, along, open) {
 
 // `along` is how far along the river from the city's gate they may settle, best first. Nobody moves in the middle of a
 // season: places() chooses again when the season turns or the crews change.
-// `whose` gives the crews, if they aren't the ones that the pharaoh sent to a workshop.
-export function bankWork(shop, along, whose = null) {
+// `whose` gives the crews, if they aren't the ones that the pharaoh sent to a workshop. They need more room, unless `open` says
+// they don't. Whoever takes over from a crew that has left the same city gets its yard.
+export function bankWork(shop, along, whose = null, open = !!whose) {
   const ours = { list: [] };
   let known = "";
   everybody.push(ours);
@@ -136,9 +140,12 @@ export function bankWork(shop, along, whose = null) {
         const before = ours.list;
         ours.list = [];
         for (const crew of crews) {
-          const old = before.find((place) => place.id === crew.id && place.city === crew.city);
+          const theirs = before.filter((place) => place.city === crew.city);
+          const old =
+            theirs.find((place) => place.id === crew.id) ??
+            theirs.find((place) => !crews.some(({ id }) => id === place.id) && !ours.list.includes(place));
           const stays = old && landIsFree(old, HALF_WIDTH, HALF_DEPTH);
-          const spot = stays ? old : placeFor(crew.city, along, !!whose);
+          const spot = stays ? old : placeFor(crew.city, along, open);
           ours.list.push({ ...spot, id: crew.id, city: crew.city });
         }
       }
