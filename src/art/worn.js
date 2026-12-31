@@ -92,7 +92,9 @@ const ON_SAILS = {
   at = isSail ? sailSpot.xy * vec2(2.6, 1.7) : at;`,
   WEARS: "diffuseColor.rgb = isSail ? sailColour(sailSpot, blurs, cloud, mottle) : diffuseColor.rgb * worn;",
 };
-const ELSEWHERE = { SAIL_PLACE: "", WEARS: "diffuseColor.rgb *= worn;" };
+/** The line that wears a colour down. Other materials put their own work in front of it. */
+export const WEARS_DOWN = "diffuseColor.rgb *= worn;";
+const ELSEWHERE = { SAIL_PLACE: "", WEARS: WEARS_DOWN };
 const SMOOTH_SAILS = `#include <normal_fragment_begin>
 if (sailSpot.z > 0.5) {
   normal = normalize(sailFacing);
