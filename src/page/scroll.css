@@ -263,7 +263,14 @@
   transform: rotate(11deg) translateX(3px);
 }
 
-/* Poems and tales: columns of real handwriting on clean papyrus. */
+/* Poems and tales: columns of real handwriting on clean papyrus, and more room below for the words. */
+#scroll:has(.written) {
+  --page: clamp(172px, 48vh, 410px);
+}
+#scroll:has(.written) .big {
+  position: sticky;
+  bottom: 0;
+}
 #scroll .written {
   background: var(--pap);
   background-color: #e6cfa6;

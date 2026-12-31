@@ -3,8 +3,7 @@
 You sit down in the House of Life and unroll a real Book of the Dead with your hands, with its own pictures and words.
 Reading it changes who the pharaoh is.
 
-**Status:** asked for, with everything below except where it says "Claude's choice". Built on a branch, waiting for a
-verdict.
+**Status:** asked for, with everything below except where it says "Claude's choice". It is in the game.
 
 ## What was asked for
 

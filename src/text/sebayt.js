@@ -1759,7 +1759,7 @@ export const PAGES = [
     made: "Rulers sending for a scroll, the gifts that they send back, and the ones who come to Egypt to listen. For the Meshwesh we found nothing at all. We also found no sign that anybody sold poems abroad, so nobody does it here.",
     from: [
       {
-        t: "Oxford University Research Archive, the Teaching of Amenemhat at Amara West",
+        t: "Oxford University Research Archive, on the teaching found at Amara West",
         u: "https://ora.ox.ac.uk/objects/uuid:7e028381-3b14-43b4-b7bb-c554e39bb039",
       },
       {
