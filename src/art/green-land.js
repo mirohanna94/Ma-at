@@ -29,6 +29,7 @@ import { clamp, lerp } from "../lib/maths.js";
 import { insideCanal } from "../map/canal-lines.js";
 import { besideDitch, DITCH_CANAL, DITCH_LINES, nearDitch } from "../map/ditch-lines.js";
 import { pastEdge } from "../map/mouth-lines.js";
+import { CAMPS, PASTURES, YARDS } from "../map/river-life-spots.js";
 import { freeLand, unevenness } from "../map/land-spots.js";
 
 const CELL = 0.15;
@@ -283,6 +284,12 @@ TINTS.papyrus[0].setRGB(0.8, 1.35, 0.75); // its heads are green until they ripe
 
 // Every plant there could ever be: { x, z, turn, size, from }, where it shows once its place has grown so far.
 const FULL = 2.1; // so far from the water every field is sown, and further out only some
+// People who work or camp out there have trodden the ground bare, and nobody sows where the animals graze.
+const NEAR_WATER = 1.8; // nobody works closer to a canal (river-yards.js)
+const roomBetween = (list, x, z) =>
+  Math.min(9, ...list.map((spot) => Math.hypot((spot.x - x) / 1.25, (spot.z - z) / 1.45)));
+const bareAt = (workers, x, z, wanders) => smooth(0.85, 1.25, roomBetween(workers, x, z) + wanders * 0.5);
+
 const CLUMPS = 4; // of reeds, along one piece of a canal
 function layPlants(land, keepsClear) {
   const plants = Object.fromEntries(Object.keys(TINTS).map((kind) => [kind, []]));
@@ -308,6 +315,9 @@ function layPlants(land, keepsClear) {
       }
       const { crop, edge, sown } = plotAt(x, z);
       const outside = land.toWater(cell) - FULL;
+      if (roomBetween(PASTURES, x, z) < 0.9) {
+        continue;
+      }
       if (outside > 0 && (sown > 0.5 - outside * 0.06 || !freeLand(x, z, 0.25))) {
         continue;
       }
@@ -422,6 +432,9 @@ export const PALMS = [
  * else stands. */
 export function makeGreenLand(id, canal, over, keepsClear) {
   const lines = id === DITCH_CANAL ? DITCH_LINES : [];
+  const workers = [...YARDS, ...CAMPS].filter((spot) =>
+    canal.every((piece) => Math.hypot(piece.x - spot.x, piece.z - spot.z) - piece.pond > NEAR_WATER),
+  );
   const every = [...canal, ...lines.flat()];
   const xs = every.map(({ x }) => x);
   const zs = every.map(({ z }) => z);
@@ -462,7 +475,7 @@ export function makeGreenLand(id, canal, over, keepsClear) {
       numbers[j * (across + 1) + i] = cells.length;
       cells.push({
         ...{ x, z, far, share: nearest / (canal.length - 1), ditches, inside, wanders },
-        bank: smooth(0.28, 0.6, pastEdge([x, z])),
+        bank: smooth(0.28, 0.6, pastEdge([x, z])) * bareAt(workers, x, z, wanders),
         water: Math.min(far - 0.2, nearestDitch),
         ditch: nearestDitch,
       });
