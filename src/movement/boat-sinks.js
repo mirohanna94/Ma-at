@@ -5,6 +5,7 @@
 // passed, so it looks the same however fast the pictures come.
 import { Matrix4, Object3D } from "three";
 import { putThing, putThingAt } from "../art/river-life-models.js";
+import { underSail } from "../art/sails.js";
 import { BROKE_AT } from "../art/wreck-models.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
@@ -388,7 +389,11 @@ export function animateSinking({ load, x: wreckX, z: wreckZ, side, way }, second
   setBase(x, y, z, heading);
   if (now < BREAKS) {
     const bowUp = struck > 0 ? -0.09 * Math.min(1, struck * 6) + shakes * 0.08 : 0;
-    put("cedarBoat", [0, -settles + (struck > 0 ? 0.08 : 0), 0], [bowUp, 0, lean]);
+    put(
+      underSail("cedarBoat", "sinking " + load),
+      [0, -settles + (struck > 0 ? 0.08 : 0), 0],
+      [bowUp, 0, lean],
+    );
   } else {
     halves(share(now, BREAKS, LIES), lean, 0);
     const fall = falling(share(now, BREAKS + 0.1, MAST_DOWN));

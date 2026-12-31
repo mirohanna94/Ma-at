@@ -1,7 +1,7 @@
 // The sails of every boat on the river. While there's a weavers' guild they're big, white and whole, and without one they're
-// small and patched. When that changes, the crew lower the old sail, roll it up and take it below, bring up the new one and
-// hoist it (src/movement/sail-crews.js). The boats are in a few groups, one after another, so that the river isn't bare all at
-// once. All the boats of a group share one shape, which is changed here and nowhere else.
+// small and patched. When that changes, each boat keeps the sail it has until it stops at the weavers' town
+// (src/movement/sail-stops.js). There the crew lower the old sail, roll it up and take it below, bring up the new one and
+// hoist it (src/movement/sail-crews.js). Only one boat does so at a time, so one shape of each kind is enough for the work.
 import { BufferAttribute } from "three";
 import { sailsAreFine } from "../guilds/benefits.js";
 import { clamp, lerp } from "../lib/maths.js";
@@ -11,10 +11,8 @@ import { mergeWithSails } from "./sail-cloth.js";
 import { cedarWithoutSail, feluccaWithoutSail } from "./sailing-boats.js";
 import { models } from "./shapes.js";
 
-export const SAIL_GROUPS = 4;
-const TAKES = 17; // seconds for one boat
-const APART = 3.5; // seconds between one group and the next
-const PACE = { poor: 0.85, fine: 1.4, bare: 0.3 };
+const TAKES = 17; // seconds
+const PACE = { poor: 0.85, fine: 1.4 };
 
 // When each part of the work begins and ends, as shares of the time it takes.
 export const WORK = {
@@ -37,23 +35,63 @@ const RIGS = {
   },
 };
 
+/** Every shape of a boat under sail, apart from the one at work. */
+export const SAILING_SHAPES = Object.keys(RIGS).flatMap((boat) => [boat, boat + "Fine"]);
+const AT_WORK = "AtWork";
+export const WORKING_SHAPES = Object.keys(RIGS).map((boat) => boat + AT_WORK);
+
 let game = null;
-// `was` and `is` are the sails before and after, and `share` how far the work is. Below 0 the group is still waiting.
-let groups = Array.from({ length: SAIL_GROUPS }, () => ({ was: "poor", is: "poor", share: 1 }));
+let frame = 0;
+const boats = new Map(); // name → { sail: "poor" or "fine", seen }
+let work = null; // { name, was, is, share } for the boat that is changing its sail
 
-const groupOf = (number) => number % SAIL_GROUPS;
-/** The name of this boat's shape among the models. The first group has the plain names, for boats that lie still. */
-export const underSail = (kind, number = 0) => kind + (groupOf(number) || "");
+export const sailsNow = () => (sailsAreFine() ? "fine" : "poor");
 
-/** How far the crew of this boat are with changing the sail, or null while there's nothing to change. */
-export function sailWork(number) {
-  const { share } = groups[groupOf(number)];
-  return share >= 0 && share < 1 ? share : null;
+/** Which sail this boat has. One that hasn't been seen before was fitted out with what there is now. */
+export function sailOf(name) {
+  if (game !== state) {
+    // A game that has just been opened shows them as they are.
+    game = state;
+    boats.clear();
+    work = null;
+  }
+  const boat = boats.get(name) ?? { sail: sailsNow() };
+  boat.seen = frame;
+  boats.set(name, boat);
+  return boat.sail;
 }
 
+/** Whether it has been on the river in the last few frames. */
+export const isAfloat = (name) => boats.has(name);
+
+/** The name of this boat's shape among the models. */
+export function underSail(kind, name) {
+  const sail = sailOf(name);
+  return kind + (work?.name === name ? AT_WORK : sail === "fine" ? "Fine" : "");
+}
+
+/** For a boat that nobody is looking at. */
+export function changeUnseen(name) {
+  sailOf(name);
+  boats.get(name).sail = sailsNow();
+}
+/** The crew begin, if no other boat is being seen to. */
+export function beginWork(name) {
+  if (work || sailOf(name) === sailsNow()) {
+    return false;
+  }
+  work = { name, was: sailOf(name), is: sailsNow(), share: 0 };
+  dress(momentOf(work, clock));
+  return true;
+}
+/** How far the crew of this boat are with changing the sail, or null while there's nothing to change. */
+export const sailWork = (name) => (work?.name === name ? work.share : null);
+/** With this much of the work done the new sail is up, and she can go. */
+export const SAIL_IS_UP = WORK.goesBack[0];
+
 function momentOf({ was, is, share }, seconds) {
-  if (share >= 1 || share < 0) {
-    return wholeSail(share < 0 ? was : is);
+  if (share >= 1) {
+    return wholeSail(is);
   }
   const lowers = partDone(share, WORK.lowers);
   const stows = partDone(share, WORK.stows);
@@ -86,10 +124,10 @@ function momentOf({ was, is, share }, seconds) {
 const hulls = {};
 const NAMES = ["position", "normal", "color", "sail"];
 
-function dress(number, moment) {
+function dress(moment) {
   for (const [boat, { without, rig }] of Object.entries(RIGS)) {
     hulls[boat] ??= mergeWithSails([without()]);
-    const shape = models[underSail(boat, number)];
+    const shape = models[boat + AT_WORK];
     const parts = [hulls[boat], rig(moment)];
     const corners = parts.reduce((sum, part) => sum + part.getAttribute("position").count, 0);
     for (const name of NAMES) {
@@ -111,46 +149,37 @@ function dress(number, moment) {
   }
 }
 
-/** Makes the shapes of all groups, once the models are there. */
+/** Makes the shapes with a guild's sail, and the ones at work, once the models are there. */
 export function rigBoats() {
-  for (let number = 0; number < SAIL_GROUPS; number++) {
-    for (const boat in RIGS) {
-      models[underSail(boat, number)] ??= models[boat].clone();
-    }
+  for (const [boat, { without, rig }] of Object.entries(RIGS)) {
+    models[boat + "Fine"] = mergeWithSails([without(), rig(wholeSail("fine"))]);
+    models[boat + AT_WORK] = models[boat].clone();
   }
 }
 
-/** How fast this boat is, for whoever moves it. With the sail down she only drifts. */
-export function sailPace(number = 0) {
-  const { was, is, share } = groups[groupOf(number)];
-  if (share < 0) {
-    return PACE[was];
-  }
-  const slows = smooth(partDone(share, WORK.lowers));
-  const gains = smooth(partDone(share, [WORK.hoists[0] + 0.1, 1]));
-  return lerp(lerp(PACE[was], PACE.bare, slows), PACE[is], gains);
-}
+/** How fast this boat is, for whoever moves it. */
+export const sailPace = (name) => PACE[sailOf(name)];
 
 let clock = 0;
 export function animateSails(seconds) {
   clock += seconds;
-  const goal = sailsAreFine() ? "fine" : "poor";
-  if (game !== state) {
-    // A game that has just been opened shows them as they are.
-    game = state;
-    groups = groups.map((before) => {
-      const same = before.share === 1 && before.is === goal;
-      return { was: goal, is: goal, share: 1, stale: !same };
-    });
-  } else if (groups.some(({ is }) => is !== goal) && groups.every(({ share }) => share >= 1)) {
-    groups = groups.map(({ is }, number) => ({ was: is, is: goal, share: (-number * APART) / TAKES }));
-  }
-  groups.forEach((group, number) => {
-    const before = group.share;
-    group.share = Math.min(1, before + seconds / TAKES);
-    if (group.stale || (before < 1 && group.share > 0)) {
-      group.stale = false;
-      dress(number, momentOf(group, clock));
+  frame++;
+  for (const [name, { seen }] of boats) {
+    if (seen < frame - 3) {
+      boats.delete(name);
     }
-  });
+  }
+  if (!work) {
+    return;
+  }
+  const boat = boats.get(work.name);
+  work.share = Math.min(1, work.share + seconds / TAKES);
+  if (boat && work.share >= SAIL_IS_UP) {
+    boat.sail = work.is;
+  }
+  if (!boat || work.share >= 1) {
+    work = null;
+    return;
+  }
+  dress(momentOf(work, clock));
 }

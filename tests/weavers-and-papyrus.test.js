@@ -20,7 +20,11 @@ const { sendForCedar } = await import("../src/rules/trade.js");
 const { papyrusPassesSeason } = await import("../src/rules/papyrus-season.js");
 const { papyrus } = await import("../src/rules/papyrus.js");
 const { cedarBoat, felucca } = await import("../src/art/sailing-boats.js");
-const { animateSails, rigBoats, sailPace, sailWork } = await import("../src/art/sails.js");
+const { animateSails, rigBoats, sailOf, sailPace, sailWork, underSail } = await import("../src/art/sails.js");
+const { boatAtTheWeavers, sailsOn } = await import("../src/movement/sail-stops.js");
+const { startTraffic } = await import("../src/movement/river-traffic.js");
+const { view } = await import("../src/movement/camera.js");
+const { CITY_SPOTS } = await import("../src/map/geography.js");
 const { models } = await import("../src/art/shapes.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -79,49 +83,85 @@ test("the river hears once about new sails, and once when they're gone", () => {
   assert.ok(said(GUILD_NOTES.oldSails));
 });
 
-test("the old sail comes down before the new one goes up, on one boat after another", () => {
-  // As shapes.js does when the page opens.
+// Boats that sail past the weavers' town, a tenth of a second at a time.
+function river(starts, called = "boat") {
   Object.assign(models, {
     felucca: felucca(),
     cedarBoat: cedarBoat(),
     cedarBoatTorn: cedarBoat({ torn: true }),
   });
   rigBoats();
-  // How high the linen reaches, as far as it's drawn.
-  const top = (group = "") => {
-    const shape = models["felucca" + group];
-    const [places, spots] = ["position", "sail"].map((name) => shape.getAttribute(name).array);
-    let high = 0;
-    for (let i = 0; i < Math.min(places.length, (shape.drawRange.count || 0) * 3); i += 3) {
-      high = spots[i + 2] ? Math.max(high, places[i + 1]) : high;
+  const boats = starts.map((x, i) => ({ name: called + i, x, speed: 0.7 }));
+  const pass = (each = () => {}) => {
+    animateSails(0.1);
+    startTraffic();
+    for (const boat of boats) {
+      const before = boat.x;
+      const ship = sailsOn(boat.name, { x: boat.x, speed: boat.speed, long: 0.4, wide: 0.1, seconds: 0.1 });
+      Object.assign(boat, { x: ship.x, d: ship.d, step: Math.abs(ship.x - before) });
     }
-    return high;
+    each();
   };
-  const wait = (seconds) => {
-    for (let i = 0; i < seconds * 10; i++) {
-      animateSails(0.1);
-      const heights = ["", 1, 2, 3].map((group) => top(group));
-      heights.forEach((height, group) => {
-        assert.ok(!last || Math.abs(height - last[group]) < 0.45, `the sail of group ${group} jumps`);
-      });
-      last = heights;
-    }
-  };
-  let last = null;
-  animateSails(0.1);
-  const [low, slow] = [top(), sailPace()];
+  return { boats, pass };
+}
+// How high the linen reaches on a shape, as far as it's drawn.
+function top(name) {
+  const shape = models[name];
+  const [places, spots] = ["position", "sail"].map((part) => shape.getAttribute(part).array);
+  let high = 0;
+  for (let i = 0; i < Math.min(places.length, (shape.drawRange.count || 0) * 3); i += 3) {
+    high = spots[i + 2] ? Math.max(high, places[i + 1]) : high;
+  }
+  return high;
+}
+
+test("each boat gets its new sail tied up at the weavers' town, one after another", () => {
+  const town = CITY_SPOTS[SAIS].x;
+  view.x = town;
+  const { boats, pass } = river([town - 9, town - 13]);
+  pass();
+  const slow = sailPace("boat0");
   weave();
-  assert.equal(sailWork(0), null);
-  wait(8.1);
-  assert.ok(top() < low / 2, "the old one is below deck");
-  assert.ok(top(3) === low, "while other boats still have theirs");
-  assert.ok(sailPace() < slow && sailWork(0) > 0);
-  wait(24);
-  assert.ok(top() > low && top(3) === top() && sailPace() > slow);
-  assert.equal(sailWork(3), null);
-  now().guilds.list = [];
-  wait(32);
-  assert.ok(Math.abs(top() - low) < 1e-5);
+  const changed = [];
+  let [low, last] = [Infinity, null];
+  for (let i = 0; i < 1500; i++) {
+    pass(() => {
+      const working = boats.filter(({ name }) => sailWork(name) !== null);
+      assert.ok(working.length <= 1);
+      for (const { name, d, step } of boats) {
+        assert.ok(step < 0.25, "nobody jumps");
+        if (underSail("felucca", name) === "feluccaFine" && !changed.includes(name)) {
+          changed.push(name);
+        }
+        if (working[0]?.name === name && sailWork(name) < 0.9) {
+          assert.ok(step < 0.001, "she's tied up");
+          assert.ok(Math.abs(d) > 2, "at the bank");
+          const now = top("feluccaAtWork");
+          assert.ok(last === null || Math.abs(now - last) < 0.45, "the sail doesn't jump");
+          [low, last] = [Math.min(low, now), now];
+        }
+      }
+    });
+  }
+  assert.ok(low < top("felucca") / 2, "the old one goes below deck");
+  assert.equal(changed[0], "boat0");
+  assert.ok(sailPace("boat0") > slow && boats[0].x > town);
+  assert.equal(boatAtTheWeavers(), null);
+});
+
+test("a boat that passes while nobody looks has its new sail", () => {
+  const town = CITY_SPOTS[SAIS].x;
+  Object.assign(view, { x: town + 80, d: 20 });
+  const { pass } = river([town - 4], "unseen");
+  pass();
+  weave();
+  pass();
+  assert.equal(sailOf("unseen0"), "poor");
+  for (let i = 0; i < 100; i++) {
+    pass();
+  }
+  assert.equal(sailOf("unseen0"), "fine");
+  assert.equal(boatAtTheWeavers(), null);
 });
 
 test("a papyrus guild's rolls are kept for cedar, and only theirs go abroad", () => {

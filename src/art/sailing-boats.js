@@ -16,6 +16,7 @@ const DARK_CEDAR = "#5f3019";
 const OLD_WOOD = ["#7c5f42", "#866849", "#735739"];
 const OLD_DECK = ["#a5875f", "#997b55"];
 const SPAR = "#6b4527";
+const MAST = "#4b2f1c"; // darker and thicker than the yards, because it stays up when they come down
 const LINEN = "#f5ecd6";
 const ROPE = "#8a7145";
 const MAT = "#b8975e";
@@ -113,7 +114,7 @@ const feluccaHull = () =>
   });
 
 const feluccaFittings = () => [
-  pole(FELUCCA_MAST, [0, 3.1, 0.4], 0.055, SPAR, { thin: 0.04 }),
+  pole(FELUCCA_MAST, [0, 3.2, 0.4], 0.085, MAST, { thin: 0.065 }),
   ...[-0.75, -0.1, 1.2].map((z) => block(z > 0.5 ? 0.46 : 0.86, 0.05, 0.16, OLD_WOOD[2], 0, 0.44, z)),
   // The rudder and the man who holds it.
   block(0.05, 0.62, 0.3, OLD_WOOD[2], 0, 0.02, -1.84),
@@ -199,7 +200,7 @@ const cedarFittings = () => [
     pole([side * 0.6, 0.45, -2.8], [side * 0.7, -0.1, -3.08], 0.11, CEDAR[1], { sides: 4 }),
   ]),
   ...sailor(0, 1.0, -2.3, 1.15),
-  pole([0, 0.6, MAST_AT], [0, 4.1, MAST_AT], 0.075, SPAR, { thin: 0.05, sides: 8 }),
+  pole([0, 0.6, MAST_AT], [0, 4.2, MAST_AT], 0.1, MAST, { thin: 0.075, sides: 8 }),
   pole([0, 4, MAST_AT], [0, 1.75, 2.9], 0.014, ROPE, { sides: 4 }),
   pole([0, 4, MAST_AT], [0, 1.8, -2.85], 0.014, ROPE, { sides: 4 }),
 ];
