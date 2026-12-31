@@ -1,5 +1,6 @@
 // Life at the water's edge and on the water: washing, fetching water, the shaduf, fishing, children and wading birds.
 // In the flood the edge moves up to the end of the fields, and people and boats move with it.
+import { hisLanding } from "./scribes-boat.js";
 import { godGoesBy } from "./festivals.js";
 import { groundHeight } from "../art/ground.js";
 import { drawScene, onTheLand } from "../art/small-scenes.js";
@@ -180,6 +181,7 @@ export function animateFishingBoats(time, busy) {
       half: reach,
       wide: wide + 0.05,
       d: away,
+      fits: (at) => !hisLanding(at, spot.side, reach),
     });
     if (mine === null) {
       return;

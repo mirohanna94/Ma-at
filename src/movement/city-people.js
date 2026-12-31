@@ -2,6 +2,7 @@
 // and home again, along ways that no house stands on (src/map/city-ways.js). They are there as soon as the street is. From
 // close by they are drawn like everybody else on the map, and from higher up as small plain figures.
 import { InstancedMesh, Object3D } from "three";
+import { celebrating } from "../center-stage/on-the-way.js";
 import { nightOf, peopleGone } from "../art/city-harm.js";
 import { grownCities, STREET_LEVEL } from "../art/great-city.js";
 import { farPeople, farWomen } from "../art/people-models.js";
@@ -287,6 +288,9 @@ export function animateCityPeople(time) {
   };
   for (const { folk: people, city } of folk) {
     const { middle } = city.plan;
+    if (celebrating.has(city.plan.index)) {
+      continue;
+    }
     if (city.size && Math.abs(middle.x - view.x) < inSight + middle.reach) {
       const away = peopleGone(city) * 1.2;
       const isBuilding = city.temple?.built < 1;

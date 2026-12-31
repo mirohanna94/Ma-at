@@ -108,9 +108,10 @@
         <p class="sub" id="cs"></p>
         <div id="people"></div>
         <div id="waysout">
-          <button id="walk" type="button">Walk through the palace</button
+          <button id="walk" type="button"></button
           ><button id="sail" type="button"></button
-          ><button id="night" type="button">Slip out of the palace tonight</button>
+          ><button id="toscribe" type="button"></button
+          ><button id="night" type="button"></button>
         </div>
       </div>
       <div id="work" class="sheet" hidden>
@@ -190,8 +191,9 @@
     </div>
     <div id="info" class="wall" hidden></div>
     <div id="tip" hidden></div>
-    <div id="palace" role="dialog" aria-label="The palace" hidden>
-      <h2>The palace</h2>
+    <div id="palace" role="dialog" aria-labelledby="palace-name" hidden>
+      <h2 id="palace-name"></h2>
+      <button id="pname" type="button"></button>
       <button class="lk" id="pout" type="button">Leave</button>
     </div>
     <div id="dlg" hidden>
@@ -253,6 +255,7 @@
       </div>
     </div>
     <div id="families" role="dialog" aria-label="The scroll of families" hidden></div>
+    <div id="naming" role="dialog" aria-label="A name for the palace" hidden></div>
     <div id="sebayt" role="dialog" aria-label="The Sebayt" hidden></div>
     <div id="war" hidden>
       <canvas id="wc" aria-label="The senet board"></canvas>

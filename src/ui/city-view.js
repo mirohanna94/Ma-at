@@ -22,6 +22,7 @@ import { landMemory, MOST_DITCHES, MOST_FARMS } from "../rules/land.js";
 import { LANDMARK_AT, MOST_SETTLED } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
 import { SETTLEMENTS } from "../text/settlements.js";
+import { spreadSigns } from "./spread-signs.js";
 
 const greatCity = grownCities[GREAT_CITY];
 const FLIGHT = 2600;
@@ -112,7 +113,7 @@ function putUpSigns(places) {
     button.type = "button";
     button.append(make("span", "", sign));
     button.onclick = () => open?.tap?.(at);
-    return { at, button, y: 0 };
+    return { at, button };
   });
   byId("citysigns").replaceChildren(...open.signs.map(({ button }) => button));
 }
@@ -120,29 +121,21 @@ function putUpSigns(places) {
 function placeSigns() {
   const { signs, covered, flight } = open;
   byId("citysigns").classList.toggle("flying", !!flight);
-  const taken = [];
-  for (const one of [...signs].sort((first, second) => second.y - first.y)) {
-    const { x: mapX, z } = placeOf(SPOTS[one.at]);
+  const least = covered.top + 54;
+  const spots = signs.map(({ at, button }) => {
+    const { x: mapX, z } = placeOf(SPOTS[at]);
     const [left, top] = screenAt({ x: mapX, y: FLOOR_HEIGHT, z }, 0.35);
-    const half = one.button.offsetWidth / 2 + 4;
-    const from = covered.left + half + 6;
-    const x = clamp(left, from, innerWidth - half - 6);
-    const y = clamp(top, covered.top + 54, innerHeight - covered.bottom - 12);
-    one.y = y;
-    let up = 0;
-    for (let tries = 0; tries < 7; tries++) {
-      const hit = taken.find(
-        (other) => Math.abs(other.x - x) < other.half + half && Math.abs(other.y - (y - up)) < 27,
-      );
-      if (!hit) {
-        break;
-      }
-      up = y - hit.y + 28;
-    }
-    taken.push({ x, y: y - up, half });
-    one.button.style.setProperty("--up", up + "px");
-    one.button.classList.toggle("off", x !== left || y !== top);
-    one.button.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+    const half = button.offsetWidth / 2 + 4;
+    const x = clamp(left, covered.left + half + 6, innerWidth - half - 6);
+    const y = clamp(top, least, innerHeight - covered.bottom - 12);
+    return { x, y, half, off: x !== left || y !== top };
+  });
+  const ups = spreadSigns(spots, least);
+  for (const [i, { button }] of signs.entries()) {
+    const { x, y, off } = spots[i];
+    button.style.setProperty("--up", ups[i] + "px");
+    button.classList.toggle("off", off);
+    button.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
   }
 }
 

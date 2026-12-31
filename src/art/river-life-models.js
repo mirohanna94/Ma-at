@@ -13,6 +13,7 @@ import { landKinds } from "./land-models.js";
 import { inRubble } from "../map/rubble.js";
 import { BLUE, RED } from "./palette.js";
 import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
+import { CRAFT_BUILDERS } from "./craft-models.js";
 import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
 import { PACKED_BUILDERS } from "./packed-models.js";
@@ -29,6 +30,7 @@ import { isBoat, noteBoat } from "../movement/boats-afloat.js";
 import { TAU } from "../lib/maths.js";
 import { WORSHIP_MODELS } from "./worship-models.js";
 import { DAILY_LIFE_MODELS } from "../daily-life/models.js";
+import { FESTIVAL_MODELS } from "./festival-models.js";
 import { YARD_BUILDERS } from "./yard-models.js";
 
 const WOOD = "#7a4a26";
@@ -102,6 +104,7 @@ const LYING_TOOLS = Object.fromEntries(
 const BUILDERS = {
   ...PAPYRUS_BUILDERS,
   ...LINEN_BUILDERS,
+  ...CRAFT_BUILDERS,
   ...PACKED_BUILDERS,
   ...CARRIED_BUILDERS,
   ...LYING_TOOLS,
@@ -114,6 +117,7 @@ const BUILDERS = {
   ...WORSHIP_MODELS,
   ...WRECK_MODELS,
   ...DAILY_LIFE_MODELS,
+  ...FESTIVAL_MODELS,
   ...YARD_BUILDERS,
   // What flies up when a tool lands (src/movement/strokes.js).
   earthPiece: { parts: () => [box(0.034, 0.026, 0.03, BLACK_LAND)], flat: true },

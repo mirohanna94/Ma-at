@@ -22,11 +22,15 @@ import {
   feluccaTiedUp,
   reedBoat,
 } from "./sailing-boats.js";
+import { rigBoats } from "./sails.js";
 import { world } from "./stage.js";
 import { wearDown } from "./worn.js";
 import { MODELS } from "../assets/models.js";
 
-export const paintedMaterial = wearDown(material("#ffffff", { vertexColors: true }), { strength: 0.6 });
+export const paintedMaterial = wearDown(material("#ffffff", { vertexColors: true }), {
+  strength: 0.6,
+  sails: true,
+});
 // For whatever is built of brick, plaster and stone.
 export const builtMaterial = wearDown(material("#ffffff", { vertexColors: true }), { walls: true });
 
@@ -134,6 +138,8 @@ export function loadModels() {
     cedarBoatRowing: cedarBoatRowing(),
     canoe: reedBoat(),
   });
+  // One more of each for every group of boats that changes its sails at another moment (sails.js).
+  rigBoats();
   models.palmA = palmShape(1.12, 0.1, 1);
   models.palmB = palmShape(0.84, -0.07, 2);
   models.palmC = palmShape(1.05, 0.2, 3);

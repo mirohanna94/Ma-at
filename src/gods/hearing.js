@@ -49,10 +49,11 @@ const costLine = (cost) =>
     .join(" and ");
 
 // An option that may cost something. Used for decisions here, and for answers when somebody comes back.
-export function choice(facts, { t, sub, cost, does, who, mood, text, opts }) {
+export function choice(facts, { t, unlike, sub, cost, does, who, mood, text, opts }) {
   const small = [cost && costLine(cost), sub].filter(Boolean).join(". ");
   return {
     t: fillIn(facts, t),
+    unlike,
     ...(small ? { sub: fillIn(facts, small) } : {}),
     ...(cost ? { ok: () => Object.keys(cost).every((goods) => state[goods] >= cost[goods]) } : {}),
     f: () => {

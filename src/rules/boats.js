@@ -3,6 +3,7 @@
 // Those also fetch the stone from Aswan (stone-boats.js). They're built from cedar and linen, and now and then one sinks. What people say about that is in src/events/boats.js.
 //
 // metals.js asks carryAway() for every load that sets off, and passes each month's loads through boatsPassMonth().
+import { homeName } from "../palace/name.js";
 import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
 import {
   acaciaCanBeBoats,
@@ -57,7 +58,7 @@ const CREW = 12;
 
 // A load goes to a city, or to the palace.
 export const goalX = (to) => (to === "palace" ? PALACE_QUAY_X : CITY_SPOTS[to].x);
-export const goalName = (to) => CITIES[to]?.n ?? "the palace";
+export const goalName = (to) => CITIES[to]?.n ?? homeName();
 
 // Missing in games saved before there were boats to count, and until something is first carried.
 export function fleet() {

@@ -461,6 +461,7 @@ function statueLetter(text, last) {
         trip().gift = "broken";
         doDeed("You broke a promise to Hathor", { gods: -2, truth: -1 });
       },
+      unlike: "devout",
     }),
   ]);
 }

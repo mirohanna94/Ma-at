@@ -54,7 +54,12 @@ export function animateMetalShops(time) {
     const number = JOB_NUMBERS + 330 + crew.id * 3;
     drawSmithy(place, making, number, time, worked(workAt(x)) * skill.pace, crowd);
     if (crowd) {
-      childrenCopy({ ...place, id }, skill, { from: [-1.2, 1.12], job: "maul", thing: "childsAnvil" }, time);
+      childrenCopy(
+        { ...place, id },
+        skill,
+        { from: [-1.2, 1.12], job: "hammerOnGround", thing: "childsAnvil" },
+        time,
+      );
     }
   }
 }

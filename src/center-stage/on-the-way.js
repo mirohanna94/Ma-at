@@ -8,3 +8,5 @@ export const thingsToCome = new Set();
 /** Buildings that wait, whether they are to be finished or taken down: type and place, as in `buildingName`. */
 export const buildingsToCome = new Set();
 export const buildingName = ({ type, at }) => type + "." + at;
+/** Cities where everybody is at a festival, so that nobody is out on an errand. */
+export const celebrating = new Set();

@@ -177,6 +177,7 @@ export function asksToMend(how, again) {
   const answers = () => answersToMending(guest, how);
   const beaten = {
     t: MENDING.beaten,
+    unlike: "very gentle, very open",
     f: () => {
       headman().silenced = 1;
       likes(-30);
@@ -335,6 +336,7 @@ export function peopleDrowned(news) {
     opts: [
       {
         t: DROWNED.feed,
+        unlike: "very grasping",
         ...costs({ grain: FEEDING }),
         f: () => {
           pay({ grain: FEEDING });
@@ -345,6 +347,7 @@ export function peopleDrowned(news) {
       },
       {
         t: DROWNED.nothing,
+        unlike: "very gentle",
         f: () => {
           likes(-10);
           doDeed("You had nothing to say about the fishermen who drowned", { mercy: -2 });
@@ -392,6 +395,7 @@ function whyHeSaidNothing() {
       },
       {
         t: DROWNED.punish,
+        unlike: "very gentle",
         f: () => {
           anotherHeadman();
           likes(-12);
@@ -435,6 +439,7 @@ onLater({
       opts: [
         {
           t: lines.sorry,
+          unlike: "very harsh",
           f: () => {
             delete headman().silenced;
             likes(24);
@@ -460,6 +465,7 @@ onLater({
         { t: lines.thank, f: () => says(guest, "calm", lines.thanked) },
         {
           t: lines.help,
+          unlike: "very harsh",
           ...costs({ gold: 1 }),
           f: () => {
             pay({ gold: 1 });

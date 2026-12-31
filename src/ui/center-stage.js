@@ -6,17 +6,20 @@
 //
 // To put another kind of change on the stage, add it to `noteChanges` and give it: `hold` and `release`, which keep the map as it
 // was and let it go on, `view(age)`, `over(age)`, and `words`. With `curtain`, the seconds that it takes, time passes before it
-// begins, until there is daylight for it.
+// begins, until there is daylight for it, or until `begins` says.
 import { siteSpot } from "../art/spots.js";
-import { waitForDaylight } from "../art/daylight.js";
+import { waitForDaylight, waitForNight } from "../art/daylight.js";
 import { channels } from "../art/channels.js";
 import { onTheMove } from "../art/living-land.js";
 import { finishWithin, shownShare } from "../art/site-progress.js";
 import { TAKEN_DOWN_IN } from "../art/show-state.js";
 import { cheeredFor, gatherAt, letThemGo } from "../center-stage/at-a-building.js";
 import { buildingName, buildingsToCome, thingsToCome } from "../center-stage/on-the-way.js";
+import { ageOfFestival, beginFestival, endFestival, squareOf } from "../center-stage/festival.js";
+import { SCENES } from "../center-stage/festival-script.js";
 import { ageOfGod, beginGod, expectGod, forgetGod, templeFrontOf } from "../center-stage/raising-gods.js";
 import { GODS_TAKE, HALTS, STANDS, UPRIGHT, whereGodIs } from "../center-stage/way-of-a-god.js";
+import { lastFestival } from "../festival/held.js";
 import { byId } from "../lib/dom.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
@@ -47,6 +50,14 @@ const lookAt = ({ x, z }, d, el, az = 0, lift = 0) => ({ x, z: z - riverZ(x) * 0
 const nearest = (az) => az + Math.round((viewGoal.az - az) / TAU) * TAU;
 const wider = (d, much) => (isPortrait() ? d * much : d);
 
+// Goes slowly from each shot to the next, so nothing is cut: { at, ...numbers }.
+function shotAt(shots, age) {
+  const next = shots.findIndex(({ at }) => at > age);
+  const [from, to] = next < 0 ? [shots.at(-1), shots.at(-1)] : [shots[Math.max(0, next - 1)], shots[next]];
+  const share = from === to ? 1 : smooth((age - from.at) / (to.at - from.at));
+  return Object.fromEntries(Object.keys(from).map((key) => [key, lerp(from[key], to[key], share)]));
+}
+
 // The shots of the golden god, seen from the river: when, how far away, how high, how far round to the side, and how much the
 // view stays with the gate instead of the god. It goes slowly from each to the next, so nothing is cut.
 const SHOTS = [
@@ -58,13 +69,7 @@ const SHOTS = [
   { at: GODS_TAKE, d: 6.2, el: 0.32, side: 0, up: 1, gate: 1 },
 ];
 function viewOfGod(index, age) {
-  const next = Math.max(
-    1,
-    SHOTS.findIndex(({ at }) => at > age),
-  );
-  const [from, to] = age >= GODS_TAKE ? [SHOTS.at(-1), SHOTS.at(-1)] : [SHOTS[next - 1], SHOTS[next]];
-  const share = from === to ? 1 : smooth((age - from.at) / (to.at - from.at));
-  const shot = Object.fromEntries(Object.keys(from).map((key) => [key, lerp(from[key], to[key], share)]));
+  const shot = shotAt(SHOTS, age);
   const at = templeFrontOf(index);
   const god = whereGodIs(at, age);
   const [across, ahead] = [lerp(god.x, 0, shot.gate), lerp(god.z, at.front, shot.gate * 0.6)];
@@ -83,6 +88,33 @@ function viewOfGod(index, age) {
     nearest(at.turn + shot.side * between),
     shot.up * size,
   );
+}
+
+// The shots of the festival: how far away, how high, how far round, and what they look at, in the size of one person.
+const NIGHT_SHOTS = [
+  { at: 0, d: 22, el: 0.34, side: 0.35, x: 0, z: -0.8 },
+  { at: 7, d: 10.5, el: 0.27, side: 0.15, x: -0.4, z: -0.2 },
+  { at: 13, d: 8.3, el: 0.25, side: -0.05, x: 1.1, z: -0.1 },
+  { at: 20, d: 8.3, el: 0.27, side: 0.1, x: -1.1, z: -0.1 },
+  { at: 29, d: 18, el: 0.36, side: -0.25, x: 0, z: -0.4 },
+];
+const DAWN_SHOTS = [
+  { at: 0, d: 12, el: 0.3, side: -0.25, x: -0.3, z: -0.6 },
+  { at: 7.5, d: 9, el: 0.25, side: -0.1, x: -0.1, z: -0.4 },
+  { at: 13, d: 10, el: 0.18, side: 0.05, x: 0, z: -1.5 },
+  { at: 20, d: 8.8, el: 0.16, side: 0.1, x: -0.4, z: -1.4 },
+  { at: 26, d: 18, el: 0.3, side: 0.2, x: 0, z: -0.8 },
+];
+export function viewOfFestival(city, part, age) {
+  const shots = part === "dawn" ? DAWN_SHOTS : NIGHT_SHOTS;
+  const at = squareOf(city);
+  const shot = shotAt(shots, age);
+  const spot = {
+    x: at.x + (shot.x * Math.cos(at.turn) + shot.z * Math.sin(at.turn)) * at.unit,
+    z: at.z + (shot.z * Math.cos(at.turn) - shot.x * Math.sin(at.turn)) * at.unit,
+  };
+  const high = at.floor + (0.4 + (at.quay ? at.quay.high : 0)) * at.unit;
+  return lookAt(spot, wider(shot.d * at.unit, 1.6), shot.el, nearest(at.turn + shot.side), high);
 }
 
 const slowly = (spot, d, el, much = 1.35) => {
@@ -143,6 +175,28 @@ function aroundBuilding(building, taken) {
   };
 }
 
+// The festival of drunkenness. The night and the morning are watched one after the other, unless the pharaoh was there and talked
+// to people in between.
+const theFestival = (city, part) => ({
+  curtain: SCENES[part].takes,
+  begins: () => waitForNight(part === "dawn"),
+  words: fill(ON_STAGE[part === "dawn" ? "goddess" : "festival"], { city: CITIES[city].n }),
+  release: () => beginFestival(city, part),
+  view: (age) => viewOfFestival(city, part, Math.min(age, ageOfFestival())),
+  over: () => ageOfFestival() >= SCENES[part].takes,
+  drop: endFestival,
+  stillThere: () => !state.cities[city].dead,
+});
+function festivalToSee(before) {
+  const last = lastFestival();
+  if (!last || partOf(last) === before) {
+    return [];
+  }
+  const parts = last.part === "whole" ? ["night", "dawn"] : [last.part];
+  return parts.map((part) => theFestival(last.seen, part));
+}
+const partOf = (last) => last && last.turn + "." + last.part;
+
 const waterReturns = (index) => {
   const { x, z } = channels[index];
   return {
@@ -161,6 +215,7 @@ export const rememberEgypt = () => ({
   dug: state.cities.map((city) => city.dug),
   built: [...(state.built ?? [])],
   moving: new Set(onTheMove()),
+  festival: partOf(lastFestival()),
 });
 
 let waiting = []; // what hasn't been seen yet: { game, ...what there is to see }
@@ -170,12 +225,13 @@ let played = 0;
 export const timesWatched = () => played;
 
 /** Compares Egypt with how it was, and keeps back what there is to see. The map has to know the new state already. */
-export function noteChanges({ game, gods, dug, built, moving }, { statues = true } = {}) {
+export function noteChanges({ game, gods, dug, built, moving, festival }, { statues = true } = {}) {
   if (game !== state || window.__fast) {
     return false;
   }
   const same = (one, other) => buildingName(one) === buildingName(other);
   const sights = [
+    ...festivalToSee(festival),
     ...state.cities.flatMap((city, index) =>
       !gods[index] && hasWholeStatue(city) && !city.dead ? [givenGod(index)] : [],
     ),
@@ -227,7 +283,7 @@ async function play(sight) {
   byId("stagesays").textContent = sight.words;
   if (sight.curtain) {
     await closeCurtain(true);
-    waitForDaylight(sight.curtain);
+    (sight.begins ?? waitForDaylight)(sight.curtain);
     Object.assign(viewGoal, sight.view(0));
     Object.assign(view, viewGoal);
     sight.release?.();

@@ -177,6 +177,7 @@ const howLong = () => ({
 const whatBecomesOfThem = () => [
   {
     t: ATTACK.stopped.kill,
+    unlike: "gentle",
     f: () => {
       recordDeed("kill");
       return { who: "staffdoor", room: "yours", mood: "calm", text: ATTACK.stopped.killSaid };
@@ -184,6 +185,7 @@ const whatBecomesOfThem = () => [
   },
   {
     t: ATTACK.stopped.exile,
+    unlike: "very harsh",
     f: () => {
       recordDeed("mercy", 1);
       return { who: "staffdoor", room: "yours", mood: "calm", text: ATTACK.stopped.exileSaid };

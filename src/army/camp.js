@@ -116,6 +116,8 @@ export function visitCamp(city, long, evenings = long === "month" ? 3 : 1) {
     const { gold = 0, grain = 0, stone = 0 } = given;
     return {
       t: say(given.t),
+      unlike: given.unlike,
+      tags: given.deed?.[1],
       ...(given.sub ? { sub: given.sub } : {}),
       ok: () => state.gold >= gold && state.grain >= grain && state.stone >= stone,
       f: () => {

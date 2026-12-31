@@ -8,6 +8,7 @@ import { finishSplashes, startSplashes } from "../art/splash-models.js";
 import { hatesKing } from "../rules/cities.js";
 import { landMemory } from "../rules/land.js";
 import { state } from "../rules/state.js";
+import { drawOarWater } from "../movement/boats.js";
 import { landShows, peopleShow } from "../movement/river-people.js";
 import { workAt } from "../movement/river-clock.js";
 import { animateGoodsBoat, cargoProgress, kindOf, quayOf } from "./goods-boat.js";
@@ -85,5 +86,6 @@ export function animateDailyLife(time, keptClear, lateTime = time) {
       animateWalks(index, own, number + 48, Math.min(4, Math.floor(size / 7) + (content ? 1 : 0)));
     }
   });
+  drawOarWater();
   finishSplashes();
 }

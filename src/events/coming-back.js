@@ -9,8 +9,9 @@ import { state } from "../rules/state.js";
 import { CITIES } from "../text/cities.js";
 
 // Something to say to them. `does` is what it changes, and `cost` is taken from the stores.
-const reply = (t, text, { mood = "calm", who, does, cost } = {}) => ({
+const reply = (t, text, { mood = "calm", who, does, cost, unlike } = {}) => ({
   t,
+  unlike,
   ...(cost
     ? {
         sub:
@@ -291,6 +292,7 @@ onLater({
           "I’ll go and tell them before it gets dark, Pharaoh. One of them said that I was wasting my time in coming here, and I’d like to see her face.",
           {
             cost: { grain: 4 },
+            unlike: "very grasping",
             does: () => {
               cheerEveryone(3);
               recordDeed("fed", 1);

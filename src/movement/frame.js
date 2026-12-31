@@ -1,6 +1,7 @@
 // One frame of the map. Each moving thing has its own function; this calls them in order.
 import { animateGreatWalls } from "../art/great-wall.js";
 import { animateAtABuilding } from "../center-stage/at-a-building.js";
+import { animateFestival } from "../center-stage/festival.js";
 import { animateRaisingGods } from "../center-stage/raising-gods.js";
 import { animateArrivals } from "./arrival-people.js";
 import { animateWallBuilders } from "./wall-builders.js";
@@ -14,7 +15,9 @@ import { animateFading } from "../art/fading.js";
 import { animateGrowingCities } from "../art/great-city.js";
 import { animateLand } from "../art/living-land.js";
 import { startBoats } from "./boats-afloat.js";
+import { drawSailors } from "./sail-crews.js";
 import { startThings } from "../art/river-life-models.js";
+import { animateSails } from "../art/sails.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
 import { camera, renderer, stage } from "../art/stage.js";
 import { lightLamps } from "../art/town-lamps.js";
@@ -22,9 +25,10 @@ import { waterClock } from "../art/water.js";
 import { showWind } from "../art/wind.js";
 import { animateOvenSmoke } from "../art/workplaces.js";
 import { riverZ } from "../map/geography.js";
-import { animateArmyBoats, animateBarge, animateRiverBoats, barge } from "./boats.js";
+import { animateArmyBoats, animateBarge, animateRiverBoats, barge, drawBargeCrew } from "./boats.js";
 import { calmDown } from "./calm.js";
 import { downBehindTheBarge, flying, gliding, moveCamera, view } from "./camera.js";
+import { throughTheDoor } from "./court-flight.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
 import { animateGroundLights } from "./ground-light.js";
@@ -60,8 +64,11 @@ export function drawFrame(seconds) {
   const theirTime = lateTime - night.slept;
   const theirSeconds = landHoldsStill() || night.is ? 0 : seconds;
   const buildersSeconds = night.is ? 0 : seconds;
+  // The barge goes first, because the people on board have to be where it is in this picture.
+  animateBarge(realSeconds);
   startCrowd();
   startNight();
+  drawBargeCrew();
   animateWalkers(theirSeconds, theirTime);
   awake(() => animateHeldPeople(time));
   animateDockCrowds(theirSeconds, theirTime);
@@ -81,14 +88,16 @@ export function drawFrame(seconds) {
   awake(() => {
     animateArrivals(seconds, lateTime);
     animateRaisingGods(seconds, time);
+    animateFestival(seconds, time);
     animateAtABuilding(seconds, time);
   });
   animateRiverLife(theirSeconds, theirTime, seconds, time, lateTime);
   animateCityPeople(time);
   awake(() => animateTorchBearers(time));
+  drawSailors(seconds, time);
   finishCrowd();
+  animateSails(seconds);
   animateRiverBoats(seconds, time);
-  animateBarge(realSeconds);
   animateArmyBoats(seconds, time);
   animateLand(seconds, barge.st.x);
   animateWakes(realSeconds);
@@ -97,5 +106,7 @@ export function drawFrame(seconds) {
   animateOvenSmoke(time);
   blowSand(view.x, riverZ(view.x) * 0.6 + view.z);
   lightLamps(day.dark);
-  renderer.render(stage, camera);
+  if (!throughTheDoor()) {
+    renderer.render(stage, camera);
+  }
 }

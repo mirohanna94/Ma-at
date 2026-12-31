@@ -24,7 +24,7 @@ decisions are made. In the game since 2026-12-30.
 
 ## Where people go at night
 
-Asked on 2026-12-31: "Where do people go at night". Built the same day, and waiting for a yes to go live.
+Asked on 2026-12-31: "Where do people go at night". Approved the same day, and in the game.
 
 - At dusk everybody puts down what they hold, straightens up and walks to the nearest house. Nobody walks more than 13 seconds.
 - Whoever is further from a house sits by a camp fire with up to five others, and so does one in six of those who live nearby.

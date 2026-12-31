@@ -123,6 +123,7 @@ function payIsLate() {
       },
       {
         t: PAY.temple,
+        unlike: "very devout",
         f: () => {
           pleased(12);
           doDeed("You made the temple at Thebes feed the Medjay", { gods: -1, justice: 1 });
@@ -167,6 +168,7 @@ function tracksInTheSand() {
         ? [
             {
               t: TRACKS.feed,
+              unlike: "very harsh",
               sub: "Costs " + PAY_GRAIN + " grain",
               ok: () => state.grain >= PAY_GRAIN,
               f: () => {
@@ -198,6 +200,7 @@ function whatTwoMenSaid() {
       ? [
           {
             t: TWO_MEN.keeper,
+            unlike: "very guarded",
             f: () => {
               pleased(10);
               doDeed("You punished a false oath against two Medjay", { truth: 2, justice: 1 });
@@ -208,6 +211,7 @@ function whatTwoMenSaid() {
       : []),
     {
       t: TWO_MEN.talk,
+      unlike: "very harsh",
       f: () => {
         pleased(10);
         doDeed("You let two Medjay go who had spoken against you", { mercy: 2 });
@@ -216,6 +220,7 @@ function whatTwoMenSaid() {
     },
     {
       t: TWO_MEN.river,
+      unlike: "gentle",
       sub: TWO_MEN.riverSub,
       f: () => {
         recordDeed("kill");

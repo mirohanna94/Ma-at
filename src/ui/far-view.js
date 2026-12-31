@@ -4,6 +4,7 @@ import { farness } from "../movement/camera.js";
 import { countFarms } from "../rules/land.js";
 import { livingSettlements } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
+import { homeName } from "../palace/name.js";
 import { TAP_MEMPHIS } from "../text/childhood.js";
 import { workersAtHome } from "../rules/work.js";
 
@@ -23,6 +24,7 @@ export function refreshFarView() {
   }
   byId("info").hidden = true;
   byId("rt").textContent = state.childhood?.next === "s3" ? TAP_MEMPHIS : "Your Egypt, from the sea to Kush";
+  byId("rback").textContent = "Back to " + homeName();
   const citiesAlive = state.cities.filter((city) => !city.dead && !city.held).length;
   const countOf = (types) => state.built.filter((building) => types.includes(building.type)).length;
   const statues = state.cities.filter((city) => city.statue).length;
