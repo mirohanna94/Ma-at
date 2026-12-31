@@ -58,6 +58,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [A night to think about it](night-before-judging/) | Sleep on a court case: ask nobles to stay, talk it over at home, have somebody followed, and judge in the morning                  | In the game: `src/evening/`                                                                                                                                             |
 | [Palace walk](palace-walk/)                        | See the whole palace from above, tap a place, and stand in front of its real painted wall                                          | In the game: `src/ui/palace.js`, `src/events/palace.js`                                                                                                                 |
 | [Egypt showcase](egypt-showcase/)                  | A giant temple, a crowded city and desert places at true size, a flight for each season, and Thebes as its own menu                | Yes to the look, and "put it all in" for Thebes, which is in the game. The desert places and the flights are still a draft. The other cities are planned, one at a time |
+| [Farmland along the canals](farmland-along-canals/) | Side ditches open patches of farmland, the whole area turns green, and a few towns are proud of farming | Asked for (2026-12-31). A plan, waiting for a verdict. Nothing is built |
 
 ## Decided for the whole game
 
