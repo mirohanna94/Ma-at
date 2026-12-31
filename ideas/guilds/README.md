@@ -295,7 +295,7 @@ Woodcutters who cut everything get a lot at first and little later, because they
 
 ## Guilds that work together
 
-**Status:** built, waiting for a yes. Asked for (2026-12-30): "Really, the core of the game now is managing what guilds to work with
+**Status:** in the game, approved 2026-12-31. Asked for (2026-12-30): "Really, the core of the game now is managing what guilds to work with
 when." The pairs were agreed as ideas. Every number and scene is Claude's.
 
 | Who                    | What they do together                                                                                         | Code                                                         |

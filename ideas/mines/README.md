@@ -35,7 +35,7 @@ Egypt to be different", and if an army comes down it, you can go and destroy it.
 
 Yousef's idea (2026-12-30): when you're about to build a road to a mine, "your mining guild leader may come and say it may not be
 worth it as the mine is drying up soon". That a greedy leader may lie, so that his own people can dig it quietly, was liked too
-("oooooh gross"), with "your spy can catch it too". **Built, not in the live game. Waiting for a yes.**
+("oooooh gross"), with "your spy can catch it too". **In the game, approved 2026-12-31.**
 
 - **The master builder can be asked how long a mine will last.** Without a miners' guild he doesn't know. With one he passes on
   what its master says, in years.
@@ -63,7 +63,7 @@ Claude's picks, not ruled on: every number and scene, that he only lies about go
 
 ## Timber from the woodcutters
 
-Built, waiting for a yes. A woodcutters' guild can send props to a mine that is getting thin, and the miners dig out the pillars of
+In the game, approved 2026-12-31. A woodcutters' guild can send props to a mine that is getting thin, and the miners dig out the pillars of
 rock that held the roof up. The rules and the history are in
 [Guilds that work together](../guilds/README.md#guilds-that-work-together).
 
