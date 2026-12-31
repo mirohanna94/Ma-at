@@ -116,13 +116,18 @@ function hull({ from, to, steps, beam, foot, rim, planks, edge, deck, sink }) {
 }
 
 // Cloth that shows from both sides. `at` gives the place for `across` and `up`, both from 0 to 1.
-export function cloth(at, acrossSteps, upSteps) {
+// `look` gives another colour for a piece of it, or null where there's a hole.
+export function cloth(at, acrossSteps, upSteps, look = () => undefined) {
   const faces = [];
   for (let i = 0; i < acrossSteps; i++) {
     for (let j = 0; j < upSteps; j++) {
       const corner = (moreAcross, moreUp) => at((i + moreAcross) / acrossSteps, (j + moreUp) / upSteps);
       const corners = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 0), corner(1, 1), corner(0, 1)];
-      const colour = i % 2 ? SEAM : LINEN;
+      const own = look(i, j);
+      if (own === null) {
+        continue;
+      }
+      const colour = own ?? (i % 2 ? SEAM : LINEN);
       faces.push({ corners, colour }, { corners: corners.toReversed(), colour });
     }
   }
@@ -270,8 +275,27 @@ const turned = ([x, y, z]) => [
   MAST_AT + 0.1 - x * Math.sin(BRACED) + z * Math.cos(BRACED),
 ];
 
+// Holes and patches in an old sail, by how far across and how far up they are.
+const [HOLE, OLD_PATCH, NEW_PATCH] = [null, "#a88d5f", "#c4ab7c"];
+const RAGS = {
+  "0 0": HOLE,
+  "1 0": HOLE,
+  "0 1": HOLE,
+  "4 0": HOLE,
+  "7 3": HOLE,
+  "7 4": HOLE,
+  "9 0": HOLE,
+  "9 1": HOLE,
+  "2 3": OLD_PATCH,
+  "3 3": OLD_PATCH,
+  "2 4": OLD_PATCH,
+  "5 2": NEW_PATCH,
+  "6 1": OLD_PATCH,
+  "8 4": NEW_PATCH,
+};
+
 // Wider than it is high, between two yards, as in the tomb paintings.
-export function cedarBoat() {
+export function cedarBoat({ torn = false } = {}) {
   const width = 3.1;
   const low = 1.5;
   const high = 3.65;
@@ -284,6 +308,7 @@ export function cedarBoat() {
       ]),
     10,
     6,
+    torn ? (i, j) => RAGS[`${i} ${j}`] : undefined,
   );
   const yard = (height, thick) =>
     pole(turned([-width / 2 - 0.15, height, 0]), turned([width / 2 + 0.15, height, 0]), thick, SPAR);

@@ -10,8 +10,15 @@ import { carryToBoat } from "./to-the-boat.js";
 import { shareOf } from "./yard-months.js";
 
 const { ROLLS, ROLL_TAKES, TAKES, TAKING, ROLL_FROM, ROLLED, TIED_FROM, TIED, HANDED_FROM, HANDED } = PAPYRUS;
+// How many rolls people make by what they know, one every so many seconds.
+export const ROLLS_BY_SKILL = [
+  { rolls: 1, every: 30 },
+  { rolls: 2, every: 24 },
+  { rolls: 4, every: 15 },
+  { rolls: ROLLS, every: ROLL_TAKES },
+];
 const TOGETHER = TAKES.length; // sheets in one roll
-const ON_PILE = TOGETHER * 2; // at the beginning
+const onPile = (rolls) => TOGETHER * Math.min(rolls, 2); // at the beginning
 const LIFTS = PAPYRUS.LIFTED - TIED;
 const LIFTED_BY = 0.72; // how much of the movement it takes until the roll is in front of the chest
 const THICK = 0.085;
@@ -34,7 +41,7 @@ const BESIDE_THE_BOAT = 0.84;
 const smooth = (share) => share * share * (3 - 2 * share);
 const mix = (from, to, share) => from + (to - from) * share;
 
-const FIELD = (ROLLS - 2) * TOGETHER; // sheets that still dry in the sun
+const inTheSun = (rolls) => Math.max(0, rolls - 2) * TOGETHER; // sheets that still dry there
 export const sheetAt = (i) => [-1.05 + (i % 6) * 0.42, -0.7 + Math.floor(i / 6) * 0.36];
 const lift = (i) => 0.03 + i * 0.016;
 
@@ -44,31 +51,34 @@ const BY_PILE = [-0.16, -0.06];
 const PICKS = 0.95;
 const GATHERS_FROM = 2; // seconds into a roll
 // The nearest row first, and in it whichever end is taken on the way.
-const trips = Array.from({ length: FIELD / TOGETHER }, (_, trip) => {
-  const last = FIELD - 1 - trip * TOGETHER;
-  const sheets = [last, last - 1, last - 2];
-  const steps = sheets.flatMap((sheet, n) => {
-    const [along, away] = sheetAt(sheet);
-    const carries = Array.from({ length: n }, (_, i) => ["papyrusSheet", 0, i * 0.016, SHEET_SIZE]);
-    return [
-      { to: [along, away + 0.28], ...(n && { carries }) },
-      { does: "stoop", lasts: PICKS, faces: [0, -1], name: `picks${n}`, ...(n && { carries }) },
-    ];
+const tripsFor = (field) =>
+  Array.from({ length: field / TOGETHER }, (_, trip) => {
+    const last = field - 1 - trip * TOGETHER;
+    const sheets = [last, last - 1, last - 2];
+    const steps = sheets.flatMap((sheet, n) => {
+      const [along, away] = sheetAt(sheet);
+      const carries = Array.from({ length: n }, (_, i) => ["papyrusSheet", 0, i * 0.016, SHEET_SIZE]);
+      return [
+        { to: [along, away + 0.28], ...(n && { carries }) },
+        { does: "stoop", lasts: PICKS, faces: [0, -1], name: `picks${n}`, ...(n && { carries }) },
+      ];
+    });
+    const all = sheets.map((_, i) => ["papyrusSheet", 0, i * 0.016, SHEET_SIZE]);
+    return {
+      sheets,
+      ...errand(BY_PILE, [
+        ...steps,
+        { to: BY_PILE, carries: all },
+        { does: "stoop", lasts: PICKS, faces: [0, 1], name: "puts" },
+      ]),
+    };
   });
-  const all = sheets.map((_, i) => ["papyrusSheet", 0, i * 0.016, SHEET_SIZE]);
-  return {
-    sheets,
-    ...errand(BY_PILE, [
-      ...steps,
-      { to: BY_PILE, carries: all },
-      { does: "stoop", lasts: PICKS, faces: [0, 1], name: "puts" },
-    ]),
-  };
-});
+const TRIPS = Object.fromEntries(ROLLS_BY_SKILL.map(({ rolls }) => [rolls, tripsFor(inTheSun(rolls))]));
 
-function gather(place, number, seconds) {
-  const trip = Math.floor((seconds - GATHERS_FROM) / ROLL_TAKES);
-  const into = seconds - GATHERS_FROM - trip * ROLL_TAKES;
+function gather(place, number, seconds, { rolls, every }) {
+  const trips = TRIPS[rolls];
+  const trip = Math.floor((seconds - GATHERS_FROM) / every);
+  const into = seconds - GATHERS_FROM - trip * every;
   trips.forEach(({ sheets, named }, n) => {
     sheets.forEach((sheet, i) => {
       const picks = named[`picks${i}`];
@@ -98,7 +108,7 @@ function gather(place, number, seconds) {
   }
   if (step.name === "puts") {
     const hands = handsAt(place, step.from, step.faces);
-    const lying = pileAt(seconds, trip);
+    const lying = pileAt(seconds, trip, { rolls, every });
     now.sheets.forEach((_, i) => {
       const from = { ...hands, y: hands.y + i * 0.016 };
       moves(
@@ -114,14 +124,14 @@ function gather(place, number, seconds) {
 }
 
 // How many sheets lie on the pile. `brought` is how many times it has been filled up.
-const takenBy = (seconds) => {
-  const roll = Math.floor(seconds / ROLL_TAKES);
-  const into = seconds % ROLL_TAKES;
+const takenBy = (seconds, { rolls, every }) => {
+  const roll = Math.floor(seconds / every);
+  const into = seconds % every;
   return (
-    Math.min(ROLLS, roll) * TOGETHER + (roll < ROLLS ? TAKES.filter((start) => into >= start).length : 0)
+    Math.min(rolls, roll) * TOGETHER + (roll < rolls ? TAKES.filter((start) => into >= start).length : 0)
   );
 };
-const pileAt = (seconds, brought) => ON_PILE + brought * TOGETHER - takenBy(seconds);
+const pileAt = (seconds, brought, plan) => onPile(plan.rolls) + brought * TOGETHER - takenBy(seconds, plan);
 
 // ---- The one who rolls ----
 
@@ -173,18 +183,23 @@ function drawStrip(place, into) {
 
 const away = [0, -1];
 const towards = [TAKES_IT[0] - SITS[0], TAKES_IT[1] - SITS[1]];
-const rolling = errand(SITS, [
-  { does: "takeSheet", lasts: ROLL_FROM, faces: away, name: "takes" },
-  { does: "rollUp", lasts: ROLLED - ROLL_FROM, faces: away, name: "rolls" },
-  { does: "tie", lasts: TIED - ROLLED, faces: away },
-  { does: "pickUp:tiedRoll", lasts: LIFTS, faces: away, beat: (share) => share * LIFTED_BY },
-  { does: "handOver", lasts: HANDED - PAPYRUS.LIFTED, faces: towards, name: "gives" },
-  { does: "takeSheet", lasts: ROLL_TAKES - HANDED, faces: away, beat: () => 0 },
-]);
+const rollingEvery = (every) =>
+  errand(SITS, [
+    { does: "takeSheet", lasts: ROLL_FROM, faces: away, name: "takes" },
+    { does: "rollUp", lasts: ROLLED - ROLL_FROM, faces: away, name: "rolls" },
+    { does: "tie", lasts: TIED - ROLLED, faces: away },
+    { does: "pickUp:tiedRoll", lasts: LIFTS, faces: away, beat: (share) => share * LIFTED_BY },
+    { does: "handOver", lasts: HANDED - PAPYRUS.LIFTED, faces: towards, name: "gives" },
+    // Whoever is slow sits back for a while before the next one.
+    ...(every > ROLL_TAKES ? [{ does: "sit", lasts: every - ROLL_TAKES, faces: away, loops: true }] : []),
+    { does: "takeSheet", lasts: ROLL_TAKES - HANDED, faces: away, beat: () => 0 },
+  ]);
 
-function roll(place, number, seconds) {
-  const done = seconds >= ROLLS * ROLL_TAKES;
-  const into = done ? 0 : seconds % ROLL_TAKES;
+const ROLLING = Object.fromEntries(ROLLS_BY_SKILL.map(({ every }) => [every, rollingEvery(every)]));
+
+function roll(place, number, seconds, { rolls, every }) {
+  const done = seconds >= rolls * every;
+  const into = done ? 0 : seconds % every;
   if (done) {
     const rests = errand(SITS, [{ does: "sit", lasts: 9999, faces: [0.4, -1], beat: () => seconds }]);
     drawErrand(place, rests, 1, number);
@@ -197,7 +212,7 @@ function roll(place, number, seconds) {
       (TAKES.reduce((sum, start) => sum + shareOf(into, start - 0.1, start + TAKING), 0) % TOGETHER) * 100,
     rolls: (share) => mirror * (0.001 + share) * 100,
   };
-  const steps = rolling.steps.map((step) => ({ ...step, beat: beats[step.name] ?? step.beat }));
+  const steps = ROLLING[every].steps.map((step) => ({ ...step, beat: beats[step.name] ?? step.beat }));
   const { step, hands } = drawErrand(place, { steps }, into, number);
   if (step.name === "gives" && into < HANDED_FROM) {
     putThing("tiedRoll", hands.x, hands.y, hands.z, hands.turn);
@@ -208,8 +223,6 @@ function roll(place, number, seconds) {
 
 const TO_THE_BOAT = {
   thing: "tiedRoll",
-  count: ROLLS,
-  every: ROLL_TAKES,
   handed: HANDED_FROM,
   gives: SITS,
   gets: TAKES_IT,
@@ -219,12 +232,13 @@ const TO_THE_BOAT = {
   slot: (n) => [-0.3 + (n % 3) * 0.3, 0.1 + Math.floor(n / 3) * 0.08],
 };
 
-export function rollPapyrus(place, number, seconds, time) {
+// `plan` is one of ROLLS_BY_SKILL.
+export function rollPapyrus(place, number, seconds, time, plan) {
   put("goodsMat", place, SITS[0], 0.36, 0, [1.12, 1, 0.62], 0.014);
-  const brought = gather(place, number + 1, seconds);
-  for (let i = 0; i < pileAt(seconds, brought); i++) {
+  const brought = gather(place, number + 1, seconds, plan);
+  for (let i = 0; i < pileAt(seconds, brought, plan); i++) {
     put("papyrusSheet", place, ...PILE, 0, SHEET_SIZE, lift(i));
   }
-  roll(place, number, seconds);
-  carryToBoat(place, TO_THE_BOAT, seconds, number + 3, time);
+  roll(place, number, seconds, plan);
+  carryToBoat(place, { ...TO_THE_BOAT, count: plan.rolls, every: plan.every }, seconds, number + 3, time);
 }

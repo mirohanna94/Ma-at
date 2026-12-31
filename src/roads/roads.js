@@ -1,7 +1,7 @@
 // The roads that a pharaoh has laid, and the canals, which are the same people's work. Only a builders' guild can lay one, one
 // at a time, and the desert takes back one that nobody looks after. This file knows which roads there are and what each is worth, and imports as little as it can, because the
 // mine, the border and the drawing all ask it. roads-season.js is what happens as a season ends, and scenes.js what people say.
-import { crewOfGuild, guildPower, guildsOf } from "../guilds/guilds.js";
+import { crewOfGuild, guildPower, guildsOf, isWholeGuild } from "../guilds/guilds.js";
 import { expertsGoTo, jobAt, nobodyStaysForNothing, taskPower } from "../guilds/guild-tasks.js";
 import { cuttingTakes } from "../canals/woods-in-the-way.js";
 import { state } from "../rules/state.js";
@@ -68,7 +68,7 @@ export function roadIsWorth(id) {
 
 export const buildersGuild = () =>
   guildsOf("builders")
-    .filter((guild) => guild.how !== "learning" && !guild.closed && crewOfGuild(guild))
+    .filter((guild) => isWholeGuild(guild) && !guild.closed && crewOfGuild(guild))
     .sort((one, other) => crewOfGuild(other).men - crewOfGuild(one).men)[0];
 
 export const buildersLove = () => crewOfGuild(buildersGuild() || {})?.love ?? 0;

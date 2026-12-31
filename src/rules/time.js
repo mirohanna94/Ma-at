@@ -28,6 +28,7 @@ export function seenThisSeason(cityIndex) {
 export function canSailTo(cityIndex) {
   return (
     boatReady() &&
+    !state.opening &&
     !seenThisSeason(cityIndex) &&
     !state.cities[cityIndex].held &&
     !(state.childhood && cityIndex !== FIRST_CITY)

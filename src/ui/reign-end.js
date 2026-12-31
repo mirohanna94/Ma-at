@@ -1,7 +1,7 @@
 // The screens at the end of a reign.
 import { scrollAtTheEnd } from "../rules/books.js";
 import { inUnits } from "../text/amounts.js";
-import { skyLight, sunLight } from "../art/stage.js";
+import { mournLand } from "../art/daylight.js";
 import { byId, make } from "../lib/dom.js";
 import { finishReign, reignVerdict, succession } from "../rules/reign.js";
 import { state } from "../rules/state.js";
@@ -30,20 +30,23 @@ export async function endReign() {
   setBusy(true);
   const verdict = reignVerdict();
   sound.sfx("gong");
-  skyLight.intensity = 0.35;
-  sunLight.intensity = 0.7;
+  mournLand(true);
   byId("hud").hidden = true;
   byId("tags").hidden = true;
   sound.mode("hall");
   const crowdLine = verdict.met
     ? "They are lined up along both banks, all the way to the bend, saying your name. You swore an oath in front of them and you kept it."
-    : verdict.oath === "giver"
+    : !verdict.oath
       ? "A few people come down to the river. “" +
         (state.king.f ? "She" : "He") +
-        " said nobody would go hungry,” says one. Nobody answers her."
-      : "A few people come down to the river. “" +
-        (state.king.f ? "She swore she" : "He swore he") +
-        " would,” somebody says. “They all swear.” Then they go home, because it’s getting dark.";
+        " never got as far as swearing anything,” somebody says. “I’d have liked to hear it.” Then they go home, because it’s getting dark."
+      : verdict.oath === "giver"
+        ? "A few people come down to the river. “" +
+          (state.king.f ? "She" : "He") +
+          " said nobody would go hungry,” says one. Nobody answers her."
+        : "A few people come down to the river. “" +
+          (state.king.f ? "She swore she" : "He swore he") +
+          " would,” somebody says. “They all swear.” Then they go home, because it’s getting dark.";
   await showPage(
     DEATH_LINES[verdict.how](verdict.king) +
       (verdict.nick ? " " + (state.king.f ? "She" : "He") + " was called “" + verdict.nick + ".”" : ""),
@@ -79,7 +82,9 @@ export async function endReign() {
         : passed
           ? [
               "Scorned, and pure.",
-              "They will say you never did what you swore to do. Osiris moves over and makes room for you.",
+              (verdict.oath
+                ? "They will say you never did what you swore to do."
+                : "They hardly had time to learn your name.") + " Osiris moves over and makes room for you.",
             ]
           : ["Scorned, and eaten.", "No song, and nobody left to hear it."];
   const entries = state.log
@@ -103,8 +108,7 @@ export async function endReign() {
   succession();
   byId("hud").hidden = false;
   byId("tags").hidden = false;
-  skyLight.intensity = 1.75;
-  sunLight.intensity = 2.3;
+  mournLand(false);
   refreshHud();
   byId("hud").hidden = false;
   while (state.q.length && state.q[0].kind === "claim") {
@@ -204,7 +208,7 @@ function showWholeStory() {
             ". " +
             ending.years +
             " years. " +
-            (ending.met ? "Kept the oath" : "Broke the oath") +
+            (ending.met ? "Kept the oath" : ending.oath === null ? "Never swore an oath" : "Broke the oath") +
             ", " +
             (ending.pass ? "and the heart was light." : "and the heart was eaten."),
         ),

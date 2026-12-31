@@ -6,6 +6,7 @@ import { bankWork, put, work } from "./bank-work.js";
 import { foldCloth } from "./packing.js";
 import { BUNDLE_TAKES, BUNDLES } from "./packing-times.js";
 import { workAt } from "./river-clock.js";
+import { childrenCopy, skillShown } from "./skill-shown.js";
 import { landShows, peopleShow } from "./river-people.js";
 import { fallen } from "./strokes.js";
 import { drawSupply, supply } from "./supplies.js";
@@ -42,17 +43,33 @@ const soaks = supply({
 
 // Cloth that is cut from the looms, and spread out on the grass a month later.
 const LENGTHS = 3;
+// How many bundles they fold by what they know, one every so many seconds, and how many of those already lie on the grass.
+const CLOTH = [
+  { bundles: 1, every: 30, onTheGrass: 1 },
+  { bundles: 2, every: 26, onTheGrass: 1 },
+  { bundles: 3, every: 19, onTheGrass: 1 },
+  { bundles: BUNDLES, every: BUNDLE_TAKES, onTheGrass: BUNDLES - LENGTHS },
+];
 const FOLDED = [0.3, 0.05, 0.2];
 const clothPile = (n) => [1.22, -0.5, 0.02 + n * 0.05, { size: FOLDED }];
 const loomAt = (n) => [-0.95 + (n % 2) * 1.15, -0.45];
-const cuts = supply({
-  ...{ thing: "looseCloth", count: LENGTHS, every: 19, starts: 14, size: FOLDED, grows: true },
-  waits: [0.72, 0.1],
-  from: (n) => [...loomAt(n), 0.06, { size: [0.5, 0.01, 0.34] }],
-  near: (n) => [loomAt(n)[0] + 0.42, -0.2],
-  to: clothPile,
-  beside: () => [0.95, -0.35],
-});
+const cuts = CLOTH.map(({ bundles, onTheGrass }) =>
+  supply({
+    ...{
+      thing: "looseCloth",
+      count: Math.max(1, bundles - onTheGrass),
+      every: 19,
+      starts: 14,
+      size: FOLDED,
+      grows: true,
+    },
+    waits: [0.72, 0.1],
+    from: (n) => [...loomAt(n), 0.06, { size: [0.5, 0.01, 0.34] }],
+    near: (n) => [loomAt(n)[0] + 0.42, -0.2],
+    to: clothPile,
+    beside: () => [0.95, -0.35],
+  }),
+);
 
 // Row by row, away from the river. It's pulled up by the roots, so nothing is left standing.
 function pullFlax(place, number, time, done, seconds) {
@@ -97,7 +114,7 @@ function soakAndSpin(place, number, time, _, seconds) {
   drawSupply(place, soaks, seconds, number + 5, { clock: beat });
 }
 
-function weave(place, number, time, _, seconds) {
+function weave(place, number, time, _, seconds, { step }) {
   const beat = time * 3 + number;
   for (let i = 0; i < 2; i++) {
     const along = -0.95 + i * 1.15;
@@ -106,31 +123,33 @@ function weave(place, number, time, _, seconds) {
     put("standingLoom", place, along + 0.1, 0.5);
     work(place, along + 0.1, 0.82, [0, -1], "drill", number + 2 + i, beat + i * 3);
   }
-  drawSupply(place, cuts, seconds, number + 4, { clock: beat });
+  drawSupply(place, cuts[step], seconds, number + 4, { clock: beat });
 }
 
 const clothAt = (i) => [-0.75 + (i % 2) * 0.12, 0.95 - i * 0.32];
 
-const ON_THE_GRASS = BUNDLES - LENGTHS; // before the others are spread out
-const spreads = supply({
-  ...{ thing: "looseCloth", count: LENGTHS, every: BUNDLE_TAKES, starts: 1.5, size: FOLDED },
-  waits: [0.42, -0.42],
-  from: (n) => clothPile(LENGTHS - 1 - n),
-  near: () => [0.95, -0.35],
-  to: (n) => [...clothAt(n + ON_THE_GRASS), 0.02, { size: [1.15, 0.018, 0.24] }],
-  beside: (n) => [clothAt(n + ON_THE_GRASS)[0] + 0.2, clothAt(n + ON_THE_GRASS)[1] - 0.3],
-});
+const spreads = CLOTH.map(({ bundles, every, onTheGrass }) =>
+  supply({
+    ...{ thing: "looseCloth", count: bundles - onTheGrass, every, starts: 1.5, size: FOLDED },
+    waits: [0.42, -0.42],
+    from: (n) => clothPile(bundles - onTheGrass - 1 - n),
+    near: () => [0.95, -0.35],
+    to: (n) => [...clothAt(n + onTheGrass), 0.02, { size: [1.15, 0.018, 0.24] }],
+    beside: (n) => [clothAt(n + onTheGrass)[0] + 0.2, clothAt(n + onTheGrass)[1] - 0.3],
+  }),
+);
 
 // One length after another is taken off the grass, folded and tied, and goes on board. Fresh ones are spread out to whiten.
-function whitenAndLoad(place, number, time, _, seconds) {
+function whitenAndLoad(place, number, time, _, seconds, { step }) {
+  const { bundles, every, onTheGrass } = CLOTH[step];
   const beat = time * 3 + number;
-  const taken = Math.floor(seconds / BUNDLE_TAKES) + 1;
-  for (let i = taken; i < ON_THE_GRASS; i++) {
+  const taken = Math.floor(seconds / every) + 1;
+  for (let i = taken; i < onTheGrass; i++) {
     put("clothOnGrass", place, ...clothAt(i));
   }
-  const keeps = (n) => n + ON_THE_GRASS >= taken;
-  drawSupply(place, spreads, seconds, number + 6, { clock: beat, keeps });
-  foldCloth(place, number, beat, seconds, clothAt, time);
+  const keeps = (n) => n + onTheGrass >= taken;
+  drawSupply(place, spreads[step], seconds, number + 6, { clock: beat, keeps });
+  foldCloth(place, number, beat, seconds, clothAt, time, CLOTH[step]);
   work(place, 1.42, 0.3, [-1, 0.3], "write", number + 2, beat);
 }
 
@@ -143,6 +162,8 @@ export function animateLinen(time) {
     }
     const { month, age } = workAt(place.x);
     const done = clamp(age / A_MONTH, 0.05, 1);
-    MONTHS_WORK[month - 1](place, 2900 + index * 8, time + index * 7, done, age);
+    const skill = skillShown(place);
+    MONTHS_WORK[month - 1](place, 2900 + index * 8, time * skill.pace + index * 7, done, age, skill);
+    childrenCopy(place, skill, { from: [-1.15, 1.42], thing: "childsWeaving" }, time);
   });
 }

@@ -1,8 +1,7 @@
 // What the pharaoh pays for a guild, where he can see it go. In the first month it's carried up from the river to a row behind the
 // yard. In the other three, one thing after another is fetched from there: the grain goes to the cook and into everybody's bowls,
 // and the wood, linen or stone to the people who work it. A guild that goes short has a short row.
-import { guildById } from "../guilds/guilds.js";
-import { TRADES } from "../guilds/trades.js";
+import { guildById, yearlyOf } from "../guilds/guilds.js";
 import { clamp } from "../lib/maths.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
@@ -38,7 +37,7 @@ const COOK = [1.55, 0.95];
 // Grain first, because that's what everybody needs, and at least one of everything.
 function rowOf(guild) {
   const share = { thriving: 2, struggling: 1.2, fading: 0.7 }[guild.how] ?? 1;
-  const needs = Object.entries(TRADES[guild.trade].yearly).sort(
+  const needs = Object.entries(yearlyOf(guild)).sort(
     ([one], [other]) => (other === "grain") - (one === "grain"),
   );
   const all = needs.flatMap(([thing, amount]) =>

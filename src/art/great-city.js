@@ -35,6 +35,7 @@ import { world } from "./stage.js";
 import { wallSoFar } from "./wall-rows.js";
 import { aged } from "./worn.js";
 import { chance, noise } from "../lib/chance.js";
+import { godsToCome } from "../center-stage/on-the-way.js";
 import { clamp, lerp } from "../lib/maths.js";
 import {
   CITIZEN_SIZE,
@@ -291,9 +292,9 @@ function standGods(city) {
   if (city.home !== home) {
     city.home = home;
     city.gods.clear();
-    const { heads, group } = buildTempleGods(CITY_SPOTS[home].id);
+    const { heads, figures, group } = buildTempleGods(CITY_SPOTS[home].id);
     city.gods.add(group);
-    city.heads = heads;
+    Object.assign(city, { heads, figures });
   }
 }
 
@@ -691,7 +692,7 @@ function animateCity(city) {
       city.temple.old.visible = false;
     }
     const { statue } = state.cities[plan.index];
-    city.gods.visible = !!statue;
+    city.gods.visible = !!statue && !godsToCome.has(plan.index);
     if (statue) {
       standGods(city);
       city.heads.forEach((head) => (head.visible = !statue.cut));

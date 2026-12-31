@@ -55,6 +55,8 @@ import { grownChildrenPassSeason } from "./grown-children.js";
 import { askWhoGoesHungry } from "./hunger.js";
 import { landPassesSeason } from "./land.js";
 import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
+import { stoneWaitsForTheFlood } from "../events/before-the-flood.js";
+import { acaciaIsWantedTwice } from "../events/acacia-wanted.js";
 import { harbourPassSeason } from "./harbour-season.js";
 import { inventionsCome } from "./learning.js";
 import { roadsPassSeason } from "../roads/roads-season.js";
@@ -83,6 +85,8 @@ import { WINE_NOTES } from "../text/wine.js";
 import { stablePassesSeason } from "../horses/scenes.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
+import { deedsFade } from "./nature.js";
+import { changeIsNoticed } from "./noticed.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
 import { ordersPassSeason } from "./changed-orders.js";
 import { plotPace, plottersPassSeason, readyToStrike } from "./plotters.js";
@@ -93,9 +97,10 @@ import { riverPasses, wetQuays } from "./river.js";
 import { sicknessPasses } from "./sickness.js";
 import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
+import { swearInFrontOfTheCourt } from "./swearing.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
-import { stoneNeeded, townsPassSeason } from "./towns.js";
+import { guildsIntroduceThemselves, stoneNeeded, townsPassSeason } from "./towns.js";
 import { monthsNextSeason, monthsSpent } from "./time.js";
 import { TURNED, turnedPriestActs, willPlot } from "./turned.js";
 import { caravansReturn } from "./trade.js";
@@ -418,12 +423,18 @@ export function passSeason() {
     feluccasPassSeason();
     harbourPassSeason();
     guildsPassSeason();
+    stoneWaitsForTheFlood();
+    acaciaIsWantedTwice();
     roadsPassSeason();
     armyPassesSeason(stoneUsed > 0);
     familiesPassSeason();
     stablePassesSeason(stoneUsed > 0);
   }
   changeOfHeart();
+  changeIsNoticed();
+  deedsFade();
+  guildsIntroduceThemselves();
+  swearInFrontOfTheCourt();
   return state;
 }
 

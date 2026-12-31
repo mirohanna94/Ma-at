@@ -7,12 +7,12 @@ import { toolsHelp } from "./copper-goods.js";
 import { FULL_CREW } from "./city-crews.js";
 import { landMemory } from "./land.js";
 import { state } from "./state.js";
-import { shopSkill } from "./workshops.js";
+import { shopShare } from "./workshops.js";
 
 export const WHAT_TO_CARVE = ["pharaoh", "god", "names"];
 const WORK = { pharaoh: 6, god: 5, names: 4 }; // what each takes
 export const STONE = { pharaoh: 2, god: 2, names: 1 };
-const CARVED = { other: 1, good: 1.7, best: 2.5 }; // by a full crew in a season
+const CARVED = 2.5; // by a full crew of a guild in a season
 const ON_THE_MAP = { pharaoh: "pharaoh", god: "sphinx", names: "namingStone" };
 
 const round = (number) => Math.round(number * 100) / 100;
@@ -31,7 +31,7 @@ export const blockOf = (crew) => state.carving?.blocks[crew.id];
 export const shareInASeason = (crew, block) => carvesInASeason(crew) / WORK[block.what];
 export const shareDone = (block) => Math.min(1, block.done / WORK[block.what]);
 export const carvesInASeason = (crew) =>
-  (CARVED[shopSkill(crew, "statues")] * toolsHelp("statues") * crew.men) / FULL_CREW;
+  (CARVED * shopShare(crew, "statues") * toolsHelp("statues") * crew.men) / FULL_CREW;
 export const seasonsLeft = (crew, block) =>
   Math.max(1, Math.ceil((WORK[block.what] - block.done) / carvesInASeason(crew) - 0.01));
 

@@ -303,6 +303,7 @@ const BUILDERS = {
   felucca: { copy: "felucca", look: () => PAINTED },
   feluccaTiedUp: { copy: "feluccaTiedUp", look: () => PAINTED },
   cedarBoat: { copy: "cedarBoat", look: () => PAINTED },
+  cedarBoatTorn: { copy: "cedarBoatTorn", look: () => PAINTED },
   cedarBoatTiedUp: { copy: "cedarBoatTiedUp", look: () => PAINTED },
   cedarBoatRowing: { copy: "cedarBoatRowing", look: () => PAINTED },
   canoe: { copy: "canoe", look: () => PAINTED },

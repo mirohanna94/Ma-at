@@ -8,6 +8,7 @@ import { COURT } from "../map/palace-spot.js";
 import { flyBack, flyToCourt } from "../movement/camera.js";
 import { awayInPalace, comeDown } from "../movement/palace-camera.js";
 import { atTheWall, flight, hurryFlight, inTheAir, standBefore } from "../movement/court-flight.js";
+import { showChanges } from "./center-stage.js";
 import { drawPagePart } from "./draw-page-part.js";
 import { readyCourt } from "./wall-picture.js";
 
@@ -131,6 +132,7 @@ export async function flyOut() {
   await flyBack();
   if (!atTheWall()) {
     document.body.classList.remove("at-court"); // the names on the map come back once the map is there again
+    await showChanges(); // what was decided in front of the wall
   }
 }
 

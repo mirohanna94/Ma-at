@@ -27,7 +27,7 @@
 ## Numbers (Claude's choice, not reviewed)
 
 - A statue or a sphinx uses 200 blocks, and a stone with names uses 100.
-- The best crew needs three seasons for a statue and two for the others. Beginners need six, five and four.
+- The best crew needs three seasons for a statue and two for the others. A school needs four for a statue, and people who have only practised eight.
 
 ## What the test games showed
 

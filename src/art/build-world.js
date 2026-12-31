@@ -32,9 +32,11 @@ import { buildHippoPool } from "./hippo-pool.js";
 import { buildWorkplaces } from "./workplaces.js";
 import { buildBoats } from "../movement/boats.js";
 import { buildCityPeople } from "../movement/city-people.js";
+import { buildTownLamps } from "./town-lamps.js";
 import { buildTorches } from "../movement/torch-bearers.js";
 import { buildFerries } from "../movement/ferries.js";
 import { buildDust } from "../movement/dust.js";
+import { buildGroundLights } from "../movement/ground-light.js";
 
 export function buildWorld() {
   buildStage();
@@ -60,6 +62,7 @@ export function buildWorld() {
   buildBodies(peopleFiles);
   loadRecordings(peopleFiles);
   buildDust();
+  buildGroundLights();
   buildBlownSand();
   buildPalaceQuay();
   buildBoats();
@@ -75,4 +78,5 @@ export function buildWorld() {
   buildHippoPool();
   buildWildAnimals();
   buildTorches();
+  buildTownLamps();
 }

@@ -200,7 +200,7 @@ export const PAGES = [
     real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. An official called Weni, more than a thousand years before this game, wrote that he built a cargo boat of acacia, about thirty metres long, in only seventeen days. Boats made of cedar had acacia in them too, because the long tongues that held their planks together were cut from it. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis. Pieces of pottery from the time of Ramesses the Second list ten boats that brought 64 blocks of sandstone to a temple, with five to seven blocks on each. Those were big. About three hundred years before the game, one pharaoh was in a hurry with his temples, and his builders used small blocks instead, all of one size, about half a metre long.",
     guess:
       "Cedar gives longer and straighter planks than acacia, so it was wanted for the finest boats. How many ordinary cargo boats had any of it in them, nobody can say.",
-    made: "In the game a big cargo boat takes cedar, and only woodcutters can get timbers for one out of acacia. In truth most were built from the wood at home. How soon a boat wears out, and how much wood mends her, are ours. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. How often a boat goes to Aswan for stone, and that she takes thirty-six small blocks each time, are our guesses as well. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
+    made: "In the game a big cargo boat takes cedar, and only woodcutters can get timbers for one out of acacia, or cut it to mend her. In truth most were built from the wood at home. How soon a boat wears out, and how much wood mends her, are ours. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. How often a boat goes to Aswan for stone, and that she takes thirty-six small blocks each time, are our guesses as well. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
     from: [
       wiki("Baris_(ship)", "Baris (ship)"),
       { t: "The autobiography of Weni", u: "https://www.ganino.com/anteanus/autobiography_weni" },
@@ -376,7 +376,7 @@ export const PAGES = [
     real: "The village where the royal tomb builders lived, opposite Thebes, is the best example that we have of a place with a trade. About 120 workmen lived there at its largest, with their families, and the palace kept them supplied with water, food, wood and pots, because nothing grew there. Foremen were often the sons of foremen. There were fewer places than sons, though, and people kept lists of the presents that they’d given to whoever did the choosing.",
     guess:
       "We don’t know much about how most trades were taught. It must often have been at home, by a parent, which is something that nobody writes down.",
-    made: "Egypt had no guilds like those of Europe two thousand years later. That word is ours, and so are the schools, the two years of learning, the rule about how many trades a city has room for, and what each one costs. We also chose which city has which. The masters and everything they say are made up.",
+    made: "Egypt had no guilds like those of Europe two thousand years later. That word is ours, and so are the schools, the two years of learning, the way that a school can become a guild, the rule about how many trades a city has room for, and what each one costs. We also chose which city has which. The masters and everything they say are made up.",
     from: [
       {
         t: "Encyclopedia.com, “Skilled Workers at Deir el Medina”",
@@ -1737,6 +1737,45 @@ export const PAGES = [
       {
         t: "James Henry Breasted, “Ancient Records of Egypt”, volume 2, 649 and 650",
         u: "https://archive.org/details/ancientrecordsof02brea",
+      },
+    ],
+  },
+  {
+    id: "stone-and-the-flood",
+    part: "land",
+    t: "Stone and the flood",
+    opens: /stone at Aswan that my people can’t get at/i,
+    wall: "ships-worn2",
+    real: "The oldest diary that we have on papyrus was written by an official called Merer, about 1,500 years before this game. He and his crew brought limestone by boat to the Great Pyramid, in the months of the flood. They opened the dykes so that the water filled the canals and basins, and boats could come right up to the building site. When the water had gone down again, heavy loads couldn’t be brought there by boat any more, and the crew was sent to do other work. At Aswan, a trench beside the unfinished obelisk may have been a canal that the flood filled, so that big stones could float away from the quarry.",
+    guess:
+      "The people who measured the trench at Aswan think that it reached the Nile, but nobody has dug all of it. The river itself could be sailed all year, so some stone must have moved in the dry months too. When the flood was at its very highest the current may have been too strong for a loaded boat, and the weeks after it may have been the best.",
+    made: "How much more a boat brings in the flood, that the stone is dragged down to the bank before it, and what that costs are ours. So is the master of the boatmen.",
+    from: [
+      wiki("Diary_of_Merer", "Diary of Merer"),
+      {
+        t: "Timekeeping at Akhet Khufu, as shown by the Diary of Merer",
+        u: "https://arxiv.org/abs/2411.08061",
+      },
+      {
+        t: "Penn State, “Aswan obelisk quarry more than meets the eye”",
+        u: "https://www.sciencedaily.com/releases/2007/10/071016131326.htm",
+      },
+    ],
+  },
+  {
+    id: "mine-props",
+    part: "land",
+    t: "What held the roof up",
+    opens: /pillars of rock (standing|all) (all )?through (the|that) hill/i,
+    wall: "smiths-worn1",
+    real: "In the gold mines of the eastern desert, miners of the New Kingdom left pillars of rock standing, close enough together to hold the roof up. Many of the mines from the oldest times have fallen in. Most of the mines didn’t go deeper than about thirty metres, because there wasn’t enough air below that.",
+    guess:
+      "Good rock must have been left behind in those pillars. Miners in other times and places have dug such pillars out at the very end, and let timber hold the roof instead.",
+    made: "We found no sign that Egyptian miners used timber in this way. The woodcutters’ props, the years that they add to a mine, and the prop that creaks are ours.",
+    from: [
+      {
+        t: "Klemm, Klemm and Murr, “Gold of the Pharaohs”, Journal of African Earth Sciences, 2001",
+        u: "https://personal.utdallas.edu/~rjstern/egypt/PDFs/CE%20Desert/KlemmAU.JAES01.pdf",
       },
     ],
   },

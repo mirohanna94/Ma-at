@@ -370,6 +370,7 @@ b {
 #dlg {
   position: fixed;
   inset: 0;
+  z-index: 2; /* over the wall of the court, which has the same and comes before it */
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -4828,6 +4829,65 @@ canvas.signs {
     inset 0 0 0 1.5px var(--line),
     0 2px 8px #2b170640;
 }
+/* Something the pharaoh had done to Egypt is being watched (src/ui/center-stage.js), so everything else makes way. */
+#curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #1c1008;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.curtained #curtain {
+  opacity: 1;
+}
+#hud,
+#tags {
+  transition: opacity 0.4s ease;
+}
+.onstage :is(#hud, #tags, #turn, #landnews, #realm, #citysigns, #info) {
+  opacity: 0;
+  pointer-events: none;
+}
+.onstage :is(#hud, #tags, #turn, #landnews, #realm, #citysigns, #info) * {
+  pointer-events: none;
+}
+#stagebar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 34px max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  background: linear-gradient(#1c100800, #1c1008c0);
+  pointer-events: none;
+}
+#stagebar[hidden] {
+  display: none;
+}
+#stagesays {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 26px);
+  color: #fbeed2;
+  text-shadow: 0 1px 6px #1c1008;
+}
+#stagego {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 20px;
+  border-radius: 22px;
+  font-size: 16px;
+  background: var(--night);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 2px 8px #2b170640;
+  pointer-events: auto;
+}
 /* A stay in the city that has its true size on the map (src/ui/city-view.js) */
 #city {
   position: fixed;
@@ -5642,5 +5702,98 @@ canvas.signs {
 @media (prefers-reduced-motion: reduce) {
   #line .stonepiece.new {
     animation: none;
+  }
+}
+
+/* the name of whatever the mouse points at, on a slip of papyrus over the lit ground */
+#c.points {
+  cursor: pointer;
+}
+.pointed-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 6px;
+  border-radius: 4px;
+  background: #f3dfb1 var(--pap) 0 0/460px;
+  background-blend-mode: multiply;
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 2px 8px #1d100466;
+  font-size: 19px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s;
+}
+.pointed-name.shown {
+  opacity: 1;
+}
+.pointed-name .hg {
+  color: var(--gold);
+  font-size: 23px;
+  line-height: 1;
+}
+.pointed-name .hg:empty {
+  display: none;
+}
+
+/* the first morning: only the way to the palace */
+#steps.only-court {
+  display: flex;
+  justify-content: center;
+}
+#bar:has(#steps.only-court) {
+  width: fit-content;
+  min-width: 0;
+}
+#steps.only-court button {
+  min-width: 190px;
+}
+
+/* three signs to choose a seal from */
+.sealsigns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.bigstone .t .p .sealsigns button.sealsign:not(.flag) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 20px;
+}
+.sealsigns .hg {
+  font-size: 44px;
+  line-height: 52px;
+}
+@media (min-width: 761px) {
+  .sealsign:nth-child(2) .hg {
+    translate: 0 -14px;
+  }
+  .sealsign:nth-child(3) .hg {
+    translate: 0 -7px;
+  }
+  #endc:has(.sealsigns) .carved {
+    max-height: 24vh;
+    object-fit: contain;
+  }
+}
+@media (max-width: 760px) {
+  .sealsigns {
+    gap: 8px;
+  }
+  .bigstone .t .p .sealsigns button.sealsign:not(.flag) {
+    flex-direction: column;
+    gap: 0;
+    font-size: 16px;
   }
 }

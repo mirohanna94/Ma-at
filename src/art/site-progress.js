@@ -1,5 +1,6 @@
 // How far the map shows the pharaoh's building. The rules count in seasons, but the builders work every day, so what is shown grows a
 // little at a time, all through the season. What is left when the rules say that it's finished is still built before your eyes.
+import { buildingName as nameOf, buildingsToCome } from "../center-stage/on-the-way.js";
 import { clamp } from "../lib/maths.js";
 import { workAt, workDone } from "../movement/river-clock.js";
 import { landHasTurned } from "../movement/season-turn.js";
@@ -9,8 +10,7 @@ import { siteSpot } from "./spots.js";
 
 const MONTH = 40; // seconds that a month's work takes while you watch
 const CATCHES_UP = 0.02; // of the building, in a second
-const nameOf = ({ type, at }) => type + "." + at;
-let shown = null; // { name, share }
+let shown = null; // { name, share, pace }
 
 function goalNow() {
   const { site } = state;
@@ -40,7 +40,8 @@ export function passSiteTime(seconds, opened = false) {
     shown = null;
   }
   if (shown) {
-    const step = CATCHES_UP * seconds;
+    // What is finished now is only seen to be finished when everybody can look.
+    const step = buildingsToCome.has(shown.name) ? 0 : (shown.pace ?? CATCHES_UP) * seconds;
     shown.share += clamp(goalNow() - shown.share, -step, step);
     if (shown.share >= 1) {
       shown = null;
@@ -48,4 +49,11 @@ export function passSiteTime(seconds, opened = false) {
   }
 }
 
-export const isBeingBuilt = () => shown;
+/** The last stones of a building that is finished go on in this many seconds. Says whether there are any left. */
+export function finishWithin(building, seconds) {
+  if (shown?.name !== nameOf(building)) {
+    return false;
+  }
+  shown.pace = (1 - shown.share) / seconds;
+  return true;
+}

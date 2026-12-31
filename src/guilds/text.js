@@ -83,7 +83,7 @@ export const GUILDS = {
     n: "Woodcutters",
     sign: "𓆱",
     gives:
-      "They waste less of every tree, so your woods last longer and give twice the acacia. They cut timbers long enough for a big boat when there’s no cedar, and they plant whole new woods beside their other work",
+      "They waste less of every tree, so your woods last longer and give far more acacia. They cut timbers long enough for a big boat when there’s no cedar, and they plant whole new woods beside their other work",
     master: "Master of the woodcutters",
     teach:
       "I gave them each a tree on the first morning, Pharaoh, and they all wanted an axe. They’ll get the axe next year. For now they have to look at the tree and tell me which way it wants to fall. One boy told me that it didn’t want to fall at all, and I think that he’s going to be good.",
@@ -201,7 +201,7 @@ export const GUILDS = {
     n: "Miners",
     sign: "𓈋",
     gives:
-      "The same number of people bring home about twice the gold and the copper, and only half as many of them die",
+      "The same number of people bring home about twice the gold and the copper, and only half as many of them die. They can also say how long a mine will last",
     master: "Master of the miners",
     teach:
       "I take them out at night first, Pharaoh, without a lamp, and I ask them which way the river is. If they can tell me, they’ll live. The rest is only digging. I’ve shown them how to read a stone, how to share one skin of water between six, and when to run.",
@@ -218,7 +218,7 @@ export const GUILD_STONE = {
   title: "The guilds",
   button: "The guilds",
   about:
-    "Teach a city’s children a trade, and in two years its people are the best in Egypt at it. It doesn’t cost much to begin, but they need supplies every year after that. If you let them down, they manage for a year. If you let them down again, they begin to leave.",
+    "People who stay at one kind of work get better at it by themselves. If you give them a school they get better still, and a school can become a guild, whose people are the best in Egypt. Going step by step costs less than starting a guild from nothing. Schools and guilds need supplies every year. If you let them down, they manage for a year. If you let them down again, they begin to leave.",
   none: "No city has a guild.",
   start: "Teach a city a new trade",
   whichCity: "Which city’s children should learn?",
@@ -228,7 +228,28 @@ export const GUILD_STONE = {
     "{city} has room for one trade. Once the new people are grown, the {old} will slowly give way to them.",
   takes: "To begin: {things}",
   yearly: "Every year: {things}",
-  freeMaster: "Somebody there knows it already, so you don’t need to pay a master.",
+  freeMaster: "An old master is waiting for a place to teach, and won’t take any gold for it.",
+  howMuch: "How should it begin?",
+  begins: {
+    school: [
+      "With a school",
+      "It costs less, and its people get about two thirds as much done as a guild. You can make a guild of it later",
+    ],
+    guild: ["With a whole guild", "It costs the most, because you’re starting from nothing"],
+  },
+  schoolOf: "The school for {trade} at {city}",
+  isSchool: "It’s a school. Its people do about two thirds of what a guild’s people do",
+  practised: "People there have done this work for years, so they only need a school.",
+  rise: "Make a guild of it",
+  riseSub: "It takes a year, and costs {things}",
+  rising: "It’s becoming a guild. It’ll be ready in {time}",
+  riseBuy: "Make a guild of it, and buy what’s missing",
+  leads: {
+    builders: "A school can’t lead the building of walls, roads and canals. That takes a guild",
+    boatmen: "A school can’t build a big boat. That takes a guild",
+    woodcutters: "A school can’t cut timbers for a big boat. That takes a guild",
+    soldiers: "A school can’t train new companies. That takes a guild",
+  },
   missing: "You’re short of {things}",
   helps: "It goes better with {things}, if you have it",
   begin: "Open the school",
@@ -292,6 +313,7 @@ export const GUILD_NOTES = {
   begun: "The children of {city} have begun to learn a new trade. A school has opened for {trade}.",
   grown: "The children of {city} have grown up as {trade}. A new banner stands beside the old one.",
   grownAlone: "The children of {city} have grown up as {trade}. Their banner is standing with the others.",
+  rose: "The school for {trade} at {city} has become a guild.",
   taught: "More children have grown up in the {trade} guild of {city}, and it’s as big as it was.",
   supplied: "The guilds have been given their supplies for the year: {things}.",
   short: "There wasn’t enough for the {trade} of {city}. They had what there was.",
@@ -445,7 +467,7 @@ export const SCENES = {
     },
     ask: {
       t: "What would it cost me?",
-      text: "What any guild costs to begin, Pharaoh, except that you’d save the gold for a master. The rest is on the stone with the guilds, and you can read it there before you say anything to us.",
+      text: "About a third of what a whole guild costs, Pharaoh, because we aren’t starting from nothing. It would only be a school. If they do well there, you could make a guild of it one day, and I’m told that both together would still cost you less than bringing in a guild from outside.",
     },
     begin: "Then open one. The children can start this season.",
     beginAnswer:
@@ -455,5 +477,27 @@ export const SCENES = {
       "That’s more than I thought I’d get, Pharaoh. I’ll tell them, and I’ll try to say “think about it” slowly, so that they don’t start cutting wood for the benches tonight.",
     no: "Your people do well enough as they are.",
     noAnswer: "Yes, Pharaoh. I’ll tell them that you said they do well. I’ll leave out the rest of it.",
+  },
+  // a school that would like to be a guild
+  rise: {
+    open: "You gave us a school at {city}, Pharaoh, and I think that I’ve taught them everything you can teach in one. They’re better than their parents were. They could be the best in Egypt, but for that they’d need a house of their own, and proper tools, and somebody to keep the old ones on so that they can stand behind the young ones and shake their heads. They’d like to be a guild.",
+    asks: [
+      {
+        t: "What would I get for it?",
+        text: "Half as much work again as you get now, Pharaoh, and every bit of it better. And there are things that nobody trusts a school to lead. They’d trust a guild.",
+      },
+      {
+        t: "And what will it cost me afterwards?",
+        text: "Twice what we take now, Pharaoh, every year. I won’t hide it from you. A school can live on very little, and a guild can’t.",
+      },
+    ],
+    begin: "They’ve earned it. Make a guild of it.",
+    beginAnswer:
+      "Then I’ll need a year, Pharaoh, to do it properly. I’ll tell them this evening, all together, because if I tell one of them first I’ll never hear the end of it.",
+    later: "Let them go on as a school for now.",
+    laterAnswer:
+      "Then we’ll go on, Pharaoh. It’s a good school. If you change your mind, it’s on the stone with the guilds, and we’ll be there.",
+    done: "It’s finished, Pharaoh. The {trade} of {city} are a guild. The first thing that they did was to hang the old school door inside the new house, where everybody has to walk past it, so that nobody forgets how they began.",
+    thanks: "Tell them that I’m proud of them.",
   },
 };

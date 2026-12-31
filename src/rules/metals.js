@@ -22,7 +22,7 @@ import { GOODS_NOTES } from "../text/copper-goods.js";
 import { ACACIA_NOTES } from "../text/acacia.js";
 import { linenArrives } from "./linen.js";
 import { papyrusArrives, storesAreCounted } from "./papyrus.js";
-import { METAL_SHOPS as SHOPS, practise, shopSkill } from "./workshops.js";
+import { METAL_SHOPS as SHOPS, practise, shopShare } from "./workshops.js";
 import { CITIES } from "../text/cities.js";
 import {
   ARMED,
@@ -48,8 +48,7 @@ export const LANDINGS = {
 };
 
 const CAN_WORK = { gold: 6, copper: 4 }; // what a full crew can work in a season
-const REFINED = { other: 1.15, good: 1.6, best: 2 }; // what raw gold becomes worth
-const SHARPNESS = { other: 0.35, good: 0.7, best: 1 };
+const REFINED = 1; // what a guild adds to the worth of raw gold, for each one of it
 const HELPS_THE_ARMY = 1.5; // strength, out of five, if every soldier has the best weapons
 const MOST_ARMED = 12; // hundreds of men
 const HATES = 40; // how little a city's leader likes the pharaoh before a boat isn't safe there
@@ -114,8 +113,8 @@ export function shopMakes(crew, seasonIsOver) {
     .reduce((sum, load) => sum + load.n, 0);
   const shared = (metalIn(crew.city, metal) + coming) / sameShop(crew);
   const used = Math.min(shared, (CAN_WORK[metal] * crew.men) / FULL_CREW);
-  const skill = shopSkill(crew, crew.place);
-  return { used: round(used), made: round(used * (metal === "gold" ? REFINED[skill] : 1)), skill };
+  const share = shopShare(crew, crew.place);
+  return { used: round(used), made: round(used * (metal === "gold" ? 1 + REFINED * share : 1)), share };
 }
 
 // Each furnace that has acacia to burn gets more out of the same bars. The first ones at work are the first to get it.
@@ -347,7 +346,7 @@ export function metalsPassSeason(dug) {
 }
 
 function workMetal(crew, shop, metal, store) {
-  const { used, made: plain, skill } = shopMakes(crew, true);
+  const { used, made: plain, share } = shopMakes(crew, true);
   if (used < 0.1) {
     return; // nothing to practise on
   }
@@ -363,14 +362,11 @@ function workMetal(crew, shop, metal, store) {
     bringGold(made);
     note(fill(METAL_NOTES.refined, { ...facts, raw: used, gold: made }), "good");
   } else if (shop === "crafts") {
-    const what = giveOutGoods(made, skill, crew.city);
+    const what = giveOutGoods(made, share, crew.city);
     note(fill(GOODS_NOTES.made[what], { ...facts, copper: used }), "good");
   } else {
-    addWeapons(made, SHARPNESS[skill]);
-    note(
-      fill(METAL_NOTES.made, { ...facts, quality: qualityOf(SHARPNESS[skill]), men: inHundreds(made) }),
-      "good",
-    );
+    addWeapons(made, share); // a guild's are the sharpest
+    note(fill(METAL_NOTES.made, { ...facts, quality: qualityOf(share), men: inHundreds(made) }), "good");
   }
   const better = practise(crew, shop);
   if (better) {

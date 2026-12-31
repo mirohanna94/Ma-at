@@ -6,7 +6,7 @@ import { fromRiver, PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geogra
 import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { COURT, PALACE_SPOT, ROOMS_SIDE } from "../map/palace-spot.js";
 import { askAbout } from "../events/animal-warnings.js";
-import { backToPalace, levelView, panView, turnView, zoomView } from "../movement/camera.js";
+import { backToPalace, flying, levelView, panView, turnView, zoomView } from "../movement/camera.js";
 import { metalBoats } from "../movement/metal-boats.js";
 import { gatheringAt } from "../movement/animal-attacks.js";
 import { groundAt } from "../movement/picking.js";
@@ -17,6 +17,7 @@ import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
 import { WORKPLACES } from "../text/places.js";
 import { showDialog } from "./dialog.js";
+import { hasSeen } from "./first-morning.js";
 import { refreshHud } from "./hud.js";
 import {
   showBuildingInfo,
@@ -28,13 +29,16 @@ import {
 } from "./map-info.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { walkThePalace } from "./palace.js";
+import { PALACE, pointAt } from "./pointed-place.js";
 import { openQuay } from "./quay-view.js";
 import { raidIsSteered } from "./raid-view.js";
 import { busy } from "./session.js";
 import { runQueue } from "./turn.js";
+import { openWorkers } from "./workers-sheet.js";
 
 export let drag = null;
 const pointers = new Map();
+const REACH = 1.3; // how far from the middle of a workplace you can still point at it
 let pinchGap = 0;
 let turning = null;
 let pinchTurn = null;
@@ -110,6 +114,9 @@ function pointerMove(event) {
   }
   const last = pointers.get(event.pointerId);
   if (!last) {
+    if (event.pointerType === "mouse") {
+      lookUnder(event);
+    }
     return;
   }
   const dx = event.clientX - last[0];
@@ -143,11 +150,27 @@ function pointerMove(event) {
   }
   if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 7) {
     drag.pan = 1;
+    pointAt(null);
   }
   if (drag.pan) {
     raidIsSteered();
     panView(dx, dy);
   }
+}
+
+// What the mouse points at, unless something else lies there. Its name is shown until the mouse moves on.
+function lookUnder(event) {
+  const ground = !busy && !flying() && event.target === byId("c") && groundAt(event.clientX, event.clientY);
+  const city =
+    ground &&
+    CITIES.some((place, index) => {
+      const spot = citySpot(index);
+      return (
+        !state.cities[index].dead && Math.abs(ground.x - spot.x) < 1.9 && Math.abs(ground.z - spot.z) < 1.4
+      );
+    });
+  const place = ground && onPalace(ground) ? PALACE : placeNear(event.clientX, event.clientY, REACH);
+  pointAt(ground && !city ? place : null, ground);
 }
 
 function pointerUp(event) {
@@ -204,7 +227,11 @@ function pointerUp(event) {
           runQueue();
         });
       } else if (ground && !drag.k && onPalace(ground)) {
-        walkThePalace();
+        if (state.opening) {
+          openWorkers();
+        } else {
+          walkThePalace();
+        }
       } else if (ground && !drag.k && onOsiris(ground)) {
         showOsirisInfo(event.clientX, event.clientY);
       } else if (ground && !drag.k && lossStoneUnder(ground)) {
@@ -214,10 +241,12 @@ function pointerUp(event) {
       } else if (buildingIndex >= 0) {
         showBuildingInfo(state.built[buildingIndex], buildingIndex, event.clientX, event.clientY);
       } else if (placeIndex >= 0) {
+        hasSeen("city" + placeIndex);
         showCityInfo(placeIndex, event.clientX, event.clientY);
       } else {
-        const from = drag.k || placeNear(event.clientX, event.clientY, 0.5);
+        const from = drag.k || placeNear(event.clientX, event.clientY, REACH);
         if (from) {
+          pointAt(from, ground, event.pointerType !== "mouse");
           showPlaceInfo(from, event.clientX, event.clientY);
         }
       }
@@ -296,6 +325,7 @@ export function setUpMapInput() {
       passive: false,
     },
   );
+  byId("c").addEventListener("pointerleave", (event) => event.pointerType === "mouse" && pointAt(null));
   byId("c").addEventListener("contextmenu", (event) => event.preventDefault());
   for (const place in placeTags) {
     placeTags[place].addEventListener("contextmenu", (event) => event.preventDefault());

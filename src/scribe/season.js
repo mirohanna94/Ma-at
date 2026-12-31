@@ -11,6 +11,7 @@ import {
   harvestOfCity,
   hungryCrewAt,
   MARCHING,
+  isTaught,
   skillAt,
   tradeOf,
 } from "../rules/city-crews.js";
@@ -102,7 +103,7 @@ export const crewsAt = (job) =>
   crewsOf(job)
     .map(({ id }) => id)
     .sort((one, other) => (isGuildTask(job) ? isExpert(other, job) - isExpert(one, job) : 0));
-export const isBest = (crew, job) => skillAt(crewById(crew), job) === "best";
+export const isBest = (crew, job) => isTaught(skillAt(crewById(crew), job));
 // Why these people can't go there, or nothing if they can.
 export function cannotGo(crew, job) {
   const why = isGuildTask(job) && whyNotTo(crewById(crew), job);
