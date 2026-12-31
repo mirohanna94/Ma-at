@@ -1,6 +1,6 @@
 // The mast's ropes, the yards and the sail of a felucca and of a cedar boat, at any moment between an old sail and a new one.
 // A `moment` says { kind, raised, wind, flaps, size, down, up }: which sail is on the yard ("poor", "fine", or none), how far
-// it's hoisted, how much wind is in it, how far the yards have moved to where a guild's sail needs them, and the two rolls of
+// it's hoisted, how much wind is in it, how far a cedar boat's yards have moved to where a guild's sail needs them, and two rolls of
 // linen that go through the hatch, each { kind, share } with 1 on the yard and 0 below. `open` is how far the hatch is.
 import { BoxGeometry } from "three";
 import { clamp, lerp } from "../lib/maths.js";
@@ -98,43 +98,45 @@ export const PEAK = [0, 4.7, -0.95];
 const SHEET = [0, 1, -1.3]; // the low back corner
 const LONG = 5.4; // the yard
 const STANDS = Math.atan2(PEAK[1] - TACK[1], TACK[2] - PEAK[2]);
-const LIES = 0.36;
 const SLANTED = {
   poor: { peak: 0.74, sheet: 0.84, belly: 0.3 },
   fine: { peak: 1.14, sheet: 1.1, belly: 0.56 },
 };
 const FELUCCA_HATCH = [0, 0.4, 0.82];
 
+const GATHERED = 0.36; // how much of the yard, from its foot, a sail takes up that has been let down
+
+const beside = ([x, y, z]) => [x + 0.05, y, z];
+const onYard = (far) => [0, TACK[1] + Math.sin(STANDS) * LONG * far, TACK[2] - Math.cos(STANDS) * LONG * far];
+
+/** The yard and the mast stay where they are. The sail slides down along the yard to its foot, and a new one is hauled up it. */
 export function feluccaRig(moment) {
   const { kind, raised, wind } = moment;
-  const slant = lerp(LIES, STANDS, raised);
-  const onYard = (far) => [
-    0.1 * (1 - raised),
-    TACK[1] + Math.sin(slant) * LONG * far,
-    TACK[2] - Math.cos(slant) * LONG * far,
-  ];
   const reach = (which) => (SLANTED[which].peak * Math.hypot(PEAK[1] - TACK[1], PEAK[2] - TACK[2])) / LONG;
-  const line = (which) => [onYard(0.02), onYard(reach(which))];
-  let corner = onYard(reach("poor"));
+  const line = () => [onYard(0.03), onYard(GATHERED)];
+  const head = kind ? lerp(GATHERED, reach(kind), raised) : GATHERED;
+  let corner = onYard(GATHERED * 0.8);
   let sail = null;
   if (kind) {
     const { sheet, belly } = SLANTED[kind];
-    corner = between(onYard(reach(kind) * 0.8), between(TACK, SHEET, sheet), smooth(raised));
+    corner = between(corner, between(TACK, SHEET, sheet), smooth(raised));
     const at = (across, up) => {
-      const top = onYard(reach(kind) * across);
+      const top = onYard(head * across);
       const [x, y, z] = between(between(TACK, corner, across), top, up);
       const full =
         belly * wind * raised * Math.sin(across * Math.PI * 0.85) * Math.sin(up * Math.PI * 0.9 + 0.15);
-      const round = (a, u) => aroundIt(line(kind), a, Math.PI / 2 - u * Math.PI * 2);
-      return gather([x + full, y, z], round, [across, up], moment);
+      const round = (a, u) => aroundIt(line(), a, Math.PI / 2 - u * Math.PI * 2);
+      const clear = 0.2 * (1 - raised) * Math.sin(Math.PI * up); // of the mast, while it hangs in folds
+      return gather([x + full + clear, y, z], round, [across, up], moment);
     };
     sail = sailCloth(at, ACROSS, UPWARDS, kind);
   }
   const parts = [
     pole(onYard(-0.04), onYard(1.02), 0.045, SPAR, { thin: 0.022 }),
     pole(corner, [0.1, 0.55, -1.5], 0.012, ROPE, { sides: 4 }),
-    // What the yard hangs from, and the end that is hauled on.
-    pole([0, 3.06, 0.42], onYard(1.12 / LONG / Math.cos(slant)), 0.012, ROPE, { sides: 4 }),
+    // What the yard hangs from, what the head of the sail hangs from, and the end that is hauled on.
+    pole([0, 3.06, 0.42], onYard(1.12 / LONG / Math.cos(STANDS)), 0.012, ROPE, { sides: 4 }),
+    pole(beside(onYard(head)), beside(onYard(1)), 0.012, ROPE, { sides: 4 }),
     pole([0, 3.06, 0.42], [0, 0.42, 0.36], 0.012, ROPE, { sides: 4 }),
   ];
   return rigOf(parts, sail, line, FELUCCA_HATCH, moment);
