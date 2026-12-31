@@ -343,7 +343,7 @@ export function marketPush({ looks, ways }) {
     [
       [0.34, 0.2],
       [0.16, 0.17],
-      [0.0, 0.07],
+      [0.07, 0.07],
     ],
     0.65,
     -Math.PI / 2,
@@ -353,7 +353,7 @@ export function marketPush({ looks, ways }) {
     ...BOTH,
     strong: [0.18, -0.08, 0.05],
     other: [-0.06, -0.12, 0.2],
-    bend: 0.05,
+    bend: -0.1,
   });
   brother.takes("strong", HELD + 0.05, HELD + 2.4, body("baker", "chest", 0.02), {
     before: 0.2,
@@ -448,7 +448,7 @@ export function marketPush({ looks, ways }) {
   baker.looks(FIRST + 0.2, "seller");
   brother.looks(FIRST + 0.15, "seller");
   friend.looks(FIRST + 0.15, "seller");
-  brother.walks(FIRST + 0.5, [[0.12, 0.33]], 0.6, -Math.PI);
+  brother.walks(FIRST + 0.5, [[0.28, 0.3]], 0.6, -Math.PI);
   brother.do(FIRST + 0.3, 0.3, { ...HANGS, bend: 0.0 });
   buyer.walks(FIRST + 0.95, [[0.5, 0.17]], 0.7, -2.4);
   // And don't you smile.

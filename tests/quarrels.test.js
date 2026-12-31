@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 
+const { deepest, limbsOf } = await import("./help/bodies.js");
 const { bodies } = await import("../src/art/people-bodies.js");
 const { loadRecordings } = await import("../src/movement/recordings.js");
 const { marketPush } = await import("../src/quarrels/market-push.js");
@@ -80,20 +81,21 @@ for (const [name, stage] of Object.entries(stages)) {
     );
   });
 
-  test(`${name}: nobody stands inside anybody else`, () => {
-    let worst = { far: 9 };
+  // Yousef: "now he helps him up then they clip through the lady".
+  test(`${name}: no head, body, arm or leg goes through anybody else`, () => {
+    let worst = { deep: 0 };
     throughTheScene(stage, (second) => {
-      const all = Object.values(stage.actors);
-      all.forEach((one, i) => {
-        for (const other of all.slice(0, i)) {
-          const far = one.person.belly.distanceTo(other.person.belly);
-          if (far < worst.far) {
-            worst = { far, who: one.name + " and " + other.name, second };
+      const all = Object.values(stage.actors).map((actor) => [actor.name, limbsOf(actor)]);
+      all.forEach(([one, limbs], i) => {
+        for (const [other, others] of all.slice(0, i)) {
+          const { deep, parts } = deepest(limbs, others);
+          if (deep > worst.deep) {
+            worst = { deep, parts, who: one + " and " + other, second };
           }
         }
       });
     });
-    assert.ok(worst.far > 0.07, JSON.stringify(worst));
+    assert.ok(worst.deep < 0.021, JSON.stringify(worst));
   });
 }
 

@@ -701,7 +701,7 @@ export function streetFight({ looks, ways }) {
       twist: 0.45,
     },
   ]);
-  const IN_FRONT = [0.29, 0.17];
+  const IN_FRONT = [0.32, 0.17];
   const run = [...ways.right.slice(1), [0.95, 0.33], [0.5, 0.36], IN_FRONT];
   const from = mother.where(0);
   const far = [from, ...run]
@@ -855,7 +855,7 @@ export function streetFight({ looks, ways }) {
       [0.35, 0.62],
       [-0.45, 0.42],
     ]),
-    throwsSand(wrestler, SAND + 0.3, [-0.44, -0.58], 4, 1.05),
+    throwsSand(wrestler, SAND + 0.3, [-0.36, -0.64], 4, 1.05),
   );
   torchRight.do(SAND + 0.4, 0.4, HANGS);
   throwsSand(torchRight, SAND + 0.8, [-0.66, -0.29], 3, 1.0);

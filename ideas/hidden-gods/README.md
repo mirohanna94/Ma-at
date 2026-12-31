@@ -59,7 +59,8 @@ scenes. They wait until somebody looks at that city from nearby. The two for the
 
 It is all invented. The scenes are placed by hand in `src/quarrels/`: `acting.js` is the stage, where feet step by themselves
 and a shove goes through a back, `market-push.js`, `procession.js` and `street-fight.js` are the stories, `city-quarrels.js` says where and
-when. `open-ground.js` says where they wait. Yousef noticed that they first came straight out of a wall, and then, when they came
+when. `keep-apart.js` gives everybody room by itself, so that nobody goes through anybody (Yousef saw them go through the lady at the
+stall), and a test measures heads, arms, legs and skirts. `open-ground.js` says where they wait. Yousef noticed that they first came straight out of a wall, and then, when they came
 through the streets, that they changed size, because people in the streets are drawn smaller (both 2026-12-31). So they stay on
 the open ground beside the city: they stand there before it begins, and stay when it's over. At night they go home like everybody else, unless they are in
 the middle of it. The priests never leave their god alone.
