@@ -97,7 +97,7 @@ export function animateBarge(seconds) {
     barge.snap(spot.x, spot.z > riverZ(spot.x) ? 1 : -1);
   }
   if (followingBarge) {
-    viewGoal.x = clamp(barge.st.x + (barge.st.v || 0) / 6 + barge.st.dir * 0.6, VIEW_MIN_X, VIEW_MAX_X);
+    viewGoal.x = clamp(barge.st.steady + barge.st.steadyV / 6 + barge.st.dir * 0.6, VIEW_MIN_X, VIEW_MAX_X);
     viewGoal.z = 0;
   }
 }

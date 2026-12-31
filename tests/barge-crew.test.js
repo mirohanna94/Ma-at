@@ -10,7 +10,7 @@ const { bodies } = await import("../src/art/people-bodies.js");
 const { loadRecordings } = await import("../src/movement/recordings.js");
 const { BODY_SCALE, places, poseBody, turns } = await import("../src/movement/body-poses.js");
 const { BONES, turnVector } = await import("../src/movement/bones.js");
-const { ALONGSIDE, makeCrew, RELEASE, whatToDo } = await import("../src/movement/rowing.js");
+const { ALONGSIDE, makeCrew, RELEASE, speedAt, surge, whatToDo } = await import("../src/movement/rowing.js");
 const { HANDS, onTheOar, oarWay, OUTBOARD, rowerPose, THOLE } = await import("../src/movement/barge-crew.js");
 
 const file = (name) => readFileSync(new URL(`../src/assets/people/${name}`, import.meta.url));
@@ -125,4 +125,18 @@ test("with the wind behind them they row out, rest under sail, and row in again"
   assert.deepEqual([1, 6, 11, 13].map(does), ["row", "sail", "row", "quay"]);
   assert.equal(whatToDo({ ...trip, sails: false, since: 6 }), "row");
   assert.equal(whatToDo({ moving: false }), "quay");
+});
+
+test("the barge gathers speed while the blades are in the water, and loses it while they are out", () => {
+  assert.ok(speedAt(RELEASE - 0.05) > 2.5 * speedAt(0.05));
+  for (let phase = 0.1; phase < 0.4; phase += 0.02) {
+    assert.ok(speedAt(phase + 0.02) > speedAt(phase), `at ${phase}`);
+  }
+  for (let phase = 0.5; phase < 0.98; phase += 0.02) {
+    assert.ok(speedAt(phase + 0.02) < speedAt(phase), `at ${phase}`);
+  }
+  for (let phase = 0; phase < 1; phase += 0.01) {
+    assert.ok(speedAt(phase) > 0.3, "she never stops between two strokes");
+  }
+  assert.ok(Math.abs(surge(3.9999) - surge(4)) < 0.001, "and one stroke runs into the next");
 });

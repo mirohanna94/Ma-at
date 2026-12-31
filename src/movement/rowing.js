@@ -60,6 +60,45 @@ for (const [at, values] of STROKE) {
   }
 }
 
+// ---- What a stroke does to the barge ----
+
+// How fast she goes at each moment of a stroke. The blades bite, and she gathers speed until they come out. Then she glides,
+// slower and slower, until they go in again.
+const SPEEDS = makeTracks({ speed: 1 });
+for (const round of [-1, 0, 1]) {
+  SPEEDS.key(round + 0.05, { speed: 0.42 })
+    .key(round + 0.22, { speed: 1.2 })
+    .key(round + 0.42, { speed: 1.85 })
+    .key(round + 0.6, { speed: 1.35 })
+    .key(round + 0.8, { speed: 0.8 });
+}
+const STEPS = 200;
+const [speeds, gained] = [[], []];
+{
+  for (let i = 0; i < STEPS; i++) {
+    speeds.push(SPEEDS.read((i + 0.5) / STEPS).speed);
+  }
+  const usual = speeds.reduce((sum, speed) => sum + speed) / STEPS;
+  let ahead = 0;
+  for (let i = 0; i <= STEPS; i++) {
+    gained.push(ahead);
+    if (i < STEPS) {
+      speeds[i] /= usual;
+      ahead += (speeds[i] - 1) / STEPS;
+    }
+  }
+  const middle = gained.reduce((sum, one) => sum + one) / gained.length;
+  gained.forEach((one, i) => (gained[i] = one - middle));
+}
+/** How far she is ahead of a boat that goes at one steady speed, in strokes. After a whole stroke they are level again. */
+export function surge(strokes) {
+  const at = (strokes - Math.floor(strokes)) * STEPS;
+  const i = Math.min(STEPS - 1, Math.floor(at));
+  return lerp(gained[i], gained[i + 1], at - i);
+}
+/** How fast she is at that moment, where 1 is usual. */
+export const speedAt = (strokes) => speeds[Math.floor((strokes - Math.floor(strokes)) * STEPS) % STEPS];
+
 // ---- Rests and small moments ----
 
 // On their oars, with the blades out over the water like wings.
@@ -201,7 +240,7 @@ const misses = makeTracks(ROWER);
 
 export const BENCHES = 6;
 const LONGEST_STROKE = 2.1; // seconds, while she's heavy
-const USUAL_STROKE = 1.62;
+const USUAL_STROKE = 1.5;
 const PULLS_OUT = 3.6; // seconds of rowing before the sail does the work
 const BRINGS_IN = 4; // and before the quay
 const SHIPS = 1.35; // the oars are out of the way of the quay so many seconds before she gets there
@@ -257,6 +296,7 @@ export function makeCrew(chance = Math.random) {
   }
   let mode = "quay";
   let strokes = 0.6; // how many strokes the one who beats time has called
+  let long = LONGEST_STROKE; // seconds that a stroke takes now
   let begun = 0; // seconds since they began to row
   let clock = 0;
   let tired = 0;
@@ -295,7 +335,7 @@ export function makeCrew(chance = Math.random) {
     tired = clamp(tired + (mode === "row" ? seconds / 9 : -seconds / 14), 0, 1);
     const before = strokes;
     if (mode === "row") {
-      const long = lerp(LONGEST_STROKE, USUAL_STROKE, smooth(begun / 5));
+      long = lerp(LONGEST_STROKE, USUAL_STROKE, smooth(begun / 5));
       strokes += seconds / long;
       if (Math.floor(strokes) > Math.floor(before) && Math.floor(strokes) === missesAt) {
         men[Math.floor(chance() * men.length) % men.length].missed = missesAt;
@@ -388,7 +428,7 @@ export function makeCrew(chance = Math.random) {
     men,
     goOn,
     /** For whoever beats time: how many strokes he has called, and how much they row. */
-    beat: () => ({ strokes, rows: men.reduce((sum, { rows }) => sum + rows, 0) / men.length }),
+    beat: () => ({ strokes, long, rows: men.reduce((sum, { rows }) => sum + rows, 0) / men.length }),
     /** For clips: somebody misses the water on the next stroke. */
     missNext: () => (missesAt = Math.floor(strokes) + 1),
   };

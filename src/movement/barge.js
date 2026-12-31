@@ -18,7 +18,10 @@ import { world } from "../art/stage.js";
 import { riverZ } from "../map/geography.js";
 import { midStream } from "../map/island.js";
 import { quayEdge } from "../map/river-shape.js";
+import { speedAt, surge } from "./rowing.js";
 import { createCrew, hullWidth, keelHeight } from "./barge-crew.js";
+
+const SURGES = 0.75; // how much of what one light boat would do such a heavy one does
 
 export function createBarge(options) {
   const { home: spot } = options;
@@ -308,9 +311,12 @@ export function createBarge(options) {
   const status = {
     ...berth(spot.x, spot.side),
     dir: 1,
+    steady: spot.x,
+    steadyV: 0,
   };
   let trip = null;
   let sailRaised = 0;
+  let lift = 0;
   let placed = false;
   let time = 0;
   let lastX = 0;
@@ -324,9 +330,7 @@ export function createBarge(options) {
   };
   function snapTo(x, side) {
     trip = null;
-    Object.assign(status, berth(x, side), {
-      dz: 0,
-    });
+    Object.assign(status, berth(x, side), { dz: 0, steady: x, steadyV: 0 });
     placed = true;
   }
   function travelTo(x, side, longest, slowness = 0.07) {
@@ -370,11 +374,18 @@ export function createBarge(options) {
       trip.t = Math.min(1, trip.t + seconds / trip.dur);
       const x = status.x;
       const drift = status.d;
-      Object.assign(status, placeAt(trip.t));
+      // Every pull drives her forward, and between two of them she only glides. The camera goes at a steady speed, by `steady`.
+      const { strokes, long, rows } = crew.crew.beat();
+      const steady = placeAt(trip.t);
+      const ahead = (surge(strokes) * SURGES * long * rows) / trip.dur;
+      Object.assign(status, placeAt(Math.min(1, Math.max(0, trip.t + ahead))));
+      status.steadyV = (steady.x - status.steady) / Math.max(0.001, seconds);
+      status.steady = steady.x;
       status.v = (status.x - x) / Math.max(0.001, seconds);
       status.dz = (status.d - drift) * (0.7 / Math.max(0.02, Math.abs(status.x - x)));
       if (trip.t >= 1) {
         status.dz = 0;
+        status.steadyV = 0;
         trip = null;
       }
     }
@@ -388,7 +399,10 @@ export function createBarge(options) {
       waterHeight + 0.1 + Math.sin(time * 1.3) * 0.012,
       riverZ(status.x) + status.d,
     );
-    boat.rotation.z = Math.sin(time * 1.1) * 0.008;
+    // Her bow comes up as they pull, and sinks again as she slows down.
+    const { strokes, rows } = crew.crew.beat();
+    lift += ((moving ? (speedAt(strokes) - 1) * rows * 0.014 : 0) - lift) * Math.min(1, seconds * 7);
+    boat.rotation.z = Math.sin(time * 1.1) * 0.008 + lift;
     crew.move(
       seconds,
       { moving, sails: status.dir > 0, since: trip ? trip.t * trip.dur : 0, lasts: trip?.dur },

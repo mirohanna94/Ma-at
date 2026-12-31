@@ -17,6 +17,9 @@ themselves.
   turns round and laughs), and row in again. At the quay the oars lie along the side.
 - One man beats time with two sticks as the blades go in, and an old one steers with both steering oars. The pharaoh under the
   roof was boxes too, and is now a person, a man or a woman as in the game.
+- The barge moves with its oars, asked for the same evening. It gathers speed while the blades are in the water and glides,
+  slower and slower, until they go in again. At its fastest it goes nearly three times as fast as at its slowest. The bow lifts
+  slightly with each pull. The trip takes as long as before, and the camera goes at a steady speed so that the surge shows.
 - The barge is slightly wider and the cabin narrower, so that there's room for them. There are six benches on each side instead of
   seven oars, because people need more room than boxes.
 

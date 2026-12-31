@@ -68,7 +68,7 @@ export function rideOn(passed, above) {
   time += passed;
   if (boat) {
     ride.amount = part(0, RIDE.down, time) * (1 - part(lasts - RIDE.up, lasts, time));
-    const x = boat.x + boat.dir * RIDE.ahead;
+    const x = (boat.steady ?? boat.x) + boat.dir * RIDE.ahead; // so that she can be seen to surge
     place = alongTheRiver(x, -boat.dir, RIDE, above.az);
     place.z += boat.d;
     place.az += boat.dir * RIDE.aside;
