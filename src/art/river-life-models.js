@@ -21,6 +21,7 @@ import { toolShapes } from "./people-models.js";
 import { cone, dome } from "./round-shapes.js";
 import { goodsBoat, oar } from "./sailing-boats.js";
 import { BLOCK_BUILDERS } from "./small-blocks.js";
+import { SAILING_SHAPES } from "./sails.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 import { WRECK_MODELS } from "./wreck-models.js";
@@ -408,10 +409,8 @@ const BUILDERS = {
 
 // Things that src/art/land-models.js has already made.
 const BORROWED = [
-  "felucca",
+  ...SAILING_SHAPES,
   "feluccaTiedUp",
-  "cedarBoat",
-  "cedarBoatTorn",
   "cedarBoatTiedUp",
   "cedarBoatRowing",
   "canoe",

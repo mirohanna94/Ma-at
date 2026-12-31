@@ -5,6 +5,7 @@ import { noteBoat } from "./boats-afloat.js";
 import { companiesAt, companies, menIn, onTheRiver, shoots } from "../army/companies.js";
 import { citiesWithSoldiers } from "../army/army-season.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
+import { underSail } from "../art/sails.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { clamp } from "../lib/maths.js";
 import { CITY_SPOTS, RIVER_END, riverZ, VIEW_MIN_X } from "../map/geography.js";
@@ -71,6 +72,7 @@ const arrived = (from, to, seconds) => {
 
 function drawBoat(x, across, way, men, number, time) {
   const hull = (hulls[drawn++] ??= addMesh(models.cedarBoat, paintedMaterial));
+  hull.geometry = models[underSail("cedarBoat", "company " + number)];
   const keepsOff = islandKeepsOff(x) && islandKeepsOff(x) + 0.5;
   const z = riverZ(x) + Math.sign(across) * Math.max(keepsOff, Math.abs(across) * riverHalfWidth(x));
   const y = waterTop() + Math.sin(time * 1.4 + number) * 0.02;

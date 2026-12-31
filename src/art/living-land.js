@@ -1,7 +1,8 @@
 // Keeps the farms, houses, stores and ruins on the map in step with what the land remembers.
 // Whatever is new is built, carried in or planted, and what goes is taken away again (arrivals.js). Stores fill and empty while
 // you watch.
-import { headingOf, hullSize, sail } from "../movement/river-traffic.js";
+import { sailsOn } from "../movement/sail-stops.js";
+import { headingOf, hullSize } from "../movement/river-traffic.js";
 import { Color, InstancedMesh, Mesh, Object3D, Sphere, Vector3 } from "three";
 import { arrivalOf, inRows, lookWhen, rowsOf, secondsToCome, secondsToGo } from "./arrivals.js";
 import { buildCopiesInRows } from "./being-built.js";
@@ -39,7 +40,7 @@ import { isDry, minesNow } from "../mines/mines.js";
 import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { howWorn } from "../rules/upkeep.js";
-import { SAIL_GROUPS, sailPace, underSail } from "./sails.js";
+import { underSail } from "./sails.js";
 import { monthNow } from "../rules/time.js";
 
 const pools = {};
@@ -512,6 +513,7 @@ function animateGrowth(seconds, bargeX) {
 }
 
 // What moves: boats and smoke from the villages. There is more of it the more you have built.
+const MOST_BOATS = 26;
 let boats = [];
 let fires = [];
 export let farmsLived = [];
@@ -529,7 +531,7 @@ function countLife(land) {
     });
   }
   farmsLived = lived;
-  const trade = Math.min(26, 3 + Math.floor(lived.length / 6) + Math.floor(state.gold / 6));
+  const trade = Math.min(MOST_BOATS, 3 + Math.floor(lived.length / 6) + Math.floor(state.gold / 6));
   while (boats.length < trade) {
     const i = boats.length;
     boats.push({ x: -20 + ((i * 37) % 108), speed: (i % 2 ? 1 : -1) * (0.35 + unevenness(i, 5) * 0.4) });
@@ -559,8 +561,11 @@ function startMovers(name, kind, most) {
 }
 
 function animateBoats(seconds) {
-  const sails = Array.from({ length: SAIL_GROUPS }, (_, group) =>
-    startMovers("sailing" + group, underSail("felucca", group), 12),
+  const shapes = Object.fromEntries(
+    ["felucca", "feluccaFine", "feluccaAtWork"].map((kind) => [
+      kind,
+      startMovers("sailing " + kind, kind, kind === "feluccaAtWork" ? 1 : MOST_BOATS),
+    ]),
   );
   const water = boatHeight();
   boats.forEach((boat, index) => {
@@ -570,21 +575,16 @@ function animateBoats(seconds) {
     }
     const size = 0.15 + (index % 3) * 0.03;
     const [long, wide] = hullSize("felucca", size);
-    const ship = sail("village" + index, {
-      x: boat.x,
-      speed: boat.speed * sailPace(index),
-      long,
-      wide,
-      seconds,
-    });
+    const name = "village" + index;
+    const ship = sailsOn(name, { x: boat.x, speed: boat.speed, long, wide, seconds });
     boat.x = ship.x;
     const heading = headingOf(ship, Math.sign(boat.speed));
     noteBoat("felucca", boat.x, riverZ(boat.x) + ship.d, heading, size);
     const y = water + Math.sin(waterClock.value * 1.4 + index * 2) * 0.02;
-    placeMover(sails[index % SAIL_GROUPS], boat.x, y, riverZ(boat.x) + ship.d, size, heading);
-    manBoat("felucca", "village" + index, index, boat.x, y, riverZ(boat.x) + ship.d, heading, size);
+    placeMover(shapes[underSail("felucca", name)], boat.x, y, riverZ(boat.x) + ship.d, size, heading);
+    manBoat("felucca", name, index, boat.x, y, riverZ(boat.x) + ship.d, heading, size);
   });
-  sails.forEach(({ mesh }) => (mesh.instanceMatrix.needsUpdate = true));
+  Object.values(shapes).forEach(({ mesh }) => (mesh.instanceMatrix.needsUpdate = true));
 }
 
 function animateSmoke(time) {

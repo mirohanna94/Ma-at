@@ -1,5 +1,5 @@
-// The men on board of every boat that sails. Most of the time they sit in the bow. When there are new sails (src/art/sails.js)
-// they lower the old one, stow it below deck, fetch the new one and haul it up.
+// The men on board of every boat that sails. Most of the time they sit in the bow. When she's tied up
+// for a new sail (sail-stops.js) they lower the old one, stow it below deck, fetch the new one and haul it up.
 import { stamp } from "../art/shapes.js";
 import { deckOfCedar } from "../art/sailing-boats.js";
 import { partDone, sailWork, WORK } from "../art/sails.js";
@@ -72,7 +72,7 @@ function doing({ sits, hauls, stows, faces }, share, time) {
 export function drawSailors(seconds, time) {
   for (const { kind, name, number, x, y, z, heading, size } of boatsUnderSail()) {
     const { deck, seat, men: crew } = CREWS[kind];
-    const share = sailWork(number);
+    const share = sailWork(name);
     const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
     crew.forEach((man, i) => {
       if (!roomForMore()) {
