@@ -2,6 +2,7 @@
 // Only the ones in view are drawn.
 import { cityModels, dockHeight } from "../art/city-models.js";
 import { grownCities } from "../art/great-city.js";
+import { besideCanals } from "../art/canals.js";
 import { groundHeight } from "../art/ground.js";
 import { farmsLived } from "../art/living-land.js";
 import { drawScene, drawSmall, stepSize } from "../art/small-scenes.js";
@@ -70,7 +71,8 @@ function drawInField(field, job, homeX, homeZ, homeTurn, number, seconds, time) 
   const person = (inTheFields[number] ??= { x: homeX, z: homeZ, walked: 0 });
   const beat = time * 3 + number;
   const found = workInField(field, person, job, beat, homeX, homeZ, seconds);
-  const goal = found ?? { x: homeX, z: homeZ, turn: homeTurn, job: "watch" };
+  const goal = found ? { ...found } : { x: homeX, z: homeZ, turn: homeTurn, job: "watch" };
+  goal.x = besideCanals(goal.x, goal.z);
   const far = Math.hypot(goal.x - person.x, goal.z - person.z);
   if (far > 0.04) {
     const step = Math.min(far, seconds * STROLL);
@@ -106,7 +108,8 @@ export function animateFarmers(seconds, time) {
       // Out in the black land between the house and the river.
       const along = x - 0.4 + unevenness(x, 1) * 0.8;
       const out = riverHalfWidth(along) + 0.9 + unevenness(x, 2) * (fieldEdge(along) - WIDER - 2.3);
-      const { x: workX, z: workZ } = toDryLand({ x: along, z: riverZ(along) + side * out }, 0.5);
+      const { x: dryX, z: workZ } = toDryLand({ x: along, z: riverZ(along) + side * out }, 0.5);
+      const workX = besideCanals(dryX, workZ, 1); // with room for the others of the hamlet
       const turn = side > 0 ? 2.6 : 0.5;
       const field = greatFieldAt(workX);
       if (field) {

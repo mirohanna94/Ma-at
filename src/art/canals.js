@@ -302,6 +302,18 @@ export const canalRuns = (x, z, margin = 0.6) => reaches(x, z, margin, endsAt);
 // Whether its water or its digging has already come this far.
 export const canalIsDug = (x, z, margin) => reaches(x, z, margin, shownOf);
 
+/** The nearest dry place up or down the river from here, for somebody who would stand in a canal. */
+const STEP = 0.1;
+export function besideCanals(x, z, margin = 0.62) {
+  for (let i = 0; i < 40; i++) {
+    const at = x + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * STEP;
+    if (!canalRuns(at, z, margin)) {
+      return at;
+    }
+  }
+  return x;
+}
+
 function reaches(x, z, margin, howFar) {
   if (!state?.roads) {
     return false;
