@@ -2,7 +2,16 @@
 // Nobody is a soldier here, and nobody wins. A stall burns, a man goes down, and it stops when his mother gets in between.
 // Then the same people who fought put out the fire together. No two of them do the same thing at the same time.
 import { clamp } from "../lib/maths.js";
-import { drops, makeActor, makeProp, makeStage, meetSticks, smooth } from "./acting.js";
+import {
+  alwaysThere,
+  drops,
+  makeActor,
+  makeProp,
+  makeStage,
+  meetSticks,
+  smooth,
+  waitingSpot,
+} from "./acting.js";
 
 const HANGS = { strongBusy: 0, otherBusy: 0 };
 const BOTH = { strongBusy: 1, otherBusy: 1 };
@@ -36,9 +45,19 @@ const LANES = {
   loser: -0.12,
   mother: 0.1,
 };
-const laneOf = (name, way) => way.map(([x, z]) => [x, z + LANES[name]]);
 
 export function streetFight({ looks, ways }) {
+  const WAITS = ["big", "torchLeft", "thrower", "wrestler"];
+  const WAITS_TOO = ["loser", "torchRight", "hothead", "slim", "mother"];
+  const laneOf = (name, way) => {
+    const lane = way.map(([x, z]) => [x, z + LANES[name]]);
+    if (ways.fromOpenGround) {
+      const number = Math.max(WAITS.indexOf(name), WAITS_TOO.indexOf(name));
+      const isHome = Math.abs(way[0][0]) < Math.abs(way.at(-1)[0]);
+      lane[isHome ? lane.length - 1 : 0] = waitingSpot(isHome ? way.at(-1) : way[0], number);
+    }
+    return lane;
+  };
   const actors = {};
   Object.entries(CAST).forEach(([name, [side, scale]], i) => {
     const way = laneOf(name, side < 0 ? ways.left : ways.right);
@@ -695,7 +714,7 @@ export function streetFight({ looks, ways }) {
   ]);
   const IN_FRONT = [0.29, 0.17];
   const run = [...ways.right.slice(1), [0.95, 0.33], [0.5, 0.36], IN_FRONT];
-  const from = ways.right[0];
+  const from = mother.where(0);
   const far = [from, ...run]
     .slice(1)
     .reduce((sum, [x, z], i) => sum + Math.hypot(x - [from, ...run][i][0], z - [from, ...run][i][1]), 0);
@@ -918,6 +937,9 @@ export function streetFight({ looks, ways }) {
     [0.5, -0.18],
   ]);
 
+  if (ways.fromOpenGround) {
+    alwaysThere(actors);
+  }
   const lasts = Math.max(...ends) + 0.2;
   const stage = makeStage(actors, lasts);
   const stick = (from, until) => (second) => (second > from && second < until ? "cudgel" : null);
@@ -929,6 +951,7 @@ export function streetFight({ looks, ways }) {
   const FALLS_IN = CATCHES + 6.2;
   Object.assign(stage, {
     now,
+    sideOf: (name) => (CAST[name] ? (CAST[name][0] < 0 ? "left" : "right") : undefined),
     holds: {
       big: stick(-1, LETS_GO),
       slim: stick(-1, DOWN),

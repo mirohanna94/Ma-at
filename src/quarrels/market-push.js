@@ -1,7 +1,7 @@
 // Two gods' people in one market. A man carries bread to his god's temple and walks into one who prays to the other. Words,
 // a finger, a shove, and he sits in the dust among his loaves. Their friends hold them back, and then the woman whose onions
 // they're trampling has had enough of both of them.
-import { drops, makeActor, makeProp, makeStage } from "./acting.js";
+import { alwaysThere, drops, makeActor, makeProp, makeStage } from "./acting.js";
 
 const HANGS = { strongBusy: 0, otherBusy: 0 };
 const BOTH = { strongBusy: 1, otherBusy: 1 };
@@ -13,7 +13,8 @@ const besideThem = (way, aside) => way.map(([x, z]) => [x, z + aside]);
 
 /** `ways` says from where each of them comes, and where they go: lists of places, the last of them next to the market. */
 export function marketPush({ looks, ways }) {
-  const [friendsWay, brothersWay] = [besideThem(ways.left, -0.18), besideThem(ways.right, -0.18)];
+  const beside = ways.fromOpenGround ? -0.3 : -0.18;
+  const [friendsWay, brothersWay] = [besideThem(ways.left, beside), besideThem(ways.right, beside)];
   const baker = makeActor({
     name: "baker",
     look: looks.baker,
@@ -720,9 +721,13 @@ export function marketPush({ looks, ways }) {
   buyer.seen = [0.1, awayToo];
   brother.seen = [0.8, away];
   seller.seen = [-1, lasts + 1];
+  if (ways.fromOpenGround) {
+    alwaysThere(actors);
+  }
   const stage = makeStage(actors, lasts);
   Object.assign(stage, {
     now: stageNow,
+    sideOf: (name) => (name === "buyer" || name === "brother" ? "right" : "left"),
     props: [basket, ...loaves].map((prop) => ({ prop, seen: [baker.seen[0] + 0.3, baker.seen[1] - 0.2] })),
     holds: { seller: (second) => (second > ANGRY - 0.55 && second < LAYS ? "bunchOfOnions" : null) },
     still: [

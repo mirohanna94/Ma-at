@@ -3,8 +3,7 @@
 // quarrel is in src/gods/followings.js.
 import { Color } from "three";
 import { cityModels } from "../art/city-models.js";
-import { cityCovers } from "../art/great-city.js";
-import { COUNTRY, drawScene } from "../art/small-scenes.js";
+import { drawScene } from "../art/small-scenes.js";
 import { middleOf, placeFor } from "../daily-life/places.js";
 import { quarrelStep } from "../gods/followings.js";
 import { clamp } from "../lib/maths.js";
@@ -12,50 +11,24 @@ import { unevenness } from "../map/land-spots.js";
 import { calm } from "../movement/calm.js";
 import { peopleShow, reachOfView, view } from "../movement/camera.js";
 import { LOOKS, childLook, manLook, widowLook, womanLook } from "../movement/looks.js";
-import { blockedAround, wayBetween } from "../movement/town-ways.js";
 import { state } from "../rules/state.js";
 import { drawStage } from "./draw.js";
 import { marketPush } from "./market-push.js";
 import { procession } from "./procession.js";
 import { streetFight } from "./street-fight.js";
+import { streetWays } from "./street-ways.js";
 
 const MARKET = { halfWide: 1.25, halfDeep: 0.85 };
 const STREET = { halfWide: 1.6, halfDeep: 1.05 };
 const FIGHTS = 3; // the step of a quarrel at which they fight
 const BESIDE_THE_MARKET = { x: 2.6, z: 1.2 };
 const BEFORE_THE_HOUSES = { x: 0, z: 2 };
-const COMES_FROM = 4.4;
 const NEAR = 32; // how close somebody has to look for it to begin
 const WAITS = 2.5; // seconds, once it could begin
 const RESTS = 70; // before they are at it again
 const IN_A_SEASON = 2;
 
 const quarrels = new Map();
-
-// Where they come out from between the houses, and the way from there: two sides of the same city.
-function waysFrom(index, place, name) {
-  const { x, z } = middleOf(index);
-  const straight = Math.atan2(x - place.x, z - place.z);
-  const land = blockedAround(place, [name]);
-  const blocked = (px, pz) => {
-    const spot = [place.x + px * COUNTRY, place.z + pz * COUNTRY];
-    return !cityCovers(...spot) && land(...spot);
-  };
-  const wayFor = (side) => {
-    const to = [side * 1.05, 0.12];
-    for (const turned of [0.5, 0.75, 0.25, 1, 0]) {
-      // The one who comes from the left should be on the left.
-      const turn = straight + turned * side * (Math.cos(straight) < 0 ? -1 : 1);
-      const from = [Math.sin(turn) * COMES_FROM, Math.cos(turn) * COMES_FROM];
-      const way = !blocked(...from) && wayBetween(from, to, blocked);
-      if (way && way.length < 7) {
-        return way.points;
-      }
-    }
-    return [[side * 3.2, 0.12], to]; // along the edge of the houses
-  };
-  return { left: wayFor(-1), right: wayFor(1) };
-}
 
 const ofBuild = (wanted, seed) => {
   for (let number = seed; number < seed + 200; number++) {
@@ -151,7 +124,7 @@ function quarrelOf(index, place, time, fights) {
   }
   if (!quarrel.stage) {
     const seed = Math.floor(unevenness(index + 1, state.turn + quarrel.played) * 200);
-    const ways = waysFrom(index, place, "quarrel" + index);
+    const ways = streetWays(place, "quarrel" + index);
     if (fights) {
       quarrel.stage = streetFight({ looks: fightersFor(seed), ways });
     } else {
@@ -160,6 +133,8 @@ function quarrelOf(index, place, time, fights) {
         (state.turn + index + quarrel.played) % 2 ? [procession, bearersFor] : [marketPush, looksFor];
       quarrel.stage = story({ looks: { ...looks(seed), seller: sellerFor(index) }, ways });
     }
+    quarrel.stage.toLand = ways.toLand;
+    quarrel.stays = fights || ways.fromOpenGround;
     quarrel.second = 0;
     quarrel.going = false;
   }
@@ -169,8 +144,8 @@ function quarrelOf(index, place, time, fights) {
   const { stage } = quarrel;
   if (quarrel.going) {
     quarrel.second += passed * quarrel.speed;
-    if (fights) {
-      // Once is enough. What burned stands there for the rest of the season.
+    if (quarrel.stays) {
+      // Once is enough. What burned stands there for the rest of the season, and so do people who have no street to go back to.
       quarrel.second = Math.min(quarrel.second, stage.lasts + 60);
     } else if (quarrel.second > stage.lasts) {
       Object.assign(quarrel, { stage: null, played: quarrel.played + 1, waits: -RESTS });
@@ -210,7 +185,9 @@ export function animateQuarrels(index, time, keptClear) {
     return;
   }
   const quarrel = quarrelOf(index, place, time, fights);
-  drawScene(place, () => drawStage(quarrel.stage, place, quarrel.second, quarrel.clock));
+  drawScene({ ...place, openCity: true, ownSizes: true }, () =>
+    drawStage(quarrel.stage, place, quarrel.second, quarrel.clock),
+  );
 }
 
 /** For films and test copies: the quarrel in a city, whose `second` and `speed` may be changed. */

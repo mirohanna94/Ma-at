@@ -4,7 +4,7 @@
 // Nobody is left out, so nobody disappears when the player zooms out.
 import { Color, Frustum, Matrix4, Quaternion, Sphere, Vector3 } from "three";
 import { cityCovers, insideAHouse } from "../art/great-city.js";
-import { fitScene, goRoundRubble, inOpenCity } from "../art/small-scenes.js";
+import { fitScene, goRoundRubble, hasOwnSizes, inOpenCity } from "../art/small-scenes.js";
 import { CITIZEN_SIZE } from "../map/city-plan.js";
 import { addBody, finishBodies, MOST_BODIES, startBodies } from "../art/people-bodies.js";
 import { farPeople, farWomen, MOST_FAR_PEOPLE, MOST_TOOLS, tools } from "../art/people-models.js";
@@ -120,7 +120,7 @@ function fitted(person) {
   if (inCity && !inOpenCity() && insideAHouse(spot.x, spot.z)) {
     return null;
   }
-  const most = inCity && size > CITIZEN_SIZE * 1.1 ? CITIZEN_SIZE / size : 1;
+  const most = inCity && !hasOwnSizes() && size > CITIZEN_SIZE * 1.1 ? CITIZEN_SIZE / size : 1;
   const much = spot.size * most;
   return much === 1 && spot.x === at[12] && spot.y === at[13] && spot.z === at[14]
     ? person

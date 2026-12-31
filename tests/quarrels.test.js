@@ -56,7 +56,26 @@ const throughTheScene = (stage, look, step = 0.05) => {
   }
 };
 const here = (actor, second) => second > actor.seen[0] + 0.6 && second < actor.seen[1] - 0.6;
-const stages = { push, fight, carried };
+// And here nobody has a street to come from, so they all wait there.
+const outside = {
+  left: [
+    [-3, 0.2],
+    [-1.05, 0.12],
+  ],
+  right: [
+    [3, 0.2],
+    [1.05, 0.12],
+  ],
+  fromOpenGround: true,
+};
+const stages = {
+  push,
+  fight,
+  carried,
+  "push without streets": marketPush({ looks, ways: outside }),
+  "fight without streets": streetFight({ looks, ways: outside }),
+  "carried without streets": procession({ looks, ways: outside }),
+};
 
 for (const [name, stage] of Object.entries(stages)) {
   test(`${name}: nobody jumps from one place to another`, () => {
