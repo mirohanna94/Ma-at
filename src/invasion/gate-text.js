@@ -71,6 +71,7 @@ export const LEADER_SPEAKS = {
 export const JUDGE_THE_LEADER = {
   trust: {
     t: "I believe you. Go home and hold that gate.",
+    unlike: "guarded",
     // Some who are trusted can't go through with it afterwards.
     ashamed:
       "You believe me. ... I’ll go back tonight, Pharaoh. There’s something in the gatehouse that I’d like to cut down before anybody falls over it.",

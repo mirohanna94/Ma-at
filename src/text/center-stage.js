@@ -3,6 +3,8 @@ export const ON_STAGE = {
   god: "A golden {god} for {city}",
   finished: "{thing}, finished",
   takenDown: "{thing}, pulled down",
+  festival: "The festival of drunkenness, at {city}",
+  goddess: "Before it is light, they are all woken up to see her",
   water: "The water comes back to {city}",
 };
 export const STATUES_ON_STAGE = {

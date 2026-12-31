@@ -93,7 +93,7 @@ const SHAPES = {
     ),
   drop: dropShape,
 };
-const ROOM = { ripple: 90, foam: 12, wall: 8, drop: 700 };
+const ROOM = { ripple: 200, foam: 70, wall: 8, drop: 700 };
 const pools = {};
 const place = new Object3D();
 

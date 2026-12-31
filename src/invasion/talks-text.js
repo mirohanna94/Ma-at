@@ -70,6 +70,7 @@ export const ANSWERS = {
   },
   grain: {
     t: "I’ll give you grain, and you’ll go home.",
+    unlike: "very brave",
     hunger:
       "... How much of it can we carry, do you think? I’m sorry. That isn’t what I meant to say. I had something ready to say if you agreed, and I’ve forgotten it, because I didn’t think that you would. We’ll go home by the north road, where there’s some water. Nobody will touch your fields, and if anybody does then I’ll bring him to you myself.",
     proud:
@@ -82,6 +83,7 @@ export const ANSWERS = {
   },
   gold: {
     t: "I’ll give you gold, and you’ll go home.",
+    unlike: "very brave",
     hunger:
       "I’ll take it, Pharaoh, and I’ll thank you for it, and I’ll have to find somebody who’ll sell us grain for it. There’s a man on the coast who will, if I don’t let him see how thin the donkeys are. We’ll go that way. You won’t see us again.",
     gold: "There, and it hasn’t taken us until supper. We’ll be gone in the morning. You’re a sensible person, and I’ll say so to everybody I meet.",
@@ -108,6 +110,7 @@ export const ANSWERS = {
   },
   seize: {
     t: "Take him. Let us see how they fight without a chief.",
+    unlike: "open",
     sub: "He came because you promised that nobody would touch him",
     text: "I walked in here beside your own messenger. He had a green branch in his hand. ... Look at him, Pharaoh. He can’t look at me. Do you suppose that anybody is going to walk behind that branch again?",
   },

@@ -97,6 +97,18 @@ stern. Sailors who stood on the yards of the first boat, and the captives on the
 | 3     | Pairy, on his way to Abydos                   | [Journey to Abydos, Tomb of Pairy](https://www.metmuseum.org/art/collection/search/557765)               | Charles K. Wilkinson | 30.4.96          |
 | 4     | A boat of Khaemwaset's estate, being loaded   | [Khaemwaset Overseeing his Estate](https://www.metmuseum.org/art/collection/search/557672)               | Charles K. Wilkinson | 30.4.121         |
 
+### The palace, the moon and the scrolls
+
+They stand beside the boat, and are made by `court_ways.py`. Nobody painted the outside of a pharaoh's palace in a tomb that we could
+find free pictures of, so the palace is a rich man's house. The holes in its plaster are closed with the colour of the wall beside them.
+The moon and the scrolls come from small objects, so only their shapes are real: they are drawn again and painted flat, as on a wall.
+
+| Picture | What it really is                                                                    | Met picture                                                                                              | Accession number                |
+| ------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| palace  | The house of Nebamun, with date palms, copied by Charles K. Wilkinson           | [Nebamun Supervising Estate Activities](https://www.metmuseum.org/art/collection/search/545114)          | 30.4.57                         |
+| moon    | The full moon in a crescent, on a baboon's head, 664–332 BC                           | [Amulet of a Baboon Wearing a Lunar Disk](https://www.metmuseum.org/art/collection/search/550995)        | 68.170                          |
+| scrolls | Drawn after faience models of papyrus rolls from the tomb of Thutmose IV             | [Model of Papyrus Roll](https://www.metmuseum.org/art/collection/search/544838)                          | 30.8.32, and also 30.8.33 and 34 |
+
 ## The wall of a hungry year
 
 The village woman and the baskets of grain are in the same folder. She brings food to the harvesters in

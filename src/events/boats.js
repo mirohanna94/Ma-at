@@ -83,6 +83,7 @@ export function boatHasSunk(facts) {
   const families = () => [
     {
       t: SUNK.feed,
+      unlike: "very grasping",
       ...costs("grain", FEEDING),
       f: () => {
         state.grain -= FEEDING;
@@ -103,6 +104,7 @@ export function boatHasSunk(facts) {
     },
     {
       t: SUNK.nothing,
+      unlike: "very gentle",
       f: () => {
         shiftBond(facts.home, -5);
         doDeed("You had nothing to say to the families of the men who drowned", { mercy: -2, bread: -1 });
@@ -176,6 +178,7 @@ function captainSpeaks(facts) {
     },
     {
       t: CAPTAIN.punish,
+      unlike: "very gentle",
       f: () => {
         judged(facts, "punished");
         doDeed("You sent the captain of the " + facts.boat + " to cut stone", { mercy: -2 });
@@ -277,6 +280,7 @@ onLater({
                 ? [
                     {
                       t: DIVERS.wrongly,
+                      unlike: "very guarded",
                       f: () => {
                         release(facts);
                         // His wife was going to ask for him.

@@ -1,5 +1,6 @@
 // Everybody who lives along the river and belongs to nobody's plan: what they do in each season, and what it does to
 // the land. The happier people are, the more of them are out. Nothing here changes the numbers of the game.
+import { animateScribesBoat } from "./scribes-boat.js";
 import { animateDailyLife } from "../daily-life/all.js";
 import { inDailyPlace } from "../daily-life/places.js";
 import { animateAttacks } from "./animal-attacks.js";
@@ -30,6 +31,7 @@ import { animateGuilds } from "./guild-work.js";
 import { animateCarvers } from "./statue-carvers.js";
 import { woodStandsOn } from "../map/wood-spots.js";
 import { animateWoodcutters, woodcuttersStandOn } from "./woodcutters.js";
+import { animatePapyrusGuilds } from "./papyrus-guild.js";
 import { animatePapyrus } from "./papyrus-makers.js";
 import { asSoldiers } from "./looks.js";
 import { animateCamps } from "./soldiers-camps.js";
@@ -92,6 +94,7 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   animateCarvers(time);
   animateGuilds(time);
   animateWoodcutters(time);
+  animateScribesBoat(seconds, time);
   animateJobs(time);
   animatePlots(time, busy);
   drawFieldWork();
@@ -102,8 +105,8 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   animateFish(realTime);
   const taken = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
   const dangers = dangerousPlaces();
-  const keptClear = ({ x, z, side }) =>
-    bankWorkStandsOn(x, side) ||
+  const keptClear = ({ x, z, side, except }) =>
+    bankWorkStandsOn(x, side, except) ||
     woodcuttersStandOn(x, z) ||
     woodStandsOn(x, z) ||
     memorialStandsOn(x, z) ||
@@ -127,6 +130,7 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   animateAngryCities(seconds, time);
   // Before those who walk to the temples, because they go round the market.
   animateDailyLife(time, keptClear);
+  animatePapyrusGuilds(time, keptClear);
   animateWorship(time);
   animateMourners(time);
   animateRaid(realSeconds, realTime);

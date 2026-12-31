@@ -32,6 +32,7 @@ const TELLS = {
     const begun = fallOf(heapOf(seed, 0).chosen, 0);
     return { begun, model: brokenOsiris(begun.group(look), 0) };
   };`,
+  "papyrus-guild.js": "globalThis.papyrusGuilds = known;",
   "bank-work.js":
     "globalThis.bankPlace = (city) => { const at = taken().find((one) => one.city === city); return at && [at.x, at.z]; };",
 };
@@ -39,7 +40,7 @@ const showYards = {
   name: "show-yards",
   setup: (build) =>
     build.onLoad(
-      { filter: /src[\\/].*[\\/](guild-work|bank-work|osiris-statue)\.js$/ },
+      { filter: /src[\\/].*[\\/](guild-work|papyrus-guild|bank-work|osiris-statue)\.js$/ },
       async ({ path }) => ({
         contents: (await readFile(path, "utf8")) + "\n" + TELLS[basename(path)],
       }),

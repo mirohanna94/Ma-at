@@ -121,6 +121,7 @@ function sentFor(role, facts, guests) {
   return says(who, "afraid", SAIL.guilty[role], [
     {
       t: SAIL.mercy[role],
+      unlike: "very harsh",
       ...(role === "son" ? { sub: "Costs 1 gold", ok: () => state.gold >= 1 } : {}),
       f: () => {
         state.gold -= role === "son" ? 1 : 0;
@@ -209,6 +210,7 @@ export function barleyOrFlax(city) {
     opts: [
       {
         t: FLAX.barley,
+        unlike: "very grasping",
         sub: fill(FLAX.barleySub, { grain: BARLEY }),
         f: () => {
           weaving().barley = state.turn + A_YEAR;
@@ -221,6 +223,7 @@ export function barleyOrFlax(city) {
       },
       {
         t: FLAX.feed,
+        unlike: "very grasping",
         sub: `Costs ${FROM_THE_STORE} grain`,
         ok: () => state.grain >= FROM_THE_STORE,
         f: () => {
@@ -233,6 +236,7 @@ export function barleyOrFlax(city) {
       },
       {
         t: FLAX.no,
+        unlike: "very generous",
         f: () => {
           shiftBond(city, -4);
           doDeed("You kept your flax growing beside a hungry village", { bread: -2 });
@@ -278,6 +282,7 @@ onLater({
     opts: [
       {
         t: fill(LATER_SAIL.restore, facts),
+        unlike: "very guarded",
         f: () => {
           doDeed("You said in front of everybody that you had blamed the wrong person", {
             justice: 2,
@@ -313,6 +318,7 @@ onLater({
       },
       {
         t: LATER_SAIL.leave,
+        unlike: "very devout",
         f: () => {
           doDeed("You knew that the dead were being robbed, and let it go on", { justice: -2, gods: -1 });
           return scribe("hurt", LATER_SAIL.left);
@@ -341,6 +347,7 @@ onLater({
     opts: [
       {
         t: LATER_SAIL.relent,
+        unlike: "very harsh",
         f: () => {
           doDeed("You took back a punishment when a widow told you what it had done", { mercy: 2 });
           return says(facts.guest, "pleased", LATER_SAIL.relented);
@@ -348,6 +355,7 @@ onLater({
       },
       {
         t: LATER_SAIL.firm,
+        unlike: "very gentle",
         f: () => {
           doDeed("You wouldn’t soften a punishment, even for the widow who had asked for the truth", {
             justice: 1,
@@ -415,6 +423,7 @@ onLater({
         },
         {
           t: LATER_SHIP.keep,
+          unlike: "open",
           f: () => {
             doDeed("You took a prince’s cedar and didn’t pay for it", { truth: -2, justice: -1 });
             return says(guest, "hurt", LATER_SHIP.kept);
@@ -453,6 +462,7 @@ onLater({
       opts: [
         {
           t: LATER_FLAX.forgive,
+          unlike: "very harsh",
           f: () => {
             shiftBond(city, 6);
             doDeed("You forgave hungry boys who had burned your field", { mercy: 2, bread: 1 });
@@ -461,6 +471,7 @@ onLater({
         },
         {
           t: LATER_FLAX.punish,
+          unlike: "very gentle",
           f: () => {
             shiftBond(city, -5);
             doDeed("You had hungry boys beaten for burning your field", { mercy: -2, justice: 1 });

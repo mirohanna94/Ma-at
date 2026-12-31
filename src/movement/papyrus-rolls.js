@@ -232,7 +232,7 @@ const TO_THE_BOAT = {
   slot: (n) => [-0.3 + (n % 3) * 0.3, 0.1 + Math.floor(n / 3) * 0.08],
 };
 
-// `plan` is one of ROLLS_BY_SKILL.
+// `plan` is one of ROLLS_BY_SKILL. With `stacks` the rolls are stacked beside them and not taken to a boat.
 export function rollPapyrus(place, number, seconds, time, plan) {
   put("goodsMat", place, SITS[0], 0.36, 0, [1.12, 1, 0.62], 0.014);
   const brought = gather(place, number + 1, seconds, plan);
@@ -240,5 +240,11 @@ export function rollPapyrus(place, number, seconds, time, plan) {
     put("papyrusSheet", place, ...PILE, 0, SHEET_SIZE, lift(i));
   }
   roll(place, number, seconds, plan);
-  carryToBoat(place, { ...TO_THE_BOAT, count: plan.rolls, every: plan.every }, seconds, number + 3, time);
+  carryToBoat(
+    place,
+    { ...TO_THE_BOAT, count: plan.rolls, every: plan.every, stacks: plan.stacks },
+    seconds,
+    number + 3,
+    time,
+  );
 }

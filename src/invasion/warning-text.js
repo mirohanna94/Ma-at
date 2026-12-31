@@ -96,11 +96,13 @@ export const COUNCIL = {
   },
   open: {
     t: "Go out and meet them on open ground.",
+    unlike: "very timid",
     sub: "If you win, there is more to bring home. The city’s fields are left alone",
     text: "Then I’ll find a place with the sun behind us. The people at {city} will be able to watch it from the roofs, Pharaoh, and that’s a good thing for as long as we’re winning.",
   },
   walls: {
     t: "Wait for them behind the wall.",
+    unlike: "very brave",
     sub: "Makes you stronger, if the people there are with you. The fields outside will burn",
     text: "I’ll have the gate mended and the water jars filled. We’ll lose what’s growing outside, Pharaoh, and somebody will have to tell the farmers so. I’d be grateful if it weren’t me.",
   },
@@ -124,6 +126,7 @@ export const FOUND_OUT = {
   },
   lie: {
     t: "There is nothing to be afraid of.",
+    unlike: "open",
     text: "I’ve read your answer to them, Pharaoh, just as you wrote it. They listened very politely. Then most of them went home and began to bury their pots.",
   },
 };

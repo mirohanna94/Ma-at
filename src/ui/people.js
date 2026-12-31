@@ -4,6 +4,7 @@ import { CHILDHOOD_COURT } from "../events/as-a-child.js";
 import { childhoodPerson } from "../rules/childhood.js";
 import { findPerson } from "../rules/people-lookup.js";
 import { inTheirNames } from "../rules/people-names.js";
+import { nameTheHome } from "../palace/name.js";
 import { partnerIs } from "../marriage/store.js";
 import { state } from "../rules/state.js";
 import { COURT } from "../text/people.js";
@@ -43,7 +44,7 @@ export function kingLook() {
 }
 
 export function say(text) {
-  return inTheirNames(text);
+  return nameTheHome(inTheirNames(text));
 }
 
 export function personFor(who) {

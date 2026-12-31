@@ -1,4 +1,5 @@
 // The sailing scenes: out to a city, and home again when the season ends.
+import { homeName } from "../palace/name.js";
 import { citySpot } from "../art/spots.js";
 import { byId } from "../lib/dom.js";
 import { clamp } from "../lib/maths.js";
@@ -67,7 +68,7 @@ export function fromThePalace(then) {
     return;
   }
   state.port = null;
-  sail(palaceQuay(), "Home to the palace", "A new month begins. Tap to skip.", comeAshore, then);
+  sail(palaceQuay(), "Home to " + homeName(), "A new month begins. Tap to skip.", comeAshore, then);
 }
 
 export function sailHome(then) {
@@ -75,7 +76,7 @@ export function sailHome(then) {
   startSeasonTurn();
   const seconds = sail(
     palaceQuay(),
-    "Home to the palace",
+    "Home to " + homeName(),
     SEASONS[state.season].n + " begins. Tap to skip.",
     () => {
       endSeasonTurn();

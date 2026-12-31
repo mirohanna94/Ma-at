@@ -126,8 +126,9 @@ export function gladToBeRid({ city, facts, fate, soldier, emptied, then }) {
   emptied();
   everybody(city, { you: 14 });
   note(say(LEADER_NOTES.glad), "good");
-  const end = ({ t, sub, text }, mood, does) => ({
+  const end = ({ t, sub, text, unlike }, mood, does) => ({
     t: say(t),
+    unlike,
     ...(sub ? { sub: say(sub) } : {}),
     f: () => {
       does?.();

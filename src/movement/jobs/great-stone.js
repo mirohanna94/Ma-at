@@ -100,7 +100,7 @@ export function cutGreatStone({ x, z, spot, now, hands, time }) {
   if (!peopleShow(spot.x, 4)) {
     return;
   }
-  const job = now.month === 1 ? "chisel" : "maul";
+  const job = "poundStone"; // granite is too hard for a chisel
   speaksFrom("quarry", x - 0.75, z - 0.62);
   for (let i = 0; i < Math.min(8, 2 + hands); i++) {
     const back = i % 2 ? 1 : -1;

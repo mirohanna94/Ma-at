@@ -112,8 +112,8 @@ export const PAGES = [
     t: "The word pharaoh",
     opens: "always",
     wall: "thutmose-old",
-    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it. The first letter that we’re sure used it for the ruler was sent nearly three hundred years before this game begins.",
-    made: "In the game, everybody calls you Pharaoh to your face, and every earlier ruler is a pharaoh too. The people who built the pyramids wouldn’t have used the word like that. We did it to keep one word for the rulers of Egypt, and “king” for foreign ones.",
+    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it, which is why your own palace is called Per-aa. The first letter that we’re sure used it for the ruler was sent nearly three hundred years before this game begins.",
+    made: "In the game, everybody calls you Pharaoh to your face, and every earlier ruler is a pharaoh too. The people who built the pyramids wouldn’t have used the word like that. We did it to keep one word for the rulers of Egypt, and “king” for foreign ones. We don’t know that Per-aa was ever used as a name, the way you’d name a house, and you can change it while you walk through the rooms.",
     from: [wiki("Pharaoh")],
   },
   {
@@ -200,7 +200,7 @@ export const PAGES = [
     real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. An official called Weni, more than a thousand years before this game, wrote that he built a cargo boat of acacia, about thirty metres long, in only seventeen days. Boats made of cedar had acacia in them too, because the long tongues that held their planks together were cut from it. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis. Pieces of pottery from the time of Ramesses the Second list ten boats that brought 64 blocks of sandstone to a temple, with five to seven blocks on each. Those were big. About three hundred years before the game, one pharaoh was in a hurry with his temples, and his builders used small blocks instead, all of one size, about half a metre long.",
     guess:
       "Cedar gives longer and straighter planks than acacia, so it was wanted for the finest boats. How many ordinary cargo boats had any of it in them, nobody can say.",
-    made: "In the game a big cargo boat takes cedar, and only woodcutters can get timbers for one out of acacia, or cut it to mend her. In truth most were built from the wood at home. How soon a boat wears out, and how much wood mends her, are ours. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. How often a boat goes to Aswan for stone, and that she takes thirty-six small blocks each time, are our guesses as well. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
+    made: "In the game a big cargo boat takes cedar, and only woodcutters can get timbers for one out of acacia, or cut it to mend her. In truth most were built from the wood at home. How soon a boat wears out, and how much wood mends her, are ours. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. The sails are partly ours. Patched ones without a weavers’ guild, and big white ones with a blue and a red edge when there is one, are there so that you can see from far away how your weavers are doing. How often a boat goes to Aswan for stone, and that she takes thirty-six small blocks each time, are our guesses as well. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
     from: [
       wiki("Baris_(ship)", "Baris (ship)"),
       { t: "The autobiography of Weni", u: "https://www.ganino.com/anteanus/autobiography_weni" },
@@ -440,7 +440,7 @@ export const PAGES = [
     real: "Papyrus was made from reeds that were cut while they were green. The inside of the stalk was sliced into strips, one layer was laid across another, and the sheet was pressed and dried. Sheets were pasted into rolls, often of twenty. It was dear, so pupils and scribes used broken pots and flakes of stone for small things. Around the time of this game, a story tells of five hundred rolls sent to the prince of Byblos as part of the price of cedar. And a papyrus in Turin accuses the captain of a grain boat of stealing about 5,000 sacks over nearly ten years.",
     guess:
       "Nobody knows exactly how the Egyptians pressed and dried their sheets. A Roman, Pliny, wrote that it was done in the sun, but he lived more than a thousand years after this game begins.",
-    made: "Hermopolis as the best place for it is ours. It was the city of Thoth, the god of scribes, but the reeds grew in many places. So are the amounts that your scribes use, the number of rolls that a crew can make, and the thefts at your own stores.",
+    made: "Hermopolis as the best place for it is ours. It was the city of Thoth, the god of scribes, but the reeds grew in many places. The painted edges are borrowed from the finest books of the dead, where such borders are real, and your scribes’ daily lists would have been plain. The yard by the houses, where a guild makes what others have cut on the bank, is our guess. So are the amounts that your scribes use, the number of rolls that a crew can make, and the thefts at your own stores.",
     from: [
       {
         t: "The Met, “Papyrus Making in Egypt”",
@@ -1678,6 +1678,47 @@ export const PAGES = [
       {
         t: "Adolf Erman, “The Literature of the Ancient Egyptians”, 1927, page 30",
         u: "https://archive.org/details/in.ernet.dli.2015.532519",
+      },
+    ],
+  },
+  {
+    id: "festival-of-drunkenness",
+    part: "gods",
+    t: "The festival of drunkenness",
+    opens: /festival of drunkenness/i,
+    real: "It was held for Hathor, and also for Mut and Sekhmet, in the first month of the year, when the river was up. People lit lamps, drank until they slept, and were woken by drums, so that they could see the goddess and she could see them. Behind it was the story of how the angry goddess was sent to kill everybody, and was stopped with red beer that she took for blood. In about 1470 BC the pharaoh added a porch of drunkenness to a temple at Karnak, and a hymn from Dendera shows that the festival was still held about 1,400 years later. It went on in private houses and at shrines as well as in the great temples, and people of every rank drank together.",
+    guess:
+      "It seems to have gone in and out of fashion, and we’ve found nothing that ties it to the years of this game. It’s thought that a few people stayed sober to look after the rest, and that people asked the goddess for something for everybody, and not only for themselves.",
+    made: "The winemakers asking for it, what it costs, the pharaoh in a borrowed cloak, everything that people say that night, the goose, and what it does to a city that has turned against you.",
+    from: [
+      {
+        t: "Harvard Gazette, a talk by Betsy Bryan, who dug up the porch",
+        u: "https://news.harvard.edu/gazette/story/2026/11/a-nice-orderly-festival-of-drunkenness/",
+      },
+      {
+        t: "NBC News, “Sex and booze figured in Egyptian rites”",
+        u: "https://www.nbcnews.com/id/15475319/page/2/",
+      },
+      {
+        t: "American Research Center in Egypt, Betsy Bryan in her own words",
+        u: "https://arce.org/wp-content/uploads/files-imported/documents/Bryan%20Transcript.pdf",
+      },
+    ],
+  },
+  {
+    id: "shedeh",
+    part: "people",
+    t: "What was shedeh?",
+    opens: /\bshedeh\b/i,
+    real: "Shedeh was a red drink that was given to gods and to the dead, and love songs compare a girl’s voice to it. For a long time people thought that it was made from pomegranates. In 2006 scientists tested what was left in a jar of it from the tomb of Tutankhamun, and it was made from red grapes.",
+    guess:
+      "What made it different from other red wine. A late papyrus seems to say that it was strained and heated.",
+    made: "The scribes finding out how to make it from the winemakers, and what strangers pay for it.",
+    from: [
+      wiki("Shedeh"),
+      {
+        t: "Maria Rosa Guasch-Jané, on the wine in the tomb of Tutankhamun, University of Barcelona",
+        u: "https://diposit.ub.edu/handle/2445/42495",
       },
     ],
   },

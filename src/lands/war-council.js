@@ -54,7 +54,12 @@ export function goToWar() {
           ? " Kush is yours already, so this would be against whoever is robbing your mines."
           : ""),
     opts: [
-      { t: "March for the gold of Kush.", sub: "A raid. They will be gone two seasons", f: () => planWar() },
+      {
+        t: "March for the gold of Kush.",
+        unlike: "very timid",
+        sub: "A raid. They will be gone two seasons",
+        f: () => planWar(),
+      },
       ...[
         [canConquerNubia(), "nubia", "Take Kush itself, and keep it."],
         [canConquerLibya(), "libya", "March west, and break the Meshwesh."],

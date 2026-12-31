@@ -151,6 +151,7 @@ onLater({
         { t: enough.t, f: () => ({ mood: "calm", text: enough.text }) },
         {
           t: tell.t,
+          unlike: "very guarded",
           f: () => {
             doDeed("You told the court that you might have punished the wrong person", {
               truth: 3,
