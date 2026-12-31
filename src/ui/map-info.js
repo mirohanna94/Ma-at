@@ -21,6 +21,7 @@ import { moodText, whyLines } from "../rules/city-moods.js";
 import { refusesToWork } from "../rules/cities.js";
 import { mineCost } from "../rules/mine.js";
 import { WINDOW } from "../mines/text.js";
+import { WAITING } from "../text/first-morning.js";
 import { isEmptyMine, mineLines } from "./mine-lines.js";
 import { siteHasWater } from "../rules/river.js";
 import { estimateText } from "../rules/orders.js";
@@ -64,15 +65,17 @@ const capital = (text) => text[0].toUpperCase() + text.slice(1);
 function whyNoBoat(cityIndex) {
   return state.childhood
     ? "Your father isn’t going there today"
-    : state.away && state.away.king
-      ? "You are at war"
-      : state.cities[cityIndex].held
-        ? "You can’t sail there now"
-        : seenThisSeason(cityIndex)
-          ? "You’ve been here this season"
-          : monthsLeft()
-            ? "You’re resting this season"
-            : "No time left this season";
+    : state.opening
+      ? WAITING.noBoat
+      : state.away && state.away.king
+        ? "You are at war"
+        : state.cities[cityIndex].held
+          ? "You can’t sail there now"
+          : seenThisSeason(cityIndex)
+            ? "You’ve been here this season"
+            : monthsLeft()
+              ? "You’re resting this season"
+              : "No time left this season";
 }
 
 // "Its people refine gold for you. They know how to do it now."

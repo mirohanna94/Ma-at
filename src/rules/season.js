@@ -93,9 +93,10 @@ import { riverPasses, wetQuays } from "./river.js";
 import { sicknessPasses } from "./sickness.js";
 import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
+import { swearInFrontOfTheCourt } from "./swearing.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
-import { stoneNeeded, townsPassSeason } from "./towns.js";
+import { guildsIntroduceThemselves, stoneNeeded, townsPassSeason } from "./towns.js";
 import { monthsNextSeason, monthsSpent } from "./time.js";
 import { TURNED, turnedPriestActs, willPlot } from "./turned.js";
 import { caravansReturn } from "./trade.js";
@@ -424,6 +425,8 @@ export function passSeason() {
     stablePassesSeason(stoneUsed > 0);
   }
   changeOfHeart();
+  guildsIntroduceThemselves();
+  swearInFrontOfTheCourt();
   return state;
 }
 
