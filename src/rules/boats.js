@@ -11,6 +11,7 @@ import {
   boatmenBuild,
   boatsAreFaster,
   boatsSinkLess,
+  linenForSail,
   savedFromTheRiver,
 } from "../guilds/benefits.js";
 import { expertsGoTo, nobodyStaysForNothing, taskPower } from "../guilds/guild-tasks.js";
@@ -29,11 +30,17 @@ export const TO_BUILD_FROM_ACACIA = { acacia: 8, linen: 2 };
 // Carpenters who aren't boatmen waste wood, take longer, and build a smaller boat that is easier to lose. She is `plain`.
 const WASTE = 1.5;
 const PLAIN = { holds: 0.6, sinks: 1.5, aSeason: 0.34 };
-// A boat is worn after four years, and from then on every season makes her a good deal weaker. Either wood mends her as well.
+// A boat is worn after four years, and from then on every season makes her a good deal weaker. Cedar mends her, and acacia mends
+// her just as well if there are woodcutters to shape it.
 const WORN = 12;
 const EACH_SEASON_WORN = 0.1;
 export const TO_MEND = { cedar: 0.4, acacia: 2 };
 const WARN_AGAIN = 3; // seasons after the pharaoh chose to risk it
+// A sail is torn after three years. With a torn one she's slower, but no weaker.
+const SAIL_LASTS = 9;
+const NEW_SAIL = 0.4; // linen
+const SLOWER = 1; // month more for each journey
+const FEWER_TRIPS = 0.75; // when she fetches stone
 const A_SEASON = 0.5; // of a boat, by a full guild without any help
 const FELUCCAS_FIRST = ["papyrus", "linen", "acacia"];
 const HOLDS = 10 * CARRIES; // as much as ten feluccas
@@ -68,7 +75,12 @@ function launch(turn) {
   const free = BOAT_NAMES.filter(
     (name) => name !== state.fleet.lost && !boats.some((boat) => boat.n === name),
   );
-  const boat = { id: ++state.fleet.id, n: pick(free.length ? free : BOAT_NAMES), built: turn };
+  const boat = {
+    id: ++state.fleet.id,
+    n: pick(free.length ? free : BOAT_NAMES),
+    built: turn,
+    sail: state.turn,
+  };
   boats.push(boat);
   return boat;
 }
@@ -83,11 +95,14 @@ export const notGoneYet = (load) => load.months === load.of;
 const tenths = (number) => Math.round(number * 10) / 10;
 export const roomOn = (boat) => tenths(holds(boat) - loadsOn(boat).reduce((sum, { n }) => sum + n, 0));
 export const freeBoats = () => fleet().boats.filter((boat) => !loadOf(boat));
+// Those that aren't being kept at home until there's wood to mend them.
+const boatsToSend = () => freeBoats().filter((boat) => !boat.waits);
 
 // How many months of this season she needs for the goods that she set off with when it began.
 export const monthsAway = (boat) => (boat.sent === state.turn ? boat.away : 0);
 
-export const monthsByBoat = (from, to) => (Math.abs(goalX(to) - from) > FAR && !boatsAreFaster() ? 2 : 1);
+export const monthsByBoat = (from, to, boat) =>
+  (Math.abs(goalX(to) - from) > FAR && !boatsAreFaster() ? 2 : 1) + (boat && sailIsTorn(boat) ? SLOWER : 0);
 
 // Who takes this amount, how many months they need, and how much of it is left for somebody else to take.
 export function carryAway(thing, amount, from, to) {
@@ -100,7 +115,7 @@ export function carryAway(thing, amount, from, to) {
   for (const way of ways) {
     const taken = way(thing, amount, months, from, to);
     if (taken) {
-      return { ...taken, left: Math.round((amount - taken.n) * 10) / 10, months };
+      return { months, ...taken, left: Math.round((amount - taken.n) * 10) / 10 };
     }
   }
   const store = fleet();
@@ -116,13 +131,14 @@ export function carryAway(thing, amount, from, to) {
 }
 
 const holds = (boat) => (boat.plain ? Math.round(HOLDS * PLAIN.holds * 10) / 10 : HOLDS);
-function byCedarBoat(thing, amount, months) {
-  const [boat] = freeBoats().sort((one, other) => holds(other) - holds(one));
+function byCedarBoat(thing, amount, _, from, to) {
+  const [boat] = boatsToSend().sort((one, other) => holds(other) - holds(one));
   if (!boat) {
     return;
   }
+  const months = monthsByBoat(from, to, boat);
   Object.assign(boat, { sailed: 1, sent: state.turn, away: months });
-  return { by: "boat", boat: boat.id, n: Math.min(amount, holds(boat)) };
+  return { by: "boat", boat: boat.id, n: Math.min(amount, holds(boat)), months };
 }
 // When nothing else is free, a boat that hasn't left yet takes it along, if there's room beside what is on her already.
 const isOnHerWay = (load, from, to) => {
@@ -133,7 +149,7 @@ const isOnHerWay = (load, from, to) => {
     (load.from - goalX(to)) * way < 0
   );
 };
-function besideOtherGoods(thing, amount, months, from, to) {
+function besideOtherGoods(thing, amount, _, from, to) {
   const boat = fleet().boats.find(
     (one) =>
       loadOf(one) &&
@@ -143,8 +159,9 @@ function besideOtherGoods(thing, amount, months, from, to) {
   if (!boat) {
     return null;
   }
+  const months = monthsByBoat(from, to, boat);
   boat.away = Math.max(boat.away, months);
-  return { by: "boat", boat: boat.id, n: Math.min(amount, roomOn(boat)) };
+  return { by: "boat", boat: boat.id, n: Math.min(amount, roomOn(boat)), months };
 }
 function byFelucca(thing, amount) {
   const n = takeAboard(thing, amount);
@@ -190,6 +207,8 @@ export function buildBoat(wood = "cedar") {
 
 // As a season ends, after the turn has been counted.
 export function boatsPassSeason() {
+  // In games saved before sails wore out, they're all new.
+  state.fleet?.boats.forEach((boat) => (boat.sail ??= state.turn));
   const yard = state.fleet?.yard;
   if (yard) {
     yard.done = Math.round((yard.done + yardPace()) * 100) / 100;
@@ -212,18 +231,26 @@ export const seasonsOld = (boat) => state.turn - Math.max(boat.built, boat.mende
 
 export const isWorn = (boat) => seasonsOld(boat) >= WORN;
 
-// Only boatmen see that a boat is going, and they look at her when she's home from a journey.
+// Only boatmen see that a boat is going, and they look at her when she's home from a journey. One that is kept at home has been
+// spoken of already.
 export const boatToMend = () =>
-  boatmenAtWork()
-    ? freeBoats()
-        .sort((one, other) => seasonsOld(other) - seasonsOld(one))
-        .find(isWorn)
-    : undefined;
-export const boatToWarnOf = () =>
-  boatmenAtWork()
-    ? freeBoats().find((boat) => boat.sailed && isWorn(boat) && !(state.turn - boat.warned < WARN_AGAIN))
-    : undefined;
-export const canMendWith = (wood) => (state[wood] || 0) >= TO_MEND[wood];
+  freeBoats()
+    .sort((one, other) => seasonsOld(other) - seasonsOld(one))
+    .find((boat) => boat.waits || (boatmenAtWork() && isWorn(boat)));
+const isTimeToSaySo = (boat) =>
+  boat.waits
+    ? boat.warned < state.turn && Object.keys(TO_MEND).some(canMendWith)
+    : boat.sailed && isWorn(boat) && !(state.turn - boat.warned < WARN_AGAIN);
+export const boatToWarnOf = () => (boatmenAtWork() ? freeBoats().find(isTimeToSaySo) : undefined);
+export const canShape = (wood) => wood !== "acacia" || acaciaCanBeBoats();
+export const canMendWith = (wood) => canShape(wood) && (state[wood] || 0) >= TO_MEND[wood];
+// She carries nothing until she's mended, or until the pharaoh changes their mind.
+export function keepAtHome(boat) {
+  boat.waits = 1;
+}
+export function letHerSail(boat) {
+  delete boat.waits;
+}
 export function mendBoat(boat, wood) {
   if (canMendWith(wood)) {
     state[wood] = Math.round((state[wood] - TO_MEND[wood]) * 10) / 10;
@@ -233,6 +260,20 @@ export function mendBoat(boat, wood) {
 export function isMended(boat) {
   boat.mended = state.turn;
   delete boat.warned;
+  delete boat.waits;
+}
+
+// Anybody can see a torn sail, so nobody has to come and say so.
+export const sailIsTorn = (boat) => state.turn - (boat.sail ?? state.turn) >= SAIL_LASTS;
+export const tripsWithHerSail = (boat) => (sailIsTorn(boat) ? FEWER_TRIPS : 1);
+export const sailTakes = () => linenForSail(NEW_SAIL);
+export const canMakeSail = () => (state.linen || 0) >= sailTakes();
+export const boatWithTornSail = () => freeBoats().find(sailIsTorn);
+export function newSail(boat) {
+  if (canMakeSail()) {
+    state.linen = Math.round((state.linen - sailTakes()) * 10) / 10;
+    boat.sail = state.turn;
+  }
 }
 
 export function chanceOfSinking(boat) {

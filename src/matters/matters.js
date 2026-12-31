@@ -7,6 +7,7 @@ import { invasionPassesMonth } from "../invasion/march.js";
 import { animalsPassMonth } from "../rules/animal-attacks.js";
 import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
+import { whileOthersDecide } from "../rules/nature.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { queueScene } from "../rules/chronicle.js";
 import { newForemenStart, quarrelsPassMonth } from "../rules/quarrels.js";
@@ -408,7 +409,9 @@ function wayOf(matter, post) {
 }
 
 // Somebody else settles it, their own way. What they tell you may not be what they did.
-export function handBy(matter, post) {
+export const handBy = (matter, post) => whileOthersDecide(() => settledBy(matter, post));
+
+function settledBy(matter, post) {
   matter.parts.handler = nameOfPost(post);
   if (matter.kind === "small") {
     apply(matter, smallThing(matter).opts[0], BY_SOMEBODY_ELSE);

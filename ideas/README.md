@@ -25,7 +25,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Jobs on the map](life-on-the-river/jobs.md)     | Each place the pharaoh sends people to looks different in every month, and neglected when nobody goes                                                                                                              | In the game: `src/movement/jobs/`                                                                                                                                                                                                           |
 | [Orders and travel](orders-and-travel/)          | You give orders to groups, and the river decides when they arrive                                                                                                                                                  | Orders to groups and the gold mine approved. Rest proposed                                                                                                                                                                                  |
 | [Towns that learn](towns-that-learn/)            | Crews with banners that come from a city, their quarrels, and towns that become something                                                                                                                          | Crews, banners and quarrels are in the game. The rest is being discussed                                                                                                                                                                    |
-| [Guilds](guilds/)                                | Fourteen trades that a city can take up, with a school, a yearly price, and a slow end if you let them down                                                                                                        | Asked for. In the game: `src/guilds/`, `src/ui/guild-stone.js`, with cheaper schools, temples by builders and artisans together, work that a guild leads, and everything seen being built. Ordinary workers can rise to a school and then a guild |
+| [Guilds](guilds/)                                | Fourteen trades that a city can take up, with a school, a yearly price, and a slow end if you let them down                                                                                                        | Asked for. In the game: `src/guilds/`, `src/ui/guild-stone.js`, with cheaper schools, temples by builders and artisans together, work that a guild leads, and everything seen being built. Ordinary workers can rise to a school and then a guild. Mending boats takes woodcutters or cedar, and a guild’s papyrus buys cedar |
 | [Armies](armies/)                                | A soldiers' guild trains spearmen and archers, and whoever feeds and leads them may leave with half of them                                                                                                        | Approved (2026-12-29). In the game: `src/army/`, `src/ui/army-stone.js`                                                                                                                                                                     |
 | [Marrying again](marrying-again/)                | A pharaoh without a child can marry again or adopt, and the first wife may take the throne, and then you play as her                                                                                               | Approved ("Put it in", 2026-12-29). In the game: `src/marriage/`                                                                                                                                                                            |
 | [Stones in the court](order-stones/)             | You hand out the season's work on four standing stones, one, two or four at a time, with the people who want something behind them                                                                                 | Replaced by the papyrus scrolls (2026-12-30), see below                                                                                                                                                                                     |
@@ -80,61 +80,3 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [City land](city-land/) | Some cities have green land and some have dry, different in every game, so it matters whose people you take from the fields | Yes, with the scrolls (2026-12-30). In the game: `src/rules/city-land.js` |
 | [Mines that run dry](mines/) | Mines turn up around the desert and run out, and their roads are carried on or torn up | In the game: `src/mines/` |
 | [Day and night](day-and-night/) | A day of two and a half minutes on the map, with a gold evening, a short blue night and lamps in the towns | Approved (2026-12-30). In the game: `src/art/daylight.js`, `src/art/hours.js` |
-| [Who sees the pharaoh](who-sees-pharaoh/) | People wait at the door as faces in stone instead of popping up, and you see them or leave them to the vizier or the queen | Approved (2026-12-30). In the game: `src/audience/` |
-
-## Decided for the whole game
-
-- In the game, say pharaoh, not king. People address the player as "Pharaoh", with "my lord" now and then so it doesn't
-  get stiff. Otherwise it's "the pharaoh", for earlier rulers too. Foreign rulers stay kings.
-- The one exception is set formal titles, kept rare: "King of Upper and Lower Egypt" at the coronation, or "Amun, King of
-  the Gods".
-- Cities keep the names people know, such as Thebes and Memphis, because those carry weight. The one exception is Shedet,
-  because Crocodilopolis sounded ridiculous. Its key in the code is still `crocodilopolis`.
-- People speak in whole, joined-up sentences, as in letters and trials of the time. Short phrases are for weighty moments
-  only. A meeting goes on after a check, and doesn't end with one choice. See [How people speak](how-people-speak/).
-- The people who patrol the desert and watch over the tombs and stores are the Medjay, never police. Their leader comes to
-  court but doesn't live there, and that's how the player first hears of them.
-- Blue with stars, behind a portrait, belongs to the royal family. Everybody else has a painted wall in another colour.
-- The player's wife and children mostly use neither word, so it means something when one of them does.
-- Somebody who is turning against the player quietly stops saying "Pharaoh". Nothing on screen points it out. This one is
-  not built yet.
-- You play only as the pharaoh. Orders go to groups of people, and nobody is moved one by one.
-- Workers are never dragged around the map. Advisers bring plans, and you follow one or give your own order.
-- The main screen stays calm and simple.
-- You can build only where the land allows it. The river can shift. The gold mine is in the eastern desert.
-- Every turn should leave a mark on the land that you can see.
-- People's feelings show in faces and words, never as a number, and some people lie. A spy can give you an idea of
-  where somebody stands.
-- Characters and names should vary between games. A high priest can be devout, or after your gold.
-- People have lifespans of their own. You can exile, fire or execute anybody who serves you, and somebody with their own
-  personality takes over.
-- Art starts from real pictures that are free to use, edited to fit. Avoid art made by AI.
-- Newly made walls have full, fresh colour. Old temples are worn, and your own walls fade with each heir.
-  You can pay the scribes to restore them, carve yourself over them, or loot them for gold and stone.
-- Each season has time for its audiences and then one more thing: another audience or a trip by boat, never both.
-  When the season ends, the barge brings the pharaoh home.
-- Foreign enemies march on your cities rarely, with a warning first from the spy or the border, so there is plenty of
-  peacetime. A lost city is wrecked, and its god is broken apart.
-- What is built wears away in stages that you can see, unless somebody looks after it. That goes for the great Osiris too.
-- Say that statues are broken, torn down or pulled apart. Don't use the word "hack" in the game.
-- Ordinary senet is for playing at home with the children. War gets a game of its own.
-- No camels, and nothing on screen that hints how many reigns the game lasts.
-
-## Questions waiting for an answer
-
-- Can you win back a city you lost? You can in what is built now, by storming it, by a bargain, or by waiting.
-- How fast should a farm grow into a village? It takes four and a half years of work now.
-- Which piece goes into the game first?
-
-## Adding or changing an idea
-
-1. Give a new idea a folder with a plain name, and a `README.md` that says what it is, what is approved and what is only
-   proposed.
-2. Keep its mock-ups, notes and pictures in the same folder.
-3. Add it to the table above, and change its status there when a decision is made.
-4. When it goes into the game, change the status to "In the game" and say which files in `src/` hold it.
-
-This repository is public, so leave personal details out.
-
-Most mock-ups open in a browser straight from the folder. The game's words, and the page for editing them, are on the
-[script page](https://claude.ai/artifact/GTdxjKX8rAFAYeAD4sTNZK) (private).
