@@ -307,7 +307,11 @@ when." The pairs were agreed as ideas. Every number and scene is Claude's.
 - A boat makes 15 trips for stone in the flood and 7 in each other season (it was 11 all year). Stone that was dragged to the bank
   before the flood gives 1.6 times as many trips with a builders' guild, 1.3 without. It costs 3 grain, and can be ordered for every year.
   The boatmen only ask if the boats would leave stone behind in the flood. The quarry now cuts the same in every season.
-- Waiting stone stands in stacks beside the rock, and along the bank once it was dragged there (`src/map/stone-landing.js`).
+- Waiting stone stands in stacks beside the rock, and along the bank once it was dragged there (`src/map/stone-landing.js`). Nothing
+  appears or fades: three teams load it onto sledges block by block, drag it down and stack it, and in the flood a boat comes in and is
+  loaded by hand (`src/movement/waiting-stone.js`). Yousef saw the first version, where the stacks faded in and out, and turned it down.
+- The timber for a mine comes up the road on donkeys, and two people put it up post by post in front of the newest shafts, where it can be
+  seen (`src/movement/prop-setters.js`). The people in both are always somewhere (`src/movement/steady-crew.js`).
 - Props take 30 logs and a woodcutters' guild. They add 0.3 of all that the seam ever had with a miners' guild, 0.15 without, once for
   each mine. Months later a prop cracks: more timber, give that pillar up, or go on and risk the roof (one in five with a miners' guild,
   one in two without).

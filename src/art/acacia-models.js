@@ -60,6 +60,8 @@ export const ACACIA_BUILDERS = {
   acaciaBranch2: {
     parts: () => [limb(0.36, -0.3, 0.75, 0.25, -0.27, 0.06), ball(0.24, "#718544", 0, 0, 0, 0.42)],
   },
+  // A squared timber, one long. How long and how thick it is comes with where it lies.
+  timber: { parts: () => [box(1, 1, 1, "#95683e", 0, -0.5, 0)] },
   acaciaLog: { parts: () => log(0, 0, 0, TRUNK_LONG / LOGS_IN_TREE - 0.008, 0.043) },
   towRope: { parts: () => [box(0.012, 0.012, 1, "#c9ae78", 0, 0, 0.5)] },
   acaciaLogs: {

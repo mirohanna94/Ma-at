@@ -18,3 +18,9 @@ export function onTheLanding(x, z) {
   const along = x - workSpot("quarry").x - FROM;
   return along > -0.6 && along < IN_A_ROW * APART && z > riverZ(x) && z - riverZ(x) < fieldEdge(x) + 1.7;
 }
+
+// Beside the rock, where it waits until somebody drags it to the bank.
+export function besideTheRock(index) {
+  const { x, z } = workSpot("quarry");
+  return { x: x - 4 - Math.floor(index / IN_A_ROW) * 0.6, z: z - 1.2 + (index % IN_A_ROW) * 0.55 };
+}
