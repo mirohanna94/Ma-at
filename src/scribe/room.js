@@ -13,7 +13,7 @@ import { Scribe, POSES } from "./figure.js";
 import { files, getFile } from "./files.js";
 import { whatTheySay, whatTheyThink } from "./foremen.js";
 import { BLACK, dab, RED, setSigns, wetness, widthOf, words } from "./ink.js";
-import { Office } from "./office.js";
+import { Office, STEP } from "./office.js";
 import { makeBrush, NIB, overNib, Reach } from "./reach.js";
 import { Patch, Scroll, setPaper } from "./scroll.js";
 import {
@@ -68,6 +68,7 @@ import { ASK_AWAY, BUTTONS, HINTS, KEY, WHAT_TO_SEE } from "./text.js";
 import { explain, greeting, wishes, wishFor } from "./vizier.js";
 import { CITIES } from "../text/cities.js";
 
+const { smoothstep } = THREE.MathUtils;
 const $ = byId;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let still = false;
@@ -78,10 +79,11 @@ const waiting = []; // and what you touched
 const rest = (ms) => new Promise((done) => setTimeout(done, still || hurry ? 0 : ms));
 
 // ---------- the room ----------
+const LENS = 32;
 let renderer = null;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#140b05");
-const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 60);
+const camera = new THREE.PerspectiveCamera(LENS, 1, 0.05, 60);
 scene.add(new THREE.HemisphereLight("#fff0d4", "#7a5230", 1.75));
 const lamp = new THREE.DirectionalLight("#ffe2b0", 2.1);
 lamp.position.set(-4.5, 7.5, -4);
@@ -115,7 +117,7 @@ function animate(ms, step, ease = (t) => t * t * (3 - 2 * t)) {
 let looping = false;
 function loop(now) {
   running.forEach((run) => run(now));
-  if (dirty && showing) {
+  if (dirty && showing && !walking) {
     dirty = false;
     settle();
     renderer.render(scene, camera);
@@ -131,6 +133,61 @@ function keepLooping() {
     requestAnimationFrame(loop);
   }
 }
+// ---------- the way in and out ----------
+let walking = false; // you see the room from the court, or are on your way to the scrolls
+const FACING = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
+const SOONER = 1.5;
+const soft = (t) => smoothstep(t, 0, 1);
+// Draws the room as you see it from the court. `court` is the camera there, measured from the foot of the door, and `gone` is how
+// much of the way from the door to the scrolls is behind you.
+export function seeFromTheCourt({ into, up, along, quaternion, lens }, gone) {
+  walking = true;
+  if (dirty) {
+    dirty = false;
+    settle();
+    renderer.shadowMap.needsUpdate = true;
+  }
+  renderer.shadowMap.autoUpdate = false; // nothing in the room moves
+  look(eye);
+  const there = camera.position.clone();
+  const here = new THREE.Vector3(door.x + along / STEP, up / STEP, door.z - into / STEP);
+  camera.position.lerpVectors(here, there, soft(gone));
+  // You rise over the scribe's head before you come close, and by then you're already looking at the scrolls.
+  camera.position.y = here.y + (there.y - here.y) * soft(gone * SOONER);
+  camera.quaternion.copy(quaternion).premultiply(FACING);
+  if (gone) {
+    const ahead = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    ahead.multiplyScalar(here.distanceTo(eye.at)).add(here);
+    camera.lookAt(ahead.lerp(eye.at, soft(gone * SOONER)));
+  }
+  setLens(lens + (LENS - lens) * soft(gone));
+  renderer.render(scene, camera);
+}
+function setLens(lens) {
+  if (camera.fov !== lens) {
+    camera.fov = lens;
+    camera.updateProjectionMatrix();
+  }
+}
+// You're there, or you've left.
+export function standStill() {
+  walking = false;
+  if (renderer) {
+    renderer.shadowMap.autoUpdate = true;
+    setLens(LENS);
+    look(eye);
+  }
+  dirty = true;
+  keepLooping();
+}
+const door = { x: 0, z: 0 };
+// The door is behind the scribe, and never in front of where you stand to look at the scrolls.
+function hangDoor() {
+  door.x = scribe.seat.x;
+  door.z = Math.max(scribe.seat.z + 2.8, camera.position.z + 1.8);
+  office.doorway.position.set(door.x, 0, door.z);
+}
+
 const frame = () => new Promise(requestAnimationFrame);
 
 // ---------- the camera ----------
@@ -1378,8 +1435,12 @@ function fit() {
     layScrolls();
   }
   scribe.seat.copy(seatFor());
+  setLens(LENS);
   Object.assign(eye, view());
   look(eye);
+  if (open === null) {
+    hangDoor();
+  }
   dirty = true;
 }
 const loadPicture = async (file) => {
@@ -1403,6 +1464,7 @@ const asTexture = (file, repeat) => {
   return texture;
 };
 // ---------- coming in and going out ----------
+const MURAL = "../walls/scribes-old.webp"; // scribes counting the harvest, from the tomb of Menna
 let ready = null;
 // Fetches everything, so that nothing has to appear late. It begins as soon as the game is up.
 export function prepareRoom() {
@@ -1414,7 +1476,7 @@ export function prepareRoom() {
 }
 async function setUp() {
   await Promise.all([
-    ...["papyrus.webp", "floor.webp", "palette.webp", "closing.webp"].map(loadPicture),
+    ...["papyrus.webp", "floor.webp", "palette.webp", "closing.webp", MURAL].map(loadPicture),
     getFile("strokes.json").then(async (answer) => setSigns(await answer.json())),
     document.fonts.load("20px Hand"),
     document.fonts.load("20px Coil", "𓍢"),
@@ -1432,6 +1494,7 @@ async function setUp() {
     shine: new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture,
     paper: asTexture("papyrus.webp", [1, 0.2]),
     palette: asTexture("palette.webp"),
+    mural: asTexture(MURAL, [1, 1]),
   });
   scene.add(office.group);
   lamp.position.x += 3;
@@ -1475,6 +1538,7 @@ export async function enterRoom(given, whenChanged) {
   $("visitor").hidden = $("sealkey").hidden = $("sealtag").hidden = true;
   narrow = null;
   showing = true;
+  walking = false;
   fit();
   lumps.forEach((lump) => {
     lump.visible = false;

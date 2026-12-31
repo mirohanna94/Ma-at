@@ -79,3 +79,10 @@ how they look now.
   front of bare blocks, and some in front of painted blocks. Who has which is in `src/art/grounds.js`. Blue paint still
   belongs to the royal family.
 - The plain stones are made by `tools/carve-walls/stones.py` from noise. They aren't photographs.
+
+## The way to the scribe has no cut
+
+The turn to the scribe used to end at a blank wall, and then the scribe's room was suddenly there. Yousef, on the clip: "a reaaaally ugly
+cut". Now there is a painted door in the left wall of the court. Through it you see the real room, with the scribe at work, and the camera
+goes in through the door, over the scribe's shoulder and down to the scrolls in one move, and out again the same way. The old wall over
+the shelves is the game's own carving of scribes counting the harvest, from the tomb of Menna. Not live yet.

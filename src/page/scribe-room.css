@@ -30,18 +30,22 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  opacity: 1;
-  transition:
-    opacity 0.7s,
-    visibility 0.7s;
+}
+#work > * {
+  transition: opacity 0.5s;
 }
 #work[hidden] {
   display: block;
   visibility: hidden;
-  opacity: 0;
   pointer-events: none;
 }
+/* On the way in and out you see the room through its door, and nothing lies over it yet. */
 #work.on-the-way {
+  display: block !important;
+  visibility: visible;
+  background: none;
+}
+#work.on-the-way > :not(#papyri) {
   opacity: 0;
 }
 #work.on-the-way,

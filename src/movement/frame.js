@@ -25,6 +25,7 @@ import { riverZ } from "../map/geography.js";
 import { animateArmyBoats, animateBarge, animateRiverBoats, barge } from "./boats.js";
 import { calmDown } from "./calm.js";
 import { downBehindTheBarge, flying, gliding, moveCamera, view } from "./camera.js";
+import { throughTheDoor } from "./court-flight.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
 import { animateCityBuilders } from "./city-builders.js";
@@ -85,5 +86,7 @@ export function drawFrame(seconds) {
   animateOvenSmoke(time);
   blowSand(view.x, riverZ(view.x) * 0.6 + view.z);
   lightLamps(day.dark);
-  renderer.render(stage, camera);
+  if (!throughTheDoor()) {
+    renderer.render(stage, camera);
+  }
 }
