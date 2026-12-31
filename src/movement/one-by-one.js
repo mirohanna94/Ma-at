@@ -1,6 +1,7 @@
 // People who carry things from one place to another, one at a time, until they are all there. Every thing is always somewhere: where
 // it was, in somebody's hands, or where it's going. It all follows from the time, so it can be looked at from any moment on.
 import { putThing } from "../art/river-life-models.js";
+import { asDrawn, asHigh } from "../art/small-scenes.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { drawAtWork, drawWalking, standingHeight } from "./river-people.js";
 
@@ -19,7 +20,6 @@ const beside = (spot, other) => {
 };
 
 // A way that may bend: from the first point through the others.
-const wayThrough = (...points) => points.filter(Boolean);
 const lengthOf = (way) => way.slice(1).reduce((sum, point, i) => sum + apart(way[i], point), 0);
 function alongWay(way, share) {
   let left = lengthOf(way) * clamp(share, 0, 1);
@@ -47,7 +47,9 @@ function alongWay(way, share) {
  * They begin at `waitsAt` and end up at `restsAt`, functions of the person's number, where two and two of them face each other.
  * Without those they stay beside the first thing and the last.
  * `stands` is where they stand to pick up or put down thing number n, if it isn't just beside it, and `past` a point that they go
- * past on their way there and back: both are { from, to }. `heightAt` is how high they stand, if it isn't on the ground.
+ * past while they carry it: both are { from, to }. `round` are the points that they go through with empty hands, so that they don't
+ * walk into those who carry: { comes, back, leaves }, for the first thing, the next ones, and once they're done. `heightAt` is how
+ * high they stand, if it isn't on the ground.
  * Gives back how many have arrived.
  */
 export function carryOneByOne(
@@ -69,6 +71,8 @@ export function carryOneByOne(
     restsAt,
     stands = {},
     past = {},
+    round = {},
+    setsOff = (person) => person * 1.3, // not all at once
     heightAt = standingHeight,
   },
 ) {
@@ -76,17 +80,16 @@ export function carryOneByOne(
   const goBy = { child, heightAt };
   const hands = child ? CHILDS_HANDS : HANDS;
   for (let person = 0; person < Math.min(people, count); person++) {
-    let free = person * 1.3; // they don't all set off at once
+    let free = setsOff(person);
     const firstFrom = from(person);
     let here = waitsAt?.(person) ?? stands.from?.(person) ?? beside(firstFrom, to(person));
-    let leaves = null; // the point that they go past on the way from where they are now
     let doing = null;
     for (let n = person; n < count; n += people) {
       const [source, goal] = [from(n), to(n)];
       const taking = stands.from?.(n) ?? beside(source, goal);
       const putting = stands.to?.(n) ?? beside(goal, source);
-      const comes = wayThrough(here, leaves, past.from?.(n), taking);
-      const carries = wayThrough(taking, past.from?.(n), past.to?.(n), putting);
+      const comes = [here, ...((n < people ? round.comes : round.back) ?? []), taking];
+      const carries = [taking, past.from?.(n), past.to?.(n), putting].filter(Boolean);
       const name = typeof thing === "function" ? thing(n) : thing;
       const back = lengthOf(comes) / PACE;
       const there = lengthOf(carries) / PACE;
@@ -99,15 +102,20 @@ export function carryOneByOne(
         doing = { comes, carries, taking, putting, source, goal, starts, picks, goes, puts };
       }
       const turn = looks(putting, goal);
-      const held = ([x, z], way) => [
-        x + Math.sin(way) * OUT,
-        z + Math.cos(way) * OUT,
-        heightAt(x, z) + hands,
-      ];
+      // Seen on the map, because the bank may fall away between somebody's feet and what they hold.
+      const held = ([x, z], way) => {
+        const [heldX, heldZ] = [x + Math.sin(way) * OUT, z + Math.cos(way) * OUT];
+        return [heldX, heldZ, asHigh(heldX, heldZ, asDrawn(x, z, heightAt(x, z) + hands))];
+      };
       const lies = ([x, z, high = 0.02]) => [x, z, standingHeight(x, z) + high];
       const put = ([x, z, y], way = 0) =>
         putThing(name, x, y, z, way, typeof size === "function" ? size(n) : size);
-      const mix = (one, other, share) => one.map((value, i) => lerp(value, other[i], smooth(share)));
+      const mix = (one, other, share) => {
+        const [x, z, y] = [0, 1, 2].map((i) =>
+          lerp(i < 2 ? one[i] : asDrawn(...one), i < 2 ? other[i] : asDrawn(...other), smooth(share)),
+        );
+        return [x, z, asHigh(x, z, y)];
+      };
       if (now < picks) {
         if (drawn.from !== false) {
           put(lies(source));
@@ -126,7 +134,7 @@ export function carryOneByOne(
         }
       }
       if (now >= starts) {
-        [here, leaves] = [putting, past.to?.(n)];
+        here = putting;
       }
     }
     if (draws) {
@@ -136,7 +144,7 @@ export function carryOneByOne(
       const pair = beginsHere ? waitsAt(person ^ 1) : goesOff ? restsAt(person ^ 1) : firstFrom;
       if (goesOff) {
         const rest = restsAt(person);
-        const way = wayThrough(here, leaves, rest);
+        const way = [here, ...(round.leaves ?? []), rest];
         const share = ((now - free) * PACE) / (lengthOf(way) || 1);
         if (share < 1) {
           drawOnWay(way, share, number + person, goBy);

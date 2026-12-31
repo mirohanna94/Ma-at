@@ -23,27 +23,29 @@ const WARES = {
 const FROM_ABROAD = ["planks", "pot", "goldBar"];
 const SIZES = { planks: 0.55, goldBar: 1.2, bowlStack: 1.3 };
 const RESTS = ["talk", "talk", "sit", "sit", "talk", "watch", "sit", "sit"];
-// Where they wait before they carry, and rest after it: in the yard, and beside the water, along the bank and away from it.
+// Where they rest when they have carried it all, in the yard, and beside the water, along the bank and away from it. The first
+// to be done goes furthest, and the first to begin waits nearest, so that nobody has to walk through anybody else.
 const IN_THE_YARD = [
-  [1.45, -0.2],
-  [1.8, -0.25],
-  [1.4, -0.7],
-  [1.75, -0.75],
-  [2.2, -0.4],
-  [2.5, -0.55],
-  [-0.3, -0.3],
-  [-0.65, -0.45],
+  [2.65, -1],
+  [2.3, -1.05],
+  [2.9, -0.55],
+  [2.55, -0.45],
+  [2.05, -0.75],
+  [1.75, -0.8],
+  [2.2, -0.25],
+  [1.85, -0.2],
 ];
 const BY_THE_WATER = [
-  [-1.8, 1],
-  [-1.45, 1.15],
-  [1.45, 1.1],
-  [1.8, 0.95],
-  [-0.95, 1.7],
-  [-0.6, 1.8],
-  [1.3, 1.9],
-  [1.65, 1.8],
+  [2.9, 1.7],
+  [2.55, 1.75],
+  [2.6, 1],
+  [2.25, 1.1],
+  [1.55, 1.75],
+  [1.2, 1.85],
+  [1.7, 1],
+  [1.35, 1.1],
 ];
+const waitsFirst = (spots) => (person) => spots(IN_THE_YARD.length - 1 - person);
 const LOADS = 8;
 const OWN_LOADS = 4;
 const IN_A_ROW = 4;
@@ -53,6 +55,7 @@ const AFLOAT = 0.36; // from the bank to the middle of the boat
 const BOARDS = { from: 0.3, to: -0.24 }; // the landing, seen from where the bank begins
 const DECK = 0.09;
 const STEP = 0.14; // how far the step in front of the landing reaches, where the land is lower than the rim of the bank
+const WAY_BACK = 0.8; // along the bank, beside those who load
 const LANE = 0.27; // between two people who load side by side
 const LAYER = 0.13;
 const WALKS = 0.55; // as in one-by-one.js
@@ -70,8 +73,14 @@ function waresNow() {
     : Array(OWN_LOADS).fill("linenBale");
 }
 
+// They begin on the side where they come from, and with the row behind, so that nobody steps over what's already there.
+const placeInRow = (n) => n % IN_A_ROW;
 const stacked = (place) => (n) =>
-  at(place, 0.1 + (n % IN_A_ROW) * 0.3, 0.85 + Math.floor(n / IN_A_ROW) * 0.27);
+  at(place, 0.85 - placeInRow(n) * 0.3, 1.12 - Math.floor(n / IN_A_ROW) * 0.27);
+// What they fetch they begin with at the other end, so that whoever comes doesn't cross the way of whoever goes.
+const otherEnd = (n) => n + IN_A_ROW - 1 - 2 * placeInRow(n);
+// And the row in front is the first to go.
+const frontFirst = (count) => (n) => otherEnd((n + count - IN_A_ROW) % count);
 
 // The place where they load and unload. The yard is drawn small, around its own middle, and the river isn't: so everything here is
 // worked out on the land, and turned into the yard's own. A landing of boards goes from the bank to the boat, because the bank falls
@@ -103,17 +112,22 @@ function quayOf(place, time) {
   const heightAt = (sceneX, sceneZ) => {
     const [landX, landZ] = onTheLand([sceneX, sceneZ]);
     const away = place.side * ((landZ - start) * cos - (landX - x) * sin);
-    const onTheGround = standingHeight(sceneX, sceneZ);
+    const onTheGround = asHigh(sceneX, sceneZ, standingHeight(landX, landZ));
     const up = berth === null ? 0 : clamp((BOARDS.from + STEP - away) / STEP, 0, 1);
     return up ? lerp(onTheGround, asHigh(sceneX, sceneZ, top), up) : onTheGround;
   };
-  const slot = (n) => ((n % IN_A_ROW) - 1.5) * LANE;
+  const slot = (n) => (1.5 - placeInRow(n)) * LANE;
   if (berth === null) {
     return {
       at,
       heightAt,
-      lies: (n, layer) => [...at(slot(n), ASHORE), 0.02 + layer * LAYER],
+      lies: (n, layer) => {
+        const [lieX, lieZ] = at(slot(n), ASHORE);
+        const ground = asHigh(lieX, lieZ, standingHeight(...spot(slot(n), ASHORE)));
+        return [lieX, lieZ, ground + layer * LAYER - standingHeight(lieX, lieZ)];
+      },
       stands: (n) => at(slot(n), ASHORE + 0.11),
+      wayBack: [at(WAY_BACK, ASHORE + 0.11)],
     };
   }
   drawLanding(at, bends, top, ground);
@@ -130,13 +144,14 @@ function quayOf(place, time) {
     },
     stands: (n) => at(slot(n), BOARDS.to + 0.05),
     past: (n) => at(slot(n), BOARDS.from + STEP),
+    wayBack: [at(WAY_BACK, BOARDS.from + STEP), at(WAY_BACK, BOARDS.to + 0.05)],
   };
 }
 
-// Five boards side by side, on posts.
+// Six boards side by side, on posts.
 function drawLanding(at, bends, top, ground) {
   const long = (BOARDS.from - BOARDS.to) / COUNTRY;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     const along = (i - 2) * LANE;
     const [x, z] = at(along, (BOARDS.from + BOARDS.to) / 2);
     putThing("gangplank", x, asHigh(x, z, top - 0.006), z, -bends, [(LANE * 0.96) / 0.14, 1, long / 0.72]);
@@ -144,8 +159,8 @@ function drawLanding(at, bends, top, ground) {
     putThing("darkPlank", postX, asHigh(postX, postZ, top) - 0.38, postZ, -bends, [0.045, 0.7, 0.045]);
   }
   if (top - ground > 0.04) {
-    const [x, z] = at(0, BOARDS.from + STEP / 2);
-    const across = [STEP / COUNTRY / 0.14, 1, (LANE * 5) / 0.72];
+    const [x, z] = at(LANE / 2, BOARDS.from + STEP / 2);
+    const across = [STEP / COUNTRY / 0.14, 1, (LANE * 6) / 0.72];
     putThing("gangplank", x, asHigh(x, z, (top + ground) / 2), z, Math.PI / 2 - bends, across);
   }
 }
@@ -166,24 +181,33 @@ const load = (place, things, number, lies) => ({
   count: things.length,
   people: carriersFor(place, things.length, lies),
   number,
+  setsOff: (person) => person * 1.3 + layerOf(person) * 2.6, // when the row before has left
   rests: (person) => RESTS[person % RESTS.length],
   thing: (n) => things[n],
   size: (n) => sizeOf(things[n]),
 });
 
+// Those with empty hands walk round the others, so that they never meet.
+const besideTheStacks = (place) => at(place, 1.35, 0.25);
+
 // The top ones come out first.
 function unload(place, things, number, time, age) {
   const quay = quayOf(place, time);
-  const { lies, stands, past, heightAt } = quay;
+  const { lies, stands, past, wayBack, heightAt } = quay;
   const top = layerOf(things.length - 1);
   carryOneByOne(age, {
     ...load(place, things, number, lies),
-    from: (n) => lies(n, top - layerOf(n)),
+    from: (n) => lies(otherEnd(n), top - layerOf(n)),
     to: stacked(place),
-    waitsAt: byTheWater(quay),
+    waitsAt: waitsFirst(byTheWater(quay)),
     restsAt: inTheYard(place),
-    stands: { from: stands },
-    past: { from: past },
+    stands: { from: (n) => stands(otherEnd(n)) },
+    past: past && { from: (n) => past(otherEnd(n)) },
+    round: {
+      comes: wayBack,
+      back: [besideTheStacks(place), ...wayBack],
+      leaves: [besideTheStacks(place)],
+    },
     heightAt,
   });
 }
@@ -215,17 +239,25 @@ export const merchantsAtWork = [
     work(place, 0, 0.35, [0, -1], "watch", number + 4, beat);
   },
   (place, number, time, age) => {
-    const things = waresNow();
+    const wares = waresNow();
+    const next = frontFirst(wares.length);
+    const things = wares.map((_, n) => wares[next(n)]);
     const quay = quayOf(place, time);
-    const { lies, stands, past, heightAt } = quay;
+    const { lies, stands, past, wayBack, heightAt } = quay;
+    const toTheYard = [...wayBack].reverse();
     carryOneByOne(age, {
       ...load(place, things, number, lies),
-      from: stacked(place),
+      from: (n) => stacked(place)(next(n)),
       to: (n) => lies(n, layerOf(n)),
-      waitsAt: inTheYard(place),
+      waitsAt: waitsFirst(inTheYard(place)),
       restsAt: byTheWater(quay),
       stands: { to: stands },
       past: { to: past },
+      round: {
+        comes: [besideTheStacks(place)],
+        back: [...toTheYard, besideTheStacks(place)],
+        leaves: toTheYard,
+      },
       heightAt,
     });
     put("scales", place, -0.6, 0.35);
