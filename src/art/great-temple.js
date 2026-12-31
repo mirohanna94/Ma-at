@@ -92,10 +92,6 @@ function greatTemple() {
     // The holy lake.
     box(1.35, 0.04, 1.9, "#e8d2a2", 2.5, 0.01, -6.3),
     box(1.15, 0.05, 1.7, "#3f9a97", 2.5, 0.012, -6.3),
-    // The way down to the river, and the quay.
-    box(0.62, 0.025, 3.9, PAVING, 0, 0, 2.2),
-    box(1.7, 0.14, 1, "#e6cb95", 0, -0.03, 4.25),
-    box(1.9, 0.09, 0.3, "#dcbb84", 0, -0.03, 4.8),
   );
   for (let i = 0; i < 4; i++) {
     for (const x of [-2.95, -2.5]) {
@@ -143,10 +139,11 @@ export function buildTemple(kind, number = 0, city = "wst") {
     const stone = own ? CITY_LOOKS[city].stone : STONES[number % 3];
     const parts = kind === "small" ? (city === "abd" ? stepsOfOsiris() : smallTemple(stone)) : greatTemple();
     if (own) {
-      parts.push(
-        ...inFront(city, kind === "small" ? 1.5 : 1.9),
-        ...(yardsOf(city).length ? [] : landing(kind)),
-      );
+      parts.push(...inFront(city, kind === "small" ? 1.5 : 1.9));
+    }
+    // A town that you walk into has a landing and paving of its own (stone-quay.js).
+    if (!yardsOf(city).length && (own || kind === "great")) {
+      parts.push(...landing(kind));
     }
     const trees = parts.filter(({ userData }) => userData.isTree);
     shapes[name] = {
@@ -174,8 +171,15 @@ const stepsOfOsiris = () => [
   box(4.6, 0.02, 6, PAVING, 0, 0, -2.2),
   ...resized(terracedTemple(CITY_LOOKS.abd), 3.4, 0),
 ];
-// The paved way to the river.
-const landing = (kind) => (kind === "great" ? [] : [box(0.7, 0.025, 2.6, PAVING, 0, 0, 1.8)]);
+// The paved way to the river, and the quay of a great temple.
+const landing = (kind) =>
+  kind === "great"
+    ? [
+        box(0.62, 0.025, 3.9, PAVING, 0, 0, 2.2),
+        box(1.7, 0.14, 1, "#e6cb95", 0, -0.03, 4.25),
+        box(1.9, 0.09, 0.3, "#dcbb84", 0, -0.03, 4.8),
+      ]
+    : [box(0.7, 0.025, 2.6, PAVING, 0, 0, 1.8)];
 
 // A brick wall around the whole city, open towards the river.
 // { group, parts: [{ side, whole, broken }] }, where side is 0 for its back and -1 or 1 for its ends, as in city-harm.js.
