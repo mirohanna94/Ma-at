@@ -47,7 +47,7 @@ const LOADS = 8;
 const OWN_LOADS = 4;
 const IN_A_ROW = 4;
 const BOAT = 0.55; // along the bank
-const ASHORE = 0.25;
+const ASHORE = 0.6;
 const AFLOAT = 0.2; // from the bank to the middle of the boat
 const DECK = 0.09;
 const FROM_THE_BANK = 0.55; // how far they lean over
@@ -76,9 +76,11 @@ function boatFor(place, time) {
   const x = goodsBoat("guild", place, BOAT * COUNTRY);
   const slot = (n) => ((n % IN_A_ROW) - 1.5) * 0.23;
   if (x === null) {
-    const bank = place.x + BOAT * COUNTRY;
-    const [sceneX, sceneZ] = inTheScene([bank, riverZ(bank) + place.side * (riverHalfWidth(bank) + ASHORE)]);
-    return (n, layer) => [sceneX + slot(n), sceneZ, 0.02 + layer * LAYER];
+    return (n, layer) => {
+      const bank = place.x + (BOAT + slot(n) * 1.3) * COUNTRY;
+      const lies = inTheScene([bank, riverZ(bank) + place.side * (riverHalfWidth(bank) + ASHORE)]);
+      return [...lies, 0.02 + layer * LAYER];
+    };
   }
   const [boatX, boatZ] = inTheScene([x, riverZ(x) + place.side * (riverHalfWidth(x) - AFLOAT)]);
   const y = asHigh(boatX, boatZ, waterTop() + Math.sin(time * 1.3) * 0.006);
